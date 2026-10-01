@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.CompatibleRestrictedSES.coeff₁",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] coeff₁` right after the definition (signature text untouched); rebuilt the defining module and its dependents (full `lake build` green) and re-ran seamcheck.",
+   "outcome": "seam removed; module green and warning-free",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 3800 --cache none CFT.ClassFormations.RestrictedDeflationTransition: before (draft, tasks/sources/drafts/RestrictedDeflationTransition.seams.json) this definition was in the load-bearing set of 2 failing theorem(s); after the tag no failing theorem of the module has a CFT constant in its load-bearing set (hidden `ours` 35 -> 0, .lake/seams.json of task port-classformations-l10-1-1)."
+  }
+ ],
+ "reason": "Transparent wrapper: Since this task: `D.toPrime.coeff₁` (before: `Rep.toCoinvariantsMkQ _ Q ≫ (resFunctor (mk' Q)).map (restrictedCoeffNormLE …)`) — a composite of named maps.",
+ "task": "port-classformations-l10-1-1",
+ "date": "2026-10-01"
+}

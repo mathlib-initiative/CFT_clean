@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.CompatibleRestrictedSES.toPrime",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] toPrime` right after the definition (signature text untouched); rebuilt the defining module and its dependents (full `lake build` green) and re-ran seamcheck.",
+   "outcome": "seam removed; module green and warning-free",
+   "evidence": "New definition; its consumers (the single-ambient laws, now `D.toPrime.…` one-liners) pass the strict check in the same seamcheck run."
+  }
+ ],
+ "reason": "Transparent wrapper: New in this task: the structure literal copying every field of a single-ambient `CompatibleRestrictedSES` into `CompatibleRestrictedSES' (A₁ := A) (A₂ := A) (A₃ := A)`; tagged so that `D.toPrime.SVₘ` etc. reduce to `D.SVₘ` at `.implicit` and the single-ambient laws are seam-free corollaries of the multi-ambient ones.",
+ "task": "port-classformations-l10-1-1",
+ "date": "2026-10-01"
+}

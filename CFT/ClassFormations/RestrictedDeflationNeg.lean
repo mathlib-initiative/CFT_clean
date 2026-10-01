@@ -249,6 +249,8 @@ noncomputable def restrictedInfTransCoeffLinearEquiv :
         (infTransCoeffLinearEquiv A V.toSubgroup U.toSubgroup
           (toSubgroup_le h)).surjective SU))
 
+attribute [implicit_reducible] restrictedInfTransCoeffLinearEquiv
+
 omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 @[simp]
 lemma restrictedInfTransCoeffLinearEquiv_coe (x : ↥(SUdown h SU)) :

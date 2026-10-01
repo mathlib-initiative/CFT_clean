@@ -20,6 +20,74 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
  },
+ "CFT.ClassFormations.LayerTateCompact::backward.isDefEq.respectTransparency.types=false::finite_setOf_circle_pow_eq_one": {
+  "cause": "upstream",
+  "needs": [
+   "Circle",
+   "Set.Subset"
+  ],
+  "note": "Extracted (task port-classformations-l13-2) from port-source's `divisible_of_connected_compact_t2`, which carried the BUMP-era marker for this step only; the main theorem is now marker-free. Mathlib's `Circle` is a `def` over `Submonoid.unitSphere ℂ`, so the preimage `((↑) : Circle → ℂ) ⁻¹' {w | w ^ n = 1}` elaborates at `Subtype.val` of the unit sphere and is type-correct only at default transparency: without the marker `rw [← Circle.coe_pow]` fails with `Did not find an occurrence of the pattern ↑?z ^ ?n` (the target is not type-correct at `.implicit`). seamcheck: no CFT constant in the load-bearing set.",
+  "task": "port-classformations-l13-2",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.NegOneFlexibilityLimit::backward.isDefEq.respectTransparency.types=false::flexTateNegOneLimitSubEval": {
+  "cause": "upstream",
+  "needs": [
+   "OrderDual.ofDual",
+   "OrderDual.toDual",
+   "Equiv.refl"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker): the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateNegOneQuot (OrderDual.ofDual U)` of `flexTateNegOneLimitSub` matches the evaluated family `F.layerTateNegOneQuot U'` only after unfolding Mathlib's `OrderDual.ofDual`/`OrderDual.toDual` (`Equiv.refl`). Removal tested in this task: without the marker the build fails (`failed to synthesize AddCommMonoid ((i : (OpenNormalSubgroup G)ᵒᵈ) → F.layerTateNegOneQuot i)` at `LinearMap.proj U`, and the dependent `rfl`/`change`/`rw [mem_flexTateNegOneLimitSub]` steps of the cone and its `IsLimit`). No CFT definition involved: the marker sits on a data declaration (not seamchecked); same idiom as `DegreeZeroFlexibilityLimit`.",
+  "task": "port-classformations-l13-2",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.NegOneFlexibilityLimit::backward.isDefEq.respectTransparency.types=false::flexTateNegOneLimitSubEval_apply": {
+  "cause": "upstream",
+  "needs": [
+   "OrderDual.ofDual",
+   "OrderDual.toDual",
+   "Equiv.refl"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker): the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateNegOneQuot (OrderDual.ofDual U)` of `flexTateNegOneLimitSub` matches the evaluated family `F.layerTateNegOneQuot U'` only after unfolding Mathlib's `OrderDual.ofDual`/`OrderDual.toDual` (`Equiv.refl`). Removal tested in this task: without the marker the build fails (`failed to synthesize AddCommMonoid ((i : (OpenNormalSubgroup G)ᵒᵈ) → F.layerTateNegOneQuot i)` at `LinearMap.proj U`, and the dependent `rfl`/`change`/`rw [mem_flexTateNegOneLimitSub]` steps of the cone and its `IsLimit`). No CFT definition involved: the marker sits on a data declaration (not seamchecked); same idiom as `DegreeZeroFlexibilityLimit`.",
+  "task": "port-classformations-l13-2",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.NegOneFlexibilityLimit::backward.isDefEq.respectTransparency.types=false::negOneQuotLimitCone": {
+  "cause": "upstream",
+  "needs": [
+   "OrderDual.ofDual",
+   "OrderDual.toDual",
+   "Equiv.refl"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker): the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateNegOneQuot (OrderDual.ofDual U)` of `flexTateNegOneLimitSub` matches the evaluated family `F.layerTateNegOneQuot U'` only after unfolding Mathlib's `OrderDual.ofDual`/`OrderDual.toDual` (`Equiv.refl`). Removal tested in this task: without the marker the build fails (`failed to synthesize AddCommMonoid ((i : (OpenNormalSubgroup G)ᵒᵈ) → F.layerTateNegOneQuot i)` at `LinearMap.proj U`, and the dependent `rfl`/`change`/`rw [mem_flexTateNegOneLimitSub]` steps of the cone and its `IsLimit`). No CFT definition involved: the marker sits on a data declaration (not seamchecked); same idiom as `DegreeZeroFlexibilityLimit`.",
+  "task": "port-classformations-l13-2",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.NegOneFlexibilityLimit::backward.isDefEq.respectTransparency.types=false::negOneQuotLimitConeIsLimit": {
+  "cause": "upstream",
+  "needs": [
+   "OrderDual.ofDual",
+   "OrderDual.toDual",
+   "Equiv.refl"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker): the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateNegOneQuot (OrderDual.ofDual U)` of `flexTateNegOneLimitSub` matches the evaluated family `F.layerTateNegOneQuot U'` only after unfolding Mathlib's `OrderDual.ofDual`/`OrderDual.toDual` (`Equiv.refl`). Removal tested in this task: without the marker the build fails (`failed to synthesize AddCommMonoid ((i : (OpenNormalSubgroup G)ᵒᵈ) → F.layerTateNegOneQuot i)` at `LinearMap.proj U`, and the dependent `rfl`/`change`/`rw [mem_flexTateNegOneLimitSub]` steps of the cone and its `IsLimit`). No CFT definition involved: the marker sits on a data declaration (not seamchecked); same idiom as `DegreeZeroFlexibilityLimit`.",
+  "task": "port-classformations-l13-2",
+  "date": "2026-10-06"
+ },
+ "CFT.ClassFormations.NormImageHomologyCompact::backward.isDefEq.respectTransparency.types=false::normImageTermTopology_continuous_chain_d": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.addEquivFunOnFinite",
+   "Finsupp.equivFunOnFinite",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "Finsupp.onFinset",
+   "Finsupp.zipWith"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker); the norm-image copy of `WholeLayerCompact.wholeTermTopology_continuous_chain_d` (same annotation there). Removal tested in task port-classformations-l13-2: without it `simp only [ite_eq_left h]` makes no progress (the `Finsupp.single`/`ite` coordinates of the chain boundary are spelled at the `Finsupp.addEquivFunOnFinite` model of `CochainComplex.ConnectData.X`). seamcheck lists no CFT constant in the load-bearing set. The other three BUMP-era markers of this module (`normImageTermTopology_continuous_tateNorm`, `normImageBoundaries`, `normImageQuotTopology` incl. `backward.defeqAttrib.useBackward`) were dead and are removed (data-declaration term hashes unchanged).",
+  "task": "port-classformations-l13-2",
+  "date": "2026-10-06"
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],

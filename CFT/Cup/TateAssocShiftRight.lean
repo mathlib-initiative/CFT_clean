@@ -33,6 +33,70 @@ variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 -- `local` so it does not leak downstream.
 noncomputable local instance fintypeOfFiniteTateAssocShiftRight : Fintype G := Fintype.ofFinite G
 
+/-! ## Shared transport helpers -/
+
+/-- **Degree-cast slide past a `map`** (in the trailing-`w` form, so it fires on a
+right-associated goal): an `eqToHom` degree transport commutes with
+`(tateCohomologyFunctor _).map f`.  The reassociated `tateCohomologyFunctor_map_eqToHom`,
+shared by the slot-`C` core bridges below. -/
+private theorem eqToHom_map_slide {X Y : Rep k G} (f : X ⟶ Y) (m n : ℤ) (e : m = n)
+    {W : ModuleCat k} (w : tateCohomology Y n ⟶ W) :
+    eqToHom (congrArg (tateCohomology X) e) ≫ (tateCohomologyFunctor n).map f ≫ w
+      = (tateCohomologyFunctor m).map f ≫ eqToHom (congrArg (tateCohomology Y) e) ≫ w := by
+  subst e; simp
+
+open MonoidalCategory in
+/-- **Right-slot pairing fold for the two-cup bracketing** `𝟙 ⊗ₘ (B ⌣ X) ≫ A ⌣ Y`: for
+pairings `g : B ⊗ X ⟶ Y` and `φ : A ⊗ Y ⟶ Z`, the composite of the `g`-cup and the
+`φ`-cup equals the composite of the two canonical (`𝟙`-pairing) cups followed by the
+single transport `map ((A ◁ g) ≫ φ)`.  Two instances of `IsTateCup.functorial` (inner
+cup along `g`, outer cup along `g` in the second slot); shared by the shift-up and the
+shift-down slot-`C` core bridges. -/
+private theorem tateCup_right_fold_pair (A B X Y Z : Rep k G) (g : B ⊗ X ⟶ Y)
+    (φ : A ⊗ Y ⟶ Z) (p q r : ℤ) :
+    tensorHom (𝟙 (tateCohomology A p)) (tateCup B X Y g q r) ≫ tateCup A Y Z φ p (q + r)
+      = tensorHom (𝟙 (tateCohomology A p)) (tateCup B X (B ⊗ X) (𝟙 (B ⊗ X)) q r) ≫
+        tateCup A (B ⊗ X) (A ⊗ (B ⊗ X)) (𝟙 (A ⊗ (B ⊗ X))) p (q + r) ≫
+        (tateCohomologyFunctor (p + (q + r))).map ((A ◁ g) ≫ φ) := by
+  have hOuter := (tateCup_isTateCup (k := k) (G := G)).functorial (𝟙 A) g ((A ◁ g) ≫ φ)
+    (𝟙 (A ⊗ (B ⊗ X))) φ (by rw [id_tensorHom, Category.id_comp]) p (q + r)
+  rw [CategoryTheory.Functor.map_id] at hOuter
+  rw [← Category.id_comp g, ← tateCup_comp_map, id_tensorHom, whiskerLeft_comp,
+    ← id_tensorHom, ← id_tensorHom, Category.assoc, hOuter, Category.id_comp]
+
+open CFT.Foundations CategoryTheory.MonoidalCategory in
+/-- **Reusable second-slot `shiftUp` transport for `tateCup`** (`cup-12-5-3-1`
+support). Instantiates `IsTateCup.delta_right` (`tateCup_isTateCup`) at the
+second-slot shift-up short exact sequence `0 → B → Ind_G B → shiftUp B → 0`, for
+an arbitrary pairing `φ : A ⊗ B ⟶ C`: precomposing the `(p, q+1)` cup with the
+second-slot connecting map `𝟙 ⊗ tateδ` equals the `φ`-shifted `(p, q)` cup on
+`shiftUp B` postcomposed by the target connecting map `tateδ` (times the sign
+`(-1)^p`). This is exactly the `←`-branch computation of
+`isTateCup_agree_right_step`, packaged so the associativity assembly can reuse it
+for both the inner `A ⌣ B` cup (with `C := A ⊗ B`, `φ := 𝟙`) and the outer
+`A ⌣ (B ⊗ C)` cup (with `B := B ⊗ C`, `φ := 𝟙`). No added hypotheses.
+
+blueprint.tex cup:tate (Prop. 2.13)(iv) (delta_right); foundations:dim-shift -/
+theorem tateCup_shiftUp_delta_right (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (p q : ℤ) :
+    MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
+          (TateCohomology.δ (shiftUpShortComplex_shortExact B) q) ≫
+        tateCup A B C φ p (q + 1) =
+      ((-1 : k) ^ p.natAbs) •
+        (tateCup A (shiftUp B) (shiftUp C) (shiftUpPairingRight A B C φ) p q ≫
+          TateCohomology.δ (shiftUpShortComplex_shortExact C) (p + q) ≫
+          eqToHom (by
+            change tateCohomology C ((p + q) + 1)
+              = tateCohomology C (p + (q + 1))
+            rw [show ((p + q) + 1 : ℤ) = p + (q + 1) by ring])) := by
+  have hFd := (tateCup_isTateCup (k := k) (G := G)).delta_right A
+    (shiftUpShortComplex_shortExact B) (shiftUpShortComplex_shortExact C)
+    (indPairingRight A B C φ) φ (shiftUpPairingRight A B C φ)
+    (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
+      shiftUp_ladder_right_f A B C φ)
+    (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
+      (shiftUp_ladder_right_g A B C φ).symm) p q
+  exact hFd.symm
+
 section ShiftRightUpRHSHelper
 -- The `.X₁`/`.X₃` ↔ `C`/`shiftUp C` junction defeqs in the associator-naturality
 -- transport are only `instances`-transparent; make `shiftUp`/`shiftUpShortComplex`
@@ -92,50 +156,10 @@ theorem isTateCupAssoc_shift_right_up_rhs (A B C : Rep k G) (p q r : ℤ) :
   -- `B ⌣ C` fold carries a `(-1)^{q}` and the outer `A ⌣ (B⊗C)` fold a `(-1)^{p}`.
   -- Rewrite `𝟙_{Ĥ^p A ⊗ Ĥ^q B}` as `𝟙 ⊗ₘ 𝟙` so `E = (𝟙 ⊗ₘ 𝟙) ⊗ₘ δC` is in the
   -- `(f ⊗ₘ g) ⊗ₘ h` shape required by `associator_naturality`.
-  -- `tateCup_shiftUp_delta_right` is defined later in this file, so inline its
-  -- `IsTateCup.delta_right` instantiation for the inner (`B ⌣ C`) and outer
-  -- (`A ⌣ (B⊗C)`) canonical cups (both emit a `(-1)^{·}` right-slot sign).
-  have hInner :
-      MonoidalCategory.tensorHom (𝟙 (tateCohomology B q))
-            (TateCohomology.δ (shiftUpShortComplex_shortExact C) r) ≫
-          tateCup B C (B ⊗ C) (𝟙 (B ⊗ C)) q (r + 1) =
-        ((-1 : k) ^ q.natAbs) •
-          (tateCup B (shiftUp C) (shiftUp (B ⊗ C))
-              (shiftUpPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C))) q r ≫
-            TateCohomology.δ (shiftUpShortComplex_shortExact (B ⊗ C)) (q + r) ≫
-            eqToHom (by
-              change tateCohomology (B ⊗ C) ((q + r) + 1)
-                = tateCohomology (B ⊗ C) (q + (r + 1))
-              rw [show ((q + r) + 1 : ℤ) = q + (r + 1) by ring])) :=
-    ((tateCup_isTateCup (k := k) (G := G)).delta_right B
-        (shiftUpShortComplex_shortExact C) (shiftUpShortComplex_shortExact (B ⊗ C))
-        (indPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C))) (𝟙 (B ⊗ C))
-        (shiftUpPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C)))
-        (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-          shiftUp_ladder_right_f B C (B ⊗ C) (𝟙 (B ⊗ C)))
-        (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-          (shiftUp_ladder_right_g B C (B ⊗ C) (𝟙 (B ⊗ C))).symm) q r).symm
-  have hOuter :
-      MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
-            (TateCohomology.δ (shiftUpShortComplex_shortExact (B ⊗ C)) (q + r)) ≫
-          tateCup A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C))) p ((q + r) + 1) =
-        ((-1 : k) ^ p.natAbs) •
-          (tateCup A (shiftUp (B ⊗ C)) (shiftUp (A ⊗ (B ⊗ C)))
-              (shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))) p (q + r) ≫
-            TateCohomology.δ (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
-            eqToHom (by
-              change tateCohomology (A ⊗ (B ⊗ C)) ((p + (q + r)) + 1)
-                = tateCohomology (A ⊗ (B ⊗ C)) (p + ((q + r) + 1))
-              rw [show ((p + (q + r)) + 1 : ℤ) = p + ((q + r) + 1) by ring])) :=
-    ((tateCup_isTateCup (k := k) (G := G)).delta_right A
-        (shiftUpShortComplex_shortExact (B ⊗ C))
-        (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C)))
-        (indPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))) (𝟙 (A ⊗ (B ⊗ C)))
-        (shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C))))
-        (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-          shiftUp_ladder_right_f A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C))))
-        (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-          (shiftUp_ladder_right_g A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))).symm) p (q + r)).symm
+  -- `tateCup_shiftUp_delta_right` for the inner (`B ⌣ C`) and outer (`A ⌣ (B⊗C)`)
+  -- canonical cups (both emit a `(-1)^{·}` right-slot sign).
+  have hInner := tateCup_shiftUp_delta_right B C (B ⊗ C) (𝟙 (B ⊗ C)) q r
+  have hOuter := tateCup_shiftUp_delta_right A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C))) p (q + r)
   -- Associator naturality, stated over the junction objects (`tateCohomology C (r + 1)` /
   -- `tateCohomology (shiftUp C) r`) so that the `rw` below matches syntactically.
   have hnat :
@@ -237,88 +261,16 @@ theorem isTateCupAssoc_shift_right_up_core_rhs (p q r : ℤ) (A B C : Rep k G) :
           eqToHom (by rw [show ((p + (q + r)) + 1 : ℤ) = p + (q + (r + 1)) by ring]; rfl) ≫
           (tateCohomologyFunctor (p + (q + (r + 1)))).map (α_ A B C).inv ≫
           eqToHom (by rw [show (p + (q + (r + 1)) : ℤ) = (p + q) + (r + 1) by ring])) := by
-  -- STEP 1 (machine-checked functorial folds — the structural half of the bridge).
-  -- Inner-cup fold: the canonical `𝟙`-pairing cup `B ⌣ shiftUp C` into `B ⊗ shiftUp C`
-  -- bridges to the `shiftUpPairingRight`-pairing cup into `shiftUp (B ⊗ C)` via
-  -- `(tateCup_isTateCup).functorial` (fA = 𝟙 B, fB = 𝟙 (shiftUp C),
-  -- fC = shiftUpPairingRight B C (B⊗C) 𝟙).
-  have hInnerFold :
-      tateCup B (shiftUp C) (shiftUp (B ⊗ C))
-          (shiftUpPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C))) q r
-        = tateCup B (shiftUp C) (B ⊗ shiftUp C : Rep k G)
-            (𝟙 (B ⊗ shiftUp C : Rep k G)) q r ≫
-          (tateCohomologyFunctor (q + r)).map
-            (shiftUpPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C))) := by
-    have h := (tateCup_isTateCup (k := k) (G := G)).functorial (𝟙 B)
-      (𝟙 (shiftUp C)) (shiftUpPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C)))
-      (𝟙 (B ⊗ shiftUp C : Rep k G))
-      (shiftUpPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C)))
-      (by rw [MonoidalCategory.id_tensorHom_id]) q r
-    simp only [CategoryTheory.Functor.map_id, MonoidalCategory.id_tensorHom_id,
-      Category.id_comp] at h
-    exact h
-  -- Outer-cup fold: `A ⌣ (B ⊗ shiftUp C)` (canonical `𝟙` pairing) bridges to
-  -- `A ⌣ shiftUp (B ⊗ C)` (shiftUpPairingRight) via `functorial` along
-  -- fB = shiftUpPairingRight B C (B⊗C) 𝟙, the transport morphism being
-  -- fC_out = (A ◁ shiftUpPairingRight B C (B⊗C) 𝟙) ≫ shiftUpPairingRight A (B⊗C) (A⊗(B⊗C)) 𝟙.
-  have hOuterFold :
-      MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
-          ((tateCohomologyFunctor (q + r)).map
-            (shiftUpPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C)))) ≫
-        tateCup A (shiftUp (B ⊗ C)) (shiftUp (A ⊗ (B ⊗ C)))
-          (shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))) p (q + r)
-      = tateCup A (B ⊗ shiftUp C : Rep k G) (A ⊗ (B ⊗ shiftUp C) : Rep k G)
-            (𝟙 (A ⊗ (B ⊗ shiftUp C) : Rep k G)) p (q + r) ≫
-          (tateCohomologyFunctor (p + (q + r))).map
-            ((A ◁ shiftUpPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) ≫
-              shiftUpPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-                (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) := by
-    have h := (tateCup_isTateCup (k := k) (G := G)).functorial (𝟙 A)
-      (shiftUpPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)))
-      ((A ◁ shiftUpPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) ≫
-        shiftUpPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-          (𝟙 (A ⊗ (B ⊗ C) : Rep k G)))
-      (𝟙 (A ⊗ (B ⊗ shiftUp C) : Rep k G))
-      (shiftUpPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-        (𝟙 (A ⊗ (B ⊗ C) : Rep k G)))
-      (by rw [MonoidalCategory.id_tensorHom, Category.id_comp]) p (q + r)
-    simp only [CategoryTheory.Functor.map_id] at h
-    exact h
-  -- Combine the two folds: rewrite the fully-folded `S_R` cup pair back to the
-  -- canonical `ih`-cups of `R₀` followed by the transport `map fC_out`.
-  have hSR :
-      MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
-          (tateCup B (shiftUp C) (shiftUp (B ⊗ C))
-            (shiftUpPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C))) q r) ≫
-        tateCup A (shiftUp (B ⊗ C)) (shiftUp (A ⊗ (B ⊗ C)))
-          (shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))) p (q + r)
-      = MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
-          (tateCup B (shiftUp C) (B ⊗ shiftUp C : Rep k G)
-            (𝟙 (B ⊗ shiftUp C : Rep k G)) q r) ≫
-        tateCup A (B ⊗ shiftUp C : Rep k G) (A ⊗ (B ⊗ shiftUp C) : Rep k G)
-          (𝟙 (A ⊗ (B ⊗ shiftUp C) : Rep k G)) p (q + r) ≫
-        (tateCohomologyFunctor (p + (q + r))).map
-          ((A ◁ shiftUpPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) ≫
-            shiftUpPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-              (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) := by
-    rw [hInnerFold, MonoidalCategory.id_tensorHom, MonoidalCategory.whiskerLeft_comp,
-      ← MonoidalCategory.id_tensorHom, ← MonoidalCategory.id_tensorHom, Category.assoc,
-      hOuterFold]
-  -- Rewrite `S_R` (the goal RHS) using the folds, exposing the shared
-  -- `assoc.hom ≫ (𝟙 ⊗ₘ innerR₀) ≫ outerR₀` prefix and reducing to the tail bridge.
-  rw [reassoc_of% hSR]
+  -- Fold both right-slot pairings into the canonical cups (`tateCup_right_fold_pair`).
+  rw [reassoc_of% tateCup_right_fold_pair A B (shiftUp C) (shiftUp (B ⊗ C))
+    (shiftUp (A ⊗ (B ⊗ C)))
+    (shiftUpPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C)))
+    (shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))) p q r]
   -- STEP 2 (this task, `cup-12-5-4-1-5-1-1-1-2`): the residual TAIL naturality bridge.
   -- Generic degree-cast slides (subst-based, cf. the `hbr` helper of
   -- `isTateCupAssoc_shift_right_up_rhs`): slide an `eqToHom` degree cast past a
   -- functor `map` and past a `tateδ`, both in the trailing-`w` form so they fire on
   -- the right-associated goal.
-  have mapS : ∀ {X Y : Rep k G} (f : X ⟶ Y) (m n : ℤ) (e : m = n) {W : ModuleCat k}
-      (w : tateCohomology Y n ⟶ W),
-      eqToHom (congrArg (tateCohomology X) e) ≫
-          (tateCohomologyFunctor n).map f ≫ w
-        = (tateCohomologyFunctor m).map f ≫
-          eqToHom (congrArg (tateCohomology Y) e) ≫ w := by
-    intro X Y f m n e W w; subst e; simp
   have delS : ∀ (X : Rep k G) (m n : ℤ) (e : m = n) {W : ModuleCat k}
       (w : tateCohomology X (n + 1) ⟶ W),
       eqToHom (congrArg (tateCohomology (shiftUp X)) e) ≫
@@ -338,17 +290,17 @@ theorem isTateCupAssoc_shift_right_up_core_rhs (p q r : ℤ) (A B C : Rep k G) :
   rw [← reassoc_of% hnat]
   -- Slide the leading degree cast past `map (α_ A B (shiftUp C)).hom` and cancel it
   -- against `map (α_ A B (shiftUp C)).inv`.
-  rw [mapS (α_ A B (shiftUp C)).hom (p + (q + r)) ((p + q) + r) (by ring),
+  rw [eqToHom_map_slide (α_ A B (shiftUp C)).hom (p + (q + r)) ((p + q) + r) (by ring),
     ← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
   -- Slide the cast rightward through the two folded pairing `map`s and the outer `tateδ`.
-  rw [mapS (A ◁ shiftUpPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)))
+  rw [eqToHom_map_slide (A ◁ shiftUpPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)))
       (p + (q + r)) ((p + q) + r) (by ring),
-    mapS (shiftUpPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
+    eqToHom_map_slide (shiftUpPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
         (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) (p + (q + r)) ((p + q) + r) (by ring),
     delS (A ⊗ (B ⊗ C) : Rep k G) (p + (q + r)) ((p + q) + r) (by ring)]
   -- Reconcile the two degree casts around `map (α_ A B C).inv` on each side.
-  rw [mapS (α_ A B C).inv ((p + (q + r)) + 1) (((p + q) + r) + 1) (by ring),
-    mapS (α_ A B C).inv ((p + (q + r)) + 1) (p + (q + (r + 1))) (by ring)]
+  rw [eqToHom_map_slide (α_ A B C).inv ((p + (q + r)) + 1) (((p + q) + r) + 1) (by ring),
+    eqToHom_map_slide (α_ A B C).inv ((p + (q + r)) + 1) (p + (q + (r + 1))) (by ring)]
   simp only [eqToHom_trans]
 
 -- Budget: the section-wide `attribute [local reducible] shiftUp` hack (ELABORATION.md
@@ -1070,79 +1022,18 @@ theorem tateCup_shift_right_down_core_rhs (p q r : ℤ) (A B C : Rep k G) :
           -- lemma `TransportApi.shiftDownShortComplex_X₃` (`.X₃ = (A⊗B)⊗C`).
           eqToHom (by rw [show (p + (q + (r - 1)) : ℤ) = (p + q) + (r - 1) by ring,
             shiftDownShortComplex_X₃])) := by
-  have hInnerFold :
-      tateCup B (shiftDown C) (shiftDown (B ⊗ C : Rep k G))
-          (shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) q ((r - 1) + 1)
-        = tateCup B (shiftDown C) (B ⊗ shiftDown C : Rep k G)
-            (𝟙 (B ⊗ shiftDown C : Rep k G)) q ((r - 1) + 1) ≫
-          (tateCohomologyFunctor (q + ((r - 1) + 1))).map
-            (shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) := by
-    have h := (tateCup_isTateCup (k := k) (G := G)).functorial (𝟙 B)
-      (𝟙 (shiftDown C)) (shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)))
-      (𝟙 (B ⊗ shiftDown C : Rep k G))
-      (shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)))
-      (by rw [MonoidalCategory.id_tensorHom_id]) q ((r - 1) + 1)
-    simp only [CategoryTheory.Functor.map_id, MonoidalCategory.id_tensorHom_id,
-      Category.id_comp] at h
-    exact h
-  have hOuterFold :
-      MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
-          ((tateCohomologyFunctor (q + ((r - 1) + 1))).map
-            (shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)))) ≫
-        tateCup A (shiftDown (B ⊗ C : Rep k G)) (shiftDown (A ⊗ (B ⊗ C) : Rep k G))
-          (shiftDownPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-            (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) p (q + ((r - 1) + 1))
-      = tateCup A (B ⊗ shiftDown C : Rep k G) (A ⊗ (B ⊗ shiftDown C) : Rep k G)
-            (𝟙 (A ⊗ (B ⊗ shiftDown C) : Rep k G)) p (q + ((r - 1) + 1)) ≫
-          (tateCohomologyFunctor (p + (q + ((r - 1) + 1)))).map
-            ((A ◁ shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) ≫
-              shiftDownPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-                (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) := by
-    have h := (tateCup_isTateCup (k := k) (G := G)).functorial (𝟙 A)
-      (shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)))
-      ((A ◁ shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) ≫
-        shiftDownPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-          (𝟙 (A ⊗ (B ⊗ C) : Rep k G)))
-      (𝟙 (A ⊗ (B ⊗ shiftDown C) : Rep k G))
-      (shiftDownPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-        (𝟙 (A ⊗ (B ⊗ C) : Rep k G)))
-      (by rw [MonoidalCategory.id_tensorHom, Category.id_comp]) p (q + ((r - 1) + 1))
-    simp only [CategoryTheory.Functor.map_id] at h
-    exact h
-  have hSR :
-      MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
-          (tateCup B (shiftDown C) (shiftDown (B ⊗ C : Rep k G))
-            (shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) q ((r - 1) + 1)) ≫
-        tateCup A (shiftDown (B ⊗ C : Rep k G)) (shiftDown (A ⊗ (B ⊗ C) : Rep k G))
-          (shiftDownPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-            (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) p (q + ((r - 1) + 1))
-      = MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
-          (tateCup B (shiftDown C) (B ⊗ shiftDown C : Rep k G)
-            (𝟙 (B ⊗ shiftDown C : Rep k G)) q ((r - 1) + 1)) ≫
-        tateCup A (B ⊗ shiftDown C : Rep k G) (A ⊗ (B ⊗ shiftDown C) : Rep k G)
-          (𝟙 (A ⊗ (B ⊗ shiftDown C) : Rep k G)) p (q + ((r - 1) + 1)) ≫
-        (tateCohomologyFunctor (p + (q + ((r - 1) + 1)))).map
-          ((A ◁ shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) ≫
-            shiftDownPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
-              (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) := by
-    rw [hInnerFold, MonoidalCategory.id_tensorHom, MonoidalCategory.whiskerLeft_comp,
-      ← MonoidalCategory.id_tensorHom, ← MonoidalCategory.id_tensorHom, Category.assoc,
-      hOuterFold]
-  rw [reassoc_of% hSR]
-  have mapS : ∀ {X Y : Rep k G} (f : X ⟶ Y) (m n : ℤ) (e : m = n) {W : ModuleCat k}
-      (w : tateCohomology Y n ⟶ W),
-      eqToHom (congrArg (tateCohomology X) e) ≫
-          (tateCohomologyFunctor n).map f ≫ w
-        = (tateCohomologyFunctor m).map f ≫
-          eqToHom (congrArg (tateCohomology Y) e) ≫ w := by
-    intro X Y f m n e W w; subst e; simp
+  -- Fold both right-slot pairings into the canonical cups (`tateCup_right_fold_pair`).
+  rw [reassoc_of% tateCup_right_fold_pair A B (shiftDown C) (shiftDown (B ⊗ C))
+    (shiftDown (A ⊗ (B ⊗ C)))
+    (shiftDownPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C)))
+    (shiftDownPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))) p q ((r - 1) + 1)]
   rw [← shiftDown_assoc_right_square A B C]
   simp only [Functor.map_comp, Category.assoc]
-  rw [mapS (α_ A B (shiftDown C)).hom (p+(q+(r-1+1))) (p+q+(r-1+1)) (by ring),
+  rw [eqToHom_map_slide (α_ A B (shiftDown C)).hom (p+(q+(r-1+1))) (p+q+(r-1+1)) (by ring),
       ← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
-  rw [mapS (A ◁ shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)))
+  rw [eqToHom_map_slide (A ◁ shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G)))
         (p + (q + (r - 1 + 1))) (p + q + (r - 1 + 1)) (by ring),
-      mapS (shiftDownPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
+      eqToHom_map_slide (shiftDownPairingRight A (B ⊗ C : Rep k G) (A ⊗ (B ⊗ C) : Rep k G)
           (𝟙 (A ⊗ (B ⊗ C) : Rep k G)))
         (p + (q + (r - 1 + 1))) (p + q + (r - 1 + 1)) (by ring)]
   have hnat := tateδ_shiftDown_assoc_right_naturality A B C (p + (q + (r - 1)))
@@ -1166,9 +1057,10 @@ theorem tateCup_shift_right_down_core_rhs (p q r : ℤ) (A B C : Rep k G) :
     intro S hS hac m n e s h1 h2; subst e; simp
   rw [← reassoc_of% hInv]
   rw [inv_eqToHom, inv_eqToHom]
-  rw [mapS (shiftDownMap (α_ A B C).inv) (p + (q + (r - 1 + 1))) (p + q + (r - 1 + 1)) (by ring),
-      mapS (shiftDownMap (α_ A B C).inv) (p + (q + (r - 1 + 1))) ((p + (q + (r - 1))) + 1)
-        (by ring)]
+  rw [eqToHom_map_slide (shiftDownMap (α_ A B C).inv) (p + (q + (r - 1 + 1)))
+        (p + q + (r - 1 + 1)) (by ring),
+      eqToHom_map_slide (shiftDownMap (α_ A B C).inv) (p + (q + (r - 1 + 1)))
+        ((p + (q + (r - 1))) + 1) (by ring)]
   rw [jinvS (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C : Rep k G))
       (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n)
       (p + (q + (r - 1))) (p + q + (r - 1)) (by ring) (p + q + (r - 1 + 1))
@@ -1659,6 +1551,9 @@ Hom `(Rep.ihom A).obj C = (ihom A).obj C` and the counit `ihom.ev A` of the
 tensor–hom adjunction, precomposed with the braiding so that the internal-hom factor
 comes first. This is the pairing `Hom(A, C) × A → C` of `cup:delta-both-tate`(b). -/
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(b): evaluation pairing `Hom(A,C)×A→C`
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — a transparent wrapper, the
+-- composite of two Mathlib maps (braiding, then the closed-structure counit).
+@[implicit_reducible]
 noncomputable def evalPairing (A C : Rep k G) : (ihom A).obj C ⊗ A ⟶ C :=
   (β_ _ _).hom ≫ (ihom.ev A).app C
 
@@ -1685,7 +1580,7 @@ Single source of truth for this identity (consumed by `CFT.TateNakayama.Duality`
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(b): evaluation pairing on a pure tensor
 lemma evalPairing_hom_tmul (A B : Rep k G) (f : A.V →ₗ[k] B.V) (a : A.V) :
     (evalPairing A B).hom ((f : ((Rep.ihom A).obj B).V) ⊗ₜ a) = f a := by
-  -- PORT (port-cup-l15-1): the source's `erw [comp_apply]` is a plain `rw` here; the residual
+  -- PORT (port-cup-l15-1): the source's extended rewrite is a plain `rw` here; the residual
   -- goal identifies `Rep.ihom` with `ihom` and the braiding/evaluation of `Rep` on a pure tensor,
   -- a Mathlib-side defeq (the statement's `(f : ((Rep.ihom A).obj B).V)` coercion is itself not
   -- type-correct at `.implicit`, so the `comm_apply`/`ihom_ev_app_hom` rewrites cannot fire).
@@ -1871,38 +1766,6 @@ theorem tateCup_delta_both_eval_accum_sign (i : ℕ) :
   omega
 
 
-open CFT.Foundations CategoryTheory.MonoidalCategory in
-/-- **Reusable second-slot `shiftUp` transport for `tateCup`** (`cup-12-5-3-1`
-support). Instantiates `IsTateCup.delta_right` (`tateCup_isTateCup`) at the
-second-slot shift-up short exact sequence `0 → B → Ind_G B → shiftUp B → 0`, for
-an arbitrary pairing `φ : A ⊗ B ⟶ C`: precomposing the `(p, q+1)` cup with the
-second-slot connecting map `𝟙 ⊗ tateδ` equals the `φ`-shifted `(p, q)` cup on
-`shiftUp B` postcomposed by the target connecting map `tateδ` (times the sign
-`(-1)^p`). This is exactly the `←`-branch computation of
-`isTateCup_agree_right_step`, packaged so the associativity assembly can reuse it
-for both the inner `A ⌣ B` cup (with `C := A ⊗ B`, `φ := 𝟙`) and the outer
-`A ⌣ (B ⊗ C)` cup (with `B := B ⊗ C`, `φ := 𝟙`). No added hypotheses.
-
-blueprint.tex cup:tate (Prop. 2.13)(iv) (delta_right); foundations:dim-shift -/
-theorem tateCup_shiftUp_delta_right (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (p q : ℤ) :
-    MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
-          (TateCohomology.δ (shiftUpShortComplex_shortExact B) q) ≫
-        tateCup A B C φ p (q + 1) =
-      ((-1 : k) ^ p.natAbs) •
-        (tateCup A (shiftUp B) (shiftUp C) (shiftUpPairingRight A B C φ) p q ≫
-          TateCohomology.δ (shiftUpShortComplex_shortExact C) (p + q) ≫
-          eqToHom (by
-            change tateCohomology C ((p + q) + 1)
-              = tateCohomology C (p + (q + 1))
-            rw [show ((p + q) + 1 : ℤ) = p + (q + 1) by ring])) := by
-  have hFd := (tateCup_isTateCup (k := k) (G := G)).delta_right A
-    (shiftUpShortComplex_shortExact B) (shiftUpShortComplex_shortExact C)
-    (indPairingRight A B C φ) φ (shiftUpPairingRight A B C φ)
-    (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-      shiftUp_ladder_right_f A B C φ)
-    (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-      (shiftUp_ladder_right_g A B C φ).symm) p q
-  exact hFd.symm
 
 section ShiftUpDeltaSealInd
 -- ELABORATION.md technique 12 (seal objects `[local irreducible]`): the statement

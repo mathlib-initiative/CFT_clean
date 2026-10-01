@@ -100,7 +100,7 @@ theorem augSub_isClosed (hlc : IsLevelCompact A) (U : OpenNormalSubgroup G) :
       simp only [show ∀ a : Rep.quotientToInvariants A U.toSubgroup,
           layerNormTransition (A := A) (le_refl U) a = a from
         fun a => layerNormTransition_self a] at hb
-      simpa only [flexFU] using hb
+      rwa [flexFU_coe]
     · rintro ⟨a, rfl⟩
       exact (flexFU U a).2
   rw [hset]
@@ -125,7 +125,13 @@ theorem negOneTargetComp_coherent (z : tateNegOneLimit A) {V U : OpenNormalSubgr
   have hh : (OrderDual.toDual U) ≤ (OrderDual.toDual V) := OrderDual.toDual_le_toDual.mpr h
   -- `f hh (z_V) = z_U` with `f hh = tateNegOneTransition (ofDual_le_ofDual.mpr hh)`;
   -- `ofDual (toDual U) = U` definitionally, and the transition proof arg is irrelevant.
-  exact z.2 hh
+  obtain ⟨v, hv⟩ := z
+  have hv' := hv
+  rw [tateNegOneLimit, mem_AddInvLim] at hv'
+  have hcoh := hv' hh
+  rw [LinearMap.toAddMonoidHom_coe] at hcoh
+  rw [negOneTargetComp, negOneTargetComp]
+  exact hcoh
 
 /-- The fibre-defining set inside the norm kernel `{}_{N_{G/U}}C^U = normKer A U`:
 the set of `y` whose finite-layer Tate class `mk y ∈ Θ⁻¹(G/U,C^U)` equals `z_U`.
@@ -134,6 +140,12 @@ It is a coset of `I_{G/U}C^U`. Carried in `↥(normKer A U)`. -/
 def negOneFibreSet (z : tateNegOneLimit A) (U : OpenNormalSubgroup G) :
     Set (normKer A U) :=
   {y | Submodule.Quotient.mk y = negOneTargetComp z U}
+
+/-- Membership in the fibre set `negOneFibreSet z U` (its defining condition). -/
+theorem mem_negOneFibreSet {z : tateNegOneLimit A} {U : OpenNormalSubgroup G}
+    {y : normKer A U} :
+    y ∈ negOneFibreSet z U ↔ Submodule.Quotient.mk y = negOneTargetComp z U :=
+  Iff.rfl
 
 /-- The subspace topology on the norm kernel `{}_{N_{G/U}}C^U = normKer A U`,
 induced from the level-compact layer topology `flexFactorTopology hlc U` on
@@ -185,7 +197,7 @@ theorem negOneKer_t2Space (hlc : IsLevelCompact A) (U : OpenNormalSubgroup G) :
 theorem negOneFibreSet_nonempty (z : tateNegOneLimit A) (U : OpenNormalSubgroup G) :
     (negOneFibreSet z U).Nonempty := by
   obtain ⟨y₀, hy₀⟩ := Submodule.Quotient.mk_surjective _ (negOneTargetComp z U)
-  exact ⟨y₀, hy₀⟩
+  exact ⟨y₀, mem_negOneFibreSet.mpr hy₀⟩
 
 /-- The fibre is **closed** in the norm kernel: fixing a representative `y₀`
 (`negOneFibreSet_nonempty`), the fibre is the coset `y₀ + I_{G/U}C^U`, i.e. the
@@ -211,7 +223,7 @@ theorem negOneFibreSet_isClosed (hlc : IsLevelCompact A) (z : tateNegOneLimit A)
             (y₀ : Rep.quotientToInvariants A U.toSubgroup)) ⁻¹'
         (SetLike.coe (augSub A U)) := by
     ext y
-    simp only [negOneFibreSet, Set.mem_ofPred_eq, Set.mem_preimage, SetLike.mem_coe]
+    rw [mem_negOneFibreSet, Set.mem_preimage, SetLike.mem_coe]
     rw [← hy₀, Submodule.Quotient.eq, Submodule.mem_comap, Submodule.subtype_apply,
       AddSubgroupClass.coe_sub]
   rw [hset]
@@ -227,7 +239,7 @@ into the fibre over `U`, by the coherence of `z` under `tateNegOneTransition`
 theorem negOneFibreMap_mem {z : tateNegOneLimit A} {V U : OpenNormalSubgroup G}
     (h : V ≤ U) {y : normKer A V} (hy : y ∈ negOneFibreSet z V) :
     normKerTransition (A := A) h y ∈ negOneFibreSet z U := by
-  simp only [negOneFibreSet, Set.mem_ofPred_eq] at hy ⊢
+  rw [mem_negOneFibreSet] at hy ⊢
   have hmapQ : tateNegOneTransition (A := A) h (Submodule.Quotient.mk y)
       = Submodule.Quotient.mk (normKerTransition (A := A) h y) := by
     rw [tateNegOneTransition, Submodule.mapQ_apply]

@@ -88,6 +88,13 @@ def interLayerFibreSet {V' U' : OpenNormalSubgroup G} (hVU : V' ≤ U')
     Set (Rep.quotientToInvariants A V.1.toSubgroup) :=
   {y | layerNormTransition (A := A) (V.2.trans hVU) y = x}
 
+/-- Membership in the relative fibre set (its defining condition). -/
+theorem mem_interLayerFibreSet {V' U' : OpenNormalSubgroup G} {hVU : V' ≤ U'}
+    {x : Rep.quotientToInvariants A U'.toSubgroup} {V : {V : OpenNormalSubgroup G // V ≤ V'}}
+    {y : Rep.quotientToInvariants A V.1.toSubgroup} :
+    y ∈ interLayerFibreSet hVU x V ↔ layerNormTransition (A := A) (V.2.trans hVU) y = x :=
+  Iff.rfl
+
 /-- The relative fibre is **nonempty** when `x ∈ \UN_{U'}(A)`: since
 `x ∈ range(N_{U'/V})` for every `V ≤ U'` (in particular `V ≤ V' ≤ U'`), there is
 `y ∈ C^V` with `N_{U'/V}(y) = x`. -/
@@ -96,8 +103,8 @@ theorem interLayerFibreSet_nonempty {V' U' : OpenNormalSubgroup G} (hVU : V' ≤
     {x : Rep.quotientToInvariants A U'.toSubgroup} (hx : x ∈ layerUniversalNorms A U')
     (V : {V : OpenNormalSubgroup G // V ≤ V'}) :
     (interLayerFibreSet hVU x V).Nonempty := by
-  obtain ⟨y, hy⟩ := (mem_layerUniversalNorms.mp hx) ⟨V.1, V.2.trans hVU⟩
-  exact ⟨y, hy⟩
+  obtain ⟨y, hy⟩ := LinearMap.mem_range.mp ((mem_layerUniversalNorms.mp hx) ⟨V.1, V.2.trans hVU⟩)
+  exact ⟨y, mem_interLayerFibreSet.mpr hy⟩
 
 /-- The relative fibre is **closed** (hence compact) in the layer: it is the
 preimage `N_{U'/V}⁻¹({x})` of the point `x`, a closed set since `N_{U'/V}` is
@@ -116,8 +123,7 @@ theorem interLayerFibreSet_isClosed (hlc : IsLevelCompact A) {V' U' : OpenNormal
       = (fun z : Rep.quotientToInvariants A V.1.toSubgroup =>
           layerNormTransition (A := A) (V.2.trans hVU) z) ⁻¹' {x} := by
     ext z
-    simp only [interLayerFibreSet, Set.mem_ofPred_eq, Set.mem_preimage,
-      Set.mem_singleton_iff]
+    rw [mem_interLayerFibreSet, Set.mem_preimage, Set.mem_singleton_iff]
   rw [hSeq]
   exact (isClosed_singleton (x := x)).preimage (continuous_layerNormTransition hlc _)
 
@@ -132,14 +138,18 @@ theorem interLayerFibreMap_mem {V' U' : OpenNormalSubgroup G} (hVU : V' ≤ U')
     (h : V₁.1 ≤ V₂.1) {y : Rep.quotientToInvariants A V₁.1.toSubgroup}
     (hy : y ∈ interLayerFibreSet hVU x V₁) :
     layerNormTransition (A := A) h y ∈ interLayerFibreSet hVU x V₂ := by
-  simp only [interLayerFibreSet, Set.mem_ofPred_eq] at hy ⊢
+  rw [mem_interLayerFibreSet] at hy ⊢
   rw [layerNormTransition_comp h (V₂.2.trans hVU) y]
   exact hy
 
 /-- The relative fibre object as a bundled topological space: the subspace
 `↥(interLayerFibreSet hVU x V)` of the layer `C^V`, with the level-compact layer
-topology. -/
+topology.
+
+`@[implicit_reducible]`: a transparent wrapper (`TopCat.of` of the fibre subtype), so the
+elements of the fibre object read as elements of the subtype. -/
 -- blueprint.tex cf:universal-norms-lc (relative fibre object)
+@[implicit_reducible]
 noncomputable def interLayerFibreObj (hlc : IsLevelCompact A) {V' U' : OpenNormalSubgroup G}
     (hVU : V' ≤ U') (x : Rep.quotientToInvariants A U'.toSubgroup)
     (V : {V : OpenNormalSubgroup G // V ≤ V'}) : TopCat.{u} :=
@@ -150,8 +160,12 @@ noncomputable def interLayerFibreObj (hlc : IsLevelCompact A) {V' U' : OpenNorma
 `V ↦ ↥(interLayerFibreSet hVU x V)` and a morphism `V₁ ⟶ V₂` (`V₁ ≤ V₂`) to the norm
 transition `N_{V₂/V₁}` restricted to the fibres — well defined by `interLayerFibreMap_mem`,
 continuous by `continuous_layerNormTransition`.  Sections are coherent norm
-threads below `V'` mapping to `x` at the top layer `U'`. -/
+threads below `V'` mapping to `x` at the top layer `U'`.
+
+`@[implicit_reducible]`: a transparent functor literal (object = `interLayerFibreObj`, map =
+`TopCat.ofHom` of the restricted norm transition), so sections read through `.obj`/`.map`. -/
 -- blueprint.tex cf:universal-norms-lc (relative fibre inverse system)
+@[implicit_reducible]
 noncomputable def interLayerFibreFunctor (hlc : IsLevelCompact A) {V' U' : OpenNormalSubgroup G}
     (hVU : V' ≤ U') (x : Rep.quotientToInvariants A U'.toSubgroup) :
     {V : OpenNormalSubgroup G // V ≤ V'} ⥤ TopCat.{u} where
@@ -251,10 +265,10 @@ theorem exists_layerUniversalNorms_layerNormTransition_eq (hlc : IsLevelCompact 
     rw [mem_layerUniversalNorms]
     rintro ⟨W, hWV'⟩
     have hle : (⟨W, hWV'⟩ : {V : OpenNormalSubgroup G // V ≤ V'}) ≤ top := hWV'
-    have hcoh := hs (homOfLE hle)
-    exact ⟨(s ⟨W, hWV'⟩).1, congrArg Subtype.val hcoh⟩
+    have hcoh := F.sections_property ⟨s, hs⟩ (homOfLE hle)
+    exact LinearMap.mem_range.mpr ⟨(s ⟨W, hWV'⟩).1, congrArg Subtype.val hcoh⟩
   · -- top-layer fibre condition: `N_{U'/V'}(w) = x`.
-    exact (s top).2
+    exact (mem_interLayerFibreSet (hVU := hVU) (x := x) (V := top)).mp (s top).2
 
 /-- **Intermediate-layer surjectivity as a `Submodule.map` equality.**  For a
 level-compact `A` and `V' ≤ U'`, the norm-transition map carries `\UN_{V'}(A)`

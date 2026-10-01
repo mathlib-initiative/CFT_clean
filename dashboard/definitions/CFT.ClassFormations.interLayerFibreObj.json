@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.interLayerFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.LayerUniversalNormsIntermediateSurj: `exists_layerUniversalNorms_layerNormTransition_eq` no longer needs interLayerFibreObj; full build green"
+  }
+ ],
+ "reason": "Transparent wrapper: `TopCat.of ↥(interLayerFibreSet hVU x V)` under a `letI` of the level topology; consumers project elements of the fibre object to the subtype.",
+ "task": "port-classformations-l12-2",
+ "date": "2026-10-01"
+}

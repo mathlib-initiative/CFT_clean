@@ -98,6 +98,13 @@ This is the exact `W`-level analogue of the machine-checked
 `negOneNormImageDescent_pullback`; it consumes only the SES data
 (`hexact`/`hmono`), no `hdiv` and no thread. -/
 -- blueprint.tex cf:tate-les-lc-surj (exactness pull-back to `A'`, `W`-level, ~7404–7470)
+-- Length (~45 lines): necessary as written — three independent transports (`W`-fixedness of
+-- the pulled-back vector, the norm compatibility through `fixedRepMap`, fibre membership),
+-- each a few lines through the existing API (`Rep.hom_comm_apply`, `fixedRepMap_val`,
+-- `hom_norm_apply`, `mem_preimFibreSet`). Extractable lemma: the fixedness step is "invariance
+-- pulls back along an injective equivariant map"; it has no other consumer in this slab, so it
+-- stays inline. No construction defect; the strategy is direct (the `W`-level analogue of
+-- `negOneNormImageDescent_pullback`), not circular.
 theorem preimFibreSet_nonempty_of_descent {A' A A'' : Rep.{u} k G}
     (i : A' ⟶ A) (j : A ⟶ A'')
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -119,7 +126,6 @@ theorem preimFibreSet_nonempty_of_descent {A' A A'' : Rep.{u} k G}
     rw [mem_invariants]
     intro v
     apply hmono
-    change i.hom.toLinearMap (A'.ρ (v : G) w₀) = i.hom.toLinearMap w₀
     change i.hom (A'.ρ (v : G) w₀) = i.hom w₀
     rw [Rep.hom_comm_apply i (v : G) w₀]
     change A.ρ (v : G) (i.hom.toLinearMap w₀) = i.hom.toLinearMap w₀

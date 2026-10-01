@@ -79,6 +79,15 @@ def IsContinuousFixedMap {A B : Rep k G} (hlcA : IsLevelCompact A)
       (fixedRepMap A B f U.toSubgroup).hom.toLinearMap
 
 omit [IsTopologicalGroup G] [CompactSpace G] in
+/-- Unfolding lemma for `IsContinuousFixedMap`: continuity of every induced layer map. -/
+theorem isContinuousFixedMap_iff {A B : Rep k G} {hlcA : IsLevelCompact A}
+    {hlcB : IsLevelCompact B} {f : A ⟶ B} :
+    IsContinuousFixedMap hlcA hlcB f ↔ ∀ U : OpenNormalSubgroup G,
+      @Continuous _ _ (hlcA.topology U.toOpenSubgroup) (hlcB.topology U.toOpenSubgroup)
+        (fixedRepMap A B f U.toSubgroup).hom.toLinearMap :=
+  Iff.rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] in
 /-- Extract the per-layer continuity witness from `IsContinuousFixedMap`: the
 induced layer coefficient map `fixedRepMap f : A^U → B^U` is continuous. -/
 -- blueprint.tex cf:tate-les-lc (continuity of the induced layer maps)
@@ -87,7 +96,7 @@ theorem continuous_fixedRepMap {A B : Rep k G} {hlcA : IsLevelCompact A}
     (U : OpenNormalSubgroup G) :
     @Continuous _ _ (hlcA.topology U.toOpenSubgroup) (hlcB.topology U.toOpenSubgroup)
       (fixedRepMap A B f U.toSubgroup).hom.toLinearMap :=
-  hf U
+  isContinuousFixedMap_iff.mp hf U
 
 omit [IsTopologicalGroup G] [CompactSpace G] in
 /-- The identity morphism has continuous induced layer maps (each is the identity,
@@ -96,7 +105,7 @@ which is continuous). -/
 theorem IsContinuousFixedMap.id [TotallyDisconnectedSpace G] {A : Rep k G}
     (hlcA : IsLevelCompact A) :
     IsContinuousFixedMap hlcA hlcA (𝟙 A) := by
-  intro U
+  refine isContinuousFixedMap_iff.mpr fun U => ?_
   let := hlcA.topology U.toOpenSubgroup
   have h : (fixedRepMap A A (𝟙 A) U.toSubgroup).hom.toLinearMap
       = LinearMap.id := by
@@ -113,7 +122,7 @@ theorem IsContinuousFixedMap.comp [TotallyDisconnectedSpace G] {A B C : Rep k G}
     {f : A ⟶ B} {g : B ⟶ C}
     (hf : IsContinuousFixedMap hlcA hlcB f) (hg : IsContinuousFixedMap hlcB hlcC g) :
     IsContinuousFixedMap hlcA hlcC (f ≫ g) := by
-  intro U
+  refine isContinuousFixedMap_iff.mpr fun U => ?_
   let := hlcA.topology U.toOpenSubgroup
   let := hlcB.topology U.toOpenSubgroup
   let := hlcC.topology U.toOpenSubgroup
@@ -122,7 +131,7 @@ theorem IsContinuousFixedMap.comp [TotallyDisconnectedSpace G] {A B C : Rep k G}
           (fixedRepMap A B f U.toSubgroup).hom.toLinearMap := by
     rw [fixedRepMap_comp]; rfl
   rw [h]
-  exact (hg U).comp (hf U)
+  exact (continuous_fixedRepMap hg U).comp (continuous_fixedRepMap hf U)
 
 omit [IsTopologicalGroup G] [CompactSpace G] in
 /-- **The comap of a closed layer submodule under a continuous layer coefficient
@@ -143,7 +152,7 @@ theorem isClosed_comap_fixedRepMap {A B : Rep k G} {hlcA : IsLevelCompact A}
   let := hlcA.topology U.toOpenSubgroup
   let := hlcB.topology U.toOpenSubgroup
   rw [hpre]
-  exact hS.preimage (hf U)
+  exact hS.preimage (continuous_fixedRepMap hf U)
 
 /-- **Closedness of the residual fixed submodule `A'(U) = unResidualFixed A A'' j U`
 in the `A`-level topology.**  As a set,
@@ -186,7 +195,7 @@ theorem isClosed_unResidualFixed {A A'' : Rep k G} (hA : IsLevelCompact A)
     exact Iff.rfl
   rw [hset]
   refine (layerUniversalNorms_isClosed hA U).inter ?_
-  exact (@isClosed_singleton _ tU'' _ _).preimage (hj U)
+  exact (@isClosed_singleton _ tU'' _ _).preimage (continuous_fixedRepMap hj U)
 
 /-- **Closedness of the residual submodule `A'(U) = unResidualSub A' A A'' i j U`
 in the `(A')`-level topology.**  `unResidualSub` is by definition the comap of the

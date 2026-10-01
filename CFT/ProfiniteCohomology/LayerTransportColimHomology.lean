@@ -484,9 +484,11 @@ theorem uSideContCochainMap_comp {W V U : OpenNormalSubgroup G}
   refine hcomp.symm.trans ?_
   refine contCochainsMap_hom_congr (uSideContTransHom_comp H h₁ h₂) _
     (uSideContTransHom_continuous H _) _ _ ?_
-  rw [uSideContCoeff_hom_toLinearMap]
+  rw [Rep.hom_comp_toLinearMap, uSideContCoeff_hom_toLinearMap, uSideContCoeff_hom_toLinearMap]
   ext x
-  rfl
+  rw [LinearMap.comp_apply, Submodule.coe_inclusion, Submodule.coe_inclusion]
+  change ((uSideContCoeff A H h₁).hom.toLinearMap x).1 = _
+  rw [uSideContCoeff_hom_toLinearMap, Submodule.coe_inclusion]
 
 /-- **The domain-side `U`-indexed continuous-cochain system** `U ↦ C^•(H/(H∩U),
 A^U)` on the opposite poset of open normal subgroups of `G`, transitions the

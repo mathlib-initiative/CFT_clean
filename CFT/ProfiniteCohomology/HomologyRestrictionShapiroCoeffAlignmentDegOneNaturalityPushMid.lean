@@ -131,7 +131,6 @@ namespace CFT.ProfiniteCohomology
 variable {k G : Type u} [CommRing k] [Group G]
     (A : Rep.{u} k G) (K : Subgroup G)
 
-set_option maxHeartbeats 800000 in -- one giant-object junction whnf (combined peel); technique 4/6
 open Classical in
 /-- **MID-literal-free `indIso.hom` carrier handle** (`p15-degree-one-anchor-1-3-3`, route A).
 
@@ -186,7 +185,6 @@ theorem indIso_hom_eq_carriers_classical
   rw [barGroupHomologyIso_inv_peel_carrier A K _ comm]
   conv_rhs => rw [midMap_fold]
 
-set_option maxHeartbeats 800000 in -- one giant induced-object junction whnf; technique 4/6
 open Classical in
 /-- **MIDDLE `homologyπ` push, classical-provenance + `groupHomology`-API spelling**
 (`p15-degree-one-anchor-1-3`).  The classical-provenance companion of `midPush`, additionally
@@ -220,7 +218,6 @@ theorem midPush'
           ((HomologicalComplex.cyclesMap (midMap A K) 1).hom w) :=
   homologyπ_push_generic (midMap A K) 1 w
 
-set_option maxHeartbeats 800000 in -- one giant induced-object junction whnf; technique 4/6
 open Classical in
 /-- **OUTER `homologyπ` push, classical-provenance companion of `outerPush`**
 (`p15-degree-one-anchor-1-3`).  Same statement as `outerPush`, but elaborated under `open Classical`

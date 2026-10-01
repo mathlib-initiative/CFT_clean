@@ -1,4 +1,13 @@
 {
+ "CFT.ClassFormations.LayerTateNegOneIso::backward.isDefEq.respectTransparency.types=false::profiniteLayerTateNegOneIso_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.compatibleNormKerMap",
+   "CFT.ProfiniteCohomology.normEndo",
+   "CFT.ProfiniteCohomology.deflation"
+  ],
+  "note": "The statement identifies `ModuleCat.ofHom (tateNegOneTransition h)` on `layerTateNegOne A U` (quotient of `CFT.ClassFormations.normKer`) with the modified-homology presentation of `Rep.quotientToInvariants A U` (quotient of `ProfiniteCohomology.normKer`), and `hunfold : tateProfiniteTransition … = deflationTateNegOne … ≫ … := rfl` plus `erw [Iso.hom_inv_id_assoc, tateCohomologyIsoOfCompatiblePair_negOne_conj e φ]` cross the `res`/`quotientToInvariants` object seam (rw fails, also with the iso named). Tagging normKer, normKerTransition, tateNegOneTransition (verdicts `tagged`) and repointing the vector-level rfl onto API lemmas (normEndo verdict `api-lemma`) removed four of the seven CFT definitions; compatibleNormKerMap and deflation already have `api-lemma` verdicts. Removing the `.types` marker breaks the `erw`. Recorded `needs` are unminimised (76 constants). Task port-classformations-l09-1."
+ },
  "CFT.ClassFormations.RestrictedDeflationNeg::backward.isDefEq.respectTransparency=false::moduleCatHomologyIso_hom_homologyMap_mkQ'": {
   "cause": "upstream",
   "needs": [

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coeffMapNormKer",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint the consumer `FlexibleFamily.inclusion_naturality_negOne` (`CFT.ClassFormations.RestrictedDeflationTransition`): its final elementwise `change …; exact normEndo_quotOfQuot_coe h _` replaced by `rw [compatibleNormKerMap_coe, coeffMapNormKer_coe, hφdef, infTransCoeffIso_hom_hom_apply_coe, coeffNormNormKer_coe, coeffMapNormKer_coe]` before the same `exact`",
+   "outcome": "seam removed: no CFT constant left in the consumer's load-bearing set (only Mathlib's `Rep.subtype`, upstream)",
+   "evidence": "seamcheck --cache none CFT.ClassFormations.RestrictedDeflationTransition: before, inclusion_naturality_negOne needs [compatibleNormKerMap, coeffMapNormKer, coeffNormNormKer, Rep.subtype, …] (.lake/seams.json run 2); after the repoint see the task notes of port-classformations-l10-1-1 (run 3)"
+  }
+ ],
+ "reason": "Not a pure wrapper (a `codRestrict` with a norm-compatibility proof obligation, defined in an already-landed module with many dependents incl. `Deflation`); its underlying-vector value is exposed by the rfl lemma `coeffMapNormKer_coe`, which consumers should `rw` with instead of unfolding (same verdict shape as `coeffNormNormKer`, `compatibleNormKerMap`).",
+ "task": "port-classformations-l10-1-1",
+ "date": "2026-10-01"
+}

@@ -3244,6 +3244,30 @@ representative of the *same* class.  This block delivers that reduction
 
 -- `hy'`: part of the `port-source` statement (rule 5), not used by the proof.
 set_option linter.unusedVariables false in
+/-- Every class of `Ĥ^q(S)`, `q ≥ 1`, is the class of an inhomogeneous cocycle: `Ĥ^q ≅ H^q`
+is a quotient of the cocycles via the epi `π`. -/
+private theorem exists_tateCocycleClass (S : Rep k G) (q : ℕ) [NeZero q]
+    (w : tateCohomology S (q : ℤ)) :
+    ∃ (y' : (Fin q → G) → S) (hy' : inhomogeneousCochains.d S q y' = 0),
+      w = tateCocycleClass S q y' hy' := by
+  set e := CFT.Foundations.tateCohomologyIsoGroupCohomology S q with he
+  have : Epi (groupCohomology.π S q) := by
+    change Epi ((groupCohomology.inhomogeneousCochains S).homologyπ q)
+    infer_instance
+  obtain ⟨c, hc⟩ :=
+    (ModuleCat.epi_iff_surjective (groupCohomology.π S q)).1 inferInstance (e.hom w)
+  have hy'0 : inhomogeneousCochains.d S q (groupCohomology.iCocycles S q c) = 0 := by
+    have h := (groupCohomology.inhomogeneousCochains S).iCycles_d (i := q) (j := q + 1)
+    have h2 := congrArg (fun m : groupCohomology.cocycles S q ⟶ _ => m.hom c) h
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
+      LinearMap.zero_apply, CochainComplex.of.d] at h2
+    exact h2
+  refine ⟨groupCohomology.iCocycles S q c, hy'0, ?_⟩
+  have hmk : groupCohomology.cocyclesMk (groupCohomology.iCocycles S q c) hy'0 = c := by
+    apply (ModuleCat.mono_iff_injective (groupCohomology.iCocycles S q)).1 inferInstance
+    rw [groupCohomology.iCocycles_mk]
+  rw [tateCocycleClass, hmk, hc, he, ModuleCat.inv_hom_apply]
+
 /-- **Snake-descent representative of a `(q+1)`-cocycle** (blueprint
 `cup:tate-explicit`, `p = 0` branch, Prop. 2.14).
 
@@ -3276,12 +3300,6 @@ theorem tateCup_p0_snake_representative (B : Rep k G) (q : ℕ) [NeZero q]
       tateCocycleClass B (q + 1) y hy = tateCocycleClass B (q + 1) xB hxBc := by
   classical
   have hSB := CFT.Foundations.shiftUpShortComplex_shortExact B
-  -- `TateCohomology.δ` is an isomorphism: the middle term `Ind_G B` is Tate-acyclic.
-  have hacB : ∀ n, CategoryTheory.Limits.IsZero
-      (tateCohomology (CFT.Foundations.shiftUpShortComplex B).X₂ n) :=
-    fun n => CFT.Foundations.isZero_tateCohomology_ind_full B n
-  have hiso : IsIso (TateCohomology.δ hSB (q : ℤ)) :=
-    isIso_tateδ_of_acyclic_middle hSB hacB (q : ℤ)
   -- Degree bridge `↑(q+1) = ↑q + 1`.
   have hcast : tateCohomology B ((q : ℤ) + 1)
       = tateCohomology B ((q + 1 : ℕ) : ℤ) :=
@@ -3290,31 +3308,9 @@ theorem tateCup_p0_snake_representative (B : Rep k G) (q : ℕ) [NeZero q]
   obtain ⟨w, hw⟩ :
       ∃ w, (TateCohomology.δ hSB (q : ℤ)).hom w
         = (eqToHom hcast.symm).hom (tateCocycleClass B (q + 1) y hy) :=
-    (ModuleCat.epi_iff_surjective _).1 inferInstance _
-  -- A cocycle representative `y'` of `w` (inlined `exists_tateCocycleClass`:
-  -- `Ĥ^q ≅ H^q` is a quotient of the cocycles via the epi `π`, `q ≥ 1`).
-  obtain ⟨y', hy', hyrep⟩ :
-      ∃ (y' : (Fin q → G) → CFT.Foundations.shiftUp B)
-        (hy' : inhomogeneousCochains.d (CFT.Foundations.shiftUp B) q y' = 0),
-        w = tateCocycleClass (CFT.Foundations.shiftUp B) q y' hy' := by
-    set S := CFT.Foundations.shiftUp B with hSdef
-    set e := CFT.Foundations.tateCohomologyIsoGroupCohomology S q with he
-    have : Epi (groupCohomology.π S q) := by
-      change Epi ((groupCohomology.inhomogeneousCochains S).homologyπ q)
-      infer_instance
-    obtain ⟨c, hc⟩ :=
-      (ModuleCat.epi_iff_surjective (groupCohomology.π S q)).1 inferInstance (e.hom w)
-    have hy'0 : inhomogeneousCochains.d S q (groupCohomology.iCocycles S q c) = 0 := by
-      have h := (groupCohomology.inhomogeneousCochains S).iCycles_d (i := q) (j := q + 1)
-      have h2 := congrArg (fun m : groupCohomology.cocycles S q ⟶ _ => m.hom c) h
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
-        LinearMap.zero_apply, CochainComplex.of.d] at h2
-      exact h2
-    refine ⟨groupCohomology.iCocycles S q c, hy'0, ?_⟩
-    have hmk : groupCohomology.cocyclesMk (groupCohomology.iCocycles S q c) hy'0 = c := by
-      apply (ModuleCat.mono_iff_injective (groupCohomology.iCocycles S q)).1 inferInstance
-      rw [groupCohomology.iCocycles_mk]
-    rw [tateCocycleClass, hmk, hc, he, ModuleCat.inv_hom_apply]
+    exists_tateδ_shiftUp_preimage B q _
+  -- A cocycle representative `y'` of `w` (`Ĥ^q ≅ H^q` is a quotient of the cocycles, `q ≥ 1`).
+  obtain ⟨y', hy', hyrep⟩ := exists_tateCocycleClass (CFT.Foundations.shiftUp B) q w
   -- Cochain lift `u` of `y'` along the epi `g`.
   have hgsurj : Function.Surjective (CFT.Foundations.shiftUpShortComplex B).g.hom :=
     (Rep.epi_iff_surjective _).1 hSB.epi_g

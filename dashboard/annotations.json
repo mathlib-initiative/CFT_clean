@@ -4353,6 +4353,51 @@
   "task": "port-classformations-l01-2-1",
   "date": "2026-09-29"
  },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::backward.isDefEq.respectTransparency=false::coinflationRelabelNormalFormChainMap_eq_D": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.DfUnderlying",
+   "CFT.ProfiniteCohomology.indBaseChangeUnderlying",
+   "CFT.ProfiniteCohomology.indChangeOfGroupMap",
+   "CFT.ProfiniteCohomology.Df"
+  ],
+  "note": "Marker inherited from port-source (with maxRecDepth 8000; both needed: the all-options-removed scratch compile fails at the first `rw`). The proof consumes the generator formulas `indChangeOfGroupMap_hom_mk` and `indChangeOfGroup_chainNaturality_gen`; the residual unfolding is of the cross-group normal-form map `D`'s components. What-if with every CFT definition of the module allowed to unfold: still FAIL on Mathlib constants (the `barComplex`/`(barResolution k G).complex` object seam documented in the proof). Verdicts: DfUnderlying and indBaseChangeUnderlying api-lemma (port-slab-02-fix-1), indChangeOfGroupMap and Df api-lemma (this task).",
+  "task": "port-profinitecohomology-l08-2",
+  "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::backward.isDefEq.respectTransparency=false::coinflationRelabelNormalFormChainMap_eq_comp": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
+  ],
+  "note": "Marker inherited from port-source (with maxRecDepth 8000; both kept: removing all core options of the module at once breaks this proof with `maximum recursion depth` at the `change` and unsolved goals, measured on a scratch copy .lake/scratch/HIIC_noopt.lean). The recorded trace (default re-check DEFAULT-FAIL, i.e. the stored term only checks under the marker) names the base-change composite `quotientToCoinvariantsIndCorLayerIso` and its factors; a what-if allowing all of them (and every other CFT definition of the module) to unfold at .implicit leaves the theorem failing on Mathlib constants (`Representation.Coinvariants`, `Finsupp.mapDomain`, `barComplex` vs `(barResolution).complex`), so no tag removes the seam. Verdicts: api-lemma for all four (dashboard/definitions/).",
+  "task": "port-profinitecohomology-l08-2",
+  "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=800000::indIso_coinflation_corLayer_compat_functorForm_sealed": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerIndCoeff"
+  ],
+  "note": "Declared by its (inherited, measured 620961 hb) heartbeat marker; the scratch compile without it times out at `isDefEq`. The proof is `rw [groupHomology.functor_map]; exact …_sealed`, and the `exact` reconciles the functor-form and map-form carriers through one delta of the sealed core `corLayerIndCoeff` plus Mathlib's `groupHomology.functor`. `corLayerIndCoeff` is a deliberate seal (made `local irreducible` downstream), so tagging it is ruled out; verdict api-lemma (`corLayerIndCoeff_def`).",
+  "task": "port-profinitecohomology-l08-2",
+  "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxRecDepth=8000::toCoinvariantsMkQ_quotientToCoinvariantsIndCorLayerIso_eq_indChangeOfGroupMap": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
+  ],
+  "note": "Declared by its inherited `maxRecDepth 8000` marker (removing it: `maximum recursion depth has been reached` at the `change`, scratch compile). The proof closes by the generator formulas `quotientToCoinvariantsIndCorLayerIso_hom_mk`, `indBaseChangeUnderlying_indVmk`, `coinflationRelabelCoeff_hom_apply`; the `change` to the generator form unfolds the base-change composite. What-if with all CFT definitions allowed to unfold: still FAIL (Mathlib `Representation.Coinvariants`/`IndV` instances). Verdicts: api-lemma for all four.",
+  "task": "port-profinitecohomology-l08-2",
+  "date": "2026-10-02"
+ },
  "CFT.ProfiniteCohomology.HomologyRestriction::backward.isDefEq.respectTransparency.types=false::homologyRes_eq_map_unit_indIso": {
   "cause": "upstream",
   "needs": [

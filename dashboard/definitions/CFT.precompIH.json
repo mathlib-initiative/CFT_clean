@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.precompIH",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Replace the default-transparency final `rfl` of `pre_app_eq_precompIH` (which unfolded `precompIH`) by `simp only [precompIH]` (its equation lemma) followed by `rfl` on the remaining Mathlib-only goal; consumers already use the `rfl`-API lemma `precompIH_hom_apply`",
+   "outcome": "builds; the remaining seam of `pre_app_eq_precompIH` is Mathlib's `Rep.ihom` vs `ihom` carrier spelling (declared, annotated `upstream`)",
+   "evidence": "seamcheck CFT.Triviality.HomTensor: `pre_app_eq_precompIH` captured=false (minimiser does not finish), err at the final `Eq.refl` on `(ihom.ev Y).app B`/`φ : (ihom Y).obj B`, i.e. the Rep.ihom/ihom mismatch; `ihom_shortExact_of_injective` (the main consumer) has needs_ours = []"
+  },
+  {
+   "fix": "rfl bridge `precompIH_hom_toLinearMap : (precompIH f B).hom.toLinearMap = LinearMap.lcomp k B.V f.hom.toLinearMap` to let `ihom_shortExact_of_injective` use Mathlib's `LinearMap.exact_lcomp_of_exact_of_surjective`",
+   "outcome": "abandoned: `rw` cannot find the pattern (the coercion is of the IntertwiningMap itself; `Tactic rewrite failed: Did not find an occurrence of the pattern (Rep.Hom.hom (precompIH ?f ?B)).toLinearMap … target expression is not type-correct under the implicit transparency level`)",
+   "evidence": "lake build CFT.Triviality.HomTensor, error at the middle-exactness bullet (port-triviality-l20-1 session)"
+  }
+ ],
+ "reason": "`precompIH` is a concrete construction (`Rep.ofHom ⟨LinearMap.lcomp …, equivariance proof⟩`), not a wrapper of an existing morphism, so it is not tagged; consumers use `precompIH_hom_apply` / the equation lemma. The residual seams around it are Mathlib's `Rep.ihom`/`ihom` spelling (upstream).",
+ "task": "port-triviality-l20-1",
+ "date": "2026-10-02"
+}

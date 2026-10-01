@@ -119,6 +119,22 @@
   "date": "2026-10-02",
   "evidence": ".lake/seams_new.json"
  },
+ "CFT.Triviality.HomTensor::backward.isDefEq.respectTransparency.types=false::ihom_shortExact_of_injective": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom"
+  ],
+  "note": "Mathlib's `Rep.ihom A` vs the monoidal-closed `ihom A` carrier spelling: the `(CFT.Cup.dualSC S B).map (forget₂ …)` objects are `(ihom _).obj B` while `precompIH`/`LinearMap` arguments live on `(Rep.ihom _).obj B` = `_ →ₗ[k] B.V`. Removing the marker breaks the `rw [ShortComplex.map_g, dualSC_g, pre_app_eq_precompIH, Rep.forget₂_moduleCat_map] at hx₂` and the `Rep.mono_iff_injective`/`Rep.epi_iff_surjective` rewrites (`Did not find an occurrence of the pattern … target expression is not type-correct under the implicit transparency level`, measured in task port-triviality-l20-1). seamcheck: needs only Mathlib constants (Rep.ihom, CategoryTheory.ihom, Function.Exact, …)."
+ },
+ "CFT.Triviality.HomTensor::backward.isDefEq.respectTransparency.types=false::pre_app_eq_precompIH": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom"
+  ],
+  "note": "`MonoidalClosed.uncurry (precompIH f B)` requires `(Rep.ihom Y).obj B ⟶ _` to be read as `(ihom Y).obj B ⟶ _` (Mathlib's `Rep.ihom` is not implicit-reducible). Without the marker `rw [MonoidalClosed.uncurry_pre, MonoidalClosed.uncurry_eq]` fails (`Application type mismatch … expected ((ihom Y).obj B).Hom ((ihom X).obj B)`, measured in port-triviality-l20-1). The final step unfolds `precompIH` through its equation lemma (`simp only [precompIH]`), not by defeq; seamcheck does not capture a minimal set for this theorem (captured=false) and lists `CFT.precompIH` only in the unminimised record — verdict dashboard/definitions/CFT.precompIH.json."
+ },
  "_comment": "Curated analysis per set_option/sorry occurrence, keyed by module::option=value::decl. generate.py joins these onto the live scan; keys with no matching occurrence are reported as resolved.",
  "updated": "2026-08-25",
  "critic_notes": "Overall quality is high: reasons are specific and mechanism-level throughout (no boilerplate found worth rewriting — spot-checks of cited line numbers, measured-heartbeat comments, def sites (e.g. completeStandardHomComplex at CompleteResolutionTateBridge.lean:646 with no DecidableEq binder, ChangeOfGroup's resInfCoeffIso rfl at line 617, ChangeCompat's fails-at-200000/passes-at-300000 comment) all checked out), every sampled depends_on list is a subset of the module's recomputed upstream_debt, added_by_bump attribution matches the cause taxonomy in every sampled case, and the ledger's 'ExtResolutionComparison probably genuine' verdict is correctly respected. The two defects corrected: (1) mis-assigned monoidalgebra-refactor on Tate.lean and HomologyGroupIso.lean, which have zero MonoidAlgebra tokens at HEAD and at baseline bc6ec4e; (2) a systematic policy contradiction on scoped flags shadowed by a bump file-level flag — Tate/Deflation/DimensionShift/InflationRestriction scoped entries said 'delete now (no-op)' while their own file-level annotations rely on those scoped copies as the survivor/attribution map — harmonized to the dominant keep-the-narrowing policy (20 entries). RestrictedFree's fix referenced a sibling maxHeartbeats that no longer exists (the ledger's priority-1 droppable heartbeats in RestrictedFree and DiagonalHomEquivComp are already gone from the tree). No expected key is unannotated — the merged set covers all 309 scan keys — but the scanner itself misses 8 real occurrences, so 8 keys are missing from scan AND annotations: NegativeStandardComplex.lean:13 and TateCohomologyZero.lean:15 (both original-19 file-level respectTransparency flags, the latter blast 39; skipped because '/-' embedded in a '--' line comment ('-6-4/-10') permanently desyncs generate.py's block-comment counter), Deflation.lean:6164 maxHeartbeats=400000 on tateδ_comp_deflation_negTwo (same counter bug via '-2/-1'), Shapiro.lean:1134/1186/1327 maxHeartbeats=400000 on tateCor_tateSh_eq_succ_of / tateCor_tateSh_eq_pred_aux / sh_zero (SET_OPTION_RE rejects trailing '-- comment' after 'in'), and CompleteResolutionTateBridgeCoind.lean:389-390 tactic-level 'set_option ... in rw [...]' (regex rejects trailing tactic text; would be keys ::rw::2 and ::rw::3). generate.py's scanner needs those two parsing fixes before the dashboard can claim full coverage.",

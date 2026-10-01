@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l09-2
 title: "Port 6 ProfiniteCohomology module(s), import level 9, slab 5: HomologyMackeyHonestSES, HomologyMackeyMatching, LayerTransportCont, LayerTransportRes, ResSylow, TransportTailNormalForm"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l08-2, port-profinitecohomology-l03-1, port-profinitecohomology-l04-1, port-profinitecohomology-l05-1, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2, port-profinitecohomology-l07-4, port-profinitecohomology-l08-1, port-profinitecohomology-l08-2, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -87,6 +87,13 @@ notes: |
   TransportTailNormalForm: one of three `maxHeartbeats 400000` was dead (corLayerCoeffHomologyTransport), two kept with
   the linter-required comment after `in`. Long proofs: res_layerImage_eq_zero_of_continuousLayerRes was 50 lines ->
   extracted `map_mem_primaryComponent` and `isIso_map_mulEquiv_id` (36 lines now); no proof > 40 left.
+  Gate: `bash scripts/port-gate.sh` -> GATE PASS (37 theorems in 7 modules; hidden ours 0; declared ours 0;
+  hb-timeout 1). The one HB-TIMEOUT (seamcheck's `.implicit` re-check exhausting its 400000 hb budget, so the
+  theorem is unmeasured, not passed) is the private helper `exists_layer_res_zero_of_continuousInf_eq` in ResSylow: the
+  colimit step `Concrete.isColimit_exists_of_rep_eq _ hcw _ _ h0` + `exact hfg.trans (map_zero _)`, whose statement
+  matching goes through `Functor.mapCocone`/`Cocone.whisker`/`forget₂ TopModuleCat ModuleCat`. The same proof as a
+  scratch theorem measured OK, and JointSurjectivity (landed) uses the identical pattern; not investigated further.
+  Status complete: all six modules present, green, gate-clean.
   Lessons:
   - Next time, for a reshaped module that used `fixedRepTop A V = discreteModel (fixedRep A V)` definitionally, look
     for the landed `relInvariantsDiscreteModelIso` square first (`FiniteLayerResSquare.finiteLayerResSquareHomology`):

@@ -1463,16 +1463,85 @@ private theorem diagonalφ_chain_neg_edge (p q : ℤ) (hp : p ≤ -1) (hq : q �
   · exact negEdge_lead_frame k H n c _ _ _ _ _ (by omega)
   · exact negEdge_tail_frame k H n c _ _ _ _
 
+/-- **Codomain tensor-transport bridge.**  Strips a `(eqToHom ⊗ₘ eqToHom)`
+codomain relabel off a tensor of two `termIso`-basis singles, relabelling both
+index tuples by `Fin.cast` and preserving arbitrary coefficients `r, s`.  This
+is the tensor/arbitrary-coefficient analogue of `eqToHom_termIso_inv_single'`
+(single factor, coefficient `1`), needed to move the residual `q = -1` boundary
+goal of `diagonalφ_chain_plusMinus` into the clean `ℕ`-degree frame of
+`diagonalφ_chain_plusMinus_AW_match`.  Proved by `subst`.
+
+blueprint.tex `cup:tate` (proof, mixed degree formula, transport bookkeeping). -/
+lemma eqToHom_tensor_termIso_inv_single (a a' b b' : ℤ) (ha : a = a') (hb : b = b')
+    (u : Fin (termEntries a) → H) (r : k) (w : Fin (termEntries b) → H) (s : k) :
+    (Rep.Hom.hom (eqToHom (show (X).X a = (X).X a' by rw [ha]) ⊗ₘ
+        eqToHom (show (X).X b = (X).X b' by rw [hb])))
+      ((termIso k H a).inv.hom (MonoidAlgebra.single u r) ⊗ₜ[k]
+       (termIso k H b).inv.hom (MonoidAlgebra.single w s))
+    = (termIso k H a').inv.hom
+        (MonoidAlgebra.single (fun i => u (Fin.cast (by rw [ha]) i)) r)
+      ⊗ₜ[k] (termIso k H b').inv.hom
+        (MonoidAlgebra.single (fun i => w (Fin.cast (by rw [hb]) i)) s) := by
+  subst ha hb
+  simp []
+
+/-- **LHS wrapper-strip of the interior negative branch** (`p, q ≤ -2`) of `diagonalφ_chain_neg`,
+in the bound-arity frame of `CFT/Cup/DiagonalNegNeg.lean`: the arities `A = (-p - 1).toNat`,
+`B = (-q - 1).toNat`, `L = termEntries (p + q + 1)` are bound naturals tied only by the relabel
+equations, so after `subst` the co-face sum of the `φneg` LHS leg is, factor by factor, the clean
+`Fin (m + 1 + (n + 1) + 1)` sum of `diagonalφ_chain_neg_interior_AW_match`.
+
+blueprint.tex `cup:tate` (negative degree formula, interior; transport bookkeeping). -/
+private lemma neg_interior_lhs_frame (m n : ℕ) {A B L : ℕ} (c : Fin L → H)
+    (hA : A = m + 1) (hB : B = n + 1) (e₀ : A + B + 2 = L + 1) (e₁ : m + 1 + (n + 1) + 1 = L)
+    (h₁ : (X).X (-((A + 1 : ℕ) : ℤ)) = (X).X (Int.negSucc (m + 1)))
+    (h₂ : (X).X (-((B + 1 : ℕ) : ℤ)) = (X).X (Int.negSucc (n + 1))) :
+    (eqToHom h₁ ⊗ₘ eqToHom h₂).hom
+      (∑ pos : Fin (L + 1), ∑ t : H, (-1 : k) ^ (pos : ℕ) •
+        ((termIso k H (-((A + 1 : ℕ) : ℤ))).inv.hom
+            (MonoidAlgebra.single
+              (negSplitFun A B fun x =>
+                Fin.insertNth (α := fun _ => H) pos t c (finCongr e₀ x)).1 (1 : k))
+          ⊗ₜ[k] (termIso k H (-((B + 1 : ℕ) : ℤ))).inv.hom
+            (MonoidAlgebra.single
+              (negSplitFun A B fun x =>
+                Fin.insertNth (α := fun _ => H) pos t c (finCongr e₀ x)).2 (1 : k))))
+    = ∑ pos : Fin (m + 1 + (n + 1) + 1 + 1), ∑ t : H, (-1 : k) ^ (pos : ℕ) •
+        ((termIso k H (Int.negSucc (m + 1))).inv.hom
+            (MonoidAlgebra.single
+              (negSplitFun (m + 1) (n + 1) (Fin.insertNth pos t (c ∘ finCongr e₁))).1 (1 : k))
+          ⊗ₜ[k] (termIso k H (Int.negSucc (n + 1))).inv.hom
+            (MonoidAlgebra.single
+              (negSplitFun (m + 1) (n + 1) (Fin.insertNth pos t (c ∘ finCongr e₁))).2
+                (1 : k))) := by
+  subst hA hB e₁
+  rw [map_sum]
+  refine Finset.sum_congr rfl (fun pos _ => ?_)
+  rw [map_sum]
+  refine Finset.sum_congr rfl (fun t _ => ?_)
+  rw [map_smul, eqToHom_tensor_termIso_inv_single k H (-(↑(m + 1 + 1) : ℤ)) (Int.negSucc (m + 1))
+    (-(↑(n + 1 + 1) : ℤ)) (Int.negSucc (n + 1)) (by omega) (by omega)]
+  simp only [finCongr_apply]
+  refine congrArg₂ (· • ·) rfl (congrArg₂ (· ⊗ₜ[k] ·) ?_ ?_)
+  all_goals
+    refine congrArg _ (congrArg (fun u => MonoidAlgebra.single u (1 : k)) ?_)
+    funext i
+    simp only [negSplitFun, Fin.val_cast]
+    apply fin_insertNth_congr_val
+    · simp
+    · simp
+    · intro a a' ha
+      simp only [Function.comp_apply, finCongr_apply]
+      exact congrArg c (Fin.ext (by simp [ha]))
+
 -- blueprint.tex `cup:tate` (negative degree formula, interior `p, q ≤ -2`).
 -- branch extracted from `diagonalφ_chain_neg` (rule 7).
--- Long proof (158 lines), PORT_STANDARD rule 7.
--- * Is the length necessary? Branch of `diagonalφ_chain_neg` (extracted). Necessary:
---   basis reduction, then `convert` onto the ℕ-indexed core
---   `diagonalφ_chain_neg_interior_AW_match`, then three `Fin.cast` residuals.
--- * A general lemma to extract, or a construction to fix? General lemma: the shared
---   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1); the residuals are the
---   `termEntries` bookkeeping that the bound-ℕ arity frame idiom of `CFT/Cup/DiagonalNegNeg.lean`
---   (filed: port-cup-l10-1-1-1) removes.
+-- Long proof (83 lines, was 158), PORT_STANDARD rule 7.
+-- * Is the length necessary? Yes: basis reduction, the three composite bridges, then `convert`
+--   onto the ℕ-indexed core `diagonalφ_chain_neg_interior_AW_match`, then the LHS residual
+--   (frame lemma `neg_interior_lhs_frame`) and the two RHS addend bridges.
+-- * A general lemma to extract, or a construction to fix? Done (port-cup-l10-1-1-1): the ext
+--   preamble, the local `hstrip` (= `eqToHom_tensor_termIso_inv_single`, moved up), the frame.
 -- * Suboptimal or circular? Not circular (the core is proved above, independently).
 private theorem diagonalφ_chain_neg_interior (p q : ℤ) (hp : p ≤ -1) (hq : q ≤ -1)
     (hpb : ¬p = -1) (hqb : ¬q = -1) :
@@ -1516,80 +1585,16 @@ private theorem diagonalφ_chain_neg_interior (p q : ℤ) (hp : p ≤ -1) (hq : 
   rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] at hL
   rw [hL, hF]
   rw [Rep.zsmul_hom, Representation.IntertwiningMap.coe_zsmul, Pi.smul_apply, hB]
-  -- After `obtain`-substituting `p = negSucc (m+1)`, `q = negSucc (n+1)`, all
-  -- three codomain wrappers `eqToHom _ ⊗ₘ eqToHom _` are `eqToHom`s whose
-  -- source `X (Int.negSucc …)` and target `X p` are *defeq* (`negSucc A = p`),
-  -- i.e. each wrapper is defeq to `𝟙`.  So the whole goal is defeq to the
-  -- wrapper-free combinatorial dual Alexander–Whitney τ-sum identity.  Pull
-  -- the back scalar inside its wrapper (`← map_zsmul` succeeds); the residual
-  -- `map_add` fold is blocked only by the differing (but defeq) `toNat`/`negSucc`
-  -- spellings of the two RHS wrappers, which the wrapper-free child discharges
-  -- by defeq.
+  -- Pull the back scalar inside its wrapper, then `convert` onto the wrapper-free core
+  -- `diagonalφ_chain_neg_interior_AW_match`: what remains are the LHS and RHS
+  -- wrapper-strip + `finCongr`/`termIso`-index reindexing bridges.
   rw [← map_zsmul]
-  -- Residual: the pure combinatorial dual Alexander–Whitney τ-sum identity
-  -- matching the LHS τ-sum against the two neighbour face sums (+ negOnePow
-  -- sign).  The three codomain wrappers `eqToHom _ ⊗ₘ eqToHom _` are defeq to
-  -- `𝟙` (after the `obtain` substitution the source `X (Int.negSucc _)` and
-  -- target `X (Int.negSucc _)` objects are defeq), so `.hom` on each wrapper
-  -- is defeq to the identity and the whole goal is defeq to the wrapper-free
-  -- child identity `diagonalφ_chain_neg_interior_AW_match`.  `convert … using 1`
-  -- matches the two sides against the wrapper-free child and isolates exactly
-  -- the two pure wrapper-strip + `finCongr`/`termIso`-index reindexing bridges
-  -- (LHS `e'_2`, RHS `e'_3`), each strictly smaller than the discharged
-  -- combinatorial dual Alexander–Whitney identity.
   convert diagonalφ_chain_neg_interior_AW_match k H m n
     (c ∘ finCongr (show m + 1 + (n + 1) + 1
         = termEntries (Int.negSucc (m + 1) + Int.negSucc (n + 1) + 1) by
       rw [show (Int.negSucc (m + 1) + Int.negSucc (n + 1) + 1 : ℤ)
           = Int.negSucc (m + n + 2) by omega, termEntries_negSucc]; omega)) using 1
-  · -- LHS wrapper-strip + reindex bridge.
-    have hlen : termEntries (Int.negSucc (m + 1) + Int.negSucc (n + 1) + 1) + 1
-        = m + 1 + (n + 1) + 1 + 1 := by
-      rw [show (Int.negSucc (m + 1) + Int.negSucc (n + 1) + 1 : ℤ)
-          = Int.negSucc (m + n + 2) from by omega, termEntries_negSucc]
-      omega
-    have hstrip : ∀ (a a' b b' : ℤ) (ha : a = a') (hb : b = b')
-        (u : Fin (termEntries a) → H) (r : k) (w : Fin (termEntries b) → H) (s : k),
-        (Rep.Hom.hom (eqToHom (show (X).X a = (X).X a' by rw [ha]) ⊗ₘ
-            eqToHom (show (X).X b = (X).X b' by rw [hb])))
-          ((termIso k H a).inv.hom (MonoidAlgebra.single u r) ⊗ₜ[k]
-           (termIso k H b).inv.hom (MonoidAlgebra.single w s))
-        = (termIso k H a').inv.hom
-            (MonoidAlgebra.single (fun i => u (Fin.cast (by rw [ha]) i)) r)
-          ⊗ₜ[k] (termIso k H b').inv.hom
-            (MonoidAlgebra.single (fun i => w (Fin.cast (by rw [hb]) i)) s) := by
-      intro a a' b b' ha hb u r w s
-      subst ha hb
-      simp []
-    rw [map_sum]
-    refine Fintype.sum_equiv (finCongr hlen) _ _ (fun pos => ?_)
-    rw [map_sum]
-    refine Finset.sum_congr rfl (fun t _ => ?_)
-    rw [map_smul,
-      hstrip
-        (-(↑((-Int.negSucc (m + 1) - 1).toNat + 1) : ℤ)) (Int.negSucc (m + 1))
-        (-(↑((-Int.negSucc (n + 1) - 1).toNat + 1) : ℤ)) (Int.negSucc (n + 1))
-        (by omega) (by omega)]
-    simp only [finCongr_apply, Fin.val_cast]
-    refine congrArg₂ (· • ·) rfl (congrArg₂ (· ⊗ₜ[k] ·) ?_ ?_)
-    · refine congrArg _ (congrArg (fun u => MonoidAlgebra.single u (1 : k)) ?_)
-      funext i
-      simp only [negSplitFun, Fin.val_cast]
-      apply fin_insertNth_congr_val
-      · simp
-      · simp
-      · intro a a' ha
-        simp only [Function.comp_apply, finCongr_apply]
-        exact congrArg c (Fin.ext (by simp [ha]))
-    · refine congrArg _ (congrArg (fun u => MonoidAlgebra.single u (1 : k)) ?_)
-      funext i
-      simp only [negSplitFun, Fin.val_cast]
-      apply fin_insertNth_congr_val
-      · simp
-      · simp only [Fin.val_cast]; omega
-      · intro a a' ha
-        simp only [Function.comp_apply, finCongr_apply]
-        exact congrArg c (Fin.ext (by simp [ha]))
+  · exact neg_interior_lhs_frame k H m n c (by omega) (by omega) _ _ _ _
   · -- RHS wrapper-strip + reindex bridge (front + negOnePow-signed back).
     -- Honest `map_add` split (the two RHS neighbour terms live in the same
     -- tensor module `X_{negSucc(m+1)} ⊗ X_{negSucc(n+1)}`, but carry
@@ -1613,8 +1618,6 @@ private theorem diagonalφ_chain_neg_interior (p q : ℤ) (hp : p ≤ -1) (hq : 
           simp only [Function.comp_apply, finCongr_apply, Fin.cast_cast])
     · -- Back `1⊗d` neighbour (carrying `negOnePow (negSucc (m+1))`):
       -- wrapped (single⊗sum) = clean (single⊗sum).
-      -- Pull the `negOnePow` scalar out of the codomain wrapper and reconcile
-      -- the `ℤ`-`zsmul` (goal LHS) with the `k`-scalar smul (clean RHS).
       -- Pull the `negOnePow` scalar out of the codomain wrapper and reconcile
       -- the `ℤ`-`zsmul` (goal LHS) with the `k`-scalar smul (clean RHS).
       rw [map_zsmul, Int.cast_smul_eq_zsmul k]
@@ -1671,28 +1674,6 @@ theorem diagonalφ_chain_neg (p q : ℤ) (hp : p ≤ -1) (hq : q ≤ -1) :
       -- (those helpers import this file); mirrors `diagonalφ_negPos_seam_matching`.
       exact diagonalφ_neg_seam_matching k H p q (by omega) hqb
     · exact diagonalφ_chain_neg_interior k H p q hp hq hpb hqb
-
-/-- **Codomain tensor-transport bridge.**  Strips a `(eqToHom ⊗ₘ eqToHom)`
-codomain relabel off a tensor of two `termIso`-basis singles, relabelling both
-index tuples by `Fin.cast` and preserving arbitrary coefficients `r, s`.  This
-is the tensor/arbitrary-coefficient analogue of `eqToHom_termIso_inv_single'`
-(single factor, coefficient `1`), needed to move the residual `q = -1` boundary
-goal of `diagonalφ_chain_plusMinus` into the clean `ℕ`-degree frame of
-`diagonalφ_chain_plusMinus_AW_match`.  Proved by `subst`.
-
-blueprint.tex `cup:tate` (proof, mixed degree formula, transport bookkeeping). -/
-lemma eqToHom_tensor_termIso_inv_single (a a' b b' : ℤ) (ha : a = a') (hb : b = b')
-    (u : Fin (termEntries a) → H) (r : k) (w : Fin (termEntries b) → H) (s : k) :
-    (Rep.Hom.hom (eqToHom (show (X).X a = (X).X a' by rw [ha]) ⊗ₘ
-        eqToHom (show (X).X b = (X).X b' by rw [hb])))
-      ((termIso k H a).inv.hom (MonoidAlgebra.single u r) ⊗ₜ[k]
-       (termIso k H b).inv.hom (MonoidAlgebra.single w s))
-    = (termIso k H a').inv.hom
-        (MonoidAlgebra.single (fun i => u (Fin.cast (by rw [ha]) i)) r)
-      ⊗ₜ[k] (termIso k H b').inv.hom
-        (MonoidAlgebra.single (fun i => w (Fin.cast (by rw [hb]) i)) s) := by
-  subst ha hb
-  simp []
 
 /-- **Pure Alexander–Whitney combinatorial matching for the `q = -1` boundary of
 the mixed chain identity** (`phiPlusMinus` branch, clean `ℕ`-degree frame).

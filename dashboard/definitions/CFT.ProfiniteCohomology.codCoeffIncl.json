@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.codCoeffIncl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportCokerCoeff.lean (ported in this task)",
+   "outcome": "removes the `codCoeffIncl` seams of `coeffComparison_naturality`, `cokerRangeInflMap_refl`, `cokerRangeInflMap_comp`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --cache none --out .lake/seams.json <the 5 l11-2 modules>: hidden_needs_ours 5 before the tags (codCoeffIncl x3, coeffComparison x1, cokerInflationMap x1) -> 0 after; the remaining hidden FAILs of LayerTransportCokerCoeff / LayerTransportNaturalityOrdinary need only Mathlib definitions; lake build of the modules green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom` of `Submodule.inclusion (invariants_comp_subtype_mono h)`, the intertwining a `Prop` side goal (the shape of `domCoeffIncl`, verdict tagged).",
+ "task": "port-profinitecohomology-l11-2",
+ "date": "2026-10-06"
+}

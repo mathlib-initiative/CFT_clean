@@ -99,8 +99,11 @@ theorem layerRangeInflMap_layerTransportMap_naturality {V U : OpenNormalSubgroup
   refine groupCohomology.map_congr ?_ ?_ n
   · -- Group-hom square: both `↥H/(H∩V) →* HU/U` send `[g] ↦ [↑g] ∈ HU/U`.
     ext g
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, layerRangeMap_coe]
-    rfl
+    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, layerRangeMap_coe,
+      QuotientGroup.mk'_apply, QuotientGroup.map_mk]
+    -- `layerGroupEquiv_mk` is an `rfl`-lemma: `rw` it (a `simp` use is a silent `dsimp` unfold).
+    rw [layerGroupEquiv_mk, layerGroupEquiv_mk]
+    simp only [layerHom_apply, QuotientGroup.mk'_apply, QuotientGroup.map_mk, MonoidHom.id_apply]
   · -- Coefficient square: all four morphisms are `Submodule.inclusion`s.
     ext x
     rfl

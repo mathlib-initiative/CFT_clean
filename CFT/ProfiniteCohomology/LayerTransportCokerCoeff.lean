@@ -87,8 +87,12 @@ submodules of `res A` (`invariants_comp_subtype_mono` along
 Equivariance: on the class `[↑h]` (`h ∈ H`) the source acts through
 `(layerGroupEquiv H U).symm (layerRangeMap H h [↑h]) = [h]` by `A.ρ (↑h)`, and the
 target through `(layerGroupEquiv H V).symm [↑h] = [h]` by the same `A.ρ (↑h)`; the
-fixed-submodule inclusion intertwines these. -/
+fixed-submodule inclusion intertwines these.
+
+`@[implicit_reducible]`: a transparent wrapper — `Rep.ofHom` of `Submodule.inclusion`, the
+intertwining a `Prop` side goal (the shape of `domCoeffIncl`). -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (codomain coefficient inclusion)
+@[implicit_reducible]
 noncomputable def codCoeffIncl {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
     haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -249,8 +253,12 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 of the coker-side `U`-indexed direct system.  It is the ordinary inflation
 `cokerRangeInflMap` transported through `finiteGroupCohomologyIso` (both layer
 groups are finite discrete), exactly as `uSideInflationMap` transports
-`layerRangeInflMap`. -/
+`layerRangeInflMap`.
+
+`@[implicit_reducible]`: a transparent wrapper — the composite of `cokerRangeInflMap` with the
+two known isos `finiteGroupCohomologyIso` (the shape of `uSideInflationMap`). -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (continuous coker inflation)
+@[implicit_reducible]
 noncomputable def cokerInflationMap {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) (n : ℕ) :
     (forgetTopModuleCat k).obj

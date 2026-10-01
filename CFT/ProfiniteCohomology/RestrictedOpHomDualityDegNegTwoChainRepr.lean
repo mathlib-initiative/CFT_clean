@@ -123,8 +123,8 @@ theorem homologyπ_restrictedOpHomDualityDegNegTwo :
   have hcmp : (completeStandardRestrictedComparisonDegOneIso A K).hom
       = posIso.inv ≫ stdIso.hom := by
     rw [hstd, hpos,
-      groupHomologyIso_completeStandardRestricted_standardResolution_eq_homologyMap]
-    rfl
+      groupHomologyIso_completeStandardRestricted_standardResolution_eq_homologyMap,
+      completeStandardRestrictedComparisonDegOneIso, asIso_hom]
   have hinv : (completeStandardRestrictedComparisonDegOneIso A K).inv
       = stdIso.inv ≫ posIso.hom := by
     rw [← cancel_epi (completeStandardRestrictedComparisonDegOneIso A K).hom,

@@ -124,7 +124,7 @@ theorem tateNegOneCupCochain_apply (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (m : ℕ) (x : A) (y : (Fin (m + 1) → G) → B) (σ : Fin m → G) :
     tateNegOneCupCochain A B C φ m x y σ =
       ∑ τ : G, φ.hom (A.ρ τ x ⊗ₜ[k] B.ρ τ (y (Fin.cons τ⁻¹ σ))) :=
-  rfl
+  by rw [tateNegOneCupCochain]
 
 /-- **Coefficient functoriality of `tateNegOneCupCochain`.** Post-composing the
 explicit `p = -1` cup cochain (coefficient leg `φ : A ⊗ B ⟶ C`) with a further
@@ -270,6 +270,7 @@ so the `p ≤ -2` explicit cup formula can consume it directly.
 The input hypothesis is the genuine complete-resolution cocycle condition (no
 weakening, no added hypotheses), and the output is the actual homology class. -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -j ≤ -2, class builder)
+@[implicit_reducible]
 noncomputable def tateNegClass (A : Rep k G) [DecidableEq G] (n : ℕ) [NeZero n]
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A n x) :
@@ -408,7 +409,7 @@ theorem tateNegTwoQ1CupElement_mem_kerNorm (A B C : Rep k G) [DecidableEq G]
       congr 1
       rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
       congr 1
-      · have hxe := x.2 g (![1, τ] : Fin 2 → G)
+      · have hxe := Rep.EquivariantValueFun.apply_smul x g (![1, τ] : Fin 2 → G)
         have hs : (g • (![1, τ] : Fin 2 → G)) = ![g, g * τ] := by
           funext i; fin_cases i <;> simp
         rw [← hxe, hs]
@@ -716,6 +717,7 @@ theorem tateCohomologyIsoLinearYonedaHomology_tateNegOneClass (C : Rep k G) (E :
 `x ↦ x̄` via `Aᴳ ≅ H⁰` (`groupCohomology.H0Iso`) followed by the norm-quotient
 surjection `H⁰ ↠ Ĥ⁰` (`CFT.Foundations.tateH0ToTateZero`). -/
 -- blueprint.tex cup:tate-explicit (p = 0 branch)
+@[implicit_reducible]
 noncomputable def tateH0Class (A : Rep k G) (x : A.ρ.invariants) :
     tateCohomology A 0 :=
   (CFT.Foundations.tateH0ToTateZero A).hom ((groupCohomology.H0Iso A).inv.hom x)
@@ -1110,6 +1112,7 @@ theorem tateδ_tateNegClass_boundary [DecidableEq G] {S : ShortComplex (Rep k G)
 This is the `Ĥ¹(G,B)` chain-level input for the general cup representative
 `CFT.Cup.tateCup_homologyπ_tmul` at the snake-free `(-2,1)` corner. -/
 -- blueprint.tex cup:tate (first sentence); cup:tate-explicit (q = 1 factor)
+@[implicit_reducible]
 noncomputable def tateCocycleClassHomCochainCycle (B : Rep k G)
     (y : (Fin 1 → G) → B) (hy : inhomogeneousCochains.d B 1 y = 0) :
     (homCochainComplex B).cycles 1 :=
@@ -1860,7 +1863,7 @@ theorem tateNegCupCochain_isCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Deci
     refine Finset.sum_congr rfl (fun τ _ => ?_)
     -- `x (e τ) = A.ρ t (x τ)`.
     have hx2 : (x : (Fin (n + 1) → G) → A) (e τ) = A.ρ t ((x : (Fin (n + 1) → G) → A) τ) :=
-      x.2 t τ
+      Rep.EquivariantValueFun.apply_smul x t τ
     -- `Fin.append` of a common left-translation is the left-translation of the append.
     set w : Fin (n + 1 + (q + 1)) → G := Fin.append (fun i => τ i.rev) σ with hw
     have happ : (Fin.append (fun i => (e τ) i.rev) (fun i => t * σ i) :
@@ -2687,6 +2690,7 @@ modules `A, B, C` and all pairings `φ : A ⊗ B ⟶ C`.  This is the statement 
 can serve as both hypothesis and conclusion of the dimension-shift step lemmas
 `tateCup_explicit_pos_step_left` / `tateCup_explicit_pos_step_right`. -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14): p > 0 branch, bidegree (p,q)
+@[implicit_reducible]
 def TateCupExplicitPosStar (p q : ℕ) [NeZero p] [NeZero q] : Prop :=
   ∀ (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       (α : tateCohomology A (p : ℤ))
@@ -4565,7 +4569,7 @@ omit [Finite G] in
 theorem negSeamNaiveLift_apply (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (m : ℕ) (a : A) (y : (Fin (m + 2) → G) → B) (σ : Fin (m + 1) → G) (t : G) :
     negSeamNaiveLift A B C φ m a y σ t
-      = φ.hom (A.ρ t a ⊗ₜ[k] B.ρ t (y (Fin.cons t⁻¹ σ))) := rfl
+      = φ.hom (A.ρ t a ⊗ₜ[k] B.ρ t (y (Fin.cons t⁻¹ σ))) := by rw [negSeamNaiveLift]
 
 /-- **LIFT-for-`a`.**  `normHom C ∘ (L a) = tateNegOneCupCochain A B C φ (m+1) a y`,
 in `cochainsMap` form.  Immediate: `normHom C (L a σ) = Σ_t (L a σ) t`
@@ -4702,7 +4706,7 @@ omit [Finite G] in
 theorem negSeamNaiveLift0_apply (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (a : A) (y : (Fin 1 → G) → B) (σ : Fin 0 → G) (t : G) :
     negSeamNaiveLift0 A B C φ a y σ t
-      = φ.hom (A.ρ t a ⊗ₜ[k] B.ρ t (y (Fin.cons t⁻¹ σ))) := rfl
+      = φ.hom (A.ρ t a ⊗ₜ[k] B.ρ t (y (Fin.cons t⁻¹ σ))) := by rw [negSeamNaiveLift0]
 
 /-- **LIFT-for-`a`, base case.**  `normHom C ∘ (L₀ a) = tateNegOneCupCochain A B C φ 0 a y`. -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1 branch): LIFT of degree-0 naive ind lift
@@ -4849,7 +4853,7 @@ theorem negDegSeamNaiveLift_apply (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       = ∑ τ' : Fin (m + 1) → G,
           φ.hom (x (Fin.cons t τ')
             ⊗ₜ[k] y (Fin.append (fun i => (Fin.cons t τ' : Fin (m + 2) → G) i.rev) σ)) :=
-  rfl
+  by rw [negDegSeamNaiveLift]
 
 /-- **LIFT for the general-`n` naive lift.**
 `normHom C ∘ L = tateNegCupCochain A B C φ (m+2) q x y`, in `cochainsMap` form.
@@ -5128,6 +5132,7 @@ split, so the lift is just the degree-`1` naive lift
 `negDegSeamNaiveLift A B C φ 0 0 x (Psi B ((1+1)+0) y)` reduced to degree `0`
 through the `Phi C 0` reindexing `Fin.partialProd`. -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): degree-0 lift u₀
+@[implicit_reducible]
 noncomputable def negDegSeamNaiveTargetLift0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -6008,6 +6013,7 @@ split, so the lift is just the degree-`1` naive lift
 `0` through the `Phi C 0` reindexing `Fin.partialProd`. -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=m+2): degree-0 lift
 -- u₀
+@[implicit_reducible]
 noncomputable def negDegSeamTargetLift0Gen (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G] (m : ℕ)
     (x : Rep.EquivariantValueFun A (Fin ((m + 2) + 1) → G))
@@ -6054,6 +6060,7 @@ the degree-`q` (`Fin q`) `Ind_G C`-valued cochain obtained by reducing the naive
 degree-`(q+1)` lift `negDegSeamNaiveLift A B C φ m q x (Psi B ((m+2)+q) y)` to
 degree `q` through the `Phi (ind C) q` reindexing (`Fin.partialProd`). -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=m+2): degree-q lift u
+@[implicit_reducible]
 noncomputable def negDegSeamTargetLiftQGen (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G] (m : ℕ) [NeZero (m + 1)]
     (x : Rep.EquivariantValueFun A (Fin (m + 2) → G))
@@ -6129,7 +6136,8 @@ noncomputable def indRightTranslate (C : Rep k G) (s : G) : ind C ⟶ ind C :=
 
 omit [Finite G] in
 @[simp] lemma indRightTranslate_hom_apply (C : Rep k G) (s : G) (x : G → C) (t : G) :
-    (indRightTranslate C s).hom x t = x (t * s) := rfl
+    (indRightTranslate C s).hom x t = x (t * s) := by
+  rw [indRightTranslate]; rfl
 
 /-- **`normHom` is right-translation invariant.**  `∑_t x(t·s) = ∑_t x(t)` by
 reindexing `t ↦ t·s`.  Hence `q = R_s(L x) − L x` is norm-vanishing. -/
@@ -6494,7 +6502,8 @@ theorem d_negSeamAcyclicityCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
         (negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy)
       = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
           (negSeamNaiveLift A B C φ m δ y) :=
-    (exists_negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy).choose_spec.2
+    by rw [negSeamAcyclicityPrimitive]
+       exact (exists_negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy).choose_spec.2
   rw [negSeamAcyclicityCocycle, map_sub, hpd, sub_self]
 
 /-- **(ii) `h` lifts `tateNegOneCupCochain … δ y`.**
@@ -6512,7 +6521,8 @@ theorem normHom_negSeamAcyclicityCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       = tateNegOneCupCochain A B C φ (m + 1) δ y := by
   have hp0 : ∀ σ : Fin (m + 1) → G, (normHom C).hom
       (negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy σ) = 0 :=
-    (exists_negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy).choose_spec.1
+    by rw [negSeamAcyclicityPrimitive]
+       exact (exists_negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy).choose_spec.1
   have hp : (groupCohomology.cochainsMap (MonoidHom.id G) (normHom C)).f (m + 1)
       (negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy) = 0 := by
     funext σ
@@ -6750,7 +6760,8 @@ theorem d_negSeamAcyclicityCocycle0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
         (negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy)
       = (groupCohomology.inhomogeneousCochains (ind C)).d 0 1
           (negSeamNaiveLift0 A B C φ δ y) :=
-    (exists_negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy).choose_spec.2
+    by rw [negSeamAcyclicityPrimitive0]
+       exact (exists_negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy).choose_spec.2
   rw [negSeamAcyclicityCocycle0, map_sub, hpd, sub_self]
 
 /-- **(ii) `h₀` lifts `tateNegOneCupCochain … δ y`.** -/
@@ -6766,7 +6777,8 @@ theorem normHom_negSeamAcyclicityCocycle0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       = tateNegOneCupCochain A B C φ 0 δ y := by
   have hp0 : ∀ σ : Fin 0 → G, (normHom C).hom
       (negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy σ) = 0 :=
-    (exists_negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy).choose_spec.1
+    by rw [negSeamAcyclicityPrimitive0]
+       exact (exists_negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy).choose_spec.1
   have hp : (groupCohomology.cochainsMap (MonoidHom.id G) (normHom C)).f 0
       (negSeamAcyclicityPrimitive0 A B C φ δ hδN hδI y hy) = 0 := by
     funext σ
@@ -7176,7 +7188,7 @@ theorem negSeamTargetNaiveLiftM0_apply (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
           Psi B 1 y
             (Fin.snoc (fun j : Fin 1 => (fun _ : Fin 1 => t) j.rev)
               (sigmaLast 1 (fun _ : Fin 1 => (1 : G))))) :=
-  rfl
+  by rw [negSeamTargetNaiveLiftM0]
 
 /-- **LIFT (1), `(-2,1)` frame, target index `0`** (part A-i of
 `cup-13-5-2-3-2-2-3-1-2-1-1-1`).  `normHom C ∘ u₀` equals the source cup
@@ -7320,7 +7332,7 @@ theorem d_negSeamTargetNaiveLiftM0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
     congr 1
     · -- A-slot: value-function equivariance of `x`
-      rw [← x.2 (g 0)]
+      rw [← Rep.EquivariantValueFun.apply_smul x (g 0)]
       have hshift : (g 0 • fun i => Fin.append (fun _ : Fin 1 => (1 : G))
             (fun _ : Fin 1 => (g 0)⁻¹ * t) (finCongr (Nat.add_comm 1 1) i))
           = (fun i => Fin.append (fun _ : Fin 1 => g 0) (fun _ : Fin 1 => t)
@@ -7567,7 +7579,7 @@ theorem normHom_negSeamAcyclicityReconcileM0 (A B C : Rep k G) (φ : A ⊗ B ⟶
     rw [hp]; rfl
   funext σ
   rw [groupCohomology.cochainsMap_id_f_apply, Function.comp_apply]
-  simp only [negSeamAcyclicityReconcileM0]
+  rw [negSeamAcyclicityReconcileM0]
   exact hcomp _
 
 /-- **The corrected `(-2,1)`/index-0 SECTION target lift `u₀ := u_naive + (recon∘h₀)`**
@@ -8094,7 +8106,8 @@ theorem isHomogeneous_negDegSeamNaiveLift (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
   congr 1
   · -- first slot: `x (cons t τ') = A.ρ τ (x (cons (τ⁻¹ * t) (τ⁻¹ • τ')))`.
-    rw [← x.2 τ (Fin.cons (τ⁻¹ * t) (fun i => τ⁻¹ * τ' i)), hcons_smul]
+    rw [← Rep.EquivariantValueFun.apply_smul x τ (Fin.cons (τ⁻¹ * t) (fun i => τ⁻¹ * τ' i)),
+      hcons_smul]
   · -- second slot: `Psi …` homogeneity pushes `B.ρ τ` inside as a pointwise `τ *`.
     rw [← isHomogeneous_Psi B ((m + 2) + q) y τ]
     refine congrArg _ ?_
@@ -10864,7 +10877,8 @@ private theorem negDegSeamLiftCanon_sub_canonSingle_apply (A : Rep k G) [Decidab
     by_cases h : (s 0)⁻¹ * t = 1
     · rw [ite_eq_left h, ite_eq_left ((inv_mul_eq_one (a := s 0) (b := t)).mp h),
         show (x : (Fin (n + 2) → G) → A) ((s 0)⁻¹ • s)
-            = A.ρ (s 0)⁻¹ ((x : (Fin (n + 2) → G) → A) s) from x.2 (s 0)⁻¹ s,
+            = A.ρ (s 0)⁻¹ ((x : (Fin (n + 2) → G) → A) s) from
+              Rep.EquivariantValueFun.apply_smul x (s 0)⁻¹ s,
         ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
     · rw [ite_eq_right h,
         ite_eq_right (fun hc => h ((inv_mul_eq_one (a := s 0) (b := t)).mpr hc)),
@@ -12947,7 +12961,7 @@ theorem tateNegCupCochain_isCocycle_zero (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
         y (Fin.append (fun i => τ i.rev) (fun i => t * σ i))))]
     refine Finset.sum_congr rfl (fun τ _ => ?_)
     have hx2 : (x : (Fin (0 + 1) → G) → A) (e τ) = A.ρ t ((x : (Fin (0 + 1) → G) → A) τ) :=
-      x.2 t τ
+      Rep.EquivariantValueFun.apply_smul x t τ
     set w : Fin (0 + 1 + (q + 1)) → G := Fin.append (fun i => τ i.rev) σ with hw
     have happ : (Fin.append (fun i => (e τ) i.rev) (fun i => t * σ i) :
           Fin (0 + 1 + (q + 1)) → G)
@@ -13026,7 +13040,8 @@ theorem tateCup_explicit_pNeg_base_bridge_hcoc (A B C : Rep k G) [DecidableEq G]
           (Fin (0 + 1) → G) → (shiftDownShortComplex A).X₁) (fun _ => h)) = 0 := by
     refine Eq.trans ?_ (negDegSeamPullbackCanon_zero_norm_sum A x hx)
     refine Finset.sum_congr rfl (fun h _ => ?_)
-    have he := (CFT.Foundations.negDegSeamPullbackCanon A 0 x hx).2 h
+    have he := Rep.EquivariantValueFun.apply_smul
+      (CFT.Foundations.negDegSeamPullbackCanon A 0 x hx) h
       (fun _ : Fin (0 + 1) => (1 : G))
     rw [show (h • (fun _ : Fin (0 + 1) => (1 : G)) : Fin (0 + 1) → G) = (fun _ => h) from by
       funext i; simp [Pi.smul_apply]] at he
@@ -15128,8 +15143,8 @@ theorem seamDescentSourceCup_explicit (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [De
   -- `seamDescentH0Class` unfolds (by `def`) to exactly the general lemma's RHS
   -- inner term at `n = 1`, and the degree bridges agree by proof irrelevance, so
   -- the general statement discharges this one verbatim.
-  simpa only [seamDescentH0Class] using
-    tateCup_explicit_pNeg_q0 A B C φ 1 x hx y hy
+  rw [seamDescentH0Class]
+  exact tateCup_explicit_pNeg_q0 A B C φ 1 x hx y hy
 
 open CFT.Foundations CategoryTheory.Limits in
 /-- **`[cup] = δ_C[α]` in `Ĥ¹(shiftDown C)`** (crux child

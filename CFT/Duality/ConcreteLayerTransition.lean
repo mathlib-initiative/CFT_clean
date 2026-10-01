@@ -49,8 +49,6 @@ variable (A C : Rep ℤ G) [Module.Finite ℤ A]
   (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
 
 -- blueprint.tex profinite-cohom:deflation (concrete layer deflation transition on Zⁱ/Bⁱ, i ≤ 0)
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- **The concrete layer deflation transition on `Zⁱ/Bⁱ`** (`dual-3-2-2-2-1-2`,
 blueprint.tex `profinite-cohom:deflation`).  For `i ≤ 0` it is:
 
@@ -75,11 +73,25 @@ noncomputable def concreteLayerTransition (i : ℤ) (hi : i ≤ 0) :
         (finiteLayerBoundaries A C U (-(n + 1 : ℤ))) (deflNegCyclesMap A C hVU n)
         (fun y hy => deflNegTermMap_mapsTo_boundaries A C hVU n y hy))
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
+/-- The `Int.negSucc` branch of `concreteLayerTransition`: at `i = -(n+1)` it is
+`Submodule.mapQ deflNegCyclesMap` (the API consumers rewrite with instead of unfolding the
+`match`). -/
+theorem concreteLayerTransition_neg_succ (n : ℕ) (hi : (-(n + 1 : ℤ)) ≤ 0) :
+    letI : Module ℤ ↑(finiteLayerCycles A C V (-(n + 1 : ℤ))) :=
+      (finiteLayerCycles A C V (-(n + 1 : ℤ))).module
+    letI : Module ℤ ↑(finiteLayerCycles A C U (-(n + 1 : ℤ))) :=
+      (finiteLayerCycles A C U (-(n + 1 : ℤ))).module
+    concreteLayerTransition A C hVU (-(n + 1 : ℤ)) hi
+      = ⇑(Submodule.mapQ (finiteLayerBoundaries A C V (-(n + 1 : ℤ)))
+          (finiteLayerBoundaries A C U (-(n + 1 : ℤ))) (deflNegCyclesMap A C hVU n)
+          (fun y hy => deflNegTermMap_mapsTo_boundaries A C hVU n y hy)) :=
+  rfl
+
 section HomologyMap
 
 open ShortComplex
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- **The concrete `Zⁱ/Bⁱ` description of `ShortComplex.homologyMap`** for a
 morphism `γ` of module short complexes.  Local copy of the helper
@@ -126,7 +138,6 @@ private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
     ModuleCat.id_apply]
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Homology map of `deflNegSc` transported by `moduleCatHomologyIso`**
 (`dual-3-2-2-2-1-3-3-1-2`).  For `i = -(n+1)`, `NeZero n`, the homology map induced
@@ -146,13 +157,7 @@ theorem finiteLayerHomologyEquiv_homologyMap_deflNegSc (n : ℕ) [NeZero n]
           (finiteLayerHomologyEquiv A C V (-(n + 1 : ℤ)) x)) := by
   funext x
   -- `finiteLayerHomologyEquiv _ = moduleCatHomologyIso _ .hom` (as functions).
-  have hUcoe : ∀ y, finiteLayerHomologyEquiv A C U (-(n + 1 : ℤ)) y
-      = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U (-(n + 1 : ℤ)))).hom.hom y :=
-    fun _ => rfl
-  have hVcoe : ∀ y, finiteLayerHomologyEquiv A C V (-(n + 1 : ℤ)) y
-      = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C V (-(n + 1 : ℤ)))).hom.hom y :=
-    fun _ => rfl
-  rw [hUcoe, hVcoe]
+  rw [finiteLayerHomologyEquiv_apply, finiteLayerHomologyEquiv_apply]
   -- Write the image class `moduleCatHomologyIso.hom x` as `π z = mkQ z` for a cocycle `z`
   -- (naming the boundary submodule explicitly keeps the `ℤ`-module instance `.module`).
   obtain ⟨z, hz⟩ := (ModuleCat.epi_iff_surjective
@@ -172,6 +177,7 @@ theorem finiteLayerHomologyEquiv_homologyMap_deflNegSc (n : ℕ) [NeZero n]
   -- The `Int.negSucc` branch of `concreteLayerTransition` is `mapQ deflNegCyclesMap`
   -- (defeq, since `-(↑n+1) ≡ Int.negSucc n`), so on `π z = mk z` it is
   -- `π (deflNegCyclesMap z)`; identify with `π ⟨deflNegSc.τ₂ z.val, _⟩`.
+  rw [concreteLayerTransition_neg_succ]
   change (finiteLayerSc A C U (-(n + 1 : ℤ))).moduleCatLeftHomologyData.π.hom
         (⟨(deflNegSc A C hVU n).τ₂.hom z.val, hτ₂⟩ :
           LinearMap.ker (finiteLayerSc A C U (-(n + 1 : ℤ))).g.hom)
@@ -183,8 +189,7 @@ theorem finiteLayerHomologyEquiv_homologyMap_deflNegSc (n : ℕ) [NeZero n]
         LinearMap.ker (finiteLayerSc A C U (-(n + 1 : ℤ))).g.hom)
       = deflNegCyclesMap A C hVU n z := by
     apply Subtype.ext
-    change (deflNegSc A C hVU n).τ₂.hom z.val = (deflNegTermMap A C hVU n).hom z.val
-    rw [deflNegSc_τ₂]
+    rw [deflNegCyclesMap_apply_coe, ← deflNegSc_τ₂]
     rfl
   rw [hval]
 

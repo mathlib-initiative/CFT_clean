@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.deflationTateZeroConcrete",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `deflationTateZeroConcrete_apply` in CFT/Duality/FiniteLayerCompact.lean (its defining conjugate of `Submodule.mapQ deflZeroInvMap` through `moduleCatHomologyIso`/`tateCohomologyZeroIso`, pointwise); repoint the `hdef : … := rfl` step of `deflationTateZeroConcrete_eq_mapQ` (CFT/Duality/DeflationZeroCyclesMap.lean) to it",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Duality.DeflationZeroCyclesMap: before deflationTateZeroConcrete_eq_mapQ needs_ours ['CFT.Duality.deflZeroCyclesMap','CFT.Duality.deflationTateZeroConcrete']; after needs_ours [] (.lake/seams2.json)"
+  }
+ ],
+ "reason": "A `fun x => (composite).hom x` under local module instances; the pointwise rfl lemma is the consumer API (the source's comment records that `rw [deflationTateZeroConcrete]` cannot find the equation theorem).",
+ "task": "port-duality-l09-1",
+ "date": "2026-10-01"
+}

@@ -125,9 +125,9 @@ prime to `p`, then `n • (ρ g x) = ρ g (n • x) = 0` too. -/
 -- blueprint.tex dual:abstract (ii) Step 3 (`T_{p'}` is a sub-`G`-module)
 theorem primeToPTorsion_le_comap (p : ℕ) (hp : p.Prime) (A : Rep ℤ G) (g : G) :
     primeToPTorsion p hp A ≤ (primeToPTorsion p hp A).comap (A.ρ g) := by
-  rintro x ⟨n, hn0, hnp, hnx⟩
-  refine ⟨n, hn0, hnp, ?_⟩
-  show n • (A.ρ g x) = 0
+  intro x hx
+  obtain ⟨n, hn0, hnp, hnx⟩ := mem_primeToPTorsion.mp hx
+  refine Submodule.mem_comap.mpr (mem_primeToPTorsion.mpr ⟨n, hn0, hnp, ?_⟩)
   rw [← map_nsmul, hnx, map_zero]
 
 /-- **`T_{p'}` as a sub-`G`-representation of `A`.** -/
@@ -168,16 +168,16 @@ theorem primeToPTorsion_quotientByPrimeToPTorsion_eq_bot (p : ℕ) (hp : p.Prime
   intro y hy
   induction y using Submodule.Quotient.induction_on with
   | _ x =>
-    obtain ⟨n, hn0, hnp, hny⟩ := hy
+    obtain ⟨n, hn0, hnp, hny⟩ := mem_primeToPTorsion.mp hy
     -- `hny : n • ⟦x⟧ = 0`, so `⟦n • x⟧ = 0`, i.e. `n • x ∈ T_{p'}`.
     have hnx : n • x ∈ primeToPTorsion p hp A := by
       have h0 : (primeToPTorsion p hp A).mkQ (n • x) = 0 := by
         rw [map_nsmul, Submodule.mkQ_apply]; exact hny
       rwa [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at h0
-    obtain ⟨m, hm0, hmp, hmx⟩ := hnx
+    obtain ⟨m, hm0, hmp, hmx⟩ := mem_primeToPTorsion.mp hnx
     rw [Submodule.mem_bot, Submodule.Quotient.mk_eq_zero]
-    exact ⟨m * n, Nat.mul_pos hm0 hn0, fun h => (hp.dvd_mul.mp h).elim hmp hnp,
-      by rw [mul_smul]; exact hmx⟩
+    exact mem_primeToPTorsion.mpr ⟨m * n, Nat.mul_pos hm0 hn0,
+      fun h => (hp.dvd_mul.mp h).elim hmp hnp, by rw [mul_smul]; exact hmx⟩
 
 end Defs
 
@@ -191,7 +191,7 @@ sidesteps the two competing `Module ℤ` structures on the carrier. -/
 theorem primeToPTorsion_isAddTorsion (p : ℕ) (hp : p.Prime) (A : Rep ℤ G) :
     IsAddTorsion (primeToPTorsion p hp A) := by
   intro x
-  obtain ⟨n, hn0, _, hnx⟩ := x.2
+  obtain ⟨n, hn0, _, hnx⟩ := mem_primeToPTorsion.mp x.2
   refine isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨n, hn0, ?_⟩
   apply Subtype.ext
   simpa using hnx
@@ -223,7 +223,7 @@ theorem primeToPTorsion_exists_killedBy (p : ℕ) (hp : p.Prime) (A : Rep ℤ G)
     intro hdvd
     rw [Nat.card_eq_fintype_card] at hdvd
     obtain ⟨a, ha⟩ := exists_prime_addOrderOf_dvd_card (G := primeToPTorsion p hp A) p hdvd
-    obtain ⟨m, _, hmp, hma⟩ := a.2
+    obtain ⟨m, _, hmp, hma⟩ := mem_primeToPTorsion.mp a.2
     apply hmp
     have hdvd' : addOrderOf a ∣ m := by
       rw [addOrderOf_dvd_iff_nsmul_eq_zero]

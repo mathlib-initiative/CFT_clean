@@ -1,4 +1,17 @@
 {
+ "CFT.Duality.ConcreteLayerTransition::backward.isDefEq.respectTransparency=false::finiteLayerHomologyEquiv_homologyMap_deflNegSc": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "HomologicalComplex.shortComplexFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "Submodule.Quotient.mk",
+   "Submodule.mapQ"
+  ],
+  "note": "Inherited from port-source. The CFT definitions it used to unfold are now consumed through rfl API lemmas: `finiteLayerHomologyEquiv_apply` (CFT/Duality/FiniteLayerCompact.lean), `concreteLayerTransition_neg_succ` (this module) and `deflNegCyclesMap_apply_coe` (verdicts under dashboard/definitions/); seamcheck lists no `CFT.*` constant in its load-bearing set. What remains is Mathlib's identification of `moduleCatLeftHomologyData.π` with `Submodule.mkQ` on `ker S.g.hom` and of `(tateComplex _).sc i` carriers (`shortComplexFunctor`); without the option `rw [hz, ← ModuleCat.comp_apply, Iso.hom_inv_id, …]` fails with `Did not find an occurrence of the pattern`. `backward.defeqAttrib.useBackward` from the source was not needed and is dropped.",
+  "task": "port-duality-l09-1",
+  "date": "2026-10-01"
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],
@@ -5383,6 +5396,17 @@
   "note": "Declared seam of `layerInfResSESaX1CohMap_eq_map` (inherited from port-source). The flag is load-bearing: without it the proof's `rw [Iso.comp_inv_eq]` fails (`Tactic rewrite failed: Did not find an occurrence of the pattern @Eq (?m ⟶ ?m) (?f ≫ Iso.inv ?α) ?g` in a target whose hom type is `layerInfResSESaX1CohObj A n U V ⟶ layerInfResSESaX1CohObj A n U V'`), because the two `layerInfResLeftIso` factors are stated on `(Rep.quotientToInvariants A V).quotientToInvariants (U/V)` while `layerInfResSESaX1CohObj` is `groupCohomology (invSESa _ _).X₁`, the same spelling seam as `layerInfResSESaX1CohMap_refl`/`_comp` (Mathlib's `Rep.quotientToInvariantsFunctor`; a per-step `seam_rfl` on the `layerInfResSESaX1CohMap … = leftIso.hom ≫ leftIso.inv` identification reports `NEEDS [Rep.quotientToInvariantsFunctor]`). Task port-slab-02-fix-4 tagged `layerInfResLeftIso` and `layerQuotQuotEquiv` `@[implicit_reducible]` (verdicts `tagged` under dashboard/definitions/), which removed both from the minimised whole-term set (scripts/seamprobe.py re-measure: `needs_ours` 4 -> 2). The two remaining `CFT.*` definitions already carry `restructured` verdicts (task port-classformations-l04-1: consumers go through `groupCohomologyIsoOfCompatiblePair_hom`, which this proof does); they stay in the whole-term set only because the `.implicit` re-check of the `Iso.comp_inv_eq` step has to see through the iso to reconcile the two object spellings. Removing them needs the upstream seam gone (`(invSESa _ _).X₁` reducing to `Rep.quotientToInvariants` at `.implicit`).",
   "task": "port-slab-02-fix-4",
   "date": "2026-09-30"
+ },
+ "CFT.Duality.ConcreteLayerTransition::backward.isDefEq.respectTransparency=false::moduleCatHomologyIso_hom_homologyMap_mkQ'": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Submodule.subtype",
+   "Function.Injective"
+  ],
+  "note": "Inherited from port-source (a local copy of the generic `ShortComplex (ModuleCat ℤ)` helper of `CFT/ClassFormations/RestrictedDeflationNeg.lean`). No CFT definition in the statement or proof: the `rw` chain identifies Mathlib's `moduleCatLeftHomologyData.K` (= `LinearMap.ker S.g.hom`) with the cycles carrier, which needs Mathlib's `moduleCatLeftHomologyData` unfolded; without the option the `rw [← ModuleCat.comp_apply, …, moduleCatCyclesIso_inv_π]` steps fail with `Did not find an occurrence of the pattern`. The source's second option `backward.defeqAttrib.useBackward` was not needed and is dropped.",
+  "task": "port-duality-l09-1",
+  "date": "2026-10-01"
  },
  "CFT.Duality.DeflationChainMapAssembly::upstream::deflCoeffNeg_norm_mapsTo_ker": {
   "cause": "upstream",

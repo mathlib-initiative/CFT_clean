@@ -59,6 +59,7 @@ the invariants `(coeffM M)ᴳ` by composing the concrete cycles model
 `ShortComplex.moduleCatCyclesIso` (relating `sc.cycles` with `ker sc.g.hom`) with
 the Foundations degree-0 cycles seam iso `tateCyclesIsoZero`. -/
 -- blueprint.tex profinite-cohom:deflation (ii): degree-0 cocycles ≅ Hom^G
+@[implicit_reducible]
 noncomputable def deflZeroCyclesEquivIso (M : OpenNormalSubgroup G) :=
   (ShortComplex.moduleCatCyclesIso (finiteLayerSc A C M 0)).symm ≪≫
     CFT.Foundations.tateCyclesIsoZero (coeffM A C M)
@@ -85,6 +86,17 @@ noncomputable def deflZeroCyclesMap (hVU : (V : Subgroup G) ≤ (U : Subgroup G)
     (deflZeroCyclesEquivIso A C U).inv).hom
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
+/-- Pointwise value of `deflZeroCyclesMap`: `deflZeroInvMap` transported across the
+cocycle/invariants identification `deflZeroCyclesEquivIso` (the API consumers rewrite with
+instead of unfolding the definition). -/
+theorem deflZeroCyclesMap_apply (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
+    (x : ↥(finiteLayerCycles A C V 0)) :
+    deflZeroCyclesMap A C hVU x
+      = (deflZeroCyclesEquivIso A C U).inv.hom
+          (deflZeroInvMap A C hVU ((deflZeroCyclesEquivIso A C V).hom.hom x)) :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Intertwining characterisation.** Under the invariants identification
 `deflZeroCyclesEquivIso`, `deflZeroCyclesMap` is exactly `deflZeroInvMap`. Combined
 with `deflZeroInvMap_coe` (identity on `Hom^G`) this pins the underlying value:
@@ -95,11 +107,41 @@ theorem deflZeroCyclesEquivIso_deflZeroCyclesMap
     (x : ↥(finiteLayerCycles A C V 0)) :
     (deflZeroCyclesEquivIso A C U).hom.hom (deflZeroCyclesMap A C hVU x)
       = deflZeroInvMap A C hVU ((deflZeroCyclesEquivIso A C V).hom.hom x) := by
-  change (deflZeroCyclesEquivIso A C U).hom.hom
-      ((deflZeroCyclesEquivIso A C U).inv.hom
-        (deflZeroInvMap A C hVU ((deflZeroCyclesEquivIso A C V).hom.hom x)))
-    = deflZeroInvMap A C hVU ((deflZeroCyclesEquivIso A C V).hom.hom x)
-  rw [ModuleCat.hom_inv_apply]
+  rw [deflZeroCyclesMap_apply, ModuleCat.hom_inv_apply]
+
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
+/-- **Subtype bridge (clean fact).** For a degree-0 cocycle `w`, the underlying
+`Hom^M` vector of its image `(deflZeroCyclesEquivIso M).hom w` under the
+cocycle/invariants iso is exactly the `cochainsIso₀`-image of `w.val`. This is
+the morphism equation `tateCyclesIsoZero.hom ≫ subtype = iCycles 0 ≫ cochainsIso₀.hom`
+(`tateCyclesIsoZero_hom_subtype`) combined with
+`moduleCatCyclesIso_inv_iCycles` (`iCycles (moduleCatCyclesIso.inv w) = w.val`). -/
+-- blueprint.tex profinite-cohom:deflation (ii): subtype bridge for deflZeroCyclesEquivIso
+lemma deflZeroCyclesEquivIso_hom_val (M : OpenNormalSubgroup G)
+    (w : ↥(finiteLayerCycles A C M 0)) :
+    letI := (coeffM A C M).hV2
+    letI : Module ℤ (Representation.invariants (coeffM A C M).ρ) := Submodule.module _
+    (((deflZeroCyclesEquivIso A C M).hom.hom w :
+          Representation.invariants (coeffM A C M).ρ) : (coeffM A C M).V)
+      = (groupCohomology.cochainsIso₀ (coeffM A C M)).hom.hom
+          (w : (finiteLayerSc A C M 0).X₂) := by
+  set B := coeffM A C M with hBdef
+  set S := finiteLayerSc A C M 0 with hSdef
+  let : Module ℤ (B.V) := B.hV2
+  let : Module ℤ (Representation.invariants B.ρ) := Submodule.module _
+  have h := CFT.Foundations.tateCyclesIsoZero_hom_subtype B
+  -- [BUMP A.1] `rw [ModuleCat.comp_apply] at h2` no longer matches across the cycles seam;
+  -- `comp_apply` is `rfl`, so state the pointwise form directly.
+  have h2 : (ModuleCat.ofHom B.ρ.invariants.subtype).hom
+        ((CFT.Foundations.tateCyclesIsoZero B).hom.hom (S.moduleCatCyclesIso.inv.hom w))
+      = (groupCohomology.cochainsIso₀ B).hom.hom
+        (((tateComplex B).iCycles 0).hom (S.moduleCatCyclesIso.inv.hom w)) :=
+    congr($h (S.moduleCatCyclesIso.inv.hom w))
+  have key : (HomologicalComplex.iCycles (tateComplex B) 0)
+      (S.moduleCatCyclesIso.inv.hom w) = (w : S.X₂) :=
+    ShortComplex.moduleCatCyclesIso_inv_iCycles_apply S w
+  rw [key] at h2
+  exact h2
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Bridge helper: `B⁰_M ↔ N_{G/M} Hom^M` under the cocycle/invariants iso**
@@ -117,6 +159,12 @@ carries `range tateNorm` onto `range N_G`, since `chainsIso₀` is surjective). 
 ℤ-module diamond on `X₂ = (inhomogeneousCochains B).X 0` is pinned with local
 `letI` instances (`B.hV2` / the cochain/chain `.isModule`). -/
 -- blueprint.tex profinite-cohom:deflation (ii): B⁰ ≅ N_{G/M} under deflZeroCyclesEquivIso
+-- Length (≈55 lines). Necessary: two independent range identifications (`hR`: `S.f = tateNorm`
+-- through the `d (-1) 0` seam; `hmapEq`: `cochainsIso₀` carries `range tateNorm` onto `range N`)
+-- plus two subtype-membership unfoldings, then a one-line assembly. Extracted: the subtype
+-- bridge is now the separate lemma `deflZeroCyclesEquivIso_hom_val` (it was an inline copy).
+-- `hB`/`hN` are `LinearMap.range`-of-subtype facts too specific to merit lemmas; the strategy
+-- (compare ranges, transport along `cochainsIso₀`) is direct, not circular.
 theorem deflZeroCyclesEquivIso_mem_normSubmodule (M : OpenNormalSubgroup G)
     (z : ↥(finiteLayerCycles A C M 0)) :
     letI := (coeffM A C M).hV2
@@ -135,21 +183,9 @@ theorem deflZeroCyclesEquivIso_mem_normSubmodule (M : OpenNormalSubgroup G)
   have hbridge : ∀ w : ↥(finiteLayerCycles A C M 0),
       (((deflZeroCyclesEquivIso A C M).hom.hom w :
             Representation.invariants B.ρ) : B.V)
-        = (groupCohomology.cochainsIso₀ B).toLinearEquiv (w : S.X₂) := by
-    intro w
-    have h := CFT.Foundations.tateCyclesIsoZero_hom_subtype B
-    -- [BUMP A.1] `rw [ModuleCat.comp_apply] at h2` no longer matches across the cycles seam;
-    -- `comp_apply` is `rfl`, so state the pointwise form directly.
-    have h2 : (ModuleCat.ofHom B.ρ.invariants.subtype).hom
-          ((CFT.Foundations.tateCyclesIsoZero B).hom.hom (S.moduleCatCyclesIso.inv.hom w))
-        = (groupCohomology.cochainsIso₀ B).hom.hom
-          (((tateComplex B).iCycles 0).hom (S.moduleCatCyclesIso.inv.hom w)) :=
-      congr($h (S.moduleCatCyclesIso.inv.hom w))
-    have key : (HomologicalComplex.iCycles (tateComplex B) 0)
-        (S.moduleCatCyclesIso.inv.hom w) = (w : S.X₂) := by
-      exact ShortComplex.moduleCatCyclesIso_inv_iCycles_apply S w
-    rw [key] at h2
-    exact h2
+        = (groupCohomology.cochainsIso₀ B).toLinearEquiv (w : S.X₂) := fun w =>
+    (deflZeroCyclesEquivIso_hom_val A C M w).trans
+      (Iso.toLinearEquiv_apply (groupCohomology.cochainsIso₀ B) (w : S.X₂)).symm
   -- Membership in `B⁰` ↔ the underlying vector lies in `range S.f.hom`.
   have hB : ∀ w : ↥(finiteLayerCycles A C M 0),
       (w ∈ finiteLayerBoundaries A C M 0 ↔
@@ -222,6 +258,13 @@ presentation `tateCohomologyZeroIso.hom` equals the class (`mk`) of the
 cocycle/invariants seam iso `tateCyclesIsoZero.hom` applied to `c`. This is the
 core identity behind `deflZeroFinLayerToNorm_mk`; it is stated generically for a
 finite group `H` so that no local `ℤ`-module diamond is introduced. -/
+-- Length (≈75 lines). Necessary: `tateCohomologyZeroIso` is a four-step `≪≫` composite
+-- (`homologyIsoSc'`, `homologyMapIso tateComplexScZeroIso`, `moduleCatHomologyIso`,
+-- `Quotient.equiv ofEq`), and each leg needs its own `homologyπ`-naturality lemma (`hL1`–`hL3`),
+-- followed by the matching cycles-level chain (`hi`, `h2`, `h3`, `hj`). No general lemma to
+-- extract here: the right fix is upstream of this module — an `_apply`/`homologyπ` API lemma
+-- for `CFT.ProfiniteCohomology.tateCohomologyZeroIso` in its defining module would collapse
+-- this proof to the cycles-level part. Strategy is direct (leg-by-leg), not circular.
 private lemma tateCohomologyZeroIso_homologyπ_apply {k H : Type u}
     [CommRing k] [Group H] [Finite H] (B : Rep k H)
     (c : ((tateComplex B).sc 0).cycles) :
@@ -359,6 +402,11 @@ Proof: every class in `finiteLayerQuot V 0 = Z⁰_V/B⁰_V` is `mk z` for a cocy
 which is exactly `mk (deflZeroCyclesMap z)` by the definition of
 `deflZeroCyclesMap` — i.e. `mapQ deflZeroCyclesMap (mk z)`. -/
 -- blueprint.tex profinite-cohom:deflation (ii): deflationTateZeroConcrete = mapQ deflZeroCyclesMap
+-- Length (≈50 lines). Necessary only because the six local `Module ℤ` instances must be pinned
+-- (6 lines) and `rw [deflationTateZeroConcrete_apply]` does not match through them (`Did not find
+-- an occurrence of the pattern`), so the unfolding is stated as `hdef`. Mathematically it is
+-- two applications of the per-layer bridge `deflZeroFinLayerToNorm_mk` (`hU` is its inverse
+-- direction) and `mapQ_apply`; no further lemma to extract, strategy not circular.
 theorem deflationTateZeroConcrete_eq_mapQ
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) :
     letI : Module ℤ ↥(finiteLayerCycles A C V 0) := (finiteLayerCycles A C V 0).module
@@ -397,9 +445,8 @@ theorem deflationTateZeroConcrete_eq_mapQ
   -- `deflZeroCyclesMap` on the underlying cocycle, unfolded.
   have hcm : deflZeroCyclesMap A C hVU z
       = (deflZeroCyclesEquivIso A C U).inv.hom
-          (deflZeroInvMap A C hVU ((deflZeroCyclesEquivIso A C V).hom.hom z)) := by
-    rw [deflZeroCyclesMap]
-    rfl
+          (deflZeroInvMap A C hVU ((deflZeroCyclesEquivIso A C V).hom.hom z)) :=
+    deflZeroCyclesMap_apply A C hVU z
   -- Evaluate the RHS `mapQ` on the class `mk z`.
   rw [Submodule.mapQ_apply]
   -- Unfold the iso-conjugated LHS and compute through the two bridges.
@@ -412,46 +459,13 @@ theorem deflationTateZeroConcrete_eq_mapQ
                 (deflZeroInvMap_normSubmodule_le_comap A C hVU))
               ((CFT.ProfiniteCohomology.tateCohomologyZeroIso (coeffM A C V)).hom.hom
                 ((ShortComplex.moduleCatHomologyIso (finiteLayerSc A C V 0)).inv.hom
-                  (Submodule.Quotient.mk z))))) := rfl
+                  (Submodule.Quotient.mk z))))) :=
+    deflationTateZeroConcrete_apply A C hVU _
   rw [hdef]
-  erw [deflZeroFinLayerToNorm_mk A C V z]
+  rw [deflZeroFinLayerToNorm_mk A C V z]
   rw [Submodule.mapQ_apply]
-  erw [hU, hcm]
+  rw [hU, hcm]
   rfl
-
-omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
-/-- **Subtype bridge (clean fact).** For a degree-0 cocycle `w`, the underlying
-`Hom^M` vector of its image `(deflZeroCyclesEquivIso M).hom w` under the
-cocycle/invariants iso is exactly the `cochainsIso₀`-image of `w.val`. This is
-the morphism equation `tateCyclesIsoZero.hom ≫ subtype = iCycles 0 ≫ cochainsIso₀.hom`
-(`tateCyclesIsoZero_hom_subtype`) combined with
-`moduleCatCyclesIso_inv_iCycles` (`iCycles (moduleCatCyclesIso.inv w) = w.val`). -/
--- blueprint.tex profinite-cohom:deflation (ii): subtype bridge for deflZeroCyclesEquivIso
-lemma deflZeroCyclesEquivIso_hom_val (M : OpenNormalSubgroup G)
-    (w : ↥(finiteLayerCycles A C M 0)) :
-    letI := (coeffM A C M).hV2
-    letI : Module ℤ (Representation.invariants (coeffM A C M).ρ) := Submodule.module _
-    (((deflZeroCyclesEquivIso A C M).hom.hom w :
-          Representation.invariants (coeffM A C M).ρ) : (coeffM A C M).V)
-      = (groupCohomology.cochainsIso₀ (coeffM A C M)).hom.hom
-          (w : (finiteLayerSc A C M 0).X₂) := by
-  set B := coeffM A C M with hBdef
-  set S := finiteLayerSc A C M 0 with hSdef
-  let : Module ℤ (B.V) := B.hV2
-  let : Module ℤ (Representation.invariants B.ρ) := Submodule.module _
-  have h := CFT.Foundations.tateCyclesIsoZero_hom_subtype B
-  -- [BUMP A.1] `rw [ModuleCat.comp_apply] at h2` no longer matches across the cycles seam;
-  -- `comp_apply` is `rfl`, so state the pointwise form directly.
-  have h2 : (ModuleCat.ofHom B.ρ.invariants.subtype).hom
-        ((CFT.Foundations.tateCyclesIsoZero B).hom.hom (S.moduleCatCyclesIso.inv.hom w))
-      = (groupCohomology.cochainsIso₀ B).hom.hom
-        (((tateComplex B).iCycles 0).hom (S.moduleCatCyclesIso.inv.hom w)) :=
-    congr($h (S.moduleCatCyclesIso.inv.hom w))
-  have key : (HomologicalComplex.iCycles (tateComplex B) 0)
-      (S.moduleCatCyclesIso.inv.hom w) = (w : S.X₂) :=
-    ShortComplex.moduleCatCyclesIso_inv_iCycles_apply S w
-  rw [key] at h2
-  exact h2
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Underlying-value identity for `deflZeroCyclesMap` at degree 0.** The

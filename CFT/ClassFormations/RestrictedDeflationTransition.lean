@@ -1091,13 +1091,6 @@ theorem inclusion_naturality_neg (F : FlexibleFamily A) {V U : OpenNormalSubgrou
   have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
   have hmn : i = -(((-i - 1).toNat : ℕ) + 1) := by push_cast [hcast]; omega
   have : NeZero ((-i - 1).toNat) := ⟨by omega⟩
-  -- Definitional unfolding of `restrictedDeflationTateNeg` into the two-step
-  -- `layer ≫ transport` composite (both sides `subrepresentation`-typed).
-  have hnegdef : restrictedDeflationTateNeg h (F.sub V) (F.sub U)
-          (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h) i (by omega)
-      = restrictedDeflationTateNegLayer h (F.sub V) (F.sub U)
-            (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h) i ((-i - 1).toNat) hmn
-        ≫ (restrictedInfTransTateIso h (F.sub U) (F.sub_le_comap U) i).hom := rfl
   -- Unfold `tateProfiniteTransition`, then restate `F.transition` as the generic
   -- `restrictedDeflationTransition` (definitionally), keeping every object in the
   -- expanded `subrepresentation` form so no `residualRep`-folding survives into
@@ -1113,7 +1106,9 @@ theorem inclusion_naturality_neg (F : FlexibleFamily A) {V U : OpenNormalSubgrou
             (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h) i (by omega)
           ≫ (tateCohomologyFunctor i).map (F.inclusion U)
   rw [restrictedDeflationTransition_neg h (F.sub V) (F.sub U)
-      (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h) i (by omega) (by omega), hnegdef]
+      (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h) i (by omega) (by omega),
+    restrictedDeflationTateNeg_eq_layer h (F.sub V) (F.sub U) (F.sub_le_comap V)
+      (F.sub_le_comap U) (F.transition_le h) i hi2 ((-i - 1).toNat) hmn]
   -- Paste the layer square (left) and the transport square (right).  The
   -- `map(subtype) ≫ transport` junction unifies `(tateCohomologyFunctor).obj` with
   -- the bare `tateCohomology` only at default transparency, so the two
@@ -2617,513 +2612,13 @@ theorem restrictedTateδ_comp_deflationTransition (D : CompatibleRestrictedSES (
 
 end RestrictedTateδSquare
 
-section RestrictedDeflTransitionNaturality
-
-/-!
-### Naturality of `restrictedDeflationTransition` under an equivariant residual-layer iso
-
-Part (a) of `class-formations-2-1-3-1-2-2-1-2-1-2-1-1`: for `V ≤ U` open normal
-and degree `i ≤ -1`, two residual submodule systems `(SV, SU)` of `Rep.quotientToInvariants A ·`
-and `(SV', SU')` of `Rep.quotientToInvariants A' ·`, related by equivariant `G/V`- and `G/U`-rep
-isos `φV, φU` whose underlying `k`-linear maps intertwine the two
-`restrictedNormTransition`s at coefficient level, the naturality square of
-`restrictedDeflationTransition` commutes.
-
-The intertwining hypothesis (`hφ`) is the honest way to state naturality: it says
-the coefficient isos commute with the (restricted) norm transitions, rather than
-baking in an unproven coefficient identity.  This mirrors the already-proved
-`FlexibleFamily.inclusion_naturality_negOne` / `..._neg` (same naturality square
-for the rep morphism `F.inclusion` in place of a general equivariant iso `φ`).
-
-Statements only; the two degree-case proofs are deferred to the two child proof
-tasks. -/
-
-variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
-  [IsTopologicalGroup G] [CompactSpace G] {A A' : Rep k G}
-  {V U : OpenNormalSubgroup G} (h : V ≤ U)
-  [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]
-  {SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup)} {SU : Submodule k
-    (Rep.quotientToInvariants A U.toSubgroup)}
-  {SV' : Submodule k (Rep.quotientToInvariants A' V.toSubgroup)} {SU' : Submodule k
-    (Rep.quotientToInvariants A' U.toSubgroup)}
-  (hV : ∀ g, SV ≤ SV.comap ((Rep.quotientToInvariants A V.toSubgroup).ρ g))
-  (hU : ∀ g, SU ≤ SU.comap ((Rep.quotientToInvariants A U.toSubgroup).ρ g))
-  (hV' : ∀ g, SV' ≤ SV'.comap ((Rep.quotientToInvariants A' V.toSubgroup).ρ g))
-  (hU' : ∀ g, SU' ≤ SU'.comap ((Rep.quotientToInvariants A' U.toSubgroup).ρ g))
-  (hcompat : SV.map (layerNormTransition (A := A) h) ≤ SU)
-  (hcompat' : SV'.map (layerNormTransition (A := A') h) ≤ SU')
-  (φV : Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV ≅
-      Rep.subrepresentation (Rep.quotientToInvariants A' V.toSubgroup) SV' hV')
-  (φU : Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU ≅
-      Rep.subrepresentation (Rep.quotientToInvariants A' U.toSubgroup) SU' hU')
-  -- The intertwining hypothesis: `φ` commutes with the two restricted norm
-  -- transitions at coefficient (subrep-carrier) level.
-  (hφ : ∀ x, (φU.hom).hom (restrictedNormTransition h SV SU hV hU hcompat x)
-      = restrictedNormTransition h SV' SU' hV' hU' hcompat' ((φV.hom).hom x))
-
-/-! ### The φ-induced middle iso `subrepUD SU ≅ subrepUD SU'`
-
-Prerequisite for the degree `i ≤ -2` case of the naturality square: the layer/
-transport factorisation of `restrictedDeflationTateNeg` shares the middle object
-`subrepUD h SU hU` / `subrepUD h SU' hU'` (over `(G/V)/Q`), and we need a
-φ-induced equivariant iso between them intertwining `restrictedCoeffNormLE` (with
-`φV`) and `restrictedInfTransCoeffIso` (with `φU`). -/
-
-/-- The φ-induced iso at the level of the *restricted* layer, before descending
-through the surjection `e =
-  (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`.  It conjugates `φU` by
-the two restricted third-isomorphism coefficient isos `restrictedInfTransCoeffIso`
-(over `A`, `A'`), living over `G/U`; `res e` of the descended middle iso is this
-composite by construction. -/
-private noncomputable def subrepUDResIso :
-    (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).obj
-        (subrepUD h SU hU) ≅
-      (Rep.resFunctor
-        (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-          h).symm.toMonoidHom).obj
-        (subrepUD h SU' hU') :=
-  restrictedInfTransCoeffIso h SU hU ≪≫ φU ≪≫ (restrictedInfTransCoeffIso h SU' hU').symm
-
-attribute [implicit_reducible] subrepUDResIso
-
-/-- **Deliverable 1: the φ-induced middle iso** `subrepUD SU ≅ subrepUD SU'`.
-It is the descent through the surjection `e =
-  (QuotientGroup.quotientQuotientEquivQuotient V U h).symm` of the
-restricted-layer iso `subrepUDResIso` (which conjugates `φU`'s underlying
-coefficient map by the two `restrictedInfTransCoeffIso`s): both directions are the
-constructive lifts `Rep.liftHomOfSurj` of `subrepUDResIso.hom`/`.inv`, and the
-inverse laws are transported from those of `subrepUDResIso` by faithfulness of
-`Rep.resFunctor e`. -/
--- blueprint.tex cf:flexibility (naturality; φ-induced middle iso on subrepUD, i ≤ -2)
-noncomputable def subrepUDIso
-    (φU : Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU ≅
-      Rep.subrepresentation (Rep.quotientToInvariants A' U.toSubgroup) SU' hU') :
-    subrepUD h SU hU ≅ subrepUD h SU' hU' where
-  hom := Rep.liftHomOfSurj
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
-    (subrepUDResIso h hU hU' φU).hom
-  inv := Rep.liftHomOfSurj
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
-    (subrepUDResIso h hU hU' φU).inv
-  hom_inv_id := (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).map_injective (by
-    rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id]
-    exact (subrepUDResIso h hU hU' φU).hom_inv_id)
-  inv_hom_id := (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).map_injective (by
-    rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id]
-    exact (subrepUDResIso h hU hU' φU).inv_hom_id)
-
-attribute [implicit_reducible] subrepUDIso
-
-omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
-/-- `res e` of the middle iso `subrepUDIso` recovers the restricted-layer iso
-`subrepUDResIso` by construction (`Rep.liftHomOfSurj`). -/
-lemma resFunctor_map_subrepUDIso_hom :
-    (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).map
-        (subrepUDIso h hU hU' φU).hom
-      = (subrepUDResIso h hU hU' φU).hom := rfl
-
-omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
-/-- `restrictedInfTransCoeffIso` on underlying vectors is `restrictedInfTransCoeffLinearEquiv`
-(the `mkIso` unfolding, kept as a named `rfl` so downstream simp need not unfold the
-heavy `restrictedInfTransCoeffIso` definition). -/
-lemma restrictedInfTransCoeffIso_hom_hom_apply
-    (v : (Rep.res
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-        (subrepUD h SU hU)).V) :
-    (restrictedInfTransCoeffIso h SU hU).hom.hom v
-      = restrictedInfTransCoeffLinearEquiv h SU v := rfl
-
-omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
-/-- **Deliverable 1 (`_coe`): `subrepUDIso` on underlying `A`/`A'`-vectors.**
-Applying the target restricted coefficient identification `restrictedInfTransCoeffLinearEquiv`
-to `subrepUDIso.hom v` yields `φU` of the source identification of `v`; i.e. on the
-underlying `A^U`-vectors `subrepUDIso` acts by `φU`. -/
--- blueprint.tex cf:flexibility (naturality; φ-induced middle iso on underlying vectors)
-@[simp]
-lemma restrictedInfTransCoeffLinearEquiv_subrepUDIso_hom (v : (subrepUD h SU hU).V) :
-    restrictedInfTransCoeffLinearEquiv h SU'
-        ((subrepUDIso h hU hU' φU).hom.hom v)
-      = (φU.hom).hom (restrictedInfTransCoeffLinearEquiv h SU v) := by
-  have hmap : (subrepUDIso h hU hU' φU).hom.hom v
-      = (subrepUDResIso h hU hU' φU).hom.hom v := by
-    have h1 := resFunctor_map_subrepUDIso_hom h hU hU' φU
-    have h2 := congrArg (fun p => p.hom.toLinearMap) h1
-    rw [Rep.resMap_hom_toLinearMap] at h2
-    exact congrFun (congrArg DFunLike.coe h2) v
-  rw [hmap]
-  -- `r_A' (i₂.inv.hom w) = w` since `i₂.hom.hom = r_A'` and `i₂.inv ≫ i₂.hom = 𝟙`.
-  have hinv : ∀ w, restrictedInfTransCoeffLinearEquiv h SU'
-        ((restrictedInfTransCoeffIso h SU' hU').inv.hom w) = w := by
-    intro w
-    rw [← restrictedInfTransCoeffIso_hom_hom_apply h (SU := SU') hU']
-    exact congrArg
-      (fun p : Rep.subrepresentation (Rep.quotientToInvariants A' U.toSubgroup) SU' hU' ⟶
-          Rep.subrepresentation (Rep.quotientToInvariants A' U.toSubgroup) SU' hU' => p.hom w)
-      (Iso.inv_hom_id (restrictedInfTransCoeffIso h SU' hU'))
-  -- `subrepUDResIso.hom = i₁.hom ≫ φU.hom ≫ i₂.inv`; peel off and cancel.
-  have hcomp : (subrepUDResIso h hU hU' φU).hom.hom v
-      = (restrictedInfTransCoeffIso h SU' hU').inv.hom
-          ((φU.hom).hom ((restrictedInfTransCoeffIso h SU hU).hom.hom v)) := rfl
-  rw [hcomp, restrictedInfTransCoeffIso_hom_hom_apply, hinv]
-
-omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
-/-- **Deliverable 3: transport-coefficient intertwining.**  `subrepUDIso` commutes
-with the restricted third-isomorphism transport isos `restrictedInfTransCoeffIso`
-and `φU`: restricting `subrepUDIso` along `e =
-  (QuotientGroup.quotientQuotientEquivQuotient V U h).symm` and then
-transporting to `G/U` by `restrictedInfTransCoeffIso (A')` equals transporting
-first by `restrictedInfTransCoeffIso (A)` and then applying `φU`.  This is
-immediate from the construction (`resFunctor_map_subrepUDIso_hom`): `res e` of
-`subrepUDIso` is `i₁ ≫ φU ≫ i₂⁻¹`, so post-composing with `i₂` cancels. -/
--- blueprint.tex cf:flexibility (naturality; φ-induced middle iso transport intertwining)
-lemma subrepUDIso_restrictedInfTransCoeffIso :
-    (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).map
-        (subrepUDIso h hU hU' φU).hom ≫ (restrictedInfTransCoeffIso h SU' hU').hom
-      = (restrictedInfTransCoeffIso h SU hU).hom ≫ φU.hom := by
-  rw [resFunctor_map_subrepUDIso_hom]
-  simp only [subrepUDResIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
-    Iso.inv_hom_id, Category.comp_id]
-
-omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
-/-- **Transport square of the `i ≤ -2` naturality (general `i`).**  Coefficient-
-module naturality of the compatible-pair Tate iso `restrictedInfTransTateIso`
-under the pair `(subrepUDIso, φU)`: transporting the φ-induced middle iso
-`subrepUDIso` to `G/U` by the target transport iso equals transporting first and
-then applying `φU`.  Direct instance of
-`Foundations.tateCohomologyIsoOfCompatiblePair_naturality`, fed the compatibility
-square of `Rep k (G/U)` morphisms from Deliverable 3
-(`subrepUDIso_restrictedInfTransCoeffIso`), mirroring
-`inclusion_transport_naturality_neg`. -/
--- blueprint.tex cf:flexibility (naturality; transport square of restrictedInfTransTateIso, i ≤ -2)
-lemma restrictedInfTransTateIso_naturality (i : ℤ) :
-    (tateCohomologyFunctor i).map (subrepUDIso h hU hU' φU).hom
-        ≫ (restrictedInfTransTateIso h SU' hU' i).hom
-      = (restrictedInfTransTateIso h SU hU i).hom
-        ≫ (tateCohomologyFunctor i).map φU.hom := by
-  rw [restrictedInfTransTateIso, restrictedInfTransTateIso]
-  exact CFT.Foundations.tateCohomologyIsoOfCompatiblePair_naturality
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
-    (restrictedInfTransCoeffIso h SU hU)
-    (restrictedInfTransCoeffIso h SU' hU')
-    (subrepUDIso h hU hU' φU).hom φU.hom
-    (subrepUDIso_restrictedInfTransCoeffIso h hU hU' φU) i
-
-/-- On underlying `A^V`-vectors, the target restricted coefficient identification
-`restrictedInfTransCoeffLinearEquiv` of the restricted layer coefficient norm
-`restrictedCoeffNormLE` on `⟦x⟧` is the restricted norm transition
-`restrictedNormTransition` of `x` (mirror of the `private`
-`restrictedCoeffNormLE_step`; both reduce to `layerNormTransition` on `A`-vectors
-via `normEndo_quotOfQuot_coe`). -/
--- blueprint.tex profinite-cohom:def-comp-def / cf:universal-norms
-lemma restrictedInfTransCoeffLinearEquiv_restrictedCoeffNormLE
-    (x : (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).V) :
-    restrictedInfTransCoeffLinearEquiv h SU
-        ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom (Coinvariants.mk _ x))
-      = restrictedNormTransition h SV SU hV hU hcompat x := by
-  apply Subtype.ext
-  rw [restrictedNormTransition_coe, restrictedInfTransCoeffLinearEquiv_coe]
-  apply Subtype.ext
-  rw [← normEndo_quotOfQuot_coe h, ← restrictedCoeffNormLE_coe h SV SU hV hU hcompat x]
-  rfl
-
-include hφ
-
-/-- **Deliverable 2: layer-coefficient intertwining.**  `subrepUDIso` commutes
-with the restricted layer coefficient norm `restrictedCoeffNormLE` via the
-coinvariants-functoriality map induced by `φV`.  Both routes send `⟦x⟧` to a
-`restrictedNormTransition` image on underlying `A`-vectors; the hypothesis `hφ`
-(φU intertwines the restricted norm transitions) closes the coefficient-level
-square. -/
--- blueprint.tex cf:flexibility (naturality; φ-induced middle iso layer intertwining)
-lemma subrepUDIso_restrictedCoeffNormLE :
-    (Rep.quotientToCoinvariantsFunctor k (quotOfQuot V.toSubgroup U.toSubgroup)).map φV.hom
-        ≫ restrictedCoeffNormLE h SV' SU' hV' hU' hcompat'
-      = restrictedCoeffNormLE h SV SU hV hU hcompat
-          ≫ (subrepUDIso h hU hU' φU).hom := by
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  refine LinearMap.ext fun c => ?_
-  refine Coinvariants.induction_on c fun x => ?_
-  -- reduce to underlying `A'`-vectors of `subrepUD (A' SU')` via `r_{A'}` (injective)
-  apply (restrictedInfTransCoeffLinearEquiv h SU').injective
-  -- restate the two composite applications in clean `⟦·⟧`-form (defeq: the
-  -- coinvariants-functoriality map sends `⟦x⟧ ↦ ⟦φV x⟧`).
-  change restrictedInfTransCoeffLinearEquiv h SU'
-        ((restrictedCoeffNormLE h SV' SU' hV' hU' hcompat').hom
-          (Coinvariants.mk _ ((φV.hom).hom x)))
-      = restrictedInfTransCoeffLinearEquiv h SU'
-        ((subrepUDIso h hU hU' φU).hom.hom
-          ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom (Coinvariants.mk _ x)))
-  rw [restrictedInfTransCoeffLinearEquiv_restrictedCoeffNormLE,
-    restrictedInfTransCoeffLinearEquiv_subrepUDIso_hom,
-    restrictedInfTransCoeffLinearEquiv_restrictedCoeffNormLE, hφ]
-
-/-- **Homology-level layer naturality** for the degree `≤ -2` φ-square.
-The substantive content behind the layer half of
-`restrictedDeflationTransition_naturality_neg`: over `G/V` and its quotient
-`(G/V)/Q`, the change-of-group map on homology of `φV` commutes with the two
-restricted layer deflations `restrictedDeflationHomologyLE` (over `A`, `A'`) up to
-the φ-induced middle iso `subrepUDIso`.
-
-Both composites fold (`restrictedDeflationHomologyLE_as_map`,
-`groupHomology.map_comp`) into a single `groupHomology.map` along `mk' Q`; the two
-coefficient morphisms agree because both send `⟦x⟧` to a `restrictedCoeffNormLE`
-image that is intertwined by DELIVERABLE 2 (`subrepUDIso_restrictedCoeffNormLE`),
-so `groupHomology.map_congr` closes the square. -/
--- blueprint.tex cf:flexibility (layer deflation naturality under φ on homology, i ≤ -2)
-private theorem restrictedDeflationHomology_naturality_neg (n : ℕ) :
-    groupHomology.map (MonoidHom.id (G ⧸ V.toSubgroup)) φV.hom n
-        ≫ restrictedDeflationHomologyLE h SV' SU' hV' hU' hcompat' n
-      = restrictedDeflationHomologyLE h SV SU hV hU hcompat n
-        ≫ groupHomology.map
-            (MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))
-            (subrepUDIso h hU hU' φU).hom n := by
-  rw [restrictedDeflationHomologyLE_as_map h SV' SU' hV' hU' hcompat',
-      restrictedDeflationHomologyLE_as_map h SV SU hV hU hcompat]
-  rw [← groupHomology.map_comp, ← groupHomology.map_comp]
-  refine groupHomology.map_congr ?hf ?hφ n
-  case hf =>
-    simp only [MonoidHom.id_comp, MonoidHom.comp_id]
-  case hφ =>
-    refine LinearMap.ext fun x => ?_
-    exact congrArg
-      (fun m : (Rep.subrepresentation
-        (Rep.quotientToInvariants A V.toSubgroup) SV hV).quotientToCoinvariants
-            (quotOfQuot V.toSubgroup U.toSubgroup) ⟶ subrepUD h SU' hU' =>
-          m.hom (Coinvariants.mk _ x))
-      (subrepUDIso_restrictedCoeffNormLE h hV hU hV' hU' hcompat hcompat' φV φU hφ)
-
-/-- **Layer half of the degree `i ≤ -2` naturality square** under the equivariant
-residual-layer iso `φ` (`\label{cf:flexibility}`, part (a)).  For `i = -(n+1) ≤ -2`,
-the sub-square that lives over `(G/V)/Q` *before* the third-isomorphism transport:
-applying `Θⁱ(φV)` and composing with the restricted layer deflation
-`restrictedDeflationTateNegLayer (A')` equals `restrictedDeflationTateNegLayer (A)`
-followed by `Θⁱ` of the φ-induced middle iso `subrepUDIso`.
-
-Proof: unfold `restrictedDeflationTateNegLayer` to its `tateNegIsoHomology`
-conjugation of `restrictedDeflationHomologyLE`, push the two `Θⁱ.map φ` factors
-across the presentation isos by coefficient naturality of
-`TateCohomology.isoGroupHomology` (over `G/V` and `(G/V)/Q`), then close with the
-homology-level layer naturality `restrictedDeflationHomology_naturality_neg`. -/
--- blueprint.tex cf:flexibility (layer deflation naturality under φ, i ≤ -2)
-theorem restrictedDeflationTateNegLayer_naturality_neg
-    (i : ℤ) (n : ℕ) (hmn : i = -(n + 1)) [NeZero n] :
-    (tateCohomologyFunctor i).map φV.hom
-        ≫ restrictedDeflationTateNegLayer h SV' SU' hV' hU' hcompat' i n hmn
-      = restrictedDeflationTateNegLayer h SV SU hV hU hcompat i n hmn
-        ≫ (tateCohomologyFunctor i).map (subrepUDIso h hU hU' φU).hom := by
-  rw [restrictedDeflationTateNegLayer, restrictedDeflationTateNegLayer]
-  -- Coefficient naturality of `tateNegIsoHomology` over `G/V` for `φV`.
-  have natI : (tateCohomologyFunctor i).map φV.hom
-        ≫ (tateNegIsoHomology (Rep.subrepresentation
-          (Rep.quotientToInvariants A' V.toSubgroup) SV' hV')
-            i n hmn).hom
-      = (tateNegIsoHomology (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)
-            i n hmn).hom
-        ≫ groupHomology.map (MonoidHom.id (G ⧸ V.toSubgroup)) φV.hom n := by
-    have hnat := (TateCohomology.isoGroupHomology (R := k)
-      (G := G ⧸ V.toSubgroup) i n hmn).hom.naturality φV.hom
-    simp only [groupHomology.functor_map] at hnat
-    first
-      | exact hnat.symm
-      | exact hnat
-  -- Coefficient naturality of `tateNegIsoHomology` over `(G/V)/Q` for `subrepUDIso`.
-  have natS : (tateNegIsoHomology (subrepUD h SU hU) i n hmn).inv
-        ≫ (tateCohomologyFunctor i).map (subrepUDIso h hU hU' φU).hom
-      = groupHomology.map
-            (MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))
-            (subrepUDIso h hU hU' φU).hom n
-        ≫ (tateNegIsoHomology (subrepUD h SU' hU') i n hmn).inv := by
-    have hnat := (TateCohomology.isoGroupHomology (R := k)
-      (G := (G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup) i n hmn).inv.naturality
-      (subrepUDIso h hU hU' φU).hom
-    simp only [groupHomology.functor_map] at hnat
-    first
-      | exact hnat
-      | exact hnat.symm
-  -- Push the two `Θⁱ.map φ` factors across the presentation isos, then close with
-  -- the homology-level layer naturality.
-  simp only [Category.assoc]
-  rw [reassoc_of% natI, natS,
-      reassoc_of% (restrictedDeflationHomology_naturality_neg h hV hU hV' hU'
-        hcompat hcompat' φV φU hφ n)]
-
-/-- **Degree `i = -1` clause of the naturality square** for
-`restrictedDeflationTransition` under the equivariant residual-layer iso `φ`
-(`\label{cf:flexibility}`, part (a)).  Threaded through `restrictedCoeffNormKer`
-(the `Submodule.mapQ` behind `restrictedDeflationTateNegOne`), mirroring
-`FlexibleFamily.inclusion_naturality_negOne`. -/
--- blueprint.tex cf:flexibility (naturality of restrictedDeflationTransition under φ, degree -1)
--- Long proof (≈60 lines). Necessary: four presentation conjugations, telescoping by the
--- generic `FlexibleFamily.cancel_conj`, then an elementwise check against `hφ`. Same
--- shape as `inclusion_naturality_negOne` (see the note there). Strategy: direct.
-theorem restrictedDeflationTransition_naturality_negOne (hi : (-1 : ℤ) ≤ -1) :
-    (tateCohomologyFunctor (-1)).map φV.hom
-        ≫ restrictedDeflationTransition h SV' SU' hV' hU' hcompat' (-1) hi
-      = restrictedDeflationTransition h SV SU hV hU hcompat (-1) hi
-          ≫ (tateCohomologyFunctor (-1)).map φU.hom := by
-  classical
-  -- Abbreviations for the four modified-homology presentation isos.
-  set eV := modifiedHomologyZeroIsoTateNegOne
-    (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV) with heV
-  set eU := modifiedHomologyZeroIsoTateNegOne
-    (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU) with heU
-  set eV' := modifiedHomologyZeroIsoTateNegOne
-    (Rep.subrepresentation (Rep.quotientToInvariants A' V.toSubgroup) SV' hV') with heV'
-  set eU' := modifiedHomologyZeroIsoTateNegOne
-    (Rep.subrepresentation (Rep.quotientToInvariants A' U.toSubgroup) SU' hU') with heU'
-  -- The two transitions at `-1` reduce to `restrictedDeflationTateNegOne`.
-  have htransA : restrictedDeflationTransition h SV SU hV hU hcompat (-1) hi
-      = restrictedDeflationTateNegOne h SV SU hV hU hcompat :=
-    restrictedDeflationTransition_negOne h SV SU hV hU hcompat hi
-  have htransA' : restrictedDeflationTransition h SV' SU' hV' hU' hcompat' (-1) hi
-      = restrictedDeflationTateNegOne h SV' SU' hV' hU' hcompat' :=
-    restrictedDeflationTransition_negOne h SV' SU' hV' hU' hcompat' hi
-  -- Conjugated (sandwiched) forms of the four constituent morphisms.
-  have hΘV : (tateCohomologyFunctor (-1)).map φV.hom
-      = eV.inv ≫ ModuleCat.ofHom (Submodule.mapQ _ _
-          (coeffMapNormKer φV.hom) (coeffMapNormKer_augmentation_le φV.hom))
-          ≫ eV'.hom :=
-    FlexibleFamily.expand_conj eV eV' _ _ (tateNegOne_coeffMap_conj φV.hom)
-  have hΘU : (tateCohomologyFunctor (-1)).map φU.hom
-      = eU.inv ≫ ModuleCat.ofHom (Submodule.mapQ _ _
-          (coeffMapNormKer φU.hom) (coeffMapNormKer_augmentation_le φU.hom))
-          ≫ eU'.hom :=
-    FlexibleFamily.expand_conj eU eU' _ _ (tateNegOne_coeffMap_conj φU.hom)
-  have hRA : restrictedDeflationTateNegOne h SV SU hV hU hcompat
-      = eV.inv ≫ ModuleCat.ofHom (Submodule.mapQ _ _
-          (restrictedCoeffNormKer h SV SU hV hU hcompat)
-          (restrictedCoeffNormKer_augmentation_le h SV SU hV hU hcompat)) ≫ eU.hom := rfl
-  have hRA' : restrictedDeflationTateNegOne h SV' SU' hV' hU' hcompat'
-      = eV'.inv ≫ ModuleCat.ofHom (Submodule.mapQ _ _
-          (restrictedCoeffNormKer h SV' SU' hV' hU' hcompat')
-          (restrictedCoeffNormKer_augmentation_le h SV' SU' hV' hU' hcompat')) ≫ eU'.hom := rfl
-  -- Cancel the outer presentation isos and telescope.
-  refine FlexibleFamily.cancel_conj eV eU' ?_
-  rw [htransA, htransA', hΘV, hΘU, hRA, hRA']
-  simp only [Category.assoc]
-  rw [Iso.hom_inv_id_assoc eV, Iso.hom_inv_id_assoc eV', Iso.hom_inv_id_assoc eV,
-    Iso.hom_inv_id_assoc eU]
-  rw [Iso.hom_inv_id eU']
-  -- `erw` kept: `dashboard/tools/sweep_erw.py run` (2026-10-01) found no `rw` demotion.
-  erw [Category.comp_id, Category.comp_id]
-  -- Reduced to equality of the composite norm-kernel `Submodule.mapQ`s, checked
-  -- elementwise on the norm-kernel representatives.
-  dsimp only [modifiedHomologyZero]
-  simp only [← ModuleCat.ofHom_comp]
-  apply ModuleCat.hom_ext
-  simp only [ModuleCat.hom_ofHom]
-  apply Submodule.linearMap_qext
-  apply LinearMap.ext
-  intro x
-  simp only [LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mapQ_apply]
-  congr 1
-  -- LHS: `restrictedCoeffNormKer A' (coeffMapNormKer φV x)`;
-  -- RHS: `coeffMapNormKer φU (restrictedCoeffNormKer A x)`.  Equal by the
-  -- intertwining hypothesis `hφ` on norm-kernel representatives.
-  apply Subtype.ext
-  rw [restrictedCoeffNormKer_coe, coeffMapNormKer_coe, coeffMapNormKer_coe,
-    restrictedCoeffNormKer_coe]
-  exact (hφ _).symm
-
-/-- **Degrees `i ≤ -2` clause of the naturality square** for
-`restrictedDeflationTransition` under the equivariant residual-layer iso `φ`
-(`\label{cf:flexibility}`, part (a)).  Threaded through
-`restrictedDeflationHomologyLE` (the homology core behind
-`restrictedDeflationTateNeg`), mirroring `FlexibleFamily.inclusion_..._neg`. -/
--- blueprint.tex cf:flexibility (naturality of restrictedDeflationTransition under φ, degrees ≤ -2)
-theorem restrictedDeflationTransition_naturality_neg (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) :
-    (tateCohomologyFunctor i).map φV.hom
-        ≫ restrictedDeflationTransition h SV' SU' hV' hU' hcompat' i hi
-      = restrictedDeflationTransition h SV SU hV hU hcompat i hi
-          ≫ (tateCohomologyFunctor i).map φU.hom := by
-  -- blueprint.tex cf:flexibility (naturality of restrictedDeflationTransition, φ, i ≤ -2)
-  -- `n = (-i-1).toNat`, `hmn : i = -(n+1)`, `[NeZero n]` matching
-  -- `restrictedDeflationTateNeg`.
-  have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
-  have hmn : i = -(((-i - 1).toNat : ℕ) + 1) := by push_cast [hcast]; omega
-  have : NeZero ((-i - 1).toNat) := ⟨by omega⟩
-  -- Both transitions at `i ≤ -2` reduce to `restrictedDeflationTateNeg`.
-  rw [restrictedDeflationTransition_neg h SV SU hV hU hcompat i hi hi2,
-      restrictedDeflationTransition_neg h SV' SU' hV' hU' hcompat' i hi hi2]
-  -- Definitional unfolding of `restrictedDeflationTateNeg` into the two-step
-  -- `layer ≫ transport` composite on both sides.
-  have hnegdefA : restrictedDeflationTateNeg h SV SU hV hU hcompat i hi2
-      = restrictedDeflationTateNegLayer h SV SU hV hU hcompat i ((-i - 1).toNat) hmn
-        ≫ (restrictedInfTransTateIso h SU hU i).hom := rfl
-  have hnegdefA' : restrictedDeflationTateNeg h SV' SU' hV' hU' hcompat' i hi2
-      = restrictedDeflationTateNegLayer h SV' SU' hV' hU' hcompat' i ((-i - 1).toNat) hmn
-        ≫ (restrictedInfTransTateIso h SU' hU' i).hom := rfl
-  rw [hnegdefA, hnegdefA']
-  -- Paste the layer square (left, child `-3-2`) and the transport square
-  -- (right, child `-3-3`).  The `map(subrepUDIso) ≫ transport` junction unifies
-  -- `(tateCohomologyFunctor).obj` with the bare `tateCohomology` only at default
-  -- transparency, so the transport square is pasted via `congrArg` rather than
-  -- `rw` (mirroring `inclusion_naturality_neg`).
-  rw [reassoc_of% (restrictedDeflationTateNegLayer_naturality_neg h hV hU hV' hU'
-      hcompat hcompat' φV φU hφ i ((-i - 1).toNat) hmn)]
-  calc restrictedDeflationTateNegLayer h SV SU hV hU hcompat i ((-i - 1).toNat) hmn
-          ≫ (tateCohomologyFunctor i).map (subrepUDIso h hU hU' φU).hom
-          ≫ (restrictedInfTransTateIso h SU' hU' i).hom
-        = restrictedDeflationTateNegLayer h SV SU hV hU hcompat i ((-i - 1).toNat) hmn
-          ≫ ((restrictedInfTransTateIso h SU hU i).hom
-            ≫ (tateCohomologyFunctor i).map φU.hom) :=
-          congrArg (fun m => restrictedDeflationTateNegLayer h SV SU hV hU hcompat i
-              ((-i - 1).toNat) hmn ≫ m)
-            (restrictedInfTransTateIso_naturality h hU hU' φU i)
-    _ = (restrictedDeflationTateNegLayer h SV SU hV hU hcompat i ((-i - 1).toNat) hmn
-          ≫ (restrictedInfTransTateIso h SU hU i).hom)
-          ≫ (tateCohomologyFunctor i).map φU.hom :=
-          (Category.assoc _ _ _).symm
-
-/-- **Naturality of `restrictedDeflationTransition` under an equivariant
-residual-layer iso** (`\label{cf:flexibility}`, part (a)).  For `V ≤ U` open
-normal and `i ≤ -1`, given equivariant `G/V`- and `G/U`-rep isos `φV, φU` of the
-residual coefficient systems whose underlying `k`-linear maps intertwine the two
-`restrictedNormTransition`s (hypothesis `hφ`), the square
-
-  `Θⁱ(G/V, SV) --Θⁱ(φV)--> Θⁱ(G/V, SV')`
-  `      |transition               |transition'`
-  `Θⁱ(G/U, SU) --Θⁱ(φU)--> Θⁱ(G/U, SU')`
-
-commutes.  Assembled from the two degree clauses by the same `i = -1 / i ≤ -2`
-case split used to *define* `restrictedDeflationTransition`. -/
--- blueprint.tex cf:flexibility (naturality of restrictedDeflationTransition under φ, i ≤ -1)
-theorem restrictedDeflationTransition_naturality (i : ℤ) (hi : i ≤ -1) :
-    (tateCohomologyFunctor i).map φV.hom
-        ≫ restrictedDeflationTransition h SV' SU' hV' hU' hcompat' i hi
-      = restrictedDeflationTransition h SV SU hV hU hcompat i hi
-          ≫ (tateCohomologyFunctor i).map φU.hom := by
-  by_cases h1 : i = -1
-  · subst h1
-    exact restrictedDeflationTransition_naturality_negOne h hV hU hV' hU'
-      hcompat hcompat' φV φU hφ hi
-  · have hi2 : i ≤ -2 := by omega
-    exact restrictedDeflationTransition_naturality_neg h hV hU hV' hU'
-      hcompat hcompat' φV φU hφ i hi hi2
-
-end RestrictedDeflTransitionNaturality
-
 section RestrictedDeflTransitionNaturalityHom
 
 /-!
 ### Naturality of `restrictedDeflationTransition` under an equivariant residual-layer *morphism*
 
 The morphism (non-iso) analogue of `restrictedDeflationTransition_naturality`.
-The iso-based version above builds a φ-induced middle iso `subrepUDIso` for the
-`i ≤ -2` clause, so it genuinely needs `φ` to be an isomorphism.  Several
+Several
 coefficient-functoriality consumers — notably the faithful `\UN` modified
 deflation `unNormImageRepHom_comm_transition` (`UNFlexibilityLimitCoeffMap.lean`,
 task `class-formations-6-1-3-1-1`) — supply only a plain equivariant coefficient
@@ -3133,12 +2628,9 @@ we restate the same naturality square for morphisms.
 The two ambient reps `A` (source) and `A'` (target) carry the residual submodule
 systems `(SV, SU)` and `(SV', SU')`; `φV, φU` are equivariant coefficient
 morphisms whose underlying `k`-linear maps intertwine the two
-`restrictedNormTransition`s (hypothesis `hφ`).  The degree-`(-1)` clause is proved
-verbatim from the iso proof (it never uses the inverse of `φ`); the `i ≤ -2`
-clause is deferred to the proof child
-`class-formations-6-1-3-1-1-1` (the morphism analogue of
-`restrictedDeflationTransition_naturality_neg`, which needs a morphism version of
-the φ-induced middle map `subrepUD` and its supporting layer/transport squares).
+`restrictedNormTransition`s (hypothesis `hφ`).  No step uses an inverse of `φ`,
+so this section carries the proofs and the iso version
+`restrictedDeflationTransition_naturality` (next section) is its corollary.
 -/
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
@@ -3164,18 +2656,49 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   (hφ : ∀ x, (φU).hom (restrictedNormTransition h SV SU hV hU hcompat x)
       = restrictedNormTransition h SV' SU' hV' hU' hcompat' ((φV).hom x))
 
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
+/-- `restrictedInfTransCoeffIso` on underlying vectors is `restrictedInfTransCoeffLinearEquiv`
+(the `mkIso` unfolding, kept as a named `rfl` so downstream simp need not unfold the
+heavy `restrictedInfTransCoeffIso` definition). -/
+lemma restrictedInfTransCoeffIso_hom_hom_apply
+    (v : (Rep.res
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
+        (subrepUD h SU hU)).V) :
+    (restrictedInfTransCoeffIso h SU hU).hom.hom v
+      = restrictedInfTransCoeffLinearEquiv h SU v := rfl
+
+/-- On underlying `A^V`-vectors, the target restricted coefficient identification
+`restrictedInfTransCoeffLinearEquiv` of the restricted layer coefficient norm
+`restrictedCoeffNormLE` on `⟦x⟧` is the restricted norm transition
+`restrictedNormTransition` of `x` (mirror of the `private`
+`restrictedCoeffNormLE_step`; both reduce to `layerNormTransition` on `A`-vectors
+via `normEndo_quotOfQuot_coe`). -/
+-- blueprint.tex profinite-cohom:def-comp-def / cf:universal-norms
+lemma restrictedInfTransCoeffLinearEquiv_restrictedCoeffNormLE
+    (x : (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).V) :
+    restrictedInfTransCoeffLinearEquiv h SU
+        ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom (Coinvariants.mk _ x))
+      = restrictedNormTransition h SV SU hV hU hcompat x := by
+  apply Subtype.ext
+  rw [restrictedNormTransition_coe, restrictedInfTransCoeffLinearEquiv_coe]
+  apply Subtype.ext
+  rw [← normEndo_quotOfQuot_coe h, ← restrictedCoeffNormLE_coe h SV SU hV hU hcompat x]
+  rfl
+
 include hφ
 
 /-- **Degree `i = -1` clause of the naturality square** for
 `restrictedDeflationTransition` under an equivariant residual-layer *morphism* `φ`
-(`\label{cf:flexibility}`).  Verbatim copy of
-`restrictedDeflationTransition_naturality_negOne` with `φ` a morphism (the
-degree-`(-1)` argument never uses the inverse of `φ`). -/
+(`\label{cf:flexibility}`).  Threaded through `restrictedCoeffNormKer` (the
+`Submodule.mapQ` behind `restrictedDeflationTateNegOne`), mirroring
+`FlexibleFamily.inclusion_naturality_negOne`; the iso clause
+`restrictedDeflationTransition_naturality_negOne` is this one at `φ.hom`. -/
 -- blueprint.tex cf:flexibility (naturality of restrictedDeflationTransition under a φ-morphism,
 -- degree -1)
--- Long proof (≈55 lines): the morphism version of
--- `restrictedDeflationTransition_naturality_negOne`, same structure and the same answer
--- to the three questions (conjugation bookkeeping + elementwise check; not circular).
+-- Long proof (≈50 lines). Necessary: four presentation conjugations, telescoping by the
+-- generic `FlexibleFamily.cancel_conj`, then an elementwise check against `hφ`; the
+-- conjugation lemmas (`expand_conj`, `cancel_conj`, `tateNegOne_coeffMap_conj`) are
+-- already extracted. Same shape as `inclusion_naturality_negOne`. Strategy: direct.
 theorem restrictedDeflationTransition_naturality_hom_negOne (hi : (-1 : ℤ) ≤ -1) :
     (tateCohomologyFunctor (-1)).map φV
         ≫ restrictedDeflationTransition h SV' SU' hV' hU' hcompat' (-1) hi
@@ -3206,16 +2729,9 @@ theorem restrictedDeflationTransition_naturality_hom_negOne (hi : (-1 : ℤ) ≤
           (coeffMapNormKer φU) (coeffMapNormKer_augmentation_le φU))
           ≫ eU'.hom :=
     FlexibleFamily.expand_conj eU eU' _ _ (tateNegOne_coeffMap_conj φU)
-  have hRA : restrictedDeflationTateNegOne h SV SU hV hU hcompat
-      = eV.inv ≫ ModuleCat.ofHom (Submodule.mapQ _ _
-          (restrictedCoeffNormKer h SV SU hV hU hcompat)
-          (restrictedCoeffNormKer_augmentation_le h SV SU hV hU hcompat)) ≫ eU.hom := rfl
-  have hRA' : restrictedDeflationTateNegOne h SV' SU' hV' hU' hcompat'
-      = eV'.inv ≫ ModuleCat.ofHom (Submodule.mapQ _ _
-          (restrictedCoeffNormKer h SV' SU' hV' hU' hcompat')
-          (restrictedCoeffNormKer_augmentation_le h SV' SU' hV' hU' hcompat')) ≫ eU'.hom := rfl
   refine FlexibleFamily.cancel_conj eV eU' ?_
-  rw [htransA, htransA', hΘV, hΘU, hRA, hRA']
+  rw [htransA, htransA', hΘV, hΘU, restrictedDeflationTateNegOne,
+    restrictedDeflationTateNegOne, ← heV, ← heU, ← heV', ← heU']
   simp only [Category.assoc]
   rw [Iso.hom_inv_id_assoc eV, Iso.hom_inv_id_assoc eV', Iso.hom_inv_id_assoc eV,
     Iso.hom_inv_id_assoc eU]
@@ -3238,11 +2754,11 @@ theorem restrictedDeflationTransition_naturality_hom_negOne (hi : (-1 : ℤ) ≤
 
 /-! ### φ-morphism analogues of the `subrepUDIso` machinery (`i ≤ -2`)
 
-The `i ≤ -2` iso proof builds a φ-induced middle *iso* `subrepUDIso` and pastes a
-layer square and a transport square stated through it.  None of those steps use
-the inverse of `φ`, so each has a near-verbatim morphism analogue below: the
-middle iso becomes the middle *morphism* `subrepUDHom`, built with
-`Functor.preimage` (fullness of `res e` needs no iso). -/
+The `i ≤ -2` clause pastes a layer square and a transport square stated through a
+φ-induced middle map on `subrepUD`.  None of those steps use the inverse of `φ`:
+the middle map is the *morphism* `subrepUDHom`, the constructive lift
+`Rep.liftHomOfSurj` along the surjection `e`; the iso `subrepUDIso` of the next
+section has it as forward map (`subrepUDIso_hom_eq`). -/
 
 omit hφ
 
@@ -3461,13 +2977,8 @@ theorem restrictedDeflationTransition_naturality_hom_neg (i : ℤ) (hi : i ≤ -
   have : NeZero ((-i - 1).toNat) := ⟨by omega⟩
   rw [restrictedDeflationTransition_neg h SV SU hV hU hcompat i hi hi2,
       restrictedDeflationTransition_neg h SV' SU' hV' hU' hcompat' i hi hi2]
-  have hnegdefA : restrictedDeflationTateNeg h SV SU hV hU hcompat i hi2
-      = restrictedDeflationTateNegLayer h SV SU hV hU hcompat i ((-i - 1).toNat) hmn
-        ≫ (restrictedInfTransTateIso h SU hU i).hom := rfl
-  have hnegdefA' : restrictedDeflationTateNeg h SV' SU' hV' hU' hcompat' i hi2
-      = restrictedDeflationTateNegLayer h SV' SU' hV' hU' hcompat' i ((-i - 1).toNat) hmn
-        ≫ (restrictedInfTransTateIso h SU' hU' i).hom := rfl
-  rw [hnegdefA, hnegdefA']
+  rw [restrictedDeflationTateNeg_eq_layer h SV SU hV hU hcompat i hi2 ((-i - 1).toNat) hmn,
+    restrictedDeflationTateNeg_eq_layer h SV' SU' hV' hU' hcompat' i hi2 ((-i - 1).toNat) hmn]
   rw [reassoc_of% (restrictedDeflationTateNegLayer_naturality_neg' h hV hU hV' hU'
       hcompat hcompat' φV φU hφ i ((-i - 1).toNat) hmn)]
   calc restrictedDeflationTateNegLayer h SV SU hV hU hcompat i ((-i - 1).toNat) hmn
@@ -3513,5 +3024,280 @@ theorem restrictedDeflationTransition_naturality_hom (i : ℤ) (hi : i ≤ -1) :
       hcompat hcompat' φV φU hφ i hi hi2
 
 end RestrictedDeflTransitionNaturalityHom
+
+section RestrictedDeflTransitionNaturality
+
+/-!
+### Naturality of `restrictedDeflationTransition` under an equivariant residual-layer iso
+
+Part (a) of `class-formations-2-1-3-1-2-2-1-2-1-2-1-1`: for `V ≤ U` open normal
+and degree `i ≤ -1`, two residual submodule systems `(SV, SU)` of `Rep.quotientToInvariants A ·`
+and `(SV', SU')` of `Rep.quotientToInvariants A' ·`, related by equivariant `G/V`- and `G/U`-rep
+isos `φV, φU` whose underlying `k`-linear maps intertwine the two
+`restrictedNormTransition`s at coefficient level, the naturality square of
+`restrictedDeflationTransition` commutes.
+
+The intertwining hypothesis (`hφ`) is the honest way to state naturality: it says
+the coefficient isos commute with the (restricted) norm transitions, rather than
+baking in an unproven coefficient identity.  This mirrors the already-proved
+`FlexibleFamily.inclusion_naturality_negOne` / `..._neg` (same naturality square
+for the rep morphism `F.inclusion` in place of a general equivariant iso `φ`).
+
+Every result here is the iso case of the morphism statement of section
+`RestrictedDeflTransitionNaturalityHom` (above), read through `subrepUDIso_hom_eq`:
+none of the arguments uses `φ⁻¹`. -/
+
+variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
+  [IsTopologicalGroup G] [CompactSpace G] {A A' : Rep k G}
+  {V U : OpenNormalSubgroup G} (h : V ≤ U)
+  [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]
+  {SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup)} {SU : Submodule k
+    (Rep.quotientToInvariants A U.toSubgroup)}
+  {SV' : Submodule k (Rep.quotientToInvariants A' V.toSubgroup)} {SU' : Submodule k
+    (Rep.quotientToInvariants A' U.toSubgroup)}
+  (hV : ∀ g, SV ≤ SV.comap ((Rep.quotientToInvariants A V.toSubgroup).ρ g))
+  (hU : ∀ g, SU ≤ SU.comap ((Rep.quotientToInvariants A U.toSubgroup).ρ g))
+  (hV' : ∀ g, SV' ≤ SV'.comap ((Rep.quotientToInvariants A' V.toSubgroup).ρ g))
+  (hU' : ∀ g, SU' ≤ SU'.comap ((Rep.quotientToInvariants A' U.toSubgroup).ρ g))
+  (hcompat : SV.map (layerNormTransition (A := A) h) ≤ SU)
+  (hcompat' : SV'.map (layerNormTransition (A := A') h) ≤ SU')
+  (φV : Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV ≅
+      Rep.subrepresentation (Rep.quotientToInvariants A' V.toSubgroup) SV' hV')
+  (φU : Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU ≅
+      Rep.subrepresentation (Rep.quotientToInvariants A' U.toSubgroup) SU' hU')
+  -- The intertwining hypothesis: `φ` commutes with the two restricted norm
+  -- transitions at coefficient (subrep-carrier) level.
+  (hφ : ∀ x, (φU.hom).hom (restrictedNormTransition h SV SU hV hU hcompat x)
+      = restrictedNormTransition h SV' SU' hV' hU' hcompat' ((φV.hom).hom x))
+
+/-! ### The φ-induced middle iso `subrepUD SU ≅ subrepUD SU'`
+
+Prerequisite for the degree `i ≤ -2` case of the naturality square: the layer/
+transport factorisation of `restrictedDeflationTateNeg` shares the middle object
+`subrepUD h SU hU` / `subrepUD h SU' hU'` (over `(G/V)/Q`), and we need a
+φ-induced equivariant iso between them intertwining `restrictedCoeffNormLE` (with
+`φV`) and `restrictedInfTransCoeffIso` (with `φU`). -/
+
+/-- The φ-induced iso at the level of the *restricted* layer, before descending
+through the surjection `e =
+  (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`.  It conjugates `φU` by
+the two restricted third-isomorphism coefficient isos `restrictedInfTransCoeffIso`
+(over `A`, `A'`), living over `G/U`; `res e` of the descended middle iso is this
+composite by construction. -/
+private noncomputable def subrepUDResIso :
+    (Rep.resFunctor
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        h).symm.toMonoidHom).obj
+        (subrepUD h SU hU) ≅
+      (Rep.resFunctor
+        (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+          h).symm.toMonoidHom).obj
+        (subrepUD h SU' hU') :=
+  restrictedInfTransCoeffIso h SU hU ≪≫ φU ≪≫ (restrictedInfTransCoeffIso h SU' hU').symm
+
+attribute [implicit_reducible] subrepUDResIso
+
+/-- **Deliverable 1: the φ-induced middle iso** `subrepUD SU ≅ subrepUD SU'`.
+It is the descent through the surjection `e =
+  (QuotientGroup.quotientQuotientEquivQuotient V U h).symm` of the
+restricted-layer iso `subrepUDResIso` (which conjugates `φU`'s underlying
+coefficient map by the two `restrictedInfTransCoeffIso`s): both directions are the
+constructive lifts `Rep.liftHomOfSurj` of `subrepUDResIso.hom`/`.inv`, and the
+inverse laws are transported from those of `subrepUDResIso` by faithfulness of
+`Rep.resFunctor e`. -/
+-- blueprint.tex cf:flexibility (naturality; φ-induced middle iso on subrepUD, i ≤ -2)
+noncomputable def subrepUDIso
+    (φU : Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU ≅
+      Rep.subrepresentation (Rep.quotientToInvariants A' U.toSubgroup) SU' hU') :
+    subrepUD h SU hU ≅ subrepUD h SU' hU' where
+  hom := Rep.liftHomOfSurj
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
+    (subrepUDResIso h hU hU' φU).hom
+  inv := Rep.liftHomOfSurj
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
+    (subrepUDResIso h hU hU' φU).inv
+  hom_inv_id := (Rep.resFunctor
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        h).symm.toMonoidHom).map_injective (by
+    rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id]
+    exact (subrepUDResIso h hU hU' φU).hom_inv_id)
+  inv_hom_id := (Rep.resFunctor
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        h).symm.toMonoidHom).map_injective (by
+    rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id]
+    exact (subrepUDResIso h hU hU' φU).inv_hom_id)
+
+attribute [implicit_reducible] subrepUDIso
+
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
+/-- `res e` of the middle iso `subrepUDIso` recovers the restricted-layer iso
+`subrepUDResIso` by construction (`Rep.liftHomOfSurj`). -/
+lemma resFunctor_map_subrepUDIso_hom :
+    (Rep.resFunctor
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        h).symm.toMonoidHom).map
+        (subrepUDIso h hU hU' φU).hom
+      = (subrepUDResIso h hU hU' φU).hom := rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
+/-- The middle iso `subrepUDIso` has, as its forward map, the φ-morphism middle map
+`subrepUDHom` of `φU.hom`: both are `Rep.liftHomOfSurj` of the same composite
+`i₁.hom ≫ φU.hom ≫ i₂.inv`.  Every iso statement below is the corresponding
+morphism statement of section `RestrictedDeflTransitionNaturalityHom` read through
+this equation. -/
+lemma subrepUDIso_hom_eq :
+    (subrepUDIso h hU hU' φU).hom = subrepUDHom h hU hU' φU.hom := rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
+/-- **Deliverable 1 (`_coe`): `subrepUDIso` on underlying `A`/`A'`-vectors.**
+Applying the target restricted coefficient identification `restrictedInfTransCoeffLinearEquiv`
+to `subrepUDIso.hom v` yields `φU` of the source identification of `v`; i.e. on the
+underlying `A^U`-vectors `subrepUDIso` acts by `φU`. -/
+-- blueprint.tex cf:flexibility (naturality; φ-induced middle iso on underlying vectors)
+@[simp]
+lemma restrictedInfTransCoeffLinearEquiv_subrepUDIso_hom (v : (subrepUD h SU hU).V) :
+    restrictedInfTransCoeffLinearEquiv h SU'
+        ((subrepUDIso h hU hU' φU).hom.hom v)
+      = (φU.hom).hom (restrictedInfTransCoeffLinearEquiv h SU v) := by
+  rw [subrepUDIso_hom_eq]
+  exact restrictedInfTransCoeffLinearEquiv_subrepUDHom h hU hU' φU.hom v
+
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
+/-- **Deliverable 3: transport-coefficient intertwining.**  `subrepUDIso` commutes
+with the restricted third-isomorphism transport isos `restrictedInfTransCoeffIso`
+and `φU`: restricting `subrepUDIso` along `e =
+  (QuotientGroup.quotientQuotientEquivQuotient V U h).symm` and then
+transporting to `G/U` by `restrictedInfTransCoeffIso (A')` equals transporting
+first by `restrictedInfTransCoeffIso (A)` and then applying `φU`.  The iso case of
+`subrepUDHom_restrictedInfTransCoeffIso`. -/
+-- blueprint.tex cf:flexibility (naturality; φ-induced middle iso transport intertwining)
+lemma subrepUDIso_restrictedInfTransCoeffIso :
+    (Rep.resFunctor
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        h).symm.toMonoidHom).map
+        (subrepUDIso h hU hU' φU).hom ≫ (restrictedInfTransCoeffIso h SU' hU').hom
+      = (restrictedInfTransCoeffIso h SU hU).hom ≫ φU.hom := by
+  rw [subrepUDIso_hom_eq]
+  exact subrepUDHom_restrictedInfTransCoeffIso h hU hU' φU.hom
+
+omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
+/-- **Transport square of the `i ≤ -2` naturality (general `i`).**  Coefficient-
+module naturality of the compatible-pair Tate iso `restrictedInfTransTateIso`
+under the pair `(subrepUDIso, φU)`: transporting the φ-induced middle iso
+`subrepUDIso` to `G/U` by the target transport iso equals transporting first and
+then applying `φU`.  The iso case of `restrictedInfTransTateIso_naturality'`. -/
+-- blueprint.tex cf:flexibility (naturality; transport square of restrictedInfTransTateIso, i ≤ -2)
+lemma restrictedInfTransTateIso_naturality (i : ℤ) :
+    (tateCohomologyFunctor i).map (subrepUDIso h hU hU' φU).hom
+        ≫ (restrictedInfTransTateIso h SU' hU' i).hom
+      = (restrictedInfTransTateIso h SU hU i).hom
+        ≫ (tateCohomologyFunctor i).map φU.hom := by
+  rw [subrepUDIso_hom_eq]
+  exact restrictedInfTransTateIso_naturality' h hU hU' φU.hom i
+
+include hφ
+
+/-- **Deliverable 2: layer-coefficient intertwining.**  `subrepUDIso` commutes
+with the restricted layer coefficient norm `restrictedCoeffNormLE` via the
+coinvariants-functoriality map induced by `φV`.  The iso case of
+`subrepUDHom_restrictedCoeffNormLE` (uses `hφ`). -/
+-- blueprint.tex cf:flexibility (naturality; φ-induced middle iso layer intertwining)
+lemma subrepUDIso_restrictedCoeffNormLE :
+    (Rep.quotientToCoinvariantsFunctor k (quotOfQuot V.toSubgroup U.toSubgroup)).map φV.hom
+        ≫ restrictedCoeffNormLE h SV' SU' hV' hU' hcompat'
+      = restrictedCoeffNormLE h SV SU hV hU hcompat
+          ≫ (subrepUDIso h hU hU' φU).hom := by
+  rw [subrepUDIso_hom_eq]
+  exact subrepUDHom_restrictedCoeffNormLE h hV hU hV' hU' hcompat hcompat' φV.hom φU.hom hφ
+
+/-- **Homology-level layer naturality** for the degree `≤ -2` φ-square: the change-of-group
+map on homology of `φV` commutes with the two restricted layer deflations
+`restrictedDeflationHomologyLE` (over `A`, `A'`) up to the φ-induced middle iso
+`subrepUDIso`.  The iso case of `restrictedDeflationHomology_naturality_neg'`. -/
+-- blueprint.tex cf:flexibility (layer deflation naturality under φ on homology, i ≤ -2)
+private theorem restrictedDeflationHomology_naturality_neg (n : ℕ) :
+    groupHomology.map (MonoidHom.id (G ⧸ V.toSubgroup)) φV.hom n
+        ≫ restrictedDeflationHomologyLE h SV' SU' hV' hU' hcompat' n
+      = restrictedDeflationHomologyLE h SV SU hV hU hcompat n
+        ≫ groupHomology.map
+            (MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))
+            (subrepUDIso h hU hU' φU).hom n := by
+  rw [subrepUDIso_hom_eq]
+  exact restrictedDeflationHomology_naturality_neg' h hV hU hV' hU' hcompat hcompat'
+    φV.hom φU.hom hφ n
+
+/-- **Layer half of the degree `i ≤ -2` naturality square** under the equivariant
+residual-layer iso `φ` (`\label{cf:flexibility}`, part (a)).  For `i = -(n+1) ≤ -2`,
+the sub-square that lives over `(G/V)/Q` *before* the third-isomorphism transport:
+applying `Θⁱ(φV)` and composing with the restricted layer deflation
+`restrictedDeflationTateNegLayer (A')` equals `restrictedDeflationTateNegLayer (A)`
+followed by `Θⁱ` of the φ-induced middle iso `subrepUDIso`.  The iso case of
+`restrictedDeflationTateNegLayer_naturality_neg'`. -/
+-- blueprint.tex cf:flexibility (layer deflation naturality under φ, i ≤ -2)
+theorem restrictedDeflationTateNegLayer_naturality_neg
+    (i : ℤ) (n : ℕ) (hmn : i = -(n + 1)) [NeZero n] :
+    (tateCohomologyFunctor i).map φV.hom
+        ≫ restrictedDeflationTateNegLayer h SV' SU' hV' hU' hcompat' i n hmn
+      = restrictedDeflationTateNegLayer h SV SU hV hU hcompat i n hmn
+        ≫ (tateCohomologyFunctor i).map (subrepUDIso h hU hU' φU).hom := by
+  rw [subrepUDIso_hom_eq]
+  exact restrictedDeflationTateNegLayer_naturality_neg' h hV hU hV' hU' hcompat hcompat'
+    φV.hom φU.hom hφ i n hmn
+
+/-- **Degree `i = -1` clause of the naturality square** for
+`restrictedDeflationTransition` under the equivariant residual-layer iso `φ`
+(`\label{cf:flexibility}`, part (a)).  The iso case of
+`restrictedDeflationTransition_naturality_hom_negOne` (the argument never uses `φ⁻¹`). -/
+-- blueprint.tex cf:flexibility (naturality of restrictedDeflationTransition under φ, degree -1)
+theorem restrictedDeflationTransition_naturality_negOne (hi : (-1 : ℤ) ≤ -1) :
+    (tateCohomologyFunctor (-1)).map φV.hom
+        ≫ restrictedDeflationTransition h SV' SU' hV' hU' hcompat' (-1) hi
+      = restrictedDeflationTransition h SV SU hV hU hcompat (-1) hi
+          ≫ (tateCohomologyFunctor (-1)).map φU.hom :=
+  restrictedDeflationTransition_naturality_hom_negOne h hV hU hV' hU' hcompat hcompat'
+    φV.hom φU.hom hφ hi
+
+/-- **Degrees `i ≤ -2` clause of the naturality square** for
+`restrictedDeflationTransition` under the equivariant residual-layer iso `φ`
+(`\label{cf:flexibility}`, part (a)).  The iso case of
+`restrictedDeflationTransition_naturality_hom_neg`. -/
+-- blueprint.tex cf:flexibility (naturality of restrictedDeflationTransition under φ, degrees ≤ -2)
+theorem restrictedDeflationTransition_naturality_neg (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) :
+    (tateCohomologyFunctor i).map φV.hom
+        ≫ restrictedDeflationTransition h SV' SU' hV' hU' hcompat' i hi
+      = restrictedDeflationTransition h SV SU hV hU hcompat i hi
+          ≫ (tateCohomologyFunctor i).map φU.hom :=
+  restrictedDeflationTransition_naturality_hom_neg h hV hU hV' hU' hcompat hcompat'
+    φV.hom φU.hom hφ i hi hi2
+
+/-- **Naturality of `restrictedDeflationTransition` under an equivariant
+residual-layer iso** (`\label{cf:flexibility}`, part (a)).  For `V ≤ U` open
+normal and `i ≤ -1`, given equivariant `G/V`- and `G/U`-rep isos `φV, φU` of the
+residual coefficient systems whose underlying `k`-linear maps intertwine the two
+`restrictedNormTransition`s (hypothesis `hφ`), the square
+
+  `Θⁱ(G/V, SV) --Θⁱ(φV)--> Θⁱ(G/V, SV')`
+  `      |transition               |transition'`
+  `Θⁱ(G/U, SU) --Θⁱ(φU)--> Θⁱ(G/U, SU')`
+
+commutes.  Assembled from the two degree clauses by the same `i = -1 / i ≤ -2`
+case split used to *define* `restrictedDeflationTransition`. -/
+-- blueprint.tex cf:flexibility (naturality of restrictedDeflationTransition under φ, i ≤ -1)
+theorem restrictedDeflationTransition_naturality (i : ℤ) (hi : i ≤ -1) :
+    (tateCohomologyFunctor i).map φV.hom
+        ≫ restrictedDeflationTransition h SV' SU' hV' hU' hcompat' i hi
+      = restrictedDeflationTransition h SV SU hV hU hcompat i hi
+          ≫ (tateCohomologyFunctor i).map φU.hom := by
+  by_cases h1 : i = -1
+  · subst h1
+    exact restrictedDeflationTransition_naturality_negOne h hV hU hV' hU'
+      hcompat hcompat' φV φU hφ hi
+  · have hi2 : i ≤ -2 := by omega
+    exact restrictedDeflationTransition_naturality_neg h hV hU hV' hU'
+      hcompat hcompat' φV φU hφ i hi hi2
+
+end RestrictedDeflTransitionNaturality
 
 end CFT.ClassFormations

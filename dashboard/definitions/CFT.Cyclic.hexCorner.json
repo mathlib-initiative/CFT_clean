@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.hexCorner",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Cyclic/Periodicity.lean), rebuild, re-run seamcheck.",
+   "outcome": "seams removed in hexagon_exact_H0_C, hexagon_exact_Hneg1_A",
+   "evidence": "seamcheck CFT.Cyclic.Periodicity before/after tagging (.lake/seams.json): hidden `ours` 18 -> 4 -> 0 captured; `lake build CFT.Cyclic.Periodicity` green, 0 warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `TateCohomology.δ hS 0 ≫ eqToHom _ ≫ inv (cupWithChi χ S.X₁ (-1))`: a composite of known maps.",
+ "task": "port-cyclic-l20-1",
+ "date": "2026-10-01"
+}

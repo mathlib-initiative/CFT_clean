@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.muHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers use the existing rfl API lemmas `muHom_apply` / `muHom_hom_toLinearMap`: `sesLeftTensor_shortExact` now does `change (muHom).hom.toLinearMap 1 = _; rw [muHom_hom_toLinearMap, LinearMap.toSpanSingleton_apply, one_smul]`; in `cupWithChi_deltaSqClass` the two `by aesop_cat` square proofs (which unfolded `muHom`/`dCorestrict`) became `by simp`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Cyclic.Periodicity: sesLeftTensor_shortExact and cupWithChi_deltaSqClass no longer list `CFT.Cyclic.muHom` in needs_ours"
+  }
+ ],
+ "reason": "`Rep.ofHom` of a hand-built `IntertwiningMap` (span map of `normElt` with an equivariance proof): a construction, not a relabel.",
+ "task": "port-cyclic-l20-1",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.normElt",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "proofs rewrite with the equation lemma instead of relying on defeq: `muHom_comp_dHom` proves its `ρ σ normElt = normElt` step by `rw [normElt]; exact self_norm_apply …`, `range_muHom_eq_range_norm` adds `normElt` to its `rw` before the final `rfl`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.Cyclic.Periodicity: muHom_comp_dHom and range_muHom_eq_range_norm no longer list `CFT.Cyclic.normElt` (residual Mathlib-only)"
+  }
+ ],
+ "reason": "`(Rep.leftRegular ℤ G).ρ.norm (single 1 1)`: a named element; its API is its equation lemma and `normElt_eq`.",
+ "task": "port-cyclic-l20-1",
+ "date": "2026-10-01"
+}

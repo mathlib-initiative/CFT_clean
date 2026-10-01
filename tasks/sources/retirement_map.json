@@ -1104,5 +1104,12 @@
   "sites": 1,
   "replacement": "QuotientGroup.map _ _ (MonoidHom.id G)",
   "techdebt": "TechDebt.md Part III §C12 (continuous inflation rebuilt on Mathlib #41545, commit 1d0cd6c82): `quotQuotMap` and its lemmas were deleted from CFT/ProfiniteCohomology/Inflation.lean. port-source declared it as `@[reducible] noncomputable def quotQuotMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) : G ⧸ V →* G ⧸ U := QuotientGroup.map V U (MonoidHom.id G) (by simpa using h)`, a reducible alias of Mathlib's `QuotientGroup.map`; the replacement is its body with the subgroups left to unification and `h` passed directly (the `V ≤ comap (MonoidHom.id G) U` side condition is `h` up to defeq, as in ColimitBridge.lean's `QuotientGroup.map (V : Subgroup G) (U : Subgroup G) (MonoidHom.id G) h`). Same term up to proof irrelevance of the side condition; no statement change. The already-landed reshaped consumers (LayerTransportSystems, MixedLayerRes, ColimitBridge, ContinuousRestriction) inlined it the same way. Added by task port-profinitecohomology-l11-1 for the statement site `layerRangeInflMap_conjEndo_naturality` in CFT/ProfiniteCohomology/ContinuousInfResRightUSide.lean."
+ },
+ {
+  "removed": "tateCohomologyFunctor (k := ℤ)",
+  "files": 1,
+  "sites": 1,
+  "replacement": "tateCohomologyFunctor (R := ℤ)",
+  "techdebt": "TechDebt.md Part III §C4 alias table: `tateCohomologyFunctor` shadowed Mathlib's identical name (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140), and the deleted CFT alias named its ring binder `k` where Mathlib's is `R`; a named-argument site therefore needs the binder renamed, nothing else (same constant, same arguments). Whole-application key because the map substitutes on spelling. Site: instance `tateCohomologyFunctor_preservesZero` in CFT/Cyclic/Periodicity.lean (task port-cyclic-l20-1)."
  }
 ]

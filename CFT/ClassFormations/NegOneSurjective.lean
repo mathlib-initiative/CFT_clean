@@ -47,6 +47,35 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] {A : Rep.{u} k G}
 
+/-- **Coherence of a fibre-system section.** A section `s` of the fibre system
+`negOneFibreFunctor hlc z` reindexes, through the underlying `C^U`-values of the norm-kernel
+elements `(s U).1`, to a family of the norm inverse limit `layerNormLimit A`: the transitions of
+the fibre system are the norm transitions `normKerTransition`. -/
+-- blueprint.tex cf:universal-norms-lc (a section of the fibre system is norm-coherent)
+theorem negOneFibreSection_mem_layerNormLimit (hlc : IsLevelCompact A) {z : tateNegOneLimit A}
+    {s : ∀ V, (negOneFibreFunctor hlc z ⋙ forget TopCat).obj V}
+    (hs : s ∈ (negOneFibreFunctor hlc z ⋙ forget TopCat).sections) :
+    (fun i : (OpenNormalSubgroup G)ᵒᵈ =>
+      (((s (OrderDual.ofDual i)).1 : normKer A (OrderDual.ofDual i)) :
+        Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup)) ∈ layerNormLimit A := by
+  rw [layerNormLimit, mem_AddInvLim]
+  intro i j h
+  have hVU : (OrderDual.ofDual j : OpenNormalSubgroup G) ≤ OrderDual.ofDual i :=
+    OrderDual.ofDual_le_ofDual.mpr h
+  have hcoh := hs (homOfLE hVU)
+  -- `(s (ofDual i)).1 = normKerTransition hVU (s (ofDual j)).1` (defeq through `F.map`)
+  have key : (normKerTransition (A := A) hVU (s (OrderDual.ofDual j)).1
+      : normKer A (OrderDual.ofDual i))
+      = (s (OrderDual.ofDual i)).1 :=
+    congrArg (fun w => (w.1 : normKer A (OrderDual.ofDual i))) hcoh
+  -- take underlying `C^U`-values; rewrite the transition through `normKerTransition_coe`
+  change layerNormTransition (A := A) hVU
+      ((s (OrderDual.ofDual j)).1 : Rep.quotientToInvariants A (OrderDual.ofDual j).toSubgroup)
+    = ((s (OrderDual.ofDual i)).1 : Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup)
+  rw [← normKerTransition_coe (A := A) hVU]
+  exact congrArg (fun w : normKer A (OrderDual.ofDual i) =>
+    (w : Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup)) key
+
 /-- **`cf:universal-norms-lc` (ii), surjectivity half.** For level-compact `C`,
 the degree-`(-1)` Tate diagonal `tateNegOneDiag A : 𝔫_G C → Θ⁻¹(G,C)` is
 surjective. This is the König compact-fibre argument: the fibre inverse system
@@ -74,23 +103,7 @@ theorem tateNegOneDiag_surjective (hlc : IsLevelCompact A) :
       Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup :=
     fun i => ((s (OrderDual.ofDual i)).1 : normKer A (OrderDual.ofDual i)) with hx
   -- coherence: `x` lies in the norm inverse limit `layerNormLimit A`
-  have hlim : x ∈ layerNormLimit A := by
-    rw [layerNormLimit, mem_AddInvLim]
-    intro i j h
-    have hVU : (OrderDual.ofDual j : OpenNormalSubgroup G) ≤ OrderDual.ofDual i :=
-      OrderDual.ofDual_le_ofDual.mpr h
-    have hcoh := hs (homOfLE hVU)
-    -- `(s (ofDual i)).1 = normKerTransition hVU (s (ofDual j)).1` (defeq through `F.map`)
-    have key : (normKerTransition (A := A) hVU (s (OrderDual.ofDual j)).1
-        : normKer A (OrderDual.ofDual i))
-        = (s (OrderDual.ofDual i)).1 :=
-      congrArg (fun w => (w.1 : normKer A (OrderDual.ofDual i))) hcoh
-    -- take underlying `C^U`-values; rewrite the transition through `normKerTransition_coe`
-    change layerNormTransition (A := A) hVU (x j) = x i
-    rw [hx]
-    rw [← normKerTransition_coe (A := A) hVU]
-    exact congrArg (fun w : normKer A (OrderDual.ofDual i) =>
-      (w : Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup)) key
+  have hlim : x ∈ layerNormLimit A := negOneFibreSection_mem_layerNormLimit hlc hs
   -- each component lies in the norm kernel `{}_{N_{G/U}}C^U`
   have hker : ∀ U : (OpenNormalSubgroup G)ᵒᵈ, x U ∈ normKer A (OrderDual.ofDual U) :=
     fun U => (s (OrderDual.ofDual U)).1.2

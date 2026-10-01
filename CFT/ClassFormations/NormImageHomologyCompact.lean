@@ -321,13 +321,25 @@ theorem normImageTermTopology_continuous_cochain_d (n : ℕ) :
     simp only [Function.comp_apply]
     exact normImage_neg_one_pow_smul_eq_zsmul hVU _ (a (Fin.contractNth j (· * ·) g))
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- Upstream seam: the `Finsupp.single`/`ite` coordinates of the chain boundary only match the
+-- `Finsupp.addEquivFunOnFinite` model of `CochainComplex.ConnectData.X` at default transparency.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the strictly-negative-degree norm-image Tate differential**
 (chain boundary), mirroring `wholeLayerTermTopology_continuous_chain_d`. -/
 -- blueprint.tex cf:universal-norms-lc
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
+-- Long proof (≈73 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly bookkeeping: the topology `let`s pin the term topologies on
+--   both spellings of the carriers (`tateComplex.X` vs the `Finsupp` model), then the chain
+--   boundary is written coordinatewise and each summand is shown continuous.
+-- * General lemma to extract, or a construction to fix?  Yes, across modules: this is the
+--   fourth copy of one argument (`termTopology_`, `flexTermTopology_`,
+--   `wholeTermTopology_continuous_chain_d`); all four are instances of "the inhomogeneous chain
+--   boundary is continuous for the `Finsupp`-product topology of a coefficient with continuous
+--   action".  That generic lemma spans three already-landed modules, so it is filed as task
+--   `port-classformations-l13-2-1`; the module-local pieces
+--   (`normImageCoeffTopology_continuous_rho`, the `zsmul` bridge) are extracted.
+-- * Strategy suboptimal or circular?  Not circular (only earlier continuity lemmas are used).
 theorem normImageTermTopology_continuous_chain_d (m : ℕ) :
     @Continuous _ _ (normImageTermTopology hlc hVU (-(m + 2 : ℤ)))
       (normImageTermTopology hlc hVU (-(m + 1 : ℤ)))
@@ -410,6 +422,13 @@ theorem normImageTermTopology_continuous_chain_d (m : ℕ) :
 the Tate norm, mirroring `wholeLayerTermTopology_continuous_tateNorm`. -/
 -- blueprint.tex cf:universal-norms-lc
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
+-- Long proof (≈45 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: the Tate norm is a finite sum of continuous `ρ g`; the length
+--   is the carrier/topology identification at the norm seam (`d (-1) 0`) on both sides.
+-- * General lemma to extract, or a construction to fix?  The same cross-module generic lemma as
+--   `normImageTermTopology_continuous_chain_d` (task `port-classformations-l13-2-1`); locally
+--   nothing beyond `normImageCoeffTopology_continuous_rho`, already extracted.
+-- * Strategy suboptimal or circular?  Neither; mirrors `flexTermTopology_continuous_tateNorm`.
 theorem normImageTermTopology_continuous_tateNorm :
     @Continuous _ _ (normImageTermTopology hlc hVU (-1)) (normImageTermTopology hlc hVU 0)
       ⇑((tateComplex (layerNormImageRep (A := A) hVU)).d (-1) 0).hom := by

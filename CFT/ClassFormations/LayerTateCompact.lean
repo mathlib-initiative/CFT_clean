@@ -59,9 +59,25 @@ universe u
 
 section Abstract
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- `Circle` is a Mathlib `def` over `Submonoid.unitSphere ℂ`: the preimage under the coercion
+-- is only type-correct at default transparency (`Circle.coe_pow` does not match otherwise).
 set_option backward.isDefEq.respectTransparency.types false in
+/-- The `n`-th roots of unity in `Circle` (`n > 0`) form a finite set: they embed in the
+roots of `X ^ n - 1` in `ℂ`. -/
+private theorem finite_setOf_circle_pow_eq_one {n : ℕ} (hn : 0 < n) :
+    {z : Circle | z ^ n = 1}.Finite := by
+  have hCfin : {w : ℂ | w ^ n = 1}.Finite := by
+    apply Set.Finite.subset (Polynomial.nthRoots n (1 : ℂ)).toFinset.finite_toSet
+    intro w hw
+    simp only [Set.mem_ofPred_eq] at hw
+    rw [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_nthRoots hn]
+    exact hw
+  have hsub : {z : Circle | z ^ n = 1} ⊆ ((↑) : Circle → ℂ) ⁻¹' {w : ℂ | w ^ n = 1} := by
+    intro z hz
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq] at hz ⊢
+    rw [← Circle.coe_pow, hz, Circle.coe_one]
+  exact (Set.Finite.preimage (Circle.coe_injective.injOn) hCfin).subset hsub
+
 /-- **A connected compact Hausdorff abelian topological group is divisible.**
 For every `n > 0` and every `x`, the equation `n • y = x` is solvable. This is
 the analytic core of the profiniteness argument (a connected compact abelian
@@ -99,19 +115,8 @@ theorem divisible_of_connected_compact_t2 {H : Type*} [AddCommGroup H]
     have hy := hχK (n • y) hmem
     rwa [ofAdd_nsmul, map_pow] at hy
   -- The `n`-th roots of unity in `Circle` form a finite, hence discrete, set.
-  have hTfin : {z : Circle | z ^ n = 1}.Finite := by
-    have hCfin : {w : ℂ | w ^ n = 1}.Finite := by
-      apply Set.Finite.subset (Polynomial.nthRoots n (1 : ℂ)).toFinset.finite_toSet
-      intro w hw
-      simp only [Set.mem_ofPred_eq] at hw
-      rw [Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_nthRoots hn]
-      exact hw
-    have hsub : {z : Circle | z ^ n = 1} ⊆ ((↑) : Circle → ℂ) ⁻¹' {w : ℂ | w ^ n = 1} := by
-      intro z hz
-      simp only [Set.mem_preimage, Set.mem_ofPred_eq] at hz ⊢
-      rw [← Circle.coe_pow, hz, Circle.coe_one]
-    exact (Set.Finite.preimage (Circle.coe_injective.injOn) hCfin).subset hsub
-  have hTdisc : IsDiscrete {z : Circle | z ^ n = 1} := hTfin.isDiscrete
+  have hTdisc : IsDiscrete {z : Circle | z ^ n = 1} :=
+    (finite_setOf_circle_pow_eq_one hn).isDiscrete
   -- On the connected space `H`, the continuous map `f` into the discrete root set
   -- is constant, so `f x = f 0 = 1`, contradicting `f x ≠ 1`.
   have hconst : f x = f 0 :=

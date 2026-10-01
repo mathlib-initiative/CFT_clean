@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateProfiniteProfiniteGrpMapLC",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ClassFormations/TateProfiniteGrpMapLC.lean)",
+   "outcome": "seam removed in tateProfiniteProfiniteGrpMapLC_carrier (residual `needs`: `Multiplicative`, `Function.Injective`, Mathlib only)",
+   "evidence": "seamcheck before/after (.lake/seams.json -> .lake/seams2.json) on GeneralDegreeHomologyDescent / NormImageInjective / TateProfiniteGrpMapLC: hidden `ours` 5 -> 0; targeted `lake build` of the six slab modules green."
+  }
+ ],
+ "reason": "Transparent wrapper: the definition is `limMap (tateProfiniteDiagramNatTransLC hlcA hlcB hf n hn)`; the consumer reads it through `limMap_π`.",
+ "task": "port-classformations-l20-1",
+ "date": "2026-10-05"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l16-1-1
 title: "Restructure CFT.Foundations.shiftDownIter_δ_res with an explicit shiftDownIter_succ transport (removes the declared shiftDownIter seam in HomologyDoubleCosetDelta)"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Restate the recursive successor clause of `CFT.Foundations.shiftDownIter_δ_res` (CFT/Foundations/HomologyDimensionShiftRes.lean:106) so that its codomain is reached by an explicit `eqToHom` along `shiftDownIter_succ`, instead of relying on `shiftDownIter A (p + 1)` unfolding to `shiftDown (shiftDownIter A p)`; then drop the declared seam on `CFT.ProfiniteCohomology.shiftDownIter_δ_res_naturality_of_step` (CFT/ProfiniteCohomology/HomologyDoubleCosetDelta.lean)."
@@ -53,3 +53,24 @@ description: |
 notes: |
   Filed by port-profinitecohomology-l16-1 (review round 1, PORT_STANDARD §3 rule 2: a construction
   annotation names its restructure task).
+
+  Session 1 (done): `shiftDownIter_δ_res` succ clause now ends in
+  `≫ eqToHom (congrArg (fun B => groupHomology ((Rep.resFunctor H.subtype).obj B) n) (shiftDownIter_succ A p).symm)`
+  (type unchanged); `_iso`/`_mono` close by `infer_instance` after `rw [shiftDownIter_δ_res]`.
+  In `shiftDownIter_δ_res_naturality_of_step`, `hcomm` is generalised over both coefficients
+  (`B = B'`), and the succ case is one `rw` chain: hcomm (degree), `reassoc_of% ih`,
+  `reassoc_of% step`, hcomm fed `(shiftDownIter_succ A p).symm`. Marker + annotation removed;
+  the theorem now checks fully clean (hcomm closed by `rw [eqToHom_refl, eqToHom_refl, comp_id, id_comp]`
+  instead of `simp`, which left an Eq.mpr/eqToHom Mathlib-only unfolding). Also removed the
+  file-level `attribute [local instance] Fintype.ofFinite` from HomologyDimensionShiftRes (unused).
+  Verdict files of `shiftDownIter` and `shiftDownIter_δ_res` got a `tried` entry.
+  Lessons:
+  - next time a recursive def `f (p+1) := g (f p)` is needed at `.implicit`, end every recursive
+    clause of the *consumer* definition with an explicit `eqToHom` along the `_succ` equation lemma;
+    the consumers then commute it past with a coefficient-generalised `B = B' → F B ≫ eqToHom = eqToHom ≫ F B'`
+    lemma (proved by `subst`) and never unfold the recursion.
+  - next time, close such `subst`-ed eqToHom commutations with `rw [eqToHom_refl, eqToHom_refl,
+    Category.comp_id, Category.id_comp]`, not `simp`: the `simp` proof leaves a Mathlib-only
+    Eq.mpr/eqToHom seam (measured with `scripts/seamprobe.py … shiftDownIter_δ_res_naturality_of_step`).
+  - watch for: touching an existing module makes its pre-existing file-level `attribute [local instance]`
+    a rule-1 failure for your PR (`port_gate_check.py global-options <file>` shows it before the full gate).

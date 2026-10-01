@@ -62,6 +62,30 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] {A : Rep k G}
 
+/-- **Injectivity of a comparison map from middle exactness** (a diagram chase).
+Given `t ≫ p = 0` with `p` surjective, a map `eX` onto `X'`, an injective `eZ`, the
+squares `t ≫ eZ = eX ≫ a` and `p ≫ c = eZ ≫ b`, and `ker b ⊆ range a`, the map `c` is
+injective: `c (p z) = 0` puts `eZ z` in `ker b = range a`, so `z` is a `t`-image and
+`p z = 0`. -/
+theorem injective_of_comm_of_exact {X Z H X' Z' L : ModuleCat.{u} k}
+    {t : X ⟶ Z} {p : Z ⟶ H} {c : H ⟶ L} {a : X' ⟶ Z'} {b : Z' ⟶ L} {eX : X ⟶ X'}
+    {eZ : Z ⟶ Z'} (htp : t ≫ p = 0) (hp : Function.Surjective p.hom)
+    (heX : Function.Surjective eX.hom) (heZ : Function.Injective eZ.hom)
+    (hα : t ≫ eZ = eX ≫ a) (hβ : p ≫ c = eZ ≫ b)
+    (hex : ∀ z, b.hom z = 0 → ∃ y, a.hom y = z) : Function.Injective c.hom := by
+  rw [injective_iff_map_eq_zero]
+  intro h hh
+  obtain ⟨z, rfl⟩ := hp h
+  have hb := congrArg (fun m => m.hom z) hβ
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hh] at hb
+  obtain ⟨y, hy⟩ := hex (eZ.hom z) hb.symm
+  obtain ⟨w, rfl⟩ := heX y
+  have ha := congrArg (fun m => m.hom w) hα
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hy] at ha
+  rw [← heZ ha]
+  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply]
+    using congrArg (fun m => m.hom w) htp
+
 /-- **Injectivity of the comparison map into the limit** (`\label{cf:flexibility}`,
 injective half / `R¹lim = 0`, `i ≤ -2`; `\label{cf:universal-norms-lc}`).  For `A`
 level-compact, fixed `U : OpenNormalSubgroup G` and `n ≥ 1`, the comparison map
@@ -78,6 +102,11 @@ Hausdorff carrier / continuous-transition hypotheses are the chain/cycle-level
 data of `NormImageChainCycleCompact.lean`. -/
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
+-- Proof length (~60 lines, 109 at `port-source`): the final diagram chase is extracted as
+-- `injective_of_comm_of_exact`; what remains is the assembly — the compact cofiltered
+-- exactness tool, the two limit identifications `iX`/`iZ` and the two alignment squares,
+-- each a necessary input of that chase.  No construction to fix; not circular (the chase
+-- lemma is generic and proved first).
 theorem layerUniversalNormsToLimit_injective [TotallyDisconnectedSpace G]
     (hlc : IsLevelCompact A) (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     Function.Injective (layerUniversalNormsToLimit (A := A) U n).hom := by
@@ -137,56 +166,14 @@ theorem layerUniversalNormsToLimit_injective [TotallyDisconnectedSpace G]
       exact congrArg (fun m => m ≫ β.app V) (hiZπ V)
     rw [Category.assoc, hlhs]
     exact (homologyπ_layerUniversalNormsCone_comm (A := A) U n V).trans hR.symm
-  -- (3) injectivity via kernel triviality
-  rw [injective_iff_map_eq_zero]
-  intro h hh
-  -- represent `h = homologyπ(UN) z` (homologyπ is epi ⇒ surjective)
-  have hsurj : Function.Surjective (groupHomology.π (layerUniversalNormsRep A U) n) := by
+  -- (3) injectivity: the diagram chase `injective_of_comm_of_exact`.
+  have hπ : Function.Surjective (groupHomology.π (layerUniversalNormsRep A U) n).hom := by
     have hs : Function.Surjective
-        ((groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).homologyπ n) :=
+        ((groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).homologyπ n).hom :=
       (ModuleCat.epi_iff_surjective _).1 inferInstance
     exact hs
-  obtain ⟨z, hz⟩ := hsurj h
-  -- alignment (B) applied to `z`: `layerUniv (π z) = limMap β (iZ z)`
-  -- `iZ.hom z ∈ ker (limMap β)`
-  have hz0 : (Limits.limMap β) (iZ.hom z) = 0 := by
-    have hBz : (layerUniversalNormsToLimit (A := A) U n)
-          (groupHomology.π (layerUniversalNormsRep A U) n z)
-        = (Limits.limMap β) (iZ.hom z) :=
-      congrArg (fun m : (cyclesCone (A := A) U n).pt ⟶
-        Limits.limit (normImageHomologyDiagram (A := A) U n) => m z) hAlignβ
-    rw [← hBz, hz]; exact hh
-  -- middle exactness ⇒ `iZ.hom z = limMap α y` for some `y`
-  obtain ⟨y, hy⟩ := hExact (iZ.hom z) hz0
-  -- `iX.hom (iX.inv y) = y`
-  have hxi : iX.hom (iX.inv y) = y := ModuleCat.hom_inv_apply iX y
-  -- `iZ.hom` injective (it is an iso)
-  have hinjZ : Function.Injective (iZ.hom) :=
-    (ModuleCat.mono_iff_injective iZ.hom).1 inferInstance
-  -- transport `y` back to a chain `w = iX.inv y` on the UN carrier: `toCycles(UN) w = z`
-  have hzeq :
-      ((groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).toCycles (n + 1) n)
-        (iX.inv y) = z := by
-    apply hinjZ
-    have hA : (iZ.hom)
-          (((groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).toCycles (n + 1) n)
-            (iX.inv y))
-        = (Limits.limMap α) (iX.hom (iX.inv y)) :=
-      congrArg (fun m : (chainsTermCone (A := A) U (n + 1)).pt ⟶
-        Limits.limit (cyclesDiagram (A := A) U n) => m (iX.inv y)) hAlignα
-    rw [hA, hxi, hy]
-  -- conclude: `h = π z = π (toCycles w) = 0` via `toCycles ≫ homologyπ = 0`
-  rw [← hz, ← hzeq]
-  have hzero :
-      (groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).toCycles (n + 1) n
-        ≫ groupHomology.π (layerUniversalNormsRep A U) n = 0 :=
-    HomologicalComplex.toCycles_comp_homologyπ _ (n + 1) n
-  have e : (groupHomology.π (layerUniversalNormsRep A U) n)
-        (((groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).toCycles (n + 1) n)
-          (iX.inv y))
-      = ((groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).toCycles (n + 1) n
-          ≫ groupHomology.π (layerUniversalNormsRep A U) n) (iX.inv y) := rfl
-  rw [e, hzero]
-  simp
+  exact injective_of_comm_of_exact (HomologicalComplex.toCycles_comp_homologyπ _ (n + 1) n) hπ
+    ((ModuleCat.epi_iff_surjective iX.hom).1 inferInstance)
+    ((ModuleCat.mono_iff_injective iZ.hom).1 inferInstance) hAlignα hAlignβ hExact
 
 end CFT.ClassFormations

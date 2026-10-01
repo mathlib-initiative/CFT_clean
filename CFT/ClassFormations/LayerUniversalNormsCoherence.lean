@@ -64,6 +64,12 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 every element of `N_U C = layerUniversalNorms A U` is `N_{U/V}` of an element of
 `N_V C = layerUniversalNorms A V`. -/
 -- blueprint.tex cf:universal-norms-lc (`N_{U/V} : \UN_V(C) → \UN_U(C)` surjective)
+-- Proof length (~60 lines): necessary — Cantor's intersection theorem needs the fibre family
+-- and its four hypotheses (nonempty, directed, compact, closed), each a short argument on
+-- `layerNormTransition`; the directedness is factored through the antitonicity `hanti`.  A
+-- general lemma would be `exists_limit_lift_of_compact_fibres`-style König on sets, but the
+-- sets here are intersections with closed ranges, not fibres of a diagram, so it does not
+-- apply directly.  No construction problem; strategy is the standard one, not circular.
 theorem layerUniversalNorms_le_map_layerNormTransition (hlc : IsLevelCompact A)
     {V U : OpenNormalSubgroup G} (hVU : V ≤ U) :
     layerUniversalNorms A U ≤
@@ -99,20 +105,14 @@ theorem layerUniversalNorms_le_map_layerNormTransition (hlc : IsLevelCompact A)
     rw [hmemt]
     refine ⟨?_, c, rfl⟩
     rw [layerNormTransition_comp hWV hVU c, hc]
-  -- the family is directed downward (cofiltered)
-  have htd : Directed (· ⊇ ·) t := by
-    rintro ⟨W₁, hW₁⟩ ⟨W₂, hW₂⟩
-    refine ⟨⟨W₁ ⊓ W₂, le_trans inf_le_left hW₁⟩, ?_, ?_⟩
-    · rintro b hb
-      rw [hmemt] at hb ⊢
-      obtain ⟨hfib, c, hc⟩ := hb
-      exact ⟨hfib, layerNormTransition (A := A) (inf_le_left : W₁ ⊓ W₂ ≤ W₁) c, by
-        rw [layerNormTransition_comp (inf_le_left : W₁ ⊓ W₂ ≤ W₁) hW₁, hc]⟩
-    · rintro b hb
-      rw [hmemt] at hb ⊢
-      obtain ⟨hfib, c, hc⟩ := hb
-      exact ⟨hfib, layerNormTransition (A := A) (inf_le_right : W₁ ⊓ W₂ ≤ W₂) c, by
-        rw [layerNormTransition_comp (inf_le_right : W₁ ⊓ W₂ ≤ W₂) hW₂, hc]⟩
+  -- the family is antitone in `W`, hence directed downward (cofiltered)
+  have hanti : ∀ {W₁ W₂ : ι}, W₁.1 ≤ W₂.1 → t W₁ ⊆ t W₂ := by
+    rintro ⟨W₁, hW₁⟩ ⟨W₂, hW₂⟩ (h : W₁ ≤ W₂) b hb
+    rw [hmemt] at hb ⊢
+    obtain ⟨hfib, c, hc⟩ := hb
+    exact ⟨hfib, layerNormTransition (A := A) h c, by rw [layerNormTransition_comp h hW₂, hc]⟩
+  have htd : Directed (· ⊇ ·) t := fun W₁ W₂ =>
+    ⟨⟨W₁.1 ⊓ W₂.1, le_trans inf_le_left W₁.2⟩, hanti inf_le_left, hanti inf_le_right⟩
   -- each fibre is closed, hence compact in the compact layer `C^V`
   have htcl : ∀ W : ι, @IsClosed _ tV (t W) := by
     intro W

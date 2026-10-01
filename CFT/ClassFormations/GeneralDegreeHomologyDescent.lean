@@ -80,6 +80,71 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] {A : Rep k G}
 
+/-- **Compact-fibre lift into a cofiltered limit of modules** (topological König).
+Let `F : J ⥤ ModuleCat k` be cofiltered, its objects carrying compact Hausdorff
+topologies `top V` with continuous transitions, and let `g V : F.obj V → M` be
+continuous maps into a Hausdorff space, compatible with the transitions.  If `x : M`
+has a `g V`-preimage for every `V`, some `ℓ ∈ lim F` has every leg mapped to `x`:
+the fibres `g V ⁻¹' {x}` form a compact Hausdorff cofiltered system of nonempty
+spaces, which has a section (`nonempty_sections_of_compact_t2_cofiltered_system`). -/
+-- Proof length (~50 lines): necessary — it builds the fibre functor `J ⥤ Type u` (with its
+-- functor laws) and the four hypotheses of the topological König lemma, then packages the
+-- section as a limit element.  It is itself the extraction: it was the body of
+-- `exists_limit_lift_over_class` (121 lines at `port-source`), which now only supplies the
+-- carrier topologies.  No construction to fix; not circular (it only consumes
+-- `nonempty_sections_of_compact_t2_cofiltered_system`).
+theorem exists_limit_lift_of_compact_fibres {J : Type u} [SmallCategory J] [IsCofiltered J]
+    (F : J ⥤ ModuleCat.{u} k) {M : Type*} [TopologicalSpace M] [T2Space M]
+    (top : ∀ V, TopologicalSpace (F.obj V)) (compact : ∀ V, @CompactSpace _ (top V))
+    (t2 : ∀ V, @T2Space _ (top V))
+    (cont : ∀ {V W : J} (f : V ⟶ W), @Continuous _ _ (top V) (top W) (F.map f).hom)
+    (g : ∀ V, F.obj V → M) (hg : ∀ V, @Continuous _ _ (top V) _ (g V))
+    (hcompat : ∀ {V W : J} (f : V ⟶ W) (y : F.obj V), g W ((F.map f).hom y) = g V y)
+    (x : M) (hx : ∀ V, ∃ y, g V y = x) :
+    ∃ ℓ : (Limits.limit F : ModuleCat.{u} k), ∀ V, g V ((Limits.limit.π F V).hom ℓ) = x := by
+  let fib : ∀ V, Set (F.obj V) := fun V => g V ⁻¹' {x}
+  let Gfib : J ⥤ Type u :=
+    { obj := fun V => ↥(fib V)
+      map := fun {V W} f => TypeCat.ofHom (fun y : ↥(fib V) =>
+        (⟨(F.map f).hom y.1, (hcompat f y.1).trans y.2⟩ : ↥(fib W)))
+      map_id := fun V => by
+        ext y
+        exact congrArg (fun m => m.hom y.1) (F.map_id V)
+      map_comp := fun {V W X} f g => by
+        ext y
+        exact congrArg (fun m => m.hom y.1) (F.map_comp f g) }
+  let topG : ∀ V, TopologicalSpace (Gfib.obj V) := fun V =>
+    let := top V
+    inferInstanceAs (TopologicalSpace ↥(fib V))
+  have compactG : ∀ V, @CompactSpace _ (topG V) := fun V => by
+    let := top V
+    have := compact V
+    exact isCompact_iff_compactSpace.1 (isClosed_singleton.preimage (hg V)).isCompact
+  have t2G : ∀ V, @T2Space _ (topG V) := fun V => by
+    let := top V
+    have := t2 V
+    exact Topology.IsEmbedding.subtypeVal.t2Space
+  have neG : ∀ V, Nonempty (Gfib.obj V) := fun V =>
+    let ⟨y, hy⟩ := hx V
+    ⟨⟨y, hy⟩⟩
+  have contG : ∀ {V W : J} (f : V ⟶ W), @Continuous _ _ (topG V) (topG W) (Gfib.map f) :=
+    fun {V W} f => by
+      let := top V
+      let := top W
+      exact ((cont f).comp continuous_subtype_val).subtype_mk _
+  obtain ⟨σ, hσ⟩ :=
+    nonempty_sections_of_compact_t2_cofiltered_system Gfib topG compactG t2G neG contG
+  -- Package the section as an element of the categorical `ModuleCat` limit.
+  have hsec : (fun V => (σ V).1) ∈ (F ⋙ forget (ModuleCat.{u} k)).sections :=
+    fun f => congrArg Subtype.val (hσ f)
+  let hF := isLimitOfPreserves (forget (ModuleCat.{u} k)) (Limits.limit.isLimit F)
+  refine ⟨(Limits.Types.isLimitEquivSections hF).symm ⟨fun V => (σ V).1, hsec⟩, fun V => ?_⟩
+  have hπ : (Limits.limit.π F V).hom
+      ((Limits.Types.isLimitEquivSections hF).symm ⟨fun V => (σ V).1, hsec⟩) = (σ V).1 :=
+    Limits.Types.isLimitEquivSections_symm_apply hF ⟨fun V => (σ V).1, hsec⟩ V
+  rw [hπ]
+  exact (σ V).2
+
 /- **Coefficient-level Mittag-Leffler swap** (`\label{cf:flexibility}`
 homology-carrier norm-image core, `i ≤ -2`; `\label{cf:universal-norms-lc}`).
 
@@ -137,123 +202,34 @@ theorem exists_limit_lift_over_class (hlc : IsLevelCompact A)
         (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
             (layerNormImageSubtype (A := A) V.2) n).hom
           ((Limits.limit.π (normImageHomologyDiagram (A := A) U n) V).hom ℓ) = x := by
-  let F := normImageHomologyDiagram (A := A) U n
-  -- The fibre inverse system over `x`: over `V ≤ U`, the preimage of `{x}` under
-  -- `Hₙ.map incl_V` inside the coefficient-level homology carrier
-  -- `Hₙ(G/U, N_{U/V} A^V)`.
-  -- The fibre-defining set inside each homology carrier.
-  let fib : ∀ V : normImageHomIndex U,
-      Set (groupHomology (layerNormImageRep (A := A) V.2) n) := fun V =>
-    {z | (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-      (layerNormImageSubtype (A := A) V.2) n).hom z = x}
-  let Gfib : normImageHomIndex U ⥤ Type u :=
-    { obj := fun V => ↥(fib V)
-      map := fun {V W} f => TypeCat.ofHom (fun (y : ↥(fib V)) =>
-        (⟨(F.map f).hom y.1, by
-          -- `map towerIncl ≫ map incl_W = map incl_V`, so the fibre is preserved.
-          have hcompRep :
-              layerNormImageTowerIncl (A := A) (leOfHom f) W.2
-                  ≫ layerNormImageSubtype (A := A) W.2
-                = layerNormImageSubtype (A := A) V.2 :=
-            Rep.hom_ext (by ext z; rfl)
-          have hFmap : F.map f
-              = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-                  (layerNormImageTowerIncl (A := A) (leOfHom f) W.2) n :=
-            normImageHomologyDiagram_map (A := A) U n f
-          have hmap := groupHomology.map_id_comp
-            (layerNormImageTowerIncl (A := A) (leOfHom f) W.2)
-            (layerNormImageSubtype (A := A) W.2) n
-          rw [hcompRep] at hmap
-          -- `hmap : map incl_V n = map towerIncl n ≫ map incl_W n`
-          have hap := congrArg (fun m => m.hom y.1) hmap
-          simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hap
-          -- `hap : (map incl_V).hom y.1 = (map incl_W).hom ((map towerIncl).hom y.1)`
-          change (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-              (layerNormImageSubtype (A := A) W.2) n).hom ((F.map f).hom y.1) = x
-          rw [hFmap]
-          exact hap.symm.trans y.2⟩ : ↥(fib W)))
-      map_id := fun V => by
-        ext y
-        change (F.map (𝟙 V)).hom y.1 = y.1
-        rw [F.map_id]; rfl
-      map_comp := fun {V W X} f g => by
-        ext y
-        change (F.map (f ≫ g)).hom y.1 = (F.map g).hom ((F.map f).hom y.1)
-        rw [F.map_comp]; rfl }
-  -- The coefficient-level compact-Hausdorff carrier topology on each fibre object.
-  let topG : ∀ V : normImageHomIndex U, TopologicalSpace (Gfib.obj V) := fun V =>
-    letI : TopologicalSpace (groupHomology (layerNormImageRep (A := A) V.2) n) :=
-      layerNormImageHomologyCarrierTopology hlc V.2 n
-    (inferInstance : TopologicalSpace ↥(fib V))
-  -- Each fibre is closed: preimage of `{x}` under the continuous inclusion map
-  -- into the Hausdorff base carrier `Hₙ(G/U, A^U)`.
-  have hclosed : ∀ V : normImageHomIndex U,
-      @IsClosed _ (layerNormImageHomologyCarrierTopology hlc V.2 n) (fib V) := by
-    intro V
-    have hsingleton : @IsClosed _ (homologyCarrierTopology hlc U n) {x} := by
-      have : @T2Space _ (homologyCarrierTopology hlc U n) :=
-        homologyCarrierTopology_t2Space hlc U n
-      let : TopologicalSpace (groupHomology (Rep.quotientToInvariants A U.toSubgroup) n) :=
-        homologyCarrierTopology hlc U n
-      exact isClosed_singleton
-    have hpre : fib V
-        = (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerNormImageSubtype (A := A) V.2) n).hom ⁻¹' {x} :=
-      Set.ext fun z => Iff.rfl
-    rw [hpre]
-    exact @IsClosed.preimage _ _ (layerNormImageHomologyCarrierTopology hlc V.2 n)
-      (homologyCarrierTopology hlc U n) _
-      (layerNormImageSubtype_homology_continuous hlc V.2 n) {x} hsingleton
-  -- Each fibre is a compact space (closed in the compact carrier).
-  have compactG : ∀ V, @CompactSpace _ (topG V) := by
-    intro V
-    let : TopologicalSpace (groupHomology (layerNormImageRep (A := A) V.2) n) :=
-      layerNormImageHomologyCarrierTopology hlc V.2 n
-    have : @CompactSpace _ (layerNormImageHomologyCarrierTopology hlc V.2 n) :=
-      layerNormImageHomologyCarrierTopology_compactSpace hlc V.2 n
-    have hc := (hclosed V).isCompact
-    rw [isCompact_iff_compactSpace] at hc
-    exact hc
-  -- Each fibre is Hausdorff (subspace of the Hausdorff carrier).
-  have t2G : ∀ V, @T2Space _ (topG V) := by
-    intro V
-    let : TopologicalSpace (groupHomology (layerNormImageRep (A := A) V.2) n) :=
-      layerNormImageHomologyCarrierTopology hlc V.2 n
-    have : @T2Space _ (layerNormImageHomologyCarrierTopology hlc V.2 n) :=
-      layerNormImageHomologyCarrierTopology_t2Space hlc V.2 n
-    exact Topology.IsEmbedding.subtypeVal.t2Space
-  -- Each fibre is nonempty by `hx V`.
-  have neG : ∀ V, Nonempty (Gfib.obj V) := by
-    intro V
-    obtain ⟨z, hz⟩ := hx V.1 V.2
-    exact ⟨⟨z, hz⟩⟩
-  -- The transition maps preserve the fibre and are continuous.
-  have contG : ∀ {V W : normImageHomIndex U} (f : V ⟶ W),
-      @Continuous _ _ (topG V) (topG W) (Gfib.map f) := by
-    intro V W f
-    let := layerNormImageHomologyCarrierTopology hlc V.2 n
-    let := layerNormImageHomologyCarrierTopology hlc W.2 n
-    exact Continuous.subtype_mk
-      ((layerNormImageTowerIncl_homology_continuous hlc (leOfHom f) W.2 n).comp
-        continuous_subtype_val) _
-  -- Topological König: the compact cofiltered fibre system has a coherent section.
-  obtain ⟨σ, hσ⟩ :=
-    nonempty_sections_of_compact_t2_cofiltered_system Gfib topG compactG t2G neG contG
-  -- Package the section as an element of the categorical `ModuleCat` limit.
-  let e₁ := Limits.Types.isLimitEquivSections
-    (isLimitOfPreserves (forget (ModuleCat.{u} k)) (Limits.limit.isLimit F))
-  have hsec : (fun V => (σ V).1) ∈ (F ⋙ forget (ModuleCat.{u} k)).sections := by
-    intro V W f
-    exact congrArg Subtype.val (hσ f)
-  set ℓ := e₁.symm ⟨fun V => (σ V).1, hsec⟩ with hℓ
-  refine ⟨ℓ, ?_⟩
-  intro V
-  have hπ : (Limits.limit.π (normImageHomologyDiagram (A := A) U n) V).hom ℓ = (σ V).1 :=
-    Limits.Types.isLimitEquivSections_symm_apply
-      (isLimitOfPreserves (forget (ModuleCat.{u} k)) (Limits.limit.isLimit F))
-      ⟨fun V => (σ V).1, hsec⟩ V
-  rw [hπ]
-  exact (σ V).2
+  -- König on the fibres over `x` (`exists_limit_lift_of_compact_fibres`), on the
+  -- coefficient-level homology carrier topologies.
+  let gV : ∀ V : normImageHomIndex U, groupHomology (layerNormImageRep (A := A) V.2) n →
+      groupHomology (Rep.quotientToInvariants A U.toSubgroup) n := fun V =>
+    (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup)) (layerNormImageSubtype (A := A) V.2) n).hom
+  let _ : TopologicalSpace (groupHomology (Rep.quotientToInvariants A U.toSubgroup) n) :=
+    homologyCarrierTopology hlc U n
+  have : T2Space (groupHomology (Rep.quotientToInvariants A U.toSubgroup) n) :=
+    homologyCarrierTopology_t2Space hlc U n
+  have hg : ∀ V : normImageHomIndex U,
+      @Continuous _ _ (layerNormImageHomologyCarrierTopology hlc V.2 n) _ (gV V) := fun V =>
+    layerNormImageSubtype_homology_continuous hlc V.2 n
+  refine exists_limit_lift_of_compact_fibres (normImageHomologyDiagram (A := A) U n)
+    (fun V => layerNormImageHomologyCarrierTopology hlc V.2 n)
+    (fun V => layerNormImageHomologyCarrierTopology_compactSpace hlc V.2 n)
+    (fun V => layerNormImageHomologyCarrierTopology_t2Space hlc V.2 n)
+    (fun {_ W} f => layerNormImageTowerIncl_homology_continuous hlc (leOfHom f) W.2 n)
+    gV hg (fun {V W} f y => ?_) x (fun V => LinearMap.mem_range.1 (hx V.1 V.2))
+  -- `map towerIncl ≫ map incl_W = map incl_V`, so the legs are compatible.
+  have hcompRep : layerNormImageTowerIncl (A := A) (leOfHom f) W.2
+        ≫ layerNormImageSubtype (A := A) W.2 = layerNormImageSubtype (A := A) V.2 :=
+    Rep.hom_ext (by ext z; rfl)
+  have hmap := groupHomology.map_id_comp (layerNormImageTowerIncl (A := A) (leOfHom f) W.2)
+    (layerNormImageSubtype (A := A) W.2) n
+  rw [hcompRep] at hmap
+  have hap := congrArg (fun m => m.hom y) hmap
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hap
+  exact hap.symm
 
 /- **Surjectivity of the limit-comparison map** (`cf:universal-norms-lc`,
 `R¹lim = 0` / Mittag-Leffler surjective half, `i ≤ -2`): the assembly below
@@ -339,6 +315,15 @@ theorem normImageCyclesToHomology_app_surjective
     (ModuleCat.epi_iff_surjective _).1 inferInstance
   exact h
 
+/-- **The `V`-leg of the limit comparison** (API lemma of `layerUniversalNormsToLimit`):
+it is `Hₙ.map` of the coefficient inclusion `UN_U A ↪ N_{U/V} A^V`. -/
+theorem layerUniversalNormsToLimit_π (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n]
+    (V : normImageHomIndex U) :
+    layerUniversalNormsToLimit (A := A) U n ≫ limit.π (normImageHomologyDiagram (A := A) U n) V
+      = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
+          (layerUniversalNormsToNormImage (A := A) V.2) n :=
+  limit.lift_π (layerUniversalNormsCone (A := A) U n) V
+
 /-- **The universal-norms cycle-to-homology comparison square** (`cf:universal-norms-lc`).
 Composing the epimorphism `π_UN : Zₙ(UN) ↠ Hₙ(UN)` with the limit-comparison
 map equals the composite of the cycle-cone comparison `Zₙ(UN) ≅ lim_V Zₙ(N_V)`
@@ -354,11 +339,7 @@ theorem groupHomologyπ_comp_layerUniversalNormsToLimit
   refine limit.hom_ext (fun V => ?_)
   -- Reduce each leg separately (term-mode `.trans`, to avoid rewriting through
   -- the `(cyclesCone U n).pt` apex which is not syntactically reduced).
-  have hLeg : layerUniversalNormsToLimit (A := A) U n
-        ≫ limit.π (normImageHomologyDiagram (A := A) U n) V
-      = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerUniversalNormsToNormImage (A := A) V.2) n :=
-    limit.lift_π (layerUniversalNormsCone (A := A) U n) V
+  have hLeg := layerUniversalNormsToLimit_π (A := A) U n V
   -- LHS leg: `(π_UN ≫ toLimit) ≫ π_V = π_UN ≫ map(toNormImage V)`.
   have hL : (groupHomology.π (layerUniversalNormsRep A U) n
           ≫ layerUniversalNormsToLimit (A := A) U n)
@@ -544,27 +525,10 @@ theorem iInf_range_layerNormImage_le_range_universalNorms (hlc : IsLevelCompact 
             groupHomology (layerUniversalNormsRep A U) n ⟶
             groupHomology (Rep.quotientToInvariants A U.toSubgroup) n) := by
     rw [← groupHomology.map_id_comp, hcomp]
-  -- The comparison map's `V`-leg is `map toNormImage_V` (`limit.lift_π`).
-  have ha :
-      layerUniversalNormsToLimit (A := A) U n
-          ≫ Limits.limit.π (normImageHomologyDiagram (A := A) U n) V
-        = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-            (layerUniversalNormsToNormImage (A := A) V.2) n := by
-    rw [layerUniversalNormsToLimit]
-    exact Limits.limit.lift_π (layerUniversalNormsCone (A := A) U n) V
-  -- Reduce the goal along `hb`, `ha`, `hw`, then close with the `V`-leg fact `hℓ`
-  -- (`ModuleCat.hom_comp`/`LinearMap.comp_apply` are `rfl`, handled by `change`).
-  rw [← hb]
-  change (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-      (layerNormImageSubtype (A := A) V.2) n).hom
-      ((groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-        (layerUniversalNormsToNormImage (A := A) V.2) n).hom w) = x
-  rw [← ha]
-  change (groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-      (layerNormImageSubtype (A := A) V.2) n).hom
-      ((Limits.limit.π (normImageHomologyDiagram (A := A) U n) V).hom
-        ((layerUniversalNormsToLimit (A := A) U n).hom w)) = x
-  rw [hw]
+  -- Reduce the goal along `hb`, the comparison map's `V`-leg and `hw`, then close
+  -- with the `V`-leg fact `hℓ`.
+  rw [← hb, ModuleCat.hom_comp, LinearMap.comp_apply, ← layerUniversalNormsToLimit_π,
+    ModuleCat.hom_comp, LinearMap.comp_apply, hw]
   exact hℓ V
 
 /-- **Homology-coefficient descent of a coherent norm-carrier thread**

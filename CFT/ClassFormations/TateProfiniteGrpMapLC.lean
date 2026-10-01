@@ -197,6 +197,11 @@ Proved layerwise: both sides project, via the projection-compatible transport
 `tateProfiniteπ_eq_limitπ_LC` and `limMap_π`, to the same per-layer Tate coefficient
 map applied to the `U`-projection of `v` (using `tateProfiniteMap_comp_π`). -/
 -- blueprint.tex cf:tate-les-lc (ProfiniteGrp morphism carrier = tateProfiniteMap, n ≤ 0)
+-- Proof length (~50 lines): necessary — the comparison runs through two transport equivs
+-- and `Concrete.limit_ext`, which needs `forget ProfiniteGrp` to preserve the limit (not
+-- found by instance search at this Mathlib, hence `hpres`; tried `inferInstance`, fails).
+-- The per-layer steps use the API lemmas `tateProfiniteDiagramNatTransLC_app` /
+-- `tateProfiniteGrpMapLC_apply`.  No construction to fix; not circular.
 theorem tateProfiniteProfiniteGrpMapLC_carrier (hlcA : IsLevelCompact A)
     (hlcB : IsLevelCompact B) {f : A ⟶ B} (hf : IsContinuousFixedMap hlcA hlcB f)
     (n : ℤ) (hn : n ≤ 0) (v : ↥(tateProfinite A n)) :

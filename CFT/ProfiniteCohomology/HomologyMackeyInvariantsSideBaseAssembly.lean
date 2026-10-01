@@ -119,13 +119,6 @@ theorem invLift_eq_fixedInclRes_transferSum (x : A.V) :
   rw [← coe_fixedRep_out_normLift A K U x c]
   rfl
 
-omit [Finite G] [Finite ↥K] [Finite ↥U] in
-/-- `tateLayerRelabelIso` is the identity on underlying vectors: the intended unfolding point
-of the relabelling iso, so that its consumers rewrite instead of unfolding it. -/
-theorem tateLayerRelabelIso_hom_hom_apply (v : (Rep.quotientToInvariants A U).V) :
-    (tateLayerRelabelIso A K (U := U)).hom.hom v = v :=
-  rfl
-
 omit [Finite ↥K] in
 /-- **SIDE-A base-degree (`n = 0`) `H0Iso` characterization of the invariants
 Mackey side.**  Transporting `homologyMackeyInvariantsSide A U K 0` through

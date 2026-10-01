@@ -264,6 +264,11 @@ noncomputable def indPairingLeft (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
     CFT.Foundations.ind A ⊗ B ⟶ CFT.Foundations.ind C :=
   (CFT.Foundations.indTensorFirstIso A B).hom ≫ CFT.Foundations.indMap φ
 
+-- Transparent wrappers (PORT_STANDARD.md §5): each is the composite of the projection-formula
+-- iso's `hom` with `Ind_G(φ)`, nothing else.  Tagged so the ladder/associator squares below
+-- (`shiftDown_assoc_mid_square`) need not unfold a plain `def` at `.implicit`.
+attribute [implicit_reducible] indPairingRight indPairingLeft
+
 /-! ### Shifted-term pairings and the ladder squares (`cup-12-3-2-1`)
 
 We now transport a pairing `φ : A ⊗ B ⟶ C` to genuine pairings on the *shifted*

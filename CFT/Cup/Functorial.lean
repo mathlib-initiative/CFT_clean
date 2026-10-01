@@ -262,6 +262,7 @@ Tate/ordinary degree `(0,0)`, where the projection formula becomes the elementar
 the diagonal tensor action and `σ · b = b` for `b ∈ Bᴳ`, so the `b`-factor is
 constant across coset summands and factors out of the sum. -/
 
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex cup:res-cor-inf (iv): (0,0) norm identity N_{G/H}(a ⊗ b) = (N a) ⊗ b
 /-- **Invariants-level norm identity** underlying the `(0,0)` base case of the
 corestriction projection formula (blueprint `cup:res-cor-inf`(iv)). For `a ∈ Aᴴ` and
@@ -456,6 +457,7 @@ descent proof's `cupH_delta_left` application typechecks cheaply. -/
 monoidal on underlying modules, this coincides definitionally with
 `(shiftUpTensorRight A B).map (Rep.resFunctor H.subtype)`, which is the spelling
 we use so its short-exactness is inherited from `shiftUpTensorRight_shortExact`. -/
+@[implicit_reducible]
 noncomputable def shiftUpTensorRightRes (A B : Rep k G) (H : Subgroup G) :
     ShortComplex (Rep k H) :=
   (shiftUpTensorRight A B).map (Rep.resFunctor H.subtype)
@@ -580,6 +582,7 @@ bidegree `(p, q)` *for all* modules `A B` and every finite-index subgroup `H`.
 This uniform-in-`A B H` form is what the dimension-shift descent needs: the step
 from `(p, q)` to `(p + 1, q)` (resp. `(p, q + 1)`) applies the `(p, q)`
 hypothesis at the shifted module `shiftUp A` (resp. `shiftUp B`). -/
+@[implicit_reducible]
 def CorProjAt (p q : ℕ) : Prop :=
   ∀ (A B : Rep k G) (H : Subgroup G) [Fintype (G ⧸ H)]
     (α : groupCohomology (Rep.res H.subtype A) p) (β : groupCohomology B q),
@@ -868,6 +871,7 @@ theorem invMul_mem (A B : Rep k G) (H : Subgroup G)
 /-- The underlying `k`-linear invariants-multiplication map
 `Aᴴ ⊗ Bᴴ →ₗ[k] (A ⊗ B)ᴴ`, `a ⊗ b ↦ a ⊗ b`, corestricted to the invariants of the
 tensor representation via `invMul_mem`. -/
+@[implicit_reducible]
 noncomputable def invMulLift (A B : Rep k G) (H : Subgroup G) :
     Representation.invariants (A.ρ.comp H.subtype) ⊗[k]
         Representation.invariants (B.ρ.comp H.subtype) →ₗ[k]
@@ -889,6 +893,7 @@ theorem invMulLift_tmul_coe (A B : Rep k G) (H : Subgroup G)
 restrict `ρ g₀`, and `TensorProduct.map` intertwines them. This is the lax-monoidal
 structure map of the invariants functor `(-)ᴴ : Rep k G ⥤ Rep k (G ⧸ H)`; it is
 not invertible in general. -/
+@[implicit_reducible]
 noncomputable def invMul (A B : Rep k G) (H : Subgroup G) [H.Normal] :
     (A.quotientToInvariants H) ⊗ (B.quotientToInvariants H) ⟶
       (A ⊗ B).quotientToInvariants H :=

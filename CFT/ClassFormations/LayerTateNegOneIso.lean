@@ -155,8 +155,8 @@ theorem profiniteLayerTateNegOneIso_naturality {V U : OpenNormalSubgroup G}
     -- Both sides are the underlying `A`-vector `∑_{σ ∈ U/V} σ·x`: `φ` is the identity on
     -- `A`-vectors, and `coeffNormNormKer` restricts `normEndo`, matched to
     -- `layerNormTransition` by `normEndo_quotOfQuot_coe`.
-    rw [← normEndo_quotOfQuot_coe (A := A) h]
-    rfl
+    rw [← normEndo_quotOfQuot_coe (A := A) h, hφ, infTransCoeffIso_hom_hom_apply_coe,
+      coeffNormNormKer_coe]
   simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply,
     tateNegOneTransition]
   exact congrArg Submodule.Quotient.mk hcoef

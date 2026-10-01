@@ -177,6 +177,12 @@ theorem isFixedBy_res_mk' (U₀' : OpenNormalSubgroup G)
 generated discrete module `A : Rep ℤ G` over a profinite group.  See
 `ProfiniteFreePresentation`. -/
 -- blueprint.tex dual:abstract (i) Step 2 setup (~L8437–8449)
+-- Length (≈ 40 lines): necessary — the proof fills a fourteen-field bundle, and every step is
+-- already a one-line appeal to a lemma (`exists_openNormal_isFixedBy`, `Module.Finite.exists_fin`,
+-- `syzygyShortExact`, `resFunctor_shortExact`, `isFixedBy_res_mk'`, `isDiscrete_of_isFixedBy`).
+-- General lemma / construction? The ad-hoc spanning family of `port-source` was replaced by
+-- Mathlib's `Module.Finite.exists_fin`; nothing else repeats. Strategy: direct (descend to the
+-- finite quotient `G ⧸ U₀`, take the syzygy presentation there, restrict back), not circular.
 theorem exists_profiniteFreePresentation (A : Rep.{0} ℤ G) (hA : IsDiscrete A)
     [Module.Finite ℤ A.V] : Nonempty (ProfiniteFreePresentation A) := by
   classical
@@ -184,7 +190,6 @@ theorem exists_profiniteFreePresentation (A : Rep.{0} ℤ G) (hA : IsDiscrete A)
   obtain ⟨U₀, hfixA⟩ := exists_openNormal_isFixedBy A hA
     (by convert ‹Module.Finite ℤ A.V› using 2; exact Subsingleton.elim _ _)
   -- `A` is trivial on `U₀`, hence factors through `H = G ⧸ U₀`.
-  have hUnorm : (U₀ : Subgroup G).Normal := inferInstance
   -- `A.ρ` restricted to `U₀` is trivial.  The `ℤ`-module instance is pinned to
   -- `A.hV2` via `@` so synthesis does not pick the competing
   -- `AddCommGroup.toIntModule` (`ℤ`-module diamond) when stating the class.
@@ -203,16 +208,7 @@ theorem exists_profiniteFreePresentation (A : Rep.{0} ℤ G) (hA : IsDiscrete A)
     have h : Module.Finite ℤ A.V := ‹Module.Finite ℤ A.V›
     convert h using 2
   -- A finite `ℤ`-generating family of `Ā`.
-  obtain ⟨n, f, hf⟩ := Module.Finite.exists_fin' ℤ Abar.V
-  set x : Fin n → Abar := fun i => f (Pi.single i 1) with hx
-  have hxspan : Submodule.span ℤ (Set.range x) = ⊤ := by
-    have hrng : Set.range x = f '' Set.range ⇑(Pi.basisFun ℤ (Fin n)) := by
-      rw [← Set.range_comp]
-      refine congrArg Set.range ?_
-      funext i
-      simp only [hx, Function.comp_apply, Pi.basisFun_apply]
-    rw [hrng, ← Submodule.map_span, (Pi.basisFun ℤ (Fin n)).span_eq, Submodule.map_top]
-    exact LinearMap.range_eq_top.2 hf
+  obtain ⟨n, x, hxspan⟩ := Module.Finite.exists_fin (R := ℤ) (M := Abar.V)
   -- The syzygy free presentation over the finite group `H`.
   set φ : G →* H := QuotientGroup.mk' (U₀ : Subgroup G) with hφ
   set S : ShortComplex (Rep ℤ H) := syzygyShortComplex x with hS
@@ -223,29 +219,16 @@ theorem exists_profiniteFreePresentation (A : Rep.{0} ℤ G) (hA : IsDiscrete A)
   have hX₃ : SG.X₃ = A := by rw [hSG, hS]; rfl
   -- Short-exactness of `SG` (restriction preserves short exactness).
   have hSGse : SG.ShortExact := resFunctor_shortExact φ hSE
-  -- Finiteness/freeness of the corners (carriers preserved by restriction).
-  have finF : Module.Finite ℤ SG.X₂.V := finite_syzygyModule (Γ := H) n
-  have freeF : Module.Free ℤ SG.X₂.V := free_syzygyModule (Γ := H) n
-  have finR : Module.Finite ℤ SG.X₁.V := finite_syzygyKernel x
-  have freeR : Module.Free ℤ SG.X₁.V := free_syzygyKernel x
   -- Trivialization by `U₀` (restricted modules factor through `H`).
   have hfixF : IsFixedBy SG.X₂ (U₀ : Subgroup G) := isFixedBy_res_mk' U₀
   have hfixR : IsFixedBy SG.X₁ (U₀ : Subgroup G) := isFixedBy_res_mk' U₀
-  exact ⟨{
-    sa := SG
-    hX₃ := hX₃
-    hse := hSGse
-    finF := finF
-    freeF := freeF
-    finR := finR
-    freeR := freeR
-    U₀ := U₀
-    hAd := hA
-    hFd := isDiscrete_of_isFixedBy U₀.toOpenSubgroup hfixF
-    hRd := isDiscrete_of_isFixedBy U₀.toOpenSubgroup hfixR
-    hfixA := hfixA
-    hfixF := hfixF
-    hfixR := hfixR }⟩
+  -- Finiteness/freeness of the corners: restriction keeps the carriers.
+  exact ⟨{ sa := SG, hX₃ := hX₃, hse := hSGse, U₀ := U₀, hAd := hA, hfixA := hfixA
+           finF := finite_syzygyModule (Γ := H) n, freeF := free_syzygyModule (Γ := H) n
+           finR := finite_syzygyKernel x, freeR := free_syzygyKernel x
+           hFd := isDiscrete_of_isFixedBy U₀.toOpenSubgroup hfixF
+           hRd := isDiscrete_of_isFixedBy U₀.toOpenSubgroup hfixR
+           hfixF := hfixF, hfixR := hfixR }⟩
 
 end Existence
 

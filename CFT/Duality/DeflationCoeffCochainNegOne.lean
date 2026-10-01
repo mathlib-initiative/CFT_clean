@@ -52,11 +52,9 @@ theorem compatibleNormKerMap_infTrans_coeffNormNormKer_coe
             (Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G))
             (c : (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).V) :
           (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)).V) : homRep A C) := by
-  rw [compatibleNormKerMap_coe]
   -- `φ = infTransCoeffIso` is the identity on underlying vectors, and
-  -- `coeffNormNormKer B P c` underlying is `normToInvariants B P c = normEndo B P c`;
-  -- both reductions are definitional.
-  rfl
+  -- `coeffNormNormKer B P c` underlying is `normEndo B P c`: both through their API lemmas.
+  rw [compatibleNormKerMap_coe, infTransCoeffIso_hom_hom_apply_coe, coeffNormNormKer_coe]
 
 -- blueprint.tex profinite-cohom:deflation (iii, degree -1) — coefficient cochain identity
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in

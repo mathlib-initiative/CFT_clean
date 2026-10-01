@@ -194,6 +194,15 @@ noncomputable def deflNegCyclesMap (n : ℕ) :
     (q := finiteLayerCycles A C U (-(n + 1 : ℤ)))
     (fun _ hx => Submodule.mem_comap.mp (deflNegTermMap_mapsTo_cycles A C hVU n hx))
 
+omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
+/-- **Underlying value of `deflNegCyclesMap`**: on the underlying Tate-complex term it is the
+negative deflation term map.  The API lemma consumers rewrite with, instead of unfolding
+`deflNegCyclesMap`. -/
+theorem deflNegCyclesMap_apply_coe (n : ℕ) (y : ↥(finiteLayerCycles A C V (-(n + 1 : ℤ)))) :
+    (deflNegCyclesMap A C hVU n y : (finiteLayerSc A C U (-(n + 1 : ℤ))).X₂)
+      = (deflNegTermMap A C hVU n).hom y.1 :=
+  rfl
+
 -- blueprint.tex profinite-cohom:deflation (deflNegCyclesMap preserves coboundaries Bⁱ, i ≤ -1)
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Coboundary preservation** (`profinite-cohom:deflation`, degreewise chain map).
@@ -219,10 +228,8 @@ theorem deflNegTermMap_mapsTo_boundaries (n : ℕ)
   refine ⟨w, ?_⟩
   -- Compare the two elements of `Zⁱ_U` on their underlying values.
   apply Subtype.ext
-  change (finiteLayerSc A C U (-(n + 1 : ℤ))).f.hom w
-      = (deflNegTermMap A C hVU n).hom
-          ((finiteLayerSc A C V (-(n + 1 : ℤ))).f.hom z)
-  rw [finiteLayerSc_f_eq, finiteLayerSc_f_eq]
+  -- Underlying values: `moduleCatToCycles` is `sc.f = d (prev i) i` (`finiteLayerSc_f_eq`).
+  rw [deflNegCyclesMap_apply_coe]
   exact hw
 
 /-- **ShortComplex morphism from the negative-degree deflation term maps**
@@ -237,6 +244,7 @@ morphism between the concrete short complexes directly from the three term maps
 (its two commutativity squares are then *literally* `deflNegTermMap_comm_d_neg`,
 no `eqToHom` bookkeeping), and conjugate back. -/
 -- blueprint.tex profinite-cohom:deflation (deflation is a degreewise chain map, i ≤ -2)
+@[implicit_reducible]
 noncomputable def deflNegSc (n : ℕ) [hn : NeZero n] :
     finiteLayerSc A C V (-(n + 1 : ℤ)) ⟶ finiteLayerSc A C U (-(n + 1 : ℤ)) :=
   match n, hn with

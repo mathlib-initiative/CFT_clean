@@ -56,8 +56,14 @@ notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 20).
   Session 1 (2026-10-01): CFT/Cup/Cohomology.lean ported, full build green, GATE PASS.
   * Retired names: `CFT.Foundations.π_coboundary_eq_zero` (port-source LongExactSequence) was
-    golfed away in CFT_clean (7c8a0b8fa) and is not in the retirement map; this module is its only
-    consumer, so it is restated here as a `private lemma` with port-source's statement and proof.
+    MOVED (not deleted) by 7c8a0b8fa to `groupCohomology.π_cocyclesMk_d`
+    (CFT/ForMathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean:55), same
+    statement and proof; `cupH_delta_both` calls it. Map entry added to
+    tasks/sources/retirement_map.json + RETIREMENT_MAP.md so later ports repoint mechanically.
+  Session 2 (review round 1): removed the session-1 private duplicate of that lemma; repointed to
+    `π_cocyclesMk_d`; `d_hom_eq_zero_of_comp_eq_d` now uses `d_iCocycles` (4 lines -> 1);
+    stale "still-`sorry` Leibniz (`cup-4-1-1`)" docstrings updated (CFT/Cup/Basic.lean is sorry-free;
+    `#print axioms` of cupHPairing / cupH_delta_both = [propext, Classical.choice, Quot.sound]).
   * No `@[implicit_reducible]` tags. Hidden `ours` 4 -> 0 by repointing consumers to existing
     rfl-API lemmas through `rw` (verdicts `api-lemma`: CFT.Cup.cup00, CFT.Cup.bilinearQuotient,
     CFT.Cup.bilinearQuotientInner under dashboard/definitions/). `cupHPairing`/`cupH`/
@@ -80,8 +86,11 @@ notes: |
     (4 -> 0 hidden ours here, no tag needed).
   * Next time `rw [LinearEquiv.coe_coe]` meets several distinct coercions, repeat it once per
     instance before the lemmas that need them — each `rw` rewrites only the first instantiation.
-  * Next time a ported proof calls a Foundations lemma that is missing here, check `git log -S` for
-    a golf commit before assuming a retirement: unmapped deletions (here `π_coboundary_eq_zero`)
-    are restated locally as `private` when the module is the only port-source consumer.
+  * Next time a port-source Foundations lemma is missing here, run `git log -S'<name>'` and read the
+    retiring commit's diff for the replacement call before restating anything: a restatement is a
+    duplicate unless that diff shows a real deletion (here 7c8a0b8fa had moved
+    `π_coboundary_eq_zero` to `groupCohomology.π_cocyclesMk_d`; the private copy was rejected).
+    Also scan CFT/ForMathlib/.../GroupCohomology/Basic.lean: it holds the degree-n element API
+    (`d_iCocycles`, `cocyclesMk_iCocycles`, `π_add_eq_zero_of_add_eq_d`).
   * `scripts/seamprobe.py` truncates rows at 400 chars; for the error text and `needs_ours`, rerun
     `lake env lean .lake/seamprobe.lean` and split the SEAMCHECK row on tabs (~7 s per probe).

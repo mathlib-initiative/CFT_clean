@@ -15,9 +15,8 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 This module builds the reusable homological-algebra machinery needed to descend
 the cochain-level cup product of `CFT/Cup/Basic.lean` to group cohomology
 (blueprint `\label{cup:leibniz}`, Prop. 2.3). It is pure homological algebra over
-the existing Mathlib group-cohomology / short-complex APIs and does **not** depend
-on the still-`sorry` Leibniz identities, so it can land independently and is
-`#print axioms`-clean.
+the existing Mathlib group-cohomology / short-complex APIs; the Leibniz identities it
+uses (`CFT/Cup/Basic.lean`) are sorry-free, and the module is `#print axioms`-clean.
 
 ## Main definitions and results
 
@@ -396,8 +395,8 @@ theorem cupH_hBN (A B : Rep k G) (p q : ℕ) :
 /-- **The cohomology-level cup product** (blueprint `cup:leibniz`, Prop. 2.3):
 `∪ : Hᵖ(G,A) × Hᵍ(G,B) → H^{p+q}(G, A⊗B)`, obtained by descending the cochain-level
 `cupCochain` through the concrete quotient description `cohomologyQuotEquiv`. This
-is a genuine bilinear `def`; it contains no `sorry`, and becomes axioms-clean once
-the upstream Leibniz `sorry` (`cup-4-1-1`) is discharged. -/
+is a genuine bilinear `def`; it contains no `sorry` and is axioms-clean (the Leibniz
+identities it descends through are proved). -/
 noncomputable def cupH (A B : Rep k G) (p q : ℕ) :
     groupCohomology A p →ₗ[k] groupCohomology B q →ₗ[k] groupCohomology (A ⊗ B) (p + q) :=
   ((bilinearQuotient (cupCochain A B p q) (Zcoc A p) (Bcoc A p) (Zcoc B q) (Bcoc B q)
@@ -525,9 +524,8 @@ variable {k G : Type u} [CommRing k] [Group G]
 
 /-- **The pairing-composed cup product** (blueprint `cup:leibniz`): post-compose
 `cupH A B p q` with the cohomology map functorially induced by a `G`-module
-pairing `φ : A ⊗ B ⟶ C`. Genuine bilinear `def`; contains no `sorry`, and is
-axioms-clean once the upstream Leibniz `sorry` (`cup-4-1-1`) — through which
-`cupH` flows — is discharged. -/
+pairing `φ : A ⊗ B ⟶ C`. Genuine bilinear `def`; contains no `sorry` and is
+axioms-clean, as is `cupH`, through which it flows. -/
 noncomputable def cupHPairing (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (p q : ℕ) :
     groupCohomology A p →ₗ[k] groupCohomology B q →ₗ[k] groupCohomology C (p + q) :=
   (cupH A B p q).compr₂ (groupCohomology.map (MonoidHom.id G) φ (p + q)).hom
@@ -709,11 +707,7 @@ theorem d_hom_eq_zero_of_comp_eq_d {S : ShortComplex (Rep k G)} (hS : S.ShortExa
     {y : (Fin n → G) → S.X₂} {x : (Fin (n + 1) → G) → S.X₁}
     (hx : S.f.hom ∘ x = (inhomogeneousCochains S.X₂).d n (n + 1) y) :
     (inhomogeneousCochains.d S.X₁ (n + 1)).hom x = 0 := by
-  have hh : (inhomogeneousCochains.d S.X₁ (n + 1)).hom
-      (iCocycles S.X₁ (n + 1) (cocyclesMkOfCompEqD hS hx)) = 0 := by
-    rw [← inhomogeneousCochains.d_def]
-    exact congr($((inhomogeneousCochains S.X₁).iCycles_d (n + 1) (n + 2))
-      (cocyclesMkOfCompEqD hS hx))
+  have hh := d_iCocycles (cocyclesMkOfCompEqD hS hx)
   rwa [iCocycles_mk] at hh
 
 /-- Transport of the inhomogeneous differential across a degree equality on the
@@ -946,25 +940,6 @@ theorem pi_eqRec_transport {C : Rep k G} {a b : ℕ} (e : a = b)
       = groupCohomology.π C b (cocyclesMk (e ▸ c) (by subst e; exact hc)) := by
   subst e; rfl
 
-open groupCohomology in
-/-- The cohomology class of a coboundary vanishes: for any `n`-cochain `p`, the
-`(n+1)`-cocycle `d p` maps to `0` under `π`. (At `port-source` this lemma lived in
-`CFT/Foundations/LongExactSequence.lean`; `CFT_clean` golfed it away there in 7c8a0b8fa,
-and this module is its only consumer, so it is restated here as a private helper.) -/
-private lemma π_coboundary_eq_zero {A : Rep k G} {n : ℕ} (p : (Fin n → G) → A)
-    (h : inhomogeneousCochains.d A (n + 1) (inhomogeneousCochains.d A n p) = 0) :
-    π A (n + 1) (cocyclesMk (inhomogeneousCochains.d A n p) h) = 0 := by
-  have hmono : Function.Injective (iCocycles A (n + 1)) :=
-    (ModuleCat.mono_iff_injective _).1 inferInstance
-  have key : cocyclesMk (inhomogeneousCochains.d A n p) h = toCocycles A n (n + 1) p := by
-    apply hmono
-    rw [iCocycles_mk]
-    have := congr($((inhomogeneousCochains A).toCycles_i n (n + 1)) p)
-    rw [ModuleCat.comp_apply] at this
-    rw [this, inhomogeneousCochains.d_def]
-  rw [key]
-  exact congr($((inhomogeneousCochains A).toCycles_comp_homologyπ n (n + 1)) p)
-
 -- `hann` is part of the `port-source` statement (the blueprint's annihilation hypothesis),
 -- but the proof only needs the induced pairings `hleft`/`hright` (see the comment in the proof).
 set_option linter.unusedVariables false in
@@ -1080,7 +1055,7 @@ theorem cupH_delta_both
     rfl
   rw [← map_smul, ← map_add]
   refine Eq.trans (congrArg (groupCohomology.π C (p + (m + 1))) ?_)
-    (π_coboundary_eq_zero (φ.hom ∘ cupCochain SA.X₂ SB.X₂ p m ya yb) hdd)
+    (π_cocyclesMk_d (φ.hom ∘ cupCochain SA.X₂ SB.X₂ p m ya yb) hdd)
   apply (ModuleCat.mono_iff_injective (iCocycles C (p + (m + 1)))).1 inferInstance
   rw [map_add, map_smul, iCocycles_mk, iCocycles_mk, iCocycles_mk]
   exact HEART

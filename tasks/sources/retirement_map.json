@@ -1104,5 +1104,12 @@
   "sites": 1,
   "replacement": "QuotientGroup.map _ _ (MonoidHom.id G)",
   "techdebt": "TechDebt.md Part III §C12 (continuous inflation rebuilt on Mathlib #41545, commit 1d0cd6c82): `quotQuotMap` and its lemmas were deleted from CFT/ProfiniteCohomology/Inflation.lean. port-source declared it as `@[reducible] noncomputable def quotQuotMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) : G ⧸ V →* G ⧸ U := QuotientGroup.map V U (MonoidHom.id G) (by simpa using h)`, a reducible alias of Mathlib's `QuotientGroup.map`; the replacement is its body with the subgroups left to unification and `h` passed directly (the `V ≤ comap (MonoidHom.id G) U` side condition is `h` up to defeq, as in ColimitBridge.lean's `QuotientGroup.map (V : Subgroup G) (U : Subgroup G) (MonoidHom.id G) h`). Same term up to proof irrelevance of the side condition; no statement change. The already-landed reshaped consumers (LayerTransportSystems, MixedLayerRes, ColimitBridge, ContinuousRestriction) inlined it the same way. Added by task port-profinitecohomology-l11-1 for the statement site `layerRangeInflMap_conjEndo_naturality` in CFT/ProfiniteCohomology/ContinuousInfResRightUSide.lean."
+ },
+ {
+  "removed": "π_coboundary_eq_zero",
+  "files": 2,
+  "sites": 3,
+  "replacement": "groupCohomology.π_cocyclesMk_d",
+  "techdebt": "Not a deletion: a move. Commit 7c8a0b8fa (golf of les_δ_δ_anticomm, TechDebt.md Part I §8 seam work) moved port-source's `CFT.Foundations.π_coboundary_eq_zero` from CFT/Foundations/LongExactSequence.lean to CFT/ForMathlib/RepresentationTheory/Homological/GroupCohomology/Basic.lean as `groupCohomology.π_cocyclesMk_d`, with identical hypotheses, conclusion and proof; the commit's own diff replaces `exact π_coboundary_eq_zero p hdd` by `exact π_cocyclesMk_d p hd0`. Same statement, renamed. Only port-source consumer outside Foundations: CFT/Cup/Cohomology.lean (`cupH_delta_both`, proof term only). Added by task port-cup-l20-1."
  }
 ]

@@ -503,6 +503,14 @@ theorem tateCup_shift_right_down_lhs (A B C : Rep k G) (p q r : ℤ)
               (tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C))
                 (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n) ((p + q)
                   + (r - 1))).inv) := by
+  -- Name the inverse transport `e⁻¹ ≫ J⁻¹` once (it recurs in every step below).
+  set Jinv := inv (eqToHom (show tateCohomology (shiftDown ((A ⊗ B) ⊗ C))
+            (((p + q) + (r - 1)) + 1)
+          = tateCohomology (shiftDown ((A ⊗ B) ⊗ C)) ((p + q) + ((r - 1) + 1)) from by
+          rw [show (((p + q) + (r - 1)) + 1 : ℤ) = (p + q) + ((r - 1) + 1) by ring])) ≫
+        (tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C))
+          (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n) ((p + q) + (r - 1))).inv
+    with hJinv_def
   -- Name the recurring junction-free subterms of the goal.
   set XDC := TateCohomology.δ (shiftDownShortComplex_shortExact C) (r - 1) with hXDC_def
   set cupAB := tateCup A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)) p q with hcupAB_def
@@ -547,20 +555,10 @@ theorem tateCup_shift_right_down_lhs (A B C : Rep k G) (p q r : ℤ)
   have hkey :
       (MonoidalCategory.tensorHom (𝟙 (tateCohomology (A ⊗ B) (p + q))) XDC) ≫
         SO ≫
-          inv (eqToHom (show tateCohomology (shiftDown ((A ⊗ B) ⊗ C))
-                (((p + q) + (r - 1)) + 1)
-              = tateCohomology (shiftDown ((A ⊗ B) ⊗ C)) ((p + q) + ((r - 1) + 1)) from by
-              rw [show (((p + q) + (r - 1)) + 1 : ℤ) = (p + q) + ((r - 1) + 1) by ring])) ≫
-            (tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C))
-              (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n) ((p + q) + (r - 1))).inv
+          Jinv
       = ((-1 : k) ^ (p + q).natAbs) • O := by
     have step := congrArg
-      (· ≫ (inv (eqToHom (show tateCohomology (shiftDown ((A ⊗ B) ⊗ C))
-                (((p + q) + (r - 1)) + 1)
-              = tateCohomology (shiftDown ((A ⊗ B) ⊗ C)) ((p + q) + ((r - 1) + 1)) from by
-              rw [show (((p + q) + (r - 1)) + 1 : ℤ) = (p + q) + ((r - 1) + 1) by ring])) ≫
-            (tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C))
-              (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n) ((p + q) + (r - 1))).inv))
+      (· ≫ (Jinv))
       hd.symm
     rw [Category.assoc] at step
     rw [step]
@@ -581,23 +579,13 @@ theorem tateCup_shift_right_down_lhs (A B C : Rep k G) (p q r : ℤ)
         ((MonoidalCategory.tensorHom cupAB
             (𝟙 (tateCohomology (shiftDown C) ((r - 1) + 1)))) ≫
           SO ≫
-            inv (eqToHom (show tateCohomology (shiftDown ((A ⊗ B) ⊗ C))
-                  (((p + q) + (r - 1)) + 1)
-                = tateCohomology (shiftDown ((A ⊗ B) ⊗ C)) ((p + q) + ((r - 1) + 1)) from by
-                rw [show (((p + q) + (r - 1)) + 1 : ℤ) = (p + q) + ((r - 1) + 1) by ring])) ≫
-              (tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C))
-                (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n) ((p + q) + (r - 1))).inv)
+            Jinv)
       = ((-1 : k) ^ (p + q).natAbs) •
           ((MonoidalCategory.tensorHom cupAB
             (𝟙 (tateCohomology C (r - 1)))) ≫ O) := by
     refine (Category.assoc _ _ _).symm.trans ?_
     refine (congrArg (· ≫ (SO ≫
-        inv (eqToHom (show tateCohomology (shiftDown ((A ⊗ B) ⊗ C))
-              (((p + q) + (r - 1)) + 1)
-            = tateCohomology (shiftDown ((A ⊗ B) ⊗ C)) ((p + q) + ((r - 1) + 1)) from by
-            rw [show (((p + q) + (r - 1)) + 1 : ℤ) = (p + q) + ((r - 1) + 1) by ring])) ≫
-          (tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C))
-            (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n) ((p + q) + (r - 1))).inv))
+        Jinv))
         hInterA).trans ?_
     refine (Category.assoc _ _ _).trans ?_
     refine (congrArg (fun z => (MonoidalCategory.tensorHom cupAB

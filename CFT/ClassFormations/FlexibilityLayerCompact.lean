@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.ClassFormations.TateLESDefs
+import CFT.ForMathlib.RepresentationTheory.Homological.TateCohomology.Topology
 import CFT.ClassFormations.FlexibilityProduct
 import CFT.ClassFormations.RestrictedDeflationTransition
 import CFT.Foundations.Annihilation
@@ -125,7 +126,7 @@ end CoefficientTopology
 section TermTopology
 
 variable {A : Rep k G} (hlc : IsLevelCompact A) (F : FlexibleFamily A)
-  (U : OpenNormalSubgroup G) [Finite (G ⧸ U.toSubgroup)]
+  (U : OpenNormalSubgroup G) [hQ : Finite (G ⧸ U.toSubgroup)]
 
 private abbrev flexCoeffMod := ↥(F.residualRep U)
 
@@ -142,17 +143,12 @@ Mirrors `termTopology` in `FiniteLayerCompact.lean` with factor topology
 `flexCoeffTopology`. -/
 -- blueprint.tex cf:flexibility (product topology on flexibility Tate terms, i ≤ -2)
 @[reducible] noncomputable def flexTermTopology :
-    ∀ j : ℤ, TopologicalSpace ((tateComplex (F.residualRep U)).X j)
-  | (m : ℕ) =>
-      @Pi.topologicalSpace (Fin m → (G ⧸ U.toSubgroup))
-        (fun _ => flexCoeffMod F U) (fun _ => flexCoeffTopology hlc F U)
-  | .negSucc m =>
-      TopologicalSpace.induced
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ flexCoeffMod F U) ≃+
-            ((Fin m → (G ⧸ U.toSubgroup)) → flexCoeffMod F U))
-        (@Pi.topologicalSpace (Fin m → (G ⧸ U.toSubgroup))
-          (fun _ => flexCoeffMod F U) (fun _ => flexCoeffTopology hlc F U))
+    ∀ j : ℤ, TopologicalSpace ((tateComplex (F.residualRep U)).X j) :=
+  -- The `Fintype` behind the generic topology is pinned to the section's `[Finite (G ⧸ U)]`
+  -- (instead of the one found through the topology of `G`), so that `flexTermTopology` keeps
+  -- that binder exactly as before it became an instance of `tateComplex.termTopology`.
+  @tateComplex.termTopology _ _ _ _ (@instFintypeOfFiniteFlexibilityLayerCompact _ hQ) _
+    (flexCoeffTopology hlc F U)
 
 /-- Each flexibility Tate term is compact for `flexTermTopology`: a product of
 copies of the compact coefficient group (nonneg), or its homeomorphic `Finsupp`
@@ -163,48 +159,22 @@ theorem flexTermTopology_compactSpace
     (hcl : ∀ V : OpenNormalSubgroup G,
       @IsClosed _ (hlc.topology V.toOpenSubgroup) (SetLike.coe (F.sub V)))
     (j : ℤ) :
-    @CompactSpace _ (flexTermTopology hlc F U j) := by
-  let : TopologicalSpace (flexCoeffMod F U) := flexCoeffTopology hlc F U
-  let : CompactSpace (flexCoeffMod F U) := flexCoeffTopology_compactSpace hlc F hcl U
-  match j with
-  | (m : ℕ) => exact Pi.compactSpace
-  | .negSucc m =>
-      let : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ flexCoeffMod F U) :=
-        flexTermTopology hlc F U (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.compactSpace
+    @CompactSpace _ (flexTermTopology hlc F U j) :=
+  tateComplex.termTopology_compactSpace _ _ (flexCoeffTopology_compactSpace hlc F hcl U) j
 
 /-- Each flexibility Tate term is Hausdorff for `flexTermTopology`. -/
 -- blueprint.tex cf:flexibility (flexibility Tate terms Hausdorff, i ≤ -2)
 theorem flexTermTopology_t2Space (j : ℤ) :
-    @T2Space _ (flexTermTopology hlc F U j) := by
-  let : TopologicalSpace (flexCoeffMod F U) := flexCoeffTopology hlc F U
-  let : T2Space (flexCoeffMod F U) := flexCoeffTopology_t2Space hlc F U
-  match j with
-  | (m : ℕ) => exact Pi.t2Space
-  | .negSucc m =>
-      let : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ flexCoeffMod F U) :=
-        flexTermTopology hlc F U (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.t2Space
+    @T2Space _ (flexTermTopology hlc F U j) :=
+  tateComplex.termTopology_t2Space _ _ (flexCoeffTopology_t2Space hlc F U) j
 
 /-- Each flexibility Tate term is a topological additive group for
 `flexTermTopology`. -/
 -- blueprint.tex cf:flexibility (flexibility Tate terms topological add group, i ≤ -2)
 theorem flexTermTopology_isTopologicalAddGroup (j : ℤ) :
-    @IsTopologicalAddGroup _ (flexTermTopology hlc F U j) _ := by
-  let : TopologicalSpace (flexCoeffMod F U) := flexCoeffTopology hlc F U
-  let : IsTopologicalAddGroup (flexCoeffMod F U) :=
-    flexCoeffTopology_isTopologicalAddGroup hlc F U
-  match j with
-  | (m : ℕ) => exact Pi.isTopologicalAddGroup
-  | .negSucc m =>
-      let : TopologicalSpace ((tateComplex (F.residualRep U)).X (Int.negSucc m)) :=
-        flexTermTopology hlc F U (Int.negSucc m)
-      exact Topology.IsInducing.isTopologicalAddGroup
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ flexCoeffMod F U) ≃+
-            ((Fin m → (G ⧸ U.toSubgroup)) → flexCoeffMod F U)) ⟨rfl⟩
+    @IsTopologicalAddGroup _ (flexTermTopology hlc F U j) _ :=
+  tateComplex.termTopology_isTopologicalAddGroup _ _
+    (flexCoeffTopology_isTopologicalAddGroup hlc F U) j
 
 end TermTopology
 
@@ -241,178 +211,39 @@ omit [Finite (G ⧸ U.toSubgroup)] in
 /-- Bridge: the module `(-1 : k) ^ n`-scaling agrees with the additive-group
 `(-1 : ℤ) ^ n`-`zsmul`, so continuity can be taken from `continuous_zsmul`. -/
 private theorem flex_neg_one_pow_smul_eq_zsmul (n : ℕ) (y : ↥(F.residualRep U)) :
-    ((-1 : k) ^ n) • y = ((-1 : ℤ) ^ n) • y := by
-  rw [← Int.cast_smul_eq_zsmul k ((-1 : ℤ) ^ n) y]
-  push_cast
-  rfl
+    ((-1 : k) ^ n) • y = ((-1 : ℤ) ^ n) • y :=
+  tateComplex.neg_one_pow_smul_eq_zsmul _ n y
 
 /-- **Continuity of the nonnegative-degree flexibility Tate differential**
 (cochain coboundary), mirroring `termTopology_continuous_cochain_d`. -/
 -- blueprint.tex cf:flexibility (Tate differentials continuous, i ≤ -2)
 theorem flexTermTopology_continuous_cochain_d (n : ℕ) :
     @Continuous _ _ (flexTermTopology hlc F U (n : ℤ)) (flexTermTopology hlc F U ((n : ℤ) + 1))
-      ⇑((tateComplex (F.residualRep U)).d (n : ℤ) ((n : ℤ) + 1)).hom := by
-  let : TopologicalSpace (flexCM F U) := flexCoeffTopology hlc F U
-  let : IsTopologicalAddGroup (flexCM F U) :=
-    flexCoeffTopology_isTopologicalAddGroup hlc F U
-  rw [tateComplex_d_ofNat, groupCohomology.inhomogeneousCochains.d_def]
-  change @Continuous ((Fin n → (G ⧸ U.toSubgroup)) → flexCM F U)
-      ((Fin (n + 1) → (G ⧸ U.toSubgroup)) → flexCM F U)
-      Pi.topologicalSpace Pi.topologicalSpace
-      ⇑(inhomogeneousCochains.d (F.residualRep U) n).hom
-  refine continuous_pi (fun g => ?_)
-  simp only [_root_.inhomogeneousCochains.d_hom_apply]
-  refine Continuous.add ?_ (continuous_finsetSum _ (fun j _ => ?_))
-  · exact (flexCoeffTopology_continuous_rho hlc F U (g 0)).comp (continuous_apply _)
-  · have hev : Continuous (fun a : (Fin n → (G ⧸ U.toSubgroup)) → flexCM F U =>
-        a (Fin.contractNth j (· * ·) g)) := continuous_apply _
-    have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp hev
-    convert hz using 2 with a
-    simp only [Function.comp_apply]
-    exact flex_neg_one_pow_smul_eq_zsmul F U _ (a (Fin.contractNth j (· * ·) g))
+      ⇑((tateComplex (F.residualRep U)).d (n : ℤ) ((n : ℤ) + 1)).hom :=
+  tateComplex.termTopology_continuous_cochain_d
+    (flexCoeffTopology_isTopologicalAddGroup hlc F U)
+    (flexCoeffTopology_continuous_rho hlc F U) n
 
--- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
--- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the strictly-negative-degree flexibility Tate differential**
 (chain boundary), mirroring `termTopology_continuous_chain_d`. -/
 -- blueprint.tex cf:flexibility (Tate differentials continuous, i ≤ -2)
--- Long proof (≈66 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Mostly bookkeeping: eight topology `let`s pin the term
---   topologies on both spellings of the carriers (`tateComplex.X` vs the `Finsupp` model),
---   then the chain boundary is written coordinatewise and each summand is shown continuous.
--- * General lemma to extract, or a construction to fix?  The coordinatewise continuity of an
---   inhomogeneous boundary is `chainsTermTopology_continuous_chainsMap_f`'s pattern; the shared
---   piece (evaluation `hDomEval` + `flex_neg_one_pow_smul_eq_zsmul`) is already extracted.  The
---   `let` block is the cost of `flexTermTopology` being defined by cases on the degree.
--- * Strategy suboptimal or circular?  Not circular (only earlier continuity lemmas are used); it
---   mirrors `termTopology_continuous_chain_d` for the finite-layer case.
 theorem flexTermTopology_continuous_chain_d (m : ℕ) :
     @Continuous _ _ (flexTermTopology hlc F U (-(m + 2 : ℤ)))
       (flexTermTopology hlc F U (-(m + 1 : ℤ)))
-      ⇑((tateComplex (F.residualRep U)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom := by
-  classical
-  let τM : TopologicalSpace (flexCM F U) := flexCoeffTopology hlc F U
-  have : IsTopologicalAddGroup (flexCM F U) :=
-    flexCoeffTopology_isTopologicalAddGroup hlc F U
-  let tDomX : TopologicalSpace ((tateComplex (F.residualRep U)).X (-(m + 2 : ℤ))) :=
-    flexTermTopology hlc F U (-(m + 2 : ℤ))
-  let tCodX : TopologicalSpace ((tateComplex (F.residualRep U)).X (-(m + 1 : ℤ))) :=
-    flexTermTopology hlc F U (-(m + 1 : ℤ))
-  let tDom : TopologicalSpace ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ flexCM F U) :=
-    flexTermTopology hlc F U (-(m + 2 : ℤ))
-  let tCod : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ flexCM F U) :=
-    flexTermTopology hlc F U (-(m + 1 : ℤ))
-  have hdhom :
-      ⇑((tateComplex (F.residualRep U)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom
-        = ⇑(groupHomology.inhomogeneousChains.d (F.residualRep U) m).hom := by
-    rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
-    rfl
-  set eD : ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ flexCM F U) ≃+
-      ((Fin (m + 1) → (G ⧸ U.toSubgroup)) → flexCM F U) :=
-    Finsupp.addEquivFunOnFinite with hEDdef
-  set eC : ((Fin m → (G ⧸ U.toSubgroup)) →₀ flexCM F U) ≃+
-      ((Fin m → (G ⧸ U.toSubgroup)) → flexCM F U) :=
-    Finsupp.addEquivFunOnFinite with hECdef
-  have hDomEq : flexTermTopology hlc F U (-(m + 2 : ℤ))
-      = TopologicalSpace.induced eD Pi.topologicalSpace := rfl
-  have hCodEq : flexTermTopology hlc F U (-(m + 1 : ℤ))
-      = TopologicalSpace.induced eC Pi.topologicalSpace := rfl
-  refine Continuous.congr ?_ (fun x => (congrFun hdhom x).symm)
-  have hDomEval : ∀ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
-      @Continuous _ _ (flexTermTopology hlc F U (-(m + 2 : ℤ))) τM
-        (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ flexCM F U => x g) := by
-    intro g
-    have he : @Continuous _ _ (flexTermTopology hlc F U (-(m + 2 : ℤ)))
-        Pi.topologicalSpace (⇑eD) := by
-      rw [hDomEq]; exact continuous_induced_dom
-    exact (continuous_apply g).comp he
-  rw [hCodEq]
-  refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-  simp only [Function.comp_apply]
-  have hcoord : (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ flexCM F U =>
-        (eC ((groupHomology.inhomogeneousChains.d (F.residualRep U) m).hom x)) t)
-      = fun x => ∑ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
-          ((groupHomology.inhomogeneousChains.d (F.residualRep U) m).hom
-            (Finsupp.single g (x g))) t := by
-    funext x
-    change ((groupHomology.inhomogeneousChains.d (F.residualRep U) m).hom x) t = _
-    conv_lhs => rw [(Finsupp.univ_sum_single x).symm]
-    rw [map_sum, Finsupp.finsetSum_apply]
-  refine Continuous.congr ?_ (fun x => (congrFun hcoord x).symm)
-  refine continuous_finsetSum Finset.univ (fun g _ => ?_)
-  conv in ((groupHomology.inhomogeneousChains.d (F.residualRep U) m).hom _) =>
-    rw [groupHomology.inhomogeneousChains.d_single]
-  simp only [Finsupp.add_apply, Finsupp.single_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply]
-  refine Continuous.add ?_ ?_
-  · by_cases h : (fun i => g i.succ) = t
-    · simp only [ite_eq_left h]
-      exact (flexCoeffTopology_continuous_rho hlc F U (g 0)⁻¹).comp (hDomEval g)
-    · simp only [ite_eq_right h]; exact continuous_const
-  · refine continuous_finsetSum Finset.univ (fun j _ => ?_)
-    by_cases h : Fin.contractNth j (· * ·) g = t
-    · simp only [ite_eq_left h]
-      have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp (hDomEval g)
-      refine hz.congr (fun (x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ flexCM F U) => ?_)
-      simp only [Function.comp_apply]
-      exact (flex_neg_one_pow_smul_eq_zsmul F U _ (x g)).symm
-    · simp only [ite_eq_right h, smul_zero]; exact continuous_const
+      ⇑((tateComplex (F.residualRep U)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom :=
+  tateComplex.termTopology_continuous_chain_d
+    (flexCoeffTopology_isTopologicalAddGroup hlc F U)
+    (flexCoeffTopology_continuous_rho hlc F U) m
 
 /-- **Continuity of the norm-seam flexibility Tate differential** `d (-1) 0`,
 the Tate norm, mirroring `termTopology_continuous_tateNorm`. -/
 -- blueprint.tex cf:flexibility (Tate differentials continuous, i ≤ -2)
--- Long proof (≈42 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Yes: the Tate norm is a finite sum of continuous `ρ g`; the length
---   is the carrier/topology identification at the norm seam (`d (-1) 0`) on both sides.
--- * General lemma to extract, or a construction to fix?  None beyond
---   `flexCoeffTopology_continuous_rho`, already extracted; mirrors
---   `termTopology_continuous_tateNorm`.
--- * Strategy suboptimal or circular?  Neither.
 theorem flexTermTopology_continuous_tateNorm :
     @Continuous _ _ (flexTermTopology hlc F U (-1)) (flexTermTopology hlc F U 0)
-      ⇑((tateComplex (F.residualRep U)).d (-1) 0).hom := by
-  let : TopologicalSpace (flexCM F U) := flexCoeffTopology hlc F U
-  let : IsTopologicalAddGroup (flexCM F U) :=
-    flexCoeffTopology_isTopologicalAddGroup hlc F U
-  have hnorm : @Continuous _ _ (flexCoeffTopology hlc F U) (flexCoeffTopology hlc F U)
-      ⇑((F.residualRep U).ρ.norm) := by
-    have hval : ⇑((F.residualRep U).ρ.norm)
-        = fun x => ∑ h : G ⧸ U.toSubgroup, (F.residualRep U).ρ h x := by
-      funext x
-      change (∑ g : G ⧸ U.toSubgroup, (F.residualRep U).ρ g) x = _
-      rw [LinearMap.sum_apply]
-    rw [hval]
-    exact continuous_finsetSum Finset.univ
-      (fun h _ => flexCoeffTopology_continuous_rho hlc F U h)
-  let tD : TopologicalSpace ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ flexCM F U) :=
-    flexTermTopology hlc F U (-1)
-  rw [tateComplex_d_neg_one]
-  change Continuous ⇑((F.residualRep U).tateNorm.hom)
-  set e := (Finsupp.addEquivFunOnFinite :
-      ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ flexCM F U) ≃+
-        ((Fin 0 → (G ⧸ U.toSubgroup)) → flexCM F U)) with he
-  have hval : ∀ f : (Fin 0 → (G ⧸ U.toSubgroup)) →₀ flexCM F U,
-      ⇑((F.residualRep U).tateNorm.hom) f = fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
-        (F.residualRep U).ρ.norm (f default) := by
-    intro f
-    rw [Rep.tateNorm_eq]
-    funext y
-    simp only [ModuleCat.hom_ofHom, Finsupp.lsum_apply]
-    rw [Finsupp.sum_fintype _ _ (fun _ => map_zero _), Fintype.sum_unique, LinearMap.pi_apply]
-    exact congrArg _ (congrArg _ (Subsingleton.elim _ _))
-  have hψ : Continuous
-      (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → flexCM F U =>
-        fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) => (F.residualRep U).ρ.norm (F' default)) := by
-    apply continuous_pi
-    intro _
-    exact hnorm.comp (continuous_apply default)
-  refine (hψ.comp continuous_induced_dom).congr (fun f => ?_)
-  change (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → flexCM F U =>
-      fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) => (F.residualRep U).ρ.norm (F' default)) (⇑e f)
-    = ⇑((F.residualRep U).tateNorm.hom) f
-  rw [hval]
-  funext _
-  rfl
+      ⇑((tateComplex (F.residualRep U)).d (-1) 0).hom :=
+  tateComplex.termTopology_continuous_tateNorm
+    (flexCoeffTopology_isTopologicalAddGroup hlc F U)
+    (flexCoeffTopology_continuous_rho hlc F U)
 
 /-- **Continuity of every flexibility Tate-complex differential**
 (`cf:flexibility`, blueprint.tex ~7353). For all `i j : ℤ`, the differential
@@ -423,25 +254,10 @@ and `flexTermTopology_continuous_tateNorm`; off-relation differentials vanish. -
 -- blueprint.tex cf:flexibility (Tate differentials continuous, i ≤ -2)
 theorem flexTermTopology_continuous_d (i j : ℤ) :
     @Continuous _ _ (flexTermTopology hlc F U i) (flexTermTopology hlc F U j)
-      ⇑((tateComplex (F.residualRep U)).d i j).hom := by
-  by_cases hij : (ComplexShape.up ℤ).Rel i j
-  · rw [ComplexShape.up_Rel] at hij
-    subst hij
-    match i with
-    | (n : ℕ) =>
-        exact flexTermTopology_continuous_cochain_d hlc F U n
-    | Int.negSucc n =>
-        match n with
-        | 0 =>
-            rw [show (Int.negSucc 0) = (-1 : ℤ) from rfl,
-              show ((-1 : ℤ) + 1) = 0 from by ring]
-            exact flexTermTopology_continuous_tateNorm hlc F U
-        | Nat.succ m =>
-            rw [show (Int.negSucc (m + 1)) = (-(m + 2 : ℤ)) from rfl,
-              show (-(m + 2 : ℤ) + 1) = (-(m + 1 : ℤ)) from by ring]
-            exact flexTermTopology_continuous_chain_d hlc F U m
-  · rw [HomologicalComplex.shape _ i j hij, ModuleCat.hom_zero]
-    exact @continuous_const _ _ (flexTermTopology hlc F U i) (flexTermTopology hlc F U j) 0
+      ⇑((tateComplex (F.residualRep U)).d i j).hom :=
+  tateComplex.termTopology_continuous_d
+    (flexCoeffTopology_isTopologicalAddGroup hlc F U)
+    (flexCoeffTopology_continuous_rho hlc F U) i j
 
 end DifferentialContinuity
 

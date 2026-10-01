@@ -5,6 +5,7 @@ Authors: CFT contributors
 -/
 import CFT.ClassFormations.FlexibilityProduct
 import CFT.ClassFormations.GeneralDegreeNormImageFactor
+import CFT.ForMathlib.RepresentationTheory.Homological.TateCohomology.Topology
 
 /-!
 # Norm-image homology König system, part 2/4, sub-step 1/4: coefficient topology
@@ -166,19 +167,8 @@ Mirror of `flexTermTopology` (and `wholeLayerTermTopology`) with factor topology
 @[reducible] noncomputable def normImageTermTopology
     (hlc : IsLevelCompact A) {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) [Finite (G ⧸ U.toSubgroup)] :
-    ∀ j : ℤ, TopologicalSpace ((tateComplex (layerNormImageRep (A := A) hVU)).X j)
-  | (m : ℕ) =>
-      @Pi.topologicalSpace (Fin m → (G ⧸ U.toSubgroup))
-        (fun _ => ↥(layerNormImageRep (A := A) hVU))
-        (fun _ => normImageCoeffTopology hlc hVU)
-  | .negSucc m =>
-      TopologicalSpace.induced
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ ↥(layerNormImageRep (A := A) hVU)) ≃+
-            ((Fin m → (G ⧸ U.toSubgroup)) → ↥(layerNormImageRep (A := A) hVU)))
-        (@Pi.topologicalSpace (Fin m → (G ⧸ U.toSubgroup))
-          (fun _ => ↥(layerNormImageRep (A := A) hVU))
-          (fun _ => normImageCoeffTopology hlc hVU))
+    ∀ j : ℤ, TopologicalSpace ((tateComplex (layerNormImageRep (A := A) hVU)).X j) :=
+  tateComplex.termTopology _ (normImageCoeffTopology hlc hVU)
 
 /-- Each norm-image Tate term is compact for `normImageTermTopology`: a product
 of copies of the compact norm-image coefficient group (nonneg), or its
@@ -190,19 +180,8 @@ theorem normImageTermTopology_compactSpace [TotallyDisconnectedSpace G]
     (hlc : IsLevelCompact A) {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) [Finite (G ⧸ U.toSubgroup)]
     (j : ℤ) :
-    @CompactSpace _ (normImageTermTopology hlc hVU j) := by
-  let : TopologicalSpace ↥(layerNormImageRep (A := A) hVU) :=
-    normImageCoeffTopology hlc hVU
-  let : CompactSpace ↥(layerNormImageRep (A := A) hVU) :=
-    normImageCoeffTopology_compactSpace hlc hVU
-  match j with
-  | (m : ℕ) => exact Pi.compactSpace
-  | .negSucc m =>
-      let : TopologicalSpace
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ ↥(layerNormImageRep (A := A) hVU)) :=
-        normImageTermTopology hlc hVU (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.compactSpace
+    @CompactSpace _ (normImageTermTopology hlc hVU j) :=
+  tateComplex.termTopology_compactSpace _ _ (normImageCoeffTopology_compactSpace hlc hVU) j
 
 /-- Each norm-image Tate term is Hausdorff for `normImageTermTopology`. Mirror of
 `flexTermTopology_t2Space`. -/
@@ -211,19 +190,8 @@ theorem normImageTermTopology_t2Space
     (hlc : IsLevelCompact A) {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) [Finite (G ⧸ U.toSubgroup)]
     (j : ℤ) :
-    @T2Space _ (normImageTermTopology hlc hVU j) := by
-  let : TopologicalSpace ↥(layerNormImageRep (A := A) hVU) :=
-    normImageCoeffTopology hlc hVU
-  let : T2Space ↥(layerNormImageRep (A := A) hVU) :=
-    normImageCoeffTopology_t2Space hlc hVU
-  match j with
-  | (m : ℕ) => exact Pi.t2Space
-  | .negSucc m =>
-      let : TopologicalSpace
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ ↥(layerNormImageRep (A := A) hVU)) :=
-        normImageTermTopology hlc hVU (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.t2Space
+    @T2Space _ (normImageTermTopology hlc hVU j) :=
+  tateComplex.termTopology_t2Space _ _ (normImageCoeffTopology_t2Space hlc hVU) j
 
 /-- Each norm-image Tate term is a topological additive group for
 `normImageTermTopology`. Mirror of
@@ -233,21 +201,9 @@ theorem normImageTermTopology_isTopologicalAddGroup
     (hlc : IsLevelCompact A) {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) [Finite (G ⧸ U.toSubgroup)]
     (j : ℤ) :
-    @IsTopologicalAddGroup _ (normImageTermTopology hlc hVU j) _ := by
-  let : TopologicalSpace ↥(layerNormImageRep (A := A) hVU) :=
-    normImageCoeffTopology hlc hVU
-  let : IsTopologicalAddGroup ↥(layerNormImageRep (A := A) hVU) :=
-    normImageCoeffTopology_isTopologicalAddGroup hlc hVU
-  match j with
-  | (m : ℕ) => exact Pi.isTopologicalAddGroup
-  | .negSucc m =>
-      let : TopologicalSpace
-          ((tateComplex (layerNormImageRep (A := A) hVU)).X (Int.negSucc m)) :=
-        normImageTermTopology hlc hVU (Int.negSucc m)
-      exact Topology.IsInducing.isTopologicalAddGroup
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ ↥(layerNormImageRep (A := A) hVU)) ≃+
-            ((Fin m → (G ⧸ U.toSubgroup)) → ↥(layerNormImageRep (A := A) hVU))) ⟨rfl⟩
+    @IsTopologicalAddGroup _ (normImageTermTopology hlc hVU j) _ :=
+  tateComplex.termTopology_isTopologicalAddGroup _ _
+    (normImageCoeffTopology_isTopologicalAddGroup hlc hVU) j
 
 end TermTopology
 
@@ -288,10 +244,8 @@ omit [Finite (G ⧸ U.toSubgroup)] in
 `(-1 : ℤ) ^ n`-`zsmul`, so continuity can be taken from `continuous_zsmul`. -/
 private theorem normImage_neg_one_pow_smul_eq_zsmul (n : ℕ)
     (y : ↥(layerNormImageRep (A := A) hVU)) :
-    ((-1 : k) ^ n) • y = ((-1 : ℤ) ^ n) • y := by
-  rw [← Int.cast_smul_eq_zsmul k ((-1 : ℤ) ^ n) y]
-  push_cast
-  rfl
+    ((-1 : k) ^ n) • y = ((-1 : ℤ) ^ n) • y :=
+  tateComplex.neg_one_pow_smul_eq_zsmul _ n y
 
 /-- **Continuity of the nonnegative-degree norm-image Tate differential**
 (cochain coboundary), mirroring `wholeLayerTermTopology_continuous_cochain_d`. -/
@@ -300,183 +254,33 @@ private theorem normImage_neg_one_pow_smul_eq_zsmul (n : ℕ)
 theorem normImageTermTopology_continuous_cochain_d (n : ℕ) :
     @Continuous _ _ (normImageTermTopology hlc hVU (n : ℤ))
       (normImageTermTopology hlc hVU ((n : ℤ) + 1))
-      ⇑((tateComplex (layerNormImageRep (A := A) hVU)).d (n : ℤ) ((n : ℤ) + 1)).hom := by
-  let : TopologicalSpace ((↥(layerNormImageRep (A := A) hVU))) := normImageCoeffTopology hlc hVU
-  let : IsTopologicalAddGroup ((↥(layerNormImageRep (A := A) hVU))) :=
-    normImageCoeffTopology_isTopologicalAddGroup hlc hVU
-  rw [tateComplex_d_ofNat, groupCohomology.inhomogeneousCochains.d_def]
-  change @Continuous ((Fin n → (G ⧸ U.toSubgroup)) → (↥(layerNormImageRep (A := A) hVU)))
-      ((Fin (n + 1) → (G ⧸ U.toSubgroup)) → (↥(layerNormImageRep (A := A) hVU)))
-      Pi.topologicalSpace Pi.topologicalSpace
-      ⇑(inhomogeneousCochains.d (layerNormImageRep (A := A) hVU) n).hom
-  refine continuous_pi (fun g => ?_)
-  simp only [_root_.inhomogeneousCochains.d_hom_apply]
-  refine Continuous.add ?_ (continuous_finsetSum _ (fun j _ => ?_))
-  · exact (normImageCoeffTopology_continuous_rho hlc hVU (g 0)).comp (continuous_apply _)
-  · have hev : Continuous
-        (fun a : (Fin n → (G ⧸ U.toSubgroup)) → (↥(layerNormImageRep (A := A) hVU)) =>
-          a (Fin.contractNth j (· * ·) g)) := continuous_apply _
-    have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp hev
-    convert hz using 2 with a
-    simp only [Function.comp_apply]
-    exact normImage_neg_one_pow_smul_eq_zsmul hVU _ (a (Fin.contractNth j (· * ·) g))
+      ⇑((tateComplex (layerNormImageRep (A := A) hVU)).d (n : ℤ) ((n : ℤ) + 1)).hom :=
+  tateComplex.termTopology_continuous_cochain_d
+    (normImageCoeffTopology_isTopologicalAddGroup hlc hVU)
+    (normImageCoeffTopology_continuous_rho hlc hVU) n
 
--- Upstream seam: the `Finsupp.single`/`ite` coordinates of the chain boundary only match the
--- `Finsupp.addEquivFunOnFinite` model of `CochainComplex.ConnectData.X` at default transparency.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the strictly-negative-degree norm-image Tate differential**
 (chain boundary), mirroring `wholeLayerTermTopology_continuous_chain_d`. -/
 -- blueprint.tex cf:universal-norms-lc
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
--- Long proof (≈73 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Mostly bookkeeping: the topology `let`s pin the term topologies on
---   both spellings of the carriers (`tateComplex.X` vs the `Finsupp` model), then the chain
---   boundary is written coordinatewise and each summand is shown continuous.
--- * General lemma to extract, or a construction to fix?  Yes, across modules: this is the
---   fourth copy of one argument (`termTopology_`, `flexTermTopology_`,
---   `wholeTermTopology_continuous_chain_d`); all four are instances of "the inhomogeneous chain
---   boundary is continuous for the `Finsupp`-product topology of a coefficient with continuous
---   action".  That generic lemma spans three already-landed modules, so it is filed as task
---   `port-classformations-l13-2-1`; the module-local pieces
---   (`normImageCoeffTopology_continuous_rho`, the `zsmul` bridge) are extracted.
--- * Strategy suboptimal or circular?  Not circular (only earlier continuity lemmas are used).
 theorem normImageTermTopology_continuous_chain_d (m : ℕ) :
     @Continuous _ _ (normImageTermTopology hlc hVU (-(m + 2 : ℤ)))
       (normImageTermTopology hlc hVU (-(m + 1 : ℤ)))
-      ⇑((tateComplex (layerNormImageRep (A := A) hVU)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom := by
-  classical
-  let τM : TopologicalSpace ((↥(layerNormImageRep (A := A) hVU))) := normImageCoeffTopology hlc hVU
-  have : IsTopologicalAddGroup ((↥(layerNormImageRep (A := A) hVU))) :=
-    normImageCoeffTopology_isTopologicalAddGroup hlc hVU
-  let tDomX : TopologicalSpace
-      ((tateComplex (layerNormImageRep (A := A) hVU)).X (-(m + 2 : ℤ))) :=
-    normImageTermTopology hlc hVU (-(m + 2 : ℤ))
-  let tCodX : TopologicalSpace
-      ((tateComplex (layerNormImageRep (A := A) hVU)).X (-(m + 1 : ℤ))) :=
-    normImageTermTopology hlc hVU (-(m + 1 : ℤ))
-  let tDom : TopologicalSpace
-      ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(layerNormImageRep (A := A) hVU))) :=
-    normImageTermTopology hlc hVU (-(m + 2 : ℤ))
-  let tCod :
-      TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ (↥(layerNormImageRep (A := A) hVU))) :=
-    normImageTermTopology hlc hVU (-(m + 1 : ℤ))
-  have hdhom :
-      ⇑((tateComplex (layerNormImageRep (A := A) hVU)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom
-        = ⇑(groupHomology.inhomogeneousChains.d (layerNormImageRep (A := A) hVU) m).hom := by
-    rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
-    rfl
-  set eD : ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(layerNormImageRep (A := A) hVU))) ≃+
-      ((Fin (m + 1) → (G ⧸ U.toSubgroup)) → (↥(layerNormImageRep (A := A) hVU))) :=
-    Finsupp.addEquivFunOnFinite with hEDdef
-  set eC : ((Fin m → (G ⧸ U.toSubgroup)) →₀ (↥(layerNormImageRep (A := A) hVU))) ≃+
-      ((Fin m → (G ⧸ U.toSubgroup)) → (↥(layerNormImageRep (A := A) hVU))) :=
-    Finsupp.addEquivFunOnFinite with hECdef
-  have hDomEq : normImageTermTopology hlc hVU (-(m + 2 : ℤ))
-      = TopologicalSpace.induced eD Pi.topologicalSpace := rfl
-  have hCodEq : normImageTermTopology hlc hVU (-(m + 1 : ℤ))
-      = TopologicalSpace.induced eC Pi.topologicalSpace := rfl
-  refine Continuous.congr ?_ (fun x => (congrFun hdhom x).symm)
-  have hDomEval : ∀ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
-      @Continuous _ _ (normImageTermTopology hlc hVU (-(m + 2 : ℤ))) τM
-        (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(layerNormImageRep (A := A) hVU)) =>
-          x g) := by
-    intro g
-    have he : @Continuous _ _ (normImageTermTopology hlc hVU (-(m + 2 : ℤ)))
-        Pi.topologicalSpace (⇑eD) := by
-      rw [hDomEq]; exact continuous_induced_dom
-    exact (continuous_apply g).comp he
-  rw [hCodEq]
-  refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-  simp only [Function.comp_apply]
-  have hcoord :
-      (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(layerNormImageRep (A := A) hVU)) =>
-        (eC ((groupHomology.inhomogeneousChains.d (layerNormImageRep (A := A) hVU) m).hom x)) t)
-      = fun x => ∑ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
-          ((groupHomology.inhomogeneousChains.d (layerNormImageRep (A := A) hVU) m).hom
-            (Finsupp.single g (x g))) t := by
-    funext x
-    change ((groupHomology.inhomogeneousChains.d (layerNormImageRep (A := A) hVU) m).hom x) t = _
-    conv_lhs => rw [(Finsupp.univ_sum_single x).symm]
-    rw [map_sum, Finsupp.finsetSum_apply]
-  refine Continuous.congr ?_ (fun x => (congrFun hcoord x).symm)
-  refine continuous_finsetSum Finset.univ (fun g _ => ?_)
-  conv in ((groupHomology.inhomogeneousChains.d (layerNormImageRep (A := A) hVU) m).hom _) =>
-    rw [groupHomology.inhomogeneousChains.d_single]
-  simp only [Finsupp.add_apply, Finsupp.single_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply]
-  refine Continuous.add ?_ ?_
-  · by_cases h : (fun i => g i.succ) = t
-    · simp only [ite_eq_left h]
-      exact (normImageCoeffTopology_continuous_rho hlc hVU (g 0)⁻¹).comp (hDomEval g)
-    · simp only [ite_eq_right h]; exact continuous_const
-  · refine continuous_finsetSum Finset.univ (fun j _ => ?_)
-    by_cases h : Fin.contractNth j (· * ·) g = t
-    · simp only [ite_eq_left h]
-      have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp (hDomEval g)
-      refine hz.congr
-        (fun (x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(layerNormImageRep (A := A) hVU))) => ?_)
-      simp only [Function.comp_apply]
-      exact (normImage_neg_one_pow_smul_eq_zsmul hVU _ (x g)).symm
-    · simp only [ite_eq_right h, smul_zero]; exact continuous_const
+      ⇑((tateComplex (layerNormImageRep (A := A) hVU)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom :=
+  tateComplex.termTopology_continuous_chain_d
+    (normImageCoeffTopology_isTopologicalAddGroup hlc hVU)
+    (normImageCoeffTopology_continuous_rho hlc hVU) m
 
 /-- **Continuity of the norm-seam norm-image Tate differential** `d (-1) 0`,
 the Tate norm, mirroring `wholeLayerTermTopology_continuous_tateNorm`. -/
 -- blueprint.tex cf:universal-norms-lc
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
--- Long proof (≈45 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Yes: the Tate norm is a finite sum of continuous `ρ g`; the length
---   is the carrier/topology identification at the norm seam (`d (-1) 0`) on both sides.
--- * General lemma to extract, or a construction to fix?  The same cross-module generic lemma as
---   `normImageTermTopology_continuous_chain_d` (task `port-classformations-l13-2-1`); locally
---   nothing beyond `normImageCoeffTopology_continuous_rho`, already extracted.
--- * Strategy suboptimal or circular?  Neither; mirrors `flexTermTopology_continuous_tateNorm`.
 theorem normImageTermTopology_continuous_tateNorm :
     @Continuous _ _ (normImageTermTopology hlc hVU (-1)) (normImageTermTopology hlc hVU 0)
-      ⇑((tateComplex (layerNormImageRep (A := A) hVU)).d (-1) 0).hom := by
-  let : TopologicalSpace ((↥(layerNormImageRep (A := A) hVU))) := normImageCoeffTopology hlc hVU
-  let : IsTopologicalAddGroup ((↥(layerNormImageRep (A := A) hVU))) :=
-    normImageCoeffTopology_isTopologicalAddGroup hlc hVU
-  have hnorm : @Continuous _ _ (normImageCoeffTopology hlc hVU) (normImageCoeffTopology hlc hVU)
-      ⇑((layerNormImageRep (A := A) hVU).ρ.norm) := by
-    have hval : ⇑((layerNormImageRep (A := A) hVU).ρ.norm)
-        = fun x => ∑ h : G ⧸ U.toSubgroup, (layerNormImageRep (A := A) hVU).ρ h x := by
-      funext x
-      change (∑ g : G ⧸ U.toSubgroup, (layerNormImageRep (A := A) hVU).ρ g) x = _
-      rw [LinearMap.sum_apply]
-    rw [hval]
-    exact continuous_finsetSum Finset.univ
-      (fun h _ => normImageCoeffTopology_continuous_rho hlc hVU h)
-  let tD : TopologicalSpace ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ (↥(layerNormImageRep (A := A) hVU))) :=
-    normImageTermTopology hlc hVU (-1)
-  rw [tateComplex_d_neg_one]
-  change Continuous ⇑((layerNormImageRep (A := A) hVU).tateNorm.hom)
-  set e := (Finsupp.addEquivFunOnFinite :
-      ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ (↥(layerNormImageRep (A := A) hVU))) ≃+
-        ((Fin 0 → (G ⧸ U.toSubgroup)) → (↥(layerNormImageRep (A := A) hVU)))) with he
-  have hval : ∀ f : (Fin 0 → (G ⧸ U.toSubgroup)) →₀ (↥(layerNormImageRep (A := A) hVU)),
-      ⇑((layerNormImageRep (A := A) hVU).tateNorm.hom) f =
-        fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
-        (layerNormImageRep (A := A) hVU).ρ.norm (f default) := by
-    intro f
-    rw [Rep.tateNorm_eq]
-    funext y
-    simp only [ModuleCat.hom_ofHom, Finsupp.lsum_apply]
-    rw [Finsupp.sum_fintype _ _ (fun _ => map_zero _), Fintype.sum_unique, LinearMap.pi_apply]
-    exact congrArg _ (congrArg _ (Subsingleton.elim _ _))
-  have hψ : Continuous
-      (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → (↥(layerNormImageRep (A := A) hVU)) =>
-        fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
-          (layerNormImageRep (A := A) hVU).ρ.norm (F' default)) := by
-    apply continuous_pi
-    intro _
-    exact hnorm.comp (continuous_apply default)
-  refine (hψ.comp continuous_induced_dom).congr (fun f => ?_)
-  change (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → (↥(layerNormImageRep (A := A) hVU)) =>
-      fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
-        (layerNormImageRep (A := A) hVU).ρ.norm (F' default)) (⇑e f)
-    = ⇑((layerNormImageRep (A := A) hVU).tateNorm.hom) f
-  rw [hval]
-  funext _
-  rfl
+      ⇑((tateComplex (layerNormImageRep (A := A) hVU)).d (-1) 0).hom :=
+  tateComplex.termTopology_continuous_tateNorm
+    (normImageCoeffTopology_isTopologicalAddGroup hlc hVU)
+    (normImageCoeffTopology_continuous_rho hlc hVU)
 
 /-- **Continuity of every norm-image Tate-complex differential.** For all
 `i j : ℤ`, the differential `(tateComplex (layerNormImageRep hVU)).d i j` is
@@ -489,26 +293,10 @@ Mirror of `wholeLayerTermTopology_continuous_d`. -/
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
 theorem normImageTermTopology_continuous_d (i j : ℤ) :
     @Continuous _ _ (normImageTermTopology hlc hVU i) (normImageTermTopology hlc hVU j)
-      ⇑((tateComplex (layerNormImageRep (A := A) hVU)).d i j).hom := by
-  by_cases hij : (ComplexShape.up ℤ).Rel i j
-  · rw [ComplexShape.up_Rel] at hij
-    subst hij
-    match i with
-    | (n : ℕ) =>
-        exact normImageTermTopology_continuous_cochain_d hlc hVU n
-    | Int.negSucc n =>
-        match n with
-        | 0 =>
-            rw [show (Int.negSucc 0) = (-1 : ℤ) from rfl,
-              show ((-1 : ℤ) + 1) = 0 from by ring]
-            exact normImageTermTopology_continuous_tateNorm hlc hVU
-        | Nat.succ m =>
-            rw [show (Int.negSucc (m + 1)) = (-(m + 2 : ℤ)) from rfl,
-              show (-(m + 2 : ℤ) + 1) = (-(m + 1 : ℤ)) from by ring]
-            exact normImageTermTopology_continuous_chain_d hlc hVU m
-  · rw [HomologicalComplex.shape _ i j hij, ModuleCat.hom_zero]
-    exact @continuous_const _ _ (normImageTermTopology hlc hVU i)
-      (normImageTermTopology hlc hVU j) 0
+      ⇑((tateComplex (layerNormImageRep (A := A) hVU)).d i j).hom :=
+  tateComplex.termTopology_continuous_d
+    (normImageCoeffTopology_isTopologicalAddGroup hlc hVU)
+    (normImageCoeffTopology_continuous_rho hlc hVU) i j
 
 end DifferentialContinuity
 

@@ -7487,5 +7487,43 @@
   "note": "Heartbeat bump inherited from port-source (800000). Re-measured after extracting the two bridge legs (`restrictedNormCokerBridge_a'_conj` / `restrictedNormKerBridge_a'_conj`): fails at 200000 (`whnf`) and 400000 (`isDefEq` at `conv_lhs => rw [← tateδNegOne_seam hSEQ]`), passes at 800000. After the extraction seamcheck checks this row OK at `.implicit` (no seam; it was an uncaptured DEFAULT-FAIL row before). The module also compiles with `attribute [local irreducible]` on every `ours` constant of the former raw trace (tateZeroCokernelIso, kernelBridgeNegOne, SUdown, restrictedH0CoeffNormNorm{Coker,Ker}_changeOfGroupIso, restrictedNorm{Coker,Ker}ConjIso; the attribute bites: each constant's value is not defeq to it at default under the attribute, and is without it).",
   "task": "port-classformations-l16-4",
   "date": "2026-10-04"
+ },
+ "CFT.ClassFormations.WholeLayerHomologyCompact::backward.isDefEq.respectTransparency.types=false::wholeInfTransTateTerm_negSucc_single": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.map",
+   "tateComplexFunctor",
+   "Rep.homEquiv"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1; the CFT wrappers `wholeInfTransTateTerm`/`wholeTransitionLift*` are tagged `implicit_reducible`). The chain-generator computation reads the Tate term `(tateComplex _).X (Int.negSucc n)` as the chains term, which holds only by unfolding Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X` and `tateComplexFunctor`; without the flag the `rw`s fail to find their pattern."
+ },
+ "CFT.ClassFormations.WholeLayerHomologyCompact::backward.isDefEq.respectTransparency.types=false::wholeLayerLayer_continuous_transition_of_lift": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Equiv.toHomeomorphOfIsInducing"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1). The homology-model equivalences are typed at `(K.sc i).moduleCatLeftHomologyData.H` while the quotient topology lives on `ker ⧸ range` of `HomologicalComplex.shortComplexFunctor'`; the carriers agree only by unfolding those Mathlib definitions (same seam as `flexLayer_continuous_transition_of_lift`)."
+ },
+ "CFT.ClassFormations.WholeLayerHomologyCompact::backward.isDefEq.respectTransparency.types=false::wholeTransitionLift_cycles_le_two": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1; the six-factor `wholeTransitionLift*` wrappers are tagged `implicit_reducible`). `(K.sc i).g` is read as `K.d i (i+1)` through Mathlib's `HomologicalComplex.shortComplexFunctor'`; without the flag the factor-wise `rw`s fail to find their pattern."
+ },
+ "CFT.ClassFormations.WholeLayerHomologyCompact::backward.isDefEq.respectTransparency.types=false::wholeTransitionLift_desc": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1). The goal is restated in the raw `moduleCatHomologyIso` spelling of `wholeLayerHomologyEquiv` and the transition's four homology factors are typed at `tateCohomologyFunctor`/`homologyFunctor` objects; matching them needs Mathlib's `shortComplexFunctor'`/`moduleCatLeftHomologyData` unfolded (same seam as `flexTransitionLift_desc`)."
  }
 }

@@ -1604,6 +1604,102 @@ theorem tateNegCupCochain_cocycle_faceSum (B : Rep k G) (n q : ℕ)
   rw [eq_neg_iff_add_eq_zero, add_comm]
   exact h
 
+/-- Step 2 of `tateNegCup_xBlock_vanish`: for a fixed left-block drop `l`, reindex the `τ`-sum
+by the reversal bijection and separate the inserted coordinate
+(`CFT.Cup.sum_eq_sum_insertNth`, `Fin.insertNth_comp_rev`), reducing to the `insertNth`-sum of
+`x` over the inserted coordinate. -/
+private theorem tateNegCup_xBlock_reindex (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [DecidableEq G]
+    (n : ℕ) (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
+    (q : ℕ) (y : (Fin ((n + 1) + (q + 1)) → G) → B) (g' : Fin (q + 2) → G) (l : Fin (n + 1)) :
+    (∑ τ : Fin (n + 1) → G, φ.hom ((x : (Fin (n + 1) → G) → A) τ ⊗ₜ[k]
+        y (fun j => Fin.append (fun a => τ a.rev) g'
+          ((Fin.castAdd (q + 2) l).succAbove j))))
+      = ∑ c : Fin n → G, φ.hom ((∑ hh : G,
+          (x : (Fin (n + 1) → G) → A) (Fin.insertNth l.rev hh (fun i => c i.rev)))
+        ⊗ₜ[k] y (fun j => Fin.append c g'
+          (Fin.cast (by omega : (n + 1) + (q + 1) = n + (q + 2)) j)))  := by
+  classical
+  -- reversal bijection on basis tuples: `e σ = fun i => σ i.rev`
+  let e : (Fin (n + 1) → G) ≃ (Fin (n + 1) → G) :=
+    { toFun := fun σ i => σ i.rev
+      invFun := fun σ i => σ i.rev
+      left_inv := fun σ => by funext i; simp [Fin.rev_rev]
+      right_inv := fun σ => by funext i; simp [Fin.rev_rev] }
+  rw [← Equiv.sum_comp e (fun τ => φ.hom ((x : (Fin (n + 1) → G) → A) τ ⊗ₜ[k]
+      y (fun j => Fin.append (fun a => τ a.rev) g'
+        ((Fin.castAdd (q + 2) l).succAbove j))))]
+  rw [CFT.Cup.sum_eq_sum_insertNth n l]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun c _ => ?_)
+  -- per fixed base `c`: simplify each `hh`-summand, then pull `∑ hh` out of the tensor.
+  have hins : ∀ hh : G,
+      (fun τ : Fin (n + 1) → G => φ.hom ((x : (Fin (n + 1) → G) → A) τ ⊗ₜ[k]
+          y (fun j => Fin.append (fun a => τ a.rev) g'
+            ((Fin.castAdd (q + 2) l).succAbove j)))) (e (Fin.insertNth l hh c))
+        = φ.hom ((x : (Fin (n + 1) → G) → A) (Fin.insertNth l.rev hh (fun i => c i.rev))
+            ⊗ₜ[k] y (fun j => Fin.append c g'
+              (Fin.cast (by omega : (n + 1) + (q + 1) = n + (q + 2)) j))) := by
+    intro hh
+    have hx1 : (e (Fin.insertNth l hh c))
+        = Fin.insertNth (α := fun _ : Fin (n + 1) => G) l.rev hh (fun i : Fin n => c i.rev) := by
+      have hcr := Fin.insertNth_comp_rev l hh c
+      change (fun i : Fin (n + 1) => (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) i.rev)
+          = _
+      rw [show (fun i : Fin (n + 1) =>
+              (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) i.rev)
+            = (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) ∘ Fin.rev from rfl, hcr]
+      rfl
+    have hy1 : (fun a => (e (Fin.insertNth l hh c)) a.rev) = Fin.insertNth l hh c := by
+      funext a
+      change (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) a.rev.rev
+          = (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) a
+      rw [Fin.rev_rev]
+    have hz : (fun i => (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) (l.succAbove i))
+        = c := by
+      funext i; rw [Fin.insertNth_apply_succAbove]
+    change φ.hom ((x : (Fin (n + 1) → G) → A) (e (Fin.insertNth l hh c)) ⊗ₜ[k]
+        y (fun j => Fin.append (fun a => (e (Fin.insertNth l hh c)) a.rev) g'
+          ((Fin.castAdd (q + 2) l).succAbove j)))
+      = φ.hom ((x : (Fin (n + 1) → G) → A) (Fin.insertNth l.rev hh (fun i => c i.rev))
+          ⊗ₜ[k] y (fun j => Fin.append c g'
+            (Fin.cast (by omega : (n + 1) + (q + 1) = n + (q + 2)) j)))
+    rw [hy1, hx1, CFT.Cup.append_succAbove_castAdd (Fin.insertNth l hh c) g' l, hz]
+  refine (Finset.sum_congr rfl (fun hh _ => hins hh)).trans ?_
+  rw [← map_sum, ← TensorProduct.sum_tmul]
+
+/-- The complete-resolution cocycle identity `IsCompleteResolutionCocycle.insertNth_sum`
+read with the insertion index reversed (`l ↦ l.rev`, sign `(-1)^{l.rev} = (-1)^n (-1)^l`).
+(Final step of `tateNegCup_xBlock_vanish`.) -/
+private theorem insertNth_rev_alt_sum_eq_zero (A : Rep k G) [DecidableEq G] (n : ℕ) [NeZero n]
+    (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
+    (hx : CFT.Foundations.IsCompleteResolutionCocycle A n x) (c : Fin n → G) :
+    ∑ l : Fin (n + 1), (-1 : k) ^ (l : ℕ) • ∑ hh : G,
+      (x : (Fin (n + 1) → G) → A) (Fin.insertNth l.rev hh c) = 0 := by
+  -- reindex `l ↦ p` by reversal, then apply the complete-resolution cocycle identity.
+  rw [← Equiv.sum_comp Fin.revPerm (fun l : Fin (n + 1) => (-1 : k) ^ (l : ℕ) • ∑ hh : G,
+    (x : (Fin (n + 1) → G) → A) (Fin.insertNth l.rev hh c))]
+  have key := CFT.Foundations.IsCompleteResolutionCocycle.insertNth_sum A n x hx
+    c
+  rw [show (0 : A) = (-1 : k) ^ n • (∑ p : Fin (n + 1), ∑ hh : G,
+      (-1 : k) ^ (p : ℕ) • (x : (Fin (n + 1) → G) → A)
+        (Fin.insertNth p hh c)) from by rw [key, smul_zero]]
+  rw [Finset.smul_sum]
+  refine Finset.sum_congr rfl (fun p _ => ?_)
+  -- sign bookkeeping: `(-1)^↑(p.rev) = (-1)^n * (-1)^↑p`.
+  have hv : ((Fin.rev p : Fin (n + 1)) : ℕ) + (p : ℕ) = n := by
+    rw [Fin.val_rev]; have := p.isLt; omega
+  have hsign : (-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ)
+      = (-1 : k) ^ n * (-1 : k) ^ (p : ℕ) := by
+    have h2 : (-1 : k) ^ (p : ℕ) * (-1 : k) ^ (p : ℕ) = 1 := by
+      rw [← pow_add, ← two_mul, pow_mul]; simp
+    calc (-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ)
+        = (-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ) *
+            ((-1 : k) ^ (p : ℕ) * (-1 : k) ^ (p : ℕ)) := by rw [h2, mul_one]
+      _ = ((-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ) * (-1 : k) ^ (p : ℕ)) *
+            (-1 : k) ^ (p : ℕ) := by ring
+      _ = (-1 : k) ^ n * (-1 : k) ^ (p : ℕ) := by rw [← pow_add, hv]
+  rw [Fin.revPerm_apply, Fin.rev_rev, hsign, ← Finset.smul_sum, smul_smul]
+
 /-- **`x`-block vanishing for the homogeneous cocycle identity of the negative
 Tate cup** (blueprint `cup:tate-explicit`, Prop. 2.14, case `p ≤ -2`).
 
@@ -1629,12 +1725,6 @@ theorem tateNegCup_xBlock_vanish (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Decidab
           y (fun j => Fin.append (fun a => τ a.rev) g'
             ((Fin.castAdd (q + 2) l).succAbove j)))) = 0 := by
   classical
-  -- reversal bijection on basis tuples: `e σ = fun i => σ i.rev`
-  let e : (Fin (n + 1) → G) ≃ (Fin (n + 1) → G) :=
-    { toFun := fun σ i => σ i.rev
-      invFun := fun σ i => σ i.rev
-      left_inv := fun σ => by funext i; simp [Fin.rev_rev]
-      right_inv := fun σ => by funext i; simp [Fin.rev_rev] }
   -- (Step 1) pull the inner `l`-sum through the tensor and `φ`.
   have step1 : ∀ τ : Fin (n + 1) → G,
       φ.hom ((x : (Fin (n + 1) → G) → A) τ ⊗ₜ[k]
@@ -1649,58 +1739,8 @@ theorem tateNegCup_xBlock_vanish (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Decidab
     rw [TensorProduct.tmul_sum, map_sum]
     refine Finset.sum_congr rfl (fun l _ => ?_)
     rw [TensorProduct.tmul_smul, map_smul]
-  -- (Step 2, `hl`) for each `l`, reindex the `τ`-sum by `e` and separate the
-  -- inserted coordinate, reducing to the alternating `insertNth`-sum of `x`.
-  have hl : ∀ l : Fin (n + 1),
-      (∑ τ : Fin (n + 1) → G, φ.hom ((x : (Fin (n + 1) → G) → A) τ ⊗ₜ[k]
-          y (fun j => Fin.append (fun a => τ a.rev) g'
-            ((Fin.castAdd (q + 2) l).succAbove j))))
-        = ∑ c : Fin n → G, φ.hom ((∑ hh : G,
-            (x : (Fin (n + 1) → G) → A) (Fin.insertNth l.rev hh (fun i => c i.rev)))
-          ⊗ₜ[k] y (fun j => Fin.append c g'
-            (Fin.cast (by omega : (n + 1) + (q + 1) = n + (q + 2)) j))) := by
-    intro l
-    rw [← Equiv.sum_comp e (fun τ => φ.hom ((x : (Fin (n + 1) → G) → A) τ ⊗ₜ[k]
-        y (fun j => Fin.append (fun a => τ a.rev) g'
-          ((Fin.castAdd (q + 2) l).succAbove j))))]
-    rw [CFT.Cup.sum_eq_sum_insertNth n l]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun c _ => ?_)
-    -- per fixed base `c`: simplify each `hh`-summand, then pull `∑ hh` out of the tensor.
-    have hins : ∀ hh : G,
-        (fun τ : Fin (n + 1) → G => φ.hom ((x : (Fin (n + 1) → G) → A) τ ⊗ₜ[k]
-            y (fun j => Fin.append (fun a => τ a.rev) g'
-              ((Fin.castAdd (q + 2) l).succAbove j)))) (e (Fin.insertNth l hh c))
-          = φ.hom ((x : (Fin (n + 1) → G) → A) (Fin.insertNth l.rev hh (fun i => c i.rev))
-              ⊗ₜ[k] y (fun j => Fin.append c g'
-                (Fin.cast (by omega : (n + 1) + (q + 1) = n + (q + 2)) j))) := by
-      intro hh
-      have hx1 : (e (Fin.insertNth l hh c))
-          = Fin.insertNth (α := fun _ : Fin (n + 1) => G) l.rev hh (fun i : Fin n => c i.rev) := by
-        have hcr := Fin.insertNth_comp_rev l hh c
-        change (fun i : Fin (n + 1) => (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) i.rev)
-            = _
-        rw [show (fun i : Fin (n + 1) =>
-                (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) i.rev)
-              = (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) ∘ Fin.rev from rfl, hcr]
-        rfl
-      have hy1 : (fun a => (e (Fin.insertNth l hh c)) a.rev) = Fin.insertNth l hh c := by
-        funext a
-        change (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) a.rev.rev
-            = (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) a
-        rw [Fin.rev_rev]
-      have hz : (fun i => (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) (l.succAbove i))
-          = c := by
-        funext i; rw [Fin.insertNth_apply_succAbove]
-      change φ.hom ((x : (Fin (n + 1) → G) → A) (e (Fin.insertNth l hh c)) ⊗ₜ[k]
-          y (fun j => Fin.append (fun a => (e (Fin.insertNth l hh c)) a.rev) g'
-            ((Fin.castAdd (q + 2) l).succAbove j)))
-        = φ.hom ((x : (Fin (n + 1) → G) → A) (Fin.insertNth l.rev hh (fun i => c i.rev))
-            ⊗ₜ[k] y (fun j => Fin.append c g'
-              (Fin.cast (by omega : (n + 1) + (q + 1) = n + (q + 2)) j)))
-      rw [hy1, hx1, CFT.Cup.append_succAbove_castAdd (Fin.insertNth l hh c) g' l, hz]
-    refine (Finset.sum_congr rfl (fun hh _ => hins hh)).trans ?_
-    rw [← map_sum, ← TensorProduct.sum_tmul]
+  -- (Step 2) for each `l`, reindex the `τ`-sum and separate the inserted coordinate.
+  have hl := fun l : Fin (n + 1) => tateNegCup_xBlock_reindex A B C φ n x q y g' l
   -- (Step 3) assemble.
   refine (Finset.sum_congr rfl (fun τ _ => step1 τ)).trans ?_
   rw [Finset.sum_comm]
@@ -1724,33 +1764,8 @@ theorem tateNegCup_xBlock_vanish (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Decidab
     intro l; rw [← map_smul, TensorProduct.smul_tmul']
   refine (Finset.sum_congr rfl (fun l _ => hpull l)).trans ?_
   rw [← map_sum, ← TensorProduct.sum_tmul]
-  suffices hsuf : (∑ l : Fin (n + 1), (-1 : k) ^ (l : ℕ) • ∑ hh : G,
-      (x : (Fin (n + 1) → G) → A) (Fin.insertNth l.rev hh (fun i => c i.rev))) = 0 by
-    rw [hsuf, TensorProduct.zero_tmul, map_zero]
-  -- reindex `l ↦ p` by reversal, then apply the complete-resolution cocycle identity.
-  rw [← Equiv.sum_comp Fin.revPerm (fun l : Fin (n + 1) => (-1 : k) ^ (l : ℕ) • ∑ hh : G,
-    (x : (Fin (n + 1) → G) → A) (Fin.insertNth l.rev hh (fun i => c i.rev)))]
-  have key := CFT.Foundations.IsCompleteResolutionCocycle.insertNth_sum A n x hx
-    (fun i => c i.rev)
-  rw [show (0 : A) = (-1 : k) ^ n • (∑ p : Fin (n + 1), ∑ hh : G,
-      (-1 : k) ^ (p : ℕ) • (x : (Fin (n + 1) → G) → A)
-        (Fin.insertNth p hh (fun i => c i.rev))) from by rw [key, smul_zero]]
-  rw [Finset.smul_sum]
-  refine Finset.sum_congr rfl (fun p _ => ?_)
-  -- sign bookkeeping: `(-1)^↑(p.rev) = (-1)^n * (-1)^↑p`.
-  have hv : ((Fin.rev p : Fin (n + 1)) : ℕ) + (p : ℕ) = n := by
-    rw [Fin.val_rev]; have := p.isLt; omega
-  have hsign : (-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ)
-      = (-1 : k) ^ n * (-1 : k) ^ (p : ℕ) := by
-    have h2 : (-1 : k) ^ (p : ℕ) * (-1 : k) ^ (p : ℕ) = 1 := by
-      rw [← pow_add, ← two_mul, pow_mul]; simp
-    calc (-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ)
-        = (-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ) *
-            ((-1 : k) ^ (p : ℕ) * (-1 : k) ^ (p : ℕ)) := by rw [h2, mul_one]
-      _ = ((-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ) * (-1 : k) ^ (p : ℕ)) *
-            (-1 : k) ^ (p : ℕ) := by ring
-      _ = (-1 : k) ^ n * (-1 : k) ^ (p : ℕ) := by rw [← pow_add, hv]
-  rw [Fin.revPerm_apply, Fin.rev_rev, hsign, ← Finset.smul_sum, smul_smul]
+  rw [insertNth_rev_alt_sum_eq_zero A n x hx (fun i => c i.rev), TensorProduct.zero_tmul,
+    map_zero]
 
 /-- **Deliverable (ii), `p ≤ -2` branch: the explicit negative-degree cup cochain
 is a cocycle.**

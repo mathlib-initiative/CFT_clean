@@ -1048,6 +1048,13 @@ private lemma tateOne_eq_tateFundamentalClass :
     tateOne (G := G) = tateFundamentalClass (k := ℤ) (G := G) :=
   rfl
 
+/-- Blueprint `cyclic:periodicity` Step 1: the hom `1 ↦ χ₀ = δ²(1)` is the hom `1 ↦ 1` of
+`CFT.Cup.oneHom` followed by `δ²` (extracted from `cupWithChi_deltaSqClass`). -/
+private lemma chiHom_chi0 (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpowers σ) :
+    chiHom (chi0 σ hσ) = oneHom (k := ℤ) (G := G) ≫ deltaSq σ hσ := by
+  rw [oneHom, ← tateOne_eq_tateFundamentalClass]
+  exact ofHom_toSpanSingleton_comp (deltaSq σ hσ) tateOne
+
 /-- Blueprint `cyclic:periodicity` Step 1 (`cup:delta`, Tate form `cup:tate`
 (iii)/(iv)): the iterated connecting map `δ²` on `Ĥⁱ(G,A)` for arbitrary `A`
 (`deltaSqCoeff`) is *cup product with the class* `δ²(1) ∈ Ĥ²(𝟙_ (Rep ℤ G))`
@@ -1057,23 +1064,21 @@ the Tate cup product twice to the tensored four-term sequences
 `λ_ A`), reducing `χ₀ ∪ (-)` in bidegree `(2,i)` through the two connecting maps
 to the degree-`(0,i)` cup, closed by the degree-`0` identification. -/
 -- blueprint.tex cyclic:periodicity (Step 1); cup:tate (iii)/(iv), cup:delta
--- Length (~100 lines; PORT_STANDARD rule 7).  Necessary?  Mostly: it chains two first-slot
--- `δ`-compatibilities (`hL`, `hR`), two pairing-functorialities and the left unitor, and each
--- needs its object/degree spelling restated (`hbridge*`, `hL2`, `hR2`) before the `reassoc`
--- rewrites can fire.  Extracted: `tateCup_comp_pairing` (used twice), `eqToHom_tateMap_comm`,
--- `tateDelta_eqToHom_comm`, `eqToHom_comp_tateδ`, `eqToHom_comp_tateMap`.  Construction
--- problem?  Yes, the remaining length is spelling glue: `deltaSq` is stated on
--- `Rep.trivial ℤ G ℤ` while the cup product lives on `𝟙_ (Rep ℤ G)`, and the tensored
--- sequences' objects (`(S.map (tensorRight A)).Xᵢ`) differ from `Xᵢ ⊗ A` only by defeq, so the
--- `eqToHom` bridges (proved by `rfl`) and the three `erw`s carry that mismatch.  Restating
--- `deltaSq` over `𝟙_` is a statement change, out of scope for the port.  Strategy: direct,
--- not circular (no lemma here is proved from this theorem).
+-- Length (~50 lines; PORT_STANDARD rule 7).  Necessary?  Mostly: it chains two first-slot
+-- `δ`-compatibilities (`hL`, `hR`), two pairing-functorialities (`hfun2`, `hfun0`), the left
+-- unitor (`hlu`) and the degree coherence of `deltaSqCoeff`.  Extracted: `chiHom_chi0`,
+-- `tateCup_comp_pairing` (used twice), `eqToHom_comp_tateδ`, `eqToHom_comp_tateMap`.
+-- Construction problem?  No longer: `deltaSq` composes `δ 0 ≫ δ 1` across `(0 + 1 : ℤ) ≡ 1`
+-- and lands in degree `2 ≡ 1 + 1`, and the tensored sequences spell `(S.map (tensorRight A)).Xᵢ`
+-- for `Xᵢ ⊗ A`; all of these are `.implicit`-level defeqs (`with_implicit rfl` proves
+-- `(2 : ℤ) = 1 + 1`; the objects unfold through the tagged `sesLeft`/`sesRight`), so
+-- `rw (transparency := .implicit)` matches `hL`/`hR`/`hfun0` against the goal directly (plain
+-- `rw` matches at `.instances` and fails on `2` vs `1 + 1` and `𝟙_` vs `Rep.trivial ℤ G ℤ`).
+-- Strategy: direct, not circular (no lemma here is proved from this theorem).
 theorem cupWithChi_deltaSqClass (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpowers σ)
     (A : Rep ℤ G) (i : ℤ) :
     cupWithChi (chi0 σ hσ) A i = deltaSqCoeff σ A i hσ := by
-  have hchi : chiHom (chi0 σ hσ) = oneHom (k := ℤ) (G := G) ≫ deltaSq σ hσ := by
-    rw [oneHom, ← tateOne_eq_tateFundamentalClass]
-    exact ofHom_toSpanSingleton_comp (deltaSq σ hσ) tateOne
+  have hchi := chiHom_chi0 σ hσ
   have hfun2 : tateCup (𝟙_ (Rep ℤ G)) A A (λ_ A).hom 2 i
       = tateCup (𝟙_ (Rep ℤ G)) A (𝟙_ (Rep ℤ G) ⊗ A) (𝟙 (𝟙_ (Rep ℤ G) ⊗ A)) 2 i
         ≫ (tateCohomologyFunctor (2 + i)).map (λ_ A).hom := by
@@ -1100,79 +1105,24 @@ theorem cupWithChi_deltaSqClass (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpower
     (sesRight_shortExact (G := G)) (sesRightTensor_shortExact (G := G) A) A
     (𝟙 _) (𝟙 _) (𝟙 _) (by simp) (by simp) 0 i
   rw [MonoidalCategory.tensorHom_id] at hR
-  -- Restate hL/hR with the common `𝟙_`/`IG` object spelling (defeq) so the two
-  -- δ-moves glue syntactically at the shared middle term `IG = kernel ε`.  Two
-  -- degree/object `eqToHom` bridges are inserted at the `δ²` junctions so the
-  -- `reassoc` rewrites' motives typecheck (the objects agree only up to defeq).
-  have hbridge0 : tateCohomology (𝟙_ (Rep ℤ G)) 0
-      = tateCohomology ((sesRight (G := G)).X₃) 0 := rfl
-  have hbridge : tateCohomology ((sesRight (G := G)).X₁) (0 + 1)
-      = tateCohomology ((sesLeft σ).X₃) 1 := rfl
-  have hbridgeF : tateCohomology ((sesLeft σ).X₁) (1 + 1)
-      = tateCohomology (Rep.trivial ℤ G ℤ) 2 := rfl
-  have hbridgeL : tateCohomology ((sesLeft σ).X₃ ⊗ A) (1 + i)
-      = tateCohomology (((sesLeft σ).map (tensorRight A)).X₃) (1 + i) := rfl
-  have hbridgeR : tateCohomology (𝟙_ (Rep ℤ G) ⊗ A) (0 + i)
-      = tateCohomology (((sesRight (G := G)).map (tensorRight A)).X₃) (0 + i) := rfl
-  have hbridgeL2 : tateCohomology (((sesLeft σ).map (tensorRight A)).X₁) ((1 + i) + 1)
-      = tateCohomology (𝟙_ (Rep ℤ G) ⊗ A) (2 + i) := by
-    rw [show (1 + i) + 1 = 2 + i by ring]; rfl
-  have hbridgeR2 : tateCohomology (((sesRight (G := G)).map (tensorRight A)).X₁) ((0 + i) + 1)
-      = tateCohomology ((sesLeft σ).X₃ ⊗ A) (1 + i) := by
-    rw [show (0 + i) + 1 = 1 + i by ring]; rfl
-  have deltaSq_eq : deltaSq σ hσ
-      = eqToHom hbridge0 ≫ TateCohomology.δ (sesRight_shortExact (G := G)) 0 ≫ eqToHom hbridge ≫
-          TateCohomology.δ (sesLeft_shortExact σ hσ) 1 ≫ eqToHom hbridgeF := rfl
-  have hL2 : TateCohomology.δ (sesLeft_shortExact σ hσ) 1 ▷ tateCohomology A i ≫
-        eqToHom hbridgeF ▷ tateCohomology A i ≫
-        tateCup (𝟙_ (Rep ℤ G)) A (𝟙_ (Rep ℤ G) ⊗ A) (𝟙 (𝟙_ (Rep ℤ G) ⊗ A)) 2 i
-      = tateCup ((sesLeft σ).X₃) A ((sesLeft σ).X₃ ⊗ A) (𝟙 ((sesLeft σ).X₃ ⊗ A)) 1 i ≫
-          eqToHom hbridgeL ≫
-          TateCohomology.δ (sesLeftTensor_shortExact σ A hσ) (1 + i) ≫
-          eqToHom hbridgeL2 := by
-    rw [eqToHom_whiskerRight]; exact hL
-  have hR2 : eqToHom hbridge0 ▷ tateCohomology A i ≫
-        TateCohomology.δ (sesRight_shortExact (G := G)) 0 ▷ tateCohomology A i ≫
-        eqToHom hbridge ▷ tateCohomology A i ≫
-        tateCup ((sesLeft σ).X₃) A ((sesLeft σ).X₃ ⊗ A) (𝟙 ((sesLeft σ).X₃ ⊗ A)) 1 i
-      = tateCup (𝟙_ (Rep ℤ G)) A (𝟙_ (Rep ℤ G) ⊗ A) (𝟙 (𝟙_ (Rep ℤ G) ⊗ A)) 0 i ≫
-          eqToHom hbridgeR ≫
-          TateCohomology.δ (sesRightTensor_shortExact (G := G) A) (0 + i) ≫
-          eqToHom hbridgeR2 := by
-    rw [eqToHom_whiskerRight, eqToHom_whiskerRight]; exact hR
-  rw [cupWithChi, hchi, deltaSq_eq]
-  simp only [MonoidalCategory.comp_whiskerRight]
-  simp only [Category.assoc]
+  rw [cupWithChi, hchi, deltaSq, deltaSqCoeff]
+  simp only [MonoidalCategory.comp_whiskerRight, Category.assoc]
   rw [hfun2]
   simp only [Category.assoc]
-  rw [reassoc_of% hL2, reassoc_of% hR2, hfun0]
+  -- `.implicit` matching: the goal spells `𝟙_`/degree `2`/`1`, `hL`/`hR` spell
+  -- `(sesLeft σ).X₁`/`1 + 1`/`0 + 1` (defeq at `.implicit`, not at `.instances`).
+  rw (transparency := .implicit) [reassoc_of% hL]
+  rw (transparency := .implicit) [reassoc_of% hR]
+  rw (transparency := .implicit) [hfun0]
   simp only [Category.assoc]
   rw [reassoc_of% hlu]
-  rw [reassoc_of% (eqToHom_tateMap_comm (λ_ A).inv (show (i:ℤ) = 0 + i by rw [zero_add]))]
-  rw [show eqToHom (congrArg (tateCohomology (𝟙_ (Rep ℤ G) ⊗ A))
-          (show (i:ℤ) = 0 + i by rw [zero_add]))
-        = eqToHom (congrArg (tateCohomology
-          (((sesRight (G := G)).map (tensorRight A)).X₃)) (show (i:ℤ) = 0 + i by rw [zero_add]))
-      from rfl,
-    show eqToHom hbridgeR
-        = 𝟙 (tateCohomology (((sesRight (G := G)).map (tensorRight A)).X₃) (0 + i))
-      from rfl,
-    show eqToHom hbridgeL
-        = 𝟙 (tateCohomology (((sesLeft σ).map (tensorRight A)).X₃) (1 + i))
-      from rfl]
-  -- `erw`: `rw [Category.id_comp]` fails here (dashboard/tools/sweep_erw.py), the `𝟙` objects
-  -- are the `rfl`-bridged spellings above and match the lemma only up to defeq.
-  erw [Category.id_comp, Category.id_comp]
-  rw [deltaSqCoeff]
-  -- Pure `eqToHom`/degree coherence: slide each degree coercion past the two Tate
-  -- connecting maps and the two functor images of `λ_ A`.  `erw` (not `rw`/`simp`) is
-  -- required because the tensor objects `𝟙_ ⊗ A` / `(sesRight.map _).X₃` etc. agree
-  -- only up to the `ℤ`-`Semiring` instance diamond, which `rw`/`simp` matching (at
-  -- `instances` transparency) will not see through; `erw` unifies at higher transparency.
-  erw [reassoc_of% (tateDelta_eqToHom_comm (sesRightTensor_shortExact (G := G) A)
+  -- Pure `eqToHom`/degree coherence: slide each degree coercion past the functor image of
+  -- `(λ_ A).inv`, the two Tate connecting maps and the functor image of `(λ_ A).hom`.
+  rw [reassoc_of% (eqToHom_comp_tateMap (λ_ A).inv (show (i:ℤ) = 0 + i by rw [zero_add]))]
+  rw [reassoc_of% (eqToHom_comp_tateδ (sesRightTensor_shortExact (G := G) A)
     (show (i:ℤ) = 0 + i by rw [zero_add]))]
   simp only [eqToHom_trans_assoc]
-  erw [reassoc_of% (eqToHom_comp_tateδ (sesLeftTensor_shortExact σ A hσ)
+  rw [reassoc_of% (eqToHom_comp_tateδ (sesLeftTensor_shortExact σ A hσ)
     (show (i + 1:ℤ) = 1 + i by ring))]
   simp only [eqToHom_trans_assoc]
   rw [reassoc_of% (eqToHom_comp_tateMap (λ_ A).hom (show (i + 1 + 1:ℤ) = 2 + i by ring)),

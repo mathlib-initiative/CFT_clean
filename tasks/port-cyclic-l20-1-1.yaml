@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cyclic-l20-1-1
 title: "Restructure CFT.Cyclic.Periodicity cupWithChi_deltaSqClass: remove the rfl/eqToHom object bridges"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "The ~100-line proof of `CFT.Cyclic.cupWithChi_deltaSqClass` (CFT/Cyclic/Periodicity.lean) carries a seam that seamcheck cannot capture (DEFAULT-FAIL, whnf heartbeat timeout); bisection puts it in the `hbridge*`/`deltaSq_eq`/`hL2`/`hR2` block. Make the proof seam-free and shorter."
@@ -37,3 +37,10 @@ description: |
 notes: |
   Filed by port-cyclic-l20-1 (rule 7: a >100-line proof whose remaining length is a construction
   problem becomes a filed task). Not blocking: the module is gate-clean.
+
+  Closed 2026-10-01 by the round-2 revision of port-cyclic-l20-1 (same worktree): the bridge block is
+  gone (`rw (transparency := .implicit)` against the unfolded goal), no `erw` left, and seamcheck
+  reports `cupWithChi_deltaSqClass` OK; the residual Mathlib-only row sits on the extracted
+  `chiHom_chi0` (captured, default-ok, needs_ours []). Details in port-cyclic-l20-1 notes.
+
+  Lessons: none beyond port-cyclic-l20-1's block (this task was closed by its parent's revision).

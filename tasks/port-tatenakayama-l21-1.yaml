@@ -55,3 +55,38 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 21).
+
+  Done (sessions 2026-09-29 .. 2026-10-01): both modules ported, full build green.
+  - Retired names repointed: `tateδ`/`Foundations.tateδ` -> `TateCohomology.δ` (map row
+    `Foundations.tateδ` added, TechDebt.md Part III §C4), `tateCohomology` aliases -> Mathlib's.
+    File-level `attribute [local instance] Fintype.ofFinite` replaced by a named `local instance`
+    (TechDebt.md §21 idiom) in both modules.
+  - API lemmas added instead of unfolding (rfl-api): `isClassModule_iff`, `isFundamentalClass_iff`
+    (ClassModule); `phi0Descend_comp_mk`, `phi0Descend_apply_mk`, `phi0General_π`,
+    `dualityZDomIso_hom`, `dualityZPlainIso_hom` (Duality); `tateNegOneClass_eq`
+    (Foundations/TateConnectingReprNegSeam); `tateShiftUpStepIso'_inv`, `tateShiftDownStepIso'_hom`
+    (Foundations/DimensionShift).
+  - Tagged `@[implicit_reducible]` (transparent wrappers): evalPairing, homSES, phi0KerCompare,
+    phi0Pairing, phi0GeneralTransportedQZ, Φ₀, dualityPairingQZ, dualityAdjointQZ,
+    dualityShiftDomIso(Up) (Duality); qSESModule, qSES (Foundations/HMinusTwo);
+    dualShiftBridgeIso(Up) (Cup/TateDualShiftBridge). Verdicts under dashboard/definitions/.
+  - Declared + annotated: dualityShiftDomIso_hom_eq_tateδ_dualSC,
+    dualityShiftDomIsoUp_hom_eq_tateδ_dualSC (needs CFT.Foundations.shiftDownIter, verdict
+    `difficult`: `shiftDownIter X 1` vs `shiftDown X` in implicit object arguments; `--assume`
+    does not clear it). Removing it needs a p = 1 iso stated with shiftDown/shiftUp in
+    DimensionShift, used in the bodies of dualityShiftDomIso(Up) / dualShiftBridgeIso(Up).
+  - Long proofs: rule-6 comments on all 14 (> 40 lines); dualityAdjointQZ_shift_step (199 lines incl.
+    comments) and _up (~175) justified in writing (degree collars specific to the step; engine and
+    δ-bridges already extracted). A 'collared tensor interchange' lemma is the extraction candidate.
+
+  Lessons:
+  - Next time, replace `unfold D at h` by an `D_iff`/`D_eq` rfl-lemma and `rw`: for a non-recursive
+    def `unfold` is a delta step and seamcheck still reports `D` as load-bearing.
+  - Next time, when seamcheck names a tactic-built iso (`tateShiftUpStepIso'`) in a proof that never
+    mentions its body, look for a `have h : T := <term>` whose stated type differs from the term's
+    by that iso's unfolding (here `hcore`), and compose the API lemma in explicitly.
+  - Watch for `shiftDownIter X 1` / `shiftUpIter X 1` in the *types* of isos used at p = 1: the seam
+    lands in implicit object arguments and `--assume` (scripts/seamprobe.py, ~70 s per probe, far
+    cheaper than a full-module seamcheck at ~160 s) shows tagging does not help.
+  - Partially qualified retired names (`Foundations.tateδ` inside `namespace CFT`) need their own
+    retirement-map row; the bare and fully-qualified rows do not fire after a dot.

@@ -83,6 +83,7 @@ continuous-cochain connecting map `δ` of the short exact sequence
 identification `Hⁿ⁺¹_cont(G,A') ≅ tateProfinite A' (n+1)`.  No `sorry` and no
 `Classical.choice` appear in the map. -/
 -- blueprint.tex cf:tate-les-lc (ii) / profinite-cohom:tate-les (positive connecting map, general k)
+@[implicit_reducible]
 noncomputable def tateδPosGen (n : ℤ) (hn : 1 ≤ n) :
     tateProfinite A'' n ⟶ tateProfinite A' (n + 1) :=
   (tateProfiniteForgottenContIso A'' hA''.isDiscrete n hn).hom ≫

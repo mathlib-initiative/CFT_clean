@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerTateZeroCoeffMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "rfl API lemma `layerTateZeroCoeffMap_mk` first (used in `profiniteLayerTateZeroIso_coeff_naturality` and `tateProfiniteMap_zero_diag` instead of `change … ; rw [layerTateZeroCoeffMap, Submodule.mapQ_apply]`); that left `tateProfiniteZeroIsoQuot_naturality_zero` with needs_ours [layerTateZeroCoeffMap] (.lake/seams2.json), so then `@[implicit_reducible]` on the definition",
+   "outcome": "works: python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams3.json CFT.ClassFormations.TateProfiniteZeroIsoQuotNaturality -> hidden_needs_ours 0 (all 6 residual failures Mathlib-only: OrderDual, Submodule.mapQ/liftQ, Quotient)",
+   "evidence": ".lake/seams2.json then .lake/seams3.json (seamcheck on TateProfiniteZeroIsoQuotNaturality)"
+  }
+ ],
+ "reason": "transparent wrapper: `Submodule.mapQ _ _ (coeffInvariantsMapG A' A f) _` of a known map",
+ "task": "port-classformations-l09-2",
+ "date": "2026-10-01"
+}

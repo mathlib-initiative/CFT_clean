@@ -209,6 +209,7 @@ noncomputable def tateLESMapι (A' A : Rep k G) (i : A' ⟶ A) (n : ℤ) :
 quotient map `A →ʲ A''` of the left-exact sequence, reusing
 `CFT.ProfiniteCohomology.tateProfiniteMap` (`profinite-cohom-4-1-2`). -/
 -- blueprint.tex cf:tate-les-lc (the map `Θⁱ(G,A) → Θⁱ(G,A'')`)
+@[implicit_reducible]
 noncomputable def tateLESMapj (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) :
     tateProfinite A n ⟶ tateProfinite A'' n :=
   tateProfiniteMap A A'' j n

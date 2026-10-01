@@ -101,6 +101,9 @@ theorem tateZeroLimitSubEval_apply (U : (OpenNormalSubgroup G)ᵒᵈ)
 `tateProfiniteDiagram A 0` with cone point `ModuleCat.of k ↥(tateZeroLimitSub A)`:
 the leg at `V` is evaluation at `V` followed by the inverse of the per-layer Tate
 identification `profiniteLayerTateZeroIso`. -/
+-- Declared `implicit_reducible`: a transparent wrapper, a `Cone` literal whose `pt`/`π` are
+-- known terms (PORT_STANDARD.md §3 rule 3; same precedent as `tateProfiniteDiagram`).
+@[implicit_reducible]
 noncomputable def tateZeroLimitCone :
     Cone (tateProfiniteDiagram A 0 (le_refl (0 : ℤ))) where
   pt := ModuleCat.of k ↥(tateZeroLimitSub A)
@@ -136,6 +139,15 @@ noncomputable def tateZeroLimitCone :
         rw [(profiniteLayerTateZeroIso A U).hom_inv_id_apply] at h2
         rw [← hcoh]
         exact h2.symm }
+
+omit [TotallyDisconnectedSpace G] in
+/-- The leg of `tateZeroLimitCone` at `V`: evaluation at `V`, then the inverse of the
+per-layer identification `profiniteLayerTateZeroIso`. -/
+theorem tateZeroLimitCone_π_app (V : OpenNormalSubgroup G) :
+    (tateZeroLimitCone A).π.app V =
+      ModuleCat.ofHom (tateZeroLimitSubEval A (OrderDual.toDual V))
+        ≫ (profiniteLayerTateZeroIso A V).inv :=
+  rfl
 
 /-- Section thread from a cone `s`: transport each component through
 `profiniteLayerTateZeroIso`. -/
@@ -230,6 +242,9 @@ profinite Tate group `tateProfinite A 0` is the concrete `k`-module inverse limi
 `tateZeroLimitSub A = varprojlim_U (A^G/N_{G/U}A^U)`. -/
 -- blueprint.tex cf:universal-norms-lc
 -- blueprint.tex profinite-cohom:tate-profinite
+-- Declared `implicit_reducible`: a transparent wrapper, the iso composite
+-- `eqToIso _ ≪≫ limit.isoLimitCone _` (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def tateProfiniteZeroInvLimIso :
     tateProfinite A 0 ≅ ModuleCat.of k ↥(tateZeroLimitSub A) :=
   (eqToIso (tateProfinite_of_nonpos A 0 (le_refl (0 : ℤ)))).trans

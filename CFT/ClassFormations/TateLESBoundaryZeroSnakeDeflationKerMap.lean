@@ -197,7 +197,7 @@ to the kernels of the tying norms `normCoinvariantsToInvariants`.  This is the
 `k`-linear map through which the residual degree-`(-1)` deflation acts under the
 kerNorm presentation `tateCohomologyNegOneIsoKerNorm`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (iii) (residual deg-(-1) kernel leg)
-noncomputable def restrictedCoeffNormKerNorm :
+@[implicit_reducible] noncomputable def restrictedCoeffNormKerNorm :
     LinearMap.ker (normCoinvariantsToInvariants
         (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)).hom →ₗ[k]
       LinearMap.ker (normCoinvariantsToInvariants

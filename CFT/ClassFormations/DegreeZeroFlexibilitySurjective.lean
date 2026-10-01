@@ -61,6 +61,12 @@ This is the König compact-fibre argument: the fibre inverse system
 transitions) has a nonempty set of sections, and any section reindexes to a
 preimage of the target family `z`. -/
 -- blueprint.tex cf:universal-norms-lc (degree-0 residual-sub comparison onto)
+-- Length (~45 lines): necessary — the König step itself is one application of
+-- `nonempty_sections_of_compact_t2_cofiltered_system`; the rest reindexes a section of the
+-- `TopCat`-valued fibre system to the dual-indexed inverse limit (coherence + agreement with
+-- `z`). It is the degree-`0` twin of `tateNegOneDiag_surjective`; a common "sections of a fibre
+-- system give a preimage in the `AddInvLim`" lemma would need a shared fibre-system abstraction
+-- across the two degrees, which does not exist. The strategy is direct (not circular).
 theorem flexTateZeroDiag_surjective (hlc : IsLevelCompact A)
     (hcl : ∀ V : OpenNormalSubgroup G,
       @IsClosed _ (hlc.topology V.toOpenSubgroup) (SetLike.coe (F.sub V))) :

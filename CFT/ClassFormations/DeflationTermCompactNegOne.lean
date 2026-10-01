@@ -82,6 +82,11 @@ topologies** on the two norm kernels: the source inherits `flexFactorTopology
 hlc V` on `A^V`, the target inherits `flexFactorTopology (interLevelCompact A V
 hlc) (U/V)` (`= interCoeffTopology`) on `(A^V)^{U/V}`. -/
 -- blueprint.tex cf:universal-norms-lc (blueprint.tex 7268–7302), degree -1
+-- Length (~70 lines): the degree-`(-1)` twin of `wholeCoeffTopology_continuous_deflCoeff`
+-- with two extra peels (norm-kernel subtypes). The shared closed-embedding step was extracted as
+-- `IsLevelCompact.isEmbedding_sigmaMap_one`; the rest is instance registration of bundled
+-- topologies and the finite-sum rewrite. The strategy is direct (not circular); the seam on
+-- `interLevelCompact` is the construction point recorded in `dashboard/annotations.json`.
 theorem interTermTopology_continuous_coeffNormNormKer (hlc : IsLevelCompact A) :
     @Continuous _ _
       (TopologicalSpace.induced (Subtype.val) (flexFactorTopology hlc V))
@@ -98,7 +103,6 @@ theorem interTermTopology_continuous_coeffNormNormKer (hlc : IsLevelCompact A) :
   -- The relevant per-layer level-compact topologies.
   let tCoV : TopologicalSpace A' := flexFactorTopology hlc V
   let tP : TopologicalSpace (invSub A P) := hlc.topology P
-  have : CompactSpace (invSub A P) := hlc.compactSpace P
   have : T2Space A' := hlc.t2Space V.toOpenSubgroup
   have : IsTopologicalAddGroup A' := hlc.topologicalAddGroup V.toOpenSubgroup
   -- `V ⊆ P`, so the identity action `sigmaMap A 1` is the inclusion `A^P ↪ A^V`.
@@ -110,15 +114,8 @@ theorem interTermTopology_continuous_coeffNormNormKer (hlc : IsLevelCompact A) :
     exact one_mem _
   set incl : invSub A P →ₗ[k] invSub A V.toOpenSubgroup :=
     sigmaMap A (1 : G) hVP with hincl
-  have hinclcont : @Continuous _ _ tP tCoV incl :=
-    hlc.continuous_sigmaMap P V.toOpenSubgroup (1 : G) hVP
-  have hinclinj : Function.Injective incl := by
-    intro x y hxy
-    apply Subtype.ext
-    have h1 := congrArg Subtype.val hxy
-    simpa only [hincl, sigmaMap_apply, map_one, Module.End.one_apply] using h1
   have hemb : @Topology.IsEmbedding _ _ tP tCoV incl :=
-    (hinclcont.isClosedEmbedding hinclinj).isEmbedding
+    hlc.isEmbedding_sigmaMap_one P V.toOpenSubgroup hVP
   -- The conjugation hypothesis for the coset action maps `sigmaMap A (out τ)`.
   have hτ : ∀ τ : ↥(quotOfQuot V.toSubgroup U.toSubgroup), ∀ v : G,
       v ∈ V.toOpenSubgroup →

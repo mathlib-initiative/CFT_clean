@@ -329,6 +329,13 @@ degree-`0` content of `cf:universal-norms-lc` is right-exactness only at the
 segment deferred (finite-group Tate LES exactness applied to the concrete
 quotient models; cf. `tateConnectingLayerShortComplex_exact`). -/
 -- blueprint.tex cf:universal-norms-lc (degree-0 column, exactness `range φ_U = ker β`)
+-- Length (~75 lines): two inclusions; the easy one is 20 lines, the hard one (`ker β ⊆ range
+-- φ_U`) is an element-level diagram chase — lift the norm from `Q = A^U/A(U)` to `A^U`, correct
+-- by an element of `A(U)`, check `Γ`-invariance. Necessary at this level: the general lemma it
+-- instantiates is exactness of the finite-group Tate long exact sequence at `Ĥ⁰` on concrete
+-- quotient models, which neither Mathlib nor this repository provides in that form (the
+-- docstring records it as deferred). Not circular: it uses only `residualQuotRep_norm_mk` and
+-- the coercion API lemmas above.
 theorem residualToFullTateZero_range_eq_ker_beta (U : OpenNormalSubgroup G) :
     LinearMap.range (F.residualToFullTateZero U)
       = LinearMap.ker (F.residualToFullTateZeroBeta U) := by

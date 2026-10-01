@@ -1370,7 +1370,7 @@ Single source of truth for this identity (consumed by `CFT.TateNakayama.Duality`
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(b): evaluation pairing on a pure tensor
 lemma evalPairing_hom_tmul (A B : Rep k G) (f : A.V →ₗ[k] B.V) (a : A.V) :
     (evalPairing A B).hom ((f : ((Rep.ihom A).obj B).V) ⊗ₜ a) = f a := by
-  -- PORT (port-cup-l15-1): the source's `erw` is replaced by `rw` plus a terminal `rfl`; this
+  -- PORT (port-cup-l15-1): the source's extended rewrite became `rw` plus a terminal `rfl`; this
   -- relocates (does not remove) the default-transparency step: the `rfl` identifies `Rep.ihom`
   -- with `ihom` and the braiding/evaluation of `Rep` on a pure tensor, a Mathlib-only defeq
   -- (seamcheck: hidden, upstream-only trace).  The statement's `(f : ((Rep.ihom A).obj B).V)`

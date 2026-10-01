@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.negOneLimitSub",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "API lemma `mem_negOneLimitSub` (Iff.rfl, already present) and repointing `tateNegOneDiagLinear_surjective`",
+   "outcome": "insufficient for `tateNegOneDiagLinear_ker`: the port-source body of `tateNegOneDiagLinear` and the statement of `tateNegOneDiagLinear_val_apply` project `x.2.2 U` out of `x : negOneLimitSub A`, which only typechecks at `.implicit` if the carrier unfolds",
+   "evidence": "seamcheck CFT.ClassFormations.TateProfiniteNegOneIsoQuot: tateNegOneDiagLinear_ker needed negOneLimitSub"
+  },
+  {
+   "fix": "@[implicit_reducible] on the definition (same treatment as `negOneLimit`, whose carrier it repackages)",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the six l14-3 modules> CFT.ClassFormations.DeflationTermCompact -> hidden_needs_ours 0 (was 12 before the fixes)"
+  }
+ ],
+ "reason": "Submodule refinement whose carrier is literally `negOneLimit A` (itself tagged, see CFT.ClassFormations.negOneLimit verdict); statement-forced: port-source statements project out of membership, so the carrier must be visible at `.implicit`.",
+ "task": "port-classformations-l14-3",
+ "date": "2026-10-05"
+}

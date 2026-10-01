@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.quotOfQuotOpen",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "worked: `tateTransportCoeff_continuous_hom/_inv` (term-mode, statements mix `invSub _ (quotOfQuotOpen V U)` with `quotientToInvariants _ (quotOfQuot V U)`) and `transportCoeff_continuous_hom/_inv` pass at `.implicit`; DeflationTermCompact stays seam-free and the full build is green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the six l14-3 modules> CFT.ClassFormations.DeflationTermCompact -> hidden_needs_ours 0 (was 12 before the fixes)"
+  }
+ ],
+ "reason": "Transparent wrapper: an `OpenSubgroup` relabel of `quotOfQuot V U` (`toSubgroup := quotOfQuot V U`, openness from discreteness). No API lemma can fix the term-mode type mismatch in the port-source statements; unfolding the relabel is the intended behaviour.",
+ "task": "port-classformations-l14-3",
+ "date": "2026-10-05"
+}

@@ -238,6 +238,10 @@ theorem interLevelCompact_topology (hlc : IsLevelCompact A)
 /-- The distinguished open subgroup `quotOfQuot V U = U/V ⊆ G ⧸ V`, packaged as an
 `OpenSubgroup` (every subgroup of the finite discrete quotient is open). -/
 -- blueprint.tex cf:universal-norms-lc — the layer subgroup `U/V ⊆ G/V`
+-- Tagged: an `OpenSubgroup` relabel of `quotOfQuot V U`; consumers (`TransportTermContinuity`)
+-- state continuity on `invSub _ (quotOfQuotOpen V U)` and use it at
+-- `quotientToInvariants _ (quotOfQuot V U)`, which agree at `.implicit` only if this unfolds.
+@[implicit_reducible]
 def quotOfQuotOpen : OpenSubgroup (G ⧸ V.toSubgroup) where
   toSubgroup := quotOfQuot V.toSubgroup U.toSubgroup
   isOpen' := isOpen_discrete _

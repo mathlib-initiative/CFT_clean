@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.exactNegOneFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new API lemma `mem_exactNegOneFibreSet` (Iff.rfl); `exactNegOneFibreMap_mem`, `exactNegOneFibreSet_isClosed`, `exactNegOneFibreSet_isClosed_weakImage` use `rw [mem_exactNegOneFibreSet]` instead of `simp only [exactNegOneFibreSet, Set.mem_setOf_eq]`",
+   "outcome": "worked: remaining set is convention (`OrderDual.toDual`, `OrderDual.ofDual`, `Equiv.refl`, `Set.singleton`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the six l14-3 modules> CFT.ClassFormations.DeflationTermCompact -> hidden_needs_ours 0 (was 12 before the fixes)"
+  }
+ ],
+ "reason": "A set-builder `Set` definition; its membership lemma is the Mathlib idiom for the unfolding point.",
+ "task": "port-classformations-l14-3",
+ "date": "2026-10-05"
+}

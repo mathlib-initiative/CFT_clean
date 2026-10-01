@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unLayerNorm",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`unLayerNorm_range_le_normImage_comap`: `rw [unLayerNorm_coe]` before the closing `rfl`",
+   "outcome": "worked: remaining load-bearing set is Mathlib convention (`LinearMap.range`, `Submodule.subtype`, `Set.range`, `Submodule.copy`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the six l14-3 modules> CFT.ClassFormations.DeflationTermCompact -> hidden_needs_ours 0 (was 12 before the fixes)"
+  }
+ ],
+ "reason": "A `codRestrict` composite; its rfl lemma `unLayerNorm_coe` is the intended unfolding point.",
+ "task": "port-classformations-l14-3",
+ "date": "2026-10-05"
+}

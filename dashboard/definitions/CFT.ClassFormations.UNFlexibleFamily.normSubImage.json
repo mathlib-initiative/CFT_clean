@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNFlexibleFamily.normSubImage",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`normSubImage_mono` rewrites with the equation lemma (`rw [normSubImage] at hx; rw [normSubImage]`) instead of `simp only [normSubImage, …]` — the same fix as the CFT.ClassFormations.FlexibleFamily.normSubImage verdict",
+   "outcome": "worked: remaining set is convention (`Submodule.map`, `Set.image`, `Submodule.subtype`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the six l14-3 modules> CFT.ClassFormations.DeflationTermCompact -> hidden_needs_ours 0 (was 12 before the fixes)"
+  }
+ ],
+ "reason": "Faithful copy of `FlexibleFamily.normSubImage` (double `Submodule.map`); its equation lemma is the intended unfolding point.",
+ "task": "port-classformations-l14-3",
+ "date": "2026-10-05"
+}

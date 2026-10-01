@@ -871,6 +871,18 @@ section ShiftLeftUpStep
 -- `[local reducible] shiftUp shiftUpShortComplex` toggle and heartbeat override are gone
 -- (both definitions are `implicit_reducible` upstream).
 
+open CFT.Foundations in
+/-- The first-slot connecting map `E = (tateδ (shiftUpSES A) p ⊗ 𝟙) ⊗ 𝟙` of the two
+first-slot shift-up steps is an isomorphism (the middle term `Ind_G A` of the whole-group
+shift SES is Tate-acyclic). Extracted from `tateCup_assoc_shiftUp_step_mp` / `_mpr`
+(port-cup-l17-1). -/
+theorem isIso_tateδ_shiftUp_tensorHom (A B C : Rep k G) (p q r : ℤ) :
+    IsIso ((TateCohomology.δ (shiftUpShortComplex_shortExact A) p ⊗ₘ
+      𝟙 (tateCohomology B q)) ⊗ₘ 𝟙 (tateCohomology C r)) := by
+  have := isIso_tateδ_of_acyclic_middle (shiftUpShortComplex_shortExact A)
+    (fun n => isZero_tateCohomology_ind_full A n) p
+  infer_instance
+
 /- **First-slot dimension-shift step (shiftUp), for associativity** (blueprint
 `cup:tate` associativity clause, dimension-shifting propagation in slot `A`). The
 associativity identity in bidegree `(p + 1, q, r)` for `A` is equivalent to the
@@ -894,36 +906,14 @@ theorem tateCup_assoc_shiftUp_step_mp (A B C : Rep k G) (p q r : ℤ) :
     IsTateCupAssoc (k:=k) (G:=G) A B C (p + 1) q r →
       IsTateCupAssoc (k:=k) (G:=G) (CFT.Foundations.shiftUp A) B C p q r := by
   intro _h
-  -- The first-slot Tate connecting map of the whole-group shift SES
-  -- `0 → A → Ind_G A → shiftUp A → 0` at degree `p` is the isomorphism
-  -- `Ĥ^p(shiftUp A) ≅ Ĥ^{p+1}(A)` (middle term `Ind_G A` Tate-acyclic).
-  have hSA := CFT.Foundations.shiftUpShortComplex_shortExact A
-  have hδA : IsIso (TateCohomology.δ hSA p) :=
-    isIso_tateδ_of_acyclic_middle hSA
-      (fun n => CFT.Foundations.isZero_tateCohomology_ind_full A n) p
-  -- `E_inner = tateδ hSA p ⊗ 𝟙_{Ĥ^q B}` and `E = E_inner ⊗ 𝟙_{Ĥ^r C}` are isos
-  -- `(Ĥ^p(shiftUp A) ⊗ Ĥ^q B) ⊗ Ĥ^r C → (Ĥ^{p+1}A ⊗ Ĥ^q B) ⊗ Ĥ^r C`; the goal
-  -- `shiftUp A` domain equals the codomain of `inv E`, and `inv E`'s domain is the
-  -- `(p+1, A)` hypothesis domain, so cancelling `inv E` as an epi reduces to the
-  -- `(p+1, q, r)` equation.
-  have hEin : IsIso (MonoidalCategory.tensorHom (TateCohomology.δ hSA p)
-      (𝟙 (tateCohomology B q))) := by
-    rw [show MonoidalCategory.tensorHom (TateCohomology.δ hSA p)
-          (𝟙 (tateCohomology B q))
-        = (MonoidalCategory.tensorIso (asIso (TateCohomology.δ hSA p))
-            (Iso.refl (tateCohomology B q))).hom from by
-      rw [MonoidalCategory.tensorIso_hom, asIso_hom, Iso.refl_hom]]
-    infer_instance
-  have hE : IsIso (MonoidalCategory.tensorHom
-      (MonoidalCategory.tensorHom (TateCohomology.δ hSA p)
-        (𝟙 (tateCohomology B q)))
-      (𝟙 (tateCohomology C r))) := by
-    rw [MonoidalCategory.tensorHom_id]; infer_instance
+  -- `E = (tateδ (shiftUpSES A) p ⊗ 𝟙) ⊗ 𝟙` is an iso (`isIso_tateδ_shiftUp_tensorHom`); the
+  -- goal's `shiftUp A` domain is the codomain of `inv E`, whose domain is the `(p+1, A)`
+  -- hypothesis domain, so cancelling `inv E` as an epi reduces to the `(p+1, q, r)` equation.
+  have hE := isIso_tateδ_shiftUp_tensorHom A B C p q r
   rw [isTateCupAssoc_iff]
-  refine (cancel_epi (inv (MonoidalCategory.tensorHom
-      (MonoidalCategory.tensorHom (TateCohomology.δ hSA p)
-        (𝟙 (tateCohomology B q)))
-      (𝟙 (tateCohomology C r))))).1 ?_
+  refine (cancel_epi (inv ((TateCohomology.δ
+      (CFT.Foundations.shiftUpShortComplex_shortExact A) p ⊗ₘ
+      𝟙 (tateCohomology B q)) ⊗ₘ 𝟙 (tateCohomology C r)))).1 ?_
   -- Assemble `S_L = S_R` from M1
   -- (`E ≫ LHS_A^{p+1} = S_L`, `tateCup_shift_left_up_lhs`), `_h`
   -- (`LHS_A^{p+1} = RHS_A^{p+1}`) and M2 (`E ≫ RHS_A^{p+1} = S_R`,
@@ -975,35 +965,10 @@ theorem tateCup_assoc_shiftUp_step_mpr (A B C : Rep k G) (p q r : ℤ) :
     IsTateCupAssoc (k:=k) (G:=G) (CFT.Foundations.shiftUp A) B C p q r →
       IsTateCupAssoc (k:=k) (G:=G) A B C (p + 1) q r := by
   intro _h
-  -- The first-slot Tate connecting map of the whole-group shift SES
-  -- `0 → A → Ind_G A → shiftUp A → 0` at degree `p` is the isomorphism
-  -- `Ĥ^p(shiftUp A) ≅ Ĥ^{p+1}(A)` (middle term `Ind_G A` Tate-acyclic).
-  -- We use the LITERAL `shiftUpShortComplex_shortExact A` for the connecting map
-  -- (not a local `have hSA := …`) so that `E` matches the transport helpers
-  -- `tateCup_shift_left_up_lhs` / `isTateCupAssoc_shift_left_up_rhs` verbatim —
-  -- cf. the `isTateCupAssoc_shift_mid_up` note.
-  have hδA : IsIso (TateCohomology.δ
-      (CFT.Foundations.shiftUpShortComplex_shortExact A) p) :=
-    isIso_tateδ_of_acyclic_middle (CFT.Foundations.shiftUpShortComplex_shortExact A)
-      (fun n => CFT.Foundations.isZero_tateCohomology_ind_full A n) p
-  -- `E_inner = tateδ p ⊗ 𝟙_{Ĥ^q B}` and `E = E_inner ⊗ 𝟙_{Ĥ^r C}` are isos.
-  have hEin : IsIso (MonoidalCategory.tensorHom
-      (TateCohomology.δ (CFT.Foundations.shiftUpShortComplex_shortExact A) p)
-      (𝟙 (tateCohomology B q))) := by
-    rw [show MonoidalCategory.tensorHom
-          (TateCohomology.δ (CFT.Foundations.shiftUpShortComplex_shortExact A) p)
-          (𝟙 (tateCohomology B q))
-        = (MonoidalCategory.tensorIso
-            (asIso (TateCohomology.δ (CFT.Foundations.shiftUpShortComplex_shortExact A) p))
-            (Iso.refl (tateCohomology B q))).hom from by
-      rw [MonoidalCategory.tensorIso_hom, asIso_hom, Iso.refl_hom]]
-    infer_instance
-  have hE : IsIso (MonoidalCategory.tensorHom
-      (MonoidalCategory.tensorHom
-        (TateCohomology.δ (CFT.Foundations.shiftUpShortComplex_shortExact A) p)
-        (𝟙 (tateCohomology B q)))
-      (𝟙 (tateCohomology C r))) := by
-    rw [MonoidalCategory.tensorHom_id]; infer_instance
+  -- The LITERAL `shiftUpShortComplex_shortExact A` is used for the connecting map so that
+  -- `E` matches the transport helpers `tateCup_shift_left_up_lhs` /
+  -- `isTateCupAssoc_shift_left_up_rhs` verbatim.
+  have hE := isIso_tateδ_shiftUp_tensorHom A B C p q r
   -- The first-slot connecting iso `E : (Ĥ^p(shiftUp A) ⊗ Ĥ^q B) ⊗ Ĥ^r C
   -- ≅ (Ĥ^{p+1}A ⊗ Ĥ^q B) ⊗ Ĥ^r C` is the domain map of the `(p+1,q,r)` equation,
   -- so cancelling it as an epi reduces the goal to `E ≫ LHS = E ≫ RHS`, an equation

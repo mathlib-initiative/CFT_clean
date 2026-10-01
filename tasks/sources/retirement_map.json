@@ -973,6 +973,13 @@
   "techdebt": "TechDebt.md Part III §C4 table (alias sweep 2026-08-18, commit 79319596f `Delete every literal Mathlib duplication; use the upstream names`: `fixedRep` -> `Rep.quotientToInvariants`, 433 sites); retired in this repository when `CFT/ProfiniteCohomology/FiniteLayers.lean` was cleaned: the thin `abbrev fixedRep A U := A.quotientToInvariants U` was deleted and every use spelled `Rep.quotientToInvariants A U` (see the landed FiniteLayers.lean, `git diff port-source -- CFT/ProfiniteCohomology/FiniteLayers.lean`; same alias-over-Mathlib policy as TechDebt.md Part I §7 / Part III §C3-§C4). Pure rename: `fixedRep X U` and `Rep.quotientToInvariants X U` are the same term. Entry added independently by tasks port-profinitecohomology-l01-3 (HomologyMackeyDeflationBase), port-profinitecohomology-l01-5 and port-classformations-l01-1 (AxiomsSubstrate, DeflationChainsTerm); counts are the union."
  },
  {
+  "removed": "CFT.ProfiniteCohomology.fixedRep",
+  "files": 1,
+  "sites": 2,
+  "replacement": "Rep.quotientToInvariants",
+  "techdebt": "TechDebt.md Part III \u00a7C4 table (alias sweep 2026-08-18, commit 79319596f): `fixedRep` -> `Rep.quotientToInvariants`, the same retirement as the bare `fixedRep` row above (the thin `abbrev fixedRep A U := A.quotientToInvariants U` deleted when CFT/ProfiniteCohomology/FiniteLayers.lean was cleaned). Fully qualified spelling: sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `CFT.Foundations.tateCohomology` / `CFT.Foundations.tateδ` rows). Same term, no statement change. Added by task port-profinitecup-l16-1 for the 2 statement sites of `tateCup_layerUniversalNorms_delta_both_eval_pushC` in CFT/ProfiniteCup/LayerDualColumn.lean."
+ },
+ {
   "removed": "CFT.Foundations.cohomology",
   "files": 1,
   "sites": 4,

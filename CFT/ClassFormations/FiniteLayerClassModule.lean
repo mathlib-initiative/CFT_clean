@@ -81,6 +81,10 @@ noncomputable def layerSubgroup (U U' : OpenSubgroup G) [(U : Subgroup G).Normal
     Subgroup (G ⧸ (U : Subgroup G)) :=
   (U' : Subgroup G).map (QuotientGroup.mk' (U : Subgroup G))
 
+-- Transparent wrapper (the image `Subgroup.map (mk' U) U'`): tagged so consumers see
+-- through it without a defeq marker (port standard rule 2).
+attribute [implicit_reducible] layerSubgroup
+
 /-- **Tate-vs-ordinary identification in degree 1** (positive range).  For an open
 `U' ⊇ U` with `U ◁ G` (and `G/U` finite), the Tate cohomology of the
 `G/U`-subgroup `U'/U` with coefficients in `C^U = Rep.quotientToInvariants A U`, in degree `1`,
@@ -154,10 +158,10 @@ theorem addOrderOf_cyclicGen {n : ℕ} (hn : n ≠ 0) : addOrderOf (cyclicGen n)
   · change n • qmod (1 / (n : ℚ)) = 0
     rw [qmod, ← map_nsmul, nsmul_eq_mul]
     have : (n : ℚ) * (1 / (n : ℚ)) = 1 := by field_simp
-    rw [this]
+    rw [this, qmodHom, QuotientAddGroup.mk'_apply]
     exact (QuotientAddGroup.eq_zero_iff _).mpr (AddSubgroup.mem_zmultiples _)
   · intro m hmn hm0 hzero
-    simp only [cyclicGen, qmod, qmodHom] at hzero
+    rw [cyclicGen, qmod, qmodHom] at hzero
     rw [← map_nsmul, nsmul_eq_mul, QuotientAddGroup.mk'_apply,
       QuotientAddGroup.eq_zero_iff, AddSubgroup.mem_zmultiples_iff] at hzero
     obtain ⟨z, hz⟩ := hzero

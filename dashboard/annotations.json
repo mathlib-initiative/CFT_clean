@@ -13,6 +13,15 @@
   ],
   "note": "Same mechanism as `iInf_tateProfiniteTransition_range_le_inclusion` in this module: `TateCohomology.isoGroupHomology` components are typed at `(groupHomology.functor k _ n).obj X`; `simpa [ModuleCat.hom_comp]` on the naturality square needs that object to be `groupHomology X n` at instance transparency. Without the flag: `Type mismatch: After simplification` at the three `simpa ... using h2` steps (task port-classformations-l12-1)."
  },
+ "CFT.ClassFormations.GeneralDegreeNormKernelDescent::backward.isDefEq.respectTransparency.types=false::layerUniversalNormsTransitionHomology_toNormImage_vanish": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor",
+   "groupHomology.functor",
+   "Representation.Coinvariants.map"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l22-1; the CFT definitions `restrictedCoeffNormLE`/`restrictedCoeffNormPre` it named before were removed by routing the vector step through the API lemma `restrictedCoeffNormLE_coe`). The marker is a proof-internal `set_option backward.isDefEq.respectTransparency.types false in` on the single `rw [← groupHomology.map_comp ×3]` that fuses the tails after `restrictedDeflationHomologyLE`/`groupHomology.functor_map` are unfolded: without it the rewrite fails (`Did not find an occurrence of the pattern`), because the coinvariants-functor and `groupHomology.functor` spellings of the intermediate objects agree only after unfolding Mathlib's definitions. port-source carried the same knob at declaration level."
+ },
  "CFT.ClassFormations.IhomDimShiftDeflationDelta::backward.isDefEq.respectTransparency=false::genuineDeflationTransport_tateδ_naturality": {
   "cause": "upstream",
   "needs": [

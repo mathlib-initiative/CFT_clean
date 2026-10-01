@@ -123,16 +123,17 @@ theorem layerNormLimitMapLinear_coe (A B : Rep k G) (f : A ⟶ B) (x : layerNorm
 theorem layerNormLimitMap_id (A : Rep k G) :
     layerNormLimitMap A A (𝟙 A) = AddMonoidHom.id _ := by
   ext x U
-  simp only [layerNormLimitMap_coe, AddMonoidHom.id_apply]
-  rfl
+  rw [layerNormLimitMap_coe, fixedRepMap_id, AddMonoidHom.id_apply]
+  simp
 
 /-- **Functoriality: composition.** -/
 theorem layerNormLimitMap_comp (A B C : Rep k G) (f : A ⟶ B) (g : B ⟶ C) :
     layerNormLimitMap A C (f ≫ g)
       = (layerNormLimitMap B C g).comp (layerNormLimitMap A B f) := by
   ext x U
-  simp only [layerNormLimitMap_coe, AddMonoidHom.coe_comp, Function.comp_apply]
-  rfl
+  rw [AddMonoidHom.comp_apply, layerNormLimitMap_coe, layerNormLimitMap_coe,
+    layerNormLimitMap_coe, fixedRepMap_comp]
+  simp
 
 /-- **Compatibility with the top-component projection `layerNormLimitToUniversal`.**
 On underlying values, the top (`⊤`) component of `layerNormLimitMap A B f x` is
@@ -142,11 +143,9 @@ theorem layerNormLimitToUniversal_naturality (A B : Rep k G) (f : A ⟶ B)
     (x : layerNormLimit A) :
     ((layerNormLimitToUniversal B (layerNormLimitMap A B f x) : universalNorms B) : B)
       = f.hom ((layerNormLimitToUniversal A x : universalNorms A) : A) := by
-  change (((layerNormLimitMap A B f x).val
-      (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
-      : Rep.quotientToInvariants B _) : B) = f.hom _
-  rw [layerNormLimitMap_coe]
-  exact fixedRepMap_val A B f (topOpenNormal : OpenNormalSubgroup G) _
+  rw [layerNormLimitToUniversal_coe, layerNormLimitToUniversal_coe, layerNormLimitMap_coe]
+  exact fixedRepMap_val A B f
+    (OrderDual.ofDual (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))) _
 
 /-! ## Surjectivity and exactness (deferred to compact varprojlim-exactness)
 
@@ -237,8 +236,9 @@ theorem layerNormLimitMap_exact
         (fixedRepMap A A'' j U.toSubgroup).hom (normLimitForward A x U) = 0 := by
       intro U
       have hc := congrArg (fun z : layerNormLimit A'' => z.val (OrderDual.toDual U)) h0
-      simp only [layerNormLimitMap_coe, OrderDual.ofDual_toDual, ZeroMemClass.coe_zero,
-        Pi.zero_apply] at hc
+      dsimp only at hc
+      rw [layerNormLimitMap_coe] at hc
+      simp only [OrderDual.ofDual_toDual, ZeroMemClass.coe_zero, Pi.zero_apply] at hc
       exact hc
     obtain ⟨y, hy⟩ := exists_layerNormLimit_i_preimage_of_fibre_nonempty A' A i hi x
       (fun U => normImageFibre_nonempty A' A A'' i j hmid x hlevel U)
@@ -272,7 +272,8 @@ theorem layerNormLimitMap_injective (hmono : Mono i) :
   have hlevel : (fixedRepMap A' A i (OrderDual.ofDual U).toSubgroup).hom (x.val U)
       = (fixedRepMap A' A i (OrderDual.ofDual U).toSubgroup).hom (y.val U) := by
     have := congrArg (fun z : layerNormLimit A => z.val U) hxy
-    simpa only [layerNormLimitMap_coe] using this
+    dsimp only at this
+    rwa [layerNormLimitMap_coe, layerNormLimitMap_coe] at this
   -- `fixedRepMap i` is injective on underlying elements (its value is `i.hom` restricted).
   apply Subtype.ext
   apply hi

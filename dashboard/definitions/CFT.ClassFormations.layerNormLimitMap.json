@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormLimitMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers `layerNormLimitMap_id/_comp/_injective/_exact` repointed to the existing rfl API lemma `layerNormLimitMap_coe` used through `rw` (propositional `Eq.mpr`) instead of `simp`/`simpa` (which applied it as a dsimp lemma, i.e. by defeq) or a terminal `rfl`; `_id`/`_comp` additionally use `fixedRepMap_id`/`fixedRepMap_comp`",
+   "outcome": "worked: no theorem names it any more",
+   "evidence": "seamcheck CFT.ClassFormations.TateLESLimitExactNormSideExact: hidden ours 5 -> 0 (.lake/seams.json -> .lake/seams3.json)"
+  }
+ ],
+ "reason": "An `AddMonoidHom` structure literal carrying coherence proofs, not a wrapper; `layerNormLimitMap_coe` is its intended unfolding point. Lesson: an rfl-proved `@[simp]` lemma used by `simp` does not remove the seam — use `rw`.",
+ "task": "port-classformations-l22-1",
+ "date": "2026-10-02"
+}

@@ -298,6 +298,17 @@ sits entirely in `layerUniversalNormsRep_homology_toTower_injective`.
 
 Proof deferred to `class-formations-5-2-2-2-1-1-1-2-1-2-2-2-1`. -/
 -- blueprint.tex cf:flexibility (per-V UN-thread-to-tower vanishing, i ≤ -2)
+-- Long proof (≈72 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly statement bulk: the square `hsq` (≈55 lines) has to
+--   spell both composites over the nested `Rep.quotientToInvariants` coefficients; the
+--   closing application to `yV` is six lines.
+-- * General lemma to extract, or a construction to fix?  `hsq` is the natural extraction,
+--   but its only input is the existential `Φ` of `exists_normImage_coeff_factor`, whose
+--   ≈20-line coefficient equation would have to be restated as a hypothesis; as a `have`
+--   it is shorter.  The vector-level step already goes through the API lemmas
+--   `restrictedCoeffNormLE_coe` / `normEndo_quotOfQuot_coe`.
+-- * Suboptimal or circular?  Neither: peel the coinflation, fuse the tails with
+--   `groupHomology.map_comp`, compare coefficients on generators.
 theorem layerUniversalNormsTransitionHomology_toNormImage_vanish
     {V U : OpenNormalSubgroup G} (hVU : V ≤ U) (n : ℕ) [NeZero n]
     (yV : groupHomology (layerUniversalNormsRep A V) n)
@@ -343,8 +354,9 @@ theorem layerUniversalNormsTransitionHomology_toNormImage_vanish
     conv_lhs => rw [Category.assoc, Category.assoc]
     congr 1
     -- Tail identity: only `𝟙`/`φ` change-of-groups; fuse both sides into one map.
-    -- The fold crosses the `Rep.resFunctor` / `quotientToInvariants` junction, whose implicit
-    -- argument types agree only up to unfolding: core's `.types` knob, scoped to this rewrite.
+    -- Without core's `.types` knob the fold fails (`Did not find an occurrence of the
+    -- pattern`): the implicit argument types at the `Rep.resFunctor` / coinvariants junction
+    -- agree only after unfolding Mathlib definitions.  Scoped to this one rewrite.
     set_option backward.isDefEq.respectTransparency.types false in
     rw [← groupHomology.map_comp, ← groupHomology.map_comp, ← groupHomology.map_comp]
     refine groupHomology.map_congr ?_ ?_ n
@@ -369,7 +381,10 @@ theorem layerUniversalNormsTransitionHomology_toNormImage_vanish
       trans (layerNormTransition (A := A) hVU (v : (Rep.quotientToInvariants A V.toSubgroup).V))
       · -- LHS route: `restrictedCoeffNormLE` gives `normEndo`, matched by the bridge.
         apply Subtype.ext
-        exact normEndo_quotOfQuot_coe hVU _
+        exact (congrArg Subtype.val (restrictedCoeffNormLE_coe hVU (layerUniversalNorms A V)
+          (layerUniversalNorms A U) (layerUniversalNorms_le_comap A V)
+          (layerUniversalNorms_le_comap A U) (layerUniversalNorms_transition_le hVU) v)).trans
+          (normEndo_quotOfQuot_coe hVU _)
       · -- RHS route: `Φ` computes `N_{U/V}` on vectors by `hΦ`.
         apply Subtype.ext
         exact (normEndo_quotOfQuot_coe hVU _).symm.trans hc

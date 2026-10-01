@@ -1,0 +1,60 @@
+schema_version: '1'
+id: sorry-cor-layer-coeff-transport
+title: 'Fill the licensed sorry in CFT.ProfiniteCohomology.CorLayerCoeffTransport: the transport-tail Tate-norm
+  reconciliation (`corLayerCoeff_transport_tail_lhs_eq_normalForm`)'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/ProfiniteCohomology/CorLayerCoeffTransport.lean, theorem `corLayerCoeff_transport_tail_lhs_eq_normalForm`
+  (line ~271; `sorry -- OPERATOR-ACCEPTED`, the hole the operator accepted at the 2026-07-20 decision gate
+  profinite-cohom-transport-tail-crux). Reserved in scripts/sorry-baseline.json as `OPERATOR-ACCEPTED`; arrived with
+  port-profinitecohomology-l14-1 on 2026-10-01. Two-session budget; proof or memo.'
+description: |
+  Fill `corLayerCoeff_transport_tail_lhs_eq_normalForm` in `CFT/ProfiniteCohomology/CorLayerCoeffTransport.lean`
+  (the `sorry -- OPERATOR-ACCEPTED` at the end of its proof, line ~271). Unlike the four licensed sorries filled on
+  2026-09-30, this is not a Mathlib gap: it is the one genuinely homological step the original development parked —
+  the invariants-side Shapiro chain of the transport tail must be matched against the coinvariants-side chain
+  `transportTailNormalForm`, and the two side-by-side Shapiro tails differ only in their `L`-coefficient module
+  (LHS invariants `Res_L (A^U)` ending in `fixedInclRes`; RHS induced/coinvariants ending in the norm `coeffNorm C U'`),
+  so the residual is finite-group Tate acyclicity of induced modules plus naturality of the norm under Shapiro induction
+  and the `corLayerEquiv` relabel.
+
+  **The proof as far as it goes is in the file.** Steps 1-2 (Tate-free normalisation) are done and compile; the long
+  comment above the `sorry` states the residual goal exactly (both sides `map (id) <coeff> n ≫ <shared Shapiro tail>`,
+  the two `indIso` steps side by side) and the planned route: route the RHS norm through the induced-ambient
+  identification `quotientToCoinvariantsIndCorLayerIso` (`CoinvariantsIndCorLayer.lean`), mirror
+  `isIso_tateH0Norm_of_isInduced` (`Foundations/Induced.lean`) at the `n = 0` anchor `mackeyBase_match`, telescope up with
+  `isIso_tateδ_of_acyclic_middle` fed `isZero_tateCohomology_ind_full`, and transport to Tate degree `-(n+1)` via
+  `tateCohomologyIsoGroupHomology` (`Foundations/Tate.lean`). All of these exist in this repository; check each name with
+  `grep -rn` first (several were renamed by the port: `tasks/sources/RETIREMENT_MAP.md`).
+
+  Where to look first: `CFT/Foundations/Induced.lean`, `CFT/Foundations/Tate.lean`, `CFT/ProfiniteCohomology/
+  CoinvariantsIndCorLayer.lean`, `CFT/ProfiniteCohomology/CorLayerCoeffTransportRep.lean`, `TransportTailNormalForm.lean`
+  (its docstring says this theorem "discharges the transport-tail residual"), and the blueprint audit row 5 cited in the
+  comments. Mathlib (8de4fb72): `groupHomology`/`groupCohomology` Shapiro (`indIso`, `coindIso`), `Rep.ind`, and anything
+  under `Mathlib/RepresentationTheory/Homological/` that landed since the original attempt (2026-07) — a survey first.
+
+  ## Rules for this task (Edison, 2026-09-30)
+
+  * **Attempt budget: two worker sessions.** Session 1: survey, then attempt. Session 2: finish or write the memo.
+    A third session is not allowed: leave the task `complete` with the memo (below) instead.
+  * **Step 1 is a survey, not a proof.** `grep -rn` this repository and the pinned Mathlib for the ingredients named
+    above and their current names; list them by name in `notes:` before proving.
+  * **Outcome A — proved.** Replace the `sorry` line (and only what the proof needs of the frontier commentary) with the
+    proof; the statement stays byte-identical (rule 5). Then remove exactly this module's entry from
+    `scripts/sorry-baseline.json`: `python3 scripts/sorry_check.py --discharge CFT.ProfiniteCohomology.CorLayerCoeffTransport OPERATOR-ACCEPTED`
+    does that and refuses any other change (it also refuses while the sorry is still in the tree, and while this module
+    holds any other hole it did not hold at the merge base). Never run `sorry_check.py --update`; the baseline's other
+    entry is reserved for `CFT.ProfiniteCup.ResCupCompat` (slab 17). `bash scripts/port-gate.sh` must pass; set
+    `status: complete`.
+  * **Outcome B — memo.** If two sessions do not prove it, do not leave a half-proof: restore the licensed `sorry` line
+    exactly, and write `tasks/sources/sorries/sorry-cor-layer-coeff-transport.md` with: the statement; the residual goal
+    reached; what you tried and where each attempt failed (error text, or the missing lemma stated in Lean); the
+    smallest lemma (here or in Mathlib) that would make the proof routine, stated precisely. Set `status: complete`
+    with `notes:` pointing at the memo. A long proof (> 100 lines) must carry the three-questions comment (worker prompt).
+  * Only this module's proof and the memo change; no other Lean file, no task file but this one. Statements and
+    hypotheses are untouchable. `axiom` is never a substitute, nor are `admit`, `stop` or `sorryAx`.
+  * End `notes:` with a `Lessons:` block (rule of the run).
+notes: 'Filed 2026-10-01 22:45 by the operator: the reserved `OPERATOR-ACCEPTED` sorry reached port/cft with slab 8''s early
+  chunk port-profinitecohomology-l14-1 (commit 27ec47a57); the gate admits exactly this one hole (baseline reserved
+  entry) and PR #27 carries it. Edison''s convention (2026-09-30): every licensed sorry gets a fill task.'

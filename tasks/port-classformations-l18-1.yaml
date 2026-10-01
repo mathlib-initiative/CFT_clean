@@ -78,8 +78,10 @@ notes: |
   `layerUniversalNormsCone` (NormImageHomologyFibreSystem), `cyclesCone` (NormImageCyclesLimit), `layerTateProfiniteGrpLC`
   (LayerTateProfiniteGrp), `normImageToCyclesTrans`, `normImageHomologyπTrans`, `normImageLayerShortComplex`, `unTateMiddleF₁/₂/₃`,
   `tateProfiniteGrpTransitionLC`, `tateProfiniteDiagramLC`, `tateProfiniteProfiniteGrpLC`, `wholeTransitionLiftAux`,
-  `wholeInfTransTateTerm`, `wholeTransitionLiftComp`, `homologyCarrierEquiv`, `wholeTransitionLiftPsi`, `wholeTransitionLift`.
-  API lemmas: `normSurjOnInvariants_iff`, `normSurjOnInvariantsWithin_iff` (`Iff.rfl`). Existing verdict cited:
+  `wholeInfTransTateTerm`, `wholeTransitionLiftComp`, `homologyCarrierEquiv`, `wholeTransitionLiftPsi` (18 tags).
+  API lemmas: `wholeTransitionLift_eq` for `wholeTransitionLift` (review round 2: its body is a `cast` along a degree equation,
+  not a wrapper; tag removed, `unfold` -> `rw [wholeTransitionLift, cast_eq_iff_heq]`, precedent flexTransitionLift.json),
+  `normSurjOnInvariants_iff`, `normSurjOnInvariantsWithin_iff` (`Iff.rfl`). Existing verdict cited:
   `unSurjColumnResidualCoeff` (api-lemma, l17-2) — `unTateMiddle_leg_zero/_exact` now `rw [unSurjColumnResidualCoeff]`, and
   both their `.types` flags went. Flags dropped as dead in WholeLayerHomologyCompact: 3 (`continuous_tateNorm`'s
   respectTransparency, `moduleCatHomologyIso_hom_homologyMap_mkQ''`'s, the `defeqAttrib.useBackward`+respectTransparency pair on
@@ -88,10 +90,10 @@ notes: |
   Duality/PresentationBridgeNegOne). 4 remaining `.types` flags are upstream-only, annotated `cause: upstream`.
 
   Long proofs: 9 between 40 and 100 lines, each with the three-questions comment. Acted on: `wholeTransitionLift_desc` uses the
-  extracted `moduleCatIso_eq_inv_hom_of_hom_eq` instead of an inline `peel`. Open follow-ups (not filed):
-  `tateProfiniteProfiniteGrpLC_addEquiv` (72 lines) collapses to ~10 once `limitAddEquivOfForgetIso` (ProfiniteCohomology/Tate.lean,
-  `ProfiniteGrp.{0}`/`ModuleCat.{0} ℤ` only) is generalised to `ModuleCat.{u} k`; `wholeTransitionLift_cycles_le_two` / `_desc`
-  share FlexibilityLayerCompact's construction diagnosis (six-factor lift instead of one chain map).
+  extracted `moduleCatIso_eq_inv_hom_of_hom_eq` instead of an inline `peel`. Follow-ups filed (review round 2):
+  port-classformations-l18-1-1 (`tateProfiniteProfiniteGrpLC_addEquiv`, 72 lines, collapses to ~10 with a `ModuleCat.{u} k`
+  version of `limitAddEquivOfForgetIso`); port-classformations-l18-1-2 (one-chain-map restructure of `wholeTransitionLift*` and
+  FlexibilityLayerCompact's `flexTransitionLift*`).
 
   Lessons:
   - Next time, after a retired-name substitution, run a mechanical long-line wrapper that breaks at the lowest paren depth
@@ -105,3 +107,5 @@ notes: |
     (`moduleCatHomologyIso_hom_homologyMap_mkQ` was consolidated by l17-2-1; the ninth copy here took its flag with it).
   - Next time, tag cones/functors/NatTrans structure literals of known data straight away: 19 tags removed all 16 hidden `ours`
     seams of this chunk in one rebuild (seamcheck of 6 modules: ~160 s).
+  - Watch for a `cast` along a degree equation (`Int.negSucc ((-i - 1).toNat) = i`): it is not a wrapper, do not tag it; grep
+    dashboard/definitions/ for the twin construction's verdict first (flexTransitionLift.json: `rw [def, cast_eq_iff_heq]`).

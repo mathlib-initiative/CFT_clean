@@ -1036,9 +1036,8 @@ noncomputable def wholeTransitionLiftAux (n : ℕ) :
 /-- The whole-layer term-level lift of the profinite Tate transition on the
 degree-`i` Tate terms (`i ≤ -1`).  Plain-layer analogue of `flexTransitionLift`. -/
 -- blueprint.tex cf:flexibility (whole-layer term-level lift of the transition, i ≤ -1)
--- Transparent wrapper (a `cast` of `wholeTransitionLiftAux` along an index equation):
--- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
-@[implicit_reducible]
+-- Not a wrapper (a `cast` along a degree equation): consumers go through
+-- `wholeTransitionLift_eq` (verdict in `dashboard/definitions/`).
 noncomputable def wholeTransitionLift (i : ℤ) (hi : i ≤ -1) :
     (wholeLayerSc (A := A) V i).X₂ →ₗ[k] (wholeLayerSc (A := A) U i).X₂ :=
   cast (show ((wholeLayerSc (A := A) V (Int.negSucc ((-i - 1).toNat))).X₂ →ₗ[k]
@@ -1054,8 +1053,7 @@ whole layer).  Plain-layer analogue of `flexTransitionLift_eq`. -/
 lemma wholeTransitionLift_eq (n : ℕ) (hi : Int.negSucc n ≤ -1) :
     wholeTransitionLift A hVU (Int.negSucc n) hi = wholeTransitionLiftAux A hVU n := by
   have hn : (-Int.negSucc n - 1).toNat = n := by omega
-  unfold wholeTransitionLift
-  rw [cast_eq_iff_heq]
+  rw [wholeTransitionLift, cast_eq_iff_heq]
   exact congr_arg_heq (wholeTransitionLiftAux A hVU) hn
 
 set_option backward.isDefEq.respectTransparency.types false in

@@ -1,0 +1,32 @@
+schema_version: "1"
+id: port-classformations-l18-1-2
+title: "Restructure the whole/flex transition lifts as one chain map (WholeLayerHomologyCompact, FlexibilityLayerCompact)"
+status: open
+priority: default
+depends_on: []
+summary: "Replace the six-factor term-level transition lifts `wholeTransitionLift*` (CFT/ClassFormations/WholeLayerHomologyCompact.lean) and `flexTransitionLift*` (CFT/ClassFormations/FlexibilityLayerCompact.lean) by one chain map, so the ~85-100 line cocycle/descent proofs collapse."
+description: |
+  Follow-up from port-classformations-l18-1 and port-classformations-l11-1 (construction diagnosis in the
+  three-questions comments of the long proofs).
+
+  Problem: `wholeTransitionLift` = `cast` of `wholeTransitionLiftAux` = `(wholeTransitionLiftComp …).hom`,
+  a composite of six chain-level factors (restriction / inflation-transport / deflation / reindexing),
+  defined degreewise only. Hence `wholeTransitionLift_cycles_le_two`, `wholeTransitionLift_cycles_neg_one`,
+  `wholeTransitionLift_desc` (~84 lines), `wholeTransitionLift_continuous` each re-prove compatibility
+  with the differentials factor by factor. FlexibilityLayerCompact has the identical construction
+  (`flexTransitionLift_desc` 106 lines, `flexTransitionLift_negOne_chainsIso₀` ~95 lines).
+
+  Do:
+  1. Define the lift once as a morphism of cochain complexes (the six factors are each chain maps or
+     components of known isos — `tateComplexFunctor` maps, `wholeInfTransTateTerm`, reindexing isos),
+     so cocycle preservation is `HomologicalComplex.Hom.comm` and descent is `homologyMap` functoriality.
+  2. Keep every existing declaration's statement (gate: sigdiff vs port-source); redefine
+     `wholeTransitionLiftComp`/`flexTransitionLiftComp` as the degree component of the chain map (proofs are free),
+     keep `wholeTransitionLift_eq` / `flexTransitionLift_eq` as the API (both are `api-lemma` verdicts in
+     dashboard/definitions/, the bodies are casts along `Int.negSucc ((-i - 1).toNat) = i`).
+  3. Re-run seamcheck on both modules and dependents (hidden ours must stay 0; the 4 upstream `.types` flags in
+     WholeLayerHomologyCompact may disappear), `bash scripts/port-gate.sh` -> GATE PASS.
+  Measure first whether the restructure is worth it: if it costs more than it saves, close the task with that
+  finding in `notes:`.
+notes: |
+  Filed 2026-10-01 by port-classformations-l18-1 (review round 2) in place of an "open follow-up (not filed)" note.

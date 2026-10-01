@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l15-4
 title: "Port 2 ClassFormations module(s), import level 15, slab 8: UNSurjectivityColumnBoundaryCone, UNWholeGroupKernelSES"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l14-4]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,20 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 15).
+  Session 1 (2026-10-01): both modules ported, green, gate-clean.
+  - UNSurjectivityColumnBoundaryCone: `CFT.Foundations.tateCohomologyFunctor` -> Mathlib `tateCohomologyFunctor`
+    (existing map row); `omit [TotallyDisconnectedSpace G] in` on `unSurjColumnδFlex'_naturality` (unusedSectionVars;
+    instance binder only, disclosed). No seams.
+  - UNWholeGroupKernelSES: deprecations `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq`, `topologicalAddGroup_induced` ->
+    `isTopologicalAddGroup_induced`; 32 `letI`/`haveI` -> `let`/`have` in Prop goals (linter); `omit [IsTopologicalGroup G]
+    [CompactSpace G] in` on `invSubMap_apply_eq_fixedRepMap`. One hidden `ours` seam (`invSubMap_injective` unfolding
+    `CFT.ClassFormations.invSubMap`) removed by repointing the proof through the existing `invSubMap_val` API lemma; no
+    verdict file needed (no declared seam). Remaining failures are convention-only (`Set.Subset`, `Function.Injective`,
+    `Function.Exact`, `Set.range`, `ShortComplex.kernelSequence`). The duplicated range = preimage-of-kernel block of
+    `isClosed_range_invSubMap{,_weakImage}` extracted as new lemma `range_invSubMap_eq_preimage_ker`. No proof > 40 lines.
+  Lessons:
+  - Next time, before declaring a seam on a small `def` built with `where`, grep for its `_val`/`_apply` simp lemma in
+    the same file: `rw [foo_val] at h` after `congrArg Subtype.val` cleared the only `ours` seam here in one call.
+  - Next time, harvest `letI`/`haveI` linter fixes mechanically from the build's `file:line:col` + `Try this` lines
+    (replace only at the reported column); 32 sites in one pass, no breakage.
+

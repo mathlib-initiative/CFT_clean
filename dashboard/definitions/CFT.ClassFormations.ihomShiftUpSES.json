@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.ihomShiftUpSES",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its own (newly ported) module CFT/ClassFormations/IhomDimShiftDeflationDelta.lean.",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ClassFormations.IhomDimShiftDeflationDelta before: `ihomShiftUpSES_shortExact` FAIL hidden, needs [CFT.ClassFormations.ihomShiftUpSES]; after (.lake/seams2.json): no failure on it; module builds green and warning-free."
+  }
+ ],
+ "reason": "Transparent wrapper: `Foundations.ihomShortComplex (Foundations.shiftUpShortComplex B) D`, a single application of an existing short-complex constructor; its `_X₁/_X₂/_X₃` lemmas stay `rfl`.",
+ "task": "port-classformations-l12-1",
+ "date": "2026-10-02"
+}

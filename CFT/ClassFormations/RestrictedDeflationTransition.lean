@@ -656,6 +656,11 @@ noncomputable def flexibilityDiagram (F : FlexibleFamily A) (i : ℤ) (hi : i �
   map_id _ := F.transition_self i hi
   map_comp _ _ := (F.transition_comp _ _ i hi).symm
 
+-- `Functor.mk` of the known layers `(tateCohomologyFunctor i).obj (F.residualRep U)` and the
+-- known transitions `F.transition`: tagged so the projections `flexibilityLimitπ` land in the
+-- layer itself at `.implicit` (`flexibilityLimitNegOneIsoModel_inv_π`).
+attribute [implicit_reducible] flexibilityDiagram
+
 /-- **The flexibility limit** of `\label{cf:flexibility}`: the cofiltered limit
 `lim_{U, def} Θⁱ(G/U, A(U))` of the modified-deflation inverse system, for
 `i ≤ -1`.  Mirrors `CFT.ProfiniteCohomology.tateProfinite` (the `i ≤ 0` branch). -/
@@ -663,6 +668,9 @@ noncomputable def flexibilityDiagram (F : FlexibleFamily A) (i : ℤ) (hi : i �
 noncomputable def flexibilityLimit (F : FlexibleFamily A) (i : ℤ) (hi : i ≤ -1) :
     ModuleCat.{u} k :=
   limit (F.flexibilityDiagram i hi)
+
+-- A transparent wrapper (`limit` of `flexibilityDiagram`).
+attribute [implicit_reducible] flexibilityLimit
 
 /-- **Projection of the flexibility limit** onto the layer `Θⁱ(G/U, A(U))`
 (`\label{cf:flexibility}`, `i ≤ -1`): the leg of the limit cone.  Mirrors
@@ -673,6 +681,9 @@ noncomputable def flexibilityLimitπ (F : FlexibleFamily A) (i : ℤ) (hi : i �
     F.flexibilityLimit i hi ⟶
       (tateCohomologyFunctor i).obj (F.residualRep U) :=
   limit.π (F.flexibilityDiagram i hi) U
+
+-- A transparent wrapper (the limit leg `limit.π` of `flexibilityDiagram`).
+attribute [implicit_reducible] flexibilityLimitπ
 
 /-- Compatibility of the flexibility-limit projections with the modified-deflation
 transitions: for `V ≤ U`, projecting to the `V`-layer and then deflating to the

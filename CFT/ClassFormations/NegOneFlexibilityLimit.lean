@@ -84,6 +84,10 @@ noncomputable def layerTateNegOneSub (U : OpenNormalSubgroup G) :
       ModuleCat.of k (F.layerTateNegOneQuot U) :=
   (ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne (F.residualRep U)).symm
 
+-- An iso relabel (the inverse of `modifiedHomologyZeroIsoTateNegOne` at the residual layer):
+-- tagged so `transition_eq_conj` reads its components at `.implicit`.
+attribute [implicit_reducible] layerTateNegOneSub
+
 /-- **The A(U)-side degree-`(-1)` modified-deflation transition on the quotient
 layers** (deliverable 2): the `Submodule.mapQ` of the restricted coefficient norm
 `restrictedCoeffNormKer` (coefficient `N_{U/V}`) instantiated at `S_· := F.sub ·`,
@@ -97,6 +101,10 @@ noncomputable def negOneSubTransition {V U : OpenNormalSubgroup G} (h : V ≤ U)
       (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h))
     (restrictedCoeffNormKer_augmentation_le h (F.sub V) (F.sub U)
       (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h))
+
+-- A transparent wrapper (`ModuleCat.ofHom` of the `Submodule.mapQ` of known maps): tagged so
+-- `transition_eq_conj` identifies it with `restrictedDeflationTateNegOne` at `.implicit`.
+attribute [implicit_reducible] negOneSubTransition
 
 /-- **Compatibility of the per-layer iso with the abstract transition**: the
 abstract modified-deflation transition `F.transition h (-1)` conjugates, through
@@ -158,6 +166,9 @@ noncomputable def negOneQuotDiagram : OpenNormalSubgroup G ⥤ ModuleCat.{u} k w
   map_id U := F.negOneSubTransition_self U
   map_comp _ _ := (F.negOneSubTransition_comp _ _).symm
 
+-- `Functor.mk` of the known quotient layers and the known transitions `negOneSubTransition`.
+attribute [implicit_reducible] negOneQuotDiagram
+
 /-- **Per-layer natural iso** `flexibilityDiagram (-1) hi ≅ negOneQuotDiagram`,
 with component at `U` the per-layer presentation `layerTateNegOneSub U` and
 naturality `transition_eq_conj`. -/
@@ -170,6 +181,9 @@ noncomputable def flexibilityDiagramNegOneIso (hi : (-1 : ℤ) ≤ -1) :
         = (F.layerTateNegOneSub V).hom ≫ F.negOneSubTransition (leOfHom f)
       rw [transition_eq_conj F (leOfHom f) hi]
       simp)
+
+-- An iso relabel (`NatIso.ofComponents` of the per-layer presentations `layerTateNegOneSub`).
+attribute [implicit_reducible] flexibilityDiagramNegOneIso
 
 /-- **The concrete degree-`(-1)` flexibility inverse limit** `varprojlim_U
 Θ⁻¹(G/U, A(U))`, realised as the `AddInvLim` of the quotient layers
@@ -201,23 +215,23 @@ noncomputable def flexTateNegOneLimitSub :
 theorem mem_flexTateNegOneLimitSub {x} :
     x ∈ F.flexTateNegOneLimitSub ↔ x ∈ F.flexTateNegOneLimit := Iff.rfl
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- `OrderDual` seam: the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, layerTateNegOneQuot (ofDual U)`
+-- matches the evaluated family only at default transparency (`OrderDual.ofDual` is `Equiv.refl`).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Evaluation-at-`U` `k`-linear map on `↥(flexTateNegOneLimitSub F)`. -/
 noncomputable def flexTateNegOneLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) :
     ↥(F.flexTateNegOneLimitSub) →ₗ[k] F.layerTateNegOneQuot (OrderDual.ofDual U) :=
   (LinearMap.proj U).comp (F.flexTateNegOneLimitSub).subtype
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- `OrderDual` seam: the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, layerTateNegOneQuot (ofDual U)`
+-- matches the evaluated family only at default transparency (`OrderDual.ofDual` is `Equiv.refl`).
 set_option backward.isDefEq.respectTransparency.types false in
 @[simp]
 theorem flexTateNegOneLimitSubEval_apply (U : (OpenNormalSubgroup G)ᵒᵈ)
     (x : ↥(F.flexTateNegOneLimitSub)) : F.flexTateNegOneLimitSubEval U x = x.1 U := rfl
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- `OrderDual` seam: the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, layerTateNegOneQuot (ofDual U)`
+-- matches the evaluated family only at default transparency (`OrderDual.ofDual` is `Equiv.refl`).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The explicit cone over the concrete quotient inverse system `negOneQuotDiagram`
 with cone point `ModuleCat.of k ↥(flexTateNegOneLimitSub)`; the leg at `V` is
@@ -240,8 +254,8 @@ noncomputable def negOneQuotLimitCone : Cone F.negOneQuotDiagram where
             = (F.negOneSubTransition h).hom (x.1 (OrderDual.toDual V))
         exact hcoh.symm }
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- `OrderDual` seam: the carrier `∀ U : (OpenNormalSubgroup G)ᵒᵈ, layerTateNegOneQuot (ofDual U)`
+-- matches the evaluated family only at default transparency (`OrderDual.ofDual` is `Equiv.refl`).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The cone `negOneQuotLimitCone` is a limit cone.  Mirror
 `flexTateZeroLimitConeIsLimit`. -/
@@ -297,9 +311,6 @@ noncomputable def flexibilityLimitNegOneIsoModel (hi : (-1 : ℤ) ≤ -1) :
     F.flexibilityLimit (-1) hi ≅ ModuleCat.of k ↥(F.flexTateNegOneLimitSub) :=
   HasLimit.isoOfNatIso (F.flexibilityDiagramNegOneIso hi) ≪≫ F.negOneQuotLimitIsoModel
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Under `flexibilityLimitNegOneIsoModel`, the categorical projection
 `flexibilityLimitπ (-1) hi U` corresponds to evaluation at `U` followed by the
 inverse per-layer presentation `(layerTateNegOneSub U).inv`.  Mirror

@@ -72,6 +72,11 @@ noncomputable def resCosetSum :
     (G ⧸ U.toSubgroup → ↥(F.residualRep U)) → ↥(F.residualRep U) := fun x =>
   ∑ σ : G ⧸ U.toSubgroup, ((F.residualRep U).ρ σ (x σ) - x σ)
 
+/-- The defining formula of `resCosetSum`, the API consumers rewrite with instead of unfolding. -/
+theorem resCosetSum_apply (x : G ⧸ U.toSubgroup → ↥(F.residualRep U)) :
+    resCosetSum F U x = ∑ σ : G ⧸ U.toSubgroup, ((F.residualRep U).ρ σ (x σ) - x σ) :=
+  rfl
+
 /-- **The range of the residual coset-sum map is exactly the augmentation
 submodule** `Coinvariants.ker (F.residualRep U).ρ`.
 
@@ -88,6 +93,7 @@ theorem range_resCosetSum :
   simp only [Set.mem_range, SetLike.mem_coe]
   constructor
   · rintro ⟨x, rfl⟩
+    rw [resCosetSum_apply]
     exact Submodule.sum_mem _ (fun σ _ => Coinvariants.sub_mem_ker σ (x σ))
   · intro hw
     rw [Coinvariants.ker] at hw
@@ -95,24 +101,25 @@ theorem range_resCosetSum :
     | mem z hz =>
         obtain ⟨⟨g, y⟩, rfl⟩ := hz
         refine ⟨Pi.single g y, ?_⟩
-        rw [resCosetSum, Finset.sum_eq_single g
+        rw [resCosetSum_apply, Finset.sum_eq_single g
           (fun σ _ hσ => by rw [Pi.single_eq_of_ne hσ, map_zero, sub_zero])
           (fun hc => absurd (Finset.mem_univ _) hc), Pi.single_eq_same]
     | zero => exact ⟨0, by
-        rw [resCosetSum]
+        rw [resCosetSum_apply]
         simp only [Pi.zero_apply, map_zero, sub_zero, Finset.sum_const_zero]⟩
     | add z1 z2 _ _ h1 h2 =>
         obtain ⟨b1, hb1⟩ := h1
         obtain ⟨b2, hb2⟩ := h2
         refine ⟨b1 + b2, ?_⟩
-        rw [resCosetSum, ← hb1, ← hb2, resCosetSum, resCosetSum, ← Finset.sum_add_distrib]
+        rw [resCosetSum_apply, ← hb1, ← hb2, resCosetSum_apply, resCosetSum_apply,
+          ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl (fun σ _ => ?_)
         simp only [Pi.add_apply, map_add]
         abel
     | smul c z _ h1 =>
         obtain ⟨b, hb⟩ := h1
         refine ⟨c • b, ?_⟩
-        rw [resCosetSum, ← hb, resCosetSum, Finset.smul_sum]
+        rw [resCosetSum_apply, ← hb, resCosetSum_apply, Finset.smul_sum]
         refine Finset.sum_congr rfl (fun σ _ => ?_)
         simp only [Pi.smul_apply, map_smul, smul_sub]
 
@@ -141,7 +148,8 @@ theorem residualCoinvariantsKer_isClosed
       (fun _ => flexCoeffTopology hlc F U)
       (fun _ => flexCoeffTopology_compactSpace hlc F hcl U)
   have hcont : @Continuous _ _ tP tC (resCosetSum F U) := by
-    refine continuous_finsetSum Finset.univ (fun σ _ => ?_)
+    refine (continuous_finsetSum Finset.univ (fun σ _ => ?_)).congr
+      (fun x => (resCosetSum_apply F U x).symm)
     exact ((flexCoeffTopology_continuous_rho hlc F U σ).comp
       (@continuous_apply _ (fun _ => ↥(F.residualRep U)) _ σ)).sub
       (@continuous_apply _ (fun _ => ↥(F.residualRep U)) _ σ)

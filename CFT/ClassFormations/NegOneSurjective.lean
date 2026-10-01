@@ -100,7 +100,7 @@ theorem tateNegOneDiag_surjective (hlc : IsLevelCompact A) :
   funext U
   rw [tateNegOneDiag_val_apply]
   have hmem := (s (OrderDual.ofDual U)).2
-  simp only [negOneFibreSet, Set.mem_ofPred_eq] at hmem
+  rw [mem_negOneFibreSet] at hmem
   -- `⟨x U, hker U⟩ = (s (ofDual U)).1` as elements of `normKer A (ofDual U)`
   have hcoe : (⟨x U, hker U⟩ : normKer A (OrderDual.ofDual U))
       = (s (OrderDual.ofDual U)).1 := by

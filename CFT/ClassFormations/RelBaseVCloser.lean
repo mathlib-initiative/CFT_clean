@@ -58,9 +58,6 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] {A : Rep.{u} k G}
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Closing engine for the `A'`-column norm-transition preimage.**  For a
 level-`U` universal norm `z ∈ \UN_U(A)` and `V ≤ U`, the norm transition
 `N_{U/V}` hits `z` from `(A)^V`.  This is exactly the crux conclusion shape
@@ -73,21 +70,19 @@ theorem crux_closer_of_z_mem_layerUniversalNorms
     (hlc : IsLevelCompact A) {V U : OpenNormalSubgroup G} (hVU : V ≤ U)
     {z : Rep.quotientToInvariants A U.toSubgroup} (hz : z ∈ layerUniversalNorms A U) :
     ∃ c : Rep.quotientToInvariants A V.toSubgroup, layerNormTransition (A := A) hVU c = z := by
-  obtain ⟨Y, hYU⟩ := layerNormLimit_exists_of_layerUniversalNorms hlc hz
-  refine ⟨Y.1 (OrderDual.toDual V), ?_⟩
+  obtain ⟨⟨y, hy⟩, hYU⟩ := layerNormLimit_exists_of_layerUniversalNorms hlc hz
+  dsimp only at hYU
+  refine ⟨y (OrderDual.toDual V), ?_⟩
   -- Inverse-limit coherence at the dual edge `toDual U ≤ toDual V`:
   -- `N_{U/V}(Y_V) = Y_U`.
   have hle : (OrderDual.toDual U : (OpenNormalSubgroup G)ᵒᵈ)
       ≤ OrderDual.toDual V := OrderDual.toDual_le_toDual.mpr hVU
-  have hcoh := (mem_AddInvLim.mp Y.2) hle
-  rw [LinearMap.toAddMonoidHom_coe] at hcoh
-  -- `hcoh : (layerNormTransition _) (Y.1 (toDual V)) = Y.1 (toDual U)`.
-  -- The `≤` proof carried by the coherence differs from `hVU` only in a `Prop`
-  -- (`layerNormTransition_coe`, independent of the proof), and `hYU` fixes the
-  -- `U`-slice to `z`.
-  apply Subtype.ext
-  rw [← hYU, ← hcoh, layerNormTransition_coe, layerNormTransition_coe]
-  simp only [OrderDual.ofDual_toDual]
+  rw [layerNormLimit, mem_AddInvLim] at hy
+  have hcoh := hy hle
+  simp only [OrderDual.ofDual_toDual] at hcoh
+  -- `hcoh : layerNormTransition _ (y (toDual V)) = y (toDual U)`; the `≤` proof it carries
+  -- differs from `hVU` only in a `Prop`, and `hYU` fixes the `U`-slice to `z`.
+  rw [← hYU, ← hcoh]
   rfl
 
 end CFT.ClassFormations

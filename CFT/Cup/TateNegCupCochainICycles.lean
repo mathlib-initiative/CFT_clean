@@ -278,7 +278,8 @@ lemma equivariantValueFun_rho_partialProd (A : Rep k G) (n : ℕ)
     (A.ρ (u 0)) ((x : (Fin (n + 1) → G) → A)
         (Fin.partialProd fun i : Fin n => (u i.castSucc)⁻¹ * u i.succ))
       = (x : (Fin (n + 1) → G) → A) u := by
-  rw [← x.2 (u 0) (Fin.partialProd fun i : Fin n => (u i.castSucc)⁻¹ * u i.succ),
+  rw [← Rep.EquivariantValueFun.apply_smul x (u 0)
+      (Fin.partialProd fun i : Fin n => (u i.castSucc)⁻¹ * u i.succ),
     Fin.partialProd_left_inv]
 
 /-- **Second-factor evaluation.**  The positive-degree second factor
@@ -347,7 +348,8 @@ lemma rhs_eval (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (n : ℕ)
           B.ρ (c' 0)
             (Psi B (n + 1) y (Fin.append (fun i => τ' i.rev) (fun _ : Fin 1 => (1 : G)))) := by
     rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
-  rw [← Rep.hom_comm_apply φ (c' 0), htmul, ← x.2 (c' 0) τ', Psi_rho]
+  rw [← Rep.hom_comm_apply φ (c' 0), htmul, ← Rep.EquivariantValueFun.apply_smul x (c' 0) τ',
+    Psi_rho]
   refine congrArg (Rep.Hom.hom φ) (congrArg₂ (· ⊗ₜ[k] ·) rfl ?_)
   refine congrArg (Psi B (n + 1) y) (funext fun i => ?_)
   refine Fin.addCases (fun j => ?_) (fun j => ?_) i
@@ -502,7 +504,8 @@ lemma rhs_eval_qgen (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (n : ℕ)
           B.ρ (c' 0) (Psi B ((n + 1) + q) y
             (Fin.append (m := n + 1) (n := q + 1) (fun i => τ' i.rev) pp)) := by
     rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
-  rw [← Rep.hom_comm_apply φ (c' 0), htmul, ← x.2 (c' 0) τ', Psi_rho]
+  rw [← Rep.hom_comm_apply φ (c' 0), htmul, ← Rep.EquivariantValueFun.apply_smul x (c' 0) τ',
+    Psi_rho]
   refine congrArg (Rep.Hom.hom φ) (congrArg₂ (· ⊗ₜ[k] ·) rfl ?_)
   refine congrArg (Psi B ((n + 1) + q) y) (funext fun i => ?_)
   refine Fin.addCases (m := n + 1) (n := q + 1) (fun j => ?_) (fun j => ?_) i

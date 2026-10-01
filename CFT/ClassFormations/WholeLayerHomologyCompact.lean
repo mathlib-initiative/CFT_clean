@@ -69,14 +69,12 @@ private lemma homComplex_f_mem_ker' {ι : Type*} {c : ComplexShape ι}
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
   rw [happ, hx, map_zero]
 
--- BUMP: A.1 — `moduleCatHomologyIso`/`eqToHom` seams in the homology-model rewrites need the
--- pre-v4.35 defeq check on implicit-argument types; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
--- Local copy of the (private) `moduleCatHomologyIso_hom_homologyMap_mkQ` helper
--- of `RestrictedDeflationNeg.lean` / `WholeLayerCompact.lean`: transporting a
--- cocycle class `mk z` through `moduleCatHomologyIso.inv`, applying
--- `homologyMap γ`, and re-identifying with the target model via
--- `moduleCatHomologyIso.hom` yields the class of the term map `γ.τ₂` on cocycles.
+/-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own copy of the proof; kept so that the module's declarations are unchanged:
+transporting a cocycle class `mk z` through `moduleCatHomologyIso.inv`, applying
+`homologyMap γ`, and re-identifying with the target model via `moduleCatHomologyIso.hom`
+yields the class of the term map `γ.τ₂` on cocycles. -/
 private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
     (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
@@ -84,33 +82,8 @@ private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
     S'.moduleCatHomologyIso.hom.hom
         ((ShortComplex.homologyMap γ).hom
           (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
-      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
+      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
 
 -- Local copy of the (private) `chainsMap_f_mem_ker_sc_g` helper of
 -- `FlexibilityLayerCompact.lean`: a chain map's degree-`n` component carries

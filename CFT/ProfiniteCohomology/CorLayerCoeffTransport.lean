@@ -268,7 +268,317 @@ theorem corLayerCoeff_transport_tail_lhs_eq_normalForm (n : ℕ) [NeZero n] :
   simp only [transportTailTailShared, corLayerCoeffHomologyTransport]
   -- Gate profinite-cohom-transport-tail-crux-OPERATOR-DECISION-GATE, 2026-07-20:
   -- transport-tail Tate-norm reconciliation.
-  sorry -- OPERATOR-ACCEPTED
+  -- Slide both trailing `corLayerEquiv` relabels past their coefficient maps onto the
+  -- common relabelled invariants coefficient `M := Res_{e⁻¹}(C^{U'})` on `L`
+  -- (`groupHomologyIsoOfCompatiblePair_inv_naturality`); the compatibility squares are
+  -- identities on carriers.
+  -- The inclusion `ι : Res_L(A^U) ⟶ M = Res_{e⁻¹}(C^{U'})` (`A^U ⊆ A^{K∩U}`), abstracted
+  -- behind its carrier equation so its equivariance proof stays out of the goal.
+  obtain ⟨ι, hι⟩ : ∃ ι : Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U) ⟶
+        Rep.res (corLayerEquiv K U).symm.toMonoidHom
+          (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)),
+      ∀ x, Subtype.val (ι.hom x) = Subtype.val x :=
+    ⟨(Rep.ofHom ⟨Submodule.inclusion (invariants_le_res (A := A) (H := K) (U := U)),
+        fun g => by
+          have key : ∀ q : K ⧸ U.subgroupOf K,
+              (Submodule.inclusion (invariants_le_res (A := A) (H := K) (U := U)))
+                  ∘ₗ (Rep.res (corLayerSubgroup K U).subtype
+                    (Rep.quotientToInvariants A U)).ρ (corLayerEquiv K U q)
+                = (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)).ρ q
+                  ∘ₗ Submodule.inclusion (invariants_le_res (A := A) (H := K) (U := U)) := by
+            intro q
+            refine QuotientGroup.induction_on q ?_
+            intro h
+            ext a
+            rfl
+          have := key ((corLayerEquiv K U).symm g)
+          simpa using this⟩ :
+        Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U) ⟶
+          Rep.res (corLayerEquiv K U).symm.toMonoidHom
+            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))), fun _ => rfl⟩
+  have hL : (groupHomologyIsoOfCompatiblePair (corLayerEquiv K U) (tateLayerRelabelIso A K) n).inv
+        ≫ (groupHomology.functor k (K ⧸ U.subgroupOf K) n).map
+            (fixedInclRes (A := A) (H := K) (U := U))
+      = groupHomology.map (MonoidHom.id (corLayerSubgroup K U))
+          ι n
+        ≫ (groupHomologyIsoOfCompatiblePair (corLayerEquiv K U)
+            (resSymmResSelfIso (corLayerEquiv K U)
+              (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))) n).inv := by
+    rw [groupHomology.functor_map]
+    refine groupHomologyIsoOfCompatiblePair_inv_naturality _ _ _ _ _ ?_ n
+    ext x
+    exact hι x
+  rw [Category.assoc, hL]
+  simp only [groupHomology.functor_map]
+  rw [groupHomologyIsoOfCompatiblePair_inv_naturality (corLayerEquiv K U)
+      (corLayerCoinvCompatIso A U K)
+      (resSymmResSelfIso (corLayerEquiv K U)
+        (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)))
+      ((Rep.resFunctor (corLayerEquiv K U).symm.toMonoidHom).map
+        (coeffNorm (Rep.res K.subtype A) (U.subgroupOf K))) _ (by rfl) n]
+  -- Push both trailing `L`-coefficient maps back through Shapiro's iso and fold the
+  -- coefficient corestrictions, so both sides read `map (id) Ψ n ≫ indIso L M ≫ relabel`.
+  have hnat : ∀ {X Y : Rep.{u} k (corLayerSubgroup K U)} (f : X ⟶ Y),
+      groupHomology.map (MonoidHom.id (G ⧸ U)) (Rep.indMap (corLayerSubgroup K U).subtype f) n
+          ≫ (groupHomology.indIso (corLayerSubgroup K U) Y n).hom
+        = (groupHomology.indIso (corLayerSubgroup K U) X n).hom
+          ≫ groupHomology.map (MonoidHom.id (corLayerSubgroup K U)) f n := fun f => by
+    convert groupHomology.indIso_naturality (corLayerSubgroup K U) f n using 10
+  slice_rhs 3 4 => rw [← groupHomology.map_id_comp]
+  slice_rhs 2 3 => rw [← hnat]
+  slice_rhs 1 2 => rw [← groupHomology.map_id_comp]
+  have key : ∀ (Ψ : (Rep.quotientToCoinvariantsFunctor (k := k) U).obj A ⟶
+        Rep.ind (corLayerSubgroup K U).subtype
+          (Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U)))
+      (Ψ' : (Rep.quotientToCoinvariantsFunctor (k := k) U).obj A ⟶
+        Rep.ind (corLayerSubgroup K U).subtype
+          (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)))),
+      Ψ ≫ Rep.indMap (corLayerSubgroup K U).subtype ι = Ψ' →
+      (groupHomology.map (MonoidHom.id (G ⧸ U)) Ψ n
+          ≫ (@groupHomology.indIso k (G ⧸ U) _ _ (corLayerSubgroup K U)
+              (fun a b => Classical.propDecidable (a = b))
+              (Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U)) n).hom)
+          ≫ groupHomology.map (MonoidHom.id (corLayerSubgroup K U)) ι n
+        = groupHomology.map (MonoidHom.id (G ⧸ U)) Ψ' n
+          ≫ (groupHomology.indIso (corLayerSubgroup K U)
+              (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+                (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))) n).hom := by
+    intro Ψ Ψ' hΨ
+    rw [Category.assoc, ← groupHomology.indIso_naturality, ← Category.assoc,
+      ← groupHomology.map_id_comp, hΨ]
+    rw [show (fun a b => Classical.propDecidable (a = b) : DecidableEq (G ⧸ U)) = ‹_› from
+      Subsingleton.elim _ _]
+  refine Eq.trans ?_ (congrArg (fun x => x ≫ (groupHomologyIsoOfCompatiblePair (corLayerEquiv K U)
+      (resSymmResSelfIso (corLayerEquiv K U)
+        (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))) n).inv)
+      (key (open Classical in
+        ((Rep.resCoindAdjunction k (corLayerSubgroup K U).subtype).unit.app
+          (Rep.quotientToCoinvariants A U)
+          ≫ (Rep.indCoindIso (Rep.res (corLayerSubgroup K U).subtype
+            (Rep.quotientToCoinvariants A U))).inv)
+          ≫ Rep.indMap (corLayerSubgroup K U).subtype
+            ((Rep.resFunctor (corLayerSubgroup K U).subtype).map (coeffNorm A U))) _ ?hc))
+  · exact (Category.assoc _ _ _).symm.trans (Category.assoc _ _ _).symm
+  case hc =>
+  have hLx : ∀ x : A.V,
+      ((open Classical in
+        ((Rep.resCoindAdjunction k (corLayerSubgroup K U).subtype).unit.app
+          (Rep.quotientToCoinvariants A U)
+          ≫ (Rep.indCoindIso (Rep.res (corLayerSubgroup K U).subtype
+            (Rep.quotientToCoinvariants A U))).inv)
+          ≫ Rep.indMap (corLayerSubgroup K U).subtype
+            ((Rep.resFunctor (corLayerSubgroup K U).subtype).map (coeffNorm A U)))
+          ≫ Rep.indMap (corLayerSubgroup K U).subtype ι).hom
+          (Representation.Coinvariants.mk (A.ρ.comp U.subtype) x)
+        = ∑ p : rightCosets (corLayerSubgroup K U),
+            Representation.IndV.mk (corLayerSubgroup K U).subtype
+              (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+                (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
+              (Quotient.out p)
+              (ι.hom ((coeffNorm A U).hom
+                ((Rep.quotientToCoinvariants A U).ρ (Quotient.out p)
+                  (Representation.Coinvariants.mk (A.ρ.comp U.subtype) x)))) := by
+    intro x
+    have hu := indUnitCoeff_hom_apply (Rep.quotientToCoinvariants A U) (corLayerSubgroup K U)
+      (Representation.Coinvariants.mk (A.ρ.comp U.subtype) x)
+    rw [indUnitCoeff] at hu
+    simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] at hu ⊢
+    rw [hu, map_sum, map_sum]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    rw [Rep.indMap_mk, Rep.indMap_mk]
+    rfl
+  have hRx : ∀ x : A.V,
+      (transportTailCoeffR A U K ≫ Rep.indMap (corLayerSubgroup K U).subtype
+          ((indEquivRes (corLayerEquiv K U)
+              (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))).hom
+            ≫ (Rep.resFunctor (corLayerEquiv K U).symm.toMonoidHom).map
+              (coeffNorm (Rep.res K.subtype A) (U.subgroupOf K)))).hom
+          (Representation.Coinvariants.mk (A.ρ.comp U.subtype) x)
+        = ∑ q : rightCosets K,
+            Representation.IndV.mk (corLayerSubgroup K U).subtype
+              (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+                (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
+              (QuotientGroup.mk' U (Quotient.out q))
+              ((coeffNorm (Rep.res K.subtype A) (U.subgroupOf K)).hom
+                (Representation.Coinvariants.mk
+                  ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype)
+                  (A.ρ (Quotient.out q) x))) := by
+    intro x
+    refine (congrArg (fun v => (Rep.indMap (corLayerSubgroup K U).subtype
+          ((indEquivRes (corLayerEquiv K U)
+              (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))).hom
+            ≫ (Rep.resFunctor (corLayerEquiv K U).symm.toMonoidHom).map
+              (coeffNorm (Rep.res K.subtype A) (U.subgroupOf K)))).hom v)
+        (transportTailCoeffR_hom_mk A U K x)).trans ?_
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun q _ => ?_
+    rw [Rep.indMap_mk]
+    have hi : ∀ v, (indEquivRes (corLayerEquiv K U)
+          (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))).hom.hom
+          (Representation.IndV.mk (corLayerEquiv K U).toMonoidHom
+            (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K)).ρ 1 v) = v := by
+      intro v
+      rw [indEquivRes_hom_mk, map_one, inv_one, map_one, Module.End.one_apply]
+    exact congrArg _ (congrArg (coeffNorm (Rep.res K.subtype A) (U.subgroupOf K)).hom (hi _))
+  have ext' : ∀ f g : (Rep.quotientToCoinvariantsFunctor (k := k) U).obj A ⟶
+      Rep.ind (corLayerSubgroup K U).subtype
+        (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+          (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))),
+      (∀ x : A.V, f.hom (Representation.Coinvariants.mk (A.ρ.comp U.subtype) x)
+        = g.hom (Representation.Coinvariants.mk (A.ρ.comp U.subtype) x)) → f = g := by
+    intro f g h
+    refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun z => ?_))
+    induction z using Representation.Coinvariants.induction_on with | h x => exact h x
+  refine ext' _ _ fun x => ?_
+  rw [hRx]
+  refine (hLx x).trans ?_
+  clear hLx hRx hL key hnat ext'
+  -- the `Ind` relation `⟦(l h) ⊗ l·m⟧ = ⟦h ⊗ m⟧`
+  have hrel : ∀ (l : corLayerSubgroup K U) (h : G ⧸ U)
+      (m : (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)).V),
+      Representation.IndV.mk (corLayerSubgroup K U).subtype
+          (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
+          ((corLayerSubgroup K U).subtype l * h)
+          ((Rep.res (corLayerEquiv K U).symm.toMonoidHom
+            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ l m)
+        = Representation.IndV.mk (corLayerSubgroup K U).subtype
+          (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ h m := by
+    intro l h m
+    have hgen : ∀ {Δ V : Type u} [Group Δ] (φ : corLayerSubgroup K U →* Δ) [AddCommGroup V]
+        [Module k V] (ρ : Representation k (corLayerSubgroup K U) V) (g : corLayerSubgroup K U)
+        (h : Δ) (a : V),
+        Representation.IndV.mk φ ρ (φ g * h) (ρ g a) = Representation.IndV.mk φ ρ h a := by
+      intro Δ V _ φ _ _ ρ g h a
+      have := Representation.Coinvariants.mk_self_apply
+        (Representation.tprod ((Representation.leftRegular k Δ).comp φ) ρ) g
+        (MonoidAlgebra.single h (1 : k) ⊗ₜ[k] a)
+      simpa [Representation.tprod_apply, Representation.ofMulAction_single] using this
+    exact hgen _ _ l h m
+  -- the `K`-left-invariant summand `F g = ⟦ḡ ⊗ N_{U'}(g x)⟧`
+  obtain ⟨F, hF⟩ : ∃ F : G → Representation.IndV (corLayerSubgroup K U).subtype
+        (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+          (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ,
+      ∀ g, F g = Representation.IndV.mk (corLayerSubgroup K U).subtype
+          (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
+          (QuotientGroup.mk' U g)
+          ((coeffNorm (Rep.res K.subtype A) (U.subgroupOf K)).hom
+            (Representation.Coinvariants.mk
+              ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) (A.ρ g x))) :=
+    ⟨_, fun _ => rfl⟩
+  have hFK : ∀ (κ : K) (g : G), F (κ * g) = F g := by
+    intro κ g
+    rw [hF, hF]
+    conv_rhs => rw [← hrel (corLayerEquiv K U (QuotientGroup.mk κ))]
+    congr 1
+    rw [Rep.coe_res_obj_ρ', MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
+    refine Subtype.ext ?_
+    change normEndo (Rep.res K.subtype A) (U.subgroupOf K) (A.ρ (κ * g) x)
+      = A.ρ κ (normEndo (Rep.res K.subtype A) (U.subgroupOf K) (A.ρ g x))
+    rw [map_mul, Module.End.mul_apply]
+    exact (rho_comp_normEndo (Rep.res K.subtype A) (U.subgroupOf K) κ _).symm
+  -- `F` only depends on the `K`-coset, and is computed at `u · g` (`u ∈ U`) by the class of `g`
+  have hFout : ∀ g : G, F (Quotient.out (Quotient.mk (QuotientGroup.rightRel K) g)) = F g := by
+    intro g
+    have hmk : (Quotient.mk (QuotientGroup.rightRel K)
+        (Quotient.out (Quotient.mk (QuotientGroup.rightRel K) g)) : rightCosets K)
+        = Quotient.mk _ g := Quotient.out_eq _
+    have hmem := QuotientGroup.rightRel_apply.mp (Quotient.exact hmk)
+    have := hFK (⟨_, hmem⟩ : K)⁻¹ g
+    rw [← this]
+    congr 1
+    simp
+  have hFU : ∀ (u : U) (g : G), F ((u : G) * g)
+      = Representation.IndV.mk (corLayerSubgroup K U).subtype
+          (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
+          (QuotientGroup.mk' U g)
+          ((coeffNorm (Rep.res K.subtype A) (U.subgroupOf K)).hom
+            (Representation.Coinvariants.mk
+              ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) (A.ρ ((u : G) * g) x))) := by
+    intro u g
+    rw [hF, map_mul, show QuotientGroup.mk' U (u : G) = 1 from (QuotientGroup.eq_one_iff _).mpr u.2,
+      one_mul]
+  simp only [← hF]
+  classical
+  rw [← Fintype.sum_fiberwise (corLayerRefine K U) (fun q => F (Quotient.out q))]
+  refine Fintype.sum_equiv (corLayerRightCosetEquiv K U) _ _ fun c => ?_
+  rw [← Fintype.sum_equiv (corLayerFiberEquiv K U (corLayerRightCosetEquiv K U c))
+    (fun u => F (Quotient.out ((corLayerFiberEquiv K U (corLayerRightCosetEquiv K U c) u :
+      { q : rightCosets K // corLayerRefine K U q = corLayerRightCosetEquiv K U c }) :
+        rightCosets K))) _ (fun _ => rfl)]
+  have hfib : ∀ u : rightCosets (K.subgroupOf U),
+      F (Quotient.out ((corLayerFiberEquiv K U (corLayerRightCosetEquiv K U c) u :
+        { q : rightCosets K // corLayerRefine K U q = corLayerRightCosetEquiv K U c }) :
+          rightCosets K))
+        = F (((Quotient.out u : U) : G) * Quotient.out (corLayerRightCosetEquiv K U c)) := by
+    intro u
+    rw [corLayerFiberEquiv_apply_coe]
+    conv_lhs => rw [← Quotient.out_eq u]
+    rw [corLayerFiberFun_mk, hFout]
+  -- match the single `L`-coset term: `w := out (E c)` and `g₀ := out (out c)` differ by `K·U`
+  obtain ⟨g₀, hg₀, hmem⟩ : ∃ g₀ : G, QuotientGroup.mk' U g₀ = Quotient.out c ∧
+      Quotient.out (corLayerRightCosetEquiv K U c) * g₀⁻¹ ∈ K ⊔ U :=
+    ⟨corLayerLiftToG K U c, QuotientGroup.out_eq' _, corLayerRightCosetEquiv_out_mem K U c⟩
+  rw [← SetLike.mem_coe, Subgroup.mul_normal, Set.mem_mul] at hmem
+  obtain ⟨kk, hk, uu, hu, hku⟩ := hmem
+  have hw : Quotient.out (corLayerRightCosetEquiv K U c) = kk * uu * g₀ := by
+    rw [hku]; group
+  have hinv : normEndo A U (A.ρ g₀ x) ∈
+      Representation.invariants ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) := by
+    rw [Representation.mem_invariants]
+    intro s
+    exact (Representation.mem_invariants _ _).1 (normEndo_mem_invariants A U _)
+      ⟨_, Subgroup.mem_subgroupOf.mp s.2⟩
+  obtain ⟨m0, hm0⟩ : ∃ m0 : (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)).V,
+      (m0 : A.V) = normEndo A U (A.ρ g₀ x) := ⟨⟨_, hinv⟩, rfl⟩
+  have hblock : (∑ u : rightCosets (K.subgroupOf U),
+      F (Quotient.out ((corLayerFiberEquiv K U (corLayerRightCosetEquiv K U c) u :
+        { q : rightCosets K // corLayerRefine K U q = corLayerRightCosetEquiv K U c }) :
+          rightCosets K)))
+      = Representation.IndV.mk (corLayerSubgroup K U).subtype
+          (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
+          (QuotientGroup.mk' U (Quotient.out (corLayerRightCosetEquiv K U c)))
+          ((Rep.res (corLayerEquiv K U).symm.toMonoidHom
+            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
+            (corLayerEquiv K U (QuotientGroup.mk (⟨kk, hk⟩ : K))) m0) := by
+    simp only [hfib, hFU]
+    rw [← map_sum]
+    congr 1
+    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
+    refine Subtype.ext ?_
+    rw [Submodule.coe_sum]
+    have hc := canonMid_eq_normEndo A K U c x
+    rw [canonMid] at hc
+    convert hc using 1
+    · exact Finset.sum_congr (congrArg (@Finset.univ _) (Subsingleton.elim _ _)) fun _ _ => rfl
+    · have h1 : normEndo A U (A.ρ kk (A.ρ uu (A.ρ g₀ x))) = A.ρ kk (normEndo A U (A.ρ g₀ x)) := by
+        rw [← rho_comp_normEndo, normEndo_comp_rho A U ⟨uu, hu⟩]
+      rw [hw, map_mul, map_mul, Module.End.mul_apply, Module.End.mul_apply, h1, ← hm0]
+      rfl
+  have hmk : QuotientGroup.mk' U (Quotient.out (corLayerRightCosetEquiv K U c))
+      = (corLayerSubgroup K U).subtype (corLayerEquiv K U (QuotientGroup.mk (⟨kk, hk⟩ : K)))
+        * Quotient.out c := by
+    conv_lhs => rw [hw]
+    rw [map_mul, map_mul,
+      show QuotientGroup.mk' U uu = 1 from (QuotientGroup.eq_one_iff _).mpr hu, mul_one, hg₀]
+    rfl
+  rw [hblock]
+  refine Eq.trans ?_ ((congrArg (fun h => Representation.IndV.mk (corLayerSubgroup K U).subtype
+      (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+        (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ h
+      ((Rep.res (corLayerEquiv K U).symm.toMonoidHom
+        (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
+        (corLayerEquiv K U (QuotientGroup.mk (⟨kk, hk⟩ : K))) m0)) hmk).trans
+    (hrel (corLayerEquiv K U (QuotientGroup.mk (⟨kk, hk⟩ : K))) (Quotient.out c) m0)).symm
+  congr 1
+  refine Subtype.ext ?_
+  rw [hι, hm0, ← hg₀]
+  rfl
 
 omit [DecidableEq G] in
 /-- **Coefficient tail of `corLayerCoeff_homology_transport`, past the shared

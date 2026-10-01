@@ -25,6 +25,18 @@ Only Prop-typed constants are checked (theorems / lemmas; `def` bodies are data)
 names (`_proof_1`, `match_1`, equation lemmas, constructor `injEq`, …) are skipped, judged structurally on
 the user name (`INTERNAL_NAME_LEAN`): `private` theorems and names that merely contain `_eq_` ARE checked.
 
+Speed (task port-tool-seamcheck-speed, 2026-10-01). The recorded set is minimised by galloping
+leave-one-out (`SeamCheck.gallop`: drops runs of non-load-bearing constants in O(log r) checks, same order
+and same result as plain leave-one-out whenever chunk drops imply single drops); with `--upstream superset`
+a row whose recorded set holds no `ours` constant is not minimised at all (row marker `superset`, captured
+for the gate, which reads only `needs_ours`; such runs are never cached). An `ours`-first split was tried
+and rejected: it changed `needs_ours` on two theorems (see `SeamCheck.minimise`). FAIL rows carry the minimisation cost (columns 12-14: ms of the `.default` run +
+minimisation, number of strict re-checks, |s0|), summed per module in the summary line. A module with more
+than `--slice-threshold` (60) `theorem`/`lemma` declarations is checked by k = ceil(n / `--slice-size`)
+Lean processes (capped at --jobs) that claim declarations dynamically (`SeamCheck.claim`); every
+`lake env lean` holds one of --jobs slots, and the module is `completed` only when all k slices wrote
+their sentinel.
+
 Usage:
     python3 dashboard/tools/seamcheck.py --repo . --jobs 12 --out check.json  CFT.Foundations.Tate …
     python3 dashboard/tools/seamcheck.py --repo . --out ml.json Mathlib.RepresentationTheory.Rep.Basic   # noise floor
@@ -68,8 +80,10 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -167,16 +181,89 @@ def run (e : Expr) (mode : TransparencyMode) (rec? : Option (IO.Ref NameSet)) (a
       | .error _ md => do pure (some (← md.toString))
       | .internal id _ => do pure (some s!"INTERNAL:{(← id.getName)}"))
 
-/-- Leave-one-out minimisation of the recorded set: drop a constant whenever the strict check still
-passes at `.implicit` with the rest allowed. Returns the load-bearing set (may be empty when the
-superset was not enough: `NOT-CAPTURED`). -/
-def minimise (e : Expr) (s0 : NameSet) : MetaM (Option (List Name)) := do
-  unless (← run e .implicit none s0).isNone do return none
-  let mut s := s0
-  for c in s0.toList do
-    let s' := s.erase c
-    if (← run e .implicit none s' (units := 200000)).isNone then s := s'
-  return some s.toList
+/-- The module that declares `c` (`anonymous` when it is not imported, i.e. declared in this script). -/
+def declModule (env : Environment) (c : Name) : Name :=
+  match env.getModuleIdxFor? c with
+  | some i => env.header.moduleNames[i.toNat]!
+  | none => Name.anonymous
+
+/-- Our code: every module under `CFT` (including `CFT.ForMathlib.*`: ours until it lands upstream). -/
+def oursModule (m : Name) : Bool := (`CFT).isPrefixOf m
+
+/-- One strict re-check at `.implicit` with `allow` unfoldable, at the minimisation budget (200000 units,
+as the leave-one-out loop always used); `n` counts the re-checks for the row's `checks` column. -/
+def passes (e : Expr) (n : IO.Ref Nat) (allow : NameSet) (units : Nat := 200000) : MetaM Bool := do
+  n.modify (· + 1)
+  return (← run e .implicit none allow (units := units)).isNone
+
+/-- Galloping leave-one-out over `cands` (in order), starting from `cur` (which passes): try to drop the
+next `c` candidates at once; on success drop them (and double `c` after two successes in a row), on failure
+halve `c`; at `c = 1` a failure keeps that candidate (it is load-bearing given the current set) and resets
+`c`.  When a failed chunk `[i, bad)` has been shrunk by successful drops to its last candidate, that one is
+kept without a check: the check plain leave-one-out would make there (current set minus that candidate) IS
+the failed chunk's check.  So, whenever a successful chunk drop implies the single drops (monotonicity),
+the result is exactly plain leave-one-out's over the same order -- each kept candidate failed against a
+superset of the result, and every accepted drop passed a check, so the result passes -- while a run of r
+droppable candidates costs O(log r) checks instead of r.  Simulated mean re-checks (monotone oracle, k
+load-bearing among n at random positions, 300 trials; plain leave-one-out = n): n=80,k=2: 28; n=60,k=5: 37;
+n=130,k=10: 74; n=60,k=20: 59; n=100,k=45: 104; n=50,k=50: 50.  (QuickXplain, tried first, is better on
+sparse sets but costs up to 1.9·n on dense ones -- n=100,k=45: 151; measured on
+`CFT.Duality.FreePresentation`: 27 re-checks for |s0| = 16.) -/
+def gallop (e : Expr) (n : IO.Ref Nat) (cur : NameSet) (cands : List Name) : MetaM NameSet := do
+  let arr := cands.toArray
+  let mut s := cur
+  let mut i := 0
+  let mut c := 1
+  let mut streak := 0
+  let mut bad := 0
+  while i < arr.size do
+    if bad == i + 1 then
+      i := i + 1; c := 1; bad := 0; streak := 0
+      continue
+    -- a chunk covering all of `[i, bad)` is bound to fail: stop one short of `bad`
+    let cc := if bad == 0 then c else min c (bad - i - 1)
+    let chunk := arr.extract i (i + cc)
+    let s' := chunk.foldl (fun t x => t.erase x) s
+    if ← passes e n s' then
+      s := s'
+      i := i + chunk.size
+      streak := streak + 1
+      if streak ≥ 2 then
+        c := 2 * cc; streak := 0
+      else
+        c := cc
+      if bad ≤ i then bad := 0
+    else if cc == 1 then
+      i := i + 1; c := 1; bad := 0; streak := 0
+    else
+      if bad == 0 || i + chunk.size < bad then bad := i + chunk.size
+      c := cc / 2; streak := 0
+  return s
+
+/-- Minimisation of the recorded set `s0` (task port-tool-seamcheck-speed).
+
+* The superset check first (budget 400000, as before): if `s0` is not enough the row is `NOT-CAPTURED`
+  (`none`), and that check's error is returned for the row's `head` (it used to be re-run for that).
+* `upstream := false` (`--upstream superset`) and no `ours` constant in `s0` (declaring module under
+  `CFT`): nothing the gate budgets can be load-bearing, so `s0` is returned as is, flagged `superset`.
+* Otherwise galloping leave-one-out (`gallop`) over `s0` in the order plain leave-one-out used.  The
+  order matters: an `ours`-first split (decide `ours` with every upstream constant allowed, leave-one-out
+  over the `ours` part only, then minimise upstream), measured on the equivalence sample, reported an
+  extra `ours` constant on two `CFT.ProfiniteCohomology.Deflation` theorems
+  (`deflation_thirdIso_naturality_zero`, `..._profinite_zero`: `deflationTateZero`): checks with large
+  allow-sets hit the 200000-heartbeat budget where smaller ones pass, so the oracle is not monotone, and a
+  different trajectory gives a different `needs_ours` -- a gate verdict change.  Same order as before,
+  same trajectory whenever chunk drops imply single drops.
+* Every returned minimised set passed a check (as before): `gallop` only accepts a drop that passed. -/
+def minimise (env : Environment) (e : Expr) (s0 : NameSet) (n : IO.Ref Nat) (upstream : Bool := true) :
+    MetaM (Option (List Name) × Option String × Bool) := do
+  n.modify (· + 1)
+  let sup ← run e .implicit none s0
+  unless sup.isNone do return (none, sup, false)
+  let all := s0.toList
+  if !upstream && all.all (fun c => !oursModule (declModule env c)) then return (some all, none, true)
+  let s ← gallop e n s0 all
+  return (some s.toList, none, false)
 
 /-- Where the result rows go.  NOT `logInfo`, and not `IO.getStdout`: inside a `run_cmd` both the
 message log and the standard streams are isolated by the command elaborator and released only when
@@ -199,14 +286,17 @@ def emit (rows : IO.FS.Stream) (s : String) : IO Unit := do
   rows.putStrLn s
   rows.flush
 
-/-- The module that declares `c` (`anonymous` when it is not imported, i.e. declared in this script). -/
-def declModule (env : Environment) (c : Name) : Name :=
-  match env.getModuleIdxFor? c with
-  | some i => env.header.moduleNames[i.toNat]!
-  | none => Name.anonymous
-
-/-- Our code: every module under `CFT` (including `CFT.ForMathlib.*`: ours until it lands upstream). -/
-def oursModule (m : Name) : Bool := (`CFT).isPrefixOf m
+/-- Dynamic slicing: with `SEAMCHECK_CLAIMS=<dir>` the k processes of one module all walk its declarations
+and each checks the ones it CLAIMS -- by creating `<dir>/<index>` exclusively (`writeNew` fails when the
+file exists), so every declaration is measured by exactly one process and an expensive theorem does not
+hold up a fixed share of the others (static `mod k` slices left one slice of `Deflation` running alone for
+minutes).  A process that dies leaves its claimed declarations unmeasured and its sentinel missing: the
+module is then incomplete, never silently short. -/
+def claim (dir : String) (i : Nat) : IO Bool := do
+  try
+    let _ ← IO.FS.Handle.mk (System.FilePath.mk dir / toString i) IO.FS.Mode.writeNew
+    return true
+  catch _ => return false
 
 end SeamCheck
 
@@ -217,6 +307,11 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   let env ← getEnv
   let some idx := env.getModuleIdx? `@@MODULE@@ | throwError "module not found: @@MODULE@@"
   let names := env.header.moduleData[idx]!.constNames
+  -- Slice @@SLICE@@ of @@NSLICES@@: a heavy module is split across Lean processes by the driver.  With
+  -- `SEAMCHECK_CLAIMS` set (the driver) this process checks the Prop-typed declarations it claims (`claim`);
+  -- without it (a hand-run script) those whose index among them is ≡ @@SLICE@@ mod @@NSLICES@@.
+  let claims? ← IO.getEnv "SEAMCHECK_CLAIMS"
+  let mut propIdx := 0
   for n in names do
     if SeamCheck.internalName env n then continue
     let some ci := env.find? n | continue
@@ -227,6 +322,11 @@ run_cmd Lean.Elab.Command.liftTermElabM do
     let some v := val? | continue
     let isPropTy ← try Meta.isProp ci.type catch _ => pure false
     unless isPropTy do continue
+    let mine ← match claims? with
+      | some d => SeamCheck.claim d propIdx
+      | none => pure (propIdx % @@NSLICES@@ == @@SLICE@@)
+    propIdx := propIdx + 1
+    unless mine do continue
     let t0 ← IO.monoMsNow
     let failMsg? ← SeamCheck.run v .implicit none SeamCheck.assume
     let t1 ← IO.monoMsNow
@@ -240,7 +340,10 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let ref ← IO.mkRef ({} : NameSet)
         let dflt ← SeamCheck.run v .default (some ref)
         let s0 ← ref.get
-        let min? ← SeamCheck.minimise v s0
+        let nchk ← IO.mkRef 0
+        let (min?, supErr, superset) ← SeamCheck.minimise env v s0 nchk @@UPSTREAM@@
+        let t2 ← IO.monoMsNow
+        let nChecks ← nchk.get
         let needsL := match min? with | some l => l | none => s0.toList
         let needs := ", ".intercalate (needsL.map toString)
         -- `ours` is decided by the DECLARING MODULE, not by the `CFT.` name prefix: a `def` we declare
@@ -250,23 +353,29 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let oursL := (needsL.zip mods).filterMap fun (c, m) => if SeamCheck.oursModule m then some c else none
         let ours := ", ".intercalate (oursL.map toString)
         let modsS := ", ".intercalate (mods.map toString)
-        let cap := if min?.isNone then "NOT-CAPTURED" else "min"
-        let head ← if min?.isNone then do
-            let e2 ← SeamCheck.run v .implicit none s0
-            pure (toString ((clean (e2.getD msg)).take 300))
-          else pure (toString ((clean msg).take 200))
-        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}\t[{ours}]\t[{modsS}]"
+        let cap := if min?.isNone then "NOT-CAPTURED" else if superset then "superset" else "min"
+        -- NOT-CAPTURED: the superset check's own error (`minimise` returns it; it used to be re-run here)
+        let head := if min?.isNone then toString ((clean (supErr.getD msg)).take 300)
+          else toString ((clean msg).take 200)
+        -- columns 12-14 (additive): ms of the `.default` run + minimisation, the number of strict re-checks,
+        -- and the size of the recorded set `s0` that was minimised
+        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}\t[{ours}]\t[{modsS}]\t{t2 - t1}\t{nChecks}\t{s0.size}"
   -- Completion sentinel: the driver reached the end of the module's constant list.  Without it a
   -- module with no Prop-typed declarations (only `def`/`abbrev` data, e.g.
   -- CFT.ProfiniteCohomology.RestrictedBarResolution) is indistinguishable from a run that died or
   -- was killed by the wall-clock timeout, and the gate must reject the latter (rule 2).
-  SeamCheck.emit rows s!"SEAMCHECK-DONE\t{names.size}"
+  SeamCheck.emit rows s!"SEAMCHECK-DONE\t{names.size}\t@@SLICE@@/@@NSLICES@@"
 '''
 
-def render_template(module: str, assume: str) -> str:
-    """The driver script for one module (`assume`: comma-separated raw Name literals)."""
+def render_template(module: str, assume: str, slice_: int = 0, nslices: int = 1, upstream: str = "min") -> str:
+    """The driver script for one module (`assume`: comma-separated raw Name literals), checking slice
+    `slice_` of `nslices` of its Prop-typed declarations (the default checks them all); `upstream` is
+    `min` (every FAIL row's load-bearing set minimised) or `superset` (a row whose recorded set has no
+    `ours` constant is left unminimised)."""
     return (LEAN_TEMPLATE.replace("@@INTERNAL_NAME@@", INTERNAL_NAME_LEAN)
-            .replace("@@MODULE@@", module).replace("@@ASSUME@@", assume))
+            .replace("@@MODULE@@", module).replace("@@ASSUME@@", assume)
+            .replace("@@SLICE@@", str(slice_)).replace("@@NSLICES@@", str(nslices))
+            .replace("@@UPSTREAM@@", "false" if upstream == "superset" else "true"))
 
 
 DECL_RE = re.compile(
@@ -401,64 +510,145 @@ def classify_needs(needs: list[str], f: list[str]) -> tuple[list[str], dict | No
     return [c for c in needs if prefix_ours(c)], None
 
 
-def check_module(repo: Path, module: str, timeout: int) -> dict:
+# Within-module parallelism (task port-tool-seamcheck-speed): a module with more than SLICE_THRESHOLD
+# Prop-typed declarations (estimated from the source: `theorem`/`lemma` keywords) is checked by k Lean
+# processes, slice i handling the checked declarations with index ≡ i (mod k), k = ceil(n / SLICE_SIZE)
+# capped at --jobs.  Each slice pays the import once (20-60 s), so only heavy modules are split.  Every
+# `lake env lean` holds one slot of LEAN_SLOTS (size --jobs), so slices and modules share the budget.
+SLICE_THRESHOLD = 60
+SLICE_SIZE = 20
+LEAN_SLOTS = threading.BoundedSemaphore(8)
+MAX_SLICES = 8
+UPSTREAM = "min"   # --upstream: `min` (minimise every FAIL row) or `superset` (skip rows with no `ours` constant recorded)
+
+
+def estimate_props(repo: Path, module: str) -> int:
+    markers, _, _ = source_markers(repo / (module.replace(".", "/") + ".lean"))
+    return sum(1 for m in markers.values() if m["kind"] in ("theorem", "lemma"))
+
+
+def n_slices(n_props: int) -> int:
+    if n_props <= SLICE_THRESHOLD:
+        return 1
+    return max(1, min(MAX_SLICES, -(-n_props // SLICE_SIZE)))
+
+
+def run_slice(repo: Path, module: str, timeout: int, slice_: int, nslices: int,
+              claims: Path | None = None) -> tuple[str, str, bool]:
+    """One Lean process, slice `slice_` of `nslices`: (rows-file text, stdout+stderr, timed out).  With `claims`
+    (a directory shared by the module's slices) the declarations are distributed dynamically (`SeamCheck.claim`)."""
     script_dir = repo / ".lake" / "seamcheck"
     script_dir.mkdir(parents=True, exist_ok=True)
     # pid in the name, like the rows file below: two runs in one worktree (a `--assume` what-if next to a
     # plain run) wrote the same script path and each could measure the other's `assume` list.
-    script = script_dir / f"{module}.{os.getpid()}.lean"
+    tag = f"{module}.{os.getpid()}" + (f".s{slice_}of{nslices}" if nslices > 1 else "")
+    script = script_dir / f"{tag}.lean"
     assume = ", ".join(f"`{c}" for c in ASSUME)   # raw Name literals: the def may live downstream of the checked module
-    script.write_text(render_template(module, assume), encoding="utf-8")
+    script.write_text(render_template(module, assume, slice_, nslices, UPSTREAM), encoding="utf-8")
     env = dict(os.environ)
     env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")
     # The rows go to a real file, flushed per declaration: a `run_cmd`'s stdout and message log are
     # isolated until the command ends, so a timeout used to discard the whole measurement.
     # pid in the name: two seamcheck runs in the same worktree (a worker's background run and the
-    # gate, say) must not truncate each other's rows.
-    rows_file = script_dir / f"{module}.{os.getpid()}.rows"
+    # gate, say) must not truncate each other's rows.  One rows file per slice.
+    rows_file = script_dir / f"{tag}.rows"
     rows_file.unlink(missing_ok=True)
     env["SEAMCHECK_ROWS"] = str(rows_file)
+    if claims is not None:
+        env["SEAMCHECK_CLAIMS"] = str(claims)
     timed_out = False
-    try:
-        r = subprocess.run(["lake", "env", "lean", str(script)], cwd=repo, capture_output=True, text=True,
-                           timeout=timeout, env=env)
-        out = r.stdout + r.stderr
-    except subprocess.TimeoutExpired as e:
-        # `subprocess.run` attaches the output read so far to the exception, but as BYTES even in
-        # text mode (CPython `Popen._communicate`), so an `isinstance(..., str)` test would throw it
-        # away; the rows file below is the reliable partial record either way.
-        raw = e.stdout
-        if isinstance(raw, (bytes, bytearray)):
-            raw = raw.decode("utf-8", "replace")
-        out = raw or ""
-        timed_out = True
-    rows = []
-    seen_rows = set()
+    with LEAN_SLOTS:
+        try:
+            r = subprocess.run(["lake", "env", "lean", str(script)], cwd=repo, capture_output=True, text=True,
+                               timeout=timeout, env=env)
+            out = r.stdout + r.stderr
+        except subprocess.TimeoutExpired as e:
+            # `subprocess.run` attaches the output read so far to the exception, but as BYTES even in
+            # text mode (CPython `Popen._communicate`), so an `isinstance(..., str)` test would throw it
+            # away; the rows file below is the reliable partial record either way.
+            raw = e.stdout
+            if isinstance(raw, (bytes, bytearray)):
+                raw = raw.decode("utf-8", "replace")
+            out = raw or ""
+            timed_out = True
     row_text = rows_file.read_text(encoding="utf-8", errors="replace") if rows_file.exists() else ""
     # per-pid files: remove them once read, or every run leaves two files per module behind
     rows_file.unlink(missing_ok=True)
     script.unlink(missing_ok=True)
-    for line in (row_text + "\n" + out).split("\n"):
-        if not line.startswith("SEAMCHECK\t"):
-            continue
-        if line in seen_rows:     # the rows file wins; a hand-run script may also echo them on stdout
-            continue
-        seen_rows.add(line)
-        f = line.split("\t")
-        row = {"name": f[1], "kind": f[2], "status": f[3], "ms": int(f[4]) if f[4].isdigit() else -1}
-        if row["status"] == "FAIL":
-            needs = [c.strip() for c in f[5].strip("[]").split(",") if c.strip()] if len(f) > 5 else []
-            row["needs"] = needs
-            row["default"] = f[6] if len(f) > 6 else ""
-            row["captured"] = (f[7] == "min") if len(f) > 7 else False
-            row["err"] = f[8] if len(f) > 8 else ""
-            row["needs_ours"], row["needs_modules"] = classify_needs(needs, f)
-        rows.append(row)
-    timeouts = [r for r in rows if r["status"] == "HB-TIMEOUT"]
-    # The sentinel goes to the rows file (like every other row), so look for it in BOTH texts: a
-    # `run_cmd`'s stdout is released only when the command ends, the rows file is flushed per line.
-    completed = any(l.startswith("SEAMCHECK-DONE") for l in (row_text + "\n" + out).split("\n"))
+    return row_text, out, timed_out
+
+
+def parse_row(line: str) -> dict:
+    f = line.split("\t")
+    row = {"name": f[1], "kind": f[2], "status": f[3], "ms": int(f[4]) if f[4].isdigit() else -1}
+    if row["status"] == "FAIL":
+        needs = [c.strip() for c in f[5].strip("[]").split(",") if c.strip()] if len(f) > 5 else []
+        row["needs"] = needs
+        row["default"] = f[6] if len(f) > 6 else ""
+        # `superset` (--upstream superset): no `ours` constant was even recorded, so `needs_ours` is exactly
+        # empty and `needs` is the unminimised recorded set -- captured for the gate, which reads only `needs_ours`
+        row["captured"] = (f[7] in ("min", "superset")) if len(f) > 7 else False
+        row["upstream_superset"] = len(f) > 7 and f[7] == "superset"
+        row["err"] = f[8] if len(f) > 8 else ""
+        row["needs_ours"], row["needs_modules"] = classify_needs(needs, f)
+        # additive columns 12-13: minimisation cost (ms of the `.default` run + minimisation, re-checks)
+        row["min_ms"] = int(f[11]) if len(f) > 11 and f[11].isdigit() else None
+        row["min_checks"] = int(f[12]) if len(f) > 12 and f[12].isdigit() else None
+        row["s0_size"] = int(f[13]) if len(f) > 13 and f[13].isdigit() else None
+    return row
+
+
+def merge_slices(slices: list[tuple[str, str, bool]], nslices: int) -> tuple[list[dict], bool, bool, list[str], str]:
+    """Merge the slices' outputs: (rows, completed, timed_out, script error lines, combined output).
+
+    `completed` requires the completion sentinel of EVERY slice (`SEAMCHECK-DONE\t<n>\t<i>/<k>`); a missing
+    slice is a PARTIAL measurement exactly like a timeout.  The sentinel goes to the rows file (like every
+    other row), so look for it in BOTH texts: a `run_cmd`'s stdout is released only when the command ends,
+    the rows file is flushed per line.  A sentinel without the slice field (a hand-run old script) counts
+    as the whole module, i.e. only when `nslices == 1`."""
+    rows, seen_rows, done, outs = [], set(), set(), []
+    timed_out = False
+    for row_text, out, to in slices:
+        timed_out = timed_out or to
+        outs.append(out)
+        for line in (row_text + "\n" + out).split("\n"):
+            if line.startswith("SEAMCHECK-DONE"):
+                f = line.split("\t")
+                if len(f) > 2 and "/" in f[2]:
+                    i, k = f[2].split("/", 1)
+                    if k.strip() == str(nslices):
+                        done.add(i.strip())
+                elif nslices == 1:
+                    done.add("0")
+                continue
+            if not line.startswith("SEAMCHECK\t"):
+                continue
+            if line in seen_rows:     # the rows file wins; a hand-run script may also echo them on stdout
+                continue
+            seen_rows.add(line)
+            rows.append(parse_row(line))
+    completed = done == {str(i) for i in range(nslices)}
+    out = "\n".join(outs)
     script_errors = [l[:160] for l in out.split("\n") if ": error:" in l]
+    return rows, completed, timed_out, script_errors, out
+
+
+def check_module(repo: Path, module: str, timeout: int) -> dict:
+    n_props = estimate_props(repo, module)
+    nslices = n_slices(n_props)
+    if nslices == 1:
+        slices = [run_slice(repo, module, timeout, 0, 1)]
+    else:
+        claims = repo / ".lake" / "seamcheck" / f"{module}.{os.getpid()}.claims"
+        shutil.rmtree(claims, ignore_errors=True)
+        claims.mkdir(parents=True)
+        try:
+            with ThreadPoolExecutor(max_workers=nslices) as ex:
+                slices = list(ex.map(lambda i: run_slice(repo, module, timeout, i, nslices, claims), range(nslices)))
+        finally:
+            shutil.rmtree(claims, ignore_errors=True)
+    rows, completed, timed_out, script_errors, out = merge_slices(slices, nslices)
+    timeouts = [r for r in rows if r["status"] == "HB-TIMEOUT"]
     src_path = repo / (module.replace(".", "/") + ".lean")
     markers, file_core, nlines = source_markers(src_path)
     fails = [r for r in rows if r["status"] == "FAIL"]
@@ -486,6 +676,9 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
         "hidden_needs_upstream_only": sum(1 for r in fails if not r["declared"] and r["needs"] and not r["needs_ours"]),
         "hidden_needs_none_recorded": sum(1 for r in fails if not r["declared"] and not r["needs"]),
         "check_ms_total": sum(max(r["ms"], 0) for r in rows), "check_ms_max": max([r["ms"] for r in rows], default=0),
+        # minimisation cost (`.default` run + minimisation) of the FAIL rows, and the slices the module ran in
+        "min_ms_total": sum(r.get("min_ms") or 0 for r in fails), "min_ms_max": max([r.get("min_ms") or 0 for r in fails], default=0),
+        "min_checks_total": sum(r.get("min_checks") or 0 for r in fails), "slices": nslices,
         "top_consts": consts.most_common(10),
         "not_captured": sum(1 for r in fails if not r.get("captured")),
         "fails": [{"name": r["name"], "declared": r["declared"], "weak_markers": r["weak_markers"],
@@ -498,7 +691,8 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
                    # module-classified `ours` subset of `needs` (declaring module under `CFT`, ForMathlib
                    # included) and the declaring module of each need; the gate reads `needs_ours`.
                    "needs_ours": r["needs_ours"], "needs_modules": r.get("needs_modules"),
-                   "captured": r.get("captured"), "default": r.get("default"), "err": r["err"][:160]} for r in fails],
+                   "captured": r.get("captured"), "upstream_superset": r.get("upstream_superset", False), "default": r.get("default"), "err": r["err"][:160],
+                   "min_ms": r.get("min_ms"), "min_checks": r.get("min_checks"), "s0_size": r.get("s0_size")} for r in fails],
     }
 
 
@@ -650,6 +844,7 @@ def check_module_cached(repo: Path, module: str, timeout: int, cdir: Path | None
 
 
 def main() -> None:
+    global ASSUME, LEAN_SLOTS, MAX_SLICES, SLICE_THRESHOLD, SLICE_SIZE, UPSTREAM
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True)
     ap.add_argument("--jobs", type=int, default=8)
@@ -657,9 +852,18 @@ def main() -> None:
     ap.add_argument("--out")
     ap.add_argument("--assume", default="", help="comma-separated constants to treat as implicit_reducible (what-if)")
     ap.add_argument("--cache", default="auto", help="result cache directory, `none`, or `auto` (see module docstring)")
+    ap.add_argument("--slice-threshold", type=int, default=SLICE_THRESHOLD,
+                    help="split a module with more Prop declarations than this across Lean processes")
+    ap.add_argument("--slice-size", type=int, default=SLICE_SIZE, help="target Prop declarations per slice")
+    ap.add_argument("--upstream", choices=("min", "superset"), default="min",
+                    help="minimise every FAIL row's load-bearing set (min, default), or leave a row whose recorded set "
+                         "has no `ours` constant unminimised (superset: faster; `needs_ours`, all the gate reads, is the same)")
     ap.add_argument("modules", nargs="+")
     a = ap.parse_args()
-    global ASSUME
+    LEAN_SLOTS = threading.BoundedSemaphore(max(1, a.jobs))
+    MAX_SLICES = max(1, a.jobs)
+    SLICE_THRESHOLD, SLICE_SIZE = a.slice_threshold, max(1, a.slice_size)
+    UPSTREAM = a.upstream
     ASSUME = [c.strip() for c in a.assume.split(",") if c.strip()]
     repo = Path(a.repo).resolve()
     mods = []
@@ -670,20 +874,24 @@ def main() -> None:
             mods.append(str(rel)[:-5].replace("/", "."))
         else:
             mods.append(m)
-    cdir = cache_dir(repo, a.cache)
+    # The cache key (checker hash, --assume, trace/olean/source) does not see --upstream: a `superset` run is
+    # never read from nor written to the cache, so a cached record is always a `min` measurement.
+    cdir = cache_dir(repo, a.cache) if UPSTREAM == "min" else None
     if cdir is not None:
         try:
             cdir.mkdir(parents=True, exist_ok=True)
         except OSError:
             cdir = None
     results = []
+    # heaviest modules first: their slices then start first and the tail is shortest
+    mods.sort(key=lambda m: -estimate_props(repo, m))
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:
         futs = {ex.submit(check_module_cached, repo, m, a.timeout, cdir): m for m in mods}
         for fut in as_completed(futs):
             r = fut.result()
             results.append(r)
             print(f"{r['module']:62} checked={r['checked']:4} FAIL={r['fail']:4} hidden={r['fail_hidden']:4} declared={r['fail_declared']:3} "
-                  f"ms={r['check_ms_total']:7}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}{' CACHED' if r.get('cached') else ''}",
+                  f"ms={r['check_ms_total']:7} min_ms={r.get('min_ms_total', 0):8} checks={r.get('min_checks_total', 0):6} slices={r.get('slices', 1)}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}{' CACHED' if r.get('cached') else ''}",
                   file=sys.stderr, flush=True)
     results.sort(key=lambda r: r["module"])
     T = lambda k: sum(r[k] for r in results)
@@ -700,7 +908,10 @@ def main() -> None:
         "hidden_needs_none_recorded": T("hidden_needs_none_recorded"),
         "fail_rate": round(T("fail") / max(T("ok") + T("fail"), 1), 4), "not_captured": T("not_captured"),
         "hidden_per_100_lines": round(100 * T("fail_hidden") / max(lines, 1), 3) if lines else None,
-        "check_ms_total": T("check_ms_total"), "timed_out": sum(r["timed_out"] for r in results),
+        "check_ms_total": T("check_ms_total"),
+        "min_ms_total": sum(r.get("min_ms_total") or 0 for r in results),
+        "min_checks_total": sum(r.get("min_checks_total") or 0 for r in results),
+        "timed_out": sum(r["timed_out"] for r in results),
         "partial": sum(r["partial"] for r in results),   # timed out but measured a prefix
         "unmeasured_modules": sorted(r["module"] for r in results if r["timed_out"] or r["script_errors"]),
         "script_errors": sum(1 for r in results if r["script_errors"]),

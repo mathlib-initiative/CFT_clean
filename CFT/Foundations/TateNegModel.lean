@@ -578,6 +578,15 @@ def IsCompleteResolutionCocycle (A : Rep k G) (n : ℕ)
   (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
       (dualStandardComplexValueEquiv A n).symm x = 0
 
+/-- **Unfolding lemma for `IsCompleteResolutionCocycle`.**  Consumers rewrite with this
+instead of unfolding the predicate by `change`/type ascription. -/
+theorem isCompleteResolutionCocycle_iff (A : Rep k G) (n : ℕ)
+    (x : Rep.EquivariantValueFun A (Fin (n + 1) → G)) :
+    IsCompleteResolutionCocycle A n x ↔
+      (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
+        (dualStandardComplexValueEquiv A n).symm x = 0 := by
+  rw [IsCompleteResolutionCocycle]
+
 omit [Finite G] in
 /-- **Naturality helper for `reduce_chainMap`: transport of a duality basis tensor
 through `diagonalSuccIsoFree` and `coinvariantsTensorFreeLEquiv`.**
@@ -1227,11 +1236,8 @@ theorem IsCompleteResolutionCocycle.map {A B : Rep k G} {n : ℕ}
     {x : Rep.EquivariantValueFun A (Fin (n + 1) → G)} (φ : A ⟶ B)
     (hx : IsCompleteResolutionCocycle A n x) :
     IsCompleteResolutionCocycle B n (Rep.mapValueFun φ x) := by
-  have hx' : (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
-      (dualStandardComplexValueEquiv A n).symm x = 0 := hx
-  change (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
-      (dualStandardComplexValueEquiv B n).symm (Rep.mapValueFun φ x) = 0
-  rw [dualStandardComplexValueEquiv_symm_mapValueFun, ← Category.assoc, hx',
+  rw [isCompleteResolutionCocycle_iff] at hx ⊢
+  rw [dualStandardComplexValueEquiv_symm_mapValueFun, ← Category.assoc, hx,
     Limits.zero_comp]
 
 /-- **Coefficient transport of the complete-resolution coboundary condition**

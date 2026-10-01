@@ -13,7 +13,7 @@
    "evidence": ".lake/seams2.json was measured with the tag: the `negDegSeamBoundaryDescent_rhs_collapse_PP*` and `negDegSeamPullbackCanon_zero_norm_sum` rows are present there with captured=false"
   }
  ],
- "reason": "Not a wrapper: an element defined by a formula, `(ind A).ρ (τ 0) (negSeamCanonSingle A (x ((τ 0)⁻¹ • τ)))`, whose interface is its equation lemma and `normHom_negDegSeamLiftCanon`. Measured, the rows naming it do not depend on it.",
+ "reason": "Not a wrapper: an element defined by a formula, `(ind A).ρ (τ 0) (negSeamCanonSingle A (x ((τ 0)⁻¹ • τ)))`, whose interface is its equation lemma and `normHom_negDegSeamLiftCanon`. Scope of the measurement: the draft CFT.Cup.TateExplicit (4 NOT-CAPTURED rows, the tag was built and changes none) and the gate's seamcheck of its defining module CFT.Foundations.TateConnectingReprNegGeneral (.lake/port-seams.json, .lake/seams3.json: no failing row names it).",
  "task": "port-cup-l22-1-1-1",
  "date": "2026-10-01"
 }

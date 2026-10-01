@@ -8,7 +8,7 @@
    "evidence": ".lake/seams2.json (same draft after the tags/API lemmas of task port-cup-l22-1-1-1: hidden_needs_ours 65, captured hidden-ours rows 35, failing theorems 176 -> 171); what-if: .lake/seams-whatif.json: `seamcheck.py --upstream superset --assume CFT.Cup.tateCup,CFT.Foundations.IsCompleteResolutionCocycle,CFT.Cup.shiftUpPairingRight,CFT.Foundations.negDegSeamPullback,CFT.Foundations.negDegSeamDiff ... CFT.Cup.TateExplicit` -> failing theorems 171 -> 171; per-row: every row naming it in .lake/seams2.json is still present in .lake/seams-whatif.json with captured=false."
   }
  ],
- "reason": "Not a wrapper: an `EquivariantValueFun` subtype literal whose function is `negDegSeamPullbackFun`, a `Classical.choose` pull-back through `S.f`; its interface is `negDegSeamPullback_spec`. Measured, a tag changes no row.",
+ "reason": "Not a wrapper: an `EquivariantValueFun` subtype literal whose function is `negDegSeamPullbackFun`, a `Classical.choose` pull-back through `S.f`; its interface is `negDegSeamPullback_spec` / `negDegSeamPullback_equivariant`. Scope of the measurement: the draft CFT.Cup.TateExplicit (1 NOT-CAPTURED row, what-if tag changes it not) and the gate's seamcheck of its defining module CFT.Foundations.TateConnectingReprNegGeneral (.lake/port-seams.json, .lake/seams3.json: no failing row names it).",
  "task": "port-cup-l22-1-1-1",
  "date": "2026-10-01"
 }

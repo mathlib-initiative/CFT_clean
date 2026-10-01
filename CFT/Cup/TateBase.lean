@@ -374,7 +374,6 @@ colimits, `A ◁ cokernel.π (shiftUpHom B)` is a cokernel of `A ◁ shiftUpHom 
 we `desc` the cofork `indPairingRight A B C φ ≫ cokernel.π (shiftUpHom C)`, whose
 zero condition is the first ladder square. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(iv); foundations:dim-shift
-@[implicit_reducible]
 noncomputable def shiftUpPairingRight (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
     A ⊗ shiftUp B ⟶ shiftUp C :=
   (isColimitOfHasCokernelOfPreservesColimit (tensorLeft A) (shiftUpHom B)).desc
@@ -538,7 +537,6 @@ theorem shiftDownPairingLeft_aux (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
 /-- **Shifted-term pairing, first slot (`shiftDown`)**:
 `shiftDown A ⊗ B ⟶ shiftDown C` via the universal property of the kernel. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(iii); foundations:dim-shift
-@[implicit_reducible]
 noncomputable def shiftDownPairingLeft (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
     shiftDown A ⊗ B ⟶ shiftDown C :=
   kernel.lift (normHom C) ((kernel.ι (normHom A) ▷ B) ≫ indPairingLeft A B C φ)

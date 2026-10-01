@@ -1,14 +1,14 @@
 {
  "definition": "CFT.Foundations.negDegSeamDiff",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "Measure first: is the definition load-bearing in any row the gate judges?",
-   "outcome": "No. It is named only in 1 NOT-CAPTURED row(s) of the draft (`kernelι_shiftDown_tateNegOneCupCochain_negDegSeamPullback_apply`; residual: a `DFunLike` congruence (`Rep.Hom.hom` on a composite) outside CFT): the strict check fails there even with the whole recorded `.default` set (85-233 constants, this definition included) unfoldable, so the name is an over-approximation and the gate skips those rows. A what-if run assuming the definition `implicit_reducible` leaves all 1 row(s) failing and uncaptured.",
-   "evidence": ".lake/seams2.json (same draft after the tags/API lemmas of task port-cup-l22-1-1-1: hidden_needs_ours 65, captured hidden-ours rows 35, failing theorems 176 -> 171); what-if: .lake/seams-whatif.json: `seamcheck.py --upstream superset --assume CFT.Cup.tateCup,CFT.Foundations.IsCompleteResolutionCocycle,CFT.Cup.shiftUpPairingRight,CFT.Foundations.negDegSeamPullback,CFT.Foundations.negDegSeamDiff ... CFT.Cup.TateExplicit` -> failing theorems 171 -> 171; per-row: every row naming it in .lake/seams2.json is still present in .lake/seams-whatif.json with captured=false."
+   "fix": "Use the definition's equation lemma instead of a closing `rfl`: in `negDegSeamPullback_isCocycle` (CFT/Foundations/TateConnectingReprNegGeneral.lean) the `hkey` step ended `rw [… dualStandardComplexValueEquiv_d_apply]; rfl`, the `rfl` unfolding `negDegSeamDiff` against the `insertNth` sum; it is now `rw [… dualStandardComplexValueEquiv_d_apply, negDegSeamDiff]`, and the final `rw [IsCompleteResolutionCocycle, …]` became `rw [isCompleteResolutionCocycle_iff, …]`",
+   "outcome": "WORKS: before, the captured hidden row `negDegSeamPullback_isCocycle` (TateConnectingReprNegGeneral.lean:263) needed {negDegSeamDiff, Function.Injective}; after it needs only `Function.Injective` (Mathlib convention). No other row of the touched modules names it; the 1 draft-TateExplicit row naming it (`kernelι_shiftDown_tateNegOneCupCochain_negDegSeamPullback_apply`) is NOT-CAPTURED (round 0, .lake/seams2.json).",
+   "evidence": "before: .lake/port-seams.json (gate run of round 0 on the 7 touched modules); after: .lake/seams3.json (`python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --upstream superset --cache none --out .lake/seams3.json CFT.Foundations.TateNegModel CFT.Foundations.TateConnectingReprNegGeneral`, after `lake build CFT.Foundations.TateConnectingReprNegGeneral` green); full `lake build` and `bash scripts/port-gate.sh` green with the change."
   }
  ],
- "reason": "Not a wrapper: the alternating `insertNth` sum `∑ p, ∑ h, (-1)^p • negDegSeamLift … (Fin.insertNth p h c)`; its interface is the equation lemma plus `negDegSeamDiff_g_eq_zero`/`negDegSeamPullback_spec`. Measured, a tag changes no row.",
+ "reason": "Not a wrapper (the alternating `insertNth` sum `∑ p, ∑ h, (-1)^p • negDegSeamLift … (Fin.insertNth p h c)`), so not tagged; its interface is its equation lemma (`rw [negDegSeamDiff]`) plus `negDegSeamDiff_g_eq_zero`, `negDegSeamDiff_equivariant`, `negDegSeamPullback_spec`.",
  "task": "port-cup-l22-1-1-1",
- "date": "2026-10-01"
+ "date": "2026-10-02"
 }

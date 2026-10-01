@@ -13,7 +13,7 @@
    "evidence": "CFT/Cup/TateUniqueness.lean:298-299; .lake/seams-whatif.json"
   }
  ],
- "reason": "Not a wrapper and nothing to unfold: `tateCup := (exists_unique_isTateCup).exists.choose`. Tagging would expose `Exists.choose` (the same shape as the `CompleteResolution.homotopyEquiv` verdict) and, measured, changes no row. The interface is `tateCup_isTateCup` and the uniqueness theorem, which the consumers already use; the seams of those rows are not this definition's.",
+ "reason": "Not a wrapper: `tateCup := (exists_unique_isTateCup).exists.choose`; tagging would expose `Exists.choose` (the same shape as the `CompleteResolution.homotopyEquiv` verdict). Scope of the measurement: the draft CFT.Cup.TateExplicit only (14 NOT-CAPTURED rows, what-if tag changes none of them); its defining module CFT/Cup/TateUniqueness.lean was not seam-checked in this task. The interface is `tateCup_isTateCup` and the uniqueness theorem, which the consumers already use.",
  "task": "port-cup-l22-1-1-1",
  "date": "2026-10-01"
 }

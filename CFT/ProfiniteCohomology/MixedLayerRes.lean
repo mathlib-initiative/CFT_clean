@@ -33,6 +33,13 @@ three children of `foundations-13-3-4-2-1-3-1-2-3-4-1-1-2`):
   morphism `A^U ↪ A^V` (the layer-image analogue of `coeffInfl`), with the
   transitivity `mixedCoeffInfl_comp_heq` and identity `mixedCoeffInfl_refl_eqToHom`.
 
+(Reshaped onto Mathlib's continuous cohomology, `tasks/sources/CONTCOHOM_TOPREP.md` §2: the
+coefficients are objects of `TopRep k _`, the group-pullback engine is
+`ContinuousCohomology.map φ f n` along a `→ₜ*` — hence the continuous bundling
+`contMixedLayerProj` of `mixedLayerProj` — and the functoriality statements are
+`ContinuousCohomology.map_comp` followed by `ContinuousCohomology.map_congr`, whose coefficient
+hypothesis compares underlying continuous linear maps instead of an `HEq`.)
+
 The transition cohomology map `mixedLayerInflationMap` and the packaged functor
 `mixedLayerTargetSystem` are built in the sibling children `-2-2` / `-2-3`.
 -/

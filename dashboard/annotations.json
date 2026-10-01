@@ -7,6 +7,55 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar::backward.isDefEq.respectTransparency.types=false::indTraceCoinv_mk_indVMk": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.trivial"
+  ],
+  "note": "Marker inherited from port-source (BUMP A.1): `indTraceCoinv` is stated through the `Rep.res S.subtype (Rep.trivial k H k)` ≡ `Rep.trivial k S k` spelling, so `ModuleCat.hom_comp` cannot split the composite at instances transparency. Load-bearing set: Mathlib's `Representation.trivial` only. The two `erw` in the proof are kept for the same junction (sweep_erw.py run: 0 of 2 demotable).",
+  "evidence": "Marker removed and rebuilt: `HomologyMackeyCoinvariantsBaseChar.lean:227:6: Tactic rewrite failed: Did not find an occurrence of the pattern`; restored. seamcheck .lake/seams_bc.json.",
+  "task": "port-profinitecohomology-l12-1",
+  "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar::backward.isDefEq.respectTransparency.types=false::restrictNormCoeffComposite_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.Coinvariants",
+   "groupHomology.H0Iso",
+   "Representation.ind",
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "Marker inherited from port-source (BUMP A.1: `restrictNormCoeffComposite` is defined through the `(quotientToCoinvariantsFunctor k U).obj A` ≡ `Coinvariants (A.ρ.comp U.subtype)` seam). seamcheck does not minimise this row (captured: false; 130 constants recorded). A what-if with every CFT definition in the recorded set assumed implicit_reducible (quotientToCoinvariantsIndCorLayerIso, quotientToCoinvariantsIndIso, Rep.indComp, Rep.indFunctorCompIso, indTraceCoinv, coinvRelabelCorLayer, restrictNormCoeffComposite) leaves the theorem failing, so no CFT definition is binding; verdicts: existing api-lemma files for the first four, new api-lemma files for indTraceCoinv and coinvRelabelCorLayer. Of the three `erw` sites, one was demoted to `rw` (sweep_erw.py), two kept.",
+  "evidence": "Marker removed and rebuilt: `HomologyMackeyCoinvariantsBaseChar.lean:335:7: Tactic rewrite failed: Did not find an occurrence of the pattern`; restored. What-if: seamcheck --assume <7 names> --out .lake/seams_bc_whatif.json, fail count unchanged.",
+  "task": "port-profinitecohomology-l12-1",
+  "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar::backward.isDefEq.respectTransparency=false::homologyMackeyCoinvariantsSide_zero_H0π_push": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology.functor",
+   "groupHomology.coinfNatTrans",
+   "Rep.quotientToCoinvariantsFunctor",
+   "Representation.Coinvariants",
+   "Representation.ofQuotient",
+   "QuotientGroup.con"
+  ],
+  "note": "Marker inherited from port-source and load-bearing for elaboration. After this contribution tagged the four CFT wrappers the proof unfolds (coinflationHomology, transportTailPrefix, coinvTransportPrefix, homologyMackeyCoinvariantsSide; verdicts under dashboard/definitions/), seamcheck's load-bearing set has no CFT definition: what remains is the `groupHomology A 0` vs `H0 A` / `(quotientToCoinvariantsFunctor k U).obj A` vs `quotientToCoinvariants A U` carrier spellings of Mathlib's groupHomology.functor / Rep.quotientToCoinvariantsFunctor / Representation.Coinvariants instances.",
+  "evidence": "Marker removed and rebuilt: `HomologyMackeyCoinvariantsBaseChar.lean:133:6: Tactic rewrite failed: Did not find an occurrence of the pattern` (the `groupHomology.H0π_comp_map_assoc` chain); restored. seamcheck .lake/seams_bc.json: needs_ours [].",
+  "task": "port-profinitecohomology-l12-1",
+  "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid::maxHeartbeats=800000::indIso_hom_eq_midMap_outerMap_carrier": {
+  "cause": "perf",
+  "needs": [
+   "Rep.barResolution",
+   "Representation.trivial"
+  ],
+  "note": "Heartbeat bump inherited from port-source (two giant-object junction whnf: the outer carrier peel plus `midMap_fold`). The three other port-source bumps of this module were measured dead and removed. Load-bearing set Mathlib-only (`Rep.barResolution` vs `barComplex`, `Representation.trivial`).",
+  "evidence": "All four bumps removed and rebuilt: `HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid.lean:96:12: (deterministic) timeout at whnf, maximum number of heartbeats (200000)` for this theorem only; the bump restored on it alone, module green.",
+  "task": "port-profinitecohomology-l12-1",
+  "date": "2026-10-02"
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [

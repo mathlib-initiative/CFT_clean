@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coinflationHomology",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (Deflation.lean); it is one component `(groupHomology.coinfNatTrans U n).app A` of a Mathlib natural transformation, a transparent wrapper",
+   "outcome": "after the three HomologyMackeySides/TransportTailNormalForm tags, `homologyMackeyCoinvariantsSide_zero_H0π_push` still needed exactly `coinflationHomology`; with this tag its load-bearing set has no CFT definition left. Repointing the consumer to the rfl API lemma `coinflationHomology_eq` instead did NOT remove it (the composite `coinflationHomology ≫ transportTailPrefix` inside `coinvTransportPrefix` is typed through the value). Full `lake build` (4352 jobs, 179 modules downstream of Deflation) green with the tag",
+   "evidence": "seamcheck .lake/seams_bc.json CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar: needs_ours ['CFT.ProfiniteCohomology.coinflationHomology'] before, [] after; .lake/worker-build.log `Build completed successfully (4352 jobs)`"
+  }
+ ],
+ "reason": "Transparent wrapper over Mathlib's `groupHomology.coinfNatTrans` component; tagged in its defining module.",
+ "task": "port-profinitecohomology-l12-1",
+ "date": "2026-10-02"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l12-1
 title: "Port 4 ProfiniteCohomology module(s), import level 12, slab 7: ContinuousInfResContShiftMidColim, HomologyMackeyCoinvariantsBaseChar, HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid, LayerTransport"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l02-1, port-profinitecohomology-l02-3, port-profinitecohomology-l04-1, port-profinitecohomology-l05-1, port-profinitecohomology-l08-1, port-profinitecohomology-l11-1, port-profinitecohomology-l11-2, port-profinitecohomology-l11-3]
 summary: "Port 4 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,28 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 12).
+  Session 1 (2026-10-02): all four modules ported, green, gate-clean.
+  - ContinuousInfResContShiftMidColim: reshaped (recorded in tasks/sources/reshaped_modules.json): h1 spelled
+    `IsZero (continuousCohomology 1 (discreteModel …))`, the spelling of the consumed
+    `contShiftUpFiniteShiftLayerNatIso`. No seams.
+  - HomologyMackeyCoinvariantsBaseChar / LayerTransportColimHomology: `fixedRep` → `Rep.quotientToInvariants` (map row);
+    every other "Unknown identifier" in LayerTransportColimHomology was a cascade of that one rename.
+  - File-level `openClassical`/`open scoped Classical`/`attribute [local instance] Fintype.ofFinite` removed; unused
+    `[Finite _]`/`[DecidableEq ↥K]` section binders dropped as in the parents; PushMid's namespace-level `open Classical`
+    became per-declaration `open Classical in` (provenance of the `DecidableEq ↥K` instance is load-bearing there).
+  - Tagged @[implicit_reducible] (transparent composites/wrappers): coinflationHomology (Deflation),
+    transportTailPrefix (TransportTailNormalForm), coinvTransportPrefix, homologyMackeyCoinvariantsSide
+    (HomologyMackeySides). API lemmas: uSideContCoeff_hom_toLinearMap / uSideContCoeff_hom_apply.
+  - Dead flags removed: all 4 respectTransparency in LayerTransportColimHomology, 3 of 4 maxHeartbeats in PushMid.
+  - Kept: 3 respectTransparency(.types) markers in BaseChar (upstream, annotated), 2+2 `erw` there (sweep_erw: 1 of 5 demoted).
+  Lessons:
+  - Next time, read the first error of a port before theorising: a single retired name (`fixedRep`) produced ~40
+    "Unknown identifier"/type-mismatch errors downstream of the definition it broke; one sed fixed all of them.
+  - Next time, try deleting every inherited `set_option … in` of a freshly ported module in one go and rebuild: in
+    LayerTransportColimHomology all four respectTransparency flags and in PushMid three of four maxHeartbeats were dead.
+  - Next time a declared seam names wrappers in heavy upstream modules, measure the fan-out before deciding: tagging
+    `coinflationHomology` in Deflation (179 dependents) rebuilt green in ~3 min of `lake build`, far cheaper than feared.
+  - Watch for: an rfl API lemma (`coinflationHomology_eq`) does not remove a seam that lives in the *type* of a
+    composite inside another definition's body — only the tag did (seamcheck before/after in the verdict file).
+  - `seamcheck.py --assume a,b,c` is the cheap what-if for an uncaptured row: it shows whether any named CFT definition
+    is binding without touching the tree.

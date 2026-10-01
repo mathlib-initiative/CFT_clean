@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideContCochainMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`uSideContCochainMap_refl` now opens with `rw [uSideContCochainMap]` (the equation lemma, as `uSideContCochainMap_comp` already did) instead of letting `Eq.trans (contCochainsMap_hom_congr …)` unify against the folded name",
+   "outcome": "seam gone",
+   "evidence": "seamcheck .lake/seams_lt.json: uSideContCochainMap_refl has no CFT definition in its load-bearing set"
+  }
+ ],
+ "reason": "A `contCochainsMap` application; its equation lemma is the API.",
+ "task": "port-profinitecohomology-l12-1",
+ "date": "2026-10-02"
+}

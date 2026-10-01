@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.indTraceCoinv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "what-if: seamcheck --assume with all seven CFT definitions named by the (uncaptured) row of `restrictNormCoeffComposite_apply` treated as implicit_reducible (quotientToCoinvariantsIndCorLayerIso, quotientToCoinvariantsIndIso, Rep.indComp, Rep.indFunctorCompIso, indTraceCoinv, coinvRelabelCorLayer, restrictNormCoeffComposite) — equivalent to tagging all of them",
+   "outcome": "no change: the theorem fails at .implicit with and without the allow-list, so this definition is not a binding constraint; the residue is Mathlib-side (Representation.Coinvariants / groupHomology.H0Iso / Rep.ind carriers)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none --assume <the 7 names> --out .lake/seams_bc_whatif.json CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar: fail 9, identical to the plain run"
+  },
+  {
+   "fix": "use the definition's API lemma instead of unfolding",
+   "outcome": "the API exists: `indTraceCoinv_mk_indVMk` (generator formula, HomologyMackeyCoinvariantsBaseChar); the consumer `restrictNormCoeffComposite_apply` already chains through it",
+   "evidence": "CFT/ProfiniteCohomology/HomologyMackeyCoinvariantsBaseChar.lean, restrictNormCoeffComposite_apply (factors 5/6)"
+  }
+ ],
+ "reason": "Composite of isos/coinvariants maps whose generator formula is the intended API; tagging is shown not to help (what-if).",
+ "task": "port-profinitecohomology-l12-1",
+ "date": "2026-10-02"
+}

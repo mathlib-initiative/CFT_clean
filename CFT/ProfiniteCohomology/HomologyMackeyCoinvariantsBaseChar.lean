@@ -328,6 +328,14 @@ that boundary. -/
 theorem restrictNormCoeffComposite_apply (x : A.V) :
     (restrictNormCoeffComposite A U K).hom x
       = Representation.Coinvariants.mk _ (invLiftRestrictNormSumK A U K x) := by
+  -- Length (≈60 lines): necessary — seven factors, each evaluated on a generator.  The per-factor
+  -- lemmas are already extracted (`indUnitCoeff_hom_apply`, `quotientToCoinvariantsIndCorLayerIso_
+  -- hom_mk`, `indTraceCoinv_mk_indVMk`, `coinvRelabelCorLayer_mk`); what remains is spelling the
+  -- `h5`–`h7` instances so the tail chains in term mode (a `rw` motive fails across the
+  -- coinvariants-carrier boundary).  Construction: `restrictNormCoeffComposite` is a `ModuleCat`
+  -- composite of `toModuleCatHom` coercions, which is what forces the `erw` normalisation; a
+  -- `Rep`-level definition would remove it, but its statement is fixed by port-source.  Strategy:
+  -- direct factor-by-factor evaluation, not circular.
   classical
   rw [restrictNormCoeffComposite]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]

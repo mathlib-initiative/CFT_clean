@@ -1317,7 +1317,8 @@ theorem iCycles_tateNegOneHomCycle_hom_gen [DecidableEq G] (C : Rep k G) (E : C)
   rw [hB]
   -- Step C: the negative comparison component is `componentNeg C 0`.
   have hf : (tateComplexIsoLinearYoneda C).hom.f (-1)
-      = (tateComplexIsoLinearYoneda.componentNeg C 0).hom := rfl
+      = (tateComplexIsoLinearYoneda.componentNeg C 0).hom :=
+    tateComplexIsoLinearYoneda_hom_f_negSucc C 0
   rw [hf]
   -- Step D: evaluate the transpose morphism on the generator (target-factor helper).
   change (tateComplexIsoLinearYoneda.componentNegEquiv C 0
@@ -2213,7 +2214,7 @@ theorem cupHPairing_zero_zero_eq_invariantsCup (A B C : Rep k G) (φ : A ⊗ B �
   simp only [Iso.inv_hom_id_apply]
   -- Remaining: `invariantsFunctor.map φ (cup00 a b) = invariantsBilin φ a b`.
   apply Subtype.ext
-  simp only [invariantsBilin_coe]
+  rw [invariantsBilin_coe, ← cup00_apply_coe]
   rfl
 
 -- Long proof (87 lines), the three questions: (1) necessary? Yes: one second-slot dimension shift
@@ -2437,7 +2438,12 @@ theorem tateCup_explicit_p0_base_q1 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
                   (d_cochainsIso₀_inv_invariant A x) hy)))
         from rfl]
     rw [map_π_cocyclesMk]
-    congr 1
+    apply congrArg
+    apply (ModuleCat.mono_iff_injective (groupCohomology.iCocycles C (0 + 1))).1 inferInstance
+    rw [groupCohomology.iCocycles_mk, groupCohomology.iCocycles_mk]
+    funext g
+    rw [pull_apply]
+    rfl
   -- Specialize the `(0,1)` rung.
   have key := tateCup_explicit_zero_one A B C φ ((groupCohomology.H0Iso A).inv.hom x)
       (tateCocycleClass B 1 y hy)
@@ -6216,6 +6222,7 @@ theorem exists_negSeamShiftDownPrimitive_generator (A B C : Rep k G) (φ : A ⊗
     rw [d_negSeamNaiveLift A B C φ m x y hy g,
         d_negSeamNaiveLift A B C φ m (A.ρ s x - x) y hy g]
     funext t
+    rw [Pi.sub_apply, indRightTranslate_hom_apply]
     change φ.hom (A.ρ (t * s) x ⊗ₜ[k] (y g)) - φ.hom (A.ρ t x ⊗ₜ[k] (y g))
       = φ.hom (A.ρ t (A.ρ s x - x) ⊗ₜ[k] (y g))
     rw [map_sub, TensorProduct.sub_tmul, map_sub, map_mul, Module.End.mul_apply]
@@ -6598,6 +6605,7 @@ theorem exists_negSeamShiftDownPrimitive_generator0 (A B C : Rep k G) (φ : A �
     rw [d_negSeamNaiveLift0 A B C φ x y hy g,
         d_negSeamNaiveLift0 A B C φ (A.ρ s x - x) y hy g]
     funext t
+    rw [Pi.sub_apply, indRightTranslate_hom_apply]
     change φ.hom (A.ρ (t * s) x ⊗ₜ[k] (y g)) - φ.hom (A.ρ t x ⊗ₜ[k] (y g))
       = φ.hom (A.ρ t (A.ρ s x - x) ⊗ₜ[k] (y g))
     rw [map_sub, TensorProduct.sub_tmul, map_sub, map_mul, Module.End.mul_apply]
@@ -7213,6 +7221,7 @@ theorem normHom_negSeamTargetNaiveLiftM0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   funext σ
   rw [groupCohomology.cochainsMap_id_f_apply, Function.comp_apply, normHom_hom_apply,
     tateNegTwoQ1CupElement_def]
+  simp only [negSeamTargetNaiveLiftM0_apply]
   exact Equiv.sum_comp (Equiv.funUnique (Fin 1) G).symm
     (fun t' : Fin 1 → G =>
       φ.hom

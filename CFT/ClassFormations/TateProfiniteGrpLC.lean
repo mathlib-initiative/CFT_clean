@@ -188,6 +188,10 @@ functors identify their carriers with the same sections; this is the composite
 `↥(limit F) ≃ F.sections = D.sections ≃ ↥(limit D)`. It commutes with the limit projections
 (`tateProfiniteLimitEquivLC_π`). -/
 -- blueprint.tex cf:universal-norms-lc (the two limit carriers agree)
+-- Transparent wrapper (composite of Mathlib's `Types.isLimitEquivSections` equivalences and the
+-- identity relabelling of the shared sections): `implicit_reducible` (PORT_STANDARD.md §3 rule 3;
+-- verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def tateProfiniteLimitEquivLC (C : Rep k G) (hlc : IsLevelCompact C)
     (n : ℤ) (hn : n ≤ 0) :
     ↥(limit (tateProfiniteDiagramLC C hlc n hn)) ≃ ↥(limit (tateProfiniteDiagram C n hn)) :=

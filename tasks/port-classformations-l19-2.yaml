@@ -68,7 +68,18 @@ notes: |
     theorems (unusedSectionVars; same idiom as TateProfiniteGrpLC, sigdiff accepts it); `letI` -> `let` in two proofs.
     Extracted `private preservesLimit_forget_profiniteGrp` (Mathlib lacks the instance); three-question comments on
     `tateProfiniteTransportLC` (~80 lines) and `continuous_into_tateProfiniteLC` (~45).
+  Revision 2026-10-02 (reviewer round 1, criterion 4): the ~80-line `tateProfiniteTransportLC` duplicated the
+    sections bijection of `tateProfiniteProfiniteGrpLC_addEquiv`. Now built once in TateProfiniteGrpLC:
+    public `preservesLimit_forget_profiniteGrp` (replaces the inline `hpres` there and the private copy here),
+    `tateProfiniteLimitEquivLC` (Equiv `↥(limit F) ≃ ↥(limit D)`, composite of `Types.isLimitEquivSections` with the
+    identity sections relabel; tagged `@[implicit_reducible]`, verdict file, hidden ours 1 -> 0) + `_π`,
+    `tateProfiniteLimitAddEquivLC` + `_π`. `tateProfiniteProfiniteGrpLC_addEquiv` is now 2 lines and
+    `tateProfiniteTransportLC` ~20 (no length comment needed). Fold-in: `hfun` stated on `⇑(tateProfiniteπ …)`,
+    dropping the `rw [show … from rfl]` eta step.
   Lessons:
+  - Next time a `Nonempty (A ≃+ B)` theorem's proof builds the equivalence and a consumer needs its projection
+    property, extract the equivalence as a `def` + `_π` lemma in the theorem's module and prove the theorem as
+    `⟨def⟩`, instead of re-deriving it downstream (reviewer criterion 4 rejects the copy).
   - Next time, when extracting a `have` from a `def` body into a private theorem, add `omit [...] in` for the section
     instances it does not use: otherwise they are auto-included in the lemma and propagate into the `def`, and every
     downstream `omit [TotallyDisconnectedSpace G] in` breaks with "cannot omit referenced section variable".

@@ -82,6 +82,18 @@ def homologyFibreSet {U : OpenNormalSubgroup G} {n : ℕ} [NeZero n]
         (inf_le_right : (V ⊓ U : OpenNormalSubgroup G) ≤ U) n).hom w = x }
 
 omit [TotallyDisconnectedSpace G] in
+/-- Membership in the meet-based fibre set (the unfolding point of `homologyFibreSet`). -/
+theorem mem_homologyFibreSet {U : OpenNormalSubgroup G} {n : ℕ} [NeZero n]
+    {x : groupHomology (Rep.quotientToInvariants A U.toSubgroup) n}
+    {V : OpenNormalSubgroup G} {z : groupHomology (Rep.quotientToInvariants A V.toSubgroup) n} :
+    z ∈ homologyFibreSet (A := A) x V ↔
+      ∃ w, (layerNormTransitionHomology (A := A)
+          (inf_le_right : (V ⊓ U : OpenNormalSubgroup G) ≤ U) n).hom w = x ∧
+        (layerNormTransitionHomology (A := A)
+          (inf_le_left : (V ⊓ U : OpenNormalSubgroup G) ≤ V) n).hom w = z :=
+  Iff.rfl
+
+omit [TotallyDisconnectedSpace G] in
 /-- The meet-based fibre set is **nonempty**: since `x` lies in the range of
 `N_{U/(V⊓U)}` (instantiating `hx` at `V ⊓ U ≤ U`), a preimage `w` exists, and its
 `N_{V/(V⊓U)}`-image lies in `homologyFibreSet x V`. -/
@@ -99,7 +111,7 @@ theorem homologyFibreSet_nonempty {U : OpenNormalSubgroup G} {n : ℕ} [NeZero n
     rw [Submodule.mem_iInf] at h1
     exact h1 inf_le_right
   obtain ⟨w, hw⟩ := hmem
-  exact ⟨_, Set.mem_image_of_mem _ (show _ = x from hw)⟩
+  exact ⟨_, mem_homologyFibreSet.mpr ⟨w, hw, rfl⟩⟩
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Well-definedness of the transitions on the fibre system**
@@ -116,14 +128,13 @@ theorem homologyFibreMap_mem {U : OpenNormalSubgroup G} {n : ℕ} [NeZero n]
     {z : groupHomology (Rep.quotientToInvariants A W.toSubgroup) n}
     (hz : z ∈ homologyFibreSet (A := A) x W) :
     (layerNormTransitionHomology (A := A) hWV n).hom z ∈ homologyFibreSet (A := A) x V := by
-  obtain ⟨w, hw, rfl⟩ := hz
+  obtain ⟨w, hw, rfl⟩ := mem_homologyFibreSet.mp hz
   -- `w : Hₙ(G/(W⊓U), A^{W⊓U})`, `hw : N_{U/(W⊓U)}(w) = x`,
   -- and the transported point is `N_{W/(W⊓U)}(w)`.
   have hWUVU : (W ⊓ U : OpenNormalSubgroup G) ≤ (V ⊓ U : OpenNormalSubgroup G) :=
     le_inf (le_trans inf_le_left hWV) inf_le_right
-  refine ⟨(layerNormTransitionHomology (A := A) hWUVU n).hom w, ?_, ?_⟩
+  refine mem_homologyFibreSet.mpr ⟨(layerNormTransitionHomology (A := A) hWUVU n).hom w, ?_, ?_⟩
   · -- `N_{U/(V⊓U)}(w') = N_{U/(W⊓U)}(w) = x`
-    simp only [Set.mem_ofPred_eq]
     rw [layerNormTransitionHomology_comp_apply hWUVU
       (inf_le_right : (V ⊓ U : OpenNormalSubgroup G) ≤ U)]
     exact hw

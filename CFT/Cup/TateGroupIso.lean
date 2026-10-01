@@ -548,7 +548,7 @@ theorem tateCup_compatiblePair (e : H₁ ≃* H₂)
     intro a b
     have key := congr(($hφ).hom.toLinearMap (a ⊗ₜ[k] b))
     simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, Rep.hom_tensorHom,
-      Representation.IntertwiningMap.toLinearMap_tensor,
+      Representation.IntertwiningMap.toLinearMap_tensor, cupCoeff_hom_toLinearMap,
       relabelTatePairing_hom_toLinearMap] at key ⊢
     exact key
   have hfun := (tateCup_isTateCup (k := k) (G := H₁)).functorial

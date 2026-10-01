@@ -97,6 +97,8 @@ noncomputable def unLayerInvariantsIncl (M : Rep k G) (V : OpenNormalSubgroup G)
         (invariants (unLayerRep M V).ρ).subtype))
     (fun x => unLayerInvariants_coe_mem_invariants M V x)
 
+attribute [implicit_reducible] unLayerInvariantsIncl
+
 @[simp]
 theorem unLayerInvariantsIncl_coe (M : Rep k G) (V : OpenNormalSubgroup G)
     (x : invariants (unLayerRep M V).ρ) :
@@ -317,6 +319,8 @@ noncomputable def unInvariantsInclVert (A' A A'' : Rep k G) (i : A' ⟶ A) (j : 
       refine ModuleCat.hom_ext (LinearMap.ext fun x => Subtype.ext ?_)
       exact unLayerInvariantsIncl_jhom_coe A A'' j V x)
 
+attribute [implicit_reducible] unInvariantsInclVert
+
 @[simp] lemma unInvariantsInclVert_τ₁ (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -358,6 +362,8 @@ noncomputable def unMixedVert (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A''
       ⟶ (ShortComplex.mk i j hij).map (Rep.invariantsFunctor k G) :=
   normVert (unSurjColumn A A'' j V) ≫ unInvariantsInclVert A' A A'' i j hij hexact hmono V
 
+attribute [implicit_reducible] unMixedVert
+
 /-- **The mixed snake input `M`.**  For the level-`V` `\UN`-surjectivity hypothesis
 `hV : UNNormImageSurjAt A A'' j V`, the `ShortComplex.SnakeInput` over
 `ModuleCat.{u} k` whose top row is the coinvariants row of the `\UN`-column (same as
@@ -389,5 +395,7 @@ noncomputable def unMixedSnakeInput (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A �
   epi_L₁_g := (coinvariantsRow_exact_and_epi (unSurjColumn_shortExact A A'' j V hV)).2
   L₂_exact := (invariantsRowUN_exact_and_mono A' A A'' i j hij hexact hmono).1
   mono_L₂_f := (invariantsRowUN_exact_and_mono A' A A'' i j hij hexact hmono).2
+
+attribute [implicit_reducible] unMixedSnakeInput
 
 end CFT.ClassFormations

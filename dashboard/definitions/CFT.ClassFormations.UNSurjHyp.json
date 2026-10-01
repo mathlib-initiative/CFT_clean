@@ -6,9 +6,14 @@
    "fix": "destructure through `exists_cofinal_unNormImageSurj` (the existing extraction lemma) instead of `obtain … := h` on the `Prop` definition",
    "outcome": "works: `relFibreSet_nonempty_unSurjHyp` no longer needs `UNSurjHyp` unfolded",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  },
+  {
+   "fix": "`normSurjFibre_nonempty` (TateLESLimitExactNormSideSurjFibre) destructured `hUN` directly; repointed to `exists_cofinal_unNormImageSurj A A'' j hUN`.",
+   "outcome": "seam removed (UNSurjHyp no longer in `needs`)",
+   "evidence": "seamcheck .lake/seams.json → .lake/seams2.json on CFT.ClassFormations.TateLESLimitExactNormSideSurjFibre"
   }
  ],
- "reason": "Prop-valued definition (an existential); `exists_cofinal_unNormImageSurj` is its API",
- "task": "port-classformations-l14-4",
+ "reason": "Prop-valued definition (an existential); `exists_cofinal_unNormImageSurj` is its API | Prop-valued `∃ S, cofinal ∧ ∀ U ∈ S, UNNormImageSurjAt …`; its extraction lemma `exists_cofinal_unNormImageSurj` is the intended unfolding point.",
+ "task": "port-classformations-l14-4, port-classformations-l13-3",
  "date": "2026-10-05"
 }

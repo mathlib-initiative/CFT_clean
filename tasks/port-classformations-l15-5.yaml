@@ -56,3 +56,8 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+  2026-10-01 (port-classformations-l09-1-1): `CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk`
+  (`ProfiniteCohomology/Deflation.lean`) is the public restatement of Deflation's private `modHomIso_tateNegOneToH0_H0Iso_mk`. When porting, keep the private copy `modHomIso_tateNegOneToH0_H0Iso_mk'` of `RestrictedNormSnakeDeflationKerMap` (statement
+  frozen) but replace its ≈70-line proof by `CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk A c` and drop
+  its `set_option backward.isDefEq.respectTransparency.types false in` marker (precedent:
+  `modHomIso_tateNegOneToH0_H0Iso_mk_res` in `ClassFormations/TateLESBoundaryZeroSnakeDeflationKerMap.lean`).

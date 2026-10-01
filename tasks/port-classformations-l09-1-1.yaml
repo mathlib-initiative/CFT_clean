@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l09-1-1
 title: "De-duplicate modHomIso_tateNegOneToH0_H0Iso_mk: make Deflation's lemma public, reduce the two ClassFormations copies to it"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "CFT/ProfiniteCohomology/Deflation.lean has a file-private lemma `modHomIso_tateNegOneToH0_H0Iso_mk` (≈70-line proof) that is copied byte-for-byte into CFT/ClassFormations/RestrictedNormSnakeDeflationKerMap.lean and CFT/ClassFormations/TateLESBoundaryZeroSnakeDeflationKerMap.lean (as `modHomIso_tateNegOneToH0_H0Iso_mk_res`). Make the Deflation lemma public and turn both copies into one-line proofs citing it."
@@ -32,3 +32,22 @@ description: |
   3. `lake build` (full), `bash scripts/port-gate.sh` (it will seamcheck `Deflation`; budget the time).
 notes: |
   Filed 2026-10-01 by port-classformations-l09-1.
+  2026-10-01 (worker, worktree_000159): done.
+  - `CFT/ProfiniteCohomology/Deflation.lean`: the private `modHomIso_tateNegOneToH0_H0Iso_mk` stays private
+    (dropping `private` is a signature change vs the merge base: rule 5 of the gate fails, measured). Added the public
+    one-line restatement `CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk` right after it (an addition, which
+    sigdiff allows). The private lemma keeps its declared seam and annotation unchanged.
+  - `CFT/ClassFormations/TateLESBoundaryZeroSnakeDeflationKerMap.lean`: `modHomIso_tateNegOneToH0_H0Iso_mk_res` kept
+    (frozen statement), proof is now `CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk A c`; its
+    `set_option backward.isDefEq.respectTransparency.types false in` marker, long-proof comment and the annotation
+    `…TateLESBoundaryZeroSnakeDeflationKerMap::backward.isDefEq.respectTransparency.types=false::modHomIso_tateNegOneToH0_H0Iso_mk_res`
+    are removed. The two `Fintype`-from-`Finite` local instances (Deflation's and the consumer's) unify without help.
+  - `RestrictedNormSnakeDeflationKerMap` (`…_mk'`) and `RestrictedNormSESDeltaNaturalityLE` (`…_mk''`) are not ported yet:
+    the instruction to cite the public restatement is in the notes of `port-classformations-l15-5` and
+    `port-classformations-l17-3`.
+  Lessons:
+  - Next time, to expose a `private` lemma of an existing module, add a public restatement instead of dropping `private`:
+    the gate's sigdiff compares existing files against the merge base and counts `private lemma X` → `lemma X` as a
+    changed signature (rule 5 FAIL), whereas new declarations are allowed.
+  - Next time, run `bash scripts/port-gate.sh` under `setsid nohup … &` when `CFT.ProfiniteCohomology.Deflation` is in
+    the changed set: its seamcheck alone exceeds the 600 s tool cap (the foreground gate hit `exit 124` at the seam step).

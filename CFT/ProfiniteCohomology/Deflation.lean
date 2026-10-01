@@ -6779,6 +6779,20 @@ private lemma modHomIso_tateNegOneToH0_H0Iso_mk (A : Rep k G) [Finite G]
     tateNegOneToH0_moduleCatHomologyClass A a hnorm
   rw [hARG, hkey, ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
 
+omit [Finite G] in
+/-- **Public restatement** of the file-private computational handle
+`modHomIso_tateNegOneToH0_H0Iso_mk`, for consumers outside this module (the
+`ClassFormations` residual-deflation modules used to carry byte-identical copies of its
+proof): `modifiedHomologyZeroIsoTateNegOne ≫ tateNegOneToH0 ≫ (H₀ ≅ A_G)` sends the class
+`[c]` of a norm-kernel element `c ∈ {}_{N_G}A` to its coinvariants class `[c] ∈ A_G`. -/
+lemma H0Iso_tateNegOneToH0_modHomIso_mk (A : Rep k G) [Finite G] (c : normKer A) :
+    (groupHomology.H0Iso A).hom.hom
+        ((tateNegOneToH0 A).hom
+          ((modifiedHomologyZeroIsoTateNegOne A).hom.hom
+            (Submodule.Quotient.mk c)))
+      = ((Rep.coinvariantsMk k G).app A).hom (c : A.V) :=
+  modHomIso_tateNegOneToH0_H0Iso_mk A c
+
 /-- **Bridge lemma (deg `-1`, kernel side).** Conjugated through the kernel
 presentations `kernelBridgeNegOne` (`Ĥ⁻¹ ≅ kernel N`), the degree-`(-1)`
 deflation `deflationTateNegOne A U` is exactly `kernel.map` of the tying

@@ -65,104 +65,21 @@ section ModHomIsoHelper
 
 variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G]
 
-open groupHomology groupCohomology in
--- BUMP (A.1): the concrete cycle transport rewrites across `def`-wrapped carriers
--- (`(normShortComplex A).X₂` vs `A.V`, `((tateComplex A).sc' …).X₂` vs
--- `(inhomogeneousChains A).X 0`); same knob as the byte-identical source lemma in
--- `ProfiniteCohomology.Deflation` (file-wide there).
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **Public re-derivation of the (Deflation-private) computational handle**
-`modHomIso_tateNegOneToH0_H0Iso_mk`.  On the concrete modified-homology quotient,
+/-- **Local re-statement of the computational handle**
+`CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk` (`ProfiniteCohomology.Deflation`).
+On the concrete modified-homology quotient,
 `modifiedHomologyZeroIsoTateNegOne ≫ tateNegOneToH0 ≫ (H₀ ≅ A_G)` sends the class
 `[c]` of a norm-kernel element `c ∈ {}_{N_G}A` to its coinvariants class
-`[c] ∈ A_G`.  (Byte-identical to the private lemma in
-`ProfiniteCohomology.Deflation` and its copy in
-`RestrictedNormSnakeDeflationKerMap`; re-derived here since both are file-private.) -/
+`[c] ∈ A_G`. -/
 -- blueprint.tex profinite-cohom:homology-duality (Ĥ₀ ↪ H₀; tying map on a norm-kernel class)
--- Proof length (≈70 lines; PORT_STANDARD rule 6). The length is the cycle/homology transport
--- through `normShortComplex` and `tateComplex.sc' (-2) (-1) 0`, intrinsic to the presentation.
--- The general lemma already exists: it is the file-private
--- `modHomIso_tateNegOneToH0_H0Iso_mk` of `CFT.ProfiniteCohomology.Deflation` (also copied into
--- `RestrictedNormSnakeDeflationKerMap`). De-privatising it would put `Deflation` (≈45 min of
--- seamcheck) into this port PR, so it is filed as task `port-classformations-l09-1-1` instead.
 private lemma modHomIso_tateNegOneToH0_H0Iso_mk_res
     (A : Rep k G) (c : CFT.ProfiniteCohomology.normKer A) :
     (groupHomology.H0Iso A).hom.hom
         ((tateNegOneToH0 A).hom
           ((modifiedHomologyZeroIsoTateNegOne A).hom.hom
             (Submodule.Quotient.mk c)))
-      = ((Rep.coinvariantsMk k G).app A).hom (c : A.V) := by
-  classical
-  set a := (c : A.V) with ha
-  have hnorm : Representation.norm A.ρ a = 0 := LinearMap.mem_ker.1 c.2
-  have hcyc : a ∈ LinearMap.ker (normShortComplex A).g.hom := c.2
-  have tateNorm_eq' : Rep.tateNorm A =
-      (chainsIso₀ A).hom ≫ ModuleCat.ofHom (Representation.norm A.ρ) ≫
-        (cochainsIso₀ A).inv := rfl
-  have hmemsc : (chainsIso₀ A).inv.hom a ∈
-      LinearMap.ker ((tateComplex A).sc' (-2) (-1) 0).g.hom := by
-    change (Rep.tateNorm A).hom ((chainsIso₀ A).inv.hom a) = 0
-    rw [tateNorm_eq', ModuleCat.hom_comp, ModuleCat.hom_comp,
-      ModuleCat.hom_ofHom, LinearMap.comp_apply, LinearMap.comp_apply,
-      ModuleCat.hom_inv_apply, hnorm, map_zero]
-  have hcyceq :
-      (ShortComplex.cyclesMap (tateComplexScNegOneIso A).inv).hom
-          ((normShortComplex A).moduleCatCyclesIso.inv.hom ⟨a, hcyc⟩)
-        = ((tateComplex A).sc' (-2) (-1) 0).moduleCatCyclesIso.inv.hom
-            ⟨(chainsIso₀ A).inv.hom a, hmemsc⟩ := by
-    apply (ModuleCat.mono_iff_injective
-      ((tateComplex A).sc' (-2) (-1) 0).iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : (normShortComplex A).moduleCatHomologyIso.inv.hom
-        (Submodule.Quotient.mk ⟨a, hcyc⟩)
-      = (normShortComplex A).homologyπ.hom
-          ((normShortComplex A).moduleCatCyclesIso.inv.hom ⟨a, hcyc⟩) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  have hnat : (ShortComplex.homologyMap (tateComplexScNegOneIso A).inv).hom
-        ((normShortComplex A).homologyπ.hom
-          ((normShortComplex A).moduleCatCyclesIso.inv.hom ⟨a, hcyc⟩))
-      = ((tateComplex A).sc' (-2) (-1) 0).homologyπ.hom
-          ((ShortComplex.cyclesMap (tateComplexScNegOneIso A).inv).hom
-            ((normShortComplex A).moduleCatCyclesIso.inv.hom ⟨a, hcyc⟩)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  have hDrel : ((tateComplex A).sc' (-2) (-1) 0).homologyπ.hom
-        (((tateComplex A).sc' (-2) (-1) 0).moduleCatCyclesIso.inv.hom
-          ⟨(chainsIso₀ A).inv.hom a, hmemsc⟩)
-      = ((tateComplex A).sc' (-2) (-1) 0).moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk ⟨(chainsIso₀ A).inv.hom a, hmemsc⟩) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  have hARG : (modifiedHomologyZeroIsoTateNegOne A).hom.hom (Submodule.Quotient.mk c)
-      = ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
-          (((tateComplex A).sc' (-2) (-1) 0).moduleCatHomologyIso.inv.hom
-            (Submodule.Quotient.mk ⟨(chainsIso₀ A).inv.hom a, hmemsc⟩)) := by
-    change ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
-      ((ShortComplex.homologyMapIso (tateComplexScNegOneIso A)).inv.hom
-        ((normShortComplex A).moduleCatHomologyIso.inv.hom
-          ((modifiedHomologyZeroIsoNormShortComplexH A).hom.hom
-            (Submodule.Quotient.mk c))))
-      = _
-    rw [show (modifiedHomologyZeroIsoNormShortComplexH A).hom.hom (Submodule.Quotient.mk c)
-          = Submodule.Quotient.mk (⟨a, hcyc⟩ : LinearMap.ker (normShortComplex A).g.hom)
-        from rfl,
-      hBrel,
-      show (ShortComplex.homologyMapIso (tateComplexScNegOneIso A)).inv
-            = ShortComplex.homologyMap (tateComplexScNegOneIso A).inv from rfl,
-      hnat, hcyceq, hDrel]
-  have hkey : (tateNegOneToH0 A).hom
-      (((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
-        (((tateComplex A).sc' (-2) (-1) 0).moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk ⟨(chainsIso₀ A).inv.hom a, hmemsc⟩)))
-      = (groupHomology.H0Iso A).inv.hom (((Rep.coinvariantsMk k G).app A).hom a) :=
-    tateNegOneToH0_moduleCatHomologyClass A a hnorm
-  rw [hARG, hkey, ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
+      = ((Rep.coinvariantsMk k G).app A).hom (c : A.V) :=
+  CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk A c
 
 /-- **Reconciliation of the two degree-`(-1)` presentations on a generator.**
 `tateCohomologyNegOneIsoKerNorm.hom (modifiedHomologyZeroIsoTateNegOne.hom [c])` is the

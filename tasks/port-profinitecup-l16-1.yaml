@@ -73,3 +73,4 @@ notes: |
     (with `fun d => F.map ι`): it is seam-free, and the `simp` version needs `Eq.mpr`/`eqToHom` at default transparency.
   - next time `CFT.Foundations.ihomShortComplex` is a needed definition, a consumer-side `dualSC_eq_ihomShortComplex`-style
     `rfl` bridge + `rw` is the verdict's intended fix (dashboard/definitions/CFT.Foundations.ihomShortComplex.json).
+  harvested: port-slab-06-finalize

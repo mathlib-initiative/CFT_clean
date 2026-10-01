@@ -207,7 +207,7 @@ theorem iCycles_tateNegTwoHomCycle_hom_mixedNegIso_inv_single (A : Rep k G)
       funext i; fin_cases i
       · simp [Fin.partialProd_zero]
       · simp [Fin.partialProd]
-    rw [hpp, ← x.2 (w 0) ![1, (w 0)⁻¹ * w 1]]
+    rw [hpp, ← Rep.EquivariantValueFun.apply_smul x (w 0) ![1, (w 0)⁻¹ * w 1]]
     -- `A.ρ (w0) (x ![1, (w0)⁻¹ w1]) = x (w0 • ![1, (w0)⁻¹ w1]) = x w`.
     have hsmul : (w 0) • (![1, (w 0)⁻¹ * w 1] : Fin 2 → G) = w := by
       funext i; fin_cases i

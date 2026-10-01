@@ -85,3 +85,4 @@ notes: |
     lemma name (`CFT.Foundations.tateδ_shiftUpShortComplex_naturality`); anchor the pattern with a word boundary.
   - Next time, a `ModuleCat.ofHom` value on an element of `𝟙_ (ModuleCat k)` will not `rw` with `ModuleCat.ofHom_apply`
     (carrier mismatch); state a `_apply (r : k) … := rfl` lemma on the definition instead of `change`.
+  harvested: port-slab-06-finalize

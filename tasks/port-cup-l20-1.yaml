@@ -94,3 +94,4 @@ notes: |
     (`d_iCocycles`, `cocyclesMk_iCocycles`, `π_add_eq_zero_of_add_eq_d`).
   * `scripts/seamprobe.py` truncates rows at 400 chars; for the error text and `needs_ours`, rerun
     `lake env lean .lake/seamprobe.lean` and split the SEAMCHECK row on tabs (~7 s per probe).
+  harvested: port-slab-06-finalize

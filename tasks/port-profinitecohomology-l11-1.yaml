@@ -100,3 +100,4 @@ notes: |
     re-spend the seal's budget.
   - next time, check `dashboard/annotations.json` for the module's keys before reporting: inherited port-source
     `respectTransparency false` markers need an annotation entry too, not only newly added ones.
+  harvested: port-slab-06-finalize

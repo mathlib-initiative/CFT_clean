@@ -81,3 +81,4 @@ notes: |
     `Representation.IntertwiningMap.comp` and leaves an upstream seam.
   - Next time, iterate on a seam with `scripts/seamprobe.py <Module> <decl>` (≈10–20 s) instead of the
     full module seamcheck (≈9 min on this 1.3 kloc module, dominated by two DEFAULT-FAIL rows).
+  harvested: port-slab-06-finalize

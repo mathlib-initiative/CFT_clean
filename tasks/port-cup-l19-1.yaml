@@ -62,3 +62,4 @@ notes: |
   Lessons:
   - next time, for an aggregator-only module check `git show port-source:<path>` first: if it has no declarations the
     whole task is copy + full build + gate (the lakefile glob `CFT.+` builds it without touching CFT.lean).
+  harvested: port-slab-06-finalize

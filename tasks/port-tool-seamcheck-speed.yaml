@@ -134,3 +134,4 @@ notes: |
     per-theorem cost spans 1 ms to 15 min, so static slices are tail-bound by one heavy theorem.
   * Watch for: `pkill -f <pat>` from the bash tool kills the tool's own shell when <pat> occurs in the command line;
     write the pattern with a bracket (`seams_v[2]`).
+  harvested: port-slab-06-finalize

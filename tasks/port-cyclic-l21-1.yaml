@@ -81,4 +81,4 @@ notes: |
     for `simp only [someDef]` vs `rw [someDef]` (equation lemma).
   - Next time, a `Prop` def that is a named conjunction, destructured by `rcases`/`⟨_, _⟩`, is a
     seam until tagged `@[implicit_reducible]`.
-
+  harvested: port-slab-06-finalize

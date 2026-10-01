@@ -101,3 +101,4 @@ notes: |
   - Next time a module seals its snake wrappers with `attribute [local irreducible] … in`, tag them
     `@[implicit_reducible]` anyway: the local seal still wins inside the sealed declarations, the build time did not
     move, and one batch of 12 tags cleared all 5 `ours` rows (`unSnakeInputTransition_f₀_τ₃` needed 7 of them at once).
+  harvested: port-slab-06-finalize

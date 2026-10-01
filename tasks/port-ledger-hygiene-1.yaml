@@ -117,3 +117,4 @@ notes: |
   * Next time, compute annotation keys with `dashboard/generate.py`'s `scan_files` + `occurrence_key` rather
     than a hand regex: tactic-level markers are keyed by the tactic name (`::rw`, `::rw::1`), which the gate's
     declaration-key lookup never matches.
+  harvested: port-slab-06-finalize

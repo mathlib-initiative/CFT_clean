@@ -101,3 +101,4 @@ notes: |
     (`--jobs 1 --timeout 3000`) and do not rebuild its imports while it runs.
   - Next time a δ-square is re-derived inside a proof by iso cancellation, grep for `_inv_δ_naturality` first
     (`groupHomologyIsoOfCompatiblePair_inv_δ_naturality` in Deflation replaced 20 lines).
+  harvested: port-slab-06-finalize

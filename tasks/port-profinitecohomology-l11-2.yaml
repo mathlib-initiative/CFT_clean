@@ -96,3 +96,4 @@ notes: |
     cache auto) rather than a separate `--cache none` run: the separate run is pure duplicate cost
     (~45 min wall for MixedTargetCocone alone, although `lake build` of it takes 11 s: the
     3 hb-timeout theorems dominate).
+  harvested: port-slab-06-finalize

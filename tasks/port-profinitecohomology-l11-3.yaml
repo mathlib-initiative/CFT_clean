@@ -72,3 +72,4 @@ notes: |
     needed the same; one seamcheck run (≈20 s) confirms it.
   - next time, the unusedSectionVars linter reports omitted instances incrementally (Mathlib instances first, then
     `[TopologicalSpace k] [DiscreteTopology k]`): rebuild after each `omit` round instead of trusting the first list.
+  harvested: port-slab-06-finalize

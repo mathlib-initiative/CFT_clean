@@ -106,3 +106,4 @@ notes: |
     (TechDebt.md Part I §8 uncaptured-rows rule); 12 s on this module.
   - Next time, the inlined `functorial … simp only … exact h` folds are `tateCup_comp_map` +
     one generic two-cup fold (`tateCup_right_fold_pair` here); extract before measuring length.
+  harvested: port-slab-06-finalize

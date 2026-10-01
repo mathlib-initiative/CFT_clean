@@ -81,4 +81,4 @@ notes: |
   - Next time, watch for `simp [Function.comp_apply]` not firing on `mapQ ∘ mkQ` across carrier
     presentations; state the pointwise identity `mkQ (f x) = mapQ … (mkQ x)` explicitly and
     `Continuous.congr` with it (BUMP.md §A.1 comp_apply note).
-
+  harvested: port-slab-06-finalize

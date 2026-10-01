@@ -121,3 +121,4 @@ notes: |
   - Next time a long proof has an inline `have` that quantifies over its own `{H} [Group H] (M)`
     or never mentions a local, it is the extractable lemma — lift it before writing the
     three-questions comment.
+  harvested: port-slab-06-finalize

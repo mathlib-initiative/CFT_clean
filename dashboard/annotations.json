@@ -6537,7 +6537,7 @@
    "Rep.indComp",
    "Rep.indFunctorCompIso"
   ],
-  "note": "Element descent through the 8-fold `Iso.trans` base-change iso `quotientToCoinvariantsIndCorLayerIso`; the generator formulas (`quotientToCoinvariantsIndCorLayerIso_hom_mk`, `Rep.indMap_mk`) are applied with `erw` across the `(quotientToCoinvariantsFunctor U).obj` / `Coinvariants` motive gap, and the proof fails even at default transparency without the port-source bump (seamcheck DEFAULT-FAIL). All four CFT definitions already have verdicts `api-lemma` (dashboard/definitions/, tasks port-profinitecohomology-l08-2 and earlier) — cited, budget not re-spent.",
+  "note": "Element descent through the 8-fold `Iso.trans` base-change iso `quotientToCoinvariantsIndCorLayerIso`; the generator formulas (`quotientToCoinvariantsIndCorLayerIso_hom_mk`, `Rep.indMap_mk`) are applied with `erw` across the `(quotientToCoinvariantsFunctor U).obj` / `Coinvariants` motive gap, and the proof fails even at default transparency without the port-source bump (seamcheck DEFAULT-FAIL). All four CFT definitions already have verdicts `api-lemma` (dashboard/definitions/, tasks port-profinitecohomology-l08-2 and earlier) — cited, budget not re-spent. Slab-6 ledger check (port-slab-06-finalize, 2026-10-01): the row is captured:false (DEFAULT-FAIL), so these needs are the raw trace, and the module compiles with all four constants `attribute [local irreducible]` after its imports (`set_option allowUnsafeReducibility true`; .lake/scratch/irr/CLC.lean, exit 0): none of them is load-bearing; the remaining markers (`maxHeartbeats 800000`, `maxRecDepth 4000`) are resource bounds. Kept as filed; the reviewer may downgrade the cause.",
   "task": "port-profinitecohomology-l10-1",
   "date": "2026-10-03"
  },

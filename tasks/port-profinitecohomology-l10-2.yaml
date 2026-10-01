@@ -91,3 +91,4 @@ notes: |
     at the concrete coefficients hits a `whnf` heartbeat timeout in elaboration.
   - Next time, `ext` on a `ContinuousMonoidHom` into a subgroup descends to `Subtype.ext`; for a pointwise lemma
     use `ContinuousMonoidHom.ext fun x => …` explicitly.
+  harvested: port-slab-06-finalize

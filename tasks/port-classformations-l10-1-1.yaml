@@ -156,3 +156,4 @@ notes: |
       rejected and its characterisation lemma is a seam; with `liftHomOfSurj` the lemma is `rfl`.
     - `lake env lean <file>` checks the edited module without touching its `.olean`, so a seamcheck on the built module
       can keep running while you iterate (34 s per compile here).
+  harvested: port-slab-06-finalize

@@ -78,3 +78,4 @@ notes: |
     charged; still write its verdict if you touched it, since the reviewer sees the raw record.
   - Mathlib's `LinearMap.exact_lcomp_of_exact_of_surjective` / `lcomp_injective_of_surjective` cannot be applied to goals
     stated on `Rep.ihom` carriers: the `Rep.Hom.hom` coercion is not syntactically an `lcomp`, so an rfl bridge does not rewrite.
+  harvested: port-slab-06-finalize

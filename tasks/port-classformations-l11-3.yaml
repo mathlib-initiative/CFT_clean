@@ -70,4 +70,4 @@ notes: |
   - Next time, watch for `simp only [mem_foo]` silently not firing on `z ∈ foo a U` right after `ext z` in a proof
     that earlier did `set ā := … with hā` (simp reported the argument unused); `rw [mem_foo]` before the `simp only`
     worked. Check `rw` first when a fresh `Iff.rfl` API lemma is "unused".
-
+  harvested: port-slab-06-finalize

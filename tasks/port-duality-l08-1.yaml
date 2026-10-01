@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l08-1
 title: "Port 4 Duality module(s), import level 8, slab 5: DeflationCoeffCochainNegOne, DeflationLayerPreservation, DualPreValue, FreePresentation"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-2, port-duality-l05-1, port-duality-l07-1, port-profinitecohomology-l07-2, port-profinitecup-l07-1]
 summary: "Port 4 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,29 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 8).
+  2026-10-01 (port-duality-l08-1 worker): all four modules ported, full build green, GATE PASS.
+  - Retired names: `fixedRep X U` → `Rep.quotientToInvariants X U` (map row); `Foundations.infTransEquiv` →
+    `QuotientGroup.quotientQuotientEquivQuotient` (new map row: qualified spelling, TechDebt §7 item 9).
+  - `deflCoeffNeg_hom_coe` (port-source: DeflationCoeffCochainNegOne) collided with the generalised homonym that
+    port-duality-l07-1 extracted into DeflationChainMapNeg (commit a4f24e9d1). Deleted here, consumer uses the landed
+    lemma; port-source's exact signature checked as an `example` proved by it; identity map row added with the reason.
+    Its `erw` went with it (no `erw` left in the four modules).
+  - DeflationLayerPreservation: file-level `attribute [local instance] Fintype.ofFinite` → named `local instance`
+    (FiniteLayerCompact idiom); `linter.unusedVariables` and the `useBackward` options dropped; `respectTransparency`
+    kept only on the def `deflNegCyclesMap` (instance elaboration across `sc.X₂` vs `X i`, annotated upstream).
+    `deflNegSc` tagged `@[implicit_reducible]` (iso relabel of a `homMk`); `deflNegCyclesMap` got the rfl API lemma
+    `deflNegCyclesMap_apply_coe`. Verdicts under dashboard/definitions/.
+  - DeflationCoeffCochainNegOne: `rfl` that unfolded `coeffNormNormKer` repointed to its API lemma (existing verdict)
+    together with `infTransCoeffIso_hom_hom_apply_coe`.
+  - DualPreValue: both file-level `attribute [local instance 10000x]` pins are unnecessary on rc3 (deleted; simp set
+    reduced to three lemmas). Watch the consumer CFT.Duality.TopologicalPairing when it is ported: the doc said the
+    pins mattered for it.
+  - FreePresentation: deprecations / haveI linter fixed; `exists_profiniteFreePresentation` 68 → 44 lines (Mathlib's
+    `Module.Finite.exists_fin` replaces the hand-made spanning family), three-questions comment above it.
+  Lessons:
+  - Next time you extract a lemma out of a module that is not yet ported, check `git grep -n '<name>' port-source`
+    first: reusing a name that a later port-source module declares forces a delete + map entry downstream.
+  - Next time a structure-instance literal spans lines, align continuation fields with the first field's column:
+    `sepByIndent` rejects a less-indented field with "unexpected identifier; expected '}'".
+  - Next time you remove an option and rebuild only another module, rebuild the edited one before seamcheck: a stale
+    (failed) olean makes seamcheck report `checked 0` for it, which looks like a pass.

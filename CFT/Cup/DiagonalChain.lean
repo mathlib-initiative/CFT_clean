@@ -1016,11 +1016,26 @@ private lemma neg_corner_AW_final (c : Fin (termEntries (-1 + -1 + 1 : ℤ)) →
       exact congrArg _ (congrArg (MonoidAlgebra.single · (1 : k))
         (funext fun j => congrArg d (Subsingleton.elim _ _)))
 
--- Long proof (43 lines), PORT_STANDARD rule 7.
--- * Is the length necessary? Yes: four tuple-evaluation facts (`L1`–`L4`) and the
---   `mixedNegIso 0 1` reconciliation `hNeg` precede the closing `neg_corner_AW_final`.
--- * A general lemma to extract? No; every step is specific to the arity-1 corner.
--- * Suboptimal or circular? Neither.
+/-- Factor reconciliation at arity one, negative side: `mixedNegIso 0 1` on a basis single is
+`termIso (-1)` on the same (constant) tuple.  Shared by the corners of `diagonalφ_chain_neg` and
+`diagonalφ_chain_negPos`. -/
+private lemma mixedNegIso_zero_one_inv_single (g : Fin (0 + 1) → H) :
+    (mixedNegIso k H 0 1).inv.hom (MonoidAlgebra.single g (1 : k))
+      = (termIso k H (-1 : ℤ)).inv.hom (MonoidAlgebra.single (fun _ : Fin 1 => g 0) (1 : k)) := by
+  have hg : g = (fun _ : Fin 1 => g 0) := by funext i; fin_cases i; rfl
+  rw [hg, mixedNegIso, Iso.trans_inv, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply, eqToIso.inv,
+    eqToHom_ofMulAction_single_smul]
+  all_goals rfl
+
+/-- Factor reconciliation at arity one, positive side: `mixedPosIso 0` on a basis single is
+`termIso 0` on the same (constant) tuple. -/
+private lemma mixedPosIso_zero_inv_single (f : Fin (0 + 1) → H) :
+    (mixedPosIso k H 0).inv.hom (MonoidAlgebra.single f (1 : k))
+      = (termIso k H (0 : ℤ)).inv.hom (MonoidAlgebra.single (fun _ : Fin 1 => f 0) (1 : k)) := by
+  have hf : f = (fun _ : Fin 1 => f 0) := by funext i; fin_cases i; rfl
+  rw [hf]; rfl
+
 -- `c` is typed at `termEntries (Int.negSucc 0)`, not `termEntries (-1 + -1 + 1)`: in a header the
 -- latter's literal instances are still pending when `Fin.insertNth pos τ c` is elaborated, so
 -- `termEntries (-1 + -1 + 1) =?= 1` fails there (it succeeds in a proof body).
@@ -1062,16 +1077,7 @@ private lemma neg_corner_AW_residual (c : Fin (termEntries (Int.negSucc 0)) → 
                   t (finCongr (Nat.add_comm 0 1) i)) (1 : k)))
               ⊗ₜ[k] ((termIso k H (-1 : ℤ)).inv.hom (MonoidAlgebra.single d (1 : k)))) := by
   rw [seamNorm_eq_sum]
-  have hNeg : ∀ (g : Fin (0 + 1) → H),
-      (mixedNegIso k H 0 1).inv.hom (MonoidAlgebra.single g (1:k))
-        = (termIso k H (-1 : ℤ)).inv.hom
-            (MonoidAlgebra.single (fun _ : Fin 1 => g 0) (1:k)) := by
-    intro g
-    have hg : g = (fun _ : Fin 1 => g 0) := by funext i; fin_cases i; rfl
-    rw [hg, mixedNegIso, Iso.trans_inv, Rep.hom_comp,
-      Representation.IntertwiningMap.comp_apply, eqToIso.inv,
-      eqToHom_ofMulAction_single_smul]
-    all_goals rfl
+  have hNeg := mixedNegIso_zero_one_inv_single k H
   simp only [Fintype.sum_unique, map_add, map_sum, Rep.hom_tensorHom, Fin.isValue,
       Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_smul,
     Int.reduceNeg, Int.reduceSub, Int.reduceAdd, Int.toNat_zero,
@@ -7040,15 +7046,16 @@ The genuine content is the mixed-degree norm/face-drop cancellation together
 with the seam collapse of the `phiNonneg 0 0` front truncation.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, negPos corner AW match). -/
--- Long proof (173 lines), PORT_STANDARD rule 7.
+-- Long proof (157 lines, was 173), PORT_STANDARD rule 7.
 -- * Is the length necessary? Necessary: two factor-reconciliation steps (mixed frame → `termIso`
---   frame) and the AW cancellation `S = term1 + term2`.
+--   frame; now the shared `mixedNegIso_zero_one_inv_single` / `mixedPosIso_zero_inv_single`) and
+--   the AW cancellation `S = term1 + term2`.
 -- * A general lemma to extract, or a construction to fix? Extracted: the leading face `hface0` is
 --   the generic `faceDrop_zero_append_rev` at arity `0`.  `hface1` is the *last* face at arity `0`
 --   (it collapses onto the front block `τ`), not the interior face `faceDrop_succ_append_rev`
---   (which needs arity `≥ 1`), so it stays local.  The two bullets share the local reconciliation
---   `have`s; the cancellation bullet is the natural next split once those are lemmas (filed:
---   port-cup-l10-1-1-1).
+--   (which needs arity `≥ 1`), so it stays local.  The cancellation bullet (`S = term1 + term2`,
+--   ~110 lines) is the natural next split; its local `have`s (`hb2`, `hfront`, `hface0/1`) are
+--   specific to arity `0`.
 -- * Suboptimal or circular? Not circular.
 theorem diagonalφ_chain_negPos_corner_AW_match (c : Fin (termEntries (0 : ℤ)) → H) :
     (∑ d : Fin 1 → H, ∑ t : Fin 0 → H,
@@ -7073,22 +7080,6 @@ theorem diagonalφ_chain_negPos_corner_AW_match (c : Fin (termEntries (0 : ℤ))
                       (fun j => Fin.append (fun j' => τ (Fin.rev j')) c
                         (finCongr (termEntries_add_right_arity 0 1) j))) (1 : k)))) := by
   classical
-  -- The two factor-reconciliation lemmas (mixed frame → clean `termIso` frame).
-  have hPos : ∀ (f : Fin (0 + 1) → H),
-      (mixedPosIso k H 0).inv.hom (MonoidAlgebra.single f (1:k))
-        = (termIso k H (0:ℤ)).inv.hom (MonoidAlgebra.single (fun _ : Fin 1 => f 0) (1:k)) := by
-    intro f
-    have hf : f = (fun _ : Fin 1 => f 0) := by funext i; fin_cases i; rfl
-    rw [hf]; rfl
-  have hNeg : ∀ (g : Fin (0 + 1) → H),
-      (mixedNegIso k H 0 1).inv.hom (MonoidAlgebra.single g (1:k))
-        = (termIso k H (-(1:ℤ))).inv.hom (MonoidAlgebra.single (fun _ : Fin 1 => g 0) (1:k)) := by
-    intro g
-    have hg : g = (fun _ : Fin 1 => g 0) := by funext i; fin_cases i; rfl
-    rw [hg, mixedNegIso, Iso.trans_inv, Rep.hom_comp,
-      Representation.IntertwiningMap.comp_apply, eqToIso.inv,
-      eqToHom_ofMulAction_single_smul]
-    all_goals rfl
   trans (∑ a : H,
       ((termIso k H (-(1:ℤ))).inv.hom (MonoidAlgebra.single (fun _ => a) (1:k)))
         ⊗ₜ[k] ((termIso k H (0:ℤ)).inv.hom (MonoidAlgebra.single (fun _ => a) (1:k))))
@@ -7099,7 +7090,7 @@ theorem diagonalφ_chain_negPos_corner_AW_match (c : Fin (termEntries (0 : ℤ))
     change ((mixedNegIso k H 0 1).inv.hom _) ⊗ₜ[k] ((mixedPosIso k H 0).inv.hom _)
         = ((termIso k H (-(1:ℤ))).inv.hom (MonoidAlgebra.single (fun _ : Fin 1 => d 0) (1:k)))
           ⊗ₜ[k] ((termIso k H (0:ℤ)).inv.hom (MonoidAlgebra.single (fun _ : Fin 1 => d 0) (1:k)))
-    rw [hNeg, hPos]
+    rw [mixedNegIso_zero_one_inv_single, mixedPosIso_zero_inv_single]
     refine congr_arg₂ (· ⊗ₜ[k] ·) ?_ ?_
     · refine congrArg _ (congrArg (MonoidAlgebra.single · (1:k)) ?_)
       funext i

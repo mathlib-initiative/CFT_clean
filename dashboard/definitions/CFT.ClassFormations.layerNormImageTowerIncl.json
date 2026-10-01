@@ -10,5 +10,5 @@
  ],
  "reason": "Transparent wrapper: one application `Rep.ofHom ⟨Submodule.inclusion (layerNormImage_tower_le hWV hVU), fun _ => rfl⟩`. Residual needs after the tag are Mathlib-only (Submodule.inclusion/subtype, LinearMap.codRestrict, IntertwiningMap.comp/id).",
  "task": "port-classformations-l14-2",
- "date": "2026-10-02"
+ "date": "2026-10-01"
 }

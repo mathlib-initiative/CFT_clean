@@ -10,5 +10,5 @@
  ],
  "reason": "Transparent wrapper: alias `normSnakeHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup) hT'` (type left inferred for the Fintype-instance reason). Same treatment as the unprimed `restrictedNormSnakeHomQ'` (verdict tagged, port-classformations-l13-3).",
  "task": "port-classformations-l14-2",
- "date": "2026-10-02"
+ "date": "2026-10-01"
 }

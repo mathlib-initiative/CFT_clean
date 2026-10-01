@@ -2543,15 +2543,9 @@ boundary terms — the sub-object (position 1, at degree `i+1`) and the quotient
 halves that the `n ≤ -3` clause of `restrictedTateδ_comp_deflationTransition`
 reduces to (via `restrictedDeflationTransition_neg`).
 
-Proof (mirror of `CFT.ProfiniteCohomology.tateδ_comp_deflation_neg`): with
-`n = (-i-1).toNat ≥ 2`, unfold both deflations to
-`restrictedDeflationTateNegLayer ≫ restrictedInfTransTateIso.hom`
-(`restrictedDeflationTateNeg_eq_layer` supplying the matching `n`, `n-1`), then
-thread `TateCohomology.δ` through the two `tateNegIsoHomology` bridges
-(`tateNegIsoHomology_intertwines_δ` over `G/V` and over the intermediate
-`subrepUDShortComplex`), the group-theoretic δ half
-(`δ_comp_restrictedDeflationHomologyLE`, child `-1`), and the transport-iso δ half
-(`restrictedInfTransTateIso_δ_naturality`, child `-2`). -/
+Proof: the `n ≤ -3` clause of the multi-ambient
+`restrictedTateδ_comp_deflationTransition'` at `D.toPrime`, read through
+`restrictedDeflationTransition_neg` on both legs. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 --   (restricted homology core; δ vs restrictedDeflationTateNeg, degrees ≤ -3)
 theorem restrictedTateδ_deflationCore_neg (D : CompatibleRestrictedSES (A := A) h)
@@ -2560,60 +2554,11 @@ theorem restrictedTateδ_deflationCore_neg (D : CompatibleRestrictedSES (A := A)
         ≫ restrictedDeflationTateNeg h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (i + 1) (by omega)
       = restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ i (by omega)
         ≫ TateCohomology.δ D.shortExactU i := by
-  -- Degree bookkeeping.
-  set n := (-i - 1).toNat with hn_def
-  have hnc : (n : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
-  have hn2 : 2 ≤ n := by omega
-  have : NeZero n := ⟨by omega⟩
-  have : NeZero (n - 1) := ⟨by omega⟩
-  have hmn : i = -((n : ℤ) + 1) := by omega
-  have hmn' : i + 1 = -(((n - 1 : ℕ) : ℤ) + 1) := by
-    rw [Nat.cast_sub (by omega : 1 ≤ n)]; push_cast; omega
-  -- Unfold both deflations with the matching homology degrees `n`, `n-1`.
-  rw [restrictedDeflationTateNeg_eq_layer h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (i + 1)
-        (by omega) (n - 1) hmn',
-      restrictedDeflationTateNeg_eq_layer h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ i
-        (by omega) n hmn]
-  simp only [restrictedDeflationTateNegLayer]
-  -- The two `tateNegIsoHomology` bridges (over `G/V` and the intermediate SES).
-  have HG := tateNegIsoHomology_intertwines_δ D.shortExactV n i hmn hmn'
-  have HUD := tateNegIsoHomology_intertwines_δ D.subrepUDShortComplex_shortExact n i hmn hmn'
-  -- The group-theoretic δ half (child `-1`) and transport-iso δ half (child `-2`).
-  have H33 := D.δ_comp_restrictedDeflationHomologyLE n (by omega)
-  have HT := D.restrictedInfTransTateIso_δ_naturality i
-  -- Reduce the source `TateCohomology.δ` (over `G/V`) to the group-homology connecting map.
-  have eG : TateCohomology.δ D.shortExactV i
-      = (tateNegIsoHomology (Rep.subrepresentation
-        (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃)
-            i n hmn).hom
-        ≫ groupHomology.δ D.shortExactV n (n - 1) (by omega)
-        ≫ (tateNegIsoHomology (Rep.subrepresentation
-          (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
-            (i + 1) (n - 1) hmn').inv := by
-    rw [← HG]
-    simp only [Iso.hom_inv_id_assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  -- Move the intermediate connecting map across its `tateNegIsoHomology` pair
-  -- (in the `subrepUDShortComplex` object spelling shared with `TateCohomology.δ`).
-  have keyB : groupHomology.δ D.subrepUDShortComplex_shortExact n (n - 1) (by omega)
-        ≫ (tateNegIsoHomology (D.subrepUDShortComplex).X₁ (i + 1) (n - 1) hmn').inv
-      = (tateNegIsoHomology (D.subrepUDShortComplex).X₃ i n hmn).inv
-        ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact i := by
-    rw [← HUD, Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  -- Re-spell `keyB` with the layer's `subrepUD` objects (defeq to the
-  -- `subrepUDShortComplex` objects), so it lines up with the goal.
-  have keyB' : groupHomology.δ D.subrepUDShortComplex_shortExact n (n - 1) (by omega)
-        ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (i + 1) (n - 1) hmn').inv
-      = (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) i n hmn).inv
-        ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact i := keyB
-  -- Reduce the `subrepUDShortComplex.X_m` object projections to `subrepUD h D.SU_m`
-  -- so the group-δ half and transport half line up with the layer's `subrepUD`
-  -- objects (no defeq-only junctions remain for `Category.assoc`/`rw`).
-  dsimp only [subrepUDShortComplex] at H33 keyB' HT
-  rw [eG]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  congr 1
-  rw [reassoc_of% H33]
-  rw [reassoc_of% keyB', ← HT]
+  have H := restrictedTateδ_comp_deflationTransition' h D.toPrime i (by omega) (by omega)
+  rw [RestrictedTateδDeflationSquare',
+    restrictedDeflationTransition_neg h _ _ _ _ _ (i + 1) _ (by omega),
+    restrictedDeflationTransition_neg h _ _ _ _ _ i _ (by omega)] at H
+  exact H
 
 /-- **The restricted homology core, boundary degree `-2`** (`\label{cf:flexibility}`
 / `profinite-cohom:deflation` (i)): for a `CompatibleRestrictedSES` `D` the Tate

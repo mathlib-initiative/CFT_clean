@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: coordinatewise post-composition `fun a σ => layerNormTransition h (a σ)` of a known map (same shape as `flexNTilde`, whose api-lemma verdict stands; tagging here avoids a second `_apply` lemma). Consumers `continuous_flexTrans`, `flexFV_flexTrans`, `fibreThread` stop unfolding it; `flexFV_flexTrans` rewritten through `flexFV_coe` + `layerNormTransition_comp`.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams5c.json <the five l11-1 modules>: hidden ours 0 after the tag (before: listed in `needs`)"
+  }
+ ],
+ "reason": "Transparent wrapper: a pointwise lambda over `layerNormTransition`, nothing hidden.",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

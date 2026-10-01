@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexTransitionLift",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `flexTransitionLift_eq` (cast-free unfolding at `Int.negSucc n`) is the consumer entry point; its own proof changed from `unfold flexTransitionLift; rw [cast_eq_iff_heq]` to `rw [flexTransitionLift, cast_eq_iff_heq]` (equation lemma), and every consumer rewrites with `flexTransitionLift_eq`.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_flc.json CFT.ClassFormations.FlexibilityLayerCompact (before; listed in `needs` of flexTransitionLift_eq) -> .lake/seams_flc2.json after the fix: hidden_needs_ours 4 -> 0, no CFT.* name in any `needs`"
+  }
+ ],
+ "reason": "Not a wrapper: the body is a `cast` along a degree equation `Int.negSucc ((-i - 1).toNat) = i`, so tagging it would not help; the equation lemma plus `flexTransitionLift_eq` is the API.",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

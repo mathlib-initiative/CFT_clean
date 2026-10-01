@@ -93,3 +93,4 @@ notes: |
     (`congrArg (_ ≫ ·) …` hit 200000 heartbeats).
   - The `awk length` long-line scan counts bytes, not characters: use Python `len` (or the linter) for the
     100-column rule on Unicode-heavy files.
+  harvested: port-slab-07-finalize

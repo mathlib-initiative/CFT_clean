@@ -93,3 +93,4 @@ notes: |
     extracting a lemma put the `let`s before the first `refine` that needs the instance.
   - `scripts/port-gate.sh` on a 6-module chunk took ~20 s after the full build had completed once (shared cache);
     the seamcheck of 7 modules ~85 s (`time python3 dashboard/tools/seamcheck.py … `).
+  harvested: port-slab-07-finalize

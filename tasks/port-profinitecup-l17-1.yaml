@@ -76,3 +76,4 @@ notes: |
     keyed matching then succeeds and the lemma lands in the `rfl-api` bucket.
   - Watch for `set_option backward.isDefEq.respectTransparency.types false in` in port-source: it is
     a relaxation hiding a carrier-spelling mismatch at a `rw`; removing it surfaces the exact `rw`.
+  harvested: port-slab-07-finalize

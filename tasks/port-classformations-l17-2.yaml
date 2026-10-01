@@ -87,3 +87,4 @@ notes: |
     (tags, `mem_…` API, `tateCohomologyZeroIso_hom`, `Functor.Initial.limitIso_inv`), applied in < 5 tool calls each.
   - Watch for the gate's rule-5 linter set being stricter than port-source's build: `linter.style.haveILetI`, `linter.style.show`,
     `unusedSectionVars` all fired on files that built warning-free in cft.
+  harvested: port-slab-07-finalize

@@ -86,3 +86,4 @@ notes: |
     without it (the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation does not match at instances transparency).
   - Next time, convert `letI`/`haveI` to `let`/`have` only on the lines the `haveILetI` linter names: inside `def`
     bodies (e.g. a `Functor` literal's `map`) the `letI` is data and must stay.
+  harvested: port-slab-07-finalize

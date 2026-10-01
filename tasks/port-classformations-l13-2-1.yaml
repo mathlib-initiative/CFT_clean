@@ -68,3 +68,4 @@ notes: |
     `(M : Rep R Q) (τ : TopologicalSpace M)` in `CFT/ForMathlib/`: the generic version needed none of the
     copies' `.types false` markers, and making the local defs *equal* to the generic def (not merely defeq by a
     second `match`) keeps the one-line instances seam-free at `.implicit`.
+  harvested: port-slab-07-finalize

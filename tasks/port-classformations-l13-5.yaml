@@ -77,4 +77,4 @@ notes: |
     bridges them before a `_val`/`_apply` lemma stated on the bare coercion.
   - The `unusedSectionVars` omit cascade (TechDebt.md Part I §12 table) took 4 targeted rebuilds of ~5 s each here;
     iterate on the targeted build, not the full one.
-
+  harvested: port-slab-07-finalize

@@ -115,4 +115,4 @@ notes: |
     the dependent chain and ~3.5 min for the full rebuild (`lake build`, measured) — do not defer such tags to save time.
   - Next time, a `--`-comment above a removed `set_option … in` marker becomes stale prose plus a blank line inside the
     command (the `emptyLine` linter fires): delete the comment block with the marker.
-
+  harvested: port-slab-07-finalize

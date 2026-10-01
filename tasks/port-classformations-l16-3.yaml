@@ -85,3 +85,4 @@ notes: |
     remaining upstream seam of `unFlexibilityLimitRestrictedIso_hom_π`.
   - Watch for the `unusedSectionVars` cascade (TechDebt.md Part I §12 table): one `omit` on a lemma makes its
     consumers warn on the next build; rebuild until clean.
+  harvested: port-slab-07-finalize

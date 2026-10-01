@@ -117,3 +117,4 @@ notes: |
     `rcases Int.even_or_odd` — the case split doubled two 170-line proofs.
   - Partially qualified retired names (`Foundations.tateδ` inside `namespace CFT`) need their own
     retirement-map row; the bare and fully-qualified rows do not fire after a dot.
+  harvested: port-slab-07-finalize

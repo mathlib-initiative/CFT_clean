@@ -86,4 +86,4 @@ notes: |
     on both instances; its application lemmas become `rfl` and the seams on it disappear.
   - Watch for a `@[simp] … := rfl` apply lemma of a bundled `def` (`splittingρ_apply`): simp uses it as a dsimp
     lemma, whose cast is a seam on the def; tagging the `MonoidHom.mk` def `@[implicit_reducible]` cleared it.
-
+  harvested: port-slab-07-finalize

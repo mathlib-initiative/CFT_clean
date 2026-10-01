@@ -100,3 +100,4 @@ notes: |
     use the per-declaration suppression with the reason comment (tasks/port-classformations-l11-2.yaml Lessons).
   - Watch for explicit-`A` membership lemmas (`mem_layerNormLimit A`): `mem_layerNormLimit.mp` reports "Unknown constant
     …mem_layerNormLimit.mp", not an arity error.
+  harvested: port-slab-07-finalize

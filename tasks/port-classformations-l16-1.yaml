@@ -85,3 +85,4 @@ notes: |
     the definition (or expect a hidden-ours failure).
   - `omit [Inst] in` silences the unused-section-variable linter without touching the gate's text-based sigdiff;
     the linter reports one theorem per rebuild in a run of similar theorems, so add `omit` to the whole run at once.
+  harvested: port-slab-07-finalize

@@ -92,3 +92,4 @@ notes: |
   - Next time, renaming `fixedRep` -> `Rep.quotientToInvariants` produces ~50 long lines; a paren-depth-aware wrapper
     that only breaks before a ` (` at depth ≥ 1 and indents +4 handled all term lines safely (TechDebt.md §12 long-lines row);
     docstring lines still need hand wrapping.
+  harvested: port-slab-07-finalize

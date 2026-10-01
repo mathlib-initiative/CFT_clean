@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.transportTailPrefix",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition: a composite of two `groupHomology.functor` images of known maps (stated codomain names the sealed core `corLayerShapiroCoeff`, which stays sealed)",
+   "outcome": "removed from the load-bearing set of `homologyMackeyCoinvariantsSide_zero_H0π_push` (HomologyMackeyCoinvariantsBaseChar); defining module and all dependents rebuild green",
+   "evidence": "seamcheck .lake/seams.json (before: needs_ours coinvTransportPrefix, homologyMackeyCoinvariantsSide, transportTailPrefix, coinflationHomology) vs .lake/seams_bc.json (after the three tags: only coinflationHomology); full lake build green"
+  }
+ ],
+ "reason": "Transparent composite of known maps; tagged in its defining module (same idiom as the already-tagged indUnitCoeff / corLayerCoeffHomologyTransport in TransportTailNormalForm.lean).",
+ "task": "port-profinitecohomology-l12-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.restrictNormCoeffComposite",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition: a `≫` composite of seven known maps (toModuleCatHom of toCoinvariantsMkQ / quotientToCoinvariantsFunctor.map indUnitCoeff / quotientToCoinvariantsIndCorLayerIso.hom, coinvariantsMk.app, indTraceCoinv, coinvRelabelCorLayer, coinvariantsFunctor.map coeffNorm)",
+   "outcome": "tag compiles and all dependents rebuild green; the definition drops out of the recorded load-bearing set of `restrictNormCoeffComposite_apply`, but the theorem still needs its marker (the remaining needs are listed in its annotation)",
+   "evidence": "tags applied + marker on restrictNormCoeffComposite_apply deleted: `lake build CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar` fails at HomologyMackeyCoinvariantsBaseChar.lean:347:7 (the `erw [hom_toModuleCatHom_apply, …]` step, line 351 of the committed file) `Tactic rewrite failed: Did not find an occurrence of the pattern (ModuleCat.Hom.hom (Hom.toModuleCatHom ?f)) ?v` (the `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]` split stops after factor 1 at the Mathlib `Rep.quotientToCoinvariantsFunctor` obj junction); marker restored. seamcheck --cache none --out .lake/seams_bc2.json with the tags: the row's needs_ours is [quotientToCoinvariantsIndCorLayerIso, quotientToCoinvariantsIndIso, Rep.indComp, Rep.indFunctorCompIso] — this definition no longer appears (before: .lake/seams_bc.json / .lake/port-seams.json listed it); full lake build green"
+  }
+ ],
+ "reason": "Transparent composite of seven known maps; tagged in its defining module. The construction-level defect that keeps `restrictNormCoeffComposite_apply` seamed is that the composite is glued across the `(quotientToCoinvariantsFunctor k U).obj A` ≡ `Coinvariants (A.ρ.comp U.subtype)` junction, which only Mathlib's plain `def Rep.quotientToCoinvariantsFunctor` closes; the body is port-source's and `homologyMackeyCoinvariantsSide_zero_H0π_push` is stated against it, so it is kept. API: `restrictNormCoeffComposite_apply`.",
+ "task": "port-profinitecohomology-l12-1",
+ "date": "2026-10-03"
+}

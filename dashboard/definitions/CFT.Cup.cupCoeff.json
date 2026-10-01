@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.cupCoeff",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `cupCoeff_hom_toLinearMap` (underlying linear map is `TensorProduct.map fA fB`); `cupCoeff_comp_tensorHom` now rewrites with it and `TensorProduct.map_comp` instead of a closing `rfl`; `cupCochain_pull` rewrites with the existing `cupCoeff_hom_tmul`",
+   "outcome": "both seams on `cupCoeff` cleared; module green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_cog.json CFT.Cup.ChangeOfGroup: hidden_needs_ours 2 -> 0 (remaining 4 fails need only Function.Injective, convention)"
+  }
+ ],
+ "reason": "`cupCoeff` is `Rep.ofHom` of a bundled intertwining map with an equivariance proof, not a pure wrapper; consumers should go through its `_hom_toLinearMap` / `_hom_tmul` API.",
+ "task": "port-cup-l21-1",
+ "date": "2026-10-01"
+}

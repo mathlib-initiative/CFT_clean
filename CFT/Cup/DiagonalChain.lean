@@ -1016,16 +1016,104 @@ private lemma neg_corner_AW_final (c : Fin (termEntries (-1 + -1 + 1 : ℤ)) →
       exact congrArg _ (congrArg (MonoidAlgebra.single · (1 : k))
         (funext fun j => congrArg d (Subsingleton.elim _ _)))
 
+-- Long proof (43 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Yes: four tuple-evaluation facts (`L1`–`L4`) and the
+--   `mixedNegIso 0 1` reconciliation `hNeg` precede the closing `neg_corner_AW_final`.
+-- * A general lemma to extract? No; every step is specific to the arity-1 corner.
+-- * Suboptimal or circular? Neither.
+-- `c` is typed at `termEntries (Int.negSucc 0)`, not `termEntries (-1 + -1 + 1)`: in a header the
+-- latter's literal instances are still pending when `Fin.insertNth pos τ c` is elaborated, so
+-- `termEntries (-1 + -1 + 1) =?= 1` fails there (it succeeds in a proof body).
+/-- **Residual Alexander–Whitney identity of the corner `p = q = -1`** of
+`diagonalφ_chain_neg`, after its three transport legs are discharged: on
+`X_{-1} ⊗ X_{-1}` (modulo the `eqToHom ⊗ eqToHom` / `eqToHom ⊗ 𝟙` frames)
+`(∑_τ T[τ]⊗T[c]) − (∑_τ T[c]⊗T[τ]) = (∑_d T[d]⊗T[c]) − (∑_d T[c]⊗T[d])`, via the bijection
+`d ↔ d 0` on `Fin 1 → H`, the `Fin 0 → H` singleton-sum collapse,
+`seamNorm = ∑_d single d 1` and the `mixedNegIso 0 1 ↔ termIso (-1)` reconciliation.  Every
+frame and relabel proof of the ℤ statement is a bound hypothesis (bound-arity frame idiom of
+`CFT/Cup/DiagonalNegNeg.lean`), so the caller closes the branch by unification.
+
+blueprint.tex `cup:tate` (negative degree formula, corner `p = q = -1`). -/
+private lemma neg_corner_AW_residual (c : Fin (termEntries (Int.negSucc 0)) → H)
+    (h₁ : (X).X (-(((-(-1 : ℤ) - 1).toNat + 1 : ℕ) : ℤ)) = (X).X (-1))
+    (h₂ : (X).X ((((-1 + 1 : ℤ).toNat : ℕ) : ℤ) - 1) = (X).X (-1))
+    (h₃ : (X).X (-(((-1 + 1 : ℤ).toNat : ℕ) : ℤ) - (((-(-1 + 1 + -1 : ℤ)).toNat : ℕ) : ℤ))
+      = (X).X (-1))
+    (h₄ : (X).X (-((0 : ℕ) : ℤ) - ((1 : ℕ) : ℤ)) = (X).X (-1))
+    (e₁ : termEntries (-1 + 1 + -1 : ℤ) = termEntries (Int.negSucc 0))
+    (e₂ : (-(-1 + 1 + -1 : ℤ)).toNat = termEntries (-1 + 1 + -1 : ℤ))
+    (e₃ : termEntries (-1 + (-1 + 1) : ℤ) = termEntries (Int.negSucc 0))
+    (e₄ : 1 = termEntries (-1 + (-1 + 1) : ℤ)) :
+    (eqToHom h₁ ⊗ₘ eqToHom h₁).hom
+      (∑ pos : Fin 2, ∑ τ : H, (-1 : k) ^ (pos : ℕ) •
+        ((termIso k H (Int.negSucc 0)).inv.hom
+            (MonoidAlgebra.single (negSplitFun 0 0 (Fin.insertNth pos τ c)).1 (1 : k))
+          ⊗ₜ[k] (termIso k H (Int.negSucc 0)).inv.hom
+            (MonoidAlgebra.single (negSplitFun 0 0 (Fin.insertNth pos τ c)).2 (1 : k))))
+    = (eqToHom h₂ ⊗ₘ eqToHom h₃).hom
+        (∑ t : Fin 0 → H, (termIso k H (-1)).inv.hom (seamNorm k H) ⊗ₜ[k]
+          (mixedNegIso k H 0 1).inv.hom
+            (MonoidAlgebra.single (Fin.append (fun j : Fin 0 => t j.rev) fun i =>
+              c (Fin.cast e₁ (finCongr e₂ i))) (1 : k)))
+      + (((-1 : ℤ).negOnePow : ℤˣ) : ℤ) • (eqToHom h₄ ⊗ₘ 𝟙 ((X).X (-1))).hom
+          (∑ t : Fin 0 → H, ∑ d : Fin 1 → H,
+            ((mixedNegIso k H 0 1).inv.hom (MonoidAlgebra.single
+                (fun i => Fin.append (fun i' : Fin 1 => c (Fin.cast e₃ (finCongr e₄ i')))
+                  t (finCongr (Nat.add_comm 0 1) i)) (1 : k)))
+              ⊗ₜ[k] ((termIso k H (-1 : ℤ)).inv.hom (MonoidAlgebra.single d (1 : k)))) := by
+  rw [seamNorm_eq_sum]
+  have hNeg : ∀ (g : Fin (0 + 1) → H),
+      (mixedNegIso k H 0 1).inv.hom (MonoidAlgebra.single g (1:k))
+        = (termIso k H (-1 : ℤ)).inv.hom
+            (MonoidAlgebra.single (fun _ : Fin 1 => g 0) (1:k)) := by
+    intro g
+    have hg : g = (fun _ : Fin 1 => g 0) := by funext i; fin_cases i; rfl
+    rw [hg, mixedNegIso, Iso.trans_inv, Rep.hom_comp,
+      Representation.IntertwiningMap.comp_apply, eqToIso.inv,
+      eqToHom_ofMulAction_single_smul]
+    all_goals rfl
+  simp only [Fintype.sum_unique, map_add, map_sum, Rep.hom_tensorHom, Fin.isValue,
+      Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_smul,
+    Int.reduceNeg, Int.reduceSub, Int.reduceAdd, Int.toNat_zero,
+    Int.reduceToNat, Nat.reduceAdd, Int.negSucc_eq, eqToHom_refl, Rep.hom_id, hNeg,
+    TensorProduct.sum_tmul, Fin.sum_univ_two]
+  -- The `simp only` above already collapsed the `eqToHom ⊗ eqToHom` / `eqToHom ⊗ 𝟙` frames
+  -- to `IntertwiningMap.id`; strip the `id ⊗ id` frames that `map_sum` pushed under the binders.
+  simp only [idtensorid_apply k H]
+  -- What remains is the pure frame-free Alexander–Whitney basis identity `S - D = S - D` on
+  -- `X_{-1} ⊗ X_{-1}`.  Both sides equal `E1 - E2` with
+  --   E1 = ∑_x T[fun _ => x] ⊗ T[fun _ => c₀],
+  --   E2 = ∑_x T[fun _ => c₀] ⊗ T[fun _ => x],  T[f] := (termIso (-1)).inv (single f 1).
+  have hlt : (0 : ℕ) < termEntries (-1 + -1 + 1 : ℤ) := by decide
+  have L1 : ∀ x : H, (negSplitFun 0 0 (Fin.insertNth 0 x c)).1
+      = fun _ : Fin (0 + 1) => x := by
+    intro x; funext i; fin_cases i; rfl
+  have L2 : ∀ x : H, (negSplitFun 0 0 (Fin.insertNth 0 x c)).2
+      = fun _ : Fin (0 + 1) => c ⟨0, hlt⟩ := by
+    intro x; funext i; fin_cases i; rfl
+  have L3 : ∀ x : H, (negSplitFun 0 0 (Fin.insertNth 1 x c)).1
+      = fun _ : Fin (0 + 1) => c ⟨0, hlt⟩ := by
+    intro x; funext i; fin_cases i; rfl
+  have L4 : ∀ x : H, (negSplitFun 0 0 (Fin.insertNth 1 x c)).2
+      = fun _ : Fin (0 + 1) => x := by
+    intro x; funext i; fin_cases i; rfl
+  simp only [L1, L2, L3, L4]
+  -- Normalise the scalars on the closing lemma.
+  have hfin := neg_corner_AW_final k H c
+  simp only [one_smul, neg_smul] at hfin
+  refine hfin.trans ?_
+  rw [map_sum, TensorProduct.sum_tmul]
+  congr 1
+
 -- blueprint.tex `cup:tate` (negative degree formula, corner `p = q = -1`).
 -- branch extracted from `diagonalφ_chain_neg` (rule 7).
--- Long proof (134 lines), PORT_STANDARD rule 7.
--- * Is the length necessary? Branch of `diagonalφ_chain_neg` (extracted for rule 7).
---   Necessary: three legs (`phiPosNeg`, `phiNegPos`, `φneg`) are each reduced to a basis single at
---   `p = q = -1`.
--- * A general lemma to extract, or a construction to fix? General lemma: the shared
---   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1); the `termEntries`/`Fin.cast`
---   bookkeeping would shrink with the bound-ℕ arity frame idiom of `CFT/Cup/DiagonalNegNeg.lean`
---   (filed: port-cup-l10-1-1-1).
+-- Long proof (74 lines, was 134), PORT_STANDARD rule 7.
+-- * Is the length necessary? Yes: three legs (`phiPosNeg`, `phiNegPos`, `φneg`) are each reduced
+--   to a basis single at `p = q = -1` by their frame reconcilers (the explicit `h1`/`h2`
+--   instantiations carry the raw `toNat` degree spellings); the AW residual is
+--   `neg_corner_AW_residual`.
+-- * A general lemma to extract, or a construction to fix? Done: ext preamble
+--   (`termIso_inv_single_hom_ext`) and the residual frame lemma (port-cup-l10-1-1-1).
 -- * Suboptimal or circular? Not circular; strategy as blueprint.
 private theorem diagonalφ_chain_neg_corner (p q : ℤ) (hp : p ≤ -1) (hq : q ≤ -1)
     (hpb : p = -1) (hqb : q = -1) :
@@ -1108,59 +1196,7 @@ private theorem diagonalφ_chain_neg_corner (p q : ℤ) (hp : p ≤ -1) (hq : q 
       (fun i => c (Fin.cast (show termEntries (-1 + (-1 + 1)) = termEntries (-1 + -1 + 1) by
         rw [show (-1 + (-1 + 1) : ℤ) = -1 + -1 + 1 by ring]) i))
   rw [h2]
-  -- All three transport legs are now discharged (machine-checked): the LHS
-  -- co-face insertion double sum, the RHS1 `phiPosNeg` seam value, and the
-  -- RHS2 `phiNegPos` seam value.  What remains is the pure Alexander–Whitney
-  -- basis identity on the permutation module `X_{-1} ⊗ X_{-1}` (modulo the
-  -- `eqToHom ⊗ eqToHom` / `eqToHom ⊗ 𝟙` frames):
-  --   (∑_τ T[τ]⊗T[c]) − (∑_τ T[c]⊗T[τ]) = (∑_d T[d]⊗T[c]) − (∑_d T[c]⊗T[d])
-  -- via the bijection `d ↔ d 0` on `Fin 1 → H` (`c = [c 0]`), the `Fin 0 → H`
-  -- singleton-sum collapse, `seamNorm = ∑_d single d 1`, and the
-  -- `mixedNegIso 0 1 ↔ termIso (-1)` frame reconciliation.  Modelled on
-  -- `diagonalφ_chain_negPos_corner_AW_match`.
-  rw [seamNorm_eq_sum]
-  have hNeg : ∀ (g : Fin (0 + 1) → H),
-      (mixedNegIso k H 0 1).inv.hom (MonoidAlgebra.single g (1:k))
-        = (termIso k H (-1 : ℤ)).inv.hom
-            (MonoidAlgebra.single (fun _ : Fin 1 => g 0) (1:k)) := by
-    intro g
-    have hg : g = (fun _ : Fin 1 => g 0) := by funext i; fin_cases i; rfl
-    rw [hg, mixedNegIso, Iso.trans_inv, Rep.hom_comp,
-      Representation.IntertwiningMap.comp_apply, eqToIso.inv,
-      eqToHom_ofMulAction_single_smul]
-    all_goals rfl
-  simp only [Fintype.sum_unique, map_add, map_sum, Rep.hom_tensorHom, Fin.isValue,
-      Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_smul,
-    Int.reduceNeg, Int.reduceSub, Int.reduceAdd, Int.toNat_zero,
-    Int.reduceToNat, Nat.reduceAdd, Int.negSucc_eq, eqToHom_refl, Rep.hom_id, hNeg,
-    TensorProduct.sum_tmul, Fin.sum_univ_two]
-  -- The `simp only` above already collapsed the `eqToHom ⊗ eqToHom` / `eqToHom ⊗ 𝟙` frames
-  -- to `IntertwiningMap.id`; strip the `id ⊗ id` frames that `map_sum` pushed under the binders.
-  simp only [idtensorid_apply k H]
-  -- What remains is the pure frame-free Alexander–Whitney basis identity `S - D = S - D` on
-  -- `X_{-1} ⊗ X_{-1}`.  Both sides equal `E1 - E2` with
-  --   E1 = ∑_x T[fun _ => x] ⊗ T[fun _ => c₀],
-  --   E2 = ∑_x T[fun _ => c₀] ⊗ T[fun _ => x],  T[f] := (termIso (-1)).inv (single f 1).
-  have hlt : (0 : ℕ) < termEntries (-1 + -1 + 1 : ℤ) := by decide
-  have L1 : ∀ x : H, (negSplitFun 0 0 (Fin.insertNth 0 x c)).1
-      = fun _ : Fin (0 + 1) => x := by
-    intro x; funext i; fin_cases i; rfl
-  have L2 : ∀ x : H, (negSplitFun 0 0 (Fin.insertNth 0 x c)).2
-      = fun _ : Fin (0 + 1) => c ⟨0, hlt⟩ := by
-    intro x; funext i; fin_cases i; rfl
-  have L3 : ∀ x : H, (negSplitFun 0 0 (Fin.insertNth 1 x c)).1
-      = fun _ : Fin (0 + 1) => c ⟨0, hlt⟩ := by
-    intro x; funext i; fin_cases i; rfl
-  have L4 : ∀ x : H, (negSplitFun 0 0 (Fin.insertNth 1 x c)).2
-      = fun _ : Fin (0 + 1) => x := by
-    intro x; funext i; fin_cases i; rfl
-  simp only [L1, L2, L3, L4]
-  -- Normalise the scalars on the closing lemma.
-  have hfin := neg_corner_AW_final k H c
-  simp only [one_smul, neg_smul] at hfin
-  refine hfin.trans ?_
-  rw [map_sum, TensorProduct.sum_tmul]
-  congr 1
+  exact neg_corner_AW_residual k H c _ _ _ _ _ _ _ _
 
 /-- Push the codomain tensor iso of the `p = -1` negative edge through a basis
 single ⊗ single (helper of `diagonalφ_chain_neg_edge`). -/

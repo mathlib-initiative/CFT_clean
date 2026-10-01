@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormImageRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its own (newly ported) module CFT/ClassFormations/GeneralDegreeNormImageFactor.lean.",
+   "outcome": "removed from the load-bearing set of `exists_normImage_coeff_factor`",
+   "evidence": "seamcheck before: `exists_normImage_coeff_factor` needs [..., CFT.ClassFormations.layerNormImageSubtype, CFT.ClassFormations.layerNormImageRep, ...]; after (.lake/seams2.json): needs_ours = [] (residual Mathlib-only: Coinvariants/Submodule quotient plumbing)."
+  }
+ ],
+ "reason": "Transparent wrapper: one application `Rep.subrepresentation (A^U) (range (layerNormTransition hVU)) (layerNormImage_le_comap hVU)`.",
+ "task": "port-classformations-l12-1",
+ "date": "2026-10-02"
+}

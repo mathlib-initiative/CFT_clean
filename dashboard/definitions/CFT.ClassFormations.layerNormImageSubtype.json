@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormImageSubtype",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its own (newly ported) module CFT/ClassFormations/GeneralDegreeNormImageFactor.lean.",
+   "outcome": "removed from the load-bearing set of `exists_normImage_coeff_factor`",
+   "evidence": "same seamcheck run as layerNormImageRep: needs_ours = [] after the tag."
+  }
+ ],
+ "reason": "Transparent wrapper: one application `Rep.subtype (A^U) (range (layerNormTransition hVU)) (layerNormImage_le_comap hVU)`.",
+ "task": "port-classformations-l12-1",
+ "date": "2026-10-02"
+}

@@ -1,4 +1,25 @@
 {
+ "CFT.ClassFormations.GeneralDegreeInclusionSquare::backward.isDefEq.respectTransparency.types=false::iInf_tateProfiniteTransition_range_le_inclusion": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology.functor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). The `ConcreteCategory.hom`/`simpa [ModuleCat.hom_comp]` steps compose `TateCohomology.isoGroupHomology`'s components, typed at `(groupHomology.functor k _ n).obj X`, with `groupHomology.map`, typed at `groupHomology X n`; the composite only typechecks after unfolding Mathlib's `groupHomology.functor`. Removing the flag breaks the three `simpa ... using h2` steps (`Type mismatch: After simplification`, `ModuleCat.hom_comp` cannot fire). Fix upstream: state `isoGroupHomology` with codomain components `groupHomology X n` (or tag `groupHomology.functor` simps lemmas reducible)."
+ },
+ "CFT.ClassFormations.GeneralDegreeInclusionSquare::backward.isDefEq.respectTransparency.types=false::tateNegPresentation_inclusion_range": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology.functor"
+  ],
+  "note": "Same mechanism as `iInf_tateProfiniteTransition_range_le_inclusion` in this module: `TateCohomology.isoGroupHomology` components are typed at `(groupHomology.functor k _ n).obj X`; `simpa [ModuleCat.hom_comp]` on the naturality square needs that object to be `groupHomology X n` at instance transparency. Without the flag: `Type mismatch: After simplification` at the three `simpa ... using h2` steps (task port-classformations-l12-1)."
+ },
+ "CFT.ClassFormations.IhomDimShiftDeflationDelta::backward.isDefEq.respectTransparency=false::genuineDeflationTransport_tateδ_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],

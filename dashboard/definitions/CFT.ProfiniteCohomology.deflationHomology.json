@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.deflationHomology",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Consumers rewrite with the existing `deflationHomology_eq` (Deflation.lean) instead of unfolding by `rfl`.",
+   "outcome": "seam removed in GeneralDegreeNormImageFactor",
+   "evidence": "see CFT.ClassFormations.layerNormTransitionHomology record: needs_ours = [] after the change."
+  }
+ ],
+ "reason": "Composite `coinflationHomology ≫ (groupHomology.functor _ _ n).map (coeffNorm A U)` with an existing rfl API lemma `deflationHomology_eq`; tagging it would rebuild the whole Deflation.lean closure for no extra gain here.",
+ "task": "port-classformations-l12-1",
+ "date": "2026-10-02"
+}

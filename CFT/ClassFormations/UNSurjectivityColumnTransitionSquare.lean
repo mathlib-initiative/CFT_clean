@@ -934,6 +934,10 @@ noncomputable def unSurjColumnCompatibleRestrictedSES (A A'' : Rep.{u} k G) (j :
     exact Subtype.ext
       (fixedRepMap_layerNormTransition A A'' j h (w.1 : A.quotientToInvariants V.toSubgroup)).symm
 
+-- Kept suppression (TechDebt.md Part I §12): `linter.defProp` asks for `theorem`, which changes
+-- the `port-source` signature the textual sigdiff compares (precedent: `port-cup-l16-1`,
+-- `RestrictedNormSnake.lean`); the proof-valued `def` is kept verbatim.
+set_option linter.defProp false in
 /-- **The `Q`-invariants short-exactness datum of the faithful `\UN`-surjectivity
 SES**, carrying the genuine `Q`-cohomological-triviality hypotheses on the
 universal-norm layers (`dual:abstract`).  This is the term that used to fill the
@@ -945,7 +949,7 @@ coh-triviality hypothesis needs to enter.  Its content is the transport of
 did, but now hypothesis-carrying rather than derived from the refuted
 hypothesis-free claim. -/
 -- blueprint.tex cf:tate-les-lc(i) (Q-invariants short-exactness datum, hypothesis-carrying)
-theorem unSurjColumnShortExactVQ (A A'' : Rep.{u} k G) (j : A ⟶ A'')
+noncomputable def unSurjColumnShortExactVQ (A A'' : Rep.{u} k G) (j : A ⟶ A'')
     {V U : OpenNormalSubgroup G} (h : V ≤ U)
     [Finite ↥(CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup)]
     (hV : UNNormImageSurjAt A A'' j V) (hU : UNNormImageSurjAt A A'' j U)

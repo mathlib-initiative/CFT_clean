@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.refinedBlock",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "consumer proof restructured: block_sub_canonMid_mem_augIC unfolds `refinedBlock`/`canonMid` with their equation lemmas FIRST and only then `set c' := corLayerRightCosetEquiv K U c` (port-source did `set` then `rw [refinedBlock, canonMid, ← hc']`, which no longer typechecks: the `Fintype` instance of the fiber subtype, now from the named local `instFintypeOfFiniteDoubleCosetMatching`, carries a proof mentioning `c`, so the motive is not type correct; `simp only [refinedBlock, canonMid, ← hc']` compiled but left refinedBlock/canonMid in the load-bearing set)",
+   "outcome": "works: block_sub_canonMid_mem_augIC needs only Subgroup.subtype (convention)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache /tmp/cft-port/root/.seamcache --out .lake/seams2.json CFT.ProfiniteCohomology.{CoeffColimitIso,DoubleCosetMatching,FiniteLayerCoeffTrace}: hidden ours 5 -> 0; lake build of the modules green"
+  }
+ ],
+ "reason": "the definition is a plain finite sum and needs no change; the seam was an artefact of the consumer proof's rewriting order",
+ "task": "port-profinitecohomology-l08-1",
+ "date": "2026-10-02"
+}

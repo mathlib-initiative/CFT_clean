@@ -119,6 +119,16 @@ sum `canonMid` (over `(U∩K) \ U` and then over `U∩K`) collapses, by the tran
 decomposition `U = ⨆_u (U∩K)·u.out`, to the single norm `normEndo A U (A.ρ w x)`.  This is
 the pure combinatorial identity underlying the `LHS` reduction; the algebraic
 absorption is `lhs_sub_canonMid_mem_augIC`. -/
+-- Long proof (≈70 lines), PORT_STANDARD rule 7. Is the length necessary? Mostly: the two
+-- expansions `hLHS`/`hRHS` are 12 lines and the fiberwise split is one `rw`; the remaining
+-- ≈45 lines are the explicit bijection `U∩K ≃ {s : U // [s] = u}`, `τ ↦ τ · u.out`, with its
+-- fiber-membership, injectivity and surjectivity proofs. Is there a general lemma to extract?
+-- That bijection is the general fact "the fiber of `U → (U∩K)\U` over `u` is a translate of
+-- `U∩K`"; Mathlib's `rightCosetEquivSubgroup` states it for `op g • s`, not for the fibers of
+-- `Quotient.mk (rightRel _)` over `K.subgroupOf U` viewed inside `K`, so using it costs the same
+-- coercion bookkeeping. It has one use in this tree, so extracting it would move the lines, not
+-- remove them; not extracted. Is the strategy suboptimal or circular? No: it is the textbook
+-- transversal decomposition `U = ⨆_u (U∩K)·u.out`, and nothing here depends on this theorem.
 theorem canonMid_eq_normEndo (c : rightCosets (corLayerSubgroup K U)) (x : A.V) :
     canonMid A K U c x
       = normEndo A U (A.ρ (Quotient.out (corLayerRightCosetEquiv K U c)) x) := by
@@ -242,10 +252,16 @@ Reindexing the refined `K`-coset block over the fiber bijection `corLayerFiberEq
 `N_{U∩K} (A.ρ (u.out · w) x)` modulo `augIC`: the `K`-coset representative `q.out`
 and `u.out · w` differ by a left `K`-multiple, absorbed as an augmentation generator. -/
 -- blueprint.tex foundations:tate-cor-res — block transversal absorption via fiber bijection
+-- Long proof (42 lines), PORT_STANDARD rule 7. Is the length necessary? Yes: reindexing along
+-- `corLayerFiberEquiv`, naming the fiber representative's coset, computing the left
+-- `K`-multiple `kk` between `Quotient.out (K·g)` and `g`, and absorbing it through
+-- `rho_comp_normEndo` and the generator lemma `sub_rho_mem_augIC` are four separate steps.
+-- Is there a general lemma to extract? The absorption step is already `sub_rho_mem_augIC`;
+-- the rest is specific to this fiber. Is the strategy suboptimal or circular? No.
 theorem block_sub_canonMid_mem_augIC (c : rightCosets (corLayerSubgroup K U)) (x : A.V) :
     refinedBlock A K U c x - canonMid A K U c x ∈ augIC A K U := by
+  rw [refinedBlock, canonMid]
   set c' := corLayerRightCosetEquiv K U c with hc'
-  simp only [refinedBlock, canonMid, ← hc']
   -- Reindex the refined-block fiber sum along `corLayerFiberEquiv K U c'` so that
   -- both sums range over `rightCosets (K.subgroupOf U)`.
   rw [← Equiv.sum_comp (corLayerFiberEquiv K U c')

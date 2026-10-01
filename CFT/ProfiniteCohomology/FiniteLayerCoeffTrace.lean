@@ -139,6 +139,16 @@ equivariance of `coeffTrHom`: conjugation by `h` permutes the right cosets
 correction (which lies in `H∩V` because `h ∈ H`). Mirrors the reindexing in
 `CFT.Foundations.corNormRaw_mem_invariants`. -/
 -- blueprint.tex foundations:cor-res (Cor. 1.21) — equivariance of the coefficient trace
+-- Long proof (≈80 lines), PORT_STANDARD rule 7. Is the length necessary? Partly: ≈35 lines
+-- build the permutation `e` of `(H∩V)\V` induced by conjugation by `h⁻¹` (the maps `fV`/`gV`,
+-- their compatibility with `rightRel`, the two inverse laws), the rest reindexes the coset sum
+-- and absorbs the coset correction `ceq * (h⁻¹ cq h)⁻¹ ∈ H∩V` by invariance. Is there a
+-- general lemma to extract? Yes, in principle: "conjugation by an element normalising `S`
+-- permutes `S\V`, and `corNormRaw` is equivariant under such a permutation" would also serve
+-- `CFT.Foundations.corNormRaw_mem_invariants`, which builds the same kind of permutation; it
+-- belongs in `Foundations/Corestriction.lean` together with that consumer, not in a port of
+-- this module, and is not extracted here. Is the strategy suboptimal or circular? No: it is
+-- the standard reindexing argument, and it uses only the invariance of `a`.
 theorem corNormRaw_res_conj_comm
     (a : invariants ((Rep.res V.subtype A).ρ.comp (interInV H V).subtype))
     {h : G} (hh : h ∈ H) :

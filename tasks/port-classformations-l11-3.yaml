@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l11-3
 title: "Port 3 ClassFormations module(s), import level 11, slab 6: UNFibreSystem, UNFlexibleFamilyResidual, UNSurjectivityColumnBoundary"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l05-1, port-classformations-l10-1]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,18 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 11).
+  2026-10-01 (session 1): all three modules ported, green, GATE PASS.
+  - Retired names: `fixedRep` → `Rep.quotientToInvariants` (UNFibreSystem, UNFlexibleFamilyResidual; map row
+    `fixedRep`); `CFT.Foundations.tateCohomology` → `tateCohomology`, `CFT.Foundations.tateδ` → `TateCohomology.δ`
+    (UNSurjectivityColumnBoundary; existing qualified map rows). No map entries added.
+  - Warnings fixed: `letI`/`haveI` on Prop goals → `let`/`have`; deprecated `Set.mem_setOf_eq` (→ gone with the API
+    lemma); long lines wrapped.
+  - Seams: only `ours` definition was `CFT.ClassFormations.unFibreSet`; verdict `api-lemma`
+    (dashboard/definitions/CFT.ClassFormations.unFibreSet.json): new `mem_unFibreSet` (`Iff.rfl`), three consumers
+    repointed. Hidden ours 0, declared 0. Remaining fails are Mathlib-only (`Set.Nonempty`, `Submodule.subtype`,
+    `Representation.IntertwiningMap.comp`). No proof > 40 lines; no `erw`; no sorry.
+  Lessons:
+  - Next time, watch for `simp only [mem_foo]` silently not firing on `z ∈ foo a U` right after `ext z` in a proof
+    that earlier did `set ā := … with hā` (simp reported the argument unused); `rw [mem_foo]` before the `simp only`
+    worked. Check `rw` first when a fresh `Iff.rfl` API lemma is "unused".
+

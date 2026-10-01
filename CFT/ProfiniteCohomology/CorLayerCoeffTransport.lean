@@ -662,6 +662,9 @@ theorem corLayerCoeff_transport_tail_lhs_eq_normalForm (n : ℕ) [NeZero n] :
               (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))) n).inv := by
     rw [groupHomology.functor_map]
     refine groupHomologyIsoOfCompatiblePair_inv_naturality _ _ _ _ _ ?_ n
+    -- unfold the identity-on-vectors relabel by its equation lemma (verdict `difficult` on
+    -- `tateLayerRelabelIso`: never let it unfold by defeq)
+    rw [tateLayerRelabelIso]
     ext x
     exact hι x
   rw [Category.assoc, hL]

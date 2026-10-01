@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l23-1
 title: "Port 6 ClassFormations module(s), import level 23, slab 10: FlexibilityResidualTransition, NegOneCoreTateH0PullbackId, RelBaseVJPullback, ResidualClassModule, TateLESLimitExactResidualFibreSystem, TransitionNor"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-2, port-classformations-l02-1, port-classformations-l03-1, port-classformations-l06-1, port-classformations-l07-1, port-classformations-l08-3, port-classformations-l10-1, port-classformations-l11-1, port-classformations-l12-2, port-classformations-l12-3, port-classformations-l22-1, port-cup-l22-1, port-tatenakayama-l21-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,28 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 23).
+  2026-10-02 (port-classformations-l23-1, worker): all 6 modules ported, green, warning-free, GATE PASS (hidden ours 0, declared ours 0).
+  - Retired names: `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants` (and the dead
+    `open CFT.ProfiniteCohomology (fixedRep)` line deleted); `Foundations.tateCohomology` -> Mathlib `tateCohomology`;
+    `CFT.ProfiniteCohomology.homology` -> `groupHomology`; `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`.
+    No map entries added. `negSeam_cokernel_pi_norm_range` here no longer takes `hS` (unused section variable): call-site argument dropped.
+  - File-level `attribute [local instance] Fintype.ofFinite`: deleted in ResidualClassModule (dead: explicit `letI`s already there);
+    in NegOneCoreTateH0PullbackId replaced by `private noncomputable local instance instFintypeOfFiniteNegOneCoreTateH0PullbackId`
+    (`Representation.norm` needs `Fintype H`).
+  - `[TotallyDisconnectedSpace G]` dropped from the `variable` line of RelBaseVJPullback and TransitionNormColumnLimitMiddleExact (unused
+    by every declaration); `omit … in` on `flexibilityResidualTransitionHomology_presentation_conj` (the def above it keeps it).
+  - Seams: `flexibilityResidualTransitionHomology` tagged `@[implicit_reducible]` (composite of named maps; verdict file);
+    `IsClassModule`/`IsFundamentalClass` via the existing `isClassModule_iff`/`isFundamentalClass_iff` (verdicts cited);
+    `layerNormLimitMap` via `dsimp only at h; rw [layerNormLimitMap_coe] at h` (verdict cited). Remaining hidden seams are Mathlib-only
+    (`OrderDual.toDual/ofDual`, `QuotientGroup.mk'`, `Rep.coinvariantsMk`).
+  - Long proofs: `nonempty_tateCohomology_two_fixedRep_equiv` (122 lines) split: new private
+    `nonempty_tateCohomology_two_relFixedRep_equiv` (Ĥ²(K⧸N', KD^{N'}) ≃+ ZMod |K⧸N'|, 69 lines) + 45-line wrapper; three-questions
+    comments on both and on `flexibilityResidualTransitionHomology_presentation_conj` (43 lines).
+  Lessons:
+  - Next time a port-source file holds in-proof `letI`/`haveI` in Prop goals, expect the `haveILetI` linter (16 hits in
+    ResidualClassModule): replace them by `let`/`have` line by line — all compiled unchanged.
+  - Watch for `rw [OrderDual.ofDual_toDual] at h` on a `Rep.quotientToInvariants (ofDual (toDual V))`-typed term: motive is not type
+    correct. Rewrite only `layerNormLimitMap_coe` and let the (Mathlib-convention) `OrderDual` unfolding stand.
+  - Next time a 100+-line proof applies a "global" hypothesis to a sub-object (here a class module restricted to `K`), extract the
+    statement about the sub-object with its own `[Finite K]` binder: the instance `let`s and the cardinality chase move with it and the
+    extraction compiled on the first try (`lake build CFT.ClassFormations.ResidualClassModule`, ~4 s).

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.interLayerFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new `mem_interLayerFibreSet` (Iff.rfl); `interLayerFibreSet_nonempty`, `_isClosed`, `interLayerFibreMap_mem` and `exists_layerUniversalNorms_layerNormTransition_eq` rewrite/apply it instead of `simp only [interLayerFibreSet]` / anonymous-constructor unfolding",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.LayerUniversalNormsIntermediateSurj -> hidden_needs_ours 0 (was 4)"
+  }
+ ],
+ "reason": "Set-builder definition; its membership lemma is the intended unfolding point.",
+ "task": "port-classformations-l12-2",
+ "date": "2026-10-01"
+}

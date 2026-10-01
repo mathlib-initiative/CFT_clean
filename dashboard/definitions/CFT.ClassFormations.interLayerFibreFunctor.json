@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.interLayerFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (same idiom as the tagged `CFT.ProfiniteCohomology.finiteLayerPontryaginDualFunctor` `where`-functor)",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.LayerUniversalNormsIntermediateSurj: `exists_layerUniversalNorms_layerNormTransition_eq` no longer needs interLayerFibreFunctor (remaining needs: Mathlib `Set.Nonempty`, `Functor.sections`); full build green"
+  }
+ ],
+ "reason": "Transparent wrapper: a functor literal whose `obj` is the wrapper `interLayerFibreObj` and whose `map` is `TopCat.ofHom` of `layerNormTransition` restricted to the fibres; the section argument must read `.obj`/`.map` through it.",
+ "task": "port-classformations-l12-2",
+ "date": "2026-10-01"
+}

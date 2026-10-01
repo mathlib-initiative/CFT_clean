@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.normKerTowerTypeFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] normKerTowerTypeFunctor` — it is the functor composite `normKerTowerFunctor hlc ⋙ forget TopCat`.",
+   "outcome": "`normKerTowerTypeFunctor` drops out of the load-bearing set; the remaining dependence is `normKerTowerFunctor` (verdict difficult).",
+   "evidence": "seamprobe in a probe copy: `seam_exact` on `congrArg Subtype.val (s.property (homOfLE hle))` in `normKerTowerSectionsEquiv` — untagged (review): NEEDS [CFT.ClassFormations.normKerTowerFunctor, CFT.ClassFormations.normKerTowerTypeFunctor]; tagged: NEEDS [CFT.ClassFormations.normKerTowerFunctor, LinearMap.restrict, LinearMap.domRestrict, Submodule.subtype, LinearMap.codRestrict]. Full build green."
+  }
+ ],
+ "reason": "Transparent functor-composite wrapper (PORT_STANDARD: 'a functor composite').",
+ "task": "port-classformations-l24-1",
+ "date": "2026-10-02"
+}

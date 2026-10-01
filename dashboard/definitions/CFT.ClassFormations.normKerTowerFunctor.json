@@ -1,14 +1,24 @@
 {
  "definition": "CFT.ClassFormations.normKerTowerFunctor",
- "verdict": "api-lemma",
+ "verdict": "difficult",
  "tried": [
   {
-   "fix": "Added the rfl-API lemma `normKerTowerFunctor_obj : (normKerTowerFunctor hlc).obj U = normKerTowerObj hlc U` and repointed `normKerTowerFunctor_obj_nonempty` to `rw [normKerTowerFunctor_obj]` (with `normKerTowerObj` tagged).",
-   "outcome": "seam removed; `normKerTowerFunctor` no longer appears in any `needs` of the module",
-   "evidence": "seamcheck CFT.ClassFormations.NormSystemMittagLeffler: before, `normKerTowerFunctor_obj_nonempty` needed [normKerTowerFunctor, normKerTowerObj] (ARG 0 : ↥(normKer A U) ≠ ↑((normKerTowerFunctor hlc).obj U)); after, 0 failures."
+   "fix": "rfl-API lemma `normKerTowerFunctor_obj : (normKerTowerFunctor hlc).obj U = normKerTowerObj hlc U` (with `normKerTowerObj` tagged) and repointed `normKerTowerFunctor_obj_nonempty` to `rw [normKerTowerFunctor_obj]`.",
+   "outcome": "removes the seam from the module's checked theorems (seamcheck: `normKerTowerFunctor_obj_nonempty` needed [normKerTowerFunctor, normKerTowerObj], now 0 failures). Does NOT reach the data declaration `normKerTowerSectionsEquiv`: its section components `s.val U : (normKerTowerTypeFunctor hlc).obj U` are used as `normKer A U`-elements in the data (`show normKer A _ from s.val _`) and in the proof fields, where a type-level rewrite by the obj lemma is not available (it would need a `cast` in the data, breaking the `rfl` inverse proofs).",
+   "evidence": "seamcheck checks only Prop declarations, so the def was probed with dashboard/tools/seamprobe.lean in a probe copy (.lake/probe/Probe.lean, `normKerTowerTypeFunctor` tagged): `seam_exact` on `congrArg Subtype.val (s.property (homOfLE hle))` -> NEEDS [CFT.ClassFormations.normKerTowerFunctor, LinearMap.restrict, LinearMap.domRestrict, Submodule.subtype, LinearMap.codRestrict] (of 16 recorded)."
+  },
+  {
+   "fix": "Tag `normKerTowerFunctor` `@[implicit_reducible]` (probe copy only).",
+   "outcome": "the same probe drops to Mathlib-only NEEDS [LinearMap.restrict, LinearMap.domRestrict, Submodule.subtype, LinearMap.codRestrict], so the tag would remove the seam — but not landed: the definition is a `Functor` structure instance whose `map` is `TopCat.ofHom` of a bundled continuous map carrying a continuity proof, plus `map_id`/`map_comp` proofs — a construction, not a transparent wrapper (PORT_STANDARD C1).",
+   "evidence": "probe output `SEAMPROBE toFun-sec NEEDS [LinearMap.restrict, LinearMap.domRestrict, Submodule.subtype, LinearMap.codRestrict] (of 15 recorded)` with both tags."
+  },
+  {
+   "fix": "Drop port-source's `set_option backward.isDefEq.respectTransparency.types false in` on `normKerTowerSectionsEquiv` and keep its `rw [normKerTowerTypeFunctor_map, normKerTransition_coe]` steps (with `normKerTowerTypeFunctor` tagged).",
+   "outcome": "build fails: `Tactic rewrite failed: Did not find an occurrence of the pattern ↑((normKerTransition ?h) ?x) in the target expression ↑((normKerTransition ⋯) (↑s (OrderDual.ofDual j))) = ↑(↑s (OrderDual.ofDual i))` and `Did not find (ConcreteCategory.hom ((normKerTowerTypeFunctor ?hlc).map ?f)) ?x`. (A round-1 variant replaced the rewrites by terminal `exact … .trans …` terms; that compiles only because `exact` elaborates arguments at default transparency — a hidden seam, rejected in review.)",
+   "evidence": "lake build CFT.ClassFormations.NormSystemMittagLeffler"
   }
  ],
- "reason": "A `Functor` structure instance with continuity/functoriality proofs — not a wrapper to tag; the object-level API lemma is what consumers should use. The `normKerTowerSectionsEquiv` proofs were also rewritten to go through `normKerTowerTypeFunctor_map`/`normKerTransition_coe` as terms, dropping port-source's `set_option backward.isDefEq.respectTransparency.types false in`.",
+ "reason": "Intrinsic to building `Sections ≃ negOneLimit A` over a functor given as a structure instance: the data must identify `(normKerTowerTypeFunctor hlc).obj U` with `normKer A U`, which is exactly unfolding `normKerTowerFunctor` on objects. The only removal (tagging the functor) is not licensed for a construction. Port-source's marker is kept as a declared seam on `normKerTowerSectionsEquiv` (annotation `CFT.ClassFormations.NormSystemMittagLeffler::backward.isDefEq.respectTransparency.types=false::normKerTowerSectionsEquiv`, cause construction). Object-level theorems use `normKerTowerFunctor_obj`.",
  "task": "port-classformations-l24-1",
- "date": "2026-10-01"
+ "date": "2026-10-02"
 }

@@ -149,6 +149,9 @@ noncomputable def normKerTowerTypeFunctor (hlc : IsLevelCompact A) :
     OpenNormalSubgroup G ⥤ Type u :=
   normKerTowerFunctor hlc ⋙ forget TopCat
 
+-- `normKerTowerTypeFunctor` is a functor composite (`normKerTowerFunctor hlc ⋙ forget TopCat`).
+attribute [implicit_reducible] normKerTowerTypeFunctor
+
 /-! ## Per-object König inputs -/
 
 /-- Each norm-kernel object is **nonempty**: `0 ∈ normKer A U`.  Crucially this
@@ -197,6 +200,11 @@ theorem normKerTowerTypeFunctor_map (hlc : IsLevelCompact A)
       = normKerTransition (A := A) (leOfHom f) x :=
   rfl
 
+-- Declared seam (cause: construction, `normKerTowerFunctor`): a section's components live in
+-- `(normKerTowerTypeFunctor hlc).obj U`, which is `normKer A U` only after unfolding the functor
+-- structure `normKerTowerFunctor` (not a wrapper; see
+-- `dashboard/definitions/CFT.ClassFormations.normKerTowerFunctor.json`).
+set_option backward.isDefEq.respectTransparency.types false in
 /-- **The sections of the norm-kernel tower are the degree-`(-1)` limit
 `𝔫_G C = negOneLimit A`.**  A `Functor.sections` datum of
 `normKerTowerTypeFunctor` (a coherent family over `OpenNormalSubgroup G`
@@ -215,9 +223,13 @@ noncomputable def normKerTowerSectionsEquiv (hlc : IsLevelCompact A) :
           intro i j h
           have hle : (OrderDual.ofDual j : OpenNormalSubgroup G) ≤ OrderDual.ofDual i :=
             OrderDual.ofDual_le_ofDual.mpr h
+          have hsec := s.property (homOfLE hle)
+          have hc := congrArg
+            (fun w : normKer A (OrderDual.ofDual i) =>
+              (w : Rep.quotientToInvariants A (OrderDual.ofDual i).toSubgroup)) hsec
+          rw [normKerTowerTypeFunctor_map, normKerTransition_coe] at hc
           rw [LinearMap.toAddMonoidHom_coe]
-          exact (normKerTransition_coe (A := A) hle _).symm.trans
-            (congrArg Subtype.val (s.property (homOfLE hle)))
+          exact hc
         · intro p
           exact (show normKer A (OrderDual.ofDual p) from s.val (OrderDual.ofDual p)).2⟩
   invFun x :=
@@ -225,12 +237,14 @@ noncomputable def normKerTowerSectionsEquiv (hlc : IsLevelCompact A) :
         ⟨x.val (OrderDual.toDual U), x.property.2 (OrderDual.toDual U)⟩),
       by
         intro V U f
+        rw [normKerTowerTypeFunctor_map]
+        apply Subtype.ext
+        rw [normKerTransition_coe]
         have h : (OrderDual.toDual U : (OpenNormalSubgroup G)ᵒᵈ)
             ≤ OrderDual.toDual V := OrderDual.toDual_le_toDual.mpr (leOfHom f)
         have hx := (mem_AddInvLim.mp x.property.1) h
         rw [LinearMap.toAddMonoidHom_coe] at hx
-        exact (normKerTowerTypeFunctor_map hlc f _).trans
-          (Subtype.ext ((normKerTransition_coe (A := A) (leOfHom f) _).trans hx))⟩
+        exact hx⟩
   left_inv s := by
     apply Subtype.ext
     funext U

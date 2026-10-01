@@ -5,6 +5,20 @@ Authors: CFT contributors
 -/
 import CFT.Cup.TateAssocSlotA
 
+/-!
+# Associativity of the Tate cup product: the slot-`C` dimension-shift steps
+
+The third-slot (rightmost) analogues of the slot-`A`/slot-`B` associativity steps: the
+`E`-transport helpers moving `𝟙 ⊗ₘ (𝟙 ⊗ₘ tateδ)` through both sides of
+`IsTateCupAssoc A B C p q r` for the shift-up and shift-down short exact sequences of `C`
+(with their seam-typed twins over `tateShiftDownδ`/`tateDegCast`), the induction steps
+built from them, the evaluation-pairing specialization of the two-sided
+`δ`-compatibility (`tateCup_delta_both_eval`, blueprint `cup:delta-both-tate`(b)), and
+the first-slot shift-up transport `tateCup_shiftUp_delta_left`.
+
+blueprint.tex cup:tate (Prop. 2.13), cup:delta-both-tate (Prop. 2.20).
+-/
+
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed TensorProduct
 
 namespace CFT.Cup
@@ -90,7 +104,7 @@ theorem isTateCupAssoc_shift_right_up_rhs (A B C : Rep k G) (p q r : ℤ) :
               (shiftUpPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C))) q r ≫
             TateCohomology.δ (shiftUpShortComplex_shortExact (B ⊗ C)) (q + r) ≫
             eqToHom (by
-              show tateCohomology (B ⊗ C) ((q + r) + 1)
+              change tateCohomology (B ⊗ C) ((q + r) + 1)
                 = tateCohomology (B ⊗ C) (q + (r + 1))
               rw [show ((q + r) + 1 : ℤ) = q + (r + 1) by ring])) :=
     ((tateCup_isTateCup (k := k) (G := G)).delta_right B
@@ -110,7 +124,7 @@ theorem isTateCupAssoc_shift_right_up_rhs (A B C : Rep k G) (p q r : ℤ) :
               (shiftUpPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C)))) p (q + r) ≫
             TateCohomology.δ (shiftUpShortComplex_shortExact (A ⊗ (B ⊗ C))) (p + (q + r)) ≫
             eqToHom (by
-              show tateCohomology (A ⊗ (B ⊗ C)) ((p + (q + r)) + 1)
+              change tateCohomology (A ⊗ (B ⊗ C)) ((p + (q + r)) + 1)
                 = tateCohomology (A ⊗ (B ⊗ C)) (p + ((q + r) + 1))
               rw [show ((p + (q + r)) + 1 : ℤ) = p + ((q + r) + 1) by ring])) :=
     ((tateCup_isTateCup (k := k) (G := G)).delta_right A
@@ -156,7 +170,7 @@ theorem isTateCupAssoc_shift_right_up_rhs (A B C : Rep k G) (p q r : ℤ) :
         TateCohomology.δ (shiftUpShortComplex_shortExact (B ⊗ C)) (q + r))
       (tateCup A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C))) p ((q + r) + 1)),
     hOuter]
-  simp only [Linear.smul_comp, Linear.comp_smul, Category.assoc, eqToHom_trans,
+  simp only [Linear.smul_comp, Linear.comp_smul, Category.assoc,
     eqToHom_trans_assoc]
 
 end ShiftRightUpRHSHelper
@@ -335,7 +349,7 @@ theorem isTateCupAssoc_shift_right_up_core_rhs (p q r : ℤ) (A B C : Rep k G) :
   -- Reconcile the two degree casts around `map (α_ A B C).inv` on each side.
   rw [mapS (α_ A B C).inv ((p + (q + r)) + 1) (((p + q) + r) + 1) (by ring),
     mapS (α_ A B C).inv ((p + (q + r)) + 1) (p + (q + (r + 1))) (by ring)]
-  simp only [eqToHom_trans, Category.assoc]
+  simp only [eqToHom_trans]
 
 -- Budget: the section-wide `attribute [local reducible] shiftUp` hack (ELABORATION.md
 -- technique 2) collapses the `.X₁/.X₃` junctions but multiplies `whnf` cost over the
@@ -428,13 +442,13 @@ theorem isTateCupAssoc_shift_right_up (p q r : ℤ)
   -- Shift-up SES `0 → C → Ind_G C → shiftUp C → 0`; middle Tate-acyclic, so the
   -- connecting map `δ_C := tateδ hSC r : Ĥ^r(shiftUp C) ≅ Ĥ^{r+1}(C)` is an iso.
   set hSC := CFT.Foundations.shiftUpShortComplex_shortExact C with hSC_def
-  haveI hδC : IsIso (TateCohomology.δ hSC r) :=
+  have hδC : IsIso (TateCohomology.δ hSC r) :=
     isIso_tateδ_of_acyclic_middle hSC
       (fun n => CFT.Foundations.isZero_tateCohomology_ind_full C n) r
   -- `E := 𝟙_{ĤᵖA ⊗ ĤᵍB} ⊗ δ_C` is an iso, so we may cancel it on the domain
   -- `(ĤᵖA ⊗ ĤᵍB) ⊗ Ĥ^r(shiftUp C)`, reducing the `(p,q,r+1)` goal to an equation
   -- on the `shiftUp C` triple tensor.
-  haveI : IsIso (MonoidalCategory.tensorHom
+  have : IsIso (MonoidalCategory.tensorHom
       (𝟙 (tateCohomology A p ⊗ tateCohomology B q))
       (TateCohomology.δ hSC r)) := by
     rw [MonoidalCategory.id_tensorHom]; infer_instance
@@ -528,13 +542,15 @@ theorem tateCup_shift_right_down_lhs (A B C : Rep k G) (p q r : ℤ)
         ((MonoidalCategory.tensorHom (tateCup A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)) p q)
             (𝟙 (tateCohomology (shiftDown C) ((r - 1) + 1)))) ≫
           tateCup (A ⊗ B) (shiftDown C) (shiftDown ((A ⊗ B) ⊗ C))
-              (shiftDownPairingRight (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) (p + q) ((r - 1) + 1) ≫
+              (shiftDownPairingRight (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) (p + q)
+                ((r - 1) + 1) ≫
             inv (eqToHom (show tateCohomology (shiftDown ((A ⊗ B) ⊗ C))
                   (((p + q) + (r - 1)) + 1)
                 = tateCohomology (shiftDown ((A ⊗ B) ⊗ C)) ((p + q) + ((r - 1) + 1)) from by
                 rw [show (((p + q) + (r - 1)) + 1 : ℤ) = (p + q) + ((r - 1) + 1) by ring])) ≫
               (tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C))
-                (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n) ((p + q) + (r - 1))).inv) := by
+                (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n) ((p + q)
+                  + (r - 1))).inv) := by
   -- Name the recurring junction-free subterms of the goal.
   set XDC := TateCohomology.δ (shiftDownShortComplex_shortExact C) (r - 1) with hXDC_def
   set cupAB := tateCup A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)) p q with hcupAB_def
@@ -692,7 +708,8 @@ theorem tateCup_shift_right_down_rhs_inner (A B C : Rep k G) (p q r : ℤ) :
                 (tateCohomology (shiftDown C) ((r - 1) + 1))).hom ≫
             MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
               (tateCup B (shiftDown C) (shiftDown (B ⊗ C : Rep k G))
-                (shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) q ((r - 1) + 1))) := by
+                (shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) q ((r - 1)
+                  + 1))) := by
   set δC : tateCohomology C (r - 1) ⟶
       tateCohomology (shiftDown C) ((r - 1) + 1) :=
     TateCohomology.δ (shiftDownShortComplex_shortExact C) (r - 1) with hδC_def
@@ -753,7 +770,8 @@ theorem tateCup_shift_right_down_rhs_inner (A B C : Rep k G) (p q r : ℤ) :
                 (tateCohomology (shiftDown C) ((r - 1) + 1))).hom ≫
             MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
               (tateCup B (shiftDown C) (shiftDown (B ⊗ C : Rep k G))
-                (shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) q ((r - 1) + 1)) := by
+                (shiftDownPairingRight B C (B ⊗ C : Rep k G) (𝟙 (B ⊗ C : Rep k G))) q ((r - 1)
+                  + 1)) := by
     rw [id_tensorHom, MonoidalCategory.whiskerLeft_comp, ← id_tensorHom, ← id_tensorHom,
       ← Category.assoc, ← hEα, Category.assoc]
   exact congrArg (fun z => ((-1 : k) ^ q.natAbs) • z) innerEq
@@ -1040,7 +1058,8 @@ theorem tateCup_shift_right_down_core_rhs (p q r : ℤ) (A B C : Rep k G) :
               (𝟙 (A ⊗ (B ⊗ C) : Rep k G))) p (q + ((r - 1) + 1)) ≫
           inv (eqToHom (show
               tateCohomology (shiftDown (A ⊗ (B ⊗ C) : Rep k G)) ((p + (q + (r - 1))) + 1)
-                = tateCohomology (shiftDown (A ⊗ (B ⊗ C) : Rep k G)) (p + (q + ((r - 1) + 1))) from by
+                = tateCohomology (shiftDown (A ⊗ (B ⊗ C) : Rep k G)) (p + (q + ((r - 1) + 1)))
+                  from by
             rw [show ((p + (q + (r - 1))) + 1 : ℤ) = p + (q + ((r - 1) + 1)) by ring])) ≫
           (tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact (A ⊗ (B ⊗ C) : Rep k G))
             (fun n => isZero_tateCohomology_ind_full (A ⊗ (B ⊗ C)) n) (p + (q + (r - 1)))).inv ≫
@@ -1148,7 +1167,8 @@ theorem tateCup_shift_right_down_core_rhs (p q r : ℤ) (A B C : Rep k G) :
   rw [← reassoc_of% hInv]
   rw [inv_eqToHom, inv_eqToHom]
   rw [mapS (shiftDownMap (α_ A B C).inv) (p + (q + (r - 1 + 1))) (p + q + (r - 1 + 1)) (by ring),
-      mapS (shiftDownMap (α_ A B C).inv) (p + (q + (r - 1 + 1))) ((p + (q + (r - 1))) + 1) (by ring)]
+      mapS (shiftDownMap (α_ A B C).inv) (p + (q + (r - 1 + 1))) ((p + (q + (r - 1))) + 1)
+        (by ring)]
   rw [jinvS (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C : Rep k G))
       (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n)
       (p + (q + (r - 1))) (p + q + (r - 1)) (by ring) (p + q + (r - 1 + 1))
@@ -1321,7 +1341,8 @@ private theorem tateCup_shift_right_down_rhs_seam (A B C : Rep k G) (p q r : ℤ
         ((MonoidalCategory.tensorHom (tateCup A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)) p q)
             (𝟙 (tateCohomology (shiftDown C) ((r - 1) + 1)))) ≫
           tateCup (A ⊗ B) (shiftDown C) (shiftDown ((A ⊗ B) ⊗ C))
-              (shiftDownPairingRight (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) (p + q) ((r - 1) + 1) ≫
+              (shiftDownPairingRight (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) (p + q)
+                ((r - 1) + 1) ≫
             tateDegCast (CFT.Foundations.shiftDown ((A ⊗ B) ⊗ C : Rep k G))
                 (show ((p + q) + ((r - 1) + 1) : ℤ) = ((p + q) + (r - 1)) + 1 by ring) ≫
               inv (tateShiftDownδ ((A ⊗ B) ⊗ C : Rep k G) ((p + q) + (r - 1)))) := by
@@ -1487,20 +1508,22 @@ theorem tateCup_shift_right_down_rhs (A B C : Rep k G) (p q r : ℤ)
         ((MonoidalCategory.tensorHom (tateCup A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)) p q)
             (𝟙 (tateCohomology (shiftDown C) ((r - 1) + 1)))) ≫
           tateCup (A ⊗ B) (shiftDown C) (shiftDown ((A ⊗ B) ⊗ C))
-              (shiftDownPairingRight (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) (p + q) ((r - 1) + 1) ≫
+              (shiftDownPairingRight (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) (p + q)
+                ((r - 1) + 1) ≫
             inv (eqToHom (show tateCohomology (shiftDown ((A ⊗ B) ⊗ C))
                   (((p + q) + (r - 1)) + 1)
                 = tateCohomology (shiftDown ((A ⊗ B) ⊗ C)) ((p + q) + ((r - 1) + 1)) from by
                 rw [show (((p + q) + (r - 1)) + 1 : ℤ) = (p + q) + ((r - 1) + 1) by ring])) ≫
               (tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C))
-                (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n) ((p + q) + (r - 1))).inv) := by
+                (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n) ((p + q)
+                  + (r - 1))).inv) := by
   -- Derive the byte-faithful public statement from the seam twin by unfolding the
   -- seam symbols to their raw `tateδ`/`eqToHom` forms; the twin carries the whole
   -- argument at `instances` transparency, so no reducibility hack is needed here.
   have h := tateCup_shift_right_down_rhs_seam (k := k) (G := G) A B C p q r ih
   -- `IsIso` for the raw trailing connecting map, so `simp [tateShiftDownδ_eq]` can
   -- rewrite `inv (tateShiftDownδ …)` under `inv` to `inv (tateδ …)`.
-  haveI hδo : IsIso (TateCohomology.δ
+  have hδo : IsIso (TateCohomology.δ
       (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C : Rep k G)) ((p + q) + (r - 1))) :=
     isIso_tateδ_of_acyclic_middle (shiftDownShortComplex_shortExact ((A ⊗ B) ⊗ C))
       (fun n => isZero_tateCohomology_ind_full ((A ⊗ B) ⊗ C) n) ((p + q) + (r - 1))
@@ -1536,14 +1559,14 @@ theorem isTateCupAssoc_shift_right_down (p q r : ℤ)
   -- `δ_C := tateδ hSC (r-1) : Ĥ^{r-1}(C) ≅ Ĥ^r(shiftDown C)` is an iso (note the
   -- orientation: original `C` → shifted `shiftDown C`, opposite to the shift-up
   -- sibling).
-  haveI hδC : IsIso (TateCohomology.δ
+  have hδC : IsIso (TateCohomology.δ
       (CFT.Foundations.shiftDownShortComplex_shortExact C) (r - 1)) :=
     isIso_tateδ_of_acyclic_middle (CFT.Foundations.shiftDownShortComplex_shortExact C)
       (fun n => CFT.Foundations.isZero_tateCohomology_ind_full C n) (r - 1)
   -- `E := 𝟙_{ĤᵖA ⊗ ĤᵍB} ⊗ δ_C` is an iso, so we may cancel its inverse on the
   -- domain `(ĤᵖA ⊗ ĤᵍB) ⊗ Ĥ^{r-1}(C)`, reducing the `(p,q,r-1)` goal to an
   -- equation over the `shiftDown C` triple tensor `(ĤᵖA ⊗ ĤᵍB) ⊗ Ĥ^r(shiftDown C)`.
-  haveI : IsIso (MonoidalCategory.tensorHom
+  have : IsIso (MonoidalCategory.tensorHom
       (𝟙 (tateCohomology A p ⊗ tateCohomology B q))
       (TateCohomology.δ (CFT.Foundations.shiftDownShortComplex_shortExact C) (r - 1))) := by
     rw [MonoidalCategory.id_tensorHom]; infer_instance
@@ -1865,7 +1888,7 @@ theorem tateCup_shiftUp_delta_right (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (p q 
         (tateCup A (shiftUp B) (shiftUp C) (shiftUpPairingRight A B C φ) p q ≫
           TateCohomology.δ (shiftUpShortComplex_shortExact C) (p + q) ≫
           eqToHom (by
-            show tateCohomology C ((p + q) + 1)
+            change tateCohomology C ((p + q) + 1)
               = tateCohomology C (p + (q + 1))
             rw [show ((p + q) + 1 : ℤ) = p + (q + 1) by ring])) := by
   have hFd := (tateCup_isTateCup (k := k) (G := G)).delta_right A
@@ -1915,7 +1938,7 @@ theorem tateCup_shiftUp_delta_left (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (p q :
       tateCup (shiftUp A) B (shiftUp C) (shiftUpPairingLeft A B C φ) p q ≫
         TateCohomology.δ (shiftUpShortComplex_shortExact C) (p + q) ≫
         eqToHom (by
-          show tateCohomology C ((p + q) + 1)
+          change tateCohomology C ((p + q) + 1)
             = tateCohomology C ((p + 1) + q)
           rw [show ((p + q) + 1 : ℤ) = (p + 1) + q by ring]) := by
   have hFd := (tateCup_isTateCup (k := k) (G := G)).delta_left

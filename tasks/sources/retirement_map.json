@@ -1146,5 +1146,12 @@
   "sites": 5,
   "replacement": "shiftDown",
   "techdebt": "Not a rename: the universe pin only. TechDebt.md Part III §C15 (the spare universe of `CFT.Foundations.shiftDown` fixed: `Rep.{u} k G` with `k : Type*`, so it has two universe parameters, not three) and the §C16 port-time edit list, bullet 'Not from this campaign, same edit sites': `shiftDown.{u, u, u}` at `Cup/TateExplicit.lean` fails with 'too many explicit universe levels' since §C15 — drop the pin. Same constant, same term; the pin was redundant (all three levels were `u`). Statement sites: `tateδ_shiftDownShortComplex_zero_seamPrim`, `exists_normImage_of_shiftDown_seamClass_zero`. Added by task port-cup-l22-1-1."
+ },
+ {
+  "removed": "restrictedCoeffNormKer_eq_compatibleNormKerMap_comp",
+  "files": 1,
+  "sites": 1,
+  "replacement": "restrictedCoeffNormKer_eq_compatibleNormKerMap_comp",
+  "techdebt": "Homonym collision made inside the port, same situation as the `deflCoeffNeg_hom_coe` row: task port-classformations-l10-1-1 (commits 1730fb858, 8bee803c0) extracted the inline `hlin` step of `restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero` into the earlier CFT/ClassFormations/RestrictedDeflationTransition.lean under port-source's name of the identical lemma in CFT/ClassFormations/RestrictedDeflationTateZeroLE.lean. The two statements differ only in the proof argument of the relabel: `QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h` there vs `(toSubgroup_le h)` here (port-source spells `infTransEquiv … (toSubgroup_le h)`, TechDebt.md Part III §C4 row `infTransEquiv`), i.e. the same term by proof irrelevance (`toSubgroup_le h : V.toSubgroup ≤ U.toSubgroup := h`, RestrictedDeflationNeg.lean). The consumer `restrictedDeflationTateNegOne_eq_layer` uses the landed lemma unchanged. The identity entry only records that the source declaration is absent from RestrictedDeflationTateZeroLE.lean (sigdiff's verbatim-move exemption needs byte-identical text). Added by task port-classformations-l16-4."
  }
 ]

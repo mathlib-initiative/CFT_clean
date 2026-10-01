@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.normCokerResEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Consumer (restrictedNormCokerConjIso_tateZeroCokernelIso') goes through `restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk`, which states the composite's value on a class directly in terms of `invariantsIsoEquiv`/`invariantsResEquiv` (whose elementwise rfl lemmas `invariantsIsoEquiv_apply_coe`/`invariantsResEquiv_symm_apply_coe` are in CFT/ClassFormations/RestrictedNormSnakeDeltaTransport.lean)",
+   "outcome": "WORKS: the definition is no longer in any load-bearing set of this slab",
+   "evidence": "Before: `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.RestrictedNormSnakeDeltaTransport` listed restrictedNormCokerConjIso_tateZeroCokernelIso' as hidden `ours` with needs_ours = [restrictedH0CoeffNormNormCoker_changeOfGroupIso, normCokerIsoEquiv, normCokerResEquiv] (port-source closed the residual with a terminal `congr 1`, i.e. by default-transparency unfolding). After: the residual is proved elementwise (ModuleCat.hom_ext/LinearMap.ext, then `rw [restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk, Submodule.quotEquivOfEq_mk]`, `congrArg Submodule.Quotient.mk (Subtype.ext _)`, `rw [compatibleInvariantsMap_coe, invariantsIsoEquiv_apply_coe, invariantsResEquiv_symm_apply_coe]`); re-run (.lake/seams2.json): needs_ours = [] for that theorem, module hidden_needs_ours 0."
+  }
+ ],
+ "reason": "`Submodule.Quotient.equiv` of a relabelling equivalence; the elementwise API is the cure. A direct `_mk` lemma next to the definition (CFT/Foundations/NormKernelChangeOfGroup.lean) was not added only because it rebuilds the whole library; the next consumer that needs it should add it there.",
+ "task": "port-classformations-l16-4",
+ "date": "2026-10-01"
+}

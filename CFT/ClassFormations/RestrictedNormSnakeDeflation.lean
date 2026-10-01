@@ -1516,6 +1516,19 @@ noncomputable def restrictedH0CoeffNormNormCoker_changeOfGroupIso :
       (subrepUD h SU hU)).symm.trans
     (normCokerIsoEquiv (restrictedInfTransCoeffIso h SU hU))
 
+omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
+/-- `restrictedH0CoeffNormNormCoker_changeOfGroupIso` on a class: the class of the image of the
+representative under the two invariants relabellings (`invariantsResEquiv`, then
+`invariantsIsoEquiv` of `restrictedInfTransCoeffIso`). The elementwise API consumers use instead
+of unfolding the definition. -/
+theorem restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk
+    (x : (subrepUD h SU hU :
+      Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).ρ.invariants) :
+    restrictedH0CoeffNormNormCoker_changeOfGroupIso h SU hU (Submodule.Quotient.mk x)
+      = Submodule.Quotient.mk (invariantsIsoEquiv (restrictedInfTransCoeffIso h SU hU)
+          ((invariantsResEquiv (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup
+            U.toSubgroup (toSubgroup_le h)).symm (subrepUD h SU hU)).symm x)) := rfl
+
 /-- **Change-of-group conjugation iso at the categorical cokernel level.**
 `cokernel N_{(G/V)/Q on (subrepUD)} ≅ cokernel N_{G/U on (subrep_U)}`, obtained by
 transporting the `LinearEquiv`-level cokernel conjugation

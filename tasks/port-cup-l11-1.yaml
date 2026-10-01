@@ -74,7 +74,8 @@ notes: |
   - Tagged `@[implicit_reducible]`: `CFT.Cup.indPairingLeft/Right` (iso hom ≫ indMap φ composites;
     verdict files written). `Rep.EquivariantValueFun` seams removed by its api-lemma verdict
     (`EquivariantValueFun.apply_smul` instead of `x.2`).
-  - erw: 24 of 37 demoted by `sweep_erw.py run/apply`; survivors noted in one section comment.
+  - erw: 24 of 50 erw rewrites (TateBase) demoted by `sweep_erw.py run/apply`; the 13 surviving
+    `erw` calls are noted in one section comment.
   - Long proofs: `shiftDown_assoc_mid_square` (149 lines) split into two private route lemmas +
     a 4-line assembly; four identical `indMap (𝟙 _) = 𝟙 _` haves in three proofs replaced by the
     file's own `indMap_id`; three-question comments on the five proofs still > 40 lines.

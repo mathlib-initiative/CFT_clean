@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l10-1-1-1
 title: "CFT.Cup.DiagonalChain rule-7 follow-up: extract the termIso basis-single ext preamble and apply the bound-arity frame idiom to the diagonalφ_chain_neg branches"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "PORT_STANDARD rule 7 follow-up of port-cup-l10-1-1. Every proof of CFT/Cup/DiagonalChain.lean is now below 200 lines, but 21 are above 100 and their three-questions comments name two general fixes: (1) a lemma for the 6-12 line ext preamble that reduces a morphism out of `(X).X n` to its value on a `termIso` basis single (14 sites in DiagonalChain, more in the other CFT/Cup/Diagonal* files); (2) the bound-ℕ arity frame idiom of CFT/Cup/DiagonalNegNeg.lean (`negneg_seam_interior_frame`) for the `termEntries`/`Fin.cast` bookkeeping in `diagonalφ_chain_neg_corner/_edge/_interior`."
@@ -48,3 +48,32 @@ description: |
 notes: |
   Filed 2026-10-01 by port-cup-l10-1-1 (DiagonalChain landing). Measured: `lake build CFT.Cup.DiagonalChain`
   57 s module time; seamcheck on the module ~25 min (run with nohup and poll).
+
+  Session 2026-10-01 (port-cup-l10-1-1-1, done):
+  (1) `termIso_inv_single_hom_ext` (private, top of DiagonalChain's Assembly section) replaces the
+  6-line ext preamble at all 14 sites (13 by script + the `diagonalφ_chain_negPos` boundary site,
+  whose `Preadditive.comp_add, Linear.comp_smul` cancellation step became unnecessary). The follow-up
+  `simp only` lists lost `LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
+  toLinearMap_apply` (the lemma's `simpa` absorbs them).
+  (2) Bound-arity frame lemmas: `negEdge_lead_frame` / `negEdge_tail_frame` (neg_edge 181 -> 54),
+  `neg_corner_AW_residual` (neg_corner 134 -> 74), `neg_interior_lhs_frame` (neg_interior 158 -> 83;
+  its local `hstrip` was a verbatim copy of `eqToHom_tensor_termIso_inv_single`, now moved above
+  it and reused). `mixedNegIso_zero_one_inv_single` / `mixedPosIso_zero_inv_single` replace the two
+  local reconciliation `have`s of `diagonalφ_chain_negPos_corner_AW_match` (173 -> 157) and the
+  duplicate `hNeg` of the neg corner. No statement of a public declaration changed.
+  Still > 100 lines and outside this task's scope: pos_faceSum, chain_pos, neg_interior_AW_match,
+  plusMinus_AW_match/_boundary/_interior, posNeg_caseD, minusPlus_interior_faceSum, the negPos
+  family (their rule-7 comments carry their own analyses).
+  Lessons:
+  - Next time, get a residual goal with `set_option pp.proofs.withType true in extract_goal` in a
+    truncated copy of the file (`lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/X.lean`,
+    ~13 s up to line 1500 vs ~60 s module build): the `⋯ : T` types are exactly the relabel
+    equations to bind as frame hypotheses; callers then close with `exact frame … _ _ _ (by omega)`.
+  - Watch for: in a declaration *header*, `Fin (termEntries (-1 + -1 + 1 : ℤ)) =?= Fin 1` fails
+    (the literal instances are still pending), though the same check succeeds in a proof body; spell
+    such arities `termEntries (Int.negSucc 0)` in the header (callers unify by default defeq).
+  - Watch for: a global lemma in `simp only [...]` may not fire where the identical local `have` did
+    (`mixedNegIso_zero_one_inv_single` in `neg_corner_AW_residual`; the proof then timed out in
+    `whnf`); `have h := lemma k H` and pass `h` to simp.
+  - Next time, run `scripts/port-gate.sh` with nohup and poll: for this module the full gate
+    (build + seamcheck) exceeds one 600 s tool call.

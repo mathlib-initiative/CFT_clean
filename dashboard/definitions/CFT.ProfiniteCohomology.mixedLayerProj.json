@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.mixedLayerProj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/MixedLayerRes.lean (ported in this task)",
+   "outcome": "removes the `mixedLayerProj` seam of `mixedLayerProj_surjective` and `quotQuotMap_comp_layerImage_subtype` (the latter's `CFT.quotientProj` need was removed by the API lemma `quotientProj_mk` instead of tagging `quotientProj` in Foundations)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportSystems CFT.ProfiniteCohomology.MixedLayerRes: hidden `ours` 7 (before the tags) -> 0 (after); `lake build` of both modules green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `MonoidHom.codRestrict` of the known composite `quotientProj h ∘ (layerImage Gₚ V).subtype`, the membership a `Prop` side goal.",
+ "task": "port-profinitecohomology-l10-2",
+ "date": "2026-10-05"
+}

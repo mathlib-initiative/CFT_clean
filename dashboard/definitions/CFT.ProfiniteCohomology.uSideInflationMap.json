@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideInflationMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportSystems.lean (ported in this task)",
+   "outcome": "removes the seam of `uSideInflationMap_comp` (needed `uSideInflationMap` and, through it, `finiteGroupCohomologyIso`; after the tag neither)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportSystems CFT.ProfiniteCohomology.MixedLayerRes: hidden `ours` 7 (before the tags) -> 0 (after); `lake build` of both modules green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `(finiteGroupCohomologyIso _ n).hom ≫ layerRangeInflMap A H h n ≫ (finiteGroupCohomologyIso _ n).inv` of known maps.",
+ "task": "port-profinitecohomology-l10-2",
+ "date": "2026-10-05"
+}

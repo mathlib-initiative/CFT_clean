@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.hSideLayerSystem",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportSystems.lean (ported in this task)",
+   "outcome": "tagged for its 15 downstream consumers at port-source (LayerTransport*, MixedTargetColimitIso, …); no seam in this module needed it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportSystems CFT.ProfiniteCohomology.MixedLayerRes: hidden `ours` 7 (before the tags) -> 0 (after); `lake build` of both modules green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: the functor composite `restrictionIndexFunctor H ⋙ finiteLayerSystemCont (Rep.res H.subtype A) n ⋙ forgetTopModuleCat k`.",
+ "task": "port-profinitecohomology-l10-2",
+ "date": "2026-10-05"
+}

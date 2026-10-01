@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.mixedLayerInflationMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/MixedLayerRes.lean (ported in this task)",
+   "outcome": "tagged for its downstream consumers (MixedTargetCocone, MixedTargetColimitIso)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportSystems CFT.ProfiniteCohomology.MixedLayerRes: hidden `ours` 7 (before the tags) -> 0 (after); `lake build` of both modules green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: one `ContinuousCohomology.map (contMixedLayerProj A Gₚ h) (mixedCoeffInfl A Gₚ h) n` of known maps (the shape of `continuousLayerRes`).",
+ "task": "port-profinitecohomology-l10-2",
+ "date": "2026-10-05"
+}

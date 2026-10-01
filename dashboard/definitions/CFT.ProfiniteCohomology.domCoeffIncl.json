@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.domCoeffIncl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportSystems.lean (ported in this task)",
+   "outcome": "removes the `domCoeffIncl` seam of `layerRangeInflMap_refl`, `layerRangeInflMap_comp` (the `ext x; rfl` coefficient comparisons of `groupCohomology.map_congr`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportSystems CFT.ProfiniteCohomology.MixedLayerRes: hidden `ours` 7 (before the tags) -> 0 (after); `lake build` of both modules green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom` of `Submodule.inclusion (invariants_comp_subtype_mono h)`, the intertwining a `Prop` side goal (the shape of `fixedIncl`/`layerInfResCoeffIncl`).",
+ "task": "port-profinitecohomology-l10-2",
+ "date": "2026-10-05"
+}

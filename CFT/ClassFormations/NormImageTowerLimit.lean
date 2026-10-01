@@ -107,6 +107,9 @@ Functoriality is the identity/composition laws
 one level below homology.  The diagram needs no compactness hypotheses. -/
 -- blueprint.tex cf:universal-norms-lc (coefficient varprojlim tower)
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
+-- `@[implicit_reducible]`: a transparent wrapper — a `Functor` literal whose `obj`/`map` are
+-- known terms (`layerNormImageRep`, `layerNormImageTowerIncl`) and whose laws are Prop fields.
+@[implicit_reducible]
 noncomputable def normImageTowerDiagram (U : OpenNormalSubgroup G) :
     normImageHomIndex U ⥤ Rep k (G ⧸ U.toSubgroup) where
   obj V := layerNormImageRep (A := A) V.2

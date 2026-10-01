@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.chainsTermDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `chainsTermDiagram` in CFT/ClassFormations/NormImageChainsTermLimit.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "as for normImageTowerDiagram (the statement of `chainsTermDiagram_map_comp_lapply` needs `(chainsTermDiagram U j).obj W` to be a `Finsupp` module). Measured with: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 5 task modules + SurjectivityColumn + NormImageTowerLimit>"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Functor` literal with `obj V := (inhomogeneousChains (layerNormImageRep V.2)).X j`, `map f := (chainsMap (MonoidHom.id _) (layerNormImageTowerIncl …)).f j` (laws are Prop fields).",
+ "task": "port-classformations-l16-1",
+ "date": "2026-10-07"
+}

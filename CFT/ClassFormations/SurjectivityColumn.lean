@@ -82,6 +82,9 @@ norm-image map, sitting inside the universal-norm layer `UN_U(A) = normImage A U
 Blueprint `cf:tate-les-lc`(i): `A'(U) = ker(N_U j)` with
 `UN_U(A') ⊆ A'(U) ⊆ (A')^U`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`A'(U) := ker(N_U(j))`)
+-- `@[implicit_reducible]`: a transparent wrapper (`LinearMap.ker` of the named map
+-- `normImageMap`), so consumers see the kernel submodule at `.implicit` transparency.
+@[implicit_reducible]
 noncomputable def residualA' (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G) :
     Submodule k (normImage A U) :=
   LinearMap.ker (normImageMap A A'' j U)

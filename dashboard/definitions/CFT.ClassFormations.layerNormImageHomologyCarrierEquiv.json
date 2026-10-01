@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormImageHomologyCarrierEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/CoeffFiltrationHomologyCompact.lean",
+   "outcome": "works: left the load-bearing sets of the `*_homology_continuous` theorems",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams.json <the six l19-1 modules>; python3 scripts/port_gate_check.py seams .lake/seams.json <files>: hidden ours 11 -> 0, declared ours 3 -> 0 after the tags/API-lemma repoints; lake build green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: a plain instantiation `coeffFiltHomologyCarrierEquiv U _ _ n`",
+ "task": "port-classformations-l19-1",
+ "date": "2026-10-02"
+}

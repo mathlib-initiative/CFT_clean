@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l19-1
 title: "Port 6 ClassFormations module(s), import level 19, slab 9: CoeffFiltrationHomologyCompact, GeneralDegreeHomologyThread, NegOneUNKernelLayerDiagram, NormImageChainCycleCompact, TateLESLimitExactInputDelta, Tate"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l03-2, port-classformations-l11-1, port-classformations-l12-1, port-classformations-l12-4, port-classformations-l13-1, port-classformations-l14-3, port-classformations-l15-2, port-classformations-l15-4, port-classformations-l16-3, port-classformations-l18-1, port-profinitecohomology-l02-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,45 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 19).
+
+  Session 1 (2026-10-02): all six modules ported, green, 0 warnings, gate-clean.
+  - Retired names repointed (all already in the map): `CFT.ProfiniteCohomology.homology` -> `groupHomology`,
+    `fixedRep` -> `Rep.quotientToInvariants`, `CFT.Foundations.tateCohomology(Functor)` -> Mathlib's bare names,
+    `CFT.Foundations.tate_exact₁/₃` -> `TateCohomology.exact₁/₃` (proof-only sites).
+  - File-level `attribute [local instance] Fintype.ofFinite` deleted from CoeffFiltrationHomologyCompact and
+    NormImageChainCycleCompact: nothing needed it.
+  - Tagged `@[implicit_reducible]` (wrappers; verdicts under dashboard/definitions/): coeffFiltHomologyCarrierEquiv,
+    layerNormImageHomologyCarrierEquiv, layerUniversalNormsHomologyCarrierEquiv, unTateMiddleF₁Zero/F₂Zero/F₃Zero,
+    unTateMiddleιZeroApp, unTateMiddlejZeroApp, homologyFibreObj, homologyFibreFunctor.
+  - Repointed to existing api-lemma verdicts: unSurjColumnResidualCoeff / unSurjColumnResidualLayerIso /
+    unResidualCoeffHom (equation lemmas + `Functor.mapIso_inv`), homologyFibreSet (equation lemma),
+    unNormImageRepHom (`_hom_apply`), unLayerTransition; new api-lemma verdict for
+    UNFlexibleFamily.residualNormTransitionMap (equation lemma / `_coe`).
+  - Scoped flags: all 7 port-source flags removed (6 dead after the tags; the 7th, `.types false` on
+    `coeffFiltTermTopology_continuous_chain_d`, went with the round-1 fix below, and its annotation was deleted).
+  - Long proofs: the four `*_homology_continuous` (46-50 lines each, same transport) now go through the extracted
+    `groupHomology_map_continuous_of_tateNegIsoHomology` (~20 lines each). `coeffFiltTermTopology_continuous_chain_d`
+    (78) and `_tateNorm` (52) were a fifth hand copy of a shared core that already exists.
+  Session 2 (review round 1): `coeffFiltTermTopology` is now `tateComplex.termTopology _ (coeffFiltCoeffTopology …)`
+    (CFT/ForMathlib/RepresentationTheory/Homological/TateCohomology/Topology.lean), like `normImageTermTopology` /
+    `wholeTermTopology`; its compact/T2/topological-group lemmas and the four `_continuous_{cochain_d,chain_d,
+    tateNorm,d}` are one-line instances of the generic `tateComplex.termTopology_*` (~250 lines gone), and
+    `coeffFilt_neg_one_pow_smul_eq_zsmul` is `tateComplex.neg_one_pow_smul_eq_zsmul`. Using the generic lemma touches
+    no twin. The generic topology takes its `Fintype (G ⧸ U)` from the instance the statements already use
+    (`instFintypeQuotV`), so the section binder `[Finite (G ⧸ U.toSubgroup)]` became unused in these two sections and was
+    dropped from their `variable` lines (an unused instance hypothesis; header texts unchanged, sigdiff clean, all
+    callers green). seamcheck: 109 theorems, hidden ours 0, declared ours 0.
+  Lessons:
+  - Next time, after the first green build try deleting every scoped `set_option backward.*` at once and rebuild:
+    once the module's wrappers were tagged, 6 of 7 port-source flags were dead (one build, `sed` to comment them out).
+  - Next time, four proofs with the same `let`/`have heV`/`hconj`/`congrArg` skeleton are one lemma: state it over
+    abstract topologies with continuity of `iso.inv.hom`/`iso.hom.hom` as hypotheses, and pass the existing
+    `Equiv.toHomeomorphOfIsInducing … ⟨rfl⟩` terms unchanged.
+  - Watch for `[Finite H]` vs `[Fintype H]` when extracting a lemma over `tateNegIsoHomology`: GeneralDegreePresentation's
+    naturality lemmas use a module-local `Fintype.ofFinite` instance, so rewriting with them fails to match under a
+    `[Fintype H]` binder; use `CFT.ProfiniteCohomology.tateNegIsoHomology_naturality` (stated with `[Fintype G]`).
+  - Next time, before hand-porting a "twin" of a landed proof, grep CFT/ForMathlib for a generic version
+    (`grep -rn "theorem termTopology" CFT/ForMathlib`): the coefficient-filtration term topology was a fifth copy of
+    `tateComplex.termTopology*`, and the copy carried a declared seam the generic lemma does not have.
+  - Next time, run the `omit … in` insertion for `unusedSectionVars` to a fixed point (3 rounds here, TechDebt.md §12):
+    each round's omits expose the callers' unused binders.

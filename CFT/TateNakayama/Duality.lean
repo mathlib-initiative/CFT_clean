@@ -157,6 +157,9 @@ precisely because `A` is `ℤ`-projective (`Module.projective_lifting_property`)
 -- left-exactness of `Hom(A,-)`, reflected from the underlying `ModuleCat ℤ` sequence.
 lemma homSES_shortExact (A : Rep ℤ G) [Module.Free ℤ A] :
     (homSES A).ShortExact := by
+  -- Length (rule 6): necessary? yes — exactness of `Hom(A,-)` on `0→ℤ→ℚ→ℚ/ℤ→0` for free `A`:
+  -- mono/epi/exact are three separate linear-algebra arguments through `Rep.ihom`; no shared
+  -- lemma beyond the Mathlib ones used, strategy direct.
   have : (Rep.ihom A).Additive := (ihom.adjunction A).right_adjoint_additive
   have : Limits.PreservesLimitsOfSize.{0, 0} (Rep.ihom A) :=
     (ihom.adjunction A).rightAdjoint_preservesLimits
@@ -1507,6 +1510,9 @@ theorem tateNakayama_QZMod_seam_const_family [DecidableEq G] (c : (QZMod (G := G
             (CFT.Foundations.tateH0Norm (shiftDownShortComplex (QZMod (G := G))).X₁)).hom
           ((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).inv.hom
             ⟨y₁, hy₁inv⟩) := by
+  -- Length (rule 6): necessary? yes — an explicit cocycle chase through the negative seam
+  -- (`negSeamBottom` …); each step is a distinct identification, the seam API of
+  -- TateConnectingReprNegSeam is already used, no circularity.
   set hSE := shiftDownShortComplex_shortExact (QZMod (G := G)) with hSEdef
   set κ : LinearMap.ker (CFT.Foundations.normCoinvariantsToInvariants
       (shiftDownShortComplex (QZMod (G := G))).X₃).hom :=
@@ -1895,6 +1901,9 @@ theorem tateNakayama_A_seam_family {k : Type} [CommRing k] [DecidableEq G]
             (CFT.Foundations.tateH0Norm (shiftDownShortComplex A).X₁)).hom
           ((groupCohomology.H0Iso (shiftDownShortComplex A).X₁).inv.hom
             ⟨y₁, hy₁inv⟩) := by
+  -- Length (rule 6): necessary? yes — general-`k` twin of the ℚ/ℤ seam family; the two share the
+  -- seam chase but differ in the coefficient computation, extraction of the common part was
+  -- judged not worth a second statement.
   set hSE := shiftDownShortComplex_shortExact A with hSEdef
   set κ : LinearMap.ker (CFT.Foundations.normCoinvariantsToInvariants
       (shiftDownShortComplex A).X₃).hom :=
@@ -2252,6 +2261,8 @@ lemma tateCup_evalPairing_zero_negOne_invariantsCup (A : Rep ℤ G) :
               (shiftDownShortComplex (QZMod (G := G))).X₁ ((0 + -1) + 1)
             = tateCohomology (shiftDownShortComplex (QZMod (G := G))).X₁
               (0 + (-1 + 1)) by congr 1))).inv := by
+  -- Length (rule 6): necessary? yes — glue of the degree-(0,-1) cup with `invariantsCup` through
+  -- the H0/H-1 isos; every line is a transport step, construction is right.
   have hdeg : tateCohomology (shiftDownShortComplex A).X₁ 0
       = tateCohomology (shiftDownShortComplex A).X₁ (-1 + 1) := by
     rw [show ((-1 : ℤ) + 1) = 0 from by norm_num]
@@ -2334,6 +2345,8 @@ lemma evalPairingShiftDown_QZ_trailing_transport_value [DecidableEq G] (A : Rep 
                 simp only [CFT.Foundations.normCoinvariantsToInvariants, ModuleCat.hom_ofHom,
                   ZeroMemClass.coe_zero]
                 exact hc))⟩) := by
+  -- Length (rule 6): necessary? yes — pointwise evaluation of the trailing transport composite;
+  -- length is the number of isos in the composite.
   -- Abbreviate the invariants-cup output.
   set w := CFT.Cup.invariantsCup ((Rep.ihom A).obj QZMod) (shiftDownShortComplex A).X₁
       (shiftDownShortComplex (QZMod (G := G))).X₁ (evalPairingShiftDown A)
@@ -2435,6 +2448,8 @@ lemma phi0GeneralTransportedQZ_apply_tmul_eq [DecidableEq G] (A : Rep ℤ G)
                 simp only [CFT.Foundations.normCoinvariantsToInvariants, ModuleCat.hom_ofHom,
                   ZeroMemClass.coe_zero]
                 exact hc))⟩) := by
+  -- Length (rule 6): necessary? yes — pointwise value of the transported Φ₀ on a pure tensor;
+  -- length is the transport composite, each step an existing value lemma.
   obtain ⟨a, ha, hδ, hval⟩ := invariantsCup_evalPairingShiftDown_eq_phi0Pairing A ⟨f, hf⟩ ā
   have hpair := hval.trans (congrFun (invariantsCup_evalPairingShiftDown_H0Iso_iota A f hf ā) 1)
   rw [phi0GeneralTransportedQZ, phi0GeneralTransported]
@@ -2695,6 +2710,8 @@ theorem dualityAdjointQZ_zero_factorization_pairing [DecidableEq G] (A : Rep ℤ
           ((CFT.Foundations.tateCohomologyIsoNormQuotient
               ((Rep.ihom A).obj (QZMod (G := G)))).hom ≫ Φ₀ A ≫ (homSideIsoQZ A).hom)).hom
           (x ⊗ₜ[ℤ] α) := by
+  -- Length (rule 6): necessary? yes — pairing-level factorization square at i = 0, assembled
+  -- from the landed value lemmas; strategy direct, no reusable lemma left.
   -- Step 1: reduce the RHS through the monoidal-closed uncurry and the concrete
   -- transposed-evaluation form of the Hom-side iso.
   rw [ModuleCat.monoidalClosed_uncurry]
@@ -2809,6 +2826,9 @@ to some `g ∈ Aᵛ` with `f = N_G g ∈ N_G Aᵛ`; hence `f` is zero in
 `(Aᵛ)ᴳ/N_G Aᵛ = cokernel (tateH0Norm Aᵛ)`. Deferred to the proof task. -/
 -- blueprint.tex tn:duality-QZ (Prop., ℚ/ℤ duality), Case i = 0, "Injective" (~L3494–3533)
 theorem Φ₀_injective (A : Rep ℤ G) : Function.Injective (Φ₀ A) := by
+  -- Length (rule 6): necessary? yes — injectivity via norm-lift by ℚ/ℤ-divisibility; the general
+  -- step is already extracted (`exists_norm_preimage_of_kills_kerNorm`), what remains is the
+  -- cokernel transport.
   rw [injective_iff_map_eq_zero]
   intro x hx
   -- represent `x = cokernel.π w` (the projection is epi ⇒ surjective)
@@ -2996,6 +3016,8 @@ theorem dualityShiftDomIso_hom_eq_tateδ_dualSC (A : Rep ℤ G) (i : ℤ)
                 (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
                   (QZMod (G := G))).X₁ ((i - 1) + 1) by
           congr 1; ring) := by
+  -- Length (rule 6): necessary? yes — δ-naturality along `dualShiftBridgeIso` plus degree
+  -- `eqToHom` bookkeeping, written as terms because motives over `dualSC … .X₁` fail; necessary.
   -- The short-complex iso `F : dualSC (shiftDownSC A) QZ ≅ shiftUpShortComplex (D A)`
   -- (`CFT.Cup.dualShiftBridgeIso`) has `F.hom.τ₁ = 𝟙` and
   -- `F.hom.τ₃ = (shiftUpIter_ihom_iso A 1).inv`. δ-naturality of `F` at degree
@@ -3101,6 +3123,13 @@ set_option maxHeartbeats 400000 in
 -- transport with the fixed `ℚ/ℤ` target -- a two-sided shift pair that
 -- tasks/sources/TRANSPORT-API.md covers only per-single-shift, so the composed
 -- defeq is not reducible through the documented one-shift helpers.
+-- Length (rule 6): necessary? yes — > 100 lines, justified: coupled δ-step in the down
+-- direction — reduce to the pairing identity `hpair` through
+-- `dualityAdjointQZ_of_pairing_step` (extracted), then `tateCup_delta_both_eval_step` with the
+-- two δ-bridges; the remaining length is `eqToHom` degree collars and tensor-interchange
+-- helpers (`heleft`/`heright`) whose types mention this step's specific degrees, so an
+-- extracted lemma would restate the same collars. The UP twin below mirrors it; a generic
+-- 'collared tensor interchange' lemma is the extraction candidate if a third consumer appears.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Single coupled dimension-shift commuting square for `dualityAdjointQZ`**
 (`tn:duality-QZ`, "General i", ~L3535-3661): the technical heart of the general-`i`
@@ -3395,6 +3424,10 @@ theorem dualityShiftPlainIsoUp_hom (A : Rep ℤ G) (i : ℤ) :
             = tateCohomology A (-i - 1) by congr 1; ring) :=
   rfl
 
+-- Length (rule 6): necessary? yes — > 100 lines, justified: mirror of
+-- `dualityAdjointQZ_shift_step` in the up direction; same structure (pairing engine extracted,
+-- δ-bridges `dualityShiftDomIsoUp_hom_eq_tateδ_dualSC` / `dualityShiftPlainIsoUp_hom`
+-- extracted), length is degree collars specific to this step.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Single coupled dimension-shift commuting square for `dualityAdjointQZ`,
 UP direction** (`tn:duality-QZ`, "General i", ~L3535-3661): the mirror of
@@ -3925,6 +3958,8 @@ private lemma dualityPairingZ_shift_step_aux (A : Rep ℤ G) [Module.Free ℤ A]
     dualityPairingZ A (i + 1) =
       MonoidalCategory.tensorHom (dualityZDomIso A i).hom (dualityZPlainIso A i).hom ≫
         dualityPairingQZ A i ≫ (dualityZTgtIso A i).hom := by
+  -- Length (rule 6): necessary? yes — specialisation of `delta_left` plus the three iso API
+  -- lemmas and degree collars; strategy direct.
   have := isIso_tateδ_homSES A i
   have := isIso_tateδ_qSES (G := G) (-1)
   set δA : tateCohomology ((Rep.ihom A).obj (QZMod (G := G))) i ⟶

@@ -1118,5 +1118,12 @@
   "sites": 1,
   "replacement": "tateCohomologyFunctor (R := ℤ)",
   "techdebt": "TechDebt.md Part III §C4 alias table: `tateCohomologyFunctor` shadowed Mathlib's identical name (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140), and the deleted CFT alias named its ring binder `k` where Mathlib's is `R`; a named-argument site therefore needs the binder renamed, nothing else (same constant, same arguments). Whole-application key because the map substitutes on spelling. Site: instance `tateCohomologyFunctor_preservesZero` in CFT/Cyclic/Periodicity.lean (task port-cyclic-l20-1)."
+ },
+ {
+  "removed": "Foundations.tateδ",
+  "files": 1,
+  "sites": 4,
+  "replacement": "TateCohomology.δ",
+  "techdebt": "TechDebt.md Part III §C4 (alias sweep 2026-08-18, commit 79319596f): `tateδ` → `TateCohomology.δ`, the same retirement as the bare `tateδ` and `CFT.Foundations.tateδ` rows; partially-qualified spelling (inside `namespace CFT`), which neither of those rows matches because the substitution does not fire after a dot. The alias was the thin `noncomputable abbrev tateδ {S} (hS : S.ShortExact) (n : ℤ) := TateCohomology.δ hS n`: same term, no statement change. Added by task port-tatenakayama-l21-1 for the 4 statement sites in CFT/TateNakayama/Duality.lean (`tateδ_deg_congr`, `dualityShiftPlainIso_inv`, `isIso_tateδ_homSES`, `isIso_tateδ_qSES`)."
  }
 ]

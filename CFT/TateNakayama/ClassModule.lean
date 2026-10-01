@@ -160,6 +160,8 @@ theorem tateRes_isFundamentalClass (C : Rep ℤ G) (hC : IsClassModule C)
     (γ : ↥(tateCohomology C 2)) (hγ : IsFundamentalClass C γ) (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _
     IsFundamentalClass (Rep.res H.subtype C) ((tateRes C H 2).hom γ) := by
+  -- Length (rule 6): necessary? yes — cardinality argument (res ∘ cor = multiplication by the
+  -- index) on a finite cyclic group; uses `isFundamentalClass_iff`/`isClassModule_iff`, direct.
   classical
   rw [isFundamentalClass_iff] at hγ ⊢
   set γH : ↥(tateCohomology (Rep.res H.subtype C) 2) :=
@@ -210,6 +212,8 @@ theorem tateRes_isFundamentalClass (C : Rep ℤ G) (hC : IsClassModule C)
 -- blueprint.tex tn:class-module-cyclic-Z (Remark)
 theorem isClassModule_trivial_int_of_cyclic [IsCyclic G] :
     IsClassModule (Rep.trivial ℤ G ℤ) := by
+  -- Length (rule 6): necessary? yes — periodicity computation of Ĥ¹, Ĥ² of ℤ for cyclic
+  -- subgroups; two distinct computations, each already through Foundations lemmas.
   rw [isClassModule_iff]
   intro H
   -- A subgroup of a cyclic group is cyclic, hence a (finite) commutative group.

@@ -376,6 +376,10 @@ lemma cochainCup_componentNeg_diagonalHomEquiv_eq (A B C : Rep k G) (φ : A ⊗ 
       = eqToHom (congrArg (fun d => (X).X d) hdeg)
           ≫ (Rep.diagonalHomEquiv k G 0 C).symm
               (Phi C 0 (tateNegCupCochain A B C φ (n + 1) 0 x (Psi B (n + 1) y))) := by
+  -- Length (rule 6): necessary — a basis-single computation (expand the `phiMinusPlus` branch,
+  -- pair the two representatives, contract the `(τ, basis)` double sum).  The reusable steps
+  -- (`componentNeg_reduce_tensor_termIso_single`, `rhs_eval`, `Psi_rho`) are already separate
+  -- lemmas; the `_qgen` twin below shares them.  Not circular: only earlier lemmas are used.
   rw [cochainCup_def, diagApprox_φ, diagonalφ_minusPlus k G (Int.negSucc n) ((n + 1 : ℕ) : ℤ)
     (by omega) (by positivity) (by rw [hdeg])]
   rw [← cancel_epi (termIso k G (Int.negSucc n + ((n + 1 : ℕ) : ℤ))).inv]

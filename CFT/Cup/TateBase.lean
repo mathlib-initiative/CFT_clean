@@ -282,6 +282,11 @@ section DimensionShiftPairings
 
 open CFT.Foundations CategoryTheory.MonoidalCategory
 
+-- `erw` (PORT_STANDARD.md rule 5): every `erw` left in this section survived
+-- `python3 dashboard/tools/sweep_erw.py run --files CFT/Cup/Tate` (task port-cup-l11-1), which
+-- demoted the other 24 to `rw`; for each survivor plain `rw` was tried and fails (the lemma is
+-- stated at `Rep.Hom.hom`/`IntertwiningMap` coercion spellings the goal only matches up to defeq).
+
 /-- **Projection-formula iso, first slot, on elements**: the underlying map of
 `indTensorFirstIso A B` sends `x ⊗ b` (with `x : G → A`) to the function
 `τ ↦ x τ ⊗ b`. This is the element-level content of `TensorProduct.piLeft`. -/
@@ -1079,6 +1084,11 @@ private theorem shiftDown_assoc_mid_square_lhs (A B C : Rep k G) :
       = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫
           (α_ A (ind B) C).hom ≫
             (A ◁ (indTensorFirstIso B C).hom) ≫ (indTensorSecondIso A (B ⊗ C)).hom := by
+  -- Length (rule 6): necessary.  Every step crosses the `shiftDown X` / `kernel (normHom X)`
+  -- boundary, so each route is collapsed through `kernel.ι` with type-correct grouping, one
+  -- ladder square (`shiftDown_ladder_*_f` at the identity pairing) per slot; those squares and
+  -- `indMap_id` are the general lemmas, already extracted.  No construction to fix: the
+  -- pairings are `kernel.lift`s by definition.  Not circular: only earlier ladder/ind squares.
   -- Associator move past the whiskered kernel inclusion (`whisker_assoc`); kept in
   -- `kernel (normHom B)` form to match `whisker_assoc`'s output (`shiftDown B` is
   -- definitionally that kernel).
@@ -1131,6 +1141,11 @@ private theorem shiftDown_assoc_mid_square_rhs (A B C : Rep k G) :
       = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫
           ((indTensorSecondIso A B).hom ▷ C) ≫
             (indTensorFirstIso (A ⊗ B) C).hom ≫ indMap (α_ A B C).hom := by
+  -- Length (rule 6): necessary.  Every step crosses the `shiftDown X` / `kernel (normHom X)`
+  -- boundary, so each route is collapsed through `kernel.ι` with type-correct grouping, one
+  -- ladder square (`shiftDown_ladder_*_f` at the identity pairing) per slot; those squares and
+  -- `indMap_id` are the general lemmas, already extracted.  No construction to fix: the
+  -- pairings are `kernel.lift`s by definition.  Not circular: only earlier ladder/ind squares.
   -- `shiftDownMapIso` naturality on the kernel inclusion (`(shiftDownMapIso f).hom`
   -- is defeq to `shiftDownMap f.hom`, whose injection square is `shiftDownMap_ι`).
   have hiso : (shiftDownMapIso (α_ A B C)).hom ≫ kernel.ι (normHom (A ⊗ (B ⊗ C)))
@@ -1337,6 +1352,11 @@ theorem shiftDown_assoc_right_square (A B C : Rep k G) :
           shiftDownPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
             shiftDownMap (α_ A B C).inv
       = shiftDownPairingRight (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) := by
+  -- Length (rule 6): necessary.  Every step crosses the `shiftDown X` / `kernel (normHom X)`
+  -- boundary, so each route is collapsed through `kernel.ι` with type-correct grouping, one
+  -- ladder square (`shiftDown_ladder_*_f` at the identity pairing) per slot; those squares and
+  -- `indMap_id` are the general lemmas, already extracted.  No construction to fix: the
+  -- pairings are `kernel.lift`s by definition.  Not circular: only earlier ladder/ind squares.
   -- Both sides land in `shiftDown ((A ⊗ B) ⊗ C) = ker (normHom _)`; by
   -- `cancel_mono (kernel.ι …)` it suffices to compare after `≫ kernel.ι`.
   -- Care is needed because `kernel.ι`/`indMap` introduce `kernel (normHom X)`
@@ -1438,6 +1458,11 @@ theorem shiftDown_assoc_left_square (A B C : Rep k G) :
           shiftDownMap (α_ A B C).inv
       = ((shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) ▷ C) ≫
           shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) := by
+  -- Length (rule 6): necessary.  Every step crosses the `shiftDown X` / `kernel (normHom X)`
+  -- boundary, so each route is collapsed through `kernel.ι` with type-correct grouping, one
+  -- ladder square (`shiftDown_ladder_*_f` at the identity pairing) per slot; those squares and
+  -- `indMap_id` are the general lemmas, already extracted.  No construction to fix: the
+  -- pairings are `kernel.lift`s by definition.  Not circular: only earlier ladder/ind squares.
   -- RHS collapse (first-slot ladder squares, whiskered by `C`).
   have hRHS :
       (((shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) ▷ C) ≫

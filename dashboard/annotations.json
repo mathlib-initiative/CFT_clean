@@ -5740,5 +5740,27 @@
   "note": "Load-bearing elaboration depth (port-cup-l10-1 session 1: without it, 'maximum recursion depth has been reached'). seamcheck row not captured (its re-check hits the same recursion limit), and its unminimised whole-term trace lists `Rep.ofMulActionDualIso` (our definition, CFT.Foundations.DualStandardComplex). That definition is not load-bearing here: a probe copy of the module prefix with `attribute [local irreducible] Rep.ofMulActionDualIso in` in front of this lemma elaborates it without error (port-cup-l10-1-1 revision, `lake env lean -DmaxSynthPendingDepth=3 .lake/probe-ofMulActionDualIso-irreducible.lean`; the only error is in `cons_insertNth_pos`, cut off by the truncation), the same test as dashboard/definitions/Rep.ofMulActionDualIso.json (verdict api-lemma). The trace reaches it only by reducing the projection `Iso.inv (Rep.ofMulActionDualIso _)` inside the Mathlib self-duality / monoidal-closed composite, so `needs` lists the Mathlib constants of that composite. The same marker on `rhsTerm2_reindexDiag_negEdge_single'` passes seamcheck.",
   "task": "port-cup-l10-1-1",
   "date": "2026-10-01"
+ },
+ "CFT.Cup.TateNegCupCochainICycles::backward.isDefEq.respectTransparency.types=false::cochainCup_componentNeg_diagonalHomEquiv_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Fin.addCases",
+   "Fin.append",
+   "TypeCat.endEquiv"
+  ],
+  "note": "Diagonal contraction (target degree 0). The STATEMENT itself is only type-correct at default transparency: `(Rep.diagonalHomEquiv k G _ B).symm y` is a map out of Mathlib's `Rep.diagonal`, used as a cochain on `(completeStandardComplex k G).X _`, and the source's `.types false` marker is what lets the first `rw [cochainCup_def, …]` match. Removing it: `Tactic rewrite failed: Did not find an occurrence of the pattern cochainCup ?D ?pairing ?p ?q ?f ?g` (also with `rw (transparency := .implicit)`: 'target expression is not type-correct under the implicit transparency level'), lake build CFT.Cup.TateNegCupCochainICycles. seamcheck (.lake/seams.json) captures it with a load-bearing set of Mathlib constants only (needs_ours []): Fin.addCases/Fin.append (the tuple concatenation of the contraction) and TypeCat.endEquiv.",
+  "task": "port-cup-l11-1",
+  "date": "2026-10-02"
+ },
+ "CFT.Cup.TateNegCupCochainICycles::backward.isDefEq.respectTransparency.types=false::cochainCup_componentNeg_diagonalHomEquiv_eq_qgen": {
+  "cause": "upstream",
+  "needs": [
+   "Fin.addCases",
+   "Fin.append",
+   "TypeCat.endEquiv"
+  ],
+  "note": "Diagonal contraction (target degree q ≥ 1). The STATEMENT itself is only type-correct at default transparency: `(Rep.diagonalHomEquiv k G _ B).symm y` is a map out of Mathlib's `Rep.diagonal`, used as a cochain on `(completeStandardComplex k G).X _`, and the source's `.types false` marker is what lets the first `rw [cochainCup_def, …]` match. Removing it: `Tactic rewrite failed: Did not find an occurrence of the pattern cochainCup ?D ?pairing ?p ?q ?f ?g` (also with `rw (transparency := .implicit)`: 'target expression is not type-correct under the implicit transparency level'), lake build CFT.Cup.TateNegCupCochainICycles. seamcheck (.lake/seams.json) captures it with a load-bearing set of Mathlib constants only (needs_ours []): Fin.addCases/Fin.append (the tuple concatenation of the contraction) and TypeCat.endEquiv.",
+  "task": "port-cup-l11-1",
+  "date": "2026-10-02"
  }
 }

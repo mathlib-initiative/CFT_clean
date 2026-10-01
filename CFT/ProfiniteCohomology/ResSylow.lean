@@ -110,15 +110,17 @@ res-sylow bridge piece (1)).
 
 For a finite layer `G ⧸ V` (open normal `V`, so the quotient is finite and
 discrete) the *continuous* cohomology apex
-`(continuousCohomology k (G ⧸ V) n).obj (fixedRepTop A V)`, viewed in `ModuleCat k`
-through `forgetTopModuleCat k`, is isomorphic to the abstract group cohomology
+`continuousCohomology n ((relInvariantsFunctor k V).obj (discreteModel A))`, viewed in
+`ModuleCat k` through `forgetTopModuleCat k`, is isomorphic to the abstract group cohomology
 `groupCohomology (Rep.quotientToInvariants A V) n` of the finite `G ⧸ V`-module `A^V`.
 
-This is exactly the object-level bridge `finiteGroupCohomologyIso`
+This is the object-level bridge `finiteGroupCohomologyIso`
 (`FiniteGroupCohomology.lean`, sorry-free) instantiated at `M = Rep.quotientToInvariants A V`,
-after unfolding the two definitional identifications
-`fixedRepTop A V = discreteModel (Rep.quotientToInvariants A V)` (`TopologicalModels.lean`) and
-`groupCohomology M n = groupCohomology M n` (`CochainComplex.lean`).
+preceded by the layer iso `relInvariantsDiscreteModelIso A V` (`ColimitBridge.lean`) passed
+through `ContinuousCohomology.functor`. (Reshaped, `tasks/sources/CONTCOHOM_TOPREP.md` §2: at
+`port-source` the source was `(continuousCohomology k (G ⧸ V) n).obj (fixedRepTop A V)`, and
+`fixedRepTop A V = discreteModel (fixedRep A V)` held definitionally, so the iso was
+`finiteGroupCohomologyIso` alone; the two carriers are now different subtypes of `A`.)
 The `DiscreteTopology`/`Finite` instances on `G ⧸ V` come from `V.isOpen`. -/
 -- blueprint.tex foundations:res-sylow (Prop) — finite-layer apex identification
 noncomputable def finiteLayerContApexIso (V : OpenNormalSubgroup G) (n : ℕ) :
@@ -152,11 +154,12 @@ target of `continuousLayerRes` (`ContinuousRestriction.lean`) — **not** `A^V`.
 `foundations-13-3-4-2-1-3-1-2-1-1`.)
 
 The LHS unfolds definitionally to
-`(continuousCohomology k (H ⧸ (H∩V)) n).obj (fixedRepTop (Rep.res H.subtype A)
-(restrictionONS H V))`, and `fixedRepTop M W = discreteModel (Rep.quotientToInvariants M W)`
-(`TopologicalModels.lean`), so this is exactly `finiteGroupCohomologyIso`
-(`FiniteGroupCohomology.lean`, sorry-free) at `M = Rep.quotientToInvariants (Rep.res H.subtype A)
-(restrictionONS H V)`. The `DiscreteTopology (H ⧸ (H∩V))` instance comes from
+`continuousCohomology n ((relInvariantsFunctor k (H∩V)).obj
+(discreteModel (Rep.res H.subtype A)))`, so this is `finiteGroupCohomologyIso`
+(`FiniteGroupCohomology.lean`, sorry-free) at
+`M = Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H V)`, preceded by the layer
+iso `relInvariantsDiscreteModelIso` (reshaped as `finiteLayerContApexIso`). The
+`DiscreteTopology (H ⧸ (H∩V))` instance comes from
 `(restrictionONS H V).isOpen'`, and `Finite` from compactness of `H` (a closed
 subgroup of the compact `G`, via `Gₚ.isClosed'`). -/
 -- blueprint.tex foundations:res-sylow (Prop) — subgroup-layer apex identification (A^{H∩V})
@@ -205,16 +208,11 @@ coefficient change is `layerRes_eq_res_transport_coeff` (`RestrictionLimit.lean`
 see the corollary `continuousLayerRes_apex_square_blueprint` below for the fully
 expanded form.
 
-Proof: this is exactly the homology-level group-hom naturality of
-`finiteGroupCohomologyIso` (`finiteGroupCohomologyIso_groupHom_naturality`,
-`FiniteGroupCohomology.lean`) instantiated at `φ = restrictionQuotientMap H V`,
-`cfHom = continuousCoeffLayerRes A H V`, `cf = fixedInclRes` (their underlying
-maps are both `Submodule.inclusion invariants_le_res`, so `hcf` is `rfl`), after
-unfolding the definitional identifications `finiteLayerContApexIso = 
-finiteGroupCohomologyIso (Rep.quotientToInvariants A V)`, `subgroupLayerContApexIso =
-finiteGroupCohomologyIso (Rep.quotientToInvariants (Rep.res H.subtype A) (H∩V))`,
-`continuousLayerRes = homology of (continuousGroupPullbackCochains ≫ coeff)`, and
-`layerRes = groupCohomology.map (restrictionQuotientMap H V) fixedInclRes`. -/
+Proof: after unfolding the two apex isos (layer iso `relInvariantsDiscreteModelIso` followed
+by `finiteGroupCohomologyIso`) and `layerRes = groupCohomology.map (restrictionQuotientMap H V)
+fixedInclRes`, this is the object-level finite-layer res-intertwining square
+`finiteLayerResSquareHomology` (`FiniteLayerResSquare.lean`), itself the group-hom naturality
+of `finiteGroupCohomologyIso` at `φ = restrictionQuotientMap H V`, `cf = fixedInclRes`. -/
 -- blueprint.tex foundations:res-sylow (Prop) — continuous vs abstract restriction square
 theorem continuousLayerRes_apex_square
     (Gₚ : ClosedSubgroup G) (V : OpenNormalSubgroup G) (n : ℕ) :
@@ -556,22 +554,24 @@ theorem exists_layer_res_zero
     ∃ (V : OpenNormalSubgroup G) (hV : (V : Subgroup G) ≤ (U₀ : Subgroup G)),
       (continuousLayerRes A Gₚ.toSubgroup n V)
           ((continuousInflationMap (discreteModel A) n hV) ξ₀) = 0 := by
-  set HH : Subgroup G := Gₚ.toSubgroup with hHH
-  have : CompactSpace HH := isCompact_iff_compactSpace.mp Gₚ.isClosed'.isCompact
+  have : CompactSpace Gₚ.toSubgroup := isCompact_iff_compactSpace.mp Gₚ.isClosed'.isCompact
   -- Step 2: the forgotten H-side finite-layer cocone, reindexed along the final functor
   -- `U ↦ H ∩ U`, is a (filtered) colimit in `ModuleCat k`.
-  obtain ⟨hc⟩ := isColimit_forget_finiteLayerCocone.{u} (Rep.res HH.subtype A)
-    (isDiscrete_res A HH hA) n
-  have hcw := (Functor.Final.isColimitWhiskerEquiv (restrictionIndexFunctor HH) _).symm hc
+  obtain ⟨hc⟩ := isColimit_forget_finiteLayerCocone.{u} (Rep.res Gₚ.toSubgroup.subtype A)
+    (isDiscrete_res A Gₚ.toSubgroup hA) n
+  have hcw :=
+    (Functor.Final.isColimitWhiskerEquiv (restrictionIndexFunctor Gₚ.toSubgroup) _).symm hc
   have : PreservesColimitsOfShape (OpenNormalSubgroup G)ᵒᵖ (forget (ModuleCat.{u} k)) :=
     inferInstance
   -- Step 1 (cocone-morphism square): the H-side layer class `res^{U₀}_{H∩U₀}(ξ₀)` inflates
   -- to `res^G_H(x) = 0` in `Hⁿ_cont(H, A)`.
-  have h0 : (continuousInf (discreteModel (Rep.res HH.subtype A)) n
-        (restrictionONS HH U₀ : Subgroup HH)).hom ((continuousLayerRes A HH n U₀).hom ξ₀) =
-      (continuousInf (discreteModel (Rep.res HH.subtype A)) n
-        (restrictionONS HH U₀ : Subgroup HH)).hom 0 := by
-    have hsq := congrArg (fun f => f.hom ξ₀) (continuousLayerRes_comp_continuousInf A HH n U₀)
+  have h0 : (continuousInf (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) n
+        (restrictionONS Gₚ.toSubgroup U₀ : Subgroup Gₚ.toSubgroup)).hom
+          ((continuousLayerRes A Gₚ.toSubgroup n U₀).hom ξ₀) =
+      (continuousInf (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) n
+        (restrictionONS Gₚ.toSubgroup U₀ : Subgroup Gₚ.toSubgroup)).hom 0 := by
+    have hsq := congrArg (fun f => f.hom ξ₀)
+      (continuousLayerRes_comp_continuousInf A Gₚ.toSubgroup n U₀)
     simp only [TopModuleCat.hom_comp, ContinuousLinearMap.comp_apply] at hsq
     rw [map_zero]
     exact hsq.trans ((congrArg _ hξ).trans hres)
@@ -582,7 +582,7 @@ theorem exists_layer_res_zero
   -- Step 4 (naturality of the finite-layer restriction): the goal is the H-side transition
   -- map applied to the layer class, which is `hfg`.
   rw [← ConcreteCategory.comp_apply,
-    continuousInflationMap_comp_continuousLayerRes A HH n (leOfHom f.unop),
+    continuousInflationMap_comp_continuousLayerRes A Gₚ.toSubgroup n (leOfHom f.unop),
     ConcreteCategory.comp_apply]
   exact hfg.trans (map_zero _)
 
@@ -598,10 +598,12 @@ obtained by reusing the total continuous-restriction engine `continuousRes`
 `Rep.quotientToInvariants A V`, and subgroup `layerImage Gₚ.toSubgroup V`. Since both groups are
 finite and discrete, continuous cohomology agrees with abstract cohomology, so
 this leg is the topological realisation of `CFT.Foundations.res (Rep.quotientToInvariants A V)
-(layerImage Gₚ.toSubgroup V) n` (see `mixedLayerRes_apex_square`). The source
-type `(continuousCohomology k (G ⧸ V) n).obj (fixedRepTop A V)` is definitionally
-the source of `continuousRes`, since
-`fixedRepTop A V = discreteModel (Rep.quotientToInvariants A V)`. -/
+(layerImage Gₚ.toSubgroup V) n` (see `mixedLayerRes_apex_square`). (Reshaped,
+`tasks/sources/CONTCOHOM_TOPREP.md` §2: the source
+`continuousCohomology n ((relInvariantsFunctor k V).obj (discreteModel A))` is no longer
+definitionally the source `continuousCohomology n (discreteModel (Rep.quotientToInvariants A V))`
+of `continuousRes`, as `fixedRepTop A V = discreteModel (fixedRep A V)` was at `port-source`, so
+the leg is preceded by the layer iso `relInvariantsDiscreteModelIso A V`.) -/
 -- blueprint.tex foundations:res-sylow (Prop) — mixed (A^V) finite-layer leg
 noncomputable def mixedLayerRes (Gₚ : ClosedSubgroup G) (V : OpenNormalSubgroup G) (n : ℕ) :
     continuousCohomology n ((relInvariantsFunctor k (V : Subgroup G)).obj (discreteModel A)) ⟶
@@ -654,9 +656,9 @@ identity coefficient map `A^V ↪ A^V`. This is the equality feeding
 Proof: the homology-level group-hom naturality of `finiteGroupCohomologyIso`
 (`finiteGroupCohomologyIso_groupHom_naturality`) at `φ = (layerImage …).subtype`,
 `cfHom = continuousCoeffRes (Rep.quotientToInvariants A V) (layerImage …)`, `cf = 𝟙 _` (both
-underlying maps the identity `A^V → A^V`, so `hcf` is `rfl`). The two apex isos,
-the mixed leg and the abstract `res` all match definitionally (exact analogue of
-`continuousLayerRes_apex_square`). -/
+underlying maps the identity `A^V → A^V`, so `hcf` is `rfl`), once the shared layer iso
+`relInvariantsDiscreteModelIso A V` of the mixed leg and of `finiteLayerContApexIso` is
+cancelled. -/
 -- blueprint.tex foundations:res-sylow (Prop) — mixed (A^V) continuous-vs-abstract res square
 theorem mixedLayerRes_apex_square
     (Gₚ : ClosedSubgroup G) (V : OpenNormalSubgroup G) (n : ℕ) :

@@ -9,6 +9,7 @@ import CFT.ClassFormations.FlexibilityProduct
 import CFT.ClassFormations.RestrictedDeflationTransition
 import CFT.Foundations.Annihilation
 import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
+import CFT.ForMathlib.Algebra.Homology.Embedding.Restriction
 
 /-!
 # Part 9: compact topology on the flexibility Tate layers `Θⁱ(G/U, A(U))`
@@ -811,24 +812,23 @@ lemma flexTransitionLift_eq (n : ℕ) (hi : Int.negSucc n ≤ -1) :
   rw [flexTransitionLift, cast_eq_iff_heq]
   exact congr_arg_heq (flexTransitionLiftAux F h) hn
 
--- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
--- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle preservation of `flexTransitionLift`** (`cf:flexibility`): the
 term-level lift carries the degree-`i` cocycles `Zⁱ_V = ker g_V` into `Zⁱ_U`,
 because each of its six factor maps is a component of an actual chain map and
 hence commutes with the differential.  This is the `hZ` hypothesis of
 `flexLayer_continuous_transition_of_lift`. -/
 -- blueprint.tex cf:flexibility (term-level lift preserves cocycles, i ≤ -2 regime)
--- Long proof (≈87 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Largely: `flexTransitionLift` is a composite of four chain-level
---   factors and each factor's commutation with the differential has to be applied after the
---   index bookkeeping of `embeddingUpIntLE (-1)` (`hf0`, `hf1`, `hrelZ`).
--- * General lemma to extract, or a construction to fix?  The index bookkeeping is shared with
---   `flexTransitionLift_desc`; a construction-level fix would be to define the lift as the
---   degree component of a single chain map (then this lemma is `HomologicalComplex.Hom.comm`).
---   Kept as is for the port: the lift's definition is consumed by the whole slab.
--- * Strategy suboptimal or circular?  Not circular; it uses only the factors' chain-map squares.
+-- Long proof (≈53 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Now mostly statement-sized: the index bookkeeping of
+--   `embeddingUpIntLE (-1)` (`hf0`, `hf1`, `hrelZ`) and the explicit chain map
+--   `restrictionLEIso.hom ≫ chainsMap … ≫ restrictionLEIso.inv` (factors 1..5).
+-- * General lemma to extract, or a construction to fix?  Acted on (port-classformations-l18-1-2):
+--   the five factor-by-factor commutation steps are replaced by the extracted
+--   `HomologicalComplex.restrictionXIso_map_mem_ker` (CFT/ForMathlib) applied to that one chain map
+--   of the restricted complexes. A chain map on the full `ℤ`-indexed Tate complexes does not exist
+--   (the deflation is only chain-level in degrees `≤ -1`; degree `-1` is the norm seam), so the
+--   lift itself stays a degreewise composite.
+-- * Strategy suboptimal or circular?  Not circular; it uses only chain-map squares.
 lemma flexTransitionLift_cycles_le_two (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) :
     ∀ x ∈ flexLayerCycles F V i, flexTransitionLift F h i hi x ∈ flexLayerCycles F U i := by
   -- `i ≤ -2` forces `i = Int.negSucc (m+1)` with chain index `m+1 ≥ 1`, so the
@@ -855,62 +855,25 @@ lemma flexTransitionLift_cycles_le_two (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2
     simp only [ComplexShape.embeddingUpIntLE_f]; omega
   rw [flexTransitionLift_eq F h (m + 1) hi]
   simp only [flexTransitionLiftAux, flexTransitionLiftComp]
-  -- Step 1: `restrictionXIso.inv` carries the Tate cocycle `x` into the kernel of
-  -- the restriction differential at `(m+1, m)`.
-  have h1 : (((tateComplex (F.residualRep V)).restriction
-        (ComplexShape.embeddingUpIntLE (-1))).d (m + 1) m).hom
-      (((tateComplex (F.residualRep V)).restrictionXIso
-          (ComplexShape.embeddingUpIntLE (-1)) hf1).inv.hom x) = 0 := by
-    rw [HomologicalComplex.restriction_d_eq (K := tateComplex (F.residualRep V))
-      (e := ComplexShape.embeddingUpIntLE (-1)) hf1 hf0]
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-    rw [show ((tateComplex (F.residualRep V)).restrictionXIso
-          (ComplexShape.embeddingUpIntLE (-1)) hf1).hom.hom
-          (((tateComplex (F.residualRep V)).restrictionXIso
-            (ComplexShape.embeddingUpIntLE (-1)) hf1).inv.hom x) = x from by
-        rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]]
-    rw [show ((tateComplex (F.residualRep V)).d (Int.negSucc (m + 1))
-          ((ComplexShape.up ℤ).next (Int.negSucc (m + 1)))).hom x = 0 from hx, map_zero]
-  -- Step 2: `tateNegTermHom = restrictionLEIso.hom.f (m+1)` (chain map).
-  have h2 := homComplex_f_mem_ker
-    (tateComplexConnectData (F.residualRep V)).restrictionLEIso.hom (m + 1) m h1
-  -- Step 3: `restrictedDeflationChainsTerm = chainsMap.f (m+1)` (chain map).
-  have h3 := homComplex_f_mem_ker
-    (groupHomology.chainsMap
-      ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ CFT.Foundations.quotOfQuot V.toSubgroup
-          U.toSubgroup)).comp
-        (QuotientGroup.mk' (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup)))
-      (Rep.toCoinvariantsMkQ (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup)
-          (F.sub V) (F.sub_le_comap V)) (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup)
-        ≫ (Rep.resFunctor
-            (QuotientGroup.mk' (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup))).map
-            (restrictedCoeffNormLE h (F.sub V) (F.sub U) (F.sub_le_comap V)
-              (F.sub_le_comap U) (F.transition_le h)))) (m + 1) m h2
-  -- Step 4: `tateNegTermInv = restrictionLEIso.inv.f (m+1)` (chain map).
-  have h4 := homComplex_f_mem_ker
-    (tateComplexConnectData (subrepUD h (F.sub U) (F.sub_le_comap U))).restrictionLEIso.inv
-    (m + 1) m h3
-  -- Step 5: `restrictionXIso.hom` carries the restriction cocycle back into the
-  -- kernel of the Tate differential at `(iZ, jZ)`.
-  have h5 : ((tateComplex (subrepUD h (F.sub U) (F.sub_le_comap U))).d
-        (Int.negSucc (m + 1)) ((ComplexShape.up ℤ).next (Int.negSucc (m + 1)))).hom
-      (((tateComplex (subrepUD h (F.sub U) (F.sub_le_comap U))).restrictionXIso
-          (ComplexShape.embeddingUpIntLE (-1)) hf1).hom.hom
-        ((tateNegTermInv (subrepUD h (F.sub U) (F.sub_le_comap U)) (m + 1)).hom
-          ((restrictedDeflationChainsTerm h (F.sub V) (F.sub U) (F.sub_le_comap V)
-              (F.sub_le_comap U) (F.transition_le h) (m + 1)).hom
-            ((tateNegTermHom (F.residualRep V) (m + 1)).hom
-              (((tateComplex (F.residualRep V)).restrictionXIso
-                (ComplexShape.embeddingUpIntLE (-1)) hf1).inv.hom x))))) = 0 := by
-    have e4 := h4
-    rw [HomologicalComplex.restriction_d_eq
-        (K := tateComplex (subrepUD h (F.sub U) (F.sub_le_comap U)))
-        (e := ComplexShape.embeddingUpIntLE (-1)) hf1 hf0] at e4
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at e4
-    have e5 := congrArg (((tateComplex (subrepUD h (F.sub U) (F.sub_le_comap U))).restrictionXIso
-        (ComplexShape.embeddingUpIntLE (-1)) hf0).hom.hom) e4
-    rw [map_zero, ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply] at e5
-    exact e5
+  -- Steps 1-5: factors 1..5 are the degree-`(m+1)` component of ONE chain map of the
+  -- restricted (`≤ -1`) complexes, read through `restrictionXIso`.
+  have h5 := HomologicalComplex.restrictionXIso_map_mem_ker (ComplexShape.embeddingUpIntLE (-1))
+    (K := tateComplex (F.residualRep V))
+    (L := tateComplex (subrepUD h (F.sub U) (F.sub_le_comap U)))
+    ((tateComplexConnectData (F.residualRep V)).restrictionLEIso.hom ≫
+      groupHomology.chainsMap
+        ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ CFT.Foundations.quotOfQuot V.toSubgroup
+            U.toSubgroup)).comp
+          (QuotientGroup.mk' (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup)))
+        (Rep.toCoinvariantsMkQ (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup)
+            (F.sub V) (F.sub_le_comap V)) (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup)
+          ≫ (Rep.resFunctor
+              (QuotientGroup.mk' (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup))).map
+              (restrictedCoeffNormLE h (F.sub V) (F.sub U) (F.sub_le_comap V)
+                (F.sub_le_comap U) (F.transition_le h))) ≫
+      (tateComplexConnectData (subrepUD h (F.sub U) (F.sub_le_comap U))).restrictionLEIso.inv)
+    hf1 hf0 (x := x) hx
+  simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply] at h5
   -- Step 6: `restrictedInfTransTateTerm = restrictedInfTransTateComplexIso.hom.f iZ`
   -- (chain map) lands in the goal complex `tateComplex (F.residualRep U)`.
   have h6 := homComplex_f_mem_ker

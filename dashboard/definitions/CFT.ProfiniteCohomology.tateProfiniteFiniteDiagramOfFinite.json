@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteFiniteDiagramOfFinite",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: a functor of known objects/maps: `FiniteGrp.of (Multiplicative …)` of the layers of `tateProfiniteDiagram` and `FiniteGrp.ofHom` of its maps)",
+   "outcome": "works: the definition no longer appears in any `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams3.json CFT.ProfiniteCohomology.TopologyFiniteLayers: the definition left the load-bearing set of tateProfinite_addEquiv_profiniteGrpOfFinite, tateProfiniteπ_eq_limitπ_GrpOfFinite; lake build of the module and its dependents green"
+  }
+ ],
+ "reason": "transparent wrapper: a functor of known objects/maps: `FiniteGrp.of (Multiplicative …)` of the layers of `tateProfiniteDiagram` and `FiniteGrp.ofHom` of its maps",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-01"
+}

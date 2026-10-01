@@ -1,0 +1,19 @@
+{
+ "definition": "Rep.ofMulActionDualIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Repoint the one consumer whose seamcheck trace names it (`CFT.Cup.termIso_d_seam`, CFT/Cup/DiagonalDifferential.lean): the final transport `change` now stops at the tagged wrapper `dualStandardComplex_xIso k H 0` and reaches the self-duality through the existing rfl API lemma `dualStandardComplex_xIso_hom` (plus `Rep.ofMulActionDualIso_hom_hom_apply` in `hφ` and Mathlib's `Rep.inv_hom_apply` to close), instead of a `change` to `(Rep.ofMulActionDualIso _).inv.hom …`.",
+   "outcome": "WORKS for load-bearing-ness: the theorem elaborates with `attribute [local irreducible] Rep.ofMulActionDualIso in` in front of it (probe copy .lake/tmp/Probe6.lean: no error; the old proof also passes that test, .lake/tmp/ProbeIrr.lean), and seamprobe on the closing step `exact Rep.inv_hom_apply (e := Rep.ofMulActionDualIso …) (x := V)` reports OK-IMPLICIT. The row itself stays a failing, `captured: false` row and seamcheck's unminimised whole-term trace still lists `Rep.ofMulActionDualIso` (152 constants, .lake/seams-fix.json): the checker's default re-check reduces the projection `Iso.inv (Rep.ofMulActionDualIso _)`. The residual seam of the theorem is Mathlib's (curry in `Rep`, `ε`, `MonoidAlgebra.basis`, tensor `lid`), so it is now declared and annotated `cause: upstream`.",
+   "evidence": "`lake env lean .lake/tmp/Probe6.lean` (theorem copy with `attribute [local irreducible] Rep.ofMulActionDualIso in`): exit clean. `lake env lean .lake/tmp/Probe5.lean`: `SEAMPROBE last OK-IMPLICIT`; per-step NEEDS of the `hcoseam`/`hφ`/`hac` changes contain no CFT definition and no `Rep.ofMulActionDualIso`. `lake build CFT.Cup.DiagonalDifferential`: Build completed successfully."
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the definition (considered, not applied).",
+   "outcome": "Not licensed: it is not a transparent wrapper but a construction (`Rep.mkIso` of `Module.Basis.toDualEquiv` for `MonoidAlgebra.basis` plus an equivariance proof by `Basis.ext`), and no consumer needs it unfolded beyond its rfl API lemmas.",
+   "evidence": "CFT/Foundations/DualStandardComplex.lean:123-137; TechDebt.md M32 (to upstream)."
+  }
+ ],
+ "reason": "Consumers use the API lemmas `Rep.ofMulActionDualIso_hom_hom_apply` and `CFT.Foundations.dualStandardComplex_xIso_hom` / `_inv` (all `rfl`, next to the definitions); with the repointing above no measured proof step needs the definition itself to unfold. Note for the dashboard: it lives in namespace `Rep` in a `CFT.*` module, so seamcheck's `CFT.`-prefix classifier counts it as upstream (tooling task port-slab-02-fix-3-1).",
+ "task": "port-slab-02-fix-3",
+ "date": "2026-09-30"
+}

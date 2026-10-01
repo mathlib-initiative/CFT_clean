@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.fixedPreimage",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "restructure to a structure literal + @[implicit_reducible]",
+   "outcome": "seam removed: seamcheck reports hidden `ours` = 0 on the consuming modules and the full build stays green",
+   "evidence": "CFT/ClassFormations/FiniteLayerDeflation.lean; scripts/port-gate.sh GATE PASS (hidden ours 0, declared ours 0)"
+  }
+ ],
+ "reason": "Restructured: was `OpenSubgroup.comap (QuotientGroup.mk' K) _ U`, whose underlying subgroup is `U.comap mk'` only after unfolding Mathlib's `OpenSubgroup.comap`; now the structure literal `{ toSubgroup := U.comap mk', isOpen' := _ }` (same type, `fixedPreimage_toSubgroup` still `rfl`) and tagged, so `(fixedPreimage K U : Subgroup Γ)` is reducibly `U.comap mk'`. This removed the three declared `respectTransparency false` markers the source carried (`formationModuleFixedInfSquare`, `formationModuleFixedInv_apply`, `formationModuleFixedResSquare`, BUMP A.1): `rw [fm.res_square …]` now matches without the flag.",
+ "task": "port-classformations-l03-1",
+ "date": "2026-10-01"
+}

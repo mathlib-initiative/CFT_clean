@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.discreteModelFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the (reshaped) definition in CFT/ProfiniteCohomology/FiniteGroupCohomology.lean, plus the rfl API lemma `discreteModelFunctor_map_hom_apply`",
+   "outcome": "no seam of the module names `discreteModelFunctor` (homogInhomogCochainIso_naturality needs only Mathlib's `ContinuousMonoidHom.id`)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.FiniteGroupCohomology .lake/seams2.json"
+  }
+ ],
+ "reason": "Transparent wrapper: `Functor.mk` with `obj := discreteModel` and `map φ := ConcreteCategory.ofHom` of `φ.hom.toLinearMap` (identity carrier), `map_id`/`map_comp` by `rfl`.",
+ "task": "port-profinitecohomology-l03-1",
+ "date": "2026-10-02"
+}

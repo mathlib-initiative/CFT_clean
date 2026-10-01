@@ -1,0 +1,19 @@
+{
+ "definition": "Rep.ofMulActionValueEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New rfl API lemma `Rep.ofMulActionValueEquiv_apply_coe (f) (s) : ((ofMulActionValueEquiv A S f : EquivariantValueFun A S) : S → A) s = f.hom (MonoidAlgebra.single s 1)` (twin of the existing `ofMulActionValueEquiv_symm_hom_single`), plus `CFT.Foundations.dualStandardComplexValueEquiv_apply_coe` proved by `rw [dualStandardComplexValueEquiv, LinearEquiv.trans_apply, ofMulActionValueEquiv_apply_coe]`; every `change` that crossed the equivalence replaced by `rw` with them: TateNegModel::reduce_dualStandardComplexValueEquiv, ::dualDiffLift_hom_comp_normHom, ::ofMulActionValueEquiv_symm_mapValueFun; TateConnectingReprNegGeneral::dualStandardComplexValueEquiv_comp_apply, ::dualStandardComplexValueEquiv_d_apply.",
+   "outcome": "WORKS: neither `Rep.ofMulActionValueEquiv` nor `CFT.Foundations.dualStandardComplexValueEquiv` is in any load-bearing set of these rows.",
+   "evidence": ".lake/seams0.json (before: needs_ours [dualStandardComplexValueEquiv, Rep.ofMulActionValueEquiv]) vs .lake/s-tnm.json / .lake/s-tcr2.json (after: rows OK or needs_ours empty)."
+  },
+  {
+   "fix": "`@[implicit_reducible]` (considered, not applied)",
+   "outcome": "Not a transparent wrapper: a `LinearEquiv` whose inverse is built from `Finsupp.linearCombination` with intertwining and round-trip proofs.",
+   "evidence": "CFT/Foundations/TateNegModel.lean:92-131"
+  }
+ ],
+ "reason": "The permutation-module universal property; consumers use `ofMulActionValueEquiv_apply_coe` / `ofMulActionValueEquiv_symm_hom_single`.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

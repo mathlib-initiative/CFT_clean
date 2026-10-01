@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.limitFibreSystem",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` (with `@[simps obj]`) on the definition",
+   "outcome": "seam removed in `limitFibreSystem_map_val`",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.CompactTateLimitExact: `limitFibreSystem_map_val` needs `CFT.ProfiniteCohomology.limitFibreSystem` in .lake/seams_all.json, passes in .lake/seams_all2.json"
+  }
+ ],
+ "reason": "Transparent wrapper: functor `J ⥤ Type` whose objects are the fibres `{y // φ.app V y = π V x}` and whose maps are `P.map f` restricted (proof fields `Prop`); introduced by this task when extracting the shared Kőnig step `exists_limMap_eq_of_compact_fibres`.",
+ "task": "port-profinitecohomology-l02-1",
+ "date": "2026-09-30"
+}

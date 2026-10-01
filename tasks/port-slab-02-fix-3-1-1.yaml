@@ -1,0 +1,76 @@
+schema_version: "1"
+id: port-slab-02-fix-3-1-1
+title: "Verdicts for the non-`CFT.`-named definitions the module classifier newly counts as ours (Rep.*ValueFun, Rep.freeBasis/freeDualIso, Rep.resFunctorCompIso, ContRepresentation.relInvariants*, ContinuousCohomology.functor, TopRep.inflιapp, QuotientTopGroup.mk/map)"
+status: complete
+priority: default
+depends_on: []
+summary: "Since port-slab-02-fix-3-1, seamcheck/port-gate classify `ours` by declaring module. Measured over every module of the tree (untagged state), the hidden rows below were `upstream` under the old name-prefix test and are now hidden `ours`: they fail rule 2 the next time their module is touched and the theorem text changes. Spend the per-definition attempt (tag if transparent wrapper, else API lemma, else small restructure) and write one verdict file per definition."
+description: |
+  ## Measured (port-slab-02-fix-3-1, 2026-09-30, `seamcheck.py --cache none`, module classifier)
+  `.lake/tmp/other-seams.json` (247 non-baseline modules) and `.lake/tmp/bl-seams.json` (74 baseline modules)
+  in worktree_000095. Captured hidden rows whose `needs_ours` contains a non-`CFT.`-named constant, after the
+  `HomologicalComplex.reshape` tag (which cleared every reshape row):
+  - `Rep.EquivariantValueFun` (declared in CFT.Foundations.TateNegModel, as are `Rep.mapValueFun` and `Rep.ofMulActionValueEquiv`; `Rep.freeBasis`/`Rep.freeDualIso` in CFT.Foundations.FreeTensorHomDualityNaturality): Cup.TateExplicitHomog::isHomogeneous_coe_equivariantValueFun,
+    Foundations.TateNegModel::reduce_surjective, ::reduce_injective; baseline module Foundations.TateConnectingReprNegGeneral::negDegSeamLift_g,
+    ::negDegSeamPullback_equivariant; Foundations.TateConnectingReprNegGeneralClass::groupHomologyδ_π_reduceCycle (with `Rep.mapValueFun`).
+  - `Rep.mapValueFun`: TateNegModel::reduce_mapValueFun; with `Rep.ofMulActionValueEquiv`: ::ofMulActionValueEquiv_symm_mapValueFun.
+  - `Rep.ofMulActionValueEquiv`: TateNegModel::reduce_dualStandardComplexValueEquiv, ::dualDiffLift_hom_comp_normHom;
+    baseline module Foundations.TateConnectingReprNegGeneral::dualStandardComplexValueEquiv_comp_apply, ::dualStandardComplexValueEquiv_d_apply
+    (post-tag run .lake/tmp/post-seams.json: their only ours need; absent from dashboard/seam-baseline.json -- baseline drift).
+  - `Rep.freeBasis`: Foundations.FreeTensorHomDualityNaturality::freeBasis_apply. (`Rep.freeDualIso` appears only in uncaptured rows:
+    FreeDualTranspose::freeDualTranspose_comp, ResBarComparisonTranspose::resBarToBarComponent_comm / kLinearDualFunctor_map_resBarToBarComponent.)
+  - `Rep.resFunctorCompIso` (CFT/ProfiniteCohomology/IndComp.lean:61): ProfiniteCohomology.IndComp::indComp_hom_mk.
+  - `ContRepresentation.relInvariants` / `relInvariantsRho` (CFT.ForMathlib...ContCohomology.Inflation): ::rho_mem_relInvariants, ::le_relInvariantsRho_ker.
+  - `ContinuousCohomology.functor` (CFT.ForMathlib...ContCohomology.Functoriality): its `@[simps]` lemma `functor_map`.
+  - `TopRep.inflιapp`, `QuotientTopGroup.mk`, `QuotientTopGroup.map` (CFT.ForMathlib): baseline module
+    ProfiniteCohomology.Inflation::continuousInflationMap_comp_continuousInf.
+  The four baseline-module rows were added to dashboard/seam-baseline.json by port-slab-02-fix-3-1 (inherited debt, reclassified,
+  not new); remove each name there when its seam is gone.
+
+  ## Work
+  Per definition: look up dashboard/definitions/ first (`Rep.ofMulActionDualIso` already has `api-lemma`: do not redo it).
+  Tag transparent wrappers in their defining module (`TechDebt.md` §8), else give the API lemma and repoint the proofs above;
+  re-measure the listed modules with `python3 dashboard/tools/seamcheck.py --repo . --cache none --out … <modules>`;
+  write `dashboard/definitions/<Name>.json`. Also re-measure the three baseline modules that timed out at seamcheck's default
+  1500 s in that run (CFT.Foundations.AcyclicResolution, CFT.Foundations.InflationRestrictionGroupChange,
+  CFT.ProfiniteCohomology.Deflation: use `--timeout 5400`) for reclassified rows the partial run could not see.
+notes: |
+  Filed 2026-09-30 by port-slab-02-fix-3-1. `grep -l` of each definition name over tasks/*.yaml: only complete tasks mention
+  `TopRep.inflιapp`/`QuotientTopGroup.map` (port-profinitecohomology-l02-1-1, other theorems) and `ContinuousCohomology.functor`
+  (port-profinitecohomology-l03-1, its creation); no open twin.
+
+  ## Session 2026-10-01 (worker, worktree_000105): all 12 definitions have a verdict file
+  Tagged `@[implicit_reducible]` (transparent wrappers): `ContinuousCohomology.functor` (`@[simps, implicit_reducible]`,
+  Functor.mk of known maps: clears the simps lemma `functor_map`), `Rep.resFunctorCompIso` (NatIso.ofComponents of Iso.refl),
+  `QuotientTopGroup.mk`/`QuotientTopGroup.map` (known hom + Prop field; also new rfl lemmas `mk_apply`, `map_mk`),
+  `TopRep.inflιapp` (ofHom of Subtype.val, twin of tagged `coeffInfl`).
+  API lemmas: `Rep.EquivariantValueFun.apply_smul` (use instead of `x.2 g s`; build members with
+  `(mem_equivariantValueFun _ _).2 fun g τ => …`), `Rep.ofMulActionValueEquiv_apply_coe`,
+  `CFT.Foundations.dualStandardComplexValueEquiv_apply_coe` (replace the `change … Linear.homCongr …` steps),
+  `ContRepresentation.mem_relInvariants`; existing `Rep.mapValueFun_coe` repointed; `Rep.freeBasis_apply` now opens the def
+  with `rw [freeBasis]` (equation lemma, not a seam). `Rep.freeDualIso`: not load-bearing (all three uncaptured rows elaborate
+  with `attribute [local irreducible] Rep.freeDualIso in`), api-lemma verdict like `Rep.ofMulActionDualIso`.
+  Every row listed in the description is cleared (needs_ours empty or row OK). Freed and removed: the respectTransparency flags
+  (and their annotations) on TateConnectingReprNegGeneral::normHom_negDegSeamLiftCanon and
+  TateConnectingReprNegGeneralClass::groupHomologyδ_π_reduceCycle_canon. seam-baseline shrunk: negDegSeamLift_g,
+  negDegSeamPullback_equivariant, groupHomologyδ_π_reduceCycle, and all three ProfiniteCohomology.Inflation names.
+  Remaining (unchanged theorems, CFT-named defs, not this task's): negDegSeamPullback(Canon)_isCocycle (negDegSeamDiff/Canon),
+  negDegSeamLift_cons_eval, TateNegModel's IsCompleteResolutionCocycle/Coboundary/dualityCoinvMap/normEquivariantLift rows.
+  The residual seam of the three Inflation theorems is upstream in the *statements*: `coeffInfl`/`continuousInflationMap` pass
+  `h : V ≤ U` where `V ≤ U.comap ↑(ContinuousMonoidHom.id G)` is expected, so `rw`/`simp` refuse those goals at `.implicit`.
+  Long re-measurement (`seamcheck.py --cache none --jobs 3 --timeout 5400`, ~50 min wall, .lake/s-long.json in
+  worktree_000105), all three COMPLETE (not partial): AcyclicResolution 140 checked / 92 FAIL / 63 hidden,
+  InflationRestrictionGroupChange 91 / 48 / 48, Deflation 159 / 98 / 76. No FAIL row in any of them has a non-`CFT.`-named
+  constant in `needs_ours`: the module classifier reclassifies nothing there, so nothing is added to the baseline.
+
+  Lessons:
+  - Next time a proof applies a Submodule membership proof as a function (`x.2 g s`, seamcheck `NOT-A-PI … toAddSubsemigroup.1`),
+    add one named projection lemma (`apply_smul`) next to the `mem_…` Iff.rfl lemma and repoint; build members with
+    `(mem_… _ _).2 fun …` rather than an anonymous `⟨f, fun g s => …⟩`. Flags then often become removable (two were here).
+  - Next time a `@[simps]` lemma of a `Functor.mk` def is a hidden seam, `@[simps, implicit_reducible]` is the whole fix
+    (`TechDebt.md` §C23 recipe); no consumer broke on the full build.
+  - Watch for `seamcheck --assume`: it relaxes only the first `.implicit` check, not the minimiser, so assumed constants still
+    appear in `needs_ours`; it cannot predict whether a tag clears a row — tag and re-measure instead.
+  - Next time an uncaptured row names a construction, test load-bearing-ness by inserting `attribute [local irreducible] X in`
+    above the theorem and rebuilding (one build, ~20 s) before spending on it.
+

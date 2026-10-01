@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tateShiftDownStepIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Not a wrapper (a tactic-built iso: short exactness of the restricted shift SES, Tate-acyclicity of `Ind`, mono+epi ⇒ `asIso δ`), so no tag. Added the API lemma `tateShiftDownStepIso_hom_eq` in CFT/Foundations/DimensionShift.lean next to the definition: `(tateShiftDownStepIso A H n).hom = TateCohomology.δ hSE n` for an arbitrary short-exactness witness, `:= rfl`; repointed tateConj_tateShiftDownStep_naturality (its `have hstep … := rfl` / `rw [hstep]` replaced by `rw [tateShiftDownStepIso_hom_eq A H n hSE]`).",
+   "outcome": "WORKS: the consumer no longer unfolds the definition in its own proof term (the unfolding sits in the rfl-bodied API lemma, bucket `rfl-api`)",
+   "evidence": "Re-measured after review round 3 restored the change lost in merge a7b862a4b (commit 64ad6bd18, then a clean merge of port/cft 3b625c1ae): full `lake build` green (3755 jobs, .lake/build-full.log); `python3 dashboard/tools/seamcheck.py --repo . --out .lake/tcg-seams2.json CFT.Foundations.TateChangeOfGroup`: checked 35, fail_hidden 16, hidden_needs_upstream_only 15, hidden_needs_ours 1 (only the uncaptured DEFAULT-FAIL `tateδ_comp_tateCor`, whose 36-entry `needs` is unminimised); no captured theorem has a `CFT.*` entry in `needs`, in particular not tateConj_tateShiftDownStep_naturality. Before the change: .lake/tcg-seams0.json listed this definition in the load-bearing set of those theorems."
+  }
+ ],
+ "reason": "Tactic-built iso (proof-carrying `asIso`), not a transparent wrapper; the API lemma is its intended unfolding point.",
+ "task": "port-profinitecohomology-l01-6-1-1",
+ "date": "2026-10-01"
+}

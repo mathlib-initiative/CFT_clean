@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-6-1
 title: "Tag/restructure the 15 landed CFT.Foundations definitions behind the degree-0 Tate/Shapiro seams"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Follow-up from port-profinitecohomology-l01-6: remove the seams declared in CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean at their definitions, in the landed CFT.Foundations modules, and sweep those modules."
@@ -75,3 +75,122 @@ notes: |
   This file's `priority` was `normal`, which is not in the task schema enum
   (`default` | `high` | `max`) and bounced the parent contribution's post-merge validation; it is
   now `priority: default`.  Scope and description are unchanged (11 definitions still `deferred`).
+
+  ## Update 2026-10-01 (port-profinitecohomology-l02-4 revision; extends this task, no twin filed)
+  Two more transparent wrappers in the same module CFT/Foundations/TateChangeOfGroup.lean join the
+  tag list, with `deferred` verdicts pointing here:
+    * `CFT.Foundations.restrictedRes` - `tateComplex.map ((Rep.resCoindAdjunction k H.subtype).unit.app A)`;
+    * `CFT.Foundations.tateRes` - `homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`.
+  Together with `restrictedTateComplexHomologyIso` (already on this list) they are the whole
+  remaining load-bearing set of the declared seam
+  `CFT.ProfiniteCohomology.TateCohomologyZeroRes::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateRes`.
+  The fourth one, `restrictedTateComplex`, is already tagged at TateChangeOfGroup.lean:125 by
+  port-foundations-tag-pass-2-1, so drop it from the remaining scope above. Tagging the three
+  should let CFT/ProfiniteCohomology/TateCohomologyZeroRes.lean drop its marker and annotation;
+  re-check it when they land. TateChangeOfGroup.lean still has the file-level
+  `attribute [local instance] Fintype.ofFinite` lines 98 and 572, so gate rule 1 requires cleaning
+  them up in the same pass.
+  [Resolved 2026-10-01 by port-profinitecohomology-l02-4 revision 3: `restrictedRes` and `tateRes`
+  tagged there, the TateCohomologyZeroRes marker deleted; the rule-1 remark above was wrong, since
+  rule 1 only flags file-level lines added to a pre-existing file.]
+
+  ## Session 2026-09-30 (this task, worker): DONE
+  All eight `ours` seams of `CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean` are gone; the
+  module now has **zero** `CFT.*` entries in the load-bearing set of any failing theorem
+  (`.lake/seams1.json`: checked=15 FAIL=11, `hidden_needs_ours` = 0, every `needs` Mathlib-only).
+  What was done, per definition (verdict files rewritten under `dashboard/definitions/`):
+    * tagged `implicit_reducible` at the definition site in
+      `CFT/Foundations/TateChangeOfGroup.lean` (`attribute [implicit_reducible] …` form, so
+      `sigdiff` sees unchanged signatures): `restrictedTateComplex` (alias of
+      `tateComplex (coind (res A))`), `restrictedCor` (`tateComplex.map coindResTrace`),
+      `restrictedTateComplexHomologyIso` (alias of `tateCohomologyCoindIso (res A) n`),
+      `tateCor` (`iso.inv ≫ homologyMap restrictedCor`), and `tateCohomologyCoindIso` itself —
+      re-inspected and found to *be* a transparent wrapper (its `by` block is
+      `letI : DecidableEq G := Classical.decEq G; exact iso₁ ≪≫ iso₂ ≪≫ iso₃.symm`), contrary to
+      the earlier `deferred` record which had classified it as a non-wrapper on the strength of
+      the `by` keyword alone.
+    * API lemmas instead of a tag (genuine constructions with embedded proofs):
+      `coindResTrace_hom_toLinearMap` (`:= rfl`, unapplied coset sum) + `coindResTrace_hom_apply`,
+      and `corInvariants_coe_apply` (`:= rfl`) + `corInvariants_coe_apply'`, all next to their
+      definitions in `CFT/Foundations/TateChangeOfGroup.lean`, with the coset-space `Fintype`
+      instance pinned by `letI … := Fintype.ofFinite _` exactly as the definitions pin it (that
+      pinning is what makes the `rfl` forms hold).  `coeffInvariantsMap_coindResTrace_eq` was
+      repointed to them, losing its marker, its two `change … rfl` ladders and 18 lines.
+    * already tagged in the tree by other landed tasks, verdicts updated, budget not re-spent:
+      `completeStandardHomComplex` (port-profinitecohomology-l02-5, commit bb7317295),
+      `shEval1` (port-profinitecohomology-l01-7-1-1), `tateComplexStandardXIso`,
+      `tateComplexStandardHomIso` (port-profinitecohomology-l02-5).
+  Markers/annotations: the markers on `tateCohomologyCoindIso_zero_conj` and
+  `coeffInvariantsMap_coindResTrace_eq` were deleted together with their `annotations.json`
+  entries (rule 6).  Four markers in the module are **load-bearing and stay** — measured, not
+  assumed: removing them breaks the build (`rewrite (?f ≫ ?g) ≫ ?h` no longer matches, shape
+  mismatch `(ComplexShape.down ℤ).symm` vs `up ℤ`):
+  `barCmpLift_transported_zero_eq_shEval1`, `homologyIsoOp_zero_intertwines_homZeroπ`,
+  `restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso`,
+  `tateZeroπ_comp_tateCor_zero_aux`.  [Corrected in revision 2: the four *annotated* markers are
+  the last three plus `completeStandardHomScZeroIso_hom_τ₂` (`respectTransparency.types`); the
+  `barCmpLift` marker is elaboration-only — see revision 2 below.]  Their annotations were
+  re-measured and reclassified `cause: construction` → `cause: upstream`: what is left to unfold
+  is Mathlib's `tateCohomologyFunctor` / `tateComplexFunctor` (plain `def`s in
+  Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140/:132 — *not* ours; an
+  earlier wording "root-level, CFT/Foundations/Tate.lean" was wrong) vs `HomologicalComplex.homology`
+  identification plus Mathlib's `HomologicalComplex.reshape`/`homologyFunctor`.
+  Step 4 (sweeping the defining modules' own hidden seams) was **not** done and is not needed for
+  this task's deliverable: those are baseline seams of pre-existing modules
+  (`dashboard/seam-baseline.json`), unchanged by this contribution.
+
+  ## Revision 2 (2026-09-30, after reviewer round 1)
+  * Merged `port/cft`: it already carried `attribute [implicit_reducible] restrictedTateComplex`
+    (port-foundations-tag-pass-2-1); exactly one tag kept, and the verdict file keeps port/cft's
+    `tried` history with this task's entry added (json_union_merge).  `wrapper` fields of the five
+    `tagged` verdict files rewritten as full one-line descriptions.
+  * `coindResTrace_hom_apply` restated in the form consumers meet, `(coindResTrace A H).hom v = …`
+    (proof: `← IntertwiningMap.toLinearMap_apply` + `coindResTrace_hom_toLinearMap`); the
+    §C18 `change` in `coeffInvariantsMap_coindResTrace_eq` is gone (a single `rw` now).
+  * Repointed to the API: `coindResTrace_naturality` (its local verbatim `htrace` copy deleted),
+    `coindResTrace_comp_unit` (its `htrace` + `change … rfl` deleted), and `tateδ_comp_tateCor`
+    via a new rfl API lemma `homologyMap_restrictedCor : homologyMap (restrictedCor A H) n =
+    (tateCohomologyFunctor n).map (coindResTrace A H)`, which also replaced the goal-restating
+    `change` in `tateZeroπ_comp_tateCor_zero_aux`.
+  * Annotation notes fixed (Mathlib declarations named with their file).  `barCmpLift` marker:
+    seamcheck finds no seam in the proof term (theorem absent from `fails`), but removing the marker
+    breaks elaboration (`rewrite failed … ShortComplex.homologyMap ?φ₁ ≫ ShortComplex.homologyMap
+    ?φ₂` at :789, and the same at :838/:854) — recorded as an honest `upstream` entry with empty
+    `needs` and that error.  The build error for `homologyIsoOp_zero_intertwines_homZeroπ` is the
+    `rewrite (?f ≫ ?g) ≫ ?h` failure described above.
+  * Rule-7 extractions for `barCmpLift_transported_zero_eq_shEval1` (164 lines) and
+    `tateCohomologyZeroIso_inv_comp_homologyMap` (67 lines), and step 4 (TateChangeOfGroup's
+    remaining hidden `ours` seams), are owned by the child task
+    `port-profinitecohomology-l01-6-1-1` (open); both proof comments point to it.  Stale
+    three-questions comments on `tateCohomologyCoindIso_zero_conj` /
+    `homologyIsoOp_zero_intertwines_homZeroπ` updated: the CFT side is done, what is left is
+    Mathlib's `(down ℤ).symm` vs `up ℤ` shape identification.
+
+  ## Revision 3 (2026-09-30, after reviewer round 2)
+  * `coindResTrace_naturality` (CFT/Foundations/TateChangeOfGroup.lean): the goal-restating
+    `change … .hom.toLinearMap …` + the `simp only [toLinearMap_apply]` undoing it replaced by one
+    `simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, IntertwiningMap.toLinearMap_apply]`;
+    the `have hcm … := rfl; rw [hcm]` ladder replaced by
+    `rw [Rep.coindFunctor_map, Rep.hom_ofHom, Representation.coindMap_coe_apply_apply]`
+    (Mathlib/RepresentationTheory/Coinduced.lean:104).  Statement unchanged.
+
+  Lessons:
+  * Next time, watch for: a docstring may not precede an `omit … in` line (`unexpected token
+    'omit'`); a split `/-! prose -/` + one-line docstring that exists only to host a marker must
+    keep the `omit … in` → docstring → decl order when the marker is deleted.
+  * Next time, decide whether a `respectTransparency` marker is load-bearing by deleting it and
+    rebuilding the module (one `lake build`, decisive); a marker whose theorem is absent from
+    seamcheck's `fails` but whose deletion breaks elaboration is annotated `cause: upstream` with
+    empty `needs` and the rebuild error quoted.
+  * Next time, watch for: the gate skips `captured:false` / `default: DEFAULT-FAIL` rows (whnf
+    heartbeat timeout), so a theorem you edit that lands there is unmeasured — re-measure it with a
+    larger `--timeout` before claiming its seam status (`tateδ_comp_tateCor` here).
+  * Next time, put an `rfl` API lemma next to a tagged wrapper (`homologyMap_restrictedCor :
+    homologyMap (restrictedCor A H) n = (tateCohomologyFunctor n).map (coindResTrace A H)`); it
+    removes the goal-restating `change` in every consumer.  For `Rep.coindFunctor` maps applied
+    pointwise, `rw [Rep.coindFunctor_map, Rep.hom_ofHom, Representation.coindMap_coe_apply_apply]`
+    replaces a `have … := rfl` ladder.
+  * Measured cost (2026-09-30): `python3 dashboard/tools/seamcheck.py --repo .
+    CFT.ProfiniteCohomology.TateCohomologyZeroCoind` ~9.5 min; the same on
+    `CFT.Foundations.TateChangeOfGroup` > 10 min (run it under `nohup … &`, it exceeds the bash
+    600 s cap); `bash scripts/port-gate.sh` ~22 min over several calls.

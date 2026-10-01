@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormToTop",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (in its defining module)",
+   "outcome": "seam removed: seamcheck reports hidden `ours` = 0 on the consuming modules and the full build stays green",
+   "evidence": "CFT/ClassFormations/InvariantsCompact.lean; scripts/port-gate.sh GATE PASS (hidden ours 0, declared ours 0)"
+  }
+ ],
+ "reason": "Bundled linear map whose data is `a ↦ ⟨layerNorm A U a, _⟩` (the norm co-restricted to the top layer). Removal test (2026-10-01): untagged, `layerNormToTop_continuous` and `tateZeroDenom_isClosed` are hidden `ours` again.",
+ "task": "port-classformations-l03-1",
+ "date": "2026-10-01"
+}

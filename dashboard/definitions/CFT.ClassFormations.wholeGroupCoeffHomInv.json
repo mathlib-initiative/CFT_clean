@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.wholeGroupCoeffHomInv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (twin of `wholeGroupCoeffHom`)",
+   "outcome": "worked; build green, no seam names it",
+   "evidence": "seamcheck --cache none CFT.ClassFormations.WholeGroupLayers -> hidden_needs_ours 0"
+  }
+ ],
+ "reason": "`Rep.ofHom ⟨Submodule.inclusion _, _⟩` — a transparent wrapper.",
+ "task": "port-classformations-l03-2",
+ "date": "2026-10-03"
+}

@@ -51,6 +51,7 @@ variable {G : Type u} [Group G]
 /-- `ℚ/ℤ = AddCircle (1 : ℚ)` as the trivial `ℤ`-linear `G`-representation.
 This is the module the algebraic dual `A* = Hom(A, ℚ/ℤ)` maps into. -/
 -- blueprint.tex profinite-cohom:homology-duality (the coefficient module ℚ/ℤ)
+@[implicit_reducible]
 noncomputable def qmodzRep (G : Type u) [Group G] : Rep ℤ G :=
   Rep.trivial ℤ G (AddCircle (1 : ℚ))
 

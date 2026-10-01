@@ -90,6 +90,7 @@ transition maps.  It is the restriction of the existing `finiteLayerSystem A n`
 along the inclusion `J ↪ (OpenNormalSubgroup G)ᵒᵖ`; the transition maps are the
 finite-layer inflations `inflationMap`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — middle term Hⁿ(G/V, A^V)
+@[implicit_reducible]
 noncomputable def layerInfResMid : LayerInfResIndexCat U ⥤ ModuleCat.{u} k :=
   (layerInfResIndex U).ι ⋙ finiteLayerSystem A n
 
@@ -429,6 +430,7 @@ variable {A : Rep.{u} k G} {V U : Subgroup G} [V.Normal] [U.Normal]
 `(G ⧸ V) ⧸ (U ⧸ V) ≃* G ⧸ U`, where `U ⧸ V := U.map (mk' V)`.  Thin wrapper over
 Mathlib's `QuotientGroup.quotientQuotientEquivQuotient`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — (G/V)/(U/V) ≅ G/U
+@[implicit_reducible]
 noncomputable def layerQuotQuotEquiv (h : V ≤ U) :
     ((G ⧸ V) ⧸ U.map (QuotientGroup.mk' V)) ≃* (G ⧸ U) :=
   QuotientGroup.quotientQuotientEquivQuotient V U h
@@ -518,6 +520,7 @@ Built by transporting group cohomology along the compatible pair
 isomorphism `CFT.Foundations.groupCohomologyIsoOfCompatiblePair`.
 
 blueprint.tex foundations:inf-res (Prop. 1.29) -/
+@[implicit_reducible]
 noncomputable def layerInfResLeftIso (h : V ≤ U) (n : ℕ) :
     groupCohomology
         ((Rep.quotientToInvariants A V).quotientToInvariants (U.map (QuotientGroup.mk' V))) n
@@ -652,6 +655,7 @@ Naturality is the inflation-commutes-with-inflation square: via
 `inflationMap (V ≤ U) n`, so naturality reduces to inflation transitivity
 (`inflationMap_comp`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — inflation natural transformation
+@[implicit_reducible]
 noncomputable def layerInfResInf : layerInfResLeft A n U ⟶ layerInfResMid A n U where
   app V := layerInfResInfApp A n U V
   naturality := by

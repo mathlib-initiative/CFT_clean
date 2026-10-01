@@ -79,6 +79,12 @@ noncomputable def qCircleHom : Multiplicative (AddCircle (1 : ℚ)) →* Circle 
     change AddCircle.toCircle (ratCircleToRealCircle (a.toAdd + b.toAdd)) = _
     rw [map_add, toCircle_add]
 
+/-- Unfolding API for `qCircleHom`: its value is `toCircle ∘ ratCircleToRealCircle` on the
+additive point. Consumers rewrite with this instead of unfolding the bundled hom. -/
+theorem qCircleHom_apply (x : Multiplicative (AddCircle (1 : ℚ))) :
+    qCircleHom x = AddCircle.toCircle (ratCircleToRealCircle x.toAdd) :=
+  rfl
+
 theorem qCircleHom_injective : Function.Injective qCircleHom :=
   (AddCircle.injective_toCircle (by norm_num)).comp
     (ratCircleToRealCircle_injective.comp Multiplicative.toAdd.injective)
@@ -274,6 +280,8 @@ all of `ℤ` and the induced `G ⧸ U`-action is trivial. This is the `Fintype`-
 re-proof of `CFT.FiniteReciprocity.zrepQuotInvIso` (whose proof body uses no
 finiteness), needed here because `G` is profinite/infinite. -/
 -- blueprint.tex foundations:H-2-ab (profinite remark), (ℤ)^U = ℤ at each layer
+-- `@[implicit_reducible]`: transparent wrapper, `Rep.mkIso` of a composite of known linear equivs.
+@[implicit_reducible]
 noncomputable def layerRepIso :
     Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) U.toSubgroup
       ≅ Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ :=
@@ -308,10 +316,23 @@ theorem finite_hTwoTrivialLayer :
 
 /-- The cohomology isomorphism `H²(ℤ^U) ≅ H²(G ⧸ U, ℤ)` induced by the coefficient
 identification `layerRepIso`, as a `ℤ`-linear equivalence. -/
+-- `@[implicit_reducible]`: transparent wrapper, `(functor.mapIso _).toLinearEquiv`.
+@[implicit_reducible]
 noncomputable def layerCohIso :
     (groupCohomology (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) U.toSubgroup) 2 : Type) ≃ₗ[ℤ]
       groupCohomology (Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ) 2 :=
   ((groupCohomology.functor ℤ (G ⧸ U.toSubgroup) 2).mapIso (layerRepIso G U)).toLinearEquiv
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- API for `layerCohIso`: it applies the cohomology map of the coefficient
+identification `layerRepIso G U`. This is the intended unfolding point of the
+wrapper (consumers rewrite with it instead of unfolding `Iso.toLinearEquiv`). -/
+theorem layerCohIso_apply
+    (x : (groupCohomology (Rep.quotientToInvariants (Rep.trivial ℤ G ℤ) U.toSubgroup) 2 :
+      Type)) :
+    layerCohIso G U x =
+      groupCohomology.map (MonoidHom.id (G ⧸ U.toSubgroup)) (layerRepIso G U).hom 2 x :=
+  rfl
 
 omit [TotallyDisconnectedSpace G] in
 /-- Finiteness of the finite-layer `H²(ℤ^U)` itself, transported from

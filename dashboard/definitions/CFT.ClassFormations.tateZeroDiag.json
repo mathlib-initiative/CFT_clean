@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateZeroDiag",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`simp only [tateZeroDiag_val_apply, …]` replaced by `rw [...]` in `tateZeroDiag_ker` (rfl lemma as a propositional rewrite, not a dsimp defeq step)",
+   "outcome": "worked",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.UniversalNormLimits -> hidden_needs_ours 0 (was 8 before the fixes)"
+  }
+ ],
+ "reason": "`tateZeroDiag_val_apply` is the API; simp used it by defeq.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

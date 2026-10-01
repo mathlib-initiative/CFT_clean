@@ -1,19 +1,132 @@
-schema_version: "1"
+schema_version: '1'
 id: port-slab-02-finalize
-title: "Slab 2 finalize: verify the 49 landed modules as a whole, check the definition ledger (8/100), write the PR report"
-status: open
+title: 'Slab 2 finalize: verify the 49 landed modules as a whole, check the definition ledger (8/100), write the
+  PR report'
+status: complete
 priority: high
-depends_on: [port-classformations-l02-1, port-classformations-l02-2, port-cup-l02-1, port-cup-l02-2, port-duality-l02-1, port-finitereciprocity-l02-1, port-foundations-l02-1, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l02-3, port-profinitecohomology-l02-4, port-profinitecohomology-l02-5, port-triviality-l02-1]
-summary: "All 12 chunks of slab 2 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md, run seamcheck over all 49 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/, and write tasks/sources/slab-02-report.md for the PR."
+depends_on:
+- port-classformations-l02-1
+- port-classformations-l02-2
+- port-cup-l02-1
+- port-cup-l02-2
+- port-duality-l02-1
+- port-finitereciprocity-l02-1
+- port-foundations-l02-1
+- port-profinitecohomology-l02-1
+- port-profinitecohomology-l02-2
+- port-profinitecohomology-l02-3
+- port-profinitecohomology-l02-4
+- port-profinitecohomology-l02-5
+- port-triviality-l02-1
+- port-slab-01-lessons
+- port-slab-02-fix-1
+- port-slab-02-fix-2
+- port-slab-02-fix-3
+- port-slab-02-fix-4
+- port-slab-02-fix-5
+summary: All 12 chunks of slab 2 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md,
+  run seamcheck over all 49 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/,
+  and write tasks/sources/slab-02-report.md for the PR.
 description: |
   Do NOT regenerate the dashboard here (single writer: the PR-cutting script does it). Do NOT change Lean unless the slab-level check fails.
-  1. `lake build` to a completion marker; `bash scripts/port-gate.sh` must pass (it sees no changed files → checks the build and census).
-  2. `python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --out .lake/slab-02-seams.json CFT.ClassFormations.Axioms CFT.ClassFormations.CompactPSylowLift CFT.ClassFormations.FinitePSylowProjector CFT.ClassFormations.InflationRestrictionDegTwo CFT.ClassFormations.ProfinitePSylowMap CFT.ClassFormations.RelativeInflationDelta CFT.ClassFormations.RelativeTNSyzygy CFT.ClassFormations.UniversalNorms CFT.Cup.DiagonalDifferential CFT.Cup.DiagonalDifferentialPos CFT.Cup.DiagonalDifferentialSeam CFT.Cup.DiagonalPlusMinus CFT.Cup.Properties CFT.Cup.TateExplicitHomog CFT.Cup.TateNegOneExt CFT.Duality.PrimeToPTorsionVanish CFT.Duality.TorsionTensorPadic CFT.FiniteReciprocity.Reciprocity CFT.Foundations.CoindHomTensorIndDuality CFT.Foundations.DualHomChainsFreeDuality CFT.Foundations.FreeDualTranspose CFT.ProfiniteCohomology.ClosedSubgroupTransport CFT.ProfiniteCohomology.ColimitBridge CFT.ProfiniteCohomology.CompactTateLimitExact CFT.ProfiniteCohomology.ContinuousCohomologyTransportInf CFT.ProfiniteCohomology.ContinuousDimensionShift CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES CFT.ProfiniteCohomology.ContinuousInfResErrorLayer CFT.ProfiniteCohomology.DeflationHomologyRelabel CFT.ProfiniteCohomology.DiscreteHomogeneousCochains CFT.ProfiniteCohomology.FiniteGroupCohomologyColimit CFT.ProfiniteCohomology.HomologyCochainColimit CFT.ProfiniteCohomology.HomologyDuality CFT.ProfiniteCohomology.HomologyDualityChainIso CFT.ProfiniteCohomology.HomologyDualityFunctor CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc CFT.ProfiniteCohomology.HomologyRestrictionShapiroFBDelta CFT.ProfiniteCohomology.LayerPontryaginDual CFT.ProfiniteCohomology.NormSnakeDeflation CFT.ProfiniteCohomology.NormSnakeInputHomNegOne CFT.ProfiniteCohomology.NormSnakeSeamMorphism CFT.ProfiniteCohomology.TateCohomologyZeroRes CFT.ProfiniteCohomology.TateNegOneCounitShapiroInverse CFT.ProfiniteCohomology.TateNegOneShapiroCrux CFT.ProfiniteCohomology.TateNegOneShapiroReadOff CFT.ProfiniteCohomology.TateNormSnakeMorphism CFT.Triviality.PElementary CFT.Triviality.SubmoduleFree CFT.Triviality.TwoOutOfThreeGeneral`
+  1. `lake build` to a completion marker; `bash scripts/port-gate.sh` must pass (it sees no changed files → checks the build and census). Then tracked sorries: `python3 scripts/sorry_check.py --tracked-json` must print `[]` — the WHOLE list, not this slab's module list: the slab PR is `port/cft` → `main` (`cut-slab-pr.sh`), so it carries every module changed since `git merge-base main HEAD` — later-slab modules that landed early and edited pre-existing modules included — and a `sorry -- proof: <task-id>` anywhere on port/cft would enter it. If any remain, add each named task id to this task's `depends_on` (never this task's own id), commit, and report `blocked` (the same move as for missing verdicts). If a named task is no longer `open` (closed without its proof landing; the gate then fails every contribution, this one included), file a fresh fill task for that hole instead — a new file, `open`, `depends_on: []`, naming the module — whose worker proves the hole or retags it to a task filed in that worker's own contribution, and depend on that.
+  2. `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 8 --out .lake/slab-02-seams.json CFT.ClassFormations.Axioms CFT.ClassFormations.CompactPSylowLift CFT.ClassFormations.FinitePSylowProjector CFT.ClassFormations.InflationRestrictionDegTwo CFT.ClassFormations.ProfinitePSylowMap CFT.ClassFormations.RelativeInflationDelta CFT.ClassFormations.RelativeTNSyzygy CFT.ClassFormations.UniversalNorms CFT.Cup.DiagonalDifferential CFT.Cup.DiagonalDifferentialPos CFT.Cup.DiagonalDifferentialSeam CFT.Cup.DiagonalPlusMinus CFT.Cup.Properties CFT.Cup.TateExplicitHomog CFT.Cup.TateNegOneExt CFT.Duality.PrimeToPTorsionVanish CFT.Duality.TorsionTensorPadic CFT.FiniteReciprocity.Reciprocity CFT.Foundations.CoindHomTensorIndDuality CFT.Foundations.DualHomChainsFreeDuality CFT.Foundations.FreeDualTranspose CFT.ProfiniteCohomology.ClosedSubgroupTransport CFT.ProfiniteCohomology.ColimitBridge CFT.ProfiniteCohomology.CompactTateLimitExact CFT.ProfiniteCohomology.ContinuousCohomologyTransportInf CFT.ProfiniteCohomology.ContinuousDimensionShift CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES CFT.ProfiniteCohomology.ContinuousInfResErrorLayer CFT.ProfiniteCohomology.DeflationHomologyRelabel CFT.ProfiniteCohomology.DiscreteHomogeneousCochains CFT.ProfiniteCohomology.FiniteGroupCohomologyColimit CFT.ProfiniteCohomology.HomologyCochainColimit CFT.ProfiniteCohomology.HomologyDuality CFT.ProfiniteCohomology.HomologyDualityChainIso CFT.ProfiniteCohomology.HomologyDualityFunctor CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc CFT.ProfiniteCohomology.HomologyRestrictionShapiroFBDelta CFT.ProfiniteCohomology.LayerPontryaginDual CFT.ProfiniteCohomology.NormSnakeDeflation CFT.ProfiniteCohomology.NormSnakeInputHomNegOne CFT.ProfiniteCohomology.NormSnakeSeamMorphism CFT.ProfiniteCohomology.TateCohomologyZeroRes CFT.ProfiniteCohomology.TateNegOneCounitShapiroInverse CFT.ProfiniteCohomology.TateNegOneShapiroCrux CFT.ProfiniteCohomology.TateNegOneShapiroReadOff CFT.ProfiniteCohomology.TateNormSnakeMorphism CFT.Triviality.PElementary CFT.Triviality.SubmoduleFree CFT.Triviality.TwoOutOfThreeGeneral`
      then `python3 dashboard/tools/seam_report.py --mathlib dashboard/convention.json --tree slab=.lake/slab-02-seams.json --repo slab=.`
      (if seam_report.py rejects convention.json as the --mathlib input, pass /tmp/seams/check_mathlib_broad.json or the json named in dashboard/convention.json).
   3. Slab-level check: every declared `ours` seam in the slab cites a complete verdict under `dashboard/definitions/` (one file per definition; legacy `dashboard/definitions.json` too); list the `difficult` definitions and their reasons in the report. If any verdict is missing or hollow, file child tasks
      `port-slab-02-fix-<n>.yaml` (one per module group) with the offending theorems listed, add them to this task's `depends_on`, commit, report `blocked`.
   4. Write `tasks/sources/slab-02-report.md`: per module — theorems checked, hidden/declared seams, definitions tagged, long-proof notes,
-     retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Commit. Set `status: complete`.
+     retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Also write `dashboard/slabs/slab-02.json`, the machine-readable twin the dashboard renders (schema in `dashboard/README.md`): {"slab": 2, "date": "<day of the slab-level seamcheck>", "modules": <landed>, "theorems_checked": <n>, "hidden_ours_charged": <n>, "declared_ours": <n>, "tags_landed": <n>, "report": "tasks/sources/slab-02-report.md", "source": "<the seamcheck command and output file the numbers come from>"} (add `modules_measured` if the measured set differs from the landed set; the operator fills `pr` when the PR is cut; do NOT regenerate the dashboard). Commit. Set `status: complete`.
+  5. **Harvest the slab's lessons into `TechDebt.md` — curated, not accumulated (you are its single writer for
+     this slab; Edison's rule: pick the most valuable and unique lessons, the file must not become millions of
+     lines).** Sources: the `Lessons:` block (and "lesson" / "gotcha" / "dead end" notes) in the `notes:` of every
+     chunk and child task of slab 2 (`grep -l` the chunk ids in this task's `depends_on`, plus `tasks/<chunk>-*.yaml`
+     children), the `reason` of every `difficult` / `deferred` verdict written during the slab, and the gate / tool
+     commits of the slab (`git log --since=<slab start> -- scripts/ dashboard/tools/ PORT_STANDARD.md`).
+     Curate first: merge overlapping lessons into one; for each candidate `grep -n -i` two or three of its key
+     phrases in `TechDebt.md` — if the file already says it, sharpen that entry in place or add a one-line
+     cross-reference, never restate it; keep only what passes the header's admission test ("next time, do X /
+     watch for Y") AND is new to the file. Budget for this slab: the log entry ≤ 40 added lines; at most 3
+     failures, ≤ 15 lines each, only where a new rule came out of it; a field note only for a topic the file
+     does not cover yet (otherwise ≤ 5 lines inside the existing §); Part I sharpened in place, never appended;
+     net growth ≤ 120 lines (`git diff --stat TechDebt.md` before you commit) — cut the least valuable items to
+     fit. Then write: (a) `### P2. Port slab 2 — <one-line verdict> (<date>)` under `## P. The cft → CFT_clean
+     port` (after `## E`; `### P1` comes from `port-slab-01-lessons`): scope, cost with the command that measured
+     it, what it taught, with pointers to the notes you touched; (b) failures as `### F<next>` under `## E`, each
+     ending in its rule; (c) field notes within the budget; (d) Part I sharpening. Never copy a generated number
+     without date and command. Update the header's "Last updated" line. Commit `TechDebt.md` with the report.
+     No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.Axioms, ClassFormations.CompactPSylowLift, ClassFormations.FinitePSylowProjector, ClassFormations.InflationRestrictionDegTwo, ClassFormations.ProfinitePSylowMap, ClassFormations.RelativeInflationDelta, ClassFormations.RelativeTNSyzygy, ClassFormations.UniversalNorms, Cup.DiagonalDifferential, Cup.DiagonalDifferentialPos, Cup.DiagonalDifferentialSeam, Cup.DiagonalPlusMinus, Cup.Properties, Cup.TateExplicitHomog, Cup.TateNegOneExt, Duality.PrimeToPTorsionVanish, Duality.TorsionTensorPadic, FiniteReciprocity.Reciprocity, Foundations.CoindHomTensorIndDuality, Foundations.DualHomChainsFreeDuality, Foundations.FreeDualTranspose, ProfiniteCohomology.ClosedSubgroupTransport, ProfiniteCohomology.ColimitBridge, ProfiniteCohomology.CompactTateLimitExact, ProfiniteCohomology.ContinuousCohomologyTransportInf, ProfiniteCohomology.ContinuousDimensionShift, ProfiniteCohomology.Continuous
+
+  2026-09-30, session 1 (worktree_000080) — BLOCKED on port-slab-02-fix-1..3 (step 3 failed).
+  Done: step 1 (`lake build` 3728 jobs green; `bash scripts/port-gate.sh` GATE PASS), step 2 (seamcheck over the
+  49 landed modules — Reciprocity was re-levelled to l47 — `--cache none --jobs 8`, 27 min, `.lake/slab-02-seams.json`:
+  542 theorems, fail 226, `port_gate_check.py seams` with PORT_GATE_BASE=57b9180c8 -> hidden ours 0, declared ours 1,
+  rules 2-4 OK; rule 1 / warnings / sigdiff over all 57 PR Lean files OK), step 4 as a report DRAFT
+  (tasks/sources/slab-02-report.md, header says BLOCKED; dashboard/slabs/slab-02.json deliberately NOT written yet,
+  its numbers change when the fixes land), step 5 (TechDebt.md: §P2, §F31, §F32, Part I §6A.10 bullet,
+  Part II §8/§10/§20/§21 sharpened in place; +97/-7 lines).
+  Step 3 failure: `cmd_seams` skips `captured: false` rows; 19 such rows, 10 with `CFT.*` constants in the trace,
+  9 of them (HomologyRestrictionShapiroDesc 7 incl. 3 declared-unannotated; TateNegOneShapiroReadOff
+  readOffChainMap_negOne_eval; Cup.DiagonalDifferential termIso_d_seam) cite definitions with no verdict.
+  Child tasks: port-slab-02-fix-1 (ShapiroDesc + its erw site evidence), -fix-2 (ReadOff: fNeg family,
+  readOffChainMap), -fix-3 (tag completeSeamTensor/completeCoseam/completeSeam). Tool gap filed, NOT a dependency:
+  port-slab-02-finalize-1 (`internalName` skips `_eq_` and `private` theorems: 75 of 557).
+  Next session: after the three fixes land, re-run step 2 on the 49 modules plus CFT.Foundations.CompleteResolutionSeam
+  (and CompleteResolutionComparisonExplicit if fix-2 tags there), re-read the uncaptured rows (the python one-liner in
+  the report's §10), update the report's §1/§3/§4/§5 numbers and drop the BLOCKED header, write
+  dashboard/slabs/slab-02.json (date = that re-run's day), refresh the §P2 numbers in TechDebt.md (do not re-harvest),
+  set status complete. `.lake/slab-02-extra-seams.json` covers the 36 non-slab PR modules (report §7 addendum).
+  Lessons:
+  - Next time, read every `captured: false` row of the slab-level seamcheck JSON yourself: the gate skips them, so
+    a declared-but-unannotated seam and a hidden `ours` seam both pass (9 rows here).
+  - Watch `checked` per module against the file's theorem count: seamcheck's `internalName` substring filter skips
+    `_eq_` and `private` names (`PrimeToPTorsionVanish` reads checked = 0).
+  - Next time, compute the PR diff against `git merge-base main HEAD`, not the chunk list: 31 of this slab's modules
+    went out in PR #21 and 15 later-slab modules ride in this one.
+  - Measured: slab-level seamcheck of 49 modules / 20.5 kloc = 27 min wall at `--jobs 8` (HomologyRestrictionShapiroDesc
+    and ContinuousInfResDimShiftSES are the tail); start it first, under nohup, and write the report while it runs.
+
+  2026-09-30, session 2 (worktree_000121) — BLOCKED on port-slab-02-fix-4, -fix-5 (step 3 failed again).
+  fix-1/2/3/3-1/3-1-1 and finalize-1 all complete. Step 1: `lake build` 3801 jobs green, `bash scripts/port-gate.sh`
+  GATE PASS, `sorry_check.py --tracked-json` = []. PR diff vs 57b9180c8 is now 159 Lean files (105 new/54 edited):
+  rule 1, warnings, sigdiff all OK (`.lake/pr-checks.sh`; 17 reshaped modules print 154 statements). Step 2:
+  seamcheck --cache none --jobs 10 over the 49 + CompleteResolutionSeam, 20:11-20:48 UTC, `.lake/slab-02-seams.json`:
+  584 theorems, 267 fail, 26 uncaptured. `PORT_GATE_BASE=port/cft ... seams` OK; `PORT_GATE_BASE=57b9180c8` FAILS:
+  layerInfResSESaX1CohMap_eq_map and xInv_comp_gNegOne are declared `ours`, unannotated, in modules new vs main
+  (-> fix-4, which also takes the uncaptured declared negOneFwd_apply_eval). Five captured hidden `ours` rows and one
+  declared-unannotated row (fNegNegOne_comp_dualHomChains_symm) in modules already on main, all inherited, all naming
+  definitions without verdicts (-> fix-5). Report rewritten (tasks/sources/slab-02-report.md, BLOCKED header, §4
+  lists every row). dashboard/slabs/slab-02.json still NOT written (numbers move when fix-4/5 land). TechDebt.md:
+  §20 tool gotchas sharpened in place from the fix tasks' lessons (captured:false recipe, ours-by-module,
+  --assume, gate regex, filter now fixed), §8 membership-projection bullet, §P2 re-measure bullet; net +114 lines
+  over the slab (budget 120: do not add more). Next session: after fix-4/5 land, re-run step 2 (same command, 37 min),
+  `python3 tasks/sources/slab-02-analyse.py` must show every needs_ours row with verdicts and,
+  if declared, an annotation; run the seams check with BOTH bases; drop the BLOCKED header, update §1/§3/§4/§5, write
+  dashboard/slabs/slab-02.json (date = re-run day), set status complete.
+  Lessons:
+  - Next time, run the slab-level `port_gate_check.py seams` with `PORT_GATE_BASE=$(git merge-base main HEAD)` as
+    well as the default: the worker gate exempts any theorem byte-identical to port/cft, so a declared seam that is
+    new vs main passes every chunk gate and fails only when the PR is cut (2 rows here).
+  - Next time a checker change lands mid-slab (filter, classifier), re-measure the whole slab before recording it:
+    it moved this slab from "hidden ours 0, declared 1" to 5 captured hidden + 4 declared `ours`.
+  - Measured: the corrected filter made the slab seamcheck 37 min at --jobs 10 (27 min at --jobs 8 before);
+    CoindHomTensorIndDuality went from seconds to 13 min once its private theorems were checked.
+
+  2026-09-30, session 3 (worktree_000136) — COMPLETE. fix-4 and fix-5 had landed. Step 1: `lake build` 4207 jobs
+  green, `bash scripts/port-gate.sh` GATE PASS (494 task files), `sorry_check.py --tracked-json` = [] (0 licensed,
+  0 tracked). PR diff vs 57b9180c8 is 197 Lean files (135 new/62 edited): rule 1, warnings, sigdiff all OK
+  (`.lake/pr-checks.sh`; 19 reshaped modules print 164 statements). Step 2: same seamcheck command as session 2,
+  22:23-23:00 UTC, `.lake/slab-02-seams.json`: 585 theorems, 262 fail, 26 uncaptured (13 with ours), timed_out 0.
+  `port_gate_check.py seams` with PORT_GATE_BASE=port/cft AND =57b9180c8: both `hidden ours 0; declared ours 2`,
+  rules 2-4 OK. Step 3: `tasks/sources/slab-02-analyse.py` — both declared rows (layerInfResSESaX1CohMap_eq_map,
+  restrictHom_surjective) have verdicts and annotations; every uncaptured ours row resolved (report §4.3). Step 4:
+  report rewritten final (§1/§3/§4.0/§5/§6), dashboard/slabs/slab-02.json written (date 2026-09-30, tags_landed =
+  214 `tagged` verdicts naming slab-2 tasks). Step 5: §P2 final numbers, header line, fix-4/-5 lessons as two
+  in-place sharpenings (§8 instance-arguments bullet, §20 marker bullet); slab net growth 119 of 120 lines.
+  Lessons:
+  - Next time a finalize is only waiting on fixes, start the slab seamcheck under nohup before anything else and
+    do build/gate/PR checks and the report while it runs: the whole close took one 37-min measurement.
+  - Watch the TechDebt.md slab budget across sessions: measure with `git diff --stat <commit before session 1>~1
+    -- TechDebt.md`, not the current session's diff (session 3 had 6 lines left of 120).

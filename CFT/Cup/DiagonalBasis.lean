@@ -115,6 +115,7 @@ variable (S T : Type u) [MulAction H S] [MulAction H T]
 `Action.ofMulAction H S ⊗ Action.ofMulAction H T ≅ Action.ofMulAction H (S × T)`:
 the diagonal `H`-action on the categorical (cartesian) product of the two
 `H`-sets is the product `MulAction` on `S × T`. -/
+@[implicit_reducible]
 noncomputable def actionOfMulActionProdIso :
     Action.ofMulAction H S ⊗ Action.ofMulAction H T ≅ Action.ofMulAction H (S × T) :=
   Action.mkIso (Iso.refl _) (fun _ => rfl)
@@ -131,6 +132,7 @@ are `linearizationOfMulActionIso`-identified with linearizations of the type-lev
 product `actionOfMulActionProdIso` is linearized and identified back.
 
 blueprint.tex `cup:tate` (proof, `X_p ⊗ X_q = Z[G^{...}]`). -/
+@[implicit_reducible]
 noncomputable def ofMulActionTensorIso :
     Rep.ofMulAction k H S ⊗ Rep.ofMulAction k H T ≅ Rep.ofMulAction k H (S × T) :=
   tensorIso (Rep.linearizationOfMulActionIso k H S).symm
@@ -311,17 +313,33 @@ theorem phiNegPos_f_equivariant [NeZero q] :
 variable (H)
 
 /-- Domain identification `X_{-q} ≅ k[H^q]` for `q ≥ 1`. -/
+@[implicit_reducible]
 noncomputable def mixedDomainIso [NeZero q] :
     (completeStandardComplex k H).X (-(q : ℤ)) ≅ Rep.ofMulAction k H (Fin q → H) :=
   termIso k H (-(q : ℤ)) ≪≫ eqToIso (by rw [termEntries_neg q])
 
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, the iso
+-- composite `termIso ≪≫ eqToIso _` (the same shape as `mixedDomainIso` above; task port-cup-l09-1,
+-- verdict: dashboard/definitions/CFT.Cup.mixedNegIso.json).
 /-- Codomain factor `X_{-p-q} ≅ k[H^{p+q}]` for `q ≥ 1`. -/
+@[implicit_reducible]
 noncomputable def mixedNegIso [NeZero q] :
     (completeStandardComplex k H).X (-(p : ℤ) - (q : ℤ))
       ≅ Rep.ofMulAction k H (Fin (p + q) → H) :=
   termIso k H (-(p : ℤ) - (q : ℤ)) ≪≫ eqToIso (by rw [termEntries_neg_add p q])
 
+/-- `.inv` of `mixedNegIso`: the module reindex `eqToHom` followed by `termIso.inv` — the API
+lemma consumers rewrite with instead of unfolding `mixedNegIso` (port-cup-l09-1). -/
+lemma mixedNegIso_inv [NeZero q] :
+    (mixedNegIso k H p q).inv
+      = eqToHom (by rw [termEntries_neg_add p q]) ≫ (termIso k H (-(p : ℤ) - (q : ℤ))).inv := by
+  rw [mixedNegIso, Iso.trans_inv, eqToIso.inv]
+
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, literally
+-- `termIso k H (p : ℤ)` renamed (task port-cup-l06-1; verdict:
+-- dashboard/definitions/CFT.Cup.mixedPosIso.json).
 /-- Codomain factor `X_p ≅ k[H^{p+1}]` for `p ≥ 0`. -/
+@[implicit_reducible]
 noncomputable def mixedPosIso :
     (completeStandardComplex k H).X (p : ℤ) ≅ Rep.ofMulAction k H (Fin (p + 1) → H) :=
   termIso k H (p : ℤ)
@@ -331,6 +349,7 @@ hom `X_{-q} ⟶ X_p ⊗ X_{-p-q}` given on basis tuples by
 `(σ₁,…,σ_q) ↦ Σ_τ (σ₁,τ₁,…,τ_p) ⊗ (τ_p,…,τ₁,σ₁,…,σ_q)`.
 
 blueprint.tex `cup:tate` (proof, `φ_{p,-p-q}`, line ~2041). -/
+@[implicit_reducible]
 noncomputable def phiPosNeg [NeZero q] :
     (completeStandardComplex k H).X (-(q : ℤ))
       ⟶ (completeStandardComplex k H).X (p : ℤ)
@@ -345,6 +364,7 @@ hom `X_{-q} ⟶ X_{-p-q} ⊗ X_p` given on basis tuples by
 `(σ₁,…,σ_q) ↦ Σ_τ (σ₁,…,σ_q,τ₁,…,τ_p) ⊗ (τ_p,…,τ₁,σ_q)`.
 
 blueprint.tex `cup:tate` (proof, `φ_{-p-q,p}`, line ~2043). -/
+@[implicit_reducible]
 noncomputable def phiNegPos [NeZero q] :
     (completeStandardComplex k H).X (-(q : ℤ))
       ⟶ (completeStandardComplex k H).X (-(p : ℤ) - (q : ℤ))
@@ -381,6 +401,7 @@ variable {H}
 its last `q = b+1` entries, `(σ₁,…,σ_p) ⊗ (σ_{p+1},…,σ_{p+q})`.
 
 blueprint.tex `cup:tate` (proof, `p,q ≥ 1` line). -/
+@[implicit_reducible]
 def negSplitFun (a b : ℕ) :
     (Fin (a + b + 2) → H) → (Fin (a + 1) → H) × (Fin (b + 1) → H) :=
   fun f => (fun i => f ⟨i, by omega⟩, fun j => f ⟨a + 1 + j, by omega⟩)
@@ -404,6 +425,7 @@ permutation module `k[H^m]`; the equivariant `freeHom` realises the tuple split
 together with `termIso` on the two factors identifies that with `X_{-p} ⊗ X_{-q}`.
 
 blueprint.tex `cup:tate` (proof, `p,q ≥ 1` line, ~2038). -/
+@[implicit_reducible]
 noncomputable def φneg (a b : ℕ) :
     (X).X (-(↑(a + b + 2) : ℤ)) ⟶ (X).X (-(↑(a + 1) : ℤ)) ⊗ (X).X (-(↑(b + 1) : ℤ)) :=
   (termIso k H (-(↑(a + b + 2) : ℤ))).hom
@@ -452,6 +474,7 @@ On standard basis tuples this computes
 `φ_{p,q}(σ₀,…,σ_{p+q}) = (σ₀,…,σ_p) ⊗ (σ_p,…,σ_{p+q})`.
 
 blueprint.tex `cup:tate` (proof, `p,q≥0` line ~2036). -/
+@[implicit_reducible]
 noncomputable def phiNonneg (p q : ℕ) :
     (completeStandardComplex k H).X (↑(p + q)) ⟶
       (completeStandardComplex k H).X (p : ℤ) ⊗ (completeStandardComplex k H).X (q : ℤ) :=

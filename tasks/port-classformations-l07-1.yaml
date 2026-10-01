@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l07-1
 title: "Port 6 ClassFormations module(s), import level 7, slab 4: LayerTateZeroIso, RelativeTNCohTrivialLayer, ResNoMinimalOpenNormal, ResWLayerFixedRepBridge, TateLESDefs, TateZeroInvariantsSurjection"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l02-2, port-classformations-l03-1, port-classformations-l04-1, port-classformations-l06-1, port-profinitecohomology-l05-2, port-profinitecohomology-l06-2, port-triviality-l06-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 7).
+  2026-10-02 (worker, one session): all 6 modules ported, green, GATE PASS (hidden ours 0, declared ours 0).
+  Retired names: `fixedRep` / `CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants` (all 6 files; the
+  `open CFT.ProfiniteCohomology (fixedRep)` line dropped); `Foundations.infTransEquiv` ->
+  `QuotientGroup.quotientQuotientEquivQuotient`; `Foundations.tateCohomology` -> Mathlib `tateCohomology`.
+  Rule 1: RelativeTNCohTrivialLayer's file-level `attribute [local instance] Fintype.ofFinite` deleted (no decl needed it;
+  the proofs already build `Fintype` locally). ResWLayerFixedRepBridge's port-source `respectTransparency false` marker
+  deleted (no longer needed after the tags below).
+  Tags (post hoc `attribute [implicit_reducible]`, headers unchanged): resOpenNormalSubgroup, resDeckEquiv,
+  FlexibleFamily.residualRep. API lemmas added: tateZeroTransition_mk (UniversalNormLimits), layerTateZeroQuotEquiv_mk,
+  hbarPreimageHom_apply_coe, resFixedRepLinearEquiv_eq_mk. Extracted: exists_mk_eq_of_mem_invLim (the identical
+  compactness core of the two ~45-line surjectivity proofs; both are now ~12 lines). Verdicts: dashboard/definitions/ for
+  the 12 definitions named in the summary; deflation/deflationTateZero cited (existing api-lemma verdicts).
+  Warnings: `haveI`/`letI` -> `have`/`let` (linter "Try this"), `omit [...] in` for unused section instances (no
+  port-source consumer uses these with `@`), `set_option linter.unusedVariables false in` on two defs whose unused
+  hypotheses are port-source signature (resOpenNormalSubgroup hVW, resDeckEquiv hVU), `Set.mem_setOf_eq` ->
+  `Set.mem_ofPred_eq`.
+  Lessons:
+  - next time, replace `simp only [ourDef, …]` / `simpa` over an rfl `@[simp]` lemma of ours by `rw [ourDef_lemma]`:
+    simp applies rfl lemmas and definition unfolds through dsimp, which leaves a defeq cast the seam checker charges to
+    the definition; `rw` leaves an explicit `Eq.mpr` and clears it (measured on hbarQuotEquiv_mk, profiniteLayerTateZeroIso_naturality).
+  - next time, when a seam sits inside a `Finset.sum_congr … Eq.refl` produced by simp, rewrite the offending term to a
+    `Subtype.mk` form *before* the simp (`resFixedRepLinearEquiv_eq_mk`), and state that lemma with a transported proof
+    (`apply_val ▸ (e x).2`) — `⟨x.1, (e x).2⟩` is itself a seam (seamcheck `err` field shows the failing application).
+  - next time, watch for `linter.unusedSectionVars` reporting only a few theorems per build: after adding `omit … in`
+    rebuild and re-read, it surfaced 7 + 1 + 1 more in three rounds.
+  - next time, do not restructure a LinearEquiv between Rep carriers as `LinearEquiv.ofEq`: the `Rep.hV2` vs
+    `Submodule.module` ℤ-instance mismatch makes it ill-typed (BUMP.md §A.1).

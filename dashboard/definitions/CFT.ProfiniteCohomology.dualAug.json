@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.dualAug",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "seam removed",
+   "evidence": "lake build CFT.ProfiniteCohomology.HomologyDuality → Build completed successfully; seamcheck: HomologyDuality hidden `ours` 11 → 0 after the six HomologyDuality tags + qmodzRep"
+  }
+ ],
+ "reason": "Transparent wrapper: `(MonoidalClosed.pre (tensoredAug A)).app (qmodzRep G)` — a component of a Mathlib natural transformation, a wrapper.",
+ "task": "port-profinitecohomology-l02-2",
+ "date": "2026-10-02"
+}

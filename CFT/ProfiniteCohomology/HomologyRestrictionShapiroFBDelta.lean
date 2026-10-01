@@ -35,6 +35,12 @@ short exact sequences of chain complexes
 `midShortComplex S₀ ⟶ S₀.map (groupHomology.chainsFunctor k S)`, and the δ-square is closed
 by `HomologicalComplex.HomologySequence.δ_naturality`.
 
+`erw` sites (PORT_STANDARD rule 5): each was tested for demotion by `dashboard/tools/sweep_erw.py`
+(run + apply, commit `5329c9c2c`) and re-tested by hand on 2026-09-30 (task `port-slab-02-fix-1`,
+`rw` substituted in a scratch copy, whole file compiled): `rw` fails with "did not find an
+occurrence of the pattern" at every site, for the reason named in the comment above it (the
+cause letters are those of `HomologyRestrictionShapiroDesc`'s header).
+
 -- blueprint.tex foundations:shapiro (Prop 1.13)
 -/
 
@@ -95,8 +101,10 @@ theorem inhomogeneousChainsIso_inv_coeff_naturality {C D : Rep k H} (f : C ⟶ D
       HomologicalComplex.Hom.isoOfComponents_hom_f, NatTrans.mapHomologicalComplex_app_f,
       Iso.symm_hom, LinearEquiv.toModuleIso_inv, LinearEquiv.symm_ofLinearMap,
       LinearEquiv.toLinearMap_ofLinearMap]
+    -- erw kept (H): the goal applies `ModuleCat.Hom.hom`, the lemma `ConcreteCategory.hom`
     erw [groupHomology.chainsMap_f_single]
     rw [finsuppToCoinvariantsTensorFree_single]
+    -- erw kept (H): the argument is `Finsupp.lsingle g a`, the lemma's is `Finsupp.single g a`
     erw [finsuppToCoinvariantsTensorFree_single, hmap]
   rw [Iso.comp_inv_eq, Category.assoc, chainNat, ← Category.assoc, Iso.inv_hom_id,
     Category.id_comp]
@@ -114,6 +122,7 @@ theorem barCompChainMap_naturality (P : ProjectiveResolution (Rep.trivial k H k)
   -- naturality of `(coinvariantsTensor).map f`.mapHomologicalComplex at `lift`
   have hnat := ((((Rep.coinvariantsTensor k H).map f).mapHomologicalComplex
       (ComplexShape.down ℕ)).naturality lift).symm
+  -- erw kept (C): the composite's intermediate objects match `Category.assoc` only up to defeq
   erw [← Category.assoc]; rw [hnat]; erw [Category.assoc, Category.assoc]
   congr 1
   exact inhomogeneousChainsIso_inv_coeff_naturality f
@@ -159,6 +168,7 @@ theorem barCompChainMap_homologyMap (P : ProjectiveResolution (Rep.trivial k H k
       Iso.hom_inv_id, h1, ← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id,
       HomologicalComplex.homologyMap_id]
   -- assembly
+  -- erw kept (C): `c₁ ≫ (inhomogeneousChainsIso C).inv` matches `homologyMap_comp` up to defeq
   erw [HomologicalComplex.homologyMap_comp]
   rw [hc₁map, giso, gtor, Category.assoc]
   exact congrArg _ (congrArg _ chinv)

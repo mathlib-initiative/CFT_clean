@@ -1,0 +1,19 @@
+{
+ "definition": "Rep.freeDualIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "No change needed: consumers already use the rfl API lemmas `Rep.freeDualIso_hom_hom_apply` / `Rep.freeDualIso_inv_hom_apply`. Load-bearing test: inserted `attribute [local irreducible] Rep.freeDualIso in` above FreeDualTranspose::freeDualTranspose_comp, ResBarComparisonTranspose::resBarToBarComponent_comm and ::kLinearDualFunctor_map_resBarToBarComponent (the only rows naming it) and rebuilt.",
+   "outcome": "All three proofs elaborate with the definition irreducible: it is not load-bearing. The rows are `captured: false` (no minimisation); the definition appears only in their unminimised whole-term superset (65-72 constants), where the default re-check reduces `Iso.hom`/`Iso.inv` projections of it — same shape as the `Rep.ofMulActionDualIso` verdict.",
+   "evidence": "`lake build CFT.Foundations.ResBarComparisonTranspose CFT.Foundations.FreeDualTranspose` with the three `attribute [local irreducible]` lines: Build completed successfully (2495 jobs); probe reverted. seamcheck: .lake/s-fd.json."
+  },
+  {
+   "fix": "`@[implicit_reducible]` (considered, not applied)",
+   "outcome": "Not licensed: a construction (`Rep.mkIso` of `Module.Basis.toDualEquiv` plus an equivariance proof by `Basis.ext`), not a wrapper.",
+   "evidence": "CFT/Foundations/FreeTensorHomDualityNaturality.lean:67-89"
+  }
+ ],
+ "reason": "Consumers use its rfl API lemmas; no measured proof needs it unfolded.",
+ "task": "port-slab-02-fix-3-1-1",
+ "date": "2026-10-01"
+}

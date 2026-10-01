@@ -11,24 +11,60 @@ This tool takes each theorem's STORED proof term from the built .olean and runs 
 term-mode -- and may unfold only `[reducible]`, `[instance_reducible]`, `[implicit_reducible]` definitions.
 A failure means the proof relies on unfolding a plain `def` somewhere (TechDebt Part II §8's notion of a
 defeq seam), whatever the surface syntax. A second check at `.default` records which non-implicit
-constants were unfolded (a superset; not minimised), split into `ours` (CFT.*) and `upstream`.
+constants were unfolded (then minimised), split into `ours` and `upstream` by the constant's DECLARING
+MODULE (`ours` = declared in a module under `CFT`, `CFT.ForMathlib.*` included), not by its name:
+`Rep.ofMulActionDualIso` is ours although it lives in Mathlib's namespace. Each FAIL row carries
+`needs_ours` (the ours subset) and `needs_modules` (need -> declaring module).
 
 Per declaration the driver looks for the core marker (`set_option backward…/maxHeartbeats… in` on the
 declaration -- anywhere in its attached docstring/attribute block -- or inside its body, or file-level)
 and classifies FAIL declarations as `declared` or `hidden`.  `erw`/`change` in a proof are recorded in
 `weak_markers` but do NOT declare a seam (they say nothing about relying on a `def` unfolding; `erw` has
 its own rule).
-Only Prop-typed constants are checked (theorems / lemmas; `def` bodies are data). Internal names
-(`_proof_`, `match_`, equation lemmas, …) are skipped.
+Only Prop-typed constants are checked (theorems / lemmas; `def` bodies are data). Compiler-generated
+names (`_proof_1`, `match_1`, equation lemmas, constructor `injEq`, …) are skipped, judged structurally on
+the user name (`INTERNAL_NAME_LEAN`): `private` theorems and names that merely contain `_eq_` ARE checked.
 
 Usage:
     python3 dashboard/tools/seamcheck.py --repo . --jobs 12 --out check.json  CFT.Foundations.Tate …
     python3 dashboard/tools/seamcheck.py --repo . --out ml.json Mathlib.RepresentationTheory.Rep.Basic   # noise floor
 Module arguments may be dotted names or paths.
+
+Cache (2026-09-30): `--cache DIR|none|auto` (default `auto`). A module's measurement is a pure function of
+its built .olean and of everything it imports (an `@[implicit_reducible]` added upstream changes what may
+unfold), so the cache key is lake's `depHash` from `.lake/build/lib/lean/<Module>.trace` -- which covers
+the source and every transitive import, Mathlib included, AS OF THE MODULE'S LAST BUILD -- plus the trace's
+.olean output hash, the sha256 of the .olean NOW ON DISK (lake writes a module's new .olean before it
+rewrites the .trace, so a killed build leaves a new .olean under an old trace; the measurement is of the
+.olean `lean` loads, so a hit must require the same olean bytes), the sha256 of the LIVE `<Module>.lean`
+(the `declared`/`line` classification is read from the working tree at check time, while the trace knows
+the source only as of the last successful build), this file's own hash (any checker fix invalidates
+everything) and the `--assume` list. The trace cannot see a PARTIAL build: `lake build CFT.D` after an
+edit rebuilds D but never its dependents, and `lake env lean` then loads the NEW D.olean under the module's
+OLD trace, so the key would stay identical while the measurement changed. The cache is therefore used --
+read or written -- only when `lake build --no-build <Module>` exits 0 (lake recomputes the depHash of the
+whole closure and writes no artifact), checked before and after the measurement. Only COMPLETE
+measurements are stored (sentinel seen, no timeout, no script error), and only when the key, the module's
+.olean and the absence of a running `lake build` in the tree are the same before and after the measurement;
+otherwise the result is returned with `"cache_skipped"` and not stored. A hit is returned verbatim with
+`"cached": true`. The freshness probes cost one no-op lake trace pass per module before and after, and
+only when a cache directory is in use (never with `--cache none`, so the gate's cost is unchanged).
+`auto` resolves to $SEAMCHECK_CACHE (`none` honoured), else `<tend root>/.seamcache` when the repo is a
+tend worktree (`<root>/worktrees/<id>`), else `<repo>/.lake/seamcache`; the tend staging clone
+(`<root>/staging`) never reads the shared directory.
+
+TRUST MODEL. Every worker runs as the same user and can write any cache directory, so a record is a
+claim, not a measurement: it may be trusted only by the party that made it. The merge gate therefore
+passes `--cache none` whenever it is invoked by the orchestrator (scripts/port-gate.sh: no
+TEND_WORKTREE_ID in the environment) -- the validation gate in the worker's worktree and the pre-merge
+gate in the staging clone always measure. Runs inside a worker session may use the shared cache; a
+poisoned or stale record there can mislead that worker's own run and nothing else. The slab finalize's
+slab-level report run is cache-free as well (its numbers are what the PR is merged on).
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -38,15 +74,36 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+# Which constants are compiler-generated (skipped) -- judged STRUCTURALLY, never by substring.
+# Until 2026-10 this was `n.isInternal || [..., "_eq_", ".eq_", "match_", "_private", ...].any (substring of
+# n.toString)`: every user theorem whose name merely CONTAINS `_eq_` (`primaryComponent_eq_bot_of_killedBy`)
+# and every `private theorem` (compiled as `_private.<Module>.0.<decl>`, whose `_private` component also
+# trips `isInternal`) was never checked -- 75 of 557 theorems in slab 2 (task port-slab-02-finalize-1).
+# Now: unwrap the private prefix and judge the USER name; `Name.isInternalDetail` (Lean's own notion:
+# some component starts with `_` or is numeric, or the last one is `eq_<n>`/`match_<n>`/`proof_<n>`/
+# `omega_<n>` -- covers `_proof_1`, `_sunfold`, `_cstage1`, `_unsafe_rec`, `_auxLemma.3`, `_simp_1`);
+# constructor lemmas `C.inj`/`C.injEq`/`C.sizeOf_spec` only when `C` IS a constructor; `noConfusion`
+# only when Lean registered it as one; reserved-name lemmas (`f.eq_def`, `f.induct`, `f.congr_simp`, ...)
+# only when the parent is a constant. Self-test: dashboard/tools/test_seamcheck_names.py (run by the gate).
+INTERNAL_NAME_LEAN = r'''/-- Compiler-generated constants, skipped by the driver (see `INTERNAL_NAME_LEAN` in seamcheck.py). -/
+def internalName (env : Environment) (n : Name) : Bool :=
+  let u := privateToUserName n
+  u.isInternalDetail || isNoConfusion env n ||
+    match n with
+    | .str p s =>
+      (["inj", "injEq", "sizeOf_spec"].contains s && env.isConstructor p) ||
+      (["eq_def", "eq_unfold", "induct", "induct_unfolding", "mutual_induct", "fun_cases", "fun_cases_unfolding",
+        "congr_simp", "partial_correctness", "fixpoint_induct", "coinduct"].contains s && (env.find? p).isSome)
+    | _ => false
+'''
+
 LEAN_TEMPLATE = r'''import @@MODULE@@
 set_option maxHeartbeats 0
 open Lean Meta Elab Command
 
 namespace SeamCheck
 
-def internalName (n : Name) : Bool :=
-  n.isInternal || [ "_proof_", ".proof_", "match_", "_eq_", ".eq_", "_cstage", "_unsafe_rec", "_sunfold",
-    ".injEq", ".sizeOf_spec", ".noConfusion", "_private" ].any (fun s => (n.toString.splitOn s).length > 1)
+@@INTERNAL_NAME@@
 
 /-- The kernel's application rule, under the AMBIENT transparency (`Meta.check` forces `.all`, which is
 why it cannot serve as a strictness oracle): every argument's type must be defeq to the parameter type,
@@ -142,6 +199,15 @@ def emit (rows : IO.FS.Stream) (s : String) : IO Unit := do
   rows.putStrLn s
   rows.flush
 
+/-- The module that declares `c` (`anonymous` when it is not imported, i.e. declared in this script). -/
+def declModule (env : Environment) (c : Name) : Name :=
+  match env.getModuleIdxFor? c with
+  | some i => env.header.moduleNames[i.toNat]!
+  | none => Name.anonymous
+
+/-- Our code: every module under `CFT` (including `CFT.ForMathlib.*`: ours until it lands upstream). -/
+def oursModule (m : Name) : Bool := (`CFT).isPrefixOf m
+
 end SeamCheck
 
 def SeamCheck.assume : NameSet := ([@@ASSUME@@] : List Name).foldl (fun s n => s.insert n) {}
@@ -152,7 +218,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   let some idx := env.getModuleIdx? `@@MODULE@@ | throwError "module not found: @@MODULE@@"
   let names := env.header.moduleData[idx]!.constNames
   for n in names do
-    if SeamCheck.internalName n then continue
+    if SeamCheck.internalName env n then continue
     let some ci := env.find? n | continue
     let (kind, val?) := match ci with
       | .thmInfo t => ("thm", some t.value)
@@ -175,19 +241,33 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let dflt ← SeamCheck.run v .default (some ref)
         let s0 ← ref.get
         let min? ← SeamCheck.minimise v s0
-        let needs := ", ".intercalate ((match min? with | some l => l | none => s0.toList).map toString)
+        let needsL := match min? with | some l => l | none => s0.toList
+        let needs := ", ".intercalate (needsL.map toString)
+        -- `ours` is decided by the DECLARING MODULE, not by the `CFT.` name prefix: a `def` we declare
+        -- under a Mathlib namespace (`Rep.ofMulActionDualIso`, `HomologicalComplex.reshape`, ...) is
+        -- ours, and so is everything under `CFT.ForMathlib` until it lands upstream.
+        let mods := needsL.map (SeamCheck.declModule env)
+        let oursL := (needsL.zip mods).filterMap fun (c, m) => if SeamCheck.oursModule m then some c else none
+        let ours := ", ".intercalate (oursL.map toString)
+        let modsS := ", ".intercalate (mods.map toString)
         let cap := if min?.isNone then "NOT-CAPTURED" else "min"
         let head ← if min?.isNone then do
             let e2 ← SeamCheck.run v .implicit none s0
             pure (toString ((clean (e2.getD msg)).take 300))
           else pure (toString ((clean msg).take 200))
-        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}"
+        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}\t[{ours}]\t[{modsS}]"
   -- Completion sentinel: the driver reached the end of the module's constant list.  Without it a
   -- module with no Prop-typed declarations (only `def`/`abbrev` data, e.g.
   -- CFT.ProfiniteCohomology.RestrictedBarResolution) is indistinguishable from a run that died or
   -- was killed by the wall-clock timeout, and the gate must reject the latter (rule 2).
   SeamCheck.emit rows s!"SEAMCHECK-DONE\t{names.size}"
 '''
+
+def render_template(module: str, assume: str) -> str:
+    """The driver script for one module (`assume`: comma-separated raw Name literals)."""
+    return (LEAN_TEMPLATE.replace("@@INTERNAL_NAME@@", INTERNAL_NAME_LEAN)
+            .replace("@@MODULE@@", module).replace("@@ASSUME@@", assume))
+
 
 DECL_RE = re.compile(
     r"^(?:@\[[^\]]*\]\s*)?"
@@ -297,12 +377,38 @@ def lookup(markers: dict, fullname: str):
 ASSUME: list[str] = []
 
 
+def _bracket_list(field: str) -> list[str]:
+    return [c.strip() for c in field.strip("[]").split(",") if c.strip()]
+
+
+def prefix_ours(c: str) -> bool:
+    """The OLD name-prefix test, kept only as a fallback for rows/JSON written before the module classifier."""
+    return c.startswith("CFT.") or c.startswith("_private.CFT.")
+
+
+def classify_needs(needs: list[str], f: list[str]) -> tuple[list[str], dict | None]:
+    """`ours` = the constants whose DECLARING MODULE is under `CFT` (column 9, computed in Lean from
+    `env.getModuleIdxFor?`), with the modules themselves in column 10 (parallel to `needs`).
+
+    The name prefix is wrong both ways: `Rep.ofMulActionDualIso` / `HomologicalComplex.reshape` /
+    `ChainComplex.ConnectData.*` are declared in CFT modules under Mathlib namespaces (a hidden seam on
+    them passed rule 2 as `upstream`), and `_private.CFT.*` was missed by the old test here.  A row
+    without the columns (a hand-run old script) falls back to the prefix test."""
+    if len(f) > 9:
+        ours = _bracket_list(f[9])
+        mods = _bracket_list(f[10]) if len(f) > 10 else []
+        return ours, (dict(zip(needs, mods)) if len(mods) == len(needs) else None)
+    return [c for c in needs if prefix_ours(c)], None
+
+
 def check_module(repo: Path, module: str, timeout: int) -> dict:
     script_dir = repo / ".lake" / "seamcheck"
     script_dir.mkdir(parents=True, exist_ok=True)
-    script = script_dir / (module + ".lean")
+    # pid in the name, like the rows file below: two runs in one worktree (a `--assume` what-if next to a
+    # plain run) wrote the same script path and each could measure the other's `assume` list.
+    script = script_dir / f"{module}.{os.getpid()}.lean"
     assume = ", ".join(f"`{c}" for c in ASSUME)   # raw Name literals: the def may live downstream of the checked module
-    script.write_text(LEAN_TEMPLATE.replace("@@MODULE@@", module).replace("@@ASSUME@@", assume), encoding="utf-8")
+    script.write_text(render_template(module, assume), encoding="utf-8")
     env = dict(os.environ)
     env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")
     # The rows go to a real file, flushed per declaration: a `run_cmd`'s stdout and message log are
@@ -329,6 +435,9 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
     rows = []
     seen_rows = set()
     row_text = rows_file.read_text(encoding="utf-8", errors="replace") if rows_file.exists() else ""
+    # per-pid files: remove them once read, or every run leaves two files per module behind
+    rows_file.unlink(missing_ok=True)
+    script.unlink(missing_ok=True)
     for line in (row_text + "\n" + out).split("\n"):
         if not line.startswith("SEAMCHECK\t"):
             continue
@@ -340,10 +449,10 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
         if row["status"] == "FAIL":
             needs = [c.strip() for c in f[5].strip("[]").split(",") if c.strip()] if len(f) > 5 else []
             row["needs"] = needs
-            row["needs_ours"] = [c for c in needs if c.startswith("CFT.")]
             row["default"] = f[6] if len(f) > 6 else ""
             row["captured"] = (f[7] == "min") if len(f) > 7 else False
             row["err"] = f[8] if len(f) > 8 else ""
+            row["needs_ours"], row["needs_modules"] = classify_needs(needs, f)
         rows.append(row)
     timeouts = [r for r in rows if r["status"] == "HB-TIMEOUT"]
     # The sentinel goes to the rows file (like every other row), so look for it in BOTH texts: a
@@ -385,8 +494,159 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
                    # `ours` vs `upstream` from this field, so truncating it hid every seam whose
                    # load-bearing set had more than 12 constants (found by review of
                    # CFT.ProfiniteCohomology.ContinuousCochain, where `fixedIncl` was 14th).
-                   "needs": r["needs"], "captured": r.get("captured"), "default": r.get("default"), "err": r["err"][:160]} for r in fails],
+                   "needs": r["needs"],
+                   # module-classified `ours` subset of `needs` (declaring module under `CFT`, ForMathlib
+                   # included) and the declaring module of each need; the gate reads `needs_ours`.
+                   "needs_ours": r["needs_ours"], "needs_modules": r.get("needs_modules"),
+                   "captured": r.get("captured"), "default": r.get("default"), "err": r["err"][:160]} for r in fails],
     }
+
+
+CHECKER_HASH = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:16]
+_STAGING_DIRNAME = "staging"  # tend's merge-validation clone: <root>/staging
+
+
+def cache_dir(repo: Path, arg: str | None) -> Path | None:
+    """Resolve --cache: an explicit directory, `none`, or `auto` (see the module docstring)."""
+    if arg == "none":
+        return None
+    if arg and arg != "auto":
+        return Path(arg)
+    env = os.environ.get("SEAMCHECK_CACHE")
+    if env:
+        return None if env == "none" else Path(env)
+    if repo.name == _STAGING_DIRNAME:
+        # The trusted pre-merge clone: never read what worker sessions wrote; keep a private cache of its own.
+        return repo / ".lake" / "seamcache"
+    for cand in (repo.parent.parent / ".seamcache",):
+        if cand.is_dir():
+            return cand
+    return repo / ".lake" / "seamcache"
+
+
+def cache_key(repo: Path, module: str) -> str | None:
+    """None when the module has no lake trace (not built): nothing to key on, nothing to cache.
+
+    The trace's depHash covers the source AS OF THE LAST SUCCESSFUL BUILD; the `declared`/`line`
+    classification is read from the LIVE source at check time, so the live source's hash is part of
+    the key too (an edit without a rebuild must miss, not replay the old classification)."""
+    rel = module.replace(".", "/")
+    lib = repo / ".lake" / "build" / "lib" / "lean"
+    trace = lib / (rel + ".trace")
+    try:
+        t = json.loads(trace.read_text(encoding="utf-8"))
+        dep = t.get("depHash")
+        olean = (t.get("outputs") or {}).get("o")
+        if not isinstance(dep, str) or not olean:
+            return None
+        src = hashlib.sha256((repo / (rel + ".lean")).read_bytes()).hexdigest()
+        # The trace's `outputs.o` is the olean hash as of the last COMPLETED build; lake writes the new .olean
+        # before the new .trace, so a killed build leaves a new .olean under an old trace and lake's
+        # up-to-date check (depHash + existence) does not repair it. The measurement is of the .olean that
+        # `lake env lean` loads, so its live bytes are in the key (OSError when unbuilt -> None).
+        olean_live = hashlib.sha256((lib / (rel + ".olean")).read_bytes()).hexdigest()
+        return hashlib.sha256(json.dumps([dep, olean, src, olean_live, CHECKER_HASH, sorted(ASSUME)]).encode()).hexdigest()[:24]
+    except (ValueError, OSError):
+        return None
+
+
+def _tree_up_to_date(repo: Path, module: str) -> bool:
+    """Is the module AND its whole transitive closure up to date? `lake build --no-build <M>` recomputes
+    every depHash from the live tree and exits 0 only then (3 when something needs a rebuild; it writes no
+    artifact, at most a `.trace.nobuild` note). The module's own trace cannot tell: it records its imports
+    as of ITS last build, so after `edit D; lake build CFT.D` the dependents' traces are stale while `lean`
+    already loads the new D.olean. Any failure (out of date, unknown target, timeout) makes the module
+    uncacheable -- the measurement is still returned, just not read from or written to the cache."""
+    env = dict(os.environ)
+    env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")
+    try:
+        r = subprocess.run(["lake", "build", "--no-build", module], cwd=repo, capture_output=True,
+                           timeout=900, env=env)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return r.returncode == 0
+
+
+def _olean_stamp(repo: Path, module: str):
+    p = repo / ".lake" / "build" / "lib" / "lean" / (module.replace(".", "/") + ".olean")
+    try:
+        st = p.stat()
+        return (st.st_ino, st.st_size, st.st_mtime_ns)
+    except OSError:
+        return None
+
+
+def _build_in_progress(repo: Path) -> bool:
+    """Is a `lake build` (or `lake env lean` compile) running with its cwd inside this repo? Lake writes a
+    module's new .olean BEFORE its .trace, so a measurement taken while a build runs may pair a new olean
+    with an old key; such results are returned but never stored. Processes we cannot inspect are ignored."""
+    root = str(repo.resolve())
+    try:
+        for pid in os.listdir("/proc"):
+            if not pid.isdigit() or int(pid) == os.getpid():
+                continue
+            try:
+                cwd = os.readlink(f"/proc/{pid}/cwd")
+                if cwd != root and not cwd.startswith(root + "/"):
+                    continue
+                with open(f"/proc/{pid}/cmdline", "rb") as fh:
+                    argv = fh.read().split(b"\0")
+            except OSError:
+                continue
+            # `lake build --no-build` is our own freshness probe (see `_tree_up_to_date`); it writes no artifact.
+            if argv and argv[0].rsplit(b"/", 1)[-1] == b"lake" and b"build" in argv[1:] and b"--no-build" not in argv[1:]:
+                return True
+    except OSError:
+        pass
+    return False
+
+
+def complete(r: dict) -> bool:
+    return bool(r.get("completed")) and not r.get("timed_out") and not r.get("script_errors") and not r.get("partial")
+
+
+def check_module_cached(repo: Path, module: str, timeout: int, cdir: Path | None) -> dict:
+    key = cache_key(repo, module) if cdir is not None else None
+    cf = cdir / f"{module}.{key}.json" if key else None
+    # Freshness precondition: the key describes the tree only if nothing in the module's closure is newer
+    # than its trace. A stale tree neither reads (the record would describe other imports) nor writes.
+    stale = cf is not None and not _tree_up_to_date(repo, module)
+    if cf is not None and not stale and cf.exists():
+        try:
+            r = json.loads(cf.read_text(encoding="utf-8"))
+            if isinstance(r, dict) and r.get("module") == module and complete(r):
+                r["cached"] = True
+                r["cache_key"] = key
+                return r
+        except (ValueError, OSError):
+            pass
+    stamp_before = _olean_stamp(repo, module) if cf is not None else None
+    build_before = _build_in_progress(repo) if cf is not None else False
+    r = check_module(repo, module, timeout)
+    r["cached"] = False
+    if cf is not None and complete(r):
+        # Store only a measurement whose inputs provably did not move underneath it (TOCTOU guard).
+        skip = None
+        if stale or not _tree_up_to_date(repo, module):
+            skip = "tree not up to date (`lake build --no-build` failed): an import may be newer than the module's trace"
+        elif build_before or _build_in_progress(repo):
+            skip = "lake build running in this tree during the measurement"
+        elif cache_key(repo, module) != key:
+            skip = "key changed during the measurement"
+        elif _olean_stamp(repo, module) != stamp_before:
+            skip = ".olean replaced during the measurement"
+        if skip:
+            r["cache_skipped"] = skip
+        else:
+            r["cache_key"] = key
+            try:
+                cf.parent.mkdir(parents=True, exist_ok=True)
+                tmp = cf.with_name(cf.name + f".{os.getpid()}.tmp")
+                tmp.write_text(json.dumps(r, indent=1), encoding="utf-8")
+                tmp.replace(cf)  # atomic: two runs measuring the same key never see a torn file
+            except OSError:
+                pass
+    return r
 
 
 def main() -> None:
@@ -396,6 +656,7 @@ def main() -> None:
     ap.add_argument("--timeout", type=int, default=1500)
     ap.add_argument("--out")
     ap.add_argument("--assume", default="", help="comma-separated constants to treat as implicit_reducible (what-if)")
+    ap.add_argument("--cache", default="auto", help="result cache directory, `none`, or `auto` (see module docstring)")
     ap.add_argument("modules", nargs="+")
     a = ap.parse_args()
     global ASSUME
@@ -409,14 +670,20 @@ def main() -> None:
             mods.append(str(rel)[:-5].replace("/", "."))
         else:
             mods.append(m)
+    cdir = cache_dir(repo, a.cache)
+    if cdir is not None:
+        try:
+            cdir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            cdir = None
     results = []
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:
-        futs = {ex.submit(check_module, repo, m, a.timeout): m for m in mods}
+        futs = {ex.submit(check_module_cached, repo, m, a.timeout, cdir): m for m in mods}
         for fut in as_completed(futs):
             r = fut.result()
             results.append(r)
             print(f"{r['module']:62} checked={r['checked']:4} FAIL={r['fail']:4} hidden={r['fail_hidden']:4} declared={r['fail_declared']:3} "
-                  f"ms={r['check_ms_total']:7}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}",
+                  f"ms={r['check_ms_total']:7}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}{' CACHED' if r.get('cached') else ''}",
                   file=sys.stderr, flush=True)
     results.sort(key=lambda r: r["module"])
     T = lambda k: sum(r[k] for r in results)
@@ -437,6 +704,8 @@ def main() -> None:
         "partial": sum(r["partial"] for r in results),   # timed out but measured a prefix
         "unmeasured_modules": sorted(r["module"] for r in results if r["timed_out"] or r["script_errors"]),
         "script_errors": sum(1 for r in results if r["script_errors"]),
+        "cached": sum(1 for r in results if r.get("cached")),
+        "cache_dir": str(cdir) if cdir is not None else None,
         "top_unfolded_consts": consts.most_common(30),
     }
     print(json.dumps(summary, indent=1))

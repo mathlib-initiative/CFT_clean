@@ -57,6 +57,35 @@ file per module so parallel workers never touch the same file. The first entry,
 because all of them are unchanged since the merge base. That is the evidence for leaving the
 baseline alone rather than growing it.
 
+`tools/seamcheck.py` caches complete per-module measurements (`--cache`, default `auto`). The key is lake's
+`depHash` for the module as of its last build (source plus every transitive import, Mathlib included), the
+.olean bytes now on disk, the live source, the checker's own hash and the `--assume` list, and the cache is
+read or written only while `lake build --no-build <Module>` exits 0 (a partial build leaves dependents'
+traces stale while `lean` already loads the new import), so a module is re-measured exactly when something
+it depends on changed — never on a count kept by arithmetic. **Trust rule:** every worker runs as the same user, so a
+cache record is a claim, not a measurement. Gates invoked by the orchestrator (the validation gate in the
+worker's worktree, the pre-merge gate in the staging clone) run with `--cache none` and measure for
+themselves — `scripts/port-gate.sh` decides by the absence of `TEND_WORKTREE_ID`, which only worker
+sessions carry; the staging clone additionally never reads the shared directory. Worker sessions may use
+the shared `<tend root>/.seamcache`, where a stale or forged record can mislead only that worker's own run.
+The slab finalize's slab-level report run is cache-free too, because the PR is merged on its numbers.
+
+## Port seams (`definitions/`, `definitions.json`, `slabs/`)
+
+The cft → CFT_clean port (`PORT_STANDARD.md` rules 2–4) adds a debt kind the scanners above cannot see: a
+*seam*, a proof step that typechecks only because a `CFT.*` definition unfolds (`tools/seamcheck.py`).
+`definitions/<Fully.Qualified.Name>.json` holds one verdict per definition (`tagged` / `api-lemma` /
+`restructured` / `deferred` / `difficult`, with `tried`, `reason`, `task`, `date`); `definitions.json` is the
+legacy dict the directory supersedes, and `generate.py` reads both exactly as the gate's `load_ledger()` does.
+`slabs/slab-NN.json` is written by slab NN's finalize task — the machine-readable twin of
+`tasks/sources/slab-NN-report.md`: `{"slab", "date", "modules", "theorems_checked", "hidden_ours_charged",
+"declared_ours", "tags_landed", "report", "pr", "source"}`, where `date` is the day the slab-level seamcheck
+was run, `modules` counts the modules that landed, the optional `modules_measured` the (possibly larger) set the
+seamcheck covered, `source` names the command and output file the numbers come from, and `pr` is filled when
+the PR is cut. `generate.py` renders all of this as the "Port seams" section of `SUMMARY.md` and one tile in
+`index.html`; the inherited-seam launch count and module denominator are recomputed from the commit that added
+`seam-baseline.json`, never stored.
+
 ## Regenerating
 
 ```

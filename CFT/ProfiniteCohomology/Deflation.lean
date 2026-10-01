@@ -985,6 +985,9 @@ the negative differential `∂_{-(n+2)} : X_{-(n+2)} ⟶ X_{-(n+3)}`, i.e. the
 noncomputable def truncHomD (n : ℕ) : truncHomTerm A (n + 1) ⟶ truncHomTerm A n :=
   ModuleCat.ofHom (Linear.leftComp k A (negDiff (k := k) (G := G) (n + 2)))
 
+-- Transparent wrapper (`ModuleCat.ofHom` of precomposition with the known `negDiff`).
+attribute [implicit_reducible] truncHomD
+
 lemma truncHomD_hom_apply (n : ℕ) (f : negTerm k G (n + 1 + 2) ⟶ A) :
     (truncHomD A n).hom f = negDiff (k := k) (G := G) (n + 2) ≫ f := rfl
 
@@ -1469,6 +1472,7 @@ lemma invariants_mem_GU (x : A.ρ.invariants) :
 identity, using `A^G ⊆ A^U` (`invariants_mem_U`) and
 `(A^U)^{G/U} = A^G` (`invariants_mem_GU`). -/
 -- blueprint.tex profinite-cohom:deflation (ii) (identity A^G → (A^U)^{G/U})
+@[implicit_reducible]
 noncomputable def invariantsInclToFixed :
     A.ρ.invariants →ₗ[k] (Rep.quotientToInvariants A U).ρ.invariants where
   toFun x := ⟨⟨(x : A.V), invariants_mem_U A U x⟩, invariants_mem_GU A U x⟩
@@ -6270,6 +6274,9 @@ map `TateCohomology.δ` commutes with the change-of-group deflation
 `deflation` on both the sub-object `B₁ = T.X₁` (at degree `i+1`) and the quotient
 `B₃ = T.X₃` (at degree `i`), degree-generic in `i ≤ -1`. -/
 -- blueprint.tex profinite-cohom:tate-les (δ commutes with deflation; i ≤ -1)
+-- Transparent wrapper: a `Prop` abbreviation for one commuting square.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 def TateδDeflationSquare (i : ℤ) (hi : i ≤ -1) : Prop :=
     TateCohomology.δ hT i ≫ deflation T.X₁ P (i + 1) (by omega)
       = deflation T.X₃ P i (by omega) ≫ TateCohomology.δ hT' i

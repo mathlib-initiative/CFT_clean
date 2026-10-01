@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.tateComplexIsoLinearYoneda.componentNegEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/TateComparison.lean",
+   "outcome": "seams on this definition cleared; full `lake build` green (Build completed successfully)",
+   "evidence": "dashboard/tools/seamcheck.py on CFT.Cup.TateComparison: before tagging, the failing theorems tateComplexIsoLinearYoneda.componentNegEquiv_eq listed `CFT.Cup.tateComplexIsoLinearYoneda.componentNegEquiv` in `needs`; after tagging no failing theorem of the module has a CFT.* definition in its residual"
+  }
+ ],
+ "reason": "Load-bearing for tateComplexIsoLinearYoneda.componentNegEquiv_eq. Body: composite `linearEquivFunOnFinite ≪≫ₗ (diagonalHomEquiv n A).symm ≪≫ₗ (homCongr … dualStandardComplex_xIso (Iso.refl A)).symm` of known linear equivalences.",
+ "wrapper": "composite of known linear equivalences",
+ "task": "port-cup-l03-1",
+ "date": "2026-10-01"
+}

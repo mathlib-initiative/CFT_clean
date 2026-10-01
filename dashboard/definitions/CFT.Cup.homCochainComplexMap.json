@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.homCochainComplexMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing rfl API lemma `homCochainComplexMap_f_hom_apply` also in the negative-degree branch of `tateComplexIsoLinearYoneda_naturality` (previously closed by a default-transparency `exact`)",
+   "outcome": "the negSucc branch now rewrites through the API lemma; the theorem stays declared because of its ofNat branch (Mathlib `tateComplex` carrier), where the same API lemma is already used by `simp only`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none CFT.Cup.CochainDescent (.lake/seams4.json): the only captured failure naming CFT.Cup.homCochainComplexMap is `tateComplexIsoLinearYoneda_naturality`, first failing step NOT-A-PI `((tateComplex A).X (Int.ofNat n)).1`"
+  }
+ ],
+ "reason": "A `HomologicalComplex.Hom` structure (`f`/`comm'`), not a wrapper; `homCochainComplexMap_f_hom_apply` is its interface.",
+ "task": "port-cup-l08-1",
+ "date": "2026-09-30"
+}

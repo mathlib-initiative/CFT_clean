@@ -23,6 +23,30 @@ SIG_NAME = re.compile(r'(?:private |protected |noncomputable |nonrec |scoped |lo
                       r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)'
                       r'\s+([^\s({\[:\u2983\u27e8]+)')
 
+def _mask_block_comments(src: str) -> str:
+    """`src` with the contents of every (nested) `/- … -/` block replaced by spaces, newlines kept,
+    so that offsets and line numbers are unchanged. Line comments are left alone (the signature
+    reader strips them per line)."""
+    out = list(src); depth = 0; i = 0; n = len(src)
+    while i < n:
+        if src.startswith("/-", i):
+            depth += 1
+            if depth >= 1:
+                out[i] = out[i + 1] = " "
+            i += 2; continue
+        if depth and src.startswith("-/", i):
+            depth -= 1
+            out[i] = out[i + 1] = " "
+            i += 2; continue
+        if depth == 0 and src.startswith("--", i):
+            j = src.find("\n", i)
+            i = n if j < 0 else j
+            continue
+        if depth and src[i] != "\n":
+            out[i] = " "
+        i += 1
+    return "".join(out)
+
 def sig_items(src: str) -> list[tuple[str, str]]:
     """Declarations of `src` in source order, as `(declared name, normalised signature)` pairs.
     The name is "" for anonymous declarations (`instance : Foo`)."""
@@ -30,7 +54,13 @@ def sig_items(src: str) -> list[tuple[str, str]]:
                       r'(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\b', re.M)
     name_re = SIG_NAME
     lines = src.split("\n"); out = []
-    for m in decl.finditer(src):
+    # Find declaration keywords outside block comments only: a docstring line that happens to
+    # begin with `class`/`instance`/`def` ("class over the positive-part …") is not a
+    # declaration, and treating it as one made its 40-line "signature" window swallow the next
+    # real declarations, so any code inserted there (e.g. the rule-1 named `local instance`
+    # replacing `attribute [local instance] Fintype.ofFinite`) read as a statement change.
+    # Masking keeps offsets and newlines; the signature text is still read from `lines`.
+    for m in decl.finditer(_mask_block_comments(src)):
         # Start at the line of the declaration KEYWORD, not at the line of a preceding
         # attribute list: `@[implicit_reducible]` on a definition is the standard's own fix for
         # an `ours` seam (PORT_STANDARD.md rule 3 / §5), and it is not part of the statement.
@@ -83,7 +113,7 @@ def declares(src: str, name: str) -> bool:
     short = name.split(".")[-1]
     return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
-                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+                     r"(?:[\w'.]+\.)?" + re.escape(short) + r"(?![\w'])", src, re.M) is not None
 
 FILE_LEVEL_RE = (re.compile(r"^set_option\s"), re.compile(r"^attribute\s*\[\s*(-instance|local instance|-simp|local simp)"))
 def file_level_lines(text):
@@ -176,6 +206,12 @@ def cmd_sigdiff(ref, files):
     # same policy hold for a hand-run `sigdiff port-source <all files>`, and the two agree: with
     # `ref` = the base, both branches compare the base against the worktree.
     base = os.environ.get("PORT_GATE_BASE", "")
+    # Reshaped subsystem (Edison's ruling 2026-09-30, PORT_STANDARD rule 5): modules whose statement
+    # specification is `port-source` modulo the correspondence table of tasks/sources/CONTCOHOM_TOPREP.md §2.
+    rj = REPO / "tasks/sources/reshaped_modules.json"
+    rmod = json.load(open(rj)) if rj.exists() else {}
+    reshaped = rmod.get("modules", {}) or {}
+    new_ok = rmod.get("new_modules", {}) or {}
     total = 0
     for f in files:
         src = show(ref, f)
@@ -194,7 +230,22 @@ def cmd_sigdiff(ref, files):
                     for s in pre[:6]: print("      ~ " + s[:150])
         else:
             if src is None:
-                print(f"   (new module, no source to compare: {f})"); continue
+                # No `port-source` counterpart. Upstream-staging files live under CFT/ForMathlib/; any other
+                # new CFT/ module must be recorded (path -> reason) under `new_modules` in
+                # tasks/sources/reshaped_modules.json, so that a reshaped deliverable cannot dodge rule 5
+                # by changing its module name (Edison's ruling 2026-09-30).
+                if f.startswith("CFT/ForMathlib/") or f == "CFT/ForMathlib.lean":
+                    print(f"   (new upstream-staging module, no source to compare: {f})"); continue
+                if f in new_ok:
+                    print(f"   (new module recorded in tasks/sources/reshaped_modules.json new_modules — {new_ok[f]}: {f})"); continue
+                if not f.startswith("CFT/"):
+                    print(f"   (new module, no source to compare: {f})"); continue
+                total += 1
+                print(f"   {f}: NEW CFT module with no port-source counterpart (rule 5). A ported module keeps its "
+                      f"port-source path; a genuinely new module needs an entry under `new_modules` in "
+                      f"tasks/sources/reshaped_modules.json (path -> reason, checked by the reviewer); upstream-staging "
+                      f"files go under CFT/ForMathlib/.")
+                continue
             a = source_sigs(src, cur_text, f)
             gone = sorted(a - cur); new = sorted(cur - a)
             spec = ref
@@ -236,12 +287,46 @@ def cmd_sigdiff(ref, files):
                 gone.remove(s)
                 print(f"   ({f}: skipping the removed `{nm.group(1)}` — moved verbatim, same "
                       f"signature, to {home})")
+        if f in reshaped and base_src is None:
+            # Reshaped subsystem: the specification is `port-source` modulo the correspondence table, so a
+            # changed statement is not a failure here -- it is printed for the reviewer, who checks it against
+            # the table (names, hypotheses and content preserved). What DOES fail: a declaration of the source
+            # module that is gone without being recorded as dropped (a duplicate of upstream), or porting a
+            # module the ruling retired outright.
+            entry = reshaped[f]
+            if entry.get("retired"):
+                total += 1
+                print(f"   {f}: RETIRED module ({entry.get('note', '')}) -- it must not be ported; its names go "
+                      f"through tasks/sources/retirement_map.json")
+                continue
+            dropped = entry.get("dropped", {}) or {}
+            prefixes = tuple(entry.get("dropped_prefixes", []) or [])
+            src_names = [n for n, _ in sig_items(src) if n]
+            def _short(n): return n.rsplit(".", 1)[-1]
+            def _recorded(n): return n in dropped or _short(n) in dropped or bool(prefixes and (n.startswith(prefixes) or _short(n).startswith(prefixes)))
+            missing = [n for n in src_names if not declares(cur_text, n) and n not in retired and _short(n) not in retired and not _recorded(n)]
+            recorded = [n for n in src_names if not declares(cur_text, n) and _recorded(n)]
+            print(f"   {f}: RESHAPED (tasks/sources/reshaped_modules.json -- {entry.get('ruling', '')}; table {entry.get('table', '')}):")
+            print(f"      {len(gone)} statement(s) differ from {spec}; the reviewer checks each against the table:")
+            for s_ in gone[:40]: print("      - " + s_[:170])
+            for s_ in new[:40]: print("      + " + s_[:170])
+            if recorded:
+                print(f"      {len(recorded)} declaration(s) dropped as recorded (duplicates of upstream / no consumer): "
+                      + ", ".join(recorded[:25]) + (" ..." if len(recorded) > 25 else ""))
+            if missing:
+                total += len(missing)
+                print(f"      {len(missing)} declaration(s) of {ref}:{f} are GONE and NOT recorded: "
+                      + ", ".join(missing[:25]) + (" ..." if len(missing) > 25 else ""))
+                print(f"      A reshaped declaration keeps its name. A deleted one is recorded under this module's `dropped` "
+                      f"(name -> why: duplicate of which Mathlib declaration / no consumer) or `dropped_prefixes` in "
+                      f"tasks/sources/reshaped_modules.json.")
+            continue
         if gone:
             total += len(gone)
             print(f"   {f}: {len(gone)} signature(s) changed or removed vs {spec} (modulo retirement map):")
             for s in gone[:6]: print("      - " + s[:150])
             for s in new[:6]: print("      + " + s[:150])
-    if total: fail(f"{total} statement(s) differ from their specification (rule 5). A legitimate rename goes into tasks/sources/retirement_map.json with a TechDebt reference.")
+    if total: fail(f"{total} statement(s) differ from their specification (rule 5). A legitimate rename goes into tasks/sources/retirement_map.json with a TechDebt reference; the reshaped continuous-cohomology subsystem is governed by tasks/sources/reshaped_modules.json (Edison's ruling 2026-09-30).")
     print(f"   rule 5 OK: statements preserved in {len(files)} file(s)")
 
 def cmd_warnings(log, files):
@@ -249,9 +334,20 @@ def cmd_warnings(log, files):
     # Lean 4.35 prints the sorry warning with backticks ("declaration uses `sorry`"); the
     # licensed-sorry exemption must match either quoting (the census above is the sorry gate).
     sorry_warn = re.compile(r"declaration uses [`']sorry[`']")
-    bad = [l for l in text.split("\n") if l.startswith("warning:") and any(("warning: " + f + ":") in l for f in files)
-           and not sorry_warn.search(l)]
+    warns = [l for l in text.split("\n") if l.startswith("warning:") and any(("warning: " + f + ":") in l for f in files)]
+    bad = [l for l in warns if not sorry_warn.search(l)]
     if bad: fail(f"{len(bad)} linter warning(s) in changed files (rule 5):\n  " + "\n  ".join(b[:160] for b in bad[:10]))
+    # The sorry warning is exempt only where the census saw a sorry. Lean emits it for every declaration whose
+    # value contains `sorryAx` -- spelled `sorry`, `admit`, `stop`, `sorryAx`, or produced by a macro/elab --
+    # so a changed file that WARNS while the census found NO `sorry` token in it holds a hole the census cannot
+    # see. (Per-file presence, not a count or a position: one `sorry` can warn more than once -- a well-founded
+    # `def` with `have ... := sorry` warned three times, at the `have` -- so counts and lines do not match.)
+    from sorry_check import census as sorry_census  # scripts/ is sys.path[0] when run as a script
+    seen = {o["file"] for o in sorry_census()[1]}
+    hidden = [l for l in warns if sorry_warn.search(l) and not any(("warning: " + f + ":") in l for f in seen)]
+    if hidden: fail(f"{len(hidden)} `declaration uses sorry` warning(s) in changed file(s) where scripts/sorry_check.py "
+                    "found no `sorry` (rule 5) -- an `admit`/`stop`/`sorryAx`, or a macro expanding to one, is holing a "
+                    "proof out; spell it `sorry -- proof: <task-id>` or prove it:\n  " + "\n  ".join(h[:160] for h in hidden[:10]))
     print("   rule 5 OK: 0 warnings in changed files")
 
 RFL = ("rfl", "by rfl", "Iso.refl _", ".rfl", "Iff.rfl", "HEq.rfl", "le_rfl", "(rfl)")
@@ -267,17 +363,33 @@ def decl_block(text, short):
     inherited hidden `ours` seams are named instances — `coinflationHomology_bot_isIso`,
     `modifiedHomologyZeroToHomologyZero_mono`).  An *anonymous* instance still has no source block,
     so it can only be exempted by listing it in `dashboard/seam-baseline.json`."""
-    m = re.search(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped )*(?:theorem|lemma|instance|def|abbrev)\s+" + re.escape(short) + r"\b", text, re.M)
-    if not m: return None
-    nxt = DECL_START.search(text, m.end())
-    return " ".join(text[m.start(): nxt.start() if nxt else len(text)].split())
+    b = decl_blocks(text, short)
+    return b[0] if b else None
+
+def decl_name_re(short):
+    """`short` as a declaration name: optionally dotted-prefixed (`theorem Foo.bar` declares `bar` of
+    `CFT.X.Foo.bar`) and followed by no name character.  `re.escape(short) + r"\b"` found neither
+    `theorem Foo.bar` nor any name ending in `'` (`\b` needs a word character after `'`), so their
+    inherited seams were charged to the PR (measured 2026-10 on CFT.Foundations.Corestriction
+    `corCochainMap_eq_corCochainMap'`, CompleteResolutionUniqueness `CompleteResolution.homologyIso_*`),
+    and `foo` matched inside `foo'`."""
+    return r"(?:[\w'.]+\.)?" + re.escape(short) + r"(?![\w'.])"
+
+def decl_blocks(text, short):
+    """Every source block declaring `short` (two namespaces may each declare one)."""
+    out = []
+    for m in re.finditer(r"^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped )*(?:theorem|lemma|instance|def|abbrev)\s+" + decl_name_re(short), text, re.M):
+        nxt = DECL_START.search(text, m.end())
+        out.append(" ".join(text[m.start(): nxt.start() if nxt else len(text)].split()))
+    return out
 
 def inherited_theorem(base_src, cur_src, short):
     """A theorem whose text is byte-identical (modulo whitespace) to the merge-base version cannot have gained
-    a seam from this PR: whatever the checker finds on it is inherited debt."""
+    a seam from this PR: whatever the checker finds on it is inherited debt.  When several declarations share
+    the short name, all of them must be unchanged (the checker's row does not say which one it measured)."""
     if base_src is None: return False
-    a = decl_block(base_src, short); b = decl_block(cur_src, short)
-    return a is not None and a == b
+    a = decl_blocks(base_src, short); b = decl_blocks(cur_src, short)
+    return bool(a) and a == b
 
 TASK_KEYS = {"schema_version", "id", "title", "status", "priority", "depends_on", "summary", "description", "notes"}
 def cmd_tasks():
@@ -349,6 +461,17 @@ def unmeasured_modules(d):
     return out
 
 
+def ours_needs(f):
+    """The `ours` constants of a seamcheck FAIL row: those whose DECLARING MODULE is under `CFT` (seamcheck's
+    `needs_ours`, computed in Lean from `env.getModuleIdxFor?`; `CFT.ForMathlib.*` counts as ours). Not the
+    name prefix: `Rep.ofMulActionDualIso`, `HomologicalComplex.reshape`, `ChainComplex.ConnectData.*` are
+    declared in CFT modules under Mathlib namespaces, and the prefix test counted their seams as upstream
+    (a hidden one passed rule 2, a declared one needed no verdict). The prefix test survives only as the
+    fallback for JSON written before the field existed."""
+    if isinstance(f.get("needs_ours"), list):
+        return list(f["needs_ours"])
+    return [c for c in (f.get("needs") or []) if c.startswith("CFT.") or c.startswith("_private.CFT.")]
+
 def cmd_seams(seams_json, files):
     d = json.load(open(seams_json))
     conv = set(json.load(open(REPO / "dashboard/convention.json"))["constants"])
@@ -388,10 +511,10 @@ def cmd_seams(seams_json, files):
         for f in m["fails"]:
             if not f.get("captured"): continue
             res = set(f.get("needs") or []) - conv
-            ours = sorted(c for c in res if (c.startswith("CFT.") or c.startswith("_private.CFT.")))
+            ours = sorted(set(ours_needs(f)) - conv)
             if not ours: continue                                    # convention / upstream: not budgeted
             short = f["name"].split(".")[-1]
-            body = re.search(r"(theorem|lemma)\s+" + re.escape(short) + r"\b.*?:=\s*(.{0,20})", src, re.S)
+            body = re.search(r"(theorem|lemma)\s+" + decl_name_re(short) + r".*?:=\s*(.{0,20})", src, re.S)
             if body and body.group(2).strip().split("\n")[0].strip() in RFL: continue   # definitional API lemma
             if not f["declared"]:
                 if short in baseline.get(m["module"], []): continue          # inherited debt, tracked by the dashboard, not this PR's

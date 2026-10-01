@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.invariantsInclToFixed",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site",
+   "outcome": "seam removed: the consuming theorems of this task no longer need this definition unfolded (seamcheck .lake/seams2.json / .lake/seams3.json); full build green",
+   "evidence": "before: NormSnakeDeflation::invariantsInclToFixed_naturality was a hidden `ours` seam needing it (.lake/seams.json); after tagging in CFT/ProfiniteCohomology/Deflation.lean the module has hidden ours 0 (.lake/seams2.json) and the full build is green"
+  }
+ ],
+ "reason": "Transparent wrapper (identity inclusion of invariants), tagged in its pre-existing defining module CFT/ProfiniteCohomology/Deflation.lean.",
+ "task": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01",
+ "wrapper": "The identity on `A^G` read as `A^G →ₗ (A^U)^{G/U}`: a `LinearMap` structure instance with `toFun x := ⟨⟨(x : A.V), _⟩, _⟩` and `rfl` for both structure laws — a relabel of the identity, no data."
+}

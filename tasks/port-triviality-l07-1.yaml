@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-triviality-l07-1
 title: "Port 1 Triviality module(s), import level 7, slab 4: CriterionGeneral"
-status: open
+status: complete
 priority: default
 depends_on: [port-triviality-l06-1]
 summary: "Port 1 module(s) of CFT.Triviality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,13 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 7).
+  2026-10-01 (worker): ported `CFT/Triviality/CriterionGeneral.lean`; green, GATE PASS, 0 seams (2/2 theorems pass at .implicit).
+  - Retired name: `Foundations.ModelGroup Γ` -> `Shrink.{0} Γ` (retirement map row `ModelGroup`); also in two doc comments.
+  - `letI`/`haveI` in proofs -> `let`/`have` (linter.style.haveILetI, 5 warnings).
+  - The one seam (`tateTrivial_of_groupCohomology_vanishing`, needs only `MulEquiv.mapSubgroup`, upstream) removed by
+    proving the `obtain` witness equation with `rw [← Foundations.modelSubgroupOrderIso_apply, OrderIso.apply_symm_apply]`
+    instead of the bare term `modelSubgroupOrderIso.apply_symm_apply H₀`. No tags, no declared seams, no map entries.
+  Lessons:
+  - Next time a proof uses `e.apply_symm_apply` where the goal is stated with a named abbrev (`modelSubgroup H`) rather than
+    `e H`, rewrite with the definition's `_apply` rfl-lemma first: the term-mode coercion mismatch is a hidden upstream seam
+    (`MulEquiv.mapSubgroup` unfolds) that seamcheck flags even though the build is silent.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contShiftUpHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "seam removed in `mono_contShiftUpHom`",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousDimensionShift before/after (.lake/seams12.json → .lake/seams2.json): hidden `ours` 4 → 0; the 4 remaining fails need only Mathlib constants (Function.Injective/Surjective, Set.*, ShortComplex.cokernelSequence, LinearMap.intertwiningMap_of_isIntertwiningMap); `lake build CFT.ProfiniteCohomology.ContinuousDimensionShift` green, no warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom (LinearMap.intertwiningMap_of_isIntertwiningMap A.ρ (contIndRepr A) const hconst)` — the constant-map linear map packaged as a morphism, under the same local instances as `contInd`.",
+ "task": "port-profinitecohomology-l02-1",
+ "date": "2026-10-02"
+}

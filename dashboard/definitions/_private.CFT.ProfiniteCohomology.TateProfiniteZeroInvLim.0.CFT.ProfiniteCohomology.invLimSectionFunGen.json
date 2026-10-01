@@ -1,0 +1,14 @@
+{
+ "definition": "_private.CFT.ProfiniteCohomology.TateProfiniteZeroInvLim.0.CFT.ProfiniteCohomology.invLimSectionFunGen",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: the general-k sibling of `invLimSectionFun`, a composite of known maps applied to an element)",
+   "outcome": "works: the definition no longer appears in any `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams3.json CFT.ProfiniteCohomology.TateProfiniteZeroInvLim: the definition left the load-bearing set of invLimSectionFunGen_forward; lake build of the module and its dependents green"
+  }
+ ],
+ "reason": "transparent wrapper: the general-k sibling of `invLimSectionFun`, a composite of known maps applied to an element",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-01"
+}

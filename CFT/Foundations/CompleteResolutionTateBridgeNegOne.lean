@@ -7,6 +7,7 @@ Authors: CFT contributors
 -- modifiedHomologyZeroIsoCompleteStandardHomNegOne is consumed with a bound
 -- [Fintype] by CompleteResolutionTateBridgeCoindNegOne (-> ProfiniteCohomology);
 -- kept [Fintype] per operator STANDING generalization (commit 2343add70).
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import CFT.Foundations.CompleteResolutionTateBridge
 import CFT.ProfiniteCohomology.ModifiedHomologyZero
 
@@ -111,73 +112,15 @@ theorem modifiedHomologyZeroIsoTateNegOne_comp_homologyMap (B : Rep k H) :
         ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) (-1)).mapIso
             (tateComplexStandardHomIso B)).hom =
       (modifiedHomologyZeroIsoCompleteStandardHomNegOne B).hom := by
-  set F := (tateComplexStandardHomIso B).hom with hF
-  have hprev : (ComplexShape.up ℤ).prev (-1) = -2 := by simp
-  have hnext : (ComplexShape.up ℤ).next (-1) = 0 := by simp
-  set Fsc := (HomologicalComplex.shortComplexFunctor' (ModuleCat k)
-    (ComplexShape.up ℤ) (-2) (-1) 0).map F with hFsc
-  -- The induced homology map, in `homologyMap` form.
-  have hmap : ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) (-1)).mapIso
-        (tateComplexStandardHomIso B)).hom = HomologicalComplex.homologyMap F (-1) := rfl
-  rw [hmap]
-  -- Naturality of `homologyIsoSc'` (the `sq1` square of `tateNegOne_coeffMap_conj`).
-  have sq1 : HomologicalComplex.homologyMap F (-1) ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).hom
-      = ((tateComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).hom ≫
-        ShortComplex.homologyMap Fsc := by
-    exact (HomologicalComplex.homologyFunctorIso' (ModuleCat k) (ComplexShape.up ℤ) (-2) (-1) 0
-      hprev hnext).hom.naturality F
-  -- Rearranged form: `IsoSc'(tate).inv ≫ homologyMap F = homologyMap Fsc ≫ IsoSc'(homStd).inv`.
-  -- Derived from `sq1` purely in term mode (Iso cancellation), so the `rw` motive
-  -- never has to re-elaborate the `completeStandardHomComplex` shape defeq.
-  have h1 : HomologicalComplex.homologyMap F (-1)
-      = (((tateComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).hom ≫
-          ShortComplex.homologyMap Fsc) ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv :=
-    (Iso.eq_comp_inv _).2 sq1
-  have sq1' : ((tateComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv ≫
-        HomologicalComplex.homologyMap F (-1)
-      = ShortComplex.homologyMap Fsc ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv :=
-    (Iso.inv_comp_eq _).2 (h1.trans (Category.assoc _ _ _))
-  -- The short-complex-level identity feeding the presentation.
-  have hsc : (ShortComplex.homologyMapIso (tateComplexScNegOneIso B)).inv ≫
-        ShortComplex.homologyMap Fsc
-      = (ShortComplex.homologyMapIso (completeStandardHomScNegOneIso B)).inv := by
-    rw [completeStandardHomScNegOneIso]
-    simp only [ShortComplex.homologyMapIso_inv, Iso.trans_inv,
-      Iso.symm_inv, Functor.mapIso_hom, ← ShortComplex.homologyMap_comp]
-    rfl
-  -- The seam identity on the last two factors (term-mode `calc`, so the up/down
-  -- shape defeq of `completeStandardHomComplex` is handled without a fragile `rw`
-  -- motive).
-  have tail_eq :
-      (ShortComplex.homologyMapIso (tateComplexScNegOneIso B)).inv ≫
-        ((tateComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv ≫
-          HomologicalComplex.homologyMap F (-1)
-      = (ShortComplex.homologyMapIso (completeStandardHomScNegOneIso B)).inv ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv :=
-    calc (ShortComplex.homologyMapIso (tateComplexScNegOneIso B)).inv ≫
-            ((tateComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv ≫
-              HomologicalComplex.homologyMap F (-1)
-        = (ShortComplex.homologyMapIso (tateComplexScNegOneIso B)).inv ≫
-            ShortComplex.homologyMap Fsc ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv :=
-          congrArg (fun y => (ShortComplex.homologyMapIso (tateComplexScNegOneIso B)).inv ≫ y) sq1'
-      _ = ((ShortComplex.homologyMapIso (tateComplexScNegOneIso B)).inv ≫
-            ShortComplex.homologyMap Fsc) ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv :=
-          (Category.assoc _ _ _).symm
-      _ = (ShortComplex.homologyMapIso (completeStandardHomScNegOneIso B)).inv ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv :=
-          congrArg (fun y => y ≫
-            ((completeStandardHomComplex B).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv) hsc
-  -- Normalise both presentation isos to right-nested composites, then close by
-  -- `congrArg` on the shared prefix (defeq handles the `homologyIsoSc'` proofs).
+  -- The last two factors: `homologyMap` transported through `homologyIsoSc'`/`homologyMapIso`.
+  have tail := HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap (-2) (-1) 0
+    (by simp) (by simp) (tateComplexStandardHomIso B) (tateComplexScNegOneIso B)
+  rw [← completeStandardHomScNegOneIso] at tail
+  rw [Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map]
   simp only [modifiedHomologyZeroIsoTateNegOne, modifiedHomologyZeroIsoCompleteStandardHomNegOne,
     Iso.trans_hom, Iso.symm_hom]
   exact congrArg (fun x => (modifiedHomologyZeroIsoNormShortComplexH B).hom ≫
-    (normShortComplex B).moduleCatHomologyIso.inv ≫ x) tail_eq
+    (normShortComplex B).moduleCatHomologyIso.inv ≫ x) tail
 
 /-- The `k`-linear singleton evaluation `((Fin 0 → H) →₀ B) ≃ₗ[k] B`.  Since
 `Fin 0 → H` is a singleton (`Fin 0` is empty), a finitely-supported function on
@@ -225,6 +168,7 @@ lemma standardHomEvalNegOneEquiv_symm_apply (B : Rep k H) (b : B) :
 isomorphism, where `X₋₁ = (completeStandardComplex k H).X (-1)`.  The degree-`(-1)`
 analog of `standardHomEvalZeroIso`. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`(-1)` evaluation iso
+@[implicit_reducible]
 noncomputable def standardHomEvalNegOneIso (B : Rep k H) :
     ((linearYoneda k (Rep k H)).obj B).obj
         (Opposite.op ((completeStandardComplex k H).X (-1))) ≅ ModuleCat.of k B.V :=

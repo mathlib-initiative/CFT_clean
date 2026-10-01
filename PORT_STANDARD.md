@@ -151,10 +151,21 @@ of the following holds. Rules 1–6 are machine-checked in the merge worktree; 7
    `difficult` list and its trend; it *is* the roadmap of construction problems to fix later.
 4. **`upstream` seams** are unlimited but must be annotated `cause: upstream` with the Mathlib
    declaration named; a slab adding > 20 gets an attention flag (roadmap check), not a block.
-5. **Zeros that cannot be laundered:** new `sorry` (licensed list frozen at 6), new `axiom`,
+5. **Zeros that cannot be laundered:** new bare or `cited` `sorry` (`admit`, `stop` and `sorryAx` are bare `sorry`, whatever comment follows; licensed list frozen at 6 against the merge base — an entry may only be removed, by `python3 scripts/sorry_check.py --discharge <Module> <tag>`, once its sorry is really gone, and a `cited` → `proof:` retag is not a discharge; a substantive proof may be deferred as `sorry -- proof: <task-id>` with the follow-up task filed in the same contribution — absent at the merge base, kept `open`, naming the module in its title/summary/description, never a slab finalize — tracked by `scripts/sorry_check.py`, never counted as licensed, and never allowed into a slab PR: every slab finalize blocks until `--tracked-json` prints `[]`; the bump's `BUMP:` form is retired; Edison's decision of 2026-09-30, ff-core's convention), new `axiom`,
    linter warnings in changed files (`CFT_clean` sits at 2), statement changes — new files vs the `cft` source, files that already
    existed here vs the merge base — modulo the alias-retirement map (`scripts/sigdiff.sh`-style check), `erw` where `rw` works
    (`dashboard/tools/sweep_erw.py` decides).
+   **Reshaped subsystem (Edison's ruling, 2026-09-30).** Mathlib #41144 absorbed and restructured cft's
+   continuous cohomology (`Action (TopModuleCat k) G` → `TopRep k G`, functor-level → object-level
+   `continuousCohomology`). The modules listed in `tasks/sources/reshaped_modules.json` follow Mathlib's
+   API: their statement specification is `port-source` modulo the correspondence table of
+   `tasks/sources/CONTCOHOM_TOPREP.md` §2, with declaration names, hypotheses and mathematical content
+   preserved and nothing weakened beyond what the table forces. Material that duplicates what Mathlib
+   now provides is deleted, not re-added, and every dropped declaration is recorded under the module's
+   `dropped` entry with its reason. The gate prints each reshaped statement for the reviewer instead of
+   failing, fails on an unrecorded disappearance, refuses the retired `ContinuousCohomologyBasic`, and
+   fails a new `CFT/` module with no `port-source` counterpart unless it lives under `CFT/ForMathlib/`
+   or is recorded under `new_modules` — rule 5 cannot be dodged by renaming a module.
 6. **The ledger only shrinks by removal.** A seam leaves the ledger when the checker no longer
    finds it; an annotation may never be deleted while the checker still finds the seam.
 7. **Long proofs** (reviewer; decided thresholds **40 / 100 / 200**): every tactic proof > 40 lines

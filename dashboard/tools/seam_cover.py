@@ -19,13 +19,16 @@ fails = [(m["module"], f) for m in d["modules"] for f in m["fails"] if f.get("ca
 hidden = [(m, f) for m, f in fails if not f["declared"]]
 def residual(f):  # what remains after accepting Mathlib conventions
     return set(f["needs"]) - conv
+def ours_set(f):  # `ours` by declaring module (seamcheck's `needs_ours`); name prefix only for old JSON
+    if isinstance(f.get("needs_ours"), list): return set(f["needs_ours"])
+    return {c for c in f["needs"] if c.startswith("CFT.") or c.startswith("_private.CFT.")}
 cats = Counter()
 tagable = []   # residual consists only of CFT defs
 for m, f in hidden:
     r = residual(f)
     if not r: cats["convention"] += 1
-    elif all((c.startswith("CFT.") or c.startswith("_private.CFT.")) for c in r): cats["ours-only"] += 1; tagable.append((m, f, r))
-    elif any((c.startswith("CFT.") or c.startswith("_private.CFT.")) for c in r): cats["ours+upstream"] += 1
+    elif r <= ours_set(f): cats["ours-only"] += 1; tagable.append((m, f, r))
+    elif r & ours_set(f): cats["ours+upstream"] += 1
     else: cats["upstream-only"] += 1
 print(f"[{a.name}] hidden captured failures {len(hidden)}: {dict(cats)}")
 print(f"  → tagging CFT definitions alone can make {cats['ours-only']} theorems Mathlib-grade; {cats['ours+upstream']} also need an upstream change")
@@ -45,5 +48,5 @@ for k, fixed, name, gain in curve[:25]:
     print(f"    {k:3}  {fixed:4}  +{gain:3}  {name}")
 if len(curve) > 25: print(f"    … {len(curve)} defs in total for all {len(tagable)}")
 # also: ours-only among DECLARED (flag could be removed by tagging)
-decl_tag = sum(1 for m, f in fails if f["declared"] and residual(f) and all((c.startswith("CFT.") or c.startswith("_private.CFT.")) for c in residual(f)))
+decl_tag = sum(1 for m, f in fails if f["declared"] and residual(f) and residual(f) <= ours_set(f))
 print(f"  declared failures whose residual is ours-only (marker removable by tagging): {decl_tag}")

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.residualRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] residualRep` right after the definition (TateLESDefs.lean; post hoc, header unchanged)",
+   "outcome": "works: `residualRep_ρ_coe` (whose statement only elaborated by unfolding it) passes the strict check",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json <the six l07-1 modules> -> TateLESDefs fail 0"
+  }
+ ],
+ "reason": "transparent wrapper: `Rep.subrepresentation (Rep.quotientToInvariants A U) (F.sub U) _`",
+ "task": "port-classformations-l07-1",
+ "date": "2026-10-02"
+}

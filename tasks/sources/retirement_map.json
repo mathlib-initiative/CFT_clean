@@ -1001,6 +1001,13 @@
   "techdebt": "cft's own functor `_root_.continuousCohomology (R G) (n) : Action (TopModuleCat R) G ⥤ TopModuleCat R` (port-source `CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean`) is retired here in favour of upstream Mathlib's value-level abbrev `continuousCohomology (n : ℕ) (A : TopRep k G) : TopModuleCat k` (`Mathlib/RepresentationTheory/Homological/ContCohomology/Basic.lean`, moved upstream by #41144 - TechDebt.md Part I §B 'a missing import file may be a move'; §C12 notes Mathlib keeps `continuousCohomology` as an `abbrev`). This repository's already-ported `CFT/ProfiniteCohomology/{Inflation,FiniteLayerCocone}.lean` already speak the Mathlib spelling, so `(continuousCohomology k H n).obj X` becomes `continuousCohomology n X` with no other change to the statement. Added by task port-triviality-l01-1."
  },
  {
+  "removed": "(continuousCohomology k G n).obj",
+  "files": 1,
+  "sites": 1,
+  "replacement": "continuousCohomology n",
+  "techdebt": "Same retirement as the `(continuousCohomology k H n).obj` row above (the map substitutes on spelling, and port-source's `CFT/ProfiniteCohomology/FiniteDiscreteComparison.lean` names the group `G`): cft's functor `_root_.continuousCohomology (R G) (n) : Action (TopModuleCat R) G ⥤ TopModuleCat R` is retired in favour of Mathlib's value-level abbrev `continuousCohomology (n : ℕ) (A : TopRep k G)` (Mathlib #41144; TechDebt.md Part I §B 'a missing import file may be a move', §C12). `(continuousCohomology k G n).obj X` becomes `continuousCohomology n X`, no other change. Site: `isZero_continuousCohomology_discreteModel_iff`. Added by task port-profinitecohomology-l03-1."
+ },
+ {
   "removed": "Foundations.infResH1",
   "files": 1,
   "sites": 1,
@@ -1029,6 +1036,13 @@
   "techdebt": "TechDebt.md Part III §C4 (alias sweep 2026-08-18): `tateδ` → `TateCohomology.δ`, 109 code + 102 doc sites; CFT_clean no longer defines the alias."
  },
  {
+  "removed": "CFT.Foundations.tateδ",
+  "files": 1,
+  "sites": 2,
+  "replacement": "TateCohomology.δ",
+  "techdebt": "TechDebt.md Part III §C4 (alias sweep 2026-08-18): `tateδ` → `TateCohomology.δ`, the same retirement as the bare `tateδ` row above; fully-qualified spelling, because the map's word-boundary substitution does not fire after a dot (precedent: the `CFT.Foundations.cohomology` row). The alias was the thin `noncomputable abbrev tateδ {S} (hS : S.ShortExact) (n : ℤ) := TateCohomology.δ hS n` (`git log -S'abbrev tateδ' --oneline`, commit `79319596f`): same term, no statement change. Added by task port-profinitecohomology-l04-2 for CFT/ProfiniteCohomology/TateDeltaNegOneSeam.lean (`tateδNegOne_seam`)."
+ },
+ {
   "removed": "CFT.Foundations.tateCohomologyFunctor",
   "files": 2,
   "sites": 3,
@@ -1041,5 +1055,19 @@
   "sites": 4,
   "replacement": "tateCohomology",
   "techdebt": "TechDebt.md Part III §C4 alias table: `tateCohomology` shadowed Mathlib's identical name (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140); deleting the CFT alias repointed every *bare* use, and the fully qualified sites simply lose the `CFT.Foundations.` prefix. The existing `Foundations.tateCohomology` row cannot cover them: sigdiff's rewrite has a `(?<![\\w.])` lookbehind, so it never matches inside `CFT.Foundations.tateCohomology` — exactly the sibling situation of the `CFT.Foundations.tateCohomologyFunctor` row above. Added by task port-triviality-l02-1 for the 4 statement sites in CFT/Triviality/PElementary.lean."
+ },
+ {
+  "removed": "CFT.Foundations.les_δ",
+  "files": 1,
+  "sites": 5,
+  "replacement": "groupCohomology.δ",
+  "techdebt": "TechDebt.md Part III §C4 alias table (row `les_δ` → `groupCohomology.δ`, 235 sites): port-source's `CFT/Foundations/LongExactSequence.lean` declared `noncomputable abbrev les_δ (i j : ℕ) (hij : i + 1 = j) := groupCohomology.δ hX i j hij`, a thin re-export deleted by the 2026-08-18 sweep (commit 79319596f). Same term, no statement change. Fully-qualified spelling because sigdiff's `(?<![\\w.])` lookbehind never matches after a dot. Added by task port-profinitecohomology-l02-1 for the statement sites in CFT/ProfiniteCohomology/ContinuousInfResDimShiftSES.lean (`layerInfResSESbGApp_eq`, `layerInfResSESbGApp_naturality_δ`)."
+ },
+ {
+  "removed": "Foundations.tateCohomologyFunctor",
+  "files": 1,
+  "sites": 4,
+  "replacement": "tateCohomologyFunctor",
+  "techdebt": "TechDebt.md Part III §C4 alias table (line ~2115): `tateCohomology`/`tateCohomologyFunctor` shadowed identical Mathlib names (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean) — deleting the CFT aliases repointed every *bare* use, leaving only the qualified sites, which lose their prefix. §7.9: partially qualified references (`Foundations.X`) resolve through the `CFT.` prefix and need their own map key, exactly like the existing `Foundations.tateCohomology` and `Foundations.infResH1` rows. Added by task port-profinitecohomology-l02-4 for CFT/ProfiniteCohomology/NormSnakeInputHomNegOne.lean (4 sites; the bare Mathlib name elaborates there, verified by `lake build`)."
  }
 ]

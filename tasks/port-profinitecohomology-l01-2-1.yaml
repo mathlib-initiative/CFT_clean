@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l01-2-1
 title: "Rebase the three ContinuousCohomology modules of port-profinitecohomology-l01-2 onto Mathlib's upstreamed ContCohomology API"
-status: open
+status: complete
 priority: high
 depends_on: [port-ruling-contcohom-toprep]
 summary: >
@@ -227,3 +227,77 @@ notes: |
   draft into `CFT/ProfiniteCohomology/ContinuousCohomologyTransport.lean`, add its allowlist entry,
   run the gate — then port `DiscreteContinuousComparison` the same way.
 
+  ## Session 5 (2026-09-30, worktree_000067) — COMPLETE: both modules landed, GATE PASS
+
+  The ruling (option (b)) had landed (74a02fb20). Done:
+  * `CFT/ProfiniteCohomology/ContinuousCohomologyTransport.lean` = the session-4 draft, header
+    rewritten (no proof change). 0 warnings; seamcheck: hidden ours 0; 2 hidden non-ours seams:
+    `…Pull_naturality` (convention) and `…Pull_square` (upstream: `ContinuousMonoidHom.toContinuousMonoidHom`,
+    annotated `…ContinuousCohomologyTransport::upstream::continuousCohomologyHomogeneousCochainsPull_square`).
+    The 8 dropped declarations were already recorded in reshaped_modules.json.
+  * `CFT/ProfiniteCohomology/DiscreteContinuousComparison.lean` rebased: `(MultiInd.functor k H n).obj X`
+    → `TopRep.resolutionX X n`, `(homogeneousCochains k H).obj X` → `TopRep.homogeneousCochains X`,
+    `(continuousCohomology k H i).obj X` → `continuousCohomology i X`, `MultiInd.d` → `TopRep.d`
+    (`d_zero`, `hom_d_succ`), `Iobj_ρ_apply` → `ContRepresentation.coind₁_apply_apply`,
+    `forget₂_homogeneousCochains_d_val` is now Mathlib's `homogeneousCochains.d_apply`. No declaration
+    dropped. Both port-source `set_option backward.isDefEq.respectTransparency false in` markers and the
+    `erw` are gone. `omit [DiscreteTopology k|H] in` added on 5 lemmas whose instance was unused (linter;
+    strengthens, no hypothesis added).
+  * Seams: `CFT.ProfiniteCohomology.discreteModel` tagged `@[implicit_reducible]` in TopologicalModels
+    (transparent wrapper: `TopRep.of` of `g ↦ A.ρ g` on `A`'s own carrier) + API lemma
+    `discreteModel_ρ_apply`; API lemmas `multiIndDiscreteModuleEquiv_zero_apply`, `mem_homogeneousInvariants`,
+    `homogeneousInvariantsInhomogeneousEquiv_apply`, `homogeneousCochainsDiscreteModelEquiv_apply`/
+    `_eq_partialProd`. Verdicts in dashboard/definitions/CFT.ProfiniteCohomology.{discreteModel,
+    multiIndDiscreteModuleEquiv, homogeneousInvariants, homogeneousCochainsDiscreteModelEquiv,
+    homogeneousInvariantsInhomogeneousEquiv}.json. Result: hidden ours 0, declared 0.
+    Trap: `simp only [rfl-lemma]` re-hides the unfolding (dsimp step, no proof term) — use `rw`, and a
+    function-level rfl lemma (`_eq_partialProd`) + `beta_reduce` to rewrite under binders.
+  * Long proofs: the 70-line commutation proof inside `homogeneousCochainsDiscreteModelComplexIso` was
+    extracted as the theorem `homogeneousCochainsDiscreteModelEquiv_comm` (~20 lines) plus
+    `homogeneousInvariants_partialProd_succAbove_zero`; `multiIndDiscreteModuleEquiv_d_app` (55 lines)
+    shrunk to ~30 by extracting `resolution_d_zero_apply`, `resolution_d_succ_apply`,
+    `multiIndDiscreteModuleEquiv_succ_succAbove`. Nothing > 40 lines remains.
+
+  ## Session 6 (review round 1 fixes, worktree_000067)
+
+  * `tasks/sources/reshaped_modules.json`: the `dropped` record of
+    `continuousCohomologyHomogeneousCochainsPull_hom_app` now names its replacement (the rfl lemma
+    `continuousCohomologyHomogeneousCochainsPull_hom`) and the port-source consumers that must
+    rewrite with it (TransportFinite:95, MixedTargetCocone:639,1125, MixedTargetColimitIso:208,524).
+    The other six "no consumer" records of the module were re-checked with `git grep -lw <name>
+    port-source -- CFT`: honest.
+  * New factorisation lemmas in ContinuousCohomologyTransport for the port-source consumers that
+    unfolded `continuousCohomologyTransport` as `mapIso e ≪≫ ResNatIso.app B` (TransportFinite:114,
+    TransportInf:123,130, ContinuousInfResUSideConjDelta:181, MixedTargetColimitIso:473):
+    `continuousCohomologyCochainsTransport_hom` (cochains: `cochainsMap id e.hom ≫ Pull.hom`) and
+    `continuousCohomologyTransport_hom` (cohomology: `ContinuousCohomology.map id e.hom n ≫
+    (continuousCohomologyResNatIso φ n B).hom`). Those tasks should `rw` with them instead of
+    unfolding. seamcheck: both hidden but need only convention constants (`ContinuousMonoidHom.id/comp`,
+    `HomologicalComplex.homologyFunctor`) — the `res (id) A = A` cast is in the statement shape forced
+    by upstream `cochainsMap`; hidden ours 0.
+  * Review item 3 (the `have h := congrArg … e.hom_inv_id; exact h` in
+    `continuousCohomologyCochainsTransport`) was tried and is left as is: `exact congrArg (…)
+    e.hom_inv_id` fails with "Application type mismatch: e.hom_inv_id has type e.hom ≫ e.inv = 𝟙 A
+    but is expected to have type { hom' := { toContinuousLinearMap := e.inv.hom'… ∘SL … } } = …"
+    (the elaborator unifies against the `ext`-unfolded goal and cannot see the composite), and
+    `simp [continuousCohomologyResRoundTrip]` after `ext` leaves `ofHom (restrict φ (… .comp
+    (restrict φ.symm e.hom.hom))) ≫ e.inv` on the `res (φ.symm ∘ φ) A` carrier, unsolved. The seam
+    needs only convention constants (reviewer's seamprobe), so it is not our debt.
+
+  Lessons:
+  - Next time, rewrite with an rfl API lemma via `rw`, not `simp only [rfl-lemma]`: simp turns it
+    into a dsimp step with no proof term and the unfolding is hidden again; to rewrite under a
+    binder state a function-level rfl lemma (`homogeneousCochainsDiscreteModelEquiv_eq_partialProd`)
+    and `beta_reduce` after the `rw`.
+  - Watch for `rw [← cochainsMap_comp]` not firing when one group hom is `ContinuousMonoidHom.id`
+    (`res id X` vs `X` is only defeq, the motive is ill-typed at implicit transparency): take the
+    instance as a `have h := cochainsMap_comp … (X := …)` with `X` explicit and `rw [← h]`.
+  - For a `TopRep`-valued wrapper (`discreteModel`), the seam is the carrier identification
+    `(discreteModel A).V = A`, not the action: an action API lemma (`discreteModel_ρ_apply`) does not
+    clear it, the `@[implicit_reducible]` tag does.
+  - When a reshaped definition changes its factorisation (here `continuousCohomologyTransport` no
+    longer goes through `mapIso e ≪≫ ResNatIso.app B`), land the factorisation lemma with it and
+    list the port-source consumers (`git grep -n '<name>' port-source -- CFT`) in the dropped/notes
+    record, so the consumer tasks rewrite instead of unfolding.
+  - Before trusting a "no consumer" `dropped` record, run `git grep -lw <name> port-source -- CFT`;
+    ruling-time records were written in bulk and one was wrong.

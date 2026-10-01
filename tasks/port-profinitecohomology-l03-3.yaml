@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l03-3
 title: "Port 3 ProfiniteCohomology module(s), import level 3, slab 3: TateNegOneCounitConj, TateNegOneShapiroConj, TateNormSnakeInputHom"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l02-4, port-profinitecohomology-l02-5]
 summary: "Port 3 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,29 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).
+  2026-10-02 (worker, session 1): all three modules ported, full build green, GATE PASS.
+  - Retired names: none met.
+  - TateNormSnakeInputHom: `hbridge` in `tateComplex_homologyπ_zero_eq` re-spelled as
+    `Submodule.Quotient.equiv _ _ …`, matching this repo's `tateCohomologyZeroIso` (whose ker is now
+    `ker (d₀₁ A).hom`, not `ker (normShortComplexZero A).g.hom`); the three `erw [PreservesCokernel.π_iso_hom]`
+    became `change ShortComplex.πᵢ.map (cokernel.π (normVert T)) ≫ … ; rw [PreservesCokernel.π_iso_hom]; rfl`
+    (the old `rw [← ShortComplex.πᵢ_map]` left a term that is ill-typed at `.implicit`, which is why only `erw`
+    matched). `show` → `change` (linter). File-level `Fintype.ofFinite` replaced by a private named local instance.
+  - TateNegOneShapiroConj: same local-instance replacement; `letI` → `let`; the generic Iso-cancellation `key`
+    extracted as `private lemma iso_conj_cancel_aux` (long-proof rule).
+  - TateNegOneCounitConj: file-level `open scoped Classical` (+ openClassical linter option) removed outright —
+    unused, the section already binds `[DecidableEq G]`.
+  - Declared seams (all markers proven load-bearing by deletion + rebuild): CounitConj
+    `cosetSumModHomZero_eq_homologyIsoOp_hom_conj` (`.types`, construction; needs
+    `CompleteResolution.homologyIsoOp`/`homotopyEquiv`, both already `difficult`); SnakeInputHom
+    `tateComplex_homologyπ_zero_eq`, `tateNormSnake_comm₂₃_seam` (upstream). Annotated in dashboard/annotations.json.
+  - No definitions tagged, no verdict files written (no new `ours` definition met), no map entries.
+  Lessons:
+  - Next time, watch for theorem names containing `_eq_`: `seamcheck.py`'s `internalName` filter skips them as
+    internal (e.g. `cosetSumModHomZero_eq_homologyIsoOp_hom_conj`), so the gate never checks them; measure with a
+    copy of the tool without `"_eq_"` in that list (`sed 's/"_eq_", //' dashboard/tools/seamcheck.py > .lake/sc.py`).
+  - Next time, `attribute [local instance] Fintype.ofFinite` → named local instance needs a module-unique name and
+    `private`: `instFintypeOfFiniteLocal` is already a global name (TateNormSnakeMorphism) and a second
+    declaration errors "has already been declared" even when marked private.
+  - Next time an `erw [F.map … ≫ PreservesCokernel.iso …]` follows `rw [← ShortComplex.π₁_map]`, `change` the goal
+    straight into the `πᵢ.map` form instead: then plain `rw` matches (the rewritten term was ill-typed at `.implicit`).

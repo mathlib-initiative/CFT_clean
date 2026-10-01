@@ -1,0 +1,36 @@
+{
+ "definition": "CFT.Foundations.tateRes",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateRes` at the definition site (CFT/Foundations/TateChangeOfGroup.lean), post hoc so the header stays byte-identical to `port-source`",
+   "outcome": "WORKS: the consumers no longer unfold it",
+   "evidence": "`lake build` (full, 3713 jobs) green with the tag (.lake/worker-build.log). seamcheck of CFT.Foundations.TateChangeOfGroup before the tags (.lake/tcg-seams0.json) listed this definition in the load-bearing set of tateRes_naturality, tateRes_comp_tateδ (declared); after the tags (.lake/tcg-seams1.json) none of those theorems has any `CFT.*` entry in `needs` (hidden_needs_ours 9 → 3, the remaining 3 being tateShiftUp/DownStepIso — fixed by API lemmas in the same task — and the uncaptured `tateδ_comp_tateCor`)."
+  },
+  {
+   "fix": "tag it from the consuming module (`attribute [implicit_reducible] CFT.Foundations.tateRes` in CFT/ProfiniteCohomology/TateCohomologyZeroRes.lean)",
+   "outcome": "not possible in Lean: a reducibility attribute cannot be set globally outside the defining module, and the `local` form is a file-level attribute (gate rule 1) that does not reach the environment seamcheck re-checks",
+   "evidence": "recorded for the same module by task port-profinitecohomology-l01-6 (dashboard/definitions/CFT.Foundations.restrictedTateComplex.json, first `tried` entry: `failed to set reducibility status, ... has not been defined in this file`)"
+  },
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.tateRes` at the definition site in CFT/Foundations/TateChangeOfGroup.lean (`HomologicalComplex.homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom` — a composite of a functor image with a known iso.)",
+   "outcome": "not landed here, and it would not clear this task's seam on its own: the load-bearing set of CFT.ProfiniteCohomology.TateCohomologyZeroRes::tateZeroπ_comp_tateRes was {restrictedTateComplex, restrictedTateComplexHomologyIso, restrictedRes, tateRes}. After merging port/cft (2026-10-01), `restrictedTateComplex` is tagged (by port-foundations-tag-pass-2-1, now complete) and has left `needs`. `restrictedTateComplexHomologyIso` stays `deferred` to the open task port-profinitecohomology-l01-6-1, which owns the remaining tags of this defining module. Tagging `restrictedRes`/`tateRes` alone would leave the marker in place, so the three remaining tags belong in one pass. That pass is port-profinitecohomology-l01-6-1; its notes were extended with these two definitions and no twin task was filed. The defining module also still carries file-level `attribute [local instance] Fintype.ofFinite` lines, so any tag there needs the rule-1 cleanup first.",
+   "evidence": "grep: CFT/Foundations/TateChangeOfGroup.lean:98 `attribute [local instance] Fintype.ofFinite`, :572 `attribute [local instance 10000] Fintype.ofFinite`, :125 `attribute [implicit_reducible] restrictedTateComplex`; seam `needs` after the merge: .lake/rev-seams.json (tateZeroπ_comp_tateRes: restrictedRes, restrictedTateComplexHomologyIso, tateRes); companion verdict dashboard/definitions/CFT.Foundations.restrictedTateComplexHomologyIso.json (verdict `deferred`, task port-profinitecohomology-l01-6-1)"
+  },
+  {
+   "fix": "API lemma in the consumer instead of unfolding (a degree-0 `tateRes` identity stated on the `tateZeroπ` presentation)",
+   "outcome": "rejected on inspection: such a lemma would have to live next to the definition (same landed Foundations module) and would still need the two `deferred` definitions unfolded at its own proof, i.e. the same seam one step up; the theorem `tateZeroπ_comp_tateRes` IS that API lemma for downstream users",
+   "evidence": "the proof of tateZeroπ_comp_tateRes (CFT/ProfiniteCohomology/TateCohomologyZeroRes.lean, marker `set_option backward.isDefEq.respectTransparency false in`) already reduces the statement to `tateZeroπ_comp_tateCohomologyFunctor_map` + `tateZeroπ_comp_tateCohomologyCoindIso`; what remains is exactly the definitional identification of `tateRes A H 0` with `homologyMap (restrictedRes A H) 0 ≫ (restrictedTateComplexHomologyIso A H 0).hom`"
+  },
+  {
+   "fix": "`attribute [implicit_reducible] tateRes` at the definition site in CFT/Foundations/TateChangeOfGroup.lean (revision 3 of port-profinitecohomology-l02-4, after merging port/cft: port-profinitecohomology-l01-6-1 closed having tagged `restrictedTateComplexHomologyIso` but not this definition, so the deferral had no owner). Landed together with the companion tag on `restrictedRes`.",
+   "outcome": "WORKS: with both tags, the `set_option backward.isDefEq.respectTransparency false in` marker on CFT.ProfiniteCohomology.TateCohomologyZeroRes::tateZeroπ_comp_tateRes was deleted and the module builds; seamcheck lists no CFT.* constant in that theorem's `needs` any more (only Mathlib's tateComplexFunctor / tateCohomologyFunctor / homologyFunctor / Adjunction.mk' / Rep.resCoindHomEquiv), `hidden_needs_ours` = 0. The annotation entry for that marker was removed. The rule-1 concern recorded above does not apply: rule 1 judges pre-existing files only on added file-level lines.",
+   "evidence": "`lake build CFT.ProfiniteCohomology.TateCohomologyZeroRes` green without the marker (.lake/zr.log); `python3 dashboard/tools/seamcheck.py --repo . --out .lake/zr-seams.json CFT.ProfiniteCohomology.TateCohomologyZeroRes`: checked 3, fail 1 (hidden, upstream-only), hidden_needs_ours 0; full `lake build` + `bash scripts/port-gate.sh` green."
+  }
+ ],
+ "reason": "Transparent wrapper: `homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`: `homologyMap` of one named chain map followed by one named iso; mirror of the tagged `tateCor`. Tagged `implicit_reducible` at the definition site in CFT/Foundations/TateChangeOfGroup.lean (tag landed by port-profinitecohomology-l02-4).",
+ "wrapper": "`homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom`: `homologyMap` of one named chain map followed by one named iso; mirror of the tagged `tateCor`.",
+ "task": "port-profinitecohomology-l01-6-1-1, port-profinitecohomology-l02-4",
+ "filed_by": "port-profinitecohomology-l02-4",
+ "date": "2026-10-01"
+}

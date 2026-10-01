@@ -96,6 +96,10 @@ coaugmentation `μ = ε^* : k ⟶ Hom_k(X₀, k)`, the `k`-linear transpose of t
 augmentation, sending `1 ↦ ε`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
+-- PORT (PORT_STANDARD.md rule 3): `@[implicit_reducible]` — transparent wrapper,
+-- the composite `(ε ▷ k) ≫ λ_` of two known maps (task port-slab-02-fix-3;
+-- verdict: dashboard/definitions/CFT.Foundations.completeSeamTensor.json).
+@[implicit_reducible]
 noncomputable def completeSeamTensor :
     (Rep.standardComplex k H).X 0 ⊗ Rep.trivial k H k ⟶ Rep.trivial k H k :=
   (completeAugmentation k H ▷ Rep.trivial k H k) ≫
@@ -108,6 +112,10 @@ genuine coaugmentation of the (negative half of the) complete standard
 resolution `... → X₁ → X₀ →ᵉ k →ᵉ* X₀^* → X₁^* → ...`.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
+-- PORT (PORT_STANDARD.md rule 3): `@[implicit_reducible]` — transparent wrapper,
+-- `MonoidalClosed.curry` of the known map `completeSeamTensor` (task port-slab-02-fix-3;
+-- verdict: dashboard/definitions/CFT.Foundations.completeCoseam.json).
+@[implicit_reducible]
 noncomputable def completeCoseam :
     Rep.trivial k H k ⟶ (ihom ((Rep.standardComplex k H).X 0)).obj (Rep.trivial k H k) :=
   MonoidalClosed.curry (completeSeamTensor k H)
@@ -116,6 +124,10 @@ noncomputable def completeCoseam :
 the negative (dual) cochain part of the complete standard resolution.
 
 blueprint.tex `foundations:tate-def` (Def. 1.11). -/
+-- PORT (PORT_STANDARD.md rule 3): `@[implicit_reducible]` — transparent wrapper,
+-- the composite `ε ≫ μ` of two known maps (task port-slab-02-fix-3;
+-- verdict: dashboard/definitions/CFT.Foundations.completeSeam.json).
+@[implicit_reducible]
 noncomputable def completeSeam :
     (Rep.standardComplex k H).X 0 ⟶ (dualStandardComplex k H).X 0 :=
   completeAugmentation k H ≫ completeCoseam k H
@@ -223,5 +235,9 @@ noncomputable def completeStandardComplexConnectData :
   d₀ := completeSeam k H
   comp_d₀ := standardComplex_d_comp_completeSeam k H
   d₀_comp := completeSeam_comp_dual_d k H
+
+-- Transparent wrapper (a `ChainComplex.ConnectData` literal of the known seam `completeSeam`
+-- and its two vanishing proofs), so `completeStandardComplex` unfolds to known data.
+attribute [implicit_reducible] completeStandardComplexConnectData
 
 end CFT.Foundations

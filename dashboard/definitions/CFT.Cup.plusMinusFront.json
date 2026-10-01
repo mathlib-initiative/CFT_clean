@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.plusMinusFront",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper) in CFT/Cup/DiagonalChainPlusMinus.lean",
+   "outcome": "seams on this definition cleared; all CFT.Cup dependents and the full `lake build` green",
+   "evidence": "python3 dashboard/tools/seamcheck.py on CFT.Cup.{Cochain,DiagonalChainPlusMinus,DiagonalMinusPlusBoundary,DiagonalMixedRHS,DiagonalComposite}: before tagging CFT.Cup.phiPlusMinus_hom_termIso_inv_single failed hidden with needs containing CFT.Cup.plusMinusFront and CFT.Cup.plusMinusBack; after tagging its needs contain no CFT.* constant (.lake/seams.json → .lake/seams3.json: hidden_needs_ours 17 → 0)"
+  }
+ ],
+ "reason": "Load-bearing for the listed theorems; the definition is a explicit tuple formula `fun i => Fin.append σ τ (finCongr _ i)`, so tagging (not an API lemma) is the fix at the definition.",
+ "wrapper": "explicit tuple formula `fun i => Fin.append σ τ (finCongr _ i)`",
+ "task": "port-cup-l07-1",
+ "date": "2026-09-30"
+}

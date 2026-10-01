@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.linearYonedaCupHomology",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "characterization lemma `linearYonedaCupHomology_homologyπ_tmul` is the interface; every consumer uses it. Tried rewriting its proof with `rw [linearYonedaCupHomology, ModuleCat.hom_ofHom, …]` instead of `unfold` + `erw`",
+   "outcome": "`rw [ModuleCat.hom_ofHom]` fails after `rw [linearYonedaCupHomology]` (motive/carrier mismatch); with `unfold` it works but `LinearMap.quotKerEquivOfSurjective_symm_apply` and the last `LinearMap.comp_apply` still need `erw`. The lemma is declared (marker + annotation)",
+   "evidence": "lake build CFT.Cup.CochainDescent: `error: Tactic rewrite failed: Did not find an occurrence of the pattern ModuleCat.Hom.hom (ModuleCat.ofHom ?f)`; sweep_erw.py run --files CFT/Cup/CochainDescent.lean keeps those two rewrites as erw"
+  }
+ ],
+ "reason": "A quotient lift (`Submodule.liftQ` through `quotKerEquivOfSurjective`) built in tactic mode — not a wrapper. The descent lemma is its API and is the only place that unfolds it; the residual seam is Mathlib's monoidal-`ModuleCat` tensor carrier vs `TensorProduct`.",
+ "task": "port-cup-l08-1",
+ "date": "2026-09-30"
+}

@@ -1,0 +1,114 @@
+schema_version: '1'
+id: sorry-pontryagin-separation
+title: 'Fill or memo the MAJOR licensed sorry in CFT.ClassFormations.PontryaginSeparation: a continuous character
+  separating a closed subgroup of a compact abelian group'
+status: complete
+priority: default
+depends_on: []
+summary: 'CFT/ClassFormations/PontryaginSeparation.lean, theorem `exists_character_separating_closed_subgroup` (line
+  ~55; `sorry -- MAJOR GAP: Pontryagin faithfulness / Peter-Weyl for compact abelian groups`). The hardest of the
+  four: Pontryagin duality''s faithfulness (characters of a compact abelian group separate points from closed subgroups).
+  Expected outcome after the two-session budget: a precise memo of what Mathlib lacks, unless Mathlib has gained
+  Peter–Weyl / character separation since 2026-09.'
+description: |
+  Fill, or write the memo for, `exists_character_separating_closed_subgroup` in
+  `CFT/ClassFormations/PontryaginSeparation.lean` (the `sorry -- MAJOR GAP: Pontryagin faithfulness / Peter-Weyl for compact
+  abelian groups` near line 63).
+
+  Mathematics, in the Lean statement's own names: `H` a compact Hausdorff abelian topological group (`[AddCommGroup H]
+  [TopologicalSpace H] [IsTopologicalAddGroup H] [CompactSpace H] [T2Space H]`), `K : AddSubgroup H` closed
+  (`hK : IsClosed (K : Set H)`) and `x ∉ K` (`hx`); wanted a continuous character
+  `χ : ContinuousMonoidHom (Multiplicative H) Circle` with `χ (Multiplicative.ofAdd k) = 1` for every `k ∈ K` and
+  `χ (Multiplicative.ofAdd x) ≠ 1`. Equivalent to the faithfulness of Pontryagin duality for compact
+  abelian groups; the standard proofs go through Peter–Weyl (compact groups have enough finite-dimensional unitary
+  representations; for abelian groups these are characters) or through Haar measure and the Gelfand–Raikov theorem.
+  Consumers: nothing on `port/cft` imports this module yet. The only consumer anywhere is
+  `divisible_of_connected_compact_t2` in port-source `CFT/ClassFormations/LayerTateCompact.lean` (line ~92; slab 7,
+  chunk `port-classformations-l13-2`; `git show port-source:CFT/ClassFormations/LayerTateCompact.lean`). It applies
+  the theorem to a CONNECTED compact Hausdorff abelian group `H` with `K` the range of `n • ·`, then uses
+  connectedness to make the character constant. So the compact-case statement is the one that matters. A profinite
+  special case (`G/H` profinite, finite abelian quotient, `AddChar`/`ZMod` duality) is elementary but cannot serve
+  that consumer — a connected profinite group is trivial — so do not spend a session on it. The sibling licensed
+  sorry `sorry-compact-bounded-exponent` (divisibility of connected compact abelian groups) is the same mathematics;
+  the memo should say what would discharge both. Expected outcome is the memo unless the survey finds Peter–Weyl or
+  Pontryagin faithfulness (character separation for compact abelian groups) in Mathlib.
+
+  Where to look first (Mathlib 8de4fb72): `Mathlib/Topology/Algebra/PontryaginDual.lean`, `Mathlib/Analysis/Fourier/
+  *` (Fourier on compact groups), `Mathlib/RepresentationTheory/*` (Peter–Weyl status), and Haar-measure / unitary
+  representation results under `Mathlib/MeasureTheory/Group/` and `Mathlib/Analysis/InnerProductSpace/`.
+
+  ## Rules for this task (Edison, 2026-09-30)
+
+  * **Attempt budget: two worker sessions.** Session 1: survey, then attempt. Session 2: finish or write the memo.
+    A third session is not allowed: leave the task `complete` with the memo (below) instead.
+  * **Step 1 is a Mathlib survey, not a proof.** `grep -rn` the pinned Mathlib under `.lake/packages/mathlib` for the
+    result, its name-variants, and the theory it needs (search by concept: Pontryagin dual, Peter-Weyl, profinite
+    sections, divisible groups, connected compact groups). If Mathlib has it, the task is a one-line proof. If Mathlib
+    has the ingredients, list them by name in `notes:` before proving.
+  * **Outcome A — proved.** Replace the `sorry` line with the proof; the statement stays byte-identical (rule 5).
+    Then remove exactly this module's entry from `scripts/sorry-baseline.json`:
+    `python3 scripts/sorry_check.py --discharge CFT.ClassFormations.PontryaginSeparation MAJOR` does that and refuses any other change (it also
+    refuses while the sorry is still in the tree, and while this module holds any other hole it did not hold at the
+    merge base: a discharge contribution adds no `sorry -- proof:` hole to the module). Never run `sorry_check.py --update` — it regenerates the file from
+    the tree, and the baseline carries two entries reserved for modules not yet ported, `CFT.ProfiniteCohomology.CorLayerCoeffTransport` (slab 8) and `CFT.ProfiniteCup.ResCupCompat` (slab 17); the gate compares
+    the baseline with its version at the merge base and rejects any change other than a real discharge, and the
+    reviewer (2d) permits only that one-line removal. `bash scripts/port-gate.sh` must pass; set `status: complete`.
+  * **Outcome B — memo.** If two sessions do not prove it, do not leave a half-proof: restore the licensed `sorry`
+    line exactly, and write `tasks/sources/sorries/<this task id>.md` (create the directory) with: the statement;
+    what Mathlib has and lacks (names, files); what you tried and where each attempt failed (error text, or the
+    missing lemma stated in Lean); the smallest Mathlib addition that would make the proof routine, stated
+    precisely enough to become a Mathlib PR (this is the Part IV TODO the slab finalize harvests; you do not edit
+    `TechDebt.md` yourself). Set `status: complete` with `notes:` pointing at the memo.
+  * Only this module's proof and the memo change; no other Lean file, no task file but this one. Statements and
+    hypotheses are untouchable. `axiom` is never a substitute, nor are `admit`, `stop` or `sorryAx` (the gate counts
+    them as bare `sorry`).
+  * End `notes:` with a `Lessons:` block (rule of the run).
+notes: |
+  Filed 2026-09-30 by the operator on Edison's decision: fill the licensed sorries with tend, in the same
+  run, with a two-session attempt budget and a memo as the fallback outcome (see description).
+
+  Session 1 (2026-10-01): OUTCOME A — proved, axiom-clean ([propext, Classical.choice, Quot.sound]); statement
+  byte-identical; `python3 scripts/sorry_check.py --discharge CFT.ClassFormations.PontryaginSeparation MAJOR` run;
+  GATE PASS. No memo needed.
+
+  Survey (Mathlib 8de4fb72): no Peter–Weyl, no Pontryagin faithfulness, no "compact connected => divisible".
+  But Mathlib gained (2026) the spectral theorem for compact self-adjoint operators, which makes the abelian
+  Peter–Weyl argument routine. Ingredients used, by name:
+  `ContinuousLinearMap.orthogonalComplement_iSup_eigenspaces_eq_bot`, `ContinuousLinearMap.finite_dimensional_eigenspace`
+  (Analysis/InnerProductSpace/Spectrum.lean, via Normed/Operator/Compact/FredholmAlternative.lean);
+  `LinearMap.IsSymmetric.iSup_iInf_eq_top_of_commute` (JointEigenspace.lean); `Lp.compMeasurePreservingₗᵢ`,
+  `Continuous.compMeasurePreservingLp` (LpSpace/ContinuousCompMeasurePreserving.lean: translation is strongly continuous
+  on L^p of a regular Haar measure); `BoundedContinuousFunction.arzela_ascoli`, `BoundedContinuousFunction.toLp`,
+  `toLp_injective`; `ContinuousLinearMap.adjoint`; `exists_continuous_zero_one_of_isClosed`; `borelize`, `Measure.addHaar`.
+
+  Proof shape (module docstring has it too): abstract part — a compact self-adjoint `T` commuting with a strongly
+  continuous unitary rep `τ` of an abelian group, with `τ y` not fixing `range T`, yields a character nontrivial at
+  `y` (nonzero eigenspaces are finite-dim and invariant; the unitary family is diagonalised through the commuting
+  symmetric family `ρ a + ρ (-a)`, `I • (ρ a - ρ (-a))`; joint eigenvectors are characters). Analytic part on L²(G,
+  Haar): `A w = (a ↦ ⟪τ (-a) v, w⟫) ∈ C(G)`, compact by Arzelà–Ascoli (`isCompactOperator_coeffCLM`), `T = A† A`.
+  No Fubini is used anywhere, so no second-countability/metrisability reduction is needed. Final theorem: apply the
+  point version `PontryaginSeparation.exists_character_ne_one` to `H ⧸ K`.
+
+  For the sibling `sorry-compact-bounded-exponent`: `CFT.ClassFormations.PontryaginSeparation.exists_character_ne_one`
+  (compact T2 abelian `G`, `y ≠ 0` ⇒ continuous character with `χ y ≠ 1`) now discharges it in a few lines: if `n • G = 0`,
+  every character takes values in the finite set of `n`-th roots of unity, so it is constant (= 1) on the identity
+  component; separation then forces the component to be `{0}`. The module imports only Mathlib, so any module can
+  import it (it is a good `CFT/ForMathlib/` candidate later).
+
+  Seams: 19 theorems checked, hidden `ours` 0 (after two fixes below), 14 hidden upstream-only (Mathlib coercions:
+  `ContinuousMap.addRight`, `Function.Injective`, `Circle` instances) — not annotated, the task forbids other files.
+  Long proofs: `eq_top_of_jointEigenvectors_mem` (~45) and `exists_compactOperator_translateL2` (~55) carry the
+  three-question comment; the others were split to stay under 40.
+
+  Lessons:
+  - Next time, re-survey Mathlib before accepting a "MAJOR GAP" memo: the gap here closed upstream (compact
+    self-adjoint spectral theorem, 2026) and the whole proof took one session, ~460 lines, no Fubini.
+  - Next time, watch for `simp`/`simp_rw` with an `:= rfl` API lemma of our own definition (`translateL2_apply`,
+    `coeffCLM_apply`): simp applies it as a definitional rewrite, so the proof term still unfolds the `CFT.*` def
+    and seamcheck reports a hidden `ours` seam. Use `rw` (outside binders) or `Continuous.congr`/`funext` with the
+    lemma instead.
+  - Next time, prove Hilbert-space facts about L²(G) through inner products and strong continuity
+    (`Continuous.compMeasurePreservingLp`) rather than pointwise kernels: that avoids product-σ-algebra
+    measurability, which fails for non-second-countable compact groups.
+  - Next time, prototype in `.lake/scratch/*.lean` with `import Mathlib` and `lake env lean` (~5 s per check),
+    then trim the imports when moving into the module.

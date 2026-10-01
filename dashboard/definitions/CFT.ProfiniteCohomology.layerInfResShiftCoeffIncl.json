@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`layerInfResShiftInflMap_comp` closes the coefficient goal of `groupCohomology.map_congr` by `rw [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, layerInfResShiftCoeffIncl_hom_toLinearMap ×3, layerInfResSESbX2RawFull_comp]` instead of `ext x; exact LinearMap.congr_fun …`",
+   "outcome": "seam removed (remaining needs are Mathlib's QuotientGroup.map bookkeeping)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResShiftLayerFunctor .lake/seams2.json → .lake/seams3.json"
+  }
+ ],
+ "reason": "`Rep.ofHom` of a descended map with an equivariance proof; `layerInfResShiftCoeffIncl_hom_toLinearMap` is its API.",
+ "task": "port-profinitecohomology-l03-1",
+ "date": "2026-10-02"
+}

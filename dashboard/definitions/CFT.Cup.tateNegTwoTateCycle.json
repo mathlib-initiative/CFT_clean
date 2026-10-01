@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.tateNegTwoTateCycle",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumer-side: in `homologyπ_tateNegTwoTateCycle` (CFT/Cup/TateNegTwoChainRepr.lean) replace the source's `unfold tateNegTwoTateCycle at hel ⊢` by `rw [tateNegTwoTateCycle] at hel ⊢` (the definition's equation lemma, which is its interface), exactly as the sibling `homologyπ_tateNegTateCycle` already does for `tateNegTateCycle`",
+   "outcome": "success: the module builds unchanged otherwise, and seamcheck no longer lists `CFT.Cup.tateNegTwoTateCycle` in the theorem's load-bearing set (residual: Mathlib's `HomologicalComplex.homologyFunctor`, `groupHomology.H1π`, `tateComplexFunctor`, `tateCohomologyFunctor`)",
+   "evidence": ".lake/seams.json (before: needs [..., 'CFT.Cup.tateNegTwoTateCycle']) vs .lake/seams2.json (after: no CFT.* need); `bash scripts/port-gate.sh` -> GATE PASS"
+  }
+ ],
+ "reason": "Not a wrapper to tag (an element `(negTwoCyclesIsoCycles₁ A).inv.hom ((isoCycles₁ A).hom.hom (reduceCycle A 1 x hx))`); its equation lemma is the API and the only consumer seam came from `unfold`, now `rw`.",
+ "task": "port-cup-l09-2",
+ "date": "2026-10-01"
+}

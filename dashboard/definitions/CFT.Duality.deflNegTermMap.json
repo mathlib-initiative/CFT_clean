@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.deflNegTermMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `deflNegTermMap`",
+   "outcome": "seam removed from `deflNegTermMap_comm_d_neg`, `deflNegTermMap_seam_mapsTo_ker`, `termTopology_continuous_deflNegTermMap`; module and dependents rebuilt green",
+   "evidence": "Before: `CFT.Duality.deflNegTermMap` in `needs` of deflNegTermMap_comm_d_neg, deflNegTermMap_seam_mapsTo_ker (DeflationChainMapAssembly) and termTopology_continuous_deflNegTermMap (DeflationChainMapNegContinuous) (.lake/seams.json). After: none of them lists a CFT constant; residual is Mathlib's `CochainComplex.ConnectData.{X,cochainComplex}` (+ `Finsupp.addEquivFunOnFinite`) (.lake/seams3.json). All dependents (5 modules importing CFT.Duality.DeflationChainMapNeg) rebuilt green; full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: The `.f n` component of Mathlib's `groupHomology.chainsMap (deflProj hVU) (deflCoeffNeg A C hVU)`, restated at the `(tateComplex _).X (-(n+1))` signature (defeq to `(inhomogeneousChains _).X n`): a transparent relabel of a known map.",
+ "task": "port-duality-l07-1",
+ "date": "2026-10-01"
+}

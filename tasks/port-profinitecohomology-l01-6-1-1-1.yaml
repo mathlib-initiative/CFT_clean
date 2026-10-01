@@ -1,0 +1,103 @@
+schema_version: "1"
+id: port-profinitecohomology-l01-6-1-1-1
+title: "Repoint the hand-built moduleCat LeftHomologyMapData / sq1 copies to the ForMathlib presentation lemmas"
+status: complete
+priority: default
+depends_on:
+  - port-profinitecohomology-l01-6-1-1
+summary: "Follow-up from port-profinitecohomology-l01-6-1-1 (review round 1): five proofs still build a `ShortComplex.LeftHomologyMapData` on `moduleCatLeftHomologyData` by hand, and four re-derive the same `homologyIsoSc'` square (`sq1`); repoint them to the general lemmas that task added."
+description: |
+  `port-profinitecohomology-l01-6-1-1` added
+  `CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`:
+  `ShortComplex.moduleCatCyclesMap`, `moduleCatHomologyMap`, `moduleCatLeftHomologyMapData` and the
+  square `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom` (`homologyMap φ` in the
+  `moduleCatHomologyIso` presentation, for any morphism of short complexes of modules), plus the
+  degree-0 specialisation `CFT.ProfiniteCohomology.homologyMap_normShortComplexZero_comp_presentation`
+  (TateCohomologyZero.lean) and the object-level `HomologicalComplex.homologyIsoSc'_hom_naturality`
+  (ForMathlib/.../ShortComplex/HomologicalComplex.lean).
+
+  Remaining hand-built copies (measured at the task's merge; line numbers approximate):
+  - `CFT/ProfiniteCohomology/TateCohomologyZeroNat.lean` ~214 and ~429: `set γ :
+    ShortComplex.LeftHomologyMapData ψ …moduleCatLeftHomologyData…` + `sq1` from
+    `HomologicalComplex.natIsoSc'` (~237, ~451).
+  - `CFT/ProfiniteCohomology/TateNegOneCoeffNaturality.lean` ~190 (`γ`), ~216 (`sq1`).
+  - `CFT/ProfiniteCohomology/TateNegOneNaturality.lean` ~231 (`γ`), ~258 (`sq1`).
+  - `CFT/ProfiniteCohomology/TateNegOneShapiroReadOff.lean` ~477 (`γ` on `normShortComplex`).
+
+  For each: replace the `γ` construction by `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom`
+  (degree 0: by `homologyMap_normShortComplexZero_comp_presentation` directly), and each `sq1`
+  by `HomologicalComplex.homologyIsoSc'_hom_naturality`; delete the `change`/`rfl` side goals this
+  frees, re-run seamcheck on the module, and update any three-questions comment whose length
+  changes. Statements do not change (proof-only edits).  The degree `-1` copies present
+  `normShortComplex`, not `normShortComplexZero`; a `-1` sibling of the degree-0 lemma next to
+  `normShortComplex` is in scope if two or more of them share its statement.
+notes: |
+  Filed by port-profinitecohomology-l01-6-1-1 revision 1 at the reviewer's request (the duplicates
+  had been recorded only in that task's notes).
+
+  Session 1 (2026-10-01) — done (proof-only; statements unchanged, sigdiff OK):
+  - New degree-`(-1)` sibling `homologyMap_normShortComplex_comp_presentation` in
+    `CFT/ProfiniteCohomology/ModifiedHomologyZero.lean` (next to `normShortComplex` /
+    `modifiedHomologyZeroIsoNormShortComplexH`; generalised over a second group `G'` because the Shapiro
+    read-off maps `Rep k H` to `Rep k G`).  Shared by all three `-1` sites.  Declared marker, annotated
+    `cause: upstream` (Mathlib's `moduleCatLeftHomologyData`, exactly as the degree-0 sibling); the final
+    quotient step goes through `moduleCatHomologyMap_mk` so the ForMathlib wrapper does not unfold.
+  - TateCohomologyZeroNat (both conj theorems), TateNegOneNaturality, TateNegOneCoeffNaturality: `γ`,
+    `hker`, `φKlin`/`fKlin`, `hrange`, `hcommi`, `sq3`, `sq4`, `key` deleted; `sq1` is
+    `HomologicalComplex.homologyIsoSc'_hom_naturality _ _ _ _ _ F`; the inner squares are the degree-0 /
+    degree-`(-1)` presentation lemma with side goal `rw [hτ₂, ModuleCat.hom_ofHom, <map>_coe]; rfl`.
+    Degree 0 closes with `exact congrArg (_ ≫ _ ≫ ·) key`, not `rw [key]`: the unfolded body of
+    `tateCohomologyZeroIso` spells the `ofEq` target `ker (d₀₁ B)`, the lemma `ker (normShortComplexZero B).g`
+    (defeq at `.implicit` since `normShortComplexZero` is tagged, but not syntactically).
+  - TateNegOneShapiroReadOff `shapiroNegOne_readOff_core`: 79 → 13 lines, no longer fails seamcheck at
+    all; the LONG PROOF comment is removed and a docstring added (the declaration had none).
+  - The four conj theorems keep their markers (re-tested: removing them breaks `hcomp`'s `rfl` and the
+    `hTate`/`sq1` paste — Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` identification); their
+    `needs` no longer contain any `CFT.*` definition (before: `compatibleInvariantsMap`, `coeffMapNormKer`,
+    `compatibleNormKerMap`), so their legacy annotations were rewritten to `cause: upstream` with evidence.
+  - Tagged `compatibleInvariantsMap` (codRestrict wrapper, mirror of the tagged `coeffInvariantsMap`):
+    clears the pre-existing hidden `ours` seam of `compatibleInvariantsMap_norm_le`
+    (dashboard/definitions/CFT.ProfiniteCohomology.compatibleInvariantsMap.json).
+  Session 2 (revision after reviewer round 1, criterion 4 + §C18):
+  - Extracted the shared `sq1`/`sq2` skeleton as
+    `HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom` (+ `_assoc`) in
+    `CFT/ForMathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean`: for any chain map `φ` and
+    short-complex presentations `eK : K.sc' i j k ≅ S`, `eL : L.sc' i j k ≅ T`,
+    `homologyMap φ j ≫ isoSc'.hom ≫ (homologyMapIso eL).hom = isoSc'.hom ≫ (homologyMapIso eK).hom ≫
+    homologyMap (eK.inv ≫ sc'(φ) ≫ eL.hom)`.  No marker needed.  Repointed all six sites: the four conj
+    theorems, `presentation_conj_homologyMap` (TateNegOneShapiroReadOff, 7 lines now) and
+    `barCmpLift_transported_zero_eq_shEval1` (TateCohomologyZeroCoind; its three-questions comment updated,
+    ~58 lines).  Conj proofs now 31 / 28 / 33 / 33 lines (all < 40, no three-questions comment needed).
+  - In the conj theorems the paste is `exact (lemma_assoc _ _ _ _ _ F _ _ _).trans (congrArg (_ ≫ _ ≫ ·) key)`,
+    not `rw`: `F`'s type spells `(tateComplexFunctor k G).obj A` (or the `homologyMap F` instance), and the
+    `rw` motive is not type-correct at `.implicit`; in the two `completeStandardHom` sites `rw` works once
+    `eK`/`eL` are named (otherwise `HasHomology ?S` is stuck).
+  - Side goals: the bare `rfl` is replaced by `exact Representation.IntertwiningMap.toLinearMap_apply _ _ f _`.
+    `rw [coe_toLinearMap]` / `rw [toLinearMap_apply]` do not fire (the carrier is spelled `↑(res e B)` in
+    the lemma, `B.V` at `↑x`), and the ρ/σ arguments are explicit, hence the `_ _`.
+  - The two degree-`(-1)` conj theorems (`tateNegOne_coeffMap_conj`,
+    `tateCohomologyIsoOfCompatiblePair_negOne_conj`) now elaborate WITHOUT
+    `backward.isDefEq.respectTransparency false`: the marker and its annotation are removed.  seamcheck
+    (.lake/seams-r2.json) still reports them as failing at `.implicit`, hidden, with `needs_ours: []` — only
+    Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor`/`ConnectData.*`/`shortComplexFunctor'`/
+    `ShortComplex.homMk` (a Mathlib-convention seam; gate rule 2 counts hidden `ours` only).  The two
+    degree-0 conj theorems still need it (re-tested: `hτ₂`'s `simp only [Iso.inv_hom_id_assoc, …]` does not
+    cancel `(cochainsIso₀ B).inv ≫ (cochainsIso₀ B).hom` across the `(tateComplex B).X 0` /
+    `(inhomogeneousCochains B).X 0` spelling), so those keep marker + `upstream` annotation.
+  Lessons:
+  - Next time several proofs repeat a "`homologyIsoSc'` square + `homologyMapIso` square" paste, use
+    `HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc`; when the chain
+    map's type is spelled through a functor (`tateComplexFunctor.obj`), apply it with `exact (… F _ _ _).trans`
+    rather than `rw`, and in `rw` name `eK`/`eL` or `HasHomology ?S` gets stuck.
+  - Next time you shorten a declared proof, re-test whether its `respectTransparency` marker is still needed:
+    here two of four became unnecessary once the hand-built squares were gone.
+  - Next time a presentation lemma is stated with `LinearEquiv.ofEq _ _ h`, expect `rw [lemma]` to miss the
+    unfolded definition body whose `_` elaborated to a different (defeq) spelling of the kernel; close with
+    `exact congrArg (_ ≫ _ ≫ ·) lemma` (passes `.implicit` when the wrapper is tagged) instead of adding a
+    `_hom_eq` rfl lemma.
+  - Next time a proof side goal is `ψ.τ₂.hom x = (f x).1` for a `codRestrict` map `f`, discharge it with
+    the map's `_coe` lemma then `Representation.IntertwiningMap.toLinearMap_apply`, never a bare `rfl`: the `rfl` makes the map itself a load-bearing `ours`
+    definition in seamcheck's `needs` (measured: three conj theorems lost their `CFT.*` needs this way).
+  - Next time you touch a module whose annotations carry legacy causes (`port-defeq-debt`,
+    `transparency-drift`), budget for rewriting them: the gate re-checks a changed file's declared seams
+    and only accepts `construction|upstream|perf`.

@@ -10,6 +10,7 @@ Authors: CFT contributors
 -- 2026, TateCohomologyZero->CompleteResolutionTateBridgeZero:93,185). Collected by -6-4/-10 sweep.
 import Mathlib.RepresentationTheory.Homological.TateCohomology.Basic
 import Mathlib.RepresentationTheory.Coinvariants
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 import CFT.ProfiniteCohomology.Homology
 
 /-!
@@ -116,6 +117,46 @@ noncomputable def modifiedHomologyZeroIsoNormShortComplexH (A : Rep k G) :
     rw [← range_d₁₀_eq_coinvariantsKer]
     exact (LinearMap.range_codRestrict _ _ _).symm)).toModuleIso
 
+-- The marker is load-bearing and Mathlib-grade, as for the degree-`0` sibling
+-- `homologyMap_normShortComplexZero_comp_presentation`: the proof composes
+-- `moduleCatHomologyIso` (target `moduleCatLeftHomologyData.H`) with a map out of
+-- `LinearMap.ker _ ⧸ LinearMap.range _`, which agree only after unfolding Mathlib's
+-- `ShortComplex.moduleCatLeftHomologyData` (annotation
+-- `…::homologyMap_normShortComplex_comp_presentation`, `cause: upstream`).
+set_option backward.isDefEq.respectTransparency false in
+/-- **Presentation of a map of degree-`(-1)` norm short complexes.**  A map
+`ψ : normShortComplex A ⟶ normShortComplex B` whose middle component restricts to the
+norm-kernel map `f : {}_{N_G}A → {}_{N_{G'}}B` (`hψ`) induces, on the presentations
+`{}_{N_G}A / I_G A` and `{}_{N_{G'}}B / I_{G'} B` of the two homologies (`moduleCatHomologyIso`
+followed by `(modifiedHomologyZeroIsoNormShortComplexH _).inv`, the first two factors of
+`(modifiedHomologyZeroIsoTateNegOne _).inv`), the map `Submodule.mapQ … f`.
+
+The degree-`(-1)` mirror of `homologyMap_normShortComplexZero_comp_presentation`: the general
+module-presentation square `ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom`
+(`CFT.ForMathlib`), followed by the identification of `ShortComplex.moduleCatHomologyMap ψ` with
+`mapQ … f` across `modifiedHomologyZeroIsoNormShortComplexH`. -/
+theorem homologyMap_normShortComplex_comp_presentation {G' : Type u} [Group G'] [Fintype G']
+    {A : Rep k G} {B : Rep k G'} (ψ : normShortComplex A ⟶ normShortComplex B)
+    (f : normKer A →ₗ[k] normKer B)
+    (hf : (Representation.Coinvariants.ker A.ρ).comap (normKer A).subtype ≤
+      Submodule.comap f ((Representation.Coinvariants.ker B.ρ).comap (normKer B).subtype))
+    (hψ : ∀ x : normKer A, ψ.τ₂.hom x.1 = (f x).1) :
+    ShortComplex.homologyMap ψ ≫ (normShortComplex B).moduleCatHomologyIso.hom ≫
+        (modifiedHomologyZeroIsoNormShortComplexH B).inv =
+      (normShortComplex A).moduleCatHomologyIso.hom ≫
+        (modifiedHomologyZeroIsoNormShortComplexH A).inv ≫
+        ModuleCat.ofHom (Submodule.mapQ _ _ f hf) := by
+  rw [← Category.assoc, ShortComplex.homologyMap_comp_moduleCatHomologyIso_hom, Category.assoc]
+  congr 1
+  apply ModuleCat.hom_ext
+  apply Submodule.linearMap_qext
+  ext x
+  exact (congrArg (modifiedHomologyZeroIsoNormShortComplexH B).inv.hom
+      (ShortComplex.moduleCatHomologyMap_mk ψ x)).trans
+    (congrArg
+      (Submodule.Quotient.mk (p := (Representation.Coinvariants.ker B.ρ).comap (normKer B).subtype))
+      (Subtype.ext ((ShortComplex.moduleCatCyclesMap_apply_coe ψ x).trans (hψ x))))
+
 /-- The degree-`(-1)` clause of `profinite-cohom:homology-rk`: the natural
 isomorphism `Ĥ₀(G, A) ≅ Θ⁻¹(G, A)` of the degree-`0` modified homology with the
 degree-`(-1)` Tate cohomology of `foundations:tate-def`. Together with
@@ -125,6 +166,7 @@ degree-`(-1)` Tate cohomology of `foundations:tate-def`. Together with
 norm (`tateComplex_d_neg_one`) and whose incoming differential `d(-2) (-1)` is
 the chain boundary `d₁₀`; hence `Θ⁻¹ = ker(N_G)/im(d₁₀) = {}_{N_G}A / I_G A`. -/
 -- blueprint.tex profinite-cohom:homology-rk (Ĥ₀ ≅ Θ⁻¹)
+@[implicit_reducible]
 noncomputable def modifiedHomologyZeroIsoTateNegOne (A : Rep k G) :
     modifiedHomologyZero A ≅ (tateCohomologyFunctor (-1)).obj A :=
   modifiedHomologyZeroIsoNormShortComplexH A ≪≫

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.resLayerCoeffIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (`Rep.mkIso` of `Representation.Equiv.mk resLayerCoeffLinearEquiv _`), as `deflationLayerCoeffIso`",
+   "outcome": "seam removed; removal test re-creates it",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.RestrictionLayerCoeff -> hidden_needs_ours 0 (was 4)"
+  }
+ ],
+ "reason": "Iso relabel of a tagged linear equiv.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

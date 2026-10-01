@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.ihomFreeResShortComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] ihomFreeResShortComplex` right after the `def` in CFT/Triviality/FreeResolution.lean (after the declaration, so its signature text is untouched), rebuild FreeResolution → Step1 → HomVanish → Criterion, re-run seamcheck",
+   "outcome": "seam removed in `CFT.freeResPi_postcomp_surjective`; dependents build green",
+   "evidence": "seamcheck CFT.Triviality.Criterion before: needs ['CFT.Triviality.ihomFreeResShortComplex', 'CategoryTheory.ShortComplex.kernelSequence', 'Function.Injective', 'Function.Surjective']; after (.lake/seams.json): needs ['CategoryTheory.ShortComplex.kernelSequence', 'Function.Injective', 'Function.Surjective'] — all in dashboard/convention.json"
+  }
+ ],
+ "reason": "Transparent wrapper: the body is `(Rep.ihom A).mapShortComplex.obj (freeResShortComplex A)` — a Mathlib functor's `mapShortComplex` applied to an already-tagged CFT short complex, no structure of its own; consumers need its `X₁`/`g` to reduce at `.implicit` transparency.",
+ "task": "port-triviality-l06-1",
+ "date": "2026-10-02"
+}

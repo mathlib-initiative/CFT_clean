@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from urllib.parse import quote
 import sys
 from datetime import date
 from pathlib import Path
@@ -31,6 +32,12 @@ BASELINE = "bc6ec4e"  # pre-bump merge (cleanup/foundations-linter-warnings)
 ANNOTATIONS = Path(__file__).resolve().parent / "annotations.json"
 ROADMAP = Path(__file__).resolve().parent / "roadmap.json"
 OUTPUT = Path(__file__).resolve().parent / "index.html"
+# The cft -> CFT_clean port (PORT_STANDARD.md rules 2-4): the definition ledger, the inherited-seam
+# baseline and the per-slab totals. Read by port_seams(); nothing about them is stored here.
+DEFINITIONS_DIR = Path(__file__).resolve().parent / "definitions"
+DEFINITIONS_LEGACY = Path(__file__).resolve().parent / "definitions.json"
+SEAM_BASELINE = Path(__file__).resolve().parent / "seam-baseline.json"
+SLABS_DIR = Path(__file__).resolve().parent / "slabs"
 
 # `set_option X V`, `set_option X V in`, `set_option X V in <tactic on the same line>`, each with
 # an optional trailing `-- comment`.  The one-line tactic form (`set_option … in rw [...]`) was
@@ -288,6 +295,10 @@ def scan_files(root: Path | None = None) -> tuple[dict, list[dict], list[dict], 
                     "context": "\n".join(lines[lo:hi]),
                 }
                 if hit_sorry:
+                    # `sorry -- proof: <task-id>` (tracked, filled by that task) / `-- cited: <citation>` / MAJOR GAP
+                    cm = re.search(r"--\s*(proof|cited|BUMP|MAJOR GAP)\s*:\s*(.*)$", line)
+                    site["sorry_tag"] = cm.group(1) if cm else ""
+                    site["sorry_note"] = (cm.group(2).strip() if cm else "")[:120]
                     sorries.append(site)
                 # one debt item PER REWRITE, not per tactic call: `erw [l1, l2]` is two
                 # defeq bridges (and one of them may demote to plain `rw` - see
@@ -508,6 +519,193 @@ def milestone_counts(milestones: list[dict]) -> list[dict]:
     return out
 
 
+def port_seams() -> dict:
+    """PORT_STANDARD rules 2-4 for the cft -> CFT_clean port.
+
+    A seam is a proof step that typechecks only because a `CFT.*` definition unfolds
+    (dashboard/tools/seamcheck.py). The port's gate requires a verdict for every definition a
+    declared seam needs; verdicts live one-per-file under dashboard/definitions/, read here exactly
+    as scripts/port_gate_check.py load_ledger() reads them (the directory is merged over the legacy
+    definitions.json dict; a directory file may also be a chunk-style dict of several records). The
+    inherited hidden seams of pre-existing modules are baselined in seam-baseline.json (shrink-only);
+    the launch snapshot is recomputed from the commit that added that file, never stored here, and
+    it is also the denominator for "modules" and "cleared" (a module whose key was deleted when it
+    hit zero counts as cleared, as the gate reads it). Each slab's finalize task writes
+    dashboard/slabs/slab-NN.json with the slab's totals. Malformed or undecodable inputs are counted
+    in `bad_files`, never fatal: the rest of the dashboard must still render."""
+    from collections import Counter
+    ledger: dict[str, dict] = {}
+    bad = 0
+
+    def add_record(name, rec) -> None:
+        if isinstance(name, str) and name and not name.startswith("_") and isinstance(rec, dict):
+            ledger[name] = rec if "definition" in rec else {"definition": name, **rec}
+
+    if DEFINITIONS_LEGACY.exists():
+        try:
+            legacy = json.loads(DEFINITIONS_LEGACY.read_text(encoding="utf-8"))
+            for name, rec in (legacy.items() if isinstance(legacy, dict) else []):
+                add_record(name, rec)  # gate: every non-`_` key, verdict or not
+        except (ValueError, OSError):  # ValueError covers JSONDecodeError and UnicodeDecodeError
+            bad += 1
+    if DEFINITIONS_DIR.is_dir():
+        for f in sorted(DEFINITIONS_DIR.glob("*.json")):
+            try:
+                rec = json.loads(f.read_text(encoding="utf-8"))
+            except (ValueError, OSError):
+                bad += 1
+                continue
+            if isinstance(rec, dict) and "verdict" in rec:  # one verdict per file (the standard)
+                name = rec.get("definition")
+                ledger[name if isinstance(name, str) and name else f.stem] = rec
+            elif isinstance(rec, dict):  # chunk-style dict, as the gate accepts it
+                for name, sub in rec.items():
+                    add_record(name, sub)
+            else:
+                bad += 1
+    counts = Counter(str(r["verdict"]) if r.get("verdict") else "(missing)" for r in ledger.values())
+
+    def one_line(x) -> str:
+        return " ".join(str(x or "").split())
+
+    difficult = sorted(
+        ({"definition": n, "reason": one_line(r.get("reason")), "task": one_line(r.get("task")),
+          "date": one_line(r.get("date"))} for n, r in ledger.items() if r.get("verdict") == "difficult"),
+        key=lambda d: d["definition"])
+    deferred = sorted(
+        ({"definition": n, "task": one_line(r.get("task")), "date": one_line(r.get("date"))}
+         for n, r in ledger.items() if r.get("verdict") == "deferred"),
+        key=lambda d: d["definition"])
+
+    baseline: dict = {}
+    mods: dict = {}
+    if SEAM_BASELINE.exists():
+        try:
+            mods = json.loads(SEAM_BASELINE.read_text(encoding="utf-8")).get("modules", {})
+            if not isinstance(mods, dict):
+                raise ValueError("seam-baseline.json: `modules` is not a dict")
+            lists = [v for v in mods.values() if isinstance(v, list)]
+            baseline = {"modules": len(mods), "remaining": sum(len(v) for v in lists),
+                        "cleared": sum(1 for v in lists if not v)}
+        except (ValueError, OSError, AttributeError):
+            bad += 1
+            mods = {}
+        if baseline:  # the launch snapshot only when the current file parsed: never a half-populated baseline
+            rel = SEAM_BASELINE.relative_to(REPO).as_posix()
+            adds = subprocess.run(["git", "log", "--diff-filter=A", "--format=%h %ad", "--date=short", "--", rel],
+                                  cwd=REPO, capture_output=True, text=True, errors="replace").stdout.strip().splitlines()
+            parts = adds[-1].split() if adds else []  # oldest add = last line
+            if len(parts) >= 2:
+                sha, day = parts[:2]
+                shown = subprocess.run(["git", "show", f"{sha}:{rel}"], cwd=REPO,
+                                       capture_output=True, text=True, errors="replace")
+                if shown.returncode == 0:
+                    try:
+                        m0 = json.loads(shown.stdout).get("modules", {})
+                        if isinstance(m0, dict):
+                            baseline["launch"] = sum(len(v) for v in m0.values() if isinstance(v, list))
+                            baseline["launch_date"] = day
+                            # Denominators must match the launch snapshot: a module whose key was deleted
+                            # when it hit zero (commits before db1246339 did that) is as cleared as one
+                            # left as [] -- the gate reads both as "nothing exempt".
+                            baseline["modules"] = len(m0)
+                            baseline["cleared"] = sum(
+                                1 for k in m0 if not (isinstance(mods.get(k), list) and mods[k]))
+                    except (ValueError, AttributeError):
+                        pass
+
+    slabs = []
+    if SLABS_DIR.is_dir():
+        for f in sorted(SLABS_DIR.glob("slab-*.json")):
+            try:
+                rec = json.loads(f.read_text(encoding="utf-8"))
+            except (ValueError, OSError):
+                bad += 1
+                continue
+            if isinstance(rec, dict) and "slab" in rec:
+                slabs.append(rec)
+            else:
+                bad += 1
+        # ints first by value; anything else after, by its text -- never a cross-type comparison
+        slabs.sort(key=lambda r: (0, r["slab"], "") if isinstance(r["slab"], int) and not isinstance(r["slab"], bool)
+                   else (1, 0, str(r["slab"])))
+    return {"counts": dict(counts), "total": len(ledger), "difficult": difficult, "deferred": deferred,
+            "baseline": baseline, "slabs": slabs, "bad_files": bad}
+
+
+def clip(text: str, n: int = 220) -> str:
+    """Cut a one-line text for a table cell at a word boundary, never inside a code span, marked."""
+    if len(text) <= n:
+        return text
+    head = text[:n]
+    cut = head[:head.rfind(" ")] if " " in head else head
+    if cut.count("`") % 2:
+        cut += "`"
+    return cut + " …"
+
+
+def render_seams_md(sm: dict) -> list[str]:
+    """The Markdown twin of the port-seams tile."""
+    if not sm or not (sm.get("total") or sm.get("baseline") or sm.get("slabs")):
+        return []
+    c = sm.get("counts", {}); b = sm.get("baseline", {})
+    out = ["", "## Port seams — PORT_STANDARD rules 2–4", "",
+           "A *seam* is a proof step that typechecks only because a `CFT.*` definition unfolds "
+           "(`dashboard/tools/seamcheck.py`: stored proof terms re-checked at `.implicit` transparency). "
+           "The port gate charges hidden `ours` seams (must be 0 in ported material) and requires a verdict for "
+           "every definition a declared seam needs. Sources, all in this directory: `definitions/` (one verdict "
+           "per definition; `definitions.json` is the legacy dict), `seam-baseline.json` (inherited hidden seams "
+           "of pre-existing modules, shrink-only), `slabs/` (per-slab totals written by each slab's finalize task). "
+           "Method and rules: [`PORT_STANDARD.md`](../PORT_STANDARD.md) §0–§3.", "",
+           "| verdict | definitions |", "|---|---:|"]
+    labels = [("tagged", "tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition"),
+              ("api-lemma", "api-lemma — a read-off lemma replaces the unfolding"),
+              ("restructured", "restructured — the definition itself was reshaped"),
+              ("deferred", "deferred — fix verified, lands in a named task"),
+              ("difficult", "**difficult — intrinsic: the construction roadmap**")]
+    known = {k for k, _ in labels}
+    for k, lbl in labels:
+        n = c.get(k, 0)
+        out.append(f"| {lbl} | {'**' + str(n) + '**' if k == 'difficult' else n} |")
+    for k in sorted(k for k in c if k not in known):
+        out.append(f"| {k} | {c[k]} |")
+    out.append(f"| **total** | **{sm.get('total', 0)}** |")
+    if b.get("remaining") is not None:
+        launch = (f" of {b['launch']} when the baseline was created ({b.get('launch_date', '')})"
+                  if b.get("launch") is not None else "")
+        clear_word = "now clear" if b.get("launch") is not None else "listed as clear"
+        out += ["", f"Inherited hidden `ours` seams in pre-existing modules: **{b.get('remaining', 0)}** "
+                f"remaining{launch}, in {b.get('modules', 0)} baselined modules ({b.get('cleared', 0)} {clear_word}). "
+                "The baseline only shrinks; the gate does not charge these seams to a PR."]
+    if sm.get("bad_files"):
+        out += ["", f"*{sm['bad_files']} input file(s) could not be read and are not counted.*"]
+    if sm.get("difficult"):
+        out += ["", "### Difficult definitions — construction problems to fix later", "",
+                "| definition | why it is intrinsic | task | date |", "|---|---|---|---|"]
+        for d in sm["difficult"]:
+            why = clip(d["reason"]).replace("|", "\\|")
+            rec = f"definitions/{quote(d['definition'] + '.json')}"
+            out.append(f"| `{d['definition']}` | {why} ([record]({rec})) | `{d['task']}` | {d['date']} |")
+    if sm.get("deferred"):
+        out += ["", "### Deferred — fix verified, waiting on a task", "",
+                "| definition | task | date |", "|---|---|---|"]
+        for d in sm["deferred"]:
+            out.append(f"| `{d['definition']}` | `{d['task']}` | {d['date']} |")
+    if sm.get("slabs"):
+        out += ["", "### Per slab (written by the finalize tasks)", "",
+                "| slab | measured | modules | theorems checked | hidden `ours` charged | declared `ours` | tags landed | report | PR |",
+                "|---|---|---:|---:|---:|---:|---:|---|---|"]
+        for x in sm["slabs"]:
+            rep_ = str(x.get("report") or "")
+            repl = f"[{rep_.split('/')[-1]}](../{rep_})" if rep_ else ""
+            pr = x.get("pr")
+            prl = f"[#{pr}](https://github.com/mathlib-initiative/CFT_clean/pull/{pr})" if pr else ""
+            cells = [x.get("slab"), x.get("date", ""), x.get("modules", ""), x.get("theorems_checked", ""),
+                     x.get("hidden_ours_charged", ""), x.get("declared_ours", ""), x.get("tags_landed", "")]
+            out.append("| " + " | ".join(str(v).replace("|", "\\|") for v in cells) + f" | {repl} | {prl} |")
+    return out
+
+
 def build_data() -> dict:
     imports, occurrences, sorries, erws, changes = scan_files()
     added = added_lines_since_baseline()
@@ -602,6 +800,7 @@ def build_data() -> dict:
         "unannotated": sorted(
             o["key"] for o in occurrences if "annotation" not in o
         ),
+        "seams": port_seams(),
     }
 
 
@@ -673,13 +872,22 @@ def render_summary(data: dict) -> str:
         "*soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); "
         "excluded from the strict total.*",
         *trend,
+        *render_seams_md(p.get("seams") or {}),
         "",
         "## Deliberate sorries",
         "",
     ]
     for it in (i for i in items if i["group"] == "sorry"):
         reason = (it.get("ann") or {}).get("reason", "")
-        out.append(f"- {link(it)} `{it['decl']}` — {reason[:160]}")
+        tag, note = it.get("sorry_tag", ""), it.get("sorry_note", "")
+        if tag == "proof" and note:
+            tid = note.split()[0]
+            how = f"proof deferred to task [`{tid}`](../tasks/{tid}.yaml)"
+        elif tag:
+            how = f"{tag}: {note}" if note else tag
+        else:
+            how = "untagged"
+        out.append(f"- {link(it)} `{it['decl']}` — {how}" + (f" — {reason[:160]}" if reason else ""))
     qws = [i for i in items if i.get("ann") and i["ann"].get("test_now")]
     out += [
         "",
@@ -859,6 +1067,7 @@ def build_payload(data: dict) -> dict:
             "decl": s.get("decl"), "sev": "critical", "origin": "port",
             "level": g.get("level"), "blast": g.get("blast", 0),
             "context": s["context"], "ann": s.get("annotation"),
+            "sorry_tag": s.get("sorry_tag", ""), "sorry_note": s.get("sorry_note", ""),
         })
     debt_modules = sorted({i["module"] for i in items})
     graph = {
@@ -880,6 +1089,7 @@ def build_payload(data: dict) -> dict:
         "graph": graph,
         "resolved": data["resolved"],
         "roadmap": data.get("roadmap", {}),
+        "seams": data.get("seams", {}),
     }
 
 
@@ -1254,6 +1464,17 @@ function renderTiles() {
   const unann = ITEMS.filter(i => !i.ann).length;
   mk("Needs triage", unann, unann ? "un-annotated items" : "all items annotated");
   if (DATA.resolved.length) mk("Resolved", DATA.resolved.length, "since last annotation pass");
+  // The cft -> CFT_clean port (PORT_STANDARD rules 2-4): the definition ledger and the inherited-seam
+  // baseline. Details are in dashboard/SUMMARY.md ("Port seams").
+  const sm = DATA.seams || {};
+  if (sm.total) {
+    const b = sm.baseline || {}, nSlabs = (sm.slabs || []).length;
+    const diff = (sm.counts || {}).difficult || 0;
+    const inherited = (b.remaining === undefined ? "?" : b.remaining) + (b.launch === undefined ? "" : "/" + b.launch);
+    mk("Port seams: difficult defs", diff,
+       sm.total + " verdicts · inherited hidden ours " + inherited + " · " + nSlabs + (nSlabs === 1 ? " slab" : " slabs"),
+       false, diff ? "var(--sev-medium)" : undefined);
+  }
 }
 
 /* ---------- level chart ---------- */

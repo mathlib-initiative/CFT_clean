@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.DfUnderlying",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "what-if: allow `DfUnderlying` to unfold at .implicit (equivalent to tagging it `@[implicit_reducible]`)",
+   "outcome": "no effect: DfUnderlying_mk fail(s) at exactly the same application node with the definition allowed as without it, so the definition is not load-bearing there (the failing node is `congrArg (tmul (coeff.hom a)) (freeMapφ_single_single …)`: `freeMapφ` is typed on `(Fin i → G) →₀ MonoidAlgebra k G`, the tensor factor on the carrier of `Rep.res S.subtype (free k G (Fin i → G))`)",
+   "evidence": "scratch probe .lake/probe/Probe.lean (seamcheck.py's `strict` checker, run on the stored proof terms with an explicit allow-list): the .implicit re-check with the 7 CFT definitions of the finalize's traces allowed to unfold reports the identical ARG failure for DfUnderlying_mk (probe.rows `[none]` vs `[ours]` lines); seamcheck (.lake/seams.json, 2026-09-30) marks the rows `captured: false`, i.e. its raw default-transparency trace, not a load-bearing set."
+  }
+ ],
+ "reason": "Not a transparent wrapper: a `Representation.Coinvariants.lift` carrying a well-definedness proof (S₁-invariance), so tagging is not licensed. Its API is the generator formula `DfUnderlying_mk (and Df_mk)` (proved from the equation lemma + `Coinvariants.lift_mk`), which every consumer uses instead of unfolding. The recorded rows that mention it are Mathlib-side seams (see the per-theorem annotations in dashboard/annotations.json).",
+ "task": "port-slab-02-fix-1",
+ "date": "2026-09-30"
+}

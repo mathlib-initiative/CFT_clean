@@ -143,6 +143,8 @@ end FixedInclAPI
 inclusion `A^U ↪ A^V`. These are the transition maps of the finite-layer direct
 system. -/
 -- blueprint.tex profinite-cohom:colim (inflation `Hⁿ(G/U,A^U) → Hⁿ(G/V,A^V)`)
+-- `@[implicit_reducible]`: transparent wrapper, a single `groupCohomology.map` application.
+@[implicit_reducible]
 noncomputable def inflationMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) (n : ℕ) :
     groupCohomology (Rep.quotientToInvariants A U) n ⟶
       groupCohomology (Rep.quotientToInvariants A V) n :=

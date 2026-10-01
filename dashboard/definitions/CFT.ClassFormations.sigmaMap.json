@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.sigmaMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (in its defining module)",
+   "outcome": "seam removed: seamcheck reports hidden `ours` = 0 on the consuming modules and the full build stays green",
+   "evidence": "CFT/ClassFormations/LevelCompact.lean; scripts/port-gate.sh GATE PASS (hidden ours 0, declared ours 0)"
+  }
+ ],
+ "reason": "Transparent wrapper: `(A.ρ σ).restrict _` (Mathlib's `LinearMap.restrict`) written out as a literal. Respelling it as `LinearMap.restrict` was tried first and fails (`failed to compile definition, consider marking it as 'noncomputable' because it depends on 'invSub'`), and adding `noncomputable` would change the landed signature, so the literal is kept and tagged. Before the tag, `layerNormToTop_continuous` / `tateZeroDenom_isClosed` failed at `.implicit` with `(A.ρ 1) ↑a = 1 ↑a ≠ ↑((sigmaMap A 1 hincl) a) = 1 ↑a`, also after the consumer's `simpa [sigmaMap_apply]` was replaced by an explicit `rw [sigmaMap_apply, ...]`; with the tag both are upstream-only.",
+ "task": "port-classformations-l03-1",
+ "date": "2026-10-01"
+}

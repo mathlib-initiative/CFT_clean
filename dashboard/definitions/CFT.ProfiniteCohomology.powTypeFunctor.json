@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.powTypeFunctor",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma(s) and repointed proof",
+   "outcome": "seam removed",
+   "evidence": "lake build CFT.ProfiniteCohomology.FiniteGroupCohomologyColimit → green; seamcheck: preservesColimitsOfShape_powTypeFunctor needs only Mathlib constants (1)"
+  }
+ ],
+ "reason": "A `where`-structure functor (`obj X := ι → X`), not a wrapper of a known construction, so not tagged. Gave it the unfolding point `powTypeFunctorObjEquiv ι X : (powTypeFunctor ι).obj X ≃ (ι → X) := Equiv.refl _` and the rfl-API `powTypeFunctor_map_apply`; `preservesColimitsOfShape_powTypeFunctor` now reads tuples through the equivalence (`apply (e _).injective; funext i; rw [Functor.mapCocone_ι_app, powTypeFunctor_map_apply]`) instead of applying an element of `(powTypeFunctor ι).obj X` as a function.",
+ "task": "port-profinitecohomology-l02-2",
+ "date": "2026-10-02"
+}

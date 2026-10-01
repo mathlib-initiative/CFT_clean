@@ -72,37 +72,12 @@ lemma presentation_conj_homologyMap {Γ₁ Γ₂ : Type u} [Group Γ₁] [Fintyp
             (completeStandardHomScNegOneIso B₂).hom) ≫
         (normShortComplex B₂).moduleCatHomologyIso.hom ≫
         (modifiedHomologyZeroIsoNormShortComplexH B₂).inv := by
-  have hprev : (ComplexShape.up ℤ).prev (-1) = -2 := by simp
-  have hnext : (ComplexShape.up ℤ).next (-1) = 0 := by simp
-  set Φsc := (HomologicalComplex.shortComplexFunctor' (ModuleCat k) (ComplexShape.up ℤ)
-    (-2) (-1) 0).map Φ with hΦsc
-  -- Naturality of `homologyIsoSc'`.
-  have sqnat : HomologicalComplex.homologyMap Φ (-1) ≫
-        ((completeStandardHomComplex B₂).homologyIsoSc' (-2) (-1) 0 hprev hnext).hom
-      = ((completeStandardHomComplex B₁).homologyIsoSc' (-2) (-1) 0 hprev hnext).hom ≫
-        ShortComplex.homologyMap Φsc :=
-    (HomologicalComplex.homologyFunctorIso' (ModuleCat k) (ComplexShape.up ℤ) (-2) (-1) 0
-      hprev hnext).hom.naturality Φ
-  -- Middle chunk: `isoSc'₁.inv ≫ homologyMap Φ ≫ isoSc'₂.hom = homologyMap Φsc`.
-  have hmiddle : ((completeStandardHomComplex B₁).homologyIsoSc' (-2) (-1) 0 hprev hnext).inv ≫
-        HomologicalComplex.homologyMap Φ (-1) ≫
-        ((completeStandardHomComplex B₂).homologyIsoSc' (-2) (-1) 0 hprev hnext).hom
-      = ShortComplex.homologyMap Φsc := by
-    rw [Iso.inv_comp_eq]
-    exact sqnat
-  -- Transport through the two `completeStandardHomScNegOneIso`.
-  have htransport : (ShortComplex.homologyMapIso (completeStandardHomScNegOneIso B₁)).inv ≫
-        ShortComplex.homologyMap Φsc ≫
-        (ShortComplex.homologyMapIso (completeStandardHomScNegOneIso B₂)).hom
-      = ShortComplex.homologyMap ((completeStandardHomScNegOneIso B₁).inv ≫ Φsc ≫
-          (completeStandardHomScNegOneIso B₂).hom) := by
-    simp only [ShortComplex.homologyMapIso_inv, ShortComplex.homologyMapIso_hom,
-      ← ShortComplex.homologyMap_comp]
-  -- Assemble, unfolding both presentations.
+  -- Unfold both presentations; paste the `homologyIsoSc'` and `homologyMapIso` squares.
   simp only [modifiedHomologyZeroIsoCompleteStandardHomNegOne, Iso.trans_hom, Iso.trans_inv,
     Iso.symm_hom, Iso.symm_inv, Category.assoc]
-  rw [← htransport, ← hmiddle]
-  simp only [Category.assoc]
+  rw [HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc
+    (eK := completeStandardHomScNegOneIso B₁) (eL := completeStandardHomScNegOneIso B₂)]
+  simp only [Iso.inv_hom_id_assoc]
 
 /-- The composite degree-`(-1)` chain map `Φ` between the two Hom-complexes: the
 explicit comparison `G.map (opFunctor.map f.op)` (from `completeStandardHomComplex
@@ -114,6 +89,20 @@ noncomputable def readOffChainMap (B : Rep k ↥H) :
   (((linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex _).map
       ((HomologicalComplex.opFunctor _ _).map (f (k := k) H).op) ≫
     (coindHomComplexIso B).inv
+
+omit [DecidableEq ↥H] in
+/-- **Degree-`(-1)` value of `readOffChainMap`** (the definition's intended unfolding point):
+on a degree-`(-1)` cochain `ψ : X₋₁ ⟶ B` of the `↥H`-side Hom-complex, the degree-`(-1)`
+component of `readOffChainMap B` precomposes with the explicit comparison component
+`fNegNegOne H` and transposes along `Res ⊣ Coind`.  Consumers rewrite with this lemma instead
+of unfolding `readOffChainMap`, `f`, `fNeg` and `fNegDown`. -/
+lemma readOffChainMap_f_negOne_apply (B : Rep k ↥H)
+    (ψ : (CFT.Foundations.dualStandardComplex k ↥H).X 0 ⟶ B) :
+    (ModuleCat.Hom.hom ((readOffChainMap B).f (-1))) ψ
+      = (Rep.resCoindHomEquiv.{u, u, u, u} H.subtype
+          ((CFT.Foundations.dualStandardComplex k G).X 0) B)
+          (CFT.Foundations.fNegNegOne H ≫ ψ) :=
+  rfl
 
 -- BUMP (Lean v4.31 → v4.35, BUMP.md A.1): `backward.isDefEq.respectTransparency.types` now
 -- defaults to `true`, so the `(ComplexShape.down ℤ).symm ≡ up ℤ` seam of the opposite
@@ -140,7 +129,6 @@ lemma readOff_collapse (B : Rep k ↥H) :
     Category.assoc]
   rfl
 
-set_option maxRecDepth 4000 in
 /-- **Factorization of `fNegNegOne ≫ (dual-bridge singleton)` through `fNegMid`.**
 Composing the degree-`(-1)` comparison component `fNegNegOne` with the negative-bridge
 transpose `(dualHomChainsXEquiv B 0).symm (single default b)` factors, after the
@@ -154,7 +142,7 @@ proof: it is the sole step that must bridge the definitional identification
 machine-checked modulo this lemma. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-cor-res (Prop. 1.20)
 -- LONG PROOF (47 lines, of which ~25 are the reduction log below, PORT_STANDARD rule 6): the
--- length is necessary and already minimal — the tactic script is 9 steps; the two
+-- length is necessary and already minimal — the tactic script is 9 steps; the three
 -- `Subsingleton.elim` instance normalisations in front of them are what keeps the residual
 -- `↥H`-side self-duality cancellation syntactic (see the log).  Nothing further to extract: this
 -- lemma *is* the extraction of the parent read-off's only reusable step, and the strategy is not
@@ -164,6 +152,10 @@ machine-checked modulo this lemma. -/
 -- `@[implicit_reducible]` on `port/cft`
 -- (dashboard/definitions/CFT.Foundations.completeStandardComplex.json, task port-cup-l01-1-1),
 -- so the proof typechecks at `.implicit` transparency and the declared seam is gone.
+-- The last residual (`Rep.ofMulActionDualIso` unfolded to match two `Fintype G` instances inside
+-- the shared `res(dualXIso_G.hom)` factor; task port-slab-02-fix-5) is removed by normalising the
+-- ambient `Fintype G` to `Fintype.ofFinite` (the instance `fNegNegOne_comp_gen` is stated with)
+-- next to the `↥H` normalisation; the former `maxRecDepth 4000` was not load-bearing.
 lemma fNegNegOne_comp_dualHomChains_symm (B : Rep k ↥H) (b : B.V) :
     CFT.Foundations.fNegNegOne H
         ≫ (CFT.Foundations.dualHomChainsXEquiv B 0).symm (Finsupp.single default b)
@@ -192,8 +184,13 @@ lemma fNegNegOne_comp_dualHomChains_symm (B : Rep k ↥H) (b : B.V) :
   -- `dualHomChainsXEquiv_symm_apply` is this file's ambient `[Fintype ↥H]` variable, while the
   -- one from `fNegNegOne_comp_gen` is `CFT.Foundations.instFintypeSubgroup`.  They are equal by
   -- `Subsingleton (Fintype _)`, so normalize the ambient instance to the subgroup instance up
-  -- front; then both `.inv`/`.hom` share one iso and `Iso.inv_hom_id_assoc` fires syntactically
+  -- front (and likewise `Fintype G` to `Fintype.ofFinite`, for the `G`-side factor); then both
+  -- `.inv`/`.hom` share one iso and `Iso.inv_hom_id_assoc` fires syntactically
   -- (avoiding the divergent whnf defeq check that `exact`/`rw` across the mismatch triggers).
+  have hfinG : Finite G := Finite.of_fintype G
+  have hFinG : (‹Fintype G›) = @Fintype.ofFinite G hfinG :=
+    Subsingleton.elim _ _
+  subst hFinG
   have hFin : (‹Fintype ↥H›) = CFT.Foundations.instFintypeSubgroup H :=
     Subsingleton.elim _ _
   subst hFin
@@ -315,7 +312,7 @@ lemma readOffChainMap_negOne_eval (B : Rep k ↥H) :
     have hmid : (ModuleCat.Hom.hom ((readOffChainMap B).f (-1))) ψ
         = (Rep.resCoindHomEquiv.{u, u, u, u} H.subtype
             ((CFT.Foundations.dualStandardComplex k G).X 0) B) (CFT.Foundations.fNegNegOne H ≫ ψ) :=
-      rfl
+      readOffChainMap_f_negOne_apply B ψ
     -- Adjunction naturality in the left (`res`) variable.
     have hnat : (Rep.resCoindHomEquiv.{u, u, u, u} H.subtype
             ((CFT.Foundations.dualStandardComplex k G).X 0) B)
@@ -409,16 +406,11 @@ lemma readOffChainMap_scNegOne_τ₂ (B : Rep k ↥H) :
     completeStandardHomScNegOneIso_inv_τ₂, completeStandardHomScNegOneIso_hom_τ₂]
   exact readOffChainMap_negOne_eval B
 
--- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-cor-res (Prop. 1.20) -/
--- LONG PROOF (79 lines, PORT_STANDARD rule 6).  Is the length necessary?  Yes: it is the
--- assembly of the degree-`(-1)` read-off out of four already-isolated pieces (`readOff_collapse`,
--- `presentation_conj_homologyMap`, the two `completeStandardHomScNegOneIso_*_τ₂` component
--- lemmas) plus the `Submodule.mapQ`/left-homology-data identification of the resulting
--- `ShortComplex.homologyMap`, and every step is used once.  Is there a general lemma to extract?
--- The reusable part was already extracted: `presentation_conj_homologyMap` above is the general
--- presentation-conjugation reduction for an arbitrary chain map, and the τ₂ read-offs are
--- separate lemmas.  Is the strategy suboptimal or circular?  No: conjugate once, reduce to the
--- norm short complexes, then compare the two `mapQ`s on representatives — the direct route.
+/-- **Core of the degree-`(-1)` read-off.**  The homology map of the norm-short-complex map
+induced by `readOffChainMap B`, conjugated through the two `{}_N A / I A` presentations, is the
+`Submodule.mapQ` of the Shapiro concentration map `shapiroNegOneNormKer B`
+(`homologyMap_normShortComplex_comp_presentation` with `readOffChainMap_scNegOne_τ₂`). -/
+-- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-cor-res (Prop. 1.20)
 theorem shapiroNegOne_readOff_core (B : Rep k ↥H) :
     (modifiedHomologyZeroIsoNormShortComplexH B).hom ≫
         (normShortComplex B).moduleCatHomologyIso.inv ≫
@@ -445,71 +437,11 @@ theorem shapiroNegOne_readOff_core (B : Rep k ↥H) :
       (completeStandardHomScNegOneIso cB).hom with hψ
   -- The genuinely new fact (deferred to the child): the middle component is `shapiroCoeff`.
   have hτ₂ : ψ.τ₂ = ModuleCat.ofHom (shapiroCoeff B) := readOffChainMap_scNegOne_τ₂ B
-  -- The induced map on cycles `ker N_H → ker N_G`, built via `shapiroCoeff` so
-  -- its (co)domain instances agree with the `moduleCatLeftHomologyData` kernels.
-  have hker : ∀ x ∈ LinearMap.ker (normShortComplex B).g.hom,
-      shapiroCoeff B x ∈ LinearMap.ker (normShortComplex cB).g.hom := by
-    intro x hx
-    have hxk : x ∈ normKer B := hx
-    have hmem : (shapiroNegOneNormKer B ⟨x, hxk⟩ : cB.V) ∈ normKer cB :=
-      (shapiroNegOneNormKer B ⟨x, hxk⟩).2
-    rw [shapiroNegOneNormKer_coe] at hmem
-    exact hmem
-  set fKlin : LinearMap.ker (normShortComplex B).g.hom →ₗ[k]
-      LinearMap.ker (normShortComplex cB).g.hom :=
-    LinearMap.codRestrict _ ((shapiroCoeff B).comp
-      (LinearMap.ker (normShortComplex B).g.hom).subtype) (fun x => hker x.1 x.2) with hfKlin
-  have hrange : LinearMap.range (normShortComplex B).moduleCatToCycles ≤
-      Submodule.comap fKlin
-        (LinearMap.range (normShortComplex cB).moduleCatToCycles) := by
-    rintro c ⟨y, rfl⟩
-    have hmem : shapiroCoeff B ((normShortComplex B).f.hom y)
-        ∈ Representation.Coinvariants.ker cB.ρ := by
-      apply shapiroCoeff_coinvariantsKer_le
-      rw [← groupHomology.range_d₁₀_eq_coinvariantsKer]
-      exact ⟨y, rfl⟩
-    rw [← groupHomology.range_d₁₀_eq_coinvariantsKer] at hmem
-    obtain ⟨w, hw⟩ := hmem
-    refine ⟨w, ?_⟩
-    apply Subtype.ext
-    exact hw
-  -- The left-homology map data for `ψ`.
-  set γ : ShortComplex.LeftHomologyMapData ψ
-      (normShortComplex B).moduleCatLeftHomologyData
-      (normShortComplex cB).moduleCatLeftHomologyData :=
-    { φK := ModuleCat.ofHom fKlin
-      φH := ModuleCat.ofHom (Submodule.mapQ _ _ fKlin hrange)
-      commi := by
-        apply ModuleCat.hom_ext
-        refine LinearMap.ext fun x => ?_
-        have h := congr($(hτ₂) (x.1))
-        change shapiroCoeff B x.1 = ModuleCat.Hom.hom ψ.τ₂ x.1
-        exact h.symm
-      commf' := by
-        apply ModuleCat.hom_ext
-        refine LinearMap.ext fun y => ?_
-        apply Subtype.ext
-        have h := congr($(ψ.comm₁₂) y)
-        simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at h
-        change shapiroCoeff B ((normShortComplex B).f.hom y)
-          = (normShortComplex cB).f.hom (ψ.τ₁ y)
-        rw [h, hτ₂]
-        rfl
-      commπ := by
-        apply ModuleCat.hom_ext
-        ext x
-        rfl } with hγ
-  -- The homology-level commutation square of `γ`.
-  have sq3 : ShortComplex.homologyMap ψ ≫ (normShortComplex cB).moduleCatHomologyIso.hom
-      = (normShortComplex B).moduleCatHomologyIso.hom ≫ γ.φH :=
-    γ.homologyMap_comm
-  rw [reassoc_of% sq3, Iso.inv_hom_id_assoc]
-  -- Match the quotient maps on representatives.
-  rw [hγ]
-  apply ModuleCat.hom_ext
-  refine LinearMap.ext fun z => ?_
-  obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z
-  rfl
+  -- The module presentation of `homologyMap ψ`; the side goal is `ψ.τ₂ = shapiroCoeff`.
+  rw [homologyMap_normShortComplex_comp_presentation ψ (shapiroNegOneNormKer B)
+      (shapiroNegOneNormKer_augmentation_le B) (fun x => ?_), Iso.inv_hom_id_assoc,
+    Iso.hom_inv_id_assoc]
+  rw [hτ₂, ModuleCat.hom_ofHom, shapiroNegOneNormKer_coe]
 
 /-- **Degree-`(-1)` concrete read-off of the explicit comparison map (section
 direction).**  The induced homology map of the explicit `f.op` under

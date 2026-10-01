@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l07-1
 title: "Port 5 Cup module(s), import level 7, slab 4: Cochain, DiagonalChainPlusMinus, DiagonalComposite, DiagonalMinusPlusBoundary, DiagonalMixedRHS"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l02-1, port-cup-l04-1, port-cup-l06-1]
 summary: "Port 5 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,35 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 7).
+
+  2026-09-30 (worker session 1): all five modules ported, green, 0 warnings, GATE PASS.
+  - Rule 1: file-level `attribute [local instance] Fintype.ofFinite` -> named
+    `noncomputable local instance fintypeOfFinite<Suffix>` in DiagonalChainPlusMinus,
+    DiagonalComposite, DiagonalMinusPlusBoundary, DiagonalMixedRHS (Diagonal.lean idiom). In
+    Cochain nothing needs the enumeration or `[Finite H]`: both dropped from the `variable` line
+    (only instance binders removed; sigdiff clean), which also cleared 11 unused-variable warnings.
+  - DiagonalComposite keeps `attribute [local irreducible] CFT.Foundations.dualStandardComplex_xIso`
+    (not a rule-1 line): deleting it gives heartbeat timeouts / max recursion at 5 sites.
+  - DiagonalMixedRHS keeps `set_option maxRecDepth 8000 in` on `tensorRightDiff_single` (removing
+    it: `maximum recursion depth` at the `change`); seamcheck: not captured, no CFT constant.
+  - Tagged `@[implicit_reducible]` (verdicts in dashboard/definitions/): `CFT.Cup.phiPosNeg`,
+    `CFT.Cup.φneg`, `CFT.Cup.negSplitFun` (DiagonalBasis; morphism composites / tuple formula,
+    siblings of the tagged `phiNegPos`), `CFT.Cup.plusMinusFront`, `CFT.Cup.plusMinusBack`
+    (tuple formulas), `CFT.Cup.cochainCup` (composite `D.φ ≫ tensorHom f g ≫ pairing`).
+    seamcheck hidden_needs_ours 17 -> 0; no seam declared.
+  - Two trailing `rfl`s became "no goals" after the l06 tags (removed). sweep_erw: 13 of 23 `erw`
+    demoted to `rw`; 10 remain in DiagonalComposite where `rw` fails (sweep verdict).
+  - Extracted `d_eq_eqToHom_comp_d_comp_eqToHom` (HomologicalComplex, 2 users) and
+    `tensorHom_eqToHom_eqToHom` (monoidal, 2 users) from local `have`s; the two >40-line proofs
+    (`phiPosNeg_caseD_rhs{1,2}_bridge`, ~45/~50 lines) carry the three-questions comment.
+  - Remaining hidden seams are Mathlib-only: convention constants, `finCongr` (4 theorems), and 8
+    uncaptured theorems with no CFT constant in their unfolded sets.
+  Lessons:
+  - Next time, before converting a file-level `Fintype.ofFinite` to a named local instance, try
+    deleting it and `[Finite H]` from the `variable` line: in Cochain neither was used, and the
+    local instance alone leaves one "unused section variable" warning per theorem.
+  - Next time, run `sweep_erw.py run --files <Module>` + `apply` after tagging the upstream
+    wrappers, not before: here the tags made 13 of 23 `erw` demotable (160 s for a 1600-line file).
+  - Watch for seamcheck running in the background while you rebuild the module it is measuring:
+    the result is unusable; seamcheck on DiagonalComposite alone took ~8 min (--jobs 5).
+

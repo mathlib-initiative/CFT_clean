@@ -1,312 +1,324 @@
 {
-  "_comment": "Hand-curated judgement that generate.py renders into SUMMARY.md. Counts are NEVER stored here — the generator recounts them from the tree on every run, so this file cannot go stale about numbers. Determining that a declaration is a *pure alias* requires reading it; that judgement is what lives here.",
-  "updated": "2026-09-28",
-  "aliases": [],
-  "not_aliases": [
-    {
-      "name": "res",
-      "module": "CFT/Foundations/ChangeOfGroup.lean",
-      "why": "a partial application that fixes project-specific arguments (`groupCohomology.map H.subtype (𝟙 _) n`): the choice of homomorphism **is** the definition, so the name carries meaning"
-    },
-    {
-      "name": "cor",
-      "module": "CFT/Foundations/Corestriction.lean",
-      "why": "a construction, not a re-export: the homology map of the coset-transfer cochain map `corCochainMap`. Mathlib's corestriction (`groupHomology.coresNatTrans`) is a group-homology map, not this transfer"
-    },
-    {
-      "name": "tate_exact₂",
-      "module": "CFT/Foundations/Tate.lean",
-      "why": "real content, not a re-export"
-    },
-    {
-      "name": "Dual",
-      "module": "CFT/Foundations/PNilpotent.lean",
-      "why": "a type alias that is not safely deletable"
-    },
-    {
-      "name": "finite_groupCohomology",
-      "module": "CFT/Foundations/CochainComplex.lean",
-      "why": "genuine content Mathlib does not provide (finiteness of Hⁱ(G,M) for finite G and finite M)"
-    },
-    {
-      "name": "tateCohomologyIsoGroupCohomology",
-      "module": "CFT/Foundations/Tate.lean",
-      "why": "NOT a duplicate: Mathlib's `TateCohomology.isoGroupCohomology` requires `[Fintype G]` while this binds `[Finite G]` and pins the `Fintype.ofFinite` instance — it is the project's Finite→Fintype adapter"
-    },
-    {
-      "name": "tateCohomologyIsoGroupHomology",
-      "module": "CFT/Foundations/Tate.lean",
-      "why": "same Finite→Fintype adapter role as `tateCohomologyIsoGroupCohomology`"
-    },
-    {
-      "name": "tateNegIsoHomology",
-      "module": "CFT/ProfiniteCohomology/Homology.lean",
-      "why": "an `.app A` evaluation of Mathlib's `TateCohomology.isoGroupHomology` with the codomain restated as `groupHomology A n`, not a rename. It binds `[Fintype G]` itself (the file is a documented kept-`[Fintype]` residual), so it is the `[Fintype]` twin of `Tate.lean`'s `tateCohomologyIsoGroupHomology`, not a Finite→Fintype adapter. Repointing its users to that twin would swap their instance for `Fintype.ofFinite`, which the file's header records as breaking its defeq consumers: instance work, not a respelling"
-    },
-    {
-      "name": "tateCohomology_def",
-      "module": "CFT/Foundations/Tate.lean",
-      "why": "used as a `rw` lemma at Annihilation.lean; the spelling is load-bearing, so removing it is proof work rather than an alias removal"
-    }
-  ],
-  "open_items": [
-    {
-      "title": "Kernel floors from Mathlib #40156 in `Shapiro` statements: restate them, or restore priority 75?",
-      "detail": "Since #40156 removed the low priority of the `SubmonoidClass` instances, `Monoid ↥H` elaborates through `SubmonoidClass` while `[Group H]` lemmas at `↥H` keep `Subgroup.toGroup`. `isoExt_inv_naturality`, `groupCohomologyIsoExt_inv_naturality` and `groupCohomologyIsoExt_inv_extδ` mix both paths in the statement itself, so the kernel pays for the statements alone and no reproof removes it. Either restate them at one path, or restore `attribute [instance 75]` on the `(Add)SubmonoidClass` instances across CFT, which removed almost all of `Shapiro`'s #40156 growth in a test. The global priority change undoes a deliberate upstream mitigation and must be reported up front (Part I §6). The owner's decision (TechDebt §C21, Part II §19; the upstream report is Part IV M35).",
-      "size": "M"
-    },
-    {
-      "title": "`dsimp -index only` for `Deflation`'s `infTransCoeffIso` steps?",
-      "detail": "The `change` after `simp only [infTransCoeffIso]` in `deflation_comp_deflation_negOne` and in `deflation_thirdIso_naturality_negOne` goes away without default transparency only under `dsimp -index only […]`, a simp configuration used nowhere else in the project or Mathlib. The first also has a long flag-free `rw` chain; the second has no alternative within its heartbeat budget. If accepted, it is new debt and is reported first (Part I §6). The owner's decision (TechDebt §C20).",
-      "size": "S"
-    },
-    {
-      "title": "Tag `shiftUpIter`/`shiftDownIter` `implicit_reducible`?",
-      "detail": "`shiftUpIter_ihom_iso_one_cokernel_comm` closes with `exact key`, a default-level step across the plain recursive `shiftUpIter`/`shiftDownIter` at `1`. Tagging them would make it clean, but a global tag changes implicit-transparency unfolding in every dependent. The owner's decision (TechDebt §C16).",
-      "size": "S"
-    },
-    {
-      "title": "Retire the `CorestrictionResolution` route for ordinary cohomology?",
-      "detail": "The blueprint asks only for the explicit cochain map, and the reference project does corestriction by averaging in degree 0 plus dimension shifting. `CorestrictionResolution` is also one of the slow modules §C21 left alone. Decide before more cleanup goes into the resolution route. The owner's decision (TechDebt §C22).",
-      "size": "L"
-    },
-    {
-      "title": "Introduce a `TrivialCohomology` class?",
-      "detail": "In the reference project acyclicity is a typeclass, proved in a few lines from `coindIso` (TechDebt §C22, Part I §1.15–§1.16). Mathlib has none, and no Mathlib PR proposes one. Decide before more work on the acyclicity lemmas. The owner's decision.",
-      "size": "M"
-    },
-    {
-      "title": "aftk pin predates its scope and scheduling fixes",
-      "detail": "`lake-manifest.json` pins aftk `7fbee03`; upstream `main` (`17d641f`) has the fixes for `library`/`package` scope (aftk#15, `1b74bfb`) and batch scheduling (aftk#16, `17d641f`). Until the pin moves, name the root module (`module CFT`) in `rdeps`. Moving it changes the manifest: the owner's decision (`AFTK.md` Postscript).",
-      "size": "S"
-    },
-    {
-      "title": "No LICENSE file",
-      "detail": "The source files' copyright headers say \"Released under Apache 2.0 license as described in the file LICENSE\", but neither this repository nor the source one has that file (README, Provenance). The port PR deferred it. Adding one is the owner's decision.",
-      "size": "S"
-    },
-    {
-      "title": "CochainComplex.lean is misnamed",
-      "detail": "It now holds only `finite_groupCohomology` and no cochain complex. None of its direct importers uses the lemma: its one user, `InflationRestriction`, reaches it transitively, and by their import lines the direct importers already get Mathlib's `GroupCohomology.Basic` through their own imports. So instead of renaming the file, the import can probably be dropped from them and the lemma moved next to its user; confirm with a build first.",
-      "size": "S"
-    },
-    {
-      "title": "No CI ratchet",
-      "detail": "Cleanup wins that are not enforced erode. A step that fails when debt regrows — no file-level `set_option`, counts ≤ a checked-in baseline from `generate.py --json`, and the build's warnings equal by message to the documented target (the deliberate `sorry`s) — is cheap to build. Compare against the target, not the previous build: a bump's header-linter warnings were deferred out of a PR and then passed every build-to-build check (TechDebt §F16). `--wfail` cannot be that gate while the sorries stand (TechDebt §D), so the comment in `ci.yml` that ties it to retiring the `linter.*` overrides is stale.",
-      "size": "S"
-    },
-    {
-      "title": "The deliberate sorries",
-      "detail": "`ExtensionClassification`'s needs continuous sections of profinite surjections with finite kernel (Serre, *Galois Cohomology* I.1.2 Prop. 1) — real, citable mathematics and the long pole to zero sorries. Check whether recent Mathlib has gained anything adjacent before starting. `CompleteStandardHomIntertwiner`'s `…_residual` needs the degree-1 Hom ↔ tensor-coinvariants generator duality; its annotation holds the reduced goal and the plan.",
-      "size": "L"
-    },
-    {
-      "title": "canonicalInf duplicates an in-repo definition, not a Mathlib one",
-      "detail": "`CFT/ProfiniteCohomology/FiniteLayers.lean`'s `canonicalInf` (`(groupCohomology.infNatTrans U n).app A`) duplicates `CFT.Foundations.inf`: Mathlib's `infNatTrans_app` unfolds it to `inf`'s body. `inf` is itself kept (it is a meaningful partial application). Retiring `canonicalInf` repoints `inflationMap_comp_canonicalInf` and the finite-layer cocone in `FiniteLayerCocone.lean`; an internal-dedup task, out of scope for the Mathlib-duplication sweep.",
-      "size": "S"
-    },
-    {
-      "title": "Upstream: `implicit_reducible` on Mathlib's `Algebra/Homology/Opposite.lean`",
-      "detail": "Open as the owner's #44272 (2026-09-28; TechDebt Part IV M1). Tagging that file's definitions (`op`, `opSymm`, `unop`, `unopSymm`, `opFunctor`, `opInverse`, `unopFunctor`, `unopInverse`) `implicit_reducible` makes most of its simps lemmas `@[defeq]` and frees its own `set_option` lines; tested on a module copy, and each tag is needed (TechDebt §C23). Here it should make `ShapiroGlue`'s local `op`/`unop`/`opFunctor`/`unopFunctor` tags redundant, and probably the `rw!` in `homologyUnop_hom_naturality` (untested against an upstream-tagged file). Tell Joël Riou: #32840's new `LinearYonedaObj.lean` builds on `HomologicalComplex.unop`. #40112 was closed unmerged, and lean4#13557 would remove the lenient `:= rfl` path that hand-written twins rely on (Part II §8).",
-      "size": "M"
-    },
-    {
-      "title": "Watch Mathlib #32840 (the old `Ext` API retired)",
-      "detail": "Joël Riou's draft restates `groupCohomologyIsoExt` through `Abelian.Ext`, routes `groupCohomologyIso` around `isoExt`, deprecates the old `Ext` functor and `isoExt`, deletes `Rep.barResolution.extIso` (which `ShapiroGlue` uses), and tags `linearYonedaObj` and `linearYoneda` `implicit_reducible`. `ShapiroGlue` and `Shapiro` are built on the old spellings, so the bump that brings it in is a migration. Then drop `ShapiroGlue`'s local `linearYonedaObj`/`linearYoneda` tags, and re-test the `linYonedaMap` seam and the `hL := rfl` in `isoExt_inv_naturality_general` (TechDebt §C21, §C23). Review items and follow-up PRs: TechDebt Part IV M23–M25, M36–M38.",
-      "size": "L"
-    },
-    {
-      "title": "At the Mathlib #41539/#41545 bump",
-      "detail": "Mathlib #41545 (inflation in continuous cohomology) and #41539 (the functoriality refactor it waits on) are open, and `CFT/ForMathlib` stages #41545's names. On the bump that lands them: delete the files staged from #41545 (`ContCohomology/Inflation.lean`, `Group/Quotient.lean`), but first propose or move `QuotientTopGroup.map`, which is ours and sits in the latter. Follow #41539's rename of `ContinuousCohomology.map`/`map_id`/`map_comp` to `resMap`/…: the staged `map_congr` becomes `resMap_congr`, and `continuousInf` can become `inflNatTrans` (TechDebt §C12; deferred in PR #18; the PR work is TechDebt Part IV M13–M15).",
-      "size": "S"
-    },
-    {
-      "title": "Staged `CFT/ForMathlib` PRs never opened",
-      "detail": "The staging files for `Function.MulExact.piMap`/`comp_left`, the `ShortComplex.transpose` API (Mathlib has no `ShortComplex (ShortComplex C)` API), the witness-producing `exists_δ_apply`, the cocycle plumbing and the all-degree δ-representative ladder (TechDebt §C11), and `ContinuousCohomology.map_congr` (§C12) say \"not yet opened\". In the δ-ladder PR, propose restating `groupCohomology.δ_apply`'s `hy` in the ∘-form of its `hx` (§C11). A staging file is an open PR or a candidate that should become one (§D): search Mathlib's open and draft PRs first (Part I §1.14), then open each PR or move the lemmas next to their consumers, with every reference to this repository stripped. Each PR's exact content: TechDebt Part IV M4–M8 and M14.",
-      "size": "M"
-    },
-    {
-      "title": "Upstream candidates not yet staged",
-      "detail": "`groupCohomologyFunctor_additive` in `ChangeOfGroup.lean` (Mathlib makes `cochainsFunctor` additive but gives `groupCohomology.functor` only `PreservesZeroMorphisms`); `map_inclusion_eqToHom` in the same file, and the `eqToHom`-on-carrier lemmas `hom_eqToHom_apply`/`hom_eqToHom_res_apply` there (§C9's `Rep.res_eqToHom_hom_apply`); §C14's functor-level group-change API (`kerFunctor`/`kerFunctorChange`, `cokerFunctor`/`cokerFunctorChange`, `groupCohomologyChangeNatTrans`); and the `Rep` twin of `ModuleCat.monoidalClosed_pre_app`, which would make `StandardResolution`'s `preApp_apply` a `rfl` (§C22). Search the open PRs, then stage under Mathlib's names (TechDebt Part I §1.14, §D). Each checked against Mathlib on 2026-09-28: TechDebt Part IV M2, M12, M19, M27, M28.",
-      "size": "S"
-    },
-    {
-      "title": "`map_one_succ_eq_zero` duplicates Mathlib's `groupCohomology.map_eq_zero`",
-      "detail": "Deferred out of PR #17 and never tracked. Mathlib's `groupCohomology.map_eq_zero` subsumes `InflationRestriction.lean`'s `map_one_succ_eq_zero` (TechDebt §B4): replace its use in `infResComplexHigher` and delete it, with an old → new row in TechDebt (Part I §1.18). `HInfRes` can at most shorten that `zero` proof: it does not subsume `infResComplexHigher`, whose third term is the `G ⧸ H`-invariants of `Hⁿ(H, A)`.",
-      "size": "S"
-    },
-    {
-      "title": "Default-level steps that wait on Mathlib tags",
-      "detail": "Most of the default-level steps §C20 could not fix reach Mathlib definitions that local tags do not cover: `Representation.Coinvariants` (`tateCoker0Iso_pi`) and the standard-complex internals `classifyingSpaceUniversalCover`, `Action.ofMulAction`, `LinearMap.ofClass` and `Representation.trivial` (the resolution-comparison sites, `CompleteResolutionRestrictedLift`, `CompleteStandardHomIntertwiner`'s `hcomm`). Upstream fixes are the likely route, but not always tags: the 2026-09-28 review advises an API instead of tagging `Coinvariants.mk`/`lift`, and parks the standard-complex tags because Mathlib's own TODO asks for a refactor (TechDebt Part IV M30, M42). M30 first tries a CFT-only rebuild of `tateCoker0Iso` from Mathlib's `groupHomology.opcyclesIso₀`. Of the upstream needs, only `tateCoker0Iso_pi`'s is established, and `hcomm` also needs its `by simp` reworked. `TotalComplexAssembly`'s site needs `augmentedRow` tagged, which another section makes irreducible on purpose. Only the `change`s among them are scanned, with a generic remedy; each site's reason is in TechDebt §C20. Re-probe them with `dashboard/tools/seamprobe.lean` after any bump that tags these definitions.",
-      "size": "L"
-    },
-    {
-      "title": "Sweep the files that gained local `implicit_reducible` tags after §C19",
-      "detail": "The Maintenance protocol asks for a sweep of all three classes after any `implicit_reducible` tag lands in our files, and none is recorded after §C19's: §C20 tagged `CochainComplex.ConnectData.cochainComplex` and `.X` file-wide in `FiniteRepZeroModelTate`, `d3391ae` added `ShapiroGlue`'s file-level tag line, and §C21 added the tag sections `IsoExtNaturalityLinear` in `ShapiroGlue` and `δSquares` in `Shapiro`. Local tags do not reach dependents, but they can leave the flags, `erw`s and `change`s after them in the same file or section dead. Sweep those files with `sweep_set_options.py`, `sweep_erw.py` and the `change` check, and accept a removal only under the `with_implicit` and flag-on tests (TechDebt Part II §8, §14; §C18).",
-      "size": "S"
-    },
-    {
-      "title": "Kernel cost in slow modules off the critical path",
-      "detail": "`DimensionShift`, `StandardResolution`, `CorestrictionResolution` and `Deflation` slowed down at the upstream steps §C21 bisected (Lean's rc2 kernel change, Mathlib #40156), and §C21 left them alone; later edits of our own offset part of that. They do not set cold-build wall time on many cores, but a few-core CI runner pays their CPU. Method: TechDebt Part II §17 and §19. Their per-module times are not recorded in TechDebt, so re-measure first.",
-      "size": "M"
-    },
-    {
-      "title": "The `CharacterModule` ℤ-module diamond",
-      "detail": "`CharacterModule.instModule ℤ` against `AddCommGroup.toIntModule` in `Transfer`, `HMinusTwo` and `HMinusTwoNaturality`: not defeq even at default transparency, and most bridges are load-bearing. A few pieces go now (`coe_cast_module_linearEquiv` via a `letI`, the explicit `@LinearEquiv` types of `reflAb*`, the flag on `characterModuleReflexive_naturality` with a changed proof); the rest needs the objects stated with `CharacterModule.instModule` or as `AddEquiv`s (TechDebt §C17). No Mathlib change helps (TechDebt Part IV, dropped items).",
-      "size": "L"
-    },
-    {
-      "title": "`DimensionShift`/`Induced` duplicates and small API gaps",
-      "detail": "Left by §C16: `pre_app_hom_apply`, `pre_app_hom_toLinearMap` and `pre_app_hom_apply_eq_comp` state one fact; `ihomShortComplex_shortExact_of_injective` duplicates `ihom_op_map_shortExact_of_injective`, `indMap_comp_normHom` duplicates `normHom_naturality` (equal by `rfl`), and `indTensorRightIso` duplicates `Induced`'s `indTensorFirstIso`. `normLinearMap`, `normElementHom` and `indTensorIso` are still unfolded inside `simp` (candidates for `_apply` lemmas), and section `Down` binds `[Finite G]` before the group. From §C14: `qSubgroupRestrict` is `(q.subgroupComap H₁).comp (Subgroup.inclusion h)`. Record old → new for each (TechDebt Part I §1.18).",
-      "size": "S"
-    },
-    {
-      "title": "Module docs cite files this repository does not have",
-      "detail": "`FiniteLayerCocone.lean` and `ContinuousCochain.lean` cite `Colimit.lean`, `ColimitBridge.lean`, `HomologyCochainColimit.lean`, `ColimitReflect.lean`, `RestrictionColimit.lean` and `isColimit_finiteLayerCocone`, which exist only in the unported part of the original development. Say so where they are cited, or drop the references (TechDebt §C12; deferred in PR #18).",
-      "size": "S"
-    },
-    {
-      "title": "Stale comments in the source",
-      "detail": "`ChangeCompat.lean` keeps a `measured` heartbeat comment above `map_subgroupCongr_eqToHom` with no budget under it (the budget went in `21e1f6e`, which removed the scoped `set_option`s that were not load-bearing), so a grep for measured budgets lands on it. The measurement comment on `Deflation.lean`'s `deflation_thirdIso_naturality_profinite_negOne` cites the `whnf` timeout by a `Deflation.lean` line number that no longer points into that declaration. In `ShapiroGlue.lean`, `homologyUnop_hom_naturality`'s `rw!` line ends in `--works`. Fix the first two with the next Lean edit to those files; the third is Edison's (`d3391ae`), so ask him before removing it.",
-      "size": "S"
-    },
-    {
-      "title": "Defects in the dashboard's tools",
-      "detail": "A source review (2026-09-26) found that `sweep_erw.py` misses one-line `set_option … in erw`; mangles `at h <;> tac` and continuation-line `at` clauses; renders same-line calls at stale columns; hides timeouts; checks only each swept file's own text against the `--lake-root` copy, not the modules it imports; and, in `apply` without `--include-defs`, writes a combination that was never compiled together. Its verdicts are compile-only. `generate.py`'s `find_covered_decl` skips any line that starts with `@[`, so a flag above `@[simp] lemma foo …` is attributed to the next line's first token (the flag above `standardComplexRelabelIso_hom_f` is keyed `…::(standardComplexRelabelIso` in `annotations.json`): fix the finder, then re-key that annotation. `sweep_set_options.py`'s phase A pins an error on every removed flag that covers the erroring declaration, so a flag that shares a declaration with a load-bearing one is rejected without being tried alone (§C15). `sigcheck.lean` drops private declarations and hashes `pp.all` strings, which elide; move the sweeps onto the `Expr.hash` over every constant that §C18–§C21 used, and print its coverage. Until these are fixed, re-test every sweep verdict with the flag-on `with_implicit` check (TechDebt Part II §8, §14).",
-      "size": "M"
-    },
-    {
-      "title": "Fix queue still ordered by the import-graph blast radius",
-      "detail": "The blast radius counts importing modules, which says little about the declarations that actually use a flagged one (`AFTK.md` §4.3), and many flagged declarations are leaves. A batched `lake exe aftk rdeps module CFT --stdin --jsonl` answers every flagged declaration in seconds: add it to `generate.py` as an optional pass cached by commit, with a leaf badge, and read each row's `status` (`AFTK.md` §6.1). aftk's finding `key` could also replace `module::option=value::decl` as the annotation identity. Lower priority: run `sweep_set_options.py` on aftk's warm workers (`AFTK.md` §6.4), keeping the cold path for the timing gate and the checks of `AFTK.md` §7.1–§7.3.",
-      "size": "M"
-    },
-    {
-      "title": "Debt the scanner cannot see",
-      "detail": "`generate.py` counts `set_option`, `erw`, `change` and `sorry`. It does not see the seams that replaced flags: `attribute [local implicit_reducible]` on Mathlib definitions (`CategoryTheory.ihom`/`Rep.ihom` in `DimensionShift`, still untagged upstream, TechDebt Part IV M10–M11; `ConnectData` in `FiniteRepZeroModelTate`; `HomologicalComplex.single` in `ChainComplexConnectHomotopy`; the file-level and section tags in `ShapiroGlue` and `Shapiro`), or the `rw!` in `homologyUnop_hom_naturality`. Nor does it see the defeq abuse TechDebt §C18, §C20 and §C21 listed next to their edits: a `have` that restates an equation up to defeq (`hL := rfl` in `isoExt_inv_naturality_general`, passed as an argument; the restated `hSh` in `corSh_comm_δ` and `hDG`/`hDH` in `Transfer`, consumed by `rw`/`erw`), and closers that need default transparency (`exact`, `rfl`, `fin_cases … rfl`; the terminal `rfl` of `groupCohomologyIso_barResolution_hom`). Count the syntactic forms in the generator, and give the rest a soft class or annotations, so they stop living only in the log.",
-      "size": "M"
-    }
-  ],
-  "exempt": [
-    {
-      "what": "scoped `maxHeartbeats` budgets with an in-source measurement",
-      "where": "`Deflation.lean` (`deflation_thirdIso_naturality_negOne`, `deflation_thirdIso_naturality_profinite_negOne`, `tateδ_comp_deflation_negTwo`) and `InflationRestriction.lean` (`transgression`)",
-      "why": "each carries a comment recording that it times out at a lower budget and passes at this one: a measured cost, not a guess. The scanner cannot tell these from arbitrary budgets — do not test-remove without re-measuring. A budget without such a comment is ordinary debt."
-    },
-    {
-      "what": "`lakefile.toml` `[leanOptions]`",
-      "where": "`maxSynthPendingDepth = 3`, `relaxedAutoImplicit = false`, the Mathlib linter set, `pp.unicode.fun`",
-      "why": "project configuration, not debt"
-    }
-  ],
-  "_milestones_comment": "Which commits are worth marking is judgement, so the labels live here. The COUNTS are not stored — generate.py re-scans each commit's tree every run, so they cannot drift and always reflect the current scanner.",
-  "milestones": [
-    {
-      "label": "pre-bump baseline",
-      "commit": "bc6ec4e",
-      "date": "2026-08-16",
-      "note": "verbatim port, green on Lean v4.31.0"
-    },
-    {
-      "label": "bump green",
-      "commit": "5c02833",
-      "date": "2026-08-17",
-      "note": "v4.34.0-rc1 + Mathlib master; flags added to get the tree compiling"
-    },
-    {
-      "label": "all options scoped",
-      "commit": "d918e52",
-      "date": "2026-08-17",
-      "note": "every file-level flag narrowed to the declarations the compiler confirmed"
-    },
-    {
-      "label": "Mathlib aliases retired",
-      "commit": "7931959",
-      "date": "2026-08-18",
-      "note": "22 duplications deleted, ~1000 call sites repointed"
-    },
-    {
-      "label": "resolution lemmas extracted",
-      "commit": "99ed581",
-      "date": "2026-08-19",
-      "note": "ChainComplexConnectHomotopy refactor"
-    },
-    {
-      "label": "non-load-bearing flags swept",
-      "commit": "21e1f6e",
-      "date": "2026-08-25",
-      "note": "97 of 590 scoped flags removed mechanically; 3 rejected for statement drift"
-    },
-    {
-      "label": "Mathlib bb682550 bump",
-      "commit": "9f225bd",
-      "date": "2026-08-25",
-      "note": "v4.34.0-rc2 + Mathlib bb682550 (218 commits); zero source edits, counts flat"
-    },
-    {
-      "label": "ChangeOfGroup cleaned",
-      "commit": "bebc323",
-      "date": "2026-08-30",
-      "note": "PR #13: ChangeOfGroup.lean to zero set_option/erw (and no `change` in the cleaned sections), the six map_congr re-proofs retired repo-wide, CFT/ForMathlib staging added; Mathlib 2ca39e6298 (picks up #43227)"
-    },
-    {
-      "label": "erw counted per rewrite",
-      "commit": "49a0170",
-      "date": "2026-08-31",
-      "note": "PR #15: each `erw [a, b]` now counts per rewrite (352), 221 of them proved demotable to `rw`; `change` tracked as soft debt"
-    },
-    {
-      "label": "Mathlib 2ff8073d bump",
-      "commit": "9e7d483",
-      "date": "2026-09-14",
-      "note": "v4.34.0-rc2 + Mathlib 2ff8073df352 (picks up #42894); QuotientGroup staging retired since #43221 landed; counts flat"
-    },
-    {
-      "label": "δ-ladder staged, LES golfed",
-      "commit": "87513ba",
-      "date": "2026-09-18",
-      "note": "PR #16: les_δ_δ_anticomm loses its respectTransparency flag and `change`; 3×3 anticommutativity restated via `ShortComplex.transpose`; the all-degree δ-representative ladder staged in CFT/ForMathlib; Foundations/LongExactSequence.lean at zero `have`s"
-    },
-    {
-      "label": "continuous inflation on #41545",
-      "commit": "ba78be4",
-      "date": "2026-09-23",
-      "note": "PR #18: continuous inflation rebuilt on Mathlib #41545's setup, its names staged in CFT/ForMathlib; the `HEq` transport gone, and with it `finiteLayerSystemCont`'s maxHeartbeats"
-    },
-    {
-      "label": "group change and dimension shifting rebuilt",
-      "commit": "c79a71c",
-      "date": "2026-09-25",
-      "note": "PR #19: InflationRestrictionGroupChange rebuilt functor-first, Mathlib duplicates removed and the spare universe fixed, dimension shifting over any ring with `implicit_reducible` tags in place of flags"
-    },
-    {
-      "label": "dead debt removed cleanly",
-      "commit": "c6bbb3e",
-      "date": "2026-09-26",
-      "note": "PR #19: 56 of 121 dead items removed under the with_implicit standard (17 flags, 29 change/show, 4 erw rewrites, 6 others); Rep.hV2 priority staged"
-    },
-    {
-      "label": "Mathlib 8de4fb72 bump",
-      "commit": "c9a8f0a",
-      "date": "2026-09-26",
-      "note": "v4.35.0-rc3 + Mathlib 8de4fb7272 (picks up #44219, #44191); Rep.hV2 staging retired since #44219 landed; counts flat"
-    },
-    {
-      "label": "post-bump sweep",
-      "commit": "aa5ddfa",
-      "date": "2026-09-26",
-      "note": "PR #19: whole-tree sweep of flags, erw and change/show; 47 more dead items (2 flags, 24 erw rewrites, 29 change/show), none freed by the bump"
-    },
-    {
-      "label": "default-level seams",
-      "commit": "d05b0f4",
-      "date": "2026-09-26",
-      "note": "PR #19: `change`s and closers that needed default transparency respelled through API and equation lemmas, `erw` inside definitions demoted; no flag moved"
-    },
-    {
-      "label": "kernel cost won back",
-      "commit": "05e951c",
-      "date": "2026-09-28",
-      "note": "PR #19: ShapiroGlue, Shapiro and CorestrictionResolutionMap reproved so the kernel stops re-deriving defeq between spellings (Lean rc2 kernel change, Mathlib #40156); cold build 203.7 s → 131.0 s; 8 flags, 2 maxHeartbeats, 6 erw calls (15 rewrites), 5 change removed"
-    }
-  ]
+ "_comment": "Hand-curated judgement that generate.py renders into SUMMARY.md. Counts are NEVER stored here — the generator recounts them from the tree on every run, so this file cannot go stale about numbers. Determining that a declaration is a *pure alias* requires reading it; that judgement is what lives here.",
+ "updated": "2026-09-30",
+ "aliases": [],
+ "not_aliases": [
+  {
+   "name": "res",
+   "module": "CFT/Foundations/ChangeOfGroup.lean",
+   "why": "a partial application that fixes project-specific arguments (`groupCohomology.map H.subtype (𝟙 _) n`): the choice of homomorphism **is** the definition, so the name carries meaning"
+  },
+  {
+   "name": "cor",
+   "module": "CFT/Foundations/Corestriction.lean",
+   "why": "a construction, not a re-export: the homology map of the coset-transfer cochain map `corCochainMap`. Mathlib's corestriction (`groupHomology.coresNatTrans`) is a group-homology map, not this transfer"
+  },
+  {
+   "name": "tate_exact₂",
+   "module": "CFT/Foundations/Tate.lean",
+   "why": "real content, not a re-export"
+  },
+  {
+   "name": "Dual",
+   "module": "CFT/Foundations/PNilpotent.lean",
+   "why": "a type alias that is not safely deletable"
+  },
+  {
+   "name": "finite_groupCohomology",
+   "module": "CFT/Foundations/CochainComplex.lean",
+   "why": "genuine content Mathlib does not provide (finiteness of Hⁱ(G,M) for finite G and finite M)"
+  },
+  {
+   "name": "tateCohomologyIsoGroupCohomology",
+   "module": "CFT/Foundations/Tate.lean",
+   "why": "NOT a duplicate: Mathlib's `TateCohomology.isoGroupCohomology` requires `[Fintype G]` while this binds `[Finite G]` and pins the `Fintype.ofFinite` instance — it is the project's Finite→Fintype adapter"
+  },
+  {
+   "name": "tateCohomologyIsoGroupHomology",
+   "module": "CFT/Foundations/Tate.lean",
+   "why": "same Finite→Fintype adapter role as `tateCohomologyIsoGroupCohomology`"
+  },
+  {
+   "name": "tateNegIsoHomology",
+   "module": "CFT/ProfiniteCohomology/Homology.lean",
+   "why": "an `.app A` evaluation of Mathlib's `TateCohomology.isoGroupHomology` with the codomain restated as `groupHomology A n`, not a rename. It binds `[Fintype G]` itself (the file is a documented kept-`[Fintype]` residual), so it is the `[Fintype]` twin of `Tate.lean`'s `tateCohomologyIsoGroupHomology`, not a Finite→Fintype adapter. Repointing its users to that twin would swap their instance for `Fintype.ofFinite`, which the file's header records as breaking its defeq consumers: instance work, not a respelling"
+  },
+  {
+   "name": "tateCohomology_def",
+   "module": "CFT/Foundations/Tate.lean",
+   "why": "used as a `rw` lemma at Annihilation.lean; the spelling is load-bearing, so removing it is proof work rather than an alias removal"
+  }
+ ],
+ "open_items": [
+  {
+   "title": "Kernel floors from Mathlib #40156 in `Shapiro` statements: restate them, or restore priority 75?",
+   "detail": "Since #40156 removed the low priority of the `SubmonoidClass` instances, `Monoid ↥H` elaborates through `SubmonoidClass` while `[Group H]` lemmas at `↥H` keep `Subgroup.toGroup`. `isoExt_inv_naturality`, `groupCohomologyIsoExt_inv_naturality` and `groupCohomologyIsoExt_inv_extδ` mix both paths in the statement itself, so the kernel pays for the statements alone and no reproof removes it. Either restate them at one path, or restore `attribute [instance 75]` on the `(Add)SubmonoidClass` instances across CFT, which removed almost all of `Shapiro`'s #40156 growth in a test. The global priority change undoes a deliberate upstream mitigation and must be reported up front (Part I §6). The owner's decision (TechDebt §C21, Part II §19; the upstream report is Part IV M35).",
+   "size": "M"
+  },
+  {
+   "title": "`dsimp -index only` for `Deflation`'s `infTransCoeffIso` steps?",
+   "detail": "The `change` after `simp only [infTransCoeffIso]` in `deflation_comp_deflation_negOne` and in `deflation_thirdIso_naturality_negOne` goes away without default transparency only under `dsimp -index only […]`, a simp configuration used nowhere else in the project or Mathlib. The first also has a long flag-free `rw` chain; the second has no alternative within its heartbeat budget. If accepted, it is new debt and is reported first (Part I §6). The owner's decision (TechDebt §C20).",
+   "size": "S"
+  },
+  {
+   "title": "Tag `shiftUpIter`/`shiftDownIter` `implicit_reducible`?",
+   "detail": "`shiftUpIter_ihom_iso_one_cokernel_comm` closes with `exact key`, a default-level step across the plain recursive `shiftUpIter`/`shiftDownIter` at `1`. Tagging them would make it clean, but a global tag changes implicit-transparency unfolding in every dependent. The owner's decision (TechDebt §C16).",
+   "size": "S"
+  },
+  {
+   "title": "Retire the `CorestrictionResolution` route for ordinary cohomology?",
+   "detail": "The blueprint asks only for the explicit cochain map, and the reference project does corestriction by averaging in degree 0 plus dimension shifting. `CorestrictionResolution` is also one of the slow modules §C21 left alone. Decide before more cleanup goes into the resolution route. The owner's decision (TechDebt §C22).",
+   "size": "L"
+  },
+  {
+   "title": "Introduce a `TrivialCohomology` class?",
+   "detail": "In the reference project acyclicity is a typeclass, proved in a few lines from `coindIso` (TechDebt §C22, Part I §1.15–§1.16). Mathlib has none, and no Mathlib PR proposes one. Decide before more work on the acyclicity lemmas. The owner's decision.",
+   "size": "M"
+  },
+  {
+   "title": "aftk pin predates its scope and scheduling fixes",
+   "detail": "`lake-manifest.json` pins aftk `7fbee03`; upstream `main` (`17d641f`) has the fixes for `library`/`package` scope (aftk#15, `1b74bfb`) and batch scheduling (aftk#16, `17d641f`). Until the pin moves, name the root module (`module CFT`) in `rdeps`. Moving it changes the manifest: the owner's decision (`AFTK.md` Postscript).",
+   "size": "S"
+  },
+  {
+   "title": "No LICENSE file",
+   "detail": "The source files' copyright headers say \"Released under Apache 2.0 license as described in the file LICENSE\", but neither this repository nor the source one has that file (README, Provenance). The port PR deferred it. Adding one is the owner's decision.",
+   "size": "S"
+  },
+  {
+   "title": "CochainComplex.lean is misnamed",
+   "detail": "It now holds only `finite_groupCohomology` and no cochain complex. None of its direct importers uses the lemma: its one user, `InflationRestriction`, reaches it transitively, and by their import lines the direct importers already get Mathlib's `GroupCohomology.Basic` through their own imports. So instead of renaming the file, the import can probably be dropped from them and the lemma moved next to its user; confirm with a build first.",
+   "size": "S"
+  },
+  {
+   "title": "No CI ratchet",
+   "detail": "Cleanup wins that are not enforced erode. A step that fails when debt regrows — no file-level `set_option`, counts ≤ a checked-in baseline from `generate.py --json`, and the build's warnings equal by message to the documented target (the deliberate `sorry`s) — is cheap to build. Compare against the target, not the previous build: a bump's header-linter warnings were deferred out of a PR and then passed every build-to-build check (TechDebt §F16). `--wfail` cannot be that gate while the sorries stand (TechDebt §D), so the comment in `ci.yml` that ties it to retiring the `linter.*` overrides is stale.",
+   "size": "S"
+  },
+  {
+   "title": "The deliberate sorries",
+   "detail": "`ExtensionClassification`'s needs continuous sections of profinite surjections with finite kernel (Serre, *Galois Cohomology* I.1.2 Prop. 1) — real, citable mathematics and the long pole to zero sorries. Check whether recent Mathlib has gained anything adjacent before starting. `CompleteStandardHomIntertwiner`'s `…_residual` needs the degree-1 Hom ↔ tensor-coinvariants generator duality; its annotation holds the reduced goal and the plan.",
+   "size": "L"
+  },
+  {
+   "title": "canonicalInf duplicates an in-repo definition, not a Mathlib one",
+   "detail": "`CFT/ProfiniteCohomology/FiniteLayers.lean`'s `canonicalInf` (`(groupCohomology.infNatTrans U n).app A`) duplicates `CFT.Foundations.inf`: Mathlib's `infNatTrans_app` unfolds it to `inf`'s body. `inf` is itself kept (it is a meaningful partial application). Retiring `canonicalInf` repoints `inflationMap_comp_canonicalInf` and the finite-layer cocone in `FiniteLayerCocone.lean`; an internal-dedup task, out of scope for the Mathlib-duplication sweep.",
+   "size": "S"
+  },
+  {
+   "title": "Upstream: `implicit_reducible` on Mathlib's `Algebra/Homology/Opposite.lean`",
+   "detail": "Open as the owner's #44272 (2026-09-28; TechDebt Part IV M1). Tagging that file's definitions (`op`, `opSymm`, `unop`, `unopSymm`, `opFunctor`, `opInverse`, `unopFunctor`, `unopInverse`) `implicit_reducible` makes most of its simps lemmas `@[defeq]` and frees its own `set_option` lines; tested on a module copy, and each tag is needed (TechDebt §C23). Here it should make `ShapiroGlue`'s local `op`/`unop`/`opFunctor`/`unopFunctor` tags redundant, and probably the `rw!` in `homologyUnop_hom_naturality` (untested against an upstream-tagged file). Tell Joël Riou: #32840's new `LinearYonedaObj.lean` builds on `HomologicalComplex.unop`. #40112 was closed unmerged, and lean4#13557 would remove the lenient `:= rfl` path that hand-written twins rely on (Part II §8).",
+   "size": "M"
+  },
+  {
+   "title": "Watch Mathlib #32840 (the old `Ext` API retired)",
+   "detail": "Joël Riou's draft restates `groupCohomologyIsoExt` through `Abelian.Ext`, routes `groupCohomologyIso` around `isoExt`, deprecates the old `Ext` functor and `isoExt`, deletes `Rep.barResolution.extIso` (which `ShapiroGlue` uses), and tags `linearYonedaObj` and `linearYoneda` `implicit_reducible`. `ShapiroGlue` and `Shapiro` are built on the old spellings, so the bump that brings it in is a migration. Then drop `ShapiroGlue`'s local `linearYonedaObj`/`linearYoneda` tags, and re-test the `linYonedaMap` seam and the `hL := rfl` in `isoExt_inv_naturality_general` (TechDebt §C21, §C23). Review items and follow-up PRs: TechDebt Part IV M23–M25, M36–M38.",
+   "size": "L"
+  },
+  {
+   "title": "At the Mathlib #41539/#41545 bump",
+   "detail": "Mathlib #41545 (inflation in continuous cohomology) and #41539 (the functoriality refactor it waits on) are open, and `CFT/ForMathlib` stages #41545's names. On the bump that lands them: delete the files staged from #41545 (`ContCohomology/Inflation.lean`, `Group/Quotient.lean`), but first propose or move `QuotientTopGroup.map`, which is ours and sits in the latter. Follow #41539's rename of `ContinuousCohomology.map`/`map_id`/`map_comp` to `resMap`/…: the staged `map_congr` becomes `resMap_congr`, and `continuousInf` can become `inflNatTrans` (TechDebt §C12; deferred in PR #18; the PR work is TechDebt Part IV M13–M15).",
+   "size": "S"
+  },
+  {
+   "title": "Staged `CFT/ForMathlib` PRs never opened",
+   "detail": "The staging files for `Function.MulExact.piMap`/`comp_left`, the `ShortComplex.transpose` API (Mathlib has no `ShortComplex (ShortComplex C)` API), the witness-producing `exists_δ_apply`, the cocycle plumbing and the all-degree δ-representative ladder (TechDebt §C11), and `ContinuousCohomology.map_congr` (§C12) say \"not yet opened\". In the δ-ladder PR, propose restating `groupCohomology.δ_apply`'s `hy` in the ∘-form of its `hx` (§C11). A staging file is an open PR or a candidate that should become one (§D): search Mathlib's open and draft PRs first (Part I §1.14), then open each PR or move the lemmas next to their consumers, with every reference to this repository stripped. Each PR's exact content: TechDebt Part IV M4–M8 and M14.",
+   "size": "M"
+  },
+  {
+   "title": "Upstream candidates not yet staged",
+   "detail": "`groupCohomologyFunctor_additive` in `ChangeOfGroup.lean` (Mathlib makes `cochainsFunctor` additive but gives `groupCohomology.functor` only `PreservesZeroMorphisms`); `map_inclusion_eqToHom` in the same file, and the `eqToHom`-on-carrier lemmas `hom_eqToHom_apply`/`hom_eqToHom_res_apply` there (§C9's `Rep.res_eqToHom_hom_apply`); §C14's functor-level group-change API (`kerFunctor`/`kerFunctorChange`, `cokerFunctor`/`cokerFunctorChange`, `groupCohomologyChangeNatTrans`); and the `Rep` twin of `ModuleCat.monoidalClosed_pre_app`, which would make `StandardResolution`'s `preApp_apply` a `rfl` (§C22). Search the open PRs, then stage under Mathlib's names (TechDebt Part I §1.14, §D). Each checked against Mathlib on 2026-09-28: TechDebt Part IV M2, M12, M19, M27, M28.",
+   "size": "S"
+  },
+  {
+   "title": "`map_one_succ_eq_zero` duplicates Mathlib's `groupCohomology.map_eq_zero`",
+   "detail": "Deferred out of PR #17 and never tracked. Mathlib's `groupCohomology.map_eq_zero` subsumes `InflationRestriction.lean`'s `map_one_succ_eq_zero` (TechDebt §B4): replace its use in `infResComplexHigher` and delete it, with an old → new row in TechDebt (Part I §1.18). `HInfRes` can at most shorten that `zero` proof: it does not subsume `infResComplexHigher`, whose third term is the `G ⧸ H`-invariants of `Hⁿ(H, A)`.",
+   "size": "S"
+  },
+  {
+   "title": "Default-level steps that wait on Mathlib tags",
+   "detail": "Most of the default-level steps §C20 could not fix reach Mathlib definitions that local tags do not cover: `Representation.Coinvariants` (`tateCoker0Iso_pi`) and the standard-complex internals `classifyingSpaceUniversalCover`, `Action.ofMulAction`, `LinearMap.ofClass` and `Representation.trivial` (the resolution-comparison sites, `CompleteResolutionRestrictedLift`, `CompleteStandardHomIntertwiner`'s `hcomm`). Upstream fixes are the likely route, but not always tags: the 2026-09-28 review advises an API instead of tagging `Coinvariants.mk`/`lift`, and parks the standard-complex tags because Mathlib's own TODO asks for a refactor (TechDebt Part IV M30, M42). M30 first tries a CFT-only rebuild of `tateCoker0Iso` from Mathlib's `groupHomology.opcyclesIso₀`. Of the upstream needs, only `tateCoker0Iso_pi`'s is established, and `hcomm` also needs its `by simp` reworked. `TotalComplexAssembly`'s site needs `augmentedRow` tagged, which another section makes irreducible on purpose. Only the `change`s among them are scanned, with a generic remedy; each site's reason is in TechDebt §C20. Re-probe them with `dashboard/tools/seamprobe.lean` after any bump that tags these definitions.",
+   "size": "L"
+  },
+  {
+   "title": "Sweep the files that gained local `implicit_reducible` tags after §C19",
+   "detail": "The Maintenance protocol asks for a sweep of all three classes after any `implicit_reducible` tag lands in our files, and none is recorded after §C19's: §C20 tagged `CochainComplex.ConnectData.cochainComplex` and `.X` file-wide in `FiniteRepZeroModelTate`, `d3391ae` added `ShapiroGlue`'s file-level tag line, and §C21 added the tag sections `IsoExtNaturalityLinear` in `ShapiroGlue` and `δSquares` in `Shapiro`. Local tags do not reach dependents, but they can leave the flags, `erw`s and `change`s after them in the same file or section dead. Sweep those files with `sweep_set_options.py`, `sweep_erw.py` and the `change` check, and accept a removal only under the `with_implicit` and flag-on tests (TechDebt Part II §8, §14; §C18).",
+   "size": "S"
+  },
+  {
+   "title": "Kernel cost in slow modules off the critical path",
+   "detail": "`DimensionShift`, `StandardResolution`, `CorestrictionResolution` and `Deflation` slowed down at the upstream steps §C21 bisected (Lean's rc2 kernel change, Mathlib #40156), and §C21 left them alone; later edits of our own offset part of that. They do not set cold-build wall time on many cores, but a few-core CI runner pays their CPU. Method: TechDebt Part II §17 and §19. Their per-module times are not recorded in TechDebt, so re-measure first.",
+   "size": "M"
+  },
+  {
+   "title": "The `CharacterModule` ℤ-module diamond",
+   "detail": "`CharacterModule.instModule ℤ` against `AddCommGroup.toIntModule` in `Transfer`, `HMinusTwo` and `HMinusTwoNaturality`: not defeq even at default transparency, and most bridges are load-bearing. A few pieces go now (`coe_cast_module_linearEquiv` via a `letI`, the explicit `@LinearEquiv` types of `reflAb*`, the flag on `characterModuleReflexive_naturality` with a changed proof); the rest needs the objects stated with `CharacterModule.instModule` or as `AddEquiv`s (TechDebt §C17). No Mathlib change helps (TechDebt Part IV, dropped items).",
+   "size": "L"
+  },
+  {
+   "title": "`DimensionShift`/`Induced` duplicates and small API gaps",
+   "detail": "Left by §C16: `pre_app_hom_apply`, `pre_app_hom_toLinearMap` and `pre_app_hom_apply_eq_comp` state one fact; `ihomShortComplex_shortExact_of_injective` duplicates `ihom_op_map_shortExact_of_injective`, `indMap_comp_normHom` duplicates `normHom_naturality` (equal by `rfl`), and `indTensorRightIso` duplicates `Induced`'s `indTensorFirstIso`. `normLinearMap`, `normElementHom` and `indTensorIso` are still unfolded inside `simp` (candidates for `_apply` lemmas), and section `Down` binds `[Finite G]` before the group. From §C14: `qSubgroupRestrict` is `(q.subgroupComap H₁).comp (Subgroup.inclusion h)`. Record old → new for each (TechDebt Part I §1.18).",
+   "size": "S"
+  },
+  {
+   "title": "Module docs cite files this repository does not have",
+   "detail": "`FiniteLayerCocone.lean` and `ContinuousCochain.lean` cite `Colimit.lean`, `ColimitBridge.lean`, `HomologyCochainColimit.lean`, `ColimitReflect.lean`, `RestrictionColimit.lean` and `isColimit_finiteLayerCocone`, which exist only in the unported part of the original development. Say so where they are cited, or drop the references (TechDebt §C12; deferred in PR #18).",
+   "size": "S"
+  },
+  {
+   "title": "Stale comments in the source",
+   "detail": "`ChangeCompat.lean` keeps a `measured` heartbeat comment above `map_subgroupCongr_eqToHom` with no budget under it (the budget went in `21e1f6e`, which removed the scoped `set_option`s that were not load-bearing), so a grep for measured budgets lands on it. The measurement comment on `Deflation.lean`'s `deflation_thirdIso_naturality_profinite_negOne` cites the `whnf` timeout by a `Deflation.lean` line number that no longer points into that declaration. In `ShapiroGlue.lean`, `homologyUnop_hom_naturality`'s `rw!` line ends in `--works`. Fix the first two with the next Lean edit to those files; the third is Edison's (`d3391ae`), so ask him before removing it.",
+   "size": "S"
+  },
+  {
+   "title": "Defects in the dashboard's tools",
+   "detail": "A source review (2026-09-26) found that `sweep_erw.py` misses one-line `set_option … in erw`; mangles `at h <;> tac` and continuation-line `at` clauses; renders same-line calls at stale columns; hides timeouts; checks only each swept file's own text against the `--lake-root` copy, not the modules it imports; and, in `apply` without `--include-defs`, writes a combination that was never compiled together. Its verdicts are compile-only. `generate.py`'s `find_covered_decl` skips any line that starts with `@[`, so a flag above `@[simp] lemma foo …` is attributed to the next line's first token (the flag above `standardComplexRelabelIso_hom_f` is keyed `…::(standardComplexRelabelIso` in `annotations.json`): fix the finder, then re-key that annotation. `sweep_set_options.py`'s phase A pins an error on every removed flag that covers the erroring declaration, so a flag that shares a declaration with a load-bearing one is rejected without being tried alone (§C15). `sigcheck.lean` drops private declarations and hashes `pp.all` strings, which elide; move the sweeps onto the `Expr.hash` over every constant that §C18–§C21 used, and print its coverage. Until these are fixed, re-test every sweep verdict with the flag-on `with_implicit` check (TechDebt Part II §8, §14).",
+   "size": "M"
+  },
+  {
+   "title": "Fix queue still ordered by the import-graph blast radius",
+   "detail": "The blast radius counts importing modules, which says little about the declarations that actually use a flagged one (`AFTK.md` §4.3), and many flagged declarations are leaves. A batched `lake exe aftk rdeps module CFT --stdin --jsonl` answers every flagged declaration in seconds: add it to `generate.py` as an optional pass cached by commit, with a leaf badge, and read each row's `status` (`AFTK.md` §6.1). aftk's finding `key` could also replace `module::option=value::decl` as the annotation identity. Lower priority: run `sweep_set_options.py` on aftk's warm workers (`AFTK.md` §6.4), keeping the cold path for the timing gate and the checks of `AFTK.md` §7.1–§7.3.",
+   "size": "M"
+  },
+  {
+   "title": "Debt the scanner cannot see",
+   "detail": "`generate.py` counts `set_option`, `erw`, `change` and `sorry`. It does not see the seams that replaced flags: `attribute [local implicit_reducible]` on Mathlib definitions (`CategoryTheory.ihom`/`Rep.ihom` in `DimensionShift`, still untagged upstream, TechDebt Part IV M10–M11; `ConnectData` in `FiniteRepZeroModelTate`; `HomologicalComplex.single` in `ChainComplexConnectHomotopy`; the file-level and section tags in `ShapiroGlue` and `Shapiro`), or the `rw!` in `homologyUnop_hom_naturality`. Nor does it see the defeq abuse TechDebt §C18, §C20 and §C21 listed next to their edits: a `have` that restates an equation up to defeq (`hL := rfl` in `isoExt_inv_naturality_general`, passed as an argument; the restated `hSh` in `corSh_comm_δ` and `hDG`/`hDH` in `Transfer`, consumed by `rw`/`erw`), and closers that need default transparency (`exact`, `rfl`, `fin_cases … rfl`; the terminal `rfl` of `groupCohomologyIso_barResolution_hom`). Count the syntactic forms in the generator, and give the rest a soft class or annotations, so they stop living only in the log.",
+   "size": "M"
+  }
+ ],
+ "exempt": [
+  {
+   "what": "scoped `maxHeartbeats` budgets with an in-source measurement",
+   "where": "`Deflation.lean` (`deflation_thirdIso_naturality_negOne`, `deflation_thirdIso_naturality_profinite_negOne`, `tateδ_comp_deflation_negTwo`) and `InflationRestriction.lean` (`transgression`)",
+   "why": "each carries a comment recording that it times out at a lower budget and passes at this one: a measured cost, not a guess. The scanner cannot tell these from arbitrary budgets — do not test-remove without re-measuring. A budget without such a comment is ordinary debt."
+  },
+  {
+   "what": "`lakefile.toml` `[leanOptions]`",
+   "where": "`maxSynthPendingDepth = 3`, `relaxedAutoImplicit = false`, the Mathlib linter set, `pp.unicode.fun`",
+   "why": "project configuration, not debt"
+  }
+ ],
+ "_milestones_comment": "Which commits are worth marking is judgement, so the labels live here. The COUNTS are not stored — generate.py re-scans each commit's tree every run, so they cannot drift and always reflect the current scanner.",
+ "milestones": [
+  {
+   "label": "pre-bump baseline",
+   "commit": "bc6ec4e",
+   "date": "2026-08-16",
+   "note": "verbatim port, green on Lean v4.31.0"
+  },
+  {
+   "label": "bump green",
+   "commit": "5c02833",
+   "date": "2026-08-17",
+   "note": "v4.34.0-rc1 + Mathlib master; flags added to get the tree compiling"
+  },
+  {
+   "label": "all options scoped",
+   "commit": "d918e52",
+   "date": "2026-08-17",
+   "note": "every file-level flag narrowed to the declarations the compiler confirmed"
+  },
+  {
+   "label": "Mathlib aliases retired",
+   "commit": "7931959",
+   "date": "2026-08-18",
+   "note": "22 duplications deleted, ~1000 call sites repointed"
+  },
+  {
+   "label": "resolution lemmas extracted",
+   "commit": "99ed581",
+   "date": "2026-08-19",
+   "note": "ChainComplexConnectHomotopy refactor"
+  },
+  {
+   "label": "non-load-bearing flags swept",
+   "commit": "21e1f6e",
+   "date": "2026-08-25",
+   "note": "97 of 590 scoped flags removed mechanically; 3 rejected for statement drift"
+  },
+  {
+   "label": "Mathlib bb682550 bump",
+   "commit": "9f225bd",
+   "date": "2026-08-25",
+   "note": "v4.34.0-rc2 + Mathlib bb682550 (218 commits); zero source edits, counts flat"
+  },
+  {
+   "label": "ChangeOfGroup cleaned",
+   "commit": "bebc323",
+   "date": "2026-08-30",
+   "note": "PR #13: ChangeOfGroup.lean to zero set_option/erw (and no `change` in the cleaned sections), the six map_congr re-proofs retired repo-wide, CFT/ForMathlib staging added; Mathlib 2ca39e6298 (picks up #43227)"
+  },
+  {
+   "label": "erw counted per rewrite",
+   "commit": "49a0170",
+   "date": "2026-08-31",
+   "note": "PR #15: each `erw [a, b]` now counts per rewrite (352), 221 of them proved demotable to `rw`; `change` tracked as soft debt"
+  },
+  {
+   "label": "Mathlib 2ff8073d bump",
+   "commit": "9e7d483",
+   "date": "2026-09-14",
+   "note": "v4.34.0-rc2 + Mathlib 2ff8073df352 (picks up #42894); QuotientGroup staging retired since #43221 landed; counts flat"
+  },
+  {
+   "label": "δ-ladder staged, LES golfed",
+   "commit": "87513ba",
+   "date": "2026-09-18",
+   "note": "PR #16: les_δ_δ_anticomm loses its respectTransparency flag and `change`; 3×3 anticommutativity restated via `ShortComplex.transpose`; the all-degree δ-representative ladder staged in CFT/ForMathlib; Foundations/LongExactSequence.lean at zero `have`s"
+  },
+  {
+   "label": "continuous inflation on #41545",
+   "commit": "ba78be4",
+   "date": "2026-09-23",
+   "note": "PR #18: continuous inflation rebuilt on Mathlib #41545's setup, its names staged in CFT/ForMathlib; the `HEq` transport gone, and with it `finiteLayerSystemCont`'s maxHeartbeats"
+  },
+  {
+   "label": "group change and dimension shifting rebuilt",
+   "commit": "c79a71c",
+   "date": "2026-09-25",
+   "note": "PR #19: InflationRestrictionGroupChange rebuilt functor-first, Mathlib duplicates removed and the spare universe fixed, dimension shifting over any ring with `implicit_reducible` tags in place of flags"
+  },
+  {
+   "label": "dead debt removed cleanly",
+   "commit": "c6bbb3e",
+   "date": "2026-09-26",
+   "note": "PR #19: 56 of 121 dead items removed under the with_implicit standard (17 flags, 29 change/show, 4 erw rewrites, 6 others); Rep.hV2 priority staged"
+  },
+  {
+   "label": "Mathlib 8de4fb72 bump",
+   "commit": "c9a8f0a",
+   "date": "2026-09-26",
+   "note": "v4.35.0-rc3 + Mathlib 8de4fb7272 (picks up #44219, #44191); Rep.hV2 staging retired since #44219 landed; counts flat"
+  },
+  {
+   "label": "post-bump sweep",
+   "commit": "aa5ddfa",
+   "date": "2026-09-26",
+   "note": "PR #19: whole-tree sweep of flags, erw and change/show; 47 more dead items (2 flags, 24 erw rewrites, 29 change/show), none freed by the bump"
+  },
+  {
+   "label": "default-level seams",
+   "commit": "d05b0f4",
+   "date": "2026-09-26",
+   "note": "PR #19: `change`s and closers that needed default transparency respelled through API and equation lemmas, `erw` inside definitions demoted; no flag moved"
+  },
+  {
+   "label": "kernel cost won back",
+   "commit": "05e951c",
+   "date": "2026-09-28",
+   "note": "PR #19: ShapiroGlue, Shapiro and CorestrictionResolutionMap reproved so the kernel stops re-deriving defeq between spellings (Lean rc2 kernel change, Mathlib #40156); cold build 203.7 s → 131.0 s; 8 flags, 2 maxHeartbeats, 6 erw calls (15 rewrites), 5 change removed"
+  },
+  {
+   "label": "pre-port main",
+   "commit": "b205f5a",
+   "date": "2026-09-28",
+   "note": "main immediately before the cft → CFT_clean port merged anything: the baseline every slab step is measured against"
+  },
+  {
+   "label": "Port slab 1 (PR #21)",
+   "commit": "f2dd4e4",
+   "date": "2026-09-30",
+   "note": "cft → CFT_clean port, slab 1: 63 modules ported to PORT_STANDARD (hidden `ours` seams charged 0, 112 `implicit_reducible` tags, 6 declared seams with verdicts). The strict total rises because the port carries cft's scoped options / erw / change in under the standard's rules; the Port seams section tracks the debt kind the port actually creates"
+  }
+ ]
 }

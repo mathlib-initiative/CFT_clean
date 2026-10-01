@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.presCounit",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the declaration of presCounit in CFT/Triviality/HomTensorTor.lean (transparent wrapper: `Rep.freeLift ℤ G A (fun a => a)` — a known Mathlib map applied to the identity function)",
+   "outcome": "seam removed; `lake build` of the module and its dependents stays green",
+   "evidence": "seamcheck named `CFT.Triviality.presCounit` in the load-bearing set of `epi_presCounit`; after the tag no failing theorem of CFT.Triviality.HomTensorTor / Step1 / FreeResolution has a `CFT.*` definition in `needs` (.lake/seams.json)"
+  }
+ ],
+ "reason": "Transparent wrapper (`Rep.freeLift ℤ G A (fun a => a)` — a known Mathlib map applied to the identity function), so the fix belongs at the definition: tagging it lets consumers see through it at `.implicit` transparency and no declared seam is needed.",
+ "task": "port-triviality-l04-1",
+ "date": "2026-10-02"
+}

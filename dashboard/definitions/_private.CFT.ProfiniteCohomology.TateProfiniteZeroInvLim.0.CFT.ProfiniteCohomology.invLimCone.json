@@ -1,0 +1,14 @@
+{
+ "definition": "_private.CFT.ProfiniteCohomology.TateProfiniteZeroInvLim.0.CFT.ProfiniteCohomology.invLimCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: a `Cone` whose legs are the known composites `ofHom (invLimEval A V) ≫ (tateProfiniteLayerZeroIso A V).inv`)",
+   "outcome": "works: the definition no longer appears in any `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams3.json CFT.ProfiniteCohomology.TateProfiniteZeroInvLim: the definition left the load-bearing set of tateProfiniteπ_layerZeroIso_hom_apply; lake build of the module and its dependents green"
+  }
+ ],
+ "reason": "transparent wrapper: a `Cone` whose legs are the known composites `ofHom (invLimEval A V) ≫ (tateProfiniteLayerZeroIso A V).inv`",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-01"
+}

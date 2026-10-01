@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.qEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (CFT/ClassFormations/WholeGroupLayers.lean)",
+   "outcome": "worked; `qEquiv` left the needs of `wholeGroupLayerIso_inf_compat`",
+   "evidence": "seamcheck --cache none CFT.ClassFormations.WholeGroupLayers -> hidden_needs_ours 0; lake build green"
+  }
+ ],
+ "reason": "Iso relabel: `QuotientGroup.congr` along `Subgroup.topEquiv` with a `Prop` side goal — a transparent wrapper.",
+ "task": "port-classformations-l03-2",
+ "date": "2026-10-03"
+}

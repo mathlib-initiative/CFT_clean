@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l04-1
 title: "Port 1 Cup module(s), import level 4, slab 3: DiagonalDifferentialNeg"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l01-1, port-cup-l03-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,26 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 4).
+
+  Done (session 1): `CFT/Cup/DiagonalDifferentialNeg.lean` ported; statements identical to port-source
+  (no retired names used). Cleanup:
+  - file-level `attribute [local instance] Fintype.ofFinite` -> a `noncomputable local instance
+    fintypeOfFiniteDiffNeg` with `include hfinH in` (same idiom as DiagonalDifferentialPos).
+  - file-level `attribute [local irreducible] dualStandardComplex_xIso` and the declared
+    `set_option backward.isDefEq.respectTransparency false in` on `termIso_conj_d_negSucc`: both
+    removed, the proof elaborates unchanged without them (build ~3 s).
+  - seamcheck: `termIso_conj_d_negSucc` fails hidden with needs = {Eq.mpr, eqToHom, eqToIso,
+    IntertwiningMap.comp, IntertwiningMap.id} — all in dashboard/convention.json, so Mathlib
+    convention, no CFT.* definition, nothing to annotate. Source: the `rw [d_negSucc]; rfl` in `key`
+    (eqToHom of an rfl-equation between X.X (negSucc n) and dual.X n). Tried `simp` there: it turns
+    the eqToHoms into `𝟙` but `Category.comp_id` then fails to fire (object mismatch only
+    default-defeq), so kept the original.
+  - No definitions tagged, no annotations, no map entries, no erw, no proof > 40 lines.
+
+  Lessons:
+  - Next time, try deleting a port-source `attribute [local irreducible] … ` / declared
+    `respectTransparency` marker before converting it to `… in`: here both were bump-era leftovers
+    that the proof no longer needed (one build call to find out).
+  - Next time, check a hidden-seam `needs` list against dashboard/convention.json before spending
+    effort: the seamcheck summary counts it as `hidden_needs_upstream_only` even when every constant
+    is in the convention set, and the gate treats it as not budgeted.

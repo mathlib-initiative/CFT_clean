@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.quotientLimit",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (in its defining module)",
+   "outcome": "seam removed: seamcheck reports hidden `ours` = 0 on the consuming modules and the full build stays green",
+   "evidence": "CFT/ClassFormations/ProfiniteInverseLimit.lean; scripts/port-gate.sh GATE PASS (hidden ours 0, declared ours 0)"
+  }
+ ],
+ "reason": "Transparent type synonym for the carrier of Mathlib's `ProfiniteGrp.limit (quotientDiagram X)`; every `l.val U` on `l : quotientLimit X` unfolds it. Instance search runs at `instances` transparency, so the tag does not expose the limit's instances (the `Group`/`TopologicalSpace` instances are `inferInstanceAs` copies anyway).",
+ "task": "port-classformations-l03-1",
+ "date": "2026-10-01"
+}

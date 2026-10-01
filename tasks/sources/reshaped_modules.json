@@ -1,0 +1,368 @@
+{
+ "_ruling": "Edison's ruling, 2026-09-30 08:30 local (option (b) of tasks/sources/CONTCOHOM_TOPREP.md): Mathlib #41144 is merged, so follow Mathlib's continuous cohomology — the TopRep k G coefficient structure and object-level continuousCohomology — exactly as CFT_clean main already did for TopologicalModels, Inflation and FiniteLayerCocone. Declaration names, hypotheses and mathematical content are preserved; statements are reshaped only along the correspondence table (memo §2), nothing weakened beyond what the table forces. Material that duplicates what Mathlib now provides is DELETED, not re-added; every dropped declaration is recorded under its module's `dropped` (name -> reason) or `dropped_prefixes`. Writing deliverables under new module names to dodge rule 5 is forbidden.",
+ "_mechanism": "scripts/port_gate_check.py sigdiff: a module listed under `modules` does not fail on changed statements; each is printed as RESHAPED for the reviewer, who checks it against the table. Every declaration name of the port-source module must still be declared (modulo the retirement map) unless recorded under `dropped` / `dropped_prefixes` — an unrecorded disappearance fails. A `retired` module must not be ported at all (its names go through tasks/sources/retirement_map.json). A new CFT/ module with no port-source counterpart fails unless it is under CFT/ForMathlib/ or recorded under `new_modules` (path -> reason). Merged with the jsonunion driver (.gitattributes), so concurrent additions from several worktrees combine.",
+ "modules": {
+  "CFT/ClassFormations/CofinalH1ZeroResFormation.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ClassFormations/InvMap.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ClosedSubgroupTransport.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): discreteModelResSubgroupMapIso's codomain is Action.res (TopModuleCat k) φ, and continuousCohomology_res_subgroupMap_iso / isZero_continuousCohomology_res_subgroupOf_iff use the functor-level (continuousCohomology k S n).obj; added by port-profinitecohomology-l02-1-2 as the task description prescribes (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ColimitBridge.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ColimitReflect.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousChangeCompat.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousCochainShortExact.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): I k H, MultiInd.functor k H i, invariants k H and the functor-level homogeneousCochains k H; added by port-profinitecohomology-l05-1 (not on the original list — it imports the reshaped ColimitBridge and states its left-exactness infrastructure on Action (TopModuleCat k) H)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {
+    "asFunctor_preservesZeroMorphisms": "MultiInd tower (deleted per the ruling, CONTCOHOM_TOPREP.md §2): port-source's functorialised complex (MultiInd.complex k H).asFunctor has no upstream counterpart — the resolution is object-level, TopRep.resolution' X (Mathlib #41144). Its only use was the degreewise description of the functor-level homogeneousCochains k H; on the upstream API that description is direct: homogeneousCochainsFunctor k H ⋙ eval i ≅ resolutionXFunctor k H (i + 1) ⋙ invariantsFunctor k H with identity components (used inside homogeneousCochains_preservesFiniteLimits), and zero-morphism preservation follows from Mathlib's cochainsMap additivity (ContinuousCohomology.cochainsMap_add, CFT/ForMathlib); no consumer outside this module (git grep port-source)",
+    "asFunctor_preservesFiniteLimits": "MultiInd tower (deleted per the ruling, CONTCOHOM_TOPREP.md §2): port-source's functorialised complex (MultiInd.complex k H).asFunctor has no upstream counterpart — the resolution is object-level, TopRep.resolution' X (Mathlib #41144). Its only use was the degreewise description of the functor-level homogeneousCochains k H; on the upstream API that description is direct: homogeneousCochainsFunctor k H ⋙ eval i ≅ resolutionXFunctor k H (i + 1) ⋙ invariantsFunctor k H with identity components (used inside homogeneousCochains_preservesFiniteLimits), and zero-morphism preservation follows from Mathlib's cochainsMap additivity (ContinuousCohomology.cochainsMap_add, CFT/ForMathlib); no consumer outside this module (git grep port-source)"
+   },
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousCohomologyBasic.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": [],
+   "retired": true,
+   "note": "IS Mathlib's RepresentationTheory/Homological/ContCohomology now — must not be ported; retire its names via the retirement map"
+  },
+  "CFT/ProfiniteCohomology/ContinuousCohomologyBiproductZero.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {
+    "multiInd_functor_additive": "MultiInd-tower additivity: port-source's functor-level MultiInd.functor / MultiInd.complex / ContinuousCohomology.homogeneousCochains are object-level on the upstream API (TopRep.resolutionX X n, TopRep.homogeneousCochains X; Mathlib #41144, CONTCOHOM_TOPREP.md §2), so there is no functor to be additive; their only use was the additivity of the functor-level continuousCohomology, now continuousCohomology_additive on ContinuousCohomology.functor via ContinuousCohomology.map_coeff_add (CFT/ForMathlib/.../ContCohomology/Functoriality.lean); no consumer outside this module (git grep port-source)",
+    "multiInd_complex_X_additive": "MultiInd-tower additivity: port-source's functor-level MultiInd.functor / MultiInd.complex / ContinuousCohomology.homogeneousCochains are object-level on the upstream API (TopRep.resolutionX X n, TopRep.homogeneousCochains X; Mathlib #41144, CONTCOHOM_TOPREP.md §2), so there is no functor to be additive; their only use was the additivity of the functor-level continuousCohomology, now continuousCohomology_additive on ContinuousCohomology.functor via ContinuousCohomology.map_coeff_add (CFT/ForMathlib/.../ContCohomology/Functoriality.lean); no consumer outside this module (git grep port-source)",
+    "homogeneousCochains_additive": "MultiInd-tower additivity: port-source's functor-level MultiInd.functor / MultiInd.complex / ContinuousCohomology.homogeneousCochains are object-level on the upstream API (TopRep.resolutionX X n, TopRep.homogeneousCochains X; Mathlib #41144, CONTCOHOM_TOPREP.md §2), so there is no functor to be additive; their only use was the additivity of the functor-level continuousCohomology, now continuousCohomology_additive on ContinuousCohomology.functor via ContinuousCohomology.map_coeff_add (CFT/ForMathlib/.../ContCohomology/Functoriality.lean); no consumer outside this module (git grep port-source)"
+   },
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousCohomologyTransportFinite.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousCohomologyTransportInf.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousCohomologyTransport.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {
+    "compRightCLE": "private helper of the hand-built pullback engine; unused on the upstream API (Mathlib #41144)",
+    "continuousCohomologyIPull": "MultiInd-tower induction of the hand-built pullback engine; upstream ContinuousCohomology.map / cochainsMap (Mathlib #41144) provides it; no consumer in port-source (memo §5)",
+    "continuousCohomologyInvariantsPull": "MultiInd-tower induction of the hand-built pullback engine; upstream ContinuousCohomology.map / cochainsMap (Mathlib #41144) provides it; no consumer in port-source (memo §5)",
+    "continuousCohomologyFunctorPull": "MultiInd-tower induction of the hand-built pullback engine; upstream ContinuousCohomology.map / cochainsMap (Mathlib #41144) provides it; no consumer in port-source (memo §5)",
+    "continuousCohomologyFunctorPull_comm": "MultiInd-tower induction of the hand-built pullback engine; upstream ContinuousCohomology.map / cochainsMap (Mathlib #41144) provides it; no consumer in port-source (memo §5)",
+    "continuousCohomologyComplexPull": "MultiInd-tower induction of the hand-built pullback engine; upstream ContinuousCohomology.map / cochainsMap (Mathlib #41144) provides it; no consumer in port-source (memo §5)",
+    "continuousCohomologyFunctorPull_hom_eq_pull": "MultiInd-tower induction of the hand-built pullback engine; upstream ContinuousCohomology.map / cochainsMap (Mathlib #41144) provides it; no consumer in port-source (memo §5)",
+    "continuousCohomologyHomogeneousCochainsPull_hom_app": "replaced by the rfl lemma CFT.ProfiniteCohomology.continuousCohomologyHomogeneousCochainsPull_hom (same module): (continuousCohomologyHomogeneousCochainsPull φ B).hom = ContinuousCohomology.cochainsMap (contHom φ.symm) (continuousCohomologyResRoundTrip φ B).hom — port-source's continuousGroupPullbackCochains ≫ homogeneousCochains.map roundTrip is now a single upstream cochainsMap (Mathlib #41144), so the MultiInd-tower induction is vacuous. Port-source consumers ContinuousCohomologyTransportFinite.lean:95, MixedTargetCocone.lean:639,1125, MixedTargetColimitIso.lean:208,524 must rewrite with continuousCohomologyHomogeneousCochainsPull_hom (and, for the full transport, continuousCohomologyTransport_hom / continuousCohomologyCochainsTransport_hom)"
+   },
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousDimensionShiftLES.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): forgottenContCochainComplex / forgottenContCohomologyNatIso use the functor-level homogeneousCochains k H and continuousCohomology k H i, and forgottenContCohomologyObjIso / isZero_forgottenContCohomology_iff / isIso_δ_of_isZero_continuousCohomology the functor-level (continuousCohomology k H n).obj; added by port-profinitecohomology-l06-1 (not on the original list — it imports the reshaped ContinuousCochainShortExact)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInducedAcyclic.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInflationDelta.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInflationRestriction.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResExact.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResFixedRep.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResMidColimit.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResRecColim.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResShiftLayerLeftComponent.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResShiftLayerLeftMatchWholeU.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResStabilisation.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConjIntrinsic.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInvariantsEv1.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInvariantsShortExact.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousRestriction.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/CupColimitCont.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/DiscreteContinuousComparison.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/DiscreteHomogeneousCochains.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/FiniteGroupCohomology.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/FiniteLayerCorSquare.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/FiniteLayerResSquare.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/JointSurjectivity.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/LayerAgreementDelta.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/LayerAgreement.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/LayerAnnihilation.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/LayerTransportSystems.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/MixedLayerRes.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/MixedTargetCocone.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/MixedTargetColimitIso.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/PrimeToOrderVanishing.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ResSylowClosed.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ResSylow.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/TatePositiveExact.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/Torsion.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (continuousCohomology k G n).obj (discreteModel A) (Mathlib #41144 upstreamed it as the object-level continuousCohomology n X on TopRep k G); consumes the reshaped JointSurjectivity / LayerAnnihilation / Colimit; added by port-profinitecohomology-l06-3 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCup/CompatPosLayerModelBridgeInf.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCup/CompatPosLayerModelBridgeLayerModel.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCup/TatePosLayerCoproj.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  }
+ },
+ "new_modules": {}
+}

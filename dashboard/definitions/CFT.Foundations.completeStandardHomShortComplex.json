@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.completeStandardHomShortComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] completeStandardHomShortComplex` at the definition site (CFT/Foundations/CompleteResolutionTateBridge.lean), post hoc so the header stays byte-identical",
+   "outcome": "WORKS",
+   "evidence": "`lake build` (full, 3713 jobs) green with the tag (.lake/worker-build.log). seamcheck of CFT.Foundations.TateChangeOfGroup (.lake/tcg-seams1.json, before this tag) listed it in the load-bearing set of the declared `tateCohomologyCoindIso_naturality_δ` together with the other three `completeStandardHom*`/`coeffShortComplex` short-complex wrappers, tagged together; re-measured in the gate run (.lake/port-seams.json)."
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (completeStandardHomComplexMap S.f) (completeStandardHomComplexMap S.g) _`: `ShortComplex.mk` of two known chain maps.",
+ "task": "port-profinitecohomology-l01-6-1-1",
+ "date": "2026-10-01",
+ "wrapper": "`ShortComplex.mk (completeStandardHomComplexMap S.f) (completeStandardHomComplexMap S.g) _`: `ShortComplex.mk` of two known chain maps."
+}

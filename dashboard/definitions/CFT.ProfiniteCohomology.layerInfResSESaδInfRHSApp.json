@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResSESaδInfRHSApp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (attribute line above the `def`; the signature is untouched for sigdiff), rebuild the module and re-run seamcheck",
+   "outcome": "seam removed in `layerInfResSESaδInfRHSApp_eq`",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES before/after tagging the module's wrappers (.lake/seams_ses.json → .lake/seams_all.json): hidden `ours` 35 → 1 (the remaining one, `layerInfResSESbGApp_eq`, needed `CFT.Foundations.invConnecting` and was then cleared by the API lemma `invConnecting_forget₂_map`); declared `ours` 4 → 0; `lake build` of the module and of the full tree green, no warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `groupCohomology.map (QuotientGroup.mk' _) ((Rep.resFunctor _).map (image.ι _))` — inflation of a named image inclusion, all arguments known. No choice, limit or construction of its own.",
+ "task": "port-profinitecohomology-l02-1",
+ "date": "2026-09-30"
+}

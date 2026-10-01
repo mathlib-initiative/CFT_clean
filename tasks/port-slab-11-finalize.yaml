@@ -1,19 +1,61 @@
-schema_version: "1"
+schema_version: '1'
 id: port-slab-11-finalize
-title: "Slab 11 finalize: verify the 31 landed modules as a whole, check the definition ledger (4/100), write the PR report"
+title: 'Slab 11 finalize: verify the 31 landed modules as a whole, check the definition ledger (4/100), write the
+  PR report'
 status: open
 priority: high
-depends_on: [port-classformations-l24-1, port-classformations-l24-2, port-cup-l24-1, port-duality-l24-1, port-profinitecohomology-l24-1, port-profinitecup-l24-1, port-tatenakayama-l24-1, port-classformations-l25-1, port-duality-l25-1, port-finitereciprocity-l25-1, port-profinitecohomology-l25-1, port-profinitecup-l25-1, port-tatenakayama-l25-1, port-classformations-l26-1, port-classformations-l26-2, port-duality-l26-1, port-profinitecohomology-l26-1, port-profinitecup-l26-1, port-tatenakayama-l26-1]
-summary: "All 15 chunks of slab 11 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md, run seamcheck over all 31 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/, and write tasks/sources/slab-11-report.md for the PR."
+depends_on:
+- port-classformations-l24-1
+- port-classformations-l24-2
+- port-cup-l24-1
+- port-duality-l24-1
+- port-profinitecohomology-l24-1
+- port-profinitecup-l24-1
+- port-tatenakayama-l24-1
+- port-classformations-l25-1
+- port-duality-l25-1
+- port-finitereciprocity-l25-1
+- port-profinitecohomology-l25-1
+- port-profinitecup-l25-1
+- port-tatenakayama-l25-1
+- port-classformations-l26-1
+- port-classformations-l26-2
+- port-duality-l26-1
+- port-profinitecohomology-l26-1
+- port-profinitecup-l26-1
+- port-tatenakayama-l26-1
+- port-slab-10-finalize
+summary: All 15 chunks of slab 11 have landed on the integration branch. Verify the slab as a unit against PORT_STANDARD.md,
+  run seamcheck over all 31 modules, check that every declared seam's definitions have verdicts under dashboard/definitions/,
+  and write tasks/sources/slab-11-report.md for the PR.
 description: |
   Do NOT regenerate the dashboard here (single writer: the PR-cutting script does it). Do NOT change Lean unless the slab-level check fails.
-  1. `lake build` to a completion marker; `bash scripts/port-gate.sh` must pass (it sees no changed files → checks the build and census).
-  2. `python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --out .lake/slab-11-seams.json CFT.ClassFormations.FiniteNakayamaTateCupIso CFT.ClassFormations.FlexibilityResidualTransitionFunctoriality CFT.ClassFormations.InvMap CFT.ClassFormations.NormSystemMittagLeffler CFT.ClassFormations.ReciprocityInflationBridge CFT.ClassFormations.RelativeTateNakayama CFT.ClassFormations.ResidualHomologyCompact CFT.ClassFormations.TransitionNormColumnDelta CFT.Cup.TateNegCupClass CFT.Duality.FiniteLayerHomologyTransitionContinuous CFT.ProfiniteCohomology.ContinuousInfResMidColimit CFT.ProfiniteCohomology.CupProfinite CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull CFT.ProfiniteCohomology.LayerTransportNaturality CFT.ProfiniteCohomology.TateRestrictionLimitPi CFT.ProfiniteCup.DeflationTateNeg CFT.ProfiniteCup.DeflationTateNegOne CFT.TateNakayama.FiniteCoeffFiniteness CFT.TateNakayama.SplittingModuleGroupIso CFT.TateNakayama.TensorSes CFT.ClassFormations.ReciprocityLayerData CFT.ClassFormations.RelativeNakayamaTatePontryaginFaithful CFT.ClassFormations.ResidualHomologyFibreSet CFT.ClassFormations.ResidualNakayamaTatePontryagin CFT.ClassFormations.TransitionNormColumnDeltaMap CFT.Duality.ProfiniteAssembly CFT.FiniteReciprocity.Explicit CFT.ProfiniteCohomology.ContinuousLayerTransportRes CFT.ProfiniteCohomology.LayerTransportCochainId CFT.ProfiniteCohomology.LayerTransportTermKernel CFT.ProfiniteCohomology.MixedTargetColimitIso CFT.ProfiniteCohomology.TateCorestrictionNaturality CFT.ProfiniteCup.DeflationFiberSum CFT.TateNakayama.ModDFiniteness CFT.TateNakayama.SplitDeltaSqGroupIso CFT.ClassFormations.FiniteLayerHomTN CFT.ClassFormations.FiniteNakayamaTatePontryaginApply CFT.ClassFormations.ReciprocityDomainBridge CFT.ClassFormations.ReciprocityInflGamma CFT.ClassFormations.ReciprocityLayerProj CFT.ClassFormations.TransitionNormColumnDeltaExact CFT.ClassFormations.TransitionNormColumnLimitSystem CFT.Duality.HomRepProfiniteTopologyLC CFT.ProfiniteCohomology.LayerTransportCokerCochainColim CFT.ProfiniteCohomology.LayerTransportColimHomologyU CFT.ProfiniteCohomology.LayerTransportHSideOrdinaryColim CFT.ProfiniteCohomology.TateCorestrictionLimitAssembly CFT.ProfiniteCup.Basic CFT.ProfiniteCup.CompatLeibnizCore CFT.TateNakayama.InvGroupIso`
+  1. `lake build` to a completion marker; `bash scripts/port-gate.sh` must pass (it sees no changed files → checks the build and census). Then tracked sorries: `python3 scripts/sorry_check.py --tracked-json` must print `[]` — the WHOLE list, not this slab's module list: the slab PR is `port/cft` → `main` (`cut-slab-pr.sh`), so it carries every module changed since `git merge-base main HEAD` — later-slab modules that landed early and edited pre-existing modules included — and a `sorry -- proof: <task-id>` anywhere on port/cft would enter it. If any remain, add each named task id to this task's `depends_on` (never this task's own id), commit, and report `blocked` (the same move as for missing verdicts). If a named task is no longer `open` (closed without its proof landing; the gate then fails every contribution, this one included), file a fresh fill task for that hole instead — a new file, `open`, `depends_on: []`, naming the module — whose worker proves the hole or retags it to a task filed in that worker's own contribution, and depend on that.
+  2. `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 8 --out .lake/slab-11-seams.json CFT.ClassFormations.FiniteNakayamaTateCupIso CFT.ClassFormations.FlexibilityResidualTransitionFunctoriality CFT.ClassFormations.InvMap CFT.ClassFormations.NormSystemMittagLeffler CFT.ClassFormations.ReciprocityInflationBridge CFT.ClassFormations.RelativeTateNakayama CFT.ClassFormations.ResidualHomologyCompact CFT.ClassFormations.TransitionNormColumnDelta CFT.Cup.TateNegCupClass CFT.Duality.FiniteLayerHomologyTransitionContinuous CFT.ProfiniteCohomology.ContinuousInfResMidColimit CFT.ProfiniteCohomology.CupProfinite CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull CFT.ProfiniteCohomology.LayerTransportNaturality CFT.ProfiniteCohomology.TateRestrictionLimitPi CFT.ProfiniteCup.DeflationTateNeg CFT.ProfiniteCup.DeflationTateNegOne CFT.TateNakayama.FiniteCoeffFiniteness CFT.TateNakayama.SplittingModuleGroupIso CFT.TateNakayama.TensorSes CFT.ClassFormations.ReciprocityLayerData CFT.ClassFormations.RelativeNakayamaTatePontryaginFaithful CFT.ClassFormations.ResidualHomologyFibreSet CFT.ClassFormations.ResidualNakayamaTatePontryagin CFT.ClassFormations.TransitionNormColumnDeltaMap CFT.Duality.ProfiniteAssembly CFT.FiniteReciprocity.Explicit CFT.ProfiniteCohomology.ContinuousLayerTransportRes CFT.ProfiniteCohomology.LayerTransportCochainId CFT.ProfiniteCohomology.LayerTransportTermKernel CFT.ProfiniteCohomology.MixedTargetColimitIso CFT.ProfiniteCohomology.TateCorestrictionNaturality CFT.ProfiniteCup.DeflationFiberSum CFT.TateNakayama.ModDFiniteness CFT.TateNakayama.SplitDeltaSqGroupIso CFT.ClassFormations.FiniteLayerHomTN CFT.ClassFormations.FiniteNakayamaTatePontryaginApply CFT.ClassFormations.ReciprocityDomainBridge CFT.ClassFormations.ReciprocityInflGamma CFT.ClassFormations.ReciprocityLayerProj CFT.ClassFormations.TransitionNormColumnDeltaExact CFT.ClassFormations.TransitionNormColumnLimitSystem CFT.Duality.HomRepProfiniteTopologyLC CFT.ProfiniteCohomology.LayerTransportCokerCochainColim CFT.ProfiniteCohomology.LayerTransportColimHomologyU CFT.ProfiniteCohomology.LayerTransportHSideOrdinaryColim CFT.ProfiniteCohomology.TateCorestrictionLimitAssembly CFT.ProfiniteCup.Basic CFT.ProfiniteCup.CompatLeibnizCore CFT.TateNakayama.InvGroupIso`
      then `python3 dashboard/tools/seam_report.py --mathlib dashboard/convention.json --tree slab=.lake/slab-11-seams.json --repo slab=.`
      (if seam_report.py rejects convention.json as the --mathlib input, pass /tmp/seams/check_mathlib_broad.json or the json named in dashboard/convention.json).
   3. Slab-level check: every declared `ours` seam in the slab cites a complete verdict under `dashboard/definitions/` (one file per definition; legacy `dashboard/definitions.json` too); list the `difficult` definitions and their reasons in the report. If any verdict is missing or hollow, file child tasks
      `port-slab-11-fix-<n>.yaml` (one per module group) with the offending theorems listed, add them to this task's `depends_on`, commit, report `blocked`.
   4. Write `tasks/sources/slab-11-report.md`: per module — theorems checked, hidden/declared seams, definitions tagged, long-proof notes,
-     retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Commit. Set `status: complete`.
+     retirement-map entries added; slab totals; anything the reviewer of the PR must look at. Also write `dashboard/slabs/slab-11.json`, the machine-readable twin the dashboard renders (schema in `dashboard/README.md`): {"slab": 11, "date": "<day of the slab-level seamcheck>", "modules": <landed>, "theorems_checked": <n>, "hidden_ours_charged": <n>, "declared_ours": <n>, "tags_landed": <n>, "report": "tasks/sources/slab-11-report.md", "source": "<the seamcheck command and output file the numbers come from>"} (add `modules_measured` if the measured set differs from the landed set; the operator fills `pr` when the PR is cut; do NOT regenerate the dashboard). Commit. Set `status: complete`.
+  5. **Harvest the slab's lessons into `TechDebt.md` — curated, not accumulated (you are its single writer for
+     this slab; Edison's rule: pick the most valuable and unique lessons, the file must not become millions of
+     lines).** Sources: the `Lessons:` block (and "lesson" / "gotcha" / "dead end" notes) in the `notes:` of every
+     chunk and child task of slab 11 (`grep -l` the chunk ids in this task's `depends_on`, plus `tasks/<chunk>-*.yaml`
+     children), the `reason` of every `difficult` / `deferred` verdict written during the slab, and the gate / tool
+     commits of the slab (`git log --since=<slab start> -- scripts/ dashboard/tools/ PORT_STANDARD.md`).
+     Curate first: merge overlapping lessons into one; for each candidate `grep -n -i` two or three of its key
+     phrases in `TechDebt.md` — if the file already says it, sharpen that entry in place or add a one-line
+     cross-reference, never restate it; keep only what passes the header's admission test ("next time, do X /
+     watch for Y") AND is new to the file. Budget for this slab: the log entry ≤ 40 added lines; at most 3
+     failures, ≤ 15 lines each, only where a new rule came out of it; a field note only for a topic the file
+     does not cover yet (otherwise ≤ 5 lines inside the existing §); Part I sharpened in place, never appended;
+     net growth ≤ 120 lines (`git diff --stat TechDebt.md` before you commit) — cut the least valuable items to
+     fit. Then write: (a) `### P11. Port slab 11 — <one-line verdict> (<date>)` under `## P. The cft → CFT_clean
+     port` (after `## E`; `### P1` comes from `port-slab-01-lessons`): scope, cost with the command that measured
+     it, what it taught, with pointers to the notes you touched; (b) failures as `### F<next>` under `## E`, each
+     ending in its rule; (c) field notes within the budget; (d) Part I sharpening. Never copy a generated number
+     without date and command. Update the header's "Last updated" line. Commit `TechDebt.md` with the report.
+     No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.FiniteNakayamaTateCupIso, ClassFormations.FlexibilityResidualTransitionFunctoriality, ClassFormations.InvMap, ClassFormations.NormSystemMittagLeffler, ClassFormations.ReciprocityInflationBridge, ClassFormations.RelativeTateNakayama, ClassFormations.ResidualHomologyCompact, ClassFormations.TransitionNormColumnDelta, Cup.TateNegCupClass, Duality.FiniteLayerHomologyTransitionContinuous, ProfiniteCohomology.ContinuousInfResMidColimit, ProfiniteCohomology.CupProfinite, ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull, ProfiniteCohomology.LayerTransportNaturality, ProfiniteCohomology.TateRestrictionLimitPi, ProfiniteCup.DeflationTateNeg, ProfiniteCup.DeflationTateNegOne, TateNakayama.FiniteCoeffFiniteness, TateNakayama.SplittingModuleGroupIso, TateNakayama.TensorSes, ClassFormations.ReciprocityLayerData, ClassFormations.RelativeNakayamaTatePontryaginFaithful, C

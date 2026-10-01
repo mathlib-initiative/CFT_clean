@@ -482,3 +482,16 @@ PORT_GATE_BASE=$(git rev-parse main) python3 scripts/port_gate_check.py seams \
 (The two modules of §2 that were deliberately not ported appear in a full-list seamcheck run as
 `unmeasured` script errors — they have no files. Drop them from the module list, as the gate does, or the
 unmeasured check fires.)
+
+## 6. Re-measurement with the corrected checker (2026-09-30, operator)
+
+Edison asked for a re-measurement of slabs 1–2 after `1c3c639f7` fixed the seam checker (private and `_eq_` theorems
+were skipped; `ours` is now classified by the declaring module). Slab 2 is measured by its own finalize with the
+corrected checker; slab 1 was re-run at `e1db6f439` on the 64 modules of §1 (`--cache none`, 24 jobs, 15 min):
+**486 theorems** (451 above: +35 private theorems), **hidden `ours` 3** (0 above) in the slab's own material —
+`FunctorLimit::exists_modTrans_eq_zero` (needs `CofilteredSystem.inflTrans`), `UniversalNorms::adicEvalZMod_compat`
+and `::padicToQuot_compat` (private; need `adicEvalZMod` / `padicToQuot`) — **declared `ours` 2** (6 above: four
+markers' needs are now classified upstream/convention; the markers and their annotations stay). IhomShortExact's 3
+inherited hidden ours are unchanged and exempt. Against current `main` the gate charges 0 (inherited baseline), so the
+fix is a task: `tasks/port-slab-01-remeasure.yaml`. Data: `tasks/sources/slab-01-remeasure.json`;
+`dashboard/slabs/slab-01.json` → `remeasured`.

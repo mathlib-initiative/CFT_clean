@@ -100,6 +100,10 @@ noncomputable def negD (i : ℕ) :
         MonoidAlgebra.single (Fin.insertNth p τ σ) ((-1 : k) ^ (p : ℕ))).comp
     (MonoidAlgebra.coeffLinearEquiv k).toLinearMap
 
+-- Transparent wrapper (`Finsupp.lift` of the explicit insertion sum, precomposed with the
+-- known `MonoidAlgebra.coeffLinearEquiv`; the same shape as the tagged `CFT.Cup.freeHom`).
+attribute [implicit_reducible] negD
+
 omit [Group G] in
 @[simp]
 theorem negD_single (i : ℕ) (σ : Fin i → G) (r : k) :

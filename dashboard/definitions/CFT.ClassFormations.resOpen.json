@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.resOpen",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "repoint `resOpen_le` / `resOpen_mono` through the existing `rfl`-API lemma `resOpen_toSubgroup` (`(resOpen U U' : Subgroup G) = U'.toSubgroup.map U.subtype`) with `Eq.trans_le` / `LE.le.trans_eq` instead of letting `OpenSubgroup.toSubgroup_le.mp` see through the structure",
+   "outcome": "worked: both theorems pass the `.implicit` check",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ClassFormations.RestrictionLayerSubstrate -> resOpen_le, resOpen_mono no longer in `fails`; hidden_needs_ours 0"
+  },
+  {
+   "fix": "@[implicit_reducible] on `resOpen` (RestrictionLayerSubstrate.lean); consumers `resCoeff_mem_layerU`/`_layerResOpen` repointed through `resOpen_toSubgroup`",
+   "outcome": "worked: the `api-lemma` route could not reach `resLayerCohH2Iso_naturality_inf/_res`, whose seam comes from the port-source statement of `resLayerQuotEquiv_symm_mk` and the body of `resLayerQuotEquiv` (`↥(resOpen U U').toSubgroup` fed to `equivMapOfInjective`, typed `↥(U'.map U.subtype)`); with the tag both agree at `.implicit`",
+   "evidence": "seamcheck CFT.ClassFormations.RestrictionLayerCoeff CFT.ClassFormations.RestrictionLayerSubstrate -> hidden_needs_ours 0 in both (was 2 on RestrictionLayerCoeff with `ARG u : ↥↑(resOpen U V') ≠ ↥(Subgroup.map (↑U).subtype ↑V')`); full build green"
+  }
+ ],
+ "reason": "Structure-instance wrapper of `U'.map U.subtype` with an openness proof. The `_toSubgroup` API lemma covers consumers that rewrite, but statements that use the carrier as a type (resLayerQuotEquiv) need the tag. Updated by port-classformations-l04-1 (2026-10-04). First verdict (api-lemma) by port-classformations-l03-2 (2026-10-03).",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-03"
+}

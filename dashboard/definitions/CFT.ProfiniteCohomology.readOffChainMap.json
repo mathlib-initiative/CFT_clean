@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.readOffChainMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New rfl-API lemma `readOffChainMap_f_negOne_apply` (CFT/ProfiniteCohomology/TateNegOneShapiroReadOff.lean, right after the def): `(readOffChainMap B).f (-1) ψ = Rep.resCoindHomEquiv H.subtype _ B (fNegNegOne H ≫ ψ)`; the only consumer that unfolded the def (`readOffChainMap_negOne_eval`, step `hmid`) now uses it.",
+   "outcome": "seam removed: `readOffChainMap_negOne_eval`'s minimised load-bearing set no longer contains this definition (nor any CFT.* definition); module and full build green",
+   "evidence": "Probe: seamcheck LEAN_TEMPLATE for CFT.ProfiniteCohomology.TateNegOneShapiroReadOff with `set_option maxRecDepth 200000` added and the row loop filtered to readOffChainMap_negOne_eval (`lake env lean .lake/scratch/probe.lean`). Before: FAIL default-ok min, minimised set contains CFT.Foundations.f, CFT.Foundations.fNeg, CFT.Foundations.fNegDown, CFT.ProfiniteCohomology.readOffChainMap (+24 Mathlib constants). After replacing `hmid := rfl` by `readOffChainMap_f_negOne_apply B ψ`: minimised set contains no CFT.* constant (28 Mathlib constants, only HomologicalComplex.reshape and Representation.coind outside dashboard/convention.json)."
+  }
+ ],
+ "reason": "`readOffChainMap` is a composite of Mathlib functors applied to the explicit comparison map (`linearYoneda … mapHomologicalComplex`, `opFunctor`, `coindHomComplexIso`), not a wrapper worth tagging: tagging would expose the whole Mathlib Hom-complex/adjunction stack at `.implicit` and still not remove the Mathlib unfoldings. Its degree-(-1) value is the intended unfolding point, so it gets the rfl-API lemma consumers rewrite with.",
+ "task": "port-slab-02-fix-2",
+ "date": "2026-10-01"
+}

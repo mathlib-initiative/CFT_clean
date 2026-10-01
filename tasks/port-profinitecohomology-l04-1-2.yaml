@@ -1,0 +1,52 @@
+schema_version: "1"
+id: port-profinitecohomology-l04-1-2
+title: "Port CFT/ProfiniteCohomology/ContinuousInducedAcyclic.lean onto the TopRep API (reshaped module)"
+status: complete
+priority: default
+depends_on: []
+summary: >
+  Split out of port-profinitecohomology-l04-1 (one of that chunk's six modules). `ContinuousInducedAcyclic`
+  (670 lines at port-source, three `set_option … in` markers) is listed in tasks/sources/reshaped_modules.json:
+  it imports the retired `CFT.ProfiniteCohomology.ContinuousCohomologyBasic` (now Mathlib #41144's
+  ContCohomology) and states its results on the functor-level `continuousCohomology k G n` and
+  `Action (TopModuleCat k) G`. Port it onto `TopRep` / object-level `continuousCohomology n X` along
+  tasks/sources/CONTCOHOM_TOPREP.md §2 and meet PORT_STANDARD.md.
+description: |
+  `git show port-source:CFT/ProfiniteCohomology/ContinuousInducedAcyclic.lean > CFT/ProfiniteCohomology/ContinuousInducedAcyclic.lean`;
+  drop the `import CFT.ProfiniteCohomology.ContinuousCohomologyBasic` (retired module: the content is
+  `Mathlib.RepresentationTheory.Homological.ContCohomology.*`), then `lake build CFT.ProfiniteCohomology.ContinuousInducedAcyclic`
+  and translate along the §2 table: functor-level `(continuousCohomology k G n).obj X` →
+  `continuousCohomology n X`; `(continuousCohomology k G n).map f` → `ContinuousCohomology.map
+  (ContinuousMonoidHom.id G) f n` (or `(ContinuousCohomology.functor k G n).map f`, CFT/ForMathlib/…/Functoriality.lean);
+  `discreteModelFunctor.mapIso e` still exists (FiniteGroupCohomology, tagged @[implicit_reducible]).
+  The three `set_option backward.isDefEq.respectTransparency false in` must be re-measured with seamcheck
+  (remove where the TopRep API makes them unnecessary; else declare + annotate + verdicts). Record dropped
+  declarations under the module's `dropped`. Long proofs: rule 6. `bash scripts/port-gate.sh` → GATE PASS.
+notes: |
+  Filed 2026-09-30 by port-profinitecohomology-l04-1.
+  Done 2026-09-30 (session 1): CFT/ProfiniteCohomology/ContinuousInducedAcyclic.lean ported onto TopRep, GATE PASS.
+  - Translation (CONTCOHOM_TOPREP.md §2): `Action (TopModuleCat k) G` → `TopRep k G`; `Iobj X` → `X.coind₁`;
+    `I k G` → `coind₁Functor k G`; `const k G` → `TopRep.coind₁ι`; cobar complex
+    `(MultiInd.complex k G).asFunctor.obj (Iobj X)` → `TopRep.resolution X.coind₁`; `(MultiInd.d k G n).app` → `TopRep.d _ n`;
+    `(continuousCohomology k G i).obj X` → `continuousCohomology i X`; `homogeneousCochains k G` → `TopRep.homogeneousCochains`.
+    `multiIndComm` became object-level `(resolutionX X n).coind₁ ≅ resolutionX X.coind₁ n`; the functor-tower `.map`
+    it needed is the new `resolutionXMap f n` (+ `_zero`/`_succ` rfl lemmas). Nothing dropped.
+  - New declarations: `coindMul_hom_apply` (API lemma for `coindMul`), `resolutionXMap`, `isZero_continuousCohomology_of_iso`
+    (carrier-universe-general IsZero transport via `ContinuousCohomology.map`/`map_comp`/`map_congr`/`map_id`: the ForMathlib
+    `ContinuousCohomology.functor k G n` pins the carrier universe to G's and cannot serve `{B : Rep k G}`),
+    `exists_isOpen_one_mem_forall_mul_eq` (uniform local constancy, extracted from the ~100-line `resContIndIso`).
+  - All three port-source `set_option backward.isDefEq.respectTransparency false in` removed (not needed on TopRep).
+    seamcheck: 21 checked, 4 FAIL, hidden ours 0; the 4 residual `needs` are all in dashboard/convention.json (no annotation).
+  - Unused hypotheses `hB` (discreteModelContIndIso) / `hA` (resContIndIso) renamed `_hB`/`_hA` (unusedVariables linter);
+    `[DiscreteTopology k]`/`[TotallyDisconnectedSpace G]` moved to a section around the discreteModel part, `omit
+    [CompactSpace G] in` on the four lemmas that do not use it (unusedSectionVars).
+  Lessons:
+  - next time, for `TopRep` element-level goals after `ext`, rewrite with `ContIntertwiningMap.toContinuousLinearMap_apply`
+    and `TopRep.comp_apply` before the object's own `_apply` lemma; `simp` alone does not fire a `(coindMul X).hom f g` lemma
+    when `f`'s type is spelled `↑((coind₁Functor k G).obj ((𝟭 _).obj X))` (`Functor.id` is not reducible).
+  - next time, state `_apply` lemmas with the argument typed by the TopRep object (`f : X.coind₁.coind₁`), not by its carrier
+    (`C(G, C(G, X.V))`): only the former matches `rw` at instance transparency.
+  - watch for `X : TopRep k G` being carrier-universe-polymorphic: `ContinuousCohomology.functor` (CFT/ForMathlib) is not, so
+    `(functor k G n).mapIso e` fails with "failed to solve universe constraint"; use `ContinuousCohomology.map` + `map_congr`.
+  - next time, before annotating a Mathlib-only seam `cause: upstream`, check its `needs` against dashboard/convention.json:
+    all four residual seams here were convention (nothing to annotate).

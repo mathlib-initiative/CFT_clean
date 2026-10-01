@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.pSylowMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (`AddMonoidHom.codRestrict` of `f.comp (abelianProfinitePSylow p X).subtype`); consumer `exact_pSylowMap` also repointed from `simpa [pSylowMap]`/`change` to the `pSylowMap_coe` rfl-API lemma via `rw`",
+   "outcome": "API lemma alone left the seam in the `Function.Exact`/`Set.range` destructuring; with the tag it is gone",
+   "evidence": "seamcheck CFT.ClassFormations.ProfinitePSylowExact -> hidden_needs_ours 0; residual needs Mathlib-only (Function.Exact, AddMonoidHom.codRestrict, Set.range)"
+  }
+ ],
+ "reason": "Transparent wrapper: codRestrict of a composite of known maps.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

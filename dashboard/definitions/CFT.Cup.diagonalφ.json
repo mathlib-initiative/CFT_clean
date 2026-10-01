@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Cup.diagonalφ",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Not a wrapper (a six-way `by_cases`/`dite` over the signs of p, q, p+q), so no tag. Its API is the branch-reduction lemmas `diagonalφ_pos/_posNeg/_plusMinus/_neg/_minusPlus/_negPos` (+ `diagonalφ_zero_zero_hom_single`); their proofs were switched from `unfold diagonalφ` to `rw [diagonalφ]` (equation lemma).",
+   "outcome": "WORKS for all six branch lemmas: seamcheck no longer reports them (they had `needs: [CFT.Cup.diagonalφ]`). Every consumer in CFT.Cup.Diagonal computes through them.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.Diagonal: hidden_needs_ours 12 -> 0."
+  },
+  {
+   "fix": "Residual: `diagonalφ_counit_hom_single` (uncaptured: leave-one-out minimisation failed, `CFT.Cup.diagonalφ` appears in the full unfolded set).",
+   "outcome": "The seam there is the carrier crossing between the raw `H¹₀`-`Finsupp` tmul emitted by `diagonalφ_zero_zero_hom_single` and `↑(X.X 0)` (Action.ofMulAction / Rep.standardComplex); declared with a proof-internal marker on the two crossing rewrites (whole-theorem marker breaks the `hcomp` rewrites).",
+   "evidence": "annotation CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::diagonalφ_counit_hom_single"
+  }
+ ],
+ "reason": "API lemmas exist and are used; the one remaining declared seam is a Mathlib linearize-carrier crossing, not an unfolding of the case split.",
+ "task": "port-cup-l06-1",
+ "date": "2026-10-01"
+}

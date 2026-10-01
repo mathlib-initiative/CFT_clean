@@ -1,5 +1,8 @@
 # The `Action (TopModuleCat k) G` → `TopRep k G` continuous-cohomology subsystem
 
+> **RULED 2026-09-30 (Edison): option (b).** Mathlib #41144 is merged; follow Mathlib's `TopRep` / object-level `continuousCohomology` API. Names, hypotheses and content preserved; statements reshaped only along the §2 table; duplicates of upstream deleted and recorded per module in `tasks/sources/reshaped_modules.json` (`dropped`); no new module names to dodge rule 5. Mechanism: PORT_STANDARD rule 5 and `scripts/port_gate_check.py sigdiff` (RESHAPED output for the reviewer). §5–§6 below are the options as they stood before the ruling.
+
+
 Decision memo for `tasks/port-profinitecohomology-l01-2-1.yaml` (session 3, 2026-10-01,
 worktree_000037). All numbers below were **measured** in this worktree against `port-source`
 (cft main `79bc17893`) and the pinned Mathlib `8de4fb72`; the commands are given so they can be

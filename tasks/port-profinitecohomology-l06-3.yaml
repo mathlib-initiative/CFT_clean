@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l06-3
 title: "Port 1 ProfiniteCohomology module(s), import level 6, slab 4: Torsion"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l04-1, port-profinitecohomology-l05-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,15 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 6).
+  Session 1 (2026-10-01, worktree_000110): ported CFT/ProfiniteCohomology/Torsion.lean; GATE PASS.
+  - Reshaped (CONTCOHOM_TOPREP.md §2): `(continuousCohomology k G n).obj (discreteModel A)` →
+    `continuousCohomology n (discreteModel A)` in exists_index_smul_eq_zero / isTorsion_groupCohomology;
+    module recorded in tasks/sources/reshaped_modules.json (nothing dropped). Proofs unchanged: the
+    imported JointSurjectivity / LayerAnnihilation / Colimit were already reshaped.
+  - Retired names: `fixedRep A U` → `Rep.quotientToInvariants A U` (map, §C4); `AddMonoid.IsTorsion` →
+    `IsAddTorsion` (Mathlib deprecated alias, map row).
+  - No file-level options, no seams (seamcheck 3/3 OK), no erw, no long proofs; `haveI` → `have` (linter).
+  Lessons:
+  - Next time, check whether a module states anything via `(continuousCohomology k G n).obj` even when it is
+    absent from reshaped_modules.json: it must be added there (insert textually in order — re-serialising the
+    JSON with sort_keys reorders the file's non-sorted entries and makes a noisy diff).

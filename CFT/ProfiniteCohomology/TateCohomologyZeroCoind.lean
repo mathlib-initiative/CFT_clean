@@ -3,6 +3,7 @@ Copyright (c) 2024 CFT contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import CFT.ProfiniteCohomology.TateCohomologyZero
 import CFT.ProfiniteCohomology.TateCohomologyZeroNat
 import CFT.Foundations.TateChangeOfGroup
@@ -131,75 +132,16 @@ naturality, then use functoriality of `ShortComplex.homologyMapIso` and that
 `completeStandardHomScZeroIso` is built from exactly the transported Tate short
 complex. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11) — degree-`0` presentation identity
--- Length (67 lines, PORT_STANDARD rule 7).  Necessary? Yes in substance: both sides are
--- four-factor presentations (`homologyIsoSc'`, `homologyMapIso`, `moduleCatHomologyIso`,
--- `Submodule.Quotient.equiv`) and the proof is one naturality square per factor, so the line
--- count is the number of factors, not slack.  A general lemma to extract?  Yes — "transport a
--- `homologyMap` through `homologyIsoSc'` and `homologyMapIso`" is the reusable step, and it is
--- duplicated by the degree `-1` mirror
--- `Foundations.modifiedHomologyZeroIsoTateNegOne_comp_homologyMap`;
--- it belongs beside `homologyIsoSc'`/`normShortComplexZero` (landed Foundations/TateCohomologyZero
--- material), so it is filed with tasks/port-profinitecohomology-l01-6-1.yaml rather than duplicated
--- here.  Strategy suboptimal or circular?  Neither: every step is a named naturality/functoriality
--- lemma (no defeq ladder), and nothing here refers to the theorem's own conclusion.
 theorem tateCohomologyZeroIso_inv_comp_homologyMap (B : Rep k H) :
     (tateCohomologyZeroIso B).inv ≫
         ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
             (tateComplexStandardHomIso B)).hom =
       (tateCohomologyZeroIsoCompleteStandardHom B).hom := by
-  set F := (tateComplexStandardHomIso B).hom with hF
-  have hprev : (ComplexShape.up ℤ).prev 0 = -1 := by simp
-  have hnext : (ComplexShape.up ℤ).next 0 = 1 := by simp
-  set Fsc := (HomologicalComplex.shortComplexFunctor' (ModuleCat k)
-    (ComplexShape.up ℤ) (-1) 0 1).map F with hFsc
-  have hmap : ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).mapIso
-        (tateComplexStandardHomIso B)).hom = HomologicalComplex.homologyMap F 0 := rfl
-  rw [hmap]
-  -- Naturality of `homologyIsoSc'`.
-  have sq1 : HomologicalComplex.homologyMap F 0 ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).hom
-      = ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).hom ≫
-        ShortComplex.homologyMap Fsc := by
-    exact (HomologicalComplex.homologyFunctorIso' (ModuleCat k) (ComplexShape.up ℤ) (-1) 0 1
-      hprev hnext).hom.naturality F
-  have h1 : HomologicalComplex.homologyMap F 0
-      = (((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).hom ≫
-          ShortComplex.homologyMap Fsc) ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-    (Iso.eq_comp_inv _).2 sq1
-  have sq1' : ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv ≫
-        HomologicalComplex.homologyMap F 0
-      = ShortComplex.homologyMap Fsc ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-    (Iso.inv_comp_eq _).2 (h1.trans (Category.assoc _ _ _))
-  have hsc : (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-        ShortComplex.homologyMap Fsc
-      = (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).inv := by
-    rw [completeStandardHomScZeroIso]
-    simp only [ShortComplex.homologyMapIso_inv, Iso.trans_inv,
-      Iso.symm_inv, Functor.mapIso_hom, ← ShortComplex.homologyMap_comp]
-    rfl
-  have tail_eq :
-      (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-        ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv ≫
-          HomologicalComplex.homologyMap F 0
-      = (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).inv ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-    calc (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-            ((tateComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv ≫
-              HomologicalComplex.homologyMap F 0
-        = (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-            ShortComplex.homologyMap Fsc ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-          congrArg (fun y => (ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫ y) sq1'
-      _ = ((ShortComplex.homologyMapIso (tateComplexScZeroIso B)).inv ≫
-            ShortComplex.homologyMap Fsc) ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-          (Category.assoc _ _ _).symm
-      _ = (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).inv ≫
-              ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv :=
-          congrArg (fun y => y ≫
-            ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 hprev hnext).inv) hsc
+  -- The last two factors: `homologyMap` transported through `homologyIsoSc'`/`homologyMapIso`.
+  have tail := HomologicalComplex.homologyMapIso_inv_homologyIsoSc'_inv_homologyMap (-1) 0 1
+    (by simp) (by simp) (tateComplexStandardHomIso B) (tateComplexScZeroIso B)
+  rw [← completeStandardHomScZeroIso] at tail
+  rw [Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map]
   simp only [tateCohomologyZeroIso, tateCohomologyZeroIsoCompleteStandardHom,
     Iso.trans_hom, Iso.symm_hom]
   exact congrArg (fun x =>
@@ -207,7 +149,7 @@ theorem tateCohomologyZeroIso_inv_comp_homologyMap (B : Rep k H) :
         (LinearMap.range (normShortComplexZero B).moduleCatToCycles)
         (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B))
         (normSubmodule_map_ofEq B)).symm.toModuleIso).inv ≫
-      (normShortComplexZero B).moduleCatHomologyIso.inv ≫ x) tail_eq
+      (normShortComplexZero B).moduleCatHomologyIso.inv ≫ x) tail
 
 end StandardBridge
 
@@ -285,11 +227,6 @@ noncomputable def tateCohomologyZeroIsoCompleteStandardHomRestricted :
 attribute [implicit_reducible] tateCohomologyZeroIsoCompleteStandardHomRestricted
 
 
--- Seam-marker placement: the `set_option` below has to sit within the three lines above the
--- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
--- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
--- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
--- own docstring is one line.
 /-! **Degree-`0` module presentation of the coinduced Hom bridge (sub-step (b)).**
 The degree-`0` component of the coinduced Hom-complex bridge
 `tateComplexCoindHomIso B`, conjugated through the invariants-quotient
@@ -664,6 +601,11 @@ theorem tateCohomologyZeroIsoCompleteStandardHom_inv_eq
           (normSubmodule_map_ofEq C)).symm.toModuleIso.hom := by
   rfl
 
+-- The seam marker below is load-bearing: without it the `ShortComplex`/`homologyMap` rewrites
+-- in this proof no longer typecheck (re-measured after the extraction: removing it breaks the
+-- `Category.assoc` rewrite of `KEY'` and the `homologyMap_comp` rewrite of `hLHS`).  It is
+-- elaboration-only: seamcheck finds no seam in the finished proof term (entry
+-- `…::barCmpLift_transported_zero_eq_shEval1` in dashboard/annotations.json, with the error).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Invariants-level identification of the barCmpLift-transported degree-0 map.**
 The explicit identity-covering comparison lift `barCmpLift H`, transported by
@@ -677,23 +619,16 @@ degree-`0` action of `barCmpLift` (`single c r ↦ single (H.subtype ∘ c) r`) 
 through the invariants-quotient presentations, to evaluation-at-`1`.
 
 blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19) -/
--- Length (164 lines, PORT_STANDARD rule 7 — the > 100 justification).  Necessary? Yes: computing a
--- homology map in the invariants-quotient presentation *is* building a
--- `ShortComplex.LeftHomologyMapData` (here `γ`, from the kernel/range compatibilities `hker`,
--- `hrange`, `hcommi`) and then commuting it past the four presentation factors (`sq1`–`sq4`); there
--- is no shorter route to a `Submodule.mapQ` conclusion.  Extraction attempted, on paper and in the
--- ledger: the reusable statement is "a `LeftHomologyMapData` for a map of `normShortComplexZero`s
--- whose `τ₂` is `f` induces `Submodule.mapQ … f` on the invariants/norm presentation" — it would
--- kill ~90 of these lines and is shared with the degree `-1` mirror
--- (`Foundations.modifiedHomologyZeroIsoCompleteStandardHomNegOne`), but it has to live next to
--- `normShortComplexZero` in the landed `TateCohomologyZero`, i.e. in the same out-of-scope
--- modules as
--- the seams this file declares; it is filed as step 3 of tasks/port-
--- profinitecohomology-l01-6-1.yaml.
+-- Length (~58 lines, PORT_STANDARD rule 7; 164 before the extractions).  Necessary?  Now yes: what
+-- remains is the setup of the merged chain map `F`/`ψ` and the reduction of the restricted
+-- presentation (`hres`, `hLHS`).  General lemma?  Extracted: the two outer naturality squares
+-- are `HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom`
+-- (`CFT.ForMathlib`, task port-profinitecohomology-l01-6-1-1-1), and the left-homology /
+-- `Submodule.mapQ` half is `homologyMap_normShortComplexZero_comp_presentation` in
+-- `TateCohomologyZero`, next to `normShortComplexZero` (task port-profinitecohomology-l01-6-1-1).
 -- Strategy suboptimal or circular?  Not circular — as the docstring of `restrictedTateZeroπ`
--- records,
--- only the honest coinduced presentation is used, never the bridge being characterised; and the
--- squares are closed by naturality lemmas rather than by defeq ladders.
+-- records, only the honest coinduced presentation is used, never the bridge being
+-- characterised; the squares are closed by naturality lemmas rather than by defeq ladders.
 theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥H)] :
     (tateCohomologyZeroIsoCompleteStandardHomRestricted B).hom ≫
         HomologicalComplex.homologyMap
@@ -719,114 +654,6 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
   -- The genuinely new fact: `ψ.τ₂` is evaluation-at-`1` (from the prerequisite child).
   have hτ₂ : ψ.τ₂ = ModuleCat.ofHom (shEval1Underlying H B) :=
     barCmpLift_scZero_τ₂_eq_shEval1Underlying H B
-  -- `shEval1Underlying` carries invariants (`= ker d₀₁`) to invariants.
-  have hker : ∀ x ∈ LinearMap.ker
-        (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).g.hom,
-      shEval1Underlying H B x ∈ LinearMap.ker (normShortComplexZero B).g.hom := by
-    intro x hx
-    have hxinv : x ∈ (Rep.coind H.subtype B : Rep.{u, u, u} k G).ρ.invariants := by
-      rw [invariants_eq_ker_d₀₁ (Rep.coind H.subtype B : Rep.{u, u, u} k G)]; exact hx
-    have hmem : shEval1Underlying H B x ∈ B.ρ.invariants :=
-      (CFT.Foundations.shEval1 H B ⟨x, hxinv⟩).2
-    rw [invariants_eq_ker_d₀₁ B] at hmem; exact hmem
-  -- The induced map on cycles `ker(d₀₁)(coind) → ker(d₀₁)(B)`.
-  set fKlin : LinearMap.ker
-        (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).g.hom →ₗ[k]
-      LinearMap.ker (normShortComplexZero B).g.hom :=
-    LinearMap.codRestrict _ ((shEval1Underlying H B).comp
-      (LinearMap.ker
-        (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).g.hom).subtype)
-      (fun x => hker x.1 x.2) with hfKlin
-  -- The induced map carries boundaries to boundaries (via `shEval1_norm_le`).
-  have hrange : LinearMap.range
-        (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatToCycles ≤
-      Submodule.comap fKlin
-        (LinearMap.range (normShortComplexZero B).moduleCatToCycles) := by
-    rintro c ⟨y, rfl⟩
-    have hmem : tateNormToInvariants (Rep.coind H.subtype B : Rep.{u, u, u} k G) y
-        ∈ normSubmodule (Rep.coind H.subtype B : Rep.{u, u, u} k G) := ⟨y, rfl⟩
-    obtain ⟨w, hw⟩ := shEval1_norm_le H B hmem
-    refine ⟨w, ?_⟩
-    apply Subtype.ext
-    have hwv := congrArg (Subtype.val) hw
-    rw [shEval1_coe_eq_shEval1Underlying] at hwv
-    simp only [tateNormToInvariants, LinearMap.codRestrict_apply] at hwv
-    change B.ρ.norm w
-      = shEval1Underlying H B (Representation.norm (Rep.coind H.subtype B : Rep.{u, u, u} k G).ρ y)
-    exact hwv
-  -- Commutation of `fKlin` with the cycle inclusions.
-  have hcommi : ModuleCat.ofHom fKlin ≫ (normShortComplexZero B).moduleCatLeftHomologyData.i
-      = (normShortComplexZero
-            (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatLeftHomologyData.i
-          ≫ ψ.τ₂ := by
-    rw [hτ₂]; apply ModuleCat.hom_ext; ext x; rfl
-  -- The left-homology map data for `ψ` on the module presentations.
-  set γ : ShortComplex.LeftHomologyMapData ψ
-      (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatLeftHomologyData
-      (normShortComplexZero B).moduleCatLeftHomologyData :=
-    { φK := ModuleCat.ofHom fKlin
-      φH := ModuleCat.ofHom (Submodule.mapQ _ _ fKlin hrange)
-      commi := hcommi
-      commf' := by
-        apply ModuleCat.hom_ext
-        ext y
-        apply Subtype.ext
-        change shEval1Underlying H B
-            ((normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).f.hom y)
-          = (normShortComplexZero B).f.hom (ψ.τ₁ y)
-        have h := congr($(ψ.comm₁₂) y)
-        simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at h
-        rw [h, hτ₂]
-        rfl
-      commπ := by
-        apply ModuleCat.hom_ext
-        ext x
-        rfl } with hγ
-  -- Four naturality squares of the presentation-iso factors.
-  have sq1 : HomologicalComplex.homologyMap F 0 ≫
-        ((completeStandardHomComplex B).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).hom
-      = ((completeStandardHomComplex (Rep.coind H.subtype B : Rep.{u, u, u} k G)).homologyIsoSc'
-            (-1) 0 1 (by simp) (by simp)).hom ≫ ShortComplex.homologyMap Fsc := by
-    simp only [HomologicalComplex.homologyIsoSc', ShortComplex.homologyMapIso_hom,
-      HomologicalComplex.homologyMap]
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    congr 1
-    exact (HomologicalComplex.natIsoSc' (ModuleCat k) (ComplexShape.up ℤ) (-1) 0 1
-      (by simp) (by simp)).hom.naturality F
-  have sq2 : ShortComplex.homologyMap Fsc ≫
-        (ShortComplex.homologyMapIso (completeStandardHomScZeroIso B)).hom
-      = (ShortComplex.homologyMapIso
-          (completeStandardHomScZeroIso (Rep.coind H.subtype B : Rep.{u, u, u} k G))).hom ≫
-        ShortComplex.homologyMap ψ := by
-    simp only [ShortComplex.homologyMapIso_hom]
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    congr 1
-    rw [hψ]
-    simp
-  have sq3 : ShortComplex.homologyMap ψ ≫ (normShortComplexZero B).moduleCatHomologyIso.hom
-      = (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatHomologyIso.hom
-          ≫ γ.φH :=
-    γ.homologyMap_comm
-  have sq4 : γ.φH ≫ (Submodule.Quotient.equiv (normSubmodule B)
-        (LinearMap.range (normShortComplexZero B).moduleCatToCycles)
-        (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ B))
-        (normSubmodule_map_ofEq B)).symm.toModuleIso.hom
-      = (Submodule.Quotient.equiv (normSubmodule (Rep.coind H.subtype B : Rep.{u, u, u} k G))
-        (LinearMap.range
-          (normShortComplexZero (Rep.coind H.subtype B : Rep.{u, u, u} k G)).moduleCatToCycles)
-        (LinearEquiv.ofEq _ _
-          (invariants_eq_ker_d₀₁ (Rep.coind H.subtype B : Rep.{u, u, u} k G)))
-        (normSubmodule_map_ofEq (Rep.coind H.subtype B : Rep.{u, u, u} k G))).symm.toModuleIso.hom
-        ≫ ModuleCat.ofHom (Submodule.mapQ
-          (normSubmodule (Rep.coind H.subtype B : Rep.{u, u, u} k G)) (normSubmodule B)
-          (CFT.Foundations.shEval1 H B) (shEval1_norm_le H B)) := by
-    rw [hγ]
-    apply ModuleCat.hom_ext
-    -- BUMP (A.1): `obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z` now overflows
-    -- `maxRecDepth` unifying `↑(moduleCatLeftHomologyData.H)` with the quotient; `linearMap_qext`
-    -- reduces to representatives without the unification.
-    apply Submodule.linearMap_qext
-    rfl
   -- `KEY'`: `homologyMap F 0 ≫ (StandardHom B).inv = (StandardHom coind).inv ≫ mapQ`.
   have KEY' : HomologicalComplex.homologyMap F 0 ≫
         (tateCohomologyZeroIsoCompleteStandardHom B).inv
@@ -838,8 +665,20 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
     rw [tateCohomologyZeroIsoCompleteStandardHom_inv_eq B,
       tateCohomologyZeroIsoCompleteStandardHom_inv_eq
         (Rep.coind H.subtype B : Rep.{u, u, u} k G)]
-    rw [Category.assoc, Category.assoc, Category.assoc, reassoc_of% sq1, reassoc_of% sq2,
-      reassoc_of% sq3, sq4]
+    -- The two outer naturality squares (`homologyIsoSc'`, `homologyMapIso`).
+    rw [Category.assoc, Category.assoc, Category.assoc,
+      HomologicalComplex.homologyMap_comp_homologyIsoSc'_hom_comp_homologyMapIso_hom_assoc
+        (eK := completeStandardHomScZeroIso (Rep.coind H.subtype B : Rep.{u, u, u} k G))
+        (eL := completeStandardHomScZeroIso B)]
+    -- The inner two squares; the side goal is `ψ.τ₂ = shEval1` on invariants.
+    have key := homologyMap_normShortComplexZero_comp_presentation ψ (CFT.Foundations.shEval1 H B)
+        (shEval1_norm_le H B) (fun x => ?_)
+    · rw [key]
+    · rw [hτ₂, shEval1_coe_eq_shEval1Underlying]
+      -- Adding `ModuleCat.hom_ofHom` to the `rw` leaves `shEval1Underlying H B ↑x = … ↑x`, whose
+      -- sides differ only in the carrier spelling (`(normShortComplexZero _).X₂` vs the `Rep`), so
+      -- `rw`'s reducible `rfl` fails there; this `rfl` passes seamcheck at `.implicit`.
+      rfl
   -- Reduce the restricted presentation iso to the standard one merged with `homologyMap F 0`.
   have hres : (tateCohomologyZeroIsoCompleteStandardHomRestricted B).hom
       = (tateCohomologyZeroIsoCompleteStandardHom
@@ -862,16 +701,14 @@ theorem barCmpLift_transported_zero_eq_shEval1 [DecidableEq G] [DecidableEq (↥
 -- instances that `tateCohomologyCoindIso` bakes in with `letI` (a subsingleton substitution, needed
 -- so the degree-`0` unfolding matches), and the rest is the three-factor unfolding plus the two
 -- component identities proved above.  A general lemma to extract?  The instance pinning is the
--- recurring nuisance, not a lemma: the real fix is at `tateCohomologyCoindIso` (verdict
--- `difficult` in dashboard/definitions/CFT.Foundations.tateCohomologyCoindIso.json, step 2 of
--- tasks/port-profinitecohomology-l01-6-1.yaml).  Strategy?  Direct and non-circular; it consumes
--- `barCmpLift_transported_zero_eq_shEval1` and the presentation identities, nothing downstream.
--- Seam-marker placement: the `set_option` below has to sit within the three lines above the
--- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
--- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
--- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
--- own docstring is one line.
-/-! **Main degree-0 conjugation identity for the Tate–Shapiro bridge.**  The
+-- recurring nuisance, not a lemma.  `tateCohomologyCoindIso` is now tagged `implicit_reducible`
+-- (verdict `tagged`, dashboard/definitions/CFT.Foundations.tateCohomologyCoindIso.json), so no
+-- `CFT.*` definition unfolds here any more; what is left is Mathlib's shape identification
+-- (`(ComplexShape.down ℤ).symm` vs `ComplexShape.up ℤ` under `HomologicalComplex.reshape`), an
+-- upstream matter, plus the instance pinning forced by the `letI` in that definition.
+-- Strategy?  Direct and non-circular; it consumes `barCmpLift_transported_zero_eq_shEval1` and
+-- the presentation identities, nothing downstream.
+/-- **Main degree-0 conjugation identity for the Tate–Shapiro bridge.**  The
 degree-`0` component of the resolution-independence isomorphism
 `Foundations.tateCohomologyCoindIso B`, conjugated through the invariants-quotient
 presentation isos `tateCohomologyZeroIso`, is the `Submodule.mapQ` induced by the
@@ -882,8 +719,6 @@ assembled from an abstract `CompleteResolution.homologyIsoOp` rather than a sing
 tate chain map, the degree-`0` computation goes through an explicit
 identity-covering resolution comparison lift
 (`CompleteResolution.homologyIsoOp_hom_eq_of_covers`). -/
-set_option backward.isDefEq.respectTransparency false in
-/-- **Degree-`0` conjugation identity for the Tate–Shapiro bridge** — see above. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
 theorem tateCohomologyCoindIso_zero_conj :
     (tateCohomologyZeroIso (Rep.coind H.subtype B)).inv ≫
@@ -954,21 +789,20 @@ theorem tateZeroπ_comp_tateCohomologyCoindIso :
 -- `tateCohomologyCoindIso_zero_conj`: the ambient `DecidableEq` instances must be replaced by the
 -- `Classical.decEq` ones baked into the resolution-independence iso before the two
 -- `π`-compatibility
--- rewrites can meet, and the remaining lines are those rewrites.  A general lemma to extract?  The
--- honest fix is again at the definition (`CompleteResolution.homologyIsoOp` /
--- `tateCohomologyCoindIso`
--- API lemmas, tasks/port-profinitecohomology-l01-6-1.yaml); no lemma of this file's own is
--- duplicated.
+-- rewrites can meet, and the remaining lines are those rewrites.  A general lemma to extract?  No
+-- lemma of this file's own is duplicated.  The `CFT.*` side is done (`tateCohomologyCoindIso` is
+-- tagged `implicit_reducible`); what is left is the upstream shape identification
+-- (`(ComplexShape.down ℤ).symm` vs `ComplexShape.up ℤ` under Mathlib's `HomologicalComplex.reshape`
+-- / `tateCohomologyFunctor`), which is what the marker below covers.
 -- Strategy?  Non-circular (it proves the `π`-form from the already-established degree-`0`
 -- presentation
 -- identities); the instance substitution is what keeps the `isDefEq` cheap rather than a golf
 -- trick.
--- Seam-marker placement: the `set_option` below has to sit within the three lines above the
--- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
--- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
--- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
--- own docstring is one line.
-/-! **Degree-`0` reading of the abstract `homologyIsoOp` on `Hom_H(-, B)`.**
+-- The seam marker below is load-bearing: removing it breaks the `Category.assoc` rewrites of
+-- this proof (the `(down ℤ).symm` vs `up ℤ` shape of the `homologyIsoOp` factor has to be
+-- reconciled definitionally).  See dashboard/annotations.json for its cause.
+set_option backward.isDefEq.respectTransparency false in
+/-- **Degree-`0` reading of the abstract `homologyIsoOp` on `Hom_H(-, B)`.**
 The `.hom` of the abstract complete-resolution homology-transport iso
 `CompleteResolution.homologyIsoOp` — instantiated at the coefficient functor
 `Hom_H(-, B) = (linearYoneda k (Rep k ↥H)).obj B`, the restricted complete
@@ -991,8 +825,6 @@ with the degree-`0` `tateZeroπ`-form of the Tate–Shapiro isomorphism
 `tateCohomologyCoindIso B 0` as `homology(coindHomIso) ≫ homologyIsoOp ≫
 homology(standardHomIso)⁻¹` lets the two Hom-complex handles be substituted for
 the `tateZeroπ`-composites and the transport pinned to `shEval1`. -/
-set_option backward.isDefEq.respectTransparency false in
-/-- **Degree-`0` `π`-compatibility of the resolution-independence iso** — see above. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
 theorem homologyIsoOp_zero_intertwines_homZeroπ [instG : DecidableEq G]
     [instH : DecidableEq ↥H] :
@@ -1100,12 +932,12 @@ noncomputable def restrictedTateZeroπ (A : Rep.{u} k G) (H : Subgroup G) [Finit
 attribute [implicit_reducible] restrictedTateZeroπ
 
 
--- Seam-marker placement: the `set_option` below has to sit within the three lines above the
--- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
--- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
--- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
--- own docstring is one line.
-/-! **Degree-`0` bridge compatibility.**  The honest invariants presentation
+-- The seam marker below is load-bearing: the `Category.assoc` / `IsIso.inv_hom_id` rewrites of
+-- this proof need Mathlib's `tateCohomology`/`tateCohomologyFunctor` (Mathlib/RepresentationTheory/
+-- Homological/TateCohomology/Basic.lean) to unfold to `HomologicalComplex.homology`; see
+-- dashboard/annotations.json.
+set_option backward.isDefEq.respectTransparency false in
+/-- **Degree-`0` bridge compatibility.**  The honest invariants presentation
 `restrictedTateZeroπ A H` of the restricted Tate complex, followed by the
 resolution-independence / Tate–Shapiro bridge iso
 `restrictedTateComplexHomologyIso A H` at degree `0`, is exactly the standard
@@ -1118,8 +950,6 @@ definitionally, this cancels the Shapiro iso `shEval1` used to define
 the non-sorry degree-`0` handle requested by
 `profinite-cohom-18-5-2-1-1-2-1-1-1`, unblocking the coset-sum reduction of
 `tateZeroπ_comp_tateCor_zero`. -/
-set_option backward.isDefEq.respectTransparency false in
-/-- **Degree-`0` bridge compatibility** — see above. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19); foundations:shapiro (Prop. 1.13)
 theorem restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso
     (A : Rep.{u} k G) (H : Subgroup G) [Finite ↥H] :
@@ -1141,24 +971,20 @@ degree-`0` Shapiro evaluation-at-`1` iso `shEval1 H (Res A)` and the coset-sum
 its trace `Σ_{c ∈ H\G} c̄⁻¹ · x(c̄)` equals `Σ_{c} c̄⁻¹ · x(1) = corInvariants (x 1)`,
 and `x 1 = shEval1 x`. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-0 shadow of the trace
--- Length (46 lines, PORT_STANDARD rule 7).  Necessary? Yes: it is three element-level computations
--- (`hconst`: a `G`-invariant coinduced element is a constant function; `htrace`: the underlying
--- value
--- of the coset-sum trace; `hcor`: the value of `corInvariants ∘ shEval1`) and then
--- `Finset.sum_congr`.
--- A general lemma to extract?  `hconst` is the only reusable one ("an invariant of `coind` is
--- constant"), and it belongs next to `Rep.coind`/`shEval1` in the landed Foundations modules
--- (tasks/port-profinitecohomology-l01-6-1.yaml, step 2).  Strategy?  Direct; the `change` steps are
--- the visible marker of the declared seam (`coindResTrace`/`corInvariants` are tactic-built maps),
--- not a defeq ladder standing in for a rewrite.
+-- Length (~28 lines after the definition-site API lemmas of
+-- tasks/port-profinitecohomology-l01-6-1 landed; PORT_STANDARD rule 7).  Necessary? Yes: it is
+-- `hconst` (a `G`-invariant coinduced element is a constant function) plus the two value lemmas
+-- `CFT.Foundations.coindResTrace_hom_apply` / `corInvariants_coe_apply'` and a
+-- `Finset.sum_congr`.  A general lemma to extract?  The two value computations *were* extracted,
+-- to the definition site in `CFT/Foundations/TateChangeOfGroup.lean`, which is what removed this
+-- proof's `ours` seam; `hconst` is the only remaining reusable step and is one `rfl`-level fact
+-- about `Rep.coind`.  Strategy?  Direct and non-circular; no defeq ladder remains.
 theorem coeffInvariantsMap_coindResTrace_eq (A : Rep.{u} k G) (H : Subgroup G)
     [Finite ↥H] :
     coeffInvariantsMap (CFT.Foundations.coindResTrace A H)
       = CFT.Foundations.corInvariants A H ∘ₗ
           CFT.Foundations.shEval1 H (Rep.res H.subtype A) := by
-  set_option backward.isDefEq.respectTransparency false in
   classical
-  let : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
   ext x
   -- `x.1 : G → A` is a constant function: `x.1 g = x.1 1`.
   have hconst : ∀ g : G, (x.1.1 : G → A.V) g = (x.1.1 : G → A.V) 1 := by
@@ -1170,38 +996,17 @@ theorem coeffInvariantsMap_coindResTrace_eq (A : Rep.{u} k G) (H : Subgroup G)
         = x.1.1 (g * g⁻¹) := rfl
     rw [hact, mul_inv_cancel] at h2
     exact h2.symm
-  -- Underlying value of the trace on `x.1` is the coset sum.
-  have htrace : (CFT.Foundations.coindResTrace A H).hom.toLinearMap (x.1 : _)
-      = ∑ q : Quotient (QuotientGroup.rightRel H),
-          A.ρ (q.out)⁻¹ (x.1.1 q.out) := by
-    change (∑ q : Quotient (QuotientGroup.rightRel H),
-        A.ρ (q.out)⁻¹ ∘ₗ LinearMap.proj (R := k) q.out ∘ₗ
-          (((Rep.res H.subtype A).ρ).coindV H.subtype).subtype) (x.1) = _
-    rw [LinearMap.sum_apply]
-    rfl
-  -- Value of `corInvariants` on `shEval1 x`.
-  have hcor : (CFT.Foundations.corInvariants A H
-        (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x) : A.V)
-      = ∑ q : Quotient (QuotientGroup.rightRel H),
-          A.ρ (q.out)⁻¹ (x.1.1 1) := by
-    change (∑ q : Quotient (QuotientGroup.rightRel H), A.ρ (q.out)⁻¹)
-        (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x : A.V) = _
-    rw [LinearMap.sum_apply]
-    rfl
+  -- Underlying value of the trace on `x.1` is the coset sum (API lemma at the definition,
+  -- `CFT/Foundations/TateChangeOfGroup.lean`, so nothing here unfolds `coindResTrace`).
+  have htrace := CFT.Foundations.coindResTrace_hom_apply A H (x.1 : _)
+  -- Value of `corInvariants` on `shEval1 x` (likewise its API lemma at the definition).
+  have hcor := CFT.Foundations.corInvariants_coe_apply' A H
+    (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x)
   -- Assemble.
-  rw [coeffInvariantsMap_coe, LinearMap.comp_apply]
-  change (CFT.Foundations.coindResTrace A H).hom.toLinearMap (x.1)
-      = (CFT.Foundations.corInvariants A H
-          (CFT.Foundations.shEval1 H (Rep.res H.subtype A) x) : A.V)
-  rw [htrace, hcor]
+  rw [coeffInvariantsMap_coe, LinearMap.comp_apply, htrace, hcor]
   refine Finset.sum_congr rfl (fun q _ => ?_)
-  rw [hconst q.out]
+  rw [hconst q.out, CFT.Foundations.shEval1_coe_apply]
 
--- Seam-marker placement: the `set_option` below has to sit within the three lines above the
--- declaration for `dashboard/tools/seamcheck.py` to register the seam as *declared*, and the
--- parser forbids `set_option … in` between a docstring and its declaration (TechDebt Part I §9,
--- trap 1).  So the docstring prose is kept verbatim in the block just above and the declaration's
--- own docstring is one line.
 /-! **Degree-`0` invariants form of the Tate corestriction**
 (`foundations:tate-cor-res`, Prop. 1.20).  On the invariants presentation the
 corestriction `tateCor A H 0` is induced by the coset-sum `corInvariants A H`:
@@ -1248,11 +1053,9 @@ theorem tateZeroπ_comp_tateCor_zero_aux
   -- (2) Rewrite `tateZeroπ (Res A)` via the bridge compatibility and cancel.
   rw [← restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso A H, Category.assoc, hbt]
   -- (3) `homologyMap (restrictedCor) 0 = (tateCohomologyFunctor 0).map (coindResTrace)`
-  -- (definitional: `restrictedCor = tateComplex.map (coindResTrace)`); normalise the
-  -- objects to functor form so the naturality rewrite applies.
-  change restrictedTateZeroπ A H ≫
-      (_root_.tateCohomologyFunctor 0).map (CFT.Foundations.coindResTrace A H)
-    = ModuleCat.ofHom (CFT.Foundations.corInvariants A H) ≫ tateZeroπ A
+  -- (the API lemma `homologyMap_restrictedCor` at the definition), so the naturality
+  -- rewrite applies.
+  rw [CFT.Foundations.homologyMap_restrictedCor]
   -- (4) Degree-0 coefficient naturality + the invariants identity.
   rw [hrz, Category.assoc,
       tateZeroπ_comp_tateCohomologyFunctor_map (CFT.Foundations.coindResTrace A H),

@@ -1,0 +1,84 @@
+schema_version: "1"
+id: port-slab-02-fix-3-1
+title: "Tooling: seamcheck/port-gate classify `ours` by declaring module (CFT.*), not by the `CFT.` name prefix"
+status: complete
+priority: high
+depends_on: []
+summary: "`dashboard/tools/seamcheck.py:375` (`needs_ours = [c for c in needs if c.startswith(\"CFT.\")]`) and `scripts/port_gate_check.py:446` (`c.startswith(\"CFT.\") or c.startswith(\"_private.CFT.\")`) decide `ours` vs `upstream` by the constant's name. Definitions we declare in a `CFT/` module under a Mathlib namespace (`namespace Rep`, `HomologicalComplex`, `ChainComplex.ConnectData`, `TopRep`, ...) are therefore counted as upstream: a hidden seam on them passes rule 2 as `hidden_needs_upstream_only`, and a declared one needs no verdict. Classify by the declaring module instead."
+description: |
+  ## Found by
+  Review of port-slab-02-fix-3 (worktree_000092): `CFT.Cup.termIso_d_seam`'s trace named `Rep.ofMulActionDualIso`
+  (CFT/Foundations/DualStandardComplex.lean:123, ours, TechDebt M32 "to do"), yet the module reported
+  `hidden_needs_ours = 0`.
+
+  ## Work
+  1. In the Lean script seamcheck generates, emit for every constant in a FAIL row's needs whether its declaring
+     module (`env.getModuleIdxFor?` → `env.header.moduleNames`) is under `CFT` (decide explicitly whether
+     `CFT.ForMathlib.*` counts as ours: it is our code, headed upstream; recommendation: yes, it is ours until it lands).
+     Store it as a per-row `needs_ours` list (or a module map) in the JSON, and have `scripts/port_gate_check.py`
+     (line ~446, `ours = sorted(...)`) read that field instead of the name prefix; keep the prefix test only as a fallback
+     for old JSON.
+  2. Re-run the gate classification over existing annotations: every `cause: upstream` annotation whose `needs` name a
+     module-ours constant must be re-examined (honest cause `construction` + a verdict file under dashboard/definitions/).
+     Known now (grep of dashboard/annotations.json against the list below): four `upstream` annotations name
+     `HomologicalComplex.reshape` (ours, CFT.Foundations.CompleteResolutionTateBridge):
+     `CFT.ProfiniteCohomology.TateCohomologyZeroCoind::…::completeStandardHomScZeroIso_hom_τ₂`,
+     `…TateCohomologyZeroCoind::…::homologyIsoOp_zero_intertwines_homZeroπ`,
+     `CFT.Foundations.CompleteStandardHomIntertwiner::…::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda`,
+     `…CompleteStandardHomIntertwiner::…::crossResolutionBridge_homologyIsoNeg_bridge`.
+  3. Regenerate `dashboard/seam-baseline.json` only if the classifier change reclassifies baseline rows, and say so.
+
+  ## Affected definitions (non-`CFT.`-named `def`s declared in CFT modules, closure of `CFT.lean` at port/cft, 2026-09-30)
+  Measured with a `run_cmd` over `env.constants` filtering `(`CFT).isPrefixOf module ∧ ¬ (`CFT).isPrefixOf name`
+  (`.lake/tmp/NonCFT.lean` in worktree_000092; auxiliary `match_`/`casesOn`/`noConfusion`/`inst*` omitted):
+  - Rep: `Rep.ofMulActionDualIso`, `Rep.kLinearDualFunctor` (CFT.Foundations.DualStandardComplex), `Rep.freeBasis`,
+    `Rep.freeDualIso`, `Rep.EquivariantValueFun`, `Rep.mapValueFun`, `Rep.ofMulActionValueEquiv`
+  - HomologicalComplex: `reshape`, `reshapeFunctor`, `reshapeMap`; `HomotopyEquiv.op`
+  - ChainComplex.ConnectData (CFT.Foundations.ChainComplexConnect): `X`, `d`, `d₀`, `chainComplex`, `map`, `contractingHom`
+  - CategoryTheory.ShortComplex.transpose (CFT.ForMathlib)
+  - ContRepresentation.relInvariants / relInvariantsInfl / relInvariantsIntertwining(') / relInvariantsRho,
+    ContinuousCohomology.functor, TopRep.inflι / inflιapp / relInvariantsFunctor (CFT.ForMathlib ContCohomology)
+  - QuotientTopGroup.mk / map, QuotientTopAddGroup.mk / map (CFT.ForMathlib.Topology.Algebra.Group.Quotient)
+  Modules ported after this list (not imported by CFT.lean at the time) may add more: the module-based classifier
+  catches them without a list.
+notes: |
+  Filed 2026-09-30 by port-slab-02-fix-3 (revision after review). `grep -il "classifier\|needs_ours" tasks/*.yaml`
+  over open tasks: no twin.
+
+  ## Done (2026-09-30, worktree_000095)
+  - seamcheck.py: the generated Lean script emits, per FAIL row, column 9 `[needs_ours]` (declaring module under `CFT`
+    via `env.getModuleIdxFor?` -> `env.header.moduleNames`; `CFT.ForMathlib.*` counts as ours) and column 10 the declaring
+    module of every need; JSON fails rows carry `needs_ours` + `needs_modules`. Old rows fall back to the prefix test (which now
+    also knows `_private.CFT.`, missed at seamcheck.py:375 before). Also fixed: the generated script path now carries the pid (two
+    runs in one worktree -- an `--assume` what-if next to a plain run -- wrote the same `.lake/seamcheck/<M>.lean`), and per-pid
+    script/rows files are removed after reading.
+  - port_gate_check.py `ours_needs(f)` reads `needs_ours`; prefix only for old JSON. seam_report.py / seam_cover.py likewise.
+    New self-test scripts/test_port_gate_classifier.py (8 cases), wired into port-gate.sh. seamcount.py (old tactic probe) untouched.
+  - Whole-tree re-measurement (untagged): .lake/tmp/bl-seams.json (74 baseline modules), .lake/tmp/other-seams.json (247 others).
+    `HomologicalComplex.reshape` was load-bearing in 47 captured rows of 18 modules; it, `reshapeMap`, `reshapeFunctor` are
+    field-for-field relabels -> tagged `@[implicit_reducible]` in CFT/Foundations/CompleteResolutionTateBridge.lean (verdicts
+    `tagged`, dashboard/definitions/HomologicalComplex.reshape*.json). Full build green; after the tag the five modules that
+    carried the five upstream annotations have no row naming reshape (.lake/tmp/rs-tag.json); the rows still FAIL on Mathlib
+    convention constants only. Post-tag re-measurement of all 85 modules the tag rebuilt (.lake/tmp/post-seams.json +
+    .lake/tmp/rs-tag.json, all complete): 0 rows name reshape/reshapeMap/reshapeFunctor.
+  - The five `cause: upstream` annotations naming reshape (the four listed + TateNegOneShapiroReadOff::readOffChainMap_negOne_eval):
+    reshape removed from `needs`, note records the reclassification; `upstream` is honest only because of the tag.
+  - seam-baseline.json: +4 reclassified rows still ours after the tag (see its `_comment_reclassified`). Other hidden-ours rows
+    absent from the baseline exist in 20 baseline modules under BOTH classifiers: baseline drift, not this task's.
+  - Child task port-slab-02-fix-3-1-1: verdicts for the other newly-ours definitions (Rep.EquivariantValueFun, mapValueFun,
+    ofMulActionValueEquiv, freeBasis, freeDualIso, resFunctorCompIso, ContRepresentation.relInvariants*,
+    ContinuousCohomology.functor, TopRep.inflιapp, QuotientTopGroup.mk/map).
+
+  Lessons:
+  - Next time a classifier is keyed on names, check it against the declaring module first: a one-shot `run_cmd` over
+    `env.constants` filtering `(`CFT).isPrefixOf module && !(`CFT).isPrefixOf name` (.lake/tmp/NonCFT.lean, 16 s) lists every
+    constant the name test misclassifies; 241 in the CFT.lean closure.
+  - Next time you need a what-if build of a tag while a long seamcheck is still reading the worktree's .oleans, build in a scratch
+    copy under .lake/ (`cp -a CFT CFT.lean lakefile.toml lean-toolchain lake-manifest.json` + `.lake/build`, `.lake/config`, symlinked
+    `.lake/packages`; `lake build --no-build` confirms it is up to date): 712 MB, the 85-module rebuild took 130 s.
+  - Watch for `seamcheck --assume X` looking like "no effect": the FAIL count stays when the row also needs Mathlib convention
+    constants; compare `needs_ours`/residual-minus-dashboard/convention.json, not the FAIL count.
+  - Watch for `pkill -f <pattern>` in the bash tool: it matches the tool's own shell when the pattern is on its command line
+    (exit -15, the rest of the command never ran). Kill by PID.
+  - A whole-tree seamcheck (321 modules, jobs 10, `--cache none`) takes ~50 min wall clock here; Deflation, AcyclicResolution,
+    InflationRestrictionGroupChange exceed the 1500 s default -- pass `--timeout 5400`.

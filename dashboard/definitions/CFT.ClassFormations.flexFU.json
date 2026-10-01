@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexFU",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new `flexFU_coe` (rfl): the underlying value of `flexFU U a` is the coset sum; `continuous_flexFU` rewrites with `funext (flexFU_coe U)` instead of `change`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityProduct CFT.ClassFormations.UniversalNormLimits — continuous_flexFU passes at .implicit"
+  }
+ ],
+ "reason": "Subtype-valued map given by a structure literal; its coercion lemma is the intended unfolding point.",
+ "task": "port-classformations-l05-1",
+ "date": "2026-10-05"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResLeftIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (CFT/ProfiniteCohomology/ContinuousInfResDiagram.lean), signature untouched",
+   "outcome": "seam removed: the definition left the minimised load-bearing set of `layerInfResSESaX1CohMap_eq_map` (the only measured row naming it); all dependents rebuild green",
+   "evidence": "lake build CFT.ProfiniteCohomology.ContinuousInfResDiagram CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES CFT.ProfiniteCohomology.ContinuousInfResShiftLayerFunctor CFT.ProfiniteCohomology.ContinuousInfResShiftLayerDeltaNat CFT.ProfiniteCohomology.ContinuousInfResErrorLayer -> Build completed successfully; `python3 scripts/seamprobe.py CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES layerInfResSESaX1CohMap_eq_map` before the tags (port-slab-02-finalize measurement, .lake/slab-02-seams.json): needs_ours [layerInfResLeftIso, layerQuotQuotEquiv, groupCohomologyIsoOfCompatiblePair, cochainsIsoOfCompatiblePair]; after: needs_ours [groupCohomologyIsoOfCompatiblePair, cochainsIsoOfCompatiblePair] (both already `restructured`)."
+  }
+ ],
+ "reason": "Transparent wrapper: `CFT.Foundations.groupCohomologyIsoOfCompatiblePair (layerQuotQuotEquiv h) (layerCoeffIso h).symm n` — the change-of-group iso applied to two landed, named pieces of data; no choice, limit or construction of its own. Consumers keep rewriting with the equation lemma / `groupCohomologyIsoOfCompatiblePair_hom`.",
+ "task": "port-slab-02-fix-4",
+ "date": "2026-09-30"
+}

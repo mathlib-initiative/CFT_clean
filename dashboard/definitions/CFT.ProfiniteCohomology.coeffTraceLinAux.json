@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coeffTraceLinAux",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/RestrictionLimit.lean, with a comment saying why it is a wrapper",
+   "outcome": "works: the definition is the closed-form finite sum `∑ w, A.ρ w.out ∘ₗ subtype` of Mathlib linear maps (with the `Fintype.ofFinite` instance); it hides no choice, limit or proof-relevant construction. After the tag it left the load-bearing set of coeffTraceLinAux_mem, coeffTraceRes_comp_fixedInclRes.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 5 --out .lake/seams.json CFT.ProfiniteCohomology.{RestrictionLimit,Tate,TateDeltaDeflationNegOne,TateNegOneResNaturality,TateShapiroCompleteStandardPresentationDegOne} + scripts/port_gate_check.py seams: hidden ours 17 -> 0 after the tags; lake build of the five modules green"
+  }
+ ],
+ "reason": "transparent wrapper: the closed-form finite sum `∑ w, A.ρ w.out ∘ₗ subtype` of Mathlib linear maps (with the `Fintype.ofFinite` instance)",
+ "task": "port-profinitecohomology-l05-2",
+ "date": "2026-09-30"
+}

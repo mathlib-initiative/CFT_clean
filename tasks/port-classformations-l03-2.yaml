@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l03-2
 title: "Port 4 ClassFormations module(s), import level 3, slab 3: RestrictionLayerSubstrate, TateLESLimitExact, TorsionCharacterPontryaginBridge, WholeGroupLayers"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-1, port-profinitecohomology-l02-1, port-profinitecohomology-l02-3]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 3; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,32 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 3).
+
+  2026-10-03 (session 1, closed; gate PASS, full build green):
+  - RestrictionLayerSubstrate: verbatim; `resOpen_le`/`resOpen_mono` repointed through the existing
+    `rfl`-API `resOpen_toSubgroup` (verdict `api-lemma`, dashboard/definitions/CFT.ClassFormations.resOpen.json).
+  - TateLESLimitExact: verbatim modulo `letI`/`haveI` -> `let`/`have` (haveILetI linter).
+  - TorsionCharacterPontryaginBridge: `AddMonoid.IsTorsion` -> `IsAddTorsion` (map entry already present,
+    Mathlib deprecation alias), `AddMonoidHom.coe_coe` -> `coe_ofClass`, unused simp arg / bare `simp only`
+    dropped. The three `show`s that changed the goal: two replaced by rewriting with a new `rfl`-API lemma
+    `CFT.ProfiniteCohomology.qCircleHom_apply` (added next to `qCircleHom` in LayerPontryaginDual.lean) and
+    `torsionCharacterToPontryaginHom_apply_apply` (verdict `api-lemma`); the last is one `change` whose only
+    load-bearing constants are Mathlib's (`CharacterModule` — the preimage is built on `M →+ ℚ/ℤ`).
+  - WholeGroupLayers: `fixedRep` -> `Rep.quotientToInvariants`, `CFT.Foundations.map_hom_congr` ->
+    `groupCohomology.map_congr` (args: `(ψ := 𝟙 _) hf ?_ 2`), `erw` -> `rw` (works). Tagged
+    `@[implicit_reducible]`: `qEquiv` (QuotientGroup.congr relabel), `wholeGroupCoeffHom`/`Inv`
+    (Rep.ofHom of Submodule.inclusion, twin of tagged `fixedIncl`), `wholeGroupLayerIso` (Iso of two known maps).
+  - `inflationMap` seam in `wholeGroupLayerIso_inf_compat`: fixed at the consumer definition `layerInf`
+    (AxiomsSubstrate.lean) — its proof argument used `Subgroup.comap_mono` where `subgroupOf ≤ subgroupOf`
+    is expected; now `Subgroup.subgroupOf_mono`. Verdict `restructured`.
+  - No declared seams, no annotations, no map entries added. Residual hidden seams are Mathlib-only.
+  Lessons:
+  - Next time a `rw [f]` on an `implicit_reducible` wrapper fails with "Failed to rewrite using equation
+    theorems" and the note says the target is ill-typed at `.implicit`, look at the wrapper's *body*: a Prop
+    argument proved by a lemma about the unfolded form (`Subgroup.comap_mono` for `subgroupOf`) makes every
+    consumer pay a seam; swap in the lemma stated on the folded form (`Subgroup.subgroupOf_mono`).
+  - Next time, run `seamcheck.py --cache none` after tagging: with the cache on, `--assume` / a re-tag in the
+    same module can return the stale `needs` list (observed on WholeGroupLayers).
+  - Next time, check linter warnings with `lake build <Module>`, not `lake env lean`: the lakefile's
+    `weak.linter.mathlibStandardSet` (show, longLine linters) is only active under lake build.
+

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.bridgeU",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `bridgeU_hom`; the two bridge squares `rw` with it before the term-mode reassociation",
+   "outcome": "works: the definition left every load-bearing set in CFT.ProfiniteCohomology.ColimitBridge",
+   "evidence": "seamcheck: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ColimitBridge -> hidden_needs_ours 11 (first run) -> 1 -> 0; lake build CFT.ProfiniteCohomology.ColimitBridge green"
+  }
+ ],
+ "reason": "a composite of isos; the hom lemma is the unfolding point.",
+ "task": "port-profinitecohomology-l02-1-1",
+ "date": "2026-10-02"
+}

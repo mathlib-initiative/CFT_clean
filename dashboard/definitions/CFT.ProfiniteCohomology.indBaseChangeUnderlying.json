@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.indBaseChangeUnderlying",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "what-if: allow `indBaseChangeUnderlying` to unfold at .implicit (equivalent to tagging it)",
+   "outcome": "partially load-bearing: the first failure (`Representation.Coinvariants.lift.congr_simp` applied at the `IndV S₁.subtype A₁.ρ` vs `(tprod (leftRegular.comp S₁.subtype) A₁.ρ).Coinvariants` spelling) disappears, a Mathlib-only failure remains (`congrFun' (congrArg tmul (MonoidAlgebra.mapDomainLinearMap_single φ 1 g₁))`, the `MonoidAlgebra`/`Finsupp` carrier)",
+   "evidence": "scratch probe .lake/probe/Probe.lean (seamcheck.py's `strict` checker, run on the stored proof terms with an explicit allow-list): the .implicit re-check with the 7 CFT definitions of the finalize's traces allowed to unfold moves the failure of indBaseChangeUnderlying_indVmk and indBaseChangeUnderlying_mk from `lift.congr_simp` (`[none]`) to `mapDomainLinearMap_single` (`[ours]`) in .lake/probe/probe.rows"
+  },
+  {
+   "fix": "tag `@[implicit_reducible]`",
+   "outcome": "not taken",
+   "evidence": "the definition is a `Coinvariants.lift` with a well-definedness proof, not a transparent wrapper (PORT_STANDARD §5 licence); the what-if above shows a tag would not make the two lemmas seam-free anyway (Mathlib remainder)"
+  }
+ ],
+ "reason": "The two lemmas that need it to unfold, `indBaseChangeUnderlying_indVmk` / `indBaseChangeUnderlying_mk`, are its generator formulas, i.e. the definition's intended unfolding point; every consumer (`indChangeOfGroupMap`, `indChangeOfGroupMap_hom_mk`) goes through them. Precedent: slab 1's `BilinearColimitDescent.bilinDescFun_eq` (declared + annotated, verdict api-lemma). Both lemmas are now declared (`set_option backward.isDefEq.respectTransparency false in`) and annotated.",
+ "task": "port-slab-02-fix-1",
+ "date": "2026-09-30"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.cochainsIsoOfCompatiblePair",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "same consumer fix as groupCohomologyIsoOfCompatiblePair (rw with `groupCohomologyIsoOfCompatiblePair_hom`)",
+   "outcome": "worked: definition left the load-bearing set",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.RestrictionLayerCoeff -> hidden_needs_ours 0 (was 4)"
+  }
+ ],
+ "reason": "Reached only through groupCohomologyIsoOfCompatiblePair's rfl lemma inside simp.",
+ "task": "port-classformations-l04-1",
+ "date": "2026-10-04"
+}

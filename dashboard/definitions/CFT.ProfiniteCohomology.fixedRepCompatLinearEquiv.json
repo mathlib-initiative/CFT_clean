@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.fixedRepCompatLinearEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma(s) and repointed proof",
+   "outcome": "seam removed",
+   "evidence": "same as fixedRepCompatIso: seamcheck on DeflationHomologyRelabel reports no CFT definition in any `needs` set"
+  }
+ ],
+ "reason": "Structure-literal `LinearEquiv` underlying `fixedRepCompatIso` — a construction. It was only unfolded through `fixedRepCompatIso`'s inverse; the new carrier lemma `fixedRepCompatIso_inv_apply_coe` (with the existing `fixedRepCompatLinearEquiv_apply_coe`) is the API consumers use.",
+ "task": "port-profinitecohomology-l02-2",
+ "date": "2026-10-02"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l02-4
 title: "Port 6 ProfiniteCohomology module(s), import level 2, slab 2: NormSnakeDeflation, NormSnakeInputHomNegOne, NormSnakeSeamMorphism, TateCohomologyZeroRes, TateNegOneCounitShapiroInverse, TateNegOneShapiroCrux"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-5, port-profinitecohomology-l01-6, port-profinitecohomology-l01-7]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 2; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,133 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 2).
+
+  2026-10-01 (session 1) — all 6 modules ported, green, warning-free, gate-clean.
+
+  Retired names repointed:
+    * `Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor` (Mathlib's; 4 sites in
+      NormSnakeInputHomNegOne.lean).  This partially qualified spelling was not in the map, so ONE
+      retirement-map entry was added (commit 8f716444e, tasks/sources/retirement_map.json):
+      `Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`, a pure alias of the Mathlib
+      name; justification TechDebt.md line 814 (cites exactly this partially qualified name) and the
+      §C4 table (line ~2115, "shadowed Mathlib names ... only qualified sites need rewriting"),
+      parallel to the existing `Foundations.tateCohomology` row.
+    * `fixedRep A U` -> `Rep.quotientToInvariants A U` (6 sites incl. comments in
+      NormSnakeDeflation.lean; RETIREMENT_MAP row `fixedRep`, TechDebt §C4, commit 79319596f).
+    Retirement-map entries added: exactly the one above (reviewer-checked in round 1).
+
+  rc3 / bump fallout fixed: `LinearEquiv.ofLinear` -> `ofLinearMap`; `dif_pos/dif_neg/if_pos/if_neg`
+  -> `dite_eq_left/dite_eq_right/ite_eq_left/ite_eq_right` (deprecations); `letI` -> `let` on a Prop
+  goal; a `rfl` after `rw [standardHomEvalNegOneIso_hom_apply]` that rc3 now closes ("No goals");
+  `show` -> `change` where the linter `linter.style.show` demands it (3 sites); `omit [...] in` for
+  auto-included unused section variables (4 sites).
+
+  Rule 1: the file-level `attribute [local instance] Fintype.ofFinite` of 4 modules was replaced by
+  the named `noncomputable local instance instFintypeOfFinite<Module> (α) [Finite α] : Fintype α`
+  idiom (same as CFT/ProfiniteCohomology/TateNormSnakeMorphism.lean); the file-level
+  `set_option linter.style.openClassical false` + `open scoped Classical` of
+  TateNegOneCounitShapiroInverse.lean became two `open scoped Classical in` prefixes.
+
+  Definitions tagged `@[implicit_reducible]` (all transparent wrappers; one verdict file each under
+  dashboard/definitions/, verdict `tagged`): coinvDeflHom, invDeflHom, normSnakeHom (this task's
+  NormSnakeDeflation.lean), normSnakeL₀X₁Iso (NormSnakeInputHomNegOne.lean), normSnakeL₃X₂Iso,
+  normSnakeL₃X₃Iso (NormSnakeSeamMorphism.lean), shapiroModHomZero
+  (TateNegOneCounitShapiroInverse.lean), and in already-landed modules: normSnakeL₀X₂Iso,
+  normSnakeL₀X₃Iso, normSnakeL₃X₁Iso, normSnakeδ, normSESδ (NormSnake.lean), invariantsInclToFixed
+  (Deflation.lean), coeffInvariantsMap (TateCohomologyZeroNat.lean), cosetSumModHomZero
+  (TateNegOneCounit.lean).  Result (session 1): hidden `ours` seams 5 -> 0; the declared `ours`
+  count is corrected in the revision-2 section below (the session-1 "4 -> 1" ignored the two
+  `captured: false` rows of TateNegOneShapiroCrux).
+
+  Declared seam that remains: TateCohomologyZeroRes::tateZeroπ_comp_tateRes
+  (`set_option backward.isDefEq.respectTransparency false in`, from port-source), annotation key
+  `CFT.ProfiniteCohomology.TateCohomologyZeroRes::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateRes`,
+  cause construction.  Its 4 load-bearing definitions live in CFT/Foundations/TateChangeOfGroup.lean:
+  `restrictedTateComplex` / `restrictedTateComplexHomologyIso` already had `deferred` verdicts
+  (task port-foundations-tag-pass-2-1); `restrictedRes` / `tateRes` got new `deferred` verdicts to
+  the same task, whose notes were extended (no twin task filed).
+
+  `erw` kept (4 sites, all in NormSnakeSeamMorphism.lean): `rw` was tried on each and fails with
+  "Did not find an occurrence of the pattern" although the pattern prints verbatim — the instance
+  arguments of `PreservesCokernel.iso` / `(tateCohomologyFunctor 0).map` agree only at default
+  transparency.  Removing the two `respectTransparency.types false` markers there was also tried and
+  fails (the closing `PreservesCokernel.π_iso_hom` rewrite no longer unifies), so they stay.
+
+  Long proofs (rule 7): normSESδ_deflation_naturality (~45 lines), shapiroCoeff_cosetSumCoeff_sub_mem
+  (~75), negOneFwd_apply_eval (~65) each carry the three-questions comment; conclusion in all three
+  is that the length is restatement/glue whose general steps are already extracted, the strategies
+  are linear and non-circular, so nothing was restructured.
+
+  Dead ends: tagging `restrictedRes`/`tateRes` at the definition site would not clear the seam here
+  on its own (see revision 2: restrictedTateComplexHomologyIso is deferred to
+  port-profinitecohomology-l01-6-1), so it was not done.
+
+  2026-10-01 (revision 2, reviewer request_changes on worktree_000056) — merged port/cft (51
+  commits; one conflict in tasks/port-foundations-tag-pass-2-1.yaml notes, both sides kept).
+  1. Declared `ours` seams, corrected count: 3 in this task's modules, all annotated.
+     * TateCohomologyZeroRes::tateZeroπ_comp_tateRes (captured).  After the merge its `needs` are
+       {restrictedRes, restrictedTateComplexHomologyIso, tateRes}.  `restrictedTateComplex` was
+       tagged by port-foundations-tag-pass-2-1, which is now complete.  All three remaining
+       definitions are `deferred` to port-profinitecohomology-l01-6-1.  The session-1 wording
+       "all four -> tag-pass-2-1" was wrong, because restrictedTateComplexHomologyIso was always
+       deferred to l01-6-1.  Fixed in the annotation note, the restrictedRes/tateRes verdict files
+       (task -> l01-6-1), l01-6-1's notes (extended with the two definitions) and a correction
+       paragraph in tag-pass-2-1's notes.
+     * TateNegOneShapiroCrux::negOneFwd_apply and ::negOneFwd_apply_eval (`.types` markers,
+       `captured: false`, so the gate skips them).  They are now annotated under keys
+       `CFT.ProfiniteCohomology.TateNegOneShapiroCrux::backward.isDefEq.respectTransparency.types=false::{negOneFwd_apply,negOneFwd_apply_eval}`,
+       cause construction, needs = the CFT constants of the non-minimised trace, and each note
+       names the BUMP spelling seam `(completeStandardResolution k H).complex.X (-1)` vs
+       `(dualStandardComplex k H).X 0`.
+       - negOneFwd_apply: the trace's only CFT constant was `standardHomEvalNegOneIso`.  It is a
+         transparent wrapper (`(standardHomEvalNegOneEquiv B).toModuleIso`), and I TAGGED it in
+         CFT/Foundations/CompleteResolutionTateBridgeNegOne.lean (verdict `tagged`, full build
+         green).  After the tag the trace has no CFT constant.  Deleting the marker still fails:
+         line 90 `rw [standardHomEvalNegOneIso_hom_apply]` gives "Did not find an occurrence of
+         the pattern".  So the marker stays, with `needs: []`.
+       - negOneFwd_apply_eval: its needs are [gNegOne].  The `gNegOne` tag is verified: with the
+         tag plus a rule-1 cleanup of CFT/Foundations/CompleteResolutionRestrictedLift.lean the
+         build is green and gNegOne leaves the trace.  I reverted it anyway, because touching that
+         module exposes 7 un-baselined hidden `ours` seams.  Verdict `deferred` to the new child
+         task port-profinitecohomology-l02-4-1.  That task does not block this one: the seam is
+         declared and annotated.
+  2. NormSnakeInputHomNegOne.lean: I removed the `respectTransparency false` markers on
+     normSnakeInput_L₀_f_conj and normSnakeInput_L₀_g_conj; both build without them.  The marker
+     on the def normSnakeInputHomL₀ stays.  Without it, the `simp only [Category.assoc,
+     Iso.inv_hom_id, …]` step of comm₁₂/comm₂₃ fails with "`simp` made no progress"; a comment in
+     the file records this.
+  3. The tag list above gains `CFT.Foundations.standardHomEvalNegOneIso`
+     (CompleteResolutionTateBridgeNegOne.lean).
+
+
+  2026-10-01 (revision 3, reviewer request_changes round 2: missing Lessons block) — added the
+  Lessons block below and one sentence to the negOneFwd_apply annotation (why `construction` with
+  empty `needs`).  Merged port/cft (22 commits; conflict in l01-6-1's notes, both sides kept).
+  That merge showed port-profinitecohomology-l01-6-1 had closed after tagging
+  `restrictedTateComplexHomologyIso` but not `restrictedRes`/`tateRes`, so their `deferred`
+  verdicts had no live owner.  I therefore TAGGED both in CFT/Foundations/TateChangeOfGroup.lean
+  (`attribute [implicit_reducible]` form, signatures unchanged; both are transparent wrappers:
+  `tateComplex.map` of the adjunction unit, and `homologyMap … ≫ iso.hom`).  With the tags the
+  marker on TateCohomologyZeroRes::tateZeroπ_comp_tateRes was deleted, and its annotation entry
+  removed.  The theorem is now a hidden seam with Mathlib-only `needs` (tateComplexFunctor,
+  tateCohomologyFunctor, homologyFunctor, Adjunction.mk', Rep.resCoindHomEquiv;
+  .lake/zr-seams.json, hidden_needs_ours = 0).  Verdicts for restrictedRes/tateRes are now
+  `tagged`, task = this one.  The earlier claim that a TateChangeOfGroup tag needs the rule-1
+  cleanup first was wrong: rule 1 only judges file-level lines *added* to a pre-existing file.
+  Declared `ours` seams left in this task's modules: 2 (the TateNegOneShapiroCrux `.types` pair).
+
+  Lessons:
+  - Next time, before tagging a definition in an already-landed module, grep
+    `dashboard/seam-baseline.json` for that module: with no entry, touching the file pulls all of
+    its hidden `ours` seams into your gate (CompleteResolutionRestrictedLift: 7 seams, so the
+    `gNegOne` tag had to be deferred to a child task).
+  - Watch for `captured: false` declared rows (`.types` markers where the `.implicit` re-check hits
+    max recursion): the gate skips them, but they still need an annotation; use the trace's CFT
+    constants as a non-minimised superset for `needs`.
+  - Next time, read the `task` field of every `dashboard/definitions/<name>.json` in a seam's
+    `needs` before writing a hand-off: the verdicts may point at different tasks
+    (restrictedTateComplexHomologyIso was on l01-6-1, not tag-pass-2-1).
+  - Measured cost: touching CFT/ProfiniteCohomology/Deflation.lean makes the gate's seamcheck take
+    ~45 min on that module alone; run `bash scripts/port-gate.sh` under nohup and poll the log.
+  - Trap: rewriting `dashboard/annotations.json` with `json.dump(sort_keys=True)` reorders ~4700
+    lines; splice new entries in as text.

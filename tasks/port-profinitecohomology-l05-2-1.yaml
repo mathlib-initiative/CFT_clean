@@ -1,0 +1,55 @@
+schema_version: "1"
+id: port-profinitecohomology-l05-2-1
+title: "Measure and attempt the unmeasured seams of Tate / TateDeltaDeflationNegOne"
+status: open
+priority: default
+depends_on: [port-profinitecohomology-l05-2]
+summary: >
+  Follow-up of port-profinitecohomology-l05-2. One declared seam and three undeclared theorems in
+  the ported modules could not be measured: dashboard/tools/seamcheck.py re-checks their proof terms at
+  default transparency and times out (400000 heartbeats), so their load-bearing sets are not
+  minimised and scripts/port_gate_check.py skips them (captured=false).
+description: |
+  Theorems (all DEFAULT-FAIL in `.lake/port-seams.json` of port-profinitecohomology-l05-2, review round 2):
+    - CFT.ProfiniteCohomology.TateDeltaDeflationNegOne::tateδ_comp_deflationTateZero_eq
+      (declared; `maxHeartbeats 800000`)
+    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_self_zero (undeclared)
+    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_self_negOne (undeclared: its marker and
+      three `erw` were removed in review round 2 — the proof now elaborates with the marker off)
+    - CFT.ProfiniteCohomology.Tate::tateProfiniteTransition_comp (undeclared)
+  Partial captures name these CFT definitions: compatibleNormKerMap, coeffNormNormKer, normEndo,
+  deflation, deflationTransportIso, compatibleInvariantsMap, kernelBridgeNegOne,
+  tateZeroCokernelIso, CFT.Foundations.tateCohomologyNegOneIsoKerNorm, CFT.Foundations.infTransCoeffIso,
+  CFT.Foundations.infTransCoeffLinearEquiv.
+  1. Re-run seamcheck on the two modules with a larger per-theorem heartbeat budget (see the tool's
+     options) until the four theorems are captured.
+  2. For each `CFT.*` definition then named without a verdict under dashboard/definitions/, spend
+     the per-definition attempt (PORT_STANDARD.md §3 rule 3) and write the verdict file; declare and
+     annotate whatever remains.
+  3. Long-proof extractions named in the rule-6 comments (PORT_STANDARD §3 rule 6):
+     (a) RestrictionLimit.coeffTraceRes: the permutation of `W ⧸ H.subgroupOf W` induced by
+         conjugation with `h ∈ H` (`φ`, `hHconj`, `hrel`, `e` in the equivariance proof) is a
+         general group lemma — extract it; (b) Tate.tateProfiniteTransition_self_{zero,negOne,neg}
+         share "compatible-pair transport ∘ coefficient map = 𝟙 on the trivial layer" — one lemma.
+  4. Update the annotation `…TateDeltaDeflationNegOne::backward.isDefEq.respectTransparency=false::
+     tateδ_comp_deflationTateZero_eq` in dashboard/annotations.json with the measured `needs`.
+notes: |
+  Filed 2026-09-30 by port-profinitecohomology-l05-2.
+  2026-10-01, port-profinitecohomology-l06-2: three more consumers are declared on
+  `CFT.Foundations.infTransCoeffIso` / `infTransCoeffLinearEquiv` / `compatibleInvariantsMap`
+  (verdict files now `deferred` to this task): TateFunctor::infTransCoeffIso_hom_naturality,
+  TateProfiniteZeroInvLim::layerZeroGen_compat_apply, ::tateProfiniteTransition_zero_eq_coeffMapGen
+  (and the port-source-declared ::tateProfiniteTransition_zero_eq_quotientMap). The API-lemma
+  route via `infTransCoeffIso_hom_hom_apply_coe` failed there: after `ext x` the element lives in
+  `((Rep.resFunctor e.symm).obj …).V` and `simp only` does not fire; tagging the two Foundations
+  defs `@[implicit_reducible]` (full rebuild) is the untried next step. Re-run seamcheck on those
+  modules after any fix here.
+  2026-10-02, port-profinitecohomology-l06-2 (review round 2): CFT.Foundations.infTransCoeffIso,
+  infTransCoeffLinearEquiv and CFT.ProfiniteCohomology.compatibleInvariantsMap are now tagged
+  `@[implicit_reducible]` (verdicts `tagged` in dashboard/definitions/, replacing the earlier
+  `deferred` records): do not spend budget on them again; re-measure Tate /
+  TateDeltaDeflationNegOne, where they may have left the partial captures. The consumer markers in
+  TateFunctor / TateProfiniteZeroInvLim are gone; TateProfiniteZeroInvLim::
+  tateProfiniteTransition_zero_eq_coeffMapGen is now hidden and still not captured (default
+  re-check times out at 400000 heartbeats; its partial capture names no CFT constant).
+

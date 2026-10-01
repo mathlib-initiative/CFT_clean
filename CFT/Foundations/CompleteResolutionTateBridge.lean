@@ -69,7 +69,12 @@ Unlike `h ▸ X` (which leaves the underlying term over `c₁`, so `X.op`-style
 subterms remain ill-typed under the `instances` transparency level), this builds
 a fresh structure literal whose result type is syntactically over `c₂`; hence
 `homologyFunctor … c₂` and friends apply to it without unfolding.  By structure
-eta it is definitionally equal to `X`, so any API stated for `X` still applies. -/
+eta it is definitionally equal to `X`, so any API stated for `X` still applies.
+
+Tagged `implicit_reducible` (with `reshapeMap`, `reshapeFunctor`): a field-for-field relabel is a
+transparent wrapper, and without the tag every proof that sees through it is a seam on *our*
+definition (dashboard/definitions/HomologicalComplex.reshape.json). -/
+@[implicit_reducible]
 def reshape {ι : Type*} {C : Type*} [Category C] [Limits.HasZeroMorphisms C]
     {c₁ c₂ : ComplexShape ι} (h : c₁ = c₂) (X : HomologicalComplex C c₁) :
     HomologicalComplex C c₂ where
@@ -83,6 +88,7 @@ to a chain map `reshape h X ⟶ reshape h Y` (over the definitionally-equal shap
 `c₂`), keeping the degreewise components unchanged.  Companion to `reshape`,
 needed to state `homologyMap`s between reshaped complexes syntactically over the
 target shape `c₂` (so `kabstract` at `instances` transparency can see them). -/
+@[implicit_reducible]
 def reshapeMap {ι : Type*} {C : Type*} [Category C] [Limits.HasZeroMorphisms C]
     {c₁ c₂ : ComplexShape ι} (h : c₁ = c₂) {X Y : HomologicalComplex C c₁}
     (f : X ⟶ Y) : reshape h X ⟶ reshape h Y where
@@ -137,7 +143,7 @@ plain `Eq` by `rfl` — the key fact that collapses WALL 1 to a one-line rewrite
 equal) shape categories.  Since `c₁ = c₂`, this is an isomorphism of categories
 in disguise; packaging it as a functor lets the homology API be transported
 along it. -/
-@[simps]
+@[simps, implicit_reducible]
 def reshapeFunctor {ι : Type*} {C : Type*} [Category C]
     [Limits.HasZeroMorphisms C] {c₁ c₂ : ComplexShape ι} (h : c₁ = c₂) :
     HomologicalComplex C c₁ ⥤ HomologicalComplex C c₂ where
@@ -1038,6 +1044,10 @@ noncomputable def completeStandardHomShortComplex (S : ShortComplex (Rep k H)) :
     ShortComplex (CochainComplex (ModuleCat k) ℤ) :=
   ShortComplex.mk (completeStandardHomComplexMap S.f) (completeStandardHomComplexMap S.g)
     (by rw [← completeStandardHomComplexMap_comp, S.zero, completeStandardHomComplexMap_zero])
+
+-- PORT (PORT_STANDARD.md §3 rule 3 / §5, task port-profinitecohomology-l01-6-1-1): transparent
+-- wrapper — `ShortComplex.mk` of the two known chain maps `completeStandardHomComplexMap S.f/g`.
+attribute [implicit_reducible] completeStandardHomShortComplex
 
 /-- The bridge isomorphisms assemble `S.map (tateComplexFunctor k H)` into the
 Hom-side short complex `completeStandardHomShortComplex S`. -/

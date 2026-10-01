@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contIndRepr",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `contIndRepr_apply_apply : contIndRepr A σ x τ = A.ρ σ (x (σ⁻¹ * τ)) := rfl`, and `isDiscrete_contInd` repointed to `rw [contIndRepr_apply_apply]` instead of a `change` to the unfolded action",
+   "outcome": "seam removed in `isDiscrete_contInd`",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousDimensionShift before/after (.lake/seams12.json → .lake/seams2.json): hidden `ours` 4 → 0; the 4 remaining fails need only Mathlib constants (Function.Injective/Surjective, Set.*, ShortComplex.cokernelSequence, LinearMap.intertwiningMap_of_isIntertwiningMap); `lake build CFT.ProfiniteCohomology.ContinuousDimensionShift` green, no warnings."
+  }
+ ],
+ "reason": "Not a wrapper (a `Representation` built as a structure with proof fields `map_one'`/`map_mul'`), so it is not tagged; its intended unfolding point is the rfl API lemma.",
+ "task": "port-profinitecohomology-l02-1",
+ "date": "2026-10-02"
+}

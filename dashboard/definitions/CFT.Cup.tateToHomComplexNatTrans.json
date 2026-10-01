@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.tateToHomComplexNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `tateToHomComplexNatTrans` (CFT/Cup/HomComplexConnecting.lean, on the def)",
+   "outcome": "seam removed: `tateCohomologyIsoLinearYonedaHomology_homologyδ_Hom` no longer lists `CFT.Cup.tateToHomComplexNatTrans` in `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --out .lake/seams3.json CFT.Cup.HomComplexConnecting — before (.lake/seams2.json): tateCohomologyIsoLinearYonedaHomology_homologyδ_Hom needs ['HomologicalComplex.homologyFunctor', 'CFT.Cup.homComplexFunctor', 'Eq.mpr', 'CFT.Cup.tateToHomComplexNatTrans', 'CategoryTheory.ShortComplex.mapNatTrans', 'CategoryTheory.eqToHom', 'tateComplexFunctor', 'tateCohomologyFunctor', \"ComplexShape.up'\", 'CFT.Cup.bridgeShortComplexHom', 'ComplexShape.up']; after: ['tateCohomologyFunctor'] only (Mathlib, upstream). Targeted build green."
+  }
+ ],
+ "reason": "Transparent wrapper: the natural transformation whose components are the already-defined isos `(tateComplexIsoLinearYoneda A).hom` (naturality is a proof field) — an iso relabel assembled into a `NatTrans`, no new data.",
+ "task": "port-cup-l09-1",
+ "date": "2026-09-30"
+}

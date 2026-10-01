@@ -21,9 +21,13 @@ namespace QuotientGroup
 
 variable {G : Type*} [TopologicalSpace G] [Group G]
 
-/-- The quotient map `G → G ⧸ N` as a continuous monoid homomorphism. -/
+/-- The quotient map `G → G ⧸ N` as a continuous monoid homomorphism.
+
+`implicit_reducible`: a transparent wrapper (`mk' N` bundled with the `Prop` field
+`continuous_mk`), so consumers see `QuotientGroup.mk` through it at `.implicit`. -/
 @[to_additive QuotientTopAddGroup.mk
-/-- The quotient map `G → G ⧸ N` as a continuous additive monoid homomorphism. -/]
+/-- The quotient map `G → G ⧸ N` as a continuous additive monoid homomorphism. -/,
+implicit_reducible]
 def _root_.QuotientTopGroup.mk (N : Subgroup G) [N.Normal] : G →ₜ* G ⧸ N where
   toMonoidHom := mk' N
   continuous_toFun := continuous_mk
@@ -32,13 +36,21 @@ def _root_.QuotientTopGroup.mk (N : Subgroup G) [N.Normal] : G →ₜ* G ⧸ N w
 lemma _root_.QuotientTopGroup.coe_mk (N : Subgroup G) [N.Normal] :
     ↑(QuotientTopGroup.mk N) = mk' N := rfl
 
+@[to_additive (attr := simp) QuotientTopAddGroup.mk_apply]
+lemma _root_.QuotientTopGroup.mk_apply (N : Subgroup G) [N.Normal] (g : G) :
+    QuotientTopGroup.mk N g = (g : G ⧸ N) := rfl
+
 variable {H : Type*} [TopologicalSpace H] [Group H]
 
 /-- The map `G ⧸ N → H ⧸ M` induced by a continuous monoid homomorphism `f : G →ₜ* H` with
-`N ≤ M.comap f`, as a continuous monoid homomorphism. -/
+`N ≤ M.comap f`, as a continuous monoid homomorphism.
+
+`implicit_reducible`: a transparent wrapper (`QuotientGroup.map N M f h` bundled with its
+continuity proof). -/
 @[to_additive QuotientTopAddGroup.map
 /-- The map `G ⧸ N → H ⧸ M` induced by a continuous additive monoid homomorphism `f : G →ₜ+ H`
-with `N ≤ M.comap f`, as a continuous additive monoid homomorphism. -/]
+with `N ≤ M.comap f`, as a continuous additive monoid homomorphism. -/,
+implicit_reducible]
 def _root_.QuotientTopGroup.map (N : Subgroup G) [N.Normal] (M : Subgroup H) [M.Normal]
     (f : G →ₜ* H) (h : N ≤ M.comap f) : G ⧸ N →ₜ* H ⧸ M where
   toMonoidHom := QuotientGroup.map N M f h
@@ -48,5 +60,10 @@ def _root_.QuotientTopGroup.map (N : Subgroup G) [N.Normal] (M : Subgroup H) [M.
 lemma _root_.QuotientTopGroup.coe_map (N : Subgroup G) [N.Normal] (M : Subgroup H) [M.Normal]
     (f : G →ₜ* H) (h : N ≤ M.comap f) :
     ↑(QuotientTopGroup.map N M f h) = QuotientGroup.map N M f h := rfl
+
+@[to_additive (attr := simp) QuotientTopAddGroup.map_mk]
+lemma _root_.QuotientTopGroup.map_mk (N : Subgroup G) [N.Normal] (M : Subgroup H) [M.Normal]
+    (f : G →ₜ* H) (h : N ≤ M.comap f) (g : G) :
+    QuotientTopGroup.map N M f h (g : G ⧸ N) = (f g : H ⧸ M) := rfl
 
 end QuotientGroup

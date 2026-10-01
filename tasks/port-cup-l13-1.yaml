@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l13-1
 title: "Port 3 Cup module(s), import level 13, slab 7: TateCupGeneralRepr, TateUnitor, TransportApi"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l12-1]
 summary: "Port 3 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,32 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 13).
+
+  Session 1 (2026-10-01): all three modules ported, full build green, GATE PASS.
+  - Retired names (RETIREMENT_MAP rows `Foundations.tateCohomology`, `tateδ`, `CFT.Foundations.tateδ`):
+    `CFT.Foundations.tateCohomology`/`Foundations.tateCohomology` → Mathlib `tateCohomology`;
+    `tateδ`/`CFT.Foundations.tateδ` → `TateCohomology.δ`.  The lemma `CFT.Foundations.tateδ_shiftUpShortComplex_naturality`
+    still exists under its old name (a blind `CFT.Foundations.tateδ` → `TateCohomology.δ` sed broke it).
+  - Rule 1: file-level `attribute [local instance] Fintype.ofFinite` → named `noncomputable local instance
+    fintypeOfFinite<Module>` (TateBase/TateUniqueness idiom) in all three files; the source's
+    `set_option linter.unusedSimpArgs false in` on `tateCup_left_unitor_zero` removed (simp args pruned).
+  - Tagged `@[implicit_reducible]` (wrappers): `CFT.Cup.tateLeftUnitorHom` (composite of known maps),
+    `CFT.Cup.tateDegCast` (eqToHom relabel), `CFT.Foundations.shiftUpShortComplexHom` (ShortComplex.Hom record of
+    `f`/`indMap f`/`shiftUpMap f`, in DimensionShift.lean).  `tateShiftUpδ_naturality` reproved directly from
+    `TateCohomology.δ_naturality` at `shiftUpShortComplexHom f`.
+  - API lemma: `CFT.Cup.oneHom_apply` (rfl); `tateCup_left_unitor_zero` uses it plus the cited
+    `invariantsCup_apply`/`invariantsBilin_apply_coe` verdicts.  `tateCup_homologyπ_tmul`'s `change` replaced by
+    `rw [tateCupOfDiagonal, ModuleCat.hom_comp, LinearMap.comp_apply, tensorHom_tmul]` (tateCupOfDiagonal tagged, cited).
+  - Seams declared: none.  Remaining hidden failures are Mathlib convention (`Eq.mpr`/`eqToHom`,
+    `Representation.trivial`).  `erw`: none.  Long proofs: `tateCup_left_unitor_zero` (~50) and `tateCup_left_unitor`
+    (~75) carry the three-questions comment; the latter now reuses `tateδ_eqToHom` instead of an inline copy.
+
+  Lessons:
+  - Next time, when the checker reports DEFAULT-FAIL / `captured: false`, its `needs` is not minimised: test candidate
+    tags in a throw-away module with `set_option allowUnsafeReducibility true in attribute [implicit_reducible] X` and
+    seamcheck it — here tagging the reported `shiftUp`/`shiftUpMap` did nothing, the real load-bearing def was
+    `shiftUpShortComplexHom` once the proof stopped `simp … at hnat`-ing projection lemmas.
+  - Next time, watch for retirement-map seds on a prefix (`CFT.Foundations.tateδ`) eating the head of a surviving
+    lemma name (`CFT.Foundations.tateδ_shiftUpShortComplex_naturality`); anchor the pattern with a word boundary.
+  - Next time, a `ModuleCat.ofHom` value on an element of `𝟙_ (ModuleCat k)` will not `rw` with `ModuleCat.ofHom_apply`
+    (carrier mismatch); state a `_apply (r : k) … := rfl` lemma on the definition instead of `change`.

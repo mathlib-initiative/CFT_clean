@@ -1,0 +1,20 @@
+{
+ "definition": "CFT.Foundations.shiftUpShortComplexHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "tag `CFT.Foundations.shiftUp` / `shiftUpMap` instead (scratch module with `attribute [implicit_reducible]`, source proof `simp only [tateShiftUpδ_eq]; … simp only [_τ₁, _τ₃] at hnat; exact hnat.symm`)",
+   "outcome": "did not clear the seam; checker still DEFAULT-FAIL with needs_ours [shiftUpShortComplexHom]",
+   "evidence": "python3 dashboard/tools/seamcheck.py … CFT.Scratch.Seam_shiftUp / Seam_shiftUpMap (deleted scratch modules)"
+  },
+  {
+   "fix": "reprove `CFT.Cup.tateShiftUpδ_naturality` as `rw [tateShiftUpδ_eq, tateShiftUpδ_eq]; exact (TateCohomology.δ_naturality … (shiftUpShortComplexHom f) n).symm` and tag `shiftUpShortComplexHom` @[implicit_reducible] in CFT/Foundations/DimensionShift.lean",
+   "outcome": "seam cleared (scratch: untagged → needs exactly [CFT.Foundations.shiftUpShortComplexHom], tagged → pass); full `lake build` green with the tag",
+   "evidence": "seamcheck CFT.Scratch.Seam_none vs Seam_shiftUpShortComplexHom; then seamcheck CFT.Cup.TransportApi"
+  }
+ ],
+ "reason": "Transparent wrapper: a `ShortComplex.Hom` record whose fields are the already-defined maps `f`, `indMap f`, `shiftUpMap f` and their two ladder proofs; tagging lets consumers read `τ₁`/`τ₃` at `.implicit` (same shape as the already-tagged `shiftUpShortComplex`).",
+ "wrapper": "ShortComplex.Hom record of known maps",
+ "task": "port-cup-l13-1",
+ "date": "2026-10-01"
+}

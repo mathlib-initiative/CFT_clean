@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Cup.oneHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new value lemma `CFT.Cup.oneHom_apply (r : k) : oneHom r = r • tateFundamentalClass := rfl` (CFT/Cup/TateUnitor.lean); `tateCup_left_unitor_zero` rewrites with it instead of `change (1 : k) • tateFundamentalClass = _`",
+   "outcome": "`oneHom_apply` is rfl-api; `tateCup_left_unitor_zero` no longer needs any CFT definition (residual: Mathlib `Representation.trivial`)",
+   "evidence": "seamcheck CFT.Cup.TateUnitor: before needs_ours [oneHom, invariantsCup, invariantsBilin, tateCup]; after needs_ours []"
+  },
+  {
+   "fix": "`rw [oneHom, ModuleCat.ofHom_apply, …]` (equation lemma)",
+   "outcome": "fails: `ModuleCat.ofHom_apply` does not match because the argument `1` lives in the carrier of `𝟙_ (ModuleCat k)`, not syntactically `k`",
+   "evidence": "error: Tactic `rewrite` failed: Did not find an occurrence of the pattern (ConcreteCategory.hom (ModuleCat.ofHom ?f)) ?x"
+  }
+ ],
+ "reason": "`ModuleCat.ofHom (LinearMap.toSpanSingleton k _ tateFundamentalClass)`: not a pure relabel (it builds a linear map); the value lemma is the interface consumers should rewrite with.",
+ "task": "port-cup-l13-1",
+ "date": "2026-10-01"
+}

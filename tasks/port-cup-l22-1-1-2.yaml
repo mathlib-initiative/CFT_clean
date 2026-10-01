@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l22-1-1-2
 title: "Long proofs of CFT/Cup/TateExplicit.lean (draft): three-questions comments, extractions of the 17 proofs over 100 lines"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "PORT_STANDARD rule 7 for the green draft of CFT.Cup.TateExplicit (tasks/sources/drafts/TateExplicit.lean): write the three-questions comment above each of its 84 tactic proofs over 40 lines and act on it, and make the mandatory extraction attempt on each of the 17 proofs over 100 lines, editing the draft only, so that the final port session (port-cup-l22-1-1) lands the module without a rule-7 rejection."
@@ -44,3 +44,48 @@ description: |
   signature gate; never change an existing statement.
 notes: |
   Filed 2026-10-01 by port-cup-l22-1-1 (session 1).
+
+  Session 2 (this task, 2026-10-02): done, draft only (`tasks/sources/drafts/TateExplicit.lean`, 0 errors,
+  0 warnings with `lake env lean ... -DmaxSynthPendingDepth=3`). Statements untouched; 25 new `private`
+  lemmas, all extracted from the proofs:
+  - shift-up / cast lemmas shared by `tateCup_explicit_pos_base` / `_step_left` / `_step_right`:
+    `exists_tateδ_shiftUp_preimage`, `groupCohomology_δ_eq_comp_eqToHom`, `isoGroupCohomology_inv_eqToHom_hom`,
+    `tateδ_hom_eqToHom`, `groupCohomology_δ_hom_eq_tateδ`, `groupCohomology_δ_isoGroupCohomology_hom_of_tateδ`
+    (155/171/139 → 91/97/94 lines);
+  - `negSeam_elementaryLift_span_induction` (span-induction skeleton of `exists_negSeamShiftDownPrimitive(0)`,
+    142/130 → ~15 lines each);
+  - rawLHS family (`q = 0`, base, general `q`): `negDegSeamLiftCanon_sub_canonSingle_apply`, `hom_ite_tmul`,
+    `kernelι_PP_rawLHS_correction_eq_zero`, `kernelι_PP_base_rawLHS_correction_eq_zero`,
+    `kernelι_PP_qgen_correction_eq_zero`, `psi_removeNth_faceSum_partialProd_base/_qgen`
+    (186/129/161 → 56/45/76; stale diary prose in the `q = 0` core removed);
+  - `tateNegCup_xBlock_reindex`, `insertNth_rev_alt_sum_eq_zero`, `neg_one_pow_val_rev` (123 → 42; the sign
+    lemma also replaces four other `hsign` blocks);
+  - `exists_shiftDown_coboundary_snakeDescent_sub_cup` (`tateδ_shiftDown_tateH0Class_cup_snake` 154 → 76);
+  - `exists_tateCocycleClass` (`tateCup_p0_snake_representative` 103 → 75), `d_const_invariant_eq_zero`,
+    `kernelι_normHom_mem_invariants`, `exists_norm_eq_of_mem_invariants_ind`, `d_Phi_eq_zero_of_isCocycle`
+    (nine cocycle checks).
+  Result: 78 proofs > 40 lines, each with the three-questions comment; 5 over 100, each with a written
+  justification of an attempted extraction (`tateCup_explicit_p0` 148, `tateCup_explicit_pNegOne_q1` 114,
+  `tateCup_explicit_pNeg_aux` 107, `seamCupClassQGen_eq_deltaC` 102, `cupCochain_snake_descent_right` 101);
+  0 over 200. No construction problem found, so no task filed.
+  Follow-up candidates (optional, not blocking the port; mentioned in the comments): (a) one lemma "two `ind C`
+  lifts with equal norm differ by a `kernel.ι`-pulled-back coboundary" for
+  `tateNegOneCupCochain_negDegSeamPullback_sub_canon_isCoboundary(_q0)` and
+  `exists_shiftDown_coboundary_snakeDescent_sub_cup` (degrees spelled `q + 1`, `1`, `0 + 1`); (b) the Yoneda
+  cast helpers `hbridge`/`hicyc`/`hXcast` shared by `tateCup_pNeg_source_qgen` and `tateCup_explicit_pNeg_q0`.
+  The new lemmas carry no seam markers; the final session (`port-cup-l22-1-1`) must still run seamcheck on
+  them once the module lands in `CFT/` (several take `(shiftUpShortComplex X).X₁`-typed arguments whose callers
+  pass `X`-typed terms, the same defeq the inlined code had).
+
+  Lessons:
+  - Next time, compile a 17k-line draft with `lake env lean <copy>` (22 s here, parallel elaboration) instead of
+    `lake build` of the module: one compile per edit batch is affordable, so extract aggressively.
+  - Next time you insert a lemma "before the docstring" of a declaration by script, walk up over the
+    `set_option … in` / `omit … in` / `open … in` lines and their `--` justification comments first; inserting
+    between them silently re-attaches them to the new lemma (here two `set_option linter.unusedVariables false in`
+    and an `omit [Finite G] in` moved, surfacing only as new linter warnings).
+  - Next time, check the WHOLE compile log for warnings (`grep -E "warning|error"`), not its tail: the timing
+    footer hides them.
+  - Watch for generic cast lemmas over `S.X₁`/`S.X₃` that `rw` cannot use when the consumer states the goal with
+    `C` instead of `(shiftDownShortComplex C).X₃` (keyed matching does not unfold `shiftDownShortComplex`): the
+    local `tδeq`/`hnat` copies in the `p < 0` proofs are kept for that reason.

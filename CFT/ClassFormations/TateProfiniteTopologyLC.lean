@@ -76,113 +76,30 @@ structure TateProfiniteTransportLC (C : Rep k G) (hlc : IsLevelCompact C)
     (tateProfiniteπ C n hn U) (addEquiv (Additive.ofMul a))
       = limit.π (tateProfiniteDiagramLC C hlc n hn) U a
 
-omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
-/-- The forgetful functor `ProfiniteGrp ⥤ Type` preserves limits of `OpenNormalSubgroup G`-shaped
-diagrams (it factors as `forget₂ ProfiniteGrp Profinite ⋙ forget Profinite`, both of which do).
-Mathlib has no such instance at `8de4fb72`; upstream candidate. -/
-private theorem preservesLimit_forget_profiniteGrp (K : OpenNormalSubgroup G ⥤ ProfiniteGrp.{u}) :
-    PreservesLimit K (forget ProfiniteGrp) := by
-  have h1 : PreservesLimit K (forget₂ ProfiniteGrp Profinite ⋙ forget Profinite) :=
-    inferInstance
-  have e : forget₂ ProfiniteGrp Profinite ⋙ forget Profinite = forget ProfiniteGrp :=
-    HasForget₂.forget_comp
-  rwa [e] at h1
-
 /-- **Construction of the projection-compatible transport** (`cf:universal-norms-lc`).
 
-Re-derives the section-based bijection `e : ↥(limit F) ≃ ↥(limit D)` from the
-proof of `tateProfiniteProfiniteGrpLC_addEquiv` (`-3-3`), *keeping* the
-projection-commutation fact `hchar : limit.π D U (e a) = limit.π F U a` that the
-`Nonempty` statement discards, and composes with the `eqToHom` identification
-`Ĥⁿ(G,C) = limit D`.  This makes `Ĥⁿ(G,C)` carry the profinite topology via a
-transport that is compatible with the limit structure. -/
--- Length (~80 lines): necessary as written. It re-derives the sections bijection
--- `↥(limit F) ≃ ↥(limit D)` of `tateProfiniteProfiniteGrpLC_addEquiv` *with* its projection
--- compatibility `hchar`, which the `Nonempty` statement there discards; the generic part
--- (`forget ProfiniteGrp` preserves the limit) is extracted as
--- `preservesLimit_forget_profiniteGrp`. The remaining general lemma would be "two diagrams with
--- the same underlying `Type`-valued diagram have projection-compatibly equivalent limit
--- carriers"; the better fix is a construction one: state `tateProfiniteProfiniteGrpLC_addEquiv`
--- with this bundled datum instead of `Nonempty`, so the bijection is built once. Not circular.
+Composes the limit identification `tateProfiniteLimitAddEquivLC` (`TateProfiniteGrpLC`, the
+additive equivalence behind `tateProfiniteProfiniteGrpLC_addEquiv`, whose projection
+compatibility `tateProfiniteLimitAddEquivLC_π` the `Nonempty` statement discards) with the
+`eqToIso` identification `Ĥⁿ(G,C) = limit D`.  This makes `Ĥⁿ(G,C)` carry the profinite topology
+via a transport that is compatible with the limit structure. -/
 noncomputable def tateProfiniteTransportLC (C : Rep k G) (hlc : IsLevelCompact C)
-    (n : ℤ) (hn : n ≤ 0) : TateProfiniteTransportLC C hlc n hn := by
-  classical
-  set D := tateProfiniteDiagram C n hn with hDdef
-  set F := tateProfiniteDiagramLC C hlc n hn with hFdef
-  haveI := preservesLimit_forget_profiniteGrp F
-  let tP := isLimitOfPreserves (forget ProfiniteGrp) (limit.isLimit F)
-  let tM := isLimitOfPreserves (forget (ModuleCat k)) (limit.isLimit D)
-  let sP := Types.isLimitEquivSections tP
-  let sM := Types.isLimitEquivSections tM
-  let sec : ↥(limit F) → (D ⋙ forget (ModuleCat k)).sections := fun a =>
-    ⟨fun j => (sP a).val j, fun {u v} f => (sP a).property f⟩
-  let secBack : ↥(limit D) → (F ⋙ forget ProfiniteGrp).sections := fun z =>
-    ⟨fun j => (sM z).val j, fun {u v} f => (sM z).property f⟩
-  let e : ↥(limit F) ≃ ↥(limit D) :=
-    { toFun := fun a => sM.symm (sec a)
-      invFun := fun z => sP.symm (secBack z)
-      left_inv := fun a => by
-        dsimp only
-        have h : secBack (sM.symm (sec a)) = sP a := by
-          apply Subtype.ext; funext j
-          change (sM (sM.symm (sec a))).val j = (sP a).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sP.symm_apply_apply]
-      right_inv := fun z => by
-        dsimp only
-        have h : sec (sP.symm (secBack z)) = sM z := by
-          apply Subtype.ext; funext j
-          change (sP (sP.symm (secBack z))).val j = (sM z).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sM.symm_apply_apply] }
-  have hcharP : ∀ (a : ↥(limit F)) (j), (sP a).val j = limit.π F j a := fun a j =>
-    Types.isLimitEquivSections_apply tP j a
-  have hcharM : ∀ (z : ↥(limit D)) (j), (sM z).val j = limit.π D j z := fun z j =>
-    Types.isLimitEquivSections_apply tM j z
-  have hchar : ∀ (a : ↥(limit F)) (j), limit.π D j (e a) = limit.π F j a := by
-    intro a j
-    have h : limit.π D j (e a) = (sM (e a)).val j := (hcharM (e a) j).symm
-    rw [h]
-    change (sM (sM.symm (sec a))).val j = limit.π F j a
-    rw [sM.apply_symm_apply]
-    change (sP a).val j = limit.π F j a
-    exact hcharP a j
-  have key : ∀ a b : ↥(limit F), e (a * b) = e a + e b := by
-    intro a b
-    apply Concrete.limit_ext D
-    intro j
-    rw [hchar (a * b) j, map_mul, map_add, hchar a j, hchar b j]
-    rfl
-  -- additive equivalence into `↥(limit D)`
-  let addE : Additive ↥(limit F) ≃+ ↥(limit D) :=
-    { toFun := fun x => e (Additive.toMul x)
-      invFun := fun z => Additive.ofMul (e.symm z)
-      left_inv := fun x => by
-        change Additive.ofMul (e.symm (e (Additive.toMul x))) = x
-        rw [e.symm_apply_apply]; rfl
-      right_inv := fun z => by
-        change e (e.symm z) = z
-        exact e.apply_symm_apply z
-      map_add' := fun x y => key _ _ }
-  -- the `eqToHom` additive identification `Ĥⁿ(G,C) ≃+ limit D`
-  let eqE : ↥(tateProfinite C n) ≃+ ↥(limit D) :=
+    (n : ℤ) (hn : n ≤ 0) : TateProfiniteTransportLC C hlc n hn :=
+  let eqE : ↥(tateProfinite C n) ≃+ ↥(limit (tateProfiniteDiagram C n hn)) :=
     (eqToIso (tateProfinite_of_nonpos C n hn)).toLinearEquiv.toAddEquiv
-  refine { addEquiv := addE.trans eqE.symm, π_apply := ?_ }
-  intro U a
-  -- unfold the composite equivalence
-  change (tateProfiniteπ C n hn U) (eqE.symm (e a)) = limit.π F U a
-  -- `tateProfiniteπ = eqToHom … ≫ limit.π D U`
-  -- BUMP: `rw [tateProfiniteπ, ModuleCat.comp_apply]` no longer fires (A.1: the `Eq` motive
-  -- becomes ill-typed at implicit transparency since the LHS's carrier flips from
-  -- `(tateCohomologyFunctor n).obj (fixedRep C U)` to `D.obj U`); `change` to the definitional
-  -- normal form instead, which is checked at `default`.
-  have hcancel : (eqToHom (tateProfinite_of_nonpos C n hn)) (eqE.symm (e a)) = e a := by
-    change eqE (eqE.symm (e a)) = e a
-    rw [eqE.apply_symm_apply]
-  change limit.π D U ((eqToHom (tateProfinite_of_nonpos C n hn)) (eqE.symm (e a)))
-    = limit.π F U a
-  rw [hcancel]
-  exact hchar a U
+  { addEquiv := (tateProfiniteLimitAddEquivLC C hlc n hn).trans eqE.symm
+    π_apply := fun U a => by
+      -- `tateProfiniteπ = eqToHom … ≫ limit.π D U`; BUMP: `rw [tateProfiniteπ, comp_apply]` no
+      -- longer fires (A.1), so `change` to the definitional normal form instead.
+      change limit.π (tateProfiniteDiagram C n hn) U ((eqToHom (tateProfinite_of_nonpos C n hn))
+          (eqE.symm (tateProfiniteLimitAddEquivLC C hlc n hn (Additive.ofMul a))))
+        = limit.π (tateProfiniteDiagramLC C hlc n hn) U a
+      have hcancel : (eqToHom (tateProfinite_of_nonpos C n hn))
+          (eqE.symm (tateProfiniteLimitAddEquivLC C hlc n hn (Additive.ofMul a)))
+          = tateProfiniteLimitAddEquivLC C hlc n hn (Additive.ofMul a) :=
+        eqE.apply_symm_apply _
+      rw [hcancel, tateProfiniteLimitAddEquivLC_π]
+      rfl }
 
 -- blueprint.tex cf:universal-norms-lc (chosen `Additive Ĥⁿ_prof ≃+ Ĥⁿ(G,C)`)
 -- Transparent wrapper (field projection `(tateProfiniteTransportLC …).addEquiv`):
@@ -329,15 +246,14 @@ theorem tateProfiniteπ_continuous_LC (C : Rep k G) (hlc : IsLevelCompact C)
       (tateProfiniteπ C n hn U) := by
   let := tateProfiniteTopologyLC C hlc n hn
   -- rewrite the projection as `limit.π ∘ toMul ∘ homeomorph`
-  have hfun : (fun v => (tateProfiniteπ C n hn U) v)
+  have hfun : ⇑(tateProfiniteπ C n hn U)
       = (fun w : Additive ↥(tateProfiniteProfiniteGrpLC C hlc n hn) =>
           limit.π (tateProfiniteDiagramLC C hlc n hn) U (Additive.toMul w))
         ∘ (tateProfiniteHomeomorphProfiniteGrpLC C hlc n hn) := by
     funext v
     simp only [Function.comp_apply]
     exact tateProfiniteπ_eq_limitπ_LC C hlc n hn U v
-  rw [show (tateProfiniteπ C n hn U : ↥(tateProfinite C n) → _)
-        = (fun v => (tateProfiniteπ C n hn U) v) from rfl, hfun]
+  rw [hfun]
   -- continuity of the `ProfiniteGrp` limit projection (a `ProfiniteGrp` morphism)
   have hcont : Continuous
       (⇑(limit.π (tateProfiniteDiagramLC C hlc n hn) U)) :=

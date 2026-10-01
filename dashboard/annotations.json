@@ -1,4 +1,299 @@
 {
+ "CFT.ClassFormations.FlexibilityFibreSystem::upstream::fibreFunctor_map_val": {
+  "cause": "upstream",
+  "needs": [
+   "Set.Iic"
+  ],
+  "note": "Hidden seam with no `CFT` constant left in the load-bearing set after task port-classformations-l11-1 tagged `fibreFunctor`, `fibreObj`, `fibrePoint`, `flexTrans` (dashboard/definitions/). The non-convention Mathlib constants `Set.Iic` unfold because the index category `fibreIndex U = ↥(Set.Iic U)` is read as a subtype (`Set.Iic` is a plain def) and the König limit goes through `TopCat.limitCone`'s carrier; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityFibreSystem::upstream::fibreFunctor_obj_compactSpace": {
+  "cause": "upstream",
+  "needs": [
+   "OrderDual.toDual",
+   "OrderDual.ofDual",
+   "Set.Iic",
+   "Equiv.refl"
+  ],
+  "note": "Hidden seam with no `CFT` constant left in the load-bearing set after task port-classformations-l11-1 tagged `fibreFunctor`, `fibreObj`, `fibrePoint`, `flexTrans` (dashboard/definitions/). The non-convention Mathlib constants `Set.Iic` unfold because the index category `fibreIndex U = ↥(Set.Iic U)` is read as a subtype (`Set.Iic` is a plain def) and the König limit goes through `TopCat.limitCone`'s carrier; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityFibreSystem::upstream::fibreFunctor_obj_nonempty": {
+  "cause": "upstream",
+  "needs": [
+   "OrderDual.toDual",
+   "OrderDual.ofDual",
+   "Set.Iic",
+   "Equiv.refl"
+  ],
+  "note": "Hidden seam with no `CFT` constant left in the load-bearing set after task port-classformations-l11-1 tagged `fibreFunctor`, `fibreObj`, `fibrePoint`, `flexTrans` (dashboard/definitions/). The non-convention Mathlib constants `Set.Iic` unfold because the index category `fibreIndex U = ↥(Set.Iic U)` is read as a subtype (`Set.Iic` is a plain def) and the König limit goes through `TopCat.limitCone`'s carrier; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityFibreSystem::upstream::fibreFunctor_obj_t2Space": {
+  "cause": "upstream",
+  "needs": [
+   "Set.Iic"
+  ],
+  "note": "Hidden seam with no `CFT` constant left in the load-bearing set after task port-classformations-l11-1 tagged `fibreFunctor`, `fibreObj`, `fibrePoint`, `flexTrans` (dashboard/definitions/). The non-convention Mathlib constants `Set.Iic` unfold because the index category `fibreIndex U = ↥(Set.Iic U)` is read as a subtype (`Set.Iic` is a plain def) and the König limit goes through `TopCat.limitCone`'s carrier; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityFibreSystem::upstream::fibreSectionsFree": {
+  "cause": "upstream",
+  "needs": [
+   "OrderDual.toDual",
+   "OrderDual.ofDual",
+   "TopCat.limitCone",
+   "Set.singleton",
+   "Set.Iic",
+   "Equiv.refl"
+  ],
+  "note": "Hidden seam with no `CFT` constant left in the load-bearing set after task port-classformations-l11-1 tagged `fibreFunctor`, `fibreObj`, `fibrePoint`, `flexTrans` (dashboard/definitions/). The non-convention Mathlib constants `TopCat.limitCone`, `Set.Iic` unfold because the index category `fibreIndex U = ↥(Set.Iic U)` is read as a subtype (`Set.Iic` is a plain def) and the König limit goes through `TopCat.limitCone`'s carrier; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexLayer_continuous_transition_of_lift": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor",
+   "Homeomorph.symm",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Submodule.mkQ",
+   "Equiv.toHomeomorphOfIsInducing",
+   "AddEquiv.symm"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are `Equiv.toHomeomorphOfIsInducing`.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexModuleCatHomologyIso_hom_homologyMap_mkQ'": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Submodule.subtype",
+   "Function.Injective"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are none (all convention).",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexPresentationBridgeAux": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "Submodule.Quotient.mk",
+   "LinearEquiv.toModuleIso",
+   "Rep.norm",
+   "HomologicalComplex.shortComplexFunctor",
+   "Quotient.mk",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.natIsoSc'",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "HomologicalComplex.homologyIsoSc'",
+   "CategoryTheory.ShortComplex.homMk",
+   "CategoryTheory.ShortComplex.isoMk",
+   "Quot.map",
+   "Quotient.congr",
+   "Submodule.mkQ",
+   "Submodule.quotEquivOfEq",
+   "Quot.congr",
+   "Equiv.refl",
+   "HomologicalComplex.homology"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are `tateCohomologyFunctor`, `Submodule.quotEquivOfEq`, `Quot.congr`.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexTermTopology_continuous_chain_d": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.equivFunOnFinite",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Finsupp.addEquivFunOnFinite",
+   "Finsupp.onFinset",
+   "Finsupp.zipWith",
+   "CochainComplex.ConnectData.X",
+   "Finsupp.mapRange"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are `Finsupp.addEquivFunOnFinite`.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexTermTopology_continuous_restrictedInfTransTateTerm": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.equivFunOnFinite",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Finsupp.addEquivFunOnFinite",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are `Finsupp.addEquivFunOnFinite`.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexTransitionLift_cycles_le_two": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.Coinvariants.instAddCommGroup._aux_8",
+   "Representation.ofQuotient",
+   "HomologicalComplex.shortComplexFunctor'",
+   "MonoidHom.mk'",
+   "Quotient.liftOn'",
+   "HomologicalComplex.shortComplexFunctor",
+   "Quotient.mk",
+   "Representation.Coinvariants",
+   "Representation.Coinvariants.instModule._aux_1",
+   "QuotientGroup.mk'",
+   "Con.liftOn",
+   "Representation.Coinvariants.instAddCommGroup._aux_1",
+   "Representation.Coinvariants.instAddCommGroup._aux_3",
+   "Con.lift"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are none (all convention).",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexTransitionLift_desc": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "Representation.Coinvariants.instAddCommGroup._aux_8",
+   "Representation.ofQuotient",
+   "HomologicalComplex.shortComplexFunctor'",
+   "MonoidHom.mk'",
+   "Quotient.liftOn'",
+   "LinearMap.ker",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "HomologicalComplex.shortComplexFunctor",
+   "Quotient.mk",
+   "tateComplexFunctor",
+   "groupHomology",
+   "tateCohomologyFunctor",
+   "Representation.Coinvariants",
+   "Representation.Coinvariants.instModule._aux_1",
+   "QuotientGroup.mk'",
+   "Con.liftOn",
+   "Representation.Coinvariants.instAddCommGroup._aux_1",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Set.singleton",
+   "LinearEquiv.ofLinearMap",
+   "Representation.Coinvariants.instAddCommGroup._aux_3",
+   "Con.lift",
+   "HomologicalComplex.homology",
+   "AddEquiv.symm"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are `CategoryTheory.Iso.toLinearEquiv`, `tateCohomologyFunctor`.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexTransitionLift_desc_neg_one": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "HomologicalComplex.shortComplexFunctor'",
+   "Quotient.liftOn'",
+   "AddCon.liftOn",
+   "Submodule.Quotient.mk",
+   "AddCon.lift",
+   "HomologicalComplex.shortComplexFunctor",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Quotient.mk",
+   "Submodule.mapQ",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "CategoryTheory.ShortComplex.isoMk",
+   "Submodule.mkQ",
+   "CochainComplex.ConnectData.X",
+   "Submodule.liftQ",
+   "QuotientAddGroup.lift"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are none (all convention).",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::backward.isDefEq.respectTransparency.types=false::flexTransitionLift_negOne_chainsIso₀": {
+  "cause": "upstream",
+  "needs": [
+   "Eq.mpr",
+   "LinearMap.ofClass",
+   "Representation.Coinvariants.instAddCommGroup._aux_8",
+   "Representation.ofQuotient",
+   "HomologicalComplex.shortComplexFunctor'",
+   "MonoidHom.mk'",
+   "Quotient.liftOn'",
+   "CategoryTheory.eqToHom",
+   "LinearEquiv.toModuleIso",
+   "Representation.IntertwiningMap.comp",
+   "CategoryTheory.eqToIso",
+   "HomologicalComplex.shortComplexFunctor",
+   "Rep.mkIso",
+   "CochainComplex.ConnectData.restrictionLEIso",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Quotient.mk",
+   "Representation.Coinvariants",
+   "Representation.Equiv.mk",
+   "Representation.Coinvariants.instModule._aux_1",
+   "QuotientGroup.mk'",
+   "Con.liftOn",
+   "Representation.Coinvariants.instAddCommGroup._aux_1",
+   "CategoryTheory.ShortComplex.isoMk",
+   "Representation.Coinvariants.instAddCommGroup._aux_3",
+   "CochainComplex.ConnectData.X",
+   "HomologicalComplex.restrictionXIso",
+   "groupHomology.chainsIso₀",
+   "Con.lift",
+   "CochainComplex.ConnectData.d"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are `CochainComplex.ConnectData.restrictionLEIso`.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::upstream::chainsTermTopology_continuous_chainsMap_f": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.equivFunOnFinite",
+   "Finsupp.addEquivFunOnFinite"
+  ],
+  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck, task port-classformations-l11-1). Non-convention Mathlib constants: `Finsupp.addEquivFunOnFinite` — the proof reads a `tateComplex`/`CochainComplex.ConnectData` or `HomologicalComplex.sc` carrier at its concrete (`Finsupp`/kernel) spelling; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::upstream::flexTermTopology_continuous_tateNorm": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.equivFunOnFinite",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Finsupp.addEquivFunOnFinite",
+   "CochainComplex.ConnectData.X",
+   "Representation.norm",
+   "Finsupp.lsum"
+  ],
+  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck, task port-classformations-l11-1). Non-convention Mathlib constants: `Finsupp.addEquivFunOnFinite` — the proof reads a `tateComplex`/`CochainComplex.ConnectData` or `HomologicalComplex.sc` carrier at its concrete (`Finsupp`/kernel) spelling; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::upstream::flexTransitionLiftPsi_norm_ker": {
+  "cause": "upstream",
+  "needs": [
+   "Eq.mpr",
+   "CategoryTheory.eqToHom",
+   "CategoryTheory.eqToIso",
+   "CochainComplex.ConnectData.restrictionLEIso",
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateComplexConnectData",
+   "CochainComplex.ConnectData.X",
+   "HomologicalComplex.restrictionXIso",
+   "CochainComplex.ConnectData.d"
+  ],
+  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck, task port-classformations-l11-1). Non-convention Mathlib constants: `CochainComplex.ConnectData.restrictionLEIso`, `tateComplexConnectData` — the proof reads a `tateComplex`/`CochainComplex.ConnectData` or `HomologicalComplex.sc` carrier at its concrete (`Finsupp`/kernel) spelling; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],

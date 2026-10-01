@@ -271,8 +271,8 @@ theorem flexTermTopology_continuous_cochain_d (n : ℕ) :
     simp only [Function.comp_apply]
     exact flex_neg_one_pow_smul_eq_zsmul F U _ (a (Fin.contractNth j (· * ·) g))
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
+-- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the strictly-negative-degree flexibility Tate differential**
 (chain boundary), mirroring `termTopology_continuous_chain_d`. -/
@@ -748,8 +748,8 @@ private lemma homComplex_f_mem_ker {ι : Type*} {c : ComplexShape ι}
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
   rw [happ, hx, map_zero]
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
+-- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Descent-plumbing reduction for `flexLayer_continuous_transition`**
 (`cf:flexibility`, blueprint.tex, transition continuity, descent plumbing,
@@ -971,8 +971,8 @@ lemma flexTransitionLift_eq (n : ℕ) (hi : Int.negSucc n ≤ -1) :
   rw [flexTransitionLift, cast_eq_iff_heq]
   exact congr_arg_heq (flexTransitionLiftAux F h) hn
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
+-- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle preservation of `flexTransitionLift`** (`cf:flexibility`): the
 term-level lift carries the degree-`i` cocycles `Zⁱ_V = ker g_V` into `Zⁱ_U`,
@@ -1171,8 +1171,8 @@ private lemma chainsMap_f_mem_ker_sc_g
   simp only [HomologicalComplex.shortComplexFunctor_obj_g]
   exact hgoal
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
+-- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Descent identity pinning `flexTransitionLift` to `F.transition`**
 (`cf:flexibility`, `i ≤ -2`): on the `Zⁱ/Bⁱ` homology model, the cocycle map
@@ -1661,8 +1661,8 @@ theorem subrepUDCoeffTopology_continuous_coeffIso :
       ⇑(restrictedInfTransCoeffIso h (F.sub U) (F.sub_le_comap U)).hom.hom :=
   @continuous_induced_dom _ _ _ (flexCoeffTopology hlc F U)
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
+-- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the restricted third-iso Tate-term factor**
 (`cf:flexibility`, transition maps continuous, `i ≤ -2`).  The final factor
@@ -1846,8 +1846,8 @@ theorem flexLayer_continuous_transition (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -
     (flexTransitionLift_cycles F h i hi)
     (flexTransitionLift_desc F h i hi hi2)
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
+-- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **The concrete `Zⁱ/Bⁱ` description of `ShortComplex.homologyMap`** for a
 morphism `γ` of module short complexes.  Local copy of the private helper
@@ -1893,8 +1893,8 @@ private lemma flexModuleCatHomologyIso_hom_homologyMap_mkQ'
   rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
     ModuleCat.id_apply]
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
+-- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Abstract single-complex presentation bridge** for one representation `M` of a
 *finite* group `H` (general commutative ring `k`).  Flexibility-layer analogue of
@@ -2001,8 +2001,8 @@ lemma flexPresentationBridgeNegOne (X : OpenNormalSubgroup G)
   -- abstract bridge applies directly for `M = F.residualRep X`.
   flexPresentationBridgeAux (F.residualRep X) c z hcz
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
+-- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Coefficient identity for the term-level lift at `i = -1`** (`cf:flexibility`).
 The underlying norm-kernel value of the six-factor term composite
@@ -2135,8 +2135,8 @@ lemma flexTransitionLift_negOne_chainsIso₀ (hi : (-1 : ℤ) ≤ -1)
   rw [hitc, restrictedCoeffNormLEVal_coe]
   exact normEndo_quotOfQuot_coe h _
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
+-- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
+-- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Descent identity pinning `flexTransitionLift` to `F.transition` at the norm
 boundary `i = -1`** (`cf:flexibility`).  Norm-boundary analogue of

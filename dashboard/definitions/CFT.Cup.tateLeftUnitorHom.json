@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.tateLeftUnitorHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/Cup/TateUnitor.lean (its defining module)",
+   "outcome": "seam cleared; module and full `lake build` green",
+   "evidence": "seamcheck CFT.Cup.TateUnitor: before, `tateCup_left_unitor_delta_step` failed hidden with needs [CFT.Cup.tateLeftUnitorHom] (only); after tagging it passes"
+  }
+ ],
+ "reason": "Transparent wrapper: body is the composite `(λ_ _).inv ≫ whiskerRight oneHom _ ≫ tateCup 𝟙_ B B (λ_ B).hom 0 q` of known morphisms, no data of its own.",
+ "wrapper": "composite of known morphisms",
+ "task": "port-cup-l13-1",
+ "date": "2026-10-01"
+}

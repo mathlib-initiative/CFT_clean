@@ -92,37 +92,10 @@ theorem concreteLayerTransition_continuous_neg (n : ℕ)
     @Continuous _ _ (quotTopology A C hlc V (Int.negSucc n))
       (quotTopology A C hlc U (Int.negSucc n))
       (concreteLayerTransition A C hVU (Int.negSucc n) hi) := by
-  -- Fix the cocycle subspace topologies / module structures used by `quotTopology`.
-  let tCycV : TopologicalSpace ↥(finiteLayerCycles A C V (-(n + 1 : ℤ))) :=
-    cyclesTopology A C hlc V (-(n + 1 : ℤ))
-  let tCycU : TopologicalSpace ↥(finiteLayerCycles A C U (-(n + 1 : ℤ))) :=
-    cyclesTopology A C hlc U (-(n + 1 : ℤ))
-  let := (finiteLayerCycles A C V (-(n + 1 : ℤ))).module
-  let := (finiteLayerCycles A C U (-(n + 1 : ℤ))).module
-  -- Continuity of the `-(n+1)` `Submodule.mapQ` for the quotient topologies, proved
-  -- here so that the module instances above are in scope while it is elaborated.
-  have Hmap : @Continuous _ _ (quotTopology A C hlc V (-(n + 1 : ℤ)))
-      (quotTopology A C hlc U (-(n + 1 : ℤ)))
-      ⇑(Submodule.mapQ (finiteLayerBoundaries A C V (-(n + 1 : ℤ)))
-          (finiteLayerBoundaries A C U (-(n + 1 : ℤ))) (deflNegCyclesMap A C hVU n)
-          (fun y hy => deflNegTermMap_mapsTo_boundaries A C hVU n y hy)) := by
-    let tQV : TopologicalSpace (finiteLayerQuot A C V (-(n + 1 : ℤ))) :=
-      quotTopology A C hlc V (-(n + 1 : ℤ))
-    let tQU : TopologicalSpace (finiteLayerQuot A C U (-(n + 1 : ℤ))) :=
-      quotTopology A C hlc U (-(n + 1 : ℤ))
-    have hqm := Submodule.isQuotientMap_mkQ (finiteLayerBoundaries A C V (-(n + 1 : ℤ)))
-    refine hqm.continuous_iff.mpr ?_
-    -- The composite `mapQ ∘ mkQ_V = mkQ_U ∘ deflNegCyclesMap`.
-    have hcomp : ∀ x, (finiteLayerBoundaries A C U (-(n + 1 : ℤ))).mkQ
-          (deflNegCyclesMap A C hVU n x)
-        = Submodule.mapQ (finiteLayerBoundaries A C V (-(n + 1 : ℤ)))
-          (finiteLayerBoundaries A C U (-(n + 1 : ℤ))) (deflNegCyclesMap A C hVU n)
-          (fun y hy => deflNegTermMap_mapsTo_boundaries A C hVU n y hy)
-          ((finiteLayerBoundaries A C V (-(n + 1 : ℤ))).mkQ x) := by
-      intro x
-      simp only [Submodule.mkQ_apply, Submodule.mapQ_apply]
-    exact ((finiteLayerBoundaries A C U (-(n + 1 : ℤ))).continuous_mkQ.comp
-      (cyclesTopology_continuous_deflNegCyclesMap A C hlc hVU n)).congr hcomp
+  -- Continuity of the `-(n+1)` `Submodule.mapQ`: quotient descent of the cocycle map.
+  have Hmap := quotTopology_continuous_mapQ A C hlc (-(n + 1 : ℤ)) (deflNegCyclesMap A C hVU n)
+    (fun y hy => deflNegTermMap_mapsTo_boundaries A C hVU n y hy)
+    (cyclesTopology_continuous_deflNegCyclesMap A C hlc hVU n)
   -- Move `Hmap` from the `-(n+1)` index to `Int.negSucc n` (`Int.negSucc_eq`), where
   -- `concreteLayerTransition` is the `mapQ` above (`concreteLayerTransition_neg_succ`).
   have key : ∀ (j : ℤ) (e : j = -(n + 1 : ℤ)) (hj : j ≤ 0),

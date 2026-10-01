@@ -60,11 +60,17 @@ On underlying `Hom(A,C)` vectors this map is the identity on `Hom^G`
 for `cyclesTopology` (induced from `termTopology`/`coeffTopology`) is the
 identity-on-`Hom^G` coefficient-map continuity, of the same
 `hlc.continuous_sigmaMap`/`continuous_invariantsInclToFixed` flavour used in the
-negative branch.  Deferred to its own proof task. -/
+negative branch. -/
 -- blueprint.tex profinite-cohom:deflation (ii) (continuity of the degree-0 cocycle map)
 theorem cyclesTopology_continuous_deflZeroCyclesMap :
     @Continuous _ _ (cyclesTopology A C hlc V 0) (cyclesTopology A C hlc U 0)
       ⇑(deflZeroCyclesMap A C hVU) := by
+  -- Length (~60 lines): necessary as written. A third of it pins the carriers and topologies
+  -- (`quotientToInvariants` vs `(tateComplex _).X 0`, the `toIntModule` diamond on invariants);
+  -- the rest is the four continuous factors (a)–(d) of the composite defining
+  -- `deflZeroCyclesMap`, each a one-step Mathlib fact. No general lemma to extract: the factors
+  -- are specific to the degree-0 identification `Z⁰ ≅ Hom^G`, used only here; the strategy is
+  -- direct (compose, then `Continuous.congr` with the value identity), not circular.
   -- Local coefficient representations `Hom(A,C)^M` (matches the private `coeffM`
   -- abbrev used in `DeflationZeroCyclesMap`/`FiniteLayerCompact`, defeq).
   let cV : Rep ℤ (G ⧸ (V : Subgroup G)) := Rep.quotientToInvariants (homRep A C) (V : Subgroup G)
@@ -146,29 +152,11 @@ continuous iff its composite with `mkQ` is (`IsQuotientMap.continuous_iff`), and
 theorem concreteLayerTransition_continuous_zero (hi : (0 : ℤ) ≤ 0) :
     @Continuous _ _ (quotTopology A C hlc V 0) (quotTopology A C hlc U 0)
       (concreteLayerTransition A C hVU 0 hi) := by
-  -- Fix the cocycle subspace topologies / module structures used by `quotTopology`.
-  let tCycV : TopologicalSpace ↥(finiteLayerCycles A C V 0) := cyclesTopology A C hlc V 0
-  let tCycU : TopologicalSpace ↥(finiteLayerCycles A C U 0) := cyclesTopology A C hlc U 0
-  let := (finiteLayerCycles A C V 0).module
-  let := (finiteLayerCycles A C U 0).module
-  -- At `i = 0`, `concreteLayerTransition ... 0 hi = deflationTateZeroConcrete`.
-  rw [concreteLayerTransition_zero]
-  -- Rewrite via the `Z⁰/B⁰`-level `Submodule.mapQ` characterisation.
-  rw [deflationTateZeroConcrete_eq_mapQ A C hVU]
-  -- Quotient descent: a map out of the quotient is continuous iff `- ∘ mkQ_V` is.
-  let tQV : TopologicalSpace (finiteLayerQuot A C V 0) := quotTopology A C hlc V 0
-  let tQU : TopologicalSpace (finiteLayerQuot A C U 0) := quotTopology A C hlc U 0
-  have hqm := Submodule.isQuotientMap_mkQ (finiteLayerBoundaries A C V 0)
-  refine hqm.continuous_iff.mpr ?_
-  -- `mapQ ∘ mkQ_V = mkQ_U ∘ deflZeroCyclesMap`.
-  have hcomp : ∀ x, (finiteLayerBoundaries A C U 0).mkQ (deflZeroCyclesMap A C hVU x)
-      = Submodule.mapQ (finiteLayerBoundaries A C V 0) (finiteLayerBoundaries A C U 0)
-          (deflZeroCyclesMap A C hVU)
-          (fun y hy => deflZeroCyclesMap_mapsTo_boundaries A C hVU y hy)
-          ((finiteLayerBoundaries A C V 0).mkQ x) := by
-    intro x
-    simp only [Submodule.mkQ_apply, Submodule.mapQ_apply]
-  exact ((finiteLayerBoundaries A C U 0).continuous_mkQ.comp
-    (cyclesTopology_continuous_deflZeroCyclesMap A C hlc hVU)).congr hcomp
+  -- At `i = 0`, `concreteLayerTransition ... 0 hi = deflationTateZeroConcrete`, which is the
+  -- `Z⁰/B⁰`-level `Submodule.mapQ` of `deflZeroCyclesMap`; conclude by quotient descent.
+  rw [concreteLayerTransition_zero, deflationTateZeroConcrete_eq_mapQ A C hVU]
+  exact quotTopology_continuous_mapQ A C hlc 0 (deflZeroCyclesMap A C hVU)
+    (fun y hy => deflZeroCyclesMap_mapsTo_boundaries A C hVU y hy)
+    (cyclesTopology_continuous_deflZeroCyclesMap A C hlc hVU)
 
 end CFT.Duality

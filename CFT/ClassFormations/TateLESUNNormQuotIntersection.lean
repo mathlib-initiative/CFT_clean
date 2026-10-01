@@ -64,6 +64,7 @@ theorem unLayerNorm_range_le_normImage_comap (V : OpenNormalSubgroup G) :
   rw [normImage, Submodule.mem_map]
   refine ⟨layerNorm A V ((layerUniversalNorms A V).subtype y),
     LinearMap.mem_range_self _ _, ?_⟩
+  rw [unLayerNorm_coe]
   rfl
 
 omit [TotallyDisconnectedSpace G] in

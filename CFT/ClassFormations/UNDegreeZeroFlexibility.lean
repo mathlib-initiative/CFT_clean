@@ -88,7 +88,9 @@ noncomputable def normSubImage (U : OpenNormalSubgroup G) : Submodule k A :=
 theorem normSubImage_mono {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     F.normSubImage V ≤ F.normSubImage U := by
   rintro x hx
-  simp only [normSubImage, Submodule.mem_map, Submodule.subtype_apply] at hx ⊢
+  rw [normSubImage] at hx
+  rw [normSubImage]
+  simp only [Submodule.mem_map, Submodule.subtype_apply] at hx ⊢
   obtain ⟨y, ⟨a, ha, rfl⟩, rfl⟩ := hx
   refine ⟨layerNorm A U (layerNormTransition (A := A) h a),
     ⟨layerNormTransition (A := A) h a, ?_, rfl⟩, ?_⟩

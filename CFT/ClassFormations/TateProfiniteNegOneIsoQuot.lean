@@ -58,6 +58,9 @@ its underlying set is defeq to `negOneLimit A`, now carrying its native
 `k`-module structure (the norm transitions `layerNormTransition` are `k`-linear
 and the fibre norm kernels `normKer` are `k`-submodules). -/
 -- blueprint.tex cf:flexibility (`𝔫_G C` as a `k`-submodule inverse limit)
+-- Tagged (as `negOneLimit`): `tateNegOneDiagLinear` and `tateNegOneDiagLinear_val_apply` project
+-- `x.2.2 U` out of membership, which is only well-typed at `.implicit` when the carrier is visible.
+@[implicit_reducible]
 noncomputable def negOneLimitSub :
     Submodule k (∀ U : (OpenNormalSubgroup G)ᵒᵈ,
       Rep.quotientToInvariants A (OrderDual.ofDual U).toSubgroup) where
@@ -148,22 +151,28 @@ theorem tateNegOneDiagLinear_ker :
   · intro h
     refine ⟨x.2.1, fun U => ?_⟩
     have hval := congrFun (congrArg Subtype.val h) U
-    simp only [tateNegOneDiagLinear_val_apply, ZeroMemClass.coe_zero, Pi.zero_apply] at hval
+    rw [tateNegOneDiagLinear_val_apply] at hval
+    simp only [ZeroMemClass.coe_zero, Pi.zero_apply] at hval
     have hmem := (Submodule.Quotient.mk_eq_zero _).mp hval
-    simpa [Submodule.mem_comap] using hmem
+    rw [Submodule.mem_comap, Submodule.subtype_apply] at hmem
+    exact hmem
   · intro h
     apply Subtype.ext; funext U
-    simp only [tateNegOneDiagLinear_val_apply, ZeroMemClass.coe_zero, Pi.zero_apply]
-    exact (Submodule.Quotient.mk_eq_zero _).mpr (by simpa [Submodule.mem_comap] using h.2 U)
+    rw [tateNegOneDiagLinear_val_apply]
+    simp only [ZeroMemClass.coe_zero, Pi.zero_apply]
+    exact (Submodule.Quotient.mk_eq_zero _).mpr
+      (by rw [Submodule.mem_comap, Submodule.subtype_apply]; exact h.2 U)
 
 omit [TotallyDisconnectedSpace G] in
 theorem tateNegOneDiagLinear_surjective (hlc : IsLevelCompact A) :
     Function.Surjective (tateNegOneDiagLinear A) := by
   intro y
-  obtain ⟨c, hc⟩ := tateNegOneDiag_surjective hlc (⟨y.1, y.2⟩ : tateNegOneLimit A)
-  refine ⟨⟨c.1, c.2⟩, ?_⟩
-  apply Subtype.ext
-  exact congrArg Subtype.val hc
+  obtain ⟨c, hc⟩ := tateNegOneDiag_surjective hlc
+    (⟨y.1, (mem_tateNegOneLimitSub A).mp y.2⟩ : tateNegOneLimit A)
+  refine ⟨⟨c.1, (mem_negOneLimitSub A).mpr c.2⟩, ?_⟩
+  apply Subtype.ext; funext U
+  rw [tateNegOneDiagLinear_val_apply, ← tateNegOneDiag_val_apply]
+  exact congrFun (congrArg Subtype.val hc) U
 
 /-- **`cf:universal-norms-lc` (ii), `k`-linear form.**  For level-compact `A`, the
 concrete degree-`(-1)` Tate inverse limit is `𝔫_G C / I_G C`, `k`-linearly. -/

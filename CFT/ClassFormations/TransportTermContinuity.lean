@@ -262,7 +262,8 @@ theorem transportCoeff_continuous_hom (hlc : IsLevelCompact A) :
     interCoeffTopology A V U hlc
   -- The domain topology `interCoeffTopology` is induced along `layerEquiv`.
   have htop : interCoeffTopology A V U hlc
-      = TopologicalSpace.induced (layerEquiv A V W) (hlc.topology (preimSub V W)) := rfl
+      = TopologicalSpace.induced (layerEquiv A V W) (hlc.topology (preimSub V W)) :=
+    interLevelCompact_topology A V hlc W
   have hlay : @Continuous _ _ (interCoeffTopology A V U hlc)
       (hlc.topology (preimSub V W)) (layerEquiv A V W) := by
     rw [htop]; exact continuous_induced_dom
@@ -272,7 +273,8 @@ theorem transportCoeff_continuous_hom (hlc : IsLevelCompact A) :
           (⟨(a : A), hPU ▸ a.2⟩ : invSub A U.toOpenSubgroup)) ∘ ⇑(layerEquiv A V W) := by
     funext b
     apply Subtype.ext
-    rfl
+    rw [Function.comp_apply, layerEquiv_apply_coe]
+    exact infTransCoeffIso_hom_hom_apply_coe A V.toSubgroup U.toSubgroup hVU b
   rw [hfun]
   exact hψ.comp hlay
 
@@ -304,7 +306,8 @@ theorem transportCoeff_continuous_inv (hlc : IsLevelCompact A) :
   let τI : TopologicalSpace (invSub (A.quotientToInvariants V.toSubgroup) (quotOfQuotOpen V U)) :=
     interCoeffTopology A V U hlc
   have htop : interCoeffTopology A V U hlc
-      = TopologicalSpace.induced (layerEquiv A V W) (hlc.topology (preimSub V W)) := rfl
+      = TopologicalSpace.induced (layerEquiv A V W) (hlc.topology (preimSub V W)) :=
+    interLevelCompact_topology A V hlc W
   rw [htop]
   refine continuous_induced_rng.mpr ?_
   have hψ := key U.toOpenSubgroup (preimSub V W) hPU.symm
@@ -313,7 +316,11 @@ theorem transportCoeff_continuous_inv (hlc : IsLevelCompact A) :
           (⟨(a : A), hPU.symm ▸ a.2⟩ : invSub A (preimSub V W))) := by
     funext y
     apply Subtype.ext
-    rfl
+    rw [Function.comp_apply, layerEquiv_apply_coe]
+    have h := infTransCoeffIso_hom_hom_apply_coe A V.toSubgroup U.toSubgroup hVU
+      ((transportCoeffIso A V U hVU).inv.hom y)
+    rw [Rep.hom_inv_apply] at h
+    exact h.symm
   rw [hfun]
   exact hψ
 

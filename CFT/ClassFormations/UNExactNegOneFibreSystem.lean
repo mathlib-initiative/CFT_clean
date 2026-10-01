@@ -71,6 +71,15 @@ def exactNegOneFibreSet (j : A ⟶ A'') (c : negOneLimit A'') (V : OpenNormalSub
   {y | (fixedRepMap A A'' j V.toSubgroup).hom (y : Rep.quotientToInvariants A V.toSubgroup)
         = (c.1 (OrderDual.toDual V) : Rep.quotientToInvariants A'' V.toSubgroup)}
 
+/-- Membership in the exact source fibre: the defining equation. The intended
+unfolding point of `exactNegOneFibreSet`. -/
+theorem mem_exactNegOneFibreSet {j : A ⟶ A''} {c : negOneLimit A''}
+    {V : OpenNormalSubgroup G} {y : normKer A V} :
+    y ∈ exactNegOneFibreSet j c V ↔
+      (fixedRepMap A A'' j V.toSubgroup).hom (y : Rep.quotientToInvariants A V.toSubgroup)
+        = (c.1 (OrderDual.toDual V) : Rep.quotientToInvariants A'' V.toSubgroup) :=
+  Iff.rfl
+
 /-- **Coherence of the honest kernel thread `c`**: for `V ≤ U`, the norm transition
 `N_{U/V}` (`layerNormTransition`) carries the component `c_V` to `c_U`, read off
 the inverse-limit membership `c ∈ negOneLimit A''` (its `layerNormLimit` clause). -/
@@ -79,7 +88,7 @@ theorem exactNegOneTargetComp_coherent (c : negOneLimit A'') {V U : OpenNormalSu
     (h : V ≤ U) :
     layerNormTransition (A := A'') h (c.1 (OrderDual.toDual V))
       = c.1 (OrderDual.toDual U) :=
-  c.2.1 (OrderDual.toDual_le_toDual.mpr h)
+  (mem_layerNormLimit A'').mp c.2.1 (OrderDual.toDual_le_toDual.mpr h)
 
 /-- **Transition into the exact source fibre.** The norm transition `N_{U/V}`
 (`normKerTransition`, `V ≤ U`) takes `exactNegOneFibreSet j c V` into
@@ -91,7 +100,7 @@ theorem exactNegOneFibreMap_mem {j : A ⟶ A''} {c : negOneLimit A''}
     {V U : OpenNormalSubgroup G} (h : V ≤ U) {y : normKer A V}
     (hy : y ∈ exactNegOneFibreSet j c V) :
     normKerTransition (A := A) h y ∈ exactNegOneFibreSet j c U := by
-  simp only [exactNegOneFibreSet, Set.mem_ofPred_eq] at hy ⊢
+  rw [mem_exactNegOneFibreSet] at hy ⊢
   apply Subtype.ext
   rw [normKerTransition_coe,
     fixedRepMap_layerNormTransition A A'' j h (y : Rep.quotientToInvariants A V.toSubgroup), hy]
@@ -125,8 +134,7 @@ theorem exactNegOneFibreSet_isClosed (hlcA : IsLevelCompact A) (hlcA'' : IsLevel
           (fixedRepMap A A'' j V.toSubgroup).hom (y : Rep.quotientToInvariants A V.toSubgroup))
         ⁻¹' {cV} := by
     ext y
-    simp only [exactNegOneFibreSet, Set.mem_ofPred_eq, Set.mem_preimage, hcV]
-    exact Iff.rfl
+    rw [mem_exactNegOneFibreSet, Set.mem_preimage, Set.mem_singleton_iff, hcV]
   rw [hset]
   have hcont : @Continuous _ _ tK tA''V
       (fun y : normKer A V =>
@@ -254,8 +262,7 @@ theorem exactNegOneFibreSet_isClosed_weakImage (hlcA : IsLevelCompact A)
           (fixedRepMap A A'' j V.toSubgroup).hom (y : Rep.quotientToInvariants A V.toSubgroup))
         ⁻¹' {cV} := by
     ext y
-    simp only [exactNegOneFibreSet, Set.mem_ofPred_eq, Set.mem_preimage, hcV]
-    exact Iff.rfl
+    rw [mem_exactNegOneFibreSet, Set.mem_preimage, Set.mem_singleton_iff, hcV]
   rw [hset]
   have hcont : @Continuous _ _ tK tA''V
       (fun y : normKer A V =>

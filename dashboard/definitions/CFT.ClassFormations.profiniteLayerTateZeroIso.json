@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.profiniteLayerTateZeroIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (LayerTateZeroIso.lean); `profiniteLayerTateZeroIso_coeff_naturality` reproved with `rw [profiniteLayerTateZeroIso, …]` + the rfl API lemmas `layerTateZeroQuotEquiv_mk` / `layerTateZeroCoeffMap_mk` instead of `simp only [layerTateZeroQuotEquiv, Submodule.Quotient.equiv_symm, …]`",
+   "outcome": "works: profiniteLayerTateZeroIso_coeff_naturality needs_ours [] (residual Mathlib-only: Submodule.mapQ/mkQ, Quotient); LayerTateZeroIso hidden ours 0",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json <TateLESExactA''Pos, TateProfiniteZeroIsoQuotNaturality, LayerTateZeroIso, TateProfiniteZeroIsoQuot, TateLESDefs, TateLESConnectingPosGen>"
+  }
+ ],
+ "reason": "transparent wrapper: the iso composite `tateCohomologyZeroIso _ ≪≫ (layerTateZeroQuotEquiv A U).toModuleIso`",
+ "task": "port-classformations-l09-2",
+ "date": "2026-10-01"
+}

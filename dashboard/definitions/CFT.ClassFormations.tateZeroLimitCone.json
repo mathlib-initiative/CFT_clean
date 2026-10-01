@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateZeroLimitCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (TateProfiniteZeroIsoQuot.lean) plus the rfl API lemma `tateZeroLimitCone_π_app` (leg at `V` = `ofHom (tateZeroLimitSubEval A (toDual V)) ≫ (profiniteLayerTateZeroIso A V).inv`)",
+   "outcome": "works: tateProfiniteZeroInvLimIso_inv_comp_π needs_ours []; TateProfiniteZeroIsoQuot hidden ours 0 after the tag; module and dependents build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json <TateLESExactA''Pos, TateProfiniteZeroIsoQuotNaturality, LayerTateZeroIso, TateProfiniteZeroIsoQuot, TateLESDefs, TateLESConnectingPosGen>"
+  }
+ ],
+ "reason": "transparent wrapper: a `Cone` literal whose `pt` (`ModuleCat.of k ↥(tateZeroLimitSub A)`) and `π.app` are known terms (precedent: `tateProfiniteDiagram`, a `Functor` literal, tagged in Tate.lean)",
+ "task": "port-classformations-l09-2",
+ "date": "2026-10-01"
+}

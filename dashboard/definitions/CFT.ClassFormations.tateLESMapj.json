@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateLESMapj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (TateLESDefs.lean)",
+   "outcome": "works: `tateLES_exact_at_A''_pos` (whose ShortComplex has `tateLESMapj` as `f` and is compared with `tateProfiniteMap` through `tateProfiniteForgottenContIso_naturality`) needs_ours []; TateLESDefs has no failing theorem",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json <TateLESExactA''Pos, TateProfiniteZeroIsoQuotNaturality, LayerTateZeroIso, TateProfiniteZeroIsoQuot, TateLESDefs, TateLESConnectingPosGen>"
+  }
+ ],
+ "reason": "transparent wrapper: literally `tateProfiniteMap A A'' j n`",
+ "task": "port-classformations-l09-2",
+ "date": "2026-10-01"
+}

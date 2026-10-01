@@ -1,25 +1,4 @@
 {
- "CFT.ClassFormations.WholeLayerCompact::backward.isDefEq.respectTransparency.types=false::flexLayer_continuous_inclusion": {
-  "cause": "upstream",
-  "needs": [
-   "HomologicalComplex.homologyFunctor",
-   "HomologicalComplex.shortComplexFunctor'",
-   "CategoryTheory.Iso.toLinearEquiv",
-   "HomologicalComplex.shortComplexFunctor",
-   "tateComplexFunctor",
-   "tateCohomologyFunctor",
-   "Homeomorph.symm",
-   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
-   "LinearEquiv.ofLinearMap",
-   "HomologicalComplex.homologyMap",
-   "Submodule.mkQ",
-   "Equiv.toHomeomorphOfIsInducing",
-   "AddEquiv.symm"
-  ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l12-4 after tagging `wholeLayerHomologyEquiv`/`scHomologyEquiv` (verdicts under dashboard/definitions/): without it the build fails at a tactic step (`rw`/`simp` pattern spelled at the `tateComplex`/`ShortComplex` carrier, goal at the `Finsupp`/kernel/`moduleCatLeftHomologyData` one; e.g. `flexLayer_continuous_inclusion`: `simp made no progress`, `Submodule.Quotient.mk` at `ker ⧸ range` vs `wholeLayerQuot`). seamcheck (.lake/seams3.json) lists no `CFT` constant in the minimised load-bearing set; non-convention Mathlib constants: `CategoryTheory.Iso.toLinearEquiv`, `tateCohomologyFunctor`, `Equiv.toHomeomorphOfIsInducing`.",
-  "task": "port-classformations-l12-4",
-  "date": "2026-10-01"
- },
  "CFT.ClassFormations.WholeLayerCompact::backward.isDefEq.respectTransparency.types=false::moduleCatHomologyIso_hom_homologyMap_mkQ": {
   "cause": "upstream",
   "needs": [
@@ -28,37 +7,7 @@
    "Submodule.mkQ",
    "Function.Injective"
   ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l12-4 after tagging `wholeLayerHomologyEquiv`/`scHomologyEquiv` (verdicts under dashboard/definitions/): without it the build fails at a tactic step (`rw`/`simp` pattern spelled at the `tateComplex`/`ShortComplex` carrier, goal at the `Finsupp`/kernel/`moduleCatLeftHomologyData` one; e.g. `flexLayer_continuous_inclusion`: `simp made no progress`, `Submodule.Quotient.mk` at `ker ⧸ range` vs `wholeLayerQuot`). seamcheck (.lake/seams3.json) lists no `CFT` constant in the minimised load-bearing set; non-convention Mathlib constants: none.",
-  "task": "port-classformations-l12-4",
-  "date": "2026-10-01"
- },
- "CFT.ClassFormations.WholeLayerCompact::backward.isDefEq.respectTransparency.types=false::scLayer_continuous_homologyMap": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.Iso.toLinearEquiv",
-   "Homeomorph.symm",
-   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
-   "LinearEquiv.ofLinearMap",
-   "Submodule.mkQ",
-   "Equiv.toHomeomorphOfIsInducing",
-   "AddEquiv.symm"
-  ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l12-4 after tagging `wholeLayerHomologyEquiv`/`scHomologyEquiv` (verdicts under dashboard/definitions/): without it the build fails at a tactic step (`rw`/`simp` pattern spelled at the `tateComplex`/`ShortComplex` carrier, goal at the `Finsupp`/kernel/`moduleCatLeftHomologyData` one; e.g. `flexLayer_continuous_inclusion`: `simp made no progress`, `Submodule.Quotient.mk` at `ker ⧸ range` vs `wholeLayerQuot`). seamcheck (.lake/seams3.json) lists no `CFT` constant in the minimised load-bearing set; non-convention Mathlib constants: `CategoryTheory.Iso.toLinearEquiv`, `Equiv.toHomeomorphOfIsInducing`.",
-  "task": "port-classformations-l12-4",
-  "date": "2026-10-01"
- },
- "CFT.ClassFormations.WholeLayerCompact::backward.isDefEq.respectTransparency.types=false::wholeLayerTopology_continuous_of_lift": {
-  "cause": "upstream",
-  "needs": [
-   "HomologicalComplex.shortComplexFunctor'",
-   "HomologicalComplex.shortComplexFunctor",
-   "Homeomorph.symm",
-   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
-   "Submodule.mkQ",
-   "Equiv.toHomeomorphOfIsInducing",
-   "AddEquiv.symm"
-  ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l12-4 after tagging `wholeLayerHomologyEquiv`/`scHomologyEquiv` (verdicts under dashboard/definitions/): without it the build fails at a tactic step (`rw`/`simp` pattern spelled at the `tateComplex`/`ShortComplex` carrier, goal at the `Finsupp`/kernel/`moduleCatLeftHomologyData` one; e.g. `flexLayer_continuous_inclusion`: `simp made no progress`, `Submodule.Quotient.mk` at `ker ⧸ range` vs `wholeLayerQuot`). seamcheck (.lake/seams3.json) lists no `CFT` constant in the minimised load-bearing set; non-convention Mathlib constants: `Equiv.toHomeomorphOfIsInducing`.",
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l12-4 after tagging `wholeLayerHomologyEquiv`/`scHomologyEquiv` (verdicts under dashboard/definitions/): without it the build fails at a tactic step (`rw`/`simp` pattern spelled at the `tateComplex`/`ShortComplex` carrier, goal at the `Finsupp`/kernel/`moduleCatLeftHomologyData` one; e.g. `simp made no progress` with `Submodule.Quotient.mk` at `ker ⧸ range` vs the `moduleCatLeftHomologyData.H` carrier). seamcheck (.lake/seams3.json) lists no `CFT` constant in the minimised load-bearing set; non-convention Mathlib constants: none.",
   "task": "port-classformations-l12-4",
   "date": "2026-10-01"
  },
@@ -73,9 +22,24 @@
    "CochainComplex.ConnectData.X",
    "Finsupp.mapRange"
   ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l12-4 after tagging `wholeLayerHomologyEquiv`/`scHomologyEquiv` (verdicts under dashboard/definitions/): without it the build fails at a tactic step (`rw`/`simp` pattern spelled at the `tateComplex`/`ShortComplex` carrier, goal at the `Finsupp`/kernel/`moduleCatLeftHomologyData` one; e.g. `flexLayer_continuous_inclusion`: `simp made no progress`, `Submodule.Quotient.mk` at `ker ⧸ range` vs `wholeLayerQuot`). seamcheck (.lake/seams3.json) lists no `CFT` constant in the minimised load-bearing set; non-convention Mathlib constants: `Finsupp.addEquivFunOnFinite`.",
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l12-4 after tagging `wholeLayerHomologyEquiv`/`scHomologyEquiv` (verdicts under dashboard/definitions/): without it the build fails at a tactic step (`rw`/`simp` pattern spelled at the `tateComplex`/`ShortComplex` carrier, goal at the `Finsupp`/kernel/`moduleCatLeftHomologyData` one; e.g. `simp made no progress` with `Submodule.Quotient.mk` at `ker ⧸ range` vs the `moduleCatLeftHomologyData.H` carrier). seamcheck (.lake/seams3.json) lists no `CFT` constant in the minimised load-bearing set; non-convention Mathlib constants: `Finsupp.addEquivFunOnFinite`.",
   "task": "port-classformations-l12-4",
   "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.WholeLayerCompact::upstream::flexLayer_continuous_inclusion": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homologyMap",
+   "HomologicalComplex.homology"
+  ],
+  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck .lake/seams4.json, task port-classformations-l12-4). The `.types` marker was removed in review round 1: the proof is now `scLayer_continuous_homologyMap` applied after `i = Int.negSucc m`, and the terminal `exact` matches `(tateCohomologyFunctor i).map (F.inclusion U)` against `ShortComplex.homologyMap ((shortComplexFunctor _ _ i).map (tateComplex.map _))` by unfolding Mathlib's plain defs `tateCohomologyFunctor`/`tateComplexFunctor`/`HomologicalComplex.homologyMap`. No Mathlib API states that equation; `rw [tateCohomologyFunctor, Functor.comp_map, …]` fails because the functor also occurs in the carrier types of the topologies (same precedent: `TateNegOneResNaturality.lean`, `hres`).",
+  "task": "port-classformations-l12-4",
+  "date": "2026-10-02"
  },
  "CFT.ClassFormations.WholeLayerCompact::upstream::flexTermTopology_continuous_inclusion_negSucc": {
   "cause": "upstream",
@@ -88,6 +52,45 @@
   "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck, task port-classformations-l12-4). Non-convention Mathlib constants: `Finsupp.addEquivFunOnFinite` — the proof reads a `tateComplex`/`CochainComplex.ConnectData` or `HomologicalComplex.sc` carrier at its concrete (`Finsupp`/kernel/quotient) spelling; Mathlib-design, roadmap only.",
   "task": "port-classformations-l12-4",
   "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.WholeLayerCompact::upstream::scLayerTopology_continuous_of_lift": {
+  "cause": "upstream",
+  "needs": [
+   "Homeomorph.symm",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Submodule.mkQ",
+   "Equiv.toHomeomorphOfIsInducing",
+   "AddEquiv.symm"
+  ],
+  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck .lake/seams4.json, task port-classformations-l12-4). New generic engine (review round 1), elaborates with no marker. Non-convention Mathlib constants: `CategoryTheory.ShortComplex.moduleCatLeftHomologyData`, `Equiv.toHomeomorphOfIsInducing` — `Submodule.Quotient.mk` lands in `ker ⧸ range` while the topology lives on `moduleCatLeftHomologyData.H` (Mathlib's plain def), and the homeomorphism's coercion is read through `Equiv.toHomeomorphOfIsInducing`; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l12-4",
+  "date": "2026-10-02"
+ },
+ "CFT.ClassFormations.WholeLayerCompact::upstream::scLayer_continuous_homologyMap": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.ofLinearMap",
+   "AddEquiv.symm"
+  ],
+  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck .lake/seams4.json, task port-classformations-l12-4). The `.types` marker was removed in review round 1 (proof is now `scLayerTopology_continuous_of_lift`). Non-convention Mathlib constants: `CategoryTheory.Iso.toLinearEquiv`, `LinearEquiv.ofLinearMap` — the descent identity `moduleCatHomologyIso_hom_homologyMap_mkQ` is stated with `moduleCatHomologyIso.hom`/`.inv`, the engine's hypothesis with the `toLinearEquiv.toAddEquiv` of the same iso (`scHomologyEquiv`, tagged); Mathlib-design, roadmap only.",
+  "task": "port-classformations-l12-4",
+  "date": "2026-10-02"
+ },
+ "CFT.ClassFormations.WholeLayerCompact::upstream::wholeLayerTopology_continuous_of_lift": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "HomologicalComplex.homology"
+  ],
+  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck .lake/seams4.json, task port-classformations-l12-4). The `.types` marker was removed in review round 1: the proof is now `scLayerTopology_continuous_of_lift` at `S = wholeLayerSc`. Non-convention Mathlib constants: `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor` — `g`'s carrier is `(tateCohomologyFunctor i).obj _`, which is `(wholeLayerSc _ _ i).homology` only through Mathlib's plain defs; Mathlib-design, roadmap only.",
+  "task": "port-classformations-l12-4",
+  "date": "2026-10-02"
  },
  "CFT.ClassFormations.WholeLayerCompact::upstream::wholeTermTopology_continuous_tateNorm": {
   "cause": "upstream",

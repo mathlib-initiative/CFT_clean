@@ -764,25 +764,26 @@ section GenericHomologyMapContinuity
 /-!
 ## Reusable continuity engine
 
-The following generalizes the transport machinery of `flexLayer_continuous_inclusion`
-to an arbitrary morphism `γ : S ⟶ S'` of module short complexes carrying
-compact-Hausdorff-style term topologies on `S.X₂` / `S'.X₂`. It packages the exact
-reduction used in that proof:
+The following packages the quotient-descent and homeomorphism-transport machinery
+for an arbitrary morphism `γ : S ⟶ S'` of module short complexes carrying
+compact-Hausdorff-style term topologies on `S.X₂` / `S'.X₂`:
 
 * build the concrete `Zⁱ = ker g` subspace topology (`scCyclesTopology`), the
   `Zⁱ/Bⁱ` quotient topology (`scQuotTopology`, with `Bⁱ = range moduleCatToCycles`
   matching the `moduleCatLeftHomologyData.H` model), and the transported abstract
   layer topology on `S.homology` (`scLayerTopology`), induced across the
   homology-model add-equivalence `moduleCatHomologyIso`;
-* from continuity of the *term* map `γ.τ₂` conclude continuity of the induced
-  `ShortComplex.homologyMap γ` for the transported layer topologies
-  (`scLayer_continuous_homologyMap`).
+* from a continuous term-level lift of a layer map `g`, conclude continuity of `g`
+  for the transported layer topologies (`scLayerTopology_continuous_of_lift`); in
+  particular, from continuity of the *term* map `γ.τ₂` conclude continuity of the
+  induced `ShortComplex.homologyMap γ` (`scLayer_continuous_homologyMap`).
 
 Cocycle preservation (`ker g ↦ ker g'`) is automatic from `γ.comm₂₃`, and the
 concrete `Submodule.mapQ` factorization is supplied by
 `moduleCatHomologyIso_hom_homologyMap_mkQ`. `flexLayer_continuous_inclusion`
 is exactly this engine specialized to `γ = tateComplex.map (F.inclusion U)` and
-the `flexTermTopology` / `wholeTermTopology` term topologies.
+the `flexTermTopology` / `wholeTermTopology` term topologies, and
+`wholeLayerTopology_continuous_of_lift` is the lift engine at `S = wholeLayerSc`.
 -/
 
 -- `k` is the section's `CommRing`; the engine is stated for `ShortComplex (ModuleCat k)`.
@@ -827,43 +828,73 @@ noncomputable def scHomologyEquiv (S : ShortComplex (ModuleCat k)) [S.HasHomolog
     [S.HasHomology] (tX₂ : TopologicalSpace S.X₂) : TopologicalSpace S.homology :=
   TopologicalSpace.induced ⇑(scHomologyEquiv S) (scQuotTopology S tX₂)
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
+/-- **Descent-plumbing engine for `scLayerTopology`** (blueprint.tex cf:flexibility,
+7268–7302). Given a layer map `g : S.homology ⟶ S'.homology` and a term-level linear
+lift `φ : S.X₂ →ₗ S'.X₂`, continuous for the term topologies, carrying cocycles to
+cocycles (`hZ`) and whose induced cocycle map descends to the conjugate of `g` by the
+homology-model equivalences (`hdesc`), `g` is continuous for the transported layer
+topologies `scLayerTopology`.
+
+The proof is the quotient/subspace descent: the restricted cocycle map is continuous
+(`Continuous.subtype_mk`), `mkQ ∘ ψ_Z` descends through the quotient universal property
+(`isQuotientMap_mkQ.continuous_iff`), and both homology-model equivalences are
+homeomorphisms (inducing by `rfl`). `scLayer_continuous_homologyMap` and
+`wholeLayerTopology_continuous_of_lift` are instances of it. -/
+-- blueprint.tex cf:flexibility (reusable continuity engine, 7268–7302)
+theorem scLayerTopology_continuous_of_lift
+    {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
+    {tX₂ : TopologicalSpace S.X₂} {tX₂' : TopologicalSpace S'.X₂}
+    (g : S.homology ⟶ S'.homology) (φ : S.X₂ →ₗ[k] S'.X₂)
+    (hcont : @Continuous _ _ tX₂ tX₂' ⇑φ)
+    (hZ : ∀ x ∈ scCycles S, φ x ∈ scCycles S')
+    (hdesc : ∀ z : ↥(scCycles S),
+        scHomologyEquiv S' (g.hom ((scHomologyEquiv S).symm (Submodule.Quotient.mk z)))
+          = Submodule.Quotient.mk (⟨φ z.val, hZ z.val z.property⟩ : ↥(scCycles S'))) :
+    @Continuous _ _ (scLayerTopology S tX₂) (scLayerTopology S' tX₂') ⇑g.hom := by
+  let tQ : TopologicalSpace ↑S.moduleCatLeftHomologyData.H := scQuotTopology S tX₂
+  let tQ' : TopologicalSpace ↑S'.moduleCatLeftHomologyData.H := scQuotTopology S' tX₂'
+  let tL : TopologicalSpace S.homology := scLayerTopology S tX₂
+  let tL' : TopologicalSpace S'.homology := scLayerTopology S' tX₂'
+  let tC : TopologicalSpace ↥(scCycles S) := scCyclesTopology S tX₂
+  let tC' : TopologicalSpace ↥(scCycles S') := scCyclesTopology S' tX₂'
+  -- The restricted cocycle map `ψ_Z : Zⁱ → Zⁱ'` is continuous (both are subspaces).
+  have hval : @Continuous _ _ tC tX₂ (Subtype.val : ↥(scCycles S) → S.X₂) :=
+    continuous_induced_dom
+  have hψc : @Continuous _ _ tC tC'
+      (fun z : ↥(scCycles S) => (⟨φ z.val, hZ z.val z.property⟩ : ↥(scCycles S'))) :=
+    (hcont.comp hval).subtype_mk (fun z => hZ z.val z.property)
+  -- `mkQ ∘ ψ_Z` descends to the conjugate of `g` (quotient universal property).
+  have key : @Continuous _ _ tC tQ'
+      (fun z => Submodule.Quotient.mk (⟨φ z.val, hZ z.val z.property⟩ : ↥(scCycles S'))) :=
+    (scBoundaries S').continuous_mkQ.comp hψc
+  have hφq : @Continuous _ _ tQ tQ'
+      (fun q => scHomologyEquiv S' (g.hom ((scHomologyEquiv S).symm q))) := by
+    exact ((scBoundaries S).isQuotientMap_mkQ).continuous_iff.mpr
+      (key.congr (fun z => (hdesc z).symm))
+  -- Both homology-model add-equivalences are homeomorphisms (inducing by `rfl`).
+  have he : @Continuous _ _ tL tQ ⇑(scHomologyEquiv S) :=
+    (Equiv.toHomeomorphOfIsInducing (scHomologyEquiv S).toEquiv ⟨rfl⟩).continuous
+  have he' : @Continuous _ _ tQ' tL' ⇑(scHomologyEquiv S').symm :=
+    (Equiv.toHomeomorphOfIsInducing (scHomologyEquiv S').toEquiv ⟨rfl⟩).symm.continuous
+  refine ((he'.comp hφq).comp he).congr (fun x => ?_)
+  simp only [Function.comp_apply, AddEquiv.symm_apply_apply]
+
 /-- **Reusable continuity engine** (blueprint.tex cf:flexibility, 7268–7302).
 Given a morphism `γ : S ⟶ S'` of module short complexes and term topologies on
 `S.X₂` / `S'.X₂` for which the degree-`X₂` term map `γ.τ₂` is continuous, the
 induced homology map `ShortComplex.homologyMap γ` is continuous for the
 transported abstract layer topologies `scLayerTopology`.
 
-This is the degree-uniform extraction of `flexLayer_continuous_inclusion`'s
-transport machinery: cocycle preservation is automatic from `γ.comm₂₃`, the
-cocycles map is continuous by `continuous_induced_rng`, the descended quotient
-map is continuous by the quotient universal property + `continuous_mkQ`, its
-formula on classes is `moduleCatHomologyIso_hom_homologyMap_mkQ`, and both
-homology-model equivalences are homeomorphisms (inducing by `rfl`). -/
+This is `scLayerTopology_continuous_of_lift` with the lift `γ.τ₂`: cocycle
+preservation is automatic from `γ.comm₂₃`, and the descent identity is
+`moduleCatHomologyIso_hom_homologyMap_mkQ`. -/
 -- blueprint.tex cf:flexibility (reusable continuity engine, 7268–7302)
--- Long proof (≈67 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Yes: six topology `let`s, then one `have` per step — cocycle
---   preservation, cocycle-map continuity, the class formula, quotient descent, and transport
---   through the two homology-model equivalences.
--- * General lemma to extract, or a construction to fix?  This *is* the extracted engine (the class
---   formula is `moduleCatHomologyIso_hom_homologyMap_mkQ`).  The construction point: the layer
---   topologies `flexLayerTopology`/`wholeLayerTopology` are not defined as `scLayerTopology`, so
---   `flexLayer_continuous_inclusion` and `wholeLayerTopology_continuous_of_lift` repeat this glue.
--- * Strategy suboptimal or circular?  Neither.
 theorem scLayer_continuous_homologyMap
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
     {tX₂ : TopologicalSpace S.X₂} {tX₂' : TopologicalSpace S'.X₂}
     (γ : S ⟶ S') (hγ : @Continuous _ _ tX₂ tX₂' ⇑γ.τ₂.hom) :
     @Continuous _ _ (scLayerTopology S tX₂) (scLayerTopology S' tX₂')
       ⇑(ShortComplex.homologyMap γ).hom := by
-  let tQf : TopologicalSpace ↑S.moduleCatLeftHomologyData.H := scQuotTopology S tX₂
-  let tQw : TopologicalSpace ↑S'.moduleCatLeftHomologyData.H := scQuotTopology S' tX₂'
-  let tLf : TopologicalSpace S.homology := scLayerTopology S tX₂
-  let tLw : TopologicalSpace S'.homology := scLayerTopology S' tX₂'
-  let tCf : TopologicalSpace ↥(scCycles S) := scCyclesTopology S tX₂
-  let tCw : TopologicalSpace ↥(scCycles S') := scCyclesTopology S' tX₂'
   -- Cocycle preservation `ker g ↦ ker g'`, automatic from `γ.comm₂₃`.
   have hmaps : ∀ z ∈ scCycles S, γ.τ₂.hom z ∈ scCycles S' := by
     intro z hz
@@ -871,46 +902,8 @@ theorem scLayer_continuous_homologyMap
     have hc := congrArg (fun f : S.X₂ ⟶ S'.X₃ => f.hom z) γ.comm₂₃
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc
     rw [hc, hz, map_zero]
-  -- The concrete cocycles map `ψ_Z : Zⁱ → Zⁱ'`, corestriction of `γ.τ₂`.
-  set ψ_Z : ↥(scCycles S) → ↥(scCycles S') :=
-    fun z => ⟨γ.τ₂.hom z.val, hmaps z.val z.property⟩ with hψZ
-  have hψc : @Continuous _ _ tCf tCw ψ_Z := by
-    refine continuous_induced_rng.mpr ?_
-    have hsub : @Continuous _ _ tCf tX₂ (fun z : ↥(scCycles S) => z.val) :=
-      continuous_induced_dom
-    exact hγ.comp hsub
-  -- Formula for the transported homology map on classes.
-  have hid : ∀ z : ↥(scCycles S),
-      scHomologyEquiv S'
-          ((ShortComplex.homologyMap γ).hom ((scHomologyEquiv S).symm (Submodule.Quotient.mk z)))
-        = Submodule.Quotient.mk (ψ_Z z) := by
-    intro z
-    exact moduleCatHomologyIso_hom_homologyMap_mkQ γ z (hmaps z.val z.property)
-  -- Continuity of the concrete transported quotient map, via the quotient
-  -- universal property + `continuous_mkQ`.
-  have hmkw : @Continuous _ _ tCw tQw ⇑(scBoundaries S').mkQ :=
-    (scBoundaries S').continuous_mkQ
-  have key : @Continuous _ _ tCf tQw (fun z => Submodule.Quotient.mk (ψ_Z z)) :=
-    hmkw.comp hψc
-  have hφc : @Continuous _ _ tQf tQw
-      (fun q => scHomologyEquiv S'
-        ((ShortComplex.homologyMap γ).hom ((scHomologyEquiv S).symm q))) := by
-    refine ((scBoundaries S).isQuotientMap_mkQ).continuous_iff.mpr (key.congr (fun z => ?_))
-    simp only [Function.comp_apply, Submodule.mkQ_apply]
-    exact (hid z).symm
-  -- Both homology-model add-equivalences are homeomorphisms (inducing by `rfl`).
-  have hef : @Continuous _ _ tLf tQf ⇑(scHomologyEquiv S) :=
-    (Equiv.toHomeomorphOfIsInducing (scHomologyEquiv S).toEquiv ⟨rfl⟩).continuous
-  have hew : @Continuous _ _ tQw tLw ⇑(scHomologyEquiv S').symm :=
-    (Equiv.toHomeomorphOfIsInducing (scHomologyEquiv S').toEquiv ⟨rfl⟩).symm.continuous
-  have hcomp : @Continuous _ _ tLf tLw
-      (fun x => (scHomologyEquiv S').symm
-        ((fun q => scHomologyEquiv S'
-          ((ShortComplex.homologyMap γ).hom ((scHomologyEquiv S).symm q)))
-          (scHomologyEquiv S x))) :=
-    (hew.comp hφc).comp hef
-  refine hcomp.congr (fun x => ?_)
-  simp only [AddEquiv.symm_apply_apply]
+  exact scLayerTopology_continuous_of_lift (ShortComplex.homologyMap γ) γ.τ₂.hom hγ hmaps
+    (fun z => moduleCatHomologyIso_hom_homologyMap_mkQ γ z (hmaps z.val z.property))
 
 /-!
 ### Generic separation facts for the source-homology layer
@@ -1107,64 +1100,6 @@ theorem flexTermTopology_continuous_inclusion_negSucc (m : ℕ) :
   refine (hcoeff.comp hDomEval).congr (fun x => ?_)
   exact (congrFun hcoord x).symm
 
-/-- The degree-`i` term map of `tateComplex.map (F.inclusion U)` carries the flexibility
-cocycles `Zⁱ(A(U))` into the whole-layer cocycles `Zⁱ(A^U)` (chain-map commutativity).
-Extracted from `flexLayer_continuous_inclusion`. -/
--- blueprint.tex cf:flexibility (inclusion continuous, i ≤ -2)
-theorem flexLayerCycles_map_inclusion_mem : ∀ z ∈ flexLayerCycles F U i,
-    ((tateComplex.map (F.inclusion U)).f i).hom z ∈ wholeLayerCycles A U i := by
-  intro z hz
-  simp only [flexLayerCycles, LinearMap.mem_ker] at hz
-  -- `hz : (flexLayerSc F U i).g.hom z = 0`, i.e. `X.d i (next i) z = 0`.
-  have hzd : ((tateComplex (F.residualRep U)).d i ((ComplexShape.up ℤ).next i)).hom z = 0 :=
-    hz
-  -- `goal : (wholeLayerSc A U i).g.hom (((map).f i).hom z) = 0`, i.e. `(f ≫ Y.d) z = 0`;
-  -- chain-map commutativity of `tateComplex.map (F.inclusion U)` moves `d` to the source.
-  change ((tateComplex.map (F.inclusion U)).f i ≫
-      (tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d i
-        ((ComplexShape.up ℤ).next i)).hom z = 0
-  rw [(tateComplex.map (F.inclusion U)).comm, ModuleCat.hom_comp, LinearMap.coe_comp]
-  change ((tateComplex.map (F.inclusion U)).f ((ComplexShape.up ℤ).next i)).hom
-    (((tateComplex (F.residualRep U)).d i ((ComplexShape.up ℤ).next i)).hom z) = 0
-  rw [hzd, map_zero]
-
-/-- **Continuity of the cocycle map** `Zⁱ(A(U)) → Zⁱ(A^U)` induced by the coefficient
-inclusion, for `i ≤ -1`, from `flexCyclesTopology` to `wholeCyclesTopology`: both are
-`Subtype.val`-induced, so this is `flexTermTopology_continuous_inclusion_negSucc`.
-Extracted from `flexLayer_continuous_inclusion`. -/
--- blueprint.tex cf:flexibility (inclusion continuous, i ≤ -2)
-theorem flexLayer_continuous_inclusion_cycles (hi2 : i ≤ -1) :
-    @Continuous _ _ (flexCyclesTopology hlc F U i) (wholeCyclesTopology hlc U i)
-      (fun z : ↥(flexLayerCycles F U i) =>
-        (⟨((tateComplex.map (F.inclusion U)).f i).hom z.val,
-          flexLayerCycles_map_inclusion_mem F U i z.val z.property⟩ :
-            ↥(wholeLayerCycles A U i))) := by
-  -- `i ≤ -1 < 0`, so `i = Int.negSucc m` (for `i = -1`, `m = 0`).
-  obtain ⟨m, rfl⟩ : ∃ m : ℕ, i = Int.negSucc m := by
-    rcases i with n | m
-    · have hn : (n : ℤ) ≤ -1 := hi2
-      omega
-    · exact ⟨m, rfl⟩
-  -- The corestricted map is continuous iff its composite with `Subtype.val` is, into the
-  -- degree-`i` term topology (`wholeCyclesTopology` is `Subtype.val`-induced).
-  let : TopologicalSpace ↥(flexLayerCycles F U (Int.negSucc m)) :=
-    flexCyclesTopology hlc F U (Int.negSucc m)
-  let : TopologicalSpace ((tateComplex (F.residualRep U)).X (Int.negSucc m)) :=
-    flexTermTopology hlc F U (Int.negSucc m)
-  let : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X
-      (Int.negSucc m)) :=
-    wholeTermTopology hlc U (Int.negSucc m)
-  refine continuous_induced_rng.mpr ?_
-  -- `Subtype.val` on the cocycles subspace is continuous (`flexCyclesTopology` is induced).
-  have hsub : @Continuous ↥(flexLayerCycles F U (Int.negSucc m))
-      ((flexLayerSc F U (Int.negSucc m)).X₂) (flexCyclesTopology hlc F U (Int.negSucc m))
-      (flexTermTopology hlc F U (Int.negSucc m))
-      (fun z => z.val) := continuous_induced_dom
-  exact (flexTermTopology_continuous_inclusion_negSucc hlc F U m).comp hsub
-
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the layerwise inclusion** `Θⁱ(G/U, A(U)) ⟶ Θⁱ(G/U, A^U)`
 (`cf:flexibility`, blueprint.tex ~7353), for `i ≤ -2`. The coefficient inclusion
 `F.inclusion U : F.residualRep U ⟶ Rep.quotientToInvariants A U.toSubgroup` (`Rep.subtype`, the
@@ -1176,104 +1111,37 @@ Stated for `i ≤ -1` (the whole strictly-negative Tate range): the reduction be
 is degree-uniform in `i = Int.negSucc m` (including `m = 0`, i.e. `i = -1`), so
 the original `i ≤ -2` restriction was not needed.
 
-Proof skeleton (machine-checked reduction): both `flexLayerTopology` and
-`wholeLayerTopology` are the topologies induced by the homology-model
-add-equivalences `flexLayerHomologyEquiv` / `wholeLayerHomologyEquiv` (each
-inducing by `rfl`, hence a homeomorphism onto its concrete `Zⁱ/Bⁱ` model). We
-transport the map across both homeomorphisms, reducing the goal to continuity of
-the concrete transported map `φ : flexLayerQuot → wholeLayerQuot`
-(`class-formations-5-2-2-1-3-2-5-2-1`): the `Submodule.mapQ` descended from the
-coordinatewise inclusion `Subtype.val` on the Tate terms. -/
+Proof: both `flexLayerTopology` and `wholeLayerTopology` are (reducibly) the
+`scLayerTopology` of the degree-`i` short complexes, induced across the tagged
+homology-model equivalences `flexLayerHomologyEquiv` / `wholeLayerHomologyEquiv`
+(same body as `scHomologyEquiv`). After rewriting `(tateCohomologyFunctor i).map`
+as `ShortComplex.homologyMap` of the degree-`i` short-complex map, this is the
+continuity engine `scLayer_continuous_homologyMap` applied to the term-level
+continuity `flexTermTopology_continuous_inclusion_negSucc`. -/
 -- blueprint.tex cf:flexibility (inclusion continuous, i ≤ -2)
--- Long proof (≈69 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  It was 115 lines at port-source; the cocycle preservation and the
---   cocycle-map continuity were extracted (`flexLayerCycles_map_inclusion_mem`,
---   `flexLayer_continuous_inclusion_cycles`).  What remains is the quotient descent and the
---   transport through `flexLayerHomologyEquiv`/`wholeLayerHomologyEquiv`.
--- * General lemma to extract, or a construction to fix?  The remaining glue is
---   `scLayer_continuous_homologyMap`'s; reusing it needs the layer topologies to be *defined* as
---   `scLayerTopology` (construction change in `FlexibilityLayerCompact`, out of this task).
--- * Strategy suboptimal or circular?  Not circular: only earlier lemmas are used.
 theorem flexLayer_continuous_inclusion (hi2 : i ≤ -1) :
     @Continuous _ _ (flexLayerTopology hlc F U i) (wholeLayerTopology hlc U i)
       ⇑((tateCohomologyFunctor i).map (F.inclusion U)).hom := by
-  let tQf : TopologicalSpace (flexLayerQuot F U i) := flexQuotTopology hlc F U i
-  let tQw : TopologicalSpace (wholeLayerQuot A U i) := wholeQuotTopology hlc U i
-  let tLf : TopologicalSpace ((tateCohomologyFunctor i).obj (F.residualRep U)) :=
-    flexLayerTopology hlc F U i
-  let tLw : TopologicalSpace ((tateCohomologyFunctor i).obj
-      (Rep.quotientToInvariants A U.toSubgroup)) :=
-    wholeLayerTopology hlc U i
-  -- the concrete transported map on the `Zⁱ/Bⁱ` models
-  have hφc : @Continuous _ _ tQf tQw
-      (fun q => wholeLayerHomologyEquiv A U i
-        (((tateCohomologyFunctor i).map (F.inclusion U)).hom
-          ((flexLayerHomologyEquiv F U i).symm q))) := by
-    -- Machine-checked reduction of `hφc` to two strictly smaller obligations:
-    -- (1) continuity of the concrete cocycles map `ψ_Z : Zⁱ_flex → Zⁱ_whole`
-    --     (child `class-formations-5-2-2-1-3-2-5-2-1-1`), and
-    -- (2) the algebraic factorization `φ (mkQ z) = mkQ (ψ_Z z)`
-    --     (child `class-formations-5-2-2-1-3-2-5-2-1-2`).
-    -- The glue below (quotient universal property + `mkQ` continuity) is
-    -- discharged here; only those two placeholders remain.
-    -- blueprint.tex cf:flexibility (inclusion continuous, i ≤ -2)
-    let tCf : TopologicalSpace ↥(flexLayerCycles F U i) := flexCyclesTopology hlc F U i
-    let tCw : TopologicalSpace ↥(wholeLayerCycles A U i) := wholeCyclesTopology hlc U i
-    -- ψ_Z is the corestriction to cocycles of the degree-`i` term map of the
-    -- chain map `tateComplex.map (F.inclusion U)` (coordinatewise `Subtype.val`).
-    have hmaps := flexLayerCycles_map_inclusion_mem F U i
-    set ψ_Z : ↥(flexLayerCycles F U i) → ↥(wholeLayerCycles A U i) :=
-      fun z => ⟨((tateComplex.map (F.inclusion U)).f i).hom z.val, hmaps z.val z.property⟩
-      with hψZ
-    -- (1) continuity of `ψ_Z` (child `-1-1`)
-    have hψc : @Continuous _ _ tCf tCw ψ_Z := flexLayer_continuous_inclusion_cycles hlc F U i hi2
-    -- (2) algebraic factorization `φ (mkQ z) = mkQ (ψ_Z z)` (child `-1-2`)
-    have hid : ∀ z : ↥(flexLayerCycles F U i),
-        wholeLayerHomologyEquiv A U i
-          (((tateCohomologyFunctor i).map (F.inclusion U)).hom
-            ((flexLayerHomologyEquiv F U i).symm (Submodule.Quotient.mk z)))
-          = Submodule.Quotient.mk (ψ_Z z) := by
-      intro z
-      -- `(tateCohomologyFunctor i).map φ = homologyMap (tateComplex.map φ) i`
-      -- `= ShortComplex.homologyMap γ` (defeq), and both homology-model
-      -- equivs are the `moduleCatHomologyIso` (`.hom` / `.inv`). Apply the
-      -- concrete `Zⁱ/Bⁱ` description of `homologyMap`.
-      -- blueprint.tex cf:flexibility (inclusion continuous, i ≤ -2)
-      exact moduleCatHomologyIso_hom_homologyMap_mkQ
-        ((HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.up ℤ) i).map
-          (tateComplex.map (F.inclusion U))) z (hmaps z.val z.property)
-    -- GLUE: `mkQ_whole ∘ ψ_Z` is continuous, and `φ` descends it through the
-    -- quotient universal property (`isQuotientMap_mkQ.continuous_iff`).
-    have hmkw : @Continuous _ _ tCw tQw
-        ⇑(wholeLayerBoundaries A U i).mkQ := (wholeLayerBoundaries A U i).continuous_mkQ
-    have key : @Continuous _ _ tCf tQw (fun z => Submodule.Quotient.mk (ψ_Z z)) :=
-      hmkw.comp hψc
-    refine ((flexLayerBoundaries F U i).isQuotientMap_mkQ).continuous_iff.mpr
-      (key.congr (fun z => ?_))
-    simp only [Function.comp_apply, Submodule.mkQ_apply]
-    exact (hid z).symm
-  -- both homology-model add-equivalences are homeomorphisms (inducing by `rfl`)
-  have hef : @Continuous _ _ tLf tQf ⇑(flexLayerHomologyEquiv F U i) :=
-    (Equiv.toHomeomorphOfIsInducing (flexLayerHomologyEquiv F U i).toEquiv ⟨rfl⟩).continuous
-  have hew : @Continuous _ _ tQw tLw ⇑(wholeLayerHomologyEquiv A U i).symm :=
-    (Equiv.toHomeomorphOfIsInducing (wholeLayerHomologyEquiv A U i).toEquiv ⟨rfl⟩).symm.continuous
-  have hcomp : @Continuous _ _ tLf tLw
-      (fun x => (wholeLayerHomologyEquiv A U i).symm
-        ((fun q => wholeLayerHomologyEquiv A U i
-          (((tateCohomologyFunctor i).map (F.inclusion U)).hom
-            ((flexLayerHomologyEquiv F U i).symm q)))
-          (flexLayerHomologyEquiv F U i x))) :=
-    (hew.comp hφc).comp hef
-  refine hcomp.congr (fun x => ?_)
-  simp only [AddEquiv.symm_apply_apply]
+  -- `i ≤ -1 < 0`, so `i = Int.negSucc m` (for `i = -1`, `m = 0`).
+  obtain ⟨m, rfl⟩ : ∃ m : ℕ, i = Int.negSucc m := by
+    rcases i with n | m
+    · have hn : (n : ℤ) ≤ -1 := hi2
+      omega
+    · exact ⟨m, rfl⟩
+  -- `(tateCohomologyFunctor i).map f` is `ShortComplex.homologyMap` of the degree-`i`
+  -- short-complex map by the equations of Mathlib's plain defs `tateCohomologyFunctor` and
+  -- `HomologicalComplex.homologyMap`. No Mathlib API states it, and
+  -- `rw [tateCohomologyFunctor, Functor.comp_map, …]` fails (the functor also occurs in the
+  -- carrier types of the topologies), so the `exact` is an upstream default-level step.
+  exact scLayer_continuous_homologyMap
+    ((HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.up ℤ) (Int.negSucc m)).map
+      (tateComplex.map (F.inclusion U)))
+    (flexTermTopology_continuous_inclusion_negSucc hlc F U m)
 
 end InclusionContinuity
 
 section GenericDescentPlumbing
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Reusable descent-plumbing lemma for the `wholeTermTopology`/`wholeLayerTopology`
 stack** (`cf:flexibility`, whole layer, generic quotient/subspace descent).  The
 exact analogue of `WholeLayerHomologyCompact.lean`'s
@@ -1288,20 +1156,11 @@ whose induced cocycle map descends across the quotient maps to the conjugate of
 `g` by `wholeLayerHomologyEquiv` (`hdesc`), `g.hom` is continuous for
 `wholeLayerTopology` on source and target.
 
-This discharges the genuine quotient/subspace descent content (subspace
-continuity of the restricted cocycle map via `Continuous.subtype_mk`, the
-quotient universal property `isQuotientMap_mkQ.continuous_iff`, and `mkQ`
-continuity) — it does **not** touch the internals of `g`.  The explicit
-continuous lift `φ` together with its cocycle preservation (`hZ`) and descent
-identity (`hdesc`) are the remaining analytic content. -/
+This is the generic engine `scLayerTopology_continuous_of_lift` at
+`S = wholeLayerSc`: the quotient/subspace descent does **not** touch the internals
+of `g`; the explicit continuous lift `φ` together with its cocycle preservation
+(`hZ`) and descent identity (`hdesc`) are the remaining analytic content. -/
 -- blueprint.tex cf:flexibility (whole-layer generic descent plumbing)
--- Long proof (≈44 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Yes: ten topology `let`s (terms, cycles, quotients, Tate groups on
---   both layers), then continuity of the cocycle map, of its quotient descent and of the
---   transport through the two homology-model equivalences — one step per `have`.
--- * General lemma to extract, or a construction to fix?  The lift hypothesis (`hdesc`) is already
---   the abstraction (mirrors `flexLayer_continuous_transition_of_lift`).
--- * Strategy suboptimal or circular?  Neither; continuity is read off the lift, not assumed.
 theorem wholeLayerTopology_continuous_of_lift
     {A₁ A₂ : Rep k G} (hlc₁ : IsLevelCompact A₁) (hlc₂ : IsLevelCompact A₂)
     (V₁ V₂ : OpenNormalSubgroup G) [Finite (G ⧸ V₁.toSubgroup)]
@@ -1320,50 +1179,9 @@ theorem wholeLayerTopology_continuous_of_lift
               (⟨φ z.val, hZ z.val z.property⟩ : ↥(wholeLayerCycles A₂ V₂ i))) :
     @Continuous _ _ (wholeLayerTopology hlc₁ V₁ i) (wholeLayerTopology hlc₂ V₂ i)
       ⇑g.hom := by
-  let tT₁ : TopologicalSpace ((wholeLayerSc A₁ V₁ i).X₂) := wholeTermTopology hlc₁ V₁ i
-  let tT₂ : TopologicalSpace ((wholeLayerSc A₂ V₂ i).X₂) := wholeTermTopology hlc₂ V₂ i
-  let tC₁ : TopologicalSpace ↥(wholeLayerCycles A₁ V₁ i) := wholeCyclesTopology hlc₁ V₁ i
-  let tC₂ : TopologicalSpace ↥(wholeLayerCycles A₂ V₂ i) := wholeCyclesTopology hlc₂ V₂ i
-  let tQ₁ : TopologicalSpace (wholeLayerQuot A₁ V₁ i) := wholeQuotTopology hlc₁ V₁ i
-  let tQ₂ : TopologicalSpace (wholeLayerQuot A₂ V₂ i) := wholeQuotTopology hlc₂ V₂ i
-  let tL₁ : TopologicalSpace ((tateCohomologyFunctor i).obj
-      (Rep.quotientToInvariants A₁ V₁.toSubgroup)) :=
-    wholeLayerTopology hlc₁ V₁ i
-  let tL₂ : TopologicalSpace ((tateCohomologyFunctor i).obj
-      (Rep.quotientToInvariants A₂ V₂.toSubgroup)) :=
-    wholeLayerTopology hlc₂ V₂ i
-  -- The restricted cocycle map `ψ_Z : Zⁱ_1 → Zⁱ_2`.
-  set ψ_Z : ↥(wholeLayerCycles A₁ V₁ i) → ↥(wholeLayerCycles A₂ V₂ i) :=
-    fun z => ⟨φ z.val, hZ z.val z.property⟩ with hψZ
-  have hval₁ : @Continuous _ _ tC₁ tT₁ (Subtype.val : ↥(wholeLayerCycles A₁ V₁ i) → _) :=
-    @continuous_induced_dom _ _ (Subtype.val : ↥(wholeLayerCycles A₁ V₁ i) → _) tT₁
-  have hφval : @Continuous _ _ tC₁ tT₂ (fun z : ↥(wholeLayerCycles A₁ V₁ i) => φ z.val) :=
-    @Continuous.comp _ _ _ tC₁ tT₁ tT₂ _ _ hcont hval₁
-  have hψc : @Continuous _ _ tC₁ tC₂ ψ_Z :=
-    hφval.subtype_mk (fun z => hZ z.val z.property)
-  have hmk₂ : @Continuous _ _ tC₂ tQ₂ ⇑(wholeLayerBoundaries A₂ V₂ i).mkQ :=
-    (wholeLayerBoundaries A₂ V₂ i).continuous_mkQ
-  have key : @Continuous _ _ tC₁ tQ₂ (fun z => Submodule.Quotient.mk (ψ_Z z)) :=
-    hmk₂.comp hψc
-  have hφq : @Continuous _ _ tQ₁ tQ₂
-      (fun q => wholeLayerHomologyEquiv A₂ V₂ i
-        (g.hom ((wholeLayerHomologyEquiv A₁ V₁ i).symm q))) := by
-    refine ((wholeLayerBoundaries A₁ V₁ i).isQuotientMap_mkQ).continuous_iff.mpr
-      (key.congr (fun z => ?_))
-    simp only [Function.comp_apply, Submodule.mkQ_apply]
-    exact (hdesc z).symm
-  have he₁ : @Continuous _ _ tL₁ tQ₁ ⇑(wholeLayerHomologyEquiv A₁ V₁ i) :=
-    (Equiv.toHomeomorphOfIsInducing (wholeLayerHomologyEquiv A₁ V₁ i).toEquiv ⟨rfl⟩).continuous
-  have he₂ : @Continuous _ _ tQ₂ tL₂ ⇑(wholeLayerHomologyEquiv A₂ V₂ i).symm :=
-    (Equiv.toHomeomorphOfIsInducing (wholeLayerHomologyEquiv A₂ V₂ i).toEquiv ⟨rfl⟩).symm.continuous
-  have hcomp : @Continuous _ _ tL₁ tL₂
-      (fun x => (wholeLayerHomologyEquiv A₂ V₂ i).symm
-        ((fun q => wholeLayerHomologyEquiv A₂ V₂ i
-          (g.hom ((wholeLayerHomologyEquiv A₁ V₁ i).symm q)))
-          (wholeLayerHomologyEquiv A₁ V₁ i x))) :=
-    (he₂.comp hφq).comp he₁
-  refine hcomp.congr (fun x => ?_)
-  simp only [AddEquiv.symm_apply_apply]
+  -- `wholeLayerTopology` is reducibly `scLayerTopology` of `wholeLayerSc`; the carrier of `g`
+  -- is `(tateCohomologyFunctor i).obj _`, Mathlib's plain def for `(wholeLayerSc _ _ i).homology`.
+  exact scLayerTopology_continuous_of_lift g φ hcont hZ hdesc
 
 end GenericDescentPlumbing
 

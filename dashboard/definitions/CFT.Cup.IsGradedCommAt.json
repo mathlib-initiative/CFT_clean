@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.IsGradedCommAt",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the Prop-valued def (a named ∀-predicate abbreviating the graded-commutativity identity at one bidegree)",
+   "outcome": "`tateCup_graded_comm` (which intros/applies it as the quantified identity) passes the strict check",
+   "evidence": "seamcheck CFT.Cup.TateUniqueness: before needs [CFT.Cup.IsGradedCommAt]; after: not failing"
+  }
+ ],
+ "reason": "transparent wrapper (a named ∀-statement)",
+ "task": "port-cup-l12-1",
+ "date": "2026-10-01"
+}

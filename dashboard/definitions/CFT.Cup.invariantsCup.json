@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.invariantsCup",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`invariantsCup_apply` (CFT/Cup/TateUniqueness.lean, the value on pure tensors) proved `:= rfl` (was `simp only [invariantsCup, …]; rfl`); consumers `invariantsCup_assoc_zero` rewrite with `rw [invariantsCup_apply ×4, Iso.inv_hom_id_apply ×2]` and `invariantsBilin_apply_coe` (cited verdict CFT.Cup.invariantsBilin) instead of `simp only` with rfl lemmas; `invariantsCup_braiding` uses `rw [invariantsCup, invariantsCup]` (equation lemma) instead of `unfold` (delta), then explicit `rw` with `invariantsBilin_apply_coe`, `Rep.hom_comp`, `Rep.hom_braiding`, `Representation.TensorProduct.comm_apply`",
+   "outcome": "`invariantsCup_apply` is rfl-api; `invariantsCup_assoc_zero` and `invariantsCup_braiding` no longer need CFT definitions (assoc_zero residual Mathlib `Rep.mkIso`/`Representation.IntertwiningMap.id`)",
+   "evidence": "seamcheck CFT.Cup.TateUniqueness: before needs_ours [CFT.Cup.invariantsCup, CFT.Cup.invariantsBilin] on all three; after none"
+  }
+ ],
+ "reason": "composite of `H0Iso` transports and `TensorProduct.lift invariantsBilin`; the pure-tensor value lemma is the interface, rewritten with `rw` (simp with an rfl lemma or `unfold` re-introduces the unfolding into the term)",
+ "task": "port-cup-l12-1",
+ "date": "2026-10-01"
+}

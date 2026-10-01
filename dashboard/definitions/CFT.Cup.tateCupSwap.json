@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.tateCupSwap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (`fun A B C φ p q => sign • (β ≫ tateCup … ≫ eqToHom)`, a composite of existing maps) plus API lemma `tateCupSwap_apply` (rfl), used by `tateCupSwap_isTateCup` and `tateCup_graded_comm_left_step`",
+   "outcome": "`tateCupSwap_isTateCup` no longer needs it (residual: Mathlib `Eq.mpr`/`eqToHom`, convention)",
+   "evidence": "seamcheck CFT.Cup.TateUniqueness: before needs [Eq.mpr, eqToHom, CFT.Cup.tateCupSwap]; with the API lemma only (simp only [tateCupSwap_apply]) unchanged; after the tag [Eq.mpr, eqToHom]"
+  }
+ ],
+ "reason": "transparent wrapper (composite of known maps; no construction of its own)",
+ "task": "port-cup-l12-1",
+ "date": "2026-10-01"
+}

@@ -58,6 +58,11 @@ connecting map is an isomorphism (`isIso_tateδ_of_acyclic_middle`):
 No added hypotheses; the `eqToHom` degree bookkeeping is exactly the one produced
 by `delta_left`. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(iii) (delta_left): first-slot dimension shift
+-- Length (rule 6, ~57 lines): necessary — two directions, each instantiating `delta_left` on a
+-- whole-group dimension-shift sequence (`shiftDown` resp. `shiftUp`) and cancelling a connecting
+-- iso.  The shared `delta_left` instance is already factored (`hδ`, one per direction); the two
+-- directions use different sequences and cancel on different sides, so no common lemma remains.
+-- Not circular; the ladder side-conditions are the existing `shift*_ladder_left_*` API.
 theorem isTateCup_step_left (F F' : TateCupFamily k G)
     (hF : IsTateCup F) (hF' : IsTateCup F') (p q : ℤ) :
     (∀ (A B C : Rep k G) (φ : A ⊗ B ⟶ C), F A B C φ (p + 1) q = F' A B C φ (p + 1) q)
@@ -71,18 +76,16 @@ theorem isTateCup_step_left (F F' : TateCupFamily k G)
       fun n => isZero_tateCohomology_ind_full C n
     have hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
       isIso_tateδ_of_acyclic_middle hSC hacC (p + q)
-    have hF_eq := hF.delta_left hSA hSC B (indPairingLeft A B C φ)
-      (shiftDownPairingLeft A B C φ) φ
-      (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.tensorHom_id] using
-        (shiftDown_ladder_left_f A B C φ).symm)
-      (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.tensorHom_id] using
-        shiftDown_ladder_left_g A B C φ) p q
-    have hF'_eq := hF'.delta_left hSA hSC B (indPairingLeft A B C φ)
-      (shiftDownPairingLeft A B C φ) φ
-      (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.tensorHom_id] using
-        (shiftDown_ladder_left_f A B C φ).symm)
-      (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.tensorHom_id] using
-        shiftDown_ladder_left_g A B C φ) p q
+    -- The same `delta_left` instance serves both families.
+    have hδ := fun (F₀ : TateCupFamily k G) (hF₀ : IsTateCup F₀) =>
+      hF₀.delta_left hSA hSC B (indPairingLeft A B C φ)
+        (shiftDownPairingLeft A B C φ) φ
+        (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.tensorHom_id] using
+          (shiftDown_ladder_left_f A B C φ).symm)
+        (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.tensorHom_id] using
+          shiftDown_ladder_left_g A B C φ) p q
+    have hF_eq := hδ F hF
+    have hF'_eq := hδ F' hF'
     have hag := hagree (shiftDownShortComplex A).X₁ B (shiftDownShortComplex C).X₁
       (shiftDownPairingLeft A B C φ)
     rw [hag] at hF_eq
@@ -104,18 +107,16 @@ theorem isTateCup_step_left (F F' : TateCupFamily k G)
               (Iso.refl (tateCohomology B q))).hom from by
         rw [tensorIso_hom, asIso_hom, Iso.refl_hom]]
       infer_instance
-    have hF_eq := hF.delta_left hSA hSC B (indPairingLeft A B C φ) φ
-      (shiftUpPairingLeft A B C φ)
-      (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.tensorHom_id] using
-        shiftUp_ladder_left_f A B C φ)
-      (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.tensorHom_id] using
-        (shiftUp_ladder_left_g A B C φ).symm) p q
-    have hF'_eq := hF'.delta_left hSA hSC B (indPairingLeft A B C φ) φ
-      (shiftUpPairingLeft A B C φ)
-      (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.tensorHom_id] using
-        shiftUp_ladder_left_f A B C φ)
-      (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.tensorHom_id] using
-        (shiftUp_ladder_left_g A B C φ).symm) p q
+    -- The same `delta_left` instance serves both families.
+    have hδ := fun (F₀ : TateCupFamily k G) (hF₀ : IsTateCup F₀) =>
+      hF₀.delta_left hSA hSC B (indPairingLeft A B C φ) φ
+        (shiftUpPairingLeft A B C φ)
+        (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.tensorHom_id] using
+          shiftUp_ladder_left_f A B C φ)
+        (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.tensorHom_id] using
+          (shiftUp_ladder_left_g A B C φ).symm) p q
+    have hF_eq := hδ F hF
+    have hF'_eq := hδ F' hF'
     have hag := hagree (shiftUpShortComplex A).X₃ B (shiftUpShortComplex C).X₃
       (shiftUpPairingLeft A B C φ)
     rw [hag] at hF_eq
@@ -157,6 +158,9 @@ into `IsTateCup.delta_right` and cancel the connecting isomorphism.
 No added hypotheses. The `(-1)^p` sign and `eqToHom` degree bookkeeping are
 exactly as produced by `delta_right`. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(iv) (delta_right); foundations:dim-shift
+-- Length (rule 6, ~52 lines): necessary — the second-slot mirror of `isTateCup_step_left`
+-- (`delta_right`, plus cancelling the unit sign `(-1)^p`).  The shared `delta_right` instance is
+-- factored (`hδ`); the two directions differ in sequence and cancellation side.  Not circular.
 theorem isTateCup_agree_right_step (F F' : TateCupFamily k G)
     (hF : IsTateCup F) (hF' : IsTateCup F') (p q : ℤ) :
     (∀ (A B C : Rep k G) (φ : A ⊗ B ⟶ C), F A B C φ p (q + 1) = F' A B C φ p (q + 1)) ↔
@@ -168,18 +172,16 @@ theorem isTateCup_agree_right_step (F F' : TateCupFamily k G)
     intro hq1 A B C φ
     have hSB := shiftDownShortComplex_shortExact B
     have hSC := shiftDownShortComplex_shortExact C
-    have hFd := hF.delta_right A hSB hSC (indPairingRight A B C φ)
-      (shiftDownPairingRight A B C φ) φ
-      (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.id_tensorHom] using
-        (shiftDown_ladder_right_f A B C φ).symm)
-      (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.id_tensorHom] using
-        shiftDown_ladder_right_g A B C φ) p q
-    have hF'd := hF'.delta_right A hSB hSC (indPairingRight A B C φ)
-      (shiftDownPairingRight A B C φ) φ
-      (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.id_tensorHom] using
-        (shiftDown_ladder_right_f A B C φ).symm)
-      (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.id_tensorHom] using
-        shiftDown_ladder_right_g A B C φ) p q
+    -- The same `delta_right` instance serves both families.
+    have hδ := fun (F₀ : TateCupFamily k G) (hF₀ : IsTateCup F₀) =>
+      hF₀.delta_right A hSB hSC (indPairingRight A B C φ)
+        (shiftDownPairingRight A B C φ) φ
+        (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.id_tensorHom] using
+          (shiftDown_ladder_right_f A B C φ).symm)
+        (by simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.id_tensorHom] using
+          shiftDown_ladder_right_g A B C φ) p q
+    have hFd := hδ F hF
+    have hF'd := hδ F' hF'
     rw [hq1 A ((shiftDownShortComplex B).X₁) ((shiftDownShortComplex C).X₁)
         (shiftDownPairingRight A B C φ), ← hF'd] at hFd
     -- `hFd : s • (F … ≫ δ_C ≫ e) = s • (F' … ≫ δ_C ≫ e)`; cancel the unit `s`.
@@ -195,18 +197,16 @@ theorem isTateCup_agree_right_step (F F' : TateCupFamily k G)
     intro hq A B C φ
     have hSB := shiftUpShortComplex_shortExact B
     have hSC := shiftUpShortComplex_shortExact C
-    have hFd := hF.delta_right A hSB hSC (indPairingRight A B C φ)
-      φ (shiftUpPairingRight A B C φ)
-      (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-        shiftUp_ladder_right_f A B C φ)
-      (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-        (shiftUp_ladder_right_g A B C φ).symm) p q
-    have hF'd := hF'.delta_right A hSB hSC (indPairingRight A B C φ)
-      φ (shiftUpPairingRight A B C φ)
-      (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-        shiftUp_ladder_right_f A B C φ)
-      (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-        (shiftUp_ladder_right_g A B C φ).symm) p q
+    -- The same `delta_right` instance serves both families.
+    have hδ := fun (F₀ : TateCupFamily k G) (hF₀ : IsTateCup F₀) =>
+      hF₀.delta_right A hSB hSC (indPairingRight A B C φ)
+        φ (shiftUpPairingRight A B C φ)
+        (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
+          shiftUp_ladder_right_f A B C φ)
+        (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
+          (shiftUp_ladder_right_g A B C φ).symm) p q
+    have hFd := hδ F hF
+    have hF'd := hδ F' hF'
     rw [hq A ((shiftUpShortComplex B).X₃) ((shiftUpShortComplex C).X₃)
         (shiftUpPairingRight A B C φ), hF'd] at hFd
     -- `hFd : (𝟙 ⊗ δ_B) ≫ F' … = (𝟙 ⊗ δ_B) ≫ F … `; cancel the (iso) first factor.
@@ -515,7 +515,7 @@ lemma tateCohomologyFunctor_map_eqToHom {X Y : Rep k G} (g : X ⟶ Y)
 /-- **Connecting-map transport across a degree equality**: for `h : a = b`, the
 Tate connecting map `TateCohomology.δ hS` commutes with the `eqToHom` degree transports on
 the two ends of the short exact sequence. Used to reconcile the `q + p` / `p + q`
-bookkeeping in the `delta_right` clause of `tateCupSwap_isTateCup`. -/
+bookkeeping in the `delta_left` and `delta_right` clauses of `tateCupSwap_isTateCup`. -/
 lemma tateδ_eqToHom {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
     {a b : ℤ} (h : a = b) :
     eqToHom (congrArg (tateCohomology S.X₃) h)
@@ -601,6 +601,12 @@ across the swap, carrying exactly the sign asymmetry between `delta_left`
   respectively, through `braiding_naturality` on the connecting maps and the
   sign identity `neg_one_pow_natAbs_add`. -/
 -- blueprint.tex cup:assoc-comm; cup:tate (Prop. 2.13)(iii)(iv): braiding compatibility
+-- Length (rule 6, ~98 lines): necessary — four `IsTateCup` clauses, each the matching clause of
+-- `tateCup_isTateCup` transported through braiding naturality, with sign and `eqToHom` degree
+-- bookkeeping.  Extraction done: the degree transport of `TateCohomology.δ` is the lemma
+-- `tateδ_eqToHom` (used by `delta_left` and `delta_right`), the `eqToHom` transport of
+-- `tateCohomologyFunctor.map` is `tateCohomologyFunctor_map_eqToHom`.  The remaining per-clause
+-- work (pairing ladders under the braiding, sign algebra) is clause-specific.  Not circular.
 theorem tateCupSwap_isTateCup : IsTateCup (tateCupSwap (k := k) (G := G)) where
   functorial := by
     intro A B C A' B' C' fA fB fC φ φ' hcomm p q
@@ -654,15 +660,9 @@ theorem tateCupSwap_isTateCup : IsTateCup (tateCupSwap (k := k) (G := G)) where
           eqToHom (show tateCohomology SC.X₁ ((p + q) + 1)
             = tateCohomology SC.X₁ ((p + 1) + q) by
               rw [show ((p + q) + 1 : ℤ) = (p + 1) + q by ring]) := by
-      have key : ∀ {a b : ℤ} (hab : a = b),
-          TateCohomology.δ hSC a ≫
-              eqToHom (congrArg (tateCohomology SC.X₁)
-                (show a + 1 = b + 1 by rw [hab]))
-            = eqToHom (congrArg (tateCohomology SC.X₃) hab) ≫
-              TateCohomology.δ hSC b := by
-        intro a b hab; subst hab; simp
+      -- the `q + p = p + q` transport of `TateCohomology.δ` is `tateδ_eqToHom`.
       rw [eqToHom_trans, ← Category.assoc (eqToHom _) (TateCohomology.δ hSC (p + q)),
-        ← key (show (q + p : ℤ) = p + q by ring), Category.assoc, eqToHom_trans]
+        tateδ_eqToHom hSC (show (q + p : ℤ) = p + q by ring), Category.assoc, eqToHom_trans]
     -- Unfold both swapped cups; pull scalars; braiding-naturality on the front of
     -- the LHS turns `(TateCohomology.δ ⊗ₘ 𝟙) ≫ β` into `β ≫ (𝟙 ⊗ₘ TateCohomology.δ)`.
     simp only [tateCupSwap_apply, Linear.comp_smul, Linear.smul_comp, Category.assoc]

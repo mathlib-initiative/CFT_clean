@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.dcTermHomology",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "in `dcTermHomology_shiftDown_δ_res_naturality`, `rw [dcTermHomology, dcTermHomology]` (the definition's equation lemma) in place of `simp only [dcTermHomology, Category.assoc]` (dsimp-unfolding)",
+   "outcome": "worked: `dcTermHomology` left the load-bearing set; what remains is Mathlib-only (`Eq.mpr`, `LinearMap.ofClass`, `CategoryTheory.eqToHom`, `Representation.IntertwiningMap.comp/id`, from the `Rep.hom_ext; ext; rfl` coefficient squares)",
+   "evidence": "scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDoubleCosetDelta dcTermHomology_shiftDown_δ_res_naturality -> FAIL [Eq.mpr, LinearMap.ofClass, CategoryTheory.eqToHom, Representation.IntertwiningMap.comp, Representation.IntertwiningMap.id]"
+  }
+ ],
+ "reason": "a five-factor composite with `eqToHom` coefficient relabels: a construction, not a transparent wrapper; its equation lemma is the API consumers rewrite with.",
+ "task": "port-profinitecohomology-l16-1",
+ "date": "2026-10-01"
+}

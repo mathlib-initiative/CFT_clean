@@ -7525,5 +7525,13 @@
    "tateCohomologyFunctor"
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l18-1). The goal is restated in the raw `moduleCatHomologyIso` spelling of `wholeLayerHomologyEquiv` and the transition's four homology factors are typed at `tateCohomologyFunctor`/`homologyFunctor` objects; matching them needs Mathlib's `shortComplexFunctor'`/`moduleCatLeftHomologyData` unfolded (same seam as `flexTransitionLift_desc`)."
+ },
+ "CFT.ProfiniteCohomology.HomologyDoubleCosetDelta::backward.isDefEq.respectTransparency=false::shiftDownIter_δ_res_naturality_of_step": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.shiftDownIter"
+  ],
+  "note": "Induction on `p` in the generic iterate (shared by `corResHomology_shiftDownIter_δ_res_naturality` and `dcTermHomology_shiftDownIter_δ_res_naturality`, which are now instances and check clean). The equation lemma `shiftDownIter_δ_res.eq_2` (used through `rw [shiftDownIter_δ_res]`) composes the single-step `δ`, whose codomain is `groupHomology ((resFunctor _).obj (shiftDown (shiftDownIter A p))) n`, into a morphism typed at `shiftDownIter A (p + 1)`, and the hypothesis `step` is likewise stated at `shiftDown B`; identifying the two unfolds the structurally recursive `shiftDownIter`, which does not reduce at .implicit even when assumed reducible (verdict restructured on CFT.Foundations.shiftDownIter, first attempt; re-probed: `scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDoubleCosetDelta shiftDownIter_δ_res_naturality_of_step --assume CFT.Foundations.shiftDownIter,CFT.Foundations.shiftDownIter_δ_res` -> FAIL [Eq.mpr, CategoryTheory.eqToHom, CFT.Foundations.shiftDownIter]). The base case no longer needs it (the degree/coefficient `eqToHom` commutation is generalised over the coefficient and fed `shiftDownIter_zero` propositionally). Removing the rest is the restructure task: restate `shiftDownIter_δ_res` (Foundations.HomologyDimensionShiftRes) with an explicit `eqToHom` transport along `shiftDownIter_succ`. The marker sits on the succ-case closing `exact`.",
+  "task": "port-profinitecohomology-l16-1-1"
  }
 }

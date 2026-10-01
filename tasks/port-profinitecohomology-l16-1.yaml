@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l16-1
 title: "Port 3 ProfiniteCohomology module(s), import level 16, slab 9: HomologyDoubleCosetDelta, HomologyMackeyBaseEquality, TateShapiroNegBaseDegOne"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-7, port-profinitecohomology-l09-2, port-profinitecohomology-l11-2, port-profinitecohomology-l12-1, port-profinitecohomology-l15-1]
 summary: "Port 3 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,42 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 16).
+  Session 1 (2026-10-01): all three modules ported, full build green, GATE PASS.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (HomologyMackeyBaseEquality, map entry exists).
+  - File-level lines: `attribute [local instance] Fintype.ofFinite` deleted in HomologyDoubleCosetDelta and
+    HomologyMackeyBaseEquality (dead: sigcheck.lean hashes identical with and without, 12 + 2 decls), and
+    `set_option linter.style.openClassical false` + `open scoped Classical` deleted (dead) in HomologyMackeyBaseEquality;
+    TateShapiroNegBaseDegOne needs `Fintype G` for `tateSh`/`tateNegIsoHomology`, so a named
+    `private noncomputable local instance instFintypeOfFiniteTateShapiroNegBaseDegOne`.
+  - HomologyDoubleCosetDelta: `set_option maxHeartbeats 800000 in` on `dcTermHomology_shiftDown_δ_res_naturality`
+    was not needed (dropped). New rfl-API lemma `corResHomology_eq`; consumers `rw` with it and with the equation
+    lemmas of `dcTermHomology` / `shiftDownIter_δ_res` instead of `simp only [def]` (verdicts api-lemma in
+    dashboard/definitions/). `conjCoeffHomology_naturality` repointed to `conjCoeffHomology_hom_apply` (existing
+    verdict). Two declared seams on `shiftDownIter` (cited verdict restructured; tagging does not help):
+    `corResHomology_shiftDownIter_δ_res_naturality`, `dcTermHomology_shiftDownIter_δ_res_naturality`, marker on the
+    base-case `exact`, annotated. Long proofs: three-question comments on the 90-line single-step tiling and the two
+    40-line iterates; the tiling helper `whisk` replaced by `reassoc_of%`, coefficient `eqToHom` proofs shortened.
+  Session 2 (2026-10-02, review round 1): extracted the generic iterate
+    `shiftDownIter_δ_res_naturality_of_step` (family `F` and its single-step square `step` as hypotheses);
+    `corResHomology_shiftDownIter_δ_res_naturality` / `dcTermHomology_shiftDownIter_δ_res_naturality` are now
+    one-line instances and check clean (their markers and annotations removed). In the generic lemma the base case
+    no longer needs `shiftDownIter` to reduce (`hcomm` generalised over the coefficient, fed `shiftDownIter_zero`
+    propositionally); the remaining seam is the succ case (equation lemma `shiftDownIter_δ_res.eq_2` types the
+    single-step `δ` at `shiftDown (shiftDownIter A p)` against `shiftDownIter A (p + 1)`), declared on the closing
+    `exact`, annotated with `task: port-profinitecohomology-l16-1-1` (filed: restate `shiftDownIter_δ_res` with an
+    explicit `shiftDownIter_succ` transport). Generic lemma uses neither sibling (not circular).
+  Lessons:
+  - Next time two iterate proofs differ only in the family and its single-step square, extract one lemma with the
+    family and the step as hypotheses (`F : ∀ B m, … ⟶ …`, `step : ∀ B m, …`): it type-checks unchanged and
+    concentrates the declared seam on one theorem (here 2 -> 1).
+  - Next time an `eqToHom` commutation lemma is needed at `shiftDownIter A 0`, generalise it over the coefficient
+    (`∀ B, A = B → …`, proof `subst; simp`) and pass `shiftDownIter_zero` as the equation: the seam on the base case
+    disappears (seamcheck no longer names it there).
+  - Next time a declared marker sits above a long theorem, check the seamcheck row is `captured`: the marker
+    re-elaborates the whole proof under `respectTransparency false` and the checker's default-transparency
+    recording can hit a whnf heartbeat timeout (NOT-CAPTURED, needs = unminimised superset); moving the marker onto
+    the one tactic that carries the seam restored a minimal `needs` (command: python3 dashboard/tools/seamcheck.py
+    --repo . --jobs 2 --out .lake/seams2.json CFT.ProfiniteCohomology.HomologyDoubleCosetDelta).
+  - Next time `simp only [someDef]` unfolds one of our definitions in a proof, try `rw [someDef]` first: simp applies
+    the rfl equation lemma by dsimp (no proof term, the kernel unfolds), `rw` leaves the equation-lemma constant in
+    the term, and the definition drops out of the load-bearing set (3 definitions here, `scripts/seamprobe.py`).

@@ -188,6 +188,7 @@ theorem unResidualA'_le_comap (A A'' : Rep k G) (j : A ⟶ A'')
 
 /-- `A'(U) = ker(N_U(j))` as the residual `G/U`-subrepresentation of `\UN_U(A)`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`A'(U)` as a `G/U`-module)
+@[implicit_reducible]
 noncomputable def unResidualRep (A A'' : Rep k G) (j : A ⟶ A'')
     (U : OpenNormalSubgroup G) : Rep k (G ⧸ U.toSubgroup) :=
   Rep.subrepresentation (unLayerRep A U) (unResidualA' A A'' j U)

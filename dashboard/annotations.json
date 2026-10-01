@@ -32,6 +32,13 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
+ "CFT.ClassFormations.UNSurjColumnResidualLayerTateH0::backward.isDefEq.respectTransparency=false::tateH0Class_map": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set is Mathlib-only; the one constant outside dashboard/convention.json is Mathlib's `tateCohomologyFunctor` (seamcheck, task port-classformations-l23-2). `CFT.Foundations.tateH0ToTateZero_naturality` is stated with `HomologicalComplex.homologyMap (tateComplex.map φ) 0`, the goal with `(tateCohomologyFunctor 0).map φ`; Mathlib has no `tateCohomologyFunctor_map` lemma equating them, so the final `exact happ.symm` unfolds the functor. Without the flag the invariants-level `simp only [LinearMap.codRestrict_apply, …]` also makes no progress (the goal built from Mathlib's `Rep.invariantsFunctor` map is not type-correct at implicit transparency: its `codRestrict` membership proof unfolds `Representation.invariants`). Fix upstream: a `@[simp] tateCohomologyFunctor_map` lemma in Mathlib.RepresentationTheory.Homological.TateCohomology.Basic."
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],

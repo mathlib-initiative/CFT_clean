@@ -148,8 +148,8 @@ It is the Tate-free half of the transport-tail residual
 `H := G ⧸ U`, `S := corLayerSubgroup K U`, `f := coeffNorm A U`, it slides the
 front factor `map (id) (coeffNorm A U)` rightward across the shared Shapiro
 chain, landing the norm on the induced coefficient.  The remaining
-invariants↔coinvariants Tate-norm reconciliation is deferred to sibling
-`…-3-2`. -/
+invariants↔coinvariants reconciliation is the coefficient identity
+`transportTail_coeff_eq` (a coset regrouping into the invariants `C^{U'}`). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (Tate-free norm-naturality slide)
 theorem homologyRes_naturality {H : Type u} [Group H] [Finite H]
     {X Y : Rep.{u} k H} (f : X ⟶ Y) (S : Subgroup H) (n : ℕ) :
@@ -214,18 +214,9 @@ private theorem transportTail_summand_out (x : A.V)
         (Representation.Coinvariants.mk
           ((Rep.res K.subtype A).ρ.comp (U.subgroupOf K).subtype) (A.ρ g x)))) (g : G) :
     F (Quotient.out (Quotient.mk (QuotientGroup.rightRel K) g)) = F g := by
-  have hrel : ∀ (l : corLayerSubgroup K U) (h : G ⧸ U)
-      (m : (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)).V),
-      Representation.IndV.mk (corLayerSubgroup K U).subtype
-          (Rep.res (corLayerEquiv K U).symm.toMonoidHom
-            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
-          ((corLayerSubgroup K U).subtype l * h)
-          ((Rep.res (corLayerEquiv K U).symm.toMonoidHom
-            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ l m)
-        = Representation.IndV.mk (corLayerSubgroup K U).subtype
-          (Rep.res (corLayerEquiv K U).symm.toMonoidHom
-            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ h m :=
-    fun l h m => indV_mk_map_mul_rho _ _ l h m
+  have hrel := indV_mk_map_mul_rho (k := k) (corLayerSubgroup K U).subtype
+    (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+      (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
   have hFK : ∀ (κ : K) (g : G), F (κ * g) = F g := by
     intro κ g
     rw [hF, hF]
@@ -233,9 +224,11 @@ private theorem transportTail_summand_out (x : A.V)
     congr 1
     rw [Rep.coe_res_obj_ρ', MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
     refine Subtype.ext ?_
-    change normEndo (Rep.res K.subtype A) (U.subgroupOf K) (A.ρ (κ * g) x)
-      = A.ρ κ (normEndo (Rep.res K.subtype A) (U.subgroupOf K) (A.ρ g x))
-    rw [map_mul, Module.End.mul_apply]
+    simp only [← Representation.IntertwiningMap.toLinearMap_apply]
+    rw [coeffNorm_hom_apply_mk, Representation.ofQuotient_coe_apply,
+      Representation.subrepresentation_apply, LinearMap.coe_restrict_apply,
+      coeffNorm_hom_apply_mk, MonoidHom.comp_apply, Subgroup.coe_subtype, map_mul,
+      Module.End.mul_apply]
     exact (rho_comp_normEndo (Rep.res K.subtype A) (U.subgroupOf K) κ _).symm
   have hmk : (Quotient.mk (QuotientGroup.rightRel K)
       (Quotient.out (Quotient.mk (QuotientGroup.rightRel K) g)) : rightCosets K)
@@ -251,10 +244,13 @@ omit [DecidableEq G] [DecidableEq (G ⧸ U)] in
 term at `c : L\(G/U)` equals the coinvariants-side sum over the `K`-cosets in the double
 coset of `c`, reindexed by `(U ∩ K)\U` (`corLayerFiberEquiv`). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (per-double-coset block)
--- Proof length (~70 lines): the steps are the fibre reparametrisation (`hfib`), the norm
--- regrouping on the block (`hblock`, via `canonMid_eq_normEndo`), and the `K·U`-shift between
--- the two coset representatives (`hmk`, `indV_mk_map_mul_rho`); each is a short computation on
--- explicit elements of `IndV`/`A^{U∩K}`, so there is nothing further to extract.
+-- Proof length (~83 lines): is it necessary? The steps are the fibre reparametrisation
+-- (`hfib`), the norm regrouping on the block (`hblock`, via `canonMid_eq_normEndo`), and the
+-- `K·U`-shift between the two coset representatives (`hmk`, `indV_mk_map_mul_rho`); most lines
+-- are the explicit `IndV` coefficient `Res_{e⁻¹}(C^{U'})` restated in each `have`.  Extract?
+-- The coset-independence of the summand is already `transportTail_summand_out`; the remaining
+-- steps are single-use computations.  Strategy: direct (no detour through coinvariants or Tate
+-- cohomology) and not circular — it uses only the helpers above, not the main theorem.
 private theorem transportTail_block_eq
     (ι : Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U) ⟶
       Rep.res (corLayerEquiv K U).symm.toMonoidHom
@@ -282,18 +278,9 @@ private theorem transportTail_block_eq
           F (Quotient.out ((corLayerFiberEquiv K U (corLayerRightCosetEquiv K U c) u :
             { q : rightCosets K // corLayerRefine K U q = corLayerRightCosetEquiv K U c }) :
               rightCosets K)) := by
-  have hrel : ∀ (l : corLayerSubgroup K U) (h : G ⧸ U)
-      (m : (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K)).V),
-      Representation.IndV.mk (corLayerSubgroup K U).subtype
-          (Rep.res (corLayerEquiv K U).symm.toMonoidHom
-            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
-          ((corLayerSubgroup K U).subtype l * h)
-          ((Rep.res (corLayerEquiv K U).symm.toMonoidHom
-            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ l m)
-        = Representation.IndV.mk (corLayerSubgroup K U).subtype
-          (Rep.res (corLayerEquiv K U).symm.toMonoidHom
-            (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ h m :=
-    fun l h m => indV_mk_map_mul_rho _ _ l h m
+  have hrel := indV_mk_map_mul_rho (k := k) (corLayerSubgroup K U).subtype
+    (Rep.res (corLayerEquiv K U).symm.toMonoidHom
+      (Rep.quotientToInvariants (Rep.res K.subtype A) (U.subgroupOf K))).ρ
   have hFU : ∀ (u : U) (g : G), F ((u : G) * g)
       = Representation.IndV.mk (corLayerSubgroup K U).subtype
           (Rep.res (corLayerEquiv K U).symm.toMonoidHom
@@ -429,9 +416,11 @@ coefficient (adjunction unit, norm `N_U`, inclusion `ι : A^U ⊆ A^{U∩K}`) eq
 coinvariants-side coefficient `transportTailCoeffR` followed by the norm `N_{U'}`, as morphisms
 `A_U ⟶ Ind_L^{G/U}(Res_{e⁻¹} C^{U'})`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (transport-tail coefficient identity)
--- Proof length (~70 lines): two generator formulas (`hLx`, `hRx`, each a `map_sum`/`indMap_mk`
--- computation) and the coinvariants extensionality `ext'`; the combinatorics is
--- `transportTail_sum_eq`.  Nothing further to extract.
+-- Proof length (~73 lines): is it necessary? Two generator formulas (`hLx`, `hRx`, each a
+-- `map_sum`/`indMap_mk` computation) and the coinvariants extensionality `ext'`; the lines are
+-- mostly the explicit composite morphisms.  Extract? The combinatorics is already
+-- `transportTail_sum_eq`; nothing further.  Strategy: the standard reduction of a morphism
+-- identity out of coinvariants to generators; not circular (uses only the helpers above).
 private theorem transportTail_coeff_eq
     (ι : Rep.res (corLayerSubgroup K U).subtype (Rep.quotientToInvariants A U) ⟶
       Rep.res (corLayerEquiv K U).symm.toMonoidHom
@@ -604,7 +593,7 @@ differ only by their coefficient morphisms `A_U ⟶ Ind_L^{G/U} M`, which agree:
 `transportTail_coeff_eq` (no Tate acyclicity is needed — the norm identity holds on the nose
 once the target is the invariants `C^{U'}` rather than the coinvariants `C_{U'}`). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (invariants-side normal form)
--- Proof length (~90 lines): is it necessary? The tactic part is a chain of naturality squares
+-- Proof length (~77 lines): is it necessary? The tactic part is a chain of naturality squares
 -- (Tate-free normalisation, two compatible-pair slides, two Shapiro slides); most lines are the
 -- explicit coefficient objects the slides need, because the goal's junction objects are typed
 -- `(groupHomology.functor _ n).obj _` and `rw` cannot see through them (hence the `key`/`hL`
@@ -707,10 +696,9 @@ Strictly-smaller obligation obtained after the machine-checked coinflation
 naturality reduction in `corLayerCoeff_homology_transport`: both sides of that
 identity factor through `coinflationHomology A U n`, and this lemma is the
 equality of the two tails, as morphisms out of
-`groupHomology (quotientToCoinvariants A U) n` (`Hₙ(G/U, A_U)`).  The norm
-`coeffNorm A U` becomes invertible only after passing to homology (finite-group
-Tate acyclicity of induced modules), so this residual identity carries the
-genuinely homological content; its proof is deferred to a child task. -/
+`groupHomology (quotientToCoinvariants A U) n` (`Hₙ(G/U, A_U)`).  Both tails reduce to
+the common normal form `transportTailNormalForm A U K n`; on the invariants side this is a
+coefficient-level identity (`transportTail_coeff_eq`), with no Tate acyclicity needed. -/
 -- blueprint.tex profinite-cohom:functor-limit (b)
 -- (coefficient tail past the shared coinflation prefix)
 theorem corLayerCoeff_homology_transport_tail (n : ℕ) [NeZero n] :
@@ -729,8 +717,8 @@ theorem corLayerCoeff_homology_transport_tail (n : ℕ) [NeZero n] :
         ≫ corLayerCoeffHomologyTransport A U K n := by
   -- Both sides equal the common `K`-level Shapiro normal form
   -- `transportTailNormalForm A U K n`: the invariants-side chain via
-  -- `corLayerCoeff_transport_tail_lhs_eq_normalForm` (sibling `…-3`, the
-  -- Tate-norm content) and the coinvariants-side chain via
+  -- `corLayerCoeff_transport_tail_lhs_eq_normalForm` (the coset-regrouping
+  -- coefficient identity) and the coinvariants-side chain via
   -- `corLayerCoeff_transport_tail_rhs_eq_normalForm` (sibling `…-2`, the
   -- Shapiro/coinflation square).  `LHS = NF = RHS`.
   rw [corLayerCoeff_transport_tail_lhs_eq_normalForm,

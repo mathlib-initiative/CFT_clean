@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l11-3
 title: "Port 1 ProfiniteCohomology module(s), import level 11, slab 6: USideCochainColimit"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-3, port-profinitecohomology-l10-2]
 summary: "Port 1 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,19 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 11).
+  2026-10-05 (port-profinitecohomology-l11-3): ported USideCochainColimit.lean.
+  - Retired name: `fixedRep A U` -> `Rep.quotientToInvariants A U` (RETIREMENT_MAP.md row `fixedRep`, §C4), code and docstrings.
+  - Tagged `@[implicit_reducible]`: `uSideCochainCocone` (literally `colimit.cocone`; removed the only hidden `ours`
+    seam, in `isColimit_homology_uSideCochainCocone`), `uSideCochainMap` (one `cochainsMap` of known maps),
+    `uSideCochainSystem` (`Functor.mk`, laws are Prop fields). Verdicts in dashboard/definitions/.
+  - Remaining hidden seams: `uSideCochainMap_refl`/`_comp` (`ext x; rfl`), load-bearing set Mathlib-only
+    (`Submodule.inclusion`, `LinearMap.codRestrict`, `Representation.IntertwiningMap.id/comp`) — not budgeted.
+  - Warnings fixed: `omit` for unused section instances, `haveI` -> `have` in proofs, one long docstring line,
+    `set_option linter.unusedVariables false in` on `uSideCochainSystem` (the degree `n` is kept for port-source's signature).
+  - No erw, no long proofs, no map entries.
+  Lessons:
+  - next time, tag the cochain-level wrappers (`cochainsMap`/`Functor.mk`/`colimit.cocone`) together with their
+    homology-level mirrors when porting: the H-side `finiteLayerCochainSystem` was already tagged and the U-side mirror
+    needed the same; one seamcheck run (≈20 s) confirms it.
+  - next time, the unusedSectionVars linter reports omitted instances incrementally (Mathlib instances first, then
+    `[TopologicalSpace k] [DiscreteTopology k]`): rebuild after each `omit` round instead of trusting the first list.

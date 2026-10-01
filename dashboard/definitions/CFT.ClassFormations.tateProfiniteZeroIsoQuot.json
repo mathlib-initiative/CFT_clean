@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateProfiniteZeroIsoQuot",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `tateProfiniteZeroIsoQuot_hom_apply : (tateProfiniteZeroIsoQuot A hA).hom x = tateZeroLinearQuotEquiv A hA ((tateProfiniteZeroInvLimIso A).hom x)` in `CFT/ClassFormations/TateProfiniteZeroIsoQuot.lean`; `tateProfiniteπ_zero_eq_projA_U` (TateProfiniteZeroDeflationProjBridge) rewrites with it (plus the existing `tateZeroDiagLinear_val_apply`) instead of closing with `rfl` by unfolding the iso composite.",
+   "outcome": "the seam is gone; the theorem's residual load-bearing set is Mathlib-only (`OrderDual.toDual/ofDual`, `Equiv.refl`, `Function.Injective/Surjective`)",
+   "evidence": "seamcheck on CFT.ClassFormations.TateProfiniteZeroDeflationProjBridge before/after (.lake/seams.json): hidden `ours` 1 → 0 (needs_ours was [tateProfiniteZeroIsoQuot, tateZeroDiagLinear])."
+  }
+ ],
+ "reason": "Iso composite `(tateProfiniteZeroInvLimIso A).trans (tateZeroLinearQuotEquiv A hA).toModuleIso` used in many places (naturality files); an evaluation lemma is the intended unfolding point and keeps unification on the iso cheap, so no tag.",
+ "task": "port-classformations-l15-3",
+ "date": "2026-10-06"
+}

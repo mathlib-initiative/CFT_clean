@@ -7251,5 +7251,23 @@
    "Submodule.subtype"
   ],
   "note": "Load-bearing set Mathlib-only (`ShortComplex.moduleCatLeftHomologyData`, `Submodule.mkQ`). Local copy of the same private helper as DeflationTermCompact (port-source layout); without the `.types` flag the `moduleCatCyclesIso` rewrite chain fails to match (build-verified, port-classformations-l15-1)."
+ },
+ "CFT.ClassFormations.TateProfiniteZeroDeflationProjBridge::backward.isDefEq.respectTransparency=false::profiniteLayerTateZeroIso_hom_tateProfiniteπ": {
+  "cause": "upstream",
+  "needs": [
+   "OrderDual.toDual",
+   "OrderDual.ofDual",
+   "CategoryTheory.eqToIso",
+   "Equiv.refl"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l15-3). The leg of `tateZeroLimitCone` at `U` is `ofHom (tateZeroLimitSubEval A (toDual U)) ≫ (profiniteLayerTateZeroIso A U).inv`, whose middle object is `layerTateZero A (OrderDual.ofDual (OrderDual.toDual U))`; matching it against `layerTateZero A U` (and the `eqToHom` of `tateProfinite_of_nonpos`) needs `OrderDual.toDual`/`ofDual` (= `Equiv.refl`) to unfold. Tried without the flag: rewriting with the API lemma `tateZeroLimitCone_π_app` then `CategoryTheory.comp_apply` fails (`Did not find an occurrence of the pattern (ConcreteCategory.hom (?f ≫ ?g)) ?x`), and the `rw …; rfl` steps report `No goals`/rewrite failures. Fix upstream: `OrderDual.toDual`/`ofDual` reducible on objects, or index the inverse system by `OpenNormalSubgroup G` directly."
+ },
+ "CFT.ClassFormations.TransportReindexContinuity::backward.isDefEq.respectTransparency.types=false::tateTransportTerm_continuous_inv": {
+  "cause": "upstream",
+  "needs": [
+   "tateComplexFunctor",
+   "HomologicalComplex.comp"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l15-3). `tateComplexIsoOfCompatiblePair e φ = relabelTateIso e B ≪≫ (tateComplexFunctor k H₁).mapIso φ` composes an iso between `tateComplex _` objects with one between `(tateComplexFunctor k H₁).obj _` objects; the `≪≫` only typechecks after unfolding Mathlib's `tateComplexFunctor`. Without the flag `simp only [transportTateIso, tateComplexIsoOfCompatiblePair, Iso.trans_inv, …]` leaves the goal untouched and `rw [Iso.trans_inv]` fails (`Did not find an occurrence of the pattern (?α ≪≫ ?β).inv`; target not type-correct at `implicit`). Fix upstream: `tateComplexFunctor_obj` reducible (or `tateComplexFunctor` an `abbrev` over `tateComplex`)."
  }
 }

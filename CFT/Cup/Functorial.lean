@@ -545,6 +545,13 @@ private lemma cupHPairing_collapse {G' : Type u} [Group G'] (X Y : Rep k G')
     cupHPairing X Y (X ⊗ Y) (𝟙 (X ⊗ Y)) r s x y = cupH X Y r s x y := by
   rw [cupHPairing_apply, groupCohomology.map_id]; rfl
 
+/-- `cupHPairing_collapse` over `G` (kept for `port-source` statement preservation: the gate's
+signature diff forbids removing even a private declaration). -/
+private lemma cupHPairing_id' (A B : Rep k G) (p q : ℕ)
+    (α : groupCohomology A p) (β : groupCohomology B q) :
+    cupHPairing A B (A ⊗ B) (𝟙 (A ⊗ B)) p q α β = cupH A B p q α β :=
+  cupHPairing_collapse A B p q α β
+
 -- blueprint.tex cup:res-cor-inf (iv) via cup:delta(i): collapsed left-slot δ-move
 /-- **Collapsed left-slot `δ`-move on the shifted module** (blueprint `cup:delta`(i)).
 The plain-`cupH` form of `cupH_delta_left` for the dimension-shift SES

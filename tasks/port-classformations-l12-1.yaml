@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l12-1
 title: "Port 6 ClassFormations module(s), import level 12, slab 7: DegreeZeroFlexibilityLimit, DegreeZeroFlexibilityResidualCompact, FlexibilityAugSurj, GeneralDegreeInclusionSquare, GeneralDegreeNormImageFactor, Ihom"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-2, port-classformations-l05-1, port-classformations-l06-1, port-classformations-l08-1, port-classformations-l11-1, port-cup-l11-1, port-profinitecohomology-l05-2]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,37 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 12).
+
+  Done 2026-10-02 (all six modules ported, full build green, GATE PASS; commit on this branch).
+  Retired names repointed (all via the map): `fixedRep X U` → `Rep.quotientToInvariants X U` (4 files),
+  `CFT.ProfiniteCohomology.homology` / `CFT.Foundations.tateCohomologyFunctor` (GeneralDegreeInclusionSquare),
+  `infTransEquiv` → `QuotientGroup.quotientQuotientEquivQuotient`, `groupHomology_map_hom_congr hf _ _ hΦ n` →
+  `groupHomology.map_congr hf hΦ n` (GeneralDegreeNormImageFactor), `Foundations.tateCohomology` → `tateCohomology`,
+  `Foundations.tateδ` → `TateCohomology.δ` (IhomDimShiftDeflationDelta; NEW map row `Foundations.tateδ`, §C4).
+  Tags: `ihomShiftUpSES`, `layerNormImageRep`, `layerNormImageSubtype` (`@[implicit_reducible]`, one-application
+  wrappers in their own modules). API-lemma verdicts: `layerNormTransitionHomology`, `deflationHomology`,
+  `FlexibleFamily.augSubLayer` (consumers rewrite with equation lemma / `deflationHomology_eq` instead of `rfl`).
+  Scoped flags: DegreeZeroFlexibilityLimit's four `.types` flags and FlexibilityAugSurj's one removed (fix: explicit
+  `(φ := …)` on `LinearMap.proj`; `refine (mem_flexTateZeroLimitSub _).mpr ?_` instead of `rw`). Kept and annotated
+  `upstream`: GeneralDegreeInclusionSquare ×2 (`groupHomology.functor`), IhomDimShiftDeflationDelta ×1
+  (`Rep.quotientToInvariantsFunctor`). `attribute [local instance] Fintype.ofFinite` → named module-local instance
+  `instFintypeOfFiniteIhomDimShiftDeflationDelta`, placed before both sections (the second section needs it too
+  now that Mathlib's `TateCohomology.δ` wants `Fintype`); `[DecidableEq G]` dropped from the section variables
+  (no declaration used it) and `omit [Finite G] in` on the three `ihomShiftUpSES_Xᵢ` rfl lemmas.
+  `range_layerNormTransitionHomology_le_normImage` is now a 3-line corollary of
+  `exists_layerNormTransitionHomology_normImage_factor` (moved above it), deleting a 60-line duplicate proof.
+
+  Lessons:
+  - Next time, when an `attribute [local instance] Fintype.ofFinite` sits inside a `section`, check whether later
+    sections compiled only because the retired CFT alias (`Foundations.tateδ`, `tateCohomology`) took `[Finite]`:
+    Mathlib's `TateCohomology.δ`/`tateCohomology` need `Fintype`, so the named local instance must go above *all*
+    sections (TechDebt.md Part II §21 rule-1 bullet gives the idiom, not the placement).
+  - Next time, watch for `congrArg CategoryTheory.ConcreteCategory.hom h` + `simpa [ModuleCat.hom_comp]`: when one
+    factor is a component of a Mathlib natural iso (`TateCohomology.isoGroupHomology`) typed at
+    `(groupHomology.functor _ _ n).obj X`, `hom_comp` cannot fire without `respectTransparency.types false`;
+    it is an upstream seam, annotate it rather than spending the budget.
+  - Next time, before rewriting with `groupHomology.map_congr` on an unfolded goal, state `hfg` with explicit
+    monoid homs: letting `hφψ` drive unification unfolds `≫` into a `Rep.ofHom` literal (rw fails) or times out
+    (`congrArg (_ ≫ ·) …` hit 200000 heartbeats).
+  - The `awk length` long-line scan counts bytes, not characters: use Python `len` (or the linter) for the
+    100-column rule on Unicode-heavy files.

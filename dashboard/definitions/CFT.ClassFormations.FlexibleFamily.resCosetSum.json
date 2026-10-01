@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.resCosetSum",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl lemma `resCosetSum_apply` (the defining sum); `range_resCosetSum` rewrites with it instead of `rw [resCosetSum]`, and `residualCoinvariantsKer_isClosed` gets continuity through `(continuous_finsetSum …).congr (resCosetSum_apply …).symm`",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache none --out .lake/seamsS.json CFT.ClassFormations.NegOneQuotResidualCompact: `range_resCosetSum`, `residualCoinvariantsKer_isClosed` needs_ours [resCosetSum] -> [] (remaining `Set.range`, convention)."
+  }
+ ],
+ "reason": "A function defined by a finite sum; its `_apply` lemma is the intended unfolding point (not tagged: not a wrapper).",
+ "task": "port-classformations-l13-2",
+ "date": "2026-10-06"
+}

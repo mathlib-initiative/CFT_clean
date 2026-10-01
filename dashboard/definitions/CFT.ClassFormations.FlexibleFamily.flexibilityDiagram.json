@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.flexibilityDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] flexibilityDiagram` after the definition in RestrictedDeflationTransition.lean (an already-landed module; header untouched)",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --cache none --out .lake/seamsF.json CFT.ClassFormations.NegOneFlexibilityLimit: before, `transition_eq_conj` (hidden) needed [layerTateNegOneSub, negOneSubTransition] and `flexibilityLimitNegOneIsoModel_inv_π` (declared) needed [flexibilityDiagramNegOneIso, flexibilityLimitπ, flexibilityDiagram, flexibilityLimit, negOneQuotDiagram]; after the tags `transition_eq_conj` passes at .implicit and `flexibilityLimitNegOneIsoModel_inv_π` builds without its marker with needs_ours = [] (OrderDual convention only). Full `lake build` green (RestrictedDeflationTransition's 15 dependents rebuilt)."
+  }
+ ],
+ "reason": "`Functor.mk` of the known layers `(tateCohomologyFunctor i).obj (F.residualRep U)` and the already-tagged transitions `F.transition` (laws are Props).",
+ "task": "port-classformations-l13-2",
+ "date": "2026-10-06"
+}

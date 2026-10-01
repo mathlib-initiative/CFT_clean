@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.negOneSubTransition",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] negOneSubTransition` after the definition",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --cache none --out .lake/seamsF.json CFT.ClassFormations.NegOneFlexibilityLimit: before, `transition_eq_conj` (hidden) needed [layerTateNegOneSub, negOneSubTransition] and `flexibilityLimitNegOneIsoModel_inv_π` (declared) needed [flexibilityDiagramNegOneIso, flexibilityLimitπ, flexibilityDiagram, flexibilityLimit, negOneQuotDiagram]; after the tags `transition_eq_conj` passes at .implicit and `flexibilityLimitNegOneIsoModel_inv_π` builds without its marker with needs_ours = [] (OrderDual convention only). Full `lake build` green (RestrictedDeflationTransition's 15 dependents rebuilt)."
+  }
+ ],
+ "reason": "Transparent wrapper: `ModuleCat.ofHom` of `Submodule.mapQ` of the known maps `restrictedCoeffNormKer` / `restrictedCoeffNormKer_augmentation_le`.",
+ "task": "port-classformations-l13-2",
+ "date": "2026-10-06"
+}

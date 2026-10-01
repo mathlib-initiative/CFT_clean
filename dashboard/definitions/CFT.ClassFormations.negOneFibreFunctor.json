@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.negOneFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] negOneFibreFunctor` in NegOneFibreSystem.lean",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --cache none --out .lake/seamsS.json CFT.ClassFormations.NegOneSurjective ...: `tateNegOneDiag_surjective` needs_ours before = [negOneFibreObj, negOneFibreFunctor, negOneTargetComp, negOneFibreSet], after the three tags (+ `rw [mem_negOneFibreSet]`, the existing negOneFibreSet api-lemma) needs_ours = [] (remaining set Mathlib convention only: OrderDual, Functor.sections, Set.Nonempty). Full `lake build` green."
+  }
+ ],
+ "reason": "`Functor.mk` of the known object map `negOneFibreObj` and the known morphism map (`normKerTransition` restricted to the fibres); the functoriality proofs are Props. Same pattern as the tagged `ShortComplex.mk` of known maps.",
+ "task": "port-classformations-l13-2",
+ "date": "2026-10-06"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l13-2
 title: "Port 6 ClassFormations module(s), import level 13, slab 7: LayerTateCompact, NegOneFlexibilityLimit, NegOneQuotResidualCompact, NegOneSurjective, NormImageHomologyCompact, RelBaseVCloser"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l05-1, port-classformations-l10-1, port-classformations-l12-1, port-classformations-l12-2, port-classformations-l12-4, port-profinitecohomology-l02-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,42 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 13).
+
+  Session 1 (2026-10-06): all 6 modules ported, green, gate-clean.
+  - Retired names repointed: `fixedRep A …` -> `Rep.quotientToInvariants A …` (map row `fixedRep`);
+    `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor` (map row of that spelling);
+    `CFT.ProfiniteCohomology.homology` -> `groupHomology` (map row). No map entries added.
+  - Mathlib deprecations: `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq`, `*.topologicalAddGroup*` ->
+    `*.isTopologicalAddGroup*`, `if_pos`/`if_neg` -> `ite_eq_left`/`ite_eq_right`; 89 `letI`/`haveI` in
+    proofs -> `let`/`have` (linter), `show` that changed the goal -> `change`; file-level
+    `attribute [local instance] Fintype.ofFinite` in NormImageHomologyCompact deleted (not needed);
+    two `omit [Finite (G ⧸ U.toSubgroup)] in` (unusedSectionVars).
+  - Tags (`attribute [implicit_reducible]`, headers untouched; verdicts in dashboard/definitions/):
+    NegOneFibreSystem: negOneTargetComp, negOneFibreObj, negOneFibreFunctor;
+    RestrictedDeflationTransition: flexibilityDiagram, flexibilityLimit, flexibilityLimitπ;
+    NegOneFlexibilityLimit: layerTateNegOneSub, negOneSubTransition, negOneQuotDiagram,
+    flexibilityDiagramNegOneIso. API lemma: `FlexibleFamily.resCosetSum_apply`. Cited verdicts:
+    layerNormLimit (api-lemma: `rw [layerNormLimit, mem_AddInvLim]`), negOneFibreSet (`mem_negOneFibreSet`).
+  - Result: 0 `ours` seams in the six modules (hidden or declared). Remaining declared markers are
+    upstream/convention, annotated: `finite_setOf_circle_pow_eq_one` (Circle), `normImageTermTopology_continuous_chain_d`,
+    and four OrderDual `.types` markers on NegOneFlexibilityLimit data declarations. Dropped markers:
+    RelBaseVCloser (1), NegOneFlexibilityLimit `flexibilityLimitNegOneIsoModel_inv_π`, NormImageHomologyCompact (3 dead,
+    incl. `useBackward`; term hashes of the two data declarations unchanged).
+  - Long proofs: `divisible_of_connected_compact_t2` (50) -> extracted `finite_setOf_circle_pow_eq_one`;
+    `tateNegOneDiag_surjective` (51) -> extracted `negOneFibreSection_mem_layerNormLimit`; the two
+    NormImageHomologyCompact proofs (73, 45) carry the three-questions comment; the cross-module generic lemma
+    they call for is task port-classformations-l13-2-1.
+
+  Lessons:
+  - Next time, destructure a subtype element (`obtain ⟨⟨y, hy⟩, h⟩ := …` then `dsimp only at h`) before
+    `rw [def, mem_AddInvLim] at hy`: rewriting the membership of `Y.2 : ↑Y ∈ S` fails with "Failed to rewrite
+    using equation theorems" because `S` also occurs in `Y`'s type.
+  - Next time, when a seam's load-bearing set is `limit`/`limit.π`/`Functor.mk` wrappers of an already-landed
+    module (`flexibilityLimit`, `flexibilityLimitπ`, `flexibilityDiagram`), just tag them there: rebuilding the
+    15 dependents of RestrictedDeflationTransition took < 1 min (`lake build CFT.ClassFormations.NegOneFlexibilityLimit`, 44 s)
+    and also let the consumer drop its marker.
+  - Watch for `seamcheck.py --assume`: a what-if with the three NegOneFibreSystem definitions still reported them
+    in `needs_ours`; the real tag cleared them. Trust only a rebuilt-and-rechecked tag.
+  - Next time, test a BUMP-era marker on a data declaration by hashing `c.value?` with and without it
+    (`lake env lean` on two copies + an `#eval` over `env.find?`): three dead markers in NormImageHomologyCompact
+    went this way in two compiles.

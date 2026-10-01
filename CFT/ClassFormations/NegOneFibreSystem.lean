@@ -115,6 +115,10 @@ def negOneTargetComp (z : tateNegOneLimit A) (U : OpenNormalSubgroup G) :
     layerTateNegOne A U :=
   z.val (OrderDual.toDual U)
 
+-- A transparent wrapper (the `U`-component projection of `z`): tagged so the fibre-system
+-- consumers (`tateNegOneDiag_surjective`) read `z_U` without a default-transparency unfolding.
+attribute [implicit_reducible] negOneTargetComp
+
 /-- **Coherence of the target family `z`**: `N_{U/V}` (as the Tate transition
 `tateNegOneTransition`) carries `z_V` to `z_U` for `V ≤ U`, read off the
 inverse-limit membership `z ∈ tateNegOneLimit A`. -/
@@ -254,6 +258,10 @@ noncomputable def negOneFibreObj (hlc : IsLevelCompact A) (z : tateNegOneLimit A
   letI : TopologicalSpace (normKer A U) := negOneKerTopology hlc U
   TopCat.of ↥(negOneFibreSet z U)
 
+-- A transparent wrapper (`TopCat.of` of the fibre subtype with the induced topology): tagged so
+-- elements of the fibre object are seen as elements of `negOneFibreSet z U` at `.implicit`.
+attribute [implicit_reducible] negOneFibreObj
+
 /-- The **fibre functor** `F : OpenNormalSubgroup G ⥤ TopCat`, sending
 `U ↦ ↥(negOneFibreSet z U)` (with the norm-kernel subspace topology) and a
 morphism `V ⟶ U` (`V ≤ U`) to the norm transition `normKerTransition N_{U/V}`
@@ -303,6 +311,11 @@ noncomputable def negOneFibreFunctor (hlc : IsLevelCompact A) (z : tateNegOneLim
     exact Subtype.ext (Subtype.ext
       (layerNormTransition_comp (leOfHom f) (leOfHom g)
         (y.1 : Rep.quotientToInvariants A V₁.toSubgroup)).symm)
+
+-- `Functor.mk` of the known object map `negOneFibreObj` and the known morphism map
+-- (`normKerTransition` restricted to fibres): tagged so a section of the fibre system is read
+-- componentwise (`tateNegOneDiag_surjective`) without unfolding the functor at default.
+attribute [implicit_reducible] negOneFibreFunctor
 
 /-! ## Per-object König inputs -/
 

@@ -100,9 +100,6 @@ theorem exactNegOneFibreMap_mem {j : A ⟶ A''} {c : negOneLimit A''}
 
 /-! ## The exact source fibre set is closed (hence compact) -/
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Closedness (hence compactness) of the exact degree-`(-1)` source fibre.**
 Strictly easier than the Tate version: the fibre is the preimage of the CLOSED
 SINGLETON `{c_V}` (the target layer `(A'')^V` is Hausdorff, `flexFactorTopology`,
@@ -128,8 +125,8 @@ theorem exactNegOneFibreSet_isClosed (hlcA : IsLevelCompact A) (hlcA'' : IsLevel
           (fixedRepMap A A'' j V.toSubgroup).hom (y : Rep.quotientToInvariants A V.toSubgroup))
         ⁻¹' {cV} := by
     ext y
-    simp only [exactNegOneFibreSet, Set.mem_ofPred_eq, Set.mem_preimage,
-      Set.mem_singleton_iff, hcV]
+    simp only [exactNegOneFibreSet, Set.mem_ofPred_eq, Set.mem_preimage, hcV]
+    exact Iff.rfl
   rw [hset]
   have hcont : @Continuous _ _ tK tA''V
       (fun y : normKer A V =>
@@ -236,9 +233,6 @@ the fibre compactness still comes entirely from `negOneKer_compactSpace hlcA` (t
 middle).  The original `hlcA''`-based lemmas are recovered by feeding
 `WeakLevelT2ContMap.of_isLevelCompact hj`. -/
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Closedness of the exact source fibre from a weak image datum.**  Identical
 to `exactNegOneFibreSet_isClosed` except the target-layer Hausdorff topology and
 the continuity of `y ↦ fixedRepMap j (y)` come from the weak image datum `wd`
@@ -260,8 +254,8 @@ theorem exactNegOneFibreSet_isClosed_weakImage (hlcA : IsLevelCompact A)
           (fixedRepMap A A'' j V.toSubgroup).hom (y : Rep.quotientToInvariants A V.toSubgroup))
         ⁻¹' {cV} := by
     ext y
-    simp only [exactNegOneFibreSet, Set.mem_ofPred_eq, Set.mem_preimage,
-      Set.mem_singleton_iff, hcV]
+    simp only [exactNegOneFibreSet, Set.mem_ofPred_eq, Set.mem_preimage, hcV]
+    exact Iff.rfl
   rw [hset]
   have hcont : @Continuous _ _ tK tA''V
       (fun y : normKer A V =>

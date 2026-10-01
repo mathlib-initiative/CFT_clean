@@ -181,9 +181,6 @@ theorem residualTateNormToInvariants_coe (U : OpenNormalSubgroup G) (y : (F.resi
       = Representation.norm (F.residualRep U).ρ y :=
   rfl
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Well-definedness of the degree-`0` modified deflation.**  Faithful analogue
 of `FlexibleFamily.residualNormSubmodule_le_comap`. -/
 -- blueprint.tex cf:tate-les-lc (degree-0 modified deflation)

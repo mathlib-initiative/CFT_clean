@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.cup00",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`cupH_zero_zero`, `cupH_graded_comm_zero_zero`: rewrite with the existing rfl-API lemma `cup00_apply_coe` via `rw` instead of `simp only` (simp applies rfl lemmas as definitional casts, which re-introduces the unfolding into the proof term)",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.Cohomology -> hidden_needs_ours 0 (was 4: cupH_π_π, cupH_zero_zero, cupH_graded_comm_zero_zero, cupH_delta_both)"
+  }
+ ],
+ "reason": "`LinearMap.mk₂` with proof obligations, not a transparent wrapper; its `_apply_coe` lemma is the intended unfolding point and consumers now go through it.",
+ "task": "port-cup-l20-1",
+ "date": "2026-10-01"
+}

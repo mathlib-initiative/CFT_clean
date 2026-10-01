@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.bilinearQuotient",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`cupH_π_π`: replace `simp only [..., bilinearQuotient_mk_mk, key]` by an explicit `rw` chain through the existing rfl-API lemma `bilinearQuotient_mk_mk`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.Cohomology -> hidden_needs_ours 0 (was 4: cupH_π_π, cupH_zero_zero, cupH_graded_comm_zero_zero, cupH_delta_both)"
+  }
+ ],
+ "reason": "`Submodule.liftQ` of a bundled map, not a transparent wrapper; `bilinearQuotient_mk_mk` is the API consumers use.",
+ "task": "port-cup-l20-1",
+ "date": "2026-10-01"
+}

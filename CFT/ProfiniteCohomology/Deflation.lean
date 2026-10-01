@@ -6700,7 +6700,7 @@ omit [Finite G] in
 `[c]` of a norm-kernel element `c ∈ {}_{N_G}A` to its coinvariants class
 `[c] ∈ A_G`. Proof: the concrete cycle transport reconciling the two degree-`(-1)`
 presentations, discharged by `tateNegOneToH0_moduleCatHomologyClass`. -/
-private lemma modHomIso_tateNegOneToH0_H0Iso_mk (A : Rep k G) [Finite G]
+lemma modHomIso_tateNegOneToH0_H0Iso_mk (A : Rep k G) [Finite G]
     (c : normKer A) :
     (groupHomology.H0Iso A).hom.hom
         ((tateNegOneToH0 A).hom

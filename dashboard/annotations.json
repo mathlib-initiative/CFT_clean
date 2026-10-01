@@ -5855,15 +5855,5 @@
    "HomologicalComplex.iCycles"
   ],
   "note": "Homology-model bookkeeping between `ShortComplex.moduleCatHomologyIso`/`moduleCatLeftHomologyData` and `HomologicalComplex.homologyπ`/`iCycles` (rewrites through `ShortComplex.moduleCatCyclesIso_inv_iCycles` and the restriction isos). After tagging `tateNegTermHom`/`tateNegTermInv` (and the extracted `tateNegCyclesHom`/`tateNegCyclesInv`) `implicit_reducible` (task port-classformations-l09-1) the load-bearing set is Mathlib-only; removing the marker breaks the `rw`s (`Did not find an occurrence of the pattern`, measured)."
- },
- "CFT.ClassFormations.TateLESBoundaryZeroSnakeDeflationKerMap::backward.isDefEq.respectTransparency.types=false::modHomIso_tateNegOneToH0_H0Iso_mk_res": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
-   "tateComplexConnectData",
-   "CochainComplex.ConnectData.cochainComplex",
-   "LinearEquiv.toModuleIso"
-  ],
-  "note": "Byte-identical copy of the file-private `modHomIso_tateNegOneToH0_H0Iso_mk` of CFT.ProfiniteCohomology.Deflation (follow-up task port-classformations-l09-1-1 de-duplicates it). The cycle transport rewrites across Mathlib's def-wrapped carriers (`(normShortComplex A).X₂` vs `A.V`, `((tateComplex A).sc' …).X₂` vs `(inhomogeneousChains A).X 0`); load-bearing set Mathlib-only; without the `.types` marker the `rw`s fail (measured, port-classformations-l09-1)."
  }
 }

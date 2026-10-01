@@ -390,12 +390,12 @@ lemma diagonalφ_chain_pos_faceSum (P Q : ℕ) {M : ℕ} (c : Fin M → H)
 same branch, so this range is self-contained.
 
 blueprint.tex `cup:tate` (proof, positive degree formula). -/
--- Long proof (123 lines), PORT_STANDARD rule 7.
+-- Long proof (115 lines, was 123), PORT_STANDARD rule 7.
 -- * Is the length necessary? Necessary: three `phiNonneg` occurrences are reduced to the ℕ-cast
 --   frame, then the four component lemmas fire.
 -- * A general lemma to extract, or a construction to fix? Extraction: the AW identity itself is
 --   `diagonalφ_chain_pos_faceSum`; the remaining length is the ℤ→ℕ degree normalization plus the
---   shared `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1).
+--   shared `termIso`-basis-single ext preamble (`termIso_inv_single_hom_ext`).
 -- * Suboptimal or circular? Strategy as blueprint; not circular.
 theorem diagonalφ_chain_pos (p q : ℤ) (hp : 0 ≤ p) (hq : 0 ≤ q) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
@@ -1863,12 +1863,12 @@ theorem diagonalφ_chain_plusMinus_AW_match (P : ℕ)
 
 -- blueprint.tex `cup:tate` (mixed degree formula, boundary `q = -1`).
 -- branch extracted from `diagonalφ_chain_plusMinus` (rule 7).
--- Long proof (143 lines), PORT_STANDARD rule 7.
+-- Long proof (135 lines, was 143), PORT_STANDARD rule 7.
 -- * Is the length necessary? Branch of `diagonalφ_chain_plusMinus` (extracted for
 --   rule 7). Necessary: three `reindexDiag`-form bridges, then the `eqToHom` strip into the ℕ
 --   frame of `diagonalφ_chain_plusMinus_AW_match`.
 -- * A general lemma to extract, or a construction to fix? General lemma: the shared
---   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1); the strip itself is
+--   `termIso`-basis-single ext preamble (`termIso_inv_single_hom_ext`); the strip itself is
 --   `eqToHom_tensor_termIso_inv_single`.
 -- * Suboptimal or circular? Not circular.
 private theorem diagonalφ_chain_plusMinus_boundary (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
@@ -2017,12 +2017,12 @@ private theorem diagonalφ_chain_plusMinus_boundary (p q : ℤ) (hp : 0 ≤ p) (
 
 -- blueprint.tex `cup:tate` (mixed degree formula, interior `q ≤ -2`).
 -- branch extracted from `diagonalφ_chain_plusMinus` (rule 7).
--- Long proof (178 lines), PORT_STANDARD rule 7.
+-- Long proof (172 lines, was 178), PORT_STANDARD rule 7.
 -- * Is the length necessary? Branch of `diagonalφ_chain_plusMinus` (extracted for
 --   rule 7). Necessary: codomain-iso cancellation keeps the `+`/`•` canonical (avoids an instance
 --   diamond, see the step comment), then three explicit families are matched.
 -- * A general lemma to extract, or a construction to fix? General lemma: the shared
---   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1). The PERF-marked
+--   `termIso`-basis-single ext preamble (`termIso_inv_single_hom_ext`). The PERF-marked
 --   `congrArg`/`congr_arg₂` steps are deliberate (whnf timeouts with `congr 1`).
 -- * Suboptimal or circular? Not circular; strategy as blueprint.
 private theorem diagonalφ_chain_plusMinus_interior (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
@@ -3229,10 +3229,10 @@ lemma diagonalφ_chain_posNeg_term2_bridge (R A B : ℕ)
 
 -- blueprint.tex `cup:tate` (case A: p=0 boundary); performance-extracted branch of
 -- `diagonalφ_chain_posNeg` (hygiene-heartbeats-6-2).
--- Long proof (94 lines), PORT_STANDARD rule 7.
+-- Long proof (86 lines, was 94), PORT_STANDARD rule 7.
 -- * Is the length necessary? Necessary: basis reduction plus two transport legs for case A.
 -- * A general lemma to extract, or a construction to fix? General lemma: the shared
---   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1).
+--   `termIso`-basis-single ext preamble (`termIso_inv_single_hom_ext`).
 -- * Suboptimal or circular? Not circular.
 private theorem diagonalφ_chain_posNeg_caseA (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
     (hs : p + q < 0) (hc : p + q = -1) (hb : q = -1) :
@@ -3331,10 +3331,10 @@ private theorem diagonalφ_chain_posNeg_caseA (p q : ℤ) (hp : 0 ≤ p) (hq : q
 
 -- blueprint.tex `cup:tate` (case B: p+q=-1 interior q≤-2); performance-extracted branch of
 -- `diagonalφ_chain_posNeg` (hygiene-heartbeats-6-2).
--- Long proof (85 lines), PORT_STANDARD rule 7.
+-- Long proof (77 lines, was 85), PORT_STANDARD rule 7.
 -- * Is the length necessary? Necessary: basis reduction then `diagonalφ_chain_posNeg_AW_match`.
 -- * A general lemma to extract, or a construction to fix? General lemma: the shared
---   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1).
+--   `termIso`-basis-single ext preamble (`termIso_inv_single_hom_ext`).
 -- * Suboptimal or circular? Not circular.
 private theorem diagonalφ_chain_posNeg_caseB (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
     (hs : p + q < 0) (hc : p + q = -1) (hb : q ≠ -1) :
@@ -3440,12 +3440,12 @@ private lemma neg_one_pow_smul_eq_negOnePow_zsmul (m : ℕ) {M : Type u} [AddCom
 
 -- blueprint.tex `cup:tate` (case D: interior p+q≤-2, q≤-2); performance-extracted branch of
 -- `diagonalφ_chain_posNeg` (hygiene-heartbeats-6-2).
--- Long proof (180 lines), PORT_STANDARD rule 7.
+-- Long proof (172 lines, was 180), PORT_STANDARD rule 7.
 -- * Is the length necessary? Necessary: basis reduction, three case-D bridges, then the reindexed
 --   `diagonalAW_finsupp_identity`.
 -- * A general lemma to extract, or a construction to fix? Extraction done:
 --   `eqToHom_termIso_inv_single_coeff'`, `neg_one_pow_smul_eq_negOnePow_zsmul` lifted; the shared
---   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1) remains.
+--   `termIso`-basis-single ext preamble (`termIso_inv_single_hom_ext`) remains.
 -- * Suboptimal or circular? Not circular.
 private theorem diagonalφ_chain_posNeg_caseD (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
     (hs : p + q < 0) (hc : p + q ≠ -1) (hb : q ≠ -1) :
@@ -5036,12 +5036,12 @@ lemma diagonalφ_chain_minusPlus_lhs_match (P n : ℕ) (hP : P = n)
 `phiMinusPlus` branch of `diagonalφ`).
 
 blueprint.tex `cup:tate` (proof, mixed degree formula). -/
--- Long proof (105 lines), PORT_STANDARD rule 7.
+-- Long proof (89 lines, was 105), PORT_STANDARD rule 7.
 -- * Is the length necessary? Necessary: case split `p = -1` / `p ≤ -2`, each with a basis
 --   reduction and transport strip.
 -- * A general lemma to extract, or a construction to fix? General lemma: the shared
---   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1); the AW content is already in
---   `diagonalφ_chain_minusPlus_AW_match` and the `interior_*` lemmas.
+--   `termIso`-basis-single ext preamble (`termIso_inv_single_hom_ext`); the AW content is
+--   already in `diagonalφ_chain_minusPlus_AW_match` and the `interior_*` lemmas.
 -- * Suboptimal or circular? Not circular.
 theorem diagonalφ_chain_minusPlus (p q : ℤ) (hp : p ≤ -1) (hq : 0 ≤ q)
     (hs : 0 ≤ p + q) :
@@ -6865,11 +6865,11 @@ seam-norm helper `diagonalφ_negPos_seam_lhs_single` against the two neighbour
 `cup-12-1-2-6-2-5-2`.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, negPos seam boundary). -/
--- Long proof (139 lines), PORT_STANDARD rule 7.
+-- Long proof (131 lines, was 139), PORT_STANDARD rule 7.
 -- * Is the length necessary? Necessary: basis reduction, seam LHS collapse
 --   (`diagonalφ_negPos_seam_lhs_single`), two RHS legs.
 -- * A general lemma to extract, or a construction to fix? General lemma: the shared
---   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1).
+--   `termIso`-basis-single ext preamble (`termIso_inv_single_hom_ext`).
 -- * Suboptimal or circular? Not circular.
 theorem diagonalφ_negPos_seam_matching (p q : ℤ) (hp : p ≤ -2) (hq : 0 ≤ q)
     (hb : p + q = -1) [NeZero (-(p + q)).toNat] :
@@ -7339,12 +7339,12 @@ private lemma negPos_interior_sigmaLast_insertNth (p q : ℤ) (hs : p + q < 0)
 
 -- blueprint.tex `cup:tate` (interior `p + q ≤ -2` branch of `diagonalφ_chain_negPos`;
 -- extracted to keep the parent proof short).
--- Long proof (176 lines), PORT_STANDARD rule 7.
+-- Long proof (168 lines, was 176), PORT_STANDARD rule 7.
 -- * Is the length necessary? Already extracted from `diagonalφ_chain_negPos`. Necessary: basis
 --   reduction, two leg expansions, leading-slice peel matched with
 --   `negPos_AW_lhs_term2_leading_match`.
 -- * A general lemma to extract, or a construction to fix? General lemma: the shared
---   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1).
+--   `termIso`-basis-single ext preamble (`termIso_inv_single_hom_ext`).
 -- * Suboptimal or circular? Not circular.
 private theorem diagonalφ_chain_negPos_interior (p q : ℤ) (hp : p ≤ -1) (hq : 0 ≤ q)
     (hs : p + q < 0) (hb : ¬p + q = -1) :

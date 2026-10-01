@@ -92,8 +92,7 @@ theorem flexTateZeroTargetComp_coherent (z : F.flexTateZeroLimit)
     {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     (F.tateZeroSubTransition h).hom (F.flexTateZeroTargetComp z V)
       = F.flexTateZeroTargetComp z U := by
-  have hh : OrderDual.toDual U ≤ OrderDual.toDual V := OrderDual.toDual_le_toDual.mpr h
-  exact z.2 hh
+  exact (F.mem_flexTateZeroLimit.mp z.2) (OrderDual.toDual_le_toDual.mpr h)
 
 /-- **The transition on quotient classes**: `tateZeroSubTransition h` sends the
 class of `y` to the class of `residualInvariantsTransition h y` (it is
@@ -116,6 +115,13 @@ def flexTateZeroFibreSet (z : F.flexTateZeroLimit) (U : OpenNormalSubgroup G) :
     Set (F.residualRep U).ρ.invariants :=
   {y | Submodule.Quotient.mk y = F.flexTateZeroTargetComp z U}
 
+/-- Membership in the fibre set (the unfolding point of `flexTateZeroFibreSet`). -/
+theorem mem_flexTateZeroFibreSet {z : F.flexTateZeroLimit} {U : OpenNormalSubgroup G}
+    {y : (F.residualRep U).ρ.invariants} :
+    y ∈ F.flexTateZeroFibreSet z U ↔
+      (Submodule.Quotient.mk y : F.layerTateZeroSub U) = F.flexTateZeroTargetComp z U :=
+  Iff.rfl
+
 /-- The fibre is **nonempty**: the residual quotient map
 `mk : (A(U))^{G/U} → layerTateZeroSub U` is surjective, so some `y₀ ↦ z_U`. -/
 -- blueprint.tex cf:universal-norms-lc (fibre nonempty, degree-0 residual-sub)
@@ -123,7 +129,7 @@ theorem flexTateZeroFibreSet_nonempty (z : F.flexTateZeroLimit)
     (U : OpenNormalSubgroup G) :
     (F.flexTateZeroFibreSet z U).Nonempty := by
   obtain ⟨y₀, hy₀⟩ := Submodule.Quotient.mk_surjective _ (F.flexTateZeroTargetComp z U)
-  exact ⟨y₀, hy₀⟩
+  exact ⟨y₀, (F.mem_flexTateZeroFibreSet).mpr hy₀⟩
 
 /-- The fibre is **closed** in the residual invariants: fixing a representative
 `y₀`, the fibre is the coset `y₀ + normSubmodule (F.residualRep U)`, i.e. the
@@ -147,7 +153,7 @@ theorem flexTateZeroFibreSet_isClosed
       = (fun y : (F.residualRep U).ρ.invariants => y - y₀) ⁻¹'
         (SetLike.coe (normSubmodule (F.residualRep U))) := by
     ext y
-    simp only [flexTateZeroFibreSet, Set.mem_ofPred_eq, Set.mem_preimage, SetLike.mem_coe]
+    rw [mem_flexTateZeroFibreSet, Set.mem_preimage, SetLike.mem_coe]
     rw [← hy₀, Submodule.Quotient.eq]
   rw [hset]
   exact (residualNormSubmodule_isClosed hlc F U hcl).preimage hcont
@@ -162,7 +168,7 @@ Residual-sub degree-`0` analogue of `negOneFibreMap_mem`. -/
 theorem flexTateZeroFibreMap_mem {z : F.flexTateZeroLimit} {V U : OpenNormalSubgroup G}
     (h : V ≤ U) {y : (F.residualRep V).ρ.invariants} (hy : y ∈ F.flexTateZeroFibreSet z V) :
     F.residualInvariantsTransition h y ∈ F.flexTateZeroFibreSet z U := by
-  simp only [flexTateZeroFibreSet, Set.mem_ofPred_eq] at hy ⊢
+  rw [mem_flexTateZeroFibreSet] at hy ⊢
   rw [← F.tateZeroSubTransition_mk h, hy, F.flexTateZeroTargetComp_coherent z h]
 
 /-! ## The fibre functor -/

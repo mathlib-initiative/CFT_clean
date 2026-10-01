@@ -388,6 +388,12 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
    - Line-anchored `omit` regexes missed an `omit` on the `-/` line, one after a `--` comment,
      multi-line `omit` blocks and mixed lists (`omit [Finite G] hS in`). Parse binder lists
      instead.
+   - Byte-mode text tools fail silently on Lean's Unicode identifiers: `perl -pi 's/…tateδ\b/…/'`
+     matched nothing (byte-mode perl sees `δ` as two non-`\w` bytes, so `\b` is not where the word
+     ends), and `awk length` counted bytes, flagging ~40 lines with `≫`/`ℤ` that the 100-char linter
+     accepts. Rename with `sed` in a UTF-8 locale or `perl -CSD -Mutf8` (`-CSD` alone still matches
+     bytes), and measure width with `python3 … len(l) > 100` (`port-classformations-l05-1`,
+     `port-duality-l07-1`).
 
    When fix rounds overlap, packet line numbers are stale: check `git diff` before applying,
    and never re-apply a fix an earlier round made.
@@ -1209,6 +1215,9 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   …⟩`. Two flags came free (`port-slab-02-fix-3-1-1`). A Prop-valued predicate `def` (`∃`/`∀` body)
   takes the same cure: an `Iff.rfl` `_iff` lemma used via `.mp`/`.mpr`, or `rw [Def] at h ⊢` before
   `obtain`/`refine ⟨…⟩` (slab 4, `port-triviality-l06-1`, `port-profinitecup-l07-1`).
+- **An `ours` seam under a binder, where `rw` cannot reach and `simp only [foo_coe_apply]` reports the rfl lemma
+  "unused"** (`Continuous fun a ↦ ↑(f a) τ`): close with `(…).congr fun w => (foo_coe_apply …).symm`. It removes
+  the definition from seamcheck's `needs` with no `change` and no defeq ladder (`port-duality-l06-1`).
 - **Build maps from Mathlib's data, and test `rfl` before redefining anything.**
   - A component built from Mathlib's own functor data can match Mathlib's spelling at the
     boundary. `linYonedaMap f` built from `f i := ((linearYoneda k C).map f).app (op (X.X i))`
@@ -1317,6 +1326,11 @@ instead of an option. Tracked as debt: 170 sites in 47 files.
   `rw` matches (three sites, `port-profinitecohomology-l03-3`). Tag first, sweep second: the
   `phi*`/`mixed*Iso` tags alone turned two BUMP-era `erw` into `rw`, and `sweep_erw.py run` after
   the tags demoted 13 of 23 in `Cup.DiagonalComposite` (`port-cup-l05-1`, `-l07-1`).
+- **When `rw` fails where `erw` works, the mismatch was baked in earlier, in a term you wrote.** Look
+  for an under-ascribed proof argument (`le_rfl` elaborated at `subgroupOf ≤ subgroupOf` where
+  `≤ comap` was expected: ascribe it with `show`), a `𝟙 _` in a `have` (write
+  `𝟙 (modifiedHomologyZero B)`), or a codomain typed at the `c.pt` of a local `Cocone.mk` def (tag
+  it). Each cured an `erw` (`port-profinitecohomology-l05-2`, `-l07-3`).
 - **Failure mode**: on deeply nested reshape objects `erw`'s `whnf` can **diverge**
   (measured: >250s at 4M heartbeats in the `ShapiroResidual` CRUX2 assembly). The structural
   alternative used there was a proof-internal
@@ -1517,6 +1531,10 @@ trying proof variants; missing it cost several rounds of `simp`/`reassoc_of%` at
   `rw [comp_id]`/`simpa`; compose explicitly (`comm.trans (Category.comp_id _).symm`). For
   `𝟙 ≫ 𝟙 = 𝟙`, add `Category.comp_id, Category.id_comp` and close `𝟙 X = 𝟙 Y` with `rfl`.
   `rw` cannot see the `𝟙` inside a constant functor's `map`; run `dsimp only` first.
+- **Inside `namespace CFT…` with `open CategoryTheory`, a bare `Functor.map_id` resolves to Mathlib's
+  root `Functor.map_id` (`Control/Functor.lean`, `(id <$> ·) = id`).** The error lands on the
+  rewrite ("did not find … fun x => id <$> x"; `simp only` "made no progress"), not on the name;
+  spell `CategoryTheory.Functor.map_id` (`port-profinitecohomology-l07-2`).
 - **Element chases.** Prove one composition-level form of each commuting square and zero
   composite (`comm_hom_comp`, one `funext` each), then do the algebra with
   `map_comp_sub`/`map_comp_add`/`map_comp_neg`. Pointwise-descent steps went from 14 to 0.
@@ -1549,6 +1567,10 @@ trying proof variants; missing it cost several rounds of `simp`/`reassoc_of%` at
   uniqueness, not a sections functor (`port-duality-l07-1`); transport limits by `preservesLimitIso
   … ≪≫ HasLimit.isoOfNatIso … ≪≫ (preservesLimitIso …).symm` (`port-duality-l07-1`); extract a
   repeated `eqToHom`-bridged square generic in `h : R = …` (`port-profinitecohomology-l07-2`).
+- **Before porting a hand-rolled construction, grep the landed dependency for the extracted form.**
+  `layerNormTransition_coe_sum` replaced two 9-line norm-expansion `have`s (`port-profinitecup-l07-1`); an
+  existing `isColimit_forget_finiteLayerCocone` beat rebuilding the colimit with `TopModuleCat.ofCocone`,
+  which has no `ι_app` lemma, so every elementwise step through it is a seam (`port-profinitecohomology-l05-1`).
 - **Transport shapes (slab 5, the largest shrinks).** Along `eqToHom` degree frames, work on
   elements: one `eqToHom`-on-basis-single lemma with the object equality left free, plus the core
   formula at arbitrary degrees with `ha : a = …` hypotheses (179 → 15 lines, `port-cup-l08-1-1`).
@@ -1799,6 +1821,12 @@ a ℤ-module".
   `hV2` and matches the API. Never scope such a priority locally: `attribute [local instance 1100]
   Rep.hV2 in` on one declaration changes its statement's instance, and a caller in another file
   fails with `failed to synthesize Module.Finite ℤ ↑B`.
+- **Port-source at `k = ℤ` (BUMP A.1 sites).** Delete its `attribute [local instance N] Rep.hV2`
+  lines first: dead since §C17 except a few `Module ℤ` pins on `quotientToInvariants` carriers
+  (`port-profinitecup-l07-1`). When golfing, do not lift a `have` over `Representation.norm ρ w` or
+  `.hom.toLinearMap z` into a top-level lemma (it elaborates at `toIntModule`): state it at the
+  `.hom y` level (`port-duality-l07-1`). A `LinearEquiv` between `Rep` carriers is not
+  `LinearEquiv.ofEq`: `Submodule.module` vs `hV2` makes it ill-typed (`port-classformations-l07-1`).
 
 **Explicit bases instead of the PID route.** Over ℤ, freeness of `I_G = ker ε` and `J_G = coker N`
 came from "a submodule of a free module over a PID is free", plus Noetherian finiteness and a
@@ -2275,6 +2303,9 @@ textual substitution**, then compares signatures.
   in `have`s. At concrete coefficients `map_congr`/`cochainsMap_comp` time out: state the square over
   variables (`map_comp_map_congr`) and pass the group homs explicitly. Write
   `(ContinuousCohomology.functor k _ n).map e.hom`, not `map (ContinuousMonoidHom.id _) e.hom`.
+- **Pin a stray universe per declaration, not in the section.** When `checkUnivs` reports a `def` elaborating
+  at `max u_1 u_2`, write `omit A in variable (A : Rep.{u} ℤ G) in` above that `def`; re-typing the section
+  variable to `Rep.{u}` broke every later declaration that needs `Rep.{0}` (`port-profinitecohomology-l06-2`).
 - **An existing file's spec is the merge base** (§F30). Disclose `omit [inst] in` lines (forced
   by the zero-warning rule) in the PR report: `sigdiff` cannot see them.
 - **Replacing `attribute [local instance] Fintype.ofFinite` (rule 1).** Prefer a `[Fintype G]`
@@ -4126,6 +4157,10 @@ sits in a dependent position.
   rely on it.
 - **CI** (`.github/workflows/ci.yml`).
   - No docgen job: it is slow, by Edison's choice.
+  - The hosted runner keeps ~14 GB free; the 2 GB lake cache, Mathlib's 7.2 GB of oleans and this repository's
+    build output outgrew it on 2026-10-01 (PR #23: "No space left on device" at job 4102/4141). A "Free disk
+    space" step now deletes the preinstalled toolchains we never use (+30 GB, ~40 s) and a "Disk usage" step
+    prints the margin after the build (33 GB at slab 5). **Watch** that number: it shrinks ~1 GB per 80 modules.
   - `--wfail` stayed off while the tree carried deliberate `sorry` warnings; since 2026-10-01 it
     carries none (§C24), so it can be switched on — Edison's call.
   - An `if: always()` step compares `lean-toolchain` with
@@ -4800,6 +4835,20 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   sweep), §12 (`omit` script trap), §13 (port shrinks), §20 (irreducible test, equation lemmas,
   cost), §21 (reshape triggers, `TopRep` limits, `Fintype.ofFinite`, unused binders). Sources: the
   `Lessons:` blocks of the 23 chunks and `port-profinitecohomology-l05-2-1`, `-l06-2-1`.
+- **What cutting the slab-4 PR taught (PR #24, 2026-10-01; operator).** *A slab PR is not the slab.* Only 11
+  of the 76 slab-4 modules were new to `main` in PR #24 (6 added, 5 edited); 70 had shipped in PRs #22–#23
+  because their chunks landed before those cuts, while 26 slab-5 and 4 slab-6 modules rode along, each through
+  its own contribution gate but before its slab's finalize. Three slab-4 modules were edited by later chunks
+  after the finalize's measurement (`DoubleCosetIndex`, `TateLESDefs`, `RestrictionLimit`). So the PR itself is
+  now checked as a unit: `prcheck.sh <head> <main>` measures every Lean file of the PR diff at the head with the
+  corrected checker (`--cache none`, 24 jobs, ~15 min for 47 files: 434 theorems, hidden `ours` 0, declared 0
+  against `main` and against `port/cft`) and refuses to push on a rules 2–4 failure; it is a standing step of
+  `cut-stable-pr.sh`. Its blind spot is the gate's: the 9 uncaptured rows with `ours` constants in two early
+  slab-5 modules were judged only by slab 5's finalize, which found one real seam behind them (§F34) — a PR
+  that carries early chunks carries that risk until their finalize runs. **Next time**, read the `prcheck`
+  uncaptured list before merging a PR, and let the next finalize close before merging if it names `ours`
+  constants in modules of that PR. The Lean-identical graft of regenerated dashboard files stays the only
+  change a PR head gets; copying the branch's current `TechDebt.md` onto heads is retired (§F33).
 
 ### P5. Port slab 5 — 72 modules; one `ours` seam behind an uncaptured row, fixed by the finalize (2026-10-01)
 

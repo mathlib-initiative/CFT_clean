@@ -49,6 +49,7 @@ variable {k G : Type u} [CommRing k]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 variable (A : Rep.{u} k G)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The UN-norm denominator lands in the single-layer norm image** (`⊆`
 direction of `cf:universal-norms-lc`).  Since `\UN_V(A) ⊆ A^V`, the norm-of-
 universal-norms image `N_{G/V}\UN_V(A) = range (unLayerNorm A V)` is contained
@@ -65,6 +66,7 @@ theorem unLayerNorm_range_le_normImage_comap (V : OpenNormalSubgroup G) :
     LinearMap.mem_range_self _ _, ?_⟩
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The UN-norm denominator intersection equals the universal norms**
 (`cf:universal-norms-lc`).  Inside the full `G`-invariants `A^G = invariants A.ρ`,
 

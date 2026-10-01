@@ -20,9 +20,10 @@ For `A : Rep k G`, `V U : OpenNormalSubgroup G` with `V ≤ U`, set
 * `e := (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm : (G ⧸ U) ≃* ((G ⧸ V) ⧸ (U/V))`
   (a group isomorphism `H₁ ≃* H₂`, `H₁ = G ⧸ U`, `H₂ = (G ⧸ V) ⧸ (U/V)`);
 * `φ := infTransCoeffIso A V U hVU : Rep.res e.toMonoidHom B ≅ Rep.quotientToInvariants A U`,
-  where `B := Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)` is the intermediate
-  coefficient, `φ` the identity on underlying vectors of `A`;
-* `f := tateComplexIsoOfCompatiblePair e φ : tateComplex B ≅ tateComplex (Rep.quotientToInvariants A U)`
+  where `B := (A.quotientToInvariants V).quotientToInvariants (quotOfQuot V U)` is the
+  intermediate coefficient, `φ` the identity on underlying vectors of `A`;
+* `f := tateComplexIsoOfCompatiblePair e φ :
+    tateComplex B ≅ tateComplex (Rep.quotientToInvariants A U)`
   (`CFT/Foundations/TateGroupIso.lean:158`),
   `f = relabelTateIso e B ≪≫ (tateComplexFunctor k H₁).mapIso φ`.
 
@@ -56,10 +57,6 @@ These two facts (per direction) are the deliverables of the child tasks
 open CategoryTheory Representation CFT.Foundations
 
 namespace CFT.ClassFormations
--- Route P (p15-finite-refactor-8-3): Fintype hypothesis binders generalized to
--- [Finite _]; enumerations needed by definition bodies / Mathlib APIs are supplied
--- locally via Fintype.ofFinite (proof-irrelevance defeq, Route-P idiom).
-attribute [local instance] Fintype.ofFinite
 
 universe u
 
@@ -69,7 +66,8 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 variable (A : Rep k G) (V U : OpenNormalSubgroup G)
   (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
 
-/-- The group isomorphism `e = (QuotientGroup.quotientQuotientEquivQuotient V U).symm : (G ⧸ U) ≃* ((G ⧸ V) ⧸ (U/V))`
+/-- The group isomorphism
+`e = (QuotientGroup.quotientQuotientEquivQuotient V U).symm : (G ⧸ U) ≃* ((G ⧸ V) ⧸ (U/V))`
 input to the third-isomorphism transport chain iso. -/
 noncomputable abbrev transportEquiv :
     (G ⧸ U.toSubgroup) ≃*
@@ -85,7 +83,8 @@ noncomputable abbrev transportCoeffIso :
   infTransCoeffIso A V.toSubgroup U.toSubgroup hVU
 
 /-- The third-isomorphism transport chain iso
-`f = tateComplexIsoOfCompatiblePair e φ : tateComplex B ≅ tateComplex (Rep.quotientToInvariants A U)`. -/
+`f = tateComplexIsoOfCompatiblePair e φ :
+  tateComplex B ≅ tateComplex (Rep.quotientToInvariants A U)`. -/
 noncomputable abbrev transportTateIso :
     tateComplex ((A.quotientToInvariants V.toSubgroup).quotientToInvariants
         (quotOfQuot V.toSubgroup U.toSubgroup)) ≅
@@ -159,13 +158,13 @@ theorem tateTermTopo_continuous_map {M N : Rep k (G ⧸ U.toSubgroup)} (ψ : M �
     @Continuous _ _ (tateTermTopo U M τM i) (tateTermTopo U N τN i)
       ⇑((tateComplex.map ψ).f i).hom := by
   classical
-  letI : TopologicalSpace M.V := τM
-  letI : TopologicalSpace N.V := τN
-  letI : IsTopologicalAddGroup N.V := hN
+  let : TopologicalSpace M.V := τM
+  let : TopologicalSpace N.V := τN
+  let : IsTopologicalAddGroup N.V := hN
   match i with
   | (n : ℕ) =>
       -- Nonnegative degree: the term map is `fun c x => ψ.hom (c x)` (rfl).
-      show @Continuous ((Fin n → (G ⧸ U.toSubgroup)) → M.V)
+      change @Continuous ((Fin n → (G ⧸ U.toSubgroup)) → M.V)
           ((Fin n → (G ⧸ U.toSubgroup)) → N.V) Pi.topologicalSpace Pi.topologicalSpace
           (fun c => fun x => ψ.hom (c x))
       exact continuous_pi (fun x => hψ.comp (continuous_apply x))
@@ -181,13 +180,13 @@ theorem tateTermTopo_continuous_map {M N : Rep k (G ⧸ U.toSubgroup)} (ψ : M �
           ((Fin m → (G ⧸ U.toSubgroup)) → M.V) := Finsupp.addEquivFunOnFinite with hEM
       set eN : ((Fin m → (G ⧸ U.toSubgroup)) →₀ N.V) ≃+
           ((Fin m → (G ⧸ U.toSubgroup)) → N.V) := Finsupp.addEquivFunOnFinite with hEN
-      letI tDom : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ M.V) :=
+      let tDom : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ M.V) :=
         tateTermTopo U M τM (Int.negSucc m)
-      letI tCod : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ N.V) :=
+      let tCod : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ N.V) :=
         tateTermTopo U N τN (Int.negSucc m)
-      letI tDomX : TopologicalSpace ((tateComplex M).X (Int.negSucc m)) :=
+      let tDomX : TopologicalSpace ((tateComplex M).X (Int.negSucc m)) :=
         tateTermTopo U M τM (Int.negSucc m)
-      letI tCodX : TopologicalSpace ((tateComplex N).X (Int.negSucc m)) :=
+      let tCodX : TopologicalSpace ((tateComplex N).X (Int.negSucc m)) :=
         tateTermTopo U N τN (Int.negSucc m)
       have hDomEq : tateTermTopo U M τM (Int.negSucc m)
           = TopologicalSpace.induced eM (@Pi.topologicalSpace _ _ (fun _ => τM)) := rfl
@@ -206,7 +205,7 @@ theorem tateTermTopo_continuous_map {M N : Rep k (G ⧸ U.toSubgroup)} (ψ : M �
       have hcoord : (fun x : (Fin m → (G ⧸ U.toSubgroup)) →₀ M.V =>
             (eN (Finsupp.mapRange.linearMap L x)) t) = fun x => L (x t) := by
         funext x
-        show (Finsupp.mapRange.linearMap L x) t = _
+        change (Finsupp.mapRange.linearMap L x) t = _
         rw [Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_apply]
       exact (hψ.comp hDomEval).congr (fun x => (congrFun hcoord x).symm)
 
@@ -227,6 +226,7 @@ domain of `tateComplex.map φ.hom`), with coefficient factor
         (quotOfQuot V.toSubgroup U.toSubgroup)))
     (interCoeffTopology A V U hlc) j
 
+omit [CompactSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **Coefficient-layer continuity, forward direction.** The underlying linear map
 of `φ.hom = (infTransCoeffIso A V U hVU).hom` — `infTransCoeffLinearEquiv`, the
 identity on underlying vectors of `A` — is continuous from the compact
@@ -245,7 +245,7 @@ theorem transportCoeff_continuous_hom (hlc : IsLevelCompact A) :
   have hPU : preimSub V W = U.toOpenSubgroup := by
     ext x
     rw [mem_preimSub]
-    show (QuotientGroup.mk' V.toSubgroup) x ∈ quotOfQuot V.toSubgroup U.toSubgroup ↔
+    change (QuotientGroup.mk' V.toSubgroup) x ∈ quotOfQuot V.toSubgroup U.toSubgroup ↔
         x ∈ U.toOpenSubgroup
     rw [← Subgroup.mem_comap, comap_quotOfQuot V.toSubgroup U.toSubgroup hVU]
     rfl
@@ -256,9 +256,9 @@ theorem transportCoeff_continuous_hom (hlc : IsLevelCompact A) :
     rintro P Q rfl
     exact @continuous_id _ (hlc.topology P)
   -- Register the layer topologies as instances so ordinary continuity lemmas apply.
-  letI τP : TopologicalSpace (invSub A (preimSub V W)) := hlc.topology (preimSub V W)
-  letI τU : TopologicalSpace (invSub A U.toOpenSubgroup) := hlc.topology U.toOpenSubgroup
-  letI τI : TopologicalSpace (invSub (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotOpen V U)) :=
+  let τP : TopologicalSpace (invSub A (preimSub V W)) := hlc.topology (preimSub V W)
+  let τU : TopologicalSpace (invSub A U.toOpenSubgroup) := hlc.topology U.toOpenSubgroup
+  let τI : TopologicalSpace (invSub (A.quotientToInvariants V.toSubgroup) (quotOfQuotOpen V U)) :=
     interCoeffTopology A V U hlc
   -- The domain topology `interCoeffTopology` is induced along `layerEquiv`.
   have htop : interCoeffTopology A V U hlc
@@ -276,6 +276,7 @@ theorem transportCoeff_continuous_hom (hlc : IsLevelCompact A) :
   rw [hfun]
   exact hψ.comp hlay
 
+omit [CompactSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **Coefficient-layer continuity, inverse direction.** The underlying linear map
 of `φ.inv = (infTransCoeffIso A V U hVU).inv` (`infTransCoeffLinearEquiv.symm`,
 again the identity on underlying vectors of `A`) is continuous from
@@ -289,7 +290,7 @@ theorem transportCoeff_continuous_inv (hlc : IsLevelCompact A) :
   have hPU : preimSub V W = U.toOpenSubgroup := by
     ext x
     rw [mem_preimSub]
-    show (QuotientGroup.mk' V.toSubgroup) x ∈ quotOfQuot V.toSubgroup U.toSubgroup ↔
+    change (QuotientGroup.mk' V.toSubgroup) x ∈ quotOfQuot V.toSubgroup U.toSubgroup ↔
         x ∈ U.toOpenSubgroup
     rw [← Subgroup.mem_comap, comap_quotOfQuot V.toSubgroup U.toSubgroup hVU]
     rfl
@@ -298,9 +299,9 @@ theorem transportCoeff_continuous_inv (hlc : IsLevelCompact A) :
         (fun a : invSub A P => (⟨(a : A), hPQ ▸ a.2⟩ : invSub A Q)) := by
     rintro P Q rfl
     exact @continuous_id _ (hlc.topology P)
-  letI τP : TopologicalSpace (invSub A (preimSub V W)) := hlc.topology (preimSub V W)
-  letI τU : TopologicalSpace (invSub A U.toOpenSubgroup) := hlc.topology U.toOpenSubgroup
-  letI τI : TopologicalSpace (invSub (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuotOpen V U)) :=
+  let τP : TopologicalSpace (invSub A (preimSub V W)) := hlc.topology (preimSub V W)
+  let τU : TopologicalSpace (invSub A U.toOpenSubgroup) := hlc.topology U.toOpenSubgroup
+  let τI : TopologicalSpace (invSub (A.quotientToInvariants V.toSubgroup) (quotOfQuotOpen V U)) :=
     interCoeffTopology A V U hlc
   have htop : interCoeffTopology A V U hlc
       = TopologicalSpace.induced (layerEquiv A V W) (hlc.topology (preimSub V W)) := rfl

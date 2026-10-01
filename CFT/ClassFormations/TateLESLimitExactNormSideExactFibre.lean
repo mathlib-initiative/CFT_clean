@@ -57,6 +57,7 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   -- concrete instance is a profinite Galois group, so this narrows nothing.
   [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The `i`-image fibre is nonempty at every level.**  Fix `U`.  The
 `U`-component `x_U = normLimitForward A x U` of a coherent norm family
 `x ∈ layerNormLimit A` is killed levelwise by the plain fixed-point map
@@ -93,6 +94,7 @@ theorem normImageFibre_nonempty (A' A A'' : Rep.{u} k G) (i : A' ⟶ A) (j : A �
   -- `hw : fixedRepMap i (w) = x_U` is exactly membership in the fibre.
   exact ⟨w, hw⟩
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Existence half of the norm-side middle-exactness.**  If every fibre
 `normSurjFibreSet A' A i x U` is nonempty, then the coherent norm family
 `x ∈ layerNormLimit A` is the `i`-image (componentwise `fixedRepMap i`) of a
@@ -132,7 +134,7 @@ theorem exists_layerNormLimit_i_preimage_of_fibre_nonempty (A' A : Rep.{u} k G)
   refine ⟨⟨y, hmem⟩, ?_⟩
   intro iU
   have hfib := (s (OrderDual.ofDual iU)).2
-  simp only [normSurjFibreSet, Set.mem_setOf_eq] at hfib
+  simp only [normSurjFibreSet, Set.mem_ofPred_eq] at hfib
   simpa only [hy, normLimitForward, OrderDual.toDual_ofDual] using hfib
 
 end CFT.ClassFormations

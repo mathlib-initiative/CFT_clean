@@ -71,7 +71,8 @@ variable {A : Rep k G} (F : UNFlexibleFamily A)
 theorem residualRep_ρ_coe (U : OpenNormalSubgroup G) (g : G ⧸ U.toSubgroup)
     (x : F.residualRep U) :
     (((F.residualRep U).ρ g x).1 : Rep.quotientToInvariants A U.toSubgroup)
-      = (Rep.quotientToInvariants A U.toSubgroup).ρ g (x.1 : Rep.quotientToInvariants A U.toSubgroup) :=
+      = (Rep.quotientToInvariants A U.toSubgroup).ρ g
+          (x.1 : Rep.quotientToInvariants A U.toSubgroup) :=
   rfl
 
 /-- The **degree-`0` submodule-family norm image** `Norm_{G/U}(A(U)) ⊆ A^G`.
@@ -171,7 +172,8 @@ theorem residualInvariantsTransition_comp {V U W : OpenNormalSubgroup G}
 theorem residualRep_norm_coe (U : OpenNormalSubgroup G) (y : (F.residualRep U).V) :
     ((Representation.norm (F.residualRep U).ρ y).1 : Rep.quotientToInvariants A U.toSubgroup)
       = layerNorm A U y.1 :=
-  norm_subrepresentation_coe (Rep.quotientToInvariants A U.toSubgroup) (F.sub U) (F.sub_le_comap U) y
+  norm_subrepresentation_coe (Rep.quotientToInvariants A U.toSubgroup) (F.sub U)
+    (F.sub_le_comap U) y
 
 /-- **Underlying value of `tateNormToInvariants` on `A(U)`.** -/
 theorem residualTateNormToInvariants_coe (U : OpenNormalSubgroup G) (y : (F.residualRep U).V) :
@@ -197,7 +199,8 @@ theorem residualNormSubmodule_le_comap {V U : OpenNormalSubgroup G} (h : V ≤ U
   set c : ℕ := Fintype.card (U.toSubgroup ⧸ V.toSubgroup.subgroupOf U.toSubgroup) with hc
   set m : { x // x ∈ F.sub U } := F.residualNormTransitionMap h w with hm
   refine ⟨c • m, ?_⟩
-  have hz_inv : ((layerNorm A V (w.1 : Rep.quotientToInvariants A V.toSubgroup) : Rep.quotientToInvariants A V.toSubgroup) : A)
+  have hz_inv : ((layerNorm A V (w.1 : A.quotientToInvariants V.toSubgroup) :
+        A.quotientToInvariants V.toSubgroup) : A)
       ∈ Representation.invariants A.ρ := by
     rw [Representation.mem_invariants]
     intro g
@@ -224,7 +227,8 @@ CORRECTION (task `…-hyp-1-1`, per determ-1): this is the flexibility-diagram
 transition coefficient `N_{U/V}`, NOT the blueprint degree-`0` modified deflation
 deflation(ii) (which is the IDENTITY on `A^G`; off by `|Q|` here).  Kept only as a
 valid cofiltered-limit functor for the middle-node flexibility exactness. -/
--- blueprint.tex cf:tate-les-lc (degree-`0` residual transition coefficient N_{U/V}; NOT deflation(ii))
+-- blueprint.tex cf:tate-les-lc (degree-`0` residual transition coefficient N_{U/V};
+--   NOT deflation(ii))
 noncomputable def tateZeroSubTransition {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     ModuleCat.of k (F.layerTateZeroSub V) ⟶ ModuleCat.of k (F.layerTateZeroSub U) :=
   ModuleCat.ofHom <| Submodule.mapQ _ _ (F.residualInvariantsTransition h)

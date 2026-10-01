@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l22-1
 title: "Port 4 ClassFormations module(s), import level 22, slab 10: FiniteLayerClassModule, GeneralDegreeNormKernelDescent, TateLESLimitExactNormSideExact, TateLESLimitExactResidualFibre"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l02-1, port-classformations-l03-1, port-classformations-l04-1, port-classformations-l05-1, port-classformations-l07-1, port-classformations-l07-2, port-classformations-l09-1, port-classformations-l10-1, port-classformations-l11-1, port-classformations-l11-3, port-classformations-l13-3, port-classformations-l14-3, port-classformations-l21-1, port-profinitecohomology-l02-1, port-tatenakayama-l21-1]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,22 @@ description: |
 notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/CleanFiniteTateDuality.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 48. Moved to `port-classformations-l48-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 22).
+  2026-10-02 (port-classformations-l22-1, worker): all 4 modules ported, green, warning-free, GATE PASS (hidden ours 0, declared ours 0).
+  - Retired names: `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` -> `Rep.quotientToInvariants`; `Foundations.tateCohomology` -> Mathlib `tateCohomology`;
+    `CFT.ProfiniteCohomology.homology` -> `groupHomology`; `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`;
+    `groupHomology_map_hom_congr ?_ _ _ ?_ n` -> `groupHomology.map_congr ?_ ?_ n` (TechDebt Part III §C8). No map entries added.
+  - FiniteLayerClassModule: file-level `attribute [local instance] Fintype.ofFinite` deleted (not load-bearing); `layerSubgroup` tagged
+    `@[implicit_reducible]` (image `Subgroup.map (mk' U) U'`); `addOrderOf_cyclicGen` unfolds `qmodHom` by `rw` (verdict restructured).
+  - GeneralDegreeNormKernelDescent: 4 declaration-level `respectTransparency.types false` knobs -> 1 proof-internal knob on the single
+    `rw [← groupHomology.map_comp ×3]` in `layerUniversalNormsTransitionHomology_toNormImage_vanish` (Mathlib-only, annotated `upstream`);
+    its vector step now uses `restrictedCoeffNormLE_coe`. Three-questions comment on that 72-line proof (keep `hsq` as a `have`).
+  - TateLESLimitExactNormSideExact: `[TotallyDisconnectedSpace G]` dropped from the `variable` line (unused by every declaration, §12);
+    unused statement hypotheses `hi`/`hj`/`hUN` kept and silenced by `have _ := h` (TechDebt §21); `layerNormLimitMap` seams removed
+    via `rw [layerNormLimitMap_coe]`; `layerNormLimitToUniversal_naturality` via the existing `layerNormLimitToUniversal_coe` (verdict cited).
+  Lessons:
+  - Next time a seam names a definition whose rfl `@[simp] _coe` lemma the proof already uses: `simp`/`simpa` apply rfl lemmas as dsimp
+    steps (no `Eq.mpr`), so the seam stays; switch to `rw [foo_coe]` (after `dsimp only at h` to beta-reduce a `congrArg (fun z => …)`).
+  - Next time a port-source declaration carries `set_option backward.isDefEq.respectTransparency.types false in`, delete it and rebuild
+    first: here 3 of 4 were dead, and the live one scoped to a single `rw` inside the proof.
+  - Watch for `omit [X] in` cascades from `unusedSectionVars` (TechDebt §12): when every theorem omits the same binder, drop it from the
+    `variable` line; when the last theorems need it (here via `exists_normImage_coeff_factor`), keep the `variable` and omit per theorem.

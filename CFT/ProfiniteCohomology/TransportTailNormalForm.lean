@@ -193,6 +193,9 @@ coefficient morphism folds the induction-along-`corLayerEquiv` relabel back onto
 the original coinvariants coefficient by precomposing with
 `(indEquivRes …).inv`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (K-level Shapiro normal form)
+-- Transparent wrapper (a composite of known maps behind instance-only `haveI`s), unfolded by
+-- `transportTailNormalForm_eq_map_coeffR`: `implicit_reducible` (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def transportTailNormalForm (n : ℕ) [NeZero n] :
     haveI : Fintype ↥(U.subgroupOf K) := Fintype.ofFinite _
     haveI : Fintype ↥(corLayerSubgroup K U) := Fintype.ofFinite _

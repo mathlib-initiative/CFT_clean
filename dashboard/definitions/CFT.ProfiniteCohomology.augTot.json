@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.augTot",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "its API lemma augTot_single now unfolds through the equation lemma (`rw [augTot]` then `simp [Finsupp.linearCombination_single]`) instead of `simp [augTot, …]`, which the checker charges as a default-transparency unfolding (TechDebt §20)",
+   "outcome": "augTot_single's needs_ours went from [augTot] to []; consumers already go through augTot_single / augTot_eq_barPi",
+   "evidence": "seamcheck .lake/seams.json (before) vs .lake/seams2.json (after) on IndIsoBaseDegreeCyclesReadoff: hidden needs_ours 3 -> 0; module builds with 0 warnings"
+  }
+ ],
+ "reason": "A genuine linear functional (lsum of linearCombination), not a wrapper; consumers use its API lemmas.",
+ "task": "port-profinitecohomology-l13-1",
+ "date": "2026-10-02"
+}

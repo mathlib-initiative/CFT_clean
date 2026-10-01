@@ -7336,5 +7336,83 @@
   "note": "The single public copy of the concrete `Z/B` description of `homologyMap` (task port-classformations-l17-2-1), replacing nine private copies (WholeLayerCompact, DeflationTermCompact, DeflationLayerNegOne, RestrictedDeflationNeg, DeflationChainsTerm, UNSurjectivityColumnBoundaryConeZeroLayerTopology, FlexibilityLayerCompact (π form), Duality/PresentationBridgeNegOne, Duality/ConcreteLayerTransition), whose per-copy annotations are removed with the declarations. The seam is in the statement itself: `Submodule.Quotient.mk z : ker ⧸ range` is fed to `moduleCatHomologyIso.inv`, whose domain is `moduleCatLeftHomologyData.H`, and `moduleCatCyclesIso.inv` is applied to `z : ker S.g` (domain `moduleCatLeftHomologyData.K`); these carriers agree only after unfolding Mathlib's plain `def` `ShortComplex.moduleCatLeftHomologyData`. Removal tried: without the flag every `rw` of the proof fails ('Did not find an occurrence of the pattern … (moduleCatCyclesIso ?S).inv', and on `moduleCatCyclesIso_inv_π` 'pattern ?f (?g ?x)'); a proof through the ForMathlib square `homologyMap_comp_moduleCatHomologyIso_hom` fails too ('simp made no progress … not type-correct under the implicit transparency level: ModuleCat.ofHom (moduleCatHomologyMap φ) … expected … moduleCatLeftHomologyData.H'). The companion `moduleCatHomologyIso_hom_homologyMap_π` (classes through `moduleCatLeftHomologyData.π`) is derived from it without any flag. No CFT definition involved.",
   "task": "port-classformations-l17-2-1",
   "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::backward.isDefEq.respectTransparency.types=false::transportTailCoeffL_hom_mk": {
+  "cause": "upstream",
+  "needs": [
+   "Multiset.sum",
+   "Representation.quotient",
+   "Representation.Equiv.symm",
+   "Representation.Coinvariants.ker",
+   "Representation.ofQuotient",
+   "Representation.IntertwiningMap.comp",
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "Captured row, load-bearing set Mathlib-only after tagging transportTailCoeffL / transportTailCoeffShared implicit_reducible (seamcheck before: those two ours in needs; after: .lake/seams5.json). The leading `coeffNorm A U` factor is typed at `quotientToCoinvariants A U` while the composite's domain is `(quotientToCoinvariantsFunctor U).obj A` (Mathlib's functor, made locally reducible for this declaration only, `attribute … in`). Probe: compiles with `quotientToCoinvariantsIndCorLayerIso indEquivRes corLayerEquiv coeffNorm transportTailCoeffLRho` locally irreducible, so no further CFT definition is load-bearing. Marker load-bearing with the terminal `exact Rep.indMap_mk …`; replacing that `exact` by `rw (transparency := .implicit) [Rep.indMap_mk]` lets the marker go but makes the row NOT-CAPTURED (default re-check times out; trace prefix names transportTailCoeffLSigma / indEquivResLinearEquiv / transportTailCoeffLRho), so the `exact` form is kept (round-2 revision, task port-profinitecohomology-l13-1)."
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::backward.isDefEq.respectTransparency.types=false::transportTailCoeffR_hom_mk": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
+  ],
+  "note": "Row NOT-CAPTURED: seamcheck's default re-check hits the 400000-heartbeat whnf limit, so `needs` is the `ours` part of the 127-constant trace prefix (.lake/seams5.json); all four have existing api-lemma verdicts, and the proof uses quotientToCoinvariantsIndCorLayerIso_hom_mk rather than unfolding the iso. Round-2 revision: port-source's `attribute [local reducible] corLayerCoinvCoeff transportTailCoeffShared in` is GONE (the `map_sum` and generator rewrites now run at `rw (transparency := .implicit)`, through the implicit_reducible tags on both), as are the two `change`s and `maxRecDepth 4000`. The marker stays: without it `Rep.hom_comp` cannot split `iso.hom ≫ indMap …` (`rw` finds no `Hom.hom (?f ≫ ?g)`), also when rewritten at `.implicit`. Reshaping to get the row captured: splitting the per-summand step into its own lemma fails at statement elaboration (200000-heartbeat whnf timeout matching the iso codomain `Rep.ind L (corLayerCoinvCoeff …)` with indMap's domain `Rep.ind L (Rep.res e.symm D₀)`)."
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::backward.isDefEq.respectTransparency.types=false::transportTailNormalForm_eq_map_coeffR": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology.functor",
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only after tagging transportTailNormalForm / transportTailCoeffR / transportTailTailShared / transportTailCoeffShared implicit_reducible (seamcheck before: those four ours + these two; after: these two). The folded `groupHomology.map_id_comp` chain mixes `(groupHomology.functor k _ n).map` with `groupHomology.map`, and `(quotientToCoinvariantsFunctor U).obj A` with `quotientToCoinvariants A U`. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::maxHeartbeats=400000::transportTailCoeffR": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Def-level heartbeat marker (invisible to seamcheck, annotated by hand per TechDebt §20): without it elaboration of the three-factor composite times out at `whnf` (200000) over the induced/coinvariants (co)domains; the six other heartbeat markers of the module were dead and removed (task port-profinitecohomology-l13-1)."
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::backward.isDefEq.respectTransparency.types=false::groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "groupHomology",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj",
+   "HomologicalComplex.single"
+  ],
+  "note": "Load-bearing set Mathlib-only: `groupHomologyIso_barResolution_hom` is stated over `(Rep.barResolution k K).complex` while the comparison lift lands over Mathlib's bar-complex spelling (unfolds Rep.barResolution). The dead `maxHeartbeats 400000` marker was removed. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::backward.isDefEq.respectTransparency.types=false::homologyMap_fused_eq_groupHomologyIso_pos": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "groupHomology",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj",
+   "HomologicalComplex.single"
+  ],
+  "note": "Same Mathlib-only seam as groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel (Rep.barResolution presentation). The dead `maxHeartbeats 400000` marker was removed. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::backward.isDefEq.respectTransparency.types=false::indCoind_coeff_alignment_pos_deg_one": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "ComplexShape.down'",
+   "ComplexShape.up'"
+  ],
+  "note": "Load-bearing set Mathlib-only (tateCohomologyFunctor / tateComplexFunctor object spellings vs `_root_.tateCohomology`); no CFT definition. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::backward.isDefEq.respectTransparency.types=false::negTateCyclesIso_hom_iCycles": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.embeddingUpIntLE",
+   "ComplexShape.Embedding.mk'",
+   "HomologicalComplex.restriction",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set lies in the Mathlib convention set (tateComplex = ConnectData cochain complex restricted along embeddingUpIntLE); no CFT definition. Mathlib declaration: Cup.negTateCyclesIso / CochainComplex.ConnectData.restrictionLEIso. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
  }
 }

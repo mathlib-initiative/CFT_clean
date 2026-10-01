@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.normWitnessFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: structure-literal functor (`obj := normWitnessObj`, `map := TopCat.ofHom` of the restricted `normWitnessFibreMap`; laws are Props) — precedent `flexTateZeroFibreFunctor`.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 6 slab modules> (before: listed in needs_ours of residualDenomLimit_of_residualToFullTateZero_eq_zero) -> .lake/seams4.json after the tag: hidden_needs_ours 0, no failing theorem names the definition"
+  }
+ ],
+ "reason": "Transparent wrapper: a structure-literal functor of known maps; sections of `normWitnessFibreFunctor ⋙ forget` must read `.obj`/`.map` through it.",
+ "task": "port-classformations-l15-1",
+ "date": "2026-10-02"
+}

@@ -7196,5 +7196,60 @@
   "evidence": "All four bumps removed and rebuilt: `HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid.lean:96:12: (deterministic) timeout at whnf, maximum number of heartbeats (200000)` for this theorem only; the bump restored on it alone, module green.",
   "task": "port-profinitecohomology-l12-1",
   "date": "2026-10-02"
+ },
+ "CFT.ClassFormations.DeflationLayerNegLift::backward.isDefEq.respectTransparency.types=false::deflationTateNegLift_cycles": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor",
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "Load-bearing set Mathlib-only after `deflationTateNegLift` was tagged `@[implicit_reducible]` (port-classformations-l15-1): `HomologicalComplex.shortComplexFunctor` (the `sc n` X₂ vs `X n` carrier). Without the `.types` flag the `simpa` closing the five-factor membership fails (build-verified)."
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre::backward.isDefEq.respectTransparency.types=false::normWitnessSet_nonempty": {
+  "cause": "upstream",
+  "needs": [
+   "Equiv.refl",
+   "OrderDual.ofDual",
+   "OrderDual.toDual",
+   "Set.Nonempty",
+   "Submodule.subtype"
+  ],
+  "note": "Load-bearing set Mathlib-only: `OrderDual.toDual`/`ofDual` (`Equiv.refl`), `Submodule.subtype`. Same order-dual index mismatch as `mem_normWitnessSet`; without the `.types` flag the membership `rw` fails (build-verified, port-classformations-l15-1)."
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre::backward.isDefEq.respectTransparency.types=false::normWitnessFibreMap_mem": {
+  "cause": "upstream",
+  "needs": [
+   "Equiv.refl",
+   "OrderDual.ofDual",
+   "OrderDual.toDual"
+  ],
+  "note": "Load-bearing set Mathlib-only after the proof was repointed to `mem_residualInvariantsLimit` (port-classformations-l15-1): `OrderDual.toDual`/`ofDual` (`Equiv.refl`). Without the `.types` flag the `rw [normWitnessSet, Set.mem_ofPred_eq]` step fails (build-verified)."
+ },
+ "CFT.ClassFormations.DegreeZeroFlexibilityResidualLiftWellDefFibre::backward.isDefEq.respectTransparency.types=false::mem_normWitnessSet": {
+  "cause": "upstream",
+  "needs": [
+   "Equiv.refl",
+   "OrderDual.ofDual",
+   "OrderDual.toDual"
+  ],
+  "note": "Load-bearing set Mathlib-only: `OrderDual.toDual`/`ofDual` (`Equiv.refl`) — `d.val (toDual U)` lives over `residualRep (ofDual (toDual U))`, which is `residualRep U` only up to unfolding the order-dual equivalence. Without the `.types` flag the `rw [normWitnessSet, …]` step fails (build-verified, port-classformations-l15-1)."
+ },
+ "CFT.ClassFormations.DeflationLayerNegLift::backward.isDefEq.respectTransparency.types=false::deflationTateNeg_desc": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.deflationHomology",
+   "CFT.ProfiniteCohomology.coinflationHomology"
+  ],
+  "note": "seamcheck cannot minimise this row: re-checking the stored term at default transparency times out (DEFAULT-FAIL at 400000 heartbeats), so `needs` is the unminimised captured set (109 constants, the two `CFT.ProfiniteCohomology` ones listed). Both have verdicts (`deflationHomology`: api-lemma, port-classformations-l12-1; `coinflationHomology`: api-lemma, this task); a `seamcheck --assume` what-if tagging both leaves the row unchanged, so the attribution is a capture artefact, not a tag to add. Without the `.types` flag the `rw [h1, h2, h3]` peel chain over the three `mkQ` homology lemmas fails to match (build-verified, port-classformations-l15-1). The proof restates the goal in the raw `moduleCatHomologyIso` spelling of `wholeLayerHomologyEquiv` (a `change`); removing that needs a `wholeLayerHomologyEquiv`-level `mkQ` API (future restructure)."
+ },
+ "CFT.ClassFormations.DeflationLayerNegOne::backward.isDefEq.respectTransparency.types=false::moduleCatHomologyIso_hom_homologyMap_mkQ''": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Function.Injective",
+   "Submodule.mkQ",
+   "Submodule.subtype"
+  ],
+  "note": "Load-bearing set Mathlib-only (`ShortComplex.moduleCatLeftHomologyData`, `Submodule.mkQ`). Local copy of the same private helper as DeflationTermCompact (port-source layout); without the `.types` flag the `moduleCatCyclesIso` rewrite chain fails to match (build-verified, port-classformations-l15-1)."
  }
 }

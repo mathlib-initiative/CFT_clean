@@ -158,6 +158,15 @@ theorem tateTermTopo_continuous_cochain_d
 boundary) for `tateTermTopo U M τ`. Generic mirror of
 `wholeTermTopology_continuous_chain_d`. -/
 -- blueprint.tex cf:universal-norms-lc
+-- Long proof (≈57 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: the chain differential is computed coordinatewise through
+--   `Finsupp.addEquivFunOnFinite` (the Pi-induced term topology), `d_single` splits each
+--   coordinate into the face-`0` term and the alternating sum, and each of the four resulting
+--   summand cases needs its own continuity witness.  Unused topology `let`s were removed.
+-- * General lemma to extract, or a construction to fix?  This is the generic mirror of
+--   `wholeTermTopology_continuous_chain_d` (WholeLayerCompact); the right extraction is to derive
+--   that one from this (cross-module, recorded in the task notes).  `tateTermTopo` is fine.
+-- * Strategy suboptimal or circular?  Direct and not circular.
 theorem tateTermTopo_continuous_chain_d
     (hg : @IsTopologicalAddGroup _ τ _)
     (hρ : ∀ h : G ⧸ U.toSubgroup, @Continuous _ _ τ τ ⇑(M.ρ h)) (m : ℕ) :
@@ -171,10 +180,6 @@ theorem tateTermTopo_continuous_chain_d
     tateTermTopo U M τ (-(m + 2 : ℤ))
   let tCodX : TopologicalSpace ((tateComplex M).X (-(m + 1 : ℤ))) :=
     tateTermTopo U M τ (-(m + 1 : ℤ))
-  let tDom : TopologicalSpace ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ M.V) :=
-    tateTermTopo U M τ (-(m + 2 : ℤ))
-  let tCod : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ M.V) :=
-    tateTermTopo U M τ (-(m + 1 : ℤ))
   have hdhom :
       ⇑((tateComplex M).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom
         = ⇑(groupHomology.inhomogeneousChains.d M m).hom := by
@@ -182,10 +187,10 @@ theorem tateTermTopo_continuous_chain_d
     rfl
   set eD : ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ M.V) ≃+
       ((Fin (m + 1) → (G ⧸ U.toSubgroup)) → M.V) :=
-    Finsupp.addEquivFunOnFinite with hEDdef
+    Finsupp.addEquivFunOnFinite
   set eC : ((Fin m → (G ⧸ U.toSubgroup)) →₀ M.V) ≃+
       ((Fin m → (G ⧸ U.toSubgroup)) → M.V) :=
-    Finsupp.addEquivFunOnFinite with hECdef
+    Finsupp.addEquivFunOnFinite
   have hDomEq : tateTermTopo U M τ (-(m + 2 : ℤ))
       = TopologicalSpace.induced eD Pi.topologicalSpace := rfl
   have hCodEq : tateTermTopo U M τ (-(m + 1 : ℤ))
@@ -349,13 +354,14 @@ noncomputable def normImageInvIncl (A : Rep k G) (U : OpenNormalSubgroup G) :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+@[simp] theorem normImageInvIncl_coe (A : Rep k G) (U : OpenNormalSubgroup G)
+    (x : normImage A U) : ((normImageInvIncl A U x : invariants A.ρ) : A) = (x : A) := rfl
+
 theorem normImageInvIncl_injective (A : Rep k G) (U : OpenNormalSubgroup G) :
     Function.Injective (normImageInvIncl A U) := by
   intro a b h
-  exact Subtype.ext (congrArg (fun z : invariants A.ρ => (z : A)) h)
-
-@[simp] theorem normImageInvIncl_coe (A : Rep k G) (U : OpenNormalSubgroup G)
-    (x : normImage A U) : ((normImageInvIncl A U x : invariants A.ρ) : A) = (x : A) := rfl
+  apply Subtype.ext
+  rw [← normImageInvIncl_coe A U a, ← normImageInvIncl_coe A U b, h]
 
 theorem normImageInvIncl_range (A : Rep k G) (U : OpenNormalSubgroup G) :
     Set.range (normImageInvIncl A U)
@@ -363,8 +369,8 @@ theorem normImageInvIncl_range (A : Rep k G) (U : OpenNormalSubgroup G) :
   ext y
   simp only [Set.mem_range, SetLike.mem_coe, Submodule.mem_comap, Submodule.subtype_apply]
   constructor
-  · rintro ⟨x, rfl⟩; exact x.2
-  · intro hy; exact ⟨⟨(y : A), hy⟩, rfl⟩
+  · rintro ⟨x, rfl⟩; rw [normImageInvIncl_coe]; exact x.2
+  · intro hy; exact ⟨⟨(y : A), hy⟩, Subtype.ext (normImageInvIncl_coe A U _)⟩
 
 /-- **Coefficient topology on the trivial-rep norm-image layer** `normImage A U`:
 the subspace topology induced from the compact Hausdorff invariants
@@ -519,6 +525,10 @@ theorem jhom_mem_invariants (j : A ⟶ A'') (x : invariants A.ρ) :
 noncomputable def invariantsCoeffMap (j : A ⟶ A'') : invariants A.ρ → invariants A''.ρ :=
   fun x => ⟨j.hom (x : A), jhom_mem_invariants j x⟩
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] in
+@[simp] theorem invariantsCoeffMap_coe (j : A ⟶ A'') (x : invariants A.ρ) :
+    ((invariantsCoeffMap j x : invariants A''.ρ) : A'') = j.hom (x : A) := rfl
+
 omit [IsTopologicalGroup G] [CompactSpace G] in
 /-- **Continuity of the invariants coefficient map** for the `invariantsTopology`s,
 given the blueprint's "continuous maps" clause `IsContinuousFixedMap` on `j` (used
@@ -544,9 +554,10 @@ theorem invariantsCoeffMap_continuous (hlcA : IsLevelCompact A) (hlcA'' : IsLeve
       (hlcA''.topology topOpenNormal.toOpenSubgroup)
       (fun x : invariants A.ρ =>
         (fixedRepMap A A'' j topOpenNormal.toSubgroup).hom (invariantsEquivTop A x)) :=
-    (hj topOpenNormal).comp
+    (continuous_fixedRepMap hj topOpenNormal).comp
       (@continuous_induced_dom _ _ (invariantsEquivTop A) (hlcA.topology (⊤ : OpenSubgroup G)))
-  exact continuous_induced_rng.mpr (Continuous.congr key (fun x => rfl))
+  refine continuous_induced_rng.mpr (Continuous.congr key (fun x => Subtype.ext ?_))
+  exact (fixedRepMap_val A A'' j topOpenNormal _).trans (invariantsCoeffMap_coe j x).symm
 
 variable (U : OpenNormalSubgroup G) [Finite (G ⧸ U.toSubgroup)]
 
@@ -570,7 +581,9 @@ theorem surjColumn_g_continuous_coeff (hlcA : IsLevelCompact A) (hlcA'' : IsLeve
       (fun x : normImage A U => invariantsCoeffMap j (normImageInvIncl A U x)) :=
     (invariantsCoeffMap_continuous hlcA hlcA'' j hj).comp
       (@continuous_induced_dom _ _ (normImageInvIncl A U) (invariantsTopology hlcA))
-  exact continuous_induced_rng.mpr (Continuous.congr key (fun x => rfl))
+  refine continuous_induced_rng.mpr (Continuous.congr key (fun x => Subtype.ext ?_))
+  rw [invariantsCoeffMap_coe, normImageInvIncl_coe, Function.comp_apply, normImageInvIncl_coe]
+  exact (normImageMap_coe A A'' j U x).symm
 
 /-- **Continuity of the degree-`i` Tate-functor image of the `surjColumn`
 middle→right leg** `normImageMap A A'' j U`, for the `normImageTrivialTermTopology`

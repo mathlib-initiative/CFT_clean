@@ -69,8 +69,9 @@ theorem augLimitSub_le_negOneLimitOverSub :
     F.augLimitSub ≤ F.negOneLimitOverSub := by
   rw [F.negOneLimitOverSub_eq]
   intro x hx
-  exact ⟨hx.1, fun U =>
-    augSub_le_normKer A _ (F.augSubLayer_le_augSub (OrderDual.ofDual U) (hx.2 U))⟩
+  obtain ⟨hx1, hx2⟩ := F.mem_augLimitSub.mp hx
+  exact (mem_negOneLimit A).mpr ⟨hx1, fun U =>
+    augSub_le_normKer A _ (F.augSubLayer_le_augSub (OrderDual.ofDual U) (hx2 U))⟩
 
 /-- The `Submodule k` refinement of `F.negOneLimitOverSub`: the norm-kernel
 sub-limit `varprojlim_U ({}_{N_{G/U}}A^U over A(U))` carrying its native
@@ -94,6 +95,22 @@ noncomputable def negOneLimitOverSubMod :
 
 theorem mem_negOneLimitOverSubMod {x} :
     x ∈ F.negOneLimitOverSubMod ↔ x ∈ F.negOneLimitOverSub := Iff.rfl
+
+/-- A `negOneLimitOverSubMod` thread is coherent for the norm transitions (through the
+`mem_` API, without unfolding the carriers). -/
+theorem negOneLimitOverSubMod_mem_layerNormLimit (x : ↥(F.negOneLimitOverSubMod)) :
+    x.1 ∈ layerNormLimit A :=
+  ((mem_negOneLimit A).mp (F.mem_negOneLimitOverSub.mp (F.mem_negOneLimitOverSubMod.mp x.2)).1).1
+
+/-- The components of a `negOneLimitOverSubMod` thread lie in the ambient norm kernels. -/
+theorem negOneLimitOverSubMod_mem_normKer (x : ↥(F.negOneLimitOverSubMod))
+    (U : (OpenNormalSubgroup G)ᵒᵈ) : x.1 U ∈ normKer A (OrderDual.ofDual U) :=
+  ((mem_negOneLimit A).mp (F.mem_negOneLimitOverSub.mp (F.mem_negOneLimitOverSubMod.mp x.2)).1).2 U
+
+/-- The components of a `negOneLimitOverSubMod` thread lie in `A(U) = F.sub U`. -/
+theorem negOneLimitOverSubMod_mem_sub (x : ↥(F.negOneLimitOverSubMod))
+    (U : (OpenNormalSubgroup G)ᵒᵈ) : x.1 U ∈ F.sub (OrderDual.ofDual U) :=
+  (F.mem_negOneLimitOverSub.mp (F.mem_negOneLimitOverSubMod.mp x.2)).2 U
 
 /-- The `Submodule k` refinement of `F.augLimitSub`: the augmentation sub-limit
 `varprojlim_U aug_{G/U} A(U)` carrying its native `k`-module structure.
@@ -121,7 +138,8 @@ The `Submodule k` version of `augLimitSub_le_negOneLimitOverSub` (same carriers)
 -- blueprint.tex cf:flexibility (i = -1 A(U)-side varprojlim-commutes-with-quotient)
 theorem augLimitSubMod_le_negOneLimitOverSubMod :
     F.augLimitSubMod ≤ F.negOneLimitOverSubMod :=
-  fun _ hx => F.augLimitSub_le_negOneLimitOverSub hx
+  fun _ hx => F.mem_negOneLimitOverSubMod.mpr
+    (F.augLimitSub_le_negOneLimitOverSub (F.mem_augLimitSubMod.mp hx))
 
 /-- The augmentation sub-limit as a `Submodule k` of the norm-kernel sub-limit
 `↥(negOneLimitOverSubMod)`, via the sub-relation
@@ -144,7 +162,7 @@ theorem negOneQuot_mem (x : ↥(F.negOneLimitOverSubMod))
       ProfiniteCohomology.normKer (F.residualRep (OrderDual.ofDual U)) :=
   (mem_normKer_subrepresentation (Rep.quotientToInvariants A (OrderDual.ofDual U).toSubgroup)
     (F.sub (OrderDual.ofDual U)) (F.sub_le_comap (OrderDual.ofDual U))
-    ⟨x.1 U, x.2.2 U⟩).mpr (x.2.1.2 U)
+    ⟨x.1 U, F.negOneLimitOverSubMod_mem_sub x U⟩).mpr (F.negOneLimitOverSubMod_mem_normKer x U)
 
 /-- The per-layer quotient representative of a thread component: the class of
 `x_U ∈ {}_{N_{G/U}}A(U)` in `layerTateNegOneQuot U = {}_{N_{G/U}}A(U) / I_{G/U}A(U)`. -/
@@ -160,16 +178,10 @@ coherence of the thread, so the classes agree. -/
 -- blueprint.tex cf:flexibility (i = -1 A(U)-side varprojlim-commutes-with-quotient)
 theorem negOneQuotComp_mem (x : ↥(F.negOneLimitOverSubMod)) :
     (fun U => F.negOneQuotComp x U) ∈ F.flexTateNegOneLimitSub := by
-  rw [mem_flexTateNegOneLimitSub]
+  rw [mem_flexTateNegOneLimitSub, mem_flexTateNegOneLimit]
   intro i j h
-  rw [LinearMap.toAddMonoidHom_coe]
-  have hle : (OrderDual.ofDual j : OpenNormalSubgroup G) ≤ OrderDual.ofDual i :=
-    OrderDual.ofDual_le_ofDual.mpr h
   -- coherence of the norm-transition thread: `N_{U/V}(x_j) = x_i`
-  have hcoh := (mem_AddInvLim.mp x.2.1.1) h
-  rw [LinearMap.toAddMonoidHom_coe] at hcoh
-  -- `hcoh : layerNormTransition hle (x.1 j) = x.1 i`
-  change (F.negOneSubTransition hle).hom (F.negOneQuotComp x j) = F.negOneQuotComp x i
+  have hcoh := (mem_layerNormLimit A).mp (F.negOneLimitOverSubMod_mem_layerNormLimit x) h
   rw [negOneSubTransition]
   simp only [ModuleCat.hom_ofHom]
   rw [negOneQuotComp, negOneQuotComp, Submodule.mapQ_apply]
@@ -211,25 +223,29 @@ theorem negOneQuotProj_ker :
     LinearMap.ker (F.negOneQuotProj) = F.augLimitSubModOver := by
   ext x
   rw [LinearMap.mem_ker, augLimitSubModOver, Submodule.mem_comap,
-    Submodule.subtype_apply, mem_augLimitSubMod]
+    Submodule.subtype_apply, mem_augLimitSubMod, F.mem_augLimitSub]
   constructor
   · intro hx
-    refine ⟨x.2.1.1, fun U => ?_⟩
+    refine ⟨F.negOneLimitOverSubMod_mem_layerNormLimit x, fun U => ?_⟩
     -- `⟦x_U⟧ = 0` gives `⟨x_U,_⟩ ∈ I_{G/U}A(U)`, hence `x_U ∈ augSubLayer U`
-    have hU : F.negOneQuotComp x U = 0 :=
-      congrFun (congrArg Subtype.val hx) U
+    have hU : F.negOneQuotComp x U = 0 := by
+      have h0 := congrFun (congrArg Subtype.val hx) U
+      rwa [negOneQuotProj_apply_coe, ZeroMemClass.coe_zero, Pi.zero_apply] at h0
     rw [negOneQuotComp, Submodule.Quotient.mk_eq_zero, Submodule.mem_comap,
       Submodule.subtype_apply] at hU
-    rw [augSubLayer]
-    exact ⟨⟨x.1 U, x.2.2 U⟩, hU, rfl⟩
+    rw [augSubLayer, Submodule.mem_map]
+    exact ⟨⟨x.1 U, F.negOneLimitOverSubMod_mem_sub x U⟩, hU, F.layerIncl_apply _ _⟩
   · intro hx
     apply Subtype.ext; funext U
-    change F.negOneQuotComp x U = 0
-    rw [negOneQuotComp, Submodule.Quotient.mk_eq_zero, Submodule.mem_comap,
-      Submodule.subtype_apply]
+    rw [negOneQuotProj_apply_coe, ZeroMemClass.coe_zero, Pi.zero_apply, negOneQuotComp,
+      Submodule.Quotient.mk_eq_zero, Submodule.mem_comap, Submodule.subtype_apply]
     -- `x_U ∈ augSubLayer U = (I_{G/U}A(U)).map layerIncl`, so `⟨x_U,_⟩ ∈ I_{G/U}A(U)`
-    obtain ⟨z, hz, hzeq⟩ := hx.2 U
-    have hval : (⟨x.1 U, x.2.2 U⟩ : F.residualRep (OrderDual.ofDual U)) = z :=
+    have hxU := hx.2 U
+    rw [augSubLayer, Submodule.mem_map] at hxU
+    obtain ⟨z, hz, hzeq⟩ := hxU
+    rw [layerIncl_apply] at hzeq
+    have hval : (⟨x.1 U, F.negOneLimitOverSubMod_mem_sub x U⟩ :
+        F.residualRep (OrderDual.ofDual U)) = z :=
       Subtype.ext hzeq.symm
     exact hval ▸ hz
 
@@ -239,6 +255,15 @@ per-layer quotient (the deep half).**  Every coherent thread of quotient classes
 `(x_U)_U ∈ negOneLimitOverSub`.  This is the inverse-limit-surjectivity content
 (choosing coherent representatives modulo the augmentation sub-limit). -/
 -- blueprint.tex cf:flexibility (i = -1 A(U)-side varprojlim-commutes-with-quotient)
+-- Long proof (≈49 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: one application of
+--   `nonempty_sections_of_compact_t2_cofiltered_system` to the residual fibre system (five
+--   hypotheses), then the section is read back as a thread:
+--   components in `A(U)`, in the norm kernel, and coherent (`hlim`, the only non-trivial step).
+-- * General lemma to extract, or a construction to fix?  The fibre-system facts are already
+--   extracted in NegOneQuotFibreSystem; `hlim` is specific to this fibre functor.  Same shape as
+--   `tateNegOneDiag_surjective` (NegOneSurjective).  No construction problem.
+-- * Strategy suboptimal or circular?  Not circular; it is the blueprint's compactness argument.
 theorem negOneQuotProj_surjective (hlc : IsLevelCompact A)
     (hcl : ∀ V : OpenNormalSubgroup G,
       @IsClosed _ (hlc.topology V.toOpenSubgroup) (SetLike.coe (F.sub V))) :
@@ -269,7 +294,7 @@ theorem negOneQuotProj_surjective (hlc : IsLevelCompact A)
       (s (OrderDual.ofDual i)).1.2
   -- coherence of the thread under the ambient norm transition `layerNormTransition`
   have hlim : x ∈ layerNormLimit A := by
-    rw [layerNormLimit, mem_AddInvLim]
+    rw [mem_layerNormLimit]
     intro i j h
     have hVU : (OrderDual.ofDual j : OpenNormalSubgroup G) ≤ OrderDual.ofDual i :=
       OrderDual.ofDual_le_ofDual.mpr h
@@ -282,15 +307,14 @@ theorem negOneQuotProj_surjective (hlc : IsLevelCompact A)
       rw [← key]; exact F.negOneQuotKerTransition_coe hVU _
     have e2 := congrArg (fun w : F.residualRep (OrderDual.ofDual i) => w.1) e1
     rw [F.residualNormTransitionMap_coe] at e2
-    change (layerNormTransition (A := A) hVU).toAddMonoidHom (x j) = x i
-    rw [LinearMap.toAddMonoidHom_coe]
     exact e2.symm
-  refine ⟨⟨x, ⟨⟨hlim, hnk⟩, hsub⟩⟩, ?_⟩
+  refine ⟨⟨x, F.mem_negOneLimitOverSubMod.mpr
+    (F.mem_negOneLimitOverSub.mpr ⟨(mem_negOneLimit A).mpr ⟨hlim, hnk⟩, hsub⟩)⟩, ?_⟩
   apply Subtype.ext
   funext U
   rw [negOneQuotProj_apply_coe]
-  have hmem := (s (OrderDual.ofDual U)).2
-  simp only [negOneQuotFibreSet, Set.mem_ofPred_eq] at hmem
+  have hmem := F.mem_negOneQuotFibreSet.mp (s (OrderDual.ofDual U)).2
+  rw [negOneQuotTargetComp] at hmem
   rw [negOneQuotComp]
   exact hmem
 

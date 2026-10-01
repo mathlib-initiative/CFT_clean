@@ -119,6 +119,15 @@ presentation homeomorphisms `normImageHomologyCarrierEquiv` (inducing by `rfl`),
 using the presentation naturality square `tateNegIsoHomology_hom_naturality` to
 identify the conjugate of the carrier map with the Tate-layer functorial map. -/
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
+-- Long proof (≈45 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: the four carriers have no global topology instances, so
+--   four topology `letI`s are needed; the rest transports `normImageLayer_continuous_tateMap`
+--   across the two presentation homeomorphisms and the naturality square.
+-- * General lemma to extract, or a construction to fix?  A "continuity conjugated by
+--   homeomorphisms along a commuting square" lemma would shorten this and its whole-layer mirror
+--   `layerNormTransitionHomology_continuous` (recorded in the task notes).  The presentation
+--   equiv now has `_apply`/`_symm_apply` API lemmas instead of local `rfl` ladders.
+-- * Strategy suboptimal or circular?  Direct and not circular.
 theorem normImageTransitionHomology_continuous [TotallyDisconnectedSpace G]
     (n : ℕ) [NeZero n] :
     @Continuous _ _ (normImageHomologyCarrierTopology hlc (hWV.trans hVU) n)
@@ -161,15 +170,9 @@ theorem normImageTransitionHomology_continuous [TotallyDisconnectedSpace G]
   -- Function-level conjugation from the presentation naturality square.
   have hconj := tateNegIsoHomology_hom_naturality (layerNormImageTowerIncl (A := A) hWV hVU)
     (-((n : ℤ) + 1)) n rfl
-  -- The presentation `AddEquiv` coercions are the presentation iso's `hom`/`inv` (by `rfl`).
-  have coeV : ∀ z, (normImageHomologyCarrierEquiv (A := A) hVU n) z
-      = (tateNegIsoHomology (layerNormImageRep (A := A) hVU) (-((n : ℤ) + 1)) n rfl).hom.hom z :=
-    fun _ => rfl
-  have coeWsymm : ∀ x, (normImageHomologyCarrierEquiv (A := A) (hWV.trans hVU) n).symm x
-      = (tateNegIsoHomology (layerNormImageRep (A := A) (hWV.trans hVU))
-          (-((n : ℤ) + 1)) n rfl).inv.hom x := fun _ => rfl
+  -- The presentation `AddEquiv` coercions are the presentation iso's `hom`/`inv`.
   refine hcomp.congr (fun x => ?_)
-  rw [coeV, coeWsymm]
+  rw [normImageHomologyCarrierEquiv_apply, normImageHomologyCarrierEquiv_symm_apply]
   have happ := congrArg
     (fun m : (tateCohomologyFunctor (-((n : ℤ) + 1))).obj
           (layerNormImageRep (A := A) (hWV.trans hVU)) ⟶

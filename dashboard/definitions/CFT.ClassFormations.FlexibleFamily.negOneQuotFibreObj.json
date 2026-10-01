@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.negOneQuotFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (NegOneQuotFibreSystem.lean)",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json/.lake/seams3.json <the 4 l15-2 modules>: hidden_needs_ours 12 -> 0 (remaining hidden seams need Mathlib constants only)"
+  }
+ ],
+ "reason": "Transparent wrapper: `TopCat.of ↥(negOneQuotFibreSet z U)` with the induced norm-kernel topology (same verdict as `negOneFibreObj`, `flexTateZeroFibreObj`).",
+ "task": "port-classformations-l15-2",
+ "date": "2026-10-01"
+}

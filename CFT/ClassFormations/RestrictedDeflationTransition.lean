@@ -236,7 +236,7 @@ theorem restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero :
     Iso.hom_inv_id_assoc _ _
   rw [hdef]
   simp only [Category.assoc]
-  erw [hcancel]
+  rw [hcancel]
   -- Reduce to the coefficient-level identity by cancelling the leading `mhzV.inv`.
   rw [Iso.cancel_iso_inv_left]
   -- Restate the transport `T` in `(resFunctor _).map _` form (defeq to the `ofHom` form
@@ -281,6 +281,8 @@ theorem restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero :
   -- Transform the LHS to the RHS with `reassoc`-flattened rewrites (plain `Category.assoc`
   -- does not fire on these `ModuleCat` composites; `reassoc_of%` flattens at elaboration).
   rw [reassoc_of% hmapQeq]
+  -- `erw` kept here and in the next two calls: `dashboard/tools/sweep_erw.py run` (2026-10-01)
+  -- found no `rw` demotion.
   erw [← reassoc_of% tateCohomologyIsoOfCompatiblePair_negOne_conj
       (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
         (restrictedInfTransCoeffIso h SU hU)]
@@ -856,9 +858,10 @@ theorem inclusion_naturality_negOne (F : FlexibleFamily A) {V U : OpenNormalSubg
   refine cancel_conj eRV eFU ?_
   rw [hprof, deflation_apply_negOne, htrans, hXV, hXU, hD, hT, hR]
   simp only [Category.assoc]
-  erw [Iso.hom_inv_id_assoc eRV, Iso.hom_inv_id_assoc eFV, Iso.hom_inv_id_assoc eFVP,
+  rw [Iso.hom_inv_id_assoc eRV, Iso.hom_inv_id_assoc eFV, Iso.hom_inv_id_assoc eFVP,
     Iso.hom_inv_id_assoc eRV, Iso.hom_inv_id_assoc eRU]
-  erw [Iso.hom_inv_id eFU]
+  rw [Iso.hom_inv_id eFU]
+  -- `erw` kept: `dashboard/tools/sweep_erw.py run` (2026-10-01) found no `rw` demotion.
   erw [Category.comp_id, Category.comp_id]
   -- Reduced to equality of the composite norm-kernel `Submodule.mapQ`s, checked
   -- elementwise on the norm-kernel representatives.
@@ -3030,9 +3033,10 @@ theorem restrictedDeflationTransition_naturality_negOne (hi : (-1 : ℤ) ≤ -1)
   refine FlexibleFamily.cancel_conj eV eU' ?_
   rw [htransA, htransA', hΘV, hΘU, hRA, hRA']
   simp only [Category.assoc]
-  erw [Iso.hom_inv_id_assoc eV, Iso.hom_inv_id_assoc eV', Iso.hom_inv_id_assoc eV,
+  rw [Iso.hom_inv_id_assoc eV, Iso.hom_inv_id_assoc eV', Iso.hom_inv_id_assoc eV,
     Iso.hom_inv_id_assoc eU]
-  erw [Iso.hom_inv_id eU']
+  rw [Iso.hom_inv_id eU']
+  -- `erw` kept: `dashboard/tools/sweep_erw.py run` (2026-10-01) found no `rw` demotion.
   erw [Category.comp_id, Category.comp_id]
   -- Reduced to equality of the composite norm-kernel `Submodule.mapQ`s, checked
   -- elementwise on the norm-kernel representatives.
@@ -3232,9 +3236,10 @@ theorem restrictedDeflationTransition_naturality_hom_negOne (hi : (-1 : ℤ) ≤
   refine FlexibleFamily.cancel_conj eV eU' ?_
   rw [htransA, htransA', hΘV, hΘU, hRA, hRA']
   simp only [Category.assoc]
-  erw [Iso.hom_inv_id_assoc eV, Iso.hom_inv_id_assoc eV', Iso.hom_inv_id_assoc eV,
+  rw [Iso.hom_inv_id_assoc eV, Iso.hom_inv_id_assoc eV', Iso.hom_inv_id_assoc eV,
     Iso.hom_inv_id_assoc eU]
-  erw [Iso.hom_inv_id eU']
+  rw [Iso.hom_inv_id eU']
+  -- `erw` kept: `dashboard/tools/sweep_erw.py run` (2026-10-01) found no `rw` demotion.
   erw [Category.comp_id, Category.comp_id]
   dsimp only [modifiedHomologyZero]
   simp only [← ModuleCat.ofHom_comp]

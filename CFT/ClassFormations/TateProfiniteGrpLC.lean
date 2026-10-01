@@ -66,25 +66,31 @@ noncomputable def tateProfiniteGrpTransitionLC (C : Rep k G) (hlc : IsLevelCompa
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (n : ℤ) (hn : n ≤ 0) :
     layerTateProfiniteGrpLC C hlc V n hn ⟶ layerTateProfiniteGrpLC C hlc U n hn :=
-  letI tV : TopologicalSpace ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C V.toSubgroup)) :=
+  letI tV : TopologicalSpace ((tateCohomologyFunctor n).obj
+      (Rep.quotientToInvariants C V.toSubgroup)) :=
     wholeLayerTopology hlc V n
-  letI tU : TopologicalSpace ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
+  letI tU : TopologicalSpace ((tateCohomologyFunctor n).obj
+      (Rep.quotientToInvariants C U.toSubgroup)) :=
     wholeLayerTopology hlc U n
   haveI : CompactSpace ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C V.toSubgroup)) :=
     wholeLayerTopology_compactSpace hlc V n
   haveI : T2Space ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C V.toSubgroup)) :=
     wholeLayerTopology_t2Space hlc V n
-  haveI : TotallyDisconnectedSpace ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C V.toSubgroup)) :=
+  haveI : TotallyDisconnectedSpace ((tateCohomologyFunctor n).obj
+      (Rep.quotientToInvariants C V.toSubgroup)) :=
     totallyDisconnectedSpace_layerTate hlc V n
-  haveI : IsTopologicalAddGroup ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C V.toSubgroup)) :=
+  haveI : IsTopologicalAddGroup ((tateCohomologyFunctor n).obj
+      (Rep.quotientToInvariants C V.toSubgroup)) :=
     wholeLayerTopology_isTopologicalAddGroup hlc V n
   haveI : CompactSpace ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
     wholeLayerTopology_compactSpace hlc U n
   haveI : T2Space ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
     wholeLayerTopology_t2Space hlc U n
-  haveI : TotallyDisconnectedSpace ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
+  haveI : TotallyDisconnectedSpace ((tateCohomologyFunctor n).obj
+      (Rep.quotientToInvariants C U.toSubgroup)) :=
     totallyDisconnectedSpace_layerTate hlc U n
-  haveI : IsTopologicalAddGroup ((tateCohomologyFunctor n).obj (Rep.quotientToInvariants C U.toSubgroup)) :=
+  haveI : IsTopologicalAddGroup ((tateCohomologyFunctor n).obj
+      (Rep.quotientToInvariants C U.toSubgroup)) :=
     wholeLayerTopology_isTopologicalAddGroup hlc U n
   ProfiniteGrp.ofHom
     { toMonoidHom :=
@@ -182,7 +188,7 @@ theorem tateProfiniteProfiniteGrpLC_addEquiv (C : Rep k G) (hlc : IsLevelCompact
     rwa [e] at h1
   set D := tateProfiniteDiagram C n hn with hDdef
   set F := tateProfiniteDiagramLC C hlc n hn with hFdef
-  haveI := hpres F
+  have := hpres F
   let tP := isLimitOfPreserves (forget ProfiniteGrp) (limit.isLimit F)
   let tM := isLimitOfPreserves (forget (ModuleCat k)) (limit.isLimit D)
   -- underlying-set ≃ sections, on each side

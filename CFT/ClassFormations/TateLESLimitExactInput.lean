@@ -156,7 +156,7 @@ theorem unTateMiddle_leg_zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A''
     (U : OpenNormalSubgroup G) :
     unSurjColumnResidualCoeff A' A A'' i j hij hexact hmono U n
         ≫ (tateCohomologyFunctor n).map (unNormImageRepHom A A'' j U) = 0 := by
-  haveI : (tateCohomologyFunctor (R := k) (G := G ⧸ U.toSubgroup) n).Additive := by
+  have : (tateCohomologyFunctor (R := k) (G := G ⧸ U.toSubgroup) n).Additive := by
     unfold _root_.tateCohomologyFunctor
     infer_instance
   have hfg : (unSurjColumn A A'' j U).f ≫ unNormImageRepHom A A'' j U = 0 :=
@@ -292,15 +292,16 @@ the layer coefficient `A(U) = F.sub U` is a submodule of the f.g. `ℤ`-module
 finite case of `foundations:annihilation` (`CFT.Foundations.finite_tateCohomology`)
 applies.  This is the `[∀ V, Finite (F₁.obj V)]` input that
 `shortComplex_limit_exact_of_finite` needs. -/
--- blueprint.tex profinite-cohom:topology (i) / foundations:annihilation (finiteness of `Θⁱ(G/U, A(U))`)
+-- blueprint.tex profinite-cohom:topology (i) / foundations:annihilation
+--   (finiteness of `Θⁱ(G/U, A(U))`)
 theorem finite_unFlexibilityDiagram_obj {A : Rep ℤ G} [Module.Finite ℤ A]
     (F : UNFlexibleFamily A) (i : ℤ) (hi : i ≤ -1) (U : OpenNormalSubgroup G) :
     Finite ((F.flexibilityDiagram i hi).obj U) := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
   -- `A` is f.g. over the Noetherian ring `ℤ`, hence Noetherian.
-  haveI hAN : IsNoetherian ℤ ↑A := isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A
-  -- The residual layer `A(U) = F.sub U` sits inside `A^U = Rep.quotientToInvariants A U`, which sits
-  -- inside `A` as the `U`-invariants submodule.  Compose these two `Submodule.subtype`
+  have hAN : IsNoetherian ℤ ↑A := isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A
+  -- The residual layer `A(U) = F.sub U` sits inside `A^U = Rep.quotientToInvariants A U`, which
+  -- sits inside `A` as the `U`-invariants submodule.  Compose these two `Submodule.subtype`
   -- inclusions into a single *additive* map `residualRep U → A`; being additive it is
   -- automatically `ℤ`-linear for the canonical `AddCommGroup.toIntModule` structures, so
   -- it avoids the `ℤ`-module diamonds between the `Rep`/submodule module instances and
@@ -318,15 +319,16 @@ theorem finite_unFlexibilityDiagram_obj {A : Rep ℤ G} [Module.Finite ℤ A]
     exact (Submodule.injective_subtype _).comp (Submodule.injective_subtype _)
   -- `toIntLinearMap` lives over `AddCommGroup.toIntModule`; the ambient finiteness hypothesis and
   -- the goal are over `hV2` (the default since Mathlib #44219). The ℤ-module structures agree.
-  haveI hfinSub : Module.Finite ℤ (F.residualRep U) := by
+  have hfinSub : Module.Finite ℤ (F.residualRep U) := by
     -- Work over `AddCommGroup.toIntModule` (what `toIntLinearMap` produces) with local instances,
-    -- so synthesis agrees with the maps' types; then transport to `hV2` (ℤ-module structures agree).
+    -- so synthesis agrees with the maps' types; then transport to `hV2` (ℤ-module structures
+    -- agree).
     have hfin0 : Module.Finite ℤ A := inferInstance
     have key : @Module.Finite ℤ (↑(F.residualRep U)) _ _ (AddCommGroup.toIntModule _) := by
-      letI : Module ℤ (↑(F.residualRep U)) := AddCommGroup.toIntModule _
-      letI : Module ℤ (↑A) := AddCommGroup.toIntModule _
-      haveI : Module.Finite ℤ (↑A) := by convert hfin0 using 2 <;> exact Subsingleton.elim _ _
-      haveI : IsNoetherian ℤ (↑A) := isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A
+      let : Module ℤ (↑(F.residualRep U)) := AddCommGroup.toIntModule _
+      let : Module ℤ (↑A) := AddCommGroup.toIntModule _
+      have : Module.Finite ℤ (↑A) := by convert hfin0 using 2 <;> exact Subsingleton.elim _ _
+      have : IsNoetherian ℤ (↑A) := isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A
       exact Module.Finite.of_injective ιsub.toIntLinearMap hinj
     convert key using 2 <;> exact Subsingleton.elim _ _
   -- `Θⁱ(G/U, A(U))` is finite by the finite case of `foundations:annihilation`.

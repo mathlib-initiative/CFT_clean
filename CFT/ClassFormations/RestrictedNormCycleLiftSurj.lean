@@ -8,8 +8,6 @@ import CFT.ClassFormations.UNSurjectivityColumn
 import CFT.ClassFormations.LevelCompactMap
 import CFT.ClassFormations.UNResidualLayerZeroVanish
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # The isolated `Θ⁰` δ-vanishing datum of the `factor''`/`normcyclelift` chain
 
@@ -67,6 +65,12 @@ namespace CFT.ClassFormations
 
 universe u
 
+/-- `Fintype` from `Finite`, local to this module: the norm maps `ρ.norm` in the statements
+need an enumeration of the finite (quotient) groups they carry as `[Finite _]`. -/
+private noncomputable local instance instFintypeOfFiniteRestrictedNormCycleLiftSurj (α : Type*)
+    [Finite α] : Fintype α :=
+  Fintype.ofFinite α
+
 /-! ### The honest `Θ⁰`-endpoint datum -/
 
 section Generic
@@ -98,7 +102,6 @@ they merely consume the strictly weaker degree-`0` piece. -/
 theorem normSurjOnInvariants_of_tateTrivial {M : Rep k Γ} (hM : CFT.TateTrivial M) :
     NormSurjOnInvariants M := by
   refine normSurjOnInvariants_of_isZero_tateCohomology_zero ?_
-  letI : Fintype ↥(⊤ : Subgroup Γ) := Fintype.ofFinite _
   exact (hM ⊤ 0).of_iso (Foundations.tateCohomologyResTopIso _ 0).symm
 
 /-- **The norm-cycle lift from the honest `Θ⁰`-endpoint datum** (`Γ` finite).
@@ -220,9 +223,7 @@ theorem normSurjOnInvariantsWithin_of_repIso
   -- Push the norm forward along `e.hom` and cancel `e.hom ∘ e.inv = 𝟙`.
   rw [Rep.norm_comm_apply e.hom x', hx']
   -- `e.hom ∘ e.inv = 𝟙`, evaluated at `y`.
-  have hcomp : Rep.Hom.hom (e.inv ≫ e.hom) y = y := by
-    rw [e.inv_hom_id]; rfl
-  simpa using hcomp
+  simp
 
 /-- **The re-architected norm-cycle lift, consuming the faithful
 whole-group-universal-norm endpoint** (`Γ` finite).  Identical element chase to
@@ -313,7 +314,8 @@ theorem restrictedNormCycle_lift_of_normSurj
     (hNorm : NormSurjOnInvariants
       (Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁))
     (w₃ : Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
-    (hw : (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃).ρ.norm w₃ = 0)
+    (hw : (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃).ρ.norm w₃
+      = 0)
     (hr : ∃ b₀, D.gV.hom b₀ = w₃) :
     ∃ b, D.gV.hom b = w₃ ∧
       (Rep.subrepresentation (Rep.quotientToInvariants A₂ V.toSubgroup) D.SV₂ D.hV₂).ρ.norm b = 0 :=
@@ -412,6 +414,8 @@ theorem normSurjOnInvariantsWithin_unResidualSub_general
     (V : OpenNormalSubgroup G) :
     NormSurjOnInvariantsWithin (Rep.quotientToInvariants A' V.toSubgroup)
       (fun z => (z : (A' : Rep k G)) ∈ universalNorms A') := by
+  -- The left-exactness data and the continuity of `i`, `j` are carried for the call site only.
+  have _ := hij; have _ := hexact; have _ := hmono; have _ := hi; have _ := hj
   intro z _ hzUN
   obtain ⟨w, _, hwval⟩ := exists_layerUniversalNorms_preimage hlcA' V hzUN
   exact ⟨w, Subtype.ext hwval⟩

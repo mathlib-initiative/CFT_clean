@@ -37,7 +37,8 @@ is strengthened.
 ## Main definitions
 
 * `wholeLayerCoeffTopology hlc U` — the level-compact topology
-  `hlc.topology U.toOpenSubgroup` on the whole layer `A^U = Rep.quotientToInvariants A U.toSubgroup`.
+  `hlc.topology U.toOpenSubgroup` on the whole layer `A^U = Rep.quotientToInvariants A
+      U.toSubgroup`.
 * `wholeLayerTermTopology hlc U j` — the product/`Finsupp` topology on the
   degree-`j` term of `tateComplex (Rep.quotientToInvariants A U.toSubgroup)`.
 
@@ -140,13 +141,15 @@ lemma deflationChainsTerm_zero_tateNorm_ker {G' : Type u} [Group G'] [Finite G']
     (A' : Rep k G') (U' : Subgroup G') [U'.Normal] [Finite U']
     (z : (groupHomology.inhomogeneousChains A').X 0)
     (hz : (Rep.tateNorm A').hom z = 0) :
-    (Rep.tateNorm (Rep.quotientToInvariants A' U')).hom ((deflationChainsTerm A' U' 0).hom z) = 0 := by
+    (Rep.tateNorm (Rep.quotientToInvariants A' U')).hom ((deflationChainsTerm A' U' 0).hom z) = 0
+        := by
   -- Strip the injective `cochainsIso₀.inv` on the source, extracting the `norm`-kernel.
   have hnormV : A'.ρ.norm ((groupHomology.chainsIso₀ A').hom.hom z) = 0 := by
     have h2 := hz
     rw [CFT.Foundations.tateNorm_eq'] at h2
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom] at h2
-    have hinj := (ModuleCat.mono_iff_injective (groupCohomology.cochainsIso₀ A').inv).1 inferInstance
+    have hinj := (ModuleCat.mono_iff_injective (groupCohomology.cochainsIso₀ A').inv).1
+        inferInstance
     exact hinj (h2.trans (map_zero _).symm)
   -- Reduce the target to the `norm`-kernel via the same factorisation.
   rw [CFT.Foundations.tateNorm_eq']
@@ -241,12 +244,12 @@ copies of the compact coefficient module `A^U` (topology `wholeLayerCoeffTopolog
 -- blueprint.tex cf:level-compact (whole-layer Tate terms compact)
 theorem wholeLayerTermTopology_compactSpace (j : ℤ) :
     @CompactSpace _ (wholeLayerTermTopology hlc U j) := by
-  letI : TopologicalSpace (wholeLayerCoeffMod U) := wholeLayerCoeffTopology hlc U
-  letI : CompactSpace (wholeLayerCoeffMod U) := wholeLayerCoeffTopology_compactSpace hlc U
+  let : TopologicalSpace (wholeLayerCoeffMod U) := wholeLayerCoeffTopology hlc U
+  let : CompactSpace (wholeLayerCoeffMod U) := wholeLayerCoeffTopology_compactSpace hlc U
   match j with
   | (m : ℕ) => exact Pi.compactSpace
   | .negSucc m =>
-      letI : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ wholeLayerCoeffMod U) :=
+      let : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ wholeLayerCoeffMod U) :=
         wholeLayerTermTopology hlc U (Int.negSucc m)
       exact (Equiv.toHomeomorphOfIsInducing
         (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.compactSpace
@@ -255,12 +258,12 @@ theorem wholeLayerTermTopology_compactSpace (j : ℤ) :
 -- blueprint.tex cf:level-compact (whole-layer Tate terms Hausdorff)
 theorem wholeLayerTermTopology_t2Space (j : ℤ) :
     @T2Space _ (wholeLayerTermTopology hlc U j) := by
-  letI : TopologicalSpace (wholeLayerCoeffMod U) := wholeLayerCoeffTopology hlc U
-  letI : T2Space (wholeLayerCoeffMod U) := wholeLayerCoeffTopology_t2Space hlc U
+  let : TopologicalSpace (wholeLayerCoeffMod U) := wholeLayerCoeffTopology hlc U
+  let : T2Space (wholeLayerCoeffMod U) := wholeLayerCoeffTopology_t2Space hlc U
   match j with
   | (m : ℕ) => exact Pi.t2Space
   | .negSucc m =>
-      letI : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ wholeLayerCoeffMod U) :=
+      let : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ wholeLayerCoeffMod U) :=
         wholeLayerTermTopology hlc U (Int.negSucc m)
       exact (Equiv.toHomeomorphOfIsInducing
         (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.t2Space
@@ -270,13 +273,14 @@ theorem wholeLayerTermTopology_t2Space (j : ℤ) :
 -- blueprint.tex cf:level-compact (whole-layer Tate terms topological add group)
 theorem wholeLayerTermTopology_isTopologicalAddGroup (j : ℤ) :
     @IsTopologicalAddGroup _ (wholeLayerTermTopology hlc U j) _ := by
-  letI : TopologicalSpace (wholeLayerCoeffMod U) := wholeLayerCoeffTopology hlc U
-  letI : IsTopologicalAddGroup (wholeLayerCoeffMod U) :=
+  let : TopologicalSpace (wholeLayerCoeffMod U) := wholeLayerCoeffTopology hlc U
+  let : IsTopologicalAddGroup (wholeLayerCoeffMod U) :=
     wholeLayerCoeffTopology_isTopologicalAddGroup hlc U
   match j with
   | (m : ℕ) => exact Pi.topologicalAddGroup
   | .negSucc m =>
-      letI : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X (Int.negSucc m)) :=
+      let : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X
+          (Int.negSucc m)) :=
         wholeLayerTermTopology hlc U (Int.negSucc m)
       exact Topology.IsInducing.topologicalAddGroup
         (Finsupp.addEquivFunOnFinite :
@@ -321,8 +325,9 @@ theorem wholeLayerTermTopology_continuous_cochain_d (n : ℕ) :
     @Continuous _ _ (wholeLayerTermTopology hlc U (n : ℤ))
       (wholeLayerTermTopology hlc U ((n : ℤ) + 1))
       ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (n : ℤ) ((n : ℤ) + 1)).hom := by
-  letI : TopologicalSpace ((↥(Rep.quotientToInvariants A U.toSubgroup))) := wholeLayerCoeffTopology hlc U
-  letI : IsTopologicalAddGroup ((↥(Rep.quotientToInvariants A U.toSubgroup))) :=
+  let : TopologicalSpace ((↥(Rep.quotientToInvariants A U.toSubgroup))) :=
+      wholeLayerCoeffTopology hlc U
+  let : IsTopologicalAddGroup ((↥(Rep.quotientToInvariants A U.toSubgroup))) :=
     wholeLayerCoeffTopology_isTopologicalAddGroup hlc U
   rw [tateComplex_d_ofNat, groupCohomology.inhomogeneousCochains.d_def]
   show @Continuous ((Fin n → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)))
@@ -333,7 +338,8 @@ theorem wholeLayerTermTopology_continuous_cochain_d (n : ℕ) :
   simp only [_root_.inhomogeneousCochains.d_hom_apply]
   refine Continuous.add ?_ (continuous_finsetSum _ (fun j _ => ?_))
   · exact (wholeLayerCoeffTopology_continuous_rho hlc U (g 0)).comp (continuous_apply _)
-  · have hev : Continuous (fun a : (Fin n → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)) =>
+  · have hev : Continuous (fun a : (Fin n → (G ⧸ U.toSubgroup)) →
+      (↥(Rep.quotientToInvariants A U.toSubgroup)) =>
         a (Fin.contractNth j (· * ·) g)) := continuous_apply _
     have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp hev
     convert hz using 2 with a
@@ -346,23 +352,29 @@ theorem wholeLayerTermTopology_continuous_cochain_d (n : ℕ) :
 theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
     @Continuous _ _ (wholeLayerTermTopology hlc U (-(m + 2 : ℤ)))
       (wholeLayerTermTopology hlc U (-(m + 1 : ℤ)))
-      ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom := by
+      ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (-(m + 2 : ℤ))
+          (-(m + 1 : ℤ))).hom := by
   classical
-  letI τM : TopologicalSpace ((↥(Rep.quotientToInvariants A U.toSubgroup))) := wholeLayerCoeffTopology hlc U
-  haveI : IsTopologicalAddGroup ((↥(Rep.quotientToInvariants A U.toSubgroup))) :=
+  let τM : TopologicalSpace ((↥(Rep.quotientToInvariants A U.toSubgroup))) :=
+      wholeLayerCoeffTopology hlc U
+  have : IsTopologicalAddGroup ((↥(Rep.quotientToInvariants A U.toSubgroup))) :=
     wholeLayerCoeffTopology_isTopologicalAddGroup hlc U
-  letI tDomX : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X (-(m + 2 : ℤ))) :=
+  let tDomX : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X
+      (-(m + 2 : ℤ))) :=
     wholeLayerTermTopology hlc U (-(m + 2 : ℤ))
-  letI tCodX : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X (-(m + 1 : ℤ))) :=
+  let tCodX : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X
+      (-(m + 1 : ℤ))) :=
     wholeLayerTermTopology hlc U (-(m + 1 : ℤ))
-  letI tDom : TopologicalSpace
+  let tDom : TopologicalSpace
       ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup))) :=
     wholeLayerTermTopology hlc U (-(m + 2 : ℤ))
-  letI tCod : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup))) :=
+  let tCod : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀
+      (↥(Rep.quotientToInvariants A U.toSubgroup))) :=
     wholeLayerTermTopology hlc U (-(m + 1 : ℤ))
   have hdhom :
       ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom
-        = ⇑(groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom := by
+        = ⇑(groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom
+            := by
     rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
     rfl
   set eD : ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup))) ≃+
@@ -378,7 +390,8 @@ theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
   refine Continuous.congr ?_ (fun x => (congrFun hdhom x).symm)
   have hDomEval : ∀ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
       @Continuous _ _ (wholeLayerTermTopology hlc U (-(m + 2 : ℤ))) τM
-        (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup)) => x g) := by
+        (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀
+            (↥(Rep.quotientToInvariants A U.toSubgroup)) => x g) := by
     intro g
     have he : @Continuous _ _ (wholeLayerTermTopology hlc U (-(m + 2 : ℤ)))
         Pi.topologicalSpace (⇑eD) := by
@@ -387,18 +400,22 @@ theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
   rw [hCodEq]
   refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
   simp only [Function.comp_apply]
-  have hcoord : (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup)) =>
-        (eC ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom x)) t)
+  have hcoord : (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀
+      (↥(Rep.quotientToInvariants A U.toSubgroup)) =>
+        (eC ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom
+            x)) t)
       = fun x => ∑ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
           ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom
             (Finsupp.single g (x g))) t := by
     funext x
-    show ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom x) t = _
+    show ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom x)
+        t = _
     conv_lhs => rw [(Finsupp.univ_sum_single x).symm]
     rw [map_sum, Finsupp.finsetSum_apply]
   refine Continuous.congr ?_ (fun x => (congrFun hcoord x).symm)
   refine continuous_finsetSum Finset.univ (fun g _ => ?_)
-  conv in ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom _) =>
+  conv in ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom
+      _) =>
     rw [groupHomology.inhomogeneousChains.d_single]
   simp only [Finsupp.add_apply, Finsupp.single_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply]
   refine Continuous.add ?_ ?_
@@ -411,7 +428,8 @@ theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
     · simp only [if_pos h]
       have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp (hDomEval g)
       refine hz.congr
-        (fun (x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup))) => ?_)
+        (fun (x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀
+            (↥(Rep.quotientToInvariants A U.toSubgroup))) => ?_)
       simp only [Function.comp_apply]
       exact (wholeLayer_neg_one_pow_smul_eq_zsmul U _ (x g)).symm
     · simp only [if_neg h, smul_zero]; exact continuous_const
@@ -423,8 +441,9 @@ the Tate norm, mirroring `flexTermTopology_continuous_tateNorm`. -/
 theorem wholeLayerTermTopology_continuous_tateNorm :
     @Continuous _ _ (wholeLayerTermTopology hlc U (-1)) (wholeLayerTermTopology hlc U 0)
       ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (-1) 0).hom := by
-  letI : TopologicalSpace ((↥(Rep.quotientToInvariants A U.toSubgroup))) := wholeLayerCoeffTopology hlc U
-  letI : IsTopologicalAddGroup ((↥(Rep.quotientToInvariants A U.toSubgroup))) :=
+  let : TopologicalSpace ((↥(Rep.quotientToInvariants A U.toSubgroup))) :=
+      wholeLayerCoeffTopology hlc U
+  let : IsTopologicalAddGroup ((↥(Rep.quotientToInvariants A U.toSubgroup))) :=
     wholeLayerCoeffTopology_isTopologicalAddGroup hlc U
   have hnorm : @Continuous _ _ (wholeLayerCoeffTopology hlc U) (wholeLayerCoeffTopology hlc U)
       ⇑((Rep.quotientToInvariants A U.toSubgroup).ρ.norm) := by
@@ -436,7 +455,8 @@ theorem wholeLayerTermTopology_continuous_tateNorm :
     rw [hval]
     exact continuous_finsetSum Finset.univ
       (fun h _ => wholeLayerCoeffTopology_continuous_rho hlc U h)
-  letI tD : TopologicalSpace ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup))) :=
+  let tD : TopologicalSpace ((Fin 0 → (G ⧸ U.toSubgroup)) →₀
+      (↥(Rep.quotientToInvariants A U.toSubgroup))) :=
     wholeLayerTermTopology hlc U (-1)
   rw [tateComplex_d_neg_one]
   show Continuous ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom)
@@ -444,7 +464,8 @@ theorem wholeLayerTermTopology_continuous_tateNorm :
       ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup))) ≃+
         ((Fin 0 → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)))) with he
   have hval : ∀ f : (Fin 0 → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup)),
-      ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom) f = fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
+      ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom) f = fun _ :
+          (Fin 0 → (G ⧸ U.toSubgroup)) =>
         (Rep.quotientToInvariants A U.toSubgroup).ρ.norm (f default) := by
     intro f
     rw [Rep.tateNorm_eq]
@@ -454,13 +475,15 @@ theorem wholeLayerTermTopology_continuous_tateNorm :
     exact congrArg _ (congrArg _ (Subsingleton.elim _ _))
   have hψ : Continuous
       (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)) =>
-        fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) => (Rep.quotientToInvariants A U.toSubgroup).ρ.norm (F' default)) := by
+        fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) => (Rep.quotientToInvariants A U.toSubgroup).ρ.norm
+            (F' default)) := by
     apply continuous_pi
     intro _
     exact hnorm.comp (continuous_apply default)
   refine (hψ.comp continuous_induced_dom).congr (fun f => ?_)
   show (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)) =>
-      fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) => (Rep.quotientToInvariants A U.toSubgroup).ρ.norm (F' default)) (⇑e f)
+      fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) => (Rep.quotientToInvariants A U.toSubgroup).ρ.norm
+          (F' default)) (⇑e f)
     = ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom) f
   rw [hval]
   funext _
@@ -517,10 +540,10 @@ continuous additive map `sc.g = (tateComplex M).d i (i+1)`
 theorem wholeLayerTermTopology_isClosed_cycles :
     @IsClosed _ (wholeLayerTermTopology hlc U i)
       (wholeLayerCycles (A := A) U i : Set ((wholeLayerSc (A := A) U i).X₂)) := by
-  letI tX₂ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
-  letI tX₃ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₃) :=
+  let tX₂ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
+  let tX₃ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₃) :=
     wholeLayerTermTopology hlc U ((ComplexShape.up ℤ).next i)
-  haveI hT2 : @T2Space _ tX₃ := wholeLayerTermTopology_t2Space hlc U _
+  have hT2 : @T2Space _ tX₃ := wholeLayerTermTopology_t2Space hlc U _
   have hcont : @Continuous _ _ tX₂ tX₃ ⇑(wholeLayerSc (A := A) U i).g.hom :=
     wholeLayerTermTopology_continuous_d hlc U i ((ComplexShape.up ℤ).next i)
   have hset : (wholeLayerCycles (A := A) U i : Set ((wholeLayerSc (A := A) U i).X₂)) =
@@ -547,8 +570,8 @@ theorem wholeLayerTermTopology_isClosed_cycles :
 -- blueprint.tex cf:level-compact (cocycles Zⁱ compact)
 theorem wholeLayerCyclesTopology_compactSpace :
     @CompactSpace _ (wholeLayerCyclesTopology hlc U i) := by
-  letI tX₂ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
-  haveI : @CompactSpace _ tX₂ := wholeLayerTermTopology_compactSpace hlc U i
+  let tX₂ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
+  have : @CompactSpace _ tX₂ := wholeLayerTermTopology_compactSpace hlc U i
   have hcl' : @IsClosed _ tX₂ (wholeLayerCycles (A := A) U i : Set _) :=
     wholeLayerTermTopology_isClosed_cycles hlc U i
   exact isCompact_iff_compactSpace.mp hcl'.isCompact
@@ -559,8 +582,8 @@ Hausdorff term `X₂` (`wholeLayerTermTopology_t2Space`). Mirrors
 -- blueprint.tex cf:level-compact (cocycles Zⁱ Hausdorff)
 theorem wholeLayerCyclesTopology_t2Space :
     @T2Space _ (wholeLayerCyclesTopology hlc U i) := by
-  letI tX₂ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
-  haveI : @T2Space _ tX₂ := wholeLayerTermTopology_t2Space hlc U i
+  let tX₂ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
+  have : @T2Space _ tX₂ := wholeLayerTermTopology_t2Space hlc U i
   exact inferInstance
 
 /-- **`Zⁱ` is a topological additive group** for `wholeLayerCyclesTopology`: a
@@ -570,8 +593,8 @@ Mirrors `flexTermTopology_cycles_isTopologicalAddGroup`. -/
 -- blueprint.tex cf:level-compact (cocycles Zⁱ topological add group)
 theorem wholeLayerCyclesTopology_isTopologicalAddGroup :
     @IsTopologicalAddGroup _ (wholeLayerCyclesTopology hlc U i) _ := by
-  letI tX₂ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
-  haveI : @IsTopologicalAddGroup _ tX₂ _ := wholeLayerTermTopology_isTopologicalAddGroup hlc U i
+  let tX₂ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
+  have : @IsTopologicalAddGroup _ tX₂ _ := wholeLayerTermTopology_isTopologicalAddGroup hlc U i
   exact Submodule.topologicalAddGroup (wholeLayerCycles (A := A) U i)
 
 /-- **Continuity of the boundary corestriction `moduleCatToCycles`**. The
@@ -584,9 +607,9 @@ theorem wholeLayerTermTopology_continuous_moduleCatToCycles :
     @Continuous _ _ (wholeLayerTermTopology hlc U ((ComplexShape.up ℤ).prev i))
       (wholeLayerCyclesTopology hlc U i)
       ⇑(wholeLayerSc (A := A) U i).moduleCatToCycles := by
-  letI tX₁ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₁) :=
+  let tX₁ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₁) :=
     wholeLayerTermTopology hlc U ((ComplexShape.up ℤ).prev i)
-  letI tX₂ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
+  let tX₂ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
   refine continuous_induced_rng.mpr ?_
   exact wholeLayerTermTopology_continuous_d hlc U ((ComplexShape.up ℤ).prev i) i
 
@@ -603,12 +626,12 @@ Mirrors `flexTermTopology_isClosed_boundaries`. -/
 theorem wholeLayerTermTopology_isClosed_boundaries :
     @IsClosed _ (wholeLayerCyclesTopology hlc U i)
       (SetLike.coe (wholeLayerBoundaries (A := A) U i)) := by
-  letI tCyc : TopologicalSpace ↥(wholeLayerCycles (A := A) U i) := wholeLayerCyclesTopology hlc U i
-  letI tX₁ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₁) :=
+  let tCyc : TopologicalSpace ↥(wholeLayerCycles (A := A) U i) := wholeLayerCyclesTopology hlc U i
+  let tX₁ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₁) :=
     wholeLayerTermTopology hlc U ((ComplexShape.up ℤ).prev i)
-  haveI hcompact : @CompactSpace _ tX₁ :=
+  have hcompact : @CompactSpace _ tX₁ :=
     wholeLayerTermTopology_compactSpace hlc U ((ComplexShape.up ℤ).prev i)
-  haveI hT2 : @T2Space _ tCyc := wholeLayerCyclesTopology_t2Space hlc U i
+  have hT2 : @T2Space _ tCyc := wholeLayerCyclesTopology_t2Space hlc U i
   have hcont := wholeLayerTermTopology_continuous_moduleCatToCycles hlc U i
   have hset : SetLike.coe (wholeLayerBoundaries (A := A) U i)
       = Set.range ⇑(wholeLayerSc (A := A) U i).moduleCatToCycles :=
@@ -636,8 +659,8 @@ by `Bⁱ`. Mirrors `flexQuotTopology_compactSpace`. -/
 -- blueprint.tex cf:level-compact (layer Zⁱ/Bⁱ compact)
 theorem wholeLayerQuotTopology_compactSpace :
     @CompactSpace _ (wholeLayerQuotTopology hlc U i) := by
-  letI tCyc : TopologicalSpace ↥(wholeLayerCycles (A := A) U i) := wholeLayerCyclesTopology hlc U i
-  haveI : @CompactSpace _ tCyc := wholeLayerCyclesTopology_compactSpace hlc U i
+  let tCyc : TopologicalSpace ↥(wholeLayerCycles (A := A) U i) := wholeLayerCyclesTopology hlc U i
+  have : @CompactSpace _ tCyc := wholeLayerCyclesTopology_compactSpace hlc U i
   exact @Quotient.compactSpace _ tCyc _ _
 
 /-- **The whole-layer `Zⁱ/Bⁱ` is a topological additive group** for
@@ -647,8 +670,8 @@ theorem wholeLayerQuotTopology_compactSpace :
 -- blueprint.tex cf:level-compact (layer Zⁱ/Bⁱ topological add group)
 theorem wholeLayerQuotTopology_isTopologicalAddGroup :
     @IsTopologicalAddGroup (wholeLayerQuot (A := A) U i) (wholeLayerQuotTopology hlc U i) _ := by
-  letI tCyc : TopologicalSpace ↥(wholeLayerCycles (A := A) U i) := wholeLayerCyclesTopology hlc U i
-  haveI : @IsTopologicalAddGroup _ tCyc _ :=
+  let tCyc : TopologicalSpace ↥(wholeLayerCycles (A := A) U i) := wholeLayerCyclesTopology hlc U i
+  have : @IsTopologicalAddGroup _ tCyc _ :=
     wholeLayerCyclesTopology_isTopologicalAddGroup hlc U i
   exact @Submodule.topologicalAddGroup_quotient k ↥(wholeLayerCycles (A := A) U i) _ _
       (LinearMap.ker (wholeLayerSc (A := A) U i).g.hom).module tCyc
@@ -662,10 +685,10 @@ needed. Mirrors `flexQuotTopology_t2Space`. -/
 -- blueprint.tex cf:level-compact (layer Zⁱ/Bⁱ Hausdorff)
 theorem wholeLayerQuotTopology_t2Space :
     @T2Space (wholeLayerQuot (A := A) U i) (wholeLayerQuotTopology hlc U i) := by
-  letI tCyc : TopologicalSpace ↥(wholeLayerCycles (A := A) U i) := wholeLayerCyclesTopology hlc U i
-  haveI : @IsTopologicalAddGroup _ tCyc _ :=
+  let tCyc : TopologicalSpace ↥(wholeLayerCycles (A := A) U i) := wholeLayerCyclesTopology hlc U i
+  have : @IsTopologicalAddGroup _ tCyc _ :=
     wholeLayerCyclesTopology_isTopologicalAddGroup hlc U i
-  haveI hcl' : IsClosed (SetLike.coe (wholeLayerBoundaries (A := A) U i)) :=
+  have hcl' : IsClosed (SetLike.coe (wholeLayerBoundaries (A := A) U i)) :=
     wholeLayerTermTopology_isClosed_boundaries hlc U i
   have h3 := @Submodule.t3_quotient_of_isClosed k ↥(wholeLayerCycles (A := A) U i) _ _
       (LinearMap.ker (wholeLayerSc (A := A) U i).g.hom).module tCyc
@@ -689,9 +712,10 @@ from the compact concrete model. Mirrors `flexLayerTopology_compactSpace`. -/
 -- blueprint.tex cf:level-compact (abstract whole-layer compact)
 theorem wholeLayerLayerTopology_compactSpace :
     @CompactSpace _ (wholeLayerLayerTopology hlc U i) := by
-  letI tQ : TopologicalSpace (wholeLayerQuot (A := A) U i) := wholeLayerQuotTopology hlc U i
-  haveI : @CompactSpace _ tQ := wholeLayerQuotTopology_compactSpace hlc U i
-  letI : TopologicalSpace ((tateCohomologyFunctor i).obj (Rep.quotientToInvariants A U.toSubgroup)) :=
+  let tQ : TopologicalSpace (wholeLayerQuot (A := A) U i) := wholeLayerQuotTopology hlc U i
+  have : @CompactSpace _ tQ := wholeLayerQuotTopology_compactSpace hlc U i
+  let : TopologicalSpace ((tateCohomologyFunctor i).obj
+      (Rep.quotientToInvariants A U.toSubgroup)) :=
     wholeLayerLayerTopology hlc U i
   exact (Equiv.toHomeomorphOfIsInducing
     (wholeLayerHomologyEquiv (A := A) U i).toEquiv ⟨rfl⟩).symm.compactSpace
@@ -702,9 +726,10 @@ by `rfl`) from the Hausdorff concrete model. Mirrors `flexLayerTopology_t2Space`
 -- blueprint.tex cf:level-compact (abstract whole-layer Hausdorff)
 theorem wholeLayerLayerTopology_t2Space :
     @T2Space _ (wholeLayerLayerTopology hlc U i) := by
-  letI tQ : TopologicalSpace (wholeLayerQuot (A := A) U i) := wholeLayerQuotTopology hlc U i
-  haveI : @T2Space _ tQ := wholeLayerQuotTopology_t2Space hlc U i
-  letI : TopologicalSpace ((tateCohomologyFunctor i).obj (Rep.quotientToInvariants A U.toSubgroup)) :=
+  let tQ : TopologicalSpace (wholeLayerQuot (A := A) U i) := wholeLayerQuotTopology hlc U i
+  have : @T2Space _ tQ := wholeLayerQuotTopology_t2Space hlc U i
+  let : TopologicalSpace ((tateCohomologyFunctor i).obj
+      (Rep.quotientToInvariants A U.toSubgroup)) :=
     wholeLayerLayerTopology hlc U i
   exact (Equiv.toHomeomorphOfIsInducing
     (wholeLayerHomologyEquiv (A := A) U i).toEquiv ⟨rfl⟩).symm.t2Space
@@ -716,9 +741,10 @@ by `rfl`) from the topological additive group concrete model. Mirrors
 -- blueprint.tex cf:level-compact (abstract whole-layer topological add group)
 theorem wholeLayerLayerTopology_isTopologicalAddGroup :
     @IsTopologicalAddGroup _ (wholeLayerLayerTopology hlc U i) _ := by
-  letI tQ : TopologicalSpace (wholeLayerQuot (A := A) U i) := wholeLayerQuotTopology hlc U i
-  haveI : @IsTopologicalAddGroup _ tQ _ := wholeLayerQuotTopology_isTopologicalAddGroup hlc U i
-  letI : TopologicalSpace ((tateCohomologyFunctor i).obj (Rep.quotientToInvariants A U.toSubgroup)) :=
+  let tQ : TopologicalSpace (wholeLayerQuot (A := A) U i) := wholeLayerQuotTopology hlc U i
+  have : @IsTopologicalAddGroup _ tQ _ := wholeLayerQuotTopology_isTopologicalAddGroup hlc U i
+  let : TopologicalSpace ((tateCohomologyFunctor i).obj
+      (Rep.quotientToInvariants A U.toSubgroup)) :=
     wholeLayerLayerTopology hlc U i
   exact Topology.IsInducing.topologicalAddGroup (wholeLayerHomologyEquiv (A := A) U i) ⟨rfl⟩
 
@@ -756,11 +782,11 @@ compact whole-layer Tate layer (`wholeLayerLayerTopology_compactSpace`). Mirrors
 -- blueprint.tex cf:level-compact (homology carrier compact)
 theorem homologyCarrierTopology_compactSpace :
     @CompactSpace _ (homologyCarrierTopology hlc V n) := by
-  letI tL : TopologicalSpace
+  let tL : TopologicalSpace
       ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj (Rep.quotientToInvariants A V.toSubgroup)) :=
     wholeLayerLayerTopology hlc V (-((n : ℤ) + 1))
-  haveI : @CompactSpace _ tL := wholeLayerLayerTopology_compactSpace hlc V (-((n : ℤ) + 1))
-  letI : TopologicalSpace (groupHomology (Rep.quotientToInvariants A V.toSubgroup) n) :=
+  have : @CompactSpace _ tL := wholeLayerLayerTopology_compactSpace hlc V (-((n : ℤ) + 1))
+  let : TopologicalSpace (groupHomology (Rep.quotientToInvariants A V.toSubgroup) n) :=
     homologyCarrierTopology hlc V n
   exact (Equiv.toHomeomorphOfIsInducing
     (homologyCarrierEquiv (A := A) V n).symm.toEquiv ⟨rfl⟩).symm.compactSpace
@@ -772,11 +798,11 @@ Hausdorff whole-layer Tate layer (`wholeLayerLayerTopology_t2Space`). Mirrors
 -- blueprint.tex cf:level-compact (homology carrier Hausdorff)
 theorem homologyCarrierTopology_t2Space :
     @T2Space _ (homologyCarrierTopology hlc V n) := by
-  letI tL : TopologicalSpace
+  let tL : TopologicalSpace
       ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj (Rep.quotientToInvariants A V.toSubgroup)) :=
     wholeLayerLayerTopology hlc V (-((n : ℤ) + 1))
-  haveI : @T2Space _ tL := wholeLayerLayerTopology_t2Space hlc V (-((n : ℤ) + 1))
-  letI : TopologicalSpace (groupHomology (Rep.quotientToInvariants A V.toSubgroup) n) :=
+  have : @T2Space _ tL := wholeLayerLayerTopology_t2Space hlc V (-((n : ℤ) + 1))
+  let : TopologicalSpace (groupHomology (Rep.quotientToInvariants A V.toSubgroup) n) :=
     homologyCarrierTopology hlc V n
   exact (Equiv.toHomeomorphOfIsInducing
     (homologyCarrierEquiv (A := A) V n).symm.toEquiv ⟨rfl⟩).symm.t2Space
@@ -789,12 +815,12 @@ theorem homologyCarrierTopology_t2Space :
 -- blueprint.tex cf:level-compact (homology carrier topological add group)
 theorem homologyCarrierTopology_isTopologicalAddGroup :
     @IsTopologicalAddGroup _ (homologyCarrierTopology hlc V n) _ := by
-  letI tL : TopologicalSpace
+  let tL : TopologicalSpace
       ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj (Rep.quotientToInvariants A V.toSubgroup)) :=
     wholeLayerLayerTopology hlc V (-((n : ℤ) + 1))
-  haveI : @IsTopologicalAddGroup _ tL _ :=
+  have : @IsTopologicalAddGroup _ tL _ :=
     wholeLayerLayerTopology_isTopologicalAddGroup hlc V (-((n : ℤ) + 1))
-  letI : TopologicalSpace (groupHomology (Rep.quotientToInvariants A V.toSubgroup) n) :=
+  let : TopologicalSpace (groupHomology (Rep.quotientToInvariants A V.toSubgroup) n) :=
     homologyCarrierTopology hlc V n
   exact Topology.IsInducing.topologicalAddGroup
     (homologyCarrierEquiv (A := A) V n).symm ⟨rfl⟩
@@ -841,15 +867,17 @@ theorem wholeLayerLayer_continuous_transition_of_lift (i : ℤ) (hi : i ≤ 0)
               (⟨φ z.val, hZ z.val z.property⟩ : ↥(wholeLayerCycles (A := A) U i))) :
     @Continuous _ _ (wholeLayerLayerTopology hlc V i) (wholeLayerLayerTopology hlc U i)
       ⇑(CFT.ProfiniteCohomology.tateProfiniteTransition A hVU i hi).hom := by
-  letI tTV : TopologicalSpace ((wholeLayerSc (A := A) V i).X₂) := wholeLayerTermTopology hlc V i
-  letI tTU : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
-  letI tCV : TopologicalSpace ↥(wholeLayerCycles (A := A) V i) := wholeLayerCyclesTopology hlc V i
-  letI tCU : TopologicalSpace ↥(wholeLayerCycles (A := A) U i) := wholeLayerCyclesTopology hlc U i
-  letI tQV : TopologicalSpace (wholeLayerQuot (A := A) V i) := wholeLayerQuotTopology hlc V i
-  letI tQU : TopologicalSpace (wholeLayerQuot (A := A) U i) := wholeLayerQuotTopology hlc U i
-  letI tLV : TopologicalSpace ((tateCohomologyFunctor i).obj (Rep.quotientToInvariants A V.toSubgroup)) :=
+  let tTV : TopologicalSpace ((wholeLayerSc (A := A) V i).X₂) := wholeLayerTermTopology hlc V i
+  let tTU : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
+  let tCV : TopologicalSpace ↥(wholeLayerCycles (A := A) V i) := wholeLayerCyclesTopology hlc V i
+  let tCU : TopologicalSpace ↥(wholeLayerCycles (A := A) U i) := wholeLayerCyclesTopology hlc U i
+  let tQV : TopologicalSpace (wholeLayerQuot (A := A) V i) := wholeLayerQuotTopology hlc V i
+  let tQU : TopologicalSpace (wholeLayerQuot (A := A) U i) := wholeLayerQuotTopology hlc U i
+  let tLV : TopologicalSpace ((tateCohomologyFunctor i).obj
+      (Rep.quotientToInvariants A V.toSubgroup)) :=
     wholeLayerLayerTopology hlc V i
-  letI tLU : TopologicalSpace ((tateCohomologyFunctor i).obj (Rep.quotientToInvariants A U.toSubgroup)) :=
+  let tLU : TopologicalSpace ((tateCohomologyFunctor i).obj
+      (Rep.quotientToInvariants A U.toSubgroup)) :=
     wholeLayerLayerTopology hlc U i
   -- The restricted cocycle map `ψ_Z : Zⁱ_V → Zⁱ_U`.
   set ψ_Z : ↥(wholeLayerCycles (A := A) V i) → ↥(wholeLayerCycles (A := A) U i) :=
@@ -943,7 +971,8 @@ lemma wholeInfTransTateTerm_negSucc_single (n : ℕ)
         (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
           (quotOfQuot V.toSubgroup U.toSubgroup))).f (Int.negSucc n) (Finsupp.single x a)
       = (groupHomology.chainsMap
-          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU).symm.symm.toMonoidHom
+          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+              hVU).symm.symm.toMonoidHom
           (CFT.Foundations.resSymmResHom
             (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU).symm
             (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
@@ -954,7 +983,8 @@ lemma wholeInfTransTateTerm_negSucc_single (n : ℕ)
   show (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
       (CFT.Foundations.infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom).f n
       (Finsupp.single
-        (fun i => QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU (x i)) a)
+        (fun i => QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU (x i))
+            a)
     = Finsupp.single
         (fun i => QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU (x i))
         ((CFT.Foundations.infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom.hom a)
@@ -1044,7 +1074,8 @@ lemma wholeTransitionLift_cycles_le_two (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -
         (ComplexShape.embeddingUpIntLE (-1))).d (m + 1) m).hom
       (((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).restrictionXIso
           (ComplexShape.embeddingUpIntLE (-1)) hf1).inv.hom x) = 0 := by
-    rw [HomologicalComplex.restriction_d_eq (K := tateComplex (Rep.quotientToInvariants A V.toSubgroup))
+    rw [HomologicalComplex.restriction_d_eq (K := tateComplex
+        (Rep.quotientToInvariants A V.toSubgroup))
       (e := ComplexShape.embeddingUpIntLE (-1)) hf1 hf0]
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
     rw [show ((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).restrictionXIso
@@ -1056,7 +1087,8 @@ lemma wholeTransitionLift_cycles_le_two (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -
           ((ComplexShape.up ℤ).next (Int.negSucc (m + 1)))).hom x = 0 from hx, map_zero]
   -- Step 2: `tateNegTermHom = restrictionLEIso.hom.f (m+1)` (chain map).
   have h2 := homComplex_f_mem_ker'
-    (tateComplexConnectData (Rep.quotientToInvariants A V.toSubgroup)).restrictionLEIso.hom (m + 1) m h1
+    (tateComplexConnectData (Rep.quotientToInvariants A V.toSubgroup)).restrictionLEIso.hom
+        (m + 1) m h1
   -- Step 3: `deflationChainsTerm = chainsMap.f (m+1)` (chain map).
   have h3 := homComplex_f_mem_ker'
     (groupHomology.chainsMap
@@ -1089,7 +1121,8 @@ lemma wholeTransitionLift_cycles_le_two (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -
           (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup)))
         (e := ComplexShape.embeddingUpIntLE (-1)) hf1 hf0] at e4
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at e4
-    have e5 := congrArg (((tateComplex (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+    have e5 := congrArg (((tateComplex (Rep.quotientToInvariants
+        (Rep.quotientToInvariants A V.toSubgroup)
         (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup))).restrictionXIso
         (ComplexShape.embeddingUpIntLE (-1)) hf0).hom.hom) e4
     rw [map_zero, ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply] at e5
@@ -1135,7 +1168,8 @@ lemma wholeTransitionLiftComp_eq_psi (n : ℕ) :
 
 /-- **Seam (norm-boundary) cocycle compatibility of `ψ` at `i = -1`**
 (`cf:flexibility`, whole layer).  `ψ` carries the degree-`(-1)` cocycles
-`ker (tateNorm (Rep.quotientToInvariants A V))` into `ker (tateNorm C)` (`C = Rep.quotientToInvariants (Rep.quotientToInvariants A V) Q`).
+`ker (tateNorm (Rep.quotientToInvariants A V))` into `ker (tateNorm C)`
+    (`C = Rep.quotientToInvariants (Rep.quotientToInvariants A V) Q`).
 The genuine norm content is `deflationChainsTerm_zero_tateNorm_ker`; the four seam
 plumbing factors are `eqToHom` casts, so the composite is (definitionally) the
 deg-`0` deflation chains term.  Plain-layer analogue of
@@ -1166,7 +1200,8 @@ lemma wholeTransitionLift_cycles_neg_one (i : ℤ) (hi : i ≤ -1) (hne : i = -1
   intro x hx
   have hnext : (ComplexShape.up ℤ).next (-1) = 0 :=
     ComplexShape.next_eq' _ (by simp)
-  have hxd : ((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).d (Int.negSucc 0) 0).hom x = 0 := by
+  have hxd : ((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).d (Int.negSucc 0) 0).hom x =
+      0 := by
     have hk : ((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).d (-1)
         ((ComplexShape.up ℤ).next (-1))).hom x = 0 := LinearMap.mem_ker.mp hx
     exact hnext ▸ hk
@@ -1219,7 +1254,8 @@ Plain-layer analogue of `restrictedInfTransTateIso_hom_mkQ`: on the concrete
 that transport iso is (definitionally) `homologyMap (wholeInfTransTateComplexIso).hom i`. -/
 -- blueprint.tex profinite-cohom:tate-profinite (whole-layer third-iso, induced hom.)
 lemma wholeInfTransTateIso_hom_mkQ (i : ℤ)
-    (z : LinearMap.ker ((tateComplex (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+    (z : LinearMap.ker ((tateComplex (Rep.quotientToInvariants
+        (Rep.quotientToInvariants A V.toSubgroup)
         (quotOfQuot V.toSubgroup U.toSubgroup))).sc i).g.hom)
     (hz : (wholeInfTransTateTerm A hVU i).hom z.val ∈
         LinearMap.ker ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).sc i).g.hom) :
@@ -1258,7 +1294,7 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
               wholeTransitionLift_cycles A hVU i hi z.val z.property⟩ :
             ↥(wholeLayerCycles (A := A) U i)) := by
   obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = Int.negSucc n := ⟨(-i - 1).toNat, by omega⟩
-  haveI : NeZero n := ⟨by rintro rfl; rw [Int.negSucc_eq] at hi2; norm_num at hi2⟩
+  have : NeZero n := ⟨by rintro rfl; rw [Int.negSucc_eq] at hi2; norm_num at hi2⟩
   have hres : (ComplexShape.embeddingUpIntLE (-1)).f n = Int.negSucc n := by
     simp only [ComplexShape.embeddingUpIntLE_f]; omega
   -- peel helper: `e.hom x = y → x = e.inv y` for a `ModuleCat` iso.
@@ -1268,9 +1304,11 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
     rw [← hxy, ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
   -- Restate the goal in the raw `moduleCatHomologyIso` spelling (defeq to
   -- `wholeLayerHomologyEquiv`) so the four `mkQ` lemmas match syntactically.
-  show ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).sc (Int.negSucc n)).moduleCatHomologyIso.hom.hom
+  show ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).sc
+      (Int.negSucc n)).moduleCatHomologyIso.hom.hom
         ((CFT.ProfiniteCohomology.tateProfiniteTransition A hVU (Int.negSucc n) hi0).hom
-          (((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).sc (Int.negSucc n)).moduleCatHomologyIso.inv.hom
+          (((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).sc
+              (Int.negSucc n)).moduleCatHomologyIso.inv.hom
             (Submodule.Quotient.mk z)))
       = Submodule.Quotient.mk
           (⟨wholeTransitionLift A hVU (Int.negSucc n) hi z.val,
@@ -1290,7 +1328,8 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
       ∈ LinearMap.ker ((groupHomology.inhomogeneousChains
           (Rep.quotientToInvariants A V.toSubgroup)).sc n).g.hom :=
     tateNegTermHom_mem_ker (Rep.quotientToInvariants A V.toSubgroup) n z
-  have h1 := peel _ _ _ (tateNegIsoHomology_hom_mkQ (Rep.quotientToInvariants A V.toSubgroup) n z hz1)
+  have h1 := peel _ _ _ (tateNegIsoHomology_hom_mkQ (Rep.quotientToInvariants A V.toSubgroup) n z
+      hz1)
   set t1 : LinearMap.ker ((groupHomology.inhomogeneousChains
       (Rep.quotientToInvariants A V.toSubgroup)).sc n).g.hom := ⟨_, hz1⟩ with ht1
   -- Factor 3 (`deflationChainsTerm`): chains cocycle (component of a chain map).
@@ -1302,7 +1341,8 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
     exact chainsMap_f_mem_ker_sc_g'
       (groupHomology.chainsMap
         (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
-        (deflCoeff (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)))
+        (deflCoeff (Rep.quotientToInvariants A V.toSubgroup)
+            (quotOfQuot V.toSubgroup U.toSubgroup)))
       n t1.val (LinearMap.mem_ker.mp t1.2)
   have h2 := peel _ _ _ (deflationHomology_mkQ (Rep.quotientToInvariants A V.toSubgroup)
     (quotOfQuot V.toSubgroup U.toSubgroup) n t1 hz2)
@@ -1315,17 +1355,22 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
           (ComplexShape.embeddingUpIntLE (-1)) (i := n) (i' := Int.negSucc n) hres).hom.hom
         ((tateNegTermInv (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)) n).hom t2.val)
-      ∈ LinearMap.ker ((tateComplex (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+      ∈ LinearMap.ker ((tateComplex (Rep.quotientToInvariants
+          (Rep.quotientToInvariants A V.toSubgroup)
           (quotOfQuot V.toSubgroup U.toSubgroup))).sc (Int.negSucc n)).g.hom :=
     tateNegTermInv_restrictionXIso_mem_cycles
-      (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)) n t2
+      (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+          (quotOfQuot V.toSubgroup U.toSubgroup)) n t2
   have h3 := peel _ _ _ (tateNegIsoHomology_inv_mkQ
-    (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)) n t2 hz3)
-  set t3 : LinearMap.ker ((tateComplex (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+    (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+        (quotOfQuot V.toSubgroup U.toSubgroup)) n t2 hz3)
+  set t3 : LinearMap.ker ((tateComplex (Rep.quotientToInvariants
+      (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup))).sc (Int.negSucc n)).g.hom := ⟨_, hz3⟩ with ht3
   -- Factor 6 (`wholeInfTransTateTerm`): lands in the target Tate cocycles.
   have hz4 : (wholeInfTransTateTerm A hVU (Int.negSucc n)).hom t3.val
-      ∈ LinearMap.ker ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).sc (Int.negSucc n)).g.hom := by
+      ∈ LinearMap.ker ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).sc
+          (Int.negSucc n)).g.hom := by
     have hc := wholeTransitionLift_cycles A hVU (Int.negSucc n) hi z.val z.property
     rw [wholeTransitionLift_eq A hVU n hi] at hc
     exact hc
@@ -1357,7 +1402,8 @@ These are the whole-layer analogues of `restrictedDeflationChainsTerm_continuous
 and `flexTermTopology_continuous_restrictedInfTransTateTerm`, and are proved here
 against the whole-layer coefficient topology `wholeLayerCoeffTopology` on
 `Rep.quotientToInvariants A V` and the *induced* deflation-target coefficient topology
-`wholeDeflTargetCoeffTopology` on `Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)`. -/
+`wholeDeflTargetCoeffTopology` on `Rep.quotientToInvariants (Rep.quotientToInvariants A V)
+    (quotOfQuot V U)`. -/
 
 section WholeTransitionLiftContinuity
 
@@ -1388,8 +1434,9 @@ of `subrepUDCoeffTopology_isTopologicalAddGroup`. -/
 -- blueprint.tex cf:flexibility (whole-layer transition maps continuous, i ≤ -2)
 theorem wholeDeflTargetCoeffTopology_isTopologicalAddGroup :
     @IsTopologicalAddGroup _ (wholeDeflTargetCoeffTopology A hlc hVU) _ := by
-  letI tU : TopologicalSpace ↥(Rep.quotientToInvariants A U.toSubgroup) := wholeLayerCoeffTopology hlc U
-  haveI : @IsTopologicalAddGroup _ tU _ :=
+  let tU : TopologicalSpace ↥(Rep.quotientToInvariants A U.toSubgroup) := wholeLayerCoeffTopology
+      hlc U
+  have : @IsTopologicalAddGroup _ tU _ :=
     wholeLayerCoeffTopology_isTopologicalAddGroup hlc U
   exact topologicalAddGroup_induced
     (infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom.hom.toAddMonoidHom
@@ -1425,8 +1472,10 @@ theorem wholeDeflTargetCoeffTopology_continuous_deflCoeff :
     @Continuous _ _ (wholeLayerCoeffTopology hlc V) (wholeDeflTargetCoeffTopology A hlc hVU)
       ⇑(deflCoeff (Rep.quotientToInvariants A V.toSubgroup)
           (quotOfQuot V.toSubgroup U.toSubgroup)).hom := by
-  letI tAmbV : TopologicalSpace (Rep.quotientToInvariants A V.toSubgroup) := wholeLayerCoeffTopology hlc V
-  letI tAmbU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := wholeLayerCoeffTopology hlc U
+  let tAmbV : TopologicalSpace (Rep.quotientToInvariants A V.toSubgroup) :=
+      wholeLayerCoeffTopology hlc V
+  let tAmbU : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) :=
+      wholeLayerCoeffTopology hlc U
   refine continuous_induced_rng.mpr ?_
   -- the ambient composite equals the layer norm transition `N_{U/V}`
   have hbase : @Continuous _ _ (flexFactorTopology hlc V) (flexFactorTopology hlc U)
@@ -1451,7 +1500,8 @@ theorem wholeDeflTargetCoeffTopology_continuous_deflCoeff :
         (quotOfQuot V.toSubgroup U.toSubgroup)).hom a :
         (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
           (quotOfQuot V.toSubgroup U.toSubgroup)).V) : Rep.quotientToInvariants A V.toSubgroup)
-      = normEndo (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup) a from
+      = normEndo (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)
+          a from
     deflCoeff_hom_apply _ _ a]
   exact (normEndo_quotOfQuot_coe hVU a).symm ▸ rfl
 
@@ -1466,7 +1516,8 @@ deflation `f`/`φ`, the target `ContinuousAdd`
 -- blueprint.tex cf:flexibility (whole-layer transition maps continuous, i ≤ -2)
 theorem wholeDeflTargetTopology_continuous_deflationChainsTerm (n : ℕ) :
     @Continuous _ _
-      (chainsTermTopology (Rep.quotientToInvariants A V.toSubgroup) (wholeLayerCoeffTopology hlc V) n)
+      (chainsTermTopology (Rep.quotientToInvariants A V.toSubgroup)
+          (wholeLayerCoeffTopology hlc V) n)
       (chainsTermTopology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
           (quotOfQuot V.toSubgroup U.toSubgroup)) (wholeDeflTargetCoeffTopology A hlc hVU) n)
       ⇑(deflationChainsTerm (Rep.quotientToInvariants A V.toSubgroup)
@@ -1499,9 +1550,10 @@ theorem wholeLayerTermTopology_continuous_wholeInfTransTateTerm (n : ℕ) :
   set φ : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup)) → (Rep.quotientToInvariants A U.toSubgroup) :=
     ⇑(infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom.hom with hφ
-  letI tSub : TopologicalSpace (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+  let tSub : TopologicalSpace (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup)) := wholeDeflTargetCoeffTopology A hlc hVU
-  letI tRes : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := wholeLayerCoeffTopology hlc U
+  let tRes : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) :=
+      wholeLayerCoeffTopology hlc U
   set eD := (Finsupp.addEquivFunOnFinite :
       ((Fin n → ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)) →₀
         (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
@@ -1514,7 +1566,8 @@ theorem wholeLayerTermTopology_continuous_wholeInfTransTateTerm (n : ℕ) :
         ((Fin n → (G ⧸ U.toSubgroup)) → (Rep.quotientToInvariants A U.toSubgroup))) with hECdef
   have hCodEq : wholeLayerTermTopology hlc U (Int.negSucc n)
       = TopologicalSpace.induced eC Pi.topologicalSpace := rfl
-  letI tDom : TopologicalSpace ((tateComplex (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+  let tDom : TopologicalSpace ((tateComplex (Rep.quotientToInvariants
+      (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup))).X (Int.negSucc n)) :=
     tateNegTermTopology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup)) (wholeDeflTargetCoeffTopology A hlc hVU) n
@@ -1589,7 +1642,8 @@ Continuity assembles from the four structural reindexing factors (generic
 `tateNegRestrictionTopology_continuous_reindex_inv/_tateNegTermHom/_tateNegTermInv/
 _reindex_hom` of `FlexibilityLayerCompact.lean`, instantiated at
 `M = Rep.quotientToInvariants A V.toSubgroup` and
-`M = Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)`),
+`M = Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+    (quotOfQuot V.toSubgroup U.toSubgroup)`),
 the whole-layer deflation chains factor
 (`wholeDeflTargetTopology_continuous_deflationChainsTerm`, child `-4-1-1-2`) and
 the whole-layer third-iso Tate factor
@@ -1608,31 +1662,37 @@ lemma wholeTransitionLift_continuous (i : ℤ) (hi : i ≤ -1) :
     rw [wholeTransitionLift_eq A hVU n hi]; rfl
   rw [hfun]
   -- register the seven term topologies (endpoints + the five intermediate carriers)
-  letI := wholeLayerTermTopology hlc V (Int.negSucc n)
-  letI := wholeLayerTermTopology hlc U (Int.negSucc n)
-  letI := tateNegRestrictionTopology (Rep.quotientToInvariants A V.toSubgroup) n
+  let := wholeLayerTermTopology hlc V (Int.negSucc n)
+  let := wholeLayerTermTopology hlc U (Int.negSucc n)
+  let := tateNegRestrictionTopology (Rep.quotientToInvariants A V.toSubgroup) n
     (wholeLayerTermTopology hlc V (Int.negSucc n))
-  letI := chainsTermTopology (Rep.quotientToInvariants A V.toSubgroup) (wholeLayerCoeffTopology hlc V) n
-  letI := chainsTermTopology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+  let := chainsTermTopology (Rep.quotientToInvariants A V.toSubgroup)
+      (wholeLayerCoeffTopology hlc V) n
+  let := chainsTermTopology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup)) (wholeDeflTargetCoeffTopology A hlc hVU) n
-  letI := tateNegRestrictionTopology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+  let := tateNegRestrictionTopology (Rep.quotientToInvariants
+      (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup)) n
     (tateNegTermTopology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup)) (wholeDeflTargetCoeffTopology A hlc hVU) n)
-  letI := tateNegTermTopology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+  let := tateNegTermTopology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup)) (wholeDeflTargetCoeffTopology A hlc hVU) n
   -- per-factor continuities threading the intermediate term topologies
-  have f1 := tateNegRestrictionTopology_continuous_reindex_inv (Rep.quotientToInvariants A V.toSubgroup) n
+  have f1 := tateNegRestrictionTopology_continuous_reindex_inv
+      (Rep.quotientToInvariants A V.toSubgroup) n
     (wholeLayerTermTopology hlc V (Int.negSucc n))
-  have f2 := tateNegRestrictionTopology_continuous_tateNegTermHom (Rep.quotientToInvariants A V.toSubgroup) n
+  have f2 := tateNegRestrictionTopology_continuous_tateNegTermHom
+      (Rep.quotientToInvariants A V.toSubgroup) n
     (wholeLayerTermTopology hlc V (Int.negSucc n))
   have f3 := wholeDeflTargetTopology_continuous_deflationChainsTerm A hlc hVU n
   have f4 := tateNegRestrictionTopology_continuous_tateNegTermInv
-    (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)) n
+    (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+        (quotOfQuot V.toSubgroup U.toSubgroup)) n
     (tateNegTermTopology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup)) (wholeDeflTargetCoeffTopology A hlc hVU) n)
   have f5 := tateNegRestrictionTopology_continuous_reindex_hom
-    (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)) n
+    (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+        (quotOfQuot V.toSubgroup U.toSubgroup)) n
     (tateNegTermTopology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup)) (wholeDeflTargetCoeffTopology A hlc hVU) n)
   have f6 := wholeLayerTermTopology_continuous_wholeInfTransTateTerm A hlc hVU n
@@ -1684,15 +1744,15 @@ theorem layerNormTransitionHomology_continuous :
     @Continuous _ _ (homologyCarrierTopology hlc V n) (homologyCarrierTopology hlc U n)
       ⇑(layerNormTransitionHomology (A := A) hVU n).hom := by
   have hi : (-((n : ℤ) + 1)) ≤ 0 := by omega
-  letI tLV : TopologicalSpace
+  let tLV : TopologicalSpace
       ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj (Rep.quotientToInvariants A V.toSubgroup)) :=
     wholeLayerLayerTopology hlc V (-((n : ℤ) + 1))
-  letI tLU : TopologicalSpace
+  let tLU : TopologicalSpace
       ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj (Rep.quotientToInvariants A U.toSubgroup)) :=
     wholeLayerLayerTopology hlc U (-((n : ℤ) + 1))
-  letI tCV : TopologicalSpace (groupHomology (Rep.quotientToInvariants A V.toSubgroup) n) :=
+  let tCV : TopologicalSpace (groupHomology (Rep.quotientToInvariants A V.toSubgroup) n) :=
     homologyCarrierTopology hlc V n
-  letI tCU : TopologicalSpace (groupHomology (Rep.quotientToInvariants A U.toSubgroup) n) :=
+  let tCU : TopologicalSpace (groupHomology (Rep.quotientToInvariants A U.toSubgroup) n) :=
     homologyCarrierTopology hlc U n
   -- The two presentation homeomorphisms (inducing by `rfl`).
   have heV : @Continuous _ _ tCV tLV ⇑(homologyCarrierEquiv (A := A) V n).symm :=

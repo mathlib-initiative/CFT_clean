@@ -80,9 +80,18 @@ notes: |
   `negDegSeamNaiveTargetLift0` ×4, `tateNegOneClass`, `TateCupExplicitPosStar`, `indRightTranslate` ×3, `negSeamAcyclicityPrimitive(0)`,
   `negDegSeamTargetLift0Gen`, `negDegSeamTargetLiftQGen`, `negSeamTargetNaiveLiftM0` ×2, `negSeamNaiveLift(0)`, `seamDescentH0Class`,
   `negSeamAcyclicityReconcileM0`, `tateCocycleClassHomCochainCycle` ×1) — those are this task's final session.
-  The 66 `set_option backward.isDefEq.respectTransparency.types false in` are declared seams: each one whose row names a CFT
-  definition needs an annotation (`cause: construction`); try deleting them first (several may be obsolete, like the heartbeats).
-  `erw`: 41 calls / 50 rewrites; `sweep_erw.py run --files Cup/TateExplicit` verdicts — see the session-1 commit message.
+  `set_option backward.isDefEq.respectTransparency.types false in`: one compile with all 66 deleted failed in only 6
+  declarations (`cochainCup_Dstd_negTwo_one_iCycles_apply`, `iCycles_tateCocycleClassHomCochainCycle_apply`,
+  `iCycles_tateNegOneHomCycle_hom_gen`, `homologyπ_tateNegOneTateCycle`, `tateCup_pNeg_source_qgen`, `tateCup_explicit_pNeg_q0`);
+  the other 60 were deleted. Their seams are unchanged (176 FAIL before and after) but are now hidden: re-measured on the
+  final draft, 271 checked, 176 FAIL, 170 hidden (87 hidden `ours`, 83 upstream-only), 6 declared. Each hidden `ours` row
+  must end up fixed at its definition or declared with `set_option backward.isDefEq.respectTransparency false in` +
+  annotation (the 6 kept `.types` flags need annotations too).
+  `erw`: `sweep_erw.py run --files Cup/TateExplicit` (1112 s, 8 jobs): 48 of 50 rewrites demotable; 38 calls demoted to `rw`
+  (build-verified on the flag-free text). Kept: `erw [hSCseam]` and `erw [tateCup_explicit_zero_one …]` (sweep: `rw` fails —
+  say so in their annotation/comment), and `erw [iCycles_tateNegTwoHomCycle_hom_mixedNegIso_inv_single, iCycles_…]` in
+  `cochainCup_Dstd_negTwo_one_iCycles_apply` (demotable per the sweep, but that declaration keeps its `.types` flag:
+  re-test under the absorber rule of TechDebt.md §10 before demoting).
 
   Lessons:
     - Next time, run `seamcheck.py` early on a big module: with automatic slicing (14 slices, `--jobs 16`) it measured this
@@ -93,5 +102,7 @@ notes: |
       quoting `-/` or "degrees -2/-1", TechDebt.md §9 trap 4); decide comment-vs-code with `scripts/sorry_check.strip_comments`.
     - Next time a retired helper has a one-line Mathlib equivalent (`Function.Surjective.comp_left`), inline it at the site rather
       than re-adding the helper; follow `obtain` on a lambda-applied equation with `beta_reduce at h`.
+    - Next time, delete every inherited scoped `respectTransparency` flag in one scratch compile (`lake env lean` on a copy
+      under `.lake/`, ~25 s here) and restore only those whose declarations error: 60 of 66 were dead.
     - A module that is green but not gate-clean cannot land; park it under `tasks/sources/drafts/` (outside the `CFT.+` glob)
       and file the remaining work as children, rather than losing the session's Lean.

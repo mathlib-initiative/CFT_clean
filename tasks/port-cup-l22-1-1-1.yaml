@@ -40,7 +40,8 @@ description: |
   `cyclesCup`, `cochainCupBilin`, `cochainCupMap`.
 
   ## What is already measured
-  A what-if run (`seamcheck.py --assume <all 18> --upstream superset`) turned only 5 of the 175 failing
+  After the draft's 60 dead `respectTransparency.types` flags were deleted (end of session 1) the same seams are hidden:
+  87 hidden `ours` rows, same definition list. A what-if run (on the pre-deletion text) (`seamcheck.py --assume <all 18> --upstream superset`) turned only 5 of the 175 failing
   theorems into passes (`tateδ_tateH0Class`, `tateCup_explicit_pNeg_base_bridge`, `tateNegCupCochain_smul`,
   `tateNegCupCochain_add`, `kernelTateToKerNorm_hom_comp_subtype`) and moved hidden `ours` 48 → 44: blanket
   tagging is NOT the cure here. Expect API lemmas (`tateCocycleClass_def`/an `_apply` form that consumers

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unNormQuotLimitCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "worked: `unNormQuotFullLimitIso_inv_π` (whose port-source statement applies the iso to `z : ↥(unNormQuotLimitSub B)`, typed against the cone point) checks at `.implicit`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateLESUNNormQuotZeroTermIso -> hidden_needs_ours 0 (was 4 theorems needing ours before the fixes)"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Cone` literal with point `ModuleCat.of k ↥(unNormQuotLimitSub B)` and legs `ModuleCat.ofHom (unNormQuotLimitSubEval …)`; naturality is a proof (same as the tagged `layerTateZeroLimitCone`). Statement-forced.",
+ "task": "port-classformations-l21-1",
+ "date": "2026-10-06"
+}

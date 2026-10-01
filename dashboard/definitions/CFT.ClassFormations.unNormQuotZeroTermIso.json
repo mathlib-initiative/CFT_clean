@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unNormQuotZeroTermIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition",
+   "outcome": "worked: `unNormQuotZeroTermIso_inv_π` no longer needs it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateLESUNNormQuotZeroTermIso -> hidden_needs_ours 0 (was 4 theorems needing ours before the fixes)"
+  }
+ ],
+ "reason": "Transparent wrapper: iso composite `(Functor.Initial.limitIso …).trans ((unNormQuotFullLimitIso B).trans (unNormQuotLinearQuotEquiv B hB).toModuleIso)` of named isos (same as the tagged `tateLESQuotZeroTermIso`).",
+ "task": "port-classformations-l21-1",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unNormQuotLimit",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (an `AddInvLim` of the named transitions `unNormTateTransition`), and `unNormQuotDiag_surjective` reads coherence through `mem_unNormQuotLimitSub` then `mem_AddInvLim`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateLESUNNormQuotZeroTermIso -> hidden_needs_ours 0 (was 4 theorems needing ours before the fixes)"
+  }
+ ],
+ "reason": "Transparent wrapper: `AddInvLim` applied to the named transition maps; same treatment as the tagged `negOneLimit`.",
+ "task": "port-classformations-l21-1",
+ "date": "2026-10-06"
+}

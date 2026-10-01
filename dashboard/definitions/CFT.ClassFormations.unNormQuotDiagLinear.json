@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unNormQuotDiagLinear",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `unNormQuotDiagLinear_val_apply`, used by `rw` in `unNormQuotDiagLinear_ker`, `unNormQuotDiag_surjective` and `unNormQuotZeroTermIso_inv_π` (instead of `simp only [unNormQuotDiagLinear, LinearMap.coe_mk, …]` and a terminal defeq `exact`)",
+   "outcome": "worked; residual needs are Mathlib-only (`OrderDual.toDual/ofDual`, `Equiv.refl`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateLESUNNormQuotZeroTermIso -> hidden_needs_ours 0 (was 4 theorems needing ours before the fixes)"
+  }
+ ],
+ "reason": "Structure-built `LinearMap` (not a wrapper); its component lemma is the intended unfolding point (same as `tateZeroDiagLinear`).",
+ "task": "port-classformations-l21-1",
+ "date": "2026-10-06"
+}

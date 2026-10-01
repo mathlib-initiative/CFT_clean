@@ -590,7 +590,6 @@ def CorProjAt (p q : ℕ) : Prop :=
         (cupH (Rep.res H.subtype A) (Rep.res H.subtype B) p q α ((res B H q).hom β))
       = cupH A B p q ((cor A H p).hom α) β
 
-set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex cup:res-cor-inf (iv): left-slot dimension-shift descent
 -- Proof length (~80 lines, port-cup-l22-1): necessary — the blueprint step has five
 -- distinct moves (δ-surjectivity on `H`, δ across the cup on `H`, δ across `cor`, the

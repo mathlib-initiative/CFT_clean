@@ -87,13 +87,29 @@ notes: |
   they were left untouched (task rule: only this module's proof). A later cleanup may correct them.
 
   Structure (all in CorLayerCoeffTransport.lean, private): `indV_mk_map_mul_rho` (IndV coinvariance relation),
-  `transportTail_summand_out`, `transportTail_block_eq` (per double coset, 92 lines, three-questions comment),
+  `transportTail_summand_out`, `transportTail_block_eq` (per double coset, 83 lines, three-questions comment),
   `transportTail_sum_eq`, `transportTail_coeff_eq` (73 lines, comment), `exists_transportTail_incl` (the inclusion
   `A^U ⊆ A^{K∩U}` on L, packaged as `∃ ι, ∀ x, ↑(ι x) = ↑x` so its equivariance proof never enters a goal),
-  `transportTail_shapiro_slide`; the main proof is 74 lines (comment above it). No new defs, no new markers, no
+  `transportTail_shapiro_slide`; the main proof is 77 lines (comment above it). No new defs, no new markers, no
   erw, no file-level options.
 
+  Session 2 (worker, review round 1 request_changes on criteria 4/5): `transportTail_summand_out` no longer uses
+  `change`: `simp only [← Representation.IntertwiningMap.toLinearMap_apply]` turns `(coeffNorm _ _).hom v` into the
+  `.hom.toLinearMap v` form that `coeffNorm_hom_apply_mk` is stated for (plain `rw [coeffNorm_hom_apply_mk]` fails
+  on the `.hom` coercion), then `rw [Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
+  LinearMap.coe_restrict_apply, coeffNorm_hom_apply_mk, MonoidHom.comp_apply, Subgroup.coe_subtype]`. The duplicated
+  12-line `hrel` block is now `have hrel := indV_mk_map_mul_rho (k := k) (corLayerSubgroup K U).subtype (…).ρ` in
+  both proofs. Three-questions comments corrected (block_eq ~83, coeff_eq ~73, main ~77 lines, each with the
+  strategy/circularity answer). This module's stale "deferred / genuinely homological" docstrings on
+  `homologyRes_naturality` and `corLayerCoeff_homology_transport_tail` were rewritten (the module header's
+  remark that no Rep-level ISO A_U ≅ A^U exists is still true and kept). `CorLayerCoeffTransportRep.lean`'s
+  docstrings are still stale (not touched). Lead for the l09-1 cleanup: the existing `difficult` verdict on
+  `tateLayerRelabelIso` never tried `rw [tateLayerRelabelIso]` (equation lemma) before `ext`, which the compat-square step of
+  `corLayerCoeff_transport_tail_lhs_eq_normalForm` (line ~656) shows to be seam-free.
+
   Lessons:
+  - Next time an API lemma stated on `f.hom.toLinearMap v` does not fire on a goal showing `f.hom v`, bridge with
+    `simp only [← Representation.IntertwiningMap.toLinearMap_apply]` instead of a `change` (§C18).
   - Next time a "Rep-level identity is false, the content is homological" verdict blocks a proof, check the
     TARGET of the refuting comparison first: here the refutation mapped into coinvariants `C_{U'}`, while both real
     chains end in invariants `C^{U'}`; with the right common coefficient the identity is a plain coset regrouping.
@@ -102,14 +118,12 @@ notes: |
     type-correct at implicit" and `dsimp [functor_obj]` cannot reach implicit args. Idiom that worked: state the
     step as a clean `have`/private lemma and close with `Eq.trans ?_ (congrArg (· ≫ T) (lemma …))` plus
     `(Category.assoc _ _ _).symm.trans (Category.assoc _ _ _).symm` (default-transparency unification).
-  - To keep a `Rep.ofHom ⟨_, equivariance⟩` out of rewrite targets, obtain it as `∃ ι, ∀ x, ↑(ι.hom x) = ↑x`
-    (opaque local); then rewrite targets stay type-correct at `.implicit`.
   - `groupHomology.indIso_naturality` is stated under `classical` (instance `fun a b => Classical.propDecidable
     (a = b)`); bridge to an ambient `[DecidableEq (G ⧸ U)]` with
     `rw [show (fun a b => Classical.propDecidable (a = b) : DecidableEq _) = ‹_› from Subsingleton.elim _ _]`
-    (`congr`/`convert` on the indIso instance time out at 200000 heartbeats).
+    (`congr`/`convert` on the indIso instance time out at 200000 heartbeats). Likewise keep a
+    `Rep.ofHom ⟨_, equivariance⟩` out of rewrite targets by obtaining it as `∃ ι, ∀ x, ↑(ι.hom x) = ↑x`.
   - A compatible-pair square whose `rfl` needs a `difficult`-verdict iso (here `tateLayerRelabelIso`) can often be
     closed seam-free in a NEW proof by `rw [thatIso]` (equation lemma) before `ext x; exact …`: seamcheck then
-    reports only Mathlib constants (`Rep.mkIso`, `LinearEquiv.refl`), hidden ours 0.
-  - A private lemma whose statement mentions `groupHomology` of a section-variable `A : Rep k G` can time out in
-    `whnf` while solving the carrier universe; pin it once in a binder (`(A : Rep.{u} k G)`).
+    reports only Mathlib constants (`Rep.mkIso`, `LinearEquiv.refl`), hidden ours 0. (A private lemma mentioning
+    `groupHomology` of a section-variable `A` may time out in `whnf` on the universe: pin `(A : Rep.{u} k G)`.)

@@ -138,6 +138,7 @@ new hypothesis on `A`, `h1` is the exact layer supply.  The degree is written as
 `j + 1` (positive), which is exactly the `m ≥ 1` range the dimension shift needs. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) / foundations:dim-shift —
 -- coefficient-level layer matching
+@[implicit_reducible]
 noncomputable def contShiftUpFiniteLayerMatchIso (A : Rep.{u} k G) (V : Subgroup G)
     [V.Normal] (hVc : IsClosed (V : Set G)) (hVopen : IsOpen (V : Set G))
     (hA : IsDiscrete A)

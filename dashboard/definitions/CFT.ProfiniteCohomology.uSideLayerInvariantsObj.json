@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideLayerInvariantsObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResRightUSide.lean (ported in this task)",
+   "outcome": "seam removed in the consumer; no new build errors or warnings",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.ContinuousInfResRightUSide: `uSideLayerInvariantsRightMap_refl`/`_comp` hidden `ours` (needs uSideLayerInvariantsObj, uSideLayerInvariantsRightMap) -> residual needs only Mathlib's LinearMap.restrict/domRestrict/codRestrict/Submodule.subtype (convention); `lake build` green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `ModuleCat.of k` of the invariants submodule of the known representation `conjQuotientRepresentation …`, normality instances `haveI`.",
+ "task": "port-profinitecohomology-l11-1",
+ "date": "2026-10-05"
+}

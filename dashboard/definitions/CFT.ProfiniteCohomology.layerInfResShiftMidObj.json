@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResShiftMidObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResShiftLayerFunctor.lean",
+   "outcome": "seam removed in the consumer; no new build errors or warnings",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.ContinuousInfResContShiftFinalNatIso (+ its 4 defining modules): `contShiftUpFiniteShiftLayerNatIso_app` hidden `ours` (needs contShiftUpFiniteLayerMatchIso, contShiftUpLayerδNatTrans, contShiftUpLayerδNatIso, layerInfResShiftMidObj, layerInfResShiftMid, layerInfResShiftδNatTrans, layerInfResShiftδNatIso) -> residual needs only Mathlib's `Rep.quotientToInvariantsFunctor`; `lake build` of the defining modules and the consumer green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `groupCohomology (layerInfResShiftFixed A V) n` (an abbrev), the normality a `haveI`.",
+ "task": "port-profinitecohomology-l11-1",
+ "date": "2026-10-05"
+}

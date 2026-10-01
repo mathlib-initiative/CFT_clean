@@ -404,6 +404,13 @@
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},
    "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResContShiftFinalNatIso.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypothesis h1 of contShiftUpLayerδIso_hom / contShiftUp_resTop_δ / contShiftUpFiniteShiftLayerNatIso / contShiftUpLayerδNatIso_hom / contShiftUpFiniteShiftLayerNatIso_app is `IsZero ((continuousCohomology k ↥V 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))`, nothing else changed (same reshape as ContinuousInfResContShiftLayerDelta / ContinuousInfResContShiftLayerDeltaNat, whose declarations these statements consume); added by port-profinitecohomology-l11-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
   }
  },
  "new_modules": {}

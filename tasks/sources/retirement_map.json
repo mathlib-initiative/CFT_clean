@@ -1097,5 +1097,12 @@
   "sites": 1,
   "replacement": "Foundations.shiftDownIter_ihom_iso A (Foundations.QZMod (G := G)) 1",
   "techdebt": "Not a retirement over Mathlib: a generalisation of a Foundations definition. TechDebt.md Part III §C16, table 'Kept name, changed signature', row 'new explicit coefficient `V` after `A`/`B`; `QZMod` → `V`' (`shiftUpIter_ihom_iso`, `shiftDownIter_ihom_iso` now take the coefficient `V`; the blueprint's case is `V = QZMod`), and its port-time edit list for `Cup/TateDualShiftBridge.lean` (`:258` `shiftDownIter_ihom_iso A 1` → `A QZMod 1`). Same term: port-source's ℤ/`QZMod` definition is the `V := QZMod` instance of the landed one, so the statement of `dualShiftBridgeIsoUp_hom_τ₁` is unchanged in content. Whole-application key because the change inserts an argument, not a rename. Added by task port-cup-l16-1."
+ },
+ {
+  "removed": "quotQuotMap",
+  "files": 1,
+  "sites": 1,
+  "replacement": "QuotientGroup.map _ _ (MonoidHom.id G)",
+  "techdebt": "TechDebt.md Part III §C12 (continuous inflation rebuilt on Mathlib #41545, commit 1d0cd6c82): `quotQuotMap` and its lemmas were deleted from CFT/ProfiniteCohomology/Inflation.lean. port-source declared it as `@[reducible] noncomputable def quotQuotMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) : G ⧸ V →* G ⧸ U := QuotientGroup.map V U (MonoidHom.id G) (by simpa using h)`, a reducible alias of Mathlib's `QuotientGroup.map`; the replacement is its body with the subgroups left to unification and `h` passed directly (the `V ≤ comap (MonoidHom.id G) U` side condition is `h` up to defeq, as in ColimitBridge.lean's `QuotientGroup.map (V : Subgroup G) (U : Subgroup G) (MonoidHom.id G) h`). Same term up to proof irrelevance of the side condition; no statement change. The already-landed reshaped consumers (LayerTransportSystems, MixedLayerRes, ColimitBridge, ContinuousRestriction) inlined it the same way. Added by task port-profinitecohomology-l11-1 for the statement site `layerRangeInflMap_conjEndo_naturality` in CFT/ProfiniteCohomology/ContinuousInfResRightUSide.lean."
  }
 ]

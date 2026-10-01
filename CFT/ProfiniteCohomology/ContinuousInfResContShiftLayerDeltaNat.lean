@@ -120,6 +120,7 @@ U).obj V`.  Naturality is `CFT.Foundations.map_comm_δ` along the layer projecti
 from openness (an open subgroup is closed); `h1` (layer `H¹_cont(V, res A) = 0`)
 is threaded per layer exactly as `contShiftUpInvariants_shortExact` threads it. -/
 -- blueprint.tex foundations:les / foundations:dim-shift — layer connecting δ NatTrans
+@[implicit_reducible]
 noncomputable def contShiftUpLayerδNatTrans (hA : IsDiscrete A)
     (h1 : ∀ V : LayerInfResIndexCat U,
       IsZero (continuousCohomology 1
@@ -182,6 +183,7 @@ positive degrees `n` and `n+1`
 on `A`; `h1` (layer `H¹_cont(V, res A) = 0`) threaded exactly as
 `contShiftUpInvariants_shortExact` threads it. -/
 -- blueprint.tex foundations:les / foundations:dim-shift — layer connecting δ NatIso
+@[implicit_reducible]
 noncomputable def contShiftUpLayerδNatIso (hn : 0 < n) (hA : IsDiscrete A)
     (h1 : ∀ V : LayerInfResIndexCat U,
       IsZero (continuousCohomology 1

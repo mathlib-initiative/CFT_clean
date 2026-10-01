@@ -127,6 +127,7 @@ transition maps are exactly `layerInfResShiftInflMap` and `inflationMap`, which
 are `groupCohomology.map` of `layerInfResShiftCoeffIncl` and `fixedIncl`
 respectively — so `map_comm_δ`'s output matches on the nose. -/
 -- blueprint.tex foundations:les / foundations:dim-shift — finite-shift layer connecting δ NatTrans
+@[implicit_reducible]
 noncomputable def layerInfResShiftδNatTrans :
     layerInfResShiftMid A n U ⟶ layerInfResMid A (n + 1) U where
   app V :=
@@ -186,6 +187,7 @@ the shift-up defining SES of `A^V`, an isomorphism for `0 < n`
 (`CFT.Foundations.shiftUp_δ_G_iso`); `NatIso.isIso_of_isIso_app` + `asIso` then
 assemble the iso.  No new hypotheses on `A`. -/
 -- blueprint.tex foundations:les / foundations:dim-shift — finite-shift layer connecting δ NatIso
+@[implicit_reducible]
 noncomputable def layerInfResShiftδNatIso (hn : 0 < n) :
     layerInfResShiftMid A n U ≅ layerInfResMid A (n + 1) U := by
   haveI : ∀ V, CategoryTheory.IsIso ((layerInfResShiftδNatTrans A n U).app V) := by

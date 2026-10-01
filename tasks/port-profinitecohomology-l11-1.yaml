@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l11-1
 title: "Port 6 ProfiniteCohomology module(s), import level 11, slab 6: ContinuousInfResContShiftFinalNatIso, ContinuousInfResRightUSide, HSideColimitModule, HomologyMackeyCoinvariantsBase, HomologyMackeyCoinvariantsBridge"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l04-1, port-profinitecohomology-l05-1, port-profinitecohomology-l08-2, port-profinitecohomology-l09-1, port-profinitecohomology-l10-1, port-profinitecohomology-l10-2]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,44 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 11).
+
+  Session 1 (2026-10-05): all six modules ported.
+  Retired names repointed: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row, all six files incl. docstrings);
+  `CFT.Foundations.les_δ` -> `groupCohomology.δ` (ContinuousInfResContShiftFinalNatIso); `CFT.Foundations.map_hom_congr
+  hf φ ψ hφ n` -> `groupCohomology.map_congr hf hφ n` (ContinuousInfResRightUSide, §C8 binder trap); `quotQuotMap h` ->
+  `QuotientGroup.map _ _ (MonoidHom.id G) h` (ContinuousInfResRightUSide; NEW map row in tasks/sources/retirement_map.json,
+  TechDebt Part III §C12: the reducible alias was deleted with the Inflation rebuild; replacement = its body).
+  Reshape: ContinuousInfResContShiftFinalNatIso added to tasks/sources/reshaped_modules.json (h1 hypotheses
+  `IsZero ((continuousCohomology k ↥V 1).obj …)` -> `IsZero (continuousCohomology 1 …)`, same as l09-1/l10-1 for its
+  imports ContinuousInfResContShiftLayerDelta/DeltaNat).
+  File-level lines removed: `attribute [local instance] Fintype.ofFinite` (3 files: plain deletion, dead),
+  `set_option linter.style.openClassical false` + `open scoped Classical` (HomologyMackeyCoinvariantsBase: dead).
+  HomologyMackeyCoinvariantsBridge: of port-source's four `maxHeartbeats 800000` only the one on
+  `coinflation_transportTailPrefix_slide` is load-bearing (whnf timeout at 200000 without it); `respectTransparency.types
+  false` on `coinflation_slide_compat_sealed` was dead; `respectTransparency false` kept on the slide and on
+  `homologyMackeyCoinvariantsSide_eq_homologyRes_deflation` (rw patterns fail without it).
+  Tagged `@[implicit_reducible]` (verdict files under dashboard/definitions/): contShiftUpFiniteLayerMatchIso,
+  contShiftUpLayerδNatTrans, contShiftUpLayerδNatIso, layerInfResShiftδNatTrans, layerInfResShiftδNatIso,
+  layerInfResShiftMidObj, layerInfResShiftMid (in their landed defining modules), uSideLayerInvariantsObj,
+  uSideLayerInvariantsRightMap (ContinuousInfResRightUSide). Hidden `ours` after: 0 in the five light modules.
+  Long proof: contShiftUpFiniteShiftLayerNatIso_app (67 lines) — the matching-iso half was a general fact about
+  contShiftUpFiniteLayerMatchIso; extracted as `contShiftUpFiniteLayerMatchIso_hom_comp_δ`, main proof now < 40 lines.
+  Warnings fixed: haveI -> have (Prop goals), `show` -> `change`, long lines, `omit [...] in` cascades (section
+  instances unused once quotQuotMap's topological context is gone; the theorems only get more general).
+
+  Session 2 (2026-10-05): HomologyMackeyCoinvariantsBridge seams closed.
+  Tagged `@[implicit_reducible]` in HomologyIndIsoCoinf: `indIsoShapiroSealed`, `indIsoKSealed` (iso relabels whose
+  body is exactly `groupHomology.indIso …`, companion `_eq` lemmas are `rfl`; verdict files written). This removed
+  them from the load-bearing set of `coinflation_slide_compat_sealed`; the remaining `corLayerIndCoeff` already has
+  verdict api-lemma (task l08-2, deliberate seal) — cited, theorem declared (`respectTransparency false in`) and
+  annotated. Annotations added for all three Bridge seams (slide: upstream, Mathlib-only needs; slide_compat and
+  `homologyMackeyCoinvariantsSide_eq_homologyRes_deflation`: construction, corLayerIndCoeff).
+  seamcheck on Bridge: checked 5, FAIL 3, hidden 0, declared 3. Full `lake build` green (4323 jobs); `bash scripts/port-gate.sh` GATE PASS (61 theorems in 11 modules, hidden ours 0, declared ours 3).
+  Lessons:
+  - next time, run `seamcheck.py` on a heavy module (HomologyMackeyCoinvariantsBridge: ~20 min wall with
+    `--cache none`) under `nohup … &` and poll; a foreground call hits the 600 s tool cap and the result is lost.
+  - next time, when a hidden seam's `needs` mixes iso-relabel wrappers with a deliberate seal (`corLayerIndCoeff`),
+    tag the relabels anyway (they vanish from `needs`) and declare against the seal's existing verdict — do not
+    re-spend the seal's budget.
+  - next time, check `dashboard/annotations.json` for the module's keys before reporting: inherited port-source
+    `respectTransparency false` markers need an annotation entry too, not only newly added ones.

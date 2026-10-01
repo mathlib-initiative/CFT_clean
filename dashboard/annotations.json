@@ -4353,6 +4353,34 @@
   "task": "port-classformations-l01-2-1",
   "date": "2026-09-29"
  },
+ "CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBridge::backward.isDefEq.respectTransparency=false::coinflation_slide_compat_sealed": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerIndCoeff"
+  ],
+  "note": "The closing `exact @coinflation_slide_compat_seam_shapiro …` matches the goal's raw `groupHomology.indIso` factors against the seam lemma's sealed carriers (`indIsoShapiroSealed`, `indIsoKSealed`, domain `groupHomology (corLayerIndCoeff A K) n`). The two iso relabels were tagged `@[implicit_reducible]` in this contribution (HomologyIndIsoCoinf; verdict files), which removed them from the load-bearing set; what remains is one delta of `corLayerIndCoeff`, a deliberate seal (made `local irreducible` downstream) whose verdict is api-lemma (dashboard/definitions/CFT.ProfiniteCohomology.corLayerIndCoeff.json, task port-profinitecohomology-l08-2) — tagging it would defeat its purpose, so the seam is declared.",
+  "task": "port-profinitecohomology-l11-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBridge::backward.isDefEq.respectTransparency=false::coinflation_transportTailPrefix_slide": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology.functor",
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "Marker inherited from port-source and load-bearing for elaboration (`rw [transportTailPrefix_eq_sealed, …]` re-checks the sealed↔raw induced-coefficient junction). seamcheck names only Mathlib definitions: the `(groupHomology.functor k (G ⧸ U) n).obj` vs `groupHomology` carrier of `transportTailPrefix` and `Rep.quotientToCoinvariantsFunctor`'s object, both unfolded through Mathlib's `groupHomology.functor`/`Rep.quotientToCoinvariantsFunctor` (no `CFT.*` definition in the load-bearing set).",
+  "task": "port-profinitecohomology-l11-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBridge::backward.isDefEq.respectTransparency=false::homologyMackeyCoinvariantsSide_eq_homologyRes_deflation": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerIndCoeff"
+  ],
+  "note": "Marker inherited from port-source and load-bearing (without it `rw [Iso.hom_inv_id_assoc]` finds no instance of its pattern, measured). The term passes `transportTailPrefix`'s sealed `corLayerIndCoeff`-named carrier where the goal reads the raw induced object, plus Mathlib's `groupHomology.functor`/`Rep.quotientToCoinvariantsFunctor` objects. `corLayerIndCoeff` is a deliberate seal; verdict api-lemma (dashboard/definitions/CFT.ProfiniteCohomology.corLayerIndCoeff.json, task port-profinitecohomology-l08-2), so the seam is declared, not tagged away.",
+  "task": "port-profinitecohomology-l11-1",
+  "date": "2026-10-05"
+ },
  "CFT.ProfiniteCohomology.HomologyRestriction::backward.isDefEq.respectTransparency.types=false::homologyRes_eq_map_unit_indIso": {
   "cause": "upstream",
   "needs": [

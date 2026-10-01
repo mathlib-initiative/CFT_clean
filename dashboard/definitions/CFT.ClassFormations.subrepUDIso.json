@@ -1,14 +1,19 @@
 {
  "definition": "CFT.ClassFormations.subrepUDIso",
- "verdict": "tagged",
+ "verdict": "restructured",
  "tried": [
   {
-   "fix": "`attribute [implicit_reducible] subrepUDIso` right after the definition (signature text untouched); rebuilt the defining module and its dependents (full `lake build` green) and re-ran seamcheck.",
-   "outcome": "seam removed; module green and warning-free",
-   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 3800 --cache none CFT.ClassFormations.RestrictedDeflationTransition: before (draft, tasks/sources/drafts/RestrictedDeflationTransition.seams.json) this definition was in the load-bearing set of 1 failing theorem(s); after the tag no failing theorem of the module has a CFT constant in its load-bearing set (hidden `ours` 35 -> 0, .lake/seams.json of task port-classformations-l10-1-1)."
+   "fix": "round 1: body `(Rep.resFunctor e).preimageIso (subrepUDResIso …)` under a local `haveI : Full := Rep.full_res …` + `attribute [implicit_reducible] subrepUDIso`",
+   "outcome": "rejected by review: `Functor.preimage` is `(F.map_surjective f).choose` (Exists.choose), so the body is not a transparent wrapper; the tag only hid the instance-matching unfold inside the characterisation lemma",
+   "evidence": "reviewer round 1 of port-classformations-l10-1-1; draft seams JSON listed `resFunctor_map_subrepUDIso_hom` as needing [subrepUDIso] (err at `MulEquiv.surjective`)"
+  },
+  {
+   "fix": "round 2: body restructured to an `Iso` whose `hom`/`inv` are `Rep.liftHomOfSurj e.toMonoidHom e.surjective (subrepUDResIso …).hom/.inv` (the constructive Mathlib abbrev already used for `subrepUDf`), inverse laws by `(Rep.resFunctor e).map_injective`; the `implicit_reducible` tag kept (now on a constructive wrapper of a named map); `resFunctor_map_subrepUDIso_hom` is now `rfl`",
+   "outcome": "seam removed with an honest wrapper; module green, warning-free; statements unchanged (sigdiff OK)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 3800 --cache none --out .lake/seams_r2.json CFT.ClassFormations.RestrictedDeflationTransition (2026-10-01): checked 106, fail 23, hidden_needs_ours 0, hidden_needs_upstream_only 22, declared 1 (convention-only); `resFunctor_map_subrepUDIso_hom` passes; its consumers `restrictedInfTransCoeffLinearEquiv_subrepUDIso_hom` need only Mathlib `Representation.IntertwiningMap.comp/id`"
   }
  ],
- "reason": "Transparent wrapper: `(Rep.resFunctor e).preimageIso subrepUDResIso` for the full functor `res e` — the preimage of a named iso, no new structure.",
+ "reason": "Restructured onto Mathlib's constructive `Rep.liftHomOfSurj` (no choice): the body is now an `Iso` whose `hom`/`inv` are `Rep.liftHomOfSurj e.toMonoidHom e.surjective (subrepUDResIso …).hom/.inv` (the constructive Mathlib abbrev already used for `subrepUDf`), inverse laws by `(Rep.resFunctor e).map_injective`, i.e. a lift of a named restricted-layer map along the surjection `e = (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`, so the tag is on a genuine transparent wrapper and `res e` of it is `resFunctor_map_subrepUDIso_hom` by `rfl`.",
  "task": "port-classformations-l10-1-1",
  "date": "2026-10-01"
 }

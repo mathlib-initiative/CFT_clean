@@ -109,6 +109,18 @@ notes: |
     - `erw`: `sweep_erw.py run` 26 rewrites in 13 calls → 17 demoted to `rw`; 9 survivors (3 calls in the H₀ bridge,
       `erw [Category.comp_id, Category.comp_id]` in the three `_negOne` naturality proofs), commented at each site.
 
+  Round 2 (review request_changes, 2026-10-01):
+    - `subrepUDIso`/`subrepUDHom` were `(Rep.resFunctor e).preimageIso/preimage` (Exists.choose) — not wrappers. Now
+      restructured onto the constructive `Rep.liftHomOfSurj e.toMonoidHom e.surjective` of `subrepUDResIso.hom/.inv`
+      resp. `subrepUDResHom` (inverse laws by `(Rep.resFunctor e).map_injective`); tag kept, verdicts `restructured`;
+      `resFunctor_map_subrepUD{Iso_hom,Hom}` are now `rfl`. Seamcheck `--cache none` (.lake/seams_r2.json): 106
+      checked, 23 fail, hidden ours 0, 1 declared (convention-only).
+    - `coeffMapNormKer` verdict reason rewritten: the shape would qualify for a tag; not tagged because the rfl
+      `_coe` lemma suffices for its single repointed consumer.
+    - §C18: `hdef` → `rw [restrictedDeflationTateNegOne]`; both `hprof` → `rw [tateProfiniteTransition_eq]`. `hR` in
+      `inclusion_naturality_negOne` kept with a comment: the equation lemma yields `subrepresentation`-typed
+      presentation isos that do not syntactically match the `residualRep`-typed `eRV`/`eRU` the telescoping cancels.
+
   Lessons:
     - Next time a module has a primed "generalised" copy of a section, check first whether the general section uses
       anything in between (grep its body for the in-between names); if not, move it up and make the special case a
@@ -120,5 +132,8 @@ notes: |
       disappears.
     - Watch for `pkill -f <tool name>`: all workers run as the same user, so it kills other worktrees' seamchecks;
       kill by PID after checking `readlink /proc/<pid>/cwd`.
+    - Next time a descent along a surjection needs a morphism, use Mathlib's constructive `Rep.liftHomOfSurj`, never
+      `(Rep.resFunctor e).preimage` under a local `Full` instance: preimage is `Exists.choose`, so a tag on it is
+      rejected and its characterisation lemma is a seam; with `liftHomOfSurj` the lemma is `rfl`.
     - `lake env lean <file>` checks the edited module without touching its `.olean`, so a seamcheck on the built module
       can keep running while you iterate (34 s per compile here).

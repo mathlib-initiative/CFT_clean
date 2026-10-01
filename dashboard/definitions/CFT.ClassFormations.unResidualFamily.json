@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unResidualFamily",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unResidualFamily` (UNFlexibleFamily.lean); removal re-tested after the other tags",
+   "outcome": "works; load-bearing: with the tag removed `unSurjColumnResidualLayerIso_transition_square` and `unSurjColumnδFlex_naturality` fail again needing it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "structure literal of known fields (`sub := unResidualSub A' A A'' i j`, the rest proofs); consumers read `.sub` through it (`unResidualFamily_sub` is `rfl`)",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

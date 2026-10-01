@@ -132,11 +132,6 @@ restricted residual `G/U`-action; the ambient home on which
   Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) (unResidualFixed A A'' j U)
     (unResidualFixed_le_comap A A'' j U)
 
--- BUMP: A.1 — these declarations mix the `def`-wrapped carriers `↑(unResidualRep …)` /
--- `↑(unLayerRep …)` / `(unSurjColumn …).X₁` with their unfoldings (`↥(unResidualA' …)`,
--- `↥(layerUniversalNorms …)`), which no longer unify under the default
--- `backward.isDefEq.respectTransparency.types` (A.1, translation 5; one option per declaration).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Packaging iso** on the faithful `X₁` layer: the nested residual
 `unResidualRep A A'' j U = A'(U) ⊆ \UN_U(A)` is identified, as a
 `G/U`-representation, with its ambient flattening
@@ -145,6 +140,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 are the restriction of the residual `G/U`-action on `A^U`, so on underlying
 `A^U`-values the map is the identity and equivariance is immediate. -/
 -- blueprint.tex cf:tate-les-lc(i) (`X₁` layer repackaging iso, nontrivial action)
+@[implicit_reducible]
 noncomputable def unSurjColumnX₁PkgIso (A A'' : Rep k G) (j : A ⟶ A'')
     (U : OpenNormalSubgroup G) :
     unResidualRep A A'' j U ≅ unResidualAmbientRep A A'' j U :=
@@ -171,6 +167,7 @@ ambient residual submodule `A'(V) ⊆ A'(U) ⊆ A^U` (`unResidualFixed`, invaria
 `unSurjColumnX₁PkgIso`.  It is the honest intrinsic deflation, NOT a transport of
 `unResidualFamily.transition` (which would make the target square a wrapper). -/
 -- blueprint.tex cf:tate-les-lc(i) (intrinsic `X₁` change-of-group Tate deflation, faithful)
+@[implicit_reducible]
 noncomputable def unSurjColumnX₁Transition (A A'' : Rep k G) (j : A ⟶ A'')
     {V U : OpenNormalSubgroup G} (h : V ≤ U) (m : ℤ) (hm : m ≤ -1) :
     (tateCohomologyFunctor m).obj ((unSurjColumn A A'' j V).X₁) ⟶
@@ -181,7 +178,6 @@ noncomputable def unSurjColumnX₁Transition (A A'' : Rep k G) (j : A ⟶ A'')
         (unResidualFixed_transition_le A A'' j h) m hm
     ≫ (tateCohomologyFunctor m).map (unSurjColumnX₁PkgIso A A'' j U).inv
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Underlying value of the composite faithful→ambient iso**
 `unSurjColumnResidualLayerRepIso ≪≫ unSurjColumnX₁PkgIso`.  For
 `w ∈ unResidualRepFaithful`, the composite sends `w` (in `A'(U) ⊆ (A')^U`) to the
@@ -202,7 +198,6 @@ theorem unResidualLayerPkgIso_hom_coe (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A
   rw [← unSurjColumnResidualLayerRepIso_hom_coe A' A A'' i j hij hexact hmono U w]
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Target square** (`\label{cf:tate-les-lc}`(i)), the faithful analogue of
 `surjColumnResidualLayerIso_transition_square`.  For `V ≤ U` open normal and
 degree `m ≤ -1`, the intrinsic `unSurjColumnX₁Transition` agrees, through the
@@ -221,6 +216,20 @@ functoriality of `tateCohomologyFunctor m` and the packaging-iso cancellations.
 The proof is deferred to the child
 `class-formations-2-flexfamily-hyp-3-3-2-1-1-1`. -/
 -- blueprint.tex cf:tate-les-lc(i) (target square: X₁Transition vs unResidualFamily.transition)
+-- Long proof (≈98 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  The mathematics is one application of the general law
+--   `restrictedDeflationTransition_naturality` (the intertwining input `hφ` is three rewrites
+--   with the value lemmas `unResidualLayerPkgIso_hom_coe`/`restrictedNormTransition_coe`),
+--   followed by iso cancellation.  About half the lines restate the eight-argument
+--   `restrictedDeflationTransition h S_V S_U …` terms and the typed `set`s that pin the
+--   intermediate object `unResidualRep` (so the assembly `rw`s match syntactically).
+-- * General lemma to extract, or a construction to fix?  The general law is already extracted
+--   (`RestrictedDeflationTransition.lean`); what remains is specific to the two packaging
+--   isos.  The verbosity is the cost of `restrictedDeflationTransition` taking its submodules
+--   and their invariance/compatibility proofs as explicit arguments; bundling them (as
+--   `UNFlexibleFamily.transition` does) would shorten the statements, not the argument.
+-- * Suboptimal or circular?  Neither: the law it consumes lives in an earlier module and does
+--   not mention this square.
 theorem unSurjColumnResidualLayerIso_transition_square (A' A A'' : Rep k G) (i : A' ⟶ A)
     (j : A ⟶ A'') (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -269,7 +278,8 @@ theorem unSurjColumnResidualLayerIso_transition_square (A' A A'' : Rep k G) (i :
           (unResidualFixed_transition_le A A'' j h) (psiV.hom.hom x) := by
     intro x
     apply Subtype.ext
-    simp only [hpsiU, hpsiV, hRU, hPU, hRV, hPV]
+    rw [hpsiU, hpsiV, hRU, hPU, hRV, hPV, unResidualLayerPkgIso_hom_coe,
+      restrictedNormTransition_coe, restrictedNormTransition_coe, unResidualLayerPkgIso_hom_coe]
     apply Subtype.ext
     exact fixedRepMap_layerNormTransition A' A i h (x.1 : Rep.quotientToInvariants A' V.toSubgroup)
   -- Naturality of `restrictedDeflationTransition` under the equivariant iso `ψ`, with
@@ -352,7 +362,6 @@ This is the resolution recorded in the task `notes`: the *single*-ambient
 over `A''`, not `A`; the per-position generalization `CompatibleRestrictedSES'`
 (prerequisite `class-formations-2-flexfamily-restricted-ses-multiambient`) does. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Underlying `A^V`-value of the packaged position-1 SES leg** `fV/fU`.  The
 leg `unSurjColumnX₁PkgIso.inv ≫ unSurjColumn.f` sends `w ∈ A'(U) ⊆ A^U`
 (`unResidualFixed`) to the same underlying `A^U`-vector inside `\UN_U(A)`: the
@@ -451,6 +460,7 @@ lemma tateTrivial_res_quotOfQuot_of_layerQCoh {V U : OpenNormalSubgroup G}
   have : Small.{0}
       (Rep.res (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup).subtype X).V :=
     ‹Small.{0} X.V›
+  rw [LayerQCohomologicallyTrivial] at hX
   refine CFT.tateTrivial_of_groupCohomology_vanishing _ (fun H' n hn => ?_)
   exact (hX (H'.map _) (Subgroup.map_subtype_le H') n hn).of_iso
     (groupCohomologyResResMapIso _ X H' n)
@@ -675,6 +685,7 @@ lemma unResidualRep_cohomologicallyTrivial_of_layers (A A'' : Rep k G) (j : A �
     -- `mapShortComplex₁ hSH` is `Hᵐ(res X₃) →δ Hᵐ⁺¹(res X₁) → Hᵐ⁺¹(res X₂)`,
     -- exact at its `.X₂ = Hᵐ⁺¹(res X₁) = Hⁿ(H, A'(V))`.
     have hex := groupCohomology.mapShortComplex₁_exact hSH (i := m) (j := m + 1) rfl
+    rw [LayerQCohomologicallyTrivial] at hA hA''
     refine hex.isZero_X₂ ?_ ?_
     · -- incoming δ from `Hᵐ(H, \UN_V(A'')) = 0` (`hA''`, `m ≥ 1`).
       exact (hA'' H hHQ m hmpos).eq_zero_of_src _
@@ -807,7 +818,6 @@ lemma unSurjColumn_shortExactQ (A A'' : Rep.{u} k G) (j : A ⟶ A'')
         (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup)
       epi_g := unSurjColumn_shortExactQ_epi_g A A'' j h hV hA hA'' }
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The faithful `\UN`-surjectivity SES packaged as a `CompatibleRestrictedSES'`**
 (`\label{cf:tate-les-lc}`(i)).  For `V ≤ U` open normal with `UNNormImageSurjAt`
 at both layers, the faithful SES `0 → A'(U) → \UN_U(A) → \UN_U(A'') → 0`
@@ -826,6 +836,7 @@ middle square: `unSurjColumnX₁Transition` on position 1 and
 `(unUnivNormFamily A'').transition` on position 3.  Every field is the genuine
 faithful SES — no proxy or stub. -/
 -- blueprint.tex cf:tate-les-lc(i) (packaging of the faithful `\UN` SES as CompatibleRestrictedSES')
+@[implicit_reducible]
 noncomputable def unSurjColumnCompatibleRestrictedSES (A A'' : Rep.{u} k G) (j : A ⟶ A'')
     {V U : OpenNormalSubgroup G} (h : V ≤ U)
     [Finite ↥(CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup)]
@@ -923,7 +934,6 @@ noncomputable def unSurjColumnCompatibleRestrictedSES (A A'' : Rep.{u} k G) (j :
     exact Subtype.ext
       (fixedRepMap_layerNormTransition A A'' j h (w.1 : A.quotientToInvariants V.toSubgroup)).symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The `Q`-invariants short-exactness datum of the faithful `\UN`-surjectivity
 SES**, carrying the genuine `Q`-cohomological-triviality hypotheses on the
 universal-norm layers (`dual:abstract`).  This is the term that used to fill the
@@ -988,7 +998,46 @@ construction of that structure and the leg identifications are the (large)
 deferred work.  Mirrors the still-open whole-group assembly
 `class-formations-2-1-3-1-2-2-1-2-1-3-2`. -/
 
-set_option backward.isDefEq.respectTransparency.types false in
+/-- **The column boundary through the packaging iso.**  At a single layer `W`, the
+connecting map `unSurjColumnδ` of the faithful `\UN` column, followed by the Tate image of the
+packaging iso `unSurjColumnX₁PkgIso`, is the connecting map of the packaged short exact sequence
+`A'(W) ⊆ A^W → \UN_W(A) → \UN_W(A'')` (the position-1 term flattened through the packaging
+iso).  This is `TateCohomology.δ_naturality` for the morphism of short complexes
+`(pkgIso.hom, 𝟙, 𝟙)`; it is the per-layer input of `unSurjColumnδ_naturality_middle`, stated
+for an arbitrary short-exactness proof `hS` so that it applies to the fields
+`shortExactV`/`shortExactU` of `unSurjColumnCompatibleRestrictedSES`. -/
+-- blueprint.tex cf:tate-les-lc(i) (per-layer δ through the packaging iso)
+theorem unSurjColumnδ_comp_pkgIso_hom (A A'' : Rep k G) (j : A ⟶ A'')
+    (W : OpenNormalSubgroup G) (hW : UNNormImageSurjAt A A'' j W) (n : ℤ)
+    (hS : (ShortComplex.mk ((unSurjColumnX₁PkgIso A A'' j W).inv
+        ≫ ((unSurjColumn A A'' j W).f : unResidualRep A A'' j W ⟶ unLayerRep A W))
+      (unSurjColumn A A'' j W).g
+      ((Category.assoc _ _ _).trans
+        ((congrArg (fun m => (unSurjColumnX₁PkgIso A A'' j W).inv ≫ m)
+          (unSurjColumn A A'' j W).zero).trans (Limits.comp_zero)))).ShortExact) :
+    unSurjColumnδ A A'' j W hW n
+        ≫ (tateCohomologyFunctor (n + 1)).map (unSurjColumnX₁PkgIso A A'' j W).hom
+      = TateCohomology.δ hS n := by
+  let F : unSurjColumn A A'' j W ⟶ ShortComplex.mk ((unSurjColumnX₁PkgIso A A'' j W).inv
+        ≫ ((unSurjColumn A A'' j W).f : unResidualRep A A'' j W ⟶ unLayerRep A W))
+      (unSurjColumn A A'' j W).g (by rw [Category.assoc, (unSurjColumn A A'' j W).zero,
+        Limits.comp_zero]) :=
+    { τ₁ := (unSurjColumnX₁PkgIso A A'' j W).hom
+      τ₂ := 𝟙 _
+      τ₃ := 𝟙 _
+      comm₁₂ := by
+        change (unSurjColumnX₁PkgIso A A'' j W).hom
+            ≫ ((unSurjColumnX₁PkgIso A A'' j W).inv
+              ≫ ((unSurjColumn A A'' j W).f : unResidualRep A A'' j W ⟶ unLayerRep A W))
+          = (unSurjColumn A A'' j W).f ≫ 𝟙 _
+        rw [Category.comp_id, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+      comm₂₃ := by
+        change 𝟙 _ ≫ (unSurjColumn A A'' j W).g = (unSurjColumn A A'' j W).g ≫ 𝟙 _
+        rw [Category.comp_id, Category.id_comp] }
+  have nat := TateCohomology.δ_naturality (unSurjColumn_shortExact A A'' j W hW) hS F n
+  rw [show F.τ₃ = 𝟙 _ from rfl, CategoryTheory.Functor.map_id, Category.id_comp] at nat
+  exact nat
+
 /-- **Change-of-group δ-naturality middle square of the faithful `\UN` column**
 (`\label{cf:tate-les-lc}`(i)).  For `V ≤ U` open normal, `UNNormImageSurjAt` at
 both layers, and degrees `n, n+1 ≤ -1`, the finite-layer Tate connecting map
@@ -1012,6 +1061,19 @@ proof is deferred to the child
 `class-formations-2-flexfamily-hyp-3-3-2-1-2-2` (the packaging structure it
 consumes is built by `class-formations-2-flexfamily-hyp-3-3-2-1-2-1`). -/
 -- blueprint.tex cf:tate-les-lc(i) (change-of-group δ middle square, faithful `\UN` column)
+-- Long proof (≈68 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  It was 102 lines; the two per-layer identifications
+--   `unSurjColumnδ ≫ Θ(pkgIso.hom) = δ(packaged SES)` were near-identical 22-line blocks and are
+--   now the extracted lemma `unSurjColumnδ_comp_pkgIso_hom`.  What remains is the general law
+--   `restrictedTateδ_comp_deflationTransition'`, the unfolding `hX1` of
+--   `unSurjColumnX₁Transition`, one iso cancellation, and a term-mode reassociation.
+-- * General lemma to extract, or a construction to fix?  The reassociation is written in term
+--   mode because `rw`-based reassociation trips the `catToReflQuiver`/`moduleCategory`
+--   instance mismatch between `unSurjColumnδ` and the `Θ(pkgIso)` legs (see the comment in
+--   the proof); a `@[reassoc]` form of the general law would remove most of it.
+-- * Suboptimal or circular?  Not circular: the general law lives in
+--   `RestrictedDeflationTransition.lean` and the extracted lemma is proved from
+--   `TateCohomology.δ_naturality` alone.
 theorem unSurjColumnδ_naturality_middle (A A'' : Rep k G) (j : A ⟶ A'')
     {V U : OpenNormalSubgroup G} (h : V ≤ U)
     (hV : UNNormImageSurjAt A A'' j V) (hU : UNNormImageSurjAt A A'' j U)
@@ -1039,47 +1101,13 @@ theorem unSurjColumnδ_naturality_middle (A A'' : Rep k G) (j : A ⟶ A'')
   have hU_nat : unSurjColumnδ A A'' j U hU n
         ≫ (tateCohomologyFunctor (n + 1)).map
             (unSurjColumnX₁PkgIso A A'' j U).hom
-      = TateCohomology.δ D.shortExactU n := by
-    let F : unSurjColumn A A'' j U ⟶ ShortComplex.mk D.fU D.gU D.zeroU :=
-      { τ₁ := (unSurjColumnX₁PkgIso A A'' j U).hom
-        τ₂ := 𝟙 _
-        τ₃ := 𝟙 _
-        comm₁₂ := by
-          change (unSurjColumnX₁PkgIso A A'' j U).hom
-              ≫ ((unSurjColumnX₁PkgIso A A'' j U).inv
-                ≫ ((unSurjColumn A A'' j U).f : unResidualRep A A'' j U ⟶ unLayerRep A U))
-            = (unSurjColumn A A'' j U).f ≫ 𝟙 _
-          rw [Category.comp_id, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
-        comm₂₃ := by
-          change 𝟙 _ ≫ (unSurjColumn A A'' j U).g = (unSurjColumn A A'' j U).g ≫ 𝟙 _
-          rw [Category.comp_id, Category.id_comp] }
-    have nat := TateCohomology.δ_naturality (unSurjColumn_shortExact A A'' j U hU)
-      D.shortExactU F n
-    rw [show F.τ₃ = 𝟙 _ from rfl] at nat
-    erw [CategoryTheory.Functor.map_id, Category.id_comp] at nat
-    exact nat
+      = TateCohomology.δ D.shortExactU n :=
+    unSurjColumnδ_comp_pkgIso_hom A A'' j U hU n D.shortExactU
   have hV_nat : unSurjColumnδ A A'' j V hV n
         ≫ (tateCohomologyFunctor (n + 1)).map
             (unSurjColumnX₁PkgIso A A'' j V).hom
-      = TateCohomology.δ D.shortExactV n := by
-    let F : unSurjColumn A A'' j V ⟶ ShortComplex.mk D.fV D.gV D.zeroV :=
-      { τ₁ := (unSurjColumnX₁PkgIso A A'' j V).hom
-        τ₂ := 𝟙 _
-        τ₃ := 𝟙 _
-        comm₁₂ := by
-          change (unSurjColumnX₁PkgIso A A'' j V).hom
-              ≫ ((unSurjColumnX₁PkgIso A A'' j V).inv
-                ≫ ((unSurjColumn A A'' j V).f : unResidualRep A A'' j V ⟶ unLayerRep A V))
-            = (unSurjColumn A A'' j V).f ≫ 𝟙 _
-          rw [Category.comp_id, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
-        comm₂₃ := by
-          change 𝟙 _ ≫ (unSurjColumn A A'' j V).g = (unSurjColumn A A'' j V).g ≫ 𝟙 _
-          rw [Category.comp_id, Category.id_comp] }
-    have nat := TateCohomology.δ_naturality (unSurjColumn_shortExact A A'' j V hV)
-      D.shortExactV F n
-    rw [show F.τ₃ = 𝟙 _ from rfl] at nat
-    erw [CategoryTheory.Functor.map_id, Category.id_comp] at nat
-    exact nat
+      = TateCohomology.δ D.shortExactV n :=
+    unSurjColumnδ_comp_pkgIso_hom A A'' j V hV n D.shortExactV
   -- Unfold `unSurjColumnX₁Transition` (its middle factor is exactly the position-1 leg
   -- of `sq`); the position-3 leg of `sq` is already `(unUnivNormFamily A'').transition`.
   have hX1 : unSurjColumnX₁Transition A A'' j h (n + 1) hn1

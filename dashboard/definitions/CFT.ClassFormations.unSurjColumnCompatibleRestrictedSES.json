@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSurjColumnCompatibleRestrictedSES",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unSurjColumnCompatibleRestrictedSES` (UNSurjectivityColumnTransitionSquare.lean); removal re-tested",
+   "outcome": "works; load-bearing: without it `unSurjColumnδ_naturality_middle` and `unSurjColumnShortExactVQ` fail needing it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "structure literal of known fields (`SV₁ := unResidualFixed …`, `fU := pkgIso.inv ≫ f`, …): its projections `.fV/.gV/.shortExactV` must read through it",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

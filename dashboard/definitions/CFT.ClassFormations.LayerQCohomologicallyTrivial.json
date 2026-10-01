@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.LayerQCohomologicallyTrivial",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`rw [LayerQCohomologicallyTrivial] at hX` (equation lemma) before applying the hypothesis",
+   "outcome": "works: `tateTrivial_res_quotOfQuot_of_layerQCoh`, `unResidualRep_cohomologicallyTrivial_of_layers` pass",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "Prop-valued definition (a ∀-predicate); its equation lemma is the API, as for `UNNormImageSurjAt`",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

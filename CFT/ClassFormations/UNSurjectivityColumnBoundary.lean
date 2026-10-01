@@ -50,6 +50,7 @@ the snake map of `cf:tate-les-lc`(i) at the single layer `U`.  This is the
 blueprint-faithful (`\UN`-based) analogue of `surjColumnδ`, and is stated over
 `UNNormImageSurjAt` (not the whole-group `NormImageSurjAt`). -/
 -- blueprint.tex cf:tate-les-lc(i) (the δⁿ boundary of the `\UN` surjectivity SES)
+@[implicit_reducible]
 noncomputable def unSurjColumnδ (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G)
     (h : UNNormImageSurjAt A A'' j U) (i : ℤ) :
     tateCohomology (unSurjColumn A A'' j U).X₃ i ⟶

@@ -190,6 +190,7 @@ theorem relFibreSet_isClosed (hlcA : IsLevelCompact A) (hlcA'' : IsLevelCompact 
 `↥(relFibreSet j y V)` of the layer `C^V`, with the level-compact layer
 topology. -/
 -- blueprint.tex cf:tate-les-lc(i) (relative fibre object)
+@[implicit_reducible]
 noncomputable def relFibreObj (hlcA : IsLevelCompact A) (j : A ⟶ A'') (y : A'')
     (V : OpenNormalSubgroup G) : TopCat.{u} :=
   let : TopologicalSpace (Rep.quotientToInvariants A V.toSubgroup) := flexFactorTopology hlcA V
@@ -206,6 +207,7 @@ functor uses only the `A`-side topology and transitions; the target-side
 continuity datum `IsContinuousFixedMap` is needed only for the compactness of the
 objects, `relFibreFunctor_obj_compactSpace`.) -/
 -- blueprint.tex cf:tate-les-lc(i) (relative fibre inverse system)
+@[implicit_reducible]
 noncomputable def relFibreFunctor (hlcA : IsLevelCompact A) (j : A ⟶ A'') (y : A'') :
     OpenNormalSubgroup G ⥤ TopCat.{u} where
   obj V := relFibreObj hlcA j y V

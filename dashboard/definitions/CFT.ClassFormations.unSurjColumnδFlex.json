@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSurjColumnδFlex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unSurjColumnδFlex` (UNSurjectivityColumnBoundaryFlex.lean)",
+   "outcome": "works: `unSurjColumnδFlex_naturality` passes",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "transparent wrapper: the composite `unSurjColumnδ … ≫ (unSurjColumnResidualLayerIso …).hom`",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

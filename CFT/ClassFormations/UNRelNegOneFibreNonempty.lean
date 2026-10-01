@@ -84,12 +84,10 @@ theorem exists_layerUniversalNorms_negOneRep (hlcA'' : IsLevelCompact A'')
     rw [mem_layerUniversalNorms]
     rintro ⟨V, hVW⟩
     -- coherence of `c` in `layerNormLimit`: `N_{W/V}(c_V) = c_W`
-    have hcoh := (mem_AddInvLim.mp c.2.1)
+    have hcoh := ((mem_layerNormLimit A'').mp c.2.1)
       (i := OrderDual.toDual W) (j := OrderDual.toDual V)
       (OrderDual.toDual_le_toDual.mpr hVW)
-    refine ⟨c.val (OrderDual.toDual V), ?_⟩
-    rw [LinearMap.toAddMonoidHom_coe] at hcoh
-    exact hcoh
+    exact ⟨c.val (OrderDual.toDual V), hcoh⟩
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Coherence-carrying degree-`(-1)` norm-kernel representative.**  Strengthening
@@ -128,11 +126,9 @@ theorem exists_layerUniversalNorms_negOneRep_coherent (hlcA'' : IsLevelCompact A
   · -- value is a per-layer universal norm: an `N_{W/V}`-norm for every `V ⊆ W`
     rw [mem_layerUniversalNorms]
     rintro ⟨V, hVW⟩
-    have hcoh := (mem_AddInvLim.mp c.2.1)
+    have hcoh := ((mem_layerNormLimit A'').mp c.2.1)
       (i := OrderDual.toDual W) (j := OrderDual.toDual V)
       (OrderDual.toDual_le_toDual.mpr hVW)
-    refine ⟨c.val (OrderDual.toDual V), ?_⟩
-    rw [LinearMap.toAddMonoidHom_coe] at hcoh
-    exact hcoh
+    exact ⟨c.val (OrderDual.toDual V), hcoh⟩
 
 end CFT.ClassFormations

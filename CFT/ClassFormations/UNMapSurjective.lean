@@ -125,7 +125,7 @@ theorem universalNorms_map_surjective (hlcA : IsLevelCompact A)
     exact Submodule.mem_map.mpr ⟨layerNorm A V (s V).1, LinearMap.mem_range_self _ _, rfl⟩
   · -- `j.hom x = y`: the defining fibre condition of the top-layer thread.
     have htop := (s topOpenNormal).2
-    simp only [relFibreSet, Set.mem_ofPred_eq] at htop
+    rw [mem_relFibreSet] at htop
     rw [hx]
     exact htop
 
@@ -180,7 +180,7 @@ theorem exists_layerUniversalNorms_layerNorm_eq (hlcA'' : IsLevelCompact A'')
   · -- `yW ∈ \UN_W(A'')`: an `N_{W/V}`-norm for every `V ⊆ W`, by thread coherence.
     rw [mem_layerUniversalNorms]
     rintro ⟨V, hVW⟩
-    have hcoh := (mem_AddInvLim.mp Y.2)
+    have hcoh := ((mem_layerNormLimit A'').mp Y.2)
       (i := OrderDual.toDual W) (j := OrderDual.toDual V)
       (OrderDual.toDual_le_toDual.mpr hVW)
     exact ⟨Y.val (OrderDual.toDual V), hcoh⟩
@@ -188,9 +188,9 @@ theorem exists_layerUniversalNorms_layerNorm_eq (hlcA'' : IsLevelCompact A'')
     have htop : ((Y.val (OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G)) :
         Rep.quotientToInvariants A'' (OrderDual.ofDual (OrderDual.toDual
           (topOpenNormal : OpenNormalSubgroup G))).toSubgroup) : A'') = y :=
-      congrArg Subtype.val hY
+      (layerNormLimitToUniversal_coe A'' Y).symm.trans (congrArg Subtype.val hY)
     have hle : W ≤ (topOpenNormal : OpenNormalSubgroup G) := fun g _ => Subgroup.mem_top g
-    have hcoh := (mem_AddInvLim.mp Y.2)
+    have hcoh := ((mem_layerNormLimit A'').mp Y.2)
       (i := OrderDual.toDual (topOpenNormal : OpenNormalSubgroup G))
       (j := OrderDual.toDual W) (OrderDual.toDual_le_toDual.mpr hle)
     have hval : ((layerNormTransition (A := A'') hle yW :
@@ -215,11 +215,13 @@ theorem relFibreSet_nonempty_unSurjHyp (hlcA'' : IsLevelCompact A'') (j : A ⟶ 
     (h : UNSurjHyp A A'' j) {y : A''} (hy : y ∈ universalNorms A'')
     (V : OpenNormalSubgroup G) :
     (relFibreSet j y V).Nonempty := by
-  obtain ⟨S, hcof, hSsurj⟩ := h
+  obtain ⟨S, hcof, hSsurj⟩ := exists_cofinal_unNormImageSurj A A'' j h
   obtain ⟨W, hWS, hWV⟩ := hcof V
   obtain ⟨yW, hyWmem, hyWval⟩ := exists_layerUniversalNorms_layerNorm_eq hlcA'' hy W
   -- `\UN`-surjectivity at `W`: lift `yW ∈ \UN_W(A'')` to `xW ∈ \UN_W(A)`.
-  obtain ⟨xW, hxW⟩ := hSsurj W hWS ⟨yW, hyWmem⟩
+  have hsurjW := hSsurj W hWS
+  rw [UNNormImageSurjAt] at hsurjW
+  obtain ⟨xW, hxW⟩ := hsurjW ⟨yW, hyWmem⟩
   set z : A.quotientToInvariants W.toSubgroup := (xW : A.quotientToInvariants W.toSubgroup) with hz
   have hfz : (fixedRepMap A A'' j W.toSubgroup).hom z = yW := by
     have h1 := congrArg
@@ -227,8 +229,7 @@ theorem relFibreSet_nonempty_unSurjHyp (hlcA'' : IsLevelCompact A'') (j : A ⟶ 
     rw [unNormImageMap_coe] at h1
     exact h1
   have hwW : z ∈ relFibreSet j y W := by
-    simp only [relFibreSet, Set.mem_ofPred_eq]
-    rw [jhom_layerNorm A A'' j W z, hfz, hyWval]
+    rw [mem_relFibreSet, jhom_layerNorm A A'' j W z, hfz, hyWval]
   exact ⟨layerNormTransition (A := A) hWV z, relFibreMap_mem hWV hwW⟩
 
 omit [TotallyDisconnectedSpace G] in
@@ -273,7 +274,7 @@ theorem universalNorms_map_surjective_unSurjHyp (hlcA : IsLevelCompact A)
     rw [← hxV V]
     exact Submodule.mem_map.mpr ⟨layerNorm A V (s V).1, LinearMap.mem_range_self _ _, rfl⟩
   · have htop := (s topOpenNormal).2
-    simp only [relFibreSet, Set.mem_ofPred_eq] at htop
+    rw [mem_relFibreSet] at htop
     rw [hx]
     exact htop
 

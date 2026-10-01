@@ -11,7 +11,7 @@
                                   "attempt": every declared `ours` annotation carries an attempt record for
                                              each CFT definition it needs (tried / reason / evidence); no count cap
 """
-import json, os, re, subprocess, sys
+import functools, json, os, re, subprocess, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -23,53 +23,59 @@ SIG_NAME = re.compile(r'(?:private |protected |noncomputable |nonrec |scoped |lo
                       r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)'
                       r'\s+([^\s({\[:\u2983\u27e8]+)')
 
-def _mask_block_comments(src: str) -> str:
-    """`src` with the contents of every (nested) `/- … -/` block replaced by spaces, newlines kept,
-    so that offsets and line numbers are unchanged. Line comments are left alone (the signature
-    reader strips them per line)."""
-    out = list(src); depth = 0; i = 0; n = len(src)
-    while i < n:
-        if src.startswith("/-", i):
-            depth += 1
-            if depth >= 1:
-                out[i] = out[i + 1] = " "
-            i += 2; continue
-        if depth and src.startswith("-/", i):
-            depth -= 1
-            out[i] = out[i + 1] = " "
-            i += 2; continue
-        if depth == 0 and src.startswith("--", i):
-            j = src.find("\n", i)
-            i = n if j < 0 else j
-            continue
-        if depth and src[i] != "\n":
-            out[i] = " "
-        i += 1
-    return "".join(out)
+# Comment stripping is `scripts/sorry_check.py`'s `strip_comments` (single source of truth: nested
+# `/- -/` blocks, strings, char literals, guillemet identifiers, raw strings; line structure and
+# columns preserved).  `port-gate.sh` runs this script as `python3 scripts/port_gate_check.py`, so
+# its own directory is on `sys.path`; the tests import it the same way.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sorry_check import strip_comments  # noqa: E402
+
+@functools.lru_cache(maxsize=4096)
+def _code_views(src: str) -> tuple[str, str]:
+    """Two comment-free views of `src`, line- and column-aligned with it and with each other:
+    `code` -- comments AND literal contents blanked (where to look for keywords, `:=`, `where`, `by`);
+    `text` -- comments blanked, literals kept (what a signature reads, so a statement that contains a
+    string or char literal still shows a change to it).  Both block comments (docstrings, `/-! -/`
+    module docs, nested `/- -/`) and `--` line comments go: a prose line that happens to begin with
+    `lemma`/`def`/`theorem` is not a declaration (task port-gate-sigitems-docstring), and comment
+    text inside a statement is not part of it."""
+    code = strip_comments(src).split("\n")
+    text = strip_comments(src, keep_literals=True).split("\n")
+    for k, line in enumerate(code):
+        # In `code` every surviving `--` opens a real line comment (`"--"`, `'-'`, `«a--b»` and
+        # block-comment contents are already blank there); cut both views at the same column.
+        j = line.find("--")
+        if j >= 0:
+            code[k] = line[:j]; text[k] = text[k][:j]
+    return "\n".join(code), "\n".join(text)
+
+def code_only(src: str) -> str:
+    """`src` with every comment and literal content blanked (line structure kept)."""
+    return _code_views(src)[0]
+
+_DECL_RE = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
+                      r'(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\b', re.M)
 
 def sig_items(src: str) -> list[tuple[str, str]]:
     """Declarations of `src` in source order, as `(declared name, normalised signature)` pairs.
     The name is "" for anonymous declarations (`instance : Foo`)."""
-    decl = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
-                      r'(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom)\b', re.M)
     name_re = SIG_NAME
-    lines = src.split("\n"); out = []
-    # Find declaration keywords outside block comments only: a docstring line that happens to
-    # begin with `class`/`instance`/`def` ("class over the positive-part …") is not a
-    # declaration, and treating it as one made its 40-line "signature" window swallow the next
-    # real declarations, so any code inserted there (e.g. the rule-1 named `local instance`
-    # replacing `attribute [local instance] Fintype.ofFinite`) read as a statement change.
-    # Masking keeps offsets and newlines; the signature text is still read from `lines`.
-    for m in decl.finditer(_mask_block_comments(src)):
+    # Declaration keywords are found in code only: a docstring or `--` line that happens to begin
+    # with `class`/`instance`/`def`/`lemma` ("lemma. -/", "class over the positive-part …") is not
+    # a declaration.  Read as one, its 40-line "signature" window swallowed the next real
+    # declarations, and rewording the prose failed rule 5 with a phantom "signature removed"
+    # (task port-gate-sigitems-docstring; regression test scripts/test_port_gate_sigitems.py).
+    code, text = _code_views(src)
+    code_lines = code.split("\n"); text_lines = text.split("\n"); out = []
+    for m in _DECL_RE.finditer(code):
         # Start at the line of the declaration KEYWORD, not at the line of a preceding
         # attribute list: `@[implicit_reducible]` on a definition is the standard's own fix for
         # an `ours` seam (PORT_STANDARD.md rule 3 / §5), and it is not part of the statement.
-        start = src.count("\n", 0, m.start(1)); buf = []
-        for l in lines[start:start + 40]:
-            s = l.split("--")[0]
-            cut = re.search(r'(:=|\bwhere\b|\bby\b|^\s*\|)', s)
-            if cut: buf.append(s[:cut.start()]); break
-            buf.append(s)
+        start = code.count("\n", 0, m.start(1)); buf = []
+        for c, l in zip(code_lines[start:start + 40], text_lines[start:start + 40]):
+            cut = re.search(r'(:=|\bwhere\b|\bby\b|^\s*\|)', c)
+            if cut: buf.append(l[:cut.start()]); break
+            buf.append(l)
         sig = " ".join(" ".join(buf).split())
         # Attributes are not part of a statement, and PORT_STANDARD §5 licenses adding
         # `@[implicit_reducible]` to a transparent wrapper; normalise them away so that a
@@ -80,15 +86,22 @@ def sig_items(src: str) -> list[tuple[str, str]]:
             out.append((nm.group(1) if nm else "", sig))
     return out
 
+def _decl_search(pat: re.Pattern, src: str) -> bool:
+    """Does the line-anchored declaration pattern `pat` match `src` outside comments?  The raw text
+    is tried first (blanking comments can only remove a line-start match, never create one), so the
+    stripping cost is paid only by files that might declare the name."""
+    return pat.search(src) is not None and pat.search(_code_views(src)[1]) is not None
+
 def sig_set(src: str) -> set[str]:
     return {sig for _, sig in sig_items(src)}
 
 def declares_public(src: str, name: str) -> bool:
     """Does `src` declare `name` (last dotted component) as a NON-private top-level declaration?"""
     short = name.split(".")[-1]
-    return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:protected |noncomputable |nonrec |scoped |local )*'
+    pat = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:protected |noncomputable |nonrec |scoped |local )*'
                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
-                     + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+                     + re.escape(short) + r"(?![\w'])", re.M)
+    return _decl_search(pat, src)
 
 def public_home(name: str, exclude: str) -> str | None:
     """The first CFT module other than `exclude` that declares `name` publicly, if any."""
@@ -111,9 +124,10 @@ def verbatim_home(sig: str, name: str, exclude: str) -> str | None:
 def declares(src: str, name: str) -> bool:
     """Does `src` declare `name` (or its last dotted component) as a top-level declaration?"""
     short = name.split(".")[-1]
-    return re.search(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
+    pat = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private |protected |noncomputable |nonrec |scoped |local )*'
                      r'(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|alias)\s+'
-                     r"(?:[\w'.]+\.)?" + re.escape(short) + r"(?![\w'])", src, re.M) is not None
+                     r"(?:[\w'.]+\.)?" + re.escape(short) + r"(?![\w'])", re.M)
+    return _decl_search(pat, src)
 
 FILE_LEVEL_RE = (re.compile(r"^set_option\s"), re.compile(r"^attribute\s*\[\s*(-instance|local instance|-simp|local simp)"))
 def file_level_lines(text):

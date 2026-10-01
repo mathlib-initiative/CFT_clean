@@ -104,6 +104,25 @@ variable [DecidableEq H]
 local notation3 "H¹₀" =>
   (((classifyingSpaceUniversalCover H).obj (Opposite.op (SimplexCategory.mk 0))).V)
 
+/-- **Basis-single extensionality out of a term of `X`.** Two morphisms out of the degree-`n`
+term `(X).X n` agree once they agree on every permutation-basis single
+`(termIso k H n).inv (single c 1)`. This is the ext preamble shared by the branch
+verifications below (cancel `termIso.symm`, `Rep.hom_ext`, `MonoidAlgebra.lhom_ext'`,
+`LinearMap.ext_ring`). -/
+private lemma termIso_inv_single_hom_ext {n : ℤ} {Y : Rep k H} {f g : (X).X n ⟶ Y}
+    (h : ∀ c : Fin (termEntries n) → H,
+      f.hom ((termIso k H n).inv.hom (MonoidAlgebra.single c 1))
+        = g.hom ((termIso k H n).inv.hom (MonoidAlgebra.single c 1))) : f = g := by
+  rw [← Iso.cancel_iso_hom_left (termIso k H n).symm]
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.ext
+  apply MonoidAlgebra.lhom_ext'
+  intro c
+  apply LinearMap.ext_ring
+  simpa only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.toLinearMap_apply] using h c
+
 /-- Value of `Fin.succAbove` as an explicit `if`, for combinatorial computations. -/
 private lemma val_succAbove_eq {n : ℕ} (p : Fin (n + 1)) (i : Fin n) :
     ((p.succAbove i : Fin (n + 1)) : ℕ)
@@ -416,17 +435,9 @@ theorem diagonalφ_chain_pos (p q : ℤ) (hp : 0 ≤ p) (hq : 0 ≤ q) :
     change reindexDiag k H (by omega) (by omega) (by omega) (phiNonneg k H (P + 1) Q)
   conv in (reindexDiag k H _ _ _ (phiNonneg k H P (Int.toNat ((Q : ℤ) + 1)))) =>
     change reindexDiag k H (by omega) (by omega) (by omega) (phiNonneg k H P (Q + 1))
-  rw [← Iso.cancel_iso_hom_left (termIso k H ((P : ℤ) + (Q : ℤ) + 1)).symm]
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  apply MonoidAlgebra.lhom_ext'
-  intro c
-  apply LinearMap.ext_ring
-  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-    Rep.hom_comp, Rep.add_hom,
-    Representation.IntertwiningMap.comp_apply,
-    Representation.IntertwiningMap.coe_add, Pi.add_apply,
-    Representation.IntertwiningMap.toLinearMap_apply]
+  refine termIso_inv_single_hom_ext k H fun c => ?_
+  simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.coe_add, Pi.add_apply]
   -- Reduced to the element-level Alexander–Whitney identity on the permutation
   -- basis single `termIso.inv (single c 1)`, `c : Fin (termEntries (↑P+↑Q+1)) → H`.
   -- The three legs are: LHS `reindexDiag (phiNonneg P Q)` ∘ `X.d` (matched by
@@ -1032,17 +1043,9 @@ private theorem diagonalφ_chain_neg_corner (p q : ℤ) (hp : p ≤ -1) (hq : q 
   rw [diagonalφ_posNeg k H (p + 1) q (by omega) hq (by omega),
       diagonalφ_negPos k H p (q + 1) hp (by omega) (by omega)]
   subst hpb hqb
-  rw [← Iso.cancel_iso_hom_left (termIso k H (-1 + -1 + 1)).symm]
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  apply MonoidAlgebra.lhom_ext'
-  intro c
-  apply LinearMap.ext_ring
-  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-    Rep.hom_comp, Rep.add_hom,
-    Representation.IntertwiningMap.comp_apply,
-    Representation.IntertwiningMap.coe_add, Pi.add_apply,
-    Representation.IntertwiningMap.toLinearMap_apply]
+  refine termIso_inv_single_hom_ext k H fun c => ?_
+  simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.coe_add, Pi.add_apply]
   -- Reduced to the element-level Alexander–Whitney identity on the
   -- permutation basis single `(termIso (-1+-1+1)).inv (single c 1)`,
   -- `c : Fin (termEntries (-1+-1+1)) → H` (`= Fin 1 → H`).  The three legs are:
@@ -1207,17 +1210,9 @@ private theorem diagonalφ_chain_neg_edge (p q : ℤ) (hp : p ≤ -1) (hq : q �
   -- `-(q+1)-1 = n`) collapses definitionally to the bridge forms.
   obtain ⟨n, rfl⟩ : ∃ n : ℕ, q = Int.negSucc (n + 1) :=
     ⟨(-q).toNat - 2, by rw [Int.negSucc_eq]; omega⟩
-  rw [← Iso.cancel_iso_hom_left (termIso k H (-1 + Int.negSucc (n + 1) + 1)).symm]
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  apply MonoidAlgebra.lhom_ext'
-  intro c
-  apply LinearMap.ext_ring
-  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-    Rep.hom_comp, Rep.add_hom,
-    Representation.IntertwiningMap.comp_apply,
-    Representation.IntertwiningMap.coe_add, Pi.add_apply,
-    Representation.IntertwiningMap.toLinearMap_apply]
+  refine termIso_inv_single_hom_ext k H fun c => ?_
+  simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.coe_add, Pi.add_apply]
   -- Injectivity of the codomain permutation-module identification.
   have hI : Function.Injective
       ((tensorIso (termIso k H (-1)) (termIso k H (Int.negSucc (n + 1)))
@@ -1411,18 +1406,9 @@ private theorem diagonalφ_chain_neg_interior (p q : ℤ) (hp : p ≤ -1) (hq : 
   -- `φneg_comp_dTensorOne_termIso_inv_single`,
   -- `φneg_comp_oneTensorD_termIso_inv_single`, then the dual
   -- Alexander–Whitney τ-sum reindexing) is deferred to cup-12-1-2-2-7-4.
-  rw [← Iso.cancel_iso_hom_left
-    (termIso k H (Int.negSucc (m + 1) + Int.negSucc (n + 1) + 1)).symm]
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  apply MonoidAlgebra.lhom_ext'
-  intro c
-  apply LinearMap.ext_ring
-  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-    Rep.hom_comp, Rep.add_hom,
-    Representation.IntertwiningMap.comp_apply,
-    Representation.IntertwiningMap.coe_add, Pi.add_apply,
-    Representation.IntertwiningMap.toLinearMap_apply]
+  refine termIso_inv_single_hom_ext k H fun c => ?_
+  simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.coe_add, Pi.add_apply]
   -- Substitute the three integer-frame composite bridges.  The LHS bridge is
   -- stated in composite `(d ≡≫ reindexDiag).hom` form; distribute it to the
   -- nested `.hom (….hom …)` form of the goal.  The back bridge carries the
@@ -1825,17 +1811,9 @@ private theorem diagonalφ_chain_plusMinus_boundary (p q : ℤ) (hp : 0 ≤ p) (
   subst hb
   rw [diagonalφ_pos k H p (-1 + 1) hp (by norm_num)]
   obtain ⟨P, rfl⟩ : ∃ P : ℕ, p = (P : ℤ) + 1 := ⟨(p - 1).toNat, by omega⟩
-  rw [← Iso.cancel_iso_hom_left (termIso k H ((P : ℤ) + 1 + -1 + 1)).symm]
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  apply MonoidAlgebra.lhom_ext'
-  intro c
-  apply LinearMap.ext_ring
-  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-    Rep.hom_comp, Rep.add_hom,
-    Representation.IntertwiningMap.comp_apply,
-    Representation.IntertwiningMap.coe_add, Pi.add_apply,
-    Representation.IntertwiningMap.toLinearMap_apply]
+  refine termIso_inv_single_hom_ext k H fun c => ?_
+  simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.coe_add, Pi.add_apply]
   -- Rewrite each of the three legs with its `reindexDiag`-form bridge lemma
   -- (`cup-12-1-2-3-2-4-1/2/3`), converting the integer/`reindexDiag` frame of
   -- the boundary chain identity into the clean-`ℕ`-degree frame:
@@ -1988,18 +1966,12 @@ private theorem diagonalφ_chain_plusMinus_interior (p q : ℤ) (hp : 0 ≤ p) (
   rw [← Iso.cancel_iso_hom_right _ _ (tensorIso (termIso k H p) (termIso k H q)
         ≪≫ ofMulActionTensorIso (k := k) (H := H)
           (Fin (termEntries p) → H) (Fin (termEntries q) → H))]
-  rw [← Iso.cancel_iso_hom_left (termIso k H (p + q + 1)).symm]
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  apply MonoidAlgebra.lhom_ext'
-  intro c
-  apply LinearMap.ext_ring
-  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-    Rep.hom_comp, Rep.add_hom, Rep.zsmul_hom,
+  refine termIso_inv_single_hom_ext k H fun c => ?_
+  simp only [Rep.hom_comp, Rep.add_hom, Rep.zsmul_hom,
     Representation.IntertwiningMap.comp_apply,
     Representation.IntertwiningMap.coe_add, Pi.add_apply,
     Representation.IntertwiningMap.coe_zsmul, Pi.smul_apply,
-    Representation.IntertwiningMap.toLinearMap_apply, map_add, map_zsmul]
+    map_add, map_zsmul]
   have L := lhs_reindexDiag_single (k := k) (H := H) p q hp hq hs c 1
   have F1 := rhsFamily1_reindexDiag_termIso_inv_single (k := k) (H := H) p q hp hq hs hb c 1
   have F2 := rhsFamily2_codomain_single (k := k) (H := H) p q hp hq hs hb c 1
@@ -3210,17 +3182,9 @@ private theorem diagonalφ_chain_posNeg_caseA (p q : ℤ) (hp : 0 ≤ p) (hq : q
       -- leg 1 via `phiPlusMinus_comp_dTensorOne_termIso_inv_single`, RHS leg 2
       -- via `phiNonneg00_comp_oneTensorSeam_termIso_inv_single_corner` — is
       -- deferred to `cup-12-1-2-4-1-2`.
-      rw [← Iso.cancel_iso_hom_left (termIso k H (0 + -1 + 1)).symm]
-      apply Rep.hom_ext
-      apply Representation.IntertwiningMap.ext
-      apply MonoidAlgebra.lhom_ext'
-      intro c
-      apply LinearMap.ext_ring
-      simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-        Rep.hom_comp, Rep.add_hom,
-        Representation.IntertwiningMap.comp_apply,
-        Representation.IntertwiningMap.coe_add, Pi.add_apply,
-        Representation.IntertwiningMap.toLinearMap_apply]
+      refine termIso_inv_single_hom_ext k H fun c => ?_
+      simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+        Representation.IntertwiningMap.coe_add, Pi.add_apply]
       have hL := lhs_reindexDiag_posNeg_seam_single (k := k) (H := H) c (by omega) (by omega)
           (by omega)
       have hR1 := phiPlusMinus_dTensorOne_reindexDiag_corner_termIso_inv_single (k := k)
@@ -3322,17 +3286,9 @@ private theorem diagonalφ_chain_posNeg_caseB (p q : ℤ) (hp : 0 ≤ p) (hq : q
       -- `phiPosNeg_comp_dcomp_seam_single`.  What remains after substituting
       -- those composites and reconciling the `reindexDiag`/`eqToHom`/degree-cast
       -- transports is the pure `τ`-sum combinatorial identity.
-      rw [← Iso.cancel_iso_hom_left (termIso k H (p + q + 1)).symm]
-      apply Rep.hom_ext
-      apply Representation.IntertwiningMap.ext
-      apply MonoidAlgebra.lhom_ext'
-      intro c
-      apply LinearMap.ext_ring
-      simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-        Rep.hom_comp, Rep.add_hom,
-        Representation.IntertwiningMap.comp_apply,
-        Representation.IntertwiningMap.coe_add, Pi.add_apply,
-        Representation.IntertwiningMap.toLinearMap_apply]
+      refine termIso_inv_single_hom_ext k H fun c => ?_
+      simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+        Representation.IntertwiningMap.coe_add, Pi.add_apply]
       have hL := diagonalφ_posNeg_lhs_seam_single k p q hp hc c
       rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] at hL
       rw [hL, phiPlusMinus_caseB_rhs1_bridge (k := k) (H := H) p q hp hc (by omega) c]
@@ -3431,17 +3387,9 @@ private theorem diagonalφ_chain_posNeg_caseD (p q : ℤ) (hp : 0 ≤ p) (hq : q
   rw [diagonalφ_posNeg k H (p + 1) q (by omega) hq (by omega)]
   have : NeZero (-(p + (q + 1))).toNat := ⟨by omega⟩
   rw [diagonalφ_posNeg k H p (q + 1) hp (by omega) (by omega)]
-  rw [← Iso.cancel_iso_hom_left (termIso k H (p + q + 1)).symm]
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  apply MonoidAlgebra.lhom_ext'
-  intro c
-  apply LinearMap.ext_ring
-  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-    Rep.hom_comp, Rep.add_hom,
-    Representation.IntertwiningMap.comp_apply,
-    Representation.IntertwiningMap.coe_add, Pi.add_apply,
-    Representation.IntertwiningMap.toLinearMap_apply]
+  refine termIso_inv_single_hom_ext k H fun c => ?_
+  simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.coe_add, Pi.add_apply]
   -- Step 1 of cup-12-1-2-4-4-1 done: the case-D morphism equality is now
   -- reduced to evaluation on the basis single `(termIso (p+q+1)).inv.hom
   -- (single c 1)`, with both sides distributed to `.hom`-of-single form.
@@ -5040,17 +4988,9 @@ theorem diagonalφ_chain_minusPlus (p q : ℤ) (hp : p ≤ -1) (hq : 0 ≤ q)
     -- `(p,q+1) = (-1,q+1)` is `phiMinusPlus`.
     rw [diagonalφ_pos k H (p + 1) q (by omega) hq,
         diagonalφ_minusPlus k H p (q + 1) hp (by omega) (by omega)]
-    rw [← Iso.cancel_iso_hom_left (termIso k H (p + q + 1)).symm]
-    apply Rep.hom_ext
-    apply Representation.IntertwiningMap.ext
-    apply MonoidAlgebra.lhom_ext'
-    intro c
-    apply LinearMap.ext_ring
-    simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-      Rep.hom_comp, Rep.add_hom,
-      Representation.IntertwiningMap.comp_apply,
-      Representation.IntertwiningMap.coe_add, Pi.add_apply,
-      Representation.IntertwiningMap.toLinearMap_apply]
+    refine termIso_inv_single_hom_ext k H fun c => ?_
+    simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+      Representation.IntertwiningMap.coe_add, Pi.add_apply]
     -- Reduced to the basis-single morphism identity on `c : Fin (termEntries (p+q+1)) → H`.
     -- With `hpb : p = -1` (so `q ≥ 1`, write `q = n+1`, `p+q = n`, `p+q+1 = n+1`):
     --   * LHS  `reindexDiag (phiMinusPlus n 1) (X.d (n+1) n (termIso.inv single c))`
@@ -5104,17 +5044,9 @@ theorem diagonalφ_chain_minusPlus (p q : ℤ) (hp : p ≤ -1) (hq : 0 ≤ q)
     -- what remains after substituting those and reconciling the
     -- `reindexDiag`/`eqToHom`/`toNat`-cast transports is the pure Alexander–Whitney
     -- τ/face `Finset.sum` combinatorial identity incl. the `Int.negOnePow p` sign.
-    rw [← Iso.cancel_iso_hom_left (termIso k H (p + q + 1)).symm]
-    apply Rep.hom_ext
-    apply Representation.IntertwiningMap.ext
-    apply MonoidAlgebra.lhom_ext'
-    intro c
-    apply LinearMap.ext_ring
-    simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-      Rep.hom_comp, Rep.add_hom,
-      Representation.IntertwiningMap.comp_apply,
-      Representation.IntertwiningMap.coe_add, Pi.add_apply,
-      Representation.IntertwiningMap.toLinearMap_apply]
+    refine termIso_inv_single_hom_ext k H fun c => ?_
+    simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+      Representation.IntertwiningMap.coe_add, Pi.add_apply]
     rw [reindexDiag_phiMinusPlus_comp_d_termIso_inv_single k H p q (by omega) hq hs c,
       eqToHom_termIso_inv_single' k H (p + q + 1) ((p + 1) + q) (by ring) c]
     conv_rhs =>
@@ -6881,17 +6813,9 @@ theorem diagonalφ_negPos_seam_matching (p q : ℤ) (hp : p ≤ -2) (hq : 0 ≤ 
   -- Reduce the morphism equality to evaluation on a permutation basis single
   -- `(termIso (p+q+1)).inv.hom (single c 1)` (mirrors the interior branch of
   -- `diagonalφ_chain_negPos`).
-  rw [← Iso.cancel_iso_hom_left (termIso k H (p + q + 1)).symm]
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  apply MonoidAlgebra.lhom_ext'
-  intro c
-  apply LinearMap.ext_ring
-  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-    Rep.hom_comp, Rep.add_hom,
-    Representation.IntertwiningMap.comp_apply,
-    Representation.IntertwiningMap.coe_add, Pi.add_apply,
-    Representation.IntertwiningMap.toLinearMap_apply]
+  refine termIso_inv_single_hom_ext k H fun c => ?_
+  simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.coe_add, Pi.add_apply]
   -- LHS: collapse the seam differential `X.d (p+q+1)(p+q)` via the norm-sum
   -- helper `diagonalφ_negPos_seam_lhs_single` (genuine content: the seam
   -- differential is resolved to a `∑ d` norm sum over the `H`-orbit).
@@ -7365,17 +7289,9 @@ private theorem diagonalφ_chain_negPos_interior (p q : ℤ) (hp : p ≤ -1) (hq
   rw [diagonalφ_negPos k H (p + 1) q (by omega) hq (by omega),
       diagonalφ_negPos k H p (q + 1) hp (by omega) (by omega)]
   -- Reduce to evaluation on a permutation-basis single `(termIso (p+q+1)).inv.hom (single c 1)`.
-  rw [← Iso.cancel_iso_hom_left (termIso k H (p + q + 1)).symm]
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  apply MonoidAlgebra.lhom_ext'
-  intro c
-  apply LinearMap.ext_ring
-  simp only [LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Iso.symm_hom,
-    Rep.hom_comp, Rep.add_hom,
-    Representation.IntertwiningMap.comp_apply,
-    Representation.IntertwiningMap.coe_add, Pi.add_apply,
-    Representation.IntertwiningMap.toLinearMap_apply]
+  refine termIso_inv_single_hom_ext k H fun c => ?_
+  simp only [Rep.hom_comp, Rep.add_hom, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.coe_add, Pi.add_apply]
   -- LHS: expand to the signed Alexander–Whitney insertion double sum.
   rw [← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp,
     diagonalφ_negPos_lhs_single k H p q hq (by omega) c 1]
@@ -7567,21 +7483,13 @@ theorem diagonalφ_chain_negPos (p q : ℤ) (hp : p ≤ -1) (hq : 0 ≤ q)
           diagonalφ_minusPlus k H p (q + 1) hp (by omega) (by omega)]
       subst hpb
       obtain rfl : q = 0 := by omega
-      rw [← Iso.cancel_iso_hom_left (termIso k H (-1 + 0 + 1 : ℤ)).symm,
-        Preadditive.comp_add, Linear.comp_smul]
-      apply Rep.hom_ext; apply Representation.IntertwiningMap.ext
-      apply MonoidAlgebra.lhom_ext'; intro c; apply LinearMap.ext_ring
+      refine termIso_inv_single_hom_ext k H fun c => ?_
       -- The equation is now reduced to evaluation on the permutation-basis single
       -- `(termIso (-1+0+1)).inv (single c 1)`, with the RHS split into its two
       -- summands (the `phiNonneg` seam term and the `Int.negOnePow (-1) = -1` …
-      simp only [Rep.add_hom, Representation.IntertwiningMap.coe_add, Pi.add_apply,
-        LinearMap.comp_apply, MonoidAlgebra.lsingle_apply,
-        Representation.IntertwiningMap.toLinearMap_apply]
-      -- Distribute the three legs into applied form: unfold `termIso.symm` to
-      -- `.inv`, break each categorical composite `f ≫ g` into nested
-      -- `Rep.Hom.hom` applications, and expose the `Int.negOnePow (-1)` `zsmul` …
-      simp only [Iso.symm_hom, Rep.zsmul_hom, Rep.hom_comp,
-        Representation.IntertwiningMap.comp_apply]
+      simp only [Rep.add_hom, Rep.zsmul_hom, Rep.hom_comp,
+        Representation.IntertwiningMap.coe_add, Representation.IntertwiningMap.coe_zsmul,
+        Pi.add_apply, Pi.smul_apply, Representation.IntertwiningMap.comp_apply]
       -- Discharge the three legs with the bundled `reindexDiag`/`eqToHom` transport
       -- lemmas (all defeq-tolerant against the un-reduced `toNat`/numeral degree
       -- literals and proof-irrelevant `reindexDiag` frame proofs), leaving exactly …

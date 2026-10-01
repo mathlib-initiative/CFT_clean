@@ -1,6 +1,6 @@
 {
  "_comment": "Hand-curated judgement that generate.py renders into SUMMARY.md. Counts are NEVER stored here — the generator recounts them from the tree on every run, so this file cannot go stale about numbers. Determining that a declaration is a *pure alias* requires reading it; that judgement is what lives here.",
- "updated": "2026-09-30",
+ "updated": "2026-10-01",
  "aliases": [],
  "not_aliases": [
   {
@@ -319,6 +319,12 @@
    "commit": "f2dd4e4",
    "date": "2026-09-30",
    "note": "cft → CFT_clean port, slab 1: 63 modules ported to PORT_STANDARD (hidden `ours` seams charged 0, 112 `implicit_reducible` tags, 6 declared seams with verdicts). The strict total rises because the port carries cft's scoped options / erw / change in under the standard's rules; the Port seams section tracks the debt kind the port actually creates"
+  },
+  {
+   "label": "Port slab 2 (PR #22)",
+   "commit": "bc3127497",
+   "date": "2026-10-01",
+   "note": "cft → CFT_clean port, slab 2: 49 modules (PR #22, merged 2026-10-01): 585 theorems seam-checked in 50 modules, hidden `ours` 0, declared `ours` 2 with verdicts, 214 wrappers tagged; main's four licensed sorries proved in the same PR (census 0 sorries). The finalize took three sessions because the corrected seam checker exposed seams the first pass could not see."
   }
  ]
 }

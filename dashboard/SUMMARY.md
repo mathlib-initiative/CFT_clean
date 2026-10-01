@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-01** at `b4edf694c` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-01** at `405ff83a5` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,17 +8,17 @@ Generated **2026-10-01** at `b4edf694c` · interactive dashboard: `dashboard/ind
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 921 | 183 |
-| respectTransparency | 507 | 131 |
-| erw | 407 | 65 |
+| change *(soft)* | 946 | 187 |
+| respectTransparency | 517 | 134 |
+| erw | 419 | 66 |
 | linter | 30 | 16 |
 | maxRecDepth | 21 | 15 |
 | maxHeartbeats | 18 | 11 |
 | defeqAttrib | 2 | 1 |
 | other | 2 | 2 |
-| **total (strict)** | **987** | **160** |
+| **total (strict)** | **1009** | **164** |
 
-Severity: 476 medium · 511 low · 921 soft
+Severity: 482 medium · 527 low · 946 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -50,6 +50,7 @@ whole module — so `file-level` is the column that tracks progress.
 | **kernel cost won back** — PR #19: ShapiroGlue, Shapiro and CorestrictionResolutionMap reproved so the kernel stops re-deriving defeq between spellings (Lean rc2 kernel change, Mathlib #40156); cold build 203.7 s → 131.0 s; 8 flags, 2 maxHeartbeats, 6 erw calls (15 rewrites), 5 change removed | 2026-09-28 | 404 | 0 | 276 | 2 | 570 |
 | **pre-port main** — main immediately before the cft → CFT_clean port merged anything: the baseline every slab step is measured against | 2026-09-28 | 403 | 0 | 275 | 2 | 570 |
 | **Port slab 1 (PR #21)** — cft → CFT_clean port, slab 1: 63 modules ported to PORT_STANDARD (hidden `ours` seams charged 0, 112 `implicit_reducible` tags, 6 declared seams with verdicts). The strict total rises because the port carries cft's scoped options / erw / change in under the standard's rules; the Port seams section tracks the debt kind the port actually creates | 2026-09-30 | 482 | 0 | 350 | 4 | 709 |
+| **Port slab 2 (PR #22)** — cft → CFT_clean port, slab 2: 49 modules (PR #22, merged 2026-10-01): 585 theorems seam-checked in 50 modules, hidden `ours` 0, declared `ours` 2 with verdicts, 214 wrappers tagged; main's four licensed sorries proved in the same PR (census 0 sorries). The finalize took three sessions because the corrected seam checker exposed seams the first pass could not see. | 2026-10-01 | 543 | 0 | 395 | 0 | 839 |
 
 ## Port seams — PORT_STANDARD rules 2–4
 
@@ -57,12 +58,12 @@ A *seam* is a proof step that typechecks only because a `CFT.*` definition unfol
 
 | verdict | definitions |
 |---|---:|
-| tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 756 |
-| api-lemma — a read-off lemma replaces the unfolding | 121 |
+| tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 774 |
+| api-lemma — a read-off lemma replaces the unfolding | 124 |
 | restructured — the definition itself was reshaped | 8 |
 | deferred — fix verified, lands in a named task | 1 |
 | **difficult — intrinsic: the construction roadmap** | **6** |
-| **total** | **892** |
+| **total** | **913** |
 
 Inherited hidden `ours` seams in pre-existing modules: **141** remaining of 372 when the baseline was created (2026-09-29), in 84 baselined modules (36 now clear). The baseline only shrinks; the gate does not charge these seams to a PR.
 
@@ -89,7 +90,7 @@ Inherited hidden `ours` seams in pre-existing modules: **141** remaining of 372 
 |---|---|---:|---:|---:|---:|---:|---|---|
 | 1 | 2026-09-30 | 63 | 451 | 0 | 6 | 112 | [slab-01-report.md](../tasks/sources/slab-01-report.md) | [#21](https://github.com/mathlib-initiative/CFT_clean/pull/21) |
 | 2 | 2026-09-30 | 49 | 585 | 0 | 2 | 214 | [slab-02-report.md](../tasks/sources/slab-02-report.md) | [#22](https://github.com/mathlib-initiative/CFT_clean/pull/22) |
-| 3 | 2026-09-30 | 49 | 319 | 0 | 1 | 96 | [slab-03-report.md](../tasks/sources/slab-03-report.md) |  |
+| 3 | 2026-09-30 | 49 | 319 | 0 | 1 | 96 | [slab-03-report.md](../tasks/sources/slab-03-report.md) | [#23](https://github.com/mathlib-initiative/CFT_clean/pull/23) |
 | 4 | 2026-10-01 | 76 | 659 | 0 | 0 | 108 | [slab-04-report.md](../tasks/sources/slab-04-report.md) |  |
 
 ## Deliberate sorries
@@ -112,35 +113,35 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
-| 0 | `Foundations.Tate` | 51 | 278 | — |
-| 0 | `Foundations.StandardResolution` | 7 | 274 | — |
-| 0 | `Foundations.IhomShortExact` | 10 | 255 | — |
-| 0 | `Foundations.ExtResolutionComparison` | 3 | 213 | — |
-| 0 | `Foundations.CorestrictionBar` | 6 | 203 | — |
-| 0 | `Foundations.CorestrictionTransfer` | 12 | 203 | — |
-| 0 | `Foundations.DoubleCoset` | 6 | 195 | — |
-| 0 | `ForMathlib.Algebra.Homology.ShortComplex.ModuleCat` | 1 | 191 | — |
-| 0 | `Foundations.CompleteResolutionComparison` | 15 | 191 | — |
-| 0 | `Foundations.DiagonalHomEquivComp` | 6 | 186 | — |
-| 0 | `ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex` | 1 | 136 | — |
-| 0 | `Foundations.HomologyGroupIso` | 2 | 122 | — |
-| 0 | `ProfiniteCohomology.HomologyColimit` | 4 | 110 | — |
-| 0 | `Foundations.StandardComplexGroupIso` | 13 | 32 | — |
-| 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 30 | — |
-| 0 | `Foundations.TotalComplexAssembly` | 52 | 22 | — |
-| 0 | `Foundations.ShapiroGlueHomology` | 4 | 19 | — |
-| 0 | `Foundations.ShapiroIndIsoFold` | 1 | 18 | — |
-| 0 | `Foundations.InvariantsIhom` | 1 | 17 | — |
+| 0 | `Foundations.Tate` | 51 | 286 | — |
+| 0 | `Foundations.StandardResolution` | 7 | 282 | — |
+| 0 | `Foundations.IhomShortExact` | 10 | 263 | — |
+| 0 | `Foundations.ExtResolutionComparison` | 3 | 221 | — |
+| 0 | `Foundations.CorestrictionBar` | 6 | 211 | — |
+| 0 | `Foundations.CorestrictionTransfer` | 12 | 211 | — |
+| 0 | `Foundations.DoubleCoset` | 6 | 203 | — |
+| 0 | `ForMathlib.Algebra.Homology.ShortComplex.ModuleCat` | 1 | 199 | — |
+| 0 | `Foundations.CompleteResolutionComparison` | 15 | 199 | — |
+| 0 | `Foundations.DiagonalHomEquivComp` | 6 | 194 | — |
+| 0 | `ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex` | 1 | 144 | — |
+| 0 | `Foundations.HomologyGroupIso` | 2 | 130 | — |
+| 0 | `ProfiniteCohomology.HomologyColimit` | 4 | 117 | — |
+| 0 | `Foundations.StandardComplexGroupIso` | 13 | 34 | — |
+| 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 32 | — |
+| 0 | `Foundations.TotalComplexAssembly` | 52 | 24 | — |
+| 0 | `Foundations.ShapiroGlueHomology` | 4 | 21 | — |
+| 0 | `Foundations.ShapiroIndIsoFold` | 1 | 20 | — |
+| 0 | `Foundations.InvariantsIhom` | 1 | 19 | — |
 | 0 | `ProfiniteCohomology.HomologyBarResolutionBridge` | 15 | 1 | — |
 | 0 | `Duality.TateNegHomologyIsoSc` | 2 | 0 | — |
 | 0 | `ProfiniteCohomology.BilinearColimitDescent` | 1 | 0 | — |
 | 0 | `ProfiniteCup.HomLayerFinGenRep` | 7 | 0 | — |
-| 1 | `Foundations.Induced` | 23 | 255 | Tate |
-| 1 | `Foundations.CompleteResolutionSeam` | 5 | 215 | StandardResolution |
+| 1 | `Foundations.Induced` | 23 | 263 | Tate |
+| 1 | `Foundations.CompleteResolutionSeam` | 5 | 223 | StandardResolution |
 
-…and 207 more modules (see the dashboard).
+…and 211 more modules (see the dashboard).
 
-## erw defeq bridges — 407 sites in 65 files
+## erw defeq bridges — 419 sites in 66 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 
@@ -152,10 +153,10 @@ Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDeb
 | `Foundations.Transfer` | 22 |
 | `ProfiniteCohomology.Deflation` | 18 |
 | `Foundations.CompleteResolutionTateBridgeGroupIsoRelabel` | 17 |
+| `Cup.TateBase` | 12 |
 | `Cup.DiagonalComposite` | 10 |
 | `Foundations.StandardResolution` | 10 |
 | `ProfiniteCohomology.NormSnakeSeamMorphism` | 10 |
-| `Foundations.AcyclicResolution` | 9 |
 
 ## Alias retirement queue
 

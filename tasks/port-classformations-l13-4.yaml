@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l13-4
 title: "Port 6 ClassFormations module(s), import level 13, slab 7: TateProfiniteZeroLayerProjection, TateSfTermPullbackContinuity, TateSgTermSectionContinuity, TateSnakeRepr, UNDescentPinnedFibre, UNFlexibleFamily"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-2, port-classformations-l06-1, port-classformations-l08-2, port-classformations-l10-1, port-classformations-l11-2, port-classformations-l12-2, port-classformations-l12-3, port-classformations-l12-4, port-profinitecohomology-l02-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 13).
+
+  Done 2026-10-02 (one session): all 6 modules present, full build green, `bash scripts/port-gate.sh` GATE PASS
+  (hidden ours 0, declared ours 0, statements preserved, 0 warnings).
+  - Retired names (map): `fixedRep` -> `Rep.quotientToInvariants` (Tate{Profinite,Sf,Sg}*, UNDescentPinnedFibre,
+    UNFlexibleFamily); `tateδ` -> `TateCohomology.δ` (TateSnakeRepr; theorem name `tateδ_scHomologyEquiv_symm_mk`
+    kept); `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor` (UNFlexibleFamily). No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` removed: dead in TateSf/TateSg; TateSnakeRepr needs it for
+    Mathlib's `tateComplexFunctor` -> named `local instance instFintypeOfFiniteTateSnakeRepr` (TechDebt.md §21 bullet).
+  - Seams: `pinnedFibreSet` got `mem_pinnedFibreSet` (api-lemma); `pinnedFibreObj`, `pinnedFibreFunctor` tagged
+    `@[implicit_reducible]` (wrappers: `TopCat.of` of a subtype; functor literal whose `obj` is that wrapper);
+    `layerNormLimit` (existing api-lemma verdict) got the new API lemma `mem_layerNormLimit` in UniversalNormLimits,
+    used by `universalNorms_le_unLayerNorm_range` and `exists_negOneLimit_pinned_of_layerUniversalNorms`;
+    `layerNormLimitToUniversal` read through its existing `_coe` lemma.
+  - Declared: TateSnakeRepr `tateδ_scHomologyEquiv_symm_mk` keeps port-source's per-declaration
+    `respectTransparency.types false` (upstream, annotated; needs only Mathlib). Its ~80-line proof carries the
+    three-questions comment. Dropped its `have hδname := rfl` ladder (`TateCohomology.δ` is a Mathlib abbrev).
+  - `omit [TotallyDisconnectedSpace G] in` on `universalNorms_le_unLayerNorm_range` (unusedSectionVars; sigdiff cannot
+    see it — disclosed here).
+  Lessons:
+  - Next time a `rw [defn, mem_X] at h` on `h := x.2` fails with "Failed to rewrite using equation theorems", the
+    definition also occurs in the type of `x` (motive not type correct): add a `mem_<defn>` Iff.rfl lemma stated on the
+    definition itself and use `(mem_<defn> A).mp x.2`.
+  - Next time a per-declaration `respectTransparency.types false` sits on a `liftCycles_i`-through-`ModuleCat` proof,
+    keep it and annotate upstream: both the element-level rewrite and a `cancel_mono` morphism-level restatement fail
+    without it (the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation does not match at instances transparency).
+  - Next time, convert `letI`/`haveI` to `let`/`have` only on the lines the `haveILetI` linter names: inside `def`
+    bodies (e.g. a `Functor` literal's `map`) the `letI` is data and must stay.

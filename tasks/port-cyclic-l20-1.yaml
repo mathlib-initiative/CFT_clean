@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cyclic-l20-1
 title: "Port 1 Cyclic module(s), import level 20, slab 10: Periodicity"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l19-1, port-cyclic-l01-1]
 summary: "Port 1 module(s) of CFT.Cyclic from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,34 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 20).
+
+  Done 2026-10-01 (port-cyclic-l20-1): `CFT/Cyclic/Periodicity.lean` ported, full build green,
+  `bash scripts/port-gate.sh` GATE PASS (68 theorems, hidden ours 0, declared ours 0).
+  - Retired names: `CFT.Foundations.tateCohomology` -> `tateCohomology`,
+    `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`, `tateδ`/`CFT.Foundations.tateδ`
+    -> `TateCohomology.δ`, `tate_exact₁/₃` -> `TateCohomology.exact₁/₃` (proofs only). New map row
+    `tateCohomologyFunctor (k := ℤ)` -> `(R := ℤ)` (§C4: Mathlib's binder is `R`).
+  - File-level `attribute [local instance] Fintype.ofFinite` -> private local instance
+    `instFintypeOfFiniteCyclicPeriodicity` (TechDebt Part II idiom); 9 `omit [Finite G] in`.
+  - Tagged `@[implicit_reducible]` (wrappers): eps, sesLeft, sesRight, deltaSq, chi0, chiHom,
+    cupWithChi, hexM1/2/4/5/6, hexCorner. API-lemma verdicts: muHom, dCorestrict, normElt, tateOne
+    (new private rfl lemma `tateOne_eq_tateFundamentalClass`); cited CFT.Cup.oneHom (api-lemma).
+  - For Edison: hexM1/hexM2/hexM4/hexM5 take an unused `(hS : S.ShortExact)`; kept (signature text),
+    silenced with `have _ := hS` in the body (TechDebt Part II "binder names are text too").
+  - Extracted `tateCup_comp_pairing`, `exists_zsmul_eq_of_span_eq_top` (private). `erw`: 2 of 5
+    demoted by sweep_erw; 3 kept in cupWithChi_deltaSqClass (rw fails).
+  - Open issue, filed as port-cyclic-l20-1-1: cupWithChi_deltaSqClass has an UNCAPTURED seam
+    (DEFAULT-FAIL timeout; the gate skips uncaptured rows), localised by sorry-bisection to the
+    rfl/eqToHom bridge block.
+
+  Lessons:
+  - Next time a seamcheck row says `captured: false, default: DEFAULT-FAIL`, do not chase its `needs`
+    list (it is every constant unfolded, unminimised; here it blamed `CFT.Cup.tateCup`, a
+    `Classical.choose`); bisect by replacing proof tails with `sorry` and re-running seamcheck
+    (~2 min per run on a 1400-line module), and check a suspect with `--assume <const>` first.
+  - Next time a ported statement passes a named argument to a retired alias (`(k := ℤ)`), the Mathlib
+    binder name may differ (`R`): it needs a whole-application map row, the bare-name row does not cover it.
+  - Next time `by aesop_cat` discharges a pairing-square hypothesis over our `ShortComplex` wrappers,
+    try `by simp` first: aesop's term unfolded `muHom`/`dCorestrict` (hidden `ours`), simp did not.
+  - Next time, run `dashboard/tools/sweep_erw.py run --files <Module>` right after the module is green
+    (60 s here); `apply` refuses a dirty tree, so commit first or apply its verdicts by hand.

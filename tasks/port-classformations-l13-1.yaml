@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l13-1
 title: "Port 6 ClassFormations module(s), import level 13, slab 7: AugLimitJFibreSystem, DeflationTermCompact, DegreeZeroFlexibilityCompareAlg, DegreeZeroFlexibilityFibreSystem, GeneralDegreeNormKernelThread, Homology"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l03-1, port-classformations-l06-1, port-classformations-l07-1, port-classformations-l07-2, port-classformations-l09-1, port-classformations-l10-1, port-classformations-l11-1, port-classformations-l12-1, port-classformations-l12-2, port-classformations-l12-4]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,43 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 13).
+
+  Session 1 (2026-10-01): all six modules ported, green, GATE PASS (hidden ours 0, declared ours 0).
+  - Retired names: `fixedRep A X` -> `Rep.quotientToInvariants A X` (all six files);
+    `CFT.ProfiniteCohomology.homology` -> `groupHomology` (HomologyFibreSet). No map entries added.
+  - DeflationTermCompact: file-level `attribute [local instance] Fintype.ofFinite` replaced by a
+    section-local `private noncomputable local instance instFintypeOfFiniteCoeffIncl : Fintype H`
+    (only `continuous_deflationCoeffMapQ`'s `normSubmodule` needs it). Stale `-- BUMP: A.3` `rfl`
+    removed (now "no goals"). `exists_continuous_wholeLayerZeroLift` (125 lines) split into
+    `continuous_wholeLayerZeroLift` (no marker needed) + `tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk`
+    (keeps `respectTransparency false`, upstream-annotated; the `.types` companion was not load-bearing).
+    The two `.types false` markers on `wholeLayerZero_cochainsIso₀_mem` / `moduleCatHomologyIso_hom_homologyMap_mkQ''`
+    are load-bearing (5 `rw` failures without), upstream-annotated.
+  - API lemmas added (verdict files `api-lemma`): `augJTarget_apply`, `layerNormTransition_augJTarget`,
+    `mem_augJFibreSet`, `mem_flexTateZeroFibreSet`, `mem_flexTateZeroLimit` (in the already-landed
+    DegreeZeroFlexibilityLimit.lean), `mem_residualInvariantsLimit`, `mem_homologyFibreSet`,
+    `interLevelCompact_topology`, `wholeLayerZeroLift_coe`. Existing API repointed: `mem_preimSub`,
+    `layerEquiv_apply_coe`, `flexTateZeroDiag_val_apply`, `invariantsOfInvariantsEquiv_apply_coe`
+    (cited verdict, l07-1), `UNNormImageSurjAt` equation lemma (cited verdict, l10-1), `mem_augLimit`.
+  - No `@[implicit_reducible]` tags, no `erw`, no sorry. Unused statement binders `hf`
+    (augJFibreSet_nonempty) and `U` (continuous_tateCohomologyZeroIso_hom_wholeLayer) kept for the
+    port-source signature under a scoped `set_option linter.unusedVariables false in` with a comment.
+  - Long proofs (>40, none >100 after the split): three-questions comments on `augJFibreSet_nonempty`,
+    `continuous_wholeLayerZeroLift`, `tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk`,
+    `interLayerInvariantsQuot_t2Space`. Possible follow-ups (not filed): a `tateCohomologyZeroIso` `_hom`
+    API lemma in LayerTateZeroIso would remove the last marker; `hpre` in `interLayerInvariantsQuot_t2Space`
+    could become `Submodule.map_equiv_eq_comap_symm`.
+
+  Lessons:
+  - Next time a `z : ↥S` with `S` an `AddInvLim` wrapper (`flexTateZeroLimit`, `residualInvariantsLimit`) needs
+    its coherence, add `mem_<S>` stated with `.hom`/the linear map (not `toAddMonoidHom`) in the defining module:
+    `rw [S] at z.2` fails ("Failed to rewrite using equation theorems") and `unfold S` + `mem_AddInvLim` still
+    leaves the seam.
+  - Next time `exact hmem` closes a goal across an evaluation wrapper (`augJTarget x V = x (toDual V)`), state the
+    intermediate `have` at the wrapper (`… = augJTarget x W`) and rewrite with its rfl lemma at the end:
+    `rw [← augJTarget_apply]` on a `x (toDual W)` subterm fails ("motive is not type correct" at `.implicit`).
+  - Next time you split a >100-line proof whose theorem carries a marker, re-test the marker on each half: here only
+    the algebraic half needed it, and the `.types` companion was not load-bearing at all
+    (one targeted `lake build` per removal).
+  - Watch for `omit … in` cascades (TechDebt.md §12): six rounds here; `@[simp]` must stay below the `omit` line
+    (an `omit` between attribute and `theorem` is a parse error).

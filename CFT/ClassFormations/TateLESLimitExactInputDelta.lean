@@ -118,9 +118,8 @@ theorem unTateRes_leg_zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
   have hδf := unSurjColumnδ_comp_fmap A A'' j U hU n
   change (unSurjColumnδ A A'' j U hU n
       ≫ (unSurjColumnResidualLayerIso A' A A'' i j hij hexact hmono U (n + 1)).hom)
-      ≫ ((unSurjColumnResidualLayerIso A' A A'' i j hij hexact hmono U (n + 1)).inv
-        ≫ (tateCohomologyFunctor (n + 1)).map (unSurjColumn A A'' j U).f) = 0
-  rw [Category.assoc, Iso.hom_inv_id_assoc]
+      ≫ unSurjColumnResidualCoeff A' A A'' i j hij hexact hmono U (n + 1) = 0
+  rw [unSurjColumnResidualCoeff, Category.assoc, Iso.hom_inv_id_assoc]
   exact hδf
 
 -- BUMP: A.1 — the `(unSurjColumn A A'' j U).X₂ ≡ unLayerRep A U` carrier seam breaks the `calc`
@@ -158,14 +157,7 @@ theorem unTateRes_leg_exact (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     change (unSurjColumnResidualLayerIso A' A A'' i j hij hexact hmono U (n + 1)).hom
         ≫ unSurjColumnResidualCoeff A' A A'' i j hij hexact hmono U (n + 1)
       = (tateCohomologyFunctor (n + 1)).map (unSurjColumn A A'' j U).f ≫ 𝟙 _
-    rw [Category.comp_id]
-    calc (unSurjColumnResidualLayerIso A' A A'' i j hij hexact hmono U (n + 1)).hom
-          ≫ unSurjColumnResidualCoeff A' A A'' i j hij hexact hmono U (n + 1)
-        = (unSurjColumnResidualLayerIso A' A A'' i j hij hexact hmono U (n + 1)).hom
-          ≫ (unSurjColumnResidualLayerIso A' A A'' i j hij hexact hmono U (n + 1)).inv
-          ≫ (tateCohomologyFunctor (n + 1)).map (unSurjColumn A A'' j U).f := rfl
-      _ = (tateCohomologyFunctor (n + 1)).map (unSurjColumn A A'' j U).f := by
-          rw [Iso.hom_inv_id_assoc]
+    rw [Category.comp_id, unSurjColumnResidualCoeff, Iso.hom_inv_id_assoc]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **The composite `δ ≫ ι` is zero** (`A'`-node segment).  Layerwise this is

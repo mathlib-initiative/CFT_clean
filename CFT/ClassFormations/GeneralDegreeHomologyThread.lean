@@ -72,6 +72,9 @@ carrier topology `homologyCarrierTopology` (`WholeLayerHomologyCompact.lean`). -
 compact-Hausdorff carrier topology `homologyCarrierTopology hlc V n`.  The
 homology-carrier analogue of `unFibreObj` (`UNFibreSystem.lean`). -/
 -- blueprint.tex cf:flexibility (homology-carrier fibre object, degree-n)
+-- Transparent wrapper (`TopCat.of` of a subspace):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def homologyFibreObj (hlc : IsLevelCompact A)
     {U : OpenNormalSubgroup G} {n : ℕ} [NeZero n]
     (x : groupHomology (Rep.quotientToInvariants A U.toSubgroup) n)
@@ -186,8 +189,9 @@ theorem homologyFibreFunctor_obj_compactSpace (hlc : IsLevelCompact A)
         (inf_le_left : (V ⊓ U : OpenNormalSubgroup G) ≤ V) n).hom :=
     layerNormTransitionHomology_continuous hlc
       (inf_le_left : (V ⊓ U : OpenNormalSubgroup G) ≤ V) n
-  have hcompact : @IsCompact _ tV (homologyFibreSet (A := A) x V) :=
-    hScompact.image hcont_left
+  have hcompact : @IsCompact _ tV (homologyFibreSet (A := A) x V) := by
+    rw [homologyFibreSet]
+    exact hScompact.image hcont_left
   exact @isCompact_iff_compactSpace _ tV _ |>.mp hcompact
 
 omit [TotallyDisconnectedSpace G] in

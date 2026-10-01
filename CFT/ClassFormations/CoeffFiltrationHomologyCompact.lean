@@ -933,6 +933,9 @@ instance of the presentation iso `tateNegLayerPresentation`, which is defeq to
 `tateNegIsoHomology (Rep.quotientToInvariants …)`). Coefficient-level analogue of
 `homologyCarrierEquiv`. -/
 -- blueprint.tex cf:flexibility (coefficient general-degree presentation identification)
+-- Transparent wrapper (an iso relabel):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def coeffFiltHomologyCarrierEquiv (U : OpenNormalSubgroup G)
     [Finite (G ⧸ U.toSubgroup)]
     (W : Submodule k (Rep.quotientToInvariants A U.toSubgroup))
@@ -1130,6 +1133,9 @@ theorem layerNormImageLayerTopology_isTopologicalAddGroup (hlc : IsLevelCompact 
 /-- **Presentation `AddEquiv`** for the norm-image carrier `Hₙ(G/U, N_{U/V} A^V)`,
 the instantiation of `coeffFiltHomologyCarrierEquiv` at `layerNormImageRep hVU`. -/
 -- blueprint.tex cf:flexibility (presentation for `Hₙ(G/U, N_{U/V} A^V)`)
+-- Transparent wrapper (an instantiation of `coeffFiltHomologyCarrierEquiv`):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def layerNormImageHomologyCarrierEquiv {V U : OpenNormalSubgroup G}
     [Finite (G ⧸ U.toSubgroup)] (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) (n : ℕ)
     [NeZero n] :
@@ -1265,6 +1271,9 @@ theorem layerUniversalNormsLayerTopology_isTopologicalAddGroup (hlc : IsLevelCom
 `Hₙ(G/U, \UN_U(A))`, the instantiation of `coeffFiltHomologyCarrierEquiv` at
 `layerUniversalNormsRep A U`. -/
 -- blueprint.tex cf:flexibility (presentation for `Hₙ(G/U, \UN_U(A))`)
+-- Transparent wrapper (an instantiation of `coeffFiltHomologyCarrierEquiv`):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def layerUniversalNormsHomologyCarrierEquiv (U : OpenNormalSubgroup G)
     [Finite (G ⧸ U.toSubgroup)] (n : ℕ) [NeZero n] :
     (tateCohomologyFunctor (-((n : ℤ) + 1))).obj (layerUniversalNormsRep A U) ≃+

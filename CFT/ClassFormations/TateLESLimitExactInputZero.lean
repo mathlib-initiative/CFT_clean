@@ -137,6 +137,9 @@ theorem unResidualTateZeroDeflation_naturality_hom {A A' : Rep k G}
 /-- `F₁Zero` — the residual `A'(V)` degree-`0` layers `Θ⁰(G/V, A'(V))`, restricted
 to the cofinal `UNNormImageSurjAt` subcategory. -/
 -- blueprint.tex cf:tate-les-lc (i) (degree-0 F₁: residual layers)
+-- Transparent wrapper (a functor composite):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def unTateMiddleF₁Zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0) :
     (unNormImageSurjProperty A A'' j).FullSubcategory ⥤ ModuleCat.{u} k :=
@@ -146,6 +149,9 @@ noncomputable def unTateMiddleF₁Zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : 
 /-- `F₂Zero` — the `\UN_V(A)` degree-`0` layers `Θ⁰(G/V, \UN_V(A))`, restricted to
 the cofinal subcategory. -/
 -- blueprint.tex cf:tate-les-lc (i) (degree-0 F₂: middle `\UN` layers)
+-- Transparent wrapper (a functor composite):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def unTateMiddleF₂Zero (A A'' : Rep k G) (j : A ⟶ A'') :
     (unNormImageSurjProperty A A'' j).FullSubcategory ⥤ ModuleCat.{u} k :=
   (unNormImageSurjProperty A A'' j).ι ⋙ (unUnivNormFamily A).flexibilityDiagramZero
@@ -153,6 +159,9 @@ noncomputable def unTateMiddleF₂Zero (A A'' : Rep k G) (j : A ⟶ A'') :
 /-- `F₃Zero` — the `\UN_V(A'')` degree-`0` layers `Θ⁰(G/V, \UN_V(A''))`, restricted
 to the cofinal subcategory. -/
 -- blueprint.tex cf:tate-les-lc (i) (degree-0 F₃: right `\UN` layers)
+-- Transparent wrapper (a functor composite):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def unTateMiddleF₃Zero (A A'' : Rep k G) (j : A ⟶ A'') :
     (unNormImageSurjProperty A A'' j).FullSubcategory ⥤ ModuleCat.{u} k :=
   (unNormImageSurjProperty A A'' j).ι ⋙ (unUnivNormFamily A'').flexibilityDiagramZero
@@ -163,6 +172,9 @@ noncomputable def unTateMiddleF₃Zero (A A'' : Rep k G) (j : A ⟶ A'') :
 `unSurjColumnResidualCoeff … U 0` through the degree-`0` layer identifications
 `unLayerTateZeroIso`. -/
 -- blueprint.tex cf:tate-les-lc (i) (degree-0 residual layer coefficient map)
+-- Transparent wrapper (an iso relabel: the known map conjugated by the layer isos):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def unTateMiddleιZeroApp (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -177,6 +189,9 @@ noncomputable def unTateMiddleιZeroApp (A' A A'' : Rep k G) (i : A' ⟶ A) (j :
 norm map `Θ⁰(unNormImageRepHom … U)` through the degree-`0` layer identifications
 `unLayerTateZeroIso`. -/
 -- blueprint.tex cf:tate-les-lc (i) (degree-0 source layer coefficient map)
+-- Transparent wrapper (an iso relabel: the known map conjugated by the layer isos):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def unTateMiddlejZeroApp (A A'' : Rep k G) (j : A ⟶ A'')
     (U : OpenNormalSubgroup G) :
     ModuleCat.of k ((unUnivNormFamily A).layerTateZeroSub U) ⟶
@@ -198,13 +213,8 @@ theorem unSurjColumnResidualCoeff_eq_map_zero (A' A A'' : Rep k G) (i : A' ⟶ A
     unSurjColumnResidualCoeff A' A A'' i j hij hexact hmono U 0
       = (tateCohomologyFunctor 0).map
           (unResidualCoeffHom A' A A'' i j hij hexact hmono U) := by
-  change (tateCohomologyFunctor 0).map
-        (unSurjColumnResidualLayerRepIso A' A A'' i j hij hexact hmono U).hom
-      ≫ (tateCohomologyFunctor 0).map (unSurjColumn A A'' j U).f
-    = (tateCohomologyFunctor 0).map
-        ((unSurjColumnResidualLayerRepIso A' A A'' i j hij hexact hmono U).hom
-          ≫ (unSurjColumn A A'' j U).f)
-  exact ((tateCohomologyFunctor 0).map_comp _ _).symm
+  rw [unSurjColumnResidualCoeff, unSurjColumnResidualLayerIso, unResidualCoeffHom,
+    Functor.mapIso_inv, Iso.symm_inv, Functor.map_comp]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Residual-side degree-`0` tate-model naturality square.** -/
@@ -228,7 +238,8 @@ theorem unTateMiddle_leg_comm_transition_residZeroModel (A' A A'' : Rep k G) (i 
   rw [CFT.ProfiniteCohomology.coeffInvariantsMap_coe,
     (unUnivNormFamily A).residualInvariantsTransition_coe,
     (unResidualFamily A' A A'' i j hij).residualInvariantsTransition_coe,
-    CFT.ProfiniteCohomology.coeffInvariantsMap_coe]
+    CFT.ProfiniteCohomology.coeffInvariantsMap_coe, UNFlexibleFamily.residualNormTransitionMap,
+    UNFlexibleFamily.residualNormTransitionMap]
   exact unResidualCoeffHom_comm_normTransition A' A A'' i j hij hexact hmono h x.1
 
 omit [TotallyDisconnectedSpace G] in

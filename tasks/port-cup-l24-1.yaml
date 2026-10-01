@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l24-1
 title: "Port 1 Cup module(s), import level 24, slab 11: TateNegCupClass"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l23-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,21 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 24).
+  2026-10-02 (worker): ported `CFT/Cup/TateNegCupClass.lean`; green, GATE PASS.
+  - Retired names repointed: `CFT.Foundations.tateCohomology` -> Mathlib root `tateCohomology`
+    (map row `Foundations.tateCohomology`, §C4); `tateδ` -> `TateCohomology.δ` (map row `tateδ`, §C4).
+  - File-level `attribute [local instance] Fintype.ofFinite` replaced by
+    `private noncomputable local instance instFintypeOfFiniteTateNegCupClass` (plain deletion fails:
+    Mathlib's `tateCohomology`/`TateCohomology.δ` need `Fintype G` in the statements).
+  - `haveI` on Prop goals -> `have` (linter).
+  - Seams: 1 hidden, needs only `Eq.mpr`/`CategoryTheory.eqToHom` (Mathlib convention); 0 ours, no
+    tags, no annotations, no `erw`. Both proofs < 40 lines.
+  - Dead end: replacing the `rw [show (TateCohomology.δ hS 0).hom … from tateδ_tateH0Class …]` by a
+    direct `rw [tateδ_tateH0Class …]` fails — the lemma states over `S.X₃`, the goal over `C`
+    (syntactic mismatch, only defeq), so the `show` is load-bearing.
+  Lessons:
+  - Next time, on a small Cup module whose imports are built, expect a ~4 s targeted build: the whole
+    port is the §C4 rename (`CFT.Foundations.tateCohomology`, `tateδ`) plus the named `Fintype` instance
+    per TechDebt.md §21 (`Fintype.ofFinite` replacement) — do those three edits before the first build.
+  - Next time, watch for `rw [show <goal-LHS> = … from lemma]`: it is load-bearing when the lemma is
+    stated over `S.X₃` of a concrete short complex (`rw` matches syntactically); do not golf it away.

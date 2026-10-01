@@ -205,8 +205,8 @@ noncomputable def restrictedH0CoeffNorm :
 
 attribute [implicit_reducible] restrictedH0CoeffNorm
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Value of `restrictedH0CoeffNorm` on a coinvariants generator.**  Restricted
 analogue of `CFT.ProfiniteCohomology.h0CoeffNorm_apply_mk`: on the class of
 `x : (subrep_V).V` it is the class of the restricted coefficient norm
@@ -266,8 +266,7 @@ private lemma norm_normToInvariants_coe {H : Type u} [Group H] [Finite H]
       · exact Subtype.ext (by simp)
   · simp only [← Module.End.mul_apply, ← map_mul]
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] [Finite (G ⧸ V.toSubgroup)] in
 /-- Underlying-vector value of the `subrepUD`-norm (specialisation of
 `norm_subrepresentation_coe`). -/
 lemma subrepUD_norm_coe (y : (subrepUD h SU hU).V) :
@@ -372,6 +371,18 @@ noncomputable def restrictedH0CoeffNormNormKer :
 
 attribute [implicit_reducible] restrictedH0CoeffNormNormKer
 
+/-- The underlying coinvariants class of the norm-kernel leg `restrictedH0CoeffNormNormKer`
+is the coinvariants coefficient-norm leg `restrictedH0CoeffNorm` (the map is a
+`LinearMap.restrict`). -/
+lemma restrictedH0CoeffNormNormKer_hom_apply_coe
+    (w : LinearMap.ker (normCoinvariantsToInvariants
+        (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)).hom) :
+    (((restrictedH0CoeffNormNormKer h SV SU hV hU hcompat).hom w :
+        LinearMap.ker (normCoinvariantsToInvariants (subrepUD h SU hU : Rep k ((G ⧸
+          V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))).hom) : _)
+      = (restrictedH0CoeffNorm h SV SU hV hU hcompat).hom w :=
+  rfl
+
 /-!
 ### Kernel-level change-of-group conjugation iso `ker N_{subrepUD} ≅ ker N_{subrep_U}`
 
@@ -425,8 +436,7 @@ noncomputable def restrictedH0CoeffNormNormKer_changeOfGroupIso :
       (subrepUD h SU hU)).symm.trans
     (normKerIsoEquiv (restrictedInfTransCoeffIso h SU hU))
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] [Finite (G ⧸ V.toSubgroup)] in
 /-- **Coherence square (underlying coinvariants vectors) for the kernel-level
 change-of-group iso.**  The commuting square that the kernel-leg self/composition
 laws rewrite with: the underlying coinvariants class of
@@ -478,6 +488,7 @@ lemma restrictedH0CoeffNormNormKer_changeOfGroupIso_leg_val
   rfl
 
 include hcompat in
+omit [Finite (G ⧸ V.toSubgroup)] in
 /-- **Push of the spliced leg to `mk`-representatives (coinvariants level).**  The
 change-of-group image (`coinvariantsResEquiv.symm` then `coinvariantsIsoEquiv`)
 of `restrictedH0CoeffNorm ⟦y⟧` is the `(G/U)`-coinvariants class of the
@@ -506,8 +517,8 @@ lemma restrictedH0CoeffNorm_legPush
     coinvariantsIsoEquiv_mk]
 
 include hcompat in
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Underlying `A`-vector of the change-of-group-conjugated coefficient-norm leg.**
 The underlying `A`-vector of
 `restrictedInfTransCoeffIso.hom (restrictedCoeffNormLE ⟦x⟧_Q)` is the single layer
@@ -523,13 +534,7 @@ lemma restrictedH0CoeffNorm_conjLeg_coe
         : (Rep.quotientToInvariants A U.toSubgroup).V) : A)
       = ((layerNormTransition (A := A) h x.1 : (Rep.quotientToInvariants A U.toSubgroup).V) :
           A) := by
-  have hφ : (restrictedInfTransCoeffIso h SU hU).hom.hom
-        ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
-          (Representation.Coinvariants.mk _ x))
-      = restrictedInfTransCoeffLinearEquiv h SU
-          ((restrictedCoeffNormLE h SV SU hV hU hcompat).hom
-            (Representation.Coinvariants.mk _ x)) := rfl
-  rw [hφ, restrictedInfTransCoeffLinearEquiv_coe]
+  rw [restrictedInfTransCoeffIso_hom_hom_apply, restrictedInfTransCoeffLinearEquiv_coe]
   exact (congrArg Subtype.val (restrictedCoeffNormLE_coe h SV SU hV hU hcompat x)).trans
     (normEndo_quotOfQuot_coe (A := A) h x.1)
 
@@ -584,7 +589,9 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   (hU : ∀ g, SU ≤ SU.comap ((Rep.quotientToInvariants A U.toSubgroup).ρ g))
   (hcompat : SV.map (layerNormTransition (A := A) h) ≤ SU)
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
+-- `omit` cannot name these binders: `section RestrictedNormSnake` (opened above) stays open
+-- around this nested section, whose own `variable` line shadows `G`/`V`/`U` (they print as
+-- `G✝`), so the unused outer instances are only reachable by scoping the linter off.
 set_option linter.unusedSectionVars false in
 include hcompat in
 /-- **Presentation-level Ĥ⁻¹ leg / interior-norm coherence (underlying vectors).**
@@ -636,7 +643,9 @@ theorem restrictedH0CoeffNorm_normCoinvariantsToInvariants_coe
   rw [layerNorm]
 
 include hcompat in
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
+-- `omit` cannot name these binders: `section RestrictedNormSnake` (opened above) stays open
+-- around this nested section, whose own `variable` line shadows `G`/`V`/`U` (they print as
+-- `G✝`), so the unused outer instances are only reachable by scoping the linter off.
 set_option linter.unusedSectionVars false in
 /-- **Presentation-level Ĥ⁻¹ leg compatibility, conjugated into the honest
 `subrep_U` picture.**  Transporting the tying-norm image of the kernel/Ĥ⁻¹ leg
@@ -727,7 +736,9 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   (hcompat : SU.map (layerNormTransition (A := A) (le_refl U)) ≤ SU)
 
 include hcompat in
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
+-- `omit` cannot name these binders: `section RestrictedNormSnake` (opened above) stays open
+-- around this nested section, whose own `variable` line shadows `G`/`V`/`U` (they print as
+-- `G✝`), so the unused outer instances are only reachable by scoping the linter off.
 set_option linter.unusedSectionVars false in
 /-- **Identity (self) law for the norm-kernel / Ĥ⁻¹ deflation leg.**  Because
 `restrictedH0CoeffNormNormKer (le_refl U)` goes
@@ -762,15 +773,8 @@ theorem restrictedH0CoeffNormNormKer_self :
   rw [restrictedH0CoeffNormNormKer_changeOfGroupIso_val]
   -- The underlying coinvariants class of the kernel leg on `⟨c, _⟩` is
   -- `restrictedH0CoeffNorm.hom c` (the map is a `LinearMap.restrict`).
-  have hz : (((restrictedH0CoeffNormNormKer (le_refl U) SU SU hU hU hcompat).hom
-        ⟨c, hcmem⟩ :
-        LinearMap.ker (normCoinvariantsToInvariants
-          (subrepUD (le_refl U) SU hU :
-            Rep k ((G ⧸ U.toSubgroup) ⧸ quotOfQuot U.toSubgroup U.toSubgroup))).hom) : _)
-      = (restrictedH0CoeffNorm (le_refl U) SU SU hU hU hcompat).hom c := rfl
-  rw [hz]
-  change _ = c
-  clear hz hcmem
+  rw [restrictedH0CoeffNormNormKer_hom_apply_coe, Subtype.coe_mk]
+  clear hcmem
   induction c using Representation.Coinvariants.induction_on with
   | h x =>
     -- value of the coinvariants coefficient-norm leg on the class of `x`
@@ -785,9 +789,7 @@ theorem restrictedH0CoeffNormNormKer_self :
     congr 1
     -- `(restrictedInfTransCoeffIso).hom.hom y = x` on underlying vectors
     apply Subtype.ext
-    change ((restrictedInfTransCoeffLinearEquiv (le_refl U) SU y : ↥SU)
-        : (Rep.quotientToInvariants A U.toSubgroup).V) = ((x : ↥SU) : (Rep.quotientToInvariants A
-            U.toSubgroup).V)
+    rw [restrictedInfTransCoeffIso_hom_hom_apply]
     have hstep : ((restrictedInfTransCoeffLinearEquiv (le_refl U) SU y : ↥SU)
           : (Rep.quotientToInvariants A U.toSubgroup).V)
         = layerNormTransition (A := A) (le_refl U) (x : (Rep.quotientToInvariants A
@@ -920,8 +922,9 @@ noncomputable def restrictedInvToCoinv :
 
 attribute [implicit_reducible] restrictedInvToCoinv
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]
+  [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 @[simp]
 lemma restrictedInvToCoinv_hom_apply
     (t : ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV
@@ -949,8 +952,8 @@ noncomputable def restrictedInvCoeffNormLE :
 
 attribute [implicit_reducible] restrictedInvCoeffNormLE
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 include hcompat in
 @[simp]
 lemma restrictedInvCoeffNormLE_coe
@@ -1032,6 +1035,8 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)]
   (D : CompatibleRestrictedSES (A := A) h)
 
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Naturality of `restrictedH0CoeffNorm` on positions 1→2** (the `comm₁₂`
 square of the coinvariants deflation row).  On a coinvariants generator `⟦x⟧` both
 sides reduce, via `restrictedH0CoeffNorm_apply_mk` and `Coinvariants.map_mk`, to
@@ -1068,6 +1073,8 @@ lemma restrictedH0CoeffNorm_naturality_f :
       Representation.Coinvariants.map_mk, restrictedH0CoeffNorm_apply_mk]
     exact congrArg (Representation.Coinvariants.mk _) (key x).symm
 
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Naturality of `restrictedH0CoeffNorm` on positions 2→3** (the `comm₂₃`
 square of the coinvariants deflation row), mirror of
 `restrictedH0CoeffNorm_naturality_f`, reducing to
@@ -1117,8 +1124,8 @@ noncomputable def restrictedCoinvDeflHom :
     (restrictedH0CoeffNorm h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃)
     (restrictedH0CoeffNorm_naturality_f D) (restrictedH0CoeffNorm_naturality_g D)
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Coefficient naturality of `restrictedInvCoeffNormLE` on positions 1→2**
 (the invariants-domain mirror of `restrictedH0CoeffNorm_naturality_f`).  The
 square `restrictedInvCoeffNormLE₁ ≫ subrepUDf = qtiF.map D.fV ≫
@@ -1144,8 +1151,8 @@ lemma restrictedInvCoeffNormLE_naturality_f :
   ext t
   exact (key t.1).symm
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Coefficient naturality of `restrictedInvCoeffNormLE` on positions 2→3**
 (mirror of `restrictedInvCoeffNormLE_naturality_f`), reducing to
 `CompatibleRestrictedSES.coeff_naturality_g`. -/
@@ -1231,6 +1238,8 @@ noncomputable def restrictedInvDeflHom :
         ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).mapShortComplex.map
       (restrictedInvCoeffNormRow D)
 
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- The objectwise position-`1` leg of `restrictedInvDeflHom` is the restricted
 invariants deflation leg `restrictedInvCoeffNorm`. -/
 lemma restrictedInvDeflHom_τ₁ :
@@ -1238,20 +1247,24 @@ lemma restrictedInvDeflHom_τ₁ :
       = restrictedInvCoeffNorm h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ :=
   rfl
 
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- The objectwise position-`2` leg of `restrictedInvDeflHom`. -/
 lemma restrictedInvDeflHom_τ₂ :
     (restrictedInvDeflHom D).τ₂
       = restrictedInvCoeffNorm h D.SV₂ D.SU₂ D.hV₂ D.hU₂ D.hcompat₂ :=
   rfl
 
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- The objectwise position-`3` leg of `restrictedInvDeflHom`. -/
 lemma restrictedInvDeflHom_τ₃ :
     (restrictedInvDeflHom D).τ₃
       = restrictedInvCoeffNorm h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ :=
   rfl
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- The `f` map of the source row `(restrictedNormSnakeInputV D).L₂` is
 `(·^{G/V})`-applied to `D.fV`. -/
 lemma restrictedNormSnakeInputV_L₂_f :
@@ -1259,16 +1272,16 @@ lemma restrictedNormSnakeInputV_L₂_f :
       = (Rep.invariantsFunctor k (G ⧸ V.toSubgroup)).map D.fV :=
   rfl
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- The `g` map of the source row `(restrictedNormSnakeInputV D).L₂`. -/
 lemma restrictedNormSnakeInputV_L₂_g :
     (restrictedNormSnakeInputV D).L₂.g
       = (Rep.invariantsFunctor k (G ⧸ V.toSubgroup)).map D.gV :=
   rfl
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- The `f` map of the target row `(restrictedNormSnakeInputUD D).L₂`. -/
 lemma restrictedNormSnakeInputUD_L₂_f :
     (restrictedNormSnakeInputUD D).L₂.f
@@ -1276,8 +1289,8 @@ lemma restrictedNormSnakeInputUD_L₂_f :
           ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map D.subrepUDf :=
   rfl
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- The `g` map of the target row `(restrictedNormSnakeInputUD D).L₂`. -/
 lemma restrictedNormSnakeInputUD_L₂_g :
     (restrictedNormSnakeInputUD D).L₂.g
@@ -1285,6 +1298,8 @@ lemma restrictedNormSnakeInputUD_L₂_g :
           ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).map D.subrepUDg :=
   rfl
 
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Naturality of `restrictedInvCoeffNorm` on positions 1→2** (the `comm₁₂`
 square of the invariants deflation row), realised as the `comm₁₂` of
 `restrictedInvDeflHom`.  It is the pasting of `invariantsInclToFixed_naturality`
@@ -1301,6 +1316,8 @@ lemma restrictedInvCoeffNorm_naturality_f :
         ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).mapShortComplex.map
       (restrictedInvCoeffNormRow D)).comm₁₂
 
+omit [Finite (G ⧸ V.toSubgroup)]
+  [Finite ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Naturality of `restrictedInvCoeffNorm` on positions 2→3** (the `comm₂₃`
 square of the invariants deflation row), realised as the `comm₂₃` of
 `restrictedInvDeflHom`. -/
@@ -1622,8 +1639,7 @@ noncomputable def restrictedH0CoeffNormInvariants_changeOfGroupIso :
 
 attribute [implicit_reducible] restrictedH0CoeffNormInvariants_changeOfGroupIso
 
--- Unused auto-included section instances kept: the statement stays `port-source`'s.
-set_option linter.unusedSectionVars false in
+omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **`N`-naturality of the change-of-group conjugation** (`subrepUD → subrep_U`):
 the coinvariants and invariants change-of-group identifications intertwine the
 tying norm `normCoinvariantsToInvariants (subrepUD)` with
@@ -2188,13 +2204,8 @@ theorem restrictedNormSnakeQ_cokObjEq (D : CompatibleRestrictedSES (A := A) h) :
       = Limits.cokernel (normCoinvariantsToInvariants
         ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁
             D.hV₁).quotientToInvariants
-          (quotOfQuot V.toSubgroup U.toSubgroup))) := by
-  have hR : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
-        (quotOfQuot V.toSubgroup U.toSubgroup))).X₁
-      = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁
-          D.hV₁).quotientToInvariants
-          (quotOfQuot V.toSubgroup U.toSubgroup) := rfl
-  rw [hR]
+          (quotOfQuot V.toSubgroup U.toSubgroup))) :=
+  rfl
 
 -- NOTE (deliverable `restrictedNormSnakeCokerLeg_subrepU`, task `…-3-3-1-2-2`).
 -- The final cokernel-side outer-leg transport equality
@@ -2394,13 +2405,8 @@ theorem restrictedNormSnakeQ_kerObjEq (D : CompatibleRestrictedSES (A := A) h) :
       = Limits.kernel (normCoinvariantsToInvariants
         ((Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃
             D.hV₃).quotientToInvariants
-          (quotOfQuot V.toSubgroup U.toSubgroup))) := by
-  have hR : ((ShortComplex.mk D.fV D.gV D.zeroV).map (Rep.quotientToInvariantsFunctor (k := k)
-        (quotOfQuot V.toSubgroup U.toSubgroup))).X₃
-      = (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃
-          D.hV₃).quotientToInvariants
-          (quotOfQuot V.toSubgroup U.toSubgroup) := rfl
-  rw [hR]
+          (quotOfQuot V.toSubgroup U.toSubgroup))) :=
+  rfl
 
 -- NOTE (prerequisite `class-formations-2-flexfamily-hyp-…-1-3-2-1-2-1`, kernel seam).
 -- `restrictedNormSnakeQ_kerObjEq` is the position-3 / kernel mirror of

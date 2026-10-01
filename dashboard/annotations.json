@@ -24,9 +24,10 @@
   "cause": "upstream",
   "needs": [
    "Representation.subrepresentation",
-   "LinearMap.codRestrict"
+   "Function.Injective",
+   "Function.Surjective"
   ],
-  "note": "Load-bearing set Mathlib-only after the l13-3 tags (seamcheck, task port-classformations-l13-3). The element-level `hval` identity reads `normCoinvariantsToInvariants (unResidualRep …)` values through the nested `Representation.subrepresentation` carriers and the `LinearMap.codRestrict` of the norm; without the flag the module times out at `whnf` (200000 heartbeats) at this declaration. The `maxHeartbeats 400000` beside it is measured (fails at the default)."
+  "note": "Load-bearing set Mathlib-only after the l13-3 tags (seamcheck, task port-classformations-l13-3: {Representation.subrepresentation, Function.Injective, Function.Surjective}). The element-level `hval` identity reads `normCoinvariantsToInvariants (unResidualRep …)` values through the nested `Representation.subrepresentation` carriers; without the flag the module times out at `whnf` (200000 heartbeats) at this declaration. The `maxHeartbeats 400000` beside it is measured (fails at the default)."
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedHom::backward.isDefEq.respectTransparency=false::unMixedSnakeCokerLeg": {
   "cause": "upstream",

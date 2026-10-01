@@ -205,8 +205,6 @@ theorem unResidualNorm_descZero :
   rw [← hval]
   exact hc
 
--- `hV` is unused in the body but part of the `port-source` statement (consumers pass it).
-set_option linter.unusedVariables false in
 /-- **The target-comparison map `<targetPres>`.**  The comparison
 `cokernel N_{X₁} ⟶ unSnakeTarget A' A A'' i j hij hexact hmono V`, where
 `N_{X₁} = normCoinvariantsToInvariants.{u, u} (unSurjColumn A A'' j V).X₁`
@@ -232,6 +230,9 @@ noncomputable def unSnakeTargetPres (hV : UNNormImageSurjAt A A'' j V) :
   -- than `.X₁` because `.X₁` appears in instance positions where the projection defeq
   -- `(unSurjColumn …).X₁ → unResidualRep` triggers a whnf blow-up; a consumer needing the
   -- `.X₁` spelling bridges with a single `simp only [unSurjColumn_X₁]`.
+  -- `hV` is not needed by the construction but is part of the `port-source` statement
+  -- (consumers pass it); it is consumed here instead of silencing the linter (TechDebt §21).
+  have _ := hV
   cokernel.desc (normCoinvariantsToInvariants.{u, u} (unResidualRep A A'' j V))
     (ModuleCat.ofHom (unResidualInvariantsIncl A' A A'' i j hexact hmono V)
       ≫ cokernel.π (ModuleCat.ofHom (unResidualNorm A' A A'' i j hij hexact hmono V)))

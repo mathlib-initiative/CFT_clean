@@ -174,11 +174,8 @@ theorem normSurjFibreSet_isClosed (A A'' : Rep.{u} k G) (j : A ⟶ A'')
   have : T2Space (Rep.quotientToInvariants A'' U.toSubgroup) := hA''.t2Space U.toOpenSubgroup
   have hcont : @Continuous _ _ (flexFactorTopology hA U) (flexFactorTopology hA'' U)
       (fun y => (fixedRepMap A A'' j U.toSubgroup).hom y) := isContinuousFixedMap_iff.mp hj U
-  have hSeq : normSurjFibreSet A A'' j z U
-      = (fun y => (fixedRepMap A A'' j U.toSubgroup).hom y) ⁻¹'
-          {normLimitForward A'' z U} := rfl
-  rw [hSeq]
-  exact (isClosed_singleton).preimage hcont
+  rw [normSurjFibreSet]
+  exact isClosed_eq hcont continuous_const
 
 /-! ## The fibre inverse system -/
 

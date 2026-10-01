@@ -88,12 +88,24 @@ notes: |
   - Long proofs: restrictedH0CoeffNorm_mapsTo_normKer (46), restrictedH0CoeffNormNormKer_self (44 after extracting
     `coinvariantsResEquiv_symm_mk`), unResidualNorm_descZero (56): three-questions comments above each; length is
     coercion bookkeeping of nested subrepresentation carriers, not strategy.
-  - Warnings: 16 `unusedSectionVars` kept as declaration-scoped `set_option linter.unusedSectionVars false in` (omitting
-    the instances would change the elaborated statement; several were shadowed `G✝` binders `omit` cannot name); 3 `defProp`
-    kept with the precedent comment; unused statement variable `hV` (unSnakeTargetPres) kept with
-    `linter.unusedVariables false`; `show` -> `change`, `letI/haveI` -> `let/have` on Prop goals, deprecated
+  - Warnings: `unusedSectionVars` handled with `omit [...] in` (21 declarations in RestrictedNormSnakeDeflation, the 8
+    cascading ones included); 3 remain scoped `set_option linter.unusedSectionVars false in`
+    (restrictedH0CoeffNorm_normCoinvariantsToInvariants_coe/_conj_coe, restrictedH0CoeffNormNormKer_self) because the
+    never-closed `section RestrictedNormSnake` (L172 to the end) shadows `G`/`V`/`U` in their nested sections (`G✝`), so
+    `omit` cannot name the binders; 3 `defProp` kept with the precedent comment; `show` -> `change`, `letI/haveI` -> `let/have` on Prop goals, deprecated
     `Set.mem_setOf_eq`/`coe_finset_sum` renamed, ~90 long lines wrapped mechanically (paren-depth wrapper).
+  - Revision (reviewer round 1): have/rw ladders removed — conjLeg_coe and NormKer_self use the existing
+    `restrictedInfTransCoeffIso_hom_hom_apply`; new API lemma `restrictedH0CoeffNormNormKer_hom_apply_coe` (rfl, next to
+    the def) replaces the `hz` ladder; restrictedNormSnakeQ_cokObjEq/_kerObjEq are now plain `rfl` (seamcheck: not a
+    FAIL row); normSurjFibreSet_isClosed is `rw [normSurjFibreSet]; exact isClosed_eq hcont continuous_const`.
+    unSnakeTargetPres: `set_option linter.unusedVariables false in` deleted, `hV` consumed by `have _ := hV` in the body
+    (TechDebt §21) — FOR EDISON: statement variable `hV : UNNormImageSurjAt A A'' j V` of
+    `CFT.ClassFormations.unSnakeTargetPres` is unused by the construction (port-source statement kept).
+    descZero annotation `needs` aligned to seamcheck's set. seamcheck re-run on the 3 changed modules: hidden `ours` 0.
   Lessons:
+  - Next time, replacing a `set_option linter.unusedSectionVars false in` with `omit [...] in` drops those instance
+    arguments from the lemma, so lemmas that used them only through it start warning too: rebuild and iterate (here 13
+    omits cascaded into 8 more, two rebuilds); the warning's line is the `lemma` keyword, put the `omit` above the docstring.
   - Next time, run seamcheck on the ported modules right after they are green and tag every `CFT.*` wrapper it names
     (including the ones in *declared* rows) before touching markers: here the tags alone freed 6 of 9 scoped markers in
     MixedHom, including two `maxHeartbeats` bumps (measured: one 8 s `lake build` per retry).

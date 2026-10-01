@@ -178,7 +178,9 @@ theorem cupH_naturality (A A' B B' : Rep k G) (f : A ⟶ A') (g : B ⟶ B') (p q
   have hLcoc := hom_comp_cocycle (A ⊗ B) (A' ⊗ B') (MonoidalCategory.tensorHom f g) (p + q)
     (cupCochain A B p q a b) (cupCochain_cocycle A B p q a b ha hb)
   rw [cupH_π_π]
-  erw [groupCohomology.π_map_apply, groupCohomology.π_map_apply, groupCohomology.π_map_apply]
+  -- The third `π_map_apply` (on `A ⊗ B`) stays `erw`: plain `rw` fails there
+  -- (`dashboard/tools/sweep_erw.py run`, port-cup-l22-1).
+  rw [groupCohomology.π_map_apply, groupCohomology.π_map_apply]; erw [groupCohomology.π_map_apply]
   rw [cocyclesMap_cocyclesMk (A ⊗ B) (A' ⊗ B') (MonoidalCategory.tensorHom f g) (p + q)
       (cupCochain A B p q a b) (cupCochain_cocycle A B p q a b ha hb) hLcoc,
     cocyclesMap_cocyclesMk A A' f p a ha hfa,
@@ -805,7 +807,7 @@ theorem cupH_cor_proj_step_right (p q : ℕ) (h : CorProjAt (k := k) (G := G) p 
     exact hc
   -- Assemble.
   rw [← hdrH]
-  erw [map_smul]
+  rw [map_smul]
   rw [hstep]
   exact hdrG
 

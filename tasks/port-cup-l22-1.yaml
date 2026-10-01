@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l22-1
 title: "Port 3 Cup module(s), import level 22, slab 10: Functorial, TateExplicit, TateGroupIso"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l01-1, port-cup-l02-1, port-cup-l02-2, port-cup-l03-1, port-cup-l09-1, port-cup-l09-2, port-cup-l10-1, port-cup-l11-1, port-cup-l13-1, port-cup-l19-1, port-cup-l20-1, port-cup-l21-1, port-cup-l22-1-1]
 summary: "Port 3 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -107,3 +107,10 @@ notes: |
   - Watch for statements that mix `Rep.res H (A ⊗ B)` with `Rep.res H A ⊗ Rep.res H B`: no rfl-API lemma can be rewritten across
     them (the motive is ill-typed at instances transparency), so the theorem must be declared; don't spend the budget on rw variants.
   - Next time, never `pkill -f`/`pgrep -f` with a pattern that also occurs in your own command line: it kills the tool's shell (exit -15).
+
+  Session 3 (closing): child port-cup-l22-1-1 landed CFT/Cup/TateExplicit.lean (complete). All three modules present; `lake build
+  CFT.Cup.Functorial CFT.Cup.TateExplicit CFT.Cup.TateGroupIso` and full `lake build` green (4532 jobs); `bash scripts/port-gate.sh`
+  GATE PASS (0 changed Lean files; tasks valid; sorry census clean). Task closed.
+  Lessons:
+  - Next time a parent task only waits on a split-out child, a closing session needs no Lean work: check the child's `status:`, build the
+    task's modules, run the gate (it is vacuous on 0 changed Lean files — the modules were gated in their own contributions), close.

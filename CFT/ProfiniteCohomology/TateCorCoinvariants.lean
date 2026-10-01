@@ -68,8 +68,14 @@ namespace CFT.ProfiniteCohomology
 universe u
 
 -- Route P (p15-finite-refactor-6-3): hypothesis binders [Fintype _] -> [Finite _];
--- enumerations are supplied locally via Fintype.ofFinite (Route-P idiom).
-attribute [local instance] Fintype.ofFinite
+-- enumerations are supplied locally via `Fintype.ofFinite` (Route-P idiom). The source carried a
+-- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1)
+-- forbids; a named `local instance` is `instanceReducible`, so it unfolds at `.implicit`
+-- transparency (same idiom as `CFT/ProfiniteCohomology/Deflation.lean`).
+noncomputable local instance instFintypeOfFiniteTateCorCoinv (α : Type*) [Finite α] :
+    Fintype α :=
+  Fintype.ofFinite α
+
 variable {k Q : Type u} [CommRing k] [Group Q] [Finite Q]
   (B : Rep k Q) (K N : Subgroup Q) [N.Normal]
 
@@ -121,11 +127,55 @@ noncomputable def corLayerCoinvCoeffLinearEquiv (hNK : N ≤ K) :
   left_inv z := by refine Coinvariants.induction_on z fun x => ?_; rfl
   right_inv y := by refine Coinvariants.induction_on y fun x => ?_; rfl
 
+omit [Finite Q] in
 @[simp]
 lemma corLayerCoinvForward_mk (hNK : N ≤ K) (v : B.V) :
     corLayerCoinvForward hNK
         (Coinvariants.mk ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v)
       = Coinvariants.mk (B.ρ.comp N.subtype) v := rfl
+
+omit [Finite Q] in
+/-- The `corLayerCoinvCoeff`-action of the corestriction-layer class of `a : K` on the class
+of `v` is the class of `B.ρ a v` (both actions are the residual `K ⧸ (N∩K)`-action).
+Extracted from the equivariance proof of `corLayerCoinvCoeffIso`. -/
+theorem corLayerCoinvCoeff_ρ_corLayerEquiv_mk (a : K) (v : B.V) :
+    (corLayerCoinvCoeff B N K).ρ (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))
+        (Coinvariants.mk ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v)
+      = Coinvariants.mk ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype)
+          (B.ρ (a : Q) v) := by
+  -- The `corLayerCoinvCoeff`-action is the `D₀`-action along `mk' (N∩K) a`
+  -- (proved in term mode to avoid `rw` motive re-checks across the `res`
+  -- coercion, which are ill-typed at `instances` transparency).
+  have hcoeff : (corLayerCoinvCoeff B N K).ρ
+        (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))
+      = (quotientToCoinvariants (Rep.res K.subtype B)
+          (N.subgroupOf K)).ρ (QuotientGroup.mk' (N.subgroupOf K) a) := by
+    change (quotientToCoinvariants (Rep.res K.subtype B) (N.subgroupOf K)).ρ
+        ((corLayerEquiv K N).symm.toMonoidHom
+          (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))) = _
+    congr 1
+    exact (corLayerEquiv K N).symm_apply_apply _
+  exact (LinearMap.congr_fun hcoeff
+      (Coinvariants.mk ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v)).trans
+    (quotientToCoinvariants_mk_apply (Rep.res K.subtype B) (N.subgroupOf K) a v)
+
+omit [Finite Q] in
+/-- The action of the corestriction-layer class of `a : K` on the class of `v` in
+`Res(B_N)` is the class of `B.ρ a v`. Extracted from the equivariance proof of
+`corLayerCoinvCoeffIso`. -/
+theorem res_quotientToCoinvariants_ρ_corLayerEquiv_mk (a : K) (v : B.V) :
+    (Rep.res (corLayerSubgroup K N).subtype (quotientToCoinvariants B N)).ρ
+        (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))
+        (Coinvariants.mk (B.ρ.comp N.subtype) v)
+      = Coinvariants.mk (B.ρ.comp N.subtype) (B.ρ (a : Q) v) := by
+  -- `corLayerEquiv K N (mk (N∩K) a)` maps to `mk' N (a : Q)` in `Q/N`.
+  have he : ((corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a) :
+        Q ⧸ N)) = QuotientGroup.mk' N ((a : Q)) := by
+    rw [corLayerEquiv_coe]; rfl
+  change (quotientToCoinvariants B N).ρ
+      ((corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a) : Q ⧸ N))
+      (Coinvariants.mk (B.ρ.comp N.subtype) v) = _
+  rw [he]; exact quotientToCoinvariants_mk_apply B N (a : Q) v
 
 /-- **Coefficient identification for the coinvariants layer bridge.**  The
 `corLayer`-transported `N.subgroupOf K`-coinvariants of `Res_K B` are the
@@ -137,87 +187,22 @@ noncomputable def corLayerCoinvCoeffIso (hNK : N ≤ K) :
       Rep.res (corLayerSubgroup K N).subtype (quotientToCoinvariants B N) :=
   Rep.mkIso <| Representation.Equiv.mk (corLayerCoinvCoeffLinearEquiv hNK) <| by
     intro g
-    -- Reduce the `corLayerSubgroup`-element `g` to a class `k̄ : K ⧸ (N∩K)`.
-    have key : ∀ c : K ⧸ N.subgroupOf K,
-        (Rep.res (corLayerSubgroup K N).subtype (quotientToCoinvariants B N)).ρ
-              (corLayerEquiv K N c)
-            ∘ₗ (corLayerCoinvCoeffLinearEquiv hNK).toLinearMap
-          = (corLayerCoinvCoeffLinearEquiv hNK).toLinearMap
-            ∘ₗ (corLayerCoinvCoeff B N K).ρ (corLayerEquiv K N c) := by
-      intro c
-      refine QuotientGroup.induction_on c fun a => ?_
-      refine LinearMap.ext fun z => ?_
-      refine Coinvariants.induction_on z fun v => ?_
-      -- `corLayerEquiv K N (mk (N∩K) a)` maps to `mk' N (a : Q)` in `Q/N`.
-      have he : ((corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a) :
-            Q ⧸ N)) = QuotientGroup.mk' N ((a : Q)) := by
-        rw [corLayerEquiv_coe]; rfl
-      -- The `corLayerCoinvCoeff`-action is the `D₀`-action along `mk' (N∩K) a`
-      -- (proved in term mode to avoid `rw` motive re-checks across the `res`
-      -- coercion, which are ill-typed at `instances` transparency).
-      have hcoeff : (corLayerCoinvCoeff B N K).ρ
+    -- Reduce `g` to the class of `a : K`, and the vector to the class of `v : B.V`; both
+    -- sides are then the class of `B.ρ a v` (the two extracted lemmas above).
+    obtain ⟨c, rfl⟩ := (corLayerEquiv K N).surjective g
+    refine QuotientGroup.induction_on c fun a => ?_
+    refine LinearMap.ext fun z => ?_
+    refine Coinvariants.induction_on z fun v => ?_
+    change corLayerCoinvForward hNK
+          ((corLayerCoinvCoeff B N K).ρ
             (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))
-          = (quotientToCoinvariants (Rep.res K.subtype B)
-              (N.subgroupOf K)).ρ (QuotientGroup.mk' (N.subgroupOf K) a) := by
-        change (quotientToCoinvariants (Rep.res K.subtype B) (N.subgroupOf K)).ρ
-            ((corLayerEquiv K N).symm.toMonoidHom
-              (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))) = _
-        congr 1
-        exact (corLayerEquiv K N).symm_apply_apply _
-      -- Inner value of the `corLayerCoinvCoeff`-action on the class of `v`.
-      have hinner : (corLayerCoinvCoeff B N K).ρ
-            (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))
-            (Coinvariants.mk
-              ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v)
-          = Coinvariants.mk
-              ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) (B.ρ (a : Q) v) :=
-        (LinearMap.congr_fun hcoeff
-            (Coinvariants.mk ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v)).trans
-          (quotientToCoinvariants_mk_apply (Rep.res K.subtype B) (N.subgroupOf K) a v)
-      -- Right-hand side.
-      have hR : corLayerCoinvForward hNK
-            ((corLayerCoinvCoeff B N K).ρ
-              (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))
-              (Coinvariants.mk
-                ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v))
-          = Coinvariants.mk (B.ρ.comp N.subtype) (B.ρ (a : Q) v) :=
-        (congrArg (corLayerCoinvForward hNK) hinner).trans
-          (corLayerCoinvForward_mk hNK (B.ρ (a : Q) v))
-      -- Left-hand side.
-      have hLforward : corLayerCoinvForward hNK
-            (Coinvariants.mk ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v)
-          = Coinvariants.mk (B.ρ.comp N.subtype) v := corLayerCoinvForward_mk hNK v
-      have hstep : (Rep.res (corLayerSubgroup K N).subtype (quotientToCoinvariants B N)).ρ
-            (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))
-            (Coinvariants.mk (B.ρ.comp N.subtype) v)
-          = Coinvariants.mk (B.ρ.comp N.subtype) (B.ρ (a : Q) v) := by
-        change (quotientToCoinvariants B N).ρ
-            ((corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a) : Q ⧸ N))
-            (Coinvariants.mk (B.ρ.comp N.subtype) v) = _
-        rw [he]; exact quotientToCoinvariants_mk_apply B N (a : Q) v
-      have hL : (Rep.res (corLayerSubgroup K N).subtype (quotientToCoinvariants B N)).ρ
-            (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))
-            (corLayerCoinvForward hNK
-              (Coinvariants.mk
-                ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v))
-          = Coinvariants.mk (B.ρ.comp N.subtype) (B.ρ (a : Q) v) :=
-        (congrArg (_root_.DFunLike.coe
-          ((Rep.res (corLayerSubgroup K N).subtype (quotientToCoinvariants B N)).ρ
-            (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a)))) hLforward).trans hstep
-      change (Rep.res (corLayerSubgroup K N).subtype (quotientToCoinvariants B N)).ρ
-            (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))
-            (corLayerCoinvForward hNK
-              (Coinvariants.mk
-                ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v))
-          = corLayerCoinvForward hNK
-              ((corLayerCoinvCoeff B N K).ρ
-                (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))
-                (Coinvariants.mk
-                  ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v))
-      exact hL.trans hR.symm
-    have hk := key ((corLayerEquiv K N).symm g)
-    rw [MulEquiv.apply_symm_apply] at hk
-    exact hk.symm
+            (Coinvariants.mk ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v))
+        = (Rep.res (corLayerSubgroup K N).subtype (quotientToCoinvariants B N)).ρ
+          (corLayerEquiv K N (QuotientGroup.mk' (N.subgroupOf K) a))
+          (corLayerCoinvForward hNK
+            (Coinvariants.mk ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v))
+    rw [corLayerCoinvCoeff_ρ_corLayerEquiv_mk, corLayerCoinvForward_mk, corLayerCoinvForward_mk,
+      res_quotientToCoinvariants_ρ_corLayerEquiv_mk]
 
 end Coeff
 
@@ -226,14 +211,13 @@ section Main
 noncomputable local instance instFintypeQuotNCoindCoinv : Fintype (Q ⧸ N) :=
   Fintype.ofFinite _
 
+set_option maxHeartbeats 400000 in
 -- Performance (`hygiene-heartbeats-20`): the Shapiro-route composite chains
 -- several heavy `Rep`-level isos; MEASURED elaboration cost is ~338k heartbeats,
 -- so the over-ceiling `maxHeartbeats 1600000` override was lowered to 400000
 -- (the smallest policy-clean budget above the measured cost; the transport API
--- does not cover this single multi-iso assembly step). The `synthInstance`
--- budget below is retained for the same assembly.
-set_option maxHeartbeats 400000 in
-set_option synthInstance.maxHeartbeats 800000 in
+-- does not cover this single multi-iso assembly step). The former
+-- `synthInstance.maxHeartbeats 800000` override is not needed (removed in the port).
 /-- **Coinduction commutes with `N`-coinvariants** (iso of `Q/N`-representations):
 `(Coind_K^Q(Res_K B))_N ≅ Coind_{corLayerSubgroup K N}^{Q/N}(Res(B_N))`.
 This is the coinvariants/`H_0` counterpart of `coindFixedIso`. -/

@@ -89,6 +89,19 @@ exhaust the whole group. -/
 def IsFundamentalClass (C : Rep ℤ G) (γ : ↥(tateCohomology C 2)) : Prop :=
   AddSubgroup.zmultiples γ = ⊤
 
+/-- Unfolding lemma for `IsClassModule` (the API consumers use instead of unfolding). -/
+theorem isClassModule_iff (C : Rep ℤ G) :
+    IsClassModule C ↔ ∀ H : Subgroup G,
+      letI : Fintype ↥H := Fintype.ofFinite _
+      Limits.IsZero (tateCohomology (Rep.res H.subtype C) 1) ∧
+        Nonempty (↥(tateCohomology (Rep.res H.subtype C) 2) ≃+ ZMod (Nat.card ↥H)) :=
+  Iff.rfl
+
+/-- Unfolding lemma for `IsFundamentalClass`. -/
+theorem isFundamentalClass_iff (C : Rep ℤ G) (γ : ↥(tateCohomology C 2)) :
+    IsFundamentalClass C γ ↔ AddSubgroup.zmultiples γ = ⊤ :=
+  Iff.rfl
+
 /-- **Restriction of a class module** (`tn:class-module-restriction`).  If `C` is
 a class module for `G`, then `C` (restricted along `H ↪ G`) is a class module for
 every subgroup `H ⊆ G`.  Immediate from the definition, whose axioms quantify
@@ -102,6 +115,7 @@ theorem isClassModule_restrict (C : Rep ℤ G) (hC : IsClassModule C) (H : Subgr
   -- for each `K` we read off conditions (i)/(ii) from `hC` at the image subgroup
   -- `K.map H.subtype ⊆ G`, transported along the subgroup-of-subgroup Tate
   -- cohomology iso (`foundations-10-2-7`).
+  rw [isClassModule_iff] at hC ⊢
   intro K
   obtain ⟨hz, ⟨eB⟩⟩ := hC (K.map H.subtype)
   -- `H.subtype` is injective, so `K ≃* K.map H.subtype` and the cards agree.
@@ -127,6 +141,7 @@ theorem natCard_tateCohomology_two (C : Rep ℤ G) (hC : IsClassModule C) :
     Nat.card ↥(tateCohomology C 2) = Nat.card G := by
   classical
   -- Axiom (ii) of `IsClassModule` at `H = ⊤`: `Ĥ²(⊤, Res^G_⊤ C) ≃+ ZMod (#⊤)`.
+  rw [isClassModule_iff] at hC
   obtain ⟨_, ⟨e⟩⟩ := hC ⊤
   calc
     Nat.card ↥(tateCohomology C 2)
@@ -146,12 +161,13 @@ theorem tateRes_isFundamentalClass (C : Rep ℤ G) (hC : IsClassModule C)
     letI : Fintype ↥H := Fintype.ofFinite _
     IsFundamentalClass (Rep.res H.subtype C) ((tateRes C H 2).hom γ) := by
   classical
+  rw [isFundamentalClass_iff] at hγ ⊢
   set γH : ↥(tateCohomology (Rep.res H.subtype C) 2) :=
     (tateRes C H 2).hom γ with hγH
-  simp only [IsFundamentalClass] at hγ ⊢
   have hcardA : Nat.card ↥(tateCohomology C 2) = Nat.card G :=
     natCard_tateCohomology_two C hC
   have : NeZero (Nat.card ↥H) := ⟨Nat.card_pos.ne'⟩
+  rw [isClassModule_iff] at hC
   obtain ⟨eB⟩ := (hC H).2
   have : Finite ↥(tateCohomology (Rep.res H.subtype C) 2) :=
     Finite.of_equiv _ eB.toEquiv.symm
@@ -194,6 +210,7 @@ theorem tateRes_isFundamentalClass (C : Rep ℤ G) (hC : IsClassModule C)
 -- blueprint.tex tn:class-module-cyclic-Z (Remark)
 theorem isClassModule_trivial_int_of_cyclic [IsCyclic G] :
     IsClassModule (Rep.trivial ℤ G ℤ) := by
+  rw [isClassModule_iff]
   intro H
   -- A subgroup of a cyclic group is cyclic, hence a (finite) commutative group.
   have : IsCyclic ↥H := inferInstance

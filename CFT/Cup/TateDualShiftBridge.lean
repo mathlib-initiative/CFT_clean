@@ -86,6 +86,7 @@ shift-*up* short complex `0 → D A → Ind_G(D A) → (D A)₁ → 0` of the du
 Since all three `τ` are isos, `ShortComplex.isoMk` packages the whole thing as an
 iso of short complexes (so `IsIso` of the underlying morphism is automatic). -/
 -- blueprint.tex tn:duality-QZ (General i, ~L3535-3661)
+@[implicit_reducible]
 noncomputable def dualShiftBridgeIso {G : Type} [Group G] [Finite G]
     (A : Rep ℤ G) :
     dualSC (Foundations.shiftDownShortComplex A) (Foundations.QZMod (G := G))
@@ -133,6 +134,7 @@ module `D A = (Rep.ihom A).obj ℚ/ℤ` (`Foundations.shiftDownShortComplex (D A
 Since all three `τ` are isos, `ShortComplex.isoMk` packages the whole thing as an
 iso of short complexes (so `IsIso` of the underlying morphism is automatic). -/
 -- blueprint.tex tn:duality-QZ (General i, ~L3535-3661)
+@[implicit_reducible]
 noncomputable def dualShiftBridgeIsoUp {G : Type} [Group G] [Finite G]
     (A : Rep ℤ G) :
     dualSC (Foundations.shiftUpShortComplex A) (Foundations.QZMod (G := G))

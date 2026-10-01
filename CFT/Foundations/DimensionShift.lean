@@ -2387,6 +2387,15 @@ noncomputable def tateShiftUpStepIso' (A : Rep k G) (n : ℤ) :
   congr 1
   ring
 
+/-- The inverse of `tateShiftUpStepIso'` is the Tate connecting map of
+`0 → A → Ind_G(A) → A₁ → 0` followed by the degree `eqToHom` (the API consumers use
+instead of unfolding the definition). -/
+lemma tateShiftUpStepIso'_inv (A : Rep k G) (n : ℤ) :
+    (tateShiftUpStepIso' A n).inv =
+      TateCohomology.δ (shiftUpShortComplex_shortExact A) (n - 1) ≫
+        eqToHom (by congr 1; ring) :=
+  rfl
+
 /-- **Whole-group one-step negative Tate shift**: `Ĥⁿ(G, A) ≅ Ĥⁿ⁺¹(G, A₋₁)`, the
 connecting isomorphism of the Tate long exact sequence of
 `0 → A₋₁ → Ind_G(A) → A → 0`. Restriction-free analogue of `tateShiftDownStepIso`.
@@ -2404,6 +2413,13 @@ noncomputable def tateShiftDownStepIso' (A : Rep k G) (n : ℤ) :
   have hiso : IsIso (TateCohomology.δ hSE n) :=
     @isIso_of_mono_of_epi (ModuleCat k) _ _ _ _ (TateCohomology.δ hSE n) hmono hepi
   exact @asIso _ _ _ _ (TateCohomology.δ hSE n) hiso
+
+/-- The hom of `tateShiftDownStepIso'` is the Tate connecting map of
+`0 → A₋₁ → Ind_G(A) → A → 0` (the API consumers use instead of unfolding the definition). -/
+lemma tateShiftDownStepIso'_hom (A : Rep k G) (n : ℤ) :
+    (tateShiftDownStepIso' A n).hom =
+      TateCohomology.δ (shiftDownShortComplex_shortExact A) n :=
+  rfl
 
 /-- **Whole-group iterated positive Tate shift**: `Ĥⁿ(G, A) ≅ Ĥⁿ⁻ᵐ(G, A_m)` for
 `m ≥ 0`. Restriction-free analogue of `tateShiftUpIso`.

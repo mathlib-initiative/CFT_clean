@@ -121,8 +121,6 @@ theorem uSideCochainMap_comp {W V U : OpenNormalSubgroup G}
   refine cochainsMap_hom_congr' (layerRangeMap_comp H h₁ h₂) _ _ ?_
   ext x; rfl
 
--- `n` is kept for `port-source`'s signature (rule 5); the diagram does not use it.
-set_option linter.unusedVariables false in
 /-- **The domain-side finite-layer cochain diagram** as a functor on the poset of
 open normal subgroups of `G` (opposite category), `U ↦ C^•(HU/U, A^U) =
 inhomogeneousCochains (Rep.res (…).subtype (Rep.quotientToInvariants A U))` with the domain-side
@@ -143,7 +141,7 @@ noncomputable def uSideCochainSystem (n : ℕ) :
       (Rep.quotientToInvariants A (U.unop : Subgroup G)))
   map {U V} f := uSideCochainMap A H
     (show (V.unop : Subgroup G) ≤ U.unop from fun _ hx => (leOfHom f.unop) hx)
-  map_id _ := uSideCochainMap_refl A H
+  map_id _ := have _ := n; uSideCochainMap_refl A H
   map_comp _ _ := (uSideCochainMap_comp A H _ _).symm
 
 /-- **The tautological colimit cocone** of the domain-side cochain diagram: since

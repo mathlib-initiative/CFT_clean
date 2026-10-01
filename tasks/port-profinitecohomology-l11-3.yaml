@@ -61,8 +61,10 @@ notes: |
     `uSideCochainSystem` (`Functor.mk`, laws are Prop fields). Verdicts in dashboard/definitions/.
   - Remaining hidden seams: `uSideCochainMap_refl`/`_comp` (`ext x; rfl`), load-bearing set Mathlib-only
     (`Submodule.inclusion`, `LinearMap.codRestrict`, `Representation.IntertwiningMap.id/comp`) — not budgeted.
-  - Warnings fixed: `omit` for unused section instances, `haveI` -> `have` in proofs, one long docstring line,
-    `set_option linter.unusedVariables false in` on `uSideCochainSystem` (the degree `n` is kept for port-source's signature).
+  - Warnings fixed: `omit` for unused section instances, `haveI` -> `have` in proofs, one long docstring line.
+  - For Edison (TechDebt.md §21): `uSideCochainSystem`: degree `n` unused, kept for port-source's signature; silenced
+    with `have _ := n` in `map_id` (a Prop field, so the data term and its `@[implicit_reducible]` tag are unchanged).
+    Review round 1 rejected the earlier `set_option linter.unusedVariables false in` (§12 ban).
   - No erw, no long proofs, no map entries.
   Lessons:
   - next time, tag the cochain-level wrappers (`cochainsMap`/`Functor.mk`/`colimit.cocone`) together with their

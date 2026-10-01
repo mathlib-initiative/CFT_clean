@@ -8047,6 +8047,104 @@ theorem tateCocycleClass_eq_of_coboundary (B : Rep k G) (q : ℕ) [NeZero (q + 1
   exact congrArg
     (fun z => (CFT.Foundations.tateCohomologyIsoGroupCohomology B (q + 1)).inv.hom z) key
 
+/-- Cohomologous step of `tateδ_shiftDown_tateH0Class_cup_snake`: for any lift `u` of
+`v = tateNegOneCupCochain A B C φ 0 x y (fun _ => 1)` along `normHom C` and any snake descent
+`xB` of `∂u`, the difference of `xB` and the shifted cup cocycle is the coboundary of an explicit
+`0`-cochain of `shiftDown C`: the pull-back along `kernel.ι (normHom C)` of `u - L₀`, where
+`L₀ = negSeamTargetLift0` is the degree-0 target lift (`kernelι_negSeamCupCochain_eq_d_targetLift0`). -/
+private theorem exists_shiftDown_coboundary_snakeDescent_sub_cup (A B C : Rep k G)
+    (φ : A ⊗ B ⟶ C) (x : A)
+    (hx : (normCoinvariantsToInvariants A).hom
+            (((Rep.coinvariantsMk k G).app A).hom x) = 0)
+    (y : (Fin 1 → G) → B) (hy : inhomogeneousCochains.d B 1 y = 0)
+    (u : (Fin 0 → G) → ind C)
+    (hu : ∀ g, (normHom C).hom (u g) = tateNegOneCupCochain A B C φ 0 x y (fun _ => 1))
+    (xB : (Fin (0 + 1) → G) → shiftDown C)
+    (hxB : (kernel.ι (normHom C)).hom ∘ xB
+      = (groupCohomology.inhomogeneousCochains (ind C)).d 0 (0 + 1) u) :
+    ∃ w : (Fin 0 → G) → shiftDown C,
+      (fun g => xB g
+          - (shiftDownPairingLeft A B C φ).hom
+              (cupCochain (shiftDown A) B 0 1
+                (fun _ => (negSeamPullback (shiftDownShortComplex_shortExact A)
+                  ⟨((Rep.coinvariantsMk k G).app A).hom x, LinearMap.mem_ker.2 hx⟩ : shiftDown A))
+                y g))
+        = inhomogeneousCochains.d (shiftDown C) 0 w  := by
+  classical
+  have hS := shiftDownShortComplex_shortExact C
+  -- Degree-0 target lift `L₀ = L₀ W + h₀`: both `u` and `L₀` lift `v` along
+  -- `normHom C`, so pointwise `u g - L₀ g ∈ ker(normHom C) = shiftDown C`.
+  set L0 := negSeamTargetLift0 A B C φ x hx y hy with hL0def
+  have hnorm : ∀ g : Fin 0 → G,
+      (shiftDownShortComplex C).g.hom (u g - L0 g) = 0 := by
+    intro g
+    change (normHom C).hom (u g - L0 g) = 0
+    rw [map_sub]
+    have h1 := hu g
+    have h2 : (normHom C).hom (L0 g) = tateNegOneCupCochain A B C φ 0 x y (fun _ => 1) := by
+      have hc := congrFun (normHom_negSeamTargetLift0 A B C φ x hx y hy) g
+      rw [groupCohomology.cochainsMap_id_f_apply] at hc
+      simp only [Function.comp_apply] at hc
+      rw [hL0def, hc]
+      exact (congrArg (tateNegOneCupCochain A B C φ 0 x y)
+        (Subsingleton.elim g (fun _ => 1)))
+    rw [h1, h2, sub_self]
+  -- Pointwise choice of `w` in `shiftDown C`.
+  choose w hwpt using (fun g => negSeam_exact hS (hnorm g))
+  refine ⟨w, ?_⟩
+  -- Fold the difference `1`-cochain and reduce via the mono `kernel.ι (normHom C)`.
+  set D : (Fin (0 + 1) → G) → shiftDown C := fun g => xB g
+      - (shiftDownPairingLeft A B C φ).hom
+          (cupCochain (shiftDown A) B 0 1
+            (fun _ => (negSeamPullback (shiftDownShortComplex_shortExact A)
+              ⟨((Rep.coinvariantsMk k G).app A).hom x, LinearMap.mem_ker.2 hx⟩ : shiftDown A))
+            y g) with hDdef
+  -- Rephrase the target coboundary in complex form `(inhomogeneousCochains _).d 0 (0+1)`.
+  rw [← groupCohomology.inhomogeneousCochains.d_def (shiftDown C) 0]
+  have hmono : Function.Injective
+      ⇑(ConcreteCategory.hom ((groupCohomology.cochainsMap (MonoidHom.id G)
+        (kernel.ι (normHom C))).f (0 + 1))) :=
+    (ModuleCat.mono_iff_injective _).1
+      (groupCohomology.cochainsMap_id_f_map_mono (kernel.ι (normHom C)) (0 + 1))
+  -- `cochainsMap` sends `w` (degree 0) to the ind-cochain `u - L₀`.
+  have hw0 : (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f 0 w
+      = fun g => u g - L0 g := by
+    rw [groupCohomology.cochainsMap_id_f_apply]; funext g; exact hwpt g
+  -- RHS: `cochainsMap` commutes with `d` (comm square).
+  have hRHS : (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (0 + 1)
+        ((groupCohomology.inhomogeneousCochains (shiftDown C)).d 0 (0 + 1) w)
+      = (groupCohomology.inhomogeneousCochains (ind C)).d 0 (0 + 1)
+          ((groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f 0 w) := by
+    have hcomm := (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C)) :
+        groupCohomology.inhomogeneousCochains (shiftDown C) ⟶
+          groupCohomology.inhomogeneousCochains (ind C)).comm 0 (0 + 1)
+    have h := ConcreteCategory.congr_hom hcomm w
+    simp only [CategoryTheory.comp_apply] at h
+    exact h.symm
+  -- LHS: `cochainsMap` of the folded difference equals `∂(u - L₀)`.
+  have hLHS : (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (0 + 1) D
+      = (groupCohomology.inhomogeneousCochains (ind C)).d 0 (0 + 1) (fun g => u g - L0 g) := by
+    rw [hDdef, groupCohomology.cochainsMap_id_f_apply]
+    funext g
+    have harg : (fun j => g (Fin.natAdd 0 j)) = g := by
+      funext j; congr 1; apply Fin.ext
+      simp only [Fin.val_natAdd, Nat.zero_add]
+    have hsub : (fun g : Fin 0 → G => u g - L0 g) = u - L0 := rfl
+    simp only [Function.comp_apply]
+    refine (map_sub (kernel.ι (normHom C)).hom (xB g) _).trans ?_
+    rw [hsub, map_sub, Pi.sub_apply]
+    congr 1
+    · exact congrFun hxB g
+    · have hl := kernelι_negSeamCupCochain_eq_d_targetLift0 A B C φ x hx y hy g
+      rw [harg] at hl
+      exact hl
+  have hcochain :
+      (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (0 + 1) D
+      = (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (0 + 1)
+          ((groupCohomology.inhomogeneousCochains (shiftDown C)).d 0 (0 + 1) w) := by
+    rw [hLHS, hRHS, hw0]
+  exact hmono hcochain
+
 /-- **Snake-descent data + cochain-class equality for the `p = -1`, `q = 1`
 target seam** (deliverable of `cup-13-4-2-2-1`; consumed by
 `tateδ_shiftDown_tateH0Class_cup`).
@@ -8169,86 +8267,8 @@ theorem tateδ_shiftDown_tateH0Class_cup_snake (A B C : Rep k G) (φ : A ⊗ B �
   -- shifted `cupCochain` cocycle by the coboundary `∂w` of an explicit `0`-cochain
   -- `w` in `shiftDown C` (the genuine pointwise `ker(normHom C)` witness).  Given
   -- that witness, `tateCocycleClass_eq_of_coboundary` closes the class equality.
-  obtain ⟨w, hw⟩ : ∃ w : (Fin 0 → G) → shiftDown C,
-      (fun g => xB g
-          - (shiftDownPairingLeft A B C φ).hom
-              (cupCochain (shiftDown A) B 0 1
-                (fun _ => (negSeamPullback (shiftDownShortComplex_shortExact A)
-                  ⟨((Rep.coinvariantsMk k G).app A).hom x, LinearMap.mem_ker.2 hx⟩ : shiftDown A))
-                y g))
-        = inhomogeneousCochains.d (shiftDown C) 0 w := by
-    -- Degree-0 target lift `L₀ = L₀ W + h₀`: both `u` and `L₀` lift `v` along
-    -- `normHom C`, so pointwise `u g - L₀ g ∈ ker(normHom C) = shiftDown C`.
-    set L0 := negSeamTargetLift0 A B C φ x hx y hy with hL0def
-    have hnorm : ∀ g : Fin 0 → G,
-        (shiftDownShortComplex C).g.hom (u g - L0 g) = 0 := by
-      intro g
-      change (normHom C).hom (u g - L0 g) = 0
-      rw [map_sub]
-      have h1 : (normHom C).hom (u g) = v := negSeamSection_spec hS v
-      have h2 : (normHom C).hom (L0 g) = v := by
-        have hc := congrFun (normHom_negSeamTargetLift0 A B C φ x hx y hy) g
-        rw [groupCohomology.cochainsMap_id_f_apply] at hc
-        simp only [Function.comp_apply] at hc
-        rw [hL0def, hc]
-        exact (congrArg (tateNegOneCupCochain A B C φ 0 x y)
-          (Subsingleton.elim g (fun _ => 1))).trans hvdef.symm
-      rw [h1, h2, sub_self]
-    -- Pointwise choice of `w` in `shiftDown C`.
-    choose w hwpt using (fun g => negSeam_exact hS (hnorm g))
-    refine ⟨w, ?_⟩
-    -- Fold the difference `1`-cochain and reduce via the mono `kernel.ι (normHom C)`.
-    set D : (Fin (0 + 1) → G) → shiftDown C := fun g => xB g
-        - (shiftDownPairingLeft A B C φ).hom
-            (cupCochain (shiftDown A) B 0 1
-              (fun _ => (negSeamPullback (shiftDownShortComplex_shortExact A)
-                ⟨((Rep.coinvariantsMk k G).app A).hom x, LinearMap.mem_ker.2 hx⟩ : shiftDown A))
-              y g) with hDdef
-    -- Rephrase the target coboundary in complex form `(inhomogeneousCochains _).d 0 (0+1)`.
-    rw [← groupCohomology.inhomogeneousCochains.d_def (shiftDown C) 0]
-    have hmono : Function.Injective
-        ⇑(ConcreteCategory.hom ((groupCohomology.cochainsMap (MonoidHom.id G)
-          (kernel.ι (normHom C))).f (0 + 1))) :=
-      (ModuleCat.mono_iff_injective _).1
-        (groupCohomology.cochainsMap_id_f_map_mono (kernel.ι (normHom C)) (0 + 1))
-    -- `cochainsMap` sends `w` (degree 0) to the ind-cochain `u - L₀`.
-    have hw0 : (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f 0 w
-        = fun g => u g - L0 g := by
-      rw [groupCohomology.cochainsMap_id_f_apply]; funext g; exact hwpt g
-    -- RHS: `cochainsMap` commutes with `d` (comm square).
-    have hRHS : (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (0 + 1)
-          ((groupCohomology.inhomogeneousCochains (shiftDown C)).d 0 (0 + 1) w)
-        = (groupCohomology.inhomogeneousCochains (ind C)).d 0 (0 + 1)
-            ((groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f 0 w) := by
-      have hcomm := (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C)) :
-          groupCohomology.inhomogeneousCochains (shiftDown C) ⟶
-            groupCohomology.inhomogeneousCochains (ind C)).comm 0 (0 + 1)
-      have h := ConcreteCategory.congr_hom hcomm w
-      simp only [CategoryTheory.comp_apply] at h
-      exact h.symm
-    -- LHS: `cochainsMap` of the folded difference equals `∂(u - L₀)`.
-    have hLHS : (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (0 + 1) D
-        = (groupCohomology.inhomogeneousCochains (ind C)).d 0 (0 + 1) (fun g => u g - L0 g) := by
-      rw [hDdef, groupCohomology.cochainsMap_id_f_apply]
-      funext g
-      have harg : (fun j => g (Fin.natAdd 0 j)) = g := by
-        funext j; congr 1; apply Fin.ext
-        simp only [Fin.val_natAdd, Nat.zero_add]
-      have hsub : (fun g : Fin 0 → G => u g - L0 g) = u - L0 := rfl
-      simp only [Function.comp_apply]
-      refine (map_sub (kernel.ι (normHom C)).hom (xB g) _).trans ?_
-      rw [hsub, map_sub, Pi.sub_apply]
-      congr 1
-      · exact congrFun hxB g
-      · have hl := kernelι_negSeamCupCochain_eq_d_targetLift0 A B C φ x hx y hy g
-        rw [harg] at hl
-        exact hl
-    have hcochain :
-        (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (0 + 1) D
-        = (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (0 + 1)
-            ((groupCohomology.inhomogeneousCochains (shiftDown C)).d 0 (0 + 1) w) := by
-      rw [hLHS, hRHS, hw0]
-    exact hmono hcochain
+  obtain ⟨w, hw⟩ := exists_shiftDown_coboundary_snakeDescent_sub_cup A B C φ x hx y hy u
+    (fun _ => negSeamSection_spec hS v) xB hxB
   exact tateCocycleClass_eq_of_coboundary (shiftDown C) 0 xB _ hxBc hcc w hw
 
 /-- **Target-side seam identification for the `p = -1`, `q = 1` cup**
@@ -11950,6 +11970,7 @@ theorem kernelι_PP_hyFaceMatch_fibre_lSum_qgen (B : Rep k G) [DecidableEq G]
     show (-1 : k) ^ (m + 1 + 1) = -(-1 : k) ^ (m + 1) from by rw [pow_succ]; ring,
     neg_smul, neg_neg]
 
+omit [Finite G] in
 /-- STEP 3 of `kernelι_PP_eq_d_targetLiftQGen_faceCollapse_core_xBlock` (general-`q` analogue of
 `psi_removeNth_faceSum_partialProd`): eliminate the homogeneous framing `Psi` on the
 `Fin.partialProd g` block (`Psi_append_partialProd_snoc_qgen`) and collapse the alternating

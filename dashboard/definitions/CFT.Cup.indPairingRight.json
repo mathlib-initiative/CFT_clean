@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.indPairingRight",
+ "verdict": "tagged",
+ "wrapper": "`(CFT.Foundations.indTensorSecondIso A B).hom ≫ CFT.Foundations.indMap φ` — a composite of the projection-formula iso's `hom` with `Ind_G(φ)` (CFT/Cup/TateBase.lean), nothing else",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] indPairingRight indPairingLeft` on its own line right after the two definitions in their defining module CFT/Cup/TateBase.lean (a separate command, so the declaration text stays byte-identical to port-source).",
+   "outcome": "WORKS: before the tag `python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams.json CFT.Cup.TateBase …` reported `shiftDown_assoc_mid_square` as a captured hidden seam with load-bearing set {CFT.Cup.indPairingRight, CFT.Cup.indPairingLeft} plus Mathlib constants; after the tag the re-run names neither definition in any captured `needs` set. `lake build CFT.Cup.TateBase` green, 0 warnings; the in-file `rw [indPairingLeft, …]` / `simp only [indPairingRight, …]` unfoldings keep working (equation lemmas unaffected).",
+   "evidence": ".lake/seams.json (before) vs .lake/seams2.json (after), task port-cup-l11-1; lake build log .lake/b6.log."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5: a composite of known maps); tagging is the standard's fix at the definition.",
+ "task": "port-cup-l11-1",
+ "date": "2026-10-02"
+}

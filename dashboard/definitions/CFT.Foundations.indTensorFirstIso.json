@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.indTensorFirstIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "irreducible test of every TateBase row whose raw trace names it (round-1 seamcheck: indTensorSecondIso_hom_apply, indPairing_assoc_mid_square, indPairingLeft_assoc, indPairingRight_assoc, indTensorSecondIso_assoc_right, shiftUpHom_indTensorFirstIso, shiftUpHom_indTensorSecondIso, indTensorFirstIso_assoc_left; all captured: false)",
+   "outcome": "5 of the 8 failed: shiftUpHom_indTensorSecondIso, shiftUpHom_indTensorFirstIso, indPairingRight_assoc, indTensorSecondIso_assoc_right, indTensorFirstIso_assoc_left all ended `unsolved goals` (e.g. `⊢ (Rep.Hom.hom (α_ A B C).inv) ((Rep.Hom.hom (indTensorFirstIso A (B ⊗ C)).hom) (… (x ⊗ₜ[k] b ⊗ₜ[k] c)) τ) = …`): their `erw [Representation.IntertwiningMap.comp_apply, …]` closed the goal with a default-transparency `rfl` that computed through the `Rep.mkIso (Representation.Equiv.mk (TensorProduct.piLeft …) he)` body. The other 3 compiled: they already went through `indTensorFirstIso_hom_apply`.",
+   "evidence": "Module-wide irreducible test (TechDebt Part II §20): a scratch copy of CFT/Cup/TateBase.lean with `set_option allowUnsafeReducibility true` + `attribute [local irreducible] CFT.Foundations.indTensorFirstIso CFT.Foundations.indTensorSecondIso` after the imports, compiled with `lake env lean .lake/probe/TateBaseProbe.lean`. Round-1 file: errors at the five theorems listed. Attribute bites: `example … : ((indTensorFirstIso A B).hom.hom (x ⊗ₜ[k] b)) τ = x τ ⊗ₜ[k] b := rfl` compiles without the attribute (.lake/probe/T2.lean) and fails with it."
+  },
+  {
+   "fix": "repointed the five proofs through the element API: `simp only [Rep.hom_comp, Rep.hom_whiskerLeft/Right, …, Representation.IntertwiningMap.comp_apply, indMap_hom_apply]` + `rw [Representation.IntertwiningMap.lTensor_apply/rTensor_apply, indTensorFirstIso_hom_apply/indTensorSecondIso_hom_apply, shiftUpHom_hom_apply']`; indPairingRight_assoc now `rw [indPairingRight_id ×3]; exact (indTensorSecondIso_assoc_right A B C).symm`",
+   "outcome": "the module-wide irreducible probe now compiles every theorem of CFT/Cup/TateBase.lean (only the appended bite-check example fails); shiftUpHom_indTensor{First,Second}Iso and indPairingRight_assoc are now OK or captured with Mathlib-only needs. The 5 remaining `captured: false` rows naming it (indTensorSecondIso_hom_apply, indPairing_assoc_mid_square, indPairingLeft_assoc, indTensorSecondIso_assoc_right, indTensorFirstIso_assoc_left) compile with it irreducible, so it is raw-trace noise, not load-bearing.",
+   "evidence": "Module-wide irreducible test (TechDebt Part II §20): a scratch copy of CFT/Cup/TateBase.lean with `set_option allowUnsafeReducibility true` + `attribute [local irreducible] CFT.Foundations.indTensorFirstIso CFT.Foundations.indTensorSecondIso` after the imports, compiled with `lake env lean .lake/probe/TateBaseProbe.lean`. Revision-2 file: only the appended bite-check example errors. seamcheck: python3 dashboard/tools/seamcheck.py --repo . --cache none --out .lake/seams_r3.json CFT.Cup.TateBase CFT.Cup.TateNegCupCochainICycles."
+  }
+ ],
+ "reason": "Not a transparent wrapper: a `by`-built `Rep.mkIso (Representation.Equiv.mk E he)` whose `E` is `TensorProduct.piLeft` and whose `he` is an equivariance proof (tagging would expose the piLeft internals). Its interface is the element lemma `indTensorFirstIso_hom_apply` (CFT/Cup/TateBase.lean, proved through the equation lemma); consumers go through it.",
+ "task": "port-cup-l11-1",
+ "date": "2026-10-02"
+}

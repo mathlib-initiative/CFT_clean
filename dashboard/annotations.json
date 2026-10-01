@@ -5865,5 +5865,34 @@
    "LinearEquiv.toModuleIso"
   ],
   "note": "Byte-identical copy of the file-private `modHomIso_tateNegOneToH0_H0Iso_mk` of CFT.ProfiniteCohomology.Deflation (follow-up task port-classformations-l09-1-1 de-duplicates it). The cycle transport rewrites across Mathlib's def-wrapped carriers (`(normShortComplex A).X₂` vs `A.V`, `((tateComplex A).sc' …).X₂` vs `(inhomogeneousChains A).X 0`); load-bearing set Mathlib-only; without the `.types` marker the `rw`s fail (measured, port-classformations-l09-1)."
+ },
+ "CFT.Cup.TateNegCupCochainICycles::backward.isDefEq.respectTransparency.types=false::cochainCup_componentNeg_diagonalHomEquiv_eq_gen": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.comp",
+   "Fin.addCases",
+   "MonoidAlgebra.lsingle",
+   "AddEquiv.linearEquiv",
+   "MonoidAlgebra.coeffEquiv",
+   "MulAction.toEndHom",
+   "Equiv.addEquiv",
+   "MulEquiv.toMonoidHom",
+   "Representation.ofMulAction",
+   "classifyingSpaceUniversalCover",
+   "Finsupp.singleAddHom",
+   "MonoidAlgebra.coeffAddEquiv",
+   "Rep.standardComplex",
+   "MonoidAlgebra.mapDomainLinearMap",
+   "Action.ofMulAction",
+   "Representation.linearize",
+   "Fin.append",
+   "TypeCat.endEquiv",
+   "Finsupp.lsingle",
+   "MonoidAlgebra.single",
+   "MonoidAlgebra.coeffLinearEquiv"
+  ],
+  "note": "Diagonal contraction at a general target degree q (shared core of the q = 0 lemma and its `_qgen` twin, which are now one-line instances and need no marker: both compile without it, lake build CFT.Cup.TateNegCupCochainICycles). The proof's first `rw [cochainCup_def, …]` only matches because the marker lets `(Rep.diagonalHomEquiv k G _ B).symm y` (a map out of Mathlib's `Rep.diagonal`) be read as a cochain on `(completeStandardComplex k G).X _`. Removing it: `Tactic rewrite failed: Did not find an occurrence of the pattern` at the first rw (lake build CFT.Cup.TateNegCupCochainICycles, revision 2). seamcheck captures it with a load-bearing set of Mathlib constants only (needs_ours []): the `MonoidAlgebra`/`IntertwiningMap` basis-single machinery and `Fin.addCases`; .lake/seams_r3.json.",
+  "task": "port-cup-l11-1",
+  "date": "2026-10-02"
  }
 }

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.indTensorSecondIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "same irreducible test as for CFT.Foundations.indTensorFirstIso (both made irreducible together)",
+   "outcome": "of the rows naming it, shiftUpHom_indTensorSecondIso, indPairingRight_assoc and indTensorSecondIso_assoc_right failed (`unsolved goals`; a default `rfl` closing an `erw` computed through `β_ A (ind B) ≪≫ indTensorFirstIso B A ≪≫ indFunctor.mapIso (β_ B A)`); indTensorSecondIso_hom_apply (its own API point, proved by `rw [indTensorSecondIso]`) and indPairing_assoc_mid_square compiled.",
+   "evidence": "Module-wide irreducible test (TechDebt Part II §20): a scratch copy of CFT/Cup/TateBase.lean with `set_option allowUnsafeReducibility true` + `attribute [local irreducible] CFT.Foundations.indTensorFirstIso CFT.Foundations.indTensorSecondIso` after the imports, compiled with `lake env lean .lake/probe/TateBaseProbe.lean`. Round-1 file."
+  },
+  {
+   "fix": "repointed the three proofs through `indTensorSecondIso_hom_apply` (and `indPairingRight_id`), as recorded in CFT.Foundations.indTensorFirstIso.json",
+   "outcome": "the irreducible probe compiles the whole module; remaining `captured: false` rows naming it (indPairing_assoc_mid_square, indTensorSecondIso_assoc_right) are trace noise.",
+   "evidence": "Module-wide irreducible test (TechDebt Part II §20): a scratch copy of CFT/Cup/TateBase.lean with `set_option allowUnsafeReducibility true` + `attribute [local irreducible] CFT.Foundations.indTensorFirstIso CFT.Foundations.indTensorSecondIso` after the imports, compiled with `lake env lean .lake/probe/TateBaseProbe.lean`. Revision-2 file; .lake/seams_r3.json."
+  }
+ ],
+ "reason": "An iso composite (`β_ ≪≫ indTensorFirstIso ≪≫ indFunctor.mapIso β_`) over a non-wrapper (`indTensorFirstIso`), so a tag would not make the element computation implicit-visible; its interface is `indTensorSecondIso_hom_apply` (CFT/Cup/TateBase.lean), which unfolds it once by its equation lemma.",
+ "task": "port-cup-l11-1",
+ "date": "2026-10-02"
+}

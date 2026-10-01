@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.restrictedCoeffNormLE",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "in `layerUniversalNormsTransitionHomology_toNormImage_vanish` (GeneralDegreeNormKernelDescent) the LHS vector route `exact normEndo_quotOfQuot_coe hVU _` (closing through the definition by defeq) replaced by `(congrArg Subtype.val (restrictedCoeffNormLE_coe …)).trans (normEndo_quotOfQuot_coe hVU _)`",
+   "outcome": "worked: the theorem's load-bearing set no longer contains `restrictedCoeffNormLE` nor `restrictedCoeffNormPre`; the remaining declared marker is Mathlib-only (annotated `upstream`)",
+   "evidence": "seamcheck CFT.ClassFormations.GeneralDegreeNormKernelDescent: needs_ours [restrictedCoeffNormLE, restrictedCoeffNormPre] (.lake/seams.json) -> [] (.lake/seams2.json)"
+  }
+ ],
+ "reason": "`Rep.ofHom` of a structure literal with a codomain restriction and an intertwining proof: not a wrapper; its existing `_coe` lemma is the intended unfolding point.",
+ "task": "port-classformations-l22-1",
+ "date": "2026-10-02"
+}

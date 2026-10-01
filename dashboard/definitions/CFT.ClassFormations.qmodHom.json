@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.qmodHom",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "tag `@[implicit_reducible]` in CFT/ClassFormations/AxiomsSubstrate.lean",
+   "outcome": "not attempted: it would rebuild every ClassFormations module downstream of AxiomsSubstrate for a single consumer",
+   "evidence": "grep: the only consumer outside AxiomsSubstrate is `addOrderOf_cyclicGen` in FiniteLayerClassModule"
+  },
+  {
+   "fix": "consumer `addOrderOf_cyclicGen`: unfold through the equation lemma (`rw [this, qmodHom, QuotientAddGroup.mk'_apply]`, and `rw [cyclicGen, qmod, qmodHom] at hzero` instead of `simp only [...]`)",
+   "outcome": "worked: residual load-bearing set is Mathlib's `field_simp` internals only",
+   "evidence": "seamcheck CFT.ClassFormations.FiniteLayerClassModule: needs_ours [qmodHom] -> [] (.lake/seams3.json)"
+  }
+ ],
+ "reason": "`QuotientAddGroup.mk' (zmultiples 1)` is a transparent wrapper and could be tagged when AxiomsSubstrate is next touched; for now the single consumer unfolds it propositionally.",
+ "task": "port-classformations-l22-1",
+ "date": "2026-10-02"
+}

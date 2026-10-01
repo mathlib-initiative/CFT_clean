@@ -7571,5 +7571,14 @@
    "tateCohomologyFunctor"
   ],
   "note": "Load-bearing set is Mathlib-only; the one constant outside dashboard/convention.json is Mathlib's `tateCohomologyFunctor` (seamcheck, task port-classformations-l23-2). `CFT.Foundations.tateH0ToTateZero_naturality` is stated with `HomologicalComplex.homologyMap (tateComplex.map φ) 0`, the goal with `(tateCohomologyFunctor 0).map φ`; Mathlib has no `tateCohomologyFunctor_map` lemma equating them, so the final `exact happ.symm` unfolds the functor. Without the flag the invariants-level `simp only [LinearMap.codRestrict_apply, …]` also makes no progress (the goal built from Mathlib's `Rep.invariantsFunctor` map is not type-correct at implicit transparency: its `codRestrict` membership proof unfolds `Representation.invariants`). Fix upstream: a `@[simp] tateCohomologyFunctor_map` lemma in Mathlib.RepresentationTheory.Homological.TateCohomology.Basic."
+ },
+ "CFT.ClassFormations.GeneralDegreeNormKernelDescent::backward.isDefEq.respectTransparency.types=false::layerUniversalNormsTransitionHomology_toNormImage_vanish": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor",
+   "groupHomology.functor",
+   "Representation.Coinvariants.map"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l22-1; the CFT definitions `restrictedCoeffNormLE`/`restrictedCoeffNormPre` it named before were removed by routing the vector step through the API lemma `restrictedCoeffNormLE_coe`). The marker is a proof-internal `set_option backward.isDefEq.respectTransparency.types false in` on the single `rw [← groupHomology.map_comp ×3]` that fuses the tails after `restrictedDeflationHomologyLE`/`groupHomology.functor_map` are unfolded: without it the rewrite fails (`Did not find an occurrence of the pattern`), because the coinvariants-functor and `groupHomology.functor` spellings of the intermediate objects agree only after unfolding Mathlib's definitions. port-source carried the same knob at declaration level."
  }
 }

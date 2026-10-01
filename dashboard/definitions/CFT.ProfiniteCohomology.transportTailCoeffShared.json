@@ -6,9 +6,14 @@
    "fix": "@[implicit_reducible]: the object `Rep.ind L (Rep.ind e D₀)` under a name (an iso-free relabel); the port-source comment feared `reducible` would blow the statement isDefEq budget, but `implicit_reducible` builds green with no heartbeat raise",
    "outcome": "removed from every load-bearing set in CorLayerCoeffTransportRep; dependents rebuild green",
    "evidence": "seamcheck .lake/seams.json (before) vs .lake/seams2.json (after): CorLayerCoeffTransportRep needs_ours went from {transportTailNormalForm, transportTailCoeffR, transportTailTailShared, transportTailCoeffShared, transportTailCoeffL} to {} on transportTailNormalForm_eq_map_coeffR, transportTailCoeffL_hom_mk, transportTailCoeffR_hom_mk; full lake build green (4441 jobs)"
+  },
+  {
+   "fix": "round 2: drop the declaration-scoped `attribute [local reducible] corLayerCoinvCoeff transportTailCoeffShared in` on transportTailCoeffR_hom_mk; run its `map_sum` and generator rewrites as `rw (transparency := .implicit)` (TechDebt §8)",
+   "outcome": "attribute removed; the proof compiles through the implicit_reducible tags alone (the two `change`s and `maxRecDepth 4000` went too). No residual dependence on this definition beyond its tag",
+   "evidence": "`lake env lean CFT/ProfiniteCohomology/CorLayerCoeffTransportRep.lean` clean; seamcheck .lake/seams5.json: transportTailCoeffR_hom_mk needs_ours (uncaptured trace prefix) = quotientToCoinvariantsIndCorLayerIso, quotientToCoinvariantsIndIso, Rep.indComp, Rep.indFunctorCompIso; transportTailCoeffShared and corLayerCoinvCoeff absent"
   }
  ],
- "reason": "Transparent object relabel. The declaration-scoped `attribute [local reducible] corLayerCoinvCoeff transportTailCoeffShared in` on transportTailCoeffR_hom_mk is still needed (tested: without it `rw [Rep.indMap_mk]` fails), recorded in that theorem's upstream annotation.",
+ "reason": "Transparent object relabel (`Rep.ind L (Rep.ind e D₀)` under a name). The round-1 residual `attribute [local reducible]` on transportTailCoeffR_hom_mk is gone (round 2: `rw (transparency := .implicit)`); no residual seam on this definition.",
  "task": "port-profinitecohomology-l13-1",
  "date": "2026-10-02"
 }

@@ -368,11 +368,8 @@ The genuinely new content vs `Φ_R` is the leading `coeffNorm A U` (`N_U`) facto
 symbolic in the RHS so it is read off the compiler normal form rather than hand-guessed.
 
 Proof: after `indUnitCoeff_hom_apply` spreads the value `N_U ⟦x⟧_U ∈ A^U` over the right
-cosets of `L`, the trailing `Rep.Hom` coercion `(Rep.indMap L ρ).hom` is folded into its
-underlying `LinearMap` via a `change`, so `map_sum` distributes the coset sum past the
-induced `AddCommMonoid` instance diamond (a bare `simp only [map_sum]` stalls on
-`AddCommMonoid ?m`; the same diamond-crack as `transportTailCoeffR_hom_mk`).  Each
-summand is then closed by `Rep.indMap_mk`. -/
+cosets of `L`, `map_sum` distributes the coset sum through the trailing
+`(Rep.indMap L ρ).hom`.  Each summand is then closed by `Rep.indMap_mk`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (explicit sum formula for Φ_L)
 theorem transportTailCoeffL_hom_mk (x : A.V) :
     haveI : Fintype ↥(corLayerSubgroup K U) := Fintype.ofFinite _
@@ -395,7 +392,6 @@ theorem transportTailCoeffL_hom_mk (x : A.V) :
           -- budget; the ascribed `transportTailCoeffShared A U K` avoids all of these.
           (transportTailCoeffShared A U K).V) := by
   classical
-  have : Fintype ↥(corLayerSubgroup K U) := Fintype.ofFinite _
   -- `transportTailCoeffL =
   --   coeffNorm A U ≫ indUnitCoeff (Rep.quotientToInvariants A U) L ≫ indMap L ρ`.
   -- Unfold `transportTailCoeffL` and distribute its three factors (`Rep.hom_comp`,
@@ -412,30 +408,26 @@ theorem transportTailCoeffL_hom_mk (x : A.V) :
   --   `(indMap L ρ).hom (IndV.mk L (Res_L(A^U)).ρ (out p) v)
   --     = IndV.mk L (Ind_e D₀).ρ (out p) (ρ.hom v)`
   -- with `v = (Rep.quotientToInvariants A U).ρ (out p) ((coeffNorm A U).hom ⟦x⟧)`.
-  -- Given via `exact` (default
-  -- transparency: it reconciles the `Fintype ↥L` instance diamond between the goal's
-  -- `haveI Fintype.ofFinite` and the lemma's resolved instance, which a syntactic
-  -- `rw`/`simp` cannot).  NOTE: this requires `A` pinned to `Rep.{u} k G` in the section
-  -- `variable` — with `A : Rep k G`'s auto-bound universe the applied `Rep.indMap_mk`
-  -- (monomorphic at `Rep.{u}`) forces `u =?= max u u_1`, and every closing tactic then
-  -- either fails to match or blows the 400000-heartbeat `whnf` budget on that constraint.
+  -- Kept as a terminal `exact` (port-source's in-proof `have : Fintype ↥L` is gone, the
+  -- statement's `haveI` suffices).  `rw (transparency := .implicit) [Rep.indMap_mk]` also
+  -- closes it, but its proof term makes seamcheck's default-transparency re-check of this
+  -- theorem time out (row NOT-CAPTURED, 79-constant trace prefix naming
+  -- `transportTailCoeffLSigma`/`transportTailCoeffLRho`); with `exact` the row is captured
+  -- and its load-bearing set is Mathlib-only (`.lake/seams5.json`).
+  -- NOTE: this requires `A` pinned to `Rep.{u} k G` in the section `variable` — with
+  -- `A : Rep k G`'s auto-bound universe the applied `Rep.indMap_mk` (monomorphic at
+  -- `Rep.{u}`) forces `u =?= max u u_1`.
   exact Rep.indMap_mk (transportTailCoeffLRho A U K) (Quotient.out p) _
 
--- Make the corLayer-transported coinvariants coefficient reducible so that
--- `Rep.indMap L.subtype (indEquivRes e D₀).inv` (whose domain is spelled
--- `Rep.res e.symm D₀`) unifies at `instances` transparency with the codomain
--- `Rep.ind L.subtype (corLayerCoinvCoeff A U K)` of the base-change iso; without this
--- the target of `map_sum`/`hom_map_sum` is "not type-correct under instances
--- transparency" and `rw` cannot match (ELABORATION.md technique 12: align the seam).
--- `implicit_reducible` on both is not enough (removing this line: `rw [Rep.indMap_mk]` fails);
--- scoped to this declaration with `… in`.
-set_option allowUnsafeReducibility true in
-attribute [local reducible] corLayerCoinvCoeff transportTailCoeffShared in
-set_option maxRecDepth 4000 in
+-- `Rep.indMap L.subtype (indEquivRes e D₀).inv` has domain spelled `Rep.res e.symm D₀`
+-- while the base-change iso's codomain is `Rep.ind L.subtype (corLayerCoinvCoeff A U K)`;
+-- both `corLayerCoinvCoeff` and `transportTailCoeffShared` are `implicit_reducible`, so the
+-- `map_sum` / generator `rw`s below are run at `(transparency := .implicit)` and match
+-- across that spelling (TechDebt §8; port-source used `attribute [local reducible]` and two
+-- `change`s under `maxRecDepth 4000` here, none of which is needed any more).  The marker
+-- stays: without it `Rep.hom_comp` cannot split `iso.hom ≫ indMap …` across that same
+-- spelling (`rw` reports no occurrence of `Hom.hom (?f ≫ ?g)`).
 set_option backward.isDefEq.respectTransparency.types false in
--- The `change` that folds the three coefficient factors into one `LinearMap` composite
--- recurses through the 8-fold `quotientToCoinvariantsIndCorLayerIso` object defeq, so
--- the default `maxRecDepth` is raised (ELABORATION.md technique 12).
 omit [Finite ↥U] [DecidableEq (G ⧸ U)] [Finite ↥K] [DecidableEq G] in
 /-- **Explicit sum formula for `Φ_R` on a coinvariants generator.**  Chaining the
 generator formulas of the three factors of `transportTailCoeffR`
@@ -445,13 +437,12 @@ generator formulas of the three factors of `transportTailCoeffR`
 `Σ_{q ∈ rightCosets K} IndV.mk L (mk' U q.out) (IndV.mk e 1 ⟦A.ρ q.out x⟧_{U'})`.
 
 Proof: after `quotientToCoinvariantsFunctor_hom_mk_local` + `indUnitCoeff_hom_apply`
-spread `⟦x⟧_U` over the right cosets, the two trailing `Rep.Hom` coercions (`iso.hom`,
-`indMap …`) and the innermost `Coinvariants.mk` are folded into a single `LinearMap`
-composite via a `change`, so `map_sum` distributes the coset sum past the
-coinvariants-of-induced `AddCommMonoid` instance diamond (a bare `simp only [map_sum]`
-stalls on `AddCommMonoid ?m`).  Each summand is then closed by the three factors'
-generator formulas.  The seam-alignment (`local reducible corLayerCoinvCoeff` /
-`transportTailCoeffShared`) is ELABORATION.md technique 12. -/
+spread `⟦x⟧_U` over the right cosets, `map_sum` distributes the coset sum through
+`Coinvariants.mk`, the iso (named explicitly: an unapplied `map_sum` stalls on the
+coinvariants-of-induced `AddCommMonoid` instance) and `indMap …`.  Each summand is then
+closed by the three factors' generator formulas, all rewritten at
+`(transparency := .implicit)` so the `corLayerCoinvCoeff` / `transportTailCoeffShared`
+spellings align through their `implicit_reducible` tags. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (explicit sum formula for Φ_R)
 theorem transportTailCoeffR_hom_mk (x : A.V) :
     (transportTailCoeffR A U K).hom
@@ -470,36 +461,12 @@ theorem transportTailCoeffR_hom_mk (x : A.V) :
   rw [transportTailCoeffR]
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
   rw [quotientToCoinvariantsFunctor_hom_mk_local, indUnitCoeff_hom_apply]
-  -- Distribute the coset sum through the three coefficient factors.  Fold
-  -- `indMap.hom ∘ iso.hom.hom ∘ Coinvariants.mk` into one `LinearMap` composite (via each
-  -- `Rep.Hom`'s underlying `.toLinearMap`); its domain `AddCommMonoid` is then the
-  -- canonical one on `(ind K.subtype (res A)).V`, so `map_sum` fires past the
-  -- coinvariants-of-induced instance diamond that defeats a bare `simp only [map_sum]`
-  -- (ELABORATION.md technique 7/12; precedent `CoeffNormCoindBridge.lean`).
-  change (((Rep.indMap (corLayerSubgroup K U).subtype
-        (indEquivRes (corLayerEquiv K U)
-          (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))).inv).hom.toLinearMap ∘ₗ
-      (quotientToCoinvariantsIndCorLayerIso A U K).hom.hom.toLinearMap ∘ₗ
-      Representation.Coinvariants.mk
-        ((Rep.ind K.subtype (Rep.res K.subtype A)).ρ.comp U.subtype))
-      (∑ q : rightCosets K, Representation.IndV.mk K.subtype (Rep.res K.subtype A).ρ
-        (Quotient.out q) (A.ρ (Quotient.out q) x))) = _
-  rw [map_sum]
+  rw (transparency := .implicit) [map_sum]
+  rw (transparency := .implicit) [map_sum (quotientToCoinvariantsIndCorLayerIso A U K).hom.hom]
+  rw (transparency := .implicit) [map_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
-  -- Each summand is the composite applied to a single induction generator; unfold the
-  -- `LinearMap` composite back to the `Rep.Hom` coercions by defeq (`change`, which does
-  -- NOT touch `IndV.mk`'s internal `∘ₗ` the way `LinearMap.comp_apply` would), then close
-  -- with the three factors' generator formulas.
-  change (Rep.indMap (corLayerSubgroup K U).subtype
-      (indEquivRes (corLayerEquiv K U)
-        (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))).inv).hom
-      ((quotientToCoinvariantsIndCorLayerIso A U K).hom.hom
-        (Representation.Coinvariants.mk
-          ((Rep.ind K.subtype (Rep.res K.subtype A)).ρ.comp U.subtype)
-          (Representation.IndV.mk K.subtype (Rep.res K.subtype A).ρ
-            (Quotient.out q) (A.ρ (Quotient.out q) x)))) = _
-  rw [quotientToCoinvariantsIndCorLayerIso_hom_mk, Rep.indMap_mk, indEquivRes_inv_hom]
-
+  rw (transparency := .implicit) [quotientToCoinvariantsIndCorLayerIso_hom_mk, Rep.indMap_mk,
+    indEquivRes_inv_hom]
 
 
 end CFT.ProfiniteCohomology

@@ -43,27 +43,25 @@
  "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::backward.isDefEq.respectTransparency.types=false::transportTailCoeffL_hom_mk": {
   "cause": "upstream",
   "needs": [
-   "Rep.quotientToCoinvariantsFunctor",
-   "Representation.IntertwiningMap.comp",
-   "Representation.ofQuotient",
+   "Multiset.sum",
    "Representation.quotient",
-   "Representation.Coinvariants.ker",
    "Representation.Equiv.symm",
-   "Multiset.sum"
+   "Representation.Coinvariants.ker",
+   "Representation.ofQuotient",
+   "Representation.IntertwiningMap.comp",
+   "Rep.quotientToCoinvariantsFunctor"
   ],
-  "note": "Load-bearing set Mathlib-only after tagging transportTailCoeffL / transportTailCoeffShared implicit_reducible (seamcheck before: those two ours in needs). The leading `coeffNorm A U` factor is typed at `quotientToCoinvariants A U` while the composite's domain is `(quotientToCoinvariantsFunctor U).obj A` (Mathlib's functor, made locally reducible for this declaration only, `attribute … in`). Probe: compiles with `quotientToCoinvariantsIndCorLayerIso indEquivRes corLayerEquiv coeffNorm transportTailCoeffLRho` locally irreducible, so no further CFT definition is load-bearing. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
+  "note": "Captured row, load-bearing set Mathlib-only after tagging transportTailCoeffL / transportTailCoeffShared implicit_reducible (seamcheck before: those two ours in needs; after: .lake/seams5.json). The leading `coeffNorm A U` factor is typed at `quotientToCoinvariants A U` while the composite's domain is `(quotientToCoinvariantsFunctor U).obj A` (Mathlib's functor, made locally reducible for this declaration only, `attribute … in`). Probe: compiles with `quotientToCoinvariantsIndCorLayerIso indEquivRes corLayerEquiv coeffNorm transportTailCoeffLRho` locally irreducible, so no further CFT definition is load-bearing. Marker load-bearing with the terminal `exact Rep.indMap_mk …`; replacing that `exact` by `rw (transparency := .implicit) [Rep.indMap_mk]` lets the marker go but makes the row NOT-CAPTURED (default re-check times out; trace prefix names transportTailCoeffLSigma / indEquivResLinearEquiv / transportTailCoeffLRho), so the `exact` form is kept (round-2 revision, task port-profinitecohomology-l13-1)."
  },
  "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::backward.isDefEq.respectTransparency.types=false::transportTailCoeffR_hom_mk": {
-  "cause": "upstream",
+  "cause": "construction",
   "needs": [
-   "Representation.quotient",
-   "Representation.Coinvariants.ker",
-   "Representation.ind",
-   "Representation.ofQuotient",
-   "Representation.Coinvariants.map",
-   "Representation.tprod"
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
   ],
-  "note": "Row not captured (default re-check hits the 400000-heartbeat isDefEq limit; trace is a prefix of 31 constants, all Mathlib). Before the tags its needs_ours was transportTailCoeffShared (now implicit_reducible). Probe: compiles with `quotientToCoinvariantsIndCorLayerIso indEquivRes corLayerEquiv` locally irreducible. Also carries `maxRecDepth 4000` (load-bearing: the `change` folding the three coefficient factors recurses through the induced-object defeq) and a declaration-scoped `attribute [local reducible] corLayerCoinvCoeff transportTailCoeffShared in` (removing it: `rw [Rep.indMap_mk]` fails even with both tagged implicit_reducible). Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
+  "note": "Row NOT-CAPTURED: seamcheck's default re-check hits the 400000-heartbeat whnf limit, so `needs` is the `ours` part of the 127-constant trace prefix (.lake/seams5.json); all four have existing api-lemma verdicts, and the proof uses quotientToCoinvariantsIndCorLayerIso_hom_mk rather than unfolding the iso. Round-2 revision: port-source's `attribute [local reducible] corLayerCoinvCoeff transportTailCoeffShared in` is GONE (the `map_sum` and generator rewrites now run at `rw (transparency := .implicit)`, through the implicit_reducible tags on both), as are the two `change`s and `maxRecDepth 4000`. The marker stays: without it `Rep.hom_comp` cannot split `iso.hom ≫ indMap …` (`rw` finds no `Hom.hom (?f ≫ ?g)`), also when rewritten at `.implicit`. Reshaping to get the row captured: splitting the per-summand step into its own lemma fails at statement elaboration (200000-heartbeat whnf timeout matching the iso codomain `Rep.ind L (corLayerCoinvCoeff …)` with indMap's domain `Rep.ind L (Rep.res e.symm D₀)`)."
  },
  "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::backward.isDefEq.respectTransparency.types=false::transportTailNormalForm_eq_map_coeffR": {
   "cause": "upstream",

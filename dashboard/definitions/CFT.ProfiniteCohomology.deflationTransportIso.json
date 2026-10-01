@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.deflationTransportIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] at the definition site (CFT/ProfiniteCohomology/Deflation.lean)",
+   "outcome": "seam removed: Tate.tateProfiniteTransition_comp now passes the strict check; Deflation and all dependents rebuild green",
+   "evidence": "before: allow-set probe (dashboard/tools/seam_allow_probe.py) on tateProfiniteTransition_comp: strict check passes with 8 candidates allowed, leave-one-out minimum = [CFT.ProfiniteCohomology.deflationTransportIso] (the `simp only [deflationTransportIso] at hSA` / final `rfl` step). after: `seamcheck.py --cache none CFT.ProfiniteCohomology.Tate`: tateProfiniteTransition_comp OK (not among the 3 fails, all Mathlib-only)"
+  }
+ ],
+ "reason": "Transparent wrapper: `tateCohomologyIsoOfCompatiblePair (quotientQuotientEquivQuotient W V h).symm (infTransCoeffIso A W V h) i`, an iso relabel with no data of its own.",
+ "task": "port-profinitecohomology-l05-2-1",
+ "date": "2026-09-30",
+ "wrapper": "a relabel of `Foundations.tateCohomologyIsoOfCompatiblePair` at the third-isomorphism pair"
+}

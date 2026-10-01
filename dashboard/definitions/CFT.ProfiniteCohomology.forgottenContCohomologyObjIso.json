@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.forgottenContCohomologyObjIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `forgottenContCohomologyObjIso_hom : (forgottenContCohomologyObjIso i A).hom = (forgetHomologyNatIso i).hom.app (TopRep.homogeneousCochains (discreteModel A)) := rfl` in ContinuousDimensionShiftLES; consumer homologyMap_resForgottenCochainMap rewrites with it instead of `simp only [forgottenContCohomologyObjIso, forgottenContCohomologyNatIso]`",
+   "outcome": "forgottenContCohomologyObjIso / forgottenContCohomologyNatIso no longer named for homologyMap_resForgottenCochainMap",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.ContinuousChangeCompat (1 hidden `ours` on this definition before, 0 after); full `lake build` green"
+  }
+ ],
+ "reason": "`(forgottenContCohomologyNatIso i).app A`, a component of a whiskered iso; the rfl-API lemma is the intended unfolding point (consumers need its forward map as a `forgetHomologyNatIso` component).",
+ "task": "port-profinitecohomology-l07-1",
+ "date": "2026-10-03"
+}

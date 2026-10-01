@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coindFixedIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `coindFixedIso_hom_apply_mk` (`((coindFixedIso B K N hNK).hom.hom x).1 (QuotientGroup.mk g) = ⟨x.1.1 g, _⟩ := rfl`) next to the definition; `coindResTrace_comp_coindFixedIso` uses it (and `CFT.Foundations.coindResTrace_hom_apply`, whose verdict already exists) instead of `fun _ => rfl`/`change`",
+   "outcome": "works",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams_tci.json CFT.ProfiniteCohomology.TateCorInvariants: before, `coindResTrace_comp_coindFixedIso` was a hidden seam needing `coindFixedIso`, `coindFixedEquiv`, `CFT.Foundations.coindResTrace`; after, hidden_needs_ours 0"
+  }
+ ],
+ "reason": "`Rep.mkIso` of a hand-built `Representation.Equiv` (coindFixedEquiv): not a wrapper worth tagging, the value lemma is the API consumers need",
+ "task": "port-profinitecohomology-l07-3",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.resForgottenCochainMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "seam removed from resForgottenCochainMap_naturality",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.ContinuousChangeCompat (1 hidden `ours` on this definition before, 0 after); full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: `(forgetCochainComplex k).map` of the single upstream `ContinuousCohomology.cochainsMap (contSubtype H) (continuousCoeffRes B H)`.",
+ "task": "port-profinitecohomology-l07-1",
+ "date": "2026-10-03"
+}

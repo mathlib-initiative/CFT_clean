@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.qSESModule",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (transparent wrapper: `ShortComplex.mk (ofHom (Algebra.linearMap ℤ ℚ)) (ofHom mkQ) _`: ShortComplex.mk of known maps)",
+   "outcome": "proofs in CFT.TateNakayama.Duality that read its components by defeq pass at .implicit; full build green",
+   "evidence": "seamcheck CFT.TateNakayama.Duality (.lake/seams4.json): no hidden `ours` row names it"
+  }
+ ],
+ "reason": "transparent wrapper: `ShortComplex.mk (ofHom (Algebra.linearMap ℤ ℚ)) (ofHom mkQ) _`: ShortComplex.mk of known maps",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

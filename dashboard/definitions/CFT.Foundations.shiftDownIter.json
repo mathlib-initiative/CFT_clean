@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.shiftDownIter",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "(1) what-if `scripts/seamprobe.py CFT.TateNakayama.Duality dualityShiftDomIso_hom_eq_tateδ_dualSC dualityShiftDomIsoUp_hom_eq_tateδ_dualSC --assume CFT.Foundations.shiftDownIter` (the test that justified tagging `shiftUpIter`); (2) API lemmas `tateShiftUpStepIso'_inv` / `tateShiftDownStepIso'_hom` to strip the other unfoldings",
+   "outcome": "(1) both still FAIL: `SEAMCHECK …dualityShiftDomIsoUp_hom_eq_tateδ_dualSC thm FAIL [CFT.Foundations.shiftDownIter, ShortComplex.isoMk, CategoryTheory.ihom] … ARG M.inv : (tateCohomologyFunctor (i + 1)).obj ((shiftUpIter A 1).ihom.obj QZMod) ⟶ …` — tagging does not help (structural recursion at the literal 1 does not reduce at .implicit); (2) removed the other CFT unfoldings, leaving shiftDownIter alone",
+   "evidence": "seamprobe output quoted above; .lake/seams4.json"
+  }
+ ],
+ "reason": "the two theorems compose isos whose objects are spelled `shiftDownIter X 1` (from `shiftUpIter_ihom_iso … 1` / `shiftDownIter_ihom_iso … 1` used in the bodies of `dualityShiftDomIso(Up)` and `dualShiftBridgeIso(Up)`) with connecting maps spelled `shiftDown X`; the identification sits in implicit object arguments, out of reach of `shiftDownIter_succ`. Removing it needs a restructure outside this chunk: a p = 1 iso stated with `shiftDown`/`shiftUp` in DimensionShift, used in the bodies of dualityShiftDomIso(Up) and dualShiftBridgeIso(Up)",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

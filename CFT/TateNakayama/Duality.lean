@@ -2965,6 +2965,7 @@ theorem dualityShiftPlainIso_inv (A : Rep ℤ G) (i : ℤ) :
             congr 1; ring) :=
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Dual-factor δ / shift-iso compatibility** (`tn:duality-QZ`, "General i").
 The dual-side coupled-shift isomorphism `dualityShiftDomIso A i` is, up to the
 degree bookkeeping `i = (i-1)+1`, the *inverse* of the dual-factor Tate connecting
@@ -3684,6 +3685,7 @@ theorem tn_duality_QZ (A : Rep ℤ G) (i : ℤ) : IsIso (dualityAdjointQZ A i) :
       rw [Int.toNat_of_nonneg (by linarith)]; ring
     rw [hi]; exact hneg (-i).toNat A
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Dual-factor δ / shift-iso compatibility, UP direction** (`tn:duality-QZ`,
 "General i"). Mirror of `dualityShiftDomIso_hom_eq_tateδ_dualSC` for the up-shift
 step. The dual-side coupled-shift isomorphism `dualityShiftDomIsoUp A i` is

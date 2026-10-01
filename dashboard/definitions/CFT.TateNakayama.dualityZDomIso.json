@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.dualityZDomIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`dualityZDomIso_hom` (`:= rfl`, hom = inv of the homSES connecting map); dualityPairingZ_shift_step_aux uses it",
+   "outcome": "seam on this definition removed",
+   "evidence": "seamcheck CFT.TateNakayama.ClassModule/Duality (.lake/seams3.json before, .lake/seams4.json after): dualityPairingZ_shift_step_aux needs_ours [dualityZDomIso, dualityZPlainIso] → none"
+  }
+ ],
+ "reason": "`(asIso δ).symm`; hom is the interface",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

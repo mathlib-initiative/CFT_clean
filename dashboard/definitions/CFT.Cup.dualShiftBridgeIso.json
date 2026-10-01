@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.dualShiftBridgeIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (transparent wrapper: `ShortComplex.isoMk (Iso.refl _) (ihomIndLeftIso …) (shiftUpIter_ihom_iso … 1).symm _`: isoMk of known isos)",
+   "outcome": "proofs in CFT.TateNakayama.Duality that read its components by defeq pass at .implicit; full build green",
+   "evidence": "seamcheck CFT.TateNakayama.Duality (.lake/seams4.json): no hidden `ours` row names it"
+  }
+ ],
+ "reason": "transparent wrapper: `ShortComplex.isoMk (Iso.refl _) (ihomIndLeftIso …) (shiftUpIter_ihom_iso … 1).symm _`: isoMk of known isos",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

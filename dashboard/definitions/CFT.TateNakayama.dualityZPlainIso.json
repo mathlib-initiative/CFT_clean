@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.dualityZPlainIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`dualityZPlainIso_hom` (`:= rfl`, hom = degree eqToHom); dualityPairingZ_shift_step_aux uses it",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.TateNakayama.ClassModule/Duality (.lake/seams3.json before, .lake/seams4.json after): as dualityZDomIso"
+  }
+ ],
+ "reason": "`eqToIso` relabel; hom is the interface",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

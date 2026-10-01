@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tateShiftUpStepIso'",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`tateShiftUpStepIso'_inv` (CFT/Foundations/DimensionShift.lean, `:= rfl`): inverse = connecting map ≫ degree eqToHom; dualityShiftDomIso_hom_eq_tateδ_dualSC's `hcore` now composes with it (the term previously needed the inverse to unfold by defeq)",
+   "outcome": "dependence on tateShiftUpStepIso' removed (residual seam of the theorem needs only shiftDownIter, see that verdict)",
+   "evidence": "seamcheck before: needs [.., tateShiftUpStepIso']; seamprobe after: needs [Eq.mpr, eqToHom, shiftDownIter, isoMk, ihom]"
+  }
+ ],
+ "reason": "tactic-built iso (`eqToIso ≫ asIso δ⁻¹` with instance plumbing); its hom/inv are the interface",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

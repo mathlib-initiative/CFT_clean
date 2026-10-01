@@ -238,7 +238,7 @@ end UniversalNormsInstantiation
 section GenericTermTopology
 
 variable {A : Rep k G} (hlc : IsLevelCompact A)
-  (U : OpenNormalSubgroup G) [Finite (G ⧸ U.toSubgroup)]
+  (U : OpenNormalSubgroup G)
   (W : Submodule k (Rep.quotientToInvariants A U.toSubgroup))
   (hW : ∀ g, W ≤ W.comap ((Rep.quotientToInvariants A U.toSubgroup).ρ g))
 
@@ -247,95 +247,60 @@ private abbrev coeffFiltMod :=
 
 /-- **Product/`Finsupp` topology on the terms of
 `tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)`**
-(coefficient-level analogue of `wholeLayerTermTopology`). Every term is a finite
+(coefficient-level analogue of `wholeTermTopology`). Every term is a finite
 index set of copies of the compact coefficient module `↥W` (topology
 `coeffFiltCoeffTopology`):
 * nonnegative degree `(m : ℕ)`: `(tateComplex M).X (m : ℤ)` is defeq to
   `((Fin m → G ⧸ U) → ↥W)`, a genuine `Pi`, with the product topology;
 * strictly negative degree `.negSucc m`: `(tateComplex M).X (Int.negSucc m)` is
   defeq to `((Fin m → G ⧸ U) →₀ ↥W)`, whose topology we transport through
-  `Finsupp.addEquivFunOnFinite` from the product topology. -/
+  `Finsupp.addEquivFunOnFinite` from the product topology.
+
+Instance of the generic `tateComplex.termTopology`. -/
 -- blueprint.tex cf:flexibility (product topology on coefficient-filtration Tate terms)
 @[reducible] noncomputable def coeffFiltTermTopology :
     ∀ j : ℤ, TopologicalSpace
-      ((tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)).X j)
-  | (m : ℕ) =>
-      @Pi.topologicalSpace (Fin m → (G ⧸ U.toSubgroup))
-        (fun _ => coeffFiltMod U W hW) (fun _ => coeffFiltCoeffTopology hlc U W hW)
-  | .negSucc m =>
-      TopologicalSpace.induced
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ coeffFiltMod U W hW) ≃+
-            ((Fin m → (G ⧸ U.toSubgroup)) → coeffFiltMod U W hW))
-        (@Pi.topologicalSpace (Fin m → (G ⧸ U.toSubgroup))
-          (fun _ => coeffFiltMod U W hW) (fun _ => coeffFiltCoeffTopology hlc U W hW))
+      ((tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)).X j) :=
+  tateComplex.termTopology _ (coeffFiltCoeffTopology hlc U W hW)
 
 /-- Each coefficient-filtration Tate term is compact for `coeffFiltTermTopology`,
 given closedness `hWcl` of `W` in `A^U`. Mirrors
-`wholeLayerTermTopology_compactSpace`. -/
+`wholeTermTopology_compactSpace`. -/
 -- blueprint.tex cf:flexibility (coefficient-filtration Tate terms compact)
 theorem coeffFiltTermTopology_compactSpace
     (hWcl : @IsClosed _ (hlc.topology U.toOpenSubgroup) (SetLike.coe W)) (j : ℤ) :
-    @CompactSpace _ (coeffFiltTermTopology hlc U W hW j) := by
-  let : TopologicalSpace (coeffFiltMod U W hW) := coeffFiltCoeffTopology hlc U W hW
-  let : CompactSpace (coeffFiltMod U W hW) :=
-    coeffFiltCoeffTopology_compactSpace hlc U W hW hWcl
-  match j with
-  | (m : ℕ) => exact Pi.compactSpace
-  | .negSucc m =>
-      let : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ coeffFiltMod U W hW) :=
-        coeffFiltTermTopology hlc U W hW (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.compactSpace
+    @CompactSpace _ (coeffFiltTermTopology hlc U W hW j) :=
+  tateComplex.termTopology_compactSpace _ _
+    (coeffFiltCoeffTopology_compactSpace hlc U W hW hWcl) j
 
 /-- Each coefficient-filtration Tate term is Hausdorff for `coeffFiltTermTopology`.
-Mirrors `wholeLayerTermTopology_t2Space`. -/
+Mirrors `wholeTermTopology_t2Space`. -/
 -- blueprint.tex cf:flexibility (coefficient-filtration Tate terms Hausdorff)
 theorem coeffFiltTermTopology_t2Space (j : ℤ) :
-    @T2Space _ (coeffFiltTermTopology hlc U W hW j) := by
-  let : TopologicalSpace (coeffFiltMod U W hW) := coeffFiltCoeffTopology hlc U W hW
-  let : T2Space (coeffFiltMod U W hW) := coeffFiltCoeffTopology_t2Space hlc U W hW
-  match j with
-  | (m : ℕ) => exact Pi.t2Space
-  | .negSucc m =>
-      let : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ coeffFiltMod U W hW) :=
-        coeffFiltTermTopology hlc U W hW (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.t2Space
+    @T2Space _ (coeffFiltTermTopology hlc U W hW j) :=
+  tateComplex.termTopology_t2Space _ _ (coeffFiltCoeffTopology_t2Space hlc U W hW) j
 
 /-- Each coefficient-filtration Tate term is a topological additive group for
-`coeffFiltTermTopology`. Mirrors `wholeLayerTermTopology_isTopologicalAddGroup`. -/
+`coeffFiltTermTopology`. Mirrors `wholeTermTopology_isTopologicalAddGroup`. -/
 -- blueprint.tex cf:flexibility (coefficient-filtration Tate terms topological add group)
 theorem coeffFiltTermTopology_isTopologicalAddGroup (j : ℤ) :
-    @IsTopologicalAddGroup _ (coeffFiltTermTopology hlc U W hW j) _ := by
-  let : TopologicalSpace (coeffFiltMod U W hW) := coeffFiltCoeffTopology hlc U W hW
-  let : IsTopologicalAddGroup (coeffFiltMod U W hW) :=
-    coeffFiltCoeffTopology_isTopologicalAddGroup hlc U W hW
-  match j with
-  | (m : ℕ) => exact Pi.isTopologicalAddGroup
-  | .negSucc m =>
-      let : TopologicalSpace
-          ((tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)).X
-            (Int.negSucc m)) :=
-        coeffFiltTermTopology hlc U W hW (Int.negSucc m)
-      exact Topology.IsInducing.isTopologicalAddGroup
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ coeffFiltMod U W hW) ≃+
-            ((Fin m → (G ⧸ U.toSubgroup)) → coeffFiltMod U W hW)) ⟨rfl⟩
+    @IsTopologicalAddGroup _ (coeffFiltTermTopology hlc U W hW j) _ :=
+  tateComplex.termTopology_isTopologicalAddGroup _ _
+    (coeffFiltCoeffTopology_isTopologicalAddGroup hlc U W hW) j
 
 end GenericTermTopology
 
 section GenericDifferentialContinuity
 
 variable {A : Rep k G} (hlc : IsLevelCompact A)
-  (U : OpenNormalSubgroup G) [Finite (G ⧸ U.toSubgroup)]
+  (U : OpenNormalSubgroup G)
   (W : Submodule k (Rep.quotientToInvariants A U.toSubgroup))
   (hW : ∀ g, W ≤ W.comap ((Rep.quotientToInvariants A U.toSubgroup).ρ g))
 
 private abbrev coeffFiltCM :=
     ↥(Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)
 
-omit [IsTopologicalGroup G] [CompactSpace G] [Finite (G ⧸ U.toSubgroup)] in
+omit [IsTopologicalGroup G] [CompactSpace G] in
 /-- **Continuity of the coefficient-level `G/U`-action** on a closed
 `G/U`-invariant coefficient submodule `W ⊆ A^U` (coefficient-level analogue of
 `flexCoeffTopology_continuous_rho` and `wholeLayerCoeffTopology_continuous_rho`).
@@ -362,240 +327,65 @@ theorem coeffFiltCoeffTopology_continuous_rho (h : G ⧸ U.toSubgroup) :
         → ↥(Rep.quotientToInvariants A U.toSubgroup)) tAmb)
   exact hcont.congr (fun _ => rfl)
 
-omit [IsTopologicalGroup G] [CompactSpace G] [Finite (G ⧸ U.toSubgroup)] in
+omit [IsTopologicalGroup G] [CompactSpace G] in
 /-- Bridge: the module `(-1 : k) ^ n`-scaling agrees with the additive-group
 `(-1 : ℤ) ^ n`-`zsmul`, so continuity can be taken from `continuous_zsmul`. -/
 private theorem coeffFilt_neg_one_pow_smul_eq_zsmul (n : ℕ)
     (y : ↥(Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)) :
-    ((-1 : k) ^ n) • y = ((-1 : ℤ) ^ n) • y := by
-  rw [← Int.cast_smul_eq_zsmul k ((-1 : ℤ) ^ n) y]
-  push_cast
-  rfl
+    ((-1 : k) ^ n) • y = ((-1 : ℤ) ^ n) • y :=
+  tateComplex.neg_one_pow_smul_eq_zsmul _ n y
 
 /-- **Continuity of the nonnegative-degree coefficient-filtration Tate
 differential** (cochain coboundary), mirroring
-`wholeLayerTermTopology_continuous_cochain_d`. -/
+`wholeTermTopology_continuous_cochain_d`. -/
 -- blueprint.tex cf:flexibility (coefficient Tate differentials continuous)
 theorem coeffFiltTermTopology_continuous_cochain_d (n : ℕ) :
     @Continuous _ _ (coeffFiltTermTopology hlc U W hW (n : ℤ))
       (coeffFiltTermTopology hlc U W hW ((n : ℤ) + 1))
       ⇑((tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)).d
-        (n : ℤ) ((n : ℤ) + 1)).hom := by
-  let : TopologicalSpace (coeffFiltCM U W hW) := coeffFiltCoeffTopology hlc U W hW
-  let : IsTopologicalAddGroup (coeffFiltCM U W hW) :=
-    coeffFiltCoeffTopology_isTopologicalAddGroup hlc U W hW
-  rw [tateComplex_d_ofNat, groupCohomology.inhomogeneousCochains.d_def]
-  change @Continuous ((Fin n → (G ⧸ U.toSubgroup)) → coeffFiltCM U W hW)
-      ((Fin (n + 1) → (G ⧸ U.toSubgroup)) → coeffFiltCM U W hW)
-      Pi.topologicalSpace Pi.topologicalSpace
-      ⇑(inhomogeneousCochains.d (Rep.subrepresentation
-        (Rep.quotientToInvariants A U.toSubgroup) W hW) n).hom
-  refine continuous_pi (fun g => ?_)
-  simp only [_root_.inhomogeneousCochains.d_hom_apply]
-  refine Continuous.add ?_ (continuous_finsetSum _ (fun j _ => ?_))
-  · exact (coeffFiltCoeffTopology_continuous_rho hlc U W hW (g 0)).comp (continuous_apply _)
-  · have hev : Continuous (fun a : (Fin n → (G ⧸ U.toSubgroup)) → coeffFiltCM U W hW =>
-        a (Fin.contractNth j (· * ·) g)) := continuous_apply _
-    have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp hev
-    convert hz using 2 with a
-    simp only [Function.comp_apply]
-    exact coeffFilt_neg_one_pow_smul_eq_zsmul U W hW _ (a (Fin.contractNth j (· * ·) g))
+        (n : ℤ) ((n : ℤ) + 1)).hom :=
+  tateComplex.termTopology_continuous_cochain_d
+    (coeffFiltCoeffTopology_isTopologicalAddGroup hlc U W hW)
+    (coeffFiltCoeffTopology_continuous_rho hlc U W hW) n
 
--- Proof length (78 lines; PORT_STANDARD rule 7). Necessary here: the differential is read
--- coordinatewise on the concrete `Finsupp` chain model (`d_single`), each summand being a
--- continuous action term or a `(-1)^j`-zsmul. General lemma: this is the coefficient twin of
--- `wholeLayerTermTopology_continuous_chain_d` (WholeLayerCompact); the shared statement
--- "the inhomogeneous chain differential of a finite-group representation with continuous
--- action is continuous for the product topology" would serve both, but extracting it rewrites
--- the landed twin too, so it is left for a cleanup of both modules. Not circular: it uses only
--- the action continuity `coeffFiltCoeffTopology_continuous_rho`.
--- BUMP: A.1 — the `Finsupp` chains carrier vs `(tateComplex …).X (-(m+2))` seam in the
--- coordinate-continuity `simp` needs the pre-v4.35 defeq check on implicit-argument types.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the strictly-negative-degree coefficient-filtration Tate
 differential** (chain boundary), mirroring
-`wholeLayerTermTopology_continuous_chain_d`. -/
+`wholeTermTopology_continuous_chain_d`. -/
 -- blueprint.tex cf:flexibility (coefficient Tate differentials continuous)
 theorem coeffFiltTermTopology_continuous_chain_d (m : ℕ) :
     @Continuous _ _ (coeffFiltTermTopology hlc U W hW (-(m + 2 : ℤ)))
       (coeffFiltTermTopology hlc U W hW (-(m + 1 : ℤ)))
       ⇑((tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)).d
-        (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom := by
-  classical
-  let τM : TopologicalSpace (coeffFiltCM U W hW) := coeffFiltCoeffTopology hlc U W hW
-  have : IsTopologicalAddGroup (coeffFiltCM U W hW) :=
-    coeffFiltCoeffTopology_isTopologicalAddGroup hlc U W hW
-  let tDomX : TopologicalSpace
-      ((tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)).X
-        (-(m + 2 : ℤ))) :=
-    coeffFiltTermTopology hlc U W hW (-(m + 2 : ℤ))
-  let tCodX : TopologicalSpace
-      ((tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)).X
-        (-(m + 1 : ℤ))) :=
-    coeffFiltTermTopology hlc U W hW (-(m + 1 : ℤ))
-  let tDom : TopologicalSpace
-      ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ coeffFiltCM U W hW) :=
-    coeffFiltTermTopology hlc U W hW (-(m + 2 : ℤ))
-  let tCod : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ coeffFiltCM U W hW) :=
-    coeffFiltTermTopology hlc U W hW (-(m + 1 : ℤ))
-  have hdhom :
-      ⇑((tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)).d
-          (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom
-        = ⇑(groupHomology.inhomogeneousChains.d
-            (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW) m).hom := by
-    rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
-    rfl
-  set eD : ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ coeffFiltCM U W hW) ≃+
-      ((Fin (m + 1) → (G ⧸ U.toSubgroup)) → coeffFiltCM U W hW) :=
-    Finsupp.addEquivFunOnFinite with hEDdef
-  set eC : ((Fin m → (G ⧸ U.toSubgroup)) →₀ coeffFiltCM U W hW) ≃+
-      ((Fin m → (G ⧸ U.toSubgroup)) → coeffFiltCM U W hW) :=
-    Finsupp.addEquivFunOnFinite with hECdef
-  have hDomEq : coeffFiltTermTopology hlc U W hW (-(m + 2 : ℤ))
-      = TopologicalSpace.induced eD Pi.topologicalSpace := rfl
-  have hCodEq : coeffFiltTermTopology hlc U W hW (-(m + 1 : ℤ))
-      = TopologicalSpace.induced eC Pi.topologicalSpace := rfl
-  refine Continuous.congr ?_ (fun x => (congrFun hdhom x).symm)
-  have hDomEval : ∀ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
-      @Continuous _ _ (coeffFiltTermTopology hlc U W hW (-(m + 2 : ℤ))) τM
-        (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ coeffFiltCM U W hW => x g) := by
-    intro g
-    have he : @Continuous _ _ (coeffFiltTermTopology hlc U W hW (-(m + 2 : ℤ)))
-        Pi.topologicalSpace (⇑eD) := by
-      rw [hDomEq]; exact continuous_induced_dom
-    exact (continuous_apply g).comp he
-  rw [hCodEq]
-  refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-  simp only [Function.comp_apply]
-  have hcoord : (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ coeffFiltCM U W hW =>
-        (eC ((groupHomology.inhomogeneousChains.d
-          (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW) m).hom x)) t)
-      = fun x => ∑ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
-          ((groupHomology.inhomogeneousChains.d
-            (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW) m).hom
-            (Finsupp.single g (x g))) t := by
-    funext x
-    change ((groupHomology.inhomogeneousChains.d
-      (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW) m).hom x) t = _
-    conv_lhs => rw [(Finsupp.univ_sum_single x).symm]
-    rw [map_sum, Finsupp.finsetSum_apply]
-  refine Continuous.congr ?_ (fun x => (congrFun hcoord x).symm)
-  refine continuous_finsetSum Finset.univ (fun g _ => ?_)
-  conv in ((groupHomology.inhomogeneousChains.d
-      (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW) m).hom _) =>
-    rw [groupHomology.inhomogeneousChains.d_single]
-  simp only [Finsupp.add_apply, Finsupp.single_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply]
-  refine Continuous.add ?_ ?_
-  · by_cases h : (fun i => g i.succ) = t
-    · simp only [ite_eq_left h]
-      exact (coeffFiltCoeffTopology_continuous_rho hlc U W hW (g 0)⁻¹).comp (hDomEval g)
-    · simp only [ite_eq_right h]; exact continuous_const
-  · refine continuous_finsetSum Finset.univ (fun j _ => ?_)
-    by_cases h : Fin.contractNth j (· * ·) g = t
-    · simp only [ite_eq_left h]
-      have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp (hDomEval g)
-      refine hz.congr
-        (fun (x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ coeffFiltCM U W hW) => ?_)
-      simp only [Function.comp_apply]
-      exact (coeffFilt_neg_one_pow_smul_eq_zsmul U W hW _ (x g)).symm
-    · simp only [ite_eq_right h, smul_zero]; exact continuous_const
+        (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom :=
+  tateComplex.termTopology_continuous_chain_d
+    (coeffFiltCoeffTopology_isTopologicalAddGroup hlc U W hW)
+    (coeffFiltCoeffTopology_continuous_rho hlc U W hW) m
 
--- Proof length (52 lines; PORT_STANDARD rule 7). Necessary: continuity of the `G/U`-norm
--- (a finite sum of continuous actions) plus its transport through the one-point `Finsupp` model
--- of degree `-1`. General lemma: same twin situation as `coeffFiltTermTopology_continuous_chain_d`
--- (whole-layer twin `wholeLayerTermTopology_continuous_tateNorm`). Not circular.
 /-- **Continuity of the norm-seam coefficient-filtration Tate differential**
-`d (-1) 0`, the Tate norm, mirroring `wholeLayerTermTopology_continuous_tateNorm`. -/
+`d (-1) 0`, the Tate norm, mirroring `wholeTermTopology_continuous_tateNorm`. -/
 -- blueprint.tex cf:flexibility (coefficient Tate norm continuous)
 theorem coeffFiltTermTopology_continuous_tateNorm :
     @Continuous _ _ (coeffFiltTermTopology hlc U W hW (-1))
       (coeffFiltTermTopology hlc U W hW 0)
       ⇑((tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)).d
-        (-1) 0).hom := by
-  let : TopologicalSpace (coeffFiltCM U W hW) := coeffFiltCoeffTopology hlc U W hW
-  let : IsTopologicalAddGroup (coeffFiltCM U W hW) :=
-    coeffFiltCoeffTopology_isTopologicalAddGroup hlc U W hW
-  have hnorm : @Continuous _ _ (coeffFiltCoeffTopology hlc U W hW)
-      (coeffFiltCoeffTopology hlc U W hW)
-      ⇑((Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW).ρ.norm) := by
-    have hval : ⇑((Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW).ρ.norm)
-        = fun x => ∑ h : G ⧸ U.toSubgroup,
-          (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW).ρ h x := by
-      funext x
-      change (∑ g : G ⧸ U.toSubgroup,
-        (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW).ρ g) x = _
-      rw [LinearMap.sum_apply]
-    rw [hval]
-    exact continuous_finsetSum Finset.univ
-      (fun h _ => coeffFiltCoeffTopology_continuous_rho hlc U W hW h)
-  let tD : TopologicalSpace ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ coeffFiltCM U W hW) :=
-    coeffFiltTermTopology hlc U W hW (-1)
-  rw [tateComplex_d_neg_one]
-  change Continuous ⇑((Rep.subrepresentation
-    (Rep.quotientToInvariants A U.toSubgroup) W hW).tateNorm.hom)
-  set e := (Finsupp.addEquivFunOnFinite :
-      ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ coeffFiltCM U W hW) ≃+
-        ((Fin 0 → (G ⧸ U.toSubgroup)) → coeffFiltCM U W hW)) with he
-  have hval : ∀ f : (Fin 0 → (G ⧸ U.toSubgroup)) →₀ coeffFiltCM U W hW,
-      ⇑((Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW).tateNorm.hom) f
-        = fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
-        (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW).ρ.norm
-          (f default) := by
-    intro f
-    rw [Rep.tateNorm_eq]
-    funext y
-    simp only [ModuleCat.hom_ofHom, Finsupp.lsum_apply]
-    rw [Finsupp.sum_fintype _ _ (fun _ => map_zero _), Fintype.sum_unique, LinearMap.pi_apply]
-    exact congrArg _ (congrArg _ (Subsingleton.elim _ _))
-  have hψ : Continuous
-      (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → coeffFiltCM U W hW =>
-        fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
-          (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW).ρ.norm
-            (F' default)) := by
-    apply continuous_pi
-    intro _
-    exact hnorm.comp (continuous_apply default)
-  refine (hψ.comp continuous_induced_dom).congr (fun f => ?_)
-  change (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → coeffFiltCM U W hW =>
-      fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
-        (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW).ρ.norm
-          (F' default)) (⇑e f)
-    = ⇑((Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW).tateNorm.hom) f
-  rw [hval]
-  funext _
-  rfl
+        (-1) 0).hom :=
+  tateComplex.termTopology_continuous_tateNorm
+    (coeffFiltCoeffTopology_isTopologicalAddGroup hlc U W hW)
+    (coeffFiltCoeffTopology_continuous_rho hlc U W hW)
 
 /-- **Continuity of every coefficient-filtration Tate-complex differential.** For
 all `i j : ℤ`, the differential
 `(tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) W hW)).d i j` is
-continuous for the `coeffFiltTermTopology` term topologies. Dispatches on the
-successor relation to `coeffFiltTermTopology_continuous_cochain_d`,
-`coeffFiltTermTopology_continuous_chain_d`, and
-`coeffFiltTermTopology_continuous_tateNorm`; off-relation differentials vanish. -/
+continuous for the `coeffFiltTermTopology` term topologies (instance of
+`tateComplex.termTopology_continuous_d`). -/
 -- blueprint.tex cf:flexibility (coefficient Tate differentials continuous)
 theorem coeffFiltTermTopology_continuous_d (i j : ℤ) :
     @Continuous _ _ (coeffFiltTermTopology hlc U W hW i) (coeffFiltTermTopology hlc U W hW j)
       ⇑((tateComplex (Rep.subrepresentation
-        (Rep.quotientToInvariants A U.toSubgroup) W hW)).d i j).hom := by
-  by_cases hij : (ComplexShape.up ℤ).Rel i j
-  · rw [ComplexShape.up_Rel] at hij
-    subst hij
-    match i with
-    | (n : ℕ) =>
-        exact coeffFiltTermTopology_continuous_cochain_d hlc U W hW n
-    | Int.negSucc n =>
-        match n with
-        | 0 =>
-            rw [show (Int.negSucc 0) = (-1 : ℤ) from rfl,
-              show ((-1 : ℤ) + 1) = 0 from by ring]
-            exact coeffFiltTermTopology_continuous_tateNorm hlc U W hW
-        | Nat.succ m =>
-            rw [show (Int.negSucc (m + 1)) = (-(m + 2 : ℤ)) from rfl,
-              show (-(m + 2 : ℤ) + 1) = (-(m + 1 : ℤ)) from by ring]
-            exact coeffFiltTermTopology_continuous_chain_d hlc U W hW m
-  · rw [HomologicalComplex.shape _ i j hij, ModuleCat.hom_zero]
-    exact @continuous_const _ _ (coeffFiltTermTopology hlc U W hW i)
-      (coeffFiltTermTopology hlc U W hW j) 0
+        (Rep.quotientToInvariants A U.toSubgroup) W hW)).d i j).hom :=
+  tateComplex.termTopology_continuous_d
+    (coeffFiltCoeffTopology_isTopologicalAddGroup hlc U W hW)
+    (coeffFiltCoeffTopology_continuous_rho hlc U W hW) i j
 
 end GenericDifferentialContinuity
 

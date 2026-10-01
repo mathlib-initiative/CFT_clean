@@ -702,6 +702,12 @@ the closed embedding `A^{π⁻¹⊤} ↪ A^V`. -/
 theorem continuous_wholeLayerZeroLift (hlc : IsLevelCompact A) :
     @Continuous _ _ (wholeCyclesTopology hlc V 0)
       (invariantsTopology (interLevelCompact A V hlc)) (wholeLayerZeroLift A V) := by
+  -- Length (~55 lines): necessary as written — the topologies are local `let`s on
+  -- non-instance carriers, so each continuity step is stated with `@Continuous`. Two
+  -- general pieces could later be shared (`sigmaMap 1` as a closed embedding between
+  -- layers, evaluation at `default` on degree-`0` whole-layer cycles); each has a single
+  -- consumer in the tree today, so they stay inline. The strategy (peel two induced
+  -- topologies, then reduce through the embedding) is direct, not circular.
   -- Continuity of ψ = wholeLayerZeroLift : wholeCyclesTopology → invariantsTopology.
   -- Conjugation hypothesis for the layer inclusion `A^{π⁻¹⊤} → A^V` (σ = 1).
   have hincl_cond : ∀ v : G, v ∈ V.toOpenSubgroup →
@@ -773,6 +779,12 @@ theorem tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk
         ((wholeLayerHomologyEquiv A V 0).symm (Submodule.Quotient.mk z))
       = (normSubmodule (Rep.quotientToInvariants A V.toSubgroup)).mkQ
           (wholeLayerZeroLift A V z) := by
+  -- Length (~60 lines): extracted (with `continuous_wholeLayerZeroLift`) from the
+  -- 125-line proof of `exists_continuous_wholeLayerZeroLift`; the `Z/B` step is the
+  -- separate lemma `moduleCatHomologyIso_hom_homologyMap_mkQ''`. What remains is the
+  -- morphism-level unfolding of `tateCohomologyZeroIso` through `isoSc'`; a construction
+  -- fix would be an `_hom` API lemma for `tateCohomologyZeroIso` in `LayerTateZeroIso`,
+  -- which would also remove the transparency marker. Strategy direct, not circular.
   -- Reduce the abstract homology equiv to the concrete `moduleCatHomologyIso.inv`.
   have hx : (wholeLayerHomologyEquiv A V 0).symm (Submodule.Quotient.mk z)
       = (ShortComplex.moduleCatHomologyIso (wholeLayerSc A V 0)).inv.hom
@@ -971,6 +983,12 @@ theorem interLayerInvariantsQuot_t2Space (hlc : IsLevelCompact A)
           (quotOfQuotONS V U).toSubgroup)).mkQ
         (invariantsTopology (interLevelCompact (Rep.quotientToInvariants A V.toSubgroup)
           (quotOfQuotONS V U) (interLevelCompact A V hlc)))) := by
+  -- Length (~75 lines): necessary — compact→T2 inversion of the coefficient identity,
+  -- then closedness of `normSubmodule B` as a preimage, then the closed-quotient T2
+  -- criterion, each on local non-instance topologies. The preimage identity `hpre` is
+  -- generic (`Submodule.map` along a linear equivalence is the preimage under its
+  -- inverse) and could be replaced by `Submodule.map_equiv_eq_comap_symm`; the rest is
+  -- this module's specific transport. Strategy direct, not circular.
   -- Abbreviations: `A'` the `G⧸V`-layer coefficient, `P = U/V`, `hlcB` the
   -- transferred level-compact structure on `B = (A')^P`.
   set A' : Rep k (G ⧸ V.toSubgroup) := Rep.quotientToInvariants A V.toSubgroup with hA'

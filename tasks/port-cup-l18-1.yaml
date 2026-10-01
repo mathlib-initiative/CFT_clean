@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l18-1
 title: "Port 1 Cup module(s), import level 18, slab 9: TateAssocSlotB"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l14-1, port-cup-l15-1, port-cup-l16-1, port-cup-l17-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,26 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 18).
+  2026-10-04 (port-cup-l18-1 worker): CFT/Cup/TateAssocSlotB.lean ported, full build green, GATE PASS.
+  - Retired names: qualified `CFT.Foundations.tateCohomology` / `CFT.Foundations.tateCohomologyFunctor`
+    -> Mathlib root `tateCohomology` / `tateCohomologyFunctor` (RETIREMENT_MAP §C4 rows).
+  - File-level `attribute [local instance] Fintype.ofFinite` -> named
+    `noncomputable local instance fintypeOfFiniteTateAssocSlotB` (same idiom as TateAssocSlotA; it is load-bearing:
+    removing it breaks every `tateCohomology` instance search).
+  - All four `erw` -> `rw`; the `erw [hbr]` needed `rw [← tateDegCast_eq_eqToHom _ (show … by ring), hbr]` because
+    `isTateCupAssoc_iff` unfolds the cast to `eqToHom`.
+  - Seam fixed by API lemma: `shiftDownMapIso_inv_eq_shiftDownMap` (rfl, replaces an inline `have hsd := rfl`);
+    verdicts dashboard/definitions/CFT.Foundations.shiftDownMapIso.json, CFT.Cup.shiftDownMap.json.
+  - Long proof: `isTateCupAssoc_shift_mid_down` (52 lines) -> extracted the `hbr` bridge as
+    `tateδ_associator_degCast_bridge_mid_down_seam` (generic q); now ~36 lines.
+  - Not judged by the gate: `tateShiftDownδ_tateCup_delta_left/right` are seamcheck DEFAULT-FAIL / not captured
+    (terminal `exact` of the legacy raw lemma after `simp only [tateShiftDownδ_eq, tateDegCast_eq_eqToHom]`); the
+    identical private copy in TateAssocShiftRight is in the same state.
+  Lessons:
+  - Next time, when an `erw [h]` fails as `rw` on a `tateDegCast`-shaped lemma, look for `eqToHom` in the goal
+    (`isTateCupAssoc_iff` unfolds casts): `rw [← tateDegCast_eq_eqToHom _ (show a = b by ring)]` — pass the proof
+    explicitly or `rw` leaves an `a = b` side goal.
+  - Next time, replace an inline `have h : f = g := rfl` bridging two CFT definitions with a named top-level `:= rfl`
+    lemma: the gate treats rfl-bodied theorems as API (rfl-api) and the consumer's seam disappears.
+  - Watch for: seamcheck rows with `captured: false` (DEFAULT-FAIL) are skipped by the gate's rule 2; they are not
+    proof of seam-freedom.

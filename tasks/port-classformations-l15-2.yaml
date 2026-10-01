@@ -82,3 +82,4 @@ notes: |
     statement's `x.2.2` and the lemma's proof agree by proof irrelevance and the seam disappears.
   - Next time, watch for `simp only [foo_coe] at h` with an rfl `_coe` lemma: simp applies it as dsimp, which leaves a defeq cast
     that seamcheck still charges to the definition; `rw [← foo_coe …]` removes the seam.
+  harvested: port-slab-07-finalize

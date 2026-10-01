@@ -113,3 +113,4 @@ notes: |
     honest upstream seam, annotate it.
   - Next time, test scoped options one-at-a-time with a scripted removal build (≈5 s per build for a 1300-line
     module here) and then all-removable-together; for defs, compare `hash ci.type`/`hash ci.value!` before/after.
+  harvested: port-slab-07-finalize

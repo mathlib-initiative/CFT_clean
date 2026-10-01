@@ -87,3 +87,4 @@ notes: |
     when the statement elaborated its `Fintype` instance from a different source; budget-wise, declare and cite the verdict.
   - next time, look for the same sub-proof (here the `sigmaMap A 1` closed embedding, 4+ copies) across siblings before
     writing the long-proof comment: the extraction is cheap when the module both consumers import is already being touched.
+  harvested: port-slab-07-finalize

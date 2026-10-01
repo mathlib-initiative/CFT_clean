@@ -81,3 +81,4 @@ notes: |
     loop "parse warnings -> insert `omit … in` above the docstring -> rebuild" until clean.
   - next time, after a retirement rename that lengthens a name (`fixedRep` -> `Rep.quotientToInvariants`), wrap lines
     measuring codepoints (Python `len` on a UTF-8-decoded str), not bytes (`awk length` in the C locale over-reports).
+  harvested: port-slab-07-finalize

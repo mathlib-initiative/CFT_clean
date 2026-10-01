@@ -76,4 +76,4 @@ notes: |
     before spreading a deletion over many files; a one-line private wrapper keeps the name.
   - `git grep` on the lemma *statement shape*, not just its name, finds renamed twins
     (`flexModuleCatHomologyIso_hom_homologyMap_mkQ'` was a ninth copy under another name).
-
+  harvested: port-slab-07-finalize

@@ -89,4 +89,4 @@ notes: |
     check the few ugly splits by hand.
   - Next time, a `set x := … with hx` followed by `rw [hx]` under a subtype literal `⟨x, hmem⟩` fails the motive
     check; `simp only [hx, …]` goes through.
-
+  harvested: port-slab-07-finalize

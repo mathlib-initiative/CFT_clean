@@ -90,4 +90,4 @@ notes: |
   - Next time, replace `rintro _ ⟨x, rfl⟩` on a `LinearMap.range` wrapper by
     `obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hy` — the anonymous-constructor form unfolds
     `LinearMap.range`/`Submodule.copy` in the proof term.
-
+  harvested: port-slab-07-finalize

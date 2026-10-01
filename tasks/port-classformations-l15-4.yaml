@@ -71,4 +71,4 @@ notes: |
     the same file: `rw [foo_val] at h` after `congrArg Subtype.val` cleared the only `ours` seam here in one call.
   - Next time, harvest `letI`/`haveI` linter fixes mechanically from the build's `file:line:col` + `Try this` lines
     (replace only at the reported column); 32 sites in one pass, no breakage.
-
+  harvested: port-slab-07-finalize

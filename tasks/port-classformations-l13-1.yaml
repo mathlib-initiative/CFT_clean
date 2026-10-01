@@ -106,3 +106,4 @@ notes: |
     (one targeted `lake build` per removal).
   - Watch for `omit … in` cascades (TechDebt.md §12): six rounds here; `@[simp]` must stay below the `omit` line
     (an `omit` between attribute and `theorem` is a parse error).
+  harvested: port-slab-07-finalize

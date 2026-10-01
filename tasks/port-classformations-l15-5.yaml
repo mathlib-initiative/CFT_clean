@@ -88,4 +88,4 @@ notes: |
     retired identifier (`infTransEquiv`) inside the proof, not real cost; raise heartbeats once to reveal the error.
   - Next time, check `captured` in `.lake/seams.json`: the gate silently skips uncaptured FAIL rows (default re-check
     timeout), so a heavy proof can pass rule 2 unmeasured; extracting helpers did not make this one capturable.
-
+  harvested: port-slab-07-finalize

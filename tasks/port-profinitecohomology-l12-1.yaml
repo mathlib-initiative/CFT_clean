@@ -97,3 +97,4 @@ notes: |
     with the whole recorded set allowed and still failed, so any subset leaves the count unchanged. For such a row,
     tag the CFT wrappers, delete the marker, rebuild, and cite the build error; never label it `upstream` while the
     recorded needs_ours lists our definitions.
+  harvested: port-slab-07-finalize

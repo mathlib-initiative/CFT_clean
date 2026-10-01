@@ -88,4 +88,4 @@ notes: |
   - Next time, applying a `mem_*` Iff.rfl lemma to `(s j).2` for a section of `F ⋙ forget TopCat`
     can time out in unification; pass the lemma's implicit arguments explicitly
     (`(mem_interLayerFibreSet (hVU := hVU) (x := x) (V := top)).mp (s top).2`).
-
+  harvested: port-slab-07-finalize

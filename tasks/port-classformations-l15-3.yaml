@@ -86,3 +86,4 @@ notes: |
   - Watch for: `≪≫` of an iso between `tateComplex _` and one between `(tateComplexFunctor k H).obj _`
     (`tateComplexIsoOfCompatiblePair`) — every consumer that rewrites with `Iso.trans_inv` needs
     `respectTransparency.types false`; an upstream `tateComplexFunctor_obj` simp/reducible fix would free them.
+  harvested: port-slab-07-finalize

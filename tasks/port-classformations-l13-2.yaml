@@ -98,3 +98,4 @@ notes: |
   - Next time, test a BUMP-era marker on a data declaration by hashing `c.value?` with and without it
     (`lake env lean` on two copies + an `#eval` over `env.find?`): three dead markers in NormImageHomologyCompact
     went this way in two compiles.
+  harvested: port-slab-07-finalize

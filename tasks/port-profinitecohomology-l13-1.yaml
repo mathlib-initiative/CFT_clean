@@ -102,3 +102,4 @@ notes: |
     and a stray `-- … -/` line comment after a proof makes seamcheck attach the previous marker to the next theorem.
   - Extracting tactic-local `∀`-`have`s (elementwise `cyclesMap_i`/`cyclesMap_comp`) as private lemmas made `simp only`
     stop using them ("simp argument unused") — test the extraction before rewriting the proof around it.
+  harvested: port-slab-07-finalize

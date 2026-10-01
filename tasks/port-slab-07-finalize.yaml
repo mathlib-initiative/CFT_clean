@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-07-finalize
 title: 'Slab 7 finalize: verify the 59 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l12-1
@@ -59,3 +59,27 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.DegreeZeroFlexibilityLimit, ClassFormations.DegreeZeroFlexibilityResidualCompact, ClassFormations.FlexibilityAugSurj, ClassFormations.GeneralDegreeInclusionSquare, ClassFormations.GeneralDegreeNormImageFactor, ClassFormations.IhomDimShiftDeflationDelta, ClassFormations.LayerNormTransitionHomologyFunctoriality, ClassFormations.LayerUniversalNormsIntermediateSurj, ClassFormations.LevelCompactMap, ClassFormations.NegOneFibreSystem, ClassFormations.NegOneNormPreimageASubDescentSeam, ClassFormations.RelBaseVWholeGroup, ClassFormations.RestrictedDeflationZero, ClassFormations.TateLESBoundaryZeroSnakeMixed, ClassFormations.TateLESBoundaryZeroSnakePresentation, ClassFormations.TateLESBoundaryZeroSnakePresentationMiddle, ClassFormations.UNSurjective, ClassFormations.UNSurjectivityColumnLayerIso, ClassFormations.WholeLayerCompact, Cup.TateUniqueness, ProfiniteCohomology.ContinuousI
+
+  Session 1 (2026-10-01, worktree_000220, base 689c2cadc) — complete, no Lean change.
+  * Build green (4483 jobs), gate PASS, tracked sorries `[]`. PR-view checks over the 120 PR files (base a42a65732 =
+    merge-base main): rule 1 OK, 0 warnings (lake .trace logs), statements preserved (1 reshaped module, 8 statements).
+  * Seamcheck over the 59 (`--cache none --jobs 8 --timeout 5400`, 9 min): 513 theorems, 0 hb_timeout,
+    `hidden ours 0; declared ours 0` on port/cft and on the merge base. Report tasks/sources/slab-07-report.md; twin
+    dashboard/slabs/slab-07.json.
+  * Ledger check OK: 21 declared rows all annotated; 6 uncaptured rows judged by irreducible probes (report §4.1): the
+    CorLayerCoeffTransportRep `construction` row is over-stated (probe clean), its BaseChar twin honest (probe fails at the
+    erw); the two RestrictedNormSnakeDeflation DEFAULT-FAIL rows clean with their proof-term ours defs irreducible.
+  * Found, listed, not changed: one dead respectTransparency marker (restrictedNormSnakeδ_naturality_QLegTransport); a
+    latent clash of non-private `instFintypeOfFiniteLocal` local instances in six landed modules (report §7 item 11).
+  * TechDebt.md: §P7 and Part II §8, §13, §16, §20, §21 (net +76 lines). 30 tasks marked harvested.
+
+  Lessons:
+  - Next time, for a heartbeat `DEFAULT-FAIL` row whose (prefix) trace names no `ours` constant, list the semireducible
+    `ours` defs of the proof term (`ci.value!.getUsedConstants` + `getReducibilityStatus`, one `run_cmd`, ~3 s) and make
+    those irreducible in the probe; the trace alone cannot clear the row.
+  - Watch for `attribute [local irreducible]` inserted by a "walk up to the blank line" script: it landed inside a
+    docstring and the probe passed vacuously. Insert directly above the `/--` line and print `getReducibilityStatus`
+    after it to confirm the attribute bites.
+  - Watch for importing many landed modules in one scratch file (tag-presence check): two non-private local
+    `instFintypeOfFiniteLocal` instances collide; split the imports by part (three files, ~3 s each).
+  - `seam_report.py --mathlib dashboard/convention.json` fails (no `summary` key); pass /tmp/seams/check_mathlib_broad.json.

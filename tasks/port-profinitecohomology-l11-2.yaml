@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l11-2
 title: "Port 6 ProfiniteCohomology module(s), import level 11, slab 6: HomologyMackeySidesDelta, HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush, LayerTransportCokerCoeff, LayerTransportNaturalityOrdinary, Mi"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-4, port-profinitecohomology-l04-2, port-profinitecohomology-l05-1, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2, port-profinitecohomology-l07-2, port-profinitecohomology-l08-2, port-profinitecohomology-l10-1, port-profinitecohomology-l10-2, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -58,7 +58,8 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
-  2026-10-06 (worker, sessions 1-2): all six modules ported, full `lake build` green.
+  2026-10-06 (worker, sessions 1-2): all six modules ported, full `lake build` green, GATE PASS
+  (hidden ours 0, declared ours 2, 69 theorems in 10 modules).
   - HomologyMackeySidesDelta, ...CoeffAlignmentDegOneNaturalityPush: straight copies; their
     remaining FAILs need only Mathlib definitions (Rep.quotientTo{Inv,Coinv}ariantsFunctor,
     groupHomology.functor, Rep.barResolution, Representation.trivial) — convention, unannotated.

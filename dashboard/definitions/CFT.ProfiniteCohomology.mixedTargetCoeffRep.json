@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.mixedTargetCoeffRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in MixedTargetCocone (ported in this task)",
+   "outcome": "clears its unfolds in mixedLayerRes_comp_mixedTargetLeg, mixedTargetCoeffRes_res_heq",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.MixedTargetCocone: hidden_needs_ours 7 (.lake/seams_gate1.json, before the tags) -> 2 (.lake/seams_mtc2.json, after; the 2 residuals need only layerGroupEquiv / relInvariants / quotientProj and are declared + annotated); lake build green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom` of `Submodule.inclusion invariants_le_res`, the intertwining a `Prop` side goal (the shape of `domCoeffIncl`, tagged).",
+ "task": "port-profinitecohomology-l11-2",
+ "date": "2026-10-06"
+}

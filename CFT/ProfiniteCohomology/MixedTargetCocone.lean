@@ -106,8 +106,12 @@ It is the inverse of `layerContinuousMulEquiv H V` (which goes
 subgroup-congruence iso `layerImage H V ≃ₜ* (layerHom H V).range` from
 `layerImage_eq_layerHomRange`. Both `layerImage H V` and `(layerHom H V).range`
 carry the discrete topology (subtypes of the finite discrete `G ⧸ V`), so the
-congruence is automatically a homeomorphism. -/
+congruence is automatically a homeomorphism. 
+
+`@[implicit_reducible]`: a transparent wrapper — the `trans` of a `subgroupCongr` structure
+literal (continuity `Prop` fields) with the known `(layerContinuousMulEquiv H V).symm`. -/
 -- blueprint.tex foundations:res-sylow (`GₚV/V ≅ Gₚ/(Gₚ∩V)` topologically)
+@[implicit_reducible]
 noncomputable def layerImageQuotientContinuousMulEquiv :
     layerImage H V ≃ₜ* (↥H ⧸ (V : Subgroup G).subgroupOf H) := by
   haveI : DiscreteTopology (G ⧸ (V : Subgroup G)) :=
@@ -169,8 +173,12 @@ noncomputable def mixedTargetGroupEquiv :
 /-- The `Q`-equivariant coefficient inclusion `A^V ↪ (res A)^{Gₚ∩V}` as a
 `Rep`-morphism, with the layer group iso `mixedTargetGroupEquiv` oriented so it
 can feed `discreteModelResMap`. Underlying map is the fixed-submodule inclusion
-`Submodule.inclusion invariants_le_res`, the same as `transportCoeff`. -/
+`Submodule.inclusion invariants_le_res`, the same as `transportCoeff`. 
+
+`@[implicit_reducible]`: a transparent wrapper — `Rep.ofHom` of `Submodule.inclusion`, the
+intertwining a `Prop` side goal (the shape of `domCoeffIncl`). -/
 -- blueprint.tex foundations:res-sylow (coefficient inclusion A^V ↪ (res A)^{Gₚ∩V})
+@[implicit_reducible]
 noncomputable def mixedTargetCoeffRep :
     haveI : (V : Subgroup G).Normal := V.isNormal'
     haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
@@ -297,8 +305,12 @@ theorem layerImage_subtype_comp_symm
 for an arbitrary coefficient `C` over the layer image (`φ = mixedTargetGroupContEquiv Gₚ V`):
 identity underlying vectors, equivariance `φ⁻¹ (φ g) = g`.  Named so that the coefficient
 coherence below and `mixedTargetGroupTransport_hom` see the same morphism the transport
-consumes. -/
+consumes. 
+
+`@[implicit_reducible]`: a transparent wrapper — an `Iso` literal whose two maps are `ofHom` of
+`ContinuousLinearMap.id` (all other fields `Prop`). -/
 -- blueprint.tex foundations:res-sylow (factor (b) coefficient round-trip glue)
+@[implicit_reducible]
 noncomputable def mixedTargetTransportRoundTripIso
     (C : TopRep.{u} k (layerImage Gₚ.toSubgroup V)) :
     C ≅ res (contHom (mixedTargetGroupContEquiv Gₚ V) :
@@ -328,8 +340,12 @@ the inverse group iso `φ⁻¹`:
 This is a genuine isomorphism (not a `sorry`): it is `continuousCohomologyTransport`
 along `φ = layerImageQuotientContinuousMulEquiv`, fed the round-trip coefficient
 iso `C ≅ res φ (res φ⁻¹ C)` whose underlying map is the identity
-(equivariance is `φ⁻¹(φ g) = g`; `mixedTargetTransportRoundTripIso`). -/
+(equivariance is `φ⁻¹(φ g) = g`; `mixedTargetTransportRoundTripIso`). 
+
+`@[implicit_reducible]`: a transparent wrapper — one application of
+`continuousCohomologyTransport` to known data. -/
 -- blueprint.tex foundations:res-sylow (factor (b): group transport of Hⁿ_cont along GₚV/V ≅ Gₚ/G∩V)
+@[implicit_reducible]
 noncomputable def mixedTargetGroupTransport
     (C : TopRep.{u} k (layerImage Gₚ.toSubgroup V)) :
     continuousCohomology n C ≅
@@ -394,8 +410,12 @@ identity-on-vectors compatibility iso `C ≅ res φ (res φ⁻¹ C)` that
 (`φ = mixedTargetGroupContEquiv Gₚ V`): `mixedTargetTransportRoundTripIso` at `C`.
 Exposed as a named definition so that the coefficient-coherence lemma
 `mixedTargetCoeffRes_res_heq` can reference the same morphism the transport factor
-produces. -/
+produces. 
+
+`@[implicit_reducible]`: a transparent wrapper — an instance of
+`mixedTargetTransportRoundTripIso`. -/
 -- blueprint.tex foundations:res-sylow (factor (b) coefficient round-trip glue)
+@[implicit_reducible]
 noncomputable def mixedTargetTransportCoeffIso (A : Rep k G) (Gₚ : ClosedSubgroup G)
     (V : OpenNormalSubgroup G) :
     discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
@@ -507,7 +527,7 @@ theorem mixedTargetGroupContEquiv_comp_mixedLayerProj
   have e1 : (mixedTargetGroupContEquiv Gₚ U).toMulEquiv.toMonoidHom
         (mixedLayerProj A Gₚ h ⟨QuotientGroup.mk' (V : Subgroup G) g, hy⟩)
       = QuotientGroup.mk a :=
-    mixedTargetGroupContEquiv_apply Gₚ U a _ (by rw [mixedLayerProj_coe]; rfl)
+    mixedTargetGroupContEquiv_apply Gₚ U a _ (by rw [mixedLayerProj_coe]; exact quotientProj_mk h g)
   have e2 : (mixedTargetGroupContEquiv Gₚ V).toMulEquiv.toMonoidHom
         ⟨QuotientGroup.mk' (V : Subgroup G) g, hy⟩
       = QuotientGroup.mk a :=
@@ -590,6 +610,10 @@ noncomputable def mixedLayerInflationMapQ (n : ℕ) {V U : OpenNormalSubgroup G}
     (mixedCoeffInflQ A Gₚ h) n
 
 omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
+-- Declared seam: the coefficient `ext; rfl` and the group-hom argument types identify
+-- `mixedLayerProj` (built from `quotientProj`) with the Q-side quotient map through
+-- `layerGroupEquiv`; see dashboard/annotations.json.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Sq1: group-transport intertwining** (`foundations:res-sylow`). For open
 normal `V ≤ U`, the layer-image inflation transition `mixedLayerInflationMap`
 followed by the `V`-side group-transport iso `mixedTargetGroupTransport …V` agrees
@@ -703,9 +727,13 @@ mixed target legs `mixedTargetLeg`. Layer-image analogue of `finiteLayerCocone`
 (`FiniteLayerCocone.lean`): the transition `(mixedLayerTargetSystem A Gₚ n).map f`
 is `mixedLayerInflationMap A Gₚ n` and cocone compatibility is the front-half square
 `mixedLayerInflationMap_comp_mixedTargetFront` glued with
-`continuousInflationMap_comp_continuousInf`. -/
+`continuousInflationMap_comp_continuousInf`. 
+
+`@[implicit_reducible]`: a transparent wrapper — a `Cocone` literal: apex a known object, legs
+`mixedTargetLeg`, naturality a `Prop` field. -/
 -- blueprint.tex foundations:res-sylow (~lines 1278-1320): the cocone over the mixed
 -- target inflation system `mixedLayerTargetSystem` with apex Hⁿ_cont(Gₚ, A).
+@[implicit_reducible]
 noncomputable def mixedTargetCocone :
     Cocone (mixedLayerTargetSystem A Gₚ n) where
   pt := continuousCohomology n (discreteModel (Rep.res Gₚ.toSubgroup.subtype A))
@@ -870,6 +898,9 @@ theorem map_comp_map_comp_map_comp_map_congr {G₁ G₂ G₃ G₄ G₅ G₆ : Ty
   exact ContinuousCohomology.map_congr h hfg n
 
 omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
+-- Declared seam: the coefficient `ext; rfl` identifies the `relInvariants` carrier with the
+-- transported `A^V` through `layerGroupEquiv`; see dashboard/annotations.json.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Per-layer cocone-morphism square for the mixed (A^V) restriction**
 (`foundations:res-sylow`). For an open normal `V ⊴ G`, the mixed finite-layer
 leg `mixedLayerRes A Gₚ V n : Hⁿ_cont(G⧸V, A^V) ⟶ Hⁿ_cont(GₚV/V, A^V)` followed

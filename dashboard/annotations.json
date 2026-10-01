@@ -6372,6 +6372,24 @@
   "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
  },
+ "CFT.ProfiniteCohomology.MixedTargetCocone::backward.isDefEq.respectTransparency=false::mixedLayerInflationMap_comp_mixedTargetGroupTransport": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.layerGroupEquiv",
+   "CFT.quotientProj"
+  ],
+  "note": "Sq1 of the mixed target front square. After tagging the transport wrappers (mixedTargetGroupTransport, mixedTargetTransportRoundTripIso, layerImageQuotientContinuousMulEquiv, layerContinuousMulEquiv, continuousCohomologyTransport) the residual unfold is type-level: the `ContinuousCohomology.map` group-hom arguments of `mixedLayerInflationMap` (built from `quotientProj`) and of `mixedLayerInflationMapQ` (QuotientTopGroup.map) are matched through `layerGroupEquiv` (verdict api-lemma, port-profinitecohomology-l07-2) and `quotientProj` (verdict api-lemma, this task); the rfl API lemmas act on elements and cannot reach an argument type. Measured: .lake/seams_mtc2.json (seamcheck --cache auto).",
+  "task": "port-profinitecohomology-l11-2"
+ },
+ "CFT.ProfiniteCohomology.MixedTargetCocone::backward.isDefEq.respectTransparency=false::mixedLayerRes_comp_mixedTargetLeg": {
+  "cause": "construction",
+  "needs": [
+   "ContRepresentation.relInvariants",
+   "CFT.ProfiniteCohomology.layerGroupEquiv"
+  ],
+  "note": "Per-layer cocone-morphism square. After the transport-wrapper tags the residual unfold is in the type of the `mixedTargetCoeffIncl` argument: the `relInvariants` carrier (verdict api-lemma, port-slab-02-fix-3-1-1) is identified with the transported `A^V` through `layerGroupEquiv` (verdict api-lemma, port-profinitecohomology-l07-2). Both verdicts already exist and are cited, not re-spent. Measured: .lake/seams_mtc2.json.",
+  "task": "port-profinitecohomology-l11-2"
+ },
  "CFT.ProfiniteCohomology.NormSnakeInputHomNegOne::backward.isDefEq.respectTransparency=false::normSnakeInputHomL₀": {
   "cause": "upstream",
   "needs": [

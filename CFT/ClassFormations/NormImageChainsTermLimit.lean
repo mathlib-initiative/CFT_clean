@@ -189,6 +189,9 @@ Apex `(inhomogeneousChains (UN_U A)).X j`, leg at `V ≤ U` the `j`-th component
 the compatibility square `layerUniversalNormsToNormImage_comp_towerIncl`
 transported through `chainsMap_id_comp`. -/
 -- blueprint.tex cf:universal-norms-lc
+-- `@[implicit_reducible]`: a transparent wrapper — a `Cone` literal whose apex and legs are known
+-- terms (`(inhomogeneousChains _).X j`, `(chainsMap _ _).f j`); naturality is a Prop field.
+@[implicit_reducible]
 noncomputable def chainsTermCone (U : OpenNormalSubgroup G) (j : ℕ) :
     Limits.Cone (chainsTermDiagram (A := A) U j) where
   pt := (groupHomology.inhomogeneousChains (layerUniversalNormsRep A U)).X j

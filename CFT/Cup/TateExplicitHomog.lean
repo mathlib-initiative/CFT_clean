@@ -501,12 +501,14 @@ to `w (prismQ) - w (prismP)` (`prismDiag_telescope`).  Hence
 For `b := fun j => τ j.rev` this is `P_{τ,g}` of `cup-homog-comparison`:
 `P_0 = 1`, `P_{k+1} = b_0⋯b_k` for `k < N`, and `P_{N+1} = b_0⋯b_{N-1}·g`.
 -- blueprint.tex cup:homog-comparison (Lemma 2.2) -/
+@[implicit_reducible]
 def prismP {N : ℕ} (b : Fin N → G) (g : G) : Fin (N + 2) → G :=
   Fin.partialProd (Fin.append b ![g])
 
 /-- **Q-endpoint of the outer prism.**  `prismQ b g = append b ![1, g]`, i.e.
 the generator tuple `(b_0,…,b_{N-1}, 1, g)`.
 -- blueprint.tex cup:homog-comparison (Lemma 2.2) -/
+@[implicit_reducible]
 def prismQ {N : ℕ} (b : Fin N → G) (g : G) : Fin (N + 2) → G :=
   Fin.append b ![1, g]
 

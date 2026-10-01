@@ -5245,9 +5245,13 @@
  "CFT.Cup.DiagonalChain::maxRecDepth=8000::rhsTerm1_seam_reindexDiag_negEdge_single'": {
   "cause": "upstream",
   "needs": [
-   "Rep.ofMulActionDualIso"
+   "Module.Basis.toDualEquiv",
+   "MonoidAlgebra.tensorEquiv",
+   "Rep.ihom",
+   "Rep.mkIso",
+   "Rep.tensorHomEquiv"
   ],
-  "note": "Load-bearing elaboration depth (port-cup-l10-1 session 1: without it, 'maximum recursion depth has been reached'). seamcheck row not captured; its partial needs name `Rep.ofMulActionDualIso` (namespace `Rep`, defined in CFT.Foundations.DualStandardComplex; existing verdict api-lemma, dashboard/definitions/Rep.ofMulActionDualIso.json) plus Mathlib's `Rep.ihom`/`Multiset` internals. The same marker on `rhsTerm2_reindexDiag_negEdge_single'` passes seamcheck.",
+  "note": "Load-bearing elaboration depth (port-cup-l10-1 session 1: without it, 'maximum recursion depth has been reached'). seamcheck row not captured (its re-check hits the same recursion limit), and its unminimised whole-term trace lists `Rep.ofMulActionDualIso` (our definition, CFT.Foundations.DualStandardComplex). That definition is not load-bearing here: a probe copy of the module prefix with `attribute [local irreducible] Rep.ofMulActionDualIso in` in front of this lemma elaborates it without error (port-cup-l10-1-1 revision, `lake env lean -DmaxSynthPendingDepth=3 .lake/probe-ofMulActionDualIso-irreducible.lean`; the only error is in `cons_insertNth_pos`, cut off by the truncation), the same test as dashboard/definitions/Rep.ofMulActionDualIso.json (verdict api-lemma). The trace reaches it only by reducing the projection `Iso.inv (Rep.ofMulActionDualIso _)` inside the Mathlib self-duality / monoidal-closed composite, so `needs` lists the Mathlib constants of that composite. The same marker on `rhsTerm2_reindexDiag_negEdge_single'` passes seamcheck.",
   "task": "port-cup-l10-1-1",
   "date": "2026-10-01"
  },

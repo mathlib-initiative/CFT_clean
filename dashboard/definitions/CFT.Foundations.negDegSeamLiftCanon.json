@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.negDegSeamLiftCanon",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "Measure first: is the definition load-bearing in any row the gate judges?",
+   "outcome": "No. It is named only in 3 NOT-CAPTURED row(s) of the draft (`negDegSeamBoundaryDescent_rhs_collapse_PP{,_qgen,_base}` (plus 1 more naming it with `negSeamCanonSingle`); residual: `TensorProduct.tmul_smul`/`funext` congruence on `Rep.EquivariantValueFun` (own verdict)): the strict check fails there even with the whole recorded `.default` set (85-233 constants, this definition included) unfoldable, so the name is an over-approximation and the gate skips those rows. A what-if run assuming the definition `implicit_reducible` leaves all 3 row(s) failing and uncaptured.",
+   "evidence": ".lake/seams2.json (same draft after the tags/API lemmas of task port-cup-l22-1-1-1: hidden_needs_ours 65, captured hidden-ours rows 35, failing theorems 176 -> 171); what-if: .lake/seams-whatif.json: `seamcheck.py --upstream superset --assume CFT.Cup.tateCup,CFT.Foundations.IsCompleteResolutionCocycle,CFT.Cup.shiftUpPairingRight,CFT.Foundations.negDegSeamPullback,CFT.Foundations.negDegSeamDiff ... CFT.Cup.TateExplicit` -> failing theorems 171 -> 171; per-row: every row naming it in .lake/seams2.json is still present in .lake/seams-whatif.json with captured=false."
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `negDegSeamLiftCanon` (CFT/Foundations/TateConnectingReprNegGeneral.lean), built and measured",
+   "outcome": "no effect: with the tag in place the 4 rows that named it stayed failing and NOT-CAPTURED (only the name disappeared from their recorded sets), so the tag was reverted as not load-bearing (TechDebt.md §8: verify that a tag is load-bearing)",
+   "evidence": ".lake/seams2.json was measured with the tag: the `negDegSeamBoundaryDescent_rhs_collapse_PP*` and `negDegSeamPullbackCanon_zero_norm_sum` rows are present there with captured=false"
+  }
+ ],
+ "reason": "Not a wrapper: an element defined by a formula, `(ind A).ρ (τ 0) (negSeamCanonSingle A (x ((τ 0)⁻¹ • τ)))`, whose interface is its equation lemma and `normHom_negDegSeamLiftCanon`. Measured, the rows naming it do not depend on it.",
+ "task": "port-cup-l22-1-1-1",
+ "date": "2026-10-01"
+}

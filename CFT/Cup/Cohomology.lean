@@ -528,6 +528,7 @@ variable {k G : Type u} [CommRing k] [Group G]
 `cupH A B p q` with the cohomology map functorially induced by a `G`-module
 pairing `φ : A ⊗ B ⟶ C`. Genuine bilinear `def`; contains no `sorry` and is
 axioms-clean, as is `cupH`, through which it flows. -/
+@[implicit_reducible]
 noncomputable def cupHPairing (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (p q : ℕ) :
     groupCohomology A p →ₗ[k] groupCohomology B q →ₗ[k] groupCohomology C (p + q) :=
   (cupH A B p q).compr₂ (groupCohomology.map (MonoidHom.id G) φ (p + q)).hom

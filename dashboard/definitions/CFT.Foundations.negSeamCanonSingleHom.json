@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.negSeamCanonSingleHom",
+ "verdict": "tagged",
+ "wrapper": "`LinearMap.single k (fun _ : G => A.V) (1 : G)` (CFT/Foundations/TateConnectingReprNegGeneral.lean): a specialisation of Mathlib's `LinearMap.single`; `negSeamCanonSingleHom_apply` is its API",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module",
+   "outcome": "WORKS: before the tag 2 captured hidden rows named it (with `negSeamCanonSingle`); after both tags neither definition is named, the residual is Mathlib's `LinearMap.single`/`SMul.smul`.",
+   "evidence": "before: .lake/seams.json (seamcheck of the draft CFT.Cup.TateExplicit before this task's changes: hidden_needs_ours 87, captured hidden-ours rows 55); after: .lake/seams2.json (same draft after the tags/API lemmas of task port-cup-l22-1-1-1: hidden_needs_ours 65, captured hidden-ours rows 35, failing theorems 176 -> 171); command: cp tasks/sources/drafts/TateExplicit.lean CFT/Cup/TateExplicit.lean && lake build CFT.Cup.TateExplicit && python3 dashboard/tools/seamcheck.py --repo . --jobs 16 --timeout 3600 --cache auto --out .lake/seams2.json CFT.Cup.TateExplicit; full `lake build` green (4490 jobs, 0 warnings) with the tag in place; the draft TateExplicit compiles unchanged except where noted."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD §3 rule 2: a composite of known maps, no choice, no data of its own); tagging is the standard's fix at the definition.",
+ "task": "port-cup-l22-1-1-1",
+ "date": "2026-10-01"
+}

@@ -975,6 +975,7 @@ theorem IsCompleteResolutionCocycle.one_value_relation (A : Rep k G)
 condition on `x`, the inhomogeneous chain `reduce x` is a cycle, packaged through
 the `cyclesMk` API for `(inhomogeneousChains A)`.  This is the object consumed by
 the homology-iso builder `profinite-cup-1-1-1-1-1-1-1-3`. -/
+@[implicit_reducible]
 noncomputable def reduceCycle (A : Rep k G) (n : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
     (hx : IsCompleteResolutionCocycle A n x) :
@@ -1014,6 +1015,7 @@ satisfying the complete-resolution cocycle condition
 This is the concrete interface consumed by the builder
 `profinite-cup-1-1-1-1-1-1-2`, letting it work directly with basis-tuple cochain
 values `x : (Fin (n+1) → G) → A`. -/
+@[implicit_reducible]
 noncomputable def tateNegClass (A : Rep k G) (n : ℕ) [NeZero n]
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
     (hx : IsCompleteResolutionCocycle A n x) :

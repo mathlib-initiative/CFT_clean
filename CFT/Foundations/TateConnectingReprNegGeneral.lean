@@ -432,6 +432,7 @@ identity coordinate, `σ ↦ if σ = 1 then a else 0`, as an element of
 `(shiftDownShortComplex A).X₂ = Ind_G A`.  Its norm is `a`
 (`normHom_negSeamCanonSingle`), so it is a section-independent lift of `a` through
 `ν = normHom A`. -/
+@[implicit_reducible]
 noncomputable def negSeamCanonSingleHom :
     A.V →ₗ[k] (shiftDownShortComplex A).X₂ :=
   LinearMap.single k (fun _ : G => A.V) (1 : G)
@@ -440,6 +441,7 @@ noncomputable def negSeamCanonSingleHom :
     negSeamCanonSingleHom A a = Pi.single (1 : G) a := rfl
 
 /-- Abbreviation for the identity-coordinate lift as a bare element. -/
+@[implicit_reducible]
 noncomputable def negSeamCanonSingle (a : A.V) :
     (shiftDownShortComplex A).X₂ := negSeamCanonSingleHom A a
 

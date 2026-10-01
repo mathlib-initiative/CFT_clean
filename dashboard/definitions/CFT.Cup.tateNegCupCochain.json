@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.tateNegCupCochain",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Re-proved the existing `@[simp] tateNegCupCochain_apply` (CFT/Cup/TateCupCochainDefs.lean) by `rw [tateNegCupCochain]` instead of `rfl`: a non-`rfl` simp lemma is used by `simp only [tateNegCupCochain_apply]` as a rewrite (`Eq.mpr`), not as a definitional cast, so the consumers' proof terms stop unfolding the definition. No consumer changed.",
+   "outcome": "WORKS: before, 8 captured hidden rows of the draft named it (`tateNegCupCochain_add`, `_smul`, `_isCocycle`, `_isCocycle_zero`, `normHom_negDegSeamNaiveLift`, `normHom_negDegSeamTargetLiftQGen`, `normHom_negDegSeamNaiveTargetLift0`, `normHom_negDegSeamTargetLift0Gen`); after, it is named in no row; `tateNegCupCochain_add` and `tateNegCupCochain_smul` pass the strict check outright; the other six keep only TateExplicit-local definitions (`negDegSeamNaiveLift`, …) and `Rep.EquivariantValueFun` (own verdict). Its other consumers (`TateNegCupCochainICycles`, `TateExplicitHomog`, `FiniteLayerCupNegBridge`, `TateNegModel`) rebuild green.",
+   "evidence": "before: .lake/seams.json (seamcheck of the draft CFT.Cup.TateExplicit before this task's changes: hidden_needs_ours 87, captured hidden-ours rows 55); after: .lake/seams2.json (same draft after the tags/API lemmas of task port-cup-l22-1-1-1: hidden_needs_ours 65, captured hidden-ours rows 35, failing theorems 176 -> 171); command: cp tasks/sources/drafts/TateExplicit.lean CFT/Cup/TateExplicit.lean && lake build CFT.Cup.TateExplicit && python3 dashboard/tools/seamcheck.py --repo . --jobs 16 --timeout 3600 --cache auto --out .lake/seams2.json CFT.Cup.TateExplicit; full `lake build` green (4490 jobs, 0 warnings) with the tag in place; the draft TateExplicit compiles unchanged except where noted."
+  }
+ ],
+ "reason": "Not a wrapper: `fun σ => ∑ τ, φ.hom (x τ ⊗ₜ y (Fin.append (fun i => τ i.rev) σ))` is the explicit cup formula. Its `_apply` lemma is the intended unfolding point; making it a propositional rewrite fixes every `simp only` consumer at the definition.",
+ "task": "port-cup-l22-1-1-1",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Cup.tateCup",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "Measure first: is the definition load-bearing in any row the gate judges?",
+   "outcome": "No. It is named only in 14 NOT-CAPTURED row(s) of the draft (the `tateCup_shiftDown_delta_left_*`, `tateCup_explicit_pos_*`, `tateCup_p0_shift_reduction*`, `tateCup_one_left`, `tateCup_explicit_pNegOne_q1` rows; their residual is the `TensorProduct.tmul`/`ModuleCat.id_apply (tateCohomology B q)` carrier mismatch and the core `List.ctorIdx` noConfusion term): the strict check fails there even with the whole recorded `.default` set (85-233 constants, this definition included) unfoldable, so the name is an over-approximation and the gate skips those rows. A what-if run assuming the definition `implicit_reducible` leaves all 14 row(s) failing and uncaptured.",
+   "evidence": ".lake/seams2.json (same draft after the tags/API lemmas of task port-cup-l22-1-1-1: hidden_needs_ours 65, captured hidden-ours rows 35, failing theorems 176 -> 171); what-if: .lake/seams-whatif.json: `seamcheck.py --upstream superset --assume CFT.Cup.tateCup,CFT.Foundations.IsCompleteResolutionCocycle,CFT.Cup.shiftUpPairingRight,CFT.Foundations.negDegSeamPullback,CFT.Foundations.negDegSeamDiff ... CFT.Cup.TateExplicit` -> failing theorems 171 -> 171; per-row: every row naming it in .lake/seams2.json is still present in .lake/seams-whatif.json with captured=false."
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `tateCup` (CFT/Cup/TateUniqueness.lean)",
+   "outcome": "rejected without applying it: the body is a `Classical.choose`, not a relabelling, and the what-if above shows the tag would cure nothing",
+   "evidence": "CFT/Cup/TateUniqueness.lean:298-299; .lake/seams-whatif.json"
+  }
+ ],
+ "reason": "Not a wrapper and nothing to unfold: `tateCup := (exists_unique_isTateCup).exists.choose`. Tagging would expose `Exists.choose` (the same shape as the `CompleteResolution.homotopyEquiv` verdict) and, measured, changes no row. The interface is `tateCup_isTateCup` and the uniqueness theorem, which the consumers already use; the seams of those rows are not this definition's.",
+ "task": "port-cup-l22-1-1-1",
+ "date": "2026-10-01"
+}

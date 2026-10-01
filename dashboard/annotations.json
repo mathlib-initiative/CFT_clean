@@ -1,4 +1,17 @@
 {
+ "CFT.ClassFormations.CoeffFiltrationHomologyCompact::backward.isDefEq.respectTransparency.types=false::coeffFiltTermTopology_continuous_chain_d": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "Finsupp.addEquivFunOnFinite",
+   "Finsupp.equivFunOnFinite",
+   "Finsupp.mapRange",
+   "Finsupp.onFinset",
+   "Finsupp.zipWith"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l19-1). The coefficient Tate complex term `(tateComplex M).X (-(m+2))` is Mathlib's `CochainComplex.ConnectData.X` over the `Finsupp` chains; the coordinatewise `simp only [Finsupp.add_apply, Finsupp.single_apply, …]` on `d_single` matches only after unfolding `ConnectData.X` and the `Finsupp` arithmetic. Without the flag the `simp only [ite_eq_right h, smul_zero]` step reports `simp made no progress` (measured in this task). Fix upstream: a reducible `tateComplex_X_neg` carrier lemma, or state the chain differential on the `Finsupp` model directly."
+ },
  "CFT.ClassFormations.GeneralDegreeInclusionSquare::backward.isDefEq.respectTransparency.types=false::iInf_tateProfiniteTransition_range_le_inclusion": {
   "cause": "upstream",
   "needs": [

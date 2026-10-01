@@ -92,6 +92,9 @@ Functoriality (`map_id`, `map_comp`) uses `layerNormTransitionHomology_self` /
 `layerNormTransitionHomology_comp_apply`.  Homology-carrier analogue of
 `unFibreFunctor` (`UNFibreSystem.lean`). -/
 -- blueprint.tex cf:flexibility (homology-carrier fibre inverse system, degree-n)
+-- Transparent wrapper (a structure-literal functor of known maps; precedent `unFibreFunctor`):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def homologyFibreFunctor (hlc : IsLevelCompact A)
     {U : OpenNormalSubgroup G} {n : ℕ} [NeZero n]
     (x : groupHomology (Rep.quotientToInvariants A U.toSubgroup) n) :

@@ -122,9 +122,6 @@ theorem unTateRes_leg_zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
   rw [unSurjColumnResidualCoeff, Category.assoc, Iso.hom_inv_id_assoc]
   exact hδf
 
--- BUMP: A.1 — the `(unSurjColumn A A'' j U).X₂ ≡ unLayerRep A U` carrier seam breaks the `calc`
--- `Trans` instance (translation 5; same as `unTateMiddle_leg_exact` in `TateLESLimitExactInput`).
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Layer-level exactness** for the `A'`-node segment.  Where `N_U(j)` is
 surjective, the residual SES `unSurjColumn A A'' j U` is short exact, so the

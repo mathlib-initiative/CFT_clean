@@ -401,6 +401,14 @@ theorem coeffFiltTermTopology_continuous_cochain_d (n : ℕ) :
     simp only [Function.comp_apply]
     exact coeffFilt_neg_one_pow_smul_eq_zsmul U W hW _ (a (Fin.contractNth j (· * ·) g))
 
+-- Proof length (78 lines; PORT_STANDARD rule 7). Necessary here: the differential is read
+-- coordinatewise on the concrete `Finsupp` chain model (`d_single`), each summand being a
+-- continuous action term or a `(-1)^j`-zsmul. General lemma: this is the coefficient twin of
+-- `wholeLayerTermTopology_continuous_chain_d` (WholeLayerCompact); the shared statement
+-- "the inhomogeneous chain differential of a finite-group representation with continuous
+-- action is continuous for the product topology" would serve both, but extracting it rewrites
+-- the landed twin too, so it is left for a cleanup of both modules. Not circular: it uses only
+-- the action continuity `coeffFiltCoeffTopology_continuous_rho`.
 -- BUMP: A.1 — the `Finsupp` chains carrier vs `(tateComplex …).X (-(m+2))` seam in the
 -- coordinate-continuity `simp` needs the pre-v4.35 defeq check on implicit-argument types.
 set_option backward.isDefEq.respectTransparency.types false in
@@ -492,7 +500,10 @@ theorem coeffFiltTermTopology_continuous_chain_d (m : ℕ) :
       exact (coeffFilt_neg_one_pow_smul_eq_zsmul U W hW _ (x g)).symm
     · simp only [ite_eq_right h, smul_zero]; exact continuous_const
 
-set_option backward.isDefEq.respectTransparency false in
+-- Proof length (52 lines; PORT_STANDARD rule 7). Necessary: continuity of the `G/U`-norm
+-- (a finite sum of continuous actions) plus its transport through the one-point `Finsupp` model
+-- of degree `-1`. General lemma: same twin situation as `coeffFiltTermTopology_continuous_chain_d`
+-- (whole-layer twin `wholeLayerTermTopology_continuous_tateNorm`). Not circular.
 /-- **Continuity of the norm-seam coefficient-filtration Tate differential**
 `d (-1) 0`, the Tate norm, mirroring `wholeLayerTermTopology_continuous_tateNorm`. -/
 -- blueprint.tex cf:flexibility (coefficient Tate norm continuous)
@@ -778,8 +789,6 @@ theorem coeffFiltTermTopology_isClosed_boundaries (hlc : IsLevelCompact A)
   exact (@isCompact_range _ _ tX₁ tCyc hcompact _ hcont).isClosed
 
 -- blueprint.tex cf:flexibility (quotient topology on coefficient Zⁱ/Bⁱ)
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Quotient topology on the concrete coefficient `Zⁱ/Bⁱ`**. `coeffFiltQuot`
 is defeq to the `Submodule` quotient `↥(coeffFiltCycles U W hW i) ⧸ Bⁱ`; we give
 it the quotient topology of `coeffFiltCyclesTopology`. Mirrors
@@ -1520,6 +1529,35 @@ theorem layerUniversalNormsLayer_continuous_toNormImage {V U : OpenNormalSubgrou
 
 end InclusionTateLayerContinuity
 
+section PresentationTransport
+
+variable {k H : Type u} [CommRing k] [Group H] [Fintype H]
+
+/-- **Continuity transported across the presentation isos.**  If the Tate-layer map
+`Θ^{-(n+1)}.map f` is continuous, and the presentation isos `tateNegIsoHomology` are
+continuous in the two directions used (`inv` on the source, `hom` on the target), then the
+homology functoriality `Hₙ.map f = inv ≫ Θ(f) ≫ hom` (`tateNegIsoHomology_naturality`)
+is continuous.  The common core of the four `*_homology_continuous` theorems below. -/
+theorem groupHomology_map_continuous_of_tateNegIsoHomology {B C : Rep k H} (f : B ⟶ C)
+    (n : ℕ) [NeZero n]
+    {tLB : TopologicalSpace ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj B)}
+    {tLC : TopologicalSpace ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj C)}
+    {tCB : TopologicalSpace (groupHomology B n)} {tCC : TopologicalSpace (groupHomology C n)}
+    (hB : @Continuous _ _ tCB tLB ⇑(tateNegIsoHomology B (-((n : ℤ) + 1)) n rfl).inv.hom)
+    (hC : @Continuous _ _ tLC tCC ⇑(tateNegIsoHomology C (-((n : ℤ) + 1)) n rfl).hom.hom)
+    (hf : @Continuous _ _ tLB tLC ⇑((tateCohomologyFunctor (-((n : ℤ) + 1))).map f).hom) :
+    @Continuous _ _ tCB tCC ⇑(groupHomology.map (MonoidHom.id H) f n).hom := by
+  have h : (tateNegIsoHomology B (-((n : ℤ) + 1)) n rfl).inv
+        ≫ (tateCohomologyFunctor (-((n : ℤ) + 1))).map f
+        ≫ (tateNegIsoHomology C (-((n : ℤ) + 1)) n rfl).hom
+      = groupHomology.map (MonoidHom.id H) f n := by
+    rw [CFT.ProfiniteCohomology.tateNegIsoHomology_naturality, Iso.inv_hom_id_assoc]
+  rw [← h]
+  simp only [ModuleCat.hom_comp, LinearMap.coe_comp]
+  exact (hC.comp hf).comp hB
+
+end PresentationTransport
+
 section InclusionHomologyContinuity
 
 variable {A : Rep k G}
@@ -1568,32 +1606,7 @@ theorem layerNormImageSubtype_homology_continuous (hlc : IsLevelCompact A)
   have hmid : @Continuous _ _ tLV tLU
       ⇑((tateCohomologyFunctor (-((n : ℤ) + 1))).map (layerNormImageSubtype (A := A) hVU)).hom :=
     layerNormImageLayer_continuous_subtype hlc hVU (-((n : ℤ) + 1))
-  have hcomp : @Continuous _ _ tCV tCU
-      (fun x => (homologyCarrierEquiv (A := A) U n)
-        (((tateCohomologyFunctor (-((n : ℤ) + 1))).map (layerNormImageSubtype (A := A) hVU)).hom
-          ((layerNormImageHomologyCarrierEquiv (A := A) hVU n).symm x))) :=
-    (heU.comp hmid).comp heV
-  have hconj := tateNegIsoHomology_hom_naturality (layerNormImageSubtype (A := A) hVU)
-    (-((n : ℤ) + 1)) n rfl
-  have coeU : ∀ z, (homologyCarrierEquiv (A := A) U n) z
-      = (tateNegIsoHomology (Rep.quotientToInvariants A U.toSubgroup)
-        (-((n : ℤ) + 1)) n rfl).hom.hom z :=
-    fun _ => rfl
-  have coeVsymm : ∀ x, (layerNormImageHomologyCarrierEquiv (A := A) hVU n).symm x
-      = (tateNegIsoHomology (layerNormImageRep (A := A) hVU)
-          (-((n : ℤ) + 1)) n rfl).inv.hom x := fun _ => rfl
-  refine hcomp.congr (fun x => ?_)
-  rw [coeU, coeVsymm]
-  have happ := congrArg
-    (fun m : (tateCohomologyFunctor (-((n : ℤ) + 1))).obj (layerNormImageRep (A := A) hVU) ⟶
-        groupHomology (Rep.quotientToInvariants A U.toSubgroup) n =>
-      m.hom ((tateNegIsoHomology (layerNormImageRep (A := A) hVU)
-        (-((n : ℤ) + 1)) n rfl).inv.hom x))
-    hconj
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-  rw [happ]
-  congr 1
-  rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
+  exact groupHomology_map_continuous_of_tateNegIsoHomology _ n heV heU hmid
 
 /-- **Continuity of the universal-norms inclusion-induced homology map**
 `Hₙ(𝟙, \UN_U(A) ↪ A^U)` (`cf:universal-norms-lc`, coefficient level, `n ≥ 1`).
@@ -1631,32 +1644,7 @@ theorem layerUniversalNormsSubtype_homology_continuous (hlc : IsLevelCompact A)
   have hmid : @Continuous _ _ tLV tLU
       ⇑((tateCohomologyFunctor (-((n : ℤ) + 1))).map (layerUniversalNormsSubtype A U)).hom :=
     layerUniversalNormsLayer_continuous_subtype hlc U (-((n : ℤ) + 1))
-  have hcomp : @Continuous _ _ tCV tCU
-      (fun x => (homologyCarrierEquiv (A := A) U n)
-        (((tateCohomologyFunctor (-((n : ℤ) + 1))).map (layerUniversalNormsSubtype A U)).hom
-          ((layerUniversalNormsHomologyCarrierEquiv (A := A) U n).symm x))) :=
-    (heU.comp hmid).comp heV
-  have hconj := tateNegIsoHomology_hom_naturality (layerUniversalNormsSubtype A U)
-    (-((n : ℤ) + 1)) n rfl
-  have coeU : ∀ z, (homologyCarrierEquiv (A := A) U n) z
-      = (tateNegIsoHomology (Rep.quotientToInvariants A U.toSubgroup)
-        (-((n : ℤ) + 1)) n rfl).hom.hom z :=
-    fun _ => rfl
-  have coeVsymm : ∀ x, (layerUniversalNormsHomologyCarrierEquiv (A := A) U n).symm x
-      = (tateNegIsoHomology (layerUniversalNormsRep A U)
-          (-((n : ℤ) + 1)) n rfl).inv.hom x := fun _ => rfl
-  refine hcomp.congr (fun x => ?_)
-  rw [coeU, coeVsymm]
-  have happ := congrArg
-    (fun m : (tateCohomologyFunctor (-((n : ℤ) + 1))).obj (layerUniversalNormsRep A U) ⟶
-        groupHomology (Rep.quotientToInvariants A U.toSubgroup) n =>
-      m.hom ((tateNegIsoHomology (layerUniversalNormsRep A U)
-        (-((n : ℤ) + 1)) n rfl).inv.hom x))
-    hconj
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-  rw [happ]
-  congr 1
-  rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
+  exact groupHomology_map_continuous_of_tateNegIsoHomology _ n heV heU hmid
 
 /-- **Continuity of the intra-filtration norm-image tower inclusion homology map**
 `Hₙ(𝟙, N_{U/W} A^W ↪ N_{U/V} A^V)` (`cf:flexibility`, coefficient level, `n ≥ 1`),
@@ -1698,33 +1686,7 @@ theorem layerNormImageTowerIncl_homology_continuous (hlc : IsLevelCompact A)
       ⇑((tateCohomologyFunctor (-((n : ℤ) + 1))).map
           (layerNormImageTowerIncl (A := A) hWV hVU)).hom :=
     layerNormImageLayer_continuous_towerIncl hlc hWV hVU (-((n : ℤ) + 1))
-  have hcomp : @Continuous _ _ tCW tCV
-      (fun x => (layerNormImageHomologyCarrierEquiv (A := A) hVU n)
-        (((tateCohomologyFunctor (-((n : ℤ) + 1))).map
-            (layerNormImageTowerIncl (A := A) hWV hVU)).hom
-          ((layerNormImageHomologyCarrierEquiv (A := A) (hWV.trans hVU) n).symm x))) :=
-    (heV.comp hmid).comp heW
-  have hconj := tateNegIsoHomology_hom_naturality (layerNormImageTowerIncl (A := A) hWV hVU)
-    (-((n : ℤ) + 1)) n rfl
-  have coeV : ∀ z, (layerNormImageHomologyCarrierEquiv (A := A) hVU n) z
-      = (tateNegIsoHomology (layerNormImageRep (A := A) hVU)
-          (-((n : ℤ) + 1)) n rfl).hom.hom z := fun _ => rfl
-  have coeWsymm : ∀ x, (layerNormImageHomologyCarrierEquiv (A := A) (hWV.trans hVU) n).symm x
-      = (tateNegIsoHomology (layerNormImageRep (A := A) (hWV.trans hVU))
-          (-((n : ℤ) + 1)) n rfl).inv.hom x := fun _ => rfl
-  refine hcomp.congr (fun x => ?_)
-  rw [coeV, coeWsymm]
-  have happ := congrArg
-    (fun m : (tateCohomologyFunctor (-((n : ℤ) + 1))).obj
-          (layerNormImageRep (A := A) (hWV.trans hVU)) ⟶
-        groupHomology (layerNormImageRep (A := A) hVU) n =>
-      m.hom ((tateNegIsoHomology (layerNormImageRep (A := A) (hWV.trans hVU))
-        (-((n : ℤ) + 1)) n rfl).inv.hom x))
-    hconj
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-  rw [happ]
-  congr 1
-  rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
+  exact groupHomology_map_continuous_of_tateNegIsoHomology _ n heW heV hmid
 
 /-- **Continuity of the universal-norms-to-norm-image inclusion homology map**
 `Hₙ(𝟙, \UN_U(A) ↪ N_{U/V} A^V)` (`cf:universal-norms-lc`, coefficient level,
@@ -1765,32 +1727,7 @@ theorem layerUniversalNormsToNormImage_homology_continuous (hlc : IsLevelCompact
       ⇑((tateCohomologyFunctor (-((n : ℤ) + 1))).map
           (layerUniversalNormsToNormImage (A := A) hVU)).hom :=
     layerUniversalNormsLayer_continuous_toNormImage hlc hVU (-((n : ℤ) + 1))
-  have hcomp : @Continuous _ _ tCV tCU
-      (fun x => (layerNormImageHomologyCarrierEquiv (A := A) hVU n)
-        (((tateCohomologyFunctor (-((n : ℤ) + 1))).map
-            (layerUniversalNormsToNormImage (A := A) hVU)).hom
-          ((layerUniversalNormsHomologyCarrierEquiv (A := A) U n).symm x))) :=
-    (heU.comp hmid).comp heV
-  have hconj := tateNegIsoHomology_hom_naturality (layerUniversalNormsToNormImage (A := A) hVU)
-    (-((n : ℤ) + 1)) n rfl
-  have coeU : ∀ z, (layerNormImageHomologyCarrierEquiv (A := A) hVU n) z
-      = (tateNegIsoHomology (layerNormImageRep (A := A) hVU)
-          (-((n : ℤ) + 1)) n rfl).hom.hom z := fun _ => rfl
-  have coeVsymm : ∀ x, (layerUniversalNormsHomologyCarrierEquiv (A := A) U n).symm x
-      = (tateNegIsoHomology (layerUniversalNormsRep A U)
-          (-((n : ℤ) + 1)) n rfl).inv.hom x := fun _ => rfl
-  refine hcomp.congr (fun x => ?_)
-  rw [coeU, coeVsymm]
-  have happ := congrArg
-    (fun m : (tateCohomologyFunctor (-((n : ℤ) + 1))).obj (layerUniversalNormsRep A U) ⟶
-        groupHomology (layerNormImageRep (A := A) hVU) n =>
-      m.hom ((tateNegIsoHomology (layerUniversalNormsRep A U)
-        (-((n : ℤ) + 1)) n rfl).inv.hom x))
-    hconj
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-  rw [happ]
-  congr 1
-  rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
+  exact groupHomology_map_continuous_of_tateNegIsoHomology _ n heV heU hmid
 
 end InclusionHomologyContinuity
 

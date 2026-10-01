@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNFlexibleFamily.residualNormTransitionMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers rewrite with the equation lemma (`rw [UNFlexibleFamily.residualNormTransitionMap]`) or `residualNormTransitionMap_coe`, instead of matching `restrictedNormTransition` by defeq",
+   "outcome": "works: `unTateMiddle_leg_comm_transition_residZeroModel` / `_srcZeroModel` (TateLESLimitExactInputZero) no longer need it; the `.types false` flag on `_srcZeroModel` was removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams.json <the six l19-1 modules>; python3 scripts/port_gate_check.py seams .lake/seams.json <files>: hidden ours 11 -> 0, declared ours 3 -> 0 after the tags/API-lemma repoints; lake build green, 0 warnings"
+  }
+ ],
+ "reason": "not a wrapper over a known Mathlib map: an instance of `restrictedNormTransition` at the family's submodules (a `codRestrict`); its `_coe` lemma and equation lemma are the unfolding points",
+ "task": "port-classformations-l19-1",
+ "date": "2026-10-02"
+}

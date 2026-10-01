@@ -243,9 +243,6 @@ theorem unTateMiddle_leg_comm_transition_residZeroModel (A' A A'' : Rep k G) (i 
   exact unResidualCoeffHom_comm_normTransition A' A A'' i j hij hexact hmono h x.1
 
 omit [TotallyDisconnectedSpace G] in
--- BUMP: A.1 — the `(unUnivNormFamily A).residualRep U ≡ unLayerRep A U` carrier seam blocks the
--- `rw [coeffInvariantsMap_coe, …]` chain / `reassoc_of% hz` (translation 5).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Source-side degree-`0` tate-model naturality square.** -/
 -- blueprint.tex cf:tate-les-lc (i) (degree-0 source coefficient vs modified deflation)
 theorem unTateMiddle_leg_comm_transition_srcZeroModel (A A'' : Rep k G) (j : A ⟶ A'')
@@ -262,7 +259,12 @@ theorem unTateMiddle_leg_comm_transition_srcZeroModel (A A'' : Rep k G) (j : A �
     (unUnivNormFamily A'').residualInvariantsTransition_coe,
     (unUnivNormFamily A).residualInvariantsTransition_coe,
     CFT.ProfiniteCohomology.coeffInvariantsMap_coe]
-  exact unNormImageMap_unLayerTransition A A'' j h x.1
+  apply Subtype.ext
+  rw [unNormImageRepHom_hom_apply, unNormImageMap_coe,
+    (unUnivNormFamily A).residualNormTransitionMap_coe,
+    (unUnivNormFamily A'').residualNormTransitionMap_coe, unNormImageRepHom_hom_apply,
+    unNormImageMap_coe]
+  exact Subtype.ext (fixedRepMap_layerNormTransition A A'' j h x.1.1)
 
 /-! ## The two degree-`0` layer-model transition squares -/
 
@@ -364,7 +366,6 @@ theorem unTateMiddlejZero_app (A A'' : Rep k G) (j : A ⟶ A'')
 
 /-! ## Layer-level composite-zero and exactness at degree `0` -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Layer-level composite is zero** at degree `0`.  Transported from
 `unTateMiddle_leg_zero … 0`. -/

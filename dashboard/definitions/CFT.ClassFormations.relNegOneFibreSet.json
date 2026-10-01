@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.relNegOneFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_relNegOneFibreSet : y ∈ relNegOneFibreSet j z V ↔ relNegOneLayerMap j V (mk y) = negOneTargetComp z V := Iff.rfl` and repointed `relNegOneFibreMap_mem`, `relNegOneFibreSet_isClosed`",
+   "outcome": "worked",
+   "evidence": "seamcheck UNRelNegOneFibreSystem: neither theorem needs `relNegOneFibreSet`; residual `Function.Surjective` is convention; hidden ours 0"
+  }
+ ],
+ "reason": "a set-builder `def`: the membership iff is the API (`rfl-api`)",
+ "task": "port-classformations-l13-5",
+ "date": "2026-10-02"
+}

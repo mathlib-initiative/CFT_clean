@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.relFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_relFibreSet : z ∈ relFibreSet j y V ↔ j.hom (layerNorm A V z : A) = y := Iff.rfl` and repointed `relFibreMap_mem`, `relFibreSet_nonempty`, `relFibreSet_isClosed` (which also now uses `fixedRepMap_val` + `IntertwiningMap.toLinearMap_apply` instead of a `change`) to `rw [mem_relFibreSet]` instead of `simp only [relFibreSet, Set.mem_setOf_eq]`",
+   "outcome": "worked",
+   "evidence": "seamcheck UNRelFibreSystem: the three theorems no longer need `relFibreSet`; residual needs are only convention constants (Submodule.subtype, Set.Nonempty, Function.Surjective); hidden ours 0"
+  }
+ ],
+ "reason": "a set-builder `def`: the membership iff is the API (`rfl-api`), consumers rewrite with it rather than unfolding",
+ "task": "port-classformations-l13-5",
+ "date": "2026-10-02"
+}

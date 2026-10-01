@@ -722,56 +722,110 @@ The profinite structure on `Ĥⁱ(G, A)` (`i ≤ 0`) is a limit in `ProfiniteGrp
 deflation diagram `tateProfiniteDiagram A i hi` (a `ModuleCat ℤ` diagram). The two limits have the
 same underlying type: both forgetful functors to `Type` preserve limits, and the lift has the same
 underlying type-valued functor (`Multiplicative` of the layers). The general statement is
-`limitAddEquivOfForgetIso`: a natural isomorphism `h` of the underlying type-valued functors whose
-components turn multiplication into addition yields an additive equivalence of the limits,
-compatible with the projections (`limitAddEquivOfForgetIso_π`). `tateProfiniteLimitAddEquiv`
+`limitAddEquivOfForgetIsoModule` (any ring, any universe; `limitAddEquivOfForgetIso` is
+its `ProfiniteGrp.{0}` / `ModuleCat.{0} ℤ` instance): a natural isomorphism `h` of the
+underlying type-valued functors whose components turn multiplication into addition yields an
+additive equivalence of the limits, compatible with the projections
+(`limitAddEquivOfForgetIsoModule_π`). `tateProfiniteLimitAddEquiv`
 composes it with the identification `tateProfinite A i = limit D`; both finite-layer transports
 (`tateProfiniteTransportGrp` here, `tateProfiniteTransportGrpOfFinite` in
 `TopologyFiniteLayers.lean`) are this construction applied to their diagram.
 -/
 
-variable {J : Type} [SmallCategory J]
-
 /-- The isomorphism of underlying types between `limit F` (in `ProfiniteGrp`) and `limit D` (in
-`ModuleCat ℤ`) induced by an isomorphism `h` of the underlying type-valued functors: both forgetful
-functors preserve limits. -/
+`ModuleCat R`, any ring `R`, any universe) induced by an isomorphism `h` of the underlying
+type-valued functors: both forgetful functors preserve limits. The `ProfiniteGrp.{0}` /
+`ModuleCat.{0} ℤ` instance is `limitForgetIsoOfForgetIso`. -/
 -- blueprint.tex profinite-cohom:topology (i) (the two limits have the same underlying set)
-noncomputable def limitForgetIsoOfForgetIso (F : J ⥤ ProfiniteGrp.{0}) (D : J ⥤ ModuleCat.{0} ℤ)
-    (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat ℤ)) :
-    (forget ProfiniteGrp).obj (limit F) ≅ (forget (ModuleCat ℤ)).obj (limit D) :=
+noncomputable def limitForgetIsoOfForgetIsoModule {J : Type u} [SmallCategory J]
+    {R : Type*} [Ring R] (F : J ⥤ ProfiniteGrp.{u}) (D : J ⥤ ModuleCat.{u} R)
+    (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat R)) :
+    (forget ProfiniteGrp).obj (limit F) ≅ (forget (ModuleCat R)).obj (limit D) :=
   haveI : PreservesLimit F (forget ProfiniteGrp) := by
     have h1 : PreservesLimit F (forget₂ ProfiniteGrp Profinite ⋙ forget Profinite) :=
       inferInstance
     rwa [HasForget₂.forget_comp] at h1
   preservesLimitIso (forget ProfiniteGrp) F ≪≫ HasLimit.isoOfNatIso h ≪≫
-    (preservesLimitIso (forget (ModuleCat ℤ)) D).symm
+    (preservesLimitIso (forget (ModuleCat R)) D).symm
+
+/-- `limitForgetIsoOfForgetIsoModule` commutes with the limit projections, through `h`. -/
+-- blueprint.tex profinite-cohom:topology (i) (the identification respects the projections)
+theorem limitForgetIsoOfForgetIsoModule_hom_π {J : Type u} [SmallCategory J]
+    {R : Type*} [Ring R] (F : J ⥤ ProfiniteGrp.{u}) (D : J ⥤ ModuleCat.{u} R)
+    (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat R)) (j : J) (a : ↥(limit F)) :
+    limit.π D j ((limitForgetIsoOfForgetIsoModule F D h).hom a) =
+      h.hom.app j (limit.π F j a) := by
+  have hc : (limitForgetIsoOfForgetIsoModule F D h).hom ≫ (forget (ModuleCat R)).map
+      (limit.π D j) = (forget ProfiniteGrp).map (limit.π F j) ≫ h.hom.app j := by
+    rw [limitForgetIsoOfForgetIsoModule, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
+      Category.assoc, Category.assoc, preservesLimitIso_inv_π, HasLimit.isoOfNatIso_hom_π,
+      preservesLimitIso_hom_π_assoc]
+  simpa using ConcreteCategory.congr_hom hc a
+
+/-- **Limits of a `ProfiniteGrp` diagram and of a `ModuleCat R` diagram with the same underlying
+types agree additively** (any ring `R`, any universe). If `h : F ⋙ forget ≅ D ⋙ forget` has
+components turning multiplication into addition, then `Additive (limit F) ≃+ limit D`. The
+`ProfiniteGrp.{0}` / `ModuleCat.{0} ℤ` instance is `limitAddEquivOfForgetIso`. -/
+-- blueprint.tex profinite-cohom:topology (i) (the limits agree as abelian groups)
+noncomputable def limitAddEquivOfForgetIsoModule {J : Type u} [SmallCategory J]
+    {R : Type*} [Ring R] (F : J ⥤ ProfiniteGrp.{u}) (D : J ⥤ ModuleCat.{u} R)
+    (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat R))
+    (hmul : ∀ (j : J) (x y : ↥(F.obj j)), h.hom.app j (x * y) = h.hom.app j x + h.hom.app j y) :
+    Additive ↥(limit F) ≃+ ↥(limit D) :=
+  AddEquiv.mk' (Additive.toMul.trans (limitForgetIsoOfForgetIsoModule F D h).toEquiv)
+    fun x y => by
+      rw [Equiv.trans_apply, Equiv.trans_apply, Equiv.trans_apply, toMul_add, Iso.toEquiv_fun]
+      apply Concrete.limit_ext D
+      intro j
+      rw [map_add, limitForgetIsoOfForgetIsoModule_hom_π, limitForgetIsoOfForgetIsoModule_hom_π,
+        limitForgetIsoOfForgetIsoModule_hom_π, map_mul, hmul]
+
+/-- Projection compatibility of `limitAddEquivOfForgetIsoModule`. -/
+-- blueprint.tex profinite-cohom:topology (i) (the additive identification respects projections)
+theorem limitAddEquivOfForgetIsoModule_π {J : Type u} [SmallCategory J]
+    {R : Type*} [Ring R] (F : J ⥤ ProfiniteGrp.{u}) (D : J ⥤ ModuleCat.{u} R)
+    (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat R))
+    (hmul : ∀ (j : J) (x y : ↥(F.obj j)), h.hom.app j (x * y) = h.hom.app j x + h.hom.app j y)
+    (j : J) (a : ↥(limit F)) :
+    limit.π D j (limitAddEquivOfForgetIsoModule F D h hmul (Additive.ofMul a)) =
+      h.hom.app j (limit.π F j a) :=
+  limitForgetIsoOfForgetIsoModule_hom_π F D h j a
+
+variable {J : Type} [SmallCategory J]
+
+/-- The isomorphism of underlying types between `limit F` (in `ProfiniteGrp`) and `limit D` (in
+`ModuleCat ℤ`) induced by an isomorphism `h` of the underlying type-valued functors: both forgetful
+functors preserve limits. The `ProfiniteGrp.{0}` / `ModuleCat.{0} ℤ` instance of
+`limitForgetIsoOfForgetIsoModule`. -/
+-- blueprint.tex profinite-cohom:topology (i) (the two limits have the same underlying set)
+-- Transparent wrapper (an instance of `limitForgetIsoOfForgetIsoModule`):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
+noncomputable def limitForgetIsoOfForgetIso (F : J ⥤ ProfiniteGrp.{0}) (D : J ⥤ ModuleCat.{0} ℤ)
+    (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat ℤ)) :
+    (forget ProfiniteGrp).obj (limit F) ≅ (forget (ModuleCat ℤ)).obj (limit D) :=
+  limitForgetIsoOfForgetIsoModule F D h
 
 /-- `limitForgetIsoOfForgetIso` commutes with the limit projections, through `h`. -/
 -- blueprint.tex profinite-cohom:topology (i) (the identification respects the projections)
 theorem limitForgetIsoOfForgetIso_hom_π (F : J ⥤ ProfiniteGrp.{0}) (D : J ⥤ ModuleCat.{0} ℤ)
     (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat ℤ)) (j : J) (a : ↥(limit F)) :
-    limit.π D j ((limitForgetIsoOfForgetIso F D h).hom a) = h.hom.app j (limit.π F j a) := by
-  have hc : (limitForgetIsoOfForgetIso F D h).hom ≫ (forget (ModuleCat ℤ)).map (limit.π D j) =
-      (forget ProfiniteGrp).map (limit.π F j) ≫ h.hom.app j := by
-    rw [limitForgetIsoOfForgetIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, Category.assoc,
-      Category.assoc, preservesLimitIso_inv_π, HasLimit.isoOfNatIso_hom_π,
-      preservesLimitIso_hom_π_assoc]
-  simpa using ConcreteCategory.congr_hom hc a
+    limit.π D j ((limitForgetIsoOfForgetIso F D h).hom a) = h.hom.app j (limit.π F j a) :=
+  limitForgetIsoOfForgetIsoModule_hom_π F D h j a
 
 /-- **Limits of a `ProfiniteGrp` diagram and of a `ModuleCat ℤ` diagram with the same underlying
 types agree additively.** If `h : F ⋙ forget ≅ D ⋙ forget` has components turning multiplication
-into addition, then `Additive (limit F) ≃+ limit D`. -/
+into addition, then `Additive (limit F) ≃+ limit D`. The `ProfiniteGrp.{0}` / `ModuleCat.{0} ℤ`
+instance of `limitAddEquivOfForgetIsoModule`. -/
 -- blueprint.tex profinite-cohom:topology (i) (the limits agree as abelian groups)
+-- Transparent wrapper (an instance of `limitAddEquivOfForgetIsoModule`):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def limitAddEquivOfForgetIso (F : J ⥤ ProfiniteGrp.{0}) (D : J ⥤ ModuleCat.{0} ℤ)
     (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat ℤ))
     (hmul : ∀ (j : J) (x y : ↥(F.obj j)), h.hom.app j (x * y) = h.hom.app j x + h.hom.app j y) :
     Additive ↥(limit F) ≃+ ↥(limit D) :=
-  AddEquiv.mk' (Additive.toMul.trans (limitForgetIsoOfForgetIso F D h).toEquiv) fun x y => by
-    rw [Equiv.trans_apply, Equiv.trans_apply, Equiv.trans_apply, toMul_add, Iso.toEquiv_fun]
-    apply Concrete.limit_ext D
-    intro j
-    rw [map_add, limitForgetIsoOfForgetIso_hom_π, limitForgetIsoOfForgetIso_hom_π,
-      limitForgetIsoOfForgetIso_hom_π, map_mul, hmul]
+  limitAddEquivOfForgetIsoModule F D h hmul
 
 /-- Projection compatibility of `limitAddEquivOfForgetIso`. -/
 -- blueprint.tex profinite-cohom:topology (i) (the additive identification respects projections)
@@ -781,7 +835,7 @@ theorem limitAddEquivOfForgetIso_π (F : J ⥤ ProfiniteGrp.{0}) (D : J ⥤ Modu
     (j : J) (a : ↥(limit F)) :
     limit.π D j (limitAddEquivOfForgetIso F D h hmul (Additive.ofMul a)) =
       h.hom.app j (limit.π F j a) :=
-  limitForgetIsoOfForgetIso_hom_π F D h j a
+  limitAddEquivOfForgetIsoModule_π F D h hmul j a
 
 end LimitTransport
 

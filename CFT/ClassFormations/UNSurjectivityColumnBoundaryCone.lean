@@ -120,6 +120,8 @@ noncomputable def unSurjColumnδFlex' (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A
         ((unResidualFamily A' A A'' i j hij).residualRep U) :=
   unSurjColumnδFlex A' A A'' i j hij hexact hmono U h n
 
+attribute [implicit_reducible] unSurjColumnδFlex'
+
 omit [TotallyDisconnectedSpace G] in
 /-- Cross-group naturality of the retyped boundary leg `unSurjColumnδFlex'`,
 transported from `unSurjColumnδFlex_naturality` (defeq). -/

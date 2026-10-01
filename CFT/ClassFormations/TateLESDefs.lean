@@ -205,6 +205,8 @@ noncomputable def tateLESMapι (A' A : Rep k G) (i : A' ⟶ A) (n : ℤ) :
     tateProfinite A' n ⟶ tateProfinite A n :=
   tateProfiniteMap A' A i n
 
+attribute [implicit_reducible] tateLESMapι
+
 /-- The induced map on the profinite Tate object at the (not-necessarily-surjective)
 quotient map `A →ʲ A''` of the left-exact sequence, reusing
 `CFT.ProfiniteCohomology.tateProfiniteMap` (`profinite-cohom-4-1-2`). -/

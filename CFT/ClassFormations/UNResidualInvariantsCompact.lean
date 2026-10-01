@@ -75,6 +75,7 @@ this conversion `residualRep`, `residualNormTransitionMap`,
 the `FlexibleFamily` ones, which lets us reuse the entire compact-Hausdorff layer
 API of `DegreeZeroFlexibilityResidualCompact.lean`. -/
 -- blueprint.tex cf:flexibility (`UNFlexibleFamily` is a `FlexibleFamily`)
+@[implicit_reducible]
 def toFlexibleFamily : FlexibleFamily A where
   sub := F.sub
   invt := F.invt

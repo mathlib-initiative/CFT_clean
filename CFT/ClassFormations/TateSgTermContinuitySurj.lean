@@ -96,7 +96,7 @@ topological-additive-group facts on the term factors. -/
 theorem wholeTermTopology_continuous_scg_map
     {A B : Rep k G} (hlcA : IsLevelCompact A) (hlcB : IsLevelCompact B)
     (U : OpenNormalSubgroup G) [Finite (G ⧸ U.toSubgroup)]
-    {g : A.quotientToInvariants U.toSubgroup ⟶ B.quotientToInvariants U.toSubgroup}
+    {g : Rep.quotientToInvariants A U.toSubgroup ⟶ Rep.quotientToInvariants B U.toSubgroup}
     (hg : @Continuous _ _ (wholeCoeffTopology hlcA U) (wholeCoeffTopology hlcB U) ⇑g.hom)
     (i : ℤ) :
     @Continuous _ _ (wholeTermTopology hlcA U i) (wholeTermTopology hlcB U i)

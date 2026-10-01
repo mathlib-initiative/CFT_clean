@@ -62,12 +62,13 @@ universe u
 
 variable {k G : Type u} [CommRing k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [CompactSpace G]
+  [CompactSpace G] [TotallyDisconnectedSpace G]
 variable (A : Rep.{u} k G)
 
 /-! ## Layer readoff of the general-`k` inverse-limit presentation -/
 
 set_option backward.isDefEq.respectTransparency false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Layer readoff of the deflation projection** (general `k`).  Composing the
 degree-`0` deflation leg `tateProfiniteπ A 0 U` with the per-layer Tate
 identification `profiniteLayerTateZeroIso A U` yields exactly evaluation at `U` of
@@ -128,6 +129,7 @@ noncomputable def deflationLayerFurtherQuot (U : OpenNormalSubgroup G) :
   Submodule.mapQ _ _ LinearMap.id (by
     rw [Submodule.comap_id]; exact unLayerNorm_range_le_normImage_comap A U)
 
+omit [TotallyDisconnectedSpace G] in
 /-- The `tateZeroLinearQuotEquiv` sends the constant coherent family
 `tateZeroDiagLinear A c` of an invariant `c` to its class `[c]` in `A^G / N_G A`.
 This is the inverse of the surjective diagonal, evaluated on `mk c`. -/
@@ -138,6 +140,7 @@ theorem tateZeroLinearQuotEquiv_tateZeroDiagLinear (hA : IsLevelCompact A)
   rw [tateZeroLinearQuotEquiv, LinearEquiv.trans_apply,
     LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.quotEquivOfEq_mk]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Degree-`0` deflation-vs-isoQuot layer projection bridge**
 (`profinite-cup-10-5-1-1`).
 
@@ -201,9 +204,9 @@ theorem tateProfiniteπ_zero_eq_projA_U (hA : IsLevelCompact A)
   -- Identify `(invLimIso x).1 U` with `[c]` via injectivity of `tateZeroLinearQuotEquiv`.
   have hxeq : (tateProfiniteZeroInvLimIso A).hom x = tateZeroDiagLinear A c := by
     apply (tateZeroLinearQuotEquiv A hA).injective
-    rw [tateZeroLinearQuotEquiv_tateZeroDiagLinear, hc]
-    rfl
-  rw [hxeq, tateZeroLimitSubEval_apply]
+    rw [tateZeroLinearQuotEquiv_tateZeroDiagLinear, hc, tateProfiniteZeroIsoQuot_hom_apply]
+  -- the remaining gap is `OrderDual.ofDual (OrderDual.toDual U) = U` in the layer index
+  rw [hxeq, tateZeroLimitSubEval_apply, tateZeroDiagLinear_val_apply]
   rfl
 
 end CFT.ClassFormations

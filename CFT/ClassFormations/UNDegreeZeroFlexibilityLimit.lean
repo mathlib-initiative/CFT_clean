@@ -103,24 +103,19 @@ noncomputable def flexTateZeroLimitSub :
 theorem mem_flexTateZeroLimitSub {x} :
     x ∈ F.flexTateZeroLimitSub ↔ x ∈ F.flexTateZeroLimit := Iff.rfl
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Evaluation-at-`U` `k`-linear map on `↥(flexTateZeroLimitSub F)`. -/
 noncomputable def flexTateZeroLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) :
     ↥(F.flexTateZeroLimitSub) →ₗ[k] F.layerTateZeroSub (OrderDual.ofDual U) :=
-  (LinearMap.proj U).comp (F.flexTateZeroLimitSub).subtype
+  -- pin `φ`: unification through `OrderDual.ofDual U` does not find the `AddCommMonoid`
+  -- instance on the product at `.implicit` transparency (`tasks/sources/BUMP.md` §A.1)
+  (LinearMap.proj
+    (φ := fun U : (OpenNormalSubgroup G)ᵒᵈ => F.layerTateZeroSub (OrderDual.ofDual U)) U).comp
+    (F.flexTateZeroLimitSub).subtype
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp]
 theorem flexTateZeroLimitSubEval_apply (U : (OpenNormalSubgroup G)ᵒᵈ)
     (x : ↥(F.flexTateZeroLimitSub)) : F.flexTateZeroLimitSubEval U x = x.1 U := rfl
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The explicit cone over the UN degree-`0` flexibility inverse system
 `flexibilityDiagramZero` with cone point `ModuleCat.of k ↥(flexTateZeroLimitSub)`:
 the leg at `V` is evaluation at `V` (no per-layer identification needed, since the
@@ -144,14 +139,11 @@ noncomputable def flexTateZeroLimitCone : Cone F.flexibilityDiagramZero where
             = (F.tateZeroSubTransition h).hom (x.1 (OrderDual.toDual V))
         exact hcoh.symm }
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The cone `flexTateZeroLimitCone` is a limit cone. -/
 noncomputable def flexTateZeroLimitConeIsLimit : IsLimit F.flexTateZeroLimitCone where
   lift s := ModuleCat.ofHom
     { toFun := fun x => ⟨fun U => (s.π.app (OrderDual.ofDual U)) x, by
-        rw [mem_flexTateZeroLimitSub]
+        refine F.mem_flexTateZeroLimitSub.mpr ?_
         intro i j h
         rw [LinearMap.toAddMonoidHom_coe]
         have hle : (OrderDual.ofDual j : OpenNormalSubgroup G) ≤ OrderDual.ofDual i :=

@@ -329,4 +329,13 @@ noncomputable def tateProfiniteZeroIsoQuot (hA : IsLevelCompact A) :
         ((invariants A.ρ) ⧸ (universalNorms A).comap (invariants A.ρ).subtype) :=
   (tateProfiniteZeroInvLimIso A).trans (tateZeroLinearQuotEquiv A hA).toModuleIso
 
+omit [TotallyDisconnectedSpace G] in
+/-- Evaluation API for `tateProfiniteZeroIsoQuot`: its forward map is the inverse-limit
+presentation followed by `tateZeroLinearQuotEquiv`. Consumers rewrite with this instead of
+unfolding the iso composite. -/
+theorem tateProfiniteZeroIsoQuot_hom_apply (hA : IsLevelCompact A) (x : tateProfinite A 0) :
+    (tateProfiniteZeroIsoQuot A hA).hom x
+      = tateZeroLinearQuotEquiv A hA ((tateProfiniteZeroInvLimIso A).hom x) :=
+  rfl
+
 end CFT.ClassFormations

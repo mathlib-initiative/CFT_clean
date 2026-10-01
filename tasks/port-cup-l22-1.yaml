@@ -77,3 +77,17 @@ notes: |
     `groupCohomology_induction_on_cocyclesMk`; the `cor`/`res` degree-0 transports of `cupH_cor_proj_zero` extracted as
     `cor_zero_H0Iso_inv_apply` / `res_zero_H0Iso_inv_apply`; three-questions comments on `cupH_cor_proj_step_left/right`.
   - erw: sweep_erw demoted 6/8 in TateGroupIso and 3/4 in Functorial; the 3 survivors carry a site comment.
+  - Also tagged in the landed CFT/Cup/Cohomology.lean: `cohomologyQuotEquiv` (iso relabel
+    `moduleCatHomologyIso.toLinearEquiv`) and `cupH` (composite of known linear maps); both left `cupH_res`'s load-bearing set.
+  - Declared (+ annotations, `.types=false` keys): Functorial `corNorm_cup00`, `cupH_conj`, `cupH_inf`, `cupH_res` (construction;
+    all stem from the statements' `Rep.res H (A ⊗ B)` vs `Rep.res H A ⊗ Rep.res H B` typing seam; remaining defs `cupCoeff`,
+    `bilinearQuotient`, `cup00` have api-lemma verdicts, `corNorm`/`resInv` got `difficult` verdicts here), `cupH_cor_proj_res_hφ'/''`
+    (upstream, inherited markers); TateGroupIso `tateCup_compatiblePair` (construction, cupCoeff).
+  Lessons:
+  - Next time a module is > 5000 lines, split it into its own task before the first build: TateExplicit's first `lake build` alone took
+    ~25 min and the gate's seamcheck scales worse (940-line Functorial: ~27 min of minimisation, `--timeout 1500` was too short).
+  - Next time, iterate on a seam with `scripts/seamprobe.py <Module> <decl>` (~1 min) instead of re-running seamcheck on the module;
+    its output is cut at 400 chars, so copy it with `print(line)` to read the full `needs` set.
+  - Watch for statements that mix `Rep.res H (A ⊗ B)` with `Rep.res H A ⊗ Rep.res H B`: no rfl-API lemma can be rewritten across
+    them (the motive is ill-typed at instances transparency), so the theorem must be declared; don't spend the budget on rw variants.
+  - Next time, never `pkill -f`/`pgrep -f` with a pattern that also occurs in your own command line: it kills the tool's shell (exit -15).

@@ -114,10 +114,9 @@ model of `Rep.quotientToInvariants A U`. The two carriers are different subtypes
 underlying vectors it is the identity of `A`. This replaces `port-source`'s definitional
 equality `fixedRepTop A U = discreteModel (fixedRep A U)`.
 
-`@[implicit_reducible]`: a transparent wrapper — an iso relabel whose two legs are
-`ConcreteCategory.ofHom` of the identity of `A` on underlying vectors (bundled with the `Prop`
-fields: linearity, continuity, intertwining), inverse laws `rfl`; so consumers see the legs as the
-identity on vectors without a transparency seam. -/
+`@[implicit_reducible]`: an iso relabel — both components are `ofHom` of the identity on
+underlying vectors of `A` (only the subtype proofs are repackaged), the other fields being
+`Prop`s, so consumers compare the two carriers elementwise without a transparency seam. -/
 -- blueprint.tex profinite-cohom:colim (the finite layer A^U is the discrete model of A^U)
 @[implicit_reducible]
 noncomputable def relInvariantsDiscreteModelIso (A : Rep k G) (U : Subgroup G) [U.Normal] :

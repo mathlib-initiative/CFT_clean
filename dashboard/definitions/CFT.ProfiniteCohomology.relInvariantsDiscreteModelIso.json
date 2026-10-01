@@ -6,9 +6,14 @@
    "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
    "outcome": "removed from the load-bearing sets of FiniteLayerResSquare.finiteLayerResSquare / finiteLayerResSquareHomology (residual sets Mathlib-only: ContinuousMonoidHom.id, Submodule.subtypeL, ...)",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_b.json CFT.ProfiniteCohomology.FiniteLayerResSquare (needs_ours [relInvariantsDiscreteModelIso] before, [] after); full `lake build` green"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck (in ColimitBridge)",
+   "outcome": "no longer named by seamcheck for forget_continuousLayerRes_eq_conj (whose remaining need is ContRepresentation.relInvariants, see that verdict)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.ContinuousRestrictionConjugation (1 hidden `ours` on this definition before, 0 after); full `lake build` green"
   }
  ],
- "reason": "Iso relabel: both legs are `ConcreteCategory.ofHom` of the identity of `A` on underlying vectors with `Prop` fields, inverse laws `rfl` — it replaces port-source's definitional equality `fixedRepTop A U = discreteModel (fixedRep A U)`.",
- "task": "port-profinitecohomology-l07-2",
+ "reason": "Iso relabel: both legs are `ConcreteCategory.ofHom` of the identity of `A` on underlying vectors with `Prop` fields, inverse laws `rfl` — it replaces port-source's definitional equality `fixedRepTop A U = discreteModel (fixedRep A U)`. | Iso relabel: both components are `ConcreteCategory.ofHom` of the identity on underlying vectors of `A` (only the subtype membership proofs are repackaged), the other fields `Prop`s — the same shape as `continuousCohomologyResRoundTrip` (tagged in ContinuousCohomologyTransport).",
+ "task": "port-profinitecohomology-l07-2, port-profinitecohomology-l07-1",
  "date": "2026-10-04"
 }

@@ -2427,6 +2427,10 @@ construction is uniform in `i`, so no degreewise case split is needed. -/
 -- blueprint.tex profinite-cohom:def-comp-def (transitivity of deflation) —
 -- the third-isomorphism transport iso ε for composing the two deflations.
 -- blueprint.tex foundations:inf (Def. 1.15) — third-isomorphism identifications.
+-- Transparent wrapper: a relabel of `tateCohomologyIsoOfCompatiblePair` at the third-isomorphism
+-- pair. Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in
+-- `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def deflationTransportIso (i : ℤ) :
     (_root_.tateCohomologyFunctor i).obj
         ((Rep.quotientToInvariants A W).quotientToInvariants (quotOfQuot W V)) ≅

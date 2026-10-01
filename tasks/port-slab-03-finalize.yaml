@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-03-finalize
 title: 'Slab 3 finalize: verify the 49 landed modules as a whole, check the definition ledger (6/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l03-1
@@ -57,3 +57,29 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.FiniteLayerDeflation, ClassFormations.FiniteLayerPontryaginBridge, ClassFormations.FiniteNakayamaTatePontryagin, ClassFormations.FiniteSyzygy, ClassFormations.InvariantsCompact, ClassFormations.ProfinitePSylowRetraction, ClassFormations.RestrictionLayerSubstrate, ClassFormations.TateLESLimitExact, ClassFormations.TorsionCharacterPontryaginBridge, ClassFormations.WholeGroupLayers, Cup.DiagonalMixedLHS, Cup.TateComparison, Duality.AlgDualPontryagin, FiniteReciprocity.Naturality, FiniteReciprocity.NaturalityGroupIso, Foundations.ResBarComparisonTranspose, ProfiniteCohomology.ColimitReflect, ProfiniteCohomology.ContinuousInducedLayerAcyclic, ProfiniteCohomology.ContinuousInducedRestrictionModule, ProfiniteCohomology.ContinuousInfResShiftLayerFunctor, ProfiniteCohomology.FiniteDiscreteComparison, ProfiniteCohomology.FiniteGroupCohomology, ProfiniteCohomology.HomologyDualityCha
+
+
+  2026-09-30, session 1 (worktree_000137) — COMPLETE, no fix task needed.
+  Step 1: `lake build` 4213 jobs green; `bash scripts/port-gate.sh` GATE PASS (494 task files); `sorry_check.py
+  --tracked-json` = []. PR diff vs 57b9180c8 = 203 Lean files (141 new/62 edited): rule 1, warnings (read from the
+  lake .trace logs), sigdiff all OK (`.lake/pr-checks.sh`; 19 reshaped modules print 164 statements).
+  Step 2: 6 of the 55 listed modules were re-levelled (report §2), so seamcheck ran over the 49 landed ones:
+  `--cache none --jobs 12`, 23:15-23:22 UTC, `.lake/slab-03-seams.json`: 319 theorems, 142 fail, 13 uncaptured
+  (4 with ours in the raw trace). `port_gate_check.py seams` with PORT_GATE_BASE=port/cft AND =57b9180c8: both
+  `hidden ours 0; declared ours 1`, rules 2-4 OK.
+  Step 3: the declared row (TateNegOneCounitConj.cosetSumModHomZero_eq_homologyIsoOp_hom_conj) cites the two
+  `difficult` CompleteResolution verdicts and is annotated; uncaptured TateComparison.componentNegEquiv_transposeE
+  re-minimised with maxRecDepth 20000 -> Mathlib-only; the 3 ResBarComparison* rows are inherited from PR #21.
+  Found one unannotated def-level marker (tateNormSnakeInputHom), removal-tested load-bearing, annotated `upstream`
+  in dashboard/annotations.json (the only non-report change). No deferred verdict anywhere in the ledger.
+  Step 4: tasks/sources/slab-03-report.md, dashboard/slabs/slab-03.json (tags_landed 96).
+  Step 5: TechDebt.md §P3 + Part II §8/§10/§20/§21 sharpened in place; net +68 lines (budget 120).
+  Lessons:
+  - Next time, filter the finalize's module list to files that exist before the slab seamcheck: re-levelled
+    modules come back as script_errors and `port_gate_check.py seams` refuses the whole JSON as unmeasured
+    (cost: a second 7-min run).
+  - Watch for `set_option … in` markers attached to a `def`: seamcheck checks Prop-typed constants only, so
+    neither gate nor ledger check sees an unannotated one; grep them per slab (one found here).
+  - Next time, re-minimise an uncaptured `maxRecDepth` row with a copy of scripts/seamprobe.py that inserts
+    `set_option maxRecDepth 20000` after the imports (25 s here); it can still exceed 600 s on the
+    ResBarComparison family, so start it under nohup.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.sumTransferCochain",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `sumTransferCochain`",
+   "outcome": "seam removed from `sumTransferCochain_hom_apply`; module and dependents rebuilt green",
+   "evidence": "Before: `CFT.Duality.sumTransferCochain` in `needs` of sumTransferCochain_hom_apply (.lake/seams.json). After: needs = [LinearMap.funLeft, LinearMap.compLeft] only, Mathlib convention (.lake/seams3.json). Module and dependents rebuilt green."
+  }
+ ],
+ "reason": "Transparent wrapper: `ModuleCat.ofHom (ψ.hom.toLinearMap.compLeft _ ∘ₗ ∑ i, LinearMap.funLeft k A'.V (fun τ => s τ i))`: an `ofHom` of a composite of known Mathlib linear maps.",
+ "task": "port-duality-l07-1",
+ "date": "2026-10-01"
+}

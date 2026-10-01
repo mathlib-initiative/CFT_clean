@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-slab-02-fix-4
 title: 'Slab 2 fix: annotate and give verdicts for the two declared `ours` seams that fail the PR gate against main (ContinuousInfResDimShiftSES::layerInfResSESaX1CohMap_eq_map, TateNegOneShapiroCrux::xInv_comp_gNegOne)'
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "The slab-2 re-measurement with the corrected seamcheck (private and `_eq_` theorems checked, `ours` by declaring module) found two declared `ours` rows without an annotation in modules that are NEW in the slab PR (not at `git merge-base main HEAD` = 57b9180c8). `PORT_GATE_BASE=57b9180c8 python3 scripts/port_gate_check.py seams .lake/slab-02-seams.json <files>` fails rule 2 on them; the worker gate (base port/cft) passes only because both theorems are byte-identical to port/cft (inherited). Two definitions have no verdict. Fix both rows so the slab PR passes against main."
@@ -51,3 +51,40 @@ description: |
 notes: |
   Filed 2026-09-30 by port-slab-02-finalize (session 2). `grep -l "layerInfResLeftIso\|layerQuotQuotEquiv\|xInv_comp_gNegOne" tasks/*.yaml`:
   only complete tasks (port-profinitecohomology-l01-2, -l01-2-3, -l02-1); no open owner.
+
+  ## Session 2026-09-30 (port-slab-02-fix-4) — done
+  1. `layerInfResSESaX1CohMap_eq_map` (ContinuousInfResDimShiftSES): tagged `layerInfResLeftIso` and
+     `layerQuotQuotEquiv` `@[implicit_reducible]` in ContinuousInfResDiagram.lean (both pure wrappers:
+     `groupCohomologyIsoOfCompatiblePair` of named data / alias of `QuotientGroup.quotientQuotientEquivQuotient`);
+     verdicts `tagged` written. Re-measured (seamprobe, full row printed): needs_ours 4 -> 2, the remaining two
+     (`groupCohomologyIsoOfCompatiblePair`, `cochainsIsoOfCompatiblePair`) already `restructured`. The flag stays
+     load-bearing (without it `rw [Iso.comp_inv_eq]` fails: `(invSESa _ _).X₁` vs `Rep.quotientToInvariants`
+     spelling, i.e. Mathlib's `Rep.quotientToInvariantsFunctor`; per-step `seam_rfl` NEEDS only that). Annotation
+     `…ContinuousInfResDimShiftSES::backward.isDefEq.respectTransparency=false::layerInfResSESaX1CohMap_eq_map`
+     added, cause construction, citing both verdicts.
+  2. `xInv_comp_gNegOne` (TateNegOneShapiroCrux): the real mismatch was not a Semiring diamond but the `Fintype G`
+     instance of the G-side `dualStandardComplex_xIso k G 0`: `gNegOne` is stated over `[Finite G]` and bakes in
+     `instFintypeOfFiniteCRRLift G _ = Fintype.ofFinite G`, the crux file uses the section's `[Fintype G]`; the two
+     isos agree by `rfl` only after unfolding `Rep.ofMulActionDualIso`. Fix: a local `h (i j : Fintype G)` proved by
+     `Subsingleton.elim` + `rfl`, then `rw [Iso.inv_comp_eq, gNegOne, h (Fintype.ofFinite G) ‹_›]`. Row now OK;
+     the `respectTransparency.types false` marker was dead (statement elaborates without it) and is removed. No
+     annotation needed. `Rep.ofMulActionDualIso` keeps its existing `api-lemma` verdict (not re-spent).
+  3. `negOneFwd_apply_eval`: `maxRecDepth 10000` was dead (module elaborates without it, also at the pre-fix text);
+     removed, so the row is no longer declared. Template re-run with `maxRecDepth 200000` filtered to it:
+     default-ok, minimised set Mathlib-only (`LinearMap.ofClass, Representation.coind, LinearMap.restrict,
+     LinearMap.proj, LinearMap.domRestrict, Rep.resCoindHomEquiv, LinearMap.funLeft, Submodule.subtype,
+     LinearMap.codRestrict`; outside convention.json only `Representation.coind`), needs_ours []. Convention-only
+     row, no annotation.
+
+  Lessons:
+  - Next time two "identical" isos only unify by unfolding a construction, diff the `pp.explicit` dumps of both
+    sides first (`set_option pp.explicit true in trace_state`, split at the top-level `=`): here the culprit was a
+    `Fintype G` from a `[Finite G]` + local-`ofFinite` file, cured by rewriting with a `Subsingleton.elim` lemma
+    over two instance binders, not by any tag.
+  - Next time a declaration carries a `maxRecDepth`/`types false` marker, compile it without the marker before
+    measuring: both markers in TateNegOneShapiroCrux touched here were dead, and a dead `maxRecDepth` makes the
+    stock seamcheck row uncaptured for nothing.
+  - scripts/seamprobe.py truncates each row to 400 chars (drops `needs_ours`) and writes a fixed
+    `.lake/seamprobe.lean`, so parallel probes collide; copy it with `print(line)` and a distinct path. A whole-module
+    load (ContinuousInfResDimShiftSES) makes one probe take ~20 min, not ~2: run it under `nohup`.
+

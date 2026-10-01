@@ -27,8 +27,11 @@ variable (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 /-- The continuous profinite cohomology group `H²(G, ℤ)` (i.e. `Ĥ²`, the positive
 degree Tate group), packaged as a standalone definition so downstream instance
-search does not unfold the underlying inflation colimit of `tateProfinite`. -/
+search does not unfold the underlying inflation colimit of `tateProfinite`. It is a transparent
+alias, hence `@[implicit_reducible]`: proofs may see through it at `.implicit` transparency while
+instance search (at `.instances`) still does not. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), profinite `H²(G, ℤ)`
+@[implicit_reducible]
 noncomputable def hTwoProfiniteZ : ModuleCat.{0} ℤ :=
   tateProfinite (Rep.trivial ℤ G ℤ) 2
 

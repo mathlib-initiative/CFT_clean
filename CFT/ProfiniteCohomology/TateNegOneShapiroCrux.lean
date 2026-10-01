@@ -129,36 +129,31 @@ lemma partialProd_default_eq {G : Type u} [Group G] {H : Subgroup G} :
   fin_cases i
   simp [Fin.partialProd_zero]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Morphism-level cancellation of the `dualStandardComplex_xIso k ↥H 0` pair sitting in
 front of `gNegOne H`.  Proved via `Iso.inv_comp_eq` (rather than `Iso.inv_hom_id_assoc`)
 so that the two occurrences of `dualStandardComplex_xIso k ↥H 0` — one from the caller's
 `dualHomChainsXEquiv_apply_default`, one baked into `gNegOne` — need not be *syntactically*
-the same iso (they differ only by a `Semiring k` instance-diamond, which stalls the
-unification variable `?self` of `Iso.inv_hom_id_assoc` and forces `whnf` on
-`transferOfMulAction`).  Here `Iso.inv_comp_eq` fixes the iso from the statement, and the
-remaining goal reduces to `X = X`, where the two sides differ ONLY by an instance
-diamond in `Semiring k` / `Fintype ↥H` (`gNegOne`'s file installs a *local* instance
-`instFintypeSubgroupCRRLift : Fintype ↥H := Fintype.ofFinite _`, and its `Rep k ↥H`
-Semiring resolves via the `CommRing → Ring → Semiring` path, whereas this file uses the
-explicit section `[Fintype ↥H]` and the `CommRing → CommSemiring → Semiring` path).  This
-diamond is eliminated at the source by the `local instance instFintypeSubgroupCrux`
-above, which aligns this file's `Fintype ↥H`/`DecidableEq ↥H` with the ones baked into
-`gNegOne`; the two occurrences of `dualStandardComplex_xIso k ↥H 0` then become
-*syntactically* identical, so after `rw [Iso.inv_comp_eq, gNegOne]` the goal is a genuine
-`X = X` closed by `rfl` without any `whnf` on `transferOfMulAction`. -/
+the same iso.  The `Fintype ↥H`/`DecidableEq ↥H` instances are aligned with those baked into
+`gNegOne` by the `local instance instFintypeSubgroupCrux` above.  The one remaining mismatch is
+the `Fintype G` instance of the `G`-side `dualStandardComplex_xIso k G 0`: `gNegOne` is stated
+over `[Finite G]` and uses `Fintype.ofFinite G`, this file uses the section's `[Fintype G]`.
+The two isos agree only after unfolding the self-duality `Rep.ofMulActionDualIso` (whose data
+does not depend on the `Fintype` instance), so instead of a closing `rfl` across that unfolding
+the proof rewrites one instance into the other through `Subsingleton (Fintype G)` (`h`). -/
 lemma xInv_comp_gNegOne :
     (dualStandardComplex_xIso k ↥H 0).inv ≫ gNegOne H
       = transferOfMulAction H 0
           ≫ (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).inv := by
-  rw [Iso.inv_comp_eq, gNegOne]
-  -- With the `Fintype`/`DecidableEq ↥H` instances aligned (see the local instance above)
-  -- the two sides are now *syntactically* identical, so `rfl` closes without `whnf`.
-  rfl
+  have h (i j : Fintype G) :
+      @dualStandardComplex_xIso k _ G _ i _ 0 = @dualStandardComplex_xIso k _ G _ j _ 0 := by
+    obtain rfl := Subsingleton.elim i j
+    rfl
+  rw [Iso.inv_comp_eq, gNegOne, h (Fintype.ofFinite G) ‹_›]
 
 -- The structural-reduction rewrite chain (`negOneFwd_apply`, the two `dualHomChainsXEquiv`
--- lemmas, `diagonalHomEquiv_apply`) unfolds large `Rep`/`ModuleCat` composites, so the
--- default recursion depth is insufficient (hence the `maxRecDepth` bump below).
+-- lemmas, `diagonalHomEquiv_apply`) unfolds large `Rep`/`ModuleCat` composites; the former
+-- `maxRecDepth 10000` override was dead (the proof elaborates at the default depth, measured
+-- 2026-09-30, task port-slab-02-fix-4) and was retired.
 -- Performance (`hygiene-heartbeats-20`): measured proof cost ~500 heartbeats, so the
 -- former `maxHeartbeats 1000000` override was retired (default budget suffices).
 -- Long proof (PORT_STANDARD rule 7, ~65 tactic lines).  Is the length necessary?  Yes: it walks
@@ -173,7 +168,6 @@ lemma xInv_comp_gNegOne :
 -- but are deliberate and documented inline (`rw` re-elaborates the `resCoind.symm` application at
 -- `instances` transparency, where the `X (-1) = X 0` identification is invisible); nothing it uses
 -- depends on this lemma.
-set_option maxRecDepth 10000 in
 /-- **Explicit evaluation of the degree-`(-1)` crux composite.**  The transported
 comparison map `negOneFwd B`, applied to a coinduced element `w : Coind B`, equals the
 coset-transfer sum `∑_{c ∈ cosetFiber H 0 (fun _ => 1)} w(c 0)`.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.tateCocycleClassHomCochainCycleGen",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "replace `unfold tateCocycleClassHomCochainCycleGen` by `rw [tateCocycleClassHomCochainCycleGen]` (its equation lemma) in `tateCocycleClassHomCochainCycleGen_iCycles` (CFT/Cup/TateCocycleICycles.lean); the other consumers use that theorem",
+   "outcome": "the theorem still fails the strict check but with needs_ours [] (Mathlib `linearYonedaObj`/`ConnectData.X` carriers only)",
+   "evidence": "seamcheck CFT.Cup.TateCocycleICycles: before needs_ours [CFT.Cup.tateCocycleClassHomCochainCycleGen] (.lake/seams_small.json), after [] (.lake/seams_small2.json)"
+  }
+ ],
+ "reason": "`cyclesMap (tateComplexIsoLinearYoneda B).hom N` applied to a cocycle — an element, not a wrapper; the equation lemma plus `…_iCycles` is its interface (same idiom as CFT.Cup.tateNegTwoTateCycle).",
+ "task": "port-cup-l10-1",
+ "date": "2026-10-01"
+}

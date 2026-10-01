@@ -644,11 +644,7 @@ private lemma homologyπ_cyclesMk_reindex {M : Rep k G} {i j : ℤ} (h : i = j)
 `Int.negOnePow p` chain-level sign produced by `cochainCup_leibniz`. -/
 private lemma neg_one_pow_natAbs_zsmul_negOnePow {M : ModuleCat k} (p : ℤ) (x : M) :
     ((-1 : k) ^ p.natAbs) • ((Int.negOnePow p : ℤ) • x) = x := by
-  have hsgn : ((-1 : k) ^ p.natAbs) = ((Int.negOnePow p : ℤ) : k) := by
-    rcases Int.even_or_odd p with hp | hp
-    · rw [(Int.natAbs_even.mpr hp).neg_one_pow, Int.negOnePow_even p hp]; simp
-    · rw [(Int.natAbs_odd.mpr hp).neg_one_pow, Int.negOnePow_odd p hp]; simp
-  rw [← Int.cast_smul_eq_zsmul k (Int.negOnePow p : ℤ) x, hsgn, smul_smul,
+  rw [← Int.cast_smul_eq_zsmul k (Int.negOnePow p : ℤ) x, ← Int.coe_negOnePow k p, smul_smul,
     ← Int.cast_mul, ← Units.val_mul, Int.units_mul_self, Units.val_one, Int.cast_one, one_smul]
 
 set_option backward.isDefEq.respectTransparency.types false in

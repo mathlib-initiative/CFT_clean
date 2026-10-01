@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.ProfiniteCohomology.relabelHomLin",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] relabelHomLin` right after the definition in CFT/ProfiniteCohomology/TruncHomRelabel.lean (transparent wrapper: the composite `φ.hom.hom.toLinearMap ∘ₗ f.hom.toLinearMap ∘ₗ relabelLin e i` of known linear maps)",
+   "outcome": "seam removed; no proof had to change. Seams it was load-bearing for: relabelHom_comm.",
+   "evidence": "seamcheck of CFT.ProfiniteCohomology.TruncHomRelabel before the tags (.lake/seams.json): needs_ours listed this definition; after (.lake/seams6.json): hidden_needs_ours 0 over the captured failures (the one uncaptured theorem, infTransShifted_f_eq, hits the checker's maxRecDepth at both .implicit and .default). `lake build CFT.ProfiniteCohomology.TruncHomRelabel` green."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): the composite `φ.hom.hom.toLinearMap ∘ₗ f.hom.toLinearMap ∘ₗ relabelLin e i` of known linear maps. Tagging it is the fix.",
+ "wrapper": "the composite `φ.hom.hom.toLinearMap ∘ₗ f.hom.toLinearMap ∘ₗ relabelLin e i` of known linear maps",
+ "task": "port-profinitecohomology-l08-3",
+ "date": "2026-10-01"
+}

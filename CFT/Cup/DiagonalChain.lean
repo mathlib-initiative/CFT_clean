@@ -114,6 +114,87 @@ private lemma val_succAbove_eq {n : ℕ} (p : Fin (n + 1)) (i : Fin n) :
   · rw [Fin.succAbove_of_le_castSucc _ _ h, Fin.val_succ, ite_eq_right]
     simp only [Fin.le_def, Fin.val_castSucc] at h; omega
 
+/-! ### `Fin.append` / `Fin.insertNth` value-congruence helpers
+
+Value-level congruences for `Fin.append`/`Fin.insertNth` across arity equalities: blocks
+agreeing value-wise and indices with equal underlying values give equal entries. -/
+
+/-- `Fin.append` congruence across an arity equality of the front block. -/
+private lemma fin_append_congr_left {α : Type*} {n n' m : ℕ} (a : Fin n → α)
+    (a' : Fin n' → α) (t : Fin m → α) (J : Fin (n + m)) (J' : Fin (n' + m)) (hn : n = n')
+    (hJ : (J : ℕ) = (J' : ℕ)) (ha : ∀ (v : ℕ) (h : v < n) (h' : v < n'), a ⟨v, h⟩ = a' ⟨v, h'⟩) :
+    Fin.append a t J = Fin.append a' t J' := by
+  subst hn
+  have haa : a = a' := funext fun v => ha v.1 v.2 v.2
+  rw [haa, (Fin.ext hJ : J = J')]
+
+/-- `Fin.append` congruence across an arity equality of the back block. -/
+private lemma fin_append_congr_right {α : Type*} {a b b' : ℕ} (v : Fin a → α) (w : Fin b → α)
+    (w' : Fin b' → α) (J : Fin (a + b)) (J' : Fin (a + b')) (hb : b = b')
+    (hJ : (J : ℕ) = (J' : ℕ)) (hw : ∀ (u : ℕ) (h : u < b) (h' : u < b'), w ⟨u, h⟩ = w' ⟨u, h'⟩) :
+    Fin.append v w J = Fin.append v w' J' := by
+  subst hb
+  have hww : w = w' := funext fun u => hw u.1 u.2 u.2
+  rw [hww, (Fin.ext hJ : J = J')]
+
+/-- `Fin.append` congruence across arity equalities of both blocks. -/
+private lemma fin_append_congr {α : Type*} {n n' m m' : ℕ} (a : Fin n → α) (a' : Fin n' → α)
+    (t : Fin m → α) (t' : Fin m' → α) (J : Fin (n + m)) (J' : Fin (n' + m'))
+    (hn : n = n') (hm : m = m') (hJ : (J : ℕ) = (J' : ℕ))
+    (ha : ∀ (v : ℕ) (h : v < n) (h' : v < n'), a (Fin.mk v h) = a' (Fin.mk v h'))
+    (ht : ∀ (v : ℕ) (h : v < m) (h' : v < m'), t (Fin.mk v h) = t' (Fin.mk v h')) :
+    Fin.append a t J = Fin.append a' t' J' := by
+  subst hn; subst hm
+  have haa : a = a' := funext fun v => ha v.1 v.2 v.2
+  have htt : t = t' := funext fun v => ht v.1 v.2 v.2
+  rw [haa, htt, (Fin.ext hJ : J = J')]
+
+/-- `Fin.insertNth` congruence across an arity equality. -/
+private lemma fin_insertNth_congr {α : Type*} {n n' : ℕ} (p : Fin (n + 1)) (p' : Fin (n' + 1))
+    (x : α) (f : Fin n → α) (f' : Fin n' → α) (J : Fin (n + 1)) (J' : Fin (n' + 1))
+    (hn : n = n') (hp : (p : ℕ) = (p' : ℕ)) (hJ : (J : ℕ) = (J' : ℕ))
+    (hf : ∀ (v : ℕ) (h : v < n) (h' : v < n'), f (Fin.mk v h) = f' (Fin.mk v h')) :
+    (Fin.insertNth p x f : Fin (n + 1) → α) J = (Fin.insertNth p' x f' : Fin (n' + 1) → α) J' := by
+  subst hn
+  have hpp : p = p' := Fin.ext hp
+  have hff : f = f' := funext fun v => hf v.1 v.2 v.2
+  have hJJ : J = J' := Fin.ext hJ
+  rw [hpp, hff, hJJ]
+
+/-- `Fin.insertNth` congruence for value-matched tails of possibly different arities. -/
+private lemma fin_insertNth_congr_val {α : Type*} {N M : ℕ} (t : α) (P : Fin (N + 1))
+    (P' : Fin (M + 1)) (cc : Fin N → α) (cc' : Fin M → α) (j : Fin (N + 1)) (j' : Fin (M + 1))
+    (hP : (P : ℕ) = (P' : ℕ)) (hj : (j : ℕ) = (j' : ℕ))
+    (hcc : ∀ (a : Fin N) (a' : Fin M), (a : ℕ) = (a' : ℕ) → cc a = cc' a') :
+    (Fin.insertNth P t cc : Fin (N + 1) → α) j = (Fin.insertNth P' t cc' : Fin (M + 1) → α) j' := by
+  by_cases hjp : (j : ℕ) = (P : ℕ)
+  · have e1 : j = P := Fin.ext hjp
+    have e2 : j' = P' := Fin.ext (by omega)
+    subst e1 e2
+    rw [Fin.insertNth_apply_same, Fin.insertNth_apply_same]
+  · obtain ⟨z, rfl⟩ := Fin.exists_succAbove_eq (x := j) (y := P)
+      (by intro h; exact hjp (by rw [h]))
+    obtain ⟨z', hz'⟩ := Fin.exists_succAbove_eq (x := j') (y := P')
+      (by intro h; apply hjp; have hv := congrArg Fin.val h; omega)
+    rw [← hz', Fin.insertNth_apply_succAbove, Fin.insertNth_apply_succAbove]
+    apply hcc
+    have hzz : (P.succAbove z : ℕ) = (P'.succAbove z' : ℕ) := by rw [hj, hz']
+    rw [val_succAbove_eq, val_succAbove_eq] at hzz
+    split_ifs at hzz <;> omega
+
+/-- `Fin.insertNth` into a `Fin.append` with a fixed front block, across an arity equality of
+the back block. -/
+private lemma fin_insertNth_append_congr_right {α : Type*} {a b b' : ℕ} (P : Fin (a + b + 1))
+    (P' : Fin (a + b' + 1)) (τ : α) (v : Fin a → α) (w : Fin b → α) (w' : Fin b' → α)
+    (J : Fin (a + b + 1)) (J' : Fin (a + b' + 1)) (hb : b = b') (hP : (P : ℕ) = (P' : ℕ))
+    (hJ : (J : ℕ) = (J' : ℕ)) (hw : ∀ (u : ℕ) (h : u < b) (h' : u < b'), w ⟨u, h⟩ = w' ⟨u, h'⟩) :
+    (Fin.insertNth (α := fun _ => α) P τ (Fin.append v w) J : α)
+      = (Fin.insertNth (α := fun _ => α) P' τ (Fin.append v w') J' : α) := by
+  subst hb
+  have hww : w = w' := funext fun u => hw u.1 u.2 u.2
+  rw [hww, (Fin.ext hP : P = P'), (Fin.ext hJ : J = J')]
+
+
 omit [Finite H] [DecidableEq H] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Pure Alexander–Whitney `Finset.sum` cancellation** (the combinatorial core of
@@ -1423,35 +1504,11 @@ theorem diagonalφ_chain_neg (p q : ℤ) (hp : p ≤ -1) (hq : q ≤ -1) :
             (-(↑((-Int.negSucc (n + 1) - 1).toNat + 1) : ℤ)) (Int.negSucc (n + 1))
             (by omega) (by omega)]
         simp only [finCongr_apply, Fin.val_cast]
-        -- Pure `Fin.insertNth` reindexing helper: two insertions with `val`-equal
-        -- position, `val`-equal query index, and `val`-matched tail functions agree.
-        have hins : ∀ {N M : ℕ} (P : Fin (N + 1)) (P' : Fin (M + 1))
-            (cc : Fin N → H) (cc' : Fin M → H)
-            (j : Fin (N + 1)) (j' : Fin (M + 1)),
-            (P : ℕ) = (P' : ℕ) → (j : ℕ) = (j' : ℕ) →
-            (∀ (a : Fin N) (a' : Fin M), (a : ℕ) = (a' : ℕ) → cc a = cc' a') →
-            (Fin.insertNth P t cc : Fin (N + 1) → H) j
-              = (Fin.insertNth P' t cc' : Fin (M + 1) → H) j' := by
-          intro N M P P' cc cc' j j' hP hj hcc
-          by_cases hjp : (j : ℕ) = (P : ℕ)
-          · have e1 : j = P := Fin.ext hjp
-            have e2 : j' = P' := Fin.ext (by omega)
-            subst e1 e2
-            rw [Fin.insertNth_apply_same, Fin.insertNth_apply_same]
-          · obtain ⟨z, rfl⟩ := Fin.exists_succAbove_eq (x := j) (y := P)
-              (by intro h; exact hjp (by rw [h]))
-            obtain ⟨z', hz'⟩ := Fin.exists_succAbove_eq (x := j') (y := P')
-              (by intro h; apply hjp; have hv := congrArg Fin.val h; omega)
-            rw [← hz', Fin.insertNth_apply_succAbove, Fin.insertNth_apply_succAbove]
-            apply hcc
-            have hzz : (P.succAbove z : ℕ) = (P'.succAbove z' : ℕ) := by rw [hj, hz']
-            rw [val_succAbove_eq, val_succAbove_eq] at hzz
-            split_ifs at hzz <;> omega
         refine congrArg₂ (· • ·) rfl (congrArg₂ (· ⊗ₜ[k] ·) ?_ ?_)
         · refine congrArg _ (congrArg (fun u => MonoidAlgebra.single u (1 : k)) ?_)
           funext i
           simp only [negSplitFun, Fin.val_cast]
-          apply hins
+          apply fin_insertNth_congr_val
           · simp
           · simp
           · intro a a' ha
@@ -1460,7 +1517,7 @@ theorem diagonalφ_chain_neg (p q : ℤ) (hp : p ≤ -1) (hq : q ≤ -1) :
         · refine congrArg _ (congrArg (fun u => MonoidAlgebra.single u (1 : k)) ?_)
           funext i
           simp only [negSplitFun, Fin.val_cast]
-          apply hins
+          apply fin_insertNth_congr_val
           · simp
           · simp only [Fin.val_cast]; omega
           · intro a a' ha
@@ -1804,19 +1861,6 @@ theorem diagonalφ_chain_plusMinus (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
     set c' : Fin (P + 1 + 1) → H := fun i => c (finCongr hc.symm i) with hc'
     convert diagonalφ_chain_plusMinus_AW_match k H P c' using 2
     · -- LHS strip: distribute the codomain `eqToHom ⊗ eqToHom` over `∑ j ∑ τ`,
-      -- strip both transports via `eqToHom_tensor_termIso_inv_single`, reshape the
-      -- `single _ (1*(-1)^j)` coefficient into the outer `negOnePow j •`, and match
-      -- the `Fin.cast` relabel of `plusMinusFront (↑P+1+-1).toNat (- -1).toNat`
-      -- with `plusMinusFront P 1`.
-      have append_val : ∀ {n n' m : ℕ} (a : Fin n → H) (a' : Fin n' → H)
-          (t : Fin m → H) (J : Fin (n + m)) (J' : Fin (n' + m)) (hn : n = n')
-          (hJ : (J : ℕ) = (J' : ℕ))
-          (ha : ∀ (v : ℕ) (h : v < n) (h' : v < n'), a ⟨v, h⟩ = a' ⟨v, h'⟩),
-          Fin.append a t J = Fin.append a' t J' := by
-        intro n n' m a a' t J J' hn hJ ha
-        subst hn
-        have haa : a = a' := funext fun v => ha v.1 v.2 v.2
-        rw [haa, (Fin.ext hJ : J = J')]
       rw [map_sum]
       have hj : ((P : ℤ) + 1 + -1).toNat + 1 + 1 = P + 1 + 1 := by omega
       refine Fintype.sum_equiv (finCongr hj) _ _ (fun j => ?_)
@@ -1836,7 +1880,7 @@ theorem diagonalφ_chain_plusMinus (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
         refine congrArg _ (congrArg (MonoidAlgebra.single · ((-1 : k) ^ (j : ℕ))) ?_)
         funext i
         simp only [plusMinusFront, termEntries_ofNat]
-        refine append_val _ _ _ _ _ (by omega) ?_ ?_
+        refine fin_append_congr_left _ _ _ _ _ (by omega) ?_ ?_
         · rfl
         · intro v hv hv'
           change (c _ : H) = c _
@@ -1940,15 +1984,6 @@ theorem diagonalφ_chain_plusMinus (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
       rw [show ((A : ℤ) + ((R + 2 : ℕ) : ℤ)) = ((A + R + 2 : ℕ) : ℤ) from by push_cast; ring,
         Int.coe_negOnePow_natCast]
       push_cast; rw [show A + (R + 1) + 1 = A + R + 2 from by omega]
-    have append_val : ∀ {n n' m : ℕ} (a : Fin n → H) (a' : Fin n' → H)
-        (t : Fin m → H) (J : Fin (n + m)) (J' : Fin (n' + m)) (hn : n = n')
-        (hJ : (J : ℕ) = (J' : ℕ))
-        (ha : ∀ (v : ℕ) (h : v < n) (h' : v < n'), a ⟨v, h⟩ = a' ⟨v, h'⟩),
-        Fin.append a t J = Fin.append a' t J' := by
-      intro n n' m a a' t J J' hn hJ ha
-      subst hn
-      have haa : a = a' := funext fun v => ha v.1 v.2 v.2
-      rw [haa, (Fin.ext hJ : J = J')]
     have hNL : ((A : ℤ) + ((R + 2 : ℕ) : ℤ) + -((R + 2 : ℕ) : ℤ)).toNat + 1 + 1 = A + 2 := by omega
     have hQL : (- -((R + 2 : ℕ) : ℤ)).toNat = R + 1 + 1 := by omega
     apply (MonoidAlgebra.mapDomainLinearEquiv k k E).injective
@@ -1970,7 +2005,7 @@ theorem diagonalφ_chain_plusMinus (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
       · funext z
         simp only [Equiv.prodCongr_apply, Equiv.arrowCongr_apply, Equiv.coe_refl,
           Function.comp, Prod.map, finCongr_symm, finCongr_apply, id_eq]
-        refine append_val _ _ _ _ _ (by omega) (by
+        refine fin_append_congr_left _ _ _ _ _ (by omega) (by
           simp only [Fin.val_cast]) ?_
         intro v h h'
         change c _ = c _
@@ -2009,7 +2044,7 @@ theorem diagonalφ_chain_plusMinus (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
           simp only [Equiv.prodCongr_apply, Equiv.arrowCongr_apply, Equiv.coe_refl,
             Function.comp, Prod.map, finCongr_symm, finCongr_apply, id_eq,
             faceDrop, plusMinusFront]
-          refine append_val _ _ _ _ _ (by simp only [termEntries_ofNat]; omega) (by
+          refine fin_append_congr_left _ _ _ _ _ (by simp only [termEntries_ofNat]; omega) (by
             simp only [Fin.val_cast, Fin.succAbove, Fin.lt_def,
               apply_ite Fin.val, Fin.val_succ, Fin.val_castSucc]) ?_
           intro v h h'
@@ -2026,19 +2061,6 @@ theorem diagonalφ_chain_plusMinus (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
         -- explicit `congrArg`; `congr 1` here `whnf`'d the scaled tensor-sum bodies
         -- and was the original ≤800000 `whnf` timeout site.
         refine congrArg (fun y => ((-1 : k) ^ (A + (R + 1) + 1)) • y) ?_
-        -- `term2 = F2` (front `Fin.append c₀` vs `plusMinusFront`; back `insertNth`
-        -- of the reversed `plusMinusBack`).
-        have append_val2 : ∀ {n n' m m' : ℕ} (a : Fin n → H) (a' : Fin n' → H)
-            (t : Fin m → H) (t' : Fin m' → H) (J : Fin (n + m)) (J' : Fin (n' + m'))
-            (hn : n = n') (hm : m = m') (hJ : (J : ℕ) = (J' : ℕ))
-            (ha : ∀ (v : ℕ) (h : v < n) (h' : v < n'), a (Fin.mk v h) = a' (Fin.mk v h'))
-            (ht : ∀ (v : ℕ) (h : v < m) (h' : v < m'), t (Fin.mk v h) = t' (Fin.mk v h')),
-            Fin.append a t J = Fin.append a' t' J' := by
-          intro n n' m m' a a' t t' J J' hn hm hJ ha ht
-          subst hn; subst hm
-          have haa : a = a' := funext fun v => ha v.1 v.2 v.2
-          have htt : t = t' := funext fun v => ht v.1 v.2 v.2
-          rw [haa, htt, (Fin.ext hJ : J = J')]
         have htoτ : R + 1 = (-(-((R + 2 : ℕ) : ℤ) + 1)).toNat := by omega
         have htoP : R + 1 + 1 = (-(-((R + 2 : ℕ) : ℤ) + 1)).toNat + 1 := by omega
         refine Fintype.sum_equiv
@@ -2057,7 +2079,7 @@ theorem diagonalφ_chain_plusMinus (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
             simp only [Equiv.prodCongr_apply, Equiv.arrowCongr_apply, Equiv.coe_refl,
               Function.comp, Prod.map, finCongr_symm, finCongr_apply, id_eq,
               plusMinusFront]
-            refine append_val2 _ _ _ _ _ _ ?_ ?_ ?_ ?_ ?_
+            refine fin_append_congr _ _ _ _ _ _ ?_ ?_ ?_ ?_ ?_
             · simp only [termEntries_ofNat]; omega
             · omega
             · rfl
@@ -2069,23 +2091,10 @@ theorem diagonalφ_chain_plusMinus (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
               change τ' _ = τ' _
               congr 1
           · -- back block: `P'.insertNth σ (τ' ∘ rev)` vs the reversed `plusMinusBack`
-            -- `insertNth`.  Pure `Fin.insertNth` position/`Fin.rev` bookkeeping.
-            have insertNth_val_congr : ∀ {n n' : ℕ} (p : Fin (n + 1)) (p' : Fin (n' + 1))
-                (x : H) (f : Fin n → H) (f' : Fin n' → H) (J : Fin (n + 1)) (J' : Fin (n' + 1))
-                (hn : n = n') (hp : (p : ℕ) = (p' : ℕ)) (hJ : (J : ℕ) = (J' : ℕ))
-                (hf : ∀ (v : ℕ) (h : v < n) (h' : v < n'), f (Fin.mk v h) = f' (Fin.mk v h')),
-                (Fin.insertNth p x f : Fin (n + 1) → H) J
-                  = (Fin.insertNth p' x f' : Fin (n' + 1) → H) J' := by
-              intro n n' p p' x f f' J J' hn hp hJ hf
-              subst hn
-              have hpp : p = p' := Fin.ext hp
-              have hff : f = f' := funext fun v => hf v.1 v.2 v.2
-              have hJJ : J = J' := Fin.ext hJ
-              rw [hpp, hff, hJJ]
             simp only [Equiv.prodCongr_apply, Prod.map,
               finCongr_apply]
             funext z
-            refine insertNth_val_congr _ _ _ _ _ _ _ (by omega)
+            refine fin_insertNth_congr _ _ _ _ _ _ _ (by omega)
               (by simp only [Fin.val_cast])
               (by simp only [finCongr_symm, finCongr_apply_coe]) ?_
             intro v h h'
@@ -3330,13 +3339,6 @@ private theorem diagonalφ_chain_posNeg_caseD (p q : ℤ) (hp : 0 ≤ p) (hq : q
       -- Residual: the pure combinatorial (Alexander–Whitney) τ-sum equality of
       -- the explicit expansions.
       have hNZn : NeZero (termEntries (p + q + 1)) := ⟨by rw [hE1]; omega⟩
-      have htI : ∀ (A B : ℤ) (h : A = B) (γ : Fin (termEntries A) → H),
-          (Rep.Hom.hom (eqToHom (congrArg (completeStandardComplex k H).X h)))
-              ((Rep.Hom.hom (termIso k H A).inv) (MonoidAlgebra.single γ (1 : k)))
-            = (Rep.Hom.hom (termIso k H B).inv)
-                (MonoidAlgebra.single
-                  (fun i => γ (finCongr (congrArg termEntries h).symm i)) (1 : k)) := by
-        intro A B h γ; subst h; simp [finCongr]
       have hnegconv : ∀ (a b : ℕ) [NeZero b] (β : Fin (a + b) → H) (r : k),
           (Rep.Hom.hom (mixedNegIso k H a b).inv) (MonoidAlgebra.single β r)
             = (Rep.Hom.hom (termIso k H (-(a : ℤ) - (b : ℤ))).inv)
@@ -3371,7 +3373,6 @@ private theorem diagonalφ_chain_posNeg_caseD (p q : ℤ) (hp : 0 ≤ p) (hq : q
       -- Every leg is now `eqToHom.hom (iso.inv (single …))`; transport each onto
       -- the pure `termIso p` / `termIso q` frame.
       have hpp : (↑p.toNat : ℤ) = p := Int.toNat_of_nonneg hp
-      -- Coefficient-general version of `htI`.
       have htIr : ∀ (A B : ℤ) (h : A = B) (γ : Fin (termEntries A) → H) (r : k),
           (Rep.Hom.hom (eqToHom (congrArg (completeStandardComplex k H).X h)))
               ((Rep.Hom.hom (termIso k H A).inv) (MonoidAlgebra.single γ r))
@@ -3462,18 +3463,6 @@ private theorem diagonalφ_chain_posNeg_caseD (p q : ℤ) (hp : 0 ≤ p) (hq : q
         rw [Int.coe_negOnePow_natCast, ← Int.cast_smul_eq_zsmul k]
         push_cast
         ring_nf
-      -- Back-block reindex helper: a `Fin.append` with a fixed front block and
-      -- val-agreeing back blocks, evaluated at val-equal indices (through any
-      -- val-preserving `finCongr` casts), gives the same value.
-      have append_val2 : ∀ {a b b' : ℕ} (v : Fin a → H) (w : Fin b → H)
-          (w' : Fin b' → H) (J : Fin (a + b)) (J' : Fin (a + b'))
-          (hb : b = b') (hJ : (J : ℕ) = (J' : ℕ))
-          (hw : ∀ (u : ℕ) (h : u < b) (h' : u < b'), w ⟨u, h⟩ = w' ⟨u, h'⟩),
-          Fin.append v w J = Fin.append v w' J' := by
-        intro a b b' v w w' J J' hb hJ hw
-        subst hb
-        have hww : w = w' := funext fun u => hw u.1 u.2 u.2
-        rw [hww, (Fin.ext hJ : J = J')]
       refine Eq.trans ?_ (hmap.trans ?_)
       · rfl
       · simp only [TensorProduct.sum_tmul]
@@ -3484,27 +3473,11 @@ private theorem diagonalφ_chain_posNeg_caseD (p q : ℤ) (hp : 0 ≤ p) (hq : q
           refine congr_arg₂ (· ⊗ₜ[k] ·) rfl ?_
           refine congrArg (fun f => MonoidAlgebra.single f (1 : k)) ?_
           funext i
-          refine append_val2 (fun j => x j.rev) c (fun j => c ((finCongr (Eq.symm hE1)) j))
-            _ _ hE1 rfl ?_
+          refine fin_append_congr_right (fun j => x j.rev) c
+            (fun j => c ((finCongr (Eq.symm hE1)) j)) _ _ hE1 rfl ?_
           intro u h h'
           exact congrArg c (Fin.ext rfl)
         · -- Back `1 ⊗ d` neighbour (`negOnePow`-signed): the residual insertNth/
-          -- append reindex of the pos-sum index and the back tensor factor.
-          -- Val-based `insertNth`-of-`append` reindex helper analogous to
-          -- `append_val2`: back blocks agreeing val-wise, insertion positions and
-          -- evaluation indices agreeing val-wise (through any val-preserving
-          -- `finCongr` casts) give the same value.
-          have insertNth_append_val : ∀ {a b b' : ℕ} (P : Fin (a + b + 1))
-              (P' : Fin (a + b' + 1)) (τ : H) (v : Fin a → H) (w : Fin b → H)
-              (w' : Fin b' → H) (J : Fin (a + b + 1)) (J' : Fin (a + b' + 1)),
-              b = b' → (P : ℕ) = (P' : ℕ) → (J : ℕ) = (J' : ℕ) →
-              (∀ (u : ℕ) (h : u < b) (h' : u < b'), w ⟨u, h⟩ = w' ⟨u, h'⟩) →
-              (Fin.insertNth (α := fun _ => H) P τ (Fin.append v w) J : H)
-                = (Fin.insertNth (α := fun _ => H) P' τ (Fin.append v w') J' : H) := by
-            intro a b b' P P' τ v w w' J J' hb hP hJ hw
-            subst hb
-            have hww : w = w' := funext fun u => hw u.1 u.2 u.2
-            rw [hww, (Fin.ext hP : P = P'), (Fin.ext hJ : J = J')]
           -- Distribute the (constant-front) tmul over the pos/`τ` double sum, then
           -- align the pos-index arity via a val-preserving `finCongr` equivalence.
           congr 1
@@ -3520,7 +3493,7 @@ private theorem diagonalφ_chain_posNeg_caseD (p q : ℤ) (hp : 0 ≤ p) (hq : q
                 = (x_1 : ℕ) from finCongr_apply_coe hE2' x_1]
           refine congrArg (fun f => MonoidAlgebra.single f (1 * (-1 : k) ^ (x_1 : ℕ))) ?_
           funext i
-          refine insertNth_append_val x_1 (finCongr hE2' x_1) x_2 (fun j => x j.rev)
+          refine fin_insertNth_append_congr_right x_1 (finCongr hE2' x_1) x_2 (fun j => x j.rev)
             c (fun j => c ((finCongr (Eq.symm hE2)) j)) _ _ hE2 ?_ ?_ ?_
           · exact (finCongr_apply_coe hE2' x_1).symm
           · simp only [finCongr_apply_coe]

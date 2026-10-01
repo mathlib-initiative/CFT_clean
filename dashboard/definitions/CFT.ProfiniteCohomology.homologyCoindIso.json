@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.homologyCoindIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rewrite `(homologyCoindIso A K n).inv` by its equation lemma and `Iso.trans_inv`, `Functor.mapIso_inv`, `Iso.symm_inv`, `groupHomology.functor_map`",
+   "outcome": "fails: the composite `(groupHomology.functor k G n).mapIso _ ≪≫ groupHomology.indIso _ _ n` is typed through `groupHomology.functor` and is not type-correct at implicit transparency",
+   "evidence": "lake build CFT.ProfiniteCohomology.ShapiroHomologyIsoNegBridge: `Tactic rewrite failed: Did not find an occurrence of the pattern (?α ≪≫ ?β).inv ... The target expression is not type-correct under the implicit transparency level`"
+  },
+  {
+   "fix": "API lemma `homologyCoindIso_inv` (HomologyRestriction.lean, `:= rfl`): the inverse is `(groupHomology.indIso K (Res A) n).inv ≫ groupHomology.map (MonoidHom.id G) (Rep.indCoindIso (Res A)).hom n`; consumer shapiroHomologyIsoNeg_hom_eq_indIso repointed to it",
+   "outcome": "works: shapiroHomologyIsoNeg_hom_eq_indIso passes the strict check (0 failures in ShapiroHomologyIsoNegBridge)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.ShapiroHomologyIsoNegBridge: checked 3, fail 0"
+  }
+ ],
+ "reason": "a construction (functor mapIso composed with Mathlib's Shapiro iso), not a transparent wrapper; the rfl API lemma is the intended unfolding point",
+ "task": "port-profinitecohomology-l19-1",
+ "date": "2026-10-03"
+}

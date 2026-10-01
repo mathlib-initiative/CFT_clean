@@ -66,6 +66,17 @@ noncomputable def homologyCoindIso :
       (Rep.indCoindIso (Rep.res K.subtype A)).symm ≪≫
     groupHomology.indIso K (Rep.res K.subtype A) n
 
+open Classical in
+/-- **The inverse of `homologyCoindIso`** is the classical Shapiro leg: the inverse of
+`groupHomology.indIso` followed by the change-of-coefficients map along
+`Rep.indCoindIso : ind ≅ coind`.  This is the API consumers should use instead of unfolding
+`homologyCoindIso` (whose composite is typed through `groupHomology.functor`). -/
+lemma homologyCoindIso_inv :
+    (homologyCoindIso A K n).inv
+      = (groupHomology.indIso K (Rep.res K.subtype A) n).inv
+        ≫ groupHomology.map (MonoidHom.id G) (Rep.indCoindIso (Rep.res K.subtype A)).hom n :=
+  rfl
+
 /-- **Homology-level restriction map** `Hₙ(G, A) ⟶ Hₙ(K, A|_K)`.
 
 This is the exact homology analogue of the Tate factorisation

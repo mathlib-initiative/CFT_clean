@@ -5219,6 +5219,38 @@
   "task": "port-cup-l09-1",
   "date": "2026-09-30"
  },
+ "CFT.Cup.DiagonalChain::backward.isDefEq.respectTransparency.types=false::diagonalφ_chain_pos_faceSum": {
+  "cause": "upstream",
+  "needs": [
+   "Fin.succAbove",
+   "Mod.mod",
+   "FreeAddMonoid.ofList",
+   "addConGen"
+  ],
+  "note": "Load-bearing (port-cup-l10-1 session 1: removing the marker breaks the build). seamcheck (.lake/seams_final.json) reports the row declared, not captured, needs_ours []: only Mathlib's `Fin.succAbove`/`TensorProduct` quotient internals unfold when the face tuples are matched under `TensorProduct.tmul`; no CFT definition in the load-bearing set.",
+  "task": "port-cup-l10-1-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.DiagonalChain::backward.isDefEq.respectTransparency.types=false::diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush": {
+  "cause": "upstream",
+  "needs": [
+   "finCongr",
+   "Equiv.arrowCongr",
+   "Equiv.refl"
+  ],
+  "note": "Load-bearing (port-cup-l10-1 session 1: removing it, also with maxHeartbeats 200000/400000, fails). seamcheck (.lake/seams_final.json): captured, needs_ours []; the residual is Mathlib's `finCongr`/`Equiv.arrowCongr` reindex of the `Int.negOnePow` sign index (`↑↑i` vs `↑↑(finCongr hAB i)`).",
+  "task": "port-cup-l10-1-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.DiagonalChain::maxRecDepth=8000::rhsTerm1_seam_reindexDiag_negEdge_single'": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ofMulActionDualIso"
+  ],
+  "note": "Load-bearing elaboration depth (port-cup-l10-1 session 1: without it, 'maximum recursion depth has been reached'). seamcheck row not captured; its partial needs name `Rep.ofMulActionDualIso` (namespace `Rep`, defined in CFT.Foundations.DualStandardComplex; existing verdict api-lemma, dashboard/definitions/Rep.ofMulActionDualIso.json) plus Mathlib's `Rep.ihom`/`Multiset` internals. The same marker on `rhsTerm2_reindexDiag_negEdge_single'` passes seamcheck.",
+  "task": "port-cup-l10-1-1",
+  "date": "2026-10-01"
+ },
  "CFT.Cup.DiagonalChainPlusMinusBoundary::upstream::d_eqToHom_phiPlusMinus_int_single": {
   "cause": "upstream",
   "needs": [

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l10-1
 title: "Port 5 Cup module(s), import level 10, slab 6: DiagonalChain, TateCocycleICycles, TateConnectingCochain, TateNegOneTargetFactor, TateNegTwoFirstFactor"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l01-1, port-cup-l03-1, port-cup-l06-1, port-cup-l07-1, port-cup-l08-1, port-cup-l08-2, port-cup-l09-1, port-cup-l09-2, port-cup-l10-1-1]
 summary: "Port 5 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 6; per-definition attempt budget: 25 tool calls)."
@@ -115,3 +115,4 @@ notes: |
   - Watch for NOT-CAPTURED theorems: a cleanup that makes seamcheck capture them (e.g. replacing a `change` by a lemma)
     can expose a hidden `ours` seam the gate then fails on; re-run seamcheck on the module after every such cleanup
     (~4 min: `python3 dashboard/tools/seamcheck.py --repo . --cache none --out .lake/s.json CFT.Cup.TateConnectingCochain`).
+  2026-10-01: DiagonalChain landed by port-cup-l10-1-1 (see its notes); all five modules of this chunk are on the branch.

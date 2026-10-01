@@ -221,12 +221,23 @@ theorem isIso_tateδ_of_acyclic_middle {S : ShortComplex (Rep k G)}
 Tate connecting map of a short exact sequence with Tate-acyclic middle term.
 Bundled form of `isIso_tateδ_of_acyclic_middle`. -/
 -- blueprint.tex foundations:dim-shift
+-- `@[implicit_reducible]`: an iso relabel (`asIso` of the Tate connecting map), a transparent
+-- wrapper; consumers read its `hom` as `TateCohomology.δ` without a seam.
+@[implicit_reducible]
 noncomputable def tateδIsoOfAcyclicMiddle {S : ShortComplex (Rep k G)}
     (hS : S.ShortExact) (hac : ∀ n, IsZero (tateCohomology S.X₂ n))
     (q : ℤ) :
     tateCohomology S.X₃ q ≅ tateCohomology S.X₁ (q + 1) :=
   haveI := isIso_tateδ_of_acyclic_middle hS hac q
   asIso (TateCohomology.δ hS q)
+
+/-- The forward map of `tateδIsoOfAcyclicMiddle` is the Tate connecting map.  The
+consumer-facing API of the bundled iso (its `asIso` construction need not be unfolded). -/
+@[simp]
+theorem tateδIsoOfAcyclicMiddle_hom {S : ShortComplex (Rep k G)}
+    (hS : S.ShortExact) (hac : ∀ n, IsZero (tateCohomology S.X₂ n)) (q : ℤ) :
+    (tateδIsoOfAcyclicMiddle hS hac q).hom = TateCohomology.δ hS q :=
+  rfl
 
 /-! ## Dimension-shift pairings (`cup-12-3-2`)
 

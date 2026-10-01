@@ -350,7 +350,7 @@ theorem tateCup_zero_negOne_of_acyclic_middle
   -- Isolate `cup''` by inverting the combined second-slot dimension-shift iso
   -- (the `δ`-isomorphism followed by the degree-correcting `eqToHom`).
   rw [Iso.eq_comp_inv]
-  simp only [Iso.trans_hom, tateδIsoOfAcyclicMiddle, asIso_hom, eqToIso.hom]
+  simp only [Iso.trans_hom, tateδIsoOfAcyclicMiddle_hom, eqToIso.hom]
   exact h
 
 /-- **Reusable first-slot `(-1, q)` corollary of `IsTateCup.delta_left`**
@@ -402,7 +402,7 @@ theorem tateCup_negOne_of_acyclic_middle
   -- Isolate `cup'' (-1) q` by inverting the combined target-slot dimension-shift
   -- iso (the `δ`-isomorphism followed by the degree-correcting `eqToHom`).
   rw [Iso.eq_comp_inv]
-  simp only [Iso.trans_hom, tateδIsoOfAcyclicMiddle, asIso_hom, eqToIso.hom]
+  simp only [Iso.trans_hom, tateδIsoOfAcyclicMiddle_hom, eqToIso.hom]
   exact h.symm
 
 /-! ## Associativity and graded-commutativity -/
@@ -420,7 +420,7 @@ theorem invariantsCup_braiding (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
     invariantsCup A B C φ =
       (β_ (groupCohomology.H0 A) (groupCohomology.H0 B)).hom ≫
         invariantsCup B A C ((β_ B A).hom ≫ φ) := by
-  unfold invariantsCup
+  rw [invariantsCup, invariantsCup]
   -- Slide the source braiding past the `H0Iso` tensor factor (braiding naturality),
   -- so both sides share the prefix `(H0Iso A).hom ⊗ (H0Iso B).hom`.
   slice_rhs 1 2 => rw [← BraidedCategory.braiding_naturality]
@@ -437,8 +437,9 @@ theorem invariantsCup_braiding (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
       TensorProduct.lift.tmul]
     -- `((β_ B A).hom ≫ φ).hom (b ⊗ a) = φ.hom (a ⊗ b)` by braiding on `Rep k G`.
     apply Subtype.ext
-    simp [invariantsBilin, Rep.hom_braiding,
-      Representation.TensorProduct.comm, TensorProduct.comm_tmul]
+    rw [invariantsBilin_apply_coe, invariantsBilin_apply_coe, Rep.hom_comp,
+      Representation.IntertwiningMap.comp_apply, Rep.hom_braiding,
+      Representation.Equiv.coe_toIntertwiningMap, Representation.TensorProduct.comm_apply]
   rw [key]
   simp only [Category.assoc]
 
@@ -535,11 +536,24 @@ for graded-commutativity (`cup:assoc-comm`) then reduce to the *uniqueness*
 transport lemmas `isTateCup_agree_*_step` applied to `F = tateCup`,
 `F' = tateCupSwap`, once `IsTateCup tateCupSwap` is established. -/
 -- blueprint.tex cup:assoc-comm; cup:tate (Prop. 2.13): graded-commutativity RHS as a family
+-- `@[implicit_reducible]`: a composite of existing maps (sign • braiding ≫ `tateCup` ≫ `eqToHom`)
+-- with no construction of its own, i.e. a transparent wrapper.
+@[implicit_reducible]
 noncomputable def tateCupSwap : TateCupFamily k G := fun A B C φ p q =>
   ((-1 : k) ^ (p * q).natAbs) •
     ((β_ (tateCohomology A p) (tateCohomology B q)).hom ≫
       tateCup (k:=k) (G:=G) B A C ((β_ B A).hom ≫ φ) q p ≫
       eqToHom (by rw [show (q + p : ℤ) = p + q by ring]))
+
+/-- Value of `tateCupSwap`: the signed, braided, degree-swapped `tateCup`.  The
+consumer-facing API of `tateCupSwap` (its body need not be unfolded). -/
+theorem tateCupSwap_apply (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (p q : ℤ) :
+    tateCupSwap A B C φ p q =
+      ((-1 : k) ^ (p * q).natAbs) •
+        ((β_ (tateCohomology A p) (tateCohomology B q)).hom ≫
+          tateCup (k:=k) (G:=G) B A C ((β_ B A).hom ≫ φ) q p ≫
+          eqToHom (by rw [show (q + p : ℤ) = p + q by ring])) :=
+  rfl
 
 /-- **Graded-commutativity holds at a fixed bidegree `(p, q)`** — the
 graded-commutativity identity of the Tate cup product, quantified over *all*
@@ -549,6 +563,9 @@ fixed `(p, q)` lets the dimension-shift steps (`cup:assoc-comm`) transport it
 between bidegrees by induction (the double integer induction is assembled in
 `cup-12-4-4`). -/
 -- blueprint.tex cup:assoc-comm; cup:tate (Prop. 2.13): graded-commutativity, one bidegree
+-- `@[implicit_reducible]`: a named `∀`-predicate with no construction of its own (a transparent
+-- wrapper); consumers `intro`/apply it as the quantified identity it abbreviates.
+@[implicit_reducible]
 def IsGradedCommAt (p q : ℤ) : Prop :=
   ∀ (A B C : Rep k G) (φ : A ⊗ B ⟶ C),
     tateCup (k:=k) (G:=G) A B C φ p q =
@@ -587,7 +604,7 @@ across the swap, carrying exactly the sign asymmetry between `delta_left`
 theorem tateCupSwap_isTateCup : IsTateCup (tateCupSwap (k := k) (G := G)) where
   functorial := by
     intro A B C A' B' C' fA fB fC φ φ' hcomm p q
-    simp only [tateCupSwap, Linear.comp_smul, Linear.smul_comp]
+    simp only [tateCupSwap_apply, Linear.comp_smul, Linear.smul_comp]
     congr 1
     have hcomm2 : (fB ⊗ₘ fA) ≫ ((β_ B' A').hom ≫ φ') = ((β_ B A).hom ≫ φ) ≫ fC := by
       rw [← Category.assoc, BraidedCategory.braiding_naturality, Category.assoc, hcomm,
@@ -601,7 +618,7 @@ theorem tateCupSwap_isTateCup : IsTateCup (tateCupSwap (k := k) (G := G)) where
     intro A B C φ
     have hswap : tateCupSwap (k := k) (G := G) A B C φ 0 0
         = tateCup (k := k) (G := G) A B C φ 0 0 := by
-      rw [tateCupSwap, show ((-1 : k) ^ ((0 : ℤ) * 0).natAbs) = 1 by norm_num, one_smul,
+      rw [tateCupSwap_apply, show ((-1 : k) ^ ((0 : ℤ) * 0).natAbs) = 1 by norm_num, one_smul,
         ← tateCup_graded_comm_zero_zero A B C φ]
     rw [hswap]
     exact (tateCup_isTateCup (k := k) (G := G)).degree_zero A B C φ
@@ -648,7 +665,7 @@ theorem tateCupSwap_isTateCup : IsTateCup (tateCupSwap (k := k) (G := G)) where
         ← key (show (q + p : ℤ) = p + q by ring), Category.assoc, eqToHom_trans]
     -- Unfold both swapped cups; pull scalars; braiding-naturality on the front of
     -- the LHS turns `(TateCohomology.δ ⊗ₘ 𝟙) ≫ β` into `β ≫ (𝟙 ⊗ₘ TateCohomology.δ)`.
-    simp only [tateCupSwap, Linear.comp_smul, Linear.smul_comp, Category.assoc]
+    simp only [tateCupSwap_apply, Linear.comp_smul, Linear.smul_comp, Category.assoc]
     rw [BraidedCategory.braiding_naturality_assoc, ← reassoc_of% hdr]
     simp only [Linear.smul_comp, Linear.comp_smul, Category.assoc, smul_smul]
     -- Reconcile the signs: `(p+1)*q = p*q + q` and `(-1)^q * (-1)^q = 1`.
@@ -676,7 +693,7 @@ theorem tateCupSwap_isTateCup : IsTateCup (tateCupSwap (k := k) (G := G)) where
     have hsign : ((-1 : k) ^ p.natAbs) * ((-1 : k) ^ (p * q).natAbs)
         = (-1 : k) ^ (p * (q + 1)).natAbs := by
       rw [show p * (q + 1) = p * q + p by ring, neg_one_pow_natAbs_add, mul_comm]
-    simp only [tateCupSwap, Linear.smul_comp, Linear.comp_smul, smul_smul, Category.assoc]
+    simp only [tateCupSwap_apply, Linear.smul_comp, Linear.comp_smul, smul_smul, Category.assoc]
     rw [hsign]
     congr 1
     -- Braiding-naturality pulls the connecting map through the swap braiding, then
@@ -751,7 +768,7 @@ theorem tateCup_graded_comm_left_step (p q : ℤ) :
   -- at bidegrees `(p + 1, q)` and `(p, q)`. The transport is the generic first-slot
   -- uniqueness step `isTateCup_step_left` applied to `tateCup`/`tateCupSwap`, whose
   -- `IsTateCup` witnesses are `tateCup_isTateCup` and `tateCupSwap_isTateCup`.
-  simpa only [tateCupSwap] using
+  simpa only [tateCupSwap_apply] using
     isTateCup_step_left (tateCup (k := k) (G := G)) (tateCupSwap (k := k) (G := G))
       tateCup_isTateCup tateCupSwap_isTateCup p q
 
@@ -807,9 +824,7 @@ theorem invariantsCup_apply (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     invariantsCup A B C φ (x ⊗ₜ[k] y)
       = (groupCohomology.H0Iso C).inv
           (invariantsBilin A B C φ ((groupCohomology.H0Iso A).hom x)
-            ((groupCohomology.H0Iso B).hom y)) := by
-  simp only [invariantsCup, ModuleCat.comp_apply,
-    ModuleCat.MonoidalCategory.tensorHom_tmul]
+            ((groupCohomology.H0Iso B).hom y)) :=
   rfl
 
 omit [Finite G] in
@@ -854,12 +869,17 @@ theorem invariantsCup_assoc_zero (A B C : Rep k G) :
     rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
       ModuleCat.MonoidalCategory.associator_hom_apply,
       ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.MonoidalCategory.tensorHom_tmul]
-    simp only [ModuleCat.id_apply, invariantsCup_apply, Iso.inv_hom_id_apply]
+    simp only [ModuleCat.id_apply]
+    rw [invariantsCup_apply, invariantsCup_apply, invariantsCup_apply, invariantsCup_apply,
+      Iso.inv_hom_id_apply, Iso.inv_hom_id_apply]
     apply congrArg
     apply Subtype.ext
-    simp only [invariantsBilin_coe, Rep.hom_inv_associator,
-      Representation.Equiv.coe_toIntertwiningMap]
-    rfl
+    rw [invariantsBilin_apply_coe, invariantsBilin_apply_coe, invariantsBilin_apply_coe,
+      invariantsBilin_apply_coe]
+    simp only [Rep.hom_inv_associator, Representation.Equiv.coe_toIntertwiningMap, Rep.hom_id,
+      Representation.IntertwiningMap.id_apply]
+    rw [← Representation.TensorProduct.assoc_apply A.ρ B.ρ C.ρ,
+      Representation.Equiv.symm_apply_apply]
 
 
 end CFT.Cup

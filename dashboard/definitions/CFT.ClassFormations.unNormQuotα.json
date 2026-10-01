@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unNormQuotα",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unNormQuotα` in CFT/ClassFormations/TateLESUNNormQuotZeroInput.lean",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "before: `unNormQuotα_comp_β_zero`, `unNormQuotShortComplex_exact` needed it; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateLESUNNormQuotZeroInput: before the tags 9 hidden `ours` failures in the module, after them hidden_needs_ours 0 (the remaining 3 hidden failures need only Mathlib constants: Submodule.mapQ/liftQ, Function.Exact). Targeted builds green."
+  }
+ ],
+ "reason": "Transparent wrapper: `Functor.whiskerLeft (unNormImageSurjProperty A A'' j).ι (unResidualQuotCoeffNatTrans …)`.",
+ "task": "port-classformations-l16-2",
+ "date": "2026-10-07"
+}

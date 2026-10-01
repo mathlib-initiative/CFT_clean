@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coinvariantsSESCokernel",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper), as for its invariants twin CFT.ClassFormations.invariantsSESCokernel",
+   "outcome": "coinvariantsSESCokernel_shortExact no longer needs it unfolded (residual load-bearing set: CategoryTheory.ShortComplex.cokernelSequence, Mathlib only)",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.HomologyMackeyHonestSES: needs_ours [coinvariantsSESCokernel] (.lake/seams5.json) -> [] (.lake/seams6.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.cokernelSequence (kernel.ι (coinvariantsMidMap S N))` — Mathlib's cokernel sequence of a known map, no API of its own.",
+ "task": "port-profinitecohomology-l09-2",
+ "date": "2026-10-06"
+}

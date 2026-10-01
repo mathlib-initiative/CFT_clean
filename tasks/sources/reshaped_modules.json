@@ -279,6 +279,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/LayerTransportCont.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep): the type of continuousLayerTransportMap is `(forgetTopModuleCat k).obj ((continuousCohomology k X n).obj (discreteModel M))` on both sides, now the object-level `continuousCohomology n (discreteModel M)` (the source type of the landed finiteGroupCohomologyIso it composes with); added by port-profinitecohomology-l09-2 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/LayerTransportSystems.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coinvariantsSESImage",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper), as for its invariants twin CFT.ClassFormations.invariantsSESImage",
+   "outcome": "coinvariantsSESImage_shortExact passes the strict check",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.HomologyMackeyHonestSES: needs_ours [coinvariantsSESImage] (.lake/seams5.json) -> not failing (.lake/seams6.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (Abelian.factorThruCoimage f') (F.map S.g) _` — a short complex of known maps, the zero condition a Prop field.",
+ "task": "port-profinitecohomology-l09-2",
+ "date": "2026-10-06"
+}

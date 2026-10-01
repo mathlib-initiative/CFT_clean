@@ -930,6 +930,8 @@ def render_summary(data: dict) -> str:
                    f"| {g['blast']} | {after or '—'} |")
     if len(mods) > 25:
         out.append(f"\n…and {len(mods) - 25} more modules (see the dashboard).")
+    out.append("\n`–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, "
+               "`change` or linter suppressions only), which does not propagate through imports.")
 
     erws = [i for i in items if i["group"] == "erw"]
     erw_files = Counter(i["module"].removeprefix("CFT.") for i in erws)
@@ -1307,7 +1309,10 @@ footer code { font-size: 11.5px; }
   <section class="charts">
     <div class="card chart">
       <h3>Open items by dependency level</h3>
-      <div class="hint">Level 0 imports no debt-carrying file — fix those first. Click a column to filter.</div>
+      <div class="hint">Level 0 imports no debt-carrying file — fix those first. Click a column to filter.
+        The last column, <b>no level</b>, holds items in modules with no core <code>set_option</code> flag
+        (<code>erw</code>, <code>change</code>, linter suppressions): they do not propagate through imports,
+        so they have no fix order.</div>
       <div id="levelchart"></div>
       <div class="legend" id="sevlegend"></div>
     </div>
@@ -1379,6 +1384,9 @@ function el(tag, cls, text) {
   return e;
 }
 function lvlLabel(l) { return l === null || l === undefined ? "–" : String(l); }
+// Display name: modules with no core `set_option` flag (erw / change / linter-only) have no dependency
+// level — nothing propagates through their imports, so there is no fix order for them.
+function lvlName(l) { return l === "–" ? "no level (erw / change / linter only)" : "Level " + l; }
 function isQuickWin(it) { return !!(it.ann && it.ann.test_now); }
 function priority(it) {
   return SEVRANK[it.sev] * 1000 - (it.level === null ? 900 : it.level * 30) + it.blast;
@@ -1494,7 +1502,7 @@ function renderLevelChart(items) {
     const col = el("div", "col");
     col.tabIndex = 0;
     col.setAttribute("role", "img");
-    col.setAttribute("aria-label", "level " + l + ": " + c.total + " items");
+    col.setAttribute("aria-label", lvlName(l) + ": " + c.total + " items");
     if (state.level !== "" && state.level !== l) col.classList.add("dim");
     col.appendChild(el("div", "cap", c.total ? String(c.total) : ""));
     const stack = el("div", "stack");
@@ -1507,9 +1515,9 @@ function renderLevelChart(items) {
     }
     col.appendChild(stack);
     const rows = SEV.filter(s => c[s]).map(s => [s, c[s], SEVCOLOR[s]]);
-    col.addEventListener("pointermove", e => showTip(e, "Level " + l + " — " + c.total + " open", rows));
+    col.addEventListener("pointermove", e => showTip(e, lvlName(l) + " — " + c.total + " open", rows));
     col.addEventListener("pointerleave", hideTip);
-    col.addEventListener("focus", () => showTip({ clientX: 200, clientY: 200 }, "Level " + l + " — " + c.total + " open", rows));
+    col.addEventListener("focus", () => showTip({ clientX: 200, clientY: 200 }, lvlName(l) + " — " + c.total + " open", rows));
     col.addEventListener("blur", hideTip);
     const act = () => { state.level = state.level === l ? "" : l;
       document.getElementById("flevel").value = state.level; render(); };
@@ -1519,7 +1527,7 @@ function renderLevelChart(items) {
   }
   wrap.appendChild(cols);
   const xa = el("div", "xaxis");
-  for (const l of levels) xa.appendChild(el("span", "", l));
+  for (const l of levels) xa.appendChild(el("span", "", l === "–" ? "no level" : l));
   wrap.appendChild(xa);
   const leg = document.getElementById("sevlegend");
   leg.textContent = "";
@@ -1764,7 +1772,8 @@ function initFilters() {
   fillSelect("forigin", "origin: all", ["bump", "port"], v => v === "bump" ? "bump-added" : "pre-existing (port)");
   fillSelect("flevel", "level: all",
     [...new Set(ITEMS.map(i => lvlLabel(i.level)))]
-      .sort((a, b) => (a === "–") - (b === "–") || Number(a) - Number(b)));
+      .sort((a, b) => (a === "–") - (b === "–") || Number(a) - Number(b)),
+    v => v === "–" ? "no level (erw / change / linter only)" : "level " + v);
   const on = (id, ev, fn) => document.getElementById(id).addEventListener(ev, fn);
   on("q", "input", e => { state.q = e.target.value; render(); });
   on("fgroup", "change", e => { state.group = e.target.value; render(); });

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideCochainMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/USideCochainColimit.lean (ported in this task)",
+   "outcome": "tagged for downstream consumers (uSideCochainBridgeNatIso's naturality `change`, LayerTransport cochain identifications); no seam in this module needed it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.USideCochainColimit: hidden `ours` 1 (isColimit_homology_uSideCochainCocone needs uSideCochainCocone) before the tags -> 0 after; `lake build CFT.ProfiniteCohomology.USideCochainColimit` green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: one `cochainsMap (layerRangeMap H h) (domCoeffIncl A H h)` of known maps (mirror of the tagged layerRangeInflMap).",
+ "task": "port-profinitecohomology-l11-3",
+ "date": "2026-10-05"
+}

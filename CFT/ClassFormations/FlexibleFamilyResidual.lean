@@ -119,7 +119,7 @@ theorem residualFixed_invt (A A'' : Rep k G) (j : A ⟶ A'')
   have hfix : (Rep.quotientToInvariants A U.toSubgroup).ρ g (normImageToFixed A U c)
       = normImageToFixed A U c := by
     rw [← hw]
-    simpa [layerNorm] using Representation.self_norm_apply (Rep.quotientToInvariants A U.toSubgroup).ρ g w
+    simp [layerNorm]
   rw [hfix]
   exact Submodule.mem_map_of_mem hc
 

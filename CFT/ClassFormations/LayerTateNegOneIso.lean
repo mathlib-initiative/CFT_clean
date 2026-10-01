@@ -81,18 +81,21 @@ noncomputable def profiniteLayerTateNegOneIso (U : OpenNormalSubgroup G) :
       ModuleCat.of k (layerTateNegOne A U) :=
   (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A (U : Subgroup G))).symm
 
+omit [TotallyDisconnectedSpace G] in
 /-- `.inv` of `profiniteLayerTateNegOneIso` is (definitionally) the presentation
 iso `modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U)`'s `.hom`. -/
 theorem profiniteLayerTateNegOneIso_inv (U : OpenNormalSubgroup G) :
     (profiniteLayerTateNegOneIso A U).inv
       = (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A (U : Subgroup G))).hom := rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- `.hom` of `profiniteLayerTateNegOneIso` is (definitionally) the presentation
 iso `modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U)`'s `.inv`. -/
 theorem profiniteLayerTateNegOneIso_hom (U : OpenNormalSubgroup G) :
     (profiniteLayerTateNegOneIso A U).hom
       = (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A (U : Subgroup G))).inv := rfl
 
+omit [TotallyDisconnectedSpace G] in
 -- BUMP (A.1, translation 5): `simp only [Category.assoc]` no longer reassociates across the
 -- `Rep.quotientToInvariants (Rep.quotientToInvariants A V) P` vs `res e (… .quotientToInvariants P)` object seam baked into
 -- `tateProfiniteTransition`, so `Iso.hom_inv_id_assoc` finds no `hom ≫ inv ≫ _`.

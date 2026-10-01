@@ -90,6 +90,7 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   (hU : ∀ g, SU ≤ SU.comap ((Rep.quotientToInvariants A U.toSubgroup).ρ g))
   (hcompat : SV.map (layerNormTransition (A := A) h) ≤ SU)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- `V.toSubgroup ≤ U.toSubgroup` from `h : V ≤ U`. -/
 lemma toSubgroup_le (h : V ≤ U) : V.toSubgroup ≤ U.toSubgroup := h
 
@@ -105,6 +106,7 @@ noncomputable def SUdown :
   SU.comap
     (infTransCoeffLinearEquiv A V.toSubgroup U.toSubgroup (toSubgroup_le h)).toLinearMap
 
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- Membership in `SUdown` is preimage-membership in `S_U` under
 `infTransCoeffLinearEquiv`. -/
 lemma mem_SUdown_iff
@@ -114,6 +116,7 @@ lemma mem_SUdown_iff
       infTransCoeffLinearEquiv A V.toSubgroup U.toSubgroup (toSubgroup_le h) v ∈ SU :=
   Iff.rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 include hU in
 /-- **Deliverable 2: `(G/V)/Q`-invariance of `SUdown`.**  The coefficient
 identification `infTransCoeffLinearEquiv` intertwines the `(G/V)/Q`-action on
@@ -133,8 +136,7 @@ lemma SUdown_invariant :
   have key := Rep.hom_comm_apply
     (infTransCoeffIso A V.toSubgroup U.toSubgroup (toSubgroup_le h)).hom
     (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h) g) v
-  simp only [infTransCoeffIso, Representation.Equiv.toLinearMap_mk',
-    LinearEquiv.coe_coe, Rep.res_obj_ρ, MonoidHom.coe_comp, Function.comp_apply,
+  simp only [infTransCoeffIso, Rep.res_obj_ρ, MonoidHom.coe_comp, Function.comp_apply,
     MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply] at key
   rw [show (infTransCoeffLinearEquiv A V.toSubgroup U.toSubgroup (toSubgroup_le h))
       ((Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
@@ -161,6 +163,7 @@ noncomputable def restrictedCoeffNormPre :
       (Rep.subtype (Rep.quotientToInvariants A V.toSubgroup) SV hV) ≫
     coeffNorm (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)
 
+omit [IsTopologicalGroup G] [CompactSpace G] in
 @[simp]
 lemma restrictedCoeffNormPre_coe
     (x : (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV).V) :
@@ -240,6 +243,7 @@ noncomputable def restrictedInfTransCoeffLinearEquiv :
         (infTransCoeffLinearEquiv A V.toSubgroup U.toSubgroup
           (toSubgroup_le h)).surjective SU))
 
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 @[simp]
 lemma restrictedInfTransCoeffLinearEquiv_coe (x : ↥(SUdown h SU)) :
     ((restrictedInfTransCoeffLinearEquiv h SU x : ↥SU) : (Rep.quotientToInvariants A U.toSubgroup).V)
@@ -644,6 +648,7 @@ noncomputable def restrictedInfTransTateTerm (i : ℤ) :
       (tateComplex (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).X i :=
   (restrictedInfTransTateComplexIso h SU hU).hom.f i
 
+omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Deliverable 2 (task -2): the concrete coefficient action of
 `restrictedInfTransTateTerm` on a chain generator** (negative degree
 `i = -(n+1)`, the range relevant to the `i ≤ -2` flexibility deflation).
@@ -705,12 +710,12 @@ lemma restrictedInfTransTateTerm_negSucc_single (n : ℕ)
     groupHomology.chainsMap_f_single]
   -- the relabel-coefficient (`resSymmResHom`) is the identity on `A`-vectors,
   -- and the tuple reindex collapses along `e.symm.symm = QuotientGroup.quotientQuotientEquivQuotient`.
-  simp only [CFT.Foundations.resSymmResHom_hom_toLinearMap, MulEquiv.symm_symm,
+  simp only [MulEquiv.symm_symm,
     MulEquiv.coe_toMonoidHom, Function.comp_def]
   -- the outer coefficient factor is `chainsMap (id) φ.hom` at chain degree `n`
   -- (defeq `(tateComplexFunctor.map φ.hom).f (negSucc n) = (chainsMap id φ.hom).f n`);
   -- convert it (definitionally) and evaluate on the generator via `chainsMap_f_single`.
-  show (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
+  change (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
       (restrictedInfTransCoeffIso h SU hU).hom).f n
       (Finsupp.single
         (fun i => QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup (toSubgroup_le h) (x i)) a)
@@ -767,6 +772,7 @@ private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
   rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
     ModuleCat.id_apply]
 
+omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Deliverable 3 (task -2): the induced-homology identity pinning
 `restrictedInfTransTateTerm` to `restrictedInfTransTateIso`.**  On the concrete
 `Zⁱ/Bⁱ` homology models `((tateComplex ·).sc i).moduleCatHomologyIso`, the map
@@ -1148,7 +1154,7 @@ theorem restrictedDeflationTateNeg_comp (i : ℤ) (hi2 : i ≤ -2) :
       = restrictedDeflationTateNeg (hVU.trans hUW) SV SW hV hW hcompatVW i hi2 := by
   have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
   have hmn : i = -(((-i - 1).toNat : ℕ) + 1) := by push_cast [hcast]; omega
-  haveI : NeZero ((-i - 1).toNat) := ⟨by omega⟩
+  have : NeZero ((-i - 1).toNat) := ⟨by omega⟩
   -- Descent of each restricted third-iso transport past the homology-duality iso.
   have hdVU :
       (restrictedInfTransTateIso hVU SU hU i).hom

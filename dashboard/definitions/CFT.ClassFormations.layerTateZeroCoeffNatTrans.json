@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerTateZeroCoeffNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `layerTateZeroCoeffNatTrans` in CFT/ClassFormations/TateLESQuotZeroInput.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "as for layerTateZeroDiagram. Measured with: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 5 task modules + SurjectivityColumn + NormImageTowerLimit>"
+  }
+ ],
+ "reason": "Transparent wrapper: a `NatTrans` literal whose components are the known maps `ModuleCat.ofHom (layerTateZeroCoeffMap A' A i U)` (naturality a Prop field) — same shape as the tagged `tateProfiniteDiagramNatTrans`.",
+ "task": "port-classformations-l16-1",
+ "date": "2026-10-07"
+}

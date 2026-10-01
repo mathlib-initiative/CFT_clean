@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.normImageTowerDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `normImageTowerDiagram` in CFT/ClassFormations/NormImageTowerLimit.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "before: `chainsTermDiagram_map_comp_lapply` (NormImageChainsTermLimit) needed {normImageTowerDiagram, coeffModuleDiagram, chainsTermDiagram}; after tagging the three it needs only Mathlib `Set.Iic`. NormImageTowerLimit itself: no new failures (its 2 hidden failures need Mathlib constants only). Measured with: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 5 task modules + SurjectivityColumn + NormImageTowerLimit>"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Functor` literal with `obj V := layerNormImageRep V.2`, `map f := layerNormImageTowerIncl (leOfHom f) W.2` (laws are Prop fields) — same shape as the tagged `unNormQuotDiagram`.",
+ "task": "port-classformations-l16-1",
+ "date": "2026-10-07"
+}

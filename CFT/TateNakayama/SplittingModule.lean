@@ -273,9 +273,10 @@ morphism (`splittingIncl`): the underlying representation `C.ρ` lives over
 `C.hV2`, whereas the `Prod`/`toIntModule` instance on the carrier `C.V × B`
 uses `AddCommGroup.toIntModule ↑C` for the `C`-summand.  The two `Module ℤ`
 instances on `↑C` are propositionally equal (`AddCommMonoid.subsingletonIntModule`)
-but not definitionally so, hence the explicit `Subsingleton.elim` transport.
-Do not `simp`/`rfl` across the two: use this map wherever a `C.hV2`-typed
-domain is required, and `splittingInclMap` otherwise. -/
+but not definitionally so.  The map is built directly as a structure (`x ↦ (x, 0)`, with
+`map_smul'` from `int_smul_eq_zsmul` on both sides) rather than as a `Subsingleton.elim`
+transport of `splittingInclMap`, so it computes: its application lemmas are `rfl`.
+Use this map wherever a `C.hV2`-typed domain is required, and `splittingInclMap` otherwise. -/
 -- blueprint.tex tn:splitting-module (`eq:tn-four-term`, `i`; module-diamond bridge)
 noncomputable def splittingInclMap' :
     @LinearMap ℤ ℤ _ _ (RingHom.id ℤ) C.V (SplittingCarrier C) _ _ C.hV2
@@ -292,9 +293,9 @@ noncomputable def splittingInclMap' :
       rw [Prod.smul_mk, smul_zero])
 
 /-- Applying a linear map transported across an equality of `ℤ`-module instances
-on its domain agrees pointwise with applying the original map.  This is the tool
-for computing `splittingInclMap'` (a `Subsingleton.elim`-transport of
-`splittingInclMap`) on elements, without ever `rfl`-ing across the module diamond. -/
+on its domain agrees pointwise with applying the original map.  (In the source this computed
+`splittingInclMap'`, then a `Subsingleton.elim`-transport of `splittingInclMap`; the port builds
+`splittingInclMap'` as a structure, which computes by `rfl`.) -/
 private lemma eqmpr_linmap_apply {M N : Type} [AddCommGroup M] [AddCommGroup N]
     {i j : Module ℤ M} {jN : Module ℤ N} (hij : i = j)
     (f : @LinearMap ℤ ℤ _ _ (RingHom.id ℤ) M N _ _ j jN) (x : M) :
@@ -305,8 +306,8 @@ private lemma eqmpr_linmap_apply {M N : Type} [AddCommGroup M] [AddCommGroup N]
 /-- **The `G`-equivariant inclusion** `i : C ⟶ C(γ)` (`eq:tn-four-term`) as a
 genuine morphism of `G`-modules (`Rep ℤ G`).  Underlying map `x ↦ (x, 0)`.
 Equivariance (`i (σ · x) = σ · i x`) is the statement that the `G`-action on
-`C(γ)` restricts to `C.ρ` on the `C`-summand (proved via `eqmpr_linmap_apply`,
-which computes `splittingInclMap'` through the module diamond).  -- tate-nakayama-3-1-1
+`C(γ)` restricts to `C.ρ` on the `C`-summand (`splittingInclMap' x = (x, 0)` holds by
+`rfl`).  -- tate-nakayama-3-1-1
 
 The `@`-pinned instance arguments force the `C`-summand module to be `C.hV2`
 throughout, working around the `Module ℤ`/`AddCommGroup.toIntModule` diamond on
@@ -316,18 +317,7 @@ noncomputable def splittingIncl : C ⟶ SplittingModule C c :=
   @Rep.ofHom ℤ G _ _ C.V (SplittingCarrier C) _ _ C.hV2 _ C.ρ (splittingρ C c)
     (@LinearMap.intertwiningMap_of_isIntertwiningMap ℤ G C.V (SplittingCarrier C) _ _ _ _
       C.hV2 _ C.ρ (splittingρ C c) (splittingInclMap' C)
-      (fun g v => by
-        have hx : ∀ x : C.V,
-            (splittingInclMap' C x : SplittingCarrier C)
-              = ((x : C.V), (0 : {σ : G // σ ≠ 1} →₀ ℤ)) := by
-          intro x
-          rfl
-        rw [hx, hx]
-        change ((C.ρ g) v, (0 : {σ : G // σ ≠ 1} →₀ ℤ)) = splittingRhoMap C c g (v, 0)
-        simp only [splittingRhoMap, LinearMap.add_apply, LinearMap.comp_apply,
-          LinearMap.inl_apply, LinearMap.fst_apply, LinearMap.snd_apply, map_zero,
-          LinearMap.toAddMonoidHom_coe, AddMonoidHom.coe_toIntLinearMap,
-          add_zero]))
+      (fun g v => (splittingRhoMap_inl C c g v).symm))
 
 /-- The map `φ : C(γ) → ℤ[G]` with `φ(c) = 0` and `φ(b_σ) = σ − 1`
 (`eq:tn-four-term`).  Since `b_1 = c(1,1)` lies in the `C`-summand and
@@ -405,8 +395,8 @@ omit [DecidableEq G] in
     (splittingAug (G := G)).hom v
       = Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)) v.coeff := rfl
 
-/-- Applying the inclusion `i` on elements is `x ↦ (x, 0)` (through the module
-diamond on the carrier `C.V × B`, handled by `eqmpr_linmap_apply`). -/
+/-- Applying the inclusion `i` on elements is `x ↦ (x, 0)` (by `rfl`: `splittingInclMap'`
+is a structure over the module diamond on the carrier `C.V × B`). -/
 lemma splittingIncl_hom_apply (x : C.V) :
     (splittingIncl C c).hom x = ((x, 0) : SplittingCarrier C) := rfl
 
@@ -496,6 +486,69 @@ lemma aug_subtypeDomain_sum (y : G →₀ ℤ) :
     rw [Finset.sum_subtype_eq_sum_filter, Finset.sum_filter]
   rw [hsplit, h1, h2]; abel
 
+/-- Exactness of `eq:tn-four-term` at `C(γ)`: `ker φ = im i` (read off coordinatewise with
+`splittingφMap_coord_ne`). -/
+-- blueprint.tex eq:tn-four-term (exactness at `C(γ)`)
+theorem splittingIncl_splittingφ_exact :
+    Function.Exact (splittingIncl C c) (splittingφ C c) := by
+  intro v
+  obtain ⟨x, f⟩ := v
+  constructor
+  · intro hv
+    rw [splittingφ_apply] at hv
+    -- from `φ(x,f)=0`, coordinate at every `ρ ≠ 1` gives `f = 0`.
+    have hf : f = 0 := by
+      ext τ
+      have := splittingφMap_coord_ne C x f τ.1 τ.2
+      rw [hv] at this
+      simpa using this.symm
+    refine ⟨x, ?_⟩
+    rw [splittingIncl_apply, hf]
+  · rintro ⟨x', hx'⟩
+    rw [splittingIncl_apply] at hx'
+    rw [splittingφ_apply, ← hx']
+    exact splittingφMap_inl C x'
+
+/-- Exactness of `eq:tn-four-term` at `ℤ[G]`: `im φ = ker ε` (a preimage of `y ∈ ker ε` is
+`(0, subtypeDomain (· ≠ 1) y)`, and `ε ∘ φ = 0` on the free generators). -/
+-- blueprint.tex eq:tn-four-term (exactness at `ℤ[G]`)
+theorem splittingφ_splittingAug_exact :
+    Function.Exact ((splittingφ C c) : _ → _) (splittingAug (G := G)) := by
+  intro y
+  constructor
+  · -- `ε y = 0 → y ∈ im φ`: build the preimage `(0, subtypeDomain (·≠1) y)`.
+    intro hy
+    rw [splittingAug_apply] at hy
+    have haug : (y.coeff.sum fun _ a => a) = 0 := by
+      rw [Finsupp.linearCombination_apply] at hy
+      simpa using hy
+    refine ⟨((0 : C.V), Finsupp.subtypeDomain (fun σ : G => σ ≠ 1) y.coeff), ?_⟩
+    rw [splittingφ_apply]
+    ext ρ
+    by_cases h : ρ = 1
+    · subst h
+      rw [splittingφMap_coord_one, aug_subtypeDomain_sum, haug, zero_sub, neg_neg]
+    · rw [splittingφMap_coord_ne C _ _ ρ h, Finsupp.subtypeDomain_apply]
+  · -- `y ∈ im φ → ε y = 0`: `ε ∘ φ = 0`.
+    rintro ⟨v, rfl⟩
+    obtain ⟨x, f⟩ := v
+    rw [splittingAug_apply, splittingφ_apply, splittingφMap, LinearMap.comp_apply,
+      LinearMap.snd_apply]
+    change (Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)) ∘ₗ
+        (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap)
+      (Finsupp.linearCombination ℤ (fun τ : {σ : G // σ ≠ 1} =>
+        MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1) f) = 0
+    rw [Finsupp.apply_linearCombination ℤ]
+    rw [show ((Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)) ∘ₗ
+          (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap) ∘
+          (fun τ : {σ : G // σ ≠ 1} =>
+            MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1))
+          = (fun _ : {σ : G // σ ≠ 1} => (0 : ℤ)) from ?_]
+    · rw [Finsupp.linearCombination_apply]
+      simp
+    · funext τ
+      simp [MonoidAlgebra.coeff_sub, MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
+
 /-- **The four-term exact sequence** `eq:tn-four-term`
 `0 → C →ⁱ C(γ) →^φ ℤ[G] →^ε ℤ → 0`: `i` is injective, `ε` is surjective, and the
 sequence is exact at `C(γ)` and at `ℤ[G]` (so `im φ = I_G = ker ε`, splitting the
@@ -506,64 +559,11 @@ theorem splittingModule_fourTerm_exact :
       Function.Exact (splittingIncl C c) (splittingφ C c) ∧
         Function.Exact ((splittingφ C c) : _ → _) (splittingAug (G := G)) ∧
           Function.Surjective (splittingAug (G := G)) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+  refine ⟨?_, splittingIncl_splittingφ_exact C c, splittingφ_splittingAug_exact C c, ?_⟩
   · -- `i` injective: `x ↦ (x, 0)`.
     intro a b hab
     rw [splittingIncl_apply, splittingIncl_apply] at hab
     exact congrArg Prod.fst hab
-  · -- Exact at `C(γ)`: `ker φ = im i`.
-    intro v
-    obtain ⟨x, f⟩ := v
-    constructor
-    · intro hv
-      rw [splittingφ_apply] at hv
-      -- from `φ(x,f)=0`, coordinate at every `ρ ≠ 1` gives `f = 0`.
-      have hf : f = 0 := by
-        ext τ
-        have := splittingφMap_coord_ne C x f τ.1 τ.2
-        rw [hv] at this
-        simpa using this.symm
-      refine ⟨x, ?_⟩
-      rw [splittingIncl_apply, hf]
-    · rintro ⟨x', hx'⟩
-      rw [splittingIncl_apply] at hx'
-      rw [splittingφ_apply, ← hx']
-      exact splittingφMap_inl C x'
-  · -- Exact at `ℤ[G]`: `im φ = ker ε`.
-    intro y
-    constructor
-    · -- `ε y = 0 → y ∈ im φ`: build the preimage `(0, subtypeDomain (·≠1) y)`.
-      intro hy
-      rw [splittingAug_apply] at hy
-      have haug : (y.coeff.sum fun _ a => a) = 0 := by
-        rw [Finsupp.linearCombination_apply] at hy
-        simpa using hy
-      refine ⟨((0 : C.V), Finsupp.subtypeDomain (fun σ : G => σ ≠ 1) y.coeff), ?_⟩
-      rw [splittingφ_apply]
-      ext ρ
-      by_cases h : ρ = 1
-      · subst h
-        rw [splittingφMap_coord_one, aug_subtypeDomain_sum, haug, zero_sub, neg_neg]
-      · rw [splittingφMap_coord_ne C _ _ ρ h, Finsupp.subtypeDomain_apply]
-    · -- `y ∈ im φ → ε y = 0`: `ε ∘ φ = 0`.
-      rintro ⟨v, rfl⟩
-      obtain ⟨x, f⟩ := v
-      rw [splittingAug_apply, splittingφ_apply, splittingφMap, LinearMap.comp_apply,
-        LinearMap.snd_apply]
-      change (Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)) ∘ₗ
-          (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap)
-        (Finsupp.linearCombination ℤ (fun τ : {σ : G // σ ≠ 1} =>
-          MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1) f) = 0
-      rw [Finsupp.apply_linearCombination ℤ]
-      rw [show ((Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)) ∘ₗ
-            (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap) ∘
-            (fun τ : {σ : G // σ ≠ 1} =>
-              MonoidAlgebra.single τ.1 (1 : ℤ) - MonoidAlgebra.single (1 : G) 1))
-            = (fun _ : {σ : G // σ ≠ 1} => (0 : ℤ)) from ?_]
-      · rw [Finsupp.linearCombination_apply]
-        simp
-      · funext τ
-        simp [MonoidAlgebra.coeff_sub, MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
   · -- `ε` surjective: `ε (single 1 n) = n`.
     intro n
     refine ⟨MonoidAlgebra.single (1 : G) n, ?_⟩
@@ -611,6 +611,27 @@ omit [DecidableEq G] in
   simp only [shearEquiv, LinearEquiv.coe_ofLinearMap, LinearMap.add_apply,
     LinearMap.id_apply, shearP_apply]
 
+/-- Effect of the change of basis `b_σ ↦ b_σ + y(σ)` on the basis elements `b_t`, when
+`∂y = c − c'`: `b_t ↦ y(t) + b'_t` for all `t`, including `t = 1`, where `b_1 = c(1,1)`
+shifts by `(∂y)(1,1) = y(1)`. -/
+private lemma shearEquiv_bElt (c' : cocycles₂ C) (y : G → C.V)
+    (hy : ∀ σ τ : G, C.ρ σ (y τ) - y (σ * τ) + y σ = c.1 (σ, τ) - c'.1 (σ, τ)) (t : G) :
+    shearEquiv C y (bElt C c t)
+      = ((y t, (0 : {σ : G // σ ≠ 1} →₀ ℤ)) : SplittingCarrier C) + bElt C c' t := by
+  by_cases ht : t = 1
+  · subst ht
+    have e1 : y 1 = c.1 (1, 1) - c'.1 (1, 1) := by
+      simpa [map_one, Module.End.one_apply, mul_one, sub_self, zero_add] using hy 1 1
+    rw [bElt, dite_eq_left rfl, bElt, dite_eq_left rfl]
+    ext
+    · simp only [shearEquiv_apply, Prod.fst_add, map_zero, add_zero, e1]
+      abel
+    · simp [shearEquiv_apply]
+  · rw [bElt, dite_eq_right ht, bElt, dite_eq_right ht]
+    ext
+    · simp [shearEquiv_apply]
+    · simp [shearEquiv_apply]
+
 /-- **`C(γ)` depends only on the class `γ`** (`tn:splitting-well-defined`).
 Changing the representing cocycle by a coboundary `∂y` gives an isomorphic
 splitting module (absorbed by the change of basis `b_σ ↦ b_σ + y(σ)`). -/
@@ -625,25 +646,8 @@ theorem splittingModule_iso_of_sub_mem_coboundaries (c c' : cocycles₂ C)
   have hy : ∀ σ τ : G, C.ρ σ (y τ) - y (σ * τ) + y σ = c.1 (σ, τ) - c'.1 (σ, τ) := by
     intro σ τ
     simpa [d₁₂_hom_apply, Pi.sub_apply] using congrFun hy0 (σ, τ)
-  -- Effect of the change of basis on the basis elements `b_t` (all `t`, including
-  -- `t = 1` where `b_1 = c(1,1)` shifts by `(∂y)(1,1) = y(1)`).
-  have hbElt : ∀ t : G,
-      shearEquiv C y (bElt C c t)
-        = ((y t, (0 : {σ : G // σ ≠ 1} →₀ ℤ)) : SplittingCarrier C) + bElt C c' t := by
-    intro t
-    by_cases ht : t = 1
-    · subst ht
-      have e1 : y 1 = c.1 (1, 1) - c'.1 (1, 1) := by
-        simpa [map_one, Module.End.one_apply, mul_one, sub_self, zero_add] using hy 1 1
-      rw [bElt, dite_eq_left rfl, bElt, dite_eq_left rfl]
-      ext
-      · simp only [shearEquiv_apply, Prod.fst_add, map_zero, add_zero, e1]
-        abel
-      · simp [shearEquiv_apply]
-    · rw [bElt, dite_eq_right ht, bElt, dite_eq_right ht]
-      ext
-      · simp [shearEquiv_apply]
-      · simp [shearEquiv_apply]
+  -- Effect of the change of basis on the basis elements `b_t` (`shearEquiv_bElt`).
+  have hbElt := shearEquiv_bElt C c c' y hy
   -- `c(g,τ)` in terms of `c'(g,τ)` and `y` (rearranged coboundary identity).
   have h2c : ∀ g : G, ∀ τ : {σ : G // σ ≠ 1},
       c.1 (g, τ.1) = (C.ρ g (y τ.1) - y (g * τ.1) + y g) + c'.1 (g, τ.1) := by

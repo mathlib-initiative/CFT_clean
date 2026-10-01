@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-tatenakayama-l22-1
 title: "Port 1 TateNakayama module(s), import level 22, slab 10: SplittingModule"
-status: open
+status: complete
 priority: default
 depends_on: [port-tatenakayama-l21-1]
 summary: "Port 1 module(s) of CFT.TateNakayama from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,36 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 22).
+  Session 2026-10-02 (worker): CFT/TateNakayama/SplittingModule.lean ported; green, gate-clean.
+  - File-level `attribute [-instance] Rep.hV2` replaced by a named
+    `noncomputable local instance (priority := 1200) instIntModuleRepSplitting (A : Rep ℤ G) :
+    Module ℤ A := AddCommGroup.toIntModule A`: outranks `Rep.hV2` (1100), instance-reducible, so the
+    statements keep the source's `toIntModule` convention up to `.implicit` unfolding. The gate's rule-1
+    regex rejects `attribute [-instance] … in` too, so per-declaration attributes are not an option.
+  - File-level `attribute [local instance] Fintype.ofFinite` deleted: nothing in the module needs `Fintype`.
+  - `[Finite G]` dropped from the `variable` line (no declaration uses it; the unusedSectionVars linter
+    flagged every theorem); `omit [DecidableEq G] in` on the 13 theorems the linters flagged, plus
+    `classical` in the three proofs that used it only internally. Deprecated `dif_pos/dif_neg/if_pos/if_neg`
+    → `dite_eq_left/dite_eq_right/ite_eq_left/ite_eq_right`; `LinearEquiv.ofLinear(_apply)` →
+    `ofLinearMap`/`coe_ofLinearMap`.
+  - Tagged `@[implicit_reducible]`: SplittingModule (`Rep.of` wrapper), splittingρ (`MonoidHom.mk` of
+    `splittingRhoMap` + proof fields), splittingRhoMap, splittingInclMap, splittingφMap, shiftMap (composites
+    of Mathlib linear maps). New API lemma `splittingModule_ρ` (rfl). `splittingInclMap'` restructured from an
+    `Eq.mpr` transport into a `@LinearMap.mk` structure (same type), so `splittingIncl_apply`/`_hom_apply`
+    are `rfl`. Verdicts in dashboard/definitions/CFT.TateNakayama.{SplittingModule,splittingρ,splittingRhoMap,
+    splittingInclMap,splittingφMap,splittingInclMap'}.json. Hidden `ours` = 0, declared = 0; remaining 14
+    failures are Mathlib-only (`LinearMap.inl/snd/prod`, `Finsupp.onFinset/zipWith`, `MonoidAlgebra.coeffLinearEquiv`, …).
+  - Long proofs: `splittingModule_fourTerm_exact` split into `splittingIncl_splittingφ_exact` and
+    `splittingφ_splittingAug_exact`; the `b_t` computation of `splittingModule_iso_of_sub_mem_coboundaries`
+    extracted as private `shearEquiv_bElt`. All proofs now < 40 lines.
+  Lessons:
+  - Next time a source file carries `attribute [-instance] Rep.hV2`, replace it with a named local instance
+    of priority > 1100 keyed on `Rep ℤ G` returning `AddCommGroup.toIntModule`: one declaration, the whole
+    661-line module built unchanged (`lake build CFT.TateNakayama.SplittingModule`), whereas deleting the
+    attribute gave ~30 errors.
+  - Watch for a definition built as `by rw [Subsingleton.elim …]; exact f` (an `Eq.mpr` transport across the
+    `Module ℤ` diamond): rebuild it as a `@LinearMap.mk` structure with `map_smul'` from `int_smul_eq_zsmul`
+    on both instances; its application lemmas become `rfl` and the seams on it disappear.
+  - Watch for a `@[simp] … := rfl` apply lemma of a bundled `def` (`splittingρ_apply`): simp uses it as a dsimp
+    lemma, whose cast is a seam on the def; tagging the `MonoidHom.mk` def `@[implicit_reducible]` cleared it.
+

@@ -136,6 +136,29 @@ def augJTarget
     (V : OpenNormalSubgroup G) : Rep.quotientToInvariants A'' V.toSubgroup :=
   x (OrderDual.toDual V)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- `augJTarget x V` is the component of `x` at `toDual V` (the unfolding point of
+`augJTarget`). -/
+theorem augJTarget_apply
+    (x : ∀ U : (OpenNormalSubgroup G)ᵒᵈ, Rep.quotientToInvariants A''
+        (OrderDual.ofDual U).toSubgroup)
+    (V : OpenNormalSubgroup G) : augJTarget x V = x (OrderDual.toDual V) :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
+/-- **Coherence of the target components**: for `x'' ∈ layerNormLimit A''` and `V ≤ U`,
+the norm transition `N_{U/V}` takes `x''_V` to `x''_U`. -/
+theorem layerNormTransition_augJTarget
+    {x : ∀ U : (OpenNormalSubgroup G)ᵒᵈ, Rep.quotientToInvariants A''
+        (OrderDual.ofDual U).toSubgroup}
+    (hx : x ∈ layerNormLimit A'') {V U : OpenNormalSubgroup G} (h : V ≤ U) :
+    layerNormTransition (A := A'') h (augJTarget x V) = augJTarget x U := by
+  rw [layerNormLimit, mem_AddInvLim] at hx
+  have hmem := hx (OrderDual.toDual_le_toDual.mpr h)
+  rw [LinearMap.toAddMonoidHom_coe] at hmem
+  rw [augJTarget_apply, augJTarget_apply]
+  exact hmem
+
 /-- The **augmentation `j`-fibre set** inside the finite augmentation layer
 `I_{G/V}(A)^V = augSub A V`: the set of `a` whose `j`-induced layer image
 `fixedRepMap j (a) ∈ (A'')^V` equals the target component
@@ -148,6 +171,17 @@ def augJFibreSet (j : A ⟶ A'')
     (V : OpenNormalSubgroup G) : Set (augSub A V) :=
   {a | (fixedRepMap A A'' j V.toSubgroup).hom (a : Rep.quotientToInvariants A V.toSubgroup)
         = augJTarget x V}
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- Membership in the augmentation `j`-fibre set (the unfolding point of `augJFibreSet`). -/
+theorem mem_augJFibreSet {j : A ⟶ A''}
+    {x : ∀ U : (OpenNormalSubgroup G)ᵒᵈ, Rep.quotientToInvariants A''
+        (OrderDual.ofDual U).toSubgroup}
+    {V : OpenNormalSubgroup G} {a : augSub A V} :
+    a ∈ augJFibreSet j x V ↔
+      (fixedRepMap A A'' j V.toSubgroup).hom (a : Rep.quotientToInvariants A V.toSubgroup)
+        = augJTarget x V :=
+  Iff.rfl
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Transition into the augmentation `j`-fibre.** The norm transition `N_{U/V}`
@@ -168,13 +202,7 @@ theorem augJFibreSet_map_mem (j : A ⟶ A'')
         layerNormTransition_augSub_le h
           (a : Rep.quotientToInvariants A V.toSubgroup) a.2⟩ : augSub A U)
       ∈ augJFibreSet j x U := by
-  simp only [augJFibreSet, Set.mem_ofPred_eq] at ha ⊢
-  -- coherence of `x''` under the norm transition: `N_{U/V} x''_V = x''_U`
-  have hcoh : layerNormTransition (A := A'') h (augJTarget x V)
-      = augJTarget x U := by
-    have hmem := (mem_AddInvLim.mp hx) (OrderDual.toDual_le_toDual.mpr h)
-    rw [LinearMap.toAddMonoidHom_coe] at hmem
-    exact hmem
+  rw [mem_augJFibreSet] at ha ⊢
   -- naturality of the `j`-induced layer map w.r.t. the norm transition
   have hnat : (fixedRepMap A A'' j U.toSubgroup).hom
         (layerNormTransition (A := A) h (a : Rep.quotientToInvariants A V.toSubgroup))
@@ -182,10 +210,7 @@ theorem augJFibreSet_map_mem (j : A ⟶ A'')
           ((fixedRepMap A A'' j V.toSubgroup).hom (a : Rep.quotientToInvariants A V.toSubgroup)) :=
     Subtype.ext (fixedRepMap_layerNormTransition A A'' j h
         (a : Rep.quotientToInvariants A V.toSubgroup))
-  change (fixedRepMap A A'' j U.toSubgroup).hom
-      (layerNormTransition (A := A) h (a : Rep.quotientToInvariants A V.toSubgroup))
-      = augJTarget x U
-  rw [hnat, ha, hcoh]
+  rw [hnat, ha, layerNormTransition_augJTarget hx h]
 
 /-! ## The augmentation `j`-fibre set is closed -/
 
@@ -217,7 +242,7 @@ theorem augJFibreSet_isClosed (hlc : IsLevelCompact A) (hlc'' : IsLevelCompact A
           (fixedRepMap A A'' j V.toSubgroup).hom (a : Rep.quotientToInvariants A V.toSubgroup))
         ⁻¹' {augJTarget x V} := by
     ext a
-    simp only [augJFibreSet, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff]
+    rw [mem_augJFibreSet, Set.mem_preimage, Set.mem_singleton_iff]
   rw [hset]
   exact (isClosed_singleton (x := augJTarget x V)).preimage hcont
 
@@ -308,17 +333,24 @@ theorem augJFibreSet_nonempty (hlc : IsLevelCompact A) (hlc'' : IsLevelCompact A
         (OrderDual.ofDual U).toSubgroup}
     (hx : x ∈ augLimit A'') (V : OpenNormalSubgroup G) :
     (augJFibreSet j x V).Nonempty := by
+  -- Length (~60 lines): necessary — five genuinely distinct steps (cofinal level, product
+  -- assembly at `A''`, lifting the coefficients through `j`, the `W`-level lift and its image,
+  -- transport to `V`). The reusable pieces are already lemmas (`productFibre_assembly`,
+  -- `exists_cofinal_unNormImageSurj`, `fixedRepMap_layerNormTransition`, and the coherence
+  -- `layerNormTransition_augJTarget` extracted here); the strategy is the blueprint's, direct.
   classical
   -- (1) Select a cofinal `\UN`-surjective level `W ≤ V` from `hUN`.
   obtain ⟨S, hcof, hSsurj⟩ := exists_cofinal_unNormImageSurj A A'' j hUN
   obtain ⟨W, hWS, hWV⟩ := hcof V
   have hWsurj : UNNormImageSurjAt A A'' j W := hSsurj W hWS
+  rw [UNNormImageSurjAt] at hWsurj
   -- (2) Decompose the target `W`-component `x''_W ∈ augSub A'' W` as an
   -- augmentation of *universal norms* of `A''`: apply the product-space assembly
   -- (`productFibre_assembly`) at `A''`, level `W`, pinned at
   -- `a₀ = ⟨x''_W, hx.2⟩`, with per-fibre nonemptiness from `x'' ∈ augLimit A''`.
   set a₀ : augSub A'' W :=
-    (⟨x (OrderDual.toDual W), hx.2 (OrderDual.toDual W)⟩ : augSub A'' W) with ha₀
+    (⟨x (OrderDual.toDual W), ((mem_augLimit A'').mp hx).2 (OrderDual.toDual W)⟩ : augSub A'' W)
+      with ha₀
   have hne : ∀ Wj : {W' : OpenNormalSubgroup G // W' ≤ W},
       (flexFV Wj.2 ⁻¹' {a₀}).Nonempty := fun Wj => productFibreObj_nonempty W hx Wj
   obtain ⟨c, hcUN, hcsum⟩ := productFibre_assembly hlc'' W a₀ hne
@@ -345,21 +377,20 @@ theorem augJFibreSet_nonempty (hlc : IsLevelCompact A) (hlc'' : IsLevelCompact A
     exact Representation.Coinvariants.sub_mem_ker
       (ρ := (Rep.quotientToInvariants A W.toSubgroup).ρ) σ _
   -- `fixedRepMap j (a_W) = ∑_σ (σ·c_σ - c_σ) = x''_W`, by equivariance.
-  have hj_aW : (fixedRepMap A A'' j W.toSubgroup).hom aW
-      = x (OrderDual.toDual W) := by
+  have hj_aW : (fixedRepMap A A'' j W.toSubgroup).hom aW = augJTarget x W := by
     have hstep : (fixedRepMap A A'' j W.toSubgroup).hom aW
         = ∑ σ : G ⧸ W.toSubgroup,
             ((Rep.quotientToInvariants A'' W.toSubgroup).ρ σ (c σ) - c σ) := by
       rw [haW, map_sum]
       refine Finset.sum_congr rfl fun σ _ => ?_
       rw [map_sub, Rep.hom_comm_apply, hbc σ]
-    rw [hstep, hcsum]
+    rw [hstep, hcsum, augJTarget_apply]
   -- (5) Transport `a_W` up to `V` along the norm transition `N_{V/W}`; it stays
   -- in the augmentation submodule and, by naturality of `j` and coherence of
   -- `x''`, lands in the fibre over `x''_V`.
   refine ⟨⟨layerNormTransition (A := A) hWV aW,
       layerNormTransition_augSub_le hWV aW haW_aug⟩, ?_⟩
-  simp only [augJFibreSet, Set.mem_ofPred_eq]
+  rw [mem_augJFibreSet]
   -- naturality `fixedRepMap j (N_{V/W} a_W) = N_{V/W}(fixedRepMap j a_W)`
   have hnat : (fixedRepMap A A'' j V.toSubgroup).hom
         (layerNormTransition (A := A) hWV aW)
@@ -367,12 +398,8 @@ theorem augJFibreSet_nonempty (hlc : IsLevelCompact A) (hlc'' : IsLevelCompact A
           ((fixedRepMap A A'' j W.toSubgroup).hom aW) :=
     Subtype.ext (fixedRepMap_layerNormTransition A A'' j hWV aW)
   -- coherence of `x''`: `N_{V/W}(x''_W) = x''_V = augJTarget x V`
-  have hcoh : layerNormTransition (A := A'') hWV (x (OrderDual.toDual W))
-      = augJTarget x V := by
-    have hmem := (mem_AddInvLim.mp hx.1) (OrderDual.toDual_le_toDual.mpr hWV)
-    rw [LinearMap.toAddMonoidHom_coe] at hmem
-    exact hmem
-  rw [hnat, hj_aW, hcoh]
+  rw [hnat, hj_aW,
+    layerNormTransition_augJTarget ((mem_augLimit A'').mp hx).1 hWV]
 
 omit [TotallyDisconnectedSpace G] in
 /-- Each augmentation `j`-fibre object is **nonempty** (`augJFibreSet_nonempty`,

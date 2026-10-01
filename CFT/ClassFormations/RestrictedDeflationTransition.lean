@@ -1202,7 +1202,6 @@ noncomputable def flexibilityComparison (F : FlexibleFamily A) (i : ℤ) (hi : i
 attribute [implicit_reducible] flexibilityComparison
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cone-leg identity** for the flexibility comparison
 (`\label{cf:flexibility}`): projecting the flexibility limit to the `U`-layer and
 including `A(U) ⊆ A^U` equals applying the comparison and then projecting the Tate
@@ -1932,7 +1931,6 @@ attribute [implicit_reducible] RestrictedTateδDeflationSquare'
 --   (δ commutes with restrictedDeflationTransition; per-position reps, assembled)
 -- The `n ≤ -3` clause chases a five-factor homology/transport square across the
 -- defeq `subrepUD ≡ Xⱼ` boundary.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **δ commutes with `restrictedDeflationTransition`, per-position ambient reps**
 (generalizes `restrictedTateδ_comp_deflationTransition`): for a compatible SES of
 restricted layers `D` whose three positions live over `A₁`, `A₂`, `A₃` and every

@@ -46,7 +46,7 @@ notes: |
   Filed 2026-10-01 by port-cup-l22-1-1 (session 1).
 
   Session 2 (this task, 2026-10-02): done, draft only (`tasks/sources/drafts/TateExplicit.lean`, 0 errors,
-  0 warnings with `lake env lean ... -DmaxSynthPendingDepth=3`). Statements untouched; 23 new `private`
+  0 warnings with `lake env lean ... -DmaxSynthPendingDepth=3`). Statements untouched; 24 new `private`
   lemmas, all extracted from the proofs:
   - shift-up / cast lemmas shared by `tateCup_explicit_pos_base` / `_step_left` / `_step_right`:
     `exists_tateδ_shiftUp_preimage`, `groupCohomology_δ_eq_comp_eqToHom`, `isoGroupCohomology_inv_eqToHom_hom`,
@@ -61,17 +61,20 @@ notes: |
   - `tateNegCup_xBlock_reindex`, `insertNth_rev_alt_sum_eq_zero`, `neg_one_pow_val_rev` (123 → 42; the sign
     lemma also replaces four other `hsign` blocks);
   - `exists_shiftDown_coboundary_snakeDescent_sub_cup` (`tateδ_shiftDown_tateH0Class_cup_snake` 154 → 76);
+  - `exists_coboundary_of_kernelι_eq_d` (review round 1: the equal-norm pull-back + `cochainsMap (kernel.ι)`
+    mono argument, stated on `Fin (n + 1) → G` with target `inhomogeneousCochains.d (shiftDown C) n w`),
+    shared by `exists_shiftDown_coboundary_snakeDescent_sub_cup` (n = 0, 74 → 29 lines),
+    `tateNegOneCupCochain_negDegSeamPullback_sub_canon_isCoboundary` (n = q, 74 → 25) and its `_q0` twin
+    (n = 0, 74 → 29); each consumer now proves only its `hnorm` and its descent identity, and the three
+    are under 40 lines, so their three-questions comments were removed;
   - `exists_tateCocycleClass` (`tateCup_p0_snake_representative` 103 → 75), `d_const_invariant_eq_zero`,
     `kernelι_normHom_mem_invariants`, `exists_norm_eq_of_mem_invariants_ind`, `d_Phi_eq_zero_of_isCocycle`
     (nine cocycle checks).
-  Result: 78 proofs > 40 lines, each with the three-questions comment; 5 over 100, each with a written
+  Result: 75 proofs > 40 lines, each with the three-questions comment; 5 over 100, each with a written
   justification of an attempted extraction (`tateCup_explicit_p0` 148, `tateCup_explicit_pNegOne_q1` 114,
   `tateCup_explicit_pNeg_aux` 107, `seamCupClassQGen_eq_deltaC` 102, `cupCochain_snake_descent_right` 101);
   0 over 200. No construction problem found, so no task filed.
-  Follow-up candidates (optional, not blocking the port; mentioned in the comments): (a) one lemma "two `ind C`
-  lifts with equal norm differ by a `kernel.ι`-pulled-back coboundary" for
-  `tateNegOneCupCochain_negDegSeamPullback_sub_canon_isCoboundary(_q0)` and
-  `exists_shiftDown_coboundary_snakeDescent_sub_cup` (degrees spelled `q + 1`, `1`, `0 + 1`); (b) the Yoneda
+  Follow-up candidate (optional, not blocking the port; mentioned in the comments; no task filed): the Yoneda
   cast helpers `hbridge`/`hicyc`/`hXcast` shared by `tateCup_pNeg_source_qgen` and `tateCup_explicit_pNeg_q0`.
   The new lemmas carry no seam markers; the final session (`port-cup-l22-1-1`) must still run seamcheck on
   them once the module lands in `CFT/` (several take `(shiftUpShortComplex X).X₁`-typed arguments whose callers
@@ -89,3 +92,6 @@ notes: |
   - Watch for generic cast lemmas over `S.X₁`/`S.X₃` that `rw` cannot use when the consumer states the goal with
     `C` instead of `(shiftDownShortComplex C).X₃` (keyed matching does not unfold `shiftDownShortComplex`): the
     local `tδeq`/`hnat` copies in the `p < 0` proofs are kept for that reason.
+  - Next time, before answering "(2) lemma to extract?" with "the degrees are spelled differently", state the
+    candidate lemma at `n` with `Fin (n + 1)` and try it: `0 + 1`, `1` and `q + 1` all unify with `n + 1`, and
+    the shared equal-norm lemma took one compile (review round 1 rejected the degree-spelling excuse).

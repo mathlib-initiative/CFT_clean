@@ -79,6 +79,12 @@ set_option backward.isDefEq.respectTransparency.types false in
 `ProfiniteCohomology.Deflation` and its copy in
 `RestrictedNormSnakeDeflationKerMap`; re-derived here since both are file-private.) -/
 -- blueprint.tex profinite-cohom:homology-duality (Ĥ₀ ↪ H₀; tying map on a norm-kernel class)
+-- Proof length (≈70 lines; PORT_STANDARD rule 6). The length is the cycle/homology transport
+-- through `normShortComplex` and `tateComplex.sc' (-2) (-1) 0`, intrinsic to the presentation.
+-- The general lemma already exists: it is the file-private
+-- `modHomIso_tateNegOneToH0_H0Iso_mk` of `CFT.ProfiniteCohomology.Deflation` (also copied into
+-- `RestrictedNormSnakeDeflationKerMap`). De-privatising it would put `Deflation` (≈45 min of
+-- seamcheck) into this port PR, so it is filed as task `port-classformations-l09-1-1` instead.
 private lemma modHomIso_tateNegOneToH0_H0Iso_mk_res
     (A : Rep k G) (c : CFT.ProfiniteCohomology.normKer A) :
     (groupHomology.H0Iso A).hom.hom
@@ -238,9 +244,6 @@ theorem restrictedDeflationTateNegOne_conj :
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
   rw [Iso.hom_inv_id, Category.comp_id]
 
--- Elaboration budget raised for the single change-of-presentation reconciliation (the
--- `Foundations`/`_root_` `tateCohomologyFunctor` abbrev seam), as in the whole-layer
--- `RestrictedNormSnakeDeflationKerMap`.
 /-- **Residual analogue of `deflationTateNegOne_kernelMap` (kerNorm presentation).**
 Conjugated through the kernel-of-norm presentations `tateCohomologyNegOneIsoKerNorm`
 (`Θ⁻¹ ≅ ker(N : M_G → M^G)`), the restricted degree-`(-1)` modified deflation
@@ -257,6 +260,11 @@ representative `c` to its coinvariants class `[c]`) transports it across the two
 presentations, matching on generators `[c]`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (iii)
 --   (restricted deg-(-1) deflation ↔ coinvariant norm-kernel leg; residual, no change of group)
+-- Proof length (≈65 lines; PORT_STANDARD rule 6). Necessary: the conjugation crosses two
+-- presentations (`modifiedHomologyZeroIsoTateNegOne`, `tateCohomologyNegOneIsoKerNorm`) on both
+-- sides, so it needs the element-level conjugation `hconjEl`, a surjectivity lift of `y`, and
+-- the reconciliation `modHomIso_tateIsoKerNorm_mk` twice. `hconjEl` is the only reusable piece
+-- and has no other consumer; the strategy is direct and not circular.
 theorem restrictedDeflationTateNegOne_kernelNormMap :
     (tateCohomologyNegOneIsoKerNorm
           (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)).inv

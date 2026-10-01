@@ -259,13 +259,8 @@ lemma restrictedInfTransCoeffLinearEquiv_coe (x : ↥(SUdown h SU)) :
 
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 --   (restricted third-isomorphism coefficient iso, corestriction of `infTransCoeffIso`)
--- As with `infTransCoeffIso` itself, the nested `res`/`quotientToInvariants`
--- layers make instance search and defeq checking heavy here, so we raise the
--- heartbeat limits for this single equivariance proof.
--- heavy nested `res`/`quotientToInvariants` defeq (see comment above); raise the synthInstance
--- limit.
--- maxHeartbeats override RETIRED (hygiene-heartbeats-27-1): builds at the 200000 default
--- (measured).
+-- The `port-source` heartbeat overrides on this definition (`synthInstance.maxHeartbeats`,
+-- `maxHeartbeats`) are retired: it builds at the defaults (measured, port-classformations-l09-1).
 include hU in
 /-- **Deliverable: the restricted third-isomorphism coefficient iso.**  Transports
 the restricted degree-(`i ≤ -2`) layer from the `(G/V)/Q` picture to `G/U`,
@@ -697,6 +692,13 @@ term map alone.  Stating this term action with `layerNormTransition` would be
 unfaithful, so the coefficient is (correctly) `restrictedInfTransCoeffIso.hom`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 --   (restricted third-iso, deg-i term coefficient action on `A`-vectors)
+-- Proof length (≈50 lines; PORT_STANDARD rule 6). Necessary as written: it evaluates the
+-- degree-`negSucc n` component of `tateComplexIsoOfCompatiblePair e φ` on a chain generator,
+-- which takes the relabel/coefficient split (`h1`), the `tateComplex ≡ tateComplexFunctor.obj`
+-- seam (two `change`s, BUMP A.1) and `chainsMap_f_single` twice. A general lemma
+-- (`tateComplexIsoOfCompatiblePair_hom_f_negSucc_single` in `Foundations`) would make this a
+-- corollary, but this is its only consumer, so it is not extracted here. The strategy is
+-- direct (no detour, not circular).
 lemma restrictedInfTransTateTerm_negSucc_single (n : ℕ)
     (x : Fin n → ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))
     (a : (subrepUD h SU hU).V) :
@@ -1399,6 +1401,13 @@ lemma `tateNegIsoHomology_eq_homologyIsoNeg` it factors as the two term-induced
 factors `(restrictionHomologyIso …).symm` and `homologyMapIso restrictionLEIso`.
 The identity pins the term map to the actual iso — no faithfulness risk. -/
 -- blueprint.tex profinite-cohom:homology (modified homology, deg-i term; induced hom.)
+-- Proof length (≈55 lines; PORT_STANDARD rule 6). The shared part (the cycles-level map
+-- and its `iCycles` identity) was extracted as `tateNegCyclesHom` / `tateNegCyclesHom_iCycles`,
+-- also used by the cocycle-preservation sibling. What remains is bookkeeping between three
+-- homology models
+-- (`moduleCatHomologyIso`, `HomologicalComplex.homologyπ`, the restriction iso): `hnat`, `hψc`,
+-- `hmain` and the `mkQ` bridge are four different identities, so no further extraction. Not
+-- circular. The marker is for Mathlib's `moduleCatLeftHomologyData` (upstream seam).
 lemma tateNegIsoHomology_hom_mkQ (n : ℕ) [NeZero n]
     (z : LinearMap.ker ((tateComplex A).sc (Int.negSucc n)).g.hom)
     (hz : (tateNegTermHom A n).hom
@@ -1514,6 +1523,13 @@ factors as `homologyMap restrictionLEIso.inv ≫ (restrictionHomologyIso …).ho
 using the `_hom` (rather than `_inv`) `restrictionCyclesIso`/`restrictionXIso`
 simp lemmas.  Pins the term map to the actual iso — no faithfulness risk. -/
 -- blueprint.tex profinite-cohom:homology (modified homology, deg-i term; induced inv.)
+-- Proof length (≈55 lines; PORT_STANDARD rule 6). The shared part (the cycles-level map
+-- and its `iCycles` identity) was extracted as `tateNegCyclesInv` / `tateNegCyclesInv_iCycles`,
+-- also used by the cocycle-preservation sibling. What remains is bookkeeping between three
+-- homology models
+-- (`moduleCatHomologyIso`, `HomologicalComplex.homologyπ`, the restriction iso): `hnat`, `hψc`,
+-- `hmain` and the `mkQ` bridge are four different identities, so no further extraction. Not
+-- circular. The marker is for Mathlib's `moduleCatLeftHomologyData` (upstream seam).
 lemma tateNegIsoHomology_inv_mkQ (n : ℕ) [NeZero n]
     (z : LinearMap.ker ((groupHomology.inhomogeneousChains A).sc n).g.hom)
     (hz : ((tateComplex A).restrictionXIso (ComplexShape.embeddingUpIntLE (-1))

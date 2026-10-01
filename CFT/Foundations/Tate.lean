@@ -772,6 +772,7 @@ the `ModuleCat` object on `LinearMap.ker (normCoinvariantsToInvariants A).hom`.
 This peels off the `H₀ ≅ A_G`/`H⁰ ≅ Aᴳ` bookkeeping of `tateH0Norm`, exposing the
 kernel of the concrete norm for cardinality computations (the cyclic Herbrand
 bridge). -/
+@[implicit_reducible]
 noncomputable def tateCohomologyNegOneIsoKerNorm (A : Rep k G) :
     tateCohomology A (-1) ≅
       ModuleCat.of k (LinearMap.ker (normCoinvariantsToInvariants A).hom) :=

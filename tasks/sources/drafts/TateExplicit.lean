@@ -10618,8 +10618,9 @@ private theorem psi_removeNth_faceSum_partialProd (B : Rep k G) (m : ℕ)
 /-- Closed indicator form of the canonical seam residual at a coordinate `t`: the induced
 action (`ind_ρ_apply`) and the canonical single section (`negSeamCanonSingle = Pi.single 1`)
 collapse `negDegSeamLiftCanon` / `negSeamCanonSingle` to indicators, using only the equivariance
-of `x` and `(s 0)⁻¹ * t = 1 ↔ s 0 = t`.  (STEP 4 of `kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS`
-and `kernelι_PP_base_faceCollapse_rawLHS`.) -/
+of `x` and `(s 0)⁻¹ * t = 1 ↔ s 0 = t`.  (STEP 4 of
+`kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS` and
+`kernelι_PP_base_faceCollapse_rawLHS`.) -/
 private theorem negDegSeamLiftCanon_sub_canonSingle_apply (A : Rep k G) [DecidableEq G] (n : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (n + 2) → G)) (s : Fin (n + 2) → G) (t : G) :
     CFT.Foundations.negDegSeamLiftCanon A n x s t
@@ -10749,43 +10750,19 @@ theorem kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS (A B C : Rep k 
             ((CFT.Foundations.negDegSeamDiffCanon A (m + 1) x τ) t
               ⊗ₜ[k] Psi B (m + 3) y
                 (@Fin.append (m + 2) 2 G (fun i => τ i.rev) (Fin.partialProd g))) := by
-  -- ROUTE (i) RESTATEMENT (profinite-cup-1-1-1-1-3-2-3-4-1-1-1-1): the RHS now
-  -- carries the section-FREE canonical seam differential `negDegSeamDiffCanon`
-  -- (not the refuted section-carrying `negDegSeamDiff`); see
-  -- `PP-ROUTE-CANONICAL-DECISION.md`, `FACESUM-REFUTATION.md`, and the C2 gate
-  -- `ROUTE2-CANON-PASS.py` (PASS at q=0,q=1).  The genuine lossy discharge —
-  -- canonical `ker ν` residual (`negDegSeamDiffCanon_eq_alt_residual`), the
-  -- reindexing collapse `negDegSeamBoundaryDescent_rhs_collapse_PP` (canon
-  -- residual form), `Psi_append_partialProd_snoc`, then the `hy`/`hx` raw-`y`
-  -- crux — is deferred to the discharge task.
   have : NeZero (m + 2) := ⟨(m + 1).succ_ne_zero⟩
-  -- STEP 1 (RHS, machine-checked).  Rewrite the seam differential at coordinate `t`
-  -- into its section-FREE canonical `ker ν` residual form: the canonical
-  -- `negSeamCanonSingle` pieces cancel in aggregate under the alternating
-  -- `insertNth` sum via the complete-resolution cocycle relation `hx`
-  -- (`IsCompleteResolutionCocycle.insertNth_sum`); the eval at `t` is pushed
-  -- through the finite sums/`smul`/`sub` (Pi lemmas).  (Canonical analogue of
-  -- `negDegSeamDiff_eq_alt_residual`, per-coordinate at `t`.)
+  -- STEP 1 (RHS).  The seam differential at `t` in its section-free canonical `ker ν`
+  -- residual form (`hx` via `IsCompleteResolutionCocycle.insertNth_sum`).
   have hres := negDegSeamDiffCanon_apply_residual A m x hx t
   simp only [hres]
-  -- STEP 2 (RHS, machine-checked).  Reindex the residual double-sum to the single
-  -- `s`-sum with the `p`-independent residual paired against the inner alternating
-  -- `removeNth` `Psi`-face sum (pure reindexing, `negDegSeamBoundaryDescent_rhs_collapse_PP`).
+  -- STEP 2 (RHS).  Reindex the residual double sum to a single `s`-sum paired against the
+  -- alternating `removeNth` `Psi`-face sum.
   rw [negDegSeamBoundaryDescent_rhs_collapse_PP A B C φ m x y g t]
-  -- STEP 3 (RHS, machine-checked).  Eliminate the homogeneous framing `Psi` on the
-  -- `Fin.partialProd g` block (`Psi_append_partialProd_snoc`), then collapse the
-  -- inner alternating `removeNth` raw-`y` `p`-face sum into the closed two-`Psi`
-  -- capped-cochain differential form (`negDegSeamBoundaryDescent_rawFaceSum_collapse`,
-  -- the section-INDEPENDENT y-only collapse of child `-1`).
+  -- STEP 3 (RHS).  Strip the framing `Psi` off the `Fin.partialProd g` block and collapse the
+  -- `p`-face sum to the closed two-`Psi` capped differential.
   have hface := psi_removeNth_faceSum_partialProd B m y g
   simp only [hface]
-  -- STEP 4 (x-side, machine-checked fibrewise reconstruction).  Evaluate the
-  -- canonical seam residual at coordinate `t` in CLOSED indicator form.  The
-  -- induced action (`ind_ρ_apply`) and the canonical single section
-  -- (`negSeamCanonSingle = Pi.single 1`) collapse the seam lift/section to
-  -- explicit indicators, using only the equivariance of `x` (`x.2`) and the
-  -- group identity `(s 0)⁻¹ * t = 1 ↔ s 0 = t`.  This eliminates
-  -- `negDegSeamLiftCanon` / `negSeamCanonSingle` from the goal entirely.
+  -- STEP 4 (x-side).  The canonical residual at `t` in closed indicator form.
   have hxres : ∀ s : Fin (m + 3) → G,
       (CFT.Foundations.negDegSeamLiftCanon A (m + 1) x s t
           - (CFT.Foundations.negSeamCanonSingle A
@@ -10794,80 +10771,36 @@ theorem kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS (A B C : Rep k 
             - (if t = (1 : G) then ((x : (Fin ((m + 2) + 1) → G) → A) s) else 0) :=
     fun s => negDegSeamLiftCanon_sub_canonSingle_apply A (m + 1) x s t
   simp only [hxres]
-  -- STEP 5 (x-side, machine-checked reindex).  Reindex the RHS `s`-sum over
-  -- `Fin (m+3) → G` by `Fin.consEquiv` (`s = Fin.cons s0 τ`), splitting it into the
-  -- seam-head sum `∑ s0 : G` and the fibre sum `∑ τ : Fin (m+2) → G`.  The
-  -- seam-head indicator `(cons s0 τ) 0 = s0` (`Fin.cons_zero`) then aligns the
-  -- RHS fibre structure with the LHS `cons t τ'`.
+  -- STEP 5 (x-side).  Reindex the `s`-sum by `Fin.consEquiv` (`s = Fin.cons s0 τ`), so that
+  -- the seam-head indicator reads `s0 = t`.
   conv_rhs =>
     rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (m + 3) => G)),
       Fintype.sum_prod_type]
   simp only [Fin.consEquiv, Equiv.coe_fn_mk, Fin.cons_zero]
-  -- REMAINING (`hy` face matching): the reindexed RHS double sum `∑ s0, ∑ τ` of the
-  -- CLOSED indicator residual is now split, the seam-head `∑ s0` collapsed, and the
-  -- identity-face asymmetry case-split (STEPS 6–8 below).
-  -- STEP 6 (algebraic, machine-checked).  Distribute `φ.hom` over the closed
-  -- indicator subtraction and split the RHS double sum into the seam-head term
-  -- (`if s0 = t`) and the identity-face term (`if t = 1`) via
-  -- `TensorProduct.sub_tmul` + `map_sub` + `Finset.sum_sub_distrib`; push each
-  -- indicator through `⊗`/`φ.hom` to `if … then φ.hom (x (cons …) ⊗ Y) else 0`.
+  -- STEP 6.  Push `φ.hom` through the indicator difference and split the double sum into
+  -- the seam-head term (`if s0 = t`) and the identity-face term (`if t = 1`).
   simp only [TensorProduct.sub_tmul, map_sub, hom_ite_tmul φ, Finset.sum_sub_distrib]
-  -- STEP 7 (machine-checked).  Collapse the seam-head term's outer `∑ s0` via the
-  -- indicator `if s0 = t` (`Fin.cons_zero` already aligned `(cons s0 τ) 0 = s0`).
+  -- STEP 7.  Collapse the seam-head `∑ s0` via `if s0 = t`.
   rw [Finset.sum_comm]
   simp only [Fintype.sum_ite_eq']
-  -- STEP 8 (machine-checked case split).  The identity-face indicator `if t = 1`
-  -- is `s0`/`τ`-independent, so it either kills the correction term (`t ≠ 1`) or
-  -- exposes the full `∑ s0 ∑ τ` correction (`t = 1`).  This is the genuine
-  -- asymmetry flagged in the task ROUTE; each branch is a strictly-smaller
-  -- `hy`-face-matching obligation (indicators + seam-head collapse now DONE),
-  -- verified TRUE section-freely by `ROUTE2-CANON-PASS.py`.
+  -- STEP 8.  The identity-face indicator `if t = 1` is `s0`/`τ`-independent: it kills the
+  -- correction term (`t ≠ 1`) or exposes the full `∑ s0 ∑ τ` correction (`t = 1`).
   by_cases ht : t = 1
-  · -- `t = 1`: the correction `∑ s0 ∑ τ φ.hom (x (cons s0 τ) ⊗ Y (cons s0 τ))`
-    -- is present; match the collapsed seam term minus this correction against the
-    -- LHS two-face raw-`y` difference (last coords `g 0` / `1`) via `hy`.
-    simp only [ite_eq_left ht]
-    -- MACHINE-CHECKED REDUCTION (this session).  With the seam-head sum collapsed
-    -- and the identity-face correction exposed (STEPS 6-8), the RHS is
-    --   R1 - R2  with  R1 = ∑ τ, φ.hom (x (cons t τ) ⊗ Y (cons t τ))  and
-    --   R2 = ∑ s0, ∑ τ, φ.hom (x (cons s0 τ) ⊗ Y (cons s0 τ))  (the correction),
-    -- where `Y s` is the two-`Psi` capped-differential factor.  The reconciliation
-    -- splits into two strictly-smaller obligations:
-    --  (corr) the full ∑ s0 ∑ τ correction `R2` VANISHES — it is the aggregate of
-    --         the section-carried identity-face `x`-residual paired against the
-    --         capped-differential factor, which sums to `0` via the
-    --         complete-resolution cocycle relation `hx`; and
-    --  (point) with `R2 = 0`, the surviving seam term `R1` matches the LHS
-    --         two-face raw-`y` difference TERMWISE via the pointwise `hy`
-    --         collapse of `Y (cons t τ)` (t = 1 ⇒ last coords `g 0` / `1`).
-    -- STEP 9 (correction VANISHES via `hx`): child `...-2-1-1-2-1`.
-    have hcorr := kernelι_PP_rawLHS_correction_eq_zero A B C φ m x hx y g
-    rw [hcorr, sub_zero, ← Finset.sum_sub_distrib]
-    -- STEP 10 (pointwise `hy` face match): child `...-2-1-1-2-2`.
+  · simp only [ite_eq_left ht]
+    -- STEP 9.  The correction vanishes (`hx`, `kernelι_PP_rawLHS_correction_eq_zero`).
+    rw [kernelι_PP_rawLHS_correction_eq_zero A B C φ m x hx y g, sub_zero,
+      ← Finset.sum_sub_distrib]
+    -- STEP 10.  Fibrewise, the two-face raw-`y` difference is the alternating `removeNth`
+    -- `p`-face sum (`hy`, `kernelι_PP_hyFaceMatch_fibre_rawFaces`, for every `t`), which
+    -- collapses to the capped differential (`negDegSeamBoundaryDescent_rawFaceSum_collapse`).
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [← map_sub, ← TensorProduct.tmul_sub]
     refine congrArg
       (fun z : B => φ.hom ((x : (Fin ((m + 2) + 1) → G) → A) (Fin.cons t τ) ⊗ₜ[k] z)) ?_
-    -- STEP 10 (pointwise `hy` face match).  The `t⁻¹`-carrying two-face raw-`y`
-    -- difference (LHS) equals the alternating `removeNth` raw-`y` `p`-face sum via
-    -- the genuine `hy` collapse (`kernelι_PP_hyFaceMatch_fibre_rawFaces`, stated
-    -- for general `t`, so `ht : t = 1` is not needed here); that `p`-face sum then
-    -- collapses to the closed two-`Psi` capped-differential form
-    -- (`negDegSeamBoundaryDescent_rawFaceSum_collapse`, a pure identity).  This is
-    -- the same two-lemma bridge as the `t ≠ 1` branch, in the forward direction.
     rw [kernelι_PP_hyFaceMatch_fibre_rawFaces B m y hy g t τ,
       negDegSeamBoundaryDescent_rawFaceSum_collapse B m y (Fin.cons t τ) g]
-  · -- `t ≠ 1`: the correction vanishes; match `∑ τ φ.hom (x (cons t τ) ⊗
-    -- Y (cons t τ))` against the LHS two-face raw-`y` difference via `hy`.
+  · -- `t ≠ 1`: no correction; the same fibrewise two-lemma bridge as STEP 10.
     simp only [ite_eq_right ht, Finset.sum_const_zero, sub_zero]
-    -- STEP 9 (machine-checked reduction).  Combine the two LHS τ-sums into one
-    -- `∑ τ` difference (`← Finset.sum_sub_distrib`), work fibrewise
-    -- (`Finset.sum_congr`), factor `φ.hom (x (cons t τ) ⊗ ·)` out of the difference
-    -- (`← map_sub`, `← TensorProduct.tmul_sub`), and re-express the RHS `Psi`
-    -- differential `W`-form as the alternating `removeNth` raw-`y` `p`-face sum
-    -- (`← negDegSeamBoundaryDescent_rawFaceSum_collapse`, a pure identity).  The
-    -- residual pure-`y` `hy`-collapse of the two-face difference to that `p`-face
-    -- sum is the strictly-smaller child `kernelι_PP_hyFaceMatch_fibre_rawFaces`.
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [← map_sub, ← TensorProduct.tmul_sub,

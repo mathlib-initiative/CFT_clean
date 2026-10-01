@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.chainsMapOfCompatiblePair",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition (CFT/Foundations/HomologyGroupIso.lean), homology twin of the tagged `cochainsMapOfCompatiblePair` / `compatLinearEquivCohom` (CohomologyGroupIso.lean)",
+   "outcome": "works; full build green; the definition no longer appears in any load-bearing set of the slab",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams2.json CFT.ProfiniteCohomology.HomologyRestrictionDelta (after the tag): the name left every load-bearing set; before the tag (.lake/seams.json) homologyMackeyInvariantsSide_δ_naturality_tail_residual needed it"
+  }
+ ],
+ "reason": "Transparent wrapper: `groupHomology.chainsMap e.toMonoidHom φ.inv` — a Mathlib functorial map applied to two known arguments; nothing constructed inside it, so tagging is the fix at the definition (PORT_STANDARD.md §3 rule 3 / §5).",
+ "task": "port-profinitecohomology-l10-1",
+ "date": "2026-10-03"
+}

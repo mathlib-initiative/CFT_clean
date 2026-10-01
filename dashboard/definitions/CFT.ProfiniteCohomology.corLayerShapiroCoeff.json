@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerShapiroCoeff",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition (CFT/ProfiniteCohomology/CoinvariantsIndCorLayer.lean)",
+   "outcome": "works: the definition is `Rep.ind (corLayerSubgroup K U).subtype (corLayerCoinvCoeff A U K)`, a functor application; its docstring's 'seal' is about default-transparency whnf of the induced body, which the tag leaves unchanged — rebuild timings identical (TransportTailNormalForm 26 s, HomologyIndIsoCoinf 95 s, CorLayerCoeffTransportDelta 66 s before and after, .lake/b12.log)",
+   "evidence": "lake build CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta CFT.ProfiniteCohomology.HomologyIndIsoCoinf green with the tag; python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 3000 --out .lake/seams_cor4.json CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta"
+  }
+ ],
+ "reason": "Transparent wrapper (`Rep.ind` of a named coefficient); tagging removes it from the load-bearing sets of the coinvariants transport-tail δ-squares (CorLayerCoeffTransportDelta).",
+ "task": "port-profinitecohomology-l10-1",
+ "date": "2026-10-03"
+}

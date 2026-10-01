@@ -391,6 +391,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/ContinuousInfResContShiftLayerDeltaNat.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypothesis h1 of contShiftUpLayerδNatTrans / contShiftUpLayerδNatTrans_app / contShiftUpLayerδNatIso is `IsZero ((continuousCohomology k ↥V 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))`, nothing else changed (same reshape as ContinuousInfResContShiftLayerDelta); added by port-profinitecohomology-l10-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/ContinuousInfResContShiftLayerSES.lean": {
    "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypothesis h1 of contShiftUpLayerSESDiagram_shortExact is `IsZero ((continuousCohomology k ↥V 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))`, nothing else changed; added by port-profinitecohomology-l09-1 (not on the original list)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

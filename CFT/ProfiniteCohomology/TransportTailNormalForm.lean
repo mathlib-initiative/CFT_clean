@@ -87,6 +87,9 @@ theorem indIso_hom_relabel {H : Type u} [Group H] [DecidableEq H]
 by the (finite-index) `indCoindIso`.  This is exactly the coefficient morphism
 that `homologyRes A K n` factors through (see `HomologyRestriction.lean`). -/
 -- blueprint.tex foundations:tate-cor-res (Prop 1.20) (Res⊣Coind unit, transported to Ind)
+-- Transparent wrapper (an adjunction-unit component composed with a known iso inverse):
+-- `implicit_reducible`, so proofs about it typecheck at `.implicit` (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def indUnitCoeff :
     A ⟶ Rep.ind K.subtype (Rep.res K.subtype A) := by
   classical
@@ -106,6 +109,9 @@ Both factors are honest existing maps; the assertion that the *composite* is an
 isomorphism is the homological Tate-acyclicity content deferred to the proof of
 `corLayerCoeff_homology_transport`.  (`C^{U'} = A^{K ∩ U}`.) -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (coinvariants-side coefficient transport)
+-- Transparent wrapper (a known iso inverse composed with a functor image of `coeffNorm`; the
+-- `haveI`s only supply instances): `implicit_reducible` (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def corLayerCoeffHomologyTransport (n : ℕ) :
     haveI : Fintype ↥(U.subgroupOf K) := Fintype.ofFinite _
     haveI : Fintype ↥(corLayerSubgroup K U) := Fintype.ofFinite _

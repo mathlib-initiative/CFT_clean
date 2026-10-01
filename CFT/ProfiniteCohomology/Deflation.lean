@@ -6535,6 +6535,8 @@ noncomputable def h0CoeffNorm :
       (coinvariantsFunctor k (G ⧸ U)).obj (Rep.quotientToInvariants A U) :=
   (coinvDoubleIso A U).hom ≫ (coinvariantsFunctor k (G ⧸ U)).map (coeffNorm A U)
 
+attribute [implicit_reducible] h0CoeffNorm
+
 omit [Finite G] in
 lemma h0CoeffNorm_apply_mk (x : A.V) :
     (h0CoeffNorm A U).hom (Coinvariants.mk A.ρ x)

@@ -279,6 +279,11 @@ noncomputable def flexibilityLimitZeroπ (U : OpenNormalSubgroup G) :
     F.flexibilityLimitZero ⟶ ModuleCat.of k (F.layerTateZeroSub U) :=
   limit.π F.flexibilityDiagramZero U
 
+-- `@[implicit_reducible]`: transparent wrappers — the `Functor.mk` of the known layers and
+-- transitions, its `limit`, and the limit leg `limit.π` (mirrors `flexibilityDiagram`,
+-- `flexibilityLimit`, `flexibilityLimitπ` in `UNFlexibleFamily.lean`).
+attribute [implicit_reducible] flexibilityDiagramZero flexibilityLimitZero flexibilityLimitZeroπ
+
 /-- Compatibility of the degree-`0` flexibility-limit projections with the
 transitions (the cone condition). -/
 -- blueprint.tex cf:tate-les-lc (degree-0 limit cone compatibility)

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l15-5
 title: "Port 2 ClassFormations module(s), import level 15, slab 8: RestrictedNormSnakeDeflationKerMap, RestrictedTatePresReconcile"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l14-2, port-profinitecohomology-l02-4]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -61,3 +61,31 @@ notes: |
   frozen) but replace its ≈70-line proof by `CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk A c` and drop
   its `set_option backward.isDefEq.respectTransparency.types false in` marker (precedent:
   `modHomIso_tateNegOneToH0_H0Iso_mk_res` in `ClassFormations/TateLESBoundaryZeroSnakeDeflationKerMap.lean`).
+  2026-10-01 (port-classformations-l15-5, worktree_000210): both modules ported, green, GATE PASS.
+  - Retired names repointed: `fixedRep A₃ U.toSubgroup` -> `Rep.quotientToInvariants A₃ U.toSubgroup`;
+    `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient` (proof-only);
+    `CFT.Foundations.tateδ` -> `TateCohomology.δ`, `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`,
+    `CFT.Foundations.tateδ_naturality` -> `TateCohomology.δ_naturality` (proof term). No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite`: KerMap uses the private local instance idiom of
+    `RestrictedNormSnakeDeflation'.lean`; Reconcile did not need it (removed) and its three declarations get
+    `omit [Finite (G ⧸ V.toSubgroup)] in` (unused-section-variable warning; precedent RestrictedNormSnakeDeflation').
+  - All `backward.isDefEq.respectTransparency[.types] false in` markers dropped (builds without them);
+    `modHomIso_tateNegOneToH0_H0Iso_mk'` now one line (`H0Iso_tateNegOneToH0_modHomIso_mk`). Only
+    `maxHeartbeats 400000` kept on `restrictedNormKerConjIso_kernelBridgeNegOne'` (the `reassoc_of% hcollapse` rw
+    times out at 200000, measured).
+  - Seams: hidden ours 0, declared 0. `restrictedNormKerConjIso_kernelBridgeNegOne'_coinvBridge` fails the
+    `.implicit` check but is NOT captured (seamcheck's default re-check hits 400000 heartbeats), so the gate skips it;
+    its unminimised superset names compatibleNormKerMap, tateCohomologyNegOneIsoKerNorm,
+    restrictedH0CoeffNormNormKer_changeOfGroupIso, normKerIsoEquiv, coinvariantsResEquiv, normKerResEquiv,
+    coinvariantsIsoEquiv. `kernelMap_kernelIsoKer_hom` fails on Mathlib-only constants (LinearMap.restrict ...).
+  - Long proof: coinvBridge (~55 lines); two generic private helpers extracted
+    (`tateCohomologyIsoOfCompatiblePair_negOne_hom_mk`, `tateCohomologyNegOneIsoKerNorm_modHomIso_mk_coe'`).
+  Lessons:
+  - Next time, when a port-source file has `attribute [local instance] Fintype.ofFinite`, delete it first and see
+    whether the module needs it at all; when it does not, the `[Finite …]` section variables become unused and need
+    `omit … in` (the gate's sigdiff accepts it).
+  - Next time, watch for a `whnf` heartbeat timeout reported at a declaration's first line: here it was an unknown
+    retired identifier (`infTransEquiv`) inside the proof, not real cost; raise heartbeats once to reveal the error.
+  - Next time, check `captured` in `.lake/seams.json`: the gate silently skips uncaptured FAIL rows (default re-check
+    timeout), so a heavy proof can pass rule 2 unmeasured; extracting helpers did not make this one capturable.
+

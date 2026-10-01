@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSurjColumnδFlex'",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] unSurjColumnδFlex'` after the definition in UNSurjectivityColumnBoundaryCone.lean (already-landed module)",
+   "outcome": "works: unSurjColumnδFlex'_gmap_comp and unSurjColumnδFlex'_comp_fmap (UNSurjectivityColumnCompositeZero) pass at .implicit",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNSurjectivityColumnBoundaryConeZero,UNSurjectivityColumnCofinal,UNSurjectivityColumnCompositeZero,UNSurjectivityColumnFiniteLayerBridge,UNWholeGroupKernelTateZeroBridge} -> hidden ours 0 (was 8)"
+  }
+ ],
+ "reason": "transparent wrapper: a retyping of `unSurjColumnδFlex A' A A'' i j hij hexact hmono U h n` (itself tagged, task port-classformations-l14-4)",
+ "task": "port-classformations-l16-3",
+ "date": "2026-10-06"
+}

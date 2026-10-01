@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNFlexibleFamily.flexTateZeroFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (UNResidualFibreSystem.lean)",
+   "outcome": "works: `flexTateZeroDiag_surjective` no longer needs any CFT definition",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNDegreeZeroFlexibilitySurjective,UNFlexibilityLimitCoeffMap,UNResidualLayerZeroVanish,UNSurjectivityColumnBoundaryConeZeroLayerTopology,UNSurjectivityColumnCofinalZero,UNResidualFibreSystem,UNDegreeZeroFlexibility} -> hidden ours 0 (was 5), declared ours 0"
+  }
+ ],
+ "reason": "`Functor.mk` of the known objects `flexTateZeroFibreObj` and the known restricted transitions `residualInvariantsTransition` (laws are Props) (twin of `FlexibleFamily.flexTateZeroFibreFunctor`, tagged in port-classformations-l14-1).",
+ "task": "port-classformations-l17-2",
+ "date": "2026-10-02"
+}

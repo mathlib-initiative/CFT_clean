@@ -82,6 +82,9 @@ norm-image map, sitting inside the universal-norm layer `UN_U(A) = normImage A U
 Blueprint `cf:tate-les-lc`(i): `A'(U) = ker(N_U j)` with
 `UN_U(A') ⊆ A'(U) ⊆ (A')^U`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`A'(U) := ker(N_U(j))`)
+-- `@[implicit_reducible]`: a transparent wrapper (`LinearMap.ker` of the named map
+-- `normImageMap`), so consumers see the kernel submodule at `.implicit` transparency.
+@[implicit_reducible]
 noncomputable def residualA' (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G) :
     Submodule k (normImage A U) :=
   LinearMap.ker (normImageMap A A'' j U)
@@ -129,6 +132,7 @@ lemma kerSESModule_shortExact {M N : Type u} [AddCommGroup M] [Module k M]
 `0 → A'(U) → UN_U(A) → UN_U(A'') → 0`, i.e. the kernel–surjection sequence of the
 norm-image map `N_U(j)`. -/
 -- blueprint.tex cf:tate-les-lc(i) (surjectivity SES, module level)
+@[implicit_reducible]
 noncomputable def surjColumnModule (A A'' : Rep k G) (j : A ⟶ A'')
     (U : OpenNormalSubgroup G) : ShortComplex (ModuleCat.{u} k) :=
   kerSESModule (normImageMap A A'' j U)
@@ -143,6 +147,7 @@ lie inside `A^G` / `(A'')^G`, hence carry the trivial `G/U`-action; `A'(U)` is t
 kernel of `N_U(j)`.  Packaged as `Rep.trivialFunctor` of `surjColumnModule`.  Its
 left term `X₁` is `A'(U)` as the residual `G/U`-representation. -/
 -- blueprint.tex cf:tate-les-lc(i) (the SES `0 → A'(U) → UN_U(A) → UN_U(A'') → 0`)
+@[implicit_reducible]
 noncomputable def surjColumn (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G) :
     ShortComplex (Rep k (G ⧸ U.toSubgroup)) :=
   (Rep.trivialFunctor k (G ⧸ U.toSubgroup)).mapShortComplex.obj (surjColumnModule A A'' j U)

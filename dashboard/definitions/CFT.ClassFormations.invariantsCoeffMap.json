@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.invariantsCoeffMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl lemma `invariantsCoeffMap_coe`, used in `invariantsCoeffMap_continuous` (with `fixedRepMap_val`, `continuous_fixedRepMap`) and `surjColumn_g_continuous_coeff` instead of `Continuous.congr key (fun x => rfl)`",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json/.lake/seams3.json <the 4 l15-2 modules>: hidden_needs_ours 12 -> 0 (remaining hidden seams need Mathlib constants only)"
+  }
+ ],
+ "reason": "A plain function into a subtype; its `_coe` lemma is the API.",
+ "task": "port-classformations-l15-2",
+ "date": "2026-10-01"
+}

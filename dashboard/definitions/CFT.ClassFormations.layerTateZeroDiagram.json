@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerTateZeroDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `layerTateZeroDiagram` in CFT/ClassFormations/TateLESQuotZeroInput.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "before: `layerTateZeroCoeffNatTrans_comp_zero` needed {layerTateZeroDiagram, layerTateZeroCoeffNatTrans}; `tateLESQuotZero_comp_zero` needed {F₁, F₃, α, β}; after the tags hidden_needs_ours 0 in TateLESQuotZeroInput (remaining 2 hidden failures need only Mathlib constants: IntertwiningMap.comp, Submodule.mapQ/liftQ). Measured with: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 5 task modules + SurjectivityColumn + NormImageTowerLimit>"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Functor` literal with `obj U := ModuleCat.of k (layerTateZero A U)`, `map := ModuleCat.ofHom (tateZeroTransition …)` (laws are Prop fields) — same shape as the tagged `unNormQuotDiagram`.",
+ "task": "port-classformations-l16-1",
+ "date": "2026-10-07"
+}

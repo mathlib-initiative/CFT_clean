@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.cohomologyQuotEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/Cup/Cohomology.lean (transparent wrapper: `(cochainSC A n).moduleCatHomologyIso.toLinearEquiv`, an iso relabel of the same shape as the tagged `scHomologyEquiv`/`flexLayerHomologyEquiv`)",
+   "outcome": "left the load-bearing set of CFT.Cup.Functorial.cupH_res; full lake build green",
+   "evidence": "python3 scripts/seamprobe.py CFT.Cup.Functorial cupH_res: before the tag the set contained CFT.Cup.cohomologyQuotEquiv (.lake/seams3.json); after: [bilinearQuotient, cupH, cupCoeff]"
+  }
+ ],
+ "reason": "cupH lands in `groupCohomology (A ⊗ B)` through this equivalence; consumers whose statement reads `res (A ⊗ B)` as `res A ⊗ res B` unfold it.",
+ "wrapper": "iso relabel (moduleCatHomologyIso.toLinearEquiv)",
+ "task": "port-cup-l22-1",
+ "date": "2026-10-01"
+}

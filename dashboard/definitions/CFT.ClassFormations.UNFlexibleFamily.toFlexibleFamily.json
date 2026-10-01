@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNFlexibleFamily.toFlexibleFamily",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] toFlexibleFamily` right after the definition in `CFT/ClassFormations/UNResidualInvariantsCompact.lean` (its defining module, ported in this task), then rebuild and re-run seamcheck.",
+   "outcome": "seam removed in `unFlexResidualInvariants_compactSpace` and `unResidualNormSubmodule_isClosed` (the `hcl : ∀ V, IsClosed ↑(F.sub V)` argument now matches `IsClosed ↑(F.toFlexibleFamily.sub V)` at `.implicit`)",
+   "evidence": "seamcheck CFT.ClassFormations.UNResidualInvariantsCompact before/after (.lake/seams.json): hidden `ours` 2 → 0; `lake build` of the module stays green."
+  }
+ ],
+ "reason": "Transparent wrapper: a structure literal `{ sub := F.sub, invt := F.invt, layerUniversalNorms_le := F.univNorm_le, transition_le := F.transition_le }` — a field-for-field repackaging of a `UNFlexibleFamily` as a `FlexibleFamily`, with `toFlexibleFamily_sub`/`toFlexibleFamily_residualRep` as its rfl API.",
+ "task": "port-classformations-l15-3",
+ "date": "2026-10-06"
+}

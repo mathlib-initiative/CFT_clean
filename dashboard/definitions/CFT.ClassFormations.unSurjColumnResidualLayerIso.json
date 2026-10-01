@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSurjColumnResidualLayerIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`rw [unSurjColumnResidualLayerIso, Functor.mapIso_inv, Iso.symm_inv]` in `unSurjColumnResidualCoeff_comm_transition`",
+   "outcome": "works: theorem passes at .implicit",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNDegreeZeroFlexibilitySurjective,UNFlexibilityLimitCoeffMap,UNResidualLayerZeroVanish,UNSurjectivityColumnBoundaryConeZeroLayerTopology,UNSurjectivityColumnCofinalZero,UNResidualFibreSystem,UNDegreeZeroFlexibility} -> hidden ours 0 (was 5), declared ours 0"
+  }
+ ],
+ "reason": "`(tateCohomologyFunctor n).mapIso` of the known rep iso, `.symm`: consumers rewrite with the equation lemma and `Functor.mapIso_inv`/`Iso.symm_inv` (no tag needed).",
+ "task": "port-classformations-l17-2",
+ "date": "2026-10-02"
+}

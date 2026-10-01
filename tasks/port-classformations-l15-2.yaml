@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l15-2
 title: "Port 4 ClassFormations module(s), import level 15, slab 8: NegOneFlexibilityCompare, NormImageTowerLimit, NormImageTransitionContinuity, NormImageTrivialTermCompact"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l03-1, port-classformations-l05-1, port-classformations-l08-1, port-classformations-l09-1, port-classformations-l10-1, port-classformations-l12-2, port-classformations-l12-3, port-classformations-l12-4, port-classformations-l13-2, port-classformations-l13-3, port-classformations-l14-1, port-classformations-l14-2, port-classformations-l14-3, port-profinitecohomology-l02-1, port-profinitecohomology-l02-4, port-profinitecohomology-l04-2]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,26 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/RestrictedNormSnakeDeltaTransport.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 16. Moved to `port-classformations-l16-4`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/RestrictedDeflationTateZeroLE.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 16. Moved to `port-classformations-l16-4`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 15).
+  2026-10-01 (worker, port-classformations-l15-2): all four modules ported, green, GATE PASS (hidden ours 0, declared ours 0).
+  Retired names: `fixedRep A` -> `Rep.quotientToInvariants A`; `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`;
+  `CFT.ProfiniteCohomology.homology` -> `groupHomology` (all existing map rows; no map entries added).
+  Removed: two file-level `attribute [local instance] Fintype.ofFinite` (not load-bearing), three dead `set_option … in`
+  markers (NegOneFlexibilityCompare `negOneQuotComp_mem`, NormImageTrivialTermCompact `tateTermTopo_continuous_tateNorm`;
+  `tateTermTopo_continuous_chain_d`'s `.types` marker only kept one no-op `simp only [Function.comp_apply]` alive).
+  Tagged `@[implicit_reducible]` (wrappers): `negOneQuotTargetComp`, `negOneQuotFibreObj`, `negOneQuotFibreFunctor`
+  (NegOneQuotFibreSystem), `surjColumnModule`, `surjColumn` (SurjectivityColumn). API lemmas added:
+  `negOneLimitOverSubMod_mem_{layerNormLimit,normKer,sub}`, `invariantsCoeffMap_coe`,
+  `normImageHomologyCarrierEquiv_{apply,symm_apply}` (NormImageHomologyCompact). Verdicts in dashboard/definitions/ (12 files).
+  Open refactor ideas (not filed): derive WholeLayerCompact's `wholeTermTopology_continuous_chain_d` from the generic
+  `tateTermTopo_continuous_chain_d`; a "continuity conjugated by homeomorphisms along a square" lemma would shorten
+  `normImageTransitionHomology_continuous` and `layerNormTransitionHomology_continuous`.
+  Lessons:
+  - Next time, test every `set_option … in` marker with `lake env lean -DmaxSynthPendingDepth=3 <scratch copy>`: without the
+    lakefile's `maxSynthPendingDepth` option `lake env lean` reports spurious errors elsewhere in the file and a dead marker looks load-bearing.
+  - Next time, when a `.types false` marker is load-bearing for a single tactic, look at that tactic first: here it was a
+    `simp only [Function.comp_apply]` that only made progress under the flag and was unnecessary without it.
+  - Next time, replace `x.2.2 U`-style projections out of `Submodule`/`AddSubgroup` membership with small named projection lemmas
+    (`…_mem_sub x U`) proved through the `mem_` API; anonymous-constructor terms differ only in proof arguments, so the
+    statement's `x.2.2` and the lemma's proof agree by proof irrelevance and the seam disappears.
+  - Next time, watch for `simp only [foo_coe] at h` with an rfl `_coe` lemma: simp applies it as dsimp, which leaves a defeq cast
+    that seamcheck still charges to the definition; `rw [← foo_coe …]` removes the seam.

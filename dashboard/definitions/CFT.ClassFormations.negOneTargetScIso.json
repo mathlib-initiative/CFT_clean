@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.negOneTargetScIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: iso composite `isoSc' (-2) (-1) 0 ≪≫ tateComplexScNegOneIso`.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 6 slab modules> (before: listed in needs_ours of negOneTargetLift_continuous (declared `respectTransparency false`; the marker was dropped after the tag)) -> .lake/seams4.json after the tag: hidden_needs_ours 0, no failing theorem names the definition"
+  }
+ ],
+ "reason": "Transparent wrapper: a composite of two named isos (iso relabel).",
+ "task": "port-classformations-l15-1",
+ "date": "2026-10-02"
+}

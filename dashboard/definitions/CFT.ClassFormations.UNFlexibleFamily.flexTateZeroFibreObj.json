@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNFlexibleFamily.flexTateZeroFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (UNResidualFibreSystem.lean)",
+   "outcome": "works: `flexTateZeroDiag_surjective` no longer needs any CFT definition",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNDegreeZeroFlexibilitySurjective,UNFlexibilityLimitCoeffMap,UNResidualLayerZeroVanish,UNSurjectivityColumnBoundaryConeZeroLayerTopology,UNSurjectivityColumnCofinalZero,UNResidualFibreSystem,UNDegreeZeroFlexibility} -> hidden ours 0 (was 5), declared ours 0"
+  }
+ ],
+ "reason": "`TopCat.of` the known subspace `↥(flexTateZeroFibreSet z U)` with the known induced topology: a transparent wrapper (twin of `FlexibleFamily.flexTateZeroFibreObj`, tagged in port-classformations-l14-1).",
+ "task": "port-classformations-l17-2",
+ "date": "2026-10-02"
+}

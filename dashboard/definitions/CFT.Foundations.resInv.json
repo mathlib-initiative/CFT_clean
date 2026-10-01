@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.resInv",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "rfl-API lemmas `corNorm_apply_coe : ↑(corNorm A H a) = corNormRaw A H ↑a` and `resInv_apply_coe : ↑(resInv A H a) = ↑a`, then `rw` them (with `cup00_apply_coe`) in CFT.Cup.Functorial.corNorm_cup00 instead of its closing `change`",
+   "outcome": "the first `rw` fires only with the argument given explicitly; the next ones fail: the motive is not type-correct because the consumer statement `corNorm (A ⊗ B) H (cup00 (res A) (res B) a (resInv B H b))` is well typed only after unfolding Mathlib's `Rep.res` of a tensor; lemmas reverted",
+   "evidence": "lake env lean CFT/Cup/Functorial.lean: Tactic `rewrite` failed: Did not find an occurrence of the pattern ↑((corNorm ?A ?H) ?a) … Application type mismatch: The argument ((cup00 (Rep.res H.subtype A) (Rep.res H.subtype B)) a) ((resInv B H) b) has type ↥(Rep.res H.subtype A ⊗ Rep.res H.subtype B).ρ.invariants but is expected to have type ↥(Rep.res H.subtype (A ⊗ B)).ρ.invariants"
+  },
+  {
+   "fix": "tagging @[implicit_reducible]",
+   "outcome": "not attempted: `resInv A H : Aᴳ →ₗ (res A)ᴴ`, `toFun a := ⟨a, _⟩` (a structure literal with proofs, not a wrapper)",
+   "evidence": "CFT/Foundations/Corestriction.lean:715, CFT/Foundations/ChangeCompat.lean:396"
+  }
+ ],
+ "reason": "Intrinsic to the consumer's statement (kept from port-source): it applies `corNorm (A ⊗ B)` to an element of `(res A ⊗ res B)ᴴ`, so the only consumer (`corNorm_cup00`) must cross Mathlib's `Rep.res`/tensor seam and with it the coercions of these structure-literal maps; declared there with an annotation.",
+ "task": "port-cup-l22-1",
+ "date": "2026-10-01"
+}

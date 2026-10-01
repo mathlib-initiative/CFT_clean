@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.normImageHomologyCarrierEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl lemmas `normImageHomologyCarrierEquiv_apply` / `normImageHomologyCarrierEquiv_symm_apply` in NormImageHomologyCompact.lean (the presentation iso's `hom`/`inv`), used by `rw` in `normImageTransitionHomology_continuous` instead of two `have … := fun _ => rfl` ladders",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json/.lake/seams3.json <the 4 l15-2 modules>: hidden_needs_ours 12 -> 0 (remaining hidden seams need Mathlib constants only)"
+  }
+ ],
+ "reason": "`(tateNegIsoHomology …).toLinearEquiv.toAddEquiv`: an iso relabel, but tagging would still leave `Iso.toLinearEquiv`/`LinearEquiv.ofLinearMap` to unfold; the `_apply` lemmas are what consumers need.",
+ "task": "port-classformations-l15-2",
+ "date": "2026-10-01"
+}

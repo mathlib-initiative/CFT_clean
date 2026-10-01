@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.residualInvariantsToInvariants",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "first repointed `hcomp` in `continuous_residualInvariantsToInvariants` to `residualInvariantsToInvariants_coe` (simp) — row persisted; then `@[implicit_reducible]` on the definition (`LinearMap.codRestrict` of the coercion `y ↦ y.1.1`, invariance proof a Prop). Consumers: only the defining module and this slab's two modules.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 6 slab modules> (before: listed in needs_ours of continuous_residualInvariantsToInvariants (hidden)) -> .lake/seams4.json after the tag: hidden_needs_ours 0, no failing theorem names the definition"
+  }
+ ],
+ "reason": "Transparent wrapper: `LinearMap.codRestrict` of an explicit coercion map; the only content is a Prop. The `_coe` simp lemma remains the API for rewriting.",
+ "task": "port-classformations-l15-1",
+ "date": "2026-10-02"
+}

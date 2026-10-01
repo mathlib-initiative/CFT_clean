@@ -603,6 +603,26 @@ noncomputable def normImageHomologyCarrierEquiv :
   (tateNegIsoHomology (layerNormImageRep (A := A) hVU) (-((n : ℤ) + 1)) n
     rfl).toLinearEquiv.toAddEquiv
 
+omit [Finite (G ⧸ U.toSubgroup)] in
+/-- `normImageHomologyCarrierEquiv` is the presentation iso's `hom` (the unfolding API of
+the definition). -/
+theorem normImageHomologyCarrierEquiv_apply
+    (z : (tateCohomologyFunctor (-((n : ℤ) + 1))).obj (layerNormImageRep (A := A) hVU)) :
+    normImageHomologyCarrierEquiv (A := A) hVU n z
+      = (tateNegIsoHomology (layerNormImageRep (A := A) hVU) (-((n : ℤ) + 1)) n
+          rfl).hom.hom z :=
+  rfl
+
+omit [Finite (G ⧸ U.toSubgroup)] in
+/-- The inverse of `normImageHomologyCarrierEquiv` is the presentation iso's `inv` (the
+unfolding API of the definition). -/
+theorem normImageHomologyCarrierEquiv_symm_apply
+    (x : groupHomology (layerNormImageRep (A := A) hVU) n) :
+    (normImageHomologyCarrierEquiv (A := A) hVU n).symm x
+      = (tateNegIsoHomology (layerNormImageRep (A := A) hVU) (-((n : ℤ) + 1)) n
+          rfl).inv.hom x :=
+  rfl
+
 /-- **Compact-Hausdorff topological-group topology on the norm-image homology
 carrier** `Hₙ(G/U, N_{U/V}A^V)`. Transport of the abstract norm-image Tate-layer
 topology `normImageLayerTopology` at `i = -(n+1)` along the presentation

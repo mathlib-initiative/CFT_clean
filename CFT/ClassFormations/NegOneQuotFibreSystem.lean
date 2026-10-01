@@ -162,6 +162,7 @@ theorem continuous_negOneQuotKerTransition {V U : OpenNormalSubgroup G} (h : V �
 {}_{N_{G/U}}A(U) / I_{G/U}A(U)` of a coherent family `z ∈ F.flexTateNegOneLimitSub`.
 Residual-`A(U)` degree-`(-1)` analogue of `negOneTargetComp`. -/
 -- blueprint.tex cf:flexibility (target component z_U, i = -1 residual)
+@[implicit_reducible]
 def negOneQuotTargetComp (z : ↥(F.flexTateNegOneLimitSub)) (U : OpenNormalSubgroup G) :
     F.layerTateNegOneQuot U :=
   z.1 (OrderDual.toDual U)
@@ -259,6 +260,7 @@ theorem negOneQuotFibreMap_mem {z : ↥(F.flexTateNegOneLimitSub)}
 `↥(negOneQuotFibreSet z U)` of the residual norm kernel `{}_{N_{G/U}}A(U)`, with
 the induced level-compact topology. -/
 -- blueprint.tex cf:flexibility (fibre object, i = -1 residual)
+@[implicit_reducible]
 noncomputable def negOneQuotFibreObj (z : ↥(F.flexTateNegOneLimitSub))
     (U : OpenNormalSubgroup G) : TopCat.{u} :=
   letI : TopologicalSpace ↥(ProfiniteCohomology.normKer (F.residualRep U)) :=
@@ -274,6 +276,7 @@ Functoriality (`map_id`, `map_comp`) reduces to `negOneQuotKerTransition_self` /
 `negOneQuotKerTransition_comp`.  Residual-`A(U)` degree-`(-1)` analogue of
 `negOneFibreFunctor`. -/
 -- blueprint.tex cf:flexibility (fibre inverse system, i = -1 residual)
+@[implicit_reducible]
 noncomputable def negOneQuotFibreFunctor (z : ↥(F.flexTateNegOneLimitSub)) :
     OpenNormalSubgroup G ⥤ TopCat.{u} where
   obj U := F.negOneQuotFibreObj hlc z U

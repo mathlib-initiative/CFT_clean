@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l15-1
 title: "Port 6 ClassFormations module(s), import level 15, slab 8: DeflationLayerNegLift, DeflationLayerNegOne, DegreeZeroFlexibilityCompare, DegreeZeroFlexibilityResidualLiftFibre, DegreeZeroFlexibilityResidualLiftWe"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l09-1, port-classformations-l11-1, port-classformations-l12-1, port-classformations-l13-1, port-classformations-l14-1, port-classformations-l14-4, port-profinitecohomology-l02-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,36 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 15).
+  2026-10-02 (worker): all 6 modules ported, green, 0 warnings, GATE PASS (hidden ours 0).
+  - Retired names: `fixedRep X Y` -> `Rep.quotientToInvariants X Y` (RETIREMENT_MAP row) in all files that used it;
+    `fixedRep_ρ_mk_coe` still exists (UniversalNormLimits). File-level `attribute [local instance] Fintype.ofFinite`
+    (DeflationLayerNegLift, DeflationLayerNegOne) -> named `private noncomputable local instance` per module.
+  - Tagged `@[implicit_reducible]` (verdict files under dashboard/definitions/): `deflationTateNegLift` (5-morphism
+    composite), `negOneTargetScIso` (iso composite), `negOneTargetLift` (subtype pair of a named map),
+    `FlexibleFamily.normWitnessObj` (TopCat.of), `.normWitnessFibreFunctor` (functor literal), `.normWitnessFibreMap`
+    (nsmul of `layerNormTransition`), and in the landed module DegreeZeroFlexibilityResidualLift
+    `FlexibleFamily.residualInvariantsToInvariants` (codRestrict of a coercion; only consumers are that module + this slab).
+  - Repointed to existing API: `mem_flexTateZeroFibreSet` (residualLiftExists), `mem_residualInvariantsLimit`
+    (normWitnessFibreMap_mem), `residualInvariantsToInvariants_coe` (continuous_residualInvariantsToInvariants).
+  - After the tags, 4 transparency markers became unnecessary and were deleted (negOnePresTopoWhole_compactSpace,
+    negOneTargetLift_mem, negOneTargetLift_continuous [was `respectTransparency false`],
+    residualDenomLimit_of_residualToFullTateZero_eq_zero). Remaining 6 `.types` markers are build-verified load-bearing
+    and annotated (5 upstream; deflationTateNeg_desc construction — its seamcheck row is DEFAULT-FAIL, needs unminimised;
+    `coinflationHomology` verdict api-lemma written with a `--assume` what-if as evidence).
+  - Unused statement binders kept and consumed with `have _ := h` (negOneTargetLift_mem `hlc`, fibreLiftSet_isClosed
+    `hcl`); `omit [TotallyDisconnectedSpace G] in` on 9 NegOne theorems (unusedSectionVars cascade).
+  - Long proofs (>40): deflationTateNeg_desc (81), negOnePresTopoWhole_compactSpace (48),
+    continuous_residualInvariantsToInvariants (45), residualDenomLimit_of_… (41): three-question comments in place;
+    follow-up idea only: a `wholeLayerHomologyEquiv`-level `mkQ` lemma in WholeLayerCompact would remove the `change`
+    restatement in deflationTateNeg_desc.
+  Lessons:
+  - Next time, after tagging a wrapper, strip every `respectTransparency(.types)` marker in the consumers
+    (`sed 's/^set_option backward.isDefEq.respectTransparency\(.types\)\? false in$/-- MARKER_REMOVED&/'`), build once,
+    and restore only those whose decl errors: here 4 of 10 markers turned out dead, and dropping one exposed two newly
+    unused simp args.
+  - Watch for seamcheck rows marked `DEFAULT-FAIL`: their `needs` is the unminimised capture, so `--assume <defs>`
+    (what-if tagging) is the cheap test of whether a tag would help before spending budget on a heavy module like
+    Deflation.lean (here it would not).
+  - Next time, renaming `fixedRep` -> `Rep.quotientToInvariants` produces ~50 long lines; a paren-depth-aware wrapper
+    that only breaks before a ` (` at depth ≥ 1 and indents +4 handled all term lines safely (TechDebt.md §12 long-lines row);
+    docstring lines still need hand wrapping.

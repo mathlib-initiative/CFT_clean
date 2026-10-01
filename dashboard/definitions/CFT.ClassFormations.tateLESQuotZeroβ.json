@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateLESQuotZeroβ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `tateLESQuotZeroβ` in CFT/ClassFormations/TateLESQuotZeroInput.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "as for layerTateZeroDiagram. Measured with: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 5 task modules + SurjectivityColumn + NormImageTowerLimit>"
+  }
+ ],
+ "reason": "Transparent wrapper: `Functor.whiskerLeft (unNormImageSurjProperty A A'' j).ι (layerTateZeroCoeffNatTrans A A'' j)`.",
+ "task": "port-classformations-l16-1",
+ "date": "2026-10-07"
+}

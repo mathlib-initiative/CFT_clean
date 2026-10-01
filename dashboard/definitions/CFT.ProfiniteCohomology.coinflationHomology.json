@@ -6,9 +6,14 @@
    "fix": "@[implicit_reducible] on the definition (Deflation.lean); it is one component `(groupHomology.coinfNatTrans U n).app A` of a Mathlib natural transformation, a transparent wrapper",
    "outcome": "after the three HomologyMackeySides/TransportTailNormalForm tags, `homologyMackeyCoinvariantsSide_zero_H0π_push` still needed exactly `coinflationHomology`; with this tag its load-bearing set has no CFT definition left. Repointing the consumer to the rfl API lemma `coinflationHomology_eq` instead did NOT remove it (the composite `coinflationHomology ≫ transportTailPrefix` inside `coinvTransportPrefix` is typed through the value). Full `lake build` (4352 jobs, 179 modules downstream of Deflation) green with the tag",
    "evidence": "seamcheck .lake/seams_bc.json CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar: needs_ours ['CFT.ProfiniteCohomology.coinflationHomology'] before, [] after; .lake/worker-build.log `Build completed successfully (4352 jobs)`"
+  },
+  {
+   "fix": "none needed at the definition: `coinflationHomology_eq` (rfl, Deflation.lean) is the existing API; `seamcheck --assume CFT.ProfiniteCohomology.coinflationHomology,CFT.ProfiniteCohomology.deflationHomology` what-if on DeflationLayerNegLift",
+   "outcome": "the only row naming it (`deflationTateNeg_desc`) is unchanged by the what-if: the row is DEFAULT-FAIL (re-check at default transparency times out at 400000 heartbeats), so its `needs` is the unminimised capture and the attribution is an artefact",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --assume CFT.ProfiniteCohomology.coinflationHomology,CFT.ProfiniteCohomology.deflationHomology --out .lake/seams_whatif.json CFT.ClassFormations.DeflationLayerNegLift -> deflationTateNeg_desc still DEFAULT-FAIL with the same needs_ours"
   }
  ],
- "reason": "Transparent wrapper over Mathlib's `groupHomology.coinfNatTrans` component; tagged in its defining module.",
- "task": "port-profinitecohomology-l12-1",
+ "reason": "Transparent wrapper over Mathlib's `groupHomology.coinfNatTrans` component; tagged in its defining module. | `(groupHomology.coinfNatTrans U n).app A`, a relabel of a Mathlib natural transformation, with the rfl API lemma `coinflationHomology_eq` (to `groupHomology.map`). Tagging it would rebuild the whole Deflation.lean closure and, per the what-if, would not clear the one consumer row (same judgement as `deflationHomology`, port-classformations-l12-1).",
+ "task": "port-profinitecohomology-l12-1, port-classformations-l15-1",
  "date": "2026-10-02"
 }

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.shiftUpTensorRightRes",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (transparent wrapper: `(shiftUpTensorRight A B).map (Rep.resFunctor H.subtype)`, a functor image of the already-tagged `shiftUpTensorRight`)",
+   "outcome": "left the load-bearing sets of shiftUpTensorRightRes_f/_g/_hφ'/_hφ''; the `respectTransparency.types` marker on cupH_cor_proj_step_left became unnecessary and was removed; module green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Cup.TateGroupIso CFT.Cup.Functorial (before the tag) vs --out .lake/seams3.json (after): shiftUpTensorRightRes_f/_g needed CFT.Cup.shiftUpTensorRightRes before, no failing theorem names it after"
+  }
+ ],
+ "reason": "Consumers read its `.f`/`.g` as `tensorHom` of the restricted shift maps, which needs the `ShortComplex.map` wrapper to unfold.",
+ "wrapper": "ShortComplex.map of a tagged short complex by Rep.resFunctor",
+ "task": "port-cup-l22-1",
+ "date": "2026-10-01"
+}

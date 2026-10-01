@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unLayerTateZeroIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (UNSurjectivityColumnBoundaryConeZero.lean)",
+   "outcome": "works: tateZeroπ_comp_unResidualTateZeroDeflation no longer needs it (residual needs: Mathlib `Submodule.mapQ`/`Quotient` only)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNSurjectivityColumnBoundaryConeZero,UNSurjectivityColumnCofinal,UNSurjectivityColumnCompositeZero,UNSurjectivityColumnFiniteLayerBridge,UNWholeGroupKernelTateZeroBridge} -> hidden ours 0 (was 8)"
+  }
+ ],
+ "reason": "transparent wrapper: an iso relabel, the body is `CFT.ProfiniteCohomology.tateCohomologyZeroIso (F.residualRep U)`",
+ "task": "port-classformations-l16-3",
+ "date": "2026-10-06"
+}

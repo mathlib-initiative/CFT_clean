@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.chainsTermCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `chainsTermCone` in CFT/ClassFormations/NormImageChainsTermLimit.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "before: `lapply_chainsTermLift` (an `rfl` lemma whose statement needs `(chainsTermCone U j).pt` seen as a `Finsupp` module; the gate's rfl-API exemption misses it because its regex stops at the `(R := k)` in the signature) needed {chainsTermCone}; after the tag python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.NormImageChainsTermLimit reports it OK (remaining 2 hidden failures need Mathlib constants only)."
+  }
+ ],
+ "reason": "Transparent wrapper: a `Cone` literal with `pt := (inhomogeneousChains (layerUniversalNormsRep A U)).X j` and legs the known maps `(chainsMap (MonoidHom.id _) (layerUniversalNormsToNormImage V.2)).f j` (naturality a Prop field) — the Cone analogue of the tagged `NatTrans` literals.",
+ "task": "port-classformations-l16-1",
+ "date": "2026-10-07"
+}

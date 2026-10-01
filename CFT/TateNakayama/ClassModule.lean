@@ -34,7 +34,7 @@ For a **finite** group `G` and a `G`-module `C` (here a `ℤ`-linear representat
 
 ## Reuse
 
-The Tate cohomology `Ĥⁿ` is `CFT.tateCohomology` (Part 1,
+The Tate cohomology `Ĥⁿ` is Mathlib's root `tateCohomology` (Part 1,
 `foundations:tate-def`); the Tate restriction `res^G_H` on `Ĥⁿ` is
 `CFT.Foundations.tateRes` (`foundations:tate-cor-res`, `foundations-10-2`). The
 Tate cohomology of a subgroup `H ⊆ G` is that of the restricted representation
@@ -70,7 +70,7 @@ variable {G : Type} [Group G] [Finite G]
 * (i) `Ĥ¹(H, C) = 0`, and
 * (ii) `Ĥ²(H, C)` is cyclic of order `#H`.
 
-Here `Ĥⁿ(H, C)` is the Tate cohomology `CFT.tateCohomology` of the
+Here `Ĥⁿ(H, C)` is the Tate cohomology `tateCohomology` (Mathlib's root declaration) of the
 restricted representation `Rep.res H.subtype C` (each subgroup `H` of a finite
 group is finite, so `letI : Fintype ↥H := Fintype.ofFinite _`).  Condition (ii)
 is encoded by exhibiting an additive isomorphism onto `ZMod (#H)`, which is

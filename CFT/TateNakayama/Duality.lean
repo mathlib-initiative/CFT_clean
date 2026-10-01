@@ -1418,6 +1418,8 @@ lemma norm_ind_single {k : Type} [CommRing k] (A : Rep k G) [DecidableEq G] (c :
   · intro h
     exact absurd (Finset.mem_univ τ) h
 
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **A-level down-shift seam identity for an invariant family**
@@ -1609,6 +1611,8 @@ lemma tateCohomologyNegOneIsoKerNorm_tateNegOneClass_QZMod (c : (QZMod (G := G))
   rw [CFT.Foundations.tateCohomologyNegOneIso_trans_kernelTateToKerNorm] at h
   exact congrArg Subtype.val h
 
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 /-- **QZMod-side seam identity: `TateCohomology.δ (-1)` carries `tateNegOneClass QZMod c hc` to the
 constant norm-kernel family** (`tate-nakayama-1-1-1-1-1-2-3-3-2-2-1`; blueprint.tex
@@ -1643,6 +1647,8 @@ theorem tateNakayama_QZMod_seam_const_family [DecidableEq G] (c : (QZMod (G := G
   funext τ
   exact (Representation.isTrivial_apply _ _ _).symm
 
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 /-- **QZMod-side seam transport: constant norm-kernel family ↦ value-at-identity
 coinvariant class** (`tate-nakayama-1-1-1-1-1-2-3-3-2-2-1`; blueprint.tex `tn:duality-QZ`,
@@ -1682,6 +1688,8 @@ theorem tateNakayama_QZMod_seam_transport [DecidableEq G] (c : (QZMod (G := G)).
       ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
   · exact tateCohomologyNegOneIsoKerNorm_tateNegOneClass_QZMod c hc
 
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 /-- **Final codomain-collapse assembly** (`tate-nakayama-1-1-1-1-1-2-3-3-2-2-2`;
 blueprint.tex `tn:duality-QZ`, "Case i = 0", ~L3494–3533). The fully-proved
@@ -1907,6 +1915,8 @@ lemma tateH0ToTateZero_comp_normQuotient_hom_gen {k : Type} [CommRing k] (A : Re
   simp only [CFT.Foundations.tateH0ToTateZero, Category.assoc, Iso.inv_hom_id,
     Category.comp_id]
 
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Bridge: the phi0-seam lift and the cup value-at-identity have equal
@@ -1960,6 +1970,8 @@ theorem phi0KerCompare_seam_cup_bridge {k : Type} [CommRing k] [DecidableEq G]
       (CFT.Foundations.tateCohomologyIsoNormQuotient (shiftDownShortComplex A).X₁).hom,
     tateH0ToTateZero_comp_normQuotient_hom_gen]
 
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 /-- **Final identification: `invariantsCup(φ')` = `phi0Pairing` / `Φ₀`**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2-3`; blueprint.tex `tn:duality-QZ`, "Case i = 0",
@@ -2207,6 +2219,8 @@ lemma tateCup_evalPairing_zero_negOne_invariantsCup (A : Rep ℤ G) :
   rw [← Category.assoc, tateCup_evalPairingShiftDown_degree_zero]
   simp only [Category.assoc, Category.id_comp]
 
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Helper (5): LHS codomain packaging for the `i = 0` `ℚ/ℤ` cup identity**
@@ -2319,6 +2333,8 @@ lemma evalPairingShiftDown_QZ_trailing_transport_value [DecidableEq G] (A : Rep 
   simp only [ModuleCat.comp_apply, Iso.trans_inv, eqToIso.inv, hT, hE2]
   exact Iso.hom_inv_id_apply _ z
 
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 set_option backward.isDefEq.respectTransparency false in
 set_option maxRecDepth 10000 in
@@ -2361,6 +2377,8 @@ lemma phi0GeneralTransportedQZ_apply_tmul_eq [DecidableEq G] (A : Rep ℤ G)
   have hpair := hval.trans (congrFun (invariantsCup_evalPairingShiftDown_H0Iso_iota A f hf ā) 1)
   rw [phi0GeneralTransportedQZ, phi0GeneralTransported]
   dsimp only [ModuleCat.hom_ofHom]
+  -- erw (rw fails): the `TensorProduct.lift` term is the unfolded `phi0GeneralTransported`
+  -- composite, whose `⊗ₜ` instance arguments match `lift.tmul` only at default transparency.
   erw [TensorProduct.lift.tmul]
   refine (?_ : (ModuleCat.Hom.hom (eqToHom (show tateCohomology (QZMod (G := G)) (-1)
         = tateCohomology (QZMod (G := G)) (0 + -1) by norm_num)))
@@ -2395,7 +2413,7 @@ lemma phi0GeneralTransportedQZ_apply_tmul_eq [DecidableEq G] (A : Rep ℤ G)
           ((groupCohomology.H0Iso (shiftDownShortComplex A).X₁).inv.hom ā))
       = f ((Limits.kernel.ι (normHom A)).hom ā.1 1) := by
     rw [Iso.inv_hom_id_apply]
-    erw [s2_evalPairingShiftDown_negOneClass A ā a ha hδ]
+    rw [s2_evalPairingShiftDown_negOneClass A ā a ha hδ]
     exact hpair
   exact congrArg (ModuleCat.Hom.hom (eqToHom (show tateCohomology (QZMod (G := G)) (-1)
         = tateCohomology (QZMod (G := G)) (0 + -1) by norm_num)))
@@ -2403,6 +2421,8 @@ lemma phi0GeneralTransportedQZ_apply_tmul_eq [DecidableEq G] (A : Rep ℤ G)
       (ModuleCat.Hom.hom (CFT.Foundations.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).inv)
       (Subtype.ext (congrArg (Representation.Coinvariants.mk (QZMod (G := G)).ρ) hsc)))
 
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Morphism-level identity `invariantsCup(φ') = Φ₀` (transported), `ℚ/ℤ`
@@ -2454,9 +2474,13 @@ lemma invariantsCup_evalPairingShiftDown_eq_phi0General [DecidableEq G] (A : Rep
   -- helper `phi0GeneralTransportedQZ_apply_tmul_eq` (proof:
   -- tate-nakayama-1-1-1-1-1-2-3-4-1-2-3). Both reduce to the same `classDeg` closed form.
   rw [ModuleCat.hom_comp, LinearMap.comp_apply]
+  -- erw (rw fails: no instance of the helper's LHS): the helper's `invariantsCup` composite and
+  -- the goal's differ in elaborated spelling and agree only at default transparency.
   erw [evalPairingShiftDown_QZ_trailing_transport_value A f hf ā hc]
   exact (phi0GeneralTransportedQZ_apply_tmul_eq A f hf ā hc).symm
 
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 /-- **The `i = 0` `ℚ/ℤ` duality cup as the explicit evaluation map `Φ₀`**
 (`tate-nakayama-1-1-1-1-1-2-3-4`; blueprint.tex `tn:duality-QZ`, "Case i = 0",
@@ -2598,6 +2622,8 @@ theorem dualityAdjointQZ_of_pairing_step (A A' : Rep ℤ G) (i j : ℤ)
 -- neighbouring `-2-3-4-*` lemmas in this file; the transport API does not shortcut
 -- the `TensorProduct.lift`/`compl₂` unfolding here. (The former `maxHeartbeats`
 -- override was retired: measured usage is <50000, well under the default 200000.)
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 set_option maxRecDepth 10000 in
 /-- **Pairing-level identity behind the degree-0 factorization square**
@@ -2693,6 +2719,8 @@ theorem dualityAdjointQZ_zero_factorization_pairing [DecidableEq G] (A : Rep ℤ
   -- Step 5: both sides are now the same `classDeg` closed form.
   rfl
 
+-- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
+-- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
 /-- **The degree-0 factorization square** (`tate-nakayama-1-1-1-1-2-2-2`;
 blueprint.tex `tn:duality-QZ`, "Case i = 0", ~L3494–3533). The `ℚ/ℤ`-duality
@@ -3222,9 +3250,12 @@ theorem dualityAdjointQZ_shift_step (A : Rep ℤ G) (i : ℤ) :
   simp only [MonoidalCategory.id_tensorHom, MonoidalCategory.tensorHom_id,
     MonoidalCategory.whiskerLeft_eqToHom, MonoidalCategory.eqToHom_whiskerRight,
     Cup.dualSC_X₃, Cup.dualSC_X₁]
+  -- erw (rw fails: no `(?f ≫ ?g) ≫ ?h` match): the composites' implicit objects mix
+  -- `dualSC` and `Rep.ihom` spellings, which only unify at default transparency.
   erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, Category.assoc,
     Category.assoc]
   simp only [eqToHom_trans]
+  -- erw (rw fails): the two `eqToHom`s straddle a `dualSC.X₃`/`Rep.ihom` object spelling.
   erw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   rfl
 
@@ -3473,6 +3504,7 @@ theorem dualityAdjointQZ_shift_step_up (A : Rep ℤ G) (i : ℤ) :
   -- with `Rep.ihom` spellings, so `smul_comp`'s pattern only unifies at default transparency.
   erw [Linear.smul_comp, Linear.comp_smul]
   congr 1
+  -- erw (rw fails: no `(?f ≫ ?g) ≫ ?h` match): mixed `dualSC`/`Rep.ihom` object spellings.
   erw [Category.assoc, Category.assoc, Category.assoc, eqToHom_trans]
   rfl
 

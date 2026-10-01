@@ -1980,6 +1980,14 @@ blueprint `cup:tate-explicit` (Prop. 2.14).  It says: cupping in the first slot
 with an invariant `x` commutes with the second-slot dimension-shift connecting
 map, at the level of the explicit inhomogeneous cochain representatives. -/
 
+omit [Finite G] in
+/-- The constant `0`-cochain attached to an invariant `x ∈ Aᴳ` is a `0`-cocycle (`d₀` vanishes
+because `A.ρ (g 0) x = x`). -/
+private theorem d_const_invariant_eq_zero (A : Rep k G) (x : A.ρ.invariants) :
+    (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
+  ext g
+  simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+
 open CFT.Foundations CategoryTheory.Limits in
 /-- **Cochain-level snake-descent compatibility of `cupCochain(0,q)`**
 (blueprint `cup:tate-explicit`, Prop. 2.14, the `p = 0` second-slot dimension
@@ -2041,9 +2049,7 @@ theorem cupCochain_snake_descent_right (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       = (groupCohomology.π C (0 + (q + 1)))
           (groupCohomology.cocyclesMk
             (fun g => φ.hom (cupCochain A B 0 (q + 1) (fun _ => (x : A)) x' g)) hxc) := by
-  have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
-    ext g
-    simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+  have hx0 := d_const_invariant_eq_zero A x
   -- The mid-cochain lift `u_C = indPairingRight ∘ cupCochain(0,q)(x, u)`.
   -- Lift condition `(CFT.Foundations.shiftUpShortComplex C).g ∘ u_C = z`.
   have hu' : (CFT.Foundations.shiftUpShortComplex B).g.hom ∘ u = y := by
@@ -2339,9 +2345,7 @@ theorem tateCup_explicit_p0_base_q1 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   -- on explicit representatives (`cupH_π_π`) followed by `φ_* = map (id) φ`
   -- (`map_π_cocyclesMk`, `pull` at the identity) yields exactly the explicit
   -- `1`-cochain `g ↦ φ.hom (cupCochain A B 0 1 (fun _ => x) y g)`.
-  have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
-    ext g
-    simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+  have hx0 := d_const_invariant_eq_zero A x
   have hcocycle : inhomogeneousCochains.d C (0 + 1)
       (fun g => φ.hom (cupCochain A B 0 1 (fun _ => (x : A)) y g)) = 0 :=
     d_cochain_comp_eq_zero φ _ (cupCochain_cocycle A B 0 1 (fun _ => (x : A)) y hx0 hy)
@@ -3648,9 +3652,7 @@ theorem tateCup_explicit_p0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
         haveI : NeZero (0 + (m + 1)) := by rw [Nat.zero_add]; infer_instance
         have hcocycle : inhomogeneousCochains.d C (0 + (m + 1))
             (fun g => φ.hom (cupCochain A B 0 (m + 1) (fun _ => (x : A)) y g)) = 0 := by
-          have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
-            ext g
-            simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+          have hx0 := d_const_invariant_eq_zero A x
           exact d_cochain_comp_eq_zero φ (cupCochain A B 0 (m + 1) (fun _ => (x : A)) y)
             (cupCochain_cocycle A B 0 (m + 1) (fun _ => (x : A)) y hx0 hy)
         (eqToHom (congrArg (tateCohomology C)
@@ -3691,9 +3693,7 @@ theorem tateCup_explicit_p0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     have : NeZero (0 + (n + 1)) := by rw [Nat.zero_add]; infer_instance
     have : NeZero (0 + (n + 1 + 1)) := ⟨by omega⟩
     have hSC := CFT.Foundations.shiftUpShortComplex_shortExact C
-    have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
-      ext g
-      simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
+    have hx0 := d_const_invariant_eq_zero A x
     -- Cocycle proofs for the two representative cochains.
     have hz : inhomogeneousCochains.d (CFT.Foundations.shiftUp C) (0 + (n + 1))
         (fun g => (shiftUpPairingRight A B C φ).hom
@@ -11229,6 +11229,7 @@ theorem negDegSeamBoundaryDescent_rhs_collapse_PP_base (A B C : Rep k G) (φ : A
   conv_rhs => rw [sum_eq_sum_insertNth 1 p]
   simp only [Fin.removeNth_insertNth]
 
+omit [Finite G] in
 /-- STEP 3 of `kernelι_PP_base_faceCollapse_rawLHS` (base-case analogue of
 `psi_removeNth_faceSum_partialProd`). -/
 private theorem psi_removeNth_faceSum_partialProd_base (B : Rep k G)

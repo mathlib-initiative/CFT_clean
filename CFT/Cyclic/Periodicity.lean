@@ -91,6 +91,7 @@ section FourTerm
 `Rep ℤ G` morphism `leftRegular ℤ G ⟶ trivial ℤ G ℤ` sending `single g r ↦ r`.
 This is `Rep.leftRegularHom` at the trivial representation and `x = 1`. -/
 -- blueprint.tex cyclic:four-term (Prop. \ref{cyclic:H2Z})
+@[implicit_reducible]
 noncomputable def eps : Rep.leftRegular ℤ G ⟶ Rep.trivial ℤ G ℤ :=
   Rep.leftRegularHom (Rep.trivial ℤ G ℤ) (1 : ℤ)
 
@@ -184,8 +185,9 @@ theorem muHom_comp_dHom (σ : G) : muHom (G := G) ≫ dHom σ = 0 := by
   refine LinearMap.ext fun a => ?_
   change (dHom σ).hom ((muHom (G := G)).hom a) = 0
   rw [muHom_apply, dHom_apply, map_smul]
-  have h : (Rep.leftRegular ℤ G).ρ σ (normElt (G := G)) = normElt (G := G) :=
-    (Rep.leftRegular ℤ G).ρ.self_norm_apply σ (MonoidAlgebra.single 1 1)
+  have h : (Rep.leftRegular ℤ G).ρ σ (normElt (G := G)) = normElt (G := G) := by
+    rw [normElt]
+    exact (Rep.leftRegular ℤ G).ρ.self_norm_apply σ (MonoidAlgebra.single 1 1)
   rw [h, sub_self]
 
 /-- Consequence: `μ` composed with the corestricted `σ-1` is also zero. -/
@@ -196,12 +198,14 @@ theorem muHom_comp_dCorestrict (σ : G) : muHom (G := G) ≫ dCorestrict σ = 0 
 /-- Blueprint `cyclic:four-term`: the first spliced short exact sequence
 `0 → ℤ →(μ) ℤ[G] →(σ-1) I_G → 0`. -/
 -- blueprint.tex cyclic:four-term (Prop. \ref{cyclic:H2Z})
+@[implicit_reducible]
 noncomputable def sesLeft (σ : G) : ShortComplex (Rep ℤ G) :=
   ShortComplex.mk (muHom (G := G)) (dCorestrict σ) (muHom_comp_dCorestrict σ)
 
 /-- Blueprint `cyclic:four-term`: the second spliced short exact sequence
 `0 → I_G →(ι) ℤ[G] →(ε) ℤ → 0`. -/
 -- blueprint.tex cyclic:four-term (Prop. \ref{cyclic:H2Z})
+@[implicit_reducible]
 noncomputable def sesRight : ShortComplex (Rep ℤ G) :=
   ShortComplex.mk (kernel.ι (eps (G := G))) (eps (G := G)) (kernel.condition _)
 
@@ -248,7 +252,7 @@ theorem range_muHom_eq_range_norm :
     change LinearMap.toSpanSingleton ℤ _ (normElt (G := G))
           (Finsupp.linearCombination ℤ (fun _ : G => (1 : ℤ)) y.coeff)
         = (Rep.leftRegular ℤ G).ρ.norm y
-    rw [LinearMap.toSpanSingleton_apply]
+    rw [LinearMap.toSpanSingleton_apply, normElt]
     conv_rhs => rw [Representation.leftRegular_norm_apply]
     rfl
 
@@ -388,6 +392,7 @@ theorem isZero_tateCohomology_leftRegular (n : ℤ) :
 Tate connecting maps of the spliced short exact sequences `sesRight` and `sesLeft`
 through the common middle term `I_G`. -/
 -- blueprint.tex cyclic:H2Z (Prop.)
+@[implicit_reducible]
 noncomputable def deltaSq :
     tateCohomology (Rep.trivial ℤ G ℤ) 0 ⟶ tateCohomology (Rep.trivial ℤ G ℤ) 2 :=
   TateCohomology.δ (sesRight_shortExact (G := G)) 0 ≫ TateCohomology.δ (sesLeft_shortExact σ hσ) 1
@@ -549,8 +554,8 @@ theorem sesLeftTensor_shortExact (A : Rep ℤ G)
         apply ModuleCat.hom_ext
         apply LinearMap.ext_ring
         have h1 : (sesLeft (G := G) σ).f.hom.toLinearMap (1 : ℤ) = normElt (G := G) := by
-          change (1 : ℤ) • normElt (G := G) = normElt (G := G)
-          rw [one_smul]
+          change (muHom (G := G)).hom.toLinearMap (1 : ℤ) = _
+          rw [muHom_hom_toLinearMap, LinearMap.toSpanSingleton_apply, one_smul]
         change ((Finsupp.lapply (1 : G) : (G →₀ ℤ) →ₗ[ℤ] ℤ) ∘ₗ
             (MonoidAlgebra.coeffLinearEquiv ℤ).toLinearMap)
           ((sesLeft (G := G) σ).f.hom.toLinearMap (1 : ℤ)) = 1
@@ -807,6 +812,7 @@ noncomputable def tateOne :
 (`deltaSq`) of the canonical generator `1 ∈ Ĥ⁰(G,ℤ)` (`tateOne`).  Here
 `𝟙_ (Rep ℤ G) = Rep.trivial ℤ G ℤ` is the monoidal-unit identification. -/
 -- blueprint.tex cyclic:periodicity (Step 1); cyclic:H2Z
+@[implicit_reducible]
 noncomputable def chi0 (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpowers σ) :
     tateCohomology (𝟙_ (Rep ℤ G)) 2 :=
   (deltaSq σ hσ).hom tateOne
@@ -915,6 +921,7 @@ theorem exists_unit_smul_chi0 (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpowers 
 (`1 ↦ χ`), used to phrase "cup with `χ`" as a composite of the Tate cup product
 `tateCup`. -/
 -- blueprint.tex cyclic:periodicity (Thm.)
+@[implicit_reducible]
 noncomputable def chiHom :
     𝟙_ (ModuleCat ℤ) ⟶ tateCohomology (𝟙_ (Rep ℤ G)) 2 :=
   ModuleCat.ofHom (LinearMap.toSpanSingleton ℤ _ χ)
@@ -925,6 +932,7 @@ noncomputable def chiHom :
 bidegree `(2, i)`, with `χ` inserted via `chiHom`.  The degree bookkeeping
 `2 + i = i + 2` is absorbed by `eqToHom`. -/
 -- blueprint.tex cyclic:periodicity (Thm.)
+@[implicit_reducible]
 noncomputable def cupWithChi (A : Rep ℤ G) (i : ℤ) :
     tateCohomology A i ⟶ tateCohomology A (i + 2) :=
   (λ_ (tateCohomology A i)).inv ≫
@@ -1014,30 +1022,41 @@ private theorem eqToHom_comp_tateMap {X Y : Rep ℤ G} (f : X ⟶ Y) {p q : ℤ}
             = tateCohomology Y q by rw [hpq]) := by
   subst hpq; simp
 
+/-- `tateCup` along a post-composed pairing `φ ≫ ψ` is `tateCup` along `φ` followed by the
+map induced by `ψ`: the functoriality clause `IsTateCup.functorial` with identities on the
+two factors (extracted from `cupWithChi_deltaSqClass`, which uses it twice). -/
+private lemma tateCup_comp_pairing {X A B C : Rep ℤ G} (φ : X ⊗ A ⟶ B) (ψ : B ⟶ C) (p q : ℤ) :
+    tateCup X A C (φ ≫ ψ) p q
+      = tateCup X A B φ p q ≫ (tateCohomologyFunctor (p + q)).map ψ := by
+  have h := (tateCup_isTateCup (k := ℤ) (G := G)).functorial (𝟙 X) (𝟙 A) ψ φ (φ ≫ ψ)
+    (by simp) p q
+  rwa [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
+    MonoidalCategory.id_tensorHom_id, Category.id_comp] at h
+
+/-- The canonical generator `tateOne` of `Ĥ⁰(G,ℤ)` is the fundamental class
+`CFT.Cup.tateFundamentalClass` of the monoidal unit (`𝟙_ (Rep ℤ G) = Rep.trivial ℤ G ℤ`):
+the two definitions have the same body. -/
+private lemma tateOne_eq_tateFundamentalClass :
+    tateOne (G := G) = tateFundamentalClass (k := ℤ) (G := G) :=
+  rfl
+
 -- blueprint.tex cyclic:periodicity (Step 1); cup:tate (iii)/(iv), cup:delta
 theorem cupWithChi_deltaSqClass (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpowers σ)
     (A : Rep ℤ G) (i : ℤ) :
     cupWithChi (chi0 σ hσ) A i = deltaSqCoeff σ A i hσ := by
-  have hchi : chiHom (chi0 σ hσ) = oneHom (k := ℤ) (G := G) ≫ deltaSq σ hσ :=
-    ofHom_toSpanSingleton_comp (deltaSq σ hσ) tateOne
+  have hchi : chiHom (chi0 σ hσ) = oneHom (k := ℤ) (G := G) ≫ deltaSq σ hσ := by
+    rw [oneHom, ← tateOne_eq_tateFundamentalClass]
+    exact ofHom_toSpanSingleton_comp (deltaSq σ hσ) tateOne
   have hfun2 : tateCup (𝟙_ (Rep ℤ G)) A A (λ_ A).hom 2 i
       = tateCup (𝟙_ (Rep ℤ G)) A (𝟙_ (Rep ℤ G) ⊗ A) (𝟙 (𝟙_ (Rep ℤ G) ⊗ A)) 2 i
         ≫ (tateCohomologyFunctor (2 + i)).map (λ_ A).hom := by
-    have h := (tateCup_isTateCup (k := ℤ) (G := G)).functorial
-      (𝟙 (𝟙_ (Rep ℤ G))) (𝟙 A) (λ_ A).hom (𝟙 (𝟙_ (Rep ℤ G) ⊗ A)) (λ_ A).hom
-      (by simp) 2 i
-    rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
-      MonoidalCategory.id_tensorHom_id, Category.id_comp] at h
-    exact h
+    have h := tateCup_comp_pairing (𝟙 (𝟙_ (Rep ℤ G) ⊗ A)) (λ_ A).hom 2 i
+    rwa [Category.id_comp] at h
   have hfun0 : tateCup (𝟙_ (Rep ℤ G)) A (𝟙_ (Rep ℤ G) ⊗ A) (𝟙 (𝟙_ (Rep ℤ G) ⊗ A)) 0 i
       = tateCup (𝟙_ (Rep ℤ G)) A A (λ_ A).hom 0 i
         ≫ (tateCohomologyFunctor (0 + i)).map (λ_ A).inv := by
-    have h := (tateCup_isTateCup (k := ℤ) (G := G)).functorial
-      (𝟙 (𝟙_ (Rep ℤ G))) (𝟙 A) (λ_ A).inv (λ_ A).hom (𝟙 (𝟙_ (Rep ℤ G) ⊗ A))
-      (by simp) 0 i
-    rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
-      MonoidalCategory.id_tensorHom_id, Category.id_comp] at h
-    exact h
+    have h := tateCup_comp_pairing (λ_ A).hom (λ_ A).inv 0 i
+    rwa [Iso.hom_inv_id] at h
   have hlu : (λ_ (tateCohomology A i)).inv ≫
         MonoidalCategory.whiskerRight (oneHom (k := ℤ) (G := G))
           (tateCohomology A i) ≫
@@ -1127,10 +1146,9 @@ theorem cupWithChi_deltaSqClass (σ : G) (hσ : ∀ g : G, g ∈ Subgroup.zpower
   erw [reassoc_of% (eqToHom_comp_tateδ (sesLeftTensor_shortExact σ A hσ)
     (show (i + 1:ℤ) = 1 + i by ring))]
   simp only [eqToHom_trans_assoc]
-  erw [reassoc_of% (eqToHom_comp_tateMap (λ_ A).hom (show (i + 1 + 1:ℤ) = 2 + i by ring))]
-  erw [eqToHom_comp_tateMap (λ_ A).hom (show (i + 1 + 1:ℤ) = i + 2 by ring)]
+  rw [reassoc_of% (eqToHom_comp_tateMap (λ_ A).hom (show (i + 1 + 1:ℤ) = 2 + i by ring)),
+    eqToHom_comp_tateMap (λ_ A).hom (show (i + 1 + 1:ℤ) = i + 2 by ring)]
   simp only [eqToHom_trans]
-  rfl
 
 /-- Blueprint `cyclic:periodicity`: for `G` finite cyclic (generator `σ`) and any
 generator `χ ∈ Ĥ²(G,ℤ)`, cup with `χ` is an isomorphism
@@ -1254,6 +1272,7 @@ theorem cupWithChi_naturality {A B : Rep ℤ G} (f : A ⟶ B) (i : ℤ) :
 
 /-- Cyclic-order map `Ĥ⁰(G,A) → Ĥ⁰(G,B)`, induced by `A → B` (`S.f`). -/
 -- blueprint.tex cyclic:hexagon (Prop.)
+@[implicit_reducible]
 noncomputable def hexM1 (hS : S.ShortExact) :
     tateCohomology S.X₁ 0 ⟶ tateCohomology S.X₂ 0 :=
   have _ := hS
@@ -1261,6 +1280,7 @@ noncomputable def hexM1 (hS : S.ShortExact) :
 
 /-- Cyclic-order map `Ĥ⁰(G,B) → Ĥ⁰(G,C)`, induced by `B → C` (`S.g`). -/
 -- blueprint.tex cyclic:hexagon (Prop.)
+@[implicit_reducible]
 noncomputable def hexM2 (hS : S.ShortExact) :
     tateCohomology S.X₂ 0 ⟶ tateCohomology S.X₃ 0 :=
   have _ := hS
@@ -1271,6 +1291,7 @@ noncomputable def hexM2 (hS : S.ShortExact) :
 `χ ∪ (-) : Ĥ⁻¹(G,A) ≅ Ĥ¹(G,A)` is the periodicity isomorphism `cupWithChi`
 (invertible by `cyclic_periodicity`).  This is the one non-canonical arrow. -/
 -- blueprint.tex cyclic:hexagon (Prop.)
+@[implicit_reducible]
 noncomputable def hexCorner :
     tateCohomology S.X₃ 0 ⟶ tateCohomology S.X₁ (-1) :=
   haveI : IsIso (cupWithChi χ S.X₁ (-1)) := cyclic_periodicity χ σ hσ hχ S.X₁ (-1)
@@ -1279,6 +1300,7 @@ noncomputable def hexCorner :
 
 /-- Cyclic-order map `Ĥ⁻¹(G,A) → Ĥ⁻¹(G,B)`, induced by `A → B` (`S.f`). -/
 -- blueprint.tex cyclic:hexagon (Prop.)
+@[implicit_reducible]
 noncomputable def hexM4 (hS : S.ShortExact) :
     tateCohomology S.X₁ (-1) ⟶ tateCohomology S.X₂ (-1) :=
   have _ := hS
@@ -1286,6 +1308,7 @@ noncomputable def hexM4 (hS : S.ShortExact) :
 
 /-- Cyclic-order map `Ĥ⁻¹(G,B) → Ĥ⁻¹(G,C)`, induced by `B → C` (`S.g`). -/
 -- blueprint.tex cyclic:hexagon (Prop.)
+@[implicit_reducible]
 noncomputable def hexM5 (hS : S.ShortExact) :
     tateCohomology S.X₂ (-1) ⟶ tateCohomology S.X₃ (-1) :=
   have _ := hS
@@ -1294,6 +1317,7 @@ noncomputable def hexM5 (hS : S.ShortExact) :
 /-- Cyclic-order map `Ĥ⁻¹(G,C) → Ĥ⁰(G,A)`, the Tate connecting map
 `δ = TateCohomology.δ hS (-1)`. -/
 -- blueprint.tex cyclic:hexagon (Prop.)
+@[implicit_reducible]
 noncomputable def hexM6 :
     tateCohomology S.X₃ (-1) ⟶ tateCohomology S.X₁ 0 :=
   TateCohomology.δ hS (-1) ≫ eqToHom (by rw [show (-1 + 1 : ℤ) = 0 by ring])

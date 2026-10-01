@@ -347,6 +347,9 @@ duality `CFT.Foundations.hTwoZDualIsoAbelianization (G ⧸ U)` repackaged as a b
 `AddEquiv` (avoiding the `Module ℤ` diamond on `CharacterModule` that
 `.toLinearEquiv` would trip over). -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), finite-level duality factor
+-- `@[implicit_reducible]`: transparent wrapper, the `Iso` `hTwoZDualIsoAbelianization (G ⧸ U)`
+-- relabelled as an `AddEquiv` (fields are its `hom`/`inv` and their inverse laws).
+@[implicit_reducible]
 noncomputable def layerDualAddEquiv :
     CharacterModule (groupCohomology (Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ) 2) ≃+
       Additive (Abelianization (G ⧸ U.toSubgroup)) :=
@@ -361,6 +364,8 @@ noncomputable def layerDualAddEquiv :
 /-- The coefficient identification `layerCohIso` as a bare additive equivalence
 (the `eAdd` factor of the old `let`-chain), used to build `layerCongrAdd`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), coefficient identification (additive)
+-- `@[implicit_reducible]`: transparent wrapper, `(layerCohIso G U).toAddEquiv`.
+@[implicit_reducible]
 noncomputable def layerCohAddEquiv :
     ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) ≃+
       groupCohomology (Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ) 2 :=
@@ -371,6 +376,9 @@ coefficient identification as a purely additive congruence of character modules
 (precomposition with `layerCohAddEquiv`), staying out of
 `CharacterModule.instModule` to dodge the `Module ℤ` diamond. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), CharacterModule congruence factor
+-- `@[implicit_reducible]`: transparent wrapper, the `CharacterModule` congruence along
+-- `layerCohAddEquiv G U` (both maps are precompositions, the fields only their inverse laws).
+@[implicit_reducible]
 noncomputable def layerCongrAdd :
     CharacterModule ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) ≃+
       CharacterModule (groupCohomology (Rep.trivial ℤ (G ⧸ U.toSubgroup) ℤ) 2) :=
@@ -418,6 +426,9 @@ Both groups are finite discrete, so the group isomorphism
 the finite-level duality `layerDualAddEquiv`, and the coefficient identification
 `layerCongrAdd`) is automatically a `ContinuousMulEquiv`. -/
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), layer clause
+-- `@[implicit_reducible]`: transparent wrapper, `layerPontryaginDualMulEquiv G U` with the two
+-- (discrete-topology) continuity fields.
+@[implicit_reducible]
 noncomputable def layerPontryaginDualEquiv :
     letI : TopologicalSpace
         ↥((finiteLayerSystem (Rep.trivial ℤ G ℤ) 2).obj (Opposite.op U)) := ⊥

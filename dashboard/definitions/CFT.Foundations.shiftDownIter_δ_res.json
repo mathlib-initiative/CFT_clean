@@ -1,6 +1,6 @@
 {
  "definition": "CFT.Foundations.shiftDownIter_δ_res",
- "verdict": "api-lemma",
+ "verdict": "restructured",
  "tried": [
   {
    "fix": "what-if probe: `scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDoubleCosetDelta corResHomology_shiftDownIter_δ_res_naturality dcTermHomology_shiftDownIter_δ_res_naturality --assume CFT.Foundations.shiftDownIter,CFT.Foundations.shiftDownIter_δ_res`",
@@ -11,9 +11,14 @@
    "fix": "consumers rewrite with the definition's equation lemmas (`rw [shiftDownIter_δ_res, shiftDownIter_δ_res]` in the base case) instead of `simp only [shiftDownIter_δ_res, shiftDownIter_zero, Nat.add_zero]`, whose rfl-lemmas are applied by dsimp and leave the unfolding to the kernel",
    "outcome": "worked: `shiftDownIter_δ_res` left the load-bearing set of both consumers; only `shiftDownIter` (verdict restructured, dashboard/definitions/CFT.Foundations.shiftDownIter.json) remains and those two theorems are declared",
    "evidence": "scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyDoubleCosetDelta corResHomology_shiftDownIter_δ_res_naturality dcTermHomology_shiftDownIter_δ_res_naturality -> FAIL [Eq.mpr, CategoryTheory.eqToHom, CFT.Foundations.shiftDownIter]"
+  },
+  {
+   "fix": "restructure (task port-profinitecohomology-l16-1-1): successor clause composed with an explicit transport `eqToHom` along `shiftDownIter_succ` (type of the definition unchanged), so its body and its equation lemma no longer identify `shiftDown (shiftDownIter A p)` with `shiftDownIter A (p + 1)` by unfolding",
+   "outcome": "no consumer needs `shiftDownIter` or `shiftDownIter_δ_res` unfolded any more; `shiftDownIter_δ_res_iso`/`_mono` close by `infer_instance` after `rw [shiftDownIter_δ_res]`",
+   "evidence": "seamcheck CFT.Foundations.HomologyDimensionShiftRes (5/5 OK) and CFT.ProfiniteCohomology.HomologyDoubleCosetDelta (no `ours` FAIL); sigdiff unchanged"
   }
  ],
- "reason": "the definition's equation lemmas (`shiftDownIter_δ_res.eq_1/eq_2`, used through `rw [shiftDownIter_δ_res]`) are the API; unfolding by dsimp is what made it load-bearing.",
- "task": "port-profinitecohomology-l16-1",
+ "reason": "the definition's equation lemmas (`shiftDownIter_δ_res.eq_1/eq_2`, used through `rw [shiftDownIter_δ_res]`) are the API; since task port-profinitecohomology-l16-1-1 the successor clause ends in an explicit `eqToHom` along `shiftDownIter_succ`, so neither the equation lemma nor its consumers unfold the recursive `shiftDownIter`.",
+ "task": "port-profinitecohomology-l16-1-1",
  "date": "2026-10-01"
 }

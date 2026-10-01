@@ -10,5 +10,5 @@
  ],
  "reason": "Transparent wrapper: `AddInvLim` applied to the named transition maps; same treatment as the tagged `negOneLimit`.",
  "task": "port-classformations-l21-1",
- "date": "2026-10-06"
+ "date": "2026-10-02"
 }

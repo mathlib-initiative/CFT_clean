@@ -10,5 +10,5 @@
  ],
  "reason": "Submodule given by a `where` with an explicit carrier; its `mem_` lemma is the API (same as `tateZeroLimitSub`).",
  "task": "port-classformations-l21-1",
- "date": "2026-10-06"
+ "date": "2026-10-02"
 }

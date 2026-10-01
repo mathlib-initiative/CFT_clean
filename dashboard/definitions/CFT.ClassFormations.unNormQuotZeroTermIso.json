@@ -10,5 +10,5 @@
  ],
  "reason": "Transparent wrapper: iso composite `(Functor.Initial.limitIso …).trans ((unNormQuotFullLimitIso B).trans (unNormQuotLinearQuotEquiv B hB).toModuleIso)` of named isos (same as the tagged `tateLESQuotZeroTermIso`).",
  "task": "port-classformations-l21-1",
- "date": "2026-10-06"
+ "date": "2026-10-02"
 }

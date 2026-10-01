@@ -10,5 +10,5 @@
  ],
  "reason": "Transparent wrapper: a `Cone` literal with point `ModuleCat.of k ↥(unNormQuotLimitSub B)` and legs `ModuleCat.ofHom (unNormQuotLimitSubEval …)`; naturality is a proof (same as the tagged `layerTateZeroLimitCone`). Statement-forced.",
  "task": "port-classformations-l21-1",
- "date": "2026-10-06"
+ "date": "2026-10-02"
 }

@@ -303,8 +303,12 @@ theorem uSideInflationMap_comp {W V U : OpenNormalSubgroup G}
     (h₂ : (W : Subgroup G) ≤ (V : Subgroup G)) (n : ℕ) :
     uSideInflationMap A H h₁ n ≫ uSideInflationMap A H h₂ n
       = uSideInflationMap A H (h₂.trans h₁) n := by
-  simp only [uSideInflationMap, Category.assoc, Iso.inv_hom_id_assoc]
-  rw [← Category.assoc (layerRangeInflMap A H h₁ n), layerRangeInflMap_comp]
+  have key : ∀ {X₁ X₂ Y₁ Y₂ Z₁ Z₂ : ModuleCat.{u} k} (e₁ : X₁ ≅ X₂) (e₂ : Y₁ ≅ Y₂) (e₃ : Z₁ ≅ Z₂)
+      (f : X₂ ⟶ Y₂) (g : Y₂ ⟶ Z₂),
+      (e₁.hom ≫ f ≫ e₂.inv) ≫ (e₂.hom ≫ g ≫ e₃.inv) = e₁.hom ≫ (f ≫ g) ≫ e₃.inv := by
+    intros
+    simp
+  exact (key _ _ _ _ _).trans (by rw [layerRangeInflMap_comp]; rfl)
 
 /-- **Domain-side (`HU/U`-side) `U`-indexed direct system** for the layer
 transport map (`triviality:sylow` clause (2)).

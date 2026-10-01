@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualHomologyCarrierEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `residualHomologyCarrierEquiv_apply` / `_symm_apply` (rfl API lemmas: coercion = presentation iso `hom.hom` / `inv.hom`), repointed the two `fun _ => rfl` haves of `flexibilityResidualTransitionHomology_continuous`, and replaced the `Equiv.toHomeomorphOfIsInducing … ⟨rfl⟩` continuity haves by `continuous_induced_dom` / `continuous_induced_rng` + `AddEquiv.symm_comp_self`",
+   "outcome": "worked",
+   "evidence": "seamcheck --repo . CFT.ClassFormations.ResidualHomologyCompact -> 6 checked, 0 fail (was 1 hidden ours: needs residualHomologyCarrierEquiv)"
+  }
+ ],
+ "reason": "The def is `(iso).toLinearEquiv.toAddEquiv`; tagging it alone would not help since `Iso.toLinearEquiv`/`LinearEquiv.ofLinearMap`/`AddEquiv.symm` (Mathlib) also had to unfold. The `_apply` lemmas are the intended unfolding point.",
+ "task": "port-classformations-l24-2",
+ "date": "2026-10-04"
+}

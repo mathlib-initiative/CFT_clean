@@ -424,6 +424,8 @@ noncomputable def restrictedNormSnakeQL₀X₃Iso'
             (quotOfQuot V.toSubgroup U.toSubgroup))).X₃)) :=
   normSnakeL₀X₃Iso hSEQ
 
+attribute [implicit_reducible] restrictedNormSnakeQL₀X₃Iso'
+
 /-- **Restricted `Ĥ⁰`/cokernel-side presentation iso, per-position picture.**
 Primed analogue of `restrictedNormSnakeQL₃X₁Iso`: the whole-layer
 `normSnakeL₃X₁Iso` instantiated at `restrictedShortExactQ' D`.  Codomain spelled
@@ -441,6 +443,8 @@ noncomputable def restrictedNormSnakeQL₃X₁Iso'
           (Rep.quotientToInvariantsFunctor (k := k)
             (quotOfQuot V.toSubgroup U.toSubgroup))).X₁)) :=
   normSnakeL₃X₁Iso hSEQ
+
+attribute [implicit_reducible] restrictedNormSnakeQL₃X₁Iso'
 
 end RestrictedNormSnakePresentationIso'
 
@@ -1008,19 +1012,13 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 
 -- blueprint.tex cf:flexibility / profinite-cohom:tate-les
 --   (transported δ-naturality, subrep_U presentation, Q-leg-transport form)
--- Heartbeat bump + `respectTransparency false`: the `rw [← hcok, reassoc_of% hQ]`
--- unification navigates the heavy `normCoinvariantsToInvariants` cokernel/kernel
--- presentation object seam (`(quotientToInvariantsFunctor Q).obj subrep_V₁` ≡
--- `subrep_V₁.quotientToInvariants Q`) that the transport API does not cover
--- (ELABORATION.md meta-rule / technique 10), exactly as the module's
--- `normSESδ`/`normSnakeδ`/leg-transport defs manage it.
-set_option maxHeartbeats 600000 in
--- MEASURED budget (hygiene-heartbeats-27-1): the transported δ-naturality proof times out at
--- `whnf` at 200000 and 400000, passes at 600000 (lowered from 800000). The residual cost is the
--- funcimg↔subrep_U↔G/U norm-spelling `isDefEq` seam (respectTransparency-false toggle below);
--- the transport API (TRANSPORT-API.md)
--- does not cover this cross-presentation δ-naturality junction.
-set_option backward.isDefEq.respectTransparency false in
+-- Heartbeat bump: the `rw [← hcok, reassoc_of% hQ]` unification navigates the heavy
+-- `normCoinvariantsToInvariants` cokernel/kernel presentation objects. MEASURED (port task
+-- port-classformations-l14-2): times out at `isDefEq` at 200000, passes at 400000 (port-source
+-- carried 600000 plus `respectTransparency false`; with the `implicit_reducible` tags on
+-- `restrictedNormSnakeQL₀X₃Iso'`/`restrictedNormSnakeQL₃X₁Iso'`/`restrictedNormSnakeHomQ''`
+-- the transparency flag is not needed).
+set_option maxHeartbeats 400000 in
 /-- **Transported δ-naturality in the `subrep_U` presentation** (Q-leg-transport
 form).  Restricted analogue of the whole-layer
 `CFT.ProfiniteCohomology.normSESδ_deflation_naturality`, assembled from

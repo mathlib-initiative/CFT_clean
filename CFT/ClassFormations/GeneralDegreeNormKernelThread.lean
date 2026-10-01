@@ -111,6 +111,8 @@ noncomputable def layerNormImageTowerIncl {W V U : OpenNormalSubgroup G}
     layerNormImageRep (A := A) (hWV.trans hVU) ⟶ layerNormImageRep (A := A) hVU :=
   Rep.ofHom ⟨Submodule.inclusion (layerNormImage_tower_le hWV hVU), fun _ => rfl⟩
 
+attribute [implicit_reducible] layerNormImageTowerIncl
+
 /-- **The limit-carrier-to-tower inclusion** (`\label{cf:universal-norms-lc}`,
 `i ≤ -2`): the `G/U`-subrepresentation inclusion `UN_U(A) ↪ N_{U/V} A^V` for
 `V ≤ U`, induced by `layerUniversalNorms_le_normImage`. -/
@@ -118,5 +120,7 @@ noncomputable def layerNormImageTowerIncl {W V U : OpenNormalSubgroup G}
 noncomputable def layerUniversalNormsToNormImage {V U : OpenNormalSubgroup G} (hVU : V ≤ U) :
     layerUniversalNormsRep A U ⟶ layerNormImageRep (A := A) hVU :=
   Rep.ofHom ⟨Submodule.inclusion (layerUniversalNorms_le_normImage hVU), fun _ => rfl⟩
+
+attribute [implicit_reducible] layerUniversalNormsToNormImage
 
 end CFT.ClassFormations

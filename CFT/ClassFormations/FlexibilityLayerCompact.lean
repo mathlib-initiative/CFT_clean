@@ -480,6 +480,7 @@ noncomputable abbrev flexLayerQuot : Type u :=
 `sc.homology`, and `ShortComplex.moduleCatHomologyIso` identifies it linearly with
 the concrete quotient `Zⁱ/Bⁱ`. Mirrors `finiteLayerHomologyEquiv`. -/
 -- blueprint.tex cf:flexibility (abstract layer ≃+ Zⁱ/Bⁱ, i ≤ -2)
+@[implicit_reducible]
 noncomputable def flexLayerHomologyEquiv :
     (tateCohomologyFunctor i).obj (F.residualRep U) ≃+ flexLayerQuot F U i :=
   (ShortComplex.moduleCatHomologyIso (flexLayerSc F U i)).toLinearEquiv.toAddEquiv
@@ -847,6 +848,7 @@ restrictedDeflationChainsTerm n ≫ tateNegTermInv(subrepUD) n ≫
 restrictionXIso.hom ≫ restrictedInfTransTateTerm i`.  `hdesc` below pins it to
 the actual `F.transition`. -/
 -- blueprint.tex cf:flexibility (term-level lift of the transition, i ≤ -1)
+@[implicit_reducible]
 noncomputable def flexTransitionLiftComp (n : ℕ) :
     (tateComplex (F.residualRep V)).X (Int.negSucc n) ⟶
       (tateComplex (F.residualRep U)).X (Int.negSucc n) :=
@@ -877,6 +879,7 @@ content (`flexTransitionLiftPsi_norm_ker`) separated from the final chain-iso
 factor.  `flexTransitionLiftComp = ψ ≫ restrictedInfTransTateTerm …` by `rfl`
 (`flexTransitionLiftComp_eq_psi`). -/
 -- blueprint.tex cf:flexibility (modified-deflation chains composite ψ, factors 1..5)
+@[implicit_reducible]
 noncomputable def flexTransitionLiftPsi (n : ℕ) :
     (tateComplex (F.residualRep V)).X (Int.negSucc n) ⟶
       (tateComplex (subrepUD h (F.sub U) (F.sub_le_comap U))).X (Int.negSucc n) :=
@@ -946,6 +949,7 @@ lemma flexTransitionLiftPsi_norm_ker
 
 /-- The six-factor term composite as a linear map between the degree-`Int.negSucc n`
 Tate terms (`= flexLayerSc … (Int.negSucc n) .X₂`). -/
+@[implicit_reducible]
 noncomputable def flexTransitionLiftAux (n : ℕ) :
     (flexLayerSc F V (Int.negSucc n)).X₂ →ₗ[k] (flexLayerSc F U (Int.negSucc n)).X₂ :=
   (flexTransitionLiftComp F h n).hom
@@ -964,8 +968,7 @@ composite `flexTransitionLiftAux`.  Shared cast-freeing helper for the descent
 lemma flexTransitionLift_eq (n : ℕ) (hi : Int.negSucc n ≤ -1) :
     flexTransitionLift F h (Int.negSucc n) hi = flexTransitionLiftAux F h n := by
   have hn : (-Int.negSucc n - 1).toNat = n := by omega
-  unfold flexTransitionLift
-  rw [cast_eq_iff_heq]
+  rw [flexTransitionLift, cast_eq_iff_heq]
   exact congr_arg_heq (flexTransitionLiftAux F h) hn
 
 -- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
@@ -1363,6 +1366,7 @@ restriction of `tateComplex M` with the degree-`Int.negSucc n` Tate term
 common factor of `flexTransitionLiftComp`'s `restrictionXIso.inv`/`.hom` and of
 `tateNegTermHom`/`tateNegTermInv` (`= restrictionLEIso.hom.f n`/`.inv.f n`). -/
 -- blueprint.tex cf:flexibility (transition maps continuous, i ≤ -2)
+@[implicit_reducible]
 noncomputable def tateNegReindexXIso (M : Rep k H) (n : ℕ) :
     ((tateComplex M).restriction (ComplexShape.embeddingUpIntLE (-1))).X n ≅
       (tateComplex M).X (Int.negSucc n) :=

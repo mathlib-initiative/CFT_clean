@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l14-1
 title: "Port 1 Cup module(s), import level 14, slab 8: TateAssocSlotA"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l13-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 14).
+  2026-10-01 (port-cup-l14-1, session 1): CFT/Cup/TateAssocSlotA.lean ported, green, gate-clean.
+  - Retired names repointed: `CFT.Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`,
+    `CFT.Foundations.tateCohomology` → `tateCohomology` (Mathlib root), `CFT.Foundations.tateδ_naturality`
+    → `TateCohomology.δ_naturality`, `CFT.Foundations.tateδ` → `TateCohomology.δ` (map rows, §C4).
+  - Rule 1: file-level `attribute [local instance] Fintype.ofFinite` → named
+    `local instance fintypeOfFiniteTateAssocSlotA` (sibling idiom).
+  - Tagged `CFT.Cup.shiftDownShortComplexMap` `@[implicit_reducible]` (TateBase.lean; a ShortComplex.Hom
+    record of known maps, dual of the tagged `shiftUpShortComplexHom`); verdict file written.
+  - Hidden `ours` seams cleared by reproof: `tateShiftDownδ_naturality` (rw + exact δ_naturality),
+    `tateShiftDownδ_tateCup_left` (via `tateCup_comp_map` + `tateCup_delta_left_seam`, ladder
+    hypotheses by `rw [tensorHom_id]; exact shiftDown_ladder_left_f/_g`; no more `simpa [shiftDown…]`).
+  - All four `set_option maxHeartbeats 600000 in` dead → removed. All 10 `erw` → `rw` (the one that
+    needed `erw` crossed `0 + 0` vs `0`: `simp only [Int.reduceAdd] at hfold` first).
+  - Long proofs: shared blocks extracted (`tateCup_eqToHom_left`, `slotA_outerL`, `slotA_fold2`,
+    `isIso_slotA_shiftDownδ_tensor`, `slotA_lhs_transport`, `slotA_rhs_transport`,
+    `epi_tensorHom_moduleCat`); local `hcomm` replaced by `tateCohomologyFunctor_map_eqToHom`
+    (TateUniqueness). Two proofs remain 46–47 lines, three-questions comments above them.
+  Lessons:
+  - Next time, look for `have h := hcup.functorial … ; rw [map_id …] at h; exact h` blocks: they are
+    `tateCup_comp_map`/`tateCup_map_comp` (TransportApi) and collapse to one `rw` (3 sites here).
+  - Next time, `simpa [shiftDownShortComplex, shiftDown]` to discharge `delta_left` ladder hypotheses
+    is a hidden seam (uncaptured DEFAULT-FAIL row); with the short complex `implicit_reducible`,
+    `rw [MonoidalCategory.tensorHom_id]; exact <ladder lemma>` is seam-free — and do not add a
+    `.trans (Category.comp_id _).symm`: `exact` then unifies `_` wrongly through
+    `Representation.IntertwiningMap.comp` and leaves an upstream seam.
+  - Next time, iterate on a seam with `scripts/seamprobe.py <Module> <decl>` (≈10–20 s) instead of the
+    full module seamcheck (≈9 min on this 1.3 kloc module, dominated by two DEFAULT-FAIL rows).

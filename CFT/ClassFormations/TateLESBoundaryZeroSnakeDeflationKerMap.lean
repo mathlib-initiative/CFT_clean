@@ -65,8 +65,8 @@ section ModHomIsoHelper
 
 variable {k : Type u} [CommRing k] {G : Type u} [Group G] [Finite G]
 
-/-- **Public re-statement of the computational handle**
-`CFT.ProfiniteCohomology.modHomIso_tateNegOneToH0_H0Iso_mk` (`ProfiniteCohomology.Deflation`).
+/-- **Local re-statement of the computational handle**
+`CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk` (`ProfiniteCohomology.Deflation`).
 On the concrete modified-homology quotient,
 `modifiedHomologyZeroIsoTateNegOne ≫ tateNegOneToH0 ≫ (H₀ ≅ A_G)` sends the class
 `[c]` of a norm-kernel element `c ∈ {}_{N_G}A` to its coinvariants class
@@ -79,7 +79,7 @@ private lemma modHomIso_tateNegOneToH0_H0Iso_mk_res
           ((modifiedHomologyZeroIsoTateNegOne A).hom.hom
             (Submodule.Quotient.mk c)))
       = ((Rep.coinvariantsMk k G).app A).hom (c : A.V) :=
-  CFT.ProfiniteCohomology.modHomIso_tateNegOneToH0_H0Iso_mk A c
+  CFT.ProfiniteCohomology.H0Iso_tateNegOneToH0_modHomIso_mk A c
 
 /-- **Reconciliation of the two degree-`(-1)` presentations on a generator.**
 `tateCohomologyNegOneIsoKerNorm.hom (modifiedHomologyZeroIsoTateNegOne.hom [c])` is the

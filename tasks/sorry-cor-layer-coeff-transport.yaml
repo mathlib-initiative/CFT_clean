@@ -108,5 +108,8 @@ notes: |
     (a = b)`); bridge to an ambient `[DecidableEq (G ⧸ U)]` with
     `rw [show (fun a b => Classical.propDecidable (a = b) : DecidableEq _) = ‹_› from Subsingleton.elim _ _]`
     (`congr`/`convert` on the indIso instance time out at 200000 heartbeats).
+  - A compatible-pair square whose `rfl` needs a `difficult`-verdict iso (here `tateLayerRelabelIso`) can often be
+    closed seam-free in a NEW proof by `rw [thatIso]` (equation lemma) before `ext x; exact …`: seamcheck then
+    reports only Mathlib constants (`Rep.mkIso`, `LinearEquiv.refl`), hidden ours 0.
   - A private lemma whose statement mentions `groupHomology` of a section-variable `A : Rep k G` can time out in
     `whnf` while solving the carrier universe; pin it once in a binder (`(A : Rep.{u} k G)`).

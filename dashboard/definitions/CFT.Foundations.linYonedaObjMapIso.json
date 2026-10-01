@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.linYonedaObjMapIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CompleteResolutionTateBridge.lean). Transparent wrapper: `(HomologicalComplex.unopFunctor _ _).mapIso ((((linearYoneda k (Rep k G)).obj B).rightOp.mapHomologicalComplex (ComplexShape.down ℕ)).mapIso e).op` -- a composite of Mathlib functors' `mapIso` applied to `e`, no data of its own.",
+   "outcome": "applied and kept: `lake build CFT.Foundations.CompleteResolutionTateBridge` and the full `lake build` (4279 jobs) green with no new warning; the rfl-API lemma `linYonedaObjMapIso_symm_hom_f` still closes by `rfl`; the definition no longer appears in any measured `needs` set of the module.",
+   "evidence": "seamcheck after the tag (.lake/crtb-seams.json, `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/crtb-seams.json CFT.Foundations.CompleteResolutionTateBridge`): 38 checked, 18 FAIL; `CFT.Foundations.linYonedaObjMapIso` is in no row's `needs`. The one row that named it before (annotation `CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardXIso_comm_seam`, NOT-CAPTURED superset) now has needs_ours = [`Rep.ofMulActionDualIso`] only (verdict api-lemma, dashboard/definitions/Rep.ofMulActionDualIso.json)."
+  }
+ ],
+ "reason": "transparent wrapper (Mathlib functor `mapIso` composite transporting an iso of chain complexes through the contravariant linear Yoneda Hom-complex), tagged `implicit_reducible` in its defining module. It was the only construction-cause `needs` entry in the ledger without a verdict (inherited module, so the gate never demanded one).",
+ "task": "port-ledger-hygiene-1",
+ "date": "2026-10-01"
+}

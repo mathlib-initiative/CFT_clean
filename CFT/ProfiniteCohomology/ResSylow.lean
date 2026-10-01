@@ -527,6 +527,57 @@ theorem exists_layer_repr_of_primaryComponent
     simp only [ConcreteCategory.comp_apply] at this
     rw [this, hξ₁]
 
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] [Fact (Nat.Prime p)] in
+/-- Step 1 of `exists_layer_res_zero` (cocone-morphism square): if the layer representative `ξ₀`
+of `x` inflates to `x` and `res^G_H x = 0`, then the H-side layer class
+`res^{U₀}_{H∩U₀}(ξ₀)` inflates to `0` in `Hⁿ_cont(H, A)`. -/
+private theorem continuousInf_continuousLayerRes_eq_zero (H : Subgroup G) (n : ℕ)
+    {x : continuousCohomology n (discreteModel A)} {U₀ : OpenNormalSubgroup G}
+    {ξ₀ : continuousCohomology n
+      ((relInvariantsFunctor k (U₀ : Subgroup G)).obj (discreteModel A))}
+    (hξ : (continuousInf (discreteModel A) n (U₀ : Subgroup G)) ξ₀ = x)
+    (hres : (continuousRes A H n) x = 0) :
+    (continuousInf (discreteModel (Rep.res H.subtype A)) n
+        (restrictionONS H U₀ : Subgroup H)).hom ((continuousLayerRes A H n U₀).hom ξ₀) =
+      (continuousInf (discreteModel (Rep.res H.subtype A)) n
+        (restrictionONS H U₀ : Subgroup H)).hom 0 := by
+  have hsq := congrArg (fun f => f.hom ξ₀) (continuousLayerRes_comp_continuousInf A H n U₀)
+  simp only [TopModuleCat.hom_comp, ContinuousLinearMap.comp_apply] at hsq
+  rw [map_zero]
+  exact hsq.trans ((congrArg _ hξ).trans hres)
+
+omit [T2Space G] [Fact (Nat.Prime p)] in
+/-- Steps 2–4 of `exists_layer_res_zero`: an H-side layer class `res^{U₀}_{H∩U₀}(ξ₀)` that
+inflates to `0` in `Hⁿ_cont(H, A)` is killed by an H-side transition map at some later layer
+`V ≤ U₀`, i.e. `continuousLayerRes` of the `V`-inflation of `ξ₀` vanishes. The forgotten H-side
+finite-layer cocone, reindexed along the final functor `U ↦ H ∩ U`, is a filtered colimit in
+`ModuleCat k` (`isColimit_forget_finiteLayerCocone`, `Functor.Final.isColimitWhiskerEquiv`), so
+`Concrete.isColimit_exists_of_rep_eq` applies; the naturality of the finite-layer restriction
+(`continuousInflationMap_comp_continuousLayerRes`) turns the transition map into the goal. -/
+private theorem exists_layer_res_zero_of_continuousInf_eq (hA : IsDiscrete A) (H : Subgroup G)
+    [hH : CompactSpace H] (n : ℕ) {U₀ : OpenNormalSubgroup G}
+    {ξ₀ : continuousCohomology n
+      ((relInvariantsFunctor k (U₀ : Subgroup G)).obj (discreteModel A))}
+    (h0 : (continuousInf (discreteModel (Rep.res H.subtype A)) n
+        (restrictionONS H U₀ : Subgroup H)).hom ((continuousLayerRes A H n U₀).hom ξ₀) =
+      (continuousInf (discreteModel (Rep.res H.subtype A)) n
+        (restrictionONS H U₀ : Subgroup H)).hom 0) :
+    ∃ (V : OpenNormalSubgroup G) (hV : (V : Subgroup G) ≤ (U₀ : Subgroup G)),
+      (continuousLayerRes A H n V)
+          ((continuousInflationMap (discreteModel A) n hV) ξ₀) = 0 := by
+  obtain ⟨hc⟩ := isColimit_forget_finiteLayerCocone.{u} (Rep.res H.subtype A)
+    (isDiscrete_res A H hA) n
+  have hcw := (Functor.Final.isColimitWhiskerEquiv (restrictionIndexFunctor H) _).symm hc
+  have : PreservesColimitsOfShape (OpenNormalSubgroup G)ᵒᵖ (forget (ModuleCat.{u} k)) :=
+    inferInstance
+  obtain ⟨W, f, g, hfg⟩ := Concrete.isColimit_exists_of_rep_eq.{u} _ hcw _ _ h0
+  obtain rfl : f = g := Subsingleton.elim f g
+  refine ⟨W.unop, leOfHom f.unop, ?_⟩
+  rw [← ConcreteCategory.comp_apply,
+    continuousInflationMap_comp_continuousLayerRes A H n (leOfHom f.unop),
+    ConcreteCategory.comp_apply]
+  exact hfg.trans (map_zero _)
+
 omit [T2Space G] in
 /-- **(B) Layer-vanishing descent** (`foundations:res-sylow`).
 Given a layer representative `ξ₀ : Hⁿ_cont(G ⧸ U₀, A^{U₀})` with
@@ -554,37 +605,10 @@ theorem exists_layer_res_zero
     ∃ (V : OpenNormalSubgroup G) (hV : (V : Subgroup G) ≤ (U₀ : Subgroup G)),
       (continuousLayerRes A Gₚ.toSubgroup n V)
           ((continuousInflationMap (discreteModel A) n hV) ξ₀) = 0 := by
-  have : CompactSpace Gₚ.toSubgroup := isCompact_iff_compactSpace.mp Gₚ.isClosed'.isCompact
-  -- Step 2: the forgotten H-side finite-layer cocone, reindexed along the final functor
-  -- `U ↦ H ∩ U`, is a (filtered) colimit in `ModuleCat k`.
-  obtain ⟨hc⟩ := isColimit_forget_finiteLayerCocone.{u} (Rep.res Gₚ.toSubgroup.subtype A)
-    (isDiscrete_res A Gₚ.toSubgroup hA) n
-  have hcw :=
-    (Functor.Final.isColimitWhiskerEquiv (restrictionIndexFunctor Gₚ.toSubgroup) _).symm hc
-  have : PreservesColimitsOfShape (OpenNormalSubgroup G)ᵒᵖ (forget (ModuleCat.{u} k)) :=
-    inferInstance
-  -- Step 1 (cocone-morphism square): the H-side layer class `res^{U₀}_{H∩U₀}(ξ₀)` inflates
-  -- to `res^G_H(x) = 0` in `Hⁿ_cont(H, A)`.
-  have h0 : (continuousInf (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) n
-        (restrictionONS Gₚ.toSubgroup U₀ : Subgroup Gₚ.toSubgroup)).hom
-          ((continuousLayerRes A Gₚ.toSubgroup n U₀).hom ξ₀) =
-      (continuousInf (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) n
-        (restrictionONS Gₚ.toSubgroup U₀ : Subgroup Gₚ.toSubgroup)).hom 0 := by
-    have hsq := congrArg (fun f => f.hom ξ₀)
-      (continuousLayerRes_comp_continuousInf A Gₚ.toSubgroup n U₀)
-    simp only [TopModuleCat.hom_comp, ContinuousLinearMap.comp_apply] at hsq
-    rw [map_zero]
-    exact hsq.trans ((congrArg _ hξ).trans hres)
-  -- Step 3 (filteredness): it is then killed by a transition map at some later layer.
-  obtain ⟨W, f, g, hfg⟩ := Concrete.isColimit_exists_of_rep_eq.{u} _ hcw _ _ h0
-  obtain rfl : f = g := Subsingleton.elim f g
-  refine ⟨W.unop, leOfHom f.unop, ?_⟩
-  -- Step 4 (naturality of the finite-layer restriction): the goal is the H-side transition
-  -- map applied to the layer class, which is `hfg`.
-  rw [← ConcreteCategory.comp_apply,
-    continuousInflationMap_comp_continuousLayerRes A Gₚ.toSubgroup n (leOfHom f.unop),
-    ConcreteCategory.comp_apply]
-  exact hfg.trans (map_zero _)
+  -- Step 1 (cocone-morphism square), then Steps 2–4 (filtered colimit over the H-side layers).
+  exact exists_layer_res_zero_of_continuousInf_eq A hA Gₚ.toSubgroup
+    (hH := isCompact_iff_compactSpace.mp Gₚ.isClosed'.isCompact) n
+    (continuousInf_continuousLayerRes_eq_zero A Gₚ.toSubgroup n hξ hres)
 
 /-- **Mixed finite-layer leg** `Hⁿ_cont(G ⧸ V, A^V) ⟶ Hⁿ_cont(GₚV/V, A^V)`
 (`foundations:res-sylow`, mixed res-sylow bridge piece (1)).

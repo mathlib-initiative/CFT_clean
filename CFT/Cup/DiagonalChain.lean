@@ -210,6 +210,14 @@ from the front vs. drop `c_P` from the back) cancel because their signs are
 `(-1)^{P+1}` and `(-1)^P`.
 
 blueprint.tex `cup:tate` (proof, positive degree formula, ~line 2036). -/
+-- Long proof (123 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: four face families (two RHS splits at the shared middle
+--   vertex, LHS front/back reindex) are matched explicitly.
+-- * A general lemma to extract, or a construction to fix? Extraction attempt: the middle-vertex
+--   split is already `phiNonneg` helper lemmas above; what is left is the per-family
+--   `Fintype.sum_equiv` matching, each step used once.
+-- * Suboptimal or circular? Not circular (uses only the face lemmas above); strategy is the
+--   blueprint's.
 lemma diagonalφ_chain_pos_faceSum (P Q : ℕ) {M : ℕ} (c : Fin M → H)
     (hM : P + Q + 1 + 1 = M) :
     (∑ x : Fin (P + Q + 1 + 1),
@@ -363,6 +371,13 @@ lemma diagonalφ_chain_pos_faceSum (P Q : ℕ) {M : ℕ} (c : Fin M → H)
 same branch, so this range is self-contained.
 
 blueprint.tex `cup:tate` (proof, positive degree formula). -/
+-- Long proof (126 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: three `phiNonneg` occurrences are reduced to the ℕ-cast
+--   frame, then the four component lemmas fire.
+-- * A general lemma to extract, or a construction to fix? Extraction: the AW identity itself is
+--   `diagonalφ_chain_pos_faceSum`; the remaining length is the ℤ→ℕ degree normalization plus the
+--   shared `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1).
+-- * Suboptimal or circular? Strategy as blueprint; not circular.
 theorem diagonalφ_chain_pos (p q : ℤ) (hp : 0 ≤ p) (hq : 0 ≤ q) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
       = (eqToHom (by rw [show (p + q + 1 : ℤ) = (p + 1) + q by ring]) ≫ diagonalφ k H (p + 1) q)
@@ -567,6 +582,13 @@ BACK split block, and `(-1)^pos = (-1)^{m+2}·(-1)^{pos-(m+2)}` with
 Mirrors `diagonalφ_chain_minusPlus_AW_match` / `mixedTauCancel`.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, interior, dual AW). -/
+-- Long proof (105 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: front and back co-face insertion blocks are matched
+--   separately after splitting the position sum at `m + 2`.
+-- * A general lemma to extract, or a construction to fix? Extraction: the back reindex is already
+--   `diagonalφ_chain_neg_interior_back_reindex`; the two block bullets share the split and are
+--   each used once.
+-- * Suboptimal or circular? Strategy as blueprint (dual AW); not circular.
 theorem diagonalφ_chain_neg_interior_AW_match (m n : ℕ)
     (c : Fin (m + 1 + (n + 1) + 1) → H) :
     (∑ pos : Fin (m + 1 + (n + 1) + 1 + 1), ∑ t : H, (-1 : k) ^ (pos : ℕ) •
@@ -988,6 +1010,15 @@ private lemma neg_corner_AW_final (c : Fin (termEntries (-1 + -1 + 1 : ℤ)) →
 
 -- blueprint.tex `cup:tate` (negative degree formula, corner `p = q = -1`).
 -- branch extracted from `diagonalφ_chain_neg` (rule 7).
+-- Long proof (155 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Branch of `diagonalφ_chain_neg` (extracted this session for rule 7).
+--   Necessary: three legs (`phiPosNeg`, `phiNegPos`, `φneg`) are each reduced to a basis single at
+--   `p = q = -1`.
+-- * A general lemma to extract, or a construction to fix? General lemma: the shared
+--   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1); the `termEntries`/`Fin.cast`
+--   bookkeeping would shrink with the bound-ℕ arity frame idiom of `CFT/Cup/DiagonalNegNeg.lean`
+--   (filed: port-cup-l10-1-1-1).
+-- * Suboptimal or circular? Not circular; strategy as blueprint.
 private theorem diagonalφ_chain_neg_corner (p q : ℤ) (hp : p ≤ -1) (hq : q ≤ -1)
     (hpb : p = -1) (hqb : q = -1) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
@@ -1152,8 +1183,32 @@ private theorem diagonalφ_chain_neg_corner (p q : ℤ) (hp : p ≤ -1) (hq : q 
   rw [map_sum, TensorProduct.sum_tmul]
   congr 1
 
+/-- Push the codomain tensor iso of the `p = -1` negative edge through a basis
+single ⊗ single (helper of `diagonalφ_chain_neg_edge`). -/
+private lemma negEdge_tensorIso_single_collapse (n : ℕ) (u : Fin (termEntries (-1 : ℤ)) → H)
+    (s : Fin (termEntries (Int.negSucc (n + 1))) → H) (r : k) :
+    (tensorIso (termIso k H (-1)) (termIso k H (Int.negSucc (n + 1)))
+      ≪≫ ofMulActionTensorIso (k := k) (H := H) (Fin (termEntries (-1 : ℤ)) → H)
+          (Fin (termEntries (Int.negSucc (n + 1))) → H)).hom.hom
+      ((termIso k H (Int.negSucc 0)).inv.hom (MonoidAlgebra.single u 1) ⊗ₜ[k]
+        (termIso k H (Int.negSucc (n + 1))).inv.hom (MonoidAlgebra.single s r))
+      = MonoidAlgebra.single (u, s) (1 * r) := by
+  rw [Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
+    tensorIso_hom, Rep.hom_tensorHom, Representation.IntertwiningMap.tensor_apply]
+  -- `erw`: `rw` fails here ("did not find an occurrence"; the pattern matches only up to
+  -- instance/carrier unfolding).
+  erw [Rep.hom_inv_apply, Rep.hom_inv_apply, ofMulActionTensorIso_hom_single]
+
 -- blueprint.tex `cup:tate` (negative degree formula, edge `p = -1, q ≤ -2`).
 -- branch extracted from `diagonalφ_chain_neg` (rule 7).
+-- Long proof (186 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Branch of `diagonalφ_chain_neg` (extracted this session; historical
+--   comments cut, iso-collapse helper `negEdge_tensorIso_single_collapse` lifted).
+-- * A general lemma to extract, or a construction to fix? Remaining length: ext preamble + three
+--   transport bridges (~60 lines) and the leading-vertex AW split (two bullets of ~60). The
+--   bullets share the local `set M`/`hB` context; splitting them needs the the bound-ℕ arity frame
+--   idiom of `CFT/Cup/DiagonalNegNeg.lean` (filed: port-cup-l10-1-1-1).
+-- * Suboptimal or circular? Not circular; strategy mirrors `diagonalφ_chain_minusPlus_AW_match`.
 private theorem diagonalφ_chain_neg_edge (p q : ℤ) (hp : p ≤ -1) (hq : q ≤ -1)
     (hpb : p = -1) (hqb : ¬q = -1) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
@@ -1168,16 +1223,9 @@ private theorem diagonalφ_chain_neg_edge (p q : ℤ) (hp : p ≤ -1) (hq : q �
   have : NeZero (-((p + 1) + q)).toNat := ⟨by omega⟩
   rw [diagonalφ_posNeg k H (p + 1) q (by omega) hq (by omega),
       diagonalφ_neg k H p (q + 1) hp (by omega)]
-  -- `p = -1, q ≤ -2` edge case.  After reducing the morphism equality to a
-  -- basis single (`subst hpb`, cancel `termIso`, `Rep.hom_ext` +
-  -- `IntertwiningMap.ext` + `MonoidAlgebra.lhom_ext'` + `LinearMap.ext_ring`) the
-  -- residual is matched by firing the three proven transport bridges in
-  -- `CFT/Cup/DiagonalNegEdgeBridge.lean`
-  -- (`lhs_reindexDiag_negEdge_single`, `rhsTerm1_seam_reindexDiag_single`,
-  -- `rhsTerm2_reindexDiag_negEdge_single`) and closing the residual
-  -- Alexander–Whitney τ-sum identity (analogue of
-  -- `diagonalφ_chain_minusPlus_AW_match`).  See task notes for the exact
-  -- reduced goal and step-by-step route.
+  -- Reduce to a basis single, fire the three transport bridges of
+  -- `CFT/Cup/DiagonalNegEdgeBridge.lean`, then match the residual
+  -- Alexander–Whitney τ-sum (analogue of `diagonalφ_chain_minusPlus_AW_match`).
   subst hpb
   -- Write `q = negSucc (n+1)` so the boundary arithmetic (`0 + q = q`,
   -- `-(q+1)-1 = n`) collapses definitionally to the bridge forms.
@@ -1209,51 +1257,24 @@ private theorem diagonalφ_chain_neg_edge (p q : ℤ) (hp : p ≤ -1) (hq : q �
   apply hI
   rw [map_add]
   have : NeZero (-(Int.negSucc (n + 1))).toNat := ⟨by omega⟩
-  -- Re-fold the distributed LHS leg into a single composite, normalize the
-  -- boundary arithmetic, and fire the **LHS transport bridge**: this
-  -- discharges the left-hand co-face insertion `τ`-sum (genuine content) and
-  -- turns the goal into an equality between that explicit `τ`-sum and the two
-  -- (still transport-wrapped) RHS neighbour legs.
+  -- Re-fold the distributed LHS leg and fire the LHS transport bridge.
   conv_lhs => enter [2]; rw [← Representation.IntertwiningMap.comp_apply, ← Rep.hom_comp]
   simp only [Int.reduceNeg, Int.reduceSub, Int.toNat_zero]
   rw [lhs_reindexDiag_negEdge_single (Int.negSucc (n + 1)) (by omega) c 1]
-  -- Remaining: fire the RHS term-1 (`phiPosNeg` norm-seam) and term-2 (`φneg`)
-  -- transport bridges and match the residual Alexander–Whitney `τ`-sum.  The
-  -- transport bridges `rhsTerm1_seam_reindexDiag_single` /
-  -- `rhsTerm2_reindexDiag_negEdge_single(')` are proven; wiring them in is
-  -- blocked only by a `reindexDiag`-degree normalization mismatch (see notes).
+  -- RHS term 2 (`φneg`) bridge, after pushing the `Int.negOnePow` zsmul through `.hom`.
   rw [Rep.zsmul_hom, Representation.IntertwiningMap.coe_zsmul, Pi.smul_apply]
   rw [rhsTerm2_reindexDiag_negEdge_single' k H n
         (-(Int.negSucc (n + 1) + 1) - 1).toNat (by omega) c]
-  -- Partial machine-checked reduction (cup-12-1-2-2-5-3-4-1): the LHS co-face
-  -- `τ`-sum (via `lhs_reindexDiag_negEdge_single`) and the second RHS leg
-  -- (via `rhsTerm2_reindexDiag_negEdge_single'`, after pushing the
-  -- morphism-level `Int.negOnePow` zsmul through `.hom`) are now in explicit
-  -- basis-`τ`-sum form.  The first RHS norm-seam leg is now also fired via the
-  -- degree-cast wrapper `rhsTerm1_seam_reindexDiag_negEdge_single'` (which
-  -- carries the unreduced seam `-1+1` and the `phiPosNeg` front/back arities
-  -- as `subst`-able variables, avoiding the `whnf` defeq timeout).  All three
-  -- transport bridges have fired; what remains is the pure basis-level
-  -- Alexander–Whitney `τ`-sum identity in the permutation module
-  -- `X_{-1} ⊗ X_q` (analogue of the completed `diagonalφ_chain_minusPlus_AW_match`).
+  -- RHS term 1 (norm seam) via the degree-cast wrapper, which keeps the seam `-1+1`
+  -- and the arities `subst`-able (avoids a `whnf` defeq timeout).
   have : NeZero (-((-1 : ℤ) + 1 + Int.negSucc (n + 1))).toNat := ⟨by omega⟩
   have : NeZero (-(Int.negSucc (n + 1))).toNat := ⟨by omega⟩
   rw [rhsTerm1_seam_reindexDiag_negEdge_single' k H n ((-1 : ℤ) + 1) (by norm_num)
         ((-1 + 1 : ℤ).toNat) (-((-1 : ℤ) + 1 + Int.negSucc (n + 1))).toNat
         (by decide) (by omega) c 1]
-  -- **Alexander–Whitney leading-vertex split.**  Split the LHS co-face
-  -- insertion `τ`-sum over `pos : Fin (n+3)` at its leading vertex
-  -- `pos = 0`.  This is the genuine combinatorial step of the negative-edge
-  -- AW identity (mirrors the `Fin.sum_univ_succ`/leading-vertex split at the
-  -- heart of the completed `diagonalφ_chain_minusPlus_AW_match`):
-  --   * the `pos = 0` face (insertion of `t` at the front) collapses, after
-  --     the seam-norm bijection `(Fin 1 → H) ≃ H`, to the norm-seam block —
-  --     exactly RHS term 1 (`seamNorm`/`mixedNegIso` block);  and
-  --   * every later vertex `pos = i.succ` (insertion at position `≥ 1`) keeps
-  --     the first entry fixed and shifts the inserted `t` into the back
-  --     `negSplitFun 0 n` block with the sign flip `(-1)^{i+1} = -(-1)^i`,
-  --     matching RHS term 2 (`negSplitFun`/`insertNth` back sum, coefficient
-  --     `(-1).negOnePow = -1`).
+  -- Alexander–Whitney leading-vertex split of the LHS `τ`-sum over `pos : Fin (n+3)`:
+  -- `pos = 0` is RHS term 1 (norm seam, via `(Fin 1 → H) ≃ H`); `pos = i.succ` is
+  -- RHS term 2 (back insertion, sign `(-1)^{i+1} = -(-1)^i`).
   rw [Fin.sum_univ_succ]
   refine congr_arg₂ (· + ·) ?_ ?_
   · -- Leading vertex `pos = 0` → RHS term 1 (norm-seam block).
@@ -1336,19 +1357,7 @@ private theorem diagonalφ_chain_neg_edge (p q : ℤ) (hp : p ≤ -1) (hq : q �
     -- `∑ pos ∑ τ` sum matches term by term.
     set M := (-Int.negSucc (n + 1) - 1).toNat with hMdef
     have hM : M = n + 1 := by omega
-    -- Iso-collapse helper: push the tensor iso through a basis single ⊗ single.
-    have hcol : ∀ (u : Fin (termEntries (-1 : ℤ)) → H)
-        (s : Fin (termEntries (Int.negSucc (n + 1))) → H) (r : k),
-        (tensorIso (termIso k H (-1)) (termIso k H (Int.negSucc (n + 1)))
-          ≪≫ ofMulActionTensorIso (k := k) (H := H) (Fin (termEntries (-1 : ℤ)) → H)
-              (Fin (termEntries (Int.negSucc (n + 1))) → H)).hom.hom
-          ((termIso k H (Int.negSucc 0)).inv.hom (MonoidAlgebra.single u 1) ⊗ₜ[k]
-            (termIso k H (Int.negSucc (n + 1))).inv.hom (MonoidAlgebra.single s r))
-          = MonoidAlgebra.single (u, s) (1 * r) := by
-      intro u s r
-      rw [Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-        tensorIso_hom, Rep.hom_tensorHom, Representation.IntertwiningMap.tensor_apply]
-      erw [Rep.hom_inv_apply, Rep.hom_inv_apply, ofMulActionTensorIso_hom_single]
+    have hcol := negEdge_tensorIso_single_collapse k H n
     -- Normalise the RHS coefficient `(-1).negOnePow = -1` and distribute the
     -- iso over the back `∑ pos ∑ τ` sum.
     rw [Int.negOnePow_odd (-1) (by decide)]
@@ -1397,6 +1406,15 @@ private theorem diagonalφ_chain_neg_edge (p q : ℤ) (hp : p ≤ -1) (hq : q �
 
 -- blueprint.tex `cup:tate` (negative degree formula, interior `p, q ≤ -2`).
 -- branch extracted from `diagonalφ_chain_neg` (rule 7).
+-- Long proof (158 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Branch of `diagonalφ_chain_neg` (extracted this session). Necessary:
+--   basis reduction, then `convert` onto the ℕ-indexed core
+--   `diagonalφ_chain_neg_interior_AW_match`, then three `Fin.cast` residuals.
+-- * A general lemma to extract, or a construction to fix? General lemma: the shared
+--   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1); the residuals are the
+--   `termEntries` bookkeeping that the bound-ℕ arity frame idiom of `CFT/Cup/DiagonalNegNeg.lean`
+--   (filed: port-cup-l10-1-1-1) removes.
+-- * Suboptimal or circular? Not circular (the core is proved above, independently).
 private theorem diagonalφ_chain_neg_interior (p q : ℤ) (hp : p ≤ -1) (hq : q ≤ -1)
     (hpb : ¬p = -1) (hqb : ¬q = -1) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
@@ -1644,6 +1662,13 @@ instead of the leading one.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, norm seam, q=-1 boundary,
 AW combinatorial matching). -/
+-- Long proof (140 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: per-`τ` face-drop sum split at the trailing vertex plus
+--   the last-vertex collapse of the front block.
+-- * A general lemma to extract, or a construction to fix? Extraction attempt: the face-drop
+--   naturality facts are already private helpers; the residual is one `Finset.sum` chain with no
+--   repeated middle.
+-- * Suboptimal or circular? Strategy as blueprint; not circular.
 theorem diagonalφ_chain_plusMinus_AW_match (P : ℕ)
     (c : Fin (P + 1 + 1) → H) :
     (∑ j : Fin (P + 1 + 1), (Int.negOnePow (j : ℤ) : k) •
@@ -1723,10 +1748,10 @@ theorem diagonalφ_chain_plusMinus_AW_match (P : ℕ)
     congr 1
     · refine Finset.sum_congr rfl (fun j _ => ?_)
       rw [hs τ j, show ((j.castSucc : Fin (P + 1 + 1 + 1)) : ℤ) = (j : ℤ) by simp]
-      erw [map_smul]
+      rw [map_smul]
     · rw [hz τ, show ((Fin.last (P + 1 + 1) : Fin (P + 1 + 1 + 1)) : ℤ) = (P : ℤ) + 1 + 1 by
         simp [Fin.val_last]]
-      erw [map_smul]
+      rw [map_smul]
   -- The common back factor `B = ∑_h single(fun _ => h)` and its `∑_τ` form.
   have hback : ∀ τ : Fin 1 → H,
       (termIso k H (-(1 : ℤ))).inv.hom (MonoidAlgebra.single (plusMinusBack 1 le_rfl τ) (1 : k))
@@ -1807,6 +1832,14 @@ theorem diagonalφ_chain_plusMinus_AW_match (P : ℕ)
 
 -- blueprint.tex `cup:tate` (mixed degree formula, boundary `q = -1`).
 -- branch extracted from `diagonalφ_chain_plusMinus` (rule 7).
+-- Long proof (143 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Branch of `diagonalφ_chain_plusMinus` (extracted this session for
+--   rule 7). Necessary: three `reindexDiag`-form bridges, then the `eqToHom` strip into the ℕ
+--   frame of `diagonalφ_chain_plusMinus_AW_match`.
+-- * A general lemma to extract, or a construction to fix? General lemma: the shared
+--   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1); the strip itself is
+--   `eqToHom_tensor_termIso_inv_single`.
+-- * Suboptimal or circular? Not circular.
 private theorem diagonalφ_chain_plusMinus_boundary (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
     (hs : 0 ≤ p + q) (hb : q = -1) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
@@ -1961,6 +1994,14 @@ private theorem diagonalφ_chain_plusMinus_boundary (p q : ℤ) (hp : 0 ≤ p) (
 
 -- blueprint.tex `cup:tate` (mixed degree formula, interior `q ≤ -2`).
 -- branch extracted from `diagonalφ_chain_plusMinus` (rule 7).
+-- Long proof (178 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Branch of `diagonalφ_chain_plusMinus` (extracted this session for
+--   rule 7). Necessary: codomain-iso cancellation keeps the `+`/`•` canonical (avoids an instance
+--   diamond, see the step comment), then three explicit families are matched.
+-- * A general lemma to extract, or a construction to fix? General lemma: the shared
+--   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1). The PERF-marked
+--   `congrArg`/`congr_arg₂` steps are deliberate (whnf timeouts with `congr 1`).
+-- * Suboptimal or circular? Not circular; strategy as blueprint.
 private theorem diagonalφ_chain_plusMinus_interior (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
     (hs : 0 ≤ p + q) (hb : ¬q = -1) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
@@ -2318,7 +2359,7 @@ lemma diagonalφ_posNeg_term1_front_key1 (R : ℕ)
   · -- `i = j+1` interior/last vertices: pull the scalar out, flip the sign.
     refine Finset.sum_congr rfl (fun j _ => ?_)
     rw [hsign j]
-    erw [map_smul]
+    rw [map_smul]
     rfl
 
 /-- **`posNeg` case B, RHS term 2 back-factor co-face insertion split (`key2`).**
@@ -2430,6 +2471,11 @@ Generalises the `LHS = S` reindex step of `diagonalφ_chain_negPos_corner_AW_mat
 (the `R = 0` corner) to general `R`.
 
 blueprint.tex `cup:tate` (proof, case B, norm-seam reindex). -/
+-- Long proof (66 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: the norm-seam sum is reindexed through `(Fin 1 → H) ≃ H`
+--   with explicit `Fin.cast` tuples.
+-- * A general lemma to extract, or a construction to fix? No reusable middle; single chain.
+-- * Suboptimal or circular? Not circular.
 lemma diagonalφ_posNeg_norm_seam_reindex (R : ℕ)
     (σ : Fin (termEntries (0 : ℤ)) → H) :
     (∑ d : Fin 1 → H, ∑ t : Fin (R + 1) → H,
@@ -2597,6 +2643,11 @@ The cancellation is witnessed summand-by-summand under the reindexing bijection
 exact negative.
 
 blueprint.tex `cup:tate` (proof, case B, interior shared-middle-vertex cancellation). -/
+-- Long proof (42 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: one shared-middle-vertex cancellation, written out on
+--   tuples.
+-- * A general lemma to extract, or a construction to fix? No lemma to extract; single chain.
+-- * Suboptimal or circular? Not circular.
 lemma diagonalφ_posNeg_case_B_interior_cancel (R : ℕ)
     (σ : Fin (termEntries (0 : ℤ)) → H) :
     (∑ τ : Fin (R + 1 + 1) → H,
@@ -2676,8 +2727,10 @@ lemma diagonalφ_posNeg_case_B_interior_cancel (R : ℕ)
     ← ma_smul_single_one _ ((-1 : k) ^ ((j.rev : Fin (R + 1 + 1)) : ℕ)),
     map_smul, TensorProduct.tmul_smul, smul_smul]
   -- Bridge the front (helper -2) and back (helper -1) blocks so the two tensors coincide.
+  -- `erw`: `rw` fails here ("did not find an occurrence"; the pattern matches only up to
+  -- instance/carrier unfolding).
   erw [diagonalφ_posNeg_term1_front_faceDrop_succ (H := H) R σ τ j]
-  erw [plusMinusBack_reindex_removeNth_insertNth_rev (H := H) R τ j]
+  rw [plusMinusBack_reindex_removeNth_insertNth_rev (H := H) R τ j]
   -- Reconcile the term-2 coefficient with `-(term-1 sign)`; the two tensors are now
   -- definitionally equal (front bridged by helper -2, back by helper -1), so the
   -- summands are exact negatives and cancel.
@@ -2830,7 +2883,7 @@ lemma diagonalφ_posNeg_term1_front_transport (R : ℕ)
   -- set (over `Fin (R+1+1+1)`) via the value-preserving `finCongr heq`.
   refine Fintype.sum_equiv (finCongr heq) _ _ (fun i => ?_)
   -- Strip the codomain degree transport off this summand via the coeff bridge.
-  erw [eqToHom_termIso_inv_single_coeff k H (((0 + (R + 1) : ℕ)) : ℤ) (((R + 1 : ℕ)) : ℤ)
+  rw [eqToHom_termIso_inv_single_coeff k H (((0 + (R + 1) : ℕ)) : ℤ) (((R + 1 : ℕ)) : ℤ)
       (by push_cast; ring)]
   -- Both singles now live in the clean `termIso ↑(R+1)` frame.  `finCongr`
   -- preserves `Fin.val`, so the coefficient signs agree; the tuples agree because
@@ -2873,6 +2926,12 @@ frames (`X.X ↑(0+(R+1))`, `X.X (↑0+↑(R+1))`) are coerced into the mixed LH
 (`X.X ↑(R+1)`, `X.X (-↑(R+1)-↑1)`) by the codomain `eqToHom` transports.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, AW cancellation, case B). -/
+-- Long proof (78 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: case-B AW cancellation, two families matched after the
+--   norm-seam reindex (lemma above).
+-- * A general lemma to extract, or a construction to fix? Helpers already extracted
+--   (`diagonalφ_posNeg_norm_seam_reindex`, `…_case_B_interior_cancel`).
+-- * Suboptimal or circular? Not circular.
 theorem diagonalφ_chain_posNeg_AW_match (R : ℕ)
     (σ : Fin (termEntries (0 : ℤ)) → H) :
     (∑ d : Fin 1 → H, ∑ t : Fin (R + 1) → H,
@@ -3156,6 +3215,11 @@ lemma diagonalφ_chain_posNeg_term2_bridge (R A B : ℕ)
 
 -- blueprint.tex `cup:tate` (case A: p=0 boundary); performance-extracted branch of
 -- `diagonalφ_chain_posNeg` (hygiene-heartbeats-6-2).
+-- Long proof (94 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: basis reduction plus two transport legs for case A.
+-- * A general lemma to extract, or a construction to fix? General lemma: the shared
+--   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1).
+-- * Suboptimal or circular? Not circular.
 private theorem diagonalφ_chain_posNeg_caseA (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
     (hs : p + q < 0) (hc : p + q = -1) (hb : q = -1) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
@@ -3261,6 +3325,11 @@ private theorem diagonalφ_chain_posNeg_caseA (p q : ℤ) (hp : 0 ≤ p) (hq : q
 
 -- blueprint.tex `cup:tate` (case B: p+q=-1 interior q≤-2); performance-extracted branch of
 -- `diagonalφ_chain_posNeg` (hygiene-heartbeats-6-2).
+-- Long proof (85 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: basis reduction then `diagonalφ_chain_posNeg_AW_match`.
+-- * A general lemma to extract, or a construction to fix? General lemma: the shared
+--   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1).
+-- * Suboptimal or circular? Not circular.
 private theorem diagonalφ_chain_posNeg_caseB (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
     (hs : p + q < 0) (hc : p + q = -1) (hb : q ≠ -1) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
@@ -3373,6 +3442,13 @@ private lemma neg_one_pow_smul_eq_negOnePow_zsmul (m : ℕ) {M : Type u} [AddCom
 
 -- blueprint.tex `cup:tate` (case D: interior p+q≤-2, q≤-2); performance-extracted branch of
 -- `diagonalφ_chain_posNeg` (hygiene-heartbeats-6-2).
+-- Long proof (180 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: basis reduction, three case-D bridges, then the reindexed
+--   `diagonalAW_finsupp_identity`.
+-- * A general lemma to extract, or a construction to fix? Extraction done this session:
+--   `eqToHom_termIso_inv_single_coeff'`, `neg_one_pow_smul_eq_negOnePow_zsmul` lifted; the shared
+--   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1) remains.
+-- * Suboptimal or circular? Not circular.
 private theorem diagonalφ_chain_posNeg_caseD (p q : ℤ) (hp : 0 ≤ p) (hq : q ≤ -1)
     (hs : p + q < 0) (hc : p + q ≠ -1) (hb : q ≠ -1) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
@@ -3617,6 +3693,12 @@ that branch's `reindexDiag`/`eqToHom` transport strip lines up the three terms.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, `p = -1` boundary, AW
 cancellation). -/
+-- Long proof (196 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: leading-vertex split of the back face-drop sum, then the
+--   seam collapse and the shared-middle-vertex cancellation.
+-- * A general lemma to extract, or a construction to fix? Extraction attempt: the two recurring
+--   images are named by `set`; the remaining steps are each used once, no general lemma.
+-- * Suboptimal or circular? Not circular; strategy as blueprint.
 theorem diagonalφ_chain_minusPlus_AW_match (n : ℕ) (σ : Fin (n + 2) → H) :
     (∑ i : Fin (n + 2), (Int.negOnePow (i : ℤ) : k) •
         ∑ τ : Fin 1 → H,
@@ -3758,7 +3840,7 @@ theorem diagonalφ_chain_minusPlus_AW_match (n : ℕ) (σ : Fin (n + 2) → H) :
     · -- `i = j+1` terms match the LHS face-drop sum with opposite sign.
       refine Finset.sum_congr rfl (fun j _ => ?_)
       rw [hsign j, hs j]
-      erw [map_smul]
+      rw [map_smul]
   -- `L` is the double sum `S` with the `∑_τ`/`∑_i` order swapped.
   have hLS : L = S := by
     rw [hL, hS]
@@ -3921,6 +4003,12 @@ the free permutation modules and closing with the pure combinatorial core
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, p ≤ -2 interior AW
 residual, transport). -/
+-- Long proof (157 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: transport layer over the injective codomain iso, closed by
+--   `diagonalφ_minusPlus_interior_faceSum_free`.
+-- * A general lemma to extract, or a construction to fix? Extraction already done: the free
+--   identity is a separate lemma; what remains is degree abbreviations and the four collapse steps.
+-- * Suboptimal or circular? Not circular.
 lemma diagonalφ_minusPlus_interior_faceSum (P N : ℕ) (c : Fin (P + 2) → H)
     (ε : k) (hε : ε = (-1 : k) ^ (N + 2)) :
     (∑ i : Fin (P + 1 + 1), (Int.negOnePow (i : ℤ) : k) •
@@ -4003,7 +4091,7 @@ lemma diagonalφ_minusPlus_interior_faceSum (P N : ℕ) (c : Fin (P + 2) → H)
     intro u v r s
     rw [Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
       tensorIso_hom, Rep.hom_tensorHom, Representation.IntertwiningMap.tensor_apply]
-    erw [Rep.hom_inv_apply, Rep.hom_inv_apply, ofMulActionTensorIso_hom_single]
+    rw [Rep.hom_inv_apply, Rep.hom_inv_apply, ofMulActionTensorIso_hom_single]
   -- Strip a second-factor `eqToHom` transport into a `Fin.cast` reindex.
   have hstrip : ∀ (d d' : ℤ) (hdd : d = d') (hX : (X).X d = (X).X d')
       (w : Fin (termEntries d) → H) (s : k),
@@ -4334,6 +4422,12 @@ landing exactly on the second RHS term of
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, p ≤ -2 interior AW
 residual, RHS 1⊗∂ leg + sign). -/
+-- Long proof (86 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: one RHS leg pushed through its `eqToHom` frame with the
+--   sign.
+-- * A general lemma to extract, or a construction to fix? Already an extracted child of
+--   `diagonalφ_minusPlus_interior_awSum_afterLHS`.
+-- * Suboptimal or circular? Not circular.
 lemma diagonalφ_minusPlus_interior_awSum_afterLHS_term2LegFramePush (P m : ℕ)
     (c : Fin (termEntries (-((m : ℤ) + 2) + ↑(P + (m + 2)) + 1)) → H) :
     (Int.negOnePow (-((m : ℤ) + 2)) : k) •
@@ -4499,6 +4593,11 @@ the second-factor composite reaches faceSum's `eqToHom`.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, p ≤ -2 interior AW
 residual, RHS ∂⊗1 leg). -/
+-- Long proof (85 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: one RHS leg pushed through its `eqToHom` frame.
+-- * A general lemma to extract, or a construction to fix? Already an extracted child of
+--   `diagonalφ_minusPlus_interior_awSum_afterLHS`.
+-- * Suboptimal or circular? Not circular.
 lemma diagonalφ_minusPlus_interior_awSum_afterLHS_rhsTerm1FramePush (P m : ℕ)
     (c : Fin (termEntries (-((m : ℤ) + 2) + ↑(P + (m + 2)) + 1)) → H) :
     (MonoidalCategory.tensorHom
@@ -4641,6 +4740,11 @@ eqToHom-frame push-through, and the final match onto
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, p ≤ -2 interior residual,
 post-LHS-expansion). -/
+-- Long proof (71 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: assembles the two frame-push children with the LHS
+--   expansion.
+-- * A general lemma to extract, or a construction to fix? Children already extracted.
+-- * Suboptimal or circular? Not circular.
 lemma diagonalφ_minusPlus_interior_awSum_afterLHS (p q : ℤ) (hp : p ≤ -2) (hq : 0 ≤ q)
     (hs : 0 ≤ p + q) (c : Fin (termEntries (p + q + 1)) → H) :
     (MonoidalCategory.tensorHom
@@ -4982,6 +5086,13 @@ lemma diagonalφ_chain_minusPlus_lhs_match (P n : ℕ) (hP : P = n)
 `phiMinusPlus` branch of `diagonalφ`).
 
 blueprint.tex `cup:tate` (proof, mixed degree formula). -/
+-- Long proof (103 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: case split `p = -1` / `p ≤ -2`, each with a basis
+--   reduction and transport strip.
+-- * A general lemma to extract, or a construction to fix? General lemma: the shared
+--   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1); the AW content is already in
+--   `diagonalφ_chain_minusPlus_AW_match` and the `interior_*` lemmas.
+-- * Suboptimal or circular? Not circular.
 theorem diagonalφ_chain_minusPlus (p q : ℤ) (hp : p ≤ -1) (hq : 0 ≤ q)
     (hs : 0 ≤ p + q) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
@@ -5033,6 +5144,8 @@ theorem diagonalφ_chain_minusPlus (p q : ℤ) (hp : p ≤ -1) (hq : 0 ≤ q)
     subst hpb
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, q = (n : ℤ) + 1 := ⟨(q - 1).toNat, by omega⟩
     rw [diagonalφ_chain_minusPlus_term1_single k H n c]
+    -- `erw`: `rw` fails here ("did not find an occurrence"; the pattern matches only up to
+    -- instance/carrier unfolding).
     erw [reindexDiag_phiMinusPlus_dcomp_conj_d_single k H ((-1 + ((n : ℤ) + 1)).toNat)
         (-1 + ((n : ℤ) + 1)) (-1) ((n : ℤ) + 1) (by omega) rfl (by omega) c]
     rw [map_sum]
@@ -5158,6 +5271,10 @@ insertNth co-face double sum in the parent glue.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, negPos seam, AW back
 factor). -/
+-- Long proof (43 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: face-drop split of the back factor on explicit tuples.
+-- * A general lemma to extract, or a construction to fix? No reusable middle.
+-- * Suboptimal or circular? Not circular.
 theorem negPos_AW_back_faceDrop_split (m : ℕ)
     (τ : Fin (m + 1) → H) (c : Fin 1 → H) :
     (∑ i : Fin (m + 1 + 1), (Int.negOnePow (i : ℤ) : k) •
@@ -5516,6 +5633,11 @@ scaling collapses to `(-1)^n · (-1)^{n+2} = 1`.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, negPos seam, AW leading
 identification). -/
+-- Long proof (41 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: leading-slice identification, explicit tuple matching.
+-- * A general lemma to extract, or a construction to fix? Interior case already extracted
+--   (`…_interior`).
+-- * Suboptimal or circular? Not circular.
 theorem negPos_AW_lhs_term2_leading_match (n : ℕ) :
     (∑ d : Fin 1 → H, ∑ t : Fin (n + 1) → H,
         (((mixedNegIso k H (n + 1) 1).inv.hom
@@ -5559,7 +5681,7 @@ theorem negPos_AW_lhs_term2_leading_match (n : ℕ) :
   rw [eqToHom_termIso_inv_single' k H (-((n + 2 : ℕ) : ℤ)) (-((n + 1 : ℕ) : ℤ) - ((1 : ℕ) : ℤ))
       (by push_cast; ring) _]
   simp only [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply]
-  erw [map_smul]
+  rw [map_smul]
   rw [TensorProduct.tmul_smul, smul_smul, hsign, one_smul]
   refine congr_arg₂ (· ⊗ₜ[k] ·)
     (congrArg _ (congrArg (MonoidAlgebra.single · (1 : k)) ?_))
@@ -5609,6 +5731,11 @@ Maxheartbeats note: the mixed-frame seam double sum carries deeply-nested
 transports per factor); the transport API does not fold these into a single
 normal form, so the frame bridge + `funext` reassociation needs elaboration
 headroom above the default. -/
+-- Long proof (87 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: the interior leading-slice tuple match (heartbeat headroom
+--   documented above).
+-- * A general lemma to extract, or a construction to fix? Single chain, no reusable middle.
+-- * Suboptimal or circular? Not circular.
 theorem negPos_AW_lhs_term2_leading_match_interior (p q : ℤ) (hq : 0 ≤ q)
     (hs2 : p + q ≤ -2) [NeZero (-(p + q)).toNat] [NeZero (-(p + (q + 1))).toNat]
     [NeZero (q + 1).toNat]
@@ -5930,6 +6057,10 @@ collapses the reversed `insertNth` back block to `τ.rev` regardless of `bk`, an
 the front `insertNth pos ν τ` block matches on the nose.
 
 blueprint.tex `cup:tate` (proof, negPos interior seam, AW reversal cancellation). -/
+-- Long proof (53 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: reversal-bijection cancellation on explicit tuples.
+-- * A general lemma to extract, or a construction to fix? No reusable middle.
+-- * Suboptimal or circular? Not circular.
 theorem negPos_AW_hB_reversal_cancel {M₁ M₂ : Type u}
     [AddCommGroup M₁] [Module k M₁] [AddCommGroup M₂] [Module k M₂]
     (N : ℕ)
@@ -6007,6 +6138,12 @@ theorem negPos_AW_hB_reversal_cancel {M₁ M₂ : Type u}
   rw [faceDrop_rev_insertNth]
 
 /-- The main case `P = N + 1` of `negPos_AW_interior_term1_tRegion_cancel`. -/
+-- Long proof (119 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Already extracted from `negPos_AW_interior_term1_tRegion_cancel` (the
+--   `P = N + 1` case).
+-- * A general lemma to extract, or a construction to fix? Necessary: front/back map identification
+--   and `(-1)^Q` sign bookkeeping before `negPos_AW_hB_reversal_cancel`; each step used once.
+-- * Suboptimal or circular? Not circular.
 private lemma negPos_AW_interior_term1_tRegion_cancel_succ (N Q : ℕ) [NeZero Q] (σ : Fin Q → H) :
     (∑ t : Fin (N + 1) → H,
         ((mixedNegIso k H (N + 1) (Q + 1)).inv.hom
@@ -6184,6 +6321,11 @@ from `Fin.natAdd Q pos` absorbed by `negPos_AW_sign`.  The EDGE `q.toNat = 0`
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, negPos interior seam,
 reversal cancellation). -/
+-- Long proof (61 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: case split `P = 0` / `P = N + 1`; the main case is a
+--   separate lemma.
+-- * A general lemma to extract, or a construction to fix? Extraction done (`…_succ`).
+-- * Suboptimal or circular? Not circular.
 lemma negPos_AW_interior_term1_tRegion_cancel (P Q : ℕ) [NeZero Q] (σ : Fin Q → H) :
     (∑ t : Fin P → H,
         ((mixedNegIso k H P (Q + 1)).inv.hom
@@ -6278,6 +6420,11 @@ lemma negPos_AW_interior_term1_tRegion_cancel (P Q : ℕ) [NeZero Q] (σ : Fin Q
 
 /-- The *rest* half of `diagonalφ_chain_negPos_AW_match`: term 1 cancels the scaled rest of
 term 2 under the `pos ↦ Fin.rev pos` insertNth/faceDrop reversal bijection. -/
+-- Long proof (114 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Already extracted (rest half of `diagonalφ_chain_negPos_AW_match`).
+-- * A general lemma to extract, or a construction to fix? Necessary: two transport strips and the
+--   reversal reindex; the per-pair cancellation is `negPos_AW_hB_reversal_cancel`.
+-- * Suboptimal or circular? Not circular.
 private theorem diagonalφ_chain_negPos_AW_match_rest (n : ℕ)
     (c : Fin (termEntries (0 : ℤ)) → H) :
     (MonoidalCategory.tensorHom
@@ -6465,6 +6612,10 @@ back-block telescoping generalized from `Fin 0`/`Fin 1` to `Fin (n+1)`.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, negPos seam boundary, AW
 cancellation). -/
+-- Long proof (81 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: assembles the leading match and `…_rest`.
+-- * A general lemma to extract, or a construction to fix? Children already extracted.
+-- * Suboptimal or circular? Not circular.
 theorem diagonalφ_chain_negPos_AW_match (n : ℕ) (c : Fin (termEntries (0 : ℤ)) → H) :
     (∑ d : Fin 1 → H, ∑ t : Fin (n + 1) → H,
         (((mixedNegIso k H (n + 1) 1).inv.hom
@@ -6780,6 +6931,12 @@ seam-norm helper `diagonalφ_negPos_seam_lhs_single` against the two neighbour
 `cup-12-1-2-6-2-5-2`.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, negPos seam boundary). -/
+-- Long proof (139 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: basis reduction, seam LHS collapse
+--   (`diagonalφ_negPos_seam_lhs_single`), two RHS legs.
+-- * A general lemma to extract, or a construction to fix? General lemma: the shared
+--   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1).
+-- * Suboptimal or circular? Not circular.
 theorem diagonalφ_negPos_seam_matching (p q : ℤ) (hp : p ≤ -2) (hq : 0 ≤ q)
     (hb : p + q = -1) [NeZero (-(p + q)).toNat] :
     (X).d (p + q + 1) (p + q) ≫ reindexDiag k H (by omega) (by omega) (by omega)
@@ -6957,6 +7114,13 @@ The genuine content is the mixed-degree norm/face-drop cancellation together
 with the seam collapse of the `phiNonneg 0 0` front truncation.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula, negPos corner AW match). -/
+-- Long proof (177 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: two factor-reconciliation steps (mixed frame → `termIso`
+--   frame) and the AW cancellation `S = term1 + term2`.
+-- * A general lemma to extract, or a construction to fix? Extraction attempt: the two bullets
+--   share the local reconciliation `have`s; the cancellation bullet is the natural next split once
+--   those are lemmas (filed: port-cup-l10-1-1-1).
+-- * Suboptimal or circular? Not circular.
 theorem diagonalφ_chain_negPos_corner_AW_match (c : Fin (termEntries (0 : ℤ)) → H) :
     (∑ d : Fin 1 → H, ∑ t : Fin 0 → H,
         (((mixedNegIso k H 0 1).inv.hom
@@ -7250,6 +7414,13 @@ private lemma negPos_interior_sigmaLast_insertNth (p q : ℤ) (hs : p + q < 0)
 
 -- blueprint.tex `cup:tate` (interior `p + q ≤ -2` branch of `diagonalφ_chain_negPos`;
 -- extracted to keep the parent proof short).
+-- Long proof (176 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Already extracted from `diagonalφ_chain_negPos`. Necessary: basis
+--   reduction, two leg expansions, leading-slice peel matched with
+--   `negPos_AW_lhs_term2_leading_match`.
+-- * A general lemma to extract, or a construction to fix? General lemma: the shared
+--   `termIso`-basis-single ext preamble (filed: port-cup-l10-1-1-1).
+-- * Suboptimal or circular? Not circular.
 private theorem diagonalφ_chain_negPos_interior (p q : ℤ) (hp : p ≤ -1) (hq : 0 ≤ q)
     (hs : p + q < 0) (hb : ¬p + q = -1) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q
@@ -7443,6 +7614,11 @@ when `p = -1` (forcing `q = 0`); those crossings are dispatched by casing on
 `p + q = -1` and `p = -1`, reducing each occurrence to its branch formula.
 
 blueprint.tex `cup:tate` (proof, mixed degree formula). -/
+-- Long proof (46 lines), PORT_STANDARD rule 7.
+-- * Is the length necessary? Necessary: four-way case split, each branch one `exact` or a short
+--   reduction.
+-- * A general lemma to extract, or a construction to fix? Branches already extracted.
+-- * Suboptimal or circular? Not circular.
 theorem diagonalφ_chain_negPos (p q : ℤ) (hp : p ≤ -1) (hq : 0 ≤ q)
     (hs : p + q < 0) :
     (X).d (p + q + 1) (p + q) ≫ diagonalφ k H p q

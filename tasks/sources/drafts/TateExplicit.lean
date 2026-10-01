@@ -1667,6 +1667,19 @@ private theorem tateNegCup_xBlock_reindex (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   refine (Finset.sum_congr rfl (fun hh _ => hins hh)).trans ?_
   rw [← map_sum, ← TensorProduct.sum_tmul]
 
+/-- Sign of a reversed index: `(-1)^{l.rev} = (-1)^n (-1)^l` for `l : Fin (n + 1)`. -/
+private theorem neg_one_pow_val_rev (n : ℕ) (l : Fin (n + 1)) :
+    (-1 : k) ^ ((l.rev : Fin (n + 1)) : ℕ) = (-1 : k) ^ n * (-1 : k) ^ (l : ℕ) := by
+  have hlt := l.isLt
+  have hval : ((l.rev : Fin (n + 1)) : ℕ) + (l : ℕ) = n := by
+    simp only [Fin.val_rev]; omega
+  have h1 : (-1 : k) ^ n = (-1 : k) ^ ((l.rev : Fin (n + 1)) : ℕ) * (-1 : k) ^ (l : ℕ) := by
+    rw [← pow_add, hval]
+  rw [h1, mul_assoc,
+    show (-1 : k) ^ (l : ℕ) * (-1 : k) ^ (l : ℕ) = 1 by
+      rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow],
+    mul_one]
+
 /-- The complete-resolution cocycle identity `IsCompleteResolutionCocycle.insertNth_sum`
 read with the insertion index reversed (`l ↦ l.rev`, sign `(-1)^{l.rev} = (-1)^n (-1)^l`).
 (Final step of `tateNegCup_xBlock_vanish`.) -/
@@ -1686,18 +1699,7 @@ private theorem insertNth_rev_alt_sum_eq_zero (A : Rep k G) [DecidableEq G] (n :
   rw [Finset.smul_sum]
   refine Finset.sum_congr rfl (fun p _ => ?_)
   -- sign bookkeeping: `(-1)^↑(p.rev) = (-1)^n * (-1)^↑p`.
-  have hv : ((Fin.rev p : Fin (n + 1)) : ℕ) + (p : ℕ) = n := by
-    rw [Fin.val_rev]; have := p.isLt; omega
-  have hsign : (-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ)
-      = (-1 : k) ^ n * (-1 : k) ^ (p : ℕ) := by
-    have h2 : (-1 : k) ^ (p : ℕ) * (-1 : k) ^ (p : ℕ) = 1 := by
-      rw [← pow_add, ← two_mul, pow_mul]; simp
-    calc (-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ)
-        = (-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ) *
-            ((-1 : k) ^ (p : ℕ) * (-1 : k) ^ (p : ℕ)) := by rw [h2, mul_one]
-      _ = ((-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ) * (-1 : k) ^ (p : ℕ)) *
-            (-1 : k) ^ (p : ℕ) := by ring
-      _ = (-1 : k) ^ n * (-1 : k) ^ (p : ℕ) := by rw [← pow_add, hv]
+  have hsign := neg_one_pow_val_rev (k := k) n p
   rw [Fin.revPerm_apply, Fin.rev_rev, hsign, ← Finset.smul_sum, smul_smul]
 
 /-- **`x`-block vanishing for the homogeneous cocycle identity of the negative
@@ -11815,6 +11817,42 @@ set_option linter.unusedDecidableInType false in
 -- `hy`: part of the `port-source` statement (rule 5), not used by the proof.
 set_option linter.unusedVariables false in
 omit [Finite G] in
+omit [Finite G] in
+/-- STEP 3 of `kernelι_PP_eq_d_targetLiftQGen_faceCollapse_core_xBlock` (general-`q` analogue of
+`psi_removeNth_faceSum_partialProd`): eliminate the homogeneous framing `Psi` on the
+`Fin.partialProd g` block (`Psi_append_partialProd_snoc_qgen`) and collapse the alternating
+`removeNth` raw-`y` face sum (`negDegSeamBoundaryDescent_rawFaceSum_collapse_qgen`). -/
+private theorem psi_removeNth_faceSum_partialProd_qgen (B : Rep k G) (m q : ℕ)
+    (yr : (Fin ((m + 1) + (q + 1)) → G) → B) (g : Fin (q + 1) → G) (s : Fin (m + 2) → G) :
+    (∑ p : Fin (m + 2), (-1 : k) ^ (p : ℕ) •
+        Psi B ((m + 1) + (q + 1)) yr
+          (@Fin.append (m + 1) (q + 2) G (fun i => (Fin.removeNth p s) i.rev)
+            (Fin.partialProd g)))
+      = (-1 : k) ^ (m + 1) •
+          (Psi B (m + 2)
+              ((inhomogeneousCochains.d B (m + 1)).hom
+                (fun u : Fin (m + 1) → G => yr (Fin.append u g)))
+              (Fin.snoc (fun i : Fin (m + 2) => s i.rev) (1 : G))
+            - (-1 : k) ^ (m + 2) •
+                Psi B (m + 1) (fun u : Fin (m + 1) → G => yr (Fin.append u g))
+                  (fun i : Fin (m + 2) => s i.rev))  := by
+  rw [show (∑ p : Fin (m + 2), (-1 : k) ^ (p : ℕ) •
+        Psi B ((m + 1) + (q + 1)) yr
+          (@Fin.append (m + 1) (q + 2) G (fun i => (Fin.removeNth p s) i.rev)
+            (Fin.partialProd g)))
+      = (∑ p : Fin (m + 2), (-1 : k) ^ (p : ℕ) •
+          B.ρ ((Fin.removeNth p s) (Fin.last m))
+            (yr (Fin.append
+                (Fin.snoc
+                  (fun j : Fin m =>
+                    ((Fin.removeNth p s) (Fin.castSucc j).rev)⁻¹ *
+                      (Fin.removeNth p s) (Fin.succ j).rev)
+                  (((Fin.removeNth p s) 0)⁻¹))
+                g))) from ?_]
+  · rw [negDegSeamBoundaryDescent_rawFaceSum_collapse_qgen B m q yr s g]
+  · refine Finset.sum_congr rfl fun p _ => ?_
+    rw [Psi_append_partialProd_snoc_qgen B m q yr (Fin.removeNth p s) g]
+
 /-- **General-`q` `hy`-face-matching fibre residual (`x`-block `l`-sum)**
 (`profinite-cup-1-1-1-1-3-2-3-4-1-2-1-1-5-1-1`; blueprint `cup:tate-explicit`,
 Prop. 2.14, case `p ≤ -2`, deg `q`).  The pure `y`-side combinatorial crux of
@@ -11882,41 +11920,8 @@ theorem kernelι_PP_hyFaceMatch_fibre_lSum_qgen (B : Rep k G) [DecidableEq G]
       fun i => by apply Fin.ext; simp [Fin.val_succ]
     simp only [hz, hc, hs]
   -- Parent STEP 3 (`hface` at `s = cons t τ`): the removeNth `x`-block `Psi yr` sum equals
-  -- the closed two-`Psi` capped-differential form (`Psi_append_partialProd_snoc_qgen` +
-  -- `negDegSeamBoundaryDescent_rawFaceSum_collapse_qgen`).
-  have hface :
-      (∑ p : Fin (m + 2), (-1 : k) ^ (p : ℕ) •
-          Psi B ((m + 1) + (q + 1)) yr
-            (@Fin.append (m + 1) (q + 2) G
-              (fun i => (Fin.removeNth p (Fin.cons t τ : Fin (m + 2) → G)) i.rev)
-              (Fin.partialProd g)))
-        = (-1 : k) ^ (m + 1) •
-            (Psi B (m + 2)
-                ((inhomogeneousCochains.d B (m + 1)).hom
-                  (fun u : Fin (m + 1) → G => yr (Fin.append u g)))
-                (Fin.snoc
-                  (fun i : Fin (m + 2) => (Fin.cons t τ : Fin (m + 2) → G) i.rev) (1 : G))
-              - (-1 : k) ^ (m + 2) •
-                  Psi B (m + 1) (fun u : Fin (m + 1) → G => yr (Fin.append u g))
-                    (fun i : Fin (m + 2) => (Fin.cons t τ : Fin (m + 2) → G) i.rev)) := by
-    rw [show (∑ p : Fin (m + 2), (-1 : k) ^ (p : ℕ) •
-          Psi B ((m + 1) + (q + 1)) yr
-            (@Fin.append (m + 1) (q + 2) G
-              (fun i => (Fin.removeNth p (Fin.cons t τ : Fin (m + 2) → G)) i.rev)
-              (Fin.partialProd g)))
-        = (∑ p : Fin (m + 2), (-1 : k) ^ (p : ℕ) •
-            B.ρ ((Fin.removeNth p (Fin.cons t τ : Fin (m + 2) → G)) (Fin.last m))
-              (yr (Fin.append
-                  (Fin.snoc
-                    (fun j : Fin m =>
-                      ((Fin.removeNth p (Fin.cons t τ : Fin (m + 2) → G)) (Fin.castSucc j).rev)⁻¹
-                        * (Fin.removeNth p (Fin.cons t τ : Fin (m + 2) → G)) (Fin.succ j).rev)
-                    (((Fin.removeNth p (Fin.cons t τ : Fin (m + 2) → G)) 0)⁻¹))
-                  g))) from ?_]
-    · rw [negDegSeamBoundaryDescent_rawFaceSum_collapse_qgen B m q yr (Fin.cons t τ) g]
-    · refine Finset.sum_congr rfl fun p _ => ?_
-      rw [Psi_append_partialProd_snoc_qgen B m q yr
-        (Fin.removeNth p (Fin.cons t τ : Fin (m + 2) → G) : Fin (m + 1) → G) g]
+  -- the closed two-`Psi` capped-differential form.
+  have hface := psi_removeNth_faceSum_partialProd_qgen B m q yr g (Fin.cons t τ)
   -- Termwise face match (degree bridge + `succAbove`/`removeNth`/`rev` reindex): the LHS
   -- `x`-block face of `Psi y` at `l` equals the `Psi yr` removeNth face at `l.rev`.
   have keyPsi : ∀ l : Fin (m + 2),
@@ -11953,58 +11958,12 @@ theorem kernelι_PP_hyFaceMatch_fibre_lSum_qgen (B : Rep k G) [DecidableEq G]
               (Fin.partialProd g)))]
   simp only [Fin.revPerm_apply]
   have hsign : ∀ l : Fin (m + 2),
-      (-1 : k) ^ ((l.rev : Fin (m + 2)) : ℕ) = (-1 : k) ^ (m + 1) * (-1 : k) ^ (l : ℕ) := by
-    intro l
-    have hlt := l.isLt
-    have hval : ((l.rev : Fin (m + 2)) : ℕ) + (l : ℕ) = m + 1 := by
-      simp only [Fin.val_rev]; omega
-    have h1 : (-1 : k) ^ (m + 1)
-        = (-1 : k) ^ ((l.rev : Fin (m + 2)) : ℕ) * (-1 : k) ^ (l : ℕ) := by
-      rw [← pow_add, hval]
-    rw [h1, mul_assoc,
-      show (-1 : k) ^ (l : ℕ) * (-1 : k) ^ (l : ℕ) = 1 by
-        rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow],
-      mul_one]
+      (-1 : k) ^ ((l.rev : Fin (m + 2)) : ℕ) = (-1 : k) ^ (m + 1) * (-1 : k) ^ (l : ℕ) :=
+    fun l => neg_one_pow_val_rev (m + 1) l
   simp only [hsign, mul_smul]
   rw [← Finset.smul_sum,
     show (-1 : k) ^ (m + 1 + 1) = -(-1 : k) ^ (m + 1) from by rw [pow_succ]; ring,
     neg_smul, neg_neg]
-
-omit [Finite G] in
-/-- STEP 3 of `kernelι_PP_eq_d_targetLiftQGen_faceCollapse_core_xBlock` (general-`q` analogue of
-`psi_removeNth_faceSum_partialProd`): eliminate the homogeneous framing `Psi` on the
-`Fin.partialProd g` block (`Psi_append_partialProd_snoc_qgen`) and collapse the alternating
-`removeNth` raw-`y` face sum (`negDegSeamBoundaryDescent_rawFaceSum_collapse_qgen`). -/
-private theorem psi_removeNth_faceSum_partialProd_qgen (B : Rep k G) (m q : ℕ)
-    (yr : (Fin ((m + 1) + (q + 1)) → G) → B) (g : Fin (q + 1) → G) (s : Fin (m + 2) → G) :
-    (∑ p : Fin (m + 2), (-1 : k) ^ (p : ℕ) •
-        Psi B ((m + 1) + (q + 1)) yr
-          (@Fin.append (m + 1) (q + 2) G (fun i => (Fin.removeNth p s) i.rev)
-            (Fin.partialProd g)))
-      = (-1 : k) ^ (m + 1) •
-          (Psi B (m + 2)
-              ((inhomogeneousCochains.d B (m + 1)).hom
-                (fun u : Fin (m + 1) → G => yr (Fin.append u g)))
-              (Fin.snoc (fun i : Fin (m + 2) => s i.rev) (1 : G))
-            - (-1 : k) ^ (m + 2) •
-                Psi B (m + 1) (fun u : Fin (m + 1) → G => yr (Fin.append u g))
-                  (fun i : Fin (m + 2) => s i.rev))  := by
-  rw [show (∑ p : Fin (m + 2), (-1 : k) ^ (p : ℕ) •
-        Psi B ((m + 1) + (q + 1)) yr
-          (@Fin.append (m + 1) (q + 2) G (fun i => (Fin.removeNth p s) i.rev)
-            (Fin.partialProd g)))
-      = (∑ p : Fin (m + 2), (-1 : k) ^ (p : ℕ) •
-          B.ρ ((Fin.removeNth p s) (Fin.last m))
-            (yr (Fin.append
-                (Fin.snoc
-                  (fun j : Fin m =>
-                    ((Fin.removeNth p s) (Fin.castSucc j).rev)⁻¹ *
-                      (Fin.removeNth p s) (Fin.succ j).rev)
-                  (((Fin.removeNth p s) 0)⁻¹))
-                g))) from ?_]
-  · rw [negDegSeamBoundaryDescent_rawFaceSum_collapse_qgen B m q yr s g]
-  · refine Finset.sum_congr rfl fun p _ => ?_
-    rw [Psi_append_partialProd_snoc_qgen B m q yr (Fin.removeNth p s) g]
 
 /-- STEP 9 of `kernelι_PP_eq_d_targetLiftQGen_faceCollapse_core_xBlock` (general-`q` analogue of
 `kernelι_PP_rawLHS_correction_eq_zero`): the identity-face correction vanishes, the capped

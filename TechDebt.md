@@ -4663,8 +4663,12 @@ PR #21's `TechDebt.md` was grafted onto its head after the cut, so `main` acquir
 `port/cft` never had; `TechDebt.md` moved on, and the slab-2 head conflicted with `main`. Caught by
 `git merge-tree --write-tree main <head>`; fixed by merging `main` into the head in a scratch clone,
 resolving to the branch version (main's blob was `port/cft`'s at `12a92adf9`) and pushing from that
-clone (a `--shared` clone keeps its new commits in its own object store). Rules: never put on a PR
-head what `port/cft` does not carry; run the trial merge before every push of a slab head.
+clone (a `--shared` clone keeps its new commits in its own object store). The deeper cause was the
+cutting convention itself: copying `port/cft`'s *current* `TechDebt.md` onto every PR head let §P4 ship in
+PR #23 and left PR #24, the slab-4 PR, with no `TechDebt.md` change at all (Edison, 2026-10-01). Retired.
+Rules: a slab PR carries exactly its own head's `TechDebt.md` — the finalize writes the slab's entry
+before its tip, so the PR shows its slab's lessons and `main`'s copy moves with every PR; only the
+regenerated dashboard files are grafted; run the trial merge before every push of a slab head.
 
 ### F34. An `ours` seam behind an uncaptured row reached `main` (slab 5)
 

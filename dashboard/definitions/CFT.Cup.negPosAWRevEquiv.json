@@ -1,6 +1,6 @@
 {
  "definition": "CFT.Cup.negPosAWRevEquiv",
- "verdict": "deferred",
+ "verdict": "api-lemma",
  "tried": [
   {
    "fix": "API lemma `negPosAWRevEquiv_apply` (rfl) and the two `simp only [negPosAWRevEquiv, Equiv.coe_fn_mk]` sites repointed with `simp only [negPosAWRevEquiv_apply]`",
@@ -11,9 +11,14 @@
    "fix": "same API lemma, sites use `rw [negPosAWRevEquiv_apply]` (a propositional rewrite)",
    "outcome": "both seams removed; build green, 0 warnings",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.Cup.DiagonalChain -> .lake/seams_dc3.json; port_gate_check.py seams: hidden ours 0 (was 2)"
+  },
+  {
+   "fix": "re-verdict (TechDebt.md §F32 / Part I §6A.10): the deferred fix landed with CFT/Cup/DiagonalChain.lean",
+   "outcome": "`negPosAWRevEquiv_apply` exists (CFT/Cup/DiagonalChain.lean:5961) and both former seam sites rewrite with `rw [negPosAWRevEquiv_apply]` (lines 6067, 6497); the owner task port-cup-l10-1-1 is complete but had left this file `deferred`",
+   "evidence": "grep -n 'negPosAWRevEquiv_apply' CFT/Cup/DiagonalChain.lean; tasks/port-cup-l10-1-1.yaml status complete (checked by port-slab-05-finalize, 2026-10-01)"
   }
  ],
- "reason": "An `Equiv` structure (insertNth/rev with explicit inverse), not a wrapper; `negPosAWRevEquiv_apply` is its interface. The module is not landed yet (rule 7, proofs > 200 lines): the fix is in tasks/sources/drafts/port-cup-l10-1/DiagonalChain.lean and lands with port-cup-l10-1-1.",
+ "reason": "An `Equiv` structure (insertNth/rev with explicit inverse), not a wrapper; `negPosAWRevEquiv_apply` is its interface. The fix (rfl API lemma + `rw` at the two consumer sites) landed with CFT/Cup/DiagonalChain.lean (task port-cup-l10-1-1); verdict moved from `deferred` to `api-lemma` by port-slab-05-finalize after checking the landed sites.",
  "task": "port-cup-l10-1-1",
  "date": "2026-10-01"
 }

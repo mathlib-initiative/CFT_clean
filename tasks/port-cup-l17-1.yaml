@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l17-1
 title: "Port 1 Cup module(s), import level 17, slab 9: TateAssocShiftUpB"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l16-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,54 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 17).
+
+  Session 2026-10-01 (port-cup-l17-1): CFT/Cup/TateAssocShiftUpB.lean landed, green, gate-clean.
+  - Retired names: none needed beyond what the sibling TateAssocShiftUpA already uses (`tateδ` →
+    `TateCohomology.δ`, `CFT.Foundations.tateCohomology` → `tateCohomology`; all mapped).
+  - Rule 1: file-level `attribute [local instance] Fintype.ofFinite` → named
+    `noncomputable local instance fintypeOfFiniteTateAssocShiftUpB` (sibling idiom). All five section-wide
+    `attribute [local reducible] shiftUp shiftUpShortComplex` toggles and every `maxHeartbeats` override
+    removed: both definitions are `implicit_reducible` upstream (dashboard/definitions/
+    CFT.Foundations.shiftUpShortComplex.json), and `rw (transparency := .implicit)` crosses the
+    `.X₃`/`.X₁` junctions at the default budget. No `set_option` remains in the file.
+  - erw: both (`mapS …` chains in the two rhs_bridge proofs) became `rw`, then disappeared into the
+    extracted lemma.
+  - Long proofs: `isTateCupAssoc_shift_left_up_rhs` (114 lines in the source, a hnat/hswap/hstep
+    term-mode ladder that only existed to dodge the junctions) is now 11 lines
+    (`rw (transparency := .implicit) [associator_naturality_assoc, tensorHom_comp_tensorHom_assoc, …]`,
+    one interchange `have`, `reassoc_of% hpush`). The two `…_core_rhs_bridge` proofs (56/58 code lines,
+    identical shape) share the extracted `tateδ_shiftUp_tail_bridge` (generic over the associator map
+    and the two pairings; ~6-line proof). `isIso_tateδ_shiftUp_tensorHom` extracted from
+    `tateCup_assoc_shiftUp_step_mp`/`_mpr`. No proof is over 40 lines now.
+  - Seams: `shiftUpMap e.inv = (shiftUpMapIso e).inv` (the source's `show … from rfl`, twice) is now the
+    local lemma `shiftUpMap_inv_eq_shiftUpMapIso_inv` through `cokernelπ_shiftUpMap` (cites the
+    existing `CFT.Foundations.shiftUpMap` api-lemma verdict). The sealed equation sides
+    `tateCup_assoc_shift_left_up_core_rhs_{lhs,rhs}` were opened with `unfold` (hidden `ours` seam in
+    both consumers, seamcheck .lake/seams.json: hidden ours 2); now `rw [<def>]` (equation lemma);
+    verdict files written (api-lemma). Review round 2 (reviewer §C18): the terminal default `rfl`
+    of `tateCup_assoc_shift_left_up_core` (the earlier notes wrongly called its ~60-constant Mathlib
+    residual a "convention"; it was defeq abuse) is now
+    `rw (transparency := .implicit) [eqToHom_refl, Category.id_comp]`. Localised the former
+    NOT-CAPTURED DEFAULT-FAIL of `isTateCupAssoc_shift_mid_up_rhs` by per-tactic `with_implicit` /
+    implicit `rw` on a scratch copy: every rw step and the final `rfl` pass at implicit; the
+    default-transparency steps were the two plain `rw [...]` and the `subst e; simp` inside `hbr`
+    (made `rw (transparency := .implicit)` / an explicit `eqToHom_refl, id_tensorHom_id, id_comp`
+    rewrite). `tateδ_shiftUp_tail_bridge`'s `simp only [eqToHom_refl, id_comp, comp_id]` (seamcheck:
+    ARG Category.comp_id, needs Eq.mpr/eqToHom) is likewise an implicit `rw` chain now.
+    Seamcheck `.lake/seams3.json`: 18 theorems, FAIL 0, hidden 0, declared 0, 561 ms total (was
+    ~25 min, dominated by the mid_up_rhs default re-check). No declared seams, no annotations, no
+    map entries.
+  Lessons:
+  - Next time, never `pkill -f seamcheck` (or any pattern that also occurs in the worker prompt): the
+    tend-agent processes carry the prompt text on their command line, so the pattern kills your own
+    session (it cost this task a session). Kill by PID from `ps -ef | grep worktree_<id>/.lake/seamcheck`.
+  - Next time a port-source proof is a long term-mode `have`/`congrArg`/`.trans` ladder "to avoid the
+    `.X₃`/`.X₁` junction", first try a plain `rw (transparency := .implicit) [...]` chain: with
+    `shiftUp`/`shiftUpShortComplex` `implicit_reducible` it usually collapses (114 → 11 lines here).
+  - Watch for `unfold <sealed def>` (ELABORATION.md technique 4 seals): seamcheck reports it as a
+    hidden `ours` seam on the sealed def; `rw [<def>]` (its equation lemma) removes it.
+  - Next time seamcheck reports a FAIL with only Mathlib `needs` (or a NOT-CAPTURED DEFAULT-FAIL),
+    do not file it as "convention": replace each terminal `rfl` / `simp only [eqToHom_refl, id_comp,
+    comp_id]` / plain `rw` by `rw (transparency := .implicit) [...]` on a scratch copy
+    (`lake env lean .lake/scratch/X.lean`, ~5 s); here that cleared all three residual FAILs and cut
+    `seamcheck.py CFT.Cup.TateAssocShiftUpB` from ~25 min to 7 s wall.

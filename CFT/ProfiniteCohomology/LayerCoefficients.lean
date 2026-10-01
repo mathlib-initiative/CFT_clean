@@ -95,8 +95,12 @@ acts through `HU/U ↪ G ⧸ U` by lifting `[↑h]` to `↑h`, and the target ac
 `A.ρ (↑h)`.
 
 **This is a monomorphism, NOT an isomorphism** (see the module docstring):
-`A^U ⊊ (res A)^{H∩U}` in general. -/
+`A^U ⊊ (res A)^{H∩U}` in general.
+
+`@[implicit_reducible]`: a transparent wrapper — `Rep.ofHom` of `Submodule.inclusion`, the
+intertwining a `Prop` side goal. -/
 -- blueprint.tex triviality:sylow (2) (coefficient map of the direct system A^U ↪ (res A)^{H∩U})
+@[implicit_reducible]
 noncomputable def coeffComparison :
     haveI : (U : Subgroup G).Normal := U.isNormal'
     haveI : ((U : Subgroup G).subgroupOf H).Normal := U.isNormal'.subgroupOf H

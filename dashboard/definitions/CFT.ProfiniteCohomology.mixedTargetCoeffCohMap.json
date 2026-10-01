@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.mixedTargetCoeffCohMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in MixedTargetCocone (tag from session 1)",
+   "outcome": "clears its unfolds in mixedLayerRes_comp_mixedTargetLeg and the Sq2 square",
+   "evidence": "tag applied in session 1 before any measurement: no consumer in .lake/seams_gate1.json or .lake/seams_mtc2.json needs this definition (the before/after delta 7 -> 2 belongs to the session-2 tags); lake build green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `(ContinuousCohomology.functor k Q n).map (mixedTargetCoeffIncl A Gₚ V)`, one functor map of a known morphism.",
+ "task": "port-profinitecohomology-l11-2",
+ "date": "2026-10-06"
+}

@@ -104,8 +104,12 @@ an open normal `U ⊴ G`, the second-isomorphism-theorem iso
 `↥H ⧸ (H ∩ U) ≅ HU/U` of `layerGroupEquiv` is a homeomorphism as well: both
 sides are finite discrete (`G ⧸ U` is finite discrete because `U` is open in the
 compact `G`; the subtype `HU/U` and the layer quotient inherit the discrete
-topology), so `layerGroupEquiv` and its inverse are automatically continuous. -/
+topology), so `layerGroupEquiv` and its inverse are automatically continuous. 
+
+`@[implicit_reducible]`: a transparent wrapper — a structure literal extending the known
+`layerGroupEquiv H U` by the two continuity `Prop` fields. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (`H/(H∩U) ≅ HU/U` topologically)
+@[implicit_reducible]
 noncomputable def layerContinuousMulEquiv :
     (↥H ⧸ (U : Subgroup G).subgroupOf H) ≃ₜ* (layerHom H U).range := by
   haveI : DiscreteTopology (↥H ⧸ (U : Subgroup G).subgroupOf H) :=

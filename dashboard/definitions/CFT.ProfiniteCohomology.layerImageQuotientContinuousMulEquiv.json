@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerImageQuotientContinuousMulEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in MixedTargetCocone",
+   "outcome": "clears its unfolds in layerImage_subtype_comp_symm and the transport consumers",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.MixedTargetCocone: hidden_needs_ours 7 (.lake/seams_gate1.json, before the tags) -> 2 (.lake/seams_mtc2.json, after; the 2 residuals need only layerGroupEquiv / relInvariants / quotientProj and are declared + annotated); lake build green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: the `trans` of a `MulEquiv.subgroupCongr` structure literal (continuity `Prop` fields) with the known `(layerContinuousMulEquiv H V).symm`; no choice.",
+ "task": "port-profinitecohomology-l11-2",
+ "date": "2026-10-06"
+}

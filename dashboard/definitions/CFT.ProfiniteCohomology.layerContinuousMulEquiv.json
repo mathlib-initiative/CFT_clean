@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerContinuousMulEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in LayerIso (landed; tagged in its defining module)",
+   "outcome": "clears its unfolds in layerImage_subtype_comp_symm, mixedLayerRes_comp_mixedTargetLeg, mixedLayerInflationMap_comp_mixedTargetGroupTransport (partially)",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.MixedTargetCocone: hidden_needs_ours 7 (.lake/seams_gate1.json, before the tags) -> 2 (.lake/seams_mtc2.json, after; the 2 residuals need only layerGroupEquiv / relInvariants / quotientProj and are declared + annotated); lake build green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: a structure literal `{ layerGroupEquiv H U with continuous_toFun, continuous_invFun }` — the known equiv plus two `Prop` fields.",
+ "task": "port-profinitecohomology-l11-2",
+ "date": "2026-10-06"
+}

@@ -304,7 +304,9 @@
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
-   "dropped": {},
+   "dropped": {
+    "mixedLayerRes_comp_mixedTargetLeg_key": "hand-built group-pullback engine (deleted per the ruling, CONTCOHOM_TOPREP.md §2): port-source's cochain-level merge of three continuousGroupPullbackCochains (with the continuity side hypotheses h1..h5) and cgpc_congr is, on the upstream API, ContinuousCohomology.map_comp + ContinuousCohomology.map_congr; done inside mixedLayerRes_comp_mixedTargetLeg through the variable-level map_comp_map_comp_map_comp_map_congr. No other consumer in port-source (git grep)."
+   },
    "dropped_prefixes": []
   },
   "CFT/ProfiniteCohomology/MixedTargetColimitIso.lean": {
@@ -407,6 +409,13 @@
   },
   "CFT/ProfiniteCohomology/ContinuousInfResContShiftFinalNatIso.lean": {
    "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypothesis h1 of contShiftUpLayerδIso_hom / contShiftUp_resTop_δ / contShiftUpFiniteShiftLayerNatIso / contShiftUpLayerδNatIso_hom / contShiftUpFiniteShiftLayerNatIso_app is `IsZero ((continuousCohomology k ↥V 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))`, nothing else changed (same reshape as ContinuousInfResContShiftLayerDelta / ContinuousInfResContShiftLayerDeltaNat, whose declarations these statements consume); added by port-profinitecohomology-l11-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/LayerTransportCokerCoeff.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology: cokerInflationMap / coeffCokerLayerSystem / coeffCokerLayerSystem_obj use (continuousCohomology k ((layerHom H U).range) n).obj (discreteModel _), which on Mathlib #41144 is the object-level continuousCohomology n (discreteModel _) (the table row; the retirement-map row only covers the `k H n` / `k G n` spellings); added by port-profinitecohomology-l11-2 (not on the original list), exactly as the imported LayerTransportSystems",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l23-1
 title: "Port 2 ProfiniteCup module(s), import level 23, slab 10: DeflationTateNegBridge, TateNegOnePresentation"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l22-1, port-profinitecohomology-l02-3]
 summary: "Port 2 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,33 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 23).
+  2026-10-02 (session 1): both modules ported, full build green, GATE PASS.
+  - Retired names: `CFT.Foundations.tateCohomology` -> Mathlib root `tateCohomology` (map row
+    `Foundations.tateCohomology`), 2 sites in DeflationTateNegBridge. File-level
+    `attribute [local instance] Fintype.ofFinite` -> named `private noncomputable local instance`
+    (idiom of CFT/Cup/TateExplicit.lean) in both files.
+  - Tagged `@[implicit_reducible]`: `CFT.ProfiniteCohomology.truncHomComplex` (Deflation.lean;
+    `ChainComplex.of` wrapper) and `CFT.ProfiniteCup.homNormCycle` (`cyclesMk` wrapper).
+    API lemmas: `xOfZ_apply` (rfl), `isTruncHomCycle_iff` (Iff.rfl). Verdict files under
+    dashboard/definitions/ for all four. Hidden `ours` in the two modules: 0.
+  - Declared seams (all upstream, annotated): DeflationTateNegBridge::homologyπ_truncHomHomologyToHomology,
+    TateNegOnePresentation::moduleCatHomologyIso_inv_mk, ::modifiedHomologyZeroIsoTateNegOne_hom_mk
+    (all `.types=false`). Two source markers (isCompleteResolutionCocycle_xOfZ,
+    homNormTruncClass_groupHomology, modifiedHomologyZeroIsoTateNegOne_inv_tateNegOneClass) dropped
+    as not load-bearing after the extractions.
+  - Long proofs: extracted `homologyπ_truncHomHomologyToHomology` (from homNormTruncClass_groupHomology,
+    now ~55 lines) and `modifiedHomologyZeroIsoTateNegOne_hom_mk` + `moduleCatHomologyIso_inv_mk`
+    (from the 95-line main theorem of TateNegOnePresentation, now ~35 lines); three-questions comments.
+  - erw: 4 of 10 became rw; 6 kept with an inline comment (rw: "Did not find an occurrence").
+  Lessons:
+  - Next time, loop `erw -> rw` and `set_option … in` removal per line with `lake env lean <file>`
+    (~3 s/try for a leaf module) instead of `lake build`; retry the failures once after the
+    successes, since an earlier rewrite can change what later ones see.
+  - Next time, re-test every `set_option … in` after extracting a sub-lemma: the marker usually
+    moves with the extracted step and the parent stops needing it (2 of 2 here).
+  - Watch for `Fin`-indexed value-function wrappers (`xOfZ`) closing with a terminal `rfl`:
+    a one-line rfl `_apply` lemma clears both the wrapper and the underlying equivalence
+    (`Rep.ofMulActionValueEquiv`) from the load-bearing set.
+  - Tagging a `ChainComplex.of` wrapper in a 6.9k-line landed module (Deflation) cost one 33 s
+    module rebuild plus a ~200 s full build; no dependent broke.
+

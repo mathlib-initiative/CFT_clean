@@ -176,6 +176,14 @@ noncomputable def layerNormLimit :
     (fun _i _j h =>
       (layerNormTransition (A := A) (OrderDual.ofDual_le_ofDual.mpr h)).toAddMonoidHom)
 
+/-- Membership in the norm inverse limit `layerNormLimit A`: coherence along the norm
+transitions. The intended unfolding point of `layerNormLimit` (with `mem_AddInvLim`). -/
+theorem mem_layerNormLimit {x : ∀ U : (OpenNormalSubgroup G)ᵒᵈ,
+      Rep.quotientToInvariants A (OrderDual.ofDual U).toSubgroup} :
+    x ∈ layerNormLimit A ↔ ∀ ⦃i j : (OpenNormalSubgroup G)ᵒᵈ⦄ (h : i ≤ j),
+      layerNormTransition (A := A) (OrderDual.ofDual_le_ofDual.mpr h) (x j) = x i :=
+  Iff.rfl
+
 /-- The `Submodule k` refinement of the norm limit `layerNormLimit A`:
 its underlying set is defeq to `layerNormLimit A`, now carrying its native
 `k`-module structure (the norm transitions `layerNormTransition` are `k`-linear).

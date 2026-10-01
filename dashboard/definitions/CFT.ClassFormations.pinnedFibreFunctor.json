@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.pinnedFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the functor structure literal so that `(pinnedFibreFunctor …).obj U` reduces to `pinnedFibreObj …` at implicit transparency",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.UNDescentPinnedFibre: `exists_negOneLimit_pinned_of_layerUniversalNorms` no longer needs pinnedFibreFunctor (sections of `pinnedFibreFunctor ⋙ forget TopCat` read as subtype elements); module builds"
+  }
+ ],
+ "reason": "a `Functor` literal whose `obj` is the wrapper `pinnedFibreObj` and whose `map` is the restricted norm transition; the consumer only projects `obj`",
+ "task": "port-classformations-l13-4",
+ "date": "2026-10-02"
+}

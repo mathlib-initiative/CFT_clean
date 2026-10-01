@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.pinnedFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_pinnedFibreSet` (Iff.rfl: membership is the fibre equation) next to the definition and repointed `pinnedFibreSet_nonempty`, `pinnedFibreMap_mem` (previously `simp only [pinnedFibreSet, Set.mem_setOf_eq]` + a `change`), `pinnedFibreSet_isClosed` and `exists_negOneLimit_pinned_of_layerUniversalNorms`",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.UNDescentPinnedFibre: the four theorems no longer list CFT.ClassFormations.pinnedFibreSet in needs; hidden ours 0"
+  }
+ ],
+ "reason": "a set-builder definition; its membership lemma is the intended unfolding point",
+ "task": "port-classformations-l13-4",
+ "date": "2026-10-02"
+}

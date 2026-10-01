@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.pinnedFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (body: `letI` of the norm-kernel topology, then `TopCat.of ↥(pinnedFibreSet W wW U)`)",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.UNDescentPinnedFibre: `exists_negOneLimit_pinned_of_layerUniversalNorms` no longer needs pinnedFibreObj; module builds"
+  }
+ ],
+ "reason": "transparent wrapper: `TopCat.of` of the fibre subtype; consumers read points of the object as elements of the subtype",
+ "task": "port-classformations-l13-4",
+ "date": "2026-10-02"
+}

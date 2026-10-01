@@ -643,6 +643,13 @@ noncomputable def tateZeroTransition {V U : OpenNormalSubgroup G} (h : V ≤ U) 
     rw [Submodule.comap_id]
     exact Submodule.comap_mono (normImage_mono h))
 
+/-- `tateZeroTransition` on a class: it keeps the `A^G`-representative (the quotient map
+is induced by the identity). The API consumers should rewrite with instead of unfolding. -/
+theorem tateZeroTransition_mk {V U : OpenNormalSubgroup G} (h : V ≤ U) (x : invariants A.ρ) :
+    tateZeroTransition (A := A) h (Submodule.Quotient.mk x) =
+      (Submodule.Quotient.mk x : layerTateZero A U) :=
+  rfl
+
 /-- The restriction of the norm transition `N_{U/V}` to the norm kernels,
 `{}_{N_{G/V}}C^V → {}_{N_{G/U}}C^U`, well defined by norm transitivity. -/
 -- blueprint.tex cf:universal-norms-lc (degree-`(-1)` norm-kernel transition)

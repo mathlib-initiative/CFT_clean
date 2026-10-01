@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.resFixedRepLinearEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "restructure as `LinearEquiv.ofEq p q h` of the two (equal) invariant submodules, then tag",
+   "outcome": "fails: type mismatch — the Rep carrier's ℤ-module (`Rep.hV2`) is not reducibly the `Submodule.module` of `ofEq` (the `.V` vs `toIntModule` diamond the module doc mentions); reverted",
+   "evidence": "lake build CFT.ClassFormations.ResWLayerFixedRepBridge: `Type mismatch LinearEquiv.ofEq … has type @LinearEquiv ℤ ℤ CommRing.toCommSemiring.toSemiring … but is expected to have type @LinearEquiv ℤ ℤ Int.instSemiring …`"
+  },
+  {
+   "fix": "new lemma `resFixedRepLinearEquiv_eq_mk : e x = ⟨x.1, apply_val ▸ (e x).2⟩` (proved by `Subtype.ext apply_val`, so its own statement needs no unfolding); `resFixedRepLinearEquiv_layerNormTransition` rewrites with it before expanding the norms",
+   "outcome": "works: the theorem's needs set is Mathlib-only; its marker is gone",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json <the six l07-1 modules> -> resFixedRepLinearEquiv_layerNormTransition needs_ours []"
+  }
+ ],
+ "reason": "a structure-built LinearEquiv across a module diamond; the `_apply_val`/`_eq_mk` lemmas are its API",
+ "task": "port-classformations-l07-1",
+ "date": "2026-10-02"
+}

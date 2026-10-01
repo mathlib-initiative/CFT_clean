@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteDiagramNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: a `NatTrans` whose components are the known maps `(tateCohomologyFunctor i).map (fixedRepMap …)` (NatTrans analogue of `ShortComplex.mk` of known maps))",
+   "outcome": "works: the definition no longer appears in any `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams3.json CFT.ProfiniteCohomology.TateFunctor: the definition left the load-bearing set of tateProfiniteMap_id, tateProfiniteMap_comp, tateProfiniteMap_comp_π; lake build of the module and its dependents green"
+  }
+ ],
+ "reason": "transparent wrapper: a `NatTrans` whose components are the known maps `(tateCohomologyFunctor i).map (fixedRepMap …)` (NatTrans analogue of `ShortComplex.mk` of known maps)",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.δ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition in CFT/ProfiniteCohomology/ContinuousDimensionShiftLES.lean: transparent wrapper — `(map_forgottenContCochainComplex_shortExact hX hX₂).δ i j hij`, the Mathlib `ShortExact.δ` of a fixed short exact sequence of complexes",
+   "outcome": "works: full build of the dependents green; no seam on it left",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams_tpe.json CFT.ProfiniteCohomology.TatePositiveExact: before the tags hidden_needs_ours 5 (4 theorems needing `CFT.ProfiniteCohomology.δ`, `tateProfiniteForgottenContIso_naturality` needing `tateProfiniteForgottenContIso`) and the declared `tateProfiniteContCohomologyIso_naturality` needing `tateProfiniteContCohomologyIso`/`contCohomologyForgottenIso`; after: hidden_needs_ours 0 and no `CFT.*` definition in any `needs`"
+  }
+ ],
+ "reason": "transparent wrapper; tagged in its defining module",
+ "task": "port-profinitecohomology-l07-3",
+ "date": "2026-10-02"
+}

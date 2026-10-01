@@ -125,11 +125,89 @@ assembly child can plug it in directly); it is defeq to `(inhomogeneousChains _)
 via `(tateComplex M).X (Int.negSucc n) = (inhomogeneousChains M).X n`
 (cf. `tateComplex.evalNeg`), and `-(↑n+1) = Int.negSucc n`. -/
 -- blueprint.tex profinite-cohom:deflation — negative-degree deflation term maps
+@[implicit_reducible]
 noncomputable def deflNegTermMap [Finite (G ⧸ V)] [Finite (G ⧸ U)]
     (hVU : V ≤ U) (n : ℕ) :
     (tateComplex (Rep.quotientToInvariants (homRep A C) V)).X (-(n + 1 : ℤ)) ⟶
       (tateComplex (Rep.quotientToInvariants (homRep A C) U)).X (-(n + 1 : ℤ)) :=
   (groupHomology.chainsMap (deflProj hVU) (deflCoeffNeg A C hVU)).f n
+
+/-- On underlying `homRep A C`-vectors the folded deflation coefficient morphism is the norm
+endomorphism `N_{U/V} = ∑_{τ ∈ U/V} ρ(τ)`: the coinvariant projection, the coefficient norm and
+the third-isomorphism transport `deflCoeffThird` leave the vectors unchanged. -/
+-- Long proof (≈54 tactic lines), PORT_STANDARD rule 7.
+-- * Necessary? It peels the three factors of `deflCoeffNeg` (`eqToHom` relabel, coinvariant
+--   projection, `coeffNorm ≫ deflCoeffThird`) on vectors. The four `Module ℤ … := hV2` lets are
+--   the rc3 idiom (BUMP.md A.1).
+-- * General lemma / construction? It *is* the extraction: before this port the body appeared
+--   twice (`deflCoeffNeg_norm_mapsTo_ker` and `coeffTopology_continuous_deflCoeffNeg`).
+--   Coercion lemmas for `deflCoeffThird`/`coeffNorm` at their definitions would shorten it.
+-- * Strategy? Direct.
+-- blueprint.tex profinite-cohom:deflation — the folded coefficient morphism on vectors
+theorem deflCoeffNeg_hom_coe [Finite (G ⧸ V)] (hVU : V ≤ U)
+    (y : (Rep.quotientToInvariants (homRep A C) V).V) :
+    (((deflCoeffNeg A C hVU).hom y :
+        (Rep.res (deflProj hVU) (Rep.quotientToInvariants (homRep A C) U)).V) : homRep A C)
+      = ((normEndo (Rep.quotientToInvariants (homRep A C) V) (quotOfQuot V U) y :
+          (Rep.quotientToInvariants (homRep A C) V).V) : homRep A C) := by
+  have : Fintype (quotOfQuot V U) := Fintype.ofFinite _
+  let : Module ℤ (↑(Rep.quotientToInvariants (homRep A C) V)) :=
+    (Rep.quotientToInvariants (homRep A C) V).hV2
+  let : Module ℤ (↑(Rep.quotientToInvariants (homRep A C) U)) :=
+    (Rep.quotientToInvariants (homRep A C) U).hV2
+  let : Module ℤ
+      (↑((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U))) :=
+    ((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U)).hV2
+  let : Module ℤ
+      (↑((Rep.quotientToInvariants (homRep A C) V).quotientToCoinvariants (quotOfQuot V U))) :=
+    ((Rep.quotientToInvariants (homRep A C) V).quotientToCoinvariants (quotOfQuot V U)).hV2
+  -- `deflCoeffThird` is the identity on underlying `M`-vectors (third-iso transport).
+  have hT : ∀
+      (z : ((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U)).V),
+      (((deflCoeffThird A C hVU).hom.toLinearMap z :
+          (Rep.res (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom
+              (Rep.quotientToInvariants (homRep A C) U)).V) : homRep A C)
+        = ((z.1 : (Rep.quotientToInvariants (homRep A C) V).V) : homRep A C) := by
+    have hEqid : ∀ {W : Rep ℤ ((G ⧸ V) ⧸ quotOfQuot V U)}
+        (h : (Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U) = W)
+        (z' : ((Rep.quotientToInvariants (homRep A C) V).quotientToInvariants (quotOfQuot V U)).V),
+        HEq ((Hom.hom (eqToHom h)) z') z' := by
+      rintro W rfl z'; rfl
+    intro z
+    rw [deflCoeffThird, Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
+      resMap_hom_toLinearMap]
+    simp only [infTransCoeffIso, Rep.mkIso_hom_hom_toLinearMap,
+      Representation.IntertwiningMap.coe_toLinearMap]
+    exact congrArg (fun w => ((infTransCoeffLinearEquiv (homRep A C) V U hVU w :
+        (Rep.quotientToInvariants (homRep A C) U).V) : homRep A C)) (eq_of_heq (hEqid _ z))
+  -- kill the outer `eqToHom` relabel (it is the identity on underlying `M`-vectors)
+  have hE : ∀ {φ : (G ⧸ V) →* G ⧸ U}
+      (hh : (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom.comp
+          (QuotientGroup.mk' (quotOfQuot V U)) = φ)
+      (z : (Rep.res ((QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom.comp
+          (QuotientGroup.mk' (quotOfQuot V U))) (Rep.quotientToInvariants (homRep A C) U)).V),
+      ((((eqToHom (congrArg
+            (fun m => (Rep.resFunctor m).obj (Rep.quotientToInvariants (homRep A C) U))
+                hh)).hom.toLinearMap z :
+          (Rep.res φ (Rep.quotientToInvariants (homRep A C) U)).V)) : homRep A C)
+        = ((z : (Rep.quotientToInvariants (homRep A C) U).V) : homRep A C) := by
+    rintro φ rfl z; rfl
+  rw [show ((deflCoeffNeg A C hVU).hom y :
+        (Rep.res (deflProj hVU) (Rep.quotientToInvariants (homRep A C) U)).V)
+      = (deflCoeffNeg A C hVU).hom.toLinearMap y from rfl, deflCoeffNeg]
+  rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
+    hE (infTransEquiv_comp_mk'_eq_deflProj hVU)]
+  -- `erw` kept (dashboard/tools/sweep_erw.py: 0/2 demotable): the inner factor is
+  -- `(Rep.resFunctor _).map _`, which `rw` does not see as Mathlib's `Rep.resMap _ _` (the
+  -- `resFunctor` abbrev's `map` field; no rewrite lemma upstream), nor its source object as the
+  -- `Rep` composite that `Rep.hom_comp_toLinearMap` is stated on.
+  erw [Rep.hom_comp_toLinearMap]
+  rw [LinearMap.comp_apply]
+  erw [resMap_hom_toLinearMap]
+  rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, hT]
+  rw [show ((Rep.quotientToInvariants (homRep A C) V).toCoinvariantsMkQ
+      (quotOfQuot V U)).hom.toLinearMap y
+      = Coinvariants.mk _ y from rfl, coeffNorm_hom_apply_mk]
 
 end DeflCoeffNeg
 

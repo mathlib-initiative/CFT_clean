@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l07-4
 title: "Port 1 ProfiniteCohomology module(s), import level 7, slab 4: TateRestrictionLimit"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l05-2, port-profinitecohomology-l06-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,13 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 7).
+  2026-09-30 (worker, session 1): CFT/ProfiniteCohomology/TateRestrictionLimit.lean ported; full build green, GATE PASS.
+  Repointed `fixedRep` -> `Rep.quotientToInvariants` (map row, §C4). Dropped the file-level
+  `attribute [local instance] Fintype.ofFinite` with no replacement: every instance it supplied is already
+  provided (named `instFintypeQuotientSubgroupOf`, the `haveI` inside `tateLayerRes`, upstream instances),
+  and sigdiff confirms the statements are unchanged. No tags, no declared seams (seamcheck: 0 theorems,
+  the module only has defs/instances), no erw, no proof > 40 lines.
+  Lessons:
+  - next time, before re-creating a file-level `Fintype.ofFinite` as a named local instance (the
+    CorestrictionLimit idiom), just delete it and build: if the module threads its Fintype instances
+    explicitly (`haveI`, named instances) nothing depends on it and sigdiff stays clean.

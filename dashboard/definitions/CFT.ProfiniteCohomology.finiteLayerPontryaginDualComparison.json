@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.finiteLayerPontryaginDualComparison",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `finiteLayerPontryaginDualComparison_apply_val` (`(comparison G χ).val U = finiteLayerPontryaginDualLeg G U χ := rfl`) next to the definition; `finiteLayerPontryaginDualComparison_injective`/`_surjective` rewrite with it instead of reading the component off `congrArg Subtype.val` at default transparency",
+   "outcome": "works: neither theorem needs the definition unfolded any more",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --out .lake/seams_pcl.json CFT.ProfiniteCohomology.PontryaginColimitLimit: hidden_needs_ours 6 -> 0 after the tags; removing the tags on layerHomToMulCont / finiteLayerPontryaginDualFunctor / hTwoProfiniteZ again (.lake/seams_pcl2.json) brings back 4 hidden ours seams naming exactly them"
+  }
+ ],
+ "reason": "not a wrapper (a `ContinuousMonoidHom` structure carrying the cone-compatibility and continuity proofs); consumers use the component API lemma",
+ "task": "port-profinitecohomology-l07-3",
+ "date": "2026-10-02"
+}

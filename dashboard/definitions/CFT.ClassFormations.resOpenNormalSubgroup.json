@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.resOpenNormalSubgroup",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] resOpenNormalSubgroup` right after the definition (ResWLayerFixedRepBridge.lean; post hoc so the header stays port-source's)",
+   "outcome": "works: `resFixedRepLinearEquiv_range_layerNormTransition` and `resFixedRepLinearEquiv_layerNormTransition` no longer need it; the port-source `respectTransparency false` marker on the latter was deleted",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json <the six l07-1 modules>; lake build CFT.ClassFormations.ResWLayerFixedRepBridge green without the marker"
+  }
+ ],
+ "reason": "transparent wrapper: the `OpenNormalSubgroup` bundle of the known subgroup `V.subgroupOf W` (other fields are proofs)",
+ "task": "port-classformations-l07-1",
+ "date": "2026-10-02"
+}

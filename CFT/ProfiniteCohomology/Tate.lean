@@ -97,6 +97,25 @@ namespace CFT.ProfiniteCohomology
 
 universe u
 
+/-- Two coefficient `Submodule.mapQ`s whose underlying linear maps compose to the identity
+compose to the identity of the source quotient in `ModuleCat`. This is the step the trivial-layer
+clauses `tateProfiniteTransition_self_zero` / `_self_negOne` share (the degree `≤ -2` clause goes
+through homology instead, `deflationHomology_quotOfQuot_self_transport`). -/
+-- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, coefficient step)
+theorem ofHom_mapQ_comp_ofHom_mapQ_eq_id {k M N : Type u} [CommRing k] [AddCommGroup M]
+    [Module k M] [AddCommGroup N] [Module k N] {p : Submodule k M} {q : Submodule k N}
+    (f : M →ₗ[k] N) (g : N →ₗ[k] M) (hf : p ≤ q.comap f) (hg : q ≤ p.comap g)
+    (hgf : g ∘ₗ f = LinearMap.id) :
+    ModuleCat.ofHom (p.mapQ q f hf) ≫ ModuleCat.ofHom (q.mapQ p g hg)
+      = 𝟙 (ModuleCat.of k (M ⧸ p)) := by
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply,
+    Submodule.mapQ_apply, ModuleCat.hom_id, LinearMap.id_coe, id_eq]
+  exact congrArg Submodule.Quotient.mk (LinearMap.congr_fun hgf x)
+
 section ProfiniteTate
 
 variable {k G : Type u} [CommRing k]
@@ -170,13 +189,13 @@ Proof deferred (per degree) to the three clause children
 `deflationTateNeg`). The main theorem is assembled from the three clauses by the
 same `i ≤ 0` case split used for `deflation`/`deflation_comp_deflation`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, degree 0)
--- Length (> 40 lines, rule 6): necessary as written — it assembles the degree-0 clause from the
--- presentation
--- isos (`tateCohomologyZeroIso`) and two `Submodule.mapQ` identities. General lemma: the three
--- `_self_*` clauses share the pattern "transport ∘ coefficient map = id on the trivial layer"; a
--- lemma stating it once for `tateCohomologyIsoOfCompatiblePair` at `quotOfQuot U U = ⊥` would cut
--- all three (follow-up port-profinitecohomology-l05-2-1). Not circular; the unfolding goes through
--- the API equations `tateProfiniteTransition_eq`/`deflation_apply_zero`/`deflationTateZero_eq`.
+-- Length (~40 lines, rule 6): it assembles the degree-0 clause from the presentation isos
+-- (`tateCohomologyZeroIso`) and the coefficient `mapQ` pair. The step it shares with `_self_negOne`
+-- ("two coefficient `mapQ`s composing to the identity") is extracted as
+-- `ofHom_mapQ_comp_ofHom_mapQ_eq_id`; the rest is degree-specific (the conjugation bridges live on
+-- different presentations, and `_self_neg` goes through homology), so no single transport lemma
+-- covers the three clauses. Not circular; the unfolding goes through the API equations
+-- `tateProfiniteTransition_eq`/`deflation_apply_zero`/`deflationTateZero_eq`.
 theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h0 : i = 0) :
     tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi
@@ -203,6 +222,8 @@ theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (
   -- The composite of the two coefficient maps on invariants is the identity.
   have hid : (compatibleInvariantsMap e φ).comp (invariantsInclToFixed B P) = LinearMap.id := by
     ext x
+    rw [LinearMap.comp_apply, compatibleInvariantsMap_coe, hφ, infTransCoeffIso_hom_hom_apply_coe,
+      LinearMap.id_apply]
     rfl
   -- The two coefficient `mapQ`s compose to the identity on the degree-0 quotient.
   have hmapQ : ModuleCat.ofHom (Submodule.mapQ (normSubmodule B)
@@ -211,14 +232,8 @@ theorem tateProfiniteTransition_self_zero {U : OpenNormalSubgroup G} (i : ℤ) (
         ≫ ModuleCat.ofHom (Submodule.mapQ (normSubmodule (Rep.quotientToInvariants B P))
             (normSubmodule B)
           (compatibleInvariantsMap e φ) (compatibleInvariantsMap_norm_le e φ))
-      = 𝟙 (ModuleCat.of k (B.ρ.invariants ⧸ normSubmodule B)) := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro q
-    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ q
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply,
-      Submodule.mapQ_apply, ModuleCat.hom_id, LinearMap.id_coe, id_eq]
-    exact congrArg Submodule.Quotient.mk (LinearMap.congr_fun hid x)
+      = 𝟙 (ModuleCat.of k (B.ρ.invariants ⧸ normSubmodule B)) :=
+    ofHom_mapQ_comp_ofHom_mapQ_eq_id _ _ _ _ hid
   -- Assemble: the mapQ composite collapses to the identity, sandwiched by the presentation iso.
   rw [Category.assoc, Category.assoc, hconj, ← Category.assoc (ModuleCat.ofHom _),
     hmapQ, Category.id_comp, Iso.hom_inv_id]
@@ -232,8 +247,9 @@ identity on `Ĥ⁻¹(G/U, A^U)`.
 Proof deferred to `profinite-cohom-4-1-1-1-2`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, degree -1)
 -- Length (> 40 lines, rule 6): same shape as `_self_zero` (degree -1 via
--- `modifiedHomologyZeroIsoTateNegOne`); same extraction candidate, filed in
--- port-profinitecohomology-l05-2-1. Not circular; the unfolding goes through the API equations
+-- `modifiedHomologyZeroIsoTateNegOne`); the shared `mapQ` step is
+-- `ofHom_mapQ_comp_ofHom_mapQ_eq_id`.
+-- Not circular; the unfolding goes through the API equations
 -- `tateProfiniteTransition_eq`/`deflation_apply_negOne`.
 theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h1 : i = -1) :
@@ -266,21 +282,15 @@ theorem tateProfiniteTransition_self_negOne {U : OpenNormalSubgroup G} (i : ℤ)
   -- the compatible-pair map is the identity on underlying vectors of `A`.
   have hid : (compatibleNormKerMap e φ).comp (coeffNormNormKer B P) = LinearMap.id := by
     ext x
-    change ((normEndo B P (x : B.V)) : A.V) = ((x : B.V) : A.V)
-    rw [normEndo_of_eq_bot B hPbot]
+    rw [LinearMap.comp_apply, compatibleNormKerMap_coe, hφ, infTransCoeffIso_hom_hom_apply_coe,
+      coeffNormNormKer_coe, normEndo_of_eq_bot B hPbot, LinearMap.id_apply]
   -- The two coefficient `mapQ`s compose to the identity on the modified-homology quotient.
   have hmapQ : ModuleCat.ofHom (Submodule.mapQ _ _ (coeffNormNormKer B P)
           (coeffNormNormKer_augmentation_le B P))
         ≫ ModuleCat.ofHom (Submodule.mapQ _ _ (compatibleNormKerMap e φ)
           (compatibleNormKerMap_augmentation_le e φ))
-      = 𝟙 (modifiedHomologyZero B) := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro q
-    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ q
-    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply,
-      Submodule.mapQ_apply]
-    exact congrArg Submodule.Quotient.mk (LinearMap.congr_fun hid x)
+      = 𝟙 (modifiedHomologyZero B) :=
+    ofHom_mapQ_comp_ofHom_mapQ_eq_id _ _ _ _ hid
   -- Assemble: the mapQ composite collapses to the identity, sandwiched by the presentation iso.
   -- (`hmapQ` names its target `modifiedHomologyZero B` so that `Category.id_comp` matches the
   -- source of `(modifiedHomologyZeroIsoTateNegOne B).hom` syntactically; with `𝟙 _` the plain
@@ -299,9 +309,9 @@ Proof deferred to `profinite-cohom-4-1-1-1-3`. -/
 -- blueprint.tex profinite-cohom:def-comp-def (identity/map_id layer, degrees ≤ -2)
 -- Length (> 40 lines, rule 6): the degree ≤ -2 clause goes through homology duality
 -- (`tateNegIsoHomology`, `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology`); the
--- statement `hbridge` is spelled out only to fix the `groupHomology.map` form. Same extraction
--- candidate as `_self_zero` (port-profinitecohomology-l05-2-1). Not circular; the unfolding goes
--- through the API equations `tateProfiniteTransition_eq`/`deflation_apply_neg`.
+-- statement `hbridge` is spelled out only to fix the `groupHomology.map` form; the trivial-layer
+-- identity itself is the extracted `deflationHomology_quotOfQuot_self_transport`. Not circular; the
+-- unfolding goes through the API equations `tateProfiniteTransition_eq`/`deflation_apply_neg`.
 theorem tateProfiniteTransition_self_neg {U : OpenNormalSubgroup G} (i : ℤ) (hi : i ≤ 0)
     (h2 : i ≤ -2) :
     tateProfiniteTransition A (le_refl (U : Subgroup G)) i hi
@@ -703,102 +713,137 @@ structure TateProfiniteTransportGrp (A : Rep ℤ G) [Module.Finite ℤ A]
     (tateProfiniteπ A i hi U) (addEquiv (Additive.ofMul a))
       = limit.π (tateProfiniteFiniteDiagram A i hi ⋙ forget₂ FiniteGrp ProfiniteGrp) U a
 
+section LimitTransport
+
+/-!
+### Transport between a `ProfiniteGrp` limit and a `ModuleCat ℤ` limit
+
+The profinite structure on `Ĥⁱ(G, A)` (`i ≤ 0`) is a limit in `ProfiniteGrp` of a lift of the
+deflation diagram `tateProfiniteDiagram A i hi` (a `ModuleCat ℤ` diagram). The two limits have the
+same underlying type: both forgetful functors to `Type` preserve limits, and the lift has the same
+underlying type-valued functor (`Multiplicative` of the layers). The general statement is
+`limitAddEquivOfForgetIso`: a natural isomorphism `h` of the underlying type-valued functors whose
+components turn multiplication into addition yields an additive equivalence of the limits,
+compatible with the projections (`limitAddEquivOfForgetIso_π`). `tateProfiniteLimitAddEquiv`
+composes it with the identification `tateProfinite A i = limit D`; both finite-layer transports
+(`tateProfiniteTransportGrp` here, `tateProfiniteTransportGrpOfFinite` in
+`TopologyFiniteLayers.lean`) are this construction applied to their diagram.
+-/
+
+variable {J : Type} [SmallCategory J]
+
+/-- The isomorphism of underlying types between `limit F` (in `ProfiniteGrp`) and `limit D` (in
+`ModuleCat ℤ`) induced by an isomorphism `h` of the underlying type-valued functors: both forgetful
+functors preserve limits. -/
+-- blueprint.tex profinite-cohom:topology (i) (the two limits have the same underlying set)
+noncomputable def limitForgetIsoOfForgetIso (F : J ⥤ ProfiniteGrp.{0}) (D : J ⥤ ModuleCat.{0} ℤ)
+    (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat ℤ)) :
+    (forget ProfiniteGrp).obj (limit F) ≅ (forget (ModuleCat ℤ)).obj (limit D) :=
+  haveI : PreservesLimit F (forget ProfiniteGrp) := by
+    have h1 : PreservesLimit F (forget₂ ProfiniteGrp Profinite ⋙ forget Profinite) :=
+      inferInstance
+    rwa [HasForget₂.forget_comp] at h1
+  preservesLimitIso (forget ProfiniteGrp) F ≪≫ HasLimit.isoOfNatIso h ≪≫
+    (preservesLimitIso (forget (ModuleCat ℤ)) D).symm
+
+/-- `limitForgetIsoOfForgetIso` commutes with the limit projections, through `h`. -/
+-- blueprint.tex profinite-cohom:topology (i) (the identification respects the projections)
+theorem limitForgetIsoOfForgetIso_hom_π (F : J ⥤ ProfiniteGrp.{0}) (D : J ⥤ ModuleCat.{0} ℤ)
+    (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat ℤ)) (j : J) (a : ↥(limit F)) :
+    limit.π D j ((limitForgetIsoOfForgetIso F D h).hom a) = h.hom.app j (limit.π F j a) := by
+  have hc : (limitForgetIsoOfForgetIso F D h).hom ≫ (forget (ModuleCat ℤ)).map (limit.π D j) =
+      (forget ProfiniteGrp).map (limit.π F j) ≫ h.hom.app j := by
+    rw [limitForgetIsoOfForgetIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+      Category.assoc, preservesLimitIso_inv_π, HasLimit.isoOfNatIso_hom_π,
+      preservesLimitIso_hom_π_assoc]
+  simpa using ConcreteCategory.congr_hom hc a
+
+/-- **Limits of a `ProfiniteGrp` diagram and of a `ModuleCat ℤ` diagram with the same underlying
+types agree additively.** If `h : F ⋙ forget ≅ D ⋙ forget` has components turning multiplication
+into addition, then `Additive (limit F) ≃+ limit D`. -/
+-- blueprint.tex profinite-cohom:topology (i) (the limits agree as abelian groups)
+noncomputable def limitAddEquivOfForgetIso (F : J ⥤ ProfiniteGrp.{0}) (D : J ⥤ ModuleCat.{0} ℤ)
+    (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat ℤ))
+    (hmul : ∀ (j : J) (x y : ↥(F.obj j)), h.hom.app j (x * y) = h.hom.app j x + h.hom.app j y) :
+    Additive ↥(limit F) ≃+ ↥(limit D) :=
+  AddEquiv.mk' (Additive.toMul.trans (limitForgetIsoOfForgetIso F D h).toEquiv) fun x y => by
+    rw [Equiv.trans_apply, Equiv.trans_apply, Equiv.trans_apply, toMul_add, Iso.toEquiv_fun]
+    apply Concrete.limit_ext D
+    intro j
+    rw [map_add, limitForgetIsoOfForgetIso_hom_π, limitForgetIsoOfForgetIso_hom_π,
+      limitForgetIsoOfForgetIso_hom_π, map_mul, hmul]
+
+/-- Projection compatibility of `limitAddEquivOfForgetIso`. -/
+-- blueprint.tex profinite-cohom:topology (i) (the additive identification respects projections)
+theorem limitAddEquivOfForgetIso_π (F : J ⥤ ProfiniteGrp.{0}) (D : J ⥤ ModuleCat.{0} ℤ)
+    (h : F ⋙ forget ProfiniteGrp ≅ D ⋙ forget (ModuleCat ℤ))
+    (hmul : ∀ (j : J) (x y : ↥(F.obj j)), h.hom.app j (x * y) = h.hom.app j x + h.hom.app j y)
+    (j : J) (a : ↥(limit F)) :
+    limit.π D j (limitAddEquivOfForgetIso F D h hmul (Additive.ofMul a)) =
+      h.hom.app j (limit.π F j a) :=
+  limitForgetIsoOfForgetIso_hom_π F D h j a
+
+end LimitTransport
+
+/-- **Transport from a `ProfiniteGrp` lift of the deflation diagram to `Ĥⁱ(G, A)`**
+(`profinite-cohom:topology`(i), `i ≤ 0`). For a `ProfiniteGrp`-valued functor `F` on the open
+normal subgroups whose underlying types are identified with the layers `Ĥⁱ(G/U, A^U)` by `h`
+(multiplication going to addition), `limitAddEquivOfForgetIso` followed by the identification
+`limit D = Ĥⁱ(G,A)` (`tateProfinite_of_nonpos`). -/
+-- blueprint.tex profinite-cohom:topology (i) (transport of a finite-layer lift, `i ≤ 0`)
+noncomputable def tateProfiniteLimitAddEquiv (A : Rep ℤ G) (i : ℤ) (hi : i ≤ 0)
+    (F : OpenNormalSubgroup G ⥤ ProfiniteGrp.{0})
+    (h : F ⋙ forget ProfiniteGrp ≅ tateProfiniteDiagram A i hi ⋙ forget (ModuleCat ℤ))
+    (hmul : ∀ (U : OpenNormalSubgroup G) (x y : ↥(F.obj U)),
+      h.hom.app U (x * y) = h.hom.app U x + h.hom.app U y) :
+    Additive ↥(limit F) ≃+ ↥(tateProfinite A i) :=
+  (limitAddEquivOfForgetIso F _ h hmul).trans
+    { toFun := eqToHom (tateProfinite_of_nonpos A i hi).symm
+      invFun := eqToHom (tateProfinite_of_nonpos A i hi)
+      left_inv := fun x => by
+        rw [← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply]
+      right_inv := fun x => by
+        rw [← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply]
+      map_add' := map_add _ }
+
+omit [TotallyDisconnectedSpace G] in
+/-- The layer projection `tateProfiniteπ` of the transport `tateProfiniteLimitAddEquiv` is the
+`ProfiniteGrp` limit projection, read through `h`. -/
+-- blueprint.tex profinite-cohom:topology (i) (transported projection = limit projection)
+theorem tateProfiniteπ_tateProfiniteLimitAddEquiv (A : Rep ℤ G) (i : ℤ) (hi : i ≤ 0)
+    (F : OpenNormalSubgroup G ⥤ ProfiniteGrp.{0})
+    (h : F ⋙ forget ProfiniteGrp ≅ tateProfiniteDiagram A i hi ⋙ forget (ModuleCat ℤ))
+    (hmul : ∀ (U : OpenNormalSubgroup G) (x y : ↥(F.obj U)),
+      h.hom.app U (x * y) = h.hom.app U x + h.hom.app U y)
+    (U : OpenNormalSubgroup G) (a : ↥(limit F)) :
+    tateProfiniteπ A i hi U (tateProfiniteLimitAddEquiv A i hi F h hmul (Additive.ofMul a)) =
+      h.hom.app U (limit.π F U a) := by
+  rw [tateProfiniteLimitAddEquiv, AddEquiv.trans_apply, AddEquiv.coe_mk, Equiv.coe_fn_mk,
+    tateProfiniteπ, ← ConcreteCategory.comp_apply, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp, limitAddEquivOfForgetIso_π]
+
 /-- **Construction of the projection-compatible transport** for the
 `Module.Finite` profinite structure (`profinite-cohom:topology`(i), `i ≤ 0`).
 
-Builds the section-based bijection `e : ↥(limit F) ≃ ↥(limit D)`, *keeping* the
-projection-commutation fact `hchar : limit.π D U (e a) = limit.π F U a` that the
-`Nonempty` statement `tateProfinite_addEquiv_profiniteGrp` (proved from this
-construction below) discards, and composes with the `eqToHom` identification
-`Ĥⁱ(G,A) = limit D`.  This makes `Ĥⁱ(G,A)` carry the profinite topology via a
-transport that is compatible with the limit structure. -/
+`tateProfiniteLimitAddEquiv` for the finite-layer diagram, whose underlying types are the layers
+`Multiplicative Ĥⁱ(G/U, A^U)` (`Multiplicative.toAdd` componentwise). The `Nonempty` statement
+`tateProfinite_addEquiv_profiniteGrp` is proved from this construction below. -/
 -- blueprint.tex profinite-cohom:topology (i) (projection-compatible transport, `i ≤ 0`)
--- Length (> 40 lines, rule 6): intrinsic — it builds the section-wise bijection between
--- two limits of the same diagram (in `ProfiniteGrp` and `ModuleCat ℤ`) and its compatibility with
--- the projections. It was duplicated verbatim by the proof of
--- `tateProfinite_addEquiv_profiniteGrp`; that theorem is now proved from this construction
--- (circular duplication removed). A general "limits of `D` and `D ⋙ Multiplicative` agree"
--- lemma would be the Mathlib-grade extraction; not attempted here.
 noncomputable def tateProfiniteTransportGrp (A : Rep ℤ G) [Module.Finite ℤ A]
-    (i : ℤ) (hi : i ≤ 0) : TateProfiniteTransportGrp A i hi := by
-  classical
-  have hpres : ∀ (K : OpenNormalSubgroup G ⥤ ProfiniteGrp.{0}),
-      PreservesLimit K (forget ProfiniteGrp) := by
-    intro K
-    have h1 : PreservesLimit K (forget₂ ProfiniteGrp Profinite ⋙ forget Profinite) :=
-      inferInstance
-    have e : forget₂ ProfiniteGrp Profinite ⋙ forget Profinite = forget ProfiniteGrp :=
-      HasForget₂.forget_comp
-    rwa [e] at h1
-  set D := tateProfiniteDiagram A i hi with hDdef
-  set F := tateProfiniteFiniteDiagram A i hi ⋙ forget₂ FiniteGrp ProfiniteGrp with hFdef
-  haveI := hpres F
-  let tP := isLimitOfPreserves (forget ProfiniteGrp) (limit.isLimit F)
-  let tM := isLimitOfPreserves (forget (ModuleCat ℤ)) (limit.isLimit D)
-  let sP := Types.isLimitEquivSections tP
-  let sM := Types.isLimitEquivSections tM
-  let sec : ↥(limit F) → (D ⋙ forget (ModuleCat ℤ)).sections := fun a =>
-    ⟨fun j => (sP a).val j, fun {u v} f => (sP a).property f⟩
-  let secBack : ↥(limit D) → (F ⋙ forget ProfiniteGrp).sections := fun z =>
-    ⟨fun j => (sM z).val j, fun {u v} f => (sM z).property f⟩
-  let e : ↥(limit F) ≃ ↥(limit D) :=
-    { toFun := fun a => sM.symm (sec a)
-      invFun := fun z => sP.symm (secBack z)
-      left_inv := fun a => by
-        dsimp only
-        have h : secBack (sM.symm (sec a)) = sP a := by
-          apply Subtype.ext; funext j
-          change (sM (sM.symm (sec a))).val j = (sP a).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sP.symm_apply_apply]
-      right_inv := fun z => by
-        dsimp only
-        have h : sec (sP.symm (secBack z)) = sM z := by
-          apply Subtype.ext; funext j
-          change (sP (sP.symm (secBack z))).val j = (sM z).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sM.symm_apply_apply] }
-  have hcharP : ∀ (a : ↥(limit F)) (j), (sP a).val j = limit.π F j a := fun a j =>
-    Types.isLimitEquivSections_apply tP j a
-  have hcharM : ∀ (z : ↥(limit D)) (j), (sM z).val j = limit.π D j z := fun z j =>
-    Types.isLimitEquivSections_apply tM j z
-  have hchar : ∀ (a : ↥(limit F)) (j), limit.π D j (e a) = limit.π F j a := by
-    intro a j
-    have h : limit.π D j (e a) = (sM (e a)).val j := (hcharM (e a) j).symm
-    rw [h]
-    change (sM (sM.symm (sec a))).val j = limit.π F j a
-    rw [sM.apply_symm_apply]
-    change (sP a).val j = limit.π F j a
-    exact hcharP a j
-  have key : ∀ a b : ↥(limit F), e (a * b) = e a + e b := by
-    intro a b
-    apply Concrete.limit_ext D
-    intro j
-    rw [hchar (a * b) j, map_mul, map_add, hchar a j, hchar b j]
-    rfl
-  let addE : Additive ↥(limit F) ≃+ ↥(limit D) :=
-    { toFun := fun x => e (Additive.toMul x)
-      invFun := fun z => Additive.ofMul (e.symm z)
-      left_inv := fun x => by
-        change Additive.ofMul (e.symm (e (Additive.toMul x))) = x
-        rw [e.symm_apply_apply]; rfl
-      right_inv := fun z => by
-        change e (e.symm z) = z
-        exact e.apply_symm_apply z
-      map_add' := fun x y => key _ _ }
-  let eqE : ↥(tateProfinite A i) ≃+ ↥(limit D) :=
-    (eqToIso (tateProfinite_of_nonpos A i hi)).toLinearEquiv.toAddEquiv
-  refine { addEquiv := addE.trans eqE.symm, π_apply := ?_ }
-  intro U a
-  -- BUMP (A.1, translation 3): state the pointwise composite directly; `rw [tateProfiniteπ,
-  -- ModuleCat.comp_apply]` no longer matches across the `tateProfinite A i` / `limit D` seam.
-  change (limit.π (tateProfiniteDiagram A i hi) U)
-    ((eqToHom (tateProfinite_of_nonpos A i hi)) (eqE.symm (e a))) = limit.π F U a
-  have hcancel : (eqToHom (tateProfinite_of_nonpos A i hi)) (eqE.symm (e a)) = e a := by
-    change eqE (eqE.symm (e a)) = e a
-    rw [eqE.apply_symm_apply]
-  rw [hcancel]
-  exact hchar a U
+    (i : ℤ) (hi : i ≤ 0) : TateProfiniteTransportGrp A i hi :=
+  let h : (tateProfiniteFiniteDiagram A i hi ⋙ forget₂ FiniteGrp ProfiniteGrp) ⋙
+      forget ProfiniteGrp ≅ tateProfiniteDiagram A i hi ⋙ forget (ModuleCat ℤ) :=
+    NatIso.ofComponents (fun U =>
+      (Multiplicative.toAdd : Multiplicative ↥((tateProfiniteDiagram A i hi).obj U) ≃ _).toIso)
+      (fun _ => rfl)
+  have hmul : ∀ (U : OpenNormalSubgroup G) (x y : ↥((tateProfiniteFiniteDiagram A i hi ⋙
+      forget₂ FiniteGrp ProfiniteGrp).obj U)),
+      h.hom.app U (x * y) = h.hom.app U x + h.hom.app U y :=
+    fun _ _ _ => rfl
+  { addEquiv := tateProfiniteLimitAddEquiv A i hi
+      (tateProfiniteFiniteDiagram A i hi ⋙ forget₂ FiniteGrp ProfiniteGrp) h hmul
+    π_apply := fun U a => tateProfiniteπ_tateProfiniteLimitAddEquiv A i hi
+      (tateProfiniteFiniteDiagram A i hi ⋙ forget₂ FiniteGrp ProfiniteGrp) h hmul U a }
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Faithfulness of the profinite structure** (`profinite-cohom:topology`(i)):

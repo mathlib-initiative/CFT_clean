@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l07-2
 title: "Port 1 ClassFormations module(s), import level 7, slab 4: UniversalNormColumns"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l02-2, port-profinitecohomology-l06-2]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,27 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 7).
+  2026-09-30 (port-classformations-l07-2 session): UniversalNormColumns ported, green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row, §C4); no other renames.
+  - File-level `attribute [local instance] Fintype.ofFinite` removed (rule 1). Plain deletion sufficed
+    everywhere except `hom_norm_apply` (`[Finite H]`, statement needs `Fintype H` for
+    `Representation.norm`): a named `noncomputable local instance instFintypeOfFiniteUniversalNormColumns`
+    scoped to a one-theorem `section NormNaturality` (TechDebt Part I idiom). The `G ⧸ U` instances come
+    from `UniversalNorms.fintypeQuotient`.
+  - Tagged `@[implicit_reducible]` (all transparent wrappers defined here): `subQuotSESModule`
+    (ShortComplex.mk of known maps), `negOneColumn` (ShortComplex.mk of Rep.subtype/Rep.mkQ),
+    `normKerRep` (Rep.subrepresentation relabel), `augInNormKer` (Submodule.comap), `normKerRepMap`
+    (Rep.ofHom of a LinearMap.restrict). Hidden ours 4 -> 0; verdict files under dashboard/definitions/.
+  - `omit [...] in` added (forced by unusedSectionVars, rule 5; disclosed since sigdiff cannot see it) on
+    augSub_le_comap, fixedRepMap_val, fixedRepMap_exact, fixedRepMap_mem_normKer, fixedRepMap_mem_augSub,
+    normKerRepMap_mem_augInNormKer: the source's `fixedRep` dragged the compact/topological instances in,
+    `Rep.quotientToInvariants` does not.
+  - No erw, no sorry; no proof > 40 lines (fixedRepMap_exact's 8-line calc golfed to a `rw` + `▸`).
+  - Remaining hidden seams are Mathlib-only (Set.Subset/Set.range/Submodule.subtype/Representation.norm).
+  Lessons:
+  - Next time, when `fixedRep` is repointed to `Rep.quotientToInvariants`, expect unusedSectionVars
+    warnings for `[IsTopologicalGroup G] [CompactSpace G]` on theorems that no longer need them; fix with
+    `omit … in` above the docstring and disclose it.
+  - Next time, scope a `[Finite H]`-only `Fintype` need with a named local instance inside a
+    one-declaration `section` rather than module-wide, so it cannot shadow an existing
+    `fintypeQuotient`-style instance in the other statements.

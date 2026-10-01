@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerCorNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "seam removed from cor_eq_of_layerCor",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.CorestrictionColimit (1 hidden `ours` on this definition before, 0 after); full `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: `NatTrans.mk` whose components are the known maps `layerCor A H U hUH n`, naturality a `Prop` field.",
+ "task": "port-profinitecohomology-l07-1",
+ "date": "2026-10-03"
+}

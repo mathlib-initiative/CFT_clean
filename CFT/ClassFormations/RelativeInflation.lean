@@ -147,6 +147,10 @@ noncomputable def tateInflationHom [Finite Γ] [Finite (Γ ⧸ N)] (n : ℕ) [Ne
       tateCohomology M (n : ℤ) :=
   (tateInflation N M n).hom.toAddMonoidHom
 
+-- Transparent wrapper (the underlying additive map of `tateInflation`, no data of its own):
+-- tagged so consumers need no defeq marker to see through it (port standard rule 2).
+attribute [implicit_reducible] tateInflationHom
+
 /-- **Vanishing of the change-of-group map along the trivial homomorphism** in
 positive degree. For any group homomorphism that is trivial (`1 : S →* Q`) and
 any coefficient morphism, the induced map on group cohomology

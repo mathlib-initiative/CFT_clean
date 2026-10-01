@@ -11,7 +11,9 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-09-30** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 2
+Last updated: **2026-09-30** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 2 closed
+(§P2 final numbers; fix-4/-5 lessons in Part II §8, §20), slab 2 re-measured
+(§P2; the slab-2 fix lessons in Part II §8, §20), slab 2
 (§P2, §F31–§F32; sharpened Part I §6A.10, Part II §8, §10, §20, §21). Before that, day one
 of the `cft` → `CFT_clean` port, slab 1 (§P1): Part I §6A.10, Part II §20 (measuring seams), §21
 (porting against an upstreamed API), the §8 wrapper licence, failures §F24–§F30. Before that,
@@ -870,7 +872,9 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   When a displayed pattern will not match, stop trying tactic variants after the first two and
   read `set_option pp.explicit true`. Most "identical" failures are one of three things:
   - Instance arguments. `Pi.module` against the `Rep`'s own module looked like a lost carrier
-    defeq during the bump.
+    defeq during the bump. A seam whose only `needs` takes `[Fintype G]` (`Rep.ofMulActionDualIso`)
+    is usually ambient `[Fintype G]` vs `Fintype.ofFinite`: rewrite or `subst` with `Subsingleton.elim`
+    over the two instances, no tag (`port-slab-02-fix-4`, `-fix-5` notes).
   - Objects that are defeq but not syntactic. `Functor.map_comp` needs all three objects to be
     literally `F.obj _`; one was stored as `(Rep.ihom trivial).obj A`, inherited from
     `Rep.unitIsoSelf`'s type.
@@ -1183,6 +1187,10 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
     `simp` on its own left-hand side (`cocyclesMk_iCocycles` passed simpNF and was inert).
     Before adding `@[simp]` to a new `rfl` API lemma, check that it does not change `simp`'s
     behaviour elsewhere (`conjCoeff_hom_apply` did).
+- **A membership proof applied as a function (`x.2 g s`) is a seam** (seamcheck `NOT-A-PI …
+  toAddSubsemigroup.1`). Add a named projection lemma (`Rep.EquivariantValueFun.apply_smul`) next
+  to the `mem_…` `Iff.rfl` lemma; build members with `(mem_… _ _).2 fun …`, not `⟨f, fun g s =>
+  …⟩`. Two flags came free (`port-slab-02-fix-3-1-1`).
 - **Build maps from Mathlib's data, and test `rfl` before redefining anything.**
   - A component built from Mathlib's own functor data can match Mathlib's spelling at the
     boundary. `linYonedaMap f` built from `f i := ((linearYoneda k C).map f).app (op (X.X i))`
@@ -2039,21 +2047,36 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
   - CoreM's `try … catch` rethrows runtime exceptions (heartbeats too): use `tryCatchRuntimeEx`.
   - Parsing `L` from wrapped `MessageData` truncated it (commit `6028b9237`): emit rows.
   - `Meta.isProp` can throw and skip a declaration (`HomologyRestriction` read `checked = 0`,
-    2026-09-29), and the `internalName` filter also skips user names containing `_eq_` (open on
-    2026-09-30, `port-cyclic-l01-1`). Look at `checked` before trusting a clean module.
+    2026-09-29), and until `port-slab-02-finalize-1` the `internalName` substring filter skipped
+    every `private` theorem and every user name containing `_eq_` (now Lean's
+    `Name.isInternalDetail`, self-test `dashboard/tools/test_seamcheck_names.py`; +440 theorems
+    tree-wide). Look at `checked` before trusting a clean module.
   - Find a marker (above the docstring, §9 trap 1) with `re.MULTILINE` over the whole attached
     block, excluding docstring prose; a 3-line window without `re.M` saw it only under two-line
     docstrings, and three docstrings were shortened to fit (`port-foundations-p15-seamtags`).
   - `erw` and `change` do **not** declare a seam; counting them hid the `ihomPrecomp` seam §P1
-    found.
-  - A declared row with `captured: false` (a `.types` marker whose `.implicit` recheck hits max
-    recursion) is skipped by the gate but still needs an annotation; put the trace's `CFT.*`
-    constants in `needs` (`TateNegOneShapiroCrux`, slab 2).
+    found. Any core `set_option … in` does (`maxRecDepth` too): compile without it first; 3 of 3
+    such markers re-tested in slab 2 were dead (`port-slab-02-fix-4`, `-fix-5`).
+  - A `captured: false` row (minimisation failed; `needs` is the raw trace) is skipped by the
+    gate but judged by the reviewer, so it needs verdicts and, if declared, an annotation. Do not
+    annotate the raw trace. If the default re-check hit "maximum recursion depth", re-run the
+    template filtered to that declaration with a raised `maxRecDepth`: 11 names became 4, cleared by
+    one rfl-API lemma (`port-slab-02-fix-2`). To show a trace constant `D` is not load-bearing,
+    compile once with `attribute [local irreducible] D in` above the theorem (~20 s,
+    `port-slab-02-fix-3`). `scripts/seamprobe.py <Module> <decl>…` re-measures named rows (~2 min).
   - The top-level value is not compared with the declared type: after `exact (inferInstance :
     T)`, check `T` against the goal at `.implicit` yourself (`port-profinitecohomology-l02-2`).
-  - Read `needs` against `convention.json`'s `constants`: a non-convention Mathlib constant
-    (`ContinuousMonoidHom.toContinuousMonoidHom`) or our `CFT/ForMathlib` one
-    (`QuotientTopGroup.mk`) makes the seam `upstream`, which needs an annotation.
+  - `ours` means *declared in a `CFT/` module*, not *named `CFT.*`* (`port-slab-02-fix-3-1`):
+    our defs under `namespace Rep`/`HomologicalComplex`/`TopRep` and all of `CFT/ForMathlib`
+    (`QuotientTopGroup.mk`) need verdicts. A non-convention Mathlib constant
+    (`ContinuousMonoidHom.toContinuousMonoidHom`) makes the seam `upstream`, which needs an
+    annotation. Read `needs_ours`, never the name prefix.
+  - `seamcheck --assume X` relaxes only the first `.implicit` check, not the minimiser: it cannot
+    say whether a tag clears a row. Tag and re-measure; while a seamcheck reads the worktree's
+    `.olean`s, build the tag in a scratch copy under `.lake/` (85 modules rebuilt in 130 s,
+    `port-slab-02-fix-3-1`).
+  - A gate regex over a Lean name is `(?:[\w'.]+\.)?name(?![\w'.])`, never `name\b` (misses a
+    trailing `'` and `theorem Foo.bar`; charged 6 inherited seams, `port-slab-02-finalize-1`).
 - **Buckets, not rates.** Mathlib's own theorems fail the strict check 30.6% of the time (642
   modules, 21 689 theorems, 2026-09-29; `GroupCohomology.LowDegree` 57%). Bucket by `L`:
   `rfl-api` (the proof is `:= rfl`); `ours` (a `CFT.*` definition in `L`: we fix it);
@@ -4498,6 +4521,12 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   (`_eq_` and `private`). Filed `port-slab-02-fix-1..3` and the tool task
   `port-slab-02-finalize-1`. **Next time**, read the uncaptured rows and `checked` counts at the
   slab level; a gate pass certifies only what the checker measured.
+- **Re-measured with the corrected checker** (session 2, same day, `seamcheck.py --cache none
+  --jobs 10` over the 49 + `CompleteResolutionSeam`, 37 min; report §1, §4): 584 theorems;
+  worker gate OK, but `PORT_GATE_BASE=57b9180c8` fails on two declared rows the worker base
+  exempts as byte-identical to `port/cft`; 6 inherited rows newly `ours` (`fix-4`, `fix-5`).
+  **Next time**, run the slab-level seams check against `git merge-base main HEAD`. Final (session
+  3, same command, 37 min): 585 theorems, `hidden ours 0; declared ours 2` against both bases.
 - **Cost in sessions** (task notes): `port-classformations-l02-1-1` took five revisions for one
   tag (§F31); two chunks bounced on a missing `Lessons:` block, two on an out-of-enum
   `priority` (`low`, `normal`: §F25); a parent whose children had landed closed in one

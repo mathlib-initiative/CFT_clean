@@ -420,6 +420,11 @@ noncomputable def shiftedSc'Iso (n : ℕ) :
       rw [eq_comm, comp_eqToHom_iff, Category.assoc, conj_eqToHom_iff_heq']
       exact heq_of_eq hg)
 
+-- Transparent wrapper (`ShortComplex.isoMk` of three `eqToIso rfl` components: the two
+-- short complexes are the same three-term complex): tagged so consumers need no defeq
+-- marker to see through it (port standard rule 2).
+attribute [implicit_reducible] shiftedSc'Iso
+
 /-- Homology of the shifted complex is `groupHomology` shifted by one, in the
 honest degree range `n + 1 ≥ 1` (equivalently `n + 2 ≥ 2` for `groupHomology`).
 
@@ -434,6 +439,11 @@ noncomputable def shiftedHomologyIso (n : ℕ) :
     ≪≫ ShortComplex.homologyMapIso (shiftedSc'Iso A n)
     ≪≫ ((groupHomology.inhomogeneousChains A).homologyIsoSc' (n + 3) (n + 2) (n + 1)
         (ChainComplex.prev ℕ (n + 2)) (ChainComplex.next_nat_succ (n + 1))).symm
+
+-- Transparent wrapper (iso composite of the two `homologyIsoSc'` relabels with
+-- `homologyMapIso (shiftedSc'Iso A n)`): tagged so consumers need no defeq marker
+-- to see through it (port standard rule 2).
+attribute [implicit_reducible] shiftedHomologyIso
 
 /-- **Homology-duality iso** (`profinite-cohom:homology-duality`, part 3):
 the homology of the truncated Hom-complex `truncHomComplex A` is `groupHomology`
@@ -455,6 +465,11 @@ noncomputable def truncHomHomologyToHomology (n : ℕ) :
   (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) (n + 1)).mapIso
       (truncHomComplexIso A)
     ≪≫ shiftedHomologyIso A n
+
+-- Transparent wrapper (iso composite: `homologyFunctor.mapIso (truncHomComplexIso A)`
+-- followed by `shiftedHomologyIso A n`): tagged so consumers need no defeq marker to
+-- see through it (port standard rule 2).
+attribute [implicit_reducible] truncHomHomologyToHomology
 
 /-- **Homology-duality bridge** (`profinite-cohom:homology-duality`, assembly):
 for `n : ℕ`, in the honest range of homology degrees `n + 1 ≥ 1`, the homology of

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.repBar",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "seam removed from hrepBar, corArgs'_repBar_eq, corCochainMap_comp_inflation(_interLayer)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.CorestrictionLimit CFT.ProfiniteCohomology.HSideLimit (before/after the tag); `lake build` of the module green"
+  }
+ ],
+ "reason": "Transparent wrapper: `QuotientGroup.mk' U (rep ((corCosetEquiv H U hUH).symm q))`, a composite of three known maps; its rfl-level API is `repBar_corCosetEquiv` (added).",
+ "task": "port-profinitecohomology-l06-1",
+ "date": "2026-10-03"
+}

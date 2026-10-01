@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.deflationLayerPPrimaryMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `deflationLayerPPrimaryMap`",
+   "outcome": "seam removed from `deflationLayerPPrimaryMap_transition_naturality`, `tateProfiniteMapPSylow_injective`, `tateProfiniteMapPSylow_surjective`; module and dependents rebuilt green",
+   "evidence": "Before: `CFT.Duality.deflationLayerPPrimaryMap` in `needs` of deflationLayerPPrimaryMap_transition_naturality, tateProfiniteMapPSylow_injective, tateProfiniteMapPSylow_surjective (.lake/seams.json). After: these list only Mathlib constants (LinearMap.toAddMonoidHom, AddMonoidHom.codRestrict, AddSubgroup.subtype; convention) (.lake/seams3.json). Module rebuilt green."
+  }
+ ],
+ "reason": "Transparent wrapper: `primaryComponentMap ((tateCohomologyFunctor i).map (fixedRepMap A B f U)).hom.toAddMonoidHom p`: the already-tagged `primaryComponentMap` of a known functor image.",
+ "task": "port-duality-l07-1",
+ "date": "2026-10-01"
+}

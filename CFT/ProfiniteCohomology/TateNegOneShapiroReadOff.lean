@@ -129,7 +129,6 @@ lemma readOff_collapse (B : Rep k ↥H) :
     Category.assoc]
   rfl
 
-set_option maxRecDepth 4000 in
 /-- **Factorization of `fNegNegOne ≫ (dual-bridge singleton)` through `fNegMid`.**
 Composing the degree-`(-1)` comparison component `fNegNegOne` with the negative-bridge
 transpose `(dualHomChainsXEquiv B 0).symm (single default b)` factors, after the
@@ -143,7 +142,7 @@ proof: it is the sole step that must bridge the definitional identification
 machine-checked modulo this lemma. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-cor-res (Prop. 1.20)
 -- LONG PROOF (47 lines, of which ~25 are the reduction log below, PORT_STANDARD rule 6): the
--- length is necessary and already minimal — the tactic script is 9 steps; the two
+-- length is necessary and already minimal — the tactic script is 9 steps; the three
 -- `Subsingleton.elim` instance normalisations in front of them are what keeps the residual
 -- `↥H`-side self-duality cancellation syntactic (see the log).  Nothing further to extract: this
 -- lemma *is* the extraction of the parent read-off's only reusable step, and the strategy is not
@@ -153,6 +152,10 @@ machine-checked modulo this lemma. -/
 -- `@[implicit_reducible]` on `port/cft`
 -- (dashboard/definitions/CFT.Foundations.completeStandardComplex.json, task port-cup-l01-1-1),
 -- so the proof typechecks at `.implicit` transparency and the declared seam is gone.
+-- The last residual (`Rep.ofMulActionDualIso` unfolded to match two `Fintype G` instances inside
+-- the shared `res(dualXIso_G.hom)` factor; task port-slab-02-fix-5) is removed by normalising the
+-- ambient `Fintype G` to `Fintype.ofFinite` (the instance `fNegNegOne_comp_gen` is stated with)
+-- next to the `↥H` normalisation; the former `maxRecDepth 4000` was not load-bearing.
 lemma fNegNegOne_comp_dualHomChains_symm (B : Rep k ↥H) (b : B.V) :
     CFT.Foundations.fNegNegOne H
         ≫ (CFT.Foundations.dualHomChainsXEquiv B 0).symm (Finsupp.single default b)
@@ -181,8 +184,13 @@ lemma fNegNegOne_comp_dualHomChains_symm (B : Rep k ↥H) (b : B.V) :
   -- `dualHomChainsXEquiv_symm_apply` is this file's ambient `[Fintype ↥H]` variable, while the
   -- one from `fNegNegOne_comp_gen` is `CFT.Foundations.instFintypeSubgroup`.  They are equal by
   -- `Subsingleton (Fintype _)`, so normalize the ambient instance to the subgroup instance up
-  -- front; then both `.inv`/`.hom` share one iso and `Iso.inv_hom_id_assoc` fires syntactically
+  -- front (and likewise `Fintype G` to `Fintype.ofFinite`, for the `G`-side factor); then both
+  -- `.inv`/`.hom` share one iso and `Iso.inv_hom_id_assoc` fires syntactically
   -- (avoiding the divergent whnf defeq check that `exact`/`rw` across the mismatch triggers).
+  have hfinG : Finite G := Finite.of_fintype G
+  have hFinG : (‹Fintype G›) = @Fintype.ofFinite G hfinG :=
+    Subsingleton.elim _ _
+  subst hFinG
   have hFin : (‹Fintype ↥H›) = CFT.Foundations.instFintypeSubgroup H :=
     Subsingleton.elim _ _
   subst hFin

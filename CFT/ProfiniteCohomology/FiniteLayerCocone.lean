@@ -126,6 +126,7 @@ discrete inflation cocone here is retained only because clause (b) of
 restriction against an *arbitrary* colimit witness of this discrete inflation
 diagram (a hypothesis-guarded statement that asserts no false colimit). -/
 -- blueprint.tex profinite-cohom:colim (discrete finite-layer inflation cocone)
+@[implicit_reducible]
 noncomputable def finiteLayerCoconeDiscrete (n : ℕ) : Cocone (finiteLayerSystem A n) where
   pt := groupCohomology A n
   ι :=

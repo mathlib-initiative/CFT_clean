@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerCor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in its defining module, rebuild and re-run seamcheck",
+   "outcome": "seam removed from layerCor_comp_canonicalInf (hidden `ours` → none) and from layerCor_comp_inflation's `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.CorestrictionLimit CFT.ProfiniteCohomology.HSideLimit (before/after the tag); `lake build` of the module green"
+  }
+ ],
+ "reason": "Transparent wrapper: `groupCohomology.map (corLayerEquiv H U).symm.toMonoidHom (corLayerCoeff hUH) n ≫ CFT.Foundations.cor _ _ n`, a two-factor composite of known maps; same shape and verdict as `CFT.ClassFormations.layerCor`.",
+ "task": "port-profinitecohomology-l06-1",
+ "date": "2026-10-03"
+}

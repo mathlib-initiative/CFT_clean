@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousLayerResNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ProfiniteCohomology/ContinuousRestriction.lean)",
+   "outcome": "seam removed: res_eq_isColimitMap_layerRes no longer needs it (hidden `ours` 2 → 1 → 0 with the relInvariantsInfl tag)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams4.json CFT.ProfiniteCohomology.ContinuousRestriction (before/after)"
+  }
+ ],
+ "reason": "Transparent wrapper: `NatTrans.mk` with components `continuousLayerRes A H n U.unop`, naturality a Prop field.",
+ "task": "port-profinitecohomology-l06-1",
+ "date": "2026-10-03"
+}

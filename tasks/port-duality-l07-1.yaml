@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l07-1
 title: "Port 6 Duality module(s), import level 7, slab 4: DeflNegHomologyMap, DeflationChainMapAssembly, DeflationChainMapNegContinuous, DeflationChainMapPos, ProfiniteDeflationLimPass, ThirdIsoReconcile"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-2, port-duality-l05-1, port-duality-l06-1, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2]
 summary: "Port 6 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,41 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 7).
+  2026-10-01 (worker, one session): all 6 modules ported, green, GATE PASS.
+  - Retired names repointed per tasks/sources/retirement_map.json: `fixedRep X W` -> `Rep.quotientToInvariants X W`
+    (same argument order), `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`,
+    `CFT.Foundations.tateCohomology` -> root `tateCohomology`, `groupHomology_map_hom_congr ?_ _ _ ?_ n` ->
+    `groupHomology.map_congr ?_ ?_ n` (binder order: `{φ ψ}` implicit). Deprecations: `res_map_hom_toLinearMap`
+    -> `resMap_hom_toLinearMap`, `continuous_finset_sum` -> `continuous_finsetSum`, `if_pos/if_neg h` in simp ->
+    `simp only [h, ↓reduceIte]`. Four file-level `attribute [local instance] Fintype.ofFinite` simply deleted
+    (every proof already pins `Fintype.ofFinite _` locally).
+  - Tagged `@[implicit_reducible]` (verdicts in dashboard/definitions/): `deflNegTermMap` (DeflationChainMapNeg,
+    already landed; `.f n` of a chainsMap), `sumTransferCochain` (`ModuleCat.ofHom` of a composite),
+    `deflationLayerPPrimaryMap` (`primaryComponentMap` of a functor image), `surjTargetLayer` (anonymous
+    constructor). Hidden `ours` after tagging: 0.
+  - Markers removed: `respectTransparency false` on `homologyMap_chainsMap_deflCoeffNeg` and
+    `respectTransparency.types false` on `tateProfiniteMapPSylow_surjective` (both compile without). No declared
+    seams remain. Five hidden upstream seams annotated (`<Module>::upstream::<decl>`).
+  - erw: 9 of 13 rewrites demoted by `sweep_erw.py`; 2 kept (now only in `deflCoeffNeg_hom_coe`, reason in a comment).
+  - Long proofs: `deflCoeffNeg_norm_mapsTo_ker` was ~200 lines. Extracted `quotient_prod_quotOfQuot_bijective`
+    and `deflCoeffNeg_hom_coe` (put in DeflationChainMapNeg; it also shrank `coeffTopology_continuous_deflCoeffNeg`
+    133 -> 67). `exists_tateProfinite_of_compatible` together with `choose`+uniqueness replaced the hand-built
+    subsingleton-fibre functors of `mem_abelianProfinitePSylow_of_forall_layer_primaryComponent` (98 -> 43) and
+    `tateProfiniteMapPSylow_surjective` (109 -> 49). Every proof over 40 lines has its three-questions comment.
+  - Unused-var/section-var warnings: `omit [...] in` above the docstring (fixed point after 4 rounds). `hA` of the
+    two PSylow theorems is unused but kept for the port-source signature, so each gets a declaration-scoped
+    `set_option linter.unusedVariables false in` (precedent: ProfinitePSylowRetraction).
+  Lessons:
+  - Next time, when a proof builds a functor `J ⥤ Type` only to pick a section of subsingleton fibres, replace it
+    with `choose` + uniqueness + one "compatible family -> limit point" lemma (here
+    `exists_tateProfinite_of_compatible`). That removes the map_id/map_comp boilerplate and roughly halves the proof.
+  - Next time, watch for `(h : T)` being renamed `_h` to silence `unusedVariables`: sigdiff compares text and fails
+    it. `clear h` does not silence the linter either. Use `set_option linter.unusedVariables false in` on that
+    declaration.
+  - Next time, check before extracting a `have` whose statement applies a `Rep`'s linear map (`Representation.norm
+    ρ w`, `.hom.toLinearMap z`) at `k = ℤ`: as a top-level lemma the coercion elaborates at
+    `AddCommGroup.toIntModule`, not `hV2`, and the lemma fails. Extract the enclosing `.hom y`-level statement
+    instead (BUMP.md A.1).
+  - Next time, rewrap long lines by counting characters, not bytes: `awk length` counts UTF-8 bytes and flagged
+    ~40 lines (with `≫`, `ℤ`) the linter accepts. After a rename, re-run
+    `python3 -c "…len(l)>100…"` on the changed files.

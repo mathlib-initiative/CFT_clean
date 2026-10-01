@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.resDeckEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] resDeckEquiv` right after the definition (post hoc, header unchanged)",
+   "outcome": "works: absent from every needs set of the module",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json <the six l07-1 modules>"
+  }
+ ],
+ "reason": "transparent wrapper: `QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe _) proof`",
+ "task": "port-classformations-l07-1",
+ "date": "2026-10-02"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l07-3
 title: "Port 6 ProfiniteCohomology module(s), import level 7, slab 4: PontryaginColimitLimit, PrimeToOrderVanishing, TateCorInvariants, TatePositiveExact, TateProfiniteNormMult, TateRestrictionColimit"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l05-1, port-profinitecohomology-l05-2, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2, port-profinitecohomology-l06-3, port-ruling-contcohom-toprep]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -61,3 +61,38 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 7).
+  2026-10-02 (worker, worktree_000134): all 6 modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS
+  (66 theorems in 8 modules, hidden ours 0, declared ours 0).
+  Retired names: `fixedRep` -> `Rep.quotientToInvariants` (map row) in 5 modules; `CFT.Foundations.tateCohomology(Functor)` ->
+  Mathlib's (map rows); `cochainsMap_hom_congr ?_ _ _ ?_` -> `groupCohomology.cochainsMap_congr ?_ ?_` (§C8);
+  `continuousGroupPullbackCochains_id` gone (landed `homogInhomogCochainIso_general_naturality` is already stated with
+  `cochainsMap ⟨id, _⟩`, so the simp step is dropped); `AddMonoid.IsTorsion` -> `IsAddTorsion` (Mathlib deprecation).
+  Reshaped (PrimeToOrderVanishing): `(continuousCohomology k G n).obj X` -> `continuousCohomology n X`; `fixedRepTop A U` ->
+  `(relInvariantsFunctor k U).obj (discreteModel A)`; the continuous layer step now goes through `layerContAgreementIso` +
+  `isZero_forget₂_iff` (the port-source `rfl` bridge to `discreteModel (Rep.quotientToInvariants A U)` is not on the upstream API).
+  Nothing dropped. TatePositiveExact: statements unchanged (gate: 0 differ).
+  Tags (@[implicit_reducible], transparent wrappers): hTwoProfiniteZ (HTwoProfiniteZ.lean), layerHomToMulCont,
+  finiteLayerPontryaginDualFunctor/Diagram/Leg, circleModule, dualElt, descCocone (PontryaginColimitLimit), δ
+  (ContinuousDimensionShiftLES), contCohomologyForgottenIso, tateProfiniteContCohomologyIso, tateProfiniteForgottenContIso
+  (TatePositiveExact). API lemmas: finiteLayerPontryaginDualComparison_apply_val, descCharacter_ofAdd (now `:= rfl`),
+  coindFixedIso_hom_apply_mk; CFT.Foundations.coindResTrace verdict cited (coindResTrace_hom_apply). Verdicts in
+  dashboard/definitions/. Extractions: out_mul_inv_mem_of_mk_eq_corCosetEquiv_out, exists_eq_sum_of_mem_normFiltration,
+  exists_mem_normFiltration_coe_eq_sum, exists_normFiltration_le_pow, bijective_nsmul_quotientToInvariants, hTwoProfiniteZ_eq_colimit.
+  Declared (upstream-only, annotated): TatePositiveExact::contCochainInflation_naturality (respectTransparency false),
+  ::tateProfiniteContCohomologyIso_naturality (.types false + a one-declaration `attribute [local irreducible]
+  Rep.quotientToInvariants in` seal replacing port-source's section-wide seal; 2 erw kept, rw fails). PontryaginColimitLimit's
+  respectTransparency marker + erw removed. File-level `attribute [local instance] Fintype.ofFinite` removed from
+  TateCorInvariants (dead) and PrimeToOrderVanishing (one module-named private local instance in a section, §21).
+  `omit [...] in` lines added (zero-warning rule; unused section instances dropped from theorem statements — disclosed for review).
+  Lessons:
+  - next time, when a composite `eqToHom h ≫ colimit.desc F c` will not split under `ModuleCat.hom_comp`, check whether the
+    codomain is typed at `c.pt` of a local cocone def: tagging that `Cocone.mk` def `@[implicit_reducible]` made plain `rw` work
+    and removed a respectTransparency marker plus an `erw` (PontryaginColimitLimit.descHom_colimitLayerιHom).
+  - next time, state `tateProfinite_of_pos` at the Nat index you use (`hTwoProfiniteZ_eq_colimit`): the generic lemma's
+    `(2 : ℤ).toNat` does not match `finiteLayerSystem _ 2` syntactically.
+  - watch for port-source's `attribute [local irreducible] X` seals: they are section-wide; `set_option allowUnsafeReducibility
+    true in attribute [local irreducible] X in theorem …` scopes one to the declaration that needs it (measure which one:
+    here only one of two consumers did).
+  - `omit` cascades: dropping an unused instance from one theorem makes every theorem that only used it through that lemma warn;
+    loop build→omit until clean (took 4 rounds in TateProfiniteNormMult).
+  - seamcheck on TatePositiveExact costs ~260 s per run (module load); run it in the background while editing the next module.

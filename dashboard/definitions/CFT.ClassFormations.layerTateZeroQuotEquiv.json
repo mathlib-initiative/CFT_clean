@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerTateZeroQuotEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl lemma `layerTateZeroQuotEquiv_mk` (LayerTateZeroIso.lean); `profiniteLayerTateZeroIso_naturality` rewrites with it instead of `change … ; simp only [layerTateZeroQuotEquiv, …]`",
+   "outcome": "works: the definition left the load-bearing set of the naturality theorem (its residual is Mathlib-only: Submodule.mapQ/liftQ, Quotient)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json <the six l07-1 modules> -> profiniteLayerTateZeroIso_naturality needs_ours []"
+  }
+ ],
+ "reason": "not a wrapper worth tagging (a `Submodule.Quotient.equiv` of a structure-built LinearEquiv; tagging would still leave `Submodule.Quotient.equiv` to unfold); the class-level API lemma is what consumers need",
+ "task": "port-classformations-l07-1",
+ "date": "2026-10-02"
+}

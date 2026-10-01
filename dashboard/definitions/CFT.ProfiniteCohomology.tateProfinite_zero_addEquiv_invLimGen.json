@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfinite_zero_addEquiv_invLimGen",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: an iso composite (`mapIso eqToIso ≪≫ conePointUniqueUpToIso`) turned into an `AddEquiv`)",
+   "outcome": "works: the definition no longer appears in any `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams3.json CFT.ProfiniteCohomology.TateProfiniteZeroInvLim: the definition left the load-bearing set of tateProfiniteπ_layerZeroIsoGen_hom_apply; lake build of the module and its dependents green"
+  }
+ ],
+ "reason": "transparent wrapper: an iso composite (`mapIso eqToIso ≪≫ conePointUniqueUpToIso`) turned into an `AddEquiv`",
+ "task": "port-profinitecohomology-l06-2",
+ "date": "2026-10-01"
+}

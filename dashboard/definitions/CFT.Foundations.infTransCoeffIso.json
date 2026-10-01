@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.Foundations.infTransCoeffIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "repoint the consumer (tateProfiniteTransition_self_zero / _self_negOne, its `hid` step: `ext x; rfl` / `ext x; change …`) to the existing rfl API lemma `infTransCoeffIso_hom_hom_apply_coe` via `rw`",
+   "outcome": "seam removed: the consumer passes the strict check",
+   "evidence": "before: allow-set probe (dashboard/tools/seam_allow_probe.py) with this definition among 8 allowed candidates still FAILED on the `hid` `Eq.refl`/`change` step (the step unfolds it together with Mathlib `Subtype`/`Rep` structure); after the repoint `seamcheck.py --cache none CFT.ProfiniteCohomology.Tate` reports tateProfiniteTransition_self_zero / _self_negOne OK"
+  },
+  {
+   "fix": "repoint `infTransCoeffIso_hom_naturality` (TateFunctor) to the rfl-API `infTransCoeffIso_hom_hom_apply_coe` via `simp only`",
+   "outcome": "fails: after `ext x` the element is typed through `(Rep.resFunctor e.symm).obj …` behind the `Rep.of` carrier of `quotientToInvariants`; `simp only` reports the lemma unused and leaves the goal unchanged",
+   "evidence": ".lake/scratch/T.lean (lake env lean): 'This simp argument is unused: infTransCoeffIso_hom_hom_apply_res'"
+  },
+  {
+   "fix": "@[implicit_reducible] on `infTransCoeffIso` (together with `infTransCoeffLinearEquiv`) in CFT/Foundations/ChangeOfGroup.lean; rebuild dependents; delete the markers on TateFunctor.infTransCoeffIso_hom_naturality, TateProfiniteZeroInvLim.layerZeroGen_compat_apply and .tateProfiniteTransition_zero_eq_coeffMapGen",
+   "outcome": "works: all three elaborate without the marker, full `lake build` green; seamcheck no longer names the definition anywhere (infTransCoeffIso_hom_naturality now needs only Mathlib's Rep.quotientToInvariantsFunctor / Representation.Equiv.mk / LinearMap.codRestrict, hidden and upstream-only)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/seams_new.json CFT.ProfiniteCohomology.TateFunctor CFT.ProfiniteCohomology.TateProfiniteZeroInvLim CFT.ProfiniteCohomology.TateCohomologyZeroNat -> summary hidden_needs_ours = 0; no theorem of the three modules has a CFT constant in `needs_ours`"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.mkIso (Representation.Equiv.mk (infTransCoeffLinearEquiv A H F h) _)` — a bundled iso of a known linear equiv whose only non-data field is the equivariance proof; unfolding it at implicit transparency exposes Mathlib's `Rep.mkIso`, which stays opaque. Tagged `@[implicit_reducible]` together with `infTransCoeffLinearEquiv`. Consumers also have the rfl lemma `infTransCoeffIso_hom_hom_apply_coe`, which Tate::tateProfiniteTransition_self_{zero,negOne} use.",
+ "task": "port-profinitecohomology-l05-2-1, port-profinitecohomology-l06-2",
+ "date": "2026-10-02"
+}

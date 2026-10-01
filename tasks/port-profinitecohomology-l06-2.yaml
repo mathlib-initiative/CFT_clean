@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l06-2
 title: "Port 6 ProfiniteCohomology module(s), import level 6, slab 4: LayerIso, RestrictionColimit, TateFunctor, TateProfiniteGrpTransport, TateProfiniteZeroInvLim, TopologyFiniteLayers"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l04-1, port-profinitecohomology-l01-7, port-profinitecohomology-l05-1, port-profinitecohomology-l05-2]
 summary: "Port 6 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 4; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,66 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 6).
+  2026-10-01 (port-profinitecohomology-l06-2, session 1): all six modules ported, green, GATE PASS.
+  Retired names: `fixedRep` -> `Rep.quotientToInvariants`; and
+  `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient` (also the qualified
+  `Foundations.infTransEquiv` spelling); `map_hom_congr ?_ _ _ ?_ n` -> `groupCohomology.map_congr ?_ ?_ n`.
+  Tagged `@[implicit_reducible]` (verdict files under dashboard/definitions/): fixedRepMap,
+  tateProfiniteDiagramNatTrans, finiteLayerSystemNatTrans (TateFunctor); layerHom (LayerIso);
+  tateProfiniteFiniteDiagramOfFinite, tateProfiniteProfiniteGrpOfFinite (TopologyFiniteLayers);
+  invariantsOfInvariantsAddHom/AddEquiv, genTransCoeff, tateProfiniteLayerZeroQuotEquivGen,
+  invLimSectionFun(Gen), invLimCone(Gen), tateProfinite_zero_addEquiv_invLim(Gen)
+  (TateProfiniteZeroInvLim); reindexedResSystem, layerResNatTrans (RestrictionLimit, landed);
+  finiteLayerCoconeDiscrete (FiniteLayerCocone, landed) — the last three removed the port-source
+  marker of RestrictionColimit.isColimitMap_layerResNatTrans_eq_res.
+  api-lemma: tateProfiniteMap (unfolding lemmas via `tateProfiniteMap.eq_1`), deflation
+  (`hunfold := rfl` ladders -> `rw [tateProfiniteTransition_eq, deflation_apply_zero]`).
+  Review round 2 (2026-10-02): tagged `@[implicit_reducible]` CFT.Foundations.infTransCoeffIso
+  (a `Rep.mkIso` of a known linear equiv), CFT.Foundations.infTransCoeffLinearEquiv (identity on
+  vectors, subtype repackaging) and CFT.ProfiniteCohomology.compatibleInvariantsMap (a
+  `codRestrict` of a composite of known maps); verdicts `tagged` (the earlier `deferred` records
+  were wrong: no fix had been verified). With those tags the markers came off
+  TateFunctor::{infTransCoeffIso_hom_naturality, tateProfiniteMap_comp_π} and
+  TateProfiniteZeroInvLim::{layerZeroGen_compat_apply, tateProfiniteTransition_zero_eq_coeffMapGen,
+  tateProfiniteπ_layerZeroIso_hom_apply (two now-redundant `rfl`s removed),
+  tateProfiniteπ_layerZeroIsoGen_hom_apply}; all six are now hidden upstream-only seams (Mathlib
+  `Rep.quotientToInvariantsFunctor`, `eqToHom`, `LinearMap.codRestrict`, …), which need nothing.
+  The only declared seam left in the six modules is the port-source `.types` marker on
+  TateProfiniteZeroInvLim::tateProfiniteTransition_zero_eq_quotientMap (verified load-bearing:
+  `rw [Iso.trans_inv]` fails without it), annotated `cause: upstream` under the corrected key
+  `…::backward.isDefEq.respectTransparency.types=false::…` (Module ℤ quotient diamond; capture
+  partial, the default re-check times out). The `hunfold` ladders are now a direct
+  `rw [tateProfiniteTransition_eq, deflation_apply_zero, deflationTateZero_eq, …]`.
+  Filed port-profinitecohomology-l06-2-1 (dedupe tateProfiniteTransportGrp / …OfFinite).
+  Statement-level edits: `omit [..] in` for unused section instances (removes unused hypotheses);
+  `normFiltrationQuotientMap` gets `omit A in variable (A : Rep.{u} ℤ G) in` because its
+  elaborated carrier universe was `max u_1 u_2` (checkUnivs warning) — same generality, one
+  universe parameter instead of two. Rule 6: tateProfinite_addEquiv_profiniteGrpOfFinite
+  (81 lines) is now `⟨(tateProfiniteTransportGrpOfFinite …).addEquiv⟩` (moved after the datum);
+  comments on tateProfiniteTransportGrpOfFinite, tateProfiniteDiagramNatTrans.naturality,
+  tateProfiniteTransition_zero_eq_quotientMap.
+  Revision (gate 5): port/cft had meanwhile landed `attribute [implicit_reducible] compatibleInvariantsMap`
+  (port-profinitecohomology-l01-6-1-1-1); with this worktree's header `@[implicit_reducible]` the trial merge
+  failed ("failed to set `[implicit_reducible]` ... already `[implicit_reducible]`"). Merged port/cft, dropped the
+  header tag, kept the attribute line; verdict file notes the change. Full build green, gate PASS.
+  Lessons:
+  - next time you tag a definition in an already-landed module, `git merge port/cft` and
+    `git grep -n 'implicit_reducible.*<name>' port/cft -- CFT` before reporting: a concurrent task tagging
+    the same wrapper makes the double tag a hard build error at the trial merge, not a textual conflict.
+  - next time, run the `omit` insertion to a fixed point from a fresh build log each round: dropping
+    an unused instance from one lemma exposed 4 more rounds of unusedSectionVars warnings
+    (TechDebt.md Part I unusedSectionVars row already says iterate; the trap here was a docstring
+    whose last line is `-- blueprint … -/`, so a line-based "walk up past `--` comments" script put
+    `omit` inside the docstring — detect `-/` before treating a line as a comment).
+  - next time a `def` elaborates with `max u_1 u_2` universes (checkUnivs), pin it with
+    `omit A in variable (A : Rep.{u} ℤ G) in` above the def rather than retyping the section
+    variable: pinning the section variable broke every later declaration that needs `Rep.{0}`.
+  - next time a proof unfolds a `dite` def through `simp only [f, hi]`, use `rw [f.eq_1]` first:
+    `simp only [f]` delta-unfolds and the seam checker charges `f` (tateProfiniteMap_of_nonpos).
+  - next time an rfl-API lemma does not fire on a `Rep.res` carrier (`((Rep.resFunctor φ).obj X).V`
+    after `ext x`), tag the upstream wrapper instead of rewriting consumers, and do not record
+    `deferred` because "the rebuild is expensive": the Foundations tag rebuilt the chain in ~70 s
+    (`lake build <consumer>`). `seamcheck --assume <defs>` is a cheap what-if, but it reports
+    `needs` from the untagged default run — confirm with a real tag + marker deletion.
+  - next time you tag a wrapper, delete every marker in the consumer modules and rebuild, not only
+    the ones that named it: here three upstream-only markers turned out removable as well.

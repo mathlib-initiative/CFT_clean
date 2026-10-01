@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corCosetEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `corCosetEquiv_symm_mk : (corCosetEquiv H U hUH).symm (Quotient.mk _ (mk g)) = Quotient.mk _ g := rfl` next to `corCosetEquiv_mk`; the `show … from rfl` in corCochainMap_comp_inflation_interLayer (which unfolded the `invFun`) repointed to it",
+   "outcome": "seam removed: corCochainMap_comp_inflation_interLayer's `needs_ours` went from [corCosetEquiv] to []",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.CorestrictionLimit CFT.ProfiniteCohomology.HSideLimit (before/after the tag); `lake build` of the module green"
+  }
+ ],
+ "reason": "Not a wrapper (an `Equiv` built from `Quotient.map` / `Quotient.liftOn` with well-definedness proofs), so not tagged; consumers use `corCosetEquiv_mk` / `corCosetEquiv_symm_mk`.",
+ "task": "port-profinitecohomology-l06-1",
+ "date": "2026-10-03"
+}

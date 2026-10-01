@@ -205,7 +205,7 @@ lemma mem_invariants_quotOfQuot_of_mem_invariants_F
 /-- The coefficient linear identification `(Aᴴ)^{F/H} ≃ₗ A^F`, given on
 underlying vectors of `A` by the identity. -/
 -- blueprint.tex foundations:inf (Def. 1.15) — coefficient linear identification
-@[simps]
+@[simps, implicit_reducible]
 noncomputable def infTransCoeffLinearEquiv :
     (Representation.invariants
         ((A.quotientToInvariants H).ρ.comp (quotOfQuot H F).subtype)) ≃ₗ[k]
@@ -237,6 +237,7 @@ Mathlib #43227 removes the `simp` attribute. (2) Every lemma match has to reconc
 same carrier spelled at the `Representation` level: a ~42 000-character comparison, repeated for
 each instance field — which no lemma-level change can avoid. -/
 -- blueprint.tex foundations:inf (Def. 1.15) — coefficient Rep iso
+@[implicit_reducible]
 noncomputable def infTransCoeffIso :
     Rep.res (QuotientGroup.quotientQuotientEquivQuotient H F h).symm.toMonoidHom
         ((A.quotientToInvariants H).quotientToInvariants (quotOfQuot H F)) ≅

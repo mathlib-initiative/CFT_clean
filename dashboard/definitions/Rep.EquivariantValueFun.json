@@ -11,6 +11,11 @@
    "fix": "`@[implicit_reducible]` (considered, not applied)",
    "outcome": "Not a transparent wrapper: a `Submodule` structure with its own carrier and closure proofs; the API-lemma route removes every measured seam.",
    "evidence": "CFT/Foundations/TateNegModel.lean:75-80"
+  },
+  {
+   "fix": "port-slab-06-finalize: `iCycles_tateNegTwoHomCycle_hom_mixedNegIso_inv_single` (CFT/Cup/TateNegTwoFirstFactor.lean, NOT-CAPTURED row, landed after this verdict) still applied the membership proof as a function (`rw [hpp, ← x.2 (w 0) ![1, (w 0)⁻¹ * w 1]]`); repointed to `Rep.EquivariantValueFun.apply_smul x (w 0) …`",
+   "outcome": "WORKS: the module compiles with `Rep.EquivariantValueFun`, `CFT.Cup.tateComplexIsoLinearYoneda`, `CFT.Foundations.negTwoCyclesIsoCycles₁` all `local irreducible` after the imports; before the fix it failed there ('Function expected at x.property').",
+   "evidence": "lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/irr/TN2.lean (exit 1 before, exit 0 after); lake build CFT.Cup.TateNegTwoFirstFactor green; seamcheck .lake/slab-06-seams-fix.json"
   }
  ],
  "reason": "Consumers read equivariance through `mem_equivariantValueFun` / `EquivariantValueFun.apply_smul` instead of unfolding the carrier. Two uncaptured rows still list it in an unminimised superset (TateNegModel::IsCompleteResolutionCocycle.one_value_relation, TateConnectingReprNegGeneral::negDegSeamPullback_zero_mem_kerN: `fin_cases`/decide machinery dominates the superset); both are unchanged theorems.",

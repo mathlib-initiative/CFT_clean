@@ -6,6 +6,11 @@
    "fix": "new API lemmas `homCochainMap_f_hom_apply` (rfl, on the `homCochainComplex` carrier) and `homCochainMap_eq_homComplexFunctor_map` (identifies it with the tagged functor `homComplexFunctor`); `exists_tateδ_cochain_repr` starts with `simp only [homCochainMap_eq_homComplexFunctor_map]`",
    "outcome": "`exists_tateδ_cochain_repr` (hidden ours on homCochainMap) and `homCochainShortComplex_shortExact` (declared) no longer name it; the only remaining mentions are in the unminimised partial sets of the NOT-CAPTURED `tateδ_cup_left/right_descent`",
    "evidence": "seamcheck .lake/seams_small.json (before) vs .lake/seams_small2.json (after), CFT.Cup.TateConnectingCochain"
+  },
+  {
+   "fix": "port-slab-06-finalize: the two NOT-CAPTURED consumers `tateδ_cup_left_descent` / `tateδ_cup_right_descent` (CFT/Cup/TateConnectingCochain.lean) passed `hg`/`hf : ((homCochainMap S.g).f p).hom a = …` where `a ≫ S.g = …` was expected; added `rw [homCochainMap_f_hom_apply] at hg hf` after the `simp only … at hg hf` in both",
+   "outcome": "WORKS: the module compiles with `attribute [local irreducible] CFT.Cup.homCochainMap` (placed after `homCochainMap_eq_homComplexFunctor_map`) plus `linearYonedaCupHomology`, `cyclesCup`, `cochainCupBilin`, `cochainCupMap` irreducible after the imports; before the fix that compile failed at both `refine ⟨…, hg, …⟩` sites (Application type mismatch). The earlier outcome's 'only in unminimised partial sets' was a real seam (TechDebt §F34's case).",
+   "evidence": "lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/irr/TCC.lean (exit 1 before, exit 0 after); lake build CFT.Cup.TateConnectingCochain green; seamcheck .lake/slab-06-seams-fix.json (rows still captured:false, raw trace only)"
   }
  ],
  "reason": "A `HomologicalComplex.Hom` structure (`f`/`comm'`), the local twin of `homCochainComplexMap` (same verdict, port-cup-l08-1) — not a wrapper; the equation with `homComplexFunctor.map` is its interface.",

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.IsCompleteResolutionCoboundary",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `isCompleteResolutionCoboundary_iff` (CFT/Foundations/TateNegModel.lean, next to the definition; proof `rw [IsCompleteResolutionCoboundary]`) stating the existential body; repointed the three consumers that destructured or built the existential by unfolding: `reduce_eq_d_of_isCompleteResolutionCoboundary`, `reduceCycle_π_eq_zero_iff` and `IsCompleteResolutionCoboundary.map` (`obtain ⟨b, hb⟩ := (isCompleteResolutionCoboundary_iff …).1 h`, `refine (isCompleteResolutionCoboundary_iff …).2 ⟨b, ?_⟩`)",
+   "outcome": "WORKS: before, 3 captured hidden rows named it (.lake/seams3.json: `reduce_eq_d_of_isCompleteResolutionCoboundary`, `reduceCycle_π_eq_zero_iff`, `IsCompleteResolutionCoboundary.map`); after, none names it: `reduceCycle_π_eq_zero_iff` and `.map` pass the strict check, `reduce_eq_d_of_isCompleteResolutionCoboundary` needs only `ComplexShape.down` (Mathlib convention, `ComplexShape.next_eq' _ rfl`).",
+   "evidence": "before: .lake/seams3.json; after: .lake/seams4.json (`python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --upstream superset --cache none --out .lake/seams4.json CFT.Foundations.TateNegModel` after `lake build CFT.Foundations.TateNegModel` green); full `lake build` and `bash scripts/port-gate.sh` green with the change."
+  }
+ ],
+ "reason": "A predicate with content (an existential over a degree `-(n+2)` witness), not a wrapper, so not tagged; consumers use `isCompleteResolutionCoboundary_iff`, `reduce_eq_d_of_isCompleteResolutionCoboundary` and `reduceCycle_π_eq_zero_iff`.",
+ "task": "port-cup-l22-1-1-1",
+ "date": "2026-10-02"
+}

@@ -1060,6 +1060,17 @@ def IsCompleteResolutionCoboundary (A : Rep k G) (n : ℕ)
         (dualStandardComplexValueEquiv A (n + 1)).symm b
       = (dualStandardComplexValueEquiv A n).symm x
 
+/-- **Unfolding lemma for `IsCompleteResolutionCoboundary`.**  Consumers destructure and
+build witnesses through this instead of unfolding the predicate. -/
+theorem isCompleteResolutionCoboundary_iff (A : Rep k G) (n : ℕ)
+    (x : Rep.EquivariantValueFun A (Fin (n + 1) → G)) :
+    IsCompleteResolutionCoboundary A n x ↔
+      ∃ b : Rep.EquivariantValueFun A (Fin (n + 2) → G),
+        (dualStandardComplex k G).d n (n + 1) ≫
+            (dualStandardComplexValueEquiv A (n + 1)).symm b
+          = (dualStandardComplexValueEquiv A n).symm x := by
+  rw [IsCompleteResolutionCoboundary]
+
 /-- **A complete-resolution coboundary reduces to an inhomogeneous boundary**
 (blueprint.tex `foundations:tate-def`, Def. 1.11).  If `x` is a
 complete-resolution coboundary, witnessed by a degree `-(n+2)` value function `b`,
@@ -1072,7 +1083,7 @@ lemma reduce_eq_d_of_isCompleteResolutionCoboundary (A : Rep k G) (n : ℕ)
     (h : IsCompleteResolutionCoboundary A n x) :
     ∃ w : (Fin (n + 1) → G) →₀ A,
       (inhomogeneousChains A).d (n + 1) n w = reduce A n x := by
-  obtain ⟨b, hb⟩ := h
+  obtain ⟨b, hb⟩ := (isCompleteResolutionCoboundary_iff A n x).1 h
   refine ⟨reduce A (n + 1) b, ?_⟩
   have hnext : (ComplexShape.down ℕ).next (n + 1) = n :=
     ComplexShape.next_eq' (ComplexShape.down ℕ) rfl
@@ -1188,7 +1199,7 @@ lemma reduceCycle_π_eq_zero_iff (A : Rep k G) (n : ℕ)
   · rintro ⟨w, hw⟩
     -- Surjectivity of `reduce A (n+1)` writes `w = reduce A (n+1) b`.
     obtain ⟨b, rfl⟩ := reduce_surjective A (n + 1) w
-    refine ⟨b, ?_⟩
+    refine (isCompleteResolutionCoboundary_iff A n x).2 ⟨b, ?_⟩
     have hnext : (ComplexShape.down ℕ).next (n + 1) = n :=
       ComplexShape.next_eq' (ComplexShape.down ℕ) rfl
     have hcm := reduce_chainMap A (n + 1) b
@@ -1248,8 +1259,8 @@ theorem IsCompleteResolutionCoboundary.map {A B : Rep k G} {n : ℕ}
     {x : Rep.EquivariantValueFun A (Fin (n + 1) → G)} (φ : A ⟶ B)
     (hx : IsCompleteResolutionCoboundary A n x) :
     IsCompleteResolutionCoboundary B n (Rep.mapValueFun φ x) := by
-  obtain ⟨b, hb⟩ := hx
-  refine ⟨Rep.mapValueFun φ b, ?_⟩
+  obtain ⟨b, hb⟩ := (isCompleteResolutionCoboundary_iff A n x).1 hx
+  refine (isCompleteResolutionCoboundary_iff B n _).2 ⟨Rep.mapValueFun φ b, ?_⟩
   rw [dualStandardComplexValueEquiv_symm_mapValueFun,
     dualStandardComplexValueEquiv_symm_mapValueFun, ← Category.assoc, hb]
 

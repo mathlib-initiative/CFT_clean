@@ -81,11 +81,13 @@ notes: |
     `dualDiffShiftLift_isCocycle` (hkey over `shiftDown A`, which is implicit_reducible, instead of a `change`
     to `kernel (normHom A)`), `negDegSeamPullback_isCocycle` (closing `rfl` → `rw [negDegSeamDiff]`). Result
     (.lake/seams3.json): `.map` passes strictly, the other two need only `Function.Injective` (Mathlib).
-  - Not done here, pre-existing baseline rows seen in the same run (no verdict yet): IsCompleteResolutionCoboundary
-    (3 captured rows: `reduce_eq_d_of_isCompleteResolutionCoboundary`, `reduceCycle_π_eq_zero_iff`,
-    `IsCompleteResolutionCoboundary.map`), dualityCoinvMap, normEquivariantLift, completeNegValueEquiv,
-    negDegSeamLift, negDegSeamDiffCanon. Same idiom (an `_iff`/equation-lemma rewrite) very likely cures the
-    Coboundary and DiffCanon ones.
+  - IsCompleteResolutionCoboundary also turned `api-lemma` (round 1): editing `IsCompleteResolutionCocycle.map`
+    made the gate charge the unchanged `IsCompleteResolutionCoboundary.map` (same short name `map`, see Lessons).
+    New `isCompleteResolutionCoboundary_iff`; its 3 captured rows (`reduce_eq_d_of_…`, `reduceCycle_π_eq_zero_iff`,
+    `.map`) are cured (.lake/seams4.json).
+  - Not done here, pre-existing baseline rows seen in the same runs (no verdict yet): dualityCoinvMap,
+    normEquivariantLift, completeNegValueEquiv (TateNegModel), negDegSeamLift, negDegSeamDiffCanon
+    (TateConnectingReprNegGeneral). The same equation-lemma rewrite very likely cures the DiffCanon one.
   - Draft result (.lake/seams2.json): hidden_needs_ours 87 -> 65, captured hidden-ours rows 55 -> 35,
     failing theorems 176 -> 171; none of the 18 is in any captured row any more. What remains for the parent
     is TateExplicit-local definitions (negDegSeamNaiveLift, tateNegOneCupCochain, indRightTranslate, …) and
@@ -102,6 +104,9 @@ notes: |
   - Next time, measure a definition in its defining module (seamcheck that module), not only in the consumer
     that brought you there: a `difficult` verdict is global, and the draft-only measurement missed 3 captured
     rows that a 3-line `_iff` lemma cured.
+  - Watch for: the gate's inherited-theorem test keys on the short name, and every declaration sharing it must be
+    unchanged. Editing `Foo.map` makes the unchanged `Bar.map`'s inherited seam yours: check the file for
+    same-short-name siblings before touching one.
   - Watch for: on this machine a full `lake build` after tagging deep Foundations definitions took ~10 min
     (4490 jobs), cheap enough to verify tags directly instead of reasoning about dependents.
 

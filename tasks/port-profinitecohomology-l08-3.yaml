@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l08-3
 title: "Port 2 ProfiniteCohomology module(s), import level 8, slab 5: TateSeamNormLift, TruncHomRelabel"
-status: open
+status: complete
 priority: default
 depends_on: [port-duality-l01-1, port-duality-l07-1, port-profinitecohomology-l02-3, port-profinitecohomology-l07-3]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 8).
+
+  2026-10-01 (worker): both modules ported, green, GATE PASS.
+  * TateSeamNormLift: `fixedRep` -> `Rep.quotientToInvariants` (map). `p`-valuation step extracted
+    as `pow_dvd_of_pow_add_factorization_dvd_mul` (new, pure ℕ); `omit [TotallyDisconnectedSpace G]`
+    on `seam_deep_norm_lift` (unusedSectionVars; sigdiff cannot see it — disclosed). 0 ours seams.
+  * TruncHomRelabel: `fixedRep` -> `Rep.quotientToInvariants`, `infTransEquiv` ->
+    `QuotientGroup.quotientQuotientEquivQuotient` (map). File-level `attribute [local instance]
+    Fintype.ofFinite` -> module-named private local instance (statements of `negD`/`truncHomD` need
+    `Fintype`). Tagged `@[implicit_reducible]` (attribute commands after the defs): relabelFun,
+    relabelHomLin, relabelHomMor, infTransShifted (verdicts in dashboard/definitions/). New API
+    lemmas: `infTransShifted_f_apply` (`:= rfl`, carries the only `maxRecDepth 8000`),
+    `deflCoeffThird_hom_apply`. `infTransShifted_f_eq` lost both its `set_option`s.
+    seamcheck cannot capture `infTransShifted_f_eq` (max recursion at .implicit AND .default in the
+    checker) — the gate skips uncaptured rows; its `needs` list is noise, not evidence.
+
+  Lessons:
+  - Next time a proof carries `maxRecDepth` for a `have hL : X.f m x = … := rfl`, move the `rfl`
+    into a standalone `_f_apply` API lemma and `rw` with it: an `exact lemma` inside the proof still
+    blows the depth, because the goal is stated through `set`/`let _ : Module ℤ _ := _.hV2` locals.
+  - Next time, check `default` / `captured` in `.lake/seams.json` before spending budget on a
+    `needs_ours` entry: a `DEFAULT-FAIL`/uncaptured row lists everything unfolded before the
+    checker gave up (here `deflCoeffThird` and four other defs whose tags turned out unnecessary).
+  - Next time, `rw [ModuleCat.comp_apply]` / `ConcreteCategory.comp_apply` fail on `.f m` of a
+    chain map between `shiftedInhomogeneousChains` over `Rep ℤ` (target not type-correct at
+    `.implicit`); an `rfl` API lemma is the working route.
+  - `backward.isDefEq.respectTransparency.types false` inherited from the bump was dead here:
+    try deleting per-declaration options before annotating them (one 6 s targeted build).

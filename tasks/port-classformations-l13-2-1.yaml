@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l13-2-1
 title: "Extract one generic continuity lemma for the Tate differentials of a compact coefficient (four copies: Duality.FiniteLayerCompact, ClassFormations.{FlexibilityLayerCompact,WholeLayerCompact,NormImageHomologyCompact})"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Rule-7 follow-up of port-classformations-l13-2: the long proofs `*TermTopology_continuous_chain_d` / `_cochain_d` / `_tateNorm` are four copies of one argument; extract the generic lemma and make the four modules instances of it."
@@ -39,3 +39,32 @@ description: |
   4. Full `lake build`, `bash scripts/port-gate.sh`.
 notes: |
   Filed by port-classformations-l13-2 (2026-10-06). Not a sorry follow-up: nothing is deferred, every copy is proved.
+
+  Done (2026-10-07). New staging module `CFT/ForMathlib/RepresentationTheory/Homological/TateCohomology/Topology.lean`
+  (namespace `tateComplex`, Mathlib-shaped: `{R Q : Type u} [CommRing R] [Group Q] [Fintype Q] (M : Rep R Q)
+  (τ : TopologicalSpace M)`): `termTopology` (the same `(m : ℕ)` / `.negSucc m` case split as the four local
+  definitions — the four bodies were identical up to the coefficient and its topology), `termTopology_compactSpace`,
+  `_t2Space`, `_isTopologicalAddGroup`, `neg_one_pow_smul_eq_zsmul`, `termTopology_continuous_cochain_d`,
+  `_chain_d`, `_tateNorm`, `_d` (hypotheses `IsTopologicalAddGroup` + `∀ g, Continuous (M.ρ g)`).
+  - The four local term topologies (`CFT.Duality.termTopology`, `flexTermTopology`, `wholeTermTopology`,
+    `normImageTermTopology`) are now *defined* as `tateComplex.termTopology` of their coefficient (signatures
+    unchanged), and their compactSpace / t2Space / isTopologicalAddGroup / continuous_{cochain_d,chain_d,tateNorm,d}
+    lemmas and the private `*_neg_one_pow_smul_eq_zsmul` bridges are one-line instances (private bridges kept, not
+    deleted: the gate counts a removed private helper as a removed signature unless it moved publicly under the
+    same name).
+  - The three `.types false` markers on `*_continuous_chain_d` and their annotations are gone (the generic proof
+    builds without the option; the instances are seam-free), as are the `upstream::` annotations of
+    `flexTermTopology_continuous_tateNorm` / `wholeTermTopology_continuous_tateNorm`. Two `upstream::` annotations
+    on the generic module replace them (hidden, Mathlib-only: `Finsupp.addEquivFunOnFinite`).
+
+  Lessons:
+  - Next time a local `def` that used a section `[Finite X]` only in its *body* is rewritten as an instance of a
+    generic `[Fintype X]` definition, watch for the def silently losing that binder: the header's `tateComplex`
+    found `Finite (G ⧸ U)` through the topology of `G`, the old body through the variable. The unused-section-vars
+    warnings then cascade through every theorem of the section. Fix: name the variable (`[hQ : Finite …]`) and pin
+    the instance in the body (`@tateComplex.termTopology _ _ _ _ (@instFintypeOf… _ hQ) _ τ`); `#check
+    @termTopology` with `pp.explicit` shows the arity.
+  - Next time a proof is copied across modules with only the coefficient changing, extract it over a bare
+    `(M : Rep R Q) (τ : TopologicalSpace M)` in `CFT/ForMathlib/`: the generic version needed none of the
+    copies' `.types false` markers, and making the local defs *equal* to the generic def (not merely defeq by a
+    second `match`) keeps the one-line instances seam-free at `.implicit`.

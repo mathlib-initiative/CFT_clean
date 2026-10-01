@@ -24,8 +24,10 @@ degree-`0` case — where `tateCohomologyZeroIso` presents `Θ⁰(G/U, A^U)` as
 to reach `A^G / N` — the degree-`(-1)` modified-homology presentation
 `modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U)` already lands in
 `{}_{N_{G/U}}(A^U) / I_{G/U}A^U = layerTateNegOne A U` *definitionally*: the norm
-kernel `ProfiniteCohomology.normKer (Rep.quotientToInvariants A U)` is `LinearMap.ker (layerNorm A U)`
-`= normKer A U` and the augmentation `Coinvariants.ker (Rep.quotientToInvariants A U).ρ = augSub A U`.
+kernel `ProfiniteCohomology.normKer (Rep.quotientToInvariants A U)` is
+`LinearMap.ker (layerNorm A U)`
+`= normKer A U` and the augmentation
+`Coinvariants.ker (Rep.quotientToInvariants A U).ρ = augSub A U`.
 So the identification is just (the inverse of) the modified-homology presentation.
 
 ## Nodes
@@ -97,7 +99,8 @@ theorem profiniteLayerTateNegOneIso_hom (U : OpenNormalSubgroup G) :
 
 omit [TotallyDisconnectedSpace G] in
 -- BUMP (A.1, translation 5): `simp only [Category.assoc]` no longer reassociates across the
--- `Rep.quotientToInvariants (Rep.quotientToInvariants A V) P` vs `res e (… .quotientToInvariants P)` object seam baked into
+-- `Rep.quotientToInvariants (Rep.quotientToInvariants A V) P` vs
+-- `res e (… .quotientToInvariants P)` object seam baked into
 -- `tateProfiniteTransition`, so `Iso.hom_inv_id_assoc` finds no `hom ≫ inv ≫ _`.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Transition-map compatibility** (general `k`) for `cf:flexibility`: under
@@ -121,7 +124,8 @@ theorem profiniteLayerTateNegOneIso_naturality {V U : OpenNormalSubgroup G}
         ≫ (profiniteLayerTateNegOneIso A U).hom
       = ModuleCat.ofHom (tateNegOneTransition (A := A) h) := by
   set P := Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G) with hP
-  set e := (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm with he
+  set e := (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
+      with he
   set φ := Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU with hφ
   have hunfold : tateProfiniteTransition A hVU (-1 : ℤ) (by norm_num : (-1 : ℤ) ≤ 0)
       = deflationTateNegOne (Rep.quotientToInvariants A (V : Subgroup G)) P
@@ -139,7 +143,8 @@ theorem profiniteLayerTateNegOneIso_naturality {V U : OpenNormalSubgroup G}
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
   -- The two coefficient norm-kernel maps compose to the norm-kernel transition
   -- `normKerTransition h` on underlying vectors of `A`.
-  have hcoef : compatibleNormKerMap e φ (coeffNormNormKer (Rep.quotientToInvariants A (V : Subgroup G)) P x)
+  have hcoef : compatibleNormKerMap e φ (coeffNormNormKer
+      (Rep.quotientToInvariants A (V : Subgroup G)) P x)
       = normKerTransition (A := A) h x := by
     apply Subtype.ext
     rw [compatibleNormKerMap_coe, normKerTransition_coe]

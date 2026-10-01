@@ -54,7 +54,8 @@ namespace CFT.ClassFormations
 /-- `Fintype` from `Finite`, module-local: Mathlib's Tate API binds `[Fintype _]`, while this
 module binds `[Finite _]` (`port-source`'s signatures; replaces its file-level
 `attribute [local instance] Fintype.ofFinite`, PORT_STANDARD.md rule 1). -/
-private noncomputable local instance instFintypeOfFiniteTateLESBoundaryZeroSnakeDeflationKerMap (α : Type*)
+private noncomputable local instance instFintypeOfFiniteTateLESBoundaryZeroSnakeDeflationKerMap
+    (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
@@ -184,7 +185,8 @@ end ModHomIsoHelper
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] {A : Rep k G}
   {V U : OpenNormalSubgroup G} (h : V ≤ U)
-  (SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup)) (SU : Submodule k (Rep.quotientToInvariants A U.toSubgroup))
+  (SV : Submodule k (Rep.quotientToInvariants A V.toSubgroup))
+      (SU : Submodule k (Rep.quotientToInvariants A U.toSubgroup))
   (hV : ∀ g, SV ≤ SV.comap ((Rep.quotientToInvariants A V.toSubgroup).ρ g))
   (hU : ∀ g, SU ≤ SU.comap ((Rep.quotientToInvariants A U.toSubgroup).ρ g))
   (hcompat : SV.map (layerNormTransition (A := A) h) ≤ SU)
@@ -315,7 +317,8 @@ theorem restrictedDeflationTateNegOne_kernelNormMap :
     rw [hw, ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
   rw [← hw, hconjEl c,
-    modHomIso_tateIsoKerNorm_mk (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)
+    modHomIso_tateIsoKerNorm_mk (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU
+        hU)
       (restrictedCoeffNormKer h SV SU hV hU hcompat c)]
   conv_rhs => rw [hy, modHomIso_tateIsoKerNorm_mk
     (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV) c]
@@ -324,7 +327,8 @@ theorem restrictedDeflationTateNegOne_kernelNormMap :
   change Representation.Coinvariants.mk
       (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU).ρ
       ((restrictedCoeffNormKer h SV SU hV hU hcompat c :
-          ProfiniteCohomology.normKer (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU))
+          ProfiniteCohomology.normKer (Rep.subrepresentation
+              (Rep.quotientToInvariants A U.toSubgroup) SU hU))
         : (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU).V)
     = restrictedNormTransitionCoinv h SV SU hV hU hcompat
         (Representation.Coinvariants.mk

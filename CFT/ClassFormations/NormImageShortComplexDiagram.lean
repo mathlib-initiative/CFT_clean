@@ -79,6 +79,7 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 the chain-map compatibility `Hom_f_comp_toCycles` for the tower transition
 `chainsMap (𝟙) (layerNormImageTowerIncl …)`. -/
 -- blueprint.tex cf:universal-norms-lc (differential C_{n+1} → Z_n)
+@[implicit_reducible]
 noncomputable def normImageToCyclesTrans (U : OpenNormalSubgroup G) (n : ℕ) :
     chainsTermDiagram (A := A) U (n + 1) ⟶ cyclesDiagram (A := A) U n where
   app V := (groupHomology.inhomogeneousChains (layerNormImageRep (A := A) V.2)).toCycles (n + 1) n
@@ -103,6 +104,7 @@ is `groupHomology.π (N_{U/V} A^V) n = (inhomogeneousChains …).homologyπ n :
 Zₙ ↠ Hₙ`; naturality is `groupHomology.π_map` (`homologyπ` vs `cyclesMap`
 compatibility). -/
 -- blueprint.tex cf:universal-norms-lc (homology projection Z_n ↠ H_n)
+@[implicit_reducible]
 noncomputable def normImageHomologyπTrans (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     cyclesDiagram (A := A) U n ⟶ normImageHomologyDiagram (A := A) U n where
   app V := groupHomology.π (layerNormImageRep (A := A) V.2) n
@@ -160,6 +162,7 @@ noncomputable def normImageShortComplexDiagram (U : OpenNormalSubgroup G) (n : �
 `ShortComplex.mk (α.app V) (β.app V) …` with `α.app V = toCycles (n+1) n` and
 `β.app V = homologyπ n`. -/
 -- blueprint.tex cf:universal-norms-lc
+@[implicit_reducible]
 noncomputable def normImageLayerShortComplex (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n]
     (V : normImageHomIndex U) : ShortComplex (ModuleCat.{u} k) :=
   ShortComplex.mk ((normImageToCyclesTrans (A := A) U n).app V)

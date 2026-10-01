@@ -438,7 +438,6 @@ theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
       exact (wholeLayer_neg_one_pow_smul_eq_zsmul U _ (x g)).symm
     · simp only [ite_eq_right h, smul_zero]; exact continuous_const
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Continuity of the norm-seam whole-layer Tate differential** `d (-1) 0`,
 the Tate norm, mirroring `flexTermTopology_continuous_tateNorm`. -/
 -- blueprint.tex cf:level-compact (whole-layer Tate norm continuous)
@@ -646,8 +645,6 @@ theorem wholeLayerTermTopology_isClosed_boundaries :
   exact (@isCompact_range _ _ tX₁ tCyc hcompact _ hcont).isClosed
 
 -- blueprint.tex cf:level-compact (quotient topology on Zⁱ/Bⁱ)
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Quotient topology on the concrete whole-layer `Zⁱ/Bⁱ`**. `wholeLayerQuot`
 is defeq to the `Submodule` quotient `↥(wholeLayerCycles (A := A) U i) ⧸ Bⁱ`; we give it
 the quotient topology of `wholeLayerCyclesTopology`. Mirrors `flexQuotTopology`. -/
@@ -763,6 +760,7 @@ variable {A : Rep k G} (hlc : IsLevelCompact A)
 `i = -(n+1)` to the group-homology carrier `Hₙ(G/V, A^V)`, extracted from the
 presentation iso `tateNegLayerPresentation`. -/
 -- blueprint.tex cf:flexibility (general-degree presentation identification)
+@[implicit_reducible]
 noncomputable def homologyCarrierEquiv :
     (tateCohomologyFunctor (-((n : ℤ) + 1))).obj (Rep.quotientToInvariants A V.toSubgroup) ≃+
       groupHomology (Rep.quotientToInvariants A V.toSubgroup) n :=
@@ -948,6 +946,7 @@ noncomputable def wholeInfTransTateComplexIso :
 (`cf:flexibility`, whole layer).  Plain-layer analogue of
 `restrictedInfTransTateTerm`. -/
 -- blueprint.tex profinite-cohom:tate-profinite (whole-layer third-iso, deg-i term)
+@[implicit_reducible]
 noncomputable def wholeInfTransTateTerm (i : ℤ) :
     (tateComplex (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
         (quotOfQuot V.toSubgroup U.toSubgroup))).X i ⟶
@@ -1001,6 +1000,7 @@ lemma wholeInfTransTateTerm_negSucc_single (n : ℕ)
 (`cf:flexibility`, whole layer, degree `i = Int.negSucc n`).  Plain-layer
 analogue of `flexTransitionLiftComp`. -/
 -- blueprint.tex cf:flexibility (whole-layer term-level lift of the transition, i ≤ -1)
+@[implicit_reducible]
 noncomputable def wholeTransitionLiftComp (n : ℕ) :
     (tateComplex (Rep.quotientToInvariants A V.toSubgroup)).X (Int.negSucc n) ⟶
       (tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X (Int.negSucc n) :=
@@ -1021,6 +1021,7 @@ noncomputable def wholeTransitionLiftComp (n : ℕ) :
 /-- The six-factor term composite as a linear map between the degree-`Int.negSucc n`
 whole-layer Tate terms.  Plain-layer analogue of `flexTransitionLiftAux`. -/
 -- blueprint.tex cf:flexibility (whole-layer term-level lift, plain term map)
+@[implicit_reducible]
 noncomputable def wholeTransitionLiftAux (n : ℕ) :
     (wholeLayerSc (A := A) V (Int.negSucc n)).X₂ →ₗ[k]
       (wholeLayerSc (A := A) U (Int.negSucc n)).X₂ :=
@@ -1029,6 +1030,7 @@ noncomputable def wholeTransitionLiftAux (n : ℕ) :
 /-- The whole-layer term-level lift of the profinite Tate transition on the
 degree-`i` Tate terms (`i ≤ -1`).  Plain-layer analogue of `flexTransitionLift`. -/
 -- blueprint.tex cf:flexibility (whole-layer term-level lift of the transition, i ≤ -1)
+@[implicit_reducible]
 noncomputable def wholeTransitionLift (i : ℤ) (hi : i ≤ -1) :
     (wholeLayerSc (A := A) V i).X₂ →ₗ[k] (wholeLayerSc (A := A) U i).X₂ :=
   cast (show ((wholeLayerSc (A := A) V (Int.negSucc ((-i - 1).toNat))).X₂ →ₗ[k]
@@ -1148,6 +1150,7 @@ transition lift)** (`cf:flexibility`, whole layer).  `wholeTransitionLiftComp`
 with the final `wholeInfTransTateTerm` factor removed.  Plain-layer analogue of
 `flexTransitionLiftPsi`. -/
 -- blueprint.tex cf:flexibility (whole-layer modified-deflation chains composite ψ, factors 1..5)
+@[implicit_reducible]
 noncomputable def wholeTransitionLiftPsi (n : ℕ) :
     (tateComplex (Rep.quotientToInvariants A V.toSubgroup)).X (Int.negSucc n) ⟶
       (tateComplex (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
@@ -1313,11 +1316,6 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
   have : NeZero n := ⟨by rintro rfl; rw [Int.negSucc_eq] at hi2; norm_num at hi2⟩
   have hres : (ComplexShape.embeddingUpIntLE (-1)).f n = Int.negSucc n := by
     simp only [ComplexShape.embeddingUpIntLE_f]; omega
-  -- peel helper: `e.hom x = y → x = e.inv y` for a `ModuleCat` iso.
-  have peel : ∀ {W₁ W₂ : ModuleCat.{u} k} (e : W₁ ≅ W₂) (x : W₁) (y : W₂),
-      e.hom.hom x = y → x = e.inv.hom y := by
-    intro W₁ W₂ e x y hxy
-    rw [← hxy, ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
   -- Restate the goal in the raw `moduleCatHomologyIso` spelling (defeq to
   -- `wholeLayerHomologyEquiv`) so the four `mkQ` lemmas match syntactically.
   change ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).sc
@@ -1344,8 +1342,8 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
       ∈ LinearMap.ker ((groupHomology.inhomogeneousChains
           (Rep.quotientToInvariants A V.toSubgroup)).sc n).g.hom :=
     tateNegTermHom_mem_ker (Rep.quotientToInvariants A V.toSubgroup) n z
-  have h1 := peel _ _ _ (tateNegIsoHomology_hom_mkQ (Rep.quotientToInvariants A V.toSubgroup) n z
-      hz1)
+  have h1 := moduleCatIso_eq_inv_hom_of_hom_eq _ _ _
+    (tateNegIsoHomology_hom_mkQ (Rep.quotientToInvariants A V.toSubgroup) n z hz1)
   set t1 : LinearMap.ker ((groupHomology.inhomogeneousChains
       (Rep.quotientToInvariants A V.toSubgroup)).sc n).g.hom := ⟨_, hz1⟩ with ht1
   -- Factor 3 (`deflationChainsTerm`): chains cocycle (component of a chain map).
@@ -1360,8 +1358,9 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
         (deflCoeff (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)))
       n t1.val (LinearMap.mem_ker.mp t1.2)
-  have h2 := peel _ _ _ (deflationHomology_mkQ (Rep.quotientToInvariants A V.toSubgroup)
-    (quotOfQuot V.toSubgroup U.toSubgroup) n t1 hz2)
+  have h2 := moduleCatIso_eq_inv_hom_of_hom_eq _ _ _
+    (deflationHomology_mkQ (Rep.quotientToInvariants A V.toSubgroup)
+      (quotOfQuot V.toSubgroup U.toSubgroup) n t1 hz2)
   set t2 : LinearMap.ker ((groupHomology.inhomogeneousChains
       (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
         (quotOfQuot V.toSubgroup U.toSubgroup))).sc n).g.hom := ⟨_, hz2⟩ with ht2
@@ -1377,7 +1376,7 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
     tateNegTermInv_restrictionXIso_mem_cycles
       (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
           (quotOfQuot V.toSubgroup U.toSubgroup)) n t2
-  have h3 := peel _ _ _ (tateNegIsoHomology_inv_mkQ
+  have h3 := moduleCatIso_eq_inv_hom_of_hom_eq _ _ _ (tateNegIsoHomology_inv_mkQ
     (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
         (quotOfQuot V.toSubgroup U.toSubgroup)) n t2 hz3)
   set t3 : LinearMap.ker ((tateComplex (Rep.quotientToInvariants

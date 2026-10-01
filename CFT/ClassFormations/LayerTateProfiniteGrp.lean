@@ -58,6 +58,7 @@ Tate cohomology in degree `n ≤ 0`); the profinite topology itself is
 degree-uniform in `n`. -/
 -- blueprint.tex cf:universal-norms-lc (profinite structure on the Tate layers Ĥⁿ(G/U, Cᵁ),
 -- n ≤ 0)
+@[implicit_reducible]
 noncomputable def layerTateProfiniteGrpLC (C : Rep k G) (hlc : IsLevelCompact C)
     (U : OpenNormalSubgroup G) (n : ℤ) (_hn : n ≤ 0) : ProfiniteGrp.{u} :=
   letI : TopologicalSpace

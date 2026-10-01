@@ -87,6 +87,12 @@ hypothesis supplies. -/
 def NormSurjOnInvariants (M : Rep k Γ) : Prop :=
   ∀ y : M, y ∈ M.ρ.invariants → ∃ x : M, M.ρ.norm x = y
 
+/-- The defining unfolding of `NormSurjOnInvariants`: consumers rewrite or apply this
+instead of unfolding the predicate. -/
+theorem normSurjOnInvariants_iff {M : Rep k Γ} :
+    NormSurjOnInvariants M ↔ ∀ y : M, y ∈ M.ρ.invariants → ∃ x : M, M.ρ.norm x = y :=
+  Iff.rfl
+
 /-- **`Ĥ⁰(Γ, M) = 0 ⇒ `Θ⁰`-endpoint.**  The degree-`0` Tate vanishing gives the
 honest endpoint datum, via `invariants_le_range_norm_of_isZero_tateCohomology_zero`. -/
 -- blueprint.tex cf:tate-les-lc(i) (degree-0 Tate vanishing ⟹ Θ⁰ endpoint)
@@ -140,7 +146,7 @@ theorem normCycle_lift_of_normSurjOnInvariants
     apply hfmono
     rw [Rep.hom_comm_apply f σ a, ha]
     exact X₂.ρ.self_norm_apply σ b₀
-  obtain ⟨a', ha'⟩ := hNorm a hainv
+  obtain ⟨a', ha'⟩ := normSurjOnInvariants_iff.mp hNorm a hainv
   refine ⟨b₀ - f.hom a', ?_, ?_⟩
   · rw [map_sub, hb₀]
     have hgf : g.hom (f.hom a') = 0 := by
@@ -178,6 +184,13 @@ counterexample (there `P` is empty away from `N_G = 0`). -/
 def NormSurjOnInvariantsWithin (M : Rep k Γ) (P : M → Prop) : Prop :=
   ∀ y : M, y ∈ M.ρ.invariants → P y → ∃ x : M, M.ρ.norm x = y
 
+/-- The defining unfolding of `NormSurjOnInvariantsWithin`: consumers rewrite or apply this
+instead of unfolding the predicate. -/
+theorem normSurjOnInvariantsWithin_iff {M : Rep k Γ} {P : M → Prop} :
+    NormSurjOnInvariantsWithin M P ↔
+      ∀ y : M, y ∈ M.ρ.invariants → P y → ∃ x : M, M.ρ.norm x = y :=
+  Iff.rfl
+
 /-- **`NormSurjOnInvariants ⇒ NormSurjOnInvariantsWithin`** for any `P`: the total
 (refuted-as-a-supply, but sound-as-a-hypothesis) datum trivially implies the
 restricted one, so any conditional lemma phrased over `NormSurjOnInvariantsWithin`
@@ -187,7 +200,7 @@ remains applicable to the (rare) situations where the total datum genuinely hold
 theorem normSurjOnInvariantsWithin_of_normSurjOnInvariants {M : Rep k Γ}
     (hM : NormSurjOnInvariants M) (P : M → Prop) :
     NormSurjOnInvariantsWithin M P :=
-  fun y hy _ => hM y hy
+  normSurjOnInvariantsWithin_iff.mpr fun y hy _ => normSurjOnInvariants_iff.mp hM y hy
 
 /-- **`NormSurjOnInvariantsWithin` transports across a `Rep`-iso.**  Given an iso
 `e : M ≅ N` of finite-group representations and predicates `P` on `M`, `Q` on `N`
@@ -208,6 +221,7 @@ theorem normSurjOnInvariantsWithin_of_repIso
     (hPQ : ∀ n : N, Q n → P (e.inv.hom n))
     (hM : NormSurjOnInvariantsWithin M P) :
     NormSurjOnInvariantsWithin N Q := by
+  rw [normSurjOnInvariantsWithin_iff] at hM ⊢
   intro y hy hQ
   -- Pull `y` back to `M` along `e.inv`; it stays invariant since `e.inv` is a
   -- `Rep`-morphism.
@@ -271,7 +285,7 @@ theorem normCycle_lift_of_normSurjWithin
     apply hfmono
     rw [Rep.hom_comm_apply f σ a, ha]
     exact X₂.ρ.self_norm_apply σ b₀
-  obtain ⟨a', ha'⟩ := hNorm a hainv (hP a ha)
+  obtain ⟨a', ha'⟩ := normSurjOnInvariantsWithin_iff.mp hNorm a hainv (hP a ha)
   refine ⟨b₀ - f.hom a', ?_, ?_⟩
   · rw [map_sub, hb₀]
     have hgf : g.hom (f.hom a') = 0 := by

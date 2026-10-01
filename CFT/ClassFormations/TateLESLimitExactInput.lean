@@ -75,6 +75,7 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 /-- `F₁` — the residual `A'(V)` layers `Θⁿ(G/V, A'(V))`, restricted to the cofinal
 `UNNormImageSurjAt` subcategory. -/
 -- blueprint.tex cf:tate-les-lc (i) (F₁: residual layers)
+@[implicit_reducible]
 noncomputable def unTateMiddleF₁ (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0) (n : ℤ) (hn : n ≤ -1) :
     (unNormImageSurjProperty A A'' j).FullSubcategory ⥤ ModuleCat.{u} k :=
@@ -83,6 +84,7 @@ noncomputable def unTateMiddleF₁ (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A �
 /-- `F₂` — the `\UN_V(A)` layers `Θⁿ(G/V, \UN_V(A))`, restricted to the cofinal
 subcategory. -/
 -- blueprint.tex cf:tate-les-lc (i) (F₂: middle `\UN` layers)
+@[implicit_reducible]
 noncomputable def unTateMiddleF₂ (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) (hn : n ≤ -1) :
     (unNormImageSurjProperty A A'' j).FullSubcategory ⥤ ModuleCat.{u} k :=
   (unNormImageSurjProperty A A'' j).ι ⋙ (unUnivNormFamily A).flexibilityDiagram n hn
@@ -90,6 +92,7 @@ noncomputable def unTateMiddleF₂ (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) (
 /-- `F₃` — the `\UN_V(A'')` layers `Θⁿ(G/V, \UN_V(A''))`, restricted to the cofinal
 subcategory. -/
 -- blueprint.tex cf:tate-les-lc (i) (F₃: right `\UN` layers)
+@[implicit_reducible]
 noncomputable def unTateMiddleF₃ (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) (hn : n ≤ -1) :
     (unNormImageSurjProperty A A'' j).FullSubcategory ⥤ ModuleCat.{u} k :=
   (unNormImageSurjProperty A A'' j).ι ⋙ (unUnivNormFamily A'').flexibilityDiagram n hn
@@ -142,9 +145,6 @@ theorem unTateMiddlej_app (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) (hn : n �
 
 /-! ## Layer-level composite-zero and exactness -/
 
--- BUMP: A.1 — the `(unSurjColumn A A'' j U).X₂ ≡ unLayerRep A U` carrier seam breaks
--- `rw [← map_comp]` and the `calc` `Trans` instances in the next two proofs (translation 5).
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Layer-level composite is zero.**  For a single layer `U`, the residual
 coefficient map followed by the norm map is zero:
@@ -173,10 +173,9 @@ theorem unTateMiddle_leg_zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A''
       = (unSurjColumnResidualLayerIso A' A A'' i j hij hexact hmono U n).inv
         ≫ ((tateCohomologyFunctor n).map (unSurjColumn A A'' j U).f
           ≫ (tateCohomologyFunctor n).map (unNormImageRepHom A A'' j U)) := by
-            rw [← Category.assoc]; rfl
+            rw [unSurjColumnResidualCoeff, Category.assoc]
     _ = 0 := by rw [hΘ, comp_zero]
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Layer-level middle exactness.**  For a single layer `U` where the faithful
 norm-image map is surjective (`UNNormImageSurjAt`), the residual SES
@@ -209,7 +208,8 @@ theorem unTateMiddle_leg_exact (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'
           ≫ unSurjColumnResidualCoeff A' A A'' i j hij hexact hmono U n
         = (unSurjColumnResidualLayerIso A' A A'' i j hij hexact hmono U n).hom
           ≫ (unSurjColumnResidualLayerIso A' A A'' i j hij hexact hmono U n).inv
-          ≫ (tateCohomologyFunctor n).map (unSurjColumn A A'' j U).f := rfl
+          ≫ (tateCohomologyFunctor n).map (unSurjColumn A A'' j U).f := by
+            rw [unSurjColumnResidualCoeff]
       _ = (tateCohomologyFunctor n).map (unSurjColumn A A'' j U).f := by
           rw [Iso.hom_inv_id_assoc]
   · -- `𝟙 ≫ Θ(g) = Θ(g) ≫ 𝟙`

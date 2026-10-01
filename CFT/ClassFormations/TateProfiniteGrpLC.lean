@@ -62,6 +62,7 @@ continuity (`tateProfiniteTransition_continuous`,
 `class-formations-6-5-5-5-2-4`) as a morphism of profinite groups
 `layerTateProfiniteGrpLC C hlc V n hn ⟶ layerTateProfiniteGrpLC C hlc U n hn`. -/
 -- blueprint.tex cf:universal-norms-lc (continuous deflation transition in ProfiniteGrp, n ≤ 0)
+@[implicit_reducible]
 noncomputable def tateProfiniteGrpTransitionLC (C : Rep k G) (hlc : IsLevelCompact C)
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (n : ℤ) (hn : n ≤ 0) :
@@ -120,6 +121,7 @@ the layers need not be finite. The functor laws are the profinite-layer
 transitivity of deflation `tateProfiniteTransition_self` /
 `tateProfiniteTransition_comp`. -/
 -- blueprint.tex cf:universal-norms-lc (deflation inverse system in ProfiniteGrp, n ≤ 0)
+@[implicit_reducible]
 noncomputable def tateProfiniteDiagramLC (C : Rep k G) (hlc : IsLevelCompact C)
     (n : ℤ) (hn : n ≤ 0) : OpenNormalSubgroup G ⥤ ProfiniteGrp.{u} where
   obj U := layerTateProfiniteGrpLC C hlc U n hn
@@ -154,6 +156,7 @@ This is the general level-compact analogue of `tateProfiniteProfiniteGrp`
 (`CFT/ProfiniteCohomology/Tate.lean`, the `Rep ℤ`/`Module.Finite` case): it
 realises `Ĥⁿ(G, C)` (`= tateProfinite C n`, `n ≤ 0`) as a profinite group. -/
 -- blueprint.tex cf:universal-norms-lc (`Ĥⁿ(G,C)` (n ≤ 0), level-compact `C`, as a ProfiniteGrp)
+@[implicit_reducible]
 noncomputable def tateProfiniteProfiniteGrpLC (C : Rep k G) (hlc : IsLevelCompact C)
     (n : ℤ) (hn : n ≤ 0) : ProfiniteGrp.{u} :=
   limit (tateProfiniteDiagramLC C hlc n hn)

@@ -122,6 +122,7 @@ Apex `groupHomology.cycles (UN_U A) n`, leg at `V ≤ U` the induced map on cycl
 naturality is the compatibility square `layerUniversalNormsToNormImage_comp_towerIncl`
 transported through `cyclesMap_id_comp`. -/
 -- blueprint.tex cf:universal-norms-lc
+@[implicit_reducible]
 noncomputable def cyclesCone (U : OpenNormalSubgroup G) (n : ℕ) :
     Limits.Cone (cyclesDiagram (A := A) U n) where
   pt := groupHomology.cycles (layerUniversalNormsRep A U) n

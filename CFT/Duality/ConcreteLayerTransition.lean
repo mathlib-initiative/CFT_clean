@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.Duality.DeflationLayerPreservation
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Duality — the concrete layer deflation transition on `Zⁱ/Bⁱ` (`i ≤ 0`)
@@ -100,16 +101,11 @@ section HomologyMap
 
 open ShortComplex
 
-set_option backward.isDefEq.respectTransparency false in
-/-- **The concrete `Zⁱ/Bⁱ` description of `ShortComplex.homologyMap`** for a
-morphism `γ` of module short complexes.  Local copy of the helper
-`moduleCatHomologyIso_hom_homologyMap_mkQ'`
-(`CFT/ClassFormations/RestrictedDeflationNeg.lean`), re-derived here because that
-file is not imported by the duality tower.  It states that transporting a cocycle
-class `mk z` back through `moduleCatHomologyIso.inv`, applying `homologyMap γ`, and
-re-identifying via `moduleCatHomologyIso.hom` yields the class of `γ.τ₂` on
-cocycles. -/
--- blueprint.tex profinite-cohom:deflation (i) (concrete Zⁱ/Bⁱ description of homologyMap)
+/-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own proof; kept so that the module's declarations are unchanged. Call sites whose
+goal spells the class through `moduleCatLeftHomologyData.π` use the companion
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_π` directly. -/
 private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
     {S S' : ShortComplex (ModuleCat ℤ)} [S.HasHomology] [S'.HasHomology]
     (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
@@ -118,32 +114,8 @@ private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
         ((ShortComplex.homologyMap γ).hom
           (S.moduleCatHomologyIso.inv.hom (S.moduleCatLeftHomologyData.π.hom z)))
       = S'.moduleCatLeftHomologyData.π.hom
-          (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : S.moduleCatHomologyIso.inv.hom (S.moduleCatLeftHomologyData.π.hom z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← ModuleCat.comp_apply, ← ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_π]
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (S'.moduleCatLeftHomologyData.π.hom
-            (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← ModuleCat.comp_apply, ← ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_π]
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
+          (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 set_option backward.isDefEq.respectTransparency false in
@@ -154,7 +126,7 @@ by `deflNegSc A C hVU n`, transported by `finiteLayerHomologyEquiv`
 `concreteLayerTransition A C hVU i hi` (`= Submodule.mapQ deflNegCyclesMap`).  This
 is the generic `moduleCatHomologyIso` naturality fact: every homology class is
 `moduleCatHomologyIso.inv (mk z)` for a cocycle `z`, on which
-`moduleCatHomologyIso_hom_homologyMap_mkQ'` computes `homologyMap` as the class of
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_π` computes `homologyMap` as the class of
 `deflNegSc.τ₂ = deflNegTermMap n` on cocycles, i.e. `mapQ deflNegCyclesMap`. -/
 -- blueprint.tex profinite-cohom:deflation (homology map of deflNegSc, i ≤ -2)
 theorem finiteLayerHomologyEquiv_homologyMap_deflNegSc (n : ℕ) [NeZero n]
@@ -181,7 +153,7 @@ theorem finiteLayerHomologyEquiv_homologyMap_deflNegSc (n : ℕ) [NeZero n]
     rw [deflNegSc_τ₂]
     exact Submodule.mem_comap.mp (deflNegTermMap_mapsTo_cycles A C hVU n z.property)
   rw [← hz, hxinv,
-    moduleCatHomologyIso_hom_homologyMap_mkQ' (deflNegSc A C hVU n) z hτ₂]
+    ShortComplex.moduleCatHomologyIso_hom_homologyMap_π (deflNegSc A C hVU n) z hτ₂]
   -- The `Int.negSucc` branch of `concreteLayerTransition` is `mapQ deflNegCyclesMap`
   -- (defeq, since `-(↑n+1) ≡ Int.negSucc n`), so on `π z = mk z` it is
   -- `π (deflNegCyclesMap z)`; identify with `π ⟨deflNegSc.τ₂ z.val, _⟩`.

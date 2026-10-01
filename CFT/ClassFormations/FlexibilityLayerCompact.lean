@@ -8,6 +8,7 @@ import CFT.ForMathlib.RepresentationTheory.Homological.TateCohomology.Topology
 import CFT.ClassFormations.FlexibilityProduct
 import CFT.ClassFormations.RestrictedDeflationTransition
 import CFT.Foundations.Annihilation
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: compact topology on the flexibility Tate layers `Θⁱ(G/U, A(U))`
@@ -1684,18 +1685,9 @@ theorem flexLayer_continuous_transition (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -
     (flexTransitionLift_cycles F h i hi)
     (flexTransitionLift_desc F h i hi hi2)
 
--- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
--- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **The concrete `Zⁱ/Bⁱ` description of `ShortComplex.homologyMap`** for a
-morphism `γ` of module short complexes.  Local copy of the private helper
-`moduleCatHomologyIso_hom_homologyMap_mkQ'`
-(`CFT/ClassFormations/RestrictedDeflationNeg.lean` / `PresentationBridgeNegOne.lean`),
-re-derived here because those files' copies are `private`.  It states that
-transporting a cocycle class `mk z` back through `moduleCatHomologyIso.inv`,
-applying `homologyMap γ`, and re-identifying via `moduleCatHomologyIso.hom`
-yields the class of `γ.τ₂` on cocycles. -/
--- blueprint.tex profinite-cohom:homology-rk (concrete Zⁱ/Bⁱ description of homologyMap)
+/-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_π`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own proof; kept so that the module's declarations are unchanged. -/
 private lemma flexModuleCatHomologyIso_hom_homologyMap_mkQ'
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
     (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
@@ -1704,32 +1696,8 @@ private lemma flexModuleCatHomologyIso_hom_homologyMap_mkQ'
         ((ShortComplex.homologyMap γ).hom
           (S.moduleCatHomologyIso.inv.hom (S.moduleCatLeftHomologyData.π.hom z)))
       = S'.moduleCatLeftHomologyData.π.hom
-          (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : S.moduleCatHomologyIso.inv.hom (S.moduleCatLeftHomologyData.π.hom z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← ModuleCat.comp_apply, ← ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_π]
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (S'.moduleCatLeftHomologyData.π.hom
-            (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← ModuleCat.comp_apply, ← ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_π]
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
+          (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_π γ z hz
 
 -- Load-bearing (removal re-tested in port-classformations-l11-1): a `rw`/`simp` step here matches
 -- only across the `tateComplex`/`ConnectData` carrier spellings with the type-level defeq check.
@@ -1807,7 +1775,7 @@ private theorem flexPresentationBridgeAux
     -- carried by `isoSc'`.
     rfl
   rw [key,
-    flexModuleCatHomologyIso_hom_homologyMap_mkQ' γ
+    ShortComplex.moduleCatHomologyIso_hom_homologyMap_π γ
       (⟨c.val, hc⟩ : LinearMap.ker (normShortComplex M).g.hom) hz]
   -- Both sides are `π` of the same cocycle (`γ.τ₂ c = z`).
   congr 1

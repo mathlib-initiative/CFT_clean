@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.ClassFormations.DeflationTermCompactNegOne
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: layer-level presentation legs for the degree-`(-1)` deflation continuity
@@ -335,14 +336,9 @@ theorem negOneTargetLift_continuous (hlc : IsLevelCompact A) (U : OpenNormalSubg
   simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
     LinearEquiv.coe_coe, Finsupp.uniqueLinearEquiv_symm_apply_apply]
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **The concrete `Zⁱ/Bⁱ` description of `ShortComplex.homologyMap`** for a
-morphism `γ` of module short complexes.  Local re-derivation of the private helper
-`moduleCatHomologyIso_hom_homologyMap_mkQ'` of `WholeLayerCompact.lean`
-(private there), mirroring the copies in `DeflationTermCompact.lean` /
-`RestrictedDeflationNeg.lean`. -/
+/-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own proof; kept so that the module's declarations are unchanged. -/
 private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
     (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
@@ -350,33 +346,8 @@ private lemma moduleCatHomologyIso_hom_homologyMap_mkQ''
     S'.moduleCatHomologyIso.hom.hom
         ((ShortComplex.homologyMap γ).hom
           (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
-      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
+      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Cocycle-level continuous lift + descent identity** for the degree-`(-1)`
@@ -417,7 +388,7 @@ theorem exists_continuous_negOneTargetLift (hlc : IsLevelCompact A)
   have hz : (negOneTargetScIso A U).inv.τ₂.hom z.val ∈
       LinearMap.ker (wholeLayerSc A U (-1)).g.hom := negOneTargetLift_mem A hlc U x
   -- Concrete `Z⁻¹/B⁻¹` homology-map identity for the chain map `negOneTargetScIso.inv`.
-  have key := moduleCatHomologyIso_hom_homologyMap_mkQ'' (negOneTargetScIso A U).inv z hz
+  have key := ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ (negOneTargetScIso A U).inv z hz
   -- Elementwise unfolding of the presentation iso applied to `mkQ x` (defeq: the composite
   -- `.hom` is the composition of the component `.hom`s, `modifiedHomologyZeroIsoNormShortComplexH`
   -- sends `mkQ x` to `mk z`, and `homologyIsoSc'.inv = homologyMap (isoSc'.inv)`).

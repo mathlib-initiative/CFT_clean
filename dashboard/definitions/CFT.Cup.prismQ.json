@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.prismQ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `CFT.Cup.prismQ` in CFT/Cup/TateExplicitHomog.lean (transparent wrapper: `prismQ b g = Fin.append b ![1, g]`, a non-recursive one-line composite of Mathlib tuple operations with no data of its own).",
+   "outcome": "WORKS: the seams it carried in CFT.Cup.HomogNormalization (prismP_xSum_eq_tateNegCup, prismQ_xSum_eq_tateNegCup, xSum_w_prismP_faceSplit, xSum_w_prismP_faceSplit_leading) no longer list it; TateExplicitHomog, HomogNormalization and the full lake build stay green.",
+   "evidence": "seamcheck .lake/seams.json (before: needs_ours [CFT.Cup.prismP]/[CFT.Cup.prismQ]) vs .lake/seams2.json / .lake/seams3.json (after: no CFT.Cup.prism* need); lake build green (.lake/worker-build.log); bash scripts/port-gate.sh GATE PASS."
+  }
+ ],
+ "reason": "Transparent wrapper in the sense of PORT_STANDARD.md §5 (same shape as the already-tagged CFT.Cup.prismD, which selects between prismP and prismQ); tagging it is the definition-side fix for every consumer.",
+ "wrapper": "one-line composite of Fin.partialProd / Fin.append / vector notation",
+ "task": "port-cup-l23-1",
+ "date": "2026-10-02"
+}

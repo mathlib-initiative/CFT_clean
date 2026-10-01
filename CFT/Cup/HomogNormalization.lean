@@ -217,52 +217,13 @@ theorem xSum_w_append_pair_eq (A B C : Rep k G) [DecidableEq G]
   have e2 : (fun j : Fin 2 => (![1, a, b] : Fin 3 → G) ((2 : Fin 3).succAbove j))
       = (![1, a] : Fin 2 → G) := by
     funext j; fin_cases j <;> rfl
-  -- Expand the inner `∑ i : Fin 3` per `τ` into the three signed faces.
-  rw [show (∑ τ : Fin (m + 2) → G,
-        φ.hom ((x : (Fin (m + 2) → G) → A) τ ⊗ₜ[k]
-          (∑ i : Fin 3, (-1 : k) ^ (i : ℕ) •
-            w ((Fin.append (fun a : Fin (m + 2) => τ a.rev)
-              (fun j : Fin 2 => (![1, a, b] : Fin 3 → G) (i.succAbove j)) :
-                Fin (m + 2 + 2) → G)))))
-      = (∑ τ : Fin (m + 2) → G,
-            φ.hom ((x : (Fin (m + 2) → G) → A) τ ⊗ₜ[k]
-              w (@Fin.append (m + 2) 2 G (fun i => τ i.rev) (![a, b] : Fin 2 → G))))
-          - (∑ τ : Fin (m + 2) → G,
-              φ.hom ((x : (Fin (m + 2) → G) → A) τ ⊗ₜ[k]
-                w (@Fin.append (m + 2) 2 G (fun i => τ i.rev) (![1, b] : Fin 2 → G))))
-          + (∑ τ : Fin (m + 2) → G,
-              φ.hom ((x : (Fin (m + 2) → G) → A) τ ⊗ₜ[k]
-                w (@Fin.append (m + 2) 2 G (fun i => τ i.rev) (![1, a] : Fin 2 → G))))
-      from ?_] at h
-  · -- `h : X - Y + Z = 0`; conclude `X = Y - Z`.
-    apply sub_eq_zero.mp
-    rw [show (∑ τ : Fin (m + 2) → G,
-          φ.hom ((x : (Fin (m + 2) → G) → A) τ ⊗ₜ[k]
-            w (@Fin.append (m + 2) 2 G (fun i => τ i.rev) (![a, b] : Fin 2 → G))))
-        - ((∑ τ : Fin (m + 2) → G,
-              φ.hom ((x : (Fin (m + 2) → G) → A) τ ⊗ₜ[k]
-                w (@Fin.append (m + 2) 2 G (fun i => τ i.rev) (![1, b] : Fin 2 → G))))
-            - (∑ τ : Fin (m + 2) → G,
-              φ.hom ((x : (Fin (m + 2) → G) → A) τ ⊗ₜ[k]
-                w (@Fin.append (m + 2) 2 G (fun i => τ i.rev) (![1, a] : Fin 2 → G)))))
-        = (∑ τ : Fin (m + 2) → G,
-            φ.hom ((x : (Fin (m + 2) → G) → A) τ ⊗ₜ[k]
-              w (@Fin.append (m + 2) 2 G (fun i => τ i.rev) (![a, b] : Fin 2 → G))))
-          - (∑ τ : Fin (m + 2) → G,
-              φ.hom ((x : (Fin (m + 2) → G) → A) τ ⊗ₜ[k]
-                w (@Fin.append (m + 2) 2 G (fun i => τ i.rev) (![1, b] : Fin 2 → G))))
-          + (∑ τ : Fin (m + 2) → G,
-              φ.hom ((x : (Fin (m + 2) → G) → A) τ ⊗ₜ[k]
-                w (@Fin.append (m + 2) 2 G (fun i => τ i.rev) (![1, a] : Fin 2 → G))))
-        from by abel]
-    exact h
-  · -- The per-`τ` expansion of the three-term alternating face sum.
-    rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun τ _ => ?_)
-    simp only [Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero,
-      pow_one, neg_one_sq, one_smul, neg_one_smul, e0, e1, e2, TensorProduct.tmul_add,
-      TensorProduct.tmul_neg, map_add, map_neg]
-    abel
+  -- Expand the inner `∑ i : Fin 3` per `τ` into the three signed faces and distribute the
+  -- `τ`-sum: `h` becomes `X + -Y + Z = 0`, whence `X = Y - Z`.
+  simp only [Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one,
+    neg_one_sq, one_smul, neg_one_smul, e0, e1, e2, TensorProduct.tmul_add, TensorProduct.tmul_neg,
+    map_add, map_neg, Finset.sum_add_distrib, Finset.sum_neg_distrib] at h
+  rw [← sub_eq_zero, ← h]
+  abel
 
 omit [Finite G] in
 /-- **P-side `partialProd` cocycle face split — the `contractNth` analog of

@@ -719,11 +719,13 @@ noncomputable def mixedTargetCocone :
           mixedLayerInflationMap_comp_mixedTargetFront_assoc A Gₚ n h,
           continuousInflationMap_comp_continuousInf] }
 
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 @[simp]
 theorem mixedTargetCocone_pt :
     (mixedTargetCocone A Gₚ n).pt =
       continuousCohomology n (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) := rfl
 
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 @[simp]
 theorem mixedTargetCocone_ι_app (V : (OpenNormalSubgroup G)ᵒᵖ) :
     (mixedTargetCocone A Gₚ n).ι.app V = mixedTargetLeg A Gₚ n V.unop := rfl
@@ -766,6 +768,7 @@ noncomputable def mixedTargetComparison :
     have h : (V.unop : Subgroup G) ≤ U.unop := fun _ hx => (leOfHom f.unop) hx
     exact mixedLayerInflationMap_comp_mixedTargetFront A Gₚ n h
 
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 @[simp]
 theorem mixedTargetComparison_app (V : (OpenNormalSubgroup G)ᵒᵖ) :
     (mixedTargetComparison A Gₚ n).app V =
@@ -774,6 +777,7 @@ theorem mixedTargetComparison_app (V : (OpenNormalSubgroup G)ᵒᵖ) :
             (Rep.quotientToInvariants A (V.unop : Subgroup G))))).hom ≫
         mixedTargetCoeffCohMap A Gₚ V.unop n := rfl
 
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Per-layer cocone factorisation** (`foundations:res-sylow`): the mixed target
 leg factors through the comparison and the H-side reindexed cocone leg. For open
 normal `V ⊴ G`,
@@ -795,6 +799,7 @@ theorem mixedTargetLeg_eq_comparison_comp_hSideLeg (V : OpenNormalSubgroup G) :
   rw [mixedTargetComparison_app]
   exact (Category.assoc _ _ _).symm
 
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Cocone factorisation** (`foundations:res-sylow`): the mixed target cocone is
 the precomposition of the H-side reindexed whisker cocone by the comparison
 natural transformation. Both cocones live over `mixedLayerTargetSystem A Gₚ n`
@@ -891,6 +896,7 @@ theorem mixedLayerRes_comp_mixedTargetLeg (V : OpenNormalSubgroup G) :
   exact (DFunLike.congr_fun (layerImage_subtype_comp_symm Gₚ V) (QuotientGroup.mk g)).trans
     (DFunLike.congr_fun restrictionQuotientMap_comp_mk' g)
 
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Packaged mixed (A^V) restriction clause** (`foundations:res-sylow`).
 Given the G-side continuous finite-layer colimit witness `hcolG` (apex
 `Hⁿ_cont(G, A)`) and the mixed target colimit witness `hcolGₚ` (apex

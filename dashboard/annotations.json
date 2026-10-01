@@ -36,7 +36,9 @@
   "cause": "upstream",
   "needs": [
    "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
-   "Submodule.mkQ"
+   "Submodule.subtype",
+   "Submodule.mkQ",
+   "Function.Injective"
   ],
   "note": "The single public copy of the concrete `Z/B` description of `homologyMap` (task port-classformations-l17-2-1), replacing nine private copies (WholeLayerCompact, DeflationTermCompact, DeflationLayerNegOne, RestrictedDeflationNeg, DeflationChainsTerm, UNSurjectivityColumnBoundaryConeZeroLayerTopology, FlexibilityLayerCompact (π form), Duality/PresentationBridgeNegOne, Duality/ConcreteLayerTransition), whose per-copy annotations are removed with the declarations. The seam is in the statement itself: `Submodule.Quotient.mk z : ker ⧸ range` is fed to `moduleCatHomologyIso.inv`, whose domain is `moduleCatLeftHomologyData.H`, and `moduleCatCyclesIso.inv` is applied to `z : ker S.g` (domain `moduleCatLeftHomologyData.K`); these carriers agree only after unfolding Mathlib's plain `def` `ShortComplex.moduleCatLeftHomologyData`. Removal tried: without the flag every `rw` of the proof fails ('Did not find an occurrence of the pattern … (moduleCatCyclesIso ?S).inv', and on `moduleCatCyclesIso_inv_π` 'pattern ?f (?g ?x)'); a proof through the ForMathlib square `homologyMap_comp_moduleCatHomologyIso_hom` fails too ('simp made no progress … not type-correct under the implicit transparency level: ModuleCat.ofHom (moduleCatHomologyMap φ) … expected … moduleCatLeftHomologyData.H'). The companion `moduleCatHomologyIso_hom_homologyMap_π` (classes through `moduleCatLeftHomologyData.π`) is derived from it without any flag. No CFT definition involved.",
   "task": "port-classformations-l17-2-1",

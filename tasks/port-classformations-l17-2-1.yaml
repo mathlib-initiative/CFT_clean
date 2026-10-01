@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l17-2-1
 title: "Consolidate the eight private copies of moduleCatHomologyIso_hom_homologyMap_mkQ into one public lemma"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "The concrete Z/B description of `ShortComplex.homologyMap` for module short complexes is re-proved as a private lemma in eight modules; state it once (CFT/ForMathlib or a shared ClassFormations module) and repoint the copies."
@@ -32,3 +32,34 @@ description: |
 notes: |
   Filed 2026-10-02 by port-classformations-l17-2, which added the eighth copy (port-source layout) in
   UNSurjectivityColumnBoundaryConeZeroLayerTopology.lean.
+
+  Done 2026-10-02 (port-classformations-l17-2-1). One public
+  `CategoryTheory.ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` (any `[Ring R]`, no
+  `HasHomology` binders: the class is a `Prop`, call sites synthesize it) in
+  `CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`, plus the companion
+  `moduleCatHomologyIso_hom_homologyMap_π` (classes through `moduleCatLeftHomologyData.π`), proved
+  by `exact` from the first with **no flag**. Nine private copies deleted: the eight listed plus
+  FlexibilityLayerCompact's π-form `flexModuleCatHomologyIso_hom_homologyMap_mkQ'`. The two Duality
+  call sites and the Flexibility one now use `_π` (their `rw` targets are spelled with `π.hom z`;
+  the `mk`-form fails there with 'Did not find an occurrence of the pattern'). Each of the nine
+  modules imports the ForMathlib file explicitly. Eight per-copy annotations removed (the
+  DeflationChainsTerm copy had none); one annotation added for the public `mkQ` lemma.
+  The `.types` flag on the public `mkQ` copy stays: the seam is in the statement (`mk z : ker ⧸
+  range` fed to `moduleCatHomologyIso.inv`, domain `moduleCatLeftHomologyData.H`). Tried without
+  it: every `rw` fails; a proof through the square `homologyMap_comp_moduleCatHomologyIso_hom` fails
+  with 'not type-correct under the implicit transparency level … ModuleCat.ofHom
+  (moduleCatHomologyMap φ) … expected … moduleCatLeftHomologyData.H'. Restating via
+  `moduleCatCyclesIso_inv_iCycles_apply`/`moduleCatCyclesIso_inv_π` does not help: those lemmas are
+  what fails to match.
+
+  Lessons:
+  - Next time a private helper is copied across modules, check first whether a statement-level
+    variant without the seam exists: here the `π`-form needs no flag at all and is derived from the
+    flagged `mk`-form by `exact`, so only one declaration in the tree carries the marker.
+  - Watch for copies whose call sites were compiled under the full `respectTransparency false`
+    (Duality): repointing them to a lemma with an equal-looking but differently spelled statement
+    (`mk z` vs `π.hom z`) breaks their `rw` (kabstract runs at instances transparency); offer the
+    spelling the call site's goal actually has rather than adding flags at the call site.
+  - `git grep` on the lemma *statement shape*, not just its name, finds renamed twins
+    (`flexModuleCatHomologyIso_hom_homologyMap_mkQ'` was a ninth copy under another name).
+

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Triviality.presK",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `presK A := kernel (presCounitTensor B A)` in CFT/Triviality/HomTensorTor.lean — a kernel-object wrapper exactly like its already-tagged siblings `presR`/`presTor`",
+   "outcome": "tagged; HomTensorTor and HomTensor rebuild green; the hidden `ours` seam of `CFT.cohomologicallyTrivial_tensor_of_tateTrivial_presTor` (needs ['CFT.IsDirectSummandOfFreeZG','CFT.Triviality.presK', 'CategoryTheory.ShortComplex.kernelSequence']) is gone",
+   "evidence": "seamcheck CFT.Triviality.HomTensor before: tensor_of_tateTrivial_presTor needs_ours ['CFT.IsDirectSummandOfFreeZG','CFT.Triviality.presK']; after the tag (and the IsDirectSummandOfFreeZG equation-lemma rewrite): needs ['CategoryTheory.ShortComplex.kernelSequence'] only (.lake/seams.json)"
+  }
+ ],
+ "reason": "Transparent wrapper (a single Mathlib `kernel` of a tagged map), same shape as `presR`/`presTor`; port-triviality-l04-1 left it untagged only because no consumer had a seam on it yet.",
+ "task": "port-triviality-l20-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.kerSESModule",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "`kerSESModule_shortExact` no longer needs it unfolded (residual `Submodule.subtype`, convention)",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (ModuleCat.ofHom (ker ψ).subtype) (ModuleCat.ofHom ψ) _` — a short complex of known maps.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

@@ -189,6 +189,7 @@ derivable. The cofinal-system form is used verbatim (blueprint proves it is then
 equivalent to holding for *all* `U`, but that equivalence is a theorem, not part
 of the definition, so we do not bake it in). -/
 -- blueprint.tex cf:tate-les-lc-surj (level-compact surjectivity hypothesis)
+@[implicit_reducible]
 def LevelCompactSurjHyp (A A'' : Rep k G) (j : A ⟶ A'') : Prop :=
   ∃ S : Set (OpenNormalSubgroup G),
     (∀ U : OpenNormalSubgroup G, ∃ V ∈ S, V ≤ U) ∧

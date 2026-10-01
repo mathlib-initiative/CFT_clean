@@ -5659,5 +5659,19 @@
   "note": "SES-free class-level δ-Leibniz engine; `tateCupOfDiagonal_delta_both` is proved from it and carries no marker. Revision round 2: after tagging `tateCohomologyIsoLinearYonedaHomology` @[implicit_reducible] (verdict file) and replacing the two `change`-to-`linearYonedaCupHomology` descent steps by the helper `tateCupOfDiagonal_tmul_of_bridge`, seamcheck captures this theorem with needs_ours [] (.lake/seams-r6.json; needs: linearYonedaObj, linearYoneda, HomologicalComplex.unop, XIsoOfEq, eqToIso/eqToHom, ZSMul.zsmul). Removing the marker fails only in the `hbd` tail: `rewrite failed` for `iCycles_cyclesMk'` and `ModuleCat.comp_apply` against Mathlib's `linearYonedaObj` carrier (`↑((homCochainComplex M).X a)` vs `X.X a ⟶ M`, `ModuleCat.Hom.hom` vs `ConcreteCategory.hom`) — the same upstream carrier seam as `homCochainComplex_X_eqToHom_apply'`.",
   "task": "port-cup-l10-1",
   "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.RelativeTNDimShift::backward.isDefEq.respectTransparency=false::h0ShortComplex_exact": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "groupCohomology",
+   "HomologicalComplex.HomologySequence.snakeInput",
+   "groupCohomology.cochainsFunctor",
+   "CategoryTheory.ShortComplex.SnakeInput.L₁'",
+   "CategoryTheory.ShortComplex.ShortExact.δ"
+  ],
+  "note": "Ported from cft with this marker. After tagging this module's wrappers `resShortComplex`, `invariantsToH1`, `h0ShortComplex`, `invariantsSESImage`, `invariantsSESCokernel` `@[implicit_reducible]` (verdicts `tagged`, dashboard/definitions/), the load-bearing set contains no CFT definition: the `ShortComplex.isoMk` components `quotientToInvariantsForgetIso.app _ ≪≫ (groupCohomology.H0Iso _).symm` must be read as isos onto `(groupCohomology.mapShortComplex₃ _ rfl).X₁/X₂`, which needs Mathlib's `groupCohomology` (homology of `cochainsFunctor`) and the snake-input spelling of `mapShortComplex₃` to unfold. Marker removal measured: `lake build CFT.ClassFormations.RelativeTNDimShift` fails at the `simp only [Iso.trans_hom, …]` of the second `isoMk` square ('simp made no progress'; the target is not type-correct at `.implicit`: `(H0Iso (resShortComplex S N).X₂).symm` has type `… ≅ H0 _` but is expected at `… ≅ (mapShortComplex₃ ⋯ ⋯).X₁`). The sibling `invMidMap_comp_invariantsToH1` lost its marker (it compiles without; its residual seam is the same Mathlib-only set). Roadmap: a Mathlib API lemma identifying `(mapShortComplex₃ hS rfl).X₁` with `groupCohomology X 0` reducibly.",
+  "task": "port-classformations-l08-2",
+  "date": "2026-10-05"
  }
 }

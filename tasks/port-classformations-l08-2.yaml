@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l08-2
 title: "Port 6 ClassFormations module(s), import level 8, slab 5: RelativeTNDimShift, ResWLayerCofinalNorms, RestrictedDeflation, SurjectivityColumn, TateLESConnectingPosGen, TateProfiniteZeroIsoQuot"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l07-1, port-classformations-l07-2, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 5; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,34 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 8).
+
+  Done 2026-10-05 (single session): all 6 modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS
+  (hidden ours 0, declared ours 0; 1 declared upstream seam annotated).
+  Retired names repointed: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row); `Foundations.tateCohomology` /
+  `CFT.Foundations.tateCohomology` -> `tateCohomology`; `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`;
+  `(CFT.)Foundations.tateδ` -> `TateCohomology.δ`; proof-only `CFT.Foundations.tate_exact₁/₃` -> `TateCohomology.exact₁/₃`
+  (TechDebt §C4 table). No map entries added.
+  File-level `attribute [local instance] Fintype.ofFinite` (RelativeTNDimShift, RestrictedDeflation) -> one private
+  module-named local instance each (plain deletion breaks the Tate API uses).
+  Tagged `@[implicit_reducible]`: RelativeTNDimShift `invariantsSESImage`, `invariantsSESCokernel`, `resShortComplex`,
+  `invariantsToH1`, `h0ShortComplex`; ResWLayerCofinalNorms `resCofinalFamily`; SurjectivityColumn `kerSESModule`,
+  `NormImageSurjAt`; TateLESDefs (landed module) `LevelCompactSurjHyp`. API-lemma repoints: `cofinalNormInf`,
+  `normImageMap`, `tateZeroLimitSub`, new `tateZeroDiagLinear_val_apply`, new `subrepresentation_ρ_coe` (replaces two
+  `show` defeq steps). Verdicts under dashboard/definitions/. `tateZeroDiag`/`AddInvLim` cited (api-lemma, l04-1).
+  Declared seam kept: RelativeTNDimShift `h0ShortComplex_exact` (upstream, annotated); `invMidMap_comp_invariantsToH1`
+  lost its marker. `omit` lines added for the unused-section-variable linter (sigdiff cannot see them, disclosed):
+  `omit [IsTopologicalGroup G]` on `resOpenNormalSubgroup_le_U'`, `omit [TotallyDisconnectedSpace G]` on the private
+  `tateZeroSectionFun_mem` — both drop an unused instance hypothesis only. No proof > 40 lines; no `erw`.
+
+  Lessons:
+  - Next time, run the retired-name sed with a word boundary at the END too: `s/Foundations\.tateCohomology/…/`
+    also ate the prefix of `CFT.Foundations.tateCohomologyIsoGroupCohomology` (a live name); use
+    `Foundations\.tateCohomology\b(?!Iso)` or list the exact tokens from `git show port-source:… | grep -o`.
+  - Next time, port-source files on the same pin still carry linter warnings (haveI-in-Prop, `show` that changes the
+    goal, deprecated `coe_finset_sum`/`restrict_coe_apply`, unused section vars); the `Rep.quotientToInvariants`
+    rename alone pushed ~20 lines over 100 chars. Budget a warning pass per module.
+  - For `Rep.subrepresentation` carriers, `simp only [Rep.of_ρ, Representation.subrepresentation_apply, …]` leaves the
+    coercions in a form `_coe` rfl lemmas no longer match; a local rfl lemma `subrepresentation_ρ_coe` used with
+    `rw` closed it at once.
+  - Seamcheck on 6 small modules took ~400 s per run (`--jobs 6`); the gate reuses the cache (`.seamcache`), so the
+    final gate ran in ~60 s.

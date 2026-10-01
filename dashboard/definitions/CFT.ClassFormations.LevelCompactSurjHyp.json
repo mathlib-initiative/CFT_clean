@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.LevelCompactSurjHyp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/ClassFormations/TateLESDefs.lean (transparent Prop wrapper)",
+   "outcome": "`exists_cofinal_normImageSurj` (SurjectivityColumn) destructures it with `obtain` without unfolding; full build green",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Transparent Prop wrapper: an explicit `∃ S, cofinal ∧ ∀ U ∈ S, …` predicate with no API, destructured by consumers.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

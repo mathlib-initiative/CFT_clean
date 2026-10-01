@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.invariantsSESCokernel",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper)",
+   "outcome": "`invariantsSESCokernel_shortExact` and `finite_relativeTNDimShift_of_finite_cokernel` no longer need it unfolded",
+   "evidence": ".lake/seams2.json (seamcheck on the 6 modules after the fix): hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (Abelian.image.ι g') (cokernel.π g') (kernel.condition _)` — Mathlib's kernel/cokernel short complex of known maps.",
+ "task": "port-classformations-l08-2",
+ "date": "2026-10-05"
+}

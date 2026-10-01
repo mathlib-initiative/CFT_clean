@@ -1,0 +1,34 @@
+schema_version: "1"
+id: port-classformations-l09-1-1
+title: "De-duplicate modHomIso_tateNegOneToH0_H0Iso_mk: make Deflation's lemma public, reduce the two ClassFormations copies to it"
+status: open
+priority: default
+depends_on: []
+summary: "CFT/ProfiniteCohomology/Deflation.lean has a file-private lemma `modHomIso_tateNegOneToH0_H0Iso_mk` (≈70-line proof) that is copied byte-for-byte into CFT/ClassFormations/RestrictedNormSnakeDeflationKerMap.lean and CFT/ClassFormations/TateLESBoundaryZeroSnakeDeflationKerMap.lean (as `modHomIso_tateNegOneToH0_H0Iso_mk_res`). Make the Deflation lemma public and turn both copies into one-line proofs citing it."
+description: |
+  Follow-up filed by task `port-classformations-l09-1` (PORT_STANDARD rule 6, long-proof question 2:
+  "is there a general lemma to extract?" — yes, it already exists, but is `private`).
+
+  ## State
+  - `CFT/ProfiniteCohomology/Deflation.lean`: `private lemma modHomIso_tateNegOneToH0_H0Iso_mk`
+    (`grep -n modHomIso_tateNegOneToH0_H0Iso_mk CFT/ProfiniteCohomology/Deflation.lean`).
+  - `CFT/ClassFormations/RestrictedNormSnakeDeflationKerMap.lean`: a private copy.
+  - `CFT/ClassFormations/TateLESBoundaryZeroSnakeDeflationKerMap.lean`:
+    `private lemma modHomIso_tateNegOneToH0_H0Iso_mk_res`, same statement and proof, declared seam
+    `set_option backward.isDefEq.respectTransparency.types false in` (load-bearing set Mathlib-only:
+    `moduleCatLeftHomologyData`, `tateComplexConnectData`, …).
+  It was not done in `port-classformations-l09-1` because touching `Deflation.lean` puts that module
+  (≈45 min of seamcheck in the gate) into a port PR whose modules are elsewhere.
+
+  ## Procedure
+  1. In `Deflation.lean` drop `private` from `modHomIso_tateNegOneToH0_H0Iso_mk` (check the name is
+     not declared anywhere else: `grep -rn "lemma modHomIso_tateNegOneToH0_H0Iso_mk\b" CFT`). If a
+     public name in `CFT.ProfiniteCohomology` is unwelcome, add a public restatement instead.
+  2. In the two ClassFormations modules keep each private lemma (statements are frozen against
+     `port-source`; do not delete a declaration) but replace its proof by
+     `modHomIso_tateNegOneToH0_H0Iso_mk A c` (or `CFT.ProfiniteCohomology.…`), and drop the then
+     unnecessary `set_option … in` markers and stale comments (the long-proof comment above
+     `modHomIso_tateNegOneToH0_H0Iso_mk_res` names this task).
+  3. `lake build` (full), `bash scripts/port-gate.sh` (it will seamcheck `Deflation`; budget the time).
+notes: |
+  Filed 2026-10-01 by port-classformations-l09-1.

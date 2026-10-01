@@ -1068,6 +1068,112 @@ theorem shiftUp_assoc_left_square (A B C : Rep k G) :
 
 end ShiftUpAssocLeft
 
+/-- The LHS route of `shiftDown_assoc_mid_square`, postcomposed with the kernel inclusion
+`kernel.ι (normHom (A ⊗ (B ⊗ C)))`, collapses (injection-ladder squares + `whisker_assoc`) to
+`((A ◁ κ_B) ▷ C)` followed by the RHS of the ind-level square `indPairing_assoc_mid_square`. -/
+private theorem shiftDown_assoc_mid_square_lhs (A B C : Rep k G) :
+    ((α_ A (shiftDown B) C).hom ≫
+        (A ◁ shiftDownPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G))) ≫
+          shiftDownPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)))
+          ≫ kernel.ι (normHom (A ⊗ (B ⊗ C)))
+      = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫
+          (α_ A (ind B) C).hom ≫
+            (A ◁ (indTensorFirstIso B C).hom) ≫ (indTensorSecondIso A (B ⊗ C)).hom := by
+  -- Associator move past the whiskered kernel inclusion (`whisker_assoc`); kept in
+  -- `kernel (normHom B)` form to match `whisker_assoc`'s output (`shiftDown B` is
+  -- definitionally that kernel).
+  have hwa : (α_ A (kernel (normHom B)) C).hom ≫ (A ◁ (kernel.ι (normHom B) ▷ C))
+      = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫ (α_ A (ind B) C).hom := by
+    simp [whisker_assoc]
+  -- Kernel-form finishing identity for the LHS route (defeq to the `shiftDown`
+  -- goal, so discharged by `exact`).
+  have hfin :
+      (α_ A (kernel (normHom B)) C).hom ≫
+          (A ◁ ((kernel.ι (normHom B) ▷ C) ≫ (indTensorFirstIso B C).hom)) ≫
+            (indTensorSecondIso A (B ⊗ C)).hom
+        = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫
+            (α_ A (ind B) C).hom ≫
+              (A ◁ (indTensorFirstIso B C).hom) ≫ (indTensorSecondIso A (B ⊗ C)).hom := by
+    rw [MonoidalCategory.whiskerLeft_comp]
+    simp only [Category.assoc]
+    rw [reassoc_of% hwa]
+  have eA : shiftDownPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
+        kernel.ι (normHom (A ⊗ (B ⊗ C)))
+      = (A ◁ kernel.ι (normHom (B ⊗ C))) ≫ (indTensorSecondIso A (B ⊗ C)).hom := by
+    rw [shiftDown_ladder_right_f A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 _), indPairingRight, indMap_id,
+      Category.comp_id]
+  have eLB : shiftDownPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G)) ≫
+        kernel.ι (normHom (B ⊗ C))
+      = (kernel.ι (normHom B) ▷ C) ≫ (indTensorFirstIso B C).hom := by
+    rw [shiftDown_ladder_left_f B C (B ⊗ C) (𝟙 _), indPairingLeft, indMap_id, Category.comp_id]
+  -- Merge the whiskered inner pairing with the outer pairing, keeping the
+  -- `shiftDown`/`kernel` boundary inside the `A ◁ (…)` group (type-correct).
+  have eABm :
+      (A ◁ shiftDownPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G))) ≫
+          (shiftDownPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
+            kernel.ι (normHom (A ⊗ (B ⊗ C))))
+        = (A ◁ (shiftDownPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G)) ≫
+              kernel.ι (normHom (B ⊗ C)))) ≫ (indTensorSecondIso A (B ⊗ C)).hom := by
+    rw [eA]
+    conv_rhs => rw [MonoidalCategory.whiskerLeft_comp]
+    exact (Category.assoc _ _ _).symm
+  simp only [Category.assoc]
+  rw [eABm, eLB]
+  exact hfin
+
+/-- The RHS route of `shiftDown_assoc_mid_square`, postcomposed with the kernel inclusion,
+collapses to `((A ◁ κ_B) ▷ C)` followed by the LHS of `indPairing_assoc_mid_square`. -/
+private theorem shiftDown_assoc_mid_square_rhs (A B C : Rep k G) :
+    (((shiftDownPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) ▷ C) ≫
+        shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) ≫
+          (shiftDownMapIso (α_ A B C)).hom)
+          ≫ kernel.ι (normHom (A ⊗ (B ⊗ C)))
+      = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫
+          ((indTensorSecondIso A B).hom ▷ C) ≫
+            (indTensorFirstIso (A ⊗ B) C).hom ≫ indMap (α_ A B C).hom := by
+  -- `shiftDownMapIso` naturality on the kernel inclusion (`(shiftDownMapIso f).hom`
+  -- is defeq to `shiftDownMap f.hom`, whose injection square is `shiftDownMap_ι`).
+  have hiso : (shiftDownMapIso (α_ A B C)).hom ≫ kernel.ι (normHom (A ⊗ (B ⊗ C)))
+      = kernel.ι (normHom ((A ⊗ B) ⊗ C)) ≫ indMap (α_ A B C).hom := by
+    rw [shiftDownMapIso]
+    simp only [kernel.mapIso_hom, Functor.mapIso_hom, indFunctor_map]
+    exact kernel.lift_ι _ _ _
+  -- Kernel-form finishing identity for the RHS route.
+  have hfinR :
+      ((((A ◁ kernel.ι (normHom B)) ≫ (indTensorSecondIso A B).hom) ▷ C) ≫
+          (indTensorFirstIso (A ⊗ B) C).hom) ≫ indMap (α_ A B C).hom
+        = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫
+            ((indTensorSecondIso A B).hom ▷ C) ≫
+              (indTensorFirstIso (A ⊗ B) C).hom ≫ indMap (α_ A B C).hom := by
+    rw [MonoidalCategory.comp_whiskerRight]
+    simp only [Category.assoc]
+  have s1 : shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) ≫
+        ((shiftDownMapIso (α_ A B C)).hom ≫ kernel.ι (normHom (A ⊗ (B ⊗ C))))
+      = (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) ≫
+            kernel.ι (normHom ((A ⊗ B) ⊗ C))) ≫ indMap (α_ A B C).hom := by
+    rw [hiso]; exact (Category.assoc _ _ _).symm
+  have fL : shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) ≫
+        kernel.ι (normHom ((A ⊗ B) ⊗ C))
+      = (kernel.ι (normHom (A ⊗ B)) ▷ C) ≫ (indTensorFirstIso (A ⊗ B) C).hom := by
+    rw [shiftDown_ladder_left_f (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 _), indPairingLeft, indMap_id,
+      Category.comp_id]
+  -- Merge the two whiskered-`▷ C` pairings, keeping the `shiftDown`/`kernel`
+  -- boundary inside the `(…) ▷ C` group (type-correct endpoints).
+  have fLR :
+      ((shiftDownPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) ▷ C) ≫
+          (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) ≫
+            kernel.ι (normHom ((A ⊗ B) ⊗ C)))
+        = ((shiftDownPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)) ≫
+              kernel.ι (normHom (A ⊗ B))) ▷ C) ≫ (indTensorFirstIso (A ⊗ B) C).hom := by
+    rw [fL]
+    conv_rhs => rw [MonoidalCategory.comp_whiskerRight]
+    exact (Category.assoc _ _ _).symm
+  simp only [Category.assoc]
+  rw [s1, ← Category.assoc
+      ((shiftDownPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) ▷ C), fLR,
+    shiftDown_ladder_right_f A B (A ⊗ B) (𝟙 _), indPairingRight, indMap_id, Category.comp_id]
+  exact hfinR
+
 /-- **Associator ladder square, middle-slot `shiftDown`** (`cup-12-5-3-2-1`).
 Dual of `shiftUp_assoc_mid_square`, for the middle-slot (`B`) dimension shift
 `0 → shiftDown B → Ind_G B → B → 0`. Both composites are morphisms
@@ -1091,48 +1197,6 @@ theorem shiftDown_assoc_mid_square (A B C : Rep k G) :
   -- collapse (via the injection-ladder squares + `whisker_assoc`/associator
   -- naturality) onto the SAME ind-level associator square `indPairing_assoc_mid_square`
   -- precomposed with the whiskered kernel inclusion `(A ◁ kernel.ι (normHom B)) ▷ C`.
-  have hindAB : indMap (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) = 𝟙 _ := by
-    rw [← indFunctor_map]; exact indFunctor.map_id _
-  have hindA : indMap (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) = 𝟙 _ := by
-    rw [← indFunctor_map]; exact indFunctor.map_id _
-  have hindBC : indMap (𝟙 (B ⊗ C : Rep k G)) = 𝟙 _ := by
-    rw [← indFunctor_map]; exact indFunctor.map_id _
-  have hAB : indMap (𝟙 (A ⊗ B : Rep k G)) = 𝟙 _ := by
-    rw [← indFunctor_map]; exact indFunctor.map_id _
-  -- `shiftDownMapIso` naturality on the kernel inclusion (`(shiftDownMapIso f).hom`
-  -- is defeq to `shiftDownMap f.hom`, whose injection square is `shiftDownMap_ι`).
-  have hiso : (shiftDownMapIso (α_ A B C)).hom ≫ kernel.ι (normHom (A ⊗ (B ⊗ C)))
-      = kernel.ι (normHom ((A ⊗ B) ⊗ C)) ≫ indMap (α_ A B C).hom := by
-    rw [shiftDownMapIso]
-    simp only [kernel.mapIso_hom, Functor.mapIso_hom, indFunctor_map]
-    exact kernel.lift_ι _ _ _
-  -- Associator move past the whiskered kernel inclusion (`whisker_assoc`); kept in
-  -- `kernel (normHom B)` form to match `whisker_assoc`'s output (`shiftDown B` is
-  -- definitionally that kernel).
-  have hwa : (α_ A (kernel (normHom B)) C).hom ≫ (A ◁ (kernel.ι (normHom B) ▷ C))
-      = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫ (α_ A (ind B) C).hom := by
-    simp [whisker_assoc]
-  -- Kernel-form finishing identity for the LHS route (defeq to the `shiftDown`
-  -- goal, so discharged by `exact`).
-  have hfin :
-      (α_ A (kernel (normHom B)) C).hom ≫
-          (A ◁ ((kernel.ι (normHom B) ▷ C) ≫ (indTensorFirstIso B C).hom)) ≫
-            (indTensorSecondIso A (B ⊗ C)).hom
-        = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫
-            (α_ A (ind B) C).hom ≫
-              (A ◁ (indTensorFirstIso B C).hom) ≫ (indTensorSecondIso A (B ⊗ C)).hom := by
-    rw [MonoidalCategory.whiskerLeft_comp]
-    simp only [Category.assoc]
-    rw [reassoc_of% hwa]
-  -- Kernel-form finishing identity for the RHS route.
-  have hfinR :
-      ((((A ◁ kernel.ι (normHom B)) ≫ (indTensorSecondIso A B).hom) ▷ C) ≫
-          (indTensorFirstIso (A ⊗ B) C).hom) ≫ indMap (α_ A B C).hom
-        = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫
-            ((indTensorSecondIso A B).hom ▷ C) ≫
-              (indTensorFirstIso (A ⊗ B) C).hom ≫ indMap (α_ A B C).hom := by
-    rw [MonoidalCategory.comp_whiskerRight]
-    simp only [Category.assoc]
   -- The ind-level associator square (`indPairing_assoc_mid_square`), with the
   -- identity pairings unfolded to the projection-formula isos.
   have hmid :
@@ -1141,82 +1205,13 @@ theorem shiftDown_assoc_mid_square (A B C : Rep k G) :
         = (α_ A (ind B) C).hom ≫
             (A ◁ (indTensorFirstIso B C).hom) ≫ (indTensorSecondIso A (B ⊗ C)).hom := by
     have h := indPairing_assoc_mid_square A B C
-    simp only [indPairingRight, indPairingLeft, hAB, hindAB, hindBC, hindA,
+    simp only [indPairingRight, indPairingLeft, indMap_id,
       Category.comp_id] at h
     exact h
-  -- LHS collapses to `((A ◁ κ_B) ▷ C) ≫ RHS-of-ind-square`.
-  have hL :
-      ((α_ A (shiftDown B) C).hom ≫
-          (A ◁ shiftDownPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G))) ≫
-            shiftDownPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)))
-            ≫ kernel.ι (normHom (A ⊗ (B ⊗ C)))
-        = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫
-            (α_ A (ind B) C).hom ≫
-              (A ◁ (indTensorFirstIso B C).hom) ≫ (indTensorSecondIso A (B ⊗ C)).hom := by
-    have eA : shiftDownPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
-          kernel.ι (normHom (A ⊗ (B ⊗ C)))
-        = (A ◁ kernel.ι (normHom (B ⊗ C))) ≫ (indTensorSecondIso A (B ⊗ C)).hom := by
-      rw [shiftDown_ladder_right_f A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 _), indPairingRight, hindA,
-        Category.comp_id]
-    have eLB : shiftDownPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G)) ≫
-          kernel.ι (normHom (B ⊗ C))
-        = (kernel.ι (normHom B) ▷ C) ≫ (indTensorFirstIso B C).hom := by
-      rw [shiftDown_ladder_left_f B C (B ⊗ C) (𝟙 _), indPairingLeft, hindBC, Category.comp_id]
-    -- Merge the whiskered inner pairing with the outer pairing, keeping the
-    -- `shiftDown`/`kernel` boundary inside the `A ◁ (…)` group (type-correct).
-    have eABm :
-        (A ◁ shiftDownPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G))) ≫
-            (shiftDownPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
-              kernel.ι (normHom (A ⊗ (B ⊗ C))))
-          = (A ◁ (shiftDownPairingLeft B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G)) ≫
-                kernel.ι (normHom (B ⊗ C)))) ≫ (indTensorSecondIso A (B ⊗ C)).hom := by
-      rw [eA]
-      conv_rhs => rw [MonoidalCategory.whiskerLeft_comp]
-      exact (Category.assoc _ _ _).symm
-    simp only [Category.assoc]
-    rw [eABm, eLB]
-    exact hfin
-  -- RHS collapses to `((A ◁ κ_B) ▷ C) ≫ LHS-of-ind-square`.
-  have hR :
-      (((shiftDownPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) ▷ C) ≫
-          shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) ≫
-            (shiftDownMapIso (α_ A B C)).hom)
-            ≫ kernel.ι (normHom (A ⊗ (B ⊗ C)))
-        = ((A ◁ kernel.ι (normHom B)) ▷ C) ≫
-            ((indTensorSecondIso A B).hom ▷ C) ≫
-              (indTensorFirstIso (A ⊗ B) C).hom ≫ indMap (α_ A B C).hom := by
-    have s1 : shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) ≫
-          ((shiftDownMapIso (α_ A B C)).hom ≫ kernel.ι (normHom (A ⊗ (B ⊗ C))))
-        = (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) ≫
-              kernel.ι (normHom ((A ⊗ B) ⊗ C))) ≫ indMap (α_ A B C).hom := by
-      rw [hiso]; exact (Category.assoc _ _ _).symm
-    have fL : shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) ≫
-          kernel.ι (normHom ((A ⊗ B) ⊗ C))
-        = (kernel.ι (normHom (A ⊗ B)) ▷ C) ≫ (indTensorFirstIso (A ⊗ B) C).hom := by
-      rw [shiftDown_ladder_left_f (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 _), indPairingLeft, hindAB,
-        Category.comp_id]
-    -- Merge the two whiskered-`▷ C` pairings, keeping the `shiftDown`/`kernel`
-    -- boundary inside the `(…) ▷ C` group (type-correct endpoints).
-    have fLR :
-        ((shiftDownPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) ▷ C) ≫
-            (shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) ≫
-              kernel.ι (normHom ((A ⊗ B) ⊗ C)))
-          = ((shiftDownPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)) ≫
-                kernel.ι (normHom (A ⊗ B))) ▷ C) ≫ (indTensorFirstIso (A ⊗ B) C).hom := by
-      rw [fL]
-      conv_rhs => rw [MonoidalCategory.comp_whiskerRight]
-      exact (Category.assoc _ _ _).symm
-    simp only [Category.assoc]
-    rw [s1, ← Category.assoc
-        ((shiftDownPairingRight A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) ▷ C), fLR,
-      shiftDown_ladder_right_f A B (A ⊗ B) (𝟙 _), indPairingRight, hAB, Category.comp_id]
-    exact hfinR
-  -- Combine in term mode (rewriting into the goal directly trips the
-  -- `instances`-transparency type-check because of the `shiftDown`/`kernel`
-  -- boundary at the mono).
   exact (cancel_mono (kernel.ι (normHom (A ⊗ (B ⊗ C))))).1
-    (hL.trans ((congrArg
-      (fun m => ((A ◁ kernel.ι (normHom B)) ▷ C) ≫ m) hmid.symm).trans hR.symm))
+    ((shiftDown_assoc_mid_square_lhs A B C).trans ((congrArg
+      (fun m => ((A ◁ kernel.ι (normHom B)) ▷ C) ≫ m) hmid.symm).trans
+        (shiftDown_assoc_mid_square_rhs A B C).symm))
 
 /-! #### Associator transport for slot-C shift-down pairings (`cup-12-5-4-2-1`)
 
@@ -1348,26 +1343,20 @@ theorem shiftDown_assoc_right_square (A B C : Rep k G) :
   -- objects while the pairings are typed with `shiftDown X` (equal only after a
   -- `def`-unfold); we keep the mixed boundaries grouped and combine whiskers via
   -- `exact` (no `kabstract`) to avoid ill-typed `rw` targets.
-  have hindA : indMap (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) = 𝟙 _ := by
-    rw [← indFunctor_map]; exact indFunctor.map_id _
-  have hindAB : indMap (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) = 𝟙 _ := by
-    rw [← indFunctor_map]; exact indFunctor.map_id _
-  have hindBC : indMap (𝟙 (B ⊗ C : Rep k G)) = 𝟙 _ := by
-    rw [← indFunctor_map]; exact indFunctor.map_id _
   -- RHS collapse (clean pair).
   have hRHS :
       shiftDownPairingRight (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) ≫
             kernel.ι (normHom ((A ⊗ B) ⊗ C))
         = ((A ⊗ B) ◁ kernel.ι (normHom C)) ≫ (indTensorSecondIso (A ⊗ B) C).hom := by
     rw [shiftDown_ladder_right_f (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 _), indPairingRight,
-      hindAB, Category.comp_id]
+      indMap_id, Category.comp_id]
   -- Clean A-slot ladder collapse (`P_A ≫ κ` is a type-correct pair).
   have eA :
       shiftDownPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
             kernel.ι (normHom (A ⊗ (B ⊗ C)))
         = (A ◁ kernel.ι (normHom (B ⊗ C))) ≫ (indTensorSecondIso A (B ⊗ C)).hom := by
     rw [shiftDown_ladder_right_f A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 _), indPairingRight,
-      hindA, Category.comp_id]
+      indMap_id, Category.comp_id]
   -- `shiftDownMap … ≫ κ` step, kept left-associated.
   have s1 :
       shiftDownPairingRight A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
@@ -1408,7 +1397,7 @@ theorem shiftDown_assoc_right_square (A B C : Rep k G) :
         = ((A ⊗ B) ◁ kernel.ι (normHom C)) ≫ (indTensorSecondIso (A ⊗ B) C).hom := by
     simp only [Category.assoc]
     rw [s1, ← Category.assoc (A ◁ shiftDownPairingRight B C (B ⊗ C) (𝟙 (B ⊗ C : Rep k G))),
-      eAB, shiftDown_ladder_right_f B C (B ⊗ C) (𝟙 _), indPairingRight, hindBC,
+      eAB, shiftDown_ladder_right_f B C (B ⊗ C) (𝟙 _), indPairingRight, indMap_id,
       Category.comp_id]
     exact hfin
   exact (cancel_mono (kernel.ι (normHom ((A ⊗ B) ⊗ C)) :
@@ -1449,10 +1438,6 @@ theorem shiftDown_assoc_left_square (A B C : Rep k G) :
           shiftDownMap (α_ A B C).inv
       = ((shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) ▷ C) ≫
           shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) := by
-  have hindAB : indMap (𝟙 ((A ⊗ B) ⊗ C : Rep k G)) = 𝟙 _ := by
-    rw [← indFunctor_map]; exact indFunctor.map_id _
-  have hindABp : indMap (𝟙 (A ⊗ B : Rep k G)) = 𝟙 _ := by
-    rw [← indFunctor_map]; exact indFunctor.map_id _
   -- RHS collapse (first-slot ladder squares, whiskered by `C`).
   have hRHS :
       (((shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) ▷ C) ≫
@@ -1463,7 +1448,7 @@ theorem shiftDown_assoc_left_square (A B C : Rep k G) :
     have hp : shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G)) ≫
           kernel.ι (normHom (A ⊗ B))
         = (kernel.ι (normHom A) ▷ B) ≫ (indTensorFirstIso A B).hom := by
-      rw [shiftDown_ladder_left_f A B (A ⊗ B) (𝟙 _), indPairingLeft, hindABp,
+      rw [shiftDown_ladder_left_f A B (A ⊗ B) (𝟙 _), indPairingLeft, indMap_id,
         Category.comp_id]
     -- The combine `(P_AB ▷ C) ≫ (κ ▷ C)` is only type-correct up to the
     -- defeq `shiftDown (A ⊗ B) = kernel (normHom (A ⊗ B))`, so it is handled
@@ -1482,7 +1467,7 @@ theorem shiftDown_assoc_left_square (A B C : Rep k G) :
             kernel.ι (normHom ((A ⊗ B) ⊗ C))
           = (kernel.ι (normHom (A ⊗ B)) ▷ C) ≫ (indTensorFirstIso (A ⊗ B) C).hom := by
       rw [shiftDown_ladder_left_f (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 _), indPairingLeft,
-        hindAB, Category.comp_id]
+        indMap_id, Category.comp_id]
     calc
       (((shiftDownPairingLeft A B (A ⊗ B) (𝟙 (A ⊗ B : Rep k G))) ▷ C) ≫
             shiftDownPairingLeft (A ⊗ B) C ((A ⊗ B) ⊗ C) (𝟙 ((A ⊗ B) ⊗ C : Rep k G))) ≫
@@ -1511,10 +1496,8 @@ theorem shiftDown_assoc_left_square (A B C : Rep k G) :
       shiftDownPairingLeft A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) ≫
             kernel.ι (normHom (A ⊗ (B ⊗ C)))
         = (kernel.ι (normHom A) ▷ (B ⊗ C)) ≫ (indTensorFirstIso A (B ⊗ C)).hom := by
-    have hindA : indMap (𝟙 (A ⊗ (B ⊗ C) : Rep k G)) = 𝟙 _ := by
-      rw [← indFunctor_map]; exact indFunctor.map_id _
     rw [shiftDown_ladder_left_f A (B ⊗ C) (A ⊗ (B ⊗ C)) (𝟙 _), indPairingLeft,
-      hindA, Category.comp_id]
+      indMap_id, Category.comp_id]
   have hfin :
       (α_ (kernel (normHom A)) B C).hom ≫
           ((kernel.ι (normHom A) ▷ (B ⊗ C)) ≫ (indTensorFirstIso A (B ⊗ C)).hom) ≫

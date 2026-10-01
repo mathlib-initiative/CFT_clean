@@ -1685,8 +1685,12 @@ Single source of truth for this identity (consumed by `CFT.TateNakayama.Duality`
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(b): evaluation pairing on a pure tensor
 lemma evalPairing_hom_tmul (A B : Rep k G) (f : A.V →ₗ[k] B.V) (a : A.V) :
     (evalPairing A B).hom ((f : ((Rep.ihom A).obj B).V) ⊗ₜ a) = f a := by
-  rw [evalPairing, Rep.hom_comp]
-  erw [Representation.IntertwiningMap.comp_apply]
+  -- PORT (port-cup-l15-1): the source's `erw [comp_apply]` is a plain `rw` here; the residual
+  -- goal identifies `Rep.ihom` with `ihom` and the braiding/evaluation of `Rep` on a pure tensor,
+  -- a Mathlib-side defeq (the statement's `(f : ((Rep.ihom A).obj B).V)` coercion is itself not
+  -- type-correct at `.implicit`, so the `comm_apply`/`ihom_ev_app_hom` rewrites cannot fire).
+  rw [evalPairing, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+  rfl
 
 /-- The **contravariant internal-Hom dual** of a short complex `0 → A′ → A → A″ → 0`
 (`SA`) with fixed target `C`: the short complex

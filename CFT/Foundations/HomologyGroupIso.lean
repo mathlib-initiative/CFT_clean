@@ -61,6 +61,10 @@ lemma compatLinearEquiv_toLinearMap (e : H₁ ≃* H₂) {A : Rep k H₁} {B : R
 `chainsMap e.toMonoidHom φ.inv : inhomogeneousChains A ⟶ inhomogeneousChains B`,
 relabeling `H₁ⁿ →₀ A` to `H₂ⁿ →₀ B` by `e` and `φ.inv`. -/
 -- blueprint.tex foundations:inf (Def. 1.15)
+-- Transparent wrapper (`groupHomology.chainsMap e.toMonoidHom φ.inv`): `implicit_reducible`, so
+-- proofs about it typecheck at `.implicit` (PORT_STANDARD.md §3 rule 3; twin of the
+-- `cochainsMapOfCompatiblePair` tag in `CohomologyGroupIso.lean`).
+@[implicit_reducible]
 noncomputable def chainsMapOfCompatiblePair (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
     (φ : Rep.res e.toMonoidHom B ≅ A) :
     inhomogeneousChains A ⟶ inhomogeneousChains B :=
@@ -90,6 +94,8 @@ instance chainsMapOfCompatiblePair_isIso (e : H₁ ≃* H₂) {A : Rep k H₁} {
 
 /-- **The change-of-group chain isomorphism for a compatible pair `(e, φ)`.** -/
 -- blueprint.tex foundations:inf (Def. 1.15)
+-- Transparent wrapper (`asIso` of `chainsMapOfCompatiblePair`): `implicit_reducible`.
+@[implicit_reducible]
 noncomputable def chainsIsoOfCompatiblePair (e : H₁ ≃* H₂) {A : Rep k H₁} {B : Rep k H₂}
     (φ : Rep.res e.toMonoidHom B ≅ A) :
     inhomogeneousChains A ≅ inhomogeneousChains B :=
@@ -103,6 +109,9 @@ pair `(e, φ)`.**  For a group isomorphism `e : H₁ ≃* H₂`, `A : Rep k H₁
 obtained by applying the `n`-th homology functor to `chainsIsoOfCompatiblePair`.
 Its forward map is the ordinary functoriality map `groupHomology.map e.toMonoidHom φ.inv n`. -/
 -- blueprint.tex foundations:inf (Def. 1.15)
+-- Transparent wrapper (`homologyFunctor.mapIso` of `chainsIsoOfCompatiblePair`):
+-- `implicit_reducible`.
+@[implicit_reducible]
 noncomputable def groupHomologyIsoOfCompatiblePair (e : H₁ ≃* H₂) {A : Rep k H₁}
     {B : Rep k H₂} (φ : Rep.res e.toMonoidHom B ≅ A) (n : ℕ) :
     groupHomology A n ≅ groupHomology B n :=

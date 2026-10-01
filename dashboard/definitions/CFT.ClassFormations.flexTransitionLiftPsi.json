@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexTransitionLiftPsi",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: the first five factors of `flexTransitionLiftComp`, a composite of named morphisms.",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_flc.json CFT.ClassFormations.FlexibilityLayerCompact (before; listed in `needs` of flexTransitionLiftPsi_norm_ker, flexTransitionLift_negOne_chainsIso₀) -> .lake/seams_flc2.json after the fix: hidden_needs_ours 4 -> 0, no CFT.* name in any `needs`"
+  }
+ ],
+ "reason": "Transparent wrapper: a composite of named morphisms, nothing hidden.",
+ "task": "port-classformations-l11-1",
+ "date": "2026-10-01"
+}

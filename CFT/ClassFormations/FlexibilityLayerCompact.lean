@@ -731,6 +731,29 @@ theorem flexLayerTopology_isTopologicalAddGroup :
 
 end HomologyModel
 
+section ChainsIsoZero
+
+/-- **Peeling a `ModuleCat` iso**: `e.hom x = y` gives `x = e.inv y`. -/
+lemma moduleCatIso_eq_inv_hom_of_hom_eq {W₁ W₂ : ModuleCat.{u} k} (e : W₁ ≅ W₂) (x : W₁)
+    (y : W₂) (hxy : e.hom.hom x = y) : x = e.inv.hom y := by
+  rw [← hxy, ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
+
+/-- On chain degree `0`, the inverse of `groupHomology.chainsIso₀` sends `x` to the single
+chain on the empty tuple. -/
+lemma chainsIso₀_inv_hom_apply {H : Type u} [Group H] (M : Rep k H) (x : M.V) :
+    (groupHomology.chainsIso₀ M).inv.hom x = Finsupp.single (default : Fin 0 → H) x := by
+  simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso, ModuleCat.hom_ofHom,
+    LinearEquiv.coe_coe, Finsupp.uniqueLinearEquiv_symm_apply]
+
+/-- On chain degree `0`, `groupHomology.chainsIso₀` sends a single chain (on the unique empty
+tuple) to its coefficient. -/
+lemma chainsIso₀_hom_hom_single {H : Type u} [Group H] (M : Rep k H) (g : Fin 0 → H)
+    (b : M.V) : (groupHomology.chainsIso₀ M).hom.hom (Finsupp.single g b) = b := by
+  rw [Subsingleton.elim g default, ← chainsIso₀_inv_hom_apply, ← ModuleCat.comp_apply,
+    Iso.inv_hom_id, ModuleCat.id_apply]
+
+end ChainsIsoZero
+
 section TransitionContinuity
 
 variable {A : Rep k G} (hlc : IsLevelCompact A) (F : FlexibleFamily A)
@@ -1185,7 +1208,7 @@ hypothesis of `flexLayer_continuous_transition_of_lift`, and it is what makes
 `restrictedDeflationTateNegLayer`) into its four homology factors and rewriting
 factor-by-factor with the four induced-homology `mkQ` identities. -/
 -- blueprint.tex cf:flexibility (term-level lift descends to F.transition, i ≤ -2)
--- Long proof (≈106 lines, 91 without comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- Long proof (≈109 lines, 95 without comments); three questions (PORT_STANDARD.md §3 rule 7):
 -- * Is the length necessary?  Yes, and the length is intrinsic: the transition is a composite of
 --   four homology factors (`restrictedDeflationTateNegLayer`), and for each factor the proof
 --   supplies the cocycle membership (`hz1`…`hz4`) and peels one `mkQ` identity (`h1`…`h3`); the
@@ -1195,7 +1218,8 @@ factor-by-factor with the four induced-homology `mkQ` identities. -/
 --   (`tateNegIsoHomology_hom_mkQ`, `restrictedDeflationHomologyLE_mkQ`,
 --   `tateNegIsoHomology_inv_mkQ`, `restrictedInfTransTateIso_hom_mkQ`,
 --   `tateNegTermHom_mem_ker`, `chainsMap_f_mem_ker_sc_g`, …); what remains is their
---   composition.  The `peel` helper is used once only.
+--   composition.  The generic iso-peeling step (formerly an inline `peel` helper) is extracted
+--   as `moduleCatIso_eq_inv_hom_of_hom_eq`.
 -- * Strategy suboptimal or circular?  Not circular; see `flexTransitionLift_cycles_le_two` for
 --   the construction-level alternative (one chain map instead of four factors).
 lemma flexTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2)
@@ -1211,11 +1235,6 @@ lemma flexTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2)
   have : NeZero n := ⟨by rintro rfl; rw [Int.negSucc_eq] at hi2; norm_num at hi2⟩
   have hres : (ComplexShape.embeddingUpIntLE (-1)).f n = Int.negSucc n := by
     simp only [ComplexShape.embeddingUpIntLE_f]; omega
-  -- peel helper: `e.hom x = y → x = e.inv y` for a `ModuleCat` iso.
-  have peel : ∀ {W₁ W₂ : ModuleCat.{u} k} (e : W₁ ≅ W₂) (x : W₁) (y : W₂),
-      e.hom.hom x = y → x = e.inv.hom y := by
-    intro W₁ W₂ e x y hxy
-    rw [← hxy, ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
   -- Restate the whole goal in the raw `Rep.subrepresentation` spelling (defeq to
   -- `F.residualRep`, checked at default transparency by `show`) AND with `F.transition`
   -- delta-unfolded to `restrictedDeflationTransition`.  This makes every object uniformly
@@ -1252,7 +1271,8 @@ lemma flexTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2)
     tateNegTermHom_mem_ker (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup)
         (F.sub V)
       (F.sub_le_comap V)) n z
-  have h1 := peel _ _ _ (tateNegIsoHomology_hom_mkQ
+  have h1 :=
+    moduleCatIso_eq_inv_hom_of_hom_eq _ _ _ (tateNegIsoHomology_hom_mkQ
     (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) (F.sub V)
         (F.sub_le_comap V)) n z hz1)
   set t1 : LinearMap.ker ((groupHomology.inhomogeneousChains
@@ -1279,8 +1299,9 @@ lemma flexTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2)
                 (restrictedCoeffNormLE h (F.sub V) (F.sub U) (F.sub_le_comap V)
                   (F.sub_le_comap U) (F.transition_le h))))
         n t1.val (LinearMap.mem_ker.mp t1.2))
-  have h2 := peel _ _ _ (restrictedDeflationHomologyLE_mkQ h (F.sub V) (F.sub U)
-    (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h) n t1 hz2)
+  have h2 :=
+    moduleCatIso_eq_inv_hom_of_hom_eq _ _ _ (restrictedDeflationHomologyLE_mkQ h (F.sub V)
+    (F.sub U) (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h) n t1 hz2)
   set t2 : LinearMap.ker ((groupHomology.inhomogeneousChains
       (subrepUD h (F.sub U) (F.sub_le_comap U))).sc n).g.hom := ⟨_, hz2⟩ with ht2
   have hz3 : ((tateComplex (subrepUD h (F.sub U) (F.sub_le_comap U))).restrictionXIso
@@ -1290,7 +1311,8 @@ lemma flexTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2)
           (Int.negSucc n)).g.hom :=
     tateNegTermInv_restrictionXIso_mem_cycles
       (subrepUD h (F.sub U) (F.sub_le_comap U)) n t2
-  have h3 := peel _ _ _ (tateNegIsoHomology_inv_mkQ
+  have h3 :=
+    moduleCatIso_eq_inv_hom_of_hom_eq _ _ _ (tateNegIsoHomology_inv_mkQ
     (subrepUD h (F.sub U) (F.sub_le_comap U)) n t2 hz3)
   set t3 : LinearMap.ker ((tateComplex (subrepUD h (F.sub U) (F.sub_le_comap U))).sc
       (Int.negSucc n)).g.hom := ⟨_, hz3⟩ with ht3
@@ -2014,15 +2036,17 @@ presentation `tateComplexScNegOneIso`, to the restricted coefficient norm
 This is the genuine cochain/norm content isolating `flexTransitionLift` from the
 homology-model plumbing.  Deferred proof (task `-2`). -/
 -- blueprint.tex cf:flexibility (term-level lift coefficient identity, i = -1)
--- Long proof (≈102 lines, 91 without comments); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Yes: at chain degree `0` the lift is `ψ` followed by the final Tate
---   term, and the proof evaluates both on `chainsIso₀` (Helpers A and B), each by unfolding one
---   factor to the coefficient map on the empty tuple; the two helpers are stated inline because
---   their statements mention the local `chainsIso₀` spellings of this goal.
--- * General lemma to extract, or a construction to fix?  Extraction considered: Helpers A and B
---   are the natural candidates, but each is used exactly once and their statements are as long
---   as their proofs; the underlying cause is the four-factor definition of `flexTransitionLift`
---   (see `flexTransitionLift_cycles_le_two`).
+-- Long proof (≈95 lines, 85 without comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: at chain degree `0` the lift is `ψ` followed by the final
+--   Tate term, and the proof evaluates both on `chainsIso₀` (Helpers A and B), each by unfolding
+--   one factor to the coefficient map on the empty tuple.
+-- * General lemma to extract, or a construction to fix?  Extracted: the two general
+--   degree-`0` facts about `groupHomology.chainsIso₀` (formerly the inline `hsingle_inv` /
+--   `hsingleU`) are now `chainsIso₀_inv_hom_apply` / `chainsIso₀_hom_hom_single`, stated for any
+--   `M : Rep k H` (Mathlib has neither).  Helpers A and B stay inline: their statements name this
+--   goal's `ψ`, `subrepUD` and `restrictedInfTransTateTerm` and each is used once; the remaining
+--   cause is the four-factor definition of `flexTransitionLift` (see
+--   `flexTransitionLift_cycles_le_two`).
 -- * Strategy suboptimal or circular?  Not circular.
 lemma flexTransitionLift_negOne_chainsIso₀ (hi : (-1 : ℤ) ≤ -1)
     (z : ↥(flexLayerCycles F V (-1)))
@@ -2079,13 +2103,6 @@ lemma flexTransitionLift_negOne_chainsIso₀ (hi : (-1 : ℤ) ≤ -1)
       = (restrictedInfTransCoeffIso h (F.sub U) (F.sub_le_comap U)).hom.hom
           ((groupHomology.chainsIso₀ (subrepUD h (F.sub U) (F.sub_le_comap U))).hom.hom
             ((flexTransitionLiftPsi F h 0).hom z.val)) := by
-    -- On chain degree `0` the inverse chain-iso sends `x` to `single default x`.
-    have hsingle_inv : ∀ {H : Type u} [Group H] (M : Rep k H) (x : M.V),
-        (groupHomology.chainsIso₀ M).inv.hom x
-          = Finsupp.single (default : Fin 0 → H) x := by
-      intro H _ M x
-      simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso, ModuleCat.hom_ofHom,
-        LinearEquiv.coe_coe, Finsupp.uniqueLinearEquiv_symm_apply]
     set y := (flexTransitionLiftPsi F h 0).hom z.val with hy_def
     set a := (groupHomology.chainsIso₀ (subrepUD h (F.sub U) (F.sub_le_comap U))).hom.hom y
       with ha
@@ -2094,7 +2111,7 @@ lemma flexTransitionLift_negOne_chainsIso₀ (hi : (-1 : ℤ) ≤ -1)
       have hinv : (groupHomology.chainsIso₀ (subrepUD h (F.sub U) (F.sub_le_comap U))).inv.hom a
           = y := by
         rw [ha, ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
-      rw [← hinv, hsingle_inv]
+      rw [← hinv, chainsIso₀_inv_hom_apply]
       exact congrArg (fun p => Finsupp.single p a) (Subsingleton.elim _ _)
     have hstep : (restrictedInfTransTateTerm h (F.sub U) (F.sub_le_comap U)
           (Int.negSucc 0)).hom (Finsupp.single
@@ -2105,16 +2122,8 @@ lemma flexTransitionLift_negOne_chainsIso₀ (hi : (-1 : ℤ) ≤ -1)
               ((default : Fin 0 → ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)) i))
             ((restrictedInfTransCoeffIso h (F.sub U) (F.sub_le_comap U)).hom.hom a) :=
       restrictedInfTransTateTerm_negSucc_single h (F.sub U) (F.sub_le_comap U) 0 default a
-    have hsingleU : ∀ (g : Fin 0 → (G ⧸ U.toSubgroup)) (b : (F.residualRep U).V),
-        (groupHomology.chainsIso₀ (F.residualRep U)).hom.hom (Finsupp.single g b) = b := by
-      intro g b
-      have hsg : Finsupp.single g b
-          = (groupHomology.chainsIso₀ (F.residualRep U)).inv.hom b := by
-        rw [hsingle_inv]
-        exact congrArg (fun p => Finsupp.single p b) (Subsingleton.elim _ _)
-      rw [hsg, ← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
     rw [hy, hstep]
-    exact hsingleU _ _
+    exact chainsIso₀_hom_hom_single _ _ _
   rw [hB, hA]
   -- Both sides reduce to `layerNormTransition h` on underlying `A`-vectors.
   have hitc : ∀ y : (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)

@@ -80,13 +80,24 @@ notes: |
     `normSubImage`: consumer rewrites with the equation lemma (api-lemma verdict).
     `flexFU`/`flexFV`/`flexNTilde` (existing api-lemma verdicts, l05-1): consumers repointed to
     `flexFV_coe` + `layerNormTransition_comp`/`_self` instead of unfolding; no seam left.
-    `flexTransitionLift` (a `cast`): `unfold` → `rw [flexTransitionLift, …]` cleared its seam.
+    `flexTransitionLift` (a `cast`): `unfold` → `rw [flexTransitionLift, …]` cleared its seam;
+    consumers go through `flexTransitionLift_eq` (api-lemma verdict).
   - Result: hidden `ours` 0 and declared `ours` 0 in all six modules (seamcheck .lake/seams5c.json,
-    .lake/seams_flc2.json); 12 hidden upstream rows and the 9 declared rows annotated.
+    .lake/seams_flc2.json); 8 hidden upstream rows and the 9 declared rows annotated.
   - Long proofs: 11 in FlexibilityLayerCompact > 40 raw lines carry three-question comments; the two
     ≈100 (flexTransitionLift_desc 106, flexTransitionLift_negOne_chainsIso₀ 102 raw; 91 each without
     comments) justify the length: the membership/`mkQ` pieces are already lemmas, what remains is
     their composition; the construction-level fix would be to define the lift as one chain map.
+
+  2026-10-01 (session 2, review round 1):
+  - Wrote the six missing verdict files (seams_flc.json `needs` → seams_flc2.json clean):
+    flexLayerHomologyEquiv, flexTransitionLiftComp, flexTransitionLiftPsi, flexTransitionLiftAux,
+    tateNegReindexXIso (tagged), flexTransitionLift (api-lemma, `flexTransitionLift_eq`).
+  - Extracted general lemmas in a new `section ChainsIsoZero` of FlexibilityLayerCompact:
+    `chainsIso₀_inv_hom_apply`, `chainsIso₀_hom_hom_single` (any `M : Rep k H`; were the inline
+    `hsingle_inv`/`hsingleU` of flexTransitionLift_negOne_chainsIso₀, now ≈95 lines) and
+    `moduleCatIso_eq_inv_hom_of_hom_eq` (was the inline `peel` of flexTransitionLift_desc, now ≈109
+    lines, 95 without comments; the rest is the four-factor composition). Comments updated.
   Lessons:
   - Next time, run seamcheck on a 2000-line module under `nohup` from the start: FlexibilityLayerCompact
     (53 theorems) takes ≈20 min at `--jobs 1`, and a foreground run inside the 600 s tool cap leaves
@@ -100,3 +111,9 @@ notes: |
     intermediate layer), the per-summand `rw` did.
   - Next time, watch for the perl/sed character class `[₁₂]` on subscripts: without `-CSD`/UTF-8
     mode it matches bytes and silently edits nothing.
+  - Next time, write one verdict file for every CFT.* name in any seamcheck `needs` list of the
+    *before* run (script over `fails[].needs`), not only for the definitions whose tag you
+    remember: six were missed here and cost a review round.
+  - Next time a long proof has an inline `have` that quantifies over its own `{H} [Group H] (M)`
+    or never mentions a local, it is the extractable lemma — lift it before writing the
+    three-questions comment.

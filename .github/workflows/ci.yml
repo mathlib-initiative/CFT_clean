@@ -21,6 +21,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # The hosted runner has ~14 GB free; the lake cache (~2 GB archive), Mathlib's olean cache and this
+      # repository's own build output outgrew it on 2026-10-01 (PR #23: "No space left on device" at job
+      # 4102/4141). Preinstalled toolchains we never use take ~25 GB — drop them first.
+      - name: Free disk space
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost /usr/local/.ghcup /usr/share/swift /usr/local/share/chromium \
+            /usr/local/share/powershell /usr/lib/jvm || true
+          sudo docker image prune --all --force > /dev/null 2>&1 || true
+          sudo apt-get clean > /dev/null 2>&1 || true
+          df -h / | tail -1
+
       - name: Build
         uses: leanprover/lean-action@v1
         with:
@@ -38,6 +51,13 @@ jobs:
       # characteristic failure of this repository's purpose, and it surfaces as a
       # confusing olean load error rather than an obvious version complaint.
       # `always()` so this still reports when the build above has already failed.
+      # Disk margin after the build, so the next "No space left on device" is visible before it happens.
+      - name: Disk usage
+        if: always()
+        run: |
+          df -h / | tail -1
+          du -sh .lake/packages .lake/build 2>/dev/null || true
+
       - name: Toolchain / Mathlib consistency
         if: always()
         run: |

@@ -118,7 +118,6 @@ theorem corResHomology_shiftDown_δ_res_naturality (A : Rep.{u} k G) (U H : Subg
               (groupHomology.δ (shiftDownShortComplex_res_shortExact A H) (n + 1) n rfl)
               (corHomology (shiftDown A) H n) (resHomology (shiftDown A) U n)))))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Iterated δ-naturality of `corHomology ≫ resHomology`** (LHS of the homology
 double-coset formula).  `corResHomology(A)_{n+p} ≫ δ^p_U = δ^p_H ≫
 corResHomology(A₋ₚ)_n`, by induction on `p` from the single-step square
@@ -150,6 +149,8 @@ theorem corResHomology_shiftDownIter_δ_res_naturality (A : Rep.{u} k G) (U H : 
   induction p generalizing n with
   | zero =>
     rw [shiftDownIter_δ_res, shiftDownIter_δ_res]
+    -- Declared seam: the base case identifies `shiftDownIter A 0` with `A` (see the annotation).
+    set_option backward.isDefEq.respectTransparency false in
     exact hcomm (n + 0) n (by omega)
   | succ p ih =>
     -- Single-step square at `A₋ₚ = shiftDownIter A p`, degree `n`.
@@ -346,7 +347,6 @@ theorem dcTermHomology_shiftDown_δ_res_naturality (U H : Subgroup G) (A : Rep.{
   have T2 := (congrArg (fun m => _ ≫ m) T3).trans ((reassoc_of% S2) _)
   exact (congrArg (fun m => _ ≫ m) T2).trans ((reassoc_of% S1) _)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Iterated δ-naturality of the homology double-coset term `dcTermHomology`**
 (RHS, per-`σ`).  `dcTermHomology(A)_{n+p} ≫ δ^p_U = δ^p_H ≫
 dcTermHomology(A₋ₚ)_n`, by induction on `p` from the single-step square
@@ -381,6 +381,8 @@ theorem dcTermHomology_shiftDownIter_δ_res_naturality (U H : Subgroup G) (A : R
   induction p generalizing n with
   | zero =>
     rw [shiftDownIter_δ_res, shiftDownIter_δ_res]
+    -- Declared seam: the base case identifies `shiftDownIter A 0` with `A` (see the annotation).
+    set_option backward.isDefEq.respectTransparency false in
     exact hcomm (n + 0) n (by omega)
   | succ p ih =>
     -- Single-step square at `A₋ₚ = shiftDownIter A p`, degree `n`.

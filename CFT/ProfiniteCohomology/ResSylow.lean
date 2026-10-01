@@ -84,6 +84,27 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 variable [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
 variable (A : Rep.{u} k G) (p : ℕ) [Fact p.Prime]
 
+omit [Fact (Nat.Prime p)] in
+/-- An additive map sends the `p`-primary component into the `p`-primary component (the step
+`p ^ m • x = 0 ⇒ p ^ m • f x = 0` used several times below). -/
+private theorem map_mem_primaryComponent {M N F : Type*} [AddCommGroup M] [AddCommGroup N]
+    [FunLike F M N] [AddMonoidHomClass F M N] (f : F) {x : M}
+    (hx : x ∈ AddCommGroup.primaryComponent M p) :
+    f x ∈ AddCommGroup.primaryComponent N p := by
+  obtain ⟨m, hm⟩ := (AddCommGroup.mem_primaryComponent).1 hx
+  exact (AddCommGroup.mem_primaryComponent).2 ⟨m, by rw [← map_nsmul, hm, map_zero]⟩
+
+omit [TopologicalSpace k] [DiscreteTopology k] in
+/-- The cohomology map along a group isomorphism `e`, with identity coefficients, is an
+isomorphism: it is the `.hom` of Mathlib's `groupCohomology.mapIso e.symm (LinearEquiv.refl _)`. -/
+private theorem isIso_map_mulEquiv_id {K L : Type u} [Group K] [Group L] (e : K ≃* L)
+    (X : Rep.{u} k L) (n : ℕ) :
+    IsIso (groupCohomology.map e.toMonoidHom (𝟙 (Rep.res e.toMonoidHom X)) n) := by
+  have hI := (groupCohomology.mapIso (A := Rep.res e.toMonoidHom X) (B := X) e.symm
+    (LinearEquiv.refl k _) (fun g => LinearMap.ext fun x => by simp) n).isIso_hom
+  rw [groupCohomology.mapIso_hom] at hI
+  rwa [groupCohomology.map_congr rfl rfl n] at hI
+
 /-- **Finite-layer continuous apex ≅ abstract cohomology** (`foundations:res-sylow`,
 res-sylow bridge piece (1)).
 
@@ -270,9 +291,7 @@ theorem continuousInflationMap_mem_primaryComponent {V U : OpenNormalSubgroup G}
     (continuousInflationMap (discreteModel A) n h) ξ₀ ∈ AddCommGroup.primaryComponent
         (continuousCohomology n
             ((relInvariantsFunctor k (V : Subgroup G)).obj (discreteModel A))) p := by
-  obtain ⟨m, hm⟩ := (AddCommGroup.mem_primaryComponent).1 hξ₀
-  refine (AddCommGroup.mem_primaryComponent).2 ⟨m, ?_⟩
-  rw [← map_nsmul, hm, map_zero]
+  exact map_mem_primaryComponent p _ hξ₀
 
 omit [TopologicalSpace k] [DiscreteTopology k] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **(b) Restriction is injective on the `p`-part of a finite layer**
@@ -452,25 +471,10 @@ theorem res_layerImage_eq_zero_of_continuousLayerRes
         (Rep.quotientToInvariants A (V : Subgroup G))) fixedInclRes n with hcc
   -- `key : 0 = cc (transport r)`.
   -- The transport map is an isomorphism (map along a `MulEquiv`, identity coeff).
-  have : IsIso transport := by
-    have hI := (groupCohomology.mapIso
-      (A := Rep.res (restrictionLayerEquiv (H := Gₚ.toSubgroup) (V : Subgroup G)).toMonoidHom
-        (Rep.res (Gₚ.toSubgroup.map (QuotientGroup.mk' (V : Subgroup G))).subtype
-          (Rep.quotientToInvariants A (V : Subgroup G))))
-      (B := Rep.res (Gₚ.toSubgroup.map (QuotientGroup.mk' (V : Subgroup G))).subtype
-          (Rep.quotientToInvariants A (V : Subgroup G)))
-      (restrictionLayerEquiv (H := Gₚ.toSubgroup) (V : Subgroup G)).symm
-      (LinearEquiv.refl k _) (fun g => LinearMap.ext fun x => by simp) n).isIso_hom
-    rw [groupCohomology.mapIso_hom] at hI
-    rwa [groupCohomology.map_congr rfl rfl n] at hI
-  -- `r` is `p`-primary (image of the `p`-primary `ξV` under an additive map)…
-  have hr_prim : r ∈ AddCommGroup.primaryComponent _ p := by
-    obtain ⟨m, hm⟩ := (AddCommGroup.mem_primaryComponent).1 hξV
-    exact (AddCommGroup.mem_primaryComponent).2 ⟨m, by rw [hr, ← map_nsmul, hm, map_zero]⟩
-  -- …and hence so is `transport r`.
-  have htr_prim : transport r ∈ AddCommGroup.primaryComponent _ p := by
-    obtain ⟨m, hm⟩ := (AddCommGroup.mem_primaryComponent).1 hr_prim
-    exact (AddCommGroup.mem_primaryComponent).2 ⟨m, by rw [← map_nsmul, hm, map_zero]⟩
+  have : IsIso transport := isIso_map_mulEquiv_id _ _ n
+  -- `r` — hence `transport r` — is `p`-primary (images of the `p`-primary `ξV`).
+  have htr_prim : transport r ∈ AddCommGroup.primaryComponent _ p :=
+    map_mem_primaryComponent p _ (map_mem_primaryComponent p _ hξV)
   -- Step 2: coeff-change is injective on the `p`-part, so `transport r = 0`.
   have htr0 : transport r = 0 :=
     coeffChange_injOn_primaryComponent A p Gₚ hGp V n (transport r) htr_prim key.symm
@@ -713,9 +717,8 @@ theorem layer_conclusion
   have hxiV :
       (finiteLayerContApexIso A V n).hom ((continuousInflationMap (discreteModel A) n hV) ξ₀)
       ∈ AddCommGroup.primaryComponent
-          (groupCohomology (Rep.quotientToInvariants A (V : Subgroup G)) n) p := by
-    obtain ⟨m, hm⟩ := (AddCommGroup.mem_primaryComponent).1 hxi
-    exact (AddCommGroup.mem_primaryComponent).2 ⟨m, by rw [← map_nsmul, hm, map_zero]⟩
+          (groupCohomology (Rep.quotientToInvariants A (V : Subgroup G)) n) p :=
+    map_mem_primaryComponent p _ hxi
   have hxiV0 :
       (finiteLayerContApexIso A V n).hom ((continuousInflationMap (discreteModel A) n hV) ξ₀) = 0 :=
     res_injOn_primaryComponent_layerImage A p Gₚ hGp V n _ hxiV hlayer

@@ -51,7 +51,6 @@ section TransportRes
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   (A : Rep k G) (H : Subgroup G) (W₀ : OpenNormalSubgroup G)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Finite change-of-group square (fgc-free heart of the per-layer
 compatibility).** Restriction of ordinary group cohomology from the finite
 layer `HU/U = (layerHom H U).range` to `H/(H∩U)`, followed by the layer
@@ -70,6 +69,8 @@ theorem res_layerTransportMap_eq_layerRes (n : ℕ) :
   rw [CFT.Foundations.res, layerTransportMap, layerRes, ← groupCohomology.map_comp]
   refine groupCohomology.map_congr ?_ ?_ n
   · ext x
+    rw [MonoidHom.comp_apply, MonoidHom.comp_apply, MulEquiv.toMonoidHom_eq_coe,
+      MonoidHom.coe_ofClass, MonoidHom.comp_apply, QuotientGroup.mk'_apply, layerGroupEquiv_mk]
     rfl
   · ext x
     rfl

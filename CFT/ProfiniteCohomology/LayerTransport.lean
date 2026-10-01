@@ -79,8 +79,13 @@ Equivariance holds because on the class `[h]` (`h ∈ H`) both sides act by
 through the `(H∩U)`-quotient action `(res A).ρ h = A.ρ ↑h`.
 
 **This is a monomorphism of the direct system, NOT a term-wise iso** (module
-docstring): `A^U ⊊ (res A)^{H∩U}` in general. -/
+docstring): `A^U ⊊ (res A)^{H∩U}` in general.
+
+`@[implicit_reducible]`: a transparent wrapper — `Rep.ofHom` of `Submodule.inclusion`, the
+intertwining a `Prop` side goal (the same shape as `fixedInclRes`); consumers read
+`(transportCoeff A H U).hom x` as `x` without a transparency seam. -/
 -- blueprint.tex triviality:sylow (2) (coefficient map of the direct system, forward-oriented)
+@[implicit_reducible]
 noncomputable def transportCoeff :
     haveI : (U : Subgroup G).Normal := U.isNormal'
     haveI : ((U : Subgroup G).subgroupOf H).Normal := U.isNormal'.subgroupOf H

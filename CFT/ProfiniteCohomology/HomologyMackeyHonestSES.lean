@@ -166,8 +166,12 @@ noncomputable abbrev coinvariantsMidMap (S : ShortComplex (Rep k G))
 /-- **Honest coinvariants SES (i).** `0 → ker f' → X₁_N → coimage f' → 0`, the
 cokernel sequence of `kernel.ι f'` (`coimage f' = cokernel (kernel.ι f')`).  A
 purely formal abelian kernel/cokernel sequence — the op-dual of
-`invariantsSESCokernel`, needing no right-exactness. -/
+`invariantsSESCokernel`, needing no right-exactness.
+
+`@[implicit_reducible]`: a transparent wrapper — Mathlib's `ShortComplex.cokernelSequence` of a
+known map (as `invariantsSESCokernel`), with no API of its own. -/
 -- blueprint.tex foundations:tate-les
+@[implicit_reducible]
 noncomputable def coinvariantsSESCokernel (S : ShortComplex (Rep k G))
     (N : Subgroup G) [N.Normal] : ShortComplex (Rep k (G ⧸ N)) :=
   ShortComplex.cokernelSequence (kernel.ι (coinvariantsMidMap S N))
@@ -175,8 +179,13 @@ noncomputable def coinvariantsSESCokernel (S : ShortComplex (Rep k G))
 /-- **Honest coinvariants SES (ii).** `0 → coimage f' → X₂_N → X₃_N → 0`, where
 the mono `coimage f' → X₂_N` is `Abelian.factorThruCoimage f'` and the epi
 `X₂_N → X₃_N` is `g' = F.map S.g` (`epi_g` by right-exactness).  The op-dual of
-`invariantsSESImage`; needs right-exactness. -/
+`invariantsSESImage`; needs right-exactness.
+
+`@[implicit_reducible]`: a transparent wrapper — `ShortComplex.mk` of the known maps
+`Abelian.factorThruCoimage f'` and `F.map S.g` (as `invariantsSESImage`), the zero condition
+a `Prop` field. -/
 -- blueprint.tex foundations:tate-les
+@[implicit_reducible]
 noncomputable def coinvariantsSESImage (S : ShortComplex (Rep k G))
     (N : Subgroup G) [N.Normal] : ShortComplex (Rep k (G ⧸ N)) :=
   ShortComplex.mk (Abelian.factorThruCoimage (coinvariantsMidMap S N))

@@ -322,11 +322,12 @@ theorem tateCupOfRelabel_degree_zero (e : H₁ ≃* H₂) (A B C : Rep k H₂) (
       ((Rep.resFunctor.{u} e.toMonoidHom).obj C) (relabelTatePairing e φ))]
   -- BUMP (A.1): the goal is already right-associated here; the former `erw [Category.assoc]`
   -- now unfolds `invariantsCup` to find a bracket, hiding the pattern of the next rewrite.
-  -- The closing `rfl` is discharged by `erw` itself (BUMP.md A.3).
-  erw [reassoc_of% (invariantsCup_relabelH0_naturality e A B C φ)]
+  -- The closing `rfl` is discharged by `erw` itself (BUMP.md A.3).  The two `erw` below
+  -- survive `dashboard/tools/sweep_erw.py run` (port-cup-l22-1): as plain `rw` they fail.
+  rw [reassoc_of% (invariantsCup_relabelH0_naturality e A B C φ)]
   erw [← reassoc_of%
     (CFT.Foundations.tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero e C)]
-  erw [Iso.hom_inv_id, Category.comp_id]
+  erw [Iso.hom_inv_id]; rw [Category.comp_id]
 
 /-- Clause (iii) (`delta_left`) of `IsTateCup` for the transported family
 `tateCupOfRelabel e`: conjugate `tateCup_isTateCup.delta_left` on `H₁` by the
@@ -470,12 +471,12 @@ theorem tateCupOfRelabel_delta_right (e : H₁ ≃* H₂) :
   -- exactly as in the `delta_left` clause.
   rcases Int.even_or_odd p with hp | hp
   · rw [Even.neg_one_pow (Int.natAbs_even.mpr hp)]
-    erw [one_smul, one_smul]
+    rw [one_smul, one_smul]
     simp only [Category.assoc]
     rw [tailEq]
     simp only [Category.comp_id]
   · rw [Odd.neg_one_pow (Int.natAbs_odd.mpr hp)]
-    erw [neg_one_smul, neg_one_smul]
+    rw [neg_one_smul, neg_one_smul]
     simp only [Preadditive.neg_comp, Preadditive.comp_neg, Category.assoc]
     rw [tailEq]
     simp only [Category.comp_id]

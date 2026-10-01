@@ -146,25 +146,23 @@ private lemma modifiedHomologyZeroIsoTateNegOne_hom_mk (A : Rep k G) (a : A)
       ModuleCat.hom_comp, LinearMap.comp_apply]
   have hDrel := (moduleCatHomologyIso_inv_mk ((tateComplex A).sc' (-2) (-1) 0)
     ⟨(chainsIso₀ A).inv.hom a, hmemsc⟩).symm
-  -- Unfold the composite application to a nested form (defeq).
-  change ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
-    ((ShortComplex.homologyMapIso
-          (CFT.ProfiniteCohomology.tateComplexScNegOneIso A)).inv.hom
-      ((CFT.ProfiniteCohomology.normShortComplex A).moduleCatHomologyIso.inv.hom
-        ((CFT.ProfiniteCohomology.modifiedHomologyZeroIsoNormShortComplexH A).hom.hom
-          (Submodule.Quotient.mk (⟨a, hcyc⟩ : CFT.ProfiniteCohomology.normKer A)))))
-    = _
+  rw [CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne]
+  simp only [Iso.trans_hom, Iso.symm_hom, ModuleCat.hom_comp, LinearMap.comp_apply,
+    ShortComplex.homologyMapIso_inv]
+  -- Kept as `show … from rfl`: unfolding `modifiedHomologyZeroIsoNormShortComplexH` and
+  -- rewriting with `LinearEquiv.toModuleIso_hom` leaves `(ModuleCat.ofHom e).hom x`, where
+  -- `rw [ModuleCat.hom_ofHom]` fails (`Did not find an occurrence of the pattern
+  -- ModuleCat.Hom.hom (ModuleCat.ofHom ?f)`): the `ofHom` has codomain
+  -- `ModuleCat.of (ker ⧸ range)` but the morphism lives in `moduleCatLeftHomologyData.H`,
+  -- equal only after unfolding Mathlib's `ShortComplex.moduleCatLeftHomologyData` (upstream);
+  -- `erw` instead rewrites the unrelated `homologyIsoSc'.inv`.
   rw [show (CFT.ProfiniteCohomology.modifiedHomologyZeroIsoNormShortComplexH A).hom.hom
           (Submodule.Quotient.mk (⟨a, hcyc⟩ : CFT.ProfiniteCohomology.normKer A))
         = Submodule.Quotient.mk
             (⟨a, hcyc⟩ : LinearMap.ker (CFT.ProfiniteCohomology.normShortComplex A).g.hom)
       from rfl,
-    hBrel,
-    show (ShortComplex.homologyMapIso
-            (CFT.ProfiniteCohomology.tateComplexScNegOneIso A)).inv
-          = ShortComplex.homologyMap
-              (CFT.ProfiniteCohomology.tateComplexScNegOneIso A).inv from rfl,
-    hnat, hcyceq, hDrel]
+    hBrel, hnat, hcyceq, hDrel]
+  rfl
 
 /-- **Presentation-compatibility on explicit norm-kernel classes.**
 

@@ -215,11 +215,7 @@ private lemma homologyπ_truncHomHomologyToHomology (m : ℕ) :
         ≫ (groupHomology.inhomogeneousChains A).homologyπ (m + 2) := by
   rw [truncHomHomologyToHomology, shiftedHomologyIso]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
-    ShortComplex.homologyMapIso_hom]
-  have hmap : (HomologicalComplex.homologyFunctor (ModuleCat.{u} k)
-      (ComplexShape.down ℕ) (m + 1)).map (truncHomComplexIso A).hom
-      = HomologicalComplex.homologyMap (truncHomComplexIso A).hom (m + 1) := rfl
-  rw [hmap]
+    ShortComplex.homologyMapIso_hom, HomologicalComplex.homologyFunctor_map]
   -- `erw`: the `rw` form fails (`Did not find an occurrence of the pattern`): the goal's
   -- `homologyπ ≫ homologyMap` sits behind the `homologyFunctor`/`sc'` presentation and only
   -- matches up to instance-transparency unfolding.

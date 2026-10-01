@@ -5928,8 +5928,8 @@
   "needs": [
    "tateCohomologyFunctor"
   ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hygiene-seams.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (CochainDescent.lean:317). Mathlib's `tateCohomologyFunctor` (a plain `def`, RepresentationTheory/Homological/TateCohomology/Basic.lean) must unfold to read `(tateCohomologyFunctor 0).obj` as the homology of the Tate complex.",
-  "task": "port-ledger-hygiene-1",
+  "note": "Captured declared row with no `ours` constant; its load-bearing set (.lake/slab-05-seams.json) is convention plus Mathlib's `tateCohomologyFunctor` (not in dashboard/convention.json), which makes it `upstream` (Part II §20), so it needs this annotation although the gate (ours only) did not ask. First failing argument: `(CFT.Cup.tateComplexIsoLinearYoneda A).hom.f 0 : (tateComplex A).X 0 ⟶ (… .linearYonedaObj k A).X 0` read across the Tate-complex / linear-Yoneda carriers. Found unannotated by the slab-5 ledger check.",
+  "task": "port-slab-05-finalize",
   "date": "2026-10-01"
  },
  "CFT.Cup.Diagonal::backward.isDefEq.respectTransparency=false::rw": {
@@ -6222,39 +6222,23 @@
    "groupHomology.indIso",
    "groupHomologyIsoTor"
   ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hygiene-seams.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (lines 377, 393, 394).",
-  "task": "port-ledger-hygiene-1",
+  "note": "Captured declared row with no `ours` constant (.lake/slab-05-seams.json, port-slab-05-finalize); its load-bearing set holds Mathlib constants outside dashboard/convention.json (the bar-resolution / `Tor` presentation of `groupHomology` and `groupHomology.indIso`; `needs` lists the non-convention ones), so the seam is `upstream` (Part II §20) and needs this annotation although the gate (ours only) did not ask. First failing argument: `HomologicalComplex.homologyMap (groupHomology.inhomogeneousChainsIso (Rep.ind K.subtype (Rep.res K.subtype A))).inv n`, read across Mathlib's `groupHomologyIso`/`groupHomology.indIso` carriers. Found unannotated by the slab-5 ledger check.",
+  "task": "port-slab-05-finalize",
   "date": "2026-10-01"
  },
  "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::backward.isDefEq.respectTransparency=false::indIso_coinflation_corLayer_compat": {
   "cause": "upstream",
   "needs": [
    "groupHomologyIso",
-   "Representation.ind",
-   "CategoryTheory.MonoidalCategoryStruct.whiskerLeft",
-   "HMul.hMul",
-   "Quiver.Hom",
-   "CategoryTheory.Functor.mapProjectiveResolution",
-   "Rep.barResolution",
-   "CategoryTheory.ConcreteCategory.hom",
-   "CategoryTheory.ProjectiveResolution.isoLeftDerivedToHomotopyCategoryObj",
-   "CategoryTheory.ProjectiveResolution.isoLeftDerivedObj",
-   "TensorProduct.liftAux",
-   "CategoryTheory.Functor.leftDerived",
-   "LinearMap.toAddMonoidHom'",
-   "isoOfQuasiIsoAt",
-   "CategoryTheory.Functor.leftDerivedToHomotopyCategory",
-   "CategoryTheory.NatIso.mapHomologicalComplex",
-   "One.one",
-   "HasQuotient.Quotient",
-   "Inv.inv",
-   "SetLike.coe",
-   "CategoryTheory.ConcreteCategory.ofHom",
    "groupHomology.indIso",
-   "groupHomologyIsoTor"
+   "groupHomologyIsoTor",
+   "Rep.barResolution",
+   "Representation.ind",
+   "CategoryTheory.Functor.leftDerived",
+   "CategoryTheory.ProjectiveResolution.isoLeftDerivedObj"
   ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hygiene-seams.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (lines 709, 733, 741).",
-  "task": "port-ledger-hygiene-1",
+  "note": "Captured declared row with no `ours` constant (.lake/slab-05-seams.json, port-slab-05-finalize); its load-bearing set holds Mathlib constants outside dashboard/convention.json (the bar-resolution / `Tor` presentation of `groupHomology` and `groupHomology.indIso`; `needs` lists the non-convention ones), so the seam is `upstream` (Part II §20) and needs this annotation although the gate (ours only) did not ask. First failing argument: `HomologicalComplex.homologyMap (groupHomology.inhomogeneousChainsIso (Rep.ind K.subtype (Rep.res K.subtype A))).hom n`, read across Mathlib's `groupHomologyIso`/`groupHomology.indIso` carriers. Found unannotated by the slab-5 ledger check.",
+  "task": "port-slab-05-finalize",
   "date": "2026-10-01"
  },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::D": {
@@ -6395,6 +6379,43 @@
   ],
   "note": "Marker on a `def`, so seamcheck does not measure it; the cause is read off the elaboration failure and the measured sibling lemmas, not from a load-bearing set. Load-bearing: without it `comm₁₂`/`comm₂₃` fail with `simp made no progress` (NormSnakeInputHomNegOne.lean:192, 198, scratch compile). The τ components are typed `(tateCohomologyFunctor (-1)).obj T.X_i ⟶ _` while the source `L₀` of Mathlib's `HomologySequence.snakeInput` has `(tateComplex T.X_i).homology (-1)`; matching the composites needs Mathlib's `tateCohomologyFunctor` to unfold (the same residual as the annotated sibling `CFT.ProfiniteCohomology.TateNormSnakeInputHom::…::tateNormSnakeInputHom`). The CFT constants in the field proofs (`normSnakeL₀X₂Iso`, `kernelBridgeNegOne`, the τ defs) are used through their API lemmas (`normSnakeInput_L₀_f_conj`/`_g_conj`, `kernelBridgeNegOne_naturality`).",
   "task": "port-ledger-hygiene-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency.types=false::cyclesCup": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda"
+  ],
+  "note": "Marker on a `def` (the `liftCycles` construction `cyclesCup`), so seamcheck does not measure it; found unannotated by the slab-5 ledger check (Part II §20, def-level blind spot). Load-bearing (port-slab-05-finalize, 2026-10-01: a copy without it, `lake env lean .lake/scratch/irr/CD_nomarker.lean`, fails at line 413 `rw [cochainCup_leibniz, …]`: `Did not find an occurrence of the pattern (completeStandardComplex ?_ ?_).d (?p + ?q + 1) (?p + ?q) ≫ cochainCup …` — the cocycle arguments are typed in the carrier `↑((homCochainComplex A).X p)` of Mathlib's `ChainComplex.linearYonedaObj`, not `X.X p ⟶ A`; `homCochainComplex` is an `abbrev` over the tagged `completeStandardResolution`). Same residual as the annotated sibling `invariantsToHomCochainCyclesH0_i`, hence `upstream`; `needs` are read off the error, not minimised. Separately, the body's `change` to `X.d … ≫ cochainCup …` unfolds our `cochainCupMap`/`cochainCupBilin` at default (with the marker kept and `cochainCupBilin`, `cochainCup`, `completeStandardComplex` made `local irreducible`, the `change` fails: `.lake/scratch/irr/CD_irr.lean`); a `change` is not a declared seam and def bodies are not measured, so it is listed for the reviewer (slab-05 report §6) — the route out is `cochainCupMap_tmul` (verdict api-lemma, dashboard/definitions/CFT.Cup.cochainCupMap.json) in place of the `change`.",
+  "task": "port-slab-05-finalize",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.HomComplexConnecting::backward.isDefEq.respectTransparency.types=false::linearYonedaCupHomology_delta_left": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "Port-source marker (BUMP A.1). The row is captured=false (default-ok, raw trace names CFT.Cup.linearYonedaCupHomology and CFT.Cup.homCochainComplexMap), so neither the gate nor the chunk (port-cup-l09-1) asked for an annotation; found by the slab-5 ledger check. Measured (port-slab-05-finalize): with `attribute [local irreducible]` on cyclesCup, cochainCupBilin, cochainCupMap, linearYonedaCupHomology, homCochainComplexMap after the imports (.lake/scratch/irr/HCC.lean) the module failed only at the `(by exact hY)` argument of `homComplexδ_homologyπ` (`Y ≫ SC.g = …` against `((homCochainComplexMap SC.g).f (p + q)).hom Y = …`) — a real `ours` seam on homCochainComplexMap (verdict api-lemma). Fixed in this task by passing `(homCochainComplexMap_f_hom_apply SC.g (p + q) Y).trans hY`; the module then compiles clean with all five definitions irreducible (.lake/scratch/irr/HCCfix_irr.lean), so no `ours` definition is load-bearing. The marker stays load-bearing (copy without it, .lake/scratch/irr/HCCm1.lean / HCCm2.lean: `rw` fails to find `(ModuleCat.Hom.hom (eqToHom ⋯)) ?u` on the `homCochainComplex` carrier, i.e. Mathlib's `ChainComplex.linearYonedaObj`), hence `upstream`; `needs` read off the error, not minimised.",
+  "task": "port-slab-05-finalize",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.HomComplexConnecting::backward.isDefEq.respectTransparency.types=false::linearYonedaCupHomology_homComplexδ_right": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "Port-source marker (BUMP A.1). The row is captured=false (default-ok, raw trace names CFT.Cup.linearYonedaCupHomology and CFT.Cup.homCochainComplexMap), so neither the gate nor the chunk (port-cup-l09-1) asked for an annotation; found by the slab-5 ledger check. Measured (port-slab-05-finalize): with `attribute [local irreducible]` on cyclesCup, cochainCupBilin, cochainCupMap, linearYonedaCupHomology, homCochainComplexMap after the imports (.lake/scratch/irr/HCC.lean) the module failed only at the `(by exact hY)` argument of `homComplexδ_homologyπ` (`Y ≫ SC.g = …` against `((homCochainComplexMap SC.g).f (p + q)).hom Y = …`) — a real `ours` seam on homCochainComplexMap (verdict api-lemma). Fixed in this task by passing `(homCochainComplexMap_f_hom_apply SC.g (p + q) Y).trans hY`; the module then compiles clean with all five definitions irreducible (.lake/scratch/irr/HCCfix_irr.lean), so no `ours` definition is load-bearing. The marker stays load-bearing (copy without it, .lake/scratch/irr/HCCm1.lean / HCCm2.lean: `rw` fails to find `(ModuleCat.Hom.hom (eqToHom ⋯)) ?u` on the `homCochainComplex` carrier, i.e. Mathlib's `ChainComplex.linearYonedaObj`), hence `upstream`; `needs` read off the error, not minimised.",
+  "task": "port-slab-05-finalize",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.DiagonalNegPos::maxRecDepth=4000::termIso_conj_d_negInt_single": {
+  "cause": "elab-depth",
+  "needs": [],
+  "note": "Carried over from port-source; load-bearing (port-cup-l08-2: removing it gives `maximum recursion depth`). A core `set_option … in`, so seamcheck counts the theorem as declared; the row is captured=false (DEFAULT-FAIL, the default re-check hits max recursion), so neither the gate nor the chunk asked for an annotation (found by the slab-5 ledger check). The only CFT constant in the raw trace, `Rep.ofMulActionDualIso` (verdict api-lemma), is not load-bearing: the whole module compiles with `set_option allowUnsafeReducibility true` + `attribute [local irreducible] Rep.ofMulActionDualIso` after its imports (port-slab-05-finalize, .lake/scratch/irr/NP.lean; the attribute bites, slab-4 negative control on the definition's own rfl lemma). Same pattern as CFT.Cup.DiagonalMixedRHS::maxRecDepth=8000::tensorRightDiff_single.",
+  "task": "port-slab-05-finalize",
   "date": "2026-10-01"
  }
 }

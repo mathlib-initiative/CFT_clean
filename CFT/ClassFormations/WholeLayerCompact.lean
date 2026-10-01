@@ -244,6 +244,15 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the strictly-negative-degree whole-layer Tate differential**
 (chain boundary), mirroring `flexTermTopology_continuous_chain_d`. -/
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
+-- Long proof (≈72 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly bookkeeping: the topology `let`s pin the term topologies on
+--   both spellings of the carriers (`tateComplex.X` vs the `Finsupp` model), then the chain
+--   boundary is written coordinatewise and each summand is shown continuous.
+-- * General lemma to extract, or a construction to fix?  The shared pieces (evaluation and
+--   `whole_neg_one_pow_smul_eq_zsmul`) are already extracted; the `let` block is the cost of
+--   `wholeTermTopology` being defined by cases on the degree.  Mirrors
+--   `flexTermTopology_continuous_chain_d`.
+-- * Strategy suboptimal or circular?  Not circular (only earlier continuity lemmas are used).
 theorem wholeTermTopology_continuous_chain_d (m : ℕ) :
     @Continuous _ _ (wholeTermTopology hlc U (-(m + 2 : ℤ)))
       (wholeTermTopology hlc U (-(m + 1 : ℤ)))
@@ -322,10 +331,15 @@ theorem wholeTermTopology_continuous_chain_d (m : ℕ) :
       exact (whole_neg_one_pow_smul_eq_zsmul U _ (x g)).symm
     · simp only [h, ↓reduceIte, smul_zero]; exact continuous_const
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Continuity of the norm-seam whole-layer Tate differential** `d (-1) 0`,
 the Tate norm, mirroring `flexTermTopology_continuous_tateNorm`. -/
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
+-- Long proof (≈45 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: the Tate norm is a finite sum of continuous `ρ g`; the length
+--   is the carrier/topology identification at the norm seam (`d (-1) 0`) on both sides.
+-- * General lemma to extract, or a construction to fix?  None beyond `continuous_layerAction`,
+--   already a lemma; mirrors `flexTermTopology_continuous_tateNorm`.
+-- * Strategy suboptimal or circular?  Neither.
 theorem wholeTermTopology_continuous_tateNorm :
     @Continuous _ _ (wholeTermTopology hlc U (-1)) (wholeTermTopology hlc U 0)
       ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (-1) 0).hom := by
@@ -444,6 +458,7 @@ noncomputable abbrev wholeLayerQuot (A : Rep k G) (U : OpenNormalSubgroup G)
 `sc.homology`, and `ShortComplex.moduleCatHomologyIso` identifies it linearly with
 the concrete quotient `Zⁱ/Bⁱ`. Mirrors `flexLayerHomologyEquiv`. -/
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
+@[implicit_reducible]
 noncomputable def wholeLayerHomologyEquiv (A : Rep k G) (U : OpenNormalSubgroup G)
     [Finite (G ⧸ U.toSubgroup)] (i : ℤ) :
     (tateCohomologyFunctor i).obj
@@ -533,12 +548,10 @@ theorem wholeTermTopology_continuous_moduleCatToCycles :
   exact wholeTermTopology_continuous_d hlc U ((ComplexShape.up ℤ).prev i) i
 
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Coboundaries `Bⁱ = range moduleCatToCycles`** as a submodule of the cocycles
-`Zⁱ = wholeLayerCycles`. The `set_option`s keep the module instance on the
-`ker`-carrier consistent with the `Submodule`-`.module` instance used by
-`moduleCatToCycles`, matching `wholeLayerQuot`'s `moduleCatLeftHomologyData`
+`Zⁱ = wholeLayerCycles`. The explicit `(LinearMap.ker _).module` argument keeps the
+module instance on the `ker`-carrier consistent with the `Submodule`-`.module` instance
+used by `moduleCatToCycles`, matching `wholeLayerQuot`'s `moduleCatLeftHomologyData`
 quotient. Mirrors `flexLayerBoundaries`. -/
 noncomputable abbrev wholeLayerBoundaries (A : Rep k G) (U : OpenNormalSubgroup G)
     [Finite (G ⧸ U.toSubgroup)] (i : ℤ) :=
@@ -573,8 +586,6 @@ theorem wholeTermTopology_isClosed_boundaries :
   exact (@isCompact_range _ _ tX₁ tCyc hcompact _ hcont).isClosed
 
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Quotient topology on the concrete whole-layer `Zⁱ/Bⁱ`**
 (`cf:flexibility`, blueprint.tex ~7353). `wholeLayerQuot A U i` is defeq to the
 `Submodule` quotient `↥(wholeLayerCycles A U i) ⧸ Bⁱ`; we give it the quotient
@@ -787,8 +798,6 @@ topology on `S.X₂`. Mirrors `wholeCyclesTopology`. -/
     (tX₂ : TopologicalSpace S.X₂) : TopologicalSpace ↥(scCycles S) :=
   TopologicalSpace.induced Subtype.val tX₂
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The coboundaries `Bⁱ = range moduleCatToCycles` as a submodule of the cocycles
 `Zⁱ = ker g`, matching the `moduleCatLeftHomologyData.H = Zⁱ/Bⁱ` model. Mirrors
 `wholeLayerBoundaries`. -/
@@ -796,8 +805,6 @@ noncomputable abbrev scBoundaries (S : ShortComplex (ModuleCat k)) :=
   @LinearMap.range k k _ _ _ _ _ _ _
     (LinearMap.ker S.g.hom).module (RingHom.id k) _ S.moduleCatToCycles
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- Quotient topology on the concrete `Zⁱ/Bⁱ` model `S.moduleCatLeftHomologyData.H`
 (defeq `ker g ⧸ range moduleCatToCycles`), from a term topology on `S.X₂`. Mirrors
 `wholeQuotTopology`. -/
@@ -808,6 +815,7 @@ set_option backward.isDefEq.respectTransparency false in
 
 /-- The homology-model add-equivalence `S.homology ≃+ Zⁱ/Bⁱ` from
 `ShortComplex.moduleCatHomologyIso`. Mirrors `wholeLayerHomologyEquiv`. -/
+@[implicit_reducible]
 noncomputable def scHomologyEquiv (S : ShortComplex (ModuleCat k)) [S.HasHomology] :
     S.homology ≃+ ↑S.moduleCatLeftHomologyData.H :=
   S.moduleCatHomologyIso.toLinearEquiv.toAddEquiv
@@ -835,6 +843,15 @@ map is continuous by the quotient universal property + `continuous_mkQ`, its
 formula on classes is `moduleCatHomologyIso_hom_homologyMap_mkQ`, and both
 homology-model equivalences are homeomorphisms (inducing by `rfl`). -/
 -- blueprint.tex cf:flexibility (reusable continuity engine, 7268–7302)
+-- Long proof (≈67 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: six topology `let`s, then one `have` per step — cocycle
+--   preservation, cocycle-map continuity, the class formula, quotient descent, and transport
+--   through the two homology-model equivalences.
+-- * General lemma to extract, or a construction to fix?  This *is* the extracted engine (the class
+--   formula is `moduleCatHomologyIso_hom_homologyMap_mkQ`).  The construction point: the layer
+--   topologies `flexLayerTopology`/`wholeLayerTopology` are not defined as `scLayerTopology`, so
+--   `flexLayer_continuous_inclusion` and `wholeLayerTopology_continuous_of_lift` repeat this glue.
+-- * Strategy suboptimal or circular?  Neither.
 theorem scLayer_continuous_homologyMap
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
     {tX₂ : TopologicalSpace S.X₂} {tX₂' : TopologicalSpace S'.X₂}
@@ -925,8 +942,6 @@ theorem scCyclesTopology_continuous_moduleCatToCycles
   refine continuous_induced_rng.mpr ?_
   exact hf
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- **The coboundaries `Bⁱ` are closed in the cocycles `Zⁱ`** for the generic
 engine. `Bⁱ = range S.moduleCatToCycles` is the continuous image
 (`scCyclesTopology_continuous_moduleCatToCycles`) of the compact previous term
@@ -958,8 +973,6 @@ theorem scCyclesTopology_isTopologicalAddGroup
   let := tX₂
   exact Submodule.isTopologicalAddGroup (scCycles S)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- **The concrete `Zⁱ/Bⁱ` model is Hausdorff** for `scQuotTopology` in the
 generic engine: the quotient of the Hausdorff topological additive group `Zⁱ` by
 the **closed** submodule `Bⁱ` (`scCyclesTopology_isClosed_boundaries`) is `T3Space`
@@ -1027,6 +1040,15 @@ strictly negative degree the term map of `tateComplex.map (F.inclusion U)` is
 coordinatewise it is the (continuous) coefficient inclusion, so it is continuous
 from `flexTermTopology` to `wholeTermTopology`. -/
 -- blueprint.tex cf:flexibility (inclusion continuous, i ≤ -2)
+-- Long proof (≈53 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: the term map is identified with `mapRange.linearMap`
+--   (`groupHomology.chainsMap_id_f_hom_eq_mapRange`), then continuity is read coordinatewise
+--   through the `Finsupp ≃+ Pi` transports on both sides — the `let`s pin those topologies.
+-- * General lemma to extract, or a construction to fix?  A generic "`mapRange` of a continuous
+--   map is continuous for the `Finsupp ≃+ Pi`-induced topology" would shorten this and its
+--   `FlexibilityLayerCompact` siblings; it is the same coordinate argument as
+--   `flexTermTopology_continuous_chain_d`'s evaluation step.
+-- * Strategy suboptimal or circular?  Neither.
 theorem flexTermTopology_continuous_inclusion_negSucc (m : ℕ) :
     @Continuous _ _ (flexTermTopology hlc F U (Int.negSucc m))
       (wholeTermTopology hlc U (Int.negSucc m))
@@ -1085,6 +1107,61 @@ theorem flexTermTopology_continuous_inclusion_negSucc (m : ℕ) :
   refine (hcoeff.comp hDomEval).congr (fun x => ?_)
   exact (congrFun hcoord x).symm
 
+/-- The degree-`i` term map of `tateComplex.map (F.inclusion U)` carries the flexibility
+cocycles `Zⁱ(A(U))` into the whole-layer cocycles `Zⁱ(A^U)` (chain-map commutativity).
+Extracted from `flexLayer_continuous_inclusion`. -/
+-- blueprint.tex cf:flexibility (inclusion continuous, i ≤ -2)
+theorem flexLayerCycles_map_inclusion_mem : ∀ z ∈ flexLayerCycles F U i,
+    ((tateComplex.map (F.inclusion U)).f i).hom z ∈ wholeLayerCycles A U i := by
+  intro z hz
+  simp only [flexLayerCycles, LinearMap.mem_ker] at hz
+  -- `hz : (flexLayerSc F U i).g.hom z = 0`, i.e. `X.d i (next i) z = 0`.
+  have hzd : ((tateComplex (F.residualRep U)).d i ((ComplexShape.up ℤ).next i)).hom z = 0 :=
+    hz
+  -- `goal : (wholeLayerSc A U i).g.hom (((map).f i).hom z) = 0`, i.e. `(f ≫ Y.d) z = 0`;
+  -- chain-map commutativity of `tateComplex.map (F.inclusion U)` moves `d` to the source.
+  change ((tateComplex.map (F.inclusion U)).f i ≫
+      (tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d i
+        ((ComplexShape.up ℤ).next i)).hom z = 0
+  rw [(tateComplex.map (F.inclusion U)).comm, ModuleCat.hom_comp, LinearMap.coe_comp]
+  change ((tateComplex.map (F.inclusion U)).f ((ComplexShape.up ℤ).next i)).hom
+    (((tateComplex (F.residualRep U)).d i ((ComplexShape.up ℤ).next i)).hom z) = 0
+  rw [hzd, map_zero]
+
+/-- **Continuity of the cocycle map** `Zⁱ(A(U)) → Zⁱ(A^U)` induced by the coefficient
+inclusion, for `i ≤ -1`, from `flexCyclesTopology` to `wholeCyclesTopology`: both are
+`Subtype.val`-induced, so this is `flexTermTopology_continuous_inclusion_negSucc`.
+Extracted from `flexLayer_continuous_inclusion`. -/
+-- blueprint.tex cf:flexibility (inclusion continuous, i ≤ -2)
+theorem flexLayer_continuous_inclusion_cycles (hi2 : i ≤ -1) :
+    @Continuous _ _ (flexCyclesTopology hlc F U i) (wholeCyclesTopology hlc U i)
+      (fun z : ↥(flexLayerCycles F U i) =>
+        (⟨((tateComplex.map (F.inclusion U)).f i).hom z.val,
+          flexLayerCycles_map_inclusion_mem F U i z.val z.property⟩ :
+            ↥(wholeLayerCycles A U i))) := by
+  -- `i ≤ -1 < 0`, so `i = Int.negSucc m` (for `i = -1`, `m = 0`).
+  obtain ⟨m, rfl⟩ : ∃ m : ℕ, i = Int.negSucc m := by
+    rcases i with n | m
+    · have hn : (n : ℤ) ≤ -1 := hi2
+      omega
+    · exact ⟨m, rfl⟩
+  -- The corestricted map is continuous iff its composite with `Subtype.val` is, into the
+  -- degree-`i` term topology (`wholeCyclesTopology` is `Subtype.val`-induced).
+  let : TopologicalSpace ↥(flexLayerCycles F U (Int.negSucc m)) :=
+    flexCyclesTopology hlc F U (Int.negSucc m)
+  let : TopologicalSpace ((tateComplex (F.residualRep U)).X (Int.negSucc m)) :=
+    flexTermTopology hlc F U (Int.negSucc m)
+  let : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X
+      (Int.negSucc m)) :=
+    wholeTermTopology hlc U (Int.negSucc m)
+  refine continuous_induced_rng.mpr ?_
+  -- `Subtype.val` on the cocycles subspace is continuous (`flexCyclesTopology` is induced).
+  have hsub : @Continuous ↥(flexLayerCycles F U (Int.negSucc m))
+      ((flexLayerSc F U (Int.negSucc m)).X₂) (flexCyclesTopology hlc F U (Int.negSucc m))
+      (flexTermTopology hlc F U (Int.negSucc m))
+      (fun z => z.val) := continuous_induced_dom
+  exact (flexTermTopology_continuous_inclusion_negSucc hlc F U m).comp hsub
+
 -- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
 -- Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
@@ -1108,6 +1185,15 @@ the concrete transported map `φ : flexLayerQuot → wholeLayerQuot`
 (`class-formations-5-2-2-1-3-2-5-2-1`): the `Submodule.mapQ` descended from the
 coordinatewise inclusion `Subtype.val` on the Tate terms. -/
 -- blueprint.tex cf:flexibility (inclusion continuous, i ≤ -2)
+-- Long proof (≈69 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  It was 115 lines at port-source; the cocycle preservation and the
+--   cocycle-map continuity were extracted (`flexLayerCycles_map_inclusion_mem`,
+--   `flexLayer_continuous_inclusion_cycles`).  What remains is the quotient descent and the
+--   transport through `flexLayerHomologyEquiv`/`wholeLayerHomologyEquiv`.
+-- * General lemma to extract, or a construction to fix?  The remaining glue is
+--   `scLayer_continuous_homologyMap`'s; reusing it needs the layer topologies to be *defined* as
+--   `scLayerTopology` (construction change in `FlexibilityLayerCompact`, out of this task).
+-- * Strategy suboptimal or circular?  Not circular: only earlier lemmas are used.
 theorem flexLayer_continuous_inclusion (hi2 : i ≤ -1) :
     @Continuous _ _ (flexLayerTopology hlc F U i) (wholeLayerTopology hlc U i)
       ⇑((tateCohomologyFunctor i).map (F.inclusion U)).hom := by
@@ -1135,58 +1221,12 @@ theorem flexLayer_continuous_inclusion (hi2 : i ≤ -1) :
     let tCw : TopologicalSpace ↥(wholeLayerCycles A U i) := wholeCyclesTopology hlc U i
     -- ψ_Z is the corestriction to cocycles of the degree-`i` term map of the
     -- chain map `tateComplex.map (F.inclusion U)` (coordinatewise `Subtype.val`).
-    -- Well-definedness (cocycles ↦ cocycles) is part of the cocycles-map task.
-    have hmaps : ∀ z ∈ flexLayerCycles F U i,
-        ((tateComplex.map (F.inclusion U)).f i).hom z ∈ wholeLayerCycles A U i := by
-      intro z hz
-      simp only [flexLayerCycles, LinearMap.mem_ker] at hz
-      -- `hz : (flexLayerSc F U i).g.hom z = 0`, i.e. `X.d i (next i) z = 0`.
-      have hzd : ((tateComplex (F.residualRep U)).d i ((ComplexShape.up ℤ).next i)).hom z = 0 :=
-        hz
-      -- Chain-map commutativity of `tateComplex.map (F.inclusion U)`.
-      have hc := (tateComplex.map (F.inclusion U)).comm i ((ComplexShape.up ℤ).next i)
-      have happ : ((tateComplex.map (F.inclusion U)).f i ≫
-            (tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d i
-                ((ComplexShape.up ℤ).next i)).hom z
-          = ((tateComplex (F.residualRep U)).d i ((ComplexShape.up ℤ).next i) ≫
-            (tateComplex.map (F.inclusion U)).f ((ComplexShape.up ℤ).next i)).hom z := by
-        rw [hc]
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-      -- `goal : (wholeLayerSc A U i).g.hom (((map).f i).hom z) = 0` (defeq `Y.d i (next i)`).
-      change ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d i
-          ((ComplexShape.up ℤ).next i)).hom
-          (((tateComplex.map (F.inclusion U)).f i).hom z) = 0
-      rw [happ, hzd, map_zero]
+    have hmaps := flexLayerCycles_map_inclusion_mem F U i
     set ψ_Z : ↥(flexLayerCycles F U i) → ↥(wholeLayerCycles A U i) :=
       fun z => ⟨((tateComplex.map (F.inclusion U)).f i).hom z.val, hmaps z.val z.property⟩
       with hψZ
     -- (1) continuity of `ψ_Z` (child `-1-1`)
-    have hψc : @Continuous _ _ tCf tCw ψ_Z := by
-      -- `i ≤ -1 < 0`, so `i = Int.negSucc m` (for `i = -1`, `m = 0`).
-      obtain ⟨m, rfl⟩ : ∃ m : ℕ, i = Int.negSucc m := by
-        rcases i with n | m
-        · have hn : (n : ℤ) ≤ -1 := hi2
-          omega
-        · exact ⟨m, rfl⟩
-      let : TopologicalSpace ((tateComplex (F.residualRep U)).X (Int.negSucc m)) :=
-        flexTermTopology hlc F U (Int.negSucc m)
-      let : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X
-          (Int.negSucc m)) :=
-        wholeTermTopology hlc U (Int.negSucc m)
-      -- The corestricted map is continuous iff `Subtype.val ∘ ψ_Z` is, into the
-      -- degree-`i` term topology (`wholeCyclesTopology` is `Subtype.val`-induced).
-      refine continuous_induced_rng.mpr ?_
-      -- `Subtype.val ∘ ψ_Z = (term map) ∘ (Subtype.val on cycles)`.
-      have hval : (Subtype.val ∘ ψ_Z)
-          = fun z : ↥(flexLayerCycles F U (Int.negSucc m)) =>
-              ((tateComplex.map (F.inclusion U)).f (Int.negSucc m)).hom z.val := rfl
-      rw [hval]
-      -- `Subtype.val` on the cocycles subspace is continuous (`tCf` is induced).
-      have hsub : @Continuous ↥(flexLayerCycles F U (Int.negSucc m))
-          ((flexLayerSc F U (Int.negSucc m)).X₂) tCf
-          (flexTermTopology hlc F U (Int.negSucc m))
-          (fun z => z.val) := continuous_induced_dom
-      exact (flexTermTopology_continuous_inclusion_negSucc hlc F U m).comp hsub
+    have hψc : @Continuous _ _ tCf tCw ψ_Z := flexLayer_continuous_inclusion_cycles hlc F U i hi2
     -- (2) algebraic factorization `φ (mkQ z) = mkQ (ψ_Z z)` (child `-1-2`)
     have hid : ∀ z : ↥(flexLayerCycles F U i),
         wholeLayerHomologyEquiv A U i
@@ -1255,6 +1295,13 @@ continuity) — it does **not** touch the internals of `g`.  The explicit
 continuous lift `φ` together with its cocycle preservation (`hZ`) and descent
 identity (`hdesc`) are the remaining analytic content. -/
 -- blueprint.tex cf:flexibility (whole-layer generic descent plumbing)
+-- Long proof (≈44 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: ten topology `let`s (terms, cycles, quotients, Tate groups on
+--   both layers), then continuity of the cocycle map, of its quotient descent and of the
+--   transport through the two homology-model equivalences — one step per `have`.
+-- * General lemma to extract, or a construction to fix?  The lift hypothesis (`hdesc`) is already
+--   the abstraction (mirrors `flexLayer_continuous_transition_of_lift`).
+-- * Strategy suboptimal or circular?  Neither; continuity is read off the lift, not assumed.
 theorem wholeLayerTopology_continuous_of_lift
     {A₁ A₂ : Rep k G} (hlc₁ : IsLevelCompact A₁) (hlc₂ : IsLevelCompact A₂)
     (V₁ V₂ : OpenNormalSubgroup G) [Finite (G ⧸ V₁.toSubgroup)]

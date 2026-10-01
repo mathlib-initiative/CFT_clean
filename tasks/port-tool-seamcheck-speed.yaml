@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-tool-seamcheck-speed
 title: 'Seam checker speed: minimise over what the gate needs, skip minimisation when no `ours` constant unfolded, split
   heavy modules across Lean processes, log minimisation time — same verdicts, ~5x less wall time'
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: '`dashboard/tools/seamcheck.py` decides rules 2-4 and runs in every worker gate, every staging gate, every slab
@@ -75,6 +75,62 @@ description: |
   message that states the measured speed-up and the invalidated cache. Set `status: complete`; end `notes:` with a
   `Lessons:` block (rule of the run). If the equivalence test shows any `ours` difference you cannot explain, stop and
   report `blocked` with the rows — correctness of rules 2-4 beats speed.
-notes: 'Filed 2026-10-01 14:30 by the operator on Edison''s "ok go" (the checker is on the critical path: every gate run
+notes: |
+  Filed 2026-10-01 14:30 by the operator on Edison's "ok go" (the checker is on the critical path: every gate run
   and every finalize ends with one heavy module). Profile taken on the PR #25 check: Deflation 155 theorems, 38+ min in
-  one process, first-pass ms 5-30, the rest in the unlogged minimisation.'
+  one process, first-pass ms 5-30, the rest in the unlogged minimisation.
+
+  Done (worker, 2026-10-01). What landed in dashboard/tools/seamcheck.py:
+  * Minimisation = galloping leave-one-out (`SeamCheck.gallop`) over s0 IN THE OLD ORDER (s0.toList): drop
+    chunks, double after two successes, halve on failure, keep at size 1; a failed chunk shrunk to one candidate
+    is kept without a check (that check IS the failed chunk's). Same trajectory as plain LOO whenever chunk drops
+    imply single drops, so needs are identical, not just needs∩ours.
+  * Item 1 (ours-first split + ddmin upstream) was implemented, measured and REJECTED: it changed needs_ours on
+    two theorems of CFT.ProfiniteCohomology.Deflation (deflation_thirdIso_naturality_zero, ..._profinite_zero gained
+    `CFT.ProfiniteCohomology.deflationTateZero`). Cause: the oracle is not monotone -- minimisation checks run at
+    200000 heartbeats, and a check with every upstream constant allowed times out where old LOO's smaller set
+    passes. QuickXplain (ddmin-style) also lost on checks: real load-bearing sets are dense (k/n 0.3-0.5), where it
+    costs 1.5-1.9n vs LOO's n (FreePresentation: 27 checks for |s0| = 16).
+  * Item 2: `--upstream superset` skips minimisation of rows whose s0 holds no ours constant (marker `superset`,
+    parsed as captured; needs_ours is empty either way, so gate verdicts are identical by construction). Superset
+    runs are never cached (cache key design untouched). scripts/port-gate.sh uses superset when its cache is `none`
+    (orchestrator gates), `min` otherwise (worker sessions keep cacheable records); PORT_GATE_SEAM_UPSTREAM overrides.
+  * Item 3: modules with > 60 `theorem`/`lemma` (source estimate) run k = ceil(n/20) Lean processes (cap --jobs)
+    that CLAIM declarations dynamically (exclusive create of `<claims>/<index>`, IO.FS.Mode.writeNew), not static
+    mod-k (static: one slice of Deflation ran alone for 20+ min). Every `lake env lean` holds one of --jobs slots;
+    heaviest modules start first; completed requires all k sentinels `SEAMCHECK-DONE\t<n>\t<i>/<k>`. Hand-run
+    scripts (no SEAMCHECK_CLAIMS) fall back to mod-k.
+  * Item 4: FAIL rows carry columns 12-14 (min_ms, re-checks, |s0|); module JSON min_ms_total/min_checks_total/
+    slices; summary line prints them. NOT-CAPTURED head reuses the superset check's error (no re-run).
+  * Self-test dashboard/tools/test_seamcheck_slices.py (slice merge, missing/foreign/duplicate sentinel, timeout,
+    script error, old-format rows, superset row, template) runs in port-gate.sh. Equivalence script:
+    dashboard/tools/seamcheck_equiv.py OLD.json NEW.json [--rows].
+
+  Equivalence (14 modules: Deflation, HomologyRestrictionShapiroDesc, Cup.DiagonalChain, ResSylow,
+  Cup.HomComplexConnecting, Foundations.CoindHomTensorIndDuality, Duality.DeflationLayerPreservation,
+  TateNormSnakeInputHom, HomologyMackeyCoinvariantsBridge, Duality.FreePresentation, Cup.DiagonalDifferential,
+  Foundations.ResBarComparisonLift, HomologyBarResolutionBridge, Duality.ProfiniteDeflationLimPass; 476 theorems,
+  286 FAIL rows, 73 with ours, 44 not captured), old = HEAD checker, all --cache none --jobs 8:
+    final (min):      EQUIVALENT; upstream needs equal on 286/286 rows
+    final superset:   EQUIVALENT; upstream superset on 131 rows (by design), equal on 155
+    rejected v1:      2 needs_ours differences (above); upstream other on 11 rows
+    port_gate_check seams, all three: "476 theorems in 14 module(s); hidden ours 0; declared ours 11; mode attempt;
+    hb-timeout 1"
+  Wall time (date +%s; runs paired on the shared 96-core box: old with v1, final-min with final-superset):
+    sample: old 2445 s; v1 2191 s; final min 1322 s (1.85x); final superset 1036 s (2.36x)
+    Deflation alone, final min, 8 slices: 408 s (old: the 2445 s tail of the sample run; profile 38+ min) ~6x
+    HomologyRestrictionShapiroDesc: done < 600 s (old ~2200 s)
+  The sample does not reach 5x because its tail is one theorem's minimisation in a small module:
+  CoindHomTensorIndDuality::coindHomDuality_eq_tensorIndTransport (~600 s, |s0| large, ours recorded so superset does
+  not skip it); slicing cannot split a single row. Landing this invalidates every seam-cache record once.
+
+  Lessons:
+  * Next time you touch seamcheck's minimisation, assume the oracle is NOT monotone (200000-heartbeat checks: a
+    bigger allow-set can time out): keep leave-one-out's order and only add sound shortcuts; any reordering
+    (ours-first, ddmin) changes needs_ours. Test with `python3 dashboard/tools/seamcheck_equiv.py OLD NEW`.
+  * Next time you pick a set-minimiser, measure density first: load-bearing sets here are dense (k/n 0.3-0.5), where
+    ddmin/QuickXplain cost up to 1.9n; galloping LOO with failed-chunk inference stays ~n dense, 0.3-0.6n sparse.
+  * Next time you split work across processes, distribute dynamically (exclusive-create claim files), not mod k:
+    per-theorem cost spans 1 ms to 15 min, so static slices are tail-bound by one heavy theorem.
+  * Watch for: `pkill -f <pat>` from the bash tool kills the tool's own shell when <pat> occurs in the command line;
+    write the pattern with a bracket (`seams_v[2]`).

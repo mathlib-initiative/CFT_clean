@@ -88,6 +88,10 @@ theorem indUnitCoeff_naturality {X Y : Rep k G} (f : X ⟶ Y) :
   exact h
 
 -- blueprint.tex profinite-cohom:functor-limit (c) (cross-quotient base-change naturality)
+set_option linter.unusedDecidableInType false in
+-- Kept suppression (TechDebt.md Part I §12): the `[DecidableEq G] [DecidableEq (G ⧸ U)]` binders
+-- are part of the `port-source` statement (the proof uses `classical`); dropping them is a
+-- statement change the textual sigdiff rejects, so they stay and are listed for Edison.
 set_option maxHeartbeats 800000 in
 -- maxHeartbeats bump: the element-descent reductions (`erw` bridging the `obj`/`Coinvariants`
 -- motive gap, then `indMap_mk` on the induced generators) force repeated `Rep.ind`/`IndV`
@@ -113,7 +117,7 @@ both composites are computed by `quotientToCoinvariantsIndCorLayerIso_hom_mk` to
 the functoriality generator formulas (`indMap_mk`, `quotientToCoinvariantsFunctor_hom_mk`).
 The Mackey/double-coset correction stays explicit inside the base-change iso. -/
 theorem quotientToCoinvariantsIndCorLayerIso_naturality
-    {X Y : Rep k G} (f : X ⟶ Y) :
+    [DecidableEq G] [DecidableEq (G ⧸ U)] {X Y : Rep k G} (f : X ⟶ Y) :
     (Rep.quotientToCoinvariantsFunctor (k := k) U).map
           ((Rep.indFunctor k K.subtype).map ((Rep.resFunctor K.subtype).map f))
         ≫ (quotientToCoinvariantsIndCorLayerIso Y U K).hom
@@ -160,6 +164,10 @@ theorem quotientToCoinvariantsIndCorLayerIso_naturality
   rfl
 
 -- blueprint.tex profinite-cohom:functor-limit (b) (transport-prefix coefficient naturality)
+set_option linter.unusedDecidableInType false in
+-- Kept suppression (TechDebt.md Part I §12): the `[DecidableEq G] [DecidableEq (G ⧸ U)]` binders
+-- are part of the `port-source` statement (the proof uses `classical`); dropping them is a
+-- statement change the textual sigdiff rejects, so they stay and are listed for Edison.
 set_option maxHeartbeats 800000 in
 -- maxHeartbeats bump: the `erw [Functor.map_comp]` and `congr 1` steps still force
 -- `indUnitCoeff`/`ind`/`res` carrier defeqs over the induced-coinvariants objects that are
@@ -177,7 +185,7 @@ coefficient** `ψ X := coinv(indUnitCoeff X) ≫ quotientToCoinvariantsIndCorLay
 Tiles `indUnitCoeff_naturality` (through `quotientToCoinvariantsFunctor U`) with
 `quotientToCoinvariantsIndCorLayerIso_naturality`. -/
 theorem transportTailPrefix_coeff_naturality
-    {X Y : Rep k G} (f : X ⟶ Y) :
+    [DecidableEq G] [DecidableEq (G ⧸ U)] {X Y : Rep k G} (f : X ⟶ Y) :
     (Rep.quotientToCoinvariantsFunctor (k := k) U).map f
         ≫ ((Rep.quotientToCoinvariantsFunctor (k := k) U).map (indUnitCoeff Y K)
             ≫ (quotientToCoinvariantsIndCorLayerIso Y U K).hom)
@@ -390,6 +398,10 @@ theorem corLayerCoinvIndIso_δ_naturality [DecidableEq (G ⧸ U)]
   simp only [corLayerCoinvIndShortComplex] at hInd
   exact groupHomology.indIso_naturality_δ (corLayerSubgroup K U) hCorCoinv hInd i j hij
 
+set_option linter.unusedDecidableInType false in
+-- Kept suppression (TechDebt.md Part I §12): the `[DecidableEq G] [DecidableEq (G ⧸ U)]` binders
+-- are part of the `port-source` statement (the proof uses `classical`); dropping them is a
+-- statement change the textual sigdiff rejects, so they stay and are listed for Edison.
 set_option maxHeartbeats 800000 in
 -- The `groupHomology_map_δ_naturality` assembly `whnf`s `transportTailPrefix` /
 -- `δ hInd` over the large induced/coinvariants coefficient objects (base-change
@@ -413,6 +425,7 @@ naturality square (`natΨ`) tiles `indUnitCoeff_naturality` with
 `quotientToCoinvariantsIndCorLayerIso_naturality`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (transport-prefix homology δ-square)
 theorem transportTailPrefix_δ_naturality
+    [DecidableEq G] [DecidableEq (G ⧸ U)]
     {T : ShortComplex (Rep k G)}
     (hCoinv : (T.map (Rep.quotientToCoinvariantsFunctor (k := k) U)).ShortExact)
     (hInd : (corLayerCoinvIndShortComplex T U K).ShortExact)
@@ -469,11 +482,13 @@ theorem homologyMackeyCoinvariantsSide_δ_naturality_tail
             ≫ corLayerCoeffHomologyTransport T.X₃ U K i)
         ≫ groupHomology.δ hTt i j hij := by
   -- Length (PORT_STANDARD rule 7, ~55 lines): about half is commentary; the code is three
-  -- child δ-squares plus their tiling.  Necessary as written: the tiling must stay term-mode
-  -- because the sealed `corLayerShapiroCoeff` codomain is only reconciled at default
-  -- transparency (`rw` motives fail), so a generic pasting lemma would not apply by `rw`
-  -- either; the construction to fix is the sealing of `corLayerShapiroCoeff` (a perf seal,
-  -- verdict in dashboard/definitions/).  Not circular: the squares are proved upstream.
+  -- child δ-squares plus their tiling.  Necessary as written: the tiling must stay term-mode.
+  -- Tried (this task, after tagging `corLayerShapiroCoeff`): `simp only [Category.assoc]; rw
+  -- [reassoc_of% sqTP]; simp only [Category.assoc]; rw [reassoc_of% sqIndIso', sqCT]` — the
+  -- second `simp` fails because the target is ill-typed at `.implicit`: `groupHomology.δ hInd`
+  -- lives on `(corLayerCoinvIndShortComplex T U K).X₃`, a Mathlib `ShortComplex.map`
+  -- projection, against `transportTailPrefix`'s `corLayerShapiroCoeff` codomain.  So no
+  -- `rw`-based pasting lemma applies; the residue is upstream.  Not circular.
   -- Match the statement's ambient instances (`Classical.decEq`/`Fintype.ofFinite`)
   -- exactly, so the three per-factor δ-squares invoked below use the *same*
   -- instance terms as the goal's `groupHomology.δ`/`indIso` occurrences.

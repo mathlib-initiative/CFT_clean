@@ -61,3 +61,43 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 10).
+  2026-10-03 (worker, worktree_000165): all six modules ported, green, 0 warnings.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (map row; HomologyMackeySides, HomologyRestrictionDelta,
+    ContinuousInfResContShiftLayerDeltaNat); `CFT.Foundations.resFunctor_map_shortExact f h` ->
+    `(Rep.shortExact_res f).2 h` (TechDebt Part III table, HomologyRestrictionDelta x2).
+  - Reshaped (CONTCOHOM_TOPREP §2): FiniteLayerCorSquare (`(continuousCohomology k (G⧸V) n).obj (fixedRepTop A V)` ->
+    `continuousCohomology n ((relInvariantsFunctor k V).obj (discreteModel A))`, as ResSylow); ContinuousInfResContShiftLayerDeltaNat
+    (h1 `IsZero ((continuousCohomology k ↥V 1).obj …)` -> `IsZero (continuousCohomology 1 …)`, recorded in reshaped_modules.json, same
+    as ContinuousInfResContShiftLayerDelta). Nothing dropped.
+  - Rule 1: file-level `attribute [local instance] Fintype.ofFinite` was dead in 4 files (deleted); CompleteStandardHomIso… needs it
+    in its statement -> named local instance `instFintypeOfFiniteCompleteStandardHomIsoGroupHomologyChainRepr`.
+  - Tagged `@[implicit_reducible]` (transparent wrappers; verdict files in dashboard/definitions/): `chainsMapOfCompatiblePair`,
+    `chainsIsoOfCompatiblePair`, `groupHomologyIsoOfCompatiblePair`, `compatLinearEquiv` (HomologyGroupIso, homology twins of the
+    cohomology tags), `indUnitCoeff`, `corLayerCoeffHomologyTransport` (TransportTailNormalForm), `corLayerCoinvShortComplex`,
+    `corLayerCoinvIndShortComplex` (CorLayerCoinvShortComplex), `corLayerShapiroCoeff` (CoinvariantsIndCorLayer; its "seal" is about
+    default whnf, rebuild timings unchanged). `continuousCorLayer`: api-lemma (equation-lemma `rw` replaces a goal-changing `show`).
+  - Declared + annotated: HomologyRestrictionDelta `homologyMackeyInvariantsSide_δ_naturality_tail_residual` (construction,
+    tateLayerRelabelIso, verdict difficult cited); CompleteStandardHomIso… `homologyπ_…` (upstream); CorLayerCoeffTransportDelta
+    five declared seams (one construction citing api-lemma verdicts, four upstream).
+  - maxHeartbeats: each bump re-measured by deletion; kept 5 (Cor: 4 + maxRecDepth 1; HRD: 1), deleted 3 (HRD mapFactor and
+    δ_naturality, Cor corLayerCoinvIndIso_δ_naturality); comments moved under the option (style linter).
+  - `erw`: the 5 `erw` of CorLayerCoeffTransportDelta are port-source's, kept unchanged (not re-tested; see Lessons).
+  - Statement item for Edison: three Cor theorems (`quotientToCoinvariantsIndCorLayerIso_naturality`,
+    `transportTailPrefix_coeff_naturality`, `transportTailPrefix_δ_naturality`) carry `[DecidableEq G] [DecidableEq (G ⧸ U)]`
+    unused in their types (proofs use `classical`). Dropping them is a textual sigdiff failure, so they are kept with a
+    per-declaration `set_option linter.unusedDecidableInType false in` (precedent port-cup-l08-2). `omit` lines added for
+    unusedSectionVars (statements more general; sigdiff cannot see them): FiniteLayerCorSquare x3, HRD x2, Cor x8.
+  - Long proofs: `homologyRes_δ_naturality` (8-step calc golfed to one `rw [..., reassoc_of% hMap, ...]`) and
+    `homologyMackeyCoinvariantsSide_δ_naturality_tail` carry the three-question comment; `…tail_residual` shrank below 40 by
+    reusing `groupHomologyIsoOfCompatiblePair_inv_δ_naturality` (Deflation) instead of re-deriving the `.inv` square.
+  Lessons:
+  - Next time a `-- … seal …` docstring says a def is kept opaque for performance, still try `@[implicit_reducible]`:
+    the tag only changes `.implicit`, not default whnf (corLayerShapiroCoeff: same rebuild timings, 3 seams gone).
+  - Next time an explicit `[DecidableEq _]` binder of the source statement trips `unusedDecidableInType`, use
+    `set_option linter.unusedDecidableInType false in` as the OUTERMOST wrapper (Mathlib: it only works there), above any
+    `set_option maxHeartbeats … in`; an `omit … in` placed above `set_option maxHeartbeats` triggers "Unscoped option
+    maxHeartbeats" — put `omit` directly above the docstring instead.
+  - Watch for seamcheck on a 500-line induced-coefficient module taking ~15 min: run it with nohup in the background
+    (`--jobs 1 --timeout 3000`) and do not rebuild its imports while it runs.
+  - Next time a δ-square is re-derived inside a proof by iso cancellation, grep for `_inv_δ_naturality` first
+    (`groupHomologyIsoOfCompatiblePair_inv_δ_naturality` in Deflation replaced 20 lines).

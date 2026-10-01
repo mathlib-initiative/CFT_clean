@@ -169,7 +169,8 @@ form via the degree-`(-1)` dictionary of the `cup:tate-explicit` proof
 (blueprint.tex ~line 2049 / ~790), which is exactly `CFT.Cup.Psi B 1`
 (`(Ψ y)(g₀,g₁) = g₀ · y(g₀⁻¹g₁)`).  Applying `φ.hom` to each pure tensor and
 summing gives the contraction element in `C`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1; φ_{-2,1} = phiNegPos 1 1)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1; φ_{-2,1} = phiNegPos
+-- 1 1)
 noncomputable def tateNegTwoQ1CupElement (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G)) (y : (Fin 1 → G) → B) : C :=
   ∑ t : Fin 1 → G,
@@ -288,6 +289,7 @@ theorem sum_rho_eq_zero_of_normCoinvariants_eq_zero (A : Rep k G) (x : A)
   rw [← LinearMap.sum_apply]
   exact congrArg Subtype.val hx
 
+omit [Finite G] in
 /-- **Inhomogeneous `1`-cocycle relation** for `y ∈ Z¹(G, B)` on the single-entry
 tuples used by the `p = -1`, `q = 1` explicit formula:
 `y(ab) = a·y(b) + y(a)`.  Extracted from `hy : d B 1 y = 0` by evaluating at the
@@ -307,13 +309,14 @@ theorem cocycle_one_relation (B : Rep k G) (y : (Fin 1 → G) → B)
     funext i; fin_cases i; rfl
   rw [show (![a, b] : Fin 2 → G) 0 = a from rfl, t0, t1, t2] at h
   simp only [Fin.val_zero, Fin.val_one, zero_add, pow_one, neg_one_smul, Nat.reduceAdd,
-    neg_one_sq, one_smul, Pi.zero_apply] at h
+    neg_one_sq, one_smul] at h
   -- `h : B.ρ a (y fun _ => b) + (-(y fun _ => a*b) + y fun _ => a) = 0`
   rw [← sub_eq_zero]
   rw [show (B.ρ a) (y fun _ => b) + y (fun _ => a) - y (fun _ => a * b)
         = (B.ρ a) (y fun _ => b) + (-(y fun _ => a * b) + y (fun _ => a)) by abel]
   exact h
 
+omit [Finite G] in
 /-- **Inhomogeneous `2`-cocycle relation.**  For a `2`-cocycle `y`
 (`inhomogeneousCochains.d B 2 y = 0`) and `a b c : G`, the standard inhomogeneous
 `2`-cocycle identity
@@ -324,7 +327,8 @@ the `inhomogeneousCochains.d` formula at `![a, b, c] : Fin 3 → G` (leading
 `B.ρ a`-face plus the three `contractNth` faces with signs `-, +, -`).  Used by
 the `n = 1` negative-degree descent section→canonical bridge to collapse the
 `y (Fin.cons τ⁻¹ g)` seam faces (STEP D of the descent route). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): 2-cocycle relation
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): 2-cocycle
+-- relation
 theorem cocycle_two_relation (B : Rep k G) (y : (Fin 2 → G) → B)
     (hy : inhomogeneousCochains.d B 2 y = 0) (a b c : G) :
     B.ρ a (y ![b, c]) - y ![a * b, c] + y ![a, b * c] - y ![a, b] = 0 := by
@@ -745,7 +749,7 @@ theorem tateH0Class_eq_of_coboundary (A : Rep k G) (a b : A.ρ.invariants)
   rw [← sub_eq_zero, tateH0Class, tateH0Class, ← map_sub, ← map_sub, hw]
   have hz : (cokernel.π (CFT.Foundations.tateH0Norm A)).hom
       ((CFT.Foundations.tateH0Norm A).hom w) = 0 := by
-    simp [← ModuleCat.comp_apply, cokernel.condition]
+    simp
   rw [CFT.Foundations.tateH0ToTateZero, ModuleCat.hom_comp, LinearMap.comp_apply, hz,
     map_zero]
 
@@ -1000,7 +1004,7 @@ theorem tateδ_tateNegClass_boundary [DecidableEq G] {S : ShortComplex (Rep k G)
               : (Fin 1 → G) → S.X₁) (fun _ => (1 : G)))
           (CFT.Foundations.negDegSeamPullback_zero_mem_kerN hS x hx) := by
   classical
-  haveI : Mono S.f := hS.mono_f
+  have : Mono S.f := hS.mono_f
   set x' := CFT.Foundations.negDegSeamPullback hS 0 x hx with hx'def
   set hx' := CFT.Foundations.negDegSeamPullback_isCocycle hS 0 x hx with hhx'
   set r := (x' : (Fin 1 → G) → S.X₁) (fun _ => (1 : G)) with hrdef
@@ -1151,11 +1155,11 @@ theorem iCycles_tateCocycleClassHomCochainCycle_apply [DecidableEq G] (B : Rep k
             ((CFT.Foundations.tateCyclesIsoPosOne B).inv.hom
               (groupCohomology.cocyclesMk y hy))) := hnat
   rw [step, key, hval]
-  change (Rep.Hom.hom ((Rep.diagonalHomEquiv k G 1 B).symm y)) (MonoidAlgebra.single g 1) = Psi B 1 y g
+  change (Rep.Hom.hom ((Rep.diagonalHomEquiv k G 1 B).symm y)) (MonoidAlgebra.single g 1) =
+    Psi B 1 y g
   rw [CFT.Foundations.diagonalHomEquiv_symm_apply]
   rfl
 
-set_option maxHeartbeats 400000 in
 /-- **(-2,1) canonical-diagonal cup cochain, generic-factor distribution.**
 For the CANONICAL diagonal approximation `Dstd` and *any* cochains
 `f : X_{-2} ⟶ A`, `g : X_1 ⟶ B`, the underlying degree-`(-1)` cup cochain
@@ -1183,7 +1187,8 @@ theorem cochainCup_Dstd_negTwo_one_apply_gen [DecidableEq G] (A B C : Rep k G)
       ((mixedDomainIso k G 1).inv.hom (MonoidAlgebra.single σ (1 : k)))
       = ∑ t : Fin 1 → G, φ.hom
           (f.hom ((mixedNegIso k G 1 1).inv.hom
-              (MonoidAlgebra.single (fun i => Fin.append σ t (finCongr (Nat.add_comm 1 1) i)) (1 : k)))
+              (MonoidAlgebra.single (fun i => Fin.append σ t (finCongr (Nat.add_comm 1 1) i))
+                (1 : k)))
             ⊗ₜ[k] g.hom ((mixedPosIso k G 1).inv.hom
               (MonoidAlgebra.single (Fin.snoc (fun j => t j.rev) (sigmaLast 1 σ)) (1 : k)))) := by
   rw [cochainCup_def]
@@ -1240,9 +1245,8 @@ private lemma iCycles_cyclesCup' {A B C : Rep k G} (D : DiagonalApprox k G)
       = cochainCup D φ p q (((homCochainComplex A).iCycles p).hom za)
           (((homCochainComplex B).iCycles q).hom zb) := by
   rw [← ModuleCat.comp_apply]
-  simp only [cyclesCup, HomologicalComplex.liftCycles_i, ModuleCat.comp_apply,
-    ModuleCat.MonoidalCategory.tensorHom_tmul, cochainCupMap, cochainCupBilin,
-    ModuleCat.ofHom_apply, TensorProduct.lift.tmul, LinearMap.mk₂_apply]
+  simp only [cyclesCup, HomologicalComplex.liftCycles_i,
+    cochainCupMap, cochainCupBilin]
   rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -1292,7 +1296,7 @@ theorem iCycles_tateNegOneHomCycle_hom_gen [DecidableEq G] (C : Rep k G) (E : C)
       = (tateComplexIsoLinearYoneda.componentNeg C 0).hom := rfl
   rw [hf]
   -- Step D: evaluate the transpose morphism on the generator (target-factor helper).
-  show (tateComplexIsoLinearYoneda.componentNegEquiv C 0
+  change (tateComplexIsoLinearYoneda.componentNegEquiv C 0
       ((groupHomology.chainsIso₀ C).inv.hom E)).hom
         ((mixedDomainIso k G 1).inv.hom
           (MonoidAlgebra.single (fun _ : Fin 1 => (1 : G)) (1 : k)))
@@ -1578,6 +1582,7 @@ theorem tateδ_tateCocycleClass {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
 
 
 
+omit [Finite G] in
 /-- **Auxiliary (`hy`-discharge) for `tateNegCupCochain_isCocycle`.** The
 inhomogeneous `((n+1)+(q+1))`-cocycle relation `hy`, evaluated at the appended
 tuple `Fin.append (fun i => τ i.rev) g` (length `(n+1)+(q+2) = N + 1`), rearranged
@@ -1676,20 +1681,21 @@ theorem tateNegCup_xBlock_vanish (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Decidab
       have hx1 : (e (Fin.insertNth l hh c))
           = Fin.insertNth (α := fun _ : Fin (n + 1) => G) l.rev hh (fun i : Fin n => c i.rev) := by
         have hcr := Fin.insertNth_comp_rev l hh c
-        show (fun i : Fin (n + 1) => (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) i.rev)
+        change (fun i : Fin (n + 1) => (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) i.rev)
             = _
-        rw [show (fun i : Fin (n + 1) => (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) i.rev)
+        rw [show (fun i : Fin (n + 1) =>
+                (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) i.rev)
               = (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) ∘ Fin.rev from rfl, hcr]
         rfl
       have hy1 : (fun a => (e (Fin.insertNth l hh c)) a.rev) = Fin.insertNth l hh c := by
         funext a
-        show (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) a.rev.rev
+        change (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) a.rev.rev
             = (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) a
         rw [Fin.rev_rev]
       have hz : (fun i => (Fin.insertNth (α := fun _ : Fin (n + 1) => G) l hh c) (l.succAbove i))
           = c := by
         funext i; rw [Fin.insertNth_apply_succAbove]
-      show φ.hom ((x : (Fin (n + 1) → G) → A) (e (Fin.insertNth l hh c)) ⊗ₜ[k]
+      change φ.hom ((x : (Fin (n + 1) → G) → A) (e (Fin.insertNth l hh c)) ⊗ₜ[k]
           y (fun j => Fin.append (fun a => (e (Fin.insertNth l hh c)) a.rev) g'
             ((Fin.castAdd (q + 2) l).succAbove j)))
         = φ.hom ((x : (Fin (n + 1) → G) → A) (Fin.insertNth l.rev hh (fun i => c i.rev))
@@ -1747,7 +1753,6 @@ theorem tateNegCup_xBlock_vanish (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Decidab
       _ = ((-1 : k) ^ ((Fin.rev p : Fin (n + 1)) : ℕ) * (-1 : k) ^ (p : ℕ)) *
             (-1 : k) ^ (p : ℕ) := by ring
       _ = (-1 : k) ^ n * (-1 : k) ^ (p : ℕ) := by rw [← pow_add, hv]
-    done
   rw [Fin.revPerm_apply, Fin.rev_rev, hsign, ← Finset.smul_sum, smul_smul]
 
 /-- **Deliverable (ii), `p ≤ -2` branch: the explicit negative-degree cup cochain
@@ -1813,7 +1818,7 @@ theorem tateNegCupCochain_isCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Deci
       · simp only [Fin.append_left]; rfl
       · simp only [Fin.append_right]
     have hyw : y (fun i => t * w i) = B.ρ t (y w) := hyh t w
-    show φ.hom ((x : (Fin (n + 1) → G) → A) (e τ) ⊗ₜ[k]
+    change φ.hom ((x : (Fin (n + 1) → G) → A) (e τ) ⊗ₜ[k]
           y (Fin.append (fun i => (e τ) i.rev) (fun i => t * σ i)))
         = C.ρ t (φ.hom ((x : (Fin (n + 1) → G) → A) τ ⊗ₜ[k] y w))
     have htp : (A.ρ t ((x : (Fin (n + 1) → G) → A) τ)) ⊗ₜ[k] (B.ρ t (y w))
@@ -1891,11 +1896,13 @@ noncomputable def leftCupHom {A M N : Rep k G} (P : A ⊗ M ⟶ N)
       congr 1
       rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul, x.2 g])
 
+omit [Finite G] in
 @[simp]
 theorem leftCupHom_hom_apply {A M N : Rep k G} (P : A ⊗ M ⟶ N)
     (x : A.ρ.invariants) (m : M) :
     (leftCupHom P x).hom m = P.hom ((x : A) ⊗ₜ[k] m) := rfl
 
+omit [Finite G] in
 /-- **Cupping with an invariant in the first slot = degreewise `leftCupHom`.**
 For a pairing `P : A ⊗ M ⟶ N`, an invariant `x ∈ Aᴳ` and a `q`-cochain
 `m : Gᵍ → M`, the `p = 0` cup cochain `cupCochain A M 0 q (fun _ => x) m`
@@ -1976,8 +1983,10 @@ Fix a finite group `G`, a pairing `φ : A ⊗ B ⟶ C`, an invariant `x ∈ Aᴳ
 (`A ⊗ shiftUp B ⟶ shiftUp C`).
 
 Let `y ∈ Zᵍ(G, shiftUp B)` be a `q`-cocycle, `u : Gᵍ → ind B` a cochain lift of
-`y` along `(CFT.Foundations.shiftUpShortComplex B).g`, and `x'` its snake-descent `(q+1)`-cocycle along `(CFT.Foundations.shiftUpShortComplex B).f`
-(`(CFT.Foundations.shiftUpShortComplex B).f ∘ x' = ∂u`).  Then the Tate/ordinary connecting map `δ` of `SC` sends the
+`y` along `(CFT.Foundations.shiftUpShortComplex B).g`, and `x'` its snake-descent `(q+1)`-cocycle
+along `(CFT.Foundations.shiftUpShortComplex B).f`
+(`(CFT.Foundations.shiftUpShortComplex B).f ∘ x' = ∂u`).  Then the Tate/ordinary connecting map `δ`
+of `SC` sends the
 class of the cup cochain `shiftUpPairingRight ∘ cupCochain(0,q)(x, y)` to the
 class of `φ ∘ cupCochain(0,q+1)(x, x')`: cupping with `x` intertwines the
 second-slot connecting maps on explicit cochain representatives.
@@ -2027,8 +2036,10 @@ theorem cupCochain_snake_descent_right (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     simp [inhomogeneousCochains.d, x.2 (g 0), Pi.zero_apply (M := fun _ => A)]
   -- The mid-cochain lift `u_C = indPairingRight ∘ cupCochain(0,q)(x, u)`.
   -- Lift condition `(CFT.Foundations.shiftUpShortComplex C).g ∘ u_C = z`.
-  have hu' : (CFT.Foundations.shiftUpShortComplex B).g.hom ∘ u = y := by rw [← groupCohomology.cochainsMap_id_f_apply]; exact hu
-  have hlift : (groupCohomology.cochainsMap (MonoidHom.id G) (CFT.Foundations.shiftUpShortComplex C).g).f (0 + q)
+  have hu' : (CFT.Foundations.shiftUpShortComplex B).g.hom ∘ u = y := by
+    rw [← groupCohomology.cochainsMap_id_f_apply]; exact hu
+  have hlift : (groupCohomology.cochainsMap (MonoidHom.id G)
+        (CFT.Foundations.shiftUpShortComplex C).g).f (0 + q)
         (fun g => (indPairingRight A B C φ).hom
           (cupCochain A (CFT.Foundations.ind B) 0 q (fun _ => (x : A)) u g))
       = (fun g => (shiftUpPairingRight A B C φ).hom
@@ -2054,7 +2065,7 @@ theorem cupCochain_snake_descent_right (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     have hleib := cupCochain_leibniz A (CFT.Foundations.ind B) 0 q
       (fun _ => (x : A)) u
     rw [hx0] at hleib
-    simp only [map_zero, Pi.zero_apply, zero_add, pow_zero, one_smul] at hleib
+    simp only [map_zero, pow_zero, one_smul] at hleib
     -- Assemble.
     funext gg'
     have hL : (CFT.Foundations.shiftUpShortComplex C).f.hom
@@ -2069,7 +2080,8 @@ theorem cupCochain_snake_descent_right (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
             (fun j => gg' (Fin.natAdd 0 j)) := congrFun hx' _
     rw [hxfd]
     -- RHS via `hd` and `hleib`.
-    have hdgg : (groupCohomology.inhomogeneousCochains (CFT.Foundations.ind C)).d (0 + q) (0 + q + 1)
+    have hdgg : (groupCohomology.inhomogeneousCochains (CFT.Foundations.ind C)).d (0 + q)
+          (0 + q + 1)
           (fun g => (indPairingRight A B C φ).hom
             (cupCochain A (CFT.Foundations.ind B) 0 q (fun _ => (x : A)) u g)) gg'
         = (indPairingRight A B C φ).hom
@@ -2088,7 +2100,8 @@ theorem cupCochain_snake_descent_right (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     congr 2
     rw [← groupCohomology.inhomogeneousCochains.d_def]
   -- Apply the snake computation.
-  have hz_d : (groupCohomology.inhomogeneousCochains (CFT.Foundations.shiftUpShortComplex C).X₃).d (0 + q) (0 + q + 1)
+  have hz_d : (groupCohomology.inhomogeneousCochains
+        (CFT.Foundations.shiftUpShortComplex C).X₃).d (0 + q) (0 + q + 1)
       (fun g => (shiftUpPairingRight A B C φ).hom
         (cupCochain A (CFT.Foundations.shiftUp B) 0 q (fun _ => (x : A)) y g)) = 0 := by
     rw [groupCohomology.inhomogeneousCochains.d_def]
@@ -2106,6 +2119,7 @@ theorem cupCochain_snake_descent_right (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
 /-! ## The explicit `p > 0` formula, via the ordinary cohomology-level cup -/
 
 
+omit [Finite G] in
 /-- **`(0, 0)` bridge lemma.** The paired ordinary cup product `cupHPairing`
 in bidegree `(0, 0)` agrees with the degree-`0` invariants cup `invariantsCup`
 (both are the pairing `φ` on invariants read through `H0Iso`).  This reconciles
@@ -2183,7 +2197,7 @@ theorem tateCup_explicit_zero_one (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   have hacB : ∀ n, CategoryTheory.Limits.IsZero
       (tateCohomology (CFT.Foundations.shiftUpShortComplex B).X₂ n) :=
     fun n => CFT.Foundations.isZero_tateCohomology_ind_full B n
-  haveI hisoB : IsIso (TateCohomology.δ hSB (0 : ℤ)) :=
+  have hisoB : IsIso (TateCohomology.δ hSB (0 : ℤ)) :=
     isIso_tateδ_of_acyclic_middle hSB hacB (0 : ℤ)
   -- Write `β = TateCohomology.δ β''` (degree-0 class) and `β'' = tateH0ToTateZero b''`.
   obtain ⟨β'', hβ''⟩ :
@@ -2401,9 +2415,10 @@ theorem tateCup_explicit_pos_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   have hacA : ∀ n, CategoryTheory.Limits.IsZero
       (tateCohomology (CFT.Foundations.shiftUpShortComplex A).X₂ n) :=
     fun n => CFT.Foundations.isZero_tateCohomology_ind_full A n
-  haveI hisoA : IsIso (TateCohomology.δ hSA (0 : ℤ)) :=
+  have hisoA : IsIso (TateCohomology.δ hSA (0 : ℤ)) :=
     isIso_tateδ_of_acyclic_middle hSA hacA (0 : ℤ)
-  -- `TateCohomology.δ hSA 0 : Ĥ⁰(shiftUp A) ≅ Ĥ¹(A)`; write `α = TateCohomology.δ hSA 0 α''` (degree-0 class),
+  -- `TateCohomology.δ hSA 0 : Ĥ⁰(shiftUp A) ≅ Ĥ¹(A)`; write `α = TateCohomology.δ hSA 0 α''`
+  -- (degree-0 class),
   -- then `α'' = tateH0ToTateZero (shiftUp A) a''` (norm-quotient regime).
   obtain ⟨α'', hα''⟩ :
       ∃ α'', (TateCohomology.δ hSA (0 : ℤ)).hom α'' = α :=
@@ -2542,7 +2557,8 @@ theorem tateCup_explicit_pos_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
         congr($((CFT.Foundations.tateCohomologyIsoGroupCohomology
           (CFT.Foundations.shiftUpShortComplex C).X₁ (0 + 1 + 1)).hom_inv_id).hom Z)] at hcomp
     exact hcomp
-  -- Assemble: LHS → `TateCohomology.δ` form; RHS group-`δ` → `TateCohomology.δ` form; then collapse casts.
+  -- Assemble: LHS → `TateCohomology.δ` form; RHS group-`δ` → `TateCohomology.δ` form; then collapse
+  -- casts.
   rw [hL, hDLe, hdgen (1 + 1) (by omega)]
   simp only [ModuleCat.comp_apply]
   rw [hTL, hpsi_el, htd_el, hM]
@@ -2608,8 +2624,8 @@ carries no sign.  No added hypotheses. -/
 theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
     (hstep : TateCupExplicitPosStar (k := k) (G := G) p q) :
     TateCupExplicitPosStar (k := k) (G := G) (p + 1) q := by
-  haveI : NeZero (p + 1) := ⟨Nat.succ_ne_zero p⟩
-  haveI : NeZero (p + q) :=
+  have : NeZero (p + 1) := ⟨Nat.succ_ne_zero p⟩
+  have : NeZero (p + q) :=
     ⟨by simpa using Nat.add_pos_left (Nat.pos_of_ne_zero (NeZero.ne p)) q |>.ne'⟩
   intro A B C φ α β
   -- The whole-group shift-up SES `0 → A → Ind_G A → shiftUp A → 0` (middle Tate-acyclic).
@@ -2618,10 +2634,12 @@ theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
   have hacA : ∀ n, CategoryTheory.Limits.IsZero
       (tateCohomology (CFT.Foundations.shiftUpShortComplex A).X₂ n) :=
     fun n => CFT.Foundations.isZero_tateCohomology_ind_full A n
-  haveI hisoA : IsIso (TateCohomology.δ hSA (p : ℤ)) :=
+  have hisoA : IsIso (TateCohomology.δ hSA (p : ℤ)) :=
     isIso_tateδ_of_acyclic_middle hSA hacA (p : ℤ)
-  -- Every degree-`(p+1)` first-slot class is a `TateCohomology.δ`-image: write `α = TateCohomology.δ α''`.
-  -- (`TateCohomology.δ hSA p : Ĥᵖ(shiftUp A) ≅ Ĥᵖ⁺¹(A)`; degrees `↑(p+1)` and `↑p+1` bridged by `eqToHom`.)
+  -- Every degree-`(p+1)` first-slot class is a `TateCohomology.δ`-image: write `α =
+  -- TateCohomology.δ α''`.
+  -- (`TateCohomology.δ hSA p : Ĥᵖ(shiftUp A) ≅ Ĥᵖ⁺¹(A)`; degrees `↑(p+1)` and `↑p+1` bridged by
+  -- `eqToHom`.)
   have hcastA : tateCohomology A ((p : ℤ) + 1)
       = tateCohomology A ((p + 1 : ℕ) : ℤ) :=
     congrArg (tateCohomology A) (by push_cast; ring)
@@ -2770,7 +2788,8 @@ theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
         congr($((CFT.Foundations.tateCohomologyIsoGroupCohomology
           (CFT.Foundations.shiftUpShortComplex C).X₁ (p + q + 1)).hom_inv_id).hom Z)] at hcomp
     exact hcomp
-  -- Assemble: LHS → `TateCohomology.δ` form; RHS group-`δ` → `TateCohomology.δ` form; then collapse casts.
+  -- Assemble: LHS → `TateCohomology.δ` form; RHS group-`δ` → `TateCohomology.δ` form; then collapse
+  -- casts.
   rw [hL, hDLe, hdgen (p + 1 + q) (by omega)]
   simp only [ModuleCat.comp_apply]
   rw [hTL, hpsi_el, htd_el, hM]
@@ -2802,8 +2821,8 @@ hypotheses. -/
 theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
     (hstep : TateCupExplicitPosStar (k := k) (G := G) p q) :
     TateCupExplicitPosStar (k := k) (G := G) p (q + 1) := by
-  haveI : NeZero (q + 1) := ⟨Nat.succ_ne_zero q⟩
-  haveI : NeZero (p + q) :=
+  have : NeZero (q + 1) := ⟨Nat.succ_ne_zero q⟩
+  have : NeZero (p + q) :=
     ⟨by simpa using Nat.add_pos_left (Nat.pos_of_ne_zero (NeZero.ne p)) q |>.ne'⟩
   intro A B C φ α β
   -- The second-slot shift-up SES `0 → B → Ind_G B → shiftUp B → 0` (middle Tate-acyclic).
@@ -2812,16 +2831,18 @@ theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
   have hacB : ∀ n, CategoryTheory.Limits.IsZero
       (tateCohomology (CFT.Foundations.shiftUpShortComplex B).X₂ n) :=
     fun n => CFT.Foundations.isZero_tateCohomology_ind_full B n
-  haveI hisoB : IsIso (TateCohomology.δ hSB (q : ℤ)) :=
+  have hisoB : IsIso (TateCohomology.δ hSB (q : ℤ)) :=
     isIso_tateδ_of_acyclic_middle hSB hacB (q : ℤ)
-  -- Every degree-`(q+1)` second-slot class is a `TateCohomology.δ`-image: write `β = TateCohomology.δ β''`.
+  -- Every degree-`(q+1)` second-slot class is a `TateCohomology.δ`-image: write `β =
+  -- TateCohomology.δ β''`.
   have hcastB : tateCohomology B ((q : ℤ) + 1)
       = tateCohomology B ((q + 1 : ℕ) : ℤ) :=
     congrArg (tateCohomology B) (by push_cast; ring)
   obtain ⟨β'', hβ''⟩ :
       ∃ β'', (TateCohomology.δ hSB (q : ℤ)).hom β'' = (eqToHom hcastB.symm).hom β :=
     (ModuleCat.epi_iff_surjective _).1 inferInstance _
-  -- `delta_right` of `tateCup` for this SES (verbatim `isTateCup_agree_right_step`, shiftUp branch).
+  -- `delta_right` of `tateCup` for this SES (verbatim `isTateCup_agree_right_step`, shiftUp
+  -- branch).
   have hDR := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
       (indPairingRight A B C φ) φ (shiftUpPairingRight A B C φ)
       (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
@@ -2862,7 +2883,7 @@ theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
           MonoidalCategory.id_tensorHom] using (shiftUp_ladder_right_g A B C φ).symm)
       p q xA yB
   rw [hgB] at hcdr
-  haveI : NeZero (p + q + 1) := ⟨Nat.succ_ne_zero _⟩
+  have : NeZero (p + q + 1) := ⟨Nat.succ_ne_zero _⟩
   -- Name the inner shifted-module cup class `M` (in `map ∘ cupH` form, as it appears in
   -- `hDRe` after `rw [groupCohomology.functor_map]`; defeq to
   -- `cupHPairing A SB.X₃ SC.X₃ φ'' p q xA yB`).
@@ -2928,8 +2949,10 @@ theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
     intro W
     exact congr($((CFT.Foundations.tateCohomologyIsoGroupCohomology
       (CFT.Foundations.shiftUpShortComplex C).X₁ (p + q + 1)).hom_inv_id).hom W)
-  -- Assemble: LHS → `TateCohomology.δ` form (via `delta_right`, orientation reversed); RHS group-`δ`
-  -- → `TateCohomology.δ` form (via `hTL`); cancel the shared `(-1)^p` sign; collapse `eqToHom` casts.
+  -- Assemble: LHS → `TateCohomology.δ` form (via `delta_right`, orientation reversed); RHS
+  -- group-`δ`
+  -- → `TateCohomology.δ` form (via `hTL`); cancel the shared `(-1)^p` sign; collapse `eqToHom`
+  -- casts.
   rw [hL, ← hDRe, hRg]
   erw [map_smul, map_smul]
   simp only [Int.natAbs_natCast]
@@ -3032,7 +3055,8 @@ in bidegree `(0, q+1)` on the representative `[xB]` equals the second-slot
 connecting map applied to the Tate cup in bidegree `(0, q)` on `[y']`:
 ```
 tateCup A B C φ 0 (q+1) (x̄ ⊗ [xB])
-  = TateCohomology.δ SC (0+q) (tateCup A (shiftUp B) (shiftUp C) (shiftUpPairingRight φ) 0 q (x̄ ⊗ [y']))
+  = TateCohomology.δ SC (0+q) (tateCup A (shiftUp B) (shiftUp C) (shiftUpPairingRight φ) 0 q (x̄ ⊗
+  [y']))
 ```
 (up to the degree-bridge `eqToHom` on `Ĥ(G, C)`).  This is `delta_right` at
 `p = 0` (sign `(-1)^0 = 1`), `q → q`, in the shape used by
@@ -3079,10 +3103,10 @@ theorem tateCup_p0_shift_reduction (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   -- Second-slot `δ`-compatibility (`delta_right`) at `(p, q) = (0, q)`.
   have hDR := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
     (indPairingRight A B C φ) φ' φ''
-    (by show _ ≫ indPairingRight A B C φ = φ ≫ _
+    (by change _ ≫ indPairingRight A B C φ = φ ≫ _
         simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
         MonoidalCategory.id_tensorHom] using shiftUp_ladder_right_f A B C φ)
-    (by show indPairingRight A B C φ ≫ _ = _ ≫ shiftUpPairingRight A B C φ
+    (by change indPairingRight A B C φ ≫ _ = _ ≫ shiftUpPairingRight A B C φ
         simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
         MonoidalCategory.id_tensorHom] using (shiftUp_ladder_right_g A B C φ).symm)
     0 (q : ℤ)
@@ -3134,8 +3158,7 @@ theorem tateCup_p0_shift_reduction (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (fun z => (eqToHom (congrArg (tateCohomology C)
         (show (0 : ℤ) + ((q : ℤ) + 1) = 0 + ((q + 1 : ℕ) : ℤ) by push_cast; ring))) z)
     happ.symm
-  simp only [← ModuleCat.comp_apply, eqToHom_trans, eqToHom_refl,
-    ModuleCat.id_apply] at key
+  simp only [← ModuleCat.comp_apply, eqToHom_refl] at key
   exact key
 
 /-- **Degree-`0` cochain formula for the second-slot Tate connecting map on the
@@ -3237,10 +3260,10 @@ theorem tateCup_p0_shift_reduction_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   -- Second-slot `δ`-compatibility (`delta_right`) at `(p, q) = (0, 0)`.
   have hDR := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
     (indPairingRight A B C φ) φ' φ''
-    (by show _ ≫ indPairingRight A B C φ = φ ≫ _
+    (by change _ ≫ indPairingRight A B C φ = φ ≫ _
         simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
         MonoidalCategory.id_tensorHom] using shiftUp_ladder_right_f A B C φ)
-    (by show indPairingRight A B C φ ≫ _ = _ ≫ shiftUpPairingRight A B C φ
+    (by change indPairingRight A B C φ ≫ _ = _ ≫ shiftUpPairingRight A B C φ
         simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
         MonoidalCategory.id_tensorHom] using (shiftUp_ladder_right_g A B C φ).symm)
     0 (0 : ℤ)
@@ -3267,8 +3290,7 @@ theorem tateCup_p0_shift_reduction_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (fun z => (eqToHom (congrArg (tateCohomology C)
         (show (0 : ℤ) + ((0 : ℤ) + 1) = 0 + ((0 + 1 : ℕ) : ℤ) by norm_num))) z)
     happ.symm
-  simp only [← ModuleCat.comp_apply, eqToHom_trans, eqToHom_refl,
-    ModuleCat.id_apply] at key
+  simp only [← ModuleCat.comp_apply, eqToHom_refl] at key
   exact key
 
 /-! ## Snake-descent representative reduction for an arbitrary `q`-cocycle (`p = 0`)
@@ -3281,6 +3303,8 @@ the cohomology class `[y]`, so it suffices to replace `y` by a snake-descent
 representative of the *same* class.  This block delivers that reduction
 (`cup-13-2-3-2`). -/
 
+-- `hy'`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Snake-descent representative of a `(q+1)`-cocycle** (blueprint
 `cup:tate-explicit`, `p = 0` branch, Prop. 2.14).
@@ -3318,7 +3342,7 @@ theorem tateCup_p0_snake_representative (B : Rep k G) (q : ℕ) [NeZero q]
   have hacB : ∀ n, CategoryTheory.Limits.IsZero
       (tateCohomology (CFT.Foundations.shiftUpShortComplex B).X₂ n) :=
     fun n => CFT.Foundations.isZero_tateCohomology_ind_full B n
-  haveI hiso : IsIso (TateCohomology.δ hSB (q : ℤ)) :=
+  have hiso : IsIso (TateCohomology.δ hSB (q : ℤ)) :=
     isIso_tateδ_of_acyclic_middle hSB hacB (q : ℤ)
   -- Degree bridge `↑(q+1) = ↑q + 1`.
   have hcast : tateCohomology B ((q : ℤ) + 1)
@@ -3337,8 +3361,8 @@ theorem tateCup_p0_snake_representative (B : Rep k G) (q : ℕ) [NeZero q]
         w = tateCocycleClass (CFT.Foundations.shiftUp B) q y' hy' := by
     set S := CFT.Foundations.shiftUp B with hSdef
     set e := CFT.Foundations.tateCohomologyIsoGroupCohomology S q with he
-    haveI : Epi (groupCohomology.π S q) := by
-      show Epi ((groupCohomology.inhomogeneousCochains S).homologyπ q)
+    have : Epi (groupCohomology.π S q) := by
+      change Epi ((groupCohomology.inhomogeneousCochains S).homologyπ q)
       infer_instance
     obtain ⟨c, hc⟩ :=
       (ModuleCat.epi_iff_surjective (groupCohomology.π S q)).1 inferInstance (e.hom w)
@@ -3416,6 +3440,7 @@ theorem tateCup_p0_snake_representative (B : Rep k G) (q : ℕ) [NeZero q]
   rw [← e1]
   exact hδcls
 
+omit [Finite G] in
 /-- **Cohomologous cocycles cup to cohomologous cochains** (blueprint
 `cup:tate-explicit`, `p = 0` branch, Prop. 2.14).
 
@@ -3520,6 +3545,8 @@ theorem cupCochain_zero_class_congr (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   exact congrArg (fun w => (groupCohomology.map (MonoidHom.id G) (leftCupHom φ x) (0 + n)).hom
       ((eqToHom (congrArg (groupCohomology B) hn0)).hom w)) hcls
 
+-- `hy'`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 /-- **Snake-descent representative reduction for `tateCup_explicit_p0`**
 (blueprint `cup:tate-explicit`, `p = 0` branch, Prop. 2.14).
 
@@ -3606,7 +3633,8 @@ theorem tateCup_explicit_pos (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (α : tateCohomology A (p : ℤ))
     (β : tateCohomology B (q : ℤ)) :
     (tateCup (k := k) (G := G) A B C φ (p : ℤ) (q : ℤ)).hom (α ⊗ₜ[k] β) =
-      haveI : NeZero (p + q) := ⟨by simpa using Nat.add_pos_left (Nat.pos_of_ne_zero (NeZero.ne p)) q |>.ne'⟩
+      haveI : NeZero (p + q) :=
+        ⟨by simpa using Nat.add_pos_left (Nat.pos_of_ne_zero (NeZero.ne p)) q |>.ne'⟩
       (eqToHom (congrArg (tateCohomology C)
           (by push_cast; ring : ((p + q : ℕ) : ℤ) = (p : ℤ) + (q : ℤ)))).hom
         ((CFT.Foundations.tateCohomologyIsoGroupCohomology C (p + q)).inv.hom
@@ -3729,8 +3757,8 @@ theorem tateCup_explicit_p0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     -- with the `φ`-side cup class, via `cupCochain_snake_descent_right` and
     -- `tateδ_comp_isoGroupCohomology`, modulo collapsing the degree-bridge `eqToHom`s.
     -- Endgame: `TateCohomology.δ` of the shifted explicit-cup class equals the `φ`-side class.
-    haveI : NeZero (0 + (n + 1)) := by rw [Nat.zero_add]; infer_instance
-    haveI : NeZero (0 + (n + 1 + 1)) := ⟨by omega⟩
+    have : NeZero (0 + (n + 1)) := by rw [Nat.zero_add]; infer_instance
+    have : NeZero (0 + (n + 1 + 1)) := ⟨by omega⟩
     have hSC := CFT.Foundations.shiftUpShortComplex_shortExact C
     have hx0 : (inhomogeneousCochains.d A 0).hom (fun _ => (x : A)) = 0 := by
       ext g
@@ -3976,7 +4004,8 @@ has, through the mono `kernel.ι (normHom C)`, the pointwise value at `τ' : G`
 `Σ_{σ:G} C.ρ σ (negSeamLift hSC (mk E) (σ⁻¹ τ'))`.  This is the specialization of
 `kernelι_negSeamPullback_shiftDown_apply` to the `C`-slot with the coinvariant
 class `mk E` of the `(-2,1)` cup element. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1); foundations:dim-shift
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1);
+-- foundations:dim-shift
 theorem kernelι_negSeamPullback_tateNegTwoQ1CupElement (A B C : Rep k G)
     [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -3999,7 +4028,8 @@ theorem kernelι_negSeamPullback_tateNegTwoQ1CupElement (A B C : Rep k G)
 seam pullback `a := negSeamPullback hSC ⟨mk E, hEker⟩` at the `(-2,1)` cup element
 is a `G`-invariant element of `shiftDown C = ker N_G`.  Specialization of
 `negSeamPullback_mem_invariants` to the `C`-slot. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1); foundations:dim-shift
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1);
+-- foundations:dim-shift
 theorem negSeamPullback_tateNegTwoQ1CupElement_mem_invariants (A B C : Rep k G)
     [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -4028,7 +4058,8 @@ kernel.ι (normHom A)`) and pulls the pointwise `ρ`-twist out as an outer
 `C.ρ τ` (via equivariance of `kernel.ι` and of `φ`), the form in which `a - b`
 is compared to a norm `(ind C).ρ.norm w0`.  Verified reduction step; the residual
 section-cancellation crux (producing `w0`) remains open. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1); foundations:dim-shift
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1);
+-- foundations:dim-shift
 theorem kernelι_shiftDown_tateNegOneCupCochain_negDegSeamPullback_apply
     (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -4071,7 +4102,8 @@ the two explicit `C.ρ`-summed cochains.  This packages the comparison object on
 which the residual section-cancellation crux (exhibiting the single norm
 `(ind C).ρ.norm w0`) operates.  Verified reduction step; the norm collapse
 remains open. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1); foundations:dim-shift
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1);
+-- foundations:dim-shift
 theorem kernelι_negSeamPullback_sub_tateNegOneCupCochain_apply
     (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -4112,7 +4144,8 @@ induced-module elements.  This upgrades S2
 (`∑_g A.ρ g (x (g⁻¹ τ)) = ((ind A).ρ.norm x) τ`), isolating the genuinely easy
 half of the crux: `a` is already a norm, so exhibiting `a - b` as `(ind C).ρ.norm w0`
 reduces to computing the residual contribution of `b`.  Sorry-free structural step. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1); foundations:dim-shift
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1);
+-- foundations:dim-shift
 theorem kernelι_negSeamPullback_tateNegTwoQ1CupElement_eq_norm (A B C : Rep k G)
     [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -4202,7 +4235,8 @@ invariant element of `ind C` and is therefore a norm — the witness is the expl
 `w0 = Pi.single 1 ((kernel.ι (a - b)) 1)`.  No section-cancellation computation of
 `w0` is needed: the non-canonical `negSeamSection` inside `negDegSeamDiff` never
 has to be eliminated by hand, only the (structurally simpler) invariance of `b`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1); foundations:ind-acyclic (Prop. 1.10)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1);
+-- foundations:ind-acyclic (Prop. 1.10)
 theorem negSeamSection_cancellation_m0 (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x)
@@ -4314,7 +4348,8 @@ sessions, and mirroring `negSeamSection_cancellation_m0`): both `a` and `b` are
 invariant of `ind C` is a norm (`isIso_normCoinvariantsToInvariants_ind`), with
 explicit `Pi.single`-preimage.  So the non-canonical `negSeamSection` inside
 `negDegSeamDiff` never has to be eliminated by hand — only the invariance of `b`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1); foundations:ind-acyclic (Prop. 1.10)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1);
+-- foundations:ind-acyclic (Prop. 1.10)
 theorem kernelι_negSeamPullback_sub_tateNegOneCupCochain_eq_norm
     (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -4385,6 +4420,9 @@ theorem kernelι_negSeamPullback_sub_tateNegOneCupCochain_eq_norm
   obtain ⟨w0, hw0⟩ := hsingle _ hab_inv
   exact ⟨w0, hw0.symm⟩
 
+-- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
+-- uses it; the statement does not depend on the instance.
+set_option linter.unusedDecidableInType false in
 /-- **`Ĥ⁻¹(Ind_G C) = 0` at the cochain level (equal-norms form).**  Two
 induced-module `0`-cochains with the *same* induced-module norm have the same
 coinvariants class in `(Ind_G C)_G`.  This is the norm-injectivity half of the
@@ -4481,9 +4519,11 @@ theorem shiftDownPairingLeft_negSeamCupCochain_isCocycle (A B C : Rep k G)
     -- BUMP (A.1): `simp` now also normalises `((coinvariantsMk k G).app A).hom x` to
     -- `Coinvariants.mk A.ρ x` inside the `negSeamPullback` argument, so `hinv` no longer
     -- fires as a simp lemma; close the residual `ρ(g0)X + -X = 0` with `hinv` by `exact`.
-    simp [inhomogeneousCochains.d,
-      Pi.zero_apply (M := fun _ => CFT.Foundations.shiftDown A),
-      -shiftDownShortComplex_X₁, -shiftDownShortComplex_X₃]
+    simp only [Nat.reduceAdd, inhomogeneousCochains.d, Fin.isValue, Finset.univ_unique,
+      Fin.default_eq_zero, Fin.val_eq_zero, zero_add, pow_one, neg_smul, one_smul,
+      Finset.sum_neg_distrib, Finset.sum_singleton, ConcreteCategory.hom_ofHom,
+      Rep.coinvariantsFunctor_obj_carrier, Rep.forget₂_moduleCat_obj, Rep.coinvariantsMk_app_hom,
+      LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply (M := fun _ => CFT.Foundations.shiftDown A)]
     exact (sub_eq_add_neg _ _).symm.trans (sub_eq_zero.mpr hinv)
   exact d_cochain_comp_eq_zero (shiftDownPairingLeft A B C φ) _
     (cupCochain_cocycle (CFT.Foundations.shiftDown A) B 0 (m + 2) _ y hx0 hy)
@@ -4514,6 +4554,7 @@ noncomputable def negSeamNaiveLift (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (Fin (m + 1) → G) → ind C :=
   fun σ t => φ.hom (A.ρ t a ⊗ₜ[k] B.ρ t (y (Fin.cons t⁻¹ σ)))
 
+omit [Finite G] in
 @[simp]
 theorem negSeamNaiveLift_apply (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (m : ℕ) (a : A) (y : (Fin (m + 2) → G) → B) (σ : Fin (m + 1) → G) (t : G) :
@@ -4536,6 +4577,7 @@ theorem normHom_negSeamNaiveLift (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     tateNegOneCupCochain_apply]
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [Finite G] in
 /-- **∂-FORMULA for the naive lift.**  Assuming `y` is an `(m+2)`-cocycle
 (`hy`), the `Ind_G C` differential of `L a` is the elementary shiftDown cochain
 `fun t => φ.hom (A.ρ t a ⊗ₜ (y g))`.  This is the one-level-up analogue in
@@ -4644,6 +4686,7 @@ noncomputable def negSeamNaiveLift0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (Fin 0 → G) → ind C :=
   fun σ t => φ.hom (A.ρ t a ⊗ₜ[k] B.ρ t (y (Fin.cons t⁻¹ σ)))
 
+omit [Finite G] in
 @[simp]
 theorem negSeamNaiveLift0_apply (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (a : A) (y : (Fin 1 → G) → B) (σ : Fin 0 → G) (t : G) :
@@ -4664,6 +4707,7 @@ theorem normHom_negSeamNaiveLift0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     tateNegOneCupCochain_apply]
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [Finite G] in
 /-- **∂-FORMULA for the naive lift, base case.**  Assuming `y` is a `1`-cocycle
 (`hy`), the `Ind_G C` differential of `L₀ a` is the elementary shiftDown cochain
 `fun t => φ.hom (A.ρ t a ⊗ₜ (y g))`.  Degree-0 analogue of `d_negSeamNaiveLift`:
@@ -4813,6 +4857,7 @@ theorem normHom_negDegSeamNaiveLift (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (m + 2) => G)), Fintype.sum_prod_type]
   simp only [Fin.consEquiv, Equiv.coe_fn_mk]
 
+omit [Finite G] in
 /-- **Alternating `g`-block contract-face collapse** (`profinite-cup-1-1-1-1-3-2-3-2-7-1-2`).
 Extracted, reusable form of the `hALTy` block inside `d_negDegSeamNaiveLift`.
 For a cocycle `y` (`hy`) and any first-block tuple `τ : Fin (m+2) → G`, the
@@ -5014,6 +5059,8 @@ section NegDegSeamTargetLift
 
 open CFT.Foundations
 
+-- `hx`, `hy`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 /-- **The explicit target-seam cochain lift `u`, general degree** (general-`n`
 analogue of `negSeamTargetLift`; `cup-13-3-2-2-2-1-2-1-1-4`, blueprint
 `cup:tate-explicit`, Prop. 2.14, case p ≤ -2).  For the `p ≤ -2` seam the first
@@ -5025,7 +5072,8 @@ connecting-map target lift `u` is simply the naive lift `L` itself.  Crucially
 `u` must NOT be a cocycle: its differential `∂u = ∂L` is the (nonzero) descent
 (`d_negDegSeamNaiveLift`), exactly as required by the Tate connecting-map template
 `tateδ_tateCocycleClass`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2): connecting-map lift u = L (naive lift), NOT a cocycle
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2): connecting-map lift u = L (naive
+-- lift), NOT a cocycle
 noncomputable def negDegSeamTargetLift (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G] (m q : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (m + 2) → G))
@@ -5051,6 +5099,8 @@ theorem normHom_negDegSeamTargetLift (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       = tateNegCupCochain A B C φ (m + 2) q (x : (Fin (m + 2) → G) → A) y := by
   rw [negDegSeamTargetLift, normHom_negDegSeamNaiveLift]
 
+-- `hx`, `hy`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 /-- **The explicit target-seam cochain lift `u₀`, degree-0 base case, `p ≤ -2`
 seam** (deliverable of `profinite-cup-1-1-1-1-3-1-3-4-1-2-1-1-1-1-1`; blueprint
 `cup:tate-explicit`, Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1).  Degree-`0`
@@ -5107,7 +5157,8 @@ differential vanishes because the source `0`-cochain is a cocycle
 (`shiftDownPairingLeft_tateNegCupCochain_isCocycle` / `tateNegCupCochain_isCocycle`
 plus `normHom_negDegSeamTargetLift0`).  Machine-checked in
 `tasks/sources/basecase-targetlift-descent-probe.py`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): descent obstruction norm-vanishing
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): descent
+-- obstruction norm-vanishing
 theorem normHom_negDegSeamTargetLift0_descentObstruction (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -5177,7 +5228,8 @@ theorem normHom_negDegSeamTargetLift0_descentObstruction (A B C : Rep k G) (φ :
             y g) := rfl
     rw [hcomp, kernel.condition]
     rfl
-  -- Second term: `normHom C (∂ u₀ g') = ∂ (normHom C ∘ u₀) g' = ∂ (Phi C 0 (tateNegCupCochain …)) g'`
+  -- Second term: `normHom C (∂ u₀ g') = ∂ (normHom C ∘ u₀) g' = ∂ (Phi C 0 (tateNegCupCochain …))
+  -- g'`
   -- which vanishes by `hcocycle`.
   have h2 : (normHom C).hom
       ((groupCohomology.inhomogeneousCochains (ind C)).d 0 (0 + 1)
@@ -5196,6 +5248,7 @@ theorem normHom_negDegSeamTargetLift0_descentObstruction (A B C : Rep k G) (φ :
     rfl
   rw [h1, h2, sub_zero]
 
+omit [Finite G] in
 /-- **Acyclicity bridge: a `1`-cocycle of an `H¹`-acyclic representation is a
 coboundary.**  If `H¹(G, M) = 0` (`IsZero (groupCohomology M 1)`), then every
 inhomogeneous `1`-cocycle `z` (`∂z = 0`) is the differential of a degree-`0`
@@ -5209,7 +5262,8 @@ from the vanishing of its degree-`1` homology
 (`HomologicalComplex.exactAt_iff_isZero_homology`), transports it to the concrete
 short complex `sc' 0 1 2`, and applies the `ModuleCat` element-wise exactness
 criterion `ShortComplex.moduleCat_exact_iff`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2): H¹-acyclicity ⇒ 1-cocycles are coboundaries
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2): H¹-acyclicity ⇒ 1-cocycles are
+-- coboundaries
 theorem cocycle_isCoboundary_of_isZero_H1 (M : Rep k G)
     (hZ : CategoryTheory.Limits.IsZero (groupCohomology M 1))
     (z : (Fin 1 → G) → M)
@@ -5243,7 +5297,8 @@ base `r` supplied by `negDegSeamPullback_zero_mem_kerN`), and `∂(∂ lift) = 0
 `∂∂ = 0`.  Since `ι` is a monomorphism (`Rep.mono_iff_injective`), `∂w' = 0`.
 This discharges the cocycle side condition needed to form the degree-1 Tate class
 of `w'`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): seam descent cocycle
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): seam descent
+-- cocycle
 theorem seamDescentCocycle_isCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x)
@@ -5274,14 +5329,15 @@ theorem seamDescentCocycle_isCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Dec
         (Fin 1 → G) → (shiftDownShortComplex A).X₁) (fun _ => 1)) y with hcupdef
   have hcup : (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) 1).hom cup = 0 := by
     rw [hcupdef]
-    exact tateNegOneCupCochain_isCocycle (CFT.Foundations.shiftDown A) B (CFT.Foundations.shiftDown C)
-      (shiftDownPairingLeft A B C φ) _
+    exact tateNegOneCupCochain_isCocycle (CFT.Foundations.shiftDown A) B
+      (CFT.Foundations.shiftDown C) (shiftDownPairingLeft A B C φ) _
       (CFT.Foundations.negDegSeamPullback_zero_mem_kerN (shiftDownShortComplex_shortExact A) x hx)
       0 y hy
   set lift := negDegSeamNaiveTargetLift0 A B C φ x hx y hy with hliftdef
   -- naturality of d along ι
   have hnat := CFT.Foundations.d_comp_cochain ι w'
-  rw [groupCohomology.inhomogeneousCochains.d_def, groupCohomology.inhomogeneousCochains.d_def] at hnat
+  rw [groupCohomology.inhomogeneousCochains.d_def,
+    groupCohomology.inhomogeneousCochains.d_def] at hnat
   have hcw : ι.hom ∘ w' = fun g => ι.hom (w' g) := rfl
   rw [hcw, hw'] at hnat
   -- ∂ of the RHS is zero
@@ -5297,7 +5353,8 @@ theorem seamDescentCocycle_isCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Dec
               (fun j => g (Fin.natAdd 0 j))) := rfl
     rw [hsub, map_sub]
     have ht1 : (inhomogeneousCochains.d (ind C) 1).hom (fun g => ι.hom (cup g)) = 0 := by
-      exact d_cochain_comp_eq_zero (A := CFT.Foundations.shiftDown C) (B := ind C) ι (n := 1) cup hcup
+      exact d_cochain_comp_eq_zero (A := CFT.Foundations.shiftDown C) (B := ind C) ι (n := 1)
+        cup hcup
     have hreidx : (fun (g : Fin (0 + 1) → G) =>
           (groupCohomology.inhomogeneousCochains (ind C)).d 0 (0 + 1) lift
             (fun j => g (Fin.natAdd 0 j)))
@@ -5321,7 +5378,7 @@ theorem seamDescentCocycle_isCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Dec
   have hι0 : ι.hom (0 : (CFT.Foundations.shiftDown C)) = 0 := map_zero _
   funext g
   have h := congrFun hnat.symm g
-  simp only [Function.comp_apply, Pi.zero_apply] at h
+  simp only [Function.comp_apply] at h
   exact hιinj (h.trans hι0.symm)
 
 /-- **Additivity of the Tate cocycle class under cochain subtraction.**  For two
@@ -5412,7 +5469,8 @@ open CFT.Foundations CategoryTheory.Limits in
 /-- **The seam “difference cochain” `d' = cup - w'` is an inhomogeneous 1-cocycle of
 `shiftDown C`.**  Difference of the two `1`-cocycles `seamDescentCupCochain_isCocycle`
 and `seamDescentCocycle_isCocycle`, via `map_sub` on the (linear) differential. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): seam difference cocycle
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): seam difference
+-- cocycle
 theorem seamDescentDiffCochain_isCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x)
@@ -5446,7 +5504,7 @@ theorem seamDescentDiffCochain_isCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C) 
         (Fin 1 → G) → (shiftDownShortComplex A).X₁) (fun _ => 1)) y with hcupdef
   have hcup' : (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) 1).hom cup = 0 := hcup
   have hw'c' : (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) 1).hom w' = 0 := hw'c
-  show (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) 1).hom (cup - w') = 0
+  change (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) 1).hom (cup - w') = 0
   rw [map_sub, hcup', hw'c', sub_zero]
 
 open CFT.Foundations CategoryTheory.Limits in
@@ -5457,7 +5515,8 @@ so that the common `Ĥ⁰(C)` class `α` of the δ_C-cancellation can be formed:
 source cup `0`-cochain is a cocycle because `tateNegCupCochain … 1 x 0 (Psi …)` is a
 homogeneous cocycle (`tateNegCupCochain_isCocycle`) and `Phi` is a chain map
 (`Phi_homogD`). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): source 0-cocycle q0
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): source 0-cocycle
+-- q0
 theorem seamDescentH0Cochain_isCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x)
@@ -5485,7 +5544,8 @@ of this SAME `α` under the norm-SES connecting map
 `δ_C = TateCohomology.δ (shiftDownShortComplex_shortExact C) 0 : Ĥ⁰(C) → Ĥ¹(shiftDown C)`;
 naming `α` concretely (independently of `cup`/`w'`) is what makes the two halves
 genuinely independent, non-circular obligations. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): common δ_C-preimage α
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): common
+-- δ_C-preimage α
 noncomputable def seamDescentH0Class (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x)
@@ -5500,6 +5560,9 @@ noncomputable def seamDescentH0Class (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Dec
             (CFT.Cup.Psi B ((1 + 1) + 0) y)))
         (seamDescentH0Cochain_isCocycle A B C φ x hx y hy)))
 
+-- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
+-- uses it; the statement does not depend on the instance.
+set_option linter.unusedDecidableInType false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cochain bridge `ι ∘ w' = d₀₁(P)` for the seam primitive** (helper for the
 concrete norm-SES connecting-map computation, child
@@ -5508,7 +5571,8 @@ inhomogeneous differential of the `ind C`-primitive `P` (`∂P = ι ∘ w'`, `hP
 through the low-degree comparison `groupCohomology.comp_d₀₁_eq`
 (`(Fin 1 → G) → · ` vs `G → ·` via `Equiv.funUnique`), landing the seam identity in
 the form `δ₀_apply` consumes: `ι ∘ (g ↦ w' (fun _ => g)) = d₀₁(ind C)(P •)`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, boundary seam deg 0→1); foundations:tate-les (Thm. 1.12)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, boundary seam deg 0→1); foundations:tate-les (Thm.
+-- 1.12)
 lemma seamPrimComp_eq_dZeroOne (C : Rep.{u} k G) [DecidableEq G]
     (P : (Fin 0 → G) → ind C)
     (w' : (Fin (0 + 1) → G) → shiftDown C)
@@ -5553,6 +5617,9 @@ lemma normHom_mem_norm_of_invariant (C : Rep.{u} k G)
   have hτ := congr_fun (hm τ) τ
   simpa only [ind_ρ_apply, inv_mul_cancel] using hτ
 
+-- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
+-- uses it; the statement does not depend on the instance.
+set_option linter.unusedDecidableInType false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **`q := normHom C (P •)` is `G`-invariant** (child
 `profinite-cup-base-bridge-refute-1-2-1-1-2-1-1-1-2`, connecting-map step 1).
@@ -5580,6 +5647,9 @@ lemma normHom_seam_mem_invariants (C : Rep.{u} k G) [DecidableEq G]
   rw [hzero, sub_eq_zero] at hnorm
   exact hnorm
 
+-- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
+-- uses it; the statement does not depend on the instance.
+set_option linter.unusedDecidableInType false in
 /-- **The reindexed seam cochain `g ↦ w' (fun _ => g)` is a `1`-cocycle of
 `shiftDown C`** (child `profinite-cup-base-bridge-refute-1-2-1-1-2-1-1-1-2`).
 Immediate from the cochain bridge `seamPrimComp_eq_dZeroOne` and
@@ -5595,6 +5665,9 @@ lemma seamPrim_mem_cocycles₁ (C : Rep.{u} k G) [DecidableEq G]
   groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁ (shiftDownShortComplex_shortExact C)
     (seamPrimComp_eq_dZeroOne C P w' hP)
 
+-- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
+-- uses it; the statement does not depend on the instance.
+set_option linter.unusedDecidableInType false in
 /-- **Generic form-bridge: `H1π` of the seam 1-cocycle `g ↦ w'(fun _ => g)` equals
 `π ∘ cocyclesMk` of the inhomogeneous 1-cocycle `w'`** (deliverable of
 `cup-13-5-2-3-2-2-3-1-2-1-1-1-3-1-2-2`).  Frame-independent: it depends only on the
@@ -5609,7 +5682,8 @@ applied to `g ↦ w'(fun _ => g)` is `w'` up to the `Fin 1` reindex
 it.  This is exactly the bridge needed to turn the `tateCocycleClass … w'` vanishing
 (child `-1`) into the `H1π`-through-comparison-iso `hcls` hypothesis of
 `exists_normImage_of_shiftDown_seamClass_zero`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1): H1π ↔ π∘cocyclesMk form-bridge
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1): H1π ↔ π∘cocyclesMk
+-- form-bridge
 lemma seamPrim_H1π_eq_π_cocyclesMk (C : Rep.{u} k G) [DecidableEq G]
     (P : (Fin 0 → G) → ind C)
     (w' : (Fin (0 + 1) → G) → shiftDown C)
@@ -5625,7 +5699,7 @@ lemma seamPrim_H1π_eq_π_cocyclesMk (C : Rep.{u} k G) [DecidableEq G]
     funext v
     simp only [groupCohomology.cochainsIso₁, Iso.symm_inv, LinearEquiv.toModuleIso_hom,
       ModuleCat.hom_ofHom, LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply,
-      LinearMap.funLeft_apply, Equiv.funUnique_apply, Function.eval]
+      LinearMap.funLeft_apply, Equiv.funUnique_apply]
     congr 1
     funext _
     exact congrArg v (Subsingleton.elim _ _)
@@ -5642,6 +5716,9 @@ lemma seamPrim_H1π_eq_π_cocyclesMk (C : Rep.{u} k G) [DecidableEq G]
   rw [groupCohomology.iCocycles_mk, groupCohomology.iCocycles_mk]
   exact hval
 
+-- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
+-- uses it; the statement does not depend on the instance.
+set_option linter.unusedDecidableInType false in
 /-- **Concrete norm-SES connecting-map computation `δ_C[q] = [w']`** (child
 `profinite-cup-base-bridge-refute-1-2-1-1-2-1-1-1-2`; prerequisite for the
 Tate-H⁰ crux `exists_normImage_eq_negDegSeamTargetLift0`).
@@ -5665,7 +5742,8 @@ proof transports through the injective comparison `tateCohomologyIsoGroupCohomol
 using the degree-`0` seam interface `cokernelπ_comp_tateδ_zero` (which identifies
 `TateCohomology.δ hS 0` with Mathlib's `groupCohomology.δ hS 0 1 rfl` across the two
 representative isos) and the honest snake computation `groupCohomology.δ₀_apply`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, boundary seam deg 0→1); foundations:tate-les (Thm. 1.12): connecting map on classes
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, boundary seam deg 0→1); foundations:tate-les (Thm.
+-- 1.12): connecting map on classes
 theorem tateδ_shiftDownShortComplex_zero_seamPrim (C : Rep.{u} k G) [DecidableEq G]
     (P : (Fin 0 → G) → ind C)
     (w' : (Fin (0 + 1) → G) → shiftDown C)
@@ -5695,6 +5773,7 @@ theorem tateδ_shiftDownShortComplex_zero_seamPrim (C : Rep.{u} k G) [DecidableE
     (fun g : G => w' (fun _ => g)) hxeq
   exact hkey.trans hδ
 
+omit [Finite G] in
 /-- **General-degree acyclicity bridge** (reusable helper; general-`(n+1)` analogue of
 `cocycle_isCoboundary_of_isZero_H1`).  If `Hⁿ⁺¹(G, M) = 0` then every `(n+1)`-cocycle
 `z` is a `∂ⁿ`-coboundary.  Reads off `ExactAt (n+1)` from
@@ -5748,6 +5827,9 @@ theorem tateδ_normSES_mono (C : Rep k G) :
   exact (TateCohomology.exact₃
     (CFT.Foundations.shiftDownShortComplex_shortExact C) 0).mono_g (hz.eq_of_src _ _)
 
+-- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
+-- uses it; the statement does not depend on the instance.
+set_option linter.unusedDecidableInType false in
 /-- **Frame-independent seam Tate-H⁰ norm-class core** (shared prerequisite,
 child `cup-13-5-2-3-2-2-3-1-2-1-1-1-3-1-1`).  Packages ONCE the frame-independent
 homological assembly that both seam-target-lift Tate-H⁰ cruxes need —
@@ -5876,6 +5958,8 @@ theorem exists_ind_invariant_normHom_of_normImage (C : Rep k G)
     exact hc
 
 
+-- `hx`, `hy`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 /-- **The explicit target-seam cochain lift `u₀`, degree-0 base case, general `n = m+2`
 (`p ≤ -2`) seam** (deliverable of `profinite-cup-1-1-1-1-3-1-3-4-1-2-1-1-2-1-p1`;
 blueprint `cup:tate-explicit`, Prop. 2.14, case p ≤ -2, boundary i+N=0, q=0).
@@ -5886,7 +5970,8 @@ degree-`0` (`Fin 0`) `Ind_G C`-valued cochain lifting the source `0`-cochain
 split, so the lift is just the degree-`1` naive lift
 `negDegSeamNaiveLift A B C φ (m+1) 0 x (Psi B (((m+2)+1)+0) y)` reduced to degree
 `0` through the `Phi C 0` reindexing `Fin.partialProd`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=m+2): degree-0 lift u₀
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=m+2): degree-0 lift
+-- u₀
 noncomputable def negDegSeamTargetLift0Gen (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G] (m : ℕ)
     (x : Rep.EquivariantValueFun A (Fin ((m + 2) + 1) → G))
@@ -5902,7 +5987,8 @@ equals the source `0`-cochain
 `Phi C 0 (tateNegCupCochain A B C φ ((m+2)+1) 0 x (Psi …))`.  Immediate from
 `normHom_negDegSeamNaiveLift` (the degree-`1` LIFT for naive param `m+1`)
 reindexed by `Fin.partialProd` (the `Phi C 0` reduction). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=m+2): (1) LIFT (deg 0)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=m+2): (1) LIFT (deg
+-- 0)
 theorem normHom_negDegSeamTargetLift0Gen (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G] (m : ℕ)
     (x : Rep.EquivariantValueFun A (Fin ((m + 2) + 1) → G))
@@ -5922,6 +6008,8 @@ theorem normHom_negDegSeamTargetLift0Gen (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   rw [groupCohomology.cochainsMap_id_f_apply] at h
   simpa [negDegSeamTargetLift0Gen, Phi] using h
 
+-- `hx`, `hy`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 /-- **The explicit target-seam cochain lift `u`, general degree `q ≥ 1`, general
 `n = m+2` (`p ≤ -2`) seam** (deliverable (u) of `profinite-cup-1-1-1-1-3-2-3-4-1`;
 blueprint `cup:tate-explicit`, Prop. 2.14, case p ≤ -2, boundary i+N=0, general q).
@@ -5946,7 +6034,8 @@ noncomputable def negDegSeamTargetLiftQGen (A B C : Rep k G) (φ : A ⊗ B ⟶ C
 `Phi C q (tateNegCupCochain A B C φ (m+2) q x (Psi B ((m+2)+q) y))`.  Immediate
 from `normHom_negDegSeamNaiveLift` (the degree-`(q+1)` LIFT for naive param `m`)
 evaluated pointwise on `Fin.partialProd σ` (the `Phi C q` reduction). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=m+2): (1) LIFT (deg q)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=m+2): (1) LIFT (deg
+-- q)
 theorem normHom_negDegSeamTargetLiftQGen (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G] (m : ℕ) [NeZero (m + 1)]
     (x : Rep.EquivariantValueFun A (Fin (m + 2) → G))
@@ -6002,6 +6091,7 @@ noncomputable def indRightTranslate (C : Rep k G) (s : G) : ind C ⟶ ind C :=
       funext t
       simp only [indRep_apply, LinearMap.funLeft_apply, mul_assoc])
 
+omit [Finite G] in
 @[simp] lemma indRightTranslate_hom_apply (C : Rep k G) (s : G) (x : G → C) (t : G) :
     (indRightTranslate C s).hom x t = x (t * s) := rfl
 
@@ -6106,6 +6196,8 @@ theorem exists_negSeamShiftDownPrimitive_generator (A B C : Rep k G) (φ : A ⊗
           (negSeamNaiveLift A B C φ m (A.ρ s x - x) y) g := congrFun hcombo g
     _ = (kernel.ι (normHom C)).hom (w' g) := (congrFun hw' g).symm
 
+-- `hδN`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 /-- **Acyclicity content, isolated in `shiftDown C`.**  The elementary shiftDown
 cochain `w'` lifting the obstruction `∂(L δ)` along `kernel.ι (normHom C)` is a
 coboundary in the `shiftDown C` inhomogeneous-cochain complex.
@@ -6158,7 +6250,7 @@ theorem exists_negSeamShiftDownPrimitive (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
             (negSeamNaiveLift A B C φ m δ' y) g) = 0 := by
     intro δ' hδ'N g
     rw [d_negSeamNaiveLift A B C φ m δ' y hy g, normHom_hom_apply]
-    show ∑ t : G, φ.hom (A.ρ t δ' ⊗ₜ[k] (y g)) = 0
+    change ∑ t : G, φ.hom (A.ρ t δ' ⊗ₜ[k] (y g)) = 0
     rw [← map_sum, ← TensorProduct.sum_tmul, hδ'N, TensorProduct.zero_tmul, map_zero]
   -- The predicate we induct on: existence of a shiftDown primitive for every
   -- lift `v` of the elementary obstruction `∂(L d)`.  It is a submodule
@@ -6184,7 +6276,7 @@ theorem exists_negSeamShiftDownPrimitive (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       funext g
       rw [d_negSeamNaiveLift A B C φ m 0 y hy g]
       funext t
-      show φ.hom (A.ρ t 0 ⊗ₜ[k] (y g)) = 0
+      change φ.hom (A.ρ t 0 ⊗ₜ[k] (y g)) = 0
       rw [map_zero, TensorProduct.zero_tmul, map_zero]
     have hv0 : v = 0 := by
       funext g
@@ -6305,7 +6397,7 @@ theorem exists_negSeamAcyclicityPrimitive (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
             (negSeamNaiveLift A B C φ m δ y) g) = 0 := by
     intro g
     rw [d_negSeamNaiveLift A B C φ m δ y hy g, normHom_hom_apply]
-    show ∑ t : G, φ.hom (A.ρ t δ ⊗ₜ[k] (y g)) = 0
+    change ∑ t : G, φ.hom (A.ρ t δ ⊗ₜ[k] (y g)) = 0
     rw [← map_sum, ← TensorProduct.sum_tmul, hδN, TensorProduct.zero_tmul, map_zero]
   -- Lift each `∂(L δ) g` to `shiftDown C` along `kernel.ι (normHom C)` (module exactness).
   have hw'exists : ∀ g : Fin (m + 2) → G, ∃ w : shiftDown C,
@@ -6339,7 +6431,8 @@ theorem exists_negSeamAcyclicityPrimitive (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     calc (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
             (fun σ => (kernel.ι (normHom C)).hom (p' σ))
         = (groupCohomology.inhomogeneousCochains (ind C)).d (m + 1) (m + 2)
-            ((groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (m + 1) p') := rfl
+            ((groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (m + 1)
+              p') := rfl
       _ = (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (m + 2)
             ((groupCohomology.inhomogeneousCochains (shiftDown C)).d (m + 1) (m + 2) p') := h
       _ = (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (m + 2) w' := by
@@ -6407,7 +6500,7 @@ theorem normHom_negSeamAcyclicityCocycle (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   have hp : (groupCohomology.cochainsMap (MonoidHom.id G) (normHom C)).f (m + 1)
       (negSeamAcyclicityPrimitive A B C φ m δ hδN hδI y hy) = 0 := by
     funext σ
-    simp only [groupCohomology.cochainsMap_id_f_apply, Function.comp_apply, Pi.zero_apply]
+    dsimp only
     exact hp0 σ
   rw [negSeamAcyclicityCocycle, map_sub, normHom_negSeamNaiveLift, hp, sub_zero]
 
@@ -6426,7 +6519,8 @@ substitution `m + 1 ↦ 0`, `m + 2 ↦ 1`, `negSeamNaiveLift … m ↦ negSeamNa
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Generator case of the shiftDown coboundary core, base case** (degree-0
 analogue of `exists_negSeamShiftDownPrimitive_generator`). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1 branch): shiftDown coboundary, generator case (deg 0)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1 branch): shiftDown coboundary, generator case
+-- (deg 0)
 theorem exists_negSeamShiftDownPrimitive_generator0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (s : G) (x : A)
     (y : (Fin 1 → G) → B)
@@ -6502,6 +6596,8 @@ theorem exists_negSeamShiftDownPrimitive_generator0 (A B C : Rep k G) (φ : A �
           (negSeamNaiveLift0 A B C φ (A.ρ s x - x) y) g := congrFun hcombo g
     _ = (kernel.ι (normHom C)).hom (w' g) := (congrFun hw' g).symm
 
+-- `hδN`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 /-- **Acyclicity content isolated in `shiftDown C`, base case** (degree-0
 analogue of `exists_negSeamShiftDownPrimitive`). -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1 branch): shiftDown coboundary core (deg 0)
@@ -6542,7 +6638,7 @@ theorem exists_negSeamShiftDownPrimitive0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
             (negSeamNaiveLift0 A B C φ δ' y) g) = 0 := by
     intro δ' hδ'N g
     rw [d_negSeamNaiveLift0 A B C φ δ' y hy g, normHom_hom_apply]
-    show ∑ t : G, φ.hom (A.ρ t δ' ⊗ₜ[k] (y g)) = 0
+    change ∑ t : G, φ.hom (A.ρ t δ' ⊗ₜ[k] (y g)) = 0
     rw [← map_sum, ← TensorProduct.sum_tmul, hδ'N, TensorProduct.zero_tmul, map_zero]
   set P : A → Prop := fun d =>
     ∀ (v : (Fin 1 → G) → shiftDown C),
@@ -6562,7 +6658,7 @@ theorem exists_negSeamShiftDownPrimitive0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       funext g
       rw [d_negSeamNaiveLift0 A B C φ 0 y hy g]
       funext t
-      show φ.hom (A.ρ t 0 ⊗ₜ[k] (y g)) = 0
+      change φ.hom (A.ρ t 0 ⊗ₜ[k] (y g)) = 0
       rw [map_zero, TensorProduct.zero_tmul, map_zero]
     have hv0 : v = 0 := by
       funext g
@@ -6671,7 +6767,7 @@ theorem exists_negSeamAcyclicityPrimitive0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C
             (negSeamNaiveLift0 A B C φ δ y) g) = 0 := by
     intro g
     rw [d_negSeamNaiveLift0 A B C φ δ y hy g, normHom_hom_apply]
-    show ∑ t : G, φ.hom (A.ρ t δ ⊗ₜ[k] (y g)) = 0
+    change ∑ t : G, φ.hom (A.ρ t δ ⊗ₜ[k] (y g)) = 0
     rw [← map_sum, ← TensorProduct.sum_tmul, hδN, TensorProduct.zero_tmul, map_zero]
   have hw'exists : ∀ g : Fin 1 → G, ∃ w : shiftDown C,
       (kernel.ι (normHom C)).hom w
@@ -6721,7 +6817,8 @@ noncomputable def negSeamAcyclicityPrimitive0 (A B C : Rep k G) (φ : A ⊗ B �
 
 /-- **Acyclicity-correction cocycle `h₀ := L₀ δ − p`, base case** (degree-0
 analogue of `negSeamAcyclicityCocycle`). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1 branch): acyclicity-correction cocycle (deg 0)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1 branch): acyclicity-correction cocycle (deg
+-- 0)
 noncomputable def negSeamAcyclicityCocycle0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (δ : A) (hδN : ∑ σ : G, A.ρ σ δ = 0)
     (hδI : ((Rep.coinvariantsMk k G).app A).hom δ = 0)
@@ -6747,7 +6844,8 @@ theorem d_negSeamAcyclicityCocycle0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   rw [negSeamAcyclicityCocycle0, map_sub, hpd, sub_self]
 
 /-- **(ii) `h₀` lifts `tateNegOneCupCochain … δ y`.** -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1 branch): (ii) normHom ∘ h₀ = cochain(δ) (deg 0)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1 branch): (ii) normHom ∘ h₀ = cochain(δ) (deg
+-- 0)
 theorem normHom_negSeamAcyclicityCocycle0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (δ : A) (hδN : ∑ σ : G, A.ρ σ δ = 0)
     (hδI : ((Rep.coinvariantsMk k G).app A).hom δ = 0)
@@ -6767,6 +6865,8 @@ theorem normHom_negSeamAcyclicityCocycle0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
 
 end NegSeamAcyclicityCocycle
 
+-- `hx`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 /-- **The twisted-sum norm element W = sum_r A.rho r inv (c r)** (deliverable of
 `cup-13-3-2-2-2-1-2-1-1-2`; blueprint `cup:tate-explicit`, Prop. 2.14, p = -1). -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -1 branch)
@@ -6935,7 +7035,8 @@ theorem tateNegCupCochain_add (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
 /-- **k-scalar-multiplication of `tateNegCupCochain` in the first (A) slot,
 general degree.**  `cochain(c • x) = c • cochain(x)`, since the `τ`-sum is
 linear in the `x τ` factor (`TensorProduct.smul_tmul`, `map_smul` of `φ`). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2): scalar-multiplicativity of the cup cochain
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2): scalar-multiplicativity of the cup
+-- cochain
 theorem tateNegCupCochain_smul (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (j q : ℕ) (c : k) (x : (Fin j → G) → A) (y : (Fin (j + (q + 1)) → G) → B) :
     tateNegCupCochain A B C φ j q (c • x) y
@@ -7110,6 +7211,8 @@ theorem kernelι_negSeamCupCochain_eq_d_targetLift0 (A B C : Rep k G) (φ : A �
     rw [negSeamTargetLift0, map_add, d_negSeamAcyclicityCocycle0, add_zero]
   rw [hdu, kernelι_negSeamCupCochain_eq_d_naiveLift0 A B C φ x hx y hy]
 
+-- `hx`, `hy`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 /-- **The `(-2,1)`-frame naive induced-module `0`-cochain target lift**
 (part A-i of `cup-13-5-2-3-2-2-3-1-2-1-1-1`; blueprint `cup:tate-explicit`,
 Prop. 2.14, case `p = -2`, target degree `-1`; `thm:finrec-explicit`).
@@ -7131,7 +7234,8 @@ naive lift is the per-induced-coordinate summand of that element: taking the
 induced coordinate `t : G` in place of the summation index `t' : Fin 1 → G` (via
 the unique-domain reindexing `(Fin 1 → G) ≃ G`) recovers the whole sum under
 `normHom C`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1; φ_{-2,1} = phiNegPos 1 1): (-2,1) naive target lift u₀
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1; φ_{-2,1} = phiNegPos
+-- 1 1): (-2,1) naive target lift u₀
 noncomputable def negSeamTargetNaiveLiftM0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -7177,7 +7281,8 @@ set_option backward.isDefEq.respectTransparency.types false in
 induced coordinate `t : G` over `G`, and the unique-domain reindexing
 `(Fin 1 → G) ≃ G` (`Equiv.funUnique`) turns that into the `t' : Fin 1 → G` sum
 defining `tateNegTwoQ1CupElement`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1): (1) LIFT (-2,1 frame, deg 0)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1): (1) LIFT (-2,1
+-- frame, deg 0)
 theorem normHom_negSeamTargetNaiveLiftM0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -7361,7 +7466,8 @@ the CORRECTED double-shift route (see `negSeamWM0`), this is a direct
 instantiation of the proven `p = -1` fibre identity at the base module
 `shiftDown A` and seam representative `r` — precisely the fibre structure the
 arbitrary-section form lacked. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1): (S2) pullback-fibre identity
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1): (S2) pullback-fibre
+-- identity
 theorem kernelι_negSeamPullback_shiftDown_eq_negSeamWM0 (A : Rep k G) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x) (t : G) :
@@ -7421,7 +7527,8 @@ Hence S3/S4 need not route through `ind (shiftDown C)` at all. -/
 deliverable (1), `cup-13-5-2-3-2-2-3-1-2-1-1-1-2-1-1`).  Sums the outer `G`
 coordinate (`normHom (shiftDown C)`) and re-includes into `ind C`
 (`kernel.ι (normHom C)`). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1): reconciliation bridge (norm-collapse)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1): reconciliation
+-- bridge (norm-collapse)
 noncomputable def indShiftDownNormReconcile (C : Rep k G) :
     ind (CFT.Foundations.shiftDown C) ⟶ ind C :=
   normHom (CFT.Foundations.shiftDown C) ≫ kernel.ι (normHom C)
@@ -7432,7 +7539,8 @@ refutation part).  `indShiftDownNormReconcile C ≫ normHom C = 0`, since it fac
 through `kernel.ι (normHom C)` and `kernel.ι (normHom C) ≫ normHom C = 0`.  This
 proves candidate 1 cannot carry the nonzero corner LIFT `fun _ => E`, so any
 valid LIFT-carrying reconciliation must NOT factor through the kernel. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1): norm-collapse reconciliation is norm-neutral
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1): norm-collapse
+-- reconciliation is norm-neutral
 theorem indShiftDownNormReconcile_comp_normHom (C : Rep k G) :
     indShiftDownNormReconcile C ≫ normHom C = 0 := by
   rw [indShiftDownNormReconcile, Category.assoc]
@@ -7968,7 +8076,8 @@ The route-(i) descent output lands on the section-FREE canonical representative
 `negDegSeamPullbackCanon`, while the blueprint-faithful cup-formula RHS
 (`tateCup_shiftDown_tateNegClass_q0_explicit`) is phrased with the arbitrary-section
 `negDegSeamPullback`.  Both classes equal the *same* section-independent value
-`TateCohomology.δ (shiftDownShortComplex_shortExact A) (Int.negSucc (m+1)) (tateNegClass A (m+1) x hx)`
+`TateCohomology.δ (shiftDownShortComplex_shortExact A) (Int.negSucc (m+1)) (tateNegClass A (m+1) x
+hx)`
 (via `tateδ_shiftDown_tateNegClass_canon` and `tateδ_shiftDown_tateNegClass`
 respectively — the LHS `tateNegClass A (m+1) x hx` and the connecting map do not
 depend on the section), so the two classes coincide.  This is the reconciliation the
@@ -8177,7 +8286,8 @@ theorem tateCocycleClass_eq_of_coboundary (B : Rep k G) (q : ℕ) [NeZero (q + 1
       ((groupCohomology.inhomogeneousCochains B).toCycles_comp_homologyπ q (q + 1)) w
     simp only [CategoryTheory.comp_apply, ModuleCat.hom_zero, LinearMap.zero_apply] at hz
     exact hz
-  exact congrArg (fun z => (CFT.Foundations.tateCohomologyIsoGroupCohomology B (q + 1)).inv.hom z) key
+  exact congrArg
+    (fun z => (CFT.Foundations.tateCohomologyIsoGroupCohomology B (q + 1)).inv.hom z) key
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Snake-descent data + cochain-class equality for the `p = -1`, `q = 1`
@@ -8230,7 +8340,7 @@ theorem tateδ_shiftDown_tateH0Class_cup_snake (A B C : Rep k G) (φ : A ⊗ B �
                     y g))
                 hcc := by
   classical
-  haveI : NeZero (0 + 1) := by rw [Nat.zero_add]; infer_instance
+  have : NeZero (0 + 1) := by rw [Nat.zero_add]; infer_instance
   have hS := shiftDownShortComplex_shortExact C
   set v := tateNegOneCupCochain A B C φ 0 x y (fun _ => 1) with hvdef
   -- Witness `u`: the classical section lift of `v` along `normHom C`.
@@ -8239,7 +8349,7 @@ theorem tateδ_shiftDown_tateH0Class_cup_snake (A B C : Rep k G) (φ : A ⊗ B �
   have hu : (groupCohomology.cochainsMap (MonoidHom.id G) (normHom C)).f 0 u
       = (groupCohomology.cochainsIso₀ C).inv.hom v := by
     ext g
-    show (normHom C).hom (negSeamSection hS v) = v
+    change (normHom C).hom (negSeamSection hS v) = v
     exact negSeamSection_spec hS v
   -- The coboundary `∂u` lands in `ker (normHom C)`: `normHom C ∘ ∂u = ∂(y') = 0`.
   have hf1 : (groupCohomology.cochainsMap (MonoidHom.id G) (normHom C)).f (0 + 1)
@@ -8316,7 +8426,7 @@ theorem tateδ_shiftDown_tateH0Class_cup_snake (A B C : Rep k G) (φ : A ⊗ B �
     have hnorm : ∀ g : Fin 0 → G,
         (shiftDownShortComplex C).g.hom (u g - L0 g) = 0 := by
       intro g
-      show (normHom C).hom (u g - L0 g) = 0
+      change (normHom C).hom (u g - L0 g) = 0
       rw [map_sub]
       have h1 : (normHom C).hom (u g) = v := negSeamSection_spec hS v
       have h2 : (normHom C).hom (L0 g) = v := by
@@ -8376,7 +8486,8 @@ theorem tateδ_shiftDown_tateH0Class_cup_snake (A B C : Rep k G) (φ : A ⊗ B �
       · have hl := kernelι_negSeamCupCochain_eq_d_targetLift0 A B C φ x hx y hy g
         rw [harg] at hl
         exact hl
-    have hcochain : (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (0 + 1) D
+    have hcochain :
+        (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (0 + 1) D
         = (groupCohomology.cochainsMap (MonoidHom.id G) (kernel.ι (normHom C))).f (0 + 1)
             ((groupCohomology.inhomogeneousCochains (shiftDown C)).d 0 (0 + 1) w) := by
       rw [hLHS, hRHS, hw0]
@@ -8421,7 +8532,7 @@ theorem tateδ_shiftDown_tateH0Class_cup (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
                 negSeamPullback_mem_invariants (shiftDownShortComplex_shortExact A) _⟩
             ⊗ₜ[k] tateCocycleClass B 1 y hy) := by
   classical
-  haveI : NeZero (0 + 1) := by rw [Nat.zero_add]; infer_instance
+  have : NeZero (0 + 1) := by rw [Nat.zero_add]; infer_instance
   have hS := shiftDownShortComplex_shortExact C
   -- The invariant `shiftDown A`-representative used by the shifted cup.
   set xinv : (shiftDown A).ρ.invariants :=
@@ -8708,13 +8819,7 @@ first-slot dimension-shift corollary `tateCup_negOne_of_acyclic_middle`
 identity `tateNegOneCupCochain_tateδ_target` (cup-13-3-2-2-2-1) into a single
 reusable transport identity directly consumed by cup-13-3-3. -/
 
-set_option maxHeartbeats 400000 in
 set_option backward.isDefEq.respectTransparency.types false in
--- Measured: this assembly elaborates within a 400000 per-task budget (the
--- several large `eqToHom`/`TateCohomology.δ` transports here exceed the 200000 default but
--- stay under 400000). The TRANSPORT-API cast wrappers do not eliminate the
--- residual `whnf` cost of cancelling the target connecting-map isomorphism on
--- the explicit representative.
 /-- **`p = -1` shiftDown transport helper** (deliverable (b) of `cup-13-3-2-2-2`;
 blueprint `cup:tate-explicit`, Prop. 2.14, `p = -1` branch, generic subcase
 `q = m + 2 ≥ 2`).  For `x ∈ ₙA = ker N_G` (`hx`) and an inhomogeneous
@@ -8769,7 +8874,7 @@ theorem tateCup_negOne_transport (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   have hseam := tateNegOneCupCochain_tateδ_target A B C φ x hx m y hy
   -- The target connecting map at `-1 + (m+2)` is an isomorphism (Ind-acyclic middle),
   -- hence injective; likewise the degree `eqToHom`.  Cancel both.
-  haveI := isIso_tateδ_of_acyclic_middle (shiftDownShortComplex_shortExact C)
+  have := isIso_tateδ_of_acyclic_middle (shiftDownShortComplex_shortExact C)
     (fun n => isZero_tateCohomology_ind_full C n) (-1 + ((m + 2 : ℕ) : ℤ))
   apply (ModuleCat.mono_iff_injective
     (TateCohomology.δ (shiftDownShortComplex_shortExact C) (-1 + ((m + 2 : ℕ) : ℤ)))).1
@@ -8912,7 +9017,7 @@ theorem tateCup_explicit_pNegOne_q1 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   have hac : ∀ n, CategoryTheory.Limits.IsZero
       (tateCohomology (shiftDownShortComplex C).X₂ n) :=
     fun n => isZero_tateCohomology_ind_full C n
-  haveI : IsIso (TateCohomology.δ hS ((-1 : ℤ) + 1)) := isIso_tateδ_of_acyclic_middle hS hac (-1 + 1)
+  have : IsIso (TateCohomology.δ hS ((-1 : ℤ) + 1)) := isIso_tateδ_of_acyclic_middle hS hac (-1 + 1)
   -- Naturality of `TateCohomology.δ` under the degree-`eqToHom` (verbatim as in
   -- `tateCup_negOne_transport`): it slides past the source degree `eqToHom`,
   -- producing the target degree `eqToHom`.
@@ -9094,14 +9199,6 @@ theorem tateNegOneClass_tateNegTwoQ1CupElement_eq (A B C : Rep k G) [DecidableEq
   -- `-2 + 1`, which `simp` collapses to `LinearMap.id`; `rfl` closes it.
   simp
 
--- maxHeartbeats: the shared per-declaration budget covers the heavy defeq check
--- collapsing the `(-1) = (-2) + 1` degree `eqToHom` (from
--- `tateNegOneClass_tateNegTwoQ1CupElement_eq`) against the raw `delta_left`
--- identity `tateCup_shiftDown_delta_left_negTwo_one`; a single, non-looping
--- unification over the large `tateCohomology`/`tateCup` terms, for which the
--- transport API (TRANSPORT-API.md) offers no lighter route.  Mirrors the
--- neighbouring `set_option maxHeartbeats 400000` splices in this file.
-set_option maxHeartbeats 400000 in
 /-- **Snake/cochain-class residual for the `p = -2`, `q = 1` target seam**
 (deliverable of `cup-13-5-2-3-2-2-3-1-2-1-1-1-2-3-1`; consumed by
 `tateδ_shiftDown_tateNegOneClass_cup`).
@@ -9445,7 +9542,7 @@ theorem tateCup_explicit_pNegTwo_q1 (A B C : Rep k G) [DecidableEq G] (φ : A �
   have hac : ∀ n, CategoryTheory.Limits.IsZero
       (tateCohomology (shiftDownShortComplex C).X₂ n) :=
     fun n => isZero_tateCohomology_ind_full C n
-  haveI : IsIso (TateCohomology.δ hS ((-2 : ℤ) + 1)) := isIso_tateδ_of_acyclic_middle hS hac (-2 + 1)
+  have : IsIso (TateCohomology.δ hS ((-2 : ℤ) + 1)) := isIso_tateδ_of_acyclic_middle hS hac (-2 + 1)
   -- Naturality of `TateCohomology.δ` under the degree-`eqToHom` (verbatim as in
   -- `tateCup_explicit_pNegOne_q1`): it slides past the source degree `eqToHom`,
   -- producing the target degree `eqToHom`.
@@ -9614,7 +9711,7 @@ theorem tateCup_shiftDown_delta_left_pNegSucc_q0 (A B C : Rep k G) [DecidableEq 
                 (shiftDownShortComplex_shortExact A) (m + 1) x hx)
             ⊗ₜ[k] tateCocycleClass B (((m + 2) + 1) + 0) y hy) := by
   -- Direct re-index of the general negative-degree reduction (`n := m+1`).
-  haveI : NeZero ((((m + 2) + 1) + 0 : ℕ)) := ⟨by omega⟩
+  have : NeZero ((((m + 2) + 1) + 0 : ℕ)) := ⟨by omega⟩
   exact tateCup_shiftDown_delta_left_negSucc A B C φ (m + 1) x hx
     (((m + 2) + 1) + 0) y hy
 
@@ -9736,7 +9833,7 @@ theorem PhiPsi_q1_eq_Psi_append (A B C : Rep k G)
             Psi B (m + 3) y
               (@Fin.append (m + 2) 2 G (fun i => τ i.rev) (Fin.partialProd σ))) := by
   funext σ
-  show tateNegCupCochain A B C φ (m + 2) 1 x (Psi B (m + 3) y) (Fin.partialProd σ) = _
+  change tateNegCupCochain A B C φ (m + 2) 1 x (Psi B (m + 3) y) (Fin.partialProd σ) = _
   rw [tateNegCupCochain_apply]
 
 /-- **PP-form boundary descent RHS collapse (pure reindexing).**  The homogeneous
@@ -9809,7 +9906,8 @@ alternating `removeNth` `Psi`-face sum.  Pure reindexing (no cocycle relation is
 used); the `Psi`-framed second tensor factor is an opaque function of `τ`, so the
 reindexing is unaffected — the proof is byte-identical to the `q = 0` case up to
 the seam-length index `(m + 1)` in `sum_eq_sum_insertNth`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p≤-2, i+N=0): general-q PP descent reindexing (canon)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p≤-2, i+N=0): general-q PP descent reindexing
+-- (canon)
 theorem negDegSeamBoundaryDescent_rhs_collapse_PP_qgen (A B C : Rep k G)
     (φ : A ⊗ B ⟶ C) [DecidableEq G] (m : ℕ) (q : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (m + 2) → G))
@@ -9846,6 +9944,7 @@ theorem negDegSeamBoundaryDescent_rhs_collapse_PP_qgen (A B C : Rep k G)
   conv_rhs => rw [sum_eq_sum_insertNth (m + 1) p]
   simp only [Fin.removeNth_insertNth]
 
+omit [Finite G] in
 /-- **Recognition of the raw-`y` `removeNth` face as a reversed `Psi` of the
 capped cochain** (structural helper for
 `negDegSeamBoundaryDescent_rawFaceSum_collapse`, child
@@ -9862,7 +9961,8 @@ the boundary coordinate `(w 0)⁻¹`, and the fixed cap `g 0`, is *exactly*
 `W last = 1`).  This is the recognition step that turns the reversed homogeneous
 coboundary of these faces into `homogD B (m+2) (Psi …)`, to which the chain-map
 identity `Psi_d` applies. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0): raw-y face = reversed Psi of cap
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0): raw-y face = reversed Psi
+-- of cap
 theorem tateNegCupCochain_rawFace_eq_Psi_snoc (B : Rep k G) (m : ℕ)
     (y : (Fin (m + 3) → G) → B) (g : Fin (0 + 1) → G) (w : Fin (m + 2) → G) :
     B.ρ (w (Fin.last (m + 1)))
@@ -9901,11 +10001,12 @@ theorem tateNegCupCochain_rawFace_eq_Psi_snoc (B : Rep k G) (m : ℕ)
         rw [hW, Fin.snoc_castSucc]
       have hsW : W ((Fin.castSucc j).succ) = w (Fin.succ j).rev := by
         have : (Fin.castSucc j).succ = Fin.castSucc (Fin.succ j) := by
-          ext; simp [Fin.val_succ, Fin.coe_castSucc]
+          ext; simp [Fin.val_succ]
         rw [hW, this, Fin.snoc_castSucc]
       rw [Fin.snoc_castSucc, hcW, hsW]
   rw [h0, hratio]
 
+omit [Finite G] in
 /-- **Interior `snoc`-split of the homogeneous differential** (structural helper
 for `negDegSeamBoundaryDescent_rawFaceSum_collapse`, child
 `profinite-cup-seamdescent-redesign-2-1-1-1-1-1-1-1-1`).
@@ -9926,19 +10027,20 @@ theorem homogD_snoc_interiorSplit (B : Rep k G) (N : ℕ)
   simp only [homogD, LinearMap.coe_mk, AddHom.coe_mk]
   conv_rhs => rw [Fin.sum_univ_castSucc]
   rw [Fin.succAbove_last]
-  simp only [Fin.coe_castSucc, Fin.val_last, Fin.snoc_castSucc]
+  simp only [Fin.val_castSucc, Fin.val_last, Fin.snoc_castSucc]
   rw [add_sub_cancel_right]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   refine congrArg (fun z => (-1 : k) ^ (i : ℕ) • F z) ?_
   funext j
   refine Fin.lastCases ?_ (fun j' => ?_) j
   · rw [Fin.succAbove_of_le_castSucc _ _
-        (by rw [Fin.le_def]; simp only [Fin.coe_castSucc, Fin.val_last];
+        (by rw [Fin.le_def]; simp only [Fin.val_castSucc, Fin.val_last];
             exact Nat.lt_succ_iff.mp i.isLt),
       Fin.succ_last, Fin.snoc_last, Fin.snoc_last]
   · rw [Fin.castSucc_succAbove_castSucc, Fin.snoc_castSucc, Fin.snoc_castSucc,
       Fin.removeNth_apply]
 
+omit [Finite G] in
 /-- **Standalone `y`-only collapse of the RHS inner alternating `removeNth`
 raw-`y` `p`-face sum to the capped-cochain differential** (deliverable of child
 `profinite-cup-seamdescent-redesign-2-1-1-1-1-1-1-1`; blueprint
@@ -9972,7 +10074,8 @@ last coordinate `v(last)*g 0` vs `g 0`).  So the honest closed form is the
 `Psi (d yc)` form stated here; the `hy`-expansion of `d yc` into those raw faces
 is a downstream step (left to child `-2`, which carries `hy`).  Faithful to
 blueprint `cup:tate-explicit`; C2-VERIFIED TRUE (`ROUTE2-C2-PROBE.py`). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0, n=m+2): y-only removeNth face collapse to Psi(d yc)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0, n=m+2): y-only removeNth
+-- face collapse to Psi(d yc)
 theorem negDegSeamBoundaryDescent_rawFaceSum_collapse (B : Rep k G) (m : ℕ)
     (y : (Fin (m + 3) → G) → B)
     (s : Fin (m + 3) → G) (g : Fin (0 + 1) → G) :
@@ -10045,6 +10148,7 @@ theorem negDegSeamBoundaryDescent_rawFaceSum_collapse (B : Rep k G) (m : ℕ)
   simp only [LinearMap.comp_apply] at hPsid
   rw [← hPsid]
 
+omit [Finite G] in
 /-- **RHS `Psi`-elimination on the `Fin 2` `partialProd` block** (genuine
 computational sub-step of the PP `q = 0` raw-LHS crux
 `kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS`, child
@@ -10061,7 +10165,8 @@ for `j : Fin (m+1)`, then the boundary coordinate `(w 0)⁻¹` (from
 (from `(partialProd g 0)⁻¹ * partialProd g 1 = 1⁻¹ * g 0`).  This is the
 boundary (`Fin 2`) analogue of the caller's `Fin 1` `hPsi` computation; it
 eliminates `Psi` from the RHS, leaving the pure raw-`y` combinatorial matching. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0): PP RHS Psi-elim, Fin 2 block
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0): PP RHS Psi-elim, Fin 2
+-- block
 theorem Psi_append_partialProd_snoc (B : Rep k G) (m : ℕ)
     (y : (Fin (m + 3) → G) → B) (w : Fin (m + 2) → G) (g : Fin (0 + 1) → G) :
     Psi B (m + 3) y
@@ -10181,6 +10286,7 @@ theorem contractNth_last_self (n : ℕ) (op : α → α → α) (g : Fin (n + 1)
 
 end FinHelpers
 
+omit [Finite G] in
 theorem capDiff_expand (B : Rep k G) (m : ℕ)
     (y : (Fin (m + 3) → G) → B)
     (hy : inhomogeneousCochains.d B (((m + 2) + 1) + 0) y = 0)
@@ -10236,6 +10342,7 @@ theorem capDiff_expand (B : Rep k G) (m : ℕ)
   rw [hLHS]
   linear_combination (norm := module) h
 
+omit [Finite G] in
 /-- **General-`q` RHS `Psi`-elimination on the `Fin (q+2)` `partialProd` block**
 (`profinite-cup-1-1-1-1-3-2-3-4-1-2-1-1-3`; blueprint `cup:tate-explicit`,
 Prop. 2.14, case `p ≤ -2`, boundary `i + N = 0`).
@@ -10257,7 +10364,8 @@ block boundary at index `m`, into the explicit raw-`y` coordinates:
 At `q = 0` (`m := m+1`) the second `Fin.append` block is `g : Fin 1` and the
 first block is `Fin.snoc _ ((w 0)⁻¹)`, reproducing the double-`snoc` of the
 boundary (`Fin 2`) case. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0): PP RHS Psi-elim, Fin (q+2) block
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0): PP RHS Psi-elim, Fin (q+2)
+-- block
 theorem Psi_append_partialProd_snoc_qgen (B : Rep k G) (m q : ℕ)
     (y : (Fin ((m + 1) + (q + 1)) → G) → B) (w : Fin (m + 1) → G) (g : Fin (q + 1) → G) :
     Psi B ((m + 1) + (q + 1)) y
@@ -10312,6 +10420,7 @@ theorem Psi_append_partialProd_snoc_qgen (B : Rep k G) (m q : ℕ)
         inv_mul_cancel_left]
   rw [hlead, harg]
 
+omit [Finite G] in
 /-- **General-`q` recognition of the raw-`y` `removeNth` face as a reversed `Psi`
 of the capped cochain** (general-`q` analogue of
 `tateNegCupCochain_rawFace_eq_Psi_snoc`, child
@@ -10356,11 +10465,12 @@ theorem tateNegCupCochain_rawFace_eq_Psi_snoc_qgen (B : Rep k G) (m q : ℕ)
         rw [hW, Fin.snoc_castSucc]
       have hsW : W ((Fin.castSucc j).succ) = w (Fin.succ j).rev := by
         have : (Fin.castSucc j).succ = Fin.castSucc (Fin.succ j) := by
-          ext; simp [Fin.val_succ, Fin.coe_castSucc]
+          ext; simp [Fin.val_succ]
         rw [hW, this, Fin.snoc_castSucc]
       rw [Fin.snoc_castSucc, hcW, hsW]
   rw [h0, hratio]
 
+omit [Finite G] in
 /-- **General-`q` standalone `y`-only collapse of the RHS inner alternating
 `removeNth` raw-`y` `p`-face sum to the capped-cochain differential**
 (general-`q` analogue of `negDegSeamBoundaryDescent_rawFaceSum_collapse`, child
@@ -10446,6 +10556,10 @@ theorem negDegSeamBoundaryDescent_rawFaceSum_collapse_qgen (B : Rep k G) (m q : 
   simp only [LinearMap.comp_apply] at hPsid
   rw [← hPsid]
 
+-- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
+-- uses it; the statement does not depend on the instance.
+set_option linter.unusedDecidableInType false in
+omit [Finite G] in
 /-- **`hy`-face-matching fibre residual (raw-`y` faces), `t ≠ 1` branch**
 (`profinite-cup-seamdescent-redesign-2-1-1-1-1-1-1-2-1-1-1-1`; blueprint
 `cup:tate-explicit`, Prop. 2.14, case `p ≤ -2`, boundary `i + N = 0`,
@@ -10463,7 +10577,8 @@ coordinate `t⁻¹ * g 0` vs `t⁻¹ * 1`), with the leading `B.ρ (τ (last (m+
 twist, equals the alternating sum of the `(m+3)` raw-`y` faces of the capped
 differential — precisely the degree-`(((m+2)+1)+0)` cocycle relation `hy` on `y`.
 C2-VERIFIED TRUE section-freely (`ROUTE2-CANON-PASS.py`). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0, n=m+2): hy raw-face collapse, t≠1
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0, n=m+2): hy raw-face
+-- collapse, t≠1
 theorem kernelι_PP_hyFaceMatch_fibre_rawFaces (B : Rep k G) [DecidableEq G] (m : ℕ)
     (y : (Fin (((m + 2) + 1) + 0) → G) → B)
     (hy : inhomogeneousCochains.d B (((m + 2) + 1) + 0) y = 0)
@@ -10485,7 +10600,8 @@ theorem kernelι_PP_hyFaceMatch_fibre_rawFaces (B : Rep k G) [DecidableEq G] (m 
             (y (Fin.snoc
                 (Fin.snoc
                   (fun j : Fin (m + 1) =>
-                    ((Fin.removeNth p (Fin.cons t τ : Fin (m + 2 + 1) → G)) (Fin.castSucc j).rev)⁻¹ *
+                    ((Fin.removeNth p (Fin.cons t τ : Fin (m + 2 + 1) → G))
+                      (Fin.castSucc j).rev)⁻¹ *
                       (Fin.removeNth p (Fin.cons t τ : Fin (m + 2 + 1) → G)) (Fin.succ j).rev)
                   (((Fin.removeNth p (Fin.cons t τ : Fin (m + 2 + 1) → G)) 0)⁻¹))
                 (g 0))) := by
@@ -10560,7 +10676,7 @@ theorem negDegSeamDiffCanon_eq_alt_residual (A : Rep k G) [DecidableEq G] (m : �
           ((CFT.Foundations.negDegSeamLiftCanon A m x (Fin.insertNth p h τ)) t
             - (CFT.Foundations.negSeamCanonSingle A
                 ((x : (Fin (m + 2) → G) → A) (Fin.insertNth p h τ))) t) := by
-  haveI : NeZero (m + 1) := ⟨m.succ_ne_zero⟩
+  have : NeZero (m + 1) := ⟨m.succ_ne_zero⟩
   -- The canonical-single sum, evaluated at `t`, vanishes (via `hx`/`insertNth_sum`).
   -- `(negSeamCanonSingle A a) t = Pi.single 1 a t = if t = 1 then a else 0`.
   have key_t : (∑ p : Fin (m + 2), ∑ h : G, (-1 : k) ^ (p : ℕ) •
@@ -10569,9 +10685,9 @@ theorem negDegSeamDiffCanon_eq_alt_residual (A : Rep k G) [DecidableEq G] (m : �
     simp only [CFT.Foundations.negSeamCanonSingle,
       CFT.Foundations.negSeamCanonSingleHom_apply, Pi.single_apply]
     by_cases ht : t = 1
-    · simp only [if_pos ht]
+    · simp only [ite_eq_left ht]
       exact CFT.Foundations.IsCompleteResolutionCocycle.insertNth_sum A (m + 1) x hx τ
-    · simp only [if_neg ht, smul_zero, Finset.sum_const_zero]
+    · simp only [ite_eq_right ht, smul_zero, Finset.sum_const_zero]
   -- Push the coordinate evaluation `(·) t` through the seam-differential double
   -- sum in `ind A` (module-instance friction → `erw`).
   have hEval : (CFT.Foundations.negDegSeamDiffCanon A m x τ) t
@@ -10673,7 +10789,8 @@ identity-face correction in `kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_r
 (child `profinite-cup-seamdescent-redesign-2-1-1-1-1-1-1-2-1-1-2-1`); the proof
 just reindexes back to the single `s`-sum and applies
 `tateNegCup_removeNth_xBlock_vanish`.
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2): removeNth x-block vanishing (cons split) -/
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2): removeNth x-block vanishing (cons
+split) -/
 theorem tateNegCup_removeNth_xBlock_vanish_cons (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G] (n : ℕ) [NeZero n]
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
@@ -10746,7 +10863,7 @@ theorem kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS (A B C : Rep k 
   -- reindexing collapse `negDegSeamBoundaryDescent_rhs_collapse_PP` (canon
   -- residual form), `Psi_append_partialProd_snoc`, then the `hy`/`hx` raw-`y`
   -- crux — is deferred to the discharge task.
-  haveI : NeZero (m + 2) := ⟨(m + 1).succ_ne_zero⟩
+  have : NeZero (m + 2) := ⟨(m + 1).succ_ne_zero⟩
   -- STEP 1 (RHS, machine-checked).  Rewrite the seam differential at coordinate `t`
   -- into its section-FREE canonical `ker ν` residual form: the canonical
   -- `negSeamCanonSingle` pieces cancel in aggregate under the alternating
@@ -10769,9 +10886,9 @@ theorem kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS (A B C : Rep k 
       simp only [CFT.Foundations.negSeamCanonSingle,
         CFT.Foundations.negSeamCanonSingleHom_apply, Pi.single_apply]
       by_cases ht : t = 1
-      · simp only [if_pos ht]
+      · simp only [ite_eq_left ht]
         exact CFT.Foundations.IsCompleteResolutionCocycle.insertNth_sum A (m + 2) x hx τ
-      · simp only [if_neg ht, smul_zero, Finset.sum_const_zero]
+      · simp only [ite_eq_right ht, smul_zero, Finset.sum_const_zero]
     -- Push the coordinate evaluation `(·) t` through the seam-differential double
     -- sum in `ind A` (module-instance friction → `erw`, as in
     -- `kernelι_shiftDown_tateNegOneCupCochain_apply`).
@@ -10847,11 +10964,12 @@ theorem kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS (A B C : Rep k 
         CFT.Foundations.negSeamCanonSingle,
         CFT.Foundations.negSeamCanonSingleHom_apply, Pi.single_apply]
       by_cases h : (s 0)⁻¹ * t = 1
-      · rw [if_pos h, if_pos ((inv_mul_eq_one (a := s 0) (b := t)).mp h),
+      · rw [ite_eq_left h, ite_eq_left ((inv_mul_eq_one (a := s 0) (b := t)).mp h),
           show (x : (Fin ((m + 2) + 1) → G) → A) ((s 0)⁻¹ • s)
               = A.ρ (s 0)⁻¹ ((x : (Fin ((m + 2) + 1) → G) → A) s) from x.2 (s 0)⁻¹ s,
           ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
-      · rw [if_neg h, if_neg (fun hc => h ((inv_mul_eq_one (a := s 0) (b := t)).mpr hc)),
+      · rw [ite_eq_right h,
+          ite_eq_right (fun hc => h ((inv_mul_eq_one (a := s 0) (b := t)).mpr hc)),
           map_zero]
     · rw [CFT.Foundations.negSeamCanonSingle,
         CFT.Foundations.negSeamCanonSingleHom_apply, Pi.single_apply]
@@ -10895,7 +11013,7 @@ theorem kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS (A B C : Rep k 
   · -- `t = 1`: the correction `∑ s0 ∑ τ φ.hom (x (cons s0 τ) ⊗ Y (cons s0 τ))`
     -- is present; match the collapsed seam term minus this correction against the
     -- LHS two-face raw-`y` difference (last coords `g 0` / `1`) via `hy`.
-    simp only [if_pos ht]
+    simp only [ite_eq_left ht]
     -- MACHINE-CHECKED REDUCTION (this session).  With the seam-head sum collapsed
     -- and the identity-face correction exposed (STEPS 6-8), the RHS is
     --   R1 - R2  with  R1 = ∑ τ, φ.hom (x (cons t τ) ⊗ Y (cons t τ))  and
@@ -10917,7 +11035,8 @@ theorem kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS (A B C : Rep k 
                 (Psi B (m + 3)
                     ((inhomogeneousCochains.d B (m + 2)).hom
                       (fun u : Fin (m + 2) → G => y (Fin.snoc u (g 0))))
-                    (Fin.snoc (fun i : Fin (m + 3) => (Fin.cons s0 τ : Fin (m + 3) → G) i.rev) (1 : G))
+                    (Fin.snoc (fun i : Fin (m + 3) => (Fin.cons s0 τ : Fin (m + 3) → G) i.rev)
+                      (1 : G))
                   - (-1 : k) ^ (m + 3) •
                       Psi B (m + 2) (fun u : Fin (m + 2) → G => y (Fin.snoc u (g 0)))
                         (fun i : Fin (m + 3) => (Fin.cons s0 τ : Fin (m + 3) → G) i.rev)))))
@@ -10968,7 +11087,7 @@ theorem kernelι_PP_eq_d_targetLift0Gen_faceCollapse_core_rawLHS (A B C : Rep k 
       negDegSeamBoundaryDescent_rawFaceSum_collapse B m y (Fin.cons t τ) g]
   · -- `t ≠ 1`: the correction vanishes; match `∑ τ φ.hom (x (cons t τ) ⊗
     -- Y (cons t τ))` against the LHS two-face raw-`y` difference via `hy`.
-    simp only [if_neg ht, Finset.sum_const_zero, sub_zero]
+    simp only [ite_eq_right ht, Finset.sum_const_zero, sub_zero]
     -- STEP 9 (machine-checked reduction).  Combine the two LHS τ-sums into one
     -- `∑ τ` difference (`← Finset.sum_sub_distrib`), work fibrewise
     -- (`Finset.sum_congr`), factor `φ.hom (x (cons t τ) ⊗ ·)` out of the difference
@@ -11089,6 +11208,7 @@ general-`n` proof with the dimensions specialised.  They are placed immediately
 before `canon_match` (deliverable of
 `profinite-cup-1-1-1-1-3-1-3-4-1-2-1-1-1-1-2-1-1-1-2-2`). -/
 
+omit [Finite G] in
 /-- Base-case (`Fin 2`) analogue of `tateNegCupCochain_rawFace_eq_Psi_snoc`. -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0, n=1): raw-y face
 theorem tateNegCupCochain_rawFace_eq_Psi_snoc_base (B : Rep k G)
@@ -11122,6 +11242,7 @@ theorem tateNegCupCochain_rawFace_eq_Psi_snoc_base (B : Rep k G)
     rw [hcW, hsW, Fin.snoc_last, mul_one]
   rw [h0, hratio]
 
+omit [Finite G] in
 /-- Base-case (`Fin 2`) analogue of
 `negDegSeamBoundaryDescent_rawFaceSum_collapse`: the alternating `removeNth`
 raw-`y` `p`-face sum (over `Fin 2`) collapses to the two-`Psi` capped-differential
@@ -11192,6 +11313,7 @@ theorem negDegSeamBoundaryDescent_rawFaceSum_collapse_base (B : Rep k G)
   simp only [LinearMap.comp_apply] at hPsid
   rw [← hPsid]
 
+omit [Finite G] in
 /-- Base-case (`Fin 2` block) analogue of `Psi_append_partialProd_snoc`:
 RHS `Psi`-elimination on the `Fin 2` `partialProd` block, first slot `Fin 1`. -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0, n=1): PP RHS Psi-elim
@@ -11238,6 +11360,7 @@ theorem Psi_append_partialProd_snoc_base (B : Rep k G)
         Fin.rev_last, hpp0, mul_one]
   rw [hlead, harg]
 
+omit [Finite G] in
 /-- Base-case (`Fin 2`) analogue of `capDiff_expand`: the capped inhomogeneous
 differential `d B 1 (cap y at g 0)` expanded via the degree-2 cocycle `hy`. -/
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0, n=1): capped diff
@@ -11287,6 +11410,10 @@ theorem capDiff_expand_base (B : Rep k G)
   rw [hLHS]
   linear_combination (norm := module) h
 
+-- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
+-- uses it; the statement does not depend on the instance.
+set_option linter.unusedDecidableInType false in
+omit [Finite G] in
 /-- Base-case (`Fin 2`) analogue of `kernelι_PP_hyFaceMatch_fibre_rawFaces`:
 the `hy` face-match identity (over the `Fin 2 → B` cocycle `hy`) matching the
 `t⁻¹`-carrying two-face raw-`y` difference to the alternating `removeNth` face sum,
@@ -11433,7 +11560,7 @@ theorem kernelι_PP_base_faceCollapse_rawLHS (A B C : Rep k G)
             ((CFT.Foundations.negDegSeamDiffCanon A 0 x τ) t
               ⊗ₜ[k] Psi B 2 y
                 (@Fin.append 1 2 G (fun i => τ i.rev) (Fin.partialProd g))) := by
-  haveI : NeZero 1 := ⟨one_ne_zero⟩
+  have : NeZero 1 := ⟨one_ne_zero⟩
   -- STEP 1 (RHS): canonical `ker ν` residual.
   simp only [negDegSeamDiffCanon_eq_alt_residual A 0 x hx]
   -- STEP 2 (RHS): reindex the residual double-sum to a single `s`-sum.
@@ -11484,11 +11611,12 @@ theorem kernelι_PP_base_faceCollapse_rawLHS (A B C : Rep k G)
         CFT.Foundations.negSeamCanonSingle,
         CFT.Foundations.negSeamCanonSingleHom_apply, Pi.single_apply]
       by_cases h : (s 0)⁻¹ * t = 1
-      · rw [if_pos h, if_pos ((inv_mul_eq_one (a := s 0) (b := t)).mp h),
+      · rw [ite_eq_left h, ite_eq_left ((inv_mul_eq_one (a := s 0) (b := t)).mp h),
           show (x : (Fin 2 → G) → A) ((s 0)⁻¹ • s)
               = A.ρ (s 0)⁻¹ ((x : (Fin 2 → G) → A) s) from x.2 (s 0)⁻¹ s,
           ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
-      · rw [if_neg h, if_neg (fun hc => h ((inv_mul_eq_one (a := s 0) (b := t)).mpr hc)),
+      · rw [ite_eq_right h,
+          ite_eq_right (fun hc => h ((inv_mul_eq_one (a := s 0) (b := t)).mpr hc)),
           map_zero]
     · rw [CFT.Foundations.negSeamCanonSingle,
         CFT.Foundations.negSeamCanonSingleHom_apply, Pi.single_apply]
@@ -11512,7 +11640,7 @@ theorem kernelι_PP_base_faceCollapse_rawLHS (A B C : Rep k G)
   simp only [Fintype.sum_ite_eq']
   -- STEP 8: identity-face case split.
   by_cases ht : t = 1
-  · simp only [if_pos ht]
+  · simp only [ite_eq_left ht]
     have hcorr :
         (∑ s0 : G, ∑ τ : Fin 1 → G,
             φ.hom ((x : (Fin 2 → G) → A) (Fin.cons s0 τ) ⊗ₜ[k]
@@ -11555,7 +11683,7 @@ theorem kernelι_PP_base_faceCollapse_rawLHS (A B C : Rep k G)
       (fun z : B => φ.hom ((x : (Fin 2 → G) → A) (Fin.cons t τ) ⊗ₜ[k] z)) ?_
     rw [kernelι_PP_hyFaceMatch_fibre_rawFaces_base B y hy g t τ,
       negDegSeamBoundaryDescent_rawFaceSum_collapse_base B y (Fin.cons t τ) g]
-  · simp only [if_neg ht, Finset.sum_const_zero, sub_zero]
+  · simp only [ite_eq_right ht, Finset.sum_const_zero, sub_zero]
     rw [← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun τ _ => ?_
     rw [← map_sub, ← TensorProduct.tmul_sub,
@@ -11885,7 +12013,7 @@ theorem kernelι_PP_eq_d_targetLift0_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
                 ⊗ₜ[k] Psi B ((0 + 1) + (0 + 1)) y
                   (@Fin.append 1 2 G (fun i => τ i.rev) (Fin.partialProd σ))) := by
       funext σ
-      show tateNegCupCochain (CFT.Foundations.shiftDown A) B (CFT.Foundations.shiftDown C)
+      change tateNegCupCochain (CFT.Foundations.shiftDown A) B (CFT.Foundations.shiftDown C)
           (shiftDownPairingLeft A B C φ) 1 1
           (CFT.Foundations.negDegSeamPullbackCanon A 0 x hx :
             (Fin (0 + 1) → G) → (shiftDownShortComplex A).X₁)
@@ -11948,7 +12076,7 @@ theorem tateδ_shiftDown_tateNegClass_cup_q0_snake (A B C : Rep k G) [DecidableE
                     (Psi B (m + 3) y)))
                 hcoc := by
   classical
-  haveI : NeZero (0 + 1) := by rw [Nat.zero_add]; infer_instance
+  have : NeZero (0 + 1) := by rw [Nat.zero_add]; infer_instance
   -- `u`: the general-`n` degree-`0` boundary target lift (`-p1`); `xB := PP`, the
   -- genuine `Phi`/`Psi` degree-`1` cocycle; `hxBc = hcoc`; class clause `rfl`.
   refine ⟨negDegSeamTargetLift0Gen A B C φ m x hx y hy,
@@ -11987,6 +12115,12 @@ theorem PhiPsi_qgen_eq_Psi_append (A B C : Rep k G)
   change tateNegCupCochain A B C φ j Q x y (Fin.partialProd σ) = _
   rw [tateNegCupCochain_apply]
 
+-- `[DecidableEq G]`: bound explicitly in the `port-source` statement (rule 5); the proof only
+-- uses it; the statement does not depend on the instance.
+set_option linter.unusedDecidableInType false in
+-- `hy`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
+omit [Finite G] in
 /-- **General-`q` `hy`-face-matching fibre residual (`x`-block `l`-sum)**
 (`profinite-cup-1-1-1-1-3-2-3-4-1-2-1-1-5-1-1`; blueprint `cup:tate-explicit`,
 Prop. 2.14, case `p ≤ -2`, deg `q`).  The pure `y`-side combinatorial crux of
@@ -12161,7 +12295,8 @@ general-`q` analogue of the still-open `q = 0` raw residual
 general-`q` analogues, then the `hy`/`hx` crux).  Cite
 `PP-ROUTE-CANONICAL-DECISION.md`, `FACESUM-REFUTATION.md`, and the C2 gate
 `profinite-cup-1-1-1-1-3-2-3-4-1-1`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, i+N=0, deg q): PP face-collapse x-block residual (gen q)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, i+N=0, deg q): PP face-collapse x-block
+-- residual (gen q)
 theorem kernelι_PP_eq_d_targetLiftQGen_faceCollapse_core_xBlock (A B C : Rep k G)
     (φ : A ⊗ B ⟶ C) [DecidableEq G] (m : ℕ) [NeZero (m + 1)]
     (x : Rep.EquivariantValueFun A (Fin (m + 2) → G))
@@ -12184,7 +12319,7 @@ theorem kernelι_PP_eq_d_targetLiftQGen_faceCollapse_core_xBlock (A B C : Rep k 
                   (fun gg : Fin ((m + 1) + (q + 1)) → G =>
                     y (fun i => gg (finCongr (show (m + 2) + q = (m + 1) + (q + 1) by omega) i)))
                 (@Fin.append (m + 1) (q + 2) G (fun i => τ i.rev) (Fin.partialProd g))) := by
-  haveI : NeZero (m + 1) := ⟨m.succ_ne_zero⟩
+  have : NeZero (m + 1) := ⟨m.succ_ne_zero⟩
   -- STEP 1 (RHS, machine-checked, consumes `hx`).  Rewrite the section-FREE canonical
   -- seam differential at coordinate `t` into its `ker ν` residual form via sibling -1
   -- (`negDegSeamDiffCanon_eq_alt_residual`): the `negSeamCanonSingle` aggregate
@@ -12250,11 +12385,12 @@ theorem kernelι_PP_eq_d_targetLiftQGen_faceCollapse_core_xBlock (A B C : Rep k 
         CFT.Foundations.negSeamCanonSingle,
         CFT.Foundations.negSeamCanonSingleHom_apply, Pi.single_apply]
       by_cases h : (s 0)⁻¹ * t = 1
-      · rw [if_pos h, if_pos ((inv_mul_eq_one (a := s 0) (b := t)).mp h),
+      · rw [ite_eq_left h, ite_eq_left ((inv_mul_eq_one (a := s 0) (b := t)).mp h),
           show (x : (Fin (m + 2) → G) → A) ((s 0)⁻¹ • s)
               = A.ρ (s 0)⁻¹ ((x : (Fin (m + 2) → G) → A) s) from x.2 (s 0)⁻¹ s,
           ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
-      · rw [if_neg h, if_neg (fun hc => h ((inv_mul_eq_one (a := s 0) (b := t)).mpr hc)),
+      · rw [ite_eq_right h,
+          ite_eq_right (fun hc => h ((inv_mul_eq_one (a := s 0) (b := t)).mpr hc)),
           map_zero]
     · rw [CFT.Foundations.negSeamCanonSingle,
         CFT.Foundations.negSeamCanonSingleHom_apply, Pi.single_apply]
@@ -12288,7 +12424,7 @@ theorem kernelι_PP_eq_d_targetLiftQGen_faceCollapse_core_xBlock (A B C : Rep k 
   -- `s0`/`τ`-independent, so it either kills the correction term (`t ≠ 1`) or exposes
   -- the full `∑ s0 ∑ τ` correction (`t = 1`).
   by_cases ht : t = 1
-  · simp only [if_pos ht]
+  · simp only [ite_eq_left ht]
     -- STEP 9 (`t = 1`: correction VANISHES via `hx`).  The full `∑ s0 ∑ τ` correction
     -- is the section-carried identity-face `x`-residual paired against the
     -- capped-differential factor; recognise the factor as the alternating
@@ -12339,7 +12475,7 @@ theorem kernelι_PP_eq_d_targetLiftQGen_faceCollapse_core_xBlock (A B C : Rep k 
     exact kernelι_PP_hyFaceMatch_fibre_lSum_qgen B m q y hy yr hyr g t τ
   · -- `t ≠ 1`: the correction vanishes; match `∑ τ φ.hom (x (cons t τ) ⊗ Ydiff)`
     -- against the LHS `x`-block `l`-sum via the STEP-10 child.
-    simp only [if_neg ht, Finset.sum_const_zero, sub_zero]
+    simp only [ite_eq_right ht, Finset.sum_const_zero, sub_zero]
     refine Finset.sum_congr rfl fun τ _ => ?_
     refine congrArg
       (fun z : B => φ.hom ((x : (Fin (m + 2) → G) → A) (Fin.cons t τ) ⊗ₜ[k] z)) ?_
@@ -12487,7 +12623,8 @@ with the SNAKE assembly consumer.
 
 Cite `PP-ROUTE-CANONICAL-DECISION.md`, `FACESUM-REFUTATION.md`, and the C2 gate
 `profinite-cup-1-1-1-1-3-2-3-4-1-1`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0, n≥2, deg q): CORRECTED general-q descent (canon)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0, n≥2, deg q): CORRECTED
+-- general-q descent (canon)
 theorem kernelι_PP_eq_d_targetLiftQGen (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G] (m : ℕ) [NeZero (m + 1)]
     (x : Rep.EquivariantValueFun A (Fin (m + 2) → G))
@@ -12610,7 +12747,8 @@ The `Psi`-arg degree bridge (`finCongr ((m+2)+q = (m+1)+(q+1))` on the SAME `y`)
 is kept BYTE-IDENTICAL to `kernelι_PP_eq_d_targetLiftQGen`, as required by the
 glue `profinite-cup-1-1-1-1-3-2-3-4`.  Cite `PP-ROUTE-CANONICAL-DECISION.md`,
 `FACESUM-REFUTATION.md`, and the C2 gate `profinite-cup-1-1-1-1-3-2-3-4-1-1`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0, n=m+2, deg q): PP snake crux (gen q)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, boundary i+N=0, n=m+2, deg q): PP snake crux
+-- (gen q)
 theorem tateδ_shiftDown_tateNegClass_cup_qgen_snake (A B C : Rep k G) [DecidableEq G]
     (φ : A ⊗ B ⟶ C) (m : ℕ) [NeZero (m + 1)]
     (x : Rep.EquivariantValueFun A (Fin (m + 2) → G))
@@ -12626,7 +12764,8 @@ theorem tateδ_shiftDown_tateNegClass_cup_qgen_snake (A B C : Rep k G) [Decidabl
               (Fin (m + 1) → G) → (shiftDownShortComplex A).X₁)
             (Psi B ((m + 1) + (q + 1))
               (fun gg : Fin ((m + 1) + (q + 1)) → G =>
-                y (fun i => gg (finCongr (show (m + 2) + q = (m + 1) + (q + 1) by omega) i)))))) = 0) :
+                y (fun i => gg (finCongr (show (m + 2) + q = (m + 1) + (q + 1) by omega)
+                  i)))))) = 0) :
     ∃ (u : (Fin q → G) → ind C)
       (xB : (Fin (q + 1) → G) → CFT.Foundations.shiftDown C)
       (hxBc : inhomogeneousCochains.d (CFT.Foundations.shiftDown C) (q + 1) xB = 0),
@@ -12645,7 +12784,8 @@ theorem tateδ_shiftDown_tateNegClass_cup_qgen_snake (A B C : Rep k G) [Decidabl
                       (Fin (m + 1) → G) → (shiftDownShortComplex A).X₁)
                     (Psi B ((m + 1) + (q + 1))
                       (fun gg : Fin ((m + 1) + (q + 1)) → G =>
-                        y (fun i => gg (finCongr (show (m + 2) + q = (m + 1) + (q + 1) by omega) i))))))
+                        y (fun i => gg (finCongr
+                          (show (m + 2) + q = (m + 1) + (q + 1) by omega) i))))))
                 hcoc := by
   classical
   -- `u`: the general-`q` boundary target lift; `xB := PP`, the genuine `Phi`/`Psi`
@@ -12767,6 +12907,7 @@ the end of the module, because its induction consumes the `shiftDown` transport
 ingredients (`tateCup_shiftDown_delta_left_negSucc`, `tateδ_shiftDown_tateNegClass`,
 `tateNegCupCochain_tateδ_target`) declared above. -/
 
+omit [Finite G] in
 -- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2): cocycle recast helper.
 -- Reindexing an inhomogeneous cochain along a length equality `h : a = b`
 -- (via `finCongr`) preserves the cocycle condition; used to move the second
@@ -12832,7 +12973,8 @@ theorem negDegSeamPullbackCanon_zero_norm_sum (A : Rep k G) [DecidableEq G]
     rw [e1, Finset.sum_comm]
   have expand : ∀ σ : G, CFT.Foundations.negDegSeamDiffCanon A 0 x (fun _ => σ)
       = (∑ h : G, CFT.Foundations.negDegSeamLiftCanon A 0 x (Fin.insertNth 0 h (fun _ => σ)))
-        - (∑ h : G, CFT.Foundations.negDegSeamLiftCanon A 0 x (Fin.insertNth 1 h (fun _ => σ))) := by
+        - (∑ h : G,
+            CFT.Foundations.negDegSeamLiftCanon A 0 x (Fin.insertNth 1 h (fun _ => σ))) := by
     intro σ
     rw [CFT.Foundations.negDegSeamDiffCanon, Fin.sum_univ_two]
     simp only [Fin.val_zero, Fin.val_one, pow_zero, one_smul, pow_one, neg_one_smul]
@@ -12847,7 +12989,8 @@ theorem negDegSeamPullbackCanon_zero_norm_sum (A : Rep k G) [DecidableEq G]
         = CFT.Foundations.negDegSeamDiffCanon A 0 x (fun _ => σ) := by
     intro σ
     rw [Rep.hom_comm_apply, CFT.Foundations.negDegSeamPullbackCanon_spec]
-    show (CFT.Foundations.ind A).ρ σ (CFT.Foundations.negDegSeamDiffCanon A 0 x (fun _ => (1 : G)))
+    change (CFT.Foundations.ind A).ρ σ
+          (CFT.Foundations.negDegSeamDiffCanon A 0 x (fun _ => (1 : G)))
         = CFT.Foundations.negDegSeamDiffCanon A 0 x (fun _ => σ)
     rw [← CFT.Foundations.negDegSeamDiffCanon_equivariant]
     congr 1
@@ -12890,13 +13033,13 @@ theorem tateNegCup_xBlock_vanish_zero (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     have hsucc : (j.succ : Fin ((0 + 1) + (q + 2)))
         = Fin.natAdd (0 + 1) (Fin.cast (by omega : (0 + 1) + (q + 1) = q + 2) j) := by
       apply Fin.ext
-      simp only [Fin.val_succ, Fin.val_natAdd, Fin.coe_cast]
+      simp only [Fin.val_succ, Fin.val_natAdd, Fin.val_cast]
       omega
     rw [hsucc, Fin.append_right]
   simp_rw [hterm]
   rw [← map_sum, ← TensorProduct.sum_tmul]
   have hsum0 : (∑ τ : Fin (0 + 1) → G, (x : (Fin (0 + 1) → G) → A) τ) = 0 := by
-    haveI : Unique (Fin (0 + 1)) := inferInstanceAs (Unique (Fin 1))
+    have : Unique (Fin (0 + 1)) := inferInstanceAs (Unique (Fin 1))
     rw [← hxk]
     refine Fintype.sum_equiv (Equiv.funUnique (Fin (0 + 1)) G) _ _ (fun τ => ?_)
     refine congrArg (fun t => (x : (Fin (0 + 1) → G) → A) t) (funext (fun i => ?_))
@@ -12943,7 +13086,7 @@ theorem tateNegCupCochain_isCocycle_zero (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       · simp only [Fin.append_left]; rfl
       · simp only [Fin.append_right]
     have hyw : y (fun i => t * w i) = B.ρ t (y w) := hyh t w
-    show φ.hom ((x : (Fin (0 + 1) → G) → A) (e τ) ⊗ₜ[k]
+    change φ.hom ((x : (Fin (0 + 1) → G) → A) (e τ) ⊗ₜ[k]
           y (Fin.append (fun i => (e τ) i.rev) (fun i => t * σ i)))
         = C.ρ t (φ.hom ((x : (Fin (0 + 1) → G) → A) τ ⊗ₜ[k] y w))
     have htp : (A.ρ t ((x : (Fin (0 + 1) → G) → A) τ)) ⊗ₜ[k] (B.ρ t (y w))
@@ -13064,7 +13207,7 @@ theorem tateNegOneCupCochain_eq_Phi_tateNegCupCochain_j1
               (Fin.cons t⁻¹ σ : Fin (q + 2) → G)
                 (finCongr (show (1 + 1) + q = q + 2 by omega) i)))) := by
   funext σ
-  show tateNegCupCochain A B C φ (0 + 1) (q + 1) xC
+  change tateNegCupCochain A B C φ (0 + 1) (q + 1) xC
       (CFT.Cup.Psi B ((0 + 1) + (q + 1)) _) (Fin.partialProd σ) = _
   rw [tateNegCupCochain_apply]
   -- Reindex the sum over `τ : Fin 1 → G` by its single value `t = τ 0`.
@@ -13135,7 +13278,8 @@ its second is `normHom C (∂^q nlift) = ∂^q (normHom C ∘ nlift) = ∂^q (Ph
 is a cocycle (`tateNegCupCochain_isCocycle` + `Phi_homogD`).  This is the genuine
 machine-checked content that lets the obstruction be pulled back pointwise along
 the mono `kernel.ι (normHom C)` into `shiftDown C` (`negSeam_exact`). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): section descent obstruction is norm-vanishing
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): section descent obstruction is
+-- norm-vanishing
 theorem normHom_negDegSeamTargetLiftQGen_section_descentObstruction
     (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -13182,7 +13326,8 @@ theorem normHom_negDegSeamTargetLiftQGen_section_descentObstruction
             ((CFT.Foundations.negDegSeamPullback
                 (shiftDownShortComplex_shortExact A) 0 x hx
                   : (Fin (0 + 1) → G) → (shiftDownShortComplex A).X₁) (fun _ => (1 : G)))
-            (fun gg => y (fun i => gg (finCongr (show (1 + 1) + q = q + 2 by omega) i))) g)) = 0 := by
+            (fun gg => y (fun i => gg (finCongr (show (1 + 1) + q = q + 2 by omega) i))) g))
+          = 0 := by
     have hcomp : (normHom C).hom
         ((kernel.ι (normHom C)).hom
           (tateNegOneCupCochain (CFT.Foundations.shiftDown A) B (CFT.Foundations.shiftDown C)
@@ -13211,7 +13356,7 @@ theorem normHom_negDegSeamTargetLiftQGen_section_descentObstruction
               (negDegSeamTargetLiftQGen A B C φ 0 x hx q y hy))) g := by
       rw [groupCohomology.cochainsMap_id_f_apply]; rfl
     rw [hstep, ← hcong, normHom_negDegSeamTargetLiftQGen]
-    show (groupCohomology.inhomogeneousCochains C).d q (q + 1)
+    change (groupCohomology.inhomogeneousCochains C).d q (q + 1)
         (CFT.Cup.Phi C q
           (tateNegCupCochain A B C φ (1 + 1) q (x : (Fin (1 + 1) → G) → A)
             (CFT.Cup.Psi B ((1 + 1) + q) y))) g = 0
@@ -13219,6 +13364,7 @@ theorem normHom_negDegSeamTargetLiftQGen_section_descentObstruction
   rw [h1, h2, sub_zero]
 
 open CategoryTheory.Limits in
+omit [Finite G] in
 /-- **A cocycle whose cohomology class vanishes is a coboundary** (general reusable
 handle, degree `m+1`).  If `z` is an `(m+1)`-cocycle of `M` whose class
 `π (cocyclesMk z hz) = 0` in `Hᵐ⁺¹(G, M)`, then `z = ∂ᵐ e` for some `m`-cochain
@@ -13269,7 +13415,8 @@ a cocycle by `tateNegCupCochain_isCocycle` + `Phi_homogD`.  Crucially this is pr
 INDEPENDENTLY of the seam primitive `w'`/`P`, so the common `Ĥ^q(C)` class
 `α = [normHom C ∘ negDegSeamTargetLiftQGen]` is a genuine third object (not built from
 `cup`/`w'`), which is what makes the two δ_C-image halves independent. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): norm cochain of naive target lift is a q-cocycle
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): norm cochain of naive target lift is
+-- a q-cocycle
 theorem normHomTargetLiftQGen_isCocycle (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x)
@@ -13374,7 +13521,8 @@ crux-free `q = 0` template `tateCup_explicit_pNeg_q0` one Tate degree up.  It is
 placed UPSTREAM of `seamDescentSourceCupQGen_explicit` and must NOT route through
 `tateCup_explicit_pNeg_base`/`_base_bridge` or the section→canon coboundary chain,
 so it is non-circular with `seamCupClassQGen_eq_deltaC`, which consumes it. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): source cup = Phi class (source route)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): source cup = Phi class (source
+-- route)
 theorem tateCup_pNeg_source_qgen (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x)
@@ -13435,7 +13583,8 @@ theorem tateCup_pNeg_source_qgen (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B
         = (eqToHom (congrArg (tateCohomology C) hd)).hom
             ((tateCohomologyIsoLinearYonedaHomology C (q : ℤ)).inv.hom
               (((homCochainComplex C).homologyπ (q : ℤ)).hom
-                ((eqToHom (congrArg (fun e => (homCochainComplex C).cycles e) hd.symm)).hom c))) := by
+                ((eqToHom (congrArg (fun e => (homCochainComplex C).cycles e) hd.symm)).hom
+                  c))) := by
     intro d hd c
     subst hd
     simp
@@ -13478,7 +13627,6 @@ theorem tateCup_pNeg_source_qgen (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B
   -- The residual goal differs only by the defeq `0 + 1 + 1 = 1 + 1` in the cochain
   -- indices and by proof-irrelevant cocycle/degree witnesses.
 
-set_option maxHeartbeats 400000 in
 open CFT.Foundations CategoryTheory.Limits in
 /-- **General-degree (`q ≥ 1`, `n = 1`) source Tate cup formula = α** (child
 `profinite-cup-qgen-bridge-refute-1-1-1-1-1-1-1-1-1-1-1`; blueprint
@@ -13528,14 +13676,6 @@ theorem seamDescentSourceCupQGen_explicit (A B C : Rep k G) [DecidableEq G] (φ 
     rw [groupCohomology.cochainsMap_id_f_apply] at h
     exact h.symm))
 
--- [Finite refactor, p15-finite-refactor-1-1-1] budget raised 400000 -> 800000: the
--- uniform `Fintype.ofFinite` migration routes every `Ĥ` object here through
--- `Fintype.ofFinite G` (one extra `whnf` layer over the former ambient `[Fintype G]`),
--- which pushes this F1/F2/F3 assembly's giant-object `whnf`/`isDefEq` on the
--- `TateCohomology.δ`/`tateCocycleClass`/`shiftDown` composites just past 400000. MEASURED: it is
--- genuine cost, not a loop (passes ~181s at both 800000 and 4000000 identically), so
--- no TRANSPORT-API structural lever applies; the documented 800000 (policy cap) suffices.
-set_option maxHeartbeats 800000 in
 open CFT.Foundations CategoryTheory.Limits in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **`[cup] = δ_C[α]` in `Ĥ^{q+1}(shiftDown C)`, general degree `q ≥ 1`** (crux child
@@ -13660,7 +13800,8 @@ theorem seamCupClassQGen_eq_deltaC (A B C : Rep k G) [DecidableEq G] (φ : A ⊗
           (shiftDownShortComplex_shortExact A) x hx)
         q (fun gg => y (fun i => gg (finCongr hL i))) hy'
     rw [hqge, ← ModuleCat.comp_apply, eqToHom_trans]
-  -- Assemble.  Slide `TateCohomology.δ` past F1's degree bridge (`hnat`), collapse into F2, then F3.
+  -- Assemble.  Slide `TateCohomology.δ` past F1's degree bridge (`hnat`), collapse into F2, then
+  -- F3.
   rw [hF1] at hF2
   rw [hnat ((q : ℕ) : ℤ) (-2 + ((((1 + 1) + q : ℕ)) : ℤ)) (by push_cast; ring)] at hF2
   rw [hF3] at hF2
@@ -13673,10 +13814,11 @@ theorem seamCupClassQGen_eq_deltaC (A B C : Rep k G) [DecidableEq G] (φ : A ⊗
   simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans, eqToHom_refl,
     ModuleCat.id_apply] at hgoal
   rw [← hgoal]
-  simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans, eqToHom_refl,
+  simp only [← ModuleCat.comp_apply, eqToHom_refl,
     Category.comp_id]
 
-set_option maxHeartbeats 400000 in
+-- `hP`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 open CategoryTheory.Limits in
 /-- **The seam primitive `w'` has zero class in `Ĥ^{q+1}(shiftDown C)`** (crux
 child `profinite-cup-qgen-bridge-refute-1-1-1-1-1-1-1-1-1`; blueprint
@@ -13691,7 +13833,8 @@ have zero cohomology class in `Ĥ^{q+1}(shiftDown C)`.  This is the general-degr
 `profinite-cup-base-bridge-refute-1-2-1-1-2-1-1-1-3` (the `[w'] = 0` residual of
 the shared frame-independent core `exists_normImage_of_shiftDown_seamClass_zero`),
 one Tate degree up. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): seam primitive has zero class in Ĥ^{q+1}(shiftDown C)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): seam primitive has zero class in
+-- Ĥ^{q+1}(shiftDown C)
 theorem seamCocycleClass_eq_zero_negDegSeamTargetLiftQGen
     (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -13742,7 +13885,7 @@ theorem seamCocycleClass_eq_zero_negDegSeamTargetLiftQGen
     have hcup' : (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) (q + 1)).hom cup = 0 :=
       hcupc
     have hw'c' : (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) (q + 1)).hom w' = 0 := hxc
-    show (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) (q + 1)).hom (cup - w') = 0
+    change (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) (q + 1)).hom (cup - w') = 0
     rw [map_sub, hcup', hw'c', sub_zero]
   -- Descent: `ι ∘ (cup - w') = ∂(L0)` (exactly `hw'`).
   have hxd : (kernel.ι (normHom C)).hom ∘ (fun g => cup g - w' g)
@@ -13752,7 +13895,7 @@ theorem seamCocycleClass_eq_zero_negDegSeamTargetLiftQGen
     have hms : (kernel.ι (normHom C)).hom (cup g - w' g)
         = (kernel.ι (normHom C)).hom (cup g) - (kernel.ι (normHom C)).hom (w' g) :=
       map_sub _ _ _
-    show (kernel.ι (normHom C)).hom (cup g - w' g)
+    change (kernel.ι (normHom C)).hom (cup g - w' g)
         = (groupCohomology.inhomogeneousCochains (CFT.Foundations.ind C)).d q (q + 1) L0 g
     rw [hms, hg]; abel
   -- The independent common class `α = [normHom C ∘ L0]` (`q`-cocycle).
@@ -13797,7 +13940,8 @@ Tate-`Hᵍ` norm-class content isolated after the cocycle property (step 1, the
 of the norm SES `0 → shiftDown C →ᵢ ind C →N C → 0` (`ind C` induced, so the
 connecting map `δ : Hᵍ(C) → Hᵍ⁺¹(shiftDown C)` is iso) — forces the cohomology
 class of `normHom C ∘ P` to vanish. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): class of norm cochain of seam primitive vanishes
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): class of norm cochain of seam
+-- primitive vanishes
 theorem normHomP_class_eq_zero_negDegSeamTargetLiftQGen
     (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -13875,7 +14019,8 @@ theorem normHomP_class_eq_zero_negDegSeamTargetLiftQGen
   have hδcls := tateδ_tateCocycleClass (shiftDownShortComplex_shortExact C) q
     (fun σ => (normHom C).hom (P σ)) hz P hu w' hxrepr hxc
   -- The seam class of `w'` vanishes (genuine residual, crux child).
-  have hseam := seamCocycleClass_eq_zero_negDegSeamTargetLiftQGen A B C φ x hx q y hy w' hw' P hP hxc
+  have hseam :=
+    seamCocycleClass_eq_zero_negDegSeamTargetLiftQGen A B C φ x hx q y hy w' hw' P hP hxc
   -- Kill the `w'` class inside `hδcls`, then peel the degree `eqToHom`.
   rw [show (tateCocycleClass (shiftDownShortComplex C).X₁ (q + 1) w' hxc) = 0 from hseam,
     map_zero] at hδcls
@@ -13888,7 +14033,7 @@ theorem normHomP_class_eq_zero_negDegSeamTargetLiftQGen
   have hepi' : Epi (TateCohomology.δ (shiftDownShortComplex_shortExact C) (q : ℤ)) :=
     (TateCohomology.exact₁ (shiftDownShortComplex_shortExact C) (q : ℤ)).epi_f
       ((hmid ((q : ℤ) + 1)).eq_zero_of_tgt _)
-  haveI hiso : IsIso (TateCohomology.δ (shiftDownShortComplex_shortExact C) (q : ℤ)) :=
+  have hiso : IsIso (TateCohomology.δ (shiftDownShortComplex_shortExact C) (q : ℤ)) :=
     @isIso_of_mono_of_epi (ModuleCat k) _ _ _ _
       (TateCohomology.δ (shiftDownShortComplex_shortExact C) (q : ℤ)) hmono' hepi'
   have hinjδ : Function.Injective
@@ -13917,7 +14062,8 @@ surjection `normHom C` and boundaries it back up to the required correction coch
 `c`; this lemma isolates the genuine remaining Tate-`H^q` norm-class content.  (Unlike
 the degree-0 base case — where the coboundary condition is `q ∈ N·C` — at `q ≥ 1` the
 coboundary is a genuine `∂`-image.) -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): Tate-H^q norm class of seam primitive is a coboundary
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): Tate-H^q norm class of seam
+-- primitive is a coboundary
 theorem exists_normImage_eq_negDegSeamTargetLiftQGen
     (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -13959,7 +14105,7 @@ theorem exists_normImage_eq_negDegSeamTargetLiftQGen
       funext g
       have hcomp : (normHom C).hom ((kernel.ι (normHom C)).hom (w' g))
           = (kernel.ι (normHom C) ≫ normHom C).hom (w' g) := rfl
-      show (normHom C).hom ((kernel.ι (normHom C)).hom (w' g))
+      change (normHom C).hom ((kernel.ι (normHom C)).hom (w' g))
           = (0 : (Fin (m + 1 + 1) → G) → C) g
       rw [hcomp, kernel.condition]
       rfl
@@ -13996,7 +14142,8 @@ correction is a genuine `∂`-boundary, so the constant-cochain differential arg
 does not apply.)  This isolates the genuine remaining Tate-`H^q` content; the
 surrounding `_descent` glue then corrects `P` by `c` and pulls the norm-vanishing
 primitive back through the mono `kernel.ι (normHom C)`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): Tate-H^q norm correction of seam primitive
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): Tate-H^q norm correction of seam
+-- primitive
 theorem exists_ind_normCorrection_negDegSeamTargetLiftQGen
     (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -14073,7 +14220,8 @@ NORM CLASS (`negDegSeamPullback_zero_mem_kerN`), then pulled back through the mo
 `kernel.ι (normHom C)` (`negSeam_exact`).  Mirror the q=0 sub-lemma chain
 (`exists_ind_invariant_normHom_eq_negDegSeamTargetLift0` →
 `exists_normImage_eq_negDegSeamTargetLift0`) one Tate degree up. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): Tate-H^q norm-descent of seam primitive
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p = -2, n = 1): Tate-H^q norm-descent of seam
+-- primitive
 theorem exists_negDegSeamTargetLiftQGen_section_shiftDownPrimitive_descent
     (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -14480,7 +14628,7 @@ theorem tateNegOneCupCochain_negDegSeamPullback_sub_canon_isCoboundary
     exact h
   have hnorm : ∀ g : Fin q → G, (shiftDownShortComplex C).g.hom (u g - ub g) = 0 := by
     intro g
-    show (normHom C).hom (u g - ub g) = 0
+    change (normHom C).hom (u g - ub g) = 0
     rw [map_sub]
     have hpt := congrFun hnormeq g
     simp only [Function.comp_apply] at hpt
@@ -14541,11 +14689,6 @@ theorem tateNegOneCupCochain_negDegSeamPullback_sub_canon_isCoboundary
   exact hmono (by rw [hLHS, hRHS, hw0])
 
 
--- maxHeartbeats: the two transport rewrites (RHS target-seam `tateNegCupCochain_tateδ_target`
--- + LHS second-slot reshape and `(-1)`-cup `tateCup_explicit_pNegOne_q_ge_two`) over the large
--- shiftDown cup terms exceed the 200000 default; mirrors `tateCup_explicit_pNeg_base`. The
--- transport API (TRANSPORT-API.md) covers the ingredient lemmas but not this specific splice.
-set_option maxHeartbeats 400000 in
 /-- **Residual shiftDown/target bridge for the `n = 1` (source degree `-2`) base
 case of `tateCup_explicit_pNeg`** (child obligation
 `profinite-cup-1-1-1-1-3-2-4-1-1`; blueprint `cup:tate-explicit`, Prop. 2.14,
@@ -14662,7 +14805,6 @@ theorem tateCup_explicit_pNeg_base_bridge (A B C : Rep k G) [DecidableEq G]
   simp only [tateCocycleClass, ← ConcreteCategory.comp_apply, Category.assoc,
     eqToHom_trans]
 
-set_option maxHeartbeats 400000 in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Base case (`n = 1`, source degree `-2`) of `tateCup_explicit_pNeg`**
 (child obligation `profinite-cup-1-1-1-1-3-2-4-1`; blueprint `cup:tate-explicit`,
@@ -14725,7 +14867,7 @@ theorem tateCup_explicit_pNeg_base (A B C : Rep k G) [DecidableEq G] (φ : A ⊗
             ((TateCohomology.δ (shiftDownShortComplex_shortExact C) p1).hom t) := by
     intro p1 p2 h t; subst h; simp only [eqToHom_refl, ModuleCat.id_apply]
   -- Cancel the target connecting map (iso by Ind-acyclic middle) and degree `eqToHom`.
-  haveI := isIso_tateδ_of_acyclic_middle (shiftDownShortComplex_shortExact C)
+  have := isIso_tateδ_of_acyclic_middle (shiftDownShortComplex_shortExact C)
     (fun n => isZero_tateCohomology_ind_full C n) (-2 + ((((1 + 1) + q : ℕ)) : ℤ))
   apply (ModuleCat.mono_iff_injective
     (TateCohomology.δ (shiftDownShortComplex_shortExact C)
@@ -14806,7 +14948,7 @@ theorem tateCup_explicit_pNeg_aux :
   induction m with
   | zero =>
       intro A B C φ hDE x hx q hq y hy
-      haveI := hDE; haveI := hq
+      have := hDE; have := hq
       -- Base case `m = 0`, i.e. source degree `Int.negSucc 1 = -2` (`n = 1`),
       -- extracted as `tateCup_explicit_pNeg_base` (heartbeat-heavy connecting-map
       -- cancellation done there, not inline).
@@ -14827,7 +14969,7 @@ theorem tateCup_explicit_pNeg_aux :
         intro p1 p2 h t; subst h; simp only [eqToHom_refl, ModuleCat.id_apply]
       have hd := tateCup_shiftDown_delta_left_negSucc A B C φ (m + 1) x hx
         ((((m + 1) + 1) + 1) + q) y hy
-      haveI : IsIso (TateCohomology.δ hSC
+      have : IsIso (TateCohomology.δ hSC
           (Int.negSucc (m + 1 + 1) + ((((m + 1) + 1) + 1 + q : ℕ) : ℤ))) :=
         isIso_tateδ_of_acyclic_middle hSC
           (fun n => isZero_tateCohomology_ind_full C n)
@@ -14902,7 +15044,7 @@ theorem tateCup_explicit_pNeg_aux :
             (by push_cast [Int.negSucc_eq]; ring), hseam]
       dsimp only
       erw [← ModuleCat.comp_apply, eqToHom_trans]
-      simp only [eqToHom_trans, ← ModuleCat.comp_apply, ← ConcreteCategory.comp_apply]
+      simp only [eqToHom_trans, ← ConcreteCategory.comp_apply]
 
 /-- **Explicit Tate cup formula, `p ≤ -2` branch** (blueprint `cup:tate-explicit`).
 
@@ -15049,7 +15191,8 @@ theorem tateCup_explicit_pNeg_q0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Decidab
         = (eqToHom (congrArg (tateCohomology C) hd)).hom
             ((tateCohomologyIsoLinearYonedaHomology C 0).inv.hom
               (((homCochainComplex C).homologyπ 0).hom
-                ((eqToHom (congrArg (fun e => (homCochainComplex C).cycles e) hd.symm)).hom c))) := by
+                ((eqToHom (congrArg (fun e => (homCochainComplex C).cycles e) hd.symm)).hom
+                  c))) := by
     intro d hd c
     subst hd
     simp
@@ -15070,7 +15213,8 @@ theorem tateCup_explicit_pNeg_q0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Decidab
       (tateNegClassHomCochainCycle A n x hx ⊗ₜ[k]
         tateCocycleClassHomCochainCycleGen B ((n + 1) + 0) y hy) with hcc_def
   set w : (Fin (0 + 1) → G) → C :=
-    tateNegCupCochain A B C φ (n + 1) 0 (x : (Fin (n + 1) → G) → A) (Psi B ((n + 1) + 0) y) with hw_def
+    tateNegCupCochain A B C φ (n + 1) 0 (x : (Fin (n + 1) → G) → A) (Psi B ((n + 1) + 0) y)
+    with hw_def
   have hhom := tateNegCupCochain_isCocycle A B C φ n x hx 0 (Psi B ((n + 1) + 0) y)
     (isHomogeneous_Psi B ((n + 1) + 0) y) (homogD_Psi_eq_zero B ((n + 1) + 0) y hy)
   have hcoc : inhomogeneousCochains.d C 0 (Phi C 0 w) = 0 := by
@@ -15192,7 +15336,8 @@ class `α` (`seamDescentH0Class`).  This is the other independent half of the
 `∂(negDegSeamNaiveTargetLift0)` whose `normHom C ·` value is exactly `q0`
 (`normHom_negDegSeamNaiveTargetLift0`), so its class is the snake-lemma image of
 `α`.  It is NOT `[cup] = [cup - w']` — it relates `[cup - w']` to `δ_C[α]`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): [cup - w'] = δ_C[α]
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): [cup - w'] =
+-- δ_C[α]
 theorem seamDescentDiffClass_eq_deltaC (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x)
@@ -15241,7 +15386,7 @@ theorem seamDescentDiffClass_eq_deltaC (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [D
       = (groupCohomology.inhomogeneousCochains (ind C)).d 0 (0 + 1)
           (negDegSeamNaiveTargetLift0 A B C φ x hx y hy) := by
     funext g
-    show (kernel.ι (normHom C)).hom
+    change (kernel.ι (normHom C)).hom
           (tateNegOneCupCochain (CFT.Foundations.shiftDown A) B (CFT.Foundations.shiftDown C)
             (shiftDownPairingLeft A B C φ) 1
             ((CFT.Foundations.negDegSeamPullback (shiftDownShortComplex_shortExact A) 0 x hx :
@@ -15288,7 +15433,8 @@ using that `r`'s deg-(-1) class is a boundary (`tateNegOneCupCochain_tateδ_targ
 `tateδ_shiftDown_tateNegClass_boundary`), and `[d'] = δ_C[α]` because `d'` descends
 the coboundary `∂(negDegSeamNaiveTargetLift0)` whose norm value is `α`; hence they
 cancel.  (Not routed through `[q]=0` — that would be circular with the parent crux.) -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): [cup] = [cup - w'] via δ_C-cancellation
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): [cup] = [cup -
+-- w'] via δ_C-cancellation
 theorem seamDescentCupClass_eq_seamDiffClass (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x)
@@ -15343,7 +15489,8 @@ cup-cochain identity `hw'` — the `∂(negDegSeamNaiveTargetLift0 …)` term is
 `ind C`-coboundary and the `tateNegOneCupCochain … r y` term is cohomologous to a
 cup product of `r`'s vanishing class.  Consumed by the Tate-H⁰ crux
 `exists_normImage_eq_negDegSeamTargetLift0`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): [w'] = 0 in Ĥ¹(shiftDown C)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): [w'] = 0 in
+-- Ĥ¹(shiftDown C)
 theorem seamDescentCocycle_tateClass_zero (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x)
@@ -15408,7 +15555,8 @@ Proof: package `c`'s coinvariant class through `groupHomology.H0Iso` to a
 (mirroring the `h7`/`hval` computation of
 `exists_normImage_of_shiftDown_seamClass_zero` reversed), then
 `tateH0Class_eq_of_coboundary C b 0 w` gives `tateH0Class C b = tateH0Class C 0 = 0`. -/
--- blueprint.tex cup:tate-explicit (p = 0 branch) / foundations:tate-def (Def. 1.11): N·C ⇒ [b]=0 in Ĥ⁰
+-- blueprint.tex cup:tate-explicit (p = 0 branch) / foundations:tate-def (Def. 1.11): N·C ⇒ [b]=0 in
+-- Ĥ⁰
 theorem tateH0Class_eq_zero_of_normImage (C : Rep k G) (b : C.ρ.invariants)
     (h : ∃ c : C, ∑ σ : G, C.ρ σ c = (b : C)) :
     tateH0Class C b = 0 := by
@@ -15459,7 +15607,8 @@ reversed) and cancel the mono iso to get `cokernel.π (tateH0Norm C) ((H0Iso C).
 `H0Iso`/`normCoinvariantsToInvariants` bookkeeping and a coinvariant representative
 (`Coinvariants.mk_surjective`) produces `c` with `∑_σ ρ(σ) c = b`.  Reusable: any
 invariant with vanishing `Ĥ⁰` class is a norm image. -/
--- blueprint.tex cup:tate-explicit (p = 0 branch) / foundations:tate-def (Def. 1.11): [b]=0 in Ĥ⁰ ⇒ b ∈ N·C
+-- blueprint.tex cup:tate-explicit (p = 0 branch) / foundations:tate-def (Def. 1.11): [b]=0 in Ĥ⁰ ⇒
+-- b ∈ N·C
 theorem exists_normImage_of_tateH0Class_eq_zero (C : Rep k G) (b : C.ρ.invariants)
     (h : tateH0Class C b = 0) :
     ∃ c : C, ∑ σ : G, C.ρ σ c = (b : C) := by
@@ -15512,10 +15661,6 @@ theorem exists_normImage_of_tateH0Class_eq_zero (C : Rep k G) (b : C.ρ.invarian
   rw [hval] at hcoe
   exact hcoe
 
--- maxHeartbeats: the `tateH0Class`-linearity `simp` unfolds the `Ĥ⁰` model
--- (`tateH0ToTateZero`/`H0Iso`) over the large `(-2,1)` seam representatives once;
--- a single non-looping pass, for which the transport API offers no lighter route.
-set_option maxHeartbeats 400000 in
 /-- **The `(-2,1)` target-seam difference `a - b` is a genuine norm of `shiftDown C`**
 (`cup-13-5-2-3-2-2-3-1-2-1-1`).
 
@@ -15677,7 +15822,8 @@ well-definedness chase of `thm:finrec-explicit`) upgrades
 `(kernel.ι (normHom C)) (a - b) = (ind C).ρ.norm c` together with this
 augmentation vanishing into a genuine norm of `shiftDown C`, discharging the
 target-seam crux with a witness in `ker (normHom C)`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1); thm:finrec-explicit (δ₃ well-definedness)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1); thm:finrec-explicit
+-- (δ₃ well-definedness)
 theorem negSeamSection_cancellation_m0_augmentation (A B C : Rep k G) [DecidableEq G]
     (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -15732,7 +15878,8 @@ This is the honest core: the `Pi.single`-based witness is insufficient because a
 exactly the section elimination that the `negSeamSection`-carrying double sum
 inside `negDegSeamDiff` must undergo; it is the `m = 0` target-seam
 specialization of the general descent core `negDegSeamDescent_combinatorial`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1); foundations:ind-acyclic (Prop. 1.10)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1);
+-- foundations:ind-acyclic (Prop. 1.10)
 theorem negSeamSection_cancellation_m0_kerN (A B C : Rep k G) [DecidableEq G]
     (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -15821,7 +15968,8 @@ seam-differential `φ`-contraction) with the HONEST section cancellation
 `negSeamSection_cancellation_m0_kerN` (`B(τ') = ∑_σ C.ρ σ (L (σ⁻¹τ')) - ∑_σ C.ρ σ
 (w0 (σ⁻¹τ'))` with `w0 ∈ ker`); the `norm L` terms cancel (`sub_sub_cancel`) and
 `∑_σ C.ρ σ (w0 (σ⁻¹τ')) = (ind C).ρ.norm w0 τ'` by `norm_ind_apply`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1); foundations:ind-acyclic (Prop. 1.10)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, target degree -1);
+-- foundations:ind-acyclic (Prop. 1.10)
 theorem kernelι_negSeamPullback_sub_tateNegOneCupCochain_eq_norm_kerN
     (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -15865,7 +16013,8 @@ form consumed by `tateH0Class_eq_of_coboundary`
 via the standard `H0Iso ↔ normCoinvariantsToInvariants ↔ tateH0Norm`
 compatibility (mirroring `negSeam_cokernel_pi_norm_range`, Foundations/…Neg.lean:224,
 and the `hcomp` step at TateExplicit.lean:531-533). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1) / foundations:tate-def (Def. 1.11)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p = -2, target degree -1) /
+-- foundations:tate-def (Def. 1.11)
 theorem negSeam_tateH0Class_coboundary_witness (A B C : Rep k G) [DecidableEq G]
     (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin 2 → G))
@@ -15928,7 +16077,7 @@ theorem negSeam_tateH0Class_coboundary_witness (A B C : Rep k G) [DecidableEq G]
         = (CFT.Foundations.normCoinvariantsToInvariants (CFT.Foundations.shiftDown C)).hom
             (Representation.Coinvariants.mk (CFT.Foundations.shiftDown C).ρ w0) := by
     apply Subtype.ext
-    show aElt - bElt = (CFT.Foundations.shiftDown C).ρ.norm w0
+    change aElt - bElt = (CFT.Foundations.shiftDown C).ρ.norm w0
     exact hw0.symm
   rw [harg, CFT.Foundations.tateH0Norm, ModuleCat.comp_apply, ModuleCat.comp_apply, hcancel]
 
@@ -16006,7 +16155,7 @@ lemma tateCocycleClass_eq_isoInv_H1π (B : Rep.{u} k G)
     rw [← groupCohomology.cocyclesMk₁_eq B ⟨_, hm⟩]
     apply hi
     rw [groupCohomology.iCocycles_mk, groupCohomology.iCocycles_mk]
-    show y = (groupCohomology.cochainsIso₁ B).inv.hom (fun g : G => y (fun _ => g))
+    change y = (groupCohomology.cochainsIso₁ B).inv.hom (fun g : G => y (fun _ => g))
     rw [← hh]
     exact (ModuleCat.inv_hom_apply (groupCohomology.cochainsIso₁ B) y).symm
   unfold tateCocycleClass
@@ -16026,7 +16175,8 @@ the descent-obstruction 1-cocycle lies in the *norm subgroup* `N·C`, i.e. there
 iso).  All the invariant-lift plumbing is discharged in the wrapper
 `exists_ind_invariant_normHom_eq_negDegSeamTargetLift0` below; this lemma is the
 pure `q ∈ N·C` obstruction. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): norm-image of seam primitive value
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): norm-image of
+-- seam primitive value
 theorem exists_normImage_eq_negDegSeamTargetLift0 (A B C : Rep k G)
     (φ : A ⊗ B ⟶ C) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -16089,7 +16239,8 @@ norm witness `c` with `∑_σ ρ(σ) c = q` (the crux child
 `exists_normImage_eq_negDegSeamTargetLift0`), the induced element `c₀ := σ ↦ ρ(σ) c`
 is `G`-invariant with `normHom C c₀ = ∑_σ ρ(σ) c = q`.  The remaining obligation
 is the pure `q ∈ N·C` fact isolated in that child. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): Tate-H⁰ norm class of seam primitive
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): Tate-H⁰ norm
+-- class of seam primitive
 theorem exists_ind_invariant_normHom_eq_negDegSeamTargetLift0 (A B C : Rep k G)
     (φ : A ⊗ B ⟶ C) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -16129,7 +16280,8 @@ primitive `p'` of `w'`.  Isolates the genuine Tate-H⁰ *norm-class* content: si
 (`negDegSeamPullback_zero_mem_kerN`), which forces `q` into the norm subgroup
 `N·C`; correcting `P` by an invariant lift of `q` gives a norm-vanishing primitive
 that pulls back through the mono `kernel.ι (normHom C)` to the desired `p'`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): norm-descent of seam primitive
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): norm-descent of
+-- seam primitive
 theorem exists_negDegSeamTargetLift0_shiftDownPrimitive_descent (A B C : Rep k G)
     (φ : A ⊗ B ⟶ C) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -16169,7 +16321,7 @@ theorem exists_negDegSeamTargetLift0_shiftDownPrimitive_descent (A B C : Rep k G
   have hdc0 : (groupCohomology.inhomogeneousCochains (ind C)).d 0 (0 + 1)
       (fun _ : Fin 0 → G => c₀) = 0 := by
     funext g
-    show (groupCohomology.inhomogeneousCochains (ind C)).d 0 (0 + 1)
+    change (groupCohomology.inhomogeneousCochains (ind C)).d 0 (0 + 1)
         (fun _ : Fin 0 → G => c₀) g = (0 : ind C)
     rw [groupCohomology.inhomogeneousCochains.d_def (ind C) 0,
       inhomogeneousCochains.d_hom_apply]
@@ -16237,7 +16389,8 @@ induced, `H¹(G, ind C) = 0` (`isZero_groupCohomology_of_isInduced`), so the
 acyclicity bridge `cocycle_isCoboundary_of_isZero_H1` produces an `ind C`
 primitive `P` with `∂P = D` (Step 2).  The remaining Tate-H⁰ norm-class descent
 of `P` to `shiftDown C` is `exists_negDegSeamTargetLift0_shiftDownPrimitive_descent`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): shiftDown primitive (deg 0)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): shiftDown
+-- primitive (deg 0)
 theorem exists_negDegSeamTargetLift0_shiftDownPrimitive (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -16345,7 +16498,8 @@ vanishing coboundary; hence a *norm-vanishing* `Ind_G C` primitive `c` with
 `shiftDownShortComplex_shortExact C` exactness (`negSeam_exact`) used one Tate
 level down.  Combining `c` with the (LIFT-correct) `negDegSeamTargetLift0` yields
 the corrected lift `exists_negDegSeamTargetLift0`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): acyclicity correction
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): acyclicity
+-- correction
 theorem exists_negDegSeamTargetLift0_correction (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -16438,7 +16592,8 @@ The witness is `u := negDegSeamTargetLift0 + c`, where the existing
 correction of `exists_negDegSeamTargetLift0_correction` supplying the (corrected)
 descent clause; the two combine by linearity of `normHom` and the `Ind_G C`
 differential. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): corrected target lift (existence)
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): corrected target
+-- lift (existence)
 theorem exists_negDegSeamTargetLift0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -16485,7 +16640,8 @@ section-free lift cannot match it pointwise.  The corrected lift is the
 (unchanged) `normHom` LIFT and the section-carrying descent identity — exactly
 mirroring the proven `p = -1` `negSeamTargetLift0` (a choose-witness of
 `exists_negSeamAcyclicityPrimitive0`). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): corrected degree-0 lift u₀
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): corrected
+-- degree-0 lift u₀
 noncomputable def negDegSeamTargetLift0 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -16588,7 +16744,8 @@ so `u g - ub g ∈ ker(normHom C)` and `negSeam_exact` supplies the pointwise wi
 
 Feeding this `w` to `tateCocycleClass_eq_of_coboundary` gives the `q = 0` clause of
 the base snake `seamDescentCupClass_snake`. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, q = 0, n = 1): section→canon class coboundary
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, p ≤ -2, q = 0, n = 1): section→canon class
+-- coboundary
 theorem tateNegOneCupCochain_negDegSeamPullback_sub_canon_isCoboundary_q0
     (A B C : Rep k G) [DecidableEq G] (φ : A ⊗ B ⟶ C)
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -16639,7 +16796,7 @@ theorem tateNegOneCupCochain_negDegSeamPullback_sub_canon_isCoboundary_q0
   have hnorm : ∀ g : Fin 0 → G,
       (shiftDownShortComplex C).g.hom (u g - ub g) = 0 := by
     intro g
-    show (normHom C).hom (u g - ub g) = 0
+    change (normHom C).hom (u g - ub g) = 0
     have h1 := congrFun (normHom_negDegSeamTargetLift0 A B C φ x hx y hy) g
     have h2 := congrFun (normHom_negDegSeamNaiveTargetLift0 A B C φ x hx y hy) g
     rw [groupCohomology.cochainsMap_id_f_apply] at h1 h2
@@ -16703,7 +16860,8 @@ connecting-map identity `tateδ_tateH0Class` turns `δ_C[α]` into exactly this 
 The class clause is phrased directly against `[cup]` (not the canonical
 `Phi ∘ tateNegCupCochain` form) so the section-vs-canonical coboundary bridge is
 absorbed here rather than in the assembly. -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): base-case q=0 snake descent
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): base-case q=0
+-- snake descent
 theorem seamDescentCupClass_snake (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
     (hx : CFT.Foundations.IsCompleteResolutionCocycle A 1 x)
@@ -16727,7 +16885,7 @@ theorem seamDescentCupClass_snake (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Decida
                       (Fin 1 → G) → (shiftDownShortComplex A).X₁) (fun _ => 1)) y)
                 (seamDescentCupCochain_isCocycle A B C φ x hx y hy) := by
   classical
-  haveI : NeZero (0 + 1) := by rw [Nat.zero_add]; infer_instance
+  have : NeZero (0 + 1) := by rw [Nat.zero_add]; infer_instance
   -- Section-vs-canonical bridge: the section cup cochain minus the canonical PP
   -- cochain is an `ind`-coboundary (prereq `…-3-1-1-1-2`).
   obtain ⟨w, hw⟩ :=
@@ -16770,7 +16928,7 @@ theorem seamDescentCupClass_snake (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Decida
     simp only [Pi.sub_apply]
     rw [← hg]; abel
   have hxBc : inhomogeneousCochains.d (CFT.Foundations.shiftDown C) (0 + 1) PP = 0 := by
-    show (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) 1).hom PP = 0
+    change (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) 1).hom PP = 0
     rw [hkey, map_sub, hcup1, hddw, sub_zero]
   refine ⟨negDegSeamNaiveTargetLift0 A B C φ x hx y hy, PP, hxBc, ?_, ?_, ?_⟩
   · -- (1) LIFT: `normHom C · u = q0`.
@@ -16790,10 +16948,12 @@ theorem seamDescentCupClass_snake (A B C : Rep k G) (φ : A ⊗ B ⟶ C) [Decida
       (-w) ?_
     funext g
     have hg := congrFun hw g
-    show PP g - cupSec g = (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) 0 (-w)) g
+    change PP g - cupSec g = (inhomogeneousCochains.d (CFT.Foundations.shiftDown C) 0 (-w)) g
     rw [map_neg, Pi.neg_apply, ← hg]
     abel
 
+-- `hcocycle`: part of the `port-source` statement (rule 5), not used by the proof.
+set_option linter.unusedVariables false in
 open CFT.Foundations CategoryTheory.Limits in
 /-- **Snake-crux assembly for the `n = 1`, `q = 0`, `p ≤ -2` seam** (deliverable of
 `profinite-cup-1-1-1-1-3-1-3-4-1-2-1-1-1-1-3`; blueprint `cup:tate-explicit`,
@@ -16817,7 +16977,8 @@ reindex `harg`), and the class equality is `rfl` (same cochain, `0 + 1 = 1`).
 
 The class-equality conclusion is byte-identical to the parent DELIVERABLE's shared
 `EXPLICIT_COCHAIN` (the RHS produced by the cup-expansion sibling `…-1-1-1-1-2`). -/
--- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): snake crux assembly
+-- blueprint.tex cup:tate-explicit (Prop. 2.14, case p ≤ -2, boundary i+N=0, n=1): snake crux
+-- assembly
 theorem tateδ_shiftDown_tateNegOneClass_cup_q0_snake (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     [DecidableEq G]
     (x : Rep.EquivariantValueFun A (Fin (1 + 1) → G))
@@ -16845,7 +17006,7 @@ theorem tateδ_shiftDown_tateNegOneClass_cup_q0_snake (A B C : Rep k G) (φ : A 
                       (Fin 1 → G) → (shiftDownShortComplex A).X₁) (fun _ => 1)) y)
                 (seamDescentCupCochain_isCocycle A B C φ x hx y hy) := by
   classical
-  haveI : NeZero (0 + 1) := by rw [Nat.zero_add]; infer_instance
+  have : NeZero (0 + 1) := by rw [Nat.zero_add]; infer_instance
   -- The `hcocycle` hypothesis is carried by the parent DELIVERABLE; it is not
   -- needed here because `u := negDegSeamTargetLift0` is a *genuine* target lift
   -- (its descent is pinned by `kernelι_negDegSeamCupCochain_eq_d_targetLift0`),

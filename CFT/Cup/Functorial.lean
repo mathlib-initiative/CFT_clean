@@ -152,27 +152,10 @@ theorem cupH_naturality (A A' B B' : Rep k G) (f : A ⟶ A') (g : B ⟶ B') (p q
         (cupH A B p q α β)
       = cupH A' B' p q ((groupCohomology.map (MonoidHom.id G) f p).hom α)
           ((groupCohomology.map (MonoidHom.id G) g q).hom β) := by
-  induction α using groupCohomology_induction_on with
-  | h z =>
-  induction β using groupCohomology_induction_on with
-  | h w =>
-  have ha : (inhomogeneousCochains.d A p).hom (groupCohomology.iCocycles A p z) = 0 := by
-    have h := (cocycleClass A p z).2
-    rw [cocycleClass_coe] at h
-    exact (mem_Zcoc_iff A p _).mp h
-  have hb : (inhomogeneousCochains.d B q).hom (groupCohomology.iCocycles B q w) = 0 := by
-    have h := (cocycleClass B q w).2
-    rw [cocycleClass_coe] at h
-    exact (mem_Zcoc_iff B q _).mp h
-  set a := groupCohomology.iCocycles A p z with ha_def
-  set b := groupCohomology.iCocycles B q w with hb_def
-  have hzmk : groupCohomology.cocyclesMk a ha = z :=
-    (ModuleCat.mono_iff_injective (groupCohomology.iCocycles A p)).1 inferInstance
-      (by rw [iCocycles_mk])
-  have hwmk : groupCohomology.cocyclesMk b hb = w :=
-    (ModuleCat.mono_iff_injective (groupCohomology.iCocycles B q)).1 inferInstance
-      (by rw [iCocycles_mk])
-  rw [← hzmk, ← hwmk]
+  induction α using groupCohomology_induction_on_cocyclesMk with
+  | h a ha =>
+  induction β using groupCohomology_induction_on_cocyclesMk with
+  | h b hb =>
   have hfa := hom_comp_cocycle A A' f p a ha
   have hgb := hom_comp_cocycle B B' g q b hb
   have hLcoc := hom_comp_cocycle (A ⊗ B) (A' ⊗ B') (MonoidalCategory.tensorHom f g) (p + q)
@@ -302,6 +285,34 @@ theorem corNorm_cup00 (A B : Rep k G) (H : Subgroup G) [Fintype (G ⧸ H)]
   rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul,
     show B.ρ (corRep H q)⁻¹ (b : B) = (b : B) from b.2 _]
 
+/-- `cor` in degree `0`, read through `H0Iso` on both sides, is the norm `corNorm`
+(elementwise form of `cor_zero`). -/
+theorem cor_zero_H0Iso_inv_apply (X : Rep k G) (H : Subgroup G) [Fintype (G ⧸ H)]
+    (x : (Rep.res H.subtype X).ρ.invariants) :
+    (cor X H 0).hom ((groupCohomology.H0Iso (Rep.res H.subtype X)).inv.hom x)
+      = (groupCohomology.H0Iso X).inv.hom (corNorm X H x) := by
+  have hcor : cor X H 0 = (groupCohomology.H0Iso (Rep.res H.subtype X)).hom
+        ≫ ModuleCat.ofHom (corNorm X H)
+        ≫ (groupCohomology.H0Iso X).inv := by
+    rw [← cor_zero X H]; simp
+  rw [hcor]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+    Iso.inv_hom_id_apply]
+
+/-- `res` in degree `0`, read through `H0Iso` on both sides, is the inclusion `resInv`
+(elementwise form of `res_zero_H0Iso`). -/
+theorem res_zero_H0Iso_inv_apply (X : Rep k G) (H : Subgroup G) (x : X.ρ.invariants) :
+    (res X H 0).hom ((groupCohomology.H0Iso X).inv.hom x)
+      = (groupCohomology.H0Iso (Rep.res H.subtype X)).inv.hom (resInv X H x) := by
+  have hres : res X H 0 = (groupCohomology.H0Iso X).hom
+        ≫ ModuleCat.ofHom (resInv X H)
+        ≫ (groupCohomology.H0Iso (Rep.res H.subtype X)).inv := by
+    rw [← Category.assoc, ← res_zero_H0Iso X H, Category.assoc, Iso.hom_inv_id,
+      Category.comp_id]
+  rw [hres]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+    Iso.inv_hom_id_apply]
+
 -- blueprint.tex cup:res-cor-inf (iv): degree-(0,0) case of the projection formula
 /-- **Degree-`(0,0)` base case of the projection formula** (blueprint
 `cup:res-cor-inf`(iv)), the specialisation of `cupH_cor_proj` to `p = q = 0`. It is
@@ -315,31 +326,6 @@ theorem cupH_cor_proj_zero (A B : Rep k G) (H : Subgroup G) [Fintype (G ⧸ H)]
     (cor (A ⊗ B) H (0 + 0)).hom
         (cupH (Rep.res H.subtype A) (Rep.res H.subtype B) 0 0 α ((res B H 0).hom β))
       = cupH A B 0 0 ((cor A H 0).hom α) β := by
-  -- `cor` in degree 0, transported through `H0Iso`, is the norm `corNorm`.
-  have transport_cor : ∀ (X : Rep k G) (x : (Rep.res H.subtype X).ρ.invariants),
-      (cor X H 0).hom ((groupCohomology.H0Iso (Rep.res H.subtype X)).inv.hom x)
-        = (groupCohomology.H0Iso X).inv.hom (corNorm X H x) := by
-    intro X x
-    have hcor : cor X H 0 = (groupCohomology.H0Iso (Rep.res H.subtype X)).hom
-          ≫ ModuleCat.ofHom (corNorm X H)
-          ≫ (groupCohomology.H0Iso X).inv := by
-      rw [← cor_zero X H]; simp
-    rw [hcor]
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
-      Iso.inv_hom_id_apply]
-  -- `res` in degree 0, transported through `H0Iso`, is the inclusion `resInv`.
-  have transport_res : ∀ (X : Rep k G) (x : X.ρ.invariants),
-      (res X H 0).hom ((groupCohomology.H0Iso X).inv.hom x)
-        = (groupCohomology.H0Iso (Rep.res H.subtype X)).inv.hom (resInv X H x) := by
-    intro X x
-    have hres : res X H 0 = (groupCohomology.H0Iso X).hom
-          ≫ ModuleCat.ofHom (resInv X H)
-          ≫ (groupCohomology.H0Iso (Rep.res H.subtype X)).inv := by
-      rw [← Category.assoc, ← res_zero_H0Iso X H, Category.assoc, Iso.hom_inv_id,
-        Category.comp_id]
-    rw [hres]
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
-      Iso.inv_hom_id_apply]
   -- Present `α`, `β` as `H0Iso`-images of invariants `a ∈ Aᴴ`, `b ∈ Bᴳ`.
   set a := (groupCohomology.H0Iso (Rep.res H.subtype A)).hom.hom α with ha
   set b := (groupCohomology.H0Iso B).hom.hom β with hb
@@ -355,9 +341,9 @@ theorem cupH_cor_proj_zero (A B : Rep k G) (H : Subgroup G) [Fintype (G ⧸ H)]
       = (groupCohomology.H0Iso (A ⊗ B)).inv.hom
           (corNorm (A ⊗ B) H
             (cup00 (Rep.res H.subtype A) (Rep.res H.subtype B) a (resInv B H b))) :=
-    transport_cor (A ⊗ B) _
-  rw [← hα, ← hβ, transport_res B b, cupH_zero_zero, hcorAB, corNorm_cup00,
-    transport_cor A a, cupH_zero_zero]
+    cor_zero_H0Iso_inv_apply (A ⊗ B) H _
+  rw [← hα, ← hβ, res_zero_H0Iso_inv_apply B H b, cupH_zero_zero, hcorAB, corNorm_cup00,
+    cor_zero_H0Iso_inv_apply A H a, cupH_zero_zero]
 
 /-! ## Cochain representatives of `cor` and `res` on `π`-classes
 
@@ -603,6 +589,14 @@ def CorProjAt (p q : ℕ) : Prop :=
 
 set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex cup:res-cor-inf (iv): left-slot dimension-shift descent
+-- Proof length (~80 lines, port-cup-l22-1): necessary — the blueprint step has five
+-- distinct moves (δ-surjectivity on `H`, δ across the cup on `H`, δ across `cor`, the
+-- induction hypothesis, δ across the cup on `G`); most lines are the explicit
+-- `show … from cupHPairing_id'` restatements that collapse identity pairings, which carry
+-- the full goal terms.  General lemma: the collapse is already extracted
+-- (`cupHPairing_id'`, `cupHPairing_collapse`); sharing one lemma between the left and right
+-- steps would have to abstract the slot, which the `(-1)^p` sign of `cup:delta`(ii) breaks.
+-- Strategy: the blueprint's dimension shift; not circular (uses the hypothesis at `(p, q)`).
 /-- **Left-slot descent step** (blueprint `cup:res-cor-inf`(iv)). If the
 projection formula holds at bidegree `(p, q)` for all modules, it holds at
 `(p + 1, q)`. Proof (blueprint dimension-shift argument): given
@@ -730,6 +724,9 @@ private lemma cupH_cor_proj_res_hφ'' (A B : Rep k G) (H : Subgroup G) :
   apply Rep.hom_ext
   rfl
 
+-- Proof length (~85 lines, port-cup-l22-1): the mirror of `cupH_cor_proj_step_left` (see the
+-- three answers there); the extra lines are the `res`/`δ` naturality on the shifted `B`-slot
+-- and the cancellation of the `(-1)^p` sign of `cup:delta`(ii) on both sides.
 theorem cupH_cor_proj_step_right (p q : ℕ) (h : CorProjAt (k := k) (G := G) p q) :
     CorProjAt (k := k) (G := G) p (q + 1) := by
   intro A B H _ α β

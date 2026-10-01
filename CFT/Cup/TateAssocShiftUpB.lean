@@ -914,19 +914,10 @@ theorem tateCup_assoc_shiftUp_step_mp (A B C : Rep k G) (p q r : ℤ) :
   refine (cancel_epi (inv ((TateCohomology.δ
       (CFT.Foundations.shiftUpShortComplex_shortExact A) p ⊗ₘ
       𝟙 (tateCohomology B q)) ⊗ₘ 𝟙 (tateCohomology C r)))).1 ?_
-  -- Assemble `S_L = S_R` from M1
-  -- (`E ≫ LHS_A^{p+1} = S_L`, `tateCup_shift_left_up_lhs`), `_h`
-  -- (`LHS_A^{p+1} = RHS_A^{p+1}`) and M2 (`E ≫ RHS_A^{p+1} = S_R`,
-  -- `tateCup_assoc_shiftUp_step_mp_rhs`); rewrite both ends by the LEFT/RIGHT master
-  -- bracket equalities (`tateCup_shift_left_up_lhs_master`,
-  -- `tateCup_assoc_shiftUp_step_mp_rhs_master`) into `LHS'(shiftUp A) ≫ Θ`,
-  -- `RHS'(shiftUp A) ≫ Θ` with the SAME target iso `Θ`, then right-cancel `Θ`
-  -- (`cancel_iso_postcomp`) and re-add `inv E`.  All four helpers are now visible
-  -- here (this theorem was moved out of `TateAssocZero.lean` so it imports
-  -- `TateAssocShiftUpA`).  To avoid the divergent `whnf` in the concrete `.trans`
-  -- chain, the combine + Θ-cancellation is done in the fully abstract helper
-  -- `tateCup_assoc_shiftUp_combine`; only the instantiation below touches concrete
-  -- terms.
+  -- Assemble `S_L = S_R` from M1 (`tateCup_shift_left_up_lhs`), `_h` and M2
+  -- (`tateCup_assoc_shiftUp_step_mp_rhs`), rewritten by the LEFT/RIGHT master bracket
+  -- equalities into `LHS'(shiftUp A) ≫ Θ` / `RHS'(shiftUp A) ≫ Θ`; the combine and the
+  -- `Θ`-cancellation live in the abstract helper `tateCup_assoc_shiftUp_combine`.
   have hEq := (isTateCupAssoc_iff (k := k) (G := G) A B C (p + 1) q r).1 _h
   have hM1 := tateCup_shift_left_up_lhs p q r A B C
   rw [eqToHom_refl, Category.id_comp] at hM1

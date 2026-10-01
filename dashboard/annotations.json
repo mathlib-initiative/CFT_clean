@@ -6417,5 +6417,82 @@
   "note": "Carried over from port-source; load-bearing (port-cup-l08-2: removing it gives `maximum recursion depth`). A core `set_option … in`, so seamcheck counts the theorem as declared; the row is captured=false (DEFAULT-FAIL, the default re-check hits max recursion), so neither the gate nor the chunk asked for an annotation (found by the slab-5 ledger check). The only CFT constant in the raw trace, `Rep.ofMulActionDualIso` (verdict api-lemma), is not load-bearing: the whole module compiles with `set_option allowUnsafeReducibility true` + `attribute [local irreducible] Rep.ofMulActionDualIso` after its imports (port-slab-05-finalize, .lake/scratch/irr/NP.lean; the attribute bites, slab-4 negative control on the definition's own rfl lemma). Same pattern as CFT.Cup.DiagonalMixedRHS::maxRecDepth=8000::tensorRightDiff_single.",
   "task": "port-slab-05-finalize",
   "date": "2026-10-01"
+ },
+ "CFT.ProfiniteCohomology.CompleteStandardHomIsoGroupHomologyChainRepr::backward.isDefEq.respectTransparency=false::homologyπ_completeStandardHomComplexIsoGroupHomology": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set is Mathlib-only: `(homologyFunctor _ _ (-2)).obj` vs `.homology (-2)` and `tateCohomology M (-2)` vs `(tateComplex M).homology (-2)` (Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` are plain defs). The CFT isos involved are already tagged. Marker kept from port-source (BUMP A.1).",
+  "task": "port-profinitecohomology-l10-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::backward.isDefEq.respectTransparency.types=false::homologyMackeyCoinvariantsSide_δ_naturality_tail": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomologyIso",
+   "groupHomology.indIso",
+   "CategoryTheory.ShortComplex.map"
+  ],
+  "note": "The tiling of the three child δ-squares is ill-typed at `.implicit`: `groupHomology.δ hInd` lives on the Mathlib projection `(corLayerCoinvIndShortComplex T U K).X₃` (`ShortComplex.map`), `transportTailPrefix` on `corLayerShapiroCoeff`; a `rw` pasting was tried and fails (`simp made no progress`, target not type-correct at implicit). After tagging `corLayerShapiroCoeff`/`corLayerCoinv*ShortComplex` the measured needs are Mathlib-only (.lake/seams_cor4.json).",
+  "task": "port-profinitecohomology-l10-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::backward.isDefEq.respectTransparency.types=false::transportTailPrefix_coeff_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.ind",
+   "Representation.Coinvariants.map",
+   "Rep.quotientToCoinvariantsFunctor",
+   "Rep.indMap"
+  ],
+  "note": "The middle object is `(quotientToCoinvariantsFunctor k U).obj (ind …)` while `quotientToCoinvariantsIndCorLayerIso` is typed at `(ind …).quotientToCoinvariants U`; the `rw [Category.assoc]` motive is type-correct only at default transparency (port-source BUMP A.1). After tagging `indUnitCoeff` no CFT definition remains in the measured needs (seamcheck .lake/seams_cor4.json).",
+  "task": "port-profinitecohomology-l10-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::maxHeartbeats=800000::quotientToCoinvariantsIndCorLayerIso_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
+  ],
+  "note": "Element descent through the 8-fold `Iso.trans` base-change iso `quotientToCoinvariantsIndCorLayerIso`; the generator formulas (`quotientToCoinvariantsIndCorLayerIso_hom_mk`, `Rep.indMap_mk`) are applied with `erw` across the `(quotientToCoinvariantsFunctor U).obj` / `Coinvariants` motive gap, and the proof fails even at default transparency without the port-source bump (seamcheck DEFAULT-FAIL). All four CFT definitions already have verdicts `api-lemma` (dashboard/definitions/, tasks port-profinitecohomology-l08-2 and earlier) — cited, budget not re-spent.",
+  "task": "port-profinitecohomology-l10-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::maxHeartbeats=800000::transportTailPrefix_eq_functor_map": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology.functor",
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "`Functor.map_comp` collapse across `(quotientToCoinvariantsFunctor U).obj (ind …)` vs `quotientToCoinvariants (ind …) U`; after tagging `corLayerShapiroCoeff` (verdict tagged) the load-bearing set is Mathlib-only (.lake/seams_cor4.json). Heartbeat bump measured necessary (fails at 200000).",
+  "task": "port-profinitecohomology-l10-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::maxHeartbeats=800000::transportTailPrefix_δ_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.ind",
+   "Representation.Coinvariants.map",
+   "Rep.quotientToCoinvariantsFunctor",
+   "groupHomology.functor"
+  ],
+  "note": "`groupHomology_map_id_δ_naturality` assembly over the induced/coinvariants coefficient objects; after tagging `corLayerShapiroCoeff`, `corLayerCoinvShortComplex`, `corLayerCoinvIndShortComplex` (verdicts tagged) no CFT definition remains in the needs (.lake/seams_cor4.json). Heartbeat bump measured necessary (fails at 200000).",
+  "task": "port-profinitecohomology-l10-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionDelta::backward.isDefEq.respectTransparency=false::homologyMackeyInvariantsSide_δ_naturality_tail_residual": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+  ],
+  "note": "The relabel `.inv` δ-square `groupHomologyIsoOfCompatiblePair_inv_δ_naturality (corLayerEquiv K U) hRel hInt (tateLayerRelabelIso …)` is instantiated with the identity-on-vectors relabel isos; its compatibility arguments close by `rfl` only after `tateLayerRelabelIso` unfolds, and the codomains `Rep.quotientToInvariants _ U` vs `(quotientToInvariantsFunctor U).obj _` agree only at default transparency. Same mechanism and same definition as the landed DeflationHomologyRelabel seams: verdict `difficult` in dashboard/definitions/CFT.ProfiniteCohomology.tateLayerRelabelIso.json (cited, budget not re-spent). The compatible-pair wrappers it used to need (`groupHomologyIsoOfCompatiblePair`, `chainsIsoOfCompatiblePair`, `chainsMapOfCompatiblePair`) were tagged in this task and left the load-bearing set.",
+  "task": "port-profinitecohomology-l10-1",
+  "date": "2026-10-03"
  }
 }

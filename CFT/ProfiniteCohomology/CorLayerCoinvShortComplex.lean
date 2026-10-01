@@ -115,6 +115,9 @@ Objects `corLayerCoinvCoeff T.Xᵢ V L`; the functorial image of `T` under
 `corLayerCoeffHomologyTransport` (= codomain of the Shapiro `groupHomology.indIso`). -/
 -- blueprint.tex profinite-cohom:functor-limit (b)
 -- (coinvariants transport-tail intermediate short complex, `L`-level)
+-- Transparent wrapper (`T.map` of a known functor composite): `implicit_reducible`, so
+-- proofs about it typecheck at `.implicit` transparency (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def corLayerCoinvShortComplex : ShortComplex (Rep k (corLayerSubgroup L V)) :=
   T.map (Rep.resFunctor L.subtype ⋙
     Rep.quotientToCoinvariantsFunctor (k := k) (V.subgroupOf L) ⋙
@@ -127,6 +130,10 @@ This is the codomain of `transportTailPrefix` (= domain of the Shapiro
 `groupHomology.indIso`). -/
 -- blueprint.tex profinite-cohom:functor-limit (b)
 -- (coinvariants transport-tail intermediate short complex, `G ⧸ V`-level)
+-- Transparent wrapper (`ShortComplex.map` of `corLayerCoinvShortComplex` along
+-- `Rep.indFunctor`): `implicit_reducible`, so proofs about it typecheck at `.implicit`
+-- transparency (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def corLayerCoinvIndShortComplex : ShortComplex (Rep k (G ⧸ V)) :=
   (corLayerCoinvShortComplex T V L).map (Rep.indFunctor k (corLayerSubgroup L V).subtype)
 

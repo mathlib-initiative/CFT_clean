@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l16-1
 title: "Port 2 Cup module(s), import level 16, slab 9: TateAssocShiftUpA, TateDualShiftBridge"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l15-1]
 summary: "Port 2 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,43 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 16).
+
+  Session 1 (2026-10-01): both modules ported, green, GATE PASS (`bash scripts/port-gate.sh`).
+  - TateAssocShiftUpA: qualified `CFT.Foundations.tateCohomology{,Functor}` / `CFT.Foundations.tateδ`
+    → `tateCohomology{,Functor}` / `TateCohomology.δ` (existing map rows). File-level
+    `attribute [local instance] Fintype.ofFinite` → named `local instance
+    fintypeOfFiniteTateAssocShiftUpA`. All three section-wide `attribute [local reducible] shiftUp
+    shiftUpShortComplex` toggles and all 7 `maxHeartbeats` removed (module builds in ~6 s at
+    default budgets). Four statement-embedded `eqToHom (by rw [...])` casts needed `; rfl` to cross
+    `(shiftUpShortComplex X).X₁ = X` once the toggle was gone (sibling idiom of TateAssocShiftRight;
+    sigdiff cuts signatures at the first `by`, so no statement change). Added the module docstring.
+    `tateCup_shift_left_up_lhs_master` is an inferred-type `def` of a Prop (source design, written
+    statement measured at 4.6M hb); kept verbatim with `set_option linter.defProp false in` on it alone.
+    Seam on `CFT.Foundations.shiftUpMap` (tailR_mapfold's `show … from rfl`) removed by going
+    through `cokernelπ_shiftUpMap`; verdict `dashboard/definitions/CFT.Foundations.shiftUpMap.json`
+    (api-lemma). Remaining seamcheck fails: tailL/tailR (Eq.mpr/eqToHom, convention) and two
+    uncaptured DEFAULT-FAIL theorems (`tateCup_shift_mid_up_lhs`, `tateCup_shift_left_up_lhs`:
+    replay times out at 400k hb, `needs` unminimised; not counted by the gate).
+  - TateDualShiftBridge: TechDebt.md §C16 port-time edits applied (coefficient
+    `(Foundations.QZMod (G := G))` inserted into `shiftUpIter_ihom_iso`, `…_one_cokernel_comm`,
+    `shiftDownIter_ihom_iso`, `shiftDownBaseIhomIso`; `ihomIndIso_eq_ihomIndLeftIso` dropped from the
+    `rw`). Optional §C16 golf taken: `ihomIndLeftIso_hom_normHom` is now
+    `((Iso.inv_comp_eq _).mp (ihomIndLeftIso_shiftUpHom_compat A B)).symm` (3 erw + 1 change gone),
+    `dualShiftBridgeIso.comm₁₂` is `(ihomIndLeftIso_normHom_compat A QZMod).symm`, private
+    `pre_app_hom_apply` proved by `Foundations.pre_app_hom_apply_eq_comp`; all three
+    `respectTransparency.types false` markers removed. One map row added
+    (`Foundations.shiftDownIter_ihom_iso A 1` → `… A (Foundations.QZMod (G := G)) 1`, TechDebt §C16)
+    for the statement of `dualShiftBridgeIsoUp_hom_τ₁`. Remaining fail: `ihomIndLeftIso_hom_normHom`
+    needs only `CategoryTheory.ihom` (upstream, not budgeted).
+
+  Lessons:
+  - Next time a Foundations definition was generalised (extra explicit argument, TechDebt Part III
+    §C16-style), look for the campaign's "port-time edits" list first — §C16 lists the exact sites
+    and golfs for unported consumers; the statement site needs a whole-application map key
+    (`Foundations.f A 1` → `Foundations.f A V 1`), since a name-for-name row cannot insert an argument.
+  - Next time a module carries `attribute [local reducible] shiftUp shiftUpShortComplex` + `maxHeartbeats`,
+    strip them all at once and rebuild: with the upstream `implicit_reducible` tags the only breakage
+    was statement-embedded `eqToHom (by rw [deg])` casts, fixed by `; rfl` (measured: build 7 s).
+  - Watch for `linter.defProp` on inferred-type `def`s of Props: `theorem` needs a written type, which
+    changes the sigdiff signature; a declaration-scoped `set_option linter.defProp false in` keeps
+    the statement verbatim.

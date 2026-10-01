@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.shiftUpMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Repointed the one consumer (`tateCup_assoc_shiftUp_step_mp_rhs_master_tailR_mapfold` in CFT/Cup/TateAssocShiftUpA.lean): the source's `show shiftUpMap (α_ A B C).inv = (shiftUpMapIso (α_ A B C)).inv from rfl` became `have hinv := (cancel_epi (cokernel.π (shiftUpHom _))).1 (by rw [cokernelπ_shiftUpMap]; simp [shiftUpMapIso])`, i.e. through the existing projection API lemma `cokernelπ_shiftUpMap` instead of unfolding `shiftUpMap`.",
+   "outcome": "WORKS: the theorem is no longer a seam on `shiftUpMap`.",
+   "evidence": "`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.TateDualShiftBridge CFT.Cup.TateAssocShiftUpA`: before, `tailR_mapfold` FAIL hidden with needs [cokernel.mapIso, CFT.Foundations.shiftUpMap]; after, it passes (hidden_needs_ours 1 -> 0 captured; the remaining entry is the uncaptured DEFAULT-FAIL `tateCup_shift_mid_up_lhs`). `bash scripts/port-gate.sh`: GATE PASS."
+  }
+ ],
+ "reason": "`shiftUpMap f` is `cokernel.map` of known maps with a non-trivial naturality proof; it already has the characterising API lemma `cokernelπ_shiftUpMap` (and `shiftUpMap_id`/`shiftUpMap_comp` in DimensionShiftFunctor), so consumers should use that rather than unfold. Not tagged: no consumer needs the unfolding once the API is used, and tagging DimensionShift would rebuild most of the tree for nothing.",
+ "task": "port-cup-l16-1",
+ "date": "2026-10-01"
+}

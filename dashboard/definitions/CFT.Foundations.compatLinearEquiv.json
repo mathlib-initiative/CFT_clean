@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.compatLinearEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition (CFT/Foundations/HomologyGroupIso.lean), twin of the tagged `compatLinearEquivCohom`",
+   "outcome": "works; full build green; `chainsMapOfCompatiblePair_f_isIso` (inherited hidden seam of HomologyGroupIso) no longer needs a CFT definition",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams4.json CFT.Foundations.HomologyGroupIso"
+  }
+ ],
+ "reason": "Transparent wrapper: `LinearEquiv.ofLinearMap φ.inv.hom.toLinearMap φ.hom.hom.toLinearMap` with two Prop side goals.",
+ "task": "port-profinitecohomology-l10-1",
+ "date": "2026-10-03"
+}

@@ -251,6 +251,10 @@ large induced representation and timing out beyond 800000 heartbeats.  Unfold wi
 `corLayerShapiroCoeff_def` (or `simp only [corLayerShapiroCoeff]`) exactly where
 the raw `Rep.ind` structure is genuinely needed. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (sealed Shapiro induced coefficient core)
+-- Transparent wrapper (`Rep.ind` of a known coefficient): `implicit_reducible`, so `.implicit`
+-- proofs see through it; the naming seal above is about default-transparency `whnf`, which the
+-- tag does not change (rebuild timings unchanged, PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def corLayerShapiroCoeff : Rep k (G ⧸ U) :=
   Rep.ind (corLayerSubgroup K U).subtype (corLayerCoinvCoeff A U K)
 

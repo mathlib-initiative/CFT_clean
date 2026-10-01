@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousCorLayer",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumer `continuousCorLayer_apply` unfolds the definition by its equation lemma (`rw [continuousCorLayer, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, …]`) instead of a goal-changing `show`",
+   "outcome": "works; the theorem is seam-free at .implicit (the `show` also tripped the style linter)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams2.json CFT.ProfiniteCohomology.FiniteLayerCorSquare: continuousCorLayer_apply no longer FAILs"
+  }
+ ],
+ "reason": "`continuousCorLayer` is a three-factor conjugation `iso_t.hom ≫ absCorLayer ≫ iso_s.inv`; its equation lemma is the API consumers use (the only consumers are in its own module). Not tagged: the equation-lemma rewrite already removes the seam.",
+ "task": "port-profinitecohomology-l10-1",
+ "date": "2026-10-03"
+}

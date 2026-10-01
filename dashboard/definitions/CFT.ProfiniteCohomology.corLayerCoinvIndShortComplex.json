@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerCoinvIndShortComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition (CFT/ProfiniteCohomology/CorLayerCoinvShortComplex.lean)",
+   "outcome": "works; full build green; dependents (CorLayerCoeffTransportDelta, HomologyMackeySides) rebuild without change",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 3000 --out .lake/seams_cor3.json CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta"
+  }
+ ],
+ "reason": "Transparent wrapper: `(corLayerCoinvShortComplex T V L).map (Rep.indFunctor k _)` — `ShortComplex.map` of a tagged wrapper along a Mathlib functor.",
+ "task": "port-profinitecohomology-l10-1",
+ "date": "2026-10-03"
+}

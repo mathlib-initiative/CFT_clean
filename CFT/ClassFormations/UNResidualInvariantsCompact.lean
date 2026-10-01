@@ -75,12 +75,17 @@ this conversion `residualRep`, `residualNormTransitionMap`,
 the `FlexibleFamily` ones, which lets us reuse the entire compact-Hausdorff layer
 API of `DegreeZeroFlexibilityResidualCompact.lean`. -/
 -- blueprint.tex cf:flexibility (`UNFlexibleFamily` is a `FlexibleFamily`)
-@[implicit_reducible]
 def toFlexibleFamily : FlexibleFamily A where
   sub := F.sub
   invt := F.invt
   layerUniversalNorms_le := F.univNorm_le
   transition_le := F.transition_le
+
+-- Transparent wrapper (`PORT_STANDARD.md` §3): a field-for-field structure literal repackaging
+-- `F`'s four fields as a `FlexibleFamily`. Tagging it lets `F.toFlexibleFamily.sub V` unfold to
+-- `F.sub V` at `.implicit`, removing the seam in the two `hcl`-threading theorems below; see
+-- `dashboard/definitions/CFT.ClassFormations.UNFlexibleFamily.toFlexibleFamily.json`.
+attribute [implicit_reducible] toFlexibleFamily
 
 @[simp]
 theorem toFlexibleFamily_sub (U : OpenNormalSubgroup G) :

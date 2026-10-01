@@ -83,3 +83,20 @@ notes: |
   contShiftUpFiniteLayerMatchIso; extracted as `contShiftUpFiniteLayerMatchIso_hom_comp_δ`, main proof now < 40 lines.
   Warnings fixed: haveI -> have (Prop goals), `show` -> `change`, long lines, `omit [...] in` cascades (section
   instances unused once quotQuotMap's topological context is gone; the theorems only get more general).
+
+  Session 2 (2026-10-05): HomologyMackeyCoinvariantsBridge seams closed.
+  Tagged `@[implicit_reducible]` in HomologyIndIsoCoinf: `indIsoShapiroSealed`, `indIsoKSealed` (iso relabels whose
+  body is exactly `groupHomology.indIso …`, companion `_eq` lemmas are `rfl`; verdict files written). This removed
+  them from the load-bearing set of `coinflation_slide_compat_sealed`; the remaining `corLayerIndCoeff` already has
+  verdict api-lemma (task l08-2, deliberate seal) — cited, theorem declared (`respectTransparency false in`) and
+  annotated. Annotations added for all three Bridge seams (slide: upstream, Mathlib-only needs; slide_compat and
+  `homologyMackeyCoinvariantsSide_eq_homologyRes_deflation`: construction, corLayerIndCoeff).
+  seamcheck on Bridge: checked 5, FAIL 3, hidden 0, declared 3. Full `lake build` green (4323 jobs).
+  Lessons:
+  - next time, run `seamcheck.py` on a heavy module (HomologyMackeyCoinvariantsBridge: ~20 min wall with
+    `--cache none`) under `nohup … &` and poll; a foreground call hits the 600 s tool cap and the result is lost.
+  - next time, when a hidden seam's `needs` mixes iso-relabel wrappers with a deliberate seal (`corLayerIndCoeff`),
+    tag the relabels anyway (they vanish from `needs`) and declare against the seal's existing verdict — do not
+    re-spend the seal's budget.
+  - next time, check `dashboard/annotations.json` for the module's keys before reporting: inherited port-source
+    `respectTransparency false` markers need an annotation entry too, not only newly added ones.

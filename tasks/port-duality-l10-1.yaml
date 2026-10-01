@@ -70,7 +70,7 @@ notes: |
   - Remaining hidden failures in the two modules are Mathlib-only (`shortComplexFunctor`,
     `mapQ`/`liftQ`, `cochainsIso₀`): convention/upstream, nothing to do.
   - `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in` on all four theorems (unused section
-    vars; sigdiff does not see omits — TechDebt.md §2232 disclosure).
+    vars; sigdiff does not see omits — TechDebt.md §F30 disclosure rule).
   Lessons:
   - Next time, before declaring a seam on a `match`-defined CFT def, add the per-branch rfl lemma
     (`_zero`, `_neg_succ`) and `rw` with it; for an `Int.negSucc n` index, generalise to

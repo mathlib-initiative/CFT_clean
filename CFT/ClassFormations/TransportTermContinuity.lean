@@ -142,6 +142,30 @@ degree-`j` term of `tateComplex M`. `wholeTermTopology hlc U` is (defeq) this at
           ((Fin m → (G ⧸ U.toSubgroup)) →₀ M.V) ≃+ ((Fin m → (G ⧸ U.toSubgroup)) → M.V))
         (@Pi.topologicalSpace (Fin m → (G ⧸ U.toSubgroup)) (fun _ => M.V) (fun _ => τ))
 
+/-- `Finsupp.mapRange` of a continuous linear coefficient map is continuous for the
+product topologies transported along `Finsupp.addEquivFunOnFinite` (the negative-degree
+term topologies of `tateTermTopo`). -/
+theorem mapRange_linearMap_continuous_induced {ι M N : Type*} [Finite ι]
+    [AddCommGroup M] [Module k M] [AddCommGroup N] [Module k N]
+    (τM : TopologicalSpace M) (τN : TopologicalSpace N) (L : M →ₗ[k] N)
+    (hL : @Continuous _ _ τM τN L) :
+    @Continuous _ _
+      (TopologicalSpace.induced (Finsupp.addEquivFunOnFinite : (ι →₀ M) ≃+ (ι → M))
+        (@Pi.topologicalSpace ι _ fun _ => τM))
+      (TopologicalSpace.induced (Finsupp.addEquivFunOnFinite : (ι →₀ N) ≃+ (ι → N))
+        (@Pi.topologicalSpace ι _ fun _ => τN))
+      (Finsupp.mapRange.linearMap L) := by
+  let tM : TopologicalSpace M := τM
+  let tN : TopologicalSpace N := τN
+  let tF : TopologicalSpace (ι →₀ M) :=
+    TopologicalSpace.induced (Finsupp.addEquivFunOnFinite : (ι →₀ M) ≃+ (ι → M))
+      Pi.topologicalSpace
+  refine continuous_induced_rng.mpr (continuous_pi fun t => ?_)
+  have he : Continuous (Finsupp.addEquivFunOnFinite : (ι →₀ M) ≃+ (ι → M)) :=
+    continuous_induced_dom
+  refine (hL.comp ((continuous_apply t).comp he)).congr fun x => ?_
+  exact (Finsupp.mapRange_apply (hf := L.map_zero)).symm
+
 /-- **Coefficient-wise term-map continuity engine.** If a coefficient morphism
 `ψ : M ⟶ N` of `(G ⧸ U)`-representations is continuous on underlying modules for
 factor topologies `τM`, `τN` (topological additive groups), then for every `i`
@@ -174,40 +198,8 @@ theorem tateTermTopo_continuous_map {M N : Rep k (G ⧸ U.toSubgroup)} (ψ : M �
           = Finsupp.mapRange.linearMap ψ.hom.toLinearMap := by
         simp only [CochainComplex.ConnectData.map_f]
         exact groupHomology.chainsMap_id_f_hom_eq_mapRange m ψ
-      set L := ψ.hom.toLinearMap with hL
       rw [hmap]
-      set eM : ((Fin m → (G ⧸ U.toSubgroup)) →₀ M.V) ≃+
-          ((Fin m → (G ⧸ U.toSubgroup)) → M.V) := Finsupp.addEquivFunOnFinite with hEM
-      set eN : ((Fin m → (G ⧸ U.toSubgroup)) →₀ N.V) ≃+
-          ((Fin m → (G ⧸ U.toSubgroup)) → N.V) := Finsupp.addEquivFunOnFinite with hEN
-      let tDom : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ M.V) :=
-        tateTermTopo U M τM (Int.negSucc m)
-      let tCod : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ N.V) :=
-        tateTermTopo U N τN (Int.negSucc m)
-      let tDomX : TopologicalSpace ((tateComplex M).X (Int.negSucc m)) :=
-        tateTermTopo U M τM (Int.negSucc m)
-      let tCodX : TopologicalSpace ((tateComplex N).X (Int.negSucc m)) :=
-        tateTermTopo U N τN (Int.negSucc m)
-      have hDomEq : tateTermTopo U M τM (Int.negSucc m)
-          = TopologicalSpace.induced eM (@Pi.topologicalSpace _ _ (fun _ => τM)) := rfl
-      have hCodEq : tateTermTopo U N τN (Int.negSucc m)
-          = TopologicalSpace.induced eN (@Pi.topologicalSpace _ _ (fun _ => τN)) := rfl
-      rw [hCodEq]
-      refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-      have hDomEval : @Continuous ((Fin m → (G ⧸ U.toSubgroup)) →₀ M.V) _
-          (tateTermTopo U M τM (Int.negSucc m)) τM
-          (fun x : (Fin m → (G ⧸ U.toSubgroup)) →₀ M.V => x t) := by
-        have he : @Continuous ((Fin m → (G ⧸ U.toSubgroup)) →₀ M.V) _
-            (tateTermTopo U M τM (Int.negSucc m))
-            (@Pi.topologicalSpace _ _ (fun _ => τM)) (⇑eM) := by
-          rw [hDomEq]; exact continuous_induced_dom
-        exact (continuous_apply t).comp he
-      have hcoord : (fun x : (Fin m → (G ⧸ U.toSubgroup)) →₀ M.V =>
-            (eN (Finsupp.mapRange.linearMap L x)) t) = fun x => L (x t) := by
-        funext x
-        change (Finsupp.mapRange.linearMap L x) t = _
-        rw [Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_apply]
-      exact (hψ.comp hDomEval).congr (fun x => (congrFun hcoord x).symm)
+      exact mapRange_linearMap_continuous_induced τM τN ψ.hom.toLinearMap hψ
 
 /-- **Middle Pi/`Finsupp` term topology** on the terms of
 `tateComplex (Rep.res e.toMonoidHom B)` (the codomain of `relabelTate e B` and
@@ -226,6 +218,28 @@ domain of `tateComplex.map φ.hom`), with coefficient factor
         (quotOfQuot V.toSubgroup U.toSubgroup)))
     (interCoeffTopology A V U hlc) j
 
+include hVU in
+omit [CompactSpace G] [Finite (G ⧸ U.toSubgroup)] in
+/-- The preimage `π⁻¹(U/V)` of the layer subgroup `U/V ⊆ G/V` is `U` (for `V ≤ U`;
+`comap_quotOfQuot`). -/
+theorem preimSub_quotOfQuotOpen : preimSub V (quotOfQuotOpen V U) = U.toOpenSubgroup := by
+  ext x
+  rw [mem_preimSub]
+  change (QuotientGroup.mk' V.toSubgroup) x ∈ quotOfQuot V.toSubgroup U.toSubgroup ↔
+      x ∈ U.toOpenSubgroup
+  rw [← Subgroup.mem_comap, comap_quotOfQuot V.toSubgroup U.toSubgroup hVU]
+  rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] in
+/-- Identity-on-vectors transport of a level-compact layer across an equality of open
+subgroups is continuous. -/
+theorem layerTopology_continuous_of_eq (hlc : IsLevelCompact A) (P Q : OpenSubgroup G)
+    (hPQ : P = Q) :
+    @Continuous _ _ (hlc.topology P) (hlc.topology Q)
+      (fun a : invSub A P => (⟨(a : A), hPQ ▸ a.2⟩ : invSub A Q)) := by
+  subst hPQ
+  exact @continuous_id _ (hlc.topology P)
+
 omit [CompactSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **Coefficient-layer continuity, forward direction.** The underlying linear map
 of `φ.hom = (infTransCoeffIso A V U hVU).hom` — `infTransCoeffLinearEquiv`, the
@@ -238,23 +252,10 @@ the identity-on-vectors map is a homeomorphism of the coefficient layers. -/
 theorem transportCoeff_continuous_hom (hlc : IsLevelCompact A) :
     @Continuous _ _ (interCoeffTopology A V U hlc) (wholeCoeffTopology hlc U)
       ⇑(transportCoeffIso A V U hVU).hom.hom := by
-  classical
   -- `W = U/V` and its preimage `P = π⁻¹(U/V)`, which equals `U` since `V ≤ U`.
   set W := quotOfQuotOpen V U with hW
-  -- `π⁻¹(U/V) = U` (ChangeCompat `comap_quotOfQuot`, needs `V ≤ U`).
-  have hPU : preimSub V W = U.toOpenSubgroup := by
-    ext x
-    rw [mem_preimSub]
-    change (QuotientGroup.mk' V.toSubgroup) x ∈ quotOfQuot V.toSubgroup U.toSubgroup ↔
-        x ∈ U.toOpenSubgroup
-    rw [← Subgroup.mem_comap, comap_quotOfQuot V.toSubgroup U.toSubgroup hVU]
-    rfl
-  -- Identity-on-vectors transport of the `hlc` layer across a subgroup equality.
-  have key : ∀ (P Q : OpenSubgroup G) (hPQ : P = Q),
-      @Continuous _ _ (hlc.topology P) (hlc.topology Q)
-        (fun a : invSub A P => (⟨(a : A), hPQ ▸ a.2⟩ : invSub A Q)) := by
-    rintro P Q rfl
-    exact @continuous_id _ (hlc.topology P)
+  have hPU : preimSub V W = U.toOpenSubgroup := preimSub_quotOfQuotOpen V U hVU
+  have key := layerTopology_continuous_of_eq A hlc
   -- Register the layer topologies as instances so ordinary continuity lemmas apply.
   let τP : TopologicalSpace (invSub A (preimSub V W)) := hlc.topology (preimSub V W)
   let τU : TopologicalSpace (invSub A U.toOpenSubgroup) := hlc.topology U.toOpenSubgroup
@@ -287,20 +288,9 @@ again the identity on underlying vectors of `A`) is continuous from
 theorem transportCoeff_continuous_inv (hlc : IsLevelCompact A) :
     @Continuous _ _ (wholeCoeffTopology hlc U) (interCoeffTopology A V U hlc)
       ⇑(transportCoeffIso A V U hVU).inv.hom := by
-  classical
   set W := quotOfQuotOpen V U with hW
-  have hPU : preimSub V W = U.toOpenSubgroup := by
-    ext x
-    rw [mem_preimSub]
-    change (QuotientGroup.mk' V.toSubgroup) x ∈ quotOfQuot V.toSubgroup U.toSubgroup ↔
-        x ∈ U.toOpenSubgroup
-    rw [← Subgroup.mem_comap, comap_quotOfQuot V.toSubgroup U.toSubgroup hVU]
-    rfl
-  have key : ∀ (P Q : OpenSubgroup G) (hPQ : P = Q),
-      @Continuous _ _ (hlc.topology P) (hlc.topology Q)
-        (fun a : invSub A P => (⟨(a : A), hPQ ▸ a.2⟩ : invSub A Q)) := by
-    rintro P Q rfl
-    exact @continuous_id _ (hlc.topology P)
+  have hPU : preimSub V W = U.toOpenSubgroup := preimSub_quotOfQuotOpen V U hVU
+  have key := layerTopology_continuous_of_eq A hlc
   let τP : TopologicalSpace (invSub A (preimSub V W)) := hlc.topology (preimSub V W)
   let τU : TopologicalSpace (invSub A U.toOpenSubgroup) := hlc.topology U.toOpenSubgroup
   let τI : TopologicalSpace (invSub (A.quotientToInvariants V.toSubgroup) (quotOfQuotOpen V U)) :=

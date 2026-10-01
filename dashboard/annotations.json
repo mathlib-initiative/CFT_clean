@@ -5036,6 +5036,16 @@
   "note": "After tagging `CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne` @[implicit_reducible] (dashboard/definitions/), the load-bearing set is Mathlib-only (seamcheck .lake/seams3.json: homologyIsoSc'/natIsoSc'/shortComplexFunctor' index bookkeeping of `sc (-1)` vs `sc' (-2) (-1) 0`, moduleCatLeftHomologyData, quotEquivOfEq, Tate functors). Removing the marker breaks the `ModuleCat.comp_apply` rewrite in `hchain` (`Did not find (ConcreteCategory.hom ?g) ((ConcreteCategory.hom ?f) ?x)`, line 145), task port-duality-l06-1.",
   "task": "port-duality-l06-1"
  },
+ "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency.types=false::cyclesCup": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda"
+  ],
+  "note": "Marker on a `def` (the `liftCycles` construction `cyclesCup`), so seamcheck does not measure it; found unannotated by the slab-5 ledger check (Part II §20, def-level blind spot). Load-bearing (port-slab-05-finalize, 2026-10-01: a copy without it, `lake env lean .lake/scratch/irr/CD_nomarker.lean`, fails at line 413 `rw [cochainCup_leibniz, …]`: `Did not find an occurrence of the pattern (completeStandardComplex ?_ ?_).d (?p + ?q + 1) (?p + ?q) ≫ cochainCup …` — the cocycle arguments are typed in the carrier `↑((homCochainComplex A).X p)` of Mathlib's `ChainComplex.linearYonedaObj`, not `X.X p ⟶ A`; `homCochainComplex` is an `abbrev` over the tagged `completeStandardResolution`). Same residual as the annotated sibling `invariantsToHomCochainCyclesH0_i`, hence `upstream`; `needs` are read off the error, not minimised. Separately, the body's `change` to `X.d … ≫ cochainCup …` unfolds our `cochainCupMap`/`cochainCupBilin` at default (with the marker kept and `cochainCupBilin`, `cochainCup`, `completeStandardComplex` made `local irreducible`, the `change` fails: `.lake/scratch/irr/CD_irr.lean`); a `change` is not a declared seam and def bodies are not measured, so it is listed for the reviewer (slab-05 report §6) — the route out is `cochainCupMap_tmul` (verdict api-lemma, dashboard/definitions/CFT.Cup.cochainCupMap.json) in place of the `change`.",
+  "task": "port-slab-05-finalize",
+  "date": "2026-10-01"
+ },
  "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency.types=false::iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero": {
   "cause": "upstream",
   "needs": [

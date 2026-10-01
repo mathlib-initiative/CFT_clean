@@ -1274,6 +1274,863 @@ end FlexibleFamily
 end FlexibleTransition
 
 /-!
+### Multi-ambient generalization of the compatible restricted SES machinery
+
+The single-ambient `CompatibleRestrictedSES` (next section) forces all three SES positions
+to be invariant submodules of *one* fixed layer `Rep.quotientToInvariants A ·`.  Some compatible
+sequences the flexible-family development needs are morphisms of SES whose three
+terms are subrepresentations of **three different** ambient reps — most notably
+the faithful `\UN`-surjectivity SES
+`0 → A'(U) → \UN_U(A) → \UN_U(A'') → 0` (`unSurjColumn_shortExact`), whose
+quotient term `\UN_U(A'')` lives over `A''` while its sub and middle terms live
+over `A`.
+
+`CompatibleRestrictedSES'` records, per position `m ∈ {1,2,3}`, its own ambient
+rep `Aₘ : Rep k G` with invariant submodules `SVₘ ⊆ Rep.quotientToInvariants Aₘ V`,
+`SUₘ ⊆ Rep.quotientToInvariants Aₘ U`, the per-position norm-transition compatibility
+`(SVₘ).map (layerNormTransition (A := Aₘ) h) ≤ SUₘ` (unchanged, over `Aₘ`), the
+two SESs of `Rep.subrepresentation`s over `G/V` and `G/U` (whose objects may now
+cross ambient reps — they are objects of one category `Rep k (G/·)` regardless),
+and the two naturality squares `natf`/`natg` for `restrictedNormTransition`
+across positions.  The single-ambient structure is the special case
+`A₁ = A₂ = A₃`: this section comes first, and the single-ambient laws of the
+next section are its specialisations along `CompatibleRestrictedSES.toPrime`
+(one proof of each law instead of two near-verbatim copies).
+
+The generalized law `restrictedTateδ_comp_deflationTransition'`
+(δ commutes with the position-1 and position-3 `restrictedDeflationTransition`
+legs over their own ambient reps) specialises to the single-ambient
+`restrictedTateδ_comp_deflationTransition`.
+-/
+section RestrictedTateδSquareMulti
+
+open CategoryTheory Representation
+
+variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
+  [IsTopologicalGroup G] [CompactSpace G] {A₁ A₂ A₃ : Rep k G}
+
+/-- **A compatible short exact sequence of restricted layers, with per-position
+ambient reps** (`\label{cf:flexibility}` / `profinite-cohom:deflation` (i)).
+Generalizes `CompatibleRestrictedSES`: position `m ∈ {1,2,3}` carries its own
+ambient rep `Aₘ` (all supplied as the implicit `{A₁ A₂ A₃ : Rep k G}` of the
+surrounding section), with an invariant submodule `SVₘ ⊆ Rep.quotientToInvariants Aₘ V` and
+`SUₘ ⊆ Rep.quotientToInvariants Aₘ U`, the per-position norm-transition compatibility
+`(SVₘ).map (layerNormTransition (A := Aₘ) h) ≤ SUₘ`, the two short exact
+sequences of `Rep.subrepresentation`s over `G/V` and `G/U` (objects may cross
+ambient reps), and the two naturality squares `natf`/`natg` for
+`restrictedNormTransition` between positions.  The single-ambient
+`CompatibleRestrictedSES` is the case `A₁ = A₂ = A₃`. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+--   (compatible SES of restricted layers, per-position ambient reps A₁,A₂,A₃)
+structure CompatibleRestrictedSES' {V U : OpenNormalSubgroup G} (h : V ≤ U)
+    [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] where
+  /-- The invariant submodule of `A₁^V` at position 1. -/
+  SV₁ : Submodule k (Rep.quotientToInvariants A₁ V.toSubgroup)
+  /-- The invariant submodule of `A₂^V` at position 2. -/
+  SV₂ : Submodule k (Rep.quotientToInvariants A₂ V.toSubgroup)
+  /-- The invariant submodule of `A₃^V` at position 3. -/
+  SV₃ : Submodule k (Rep.quotientToInvariants A₃ V.toSubgroup)
+  /-- The invariant submodule of `A₁^U` at position 1. -/
+  SU₁ : Submodule k (Rep.quotientToInvariants A₁ U.toSubgroup)
+  /-- The invariant submodule of `A₂^U` at position 2. -/
+  SU₂ : Submodule k (Rep.quotientToInvariants A₂ U.toSubgroup)
+  /-- The invariant submodule of `A₃^U` at position 3. -/
+  SU₃ : Submodule k (Rep.quotientToInvariants A₃ U.toSubgroup)
+  hV₁ : ∀ g, SV₁ ≤ SV₁.comap ((Rep.quotientToInvariants A₁ V.toSubgroup).ρ g)
+  hV₂ : ∀ g, SV₂ ≤ SV₂.comap ((Rep.quotientToInvariants A₂ V.toSubgroup).ρ g)
+  hV₃ : ∀ g, SV₃ ≤ SV₃.comap ((Rep.quotientToInvariants A₃ V.toSubgroup).ρ g)
+  hU₁ : ∀ g, SU₁ ≤ SU₁.comap ((Rep.quotientToInvariants A₁ U.toSubgroup).ρ g)
+  hU₂ : ∀ g, SU₂ ≤ SU₂.comap ((Rep.quotientToInvariants A₂ U.toSubgroup).ρ g)
+  hU₃ : ∀ g, SU₃ ≤ SU₃.comap ((Rep.quotientToInvariants A₃ U.toSubgroup).ρ g)
+  hcompat₁ : SV₁.map (layerNormTransition (A := A₁) h) ≤ SU₁
+  hcompat₂ : SV₂.map (layerNormTransition (A := A₂) h) ≤ SU₂
+  hcompat₃ : SV₃.map (layerNormTransition (A := A₃) h) ≤ SU₃
+  /-- The `G/V`-layer SES maps between the restricted subrepresentations (which
+  may cross ambient reps `A₁ → A₂ → A₃`). -/
+  fV : Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup) SV₁ hV₁ ⟶
+    Rep.subrepresentation (Rep.quotientToInvariants A₂ V.toSubgroup) SV₂ hV₂
+  gV : Rep.subrepresentation (Rep.quotientToInvariants A₂ V.toSubgroup) SV₂ hV₂ ⟶
+    Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) SV₃ hV₃
+  zeroV : fV ≫ gV = 0
+  shortExactV : (ShortComplex.mk fV gV zeroV).ShortExact
+  -- NOTE (Option A, task `class-formations-un-residual-source-layer-cohtrivial-reformulate-1`).
+  -- The former `shortExactVQ` field (short-exactness of the source SES after
+  -- `Q`-invariants) has been REMOVED from this structure.  It is NOT derivable
+  -- from `shortExactV` — right-exactness of `(gV)^Q` is an `H¹(Q, subrep_V₁)`-type
+  -- obstruction that FAILS in general (concrete counterexample:
+  -- `k = ℤ`, `G = ℤ/2`, `V = ⊥`, giving `H¹(ℤ/2, ℤ_sign) = ℤ/2 ≠ 0`; see the
+  -- reformulate task).  It holds only under a genuine `Q`-cohomological-triviality
+  -- hypothesis on the source layers (in `dual:abstract` supplied by divisibility ⇒
+  -- `ℤ`-injectivity of the universal norms, blueprint `\label{cf:tate-les-lc-surj}`).
+  -- To avoid burdening the many `≤ -1` δ-naturality consumers of
+  -- `CompatibleRestrictedSES'` — which do NOT use the `Q`-invariants
+  -- short-exactness — the datum is now passed as an EXPLICIT argument
+  -- (`CompatibleRestrictedSES'.QShortExact D`) only to the degree-0 `Q`-seam
+  -- machinery (`restrictedNormSnakeHomQ''` etc.), supplied at the site where the
+  -- coh-triviality hypothesis is in force (`unSurjColumn_shortExactQ`).
+  /-- The `G/U`-layer SES maps between the restricted subrepresentations. -/
+  fU : Rep.subrepresentation (Rep.quotientToInvariants A₁ U.toSubgroup) SU₁ hU₁ ⟶
+    Rep.subrepresentation (Rep.quotientToInvariants A₂ U.toSubgroup) SU₂ hU₂
+  gU : Rep.subrepresentation (Rep.quotientToInvariants A₂ U.toSubgroup) SU₂ hU₂ ⟶
+    Rep.subrepresentation (Rep.quotientToInvariants A₃ U.toSubgroup) SU₃ hU₃
+  zeroU : fU ≫ gU = 0
+  shortExactU : (ShortComplex.mk fU gU zeroU).ShortExact
+  /-- Naturality of `fV`/`fU` w.r.t. the restricted norm transitions on positions
+  1 and 2 (each over its own ambient rep): the morphism of SES commutes with the
+  vertical deflation legs. -/
+  natf : (restrictedNormTransition h SV₂ SU₂ hV₂ hU₂ hcompat₂).comp fV.hom.toLinearMap
+    = fU.hom.toLinearMap.comp (restrictedNormTransition h SV₁ SU₁ hV₁ hU₁ hcompat₁)
+  /-- Naturality of `gV`/`gU` w.r.t. the restricted norm transitions on positions
+  2 and 3. -/
+  natg : (restrictedNormTransition h SV₃ SU₃ hV₃ hU₃ hcompat₃).comp gV.hom.toLinearMap
+    = gU.hom.toLinearMap.comp (restrictedNormTransition h SV₂ SU₂ hV₂ hU₂ hcompat₂)
+
+/-! ### The multi-ambient `CompatibleRestrictedSES'` supporting machinery
+
+The per-position analogue of the single-ambient `CompatibleRestrictedSES`
+namespace.  Every intermediate object is taken over its own ambient rep
+`A₁`/`A₂`/`A₃`; the constructions that never compare `A`-vectors across positions
+(the transported `subrepUD` SES, its short-exactness, and the transport-iso
+δ-naturality) go through verbatim, while the two homology-core lemmas that require
+the cross-position `A`-vector coefficient-naturality bridge are deferred to proof
+children. -/
+namespace CompatibleRestrictedSES'
+
+variable {V U : OpenNormalSubgroup G} {h : V ≤ U}
+  [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]
+
+/-- **The `Q`-invariants short-exactness datum of the source SES of `D`**
+(`Q := quotOfQuot V U = U/V`).  This is the type of the datum formerly recorded
+as the `shortExactVQ` field: short-exactness of `ShortComplex.mk D.fV D.gV D.zeroV`
+after applying `Rep.quotientToInvariantsFunctor Q`.  It is NOT derivable from
+`D.shortExactV` (right-exactness of `(gV)^Q` is an `H¹(Q, subrep_V₁)`-type
+obstruction that fails in general), so it is now supplied as an explicit argument
+to the degree-0 `Q`-seam machinery only, where the coh-triviality hypothesis is
+in force. -/
+-- blueprint.tex cf:tate-les-lc(i) (Q-invariants short-exactness datum, explicit argument)
+def QShortExact
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) : Prop :=
+  ((ShortComplex.mk D.fV D.gV D.zeroV).map
+    (Rep.quotientToInvariantsFunctor (k := k)
+      (quotOfQuot V.toSubgroup U.toSubgroup))).ShortExact
+
+/-- The transported sub-object map `subrepUD₁ ⟶ subrepUD₂` over `(G/V)/Q`
+(per-position ambient reps; mirror of `CompatibleRestrictedSES.subrepUDf`). -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+noncomputable def subrepUDf (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    subrepUD h D.SU₁ D.hU₁ ⟶ subrepUD h D.SU₂ D.hU₂ :=
+  Rep.liftHomOfSurj
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
+    ((restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU
+      ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).inv)
+
+attribute [implicit_reducible] subrepUDf
+
+/-- The transported quotient map `subrepUD₂ ⟶ subrepUD₃` over `(G/V)/Q`. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+noncomputable def subrepUDg (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    subrepUD h D.SU₂ D.hU₂ ⟶ subrepUD h D.SU₃ D.hU₃ :=
+  Rep.liftHomOfSurj
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
+    ((restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
+      ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv)
+
+attribute [implicit_reducible] subrepUDg
+
+set_option backward.isDefEq.respectTransparency.types false in
+/-- `res e` of `subrepUDf` is `φ₁ ≫ D.fU ≫ φ₂⁻¹`. -/
+lemma subrepUDf_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    (Rep.resFunctor
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        h).symm.toMonoidHom).map
+        D.subrepUDf
+      = (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU
+        ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).inv := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.ext
+  rw [Rep.resMap_hom_toLinearMap]
+  simp only [subrepUDf, Rep.liftHomOfSurj_toLinearMap]
+
+set_option backward.isDefEq.respectTransparency.types false in
+/-- `res e` of `subrepUDg` is `φ₂ ≫ D.gU ≫ φ₃⁻¹`. -/
+lemma subrepUDg_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    (Rep.resFunctor
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        h).symm.toMonoidHom).map
+        D.subrepUDg
+      = (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
+        ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.ext
+  rw [Rep.resMap_hom_toLinearMap]
+  simp only [subrepUDg, Rep.liftHomOfSurj_toLinearMap]
+
+/-- Intertwining of `subrepUDf` with `D.fU`. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+theorem restrictedInfTransCoeffIso_intertwines_fU
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    (Rep.resFunctor
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        h).symm.toMonoidHom).map
+          D.subrepUDf
+        ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom
+      = (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU := by
+  rw [D.subrepUDf_resFunctor_map, Category.assoc, Category.assoc,
+    Iso.inv_hom_id, Category.comp_id]
+
+/-- Intertwining of `subrepUDg` with `D.gU`. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+theorem restrictedInfTransCoeffIso_intertwines_gU
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    (Rep.resFunctor
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        h).symm.toMonoidHom).map
+          D.subrepUDg
+        ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).hom
+      = (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU := by
+  rw [D.subrepUDg_resFunctor_map, Category.assoc, Category.assoc,
+    Iso.inv_hom_id, Category.comp_id]
+
+/-- `subrepUDf ≫ subrepUDg = 0`. -/
+lemma subrepUDf_comp_subrepUDg
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    D.subrepUDf ≫ D.subrepUDg = 0 := by
+  apply (Rep.resFunctor
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+      h).symm.toMonoidHom).map_injective
+  rw [Functor.map_comp, Functor.map_zero, D.subrepUDf_resFunctor_map,
+    D.subrepUDg_resFunctor_map]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  slice_lhs 2 3 => rw [D.zeroU]
+  rw [Limits.zero_comp, Limits.comp_zero]
+
+/-- **The intermediate `subrepUD` short complex over `(G/V)/Q`** (per-position). -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+noncomputable def subrepUDShortComplex
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    ShortComplex (Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)) :=
+  ShortComplex.mk D.subrepUDf D.subrepUDg D.subrepUDf_comp_subrepUDg
+
+attribute [implicit_reducible] subrepUDShortComplex
+
+/-- **The intermediate `subrepUD` sequence over `(G/V)/Q` is short exact.** -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+theorem subrepUDShortComplex_shortExact
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    (D.subrepUDShortComplex).ShortExact := by
+  set F := Rep.resFunctor (k := k)
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
+    with hF
+  have Θ : (D.subrepUDShortComplex).map F ≅ ShortComplex.mk D.fU D.gU D.zeroU :=
+    ShortComplex.isoMk
+      (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)
+      (restrictedInfTransCoeffIso h D.SU₂ D.hU₂)
+      (restrictedInfTransCoeffIso h D.SU₃ D.hU₃)
+      (by
+        change (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU
+          = F.map D.subrepUDf ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom
+        exact (D.restrictedInfTransCoeffIso_intertwines_fU).symm)
+      (by
+        change (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
+          = F.map D.subrepUDg ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).hom
+        exact (D.restrictedInfTransCoeffIso_intertwines_gU).symm)
+  have hmapSE : ((D.subrepUDShortComplex).map F).ShortExact :=
+    (ShortComplex.shortExact_iff_of_iso Θ).mpr D.shortExactU
+  refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
+  · exact (D.subrepUDShortComplex.exact_map_iff_of_faithful F).mp hmapSE.exact
+  · have hmf : Mono (F.map (D.subrepUDShortComplex).f) := hmapSE.mono_f
+    exact F.mono_of_mono_map hmf
+  · have hef : Epi (F.map (D.subrepUDShortComplex).g) := hmapSE.epi_g
+    exact F.epi_of_epi_map hef
+
+/-! #### The per-position deflation coefficient morphisms and δ-commutation
+
+Multi-ambient analogue of the single-ambient
+`restrictedDeflCoeffFamily_naturality`/`coeff₁₂₃`/`coeff_naturality_f`/`_g`
+machinery.  The bridge lemma below is generalized to two positions `a`/`b` over
+**different** ambient reps `Aa`/`Ab`: the a-side value lives over `Aa`, the
+b-side value over `Ab`, and the final `A`-vector comparison happens on the b-side
+(over `Ab`).  Each `A`-vector comparison stays internally consistent per position,
+so the argument goes through verbatim. -/
+
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+--   (bridge: natf/natg ⟹ naturality of the deflation coefficient family;
+--    per-position ambient reps Aa, Ab)
+/-- **Bridge lemma (per-position ambient reps): naturality of the restricted
+deflation coefficient family.** -/
+private lemma restrictedDeflCoeffFamily_naturality'
+    {Aa Ab : Rep k G}
+    (SVa : Submodule k (Rep.quotientToInvariants Aa V.toSubgroup))
+    (SVb : Submodule k (Rep.quotientToInvariants Ab V.toSubgroup))
+    (SUa : Submodule k (Rep.quotientToInvariants Aa U.toSubgroup))
+    (SUb : Submodule k (Rep.quotientToInvariants Ab U.toSubgroup))
+    (hVa : ∀ g, SVa ≤ SVa.comap ((Rep.quotientToInvariants Aa V.toSubgroup).ρ g))
+    (hVb : ∀ g, SVb ≤ SVb.comap ((Rep.quotientToInvariants Ab V.toSubgroup).ρ g))
+    (hUa : ∀ g, SUa ≤ SUa.comap ((Rep.quotientToInvariants Aa U.toSubgroup).ρ g))
+    (hUb : ∀ g, SUb ≤ SUb.comap ((Rep.quotientToInvariants Ab U.toSubgroup).ρ g))
+    (hca : SVa.map (layerNormTransition (A := Aa) h) ≤ SUa)
+    (hcb : SVb.map (layerNormTransition (A := Ab) h) ≤ SUb)
+    (fV : Rep.subrepresentation (Rep.quotientToInvariants Aa V.toSubgroup) SVa hVa ⟶
+      Rep.subrepresentation (Rep.quotientToInvariants Ab V.toSubgroup) SVb hVb)
+    (fU : Rep.subrepresentation (Rep.quotientToInvariants Aa U.toSubgroup) SUa hUa ⟶
+      Rep.subrepresentation (Rep.quotientToInvariants Ab U.toSubgroup) SUb hUb)
+    (fUD : subrepUD h SUa hUa ⟶ subrepUD h SUb hUb)
+    (hnat : (restrictedNormTransition h SVb SUb hVb hUb hcb).comp fV.hom.toLinearMap
+      = fU.hom.toLinearMap.comp (restrictedNormTransition h SVa SUa hVa hUa hca))
+    (hfUD : (Rep.resFunctor
+          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+            h).symm.toMonoidHom).map fUD
+        = (restrictedInfTransCoeffIso h SUa hUa).hom ≫ fU
+          ≫ (restrictedInfTransCoeffIso h SUb hUb).inv) :
+    fV ≫ (Rep.toCoinvariantsMkQ
+            (Rep.subrepresentation (Rep.quotientToInvariants Ab V.toSubgroup) SVb hVb)
+            (quotOfQuot V.toSubgroup U.toSubgroup)
+          ≫ (Rep.resFunctor
+              (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
+              (restrictedCoeffNormLE h SVb SUb hVb hUb hcb))
+      = (Rep.toCoinvariantsMkQ
+            (Rep.subrepresentation (Rep.quotientToInvariants Aa V.toSubgroup) SVa hVa)
+            (quotOfQuot V.toSubgroup U.toSubgroup)
+          ≫ (Rep.resFunctor
+              (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
+              (restrictedCoeffNormLE h SVa SUa hVa hUa hca))
+        ≫ (Rep.resFunctor
+            ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
+              (QuotientGroup.mk'
+                (quotOfQuot V.toSubgroup U.toSubgroup)))).map fUD := by
+  apply Rep.hom_ext
+  ext x
+  change (restrictedCoeffNormLE h SVb SUb hVb hUb hcb).hom
+        (Coinvariants.mk _ (fV.hom x))
+      = fUD.hom ((restrictedCoeffNormLE h SVa SUa hVa hUa hca).hom
+          (Coinvariants.mk _ x))
+  set wa := (restrictedCoeffNormLE h SVa SUa hVa hUa hca).hom (Coinvariants.mk _ x)
+    with hwa
+  have hUDlin : fUD.hom.toLinearMap
+      = ((restrictedInfTransCoeffIso h SUa hUa).hom ≫ fU
+          ≫ (restrictedInfTransCoeffIso h SUb hUb).inv).hom.toLinearMap := by
+    have hc := congrArg (fun m => m.hom.toLinearMap) hfUD
+    rwa [Rep.resMap_hom_toLinearMap] at hc
+  have hUDx : fUD.hom wa
+      = (restrictedInfTransCoeffIso h SUb hUb).inv.hom
+          (fU.hom ((restrictedInfTransCoeffIso h SUa hUa).hom.hom wa)) := by
+    have h2 := LinearMap.congr_fun hUDlin wa
+    simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
+      Representation.IntertwiningMap.toLinearMap_apply] at h2
+    exact h2
+  rw [hUDx]
+  have hφa : (restrictedInfTransCoeffIso h SUa hUa).hom.hom wa
+      = restrictedNormTransition h SVa SUa hVa hUa hca x := by
+    apply Subtype.ext
+    apply Subtype.ext
+    simp only [restrictedInfTransCoeffIso]
+    change ((wa.val : Rep.quotientToInvariants Aa V.toSubgroup) : Aa)
+      = ((layerNormTransition (A := Aa) h (x : Rep.quotientToInvariants Aa V.toSubgroup)
+            : Rep.quotientToInvariants Aa U.toSubgroup) : Aa)
+    have hwv : ((wa.val : Rep.quotientToInvariants Aa V.toSubgroup) : Aa)
+        = ((normEndo (Rep.quotientToInvariants Aa V.toSubgroup)
+          (quotOfQuot V.toSubgroup U.toSubgroup)
+            (x : Rep.quotientToInvariants Aa V.toSubgroup) : Rep.quotientToInvariants Aa
+              V.toSubgroup) : Aa) := by
+      rw [hwa]
+      exact congrArg (fun t : (Rep.quotientToInvariants Aa V.toSubgroup).V => (t : Aa))
+        (restrictedCoeffNormLE_coe h SVa SUa hVa hUa hca x)
+    rw [hwv, normEndo_quotOfQuot_coe]
+  rw [hφa]
+  have hnatx := LinearMap.congr_fun hnat x
+  simp only [LinearMap.comp_apply,
+    Representation.IntertwiningMap.toLinearMap_apply] at hnatx
+  rw [← hnatx]
+  apply Subtype.ext
+  apply Subtype.ext
+  apply Subtype.ext
+  have hLA : ((((restrictedCoeffNormLE h SVb SUb hVb hUb hcb).hom
+            (Coinvariants.mk _ (fV.hom x))).val : Rep.quotientToInvariants Ab V.toSubgroup) : Ab)
+      = ((layerNormTransition (A := Ab) h (fV.hom x : Rep.quotientToInvariants Ab V.toSubgroup)
+            : Rep.quotientToInvariants Ab U.toSubgroup) : Ab) := by
+    have h1 := congrArg (fun t : (Rep.quotientToInvariants Ab V.toSubgroup).V => (t : Ab))
+      (restrictedCoeffNormLE_coe h SVb SUb hVb hUb hcb (fV.hom x))
+    rw [h1, normEndo_quotOfQuot_coe]
+  have hRA : ((((restrictedInfTransCoeffIso h SUb hUb).inv.hom
+            (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x))).val
+              : Rep.quotientToInvariants Ab V.toSubgroup) : Ab)
+      = ((layerNormTransition (A := Ab) h (fV.hom x : Rep.quotientToInvariants Ab V.toSubgroup)
+            : Rep.quotientToInvariants Ab U.toSubgroup) : Ab) := by
+    have hpres : ∀ w : (subrepUD h SUb hUb).V,
+        (((restrictedInfTransCoeffIso h SUb hUb).hom.hom w : Rep.quotientToInvariants Ab
+          U.toSubgroup) : Ab)
+          = ((w.val : Rep.quotientToInvariants Ab V.toSubgroup) : Ab) := by
+      intro w
+      simp only [restrictedInfTransCoeffIso]
+      rfl
+    have hround : (restrictedInfTransCoeffIso h SUb hUb).hom.hom
+          ((restrictedInfTransCoeffIso h SUb hUb).inv.hom
+            (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x)))
+        = restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x) := by
+      have h4 := congrArg (fun m => m
+        (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x)))
+        (restrictedInfTransCoeffIso h SUb hUb).inv_hom_id
+      simpa only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] using h4
+    rw [← hpres ((restrictedInfTransCoeffIso h SUb hUb).inv.hom
+      (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x))), hround,
+      restrictedNormTransition_coe]
+  rw [hLA, hRA]
+
+/-- Position-1 per-position deflation coefficient morphism (over `A₁`). -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+noncomputable def coeff₁ (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁ ⟶
+      Rep.res (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
+        (subrepUD h D.SU₁ D.hU₁) :=
+  Rep.toCoinvariantsMkQ (Rep.subrepresentation
+    (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
+      (quotOfQuot V.toSubgroup U.toSubgroup)
+    ≫ (Rep.resFunctor (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
+        (restrictedCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁)
+
+attribute [implicit_reducible] coeff₁
+
+/-- Position-2 per-position deflation coefficient morphism (over `A₂`). -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+noncomputable def coeff₂ (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    Rep.subrepresentation (Rep.quotientToInvariants A₂ V.toSubgroup) D.SV₂ D.hV₂ ⟶
+      Rep.res (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
+        (subrepUD h D.SU₂ D.hU₂) :=
+  Rep.toCoinvariantsMkQ (Rep.subrepresentation
+    (Rep.quotientToInvariants A₂ V.toSubgroup) D.SV₂ D.hV₂)
+      (quotOfQuot V.toSubgroup U.toSubgroup)
+    ≫ (Rep.resFunctor (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
+        (restrictedCoeffNormLE h D.SV₂ D.SU₂ D.hV₂ D.hU₂ D.hcompat₂)
+
+attribute [implicit_reducible] coeff₂
+
+/-- Position-3 per-position deflation coefficient morphism (over `A₃`). -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+noncomputable def coeff₃ (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃ ⟶
+      Rep.res (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
+        (subrepUD h D.SU₃ D.hU₃) :=
+  Rep.toCoinvariantsMkQ (Rep.subrepresentation
+    (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
+      (quotOfQuot V.toSubgroup U.toSubgroup)
+    ≫ (Rep.resFunctor (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
+        (restrictedCoeffNormLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃)
+
+attribute [implicit_reducible] coeff₃
+
+/-- **Coefficient-naturality square `hf`** (per-position). -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+theorem coeff_naturality_f (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    D.fV ≫ D.coeff₂
+      = D.coeff₁ ≫ (Rep.resFunctor
+          ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
+            (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup)))).map D.subrepUDf := by
+  unfold coeff₁ coeff₂
+  exact restrictedDeflCoeffFamily_naturality' D.SV₁ D.SV₂ D.SU₁ D.SU₂ D.hV₁ D.hV₂
+    D.hU₁ D.hU₂ D.hcompat₁ D.hcompat₂ D.fV D.fU D.subrepUDf D.natf
+    D.subrepUDf_resFunctor_map
+
+/-- **Coefficient-naturality square `hg`** (per-position). -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+theorem coeff_naturality_g (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    D.gV ≫ D.coeff₃
+      = D.coeff₂ ≫ (Rep.resFunctor
+          ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
+            (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup)))).map D.subrepUDg := by
+  unfold coeff₂ coeff₃
+  exact restrictedDeflCoeffFamily_naturality' D.SV₂ D.SV₃ D.SU₂ D.SU₃ D.hV₂ D.hV₃
+    D.hU₂ D.hU₃ D.hcompat₂ D.hcompat₃ D.gV D.gU D.subrepUDg D.natg
+    D.subrepUDg_resFunctor_map
+/-- **δ commutes with `restrictedDeflationHomologyLE`** over the intermediate
+`subrepUD`-SES (per-position homology core).  Mirror of the single-ambient
+`CompatibleRestrictedSES.δ_comp_restrictedDeflationHomologyLE`; its proof needs
+the cross-position `A`-vector coefficient-family naturality bridge, deferred to
+the proof child. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+--   (δ commutes with restrictedDeflationHomologyLE; per-position homology core)
+theorem δ_comp_restrictedDeflationHomologyLE
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h)
+    (n : ℕ) (hn : 1 ≤ n) :
+    groupHomology.δ D.shortExactV n (n - 1) (by omega)
+        ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (n - 1)
+      = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ n
+        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact n (n - 1) (by omega) := by
+  rw [restrictedDeflationHomologyLE_as_map, restrictedDeflationHomologyLE_as_map]
+  exact groupHomology_map_δ_naturality
+    ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
+      (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup)))
+    D.shortExactV D.subrepUDShortComplex_shortExact
+    D.coeff₁ D.coeff₂ D.coeff₃
+    D.coeff_naturality_f D.coeff_naturality_g n (n - 1) (by omega)
+
+/-- **δ-naturality of the restricted transport iso** (per-position): the Tate
+connecting map commutes with `restrictedInfTransTateIso`, identifying the
+`(G/V)/Q` picture with the `G/U` picture.  Direct instance of the Foundations
+δ-engine; mirror of the single-ambient version. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+--   (δ commutes with restrictedInfTransTateIso: (G/V)/Q ⇝ G/U; per-position)
+theorem restrictedInfTransTateIso_δ_naturality
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) (i : ℤ) :
+    (restrictedInfTransTateIso h D.SU₃ D.hU₃ i).hom
+        ≫ TateCohomology.δ D.shortExactU i
+      = TateCohomology.δ D.subrepUDShortComplex_shortExact i
+        ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (i + 1)).hom :=
+  CFT.Foundations.tateCohomologyIsoOfCompatiblePair_δ_naturality
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
+    D.shortExactU D.subrepUDShortComplex_shortExact
+    (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)
+    (restrictedInfTransCoeffIso h D.SU₂ D.hU₂)
+    (restrictedInfTransCoeffIso h D.SU₃ D.hU₃)
+    D.restrictedInfTransCoeffIso_intertwines_fU
+    D.restrictedInfTransCoeffIso_intertwines_gU
+    i
+
+-- The `-2` boundary clause chases the H₀ presentation and transport square across
+-- the defeq `subrepUD ≡ Xⱼ` boundary.
+set_option maxHeartbeats 800000 in
+-- Genuine (non-looping) elaboration cost, per-position mirror of the single-ambient
+-- core above.  MEASURED (hygiene-heartbeats-12, full `lake build`): times out at
+-- `whnf` at 500000, builds green at 600000; retained at the 800000 ceiling for
+-- headroom.  Not a divergent loop; the transport API does not cover this restricted
+-- `subrepUᴅ` seam.
+/-- **The restricted homology core, boundary degree `-2`** (per-position).
+Mirror of the single-ambient `restrictedTateδ_deflationCore_negTwo`; deferred to
+the proof child. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+--   (restricted homology core, boundary degree -2; per-position)
+theorem restrictedTateδ_deflationCore_negTwo
+    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
+    TateCohomology.δ D.shortExactV (-2)
+        ≫ restrictedDeflationTateNegOne h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁
+      = restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
+        ≫ TateCohomology.δ D.shortExactU (-2) := by
+  have hHB := restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero
+    h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁
+  have hF :=
+    CFT.Foundations.tateCohomologyIsoOfCompatiblePair_negOne_comp_modifiedHomologyZeroToHomologyZero
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+      (h : V.toSubgroup ≤ U.toSubgroup)).symm
+    (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)
+  -- The common H₀ mono `Q` and the shared H₀ transport `Tr` (identical in `hHB`/`hF`).
+  set Q := (modifiedHomologyZeroIsoTateNegOne
+        (Rep.subrepresentation (Rep.quotientToInvariants A₁ U.toSubgroup) D.SU₁ D.hU₁)).inv
+      ≫ modifiedHomologyZeroToHomologyZero
+        (Rep.subrepresentation (Rep.quotientToInvariants A₁ U.toSubgroup) D.SU₁ D.hU₁) with hQ
+  have : Mono Q := by rw [hQ]; infer_instance
+  set Tr := groupHomology.map
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        (h : V.toSubgroup ≤ U.toSubgroup)).symm.symm.toMonoidHom
+      (resSymmResHom
+          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+            (h : V.toSubgroup ≤ U.toSubgroup)).symm
+          (subrepUD h D.SU₁ D.hU₁)
+        ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+              (h : V.toSubgroup ≤ U.toSubgroup)).symm.symm.toMonoidHom).map
+            (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom) 0 with hTr
+  -- Source/target coefficient `TateCohomology.δ ↔ δ` bridges
+  -- (`tateNegTwo_tateδ_conj_eq_homologyδ`).
+  have SB : (tateNegIsoHomology
+          (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+            (by norm_num)).inv
+        ≫ TateCohomology.δ D.shortExactV (-2)
+        ≫ (modifiedHomologyZeroIsoTateNegOne
+            (Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)).inv
+        ≫ modifiedHomologyZeroToHomologyZero
+            (Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
+      = groupHomology.δ D.shortExactV 1 0 rfl :=
+    CFT.ProfiniteCohomology.tateNegTwo_tateδ_conj_eq_homologyδ D.shortExactV
+  have SBh := (Iso.inv_comp_eq _).mp SB
+  have UB : (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv
+        ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2)
+        ≫ (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
+        ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁)
+      = groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl :=
+    CFT.ProfiniteCohomology.tateNegTwo_tateδ_conj_eq_homologyδ D.subrepUDShortComplex_shortExact
+  -- δ commutes with `restrictedDeflationHomologyLE` (child -2-1), degrees `(1,0)`.
+  -- (Main normalised the LE-core to degrees `n, n-1`; specialise at `n = 1`, restating with
+  -- the literal `0` in place of the defeq `1 - 1` so simp matching succeeds under the
+  -- dependently-typed degree positions.)
+  have DH : groupHomology.δ D.shortExactV 1 0 (by norm_num)
+        ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ 0
+      = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
+        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 (by norm_num) :=
+    D.δ_comp_restrictedDeflationHomologyLE 1 le_rfl
+  -- Transport-iso δ-naturality (already proven) and the H₀ transport bridge `KT`.
+  have HT : (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom
+        ≫ TateCohomology.δ D.shortExactU (-2)
+      = TateCohomology.δ D.subrepUDShortComplex_shortExact (-2)
+        ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (-1)).hom :=
+    D.restrictedInfTransTateIso_δ_naturality (-2)
+  have KT : (restrictedInfTransTateIso h D.SU₁ D.hU₁ (-1)).hom ≫ Q
+      = (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
+        ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
+    (Iso.eq_inv_comp _).mpr hF
+  -- Reduce each leg (after cancelling the mono `Q`) to the shared homology form.
+  -- Everything below is term-mode: the `tateCohomology`/`tateCohomologyFunctor.obj`
+  -- and `subrepUD ≡ (subrepUDShortComplex).Xⱼ` defeqs block `rw`/`simp`'s
+  -- motive/type-correctness check (exactly as documented in the whole-layer
+  -- `CFT.ProfiniteCohomology.tateδ_comp_deflation_negTwo`), but are transparent to
+  -- term elaboration.
+  have lhsRed : (TateCohomology.δ D.shortExactV (-2)
+        ≫ restrictedDeflationTateNegOne h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁) ≫ Q
+      = (tateNegIsoHomology
+            (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+              (by norm_num)).hom
+        ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
+        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr :=
+    (Category.assoc _ _ _).trans
+      ((congrArg (TateCohomology.δ D.shortExactV (-2) ≫ ·) hHB).trans
+        (((reassoc_of% SBh)
+            (restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ 0 ≫ Tr)).trans
+          (congrArg
+            ((tateNegIsoHomology
+                (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
+                  (-2) 1
+                (by norm_num)).hom ≫ ·)
+            ((reassoc_of% DH) Tr))))
+  have rhsRed : (restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
+        ≫ TateCohomology.δ D.shortExactU (-2)) ≫ Q
+      = (tateNegIsoHomology
+            (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+              (by norm_num)).hom
+        ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
+        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr := by
+    have EL2 : restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
+        = ((tateNegIsoHomology
+              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+                (by norm_num)).hom
+            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
+            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
+          ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom := by
+      rw [restrictedDeflationTateNeg_eq_layer h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2)
+        (by norm_num) 1 (by norm_num)]
+      rfl
+    -- With the layer pre-unfolded by `EL2` (a cheap defeq on a small term), the
+    -- target-leg reduction is term-mode reassociation plus the transport (`HT`),
+    -- H₀-transport (`KT`) and coefficient (`UB`) bridges; each object-spelling
+    -- junction is crossed a bounded number of times, so no motive/`whnf` blowup.
+    have HTK : (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom
+          ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q
+        = TateCohomology.δ D.subrepUDShortComplex_shortExact (-2)
+          ≫ (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
+            ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
+      (Category.assoc _ _ _).symm.trans
+        ((congrArg (· ≫ Q) HT).trans
+          ((Category.assoc _ _ _).trans
+            (congrArg (TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫ ·) KT)))
+    calc (restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
+            ≫ TateCohomology.δ D.shortExactU (-2)) ≫ Q
+        = restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
+            ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q := Category.assoc _ _ _
+      _ = (((tateNegIsoHomology
+              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+                (by norm_num)).hom
+            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
+            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv) ≫
+              (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom)
+            ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q :=
+          congrArg (· ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q) EL2
+      _ = ((tateNegIsoHomology
+              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+                (by norm_num)).hom
+            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
+            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
+            ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom ≫ TateCohomology.δ D.shortExactU
+              (-2) ≫ Q := Category.assoc _ _ _
+      _ = ((tateNegIsoHomology
+              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+                (by norm_num)).hom
+            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
+            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
+            ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
+              (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
+                ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
+          congrArg (((tateNegIsoHomology
+              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+                (by norm_num)).hom
+            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
+            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv) ≫ ·) HTK
+      _ = (tateNegIsoHomology
+              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+                (by norm_num)).hom
+            ≫ (restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1 ≫
+              (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
+              ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
+                (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
+                  ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁)
+                    ≫ Tr := Category.assoc _ _ _
+      _ = (tateNegIsoHomology
+              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+                (by norm_num)).hom
+            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
+            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv
+              ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
+                (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
+                  ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
+          congrArg ((tateNegIsoHomology
+              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+                (by norm_num)).hom ≫ ·) (Category.assoc _ _ _)
+      _ = (tateNegIsoHomology
+              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+                (by norm_num)).hom
+            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
+            ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr :=
+          congrArg (fun t => (tateNegIsoHomology
+              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
+                (by norm_num)).hom
+              ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1 ≫ t)
+                ((reassoc_of% UB) Tr)
+  -- Assemble: cancel the mono `Q` and glue the two reductions.
+  rw [← cancel_mono Q]
+  exact lhsRed.trans rhsRed.symm
+
+end CompatibleRestrictedSES'
+
+variable {V U : OpenNormalSubgroup G} (h : V ≤ U)
+  [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]
+
+/-- **The restricted-δ deflation naturality square, per-position ambient reps**
+(generalizes `RestrictedTateδDeflationSquare`): the Tate connecting map
+`TateCohomology.δ` commutes with the restricted deflation transition
+`restrictedDeflationTransition` on the sub-object (position 1, over `A₁`, at
+degree `n+1`) and the quotient (position 3, over `A₃`, at degree `n`) of the
+compatible SES `D`, degree-generic in `n, n+1 ≤ -1`. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+--   (δ commutes with restrictedDeflationTransition; per-position reps; n, n+1 ≤ -1)
+def RestrictedTateδDeflationSquare' (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂)
+      (A₃ := A₃) h) (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1) : Prop :=
+  TateCohomology.δ D.shortExactV n
+      ≫ restrictedDeflationTransition h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (n + 1) hn1
+    = restrictedDeflationTransition h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ n hn
+      ≫ TateCohomology.δ D.shortExactU n
+
+attribute [implicit_reducible] RestrictedTateδDeflationSquare'
+
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+--   (δ commutes with restrictedDeflationTransition; per-position reps, assembled)
+-- The `n ≤ -3` clause chases a five-factor homology/transport square across the
+-- defeq `subrepUD ≡ Xⱼ` boundary.
+set_option backward.isDefEq.respectTransparency.types false in
+/-- **δ commutes with `restrictedDeflationTransition`, per-position ambient reps**
+(generalizes `restrictedTateδ_comp_deflationTransition`): for a compatible SES of
+restricted layers `D` whose three positions live over `A₁`, `A₂`, `A₃` and every
+`n, n+1 ≤ -1`, the Tate connecting map commutes with the restricted deflation
+transitions on the two boundary terms over their own ambient reps.  This is the
+reusable law that `class-formations-2-flexfamily-hyp-3-3-2-1-2-1` packages the
+faithful `\UN` SES into, and `-2` consumes.
+
+The proof mirrors the single-ambient `restrictedTateδ_comp_deflationTransition`
+(same `n = -2` / `n ≤ -3` case split, same homology-core + transport-δ assembly),
+with every per-position object taken over its own ambient rep; it requires
+generalizing the supporting `CompatibleRestrictedSES` namespace (the `subrepUD`
+intermediate SES, the coefficient-family naturality bridge, the homology core
+`δ_comp_restrictedDeflationHomologyLE`, and the transport δ-naturality) to the
+per-position setting.  Deferred to the proof child. -/
+theorem restrictedTateδ_comp_deflationTransition' (D : CompatibleRestrictedSES' (A₁ := A₁)
+      (A₂ := A₂) (A₃ := A₃) h) (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1) :
+    RestrictedTateδDeflationSquare' h D n hn hn1 := by
+  by_cases hc : n = -2
+  · -- Boundary clause: source leg is `_negOne` at `-1`, target leg is `_neg` at `-2`.
+    subst hc
+    change TateCohomology.δ D.shortExactV (-2)
+          ≫ restrictedDeflationTransition h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (-1) (by norm_num)
+        = restrictedDeflationTransition h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
+          ≫ TateCohomology.δ D.shortExactU (-2)
+    rw [restrictedDeflationTransition_negOne h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (by norm_num),
+        restrictedDeflationTransition_neg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2)
+          (by norm_num) (by norm_num)]
+    exact D.restrictedTateδ_deflationCore_negTwo
+  · -- Generic clause: `n ≤ -3`, both legs are the `_neg` clause (both degrees ≤ -2).
+    have hn3 : n ≤ -3 := by omega
+    unfold RestrictedTateδDeflationSquare'
+    obtain ⟨N, hN⟩ : ∃ N, (-n - 1).toNat = N + 1 := ⟨(-n - 1).toNat - 1, by omega⟩
+    have hM : (-(n + 1) - 1).toNat = N := by omega
+    have : NeZero (N + 1) := ⟨by omega⟩
+    have : NeZero N := ⟨by omega⟩
+    have : NeZero (N + 1 - 1) := ⟨by omega⟩
+    have hmn : n = -(((N + 1 : ℕ) : ℤ) + 1) := by push_cast; omega
+    have hmn' : n + 1 = -(((N : ℕ) : ℤ) + 1) := by omega
+    rw [restrictedDeflationTransition_neg h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (n + 1) hn1
+          (by omega),
+        restrictedDeflationTransition_neg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ n hn (by omega),
+        restrictedDeflationTateNeg_eq h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (n + 1) (by omega) N
+          hmn',
+        restrictedDeflationTateNeg_eq h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ n (by omega) (N + 1)
+          hmn]
+    simp only [restrictedDeflationTateNegLayer]
+    have HGV : (tateNegIsoHomology (Rep.subrepresentation
+      (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
+            n (N + 1) hmn).inv
+          ≫ TateCohomology.δ D.shortExactV n
+          ≫ (tateNegIsoHomology (Rep.subrepresentation
+            (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
+              (n + 1) N hmn').hom
+        = groupHomology.δ D.shortExactV (N + 1) N (by omega) :=
+      tateNegIsoHomology_intertwines_δ D.shortExactV (N + 1) n hmn hmn'
+    have HGVQ : (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
+          ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact n
+          ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').hom
+        = groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega) :=
+      tateNegIsoHomology_intertwines_δ D.subrepUDShortComplex_shortExact (N + 1) n hmn hmn'
+    have H33 : groupHomology.δ D.shortExactV (N + 1) N (by omega)
+          ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ N
+        = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
+          ≫ groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega) :=
+      D.δ_comp_restrictedDeflationHomologyLE (N + 1) (by omega)
+    have Htr := D.restrictedInfTransTateIso_δ_naturality n
+    have eG : TateCohomology.δ D.shortExactV n
+        = (tateNegIsoHomology (Rep.subrepresentation
+          (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
+              n (N + 1) hmn).hom
+          ≫ groupHomology.δ D.shortExactV (N + 1) N (by omega)
+          ≫ (tateNegIsoHomology (Rep.subrepresentation
+            (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
+              (n + 1) N hmn').inv := by
+      rw [← HGV]
+      simp only [Iso.hom_inv_id_assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    have keyUD : groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega)
+          ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').inv
+        = (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
+          ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact n := by
+      rw [Iso.comp_inv_eq]
+      exact HGVQ.symm.trans (Category.assoc _ _ _).symm
+    rw [eG]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    refine congrArg (fun t =>
+        (tateNegIsoHomology (Rep.subrepresentation
+          (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
+            n (N + 1) hmn).hom ≫ t) ?_
+    calc groupHomology.δ D.shortExactV (N + 1) N (by omega)
+            ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ N
+            ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').inv
+            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom
+        = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
+            ≫ groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega)
+            ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').inv
+            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom :=
+          (reassoc_of% H33) _
+      _ = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
+            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
+            ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact n
+            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom :=
+          congrArg (fun t =>
+            restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1) ≫ t)
+            ((reassoc_of% keyUD) _)
+      _ = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
+            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
+            ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ n).hom
+            ≫ TateCohomology.δ D.shortExactU n :=
+          congrArg (fun t =>
+            restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
+              ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv ≫ t)
+            Htr.symm
+
+end RestrictedTateδSquareMulti
+
+
+/-!
 ## The general δ-vs-`restrictedDeflationTransition` naturality square
 
 This section states the reusable analogue of
@@ -1431,6 +2288,42 @@ namespace CompatibleRestrictedSES
 variable {V U : OpenNormalSubgroup G} {h : V ≤ U}
   [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]
 
+/-- **The single-ambient compatible SES as a multi-ambient one** (`A₁ = A₂ = A₃ = A`):
+every field is copied, the datum `shortExactVQ` (which `CompatibleRestrictedSES'`
+passes as the explicit `QShortExact` instead) is forgotten.  The single-ambient
+constructions and laws of this namespace are the `CompatibleRestrictedSES'` ones
+at `D.toPrime`. -/
+-- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+def toPrime (D : CompatibleRestrictedSES (A := A) h) :
+    CompatibleRestrictedSES' (A₁ := A) (A₂ := A) (A₃ := A) h where
+  SV₁ := D.SV₁
+  SV₂ := D.SV₂
+  SV₃ := D.SV₃
+  SU₁ := D.SU₁
+  SU₂ := D.SU₂
+  SU₃ := D.SU₃
+  hV₁ := D.hV₁
+  hV₂ := D.hV₂
+  hV₃ := D.hV₃
+  hU₁ := D.hU₁
+  hU₂ := D.hU₂
+  hU₃ := D.hU₃
+  hcompat₁ := D.hcompat₁
+  hcompat₂ := D.hcompat₂
+  hcompat₃ := D.hcompat₃
+  fV := D.fV
+  gV := D.gV
+  zeroV := D.zeroV
+  shortExactV := D.shortExactV
+  fU := D.fU
+  gU := D.gU
+  zeroU := D.zeroU
+  shortExactU := D.shortExactU
+  natf := D.natf
+  natg := D.natg
+
+attribute [implicit_reducible] toPrime
+
 /-- The transported sub-object map `subrepUD₁ ⟶ subrepUD₂` over `(G/V)/Q`,
 obtained from `D.fU` by conjugating with the restricted third-isomorphism
 coefficient isos and lifting through the surjection
@@ -1441,11 +2334,7 @@ coefficient isos and lifting through the surjection
 --   (SES over (G/V)/Q intertwined with shortExactU)
 noncomputable def subrepUDf (D : CompatibleRestrictedSES (A := A) h) :
     subrepUD h D.SU₁ D.hU₁ ⟶ subrepUD h D.SU₂ D.hU₂ :=
-  Rep.liftHomOfSurj
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
-    ((restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU
-      ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).inv)
+  D.toPrime.subrepUDf
 
 attribute [implicit_reducible] subrepUDf
 
@@ -1453,15 +2342,10 @@ attribute [implicit_reducible] subrepUDf
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 noncomputable def subrepUDg (D : CompatibleRestrictedSES (A := A) h) :
     subrepUD h D.SU₂ D.hU₂ ⟶ subrepUD h D.SU₃ D.hU₃ :=
-  Rep.liftHomOfSurj
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
-    ((restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
-      ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv)
+  D.toPrime.subrepUDg
 
 attribute [implicit_reducible] subrepUDg
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- `res e` of the transported map `subrepUDf` is `φ₁ ≫ D.fU ≫ φ₂⁻¹` (the lift is
 recovered by `res e`, since `e` is surjective; `Rep.liftHomOfSurj_toLinearMap`). -/
 lemma subrepUDf_resFunctor_map (D : CompatibleRestrictedSES (A := A) h) :
@@ -1470,13 +2354,9 @@ lemma subrepUDf_resFunctor_map (D : CompatibleRestrictedSES (A := A) h) :
         h).symm.toMonoidHom).map
         D.subrepUDf
       = (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU
-        ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).inv := by
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  rw [Rep.resMap_hom_toLinearMap]
-  simp only [subrepUDf, Rep.liftHomOfSurj_toLinearMap]
+        ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).inv :=
+  D.toPrime.subrepUDf_resFunctor_map
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- `res e` of the transported map `subrepUDg` is `φ₂ ≫ D.gU ≫ φ₃⁻¹`. -/
 lemma subrepUDg_resFunctor_map (D : CompatibleRestrictedSES (A := A) h) :
     (Rep.resFunctor
@@ -1484,11 +2364,8 @@ lemma subrepUDg_resFunctor_map (D : CompatibleRestrictedSES (A := A) h) :
         h).symm.toMonoidHom).map
         D.subrepUDg
       = (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
-        ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv := by
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  rw [Rep.resMap_hom_toLinearMap]
-  simp only [subrepUDg, Rep.liftHomOfSurj_toLinearMap]
+        ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv :=
+  D.toPrime.subrepUDg_resFunctor_map
 
 /-- **Intertwining of `subrepUDf` with `D.fU`** (`h₁₂` for
 `tateCohomologyIsoOfCompatiblePair_δ_naturality`): the transported map, restricted
@@ -1502,9 +2379,8 @@ theorem restrictedInfTransCoeffIso_intertwines_fU (D : CompatibleRestrictedSES (
         h).symm.toMonoidHom).map
           D.subrepUDf
         ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom
-      = (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU := by
-  rw [D.subrepUDf_resFunctor_map, Category.assoc, Category.assoc,
-    Iso.inv_hom_id, Category.comp_id]
+      = (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU :=
+  D.toPrime.restrictedInfTransCoeffIso_intertwines_fU
 
 /-- **Intertwining of `subrepUDg` with `D.gU`** (`h₂₃` for
 `tateCohomologyIsoOfCompatiblePair_δ_naturality`). -/
@@ -1515,22 +2391,14 @@ theorem restrictedInfTransCoeffIso_intertwines_gU (D : CompatibleRestrictedSES (
         h).symm.toMonoidHom).map
           D.subrepUDg
         ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).hom
-      = (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU := by
-  rw [D.subrepUDg_resFunctor_map, Category.assoc, Category.assoc,
-    Iso.inv_hom_id, Category.comp_id]
+      = (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU :=
+  D.toPrime.restrictedInfTransCoeffIso_intertwines_gU
 
 /-- The transported maps form a complex: `subrepUDf ≫ subrepUDg = 0` (transported
 from `D.zeroU` through the faithful, additive functor `res e`). -/
 lemma subrepUDf_comp_subrepUDg (D : CompatibleRestrictedSES (A := A) h) :
-    D.subrepUDf ≫ D.subrepUDg = 0 := by
-  apply (Rep.resFunctor
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-      h).symm.toMonoidHom).map_injective
-  rw [Functor.map_comp, Functor.map_zero, D.subrepUDf_resFunctor_map,
-    D.subrepUDg_resFunctor_map]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  slice_lhs 2 3 => rw [D.zeroU]
-  rw [Limits.zero_comp, Limits.comp_zero]
+    D.subrepUDf ≫ D.subrepUDg = 0 :=
+  D.toPrime.subrepUDf_comp_subrepUDg
 
 /-- **The intermediate `subrepUD` short complex over `(G/V)/Q`** whose objects are
 `subrepUD h D.SU_m D.hU_m` and whose maps are the coeff-iso transports of
@@ -1538,7 +2406,7 @@ lemma subrepUDf_comp_subrepUDg (D : CompatibleRestrictedSES (A := A) h) :
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 noncomputable def subrepUDShortComplex (D : CompatibleRestrictedSES (A := A) h) :
     ShortComplex (Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)) :=
-  ShortComplex.mk D.subrepUDf D.subrepUDg D.subrepUDf_comp_subrepUDg
+  D.toPrime.subrepUDShortComplex
 
 attribute [implicit_reducible] subrepUDShortComplex
 
@@ -1548,31 +2416,8 @@ coefficient isos `φ_m`, using that `Rep.resFunctor e` is faithful and exact (it
 both a left and a right adjoint), hence preserves and reflects short exactness. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 theorem subrepUDShortComplex_shortExact (D : CompatibleRestrictedSES (A := A) h) :
-    (D.subrepUDShortComplex).ShortExact := by
-  set F := Rep.resFunctor (k := k)
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    with hF
-  have Θ : (D.subrepUDShortComplex).map F ≅ ShortComplex.mk D.fU D.gU D.zeroU :=
-    ShortComplex.isoMk
-      (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)
-      (restrictedInfTransCoeffIso h D.SU₂ D.hU₂)
-      (restrictedInfTransCoeffIso h D.SU₃ D.hU₃)
-      (by
-        change (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU
-          = F.map D.subrepUDf ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom
-        exact (D.restrictedInfTransCoeffIso_intertwines_fU).symm)
-      (by
-        change (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
-          = F.map D.subrepUDg ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).hom
-        exact (D.restrictedInfTransCoeffIso_intertwines_gU).symm)
-  have hmapSE : ((D.subrepUDShortComplex).map F).ShortExact :=
-    (ShortComplex.shortExact_iff_of_iso Θ).mpr D.shortExactU
-  refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
-  · exact (D.subrepUDShortComplex.exact_map_iff_of_faithful F).mp hmapSE.exact
-  · have hmf : Mono (F.map (D.subrepUDShortComplex).f) := hmapSE.mono_f
-    exact F.mono_of_mono_map hmf
-  · have hef : Epi (F.map (D.subrepUDShortComplex).g) := hmapSE.epi_g
-    exact F.epi_of_epi_map hef
+    (D.subrepUDShortComplex).ShortExact :=
+  D.toPrime.subrepUDShortComplex_shortExact
 
 /-! ### The δ-naturality core on restricted homology
 
@@ -1642,96 +2487,9 @@ private lemma restrictedDeflCoeffFamily_naturality
         ≫ (Rep.resFunctor
             ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
               (QuotientGroup.mk'
-                (quotOfQuot V.toSubgroup U.toSubgroup)))).map fUD := by
-  apply Rep.hom_ext
-  ext x
-  -- Rewrite both composites into clean `FunLike` form (defeq).
-  change (restrictedCoeffNormLE h SVb SUb hVb hUb hcb).hom
-        (Coinvariants.mk _ (fV.hom x))
-      = fUD.hom ((restrictedCoeffNormLE h SVa SUa hVa hUa hca).hom
-          (Coinvariants.mk _ x))
-  -- Abbreviate the a-side deflation-norm image.
-  set wa := (restrictedCoeffNormLE h SVa SUa hVa hUa hca).hom (Coinvariants.mk _ x)
-    with hwa
-  -- Rewrite `fUD` through its `res e` description `φₐ ≫ fU ≫ φ_b⁻¹`.
-  have hUDlin : fUD.hom.toLinearMap
-      = ((restrictedInfTransCoeffIso h SUa hUa).hom ≫ fU
-          ≫ (restrictedInfTransCoeffIso h SUb hUb).inv).hom.toLinearMap := by
-    have hc := congrArg (fun m => m.hom.toLinearMap) hfUD
-    rwa [Rep.resMap_hom_toLinearMap] at hc
-  have hUDx : fUD.hom wa
-      = (restrictedInfTransCoeffIso h SUb hUb).inv.hom
-          (fU.hom ((restrictedInfTransCoeffIso h SUa hUa).hom.hom wa)) := by
-    have h2 := LinearMap.congr_fun hUDlin wa
-    simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
-      Representation.IntertwiningMap.toLinearMap_apply] at h2
-    exact h2
-  rw [hUDx]
-  -- The a-side norm image, seen through `φₐ`, is the restricted norm transition.
-  have hφa : (restrictedInfTransCoeffIso h SUa hUa).hom.hom wa
-      = restrictedNormTransition h SVa SUa hVa hUa hca x := by
-    apply Subtype.ext
-    apply Subtype.ext
-    simp only [restrictedInfTransCoeffIso]
-    change ((wa.val : Rep.quotientToInvariants A V.toSubgroup) : A)
-      = ((layerNormTransition (A := A) h (x : Rep.quotientToInvariants A V.toSubgroup)
-            : Rep.quotientToInvariants A U.toSubgroup) : A)
-    have hwv : ((wa.val : Rep.quotientToInvariants A V.toSubgroup) : A)
-        = ((normEndo (Rep.quotientToInvariants A V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup)
-            (x : Rep.quotientToInvariants A V.toSubgroup) : Rep.quotientToInvariants A V.toSubgroup)
-              : A) := by
-      rw [hwa]
-      exact congrArg (fun t : (Rep.quotientToInvariants A V.toSubgroup).V => (t : A))
-        (restrictedCoeffNormLE_coe h SVa SUa hVa hUa hca x)
-    rw [hwv, normEndo_quotOfQuot_coe]
-  rw [hφa]
-  -- Apply `hnat` to move the norm transition through `fU` / `fV`.
-  have hnatx := LinearMap.congr_fun hnat x
-  simp only [LinearMap.comp_apply,
-    Representation.IntertwiningMap.toLinearMap_apply] at hnatx
-  rw [← hnatx]
-  -- Both sides are now the b-side norm image; compare on `A`-vectors.
-  apply Subtype.ext
-  apply Subtype.ext
-  apply Subtype.ext
-  -- The b-side value (LHS) is `N_{U/V}(fV x)` on `A`-vectors.
-  have hLA : ((((restrictedCoeffNormLE h SVb SUb hVb hUb hcb).hom
-            (Coinvariants.mk _ (fV.hom x))).val : Rep.quotientToInvariants A V.toSubgroup) : A)
-      = ((layerNormTransition (A := A) h (fV.hom x : Rep.quotientToInvariants A V.toSubgroup)
-            : Rep.quotientToInvariants A U.toSubgroup) : A) := by
-    have h1 := congrArg (fun t : (Rep.quotientToInvariants A V.toSubgroup).V => (t : A))
-      (restrictedCoeffNormLE_coe h SVb SUb hVb hUb hcb (fV.hom x))
-    rw [h1, normEndo_quotOfQuot_coe]
-  -- The `φ_b⁻¹` side value equals the restricted norm transition of `fV x` on
-  -- `A`-vectors (since `φ_b⁻¹` is the identity on `A`-vectors).
-  have hRA : ((((restrictedInfTransCoeffIso h SUb hUb).inv.hom
-            (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x))).val
-              : Rep.quotientToInvariants A V.toSubgroup) : A)
-      = ((layerNormTransition (A := A) h (fV.hom x : Rep.quotientToInvariants A V.toSubgroup)
-            : Rep.quotientToInvariants A U.toSubgroup) : A) := by
-    -- `φ_b.hom` preserves the underlying `A`-vector (its linear map is
-    -- `restrictedInfTransCoeffLinearEquiv`, identity on `A`-vectors).
-    have hpres : ∀ w : (subrepUD h SUb hUb).V,
-        (((restrictedInfTransCoeffIso h SUb hUb).hom.hom w : Rep.quotientToInvariants A
-          U.toSubgroup) : A)
-          = ((w.val : Rep.quotientToInvariants A V.toSubgroup) : A) := by
-      intro w
-      simp only [restrictedInfTransCoeffIso]
-      rfl
-    -- round trip `φ_b.hom (φ_b.inv z) = z`
-    have hround : (restrictedInfTransCoeffIso h SUb hUb).hom.hom
-          ((restrictedInfTransCoeffIso h SUb hUb).inv.hom
-            (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x)))
-        = restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x) := by
-      have h4 := congrArg (fun m => m
-        (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x)))
-        (restrictedInfTransCoeffIso h SUb hUb).inv_hom_id
-      simpa only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] using h4
-    rw [← hpres ((restrictedInfTransCoeffIso h SUb hUb).inv.hom
-      (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x))), hround,
-      restrictedNormTransition_coe]
-  rw [hLA, hRA]
+                (quotOfQuot V.toSubgroup U.toSubgroup)))).map fUD :=
+  CompatibleRestrictedSES'.restrictedDeflCoeffFamily_naturality' SVa SVb SUa SUb hVa hVb hUa hUb
+    hca hcb fV fU fUD hnat hfUD
 
 /-! #### The deflation coefficient morphisms and δ-commutation
 
@@ -1748,11 +2506,7 @@ noncomputable def coeff₁ (D : CompatibleRestrictedSES (A := A) h) :
     Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁ ⟶
       Rep.res (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
         (subrepUD h D.SU₁ D.hU₁) :=
-  Rep.toCoinvariantsMkQ (Rep.subrepresentation
-    (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
-      (quotOfQuot V.toSubgroup U.toSubgroup)
-    ≫ (Rep.resFunctor (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
-        (restrictedCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁)
+  D.toPrime.coeff₁
 
 attribute [implicit_reducible] coeff₁
 
@@ -1762,11 +2516,7 @@ noncomputable def coeff₂ (D : CompatibleRestrictedSES (A := A) h) :
     Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₂ D.hV₂ ⟶
       Rep.res (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
         (subrepUD h D.SU₂ D.hU₂) :=
-  Rep.toCoinvariantsMkQ (Rep.subrepresentation
-    (Rep.quotientToInvariants A V.toSubgroup) D.SV₂ D.hV₂)
-      (quotOfQuot V.toSubgroup U.toSubgroup)
-    ≫ (Rep.resFunctor (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
-        (restrictedCoeffNormLE h D.SV₂ D.SU₂ D.hV₂ D.hU₂ D.hcompat₂)
+  D.toPrime.coeff₂
 
 attribute [implicit_reducible] coeff₂
 
@@ -1776,11 +2526,7 @@ noncomputable def coeff₃ (D : CompatibleRestrictedSES (A := A) h) :
     Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃ ⟶
       Rep.res (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
         (subrepUD h D.SU₃ D.hU₃) :=
-  Rep.toCoinvariantsMkQ (Rep.subrepresentation
-    (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃)
-      (quotOfQuot V.toSubgroup U.toSubgroup)
-    ≫ (Rep.resFunctor (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
-        (restrictedCoeffNormLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃)
+  D.toPrime.coeff₃
 
 attribute [implicit_reducible] coeff₃
 
@@ -1795,11 +2541,8 @@ theorem coeff_naturality_f (D : CompatibleRestrictedSES (A := A) h) :
     D.fV ≫ D.coeff₂
       = D.coeff₁ ≫ (Rep.resFunctor
           ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
-            (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup)))).map D.subrepUDf := by
-  unfold coeff₁ coeff₂
-  exact restrictedDeflCoeffFamily_naturality D.SV₁ D.SV₂ D.SU₁ D.SU₂ D.hV₁ D.hV₂
-    D.hU₁ D.hU₂ D.hcompat₁ D.hcompat₂ D.fV D.fU D.subrepUDf D.natf
-    D.subrepUDf_resFunctor_map
+            (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup)))).map D.subrepUDf :=
+  D.toPrime.coeff_naturality_f
 
 /-- **Coefficient-naturality square `hg`** for `groupHomology_map_δ_naturality`:
 the position-2/3 deflation coefficient morphisms commute with `D.gV` and the
@@ -1809,11 +2552,8 @@ theorem coeff_naturality_g (D : CompatibleRestrictedSES (A := A) h) :
     D.gV ≫ D.coeff₃
       = D.coeff₂ ≫ (Rep.resFunctor
           ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
-            (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup)))).map D.subrepUDg := by
-  unfold coeff₂ coeff₃
-  exact restrictedDeflCoeffFamily_naturality D.SV₂ D.SV₃ D.SU₂ D.SU₃ D.hV₂ D.hV₃
-    D.hU₂ D.hU₃ D.hcompat₂ D.hcompat₃ D.gV D.gU D.subrepUDg D.natg
-    D.subrepUDg_resFunctor_map
+            (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup)))).map D.subrepUDg :=
+  D.toPrime.coeff_naturality_g
 
 /-- **δ commutes with `restrictedDeflationHomologyLE`** over the intermediate
 `subrepUD`-SES (the group-theoretic half of the restricted homology core,
@@ -1834,14 +2574,8 @@ theorem δ_comp_restrictedDeflationHomologyLE (D : CompatibleRestrictedSES (A :=
     groupHomology.δ D.shortExactV n (n - 1) (by omega)
         ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (n - 1)
       = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ n
-        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact n (n - 1) (by omega) := by
-  rw [restrictedDeflationHomologyLE_as_map, restrictedDeflationHomologyLE_as_map]
-  exact groupHomology_map_δ_naturality
-    ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
-      (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup)))
-    D.shortExactV D.subrepUDShortComplex_shortExact
-    D.coeff₁ D.coeff₂ D.coeff₃
-    D.coeff_naturality_f D.coeff_naturality_g n (n - 1) (by omega)
+        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact n (n - 1) (by omega) :=
+  D.toPrime.δ_comp_restrictedDeflationHomologyLE n hn
 
 /-- **δ-naturality of the restricted transport iso** (`\label{cf:flexibility}`,
 `profinite-cohom:deflation` (i)): the Tate connecting map
@@ -1874,15 +2608,7 @@ theorem restrictedInfTransTateIso_δ_naturality (D : CompatibleRestrictedSES (A 
         ≫ TateCohomology.δ D.shortExactU i
       = TateCohomology.δ D.subrepUDShortComplex_shortExact i
         ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (i + 1)).hom :=
-  CFT.Foundations.tateCohomologyIsoOfCompatiblePair_δ_naturality
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
-    D.shortExactU D.subrepUDShortComplex_shortExact
-    (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)
-    (restrictedInfTransCoeffIso h D.SU₂ D.hU₂)
-    (restrictedInfTransCoeffIso h D.SU₃ D.hU₃)
-    D.restrictedInfTransCoeffIso_intertwines_fU
-    D.restrictedInfTransCoeffIso_intertwines_gU
-    i
+  D.toPrime.restrictedInfTransTateIso_δ_naturality i
 
 /-- **The restricted homology core (degrees `≤ -3`)** (`\label{cf:flexibility}` /
 `profinite-cohom:deflation` (i)): for a `CompatibleRestrictedSES` `D` and every
@@ -1965,7 +2691,6 @@ theorem restrictedTateδ_deflationCore_neg (D : CompatibleRestrictedSES (A := A)
   rw [reassoc_of% H33]
   rw [reassoc_of% keyB', ← HT]
 
-set_option maxHeartbeats 800000 in
 -- Genuine (non-looping) elaboration cost: the H₀ presentation and transport square
 -- are chased across the defeq `subrepUᴅ ≡ Xⱼ` boundary and the folded
 -- `res`/`subrepresentation`/coinvariants layers, driving heavy `whnf`/`isDefEq`
@@ -2001,186 +2726,8 @@ theorem restrictedTateδ_deflationCore_negTwo (D : CompatibleRestrictedSES (A :=
     TateCohomology.δ D.shortExactV (-2)
         ≫ restrictedDeflationTateNegOne h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁
       = restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-        ≫ TateCohomology.δ D.shortExactU (-2) := by
-  -- Source-side H₀ bridge (child -2-2) and the degree-(-1) H₀ transport (Foundations).
-  have hHB := restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero
-    h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁
-  have hF :=
-    CFT.Foundations.tateCohomologyIsoOfCompatiblePair_negOne_comp_modifiedHomologyZeroToHomologyZero
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-      (h : V.toSubgroup ≤ U.toSubgroup)).symm
-    (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)
-  -- The common H₀ mono `Q` and the shared H₀ transport `Tr` (identical in `hHB`/`hF`).
-  set Q := (modifiedHomologyZeroIsoTateNegOne
-        (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) D.SU₁ D.hU₁)).inv
-      ≫ modifiedHomologyZeroToHomologyZero
-        (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) D.SU₁ D.hU₁) with hQ
-  have : Mono Q := by rw [hQ]; infer_instance
-  set Tr := groupHomology.map
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        (h : V.toSubgroup ≤ U.toSubgroup)).symm.symm.toMonoidHom
-      (resSymmResHom
-          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-            (h : V.toSubgroup ≤ U.toSubgroup)).symm
-          (subrepUD h D.SU₁ D.hU₁)
-        ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-              (h : V.toSubgroup ≤ U.toSubgroup)).symm.symm.toMonoidHom).map
-            (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom) 0 with hTr
-  -- Source/target coefficient `TateCohomology.δ ↔ δ` bridges
-  -- (`tateNegTwo_tateδ_conj_eq_homologyδ`).
-  have SB : (tateNegIsoHomology
-          (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-            (by norm_num)).inv
-        ≫ TateCohomology.δ D.shortExactV (-2)
-        ≫ (modifiedHomologyZeroIsoTateNegOne
-            (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)).inv
-        ≫ modifiedHomologyZeroToHomologyZero
-            (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
-      = groupHomology.δ D.shortExactV 1 0 rfl :=
-    CFT.ProfiniteCohomology.tateNegTwo_tateδ_conj_eq_homologyδ D.shortExactV
-  have SBh := (Iso.inv_comp_eq _).mp SB
-  have UB : (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv
-        ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2)
-        ≫ (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-        ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁)
-      = groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl :=
-    CFT.ProfiniteCohomology.tateNegTwo_tateδ_conj_eq_homologyδ D.subrepUDShortComplex_shortExact
-  -- δ commutes with `restrictedDeflationHomologyLE` (child -2-1), degrees `(1,0)`.
-  -- (Main normalised the LE-core to degrees `n, n-1`; specialise at `n = 1`, restating with
-  -- the literal `0` in place of the defeq `1 - 1` so simp matching succeeds under the
-  -- dependently-typed degree positions.)
-  have DH : groupHomology.δ D.shortExactV 1 0 (by norm_num)
-        ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ 0
-      = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 (by norm_num) :=
-    D.δ_comp_restrictedDeflationHomologyLE 1 le_rfl
-  -- Transport-iso δ-naturality (already proven) and the H₀ transport bridge `KT`.
-  have HT : (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom
-        ≫ TateCohomology.δ D.shortExactU (-2)
-      = TateCohomology.δ D.subrepUDShortComplex_shortExact (-2)
-        ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (-1)).hom :=
-    D.restrictedInfTransTateIso_δ_naturality (-2)
-  have KT : (restrictedInfTransTateIso h D.SU₁ D.hU₁ (-1)).hom ≫ Q
-      = (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-        ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
-    (Iso.eq_inv_comp _).mpr hF
-  -- Reduce each leg (after cancelling the mono `Q`) to the shared homology form.
-  -- Everything below is term-mode: the `tateCohomology`/`tateCohomologyFunctor.obj`
-  -- and `subrepUD ≡ (subrepUDShortComplex).Xⱼ` defeqs block `rw`/`simp`'s
-  -- motive/type-correctness check (exactly as documented in the whole-layer
-  -- `CFT.ProfiniteCohomology.tateδ_comp_deflation_negTwo`), but are transparent to
-  -- term elaboration.
-  have lhsRed : (TateCohomology.δ D.shortExactV (-2)
-        ≫ restrictedDeflationTateNegOne h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁) ≫ Q
-      = (tateNegIsoHomology
-            (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-              (by norm_num)).hom
-        ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr :=
-    (Category.assoc _ _ _).trans
-      ((congrArg (TateCohomology.δ D.shortExactV (-2) ≫ ·) hHB).trans
-        (((reassoc_of% SBh)
-            (restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ 0 ≫ Tr)).trans
-          (congrArg
-            ((tateNegIsoHomology
-                (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom ≫ ·)
-            ((reassoc_of% DH) Tr))))
-  have rhsRed : (restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-        ≫ TateCohomology.δ D.shortExactU (-2)) ≫ Q
-      = (tateNegIsoHomology
-            (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-              (by norm_num)).hom
-        ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr := by
-    have EL2 : restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-        = ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-          ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom := by
-      rw [restrictedDeflationTateNeg_eq_layer h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2)
-        (by norm_num) 1 (by norm_num)]
-      rfl
-    -- With the layer pre-unfolded by `EL2` (a cheap defeq on a small term), the
-    -- target-leg reduction is term-mode reassociation plus the transport (`HT`),
-    -- H₀-transport (`KT`) and coefficient (`UB`) bridges; each object-spelling
-    -- junction is crossed a bounded number of times, so no motive/`whnf` blowup.
-    have HTK : (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom
-          ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q
-        = TateCohomology.δ D.subrepUDShortComplex_shortExact (-2)
-          ≫ (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-            ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
-      (Category.assoc _ _ _).symm.trans
-        ((congrArg (· ≫ Q) HT).trans
-          ((Category.assoc _ _ _).trans
-            (congrArg (TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫ ·) KT)))
-    calc (restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-            ≫ TateCohomology.δ D.shortExactU (-2)) ≫ Q
-        = restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-            ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q := Category.assoc _ _ _
-      _ = (((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv) ≫
-              (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom)
-            ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q :=
-          congrArg (· ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q) EL2
-      _ = ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-            ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom ≫ TateCohomology.δ D.shortExactU
-              (-2) ≫ Q := Category.assoc _ _ _
-      _ = ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-            ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
-              (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-                ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
-          congrArg (((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv) ≫ ·) HTK
-      _ = (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ (restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1 ≫
-              (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-              ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
-                (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-                  ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁)
-                    ≫ Tr := Category.assoc _ _ _
-      _ = (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv
-              ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
-                (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-                  ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
-          congrArg ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom ≫ ·) (Category.assoc _ _ _)
-      _ = (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr :=
-          congrArg (fun t => (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-              ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1 ≫ t)
-                ((reassoc_of% UB) Tr)
-  -- Assemble: cancel the mono `Q` and glue the two reductions.
-  rw [← cancel_mono Q]
-  exact lhsRed.trans rhsRed.symm
+        ≫ TateCohomology.δ D.shortExactU (-2) :=
+  D.toPrime.restrictedTateδ_deflationCore_negTwo
 
 end CompatibleRestrictedSES
 
@@ -2188,7 +2735,6 @@ end CompatibleRestrictedSES
 --   (δ commutes with restrictedDeflationTransition; assembled, n, n+1 ≤ -1)
 -- The `n ≤ -3` clause chases a five-factor homology/transport square through
 -- several `reassoc`/`congrArg` steps across the defeq `subrepUD ≡ Xⱼ` boundary.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **δ commutes with `restrictedDeflationTransition`** (reusable general law,
 analogue of `CFT.ProfiniteCohomology.tateδ_comp_deflation`): for a compatible SES
 of restricted layers `D` and every `n, n+1 ≤ -1` (equivalently `n ≤ -2`), the
@@ -2201,125 +2747,8 @@ boundary terms.  Assembled from the two degree clauses by case split on `n`:
 * `n ≤ -3` — both legs are the `_neg` clause (both degrees `≤ -2`). -/
 theorem restrictedTateδ_comp_deflationTransition (D : CompatibleRestrictedSES (A := A) h)
     (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1) :
-    RestrictedTateδDeflationSquare h D n hn hn1 := by
-  by_cases hc : n = -2
-  · -- Boundary clause: source leg is `_negOne` at `-1`, target leg is `_neg` at `-2`.
-    subst hc
-    change TateCohomology.δ D.shortExactV (-2)
-          ≫ restrictedDeflationTransition h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (-1) (by norm_num)
-        = restrictedDeflationTransition h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-          ≫ TateCohomology.δ D.shortExactU (-2)
-    rw [restrictedDeflationTransition_negOne h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (by norm_num),
-        restrictedDeflationTransition_neg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2)
-          (by norm_num) (by norm_num)]
-    exact D.restrictedTateδ_deflationCore_negTwo
-  · -- Generic clause: `n ≤ -3`, both legs are the `_neg` clause (both degrees ≤ -2).
-    have hn3 : n ≤ -3 := by omega
-    unfold RestrictedTateδDeflationSquare
-    -- Degree bookkeeping.  Source leg (position 3) sits at degree `n` and homology
-    -- degree `N+1`; target leg (position 1) at degree `n+1` and homology degree `N`.
-    obtain ⟨N, hN⟩ : ∃ N, (-n - 1).toNat = N + 1 := ⟨(-n - 1).toNat - 1, by omega⟩
-    have hM : (-(n + 1) - 1).toNat = N := by omega
-    have : NeZero (N + 1) := ⟨by omega⟩
-    have : NeZero N := ⟨by omega⟩
-    have : NeZero (N + 1 - 1) := ⟨by omega⟩
-    have hmn : n = -(((N + 1 : ℕ) : ℤ) + 1) := by push_cast; omega
-    have hmn' : n + 1 = -(((N : ℕ) : ℤ) + 1) := by omega
-    -- Expand both deflation legs to `layer ≫ transport`, then to the
-    -- `tateNegIsoHomology`-conjugated homology form; normalise the homology
-    -- degrees to `N+1` (source) and `N` (target).
-    rw [restrictedDeflationTransition_neg h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (n + 1) hn1
-          (by omega),
-        restrictedDeflationTransition_neg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ n hn (by omega),
-        restrictedDeflationTateNeg_eq h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (n + 1) (by omega) N
-          hmn',
-        restrictedDeflationTateNeg_eq h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ n (by omega) (N + 1)
-          hmn]
-    simp only [restrictedDeflationTateNegLayer]
-    -- The three prerequisites, restated in the `subrepresentation`/`subrepUD`
-    -- spelling used by the deflation layers (defeq to the `ShortComplex.Xⱼ`
-    -- spelling the lemmas produce) and with homology degrees normalised to `N`.
-    have HGV : (tateNegIsoHomology (Rep.subrepresentation
-      (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃)
-            n (N + 1) hmn).inv
-          ≫ TateCohomology.δ D.shortExactV n
-          ≫ (tateNegIsoHomology (Rep.subrepresentation
-            (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
-              (n + 1) N hmn').hom
-        = groupHomology.δ D.shortExactV (N + 1) N (by omega) :=
-      tateNegIsoHomology_intertwines_δ D.shortExactV (N + 1) n hmn hmn'
-    have HGVQ : (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
-          ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact n
-          ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').hom
-        = groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega) :=
-      tateNegIsoHomology_intertwines_δ D.subrepUDShortComplex_shortExact (N + 1) n hmn hmn'
-    have H33 : groupHomology.δ D.shortExactV (N + 1) N (by omega)
-          ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ N
-        = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-          ≫ groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega) :=
-      D.δ_comp_restrictedDeflationHomologyLE (N + 1) (by omega)
-    have Htr := D.restrictedInfTransTateIso_δ_naturality n
-    -- `eG`: unfold the source `TateCohomology.δ` into the homology connecting map.
-    have eG : TateCohomology.δ D.shortExactV n
-        = (tateNegIsoHomology (Rep.subrepresentation
-          (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃)
-              n (N + 1) hmn).hom
-          ≫ groupHomology.δ D.shortExactV (N + 1) N (by omega)
-          ≫ (tateNegIsoHomology (Rep.subrepresentation
-            (Rep.quotientToInvariants A V.toSubgroup) D.SV₁ D.hV₁)
-              (n + 1) N hmn').inv := by
-      rw [← HGV]
-      simp only [Iso.hom_inv_id_assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    -- `keyUD`: move the intermediate homology connecting map across the source
-    -- transport iso, exposing the intermediate `TateCohomology.δ` over `(G/V)/Q`.
-    have keyUD : groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega)
-          ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').inv
-        = (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
-          ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact n := by
-      -- Move `tnUD1.inv` to the other side via `Iso.comp_inv_eq` (a Prop-level
-      -- rewrite, so no motive check crosses the defeq
-      -- `subrepUD h D.SUⱼ ≡ D.subrepUDShortComplex.Xⱼ` boundary), then close by
-      -- reassociating `HGVQ` term-mode.
-      rw [Iso.comp_inv_eq]
-      exact HGVQ.symm.trans (Category.assoc _ _ _).symm
-    -- Assemble: rewrite the source `TateCohomology.δ`, cancel the `tateNegIsoHomology` pair,
-    -- then splice the homology core `H33`, cross the source transport via `keyUD`,
-    -- and finally move the intermediate `TateCohomology.δ` to the target via `Htr`.  The last
-    -- three steps are done in term mode: `restrictedDeflationHomologyLE` (codomain
-    -- `subrepUD h D.SU₃`) composes with `groupHomology.δ` of
-    -- `D.subrepUDShortComplex` (codomain `D.subrepUDShortComplex.X₃`) only up to
-    -- defeq, which `rw`'s motive rejects at `instances` transparency but term
-    -- elaboration accepts.
-    rw [eG]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    refine congrArg (fun t =>
-        (tateNegIsoHomology (Rep.subrepresentation
-          (Rep.quotientToInvariants A V.toSubgroup) D.SV₃ D.hV₃)
-            n (N + 1) hmn).hom ≫ t) ?_
-    calc groupHomology.δ D.shortExactV (N + 1) N (by omega)
-            ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ N
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').inv
-            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom
-        = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-            ≫ groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega)
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').inv
-            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom :=
-          (reassoc_of% H33) _
-      _ = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
-            ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact n
-            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom :=
-          congrArg (fun t =>
-            restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1) ≫ t)
-            ((reassoc_of% keyUD) _)
-      _ = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
-            ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ n).hom
-            ≫ TateCohomology.δ D.shortExactU n :=
-          congrArg (fun t =>
-            restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-              ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv ≫ t)
-            Htr.symm
+    RestrictedTateδDeflationSquare h D n hn hn1 :=
+  restrictedTateδ_comp_deflationTransition' h D.toPrime n hn hn1
 
 end RestrictedTateδSquare
 
@@ -3223,860 +3652,5 @@ theorem restrictedDeflationTransition_naturality_hom (i : ℤ) (hi : i ≤ -1) :
       hcompat hcompat' φV φU hφ i hi hi2
 
 end RestrictedDeflTransitionNaturalityHom
-
-/-!
-### Multi-ambient generalization of the compatible restricted SES machinery
-
-The single-ambient `CompatibleRestrictedSES` above forces all three SES positions
-to be invariant submodules of *one* fixed layer `Rep.quotientToInvariants A ·`.  Some compatible
-sequences the flexible-family development needs are morphisms of SES whose three
-terms are subrepresentations of **three different** ambient reps — most notably
-the faithful `\UN`-surjectivity SES
-`0 → A'(U) → \UN_U(A) → \UN_U(A'') → 0` (`unSurjColumn_shortExact`), whose
-quotient term `\UN_U(A'')` lives over `A''` while its sub and middle terms live
-over `A`.
-
-`CompatibleRestrictedSES'` records, per position `m ∈ {1,2,3}`, its own ambient
-rep `Aₘ : Rep k G` with invariant submodules `SVₘ ⊆ Rep.quotientToInvariants Aₘ V`,
-`SUₘ ⊆ Rep.quotientToInvariants Aₘ U`, the per-position norm-transition compatibility
-`(SVₘ).map (layerNormTransition (A := Aₘ) h) ≤ SUₘ` (unchanged, over `Aₘ`), the
-two SESs of `Rep.subrepresentation`s over `G/V` and `G/U` (whose objects may now
-cross ambient reps — they are objects of one category `Rep k (G/·)` regardless),
-and the two naturality squares `natf`/`natg` for `restrictedNormTransition`
-across positions.  The single-ambient structure is the special case
-`A₁ = A₂ = A₃`; it is kept untouched above.
-
-Statements only here: the generalized law `restrictedTateδ_comp_deflationTransition'`
-(δ commutes with the position-1 and position-3 `restrictedDeflationTransition`
-legs over their own ambient reps) is stated with its proof deferred to the proof
-child `class-formations-2-flexfamily-restricted-ses-multiambient-1`, mirroring
-the single-ambient `restrictedTateδ_comp_deflationTransition` above.
--/
-section RestrictedTateδSquareMulti
-
-open CategoryTheory Representation
-
-variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
-  [IsTopologicalGroup G] [CompactSpace G] {A₁ A₂ A₃ : Rep k G}
-
-/-- **A compatible short exact sequence of restricted layers, with per-position
-ambient reps** (`\label{cf:flexibility}` / `profinite-cohom:deflation` (i)).
-Generalizes `CompatibleRestrictedSES`: position `m ∈ {1,2,3}` carries its own
-ambient rep `Aₘ` (all supplied as the implicit `{A₁ A₂ A₃ : Rep k G}` of the
-surrounding section), with an invariant submodule `SVₘ ⊆ Rep.quotientToInvariants Aₘ V` and
-`SUₘ ⊆ Rep.quotientToInvariants Aₘ U`, the per-position norm-transition compatibility
-`(SVₘ).map (layerNormTransition (A := Aₘ) h) ≤ SUₘ`, the two short exact
-sequences of `Rep.subrepresentation`s over `G/V` and `G/U` (objects may cross
-ambient reps), and the two naturality squares `natf`/`natg` for
-`restrictedNormTransition` between positions.  The single-ambient
-`CompatibleRestrictedSES` is the case `A₁ = A₂ = A₃`. -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
---   (compatible SES of restricted layers, per-position ambient reps A₁,A₂,A₃)
-structure CompatibleRestrictedSES' {V U : OpenNormalSubgroup G} (h : V ≤ U)
-    [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] where
-  /-- The invariant submodule of `A₁^V` at position 1. -/
-  SV₁ : Submodule k (Rep.quotientToInvariants A₁ V.toSubgroup)
-  /-- The invariant submodule of `A₂^V` at position 2. -/
-  SV₂ : Submodule k (Rep.quotientToInvariants A₂ V.toSubgroup)
-  /-- The invariant submodule of `A₃^V` at position 3. -/
-  SV₃ : Submodule k (Rep.quotientToInvariants A₃ V.toSubgroup)
-  /-- The invariant submodule of `A₁^U` at position 1. -/
-  SU₁ : Submodule k (Rep.quotientToInvariants A₁ U.toSubgroup)
-  /-- The invariant submodule of `A₂^U` at position 2. -/
-  SU₂ : Submodule k (Rep.quotientToInvariants A₂ U.toSubgroup)
-  /-- The invariant submodule of `A₃^U` at position 3. -/
-  SU₃ : Submodule k (Rep.quotientToInvariants A₃ U.toSubgroup)
-  hV₁ : ∀ g, SV₁ ≤ SV₁.comap ((Rep.quotientToInvariants A₁ V.toSubgroup).ρ g)
-  hV₂ : ∀ g, SV₂ ≤ SV₂.comap ((Rep.quotientToInvariants A₂ V.toSubgroup).ρ g)
-  hV₃ : ∀ g, SV₃ ≤ SV₃.comap ((Rep.quotientToInvariants A₃ V.toSubgroup).ρ g)
-  hU₁ : ∀ g, SU₁ ≤ SU₁.comap ((Rep.quotientToInvariants A₁ U.toSubgroup).ρ g)
-  hU₂ : ∀ g, SU₂ ≤ SU₂.comap ((Rep.quotientToInvariants A₂ U.toSubgroup).ρ g)
-  hU₃ : ∀ g, SU₃ ≤ SU₃.comap ((Rep.quotientToInvariants A₃ U.toSubgroup).ρ g)
-  hcompat₁ : SV₁.map (layerNormTransition (A := A₁) h) ≤ SU₁
-  hcompat₂ : SV₂.map (layerNormTransition (A := A₂) h) ≤ SU₂
-  hcompat₃ : SV₃.map (layerNormTransition (A := A₃) h) ≤ SU₃
-  /-- The `G/V`-layer SES maps between the restricted subrepresentations (which
-  may cross ambient reps `A₁ → A₂ → A₃`). -/
-  fV : Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup) SV₁ hV₁ ⟶
-    Rep.subrepresentation (Rep.quotientToInvariants A₂ V.toSubgroup) SV₂ hV₂
-  gV : Rep.subrepresentation (Rep.quotientToInvariants A₂ V.toSubgroup) SV₂ hV₂ ⟶
-    Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) SV₃ hV₃
-  zeroV : fV ≫ gV = 0
-  shortExactV : (ShortComplex.mk fV gV zeroV).ShortExact
-  -- NOTE (Option A, task `class-formations-un-residual-source-layer-cohtrivial-reformulate-1`).
-  -- The former `shortExactVQ` field (short-exactness of the source SES after
-  -- `Q`-invariants) has been REMOVED from this structure.  It is NOT derivable
-  -- from `shortExactV` — right-exactness of `(gV)^Q` is an `H¹(Q, subrep_V₁)`-type
-  -- obstruction that FAILS in general (concrete counterexample:
-  -- `k = ℤ`, `G = ℤ/2`, `V = ⊥`, giving `H¹(ℤ/2, ℤ_sign) = ℤ/2 ≠ 0`; see the
-  -- reformulate task).  It holds only under a genuine `Q`-cohomological-triviality
-  -- hypothesis on the source layers (in `dual:abstract` supplied by divisibility ⇒
-  -- `ℤ`-injectivity of the universal norms, blueprint `\label{cf:tate-les-lc-surj}`).
-  -- To avoid burdening the many `≤ -1` δ-naturality consumers of
-  -- `CompatibleRestrictedSES'` — which do NOT use the `Q`-invariants
-  -- short-exactness — the datum is now passed as an EXPLICIT argument
-  -- (`CompatibleRestrictedSES'.QShortExact D`) only to the degree-0 `Q`-seam
-  -- machinery (`restrictedNormSnakeHomQ''` etc.), supplied at the site where the
-  -- coh-triviality hypothesis is in force (`unSurjColumn_shortExactQ`).
-  /-- The `G/U`-layer SES maps between the restricted subrepresentations. -/
-  fU : Rep.subrepresentation (Rep.quotientToInvariants A₁ U.toSubgroup) SU₁ hU₁ ⟶
-    Rep.subrepresentation (Rep.quotientToInvariants A₂ U.toSubgroup) SU₂ hU₂
-  gU : Rep.subrepresentation (Rep.quotientToInvariants A₂ U.toSubgroup) SU₂ hU₂ ⟶
-    Rep.subrepresentation (Rep.quotientToInvariants A₃ U.toSubgroup) SU₃ hU₃
-  zeroU : fU ≫ gU = 0
-  shortExactU : (ShortComplex.mk fU gU zeroU).ShortExact
-  /-- Naturality of `fV`/`fU` w.r.t. the restricted norm transitions on positions
-  1 and 2 (each over its own ambient rep): the morphism of SES commutes with the
-  vertical deflation legs. -/
-  natf : (restrictedNormTransition h SV₂ SU₂ hV₂ hU₂ hcompat₂).comp fV.hom.toLinearMap
-    = fU.hom.toLinearMap.comp (restrictedNormTransition h SV₁ SU₁ hV₁ hU₁ hcompat₁)
-  /-- Naturality of `gV`/`gU` w.r.t. the restricted norm transitions on positions
-  2 and 3. -/
-  natg : (restrictedNormTransition h SV₃ SU₃ hV₃ hU₃ hcompat₃).comp gV.hom.toLinearMap
-    = gU.hom.toLinearMap.comp (restrictedNormTransition h SV₂ SU₂ hV₂ hU₂ hcompat₂)
-
-/-! ### The multi-ambient `CompatibleRestrictedSES'` supporting machinery
-
-The per-position analogue of the single-ambient `CompatibleRestrictedSES`
-namespace.  Every intermediate object is taken over its own ambient rep
-`A₁`/`A₂`/`A₃`; the constructions that never compare `A`-vectors across positions
-(the transported `subrepUD` SES, its short-exactness, and the transport-iso
-δ-naturality) go through verbatim, while the two homology-core lemmas that require
-the cross-position `A`-vector coefficient-naturality bridge are deferred to proof
-children. -/
-namespace CompatibleRestrictedSES'
-
-variable {V U : OpenNormalSubgroup G} {h : V ≤ U}
-  [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]
-
-/-- **The `Q`-invariants short-exactness datum of the source SES of `D`**
-(`Q := quotOfQuot V U = U/V`).  This is the type of the datum formerly recorded
-as the `shortExactVQ` field: short-exactness of `ShortComplex.mk D.fV D.gV D.zeroV`
-after applying `Rep.quotientToInvariantsFunctor Q`.  It is NOT derivable from
-`D.shortExactV` (right-exactness of `(gV)^Q` is an `H¹(Q, subrep_V₁)`-type
-obstruction that fails in general), so it is now supplied as an explicit argument
-to the degree-0 `Q`-seam machinery only, where the coh-triviality hypothesis is
-in force. -/
--- blueprint.tex cf:tate-les-lc(i) (Q-invariants short-exactness datum, explicit argument)
-def QShortExact
-    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) : Prop :=
-  ((ShortComplex.mk D.fV D.gV D.zeroV).map
-    (Rep.quotientToInvariantsFunctor (k := k)
-      (quotOfQuot V.toSubgroup U.toSubgroup))).ShortExact
-
-/-- The transported sub-object map `subrepUD₁ ⟶ subrepUD₂` over `(G/V)/Q`
-(per-position ambient reps; mirror of `CompatibleRestrictedSES.subrepUDf`). -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
-noncomputable def subrepUDf (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    subrepUD h D.SU₁ D.hU₁ ⟶ subrepUD h D.SU₂ D.hU₂ :=
-  Rep.liftHomOfSurj
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
-    ((restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU
-      ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).inv)
-
-attribute [implicit_reducible] subrepUDf
-
-/-- The transported quotient map `subrepUD₂ ⟶ subrepUD₃` over `(G/V)/Q`. -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
-noncomputable def subrepUDg (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    subrepUD h D.SU₂ D.hU₂ ⟶ subrepUD h D.SU₃ D.hU₃ :=
-  Rep.liftHomOfSurj
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
-    ((restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
-      ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv)
-
-attribute [implicit_reducible] subrepUDg
-
-set_option backward.isDefEq.respectTransparency.types false in
-/-- `res e` of `subrepUDf` is `φ₁ ≫ D.fU ≫ φ₂⁻¹`. -/
-lemma subrepUDf_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).map
-        D.subrepUDf
-      = (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU
-        ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).inv := by
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  rw [Rep.resMap_hom_toLinearMap]
-  simp only [subrepUDf, Rep.liftHomOfSurj_toLinearMap]
-
-set_option backward.isDefEq.respectTransparency.types false in
-/-- `res e` of `subrepUDg` is `φ₂ ≫ D.gU ≫ φ₃⁻¹`. -/
-lemma subrepUDg_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).map
-        D.subrepUDg
-      = (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
-        ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv := by
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.ext
-  rw [Rep.resMap_hom_toLinearMap]
-  simp only [subrepUDg, Rep.liftHomOfSurj_toLinearMap]
-
-/-- Intertwining of `subrepUDf` with `D.fU`. -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
-theorem restrictedInfTransCoeffIso_intertwines_fU
-    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).map
-          D.subrepUDf
-        ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom
-      = (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU := by
-  rw [D.subrepUDf_resFunctor_map, Category.assoc, Category.assoc,
-    Iso.inv_hom_id, Category.comp_id]
-
-/-- Intertwining of `subrepUDg` with `D.gU`. -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
-theorem restrictedInfTransCoeffIso_intertwines_gU
-    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).map
-          D.subrepUDg
-        ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).hom
-      = (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU := by
-  rw [D.subrepUDg_resFunctor_map, Category.assoc, Category.assoc,
-    Iso.inv_hom_id, Category.comp_id]
-
-/-- `subrepUDf ≫ subrepUDg = 0`. -/
-lemma subrepUDf_comp_subrepUDg
-    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    D.subrepUDf ≫ D.subrepUDg = 0 := by
-  apply (Rep.resFunctor
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-      h).symm.toMonoidHom).map_injective
-  rw [Functor.map_comp, Functor.map_zero, D.subrepUDf_resFunctor_map,
-    D.subrepUDg_resFunctor_map]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  slice_lhs 2 3 => rw [D.zeroU]
-  rw [Limits.zero_comp, Limits.comp_zero]
-
-/-- **The intermediate `subrepUD` short complex over `(G/V)/Q`** (per-position). -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
-noncomputable def subrepUDShortComplex
-    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    ShortComplex (Rep k ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)) :=
-  ShortComplex.mk D.subrepUDf D.subrepUDg D.subrepUDf_comp_subrepUDg
-
-attribute [implicit_reducible] subrepUDShortComplex
-
-/-- **The intermediate `subrepUD` sequence over `(G/V)/Q` is short exact.** -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
-theorem subrepUDShortComplex_shortExact
-    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    (D.subrepUDShortComplex).ShortExact := by
-  set F := Rep.resFunctor (k := k)
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
-    with hF
-  have Θ : (D.subrepUDShortComplex).map F ≅ ShortComplex.mk D.fU D.gU D.zeroU :=
-    ShortComplex.isoMk
-      (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)
-      (restrictedInfTransCoeffIso h D.SU₂ D.hU₂)
-      (restrictedInfTransCoeffIso h D.SU₃ D.hU₃)
-      (by
-        change (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom ≫ D.fU
-          = F.map D.subrepUDf ≫ (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom
-        exact (D.restrictedInfTransCoeffIso_intertwines_fU).symm)
-      (by
-        change (restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
-          = F.map D.subrepUDg ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).hom
-        exact (D.restrictedInfTransCoeffIso_intertwines_gU).symm)
-  have hmapSE : ((D.subrepUDShortComplex).map F).ShortExact :=
-    (ShortComplex.shortExact_iff_of_iso Θ).mpr D.shortExactU
-  refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
-  · exact (D.subrepUDShortComplex.exact_map_iff_of_faithful F).mp hmapSE.exact
-  · have hmf : Mono (F.map (D.subrepUDShortComplex).f) := hmapSE.mono_f
-    exact F.mono_of_mono_map hmf
-  · have hef : Epi (F.map (D.subrepUDShortComplex).g) := hmapSE.epi_g
-    exact F.epi_of_epi_map hef
-
-/-! #### The per-position deflation coefficient morphisms and δ-commutation
-
-Multi-ambient analogue of the single-ambient
-`restrictedDeflCoeffFamily_naturality`/`coeff₁₂₃`/`coeff_naturality_f`/`_g`
-machinery.  The bridge lemma below is generalized to two positions `a`/`b` over
-**different** ambient reps `Aa`/`Ab`: the a-side value lives over `Aa`, the
-b-side value over `Ab`, and the final `A`-vector comparison happens on the b-side
-(over `Ab`).  Each `A`-vector comparison stays internally consistent per position,
-so the argument goes through verbatim. -/
-
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
---   (bridge: natf/natg ⟹ naturality of the deflation coefficient family;
---    per-position ambient reps Aa, Ab)
-/-- **Bridge lemma (per-position ambient reps): naturality of the restricted
-deflation coefficient family.** -/
-private lemma restrictedDeflCoeffFamily_naturality'
-    {Aa Ab : Rep k G}
-    (SVa : Submodule k (Rep.quotientToInvariants Aa V.toSubgroup))
-    (SVb : Submodule k (Rep.quotientToInvariants Ab V.toSubgroup))
-    (SUa : Submodule k (Rep.quotientToInvariants Aa U.toSubgroup))
-    (SUb : Submodule k (Rep.quotientToInvariants Ab U.toSubgroup))
-    (hVa : ∀ g, SVa ≤ SVa.comap ((Rep.quotientToInvariants Aa V.toSubgroup).ρ g))
-    (hVb : ∀ g, SVb ≤ SVb.comap ((Rep.quotientToInvariants Ab V.toSubgroup).ρ g))
-    (hUa : ∀ g, SUa ≤ SUa.comap ((Rep.quotientToInvariants Aa U.toSubgroup).ρ g))
-    (hUb : ∀ g, SUb ≤ SUb.comap ((Rep.quotientToInvariants Ab U.toSubgroup).ρ g))
-    (hca : SVa.map (layerNormTransition (A := Aa) h) ≤ SUa)
-    (hcb : SVb.map (layerNormTransition (A := Ab) h) ≤ SUb)
-    (fV : Rep.subrepresentation (Rep.quotientToInvariants Aa V.toSubgroup) SVa hVa ⟶
-      Rep.subrepresentation (Rep.quotientToInvariants Ab V.toSubgroup) SVb hVb)
-    (fU : Rep.subrepresentation (Rep.quotientToInvariants Aa U.toSubgroup) SUa hUa ⟶
-      Rep.subrepresentation (Rep.quotientToInvariants Ab U.toSubgroup) SUb hUb)
-    (fUD : subrepUD h SUa hUa ⟶ subrepUD h SUb hUb)
-    (hnat : (restrictedNormTransition h SVb SUb hVb hUb hcb).comp fV.hom.toLinearMap
-      = fU.hom.toLinearMap.comp (restrictedNormTransition h SVa SUa hVa hUa hca))
-    (hfUD : (Rep.resFunctor
-          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-            h).symm.toMonoidHom).map fUD
-        = (restrictedInfTransCoeffIso h SUa hUa).hom ≫ fU
-          ≫ (restrictedInfTransCoeffIso h SUb hUb).inv) :
-    fV ≫ (Rep.toCoinvariantsMkQ
-            (Rep.subrepresentation (Rep.quotientToInvariants Ab V.toSubgroup) SVb hVb)
-            (quotOfQuot V.toSubgroup U.toSubgroup)
-          ≫ (Rep.resFunctor
-              (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
-              (restrictedCoeffNormLE h SVb SUb hVb hUb hcb))
-      = (Rep.toCoinvariantsMkQ
-            (Rep.subrepresentation (Rep.quotientToInvariants Aa V.toSubgroup) SVa hVa)
-            (quotOfQuot V.toSubgroup U.toSubgroup)
-          ≫ (Rep.resFunctor
-              (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
-              (restrictedCoeffNormLE h SVa SUa hVa hUa hca))
-        ≫ (Rep.resFunctor
-            ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
-              (QuotientGroup.mk'
-                (quotOfQuot V.toSubgroup U.toSubgroup)))).map fUD := by
-  apply Rep.hom_ext
-  ext x
-  change (restrictedCoeffNormLE h SVb SUb hVb hUb hcb).hom
-        (Coinvariants.mk _ (fV.hom x))
-      = fUD.hom ((restrictedCoeffNormLE h SVa SUa hVa hUa hca).hom
-          (Coinvariants.mk _ x))
-  set wa := (restrictedCoeffNormLE h SVa SUa hVa hUa hca).hom (Coinvariants.mk _ x)
-    with hwa
-  have hUDlin : fUD.hom.toLinearMap
-      = ((restrictedInfTransCoeffIso h SUa hUa).hom ≫ fU
-          ≫ (restrictedInfTransCoeffIso h SUb hUb).inv).hom.toLinearMap := by
-    have hc := congrArg (fun m => m.hom.toLinearMap) hfUD
-    rwa [Rep.resMap_hom_toLinearMap] at hc
-  have hUDx : fUD.hom wa
-      = (restrictedInfTransCoeffIso h SUb hUb).inv.hom
-          (fU.hom ((restrictedInfTransCoeffIso h SUa hUa).hom.hom wa)) := by
-    have h2 := LinearMap.congr_fun hUDlin wa
-    simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
-      Representation.IntertwiningMap.toLinearMap_apply] at h2
-    exact h2
-  rw [hUDx]
-  have hφa : (restrictedInfTransCoeffIso h SUa hUa).hom.hom wa
-      = restrictedNormTransition h SVa SUa hVa hUa hca x := by
-    apply Subtype.ext
-    apply Subtype.ext
-    simp only [restrictedInfTransCoeffIso]
-    change ((wa.val : Rep.quotientToInvariants Aa V.toSubgroup) : Aa)
-      = ((layerNormTransition (A := Aa) h (x : Rep.quotientToInvariants Aa V.toSubgroup)
-            : Rep.quotientToInvariants Aa U.toSubgroup) : Aa)
-    have hwv : ((wa.val : Rep.quotientToInvariants Aa V.toSubgroup) : Aa)
-        = ((normEndo (Rep.quotientToInvariants Aa V.toSubgroup)
-          (quotOfQuot V.toSubgroup U.toSubgroup)
-            (x : Rep.quotientToInvariants Aa V.toSubgroup) : Rep.quotientToInvariants Aa
-              V.toSubgroup) : Aa) := by
-      rw [hwa]
-      exact congrArg (fun t : (Rep.quotientToInvariants Aa V.toSubgroup).V => (t : Aa))
-        (restrictedCoeffNormLE_coe h SVa SUa hVa hUa hca x)
-    rw [hwv, normEndo_quotOfQuot_coe]
-  rw [hφa]
-  have hnatx := LinearMap.congr_fun hnat x
-  simp only [LinearMap.comp_apply,
-    Representation.IntertwiningMap.toLinearMap_apply] at hnatx
-  rw [← hnatx]
-  apply Subtype.ext
-  apply Subtype.ext
-  apply Subtype.ext
-  have hLA : ((((restrictedCoeffNormLE h SVb SUb hVb hUb hcb).hom
-            (Coinvariants.mk _ (fV.hom x))).val : Rep.quotientToInvariants Ab V.toSubgroup) : Ab)
-      = ((layerNormTransition (A := Ab) h (fV.hom x : Rep.quotientToInvariants Ab V.toSubgroup)
-            : Rep.quotientToInvariants Ab U.toSubgroup) : Ab) := by
-    have h1 := congrArg (fun t : (Rep.quotientToInvariants Ab V.toSubgroup).V => (t : Ab))
-      (restrictedCoeffNormLE_coe h SVb SUb hVb hUb hcb (fV.hom x))
-    rw [h1, normEndo_quotOfQuot_coe]
-  have hRA : ((((restrictedInfTransCoeffIso h SUb hUb).inv.hom
-            (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x))).val
-              : Rep.quotientToInvariants Ab V.toSubgroup) : Ab)
-      = ((layerNormTransition (A := Ab) h (fV.hom x : Rep.quotientToInvariants Ab V.toSubgroup)
-            : Rep.quotientToInvariants Ab U.toSubgroup) : Ab) := by
-    have hpres : ∀ w : (subrepUD h SUb hUb).V,
-        (((restrictedInfTransCoeffIso h SUb hUb).hom.hom w : Rep.quotientToInvariants Ab
-          U.toSubgroup) : Ab)
-          = ((w.val : Rep.quotientToInvariants Ab V.toSubgroup) : Ab) := by
-      intro w
-      simp only [restrictedInfTransCoeffIso]
-      rfl
-    have hround : (restrictedInfTransCoeffIso h SUb hUb).hom.hom
-          ((restrictedInfTransCoeffIso h SUb hUb).inv.hom
-            (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x)))
-        = restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x) := by
-      have h4 := congrArg (fun m => m
-        (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x)))
-        (restrictedInfTransCoeffIso h SUb hUb).inv_hom_id
-      simpa only [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] using h4
-    rw [← hpres ((restrictedInfTransCoeffIso h SUb hUb).inv.hom
-      (restrictedNormTransition h SVb SUb hVb hUb hcb (fV.hom x))), hround,
-      restrictedNormTransition_coe]
-  rw [hLA, hRA]
-
-/-- Position-1 per-position deflation coefficient morphism (over `A₁`). -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
-noncomputable def coeff₁ (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁ ⟶
-      Rep.res (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
-        (subrepUD h D.SU₁ D.hU₁) :=
-  Rep.toCoinvariantsMkQ (Rep.subrepresentation
-    (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
-      (quotOfQuot V.toSubgroup U.toSubgroup)
-    ≫ (Rep.resFunctor (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
-        (restrictedCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁)
-
-attribute [implicit_reducible] coeff₁
-
-/-- Position-2 per-position deflation coefficient morphism (over `A₂`). -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
-noncomputable def coeff₂ (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    Rep.subrepresentation (Rep.quotientToInvariants A₂ V.toSubgroup) D.SV₂ D.hV₂ ⟶
-      Rep.res (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
-        (subrepUD h D.SU₂ D.hU₂) :=
-  Rep.toCoinvariantsMkQ (Rep.subrepresentation
-    (Rep.quotientToInvariants A₂ V.toSubgroup) D.SV₂ D.hV₂)
-      (quotOfQuot V.toSubgroup U.toSubgroup)
-    ≫ (Rep.resFunctor (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
-        (restrictedCoeffNormLE h D.SV₂ D.SU₂ D.hV₂ D.hU₂ D.hcompat₂)
-
-attribute [implicit_reducible] coeff₂
-
-/-- Position-3 per-position deflation coefficient morphism (over `A₃`). -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
-noncomputable def coeff₃ (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃ ⟶
-      Rep.res (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))
-        (subrepUD h D.SU₃ D.hU₃) :=
-  Rep.toCoinvariantsMkQ (Rep.subrepresentation
-    (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
-      (quotOfQuot V.toSubgroup U.toSubgroup)
-    ≫ (Rep.resFunctor (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup))).map
-        (restrictedCoeffNormLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃)
-
-attribute [implicit_reducible] coeff₃
-
-/-- **Coefficient-naturality square `hf`** (per-position). -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
-theorem coeff_naturality_f (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    D.fV ≫ D.coeff₂
-      = D.coeff₁ ≫ (Rep.resFunctor
-          ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
-            (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup)))).map D.subrepUDf := by
-  unfold coeff₁ coeff₂
-  exact restrictedDeflCoeffFamily_naturality' D.SV₁ D.SV₂ D.SU₁ D.SU₂ D.hV₁ D.hV₂
-    D.hU₁ D.hU₂ D.hcompat₁ D.hcompat₂ D.fV D.fU D.subrepUDf D.natf
-    D.subrepUDf_resFunctor_map
-
-/-- **Coefficient-naturality square `hg`** (per-position). -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
-theorem coeff_naturality_g (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    D.gV ≫ D.coeff₃
-      = D.coeff₂ ≫ (Rep.resFunctor
-          ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
-            (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup)))).map D.subrepUDg := by
-  unfold coeff₂ coeff₃
-  exact restrictedDeflCoeffFamily_naturality' D.SV₂ D.SV₃ D.SU₂ D.SU₃ D.hV₂ D.hV₃
-    D.hU₂ D.hU₃ D.hcompat₂ D.hcompat₃ D.gV D.gU D.subrepUDg D.natg
-    D.subrepUDg_resFunctor_map
-/-- **δ commutes with `restrictedDeflationHomologyLE`** over the intermediate
-`subrepUD`-SES (per-position homology core).  Mirror of the single-ambient
-`CompatibleRestrictedSES.δ_comp_restrictedDeflationHomologyLE`; its proof needs
-the cross-position `A`-vector coefficient-family naturality bridge, deferred to
-the proof child. -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
---   (δ commutes with restrictedDeflationHomologyLE; per-position homology core)
-theorem δ_comp_restrictedDeflationHomologyLE
-    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h)
-    (n : ℕ) (hn : 1 ≤ n) :
-    groupHomology.δ D.shortExactV n (n - 1) (by omega)
-        ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (n - 1)
-      = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ n
-        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact n (n - 1) (by omega) := by
-  rw [restrictedDeflationHomologyLE_as_map, restrictedDeflationHomologyLE_as_map]
-  exact groupHomology_map_δ_naturality
-    ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
-      (QuotientGroup.mk' (quotOfQuot V.toSubgroup U.toSubgroup)))
-    D.shortExactV D.subrepUDShortComplex_shortExact
-    D.coeff₁ D.coeff₂ D.coeff₃
-    D.coeff_naturality_f D.coeff_naturality_g n (n - 1) (by omega)
-
-/-- **δ-naturality of the restricted transport iso** (per-position): the Tate
-connecting map commutes with `restrictedInfTransTateIso`, identifying the
-`(G/V)/Q` picture with the `G/U` picture.  Direct instance of the Foundations
-δ-engine; mirror of the single-ambient version. -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
---   (δ commutes with restrictedInfTransTateIso: (G/V)/Q ⇝ G/U; per-position)
-theorem restrictedInfTransTateIso_δ_naturality
-    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) (i : ℤ) :
-    (restrictedInfTransTateIso h D.SU₃ D.hU₃ i).hom
-        ≫ TateCohomology.δ D.shortExactU i
-      = TateCohomology.δ D.subrepUDShortComplex_shortExact i
-        ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (i + 1)).hom :=
-  CFT.Foundations.tateCohomologyIsoOfCompatiblePair_δ_naturality
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
-    D.shortExactU D.subrepUDShortComplex_shortExact
-    (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)
-    (restrictedInfTransCoeffIso h D.SU₂ D.hU₂)
-    (restrictedInfTransCoeffIso h D.SU₃ D.hU₃)
-    D.restrictedInfTransCoeffIso_intertwines_fU
-    D.restrictedInfTransCoeffIso_intertwines_gU
-    i
-
--- The `-2` boundary clause chases the H₀ presentation and transport square across
--- the defeq `subrepUD ≡ Xⱼ` boundary.
-set_option maxHeartbeats 800000 in
--- Genuine (non-looping) elaboration cost, per-position mirror of the single-ambient
--- core above.  MEASURED (hygiene-heartbeats-12, full `lake build`): times out at
--- `whnf` at 500000, builds green at 600000; retained at the 800000 ceiling for
--- headroom.  Not a divergent loop; the transport API does not cover this restricted
--- `subrepUᴅ` seam.
-/-- **The restricted homology core, boundary degree `-2`** (per-position).
-Mirror of the single-ambient `restrictedTateδ_deflationCore_negTwo`; deferred to
-the proof child. -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
---   (restricted homology core, boundary degree -2; per-position)
-theorem restrictedTateδ_deflationCore_negTwo
-    (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
-    TateCohomology.δ D.shortExactV (-2)
-        ≫ restrictedDeflationTateNegOne h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁
-      = restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-        ≫ TateCohomology.δ D.shortExactU (-2) := by
-  have hHB := restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero
-    h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁
-  have hF :=
-    CFT.Foundations.tateCohomologyIsoOfCompatiblePair_negOne_comp_modifiedHomologyZeroToHomologyZero
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-      (h : V.toSubgroup ≤ U.toSubgroup)).symm
-    (restrictedInfTransCoeffIso h D.SU₁ D.hU₁)
-  -- The common H₀ mono `Q` and the shared H₀ transport `Tr` (identical in `hHB`/`hF`).
-  set Q := (modifiedHomologyZeroIsoTateNegOne
-        (Rep.subrepresentation (Rep.quotientToInvariants A₁ U.toSubgroup) D.SU₁ D.hU₁)).inv
-      ≫ modifiedHomologyZeroToHomologyZero
-        (Rep.subrepresentation (Rep.quotientToInvariants A₁ U.toSubgroup) D.SU₁ D.hU₁) with hQ
-  have : Mono Q := by rw [hQ]; infer_instance
-  set Tr := groupHomology.map
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        (h : V.toSubgroup ≤ U.toSubgroup)).symm.symm.toMonoidHom
-      (resSymmResHom
-          (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-            (h : V.toSubgroup ≤ U.toSubgroup)).symm
-          (subrepUD h D.SU₁ D.hU₁)
-        ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-              (h : V.toSubgroup ≤ U.toSubgroup)).symm.symm.toMonoidHom).map
-            (restrictedInfTransCoeffIso h D.SU₁ D.hU₁).hom) 0 with hTr
-  -- Source/target coefficient `TateCohomology.δ ↔ δ` bridges
-  -- (`tateNegTwo_tateδ_conj_eq_homologyδ`).
-  have SB : (tateNegIsoHomology
-          (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-            (by norm_num)).inv
-        ≫ TateCohomology.δ D.shortExactV (-2)
-        ≫ (modifiedHomologyZeroIsoTateNegOne
-            (Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)).inv
-        ≫ modifiedHomologyZeroToHomologyZero
-            (Rep.subrepresentation (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
-      = groupHomology.δ D.shortExactV 1 0 rfl :=
-    CFT.ProfiniteCohomology.tateNegTwo_tateδ_conj_eq_homologyδ D.shortExactV
-  have SBh := (Iso.inv_comp_eq _).mp SB
-  have UB : (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv
-        ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2)
-        ≫ (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-        ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁)
-      = groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl :=
-    CFT.ProfiniteCohomology.tateNegTwo_tateδ_conj_eq_homologyδ D.subrepUDShortComplex_shortExact
-  -- δ commutes with `restrictedDeflationHomologyLE` (child -2-1), degrees `(1,0)`.
-  -- (Main normalised the LE-core to degrees `n, n-1`; specialise at `n = 1`, restating with
-  -- the literal `0` in place of the defeq `1 - 1` so simp matching succeeds under the
-  -- dependently-typed degree positions.)
-  have DH : groupHomology.δ D.shortExactV 1 0 (by norm_num)
-        ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ 0
-      = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 (by norm_num) :=
-    D.δ_comp_restrictedDeflationHomologyLE 1 le_rfl
-  -- Transport-iso δ-naturality (already proven) and the H₀ transport bridge `KT`.
-  have HT : (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom
-        ≫ TateCohomology.δ D.shortExactU (-2)
-      = TateCohomology.δ D.subrepUDShortComplex_shortExact (-2)
-        ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (-1)).hom :=
-    D.restrictedInfTransTateIso_δ_naturality (-2)
-  have KT : (restrictedInfTransTateIso h D.SU₁ D.hU₁ (-1)).hom ≫ Q
-      = (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-        ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
-    (Iso.eq_inv_comp _).mpr hF
-  -- Reduce each leg (after cancelling the mono `Q`) to the shared homology form.
-  -- Everything below is term-mode: the `tateCohomology`/`tateCohomologyFunctor.obj`
-  -- and `subrepUD ≡ (subrepUDShortComplex).Xⱼ` defeqs block `rw`/`simp`'s
-  -- motive/type-correctness check (exactly as documented in the whole-layer
-  -- `CFT.ProfiniteCohomology.tateδ_comp_deflation_negTwo`), but are transparent to
-  -- term elaboration.
-  have lhsRed : (TateCohomology.δ D.shortExactV (-2)
-        ≫ restrictedDeflationTateNegOne h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁) ≫ Q
-      = (tateNegIsoHomology
-            (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-              (by norm_num)).hom
-        ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr :=
-    (Category.assoc _ _ _).trans
-      ((congrArg (TateCohomology.δ D.shortExactV (-2) ≫ ·) hHB).trans
-        (((reassoc_of% SBh)
-            (restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ 0 ≫ Tr)).trans
-          (congrArg
-            ((tateNegIsoHomology
-                (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
-                  (-2) 1
-                (by norm_num)).hom ≫ ·)
-            ((reassoc_of% DH) Tr))))
-  have rhsRed : (restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-        ≫ TateCohomology.δ D.shortExactU (-2)) ≫ Q
-      = (tateNegIsoHomology
-            (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-              (by norm_num)).hom
-        ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-        ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr := by
-    have EL2 : restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-        = ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-          ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom := by
-      rw [restrictedDeflationTateNeg_eq_layer h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2)
-        (by norm_num) 1 (by norm_num)]
-      rfl
-    -- With the layer pre-unfolded by `EL2` (a cheap defeq on a small term), the
-    -- target-leg reduction is term-mode reassociation plus the transport (`HT`),
-    -- H₀-transport (`KT`) and coefficient (`UB`) bridges; each object-spelling
-    -- junction is crossed a bounded number of times, so no motive/`whnf` blowup.
-    have HTK : (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom
-          ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q
-        = TateCohomology.δ D.subrepUDShortComplex_shortExact (-2)
-          ≫ (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-            ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
-      (Category.assoc _ _ _).symm.trans
-        ((congrArg (· ≫ Q) HT).trans
-          ((Category.assoc _ _ _).trans
-            (congrArg (TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫ ·) KT)))
-    calc (restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-            ≫ TateCohomology.δ D.shortExactU (-2)) ≫ Q
-        = restrictedDeflationTateNeg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-            ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q := Category.assoc _ _ _
-      _ = (((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv) ≫
-              (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom)
-            ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q :=
-          congrArg (· ≫ TateCohomology.δ D.shortExactU (-2) ≫ Q) EL2
-      _ = ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-            ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ (-2)).hom ≫ TateCohomology.δ D.shortExactU
-              (-2) ≫ Q := Category.assoc _ _ _
-      _ = ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-            ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
-              (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-                ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
-          congrArg (((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv) ≫ ·) HTK
-      _ = (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ (restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1 ≫
-              (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv)
-              ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
-                (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-                  ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁)
-                    ≫ Tr := Category.assoc _ _ _
-      _ = (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) (-2) 1 (by norm_num)).inv
-              ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact (-2) ≫
-                (modifiedHomologyZeroIsoTateNegOne (subrepUD h D.SU₁ D.hU₁)).inv
-                  ≫ modifiedHomologyZeroToHomologyZero (subrepUD h D.SU₁ D.hU₁) ≫ Tr :=
-          congrArg ((tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom ≫ ·) (Category.assoc _ _ _)
-      _ = (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-            ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1
-            ≫ groupHomology.δ D.subrepUDShortComplex_shortExact 1 0 rfl ≫ Tr :=
-          congrArg (fun t => (tateNegIsoHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃) (-2) 1
-                (by norm_num)).hom
-              ≫ restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ 1 ≫ t)
-                ((reassoc_of% UB) Tr)
-  -- Assemble: cancel the mono `Q` and glue the two reductions.
-  rw [← cancel_mono Q]
-  exact lhsRed.trans rhsRed.symm
-
-end CompatibleRestrictedSES'
-
-variable {V U : OpenNormalSubgroup G} (h : V ≤ U)
-  [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)]
-
-/-- **The restricted-δ deflation naturality square, per-position ambient reps**
-(generalizes `RestrictedTateδDeflationSquare`): the Tate connecting map
-`TateCohomology.δ` commutes with the restricted deflation transition
-`restrictedDeflationTransition` on the sub-object (position 1, over `A₁`, at
-degree `n+1`) and the quotient (position 3, over `A₃`, at degree `n`) of the
-compatible SES `D`, degree-generic in `n, n+1 ≤ -1`. -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
---   (δ commutes with restrictedDeflationTransition; per-position reps; n, n+1 ≤ -1)
-def RestrictedTateδDeflationSquare' (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂)
-      (A₃ := A₃) h) (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1) : Prop :=
-  TateCohomology.δ D.shortExactV n
-      ≫ restrictedDeflationTransition h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (n + 1) hn1
-    = restrictedDeflationTransition h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ n hn
-      ≫ TateCohomology.δ D.shortExactU n
-
-attribute [implicit_reducible] RestrictedTateδDeflationSquare'
-
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
---   (δ commutes with restrictedDeflationTransition; per-position reps, assembled)
--- The `n ≤ -3` clause chases a five-factor homology/transport square across the
--- defeq `subrepUD ≡ Xⱼ` boundary.
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **δ commutes with `restrictedDeflationTransition`, per-position ambient reps**
-(generalizes `restrictedTateδ_comp_deflationTransition`): for a compatible SES of
-restricted layers `D` whose three positions live over `A₁`, `A₂`, `A₃` and every
-`n, n+1 ≤ -1`, the Tate connecting map commutes with the restricted deflation
-transitions on the two boundary terms over their own ambient reps.  This is the
-reusable law that `class-formations-2-flexfamily-hyp-3-3-2-1-2-1` packages the
-faithful `\UN` SES into, and `-2` consumes.
-
-The proof mirrors the single-ambient `restrictedTateδ_comp_deflationTransition`
-(same `n = -2` / `n ≤ -3` case split, same homology-core + transport-δ assembly),
-with every per-position object taken over its own ambient rep; it requires
-generalizing the supporting `CompatibleRestrictedSES` namespace (the `subrepUD`
-intermediate SES, the coefficient-family naturality bridge, the homology core
-`δ_comp_restrictedDeflationHomologyLE`, and the transport δ-naturality) to the
-per-position setting.  Deferred to the proof child. -/
-theorem restrictedTateδ_comp_deflationTransition' (D : CompatibleRestrictedSES' (A₁ := A₁)
-      (A₂ := A₂) (A₃ := A₃) h) (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1) :
-    RestrictedTateδDeflationSquare' h D n hn hn1 := by
-  by_cases hc : n = -2
-  · -- Boundary clause: source leg is `_negOne` at `-1`, target leg is `_neg` at `-2`.
-    subst hc
-    change TateCohomology.δ D.shortExactV (-2)
-          ≫ restrictedDeflationTransition h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (-1) (by norm_num)
-        = restrictedDeflationTransition h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2) (by norm_num)
-          ≫ TateCohomology.δ D.shortExactU (-2)
-    rw [restrictedDeflationTransition_negOne h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (by norm_num),
-        restrictedDeflationTransition_neg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (-2)
-          (by norm_num) (by norm_num)]
-    exact D.restrictedTateδ_deflationCore_negTwo
-  · -- Generic clause: `n ≤ -3`, both legs are the `_neg` clause (both degrees ≤ -2).
-    have hn3 : n ≤ -3 := by omega
-    unfold RestrictedTateδDeflationSquare'
-    obtain ⟨N, hN⟩ : ∃ N, (-n - 1).toNat = N + 1 := ⟨(-n - 1).toNat - 1, by omega⟩
-    have hM : (-(n + 1) - 1).toNat = N := by omega
-    have : NeZero (N + 1) := ⟨by omega⟩
-    have : NeZero N := ⟨by omega⟩
-    have : NeZero (N + 1 - 1) := ⟨by omega⟩
-    have hmn : n = -(((N + 1 : ℕ) : ℤ) + 1) := by push_cast; omega
-    have hmn' : n + 1 = -(((N : ℕ) : ℤ) + 1) := by omega
-    rw [restrictedDeflationTransition_neg h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (n + 1) hn1
-          (by omega),
-        restrictedDeflationTransition_neg h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ n hn (by omega),
-        restrictedDeflationTateNeg_eq h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ (n + 1) (by omega) N
-          hmn',
-        restrictedDeflationTateNeg_eq h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ n (by omega) (N + 1)
-          hmn]
-    simp only [restrictedDeflationTateNegLayer]
-    have HGV : (tateNegIsoHomology (Rep.subrepresentation
-      (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
-            n (N + 1) hmn).inv
-          ≫ TateCohomology.δ D.shortExactV n
-          ≫ (tateNegIsoHomology (Rep.subrepresentation
-            (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
-              (n + 1) N hmn').hom
-        = groupHomology.δ D.shortExactV (N + 1) N (by omega) :=
-      tateNegIsoHomology_intertwines_δ D.shortExactV (N + 1) n hmn hmn'
-    have HGVQ : (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
-          ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact n
-          ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').hom
-        = groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega) :=
-      tateNegIsoHomology_intertwines_δ D.subrepUDShortComplex_shortExact (N + 1) n hmn hmn'
-    have H33 : groupHomology.δ D.shortExactV (N + 1) N (by omega)
-          ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ N
-        = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-          ≫ groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega) :=
-      D.δ_comp_restrictedDeflationHomologyLE (N + 1) (by omega)
-    have Htr := D.restrictedInfTransTateIso_δ_naturality n
-    have eG : TateCohomology.δ D.shortExactV n
-        = (tateNegIsoHomology (Rep.subrepresentation
-          (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
-              n (N + 1) hmn).hom
-          ≫ groupHomology.δ D.shortExactV (N + 1) N (by omega)
-          ≫ (tateNegIsoHomology (Rep.subrepresentation
-            (Rep.quotientToInvariants A₁ V.toSubgroup) D.SV₁ D.hV₁)
-              (n + 1) N hmn').inv := by
-      rw [← HGV]
-      simp only [Iso.hom_inv_id_assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    have keyUD : groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega)
-          ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').inv
-        = (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
-          ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact n := by
-      rw [Iso.comp_inv_eq]
-      exact HGVQ.symm.trans (Category.assoc _ _ _).symm
-    rw [eG]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    refine congrArg (fun t =>
-        (tateNegIsoHomology (Rep.subrepresentation
-          (Rep.quotientToInvariants A₃ V.toSubgroup) D.SV₃ D.hV₃)
-            n (N + 1) hmn).hom ≫ t) ?_
-    calc groupHomology.δ D.shortExactV (N + 1) N (by omega)
-            ≫ restrictedDeflationHomologyLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁ N
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').inv
-            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom
-        = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-            ≫ groupHomology.δ D.subrepUDShortComplex_shortExact (N + 1) N (by omega)
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₁ D.hU₁) (n + 1) N hmn').inv
-            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom :=
-          (reassoc_of% H33) _
-      _ = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
-            ≫ TateCohomology.δ D.subrepUDShortComplex_shortExact n
-            ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ (n + 1)).hom :=
-          congrArg (fun t =>
-            restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1) ≫ t)
-            ((reassoc_of% keyUD) _)
-      _ = restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-            ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv
-            ≫ (restrictedInfTransTateIso h D.SU₃ D.hU₃ n).hom
-            ≫ TateCohomology.δ D.shortExactU n :=
-          congrArg (fun t =>
-            restrictedDeflationHomologyLE h D.SV₃ D.SU₃ D.hV₃ D.hU₃ D.hcompat₃ (N + 1)
-              ≫ (tateNegIsoHomology (subrepUD h D.SU₃ D.hU₃) n (N + 1) hmn).inv ≫ t)
-            Htr.symm
-
-end RestrictedTateδSquareMulti
 
 end CFT.ClassFormations

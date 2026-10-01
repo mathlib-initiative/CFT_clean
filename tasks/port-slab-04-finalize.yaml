@@ -83,6 +83,9 @@ notes: |
   remain unmeasured (reviewer item). No slab-4 verdict is difficult/deferred; ledger-wide 1 deferred (slab 10).
   Step 4: tasks/sources/slab-04-report.md, dashboard/slabs/slab-04.json (tags_landed 108).
   Step 5: TechDebt.md §P4 + Part I §6A.6 and Part II §8/§10/§12/§13/§20/§21 sharpened in place; net +74 lines.
+  Review round 1 (7b): §12 omit-placement sentence replaced by a pointer to §9 trap 2 (trap 2 now names
+  `omit … in`); §17's `unfold f` preference qualified (Mathlib defs) and §20 says it overrides it for our
+  `dite` definitions; §13 slab-4 shrinks bullet cut to 5 lines of rules. TechDebt.md net still +74.
   Lessons:
   - Next time, launch the slab seamcheck with `setsid nohup … </dev/null &` from the first call: a `( nohup … & )`
     in a call that later hits its timeout is killed with it (now Part I §6A.6; cost: a restart, 26 modules lost).
@@ -93,3 +96,5 @@ notes: |
     neither the gate nor the chunk run asks for their annotation; grep every `set_option … in` of the slab and
     look up `<Module>::<option>=<value>::<decl>` (one found here).
   - Watch for `pkill -f <pattern>` in a cleanup step: it killed this session's own shell again (Part I §4).
+  - Next time, before adding a TechDebt sentence, grep the playbook for the opposite advice on the same
+    choice (`grep -n 'unfold f' TechDebt.md`) and reconcile in the same edit.

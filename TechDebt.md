@@ -1275,7 +1275,8 @@ Each of these bit us at least once, three of them during automated insertion:
    (`unexpected token 'set_option'`).
 2. Docstrings here often *end* on a `-- blueprint.tex … -/` line. A walker that checks for a
    leading `--` before checking for a trailing `-/` steps **into** the docstring, and the flag
-   becomes inert prose. Check `-/` first.
+   becomes inert prose. Check `-/` first — for any inserted command, `omit … in` included
+   (`port-profinitecohomology-l06-2`).
 3. Above a `/-! … -/` **module-doc block** the flag binds to the doc block, which is its own
    command — a silent no-op for the following declaration.
 4. Docstring prose containing `/-` as a substring ("degrees -2/-1") breaks naive block-comment
@@ -1387,7 +1388,7 @@ The post-bump cleanup took **791 → 2** warnings. Recipes that generalize:
 | unused simp args | drop them — expect a fresh crop after any transparency change (the scoping conversion exposed 80) |
 | unscoped `maxHeartbeats` | usually obsolete post-migration — 6 of 7 were deleted; scope the rest to one declaration |
 | `simpa … using x` where `simp` suffices | plain `simp` (drop the `using` term) |
-| `unusedSectionVars` | `omit [...] in` **above** the docstring, and only for binders the linter shows inside `[...]`. Omitting a named hypothesis (`omit hS in`, or the `hS` of a mixed `omit [Finite G] hS in`) changes the explicit arity and silently shifts every positional caller. `[_ : T]` does not parse; drop the binder name instead. Fixes cascade: a lemma that drops a binder stops its callers from using it (174 → 81 → 31 → 9 → 2 over rounds). Iterate to a fixed point, and regenerate the list from a fresh cold build each round. A script that walks up from the warning to place `omit` must recognise a docstring's closing `-/` first: a docstring ending `-- blueprint … -/` swallowed the `omit` (`port-profinitecohomology-l06-2`) |
+| `unusedSectionVars` | `omit [...] in` **above** the docstring, and only for binders the linter shows inside `[...]`. Omitting a named hypothesis (`omit hS in`, or the `hS` of a mixed `omit [Finite G] hS in`) changes the explicit arity and silently shifts every positional caller. `[_ : T]` does not parse; drop the binder name instead. Fixes cascade: a lemma that drops a binder stops its callers from using it (174 → 81 → 31 → 9 → 2 over rounds). Iterate to a fixed point, and regenerate the list from a fresh cold build each round. Placing `omit` by script: §9 trap 2 |
 | a failed `omit` | read the message. `Unknown identifier X`: the binder is local to the declaration, so edit the signature. `cannot omit referenced section variable` / `failed to synthesize`: the proof needs it, so weaken to `Finite` or add `classical`. The linter reports the binder's line (often the `variable` line); under `set_option … in` it reports at the `set_option` line (`getRef`, Mathlib TODO #31729, theorems only) |
 | changing a section binder (`[Fintype G]` → `[Finite G]`) | first grep the file for `omit`/`include` lines naming it; they become "did not match any variables" errors |
 | Prop-valued `def` | `theorem`, and drop any `@[reducible]` (meaningless under proof irrelevance) |
@@ -1526,14 +1527,11 @@ trying proof variants; missing it cost several rounds of `simp`/`reassoc_of%` at
   `ext x; induction x using QuotientGroup.induction_on; rfl`. Stating the functor laws as single
   terms (`(map_congr (by ext ⟨_⟩; rfl) (by ext; rfl) n).trans (map_id _ n)`) cut 11 lines to 6
   and elaboration by about a quarter (§C12 review).
-- **Shrinks found while porting (slab 4).** Two declarations with one statement: prove the later
-  from the earlier, or the theorem from the def (−80 lines, `port-profinitecohomology-l05-2`). A
-  `J ⥤ Type` functor built only to pick a section of subsingleton fibres: `choose` + uniqueness +
-  one "compatible family → limit point" lemma (about half, `port-duality-l07-1`). Limits in two
-  concrete categories over one Type-functor: `preservesLimitIso G F ≪≫ HasLimit.isoOfNatIso h ≪≫
-  (preservesLimitIso G' D).symm` replaced an 80-line section bijection. A twice-restated
-  `eqToHom`-bridged composite: extract the square generic in `h : R = …` plus its inverse leg
-  (93 → 6 lines, `port-profinitecohomology-l07-2`).
+- **Shrinks (slab 4).** Prove a duplicate declaration from the earlier one
+  (`port-profinitecohomology-l05-2`); pick a section of subsingleton fibres by `choose` +
+  uniqueness, not a sections functor (`port-duality-l07-1`); transport limits by `preservesLimitIso
+  … ≪≫ HasLimit.isoOfNatIso … ≪≫ (preservesLimitIso …).symm` (`port-duality-l07-1`); extract a
+  repeated `eqToHom`-bridged square generic in `h : R = …` (`port-profinitecohomology-l07-2`).
 
 ---
 
@@ -1894,7 +1892,8 @@ deterministic; wall times of single runs on a loaded machine are not.
 - use one `rw` chain (`rw [← cancel_mono δ, …]`) instead of a `calc`/`Eq.trans`/`congrArg`
   ladder (a 7-step `calc` and one type-ascribed `have` beside it cost about 173M together);
 - pass the statement's own right-hand side explicitly (`Iso.inv_hom_id_assoc _ h`);
-- use `unfold f` rather than `rw [f]`, which also pays for a motive check;
+- use `unfold f` rather than `rw [f]`, which also pays for a motive check (Mathlib definitions;
+  for our own `dite` definitions `rw [f]`/`f.eq_1` avoids a seam and wins, §20);
 - pin universes (`Rep.coind.{u, u, u, u}`).
 
 **Traps.**
@@ -2153,7 +2152,8 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
   step and the checker charges `foo`); an explicit `rw [foo_eq a n]` removes the seam
   (`dualHomChainsXEquiv`, `nestedUncurryAt`, slab 2). Likewise `unfold f` / `simp only [f]` on a
   `dite`/`by_cases` definition: `rw [f]` or `rw [f.eq_1]` goes through the equation lemma (6 seams
-  on `diagonalφ`; `tateProfiniteMap_of_nonpos`, slab 4). An `rfl` API lemma does not help a
+  on `diagonalφ`; `tateProfiniteMap_of_nonpos`, slab 4); this overrides §17's elaboration-cost
+  preference for `unfold`. An `rfl` API lemma does not help a
   structure-literal functor: the lemma's own stored term is rechecked, so tag the functor
   (`limitFibreSystem`); for a functor with function-type objects add an `Equiv.refl` unfolding
   point instead (`powTypeFunctorObjEquiv`).

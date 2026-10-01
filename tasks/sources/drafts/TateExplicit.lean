@@ -2367,6 +2367,71 @@ theorem tateCup_explicit_p0_base_q1 (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   -- `((0 : ℕ) : ℤ) = 0` are defeq, so `key` closes the goal.
   exact key
 
+/-- Every class of `Ĥ^{d+1}(X)` is a Tate-`δ` image from `Ĥ^d(shiftUp X)`: the middle term
+`Ind_G X` of the shift-up sequence is Tate-acyclic, so `TateCohomology.δ` is an isomorphism.
+(Shared opening of `tateCup_explicit_pos_base` / `_pos_step_left` / `_pos_step_right`.) -/
+private theorem exists_tateδ_shiftUp_preimage (X : Rep k G) (d : ℤ)
+    (x : tateCohomology (CFT.Foundations.shiftUpShortComplex X).X₁ (d + 1)) :
+    ∃ x'', (TateCohomology.δ (CFT.Foundations.shiftUpShortComplex_shortExact X) d).hom x'' = x := by
+  have hS := CFT.Foundations.shiftUpShortComplex_shortExact X
+  have hac : ∀ n, CategoryTheory.Limits.IsZero
+      (tateCohomology (CFT.Foundations.shiftUpShortComplex X).X₂ n) :=
+    fun n => CFT.Foundations.isZero_tateCohomology_ind_full X n
+  have : IsIso (TateCohomology.δ hS d) := isIso_tateδ_of_acyclic_middle hS hac d
+  exact (ModuleCat.epi_iff_surjective _).1 inferInstance _
+
+omit [Finite G] in
+/-- Degree-index reconciliation for the ordinary connecting map: `groupCohomology.δ` into a
+degree `j = n + 1` is the one into `n + 1` followed by the `eqToHom` cast. -/
+private theorem groupCohomology_δ_eq_comp_eqToHom {S : ShortComplex (Rep k G)}
+    (hS : S.ShortExact) (n j : ℕ) (h : n + 1 = j) :
+    groupCohomology.δ hS n j h =
+      groupCohomology.δ hS n (n + 1) rfl ≫ eqToHom (congrArg (groupCohomology S.X₁) h) := by
+  subst h
+  simp
+
+/-- Round trip through `Ĥ ≅ H` across a degree cast `m = n` (`m, n ≥ 1`): it is the Tate-side
+`eqToHom` cast. -/
+private theorem isoGroupCohomology_inv_eqToHom_hom (X : Rep k G) (m n : ℕ) [NeZero m]
+    [NeZero n] (h : m = n) (Z : tateCohomology X (m : ℤ)) :
+    (CFT.Foundations.tateCohomologyIsoGroupCohomology X n).inv.hom
+        ((eqToHom (congrArg (groupCohomology X) h)).hom
+          ((CFT.Foundations.tateCohomologyIsoGroupCohomology X m).hom.hom Z)) =
+      (eqToHom (congrArg (tateCohomology X) (congrArg Nat.cast h))).hom Z := by
+  subst h
+  simp
+
+/-- Elementwise degree-naturality of the Tate connecting map: transporting a class of
+`Ĥ^{d₁}(S.X₃)` along a degree identity `d₁ = d₂` commutes with `TateCohomology.δ`.
+(Shared cast-alignment step of `tateCup_explicit_pos_step_left` / `_right`.) -/
+private theorem tateδ_hom_eqToHom {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
+    {d₁ d₂ : ℤ} (h : d₁ = d₂) (w : tateCohomology S.X₃ d₁) :
+    (TateCohomology.δ hS d₂).hom ((eqToHom (congrArg (tateCohomology S.X₃) h)).hom w) =
+      (eqToHom (congrArg (tateCohomology S.X₁) (congrArg (· + 1) h))).hom
+        ((TateCohomology.δ hS d₁).hom w) := by
+  subst h
+  simp
+
+/-- The bridge `tateδ_comp_isoGroupCohomology` read on a group-cohomology class `M`: the
+ordinary connecting map `groupCohomology.δ` is the Tate connecting map conjugated by the
+identifications `Ĥⁿ ≅ Hⁿ` (`n ≥ 1`).  (Shared step of `tateCup_explicit_pos_step_left` /
+`_right`.) -/
+private theorem groupCohomology_δ_hom_eq_tateδ {S : ShortComplex (Rep k G)}
+    (hS : S.ShortExact) (n : ℕ) [NeZero n] (M : groupCohomology S.X₃ n) :
+    (groupCohomology.δ hS n (n + 1) rfl).hom M =
+      (CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₁ (n + 1)).hom.hom
+        ((eqToHom (congrArg (tateCohomology S.X₁) (by push_cast; ring :
+          (n : ℤ) + 1 = ((n + 1 : ℕ) : ℤ)))).hom
+          ((TateCohomology.δ hS (n : ℤ)).hom
+            ((CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₃ n).inv.hom M))) := by
+  have h := congr($(CFT.Foundations.tateδ_comp_isoGroupCohomology hS n).hom
+      ((CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₃ n).inv.hom M))
+  simp only [ModuleCat.comp_apply] at h
+  rw [show (CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₃ n).hom.hom
+        ((CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₃ n).inv.hom M) = M from
+      congr($((CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₃ n).inv_hom_id).hom M)] at h
+  exact h
+
 /-- **Base case `(p, q) = (1, 1)` of the explicit Tate cup formula, `p > 0`
 branch** (blueprint `cup:tate-explicit`, Prop. 2.14, `p > 0`).
 
@@ -2405,29 +2470,26 @@ theorem tateCup_explicit_pos_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   -- The whole-group shift-up SES `0 → A → Ind_G A → shiftUp A → 0` (middle Tate-acyclic).
   have hSA := CFT.Foundations.shiftUpShortComplex_shortExact A
   have hSC := CFT.Foundations.shiftUpShortComplex_shortExact C
-  have hacA : ∀ n, CategoryTheory.Limits.IsZero
-      (tateCohomology (CFT.Foundations.shiftUpShortComplex A).X₂ n) :=
-    fun n => CFT.Foundations.isZero_tateCohomology_ind_full A n
-  have hisoA : IsIso (TateCohomology.δ hSA (0 : ℤ)) :=
-    isIso_tateδ_of_acyclic_middle hSA hacA (0 : ℤ)
   -- `TateCohomology.δ hSA 0 : Ĥ⁰(shiftUp A) ≅ Ĥ¹(A)`; write `α = TateCohomology.δ hSA 0 α''`
   -- (degree-0 class),
   -- then `α'' = tateH0ToTateZero (shiftUp A) a''` (norm-quotient regime).
   obtain ⟨α'', hα''⟩ :
       ∃ α'', (TateCohomology.δ hSA (0 : ℤ)).hom α'' = α :=
-    (ModuleCat.epi_iff_surjective _).1 inferInstance _
+    exists_tateδ_shiftUp_preimage A 0 _
   obtain ⟨a'', ha''⟩ :
       ∃ a'', (CFT.Foundations.tateH0ToTateZero
         (CFT.Foundations.shiftUpShortComplex A).X₃).hom a'' = α'' :=
     (ModuleCat.epi_iff_surjective _).1
       (CFT.Foundations.tateTyingExactRight _).2 _
+  -- The two ladder squares of the left shift-up pairing (for `hDL` and `cupH_delta_left`).
+  have hf := by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
+      MonoidalCategory.tensorHom_id] using shiftUp_ladder_left_f A B C φ
+  have hg := by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
+      MonoidalCategory.tensorHom_id] using (shiftUp_ladder_left_g A B C φ).symm
   -- `delta_left` of `tateCup` for this SES at `p = 0`, `q = 1`.
   have hDL := (tateCup_isTateCup (k := k) (G := G)).delta_left hSA hSC B
       (indPairingLeft A B C φ) φ (shiftUpPairingLeft A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.tensorHom_id] using shiftUp_ladder_left_f A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.tensorHom_id] using (shiftUp_ladder_left_g A B C φ).symm)
+      hf hg
       (0 : ℤ) (1 : ℤ)
   have hDLe := congr($(hDL).hom (α'' ⊗ₜ[k] β))
   simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
@@ -2454,10 +2516,7 @@ theorem tateCup_explicit_pos_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   -- (I) `cupH_delta_left` at representatives `a''`, `yB` (p = 0, q = 1).
   have hcdl := cupH_delta_left hSA hSC B (indPairingLeft A B C φ) φ
       (shiftUpPairingLeft A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.tensorHom_id] using shiftUp_ladder_left_f A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.tensorHom_id] using (shiftUp_ladder_left_g A B C φ).symm)
+      hf hg
       0 1 a'' yB
   rw [hgA] at hcdl
   -- Name the inner shifted-cup class `M` (in `map ∘ cupH` form, as it appears in `hDLe`).
@@ -2466,16 +2525,7 @@ theorem tateCup_explicit_pos_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       (cupH (CFT.Foundations.shiftUpShortComplex A).X₃ B 0 1 a'' yB)
     with hM
   -- (TL) Tate-`δ` ↔ group-`δ` bridge for `SC` at degree `0 + 1 = 1`, on `w := Ψ⁻¹ M`.
-  have hTL := congr($(CFT.Foundations.tateδ_comp_isoGroupCohomology hSC (0 + 1)).hom
-      ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ (0 + 1)).inv.hom M))
-  simp only [ModuleCat.comp_apply] at hTL
-  rw [show (CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ (0 + 1)).hom.hom
-        ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-          (CFT.Foundations.shiftUpShortComplex C).X₃ (0 + 1)).inv.hom M) = M from
-      congr($((CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ (0 + 1)).inv_hom_id).hom M)] at hTL
+  have hTL := groupCohomology_δ_hom_eq_tateδ hSC (0 + 1) M
   -- (hRg) rewrite the goal's ordinary-cup RHS into `grpδ`-image form via `hcdl`.
   have hRg : ((groupCohomology.functor k G (1 + 1)).map φ).hom
         (cupH A B 1 1
@@ -2483,50 +2533,11 @@ theorem tateCup_explicit_pos_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
       = (groupCohomology.δ hSC (0 + 1) (1 + 1) (by omega)).hom M := by
     rw [groupCohomology.functor_map]; exact hcdl.symm
   rw [hRg]
-  -- Degree-index reconciliation helpers.
-  have hdgen : ∀ (j : ℕ) (h : (0 + 1) + 1 = j),
-      groupCohomology.δ hSC (0 + 1) j h
-        = groupCohomology.δ hSC (0 + 1) ((0 + 1) + 1) rfl ≫
-          eqToHom (congrArg (groupCohomology (CFT.Foundations.shiftUpShortComplex C).X₁) h) := by
-    intro j h; subst h; simp
-  have hpsigen : ∀ (m n : ℕ) [NeZero m] [NeZero n] (h : m = n),
-      eqToHom (congrArg (groupCohomology (CFT.Foundations.shiftUpShortComplex C).X₁) h) ≫
-          (CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁ n).inv
-        = (CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁ m).inv ≫
-          eqToHom (congrArg (tateCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁)
-            (by rw [h] : ((m : ℕ) : ℤ) = ((n : ℕ) : ℤ))) := by
-    intro m n _ _ h; subst h; simp
-  have htdgen : ∀ (d₁ d₂ : ℤ) (h : d₁ = d₂),
-      eqToHom (congrArg (tateCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₃) h) ≫
-          TateCohomology.δ hSC d₂
-        = TateCohomology.δ hSC d₁ ≫
-          eqToHom (congrArg (tateCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁) (by rw [h])) := by
-    intro d₁ d₂ h; subst d₂; simp
   -- (hL) LHS degree normalization to match `hDLe` (all defeq).
   have hL : (tateCup A B C φ ((1 : ℕ) : ℤ) ((1 : ℕ) : ℤ)).hom (α ⊗ₜ[k] β)
       = (tateCup (CFT.Foundations.shiftUpShortComplex A).X₁ B
           (CFT.Foundations.shiftUpShortComplex C).X₁ φ ((0 : ℤ) + 1) (1 : ℤ)).hom
           (α ⊗ₜ[k] β) := rfl
-  -- (htd_el) elementwise Tate-`δ` degree naturality (`↑0+↑1` vs `↑(0+1)`).
-  have htd_el : ∀ (w : tateCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ ((0 + 1 : ℕ) : ℤ)),
-      (TateCohomology.δ hSC ((0 : ℤ) + (1 : ℤ))).hom
-          ((eqToHom (congrArg (tateCohomology
-              (CFT.Foundations.shiftUpShortComplex C).X₃)
-              (by norm_num : ((0 + 1 : ℕ) : ℤ) = (0 : ℤ) + (1 : ℤ)))).hom w)
-        = (eqToHom (congrArg (tateCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁)
-            (by norm_num : ((0 + 1 : ℕ) : ℤ) + 1 = ((0 : ℤ) + (1 : ℤ)) + 1))).hom
-            ((TateCohomology.δ hSC ((0 + 1 : ℕ) : ℤ)).hom w) := by
-    intro w
-    have hcomp := congr($(htdgen ((0 + 1 : ℕ) : ℤ) ((0 : ℤ) + (1 : ℤ))
-      (by norm_num)).hom w)
-    simpa only [ModuleCat.comp_apply] using hcomp
   -- (hpsi_el) elementwise group-side iso round-trip collapse (RHS).
   have hpsi_el : ∀ (Z : tateCohomology
         (CFT.Foundations.shiftUpShortComplex C).X₁ ((0 + 1 + 1 : ℕ) : ℤ)),
@@ -2537,24 +2548,14 @@ theorem tateCup_explicit_pos_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
               (CFT.Foundations.shiftUpShortComplex C).X₁ (0 + 1 + 1)).hom.hom Z))
         = (eqToHom (congrArg (tateCohomology
             (CFT.Foundations.shiftUpShortComplex C).X₁)
-            (by norm_num : ((0 + 1 + 1 : ℕ) : ℤ) = ((1 + 1 : ℕ) : ℤ)))).hom Z := by
-    intro Z
-    have hcomp := congr($(hpsigen (0 + 1 + 1) (1 + 1) (by omega)).hom
-      ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₁ (0 + 1 + 1)).hom.hom Z))
-    simp only [ModuleCat.comp_apply] at hcomp
-    rw [show (CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁ (0 + 1 + 1)).inv.hom
-          ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁ (0 + 1 + 1)).hom.hom Z) = Z from
-        congr($((CFT.Foundations.tateCohomologyIsoGroupCohomology
-          (CFT.Foundations.shiftUpShortComplex C).X₁ (0 + 1 + 1)).hom_inv_id).hom Z)] at hcomp
-    exact hcomp
+            (by norm_num : ((0 + 1 + 1 : ℕ) : ℤ) = ((1 + 1 : ℕ) : ℤ)))).hom Z :=
+    fun Z => isoGroupCohomology_inv_eqToHom_hom _ (0 + 1 + 1) (1 + 1) (by omega) Z
   -- Assemble: LHS → `TateCohomology.δ` form; RHS group-`δ` → `TateCohomology.δ` form; then collapse
   -- casts.
-  rw [hL, hDLe, hdgen (1 + 1) (by omega)]
+  rw [hL, hDLe, groupCohomology_δ_eq_comp_eqToHom hSC (0 + 1) (1 + 1) (by omega)]
   simp only [ModuleCat.comp_apply]
-  rw [hTL, hpsi_el, htd_el, hM]
+  rw [hTL, hpsi_el, tateδ_hom_eqToHom hSC (d₁ := ((0 + 1 : ℕ) : ℤ)) (d₂ := (0 : ℤ) + 1)
+    (by norm_num), hM]
   simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans]
   rfl
 
@@ -2623,11 +2624,6 @@ theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
   -- The whole-group shift-up SES `0 → A → Ind_G A → shiftUp A → 0` (middle Tate-acyclic).
   have hSA := CFT.Foundations.shiftUpShortComplex_shortExact A
   have hSC := CFT.Foundations.shiftUpShortComplex_shortExact C
-  have hacA : ∀ n, CategoryTheory.Limits.IsZero
-      (tateCohomology (CFT.Foundations.shiftUpShortComplex A).X₂ n) :=
-    fun n => CFT.Foundations.isZero_tateCohomology_ind_full A n
-  have hisoA : IsIso (TateCohomology.δ hSA (p : ℤ)) :=
-    isIso_tateδ_of_acyclic_middle hSA hacA (p : ℤ)
   -- Every degree-`(p+1)` first-slot class is a `TateCohomology.δ`-image: write `α =
   -- TateCohomology.δ α''`.
   -- (`TateCohomology.δ hSA p : Ĥᵖ(shiftUp A) ≅ Ĥᵖ⁺¹(A)`; degrees `↑(p+1)` and `↑p+1` bridged by
@@ -2637,14 +2633,16 @@ theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
     congrArg (tateCohomology A) (by push_cast; ring)
   obtain ⟨α'', hα''⟩ :
       ∃ α'', (TateCohomology.δ hSA (p : ℤ)).hom α'' = (eqToHom hcastA.symm).hom α :=
-    (ModuleCat.epi_iff_surjective _).1 inferInstance _
+    exists_tateδ_shiftUp_preimage A p _
+  -- The two ladder squares of the left shift-up pairing (for `hDL` and `cupH_delta_left`).
+  have hf := by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
+      MonoidalCategory.tensorHom_id] using shiftUp_ladder_left_f A B C φ
+  have hg := by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
+      MonoidalCategory.tensorHom_id] using (shiftUp_ladder_left_g A B C φ).symm
   -- `delta_left` of `tateCup` for this SES (verbatim `isTateCup_step_left`, backward branch).
   have hDL := (tateCup_isTateCup (k := k) (G := G)).delta_left hSA hSC B
       (indPairingLeft A B C φ) φ (shiftUpPairingLeft A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.tensorHom_id] using shiftUp_ladder_left_f A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.tensorHom_id] using (shiftUp_ladder_left_g A B C φ).symm)
+      hf hg
       (p : ℤ) (q : ℤ)
   -- Apply the morphism identity `hDL` to the element `α'' ⊗ₜ β`.
   have hDLe := congr($(hDL).hom (α'' ⊗ₜ[k] β))
@@ -2673,10 +2671,7 @@ theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
   -- (I) `cupH_delta_left` at the representatives `xA`, `yB`.
   have hcdl := cupH_delta_left hSA hSC B (indPairingLeft A B C φ) φ
       (shiftUpPairingLeft A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.tensorHom_id] using shiftUp_ladder_left_f A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.tensorHom_id] using (shiftUp_ladder_left_g A B C φ).symm)
+      hf hg
       p q xA yB
   rw [hgA] at hcdl
   -- After `rw [hgA]`, `hcdl` reads (using `SA.X₁ ≡ A`, `SC.X₁ ≡ C`,
@@ -2695,68 +2690,19 @@ theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
     with hM
   -- (TL) Tate-`δ` ↔ group-`δ` bridge for `SC` at degree `p+q`, applied to
   -- `w := Ψ_{shiftUp C}(p+q).inv M`.
-  have hTL := congr($(CFT.Foundations.tateδ_comp_isoGroupCohomology hSC (p + q)).hom
-      ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ (p + q)).inv.hom M))
-  simp only [ModuleCat.comp_apply] at hTL
-  -- `Ψ.hom (Ψ.inv M) = M`.
-  rw [show (CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ (p + q)).hom.hom
-        ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-          (CFT.Foundations.shiftUpShortComplex C).X₃ (p + q)).inv.hom M) = M from
-      congr($((CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ (p + q)).inv_hom_id).hom M)] at hTL
+  have hTL := groupCohomology_δ_hom_eq_tateδ hSC (p + q) M
   -- (hRg) rewrite the goal's ordinary-cup RHS into `grpδ`-image form via `hcdl`.
   have hRg : ((groupCohomology.functor k G (p + 1 + q)).map φ).hom
         (cupH A B (p + 1) q
           ((CFT.Foundations.tateCohomologyIsoGroupCohomology A (p + 1)).hom.hom α) yB)
       = (groupCohomology.δ hSC (p + q) (p + 1 + q) (by omega)).hom M := hcdl.symm
   rw [hRg]
-  -- Degree-index reconciliation helpers (all by `subst` + `simp`).
-  have hdgen : ∀ (j : ℕ) (h : (p + q) + 1 = j),
-      groupCohomology.δ hSC (p + q) j h
-        = groupCohomology.δ hSC (p + q) ((p + q) + 1) rfl ≫
-          eqToHom (congrArg (groupCohomology (CFT.Foundations.shiftUpShortComplex C).X₁) h) := by
-    intro j h; subst h; simp
-  have hpsigen : ∀ (m n : ℕ) [NeZero m] [NeZero n] (h : m = n),
-      eqToHom (congrArg (groupCohomology (CFT.Foundations.shiftUpShortComplex C).X₁) h) ≫
-          (CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁ n).inv
-        = (CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁ m).inv ≫
-          eqToHom (congrArg (tateCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁)
-            (by rw [h] : ((m : ℕ) : ℤ) = ((n : ℕ) : ℤ))) := by
-    intro m n _ _ h; subst h; simp
-  have htdgen : ∀ (d₁ d₂ : ℤ) (h : d₁ = d₂),
-      eqToHom (congrArg (tateCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₃) h) ≫
-          TateCohomology.δ hSC d₂
-        = TateCohomology.δ hSC d₁ ≫
-          eqToHom (congrArg (tateCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁) (by rw [h])) := by
-    intro d₁ d₂ h; subst d₂; simp
   -- (hL) LHS degree/class normalization to match `hDLe` (all defeq: `↑(p+1) = ↑p+1`,
   -- `SA.X₁ = A`, `SC.X₁ = C`, and `eqToHom` of a proof-irrelevant identity).
   have hL : (tateCup A B C φ ((p + 1 : ℕ) : ℤ) (q : ℤ)).hom (α ⊗ₜ[k] β)
       = (tateCup (CFT.Foundations.shiftUpShortComplex A).X₁ B
           (CFT.Foundations.shiftUpShortComplex C).X₁ φ ((p : ℤ) + 1) (q : ℤ)).hom
           ((eqToHom hcastA.symm).hom α ⊗ₜ[k] β) := rfl
-  -- (htd_el) elementwise Tate-`δ` degree naturality (LHS `↑p+↑q` → `↑(p+q)`).
-  have htd_el : ∀ (w : tateCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ ((p + q : ℕ) : ℤ)),
-      (TateCohomology.δ hSC ((p : ℤ) + (q : ℤ))).hom
-          ((eqToHom (congrArg (tateCohomology
-              (CFT.Foundations.shiftUpShortComplex C).X₃)
-              (by push_cast; ring : ((p + q : ℕ) : ℤ) = (p : ℤ) + (q : ℤ)))).hom w)
-        = (eqToHom (congrArg (tateCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁)
-            (by push_cast; ring : ((p + q : ℕ) : ℤ) + 1 = ((p : ℤ) + (q : ℤ)) + 1))).hom
-            ((TateCohomology.δ hSC ((p + q : ℕ) : ℤ)).hom w) := by
-    intro w
-    have hcomp := congr($(htdgen ((p + q : ℕ) : ℤ) ((p : ℤ) + (q : ℤ))
-      (by push_cast; ring)).hom w)
-    simpa only [ModuleCat.comp_apply] using hcomp
   -- (hpsi_el) elementwise group-side iso round-trip collapse (RHS).
   have hpsi_el : ∀ (Z : tateCohomology
         (CFT.Foundations.shiftUpShortComplex C).X₁ ((p + q + 1 : ℕ) : ℤ)),
@@ -2767,24 +2713,13 @@ theorem tateCup_explicit_pos_step_left (p q : ℕ) [NeZero p] [NeZero q]
               (CFT.Foundations.shiftUpShortComplex C).X₁ (p + q + 1)).hom.hom Z))
         = (eqToHom (congrArg (tateCohomology
             (CFT.Foundations.shiftUpShortComplex C).X₁)
-            (by push_cast; ring : ((p + q + 1 : ℕ) : ℤ) = ((p + 1 + q : ℕ) : ℤ)))).hom Z := by
-    intro Z
-    have hcomp := congr($(hpsigen (p + q + 1) (p + 1 + q) (by omega)).hom
-      ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₁ (p + q + 1)).hom.hom Z))
-    simp only [ModuleCat.comp_apply] at hcomp
-    rw [show (CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁ (p + q + 1)).inv.hom
-          ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁ (p + q + 1)).hom.hom Z) = Z from
-        congr($((CFT.Foundations.tateCohomologyIsoGroupCohomology
-          (CFT.Foundations.shiftUpShortComplex C).X₁ (p + q + 1)).hom_inv_id).hom Z)] at hcomp
-    exact hcomp
+            (by push_cast; ring : ((p + q + 1 : ℕ) : ℤ) = ((p + 1 + q : ℕ) : ℤ)))).hom Z :=
+    fun Z => isoGroupCohomology_inv_eqToHom_hom _ (p + q + 1) (p + 1 + q) (by omega) Z
   -- Assemble: LHS → `TateCohomology.δ` form; RHS group-`δ` → `TateCohomology.δ` form; then collapse
   -- casts.
-  rw [hL, hDLe, hdgen (p + 1 + q) (by omega)]
+  rw [hL, hDLe, groupCohomology_δ_eq_comp_eqToHom hSC (p + q) (p + 1 + q) (by omega)]
   simp only [ModuleCat.comp_apply]
-  rw [hTL, hpsi_el, htd_el, hM]
+  rw [hTL, hpsi_el, tateδ_hom_eqToHom hSC (Nat.cast_add p q), hM]
   simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans]
   rfl
 
@@ -2819,11 +2754,6 @@ theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
   -- The second-slot shift-up SES `0 → B → Ind_G B → shiftUp B → 0` (middle Tate-acyclic).
   have hSB := CFT.Foundations.shiftUpShortComplex_shortExact B
   have hSC := CFT.Foundations.shiftUpShortComplex_shortExact C
-  have hacB : ∀ n, CategoryTheory.Limits.IsZero
-      (tateCohomology (CFT.Foundations.shiftUpShortComplex B).X₂ n) :=
-    fun n => CFT.Foundations.isZero_tateCohomology_ind_full B n
-  have hisoB : IsIso (TateCohomology.δ hSB (q : ℤ)) :=
-    isIso_tateδ_of_acyclic_middle hSB hacB (q : ℤ)
   -- Every degree-`(q+1)` second-slot class is a `TateCohomology.δ`-image: write `β =
   -- TateCohomology.δ β''`.
   have hcastB : tateCohomology B ((q : ℤ) + 1)
@@ -2831,15 +2761,17 @@ theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
     congrArg (tateCohomology B) (by push_cast; ring)
   obtain ⟨β'', hβ''⟩ :
       ∃ β'', (TateCohomology.δ hSB (q : ℤ)).hom β'' = (eqToHom hcastB.symm).hom β :=
-    (ModuleCat.epi_iff_surjective _).1 inferInstance _
+    exists_tateδ_shiftUp_preimage B q _
   -- `delta_right` of `tateCup` for this SES (verbatim `isTateCup_agree_right_step`, shiftUp
+  -- The two ladder squares of the right shift-up pairing (for `hDR` and `cupH_delta_right`).
+  have hf := by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
+      MonoidalCategory.id_tensorHom] using shiftUp_ladder_right_f A B C φ
+  have hg := by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
+      MonoidalCategory.id_tensorHom] using (shiftUp_ladder_right_g A B C φ).symm
   -- branch).
   have hDR := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
       (indPairingRight A B C φ) φ (shiftUpPairingRight A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.id_tensorHom] using shiftUp_ladder_right_f A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.id_tensorHom] using (shiftUp_ladder_right_g A B C φ).symm)
+      hf hg
       (p : ℤ) (q : ℤ)
   -- Apply the morphism identity `hDR` to the element `α ⊗ₜ β''`.
   have hDRe := congr($(hDR).hom (α ⊗ₜ[k] β''))
@@ -2868,10 +2800,7 @@ theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
   -- (I) `cupH_delta_right` at the representatives `xA`, `yB`.
   have hcdr := cupH_delta_right hSB hSC A (indPairingRight A B C φ) φ
       (shiftUpPairingRight A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.id_tensorHom] using shiftUp_ladder_right_f A B C φ)
-      (by simpa [CFT.Foundations.shiftUpShortComplex, CFT.Foundations.shiftUp,
-          MonoidalCategory.id_tensorHom] using (shiftUp_ladder_right_g A B C φ).symm)
+      hf hg
       p q xA yB
   rw [hgB] at hcdr
   have : NeZero (p + q + 1) := ⟨Nat.succ_ne_zero _⟩
@@ -2884,52 +2813,19 @@ theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
     with hM
   -- (hTL) Tate-`δ` ↔ group-`δ` bridge for `SC` at degree `p+q`, applied to
   -- `Ψ_{shiftUp C}(p+q).inv M`.
-  have hTL := congr($(CFT.Foundations.tateδ_comp_isoGroupCohomology hSC (p + q)).hom
-      ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ (p + q)).inv.hom M))
-  simp only [ModuleCat.comp_apply] at hTL
-  rw [show (CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ (p + q)).hom.hom
-        ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-          (CFT.Foundations.shiftUpShortComplex C).X₃ (p + q)).inv.hom M) = M from
-      congr($((CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ (p + q)).inv_hom_id).hom M)] at hTL
+  have hTL := groupCohomology_δ_hom_eq_tateδ hSC (p + q) M
   -- (hRg) rewrite the goal's ordinary-cup RHS into `(-1)^p • grpδ`-image form via `hcdr`.
   have hRg : ((groupCohomology.functor k G (p + (q + 1))).map φ).hom
         (cupH A B p (q + 1)
           ((CFT.Foundations.tateCohomologyIsoGroupCohomology A p).hom.hom α)
           ((CFT.Foundations.tateCohomologyIsoGroupCohomology B (q + 1)).hom.hom β))
       = ((-1 : k) ^ p) • (groupCohomology.δ hSC (p + q) (p + q + 1) rfl).hom M := hcdr.symm
-  -- (htdgen) Tate-`δ` degree naturality (generic).
-  have htdgen : ∀ (d₁ d₂ : ℤ) (h : d₁ = d₂),
-      eqToHom (congrArg (tateCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₃) h) ≫
-          TateCohomology.δ hSC d₂
-        = TateCohomology.δ hSC d₁ ≫
-          eqToHom (congrArg (tateCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁) (by rw [h])) := by
-    intro d₁ d₂ h; subst d₂; simp
   -- (hL) LHS degree/class normalization to match `hDRe` (all defeq: `↑(q+1) = ↑q+1`,
   -- `SB.X₁ = B`, `SC.X₁ = C`, and `eqToHom` of a proof-irrelevant identity).
   have hL : (tateCup A B C φ (p : ℤ) ((q + 1 : ℕ) : ℤ)).hom (α ⊗ₜ[k] β)
       = (tateCup A (CFT.Foundations.shiftUpShortComplex B).X₁
           (CFT.Foundations.shiftUpShortComplex C).X₁ φ (p : ℤ) ((q : ℤ) + 1)).hom
           (α ⊗ₜ[k] (eqToHom hcastB.symm).hom β) := rfl
-  -- (htd_el) elementwise Tate-`δ` degree naturality (LHS `↑p+↑q` → `↑(p+q)`).
-  have htd_el : ∀ (w : tateCohomology
-        (CFT.Foundations.shiftUpShortComplex C).X₃ ((p + q : ℕ) : ℤ)),
-      (TateCohomology.δ hSC ((p : ℤ) + (q : ℤ))).hom
-          ((eqToHom (congrArg (tateCohomology
-              (CFT.Foundations.shiftUpShortComplex C).X₃)
-              (by push_cast; ring : ((p + q : ℕ) : ℤ) = (p : ℤ) + (q : ℤ)))).hom w)
-        = (eqToHom (congrArg (tateCohomology
-            (CFT.Foundations.shiftUpShortComplex C).X₁)
-            (by push_cast; ring : ((p + q : ℕ) : ℤ) + 1 = ((p : ℤ) + (q : ℤ)) + 1))).hom
-            ((TateCohomology.δ hSC ((p + q : ℕ) : ℤ)).hom w) := by
-    intro w
-    have hcomp := congr($(htdgen ((p + q : ℕ) : ℤ) ((p : ℤ) + (q : ℤ))
-      (by push_cast; ring)).hom w)
-    simpa only [ModuleCat.comp_apply] using hcomp
   -- (hpsi_el) group-side iso round-trip collapse (RHS); `p+(q+1) ≡ p+q+1` defeq.
   have hpsi_el : ∀ (W : tateCohomology
         (CFT.Foundations.shiftUpShortComplex C).X₁ ((p + q + 1 : ℕ) : ℤ)),
@@ -2948,7 +2844,7 @@ theorem tateCup_explicit_pos_step_right (p q : ℕ) [NeZero p] [NeZero q]
   rw [map_smul, map_smul]
   simp only [Int.natAbs_natCast]
   congr 1
-  rw [htd_el, hTL, hpsi_el]
+  rw [tateδ_hom_eqToHom hSC (Nat.cast_add p q), hTL, hpsi_el]
   simp only [← ModuleCat.comp_apply, Category.assoc, eqToHom_trans]
   rfl
 

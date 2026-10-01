@@ -133,6 +133,7 @@ subspace `↥(normWitnessSet d U)` of the compact Hausdorff ambient layer `A^U`,
 with the induced level-compact topology (`hlc.topology U`).  Ambient-witness
 analogue of `fibreLiftObj`. -/
 -- blueprint.tex cf:universal-norms-lc (degree-0, residual-lift well-def fibre)
+@[implicit_reducible]
 noncomputable def normWitnessObj (d : F.residualInvariantsLimit)
     (U : OpenNormalSubgroup G) : TopCat.{u} :=
   letI : TopologicalSpace (Rep.quotientToInvariants A U.toSubgroup) := hlc.topology U.toOpenSubgroup
@@ -221,6 +222,7 @@ correct transition scales by the deck index `[U:V]`:
 deck-index correction found for the surjectivity system
 (`DegreeZeroFlexibilityResidualLiftFibre.lean`). -/
 -- blueprint.tex cf:universal-norms-lc (degree-0, residual-lift well-def fibre)
+@[implicit_reducible]
 noncomputable def normWitnessFibreMap {V U : OpenNormalSubgroup G} (h : V ≤ U)
     (w : Rep.quotientToInvariants A V.toSubgroup) : Rep.quotientToInvariants A U.toSubgroup :=
   (Fintype.card (U.toSubgroup ⧸ V.toSubgroup.subgroupOf U.toSubgroup)) •
@@ -248,10 +250,9 @@ theorem normWitnessFibreMap_mem {V U : OpenNormalSubgroup G} (h : V ≤ U)
   -- `d_V = layerNorm A V w` (as ambient values), and it is `G`-invariant
   have hVU : (OrderDual.toDual U : (OpenNormalSubgroup G)ᵒᵈ)
       ≤ OrderDual.toDual V := OrderDual.toDual_le_toDual.mpr h
-  have hcoh := (mem_AddInvLim.mp d.2) hVU
-  -- `hcoh : residualInvariantsTransition h (d_V) = d_U`
+  -- `hcoh' : residualInvariantsTransition h (d_V) = d_U`
   have hcoh' : F.residualInvariantsTransition h (d.val (OrderDual.toDual V))
-      = d.val (OrderDual.toDual U) := hcoh
+      = d.val (OrderDual.toDual U) := (F.mem_residualInvariantsLimit).mp d.2 hVU
   -- invariance of `layerNorm A V w`
   have hinv : ((layerNorm A V w : Rep.quotientToInvariants A V.toSubgroup) : A)
       ∈ Representation.invariants A.ρ := by
@@ -309,6 +310,7 @@ trivial deck index `1`) and `layerNormTransition_comp` (with the deck-index towe
 law `Subgroup.relIndex_mul_relIndex`).  Ambient-witness analogue of
 `flexTateZeroFibreFunctor`. -/
 -- blueprint.tex cf:universal-norms-lc (degree-0 residual-lift well-def fibre system)
+@[implicit_reducible]
 noncomputable def normWitnessFibreFunctor (d : F.residualInvariantsLimit) :
     OpenNormalSubgroup G ⥤ TopCat.{u} where
   obj U := F.normWitnessObj hlc d U
@@ -389,9 +391,6 @@ theorem normWitnessFibreFunctor_obj_t2Space (d : F.residualInvariantsLimit)
 /-! ## Obstruction (I): the assembled König argument -/
 
 include hlc in
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Obstruction (I): limit-level well-definedness of the residual lift.**
 
 If a *coherent* residual-invariants family `d ∈ residualInvariantsLimit`

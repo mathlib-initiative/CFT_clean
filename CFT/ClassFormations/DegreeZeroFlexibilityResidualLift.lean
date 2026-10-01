@@ -78,6 +78,7 @@ variable {A : Rep k G} (F : FlexibleFamily A)
 General-`U` generalisation of the `⊤`-component projection
 `residualInvariantsLimitTop`. -/
 -- blueprint.tex cf:universal-norms-lc (degree-0 column, `(A(U))^{G/U} ↪ A^G`)
+@[implicit_reducible]
 noncomputable def residualInvariantsToInvariants (U : OpenNormalSubgroup G) :
     (F.residualRep U).ρ.invariants →ₗ[k] invariants A.ρ :=
   LinearMap.codRestrict (invariants A.ρ)

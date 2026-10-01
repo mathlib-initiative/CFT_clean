@@ -137,9 +137,8 @@ theorem continuous_residualInvariantsToInvariants (U : OpenNormalSubgroup G) :
           ∘ (Subtype.val : ↥(F.residualRep U).ρ.invariants → ↥(F.residualRep U)) := by
     funext y
     apply Subtype.ext
-    change A.ρ (1 : G) _ = _
-    rw [map_one]
-    rfl
+    simp only [Function.comp_apply, hincl_def, sigmaMap_apply, map_one, Module.End.one_apply,
+      invariantsEquivTop, LinearEquiv.coe_ofEq_apply, residualInvariantsToInvariants_coe]
   change @Continuous _ _ tI tAmbU
     (⇑incl ∘ (⇑(invariantsEquivTop A) ∘ ⇑(F.residualInvariantsToInvariants U)))
   rw [hcomp]
@@ -241,9 +240,9 @@ theorem residualLiftExists
   -- the coherent-`z` fibre system's König output: a preimage of `z` under
   -- the componentwise-`mk` comparison `flexTateZeroDiag`
   obtain ⟨x, hx⟩ := F.flexTateZeroDiag_surjective hlc hcl z
-  refine ⟨x, fun U => ?_⟩
   -- membership in the coherent fibre is exactly `mk (x_U) = z_U`
-  simp only [flexTateZeroFibreSet, flexTateZeroTargetComp]
+  refine ⟨x, fun U => (F.mem_flexTateZeroFibreSet).mpr ?_⟩
+  simp only [flexTateZeroTargetComp]
   have hval := congrFun (congrArg Subtype.val hx) (OrderDual.toDual U)
   rw [flexTateZeroDiag_val_apply] at hval
   exact hval

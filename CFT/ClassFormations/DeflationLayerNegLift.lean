@@ -65,6 +65,7 @@ Plain-coefficient analogue of `flexTransitionLiftComp`
 transport factor.  `deflationTateNeg_desc` (task `…-2-4-2-2-3`) pins it to the
 actual `deflationTateNeg` on the concrete `Zⁱ/Bⁱ` homology models. -/
 -- blueprint.tex cf:universal-norms-lc (blueprint.tex 7268–7302), degrees i = -(n+1) ≤ -2
+@[implicit_reducible]
 noncomputable def deflationTateNegLift (n : ℕ) :
     (tateComplex (Rep.quotientToInvariants A V.toSubgroup)).X (Int.negSucc n) ⟶
       (tateComplex (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)

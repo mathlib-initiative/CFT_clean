@@ -142,10 +142,7 @@ theorem negOnePres_continuous_mapQ (hlc : IsLevelCompact A) :
     continuous_coinduced_rng
   exact continuous_coinduced_dom.2 ((hmk.comp hcnn).congr (fun x => rfl))
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Source leg: continuity of the inverse source presentation iso**
 `(modifiedHomologyZeroIsoTateNegOne (A^V)).inv` (degree `-1`), from the source
 whole-layer topology `wholeLayerTopology hlc V (-1)` into the presentation
@@ -217,6 +214,7 @@ unique chain coordinate of the degree-`(-1)` Tate term (this way the value lands
 in `(wholeLayerSc A U (-1)).X₂` by construction, avoiding the `tateComplex`
 defeq). -/
 -- blueprint.tex cf:universal-norms-lc (7268–7302), degree -1 target presentation sc iso
+@[implicit_reducible]
 noncomputable def negOneTargetScIso (A : Rep k G) (U : OpenNormalSubgroup G)
     [Finite (G ⧸ U.toSubgroup)] :
     (tateComplex (Rep.quotientToInvariants A U.toSubgroup)).sc (-1) ≅
@@ -225,10 +223,7 @@ noncomputable def negOneTargetScIso (A : Rep k G) (U : OpenNormalSubgroup G)
       (by simp)) ≪≫
     CFT.ProfiniteCohomology.tateComplexScNegOneIso (Rep.quotientToInvariants A U.toSubgroup)
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cocycle membership** for the degree-`(-1)` target-side lift.  For an element
 `x` of the norm kernel `{}_{N_{G/U}}(A^U) = normKer (A^U)`, its image under
 `(negOneTargetScIso A U).inv.τ₂` (the placement of `x` at the unique chain
@@ -267,13 +262,13 @@ element `x ∈ {}_{N_{G/U}}(A^U)` to the whole-layer cocycle
 coordinate via `(negOneTargetScIso A U).inv.τ₂` (cocycle by
 `negOneTargetLift_mem`). -/
 -- blueprint.tex cf:universal-norms-lc (7268–7302), degree -1 target cocycle-level lift
+@[implicit_reducible]
 noncomputable def negOneTargetLift (hlc : IsLevelCompact A) (U : OpenNormalSubgroup G)
     (x : ↥(CFT.ProfiniteCohomology.normKer (Rep.quotientToInvariants A U.toSubgroup))) :
     ↥(wholeLayerCycles A U (-1)) :=
   ⟨(negOneTargetScIso A U).inv.τ₂.hom x.val, negOneTargetLift_mem A hlc U x⟩
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Continuity of the cocycle-level lift `ι`** (`cf:universal-norms-lc`, deg
 `-1`, target `.hom` side).  The lift `negOneTargetLift` is continuous from the
 norm-kernel subspace topology `induced Subtype.val (flexFactorTopology hlc U)`
@@ -320,8 +315,7 @@ theorem negOneTargetLift_continuous (hlc : IsLevelCompact A) (U : OpenNormalSubg
   have hτ : (negOneTargetScIso A U).inv.τ₂.hom x.val
       = (groupHomology.chainsIso₀ (Rep.quotientToInvariants A U.toSubgroup)).inv.hom x.val := by
     simp only [negOneTargetScIso, ShortComplex.comp_τ₂, ModuleCat.hom_comp,
-      LinearMap.comp_apply, Iso.trans_inv, CFT.ProfiniteCohomology.tateComplexScNegOneIso,
-      ShortComplex.isoMk_inv, ShortComplex.homMk_τ₂]
+      LinearMap.comp_apply, Iso.trans_inv, CFT.ProfiniteCohomology.tateComplexScNegOneIso]
     rfl
   rw [hτ]
   -- `chainsIso₀.inv = (uniqueLinearEquiv default).symm`; `addEquivFunOnFinite _ c`

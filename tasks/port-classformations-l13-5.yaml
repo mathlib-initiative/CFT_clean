@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l13-5
 title: "Port 4 ClassFormations module(s), import level 13, slab 7: UNRelFibreSystem, UNRelNegOneFibreSystem, UNSurjectivityColumnBoundaryFlex, WeakImageDatum"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l08-2, port-classformations-l09-1, port-classformations-l11-3, port-classformations-l12-2, port-classformations-l12-3]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,24 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 13).
+  2026-10-02 (port-classformations-l13-5): all four modules ported, green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row `fixedRep`, UNRelFibreSystem,
+    UNRelNegOneFibreSystem, WeakImageDatum); `CFT.Foundations.tateCohomology` -> `tateCohomology`
+    (map row, UNSurjectivityColumnBoundaryFlex). Deprecated `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq`.
+  - Seams: 6 hidden `ours` on `relFibreSet`, `relNegOneFibreSet`, `relNegOneCoeff` removed with API lemmas
+    (new `mem_relFibreSet`, `mem_relNegOneFibreSet` := Iff.rfl; existing `relNegOneCoeff_val`,
+    `normKerTransition_coe`, `fixedRepMap_val`); verdict files `api-lemma` under dashboard/definitions/.
+    Remaining failures (3) need only convention constants. No tags, no declared seams, no erw, no map entries.
+  - Warnings fixed: letI/haveI -> let/have in proofs, long lines, `omit [TotallyDisconnectedSpace G] in`
+    on 12 theorems (cascade over 4 rebuilds).
+  Lessons:
+  - Next time, for a set-builder `def` (`{z | P z}`) whose consumers do `simp only [theDef, Set.mem_setOf_eq]`,
+    add `mem_theDef : z ∈ theDef … ↔ P z := Iff.rfl` next to it and `rw` with it: seamcheck flags the
+    unfolding-by-simp form as a hidden `ours` seam, the iff is `rfl-api`.
+  - Watch for `simp only [foo_coe]` silently not firing on `↑(f x)` coercions into `Rep.quotientToInvariants`
+    (unused-simp-arg warning, the terminal `exact` then unfolds by defeq); `rw [foo_coe]` does fire.
+  - Watch for `(Rep.Hom.hom f).toLinearMap x` vs `(Rep.Hom.hom f) x`: `rw [Representation.IntertwiningMap.toLinearMap_apply]`
+    bridges them before a `_val`/`_apply` lemma stated on the bare coercion.
+  - The `unusedSectionVars` omit cascade (TechDebt.md Part I §12 table) took 4 targeted rebuilds of ~5 s each here;
+    iterate on the targeted build, not the full one.
+

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.HerbrandGDefined",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition. Transparent wrapper: it is literally the conjunction `Finite (tateCohomology A 0) ∧ Finite (tateCohomology A (-1))`, no data; consumers destructure/construct it with anonymous constructors.",
+   "outcome": "applied and kept. Before: `herbrandG_mul` (rcases on / anonymous-constructor into `HerbrandGDefined`) needed it unfolded.",
+   "evidence": "seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cyclic.HerbrandG`) after the change: 10 checked, no failing row has a CFT.* definition in `needs`; `lake build CFT.Cyclic.HerbrandG` green, no warnings."
+  }
+ ],
+ "reason": "named conjunction (Prop wrapper).",
+ "task": "port-cyclic-l21-1",
+ "date": "2026-10-01"
+}

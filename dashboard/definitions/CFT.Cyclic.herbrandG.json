@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.herbrandG",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`herbrandG_mul` closed with `simp only [herbrandG]` (delta-unfolding, no equation lemma in the term); replaced by `rw [herbrandG, herbrandG, herbrandG]` (equation lemma `herbrandG.eq_1`).",
+   "outcome": "applied and kept. Before: `herbrandG_mul` needs ⊇ {CFT.Cyclic.herbrandG, …} (row captured after replacing `fin_cases` by `match`).",
+   "evidence": "seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cyclic.HerbrandG`) after the change: 10 checked, no failing row has a CFT.* definition in `needs`; `lake build CFT.Cyclic.HerbrandG` green, no warnings."
+  }
+ ],
+ "reason": "Quotient of two cardinals, not a wrapper; the equation lemma is the API.",
+ "task": "port-cyclic-l21-1",
+ "date": "2026-10-01"
+}

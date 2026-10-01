@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cyclic.dEnd",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Repointed the consumers (`dEnd_comp_normEnd`, `normEnd_comp_dEnd`, `hmem` in `natCard_tateCohomology_zero_eq`) from `simp only [dEnd_apply, ...]` (simp used the rfl-lemma `dEnd_apply` as a definitional dsimp step, leaving a term that typechecks only by unfolding `dEnd`) to `rw [dEnd_apply, ...]`, which records the API lemma in the proof term.",
+   "outcome": "applied and kept. Before: 3 hidden `ours` rows naming `CFT.Cyclic.dEnd` (dEnd_comp_normEnd, normEnd_comp_dEnd, natCard_tateCohomology_zero_eq).",
+   "evidence": "seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cyclic.HerbrandG`) after the change: 10 checked, no failing row has a CFT.* definition in `needs`; `lake build CFT.Cyclic.HerbrandG` green, no warnings."
+  }
+ ],
+ "reason": "`dEnd` is a bundled `→+` with literal fields, not a wrapper; its rfl API lemma `dEnd_apply` is the intended unfolding point and suffices once used by `rw`.",
+ "task": "port-cyclic-l21-1",
+ "date": "2026-10-01"
+}

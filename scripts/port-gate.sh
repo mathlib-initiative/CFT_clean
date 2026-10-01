@@ -18,6 +18,7 @@ python3 scripts/port_gate_check.py tasks || exit 1
 echo "== checker self-tests (the seam checker decides rules 2-4; a broken checker is a silent pass)"
 python3 dashboard/tools/test_seamcheck_markers.py || exit 1
 python3 dashboard/tools/test_seamcheck_names.py || exit 1
+python3 dashboard/tools/test_seamcheck_slices.py || exit 1
 python3 scripts/test_port_gate_unmeasured.py || exit 1
 python3 scripts/test_port_gate_inherited.py || exit 1
 python3 scripts/test_port_gate_classifier.py || exit 1

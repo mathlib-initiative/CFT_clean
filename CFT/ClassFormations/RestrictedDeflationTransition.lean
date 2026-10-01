@@ -216,14 +216,6 @@ theorem restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero :
   -- (using `set` here fails to fold the occurrences inside the transport `T`).
   have hlin := restrictedCoeffNormKer_eq_compatibleNormKerMap_comp h SV SU hV hU hcompat
   -- Unfold `restrictedDeflationTateNegOne` and cancel the `mhzU` hom/inv pair.
-  have hdef : restrictedDeflationTateNegOne h SV SU hV hU hcompat
-      = (modifiedHomologyZeroIsoTateNegOne
-          (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) SV hV)).inv
-        ≫ ModuleCat.ofHom (Submodule.mapQ _ _
-            (restrictedCoeffNormKer h SV SU hV hU hcompat)
-            (restrictedCoeffNormKer_augmentation_le h SV SU hV hU hcompat))
-        ≫ (modifiedHomologyZeroIsoTateNegOne
-          (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom := rfl
   have hcancel :
       (modifiedHomologyZeroIsoTateNegOne
           (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).hom
@@ -234,7 +226,7 @@ theorem restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero :
       = modifiedHomologyZeroToHomologyZero
           (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU) :=
     Iso.hom_inv_id_assoc _ _
-  rw [hdef]
+  rw [restrictedDeflationTateNegOne]
   simp only [Category.assoc]
   rw [hcancel]
   -- Reduce to the coefficient-level identity by cancelling the leading `mhzV.inv`.
@@ -810,13 +802,6 @@ theorem inclusion_naturality_negOne (F : FlexibleFamily A) {V U : OpenNormalSubg
   -- The compatible pair `(e, φ)` underlying the third-isomorphism transport.
   set e := (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm with hedef
   set φ := infTransCoeffIso A V.toSubgroup U.toSubgroup h with hφdef
-  -- `tateProfiniteTransition` unfolds to `deflation ≫ transport`.
-  have hprof : tateProfiniteTransition A
-        (show (V : Subgroup G) ≤ (U : Subgroup G) from h) (-1) (by norm_num)
-      = deflation (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup)
-        (-1)
-            (by norm_num)
-          ≫ (tateCohomologyIsoOfCompatiblePair e φ (-1)).hom := rfl
   -- `F.transition` at `-1` reduces to `restrictedDeflationTateNegOne`.
   have htrans : F.transition h (-1) (by norm_num)
       = restrictedDeflationTateNegOne h (F.sub V) (F.sub U)
@@ -847,6 +832,9 @@ theorem inclusion_naturality_negOne (F : FlexibleFamily A) {V U : OpenNormalSubg
       = eFVP.inv ≫ ModuleCat.ofHom (Submodule.mapQ _ _
           (compatibleNormKerMap e φ) (compatibleNormKerMap_augmentation_le e φ)) ≫ eFU.hom :=
     expand_conj eFVP eFU _ _ (tateCohomologyIsoOfCompatiblePair_negOne_conj e φ)
+  -- Restated (rather than `rw [restrictedDeflationTateNegOne]`): the equation lemma
+  -- yields `subrepresentation`-typed presentation isos, which do not syntactically
+  -- match the `residualRep`-typed `eRV`/`eRU` the telescoping below cancels.
   have hR : restrictedDeflationTateNegOne h (F.sub V) (F.sub U)
         (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h)
       = eRV.inv ≫ ModuleCat.ofHom (Submodule.mapQ _ _
@@ -856,7 +844,7 @@ theorem inclusion_naturality_negOne (F : FlexibleFamily A) {V U : OpenNormalSubg
             (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le h))) ≫ eRU.hom := rfl
   -- Cancel the outer presentation isos and telescope.
   refine cancel_conj eRV eFU ?_
-  rw [hprof, deflation_apply_negOne, htrans, hXV, hXU, hD, hT, hR]
+  rw [tateProfiniteTransition_eq, deflation_apply_negOne, htrans, hXV, hXU, hD, hT, hR]
   simp only [Category.assoc]
   rw [Iso.hom_inv_id_assoc eRV, Iso.hom_inv_id_assoc eFV, Iso.hom_inv_id_assoc eFVP,
     Iso.hom_inv_id_assoc eRV, Iso.hom_inv_id_assoc eRU]
@@ -1103,15 +1091,6 @@ theorem inclusion_naturality_neg (F : FlexibleFamily A) {V U : OpenNormalSubgrou
   have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
   have hmn : i = -(((-i - 1).toNat : ℕ) + 1) := by push_cast [hcast]; omega
   have : NeZero ((-i - 1).toNat) := ⟨by omega⟩
-  -- Unfold `tateProfiniteTransition` to `deflation ≫ transport` (spelled to match
-  -- the transport bridge `inclusion_transport_naturality_neg`).
-  have hprof : tateProfiniteTransition A
-        (show (V : Subgroup G) ≤ (U : Subgroup G) from h) i (by omega)
-      = deflation (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup) i
-        (by omega)
-          ≫ (CFT.Foundations.tateCohomologyIsoOfCompatiblePair
-              (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
-              (infTransCoeffIso A V.toSubgroup U.toSubgroup h) i).hom := rfl
   -- Definitional unfolding of `restrictedDeflationTateNeg` into the two-step
   -- `layer ≫ transport` composite (both sides `subrepresentation`-typed).
   have hnegdef : restrictedDeflationTateNeg h (F.sub V) (F.sub U)
@@ -1123,7 +1102,7 @@ theorem inclusion_naturality_neg (F : FlexibleFamily A) {V U : OpenNormalSubgrou
   -- `restrictedDeflationTransition` (definitionally), keeping every object in the
   -- expanded `subrepresentation` form so no `residualRep`-folding survives into
   -- the `≫`-typechecks.
-  rw [hprof]
+  rw [tateProfiniteTransition_eq]
   change (tateCohomologyFunctor i).map (F.inclusion V)
         ≫ (deflation (Rep.quotientToInvariants A V.toSubgroup)
           (quotOfQuot V.toSubgroup U.toSubgroup) i (by omega)
@@ -2713,43 +2692,45 @@ attribute [implicit_reducible] subrepUDResIso
 It is the descent through the surjection `e =
   (QuotientGroup.quotientQuotientEquivQuotient V U h).symm` of the
 restricted-layer iso `subrepUDResIso` (which conjugates `φU`'s underlying
-coefficient map by the two `restrictedInfTransCoeffIso`s), using that
-`Rep.resFunctor e` is fully faithful (`Rep.full_res` for the surjection `e`). -/
+coefficient map by the two `restrictedInfTransCoeffIso`s): both directions are the
+constructive lifts `Rep.liftHomOfSurj` of `subrepUDResIso.hom`/`.inv`, and the
+inverse laws are transported from those of `subrepUDResIso` by faithfulness of
+`Rep.resFunctor e`. -/
 -- blueprint.tex cf:flexibility (naturality; φ-induced middle iso on subrepUD, i ≤ -2)
 noncomputable def subrepUDIso
     (φU : Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU ≅
       Rep.subrepresentation (Rep.quotientToInvariants A' U.toSubgroup) SU' hU') :
-    subrepUD h SU hU ≅ subrepUD h SU' hU' :=
-  haveI : (Rep.resFunctor
+    subrepUD h SU hU ≅ subrepUD h SU' hU' where
+  hom := Rep.liftHomOfSurj
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
+    (subrepUDResIso h hU hU' φU).hom
+  inv := Rep.liftHomOfSurj
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
+    (subrepUDResIso h hU hU' φU).inv
+  hom_inv_id := (Rep.resFunctor
       (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).Full :=
-    Rep.full_res (k := k) _
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
-  (Rep.resFunctor
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-      h).symm.toMonoidHom).preimageIso
-    (subrepUDResIso h hU hU' φU)
+        h).symm.toMonoidHom).map_injective (by
+    rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id]
+    exact (subrepUDResIso h hU hU' φU).hom_inv_id)
+  inv_hom_id := (Rep.resFunctor
+      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        h).symm.toMonoidHom).map_injective (by
+    rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id]
+    exact (subrepUDResIso h hU hU' φU).inv_hom_id)
 
 attribute [implicit_reducible] subrepUDIso
 
 omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- `res e` of the middle iso `subrepUDIso` recovers the restricted-layer iso
-`subrepUDResIso` by construction (full + faithful `res e`). -/
+`subrepUDResIso` by construction (`Rep.liftHomOfSurj`). -/
 lemma resFunctor_map_subrepUDIso_hom :
     (Rep.resFunctor
       (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
         h).symm.toMonoidHom).map
         (subrepUDIso h hU hU' φU).hom
-      = (subrepUDResIso h hU hU' φU).hom := by
-  have : (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).Full :=
-    Rep.full_res (k := k) _
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
-  simp only [subrepUDIso, Functor.preimageIso_hom]
-  exact (Rep.resFunctor
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-      h).symm.toMonoidHom).map_preimage _
+      = (subrepUDResIso h hU hU' φU).hom := rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- `restrictedInfTransCoeffIso` on underlying vectors is `restrictedInfTransCoeffLinearEquiv`
@@ -3287,41 +3268,27 @@ attribute [implicit_reducible] subrepUDResHom
 /-- **φ-induced middle morphism** `subrepUD SU ⟶ subrepUD SU'` (morphism analogue
 of `subrepUDIso`).  Descent through the surjection `e =
   (QuotientGroup.quotientQuotientEquivQuotient V U h).symm`
-of `subrepUDResHom`, using that `Rep.resFunctor e` is full (`Rep.full_res`); no
-inverse of `φ` is used, so `Functor.preimage` suffices. -/
+of `subrepUDResHom`: the constructive lift `Rep.liftHomOfSurj` (no inverse of `φ`
+is used). -/
 -- blueprint.tex cf:flexibility (naturality; φ-morphism middle map on subrepUD, i ≤ -2)
 noncomputable def subrepUDHom :
     subrepUD h SU hU ⟶ subrepUD h SU' hU' :=
-  haveI : (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).Full :=
-    Rep.full_res (k := k) _
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
-  (Rep.resFunctor
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-      h).symm.toMonoidHom).preimage
+  Rep.liftHomOfSurj
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.toMonoidHom
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
     (subrepUDResHom h hU hU' φU)
 
 attribute [implicit_reducible] subrepUDHom
 
 omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- `res e` of the middle morphism `subrepUDHom` recovers `subrepUDResHom` by
-construction (`Functor.map_preimage`, full `res e`). -/
+construction (`Rep.liftHomOfSurj`). -/
 lemma resFunctor_map_subrepUDHom :
     (Rep.resFunctor
       (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
         h).symm.toMonoidHom).map
         (subrepUDHom h hU hU' φU)
-      = subrepUDResHom h hU hU' φU := by
-  have : (Rep.resFunctor
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-        h).symm.toMonoidHom).Full :=
-    Rep.full_res (k := k) _
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm.surjective
-  simp only [subrepUDHom]
-  exact (Rep.resFunctor
-    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
-      h).symm.toMonoidHom).map_preimage _
+      = subrepUDResHom h hU hU' φU := rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- Morphism analogue of `restrictedInfTransCoeffLinearEquiv_subrepUDIso_hom`: on

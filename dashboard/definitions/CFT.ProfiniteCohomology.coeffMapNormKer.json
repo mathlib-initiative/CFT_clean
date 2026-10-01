@@ -8,7 +8,7 @@
    "evidence": "seamcheck --cache none CFT.ClassFormations.RestrictedDeflationTransition: before, inclusion_naturality_negOne needs [compatibleNormKerMap, coeffMapNormKer, coeffNormNormKer, Rep.subtype, …] (.lake/seams.json run 2); after the repoint see the task notes of port-classformations-l10-1-1 (run 3)"
   }
  ],
- "reason": "Not a pure wrapper (a `codRestrict` with a norm-compatibility proof obligation, defined in an already-landed module with many dependents incl. `Deflation`); its underlying-vector value is exposed by the rfl lemma `coeffMapNormKer_coe`, which consumers should `rw` with instead of unfolding (same verdict shape as `coeffNormNormKer`, `compatibleNormKerMap`).",
+ "reason": "The shape (a `codRestrict` of a named linear map; the norm-compatibility proof argument is irrelevant) would qualify for an `implicit_reducible` tag, exactly like `restrictedNormTransition`/`restrictedCoeffNormKer` tagged in this task. It was not tagged because the rfl lemma `coeffMapNormKer_coe` already suffices: its only seam-bearing consumer in this task (`FlexibleFamily.inclusion_naturality_negOne`) was repointed onto it and the seam is gone, so a tag would add nothing here (same verdict shape as `coeffNormNormKer`, `compatibleNormKerMap`).",
  "task": "port-classformations-l10-1-1",
- "date": "2026-10-01"
+ "date": "2026-10-02"
 }

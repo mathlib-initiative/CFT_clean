@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l24-1
 title: "Port 2 ClassFormations module(s), import level 24, slab 11: FlexibilityResidualTransitionFunctoriality, NormSystemMittagLeffler"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l03-2, port-classformations-l10-1, port-classformations-l12-2, port-classformations-l12-3, port-classformations-l14-3, port-classformations-l22-1, port-classformations-l23-1, port-finitereciprocity-l23-1, port-profinitecohomology-l01-1, port-profinitecohomology-l02-1, port-profinitecohomology-l04-1, port-tatenakayama-l23-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,26 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/InvMap.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 44. Moved to `port-classformations-l44-3`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteNakayamaTateCupIso.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 44. Moved to `port-classformations-l44-3`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 24).
+  2026-10-01 (worker, session 1): both modules ported, green, GATE PASS.
+  - FlexibilityResidualTransitionFunctoriality: `CFT.ProfiniteCohomology.homology` -> `groupHomology` (map row exists). No seams.
+  - NormSystemMittagLeffler: `fixedRep A U` -> `Rep.quotientToInvariants A U` (map rows exist). Tagged `normKerTowerObj`
+    `@[implicit_reducible]` (via `attribute` after the def; `TopCat.of` wrapper) and added rfl-API lemma `normKerTowerFunctor_obj`
+    (repoints `normKerTowerFunctor_obj_nonempty`). No erw, no proof > 40 lines.
+  2026-10-02 (worker, session 2, review round 1): session 1 had dropped port-source's
+    `set_option backward.isDefEq.respectTransparency.types false in` on the def `normKerTowerSectionsEquiv` by terminal
+    `exact (… _coe …).trans (congrArg Subtype.val …)` terms — a hidden seam (exact elaborates arguments at default; seamcheck
+    never looks at defs). Fixed: tagged `normKerTowerTypeFunctor` `@[implicit_reducible]` (functor composite
+    `normKerTowerFunctor hlc ⋙ forget TopCat`), restored port-source's `rw [normKerTowerTypeFunctor_map, normKerTransition_coe]`
+    proofs and the `.types` marker as a declared seam with a cause comment, annotation
+    `CFT.ClassFormations.NormSystemMittagLeffler::backward.isDefEq.respectTransparency.types=false::normKerTowerSectionsEquiv`
+    (cause construction, needs [normKerTowerFunctor]). Verdicts: normKerTowerTypeFunctor tagged; normKerTowerFunctor difficult
+    (seamprobe: with both tags the step is Mathlib-only, but the functor is a structure instance with continuity/functoriality
+    proofs, not a wrapper; without the marker the port-source rewrites fail — errors in the verdict file).
+  Lessons:
+  - Next time a module has a data `def` (an `Equiv`, a cone) whose proof fields carry or used to carry a transparency marker,
+    probe it with `dashboard/tools/seamprobe.lean` in a probe copy (`lake env lean .lake/probe/Probe.lean`, ~4 s here):
+    seamcheck only checks Prop declarations, so a seam in a def's fields passes the gate unseen.
+  - Next time, probe the subterm, not the whole `exact` term: `seam_exact` on the full `(a_coe ..).symm.trans (congrArg Subtype.val h)`
+    reports OK-IMPLICIT because its arguments are elaborated at default; `seam_exact` on `congrArg Subtype.val h` alone shows NEEDS.
+  - Next time, test each candidate `@[implicit_reducible]` tag by removing it and re-running seamcheck (≈12 s per module) and,
+    for defs, seamprobe: `normKerTowerTypeFunctor`'s tag is invisible to seamcheck but changes the probe's NEEDS set.

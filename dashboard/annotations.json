@@ -6979,6 +6979,15 @@
   "task": "port-classformations-l13-2",
   "date": "2026-10-06"
  },
+ "CFT.ClassFormations.NormSystemMittagLeffler::backward.isDefEq.respectTransparency.types=false::normKerTowerSectionsEquiv": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.normKerTowerFunctor"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker) on a data declaration (not seamchecked). The section components `s.val U : (normKerTowerTypeFunctor hlc).obj U` are used as `normKer A U`-elements (`show`, `Subtype.val`, `normKerTowerTypeFunctor_map`/`normKerTransition_coe` rewrites), which needs `normKerTowerFunctor` unfolded. seamprobe (probe copy, `normKerTowerTypeFunctor` tagged): `seam_exact` on `congrArg Subtype.val (s.property (homOfLE hle))` gives NEEDS [CFT.ClassFormations.normKerTowerFunctor, LinearMap.restrict, LinearMap.domRestrict, Submodule.subtype, LinearMap.codRestrict]; with `normKerTowerFunctor` also tagged only the Mathlib constants remain. Without the marker the port-source rewrites fail (`rewrite` failed: did not find `↑((normKerTransition ?h) ?x)` in `↑((normKerTransition ⋯) (↑s (OrderDual.ofDual j))) = ↑(↑s (OrderDual.ofDual i))`). `normKerTowerFunctor` is a `Functor` structure instance with continuity/functoriality proofs, not a wrapper; verdict in dashboard/definitions/CFT.ClassFormations.normKerTowerFunctor.json.",
+  "task": "port-classformations-l24-1",
+  "date": "2026-10-02"
+ },
  "CFT.ClassFormations.DeflationTermCompact::backward.isDefEq.respectTransparency.types=false::wholeLayerZero_cochainsIso₀_mem": {
   "cause": "upstream",
   "needs": [
@@ -7071,7 +7080,7 @@
   ],
   "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck .lake/seams_Topology.json, task port-classformations-l13-2-1). The generic lemma that replaced the four copies `CFT.Duality.termTopology_`, `flexTermTopology_`, `wholeTermTopology_`, `normImageTermTopology_continuous_chain_d` (whose `.types=false` markers and annotations are removed: the generic proof builds without the option, and the one-line instances are seam-free). Non-convention Mathlib constant: `Finsupp.addEquivFunOnFinite` — the negative-degree term `(tateComplex M).X (-(m+2))` is read at its `Finsupp` spelling and its topology at the `Finsupp.addEquivFunOnFinite`-induced one; Mathlib-design, roadmap only.",
   "task": "port-classformations-l13-2-1",
-  "date": "2026-10-07"
+  "date": "2026-10-02"
  },
  "CFT.ForMathlib.RepresentationTheory.Homological.TateCohomology.Topology::upstream::termTopology_continuous_tateNorm": {
   "cause": "upstream",
@@ -7085,7 +7094,7 @@
   ],
   "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck .lake/seams_Topology.json, task port-classformations-l13-2-1). The generic lemma that replaced the four copies `*TermTopology_continuous_tateNorm` (the flex/whole `upstream::` annotations are removed: their one-line instances are seam-free). Non-convention Mathlib constant: `Finsupp.addEquivFunOnFinite` — the degree-`(-1)` term is read at its `Finsupp` spelling; Mathlib-design, roadmap only.",
   "task": "port-classformations-l13-2-1",
-  "date": "2026-10-07"
+  "date": "2026-10-02"
  },
  "CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar::backward.isDefEq.respectTransparency.types=false::indTraceCoinv_mk_indVMk": {
   "cause": "upstream",

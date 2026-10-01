@@ -1307,6 +1307,34 @@ private lemma moduleCatHomologyIso_hom_mkQ_of_π
   rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
   rfl
 
+/-- The connecting-data cycles map underlying `tateNegIsoHomology.hom` at degree
+`Int.negSucc n` (shared by `tateNegTermHom_mem_ker` and `tateNegIsoHomology_hom_mkQ`). -/
+@[implicit_reducible]
+noncomputable def tateNegCyclesHom (n : ℕ) [NeZero n] :
+    (tateComplex A).cycles (Int.negSucc n) ⟶
+      (groupHomology.inhomogeneousChains A).cycles n :=
+  ((tateComplex A).restrictionCyclesIso (ComplexShape.embeddingUpIntLE (-1)) n (n - 1)
+      (by cases n <;> simp) (embLE_f_negSucc n)
+      (k' := Int.negSucc n + 1)
+      (by have := NeZero.ne n; simp only [ComplexShape.embeddingUpIntLE_f]; omega)
+      (by simp)).inv ≫
+    HomologicalComplex.cyclesMap (tateComplexConnectData A).restrictionLEIso.hom n
+
+set_option backward.isDefEq.respectTransparency false in
+/-- `tateNegCyclesHom` composed with the target cycles-inclusion is the term composite
+`i ≫ restrictionXIso.inv ≫ tateNegTermHom` on the concrete cycles model. -/
+lemma tateNegCyclesHom_iCycles (n : ℕ) [NeZero n] :
+    ((tateComplex A).sc (Int.negSucc n)).moduleCatCyclesIso.inv ≫ tateNegCyclesHom A n ≫
+      (groupHomology.inhomogeneousChains A).iCycles n
+    = ((tateComplex A).sc (Int.negSucc n)).moduleCatLeftHomologyData.i ≫
+        ((tateComplex A).restrictionXIso (ComplexShape.embeddingUpIntLE (-1))
+            (i := n) (i' := Int.negSucc n) (embLE_f_negSucc n)).inv ≫ tateNegTermHom A n := by
+  rw [tateNegCyclesHom]
+  simp only [Category.assoc, HomologicalComplex.cyclesMap_i,
+    HomologicalComplex.restrictionCyclesIso_inv_iCycles_assoc]
+  simp only [HomologicalComplex.iCycles, ShortComplex.moduleCatCyclesIso_inv_iCycles_assoc]
+  rfl
+
 set_option backward.isDefEq.respectTransparency false in
 /-- **Cocycle preservation for `tateNegTermHom`.**  The degree-`n` term map
 `tateNegTermHom A n`, precomposed with the shape-crossing conversion
@@ -1325,25 +1353,9 @@ lemma tateNegTermHom_mem_ker (n : ℕ) [NeZero n]
             (i := n) (i' := Int.negSucc n) (embLE_f_negSucc n)).inv.hom z.val)
       ∈ LinearMap.ker ((groupHomology.inhomogeneousChains A).sc n).g.hom := by
   -- The connecting-data cycles map underlying `tateNegIsoHomology` at this degree.
-  set ψ : (tateComplex A).cycles (Int.negSucc n) ⟶
-      (groupHomology.inhomogeneousChains A).cycles n :=
-    ((tateComplex A).restrictionCyclesIso (ComplexShape.embeddingUpIntLE (-1)) n (n - 1)
-        (by cases n <;> simp) (embLE_f_negSucc n)
-        (k' := Int.negSucc n + 1)
-        (by have := NeZero.ne n; simp only [ComplexShape.embeddingUpIntLE_f]; omega)
-        (by simp)).inv ≫
-      HomologicalComplex.cyclesMap (tateComplexConnectData A).restrictionLEIso.hom n with hψ
   -- `ψ` composed with the target cycles-inclusion equals the term composite.
-  have key : ((tateComplex A).sc (Int.negSucc n)).moduleCatCyclesIso.inv ≫ ψ ≫
-        (groupHomology.inhomogeneousChains A).iCycles n
-      = ((tateComplex A).sc (Int.negSucc n)).moduleCatLeftHomologyData.i ≫
-          ((tateComplex A).restrictionXIso (ComplexShape.embeddingUpIntLE (-1))
-              (i := n) (i' := Int.negSucc n) (embLE_f_negSucc n)).inv ≫ tateNegTermHom A n := by
-    rw [hψ]
-    simp only [Category.assoc, HomologicalComplex.cyclesMap_i,
-      HomologicalComplex.restrictionCyclesIso_inv_iCycles_assoc]
-    simp only [HomologicalComplex.iCycles, ShortComplex.moduleCatCyclesIso_inv_iCycles_assoc]
-    rfl
+  have key := tateNegCyclesHom_iCycles A n
+  set ψ := tateNegCyclesHom A n
   rw [LinearMap.mem_ker]
   -- The term composite on `z.val` factors through `iCycles`, hence is a cocycle.
   have hval : (tateNegTermHom A n).hom
@@ -1408,14 +1420,8 @@ lemma tateNegIsoHomology_hom_mkQ (n : ℕ) [NeZero n]
       (((tateComplex A).restrictionXIso (ComplexShape.embeddingUpIntLE (-1))
           (i := n) (i' := Int.negSucc n) (embLE_f_negSucc n)).inv.hom z.val), hz⟩ with hw
   -- The connecting-data cycles map underlying `tateNegIsoHomology` at this degree.
-  set ψ : (tateComplex A).cycles (Int.negSucc n) ⟶
-      (groupHomology.inhomogeneousChains A).cycles n :=
-    ((tateComplex A).restrictionCyclesIso (ComplexShape.embeddingUpIntLE (-1)) n (n - 1)
-        (by cases n <;> simp) (embLE_f_negSucc n)
-        (k' := Int.negSucc n + 1)
-        (by have := NeZero.ne n; simp only [ComplexShape.embeddingUpIntLE_f]; omega)
-        (by simp)).inv ≫
-      HomologicalComplex.cyclesMap (tateComplexConnectData A).restrictionLEIso.hom n with hψ
+  have key := tateNegCyclesHom_iCycles A n
+  set ψ := tateNegCyclesHom A n
   -- Naturality: `homologyπ ≫ tateNegIsoHomology.hom = ψ ≫ homologyπ`.
   have hnat : (tateComplex A).homologyπ (Int.negSucc n) ≫
         (tateNegIsoHomology A (Int.negSucc n) n (Int.negSucc_eq n ▸ rfl)).hom
@@ -1432,16 +1438,6 @@ lemma tateNegIsoHomology_hom_mkQ (n : ℕ) [NeZero n]
   -- First as a morphism identity `cycIso.inv ≫ ψ ≫ iCycles = i ≫ restrictionXIso.inv ≫ term`.
   -- `ψ` composed with the target cycles-inclusion, as a morphism (proved at HomologicalComplex
   -- level with the RestrictionHomology `_assoc` simp lemmas).
-  have key : ((tateComplex A).sc (Int.negSucc n)).moduleCatCyclesIso.inv ≫ ψ ≫
-        (groupHomology.inhomogeneousChains A).iCycles n
-      = ((tateComplex A).sc (Int.negSucc n)).moduleCatLeftHomologyData.i ≫
-          ((tateComplex A).restrictionXIso (ComplexShape.embeddingUpIntLE (-1))
-              (i := n) (i' := Int.negSucc n) (embLE_f_negSucc n)).inv ≫ tateNegTermHom A n := by
-    rw [hψ]
-    simp only [Category.assoc, HomologicalComplex.cyclesMap_i,
-      HomologicalComplex.restrictionCyclesIso_inv_iCycles_assoc]
-    simp only [HomologicalComplex.iCycles, ShortComplex.moduleCatCyclesIso_inv_iCycles_assoc]
-    rfl
   have hψc : ψ.hom (((tateComplex A).sc (Int.negSucc n)).moduleCatCyclesIso.inv.hom z)
       = ((groupHomology.inhomogeneousChains A).sc n).moduleCatCyclesIso.inv.hom w := by
     apply (ModuleCat.mono_iff_injective
@@ -1474,6 +1470,36 @@ lemma tateNegIsoHomology_hom_mkQ (n : ℕ) [NeZero n]
     exact hev
   -- Assemble via the mkQ bridge.
   exact moduleCatHomologyIso_hom_mkQ_of_π _ z w hmain
+
+/-- The connecting-data cycles map underlying `tateNegIsoHomology.inv` at degree
+`Int.negSucc n` (shared by `tateNegIsoHomology_inv_mkQ` and
+`tateNegTermInv_restrictionXIso_mem_cycles`). -/
+@[implicit_reducible]
+noncomputable def tateNegCyclesInv (n : ℕ) [NeZero n] :
+    (groupHomology.inhomogeneousChains A).cycles n ⟶
+      (tateComplex A).cycles (Int.negSucc n) :=
+  HomologicalComplex.cyclesMap (tateComplexConnectData A).restrictionLEIso.inv n ≫
+    ((tateComplex A).restrictionCyclesIso (ComplexShape.embeddingUpIntLE (-1)) n (n - 1)
+      (by cases n <;> simp) (embLE_f_negSucc n)
+      (k' := Int.negSucc n + 1)
+      (by have := NeZero.ne n; simp only [ComplexShape.embeddingUpIntLE_f]; omega)
+      (by simp)).hom
+
+set_option backward.isDefEq.respectTransparency false in
+/-- `tateNegCyclesInv` composed with the target cycles-inclusion is the term composite
+`i ≫ tateNegTermInv ≫ restrictionXIso.hom` on the concrete cycles model. -/
+lemma tateNegCyclesInv_iCycles (n : ℕ) [NeZero n] :
+    ((groupHomology.inhomogeneousChains A).sc n).moduleCatCyclesIso.inv ≫ tateNegCyclesInv A n ≫
+      (tateComplex A).iCycles (Int.negSucc n)
+    = ((groupHomology.inhomogeneousChains A).sc n).moduleCatLeftHomologyData.i ≫
+        tateNegTermInv A n ≫
+        ((tateComplex A).restrictionXIso (ComplexShape.embeddingUpIntLE (-1))
+            (i := n) (i' := Int.negSucc n) (embLE_f_negSucc n)).hom := by
+  rw [tateNegCyclesInv]
+  simp only [Category.assoc, HomologicalComplex.restrictionCyclesIso_hom_iCycles,
+    HomologicalComplex.cyclesMap_i_assoc]
+  simp only [HomologicalComplex.iCycles, ShortComplex.moduleCatCyclesIso_inv_iCycles_assoc]
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Deliverable (task -2-3-1): the induced-homology identity pinning
@@ -1509,14 +1535,8 @@ lemma tateNegIsoHomology_inv_mkQ (n : ℕ) [NeZero n]
           (i := n) (i' := Int.negSucc n) (embLE_f_negSucc n)).hom.hom
       ((tateNegTermInv A n).hom z.val), hz⟩ with hw
   -- The connecting-data cycles map underlying `tateNegIsoHomology.inv` at this degree.
-  set ψ : (groupHomology.inhomogeneousChains A).cycles n ⟶
-      (tateComplex A).cycles (Int.negSucc n) :=
-    HomologicalComplex.cyclesMap (tateComplexConnectData A).restrictionLEIso.inv n ≫
-      ((tateComplex A).restrictionCyclesIso (ComplexShape.embeddingUpIntLE (-1)) n (n - 1)
-        (by cases n <;> simp) (embLE_f_negSucc n)
-        (k' := Int.negSucc n + 1)
-        (by have := NeZero.ne n; simp only [ComplexShape.embeddingUpIntLE_f]; omega)
-        (by simp)).hom with hψ
+  have key := tateNegCyclesInv_iCycles A n
+  set ψ := tateNegCyclesInv A n
   -- Naturality: `homologyπ ≫ tateNegIsoHomology.inv = ψ ≫ homologyπ`.
   have hnat : (groupHomology.inhomogeneousChains A).homologyπ n ≫
         (tateNegIsoHomology A (Int.negSucc n) n (Int.negSucc_eq n ▸ rfl)).inv
@@ -1530,17 +1550,6 @@ lemma tateNegIsoHomology_inv_mkQ (n : ℕ) [NeZero n]
       HomologicalComplex.homologyπ_restrictionHomologyIso_hom]
     rfl
   -- The cycles-model morphism identity for `ψ`.
-  have key : ((groupHomology.inhomogeneousChains A).sc n).moduleCatCyclesIso.inv ≫ ψ ≫
-        (tateComplex A).iCycles (Int.negSucc n)
-      = ((groupHomology.inhomogeneousChains A).sc n).moduleCatLeftHomologyData.i ≫
-          tateNegTermInv A n ≫
-          ((tateComplex A).restrictionXIso (ComplexShape.embeddingUpIntLE (-1))
-              (i := n) (i' := Int.negSucc n) (embLE_f_negSucc n)).hom := by
-    rw [hψ]
-    simp only [Category.assoc, HomologicalComplex.restrictionCyclesIso_hom_iCycles,
-      HomologicalComplex.cyclesMap_i_assoc]
-    simp only [HomologicalComplex.iCycles, ShortComplex.moduleCatCyclesIso_inv_iCycles_assoc]
-    rfl
   have hψc : ψ.hom (((groupHomology.inhomogeneousChains A).sc n).moduleCatCyclesIso.inv.hom z)
       = ((tateComplex A).sc (Int.negSucc n)).moduleCatCyclesIso.inv.hom w := by
     apply (ModuleCat.mono_iff_injective
@@ -1591,26 +1600,9 @@ lemma tateNegTermInv_restrictionXIso_mem_cycles (n : ℕ) [NeZero n]
         ((tateNegTermInv A n).hom z.val)
       ∈ LinearMap.ker ((tateComplex A).sc (Int.negSucc n)).g.hom := by
   -- The connecting-data cycles map underlying `tateNegIsoHomology.inv` at this degree.
-  set ψ : (groupHomology.inhomogeneousChains A).cycles n ⟶
-      (tateComplex A).cycles (Int.negSucc n) :=
-    HomologicalComplex.cyclesMap (tateComplexConnectData A).restrictionLEIso.inv n ≫
-      ((tateComplex A).restrictionCyclesIso (ComplexShape.embeddingUpIntLE (-1)) n (n - 1)
-        (by cases n <;> simp) (embLE_f_negSucc n)
-        (k' := Int.negSucc n + 1)
-        (by have := NeZero.ne n; simp only [ComplexShape.embeddingUpIntLE_f]; omega)
-        (by simp)).hom with hψ
   -- The cycles-model morphism identity for `ψ`.
-  have key : ((groupHomology.inhomogeneousChains A).sc n).moduleCatCyclesIso.inv ≫ ψ ≫
-        (tateComplex A).iCycles (Int.negSucc n)
-      = ((groupHomology.inhomogeneousChains A).sc n).moduleCatLeftHomologyData.i ≫
-          tateNegTermInv A n ≫
-          ((tateComplex A).restrictionXIso (ComplexShape.embeddingUpIntLE (-1))
-              (i := n) (i' := Int.negSucc n) (embLE_f_negSucc n)).hom := by
-    rw [hψ]
-    simp only [Category.assoc, HomologicalComplex.restrictionCyclesIso_hom_iCycles,
-      HomologicalComplex.cyclesMap_i_assoc]
-    simp only [HomologicalComplex.iCycles, ShortComplex.moduleCatCyclesIso_inv_iCycles_assoc]
-    rfl
+  have key := tateNegCyclesInv_iCycles A n
+  set ψ := tateNegCyclesInv A n
   -- Evaluate `key` at the cocycle element `z`.
   have happ := congrArg (fun m : _ ⟶ _ => ModuleCat.Hom.hom m z) key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply,

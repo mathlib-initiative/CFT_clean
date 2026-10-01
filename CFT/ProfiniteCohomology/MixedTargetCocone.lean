@@ -21,18 +21,18 @@ coefficient inclusion
 
 `A^V ↪ (res A)^{Gₚ∩V}`
 
-realised as a genuine `Action (TopModuleCat k) Q` morphism over the quotient
-group `Q := ↥Gₚ ⧸ (V.subgroupOf Gₚ)`, together with its image under the
-continuous-cohomology functor `continuousCohomology k Q n`.
+realised as a genuine `TopRep k Q` morphism over the quotient
+group `Q := ↥Gₚ ⧸ (V.subgroupOf Gₚ)`, together with its image on continuous cohomology
+(`ContinuousCohomology.functor k Q n`).
 
-Here `A^V = fixedRep A V` is the module of invariants under **all** of `V`, and
-`(res A)^{Gₚ∩V} = fixedRep (Rep.res Gₚ.subtype A) (V.subgroupOf Gₚ)` is the module
+Here `A^V = Rep.quotientToInvariants A V` is the module of invariants under **all** of `V`, and
+`(res A)^{Gₚ∩V} = Rep.quotientToInvariants (Rep.res Gₚ.subtype A) (V.subgroupOf Gₚ)` is the module
 of invariants under the smaller group `Gₚ ∩ V`; the first sits inside the second
 (`invariants_le_res`), so the map is a (non-iso in general) inclusion of fixed
 submodules.  Both modules carry the discrete topology, so the underlying linear
 inclusion is automatically continuous, and the map is `Q`-equivariant because
 both are `Q`-modules — this is exactly the coefficient morphism `transportCoeff`
-(`LayerTransport.lean`) upgraded to a `TopModuleCat`-level `Action` morphism via
+(`LayerTransport.lean`) upgraded to a `TopRep` morphism via
 `discreteModelResMap` (`FiniteLayerResSquare.lean`).
 
 The layer group `Q` is identified with the finite image `layerImage Gₚ V = HU/U`
@@ -43,138 +43,49 @@ with the `Gₚ.map (mk' V)` presentation `layerImage` by `layerImage_eq_range`.
 ## Main definitions
 
 * `CFT.ProfiniteCohomology.mixedTargetCoeffIncl A Gₚ V` — the coefficient
-  inclusion `A^V ↪ (res A)^{Gₚ∩V}` as an `Action (TopModuleCat k) Q` morphism,
+  inclusion `A^V ↪ (res A)^{Gₚ∩V}` as a `TopRep k Q` morphism,
   from the group-iso image of `discreteModel (Rep.res (layerImage Gₚ V).subtype
-  (fixedRep A V))` to `fixedRepTop (Rep.res Gₚ.subtype A) (restrictionONS Gₚ V)`.
-* `CFT.ProfiniteCohomology.mixedTargetCoeffCohMap A Gₚ n V` — its image under
-  `continuousCohomology k Q n`, a genuine `TopModuleCat k` morphism between the
-  two continuous-cohomology objects.
+  (Rep.quotientToInvariants A V))` to
+  `(relInvariantsFunctor k (restrictionONS Gₚ V)).obj (discreteModel (Rep.res Gₚ.subtype A))`.
+* `CFT.ProfiniteCohomology.mixedTargetCoeffCohMap A Gₚ n V` — its image on continuous
+  cohomology, a genuine `TopModuleCat k` morphism between the two continuous-cohomology objects.
+
+(Reshaped onto Mathlib's continuous cohomology, `tasks/sources/CONTCOHOM_TOPREP.md` §2:
+`Action (TopModuleCat k) Q` → `TopRep k Q`, `Action.res` → `TopRep.res`,
+`(continuousCohomology k Q n).obj X` → `continuousCohomology n X`, `fixedRepTop A U` →
+`(relInvariantsFunctor k U).obj (discreteModel A)`, and the hand-built group-pullback engine
+(`continuousGroupPullbackCochains`, `cgpc_congr`) → `ContinuousCohomology.map φ f n` with
+`map_comp` / `map_congr` (through the variable-level `map_comp_map_congr`,
+`map_comp_map_congr_map`). Since `fixedRepTop A V` is no longer definitionally
+`discreteModel (fixedRep A V)`, the coefficient inclusion ends with the layer iso
+`relInvariantsDiscreteModelIso`, and the coefficient coherence `mixedTargetCoeffRes_res_heq`
+starts with it, exactly as `mixedLayerRes` does (`ResSylow.lean`). The cochain-level merge
+`mixedLayerRes_comp_mixedTargetLeg_key` is dropped: on the upstream API it is
+`ContinuousCohomology.map_comp` + `map_congr`, done inside `mixedLayerRes_comp_mixedTargetLeg`.)
 
 ## Reuse (do NOT redefine)
 
-`fixedRepTop`, `fixedRep`, `discreteModel` (`TopologicalModels.lean`);
+`relInvariantsFunctor`, `relInvariantsDiscreteModelIso`, `discreteModel`
+(`ForMathlib`, `ColimitBridge.lean`, `TopologicalModels.lean`);
 `restrictionONS` (`HSideColimit.lean`); `transportCoeff`, `layerTransportMap`
 (`LayerTransport.lean`); `discreteModelResMap` (`FiniteLayerResSquare.lean`);
 `layerImage` (`Foundations/Sylow.lean`); `layerHom`, `layerGroupEquiv`
 (`LayerIso.lean`).
 -/
 
-set_option linter.unusedSectionVars false
-
-open CategoryTheory Rep Representation groupCohomology ContinuousCohomology
+open CategoryTheory TopRep
 
 namespace CFT.ProfiniteCohomology
 
 universe u
 
-section MixedTargetCoeff
-
-variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
-  [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [CompactSpace G] [TotallyDisconnectedSpace G]
-  (A : Rep k G) (Gₚ : ClosedSubgroup G) (V : OpenNormalSubgroup G)
-
-/-- Reconciliation of the two presentations of the finite layer group `GₚV/V`:
-the `layerImage` presentation `Gₚ.map (mk' V)` (used by the mixed target system)
-equals the `(layerHom Gₚ V).range` presentation (used by the layer transport
-machinery). -/
--- blueprint.tex foundations:res-sylow (layer image = layer-hom range)
-theorem layerImage_eq_range :
-    layerImage Gₚ.toSubgroup V = (layerHom Gₚ.toSubgroup V).range := by
-  ext x
-  constructor
-  · rintro hx
-    rw [layerImage, Subgroup.mem_map] at hx
-    obtain ⟨g, hg, rfl⟩ := hx
-    exact ⟨⟨g, hg⟩, rfl⟩
-  · rintro ⟨g, rfl⟩
-    rw [layerImage, Subgroup.mem_map]
-    exact ⟨(g : G), g.2, rfl⟩
-
-/-- The group isomorphism `Q ≅ layerImage Gₚ V` where
-`Q := ↥Gₚ ⧸ (V.subgroupOf Gₚ)`, obtained from the second-isomorphism iso
-`layerGroupEquiv` (landing in `(layerHom Gₚ V).range`) reconciled with the
-`layerImage` presentation via `layerImage_eq_range`. -/
--- blueprint.tex foundations:res-sylow (GₚV/V ≅ Gₚ/(Gₚ∩V) as groups)
-noncomputable def mixedTargetGroupEquiv :
-    (↥Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup) ≃*
-      layerImage Gₚ.toSubgroup V :=
-  (layerGroupEquiv Gₚ.toSubgroup V).trans
-    (MulEquiv.subgroupCongr (layerImage_eq_range Gₚ V)).symm
-
-/-- The `Q`-equivariant coefficient inclusion `A^V ↪ (res A)^{Gₚ∩V}` as a
-`Rep`-morphism, with the layer group iso `mixedTargetGroupEquiv` oriented so it
-can feed `discreteModelResMap`. Underlying map is the fixed-submodule inclusion
-`Submodule.inclusion invariants_le_res`, the same as `transportCoeff`. -/
--- blueprint.tex foundations:res-sylow (coefficient inclusion A^V ↪ (res A)^{Gₚ∩V})
-noncomputable def mixedTargetCoeffRep :
-    haveI : (V : Subgroup G).Normal := V.isNormal'
-    haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
-    Rep.res (mixedTargetGroupEquiv Gₚ V).toMonoidHom
-        (Rep.res (layerImage Gₚ.toSubgroup V).subtype (fixedRep A (V : Subgroup G))) ⟶
-      fixedRep (Rep.res Gₚ.toSubgroup.subtype A)
-        ((V : Subgroup G).subgroupOf Gₚ.toSubgroup) :=
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
-  Rep.ofHom ⟨Submodule.inclusion invariants_le_res, fun g => by
-    refine QuotientGroup.induction_on g fun g => ?_
-    ext a
-    rfl⟩
-
-/-- **Coefficient-inclusion factor (a) of the mixed target leg**
-(`foundations:res-sylow`): the `Q`-equivariant `TopModuleCat` inclusion
-`A^V ↪ (res A)^{Gₚ∩V}` over `Q = ↥Gₚ ⧸ (V.subgroupOf Gₚ)`, from the group-iso
-image of the transported layer coefficient
-`discreteModel (Rep.res (layerImage Gₚ V).subtype (fixedRep A V))` to
-`fixedRepTop (Rep.res Gₚ.subtype A) (restrictionONS Gₚ V)`.
-
-This is `discreteModelResMap` applied to `mixedTargetCoeffRep`: the underlying
-linear map is the fixed-submodule inclusion (continuous by discreteness) and
-equivariance is inherited from the `Rep`-morphism.  **NOT an iso** in general
-(`A^V ⊊ (res A)^{Gₚ∩V}`). -/
--- blueprint.tex foundations:res-sylow (factor (a): A^V ↪ (res A)^{Gₚ∩V} over Q)
-noncomputable def mixedTargetCoeffIncl :
-    haveI : (V : Subgroup G).Normal := V.isNormal'
-    (Action.res (TopModuleCat k) (mixedTargetGroupEquiv Gₚ V).toMonoidHom).obj
-        (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-          (fixedRep A (V : Subgroup G)))) ⟶
-      fixedRepTop (Rep.res Gₚ.toSubgroup.subtype A) (restrictionONS Gₚ.toSubgroup V) :=
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
-  discreteModelResMap (mixedTargetGroupEquiv Gₚ V).toMonoidHom
-    (mixedTargetCoeffRep A Gₚ V)
-
-variable (n : ℕ)
-
-/-- **Continuous-cohomology image of the coefficient inclusion factor (a)**
-(`foundations:res-sylow`): the image of `mixedTargetCoeffIncl` under
-`continuousCohomology k Q n`, a genuine `TopModuleCat k` morphism
-`Hⁿ_cont(Q, transported A^V) ⟶ Hⁿ_cont(Q, (res A)^{Gₚ∩V})`. -/
--- blueprint.tex foundations:res-sylow (factor (a) on continuous cohomology)
-noncomputable def mixedTargetCoeffCohMap :
-    haveI : (V : Subgroup G).Normal := V.isNormal'
-    (continuousCohomology k (↥Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup)
-        n).obj
-        ((Action.res (TopModuleCat k) (mixedTargetGroupEquiv Gₚ V).toMonoidHom).obj
-          (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-            (fixedRep A (V : Subgroup G))))) ⟶
-      (continuousCohomology k (↥Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup)
-        n).obj
-        (fixedRepTop (Rep.res Gₚ.toSubgroup.subtype A) (restrictionONS Gₚ.toSubgroup V)) :=
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  (continuousCohomology k (↥Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup) n).map
-    (mixedTargetCoeffIncl A Gₚ V)
-
-end MixedTargetCoeff
-
-variable {k : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
-variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-variable [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
-
 section MixedTargetGroupTransport
+
+variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 variable (H : Subgroup G) (V : OpenNormalSubgroup G)
 
+omit [IsTopologicalGroup G] in
 /-- **Reconciliation of the two presentations of the layer image `HV/V`.** The
 image `layerImage H V = H.map (QuotientGroup.mk' V)` of `H` in the finite quotient
 `G ⧸ V` coincides with the range of `layerHom H V = (mk' V).comp H.subtype`. -/
@@ -210,6 +121,134 @@ noncomputable def layerImageQuotientContinuousMulEquiv :
 
 end MixedTargetGroupTransport
 
+section MixedTargetCoeff
+
+variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
+  [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+  [CompactSpace G] [TotallyDisconnectedSpace G]
+  (A : Rep k G) (Gₚ : ClosedSubgroup G) (V : OpenNormalSubgroup G)
+
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
+/-- Reconciliation of the two presentations of the finite layer group `GₚV/V`:
+the `layerImage` presentation `Gₚ.map (mk' V)` (used by the mixed target system)
+equals the `(layerHom Gₚ V).range` presentation (used by the layer transport
+machinery). -/
+-- blueprint.tex foundations:res-sylow (layer image = layer-hom range)
+theorem layerImage_eq_range :
+    layerImage Gₚ.toSubgroup V = (layerHom Gₚ.toSubgroup V).range := by
+  ext x
+  constructor
+  · rintro hx
+    rw [layerImage, Subgroup.mem_map] at hx
+    obtain ⟨g, hg, rfl⟩ := hx
+    exact ⟨⟨g, hg⟩, rfl⟩
+  · rintro ⟨g, rfl⟩
+    rw [layerImage, Subgroup.mem_map]
+    exact ⟨(g : G), g.2, rfl⟩
+
+/-- The group isomorphism `Q ≅ layerImage Gₚ V` where
+`Q := ↥Gₚ ⧸ (V.subgroupOf Gₚ)`, obtained from the second-isomorphism iso
+`layerGroupEquiv` (landing in `(layerHom Gₚ V).range`) reconciled with the
+`layerImage` presentation (`layerImage_eq_range` / `layerImage_eq_layerHomRange`).
+
+It is defined as the underlying group iso of the inverse of the topological iso
+`layerImageQuotientContinuousMulEquiv Gₚ V` (which is built from exactly those two pieces), so
+that the coefficients `res (mixedTargetGroupEquiv Gₚ V) _` of factor (a) and
+`res (mixedTargetGroupContEquiv Gₚ V).symm _` of factor (b) are the same object.
+
+`@[implicit_reducible]`: a transparent wrapper — a relabel of the known iso
+`(layerImageQuotientContinuousMulEquiv Gₚ V).symm.toMulEquiv`. -/
+-- blueprint.tex foundations:res-sylow (GₚV/V ≅ Gₚ/(Gₚ∩V) as groups)
+@[implicit_reducible]
+noncomputable def mixedTargetGroupEquiv :
+    (↥Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup) ≃*
+      layerImage Gₚ.toSubgroup V :=
+  (layerImageQuotientContinuousMulEquiv Gₚ.toSubgroup V).symm.toMulEquiv
+
+/-- The `Q`-equivariant coefficient inclusion `A^V ↪ (res A)^{Gₚ∩V}` as a
+`Rep`-morphism, with the layer group iso `mixedTargetGroupEquiv` oriented so it
+can feed `discreteModelResMap`. Underlying map is the fixed-submodule inclusion
+`Submodule.inclusion invariants_le_res`, the same as `transportCoeff`. -/
+-- blueprint.tex foundations:res-sylow (coefficient inclusion A^V ↪ (res A)^{Gₚ∩V})
+noncomputable def mixedTargetCoeffRep :
+    haveI : (V : Subgroup G).Normal := V.isNormal'
+    haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
+    Rep.res (mixedTargetGroupEquiv Gₚ V).toMonoidHom
+        (Rep.res (layerImage Gₚ.toSubgroup V).subtype
+          (Rep.quotientToInvariants A (V : Subgroup G))) ⟶
+      Rep.quotientToInvariants (Rep.res Gₚ.toSubgroup.subtype A)
+        ((V : Subgroup G).subgroupOf Gₚ.toSubgroup) :=
+  haveI : (V : Subgroup G).Normal := V.isNormal'
+  haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
+  Rep.ofHom ⟨Submodule.inclusion invariants_le_res, fun g => by
+    refine QuotientGroup.induction_on g fun g => ?_
+    ext a
+    rfl⟩
+
+/-- **Coefficient-inclusion factor (a) of the mixed target leg**
+(`foundations:res-sylow`): the `Q`-equivariant inclusion
+`A^V ↪ (res A)^{Gₚ∩V}` of topological `Q`-representations over `Q = ↥Gₚ ⧸ (V.subgroupOf Gₚ)`,
+from the group-iso image of the transported layer coefficient
+`discreteModel (Rep.res (layerImage Gₚ V).subtype (Rep.quotientToInvariants A V))` to
+`(relInvariantsFunctor k (restrictionONS Gₚ V)).obj (discreteModel (Rep.res Gₚ.subtype A))`.
+
+This is `discreteModelResMap` applied to `mixedTargetCoeffRep`, followed by the layer iso
+`relInvariantsDiscreteModelIso` (reshaped, `CONTCOHOM_TOPREP.md` §2: at `port-source` the
+codomain `fixedRepTop` was definitionally the discrete model of the fixed module): the
+underlying linear map is the fixed-submodule inclusion (continuous by discreteness) and
+equivariance is inherited from the `Rep`-morphism.  **NOT an iso** in general
+(`A^V ⊊ (res A)^{Gₚ∩V}`).
+
+`@[implicit_reducible]`: a transparent wrapper — the composite of the two known morphisms
+`discreteModelResMap … (mixedTargetCoeffRep A Gₚ V)` and the inverse of
+`relInvariantsDiscreteModelIso …`. -/
+-- blueprint.tex foundations:res-sylow (factor (a): A^V ↪ (res A)^{Gₚ∩V} over Q)
+@[implicit_reducible]
+noncomputable def mixedTargetCoeffIncl :
+    haveI : (V : Subgroup G).Normal := V.isNormal'
+    res (mixedTargetGroupEquiv Gₚ V).toMonoidHom
+        (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
+          (Rep.quotientToInvariants A (V : Subgroup G)))) ⟶
+      (relInvariantsFunctor k (restrictionONS Gₚ.toSubgroup V : Subgroup Gₚ.toSubgroup)).obj
+        (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) :=
+  haveI : (V : Subgroup G).Normal := V.isNormal'
+  haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
+  discreteModelResMap (mixedTargetGroupEquiv Gₚ V).toMonoidHom (mixedTargetCoeffRep A Gₚ V) ≫
+    (relInvariantsDiscreteModelIso (Rep.res Gₚ.toSubgroup.subtype A)
+      (restrictionONS Gₚ.toSubgroup V : Subgroup Gₚ.toSubgroup)).inv
+
+variable (n : ℕ)
+
+/-- **Continuous-cohomology image of the coefficient inclusion factor (a)**
+(`foundations:res-sylow`): the image of `mixedTargetCoeffIncl` under
+`ContinuousCohomology.functor k Q n`, a genuine `TopModuleCat k` morphism
+`Hⁿ_cont(Q, transported A^V) ⟶ Hⁿ_cont(Q, (res A)^{Gₚ∩V})`.
+
+`@[implicit_reducible]`: a transparent wrapper — one functor map of a known morphism. -/
+-- blueprint.tex foundations:res-sylow (factor (a) on continuous cohomology)
+@[implicit_reducible]
+noncomputable def mixedTargetCoeffCohMap :
+    haveI : (V : Subgroup G).Normal := V.isNormal'
+    continuousCohomology n
+        (res (mixedTargetGroupEquiv Gₚ V).toMonoidHom
+          (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
+            (Rep.quotientToInvariants A (V : Subgroup G))))) ⟶
+      continuousCohomology n
+        ((relInvariantsFunctor k (restrictionONS Gₚ.toSubgroup V : Subgroup Gₚ.toSubgroup)).obj
+          (discreteModel (Rep.res Gₚ.toSubgroup.subtype A))) :=
+  haveI : (V : Subgroup G).Normal := V.isNormal'
+  (ContinuousCohomology.functor k (↥Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup)
+    n).map (mixedTargetCoeffIncl A Gₚ V)
+
+end MixedTargetCoeff
+
+variable {k : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
+variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+variable [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
+
+
+
 section Transport
 
 variable (Gₚ : ClosedSubgroup G) (n : ℕ) (V : OpenNormalSubgroup G)
@@ -219,6 +258,7 @@ noncomputable abbrev mixedTargetGroupContEquiv :
     layerImage Gₚ.toSubgroup V ≃ₜ* (Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup) :=
   layerImageQuotientContinuousMulEquiv Gₚ.toSubgroup V
 
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Group-hom reconciliation for the mixed target cocone-morphism square.**
 The inclusion `(layerImage Gₚ V).subtype : GₚV/V ↪ G ⧸ V` precomposed with the
 inverse group iso `φ⁻¹ : Gₚ/(Gₚ∩V) → GₚV/V` (factor (b)'s
@@ -228,7 +268,7 @@ inverse group iso `φ⁻¹ : Gₚ/(Gₚ∩V) → GₚV/V` (factor (b)'s
 whose underlying `G ⧸ V` value is `layerHom Gₚ V h = ↑h mod V`
 (`layerGroupEquiv_mk`, `subgroupCongr` only reinterprets the value); on the RHS,
 `restrictionQuotientMap Gₚ V [h] = ↑h mod V` by `restrictionQuotientMap_comp_mk'`.
-This is the group-hom half of the cochain `key` in
+This is the group-hom half of the coefficient square in
 `mixedLayerRes_comp_mixedTargetLeg`. -/
 -- blueprint.tex foundations:res-sylow (group-hom reconciliation `L.subtype ∘ φ⁻¹ = resQuotientMap`)
 theorem layerImage_subtype_comp_symm
@@ -236,7 +276,7 @@ theorem layerImage_subtype_comp_symm
     (layerImage Gₚ.toSubgroup V).subtype.comp
         (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom
       = restrictionQuotientMap Gₚ.toSubgroup (V : Subgroup G) := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
+  have : (V : Subgroup G).Normal := V.isNormal'
   ext h
   have hR := DFunLike.congr_fun
     (restrictionQuotientMap_comp_mk' (H := Gₚ.toSubgroup) (U := (V : Subgroup G))) h
@@ -253,8 +293,32 @@ theorem layerImage_subtype_comp_symm
   rw [layerGroupEquiv_mk, MulEquiv.subgroupCongr_symm_apply]
   rfl
 
+/-- The coefficient round-trip iso `C ≅ res φ (res φ⁻¹ C)` of the group-transport factor (b),
+for an arbitrary coefficient `C` over the layer image (`φ = mixedTargetGroupContEquiv Gₚ V`):
+identity underlying vectors, equivariance `φ⁻¹ (φ g) = g`.  Named so that the coefficient
+coherence below and `mixedTargetGroupTransport_hom` see the same morphism the transport
+consumes. -/
+-- blueprint.tex foundations:res-sylow (factor (b) coefficient round-trip glue)
+noncomputable def mixedTargetTransportRoundTripIso
+    (C : TopRep.{u} k (layerImage Gₚ.toSubgroup V)) :
+    C ≅ res (contHom (mixedTargetGroupContEquiv Gₚ V) :
+        layerImage Gₚ.toSubgroup V →* _)
+      (res (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom C) where
+  hom := ofHom ⟨ContinuousLinearMap.id k C.V, fun g => by
+    ext x
+    simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, ContinuousLinearMap.coe_id',
+      id_eq]
+    exact congrArg (fun h => C.ρ h x) ((mixedTargetGroupContEquiv Gₚ V).symm_apply_apply g).symm⟩
+  inv := ofHom ⟨ContinuousLinearMap.id k C.V, fun g => by
+    ext x
+    simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, ContinuousLinearMap.coe_id',
+      id_eq]
+    exact congrArg (fun h => C.ρ h x) ((mixedTargetGroupContEquiv Gₚ V).symm_apply_apply g)⟩
+  hom_inv_id := by apply TopRep.hom_ext; rfl
+  inv_hom_id := by apply TopRep.hom_ext; rfl
+
 /-- **Group-transport iso for the mixed target leg (factor (b)).** For an
-arbitrary coefficient `C : Action (TopModuleCat k) (layerImage Gₚ V)`, the
+arbitrary coefficient `C : TopRep k (layerImage Gₚ V)`, the
 continuous cohomology of the layer-image group `GₚV/V` is isomorphic to the
 continuous cohomology of the layer quotient `Gₚ/(Gₚ∩V)` with `C` pulled back along
 the inverse group iso `φ⁻¹`:
@@ -263,24 +327,34 @@ the inverse group iso `φ⁻¹`:
 
 This is a genuine isomorphism (not a `sorry`): it is `continuousCohomologyTransport`
 along `φ = layerImageQuotientContinuousMulEquiv`, fed the round-trip coefficient
-iso `C ≅ (res φ).obj ((res φ⁻¹).obj C)` whose underlying map is the identity
-(equivariance is `φ⁻¹(φ g) = g`). -/
+iso `C ≅ res φ (res φ⁻¹ C)` whose underlying map is the identity
+(equivariance is `φ⁻¹(φ g) = g`; `mixedTargetTransportRoundTripIso`). -/
 -- blueprint.tex foundations:res-sylow (factor (b): group transport of Hⁿ_cont along GₚV/V ≅ Gₚ/G∩V)
 noncomputable def mixedTargetGroupTransport
-    (C : Action (TopModuleCat k) (layerImage Gₚ.toSubgroup V)) :
-    (continuousCohomology k (layerImage Gₚ.toSubgroup V) n).obj C ≅
-      (continuousCohomology k (Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup) n).obj
-        ((Action.res (TopModuleCat k)
-            (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).obj C) :=
+    (C : TopRep.{u} k (layerImage Gₚ.toSubgroup V)) :
+    continuousCohomology n C ≅
+      continuousCohomology n (res (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom C) :=
   continuousCohomologyTransport (mixedTargetGroupContEquiv Gₚ V) n
-    (Action.mkIso (Iso.refl _) (fun g => by
-      -- Underlying map is the identity; equivariance reduces to `C.ρ g = C.ρ (φ⁻¹ (φ g))`.
-      have hg : ((mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).comp
-          (mixedTargetGroupContEquiv Gₚ V).toMulEquiv.toMonoidHom = MonoidHom.id _ :=
-        MonoidHom.ext fun y => (mixedTargetGroupContEquiv Gₚ V).symm_apply_apply y
-      simp only [Iso.refl_hom, Action.res_obj_ρ]
-      change C.ρ g = ((C.ρ.comp _).comp _) g
-      rw [MonoidHom.comp_assoc, hg, MonoidHom.comp_id]))
+    (mixedTargetTransportRoundTripIso Gₚ V C)
+
+omit [DiscreteTopology k] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
+/-- The group-transport factor (b) is a single continuous-cohomology pullback map, along
+`φ⁻¹`, of the round-trip coefficient glue (API lemma: consumers rewrite with it instead of
+unfolding `mixedTargetGroupTransport` / `continuousCohomologyTransport`). -/
+-- blueprint.tex foundations:res-sylow (factor (b) as one group-pullback)
+theorem mixedTargetGroupTransport_hom (C : TopRep.{u} k (layerImage Gₚ.toSubgroup V)) :
+    (mixedTargetGroupTransport Gₚ n V C).hom =
+      ContinuousCohomology.map (contHom (mixedTargetGroupContEquiv Gₚ V).symm)
+        ((resFunctor ((contHom (mixedTargetGroupContEquiv Gₚ V).symm :
+              (Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup) →ₜ*
+                layerImage Gₚ.toSubgroup V) :
+              (Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup) →*
+                layerImage Gₚ.toSubgroup V)).map
+            (mixedTargetTransportRoundTripIso Gₚ V C).hom ≫
+          (continuousCohomologyResRoundTrip (mixedTargetGroupContEquiv Gₚ V)
+            (res (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom C)).hom) n := by
+  rw [mixedTargetGroupTransport, continuousCohomologyTransport, Functor.mapIso_hom,
+    HomologicalComplex.homologyFunctor_map, continuousCohomologyCochainsTransport]
 
 /-- **The per-layer mixed target leg** (`foundations:res-sylow`), the final
 assembly of factors (a), (b), (c):
@@ -297,114 +371,83 @@ It is the composite of
 
 The layer group `Gₚ/(Gₚ∩V) = ↥Gₚ.toSubgroup ⧸ (V.subgroupOf Gₚ.toSubgroup)` is
 the target of factor (b) and the domain of factor (c) (via
-`restrictionONS_toSubgroup`, `restrictionONS Gₚ.toSubgroup V = (V).subgroupOf Gₚ`);
-`continuousInf` only requires the `Group`/`TopologicalSpace`/`IsTopologicalGroup`
-instances on `↥Gₚ.toSubgroup`, which are available automatically for a subgroup. -/
+`restrictionONS_toSubgroup`, `restrictionONS Gₚ.toSubgroup V = (V).subgroupOf Gₚ`). -/
 -- blueprint.tex foundations:res-sylow (per-layer mixed target leg, final assembly)
 noncomputable def mixedTargetLeg (A : Rep k G) (Gₚ : ClosedSubgroup G) (n : ℕ)
     (V : OpenNormalSubgroup G) :
-    (continuousCohomology k (layerImage Gₚ.toSubgroup V) n).obj
+    continuousCohomology n
         (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-          (fixedRep A (V : Subgroup G)))) ⟶
-      (continuousCohomology k Gₚ.toSubgroup n).obj
-        (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) :=
+          (Rep.quotientToInvariants A (V : Subgroup G)))) ⟶
+      continuousCohomology n (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) :=
   haveI : (V : Subgroup G).Normal := V.isNormal'
   (mixedTargetGroupTransport Gₚ n V
         (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-          (fixedRep A (V : Subgroup G))))).hom ≫
+          (Rep.quotientToInvariants A (V : Subgroup G))))).hom ≫
     mixedTargetCoeffCohMap A Gₚ V n ≫
-    continuousInf (Rep.res Gₚ.toSubgroup.subtype A) n (restrictionONS Gₚ.toSubgroup V)
+    continuousInf (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) n
+      (restrictionONS Gₚ.toSubgroup V : Subgroup Gₚ.toSubgroup)
 
 /-- **Coefficient round-trip iso of the group-transport factor (b)** at the
 mixed layer coefficient `C = A^V ∘ (layerImage Gₚ V).subtype`.  This is the
-identity-on-vectors compatibility iso `C ≅ (res φ)((res φ⁻¹) C)` that
+identity-on-vectors compatibility iso `C ≅ res φ (res φ⁻¹ C)` that
 `mixedTargetGroupTransport` feeds to `continuousCohomologyTransport`
-(`φ = mixedTargetGroupContEquiv Gₚ V`).  Exposed as a named definition so that
-the coefficient-coherence lemma `mixedTargetCoeffRes_res_heq` can reference the
-same morphism the transport factor produces. -/
+(`φ = mixedTargetGroupContEquiv Gₚ V`): `mixedTargetTransportRoundTripIso` at `C`.
+Exposed as a named definition so that the coefficient-coherence lemma
+`mixedTargetCoeffRes_res_heq` can reference the same morphism the transport factor
+produces. -/
 -- blueprint.tex foundations:res-sylow (factor (b) coefficient round-trip glue)
 noncomputable def mixedTargetTransportCoeffIso (A : Rep k G) (Gₚ : ClosedSubgroup G)
     (V : OpenNormalSubgroup G) :
-    discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype (fixedRep A (V : Subgroup G))) ≅
-      (Action.res (TopModuleCat k) (mixedTargetGroupContEquiv Gₚ V).toMulEquiv.toMonoidHom).obj
-        ((Action.res (TopModuleCat k)
-            (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).obj
+    discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
+        (Rep.quotientToInvariants A (V : Subgroup G))) ≅
+      res (mixedTargetGroupContEquiv Gₚ V).toMulEquiv.toMonoidHom
+        (res (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom
           (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-            (fixedRep A (V : Subgroup G))))) :=
-  Action.mkIso (Iso.refl _) (fun g => by
-    have hg : ((mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).comp
-        (mixedTargetGroupContEquiv Gₚ V).toMulEquiv.toMonoidHom = MonoidHom.id _ :=
-      MonoidHom.ext fun y => (mixedTargetGroupContEquiv Gₚ V).symm_apply_apply y
-    simp only [Iso.refl_hom, Action.res_obj_ρ]
-    change (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-        (fixedRep A (V : Subgroup G)))).ρ g = (((discreteModel _).ρ.comp _).comp _) g
-    rw [MonoidHom.comp_assoc, hg, MonoidHom.comp_id])
+            (Rep.quotientToInvariants A (V : Subgroup G))))) :=
+  mixedTargetTransportRoundTripIso Gₚ V _
 
--- `respectTransparency false`: the mixed `A^V` coefficient composite merges four
--- group-pullback coefficient factors through `eqToHom` transport; relaxed
--- transparency keeps that defeq check within the default heartbeat budget
--- (measured: 3912 heartbeats, well under the 200000 default).
-set_option backward.isDefEq.respectTransparency false in
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Coefficient coherence for the mixed `A^V` cocone-morphism square**
 (`foundations:res-sylow`).  The `A^V`-both-sides analogue of
 `continuousCoeffRes_res_heq` (`ContinuousRestriction.lean`).  The two coefficient
 composites over `↥Gₚ` obtained by going around the mixed target square — the
-LHS path (factors (b)+(a) after the bridge rewrite: `continuousCoeffRes` for the
+LHS path (the layer iso `relInvariantsDiscreteModelIso` and `continuousCoeffRes` for the
 finite layer, then the transport round-trip glue
 `mixedTargetTransportCoeffIso`/`continuousCohomologyResRoundTrip`, then the
 coefficient inclusion `mixedTargetCoeffIncl`, then `coeffInf`) versus the RHS path
 (`coeffInf A V` pulled back along `Gₚ.subtype`, then `continuousCoeffRes A Gₚ`) —
-agree up to the reindexing of the underlying group: their domains are the
-pullback of `A^V` along the two equal-but-not-defeq group homs
-`(layerImage Gₚ V).subtype ∘ φ⁻¹ ∘ mk'(V∩Gₚ)` and `mk' V ∘ Gₚ.subtype`
-(reconciled by `layerImage_subtype_comp_symm` + `restrictionQuotientMap_comp_mk'`),
-so they are `HEq`.  Both underlying maps are the submodule inclusion `A^V ↪ A`
-(through the fixed submodules).  This is the coefficient-coherence input to
-`cgpc_congr` in the assembly of `mixedLayerRes_comp_mixedTargetLeg`. -/
+have the same underlying continuous linear map: their domains are the restrictions of `A^V`
+along the two equal-but-not-defeq group homs `(layerImage Gₚ V).subtype ∘ φ⁻¹ ∘ mk'(V∩Gₚ)`
+and `mk' V ∘ Gₚ.subtype` (reconciled by `layerImage_subtype_comp_symm` +
+`restrictionQuotientMap_comp_mk'`), with the same carrier, and both underlying maps are the
+inclusion `A^V ↪ A`.  (Reshaped, `CONTCOHOM_TOPREP.md` §2: at `port-source` an `HEq` for
+`cgpc_congr`; here the hypothesis of `ContinuousCohomology.map_congr`, and the LHS starts with
+the layer iso `relInvariantsDiscreteModelIso`, see `mixedLayerRes_eq_map`.) -/
 -- blueprint.tex foundations:res-sylow (coefficient coherence of the mixed A^V square)
 lemma mixedTargetCoeffRes_res_heq (A : Rep k G) (Gₚ : ClosedSubgroup G)
     (V : OpenNormalSubgroup G) :
     haveI : (V : Subgroup G).Normal := V.isNormal'
-    HEq
-      ((Action.res (TopModuleCat k)
-            (QuotientGroup.mk' ((V : Subgroup G).subgroupOf Gₚ.toSubgroup))).map
-          ((Action.res (TopModuleCat k)
-                (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).map
-              (continuousCoeffRes (fixedRep A (V : Subgroup G)) (layerImage Gₚ.toSubgroup V) ≫
-                (mixedTargetTransportCoeffIso A Gₚ V).hom) ≫
-            (continuousCohomologyResRoundTrip (mixedTargetGroupContEquiv Gₚ V)
-                ((Action.res (TopModuleCat k)
-                    (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).obj
-                  (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-                    (fixedRep A (V : Subgroup G)))))).hom ≫
-            mixedTargetCoeffIncl A Gₚ V) ≫
-        coeffInf (Rep.res Gₚ.toSubgroup.subtype A) (restrictionONS Gₚ.toSubgroup V))
-      ((Action.res (TopModuleCat k) Gₚ.toSubgroup.subtype).map (coeffInf A V) ≫
-        continuousCoeffRes A Gₚ.toSubgroup) := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  have hgrp :
-      (layerImage Gₚ.toSubgroup V).subtype.comp
-          (((mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).comp
-            (QuotientGroup.mk' ((V : Subgroup G).subgroupOf Gₚ.toSubgroup)))
-        = (QuotientGroup.mk' (V : Subgroup G)).comp Gₚ.toSubgroup.subtype := by
-    rw [← MonoidHom.comp_assoc, layerImage_subtype_comp_symm, restrictionQuotientMap_comp_mk']
-  have hobj :
-      (Action.res (TopModuleCat k)
-          ((layerImage Gₚ.toSubgroup V).subtype.comp
-            (((mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).comp
-              (QuotientGroup.mk' ((V : Subgroup G).subgroupOf Gₚ.toSubgroup))))).obj
-            (fixedRepTop A V)
-        = (Action.res (TopModuleCat k)
-          ((QuotientGroup.mk' (V : Subgroup G)).comp Gₚ.toSubgroup.subtype)).obj
-            (fixedRepTop A V) :=
-    congrArg (fun ψ => (Action.res (TopModuleCat k) ψ).obj (fixedRepTop A V)) hgrp
-  refine (conj_eqToHom_iff_heq _ _ hobj rfl).mp ?_
-  simp only [eqToHom_refl, Category.comp_id]
-  apply Action.hom_ext
-  simp only [Action.comp_hom]
-  apply ConcreteCategory.ext
-  apply ContinuousLinearMap.ext
-  intro x
+    ((resFunctor (QuotientTopGroup.mk (restrictionONS Gₚ.toSubgroup V : Subgroup Gₚ.toSubgroup) :
+          Gₚ.toSubgroup →*
+            Gₚ.toSubgroup ⧸ (restrictionONS Gₚ.toSubgroup V : Subgroup Gₚ.toSubgroup))).map
+        ((resFunctor (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).map
+            ((resFunctor (contSubtype (layerImage Gₚ.toSubgroup V) :
+                  layerImage Gₚ.toSubgroup V →* G ⧸ (V : Subgroup G))).map
+                (relInvariantsDiscreteModelIso A (V : Subgroup G)).hom ≫
+              continuousCoeffRes (Rep.quotientToInvariants A (V : Subgroup G))
+                (layerImage Gₚ.toSubgroup V) ≫
+              (mixedTargetTransportCoeffIso A Gₚ V).hom) ≫
+          (continuousCohomologyResRoundTrip (mixedTargetGroupContEquiv Gₚ V)
+              (res (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom
+                (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
+                  (Rep.quotientToInvariants A (V : Subgroup G)))))).hom ≫
+          mixedTargetCoeffIncl A Gₚ V) ≫
+        coeffInf (discreteModel (Rep.res Gₚ.toSubgroup.subtype A))
+          (restrictionONS Gₚ.toSubgroup V : Subgroup Gₚ.toSubgroup)).hom.toContinuousLinearMap
+      = ((resFunctor (contSubtype Gₚ.toSubgroup : Gₚ.toSubgroup →* G)).map
+          (coeffInf (discreteModel A) (V : Subgroup G)) ≫
+        continuousCoeffRes A Gₚ.toSubgroup).hom.toContinuousLinearMap := by
+  ext
   rfl
 
 end Transport
@@ -413,6 +456,7 @@ section QSideGroupSquare
 
 variable (A : Rep.{u} k G) (Gₚ : ClosedSubgroup G)
 
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Value of the layer-quotient iso `φ_W` on a class** (`foundations:res-sylow`).
 For `h : ↥Gₚ` and `z : layerImage Gₚ W` whose underlying `G ⧸ W`-value is the
 class `[↑h]`, the iso `φ_W = mixedTargetGroupContEquiv Gₚ W` sends `z` to the
@@ -431,14 +475,16 @@ theorem mixedTargetGroupContEquiv_apply (V : OpenNormalSubgroup G)
     exact DFunLike.congr_fun (layerImage_subtype_comp_symm Gₚ V) (QuotientGroup.mk h)
   rw [hzeq, ← hsymm, ContinuousMulEquiv.apply_symm_apply]
 
+omit [TopologicalSpace k] [DiscreteTopology k] [CompactSpace G] [T2Space G]
+  [TotallyDisconnectedSpace G] in
 /-- **Concrete group square** (`foundations:res-sylow`, deliverable 1). For open
 normal `V ≤ U`, the layer-image transition `mixedLayerProj A Gₚ h` and the
-`↥Gₚ`-quotient transition `quotQuotMap (subgroupOf_mono Gₚ h) : Q_V →* Q_U`
-intertwine the layer-quotient isos `φ_W = mixedTargetGroupContEquiv Gₚ W`:
+`↥Gₚ`-quotient transition `Q_V →* Q_U` (`QuotientTopGroup.map … (.id _)` of
+`subgroupOf_mono Gₚ h`; `port-source`'s `quotQuotMap`, retired with the hand-built
+inflation engine) intertwine the layer-quotient isos `φ_W = mixedTargetGroupContEquiv Gₚ W`:
 `φ_U ∘ mixedLayerProj = quotQuotMap ∘ φ_V`.  Reduces to the element computation
 `[↑h] ↦ [h]` on quotient classes via `mixedTargetGroupContEquiv_apply` and
-`mixedLayerProj_coe`.  This is the `hsq` instance consumed by the reusable
-transport lemma (child -1-1-1) and by Sq1 (-1-2). -/
+`mixedLayerProj_coe`.  This is the `hsq` instance consumed by Sq1. -/
 -- blueprint.tex foundations:res-sylow (concrete group square:
 -- φ_U ∘ mixedLayerProj = quotQuotMap ∘ φ_V)
 theorem mixedTargetGroupContEquiv_comp_mixedLayerProj
@@ -446,10 +492,12 @@ theorem mixedTargetGroupContEquiv_comp_mixedLayerProj
     haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
     haveI : ((U : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := U.isNormal'.subgroupOf _
     (mixedTargetGroupContEquiv Gₚ U).toMulEquiv.toMonoidHom.comp (mixedLayerProj A Gₚ h)
-      = (quotQuotMap (Subgroup.subgroupOf_mono Gₚ.toSubgroup h)).comp
+      = (QuotientTopGroup.map ((V : Subgroup G).subgroupOf Gₚ.toSubgroup)
+            ((U : Subgroup G).subgroupOf Gₚ.toSubgroup) (.id _)
+            (Subgroup.subgroupOf_mono Gₚ.toSubgroup h) :
+          (Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup) →*
+            Gₚ.toSubgroup ⧸ (U : Subgroup G).subgroupOf Gₚ.toSubgroup).comp
           (mixedTargetGroupContEquiv Gₚ V).toMulEquiv.toMonoidHom := by
-  haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
-  haveI : ((U : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := U.isNormal'.subgroupOf _
   refine MonoidHom.ext fun x => ?_
   -- Represent `x = ⟨[↑a], _⟩` with `a := ⟨g, hg⟩ : ↥Gₚ`.
   obtain ⟨y, hy⟩ := x
@@ -468,56 +516,40 @@ theorem mixedTargetGroupContEquiv_comp_mixedLayerProj
   -- RHS: `quotQuotMap [a] = [a]`.
   rfl
 
--- `respectTransparency false`: heavy `Action`/`res` defeq elaboration of the
--- transported coefficient inclusion; relaxed transparency keeps it within the
--- default heartbeat budget (measured: 7038 heartbeats; mirrors `mixedCoeffInfl`).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Q-side coefficient inclusion** (`foundations:res-sylow`, deliverable 2), the
 analogue of `mixedCoeffInfl` (`MixedLayerRes.lean`) transported to the Q-side via
 the layer-quotient isos `φ_W = mixedTargetGroupContEquiv Gₚ W`.  A morphism in
-`Action (TopModuleCat k) Q_V` (`Q_W = ↥Gₚ ⧸ (W).subgroupOf Gₚ`) from the pullback
-of `φ_U⁻¹ A^U` along `quotQuotMap` to `φ_V⁻¹ A^V`.  Its underlying map is the same
-fixed-submodule inclusion `Submodule.inclusion (invariants_comp_subtype_mono h)`
-as `mixedCoeffInfl` (`Action.res` along a homeo does not change the underlying
-module).  Equivariance w.r.t. `quotQuotMap` on `Q` reduces, via the concrete group
-square `mixedTargetGroupContEquiv_comp_mixedLayerProj`, to the equivariance of
-`mixedCoeffInfl` w.r.t. `mixedLayerProj` (layer-side element `φ_V.symm g`). -/
+`TopRep k Q_V` (`Q_W = ↥Gₚ ⧸ (W).subgroupOf Gₚ`) from the pullback
+of `φ_U⁻¹ A^U` along the quotient transition `Q_V ↠ Q_U` to `φ_V⁻¹ A^V`.  Its underlying map is
+the same fixed-submodule inclusion `Submodule.inclusion (invariants_comp_subtype_mono h)`
+as `mixedCoeffInfl` (`TopRep.res` along a homeo does not change the underlying
+module); equivariance holds class by class (`QuotientGroup.induction_on`).
+
+`@[implicit_reducible]`: a transparent wrapper — `ConcreteCategory.ofHom` of the submodule
+inclusion, the continuity and the intertwining `Prop` side goals (the shape of
+`mixedCoeffInfl`). -/
 -- blueprint.tex foundations:res-sylow (Q-side coefficient inclusion `A^U ↪ A^V`)
+@[implicit_reducible]
 noncomputable def mixedCoeffInflQ {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
     haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
     haveI : ((U : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := U.isNormal'.subgroupOf _
-    (Action.res (TopModuleCat k)
-          (quotQuotMap (Subgroup.subgroupOf_mono Gₚ.toSubgroup h))).obj
-        ((Action.res (TopModuleCat k)
-            (mixedTargetGroupContEquiv Gₚ U).symm.toMulEquiv.toMonoidHom).obj
+    res (QuotientTopGroup.map ((V : Subgroup G).subgroupOf Gₚ.toSubgroup)
+          ((U : Subgroup G).subgroupOf Gₚ.toSubgroup) (.id _)
+          (Subgroup.subgroupOf_mono Gₚ.toSubgroup h))
+        (res (mixedTargetGroupContEquiv Gₚ U).symm.toMulEquiv.toMonoidHom
           (discreteModel (Rep.res (layerImage Gₚ.toSubgroup U).subtype
-            (fixedRep A (U : Subgroup G))))) ⟶
-      (Action.res (TopModuleCat k)
-          (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).obj
+            (Rep.quotientToInvariants A (U : Subgroup G))))) ⟶
+      res (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom
         (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-          (fixedRep A (V : Subgroup G)))) := by
-  haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
-  haveI : ((U : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := U.isNormal'.subgroupOf _
-  exact
-  { hom :=
-      letI : TopologicalSpace (fixedRep A (U : Subgroup G)) := ⊥
-      letI : TopologicalSpace (fixedRep A (V : Subgroup G)) := ⊥
-      haveI : DiscreteTopology (fixedRep A (U : Subgroup G)) := ⟨rfl⟩
-      haveI : DiscreteTopology (fixedRep A (V : Subgroup G)) := ⟨rfl⟩
-      haveI : ContinuousAdd (fixedRep A (U : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
-      haveI : ContinuousSMul k (fixedRep A (U : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
-      haveI : ContinuousAdd (fixedRep A (V : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
-      haveI : ContinuousSMul k (fixedRep A (V : Subgroup G)) := ⟨continuous_of_discreteTopology⟩
-      TopModuleCat.ofHom
-      { toLinearMap := Submodule.inclusion (invariants_comp_subtype_mono (A := A) h)
-        cont := continuous_of_discreteTopology }
-    comm := fun g => by
-      apply ConcreteCategory.ext
-      apply ContinuousLinearMap.ext
-      intro x
+          (Rep.quotientToInvariants A (V : Subgroup G)))) :=
+  ConcreteCategory.ofHom
+    ⟨{ toLinearMap := Submodule.inclusion (invariants_comp_subtype_mono (A := A) h)
+       cont := continuous_def.2 fun _ _ => isOpen_discrete _ }, fun g => by
       induction g using QuotientGroup.induction_on with
-      | _ a => rfl }
+      | _ a =>
+        ext x
+        rfl⟩
 
 /-- **Q-side transported inflation map `M`** (`foundations:res-sylow`,
 deliverable 3), the self-standing Q-side analogue of `mixedLayerInflationMap`
@@ -527,55 +559,37 @@ deliverable 3), the self-standing Q-side analogue of `mixedLayerInflationMap`
 `Hⁿ_cont(Q_U, φ_U⁻¹ A^U) ⟶ Hⁿ_cont(Q_V, φ_V⁻¹ A^V)`
 
 with `Q_W = ↥Gₚ ⧸ (W).subgroupOf Gₚ` and `φ_W = mixedTargetGroupContEquiv Gₚ W`,
-built as `homologyFunctor.map` of the **independent** Q-side group-pullback
-`continuousGroupPullbackCochains` along the quotient transition
-`quotQuotMap (subgroupOf_mono Gₚ h) : Q_V →* Q_U` composed with the Q-side
-coefficient inclusion `mixedCoeffInflQ` (deliverable 2).  `Q_V` is discrete
-(quotient of the profinite `↥Gₚ` by the open subgroup `(V).subgroupOf Gₚ`), so
-`continuous_of_discreteTopology` supplies continuity of `quotQuotMap`.
+the **independent** Q-side group-pullback `ContinuousCohomology.map` along the quotient
+transition `Q_V →ₜ* Q_U` (`QuotientTopGroup.map … (.id _)`) with the Q-side
+coefficient inclusion `mixedCoeffInflQ` (deliverable 2).
 
 Crucially this is **not** `T_U.inv ≫ mixedLayerInflationMap ≫ T_V.hom`; it is
-assembled directly from Q-side cochains, so the downstream square `Sq1` is a
-genuine (non-tautological) comparison. -/
+assembled directly from Q-side data, so the downstream square `Sq1` is a
+genuine (non-tautological) comparison.
+
+`@[implicit_reducible]`: a transparent wrapper — one `ContinuousCohomology.map` of known maps
+(the shape of `mixedLayerInflationMap`). -/
 -- blueprint.tex foundations:res-sylow (Q-side transported inflation map `M`)
+@[implicit_reducible]
 noncomputable def mixedLayerInflationMapQ (n : ℕ) {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
     haveI : ((U : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := U.isNormal'.subgroupOf _
     haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
-    (continuousCohomology k (↥Gₚ.toSubgroup ⧸ ((U : Subgroup G).subgroupOf Gₚ.toSubgroup)) n).obj
-        ((Action.res (TopModuleCat k)
-            (mixedTargetGroupContEquiv Gₚ U).symm.toMulEquiv.toMonoidHom).obj
+    continuousCohomology n
+        (res (mixedTargetGroupContEquiv Gₚ U).symm.toMulEquiv.toMonoidHom
           (discreteModel (Rep.res (layerImage Gₚ.toSubgroup U).subtype
-            (fixedRep A (U : Subgroup G))))) ⟶
-      (continuousCohomology k (↥Gₚ.toSubgroup ⧸ ((V : Subgroup G).subgroupOf Gₚ.toSubgroup)) n).obj
-        ((Action.res (TopModuleCat k)
-            (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).obj
+            (Rep.quotientToInvariants A (U : Subgroup G))))) ⟶
+      continuousCohomology n
+        (res (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom
           (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-            (fixedRep A (V : Subgroup G))))) := by
-  haveI : ((U : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := U.isNormal'.subgroupOf _
-  haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
-  haveI : DiscreteTopology (↥Gₚ.toSubgroup ⧸ ((V : Subgroup G).subgroupOf Gₚ.toSubgroup)) :=
-    QuotientGroup.discreteTopology_iff.mpr (restrictionONS Gₚ.toSubgroup V).isOpen'
-  exact
-    (HomologicalComplex.homologyFunctor (TopModuleCat k) (ComplexShape.up ℕ) n).map
-      (continuousGroupPullbackCochains (quotQuotMap (Subgroup.subgroupOf_mono Gₚ.toSubgroup h))
-          continuous_of_discreteTopology
-          ((Action.res (TopModuleCat k)
-              (mixedTargetGroupContEquiv Gₚ U).symm.toMulEquiv.toMonoidHom).obj
-            (discreteModel (Rep.res (layerImage Gₚ.toSubgroup U).subtype
-              (fixedRep A (U : Subgroup G))))) ≫
-        (homogeneousCochains k (↥Gₚ.toSubgroup ⧸ ((V : Subgroup G).subgroupOf Gₚ.toSubgroup))).map
-          (mixedCoeffInflQ A Gₚ h))
+            (Rep.quotientToInvariants A (V : Subgroup G))))) :=
+  ContinuousCohomology.map
+    (QuotientTopGroup.map ((V : Subgroup G).subgroupOf Gₚ.toSubgroup)
+      ((U : Subgroup G).subgroupOf Gₚ.toSubgroup) (.id _)
+      (Subgroup.subgroupOf_mono Gₚ.toSubgroup h))
+    (mixedCoeffInflQ A Gₚ h) n
 
--- maxHeartbeats: measured this defeq check needs (200000, 400000] heartbeats,
--- driven by a `whnf` on the transport-iso -> group-pullback bridge that merges
--- four continuous-cohomology cochain composites (not covered by the transport
--- API, which packages the seam-δ/degree-cast patterns, not this group-pullback
--- bridge merge). 400000 sits just above the deterministic threshold.
-set_option maxHeartbeats 400000 in
--- `respectTransparency false`: needed so the two transport `.hom` factors and both
--- group-pullback inflation maps unify (mirrors `mixedLayerRes_comp_mixedTargetLeg`).
-set_option backward.isDefEq.respectTransparency false in
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Sq1: group-transport intertwining** (`foundations:res-sylow`). For open
 normal `V ≤ U`, the layer-image inflation transition `mixedLayerInflationMap`
 followed by the `V`-side group-transport iso `mixedTargetGroupTransport …V` agrees
@@ -587,181 +601,60 @@ map `M = mixedLayerInflationMapQ`:
 
 This is the genuine "transport intertwines the two group-pullbacks along the
 conjugating iso `φ`" statement (NOT iso-cancellation: `M` is assembled
-independently from Q-side cochains, `mixedLayerInflationMapQ`). Proved exactly as
-`mixedLayerRes_comp_mixedTargetLeg`: both transport `.hom` factors are unfolded to
-group-pullbacks along `φ⁻¹` via the bridge
-`continuousCohomologyHomogeneousCochainsPull_hom_app`, the two inflation maps are
-`homologyFunctor.map` of group-pullback cochains, and everything collapses under
-`Functor.map_comp` to a single `homologyFunctor.map` on each side.  The residual
-pure-cochain group-square merge — three LHS group-pullbacks (`mixedLayerProj`,
-`φ_V⁻¹`) versus the RHS (`φ_U⁻¹`, `quotQuotMap`), closed by the group-side
-naturality lemma `continuousCohomologyHomogeneousCochainsPull_square` applied to
-the concrete group square `mixedTargetGroupContEquiv_comp_mixedLayerProj` plus the
-coefficient compatibility of `mixedCoeffInfl` with `mixedCoeffInflQ` — is deferred
-to its own cochain-level proof task. -/
+independently from Q-side data, `mixedLayerInflationMapQ`). Each transport `.hom` is one
+group-pullback along `φ⁻¹` (`mixedTargetGroupTransport_hom`), so both sides are two
+`ContinuousCohomology.map`s, merged by `map_comp_map_congr`: the composite group homs
+`mixedLayerProj ∘ φ_V⁻¹` and `φ_U⁻¹ ∘ quotQuotMap` agree by the concrete group square
+`mixedTargetGroupContEquiv_comp_mixedLayerProj`, and both coefficient composites are the
+fixed-submodule inclusion `A^U ↪ A^V`. -/
 -- blueprint.tex foundations:res-sylow (Sq1: group-transport intertwining)
 theorem mixedLayerInflationMap_comp_mixedTargetGroupTransport (n : ℕ)
     {V U : OpenNormalSubgroup G} (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
     mixedLayerInflationMap A Gₚ n h ≫
         (mixedTargetGroupTransport Gₚ n V
           (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-            (fixedRep A (V : Subgroup G))))).hom
+            (Rep.quotientToInvariants A (V : Subgroup G))))).hom
       = (mixedTargetGroupTransport Gₚ n U
           (discreteModel (Rep.res (layerImage Gₚ.toSubgroup U).subtype
-            (fixedRep A (U : Subgroup G))))).hom ≫
+            (Rep.quotientToInvariants A (U : Subgroup G))))).hom ≫
         mixedLayerInflationMapQ A Gₚ n h := by
-  haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
-  haveI : ((U : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := U.isNormal'.subgroupOf _
-  -- Two-factor form of each transport `.hom` (coefficient round-trip glue, then the
-  -- group-transport natural iso), keeping the coefficient iso folded.
-  have htransV : (mixedTargetGroupTransport Gₚ n V
-        (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-          (fixedRep A (V : Subgroup G))))).hom
-      = (continuousCohomology k (layerImage Gₚ.toSubgroup V) n).map
-            (mixedTargetTransportCoeffIso A Gₚ V).hom
-          ≫ ((continuousCohomologyResNatIso (mixedTargetGroupContEquiv Gₚ V) n).app
-              ((Action.res (TopModuleCat k)
-                  (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).obj
-                (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-                  (fixedRep A (V : Subgroup G)))))).hom := rfl
-  have htransU : (mixedTargetGroupTransport Gₚ n U
-        (discreteModel (Rep.res (layerImage Gₚ.toSubgroup U).subtype
-          (fixedRep A (U : Subgroup G))))).hom
-      = (continuousCohomology k (layerImage Gₚ.toSubgroup U) n).map
-            (mixedTargetTransportCoeffIso A Gₚ U).hom
-          ≫ ((continuousCohomologyResNatIso (mixedTargetGroupContEquiv Gₚ U) n).app
-              ((Action.res (TopModuleCat k)
-                  (mixedTargetGroupContEquiv Gₚ U).symm.toMulEquiv.toMonoidHom).obj
-                (discreteModel (Rep.res (layerImage Gₚ.toSubgroup U).subtype
-                  (fixedRep A (U : Subgroup G)))))).hom := rfl
-  rw [mixedLayerInflationMap, mixedLayerInflationMapQ, htransV, htransU]
-  simp only [Iso.app_hom, continuousCohomologyResNatIso, Functor.isoWhiskerRight_hom,
-    Functor.whiskerRight_app, continuousCohomologyHomogeneousCochainsPull_hom_app,
-    continuousCohomology, Functor.comp_map, ← Functor.map_comp]
-  -- Homology-functor descent complete: reduce to the residual pure-cochain
-  -- group-square merge (deferred).
-  congr 1
-  -- Residual pure-cochain group-square merge: two LHS group-pullbacks
-  -- (`mixedLayerProj`, then `φ_V⁻¹`) versus two RHS group-pullbacks (`φ_U⁻¹`, then
-  -- `quotQuotMap`), with coefficient inclusions interspersed. Mirrors
-  -- `mixedLayerRes_comp_mixedTargetLeg_key` / `continuousCohomologyHomogeneousCochainsPull_square`.
-  -- The group square `φ_U ∘ mixedLayerProj = quotQuotMap ∘ φ_V`, transported to the
-  -- inverse homs, reconciles the two merged composite group homs; the coefficient
-  -- composites agree by `HEq` (both underlying maps `A^U ↪ A^V`).
-  haveI : DiscreteTopology (↥Gₚ.toSubgroup ⧸ ((V : Subgroup G).subgroupOf Gₚ.toSubgroup)) :=
-    QuotientGroup.discreteTopology_iff.mpr (restrictionONS Gₚ.toSubgroup V).isOpen'
-  simp only [Category.assoc]
-  rw [← Functor.map_comp_assoc,
-    ← continuousGroupPullbackCochains_naturality_assoc,
-    ← Functor.map_comp,
-    ← continuousGroupPullbackCochains_naturality_assoc,
-    ← Functor.map_comp_assoc,
-    ← continuousGroupPullbackCochains_naturality_assoc,
-    ← Functor.map_comp]
-  rw [← Category.assoc, ← continuousGroupPullbackCochains_comp_assoc,
-    ← Category.assoc, ← continuousGroupPullbackCochains_comp_assoc]
-  -- The two composite group homs `mixedLayerProj ∘ φ_V⁻¹` and `φ_U⁻¹ ∘ quotQuotMap`
-  -- agree via the concrete group square transported to the inverse homs.
   have hsq := mixedTargetGroupContEquiv_comp_mixedLayerProj A Gₚ h
-  have hUinv : ((mixedTargetGroupContEquiv Gₚ U).symm.toMulEquiv.toMonoidHom).comp
-        (mixedTargetGroupContEquiv Gₚ U).toMulEquiv.toMonoidHom = MonoidHom.id _ :=
-    MonoidHom.ext fun x => (mixedTargetGroupContEquiv Gₚ U).symm_apply_apply x
-  have hVinv : ((mixedTargetGroupContEquiv Gₚ V).toMulEquiv.toMonoidHom).comp
-        (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom = MonoidHom.id _ :=
-    MonoidHom.ext fun y => (mixedTargetGroupContEquiv Gₚ V).apply_symm_apply y
-  have e' : (mixedLayerProj A Gₚ h).comp
-        (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom
-      = ((mixedTargetGroupContEquiv Gₚ U).symm.toMulEquiv.toMonoidHom).comp
-          (quotQuotMap (Subgroup.subgroupOf_mono Gₚ.toSubgroup h)) := by
-    calc (mixedLayerProj A Gₚ h).comp
-            (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom
-        = (((mixedTargetGroupContEquiv Gₚ U).symm.toMulEquiv.toMonoidHom).comp
-            ((mixedTargetGroupContEquiv Gₚ U).toMulEquiv.toMonoidHom.comp
-              (mixedLayerProj A Gₚ h))).comp
-            (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom := by
-          rw [← MonoidHom.comp_assoc, hUinv, MonoidHom.id_comp]
-      _ = (((mixedTargetGroupContEquiv Gₚ U).symm.toMulEquiv.toMonoidHom).comp
-            ((quotQuotMap (Subgroup.subgroupOf_mono Gₚ.toSubgroup h)).comp
-              (mixedTargetGroupContEquiv Gₚ V).toMulEquiv.toMonoidHom)).comp
-            (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom := by
-          rw [hsq]
-      _ = ((mixedTargetGroupContEquiv Gₚ U).symm.toMulEquiv.toMonoidHom).comp
-            (quotQuotMap (Subgroup.subgroupOf_mono Gₚ.toSubgroup h)) := by
-          rw [MonoidHom.comp_assoc, MonoidHom.comp_assoc, hVinv, MonoidHom.comp_id]
-  refine cgpc_congr _ _ e' _ _ ?_
-  -- The coefficient composites agree up to the group-hom reindexing (`e'`); both
-  -- underlying maps are the fixed-submodule inclusion `A^U ↪ A^V`.
-  refine (conj_eqToHom_iff_heq _ _
-    (congrArg (fun ψ => (Action.res (TopModuleCat k) ψ).obj
-      (discreteModel (Rep.res (layerImage Gₚ.toSubgroup U).subtype
-        (fixedRep A (U : Subgroup G))))) e') rfl).mp ?_
-  simp only [eqToHom_refl, Category.comp_id]
-  apply Action.hom_ext
-  simp only [Action.comp_hom, Action.res_map_hom, action_eqToHom_hom, eqToHom_map, eqToHom_refl]
-  apply ConcreteCategory.ext
-  apply ContinuousLinearMap.ext
-  intro x
-  rfl
+  rw [mixedTargetGroupTransport_hom, mixedTargetGroupTransport_hom, mixedLayerInflationMap,
+    mixedLayerInflationMapQ]
+  refine map_comp_map_congr (ContinuousMonoidHom.ext fun y => ?_) (by ext; rfl) n
+  -- `mixedLayerProj (φ_V⁻¹ y) = φ_U⁻¹ (quotQuotMap y)`: apply `φ_U` and use the square.
+  apply (mixedTargetGroupContEquiv Gₚ U).injective
+  have := DFunLike.congr_fun hsq ((mixedTargetGroupContEquiv Gₚ V).symm y)
+  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom] at this
+  refine this.trans ?_
+  simp only [ContinuousMonoidHom.comp_toFun]
+  exact (congrArg _ ((mixedTargetGroupContEquiv Gₚ V).apply_symm_apply y)).trans
+    ((mixedTargetGroupContEquiv Gₚ U).apply_symm_apply _).symm
 
--- `respectTransparency false`: heavy `Action`/`res` defeq elaboration of the
--- transported coefficient inclusions merged through the group-pullback engine;
--- relaxed transparency keeps it within the default heartbeat budget (measured:
--- 17455 heartbeats; mirrors `mixedInflationMap_comp_mixedLayerRes`).
-set_option backward.isDefEq.respectTransparency false in
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Sq2: coefficient-inclusion half of the mixed target front square**
 (`foundations:res-sylow`).  The Q-side transported inflation map
 `M = mixedLayerInflationMapQ` followed by the coefficient-cohomology map
 `mixedTargetCoeffCohMap` (factor (a)) over `Q_V` agrees with `mixedTargetCoeffCohMap`
 over `Q_U` followed by the ordinary continuous inflation `continuousInflationMap`
 for the closed subgroup `Gₚ` with coefficient `res A`.  Both routes live over the
-`↥Gₚ` quotients `Q_W = ↥Gₚ ⧸ (W).subgroupOf Gₚ`; the group homs on both routes are
-literally the same `quotQuotMap (subgroupOf_mono Gₚ h)`, so — unlike
-`mixedTargetCoeffRes_res_heq` — no group reconciliation is needed.  The proof
-reduces (as in `mixedInflationMap_comp_mixedLayerRes`, `MixedLayerRes.lean`) through
-`continuousGroupPullbackCochains_naturality` to the element-level coefficient
-identity `mixedCoeffInflQ ≫ mixedTargetCoeffIncl V = (res qq).map (mixedTargetCoeffIncl U)
-≫ coeffInfl (res A)` (both underlying maps the submodule inclusion `A^U ↪ A`,
-so `rfl`). -/
+`↥Gₚ` quotients `Q_W = ↥Gₚ ⧸ (W).subgroupOf Gₚ`; the group homs on both routes are the same
+quotient transition, so — unlike `mixedTargetCoeffRes_res_heq` — no group reconciliation is
+needed beyond `restrictionONS_toSubgroup`.  Both sides are two `ContinuousCohomology.map`s,
+merged by `map_comp_map_congr`; both coefficient composites are the submodule inclusion
+`A^U ↪ A`. -/
 -- blueprint.tex foundations:res-sylow (Sq2: coefficient-inclusion half of the front square)
 theorem mixedLayerInflationMapQ_comp_mixedTargetCoeffCohMap (n : ℕ)
     {V U : OpenNormalSubgroup G} (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
     mixedLayerInflationMapQ A Gₚ n h ≫ mixedTargetCoeffCohMap A Gₚ V n
       = mixedTargetCoeffCohMap A Gₚ U n ≫
-        continuousInflationMap (Rep.res Gₚ.toSubgroup.subtype A) n
-          (V := restrictionONS Gₚ.toSubgroup V) (U := restrictionONS Gₚ.toSubgroup U)
+        continuousInflationMap (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) n
+          (V := (restrictionONS Gₚ.toSubgroup V : Subgroup Gₚ.toSubgroup))
+          (U := (restrictionONS Gₚ.toSubgroup U : Subgroup Gₚ.toSubgroup))
           (Subgroup.subgroupOf_mono Gₚ.toSubgroup h) := by
-  haveI : ((U : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := U.isNormal'.subgroupOf _
-  haveI : ((V : Subgroup G).subgroupOf Gₚ.toSubgroup).Normal := V.isNormal'.subgroupOf _
-  haveI : DiscreteTopology (↥Gₚ.toSubgroup ⧸ ((V : Subgroup G).subgroupOf Gₚ.toSubgroup)) :=
-    QuotientGroup.discreteTopology_iff.mpr (restrictionONS Gₚ.toSubgroup V).isOpen'
-  -- The element-level coefficient identity over `Q_V` (same group hom on both routes,
-  -- so a genuine equality, not `HEq`).  Both underlying maps are `A^U ↪ A`.
-  have coeff_eq :
-      mixedCoeffInflQ A Gₚ h ≫ mixedTargetCoeffIncl A Gₚ V
-        = (Action.res (TopModuleCat k)
-              (quotQuotMap (Subgroup.subgroupOf_mono Gₚ.toSubgroup h))).map
-            (mixedTargetCoeffIncl A Gₚ U) ≫
-          coeffInfl (Rep.res Gₚ.toSubgroup.subtype A)
-            (V := restrictionONS Gₚ.toSubgroup V) (U := restrictionONS Gₚ.toSubgroup U)
-            (Subgroup.subgroupOf_mono Gₚ.toSubgroup h) := by
-    apply Action.hom_ext
-    simp only [Action.comp_hom, Action.res_map_hom]
-    apply ConcreteCategory.ext
-    apply ContinuousLinearMap.ext
-    intro x
-    rfl
-  -- Reduce all three factors to `homologyFunctor.map` of cochain composites.
   rw [mixedLayerInflationMapQ, mixedTargetCoeffCohMap, mixedTargetCoeffCohMap,
-    continuousInflationMap]
-  simp only [continuousCohomology, Functor.comp_map]
-  rw [← Functor.map_comp, ← Functor.map_comp]
-  congr 1
-  -- Cochain-level naturality square.
-  rw [Category.assoc, ← Functor.map_comp, coeff_eq, Functor.map_comp, ← Category.assoc,
-    continuousGroupPullbackCochains_naturality, Category.assoc]
-  -- The residual difference is only the quotient index `(V).subgroupOf Gₚ` vs
-  -- `restrictionONS Gₚ V` on the `coeffInfl` factor, closed by `restrictionONS_toSubgroup`.
-  rfl
+    ContinuousCohomology.functor_map, ContinuousCohomology.functor_map]
+  exact map_comp_map_congr (by ext ⟨_⟩; rfl) (by ext; rfl) n
 
 end QSideGroupSquare
 
@@ -771,11 +664,7 @@ variable (A : Rep.{u} k G) (Gₚ : ClosedSubgroup G) (n : ℕ)
 
 open CategoryTheory.Limits
 
--- BUMP (A.1): `@[reassoc]` normalises its generated lemma with `Category.assoc`, which no
--- longer fires across the `discreteModel`/`Action.res` carrier seam (only `default`-defeq)
--- under Lean's new `backward.isDefEq.respectTransparency` default; without the option the
--- `_assoc` lemma is left un-reassociated and `mixedTargetCocone` cannot use it.
-set_option backward.isDefEq.respectTransparency false in
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Front-half naturality square of the mixed target leg** (`foundations:res-sylow`).
 For open normal `V ≤ U`, the composite of factors (b)+(a) — the group-transport iso
 `mixedTargetGroupTransport` followed by the coefficient-cohomology map
@@ -785,7 +674,7 @@ inflation `continuousInflationMap` for the closed subgroup `Gₚ` with coefficie
 `res A` (on the `Gₚ/(Gₚ∩V)`-side).  This is the transport/coefficient half of the
 cocone-naturality; gluing it with `continuousInflationMap_comp_continuousInf` for
 `Rep.res Gₚ.subtype A` (the naturality of `finiteLayerCocone (res A) n`) discharges
-the full `mixedTargetCocone` naturality. Deferred to its own proof task. -/
+the full `mixedTargetCocone` naturality. -/
 -- blueprint.tex foundations:res-sylow (transport/coefficient half of the mixed leg naturality)
 @[reassoc]
 theorem mixedLayerInflationMap_comp_mixedTargetFront (A : Rep.{u} k G) (Gₚ : ClosedSubgroup G)
@@ -793,72 +682,47 @@ theorem mixedLayerInflationMap_comp_mixedTargetFront (A : Rep.{u} k G) (Gₚ : C
     mixedLayerInflationMap A Gₚ n h ≫
         ((mixedTargetGroupTransport Gₚ n V
               (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-                (fixedRep A (V : Subgroup G))))).hom ≫
+                (Rep.quotientToInvariants A (V : Subgroup G))))).hom ≫
           mixedTargetCoeffCohMap A Gₚ V n)
       = ((mixedTargetGroupTransport Gₚ n U
               (discreteModel (Rep.res (layerImage Gₚ.toSubgroup U).subtype
-                (fixedRep A (U : Subgroup G))))).hom ≫
+                (Rep.quotientToInvariants A (U : Subgroup G))))).hom ≫
           mixedTargetCoeffCohMap A Gₚ U n) ≫
-        continuousInflationMap (Rep.res Gₚ.toSubgroup.subtype A) n
-          (V := restrictionONS Gₚ.toSubgroup V) (U := restrictionONS Gₚ.toSubgroup U)
+        continuousInflationMap (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) n
+          (V := (restrictionONS Gₚ.toSubgroup V : Subgroup Gₚ.toSubgroup))
+          (U := (restrictionONS Gₚ.toSubgroup U : Subgroup Gₚ.toSubgroup))
           (Subgroup.subgroupOf_mono Gₚ.toSubgroup h) := by
-  -- Pure associativity glue of the two group/coefficient sub-squares:
-  --   Sq1 (`mixedLayerInflationMap_comp_mixedTargetGroupTransport`) rewrites
-  --       `infl ≫ T_V = T_U ≫ M`, and
-  --   Sq2 (`mixedLayerInflationMapQ_comp_mixedTargetCoeffCohMap`) rewrites
-  --       `M ≫ coeffCoh_V = coeffCoh_U ≫ continuousInflationMap`.
-  -- transparency relaxed inside the proof only (keeping the
-  -- `@[reassoc]`-generated lemma in its default normal form): the associativity
-  -- `rw` motive manipulates continuous-cohomology objects whose ↑Gₚ-quotient
-  -- indices agree only up to `restrictionONS_toSubgroup` (measured: 6969
-  -- heartbeats for the whole lemma, under the 200000 default).
+  -- Pure associativity glue of the two group/coefficient sub-squares Sq1 and Sq2.
   set_option backward.isDefEq.respectTransparency false in
   rw [← Category.assoc, mixedLayerInflationMap_comp_mixedTargetGroupTransport,
-    Category.assoc, mixedLayerInflationMapQ_comp_mixedTargetCoeffCohMap]
-  exact (Category.assoc _ _ _).symm
+    Category.assoc, mixedLayerInflationMapQ_comp_mixedTargetCoeffCohMap, Category.assoc]
 
--- blueprint.tex foundations:res-sylow (~lines 1278-1320): the cocone over the mixed
--- target inflation system `mixedLayerTargetSystem` with apex Hⁿ_cont(Gₚ, A).
-set_option backward.isDefEq.respectTransparency false in
--- transparency relaxed: the cocone-naturality `rw` of the tail
--- `continuousInflationMap_comp_continuousInf` glues two continuous-cohomology
--- objects whose layer quotients agree only up to `restrictionONS_toSubgroup`
--- (`↥Gₚ ⧸ (V).subgroupOf Gₚ` vs `↥Gₚ ⧸ (restrictionONS Gₚ V)`), so the motive
--- typechecks only under relaxed transparency (measured: 12144 heartbeats, under
--- the 200000 default).
--- BUMP (A.1): the cocone legs meet at `discreteModel`/`Action.res` carriers that are only
--- `default`-defeq; the `_assoc`/`Category.assoc` rewrites in `naturality` no longer unify
--- across them (Lean's `backward.isDefEq.respectTransparency` now defaults to `true`).
-set_option backward.isDefEq.respectTransparency false in
 /-- The **mixed target inflation cocone** over `mixedLayerTargetSystem A Gₚ n` with
 apex the continuous cohomology `Hⁿ_cont(Gₚ, res A)` and structure maps the per-layer
 mixed target legs `mixedTargetLeg`. Layer-image analogue of `finiteLayerCocone`
 (`FiniteLayerCocone.lean`): the transition `(mixedLayerTargetSystem A Gₚ n).map f`
-is `mixedLayerInflationMap A Gₚ n` and cocone compatibility is the layer-image
-analogue of `continuousInflationMap_comp_continuousInf`. The naturality is
-separable and deferred to child `foundations:...-1-2-1-2-1`. -/
+is `mixedLayerInflationMap A Gₚ n` and cocone compatibility is the front-half square
+`mixedLayerInflationMap_comp_mixedTargetFront` glued with
+`continuousInflationMap_comp_continuousInf`. -/
+-- blueprint.tex foundations:res-sylow (~lines 1278-1320): the cocone over the mixed
+-- target inflation system `mixedLayerTargetSystem` with apex Hⁿ_cont(Gₚ, A).
 noncomputable def mixedTargetCocone :
     Cocone (mixedLayerTargetSystem A Gₚ n) where
-  pt := (continuousCohomology k Gₚ.toSubgroup n).obj
-    (discreteModel (Rep.res Gₚ.toSubgroup.subtype A))
+  pt := continuousCohomology n (discreteModel (Rep.res Gₚ.toSubgroup.subtype A))
   ι :=
     { app := fun V => mixedTargetLeg A Gₚ n V.unop
       naturality := fun U V f => by
         have h : (V.unop : Subgroup G) ≤ U.unop := fun _ hx => (leOfHom f.unop) hx
-        change mixedLayerInflationMap A Gₚ n h ≫ mixedTargetLeg A Gₚ n V.unop
-          = mixedTargetLeg A Gₚ n U.unop ≫ 𝟙 _
+        dsimp only [Functor.const_obj_obj, Functor.const_obj_map]
+        change mixedLayerInflationMap A Gₚ n h ≫ _ = _
         rw [Category.comp_id, mixedTargetLeg, mixedTargetLeg,
           mixedLayerInflationMap_comp_mixedTargetFront_assoc A Gₚ n h,
-          -- BUMP: the `_assoc` lemma already delivers the right-associated form.
-          continuousInflationMap_comp_continuousInf (Rep.res Gₚ.toSubgroup.subtype A) n
-            (V := restrictionONS Gₚ.toSubgroup V.unop) (U := restrictionONS Gₚ.toSubgroup U.unop)
-            (Subgroup.subgroupOf_mono Gₚ.toSubgroup h)]
-      }
+          continuousInflationMap_comp_continuousInf] }
 
 @[simp]
 theorem mixedTargetCocone_pt :
-    (mixedTargetCocone A Gₚ n).pt = (continuousCohomology k Gₚ.toSubgroup n).obj
-      (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) := rfl
+    (mixedTargetCocone A Gₚ n).pt =
+      continuousCohomology n (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)) := rfl
 
 @[simp]
 theorem mixedTargetCocone_ι_app (V : (OpenNormalSubgroup G)ᵒᵖ) :
@@ -883,15 +747,11 @@ factor (a) `mixedTargetCoeffCohMap`:
 
 The H-side reindexed system's `V`-object is exactly the codomain
 `Hⁿ_cont(Gₚ/(Gₚ∩V), (res A)^{Gₚ∩V})` (since
-`(restrictionIndexFunctor Gₚ).obj (op V) = op (restrictionONS Gₚ V)` and
-`(restrictionONS Gₚ V : Subgroup ↥Gₚ) = V.subgroupOf Gₚ`), and its leg is the
+`(restrictionIndexFunctor Gₚ).obj (op V) = op (restrictionONS Gₚ V)`), and its leg is the
 continuous inflation `continuousInf` = factor (c). Composing this comparison with
 the H-side cocone leg reproduces `mixedTargetLeg` (see
-`mixedTargetLeg_eq_comparison_comp_hSideLeg`).
-
-Naturality (the layer-image analogue of the mixed-restriction naturality squares
-of `MixedLayerRes.lean`) is a genuinely separable square and is deferred to child
-`foundations-13-3-4-2-1-3-1-2-3-4-1-2-2-1-1`. -/
+`mixedTargetLeg_eq_comparison_comp_hSideLeg`). Naturality is the front-half square
+`mixedLayerInflationMap_comp_mixedTargetFront`. -/
 noncomputable def mixedTargetComparison :
     mixedLayerTargetSystem A Gₚ n ⟶
       restrictionIndexFunctor Gₚ.toSubgroup ⋙
@@ -899,14 +759,10 @@ noncomputable def mixedTargetComparison :
   app V :=
     (mixedTargetGroupTransport Gₚ n V.unop
           (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V.unop).subtype
-            (fixedRep A (V.unop : Subgroup G))))).hom ≫
+            (Rep.quotientToInvariants A (V.unop : Subgroup G))))).hom ≫
       mixedTargetCoeffCohMap A Gₚ V.unop n
   naturality {U V} f := by
     -- blueprint.tex foundations:res-sylow: the layer-image (b)∘(a) naturality square.
-    -- The LHS transition `(mixedLayerTargetSystem).map f` is `mixedLayerInflationMap`
-    -- and the RHS transition `(restrictionIndexFunctor ⋙ finiteLayerSystemCont).map f`
-    -- is the reindexed `continuousInflationMap` for `Rep.res Gₚ.subtype A`; the square
-    -- is exactly the front-half lemma `mixedLayerInflationMap_comp_mixedTargetFront`.
     have h : (V.unop : Subgroup G) ≤ U.unop := fun _ hx => (leOfHom f.unop) hx
     exact mixedLayerInflationMap_comp_mixedTargetFront A Gₚ n h
 
@@ -915,7 +771,7 @@ theorem mixedTargetComparison_app (V : (OpenNormalSubgroup G)ᵒᵖ) :
     (mixedTargetComparison A Gₚ n).app V =
       (mixedTargetGroupTransport Gₚ n V.unop
           (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V.unop).subtype
-            (fixedRep A (V.unop : Subgroup G))))).hom ≫
+            (Rep.quotientToInvariants A (V.unop : Subgroup G))))).hom ≫
         mixedTargetCoeffCohMap A Gₚ V.unop n := rfl
 
 /-- **Per-layer cocone factorisation** (`foundations:res-sylow`): the mixed target
@@ -944,7 +800,7 @@ the precomposition of the H-side reindexed whisker cocone by the comparison
 natural transformation. Both cocones live over `mixedLayerTargetSystem A Gₚ n`
 with the same apex `Hⁿ_cont(Gₚ, res A)`; the leg identity is
 `mixedTargetLeg_eq_comparison_comp_hSideLeg`. This is what lets the eventual
-`IsColimit` glue transport the H-side colimit (child …-2-2-3). -/
+`IsColimit` glue transport the H-side colimit. -/
 -- blueprint.tex foundations:res-sylow (mixed cocone = Cocone.precompose comparison (H-side cocone))
 theorem mixedTargetCocone_eq_precompose :
     mixedTargetCocone A Gₚ n
@@ -952,25 +808,18 @@ theorem mixedTargetCocone_eq_precompose :
           ((finiteLayerCocone (Rep.res Gₚ.toSubgroup.subtype A) n).whisker
             (restrictionIndexFunctor Gₚ.toSubgroup)) := by
   refine congrArg (Cocone.mk
-    ((continuousCohomology k Gₚ.toSubgroup n).obj
-      (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)))) ?_
+    (continuousCohomology n (discreteModel (Rep.res Gₚ.toSubgroup.subtype A)))) ?_
   refine NatTrans.ext (funext fun V => ?_)
   exact mixedTargetLeg_eq_comparison_comp_hSideLeg A Gₚ n V.unop
 
 -- blueprint.tex foundations:res-sylow (~lines 1278-1320): the mixed target inflation
 -- system `{Hⁿ_cont(GₚV/V, A^V)}_V` is a filtered colimit whose apex is
 -- `Hⁿ_cont(Gₚ, A)`. Target analogue of `isColimit_whisker_finiteLayerCocone`
--- (`HSideColimit.lean`) but for the MIXED (`A^V`, not `A^{Gₚ∩V}`) coefficients:
--- the non-injective coefficient change `A^V ↪ A^{Gₚ∩V}` becomes an iso in the
--- limit (`colim_V A^V = A = colim_V A^{Gₚ∩V}` for the discrete module `A`, and
--- `⋂_V GₚV = Gₚ` for the closed subgroup `Gₚ`). The proof is deferred through
--- Lean to its covering children: the comparison natural transformation to the
--- H-side reindexed system and the iso-on-colimits crux.
+-- (`HSideColimit.lean`) but for the MIXED (`A^V`, not `A^{Gₚ∩V}`) coefficients.
 -- **The mixed target inflation cocone is a colimit** (`foundations:res-sylow`):
 -- `isColimit_mixedTargetCocone` is stated and proved DOWNSTREAM in
 -- `MixedTargetColimitReflect.lean`, where the iso-on-colimits witness
--- `isColimit_precompose_mixedTargetComparison` (which requires the layer-transport
--- colimit-iso machinery imported there) is available. It concludes by rewriting
+-- `isColimit_precompose_mixedTargetComparison` is available. It concludes by rewriting
 -- along `mixedTargetCocone_eq_precompose` (above) and applying that witness.
 
 end MixedTargetCoconeAssembly
@@ -981,114 +830,41 @@ variable (A : Rep.{u} k G) (Gₚ : ClosedSubgroup G) (n : ℕ)
 
 open CategoryTheory.Limits
 
-set_option maxHeartbeats 600000 in
--- maxHeartbeats: measured this cochain-level naturality merge needs 431275
--- heartbeats (> 400000), driven by a `whnf` collapsing three adjacent
--- `continuousGroupPullbackCochains` into one along a composite group hom over the
--- nested `Action.res` coefficient objects. This group-pullback merge is not one of
--- the seam-δ/degree-cast patterns packaged by the transport API, so it cannot be
--- routed through it; 600000 leaves ~39% margin above the deterministic threshold.
-set_option backward.isDefEq.respectTransparency false in
--- blueprint.tex foundations:res-sylow (cochain-level naturality merge for the mixed
--- A^V restriction square). Isolated in its own lemma (own heartbeat budget); the
--- `respectTransparency false` is needed so the group-pullback `comp` merges unify
--- the nested `Action.res` coefficient objects (defeq via `Action.resComp`), per the
--- reference strategy of `continuousLayerRes_comp_continuousInf` (extended with one
--- extra group-pullback factor on the LHS). Consumed by `mixedLayerRes_comp_mixedTargetLeg`
--- after its `congr 1`.
-/-- **Cochain-level naturality merge for the mixed (A^V) restriction square**
-(`foundations:res-sylow`). The residual pure-cochain equality after the
-homology-functor descent and the transport-iso -> group-pullback bridge inside
-`mixedLayerRes_comp_mixedTargetLeg`: three LHS group-pullbacks along
-`(layerImage Gₚ V).subtype`, `φ⁻¹` and `mk'(V∩Gₚ)` versus two RHS group-pullbacks
-along `mk' V` and `Gₚ.subtype`. Proved exactly as
-`continuousLayerRes_comp_continuousInf` (`ContinuousRestriction.lean`): merge the
-coefficient maps in each gap (`← Functor.map_comp`), push each past the following
-pullback (`continuousGroupPullbackCochains_naturality`), collapse adjacent
-pullbacks (`continuousGroupPullbackCochains_comp`) into a single pullback along the
-composite group hom, and close with `cgpc_congr` fed the group-hom reconciliation
-`layerImage_subtype_comp_symm`/`restrictionQuotientMap_comp_mk'` and the
-coefficient coherence `mixedTargetCoeffRes_res_heq`. -/
-lemma mixedLayerRes_comp_mixedTargetLeg_key (V : OpenNormalSubgroup G)
-    [hVN : (V : Subgroup G).Normal]
-    (h1 : Continuous ⇑(layerImage Gₚ.toSubgroup V).subtype)
-    (h2 : Continuous ⇑(mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom)
-    (h3 : Continuous ⇑(QuotientGroup.mk'
-        ((V : Subgroup G).subgroupOf Gₚ.toSubgroup)))
-    (h4 : Continuous ⇑(QuotientGroup.mk' (V : Subgroup G)))
-    (h5 : Continuous ⇑Gₚ.toSubgroup.subtype) :
-    (continuousGroupPullbackCochains (layerImage Gₚ.toSubgroup V).subtype h1
-          (discreteModel (fixedRep A (V : Subgroup G))) ≫
-        (homogeneousCochains k (layerImage Gₚ.toSubgroup V)).map
-          (continuousCoeffRes (fixedRep A (V : Subgroup G)) (layerImage Gₚ.toSubgroup V))) ≫
-      ((homogeneousCochains k (layerImage Gₚ.toSubgroup V)).map
-              (mixedTargetTransportCoeffIso A Gₚ V).hom ≫
-            continuousGroupPullbackCochains
-                (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom h2
-                ((Action.res (TopModuleCat k)
-                    (mixedTargetGroupContEquiv Gₚ V).toMulEquiv.toMonoidHom).obj
-                  ((Action.res (TopModuleCat k)
-                      (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).obj
-                    (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-                      (fixedRep A (V : Subgroup G)))))) ≫
-              (homogeneousCochains k
-                    (Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup)).map
-                (continuousCohomologyResRoundTrip (mixedTargetGroupContEquiv Gₚ V)
-                    ((Action.res (TopModuleCat k)
-                        (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).obj
-                      (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-                        (fixedRep A (V : Subgroup G)))))).hom) ≫
-          (homogeneousCochains k
-                (Gₚ.toSubgroup ⧸ (V : Subgroup G).subgroupOf Gₚ.toSubgroup)).map
-              (mixedTargetCoeffIncl A Gₚ V) ≫
-            continuousGroupPullbackCochains
-                (QuotientGroup.mk' ((V : Subgroup G).subgroupOf Gₚ.toSubgroup)) h3
-                (fixedRepTop (Rep.res Gₚ.toSubgroup.subtype A)
-                  (restrictionONS Gₚ.toSubgroup V)) ≫
-              (homogeneousCochains k Gₚ.toSubgroup).map
-                (coeffInf (Rep.res Gₚ.toSubgroup.subtype A) (restrictionONS Gₚ.toSubgroup V)) =
-    (continuousGroupPullbackCochains (QuotientGroup.mk' (V : Subgroup G)) h4
-          (discreteModel (fixedRep A (V : Subgroup G))) ≫
-        (homogeneousCochains k G).map (coeffInf A V)) ≫
-      continuousGroupPullbackCochains Gₚ.toSubgroup.subtype h5 (discreteModel A) ≫
-        (homogeneousCochains k Gₚ.toSubgroup).map (continuousCoeffRes A Gₚ.toSubgroup) := by
-  -- Fully right-associate so the coefficient maps in each gap become adjacent.
-  simp only [Category.assoc]
-  -- LHS: merge each coefficient-map pair (`← Functor.map_comp_assoc`), push each merged
-  -- coefficient map past the following pullback
-  -- (`← continuousGroupPullbackCochains_naturality_assoc`) so the three pullbacks become
-  -- adjacent, and merge the last coefficient pair -- leaving
-  -- `cgpc_s ≫ cgpc_φ ≫ cgpc_m ≫ M(bigL)`.
-  rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc,
-    ← continuousGroupPullbackCochains_naturality_assoc,
-    ← Functor.map_comp_assoc,
-    ← continuousGroupPullbackCochains_naturality_assoc,
-    ← Functor.map_comp]
-  -- Collapse the three adjacent pullbacks *inner-first* (`φ⁻¹` with `mk'`, then
-  -- `subtype`): in this order every `← _comp` merge matches the arising nested
-  -- `Action.res` coefficient objects syntactically (the outer-first order would need
-  -- an expensive `Action.resComp` whnf defeq that blows the heartbeat budget).
-  -- `nth_rewrite 2` left-associates the *inner* `cgpc_φ ≫ cgpc_m` pair before merging.
-  nth_rewrite 2 [← Category.assoc]
-  rw [← continuousGroupPullbackCochains_comp, ← Category.assoc,
-    ← continuousGroupPullbackCochains_comp]
-  -- RHS (focused via `conv_rhs`, so the `← Category.assoc` cannot stray into the LHS
-  -- coefficient composite): push `coeffInf A V` past `Gₚ.subtype` (naturality), merge the
-  -- coefficient maps, then merge the two pullbacks.
-  conv_rhs =>
-    rw [← continuousGroupPullbackCochains_naturality_assoc, ← Functor.map_comp,
-      ← Category.assoc, ← continuousGroupPullbackCochains_comp]
-  -- The composite group homs agree by `layerImage_subtype_comp_symm` +
-  -- `restrictionQuotientMap_comp_mk'`; the coefficient composites by
-  -- `mixedTargetCoeffRes_res_heq`.
-  refine cgpc_congr _ _ ?_ _ _ (mixedTargetCoeffRes_res_heq A Gₚ V)
-  rw [← MonoidHom.comp_assoc, layerImage_subtype_comp_symm]
-  exact restrictionQuotientMap_comp_mk'
+omit [DiscreteTopology k] in
+/-- Four continuous-cohomology pullback maps compose to two when the composite group
+homomorphisms agree and the composite coefficient morphisms have the same underlying
+continuous linear map: `ContinuousCohomology.map_comp` three times on the left, once on the
+right, then `ContinuousCohomology.map_congr`. Stated over variables for the reason recorded at
+`map_comp_map_congr` (`ContinuousRestriction.lean`): at the concrete coefficients of the mixed
+leg the dependent matching of `map_congr`'s coefficient argument unfolds the coefficient
+representations. It replaces `port-source`'s cochain-level `mixedLayerRes_comp_mixedTargetLeg_key`
+(three `continuousGroupPullbackCochains` merges and `cgpc_congr`). -/
+theorem map_comp_map_comp_map_comp_map_congr {G₁ G₂ G₃ G₄ G₅ G₆ : Type u}
+    [Group G₁] [TopologicalSpace G₁] [IsTopologicalGroup G₁]
+    [Group G₂] [TopologicalSpace G₂] [IsTopologicalGroup G₂]
+    [Group G₃] [TopologicalSpace G₃] [IsTopologicalGroup G₃]
+    [Group G₄] [TopologicalSpace G₄] [IsTopologicalGroup G₄]
+    [Group G₅] [TopologicalSpace G₅] [IsTopologicalGroup G₅]
+    [Group G₆] [TopologicalSpace G₆] [IsTopologicalGroup G₆]
+    {X : TopRep.{u} k G₁} {Y₁ : TopRep.{u} k G₂} {Y₂ : TopRep.{u} k G₃}
+    {Y₃ : TopRep.{u} k G₄} {Z : TopRep.{u} k G₅} {W : TopRep.{u} k G₆}
+    {φ₁ : G₂ →ₜ* G₁} {φ₂ : G₃ →ₜ* G₂} {φ₃ : G₄ →ₜ* G₃} {φ₄ : G₅ →ₜ* G₄}
+    {ψ₁ : G₆ →ₜ* G₁} {ψ₂ : G₅ →ₜ* G₆}
+    {f₁ : res φ₁ X ⟶ Y₁} {f₂ : res φ₂ Y₁ ⟶ Y₂} {f₃ : res φ₃ Y₂ ⟶ Y₃} {f₄ : res φ₄ Y₃ ⟶ Z}
+    {g₁ : res ψ₁ X ⟶ W} {g₂ : res ψ₂ W ⟶ Z}
+    (h : φ₁.comp (φ₂.comp (φ₃.comp φ₄)) = ψ₁.comp ψ₂)
+    (hfg : ((resFunctor ((φ₂.comp (φ₃.comp φ₄) : G₅ →ₜ* G₂) : G₅ →* G₂)).map f₁ ≫
+        (resFunctor ((φ₃.comp φ₄ : G₅ →ₜ* G₃) : G₅ →* G₃)).map f₂ ≫
+        (resFunctor (φ₄ : G₅ →* G₄)).map f₃ ≫ f₄).hom.toContinuousLinearMap =
+      ((resFunctor (ψ₂ : G₅ →* G₆)).map g₁ ≫ g₂).hom.toContinuousLinearMap) (n : ℕ) :
+    ContinuousCohomology.map φ₁ f₁ n ≫ ContinuousCohomology.map φ₂ f₂ n ≫
+        ContinuousCohomology.map φ₃ f₃ n ≫ ContinuousCohomology.map φ₄ f₄ n =
+      ContinuousCohomology.map ψ₁ g₁ n ≫ ContinuousCohomology.map ψ₂ g₂ n := by
+  rw [← ContinuousCohomology.map_comp, ← ContinuousCohomology.map_comp,
+    ← ContinuousCohomology.map_comp, ← ContinuousCohomology.map_comp]
+  exact ContinuousCohomology.map_congr h hfg n
 
-set_option backward.isDefEq.respectTransparency false in
--- blueprint.tex foundations:res-sylow (per-layer cocone-morphism square for the
--- mixed A^V restriction): the A^V analogue of `continuousLayerRes_comp_continuousInf`
--- (`ContinuousRestriction.lean`).
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Per-layer cocone-morphism square for the mixed (A^V) restriction**
 (`foundations:res-sylow`). For an open normal `V ⊴ G`, the mixed finite-layer
 leg `mixedLayerRes A Gₚ V n : Hⁿ_cont(G⧸V, A^V) ⟶ Hⁿ_cont(GₚV/V, A^V)` followed
@@ -1097,43 +873,23 @@ by the mixed target inflation leg `mixedTargetLeg A Gₚ n V` (down to the apex
 followed by the total continuous restriction `continuousRes A Gₚ.toSubgroup n`.
 Passing to the colimit over `V` yields the packaged mixed-restriction clause
 `continuousRes_eq_isColimitMap_mixedLayerRes`. This is the `A^V`-both-sides
-analogue of `continuousLayerRes_comp_continuousInf`
-(`ContinuousRestriction.lean`); the proof is deferred through Lean to its child
-task, mirroring the cochain-level naturality-square strategy used there. -/
+analogue of `continuousLayerRes_comp_continuousInf` (`ContinuousRestriction.lean`):
+each factor is one `ContinuousCohomology.map` (`mixedLayerRes_eq_map`,
+`mixedTargetGroupTransport_hom`), so the square is `map_comp_map_comp_map_comp_map_congr`, fed
+the group-hom reconciliation `layerImage_subtype_comp_symm` +
+`restrictionQuotientMap_comp_mk'` and the coefficient coherence (both underlying maps are the
+inclusion `A^V ↪ A`, `mixedTargetCoeffRes_res_heq`). -/
 -- blueprint.tex foundations:res-sylow (mixed A^V res is the colimit of the mixed legs, per layer)
 theorem mixedLayerRes_comp_mixedTargetLeg (V : OpenNormalSubgroup G) :
     mixedLayerRes A Gₚ V n ≫ mixedTargetLeg A Gₚ n V
-      = continuousInf A n V ≫ continuousRes A Gₚ.toSubgroup n := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  -- Express the transport factor `(mixedTargetGroupTransport …).hom` in its two-factor
-  -- form (coefficient round-trip glue then group-transport natural iso), keeping the
-  -- coefficient iso *folded* (so we never expose the fragile inline `Action.mkIso`).
-  have htrans : (mixedTargetGroupTransport Gₚ n V
-        (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-          (fixedRep A (V : Subgroup G))))).hom
-      = (continuousCohomology k (layerImage Gₚ.toSubgroup V) n).map
-            (mixedTargetTransportCoeffIso A Gₚ V).hom
-          ≫ ((continuousCohomologyResNatIso (mixedTargetGroupContEquiv Gₚ V) n).app
-              ((Action.res (TopModuleCat k)
-                  (mixedTargetGroupContEquiv Gₚ V).symm.toMulEquiv.toMonoidHom).obj
-                (discreteModel (Rep.res (layerImage Gₚ.toSubgroup V).subtype
-                  (fixedRep A (V : Subgroup G)))))).hom := rfl
-  -- Unfold both mixed legs to `homologyFunctor.map` of cochain composites, using the
-  -- bridge lemma to rewrite the transport natural iso as a group-pullback along `φ⁻¹`.
-  rw [mixedTargetLeg, htrans, Iso.app_hom, continuousCohomologyResNatIso,
-    Functor.isoWhiskerRight_hom, Functor.whiskerRight_app,
-    continuousCohomologyHomogeneousCochainsPull_hom_app]
-  simp only [mixedLayerRes, mixedTargetCoeffCohMap, continuousRes, continuousInf,
-    continuousCohomology, fixedRepTop, Functor.comp_map, ← Functor.map_comp]
-  -- Reduce to the cochain-level `key` equality: a pure group-pullback naturality merge.
-  -- Everything above is machine-checked (homology-functor descent via `Functor.map_comp`,
-  -- the transport-iso -> group-pullback bridge, and the leg unfoldings); the residual
-  -- cochain obligation (merge the three LHS / two RHS group-pullbacks via
-  -- `continuousGroupPullbackCochains_naturality`/`_comp`, then `cgpc_congr` fed the
-  -- group-hom reconciliation `layerImage_subtype_comp_symm`/`restrictionQuotientMap_comp_mk'`
-  -- and the coefficient coherence `mixedTargetCoeffRes_res_heq`) is deferred.
-  congr 1
-  exact mixedLayerRes_comp_mixedTargetLeg_key A Gₚ V _ _ _ _ _
+      = continuousInf (discreteModel A) n (V : Subgroup G) ≫ continuousRes A Gₚ.toSubgroup n := by
+  have : (V : Subgroup G).Normal := V.isNormal'
+  rw [mixedLayerRes_eq_map, mixedTargetLeg, mixedTargetGroupTransport_hom, mixedTargetCoeffCohMap,
+    ContinuousCohomology.functor_map, continuousRes]
+  refine map_comp_map_comp_map_comp_map_congr (ContinuousMonoidHom.ext fun g => ?_)
+    (by ext; rfl) n
+  exact (DFunLike.congr_fun (layerImage_subtype_comp_symm Gₚ V) (QuotientGroup.mk g)).trans
+    (DFunLike.congr_fun restrictionQuotientMap_comp_mk' g)
 
 /-- **Packaged mixed (A^V) restriction clause** (`foundations:res-sylow`).
 Given the G-side continuous finite-layer colimit witness `hcolG` (apex
@@ -1161,6 +917,5 @@ theorem continuousRes_eq_isColimitMap_mixedLayerRes
   exact mixedLayerRes_comp_mixedTargetLeg A Gₚ n V.unop
 
 end MixedResPackaged
-
 
 end CFT.ProfiniteCohomology

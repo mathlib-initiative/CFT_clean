@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.cruxτ₃",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (and an rfl unfolding-point lemma where the proof needs its value), rebuild, re-run seamcheck.",
+   "outcome": "No longer in the `needs` of any theorem of the module.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.LayerDualColumnDeltaNaturality: before the tags cruxRightSquare's needs listed CFT.ProfiniteCup.{cruxLeft,cruxRight,cruxτ₂,cruxτ₃}; after tagging (plus the rfl unfolding-point lemmas cruxτ₂_hom_apply / cruxτ₃_hom_apply / cruxLeft_g_hom_apply_underlying) hidden_needs_ours = 0; lake build CFT.ProfiniteCup.LayerDualColumnDeltaNaturality green, no warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `(layerHomFixedRepIso SA.X₁ C V hVfix1).inv` (a relabel of an iso leg). Its value is exposed by the rfl lemma `cruxτ₃_hom_apply` (= `layerHomInv`).",
+ "task": "port-profinitecup-l17-1",
+ "date": "2026-10-02"
+}

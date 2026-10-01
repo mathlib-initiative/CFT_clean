@@ -98,6 +98,10 @@ notes: |
     `hsingle_inv`/`hsingleU` of flexTransitionLift_negOne_chainsIso₀, now ≈95 lines) and
     `moduleCatIso_eq_inv_hom_of_hom_eq` (was the inline `peel` of flexTransitionLift_desc, now ≈109
     lines, 95 without comments; the rest is the four-factor composition). Comments updated.
+  - Re-ran seamcheck (.lake/seams_flc3.json): hidden ours 0, declared 9 (all upstream). The extracted
+    `chainsIso₀_inv_hom_apply` is a new hidden upstream row (unfolds `groupHomology.chainsIso₀`,
+    which has no Mathlib apply-lemma) → annotated; the negOne_chainsIso₀ annotation's `needs`
+    updated (chainsIso₀/toModuleIso left it). Totals now: 9 hidden upstream + 9 declared annotated.
   Lessons:
   - Next time, run seamcheck on a 2000-line module under `nohup` from the start: FlexibilityLayerCompact
     (53 theorems) takes ≈20 min at `--jobs 1`, and a foreground run inside the 600 s tool cap leaves

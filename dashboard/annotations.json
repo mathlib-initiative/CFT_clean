@@ -227,7 +227,6 @@
    "MonoidHom.mk'",
    "Quotient.liftOn'",
    "CategoryTheory.eqToHom",
-   "LinearEquiv.toModuleIso",
    "Representation.IntertwiningMap.comp",
    "CategoryTheory.eqToIso",
    "HomologicalComplex.shortComplexFunctor",
@@ -245,11 +244,20 @@
    "Representation.Coinvariants.instAddCommGroup._aux_3",
    "CochainComplex.ConnectData.X",
    "HomologicalComplex.restrictionXIso",
-   "groupHomology.chainsIso₀",
    "Con.lift",
    "CochainComplex.ConnectData.d"
   ],
-  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are `CochainComplex.ConnectData.restrictionLEIso`.",
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Removal re-tested in task port-classformations-l11-1 after tagging the transition-lift wrappers (`flexTransitionLiftComp`, `flexTransitionLiftPsi`, `flexTransitionLiftAux`, `tateNegReindexXIso`, `flexLayerHomologyEquiv`, verdicts under dashboard/definitions/): without it a `rw`/`simp` step of the proof fails (`Did not find an occurrence of the pattern` / `simp made no progress`) because the pattern is spelled at the `tateComplex`/`CochainComplex.ConnectData` carrier and the goal at the `ShortComplex`/`Finsupp` one. seamcheck (.lake/seams_flc2.json) lists no `CFT` constant in the minimised load-bearing set; the non-convention Mathlib constants are `CochainComplex.ConnectData.restrictionLEIso`. [Review round 1: the inline `hsingle_inv`/`hsingleU` helpers were extracted as `chainsIso₀_inv_hom_apply`/`chainsIso₀_hom_hom_single`; `groupHomology.chainsIso₀` and `LinearEquiv.toModuleIso` left this load-bearing set (.lake/seams_flc3.json) and moved to `chainsIso₀_inv_hom_apply`.]",
+  "task": "port-classformations-l11-1",
+  "date": "2026-10-01"
+ },
+ "CFT.ClassFormations.FlexibilityLayerCompact::upstream::chainsIso₀_inv_hom_apply": {
+  "cause": "upstream",
+  "needs": [
+   "LinearEquiv.toModuleIso",
+   "groupHomology.chainsIso₀"
+  ],
+  "note": "Hidden seam, no `CFT` constant in the minimised load-bearing set (seamcheck .lake/seams_flc3.json, task port-classformations-l11-1). The general degree-`0` fact is proved by `simp only [groupHomology.chainsIso₀, LinearEquiv.toModuleIso, …]`: Mathlib provides no `_inv_apply`/`_hom_apply` API for `groupHomology.chainsIso₀` (a `LinearEquiv.toModuleIso` of `Finsupp.LinearEquiv.finsuppUnique`), so the definition must be unfolded once; this lemma is that API and the consumer `flexTransitionLift_negOne_chainsIso₀` no longer unfolds it. Upstream candidate.",
   "task": "port-classformations-l11-1",
   "date": "2026-10-01"
  },

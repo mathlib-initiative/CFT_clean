@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.tateδIsoOfAcyclicMiddle",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (`asIso (TateCohomology.δ hS q)` under the `isIso_tateδ_of_acyclic_middle` instance: an iso relabel) plus rfl API lemma `tateδIsoOfAcyclicMiddle_hom` in CFT/Cup/TateBase.lean; consumers in TateUniqueness simp with `tateδIsoOfAcyclicMiddle_hom` instead of unfolding the def",
+   "outcome": "`tateCup_zero_negOne_of_acyclic_middle` and `tateCup_negOne_of_acyclic_middle` no longer need the def (residual: Mathlib `CategoryTheory.eqToIso`); full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.TateUniqueness: before needs [eqToIso, CFT.Cup.tateδIsoOfAcyclicMiddle]; after [eqToIso]. The API lemma alone (simp only with an rfl lemma) did not remove it: simp's rfl rewrites leave the unfolding in the term."
+  }
+ ],
+ "reason": "transparent wrapper (iso relabel of the Tate connecting map)",
+ "task": "port-cup-l12-1",
+ "date": "2026-10-01"
+}

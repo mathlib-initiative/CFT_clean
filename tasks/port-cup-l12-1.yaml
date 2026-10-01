@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l12-1
 title: "Port 1 Cup module(s), import level 12, slab 7: TateUniqueness"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l11-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,28 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 12).
+
+  Session 1 (2026-10-01): CFT/Cup/TateUniqueness.lean ported, green, GATE PASS.
+  - Retired names repointed (map): `CFT.Foundations.tateCohomology`/`Foundations.tateCohomology` → `tateCohomology`,
+    `CFT.Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`, `tateδ`/`CFT.Foundations.tateδ` → `TateCohomology.δ`.
+  - File-level `attribute [local instance] Fintype.ofFinite` → named `local instance fintypeOfFiniteTateUniqueness`
+    (the TateBase/CochainDescent idiom). Module docstring added; `haveI`→`have` on Prop goals; `omit [Finite G] in`
+    on four degree-0 lemmas; `TensorProduct.induction_on` → `inductionOn` (no `zero` case); `show` → `change`.
+  - Tagged `@[implicit_reducible]`: `CFT.Cup.tateδIsoOfAcyclicMiddle` (TateBase; `asIso` relabel, + rfl API
+    `tateδIsoOfAcyclicMiddle_hom`), `CFT.Cup.tateCupSwap` (composite of known maps, + rfl API `tateCupSwap_apply`),
+    `CFT.Cup.IsGradedCommAt` (named ∀-predicate). API-lemma verdict: `CFT.Cup.invariantsCup` (`invariantsCup_apply`
+    made `:= rfl`, consumers `rw`); cited existing verdict `CFT.Cup.invariantsBilin` (`invariantsBilin_apply_coe`).
+    Verdicts under dashboard/definitions/. No declared seams; remaining failures are Mathlib-only (eqToHom/eqToIso/
+    ExistsUnique/Rep.mkIso).
+  - Long proofs: `isTateCup_step_left` (57), `isTateCup_agree_right_step` (52): duplicated delta-instances for F/F'
+    factored into one `hδ` lambda per direction. `tateCupSwap_isTateCup` (105 → 99): its private degree-transport `key`
+    replaced by the existing `tateδ_eqToHom`. Three-question comments above all three.
+  Lessons:
+  - Next time, an rfl API lemma is not enough when consumers use it through `simp only`/`dsimp`: simp's rfl rewrites
+    leave the unfolding in the proof term and seamcheck still names the def. Rewrite with `rw [lemma]`, or tag the def
+    if it is a wrapper (measured: `seamcheck … CFT.Cup.TateUniqueness`, tateδIsoOfAcyclicMiddle/tateCupSwap unchanged
+    after the API lemma with simp, cleared after tag).
+  - Next time, replace `unfold <def>` on a non-recursive def by `rw [<def>]`: `unfold` delta-reduces (no equation in
+    the term) and is a hidden seam; `rw` uses the equation lemma.
+  - Watch for `TensorProduct.induction_on` deprecation: `inductionOn` has no `zero` alternative — delete the case.
+

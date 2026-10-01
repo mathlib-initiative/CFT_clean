@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `unFibreFunctor` (functor literal `obj U := unFibreObj hlc a U`, `map` = restricted `layerNormTransition`)",
+   "outcome": "worked",
+   "evidence": "seamcheck UNSurjective: `universalNorms_limit_surjective` no longer needs it; bash scripts/port-gate.sh -> GATE PASS, hidden ours 0 in 11 modules"
+  }
+ ],
+ "reason": "the functor's `obj`/`map` are known terms; sections of `unFibreFunctor ⋙ forget` are read as fibre elements, which needs `obj` to reduce",
+ "task": "port-classformations-l12-3",
+ "date": "2026-10-01"
+}

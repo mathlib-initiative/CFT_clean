@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeAugKer",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the private `unSnakeAugKer` (`LinearMap.ker (kerUnLayerNormToTate A'' U)`)",
+   "outcome": "worked",
+   "evidence": "seamcheck TateLESBoundaryZeroSnakePresentation: `cokernelπ_comp_unSnakePresIso_inv` passes without its `respectTransparency.types false` marker; bash scripts/port-gate.sh -> GATE PASS, hidden ours 0 in 11 modules"
+  }
+ ],
+ "reason": "transparent wrapper of `LinearMap.ker`",
+ "task": "port-classformations-l12-3",
+ "date": "2026-10-01"
+}

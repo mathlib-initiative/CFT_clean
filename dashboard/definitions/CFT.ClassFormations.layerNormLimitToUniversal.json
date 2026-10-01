@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormLimitToUniversal",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `layerNormLimitToUniversal_coe` (rfl: underlying value is the `⊤`-component) in UniversalNormLimits and repointed `universalNorms_limit_surjective` (previously a `show`/`change`)",
+   "outcome": "worked",
+   "evidence": "seamcheck UNSurjective: hidden ours 0; bash scripts/port-gate.sh -> GATE PASS, hidden ours 0 in 11 modules"
+  }
+ ],
+ "reason": "an `AddMonoidHom` structure literal; the `_coe` lemma is the intended unfolding point",
+ "task": "port-classformations-l12-3",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.univNormFamily",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `univNormFamily` (a `FlexibleFamily` record whose fields are `layerUniversalNorms A U` and its lemmas)",
+   "outcome": "worked",
+   "evidence": "seamcheck TateLESBoundaryZeroSnakePresentation: `mem_unSnakeAug_iff`, `mem_unSnakeAugKer_iff`, `kerUnLayerNormToTate_surjective` no longer need it; bash scripts/port-gate.sh -> GATE PASS, hidden ours 0 in 11 modules"
+  }
+ ],
+ "reason": "a structure literal of known data (the per-layer universal norms); consumers must see `(univNormFamily A).sub U = layerUniversalNorms A U` on carriers, which only unfolding provides",
+ "task": "port-classformations-l12-3",
+ "date": "2026-10-01"
+}

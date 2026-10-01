@@ -116,9 +116,6 @@ theorem restrictedDeflationTransition_neg (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤
       = restrictedDeflationTateNeg h SV SU hV hU hcompat i hi2 := by
   rw [restrictedDeflationTransition, dif_neg (show ¬ i = -1 by omega)]
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Restricted degree `-1 / 0` H₀ bridge** for the `n = -2` boundary clause of
 `restrictedTateδ_comp_deflationTransition`.
 
@@ -297,9 +294,6 @@ theorem layerNormTransition_self {U : OpenNormalSubgroup G}
       exact absurd (Finset.mem_univ 1) h
   rw [hnorm]
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree `-1` clause of the trivial-layer identity.**  For the trivial layer
 `V = U`, `S_V = S_U`, the restricted deflation `restrictedDeflationTateNegOne` is
 the identity on `Θ⁻¹(G/U, S_U)`: the middle coefficient map
@@ -727,9 +721,6 @@ private lemma cancel_conj {C : Type*} [CategoryTheory.Category C]
   have h2 := (CategoryTheory.cancel_epi eX.hom).1 H
   exact (CategoryTheory.cancel_mono eY.inv).1 h2
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Naturality of the layerwise inclusion vs. the two deflation transitions**
 (`\label{cf:flexibility}`): for `V ≤ U` open normal and `i ≤ -1`, applying
 `Θⁱ = tateCohomologyFunctor i` to the inclusions makes the square
@@ -840,9 +831,6 @@ theorem inclusion_naturality_negOne (F : FlexibleFamily A) {V U : OpenNormalSubg
         (((F.inclusion V).hom (x : F.residualRep V)) : Rep.quotientToInvariants A V.toSubgroup)) : A)
   exact normEndo_quotOfQuot_coe h _
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Homology-level layer naturality** for the degree `≤ -2` inclusion square.
 The substantive content behind `inclusion_deflationLayer_naturality_neg`: over the
 layer `G/V` and its quotient `(G/V)/Q` (`Q = U/V`), the change-of-group map on
@@ -1165,8 +1153,6 @@ noncomputable def flexibilityComparison (F : FlexibleFamily A) (i : ℤ) (hi : i
   limit.lift (tateProfiniteDiagram A i (by omega)) (F.flexibilityComparisonCone i hi)
     ≫ eqToHom (tateProfinite_of_nonpos A i (by omega)).symm
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cone-leg identity** for the flexibility comparison
 (`\label{cf:flexibility}`): projecting the flexibility limit to the `U`-layer and
@@ -1416,8 +1402,6 @@ noncomputable def subrepUDg (D : CompatibleRestrictedSES (A := A) h) :
     ((restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
       ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv)
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- `res e` of the transported map `subrepUDf` is `φ₁ ≫ D.fU ≫ φ₂⁻¹` (the lift is
 recovered by `res e`, since `e` is surjective; `Rep.liftHomOfSurj_toLinearMap`). -/
@@ -1431,8 +1415,6 @@ lemma subrepUDf_resFunctor_map (D : CompatibleRestrictedSES (A := A) h) :
   rw [Rep.res_map_hom_toLinearMap]
   simp only [subrepUDf, Rep.liftHomOfSurj_toLinearMap]
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- `res e` of the transported map `subrepUDg` is `φ₂ ≫ D.gU ≫ φ₃⁻¹`. -/
 lemma subrepUDg_resFunctor_map (D : CompatibleRestrictedSES (A := A) h) :
@@ -2086,8 +2068,6 @@ end CompatibleRestrictedSES
 --   (δ commutes with restrictedDeflationTransition; assembled, n, n+1 ≤ -1)
 -- The `n ≤ -3` clause chases a five-factor homology/transport square through
 -- several `reassoc`/`congrArg` steps across the defeq `subrepUD ≡ Xⱼ` boundary.
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **δ commutes with `restrictedDeflationTransition`** (reusable general law,
 analogue of `CFT.ProfiniteCohomology.tateδ_comp_deflation`): for a compatible SES
@@ -2388,9 +2368,6 @@ lemma restrictedInfTransTateIso_naturality (i : ℤ) :
     (subrepUDIso h hU hU' φU).hom φU.hom
     (subrepUDIso_restrictedInfTransCoeffIso h hU hU' φU) i
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- On underlying `A^V`-vectors, the target restricted coefficient identification
 `restrictedInfTransCoeffLinearEquiv` of the restricted layer coefficient norm
 `restrictedCoeffNormLE` on `⟦x⟧` is the restricted norm transition
@@ -2529,9 +2506,6 @@ theorem restrictedDeflationTateNegLayer_naturality_neg
       reassoc_of% (restrictedDeflationHomology_naturality_neg h hV hU hV' hU'
         hcompat hcompat' φV φU hφ n)]
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree `i = -1` clause of the naturality square** for
 `restrictedDeflationTransition` under the equivariant residual-layer iso `φ`
 (`\label{cf:flexibility}`, part (a)).  Threaded through `restrictedCoeffNormKer`
@@ -2732,9 +2706,6 @@ variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
 
 include hφ
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree `i = -1` clause of the naturality square** for
 `restrictedDeflationTransition` under an equivariant residual-layer *morphism* `φ`
 (`\label{cf:flexibility}`).  Verbatim copy of
@@ -3221,8 +3192,6 @@ noncomputable def subrepUDg (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ :
     ((restrictedInfTransCoeffIso h D.SU₂ D.hU₂).hom ≫ D.gU
       ≫ (restrictedInfTransCoeffIso h D.SU₃ D.hU₃).inv)
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- `res e` of `subrepUDf` is `φ₁ ≫ D.fU ≫ φ₂⁻¹`. -/
 lemma subrepUDf_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
@@ -3235,8 +3204,6 @@ lemma subrepUDf_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A�
   rw [Rep.res_map_hom_toLinearMap]
   simp only [subrepUDf, Rep.liftHomOfSurj_toLinearMap]
 
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- `res e` of `subrepUDg` is `φ₂ ≫ D.gU ≫ φ₃⁻¹`. -/
 lemma subrepUDg_resFunctor_map (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h) :
@@ -3739,8 +3706,6 @@ def RestrictedTateδDeflationSquare' (D : CompatibleRestrictedSES' (A₁ := A₁
 --   (δ commutes with restrictedDeflationTransition; per-position reps, assembled)
 -- The `n ≤ -3` clause chases a five-factor homology/transport square across the
 -- defeq `subrepUD ≡ Xⱼ` boundary.
--- BUMP: A.1 — restricted-deflation / Tate `eqToHom` seams (`tateProfinite`, `modifiedHomologyZero`,
--- `subrepUD ≡ Xⱼ`) need the pre-v4.35 defeq check; Mathlib's knob.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **δ commutes with `restrictedDeflationTransition`, per-position ambient reps**
 (generalizes `restrictedTateδ_comp_deflationTransition`): for a compatible SES of

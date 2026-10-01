@@ -72,8 +72,6 @@ theorem tateNegOneLimitSubEval_apply (U : (OpenNormalSubgroup G)ᵒᵈ)
 
 /-! ## The inverse-limit presentation cone -/
 
--- BUMP: A.1 — `default`-only carrier/`eqToHom` seams in the Tate-profinite layer; Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The explicit cone over the degree-`(-1)` deflation inverse system
 `tateProfiniteDiagram A (-1)` with cone point
 `ModuleCat.of k ↥(tateNegOneLimitSub A)`: the leg at `V` is evaluation at `V`
@@ -123,7 +121,6 @@ private noncomputable def tateNegOneSectionFun
   (profiniteLayerTateNegOneIso A (OrderDual.ofDual U)).hom
     ((s.π.app (OrderDual.ofDual U)) x)
 
-set_option backward.isDefEq.respectTransparency.types false in
 private theorem tateNegOneSectionFun_mem
     (s : Cone (tateProfiniteDiagram A (-1) (by norm_num : (-1 : ℤ) ≤ 0))) (x : s.pt) :
     (fun U => tateNegOneSectionFun A s x U) ∈ tateNegOneLimitSub A := by

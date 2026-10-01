@@ -7307,5 +7307,105 @@
    "HomologicalComplex.comp"
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l15-3). `tateComplexIsoOfCompatiblePair e φ = relabelTateIso e B ≪≫ (tateComplexFunctor k H₁).mapIso φ` composes an iso between `tateComplex _` objects with one between `(tateComplexFunctor k H₁).obj _` objects; the `≪≫` only typechecks after unfolding Mathlib's `tateComplexFunctor`. Without the flag `simp only [transportTateIso, tateComplexIsoOfCompatiblePair, Iso.trans_inv, …]` leaves the goal untouched and `rw [Iso.trans_inv]` fails (`Did not find an occurrence of the pattern (?α ≪≫ ?β).inv`; target not type-correct at `implicit`). Fix upstream: `tateComplexFunctor_obj` reducible (or `tateComplexFunctor` an `abbrev` over `tateComplex`)."
+ },
+ "CFT.Cup.Functorial::backward.isDefEq.respectTransparency.types=false::corNorm_cup00": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.corNorm",
+   "CFT.Foundations.resInv",
+   "CFT.Cup.cup00"
+  ],
+  "note": "The statement itself is typed across Mathlib's `Rep.res H (A ⊗ B)` vs `Rep.res H A ⊗ Rep.res H B` (equal only by unfolding `Rep.res`/the tensor structure, not at `.implicit`), so the proof term crosses that seam; the closing `change` unfolds the three coercions `↑(corNorm X H y) = corNormRaw X H ↑y`, `↑(cup00 P Q u v) = ↑u ⊗ₜ ↑v`, `↑(resInv B H b) = ↑b`. Rewriting with rfl-API lemmas instead fails on the motive (`corNorm (A ⊗ B) H (cup00 (res A) (res B) …)` is ill-typed at instances transparency). Verdicts: dashboard/definitions/CFT.Foundations.corNorm.json, CFT.Foundations.resInv.json (difficult), CFT.Cup.cup00.json (api-lemma). Marker added by this task (none at port-source).",
+  "task": "port-cup-l22-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.Functorial::backward.isDefEq.respectTransparency.types=false::cupH_conj": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.cupCoeff"
+  ],
+  "note": "The statement itself is typed across Mathlib's `Rep.res H (A ⊗ B)` vs `Rep.res H A ⊗ Rep.res H B` (equal only by unfolding `Rep.res`/the tensor structure, not at `.implicit`), so the proof term crosses that seam; the closing coefficient comparison `conjCoeff (A ⊗ B) = cupCoeff … (conjCoeff A) (conjCoeff B)` is by `rfl`; `rw [cupCoeff_hom_tmul]` (the API of the `api-lemma` verdict dashboard/definitions/CFT.Cup.cupCoeff.json) does not fire there (motive not type-correct). Marker added by this task.",
+  "task": "port-cup-l22-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.Functorial::backward.isDefEq.respectTransparency.types=false::cupH_cor_proj_res_hφ'": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.tensor",
+   "Representation.IntertwiningMap.lTensor",
+   "Representation.IntertwiningMap.id",
+   "Representation.tprod",
+   "LinearMap.ofClass"
+  ],
+  "note": "Declared marker carried over from port-source; removing it breaks the `rw [Category.comp_id, Category.id_comp]` (pattern not found). Only Mathlib definitions unfold (seamcheck .lake/seams3.json).",
+  "task": "port-cup-l22-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.Functorial::backward.isDefEq.respectTransparency.types=false::cupH_cor_proj_res_hφ''": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.tensor",
+   "Representation.IntertwiningMap.lTensor",
+   "Representation.IntertwiningMap.id",
+   "Representation.tprod",
+   "LinearMap.ofClass"
+  ],
+  "note": "Mirror of `cupH_cor_proj_res_hφ'`: declared marker carried over from port-source, load-bearing for the `rw`; only Mathlib definitions unfold.",
+  "task": "port-cup-l22-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.Functorial::backward.isDefEq.respectTransparency.types=false::cupH_inf": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.cupCoeff"
+  ],
+  "note": "Inflated pairing `invMul ≫ incl` vs `cupCoeff` of the two inclusions, compared by a closing `rfl` on pure tensors after `groupCohomology.map_congr`; `rw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, cupCoeff_hom_tmul]` does not fire (same `Rep.res`-of-tensor typing seam as `cupH_conj`). `invMul`/`invMulLift` were tagged by this task and left the load-bearing set; `cupCoeff` keeps its `api-lemma` verdict (dashboard/definitions/CFT.Cup.cupCoeff.json). Marker added by this task.",
+  "task": "port-cup-l22-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.Functorial::backward.isDefEq.respectTransparency.types=false::cupH_res": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.bilinearQuotient",
+   "CFT.Cup.cupCoeff"
+  ],
+  "note": "The statement itself is typed across Mathlib's `Rep.res H (A ⊗ B)` vs `Rep.res H A ⊗ Rep.res H B` (equal only by unfolding `Rep.res`/the tensor structure, not at `.implicit`), so the proof term crosses that seam; `cupH (res A) (res B)` lands in `groupCohomology (res A ⊗ res B)` while the goal is in `groupCohomology (res (A ⊗ B))`. Tagging `cupH` and `cohomologyQuotEquiv` (this task) removed both from the load-bearing set (seamprobe); `bilinearQuotient` and `cupCoeff` keep their `api-lemma` verdicts. Marker added by this task.",
+  "task": "port-cup-l22-1",
+  "date": "2026-10-01"
+ },
+ "CFT.Cup.Functorial::backward.isDefEq.respectTransparency.types=false::shiftUpTensorRightRes_hφ'": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id",
+   "Representation.tprod",
+   "TensorProduct.map",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj"
+  ],
+  "note": "Declared marker carried over from port-source; removing it breaks the `rw [Category.comp_id, Category.id_comp]` (pattern `𝟙 _ ≫ _` not found: the target is not type-correct at `.implicit` — the `(S.map (Rep.resFunctor H.subtype)).Xᵢ ⊗ Rep.res H.subtype B` objects match the restricted tensored SES `shiftUpTensorRightRes` only by unfolding Mathlib's tensor/restriction structure). seamcheck .lake/port-seams.json: needs_ours = [], only Mathlib definitions unfold; removal re-tested in revision 2 of port-cup-l22-1.",
+  "task": "port-cup-l22-1",
+  "date": "2026-10-02"
+ },
+ "CFT.Cup.Functorial::backward.isDefEq.respectTransparency.types=false::shiftUpTensorRightRes_hφ''": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id",
+   "Representation.tprod",
+   "TensorProduct.map",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj"
+  ],
+  "note": "Mirror of `shiftUpTensorRightRes_hφ'`: declared marker carried over from port-source, load-bearing for the `rw` (removal re-tested in revision 2 of port-cup-l22-1); seamcheck needs_ours = [], only Mathlib definitions unfold.",
+  "task": "port-cup-l22-1",
+  "date": "2026-10-02"
+ },
+ "CFT.Cup.TateGroupIso::backward.isDefEq.respectTransparency.types=false::tateCup_compatiblePair": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.cupCoeff"
+  ],
+  "note": "Declared marker carried over from port-source; removing it breaks the `simp` closing `hA`/`hB` (unsolved goals). The pairing square now goes through `cupCoeff_hom_toLinearMap`, but `cupCoeff` stays load-bearing in the elaborated term; it has an `api-lemma` verdict (dashboard/definitions/CFT.Cup.cupCoeff.json). `relabelTatePairing`/`tateCupOfRelabel` were tagged by this task and left the set.",
+  "task": "port-cup-l22-1",
+  "date": "2026-10-01"
  }
 }

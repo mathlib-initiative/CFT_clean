@@ -62,3 +62,4 @@ notes: |
   Lessons:
   - next time, for a pure assembly module whose inputs already carry `omit [...] in`, expect the same unusedSectionVars
     warning and apply the identical omit up front (TechDebt.md §12, unusedSectionVars row) — the sigdiff accepts it.
+  harvested: port-slab-06-finalize

@@ -77,3 +77,4 @@ notes: |
     `whnf`); `have h := lemma k H` and pass `h` to simp.
   - Next time, run `scripts/port-gate.sh` with nohup and poll: for this module the full gate
     (build + seamcheck) exceeds one 600 s tool call.
+  harvested: port-slab-06-finalize

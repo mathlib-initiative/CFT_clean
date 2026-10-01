@@ -89,3 +89,4 @@ notes: |
       `.types` option is justified by "def-wrapped carrier vs its unfolding", try `@[implicit_reducible]` on the wrapper first.
 
   2026-10-01: complete — `RestrictedDeflationTransition` landed by `port-classformations-l10-1-1` (see its notes).
+  harvested: port-slab-06-finalize

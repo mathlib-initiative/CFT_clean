@@ -13,7 +13,7 @@ tracker, and it is generated.
 
 Last updated: **2026-10-01** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
-§F33, slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
+§F33, slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
 (§P3; its lessons sharpened into Part II §8, §10, §20, §21), slab 2 closed
 (§P2 final numbers; fix-4/-5 lessons in Part II §8, §20), slab 2 re-measured
@@ -492,7 +492,10 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
     running. Killing only the `lean` children lets their parent lake spawn new ones. Kill the
     lake parent (`kill -- -<pgid>` under `setsid`) and loop until nothing remains.
   - **Match by PID or the bracket trick** (`pgrep -f '[l]ake build CFT'`). `pkill -f` with a
-    pattern that appears in your own command line kills your own shell. `pgrep -f '^lake'`
+    pattern that appears in your own command line kills your own shell, and under tend every
+    worker runs as one user and the agent processes carry the prompt text: `pkill -f seamcheck`
+    killed a worker's own session and other worktrees' runs (`port-cup-l17-1`, `-classformations-l10-1-1`).
+    Kill by PID after `readlink /proc/<pid>/cwd` names your worktree. `pgrep -f '^lake'`
     misses full-path binaries. `pgrep -x lake` also matches the owner's editor `lake serve`.
     Count actual `lean` processes, not wrappers.
   - **Destructive commands** take absolute paths and verify their own effect before anything
@@ -1299,7 +1302,15 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   - **A tag does not help keyed matching** (§C11's rule): `rw [Iso.eq_comp_inv]` / `rw [←
     Functor.map_comp]` still miss across `implicit_reducible` wrappers; use the term form
     (`(Iso.eq_comp_inv _).mpr key`), and cite a `NatTrans`'s `.naturality` rather than `ext; rfl`,
-    which unfolds the components (`port-profinitecohomology-l09-1`).
+    which unfolds the components (`port-profinitecohomology-l09-1`). Or raise the matcher, not
+    the proof: `rw (transparency := .implicit) [h]` sees through `implicit_reducible` wrappers and
+    `.implicit` defeqs (`2` vs `1 + 1`, `𝟙_ (Rep k G)` vs `Rep.trivial`) and is seam-free by construction
+    (plain `rw` matches at `.instances`). It replaced `have h' : <restated> := by exact h` / `erw` /
+    `:= rfl` bridges and port-source's `attribute [local reducible] shiftUp` lines, and collapsed a
+    114-line junction ladder to 11 (`port-cup-l11-1`, `-l17-1`, `port-cyclic-l20-1`, slab 6).
+  - **Descend along a surjection with `Rep.liftHomOfSurj`**, never `(Rep.resFunctor e).preimage`
+    under a local `Full` instance: `preimage` is `Exists.choose` (no tag licence, its
+    characterisation lemma is a seam); with `liftHomOfSurj` it is `rfl` (`port-classformations-l10-1-1`).
 
 ## 9. `set_option … in` placement — four parser traps
 
@@ -1432,7 +1443,7 @@ The post-bump cleanup took **791 → 2** warnings. Recipes that generalize:
 | changing a section binder (`[Fintype G]` → `[Finite G]`) | first grep the file for `omit`/`include` lines naming it; they become "did not match any variables" errors |
 | Prop-valued `def` | `theorem`, and drop any `@[reducible]` (meaningless under proof irrelevance) |
 | `unusedFintypeInType` | weaken to `Finite`, in Edison's pattern: drop `[Fintype H]` from the section `variable` line and re-add it per declaration only where the *statement* needs it. Where only the proof does, state `[Finite H]` and use `have := Fintype.ofFinite H` inside. Retire blanket `attribute [local instance] Fintype.ofFinite`. Try plain removal first. The theorems get stronger, and stale `haveI : Finite Y := …` lines go |
-| `unusedDecidableInType` | means the type does not depend on *which* instance, not that none is needed. If removal errors inside the statement, the remaining option is `open Classical in`, which is another warning. Treat "unfixable" as tentative: Edison later cleared both |
+| `unusedDecidableInType` | means the type does not depend on *which* instance, not that none is needed. If removal errors inside the statement, the remaining option is `open Classical in`, which is another warning. Treat "unfixable" as tentative: Edison later cleared both. Where a port-source statement binds `[DecidableEq _]` explicitly (sigdiff forbids dropping it), `set_option linter.unusedDecidableInType false in` works only as the *outermost* wrapper, above any `maxHeartbeats … in`; an `omit … in` above `set_option maxHeartbeats` raises "Unscoped option", so put `omit` directly above the docstring (`port-profinitecohomology-l10-1`) |
 | `auxLemma` (`foo._proof_N` referenced) | prove the obligation inline, typically `(by simp)` for `ComplexShape` prev/next facts. `_proof_N` numbering follows elaboration order, so an unrelated edit renumbers it, and the reference breaks or binds to another proof |
 | `openClassical` | `open Classical in` scoped to the definitions that need it, the `classical` tactic in proofs, explicit decidability assumptions in statements |
 | `linter.flexible` | temporarily write `simp?`, build that module, paste the `Try this: simp only [...]`, then minimise it (§13). The list cannot be produced by reading, which is why agents fail at this class |
@@ -1590,6 +1601,12 @@ trying proof variants; missing it cost several rounds of `simp`/`reassoc_of%` at
   `finCongr` proof a hypothesis, `subst` inside, `exact lemma … (by omega) rfl` at the caller
   (177 → 34, `port-cup-l09-1-1`). Extract a hand-rebuilt snake representative as an existential
   lemma and `obtain` it (−50 lines per δ-Leibniz proof, `port-cup-l09-1`).
+- **Shrinks (slab 6).** A primed "generalised" twin of a section that uses nothing in between: move
+  it up and make the special case a `toPrime` structure literal tagged `implicit_reducible`, so each
+  law is `D.toPrime.law` (−430 lines, ~15 seams); derive an iso twin from the hom one by an `rfl`
+  lemma `(isoX φ).hom = homX φ.hom`. A calc that only pastes squares across object spellings becomes a
+  private lemma over an abstract `{C} [Category C]`, which dropped a `maxHeartbeats 800000`
+  (`port-classformations-l10-1-1`); a generic iso-composite `have key` cured an `hb_timeout` (`port-profinitecohomology-l10-2`).
 
 ---
 
@@ -2159,6 +2176,10 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     found. Any core `set_option … in` does (`maxRecDepth` too): compile without it first; 3 of 3
     such markers re-tested in slab 2 were dead (`port-slab-02-fix-4`, `-fix-5`), 8 of 16 in
     `port-cup-l08-1`, and BUMP-era `.types` markers in five more slab-5 chunks (one build each).
+    Batch it: blank every candidate marker of a module in one scratch copy, map the errors to
+    declarations, confirm the dead set with a second compile (`lake env lean`, no `.olean` touched):
+    27 of 33 dead in one 60 s build (`port-cup-l10-1`), 18 of 46 in ~3 min against ~60 min of
+    seamcheck, which cannot tell a dead marker from an elaboration-needed one (`port-ledger-hygiene-1`).
   - A `captured: false` row (minimisation failed; `needs` is the raw trace) is skipped by the
     gate but judged by the reviewer, so it needs verdicts and, if declared, an annotation. Do not
     annotate the raw trace. If the default re-check hit "maximum recursion depth", re-run the
@@ -2177,13 +2198,23 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     gate: `simp … at h`/`simpa`/`change` on `congr($f (x ⊗ₜ y))` left three rows uncaptured, and an explicit
     `rw [ModuleCat.comp_apply, tensorHom_tmul, …] at h` captured them (`port-cup-l08-1`); a heartbeat `DEFAULT-FAIL`
     split in two (inline `have`s out, `[CompactSpace H]` a binder) captured both parts (`port-profinitecohomology-l09-2`).
+    `fin_cases` leaves a `List`-membership `noConfusion` term that fails at `.implicit` and hides the real set:
+    `match i with | 0 => … | 5 => …` exposed it (`port-cyclic-l21-1`); `by aesop_cat` on a pairing square
+    unfolded two of our wrappers where `by simp` did not (`port-cyclic-l20-1`).
+  - An `hb_timeout` row is **unmeasured**, not clean, even under `GATE PASS` (the JSON counts it, never names it).
+    Render `seamcheck.render_template(<Module>, "")`, keep only that declaration, run it with
+    `SEAMCHECK_ROWS=<file>`: `lake env lean` prints the first failing `.implicit` node in ~3 s, where a
+    `sorry` bisection costs 2 min a step and `--assume` cannot decide a heartbeat row
+    (`port-profinitecohomology-l10-2`, `port-cyclic-l20-1`).
   - The top-level value is not compared with the declared type: after `exact (inferInstance :
     T)`, check `T` against the goal at `.implicit` yourself (`port-profinitecohomology-l02-2`).
   - `ours` means *declared in a `CFT/` module*, not *named `CFT.*`* (`port-slab-02-fix-3-1`):
     our defs under `namespace Rep`/`HomologicalComplex`/`TopRep` and all of `CFT/ForMathlib`
     (`QuotientTopGroup.mk`) need verdicts. A non-convention Mathlib constant
     (`ContinuousMonoidHom.toContinuousMonoidHom`) makes the seam `upstream`, which needs an
-    annotation. Read `needs_ours`, never the name prefix.
+    annotation. Read `needs_ours`, never the name prefix. Write a verdict for every `ours` name in
+    the *before* run's `needs` (script over `fails[].needs`), not only the ones you tagged: six missed
+    cost `port-classformations-l11-1` a review round.
   - `seamcheck --assume X` relaxes only the first `.implicit` check, not the minimiser: it cannot
     say whether a tag clears a row. Tag and re-measure; while a seamcheck reads the worktree's
     `.olean`s, build the tag in a scratch copy under `.lake/` (85 modules rebuilt in 130 s,
@@ -2229,7 +2260,8 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
   [LinearMap.compr₂_apply, …]`, `rw [ModuleCat.comp_apply]`) leave a failing `id (Eq.mpr …)`.
   So does `simp only [foo_eq]` with an `rfl` lemma about our definition (simp uses it as a dsimp
   step and the checker charges `foo`); an explicit `rw [foo_eq a n]` removes the seam
-  (`dualHomChainsXEquiv`, `nestedUncurryAt`, slab 2). Likewise `unfold f` / `simp only [f]` on a
+  (`dualHomChainsXEquiv`, `nestedUncurryAt`, slab 2; re-learned by three slab-6 chunks, with `@[simp]` rfl
+  lemmas `_apply_coe`/`_mk_mk` too: `port-cup-l12-1`, `-l20-1`, `port-cyclic-l21-1`). Likewise `unfold f` / `simp only [f]` on a
   `dite`/`by_cases` definition: `rw [f]` or `rw [f.eq_1]` goes through the equation lemma (6 seams
   on `diagonalφ`; `tateProfiniteMap_of_nonpos`, slab 4); this overrides §17's elaboration-cost
   preference for `unfold`. An `rfl` API lemma does not help a
@@ -2242,7 +2274,10 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
   them: 190–240 s), so batch; slab 3's 49 modules / 12.5 kloc took 7 min at `--jobs 12`, slab 4's
   76 / 26.2 kloc 16.5 min, the tail three reshaped modules (`FiniteLayerResSquare` ≈15 min alone),
   slab 5's 72 / 24.1 kloc 24 min. The leave-one-out minimiser costs ~10 s per unfolded constant, so
-  a 130-constant default set takes ~15 min: slow, not hung (`port-cup-l09-1`).
+  a 130-constant default set takes ~15 min: slow, not hung (`port-cup-l09-1`). Since 2026-10-01 the
+  minimiser gallops (chunked leave-one-out in the old order) and splits modules with > 60 theorems into
+  dynamically claimed slices (`port-tool-seamcheck-speed`, §F35); slab 6's 51 modules / 28.3 kloc: 50 in
+  16 min at `--jobs 8`, then `MixedTargetCocone` alone 30 min at `--timeout 5400` (it hit the default 1500 s).
   The cache is keyed on a module's `depHash` and live source, so a re-run skips unchanged modules and re-measures
   edited ones (3 of 7 modules: 24 s against 468 s cold, `port-profinitecohomology-l08-1`); a worker's own `port-gate.sh`
   reuses `.seamcache` (~60 s after 400 s, `port-classformations-l08-2`), the orchestrator's gate always measures. To see
@@ -2282,6 +2317,14 @@ textual substitution**, then compares signatures.
   linter.unusedVariables false in` does, but is §12's banned suppression (slabs 3–5 shipped nine).
   Before extracting a lemma into an earlier module, `git grep -n '<name>' port-source`: reusing a
   later module's name forced a deletion and an identity map row (`deflCoeffNeg_hom_coe`, slab 5).
+  A row that must insert or rename an *argument* needs a whole-application key: a named argument
+  to a retired alias whose Mathlib binder differs (`tateCohomologyFunctor (k := ℤ)` → `(R := ℤ)`,
+  `port-cyclic-l20-1`), a generalised Foundations def (`shiftDownIter_ihom_iso A 1` → `A QZMod 1`,
+  §C16, `port-cup-l16-1`). Before restating a port-source lemma missing here, `git log -S'<name>'`
+  and read the retiring diff: `π_coboundary_eq_zero` had moved to `groupCohomology.π_cocyclesMk_d`,
+  and the private copy was rejected (`port-cup-l20-1`). `linter.defProp` on a proof-valued `def`
+  cannot be fixed by `theorem` (sigdiff compares the keyword): slab 6 shipped three per-declaration
+  `set_option linter.defProp false in`, listed for Edison with the unused-binder ones.
 - **What the map cannot carry.** Mathlib #41144 upstreamed cft's continuous cohomology and
   *restructured* it: `Action (TopModuleCat k) G` → the structure `TopRep k G`;
   `(continuousCohomology k G n).obj X` → `continuousCohomology n X`; `fixedRepTop A U` →
@@ -2343,7 +2386,8 @@ textual substitution**, then compares signatures.
   Fintype.ofFinite α` (`instanceReducible`, so statements stay defeq-interchangeable). The name
   must be module-specific: two modules each declaring `CFT.Foundations.instFintypeOfFiniteLocal`
   broke the build after a merge (`port-profinitecohomology-l02-5`). First try plain deletion (dead
-  in 2 of 3 files, `port-profinitecohomology-l02-2`), then re-test the file's scoped flags (all five
+  in 2 of 3 files, `port-profinitecohomology-l02-2`; prove it dead by `sigcheck.lean` hashes with and
+  without a named replacement, ~8 s per file, `port-classformations-l11-2`), then re-test the file's scoped flags (all five
   of `FiniteLayerCompact`'s were its artefacts) and delete the now-redundant in-proof `letI :
   Fintype _ := Fintype.ofFinite _` lines (`haveILetI` flags them). The gate rejects every line starting
   `attribute [local instance]`, `… in` included. Rejected:
@@ -4749,6 +4793,20 @@ cleared by measurement, which made "uncaptured = noise" look safe; here the modu
 runs the irreducible compile (Part II §20) on every uncaptured row whose raw trace names an `ours`
 constant before it reports; a declared one also gets its annotation then, not at the finalize.
 
+### F35. A faster minimiser that changed the verdicts (2026-10-01)
+
+`port-tool-seamcheck-speed` first minimised `ours` constants before upstream ones (ddmin on the
+rest) to cut the checker's wall time. On `CFT.ProfiniteCohomology.Deflation` two theorems
+(`deflation_thirdIso_naturality_zero`, `…_profinite_zero`) gained `deflationTateZero` in
+`needs_ours`: the oracle is **not monotone**, because minimisation checks run under a 200 000
+heartbeat cap and a check with every upstream constant allowed timed out where leave-one-out's
+smaller set passed. ddmin also lost on checks, since real load-bearing sets are dense (k/n 0.3–0.5).
+What landed keeps the old search order (galloping leave-one-out over `s0.toList`) and skips only
+rows with no `ours` constant (`--upstream superset`). **Rule:** a change to the checker's search is
+accepted only after `dashboard/tools/seamcheck_equiv.py OLD NEW` shows identical `needs_ours` on heavy
+modules; split work by dynamic claims, not mod k (one heavy theorem bounds a static slice); a speed-up
+that moves one verdict is a regression in rules 2–4, not a trade-off.
+
 ## P. The cft → CFT_clean port (2026-09-29 →)
 
 The port moves `cft`'s 1090 other modules (`port-source` = cft `main` at `79bc17893`, same Lean
@@ -4915,6 +4973,36 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   help keyed matching), §13 (transport shapes), §20 (def markers, upstream annotations, cost),
   §21 (homonyms; the unused-binder count). Sources: the `Lessons:` blocks of the 18 chunks and
   `port-cup-l08-1-1`, `-l08-1-1-1`, `-l09-1-1`.
+
+### P6. Port slab 6 — 51 modules; three `ours` seams behind uncaptured rows of modules already on `main`, fixed by the finalize (2026-10-01)
+
+- **Scope and result.** 13 chunk tasks (levels 10–11) and three children landed all 51 listed modules
+  (28.3 kloc); 16 had reached `main` inside PR #25 unmeasured. Slab-level run (`seamcheck.py --cache none
+  --jobs 8` over the 51, `MixedTargetCocone` re-run alone at `--timeout 5400`, then `port_gate_check.py
+  seams` with `PORT_GATE_BASE=port/cft` and `=99abcf8b2`; `tasks/sources/slab-06-report.md` §1):
+  662 theorems (3 `hb_timeout`), `hidden ours 0; declared ours 5` on both bases; 135 verdicts naming slab-6 tasks (116 `tagged`, 17 `api-lemma`, 2 `restructured`, none
+  `difficult`/`deferred`; ledger-wide `deferred` 0); 2 map rows; 5 reshaped modules print 22 statements; 0 warnings.
+- **What the finalize changed.** 25 uncaptured rows named `ours` constants; the module-wide irreducible
+  probe failed in two modules already on `main`: `TateConnectingCochain` (`homCochainMap` ×2, whose
+  verdict had called those rows "only unminimised partial sets") and `TateNegTwoFirstFactor` (`x.2 g s` on
+  `Rep.EquivariantValueFun`). Fixed with each verdict's API lemma (report §4.2). §F34's rule postdates both
+  chunks; **next time** a chunk that closed before a new rule is re-probed by the next finalize, not trusted.
+  Two transparency markers were dead (a def-level one, an in-proof `rw` one), listed, not deleted.
+- **Cost.** Slab seamcheck: 50 modules in 16 min at `--jobs 8` with the galloping minimiser (§20), then
+  `MixedTargetCocone` alone 30 min after timing out at the default 1500 s (3 `hb_timeout` rows, unmeasured). Probes 6–50 s per module.
+  The finalize took one session.
+- **What the chunks taught.** `rw (transparency := .implicit)` as the seam-free bridge (Part II §8, three
+  chunks); `simp only [rfl lemma]` re-learned by three chunks (§20); batch marker-deadness compiles (§20);
+  measure theorem counts and proof lengths right after copying and split a > 2000-line module into a child
+  before cleaning it (`port-classformations-l10-1`, `port-cup-l10-1`); `pkill -f` cost a session (Part I §4).
+- **Where the lessons went.** §F35 (the checker-speed task); Part I §4 (`pkill` under tend), Part II §8
+  (`rw (transparency := .implicit)`, `Rep.liftHomOfSurj`), §12 (`unusedDecidableInType` placement), §13
+  (slab-6 shrinks), §20 (`fin_cases`/`aesop_cat` shapes, `hb_timeout`, batch deadness, verdicts for the
+  before-run, minimiser cost), §21 (whole-application rows, `git log -S`, `linter.defProp`, `sigcheck` for a
+  dropped instance). Sources: the `Lessons:` blocks of the 13 chunks and `port-classformations-l10-1-1`,
+  `port-cup-l10-1-1`, `-l10-1-1-1`, and of the PR window's later-slab chunks `port-cup-l12-1` … `-l20-1`,
+  `port-cyclic-l20-1`, `-l20-1-1`, `-l21-1`, `port-profinitecup-l16-1`, `port-triviality-l20-1`,
+  `port-classformations-l09-1-1`, `port-ledger-hygiene-1`, `port-tool-seamcheck-speed`.
 
 ---
 

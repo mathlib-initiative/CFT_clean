@@ -77,3 +77,4 @@ notes: |
     lemma: the gate treats rfl-bodied theorems as API (rfl-api) and the consumer's seam disappears.
   - Watch for: seamcheck rows with `captured: false` (DEFAULT-FAIL) are skipped by the gate's rule 2; they are not
     proof of seam-freedom.
+  harvested: port-slab-06-finalize

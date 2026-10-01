@@ -95,3 +95,4 @@ notes: |
   - Watch for `linter.defProp` on inferred-type `def`s of Props: `theorem` needs a written type, which
     changes the sigdiff signature; a declaration-scoped `set_option linter.defProp false in` keeps
     the statement verbatim.
+  harvested: port-slab-06-finalize

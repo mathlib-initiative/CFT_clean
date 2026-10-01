@@ -105,3 +105,4 @@ notes: |
     comp_id]` / plain `rw` by `rw (transparency := .implicit) [...]` on a scratch copy
     (`lake env lean .lake/scratch/X.lean`, ~5 s); here that cleared all three residual FAILs and cut
     `seamcheck.py CFT.Cup.TateAssocShiftUpB` from ~25 min to 7 s wall.
+  harvested: port-slab-06-finalize

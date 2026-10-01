@@ -120,3 +120,4 @@ notes: |
     try `by simp` first: aesop's term unfolded `muHom`/`dCorestrict` (hidden `ours`), simp did not.
   - Next time, run `dashboard/tools/sweep_erw.py run --files <Module>` right after the module is green
     (60 s here); `apply` refuses a dirty tree, so commit first or apply its verdicts by hand.
+  harvested: port-slab-06-finalize

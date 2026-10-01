@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l23-2
 title: "Port 1 ClassFormations module(s), import level 23, slab 10: UNSurjColumnResidualLayerTateH0"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l12-3, port-cup-l22-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,21 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 23).
+  2026-10 session (port-classformations-l23-2): CFT/ClassFormations/UNSurjColumnResidualLayerTateH0.lean
+  ported, green, GATE PASS. Repointed `CFT.Foundations.tateCohomologyFunctor` -> Mathlib root
+  `tateCohomologyFunctor`, `CFT.Foundations.tateCohomology` -> `tateCohomology`, `fixedRep X U` ->
+  `Rep.quotientToInvariants X U` (all existing map rows). The two `attribute [local instance]
+  Fintype.ofFinite` lines became one module-specific `private noncomputable local instance
+  instFintypeOfFiniteUNSurjColumnResidualLayerTateH0` (Mathlib's Tate functor needs `[Fintype]`).
+  `tateH0Class_map`: port-source's `respectTransparency.types false` replaced by a declared
+  `backward.isDefEq.respectTransparency false` marker, annotated `cause: upstream`
+  (needs `tateCohomologyFunctor`, the only constant outside convention.json). No CFT definition
+  in any `needs`, so no verdict files. No erw, no proof > 40 lines.
+  Lessons:
+  - Next time, when `simp only [LinearMap.codRestrict_apply]` "makes no progress" on a goal built from
+    Mathlib's `Rep.invariantsFunctor.map`, read the `rw` error: the target is not type-correct at implicit
+    transparency (the functor's membership proof unfolds `Representation.invariants`), so no simp/rw lemma
+    fires without the marker; the seam is upstream, declare + annotate rather than hunting lemmas.
+  - Watch for: Mathlib has no `(tateCohomologyFunctor n).map f = homologyMap (tateComplex.map f) n` lemma;
+    every consumer of `CFT.Foundations.tateH0ToTateZero_naturality` that speaks about the functor carries an
+    upstream `tateCohomologyFunctor` seam (also noted in `TateNegOneResNaturality.lean`).

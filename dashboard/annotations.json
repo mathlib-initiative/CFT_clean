@@ -7564,5 +7564,12 @@
    "CFT.ProfiniteCohomology.tateLayerRelabelIso"
   ],
   "note": "The two merged invariants maps `A^G → (A^{K∩U})^{K/(K∩U)}` are closed by `congr 1` (definitional: every leg is identity/inclusion on vectors), which unfolds `tateLayerRelabelIso`. `invariantsResSubgroupMap` left the load-bearing set by tagging it `@[implicit_reducible]` (verdict tagged). tateLayerRelabelIso: verdict difficult (dashboard/definitions/); an elementwise API lemma in TateRestrictionLimit would remove it."
+ },
+ "CFT.ClassFormations.UNSurjColumnResidualLayerTateH0::backward.isDefEq.respectTransparency=false::tateH0Class_map": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set is Mathlib-only; the one constant outside dashboard/convention.json is Mathlib's `tateCohomologyFunctor` (seamcheck, task port-classformations-l23-2). `CFT.Foundations.tateH0ToTateZero_naturality` is stated with `HomologicalComplex.homologyMap (tateComplex.map φ) 0`, the goal with `(tateCohomologyFunctor 0).map φ`; Mathlib has no `tateCohomologyFunctor_map` lemma equating them, so the final `exact happ.symm` unfolds the functor. Without the flag the invariants-level `simp only [LinearMap.codRestrict_apply, …]` also makes no progress (the goal built from Mathlib's `Rep.invariantsFunctor` map is not type-correct at implicit transparency: its `codRestrict` membership proof unfolds `Representation.invariants`). Fix upstream: a `@[simp] tateCohomologyFunctor_map` lemma in Mathlib.RepresentationTheory.Homological.TateCohomology.Basic."
  }
 }

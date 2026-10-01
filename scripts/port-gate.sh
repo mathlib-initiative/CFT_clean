@@ -58,7 +58,13 @@ MODS=(); for f in "${CHANGED[@]}"; do m="${f%.lean}"; MODS+=("${m//\//.}"); done
 # (TEND_WORKTREE_ID set) the shared cache may be used: a poisoned record can then mislead only that worker's own
 # run. PORT_GATE_SEAM_CACHE overrides (a directory, `none`, or `auto`).
 SEAM_CACHE="${PORT_GATE_SEAM_CACHE:-}"; if [[ -z "$SEAM_CACHE" ]]; then if [[ -n "${TEND_WORKTREE_ID:-}" ]]; then SEAM_CACHE=auto; else SEAM_CACHE=none; fi; fi
-python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --cache "$SEAM_CACHE" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
+# Upstream minimisation (task port-tool-seamcheck-speed): the gate reads only `needs_ours`, so a FAIL row whose
+# recorded set holds no `ours` constant need not be minimised (`--upstream superset`: same `needs_ours`, same
+# `captured`, by construction; measured identical on the 14-module equivalence sample). Superset runs are never
+# cached, so a run that may use the cache (worker session) keeps the cacheable full minimisation.
+# PORT_GATE_SEAM_UPSTREAM overrides (`min` or `superset`).
+SEAM_UPSTREAM="${PORT_GATE_SEAM_UPSTREAM:-}"; if [[ -z "$SEAM_UPSTREAM" ]]; then if [[ "$SEAM_CACHE" == none ]]; then SEAM_UPSTREAM=superset; else SEAM_UPSTREAM=min; fi; fi
+python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --cache "$SEAM_CACHE" --upstream "$SEAM_UPSTREAM" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
   || { echo "GATE FAIL: seamcheck did not run"; tail -5 .lake/port-seams.log; exit 1; }
 python3 scripts/port_gate_check.py seams .lake/port-seams.json "${CHANGED[@]}" || exit 1
 echo "GATE PASS"

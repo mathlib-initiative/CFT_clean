@@ -516,7 +516,7 @@ def classify_needs(needs: list[str], f: list[str]) -> tuple[list[str], dict | No
 # capped at --jobs.  Each slice pays the import once (20-60 s), so only heavy modules are split.  Every
 # `lake env lean` holds one slot of LEAN_SLOTS (size --jobs), so slices and modules share the budget.
 SLICE_THRESHOLD = 60
-SLICE_SIZE = 30
+SLICE_SIZE = 20
 LEAN_SLOTS = threading.BoundedSemaphore(8)
 MAX_SLICES = 8
 UPSTREAM = "min"   # --upstream: `min` (minimise every FAIL row) or `superset` (skip rows with no `ours` constant recorded)

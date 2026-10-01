@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.shiftDownShortComplexMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `shiftDownShortComplexMap` in CFT/Cup/TateBase.lean, and `CFT.Cup.tateShiftDownδ_naturality` (CFT/Cup/TateAssocSlotA.lean) reproved as `rw [tateShiftDownδ_eq, tateShiftDownδ_eq]; exact (TateCohomology.δ_naturality … (shiftDownShortComplexMap f) n).symm` — the idiom of its dual `tateShiftUpδ_naturality` (verdict CFT.Foundations.shiftUpShortComplexHom).",
+   "outcome": "seam cleared: before, seamcheck reported `tateShiftDownδ_naturality` FAIL (hidden, DEFAULT-FAIL, trace needs_ours [CFT.Cup.shiftDownShortComplexMap, CFT.Cup.shiftDownMap]); after, `scripts/seamprobe.py CFT.Cup.TateAssocSlotA tateShiftDownδ_naturality` prints OK. Whole-tree `lake build` green with the tag.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.TateAssocSlotA (before); python3 scripts/seamprobe.py CFT.Cup.TateAssocSlotA tateShiftDownδ_naturality (after: `SEAMCHECK … OK`); lake build → Build completed successfully (4305 jobs)."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): a `ShortComplex.Hom` record whose fields are the already-defined maps `shiftDownMap f`, `indMap f`, `f` and their two ladder proofs, no data of its own — the exact shape of the already-tagged dual `CFT.Foundations.shiftUpShortComplexHom`. `CFT.Cup.shiftDownMap` (a `kernel.map`) needed no tag once the record's projections `τ₁`/`τ₃` are visible at `.implicit`.",
+ "wrapper": "ShortComplex.Hom record of known maps",
+ "task": "port-cup-l14-1",
+ "date": "2026-10-01"
+}

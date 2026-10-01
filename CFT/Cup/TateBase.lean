@@ -1202,6 +1202,11 @@ associator `(α_ A B C).inv` gives the transport used by
 `isTateCupAssoc_shift_right_down`; exposing it as a `ShortComplex` map lets
 `Foundations.tateδ_naturality` be applied. -/
 -- blueprint.tex cup:tate (Prop. 2.13)(iv); foundations:dim-shift
+-- Transparent wrapper (PORT_STANDARD.md §5): a `ShortComplex.Hom` record of the already-defined
+-- maps `shiftDownMap f`, `indMap f`, `f` (with their two ladder proofs), no data of its own.
+-- Tagged so consumers see `τ₁`/`τ₂`/`τ₃` at `.implicit` transparency, exactly like its dual
+-- `CFT.Foundations.shiftUpShortComplexHom` (task port-cup-l14-1).
+@[implicit_reducible]
 noncomputable def shiftDownShortComplexMap {A B : Rep k G} (f : A ⟶ B) :
     shiftDownShortComplex A ⟶ shiftDownShortComplex B where
   τ₁ := shiftDownMap f

@@ -1,4 +1,35 @@
 {
+ "CFT.ClassFormations.DeflationTermCompact::backward.isDefEq.respectTransparency.types=false::moduleCatHomologyIso_hom_homologyMap_mkQ''": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Submodule.subtype",
+   "Submodule.mkQ"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l13-1). The `moduleCatCyclesIso`/`moduleCatHomologyIso` rewrites go through Mathlib's `ShortComplex.moduleCatLeftHomologyData`; without the `.types` flag the `rw` chain fails to match. Local copy of WholeLayerCompact's private `moduleCatHomologyIso_hom_homologyMap_mkQ'` (port-source layout)."
+ },
+ "CFT.ClassFormations.DeflationTermCompact::backward.isDefEq.respectTransparency.types=false::wholeLayerZero_cochainsIso₀_mem": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "HomologicalComplex.shortComplexFunctor",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.d"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l13-1). The `rw [← HomologicalComplex.d_comp_XIsoOfEq_inv …]` / `comp_d₀₁_eq` steps match the Tate complex's degree-0 differential, built by Mathlib's `CochainComplex.ConnectData.cochainComplex`, only after unfolding its `X`/`d` fields; removing the `.types` flag makes five `rw`s fail (`Did not find an occurrence of the pattern`). Kept from port-source."
+ },
+ "CFT.ClassFormations.DeflationTermCompact::backward.isDefEq.respectTransparency=false::tateCohomologyZeroIso_hom_wholeLayerHomologyEquiv_symm_mk": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "LinearEquiv.toModuleIso",
+   "Submodule.Quotient.mk",
+   "LinearMap.toAddMonoidHom"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l13-1); the CFT definitions it needed (`layerEquiv`, `interLevelCompact`, `wholeLayerZeroLift`) were removed with API lemmas when this lemma was extracted from `exists_continuous_wholeLayerZeroLift` (whose marker moved here; the `.types` companion flag proved not load-bearing). The `hmor` step unfolds `tateCohomologyZeroIso` through `HomologicalComplex.homologyIsoSc'` and `ShortComplex.homologyMapIso`; an `_hom` API lemma for `tateCohomologyZeroIso` would remove it."
+ },
  "CFT.ClassFormations.GeneralDegreeInclusionSquare::backward.isDefEq.respectTransparency.types=false::iInf_tateProfiniteTransition_range_le_inclusion": {
   "cause": "upstream",
   "needs": [

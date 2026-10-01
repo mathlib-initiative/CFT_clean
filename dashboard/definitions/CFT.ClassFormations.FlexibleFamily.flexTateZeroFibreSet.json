@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.flexTateZeroFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_flexTateZeroFibreSet`; `flexTateZeroFibreSet_nonempty`, `_isClosed`, `flexTateZeroFibreMap_mem` rewrite with it",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_DegreeZeroFlexibilityFibreSystem.json CFT.ClassFormations.DegreeZeroFlexibilityFibreSystem -> no failing theorem names the definition"
+  }
+ ],
+ "reason": "Set-builder definition; `mem_flexTateZeroFibreSet` (Iff.rfl) is the membership API.",
+ "task": "port-classformations-l13-1",
+ "date": "2026-10-01"
+}

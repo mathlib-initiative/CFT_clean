@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.flexTateZeroDiag",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`flexTateZeroDiag_ker` restated `hval` as `(F.flexTateZeroDiag x).val U = (0 : _).val U` and rewrites with `flexTateZeroDiag_val_apply, ZeroMemClass.coe_zero, Pi.zero_apply` (plain `rw`, not `simp only … at` on `congrFun (congrArg Subtype.val h)`)",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_DegreeZeroFlexibilityCompareAlg.json CFT.ClassFormations.DegreeZeroFlexibilityCompareAlg -> no failing theorem names the definition"
+  }
+ ],
+ "reason": "Structure-built `AddMonoidHom`; its rfl lemma `flexTateZeroDiag_val_apply` is the API.",
+ "task": "port-classformations-l13-1",
+ "date": "2026-10-01"
+}

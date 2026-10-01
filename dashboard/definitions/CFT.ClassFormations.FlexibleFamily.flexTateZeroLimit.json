@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.flexTateZeroLimit",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_flexTateZeroLimit` to DegreeZeroFlexibilityLimit.lean; `flexTateZeroTargetComp_coherent` is `(F.mem_flexTateZeroLimit.mp z.2) _`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_DegreeZeroFlexibilityFibreSystem.json CFT.ClassFormations.DegreeZeroFlexibilityFibreSystem -> no failing theorem names the definition"
+  }
+ ],
+ "reason": "An instance of `AddInvLim` (like `layerNormLimit`); the membership lemma `mem_flexTateZeroLimit` (Iff.rfl, stated with `.hom` rather than `toAddMonoidHom`) is the API. `rw [flexTateZeroLimit]` fails on `z.2` (equation-lemma rewrite), and `unfold` + `mem_AddInvLim` still left the seam.",
+ "task": "port-classformations-l13-1",
+ "date": "2026-10-01"
+}

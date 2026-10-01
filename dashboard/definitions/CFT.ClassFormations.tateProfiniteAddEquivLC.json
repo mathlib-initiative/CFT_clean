@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateProfiniteAddEquivLC",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/TateProfiniteTopologyLC.lean, with a comment saying why it is a wrapper",
+   "outcome": "works: transparent wrapper (field projection `(tateProfiniteTransportLC C hlc n hn).addEquiv`); after the tag it left every load-bearing set in the module",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams.json CFT.ClassFormations.TateProfiniteTopologyLC: hidden ours 3 -> 0 after the three tags (tateProfiniteπ_continuous_LC, tateProfiniteπ_eq_limitπ_LC, continuous_into_tateProfiniteLC now need only Mathlib constants: Additive/Multiplicative/Equiv.homeomorph/limitCone); lake build CFT.ClassFormations.TateProfiniteTopologyLC green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: field projection `(tateProfiniteTransportLC C hlc n hn).addEquiv`",
+ "task": "port-classformations-l19-2",
+ "date": "2026-10-02"
+}

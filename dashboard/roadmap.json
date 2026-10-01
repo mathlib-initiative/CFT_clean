@@ -331,6 +331,12 @@
    "commit": "0b1320616",
    "date": "2026-10-01",
    "note": "cft → CFT_clean port, slab 3: 49 modules (PR #23, merged 2026-10-01 by Edison): 319 theorems seam-checked, hidden `ours` 0, declared `ours` 1 with verdicts, 96 wrappers tagged; closed in one finalize session with no fix task. The PR also carried two slab-4 chunks that landed between the finalizes, the CI disk-space fix and the dashboard's named 'no level' bucket."
+  },
+  {
+   "label": "Port slab 4 (PR #24)",
+   "commit": "090ab2df5",
+   "date": "2026-10-01",
+   "note": "cft → CFT_clean port, slab 4: 76 modules (PR #24, merged 2026-10-01): 659 theorems seam-checked, hidden `ours` 0, declared `ours` 0, 108 wrappers tagged, 17 uncaptured rows all measured; PR-level check of its 47 Lean files: hidden 0, declared 0. TechDebt: §P4 addendum + 7 re-harvested lessons."
   }
  ]
 }

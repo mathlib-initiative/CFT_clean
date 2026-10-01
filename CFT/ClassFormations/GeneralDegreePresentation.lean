@@ -134,6 +134,7 @@ identified with its group-homology carrier `Hₙ(G/U, A^U)` via the modified-hom
 identification `tateNegIsoHomology`.  This is the shared presentation object the
 transition- and inclusion-naturality squares transport through. -/
 -- blueprint.tex cf:flexibility (general-degree presentation identification, i ≤ -2)
+@[implicit_reducible]
 noncomputable def tateNegLayerPresentation (U : OpenNormalSubgroup G) (i : ℤ) (n : ℕ)
     (hmn : i = -((n : ℤ) + 1)) [NeZero n] :
     (tateCohomologyFunctor i).obj (Rep.quotientToInvariants A U.toSubgroup) ≅
@@ -202,12 +203,17 @@ noncomputable def layerNormTransitionHomology {V U : OpenNormalSubgroup G}
       groupHomology (Rep.quotientToInvariants A U.toSubgroup) n :=
   CFT.ProfiniteCohomology.deflationHomology (Rep.quotientToInvariants A V.toSubgroup)
       (quotOfQuot V.toSubgroup U.toSubgroup) n
-    ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU).symm.symm.toMonoidHom
-        (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU).symm
-            (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup))
-          ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU).symm.symm.toMonoidHom).map
+    ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        hVU).symm.symm.toMonoidHom
+        (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+            hVU).symm
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+                (quotOfQuot V.toSubgroup U.toSubgroup))
+          ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+              hVU).symm.symm.toMonoidHom).map
               (infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom) n
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The general-degree (`i ≤ -2`) TRANSITION naturality square**
 (`\label{cf:flexibility}`, blueprint.tex ~7360–7378).  Under the presentation
 identification `tateNegLayerPresentation` (defeq `tateNegIsoHomology`), the
@@ -248,10 +254,14 @@ theorem tateNegLayerPresentation_transition_conj {V U : OpenNormalSubgroup G}
         ≫ (tateNegIsoHomology (Rep.quotientToInvariants A U.toSubgroup) i n hmn).hom
       = (tateNegIsoHomology (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
               (quotOfQuot V.toSubgroup U.toSubgroup)) i n hmn).hom
-        ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU).symm.symm.toMonoidHom
-            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU).symm
-                (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup) (quotOfQuot V.toSubgroup U.toSubgroup))
-              ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+        ≫ groupHomology.map (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+            hVU).symm.symm.toMonoidHom
+            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup
+                hVU).symm
+                (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
+                    (quotOfQuot V.toSubgroup U.toSubgroup))
+              ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup
+                  U.toSubgroup
                     hVU).symm.symm.toMonoidHom).map
                   (infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom) n :=
     CFT.Foundations.tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology
@@ -263,8 +273,9 @@ theorem tateNegLayerPresentation_transition_conj {V U : OpenNormalSubgroup G}
     CFT.ProfiniteCohomology.deflationTateNeg_eq, layerNormTransitionHomology,
     Category.assoc, Category.assoc, Category.assoc]
   rw [hd]
-  simp only [Iso.inv_hom_id_assoc, Category.assoc]
+  simp only [Iso.inv_hom_id_assoc]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Transition-image transport** (`\label{cf:flexibility}`, general-degree,
 `i ≤ -2`): the intended consequence of the transition square.  Under the
 presentation iso, the range of the categorical transition

@@ -120,7 +120,9 @@ modified-deflation transitions well defined (mirrors `normImage_mono`). -/
 theorem normSubImage_mono {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     F.normSubImage V ≤ F.normSubImage U := by
   rintro x hx
-  simp only [normSubImage, Submodule.mem_map, Submodule.subtype_apply] at hx ⊢
+  rw [normSubImage] at hx
+  rw [normSubImage]
+  simp only [Submodule.mem_map, Submodule.subtype_apply] at hx ⊢
   obtain ⟨y, ⟨a, ha, rfl⟩, rfl⟩ := hx
   -- `N_{G/V}(a) = N_{G/U}(N_{U/V}(a))` with `N_{U/V}(a) ∈ A(U)` by `transition_le`.
   refine ⟨layerNorm A U (layerNormTransition (A := A) h a),
@@ -221,7 +223,8 @@ norm `N_{G/U} = layerNorm A U` (`norm_subrepresentation_coe`). -/
 theorem residualRep_norm_coe (U : OpenNormalSubgroup G) (y : (F.residualRep U).V) :
     ((Representation.norm (F.residualRep U).ρ y).1 : Rep.quotientToInvariants A U.toSubgroup)
       = layerNorm A U y.1 :=
-  norm_subrepresentation_coe (Rep.quotientToInvariants A U.toSubgroup) (F.sub U) (F.sub_le_comap U) y
+  norm_subrepresentation_coe (Rep.quotientToInvariants A U.toSubgroup) (F.sub U)
+    (F.sub_le_comap U) y
 
 /-- **Underlying value of `tateNormToInvariants` on `A(U)`.** -/
 theorem residualTateNormToInvariants_coe (U : OpenNormalSubgroup G) (y : (F.residualRep U).V) :
@@ -229,9 +232,6 @@ theorem residualTateNormToInvariants_coe (U : OpenNormalSubgroup G) (y : (F.resi
       = Representation.norm (F.residualRep U).ρ y :=
   rfl
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Well-definedness of the degree-`0` modified deflation.**  `N_{U/V}` carries
 the norm submodule `N_{G/V}(A(V))` into `N_{G/U}(A(U))`: on a norm generator
 `z = N_{G/V}(w)` (which is `G`-invariant), `N_{U/V}(z) = [U:V]·z`, and
@@ -250,7 +250,8 @@ theorem residualNormSubmodule_le_comap {V U : OpenNormalSubgroup G} (h : V ≤ U
   set c : ℕ := Fintype.card (U.toSubgroup ⧸ V.toSubgroup.subgroupOf U.toSubgroup) with hc
   set m : { x // x ∈ F.sub U } := F.residualNormTransitionMap h w with hm
   refine ⟨c • m, ?_⟩
-  have hz_inv : ((layerNorm A V (w.1 : Rep.quotientToInvariants A V.toSubgroup) : Rep.quotientToInvariants A V.toSubgroup) : A)
+  have hz_inv : ((layerNorm A V (w.1 : Rep.quotientToInvariants A V.toSubgroup) :
+      Rep.quotientToInvariants A V.toSubgroup) : A)
       ∈ Representation.invariants A.ρ := by
     rw [Representation.mem_invariants]
     intro g
@@ -282,7 +283,8 @@ is the flexibility-diagram transition coefficient, NOT itself the blueprint
 degree-`0` modified deflation deflation(ii) (which is the bare IDENTITY on `A^G`);
 as a deflation the composite is off by `|Q|`.  Kept only as the flexibility-diagram
 transition. -/
--- blueprint.tex cf:tate-les-lc (degree-`0` residual transition coefficient N_{U/V}; NOT deflation(ii))
+-- blueprint.tex cf:tate-les-lc (degree-`0` residual transition coefficient N_{U/V}; NOT
+-- deflation(ii))
 noncomputable def tateZeroSubTransition {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     ModuleCat.of k (F.layerTateZeroSub V) ⟶ ModuleCat.of k (F.layerTateZeroSub U) :=
   ModuleCat.ofHom <| Submodule.mapQ _ _ (F.residualInvariantsTransition h)

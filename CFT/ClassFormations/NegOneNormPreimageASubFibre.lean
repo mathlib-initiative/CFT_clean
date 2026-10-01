@@ -102,6 +102,7 @@ noncomputable def invariantsToLayer (A' : Rep k G) (W : OpenNormalSubgroup G)
     intro g
     exact (mem_invariants A'.ρ (c₀ : A'.V)).mp c₀.2 (g : G)⟩
 
+omit [IsTopologicalGroup G] [CompactSpace G] in
 @[simp]
 theorem invariantsToLayer_coe (W : OpenNormalSubgroup G) (c₀ : invariants A'.ρ) :
     ((invariantsToLayer A' W c₀ : Rep.quotientToInvariants A' W.toSubgroup) : A'.V) = (c₀ : A'.V) :=
@@ -129,9 +130,11 @@ by the norm target `c₀ ∈ C^G`: the subspace
 `flexFactorTopology` subspace topology, bundled as a `TopCat`.  (Single-coordinate
 analogue of `productFibreObj`.) -/
 -- blueprint.tex cf:universal-norms-lc (single-target fibre object)
+@[implicit_reducible]
 noncomputable def preimFibreObj (hlc : IsLevelCompact A') (V : OpenNormalSubgroup G)
     (c₀ : invariants A'.ρ) (Wj : {W : OpenNormalSubgroup G // W ≤ V}) : TopCat.{u} :=
-  letI : TopologicalSpace (Rep.quotientToInvariants A' Wj.1.toSubgroup) := flexFactorTopology hlc Wj.1
+  letI : TopologicalSpace (Rep.quotientToInvariants A' Wj.1.toSubgroup) :=
+      flexFactorTopology hlc Wj.1
   TopCat.of ↥(preimFibreSet A' Wj.1 c₀)
 
 /-- **The fibre is closed** in the compact layer `A'^W`: it is the preimage of the
@@ -143,8 +146,8 @@ theorem preimFibreSet_isClosed (hlc : IsLevelCompact A') (c₀ : invariants A'.�
     (W : OpenNormalSubgroup G) :
     @IsClosed _ (flexFactorTopology hlc W) (preimFibreSet A' W c₀) := by
   rw [preimFibreSet]
-  letI tW : TopologicalSpace (Rep.quotientToInvariants A' W.toSubgroup) := flexFactorTopology hlc W
-  haveI : T2Space (Rep.quotientToInvariants A' W.toSubgroup) := hlc.t2Space W.toOpenSubgroup
+  let tW : TopologicalSpace (Rep.quotientToInvariants A' W.toSubgroup) := flexFactorTopology hlc W
+  have : T2Space (Rep.quotientToInvariants A' W.toSubgroup) := hlc.t2Space W.toOpenSubgroup
   have hcont : @Continuous _ _ tW tW (fun w => layerNorm A' W w) :=
     layerNorm_continuous hlc W
   exact isClosed_singleton.preimage hcont
@@ -163,11 +166,14 @@ theorem preimFibreMap_mem (c₀ : invariants A'.ρ) {W₁ W₂ : OpenNormalSubgr
   rw [layerNorm_comp_normTransition h y, hy, invariantsToLayer_coe, invariantsToLayer_coe]
 
 -- blueprint.tex cf:universal-norms-lc (single-target fibre transition)
+@[implicit_reducible]
 noncomputable def preimFibreHom (hlc : IsLevelCompact A') (V : OpenNormalSubgroup G)
     (c₀ : invariants A'.ρ) {W₁ W₂ : {W : OpenNormalSubgroup G // W ≤ V}} (h : W₁ ≤ W₂) :
     preimFibreObj hlc V c₀ W₁ ⟶ preimFibreObj hlc V c₀ W₂ :=
-  letI tW₁ : TopologicalSpace (Rep.quotientToInvariants A' W₁.1.toSubgroup) := flexFactorTopology hlc W₁.1
-  letI tW₂ : TopologicalSpace (Rep.quotientToInvariants A' W₂.1.toSubgroup) := flexFactorTopology hlc W₂.1
+  letI : TopologicalSpace (Rep.quotientToInvariants A' W₁.1.toSubgroup) :=
+      flexFactorTopology hlc W₁.1
+  letI : TopologicalSpace (Rep.quotientToInvariants A' W₂.1.toSubgroup) :=
+      flexFactorTopology hlc W₂.1
   TopCat.ofHom
     { toFun := fun y =>
         ⟨layerNormTransition (A := A') (Subtype.coe_le_coe.mpr h) y.1,
@@ -179,6 +185,7 @@ noncomputable def preimFibreHom (hlc : IsLevelCompact A') (V : OpenNormalSubgrou
 /-- **The single-target fibre inverse-system functor** over the cofiltered index
 `{W ≤ V}`. -/
 -- blueprint.tex cf:universal-norms-lc (single-target fibre inverse system)
+@[implicit_reducible]
 noncomputable def preimFibreFunctor (hlc : IsLevelCompact A') (V : OpenNormalSubgroup G)
     (c₀ : invariants A'.ρ) :
     {W : OpenNormalSubgroup G // W ≤ V} ⥤ TopCat.{u} where
@@ -202,8 +209,9 @@ noncomputable def preimFibreFunctor (hlc : IsLevelCompact A') (V : OpenNormalSub
 theorem preimFibreObj_compactSpace (hlc : IsLevelCompact A') (V : OpenNormalSubgroup G)
     (c₀ : invariants A'.ρ) (Wj : {W : OpenNormalSubgroup G // W ≤ V}) :
     CompactSpace ((preimFibreFunctor hlc V c₀).obj Wj) := by
-  letI tW : TopologicalSpace (Rep.quotientToInvariants A' Wj.1.toSubgroup) := flexFactorTopology hlc Wj.1
-  haveI : @CompactSpace _ tW := hlc.compactSpace Wj.1.toOpenSubgroup
+  let tW : TopologicalSpace (Rep.quotientToInvariants A' Wj.1.toSubgroup) :=
+      flexFactorTopology hlc Wj.1
+  have : @CompactSpace _ tW := hlc.compactSpace Wj.1.toOpenSubgroup
   have hcompact : @IsCompact _ tW (preimFibreSet A' Wj.1 c₀) :=
     (preimFibreSet_isClosed hlc c₀ Wj.1).isCompact
   exact isCompact_iff_compactSpace.mp hcompact
@@ -214,8 +222,9 @@ theorem preimFibreObj_compactSpace (hlc : IsLevelCompact A') (V : OpenNormalSubg
 theorem preimFibreObj_t2Space (hlc : IsLevelCompact A') (V : OpenNormalSubgroup G)
     (c₀ : invariants A'.ρ) (Wj : {W : OpenNormalSubgroup G // W ≤ V}) :
     T2Space ((preimFibreFunctor hlc V c₀).obj Wj) := by
-  letI tW : TopologicalSpace (Rep.quotientToInvariants A' Wj.1.toSubgroup) := flexFactorTopology hlc Wj.1
-  haveI : @T2Space _ tW := hlc.t2Space Wj.1.toOpenSubgroup
+  let tW : TopologicalSpace (Rep.quotientToInvariants A' Wj.1.toSubgroup) :=
+      flexFactorTopology hlc Wj.1
+  have : @T2Space _ tW := hlc.t2Space Wj.1.toOpenSubgroup
   exact inferInstanceAs (T2Space ↥(preimFibreSet A' Wj.1 c₀))
 
 /-! ## The Kőnig coherent section and the norm read-off -/
@@ -237,7 +246,7 @@ theorem preimFibre_coherent_section (hlc : IsLevelCompact A') (V : OpenNormalSub
         ∀ {W₁ W₂ : {W : OpenNormalSubgroup G // W ≤ V}}
           (h : (W₁ : OpenNormalSubgroup G) ≤ W₂),
           layerNormTransition (A := A') h (s W₁) = s W₂ := by
-  haveI : IsCofiltered {W : OpenNormalSubgroup G // W ≤ V} :=
+  have : IsCofiltered {W : OpenNormalSubgroup G // W ≤ V} :=
     inferInstanceAs (IsCofiltered ↥(Set.Iic V))
   set FF := preimFibreFunctor hlc V c₀ ⋙ forget TopCat with hFF
   have hsec : FF.sections.Nonempty :=

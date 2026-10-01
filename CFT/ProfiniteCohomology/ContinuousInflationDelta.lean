@@ -71,6 +71,16 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 variable (A : Rep k G) (U : OpenNormalSubgroup G)
 
+omit [DiscreteTopology k] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
+/-- On underlying vectors, `(relInvariantsFunctor k S).map f` is `f`: the API at the intended
+unfolding point of `ContRepresentation.relInvariantsIntertwining'` (consumers read the map on
+`N`-invariants without unfolding it). -/
+theorem relInvariantsFunctor_map_hom_apply_val {S : Subgroup G} [S.Normal] {X Y : TopRep.{u} k G}
+    (f : X ⟶ Y) (x : (relInvariantsFunctor k S).obj X) :
+    (((relInvariantsFunctor k S).map f).hom x).val = f.hom x.val :=
+  rfl
+
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Naturality of the continuous coefficient inclusion `coeffInf`.** For a
 `G`-morphism `ψ : X ⟶ Y`, the coefficient inclusion `X^U ↪ X`
@@ -154,7 +164,8 @@ lemma contInfForgottenCochainMap_naturality {X Y : Rep k G} (ψ : X ⟶ Y) :
       (relInvariantsDiscreteModelIso X (U : Subgroup G)).inv ≫
         (relInvariantsFunctor k (U : Subgroup G)).map (discreteModelFunctor.map ψ) := by
     ext x
-    rfl
+    exact (relInvariantsFunctor_map_hom_apply_val (discreteModelFunctor.map ψ)
+      ((relInvariantsDiscreteModelIso X (U : Subgroup G)).inv.hom x)).symm
   have h2 := ((Functor.map_comp _ _ _).symm.trans
     (congrArg (homogeneousCochainsFunctor k (G ⧸ (U : Subgroup G))).map hiso)).trans
       (Functor.map_comp _ _ _)

@@ -121,6 +121,7 @@ noncomputable def unTateMiddlej (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) (hn 
       (fun U => (tateCohomologyFunctor n).map (unNormImageRepHom A A'' j U))
       (fun h => unNormImageRepHom_comm_transition A A'' j h n hn))
 
+omit [TotallyDisconnectedSpace G] in
 /-- The leg of `α` at `V` is the residual layer coefficient map (`rfl`). -/
 theorem unTateMiddleι_app (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
@@ -131,6 +132,7 @@ theorem unTateMiddleι_app (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
       = unSurjColumnResidualCoeff A' A A'' i j hij hexact hmono V.obj n :=
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- The leg of `β` at `V` is the source layer coefficient map (`rfl`). -/
 theorem unTateMiddlej_app (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) (hn : n ≤ -1)
     (V : (unNormImageSurjProperty A A'' j).FullSubcategory) :
@@ -143,6 +145,7 @@ theorem unTateMiddlej_app (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) (hn : n �
 -- BUMP: A.1 — the `(unSurjColumn A A'' j U).X₂ ≡ unLayerRep A U` carrier seam breaks
 -- `rw [← map_comp]` and the `calc` `Trans` instances in the next two proofs (translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Layer-level composite is zero.**  For a single layer `U`, the residual
 coefficient map followed by the norm map is zero:
 `unSurjColumnResidualCoeff = (iso).inv ≫ Θ(f)` and the second map is `Θ(g)`, so the
@@ -174,6 +177,7 @@ theorem unTateMiddle_leg_zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A''
     _ = 0 := by rw [hΘ, comp_zero]
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Layer-level middle exactness.**  For a single layer `U` where the faithful
 norm-image map is surjective (`UNNormImageSurjAt`), the residual SES
 `unSurjColumn A A'' j U` is short exact (`unSurjColumn_shortExact`), so the
@@ -217,6 +221,7 @@ theorem unTateMiddle_leg_exact (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'
 
 /-! ## `α ≫ β = 0` -/
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The composite `α ≫ β` is zero.**  Layerwise this is `unTateMiddle_leg_zero`. -/
 -- blueprint.tex cf:tate-les-lc (i) (α ≫ β = 0)
 theorem unTateMiddle_comp_zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
@@ -230,6 +235,7 @@ theorem unTateMiddle_comp_zero (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'
 
 /-! ## Per-object middle exactness -/
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Per-object middle exactness.**  For every object `V` of the cofinal
 `UNNormImageSurjAt` subcategory, the short complex
 `Θⁿ(G/V, A'(V)) →ⁱ Θⁿ(G/V, \UN_V(A)) →ʲ Θⁿ(G/V, \UN_V(A''))` is exact.
@@ -284,6 +290,7 @@ section Finiteness
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Finiteness of a flexibility layer** (`cf:tate-les-lc`(i), finiteness input).
 For `k = ℤ` with `Module.Finite ℤ A` and any `UNFlexibleFamily A`, each layer
 object `(F.flexibilityDiagram i hi).obj U = Θⁱ(G/U, A(U))` is a finite module:
@@ -327,13 +334,15 @@ theorem finite_unFlexibilityDiagram_obj {A : Rep ℤ G} [Module.Finite ℤ A]
     have key : @Module.Finite ℤ (↑(F.residualRep U)) _ _ (AddCommGroup.toIntModule _) := by
       let : Module ℤ (↑(F.residualRep U)) := AddCommGroup.toIntModule _
       let : Module ℤ (↑A) := AddCommGroup.toIntModule _
-      have : Module.Finite ℤ (↑A) := by convert hfin0 using 2 <;> exact Subsingleton.elim _ _
+      have : Module.Finite ℤ (↑A) := by
+        convert hfin0 using 2; exact Subsingleton.elim _ _
       have : IsNoetherian ℤ (↑A) := isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A
       exact Module.Finite.of_injective ιsub.toIntLinearMap hinj
-    convert key using 2 <;> exact Subsingleton.elim _ _
+    convert key using 2; exact Subsingleton.elim _ _
   -- `Θⁱ(G/U, A(U))` is finite by the finite case of `foundations:annihilation`.
   exact CFT.Foundations.finite_tateCohomology (F.residualRep U) i
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Finiteness of the middle-node leading layers** `F₁.obj V = Θⁿ(G/V, A'(V))`
 (`cf:tate-les-lc`(i)).  Specialisation of `finite_unFlexibilityDiagram_obj` to the
 leading term `unTateMiddleF₁` of the middle-node input assembly, at `k = ℤ` with

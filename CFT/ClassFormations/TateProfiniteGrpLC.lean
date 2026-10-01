@@ -98,6 +98,7 @@ noncomputable def tateProfiniteGrpTransitionLC (C : Rep k G) (hlc : IsLevelCompa
       continuous_toFun := by
         exact tateProfiniteTransition_continuous C V U hVU hlc n hn }
 
+omit [TotallyDisconnectedSpace G] in
 theorem tateProfiniteGrpTransitionLC_apply (C : Rep k G) (hlc : IsLevelCompact C)
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (n : ℤ) (hn : n ≤ 0)
@@ -157,6 +158,7 @@ noncomputable def tateProfiniteProfiniteGrpLC (C : Rep k G) (hlc : IsLevelCompac
     (n : ℤ) (hn : n ≤ 0) : ProfiniteGrp.{u} :=
   limit (tateProfiniteDiagramLC C hlc n hn)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Faithfulness of the level-compact profinite structure** (`cf:universal-norms-lc`,
 blueprint.tex 7268–7302): the underlying additive group of the profinite group
 `tateProfiniteProfiniteGrpLC C hlc n hn` is (additively) `Ĥⁿ(G, C) = tateProfinite C n`.

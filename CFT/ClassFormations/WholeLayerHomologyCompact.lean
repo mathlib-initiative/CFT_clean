@@ -9,8 +9,6 @@ import CFT.ClassFormations.WholeLayerCompact
 import CFT.ClassFormations.DeflationChainsTerm
 import CFT.ClassFormations.TateTransitionContinuity
 
-attribute [local instance] Fintype.ofFinite
-
 /-!
 # Whole-layer compact topology on the Tate layers `Θⁱ(G/U, A^U)`
 
@@ -37,8 +35,8 @@ is strengthened.
 ## Main definitions
 
 * `wholeLayerCoeffTopology hlc U` — the level-compact topology
-  `hlc.topology U.toOpenSubgroup` on the whole layer `A^U = Rep.quotientToInvariants A
-      U.toSubgroup`.
+  `hlc.topology U.toOpenSubgroup` on the whole layer
+  `A^U = Rep.quotientToInvariants A U.toSubgroup`.
 * `wholeLayerTermTopology hlc U j` — the product/`Finsupp` topology on the
   degree-`j` term of `tateComplex (Rep.quotientToInvariants A U.toSubgroup)`.
 
@@ -50,6 +48,12 @@ open CategoryTheory CFT.ProfiniteCohomology Representation
 namespace CFT.ClassFormations
 
 universe u
+
+/-- `Fintype` from `Finite`, local to this module: the presentation isos, finite sums and norm
+maps need an enumeration of the finite (quotient) groups the statements carry as `[Finite _]`. -/
+private noncomputable local instance instFintypeOfFiniteWholeLayerHomologyCompact (α : Type*)
+    [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G]
@@ -277,12 +281,12 @@ theorem wholeLayerTermTopology_isTopologicalAddGroup (j : ℤ) :
   let : IsTopologicalAddGroup (wholeLayerCoeffMod U) :=
     wholeLayerCoeffTopology_isTopologicalAddGroup hlc U
   match j with
-  | (m : ℕ) => exact Pi.topologicalAddGroup
+  | (m : ℕ) => exact Pi.isTopologicalAddGroup
   | .negSucc m =>
       let : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X
           (Int.negSucc m)) :=
         wholeLayerTermTopology hlc U (Int.negSucc m)
-      exact Topology.IsInducing.topologicalAddGroup
+      exact Topology.IsInducing.isTopologicalAddGroup
         (Finsupp.addEquivFunOnFinite :
           ((Fin m → (G ⧸ U.toSubgroup)) →₀ wholeLayerCoeffMod U) ≃+
             ((Fin m → (G ⧸ U.toSubgroup)) → wholeLayerCoeffMod U)) ⟨rfl⟩
@@ -294,6 +298,7 @@ section DifferentialContinuity
 variable {A : Rep k G} (hlc : IsLevelCompact A)
   (U : OpenNormalSubgroup G) [Finite (G ⧸ U.toSubgroup)]
 
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **Continuity of the whole-layer `G/U`-action on the coefficient module** `A^U`
 (whole-layer analogue of `flexCoeffTopology_continuous_rho`). For each
 `h : G ⧸ U`, the action `(Rep.quotientToInvariants A U.toSubgroup).ρ h` is continuous for
@@ -309,6 +314,7 @@ theorem wholeLayerCoeffTopology_continuous_rho (h : G ⧸ U.toSubgroup) :
       ⇑((Rep.quotientToInvariants A U.toSubgroup).ρ h) :=
   continuous_layerAction hlc U h
 
+omit [IsTopologicalGroup G] [CompactSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- Bridge: the module `(-1 : k) ^ n`-scaling agrees with the additive-group
 `(-1 : ℤ) ^ n`-`zsmul`, so continuity can be taken from `continuous_zsmul`. -/
 private theorem wholeLayer_neg_one_pow_smul_eq_zsmul (n : ℕ)
@@ -330,7 +336,7 @@ theorem wholeLayerTermTopology_continuous_cochain_d (n : ℕ) :
   let : IsTopologicalAddGroup ((↥(Rep.quotientToInvariants A U.toSubgroup))) :=
     wholeLayerCoeffTopology_isTopologicalAddGroup hlc U
   rw [tateComplex_d_ofNat, groupCohomology.inhomogeneousCochains.d_def]
-  show @Continuous ((Fin n → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)))
+  change @Continuous ((Fin n → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)))
       ((Fin (n + 1) → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)))
       Pi.topologicalSpace Pi.topologicalSpace
       ⇑(inhomogeneousCochains.d (Rep.quotientToInvariants A U.toSubgroup) n).hom
@@ -399,7 +405,6 @@ theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
     exact (continuous_apply g).comp he
   rw [hCodEq]
   refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-  simp only [Function.comp_apply]
   have hcoord : (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀
       (↥(Rep.quotientToInvariants A U.toSubgroup)) =>
         (eC ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom
@@ -408,7 +413,7 @@ theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
           ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom
             (Finsupp.single g (x g))) t := by
     funext x
-    show ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom x)
+    change ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom x)
         t = _
     conv_lhs => rw [(Finsupp.univ_sum_single x).symm]
     rw [map_sum, Finsupp.finsetSum_apply]
@@ -420,19 +425,18 @@ theorem wholeLayerTermTopology_continuous_chain_d (m : ℕ) :
   simp only [Finsupp.add_apply, Finsupp.single_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply]
   refine Continuous.add ?_ ?_
   · by_cases h : (fun i => g i.succ) = t
-    · simp only [if_pos h]
+    · simp only [ite_eq_left h]
       exact (wholeLayerCoeffTopology_continuous_rho hlc U (g 0)⁻¹).comp (hDomEval g)
-    · simp only [if_neg h]; exact continuous_const
+    · simp only [ite_eq_right h]; exact continuous_const
   · refine continuous_finsetSum Finset.univ (fun j _ => ?_)
     by_cases h : Fin.contractNth j (· * ·) g = t
-    · simp only [if_pos h]
+    · simp only [ite_eq_left h]
       have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp (hDomEval g)
       refine hz.congr
         (fun (x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀
             (↥(Rep.quotientToInvariants A U.toSubgroup))) => ?_)
-      simp only [Function.comp_apply]
       exact (wholeLayer_neg_one_pow_smul_eq_zsmul U _ (x g)).symm
-    · simp only [if_neg h, smul_zero]; exact continuous_const
+    · simp only [ite_eq_right h, smul_zero]; exact continuous_const
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Continuity of the norm-seam whole-layer Tate differential** `d (-1) 0`,
@@ -450,7 +454,7 @@ theorem wholeLayerTermTopology_continuous_tateNorm :
     have hval : ⇑((Rep.quotientToInvariants A U.toSubgroup).ρ.norm)
         = fun x => ∑ h : G ⧸ U.toSubgroup, (Rep.quotientToInvariants A U.toSubgroup).ρ h x := by
       funext x
-      show (∑ g : G ⧸ U.toSubgroup, (Rep.quotientToInvariants A U.toSubgroup).ρ g) x = _
+      change (∑ g : G ⧸ U.toSubgroup, (Rep.quotientToInvariants A U.toSubgroup).ρ g) x = _
       rw [LinearMap.sum_apply]
     rw [hval]
     exact continuous_finsetSum Finset.univ
@@ -459,7 +463,7 @@ theorem wholeLayerTermTopology_continuous_tateNorm :
       (↥(Rep.quotientToInvariants A U.toSubgroup))) :=
     wholeLayerTermTopology hlc U (-1)
   rw [tateComplex_d_neg_one]
-  show Continuous ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom)
+  change Continuous ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom)
   set e := (Finsupp.addEquivFunOnFinite :
       ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ (↥(Rep.quotientToInvariants A U.toSubgroup))) ≃+
         ((Fin 0 → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)))) with he
@@ -481,7 +485,7 @@ theorem wholeLayerTermTopology_continuous_tateNorm :
     intro _
     exact hnorm.comp (continuous_apply default)
   refine (hψ.comp continuous_induced_dom).congr (fun f => ?_)
-  show (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)) =>
+  change (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → (↥(Rep.quotientToInvariants A U.toSubgroup)) =>
       fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) => (Rep.quotientToInvariants A U.toSubgroup).ρ.norm
           (F' default)) (⇑e f)
     = ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom) f
@@ -588,14 +592,14 @@ theorem wholeLayerCyclesTopology_t2Space :
 
 /-- **`Zⁱ` is a topological additive group** for `wholeLayerCyclesTopology`: a
 submodule of the topological additive group term `X₂`
-(`wholeLayerTermTopology_isTopologicalAddGroup`, `Submodule.topologicalAddGroup`).
+(`wholeLayerTermTopology_isTopologicalAddGroup`, `Submodule.isTopologicalAddGroup`).
 Mirrors `flexTermTopology_cycles_isTopologicalAddGroup`. -/
 -- blueprint.tex cf:level-compact (cocycles Zⁱ topological add group)
 theorem wholeLayerCyclesTopology_isTopologicalAddGroup :
     @IsTopologicalAddGroup _ (wholeLayerCyclesTopology hlc U i) _ := by
   let tX₂ : TopologicalSpace ((wholeLayerSc (A := A) U i).X₂) := wholeLayerTermTopology hlc U i
   have : @IsTopologicalAddGroup _ tX₂ _ := wholeLayerTermTopology_isTopologicalAddGroup hlc U i
-  exact Submodule.topologicalAddGroup (wholeLayerCycles (A := A) U i)
+  exact Submodule.isTopologicalAddGroup (wholeLayerCycles (A := A) U i)
 
 /-- **Continuity of the boundary corestriction `moduleCatToCycles`**. The
 `Bⁱ`-generator `sc.moduleCatToCycles` from the degree-`(i-1)` term `X₁` into the
@@ -673,7 +677,7 @@ theorem wholeLayerQuotTopology_isTopologicalAddGroup :
   let tCyc : TopologicalSpace ↥(wholeLayerCycles (A := A) U i) := wholeLayerCyclesTopology hlc U i
   have : @IsTopologicalAddGroup _ tCyc _ :=
     wholeLayerCyclesTopology_isTopologicalAddGroup hlc U i
-  exact @Submodule.topologicalAddGroup_quotient k ↥(wholeLayerCycles (A := A) U i) _ _
+  exact @Submodule.isTopologicalAddGroup_quotient k ↥(wholeLayerCycles (A := A) U i) _ _
       (LinearMap.ker (wholeLayerSc (A := A) U i).g.hom).module tCyc
       (wholeLayerBoundaries (A := A) U i) _
 
@@ -746,7 +750,7 @@ theorem wholeLayerLayerTopology_isTopologicalAddGroup :
   let : TopologicalSpace ((tateCohomologyFunctor i).obj
       (Rep.quotientToInvariants A U.toSubgroup)) :=
     wholeLayerLayerTopology hlc U i
-  exact Topology.IsInducing.topologicalAddGroup (wholeLayerHomologyEquiv (A := A) U i) ⟨rfl⟩
+  exact Topology.IsInducing.isTopologicalAddGroup (wholeLayerHomologyEquiv (A := A) U i) ⟨rfl⟩
 
 end HomologyModel
 
@@ -822,7 +826,7 @@ theorem homologyCarrierTopology_isTopologicalAddGroup :
     wholeLayerLayerTopology_isTopologicalAddGroup hlc V (-((n : ℤ) + 1))
   let : TopologicalSpace (groupHomology (Rep.quotientToInvariants A V.toSubgroup) n) :=
     homologyCarrierTopology hlc V n
-  exact Topology.IsInducing.topologicalAddGroup
+  exact Topology.IsInducing.isTopologicalAddGroup
     (homologyCarrierEquiv (A := A) V n).symm ⟨rfl⟩
 
 end HomologyCarrier
@@ -835,6 +839,7 @@ variable [TotallyDisconnectedSpace G]
   (n : ℕ) [NeZero n]
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Descent-plumbing reduction for `wholeLayerLayer_continuous_tateProfiniteTransition`**
 (`cf:flexibility`, whole layer, transition continuity, descent plumbing).  The
 whole-layer analogue of `FlexibilityLayerCompact.lean`'s
@@ -950,6 +955,7 @@ noncomputable def wholeInfTransTateTerm (i : ℤ) :
   (wholeInfTransTateComplexIso A hVU).hom.f i
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Concrete coefficient action of `wholeInfTransTateTerm` on a chain
 generator** (negative degree `i = Int.negSucc n`).  Verbatim plain-layer
 analogue of `restrictedInfTransTateTerm_negSucc_single`. -/
@@ -978,9 +984,9 @@ lemma wholeInfTransTateTerm_negSucc_single (n : ℕ)
             (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
               (quotOfQuot V.toSubgroup U.toSubgroup)))).f n (Finsupp.single x a) from rfl,
     groupHomology.chainsMap_f_single]
-  simp only [CFT.Foundations.resSymmResHom_hom_toLinearMap, MulEquiv.symm_symm,
+  simp only [MulEquiv.symm_symm,
     MulEquiv.coe_toMonoidHom, Function.comp_def]
-  show (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
+  change (groupHomology.chainsMap (MonoidHom.id (G ⧸ U.toSubgroup))
       (CFT.Foundations.infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom).f n
       (Finsupp.single
         (fun i => QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup hVU (x i))
@@ -1031,6 +1037,7 @@ noncomputable def wholeTransitionLift (i : ℤ) (hi : i ≤ -1) :
       by rw [show Int.negSucc ((-i - 1).toNat) = i by omega])
     (wholeTransitionLiftAux A hVU ((-i - 1).toNat))
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Unfolding of `wholeTransitionLift` at `i = Int.negSucc n`** (`cf:flexibility`,
 whole layer).  Plain-layer analogue of `flexTransitionLift_eq`. -/
 -- blueprint.tex cf:flexibility (whole-layer term-level lift, cast-free unfolding at negSucc n)
@@ -1042,6 +1049,7 @@ lemma wholeTransitionLift_eq (n : ℕ) (hi : Int.negSucc n ≤ -1) :
   exact congr_arg_heq (wholeTransitionLiftAux A hVU) hn
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Cocycle preservation of `wholeTransitionLift`** (`cf:flexibility`, whole
 layer, `i ≤ -2` regime).  The whole-layer term-level lift carries the degree-`i`
 cocycles `Zⁱ_V = ker g_V` into `Zⁱ_U`, because each of its six factor maps is a
@@ -1157,6 +1165,7 @@ noncomputable def wholeTransitionLiftPsi (n : ℕ) :
           (ComplexShape.embeddingUpIntLE (-1)) (i := n) (i' := Int.negSucc n)
           (by simp only [ComplexShape.embeddingUpIntLE_f]; omega)).hom
 
+omit [TotallyDisconnectedSpace G] in
 /-- **`wholeTransitionLiftComp` factors as `ψ` followed by the final Tate chain-iso
 term** (`cf:flexibility`, whole layer).  Holds by `rfl`.  Plain-layer analogue of
 `flexTransitionLiftComp_eq_psi`. -/
@@ -1166,10 +1175,11 @@ lemma wholeTransitionLiftComp_eq_psi (n : ℕ) :
       = wholeTransitionLiftPsi A n ≫ wholeInfTransTateTerm A hVU (Int.negSucc n) :=
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Seam (norm-boundary) cocycle compatibility of `ψ` at `i = -1`**
 (`cf:flexibility`, whole layer).  `ψ` carries the degree-`(-1)` cocycles
 `ker (tateNorm (Rep.quotientToInvariants A V))` into `ker (tateNorm C)`
-    (`C = Rep.quotientToInvariants (Rep.quotientToInvariants A V) Q`).
+(`C = Rep.quotientToInvariants (Rep.quotientToInvariants A V) Q`).
 The genuine norm content is `deflationChainsTerm_zero_tateNorm_ker`; the four seam
 plumbing factors are `eqToHom` casts, so the composite is (definitionally) the
 deg-`0` deflation chains term.  Plain-layer analogue of
@@ -1181,6 +1191,8 @@ lemma wholeTransitionLiftPsi_norm_ker
     ((tateComplex (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
           (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup))).d (Int.negSucc 0) 0).hom
         ((wholeTransitionLiftPsi A 0).hom x) = 0 := by
+  -- `hVU` is carried by the section's `include`; the cocycle compatibility does not use it.
+  have _ := hVU
   have hxN : (Rep.tateNorm (Rep.quotientToInvariants A V.toSubgroup)).hom x = 0 := hx
   have key := deflationChainsTerm_zero_tateNorm_ker (Rep.quotientToInvariants A V.toSubgroup)
     (CFT.Foundations.quotOfQuot V.toSubgroup U.toSubgroup) x hxN
@@ -1189,6 +1201,7 @@ lemma wholeTransitionLiftPsi_norm_ker
     ModuleCat.comp_apply]
   exact key
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Cocycle preservation of `wholeTransitionLift` at the norm boundary `i = -1`**
 (`cf:flexibility`, whole layer).  Plain-layer analogue of
 `flexTransitionLift_cycles_neg_one`. -/
@@ -1211,7 +1224,7 @@ lemma wholeTransitionLift_cycles_neg_one (i : ℤ) (hi : i ≤ -1) (hne : i = -1
     have he : wholeTransitionLift A hVU (-1) hi x = wholeTransitionLiftAux A hVU 0 x :=
       LinearMap.congr_fun (wholeTransitionLift_eq A hVU 0 hi) x
     rw [he]
-    show (wholeTransitionLiftComp A hVU 0).hom x = _
+    change (wholeTransitionLiftComp A hVU 0).hom x = _
     rw [wholeTransitionLiftComp_eq_psi]
     rfl
   have hpsi := wholeTransitionLiftPsi_norm_ker A hVU x hxd
@@ -1228,6 +1241,7 @@ lemma wholeTransitionLift_cycles_neg_one (i : ℤ) (hi : i ≤ -1) (hne : i = -1
       ((ComplexShape.up ℤ).next (-1))).hom _ = 0
   exact hnext ▸ h2
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Cocycle preservation of `wholeTransitionLift`** (`cf:flexibility`, whole
 layer): the term-level lift carries the degree-`i` cocycles `Zⁱ_V = ker g_V` into
 `Zⁱ_U` for all `i ≤ -1`.  This is the `hZ` hypothesis of
@@ -1244,6 +1258,7 @@ lemma wholeTransitionLift_cycles (i : ℤ) (hi : i ≤ -1) :
   · exact wholeTransitionLift_cycles_le_two A hVU i hi hi2
   · exact wholeTransitionLift_cycles_neg_one A hVU i hi (by omega)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Induced-homology identity pinning `wholeInfTransTateTerm` to the third-iso
 transport `tateCohomologyIsoOfCompatiblePair`** (`cf:flexibility`, whole layer).
 Plain-layer analogue of `restrictedInfTransTateIso_hom_mkQ`: on the concrete
@@ -1273,6 +1288,7 @@ lemma wholeInfTransTateIso_hom_mkQ (i : ℤ)
       (wholeInfTransTateComplexIso A hVU).hom) z hz
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Descent identity pinning `wholeTransitionLift` to `tateProfiniteTransition`**
 (`cf:flexibility`, whole layer, `i ≤ -2`): on the `Zⁱ/Bⁱ` homology model, the
 cocycle map induced by `wholeTransitionLift` descends to the conjugate of the
@@ -1304,7 +1320,7 @@ lemma wholeTransitionLift_desc (i : ℤ) (hi : i ≤ -1) (hi2 : i ≤ -2) (hi0 :
     rw [← hxy, ← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
   -- Restate the goal in the raw `moduleCatHomologyIso` spelling (defeq to
   -- `wholeLayerHomologyEquiv`) so the four `mkQ` lemmas match syntactically.
-  show ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).sc
+  change ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).sc
       (Int.negSucc n)).moduleCatHomologyIso.hom.hom
         ((CFT.ProfiniteCohomology.tateProfiniteTransition A hVU (Int.negSucc n) hi0).hom
           (((tateComplex (Rep.quotientToInvariants A V.toSubgroup)).sc
@@ -1402,8 +1418,8 @@ These are the whole-layer analogues of `restrictedDeflationChainsTerm_continuous
 and `flexTermTopology_continuous_restrictedInfTransTateTerm`, and are proved here
 against the whole-layer coefficient topology `wholeLayerCoeffTopology` on
 `Rep.quotientToInvariants A V` and the *induced* deflation-target coefficient topology
-`wholeDeflTargetCoeffTopology` on `Rep.quotientToInvariants (Rep.quotientToInvariants A V)
-    (quotOfQuot V U)`. -/
+`wholeDeflTargetCoeffTopology` on
+`Rep.quotientToInvariants (Rep.quotientToInvariants A V) (quotOfQuot V U)`. -/
 
 section WholeTransitionLiftContinuity
 
@@ -1426,10 +1442,11 @@ a homeomorphism. -/
     (⇑(infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom.hom)
     (wholeLayerCoeffTopology hlc U)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- `(A^V)^{U/V}` is a topological additive group for `wholeDeflTargetCoeffTopology`
 (`cf:flexibility`, whole layer): the topology is induced along the additive
 equivalence `(infTransCoeffIso …).hom.hom` from the topological additive group
-`wholeLayerCoeffTopology hlc U`, so `topologicalAddGroup_induced` applies.  Mirror
+`wholeLayerCoeffTopology hlc U`, so `isTopologicalAddGroup_induced` applies.  Mirror
 of `subrepUDCoeffTopology_isTopologicalAddGroup`. -/
 -- blueprint.tex cf:flexibility (whole-layer transition maps continuous, i ≤ -2)
 theorem wholeDeflTargetCoeffTopology_isTopologicalAddGroup :
@@ -1438,9 +1455,10 @@ theorem wholeDeflTargetCoeffTopology_isTopologicalAddGroup :
       hlc U
   have : @IsTopologicalAddGroup _ tU _ :=
     wholeLayerCoeffTopology_isTopologicalAddGroup hlc U
-  exact topologicalAddGroup_induced
+  exact isTopologicalAddGroup_induced
     (infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom.hom.toAddMonoidHom
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- `(A^V)^{U/V}` has continuous addition for `wholeDeflTargetCoeffTopology`
 (`cf:flexibility`, whole layer): consequence of
 `wholeDeflTargetCoeffTopology_isTopologicalAddGroup`. -/
@@ -1449,6 +1467,7 @@ theorem wholeDeflTargetCoeffTopology_continuousAdd :
     @ContinuousAdd _ (wholeDeflTargetCoeffTopology A hlc hVU) _ :=
   (wholeDeflTargetCoeffTopology_isTopologicalAddGroup A hlc hVU).toContinuousAdd
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **The third-iso coefficient map is continuous** (`cf:flexibility`, whole
 layer): by definition of `wholeDeflTargetCoeffTopology` as the induced topology,
 `continuous_induced_dom`.  Mirror of `subrepUDCoeffTopology_continuous_coeffIso`. -/
@@ -1458,6 +1477,7 @@ theorem wholeDeflTargetCoeffTopology_continuous_coeffIso :
       ⇑(infTransCoeffIso A V.toSubgroup U.toSubgroup hVU).hom.hom :=
   @continuous_induced_dom _ _ _ (wholeLayerCoeffTopology hlc U)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Continuity of the whole-layer deflation coefficient morphism**
 (`cf:flexibility`, whole layer).  Whole-layer analogue of
 `restrictedDeflationCoeff_continuous`: reducing across the induced deflation-target
@@ -1505,6 +1525,7 @@ theorem wholeDeflTargetCoeffTopology_continuous_deflCoeff :
     deflCoeff_hom_apply _ _ a]
   exact (normEndo_quotOfQuot_coe hVU a).symm ▸ rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Factor-3 continuity: the whole-layer deflation chains term is continuous**
 (`cf:flexibility`, whole layer).  Since `deflationChainsTerm (Rep.quotientToInvariants A V)
 (quotOfQuot V U) n = (chainsMap (mk' (quotOfQuot V U)) (deflCoeff …)).f n`, this is
@@ -1529,6 +1550,7 @@ theorem wholeDeflTargetTopology_continuous_deflationChainsTerm (n : ℕ) :
     (wholeDeflTargetCoeffTopology_continuousAdd A hlc hVU)
     (wholeDeflTargetCoeffTopology_continuous_deflCoeff A hlc hVU)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Factor-6 continuity: the whole-layer third-iso Tate term is continuous**
 (`cf:flexibility`, whole layer).  Verbatim whole-layer analogue of
 `flexTermTopology_continuous_restrictedInfTransTateTerm`.  The final factor
@@ -1595,14 +1617,13 @@ theorem wholeLayerTermTopology_continuous_wholeInfTransTateTerm (n : ℕ) :
     fun y a => wholeInfTransTateTerm_negSucc_single A hVU n y a
   rw [hCodEq]
   refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-  simp only [Function.comp_apply]
   have hcoord : (fun x : (Fin n → ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)) →₀
           (Rep.quotientToInvariants (Rep.quotientToInvariants A V.toSubgroup)
             (quotOfQuot V.toSubgroup U.toSubgroup)) =>
         (eC (⇑(wholeInfTransTateTerm A hVU (Int.negSucc n)).hom x)) t)
       = fun x => φ (x (fun i => e.symm (t i))) := by
     funext x
-    show (eC (L x)) t = φ (x (fun i => e.symm (t i)))
+    change (eC (L x)) t = φ (x (fun i => e.symm (t i)))
     have hEC : ∀ (f : (Fin n → (G ⧸ U.toSubgroup)) →₀ (Rep.quotientToInvariants A U.toSubgroup))
         (s : Fin n → (G ⧸ U.toSubgroup)), eC f s = f s := fun _ _ => rfl
     conv_lhs => rw [← Finsupp.univ_sum_single x, map_sum, map_sum, Finset.sum_apply]
@@ -1633,6 +1654,7 @@ open CFT.Foundations
 variable (A)
 include hVU
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Continuity of the whole-layer term-level transition lift** (`cf:flexibility`,
 whole layer, `i ≤ -1`).  The explicit term-level lift `wholeTransitionLift` of the
 profinite Tate transition is the six-factor `ModuleCat` composite
@@ -1703,6 +1725,7 @@ lemma wholeTransitionLift_continuous (i : ℤ) (hi : i ≤ -1) :
 
 end WholeTransitionLiftAssembly
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Continuity of the profinite Tate transition on the whole-layer Tate layer**
 (`cf:flexibility`, general-degree, whole layer, `i = -(n+1)`).  For `V ≤ U` open
 normal and `[IsLevelCompact A]`, the categorical profinite Tate transition
@@ -1728,6 +1751,7 @@ theorem wholeLayerLayer_continuous_tateProfiniteTransition (i : ℤ) (hi : i ≤
   -- `TateTransitionContinuity.lean`.
   tateProfiniteTransition_continuous A V U hVU hlc i hi
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Continuity of the whole-layer homology-carrier norm-transition**
 (`cf:flexibility`, general-degree, whole layer).  For `V ≤ U` open normal and
 `[IsLevelCompact A]`, the homology-carrier norm-transition

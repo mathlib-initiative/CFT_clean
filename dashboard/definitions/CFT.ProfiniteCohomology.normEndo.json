@@ -4,8 +4,8 @@
  "tried": [
   {
    "fix": "Repointed the vector-level `rfl` in `profiniteLayerTateNegOneIso_naturality` (CFT/ClassFormations/LayerTateNegOneIso.lean) onto the existing API lemmas `normEndo_quotOfQuot_coe`, `CFT.Foundations.infTransCoeffIso_hom_hom_apply_coe` and `coeffNormNormKer_coe` (`rw [← normEndo_quotOfQuot_coe h, hφ, infTransCoeffIso_hom_hom_apply_coe, coeffNormNormKer_coe]`).",
-   "outcome": "`coeffNormNormKer` left the load-bearing set; `normEndo` stays in the (unminimised, 76-constant) recorded set of that theorem, which is declared (`.types false`) for the `erw [Iso.hom_inv_id_assoc, tateCohomologyIsoOfCompatiblePair_negOne_conj e φ]` step and `hunfold : tateProfiniteTransition … = … := rfl`, both of which unfold `deflation` (whose own verdict is `api-lemma`).",
-   "evidence": "seamcheck CFT.ClassFormations.LayerTateNegOneIso (.lake/seams_layer.json -> .lake/seams_layer2.json, task port-classformations-l09-1)."
+   "outcome": "`coeffNormNormKer` left the load-bearing set at once. After the reviewer-requested rewrite of the same theorem (round 2: `hunfold := rfl` ladder replaced by `rw [tateProfiniteTransition_eq, deflation_apply_negOne]`, the `erw` step replaced by `deflationTateNegOne_conj`/`tateCohomologyIsoOfCompatiblePair_negOne_conj` via `Iso.comp_inv_eq`, and the element-level `exact congrArg Submodule.Quotient.mk hcoef` replaced by fusing the two `mapQ`s with `Submodule.mapQ_comp` and rewriting a linear-map-level `hcoef`), `normEndo` is no longer load-bearing: the theorem passes the strict check with no marker.",
+   "evidence": "seamcheck CFT.ClassFormations.LayerTateNegOneIso: before, .lake/l09-seam.json (round-2 intermediate: needs_ours = [compatibleNormKerMap, normEndo], both from the final element-level `exact congrArg Submodule.Quotient.mk hcoef`, located with `with_implicit`); after, `seamcheck.py --cache none` -> .lake/l09-seam2.json: checked 3, ok 3, fail 0 (task port-classformations-l09-1)."
   },
   {
    "fix": "Tagging considered and not done.",
@@ -13,7 +13,7 @@
    "evidence": "CFT/ProfiniteCohomology/Deflation.lean:98-104"
   }
  ],
- "reason": "A genuine definition (the norm endomorphism as a sum) with its API lemmas `normEndo_apply` / `coeffNormNormKer_coe` / `normEndo_quotOfQuot_coe`; consumers should rewrite with those, which the one consumer in this chunk now does. The residual unfolding comes from the declared `deflation`/`erw` step, not from this definition.",
+ "reason": "A genuine definition (the norm endomorphism as a sum) with its API lemmas `normEndo_apply` / `coeffNormNormKer_coe` / `normEndo_quotOfQuot_coe`; the one consumer in this chunk now rewrites with those and passes the strict check with no declared seam.",
  "task": "port-classformations-l09-1",
  "date": "2026-10-01"
 }

@@ -98,11 +98,6 @@ theorem profiniteLayerTateNegOneIso_hom (U : OpenNormalSubgroup G) :
       = (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A (U : Subgroup G))).inv := rfl
 
 omit [TotallyDisconnectedSpace G] in
--- BUMP (A.1, translation 5): `simp only [Category.assoc]` no longer reassociates across the
--- `Rep.quotientToInvariants (Rep.quotientToInvariants A V) P` vs
--- `res e (… .quotientToInvariants P)` object seam baked into
--- `tateProfiniteTransition`, so `Iso.hom_inv_id_assoc` finds no `hom ≫ inv ≫ _`.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Transition-map compatibility** (general `k`) for `cf:flexibility`: under
 the per-layer isos `profiniteLayerTateNegOneIso`, the degree-`(-1)` deflation
 transition `tateProfiniteTransition A hVU (-1)` corresponds to the concrete
@@ -127,38 +122,38 @@ theorem profiniteLayerTateNegOneIso_naturality {V U : OpenNormalSubgroup G}
   set e := (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
       with he
   set φ := Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU with hφ
-  have hunfold : tateProfiniteTransition A hVU (-1 : ℤ) (by norm_num : (-1 : ℤ) ≤ 0)
-      = deflationTateNegOne (Rep.quotientToInvariants A (V : Subgroup G)) P
-        ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ (-1)).hom := rfl
-  rw [hunfold, profiniteLayerTateNegOneIso_inv, profiniteLayerTateNegOneIso_hom,
-    deflationTateNegOne]
+  -- Unfold through the API equations (no defeq ladder): the transition is
+  -- `deflationTateNegOne ≫ transport`.
+  rw [tateProfiniteTransition_eq, deflation_apply_negOne, profiniteLayerTateNegOneIso_inv,
+    profiniteLayerTateNegOneIso_hom]
+  -- Conjugated forms of the two atoms through the presentations
+  -- `modifiedHomologyZeroIsoTateNegOne`: both are `Submodule.mapQ`s.
+  have hD : (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A (V : Subgroup G))).hom
+        ≫ deflationTateNegOne (Rep.quotientToInvariants A (V : Subgroup G)) P
+      = ModuleCat.ofHom (Submodule.mapQ _ _
+          (coeffNormNormKer (Rep.quotientToInvariants A (V : Subgroup G)) P)
+          (coeffNormNormKer_augmentation_le _ P))
+        ≫ (modifiedHomologyZeroIsoTateNegOne
+            (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G)) P)).hom := by
+    have h := deflationTateNegOne_conj (Rep.quotientToInvariants A (V : Subgroup G)) P
+    rw [← Category.assoc] at h
+    exact (Iso.comp_inv_eq _).1 h
   simp only [Category.assoc]
-  -- The inner `M(Rep.quotientToInvariants A V).inv` of `deflationTateNegOne` matches the outer
-  -- `M(Rep.quotientToInvariants A V).hom`, so `hom ≫ inv = 𝟙` collapses them.
-  -- `erw` kept: `rw [Iso.hom_inv_id_assoc]` (also with the iso named explicitly) finds no
-  -- `hom ≫ inv ≫ _` — the two `modifiedHomologyZeroIsoTateNegOne` objects agree only up to the
-  -- `res`/`quotientToInvariants` instance seam described above.
-  erw [Iso.hom_inv_id_assoc, tateCohomologyIsoOfCompatiblePair_negOne_conj e φ]
+  rw [reassoc_of% hD, tateCohomologyIsoOfCompatiblePair_negOne_conj e φ]
   -- Now: mapQ (coeffNormNormKer) ≫ mapQ (compatibleNormKerMap) = mapQ (normKerTransition h).
-  refine ModuleCat.hom_ext ?_
-  apply LinearMap.ext
-  intro x
-  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
   -- The two coefficient norm-kernel maps compose to the norm-kernel transition
   -- `normKerTransition h` on underlying vectors of `A`.
-  have hcoef : compatibleNormKerMap e φ (coeffNormNormKer
-      (Rep.quotientToInvariants A (V : Subgroup G)) P x)
-      = normKerTransition (A := A) h x := by
-    apply Subtype.ext
-    rw [compatibleNormKerMap_coe, normKerTransition_coe]
-    apply Subtype.ext
+  have hcoef : (compatibleNormKerMap e φ).comp (coeffNormNormKer
+      (Rep.quotientToInvariants A (V : Subgroup G)) P) = normKerTransition (A := A) h := by
+    ext x
+    rw [LinearMap.comp_apply, compatibleNormKerMap_coe, normKerTransition_coe]
     -- Both sides are the underlying `A`-vector `∑_{σ ∈ U/V} σ·x`: `φ` is the identity on
     -- `A`-vectors, and `coeffNormNormKer` restricts `normEndo`, matched to
     -- `layerNormTransition` by `normEndo_quotOfQuot_coe`.
     rw [← normEndo_quotOfQuot_coe (A := A) h, hφ, infTransCoeffIso_hom_hom_apply_coe,
       coeffNormNormKer_coe]
-  simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply,
-    tateNegOneTransition]
-  exact congrArg Submodule.Quotient.mk hcoef
+  -- Fuse the two `mapQ`s (`Submodule.mapQ_comp`) and rewrite the fused map with `hcoef`.
+  rw [← ModuleCat.ofHom_comp, ← Submodule.mapQ_comp, tateNegOneTransition]
+  simp only [hcoef]
 
 end CFT.ClassFormations

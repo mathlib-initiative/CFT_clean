@@ -69,8 +69,8 @@ notes: |
     instFintypeOfFinite<Module>` (deletion alone breaks all three).
   - `set_option … in` removed where the build proved them dead: `synthInstance.maxHeartbeats 800000`
     (restrictedInfTransCoeffIso), `maxHeartbeats 800000` + two `.types false` in TateLES…KerMap. `erw`
-    -> `rw` in TateLES…KerMap; `erw` kept in `profiniteLayerTateNegOneIso_naturality` (rw fails, also with
-    the iso named; instance seam on the two `modifiedHomologyZeroIsoTateNegOne` objects).
+    -> `rw` in TateLES…KerMap. (Round 1 kept an `erw` in `profiniteLayerTateNegOneIso_naturality`; removed
+    in round 2, see below.)
   - Tagged `implicit_reducible` (transparent wrappers; verdict files under dashboard/definitions/):
     RestrictedDeflationNeg: subrepUD, restrictedInfTransCoeffIso, restrictedCoeffNormLEVal,
     restrictedCoeffNormLEKer, restrictedDeflationChainsTerm, restrictedDeflationHomologyLE,
@@ -82,8 +82,18 @@ notes: |
     `restrictedDeflationTateNeg_comp`), `tateNegCycles{Hom,Inv}` + `_iCycles` (shared by four
     homology-model proofs). Remaining 40-70-line proofs carry the three-question comment.
   - Declared seams left: eight `respectTransparency false` + one `.types false` with Mathlib-only
-    load-bearing sets (annotated `upstream`); `profiniteLayerTateNegOneIso_naturality` (`.types false`,
-    annotated `construction`, see annotation).
+    load-bearing sets (annotated `upstream`). `profiniteLayerTateNegOneIso_naturality` has no marker.
+  - Round 2 (reviewer request_changes, C2/C5): `profiniteLayerTateNegOneIso_naturality` rewritten after the
+    sibling `tateProfiniteTransition_self_negOne`: the `hunfold := rfl` ladder -> `rw [tateProfiniteTransition_eq,
+    deflation_apply_negOne]` (the `deflation` api-lemma verdict's fix); the `erw [Iso.hom_inv_id_assoc, …]` ->
+    `hD` from `deflationTateNegOne_conj` via `Iso.comp_inv_eq`, then `rw [reassoc_of% hD,
+    tateCohomologyIsoOfCompatiblePair_negOne_conj e φ]`; the element-level `exact congrArg Submodule.Quotient.mk
+    hcoef` (still load-bearing on compatibleNormKerMap/normEndo after the first two changes, located with
+    `with_implicit`) -> linear-map-level `hcoef` + `rw [← ModuleCat.ofHom_comp, ← Submodule.mapQ_comp,
+    tateNegOneTransition]; simp only [hcoef]`. seamcheck --cache none: 3/3 ok; `.types` marker, BUMP comment
+    and the `construction` annotation dropped; normEndo verdict updated. Annotation keys of
+    `moduleCatHomologyIso_hom_homologyMap_mkQ'` / `moduleCatHomologyIso_hom_mkQ_of_π` corrected to
+    `respectTransparency.types=false` (their markers).
   - Follow-up: port-classformations-l09-1-1 (make Deflation's private
     `modHomIso_tateNegOneToH0_H0Iso_mk` public, reduce the two ClassFormations copies to it).
   Lessons:
@@ -95,6 +105,11 @@ notes: |
   - Next time, watch for `lake build` replaying cached warnings: the unusedSectionVars linter surfaced its
     warnings over several rebuilds (each `omit` exposed the next), so loop "build, insert `omit … in` above
     the docstring/`set_option` block, rebuild" until clean.
+  - Next time, before declaring a seam on a consumer of a definition with an `api-lemma` verdict, apply the
+    verdict's prescribed rewrite first (here it removed the whole seam); then bisect what is left by wrapping
+    each remaining tactic in `with_implicit` (one build, ~5 s) rather than re-running seamcheck. Watch for
+    element-level `Submodule.Quotient.mk` closers across two presentations of one quotient: fuse with
+    `Submodule.mapQ_comp` and rewrite the composite linear map instead.
   - Next time, never `git checkout <dir>` to undo a scripted edit with uncommitted work in it; commit
     before every bulk rewrite (cost one redo here).
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteHeartADeflationDelta.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 49. Moved to `port-classformations-l49-2`.

@@ -345,6 +345,7 @@ against the transition maps `mixedLayerInflationMap`/`uSideInflationMap` is the
 remaining smaller obligation `mixedTargetForgetUSide_naturality`, deferred to
 child `foundations-13-3-4-2-1-3-1-2-3-4-1-2-2-2-1-1-1`. -/
 -- blueprint.tex foundations:res-sylow (mixed target ⋙ forget ≅ uSideLayerSystem)
+@[implicit_reducible]
 noncomputable def mixedTargetForgetUSideIso :
     mixedLayerTargetSystem A Gₚ n ⋙ forgetTopModuleCat k
       ≅ uSideLayerSystem A Gₚ.toSubgroup n :=
@@ -373,6 +374,7 @@ This identification is DEFINITIONAL: by construction
 (`LayerTransportSystems.lean`), which is exactly the source functor of the
 whisker cocone composed with `forgetTopModuleCat k`; hence `Iso.refl`. -/
 -- blueprint.tex foundations:res-sylow (H-side whisker ⋙ forget ≅ hSideLayerSystem)
+@[implicit_reducible]
 noncomputable def hSideWhiskerForgetIso :
     (restrictionIndexFunctor Gₚ.toSubgroup ⋙
         finiteLayerSystemCont (Rep.res Gₚ.toSubgroup.subtype A) n) ⋙ forgetTopModuleCat k

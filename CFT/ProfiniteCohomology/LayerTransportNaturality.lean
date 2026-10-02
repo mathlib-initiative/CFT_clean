@@ -178,6 +178,14 @@ noncomputable def layerTransportNatTrans (hHc : IsClosed (H : Set G)) (n : ℕ) 
   app U := continuousLayerTransportMap A H U.unop n ≫ (hSideCoeffIso A H hHc n U).hom
   naturality _ _ f := continuousLayerTransportMap_naturality A H hHc n f
 
+/-- The degree-`U` component of `layerTransportNatTrans`: the continuous layer transport
+followed by the H-side coefficient identification. -/
+theorem layerTransportNatTrans_app (hHc : IsClosed (H : Set G)) (n : ℕ)
+    (U : (OpenNormalSubgroup G)ᵒᵖ) :
+    (layerTransportNatTrans A H hHc n).app U =
+      continuousLayerTransportMap A H U.unop n ≫ (hSideCoeffIso A H hHc n U).hom :=
+  rfl
+
 end Naturality
 
 end CFT.ProfiniteCohomology

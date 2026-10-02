@@ -4,11 +4,11 @@
  "tried": [
   {
    "fix": "`attribute [implicit_reducible] resH0` after the definition in CFT/Cup/FunctorialTate.lean",
-   "outcome": "Tagged; remaining seams of `tateH0ToTateZero_comp_tateRes_zero` are recorded in dashboard/annotations.json (they also need Mathlib's `groupCohomology`/`tateCohomologyFunctor`).",
-   "evidence": "seamcheck run 1 (.lake/seams.json, before the tag) named it in the load-bearing set of the induction steps that `intro` through it; re-run after the tag (task port-cup-l28-1) — see the commit `tag the Prop-valued induction predicates`. Module builds warning-free (`lake build CFT.Cup.FunctorialTate`)."
+   "outcome": "WORKS: `resH0` leaves the load-bearing set of the only row that names it. That row, `tateH0ToTateZero_comp_tateRes_zero`, keeps its (port-source) `respectTransparency false` marker for Mathlib-only reasons, annotated `upstream` in dashboard/annotations.json (key `CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_tateRes_zero`).",
+   "evidence": "Measured in review round 2 of port-cup-l28-1 by toggling the tag on the same source. Without the tag (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream superset --cache none --out .lake/ft-seams-notag.json CFT.Cup.FunctorialTate`): row `tateH0ToTateZero_comp_tateRes_zero` (captured, declared) has needs = [HomologicalComplex.homologyFunctor, groupCohomology, CFT.Cup.resH0, groupCohomology.functor, tateComplexFunctor, tateCohomologyFunctor], needs_ours = [CFT.Cup.resH0]; no other row names resH0. With the tag (`.lake/ft-seams-r2.json`, same command without the flags): the same row has needs = [HomologicalComplex.homologyFunctor, groupCohomology, groupCohomology.functor, tateComplexFunctor, tateCohomologyFunctor], needs_ours = []; every other row's needs_ours is unchanged. The module builds warning-free either way (`lake build CFT.Cup.FunctorialTate`)."
   }
  ],
  "reason": "Transparent wrapper: `(groupCohomology.H0Iso X).hom ≫ ModuleCat.ofHom (resInv X H) ≫ (groupCohomology.H0Iso (Rep.res H.subtype X)).inv`, a composite of three known maps (the `resInv` it wraps has its own `difficult` verdict, port-cup-l22-1).",
  "task": "port-cup-l28-1",
- "date": "2026-10-02"
+ "date": "2026-10-03"
 }

@@ -729,7 +729,7 @@ private lemma tateCup_cor_proj_step_right_mp (p q : ℤ)
     -- them only moves the length. The remaining shared shape is an abstract `IsTateCup`-transport
     -- across a natural family of change-of-group maps, common to `AgreeRes`, `ConjAgreesAt` and
     -- `TateCorProjAt` (one instance is `conjAgreesAt_step_right_backward_aux`); stating it
-    -- generally is a refactor of all three inductions, out of scope for a port.
+    -- generally is a refactor of all three inductions, filed as task `port-cup-l28-1-1`.
     intro A B C φ H _ α β
     have hss : ((-1 : k) ^ p.natAbs) * ((-1 : k) ^ p.natAbs) = 1 := by
       rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
@@ -1082,9 +1082,11 @@ theorem tateH0ToTateZero_comp_tateRes_zero (X : Rep k G) (H : Subgroup G)
     [Finite ↥H] :
     tateH0ToTateZero X ≫ tateRes X H 0
       = resH0 X H ≫ tateH0ToTateZero (Rep.res H.subtype X) := by
-  -- Length (rule 7): necessary. A degree-`0` seam: the identity is checked elementwise on
-  -- invariants through `groupCohomology.H0Iso` and the tying surjection `H⁰ ↠ Ĥ⁰`; each step cites
-  -- an existing lemma and there is no general statement to extract. Strategy direct, not circular.
+  -- Length (rule 7): necessary, and mostly comments. A morphism-level `rw` assembly of three
+  -- cited squares: naturality of the tying surjection along the unit `η` (`h1`), its degree-`0`
+  -- compatibility with the coinduced bridge (`h2`), and `unit_realizes_res` reconciled with `resH0`
+  -- (`h3`/`hres`/`hrec`); no elementwise computation. Nothing general to extract (each square is
+  -- already a Foundations lemma). Strategy direct, not circular.
   set Y := Rep.res H.subtype X with hY
   -- The adjunction unit `η : X ⟶ Coind^{↥H}_G (Res^G_H X)`, with its codomain
   -- ascribed to `Rep.coind H.subtype Y` (defeq to `(resFunctor ⋙ coindFunctor).obj X`)
@@ -1497,7 +1499,7 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
   -- only moves the length. The remaining shared shape is an abstract `IsTateCup`-transport across a
   -- natural family of change-of-group maps, common to `AgreeRes`, `ConjAgreesAt` and
   -- `TateCorProjAt` (one instance is `conjAgreesAt_step_right_backward_aux`); stating it generally
-  -- is a refactor of all three inductions, out of scope for a port.
+  -- is a refactor of all three inductions, filed as task `port-cup-l28-1-1`.
   have hss : ((-1 : k) ^ p.natAbs) * ((-1 : k) ^ p.natAbs) = 1 := by
     rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
   have hpq : (p + q) + 1 = p + (q + 1) := by ring
@@ -2128,6 +2130,25 @@ theorem conjAgreesAt_R_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
             eqToHom (by rw [show ((p + q) + 1 : ℤ) = (p + 1) + q by ring]) := hd
   rw [← Category.assoc, slide, Category.assoc, hd', ← Category.assoc]
 
+/-- Inverse form of the API lemma `Foundations.tateShiftUpStepIso_hom_eq`: the inverse of the
+one-step positive shift is the restricted connecting map `TateCohomology.δ hSE (n - 1)` followed by
+the degree correction. Derived from the `hom` lemma by cancellation, so consumers never unfold the
+tactic-built `tateShiftUpStepIso`. -/
+private lemma tateShiftUpStepIso_inv_eq (A : Rep k G) (H : Subgroup G) [Finite ↥H] (n : ℤ)
+    (hSE : ((Foundations.shiftUpShortComplex A).map (Rep.resFunctor H.subtype)).ShortExact)
+    (hpf : tateCohomology (Rep.res H.subtype A) n
+      = tateCohomology (Rep.res H.subtype A) (n - 1 + 1)) :
+    (tateShiftUpStepIso A H n).inv
+      = (show tateCohomology (Rep.res H.subtype (Foundations.shiftUp A)) (n - 1)
+            ⟶ tateCohomology (Rep.res H.subtype A) (n - 1 + 1) from
+          TateCohomology.δ hSE (n - 1)) ≫ eqToHom hpf.symm := by
+  have hiso : IsIso (TateCohomology.δ hSE (n - 1)) :=
+    isIso_tateδ_of_acyclic_middle hSE
+      (fun m => Foundations.isZero_tateCohomology_ind A H m) (n - 1)
+  rw [← cancel_epi (tateShiftUpStepIso A H n).hom, Iso.hom_inv_id,
+    Foundations.tateShiftUpStepIso_hom_eq A H n hSE hpf hiso]
+  simp
+
 -- Bridge: `tateShiftUpStepIso` is the degree-corrected inverse of the restricted
 -- up-shift connecting map `TateCohomology.δ`.  These two `id`-lemmas package the two
 -- composites `stepIso.hom ≫ TateCohomology.δ` and `TateCohomology.δ ≫ stepIso.hom` (with the
@@ -2137,7 +2158,6 @@ theorem conjAgreesAt_R_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
 -- the `tateShiftUpStepIso`-form goals without ever reintroducing the raw SES
 -- `.X₁`/`.X₃` spelling.
 -- blueprint.tex foundations:dim-shift (Prop.)
-set_option backward.isDefEq.respectTransparency false in
 /-- `stepIso.hom ≫ (degree eqToHom) ≫ TateCohomology.δ = 𝟙` on `Ĥᵐ⁺¹(Res M)`: the up-shift
 step iso post-composed with the restricted connecting map is the identity. -/
 private lemma stepUp_hom_tateδ_id (M : Rep k G) (H : Subgroup G) [Finite ↥H] (m : ℤ) :
@@ -2171,7 +2191,8 @@ private lemma stepUp_hom_tateδ_id (M : Rep k G) (H : Subgroup G) [Finite ↥H] 
   have hpf : tateCohomology (Rep.res H.subtype M) (m + 1)
       = tateCohomology (Rep.res H.subtype M) (m + 1 - 1 + 1) := by
     rw [show m + 1 - 1 + 1 = m + 1 from by ring]
-  have hstep : (tateShiftUpStepIso M H (m + 1)).hom = eqToHom hpf ≫ d.inv := rfl
+  have hstep : (tateShiftUpStepIso M H (m + 1)).hom = eqToHom hpf ≫ d.inv := by
+    rw [Foundations.tateShiftUpStepIso_hom_eq M H (m + 1) hSE hpf hiso, eqToIso.hom]
   -- Degree cast for the connecting map (`d.hom`/`D.hom` form); the S.X-spelled
   -- library lemma `tateδ_eqToHom` is transferred to this `Rep.res` type by defeq.
   have hcast :
@@ -2194,7 +2215,6 @@ private lemma stepUp_hom_tateδ_id (M : Rep k G) (H : Subgroup G) [Finite ↥H] 
   simp
 
 -- blueprint.tex foundations:dim-shift (Prop.)
-set_option backward.isDefEq.respectTransparency false in
 /-- `TateCohomology.δ ≫ (degree eqToHom) ≫ stepIso.hom ≫ (degree eqToHom) = 𝟙` on
 `Ĥᵐ(Res shiftUp M)`: the restricted connecting map pre-composed with the up-shift
 step iso is the identity.  Stated with a free target degree `n = m + 1` (with
@@ -2228,7 +2248,8 @@ private lemma tateδ_stepUp_hom_id (M : Rep k G) (H : Subgroup G) [Finite ↥H]
   have hpf : tateCohomology (Rep.res H.subtype M) (m + 1)
       = tateCohomology (Rep.res H.subtype M) (m + 1 - 1 + 1) := by
     rw [show m + 1 - 1 + 1 = m + 1 from by ring]
-  have hstep : (tateShiftUpStepIso M H (m + 1)).hom = eqToHom hpf ≫ d.inv := rfl
+  have hstep : (tateShiftUpStepIso M H (m + 1)).hom = eqToHom hpf ≫ d.inv := by
+    rw [Foundations.tateShiftUpStepIso_hom_eq M H (m + 1) hSE hpf hiso, eqToIso.hom]
   -- Degree cast, `D.hom`/`d.hom`-form (as in `stepUp_hom_tateδ_id`).
   have hcast2 :
       D.hom ≫ eqToHom hpf
@@ -2293,7 +2314,7 @@ theorem conjAgreesAt_L_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
   -- costs the extra `eqToHom` restatements. The remaining shared shape is an abstract
   -- `IsTateCup`-transport across a natural family of change-of-group maps, common to `AgreeRes`,
   -- `ConjAgreesAt` and `TateCorProjAt` (one instance is `conjAgreesAt_step_right_backward_aux`);
-  -- stating it generally is a refactor of all three inductions, out of scope for a port.
+  -- stating it generally is a refactor of all three inductions, filed as task `port-cup-l28-1-1`.
   -- Restricted up-shift SESs over `↥H` (the exact spelling behind `tateShiftUpStepIso`).
   have hSAe := (Rep.shortExact_res H.subtype).2 (shiftUpShortComplex_shortExact A)
   have hSCe := (Rep.shortExact_res H.subtype).2 (shiftUpShortComplex_shortExact C)
@@ -2419,7 +2440,6 @@ theorem conjAgreesAt_L_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
 
 -- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of R = (tateConj⊗tateConj) ≫
 -- tateCup (shiftUp)
-set_option backward.isDefEq.respectTransparency false in
 /-- **First-slot `δ`-compatibility of the right family
 `R = (tateConj ⊗ tateConj) ≫ tateCup`**, via the `shiftUp` sequence (blueprint
 `cup:res-cor-inf`(i), Tate range). The `shiftUp` dual of
@@ -2455,7 +2475,7 @@ theorem conjAgreesAt_R_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
   -- costs the extra `eqToHom` restatements. The remaining shared shape is an abstract
   -- `IsTateCup`-transport across a natural family of change-of-group maps, common to `AgreeRes`,
   -- `ConjAgreesAt` and `TateCorProjAt` (one instance is `conjAgreesAt_step_right_backward_aux`);
-  -- stating it generally is a refactor of all three inductions, out of scope for a port.
+  -- stating it generally is a refactor of all three inductions, filed as task `port-cup-l28-1-1`.
   -- The `H`-restricted first-slot up-shift SESs `0 → A → Ind_G A → shiftUp A → 0`
   -- (the exact spelling underlying `tateShiftUpStepIso`).
   have hSA :
@@ -2510,7 +2530,8 @@ theorem conjAgreesAt_R_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
       = (Foundations.tateShiftUpStepIso A H (p + 1)).hom ≫ eqToHom e_a := rfl
   have hIChom : IC.hom
       = (Foundations.tateShiftUpStepIso C H (p + 1 + q)).hom ≫ eqToHom e_c := rfl
-  -- Definitional presentation of the step-iso inverses as raw `TateCohomology.δ` (deg. corr.).
+  -- `IA`/`IC` inverses (rfl: `Iso.trans`/`eqToIso` structure), and the step-iso inverses as raw
+  -- `TateCohomology.δ` (degree corrected) via `tateShiftUpStepIso_inv_eq`.
   have hIAinv : IA.inv
       = eqToHom e_a.symm ≫ (Foundations.tateShiftUpStepIso A H (p + 1)).inv := rfl
   have hICinv : IC.inv
@@ -2519,12 +2540,16 @@ theorem conjAgreesAt_R_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
       = TateCohomology.δ hSA (p + 1 - 1) ≫
         eqToHom (show tateCohomology (Rep.res H.subtype A) (p + 1 - 1 + 1)
             = tateCohomology (Rep.res H.subtype A) (p + 1) by
-          rw [show (p + 1 - 1 + 1 : ℤ) = p + 1 by ring]) := rfl
+          rw [show (p + 1 - 1 + 1 : ℤ) = p + 1 by ring]) :=
+    tateShiftUpStepIso_inv_eq A H (p + 1) hSA
+      (by rw [show (p + 1 - 1 + 1 : ℤ) = p + 1 by ring])
   have hstepinvC : (Foundations.tateShiftUpStepIso C H (p + 1 + q)).inv
       = TateCohomology.δ hSC (p + 1 + q - 1) ≫
         eqToHom (show tateCohomology (Rep.res H.subtype C) (p + 1 + q - 1 + 1)
             = tateCohomology (Rep.res H.subtype C) (p + 1 + q) by
-          rw [show (p + 1 + q - 1 + 1 : ℤ) = p + 1 + q by ring]) := rfl
+          rw [show (p + 1 + q - 1 + 1 : ℤ) = p + 1 + q by ring]) :=
+    tateShiftUpStepIso_inv_eq C H (p + 1 + q) hSC
+      (by rw [show (p + 1 + q - 1 + 1 : ℤ) = p + 1 + q by ring])
   -- `IA.inv = TateCohomology.δ hSA p`, `IC.inv = TateCohomology.δ hSC (p+q) ≫ eqToHom` (degree
   -- bookkeeping).
   have FA2 : IA.inv = TateCohomology.δ hSA p := by
@@ -2672,7 +2697,6 @@ private lemma tateConj_tateδ_shiftDown (M : Rep k G) (H : Subgroup G) [Finite �
               (Foundations.shiftDownShortComplex_shortExact M)) n :=
   (Foundations.tateConj_tateShiftDownStep_naturality (A := M) (H := H) σ n).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **δ-naturality of `tateConj` under the second-slot up-shift SES** (`TateCohomology.δ`
 form). For a normal `H ◁ G`, the Tate connecting map of the restricted
 whole-group up-shift sequence `0 → M → Ind_G M → shiftUp M → 0` commutes with the
@@ -2707,10 +2731,11 @@ private lemma tateConj_tateδ_shiftUp (M : Rep k G) (H : Subgroup G) [Finite ↥
   have hpf : _root_.tateCohomology (Rep.res H.subtype M) (q + 1)
       = _root_.tateCohomology (Rep.res H.subtype M) (q + 1 - 1 + 1) := by
     rw [show q + 1 - 1 + 1 = q + 1 from by omega]
-  -- By definition the up-shift step iso is `eqToHom ≫ (TateCohomology.δ hSE (q+1-1))⁻¹`
-  -- (degree corrected); `d.inv = (TateCohomology.δ hSE (q+1-1))⁻¹` by construction.
+  -- The up-shift step iso is `eqToHom ≫ (TateCohomology.δ hSE (q+1-1))⁻¹` (degree corrected):
+  -- its API lemma `tateShiftUpStepIso_hom_eq`, with `d.inv = (TateCohomology.δ hSE (q+1-1))⁻¹`.
   have hstep : (Foundations.tateShiftUpStepIso M H (q + 1)).hom
-      = (eqToIso hpf).hom ≫ d.inv := rfl
+      = (eqToIso hpf).hom ≫ d.inv :=
+    Foundations.tateShiftUpStepIso_hom_eq M H (q + 1) hSE hpf hiso'
   -- Transport bookkeeping: `tateConj` commutes with the degree `eqToHom`.
   have hcomm := Foundations.tateConj_eqToHom_naturality H σ (show M = M from rfl)
     (show q + 1 = q + 1 - 1 + 1 from by omega) hpf
@@ -2728,10 +2753,9 @@ private lemma tateConj_tateδ_shiftUp (M : Rep k G) (H : Subgroup G) [Finite ↥
             ≫ d.hom := by rw [key2]
       _ = (tateConj (Foundations.shiftUp M) H σ (q + 1 - 1)).hom ≫ d.hom := by
           rw [← Category.assoc, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
-  -- `d.hom = TateCohomology.δ hSE (q+1-1)` (definitional; single-morphism bridge), then
-  -- collapse the `q + 1 - 1 = q` degree bookkeeping.
-  have hdhom : d.hom = TateCohomology.δ hSE (q + 1 - 1) := rfl
-  rw [hdhom] at key
+  -- `d.hom = TateCohomology.δ hSE (q+1-1)` (`asIso_hom`), then collapse the `q + 1 - 1 = q`
+  -- degree bookkeeping.
+  rw [asIso_hom] at key
   rw [show q + 1 - 1 = q from by omega] at key
   exact key
 
@@ -2805,7 +2829,7 @@ theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : 
   -- only moves the length. The remaining shared shape is an abstract `IsTateCup`-transport across a
   -- natural family of change-of-group maps, common to `AgreeRes`, `ConjAgreesAt` and
   -- `TateCorProjAt` (one instance is `conjAgreesAt_step_right_backward_aux`); stating it generally
-  -- is a refactor of all three inductions, out of scope for a port.
+  -- is a refactor of all three inductions, filed as task `port-cup-l28-1-1`.
   constructor
   · intro h A B C φ
     have hSB := (Rep.shortExact_res H.subtype).2 (shiftDownShortComplex_shortExact B)

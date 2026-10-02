@@ -1160,5 +1160,40 @@
   "sites": 2,
   "replacement": "QuotientGroup.quotientQuotientEquivQuotient",
   "techdebt": "TechDebt.md Part III §C4 alias table (row `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`, commit 79319596f; the map's existing `infTransEquiv` and `Foundations.infTransEquiv` rows): the fully qualified spelling, which neither row matches because sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `CFT.Foundations.tateCohomologyFunctor` / `CFT.ProfiniteCohomology.fixedRep` rows). Same term and argument order (`V.toSubgroup U.toSubgroup hVU`), no statement change. Added by task port-classformations-l18-1 for the 2 statement sites in CFT/ClassFormations/WholeLayerHomologyCompact.lean (`wholeInfTransTateTerm_negSucc_single`, `wholeInfTransTateIso_hom_mkQ`)."
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact hSA H",
+  "files": 1,
+  "sites": 2,
+  "replacement": "(Rep.shortExact_res H.subtype).2 hSA",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes (`hS H` -> `H.subtype … hS`), so the substitution needs a whole-application key per argument spelling (precedent: the `tateCohomologyFunctor (k := ℤ)` row). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Added by task port-cup-l28-1 for the statement sites in CFT/Cup/FunctorialTate.lean (`corProj_L_delta_left`, `corProj_R_delta_left`, `agreeRes_L_delta_left`, `agreeRes_R_delta_left`, `tateCor_comp_tateδ_shiftDown`, `tateRes_delta_slide`)."
+ },
+ {
+  "removed": "restrictedShortComplex_shortExact hSC H",
+  "files": 1,
+  "sites": 2,
+  "replacement": "(Rep.shortExact_res H.subtype).2 hSC",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes (`hS H` -> `H.subtype … hS`), so the substitution needs a whole-application key per argument spelling (precedent: the `tateCohomologyFunctor (k := ℤ)` row). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Added by task port-cup-l28-1 for the statement sites in CFT/Cup/FunctorialTate.lean (`corProj_L_delta_left`, `corProj_R_delta_left`, `agreeRes_L_delta_left`, `agreeRes_R_delta_left`, `tateCor_comp_tateδ_shiftDown`, `tateRes_delta_slide`)."
+ },
+ {
+  "removed": "Foundations.restrictedShortComplex_shortExact hSC H",
+  "files": 1,
+  "sites": 1,
+  "replacement": "(Rep.shortExact_res H.subtype).2 hSC",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes (`hS H` -> `H.subtype … hS`), so the substitution needs a whole-application key per argument spelling (precedent: the `tateCohomologyFunctor (k := ℤ)` row). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Added by task port-cup-l28-1 for the statement sites in CFT/Cup/FunctorialTate.lean (`corProj_L_delta_left`, `corProj_R_delta_left`, `agreeRes_L_delta_left`, `agreeRes_R_delta_left`, `tateCor_comp_tateδ_shiftDown`, `tateRes_delta_slide`)."
+ },
+ {
+  "removed": "CFT.Foundations.restrictedShortComplex_shortExact hS H",
+  "files": 1,
+  "sites": 1,
+  "replacement": "(Rep.shortExact_res H.subtype).2 hS",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `restrictedShortComplex_shortExact hS H` (TateChangeOfGroup) -> `(Rep.shortExact_res H.subtype).2 hS`, 'same (18 uses rewritten)'; the bare row of this map has no replacement because the argument order changes (`hS H` -> `H.subtype … hS`), so the substitution needs a whole-application key per argument spelling (precedent: the `tateCohomologyFunctor (k := ℤ)` row). Same proposition, a proof argument of `TateCohomology.δ` (proof-irrelevant): no statement change. Added by task port-cup-l28-1 for the statement sites in CFT/Cup/FunctorialTate.lean (`corProj_L_delta_left`, `corProj_R_delta_left`, `agreeRes_L_delta_left`, `agreeRes_R_delta_left`, `tateCor_comp_tateδ_shiftDown`, `tateRes_delta_slide`)."
+ },
+ {
+  "removed": "Foundations.resFunctor_map_shortExact H.subtype",
+  "files": 1,
+  "sites": 2,
+  "replacement": "(Rep.shortExact_res H.subtype).2",
+  "techdebt": "TechDebt.md Part III §C15 table (Group-change rebuild, commit c79a71c2e): lemma `resFunctor_map_shortExact f hS` (DimensionShift) -> `(Rep.shortExact_res f).2 hS`, 'same statement; Mathlib's is an iff'. Whole-application key for the half-qualified spelling at `f = H.subtype` (the bare row has no replacement since the iff needs `.2`; sigdiff's lookbehind never fires after a dot). Same proposition, a proof argument of `TateCohomology.δ`: no statement change. Added by task port-cup-l28-1 for `tateConj_tateδ_shiftDown` in CFT/Cup/FunctorialTate.lean."
  }
 ]

@@ -192,6 +192,10 @@ This is the level above the degree-`(-1)` carriers `negOneLimitSub` / `augLimitS
 `layerNormLimitMap` and the projection `layerNormLimitToUniversal` to `k`-linear
 maps. -/
 -- blueprint.tex cf:universal-norms (`varprojlim_U C^U` as a `k`-submodule inverse limit)
+-- Tagged (as `negOneLimitSub`): `layerNormLimitMapLinear` / `layerNormLimitToUniversalLinear` and
+-- their consumers feed `x : layerNormLimitSub A` to maps on `layerNormLimit A`, which is only
+-- well-typed at `.implicit` when the carrier is visible.
+@[implicit_reducible]
 noncomputable def layerNormLimitSub :
     Submodule k (∀ U : (OpenNormalSubgroup G)ᵒᵈ,
       Rep.quotientToInvariants A (OrderDual.ofDual U).toSubgroup) where

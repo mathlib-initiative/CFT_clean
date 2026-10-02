@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormLimitToUniversalLinear",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint consumers (`transitionDelta_snakeLift_exists`, `transitionDelta_snakeValue_eq`) through the existing rfl lemma `layerNormLimitToUniversalLinear_apply` by `rw` instead of a terminal `exact`/`rfl` reading it by defeq",
+   "outcome": "worked: no theorem names it any more",
+   "evidence": "seamcheck CFT.ClassFormations.TransitionNormColumnDeltaMap: hidden ours 3 -> 0 (.lake/seams2.json -> .lake/seams3.json)"
+  }
+ ],
+ "reason": "`LinearMap` structure literal over `layerNormLimitToUniversal`; `layerNormLimitToUniversalLinear_apply` is its intended unfolding point.",
+ "task": "port-classformations-l25-1",
+ "date": "2026-10-02"
+}

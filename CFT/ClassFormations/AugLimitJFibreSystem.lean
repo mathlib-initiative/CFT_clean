@@ -252,6 +252,10 @@ theorem augJFibreSet_isClosed (hlc : IsLevelCompact A) (hlc'' : IsLevelCompact A
 `↥(augJFibreSet j x'' V)` of the augmentation layer `augSub A V`, with the induced
 `flexAugTopology` subspace topology. -/
 -- blueprint.tex cf:flexibility (augmentation j-fibre object)
+-- Tagged (as `FlexibleFamily.flexTateZeroFibreObj`): `TopCat.of` the known subspace
+-- `↥(augJFibreSet j x V)`, a transparent wrapper; consumers read section components as
+-- elements of `augSub A V`.
+@[implicit_reducible]
 noncomputable def augJFibreObj (hlc : IsLevelCompact A) (j : A ⟶ A'')
     {x : ∀ U : (OpenNormalSubgroup G)ᵒᵈ, Rep.quotientToInvariants A''
         (OrderDual.ofDual U).toSubgroup}
@@ -268,6 +272,9 @@ topology) and a morphism `V ⟶ U` (`V ≤ U`) to the norm transition
 underlying values to `layerNormTransition_self`/`layerNormTransition_comp`, exactly
 as `negOneFibreFunctor` / `relNegOneFibreFunctor`. -/
 -- blueprint.tex cf:flexibility (augmentation j-fibre inverse system, i = -1)
+-- Tagged (as `FlexibleFamily.flexTateZeroFibreFunctor`): `Functor.mk` of the known objects
+-- `augJFibreObj` and the known restricted norm transitions (laws are Props).
+@[implicit_reducible]
 noncomputable def augJFibreFunctor (hlc : IsLevelCompact A) (j : A ⟶ A'')
     {x : ∀ U : (OpenNormalSubgroup G)ᵒᵈ, Rep.quotientToInvariants A''
         (OrderDual.ofDual U).toSubgroup}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.SUdown",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "none at the definition: the consumer `residualHomologyFibreSet_nonempty` closed `Set.Nonempty` with an anonymous constructor `⟨_, …⟩` whose witness type was unified through the body of the tagged `flexibilityResidualTransitionHomology` (codomain spelled via `SUdown`); rewritten as `Set.nonempty_of_mem ((mem_residualHomologyFibreSet F).2 ⟨w, hw, rfl⟩)` with `LinearMap.mem_range.1` for the range membership",
+   "outcome": "worked: `SUdown` leaves the load-bearing set, the theorem passes at `.implicit`",
+   "evidence": "seamcheck CFT.ClassFormations.ResidualHomologyFibreSet: residualHomologyFibreSet_nonempty needs_ours [SUdown] (.lake/seams3.json) -> module 0 failures (.lake/seams4.json)"
+  }
+ ],
+ "reason": "Not a seam of the definition: an artefact of the consumer's witness elaboration, removed in the consumer proof; the definition (a `Submodule.comap`) is unchanged.",
+ "task": "port-classformations-l25-1",
+ "date": "2026-10-02"
+}

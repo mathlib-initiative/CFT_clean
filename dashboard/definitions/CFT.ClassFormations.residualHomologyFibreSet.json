@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualHomologyFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `mem_residualHomologyFibreSet` (Iff.rfl, ResidualHomologyFibreSet.lean); `residualHomologyFibreSet_nonempty` and `residualHomologyFibreMap_mem` destructure/construct membership through it instead of reading the set image by defeq",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.ResidualHomologyFibreSet: hidden ours 2 -> 0 (.lake/seams.json -> .lake/seams4.json)"
+  }
+ ],
+ "reason": "A `Set.image` of a preimage set (data-level set expression); its membership lemma is the intended unfolding point.",
+ "task": "port-classformations-l25-1",
+ "date": "2026-10-02"
+}

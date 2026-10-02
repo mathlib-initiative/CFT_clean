@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l25-1
 title: "Port 2 ClassFormations module(s), import level 25, slab 11: ResidualHomologyFibreSet, TransitionNormColumnDeltaMap"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l03-1, port-classformations-l08-2, port-classformations-l12-3, port-classformations-l13-1, port-classformations-l14-3, port-classformations-l22-1, port-classformations-l23-1, port-classformations-l24-1, port-classformations-l24-2, port-tatenakayama-l23-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,25 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/RelativeNakayamaTatePontryaginFaithful.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 48. Moved to `port-classformations-l48-3`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/ReciprocityLayerData.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 45. Moved to `port-classformations-l45-3`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 25).
+  2026-10-02 (port-classformations-l25-1, worker): both modules ported, full build green, GATE PASS.
+  ResidualHomologyFibreSet: `CFT.ProfiniteCohomology.homology` -> `groupHomology` (existing map row); new rfl-API lemma
+  `mem_residualHomologyFibreSet` (Iff.rfl) used by `_nonempty` / `residualHomologyFibreMap_mem`; `_nonempty` closes with
+  `Set.nonempty_of_mem` + `LinearMap.mem_range.1` (the anonymous constructor dragged `SUdown` into the load-bearing set).
+  TransitionNormColumnDeltaMap: `fixedRep` -> `Rep.quotientToInvariants` (existing map row). Tagged `@[implicit_reducible]`:
+  `layerNormLimitSub` (UniversalNormLimits; Submodule over the carrier `layerNormLimit A`, as `negOneLimitSub`) — this freed
+  port-source's `respectTransparency.types` flag on `transitionDelta_exists`; `augJFibreObj`, `augJFibreFunctor`
+  (AugLimitJFibreSystem; as `flexTateZeroFibreObj`/`flexTateZeroFibreFunctor`). `change`/terminal `rfl` steps repointed to
+  `layerNormLimitMapLinear_coe`, `layerNormLimitToUniversalLinear_apply`, `layerNormLimitToUniversal_coe`, `mem_augJFibreSet`,
+  `augJTarget_apply`. Extracted `transitionDelta_snakeValue_eq` and `transitionDelta_snakeValue_eq_zero_of_augLimit` out of
+  `transitionDelta_exists` (120+ -> ~50 lines). Unused statement hypotheses kept and silenced with `have _ := h`
+  (`transitionDelta_augLift_exists`: hi hij hexact hmono; `transitionDelta_snakeLift_exists`: hij). No declared seams, no
+  annotations, no map entries.
+  Lessons:
+  - next time, close `Set.Nonempty` with `Set.nonempty_of_mem (mem_X.2 …)` rather than `⟨_, …⟩`: the `_` witness got its type
+    by unifying through the body of an `implicit_reducible` morphism and put an unrelated definition (`SUdown`) in the
+    load-bearing set.
+  - next time a port-source `respectTransparency.types` flag guards a Submodule-over-AddSubgroup carrier mismatch
+    (`x : fooSub A` fed to a map on `foo A`), tag the `fooSub` refinement first: it freed the flag outright here.
+  - watch for seamcheck minimisation cost on homology-heavy modules: ResidualHomologyFibreSet took ~6 min for one failing
+    theorem (`min_ms` 357387 in .lake/seams2.json); fix the proof and re-check only that module.
+

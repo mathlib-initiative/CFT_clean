@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.augJFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (AugLimitJFibreSystem.lean)",
+   "outcome": "worked: no longer in the load-bearing set of `transitionDelta_augLift_exists`; build green",
+   "evidence": "seamcheck CFT.ClassFormations.TransitionNormColumnDeltaMap: hidden ours 3 -> 0 (.lake/seams2.json -> .lake/seams3.json)"
+  }
+ ],
+ "reason": "`TopCat.of` the known subspace `↥(augJFibreSet j x V)` with the known induced topology: a transparent wrapper (precedent: CFT.ClassFormations.FlexibleFamily.flexTateZeroFibreObj).",
+ "task": "port-classformations-l25-1",
+ "date": "2026-10-02"
+}

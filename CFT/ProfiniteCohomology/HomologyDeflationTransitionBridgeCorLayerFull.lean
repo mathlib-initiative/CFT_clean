@@ -351,8 +351,8 @@ private theorem normEndo_corLayerEquiv_reindex
   -- Length (≈60 lines): necessary — a finite-sum reindexing along `corLayerEquiv H V`
   -- (per-summand identity by a representative chase, then `Fintype.sum_bijective` with an explicit
   -- bijection). Already the extracted carrier core of `…_hstar` (extraction done in
-  -- port-profinitecohomology-l24-1); the bijection is specific to the two layer presentations, so no
-  -- further general lemma. Strategy direct, not circular.
+  -- port-profinitecohomology-l24-1); the bijection is specific to the two layer presentations,
+  -- so no further general lemma. Strategy direct, not circular.
   have : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
     layerBridge_quotOfQuot_normal
   have : (restrictionONS H V : Subgroup H).Normal := (restrictionONS H V).isNormal'
@@ -478,7 +478,8 @@ theorem deflationHomology_transition_bridge_corLayer_hstar
   -- `hcoeff` of the four-fold `groupHomology.map` fusion; the long carrier reindexing was extracted
   -- to `normEndo_corLayerEquiv_reindex` (port-profinitecohomology-l24-1). What remains is the
   -- conversion of each factor to `groupHomology.map` plus the two legs — necessary. Construction
-  -- issue: no vector-level API for the fused coefficient composite (see the annotation). Not circular.
+  -- issue: no vector-level API for the fused coefficient composite (see the annotation).
+  -- Not circular.
   have : (V : Subgroup G).Normal := V.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
   have : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=

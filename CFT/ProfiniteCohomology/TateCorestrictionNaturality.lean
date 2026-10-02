@@ -283,6 +283,12 @@ theorem tateLayerCor_naturality_atoms_neg
         ≫ tateLayerCor A H (U : Subgroup G) hUH i
       = tateLayerCor A H (V : Subgroup G) hVH i
         ≫ tateProfiniteTransition A hVU i hi := by
+  -- Length (~95 lines): necessary — after the finite crux `tateCor_comp_deflation` the residual
+  -- is the transport of the deflation subgroup between the `restrictionONS`/`subgroupOf`
+  -- presentations through `tateNegIsoHomology` and three relabelling isos. The 12-line crux
+  -- prefix is shared with `tateLayerCor_naturality_atoms_zero`, but the residuals are degree-
+  -- specific (homology vs. invariants presentations), so no common lemma states both; the
+  -- presentation seam is the construction question (annotation). Not circular.
   classical
   have hqn : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
     (‹(U : Subgroup G).Normal›).map (QuotientGroup.mk' (V : Subgroup G))
@@ -569,6 +575,9 @@ private lemma corInvariants_corLayer_cosetSum (U : Subgroup G) [U.Normal] (hUH :
         (Rep.quotientToInvariants A U).V) : A.V)
       = ∑ q : Quotient (QuotientGroup.rightRel H),
           A.ρ (q.out)⁻¹ ((wL : (Rep.quotientToInvariants A U).V) : A.V) := by
+  -- Length (~60 lines): necessary — the single-layer coset sum is reindexed along
+  -- `corCosetEquiv` and each term is identified on underlying vectors; the reusable step
+  -- (`corInvariants_coe_apply'`, Foundations) is already used. Strategy direct, not circular.
   classical
   let iHU : Fintype (Quotient (QuotientGroup.rightRel (corLayerSubgroup H U))) :=
     Fintype.ofFinite _
@@ -659,6 +668,12 @@ private lemma corInvariants_doubleLayer_cosetSum
           A.ρ (q.out)⁻¹ (((wR : (Rep.quotientToInvariants (Rep.quotientToInvariants A V)
               (quotOfQuot V U)).V) :
             (Rep.quotientToInvariants A V).V) : A.V) := by
+  -- Length (~105 lines, > 100): extraction attempted — the single-layer half is already the
+  -- separate lemma `corInvariants_corLayer_cosetSum`, and the `corInvariants` unfolding is the
+  -- Foundations API `corInvariants_coe_apply'`. What remains is intrinsic: the double coset
+  -- reindexing `corCosetEquiv (corLayerSubgroup H V) N'` composed with the `H\G` transversal
+  -- lift (`hlift`, `hterm`), whose term identity needs both layers' invariance facts in scope;
+  -- splitting it further would only move these hypotheses into signatures. Not circular.
   classical
   set N' := quotOfQuot V U with hN'
   let iL' : Fintype (Quotient (QuotientGroup.rightRel
@@ -767,7 +782,6 @@ private lemma corInvariants_doubleLayer_cosetSum
 -- `fun x hx => …` membership proof is unused, and renaming it changes the signature
 -- (PORT_STANDARD rule 5; the sigdiff is textual).
 set_option linter.unusedVariables false in
-set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 400000 in
 -- blueprint.tex profinite-cohom:functor-limit (c) (degree-zero branch, i = 0)
 omit [TotallyDisconnectedSpace G] [TotallyDisconnectedSpace ↥H] in
@@ -783,6 +797,12 @@ theorem tateLayerCor_naturality_atoms_zero
         ≫ tateLayerCor A H (U : Subgroup G) hUH i
       = tateLayerCor A H (V : Subgroup G) hVH i
         ≫ tateProfiniteTransition A hVU i hi := by
+  -- Length (~140 lines, > 100): extraction done for the two coset sums
+  -- (`corInvariants_corLayer_cosetSum`, `corInvariants_doubleLayer_cosetSum`) and the eqToHom
+  -- push (`tateZeroπ_eqToHom_fixedRep_push`); the remaining length is the degree-0 descent of
+  -- every Tate factor to its `tateZeroπ` presentation, one cancellation per factor of the
+  -- square, each specific to its factor. The crux prefix is shared with `_neg` (12 lines; not
+  -- worth a lemma whose statement would be the whole residual goal). Not circular.
   classical
   have hqn : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
     (‹(U : Subgroup G).Normal›).map (QuotientGroup.mk' (V : Subgroup G))
@@ -992,7 +1012,6 @@ theorem tateLayerCorNatTrans_app (i : ℤ) (hi : i ≤ 0) (U : CorIndex H) :
       haveI : (U.val : Subgroup G).Normal := U.val.isNormal'
       tateLayerCor A H U.val U.prop i :=
   rfl
-
 
 end DeflationCompat
 

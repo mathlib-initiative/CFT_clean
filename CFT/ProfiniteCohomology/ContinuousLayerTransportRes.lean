@@ -50,6 +50,16 @@ by `finiteGroupCohomologyIso` on source and target:
 `forget_continuousLayerRes_eq_conj` (fact 2), `continuousLayerTransportMap`,
 `layerTransportNatTrans`, `continuousInf`, `restrictionONS`.
 
+## Reshape
+
+(`tasks/sources/CONTCOHOM_TOPREP.md` §2.) At `port-source` the finite layer
+`fixedRepTop A W₀` was definitionally `discreteModel (fixedRep A W₀)`, so `fgc_full` applied to
+a class `y` of `(finiteLayerSystemCont A n).obj W₀` directly. On Mathlib's `TopRep` API the layer
+is `(relInvariantsFunctor k W₀).obj (discreteModel A)`, so `fgc_full` is replaced by the layer
+identification `contLayerIso A W₀ n` (`= fgc_full` after the relabelling iso
+`relInvariantsDiscreteModelIso`, `CupColimitCont.lean`), and the H-side cocone leg takes the
+discrete model `continuousInf (discreteModel (Rep.res H.subtype A))`.
+
 -- blueprint.tex triviality:sylow (2) (per-layer transport ↔ continuous restriction)
 -/
 
@@ -76,7 +86,7 @@ The degree-`W₀` component of `layerTransportNatTrans A H hHc n`, applied to th
   `z := fgc_range.inv (Foundations.res (fgc_full.hom y))`,
 
 equals the continuous finite-layer restriction of `y`, where
-`fgc_full := finiteGroupCohomologyIso (Rep.quotientToInvariants A W₀) n` and
+`fgc_full := contLayerIso A W₀ n` (the layer identification; reshaped, see the module doc) and
 `fgc_range := finiteGroupCohomologyIso
   (Rep.res (layerHom H W₀).range.subtype (Rep.quotientToInvariants A W₀)) n`.
 

@@ -425,7 +425,6 @@ theorem cokerRangeInflMap_comm_δ {V U : OpenNormalSubgroup G}
     (domCoeffIncl A H h) (codCoeffIncl A H h) (cokerCoeffMap A H h)
     (coeffComparison_naturality A H h) (cokerProj_comp_cokerCoeffMap A H h) i j hij
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Continuous-shape naturality of the connecting map** (`triviality:sylow`
 clause (2)).  For `f : U ⟶ V` in `(OpenNormalSubgroup G)ᵒᵖ`, the coker-side
@@ -646,6 +645,13 @@ theorem layerTransportTermShortComplex_exact_levelwise (hHc : IsClosed (H : Set 
     (U : (OpenNormalSubgroup G)ᵒᵖ) :
     ((layerTransportTermShortComplex A H hHc i j hij).map
       ((CategoryTheory.evaluation (OpenNormalSubgroup G)ᵒᵖ (ModuleCat.{u} k)).obj U)).Exact := by
+  -- Length (~80 lines): necessary in substance — exactness of the ordinary short complex `T`
+  -- (LES exactness at the middle term plus the factorisation `τ = H(coeffComparison) ≫ H(bridge)`
+  -- with the bridge an iso, `hTexact`) and its transport across three `finiteGroupCohomologyIso`s
+  -- (two square obligations). The general step is already extracted (`transportCoeff_eq`,
+  -- `coeffCokerδ_layerTransportMap_zero`); what remains is one-off bookkeeping. The construction
+  -- question is `finiteGroupCohomologyIso` lacking an iso-of-short-complexes form (see the
+  -- annotation); strategy direct, not circular.
   have : (U.unop : Subgroup G).Normal := U.unop.isNormal'
   have : ((U.unop : Subgroup G).subgroupOf H).Normal := U.unop.isNormal'.subgroupOf H
   -- The three `finiteGroupCohomologyIso` identifications between the evaluated

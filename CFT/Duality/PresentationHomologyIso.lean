@@ -305,61 +305,12 @@ theorem deflNegSc_homologyMap_eq (n : ℕ) [NeZero n] :
           ≫ (tateNegIsoHomology (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))
             (-(n + 1 : ℤ)) n (by ring)).inv := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
-  -- Step: isoSc' functoriality split of `deflNegSc = isoSc'.hom ≫ homMk ≫ isoSc'.inv`.
-  have hsplit :
-      ShortComplex.homologyMap (deflNegSc A C hVU (m + 1))
-        = ShortComplex.homologyMap
-              (HomologicalComplex.isoSc'
-                (tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)))
-                (-((↑(m + 1) : ℤ) + 2)) (-((↑(m + 1) : ℤ) + 1)) (-((↑m : ℤ) + 1))
-                (by rw [CochainComplex.prev]; push_cast; ring)
-                (by rw [CochainComplex.next]; push_cast; ring)).hom
-          ≫ ShortComplex.homologyMap
-              (ShortComplex.homMk
-                (deflNegTermMap A C hVU (m + 1 + 1))
-                (deflNegTermMap A C hVU (m + 1))
-                (deflNegTermMap A C hVU m)
-                (deflNegTermMap_comm_d_neg A C hVU (m + 1))
-                (deflNegTermMap_comm_d_neg A C hVU m) :
-                  (tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))).sc'
-                      (-((↑(m + 1) : ℤ) + 2)) (-((↑(m + 1) : ℤ) + 1)) (-((↑m : ℤ) + 1))
-                    ⟶ (tateComplex (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))).sc'
-                      (-((↑(m + 1) : ℤ) + 2)) (-((↑(m + 1) : ℤ) + 1)) (-((↑m : ℤ) + 1)))
-          ≫ ShortComplex.homologyMap
-              (HomologicalComplex.isoSc'
-                (tateComplex (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)))
-                (-((↑(m + 1) : ℤ) + 2)) (-((↑(m + 1) : ℤ) + 1)) (-((↑m : ℤ) + 1))
-                (by rw [CochainComplex.prev]; push_cast; ring)
-                (by rw [CochainComplex.next]; push_cast; ring)).inv := by
-    rw [← ShortComplex.homologyMap_comp, ← ShortComplex.homologyMap_comp]
-    rfl
-  rw [hsplit, deflNegSc_middle_homMk_homologyMap_eq A C hVU m,
-    show ShortComplex.homologyMap
-          (HomologicalComplex.isoSc'
-            (tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)))
-            (-((↑(m + 1) : ℤ) + 2)) (-((↑(m + 1) : ℤ) + 1)) (-((↑m : ℤ) + 1))
-            (by rw [CochainComplex.prev]; push_cast; ring)
-            (by rw [CochainComplex.next]; push_cast; ring)).hom
-        = (HomologicalComplex.homologyIsoSc'
-            (tateComplex (Rep.quotientToInvariants (homRep A C) (V : Subgroup G)))
-            (-((↑(m + 1) : ℤ) + 2)) (-((↑(m + 1) : ℤ) + 1)) (-((↑m : ℤ) + 1))
-            (by rw [CochainComplex.prev]; push_cast; ring)
-            (by rw [CochainComplex.next]; push_cast; ring)).hom from rfl,
-    show ShortComplex.homologyMap
-          (HomologicalComplex.isoSc'
-            (tateComplex (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)))
-            (-((↑(m + 1) : ℤ) + 2)) (-((↑(m + 1) : ℤ) + 1)) (-((↑m : ℤ) + 1))
-            (by rw [CochainComplex.prev]; push_cast; ring)
-            (by rw [CochainComplex.next]; push_cast; ring)).inv
-        = (HomologicalComplex.homologyIsoSc'
-            (tateComplex (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)))
-            (-((↑(m + 1) : ℤ) + 2)) (-((↑(m + 1) : ℤ) + 1)) (-((↑m : ℤ) + 1))
-            (by rw [CochainComplex.prev]; push_cast; ring)
-            (by rw [CochainComplex.next]; push_cast; ring)).inv from rfl,
-    tateNegIsoHomology_eq_homologyIsoSc'_trans A C V m,
+  rw [tateNegIsoHomology_eq_homologyIsoSc'_trans A C V m,
     tateNegIsoHomology_eq_homologyIsoSc'_trans A C U m]
-  simp only [Nat.succ_eq_add_one, Iso.trans_hom, Iso.trans_inv, Iso.symm_hom, Iso.symm_inv]
-  simp only [Category.assoc]
+  simp only [deflNegSc, ShortComplex.homologyMap_comp, Iso.trans_hom, Iso.trans_inv,
+    Iso.symm_hom, Iso.symm_inv, Category.assoc]
+  rw [deflNegSc_middle_homMk_homologyMap_eq A C hVU m]
+  simp [HomologicalComplex.homologyIsoSc']
 
 -- The `tateNegIsoHomology` / `deflNegSc` homology terms in this negative-degree,
 -- `OpenNormalSubgroup`-coerced context are large; the leg-cancellation `simp`
@@ -559,9 +510,9 @@ theorem deflNegSc_homologyMap_eq_deflationTateNeg' (m : ℕ) :
   simp only [Category.assoc]
   rw [h4']
 
--- Transparency relaxed for the cross-degree Tate defeq
--- (`-(↑(m+2)+1)` vs `-(↑m+3)`), as elsewhere in this module.
-set_option backward.isDefEq.respectTransparency false in
+-- Elaborates at default transparency settings; its stored term still unfolds Mathlib's
+-- `tateCohomologyFunctor`/`HomologicalComplex.homologyFunctor` at the cross-degree Tate defeq
+-- (`-(↑(m+2)+1)` vs `-(↑m+3)`): an upstream seam (seamcheck), no CFT definition involved.
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ ↑A] in
 /-- **Final assembly link** (`dual-3-2-2-2-1-3-3-2-1-2-3-2`): the concrete
 `deflNegSc` short-complex homology map equals the `deflCochain`/`truncHomComplex`
@@ -604,10 +555,9 @@ theorem deflNegSc_homologyMap_eq_deflCochain_transport (m : ℕ) :
       (Rep.quotientToInvariants (homRep A C) (V : Subgroup G))
       (Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G)) m)).symm
 
--- Transparency relaxed: the `m + 2` branch unfolds
--- `deflThirdCompatIso` and re-checks the heavy negative-int Tate-degree defeq
--- (`-(↑(m+2)+1)` vs `-(↑m+3)`) also present in the sublemmas consumed here.
-set_option backward.isDefEq.respectTransparency false in
+-- Elaborates at default transparency settings; the `m + 2` branch's stored term re-checks the
+-- negative-int Tate-degree defeq (`-(↑(m+2)+1)` vs `-(↑m+3)`) through Mathlib's
+-- `tateCohomologyFunctor`: an upstream seam (seamcheck), no CFT definition involved.
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ ↑A] in
 /-- **Final reconciliation** (`dual-3-2-2-2-1-3-3-2-1-3`, deliverable of parent
 `dual-3-2-2-2-1-3-3-2-1`).

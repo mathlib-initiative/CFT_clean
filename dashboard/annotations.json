@@ -32,6 +32,70 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
+ "CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::deflNegSc_homologyMap_eq": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateComplexFunctor",
+   "groupHomology",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homologyIsoSc'",
+   "CochainComplex.ConnectData.X",
+   "HomologicalComplex.homology",
+   "CochainComplex.ConnectData.d",
+   "CategoryTheory.ShortComplex.homologyMapIso"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): without the flag the closing `simp [HomologicalComplex.homologyIsoSc']` leaves the `natIsoSc'` conjugation goal unsolved: the `homologyIsoSc'`/`tateNegIsoHomology` terms are typed at `(tateCohomologyFunctor _).obj _`/`HomologicalComplex.homology`, and matching them needs Mathlib's `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor` and the `ConnectData` object identification to unfold. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
+ },
+ "CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::deflNegSc_homologyMap_eq_deflationTateNeg": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateComplexFunctor",
+   "groupHomology",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homology"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): without the flag the reassociating `simp` makes no progress and the following `rw [← h1]` cannot find its pattern: the `tateNegIsoHomology` legs are typed at `(tateCohomologyFunctor _).obj _` vs `groupHomology`; only Mathlib's `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor`, `groupHomology` must unfold. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
+ },
+ "CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::deflNegSc_homologyMap_eq_deflationTateNeg'": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateComplexFunctor",
+   "groupHomology",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homology"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): without the flag the reassociating `simp` makes no progress and the following `rw` cannot find its pattern (same object-boundary as `deflNegSc_homologyMap_eq_deflationTateNeg`); only Mathlib's `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor`, `groupHomology` must unfold. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
+ },
+ "CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::deflNegSc_homologyMap_groupHomology_eq": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateComplexFunctor",
+   "groupHomology",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homology"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): the closing `simp` makes no progress without the flag: `tateNegIsoHomology` is typed at `(tateCohomologyFunctor _).obj _` vs `HomologicalComplex.homology` / `groupHomology`; only Mathlib's `tateCohomologyFunctor`, `tateComplexFunctor`, `HomologicalComplex.homologyFunctor`, `groupHomology` must unfold. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
+ },
+ "CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::tateNegIsoHomology_eq_homologyIsoSc'_trans": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateComplexFunctor",
+   "groupHomology",
+   "tateCohomologyFunctor",
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.d"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): the closing `simp only [Iso.trans_hom, Iso.symm_hom]` makes no progress without the flag: the `≪≫` composite crosses the `tateComplex.sc'` ↔ `inhomogeneousChains.sc'` object boundary, which is only definitional through Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X`/`d` and `HomologicalComplex.shortComplexFunctor'`. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],

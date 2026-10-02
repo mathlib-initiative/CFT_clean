@@ -1,0 +1,14 @@
+{
+  "definition": "CFT.ProfiniteCup.cruxHom",
+  "verdict": "tagged",
+  "tried": [
+    {
+      "fix": "@[implicit_reducible] on cruxHom (ShortComplex.Hom literal: τ₁ := exact.lift …, τ₂ := cruxτ₂, τ₃ := cruxτ₃, squares by proof) in LayerDualColumnDeltaNaturality",
+      "outcome": "dropped from the needs of residualBridge_apply_eq_tau1 and profiniteLayerCup_evalPairing_bridge_torsion; dependents LayerEvalPairingBridgeTorsion and Duality.DualPreValue build unchanged; LayerDualColumnDeltaNaturality's own seamcheck rows are Mathlib-only",
+      "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion CFT.ProfiniteCup.LayerDualColumnDeltaNaturality: cruxHom in no needs_ours"
+    }
+  ],
+  "reason": "Transparent wrapper: a ShortComplex.Hom literal of named legs (like ShortComplex.mk of known maps).",
+  "task": "port-profinitecup-l28-1",
+  "date": "2026-10-02"
+}

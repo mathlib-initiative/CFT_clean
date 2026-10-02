@@ -402,7 +402,8 @@ noncomputable def DiagonalApprox.relabel (e : G₁ ≃* G₂) (D : DiagonalAppro
       (congrArg (fun m => ι.hom.f 0 ≫ R.map m) D.aug).trans hcov
     -- The tail, inside the image of `R`: `res` fixes the left unitor (the two unit objects are
     -- defeq); under the declaration's `respectTransparency.types false` marker `rw [hstar]`
-    -- crosses the `mapHomologicalComplex`/`resFunctor.obj` junction (`port-source`: `erw`).
+    -- crosses the `mapHomologicalComplex`/`resFunctor.obj` junction (`port-source` needed an
+    -- extended rewrite).
     have htail :
         (resTensorIso e.toMonoidHom ((X₂).X 0) ((X₂).X 0)).hom ≫
           MonoidalCategory.tensorHom (ι.inv.f 0) (ι.inv.f 0) ≫
@@ -476,8 +477,8 @@ theorem cochainCup_relabel (e : G₁ ≃* G₂) (D : DiagonalApprox k G₂)
   -- `Functor.mapHomologicalComplex.obj.X` is a semireducible delta step), so plain `rw`/`simp`/
   -- `conv` cannot even *match* the pattern `ι.inv.f r ≫ ι.hom.f r ≫ g` without the
   -- declaration's `respectTransparency.types false` marker (removing it breaks this proof from
-  -- the `cochainCup_def` step on); with it, plain `rw` crosses the gap (`port-source` used
-  -- `erw`).
+  -- the `cochainCup_def` step on); with it, plain `rw` crosses the gap (`port-source` needed an
+  -- extended rewrite).
   have hcancel : ∀ (r : ℤ) {Z : Rep k G₁}
       (g : (Rep.resFunctor e.toMonoidHom).obj ((completeStandardComplex k G₂).X r) ⟶ Z),
       (completeStandardComplexRelabelIso e).inv.f r

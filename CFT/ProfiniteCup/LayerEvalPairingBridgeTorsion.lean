@@ -268,6 +268,7 @@ theorem residualBridge_tensorCoeff_compat
   erw [Cup.evalPairing_hom_tmul, Cup.evalPairing_hom_tmul]
   exact residualBridge_apply_eq_tau1 hVfix1 hVfix2 hSD hSA_V hdiv ψ x
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The torsion-end coefficient-cup bridge** (the deliverable of
 `profinite-cup-10-5-3-3-3-1-2-1`; torsion analogue of
 `profiniteLayerCup_evalPairing_bridge`, valid with `SA.X₃` only

@@ -1432,7 +1432,8 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
       rw [← Category.assoc pref, ← hGd, Linear.smul_comp]
       congr 1
       simp only [Category.assoc]
-      erw [tateRes_delta_slide hSC H hpq]
+      rw [← tateDegCast_eq_eqToHom (shiftDownShortComplex C).X₁ hpq,
+        tateRes_delta_slide hSC H hpq]
       rfl
     have hR2 : s • (((MonoidalCategory.tensorHom (tateRes A H p) (tateRes B H q)) ≫
           tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
@@ -1452,8 +1453,12 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
               (tateRes ((shiftDownShortComplex B).X₁) H (q + 1)) := by
         rw [hpref, tensorHom_comp_tensorHom, tensorHom_comp_tensorHom,
           Category.comp_id, Category.id_comp]
+        -- `erw`, not `rw`: the lemma is stated at `(shiftDownShortComplex B).X₃`, the goal at `B`.
         erw [CFT.Foundations.tateRes_comp_tateδ hSB H q]
       rw [Category.assoc, ← Linear.comp_smul]
+      -- `erw`, not `rw`: `hHd` is spelled at `((shiftDownShortComplex ·).map res).X₃` with
+      -- `eqToHom`, the goal at `Rep.res H.subtype B` with `tateDegCast`; folding the casts and
+      -- `simp only [ShortComplex.map_X₃]` still leaves `Rep.of (… ∘ H.subtype)` vs `Rep.res`.
       erw [hHd]
       have hbridge := congrArg (· ≫ tateCup (Rep.res H.subtype A)
           (Rep.res H.subtype ((shiftDownShortComplex B).X₁))
@@ -1515,7 +1520,8 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
       rw [← Category.assoc pref, ← hGd, Linear.smul_comp]
       congr 1
       simp only [Category.assoc]
-      erw [tateRes_delta_slide hSC H hpq]
+      rw [← tateDegCast_eq_eqToHom (shiftUpShortComplex C).X₁ hpq,
+        tateRes_delta_slide hSC H hpq]
     have hpp : pref ≫ MonoidalCategory.tensorHom (tateRes A H p) (tateRes B H (q + 1))
         = MonoidalCategory.tensorHom (tateRes A H p)
             (tateRes ((shiftUpShortComplex B).X₃) H q) ≫
@@ -1524,7 +1530,7 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
             (TateCohomology.δ hSBH q) := by
       rw [hpref, tensorHom_comp_tensorHom, tensorHom_comp_tensorHom,
         Category.comp_id, Category.id_comp]
-      erw [CFT.Foundations.tateRes_comp_tateδ hSB H q]
+      rw [CFT.Foundations.tateRes_comp_tateδ hSB H q]
       rfl
     have hR2 : s • ((MonoidalCategory.tensorHom (tateRes A H p)
             (tateRes ((shiftUpShortComplex B).X₃) H q) ≫
@@ -1537,6 +1543,9 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
           tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
             ((Rep.resFunctor H.subtype).map φ) p (q + 1)) := by
       rw [Category.assoc, ← Linear.comp_smul]
+      -- `erw`, not `rw`: `hHd` is spelled at `((shiftUpShortComplex ·).map res).X₃` with
+      -- `eqToHom`, the goal at `Rep.res H.subtype (shiftUpShortComplex ·).X₃` with `tateDegCast`;
+      -- folding the casts and `simp only [ShortComplex.map_X₃]` still leaves `Rep.of (… ∘ ·)`.
       erw [hHd]
       have hbridge := congrArg (· ≫ tateCup (Rep.res H.subtype A) (Rep.res H.subtype B)
           (Rep.res H.subtype C) ((Rep.resFunctor H.subtype).map φ) p (q + 1)) hpp

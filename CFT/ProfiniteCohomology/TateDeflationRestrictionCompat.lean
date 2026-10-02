@@ -66,7 +66,7 @@ universe u
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` is `instanceReducible`, so the statements below stay
 -- defeq-interchangeable with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteTateDeflationRestrictionCompat (α : Type*)
+private noncomputable local instance instFintypeOfFiniteTateDeflationRestrictionCompat (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 
@@ -123,12 +123,17 @@ theorem corLayer_compat_layerBridge_fold {V U : Subgroup G} [V.Normal] [U.Normal
           ((layerBridgeEquiv H V U hVU).symm w) := by
   refine QuotientGroup.induction_on w fun h => ?_
   apply Subtype.ext
-  simp only [compatiblePairSubEquiv_coe_apply, corLayerEquiv_coe, layerBridgeEquiv_symm_mk,
+  rw [layerBridgeEquiv_symm_mk]
+  simp only [compatiblePairSubEquiv_coe_apply, corLayerEquiv_coe,
     MulEquiv.subgroupCongr_apply, Subgroup.coe_subtype, restrictionQuotientMap,
     QuotientGroup.map_mk]
   rw [MulEquiv.symm_apply_eq]
-  exact (DFunLike.congr_fun (Foundations.infTransEquiv_comp_mk'_mk' V U hVU)
-    (H.subtype h)).symm
+  -- Normalise the third-iso identity to the coercion spelling of the goal, so the
+  -- closing `exact` is syntactic (no `MonoidHom.comp`/`mk'` unfolding).
+  have key := DFunLike.congr_fun (Foundations.infTransEquiv_comp_mk'_mk' V U hVU) (H.subtype h)
+  simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply, Subgroup.coe_subtype,
+    MulEquiv.coe_toMonoidHom] at key
+  exact key.symm
 
 end RelabelGroupLemmas
 
@@ -145,6 +150,7 @@ the corresponding object of the reindexed `H`-side deflation system
 (presented with the `restrictionONS H W` `Fintype` instance). The two objects
 differ only in the (subsingleton) `Fintype` instance on `H/(H∩W)`, exactly the
 cast used by `tateProfiniteResNatTrans` (`TateRestrictionLimitAssembly.lean`). -/
+@[implicit_reducible]
 noncomputable def tateLayerResCast (W : OpenNormalSubgroup G) (i : ℤ) :
     (_root_.tateCohomologyFunctor i).obj
         (Rep.quotientToInvariants (Rep.res H.subtype A) ((W : Subgroup G).subgroupOf H))
@@ -1438,8 +1444,10 @@ theorem hSide_deflation_transition_transport
   have : (V : Subgroup G).Normal := V.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
   have : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
-  unfold tateLayerRes
-  simp only [Category.assoc]
+  -- `rw` with the equation lemma (not `unfold`, which deltas): the trailing `eqToHom` of
+  -- `tateLayerRes` is between instance-defeq objects, so `eqToHom_refl` clears it.
+  rw [tateLayerRes]
+  simp only [Category.assoc, eqToHom_refl, Category.id_comp]
   congr 1
   exact hSide_deflation_transition_transport_inner A H hVU i hi
 

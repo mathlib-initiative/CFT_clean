@@ -40,6 +40,26 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.ProfiniteCohomology.CoeffNormCoindBridge::maxRecDepth=4000::coeffNorm_coindCoinvIso_coindFixedIso_compat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.coindFixedIso",
+   "CFT.ProfiniteCohomology.coindFixedEquiv",
+   "CFT.ProfiniteCohomology.normEndo",
+   "CFT.ProfiniteCohomology.coindCoinvIso"
+  ],
+  "note": "Declared by its (inherited) maxRecDepth marker; seamcheck did not finish minimising this row (captured=false: unminimised superset, not judged by the gate). The proof rewrites with the element readoffs `coindCoinvIso_hom_apply`, `coeffNorm_hom_apply_mk`, `normEndo_coind_apply` after a `change` folding both coind maps to their readoffs; coindFixedIso/coindFixedEquiv (api-lemma, port-profinitecohomology-l07-3) and normEndo (api-lemma, port-classformations-l09-1) already have verdicts. Task port-profinitecohomology-l21-1."
+ },
+ "CFT.ProfiniteCohomology.CoeffNormCoindBridge::maxRecDepth=4000::coindCoinvIso_hom_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.coindCoinvIso",
+   "CFT.ProfiniteCohomology.corLayerCoinvCoeffIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso"
+  ],
+  "note": "Declared by its (inherited) maxRecDepth marker; seamcheck did not finish minimising this row (captured=false), so its recorded set is an unminimised superset and the gate does not judge it. The proof folds the four-factor Ind-route composite defining `coindCoinvIso` (Rep.indCoindIso / corLayerCoinvCoeffIso / quotientToCoinvariantsInd*Iso) to its nested application by `show ... from rfl`, then reads off generators with the existing API (`Representation.coindMap_coe_apply_apply`, `Rep.indToCoindAux_*`). The `respectTransparency.types` flag of the source and its `erw` are gone. quotientToCoinvariantsInd(CorLayer)Iso have api-lemma verdicts (port-profinitecohomology-l08-2); coindCoinvIso is the generator readoff this theorem itself provides. Task port-profinitecohomology-l21-1."
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [
@@ -101,6 +121,15 @@
   "task": "port-profinitecohomology-l01-6-1",
   "date": "2026-09-30",
   "evidence": ".lake/seams1.json"
+ },
+ "CFT.ProfiniteCohomology.TateCorLayerCoeffTransport::maxHeartbeats=800000::tateTransportTailPrefix_conj": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerIndCoeff",
+   "groupHomology.functor",
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "Declared by its (inherited, measured: 400000 whnf-times-out at the `map_comp` step) heartbeat marker. The `htp` step unseals the base-change iso through its rfl API lemmas (`quotientToCoinvariantsIndCorLayerShapiroIsoSealed_eq`, `quotientToCoinvariantsIndCorLayerIsoSealed_eq`) and closes with term-mode `Functor.map_comp`; the residual is one delta of the deliberate seal `corLayerIndCoeff` (verdict api-lemma, port-profinitecohomology-l08-2: the seal is the point, its rfl lemmas are already used here) plus the Mathlib `groupHomology.functor`/`quotientToCoinvariantsFunctor` middle object, which no CFT tag can remove (same mechanism as HomologyIndIsoCoinf::indIso_coinflation_corLayer_compat_functorForm_sealed). Task port-profinitecohomology-l21-1."
  },
  "CFT.ProfiniteCohomology.TateNegOneCounitConj::backward.isDefEq.respectTransparency.types=false::cosetSumModHomZero_eq_homologyIsoOp_hom_conj": {
   "cause": "construction",

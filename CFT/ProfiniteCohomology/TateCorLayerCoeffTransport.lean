@@ -80,7 +80,7 @@ universe u
 -- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
 -- A named `local instance` is `instanceReducible`, so the statements below stay
 -- defeq-interchangeable with the `Fintype.ofFinite _` spelling of the neighbouring modules.
-noncomputable local instance instFintypeOfFiniteTateCorLayerCoeffTransport (α : Type*)
+private noncomputable local instance instFintypeOfFiniteTateCorLayerCoeffTransport (α : Type*)
     [Finite α] : Fintype α :=
   Fintype.ofFinite α
 

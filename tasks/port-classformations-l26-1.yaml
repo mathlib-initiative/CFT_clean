@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l26-1
 title: "Port 1 ClassFormations module(s), import level 26, slab 11: TransitionNormColumnDeltaExact"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-2, port-classformations-l08-1, port-classformations-l09-2, port-classformations-l16-1, port-classformations-l24-1, port-classformations-l25-1, port-finitereciprocity-l23-1, port-profinitecohomology-l05-2]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,22 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteNakayamaTatePontryaginApply.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 49. Moved to `port-classformations-l49-3`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteLayerHomTN.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 46. Moved to `port-classformations-l46-3`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 26).
+  2026-10-02 (worker, port-classformations-l26-1): TransitionNormColumnDeltaExact ported, green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row, TechDebt §C4). No map entries added.
+  - `[TotallyDisconnectedSpace G]` dropped from the file's `variable` line: no declaration uses it, and omitting it
+    per theorem cascaded through all of them (TechDebt §12 row `unusedSectionVars`: drop it from `variable` instead).
+    Instance binder only; positional callers unaffected.
+  - Seams: none declared. Repointed to API lemmas with existing verdicts (AddInvLim/layerNormLimit via
+    `mem_layerNormLimit`, layerNormLimitSub via `mem_layerNormLimitSub`, layerNormLimitMap(Linear) via `_coe`,
+    layerNormLimitToUniversal(Linear) via `_coe`/`_apply`, tateZeroDiagLinear via `_val_apply`, layerTateZeroCoeffMap
+    via `_mk`). New verdicts (api-lemma): `transitionNormImage` (use `mem_transitionNormImage`), `tateZeroLimitIStar`
+    (new rfl lemma `tateZeroLimitIStar_val_apply`). Remaining failures are convention-only (OrderDual, Function.Surjective).
+  - Long proof `iStar_ker_le_transitionDelta_range` (~80 -> ~50 lines): extracted the levelwise norm-kernel step as
+    `fixedRepMap_layerNormLimit_mem_normKer`; three-questions comment above it.
+  Lessons:
+  - Next time a coherence hypothesis comes from `x.2` of an `AddInvLim`-carved subgroup, apply it through the part's
+    `mem_*` iff lemma (`(mem_layerNormLimit (A := A)).mp aL.2 h`) — the bare `aL.2 h` application is an `ours` seam on
+    `AddInvLim` + the carrier def.
+  - Watch for `OrderDual.toDual_le_toDual.mpr h` ascribed to `toDual a ≤ U`: it instantiates the index as
+    `toDual (ofDual U)`, so later `rw`s miss syntactically; use `OrderDual.toDual_le.mpr h` to keep the index `U`.
+

@@ -79,10 +79,23 @@ notes: |
     `residualNormImageTermTopology_continuous_tateNorm` and `residualNormImageQuotTopology`. No declared seams remain.
   - `UNFlexibilityLimitTopology.hind`: `rw [induced_compose]` now hits the LHS first (unLayerLayerTopology is reducible),
     fixed with `rw [induced_compose (f := e)]`.
-  - Long proofs (40-100 lines, commented): the two residual-norm-image homology continuity transports, the
-    `unInclusion_continuous_residualHomologyMap` transport, and `unUnivNormFlexibilityLimitTopology_compactSpace` (89 lines;
-    generic over any `UNFlexibleFamily`, single consumer, extraction deferred until a second family needs it).
-
+  - Revision (reviewer round 1, criterion 4): the four presentation transports (the two residual-norm-image homology
+    continuity theorems, `unInclusion_continuous_residualHomologyMap`, and the existing
+    `unLayer_continuous_inclusionHomologyMap`) are now one-line instances of the new
+    `groupHomology_map_continuous_of_tateLayer` (GeneralDegreePresentation, next to `tateNegIsoHomology_inv_naturality`:
+    carrier topologies induced along maps pointwise equal to the presentation `inv`, plus Tate-layer continuity).
+    Added `unHomologyCarrierEquiv_symm_apply` (UNCarrierHomologyCompact) for its pointwise hypothesis; the old
+    `coeVsymm := fun _ => rfl` step is gone. `unUnivNormFlexibilityLimitTopology_compactSpace` is now an instance of the
+    diagram-level `ModuleCat.limit_compactSpace_iInf_induced` (new `CFT/ForMathlib/Algebra/Category/ModuleCat/Topology/
+    Limits.lean`, ~45-line proof, commented). That lemma also covers the port-source mirror
+    `unSnakeTargetLimitTopology_compactSpace`; a pointer is in the notes of the open `port-classformations-l41-3`.
+    Removed the in-proof `let : Fintype` in `residualNormImageCoeffTopology_continuous_rho` (not needed: the global
+    `instFintypeQuotToSubgroup` applies). No proof in the five modules is now over 40 lines.
+  - `omit` disclosure (TechDebt §21): ResidualNormImageHomologyCompact has about 25 theorems with
+    `omit [TotallyDisconnectedSpace G] in` (and `omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in`). The
+    section variables carry `[TotallyDisconnectedSpace G]` for the `instFintypeQuotToSubgroup`-using declarations, and the
+    linter flags it as unused on the theorems that only go through the carrier/layer API. They only drop unused instance
+    binders, so the statements get stronger, never weaker. The `[Finite (G ⧸ U)]` omits are described above.
   Lessons:
   - Next time a ported `*_continuous_*LayerMap` proof spells out the subspace/quotient descent by hand, try
     `scLayer_continuous_homologyMap γ hγ` (WholeLayerCompact) first: it closed a 47-line flagged proof in one flag-free line
@@ -91,6 +104,10 @@ notes: |
     uses (`#check` with `pp.explicit`): when it is a global instance (here `instFintypeQuotToSubgroup`), the section's
     `[Finite (G ⧸ U)]` cannot be pinned and becomes unused; budget an `omit` cascade (here 4 rounds, `.lake/omitmerge.py`-style
     script over the build log). This complements the l13-2-1 lesson, which only covers the local-instance case.
+  - Next time several ported proofs conjugate a Tate-layer map by `tateNegIsoHomology` into a `groupHomology.map`,
+    use `groupHomology_map_continuous_of_tateLayer` (GeneralDegreePresentation). Before you write "no lemma to extract"
+    in a long-proof comment, run `grep -rn "<the key lemma, e.g. tateNegIsoHomology_hom_naturality>" CFT` and
+    `git grep -n "mirroring" port-source -- CFT`: both the 20-line pattern and the port-source mirror were there.
   - Watch for `rw [induced_compose]` in ported inverse-limit proofs: once the layer topology is `@[reducible]` the LHS matches
     first; name the outer map (`induced_compose (f := e)`).
 

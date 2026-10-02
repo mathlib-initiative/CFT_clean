@@ -86,58 +86,20 @@ theorem layerTransportMap_zero_mono (U : OpenNormalSubgroup G) :
   have : (U : Subgroup G).Normal := U.isNormal'
   have : ((U : Subgroup G).subgroupOf H).Normal := U.isNormal'.subgroupOf H
   -- The coefficient morphism `transportCoeff` is a mono (`Submodule.inclusion`).
-  have hφ : Mono (transportCoeff A H U) :=
+  have : Mono (transportCoeff A H U) :=
     (Rep.mono_iff_injective _).mpr (Submodule.inclusion_injective invariants_le_res)
   have htm : Mono (transportCoeff A H U).toModuleCatHom := inferInstance
-  -- Injectivity of the three intertwining pieces of `map_H0Iso_hom_f`.
-  have hh : Function.Injective
-      ⇑(groupCohomology.H0Iso
-        (res (layerHom H U).range.subtype (Rep.quotientToInvariants A (U : Subgroup G)))).hom :=
-    (ModuleCat.mono_iff_injective _).mp inferInstance
-  have hg : Function.Injective
-      ⇑(groupCohomology.shortComplexH0
-        (res (layerHom H U).range.subtype (Rep.quotientToInvariants A (U : Subgroup G)))).f :=
-    (ModuleCat.mono_iff_injective _).mp inferInstance
-  have hf : Function.Injective ⇑(transportCoeff A H U).toModuleCatHom :=
-    (ModuleCat.mono_iff_injective _).mp htm
-  -- The RHS composite of `map_H0Iso_hom_f` is injective (composite of injectives).
-  have heq := groupCohomology.map_H0Iso_hom_f
-    (f := (layerGroupEquiv H U).toMonoidHom) (φ := transportCoeff A H U)
-  have hrhs : Function.Injective ⇑(ConcreteCategory.hom
-      ((groupCohomology.H0Iso
-          (res (layerHom H U).range.subtype (Rep.quotientToInvariants A (U : Subgroup G)))).hom ≫
-        (groupCohomology.shortComplexH0
-          (res (layerHom H U).range.subtype (Rep.quotientToInvariants A (U : Subgroup G)))).f ≫
-        (transportCoeff A H U).toModuleCatHom)) := by
-    intro a b hab
-    simp only [ConcreteCategory.comp_apply] at hab
-    exact hh (hg (hf hab))
-  -- `map … 0` is a mono: reduce to injectivity via `map_H0Iso_hom_f`.
   change Mono (groupCohomology.map (layerGroupEquiv H U).toMonoidHom (transportCoeff A H U) 0)
-  rw [ModuleCat.mono_iff_injective]
-  -- `hom (map ≫ rest)` is injective (= RHS composite via `heq`); peel off `rest`.
-  have hfun : Function.Injective ⇑(ConcreteCategory.hom
-      (groupCohomology.map (layerGroupEquiv H U).toMonoidHom (transportCoeff A H U) 0 ≫
-        (groupCohomology.H0Iso
-            (Rep.quotientToInvariants (res H.subtype A) ((U : Subgroup G).subgroupOf H))).hom ≫
-          (groupCohomology.shortComplexH0
-            (Rep.quotientToInvariants (res H.subtype A) ((U : Subgroup G).subgroupOf H))).f)) := by
-    rw [heq]; exact hrhs
-  have hcomp : ⇑(ConcreteCategory.hom
-      (groupCohomology.map (layerGroupEquiv H U).toMonoidHom (transportCoeff A H U) 0 ≫
-        (groupCohomology.H0Iso
-            (Rep.quotientToInvariants (res H.subtype A) ((U : Subgroup G).subgroupOf H))).hom ≫
-          (groupCohomology.shortComplexH0
-            (Rep.quotientToInvariants (res H.subtype A) ((U : Subgroup G).subgroupOf H))).f))
-      = (⇑(ConcreteCategory.hom
-          ((groupCohomology.H0Iso
-              (Rep.quotientToInvariants (res H.subtype A) ((U : Subgroup G).subgroupOf H))).hom ≫
-            (groupCohomology.shortComplexH0
-              (Rep.quotientToInvariants (res H.subtype A) ((U : Subgroup G).subgroupOf H))).f)))
-        ∘ ⇑(ConcreteCategory.hom
-          (groupCohomology.map (layerGroupEquiv H U).toMonoidHom (transportCoeff A H U) 0)) := rfl
-  rw [hcomp] at hfun
-  exact hfun.of_comp
+  -- `map … 0 ≫ (H0Iso _).hom ≫ (shortComplexH0 _).f` is, by `map_H0Iso_hom_f`, a composite of
+  -- monos; peel off the right factor.
+  have : Mono (groupCohomology.map (layerGroupEquiv H U).toMonoidHom (transportCoeff A H U) 0 ≫
+      (groupCohomology.H0Iso _).hom ≫ (groupCohomology.shortComplexH0 _).f) := by
+    rw [groupCohomology.map_H0Iso_hom_f]
+    have hg : Mono (groupCohomology.shortComplexH0
+        (res (layerHom H U).range.subtype (Rep.quotientToInvariants A (U : Subgroup G)))).f :=
+      inferInstance
+    exact mono_comp' inferInstance (mono_comp' hg htm)
+  exact mono_of_mono _ ((groupCohomology.H0Iso _).hom ≫ (groupCohomology.shortComplexH0 _).f)
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Degree-0 continuous layer transport is a mono.** The continuous transport

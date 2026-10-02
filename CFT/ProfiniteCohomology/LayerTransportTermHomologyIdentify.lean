@@ -76,6 +76,7 @@ It composes:
 3. `homologyFunctorN n` whiskered onto `uSideCochainContSystemIso A H n`
    (inhomogeneous ⇒ continuous cochain system). -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite, profinite-cohom:colim
+@[implicit_reducible]
 noncomputable def uSysHomologyIso (n : ℕ) :
     uSideOrdinarySystem A H n ≅ uSideContCochainSystem A H ⋙ homologyFunctorN (k := k) n :=
   (uSideBridgeNatIso A H n).symm ≪≫ (uSideCochainBridgeNatIso A H n).symm ≪≫
@@ -98,6 +99,7 @@ It composes:
    `contFiniteLayerCochainSystemIso (Rep.res H.subtype A)` (each finite discrete
    layer has `contCochainSubmodule = ⊤`), reversed and whiskered by `homologyFunctorN n`. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite, profinite-cohom:colim
+@[implicit_reducible]
 noncomputable def hSysHomologyIso (hHc : IsClosed (H : Set G)) (n : ℕ) :
     hSideOrdinarySystem A H n ≅ hSideContCochainSystem A H ⋙ homologyFunctorN (k := k) n :=
   haveI : CompactSpace ↥H := isCompact_iff_compactSpace.mp hHc.isCompact
@@ -108,6 +110,7 @@ noncomputable def hSysHomologyIso (hHc : IsClosed (H : Set G)) (n : ℕ) :
       (Functor.isoWhiskerRight (contFiniteLayerCochainSystemIso (Rep.res H.subtype A))
         (homologyFunctorN (k := k) n))).symm
 
+set_option backward.isDefEq.respectTransparency false in
 omit [T2Space G] [TotallyDisconnectedSpace G] in
 private lemma uSys_hom_app (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵖ) :
     (uSysHomologyIso A H n).hom.app U
@@ -143,6 +146,7 @@ theorem hSysHomologyIso_inv_app [CompactSpace ↑H] (hHc : IsClosed (H : Set G))
     Functor.isoWhiskerRight_hom, Functor.whiskerRight_app,
     hSideBridgeNatIso, NatIso.ofComponents_hom_app, Category.assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 omit [TopologicalSpace k] [DiscreteTopology k] [CompactSpace G] [T2Space G]
   [TotallyDisconnectedSpace G] in
 /-- **Cochain-complex-level core identity** (`triviality:sylow` (2),
@@ -168,6 +172,12 @@ theorem layerTransport_core_cochain_identity (n : ℕ) (U : (OpenNormalSubgroup 
         ≫ contCochainComplexPost (transportCoeff A H U.unop)
         ≫ (contFiniteLayerCochainSystemIso (Rep.res H.subtype A)).hom.app
             ((restrictionIndexFunctor H).obj U) := by
+  -- Length (~50 lines): necessary as written — the two iso unfoldings (`hinv`, `hR`) and the
+  -- degreewise cochain computation are each irreducible steps.  Extractable lemma: an
+  -- element-level `cochainsMapOfCompatiblePair_f_apply` API (it would replace `hinv`'s `rfl`
+  -- and the degreewise `show`, and remove this theorem's declared seam); not added here
+  -- because `cochainsIsoOfCompatiblePair` already has a `restructured` verdict.  Strategy is
+  -- direct (cancel the iso on the left, compare degreewise), not circular.
   have : (U.unop : Subgroup G).Normal := U.unop.isNormal'
   have : ((U.unop : Subgroup G).subgroupOf H).Normal := U.unop.isNormal'.subgroupOf H
   -- Work with the inverse of the domain-side relabelling iso, whose components

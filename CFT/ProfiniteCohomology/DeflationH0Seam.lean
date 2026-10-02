@@ -61,6 +61,7 @@ this is the natural degree-`0` change-of-group comparison; it is the `H⁰`
 companion of the modified-`Ĥ⁰` map `deflationTateZero A P`. -/
 -- blueprint.tex profinite-cohom:deflation (ii) (ordinary H⁰ degree-0 deflation)
 -- blueprint.tex foundations:tate-def (Def. 1.11)
+@[implicit_reducible]
 noncomputable def deflationH0 :
     groupCohomology.H0 A ⟶ groupCohomology.H0 (Rep.quotientToInvariants A P) :=
   (groupCohomology.H0Iso A).hom ≫

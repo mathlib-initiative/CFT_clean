@@ -86,6 +86,7 @@ inclusion `contCochainInclusion (Bᵁ) : contCochainComplex (Bᵁ) ⟶
 inhomogeneousCochains (Bᵁ)`; naturality is `contCochainsMap_comp_contCochainInclusion`
 applied to the layer quotient map and the coefficient inclusion `fixedIncl`. -/
 -- blueprint.tex profinite-cohom:colim, prop:colim-finite (continuous ↪ discrete layer system)
+@[implicit_reducible]
 noncomputable def contFiniteLayerCochainInclusion :
     contFiniteLayerCochainSystem B ⟶ finiteLayerCochainSystem B where
   app U := contCochainInclusion (Rep.quotientToInvariants B (U.unop : Subgroup H'))
@@ -115,6 +116,7 @@ instance isIso_contFiniteLayerCochainInclusion_app (U : (OpenNormalSubgroup H')�
 and discrete finite-layer cochain systems agree, because each layer group is
 finite discrete. -/
 -- blueprint.tex profinite-cohom:colim, prop:colim-finite (the two layer systems agree)
+@[implicit_reducible]
 noncomputable def contFiniteLayerCochainSystemIso :
     contFiniteLayerCochainSystem B ≅ finiteLayerCochainSystem B :=
   haveI : IsIso (contFiniteLayerCochainInclusion B) := NatIso.isIso_of_isIso_app _

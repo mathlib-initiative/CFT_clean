@@ -335,6 +335,54 @@ def TateCorDeflationSquare (i : ℤ) (hi : i ≤ 0) : Prop :=
     deflation (Rep.res K.subtype B) (N.subgroupOf K) i hi ≫ tateLayerCor B K N hNK i
       = tateCor B K i ≫ deflation B N i hi
 
+omit [Finite Q] in
+/-- **Per-coset term** of `corInvariants_deflation_square_zero`: on a `K`-invariant vector
+`w` of `B^N`, acting by the inverse of the representative of the coset
+`corCosetEquiv K N hNK q ∈ (K/N)\(Q/N)` agrees with acting by the inverse of the representative
+of `q ∈ K\Q`.  Extracted from that proof (PORT_STANDARD.md §3 rule 6). -/
+theorem corCosetEquiv_out_inv_coe (q : Quotient (QuotientGroup.rightRel K))
+    (w : (Rep.quotientToInvariants B N).V) (hw : ∀ g : Q, g ∈ K → B.ρ g (w : B.V) = w) :
+    B.ρ (q.out)⁻¹ (w : B.V) =
+      (((Rep.quotientToInvariants B N).ρ ((corCosetEquiv K N hNK q).out)⁻¹ w :
+        (Rep.quotientToInvariants B N).V) : B.V) := by
+  set c := corCosetEquiv K N hNK q with hc
+  -- Pick a representative `gc : Q` of the chosen coset representative `c.out ∈ Q/N`.
+  obtain ⟨gc, hgc⟩ := QuotientGroup.mk_surjective (c.out)
+  -- Membership: `q.out * gc⁻¹ ∈ K`, from `N ⊴ Q`, `N ≤ K`.
+  have hce : corCosetEquiv K N hNK q
+      = Quotient.mk _ (QuotientGroup.mk' N q.out) := by
+    conv_lhs => rw [← q.out_eq]
+    rw [corCosetEquiv_mk]
+  have hcoset : (Quotient.mk (QuotientGroup.rightRel (corLayerSubgroup K N)) c.out)
+      = Quotient.mk _ (QuotientGroup.mk' N q.out) := by
+    rw [c.out_eq, hc, hce]
+  have hrel : ((QuotientGroup.mk' N q.out : Q ⧸ N) * (c.out)⁻¹) ∈ corLayerSubgroup K N :=
+    QuotientGroup.rightRel_apply.mp (Quotient.exact hcoset)
+  have hrel' : ((QuotientGroup.mk (q.out * gc⁻¹) : Q ⧸ N)) ∈ corLayerSubgroup K N := by
+    rw [← hgc] at hrel
+    simpa [QuotientGroup.mk'_apply, QuotientGroup.mk_mul, QuotientGroup.mk_inv] using hrel
+  obtain ⟨h, hh, hmap⟩ := hrel'
+  have hu : h⁻¹ * (q.out * gc⁻¹) ∈ N := QuotientGroup.eq.1 hmap
+  have hmem : q.out * gc⁻¹ ∈ K := by
+    have he : q.out * gc⁻¹ = h * (h⁻¹ * (q.out * gc⁻¹)) := by group
+    rw [he]; exact mul_mem hh (hNK hu)
+  -- Compute the LHS coset term through `fixedRep_rho_coe`, using `gc` as a lift.
+  have hlift : (c.out)⁻¹ = (QuotientGroup.mk (gc⁻¹) : Q ⧸ N) := by
+    rw [← hgc]; rfl
+  have hterm : (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹ w :
+      (Rep.quotientToInvariants B N).V) : B.V) = B.ρ gc⁻¹ (w : B.V) := by
+    rw [hlift, fixedRep_rho_coe]
+  rw [hterm]
+  -- Both terms agree by `K`-invariance of `w`.
+  have hinj : Function.Injective (B.ρ (q.out)) := by
+    intro a b hab
+    have := congrArg (B.ρ (q.out)⁻¹) hab
+    simpa [← Module.End.mul_apply, ← map_mul] using this
+  apply hinj
+  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
+    ← Module.End.mul_apply, ← map_mul]
+  exact (hw _ hmem).symm
+
 /-- **Invariants-level coset-sum reconciliation** underlying the degree-`0`
 finite Tate-cor/deflation square.  All four legs of the square are, at degree
 `0`, `tateZeroπ`-induced maps on invariants (`deflation = deflationTateZero`
@@ -384,28 +432,14 @@ theorem corInvariants_deflation_square_zero :
   have hwv : ((w : (Rep.quotientToInvariants B N).V) : B.V) = xv := rfl
   -- Unfold the two coset sums (`corInvariants` is a `codRestrict` of a sum).
   have hcoeR : ((CFT.Foundations.corInvariants B K x : B.V))
-      = ∑ q : Quotient (QuotientGroup.rightRel K), B.ρ (q.out)⁻¹ xv := by
-    rw [show CFT.Foundations.corInvariants B K
-          = LinearMap.codRestrict B.ρ.invariants
-              ((∑ q : Quotient (QuotientGroup.rightRel K), B.ρ (q.out)⁻¹) ∘ₗ
-                (Rep.res K.subtype B).ρ.invariants.subtype) _ from rfl,
-      LinearMap.codRestrict_apply, LinearMap.comp_apply, LinearMap.sum_apply]
-    rfl
+      = ∑ q : Quotient (QuotientGroup.rightRel K), B.ρ (q.out)⁻¹ xv :=
+    CFT.Foundations.corInvariants_coe_apply' B K x
   have hcoeL : (((CFT.Foundations.corInvariants (Rep.quotientToInvariants B N)
         (corLayerSubgroup K N) w : (Rep.quotientToInvariants B N).V)) : B.V)
       = ∑ c : Quotient (QuotientGroup.rightRel (corLayerSubgroup K N)),
           (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹ (w : (Rep.quotientToInvariants B N).V) :
               (Rep.quotientToInvariants B N).V) : B.V) := by
-    rw [show CFT.Foundations.corInvariants (Rep.quotientToInvariants B N) (corLayerSubgroup K N)
-          = LinearMap.codRestrict (Rep.quotientToInvariants B N).ρ.invariants
-              ((∑ c : Quotient (QuotientGroup.rightRel (corLayerSubgroup K N)),
-                  (Rep.quotientToInvariants B N).ρ (c.out)⁻¹) ∘ₗ
-                (Rep.res (corLayerSubgroup K N).subtype
-                    (Rep.quotientToInvariants B N)).ρ.invariants.subtype) _
-              from rfl,
-      LinearMap.codRestrict_apply, LinearMap.comp_apply, LinearMap.sum_apply]
-    rw [AddSubmonoidClass.coe_finsetSum]
-    rfl
+    rw [CFT.Foundations.corInvariants_coe_apply', AddSubmonoidClass.coe_finsetSum]
   -- Rewrite both underlying vectors as coset sums.
   change (((CFT.Foundations.corInvariants (Rep.quotientToInvariants B N) (corLayerSubgroup K N) w :
         (Rep.quotientToInvariants B N).V)) : B.V)
@@ -426,44 +460,8 @@ theorem corInvariants_deflation_square_zero :
         (w : (Rep.quotientToInvariants B N).V) : (Rep.quotientToInvariants B N).V) : B.V))
     ?_).symm
   intro q
-  set c := corCosetEquiv K N hNK q with hc
-  -- Pick a representative `gc : Q` of the chosen coset representative `c.out ∈ Q/N`.
-  obtain ⟨gc, hgc⟩ := QuotientGroup.mk_surjective (c.out)
-  -- Membership: `q.out * gc⁻¹ ∈ K`, from `N ⊴ Q`, `N ≤ K`.
-  have hce : corCosetEquiv K N hNK q
-      = Quotient.mk _ (QuotientGroup.mk' N q.out) := by
-    conv_lhs => rw [← q.out_eq]
-    rw [corCosetEquiv_mk]
-  have hcoset : (Quotient.mk (QuotientGroup.rightRel (corLayerSubgroup K N)) c.out)
-      = Quotient.mk _ (QuotientGroup.mk' N q.out) := by
-    rw [c.out_eq, hc, hce]
-  have hrel : ((QuotientGroup.mk' N q.out : Q ⧸ N) * (c.out)⁻¹) ∈ corLayerSubgroup K N :=
-    QuotientGroup.rightRel_apply.mp (Quotient.exact hcoset)
-  have hrel' : ((QuotientGroup.mk (q.out * gc⁻¹) : Q ⧸ N)) ∈ corLayerSubgroup K N := by
-    rw [← hgc] at hrel
-    simpa [QuotientGroup.mk'_apply, QuotientGroup.mk_mul, QuotientGroup.mk_inv] using hrel
-  obtain ⟨h, hh, hmap⟩ := hrel'
-  have hu : h⁻¹ * (q.out * gc⁻¹) ∈ N := QuotientGroup.eq.1 hmap
-  have hmem : q.out * gc⁻¹ ∈ K := by
-    have he : q.out * gc⁻¹ = h * (h⁻¹ * (q.out * gc⁻¹)) := by group
-    rw [he]; exact mul_mem hh (hNK hu)
-  -- Compute the LHS coset term through `fixedRep_rho_coe`, using `gc` as a lift.
-  have hlift : (c.out)⁻¹ = (QuotientGroup.mk (gc⁻¹) : Q ⧸ N) := by
-    rw [← hgc]; rfl
-  have hterm : (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹
-      (w : (Rep.quotientToInvariants B N).V) : (Rep.quotientToInvariants B N).V) : B.V)
-      = B.ρ gc⁻¹ xv := by
-    rw [hlift, fixedRep_rho_coe, hwv]
-  rw [hterm]
-  -- Both terms agree by `K`-invariance of `xv`.
-  have hinj : Function.Injective (B.ρ (q.out)) := by
-    intro a b hab
-    have := congrArg (B.ρ (q.out)⁻¹) hab
-    simpa [← Module.End.mul_apply, ← map_mul] using this
-  apply hinj
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply,
-    ← Module.End.mul_apply, ← map_mul]
-  exact (hxinv _ hmem).symm
+  rw [← hwv]
+  exact corCosetEquiv_out_inv_coe B K N hNK q w (by rw [hwv]; exact hxinv)
 
 /-- **Degree `0` clause** of the finite Tate-corestriction/deflation square
 (`i = 0`; deflation is `deflationTateZero`, the identity on invariants). -/
@@ -736,14 +734,16 @@ theorem shapiroHomologyIsoNeg_deflationHomology_square
   -- `Rep.coind` universe/`Fintype`-diamond mismatches; `erw` matches up to defeq and
   -- bridges the instance-path gap.  The RHS split is closed by defeq (`exact`) at the end.
   -- Focus only the deflation split (not the outer `shapiro ≫ _`, which `erw` would
-  -- otherwise unfold) and reassociate it up to defeq.
+  -- otherwise unfold) and reassociate it up to defeq.  `erw` kept: `rw [Category.assoc]`
+  -- fails with "did not find an occurrence of the pattern `Category.toCategoryStruct`"
+  -- against the concrete `(ModuleCat.moduleCategory k).toCategoryStruct` (checked 2026-10-02).
   conv_lhs => rhs; erw [Category.assoc]
   -- Combine the coefficient-norm and `coindFixedIso` legs, then apply route A.
   rw [← groupHomology.map_id_comp,
     coeffNorm_coindCoinvIso_coindFixedIso_compat B K N hNK]
-  -- Re-split the combined coefficient map (again the inner `Rep` composite needs `erw`
-  -- up to defeq; navigate to just that `map (id) (_ ≫ _)` factor).
-  conv_lhs => rhs; rhs; erw [groupHomology.map_id_comp]
+  -- Re-split the combined coefficient map (navigate to just that `map (id) (_ ≫ _)` factor;
+  -- plain `rw` suffices here, unlike the reassociation above).
+  conv_lhs => rhs; rhs; rw [groupHomology.map_id_comp]
   -- Route B collapses `shapiro ≫ coinf(coind) ≫ map(id) coindCoinvIso`.
   rw [reassoc_of% coindCoinvIso_coinflation_shapiro_compat B K N hNK i n hmn,
     -- Push the leftover coefficient-norm leg past the coinvariants-layer Shapiro.

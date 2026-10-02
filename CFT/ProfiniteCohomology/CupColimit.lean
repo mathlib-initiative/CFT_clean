@@ -66,6 +66,7 @@ variable {k G : Type u} [CommRing k] [Group G] (A B : Rep k G) (U : Subgroup G) 
 /-- The underlying `k`-linear map `A^U ⊗ B^U → A ⊗ B` of the coefficient map: the
 tensor of the two inclusions `A^U ↪ A`, `B^U ↪ B`. -/
 -- blueprint.tex profinite-cohom:functor-limit (d) (underlying map of `A^U⊗B^U→(A⊗B)^U`)
+@[implicit_reducible]
 noncomputable def tensorCoeffLin :
     (Rep.quotientToInvariants A U).V ⊗[k] (Rep.quotientToInvariants B U).V →ₗ[k]
         (A ⊗ B : Rep k G).V :=
@@ -114,6 +115,13 @@ noncomputable def tensorCoeff :
         ext x
         rfl⟩
 
+/-- The underlying linear map of `tensorCoeff` is the corestriction of `tensorCoeffLin` (the
+definition's intended unfolding point; consumers rewrite with it instead of unfolding). -/
+theorem tensorCoeff_hom_toLinearMap :
+    (tensorCoeff A B U).hom.toLinearMap =
+      LinearMap.codRestrict _ (tensorCoeffLin A B U) tensorCoeffLin_mem_invariants :=
+  rfl
+
 @[simp]
 theorem tensorCoeff_hom_apply_tmul (a : (Rep.quotientToInvariants A U).V)
     (b : (Rep.quotientToInvariants B U).V) :
@@ -151,6 +159,14 @@ noncomputable def tensorFixedIncl {V U : Subgroup G} [V.Normal] [U.Normal] (h : 
 
 variable {A B}
 
+/-- The underlying linear map of `tensorFixedIncl` is the tensor of the two inclusions (the
+definition's intended unfolding point; consumers rewrite with it instead of unfolding). -/
+theorem tensorFixedIncl_hom_toLinearMap {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
+    (tensorFixedIncl A B h).hom.toLinearMap =
+      TensorProduct.map (Submodule.inclusion (invariants_comp_subtype_mono (A := A) h))
+        (Submodule.inclusion (invariants_comp_subtype_mono (A := B) h)) :=
+  rfl
+
 @[simp]
 theorem tensorFixedIncl_hom_apply_tmul {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U)
     (a : (Rep.quotientToInvariants A U).V) (b : (Rep.quotientToInvariants B U).V) :
@@ -186,10 +202,10 @@ theorem tensorInflationMap_refl {U : Subgroup G} [U.Normal] (n : ℕ) :
     (φ := tensorFixedIncl A B (le_refl U))
     (ψ := 𝟙 (Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U)) hf ?_ n)
     (map_id (B := Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U) n)
-  ext x
-  induction x using TensorProduct.inductionOn with
-  | tmul a b => rfl
-  | add x y hx hy => simp only [map_add, hx, hy]
+  rw [tensorFixedIncl_hom_toLinearMap]
+  refine TensorProduct.ext' fun a b => ?_
+  rw [TensorProduct.map_tmul]
+  rfl
 
 /-- Functoriality of the diagonal transition maps: transitivity of inflation for
 `W ≤ V ≤ U`. -/
@@ -212,10 +228,12 @@ theorem tensorInflationMap_comp {W V U : Subgroup G} [W.Normal] [V.Normal] [U.No
   rw [tensorInflationMap, tensorInflationMap, tensorInflationMap]
   refine hcomp.symm.trans ?_
   refine groupCohomology.map_congr hf ?_ n
-  ext x
-  induction x using TensorProduct.inductionOn with
-  | tmul a b => rfl
-  | add x y hx hy => simp only [map_add, hx, hy]
+  rw [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, tensorFixedIncl_hom_toLinearMap,
+    tensorFixedIncl_hom_toLinearMap, tensorFixedIncl_hom_toLinearMap]
+  refine TensorProduct.ext' fun a b => ?_
+  rw [LinearMap.comp_apply, TensorProduct.map_tmul, TensorProduct.map_tmul,
+    TensorProduct.map_tmul]
+  rfl
 
 variable (A B) [TopologicalSpace G]
 
@@ -248,10 +266,12 @@ theorem tensorCoeff_comp_fixedIncl {V U : Subgroup G} [V.Normal] [U.Normal] (h :
     (resFunctor (QuotientGroup.map (N := V) U (MonoidHom.id G) (by simpa using h))).map
         (tensorCoeff A B U) ≫ fixedIncl (A := (A ⊗ B : Rep k G)) h
       = tensorFixedIncl A B h ≫ tensorCoeff A B V := by
-  ext x
-  induction x using TensorProduct.inductionOn with
-  | tmul a b => rfl
-  | add x y hx hy => simp only [map_add, Submodule.coe_add, hx, hy]
+  refine Rep.hom_ext (IntertwiningMap.ext ?_)
+  simp only [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, fixedIncl_hom_toLinearMap,
+    tensorFixedIncl_hom_toLinearMap, tensorCoeff_hom_toLinearMap]
+  refine TensorProduct.ext' fun a b => Subtype.ext ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul]
+  rfl
 
 end Diagonal
 
@@ -279,6 +299,16 @@ def stabSubgroup (A : Rep k G) (a : A) : Subgroup G where
       Module.End.one_apply] at h
     exact h.symm
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] in
+theorem mem_stabSubgroup {A : Rep k G} {a : A} {g : G} :
+    g ∈ stabSubgroup A a ↔ A.ρ g a = a :=
+  Iff.rfl
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] in
+theorem coe_stabSubgroup (A : Rep k G) (a : A) :
+    (stabSubgroup A a : Set G) = {g : G | A.ρ g a = a} :=
+  rfl
+
 /-- **Clause (d) of `profinite-cohom:functor-limit`**: the tensor product of two
 discrete `G`-modules is discrete. For a pure tensor `a ⊗ b` the stabiliser
 `{g | (A ⊗ B).ρ g (a ⊗ b) = a ⊗ b}` contains the open subgroup
@@ -292,18 +322,17 @@ theorem isDiscrete_tensor {A B : Rep k G} (hA : IsDiscrete A) (hB : IsDiscrete B
   -- It suffices to find an open subgroup contained in the stabiliser of `x`.
   suffices h : ∃ V : Subgroup G, IsOpen (V : Set G) ∧ V ≤ stabSubgroup (A ⊗ B : Rep k G) x by
     obtain ⟨V, hVo, hVle⟩ := h
+    rw [← coe_stabSubgroup]
     exact Subgroup.isOpen_mono hVle hVo
   induction x using TensorProduct.inductionOn with
   | tmul a b =>
     refine ⟨stabSubgroup A a ⊓ stabSubgroup B b, ?_, ?_⟩
-    · rw [Subgroup.coe_inf]
+    · rw [Subgroup.coe_inf, coe_stabSubgroup, coe_stabSubgroup]
       exact (hA a).inter (hB b)
     · intro g hg
       obtain ⟨hga, hgb⟩ := Subgroup.mem_inf.mp hg
-      have hga' : A.ρ g a = a := hga
-      have hgb' : B.ρ g b = b := hgb
-      change (A ⊗ B : Rep k G).ρ g (a ⊗ₜ[k] b) = a ⊗ₜ[k] b
-      rw [tensor_ρ, tprod_apply, TensorProduct.map_tmul, hga', hgb']
+      rw [mem_stabSubgroup] at hga hgb ⊢
+      rw [tensor_ρ, tprod_apply, TensorProduct.map_tmul, hga, hgb]
   | add x y hx hy =>
     obtain ⟨V, hVo, hVle⟩ := hx
     obtain ⟨W, hWo, hWle⟩ := hy
@@ -312,10 +341,9 @@ theorem isDiscrete_tensor {A B : Rep k G} (hA : IsDiscrete A) (hB : IsDiscrete B
       exact hVo.inter hWo
     · intro g hg
       obtain ⟨hgV, hgW⟩ := Subgroup.mem_inf.mp hg
-      have hgx : (A ⊗ B : Rep k G).ρ g x = x := hVle hgV
-      have hgy : (A ⊗ B : Rep k G).ρ g y = y := hWle hgW
-      change (A ⊗ B : Rep k G).ρ g (x + y) = x + y
-      rw [map_add, hgx, hgy]
+      have hgx := mem_stabSubgroup.mp (hVle hgV)
+      have hgy := mem_stabSubgroup.mp (hWle hgW)
+      rw [mem_stabSubgroup, map_add, hgx, hgy]
 
 end Discrete
 
@@ -330,6 +358,7 @@ variable {k G : Type u} [CommRing k] [Group G]
 `A^U ↪ A^V`, `B^U ↪ B^V`. This is the underlying map of `tensorFixedIncl`, packaged
 at the level of `k`-modules for the (module-level) diagonal direct system. -/
 -- blueprint.tex profinite-cohom:functor-limit (d) (module transition `A^U⊗B^U → A^V⊗B^V`)
+@[implicit_reducible]
 noncomputable def tensorFixedInclLin (A B : Rep k G) {V U : Subgroup G} [V.Normal] [U.Normal]
     (h : V ≤ U) :
     (Rep.quotientToInvariants A U).V ⊗[k] (Rep.quotientToInvariants B U).V →ₗ[k]
@@ -384,6 +413,7 @@ normal subgroups (ordered by reverse inclusion), sending `U` to the `k`-module
 transition maps. This is the diagram whose filtered colimit is `A ⊗ B` for `A`,
 `B` discrete. -/
 -- blueprint.tex profinite-cohom:functor-limit (d) (module diagonal system `U ↦ A^U⊗B^U`)
+@[implicit_reducible]
 noncomputable def diagModuleSystem : (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat k where
   obj U := ModuleCat.of k
     ((Rep.quotientToInvariants A (U.unop : Subgroup G)).V ⊗[k]
@@ -443,6 +473,7 @@ variable (s : Cocone (diagModuleSystem A B))
 tensor `a ⊗ b` at the layer `U`: apply the structure map `s.ι.app (op U)` to the
 invariant pure tensor `⟨a⟩ ⊗ ⟨b⟩ ∈ A^U ⊗ B^U`. -/
 -- blueprint.tex profinite-cohom:functor-limit (d) (cocone value on invariant pure tensors)
+@[implicit_reducible]
 noncomputable def tCoconeVal {U : OpenNormalSubgroup G} (a : A.V) (b : B.V)
     (ha : a ∈ invariants (A.ρ.comp (U : Subgroup G).subtype))
     (hb : b ∈ invariants (B.ρ.comp (U : Subgroup G).subtype)) : s.pt :=
@@ -679,6 +710,7 @@ coefficient morphism `tensorCoeff : A^U ⊗ B^U ⟶ (A ⊗ B)^U`. This is the la
 avatar whose colimit over the diagonal system of open normal `U` is the profinite
 cup product of clause (d). -/
 -- blueprint.tex profinite-cohom:functor-limit (d) (finite-layer cup `Hᵖ×Hᵍ→Hᵖ⁺ᵍ((A⊗B)^U)`)
+@[implicit_reducible]
 noncomputable def finiteLayerCup (U : Subgroup G) [U.Normal] (p q : ℕ) :
     groupCohomology (Rep.quotientToInvariants A U) p →ₗ[k]
       groupCohomology (Rep.quotientToInvariants B U) q →ₗ[k]
@@ -747,10 +779,8 @@ theorem finiteLayerCup_inflation {V U : Subgroup G} [V.Normal] [U.Normal] (h : V
         (fixedIncl (A := (A ⊗ B : Rep k G)) h)]
     refine groupCohomology.map_congr (by ext g; rfl) ?_ (p + q)
     rw [tensorCoeff_comp_fixedIncl]
-    ext x
-    induction x using TensorProduct.inductionOn with
-    | tmul a b => rfl
-    | add u v hu hv => simp only [map_add, Submodule.coe_add, hu, hv]
+    simp only [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap,
+      CFT.Cup.cupCoeff_hom_toLinearMap, fixedIncl_hom_toLinearMap, tensorFixedIncl_hom_toLinearMap]
   -- Apply the morphism identity to `C`.
   have h2 := congrArg (fun m : _ ⟶ _ => (ModuleCat.Hom.hom m) C) key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h2

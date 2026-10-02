@@ -103,10 +103,13 @@ noncomputable def contFiniteLayerCochainInclusion :
 layer group `H' ⧸ U` is **finite discrete**, so `contCochainSubmodule (Bᵁ) n = ⊤`
 (`isIso_contCochainInclusion`). -/
 instance isIso_contFiniteLayerCochainInclusion_app (U : (OpenNormalSubgroup H')ᵒᵖ) :
-    IsIso ((contFiniteLayerCochainInclusion B).app U) := by
-  have : Finite (H' ⧸ (U.unop : Subgroup H')) :=
-    Subgroup.quotient_finite_of_isOpen (U.unop : Subgroup H') U.unop.isOpen
-  exact isIso_contCochainInclusion (Rep.quotientToInvariants B (U.unop : Subgroup H'))
+    IsIso ((contFiniteLayerCochainInclusion B).app U) :=
+  -- Only the discreteness of the layer `H' ⧸ U` is used.  `port-source` carried an unused
+  -- `haveI : Finite (H' ⧸ U)` here, which `haveI` inlined away; spelling it `have` (the
+  -- `haveILetI` linter's advice) kept it in the term and silently added a `[CompactSpace H']`
+  -- parameter to this instance and to `contFiniteLayerCochainSystemIso`, breaking
+  -- `layerTransport_core_cochain_identity`'s port-source statement.  Hence no `have` at all.
+  isIso_contCochainInclusion (Rep.quotientToInvariants B (U.unop : Subgroup H'))
 
 /-- The inclusion natural transformation is a **natural isomorphism**: continuous
 and discrete finite-layer cochain systems agree, because each layer group is

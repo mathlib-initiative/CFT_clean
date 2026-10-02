@@ -3,7 +3,7 @@ id: port-slab-10-fix-2
 title: 'Slab 10 fix (blocks PR #29): two hidden `ours` seams in `Cup.TateExplicit` — `tateCup_one_left` unfolds `oneHom` by
   `rfl` (use `oneHom_apply`), the private `iCycles_cyclesCup''` unfolds `cyclesCup`/`cochainCupMap`/`cochainCupBilin` by `simp
   only … ; rfl` (use the API lemmas or declare it); verify with the stored-term probe'
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: 'CFT/Cup/TateExplicit.lean (17007 lines; slab-10 module landed early by `port-cup-l22-1-1`, so it is in PR #29):
@@ -73,3 +73,36 @@ description: |
   verdict files if a verdict changes. No `erw`, no statement change.
 notes: |
   Filed 2026-10-02 11:50 by the operator: found by the stored-term probe of PR #29's 30 uncaptured rows (`/tmp/hbprobe9c.log`, `/tmp/hbprobe9d.log`, `/tmp/hbprobe9e.log`; TechDebt.md Part II §20, §F38). The 27 non-seam rows of the module are recorded in the PR #29 body.
+
+  2026-10-02 (worker, port-slab-10-fix-2):
+  * `tateCup_one_left` (TateExplicit): `have h1 … := rfl; rw [h1, one_smul]` replaced by `rw [oneHom_apply, one_smul]` (cites the
+    `api-lemma` verdict of `CFT.Cup.oneHom`, port-cup-l13-1). Statement untouched.
+  * `iCycles_cyclesCup'` (TateExplicit, private copy): kept (deleting a private lemma fails the rule-5 signature diff:
+    "1 signature(s) changed or removed"), statement byte-identical, now proved by the term
+    `iCycles_cyclesCup_cochainCup D φ p q za zb` — an identical PUBLIC lemma that already existed in
+    `CFT/Cup/TateNegCupCochainICycles.lean:87` (imported by TateExplicit), proved through the `cyclesCup_i`/`cochainCupMap_tmul`
+    API. Hence the HomComplexConnecting original was not made public (it would be a duplicate of a public lemma).
+  * `HomComplexConnecting.iCycles_cyclesCup` (private original): same `simp only [cyclesCup, …]; rfl` unfolding; reproved by
+    `congr($(cyclesCup_i D φ p q) (za ⊗ₜ[k] zb))` + `rw [ModuleCat.comp_apply, ModuleCat.comp_apply, tensorHom_tmul,
+    cochainCupMap_tmul] at h` (the verdict files' idiom). Statement untouched.
+  * Not touched (out of scope, "do not widen"): `CFT/Cup/TateConnectingCochain.lean:534` holds a THIRD private copy
+    `iCycles_cyclesCup'` with the same `simp only [cyclesCup, …, cochainCupMap, cochainCupBilin]; rfl` proof — very likely the
+    same hidden seam; fix = keep the statement and reprove it with the 3-line `cyclesCup_i` idiom above
+    (TateConnectingCochain imports HomComplexConnecting, whose original is private, not TateNegCupCochainICycles).
+  * Stored-term probe (`.lake/probe7d.py` = `/tmp/hbprobe7d.py`, PROBE_ROOT=worktree, 40M units), all three rows:
+    - `CFT.Cup.tateCup_one_left`, s0=85, ours=[oneHom, tateCup]: upstream-only-allowed FAIL at `ARG ModuleCat.comp_apply (tateCup
+      (𝟙_ (Rep k G)) A A (λ_ A).hom 0 n) (eqToHom …) ((hom oneHom) 1 ⊗ₜ β)` — text IDENTICAL to all-s0-allowed (upstream: the
+      `Rep.trivial k G k = 𝟙_` coercion); the earlier `LET rfl` failure on `oneHom` is gone. default OK.
+    - `_private.CFT.Cup.HomComplexConnecting.0.CFT.Cup.iCycles_cyclesCup`, s0=17, ours=[cochainCupMap]: upstream-only-allowed OK.
+    - `CFT.Cup.iCycles_cyclesCup_cochainCup` (the replacement), s0=17, ours=[cochainCupMap]: upstream-only-allowed OK.
+    - `_private.CFT.Cup.TateExplicit.0.CFT.Cup.iCycles_cyclesCup'`: `SEAMCHECK … thm OK` (passes `.implicit` outright).
+  Lessons:
+  * Next time, before reproving or publicising a "local copy of a private lemma", grep the import closure for the statement
+    (`grep -rn "cyclesCup D φ p q).hom (za ⊗ₜ" CFT`): here a public twin (`iCycles_cyclesCup_cochainCup`) already existed and
+    the fix was a one-line term proof. Do NOT delete the private copy: rule 5 counts a removed private lemma as a removed
+    signature (the gate failed on exactly that).
+  * Next time, watch for private copies across sibling modules: one `simp only [<def>, …]; rfl` proof had been copied into
+    three modules (HomComplexConnecting, TateConnectingCochain, TateExplicit) — fix the seam once and make the copies cite it.
+  * The probe on a single row is cheap once the module is built (`PROBE_ROOT=$PWD python3 .lake/probe7d.py <Mod> 40000000
+    <name>`: 3-4 s per row here), so run it on the original and on the replacement too, not only on the reported row.
+

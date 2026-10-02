@@ -431,9 +431,10 @@ private lemma iCycles_cyclesCup {A B C : Rep k G} (D : DiagonalApprox k G)
     ((homCochainComplex C).iCycles (p + q)).hom ((cyclesCup D φ p q).hom (za ⊗ₜ[k] zb))
       = cochainCup D φ p q (((homCochainComplex A).iCycles p).hom za)
           (((homCochainComplex B).iCycles q).hom zb) := by
-  rw [← ModuleCat.comp_apply]
-  simp only [cyclesCup, HomologicalComplex.liftCycles_i, cochainCupMap, cochainCupBilin]
-  rfl
+  have h := congr($(cyclesCup_i D φ p q) (za ⊗ₜ[k] zb))
+  rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+    cochainCupMap_tmul] at h
+  exact h
 
 /-- `iCycles` of a `cyclesMk` element recovers the underlying cochain. -/
 private lemma iCycles_cyclesMk {M : Rep k G} (i j : ℤ)

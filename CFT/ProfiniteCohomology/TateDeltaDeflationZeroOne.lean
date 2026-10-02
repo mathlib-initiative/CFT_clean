@@ -84,6 +84,16 @@ noncomputable def tateInflationTateOne (A : Rep k G) (P : Subgroup G) [P.Normal]
     ≫ canonicalInf A P 1
     ≫ (tateCohomologyIsoGroupCohomology A 1).inv
 
+-- Length (review of `port-profinitecohomology-l28-1`): the tactic body was 61 lines (38 without
+-- comments); it is now 34 (19 without comments).  Necessary?  No: the restated `hlhs`, `hd1`,
+-- `hrhs` and `hbig` were inlined into one `rw` chain — their type ascriptions carried no seam.
+-- Extraction / construction?  None: the steps are the three source lemmas
+-- (`tateH0ToTateZero_comp_tateδ`, child -1, child -2) plus unfolding `tateInflationTateOne`.
+-- Strategy?  Cancel the epi `tateH0ToTateZero`, then rewrite; not circular.  Only `hseam'`
+-- (re-spells `(T.map F).Xᵢ` as `Rep.quotientToInvariants T.Xᵢ P`; inlining it fails with "did
+-- not find an occurrence of the pattern") and `hcancel` remain, and the last step is a term
+-- because `rw [Category.assoc]` cannot see across the same object seam.  Dropping the
+-- `.types false` marker below breaks `rw [reassoc_of% hseam']` ("did not find an occurrence").
 -- `rw [reassoc_of% hseam']` must unify across the
 -- `Rep.quotientToInvariants T.X₃ P ≡ (T.map (quotientToInvariantsFunctor k P)).X₃` object seam
 -- (`tasks/sources/BUMP.md` §A.1, translation 5).
@@ -111,57 +121,33 @@ theorem tateδ_comp_deflationTateZero_inflation :
   refine (cancel_epi (CFT.Foundations.tateH0ToTateZero T.X₃)).mp ?_
   -- LHS: the degree-0 seam compatibility of `tateδ` (`tateH0ToTateZero_comp_tateδ`)
   -- turns the Tate connecting map into the ordinary `groupCohomology.δ` transported
-  -- by `(Ĥ¹ ≅ H¹).inv`.
-  have hlhs : CFT.Foundations.tateH0ToTateZero T.X₃ ≫ TateCohomology.δ hT 0
-      = groupCohomology.δ hT 0 1 rfl ≫ (tateCohomologyIsoGroupCohomology T.X₁ 1).inv :=
-    CFT.Foundations.tateH0ToTateZero_comp_tateδ hT
-  -- RHS: push `tateH0ToTateZero T.X₃` through `deflationTateZero` (child -1),
-  -- apply the same seam compatibility on the `G ⧸ P` leg, unfold
-  -- `tateInflationTateOne` and cancel the `(Ĥ¹ ≅ H¹).inv ≫ .hom` legs, then finish
-  -- with the ordinary group-cohomology inflation δ-naturality at `0 → 1` (child -2).
-  have hrhs : CFT.Foundations.tateH0ToTateZero T.X₃
-        ≫ (deflationTateZero T.X₃ P ≫ TateCohomology.δ hT' 0
-            ≫ tateInflationTateOne T.X₁ P)
-      = groupCohomology.δ hT 0 1 rfl ≫ (tateCohomologyIsoGroupCohomology T.X₁ 1).inv := by
-    -- Child -1's seam square (natural `fixedRep` form), matching the `A^P`
-    -- coefficient of `deflationH0`/`tateH0ToTateZero`/`tateInflationTateOne`.
-    have hd1 :
-        CFT.Foundations.tateH0ToTateZero T.X₃ ≫ deflationTateZero T.X₃ P
-        = deflationH0 T.X₃ P ≫ CFT.Foundations.tateH0ToTateZero (Rep.quotientToInvariants T.X₃ P) :=
-      tateH0ToTateZero_comp_deflationTateZero T.X₃ P
-    -- Seam compatibility of `tateδ` on the `G ⧸ P` leg, written in `fixedRep`
-    -- form (defeq to `(T.map F).Xᵢ`).
-    have hseam' :
-        CFT.Foundations.tateH0ToTateZero (Rep.quotientToInvariants T.X₃ P)
-          ≫ TateCohomology.δ hT' 0
-        = groupCohomology.δ hT' 0 1 rfl
-            ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁ P) 1).inv :=
-      CFT.Foundations.tateH0ToTateZero_comp_tateδ hT'
-    -- Cancel the `(Ĥ¹ ≅ H¹).inv ≫ .hom` legs inside `tateInflationTateOne`.
-    have hcancel :
-        (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁ P) 1).inv
-          ≫ tateInflationTateOne T.X₁ P
-        = canonicalInf T.X₁ P 1 ≫ (tateCohomologyIsoGroupCohomology T.X₁ 1).inv := by
-      rw [tateInflationTateOne, Iso.inv_hom_id_assoc]
-    -- The `G ⧸ P` leg from `tateH0ToTateZero` down through `tateδ` and up through
-    -- the degree-1 inflation, collapsed to `δ hT' ≫ canonicalInf ≫ (Ĥ¹≅H¹).inv`.
-    -- `congrArg` is used for the final step so no `rw` motive has to typecheck
-    -- the `groupCohomology.δ hT'`–`canonicalInf` composite across the
-    -- `fixedRep`–`(T.map F)` defeq seam.
-    have hbig :
-        CFT.Foundations.tateH0ToTateZero (Rep.quotientToInvariants T.X₃ P)
-          ≫ TateCohomology.δ hT' 0 ≫ tateInflationTateOne T.X₁ P
-        = groupCohomology.δ hT' 0 1 rfl
-            ≫ canonicalInf T.X₁ P 1 ≫ (tateCohomologyIsoGroupCohomology T.X₁ 1).inv := by
-      rw [reassoc_of% hseam']
-      exact congrArg (fun m => groupCohomology.δ hT' 0 1 rfl ≫ m) hcancel
-    -- Expand `δ hT` on the RHS via child -2, push `tateH0ToTateZero` through
-    -- `deflationTateZero` via child -1, then finish with `hbig` under
-    -- `deflationH0 T.X₃ P ≫ -` (again via `congrArg`).
-    rw [reassoc_of% (δ_eq_deflationH0_comp_δ_comp_canonicalInf P hT hT'),
-      reassoc_of% hd1]
-    exact congrArg (fun m => deflationH0 T.X₃ P ≫ m) hbig
-  exact hlhs.trans hrhs.symm
+  -- by `(Ĥ¹ ≅ H¹).inv`.  RHS: push `tateH0ToTateZero T.X₃` through `deflationTateZero`
+  -- (child -1), expand `δ hT` via child -2, and collapse the `G ⧸ P` leg.
+  rw [CFT.Foundations.tateH0ToTateZero_comp_tateδ hT,
+    reassoc_of% (δ_eq_deflationH0_comp_δ_comp_canonicalInf P hT hT'),
+    reassoc_of% (tateH0ToTateZero_comp_deflationTateZero T.X₃ P)]
+  -- Seam compatibility of `tateδ` on the `G ⧸ P` leg, re-spelled with the
+  -- `Rep.quotientToInvariants T.Xᵢ P` objects (defeq to `(T.map F).Xᵢ`) so that
+  -- `rw [reassoc_of% hseam']` finds its pattern in the goal.
+  have hseam' :
+      CFT.Foundations.tateH0ToTateZero (Rep.quotientToInvariants T.X₃ P)
+        ≫ TateCohomology.δ hT' 0
+      = groupCohomology.δ hT' 0 1 rfl
+          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁ P) 1).inv :=
+    CFT.Foundations.tateH0ToTateZero_comp_tateδ hT'
+  -- Cancel the `(Ĥ¹ ≅ H¹).inv ≫ .hom` legs inside `tateInflationTateOne`.
+  have hcancel :
+      (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁ P) 1).inv
+        ≫ tateInflationTateOne T.X₁ P
+      = canonicalInf T.X₁ P 1 ≫ (tateCohomologyIsoGroupCohomology T.X₁ 1).inv := by
+    rw [tateInflationTateOne, Iso.inv_hom_id_assoc]
+  -- `reassoc_of% hseam'` leaves `(δ hT' ≫ (Ĥ¹≅H¹).inv) ≫ tateInflationTateOne`: the inner
+  -- composite straddles the `quotientToInvariants`–`(T.map F)` object seam, so neither
+  -- `simp`'s reassociation nor `rw [Category.assoc]` finds it.  Close with `congrArg` and
+  -- an explicit `Category.assoc`, which elaborate against the goal's own objects.
+  rw [reassoc_of% hseam']
+  exact congrArg (deflationH0 T.X₃ P ≫ ·)
+    ((congrArg (groupCohomology.δ hT' 0 1 rfl ≫ ·) hcancel).symm.trans (Category.assoc _ _ _).symm)
 
 end TateDeltaDeflationZeroOne
 

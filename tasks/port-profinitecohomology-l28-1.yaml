@@ -71,6 +71,15 @@ notes: |
     With them all 7 `erw`, the `.types false` marker and the `show`/`change` re-elaboration are gone;
     the two absorption proofs shrank from ~45/~120 to 12/29 lines. Remaining hidden seams are
     Mathlib-only (`Functor.isoWhiskerLeft/Right`).
+  2026-10-06 revision (review round 1, C4): `tateδ_comp_deflationTateZero_inflation` body cut from 61 to
+    34 lines (19 without comments) and given a three-questions comment. `hlhs`, `hd1`, `hrhs`, `hbig`
+    inlined into one `rw` chain; `hseam'` kept (inlining it: "did not find an occurrence of the pattern",
+    it re-spells `(T.map F).Xᵢ` as `Rep.quotientToInvariants T.Xᵢ P`), `hcancel` kept; the last step is
+    `congrArg … (… .trans (Category.assoc _ _ _).symm)` because `rw [Category.assoc]` fails across the
+    same object seam. Dropping the `.types false` marker still fails; seamcheck needs unchanged
+    ([Rep.quotientToInvariantsFunctor], needs_ours = []).
+    Fintype: plain deletion of the named local instance was tried and fails — the statements need
+    `Fintype G` (`tateCohomology`), "failed to synthesize Fintype G" at the defs on lines 74/95.
   Lessons:
   - Next time a proof cancels `iso.inv ≫ iso.hom` across two bridge isos with `erw`, check whether both
     sides of the goal share that bridge prefix: rewriting the *other* side to the same prefix (here via a
@@ -81,4 +90,7 @@ notes: |
     consumers used, and it is the single declared seam instead of one per consumer.
   - Watch for `rw [← Functor.map_comp]` folding the LHS first when both sides have a foldable pair:
     repeat it (or give explicit arguments) instead of reaching for `erw`.
+  - Next time `reassoc_of% h` leaves `(f ≫ g) ≫ k` instead of `f ≫ g ≫ k`, the inner composite straddles an
+    object seam (`(T.map F).Xᵢ` vs the `F.obj` spelling): close with an explicit term
+    `congrArg (a ≫ ·) (….trans (Category.assoc _ _ _).symm)` — `rw`/`simp [Category.assoc]` cannot see it.
 

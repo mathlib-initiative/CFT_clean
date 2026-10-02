@@ -231,6 +231,14 @@
   ],
   "note": "Load-bearing set Mathlib-only after the repoint (seamcheck .lake/seams_tcor3.json, task port-profinitecohomology-l22-1): `hphi` reads `corLayerCoinvCoeffIso` through `corLayerCoinvCoeffIso_hom_hom_apply`/`corLayerCoinvForward_mk` and the closing step reads `corLayerCoeffIso` through `corLayerCoeffIso_hom` + `Submodule.coe_inclusion`, so `needs_ours = []`. The residue is the `Rep.mkIso`/`Representation.Equiv.mk (LinearEquiv.refl _)` body of the tagged relabel `resSymmResSelfIso` and the `Rep.hom_comp_toLinearMap`/`Rep.resMap_hom_toLinearMap` split across the `Rep.res (e.symm.symm)` coercion. Marker verified load-bearing: without it the coefficient-leg `rw [.., Rep.hom_ofHom, ..]` fails (`Did not find an occurrence of the pattern Hom.hom (ofHom ?f)`; `Application type mismatch` on `resMap (corLayerEquiv K N).symm.symm.toMonoidHom (ofHom ..)`). Fix upstream: `Rep.mkIso` simp lemmas stated at `Rep.res` objects."
  },
+ "CFT.ProfiniteCohomology.TateLayerDeltaSquare::backward.isDefEq.respectTransparency.types=false::layerδ_eq_deflation_comp": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "mathlib": "Rep.quotientToInvariantsFunctor (no reducible `_obj` lemma: `(quotientToInvariantsFunctor k P).obj X` ≡ `X.quotientToInvariants P` only by unfolding it)",
+  "note": "Same seam as `TateDeltaDeflationZeroOne::tateδ_comp_deflationTateZero_inflation`: `TateCohomology.δ hT'` (hT' = doubleLayerShortExact) is typed on `(S.map F_V).map F_P).Xᵢ` while `tateInflationTransport_eq`/`deflationTateZero` live on `Rep.quotientToInvariants (Rep.quotientToInvariants S.Xᵢ V) P`. Without the `.types false` marker `rw [← Category.assoc, hA']` fails with `Did not find an occurrence of the pattern` (task port-profinitecohomology-l29-1). seamcheck does not capture this theorem (re-check at default times out at 400000 heartbeats), so its `needs` is the unminimised 46-constant set; the only CFT constant in it, `CFT.ProfiniteCohomology.deflationTateZero`, already has verdict api-lemma (dashboard/definitions/CFT.ProfiniteCohomology.deflationTateZero.json) and the proof rewrites it through `tateProfiniteTransition_eq`/`deflation_apply_zero` rather than unfolding it."
+ },
  "CFT.ProfiniteCohomology.TateNegOneCounitConj::backward.isDefEq.respectTransparency.types=false::cosetSumModHomZero_eq_homologyIsoOp_hom_conj": {
   "cause": "construction",
   "needs": [

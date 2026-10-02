@@ -128,6 +128,13 @@ with the compatible-pair δ-compatibility
 `tateCohomologyIsoOfCompatiblePair_δ_naturality` (`profinite-cohom-5-2-1-1-2`),
 mirroring `tateProfiniteDiagramNatTrans.naturality`. -/
 -- blueprint.tex profinite-cohom:tate-les (the finite-layer boundaries assemble into a nat. transf.)
+-- Length (l30-1): the `naturality` proof is ~50 lines. Necessary? Mostly: half of it is the
+-- short-exactness `hT'` of the double-fixed sequence `(S^V)^{U/V}`, transported from `S^U`
+-- along `infTransCoeffLinearEquiv`; the rest is two cited lemmas (`tateδ_comp_deflation`,
+-- `tateCohomologyIsoOfCompatiblePair_δ_naturality`). Extraction candidate: `hT'` is a fact
+-- about `layerShortExact` alone (a `layerShortExact_quotOfQuot` lemma in `LayerShortExact`); not
+-- done here since this is its only consumer. The `rfl` unfoldings `hA`/`hB` were replaced by
+-- `tateProfiniteTransition_eq`. Strategy: direct, not circular.
 noncomputable def tateProfiniteConnectingNatTrans (S : ShortComplex (Rep k G))
     (hS : S.ShortExact) (U₀ : OpenNormalSubgroup G)
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
@@ -229,6 +236,10 @@ Tate boundary after projecting the source to `Ĥⁱ(G/V, A''^V)`:
 `δ ≫ π_V = π_V ≫ TateCohomology.δ (layerShortExact … V) i`. Mirror of
 `tateProfiniteMap_comp_π`. -/
 -- blueprint.tex profinite-cohom:tate-les (`δ` compatible with the layer projections `π`)
+-- Length (l30-1): ~50 lines, of which the statement-restating `key` is most. Necessary: the
+-- limit-projection bookkeeping (`limitIso`, `limMap_π`, two `eqToHom`s) has no shorter API
+-- form here; mirrors `tateProfiniteMap_comp_π`. No extraction beyond `limitIso_inv_pi`
+-- (already private above). Not circular.
 theorem tateProfiniteδNeg_comp_π (S : ShortComplex (Rep k G)) (hS : S.ShortExact)
     (U₀ : OpenNormalSubgroup G)
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
@@ -1071,6 +1082,11 @@ This packages the three identifications
   (c) `[gen]` is the layer-`V` projection of `gen`.
 Proof deferred to the identification child. -/
 -- blueprint.tex profinite-cohom:topology (ii) (A^G/B_V ≅ Ĥ⁰(G/V,X₃^V); layer-V g-image)
+-- Length (l30-1): ~70 lines. Necessary? The content is an abstract lemma: for `p` surjective
+-- with kernel `B`, and `l` injective, `g ∈ range f ⊔ B ↔ l (p g) ∈ range (T)` when
+-- `l ∘ p ∘ f = T ∘ l' ∘ p'` with `l' ∘ p'` surjective. That lemma (pure module algebra) would cut
+-- this proof to ~15 lines; it has a single consumer, so it is left inline. The pointwise
+-- naturality `hnat` and the iso injectivity/surjectivity facts are the bulk. Not circular.
 theorem tateProfiniteLayerVClass_mem_range_iff
     (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     (U₀ : OpenNormalSubgroup G)
@@ -1350,6 +1366,9 @@ together with the `p`-divisibility supplied by `hp` (relating `#(G/V)` to
 proof child. -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: deep-layer δ_V vanishing)
 -- blueprint.tex profinite-cohom:topology (ii) (B_V, deep-layer vanishing of δ_V)
+-- Length (l30-1): ~45 lines. Necessary: it assembles the restriction/corestriction
+-- annihilation with the `p`-divisibility `hp` at a chosen deep layer; each step is a cited
+-- lemma. No construction defect found; not circular.
 theorem tateProfiniteNormGen_deepLayer_delta_eq_zero
     (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
@@ -1581,6 +1600,11 @@ functor and applying the `p`-adic vanishing of the norm filtration
 -- (`= A^G ⊗ ℤ_p = invLimPrimary (normFiltration ·) p`), where the deeper norms
 -- genuinely vanish. This is the version the seam assembly should consume.
 -- Deliverable 3 of `profinite-cohom-16-5-3-2-2-1-1-2-1-1`.
+-- Length (l30-1): ~80 lines. Necessary? The proof is flatness of `⊗ ℤ_p` (kernel of
+-- `π₃(p)` = `ℤ_p`-span of the norm generators) plus the Krull-intersection step
+-- `padic_krull_mem`; the inner `key` membership (~40 lines) is the extraction candidate (a
+-- lemma "`1 ⊗ b ∈ range g(p) ⊔ p^n • ⊤` for `b ∈ B_{U₀}`"), single consumer, left inline. The
+-- `extendScalars` carrier diamond forces the restated `Module.Finite` instance. Not circular.
 theorem tateProfiniteπPZero_seam_ker_le_range (S : ShortComplex (Rep.{0, 0, 0} ℤ G))
     (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
@@ -1591,7 +1615,6 @@ theorem tateProfiniteπPZero_seam_ker_le_range (S : ShortComplex (Rep.{0, 0, 0} 
       (p ^ n : ℕ) ∣ Nat.card (G ⧸ (V : Subgroup G))) :
     LinearMap.ker (tateProfiniteπPZero S.X₃ p U₀).hom
       ≤ LinearMap.range (tateProfiniteMapPZero S.X₂ S.X₃ S.g p).hom := by
-  have := tateProfinitePadicZero_moduleFinite S.X₃ p
   have : Module.Finite ℤ_[p] ↥((ModuleCat.extendScalars.{0, 0, 0} (Int.castRingHom ℤ_[p])).obj
       ((Rep.invariantsFunctor ℤ G).obj S.X₃)) :=
     tateProfinitePadicZero_moduleFinite S.X₃ p
@@ -1876,6 +1899,10 @@ would be required for a `δ_p` valued in the full inverse limit; here the correc
 degree-`0` target `tateProfinitePadicZero` factors through the single `U₀` layer.) -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: δ_p kills the norm class N_{G/U₀}z)
 -- blueprint.tex profinite-cohom:topology (ii)
+-- Length (l30-1): ~43 lines. Necessary: builds the norm class at a `p^n`-deep layer
+-- (`normFiltration_le_pow`) and transports it through `⊗ ℤ_p`; shares its middle third with
+-- `tateProfiniteδPSeamZero_norm_eq_zero` below (extraction candidate: the `hgen_eq`/`hmem`
+-- block). Not circular.
 theorem tateProfiniteδPSeamZero_norm_padic_divisible
     (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     (U₀ : OpenNormalSubgroup G)
@@ -1962,6 +1989,8 @@ norm generator vanishes at the `U₀` layer directly rather than only being
 `pⁿ`-divisible for all `n`.) -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: δ_p kills the norm class N_{G/U₀}z)
 -- blueprint.tex profinite-cohom:topology (ii)
+-- Length (l30-1): ~41 lines; see `tateProfiniteδPSeamZero_norm_padic_divisible` (shared middle
+-- block, extraction candidate). Not circular.
 theorem tateProfiniteδPSeamZero_norm_eq_zero
     (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     (U₀ : OpenNormalSubgroup G)
@@ -2084,6 +2113,9 @@ profinite `p`-primary object, which is exactly what the seam-exactness assembly
 (`profinite-cohom-16-6-4`, reused by `profinite-cohom-16-5-3`) consumes. -/
 -- blueprint.tex profinite-cohom:colim (map-side naturality of the transfer bridge)
 -- blueprint.tex profinite-cohom:colim-p-primary
+-- Length (l30-1): ~55 lines. Necessary: three colimit-iso naturalities (`Final.colimitIso`,
+-- `preservesColimitIso`, the `eqToIso` of `tateProfinite_of_pos`) checked on colimit
+-- coprojections; no Mathlib lemma packages the composite. Not circular.
 theorem tateProfinitePadicPosColimIso_hom_naturality (A B : Rep ℤ G) (f : A ⟶ B)
     (U₀ : OpenNormalSubgroup G) (p : ℕ) [Fact p.Prime] (i : ℤ) (hi : ¬ i ≤ 0) :
     (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap A B f i)

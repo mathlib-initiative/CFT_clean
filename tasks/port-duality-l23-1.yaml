@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l23-1
 title: "Port 2 Duality module(s), import level 23, slab 10: FiniteLayerCompatSquare, ThirdIsoPresentationCompat"
-status: open
+status: complete
 priority: default
 depends_on: [port-duality-l06-1, port-duality-l07-1, port-duality-l08-1, port-duality-l09-1, port-duality-l22-1, port-profinitecohomology-l05-2, port-profinitecohomology-l08-3]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,29 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 23).
+  Session 1 (2026-10-02): both modules ported, green, GATE PASS.
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants`; `infTransEquiv`/`Foundations.infTransEquiv` ->
+    `QuotientGroup.quotientQuotientEquivQuotient` (same argument order, both in the map). No map entries added.
+  - FiniteLayerCompatSquare: `letI`/`haveI` -> `let`/`have` (linter), two `show` -> `change`, long lines wrapped,
+    `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in` on all five theorems (unusedSectionVars; sigdiff clean).
+    `set_option synthInstance.maxHeartbeats 300000 in` on `_negOne` was dead (removed). The two
+    `backward.isDefEq.respectTransparency.types false in` markers (`_zero`, `_negOne`) are load-bearing (without:
+    closing `rfl` fails in `_zero`; `ModuleCat.comp_apply`/`inv_hom_apply` rewrites fail in `_negOne`) -> kept and
+    annotated (`cause: construction`); every CFT def they need already had an api-lemma verdict (cited, no budget spent).
+    seamcheck cannot capture these two (timeout at .implicit). Extracted `chainsIso₀_mem_normKer` (generic, passes
+    .implicit) to take `_negOne` to 100 lines; three-questions comments above `_zero` (82) and `_negOne` (100).
+    Hidden seams on `tateProfiniteTransition_hom_eq_homologyMap_deflNegSc` / `finiteLayerCompatSquare_neg` are
+    upstream-only (`HomologicalComplex.homologyFunctor`, `tateCohomologyFunctor`): left.
+  - ThirdIsoPresentationCompat: file-level `attribute [local instance] Fintype.ofFinite` dropped (not needed);
+    `respectTransparency false in` on `infTrans_truncHomHomologyIso_square` was dead (removed); module docstring moved
+    after the imports, copyright header added. 0 seam failures.
+  Lessons:
+  - Next time a generic helper needs a Foundations lemma stated under `[Finite G]` + the local
+    `Foundations.instFintypeOfFiniteLocal`, take `[Finite H] [Fintype H]` and start the proof with
+    `obtain rfl : ‹Fintype H› = Foundations.instFintypeOfFiniteLocal H := Subsingleton.elim _ _`; otherwise `simp`
+    cannot rewrite with the hypothesis (instance mismatch in `Representation.norm`/`Rep.tateNorm`).
+  - Next time a ported `respectTransparency.types false` proof fails without the flag at `ModuleCat.comp_apply`
+    rewrites over a private relabelled coefficient object (`coeffM` vs `Rep.quotientToInvariants`), keep the flag:
+    the fix is at the relabel, not in the proof.
+  - port-source's file-level `attribute [local instance] Fintype.ofFinite` lines can often just be deleted on this
+    Mathlib (test once by rebuilding); likewise inherited `synthInstance.maxHeartbeats` bumps (TechDebt.md §14).

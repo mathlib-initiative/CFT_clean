@@ -1,0 +1,14 @@
+{
+ "definition": "_private.CFT.ProfiniteCup.Basic.0.CFT.ProfiniteCup.cosetFiberEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `cosetFiberEquiv_apply_coe` (`(cosetFiberEquiv U g₀ u : G) = g₀ * u`, `rfl`); its only consumer (`deflation_tateNegClass_fiberwise`) rewrites with `Equiv.sum_comp` then `simp only [cosetFiberEquiv_apply_coe]`",
+   "outcome": "the consumer route is API-only; the definition is listed only in the UNMINIMISED recorded set of infCochain_tateNegOneCupCochain, a row seamcheck cannot capture (the .implicit re-check fails even with every recorded constant unfoldable, so no load-bearing set is attributable)",
+   "evidence": "python3 .lake/qc/qcheck.py CFT.ProfiniteCup.Basic CFT.ProfiniteCup.infCochain_tateNegOneCupCochain: okAll=false; seamcheck row captured=false"
+  }
+ ],
+ "reason": "a private `Equiv` structure (fibre of `G ↠ G/U` reindexed by `U`), not a wrapper; consumers use `cosetFiberEquiv_apply_coe`",
+ "task": "port-profinitecup-l26-1",
+ "date": "2026-10-02"
+}

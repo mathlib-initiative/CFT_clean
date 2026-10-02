@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.tateInf",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: `eqToHom ≫ (tateCohomologyIsoGroupCohomology _ _).hom ≫ Foundations.inf ≫ (…).inv ≫ eqToHom` — a composite of known maps (degree casts around the comparison isos))",
+   "outcome": "works: the definition no longer appears in any `needs` of CFT.ProfiniteCup.Basic",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --upstream superset --out .lake/seams-basic.json CFT.ProfiniteCup.Basic (after tagging): the definition is in no theorem's `needs`; previously in the unfolded set of tateInf_naturality, tateInf_tateCocycleClass, tateInf_tateCocycleClass_pull, deflationCupEq_zero; lake build CFT.ProfiniteCup.Basic CFT.ProfiniteCup.CompatLeibnizCore green"
+  }
+ ],
+ "reason": "transparent wrapper: `eqToHom ≫ (tateCohomologyIsoGroupCohomology _ _).hom ≫ Foundations.inf ≫ (…).inv ≫ eqToHom` — a composite of known maps (degree casts around the comparison isos)",
+ "task": "port-profinitecup-l26-1",
+ "date": "2026-10-02"
+}

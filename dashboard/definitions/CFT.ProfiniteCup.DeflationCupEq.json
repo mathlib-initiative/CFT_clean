@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.DeflationCupEq",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `deflationCupEq_iff` (the defining equation as an iff, proved by `rw [DeflationCupEq]`); the three case lemmas open with `rw [deflationCupEq_iff]` instead of `unfold`, `tateCup_deflation_cup` with `rw [← deflationCupEq_iff]`",
+   "outcome": "works: deflationCupEq_of_le_neg_two, deflationCupEq_neg_one, tateCup_deflation_cup pass at .implicit; DeflationCupEq is in no `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --upstream superset --out .lake/seams-basic.json CFT.ProfiniteCup.Basic"
+  }
+ ],
+ "reason": "a named Prop (the deflation-cup square); consumers go through `deflationCupEq_iff`",
+ "task": "port-profinitecup-l26-1",
+ "date": "2026-10-02"
+}

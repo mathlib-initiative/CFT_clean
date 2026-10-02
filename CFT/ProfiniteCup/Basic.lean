@@ -98,6 +98,7 @@ This is the arrow denoted `inf` in the top-right and middle-right of the
 deflation–cup square of `prop:profinite-cup-deflation-cup`. -/
 -- blueprint.tex foundations:inf (Def. 1.15), in the positive-degree Tate form used
 -- by prop:profinite-cup-deflation-cup
+@[implicit_reducible]
 noncomputable def tateInf (n : ℤ) (hn : 1 ≤ n) :
     (tateCohomologyFunctor n).obj (Rep.quotientToInvariants A U) ⟶
       (tateCohomologyFunctor n).obj A := by
@@ -125,6 +126,10 @@ Tate-level inflation `tateInf`. This is the Tate-range form of
 `CFT.Foundations.inf_naturality` (`foundations:change-compat`) transported through
 the comparison isomorphisms `tateCohomologyIsoGroupCohomology`. -/
 -- blueprint.tex foundations:inf (Def. 1.15) / profinite-cup:pairing (coeff naturality of inf)
+-- Length: necessary -- degree-`n.toNat` naturality (three squares: comparison iso,
+-- `inf_naturality`, inverse comparison) then transport through the two `eqToHom` degree bridges of
+-- `tateInf`; each square is a one-line Mathlib/`Foundations` citation. No reusable lemma beyond
+-- those cited; direct.
 theorem tateInf_naturality (A' A'' : Rep k G) (φ : A' ⟶ A'') (n : ℤ) (hn : 1 ≤ n) :
     haveI : NeZero n.toNat := ⟨by omega⟩
     (tateCohomologyFunctor n).map (fixedRepMap A' A'' φ U) ≫ tateInf A'' U n hn
@@ -308,6 +313,9 @@ is the homogenization `CFT.Cup.Psi`, via `CFT.Cup.Phi_Psi`), so the cycle is
 `reduce A n x` for an equivariant value function `x`, and its cocycle condition
 follows from `reduce_d_eq_zero_iff`. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11): Ĥⁱ ≅ Hₙ for i = -(n+1) ≤ -2, a quotient of Zₙ
+-- Length: necessary -- an explicit cycle representative is built and checked against the
+-- complete-resolution cocycle condition; the general steps (`Phi_Psi`, `reduceCycle`) are already
+-- separate lemmas. Strategy is the direct one (lift through the epi `π`, homogenise, compare).
 theorem exists_tateNegClass (A : Rep k G) [DecidableEq G] (n : ℕ) [NeZero n]
     (z : tateCohomology A (Int.negSucc n)) :
     ∃ (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
@@ -416,6 +424,7 @@ include the coefficients `B^U ↪ B` via `B.ρ.quotientToInvariants_lift U`. Thi
 exactly `(cochainsMap (QuotientGroup.mk' U) (B^U ↪ B)).f n` applied to `y`, i.e.
 the cochain underlying inflation `CFT.Foundations.inf`. -/
 -- blueprint.tex foundations:inf (Def. 1.15): the cochain-level pullback of inflation
+@[implicit_reducible]
 noncomputable def infCochain (n : ℕ) (y : (Fin n → G ⧸ U) → (Rep.quotientToInvariants B U)) :
     (Fin n → G) → B :=
   fun g => (Rep.ofHom (B.ρ.quotientToInvariants_lift U)).hom
@@ -533,6 +542,20 @@ def DeflationCupEq (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n) : Prop :=
             (tensorCoeff A B U) i n ≫
           tateInf (A ⊗ B : Rep k G) U (i + n) hq
 
+/-- **Unfolding lemma for `DeflationCupEq`.** Consumers rewrite with this instead of
+unfolding the predicate. -/
+theorem deflationCupEq_iff (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n) :
+    DeflationCupEq A B U i n hi hq ↔
+      MonoidalCategory.tensorHom (𝟙 (tateCohomology A i)) (tateInf B U n (by omega)) ≫
+          tateCup A B (A ⊗ B) (𝟙 (A ⊗ B)) i n =
+        MonoidalCategory.tensorHom (deflation A U i hi)
+            (𝟙 (tateCohomology (Rep.quotientToInvariants B U) n)) ≫
+          tateCup (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U)
+              (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
+              (tensorCoeff A B U) i n ≫
+            tateInf (A ⊗ B : Rep k G) U (i + n) hq := by
+  rw [DeflationCupEq]
+
 /-- The fibre of `G ↠ G/U` over the coset of `g₀`, reindexed by `U` via `u ↦ g₀ * u`. -/
 private def cosetFiberEquiv (g₀ : G) :
     U ≃ {i : G // (QuotientGroup.mk' U) i = (g₀ : G ⧸ U)} where
@@ -551,6 +574,7 @@ private theorem cosetFiberEquiv_apply_coe (g₀ : G) (u : U) :
     ((cosetFiberEquiv U g₀ u : {i : G // (QuotientGroup.mk' U) i = (g₀ : G ⧸ U)}) : G)
       = g₀ * (u : G) := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Transversal cochain identity** for the `i = -1` deflation–cup square
 (`profinite-cup-1-1-2-4`, blueprint.tex ~5900–5940, `∑_{u∈U} tu·a = t·(N_U a)`).
 
@@ -616,6 +640,7 @@ theorem infCochain_tateNegOneCupCochain (m : ℕ) (a : A)
     rw [normEndo_apply, Finset.sum_congr rfl (fun x _ => hRHS x),
       ← TensorProduct.sum_tmul, ← map_sum]
 
+set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in
 omit [Finite U] in
 /-- **Transversal cochain identity** for the strictly-negative range `i ≤ -2`
@@ -804,6 +829,10 @@ of the homological coinflation map `α_{-j}` (`profinite-cohom:deflation-chain`)
 together with the coefficient norm `N_U`.  The reconstitution content is packaged
 in `deflation_tateNegClass_fiberwise`. -/
 -- blueprint.tex profinite-cup:deflation-cup (prop:profinite-cup-deflation-cup), case i ≤ -2
+-- Length: necessary -- degree bookkeeping (`negSucc` split, bridge cast), then the explicit `p ≤
+-- -2` cup formula on both sides; the fibre-sum identity is the extracted
+-- `deflation_tateNegClass_fiberwise`, the cochain commutations `infCochain_tateNeg*CupCochain`.
+-- The three degree cases share only the opening, which is `deflationCupEq_iff`.
 theorem deflationCupEq_of_le_neg_two (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
     (hi2 : i ≤ -2) : DeflationCupEq A B U i n hi hq := by
   classical
@@ -823,7 +852,7 @@ theorem deflationCupEq_of_le_neg_two (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + 
   have hbridge : ((q : ℕ) : ℤ) = Int.negSucc N + (((N + 1) + q : ℕ) : ℤ) := by
     push_cast [Int.negSucc_eq]; ring
   -- Commuting inflation on `A ⊗ B` past the degree-bridge `eqToHom`.
-  unfold DeflationCupEq
+  rw [deflationCupEq_iff]
   refine ModuleCat.hom_ext (TensorProduct.ext' fun w z => ?_)
   obtain ⟨x, hx, rfl⟩ := exists_tateNegClass A N w
   obtain ⟨y, hy, rfl⟩ := exists_tateCocycleClass (Rep.quotientToInvariants B U) ((N + 1) + q) z
@@ -886,6 +915,8 @@ second range). Uses `Ĥ⁻¹(G,A) = {}_{N_G}A / I_G A` and that deflation in deg
 `-1` is induced by the coefficient norm `N_U`; the transversal computation
 `∑_{u∈U} tu·a = t·N_U a` matches the two cochains. -/
 -- blueprint.tex profinite-cup:deflation-cup (prop:profinite-cup-deflation-cup), case i = -1
+-- Length: necessary -- as `deflationCupEq_of_le_neg_two` for the `i = -1` cup formula (norm-kernel
+-- classes); the transversal identity is `infCochain_tateNegOneCupCochain` (extracted). Direct.
 theorem deflationCupEq_neg_one (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
     (hi1 : i = -1) : DeflationCupEq A B U i n hi hq := by
   subst hi1
@@ -899,7 +930,7 @@ theorem deflationCupEq_neg_one (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   have hd1 : (1 : ℤ) ≤ ((m + 1 : ℕ) : ℤ) := by push_cast; omega
   have hbridge : ((m + 1 : ℕ) : ℤ) = (-1) + ((m + 2 : ℕ) : ℤ) := by push_cast; ring
   -- Commuting inflation on `A ⊗ B` past the degree-bridge `eqToHom` (as in `zero`).
-  unfold DeflationCupEq
+  rw [deflationCupEq_iff]
   refine ModuleCat.hom_ext (TensorProduct.ext' fun w z => ?_)
   obtain ⟨a, ha, rfl⟩ := exists_tateNegOneClass A w
   obtain ⟨y, hy, rfl⟩ := exists_tateCocycleClass (Rep.quotientToInvariants B U) (m + 2) z
@@ -983,6 +1014,9 @@ quotient projection `A^G ↠ A^G/N_G A`.  Both `tateCohomologyIsoNormQuotient` a
 `(tateComplex A).homologyIsoSc' (-1) 0 1`, so this reduces to the agreement of the
 remaining factors on the class of a degree-`0` cycle. -/
 -- blueprint.tex profinite-cohom:deflation (ii): Ĥ⁰(G,A) ≅ A^G/N_G A presentation compat
+-- Length: necessary -- a diagram chase through the five factors of `tateCohomologyIsoNormQuotient`
+-- and the three of `tateCohomologyZeroIso`; each step is a named factor lemma. A shorter route
+-- needs a common presentation of the two isos upstream; not circular.
 theorem tateH0ToTateZero_comp_tateCohomologyZeroIso_hom (A : Rep k G) :
     CFT.Foundations.tateH0ToTateZero A ≫ (tateCohomologyZeroIso A).hom =
       (groupCohomology.H0Iso A).hom ≫
@@ -1107,6 +1141,8 @@ range). Uses `Ĥ⁰(G,A) = Aᴳ / N_G A` and that deflation in degree `0` is ind
 the identity `Aᴳ ↪ (A^U)^{G/U} = Aᴳ`; the top cochain is literally the inflation
 of the bottom one. -/
 -- blueprint.tex profinite-cup:deflation-cup (prop:profinite-cup-deflation-cup), case i = 0
+-- Length: necessary -- the `i = 0` case of the deflation-cup square: fold classes, inflate, reduce
+-- to the cochain equality; the class lemmas (`H0Iso_inv_tateH0Norm_apply`) are extracted. Direct.
 theorem deflationCupEq_zero (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
     (hi0 : i = 0) : DeflationCupEq A B U i n hi hq := by
   subst hi0
@@ -1116,7 +1152,7 @@ theorem deflationCupEq_zero (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   have : NeZero (0 + m) := by rw [Nat.zero_add]; infer_instance
   have hd0m : (1 : ℤ) ≤ ((0 + m : ℕ) : ℤ) := by
     have := (NeZero.ne m); omega
-  unfold DeflationCupEq
+  rw [deflationCupEq_iff]
   refine ModuleCat.hom_ext (TensorProduct.ext' fun w z => ?_)
   obtain ⟨x, rfl⟩ := exists_tateH0Class A w
   obtain ⟨y, hy, rfl⟩ := exists_tateCocycleClass (Rep.quotientToInvariants B U) m z
@@ -1168,6 +1204,7 @@ theorem tateCup_deflation_cup (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n) :
             (tensorCoeff A B U) i n ≫
           tateInf (A ⊗ B : Rep k G) U (i + n) hq := by
   -- `i ≤ 0` splits (over `ℤ`) into `i = 0`, `i = -1`, `i ≤ -2`.
+  rw [← deflationCupEq_iff]
   rcases lt_trichotomy i (-1) with h | h | h
   · exact deflationCupEq_of_le_neg_two A B U i n hi hq (by omega)
   · exact deflationCupEq_neg_one A B U i n hi hq h
@@ -1188,6 +1225,7 @@ variable {k G : Type u} [CommRing k]
 branch. This is the arrow denoted `inf` (inflation from a finite layer) in the
 blueprint construction of `cor:profinite-cup-pairing`. -/
 -- blueprint.tex profinite-cohom:colim (inflation colimit coprojection `Hⁿ(G/U,A^U) → Hⁿ(G,A)`)
+@[implicit_reducible]
 noncomputable def tateProfiniteι (n : ℤ) (hn : ¬ n ≤ 0) (U : OpenNormalSubgroup G) :
     groupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) n.toNat ⟶ tateProfinite A n :=
   colimit.ι (finiteLayerSystem A n.toNat) (Opposite.op U) ≫
@@ -1205,6 +1243,7 @@ the comparison isomorphism `Ĥ = H` in degrees `≥ 1`
 (`tateCohomologyIsoGroupCohomology`). This is `x_U ∪ y_U` of the blueprint. -/
 -- blueprint.tex profinite-cup:deflation-cup (finite-layer cup `x_U ∪ y_U`,
 -- cor:profinite-cup-pairing)
+@[implicit_reducible]
 noncomputable def profiniteLayerCup (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (i m : ℤ) (hm : 1 ≤ m) (hq : 1 ≤ i + m) (U : OpenNormalSubgroup G) :
     tateCohomology (Rep.quotientToInvariants A (U : Subgroup G)) i ⊗
@@ -1396,6 +1435,7 @@ theorem tateCup_tensorCoeff_eq_id_map (i m : ℤ)
   rw [hid, Category.id_comp] at hfun
   exact hfun
 
+set_option backward.isDefEq.respectTransparency false in
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Coefficient-compatibility for the identity-pairing deflation-cup square.**
 The single genuinely-new algebraic fact feeding `CFT.Cup.tateCup_compatiblePair`
@@ -1560,6 +1600,7 @@ theorem tateCohomologyIsoOfCompatiblePair_eqToHom_cast
         ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ d').hom := by
   subst h; simp
 
+set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Identity-pairing core of the finite-layer transported deflation-cup
 square.** The special case `C := A ⊗ B`, `φ := 𝟙 (A ⊗ B)` of
@@ -1572,6 +1613,13 @@ and the cup transport-naturality `CFT.Cup.tateCup_compatiblePair`. The general
 square follows from this by `cup:tate`(i) functoriality
 (`profiniteLayerCup_eq_map`) plus coefficient naturality of inflation. -/
 -- blueprint.tex profinite-cup:pairing (cor:profinite-cup-pairing, id-pairing core)
+-- Length (~100 lines): intrinsic -- three transports (negative-factor transition, positive
+-- inflation bridge, cup transport naturality) are each a cited lemma
+-- (`tateInf_layer_eq_inflationMap`, `CFT.Cup.tateCup_compatiblePair`, `tateCup_bottomBridge_B2`,
+-- extracted for this proof); what remains is the residual iso/`eqToHom` identity (★) on whiskered
+-- composites. Extraction attempt: the degree-cast commutation was extracted
+-- (`tateCohomologyIsoOfCompatiblePair_eqToHom_cast`); the residual whiskered cancellation is
+-- specific to this composite and does not recur. Not circular.
 theorem profiniteLayerCup_deflation_square_id
     (i m : ℤ) (hi : i ≤ 0) (hm : 1 ≤ m) (hq : 1 ≤ i + m)
     {W U : OpenNormalSubgroup G} (hWU : (W : Subgroup G) ≤ (U : Subgroup G))
@@ -1705,6 +1753,11 @@ limit-cone law `tateProfiniteπ_comp_transition` on the negative factor and the
 colimit cocone law for `tateProfiniteι` on the target. Proof deferred; the
 underlying `tateCup_deflation_cup` is cited by statement. -/
 -- blueprint.tex profinite-cup:pairing (cor:profinite-cup-pairing, finite-layer square)
+-- Length: necessary -- reduces to the identity-pairing core
+-- `profiniteLayerCup_deflation_square_id` by functoriality (`profiniteLayerCup_eq_map`) plus
+-- coefficient/inflation naturality of `fixedRepMap φ`; the latter is inline because the standalone
+-- form (`functorMap_fixedRepMap_comp_inflationMap`) is stated later for the positive range.
+-- Direct.
 theorem profiniteLayerCup_deflation_square (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (i m : ℤ) (hi : i ≤ 0) (hm : 1 ≤ m) (hq : 1 ≤ i + m)
     {W U : OpenNormalSubgroup G} (hWU : (W : Subgroup G) ≤ (U : Subgroup G))
@@ -1778,7 +1831,6 @@ theorem profiniteLayerCup_deflation_square (C : Rep k G) (φ : A ⊗ B ⟶ C)
   simp only [Category.assoc]
   rw [hcoeff]
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Finite-layer inflation naturality of `profiniteLayerCup`** (the
 cocone-compatibility of `cor:profinite-cup-pairing`).
@@ -1800,6 +1852,8 @@ inflation (`inflationMap_comp`/`inflationMap_comp_canonicalInf`,
 `foundations:inf`), and the limit-cone compatibility
 `tateProfiniteπ_comp_transition` on the negative Tate factor. -/
 -- blueprint.tex profinite-cup:pairing (cor:profinite-cup-pairing, cocone compatibility)
+-- Length: necessary -- limit/colimit cocone laws for the two factors, the finite-layer square, and
+-- an interchange; each step cites one lemma. Direct.
 theorem profiniteLayerCup_naturality (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (i m : ℤ) (hi : i ≤ 0) (hm : 1 ≤ m) (hq : 1 ≤ i + m)
     {W U : OpenNormalSubgroup G} (hWU : (W : Subgroup G) ≤ (U : Subgroup G))
@@ -1862,7 +1916,6 @@ theorem profiniteLayerCup_naturality (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (inflationMap (A := B) hWU m.toNat)), key]
   simp only [Category.assoc]
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **The profinite cup-product pairing** (`\label{cor:profinite-cup-pairing}`).
 
@@ -1883,6 +1936,9 @@ projection `tateProfiniteπ` on the Tate factor and postcomposed with the
 level-`U` coprojection into the target. Taking `C = A ⊗ B` and `φ = 𝟙` gives the
 `Ĥⁱ(G, A) ⊗ H^{q-i}(G, B) ⟶ H^q(G, A ⊗ B)` form of the statement. -/
 -- blueprint.tex profinite-cup:pairing (cor:profinite-cup-pairing)
+-- Length: necessary -- `IsColimit.desc` through `tensorLeft X` with the cocone compatibility
+-- `profiniteLayerCup_naturality` and the uniqueness `tensor_tateProfiniteι_hom_ext` (both
+-- extracted); what remains is cocone plumbing. Direct.
 theorem exists_profiniteCupPairing (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (i m : ℤ) (hi : i ≤ 0) (hm : 1 ≤ m) (hq : 1 ≤ i + m) :
     ∃ pairing : tateProfinite A i ⊗ tateProfinite B m ⟶ tateProfinite C (i + m),
@@ -2074,7 +2130,7 @@ theorem profiniteCupSwapped_graded_comm (C : Rep k G) (φ : A ⊗ B ⟶ C)
     apply tensor_tateProfiniteι_hom_ext (A := A) p (by omega)
     intro U
     rw [hP U, hbsw U]
-  simp only [profiniteCupSwapped, hPeq]
+  rw [profiniteCupSwapped, hPeq]
 
 /-!
 ## The ordinary both-positive profinite cup (`cor:profinite-cup-pairing`, positive range)
@@ -2100,6 +2156,7 @@ degree) precomposed with the comparison isomorphism
 `p ≥ 1`), so that both inputs are ordinary group cohomology of the finite layer
 `G/U`. This is `x_U ∪ y_U` of the blueprint for the ordinary both-positive cup. -/
 -- blueprint.tex profinite-cup:pairing (cor:profinite-cup-pairing, positive range, finite layer)
+@[implicit_reducible]
 noncomputable def profiniteLayerCupPos (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (p q : ℤ) (hp : 1 ≤ p) (hq : 1 ≤ q) (U : OpenNormalSubgroup G) :
     groupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) p.toNat ⊗
@@ -2143,6 +2200,8 @@ and open normal `U`, the both-positive finite-layer Tate cup
 the pairing coefficient map `map (fixedRepMap φ)`, modulo the degree bridge
 `p.toNat + q.toNat = (p + q).toNat` absorbed by `eqToHom`. -/
 -- blueprint.tex profinite-cup:pairing (cor:profinite-cup-pairing, positive range, per-layer bridge)
+-- Length: necessary -- unfolds the two finite-layer cups and normalises the degree casts (`ℤ`/`ℕ`
+-- toNat) until the explicit positive-degree cup formula applies. Direct.
 theorem profiniteLayerCupPos_apply (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (p q : ℤ) (hp : 1 ≤ p) (hq : 1 ≤ q) (U : OpenNormalSubgroup G)
     (x : groupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) p.toNat)
@@ -2299,6 +2358,8 @@ the comparison isomorphism `tateCohomologyIsoGroupCohomology` on the positive
 factors. Proof deferred to the finite-layer inflation–cup square. -/
 -- blueprint.tex profinite-cup:pairing
 -- (cor:profinite-cup-pairing, both-positive cocone compatibility)
+-- Length: necessary -- coefficient/inflation square plus per-layer bridge on both sides, via
+-- `ModuleCat`/tensor extensionality; both squares are extracted lemmas. Direct.
 theorem profiniteLayerCupPos_naturality (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (p q : ℤ) (hp : 1 ≤ p) (hq : 1 ≤ q)
     {W U : OpenNormalSubgroup G} (hWU : (W : Subgroup G) ≤ (U : Subgroup G))
@@ -2350,7 +2411,6 @@ theorem profiniteLayerCupPos_naturality (C : Rep k G) (φ : A ⊗ B ⟶ C)
       (finiteLayerCup A B (U : Subgroup G) p.toNat q.toNat x y) = z
   exact inflationMap_degree_eqToHom (M := C) hWU hnm z
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **The ordinary both-positive profinite cup-product pairing**
 (`\label{cor:profinite-cup-pairing}`, positive range).
@@ -2372,6 +2432,9 @@ this is a descent through **both** colimits, mirroring the double-colimit
 `bilinDesc` pattern of `CFT.ProfiniteCohomology.profiniteCup`. Taking `C = A ⊗ B`
 and `φ = 𝟙` gives the `H^p(G, A) ⊗ H^q(G, B) ⟶ H^{p+q}(G, A ⊗ B)` form. -/
 -- blueprint.tex profinite-cup:pairing (cor:profinite-cup-pairing, both-positive range)
+-- Length: necessary -- the double-colimit descent `BilinearColimitDescent.bilinDesc` (the general
+-- lemma, already extracted) applied to `profiniteLayerCupPos` with its naturality; the rest is the
+-- diagonal family and transition plumbing. Direct.
 theorem exists_profiniteCupPairingPos (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (p q : ℤ) (hp : 1 ≤ p) (hq : 1 ≤ q) :
     ∃ pairing : tateProfinite A p ⊗ tateProfinite B q ⟶ tateProfinite C (p + q),
@@ -2498,6 +2561,9 @@ bridge `tensorCoeff_braiding_fixedRepMap`.  It is the real content of the profin
 positive graded commutativity: `profiniteCupPos_graded_comm` lifts it across the
 two inflation colimits. -/
 -- blueprint.tex cup:assoc-comm (finite-layer both-positive graded commutativity)
+-- Length: necessary -- sign extraction plus moving the degree transport `▸` of `cupH_graded_comm`
+-- out past the coefficient maps; the two `eqToHom` helpers are local `have`s used only here.
+-- Direct.
 theorem profiniteLayerCupPos_graded_comm (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (p q : ℤ) (hp : 1 ≤ p) (hq : 1 ≤ q) (U : OpenNormalSubgroup G) :
     profiniteLayerCupPos A B C φ p q hp hq U
@@ -2638,7 +2704,6 @@ theorem tensor_tateProfiniteι_hom_ext_left {X Z : ModuleCat.{u} k} (n : ℤ) (h
     _ = (eqToHom e ▷ X) ≫ (eqToHom e.symm ▷ X) ≫ g := by rw [key]
     _ = g := by rw [← Category.assoc, hiso, Category.id_comp]
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Colimit factorization of `tateProfiniteι`.** For `W ≤ U` open normal, the
 level-`U` coprojection factors through the level-`W` coprojection along the

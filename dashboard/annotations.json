@@ -269,6 +269,39 @@
   "date": "2026-10-02",
   "evidence": ".lake/seams_new.json"
  },
+ "CFT.ProfiniteCup.Basic::backward.isDefEq.respectTransparency=false::cupCoeff_infTransCoeffIso_tensorCoeff_id": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.Cup.cupCoeff"
+  ],
+  "note": "Coefficient compatibility of the third-isomorphism transport: element-level `cupCoeff`/`tensorCoeff` evaluation. seamcheck cannot capture this row (the .implicit re-check fails even with every recorded constant unfoldable), so `needs` is the unminimised ours subset of the recorded set; every listed definition already has a verdict (tensorCoeff api-lemma, normEndo api-lemma, cupCoeff api-lemma, tateCup difficult). Proof copied from port-source; the marker was added in the port."
+ },
+ "CFT.ProfiniteCup.Basic::backward.isDefEq.respectTransparency=false::infCochain_tateNegCupCochain": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Cochain identity for i ≤ -2: `tensorCoeff` evaluated on pure tensors inside a `funext`. seamcheck cannot capture this row (the .implicit re-check fails even with every recorded constant unfoldable), so `needs` is the unminimised ours subset of the recorded set; every listed definition already has a verdict (tensorCoeff api-lemma, normEndo api-lemma, cupCoeff api-lemma, tateCup difficult). Proof copied from port-source; the marker was added in the port."
+ },
+ "CFT.ProfiniteCup.Basic::backward.isDefEq.respectTransparency=false::infCochain_tateNegOneCupCochain": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.ProfiniteCohomology.normEndo",
+   "_private.CFT.ProfiniteCup.Basic.0.CFT.ProfiniteCup.cosetFiberEquiv"
+  ],
+  "note": "Transversal cochain identity: unfolds `tensorCoeff` on pure tensors under the norm sum. seamcheck cannot capture this row (the .implicit re-check fails even with every recorded constant unfoldable), so `needs` is the unminimised ours subset of the recorded set; every listed definition already has a verdict (tensorCoeff api-lemma, normEndo api-lemma, cupCoeff api-lemma, tateCup difficult). Proof copied from port-source; the marker was added in the port."
+ },
+ "CFT.ProfiniteCup.Basic::backward.isDefEq.respectTransparency=false::profiniteLayerCup_deflation_square_id": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.Cup.cupCoeff",
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Identity-pairing deflation-cup square; the default re-check itself fails on this row (DEFAULT-FAIL), the seam sits in the transport `rw` chain through `tateCup_compatiblePair`. seamcheck cannot capture this row (the .implicit re-check fails even with every recorded constant unfoldable), so `needs` is the unminimised ours subset of the recorded set; every listed definition already has a verdict (tensorCoeff api-lemma, normEndo api-lemma, cupCoeff api-lemma, tateCup difficult). Proof copied from port-source; the marker was added in the port."
+ },
  "CFT.Triviality.HomTensor::backward.isDefEq.respectTransparency.types=false::ihom_shortExact_of_injective": {
   "cause": "upstream",
   "needs": [

@@ -113,6 +113,7 @@ layer iso of the dual-over-`C` column, followed by the layerwise inclusion of th
 residual flexible family into `(homRep SA.X₃ C)^V`.  Its codomain is
 `Rep.quotientToInvariants (homRep SA.X₃ C) V` — the `profiniteLayerCup` first carrier. -/
 -- blueprint.tex cf:tate-les-lc (i) (faithful residual layer iso + inclusion)
+@[implicit_reducible]
 noncomputable def residualBridge (hSD : Cup.DualLeftExact SA C) :
     (cruxLeft SA C V).X₁ ⟶ Rep.quotientToInvariants (homRep SA.X₃ C) V.toSubgroup :=
   (unSurjColumnResidualLayerRepIso (Cup.dualSC SA C).X₁ (Cup.dualSC SA C).X₂
@@ -138,6 +139,11 @@ residual carrier bridge `residualBridge φ`, evaluated on the underlying element
 of the lift `cruxHom.τ₁`.  Requires **no** freeness on the torsion end `SA.X₃`. -/
 -- blueprint.tex rem:profinite-cup-fingen (value square, torsion end)
 -- blueprint.tex cf:tate-les-lc (i) (residual iso + inclusion value formulas)
+-- Length (~65 lines): necessary. The proof chases one element through two different carrier
+-- bridges (residual iso + inclusion on the left, `cruxHom.τ₁` lift on the right) and meets them
+-- at `SA.X₂` through surjectivity of `SA_V.g`; every `have` is one value formula (`hfwd`, `hkey`,
+-- `hc`, `hrhs`, `hlhs`) with no reuse elsewhere, and each already cites the API lemma of its
+-- construction. Not circular; nothing general to extract.
 theorem residualBridge_apply_eq_tau1
     (hSD : Cup.DualLeftExact SA C)
     (hSA_V : (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
@@ -187,7 +193,8 @@ theorem residualBridge_apply_eq_tau1
         = ((cruxLeft SA C V).f ≫ (cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₂).hom φ := by
       rw [(cruxHom hVfix1 hVfix2 hSA_V hdiv).comm₁₂]
     simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] at hc0
-    exact hc0
+    rw [show (cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₂ = cruxτ₂ hVfix2 from rfl, cruxτ₂] at hc0
+    exact hc0.trans (layerHomFixedRepIso_inv_hom_apply SA.X₂ C V hVfix2 _)
   -- RHS reduction: unfold `layerUniversalNormsSubtype`, use surjectivity + `comm₁₂`.
   have hrhs :
       (((layerUniversalNormsSubtype C V).hom
@@ -222,6 +229,45 @@ theorem residualBridge_apply_eq_tau1
   exact fixedRepMap_val SA.X₂ SA.X₃ SA.g V y
 
 set_option backward.isDefEq.respectTransparency false in
+/-- **Value-level compat square of the torsion-end bridge** (step 1 of
+`profiniteLayerCup_evalPairing_bridge_torsion`).  The two coefficient pairings, pulled
+back to the reduced carrier `cruxLeft.X₁` along `residualBridge` / `cruxHom.τ₁`
+respectively, agree as `Rep ℤ (G ⧸ V)`-morphisms.  This is the torsion analogue of the
+free-side `layerEvalPairing_bridge`; its proof routes through the value identity
+`residualBridge_apply_eq_tau1` (not through a carrier iso). -/
+-- blueprint.tex rem:profinite-cup-fingen (value square, torsion end)
+theorem residualBridge_tensorCoeff_compat
+    (hSD : Cup.DualLeftExact SA C)
+    (hSA_V : (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
+      (V.toSubgroup : Subgroup G))).ShortExact)
+    (hdiv : LayerUniversalNormsDivisible C) :
+    MonoidalCategory.tensorHom (residualBridge SA C V hSD)
+          (𝟙 (Rep.quotientToInvariants SA.X₃ V.toSubgroup)) ≫
+        (tensorCoeff (homRep SA.X₃ C) SA.X₃ V.toSubgroup ≫
+          fixedRepMap ((homRep SA.X₃ C) ⊗ SA.X₃) C (Cup.evalPairing SA.X₃ C) V.toSubgroup)
+      = MonoidalCategory.tensorHom (cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₁
+          (𝟙 (Rep.quotientToInvariants SA.X₃ V.toSubgroup)) ≫
+        (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
+            (layerUniversalNormsRep C V) ≫
+          layerUniversalNormsSubtype C V) := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  apply TensorProduct.ext'
+  intro ψ x
+  apply Subtype.ext
+  simp only [Rep.hom_comp, Rep.hom_tensorHom,
+    Representation.IntertwiningMap.toLinearMap_apply,
+    Representation.IntertwiningMap.comp_apply]
+  -- `erw` (twice) is load-bearing: `rw` reports no occurrence of `IntertwiningMap.tensor_apply`
+  -- / `Cup.evalPairing_hom_tmul` — the simp-normal `(f.tensor g) (ψ ⊗ₜ x)` sits on the
+  -- `quotientToInvariants` carrier whose `Module ℤ` instance is only default-defeq to the
+  -- lemma's (same diagnosis as `LayerEvalPairingBridge`, port-profinitecup-l27-1).
+  erw [Representation.IntertwiningMap.tensor_apply,
+    Representation.IntertwiningMap.tensor_apply]
+  rw [fixedRepMap_val, CFT.ProfiniteCohomology.tensorCoeff_hom_apply_tmul]
+  erw [Cup.evalPairing_hom_tmul, Cup.evalPairing_hom_tmul]
+  exact residualBridge_apply_eq_tau1 hVfix1 hVfix2 hSD hSA_V hdiv ψ x
+
 /-- **The torsion-end coefficient-cup bridge** (the deliverable of
 `profinite-cup-10-5-3-3-3-1-2-1`; torsion analogue of
 `profiniteLayerCup_evalPairing_bridge`, valid with `SA.X₃` only
@@ -242,6 +288,13 @@ reduces to the value identity `residualBridge_apply_eq_tau1`. -/
 -- blueprint.tex prop:profinite-cup-compat-divisible-neg
 -- blueprint.tex cup:delta-both-tate (b)
 -- blueprint.tex rem:profinite-cup-fingen (first-factor carrier re-reading, torsion end)
+-- Length (~80 lines, mostly the restated `hpl` unfolding and the two instantiated `functorial`
+-- terms): necessary. The value-level compat square, the only genuinely new step, is extracted as
+-- `residualBridge_tensorCoeff_compat` (session port-profinitecup-l28-1, which also removed the
+-- declaration's transparency marker). What remains is two instantiations of the Tate cup's
+-- `functorial` axiom and the interchange split `hsplit_*`, which is `tensorHom_comp_tensorHom`
+-- read backwards on two different first factors; the constructions (`residualBridge`,
+-- `cruxHom`) are the right ones and the strategy is direct, not circular.
 theorem profiniteLayerCup_evalPairing_bridge_torsion
     (hSD : Cup.DualLeftExact SA C)
     (hSA_V : (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
@@ -268,34 +321,8 @@ theorem profiniteLayerCup_evalPairing_bridge_torsion
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i + m)]) ≫
               (CFT.Foundations.tateCohomologyIsoGroupCohomology
                 (Rep.quotientToInvariants C V.toSubgroup) (i + m).toNat).hom := by
-  -- **Step 1 (value-level compat square).** The two coefficient pairings, pulled
-  -- back to the reduced carrier `cruxLeft.X₁` along `residualBridge` / `cruxHom.τ₁`
-  -- respectively, agree AS `Rep ℤ (G ⧸ V)`-morphisms.  This is the torsion analogue
-  -- of the free-side `layerEvalPairing_bridge`; its proof routes through the value
-  -- identity `residualBridge_apply_eq_tau1` (NOT through a carrier iso).
-  have hφ :
-      MonoidalCategory.tensorHom (residualBridge SA C V hSD)
-            (𝟙 (Rep.quotientToInvariants SA.X₃ V.toSubgroup)) ≫
-          (tensorCoeff (homRep SA.X₃ C) SA.X₃ V.toSubgroup ≫
-            fixedRepMap ((homRep SA.X₃ C) ⊗ SA.X₃) C (Cup.evalPairing SA.X₃ C) V.toSubgroup)
-        = MonoidalCategory.tensorHom (cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₁
-            (𝟙 (Rep.quotientToInvariants SA.X₃ V.toSubgroup)) ≫
-          (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
-              (layerUniversalNormsRep C V) ≫
-            layerUniversalNormsSubtype C V) := by
-    apply Rep.hom_ext
-    apply Representation.IntertwiningMap.toLinearMap_injective
-    apply TensorProduct.ext'
-    intro ψ x
-    apply Subtype.ext
-    simp only [Rep.hom_comp, Rep.hom_tensorHom,
-      Representation.IntertwiningMap.toLinearMap_apply,
-      Representation.IntertwiningMap.comp_apply]
-    erw [Representation.IntertwiningMap.tensor_apply,
-      Representation.IntertwiningMap.tensor_apply]
-    rw [fixedRepMap_val, CFT.ProfiniteCohomology.tensorCoeff_hom_apply_tmul]
-    erw [Cup.evalPairing_hom_tmul, Cup.evalPairing_hom_tmul]
-    exact residualBridge_apply_eq_tau1 hVfix1 hVfix2 hSD hSA_V hdiv ψ x
+  -- **Step 1 (value-level compat square)**: `residualBridge_tensorCoeff_compat`.
+  have hφ := residualBridge_tensorCoeff_compat hVfix1 hVfix2 hSD hSA_V hdiv
   -- **Step 2 (normalise carrier + unfold).**  `(dualSC SA C).X₁` is definitionally
   -- the internal-hom carrier `homRep SA.X₃ C`; normalise the goal to the latter so
   -- the `residualBridge` codomain carrier matches syntactically, then unfold

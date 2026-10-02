@@ -91,6 +91,7 @@ identity isomorphism `res (A ⊗ B) ≅ res A ⊗ res B`.  Restriction does not 
 underlying carriers, so the two objects are definitionally equal; stating it with
 *abstract* `A`, `B` keeps the `whnf` check cheap (it never unfolds the huge
 `completeStandardComplex.X` objects that arise on instantiation). -/
+@[implicit_reducible]
 noncomputable def resTensorIso {H G : Type u} [Group H] [Group G] (f : H →* G)
     (A B : Rep k G) :
     (Rep.resFunctor f).obj (A ⊗ B) ≅
@@ -102,6 +103,7 @@ chain iso `completeStandardComplexRelabelIso e`.  The map
 `(Rep.resFunctor e).map (D.φ p q)` has target `res (X₂_p ⊗ X₂_q)`; the identity
 comparison `resTensorIso` rewrites it as `res X₂_p ⊗ res X₂_q` so that
 post-composing with `inv.f p ⊗ inv.f q` lands in `X₁_p ⊗ X₁_q`. -/
+@[implicit_reducible]
 noncomputable def relabelφ (e : G₁ ≃* G₂) (D : DiagonalApprox k G₂) (p q : ℤ) :
     (X₁).X (p + q) ⟶ (X₁).X p ⊗ (X₁).X q :=
   (completeStandardComplexRelabelIso e).hom.f (p + q) ≫
@@ -195,7 +197,7 @@ private lemma eqToHom_comp_homf {V : Type*} [CategoryTheory.Category V]
   subst h; simp
 
 /-- **Per-term transport of the left diagonal summand `(∂ ⊗ 1) φ_{p+1,q}`.**
-This is the `A1 = T1` obligation isolated by the term-mode assembly of
+This is the `A1 = T1` obligation isolated from the assembly of
 `DiagonalApprox.relabel`'s `chain` field: the group-relabel chain iso conjugates
 the `p`-differential summand of `eq:cup-diag-chain`.  Poison-free per-term
 identity (no LHS differential, no `D.chain`, no sum), pushing `ι.inv`'s chain-map
@@ -248,191 +250,12 @@ private lemma relabelφ_chain_termL (e : G₁ ≃* G₂) (D : DiagonalApprox k G
     rw [← Category.assoc, resTensorIso_hom_naturality_right, Category.assoc,
       MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp, hinv,
       MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id]
-  -- Composite-level form of `heq`: pull `eqToHom` out of `R.map (eₓ ≫ g)`.  Stated
-  -- in `.map` form; the internal `Functor.map_comp` reduction is contained here.
-  have heq' : ∀ {Z : Rep k G₂} (g : (X₂).X ((p + 1) + q) ⟶ Z),
-      (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-          ≫ (Rep.resFunctor e.toMonoidHom).map (eqToHom (congrArg (X₂).X h₀) ≫ g)
-        = eqToHom (congrArg (X₁).X h₀)
-          ≫ (completeStandardComplexRelabelIso e).hom.f ((p + 1) + q)
-            ≫ (Rep.resFunctor e.toMonoidHom).map g := by
-    intro Z g
-    calc (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-            ≫ (Rep.resFunctor e.toMonoidHom).map (eqToHom (congrArg (X₂).X h₀) ≫ g)
-        = (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-            ≫ (Rep.resFunctor e.toMonoidHom).map (eqToHom (congrArg (X₂).X h₀))
-              ≫ (Rep.resFunctor e.toMonoidHom).map g :=
-          congrArg ((completeStandardComplexRelabelIso e).hom.f (p + q + 1) ≫ ·)
-            (Functor.map_comp (Rep.resFunctor e.toMonoidHom) (eqToHom (congrArg (X₂).X h₀)) g)
-      _ = ((completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-            ≫ (Rep.resFunctor e.toMonoidHom).map (eqToHom (congrArg (X₂).X h₀)))
-              ≫ (Rep.resFunctor e.toMonoidHom).map g := (Category.assoc _ _ _).symm
-      _ = (eqToHom (congrArg (X₁).X h₀)
-            ≫ (completeStandardComplexRelabelIso e).hom.f ((p + 1) + q))
-              ≫ (Rep.resFunctor e.toMonoidHom).map g :=
-          congrArg (· ≫ (Rep.resFunctor e.toMonoidHom).map g) heq
-      _ = eqToHom (congrArg (X₁).X h₀)
-            ≫ (completeStandardComplexRelabelIso e).hom.f ((p + 1) + q)
-              ≫ (Rep.resFunctor e.toMonoidHom).map g := Category.assoc _ _ _
-  -- Core tail identity, incorporating the `p`-differential summand `φ ≫ (d₂ ⊗ 𝟙)`.
-  have hcore : (Rep.resFunctor e.toMonoidHom).map
-          (D.φ (p + 1) q ≫ MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q)))
-        ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-        ≫ MonoidalCategory.tensorHom
-            ((completeStandardComplexRelabelIso e).inv.f p)
-            ((completeStandardComplexRelabelIso e).inv.f q)
-      = (Rep.resFunctor e.toMonoidHom).map (D.φ (p + 1) q)
-        ≫ (resTensorIso e.toMonoidHom ((X₂).X (p + 1)) ((X₂).X q)).hom
-          ≫ MonoidalCategory.tensorHom
-              ((completeStandardComplexRelabelIso e).inv.f (p + 1))
-              ((completeStandardComplexRelabelIso e).inv.f q)
-            ≫ MonoidalCategory.tensorHom ((X₁).d (p + 1) p) (𝟙 ((X₁).X q)) := by
-    calc (Rep.resFunctor e.toMonoidHom).map
-            (D.φ (p + 1) q ≫ MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q)))
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-          ≫ MonoidalCategory.tensorHom
-              ((completeStandardComplexRelabelIso e).inv.f p)
-              ((completeStandardComplexRelabelIso e).inv.f q)
-        = ((Rep.resFunctor e.toMonoidHom).map (D.φ (p + 1) q)
-            ≫ (Rep.resFunctor e.toMonoidHom).map
-                (MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q))))
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-          ≫ MonoidalCategory.tensorHom
-              ((completeStandardComplexRelabelIso e).inv.f p)
-              ((completeStandardComplexRelabelIso e).inv.f q) :=
-          congrArg (· ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q))
-            (Functor.map_comp (Rep.resFunctor e.toMonoidHom) (D.φ (p + 1) q)
-              (MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q))))
-      _ = (Rep.resFunctor e.toMonoidHom).map (D.φ (p + 1) q)
-          ≫ (Rep.resFunctor e.toMonoidHom).map
-                (MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q)))
-            ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f p)
-                ((completeStandardComplexRelabelIso e).inv.f q) := Category.assoc _ _ _
-      _ = (Rep.resFunctor e.toMonoidHom).map (D.φ (p + 1) q)
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X (p + 1)) ((X₂).X q)).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f (p + 1))
-                ((completeStandardComplexRelabelIso e).inv.f q)
-              ≫ MonoidalCategory.tensorHom ((X₁).d (p + 1) p) (𝟙 ((X₁).X q)) :=
-          congrArg ((Rep.resFunctor e.toMonoidHom).map (D.φ (p + 1) q) ≫ ·) hsub
-  -- Unfolding of `relabelφ` (definitional).
-  have hrel : relabelφ e D (p + 1) q
-      = (completeStandardComplexRelabelIso e).hom.f ((p + 1) + q)
-        ≫ (Rep.resFunctor e.toMonoidHom).map (D.φ (p + 1) q)
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X (p + 1)) ((X₂).X q)).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f (p + 1))
-                ((completeStandardComplexRelabelIso e).inv.f q) := rfl
-  -- Normalise the goal's `eqToHom`s to the explicit `congrArg _ h₀` form (defeq),
-  -- then assemble both sides to the common right-associated normal form.
-  change (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-        ≫ ((Rep.resFunctor e.toMonoidHom).map
-            ((eqToHom (congrArg (X₂).X h₀) ≫ D.φ (p + 1) q)
-              ≫ MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q)))
-            ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f p)
-                ((completeStandardComplexRelabelIso e).inv.f q))
-      = (eqToHom (congrArg (X₁).X h₀) ≫ relabelφ e D (p + 1) q)
-          ≫ MonoidalCategory.tensorHom ((X₁).d (p + 1) p) (𝟙 ((X₁).X q))
-  -- RHS unfolds (via `hrel`) to the common right-associated normal form; the
-  -- junction `ι.hom.f ≫ R.map` is only defeq, so this stays away from the LHS.
-  have hR : (eqToHom (congrArg (X₁).X h₀) ≫ relabelφ e D (p + 1) q)
-        ≫ MonoidalCategory.tensorHom ((X₁).d (p + 1) p) (𝟙 ((X₁).X q))
-      = eqToHom (congrArg (X₁).X h₀)
-        ≫ (completeStandardComplexRelabelIso e).hom.f ((p + 1) + q)
-          ≫ (Rep.resFunctor e.toMonoidHom).map (D.φ (p + 1) q)
-            ≫ (resTensorIso e.toMonoidHom ((X₂).X (p + 1)) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f (p + 1))
-                  ((completeStandardComplexRelabelIso e).inv.f q)
-                ≫ MonoidalCategory.tensorHom ((X₁).d (p + 1) p) (𝟙 ((X₁).X q)) := by
-    rw [hrel]; simp only [Category.assoc]
-  -- LHS → common normal form, entirely in term mode (`congrArg`/`Category.assoc`),
-  -- never `rw`-ing across the junction; `heq'` and `hcore` are the isolated moves.
-  calc (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-          ≫ ((Rep.resFunctor e.toMonoidHom).map
-              ((eqToHom (congrArg (X₂).X h₀) ≫ D.φ (p + 1) q)
-                ≫ MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q)))
-              ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q))
-      = (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-          ≫ ((Rep.resFunctor e.toMonoidHom).map
-              (eqToHom (congrArg (X₂).X h₀)
-                ≫ (D.φ (p + 1) q ≫ MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q))))
-              ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q)) :=
-        congrArg (fun m => (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-            ≫ ((Rep.resFunctor e.toMonoidHom).map m
-              ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q)))
-          (Category.assoc _ _ _)
-    _ = ((completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-            ≫ (Rep.resFunctor e.toMonoidHom).map
-                (eqToHom (congrArg (X₂).X h₀)
-                  ≫ (D.φ (p + 1) q ≫ MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q)))))
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f p)
-                ((completeStandardComplexRelabelIso e).inv.f q) :=
-        (Category.assoc _ _ _).symm
-    _ = (eqToHom (congrArg (X₁).X h₀)
-            ≫ (completeStandardComplexRelabelIso e).hom.f ((p + 1) + q)
-              ≫ (Rep.resFunctor e.toMonoidHom).map
-                  (D.φ (p + 1) q ≫ MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q))))
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f p)
-                ((completeStandardComplexRelabelIso e).inv.f q) :=
-        congrArg (· ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q))
-          (heq' (D.φ (p + 1) q ≫ MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q))))
-    _ = eqToHom (congrArg (X₁).X h₀)
-          ≫ (((completeStandardComplexRelabelIso e).hom.f ((p + 1) + q)
-              ≫ (Rep.resFunctor e.toMonoidHom).map
-                  (D.φ (p + 1) q ≫ MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q))))
-            ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q)) :=
-        Category.assoc _ _ _
-    _ = eqToHom (congrArg (X₁).X h₀)
-          ≫ ((completeStandardComplexRelabelIso e).hom.f ((p + 1) + q)
-            ≫ ((Rep.resFunctor e.toMonoidHom).map
-                  (D.φ (p + 1) q ≫ MonoidalCategory.tensorHom ((X₂).d (p + 1) p) (𝟙 ((X₂).X q)))
-                ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-                  ≫ MonoidalCategory.tensorHom
-                      ((completeStandardComplexRelabelIso e).inv.f p)
-                      ((completeStandardComplexRelabelIso e).inv.f q))) :=
-        congrArg (eqToHom (congrArg (X₁).X h₀) ≫ ·) (Category.assoc _ _ _)
-    _ = eqToHom (congrArg (X₁).X h₀)
-          ≫ ((completeStandardComplexRelabelIso e).hom.f ((p + 1) + q)
-            ≫ ((Rep.resFunctor e.toMonoidHom).map (D.φ (p + 1) q)
-                ≫ (resTensorIso e.toMonoidHom ((X₂).X (p + 1)) ((X₂).X q)).hom
-                  ≫ MonoidalCategory.tensorHom
-                      ((completeStandardComplexRelabelIso e).inv.f (p + 1))
-                      ((completeStandardComplexRelabelIso e).inv.f q)
-                    ≫ MonoidalCategory.tensorHom ((X₁).d (p + 1) p) (𝟙 ((X₁).X q)))) :=
-        congrArg (fun m => eqToHom (congrArg (X₁).X h₀)
-            ≫ ((completeStandardComplexRelabelIso e).hom.f ((p + 1) + q) ≫ m)) hcore
-    _ = (eqToHom (congrArg (X₁).X h₀) ≫ relabelφ e D (p + 1) q)
-          ≫ MonoidalCategory.tensorHom ((X₁).d (p + 1) p) (𝟙 ((X₁).X q)) := hR.symm
+  rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, hsub,
+    reassoc_of% heq, relabelφ]
+  simp only [Category.assoc]
 
 /-- **Per-term transport of the right diagonal summand `(1 ⊗ ∂) φ_{p,q+1}`.**
-The `A2 = T2` obligation isolated by the term-mode assembly of
+The `A2 = T2` obligation isolated from the assembly of
 `DiagonalApprox.relabel`'s `chain` field (the `q`-differential summand of
 `eq:cup-diag-chain`); dual to `relabelφ_chain_termL`. -/
 private lemma relabelφ_chain_termR (e : G₁ ≃* G₂) (D : DiagonalApprox k G₂)
@@ -483,188 +306,9 @@ private lemma relabelφ_chain_termR (e : G₁ ≃* G₂) (D : DiagonalApprox k G
     rw [← Category.assoc, resTensorIso_hom_naturality_left, Category.assoc,
       MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp, hinv,
       MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id]
-  -- Composite-level form of `heq`: pull `eqToHom` out of `R.map (eₓ ≫ g)`.  Stated
-  -- in `.map` form; the internal `Functor.map_comp` reduction is contained here.
-  have heq' : ∀ {Z : Rep k G₂} (g : (X₂).X (p + (q + 1)) ⟶ Z),
-      (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-          ≫ (Rep.resFunctor e.toMonoidHom).map (eqToHom (congrArg (X₂).X h₀) ≫ g)
-        = eqToHom (congrArg (X₁).X h₀)
-          ≫ (completeStandardComplexRelabelIso e).hom.f (p + (q + 1))
-            ≫ (Rep.resFunctor e.toMonoidHom).map g := by
-    intro Z g
-    calc (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-            ≫ (Rep.resFunctor e.toMonoidHom).map (eqToHom (congrArg (X₂).X h₀) ≫ g)
-        = (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-            ≫ (Rep.resFunctor e.toMonoidHom).map (eqToHom (congrArg (X₂).X h₀))
-              ≫ (Rep.resFunctor e.toMonoidHom).map g :=
-          congrArg ((completeStandardComplexRelabelIso e).hom.f (p + q + 1) ≫ ·)
-            (Functor.map_comp (Rep.resFunctor e.toMonoidHom) (eqToHom (congrArg (X₂).X h₀)) g)
-      _ = ((completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-            ≫ (Rep.resFunctor e.toMonoidHom).map (eqToHom (congrArg (X₂).X h₀)))
-              ≫ (Rep.resFunctor e.toMonoidHom).map g := (Category.assoc _ _ _).symm
-      _ = (eqToHom (congrArg (X₁).X h₀)
-            ≫ (completeStandardComplexRelabelIso e).hom.f (p + (q + 1)))
-              ≫ (Rep.resFunctor e.toMonoidHom).map g :=
-          congrArg (· ≫ (Rep.resFunctor e.toMonoidHom).map g) heq
-      _ = eqToHom (congrArg (X₁).X h₀)
-            ≫ (completeStandardComplexRelabelIso e).hom.f (p + (q + 1))
-              ≫ (Rep.resFunctor e.toMonoidHom).map g := Category.assoc _ _ _
-  -- Core tail identity, incorporating the `q`-differential summand `φ ≫ (𝟙 ⊗ d₂)`.
-  have hcore : (Rep.resFunctor e.toMonoidHom).map
-          (D.φ p (q + 1) ≫ MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q))
-        ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-        ≫ MonoidalCategory.tensorHom
-            ((completeStandardComplexRelabelIso e).inv.f p)
-            ((completeStandardComplexRelabelIso e).inv.f q)
-      = (Rep.resFunctor e.toMonoidHom).map (D.φ p (q + 1))
-        ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X (q + 1))).hom
-          ≫ MonoidalCategory.tensorHom
-              ((completeStandardComplexRelabelIso e).inv.f p)
-              ((completeStandardComplexRelabelIso e).inv.f (q + 1))
-            ≫ MonoidalCategory.tensorHom (𝟙 ((X₁).X p)) ((X₁).d (q + 1) q) := by
-    calc (Rep.resFunctor e.toMonoidHom).map
-            (D.φ p (q + 1) ≫ MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q))
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-          ≫ MonoidalCategory.tensorHom
-              ((completeStandardComplexRelabelIso e).inv.f p)
-              ((completeStandardComplexRelabelIso e).inv.f q)
-        = ((Rep.resFunctor e.toMonoidHom).map (D.φ p (q + 1))
-            ≫ (Rep.resFunctor e.toMonoidHom).map
-                (MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q)))
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-          ≫ MonoidalCategory.tensorHom
-              ((completeStandardComplexRelabelIso e).inv.f p)
-              ((completeStandardComplexRelabelIso e).inv.f q) :=
-          congrArg (· ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q))
-            (Functor.map_comp (Rep.resFunctor e.toMonoidHom) (D.φ p (q + 1))
-              (MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q)))
-      _ = (Rep.resFunctor e.toMonoidHom).map (D.φ p (q + 1))
-          ≫ (Rep.resFunctor e.toMonoidHom).map
-                (MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q))
-            ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f p)
-                ((completeStandardComplexRelabelIso e).inv.f q) := Category.assoc _ _ _
-      _ = (Rep.resFunctor e.toMonoidHom).map (D.φ p (q + 1))
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X (q + 1))).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f p)
-                ((completeStandardComplexRelabelIso e).inv.f (q + 1))
-              ≫ MonoidalCategory.tensorHom (𝟙 ((X₁).X p)) ((X₁).d (q + 1) q) :=
-          congrArg ((Rep.resFunctor e.toMonoidHom).map (D.φ p (q + 1)) ≫ ·) hsub
-  -- Unfolding of `relabelφ` (definitional).
-  have hrel : relabelφ e D p (q + 1)
-      = (completeStandardComplexRelabelIso e).hom.f (p + (q + 1))
-        ≫ (Rep.resFunctor e.toMonoidHom).map (D.φ p (q + 1))
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X (q + 1))).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f p)
-                ((completeStandardComplexRelabelIso e).inv.f (q + 1)) := rfl
-  -- Normalise the goal's `eqToHom`s to the explicit `congrArg _ h₀` form (defeq),
-  -- then assemble both sides to the common right-associated normal form.
-  change (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-        ≫ ((Rep.resFunctor e.toMonoidHom).map
-            ((eqToHom (congrArg (X₂).X h₀) ≫ D.φ p (q + 1))
-              ≫ MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q))
-            ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f p)
-                ((completeStandardComplexRelabelIso e).inv.f q))
-      = (eqToHom (congrArg (X₁).X h₀) ≫ relabelφ e D p (q + 1))
-          ≫ MonoidalCategory.tensorHom (𝟙 ((X₁).X p)) ((X₁).d (q + 1) q)
-  -- RHS unfolds (via `hrel`) to the common right-associated normal form; the
-  -- junction `ι.hom.f ≫ R.map` is only defeq, so this stays away from the LHS.
-  have hR : (eqToHom (congrArg (X₁).X h₀) ≫ relabelφ e D p (q + 1))
-        ≫ MonoidalCategory.tensorHom (𝟙 ((X₁).X p)) ((X₁).d (q + 1) q)
-      = eqToHom (congrArg (X₁).X h₀)
-        ≫ (completeStandardComplexRelabelIso e).hom.f (p + (q + 1))
-          ≫ (Rep.resFunctor e.toMonoidHom).map (D.φ p (q + 1))
-            ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X (q + 1))).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f (q + 1))
-                ≫ MonoidalCategory.tensorHom (𝟙 ((X₁).X p)) ((X₁).d (q + 1) q) := by
-    rw [hrel]; simp only [Category.assoc]
-  -- LHS → common normal form, entirely in term mode (`congrArg`/`Category.assoc`),
-  -- never `rw`-ing across the junction; `heq'` and `hcore` are the isolated moves.
-  calc (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-          ≫ ((Rep.resFunctor e.toMonoidHom).map
-              ((eqToHom (congrArg (X₂).X h₀) ≫ D.φ p (q + 1))
-                ≫ MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q))
-              ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q))
-      = (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-          ≫ ((Rep.resFunctor e.toMonoidHom).map
-              (eqToHom (congrArg (X₂).X h₀)
-                ≫ (D.φ p (q + 1) ≫ MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q)))
-              ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q)) :=
-        congrArg (fun m => (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-            ≫ ((Rep.resFunctor e.toMonoidHom).map m
-              ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q)))
-          (Category.assoc _ _ _)
-    _ = ((completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-            ≫ (Rep.resFunctor e.toMonoidHom).map
-                (eqToHom (congrArg (X₂).X h₀)
-                  ≫ (D.φ p (q + 1) ≫ MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q))))
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f p)
-                ((completeStandardComplexRelabelIso e).inv.f q) :=
-        (Category.assoc _ _ _).symm
-    _ = (eqToHom (congrArg (X₁).X h₀)
-            ≫ (completeStandardComplexRelabelIso e).hom.f (p + (q + 1))
-              ≫ (Rep.resFunctor e.toMonoidHom).map
-                  (D.φ p (q + 1) ≫ MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q)))
-          ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-            ≫ MonoidalCategory.tensorHom
-                ((completeStandardComplexRelabelIso e).inv.f p)
-                ((completeStandardComplexRelabelIso e).inv.f q) :=
-        congrArg (· ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q))
-          (heq' (D.φ p (q + 1) ≫ MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q)))
-    _ = eqToHom (congrArg (X₁).X h₀)
-          ≫ (((completeStandardComplexRelabelIso e).hom.f (p + (q + 1))
-              ≫ (Rep.resFunctor e.toMonoidHom).map
-                  (D.φ p (q + 1) ≫ MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q)))
-            ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-              ≫ MonoidalCategory.tensorHom
-                  ((completeStandardComplexRelabelIso e).inv.f p)
-                  ((completeStandardComplexRelabelIso e).inv.f q)) :=
-        Category.assoc _ _ _
-    _ = eqToHom (congrArg (X₁).X h₀)
-          ≫ ((completeStandardComplexRelabelIso e).hom.f (p + (q + 1))
-            ≫ ((Rep.resFunctor e.toMonoidHom).map
-                  (D.φ p (q + 1) ≫ MonoidalCategory.tensorHom (𝟙 ((X₂).X p)) ((X₂).d (q + 1) q))
-                ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-                  ≫ MonoidalCategory.tensorHom
-                      ((completeStandardComplexRelabelIso e).inv.f p)
-                      ((completeStandardComplexRelabelIso e).inv.f q))) :=
-        congrArg (eqToHom (congrArg (X₁).X h₀) ≫ ·) (Category.assoc _ _ _)
-    _ = eqToHom (congrArg (X₁).X h₀)
-          ≫ ((completeStandardComplexRelabelIso e).hom.f (p + (q + 1))
-            ≫ ((Rep.resFunctor e.toMonoidHom).map (D.φ p (q + 1))
-                ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X (q + 1))).hom
-                  ≫ MonoidalCategory.tensorHom
-                      ((completeStandardComplexRelabelIso e).inv.f p)
-                      ((completeStandardComplexRelabelIso e).inv.f (q + 1))
-                    ≫ MonoidalCategory.tensorHom (𝟙 ((X₁).X p)) ((X₁).d (q + 1) q))) :=
-        congrArg (fun m => eqToHom (congrArg (X₁).X h₀)
-            ≫ ((completeStandardComplexRelabelIso e).hom.f (p + (q + 1)) ≫ m)) hcore
-    _ = (eqToHom (congrArg (X₁).X h₀) ≫ relabelφ e D p (q + 1))
-          ≫ MonoidalCategory.tensorHom (𝟙 ((X₁).X p)) ((X₁).d (q + 1) q) := hR.symm
+  rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, hsub,
+    reassoc_of% heq, relabelφ]
+  simp only [Category.assoc]
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Group-relabel transport of a diagonal approximation.** For a finite-group
@@ -675,6 +319,14 @@ approximation on the complete standard resolution of `G₁`.
 
 blueprint.tex `prop:profinite-cup-compat` (v'-β): the group-relabel side of the
 ⊥-layer transport (used with `e := QuotientGroup.quotientBot`). -/
+-- Length (~95 lines, two field proofs of ~50 and ~40 lines): necessary. `port-source` assembled
+-- both fields in term mode (`congrArg`/`Category.assoc` calc chains) to avoid `rw` across the
+-- `ι.hom.f ≫ R.map` junction; with `relabelφ`/`resTensorIso` tagged `@[implicit_reducible]` and
+-- the declaration's marker, plain `rw` chains do it (session port-profinitecup-l28-1 cut the
+-- def and its two per-term lemmas `relabelφ_chain_termL/R` from ~580 to ~170 lines). What remains
+-- is the restated `hmid` (the `D.chain` expansion, ~25 lines of statement) and the augmentation
+-- tail; the per-term transports are already extracted. Strategy direct, not circular.
+@[implicit_reducible]
 noncomputable def DiagonalApprox.relabel (e : G₁ ≃* G₂) (D : DiagonalApprox k G₂) :
     DiagonalApprox k G₁ where
   φ := relabelφ e D
@@ -699,37 +351,7 @@ noncomputable def DiagonalApprox.relabel (e : G₁ ≃* G₂) (D : DiagonalAppro
               ≫ MonoidalCategory.tensorHom
                   ((completeStandardComplexRelabelIso e).inv.f p)
                   ((completeStandardComplexRelabelIso e).inv.f q) := by
-      -- Term-mode reassociation + chain-map move: never `rw` across the
-      -- `Y.X _` / `R.obj (X₂.X _)` junction, only term-level `Category.assoc`,
-      -- whiskering (`=≫`, `≫=`) and `Functor.map_comp_assoc`.
-      calc (X₁).d (p + q + 1) (p + q) ≫ relabelφ e D p q
-          = ((X₁).d (p + q + 1) (p + q)
-                ≫ (completeStandardComplexRelabelIso e).hom.f (p + q))
-              ≫ ((Rep.resFunctor e.toMonoidHom).map (D.φ p q)
-                ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-                ≫ MonoidalCategory.tensorHom
-                    ((completeStandardComplexRelabelIso e).inv.f p)
-                    ((completeStandardComplexRelabelIso e).inv.f q)) :=
-            (Category.assoc _ _ _).symm
-        _ = ((completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-                ≫ (Rep.resFunctor e.toMonoidHom).map ((X₂).d (p + q + 1) (p + q)))
-              ≫ ((Rep.resFunctor e.toMonoidHom).map (D.φ p q)
-                ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-                ≫ MonoidalCategory.tensorHom
-                    ((completeStandardComplexRelabelIso e).inv.f p)
-                    ((completeStandardComplexRelabelIso e).inv.f q)) :=
-            hcomm =≫ _
-        _ = (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-              ≫ ((Rep.resFunctor e.toMonoidHom).map ((X₂).d (p + q + 1) (p + q))
-                ≫ (Rep.resFunctor e.toMonoidHom).map (D.φ p q)
-                ≫ (resTensorIso e.toMonoidHom ((X₂).X p) ((X₂).X q)).hom
-                ≫ MonoidalCategory.tensorHom
-                    ((completeStandardComplexRelabelIso e).inv.f p)
-                    ((completeStandardComplexRelabelIso e).inv.f q)) :=
-            Category.assoc _ _ _
-        _ = _ :=
-            (completeStandardComplexRelabelIso e).hom.f (p + q + 1)
-              ≫= (Functor.map_comp_assoc _ _ _ _).symm
+      rw [relabelφ, ← Category.assoc, hcomm, Category.assoc, Functor.map_comp, Category.assoc]
     -- Poison-free `+`/`•` decomposition of the interior (domain `R.obj (X₂.X _)`,
     -- so no `resFunctor.mapHomologicalComplex` junction): apply `D.chain p q` and
     -- distribute through the additive/linear `R.map` and preadditive composition.
@@ -760,59 +382,38 @@ noncomputable def DiagonalApprox.relabel (e : G₁ ≃* G₂) (D : DiagonalAppro
     -- top-level lemmas (children of this task).
     have hB := relabelφ_chain_termL e D p q
     have hC := relabelφ_chain_termR e D p q
-    -- Assemble in term mode (`congrArg`/preadditive lemmas), never rewriting a goal
-    -- across the `R.obj (X₂.X _)` / `Y.X _` junction.
-    exact hA.trans
-      ((congrArg ((completeStandardComplexRelabelIso e).hom.f (p + q + 1) ≫ ·) hmid).trans
-        ((Preadditive.comp_add _ _ _ _ _ _).trans
-          (congr_arg₂ (· + ·) hB
-            ((Preadditive.comp_zsmul _ _ _).trans (congrArg ((p.negOnePow : ℤ) • ·) hC)))))
+    rw [hA, hmid, Preadditive.comp_add, Preadditive.comp_zsmul, hB, hC]
   aug := by
-    -- Transport of the augmentation normalisation `eq:cup-diag-aug`.  Reduces to
-    -- `D.aug` + the augmentation covering square
-    -- `completeStandardComplexRelabelIso_hom_f_zero_comp_augmentation` (`hcov`).
-    -- The `ι.hom.f ≫ (resFunctor e).map` junction is only defeq at `default`
-    -- transparency, so the argument is assembled term-mode via `congrArg`/`Eq.trans`
-    -- through explicit intermediates, never `rw`-ing across the junction.
-    -- blueprint.tex cup:tate (eq. cup-diag-aug), transported along the group-relabel
-    -- chain iso; foundations:tate-cor-res (Prop. 1.20) for the covering square.
+    -- `D.aug` transported along the augmentation covering square `hcov` (blueprint.tex cup:tate,
+    -- eq. cup-diag-aug; foundations:tate-cor-res, Prop. 1.20).
     set ι := completeStandardComplexRelabelIso (k := k) e with hι
     set R := Rep.resFunctor (k := k) e.toMonoidHom with hR
     set ε₁ := completeStandardComplex.augmentation k G₁ with hε₁
     set ε₂ := completeStandardComplex.augmentation k G₂ with hε₂
-    -- Augmentation covering square.
     have hcov : ι.hom.f 0 ≫ R.map ε₂ = ε₁ :=
       completeStandardComplexRelabelIso_hom_f_zero_comp_augmentation (k := k) e
-    -- Reverse covering square: `ι.inv.f 0 ≫ ε₁ = R.map ε₂`.
     have hstar : ι.inv.f 0 ≫ ε₁ = R.map ε₂ := by
       have h1 : ι.inv.f 0 ≫ ι.hom.f 0 ≫ R.map ε₂ = R.map ε₂ := by
         rw [← Category.assoc, ← HomologicalComplex.comp_f, Iso.inv_hom_id,
             HomologicalComplex.id_f, Category.id_comp]
-      rw [hcov] at h1; exact h1
-    -- Poison-free target obtained from `D.aug` post-composed with the covering square.
+      rwa [hcov] at h1
     have key : ι.hom.f 0 ≫ R.map (D.φ 0 0 ≫
           MonoidalCategory.tensorHom ε₂ ε₂ ≫ (λ_ (𝟙_ (Rep k G₂))).hom) = ε₁ :=
       (congrArg (fun m => ι.hom.f 0 ≫ R.map m) D.aug).trans hcov
-    -- The tail identity, entirely inside the image of `R` after applying `hstar`.
+    -- The tail, inside the image of `R`: `res` fixes the left unitor (the two unit objects are
+    -- defeq); under the declaration's `respectTransparency.types false` marker `rw [hstar]`
+    -- crosses the `mapHomologicalComplex`/`resFunctor.obj` junction (`port-source`: `erw`).
     have htail :
         (resTensorIso e.toMonoidHom ((X₂).X 0) ((X₂).X 0)).hom ≫
           MonoidalCategory.tensorHom (ι.inv.f 0) (ι.inv.f 0) ≫
             MonoidalCategory.tensorHom ε₁ ε₁ ≫ (λ_ (𝟙_ (Rep k G₁))).hom
         = R.map (MonoidalCategory.tensorHom ε₂ ε₂ ≫ (λ_ (𝟙_ (Rep k G₂))).hom) := by
-      -- `res` fixes the left unitor (`res_leftUnitor_hom`); the two unit objects are
-      -- defeq, so this `have` typechecks against the `G₁` unitor on the left.
       have hleft : (λ_ (𝟙_ (Rep k G₁))).hom = R.map (λ_ (𝟙_ (Rep k G₂))).hom :=
         (res_leftUnitor_hom e.toMonoidHom (𝟙_ (Rep k G₂))).symm
-      rw [hleft, MonoidalCategory.tensorHom_comp_tensorHom_assoc]
-      -- `erw` bridges the `mapHomologicalComplex`/`resFunctor.obj` head-symbol gap at
-      -- the `ι.inv.f 0 ≫ ε₁` junction that plain `rw`/`simp` cannot key-match.
-      erw [hstar]
-      -- Close with the `resTensorIso` absorption lemma; `exact` unifies the residual
-      -- index gap at `default` transparency.
+      rw [hleft, MonoidalCategory.tensorHom_comp_tensorHom_assoc, hstar]
       exact resTensorIso_hom_comp_map_tensorHom_assoc e.toMonoidHom ε₂ ε₂
         (λ_ (𝟙_ (Rep k G₂))).hom
-    -- Bridge the unfolded `relabelφ` composite to the `ι.hom.f 0 ≫ R.map (…)` shape:
-    -- `0 + 0 = 0` and associativity are definitional in `Rep`.
+    -- `relabelφ e D 0 0` in the `ι.hom.f 0 ≫ R.map (…)` shape (`0 + 0 = 0` definitionally).
     have hbridge : relabelφ e D 0 0 ≫ MonoidalCategory.tensorHom ε₁ ε₁ ≫
           (λ_ (𝟙_ (Rep k G₁))).hom
         = ι.hom.f 0 ≫ R.map (D.φ 0 0) ≫
@@ -873,9 +474,10 @@ theorem cochainCup_relabel (e : G₁ ≃* G₂) (D : DiagonalApprox k G₂)
   -- The junction is delicate: `ι.hom.f r`'s codomain `(((res e).mapHC _).obj X₂).X r` is only
   -- *default*-defeq — not `instances`-reducibly equal — to `(res e).obj (X₂.X r)` (unfolding
   -- `Functor.mapHomologicalComplex.obj.X` is a semireducible delta step), so plain `rw`/`simp`/
-  -- `conv` cannot even *match* the pattern `ι.inv.f r ≫ ι.hom.f r ≫ g` here: they type-check
-  -- the continuation `g` against `ι.hom.f r`'s codomain at `instances` transparency and fail.
-  -- `erw` performs the match up to `default` transparency, which crosses precisely this gap.
+  -- `conv` cannot even *match* the pattern `ι.inv.f r ≫ ι.hom.f r ≫ g` without the
+  -- declaration's `respectTransparency.types false` marker (removing it breaks this proof from
+  -- the `cochainCup_def` step on); with it, plain `rw` crosses the gap (`port-source` used
+  -- `erw`).
   have hcancel : ∀ (r : ℤ) {Z : Rep k G₁}
       (g : (Rep.resFunctor e.toMonoidHom).obj ((completeStandardComplex k G₂).X r) ⟶ Z),
       (completeStandardComplexRelabelIso e).inv.f r
@@ -883,7 +485,7 @@ theorem cochainCup_relabel (e : G₁ ≃* G₂) (D : DiagonalApprox k G₂)
     intro r Z g
     rw [← Category.assoc, ← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f,
       Category.id_comp]
-  erw [hcancel, hcancel]
+  rw [hcancel, hcancel]
   -- Both sides are now `ι.hom.f (p+q) ≫ (res e).map (D.φ) ≫ resTensorIso.hom ≫
   -- ((res e).map a ⊗ₘ (res e).map b) ≫ (res e).map pairing` resp. `≫ (res e).map (…cup…)`;
   -- `resTensorIso.hom` absorbs the tensor of restricted morphisms into a restriction of a
@@ -1004,6 +606,7 @@ to push a `G⧸W`-model coefficient `Rep.quotientToInvariants S.Xᵢ W` into the
 model (`Rep.quotientToInvariants (Rep.quotientToInvariants S.Xᵢ W) ⊥`) consumed by
 `deflLayer_chainLeibniz_both`. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cohom:def-comp-def
+@[implicit_reducible]
 noncomputable def botLayerCoeffFwdIso (A : Rep k H) :
     (Rep.resFunctor (botQuotientEquiv (H := H)).toMonoidHom).obj A ≅
       Rep.quotientToInvariants A (⊥ : Subgroup H) :=
@@ -1064,7 +667,16 @@ lemma botLayerCoeffFwdIso_hom_naturality {A B : Rep k H} (φ : A ⟶ B) :
     (Rep.resFunctor (botQuotientEquiv (H := H)).toMonoidHom).map φ ≫
         (botLayerCoeffFwdIso B).hom
       = (botLayerCoeffFwdIso A).hom ≫ fixedRepMap A B φ (⊥ : Subgroup H) := by
+  -- Value level, through the carrier API `botLayerCoeffFwdIso_hom_hom_apply` (so the
+  -- ⊥-layer identification is never unfolded) and the value of `fixedRepMap`.
+  have hmap (y : (Rep.quotientToInvariants A (⊥ : Subgroup H)).V) :
+      ((fixedRepMap A B φ (⊥ : Subgroup H)).hom y : B.V) = φ.hom (y : A.V) := rfl
   apply Rep.hom_ext
+  ext v
+  rw [Rep.hom_comp, Rep.hom_comp, Representation.IntertwiningMap.toLinearMap_apply,
+    Representation.IntertwiningMap.toLinearMap_apply, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.comp_apply, botLayerCoeffFwdIso_hom_hom_apply, hmap,
+    botLayerCoeffFwdIso_hom_hom_apply]
   rfl
 
 omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] in
@@ -1073,8 +685,8 @@ morphism `φ : A ⟶ B` (transported to `fixedRepMap A B φ ⊥`). -/
 lemma botFwdCoeff_comp {A B : Rep k H} {n : ℤ}
     (a : (completeStandardComplex k H).X n ⟶ A) (φ : A ⟶ B) :
     botFwdCoeff (a ≫ φ) = botFwdCoeff a ≫ fixedRepMap A B φ (⊥ : Subgroup H) := by
-  apply Rep.hom_ext
-  rfl
+  rw [botFwdCoeff, botFwdCoeff, Functor.map_comp, Category.assoc,
+    botLayerCoeffFwdIso_hom_naturality, Category.assoc, Category.assoc]
 
 omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] in
 /-- **Compatibility of `botFwdCoeff` with the differential** of the complete

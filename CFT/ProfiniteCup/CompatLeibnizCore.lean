@@ -145,9 +145,10 @@ theorem d_comp_dualValueEquiv_symm_eq_zero {B : Rep k H} (N : ℕ) [NeZero N]
     rw [Int.negSucc_eq, Int.negSucc_eq]; push_cast; ring
   rw [hidx, completeStandardComplex.d_negSucc]
   have hprev : (ComplexShape.up ℕ).prev (m + 1) = m :=
-    ComplexShape.prev_eq' (ComplexShape.up ℕ) rfl
+    ComplexShape.prev_eq' (ComplexShape.up ℕ) (by simp)
   have hcyc : (dualStandardComplex k H).d ((ComplexShape.up ℕ).prev (m + 1)) (m + 1) ≫
-      (CFT.Foundations.dualStandardComplexValueEquiv B (m + 1)).symm x = 0 := hx
+      (CFT.Foundations.dualStandardComplexValueEquiv B (m + 1)).symm x = 0 :=
+    (CFT.Foundations.isCompleteResolutionCocycle_iff B (m + 1) x).mp hx
   rwa [hprev] at hcyc
 
 /-- **Concrete connecting-representative cochain datum from a cocycle value function**
@@ -263,6 +264,7 @@ delta-LEFT chain heart `CFT.Cup.cochainCup_delta_left_heart`
 `tensorCoeff A B W ≫ fixedRepMap (A ⊗ B) C φ W` used inside
 `profiniteLayerCup_coeff_naturality`. -/
 -- blueprint.tex prop:profinite-cup-compat (iv) (level-W restriction of a tensor pairing)
+@[implicit_reducible]
 noncomputable def fixedTensorPairing (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     (W : Subgroup G) [W.Normal] :
     (Rep.quotientToInvariants A W ⊗ Rep.quotientToInvariants B W) ⟶ Rep.quotientToInvariants C W :=

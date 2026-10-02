@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.transitionNormImage",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/ClassFormations/TransitionNormColumn.lean (`LinearMap.range (layerNormTransition h)`: a range relabel)",
+   "outcome": "seamcheck: `transitionNormImage_mono` (TransitionNormColumnLimitSystem) no longer needs `transitionNormImage` (residual: LinearMap.range/Set.range/Submodule.copy, Mathlib only); full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ClassFormations.TransitionNormColumnLimitSystem CFT.ClassFormations.TransitionNormColumn CFT.ClassFormations.TransitionNormColumnDelta -> hidden_needs_ours 2 -> 0 (LimitSystem), 0 and 0"
+  }
+ ],
+ "reason": "Transparent wrapper.",
+ "task": "port-classformations-l26-2",
+ "date": "2026-10-02"
+}

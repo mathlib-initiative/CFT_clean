@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.transitionLayerRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/ClassFormations/TransitionNormColumn.lean (`Rep.of (resQuotRep A V U)`: a Rep.of relabel of the residual layer action)",
+   "outcome": "the `rw [mem_repNormKer_transitionLayerRep …]` in `transitionColumnNegOneNormKerMap` (TransitionNormColumnLimitSystem) now matches without `set_option backward.isDefEq.respectTransparency.types false in`; the port-source marker on that def was dropped; full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ClassFormations.TransitionNormColumnLimitSystem CFT.ClassFormations.TransitionNormColumn CFT.ClassFormations.TransitionNormColumnDelta -> hidden_needs_ours 2 -> 0 (LimitSystem), 0 and 0"
+  }
+ ],
+ "reason": "Transparent wrapper.",
+ "task": "port-classformations-l26-2",
+ "date": "2026-10-02"
+}

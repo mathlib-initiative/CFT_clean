@@ -33,8 +33,11 @@ open CategoryTheory Rep Representation groupCohomology CFT.Foundations
 
 namespace CFT.ProfiniteCohomology
 
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
-attribute [local instance] Fintype.ofFinite
+/-- Module-local `Fintype` from `Finite` (replaces port-source's file-level
+`attribute [local instance] Fintype.ofFinite`, PORT_STANDARD rule 1; TechDebt.md §21). -/
+private noncomputable local instance instFintypeOfFiniteTateCorestrictionNaturality (α : Type*)
+    [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 section CorLayerCoeffCoe
 variable {k G : Type u} [CommRing k] [Group G] {A : Rep k G} {H : Subgroup G}

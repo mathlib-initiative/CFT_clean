@@ -128,6 +128,12 @@ noncomputable def corLayerCoinvCoeffLinearEquiv (hNK : N ≤ K) :
   right_inv y := by refine Coinvariants.induction_on y fun x => ?_; rfl
 
 omit [Finite Q] in
+/-- The forward map of `corLayerCoinvCoeffLinearEquiv` is `corLayerCoinvForward` (the
+structure's intended unfolding point; consumers rewrite with it instead of unfolding). -/
+lemma corLayerCoinvCoeffLinearEquiv_apply (hNK : N ≤ K) (x : (corLayerCoinvCoeff B N K).V) :
+    corLayerCoinvCoeffLinearEquiv hNK x = corLayerCoinvForward hNK x := rfl
+
+omit [Finite Q] in
 @[simp]
 lemma corLayerCoinvForward_mk (hNK : N ≤ K) (v : B.V) :
     corLayerCoinvForward hNK

@@ -128,6 +128,16 @@ noncomputable def corLayerCoeffIso {U : Subgroup G} [U.Normal] (hUH : U ≤ H) :
   hom_inv_id := by apply Rep.hom_ext; ext x; rfl
   inv_hom_id := by apply Rep.hom_ext; ext x; rfl
 
+@[simp]
+theorem corLayerCoeffIso_hom {U : Subgroup G} [U.Normal] (hUH : U ≤ H) :
+    (corLayerCoeffIso (A := A) hUH).hom = corLayerCoeff hUH :=
+  rfl
+
+@[simp]
+theorem corLayerCoeffIso_inv {U : Subgroup G} [U.Normal] (hUH : U ≤ H) :
+    (corLayerCoeffIso (A := A) hUH).inv = corLayerCoeffInv hUH :=
+  rfl
+
 /-- **The per-layer Tate corestriction** (deliverable 1 of `profinite-cohom-18-5`):
 `Ĥⁱ(H/(U∩H), (A↓H)^{U∩H}) ⟶ Ĥⁱ(G/U, A^U)` for an open normal `U ⊴ G` with
 `U ⊆ H` and `i ≤ 0` — the Tate analogue of `layerCor`.
@@ -139,6 +149,7 @@ finite-group Tate corestriction `CFT.Foundations.tateCor` (`foundations:tate-cor
 Prop. 1.20). This is `cor^{G/U}_{H/U}` on Tate cohomology, the `U`-th component of
 the deflation-limit regime of `tateProfiniteCor`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (finite-layer Tate corestriction)
+@[implicit_reducible]
 noncomputable def tateLayerCor (A : Rep k G) (H : Subgroup G) (U : Subgroup G) [U.Normal]
     [Finite (G ⧸ U)] [Finite (H ⧸ U.subgroupOf H)] [Finite ↥(corLayerSubgroup H U)]
     (hUH : U ≤ H) (i : ℤ) :
@@ -331,6 +342,7 @@ This is the Tate analogue of `DeflationNaturalitySquare` / of the ordinary
 (`G/U`, `H/(U∩H)`) with the iterated quotients here is the separate step
 `profinite-cohom-18-5-2-1-2`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (Tate cor commutes with deflation, finite crux)
+@[implicit_reducible]
 def TateCorDeflationSquare (i : ℤ) (hi : i ≤ 0) : Prop :=
     deflation (Rep.res K.subtype B) (N.subgroupOf K) i hi ≫ tateLayerCor B K N hNK i
       = tateCor B K i ≫ deflation B N i hi

@@ -88,6 +88,7 @@ It is `corLayerCoinvCompatIso` (which lands on the Ind-side coefficient
 `corLayerCoinvCoeffIso : corLayerCoinvCoeff B N K ≅ Res(B_N)`, so its codomain
 matches the input of `shapiroHomologyIsoNeg` on the layer side. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (corLayerEquiv relabel, coind route)
+@[implicit_reducible]
 noncomputable def corLayerCoinvShapiroCompatIso (hNK : N ≤ K) :
     Rep.res (corLayerEquiv K N).toMonoidHom
         (Rep.res (corLayerSubgroup K N).subtype (quotientToCoinvariants B N))

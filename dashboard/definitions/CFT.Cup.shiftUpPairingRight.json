@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Cup.shiftUpPairingRight",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "Is it load-bearing anywhere in CFT.Cup.TateExplicit? Compiled the module with `set_option allowUnsafeReducibility true` + `attribute [local irreducible] CFT.Cup.shiftUpPairingRight` right after the imports (top level, so in force for the whole file)",
+   "outcome": "The whole module compiles: no proof of TateExplicit needs to unfold it. It is named only in NOT-CAPTURED rows (`cupCochain_snake_descent_right`, `shiftUpShortComplex_g_indPairingRight_apply`), whose `needs` is the unminimised superset (their `err` is a core `List.ctorIdx` noConfusion node or a `LET`/`Eq.refl` node on Mathlib's `whiskerLeft`/`kernel.lift`); the gate skips such rows.",
+   "evidence": ".lake/seams3.json; lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/irr_supr.lean (exit 0)"
+  },
+  {
+   "fix": "`@[implicit_reducible]` (task port-cup-l22-1-1-1, round 0)",
+   "outcome": "Tagged, measured, untagged in round 1: it changed no gate-judged row, and the body is a universal-property construction, not a wrapper",
+   "evidence": "tasks/port-cup-l22-1-1-1.yaml notes (round 0/1)"
+  }
+ ],
+ "reason": "Not a wrapper: an `IsColimit.desc`/cokernel construction, a universal-property construction whose interface is the ladder lemmas (`shiftDown_ladder_left_f` / `shiftUp_ladder_right_g`, CFT/Cup/TateBase.lean). Scope: CFT.Cup.TateExplicit only, where it is in no captured row and not load-bearing (irreducible test). Nothing to fix; recorded because uncaptured rows name it.",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

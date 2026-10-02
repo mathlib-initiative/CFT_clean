@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.negSeamNaiveLift",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Re-proved the `@[simp] negSeamNaiveLift_apply` by `rw [negSeamNaiveLift]` instead of `rfl`, so `simp only [negSeamNaiveLift_apply]` consumers rewrite propositionally",
+   "outcome": "WORKS: named in no captured row after the change. captured rows before: `normHom_negSeamNaiveLift`.",
+   "evidence": "before: .lake/seams.json (seamcheck --cache none --upstream superset of CFT.Cup.TateExplicit as landed from the draft: 179 FAIL, 37 captured rows with an `ours` constant); after: .lake/seams3.json (same command after this task's tags/API rewrites: 168 FAIL, 0 captured rows with an `ours` constant; the module builds with 0 warnings: `lake build CFT.Cup.TateExplicit`)"
+  }
+ ],
+ "reason": "Not a wrapper: an explicit cochain formula, `fun σ t => φ.hom (A.ρ t a ⊗ₜ B.ρ t (y (Fin.cons t⁻¹ σ)))`; its `_apply` lemma is the unfolding point (same verdict as `CFT.Cup.tateNegCupCochain`).",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

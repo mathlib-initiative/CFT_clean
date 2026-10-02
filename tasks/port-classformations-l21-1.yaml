@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l21-1
 title: "Port 5 ClassFormations module(s), import level 21, slab 10: GeneralDegreeNormKernelInjective, GeneralDegreeUniversalNormCarrier, TateLESLimitExactLevelInput, TateLESMapContinuityLC, TateLESUNNormQuotZeroTermIso"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l06-1, port-classformations-l07-1, port-classformations-l11-3, port-classformations-l12-1, port-classformations-l12-2, port-classformations-l14-2, port-classformations-l14-3, port-classformations-l16-2, port-classformations-l16-3, port-classformations-l19-1, port-classformations-l20-1, port-classformations-l20-2]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 21).
+  Session 1 (2026-10-02): all five modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS.
+  - Retired names (existing map rows, no new entries): `CFT.ProfiniteCohomology.homology` -> `groupHomology`
+    (GeneralDegreeNormKernelInjective, GeneralDegreeUniversalNormCarrier); `fixedRep` -> `Rep.quotientToInvariants`
+    (GeneralDegreeUniversalNormCarrier).
+  - TateLESUNNormQuotZeroTermIso: tagged `@[implicit_reducible]` the wrappers `unNormQuotLimit` (AddInvLim of named
+    transitions), `unNormQuotLimitCone` (Cone literal), `unNormQuotZeroTermIso` (iso composite); API lemma
+    `unNormQuotDiagLinear_val_apply` (new, rfl) repointed in `_ker`, `_surjective`, `_inv_π`; `unNormQuotLimitSub`
+    read through `mem_unNormQuotLimitSub`. Verdicts in dashboard/definitions/CFT.ClassFormations.unNormQuot*.json.
+    Extracted the general Cantor lemma `exists_forall_mk_eq_of_isClosed` (compact group, closed submodules over a
+    nonempty meet-semilattice, antitone fibres -> one common representative); `unNormQuotDiag_surjective` went from
+    68 to 17 lines. `tateZeroDiag_surjective` (UniversalNormLimits) is the same argument and could be repointed to it.
+  - TateLESMapContinuityLC: `rw [show tateLESMapι … = tateProfiniteMap … from rfl, …]` replaced by `rw [tateLESMapι, …]`
+    (the def is already tagged; equation lemma instead of a defeq `show`).
+  - Warnings: `omit [TotallyDisconnectedSpace G] in` on every theorem of TateLESMapContinuityLC and
+    TateLESUNNormQuotZeroTermIso (cascade, 3 rounds), `letI`/`haveI` -> `let`/`have` in Prop proofs, unused simp
+    args dropped, `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq`. No seams declared; remaining hidden seams are
+    Mathlib-only (`OrderDual.toDual/ofDual`, `Equiv.refl`, `Homeomorph.symm`, quotient lifts).
+  Lessons:
+  - Next time a `rw [foo_mk]` fails on `Submodule.Quotient.mk c` with "did not find" although the shapes match, check
+    the quotient's submodule index: `ofDual (toDual V)` vs `V` mismatches at instance transparency; close with
+    `exact (foo_mk B _ c).symm.trans h` (unifier at default) instead of fighting the rewrite.
+  - Next time a module mirrors an already-ported sibling (here TateLESQuotZeroLimitIso), grep
+    dashboard/definitions for the sibling's definitions first: the tag/API-lemma pattern transfers one-to-one
+    and the whole seam budget took 6 tool calls.
+  - Next time you see the third copy of a Cantor-intersection fibre argument, extract it (`exists_forall_mk_eq_of_isClosed`
+    in TateLESUNNormQuotZeroTermIso) rather than writing another three-questions comment.
+  harvested: port-slab-09-finalize

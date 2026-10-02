@@ -59,6 +59,7 @@ theorem invariants_le_subgroup_res (A : Rep k G) (H : Subgroup G) :
 
 /-- The natural inclusion `A^G ↪ A^H` of invariants along the subgroup `H ≤ G`. -/
 -- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-0 shadow of `tateRes`
+@[implicit_reducible]
 noncomputable def invariantsResSubgroupMap (A : Rep k G) (H : Subgroup G) :
     A.ρ.invariants →ₗ[k] (Rep.res H.subtype A).ρ.invariants :=
   Submodule.inclusion (invariants_le_subgroup_res A H)

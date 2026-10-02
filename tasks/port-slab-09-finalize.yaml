@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-09-finalize
 title: 'Slab 9 finalize: verify the 61 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l16-1
@@ -66,3 +66,23 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.DualTorsionFreeSESHom, ClassFormations.NegOneFlexibilityQuot, ClassFormations.NormImageChainsTermLimit, ClassFormations.ResidualTrivialTermCompact, ClassFormations.RestrictedNormSESDeltaNaturalityLE, ClassFormations.TateLESQuotZeroInput, ClassFormations.TateLESUNNormQuotZeroInput, ClassFormations.TransportLayerContinuity, ClassFormations.UNDegreeZeroFlexibilityCompareAlg, ClassFormations.UNResidualFaithfulLayerCompact, ClassFormations.UNResidualFibreSystem, ClassFormations.UNResidualLayerZeroNormSurj, ClassFormations.UNSurjectivityColumnBoundaryConeZero, ClassFormations.UNSurjectivityColumnCofinal, ClassFormations.UNSurjectivityColumnCompositeZero, ClassFormations.UNSurjectivityColumnFiniteLayerBridge, ClassFormations.UNWholeGroupKernelTateZeroBridge, Cup.TateAssocShiftUpA, Cup.TateDualShiftBridge, ProfiniteCohomology.HomologyDoubleCosetDelta, ProfiniteCohomology.Homology
+
+  Session 1 (2026-10-01, worktree_000248, base 733dd4743): complete, no Lean change.
+  - Build green (4539 jobs), GATE PASS, tracked sorries []. Slab seamcheck over the 59 listed modules (the title says 61):
+    430 theorems, hidden ours 0, declared ours 4 on PORT_GATE_BASE=port/cft and =a42a65732. Report
+    tasks/sources/slab-09-report.md; twin dashboard/slabs/slab-09.json.
+  - 5 uncaptured rows (2 naming tateCup) cleared by three module-wide irreducible compiles (.lake/scratch/irr9/, report §4.1).
+  - The 4 declared ours rows cite complete verdicts (coeffMapNormKer, negOneQuotProj api-lemma; tateLayerRelabelIso
+    difficult x2). The last two have a named cure in their own annotation: non-blocking follow-up port-slab-09-followup-1.
+  - Harvested into TechDebt.md (P9, F37, Part I §9, Part II §8/§12/§13/§16/§20/§21; net +84 lines) from 18 tasks, each marked
+    `harvested: port-slab-09-finalize`.
+  Lessons:
+  - Next time, build the harvest list from completion commits, not from `git diff <previous finalize tip>..HEAD -- tasks/`:
+    chunks that merged while the previous finalize ran (here port-classformations-l18-1, port-cup-l22-1-1-2) predate its tip
+    and carry no `harvested:` line; the task's own grep loop instead lists ~100 pre-convention tasks (filter by date).
+  - Next time a declared row cites a `difficult` verdict, read the row's annotation for a cure it names itself
+    (`TateDeflationRestrictionFinite`: "an API lemma in TateRestrictionLimit would remove it") and file the follow-up (TechDebt §F37).
+  - Watch for `pkill -f <pattern>` in the bash tool: the pattern matches the tool's own `sh -c` command line and kills the
+    call (exit -15); kill by pid.
+  - Measured: slab seamcheck 7 min for 59 modules / 17.9 kloc at --jobs 8 (2026-10-01, command in report §10); three
+    module-wide irreducible probes < 100 s in parallel with `lake env lean -DmaxSynthPendingDepth=3`.

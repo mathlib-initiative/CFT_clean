@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.chainsToCyclesDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ClassFormations/GeneralDegreeHomologyDescent.lean)",
+   "outcome": "seam removed in chainsToCyclesDiagram_comp_normImageCyclesToHomology, chainsToCyclesDiagram_shortComplex_exact, limMap_normImageCyclesToHomology_surjective",
+   "evidence": "seamcheck before/after (.lake/seams.json -> .lake/seams2.json) on GeneralDegreeHomologyDescent / NormImageInjective / TateProfiniteGrpMapLC: hidden `ours` 5 -> 0; targeted `lake build` of the six slab modules green."
+  }
+ ],
+ "reason": "Transparent wrapper: `NatTrans.mk` whose components are the known maps `(inhomogeneousChains _).toCycles (n+1) n` (naturality is a proof field).",
+ "task": "port-classformations-l20-1",
+ "date": "2026-10-05"
+}

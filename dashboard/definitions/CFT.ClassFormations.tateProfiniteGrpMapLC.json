@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateProfiniteGrpMapLC",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint tateProfiniteProfiniteGrpMapLC_carrier: the `change` that unfolded the `ProfiniteGrp.ofHom` body replaced by `rw [tateProfiniteGrpMapLC_apply]` (existing rfl lemma of the same module)",
+   "outcome": "seam removed in tateProfiniteProfiniteGrpMapLC_carrier",
+   "evidence": "seamcheck before/after (.lake/seams.json -> .lake/seams2.json) on GeneralDegreeHomologyDescent / NormImageInjective / TateProfiniteGrpMapLC: hidden `ours` 5 -> 0; targeted `lake build` of the six slab modules green."
+  }
+ ],
+ "reason": "`ProfiniteGrp.ofHom` of a bundled continuous hom under local topology `letI`s; not a bare wrapper, its `_apply` rfl lemma is the intended unfolding point.",
+ "task": "port-classformations-l20-1",
+ "date": "2026-10-05"
+}

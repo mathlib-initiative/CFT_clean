@@ -95,3 +95,4 @@ notes: |
   - Next time, before answering "(2) lemma to extract?" with "the degrees are spelled differently", state the
     candidate lemma at `n` with `Fin (n + 1)` and try it: `0 + 1`, `1` and `q + 1` all unify with `n + 1`, and
     the shared equal-norm lemma took one compile (review round 1 rejected the degree-spelling excuse).
+  harvested: port-slab-09-finalize

@@ -191,6 +191,7 @@ noncomputable def layerUniversalNormsCone (U : OpenNormalSubgroup G) (n : ℕ) [
 cone `layerUniversalNormsCone` via `limit.lift`.  It is the kernel-side comparison
 map whose injectivity is the `R¹lim = 0` conclusion. -/
 -- blueprint.tex cf:universal-norms-lc
+@[implicit_reducible]
 noncomputable def layerUniversalNormsToLimit (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     groupHomology (layerUniversalNormsRep A U) n ⟶
       Limits.limit (normImageHomologyDiagram (A := A) U n) :=

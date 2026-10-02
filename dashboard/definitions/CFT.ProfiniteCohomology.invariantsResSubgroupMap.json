@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.invariantsResSubgroupMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (TateCohomologyZeroRes.lean): it is a transparent wrapper, `Submodule.inclusion (invariants_le_subgroup_res A H)` with a fixed proof argument",
+   "outcome": "works: removed from the load-bearing set of deflation_comp_tateRes_layer_zero (TateDeflationRestrictionFinite); full lake build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateDeflationRestrictionFinite: needs_ours of deflation_comp_tateRes_layer_zero went from [invariantsResSubgroupMap, tateLayerRelabelIso] to [tateLayerRelabelIso]"
+  }
+ ],
+ "reason": "one-line Submodule.inclusion wrapper; unfolding it at implicit transparency is the intended behaviour",
+ "task": "port-profinitecohomology-l19-1",
+ "date": "2026-10-03"
+}

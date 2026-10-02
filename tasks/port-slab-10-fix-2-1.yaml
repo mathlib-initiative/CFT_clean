@@ -1,0 +1,29 @@
+schema_version: '1'
+id: port-slab-10-fix-2-1
+title: 'Probable hidden `ours` seam in `Cup.TateConnectingCochain`: private `iCycles_cyclesCup''` unfolds `cyclesCup`/`cochainCupMap`/`cochainCupBilin`
+  by `simp only … ; rfl`'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Cup/TateConnectingCochain.lean (~line 534) holds a third private copy of the `iCycles` value lemma of `cyclesCup`, proved by
+  `rw [← ModuleCat.comp_apply]; simp only [cyclesCup, HomologicalComplex.liftCycles_i, cochainCupMap, cochainCupBilin]; rfl` — the
+  same proof that the stored-term probe flagged as a hidden `ours` seam in `Cup.TateExplicit` and `Cup.HomComplexConnecting`
+  (fixed in port-slab-10-fix-2). Reprove it through the API; keep the statement byte-identical.'
+description: |
+  `private lemma iCycles_cyclesCup'` in `CFT/Cup/TateConnectingCochain.lean` (~line 534; consumed at ~line 658) unfolds
+  `CFT.Cup.cyclesCup`, `CFT.Cup.cochainCupMap`, `CFT.Cup.cochainCupBilin` (all three have `api-lemma` verdicts under
+  `dashboard/definitions/`). Replace the proof body by the idiom used in `HomComplexConnecting.iCycles_cyclesCup` since
+  port-slab-10-fix-2:
+
+      have h := congr($(cyclesCup_i D φ p q) (za ⊗ₜ[k] zb))
+      rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+        cochainCupMap_tmul] at h
+      exact h
+
+  Do not delete the private lemma (rule 5 counts a removed private signature). Build `CFT.Cup.TateConnectingCochain`, then verify
+  with the stored-term probe (`/tmp/hbprobe7d.py` copied into `.lake/`):
+  `PROBE_ROOT=$PWD python3 .lake/probe7d.py CFT.Cup.TateConnectingCochain 40000000 "_private.CFT.Cup.TateConnectingCochain.0.CFT.Cup.iCycles_cyclesCup'"`
+  (the row should print `SEAMCHECK … OK` or `upstream-only-allowed: OK`), then `bash scripts/port-gate.sh`.
+notes: |
+  Filed 2026-10-02 by port-slab-10-fix-2 (out of that task's scope: "do not widen"). Not probed before the fix; the seam is inferred
+  from the identical proof text in the two probed copies.

@@ -167,6 +167,34 @@ noncomputable def tateProfiniteProfiniteGrpLC (C : Rep k G) (hlc : IsLevelCompac
     (n : ℤ) (hn : n ≤ 0) : ProfiniteGrp.{u} :=
   limit (tateProfiniteDiagramLC C hlc n hn)
 
+/-- **The additive identification of the two limit carriers** (`cf:universal-norms-lc`).
+
+The `ProfiniteGrp` limit of `tateProfiniteDiagramLC C hlc n hn` and the `ModuleCat k` limit of
+`tateProfiniteDiagram C n hn` are limits of the *same* `Type`-valued diagram (the layers of the
+former are `Multiplicative` of those of the latter, the transitions `AddMonoidHom.toMultiplicative`
+of its transitions): `limitAddEquivOfForgetIsoModule` (`CFT/ProfiniteCohomology/Tate.lean`) applied
+to the natural isomorphism given layerwise by `Multiplicative.toAdd` (naturality and the group-law
+compatibility hold by `rfl`). Its projection compatibility is `tateProfiniteLimitAddEquivLC_π`. -/
+-- blueprint.tex cf:universal-norms-lc (the two limit groups agree)
+noncomputable def tateProfiniteLimitAddEquivLC (C : Rep k G) (hlc : IsLevelCompact C)
+    (n : ℤ) (hn : n ≤ 0) :
+    Additive ↥(limit (tateProfiniteDiagramLC C hlc n hn)) ≃+
+      ↥(limit (tateProfiniteDiagram C n hn)) :=
+  limitAddEquivOfForgetIsoModule _ _
+    (NatIso.ofComponents (fun U =>
+      (Multiplicative.toAdd : Multiplicative ↥((tateProfiniteDiagram C n hn).obj U) ≃ _).toIso)
+      (fun _ => rfl))
+    fun _ _ _ => rfl
+
+omit [TotallyDisconnectedSpace G] in
+/-- `tateProfiniteLimitAddEquivLC` commutes with the limit projections. -/
+theorem tateProfiniteLimitAddEquivLC_π (C : Rep k G) (hlc : IsLevelCompact C)
+    (n : ℤ) (hn : n ≤ 0) (x : Additive ↥(limit (tateProfiniteDiagramLC C hlc n hn)))
+    (j : OpenNormalSubgroup G) :
+    limit.π (tateProfiniteDiagram C n hn) j (tateProfiniteLimitAddEquivLC C hlc n hn x)
+      = limit.π (tateProfiniteDiagramLC C hlc n hn) j x.toMul :=
+  limitAddEquivOfForgetIsoModule_π _ _ _ _ j x.toMul
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Faithfulness of the level-compact profinite structure** (`cf:universal-norms-lc`,
 blueprint.tex 7268–7302): the underlying additive group of the profinite group
@@ -176,97 +204,13 @@ Both are the cofiltered limit of the *same* layer diagram `Ĥⁿ(G/U, Cᵁ)` —
 abelian groups agree; this is what makes `tateProfiniteProfiniteGrpLC` *the* profinite
 topology on `Ĥⁿ(G, C)`.
 
-Proof mirrors `tateProfinite_addEquiv_profiniteGrp` (`CFT/ProfiniteCohomology/Tate.lean`,
-the `Rep ℤ`/`Module.Finite` case): the forgetful functors to `Type` create both limits,
-so both underlying sets are the section subgroup of the shared diagram (the transition
-maps being `AddMonoidHom.toMultiplicative` of the `ModuleCat` transitions, the section
-predicates coincide definitionally), and the bijection transports the group law from
-`Multiplicative` to `Additive` coordinatewise. -/
+The identification of the two limits is `tateProfiniteLimitAddEquivLC` (built once, with its
+projection compatibility, and reused by `tateProfiniteTransportLC`). -/
 -- blueprint.tex cf:universal-norms-lc (profinite group is `Ĥⁿ(G,C)`, level-compact `C`)
--- Long proof (≈72 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Mostly: both limits are read through `Types.isLimitEquivSections`,
---   the two section types are matched coordinatewise (`sec`, `secBack`), and the bijection is
---   checked against both group laws.
--- * General lemma to extract, or a construction to fix?  The general statement exists:
---   `limitAddEquivOfForgetIso` (`ProfiniteCohomology/Tate.lean`), but only for
---   `ProfiniteGrp.{0}` and `ModuleCat.{0} ℤ`, while this diagram lives in `ModuleCat.{u} k`.
---   Generalising it there would reduce this proof to a natural iso and `hmul` (≈10 lines);
---   left as a follow-up (task notes), since `Tate.lean` is outside this task.
--- * Strategy suboptimal or circular?  Neither.
 theorem tateProfiniteProfiniteGrpLC_addEquiv (C : Rep k G) (hlc : IsLevelCompact C)
     (n : ℤ) (hn : n ≤ 0) :
     Nonempty (Additive ↥(tateProfiniteProfiniteGrpLC C hlc n hn) ≃+ ↥(tateProfinite C n)) := by
-  classical
   rw [tateProfinite_of_nonpos C n hn]
-  -- `forget ProfiniteGrp` preserves limits (it factors through `Profinite`).
-  have hpres : ∀ (K : OpenNormalSubgroup G ⥤ ProfiniteGrp.{u}),
-      PreservesLimit K (forget ProfiniteGrp) := by
-    intro K
-    have h1 : PreservesLimit K (forget₂ ProfiniteGrp Profinite ⋙ forget Profinite) :=
-      inferInstance
-    have e : forget₂ ProfiniteGrp Profinite ⋙ forget Profinite = forget ProfiniteGrp :=
-      HasForget₂.forget_comp
-    rwa [e] at h1
-  set D := tateProfiniteDiagram C n hn with hDdef
-  set F := tateProfiniteDiagramLC C hlc n hn with hFdef
-  have := hpres F
-  let tP := isLimitOfPreserves (forget ProfiniteGrp) (limit.isLimit F)
-  let tM := isLimitOfPreserves (forget (ModuleCat k)) (limit.isLimit D)
-  -- underlying-set ≃ sections, on each side
-  let sP := Types.isLimitEquivSections tP
-  let sM := Types.isLimitEquivSections tM
-  -- a `D`-section built from a limit-`F` element (the section predicates coincide
-  -- definitionally, since `F.map` is `AddMonoidHom.toMultiplicative` of `D.map`)
-  let sec : ↥(limit F) → (D ⋙ forget (ModuleCat k)).sections := fun a =>
-    ⟨fun j => (sP a).val j, fun {u v} f => (sP a).property f⟩
-  let secBack : ↥(limit D) → (F ⋙ forget ProfiniteGrp).sections := fun z =>
-    ⟨fun j => (sM z).val j, fun {u v} f => (sM z).property f⟩
-  -- the underlying bijection
-  let e : ↥(limit F) ≃ ↥(limit D) :=
-    { toFun := fun a => sM.symm (sec a)
-      invFun := fun z => sP.symm (secBack z)
-      left_inv := fun a => by
-        dsimp only
-        have h : secBack (sM.symm (sec a)) = sP a := by
-          apply Subtype.ext; funext j
-          change (sM (sM.symm (sec a))).val j = (sP a).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sP.symm_apply_apply]
-      right_inv := fun z => by
-        dsimp only
-        have h : sec (sP.symm (secBack z)) = sM z := by
-          apply Subtype.ext; funext j
-          change (sP (sP.symm (secBack z))).val j = (sM z).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sM.symm_apply_apply] }
-  -- projections read off the section coordinates on both sides
-  have hcharP : ∀ (a : ↥(limit F)) (j), (sP a).val j = limit.π F j a := fun a j =>
-    Types.isLimitEquivSections_apply tP j a
-  have hcharM : ∀ (z : ↥(limit D)) (j), (sM z).val j = limit.π D j z := fun z j =>
-    Types.isLimitEquivSections_apply tM j z
-  have hchar : ∀ (a : ↥(limit F)) (j), limit.π D j (e a) = limit.π F j a := by
-    intro a j
-    have h : limit.π D j (e a) = (sM (e a)).val j := (hcharM (e a) j).symm
-    rw [h]
-    change (sM (sM.symm (sec a))).val j = limit.π F j a
-    rw [sM.apply_symm_apply]
-    change (sP a).val j = limit.π F j a
-    exact hcharP a j
-  -- `e` sends the multiplicative group law to the additive one
-  have key : ∀ a b : ↥(limit F), e (a * b) = e a + e b := by
-    intro a b
-    apply Concrete.limit_ext D
-    intro j
-    rw [hchar (a * b) j, map_mul, map_add, hchar a j, hchar b j]
-    rfl
-  exact ⟨{ toFun := fun x => e (Additive.toMul x)
-           invFun := fun z => Additive.ofMul (e.symm z)
-           left_inv := fun x => by
-             change Additive.ofMul (e.symm (e (Additive.toMul x))) = x
-             rw [e.symm_apply_apply]; rfl
-           right_inv := fun z => by
-             change e (e.symm z) = z
-             exact e.apply_symm_apply z
-           map_add' := fun x y => key _ _ }⟩
+  exact ⟨tateProfiniteLimitAddEquivLC C hlc n hn⟩
 
 end CFT.ClassFormations

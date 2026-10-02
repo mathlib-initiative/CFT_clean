@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.negSeamAcyclicityPrimitive0",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New `negSeamAcyclicityPrimitive0_spec` (its defining property, proved by `rw [negSeamAcyclicityPrimitive0]; exact (exists_negSeamAcyclicityPrimitive0 …).choose_spec`); the two consumers (`d_`/`normHom_negSeamAcyclicityCocycle0`) now cite `.1`/`.2` of it instead of `(exists_negSeamAcyclicityPrimitive0 …).choose_spec`, whose type mentions `.choose` rather than the definition.",
+   "outcome": "WORKS: named in no captured row after the change. captured rows before: `normHom_negSeamAcyclicityCocycle0`, `d_negSeamAcyclicityCocycle0`.",
+   "evidence": "before: .lake/seams.json (seamcheck --cache none --upstream superset of CFT.Cup.TateExplicit as landed from the draft: 179 FAIL, 37 captured rows with an `ours` constant); after: .lake/seams3.json (same command after this task's tags/API rewrites: 168 FAIL, 0 captured rows with an `ours` constant; the module builds with 0 warnings: `lake build CFT.Cup.TateExplicit`)"
+  }
+ ],
+ "reason": "Not a wrapper: `(exists_negSeamAcyclicityPrimitive0 …).choose`. Tagging would expose `Exists.choose`; the spec lemma is the interface.",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

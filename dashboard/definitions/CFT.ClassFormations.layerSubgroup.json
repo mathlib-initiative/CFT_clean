@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerSubgroup",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] layerSubgroup` right after the definition in CFT/ClassFormations/FiniteLayerClassModule.lean (signature text untouched)",
+   "outcome": "seam removed: `FormationModule.isClassModule_fixed` (the `change K.map (mk' U) = H` step) no longer names it; its residual load-bearing set is Mathlib-only (`MonoidHom.mk'`, `QuotientGroup.mk'`)",
+   "evidence": "seamcheck CFT.ClassFormations.FiniteLayerClassModule: needs_ours [layerSubgroup] (.lake/seams.json) -> [] (.lake/seams3.json); module green, warning-free"
+  }
+ ],
+ "reason": "Transparent wrapper: `(U' : Subgroup G).map (QuotientGroup.mk' U)`, the image of an existing subgroup under an existing hom.",
+ "task": "port-classformations-l22-1",
+ "date": "2026-10-02"
+}

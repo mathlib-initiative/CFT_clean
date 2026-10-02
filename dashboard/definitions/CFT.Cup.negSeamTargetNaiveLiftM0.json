@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Cup.negSeamTargetNaiveLiftM0",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Re-proved the `@[simp] negSeamTargetNaiveLiftM0_apply` by `rw [negSeamTargetNaiveLiftM0]` instead of `rfl`, so `simp only [negSeamTargetNaiveLiftM0_apply]` consumers rewrite propositionally (and added `simp only [negSeamTargetNaiveLiftM0_apply]` before the closing `exact Equiv.sum_comp …` of `normHom_negSeamTargetNaiveLiftM0`)",
+   "outcome": "WORKS: named in no captured row after the change. captured rows before: `normHom_negSeamTargetNaiveLiftM0`; NOT-CAPTURED rows naming it: `d_negSeamTargetNaiveLiftM0`.",
+   "evidence": "before: .lake/seams.json (seamcheck --cache none --upstream superset of CFT.Cup.TateExplicit as landed from the draft: 179 FAIL, 37 captured rows with an `ours` constant); after: .lake/seams3.json (same command after this task's tags/API rewrites: 168 FAIL, 0 captured rows with an `ours` constant; the module builds with 0 warnings: `lake build CFT.Cup.TateExplicit`)"
+  },
+  {
+   "fix": "NOT-CAPTURED rows: is the definition load-bearing there? Compiled the module with `set_option allowUnsafeReducibility true` + `attribute [irreducible] negSeamTargetNaiveLiftM0` right after its `_apply` lemma (global attribute, so it survives the enclosing `section`)",
+   "outcome": "The whole module compiles: no proof needs to unfold it; the uncaptured rows' `needs` are the unminimised superset (their `err` is a core `List.ctorIdx` noConfusion / `DFunLike` congr node). Bite check: an `example … := rfl` restating `negDegSeamNaiveLift_apply` fails under the same attribute (`Type mismatch`).",
+   "evidence": "lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/irr_ndsnl.lean / irr_nstm0.lean (exit 0), .lake/scratch/irr_ndsnl_b.lean (bite check, exit 1)"
+  }
+ ],
+ "reason": "Not a wrapper: an explicit cochain formula, the explicit `(-2,1)` naive lift `fun _ t => φ.hom (x (…) ⊗ₜ Psi B 1 y (…))`; its `_apply` lemma is the unfolding point (same verdict as `CFT.Cup.tateNegCupCochain`).",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

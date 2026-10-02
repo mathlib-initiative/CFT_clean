@@ -2,7 +2,7 @@ schema_version: '1'
 id: sorry-cor-layer-coeff-transport
 title: 'Fill the licensed sorry in CFT.ProfiniteCohomology.CorLayerCoeffTransport: the transport-tail Tate-norm
   reconciliation (`corLayerCoeff_transport_tail_lhs_eq_normalForm`)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ProfiniteCohomology/CorLayerCoeffTransport.lean, theorem `corLayerCoeff_transport_tail_lhs_eq_normalForm`
@@ -55,6 +55,75 @@ description: |
   * Only this module's proof and the memo change; no other Lean file, no task file but this one. Statements and
     hypotheses are untouchable. `axiom` is never a substitute, nor are `admit`, `stop` or `sorryAx`.
   * End `notes:` with a `Lessons:` block (rule of the run).
-notes: 'Filed 2026-10-01 22:45 by the operator: the reserved `OPERATOR-ACCEPTED` sorry reached port/cft with slab 8''s early
+notes: |
+  Filed 2026-10-01 22:45 by the operator: the reserved `OPERATOR-ACCEPTED` sorry reached port/cft with slab 8's early
   chunk port-profinitecohomology-l14-1 (commit 27ec47a57); the gate admits exactly this one hole (baseline reserved
-  entry) and PR #27 carries it. Edison''s convention (2026-09-30): every licensed sorry gets a fill task.'
+  entry) and PR #27 carries it. Edison's convention (2026-09-30): every licensed sorry gets a fill task.
+
+  Session 1 (worker, 2026-10-02): OUTCOME A — proved. `corLayerCoeff_transport_tail_lhs_eq_normalForm` has no sorry;
+  statement byte-identical; `sorry_check.py --discharge CFT.ProfiniteCohomology.CorLayerCoeffTransport
+  OPERATOR-ACCEPTED` removed the baseline entry (only `CFT.ProfiniteCup.ResCupCompat` remains).
+
+  Survey (names as they are in this tree): `groupHomologyIsoOfCompatiblePair_inv_naturality`
+  (Foundations/HomologyGroupIso.lean), `groupHomology.indIso_naturality` (HomologyRestrictionShapiroDesc.lean, stated
+  under `classical`), `homologyRes_eq_map_unit_indIso`, `indUnitCoeff_hom_apply` (HomologyMackeyCoinvariantsBaseChar),
+  `transportTailCoeffR_hom_mk`, `indEquivRes_hom_mk`, `Rep.indMap_mk` (IndComp), `resSymmResSelfIso`
+  (HomologyIndIsoCoinf), `invariants_le_res` (RestrictionLimit), the double-coset index `corLayerRightCosetEquiv`,
+  `corLayerRefine`, `corLayerFiberEquiv`, `corLayerFiberFun_mk`, `corLayerRightCosetEquiv_out_mem`,
+  `corLayerLiftToG` (DoubleCosetIndex), `canonMid_eq_normEndo` (DoubleCosetMatching), `rho_comp_normEndo`,
+  `normEndo_comp_rho`, `normEndo_mem_invariants` (Deflation). The planned Tate route (`isIso_tateH0Norm_of_isInduced`,
+  `isIso_tateδ_of_acyclic_middle`, `tateCohomologyIsoGroupHomology`) was NOT needed. Mathlib 8de4fb72 has no
+  `indIso` naturality of its own (only `indIso` objectwise in GroupHomology/Shapiro.lean).
+
+  Why it is not "genuinely homological": the residual's two Shapiro tails both end in the L-INVARIANTS `C^{U'}`.
+  Sliding the two `corLayerEquiv` relabels onto the common coefficient `M := Res_{e⁻¹}(C^{U'})`
+  (`groupHomologyIsoOfCompatiblePair_inv_naturality`, compat squares are `rfl` on carriers) and the two trailing
+  L-maps back through Shapiro reduces the goal to an equality of coefficient morphisms `A_U ⟶ Ind_L^{G/U} M`,
+  which holds on the nose: on `⟦x⟧`, `Σ_{p∈L\(G/U)} ⟦p ⊗ N_U(p x)⟧ = Σ_{q∈K\G} ⟦q̄ ⊗ N_{U'}(q x)⟧`, by regrouping
+  `K\G` over the double cosets and `Σ_{(U∩K)\U} N_{U'}(u w x) = N_U(w x)`. The "refuted route" recorded in
+  `CorLayerCoeffTransportRep.lean` (Φ_L = |U∩K|·Φ_R) mapped into the COINVARIANTS `C_{U'}` (via
+  `transportTailCoeffLSigma`), where the extra norm costs the factor |U∩K|; with target `C^{U'}` there is no
+  discrepancy. That module's docstrings (and this module's header) still describe the identity as homological;
+  they were left untouched (task rule: only this module's proof). A later cleanup may correct them.
+
+  Structure (all in CorLayerCoeffTransport.lean, private): `indV_mk_map_mul_rho` (IndV coinvariance relation),
+  `transportTail_summand_out`, `transportTail_block_eq` (per double coset, 83 lines, three-questions comment),
+  `transportTail_sum_eq`, `transportTail_coeff_eq` (73 lines, comment), `exists_transportTail_incl` (the inclusion
+  `A^U ⊆ A^{K∩U}` on L, packaged as `∃ ι, ∀ x, ↑(ι x) = ↑x` so its equivariance proof never enters a goal),
+  `transportTail_shapiro_slide`; the main proof is 77 lines (comment above it). No new defs, no new markers, no
+  erw, no file-level options.
+
+  Session 2 (worker, review round 1 request_changes on criteria 4/5): `transportTail_summand_out` no longer uses
+  `change`: `simp only [← Representation.IntertwiningMap.toLinearMap_apply]` turns `(coeffNorm _ _).hom v` into the
+  `.hom.toLinearMap v` form that `coeffNorm_hom_apply_mk` is stated for (plain `rw [coeffNorm_hom_apply_mk]` fails
+  on the `.hom` coercion), then `rw [Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
+  LinearMap.coe_restrict_apply, coeffNorm_hom_apply_mk, MonoidHom.comp_apply, Subgroup.coe_subtype]`. The duplicated
+  12-line `hrel` block is now `have hrel := indV_mk_map_mul_rho (k := k) (corLayerSubgroup K U).subtype (…).ρ` in
+  both proofs. Three-questions comments corrected (block_eq ~83, coeff_eq ~73, main ~77 lines, each with the
+  strategy/circularity answer). This module's stale "deferred / genuinely homological" docstrings on
+  `homologyRes_naturality` and `corLayerCoeff_homology_transport_tail` were rewritten (the module header's
+  remark that no Rep-level ISO A_U ≅ A^U exists is still true and kept). `CorLayerCoeffTransportRep.lean`'s
+  docstrings are still stale (not touched). Lead for the l09-1 cleanup: the existing `difficult` verdict on
+  `tateLayerRelabelIso` never tried `rw [tateLayerRelabelIso]` (equation lemma) before `ext`, which the compat-square step of
+  `corLayerCoeff_transport_tail_lhs_eq_normalForm` (line ~656) shows to be seam-free.
+
+  Lessons:
+  - Next time an API lemma stated on `f.hom.toLinearMap v` does not fire on a goal showing `f.hom v`, bridge with
+    `simp only [← Representation.IntertwiningMap.toLinearMap_apply]` instead of a `change` (§C18).
+  - Next time a "Rep-level identity is false, the content is homological" verdict blocks a proof, check the
+    TARGET of the refuting comparison first: here the refutation mapped into coinvariants `C_{U'}`, while both real
+    chains end in invariants `C^{U'}`; with the right common coefficient the identity is a plain coset regrouping.
+  - Watch for goals whose junction objects are typed `(groupHomology.functor _ n).obj _` (left by unfolding a
+    `(functor).map` composite): after any rewrite there, `rw`/`simp`/`slice` fail with "motive/target not
+    type-correct at implicit" and `dsimp [functor_obj]` cannot reach implicit args. Idiom that worked: state the
+    step as a clean `have`/private lemma and close with `Eq.trans ?_ (congrArg (· ≫ T) (lemma …))` plus
+    `(Category.assoc _ _ _).symm.trans (Category.assoc _ _ _).symm` (default-transparency unification).
+  - `groupHomology.indIso_naturality` is stated under `classical` (instance `fun a b => Classical.propDecidable
+    (a = b)`); bridge to an ambient `[DecidableEq (G ⧸ U)]` with
+    `rw [show (fun a b => Classical.propDecidable (a = b) : DecidableEq _) = ‹_› from Subsingleton.elim _ _]`
+    (`congr`/`convert` on the indIso instance time out at 200000 heartbeats). Likewise keep a
+    `Rep.ofHom ⟨_, equivariance⟩` out of rewrite targets by obtaining it as `∃ ι, ∀ x, ↑(ι.hom x) = ↑x`.
+  - A compatible-pair square whose `rfl` needs a `difficult`-verdict iso (here `tateLayerRelabelIso`) can often be
+    closed seam-free in a NEW proof by `rw [thatIso]` (equation lemma) before `ext x; exact …`: seamcheck then
+    reports only Mathlib constants (`Rep.mkIso`, `LinearEquiv.refl`), hidden ours 0. (A private lemma mentioning
+    `groupHomology` of a section-variable `A` may time out in `whnf` on the universe: pin `(A : Rep.{u} k G)`.)

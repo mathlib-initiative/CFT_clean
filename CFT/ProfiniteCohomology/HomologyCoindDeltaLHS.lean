@@ -91,6 +91,14 @@ theorem homologyCoindIsoM_hom (K : Subgroup G) (M : Rep k ↥K) (n : ℕ) :
         ≫ (groupHomology.indIso K M n).hom := by
   rfl
 
+/-- **`homologyCoindIsoM` at a restricted coefficient is `homologyCoindIso`.**  The two
+definitions are the same composite (`homologyCoindIsoM` is `homologyCoindIso` with
+`Rep.res K.subtype A` generalised to `M`); this is the API lemma consumers rewrite with instead
+of unfolding both definitions inside a proof term (PORT_STANDARD §2). -/
+theorem homologyCoindIsoM_res (K : Subgroup G) (A : Rep k G) (n : ℕ) :
+    homologyCoindIsoM K (Rep.res K.subtype A) n = homologyCoindIso A K n :=
+  rfl
+
 end Def
 
 section DeltaSquare

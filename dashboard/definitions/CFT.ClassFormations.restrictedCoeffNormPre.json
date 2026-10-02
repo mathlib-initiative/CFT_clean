@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.restrictedCoeffNormPre",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "same consumer change as `restrictedCoeffNormLE` (route through `restrictedCoeffNormLE_coe`, whose statement already absorbs `restrictedCoeffNormPre_coe`)",
+   "outcome": "worked: no longer load-bearing in GeneralDegreeNormKernelDescent",
+   "evidence": "seamcheck CFT.ClassFormations.GeneralDegreeNormKernelDescent: needs_ours -> [] (.lake/seams2.json)"
+  }
+ ],
+ "reason": "A composite `(quotientToCoinvariantsFunctor Q).map (subtype) ≫ coeffNorm` (a candidate for `@[implicit_reducible]` when RestrictedDeflationNeg is next touched); here only reached through `restrictedCoeffNormLE`, so the API lemma suffices.",
+ "task": "port-classformations-l22-1",
+ "date": "2026-10-02"
+}

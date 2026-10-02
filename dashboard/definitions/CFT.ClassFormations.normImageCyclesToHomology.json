@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.normImageCyclesToHomology",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ClassFormations/GeneralDegreeHomologyDescent.lean)",
+   "outcome": "seam removed in chainsToCyclesDiagram_comp_normImageCyclesToHomology, chainsToCyclesDiagram_shortComplex_exact, groupHomologyπ_comp_layerUniversalNormsToLimit (their residual `needs` are now Mathlib's `groupHomology`/`Set.Iic` only)",
+   "evidence": "seamcheck before/after (.lake/seams.json -> .lake/seams2.json) on GeneralDegreeHomologyDescent / NormImageInjective / TateProfiniteGrpMapLC: hidden `ours` 5 -> 0; targeted `lake build` of the six slab modules green."
+  }
+ ],
+ "reason": "Transparent wrapper: `NatTrans.mk` whose components are the known maps `groupHomology.π (layerNormImageRep V.2) n` (naturality is a proof field). Consumers read `.app V`, which now reduces at implicit transparency.",
+ "task": "port-classformations-l20-1",
+ "date": "2026-10-05"
+}

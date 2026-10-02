@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l22-1-1-1
 title: "Seam attempts for the 18 landed CFT definitions that CFT/Cup/TateExplicit.lean's proofs unfold"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Spend the PORT_STANDARD rule-3 attempt (<= 25 tool calls each: tag a transparent wrapper, else API lemma, else small restructure) on the 18 CFT definitions from already-landed modules that the seamcheck of the green port of CFT.Cup.TateExplicit names in its load-bearing sets, and write one dashboard/definitions/<name>.json verdict per definition, so that the port of TateExplicit (task port-cup-l22-1-1) can cite verdicts instead of spending the budget."
@@ -56,3 +56,66 @@ description: |
 notes: |
   Filed 2026-10-01 by port-cup-l22-1-1 (session 1), which made the module green and warning-free and measured
   its seams (`.lake/seams.json` is not committed; re-run seamcheck as above, ~6 min).
+
+  Cross-reference (port-slab-10-fix-1, 2026-10-02, merged with session 1 below): the verdict for
+  `CFT.Foundations.tateCohomologyNegOneIsoKerNorm` is `tagged` (this task's tag) and also records the Duality repoint
+  through `tateCohomologyNegOneIso_trans_kernelTateToKerNorm` / `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass`.
+  In CFT/TateNakayama/Duality.lean (`tateNakayama_A_seam_family`) the `negSeamBottom` / `negSeamBottomMap` /
+  `tateNegSeamBottom` / `negSeamNorm` seams were removed by rewriting with the equation lemmas
+  (`rw [tateNegSeamBottom, ModuleCat.hom_comp, LinearMap.comp_apply, negSeamBottom, ModuleCat.hom_ofHom, negSeamBottomMap,
+  LinearMap.coe_mk, AddHom.coe_mk]`, `rw [negSeamNorm]`).
+
+  Session 1 (port-cup-l22-1-1-1, 2026-10-01) — done; all 18 verdicts written under dashboard/definitions/.
+  - Measurement first: of the 18, only 8 were load-bearing in CAPTURED rows (tateCocycleClass 14,
+    tateNegCupCochain 8, kernelTateToKerNorm 2, negSeamCanonSingle(Hom) 2, negSeamBottom(Map) 1,
+    tateCohomologyNegOneIsoKerNorm 1). The other 10 were named only in NOT-CAPTURED rows (min_checks 1,
+    needs = the unminimised 85-233-constant `.default` set); the gate skips those rows (port_gate_check.py
+    `if not f.get("captured"): continue`).
+  - Tagged `@[implicit_reducible]` (wrappers): tateCocycleClass, Foundations.tateNegClass, reduceCycle,
+    cupHPairing, kernelTateToKerNorm, tateCohomologyNegOneIsoKerNorm, negSeamBottom, negSeamCanonSingle,
+    negSeamCanonSingleHom. (shiftDownPairingLeft / shiftUpPairingRight were tagged in round 0 and untagged
+    in round 1: kernel.lift / IsColimit.desc constructions, not wrappers, and the tags changed no gate-judged
+    row; their round-0 verdict files were deleted, no captured row needs them; their interface is
+    `shiftDown_ladder_left_f` / `shiftUp_ladder_right_g`.)
+  - API lemmas: `tateNegCupCochain_apply` re-proved by `rw [tateNegCupCochain]` (non-rfl, so `simp only`
+    rewrites instead of casting); new rfl lemmas `negSeamBottomMap_apply`, `negSeamBottom_hom_apply`; the
+    draft's `tateδ_tateNegOneClass` now uses the latter instead of a `change`.
+  - `difficult` (not a wrapper, and a what-if `--assume` run changes none of their NOT-CAPTURED rows):
+    tateCup (Classical.choose), negDegSeamPullback, negDegSeamLiftCanon (tag tried, built, measured: no
+    effect, reverted); each record now states the scope it was measured on.
+  - Round 1 (review): IsCompleteResolutionCocycle and negDegSeamDiff turned `api-lemma`. The gate's own
+    seamcheck of the defining modules had 3 captured rows on them the draft did not show. New
+    `isCompleteResolutionCocycle_iff` (TateNegModel); repointed `IsCompleteResolutionCocycle.map`,
+    `dualDiffShiftLift_isCocycle` (hkey over `shiftDown A`, which is implicit_reducible, instead of a `change`
+    to `kernel (normHom A)`), `negDegSeamPullback_isCocycle` (closing `rfl` → `rw [negDegSeamDiff]`). Result
+    (.lake/seams3.json): `.map` passes strictly, the other two need only `Function.Injective` (Mathlib).
+  - IsCompleteResolutionCoboundary also turned `api-lemma` (round 1): editing `IsCompleteResolutionCocycle.map`
+    made the gate charge the unchanged `IsCompleteResolutionCoboundary.map` (same short name `map`, see Lessons).
+    New `isCompleteResolutionCoboundary_iff`; its 3 captured rows (`reduce_eq_d_of_…`, `reduceCycle_π_eq_zero_iff`,
+    `.map`) are cured (.lake/seams4.json).
+  - Not done here, pre-existing baseline rows seen in the same runs (no verdict yet): dualityCoinvMap,
+    normEquivariantLift, completeNegValueEquiv (TateNegModel), negDegSeamLift, negDegSeamDiffCanon
+    (TateConnectingReprNegGeneral). The same equation-lemma rewrite very likely cures the DiffCanon one.
+  - Draft result (.lake/seams2.json): hidden_needs_ours 87 -> 65, captured hidden-ours rows 55 -> 35,
+    failing theorems 176 -> 171; none of the 18 is in any captured row any more. What remains for the parent
+    is TateExplicit-local definitions (negDegSeamNaiveLift, tateNegOneCupCochain, indRightTranslate, …) and
+    Rep.EquivariantValueFun (own verdict), plus 40 NOT-CAPTURED rows (core `List.ctorIdx` noConfusion terms,
+    `ModuleCat.id_apply (tateCohomology B q)` / `TensorProduct.tmul` carrier mismatches) the gate does not judge.
+
+  Lessons:
+  - Next time, before spending a per-definition budget, split the seamcheck rows by `captured`: a definition
+    named only in NOT-CAPTURED rows (min_checks = 1, needs = s0) is an over-approximation the gate skips;
+    one `--assume <defs> --upstream superset` what-if run (~6 min) settles all of them at once.
+  - Next time a `simp only [f_apply]` consumer is the seam and `f_apply` is `rfl`, re-prove `f_apply` by
+    `rw [f]` at the definition: simp then rewrites with it propositionally and every consumer is cured
+    without touching them (measured: tateNegCupCochain 8 captured rows -> 0).
+  - Next time, measure a definition in its defining module (seamcheck that module), not only in the consumer
+    that brought you there: a `difficult` verdict is global, and the draft-only measurement missed 3 captured
+    rows that a 3-line `_iff` lemma cured.
+  - Watch for: the gate's inherited-theorem test keys on the short name, and every declaration sharing it must be
+    unchanged. Editing `Foo.map` makes the unchanged `Bar.map`'s inherited seam yours: check the file for
+    same-short-name siblings before touching one.
+  - Watch for: on this machine a full `lake build` after tagging deep Foundations definitions took ~10 min
+    (4490 jobs), cheap enough to verify tags directly instead of reasoning about dependents.
+
+  harvested: port-slab-09-finalize

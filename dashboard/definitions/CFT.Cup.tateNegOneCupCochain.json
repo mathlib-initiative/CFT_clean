@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.tateNegOneCupCochain",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Re-proved the `@[simp] tateNegOneCupCochain_apply` by `rw [tateNegOneCupCochain]` instead of `rfl` (the `tateNegCupCochain` cure, dashboard/definitions/CFT.Cup.tateNegCupCochain.json): `simp only [_apply]` then rewrites propositionally instead of casting. No consumer changed.",
+   "outcome": "WORKS: named in no captured row after the change. captured rows before: `tateNegOneCupCochain_add`, `normHom_negSeamNaiveLift`, `normHom_negSeamNaiveLift0`, `tateNegOneCupCochain_map`; NOT-CAPTURED rows naming it: `tateNegOneCupCochain_isCocycle`.",
+   "evidence": "before: .lake/seams.json (seamcheck --cache none --upstream superset of CFT.Cup.TateExplicit as landed from the draft: 179 FAIL, 37 captured rows with an `ours` constant); after: .lake/seams3.json (same command after this task's tags/API rewrites: 168 FAIL, 0 captured rows with an `ours` constant; the module builds with 0 warnings: `lake build CFT.Cup.TateExplicit`)"
+  }
+ ],
+ "reason": "Not a wrapper: the explicit `p = -1` cup formula `fun σ => ∑ τ, φ.hom (A.ρ τ x ⊗ₜ B.ρ τ (y (Fin.cons τ⁻¹ σ)))`, same verdict as `CFT.Cup.tateNegCupCochain`; its `_apply` lemma is the unfolding point.",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

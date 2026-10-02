@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l23-1
 title: "Port 1 Cup module(s), import level 23, slab 10: HomogNormalization"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l02-1, port-cup-l22-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,23 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 23).
+  2026-10-02 (worker): CFT/Cup/HomogNormalization.lean ported. No retired names hit.
+  - File-level `attribute [local instance] Fintype.ofFinite` replaced by a named
+    `private noncomputable local instance instFintypeOfFiniteHomogNorm` (idiom of TateExplicit /
+    TateExplicitHomog); this also fixed the header-linter warning (module doc now follows imports).
+  - `omit [Finite G] in` on `w_partialProd_cocycle_faceSplit` (unusedSectionVars); sigdiff passes.
+  - Tagged `CFT.Cup.prismP`, `CFT.Cup.prismQ` `@[implicit_reducible]` in TateExplicitHomog
+    (one-line tuple composites; verdict files dashboard/definitions/CFT.Cup.prism{P,Q}.json).
+  - `xSum_w_append_pair_eq` proof (58 lines, two huge `show … from` restatements) golfed to 18 lines:
+    `simp only [Fin.sum_univ_three, …, Finset.sum_add_distrib, Finset.sum_neg_distrib] at h`,
+    then `rw [← sub_eq_zero, ← h]; abel`.
+  - Remaining fails: all hidden non-ours (xSum_w_prismP_faceSplit_leading needs Nat.mod only), or
+    uncaptured (xSum_w_append_pair_eq superset lists Rep.EquivariantValueFun — verdict api-lemma
+    exists; w_partialProd_cocycle_faceSplit superset Mathlib-only). Gate passes.
+  Lessons:
+  - Next time a ported proof restates a whole sum with `rw [show BIG = BIG' from ?_]`, try
+    `simp only [Fin.sum_univ_three, smul/tmul/map distrib lemmas, Finset.sum_add_distrib,
+    Finset.sum_neg_distrib] at h` then `rw [← sub_eq_zero, ← h]; abel` first — it cut 58 lines to 18.
+  - Next time `fin_cases j <;> rfl` proves `![…] ∘ succAbove` tuple identities, do not swap to
+    `simp`: plain `simp` leaves `Fin.succAbove` goals unsolved; `rfl` is the working form.
+

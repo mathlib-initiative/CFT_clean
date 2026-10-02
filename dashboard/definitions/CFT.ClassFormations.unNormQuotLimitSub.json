@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unNormQuotLimitSub",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repointed `unNormQuotDiag_surjective` to the existing `mem_unNormQuotLimitSub` (Iff.rfl) instead of reading `y.2` as an `AddInvLim` membership by defeq",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateLESUNNormQuotZeroTermIso -> hidden_needs_ours 0 (was 4 theorems needing ours before the fixes)"
+  }
+ ],
+ "reason": "Submodule given by a `where` with an explicit carrier; its `mem_` lemma is the API (same as `tateZeroLimitSub`).",
+ "task": "port-classformations-l21-1",
+ "date": "2026-10-02"
+}

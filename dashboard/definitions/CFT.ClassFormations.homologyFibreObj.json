@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.homologyFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/GeneralDegreeHomologyThread.lean (precedent `unFibreObj`)",
+   "outcome": "works: `exists_layerNormTransitionHomology_thread` no longer needs it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams.json <the six l19-1 modules>; python3 scripts/port_gate_check.py seams .lake/seams.json <files>: hidden ours 11 -> 0, declared ours 3 -> 0 after the tags/API-lemma repoints; lake build green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: `TopCat.of ↥(homologyFibreSet x V)` with the carrier topology; section elements must be read as fibre elements",
+ "task": "port-classformations-l19-1",
+ "date": "2026-10-02"
+}

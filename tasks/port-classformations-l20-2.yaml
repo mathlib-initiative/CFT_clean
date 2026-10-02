@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l20-2
 title: "Port 2 ClassFormations module(s), import level 20, slab 10: UNSnakeTermMapContinuity, UNSurjectivityColumnTermContinuitySurj"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l03-1, port-classformations-l04-1, port-classformations-l07-2, port-classformations-l10-1, port-classformations-l11-2, port-classformations-l12-2, port-classformations-l14-3, port-classformations-l15-3, port-classformations-l19-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,17 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 20).
+  2026-10-06 (session 1): both modules ported, green, gate-clean.
+  - Retired name repointed: `fixedRep A U.toSubgroup` -> `Rep.quotientToInvariants A U.toSubgroup` (map row `fixedRep`), one site per module.
+  - Removed `attribute [local instance] Fintype.ofFinite` from UNSurjectivityColumnTermContinuitySurj (not load-bearing: the build stays green without it).
+  - Seams on our definitions removed with existing API lemmas (verdicts cited, budget not re-spent):
+    `unLayerNorm` (api-lemma, port-classformations-l14-3) -> `rw [unLayerNorm_coe]` before the closing `rfl` in `unLayerNorm_continuous`;
+    `unNormImageRepHom` (api-lemma, port-classformations-l10-1) -> `unNormImageRepHom_hom_apply`, `unNormImageMap_coe`,
+    `IntertwiningMap.toLinearMap_apply` in the `congr` of `unNormImageRepHom_continuous_coeff`.
+  - Remaining hidden seams are Mathlib-only (`Equiv.toHomeomorphOfIsInducing`/`LinearEquiv.ofEq` chain, `Rep.quotientToInvariantsFunctor`,
+    `tateComplexFunctor` — Mathlib has no `tateComplexFunctor_map` lemma); no declared seams, no annotations.
+  - Warnings fixed: `letI` -> `let` in proofs, `omit [IsTopologicalGroup G] [CompactSpace G] in` above the docstring, long line removed.
+  Lessons:
+  - Next time, before spending budget on a `needs_ours` definition, read its `dashboard/definitions/` verdict: an `api-lemma` verdict names the `_coe`/`_apply` lemma, and inserting that `rw` before the closing `rfl` cleared both seams here in one edit each.
+  - Watch for `Rep.Hom.hom f` vs `(Rep.Hom.hom f).toLinearMap` coercion mismatches after rewriting with `_coe` lemmas stated on `.toLinearMap`: close with `Representation.IntertwiningMap.toLinearMap_apply` (a Mathlib rfl lemma), not a bare `rfl`.
+  harvested: port-slab-09-finalize

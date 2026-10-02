@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.negSeamAcyclicityReconcileM0",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`normHom_negSeamAcyclicityReconcileM0`: `simp only [negSeamAcyclicityReconcileM0]` (an `rfl` equation lemma used as a cast) replaced by `rw [negSeamAcyclicityReconcileM0]` (the equation lemma `negSeamAcyclicityReconcileM0.eq_1`, propositional).",
+   "outcome": "WORKS: named in no captured row after the change. captured rows before: `normHom_negSeamAcyclicityReconcileM0`.",
+   "evidence": "before: .lake/seams.json (seamcheck --cache none --upstream superset of CFT.Cup.TateExplicit as landed from the draft: 179 FAIL, 37 captured rows with an `ours` constant); after: .lake/seams3.json (same command after this task's tags/API rewrites: 168 FAIL, 0 captured rows with an `ours` constant; the module builds with 0 warnings: `lake build CFT.Cup.TateExplicit`)"
+  }
+ ],
+ "reason": "Not a wrapper: a `let`-bound construction (pullback element, its norm-kernel proof, the acyclicity cocycle) pushed through `indShiftDownNormReconcile`; its equation lemma is the interface, and it has a single consumer.",
+ "task": "port-cup-l22-1-1",
+ "date": "2026-10-02"
+}

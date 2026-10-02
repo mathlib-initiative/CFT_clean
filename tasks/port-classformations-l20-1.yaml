@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l20-1
 title: "Port 6 ClassFormations module(s), import level 20, slab 10: GeneralDegreeHomologyDescent, LayerUniversalNormsCoherence, NormImageInjective, TateLESLimitExactZero, TateProfiniteGrpMapLC, UNResidualTermCompact"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l03-2, port-classformations-l06-1, port-classformations-l10-1, port-classformations-l12-1, port-classformations-l14-2, port-classformations-l14-3, port-classformations-l14-4, port-classformations-l15-3, port-classformations-l17-1, port-classformations-l19-1, port-classformations-l19-2, port-profinitecohomology-l02-1, port-profinitecohomology-l06-2]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,38 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 20).
+
+  Done 2026-10-05 (all six modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS).
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (LayerUniversalNormsCoherence,
+    UNResidualTermCompact, TateProfiniteGrpMapLC, GeneralDegreeHomologyDescent);
+    `CFT.ProfiniteCohomology.homology` -> `groupHomology` (GeneralDegreeHomologyDescent). Both rows
+    already in the map; no map entries added.
+  - Tagged `@[implicit_reducible]` (verdicts in dashboard/definitions/): `normImageCyclesToHomology`,
+    `chainsToCyclesDiagram` (NatTrans.mk of known maps), `layerUniversalNormsToLimit` (= `limit.lift _
+    cone`, in the already-landed NormImageHomologyFibreSystem.lean), `tateProfiniteProfiniteGrpMapLC`
+    (= `limMap nt`). API-lemma verdicts: `tateProfiniteDiagramNatTransLC` (`_app`), `tateProfiniteGrpMapLC`
+    (`_apply`), repointing the `change`s in `tateProfiniteProfiniteGrpMapLC_carrier`.
+  - Hidden `ours` 5 -> 0; no declared seams; all 18 remaining hidden seams are Mathlib-only.
+  - Removed: both `respectTransparency false in` (GeneralDegreeHomologyDescent; one was load-bearing only
+    for an unused `have hπ` whose `Epi (groupHomology.π _ n)` instance needs `groupHomology.π` unfolded —
+    deleted the dead `have`), `respectTransparency.types false in` (NormImageInjective, not needed),
+    `attribute [local instance] Fintype.ofFinite` (UNResidualTermCompact, not needed), both `erw` (plain
+    `rw` works).
+  - Long proofs: `exists_limit_lift_over_class` (121) -> general `exists_limit_lift_of_compact_fibres`
+    + 30-line consumer; `layerUniversalNormsToLimit_injective` (109) -> chase extracted as
+    `injective_of_comm_of_exact`; new API lemma `layerUniversalNormsToLimit_π` shortens two consumers;
+    three-question comments on the four proofs still > 40 lines.
+
+  Lessons:
+  - Next time, before keeping a load-bearing `respectTransparency false in`, check whether the failing
+    step is even used: here it guarded a dead `have` (an `Epi (groupHomology.π _ n)` that only
+    synthesises at default transparency; spell it `(inhomogeneousChains _).homologyπ n` if it is needed).
+  - Next time, the `haveILetI` "Try this" warnings that a port-source file never showed can be fixed
+    mechanically from the build log (warning line:col + the `haveI̵`/`letI̵` suggestion); a 15-line script
+    cleared 50 sites in one round with no breakage.
+  - Next time, for a König/Cantor compact-fibre proof over a `ModuleCat` limit, reuse
+    `CFT.ClassFormations.exists_limit_lift_of_compact_fibres` (GeneralDegreeHomologyDescent) instead of
+    rebuilding the fibre functor inline (it removed ~90 lines here).
+  - Watch for: `PreservesLimit K (forget ProfiniteGrp)` is not found by instance search at Mathlib
+    `8de4fb72`; derive it from `forget₂ ProfiniteGrp Profinite ⋙ forget Profinite` (`HasForget₂.forget_comp`).
+  harvested: port-slab-09-finalize

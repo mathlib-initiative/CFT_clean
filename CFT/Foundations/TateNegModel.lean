@@ -578,6 +578,15 @@ def IsCompleteResolutionCocycle (A : Rep k G) (n : ℕ)
   (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
       (dualStandardComplexValueEquiv A n).symm x = 0
 
+/-- **Unfolding lemma for `IsCompleteResolutionCocycle`.**  Consumers rewrite with this
+instead of unfolding the predicate by `change`/type ascription. -/
+theorem isCompleteResolutionCocycle_iff (A : Rep k G) (n : ℕ)
+    (x : Rep.EquivariantValueFun A (Fin (n + 1) → G)) :
+    IsCompleteResolutionCocycle A n x ↔
+      (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
+        (dualStandardComplexValueEquiv A n).symm x = 0 := by
+  rw [IsCompleteResolutionCocycle]
+
 omit [Finite G] in
 /-- **Naturality helper for `reduce_chainMap`: transport of a duality basis tensor
 through `diagonalSuccIsoFree` and `coinvariantsTensorFreeLEquiv`.**
@@ -975,6 +984,7 @@ theorem IsCompleteResolutionCocycle.one_value_relation (A : Rep k G)
 condition on `x`, the inhomogeneous chain `reduce x` is a cycle, packaged through
 the `cyclesMk` API for `(inhomogeneousChains A)`.  This is the object consumed by
 the homology-iso builder `profinite-cup-1-1-1-1-1-1-1-3`. -/
+@[implicit_reducible]
 noncomputable def reduceCycle (A : Rep k G) (n : ℕ)
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
     (hx : IsCompleteResolutionCocycle A n x) :
@@ -1014,6 +1024,7 @@ satisfying the complete-resolution cocycle condition
 This is the concrete interface consumed by the builder
 `profinite-cup-1-1-1-1-1-1-2`, letting it work directly with basis-tuple cochain
 values `x : (Fin (n+1) → G) → A`. -/
+@[implicit_reducible]
 noncomputable def tateNegClass (A : Rep k G) (n : ℕ) [NeZero n]
     (x : Rep.EquivariantValueFun A (Fin (n + 1) → G))
     (hx : IsCompleteResolutionCocycle A n x) :
@@ -1049,6 +1060,17 @@ def IsCompleteResolutionCoboundary (A : Rep k G) (n : ℕ)
         (dualStandardComplexValueEquiv A (n + 1)).symm b
       = (dualStandardComplexValueEquiv A n).symm x
 
+/-- **Unfolding lemma for `IsCompleteResolutionCoboundary`.**  Consumers destructure and
+build witnesses through this instead of unfolding the predicate. -/
+theorem isCompleteResolutionCoboundary_iff (A : Rep k G) (n : ℕ)
+    (x : Rep.EquivariantValueFun A (Fin (n + 1) → G)) :
+    IsCompleteResolutionCoboundary A n x ↔
+      ∃ b : Rep.EquivariantValueFun A (Fin (n + 2) → G),
+        (dualStandardComplex k G).d n (n + 1) ≫
+            (dualStandardComplexValueEquiv A (n + 1)).symm b
+          = (dualStandardComplexValueEquiv A n).symm x := by
+  rw [IsCompleteResolutionCoboundary]
+
 /-- **A complete-resolution coboundary reduces to an inhomogeneous boundary**
 (blueprint.tex `foundations:tate-def`, Def. 1.11).  If `x` is a
 complete-resolution coboundary, witnessed by a degree `-(n+2)` value function `b`,
@@ -1061,7 +1083,7 @@ lemma reduce_eq_d_of_isCompleteResolutionCoboundary (A : Rep k G) (n : ℕ)
     (h : IsCompleteResolutionCoboundary A n x) :
     ∃ w : (Fin (n + 1) → G) →₀ A,
       (inhomogeneousChains A).d (n + 1) n w = reduce A n x := by
-  obtain ⟨b, hb⟩ := h
+  obtain ⟨b, hb⟩ := (isCompleteResolutionCoboundary_iff A n x).1 h
   refine ⟨reduce A (n + 1) b, ?_⟩
   have hnext : (ComplexShape.down ℕ).next (n + 1) = n :=
     ComplexShape.next_eq' (ComplexShape.down ℕ) rfl
@@ -1177,7 +1199,7 @@ lemma reduceCycle_π_eq_zero_iff (A : Rep k G) (n : ℕ)
   · rintro ⟨w, hw⟩
     -- Surjectivity of `reduce A (n+1)` writes `w = reduce A (n+1) b`.
     obtain ⟨b, rfl⟩ := reduce_surjective A (n + 1) w
-    refine ⟨b, ?_⟩
+    refine (isCompleteResolutionCoboundary_iff A n x).2 ⟨b, ?_⟩
     have hnext : (ComplexShape.down ℕ).next (n + 1) = n :=
       ComplexShape.next_eq' (ComplexShape.down ℕ) rfl
     have hcm := reduce_chainMap A (n + 1) b
@@ -1225,11 +1247,8 @@ theorem IsCompleteResolutionCocycle.map {A B : Rep k G} {n : ℕ}
     {x : Rep.EquivariantValueFun A (Fin (n + 1) → G)} (φ : A ⟶ B)
     (hx : IsCompleteResolutionCocycle A n x) :
     IsCompleteResolutionCocycle B n (Rep.mapValueFun φ x) := by
-  have hx' : (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
-      (dualStandardComplexValueEquiv A n).symm x = 0 := hx
-  change (dualStandardComplex k G).d ((ComplexShape.up ℕ).prev n) n ≫
-      (dualStandardComplexValueEquiv B n).symm (Rep.mapValueFun φ x) = 0
-  rw [dualStandardComplexValueEquiv_symm_mapValueFun, ← Category.assoc, hx',
+  rw [isCompleteResolutionCocycle_iff] at hx ⊢
+  rw [dualStandardComplexValueEquiv_symm_mapValueFun, ← Category.assoc, hx,
     Limits.zero_comp]
 
 /-- **Coefficient transport of the complete-resolution coboundary condition**
@@ -1240,8 +1259,8 @@ theorem IsCompleteResolutionCoboundary.map {A B : Rep k G} {n : ℕ}
     {x : Rep.EquivariantValueFun A (Fin (n + 1) → G)} (φ : A ⟶ B)
     (hx : IsCompleteResolutionCoboundary A n x) :
     IsCompleteResolutionCoboundary B n (Rep.mapValueFun φ x) := by
-  obtain ⟨b, hb⟩ := hx
-  refine ⟨Rep.mapValueFun φ b, ?_⟩
+  obtain ⟨b, hb⟩ := (isCompleteResolutionCoboundary_iff A n x).1 hx
+  refine (isCompleteResolutionCoboundary_iff B n _).2 ⟨Rep.mapValueFun φ b, ?_⟩
   rw [dualStandardComplexValueEquiv_symm_mapValueFun,
     dualStandardComplexValueEquiv_symm_mapValueFun, ← Category.assoc, hb]
 

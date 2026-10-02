@@ -1,6 +1,5 @@
 {
- "licensed": {
-  "CFT.ProfiniteCohomology.CorLayerCoeffTransport\tOPERATOR-ACCEPTED": 1,
-  "CFT.ProfiniteCup.ResCupCompat\tOPERATOR-ACCEPTED": 1
- }
+  "licensed": {
+    "CFT.ProfiniteCup.ResCupCompat\tOPERATOR-ACCEPTED": 1
+  }
 }

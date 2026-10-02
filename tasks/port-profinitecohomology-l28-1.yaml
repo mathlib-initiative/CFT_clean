@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l28-1
 title: "Port 2 ProfiniteCohomology module(s), import level 28, slab 12: LayerTransportColimitHomologyIdentify, TateDeltaDeflationZeroOne"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l02-2, port-profinitecohomology-l05-2, port-profinitecohomology-l08-1, port-profinitecohomology-l15-1, port-profinitecohomology-l24-1, port-profinitecohomology-l25-1, port-profinitecohomology-l26-1, port-profinitecohomology-l27-1]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,42 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 28).
+  2026-10-06 (worker, task port-profinitecohomology-l28-1): both modules ported, green, GATE PASS.
+  - TateDeltaDeflationZeroOne: `CFT.Foundations.tateCohomology` -> Mathlib root `tateCohomology`,
+    `CFT.Foundations.tateδ` -> `TateCohomology.δ`, `fixedRep X P` -> `Rep.quotientToInvariants X P`
+    (all map rows). `CFT.Foundations.tateH0ToTateZero_comp_tateδ` still exists here (Foundations/Tate).
+    Section-level `attribute [local instance] Fintype.ofFinite` -> named private local instance.
+    The `.types false` marker on `tateδ_comp_deflationTateZero_inflation` stays (declared, upstream:
+    `Rep.quotientToInvariantsFunctor`, annotated; same seam as TateDeltaDeflationNegOne).
+  - LayerTransportColimitHomologyIdentify: deprecated `HasColimit.isoOfNatIso_ι_*` ->
+    `HasColimit.ι_isoOfNatIso_*`; tagged `uContHomColimIso`/`hContHomColimIso` (wrappers of
+    `preservesColimitIso`); new API lemmas `ι_hSideLayerColimHomologyIso_hom`,
+    `ι_uSideLayerColimHomologyIso_hom` (LayerTransportColimHomology),
+    `ι_hSideContCochainColimApexIso_hom` (LayerTransportHSideOrdinaryColim) — declared + annotated as
+    the unfolding points — and rfl lemma `uSideCochainBridgeNatIso_inv_app` (USideCochainColimit).
+    With them all 7 `erw`, the `.types false` marker and the `show`/`change` re-elaboration are gone;
+    the two absorption proofs shrank from ~45/~120 to 12/29 lines. Remaining hidden seams are
+    Mathlib-only (`Functor.isoWhiskerLeft/Right`).
+  2026-10-06 revision (review round 1, C4): `tateδ_comp_deflationTateZero_inflation` body cut from 61 to
+    34 lines (19 without comments) and given a three-questions comment. `hlhs`, `hd1`, `hrhs`, `hbig`
+    inlined into one `rw` chain; `hseam'` kept (inlining it: "did not find an occurrence of the pattern",
+    it re-spells `(T.map F).Xᵢ` as `Rep.quotientToInvariants T.Xᵢ P`), `hcancel` kept; the last step is
+    `congrArg … (… .trans (Category.assoc _ _ _).symm)` because `rw [Category.assoc]` fails across the
+    same object seam. Dropping the `.types false` marker still fails; seamcheck needs unchanged
+    ([Rep.quotientToInvariantsFunctor], needs_ours = []).
+    Fintype: plain deletion of the named local instance was tried and fails — the statements need
+    `Fintype G` (`tateCohomology`), "failed to synthesize Fintype G" at the defs on lines 74/95.
+  Lessons:
+  - Next time a proof cancels `iso.inv ≫ iso.hom` across two bridge isos with `erw`, check whether both
+    sides of the goal share that bridge prefix: rewriting the *other* side to the same prefix (here via a
+    layer-component API lemma) removes the cancellation, the `erw` and the ill-typed `have` statements.
+  - Next time a consumer unfolds a tactic-built `coconePointUniqueUpToIso` def, add the
+    `colimit.ι … ≫ iso.hom = …` lemma in the defining module (proof: `simp only [def]; exact
+    IsColimit.comp_coconePointUniqueUpToIso_hom _ _ j`) — it typechecks without the `erw … ; rfl` the
+    consumers used, and it is the single declared seam instead of one per consumer.
+  - Watch for `rw [← Functor.map_comp]` folding the LHS first when both sides have a foldable pair:
+    repeat it (or give explicit arguments) instead of reaching for `erw`.
+  - Next time `reassoc_of% h` leaves `(f ≫ g) ≫ k` instead of `f ≫ g ≫ k`, the inner composite straddles an
+    object seam (`(T.map F).Xᵢ` vs the `F.obj` spelling): close with an explicit term
+    `congrArg (a ≫ ·) (….trans (Category.assoc _ _ _).symm)` — `rw`/`simp [Category.assoc]` cannot see it.
+

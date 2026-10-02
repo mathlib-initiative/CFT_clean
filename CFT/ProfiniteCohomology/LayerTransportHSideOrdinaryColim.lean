@@ -101,6 +101,22 @@ noncomputable def hSideContCochainColimApexIso (hHc : IsClosed (H : Set G))
   -- Compare with the tautological colimit cocone of `hSideContCochainSystem`.
   exact (colimit.isColimit (hSideContCochainSystem A H)).coconePointUniqueUpToIso hwhisk
 
+omit [TopologicalSpace k] [DiscreteTopology k] [T2Space G] in
+set_option backward.isDefEq.respectTransparency false in
+/-- Layer component of `hSideContCochainColimApexIso`: the colimit insertion at `j`
+followed by the comparison iso is the continuous/discrete bridge followed by the
+finite-layer cocone leg at `H ∩ j`.  Consumers rewrite with this instead of unfolding
+the `coconePointUniqueUpToIso` construction. -/
+theorem ι_hSideContCochainColimApexIso_hom (hHc : IsClosed (H : Set G)) (hA : IsDiscrete A)
+    (j : (OpenNormalSubgroup G)ᵒᵖ) :
+    colimit.ι (hSideContCochainSystem A H) j ≫ (hSideContCochainColimApexIso A H hHc hA).hom
+      = (contFiniteLayerCochainSystemIso (Rep.res H.subtype A)).hom.app
+            ((restrictionIndexFunctor H).obj j)
+          ≫ (finiteLayerCochainCocone (Rep.res H.subtype A)).ι.app
+              ((restrictionIndexFunctor H).obj j) := by
+  simp only [hSideContCochainColimApexIso]
+  exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ j
+
 /-- **H-side full colimit-comparison iso (Route-A glue, codomain side)**
 (`triviality:sylow` (2), `prop:colim-finite`, `profinite-cohom:colim`).
 

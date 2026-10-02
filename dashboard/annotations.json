@@ -7991,5 +7991,34 @@
    "CFT.ClassFormations.unSurjColumnResidualLayerRepIso"
   ],
   "note": "Extracted in task port-profinitecup-l28-1 from step 1 of profiniteLayerCup_evalPairing_bridge_torsion. seamcheck did not capture a minimal set; the unfold set's CFT definitions carry verdicts (cited, not re-spent): tensorCoeff api-lemma (port-profinitecohomology-l22-1), unSurjColumnResidualLayerRepIso restructured (port-classformations-l12-3); residualBridge and cruxHom were tagged here. The marker is load-bearing: without it `rw [fixedRepMap_val, tensorCoeff_hom_apply_tmul]` reports no occurrence (the `quotientToInvariants` carrier's `Module ℤ` instance is only default-defeq to the lemma's), and the two `erw` (IntertwiningMap.tensor_apply, Cup.evalPairing_hom_tmul) fail as `rw` for the same reason."
+ },
+ "CFT.ProfiniteCohomology.LayerTransportColimHomology::backward.isDefEq.respectTransparency=false::ι_hSideLayerColimHomologyIso_hom": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.hSideLayerColimHomologyIso"
+  ],
+  "note": "The API lemma of `hSideLayerColimHomologyIso` (verdict api-lemma, dashboard/definitions/, task port-profinitecohomology-l28-1): the one place that unfolds the tactic-built `coconePointUniqueUpToIso` (precompose + cofinal whisker of the homology colimit cocone) to read off its layer component via `IsColimit.comp_coconePointUniqueUpToIso_hom`; consumers (`isoOfNatIso_hSysHomologyIso_inv_eq`) rewrite with it instead of unfolding. The iso is not a transparent wrapper (its body binds three `have`-built `IsColimit` witnesses), so tagging it would expose the construction instead of an API."
+ },
+ "CFT.ProfiniteCohomology.LayerTransportColimHomology::backward.isDefEq.respectTransparency=false::ι_uSideLayerColimHomologyIso_hom": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.uSideLayerColimHomologyIso"
+  ],
+  "note": "The API lemma of `uSideLayerColimHomologyIso` (verdict api-lemma, task port-profinitecohomology-l28-1): unfolds the tactic-built `coconePointUniqueUpToIso` once to read off its layer component; consumers (`isoOfNatIso_uSysHomologyIso_comp_preservesColimitIso_inv`) rewrite with it instead of unfolding."
+ },
+ "CFT.ProfiniteCohomology.LayerTransportHSideOrdinaryColim::backward.isDefEq.respectTransparency=false::ι_hSideContCochainColimApexIso_hom": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.hSideContCochainColimApexIso"
+  ],
+  "note": "The API lemma of `hSideContCochainColimApexIso` (verdict api-lemma, task port-profinitecohomology-l28-1): unfolds the tactic-built `coconePointUniqueUpToIso` (precompose + cofinal whisker of the chain-level cocone) once to read off its layer component; consumers (`isoOfNatIso_hSysHomologyIso_inv_eq`) rewrite with it instead of unfolding."
+ },
+ "CFT.ProfiniteCohomology.TateDeltaDeflationZeroOne::backward.isDefEq.respectTransparency.types=false::tateδ_comp_deflationTateZero_inflation": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "mathlib": "Rep.quotientToInvariantsFunctor (no reducible `_obj` lemma: `(quotientToInvariantsFunctor k P).obj X` ≡ `X.quotientToInvariants P` only by unfolding it)",
+  "note": "seamcheck (task port-profinitecohomology-l28-1) finds the load-bearing set Mathlib-only: `TateCohomology.δ hT'` is typed on `(T.map (Rep.quotientToInvariantsFunctor k P)).Xᵢ` while `tateInflationTateOne`/`deflationTateZero` live on `Rep.quotientToInvariants T.Xᵢ P`. Same seam as `TateDeltaDeflationNegOne::tateδ_comp_deflationTateZero_eq`. Tried without the flag: `rw [reassoc_of% hseam']` -> `Did not find an occurrence of the pattern (tateH0ToTateZero … ≫ TateCohomology.δ hT' 0) ≫ ?h`; `hseam' =≫ _` then `rw [Category.assoc]` -> `Did not find (?f ≫ ?g) ≫ ?h` (the composite is not type-correct at instance transparency)."
  }
 }

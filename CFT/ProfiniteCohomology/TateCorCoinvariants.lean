@@ -128,6 +128,12 @@ noncomputable def corLayerCoinvCoeffLinearEquiv (hNK : N ≤ K) :
   right_inv y := by refine Coinvariants.induction_on y fun x => ?_; rfl
 
 omit [Finite Q] in
+/-- The forward map of `corLayerCoinvCoeffLinearEquiv` is `corLayerCoinvForward` (the
+structure's intended unfolding point; consumers rewrite with it instead of unfolding). -/
+lemma corLayerCoinvCoeffLinearEquiv_apply (hNK : N ≤ K) (x : (corLayerCoinvCoeff B N K).V) :
+    corLayerCoinvCoeffLinearEquiv hNK x = corLayerCoinvForward hNK x := rfl
+
+omit [Finite Q] in
 @[simp]
 lemma corLayerCoinvForward_mk (hNK : N ≤ K) (v : B.V) :
     corLayerCoinvForward hNK
@@ -203,6 +209,12 @@ noncomputable def corLayerCoinvCoeffIso (hNK : N ≤ K) :
             (Coinvariants.mk ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) v))
     rw [corLayerCoinvCoeff_ρ_corLayerEquiv_mk, corLayerCoinvForward_mk, corLayerCoinvForward_mk,
       res_quotientToCoinvariants_ρ_corLayerEquiv_mk]
+
+omit [Finite Q] in
+/-- The underlying map of `corLayerCoinvCoeffIso` is `corLayerCoinvForward` (the API through
+which consumers read the iso off, instead of unfolding `Rep.mkIso`). -/
+lemma corLayerCoinvCoeffIso_hom_hom_apply (hNK : N ≤ K) (x : (corLayerCoinvCoeff B N K).V) :
+    (corLayerCoinvCoeffIso hNK).hom.hom x = corLayerCoinvForward hNK x := rfl
 
 end Coeff
 

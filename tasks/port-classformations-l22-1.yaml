@@ -77,3 +77,4 @@ notes: |
     first: here 3 of 4 were dead, and the live one scoped to a single `rw` inside the proof.
   - Watch for `omit [X] in` cascades from `unusedSectionVars` (TechDebt §12): when every theorem omits the same binder, drop it from the
     `variable` line; when the last theorems need it (here via `exists_normImage_coeff_factor`), keep the `variable` and omit per theorem.
+  harvested: port-slab-10-finalize

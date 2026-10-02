@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerCoinvShapiroCompatIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in HomologyCoindIsoCoinf.lean (body is `mapIso (corLayerCoinvCoeffIso hNK).symm ≪≫ corLayerCoinvCompatIso B N K`)",
+   "outcome": "dropped out of corLayerCoinvShapiro_coeffNorm_recon's needs_ours; full lake build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_tcor.json CFT.ProfiniteCohomology.TateCorestrictionLimit; lake build: Build completed successfully"
+  }
+ ],
+ "reason": "transparent wrapper: an iso composite of two known isos",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

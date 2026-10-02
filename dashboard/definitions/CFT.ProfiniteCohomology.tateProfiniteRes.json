@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteRes",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "the branch lemmas `tateProfiniteRes_of_nonpos`/`_of_pos` rewrite with the equation lemma (`rw [tateProfiniteRes]`) and then reduce the `dite` by `simp only [hi, ↓reduceDIte]`, instead of `simp only [tateProfiniteRes, dif_pos hi]`",
+   "outcome": "both branch lemmas are no longer seams (and the deprecated `dif_pos`/`dif_neg` are gone)",
+   "evidence": "seamcheck .lake/seams.json (before: needs_ours = [tateProfiniteRes] for both) vs .lake/seams2.json (after: no failure)"
+  }
+ ],
+ "reason": "a `dite` on `i ≤ 0`, not a wrapper; the two branch lemmas are its interface",
+ "task": "port-profinitecohomology-l23-1",
+ "date": "2026-10-03"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.alphaNeg",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "existing rfl lemma `alphaNeg_hom_apply` (CFT/ProfiniteCohomology/Deflation.lean); `xOfZ_deflZ_eq_deflFiberSum_xOfZ`'s `simp only [deflZ, …]; rfl` replaced by `rw [deflZ, LinearMap.comp_apply, LinearMap.comp_apply, Representation.IntertwiningMap.coe_toLinearMap, alphaNeg_hom_apply]`",
+   "outcome": "WORKS: no theorem of DeflationFiberSum lists `alphaNeg`.",
+   "evidence": ".lake/seams.json (task port-profinitecup-l25-1)"
+  }
+ ],
+ "reason": "`Rep.homEquiv.symm` of an intertwining map; consumers use `alphaNeg_hom_apply`.",
+ "task": "port-profinitecup-l25-1",
+ "date": "2026-10-02"
+}

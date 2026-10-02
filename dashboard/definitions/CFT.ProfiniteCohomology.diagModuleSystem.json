@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.diagModuleSystem",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the functor (obj = `ModuleCat.of` of a tensor of invariants, map = `ModuleCat.ofHom (tensorFixedInclLin ..)`)",
+   "outcome": "tCoconeVal_incl and tCoconeDesc_tensorCoeffLin no longer need it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_cup.json CFT.ProfiniteCohomology.CupColimit: needs_ours [] on both"
+  }
+ ],
+ "reason": "functor literal whose obj/map fields are known constructions (like `ShortComplex.mk` of known maps); the cocone proofs need its obj/map projections to reduce",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

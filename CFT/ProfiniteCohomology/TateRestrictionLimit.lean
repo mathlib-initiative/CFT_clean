@@ -104,6 +104,19 @@ noncomputable def tateLayerRelabelIso {U : Subgroup G} [U.Normal] :
     ext x
     rfl
 
+section RelabelApply
+
+variable (K U : Subgroup G) [U.Normal]
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- `tateLayerRelabelIso` is the identity on underlying vectors: the intended unfolding point
+of the relabelling iso, so that its consumers rewrite instead of unfolding it. -/
+theorem tateLayerRelabelIso_hom_hom_apply (v : (Rep.quotientToInvariants A U).V) :
+    (tateLayerRelabelIso A K (U := U)).hom.hom v = v :=
+  rfl
+
+end RelabelApply
+
 /-- **Per-layer Tate restriction** `Ĥⁱ(G/U, A^U) ⟶ Ĥⁱ(H/(H∩U), A^{H∩U})` for open
 normal `U ⊴ G` and `i ≤ 0` (Deliverable 1 of `profinite-cohom-18-2`), the
 Tate-cohomology analogue of `layerRes`.

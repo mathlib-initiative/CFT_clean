@@ -1,0 +1,14 @@
+{
+ "definition": "_private.CFT.Duality.HomRepProfiniteTopologyLC.0.CFT.Duality.eLC",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the private def in CFT/Duality/HomRepProfiniteTopologyLC.lean",
+   "outcome": "works: transparent wrapper (body is `tateProfiniteAddEquivLC (homRep A C) hlc i hi`, retyped onto the definitionally equal domain `Additive (homRepProfiniteGrp A C hlc i hi)`); eSrc_eq_eLC's proof now `change`s eLC to tateProfiniteAddEquivLC at implicit level",
+   "evidence": "seamcheck before: needs_ours [CFT.Duality.finiteLayerHomologyEquiv, _private…eLC] for CFT.Duality.eSrc_eq_eLC; after the two tags no CFT name in any needs (python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Duality.HomRepProfiniteTopologyLC)"
+  }
+ ],
+ "reason": "transparent wrapper: a retyping of `tateProfiniteAddEquivLC` (no new data)",
+ "task": "port-duality-l26-1",
+ "date": "2026-10-02"
+}

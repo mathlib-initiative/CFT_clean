@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l26-2
 title: "Port 1 ClassFormations module(s), import level 26, slab 11: TransitionNormColumnLimitSystem"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l25-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,22 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 26).
+  2026-10-02 (port-classformations-l26-2): TransitionNormColumnLimitSystem ported, green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (existing map row, §C4).
+  - Tagged `@[implicit_reducible]` in TransitionNormColumn.lean (all transparent relabels; verdict files under
+    dashboard/definitions/): `transitionLayerRep` (`Rep.of (resQuotRep A V U)`), `transitionNormImage`
+    (`LinearMap.range …`), `repNormKer` (`LinearMap.ker (norm M.ρ)`). Hidden ours 2 -> 0.
+  - The `transitionLayerRep` tag made port-source's `set_option backward.isDefEq.respectTransparency.types false in`
+    on `transitionColumnNegOneNormKerMap` unnecessary (dropped). The one on `transitionColumnNegOneSystem` is kept:
+    `Submodule.mapQ_apply` does not match because `transitionColumnNegOneNormKerMap` is typed on the `repNormKer`
+    subtype while the quotient lives on `repNormKerRep`'s carrier (Mathlib's `Rep.subrepresentation`); `rw` fails
+    with "did not find an occurrence" without it. It sits on a def, so seamcheck does not count it.
+  - Linter fixes: `haveI` -> `have` (prop goals), unused simp arg `MonoidHom.id_apply`, two long lines.
+  Lessons:
+  - next time, when a port-source `respectTransparency.types false in` guards a `rw` with a lemma about a
+    `Rep.of …` wrapper's carrier, tag the wrapper `@[implicit_reducible]` first: it removed the option outright here.
+  - next time, watch for linear maps typed on a `Submodule` subtype reused under `Submodule.mapQ` on a
+    `Rep.subrepresentation` carrier: `mapQ_apply` then needs the `.types` knob; the fix is at the definition's
+    type (state it on `repNormKerRep`), which a port cannot change.
+
+  harvested: port-slab-10-finalize

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerCoinvCoeffIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `corLayerCoinvCoeffIso_hom_hom_apply : (corLayerCoinvCoeffIso hNK).hom.hom x = corLayerCoinvForward hNK x` beside the definition (TateCorCoinvariants.lean); `coindCoinvIso_hom_apply` (CoeffNormCoindBridge) now ends `rw [Rep.indToCoindAux_self, corLayerCoinvCoeffIso_hom_hom_apply]; exact corLayerCoinvForward_mk hNK (w.1 g)` instead of letting the closing `exact` unfold `Rep.mkIso`/`corLayerCoinvCoeffLinearEquiv`",
+   "outcome": "green; the readoff step rewrites through the API lemma",
+   "evidence": "lake build CFT.ProfiniteCohomology.CoeffNormCoindBridge: Build completed successfully; seamcheck .lake/seams-r2-after.json"
+  }
+ ],
+ "reason": "`Rep.mkIso` of `Representation.Equiv.mk (corLayerCoinvCoeffLinearEquiv hNK)` with an equivariance proof: a construction, not a wrapper. Consumers read it off through `corLayerCoinvCoeffIso_hom_hom_apply` and `corLayerCoinvForward_mk`.",
+ "task": "port-profinitecohomology-l21-1",
+ "date": "2026-10-02"
+}

@@ -179,6 +179,16 @@ noncomputable def layerBridgeCoeffIncl :
         LinearMap.coe_restrict_apply]
       rfl⟩
 
+/-- Carrier lemma for `layerBridgeCoeffIncl`: on underlying `A`-vectors it is the double
+`Subtype` coercion `x ↦ ↑↑x`.  Consumers should rewrite with this instead of unfolding
+`layerBridgeCoeffIncl` / `layerBridgeCoeffLin`. -/
+-- blueprint.tex profinite-cohom:functor-limit (b)/(c) — coefficient inclusion on carriers
+@[simp]
+theorem layerBridgeCoeffIncl_hom_apply_coe (x : (doublyLayeredCoeffRelabel A H hVU).V) :
+    (((layerBridgeCoeffIncl A H hVU).hom.toLinearMap x : (singleLayerCoeff A H).V) : A.V)
+      = ((x.1 : (Rep.quotientToInvariants A V).V) : A.V) :=
+  rfl
+
 /-- **The layer bridge Tate morphism** `Tate(doubly-layered) ⟶ Tate(single-layer)`
 for `V ≤ U`.
 
@@ -193,6 +203,8 @@ This is **not** an isomorphism (the coefficient step is a strict inclusion in
 general); it is exactly the well-typed morphism the transports
 `profinite-cohom-18-2-4-1-2-1` / `-2` compose on the tail of both sides. -/
 -- blueprint.tex profinite-cohom:functor-limit (b)/(c) — layer bridge Tate morphism
+-- `@[implicit_reducible]`: a transparent two-factor composite (relabel iso `.hom` ≫ functor map).
+@[implicit_reducible]
 noncomputable def layerBridgeTateHom (i : ℤ)
     [Finite (↥(corLayerSubgroup H V) ⧸
       ((quotOfQuot V U).subgroupOf (corLayerSubgroup H V)))]

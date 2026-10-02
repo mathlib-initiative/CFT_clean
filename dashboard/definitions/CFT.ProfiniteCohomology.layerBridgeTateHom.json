@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerBridgeTateHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (LayerBridgeTate.lean): its body is the two-factor composite `(tateCohomologyIsoOfCompatiblePair (layerBridgeEquiv …).symm (Iso.refl _) i).hom ≫ (tateCohomologyFunctor i).map (layerBridgeCoeffIncl A H hVU)` — a relabel-iso `.hom` followed by a functor map, no new data",
+   "outcome": "all dependents rebuild green (TateDeflationRestrictionCompat, HomologyDeflationTransitionBridge{,InfTrans,CorLayer})",
+   "evidence": "lake build CFT.ProfiniteCohomology.TateDeflationRestrictionCompat CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeInfTrans CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayer CFT.ProfiniteCohomology.HomologyDeflationTransitionBridge: Build completed successfully; seamcheck .lake/seams-r2-after.json"
+  }
+ ],
+ "reason": "Transparent wrapper (composite of an iso `.hom` and a functor map), same shape as the functor-composite wrappers tagged elsewhere; tagging lets the consumers' `unfold`/default-transparency steps see through it at `.implicit`.",
+ "task": "port-profinitecohomology-l21-1",
+ "date": "2026-10-02"
+}

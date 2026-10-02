@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-slab-09-followup-1
 title: 'Move tateLayerRelabelIso_hom_hom_apply into TateRestrictionLimit and clear the two declared seams of ProfiniteCohomology.TateDeflationRestrictionFinite'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: Slab-9 finalize follow-up (non-blocking). Two declared `construction` seams in CFT/ProfiniteCohomology/TateDeflationRestrictionFinite.lean
@@ -42,3 +42,21 @@ description: |
 notes: |
   Filed 2026-10-01 by port-slab-09-finalize; not a dependency of the slab finalize (the rows cite a complete verdict, rule 3 holds).
   Expected cost: small (one lemma move, two proofs, ~450 dependents of TateRestrictionLimit rebuild).
+  Done 2026-10-02 (session 1). `tateLayerRelabelIso_hom_hom_apply` moved verbatim (same normalised signature, in a
+  `section RelabelApply` with `variable (K U : Subgroup G) [U.Normal]` and an `omit` of the four topology instances) to
+  directly after `tateLayerRelabelIso` in TateRestrictionLimit; deleted from HomologyMackeyInvariantsSideBaseAssembly
+  (its use at the H0 assembly still rewrites). In TateDeflationRestrictionFinite: `coeffMapNormKer_relabel_res_coeffNormNormKer_coe`
+  drops its local `hrel := fun _ => rfl` and rewrites through the lemma; `deflation_comp_tateRes_layer_zero` replaces the
+  terminal `congr 1` by `congrArg (fun f => ModuleCat.ofHom f ≫ _) (LinearMap.ext …)`, `Subtype.ext`, a `rw` chain through
+  `LinearMap.comp_apply` (x3), `coeffInvariantsMap_coe`, `compatibleInvariantsMap_coe`, `tateLayerRelabelIso_hom_hom_apply`,
+  then `rfl` (remaining unfoldings Mathlib-only: Submodule.inclusion/subtype, LinearMap.codRestrict). Both markers and both
+  annotations deleted; `tried` entry added to the tateLayerRelabelIso verdict (stays `difficult` for DeflationHomologyRelabel).
+  Lessons:
+  - Next time you move an API lemma between modules, keep its declaration text byte-identical (reproduce the source module's
+    binders with a local `section`/`variable` block rather than inlining `{U} [U.Normal]` or renaming `K`→`H`): the rule-5
+    sigdiff only excuses a removal whose normalised signature reappears verbatim elsewhere (`verbatim_home` in
+    scripts/port_gate_check.py); a re-bindered copy fails as "signature removed".
+  - Next time `congr 1` turns out to close a goal outright (it does when the sides are defeq — TechDebt.md Part II §8),
+    replace it by an explicit `congrArg (fun f => … f …) (LinearMap.ext fun x => ?_)` so the remaining equation is visible
+    and can be closed by `rw` through `_coe` API lemmas.
+  harvested: port-slab-10-finalize

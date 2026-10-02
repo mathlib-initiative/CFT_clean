@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerBridgeCoeffIso",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "API lemma `corLayerBridgeCoeffIso_hom : (corLayerBridgeCoeffIso A H hVU hVH).hom = layerBridgeCoeffIncl A H hVU := rfl` (TateCorLayerBridgeCollapse.lean), added to the opening `simp only [tateComplexIsoOfCompatiblePair, …]` of the only consumer `tateCorLayerBridge_relabel_chain`",
+   "outcome": "compiles and the simp uses the lemma (no unused-argument warning), but seamcheck still lists the definition: `simp only` applies an rfl lemma by defeq, so the unfolding stays in the proof term, and the closing `congr 1` of each degreewise half needs the iso's components on vectors",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse …: tateCorLayerBridge_relabel_chain captured=true, needs_ours = [compatiblePairSubCoeffIso, layerBridgeCoeffIncl, layerBridgeCoeffLin, corLayerCoeffIso, corLayerBridgeCoeffIso]"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "not landed: it is an `Iso` structure literal whose `inv` is `Rep.ofHom` of a hand-built linear map (`corLayerBridgeCoeffLinInv`) with an equivariance proof and two proof fields, not a transparent wrapper; and the consumer would stay a seam anyway through compatiblePairSubCoeffIso (difficult, port-profinitecohomology-l21-1), whose what-if tag left the restriction-side twin FAIL",
+   "evidence": "dashboard/definitions/CFT.Foundations.compatiblePairSubCoeffIso.json, third `tried` entry (what-if `--assume` run on the twin `tateLayerRes_transport_lhs_coeffRelabel_chain`)"
+  }
+ ],
+ "reason": "The seam is the identity-on-vectors closure of a coefficient composite inside a seven-factor Tate chain composite (`congr 1` after `ConnectData.map_f`): the same intrinsic shape as compatiblePairSubCoeffIso / tateLayerRelabelIso on the restriction side. Removing it needs a coefficient-level lemma for the whole composite (`corLayerBridgeCoeffIso.hom ≫ … = …` as `Rep` morphisms) proved on vectors and rewritten in before the degreewise split — a restructure of the chain proof that the restriction-side twin has not achieved either.",
+ "task": "port-profinitecohomology-l23-1",
+ "date": "2026-10-03"
+}

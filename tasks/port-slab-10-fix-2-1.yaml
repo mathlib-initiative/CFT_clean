@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-10-fix-2-1
 title: 'Probable hidden `ours` seam in `Cup.TateConnectingCochain`: private `iCycles_cyclesCup''` unfolds `cyclesCup`/`cochainCupMap`/`cochainCupBilin`
   by `simp only … ; rfl`'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Cup/TateConnectingCochain.lean (~line 534) holds a third private copy of the `iCycles` value lemma of `cyclesCup`, proved by
@@ -27,3 +27,17 @@ description: |
 notes: |
   Filed 2026-10-02 by port-slab-10-fix-2 (out of that task's scope: "do not widen"). Not probed before the fix; the seam is inferred
   from the identical proof text in the two probed copies.
+
+  2026-10-02 (port-slab-10-fix-2-1): reproved the private `iCycles_cyclesCup'` in `CFT/Cup/TateConnectingCochain.lean` through
+  `cyclesCup_i` + `cochainCupMap_tmul` (the HomComplexConnecting idiom); statement byte-identical, lemma kept. Stored-term probe
+  (`.lake/probe7d.py`, budget 40000000) on the private name: `upstream-only-allowed: OK`, `all-s0-allowed: OK`, `default: OK`
+  (s0 still lists `CFT.Cup.cochainCupMap` as the residual stuck constant, but every mode passes). Full build green; GATE PASS.
+  No other copies of the `simp only [cyclesCup, …]; rfl` proof remain: `grep -rn "simp only \[cyclesCup," CFT/` is empty.
+
+  Lessons:
+  - Next time a private lemma is a local copy of an API value lemma, prove it by `congr($(<def>_i …) x)` + `rw [ModuleCat.comp_apply,
+    …_tmul] at h` rather than `simp only [<def>, …]; rfl` — the latter unfolds the `CFT.*` definitions and is a hidden seam the gate's
+    row-level check can miss; grep for every copy of the old proof text when fixing one.
+  - The stored-term probe on one private declaration costs ~3 s once the module is built (`PROBE_ROOT=$PWD python3 .lake/probe7d.py
+    <Module> 40000000 "_private.<Module>.0.<Decl>"`), so probe every textual twin rather than inferring the seam.
+  harvested: port-slab-10-finalize

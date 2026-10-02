@@ -108,6 +108,29 @@ noncomputable def infTransBridgeCoeff :
         (restrictionONS_mono H hVU)
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] [CompactSpace ↥H] in
+/-- Carrier lemma for `infTransBridgeCoeff`: it is the identity on underlying `A`-vectors
+(`fixedRepCompatIso`, the relabel `Rep.mkIso` and `infTransCoeffIso` all are).  Consumers
+should rewrite with this instead of unfolding `infTransBridgeCoeff`. -/
+-- blueprint.tex profinite-cohom:functor-limit (b) — infTrans coeff iso χ on carriers
+@[simp]
+theorem infTransBridgeCoeff_hom_apply_coe
+    (x : (haveI : (restrictionONS H V : Subgroup H).Normal := (restrictionONS H V).isNormal'
+      haveI : (restrictionONS H U : Subgroup H).Normal := (restrictionONS H U).isNormal'
+      haveI : (quotOfQuot (restrictionONS H V : Subgroup H)
+          (restrictionONS H U : Subgroup H)).Normal := layerBridge_quotOfQuot_normal
+      Rep.res (infTransBridgeT H hVU).toMonoidHom
+        (Rep.quotientToInvariants
+            (Rep.res (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
+              (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H V : Subgroup H)))
+          ((quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)).comap
+            (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom))).V) :
+    (((infTransBridgeCoeff A H hVU).hom.hom.toLinearMap x :
+        (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H U : Subgroup H)).V) : A.V)
+      = ((x.1 : (Rep.quotientToInvariants (Rep.res H.subtype A)
+          (restrictionONS H V : Subgroup H)).V) : A.V) :=
+  rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] [CompactSpace ↥H] in
 theorem infTransBridgeT_mk
     (hh : ↥H) :
     haveI : (restrictionONS H V : Subgroup H).Normal := (restrictionONS H V).isNormal'

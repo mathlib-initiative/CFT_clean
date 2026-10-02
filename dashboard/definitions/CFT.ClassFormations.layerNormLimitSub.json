@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormLimitSub",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (UniversalNormLimits.lean), same treatment as `negOneLimitSub`",
+   "outcome": "worked: drops out of every load-bearing set in TransitionNormColumnDeltaMap, and frees port-source's `set_option backward.isDefEq.respectTransparency.types false in` on `transitionDelta_exists` (the `rw [layerNormLimitMap_coe] at hcU` carrier mismatch); full build green",
+   "evidence": "build of CFT.ClassFormations.TransitionNormColumnDeltaMap without the flag fails before the tag (`Tactic rewrite failed: Did not find an occurrence of the pattern ↑((layerNormLimitMap ?A ?B ?f) ?x) ?U`) and succeeds after; seamcheck CFT.ClassFormations.TransitionNormColumnDeltaMap: hidden ours 3 -> 0 (.lake/seams2.json -> .lake/seams3.json)"
+  }
+ ],
+ "reason": "Submodule refinement whose carrier is literally `layerNormLimit A` (structure literal with Prop fields over an existing AddSubgroup); the linear maps `layerNormLimitMapLinear`/`layerNormLimitToUniversalLinear` feed `x : layerNormLimitSub A` to maps on `layerNormLimit A`, which is only well-typed at `.implicit` when the carrier is visible (precedent: CFT.ClassFormations.negOneLimitSub verdict).",
+ "task": "port-classformations-l25-1",
+ "date": "2026-10-02"
+}

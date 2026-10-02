@@ -127,3 +127,4 @@ notes: |
     closed seam-free in a NEW proof by `rw [thatIso]` (equation lemma) before `ext x; exact …`: seamcheck then
     reports only Mathlib constants (`Rep.mkIso`, `LinearEquiv.refl`), hidden ours 0. (A private lemma mentioning
     `groupHomology` of a section-variable `A` may time out in `whnf` on the universe: pin `(A : Rep.{u} k G)`.)
+  harvested: port-slab-10-finalize

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.subposetLE",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (TateCorestrictionLimitReindex.lean)",
+   "outcome": "the consumer is no longer a seam",
+   "evidence": "seamcheck .lake/seams.json (before: needs_ours = [subposetLE]) vs .lake/seams2.json (after: no failure)"
+  }
+ ],
+ "reason": "an `ObjectProperty` literal `fun U => (U : Subgroup G) ≤ H` — a transparent wrapper; consumers (`subposetι_initial`) need `(subposetLE H) V` to read as `V ≤ H`",
+ "task": "port-profinitecohomology-l23-1",
+ "date": "2026-10-03"
+}

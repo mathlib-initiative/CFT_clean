@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerNormLimitMapLinear",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint consumers (`transitionDelta_augLift_exists`, `transitionDelta_snakeLift_exists`) through the existing rfl lemmas `layerNormLimitMapLinear_coe` + `layerNormLimitMap_coe` by `rw` instead of `change`",
+   "outcome": "worked: no theorem names it any more",
+   "evidence": "seamcheck CFT.ClassFormations.TransitionNormColumnDeltaMap: hidden ours 3 -> 0 (.lake/seams2.json -> .lake/seams3.json)"
+  }
+ ],
+ "reason": "`LinearMap` structure literal over `layerNormLimitMap`; `layerNormLimitMapLinear_coe` is its intended unfolding point.",
+ "task": "port-classformations-l25-1",
+ "date": "2026-10-02"
+}

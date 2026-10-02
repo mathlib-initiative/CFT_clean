@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coindCoinvIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers use the existing API: `coindCoinvIso_hom` (HomologyCoindIsoCoinf, the four-factor normal form, rewritten by `rw` in `coindCoinvIso_hom_apply`'s `hcomp`) and the element readoff `coindCoinvIso_hom_apply` (CoeffNormCoindBridge), which `coeffNorm_coindCoinvIso_coindFixedIso_compat` rewrites with",
+   "outcome": "no consumer unfolds the definition by delta; the residual default-transparency step in `hcomp` (`rw [coindCoinvIso_hom]; rfl`) folds the Mathlib `quotientToCoinvariantsFunctor.obj` vs `.quotientToCoinvariants` seam, not `coindCoinvIso`",
+   "evidence": "CoeffNormCoindBridge.lean `coindCoinvIso_hom_apply` / `coeffNorm_coindCoinvIso_coindFixedIso_compat`; seamcheck rows are DEFAULT-FAIL (the harness's own default-transparency re-check hits its 400000-heartbeat limit), .lake/seams-r2-after.json"
+  }
+ ],
+ "reason": "A tactic-built four-iso composite (Ind-route through `quotientToCoinvariantsIndCorLayerIso`, `Rep.indCoindIso`, `corLayerCoinvCoeffIso`): a construction, not a wrapper; its normal-form lemma `coindCoinvIso_hom` and readoff `coindCoinvIso_hom_apply` are the API.",
+ "task": "port-profinitecohomology-l21-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tCoconeVal",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body is the cocone leg applied to a pure tensor)",
+   "outcome": "tCoconeDesc_tensorCoeffLin no longer needs it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_cup.json CFT.ProfiniteCohomology.CupColimit: needs_ours []"
+  }
+ ],
+ "reason": "transparent wrapper: `(s.ι.app (op U)).hom (⟨a, ha⟩ ⊗ₜ ⟨b, hb⟩)`",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

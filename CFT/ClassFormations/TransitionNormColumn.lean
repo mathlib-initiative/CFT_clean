@@ -110,6 +110,7 @@ submodule of the layer `A^U = Rep.quotientToInvariants A U`.  This is the degree
 norm image `N_Γ(A^V)` for the deck group `Γ = U/V` acting on `A^V`; its cokernel
 inside `A^U = (A^V)^Γ` is the degree-0 Tate group `Ĥ⁰(Γ, A^V)`. -/
 -- blueprint.tex cf:universal-norms (`N_{U/V}A^V` as the deg-0 norm image over `Γ = U/V`)
+@[implicit_reducible]
 noncomputable def transitionNormImage (A : Rep k G) {V U : OpenNormalSubgroup G}
     (h : V ≤ U) : Submodule k (Rep.quotientToInvariants A U.toSubgroup) :=
   LinearMap.range (layerNormTransition (A := A) h)
@@ -321,6 +322,7 @@ noncomputable local instance instFintypeTransitionNormColumn : Fintype H :=
 submodule of the carrier `M`.  For `M = Rep.of (resQuotRep A V U)` this is the
 kernel of the partial norm `N_{U/V} = Representation.norm (resQuotRep A V U)`. -/
 -- blueprint.tex foundations:tate-def (`ₙM = {}_{N_H}M`, deg `-1` numerator)
+@[implicit_reducible]
 noncomputable def repNormKer (M : Rep k H) : Submodule k M :=
   LinearMap.ker (Representation.norm M.ρ)
 
@@ -448,6 +450,7 @@ end FiniteTateNegOne
 the partial norm `N_{U/V} = layerNormTransition h`, so the finite-group Tate
 machinery of `repTateNegOneColumn` applies to it at the deck group `Γ`. -/
 -- blueprint.tex cf:universal-norms (residual `Γ = U/V`-action on the layer `A^V`)
+@[implicit_reducible]
 noncomputable def transitionLayerRep (A : Rep k G) (V U : OpenNormalSubgroup G) :
     Rep k (U.toSubgroup ⧸ V.toSubgroup.subgroupOf U.toSubgroup) :=
   Rep.of (resQuotRep A V U)

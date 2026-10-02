@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.normKerTowerObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] normKerTowerObj` right after the `def` (signature text untouched for sigdiff), rebuild, re-run seamcheck.",
+   "outcome": "seam removed in `normKerTowerFunctor_obj_nonempty` (together with the new rfl-API lemma `normKerTowerFunctor_obj` for the functor's objects)",
+   "evidence": "seamcheck CFT.ClassFormations.NormSystemMittagLeffler: without the tag 1 hidden `ours` failure (`normKerTowerFunctor_obj_nonempty`, needs [CFT.ClassFormations.normKerTowerObj]); with it 0 failures over 5 theorems; `lake build CFT.ClassFormations.NormSystemMittagLeffler` green."
+  }
+ ],
+ "reason": "Transparent wrapper: `letI := negOneKerTopology hlc U; TopCat.of (normKer A U)` — the norm kernel bundled with its subspace topology; consumers need its carrier to be `normKer A U`.",
+ "task": "port-classformations-l24-1",
+ "date": "2026-10-01"
+}

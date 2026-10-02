@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.repNormKer",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/ClassFormations/TransitionNormColumn.lean (`LinearMap.ker (Representation.norm M.ρ)`: a kernel relabel)",
+   "outcome": "seamcheck: `mem_repNormKer_transitionLayerRep` (TransitionNormColumnLimitSystem) passes at .implicit after the tag; full build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . CFT.ClassFormations.TransitionNormColumnLimitSystem CFT.ClassFormations.TransitionNormColumn CFT.ClassFormations.TransitionNormColumnDelta -> hidden_needs_ours 2 -> 0 (LimitSystem), 0 and 0"
+  }
+ ],
+ "reason": "Transparent wrapper.",
+ "task": "port-classformations-l26-2",
+ "date": "2026-10-02"
+}

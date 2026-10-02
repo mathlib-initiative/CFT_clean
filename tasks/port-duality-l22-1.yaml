@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l22-1
 title: "Port 1 Duality module(s), import level 22, slab 10: PresentationHomologyIso"
-status: open
+status: complete
 priority: default
 depends_on: [port-duality-l01-1, port-duality-l07-1, port-duality-l08-1, port-duality-l21-1, port-profinitecohomology-l02-3]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 22).
+  2026-10-02 (port-duality-l22-1 worker): `CFT/Duality/PresentationHomologyIso.lean` ported, green, gate-clean.
+  - Retired names repointed: `fixedRep` -> `Rep.quotientToInvariants` (same term, map row), `Foundations.infTransEquiv`
+    -> `QuotientGroup.quotientQuotientEquivQuotient` (qualified map row, same argument order). No map entries added.
+  - With `fixedRep` gone, `[TotallyDisconnectedSpace G] [Module.Finite ℤ ↑A]` became unused section variables in
+    six theorems (they used to enter through `fixedRep`'s signature): `omit … in` added; sigdiff vs port-source passes.
+  - Seams: no `ours` seam (seamcheck `needs_ours` empty on all 8 failures). 5 declared upstream seams annotated
+    (`CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::{tateNegIsoHomology_eq_homologyIsoSc'_trans,
+    deflNegSc_homologyMap_eq, deflNegSc_homologyMap_groupHomology_eq, deflNegSc_homologyMap_eq_deflationTateNeg,
+    deflNegSc_homologyMap_eq_deflationTateNeg'}`), needs = Mathlib `tateCohomologyFunctor`/`tateComplexFunctor`/
+    `HomologicalComplex.homologyFunctor`/`groupHomology`/`ConnectData`. The markers on
+    `deflNegSc_homologyMap_eq_deflCochain_transport` and `…_compatiblePair` were not load-bearing and were removed
+    (now hidden upstream, allowed). No definitions tagged; no verdict files needed.
+  - Long proof: `deflNegSc_homologyMap_eq` was 56 lines of restated `isoSc'` terms; golfed to 7 lines
+    (`simp only [deflNegSc, ShortComplex.homologyMap_comp, …]`, then `simp [HomologicalComplex.homologyIsoSc']`).
+    Its marker stays load-bearing (without it the final simp leaves the `natIsoSc'` conjugation goal).
+  - Linter cleanup: long lines split, 4 no-op `push_cast` dropped, `haveI` -> `have` in tactic proofs.
+  Lessons:
+  - Next time a retired thin abbrev (`fixedRep`) is repointed, expect `unusedSectionVars` warnings on theorems whose
+    only use of a section instance was through the abbrev's signature: `omit … in` (above the docstring, below any
+    `set_option … in`) fixes it and sigdiff does not flag it. The linter reports these a few at a time across rebuilds,
+    so add the `omit` to every sibling theorem in one pass.
+  - Next time, test each ported `set_option backward.isDefEq.respectTransparency false in` for load-bearing-ness by
+    deleting them all and rebuilding once (the module rebuilds in ~5 s here): 2 of 7 were dead.
+  - Next time a proof restates a long `homologyMap (isoSc' …).hom = (homologyIsoSc' …).hom` via `show … from rfl`,
+    unfold the CFT def with `simp only [<def>, ShortComplex.homologyMap_comp]` and close with
+    `simp [HomologicalComplex.homologyIsoSc']` (Mathlib's def is `homologyMapIso (isoSc' …)`), 56 -> 7 lines here.
+  harvested: port-slab-10-finalize

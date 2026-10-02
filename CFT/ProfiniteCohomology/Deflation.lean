@@ -1001,6 +1001,7 @@ set_option backward.isDefEq.respectTransparency false in
 Its differential is `d²=0` because `∂_{-(n+2)} ≫ ∂_{-(n+3)} = 0`
 (`negDiff_comp_negDiff`). -/
 -- blueprint.tex profinite-cohom:deflation-chain (the complex τ_{≤-2} Hom_G(X•^{(G)},A))
+@[implicit_reducible]
 noncomputable def truncHomComplex : ChainComplex (ModuleCat.{u} k) ℕ :=
   ChainComplex.of (truncHomTerm A) (truncHomD A) fun n => by
     ext w

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.restrictionLimitFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (TateCorestrictionLimitReindex.lean)",
+   "outcome": "the consumer is no longer a seam",
+   "evidence": "seamcheck .lake/seams.json (before: needs_ours = [restrictionLimitFunctor]) vs .lake/seams2.json (after: no failure)"
+  }
+ ],
+ "reason": "`(restrictionONS_mono H).functor` — a transparent wrapper (the `Monotone.functor` of a monotone map); consumers (`restrictionLimitFunctor_initial`) need `(restrictionLimitFunctor H).obj U` to read as `restrictionONS H U`",
+ "task": "port-profinitecohomology-l23-1",
+ "date": "2026-10-03"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerBridgeEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing rfl API lemma `layerBridgeEquiv_symm_mk` by `rw` (not inside a `simp only` set) in `corLayer_compat_layerBridge_fold`, and normalise the third-iso identity `infTransEquiv_comp_mk'_mk'` to the goal's coercion spelling (`simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply, Subgroup.coe_subtype, MulEquiv.coe_toMonoidHom] at key`) so the closing `exact` is syntactic",
+   "outcome": "`with_implicit` on every remaining tactic passes; the theorem is no longer a seam",
+   "evidence": "scratch .lake/scratch/fold.lean (`lake env lean`, no errors); seamcheck before: needs_ours = [layerBridgeEquiv] (.lake/seams-all.json), after: .lake/seams-tdrc.json"
+  }
+ ],
+ "reason": "A construction (`QuotientGroup.congr` composed with Noether's third isomorphism), not a wrapper; its generator formula `layerBridgeEquiv_symm_mk` (LayerBridgeTate.lean) is the API consumers should use.",
+ "task": "port-profinitecohomology-l21-1",
+ "date": "2026-10-02"
+}

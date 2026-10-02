@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l20-1
 title: "Port 3 ProfiniteCohomology module(s), import level 20, slab 10: DeflationCompatiblePair, HomologyCoindIsoCoinf, HomologyDeflationTransitionBridge"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-6, port-profinitecohomology-l02-2, port-profinitecohomology-l05-2, port-profinitecohomology-l08-2, port-profinitecohomology-l09-1, port-profinitecohomology-l18-1, port-profinitecohomology-l19-1]
 summary: "Port 3 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,52 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 20).
+  2026-10-03 (worker): all three modules ported, green, warning-free.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U`, `Foundations.infTransEquiv` ->
+    `QuotientGroup.quotientQuotientEquivQuotient` (map); `groupHomology_map_hom_congr hf _ _ hφ n` ->
+    `groupHomology.map_congr hf hφ n` (proof only; `(f₂ := g) _ (ψ)` becomes `(g := …) (ψ := …)`).
+  - DeflationCompatiblePair: file-level `attribute [local instance] Fintype.ofFinite` -> named local instances
+    (`instFintype{H1,H2,G1,G2}_dcp`, `instFintypeΓ_dcpg`, `instFintypeΓ'_dcpg`). Tagged `DeflationCompatiblePairSquare`
+    `@[implicit_reducible]` (Prop wrapper of the square equation): clears `_general`, `_neg`. Declared `_zero`, `_negOne`
+    (fixedRepCompat*/normEndo/compatibleNormKerMap/coeffNormNormKer, all api-lemma verdicts already).
+  - HomologyCoindIsoCoinf: `coindCoinvIso_hom` is now `by rfl` (rfl-api bucket) under the kept, commented
+    `maxHeartbeats 400000`; `coindCoinvIso_coinflation_shapiro_compat` keeps its port-source marker, annotated upstream.
+  - HomologyDeflationTransitionBridge: tagged `homologyLayerResCast` (eqToHom wrapper). Main proof 150 -> ~90 lines:
+    extracted `corLayer_quotOfQuot_comap_eq_restrictionONS`, `quotientToInvariants_res_restrictionQuotientMap_ρ_coe`.
+    `erw` kept in the conv reassociation (rw: pattern not found).
+  2026-10-03 (worker, review round 1):
+  - Carrier API (rfl) added where the definitions live: `layerBridgeCoeffIncl_hom_apply_coe` (LayerBridgeTate),
+    `corLayerBridgeCoeff_hom_apply_coe` (...CorLayer), `infTransBridgeCoeff_hom_apply_coe` (...InfTrans),
+    `toCoinvariantsMkQ_resMap_coeffNorm_apply` (DeflationHomologyRelabel, beside `deflationHomology_as_map'`, which
+    states that composite; NOT Deflation.lean as the review suggested: changing Deflation.lean rebuilds 362 modules and
+    puts its ~45 min seamcheck (scripts/port-gate.sh comment) into every gate run). Leg (b) of
+    `deflationHomology_transition_bridge_layer` repointed to them by `rw`; both in-proof markers and the annotation
+    removed; seamcheck needs_ours = [] (was 7). The head-rewrite "second source" was not real: seamcheck's `err` is the
+    first failing application of the unminimised check, not where each `ours` constant is needed.
+    Verdicts of corLayerBridgeCoeff / layerBridgeCoeffIncl / layerBridgeCoeffLin / infTransBridgeCoeff -> api-lemma;
+    follow-up task port-profinitecohomology-l20-1-1 deleted (never landed).
+  - DeflationCompatiblePair `_negOne` 80 -> 36 lines: `hkey` extracted as `coeffNormNormKer_compatibleNormKerMap`
+    (carrier `rw`s, then the existing `normEndo_compat` transported along `φ`; seam-free), the `eqL`/`eqR` telescopings
+    share `comp_comp_eq_comp_comp_inv_comp_hom`. Marker kept: without it the theorem is hidden with needs_ours
+    [compatibleNormKerMap, fixedRepCompatIso, fixedRepCompatLinearEquiv, normEndo] at the final `mapQ` step (all
+    api-lemma verdicts already; cited). Annotation updated (coeffNormNormKer left the set).
+  - HomologyCoindIsoCoinf: `hcoind` extracted as `indMap_corLayerCoinvCoeffIso_comp_indCoindIso`; three-questions
+    comment added (necessary; remaining body is assembly); stale BLOCKER comment rewritten.
+  Lessons:
+  - Next time seamcheck reports `err: ARG <head term>` for a theorem, do not read it as the location of the `ours`
+    constants: it is the first failing application of the unminimised check. Clear the suspected source and re-run;
+    here the head rewrite needed only Mathlib constants once leg (b) used carrier lemmas.
+  - Next time a carrier `_apply_coe` lemma is "unused" by `simp only` on a `Rep` composite goal, use `rw`: simp's
+    congruence cannot enter those coercions (instance arguments depend on non-reducibly-defeq types), `rw`'s motive can.
+  - Next time an API lemma's natural home is `CFT.ProfiniteCohomology.Deflation` (6870 lines, 362 dependents), put it in
+    the nearest small module that states the same shape: editing Deflation adds ~45 min of seamcheck to every gate run.
+  - Next time a theorem-level `respectTransparency false` marker makes a heavy `refine`/unification time out, put the
+    marker on the exact seam tactic instead (`set_option backward.isDefEq.respectTransparency false in rfl`): seamcheck
+    counts an in-proof marker as declared, and the rest of the proof keeps implicit-transparency unification.
+  - Next time a carrier/API `simp` on a `Rep` composite does nothing, use the `_toLinearMap` forms
+    (`Rep.hom_comp`, `Representation.IntertwiningMap.comp_toLinearMap`, `Rep.resMap_hom_toLinearMap`): `Rep.resMap_hom_apply`
+    is stated with a `DFunLike` instance on `M.ρ.comp f` and does not fire on `(resMap f p).hom.toLinearMap x` goals.
+  - Next time `simp only [def]; rfl` needs a heartbeat bump on an `Iso` unfolding lemma, try plain `by rfl` (same cost,
+    and it lands in seamcheck's `rfl-api` bucket instead of a seam on the definition's constituents).
+  - Next time you move an `omit … in` above a theorem, place it before the docstring (after it: "unexpected token 'omit'").
+  harvested: port-slab-10-finalize

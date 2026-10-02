@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.deflFiberSumVal",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "covered by `deflFiberSumFun_apply_eq_raw` (rfl through `deflFiberSumVal`), see CFT.ProfiniteCup.deflFiberSumFun.json",
+   "outcome": "WORKS: no theorem lists `deflFiberSumVal`.",
+   "evidence": ".lake/seams.json (task port-profinitecup-l25-1)"
+  }
+ ],
+ "reason": "Subtype element `⟨deflFiberSumRaw …, deflFiberSumRaw_mem …⟩`; consumers go through the value lemmas of `deflFiberSumFun`.",
+ "task": "port-profinitecup-l25-1",
+ "date": "2026-10-02"
+}

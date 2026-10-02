@@ -72,3 +72,4 @@ notes: |
   - Watch for: Mathlib has no `(tateCohomologyFunctor n).map f = homologyMap (tateComplex.map f) n` lemma;
     every consumer of `CFT.Foundations.tateH0ToTateZero_naturality` that speaks about the functor carries an
     upstream `tateCohomologyFunctor` seam (also noted in `TateNegOneResNaturality.lean`).
+  harvested: port-slab-10-finalize

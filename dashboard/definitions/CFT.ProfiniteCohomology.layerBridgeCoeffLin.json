@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerBridgeCoeffLin",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "unfold by equation lemmas before the leg-(b) `rfl` collapses of `deflationHomology_transition_bridge_layer` (`simp only [..., layerBridgeCoeffIncl, layerBridgeCoeffLin, corLayerBridgeCoeff]` / `[..., infTransBridgeCoeff]`)",
+   "outcome": "builds, but the definitions stay in the load-bearing set (the in-proof `respectTransparency` markers were still needed)",
+   "evidence": "seamcheck .lake/seams_hdtb.json (previous round): needs_ours unchanged"
+  },
+  {
+   "fix": "carrier API lemma `layerBridgeCoeffIncl_hom_apply_coe` (rfl, in LayerBridgeTate.lean); leg (b) of `deflationHomology_transition_bridge_layer` repointed: `simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply, Rep.resMap_hom_toLinearMap, resSymmResHom_hom_toLinearMap, LinearMap.id_apply]` then `rw [<carrier lemmas>, toCoinvariantsMkQ_resMap_coeffNorm_apply]` (`rw`, not `simp`: simp reports the carrier lemmas unused on these goals), both in-proof markers removed",
+   "outcome": "seam removed; the head factor-corollary rewrite (presentation `(U : Subgroup G).subgroupOf H` vs `restrictionONS H U`), which the previous round suspected as a second source, needs only Mathlib constants — the `err` field of seamcheck names the first failing application, not the location of each `ours` constant",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --out .lake/s_small.json CFT.ProfiniteCohomology.HomologyDeflationTransitionBridge …: deflationHomology_transition_bridge_layer needs_ours = [] (was [corLayerBridgeCoeff, fixedRepCompatLinearEquiv, fixedRepCompatIso, layerBridgeCoeffIncl, layerBridgeCoeffLin, tateLayerRelabelIso, infTransBridgeCoeff]); the theorem now builds with no `respectTransparency` marker and its annotation is removed"
+  }
+ ],
+ "reason": "A structure-literal linear map `x ↦ ⟨x.1.1, membership proof⟩`, only consumed through `layerBridgeCoeffIncl`; its carrier behaviour is exposed by `layerBridgeCoeffIncl_hom_apply_coe` (which states the composite on vectors), so no separate lemma is needed — the consumer no longer unfolds it.",
+ "task": "port-profinitecohomology-l20-1",
+ "date": "2026-10-03"
+}

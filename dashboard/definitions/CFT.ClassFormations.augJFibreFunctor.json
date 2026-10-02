@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.augJFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (AugLimitJFibreSystem.lean)",
+   "outcome": "worked: section components `(s V).1` read as elements of `augSub A V` and the section coherence reads as the norm transition at `.implicit`; build green",
+   "evidence": "seamcheck CFT.ClassFormations.TransitionNormColumnDeltaMap: hidden ours 3 -> 0 (.lake/seams2.json -> .lake/seams3.json)"
+  }
+ ],
+ "reason": "`Functor.mk` of the known objects `augJFibreObj` and the known restricted norm transitions `layerNormTransition` (laws are Props) — the same shape as CFT.ClassFormations.FlexibleFamily.flexTateZeroFibreFunctor (tagged, port-classformations-l14-1).",
+ "task": "port-classformations-l25-1",
+ "date": "2026-10-02"
+}

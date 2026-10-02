@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l25-1
 title: "Port 1 Duality module(s), import level 25, slab 11: ProfiniteAssembly"
-status: open
+status: complete
 priority: default
 depends_on: [port-duality-l24-1, port-profinitecohomology-l01-1, port-profinitecohomology-l05-2]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,28 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 25).
+  2026-10-02 (port-duality-l25-1 worker): ProfiniteAssembly ported, green, GATE PASS.
+  - Retired names: `fixedRep (homRep A C) U` -> `Rep.quotientToInvariants (homRep A C) U` (map row `fixedRep`), 8 sites, all in def bodies.
+  - Tagged `@[implicit_reducible]`: homRepProfiniteGrpLayer (ProfiniteGrp.of packaging), homRepProfiniteGrpTransition (ProfiniteGrp.ofHom
+    of a known hom), homRepProfiniteGrpDiagram (functor of those), homRepProfiniteGrp (`limit` of it). Verdicts in dashboard/definitions/.
+    Before: the port-source body of homRep_addEquiv_profiniteGrp needed all four (hidden ours); after: convention-only residual.
+  - Restructure: homRep_addEquiv_profiniteGrp duplicated the section-transport of homRepProfiniteTransportGrp; it is now moved after
+    it and proved as `⟨(homRepProfiniteTransportGrp A C hlc i hi).addEquiv⟩`.
+  - Revision (review round 1): homRepProfiniteTransportGrp rebuilt on the Tate.lean LimitTransport API, exactly like
+    `tateProfiniteTransportGrp` (Tate.lean ~886): `h := NatIso.ofComponents (Multiplicative.toAdd).toIso (fun _ => rfl)`,
+    `hmul := fun _ _ _ => rfl`, `addEquiv := tateProfiniteLimitAddEquiv (homRep A C) i hi (homRepProfiniteGrpDiagram …) h hmul`,
+    `π_apply := tateProfiniteπ_tateProfiniteLimitAddEquiv …`. Naturality and hmul are both `rfl` (with the Layer/Transition tags);
+    no API lemma needed. The ~70-line sections bijection, the change/hcancel tail, the three-questions comment and the private
+    `preservesLimit_forget_profiniteGrp` (duplicate of the haveI inside limitForgetIsoOfForgetIsoModule) are deleted. Definition is ~20 lines.
+  - No seams declared, no erw, no sorry, no map entries. `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in` on the two theorems
+    (unusedSectionVars).
+  Lessons:
+  - Next time a port-source module proves a `Nonempty` equivalence and then rebuilds the same equivalence as data, derive the `Nonempty`
+    theorem from the data (`⟨d.field⟩`) and move it below: it deletes the duplicate and the theorem's seam at once.
+  - Next time the source's docstring says a construction "mirrors X", grep the repository for X and its section before hand-writing
+    it: the shared API may already be extracted in an imported module (here Tate.lean's LimitTransport section /
+    `tateProfiniteLimitAddEquiv` turned a 70-line sections bijection into a 20-line application).
+  - Next time seamcheck names a cluster of CFT packaging defs (ProfiniteGrp.of / ofHom / functor / limit), tag them all together and
+    re-run seamcheck: one build + one seamcheck (~25 s total here) settles all four verdicts.
+
+  harvested: port-slab-10-finalize

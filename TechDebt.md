@@ -2728,7 +2728,10 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     constants). `upstream-only-allowed: OK` clears the row; `FAIL` with an `ARG` mismatch and `all-s0-allowed: OK` is a seam
     (`all-s0-allowed: FAIL` too, e.g. on instance paths, cannot decide: compare the two error texts, §P9, or block the `CFT.*`
     set at `.default` with a `withCanUnfoldPred` that refuses it, `port-profinitecup-l26-1`); a
-    `(deterministic) timeout` in the upstream-only check is a budget artefact — raise the units. The irreducible compile stays the
+    `(deterministic) timeout` in the upstream-only check is a budget artefact — raise the units. seamcheck's JSON keeps only the *count* of
+    `hb-timeout` rows: name them by re-rendering the template with `continue` after the first `.implicit` check (~20 s per
+    module), re-run that strict check at 40M units — a pass closes the row (6 of 8 in slab 11) — and probe only the failures
+    (the other 2 were seams, §P11). The irreducible compile stays the
     quick way to *find* a candidate `D` (it pointed at the right lines of `Duality`), not the verdict.
     Watch for `let some x := e | alt` in a probe's `do` block: it leaves the whole block unless `alt` ends in
     `continue`; and write rows to an `IO.FS.Handle` and flush, since `run_cmd` output is buffered
@@ -6020,7 +6023,7 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   lemma → §8) and `port-slab-10-fix-2` #3 (per-row probe cost; probe the original and the replacement too → §20). All three
   inserted at those sections in PR #30 and on `port/cft`, identical text.
 
-### P11. Port slab 11 — 31 modules; clean at slab level with no Lean change, its eight `hb-timeout` rows named and judged (2026-10-02)
+### P11. Port slab 11 — 31 modules; two `ours` seams behind `hb-timeout` rows the gate counts but does not judge, fixed by the finalize (2026-10-02)
 
 - **Scope and result.** 19 chunk tasks (levels 24–26; four ended empty) and one child landed 31 of the 50 listed modules (13.1 kloc);
   the other 19 import a part aggregator and were re-levelled to 44–52. 15 were already on `main` (PR #30), 16 are new. Slab run
@@ -6031,13 +6034,18 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   row; 3 reshaped entries added by chunks; the PR's 15 other Lean files measured too (106 theorems, hidden ours 0).
 - **The rows the gate counts but does not judge.** seamcheck stores only the *count* of `hb-timeout` rows. A strict-only re-run
   (the template with `continue` after the first `.implicit` check; 18–19 s per row at the default budget) named the 8, and
-  `probe7d.py` at 40M units judged them: PROBE-SUMMARY. The 3 hidden uncaptured rows were `upstream-only: OK`. **Next time**,
-  have seamcheck write the names of `HB-TIMEOUT` rows into its JSON, and re-check them at 40M before anything else: a strict pass
-  at the higher budget needs no probe.
+  a strict-only check at 40M units judged them: 6 pass (no seam at all), **2 are seams** (`upstream-only-allowed: FAIL`,
+  `all-s0-allowed: OK`): `TateCorestrictionNaturality.tateLayerCor_naturality_atoms_zero` closed on a terminal `rfl` through four
+  `_coe`-lemma legs (fix: `conv … rw` with those lemmas) and `MixedTargetColimitIso.mixedTargetComparison_forget_eq_layerTransport`
+  `simp only`-unfolded two verdict-less isos (fix: tag the `NatIso.ofComponents` and the `Iso.refl`). Both chunks closed with the rows
+  unjudged although `-l24-1`'s lessons asked for the probe. The 3 hidden uncaptured rows were `upstream-only: OK`. **Next time**, a
+  chunk or finalize with `hb-timeout ≠ 0` names the rows (seamcheck's JSON keeps only the count — it should keep the names) and runs
+  the strict check at 40M on each: a pass closes the row, a failure goes to the two-run probe (§20).
 - **What the check found besides.** A def-level `.types` marker without annotation (`transitionColumnNegOneSystem`, §P3's blind
   spot, a third time): load-bearing on Mathlib's `Rep.subrepresentation` carrier once our wrappers were tagged; annotated `upstream`.
 - **Cost.** Slab seamcheck 24 min for 31 modules / 13.1 kloc at `--jobs 8`, the tail two modules (`HomRepProfiniteTopologyLC`, 21 min
-  minimising 3 declared rows; `ProfiniteCup.Basic`, 17 min); extras in parallel, 17 min; full build replay 4609 jobs. One session.
+  minimising 3 declared rows; `ProfiniteCup.Basic`, 17 min); extras in parallel, 17 min; naming the `hb-timeout` rows 20 s per module,
+  the 40M strict checks 24–510 s per row, the two-run probes 2–25 min per module. One session.
 - **What the chunks taught.** Reshaped consumers keep escaping the list (two more, §21); BUMP-era markers and port-source
   `Fintype.ofFinite` lines were dead again in four chunks (§20 batch deadness, §21) — delete-and-build first is now the default;
   `simp only [rfl lemma]` produced seams again (§20).

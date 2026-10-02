@@ -1,7 +1,8 @@
 # Slab 11 report — 31 modules (levels 24–26)
 
 Task `port-slab-11-finalize` (worktree_000284, base `faa2b0873`), 2026-10-02. Numbers come from the commands in §8; `.lake/` is
-gitignored, so this report is the durable record. **No Lean file changed**; one annotation added (§4). The task title says 31 landed
+gitignored, so this report is the durable record. **Two Lean files changed** (§4): the slab's 8 `hb-timeout` rows, which the gate
+counts without judging, hid **two hidden `ours` seams**; both fixed (one proof-only, one by two tags), and one annotation added. The task title says 31 landed
 modules; its generated seamcheck list holds 50 — the other 19 import a part aggregator or a re-levelled module and were moved by the
 operator to levels 44–52 (`port-classformations-l44-3`, `-l45-3`, `-l46-3`, `-l48-3`, `-l49-3`, `-l50-2`, `-l51-2`,
 `port-finitereciprocity-l47-1`, `port-tatenakayama-l44-1`, `-l45-1`, `-l50-1`): `ClassFormations.{FiniteNakayamaTateCupIso, InvMap,
@@ -20,7 +21,7 @@ ModDFiniteness, SplitDeltaSqGroupIso, InvGroupIso}`. They are not in this slab.
 | rules 2–4, worker view | `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py seams .lake/slab-11-seams.json` | `235 theorems in 31 module(s); hidden ours 0; declared ours 1; mode attempt; hb-timeout 8` → OK |
 | rules 2–4, PR view | same with `PORT_GATE_BASE=092770054` (= `git merge-base main HEAD`, PR #30's merge) | same → OK |
 | PR-window modules outside the slab | `seamcheck.py` over the 7 early-landed later-slab modules + the 8 earlier-slab modules the window edited (`.lake/pr-extra-seams.json`) + `port_gate_check.py seams`, both bases | `106 theorems in 15 module(s); hidden ours 0; declared ours 0` → OK, 0 hb-timeout |
-| `hb-timeout` rows | strict `.implicit` re-check at 40M units (`hbnames.py` to list them, `probe7d.py` to judge; §4) | 8 rows: see §4 |
+| `hb-timeout` rows | strict `.implicit` re-check at 40M units (`hbnames.py` to list them, `strict40.py`/`probe7d.py` to judge; §4) | 8 rows: 6 pass the strict check at 40M (no seam), **2 seams** (`upstream-only-allowed: FAIL`, `all-s0-allowed: OK`) — fixed, strict check OK at 40M after |
 | uncaptured rows | stored-term probe (`probe7d.py`, 40M units; TechDebt §20, §P9 criterion) | 6 in the slab + 2 in the extras; the 3 hidden ones probed: all `upstream-only-allowed: OK` (§4) |
 | statements | `PORT_GATE_BASE=092770054 python3 scripts/port_gate_check.py sigdiff port-source <the 23 added files>` | `rule 5 OK: statements preserved in 23 file(s)`; 6 reshaped modules print 10 statements for the reviewer (§2) |
 | def-level markers (TechDebt §P3) | scan of every core `set_option … in` in the 46 measured files against `dashboard/annotations.json` | 1 def-level `.types` marker without annotation, load-bearing, Mathlib cause → annotated `upstream` (§4) |
@@ -46,8 +47,8 @@ ModDFiniteness, SplitDeltaSqGroupIso, InvGroupIso}`. They are not in this slab.
   `hSideCoeffIso`), `MixedTargetColimitIso` 4, `TatePosLayerCoproj` 1, `ContinuousLayerTransportRes` 0. **Gate/tool commits in the
   window**: none (`git log 19ed72b74..HEAD -- scripts/ dashboard/tools/ PORT_STANDARD.md` empty).
 * **Ledger.** 72 verdict files name a slab-11 chunk or its child: **54 `tagged`, 15 `api-lemma`, 1 `restructured`, 2 `difficult`**,
-  0 `deferred`. Ledger-wide: 1577 verdicts (1251 tagged, 290 api-lemma, 17 restructured, 19 difficult, 0 deferred). The PR diff adds
-  54 verdict files and 73 `@[implicit_reducible]` lines.
+  0 `deferred`; the finalize adds 2 `tagged` (§4). Ledger-wide: 1579 verdicts (1253 tagged, 290 api-lemma, 17 restructured, 19
+  difficult, 0 deferred). The PR diff adds 56 verdict files and 75 `@[implicit_reducible]` lines.
 
 ## 3. Declared `ours` rows and their verdicts (rule 3)
 
@@ -84,7 +85,7 @@ ask for one).
 | module | row | s0 `ours` | result |
 |---|---|---|---|
 | `ProfiniteCup.Basic` | `profiniteLayerCup_deflation_square_id` | `tensorCoeff`, `deflation`, `cupCoeff`, `tateCup` | `upstream-only-allowed: OK` — clean (the chunk `port-profinitecup-l26-1` had probed it the same way and dropped its marker) |
-| `ProfiniteCohomology.MixedTargetColimitIso` | `mixedTargetGroupTransport_coeffCohMap_forget_fgcIso` | — | PROBE-MTCI |
+| `ProfiniteCohomology.MixedTargetColimitIso` | `mixedTargetGroupTransport_coeffCohMap_forget_fgcIso` | `continuousCohomologyCochainsTransport`, `finiteContCochainComplexIso`, `layerGroupEquiv`, `homogInhomogCochainIso`, `finiteGroupCohomologyIso` (+ `ContRepresentation.relInvariants`) | `upstream-only-allowed: OK` — clean |
 | `ProfiniteCup.RestrictionNaturality` (extra) | `tateProfiniteι_comp_tateProfiniteRes` | none | `upstream-only-allowed: OK` — clean |
 
 The declared uncaptured rows are listed in §3 (4 in the slab) plus `TateCorestrictionLimit.shapiroTateNeg_deflationTateNeg_square`
@@ -101,10 +102,26 @@ passes at the higher budget needs no unfolding at all:
 | `LayerTransportCochainId` | `layerTransportNatTrans_eq_conj` | strict check **OK** (40 s) — no seam |
 | `LayerTransportNaturality` | `continuousLayerTransportMap_naturality` | strict check **OK** (48 s) — no seam |
 | `LayerTransportNaturality` | `hSideCoeffIso_hom_comp_contLayerIso_hom` | strict check **OK** (24 s) — no seam |
-| `MixedTargetColimitIso` | `mixedTargetComparison_forget_eq_layerTransport_app` | PROBE-HB4A |
-| `MixedTargetColimitIso` | `mixedTargetComparison_forget_eq_layerTransport` | PROBE-HB4B |
-| `MixedTargetColimitIso` | `mixedTargetForgetUSide_naturality` | PROBE-HB4C |
-| `TateCorestrictionNaturality` | `tateLayerCor_naturality_atoms_zero` | PROBE-HB5 |
+| `MixedTargetColimitIso` | `mixedTargetComparison_forget_eq_layerTransport_app` | strict check **OK** (510 s) — no seam |
+| `MixedTargetColimitIso` | `mixedTargetComparison_forget_eq_layerTransport` | **seam**: `upstream-only-allowed: FAIL` (ARG `Eq.mpr (id (congrArg … (forgetTopModuleCat k).mapIso (mixedTargetForgetUSideObjIso …)).inv …`), `all-s0-allowed: OK`; s0 `ours`: `mixedTargetForgetUSideIso`, `hSideWhiskerForgetIso`, `continuousCohomologyCochainsTransport`, `mixedTargetForgetUSideObjIso` |
+| `MixedTargetColimitIso` | `mixedTargetForgetUSide_naturality` | strict check **OK** (27 s) — no seam |
+| `TateCorestrictionNaturality` | `tateLayerCor_naturality_atoms_zero` | **seam**: `upstream-only-allowed: FAIL` (ARG `Eq.refl ↑↑((compatibleInvariantsMap (corLayerEquiv H U).symm (corLayerCoeffIso hUH)) …)`), `all-s0-allowed: OK`; s0 `ours`: `corInvariants`, `deflationTateZero`, `fixedRepCompatLinearEquiv`, `fixedRepCompatIso`, `corLayerCoeffIso`, `deflation` |
+
+**The two fixes** (each committed the moment it was verified; both modules rebuilt):
+* `TateCorestrictionNaturality.tateLayerCor_naturality_atoms_zero` (commit `838df9bfb`, proof-only): the proof ended in `rfl` on
+  "both coercion chains are the identity on `x.1.1`", i.e. by unfolding `compatibleInvariantsMap`, `corLayerCoeffIso`,
+  `infTransCoeffIso`, `fixedRepCompatIso`. Replaced by `conv_lhs => rw [compatibleInvariantsMap_coe, corLayerCoeffIso_hom_hom_coe,
+  compatibleInvariantsMap_coe, infTransCoeffIso_hom_hom_apply_coe]` and `conv_rhs => rw [compatibleInvariantsMap_coe,
+  fixedRepCompatIso_hom_apply_coe, corLayerCoeffIso_hom_hom_coe]` — the legs' existing `_coe` lemmas (their verdicts are `api-lemma`;
+  no verdict file needed for a repointed consumer). Strict `.implicit` check now **OK** at 40M units with nothing allowed (39 s).
+* `MixedTargetColimitIso.mixedTargetComparison_forget_eq_layerTransport` (commit `35952bf2b`): the proof `simp only`-unfolds
+  `mixedTargetForgetUSideIso` (`NatIso.ofComponents` of `mapIso`s) and `hSideWhiskerForgetIso` (`Iso.refl _`), neither of which had a
+  verdict. Both are transparent wrappers: tagged `@[implicit_reducible]`, verdict files `tagged` (task `port-slab-11-finalize`).
+  Strict check now **OK** at 40M units (133 s). The module has no dependents.
+
+Both modules came from chunks that closed with `hb-timeout` rows unjudged (`port-profinitecohomology-l25-1`, `-l25-1-1`), although
+`-l24-1`'s lessons had already asked for the probe. Four of the six clean `hb-timeout` rows and both seams are plain heartbeat
+artefacts at the default budget (18–19 s); the strict check at 40M is the cheap first test (24–510 s per row).
 
 **Def-level marker (TechDebt §P3's blind spot).** `ClassFormations.TransitionNormColumnLimitSystem.transitionColumnNegOneSystem` (a
 slab-11 module, on `main` since PR #30) carries `set_option backward.isDefEq.respectTransparency.types false in` with no annotation.
@@ -175,7 +192,8 @@ that passes `.implicit` outright.
 
 ## 7. For the PR reviewer
 
-1. `dashboard/annotations.json`: the one `upstream` annotation of §4 (finalize, not a chunk).
+1. The finalize's changes (§4): `TateCorestrictionNaturality.lean` (closing `rfl` → `_coe` rewrites), `MixedTargetColimitIso.lean`
+   (two tags) with their two verdict files, and the one `upstream` annotation in `dashboard/annotations.json`.
 2. The 10 reshaped statements sigdiff prints (§2), and the 3 `reshaped_modules.json` entries added by chunks.
 3. The two `difficult` verdicts of §3; `corLayerBridgeCoeffLinInv` joins `corLayerBridgeCoeffIso`/`compatiblePairSubCoeffIso` on the
    same missing coefficient-level composite lemma — still the one follow-up worth filing across restriction and corestriction sides.
@@ -194,7 +212,8 @@ that passes `.implicit` outright.
 * `PORT_GATE_BASE={port/cft,092770054} python3 scripts/port_gate_check.py seams <json>`.
 * `python3 dashboard/tools/seam_report.py --mathlib /tmp/seams/check_mathlib_broad.json --tree slab=.lake/slab-11-seams.json --repo slab=.`
   (`dashboard/convention.json` has no `summary` key and is rejected as `--mathlib`).
-* Probes: `.lake/hbnames.py <Module>` (strict-only re-run naming the `HB-TIMEOUT` rows), `PROBE_ROOT=$PWD python3 .lake/probe7d.py
+* Probes: `.lake/hbnames.py <Module>` (strict-only re-run naming the `HB-TIMEOUT` rows), `.lake/strict40.py <Module> 40000000 <rows…>`
+  (strict-only check at 40M, filtered to the rows), `PROBE_ROOT=$PWD python3 .lake/probe7d.py
   <Module> 40000000 <rows…>` (= `/tmp/hbprobe7d.py`); logs `.lake/probe-*.log`, rows `.lake/seamcheck/hbprobe7d-*.rows`.
 * Marker scan: `.lake/markers.py`; scratch compile `lake env lean .lake/scratch/TNCLS.lean`.
 * `lake build` → `.lake/worker-build.log`; `bash scripts/port-gate.sh` → `.lake/gate.log`.

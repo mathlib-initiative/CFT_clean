@@ -1,0 +1,33 @@
+schema_version: "1"
+id: port-slab-11-finalize-1
+title: "seamcheck: record the names of `HB-TIMEOUT` rows (and re-check them at a raised budget) — two seams hid behind them in slab 11"
+status: open
+priority: high
+depends_on: []
+summary: "dashboard/tools/seamcheck.py emits `HB-TIMEOUT` rows but its JSON keeps only their count (`hb_timeout`), and port_gate_check.py counts them without judging. In slab 11, 2 of 8 such rows were hidden `ours` seams (fixed by port-slab-11-finalize). Make the JSON carry the row names, re-check each at a raised budget, and let the gate see a failure."
+description: |
+  ## Measured (port-slab-11-finalize, 2026-10-02; tasks/sources/slab-11-report.md §4)
+  `seamcheck.py` (template, ~line 338) emits `SEAMCHECK\t{n}\t{kind}\tHB-TIMEOUT\t{ms}` when the strict `.implicit` check of a
+  theorem hits the 400 000-unit budget; the driver (`timeouts = [r for r in rows if r["status"] == "HB-TIMEOUT"]`, ~line 651)
+  stores only `len(timeouts)` and drops the names, and `scripts/port_gate_check.py seams` prints `hb-timeout N` without failing.
+  Slab 11's run had 8 such rows in 5 `ProfiniteCohomology` modules. Naming them took a template re-render with `continue` after
+  the strict check (`.lake/hbnames.py` in worktree_000284: ~20 s per module); re-running the strict check at 40M units
+  (`.lake/strict40.py`) passed 6 (24–510 s per row) and failed 2, and the two-run stored-term probe (`/tmp/hbprobe7d.py`) showed
+  both were hidden `ours` seams (`upstream-only-allowed: FAIL`, `all-s0-allowed: OK`):
+  `TateCorestrictionNaturality.tateLayerCor_naturality_atoms_zero` and
+  `MixedTargetColimitIso.mixedTargetComparison_forget_eq_layerTransport`.
+
+  ## What to do
+  1. In `seamcheck.py`, keep the `HB-TIMEOUT` rows in the module JSON (`"hb_timeout_rows": [{"name": …, "ms": …}]`), next to the
+     existing count (keep the count: the dashboard reads it).
+  2. Optionally (flag, e.g. `--hb-recheck-units 40000000`): re-run the strict check of each such row at the raised budget in the
+     same Lean process; a pass records the row `OK` (with `ms`), a failure goes through the ordinary FAIL path (default trace,
+     minimisation), so the gate's `hidden ours` count sees it. Measure the wall-time cost on slab 11's five modules
+     (`ContinuousLayerTransportRes`, `LayerTransportCochainId`, `LayerTransportNaturality`, `MixedTargetColimitIso`,
+     `TateCorestrictionNaturality`); the slowest row (`mixedTargetComparison_forget_eq_layerTransport_app`) took 510 s at 40M.
+  3. In `port_gate_check.py seams`, print the names of rows still `hb-timeout` after the re-check, so the worker sees what to probe.
+  4. Add a self-test case to `dashboard/tools/test_seamcheck_*.py` and the gate's checker self-tests.
+  Do not change the strict check's default budget (the convention set and every earlier slab were measured at 400 000).
+notes: |
+  Filed by port-slab-11-finalize (non-blocking: the slab's 8 rows were judged by hand, report §4). The probe scripts the
+  description cites are not in the repository; their logic is short (render_template + a string replace) and is restated above.

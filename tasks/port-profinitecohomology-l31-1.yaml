@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l31-1
 title: "Port 5 ProfiniteCohomology module(s), import level 31, slab 13: ClosedSubgroupColimit, MixedTargetColimitReflect, SeamLayerPrimaryExact, TateColimitExact, TateSeamLayer"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-2, port-profinitecohomology-l03-1, port-profinitecohomology-l11-1, port-profinitecohomology-l14-1, port-profinitecohomology-l25-1, port-profinitecohomology-l30-1]
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,31 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 31).
+
+  2026-10-03 (session 1): all 5 modules ported, full build green, `bash scripts/port-gate.sh` → GATE PASS
+  (30 theorems checked, hidden ours 0, declared ours 0, 0 warnings, 0 sorries).
+  - Renames: `fixedRep M N` → `Rep.quotientToInvariants M N` (SeamLayerPrimaryExact private lemma statement,
+    MixedTargetColimitReflect proof); `CFT.Foundations.tate_exact₁` → `TateCohomology.exact₁` (TateSeamLayer,
+    proof term + docstrings only); deprecated `is_add_torsion_of_finite` → `isAddTorsion_of_finite`.
+  - ClosedSubgroupColimit is a consumer of the reshaped continuous cohomology and was not listed: recorded in
+    `tasks/sources/reshaped_modules.json` (4 statements: apex `(continuousCohomology k ↥H n).obj X` →
+    `continuousCohomology n X` — the `↥H` spelling escapes the map row; leg `continuousInf (Rep.res …)` →
+    `continuousInf (discreteModel (Rep.res …))`, as in FiniteLayerCocone). Nothing dropped.
+  - Tagged `@[implicit_reducible]`: `uSideLayerCocone` (colimit cocone `.extend` a known iso) and
+    `uSideLayerColimitIso` (`asIso colimMap ≪≫ coconePointUniqueUpToIso`): 7 hidden ours → 0. Verdict files written.
+  - All 7 `set_option backward.isDefEq.respectTransparency[.types] false in` of port-source were unnecessary
+    (removed; build and seamcheck clean). TateColimitExact: dropped `[IsTopologicalGroup G] [CompactSpace G]
+    [TotallyDisconnectedSpace G]` from the section `variable` (unused by every declaration); MixedTargetColimitReflect:
+    dropped `[T2Space G]` likewise; `omit … in` on the TateSeamLayer/SeamLayerPrimaryExact theorems.
+  - For Edison (TechDebt §20 binder rule): `finiteLayerMiddleShortComplex₂` (TateColimitExact) has four port-source
+    binders `hS h₁ h₂ h₃` unused by the def; kept, silenced by `have _ := …` in its `zero` proof.
+  - One hidden upstream-only seam left as is: `seamLayerTate_primaryComponent_exact₃` needs only
+    `Rep.quotientToInvariantsFunctor` (Mathlib; not budgeted).
+  Lessons:
+  - Next time, check every ported module that mentions `continuousCohomology`/`continuousInf` against
+    `reshaped_modules.json` before building: a consumer that is not listed (here ClosedSubgroupColimit) needs its
+    own entry, because `(continuousCohomology k ↥H n).obj` (with `↥`) does not match the map's `k H n` row.
+  - Next time, delete port-source's per-declaration `respectTransparency` markers first and rebuild: in this chunk
+    all 7 were dead (measured: `lake build` of the 5 modules green with none, seamcheck 0 declared).
+  - Next time, when the `unusedSectionVars` linter fires on every theorem of a section for the same binders, drop
+    them from the `variable` line (TechDebt.md §12) — one edit replaced 12 `omit` lines in TateColimitExact.

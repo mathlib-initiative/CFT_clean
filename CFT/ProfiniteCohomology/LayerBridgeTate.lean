@@ -203,6 +203,8 @@ This is **not** an isomorphism (the coefficient step is a strict inclusion in
 general); it is exactly the well-typed morphism the transports
 `profinite-cohom-18-2-4-1-2-1` / `-2` compose on the tail of both sides. -/
 -- blueprint.tex profinite-cohom:functor-limit (b)/(c) — layer bridge Tate morphism
+-- `@[implicit_reducible]`: a transparent two-factor composite (relabel iso `.hom` ≫ functor map).
+@[implicit_reducible]
 noncomputable def layerBridgeTateHom (i : ℤ)
     [Finite (↥(corLayerSubgroup H V) ⧸
       ((quotOfQuot V U).subgroupOf (corLayerSubgroup H V)))]

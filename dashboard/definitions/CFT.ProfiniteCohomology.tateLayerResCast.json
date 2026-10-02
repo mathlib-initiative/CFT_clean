@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateLayerResCast",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (TateDeflationRestrictionCompat.lean): its body is `eqToHom (by congr 1)`, a pure object-identity cast between two Tate objects that differ only in the subsingleton `Fintype` instance on `H/(H∩W)` — the exact shape of the already-tagged `homologyLayerResCast` (HomologyDeflationTransitionBridge.lean)",
+   "outcome": "the four consumers that `unfold tateLayerResCast` (`tateLayerResCast_eq_homologyLayerResCast`, `modifiedHomologyZeroIsoTateNegOne_comp_tateLayerResCast`, `tateZeroπ_comp_tateLayerResCast`, `tateLayerRes_transport_lhs`) no longer need it at .implicit; module and dependents build",
+   "evidence": "seamcheck before the tag (.lake/seams-all.json): needs_ours = [tateLayerResCast] on those four theorems; after: .lake/seams-tdrc.json"
+  }
+ ],
+ "reason": "Transparent wrapper: an `eqToHom` relabel with no data of its own.",
+ "task": "port-profinitecohomology-l21-1",
+ "date": "2026-10-02"
+}

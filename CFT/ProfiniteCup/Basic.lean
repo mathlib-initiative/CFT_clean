@@ -578,9 +578,11 @@ private def cosetFiberEquiv (g₀ : G) :
 omit [Finite G] [Finite U] in
 private theorem cosetFiberEquiv_apply_coe (g₀ : G) (u : U) :
     ((cosetFiberEquiv U g₀ u : {i : G // (QuotientGroup.mk' U) i = (g₀ : G ⧸ U)}) : G)
-      = g₀ * (u : G) := rfl
+      = g₀ * (u : G) := by
+  -- Not `rfl`: a `rfl`-proved lemma is used by `simp` as a `dsimp` step, which leaves no trace in
+  -- the proof term, so consumers would still need `cosetFiberEquiv` unfolded.
+  simp only [cosetFiberEquiv, Equiv.coe_fn_mk]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Transversal cochain identity** for the `i = -1` deflation–cup square
 (`profinite-cup-1-1-2-4`, blueprint.tex ~5900–5940, `∑_{u∈U} tu·a = t·(N_U a)`).
 
@@ -628,12 +630,14 @@ theorem infCochain_tateNegOneCupCochain (m : ℕ) (a : A)
     -- Reindex the fibre `{i // mk' i = ⟦g₀⟧}` by `U` via `u ↦ g₀·u`.
     rw [← Equiv.sum_comp (cosetFiberEquiv U g₀)]
     simp only [cosetFiberEquiv_apply_coe]
-    -- Reduce to the underlying modules: the coefficient inclusions `D^U ↪ D` are
-    -- the subtype coercions, the identity pairing is the identity, and the
-    -- `G/U`-action on `D^U` is `ρ g` read on the underlying module. All of these
-    -- are definitional, so we may `show` the explicit normal form.
-    change (A.ρ g₀) ((normEndo A U) a) ⊗ₜ[k] (B.ρ g₀) (w : B.V)
+    -- Reduce to the underlying modules: the coefficient inclusion `(A ⊗ B)^U ↪ A ⊗ B` and
+    -- `tensorCoeff` through their API lemmas; then the identity pairing is the identity and
+    -- the `G/U`-action on `D^U` is `ρ g` read on the underlying module (Mathlib's
+    -- `ofQuotient`/`subrepresentation`, definitional, no apply lemma upstream).
+    rw [ofHom_quotientToInvariants_lift_apply, tensorCoeff_hom_apply_tmul]
+    change (A.ρ g₀) (normToInvariants A U a : A.V) ⊗ₜ[k] (B.ρ g₀) (w : B.V)
         = ∑ x : U, (A.ρ (g₀ * (x : G))) a ⊗ₜ[k] (B.ρ (g₀ * (x : G))) (w : B.V)
+    rw [normToInvariants_coe]
     -- Right side: factor the constant `B`-slot using `U`-invariance of `w`, then
     -- collect the `U`-sum in the `A`-slot into `N_U a`.
     have hRHS : ∀ x : U,
@@ -646,7 +650,6 @@ theorem infCochain_tateNegOneCupCochain (m : ℕ) (a : A)
     rw [normEndo_apply, Finset.sum_congr rfl (fun x _ => hRHS x),
       ← TensorProduct.sum_tmul, ← map_sum]
 
-set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in
 omit [Finite U] in
 /-- **Transversal cochain identity** for the strictly-negative range `i ≤ -2`

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.transitionNormImage",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repoint `transitionNormImage_le_comap_fixedRepMap` and `transitionIStar_mk_eq_zero_of_normTransition` through the existing membership lemma `mem_transitionNormImage` instead of destructuring/constructing `LinearMap.range` membership directly",
+   "outcome": "worked: no theorem names it any more",
+   "evidence": "seamcheck CFT.ClassFormations.TransitionNormColumnDeltaExact: the two theorems needing `transitionNormImage` (+ LinearMap.range, Submodule.copy) pass at .implicit after the repoint"
+  }
+ ],
+ "reason": "`LinearMap.range (layerNormTransition h)`; tagging would only expose Mathlib's `LinearMap.range`/`Submodule.copy`, while `mem_transitionNormImage` is the intended membership API.",
+ "task": "port-classformations-l26-1",
+ "date": "2026-10-02"
+}

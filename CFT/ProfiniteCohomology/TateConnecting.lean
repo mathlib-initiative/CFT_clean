@@ -169,21 +169,6 @@ noncomputable def tateProfiniteConnectingNatTrans (S : ShortComplex (Rep k G))
         ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U.1 U.2) i
       = TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
         ≫ tateProfiniteTransition S.X₁ hVU (i + 1) (by omega)
-    -- Unfold both deflation transitions to `deflation ≠≡ (compatible-pair iso).hom`.
-    have hA : tateProfiniteTransition S.X₃ hVU i (by omega)
-        = deflation (Rep.quotientToInvariants S.X₃ (V.1 : Subgroup G)) P i (by omega)
-          ≫ (tateCohomologyIsoOfCompatiblePair
-              (QuotientGroup.quotientQuotientEquivQuotient (V.1 : Subgroup G) (U.1 : Subgroup G)
-                hVU).symm
-              (Foundations.infTransCoeffIso S.X₃ (V.1 : Subgroup G) (U.1 : Subgroup G) hVU)
-              i).hom := rfl
-    have hB : tateProfiniteTransition S.X₁ hVU (i + 1) (by omega)
-        = deflation (Rep.quotientToInvariants S.X₁ (V.1 : Subgroup G)) P (i + 1) (by omega)
-          ≫ (tateCohomologyIsoOfCompatiblePair
-              (QuotientGroup.quotientQuotientEquivQuotient (V.1 : Subgroup G) (U.1 : Subgroup G)
-                hVU).symm
-              (Foundations.infTransCoeffIso S.X₁ (V.1 : Subgroup G) (U.1 : Subgroup G) hVU)
-              (i + 1)).hom := rfl
     -- (a) `TateCohomology.δ` commutes with `deflation` (profinite-cohom-5-2-1-1-1).
     have l1 := tateδ_comp_deflation (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) P hT' i hi
     -- (b) `TateCohomology.δ` commutes with the compatible-pair Tate iso
@@ -196,7 +181,12 @@ noncomputable def tateProfiniteConnectingNatTrans (S : ShortComplex (Rep k G))
       (Foundations.infTransCoeffIso S.X₃ (V.1 : Subgroup G) (U.1 : Subgroup G) hVU)
       (infTransCoeffIso_hom_naturality S.X₁ S.X₂ S.f hVU)
       (infTransCoeffIso_hom_naturality S.X₂ S.X₃ S.g hVU) i
-    rw [hA, hB, Category.assoc]
+    -- Unfold both deflation transitions to `deflation ≫ (compatible-pair iso).hom`.
+    rw [tateProfiniteTransition_eq, tateProfiniteTransition_eq, Category.assoc]
+    -- `erw`: `rw [l2]` fails ("did not find an occurrence"): `l2`'s left side is stated on
+    -- the double-fixed sequence `(S.map _).map _` of `hT'`, the goal's on the
+    -- `Rep.quotientToInvariants` objects of `layerShortExact`; they agree only up to unfolding
+    -- `Rep.quotientToInvariantsFunctor`. After `l2`, `rw [← Category.assoc]` fails the same way.
     erw [l2, ← Category.assoc, ← l1, Category.assoc]
 
 omit [TotallyDisconnectedSpace G] in
@@ -258,8 +248,11 @@ theorem tateProfiniteδNeg_comp_π (S : ShortComplex (Rep k G)) (hS : S.ShortExa
       = limit.π (tateProfiniteDiagram S.X₃ i (by omega)) ((trivializingIncl U₀).obj V)
         ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i := by
     rw [limitIso_hom_pi]
-    erw [limMap_π (tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi) V]
+    rw [limMap_π (tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi) V]
     rw [tateProfiniteConnectingNatTrans_app]
+    -- `erw`: `rw [← Category.assoc]` fails ("did not find an occurrence of `?f ≫ ?g ≫ ?h`"):
+    -- the composite's middle object is `restrictedTateDiagram` (an `abbrev`) on one side and
+    -- `trivializingIncl U₀ ⋙ tateProfiniteDiagram` on the other, equal only after unfolding.
     erw [← Category.assoc, limitIso_inv_pi]
     rfl
   rw [tateProfiniteδNeg, tateProfiniteπ, tateProfiniteπ]
@@ -1640,7 +1633,7 @@ theorem tateProfiniteπPZero_seam_ker_le_range (S : ShortComplex (Rep.{0, 0, 0} 
       rw [hR, LinearMap.mem_range]
       refine ⟨(1 : ℤ_[p]) ⊗ₜ[ℤ, Int.castRingHom ℤ_[p]] y, ?_⟩
       rw [hι r]
-      erw [ModuleCat.ExtendScalars.map_tmul]
+      rw [ModuleCat.ExtendScalars.map_tmul]
       exact congrArg _ hy
     -- `ι c ∈ (p)ⁿ • ⊤`: `c ∈ B_V ⊆ pⁿ · A^G` (normFiltration_le_pow) + flatness.
     have hpart2 : ι c ∈ (Ideal.span {(p : ℤ_[p])}) ^ n
@@ -1657,7 +1650,7 @@ theorem tateProfiniteπPZero_seam_ker_le_range (S : ShortComplex (Rep.{0, 0, 0} 
         rw [hι c, hι c']
         rw [show (c : ↥((Rep.invariantsFunctor ℤ G).obj S.X₃)) = (p : ℤ) ^ n • c'
             from hc'.symm]
-        erw [extendScalars_padic_one_tmul_zsmul p ((p : ℤ) ^ n) c']
+        rw [extendScalars_padic_one_tmul_zsmul p ((p : ℤ) ^ n) c']
         congr 1
         push_cast
         ring
@@ -1938,7 +1931,7 @@ theorem tateProfiniteδPSeamZero_norm_padic_divisible
         ≫ (tateProfiniteLayerZeroIso S.X₃ U₀).inv
         ≫ tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃).hom gen = 0 := by
     rw [ModuleCat.hom_comp, LinearMap.comp_apply, hproj, map_zero]
-  erw [ModuleCat.ExtendScalars.map_tmul, hcomp, TensorProduct.tmul_zero]
+  rw [ModuleCat.ExtendScalars.map_tmul, hcomp, TensorProduct.tmul_zero]
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -2010,7 +2003,7 @@ theorem tateProfiniteδPSeamZero_norm_eq_zero
         ≫ (tateProfiniteLayerZeroIso S.X₃ U₀).inv
         ≫ tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃).hom gen = 0 := by
     rw [ModuleCat.hom_comp, LinearMap.comp_apply, hproj, map_zero]
-  erw [ModuleCat.ExtendScalars.map_tmul, hcomp, TensorProduct.tmul_zero]
+  rw [ModuleCat.ExtendScalars.map_tmul, hcomp, TensorProduct.tmul_zero]
   rfl
 
 
@@ -2109,7 +2102,7 @@ theorem tateProfinitePadicPosColimIso_hom_naturality (A B : Rep ℤ G) (f : A �
           (finiteLayerSystemNatTrans A B f i.toNat)) := by
     refine colimit.hom_ext fun j => ?_
     rw [Functor.Final.ι_colimitIso_hom_assoc]
-    erw [ι_colimMap_assoc, Functor.Final.ι_colimitIso_inv, ι_colimMap]
+    rw [ι_colimMap_assoc, Functor.Final.ι_colimitIso_inv, ι_colimMap]
     rfl
   -- Rephrase for the shape needed after unfolding (`nt ≫ cI_B.inv = cI_A.inv ≫ whiskerLeft`).
   have hfin'' : colimMap (finiteLayerSystemNatTrans A B f i.toNat)
@@ -2134,7 +2127,7 @@ theorem tateProfinitePadicPosColimIso_hom_naturality (A B : Rep ℤ G) (f : A �
     rw [← Iso.inv_comp_eq]
     refine colimit.hom_ext fun j => ?_
     rw [ι_colimMap]
-    erw [ι_preservesColimitIso_inv_assoc, ← Functor.map_comp_assoc, ι_colimMap,
+    rw [ι_preservesColimitIso_inv_assoc, ← Functor.map_comp_assoc, ι_colimMap,
       Functor.map_comp, Category.assoc, ι_preservesColimitIso_hom]
     rfl
   -- Push `hfin''` under `⊗ ℤ_p`.

@@ -15,8 +15,8 @@ ModDFiniteness, SplitDeltaSqGroupIso, InvGroupIso}`. They are not in this slab.
 
 | check | command | result |
 |---|---|---|
-| full build | `lake build` | `Build completed successfully (4609 jobs)` |
-| gate | `bash scripts/port-gate.sh` | `GATE PASS (no changed Lean files)`; 517 task files valid; checker self-tests OK |
+| full build | `lake build` | `Build completed successfully (4609 jobs)` (after the §4 fixes) |
+| gate | `bash scripts/port-gate.sh` | `GATE PASS` before the fixes (no changed Lean files) and after them (2 changed files: rule 1 OK, 0 warnings, statements preserved, `28 theorems in 2 module(s); hidden ours 0; declared ours 0; hb-timeout 4` — the 4 remaining rows are the ones that pass the strict check at 40M, §4); 518 task files valid; checker self-tests OK |
 | tracked sorries | `python3 scripts/sorry_check.py --tracked-json` | `[]`; census: 0 licensed (baseline 1), 0 tracked, 0 bare, 0 axioms |
 | rules 2–4, worker view | `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py seams .lake/slab-11-seams.json` | `235 theorems in 31 module(s); hidden ours 0; declared ours 1; mode attempt; hb-timeout 8` → OK |
 | rules 2–4, PR view | same with `PORT_GATE_BASE=092770054` (= `git merge-base main HEAD`, PR #30's merge) | same → OK |

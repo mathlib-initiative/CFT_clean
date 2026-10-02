@@ -68,8 +68,9 @@ SEAM_UPSTREAM="${PORT_GATE_SEAM_UPSTREAM:-}"; if [[ -z "$SEAM_UPSTREAM" ]]; then
 # HB re-check (task port-slab-11-finalize-1): a theorem whose strict check runs out of the 400000-unit budget is an
 # `hb-timeout` row -- neither a pass nor a seam; 2 of slab 11's 8 were hidden `ours` seams. The gate re-checks each once at
 # 40M units: a pass is OK, a failure is an ordinary FAIL row (judged by rule 2), a second timeout is listed by name. Measured
-# on slab 11's five hb-timeout modules: +~11 min wall (171 s -> ~860 s, dominated by one 510 s row); a genuine seam's
-# strict check failed in 24 s at 2M units. PORT_GATE_HB_RECHECK overrides the budget (0 = off).
+# on slab 11's five hb-timeout modules (8 rows, all clean now): 171 s -> 798 s wall at --jobs 6, dominated by one 510 s row;
+# on the pre-fix TateCorestrictionNaturality (one hidden seam behind an hb row): 680 s, the seam reported as hidden `ours`.
+# PORT_GATE_HB_RECHECK overrides the budget (0 = off).
 SEAM_HB="${PORT_GATE_HB_RECHECK:-40000000}"
 python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --cache "$SEAM_CACHE" --upstream "$SEAM_UPSTREAM" --hb-recheck-units "$SEAM_HB" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
   || { echo "GATE FAIL: seamcheck did not run"; tail -5 .lake/port-seams.log; exit 1; }

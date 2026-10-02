@@ -218,7 +218,8 @@ negative-degree datum `a_lift`/`a_conn` with `a'' = deflNegCochain A U N x` and 
 two defining squares `hga`/`hfa` consumed by `cochainCup_delta_both_heart`.
 
 The short exact sequence is presented with its third term *held defeq* to
-`Rep.quotientToInvariants A U` (as it is in the deflated SES) by taking `S.X₃ = Rep.quotientToInvariants A U`
+`Rep.quotientToInvariants A U` (as it is in the deflated SES) by taking
+`S.X₃ = Rep.quotientToInvariants A U`
 directly; `S.X₁`/`S.X₂`/`S.f`/`S.g` are the remaining SES data.  This is a thin
 specialisation of `exists_connecting_cochain_datum` fixing `a''` to be the
 deflation-thread representative. -/
@@ -292,7 +293,8 @@ theorem fixedTensorPairing_sq_left {SA SC : ShortComplex (Rep k G)} (B : Rep k G
         fixedTensorPairing SA.X₂ B SC.X₂ φ_mid W
       = fixedTensorPairing SA.X₁ B SC.X₁ φ' W ≫ fixedRepMap SC.X₁ SC.X₂ SC.f W := by
   simp only [fixedTensorPairing]
-  rw [show (𝟙 (Rep.quotientToInvariants B W)) = fixedRepMap B B (𝟙 B) W from (fixedRepMap_id B W).symm,
+  rw [show (𝟙 (Rep.quotientToInvariants B W)) = fixedRepMap B B
+      (𝟙 B) W from (fixedRepMap_id B W).symm,
     ← Category.assoc, tensorCoeff_naturality, Category.assoc, ← fixedRepMap_comp, hφ',
     fixedRepMap_comp, ← Category.assoc]
 
@@ -315,11 +317,13 @@ theorem fixedTensorPairing_sq_right {SA SC : ShortComplex (Rep k G)} (B : Rep k 
     (hφ'' : φ_mid ≫ SC.g = MonoidalCategory.tensorHom SA.g (𝟙 B) ≫ φ'')
     (W : Subgroup G) [W.Normal] :
     fixedTensorPairing SA.X₂ B SC.X₂ φ_mid W ≫ fixedRepMap SC.X₂ SC.X₃ SC.g W
-      = MonoidalCategory.tensorHom (fixedRepMap SA.X₂ SA.X₃ SA.g W) (𝟙 (Rep.quotientToInvariants B W)) ≫
+      = MonoidalCategory.tensorHom (fixedRepMap SA.X₂ SA.X₃ SA.g W)
+          (𝟙 (Rep.quotientToInvariants B W)) ≫
           fixedTensorPairing SA.X₃ B SC.X₃ φ'' W := by
   simp only [fixedTensorPairing]
   rw [Category.assoc, ← fixedRepMap_comp, hφ'', fixedRepMap_comp, ← Category.assoc,
-    show (𝟙 (Rep.quotientToInvariants B W)) = fixedRepMap B B (𝟙 B) W from (fixedRepMap_id B W).symm,
+    show (𝟙 (Rep.quotientToInvariants B W)) = fixedRepMap B B
+        (𝟙 B) W from (fixedRepMap_id B W).symm,
     ← tensorCoeff_naturality, Category.assoc]
 
 /-!
@@ -375,7 +379,8 @@ variable {k G : Type u} [CommRing k]
   (W : Subgroup G) [W.Normal] [DecidablePred (· ∈ W)] [Finite W]
   [DecidableEq (G ⧸ W)] [Finite (G ⧸ W)]
 
-omit [DecidablePred (· ∈ W)][TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+omit [DecidablePred (· ∈ W)][TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+    [TotallyDisconnectedSpace G] in
 /-- **Level-`W` first-variable chain-Leibniz core** (`profinite-cup-8-5-1-3`,
 sub-piece (A3) — the assembly).
 
@@ -408,8 +413,10 @@ theorem deflLayer_chainLeibniz_left
     (hx : CFT.Foundations.IsCompleteResolutionCocycle SA.X₃ N x)
     (m : ℤ) (b : (completeStandardComplex k (G ⧸ W)).X m ⟶ Rep.quotientToInvariants B W)
     (hb : (completeStandardComplex k (G ⧸ W)).d (m + 1) m ≫ b = 0) :
-    ∃ (a_lift : (completeStandardComplex k (G ⧸ W)).X (Int.negSucc N) ⟶ Rep.quotientToInvariants SA.X₂ W)
-      (a_conn : (completeStandardComplex k (G ⧸ W)).X (Int.negSucc N + 1) ⟶ Rep.quotientToInvariants SA.X₁ W),
+    ∃ (a_lift : (completeStandardComplex k (G ⧸ W)).X (Int.negSucc N)
+        ⟶ Rep.quotientToInvariants SA.X₂ W)
+      (a_conn : (completeStandardComplex k (G ⧸ W)).X (Int.negSucc N + 1)
+          ⟶ Rep.quotientToInvariants SA.X₁ W),
       -- (hga) `a_lift` lifts the concrete deflation-thread representative `x_W`
       a_lift ≫ fixedRepMap SA.X₂ SA.X₃ SA.g W
           = CFT.Cup.deflNegCochain SA.X₃ W N x ≫ eqToHom rfl ∧

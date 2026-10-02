@@ -133,7 +133,8 @@ theorem tateInf_naturality (A' A'' : Rep k G) (φ : A' ⟶ A'') (n : ℤ) (hn : 
           ≫ (tateCohomologyIsoGroupCohomology A' n.toNat).inv
           ≫ (tateCohomologyFunctor (n.toNat : ℤ)).map φ := by
     -- Everything is stated in `groupCohomology.map` form: this makes every interior object a
-    -- raw `groupCohomology (Rep.quotientToInvariants _ U) n.toNat`, matching `inf` and `isoGC` *syntactically*.
+    -- raw `groupCohomology (Rep.quotientToInvariants _ U) n.toNat`, matching `inf` and `isoGC`
+    -- *syntactically*.
     -- (Ascribing the types is essential: otherwise the `≫` boundaries elaborate as
     -- `(groupCohomology.functor ..).obj _`, which is only defeq — not syntactically equal — to
     -- `groupCohomology _ _`, and that breaks every `rw`/`simp`/`reassoc` associativity motive.)
@@ -430,13 +431,15 @@ lemma infCochain_isCocycle (n : ℕ) (y : (Fin n → G ⧸ U) → (Rep.quotientT
     groupCohomology.cochainsMap (QuotientGroup.mk' U)
       (Rep.ofHom (B.ρ.quotientToInvariants_lift U))
   have hcomm := cm.comm n (n + 1)
-  have hcomm' := congrArg (fun m : (groupCohomology.inhomogeneousCochains (Rep.quotientToInvariants B U)).X n ⟶
+  have hcomm' := congrArg (fun m : (groupCohomology.inhomogeneousCochains
+      (Rep.quotientToInvariants B U)).X n ⟶
       (groupCohomology.inhomogeneousCochains B).X (n + 1) => m.hom y) hcomm
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hcomm'
   have hcomplex : ((groupCohomology.inhomogeneousCochains B).d n (n + 1)).hom
       ((cm.f n).hom y) = 0 := by
     rw [hcomm']
-    have hy0 : ((groupCohomology.inhomogeneousCochains (Rep.quotientToInvariants B U)).d n (n + 1)).hom y = 0 := by
+    have hy0 : ((groupCohomology.inhomogeneousCochains (Rep.quotientToInvariants B U)).d n
+        (n + 1)).hom y = 0 := by
       simpa using hy
     rw [hy0, map_zero]
   have hstd : inhomogeneousCochains.d B n ((cm.f n).hom y) = 0 := by simpa using hcomplex
@@ -517,7 +520,8 @@ def DeflationCupEq (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n) : Prop :=
         tateCup A B (A ⊗ B) (𝟙 (A ⊗ B)) i n =
       MonoidalCategory.tensorHom (deflation A U i hi)
           (𝟙 (tateCohomology (Rep.quotientToInvariants B U) n)) ≫
-        tateCup (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U) (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
+        tateCup (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U)
+            (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
             (tensorCoeff A B U) i n ≫
           tateInf (A ⊗ B : Rep k G) U (i + n) hq
 
@@ -533,7 +537,8 @@ Proof: evaluate at `σ`, group the `∑_{τ∈G}` on the right fibrewise over
 `G/U` via `Finset.sum_fiberwise` along `QuotientGroup.mk' U`, reparametrise each
 fibre by `U` (`u ↦ (out τ̄)·u`), and use `U`-invariance of both `y`-values and of
 `N_U a` to factor `∑_{u∈U} (tu)·a = t·(N_U a)`. -/
--- blueprint.tex profinite-cup:deflation-cup (prop:profinite-cup-deflation-cup), i = -1 cochain heart
+-- blueprint.tex profinite-cup:deflation-cup (prop:profinite-cup-deflation-cup), i = -1 cochain
+-- heart
 theorem infCochain_tateNegOneCupCochain (m : ℕ) (a : A)
     (_ha : (CFT.Foundations.normCoinvariantsToInvariants A).hom
             (((Rep.coinvariantsMk k G).app A).hom a) = 0)
@@ -624,7 +629,8 @@ along `τ ↦ (mk' U) ∘ τ`.  On each fibre the `y`-argument
 `(mk' U) ∘ (append (reverse τ) σ)` is the constant `append (reverse tbar) (mk' U ∘ σ)`
 (`harg`), so the `B`-slot factors out; collecting the `A`-slot fibre sum via
 `TensorProduct.sum_tmul` and `hX` matches the deflated coefficient `xbar tbar`. -/
--- blueprint.tex profinite-cup:deflation-cup (prop:profinite-cup-deflation-cup), i ≤ -2 cochain heart
+-- blueprint.tex profinite-cup:deflation-cup (prop:profinite-cup-deflation-cup), i ≤ -2 cochain
+-- heart
 theorem infCochain_tateNegCupCochain (j q : ℕ)
     (x : (Fin j → G) → A)
     (xbar : (Fin j → G ⧸ U) → (Rep.quotientToInvariants A U))
@@ -690,7 +696,8 @@ theorem deflation_tateNegClass_fiberwise (N : ℕ) [NeZero N]
       (deflation A U (Int.negSucc N) hi).hom (CFT.Cup.tateNegClass A N x hx)
           = CFT.Cup.tateNegClass (Rep.quotientToInvariants A U) N xbar hxbar
         ∧ ∀ tbar : Fin (N + 1) → G ⧸ U,
-            (((xbar : (Fin (N + 1) → G ⧸ U) → (Rep.quotientToInvariants A U)) tbar : (Rep.quotientToInvariants A U)) : A)
+            (((xbar : (Fin (N + 1) → G ⧸ U) → (Rep.quotientToInvariants A U)) tbar :
+                (Rep.quotientToInvariants A U)) : A)
               = ∑ τ : {τ : Fin (N + 1) → G // (fun i => QuotientGroup.mk' U (τ i)) = tbar},
                   (x : (Fin (N + 1) → G) → A) τ.1 :=
   ⟨deflFiberSumFun A U N x, isCompleteResolutionCocycle_deflFiberSumFun A U N x hx,
@@ -723,7 +730,8 @@ theorem deflation_tateNegClass_fiberwise' [DecidableEq G] [DecidableEq (G ⧸ U)
       (deflation A U (Int.negSucc N) hi).hom (CFT.Cup.tateNegClass A N x hx)
           = CFT.Cup.tateNegClass (Rep.quotientToInvariants A U) N xbar hxbar
         ∧ ∀ tbar : Fin (N + 1) → G ⧸ U,
-            (((xbar : (Fin (N + 1) → G ⧸ U) → (Rep.quotientToInvariants A U)) tbar : (Rep.quotientToInvariants A U)) : A)
+            (((xbar : (Fin (N + 1) → G ⧸ U) → (Rep.quotientToInvariants A U)) tbar :
+                (Rep.quotientToInvariants A U)) : A)
               = ∑ τ : {τ : Fin (N + 1) → G // (fun i => QuotientGroup.mk' U (τ i)) = tbar},
                   (x : (Fin (N + 1) → G) → A) τ.1 :=
   ⟨deflFiberSumFun A U N x, isCompleteResolutionCocycle_deflFiberSumFun A U N x hx,
@@ -752,7 +760,8 @@ theorem Psi_infCochain (D : Rep k G) (n : ℕ)
   funext h
   simp only [CFT.Cup.Psi, infCochain, LinearMap.coe_mk, AddHom.coe_mk]
   have harg : (fun i : Fin n => QuotientGroup.mk' U ((h i.castSucc)⁻¹ * h i.succ))
-      = fun i : Fin n => (QuotientGroup.mk' U (h i.castSucc))⁻¹ * QuotientGroup.mk' U (h i.succ) := by
+      = fun i : Fin n => (QuotientGroup.mk' U (h i.castSucc))⁻¹ * QuotientGroup.mk' U
+          (h i.succ) := by
     funext i; rw [map_mul, map_inv]
   rw [harg]
   rfl
@@ -801,7 +810,8 @@ theorem deflationCupEq_of_le_neg_two (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + 
   have hmov : ∀ {d d' : ℤ} (h : d = d') (hd : 1 ≤ d) (hd' : 1 ≤ d')
       (z : tateCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) d),
       (tateInf (A ⊗ B : Rep k G) U d' hd').hom
-          ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)) h)).hom z)
+          ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants
+              (A ⊗ B : Rep k G) U)) h)).hom z)
         = (eqToHom (congrArg (tateCohomology (A ⊗ B : Rep k G)) h)).hom
             ((tateInf (A ⊗ B : Rep k G) U d hd).hom z) := by
     intro d d' h hd hd' z; subst h; simp
@@ -825,7 +835,8 @@ theorem deflationCupEq_of_le_neg_two (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + 
         (infCochain B U ((N + 1) + q) y) (infCochain_isCocycle B U ((N + 1) + q) y hy)]
   -- RHS: deflate the first slot, apply the explicit cup on `G/U`, then inflate.
   rw [hdefl]
-  rw [tateCup_explicit_pNeg (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U) (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
+  rw [tateCup_explicit_pNeg (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U)
+      (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
         (tensorCoeff A B U) N xbar hxbar q y hy]
   rw [hmov hbridge hqZ]
   rw [tateInf_tateCocycleClass (A ⊗ B : Rep k G) U q hqZ]
@@ -838,8 +849,10 @@ theorem deflationCupEq_of_le_neg_two (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + 
             (CFT.Cup.Psi B ((N + 1) + q) (infCochain B U ((N + 1) + q) y)))
         = infCochain (A ⊗ B : Rep k G) U q
             (CFT.Cup.Phi (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) q
-              (tateNegCupCochain (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U) (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
-                (tensorCoeff A B U) (N + 1) q (xbar : (Fin (N + 1) → G ⧸ U) → (Rep.quotientToInvariants A U))
+              (tateNegCupCochain (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U)
+                  (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
+                (tensorCoeff A B U) (N + 1) q (xbar : (Fin (N + 1) → G ⧸ U) →
+                    (Rep.quotientToInvariants A U))
                 (CFT.Cup.Psi (Rep.quotientToInvariants B U) ((N + 1) + q) y))) := by
     rw [Phi_infCochain,
       infCochain_tateNegCupCochain (j := N + 1) (q := q) (x := (x : (Fin (N + 1) → G) → A))
@@ -881,7 +894,8 @@ theorem deflationCupEq_neg_one (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   have hmov : ∀ {d d' : ℤ} (h : d = d') (hd : 1 ≤ d) (hd' : 1 ≤ d')
       (z : tateCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) d),
       (tateInf (A ⊗ B : Rep k G) U d' hd').hom
-          ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)) h)).hom z)
+          ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants
+              (A ⊗ B : Rep k G) U)) h)).hom z)
         = (eqToHom (congrArg (tateCohomology (A ⊗ B : Rep k G)) h)).hom
             ((tateInf (A ⊗ B : Rep k G) U d hd).hom z) := by
     intro d d' h hd hd' z; subst h; simp
@@ -891,7 +905,8 @@ theorem deflationCupEq_neg_one (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   obtain ⟨y, hy, rfl⟩ := exists_tateCocycleClass (Rep.quotientToInvariants B U) (m + 2) z
   -- Norm-kernel hypothesis for the deflated coefficient `N_U a ∈ (A^U)`.
   have ha' : (CFT.Foundations.normCoinvariantsToInvariants (Rep.quotientToInvariants A U)).hom
-        (((Rep.coinvariantsMk k (G ⧸ U)).app (Rep.quotientToInvariants A U)).hom (normToInvariants A U a)) = 0 := by
+        (((Rep.coinvariantsMk k (G ⧸ U)).app (Rep.quotientToInvariants A U)).hom
+            (normToInvariants A U a)) = 0 := by
     apply Subtype.ext
     rw [ZeroMemClass.coe_zero]
     have hmem := normToInvariants_mem_normKer A U
@@ -914,7 +929,8 @@ theorem deflationCupEq_neg_one (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   have hfold : ∀ (c : (Fin (m + 1) → G ⧸ U) → (Rep.quotientToInvariants (A ⊗ B : Rep k G) U))
       (hc : inhomogeneousCochains.d (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) (m + 1) c = 0),
       (tateInf (A ⊗ B : Rep k G) U (↑(m + 1)) hd1).hom
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) (m + 1)).inv.hom
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
+              (m + 1)).inv.hom
             ((groupCohomology.π (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) (m + 1)).hom
               (groupCohomology.cocyclesMk c hc)))
         = tateCocycleClass (A ⊗ B : Rep k G) (m + 1) (infCochain (A ⊗ B : Rep k G) U (m + 1) c)
@@ -1009,7 +1025,8 @@ theorem tateH0ToTateZero_comp_tateCohomologyZeroIso_hom (A : Rep k G) :
       tateComplexScZeroIso, ShortComplex.isoMk_hom_τ₂, Category.assoc]
     have hci : (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).cyclesIso.inv ≫
         (tateSC0 A).iCycles = kernel.ι (tateSC0 A).g :=
-      (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).cyclesIso_inv_comp_iCycles
+      (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel
+          (tateSC0 A)).cyclesIso_inv_comp_iCycles
     erw [reassoc_of% hci, ← CFT.Foundations.tateKer0Iso_hom_subtype, Iso.inv_hom_id_assoc]
     -- RHS: the recasting followed by the kernel inclusion is `A^G ↪ A.V`.
     apply ModuleCat.hom_ext; ext x; rfl
@@ -1102,7 +1119,8 @@ theorem deflationCupEq_zero (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   have hmov : ∀ {d d' : ℤ} (h : d = d') (hd : 1 ≤ d) (hd' : 1 ≤ d')
       (z : tateCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) d),
       (tateInf (A ⊗ B : Rep k G) U d' hd').hom
-          ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)) h)).hom z)
+          ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants
+              (A ⊗ B : Rep k G) U)) h)).hom z)
         = (eqToHom (congrArg (tateCohomology (A ⊗ B : Rep k G)) h)).hom
             ((tateInf (A ⊗ B : Rep k G) U d hd).hom z) := by
     intro d d' h hd hd' z; subst h; simp
@@ -1114,7 +1132,8 @@ theorem deflationCupEq_zero (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
     ModuleCat.hom_id]
   rw [TensorProduct.map_tmul, TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.id_apply]
   rw [deflation_tateH0Class]
-  rw [show (tateInf B U (↑m : ℤ) (by omega)).hom (tateCocycleClass (Rep.quotientToInvariants B U) m y hy)
+  rw [show (tateInf B U (↑m : ℤ) (by omega)).hom (tateCocycleClass
+      (Rep.quotientToInvariants B U) m y hy)
         = tateCocycleClass B m (infCochain B U m y) (infCochain_isCocycle B U m y hy)
       from tateInf_tateCocycleClass B U m (by omega) y hy]
   rw [tateCup_explicit_p0, tateCup_explicit_p0]
@@ -1124,7 +1143,8 @@ theorem deflationCupEq_zero (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   have hfold : ∀ (c : (Fin (0 + m) → G ⧸ U) → (Rep.quotientToInvariants (A ⊗ B : Rep k G) U))
       (hc : inhomogeneousCochains.d (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) (0 + m) c = 0),
       (tateInf (A ⊗ B : Rep k G) U (↑(0 + m)) hd0m).hom
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) (0 + m)).inv.hom
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
+              (0 + m)).inv.hom
             ((groupCohomology.π (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) (0 + m)).hom
               (groupCohomology.cocyclesMk c hc)))
         = tateCocycleClass (A ⊗ B : Rep k G) (0 + m) (infCochain (A ⊗ B : Rep k G) U (0 + m) c)
@@ -1150,7 +1170,8 @@ theorem tateCup_deflation_cup (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n) :
         tateCup A B (A ⊗ B) (𝟙 (A ⊗ B)) i n =
       MonoidalCategory.tensorHom (deflation A U i hi)
           (𝟙 (tateCohomology (Rep.quotientToInvariants B U) n)) ≫
-        tateCup (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U) (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
+        tateCup (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U)
+            (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
             (tensorCoeff A B U) i n ≫
           tateInf (A ⊗ B : Rep k G) U (i + n) hq := by
   -- `i ≤ 0` splits (over `ℤ`) into `i = 0`, `i = -1`, `i ≤ -2`.
@@ -1201,13 +1222,16 @@ noncomputable def profiniteLayerCup (C : Rep k G) (φ : A ⊗ B ⟶ C)
   haveI : (U : Subgroup G).Normal := U.isNormal'
   exact
     MonoidalCategory.tensorHom (𝟙 (tateCohomology (Rep.quotientToInvariants A (U : Subgroup G)) i))
-        ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat).inv ≫
+        ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B
+            (U : Subgroup G)) m.toNat).inv ≫
           eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
-      tateCup (Rep.quotientToInvariants A (U : Subgroup G)) (Rep.quotientToInvariants B (U : Subgroup G))
+      tateCup (Rep.quotientToInvariants A (U : Subgroup G)) (Rep.quotientToInvariants B
+          (U : Subgroup G))
           (Rep.quotientToInvariants C (U : Subgroup G))
           (tensorCoeff A B (U : Subgroup G) ≫ fixedRepMap (A ⊗ B) C φ (U : Subgroup G)) i m ≫
         eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i + m)]) ≫
-          (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (i + m).toNat).hom
+          (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
+              (i + m).toNat).hom
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Functoriality split of `profiniteLayerCup`** (`cup:tate`(i) functoriality,
@@ -1226,17 +1250,21 @@ theorem profiniteLayerCup_eq_map (C : Rep k G) (φ : A ⊗ B ⟶ C)
     profiniteLayerCup A B C φ i m hm hq V =
       MonoidalCategory.tensorHom
           (𝟙 (tateCohomology (Rep.quotientToInvariants A (V : Subgroup G)) i))
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B
+              (V : Subgroup G)) m.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
-        tateCup (Rep.quotientToInvariants A (V : Subgroup G)) (Rep.quotientToInvariants B (V : Subgroup G))
+        tateCup (Rep.quotientToInvariants A (V : Subgroup G)) (Rep.quotientToInvariants B
+            (V : Subgroup G))
             (Rep.quotientToInvariants (A ⊗ B : Rep k G) (V : Subgroup G))
             (tensorCoeff A B (V : Subgroup G)) i m ≫
           (tateCohomologyFunctor (i + m)).map
               (fixedRepMap (A ⊗ B) C φ (V : Subgroup G)) ≫
           eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i + m)]) ≫
-            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (V : Subgroup G)) (i + m).toNat).hom := by
+            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (V : Subgroup G))
+                (i + m).toNat).hom := by
   have hfun := (tateCup_isTateCup (k := k) (G := G ⧸ (V : Subgroup G))).functorial
-    (𝟙 (Rep.quotientToInvariants A (V : Subgroup G))) (𝟙 (Rep.quotientToInvariants B (V : Subgroup G)))
+    (𝟙 (Rep.quotientToInvariants A (V : Subgroup G))) (𝟙 (Rep.quotientToInvariants B
+        (V : Subgroup G)))
     (fixedRepMap (A ⊗ B) C φ (V : Subgroup G))
     (tensorCoeff A B (V : Subgroup G))
     (tensorCoeff A B (V : Subgroup G) ≫ fixedRepMap (A ⊗ B) C φ (V : Subgroup G))
@@ -1253,7 +1281,8 @@ theorem profiniteLayerCup_eq_map (C : Rep k G) (φ : A ⊗ B ⟶ C)
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Group-hom compatibility for the third-isomorphism inflation bridge.**
-For normal `W ≤ U ⊴ G`, the third-isomorphism iso `e = QuotientGroup.quotientQuotientEquivQuotient W U`
+For normal `W ≤ U ⊴ G`, the third-isomorphism iso
+`e = QuotientGroup.quotientQuotientEquivQuotient W U`
 (`(G/W)/(U/W) ≃* G/U`) satisfies
 `e.symm ∘ (G/W ↠ G/U) = (G/W ↠ (G/W)/(U/W))`, i.e. the layer quotient map
 `QuotientGroup.map W U id` composed with the third-iso identification is the
@@ -1267,7 +1296,8 @@ theorem infTransEquivSymm_comp_quotientMap {W U : Subgroup G} [W.Normal] [U.Norm
   have h1 : (QuotientGroup.map W U (MonoidHom.id G) (by simpa using hWU)).comp
       (QuotientGroup.mk' W) = QuotientGroup.mk' U := quotientMap_comp_mk' hWU
   have h2 : (QuotientGroup.mk' (quotOfQuot W U)).comp (QuotientGroup.mk' W)
-      = (QuotientGroup.quotientQuotientEquivQuotient W U hWU).symm.toMonoidHom.comp (QuotientGroup.mk' U) := by
+      = (QuotientGroup.quotientQuotientEquivQuotient W U hWU).symm.toMonoidHom.comp
+          (QuotientGroup.mk' U) := by
     rw [← infTransEquiv_comp_mk'_mk' W U hWU]; ext x; simp
   refine (MonoidHom.cancel_right (QuotientGroup.mk'_surjective W)).mp ?_
   rw [MonoidHom.comp_assoc, h1, h2]
@@ -1302,7 +1332,8 @@ omit [TotallyDisconnectedSpace G] in
 discrete `G`-module `M`, and `n ≥ 1`, the finite-layer Tate inflation
 `tateInf (Rep.quotientToInvariants M W) (U/W) n` on the finite group `G/W` (with normal subgroup
 `U/W = quotOfQuot W U`) is, through the third-isomorphism Tate transport
-`tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient W U).symm (infTransCoeffIso M W U)`
+`tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient W U).symm
+(infTransCoeffIso M W U)`
 and the positive-degree comparison isos `tateCohomologyIsoGroupCohomology`,
 exactly the finite-layer inflation
 `inflationMap (A := M) hWU n : Hⁿ(G/U, M^U) → Hⁿ(G/W, M^W)`.
@@ -1314,14 +1345,17 @@ factor. -/
 -- blueprint.tex profinite-cup:deflation-cup / profinite-cup:pairing (positive-factor bridge)
 theorem tateInf_layer_eq_inflationMap (M : Rep k G) {W U : OpenNormalSubgroup G}
     (hWU : (W : Subgroup G) ≤ (U : Subgroup G)) (n : ℤ) (hn : 1 ≤ n) [NeZero n.toNat] :
-    tateInf (Rep.quotientToInvariants M (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G)) n hn
+    tateInf (Rep.quotientToInvariants M (W : Subgroup G)) (quotOfQuot (W : Subgroup G)
+        (U : Subgroup G)) n hn
       = eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)]) ≫
         (tateCohomologyIsoOfCompatiblePair
             (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G) (U : Subgroup G) hWU).symm
             (infTransCoeffIso M (W : Subgroup G) (U : Subgroup G) hWU) (n.toNat : ℤ)).hom ≫
-        (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants M (U : Subgroup G)) n.toNat).hom ≫
+        (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants M
+            (U : Subgroup G)) n.toNat).hom ≫
         inflationMap (A := M) hWU n.toNat ≫
-        (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants M (W : Subgroup G)) n.toNat).inv ≫
+        (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants M
+            (W : Subgroup G)) n.toNat).inv ≫
         eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)]) := by
   have : (W : Subgroup G).Normal := W.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
@@ -1344,13 +1378,18 @@ assembly of the identity-pairing deflation–cup core. -/
 -- blueprint.tex profinite-cup:pairing (cor:profinite-cup-pairing, B1 top-cup coeff bridge)
 theorem tateCup_tensorCoeff_eq_id_map (i m : ℤ)
     {W : OpenNormalSubgroup G} [Subgroup.Normal (W : Subgroup G)] :
-    tateCup (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
-        (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G)) (tensorCoeff A B (W : Subgroup G)) i m
-      = tateCup (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
-            (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B (W : Subgroup G)) (𝟙 _) i m ≫
+    tateCup (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B
+        (W : Subgroup G))
+        (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G))
+            (tensorCoeff A B (W : Subgroup G)) i m
+      = tateCup (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B
+          (W : Subgroup G))
+            (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B
+                (W : Subgroup G)) (𝟙 _) i m ≫
           (tateCohomologyFunctor (i + m)).map (tensorCoeff A B (W : Subgroup G)) := by
   have hfun := (tateCup_isTateCup (k := k) (G := G ⧸ (W : Subgroup G))).functorial
-    (𝟙 (Rep.quotientToInvariants A (W : Subgroup G))) (𝟙 (Rep.quotientToInvariants B (W : Subgroup G)))
+    (𝟙 (Rep.quotientToInvariants A (W : Subgroup G))) (𝟙 (Rep.quotientToInvariants B
+        (W : Subgroup G)))
     (tensorCoeff A B (W : Subgroup G))
     (𝟙 (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B (W : Subgroup G)))
     (tensorCoeff A B (W : Subgroup G))
@@ -1368,7 +1407,8 @@ omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Coefficient-compatibility for the identity-pairing deflation-cup square.**
 The single genuinely-new algebraic fact feeding `CFT.Cup.tateCup_compatiblePair`
 in the identity-pairing (`C := A ⊗ B`, `φ := 𝟙`) case of
-`profiniteLayerCup_deflation_square_id`. With `e := (QuotientGroup.quotientQuotientEquivQuotient W U).symm`
+`profiniteLayerCup_deflation_square_id`. With
+`e := (QuotientGroup.quotientQuotientEquivQuotient W U).symm`
 (so `H₁ = G/U`, `H₂ = (G/W)/P`, `P := quotOfQuot W U`), the coefficient isos
 `φ_(M) := infTransCoeffIso M W U hWU` (identity on underlying vectors), and the
 `(G/W)/P`-pairing `φ := tensorCoeff (A^W) (B^W) P ≫ P-invariants of
@@ -1388,17 +1428,23 @@ theorem cupCoeff_infTransCoeffIso_tensorCoeff_id
     haveI : (quotOfQuot (W : Subgroup G) (U : Subgroup G)).Normal :=
       ‹Subgroup.Normal (U : Subgroup G)›.map (QuotientGroup.mk' _)
         (QuotientGroup.mk'_surjective _)
-    CFT.Cup.cupCoeff (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G) (U : Subgroup G) hWU).symm.toMonoidHom
-        (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-        (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
+    CFT.Cup.cupCoeff (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G)
+        (U : Subgroup G) hWU).symm.toMonoidHom
+        (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot
+            (W : Subgroup G) (U : Subgroup G)))
+        (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot
+            (W : Subgroup G) (U : Subgroup G)))
         (Rep.quotientToInvariants A (U : Subgroup G)) (Rep.quotientToInvariants B (U : Subgroup G))
         (infTransCoeffIso A (W : Subgroup G) (U : Subgroup G) hWU).hom
         (infTransCoeffIso B (W : Subgroup G) (U : Subgroup G) hWU).hom
       ≫ tensorCoeff A B (U : Subgroup G)
-    = (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G) (U : Subgroup G) hWU).symm.toMonoidHom).map
-          (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
+    = (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G)
+        (U : Subgroup G) hWU).symm.toMonoidHom).map
+          (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B
+              (W : Subgroup G))
               (quotOfQuot (W : Subgroup G) (U : Subgroup G))
-            ≫ fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B (W : Subgroup G))
+            ≫ fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B
+                (W : Subgroup G))
                 (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G))
                 (tensorCoeff A B (W : Subgroup G))
                 (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
@@ -1435,24 +1481,33 @@ theorem tateCup_bottomBridge_B2
     haveI : (quotOfQuot (W : Subgroup G) (U : Subgroup G)).Normal :=
       ‹Subgroup.Normal (U : Subgroup G)›.map (QuotientGroup.mk' _)
         (QuotientGroup.mk'_surjective _)
-    tateCup (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-          (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-          (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B (W : Subgroup G))
+    tateCup (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot
+        (W : Subgroup G) (U : Subgroup G)))
+          (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot
+              (W : Subgroup G) (U : Subgroup G)))
+          (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)
+              ⊗ Rep.quotientToInvariants B (W : Subgroup G))
             (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-          (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
+          (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B
+              (W : Subgroup G))
             (quotOfQuot (W : Subgroup G) (U : Subgroup G))) i m
         ≫ (tateCohomologyFunctor (i + m)).map
-            (fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B (W : Subgroup G))
+            (fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B
+                (W : Subgroup G))
               (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G))
               (tensorCoeff A B (W : Subgroup G))
               (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-      = tateCup (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-          (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
+      = tateCup (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot
+          (W : Subgroup G) (U : Subgroup G)))
+          (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot
+              (W : Subgroup G) (U : Subgroup G)))
           (Rep.quotientToInvariants (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G))
             (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-          (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
+          (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B
+              (W : Subgroup G))
               (quotOfQuot (W : Subgroup G) (U : Subgroup G))
-            ≫ fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B (W : Subgroup G))
+            ≫ fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B
+                (W : Subgroup G))
                 (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G))
                 (tensorCoeff A B (W : Subgroup G))
                 (quotOfQuot (W : Subgroup G) (U : Subgroup G))) i m := by
@@ -1463,26 +1518,34 @@ theorem tateCup_bottomBridge_B2
       (QuotientGroup.mk'_surjective _)
   have hfun := (tateCup_isTateCup (k := k)
       (G := (G ⧸ (W : Subgroup G)) ⧸ quotOfQuot (W : Subgroup G) (U : Subgroup G))).functorial
-    (𝟙 (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G))))
-    (𝟙 (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G))))
-    (fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B (W : Subgroup G))
+    (𝟙 (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot
+        (W : Subgroup G) (U : Subgroup G))))
+    (𝟙 (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot
+        (W : Subgroup G) (U : Subgroup G))))
+    (fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B
+        (W : Subgroup G))
       (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G))
       (tensorCoeff A B (W : Subgroup G))
       (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-    (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
+    (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B
+        (W : Subgroup G))
       (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-    (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
+    (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B
+        (W : Subgroup G))
         (quotOfQuot (W : Subgroup G) (U : Subgroup G))
-      ≫ fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B (W : Subgroup G))
+      ≫ fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B
+          (W : Subgroup G))
           (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G))
           (tensorCoeff A B (W : Subgroup G))
           (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
     (by simp) i m
   have hid : MonoidalCategory.tensorHom
       ((tateCohomologyFunctor i).map
-        (𝟙 (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G)))))
+        (𝟙 (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot
+            (W : Subgroup G) (U : Subgroup G)))))
       ((tateCohomologyFunctor m).map
-        (𝟙 (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G)))))
+        (𝟙 (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot
+            (W : Subgroup G) (U : Subgroup G)))))
       = 𝟙 _ := by
     rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
       MonoidalCategory.id_tensorHom_id]
@@ -1544,8 +1607,10 @@ theorem profiniteLayerCup_deflation_square_id
   rw [tateCup_tensorCoeff_eq_id_map A B i m]
   rw [CFT.Cup.tateCup_compatiblePair
       (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G) (U : Subgroup G) hWU).symm
-      (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-      (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
+      (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot
+          (W : Subgroup G) (U : Subgroup G)))
+      (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot
+          (W : Subgroup G) (U : Subgroup G)))
       (Rep.quotientToInvariants (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G))
         (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
       (Rep.quotientToInvariants A (U : Subgroup G)) (Rep.quotientToInvariants B (U : Subgroup G))
@@ -1553,9 +1618,11 @@ theorem profiniteLayerCup_deflation_square_id
       (infTransCoeffIso A (W : Subgroup G) (U : Subgroup G) hWU)
       (infTransCoeffIso B (W : Subgroup G) (U : Subgroup G) hWU)
       (infTransCoeffIso (A ⊗ B : Rep k G) (W : Subgroup G) (U : Subgroup G) hWU)
-      (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
+      (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B
+          (W : Subgroup G))
           (quotOfQuot (W : Subgroup G) (U : Subgroup G))
-        ≫ fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B (W : Subgroup G))
+        ≫ fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B
+            (W : Subgroup G))
             (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G))
             (tensorCoeff A B (W : Subgroup G))
             (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
@@ -1564,14 +1631,16 @@ theorem profiniteLayerCup_deflation_square_id
   rw [← tateCup_bottomBridge_B2 A B hWU i m]
   -- Engine equation over `H := G⧸W`, subgroup `P := quotOfQuot W U`.
   have hEng := tateCup_deflation_cup (Rep.quotientToInvariants A (W : Subgroup G))
-    (Rep.quotientToInvariants B (W : Subgroup G)) (U := quotOfQuot (W : Subgroup G) (U : Subgroup G))
+    (Rep.quotientToInvariants B (W : Subgroup G)) (U := quotOfQuot (W : Subgroup G)
+        (U : Subgroup G))
     i m hi hq
   -- Step 1 (landed & green): unfold the negative-factor transition to expose the
   -- `deflation (A^W) P i ≫ isoOCP.hom` shape matching the finite engine `hEng` RHS.
   unfold tateProfiniteTransition
   -- Reconcile the finite engine's raw-tensor target `tateInf (A^W ⊗ B^W) P (i+m)`
   -- with the pairing object via coefficient naturality of `tateInf`.
-  have hNat := tateInf_naturality (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B (W : Subgroup G))
+  have hNat := tateInf_naturality (Rep.quotientToInvariants A (W : Subgroup G)
+      ⊗ Rep.quotientToInvariants B (W : Subgroup G))
     (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G)) (tensorCoeff A B (W : Subgroup G))
     (U := quotOfQuot (W : Subgroup G) (U : Subgroup G)) (i + m) hq
   -- Bridge the positive `B`-factor inflation and the target inflation to `tateInf`.
@@ -1608,7 +1677,8 @@ theorem profiniteLayerCup_deflation_square_id
         tateCohomologyIsoOfCompatiblePair
             (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G) (U : Subgroup G) hWU).symm
             (infTransCoeffIso B (W : Subgroup G) (U : Subgroup G) hWU) (m.toNat : ℤ) ≪≫
-        tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat) with hpreIso
+        tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B
+            (U : Subgroup G)) m.toNat) with hpreIso
   rw [← cancel_epi preIso.hom]
   simp only [hpreIso, MonoidalCategory.whiskerLeftIso_hom, Iso.trans_hom, eqToIso.hom,
     MonoidalCategory.whiskerLeft_comp, Category.assoc]
@@ -1656,7 +1726,8 @@ and inflating the target from `G/U` to `G/W`.
 This is the finite-layer deflation–cup square `tateCup_deflation_cup`
 (`prop:profinite-cup-deflation-cup`) for the finite group `G/W` with normal
 subgroup `U/W`, threaded through the third-isomorphism transport isos
-(`QuotientGroup.quotientQuotientEquivQuotient`/`infTransCoeffIso`). It is the transport-heavy core of the
+(`QuotientGroup.quotientQuotientEquivQuotient`/`infTransCoeffIso`). It is the transport-heavy core
+of the
 cocone compatibility; `profiniteLayerCup_naturality` follows from it by the
 limit-cone law `tateProfiniteπ_comp_transition` on the negative factor and the
 colimit cocone law for `tateProfiniteι` on the target. Proof deferred; the
@@ -1713,12 +1784,14 @@ theorem profiniteLayerCup_deflation_square (C : Rep k G) (φ : A ⊗ B ⟶ C)
           groupCohomology.map (MonoidHom.id (G ⧸ (W : Subgroup G)))
             (fixedRepMap (A ⊗ B) C φ (W : Subgroup G)) (i + m).toNat := by
     simp only [inflationMap]
-    rw [← groupCohomology.map_comp (A := (Rep.quotientToInvariants (A ⊗ B : Rep k G) (U : Subgroup G)))
+    rw [← groupCohomology.map_comp (A := (Rep.quotientToInvariants (A ⊗ B : Rep k G)
+        (U : Subgroup G)))
           (MonoidHom.id (G ⧸ (U : Subgroup G)))
           (QuotientGroup.map (N := (W : Subgroup G)) (U : Subgroup G) (MonoidHom.id G)
             (by simpa using hWU))
           (fixedRepMap (A ⊗ B) C φ (U : Subgroup G)) (fixedIncl (A := C) hWU),
-      ← groupCohomology.map_comp (A := (Rep.quotientToInvariants (A ⊗ B : Rep k G) (U : Subgroup G)))
+      ← groupCohomology.map_comp (A := (Rep.quotientToInvariants (A ⊗ B : Rep k G)
+          (U : Subgroup G)))
           (QuotientGroup.map (N := (W : Subgroup G)) (U : Subgroup G) (MonoidHom.id G)
             (by simpa using hWU))
           (MonoidHom.id (G ⧸ (W : Subgroup G)))
@@ -2063,7 +2136,8 @@ noncomputable def profiniteLayerCupPos (C : Rep k G) (φ : A ⊗ B ⟶ C)
   haveI : NeZero p.toNat := ⟨by omega⟩
   exact
     MonoidalCategory.tensorHom
-        ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) p.toNat).inv ≫
+        ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A
+            (U : Subgroup G)) p.toNat).inv ≫
           eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ p)]))
         (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) q.toNat)) ≫
       profiniteLayerCup A B C φ p q hq (by omega) U
@@ -2130,7 +2204,8 @@ theorem profiniteLayerCupPos_apply (C : Rep k G) (φ : A ⊗ B ⟶ C)
   rw [TensorProduct.map_tmul, TensorProduct.map_tmul]
   simp only [LinearMap.comp_apply, LinearMap.id_apply]
   -- Rewrite the positive-degree Tate cup via the explicit `cupH` formula.
-  rw [tateCup_explicit_pos (Rep.quotientToInvariants A (U : Subgroup G)) (Rep.quotientToInvariants B (U : Subgroup G))
+  rw [tateCup_explicit_pos (Rep.quotientToInvariants A (U : Subgroup G))
+      (Rep.quotientToInvariants B (U : Subgroup G))
     (Rep.quotientToInvariants C (U : Subgroup G))
     (tensorCoeff A B (U : Subgroup G) ≫ fixedRepMap (A ⊗ B) C φ (U : Subgroup G)) m n]
   -- Normalise the positive-factor degrees, remove identities/`functor.map`, collapse
@@ -2146,7 +2221,8 @@ theorem profiniteLayerCupPos_apply (C : Rep k G) (φ : A ⊗ B ⟶ C)
   have hcol : ∀ (Z : groupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (m + n)),
       (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
           ((m : ℤ) + (n : ℤ)).toNat).hom.hom
-        ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (m + n)).inv.hom Z)
+        ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
+            (m + n)).inv.hom Z)
         = Z :=
     fun Z => ModuleCat.hom_inv_apply
       (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (m + n)) Z
@@ -2202,7 +2278,8 @@ theorem functorMap_fixedRepMap_comp_inflationMap (C : Rep k G) (φ : A ⊗ B ⟶
               (QuotientGroup.map (N := W) U (MonoidHom.id G) (by simpa using hWU))
               (fixedIncl (A := (A ⊗ B : Rep k G)) hWU) n
           ≫ groupCohomology.map (MonoidHom.id (G ⧸ W)) (fixedRepMap (A ⊗ B) C φ W) n := by
-    rw [← groupCohomology.map_comp (A := (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)) (MonoidHom.id (G ⧸ U))
+    rw [← groupCohomology.map_comp (A := (Rep.quotientToInvariants (A ⊗ B : Rep k G) U))
+        (MonoidHom.id (G ⧸ U))
           (QuotientGroup.map (N := W) U (MonoidHom.id G) (by simpa using hWU))
           (fixedRepMap (A ⊗ B) C φ U) (fixedIncl (A := C) hWU),
       ← groupCohomology.map_comp (A := (Rep.quotientToInvariants (A ⊗ B : Rep k G) U))
@@ -2222,11 +2299,13 @@ private theorem inflationMap_degree_eqToHom {M : Rep k G} {W U : Subgroup G}
     [W.Normal] [U.Normal] (hWU : W ≤ U) {a b : ℕ} (hab : a = b)
     (z : groupCohomology (Rep.quotientToInvariants M U) a) :
     (eqToHom (by rw [hab] :
-        groupCohomology (Rep.quotientToInvariants M W) a = groupCohomology (Rep.quotientToInvariants M W) b)).hom
+        groupCohomology (Rep.quotientToInvariants M W) a = groupCohomology
+            (Rep.quotientToInvariants M W) b)).hom
         ((inflationMap (A := M) hWU a).hom z)
       = (inflationMap (A := M) hWU b).hom
           ((eqToHom (by rw [hab] :
-            groupCohomology (Rep.quotientToInvariants M U) a = groupCohomology (Rep.quotientToInvariants M U) b)).hom z) := by
+            groupCohomology (Rep.quotientToInvariants M U) a = groupCohomology
+                (Rep.quotientToInvariants M U) b)).hom z) := by
   subst hab; simp
 
 omit [TotallyDisconnectedSpace G] in
@@ -2288,7 +2367,8 @@ theorem profiniteLayerCupPos_naturality (C : Rep k G) (φ : A ⊗ B ⟶ C)
             ((inflationMap (A := (A ⊗ B : Rep k G)) hWU (p.toNat + q.toNat)).hom
               (finiteLayerCup A B (U : Subgroup G) p.toNat q.toNat x y)) :=
     congrArg
-      (fun m : groupCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) (U : Subgroup G)) (p.toNat + q.toNat)
+      (fun m : groupCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) (U : Subgroup G))
+          (p.toNat + q.toNat)
           ⟶ groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (p.toNat + q.toNat) =>
         m.hom (finiteLayerCup A B (U : Subgroup G) p.toNat q.toNat x y)) key
   rw [← key2]
@@ -2400,7 +2480,8 @@ theorem exists_profiniteCupPairingPos (C : Rep k G) (φ : A ⊗ B ⟶ C)
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Coefficient/braiding bridge for the both-positive finite layer.** Swapping
-the two positive layer factors via the braiding `β_ (Rep.quotientToInvariants B U) (Rep.quotientToInvariants A U)`
+the two positive layer factors via the braiding
+`β_ (Rep.quotientToInvariants B U) (Rep.quotientToInvariants A U)`
 and then applying the `A ⊗ B` coefficient map `tensorCoeff` followed by the layer
 coefficient map `fixedRepMap φ` equals applying the `B ⊗ A` coefficient map
 `tensorCoeff` followed by the layer coefficient map of the braided pairing
@@ -2411,7 +2492,8 @@ send `b ⊗ a ↦ φ (a ⊗ b)`.  Reusable, and independent of the degree bookke
 -- (coefficient/braiding bridge for the both-positive layer cup)
 theorem tensorCoeff_braiding_fixedRepMap (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (U : Subgroup G) [U.Normal] :
-    (β_ (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A (U : Subgroup G))).hom ≫
+    (β_ (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A
+        (U : Subgroup G))).hom ≫
         CFT.ProfiniteCohomology.tensorCoeff A B U ≫ fixedRepMap (A ⊗ B) C φ U
       = CFT.ProfiniteCohomology.tensorCoeff B A U ≫
           fixedRepMap (B ⊗ A : Rep k G) C ((β_ B A).hom ≫ φ) U := by
@@ -2451,7 +2533,8 @@ theorem profiniteLayerCupPos_graded_comm (C : Rep k G) (φ : A ⊗ B ⟶ C)
         ((β_ (groupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) p.toNat)
               (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) q.toNat)).hom ≫
           profiniteLayerCupPos B A C ((β_ B A).hom ≫ φ) q p hq hp U ≫
-            eqToHom (congrArg (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) d.toNat)
+            eqToHom (congrArg (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C
+                (U : Subgroup G)) d.toNat)
               (show (q + p : ℤ) = p + q by ring))) := by
   have hUn : (U : Subgroup G).Normal := U.isNormal'
   have : NeZero p.toNat := ⟨by omega⟩
@@ -2463,7 +2546,8 @@ theorem profiniteLayerCupPos_graded_comm (C : Rep k G) (φ : A ⊗ B ⟶ C)
   erw [ModuleCat.MonoidalCategory.braiding_hom_apply x y]
   rw [profiniteLayerCupPos_apply B A C ((β_ B A).hom ≫ φ) q p hq hp U y x]
   rw [finiteLayerCup_apply, finiteLayerCup_apply]
-  rw [CFT.Cup.cupH_graded_comm (Rep.quotientToInvariants A (U : Subgroup G)) (Rep.quotientToInvariants B (U : Subgroup G))
+  rw [CFT.Cup.cupH_graded_comm (Rep.quotientToInvariants A (U : Subgroup G))
+      (Rep.quotientToInvariants B (U : Subgroup G))
     p.toNat q.toNat x y]
   -- Helper: move a degree `eqToHom` past `groupCohomology.map` (functoriality in the
   -- degree slot); cf. `inflationMap_degree_eqToHom`, `tateIso_eqToHom_collapse`.
@@ -2496,19 +2580,23 @@ theorem profiniteLayerCupPos_graded_comm (C : Rep k G) (φ : A ⊗ B ⟶ C)
           ((groupCohomology.map (MonoidHom.id (G ⧸ (U : Subgroup G)))
               (CFT.ProfiniteCohomology.tensorCoeff A B (U : Subgroup G)) (q.toNat + p.toNat)).hom
             ((groupCohomology.map (MonoidHom.id (G ⧸ (U : Subgroup G)))
-                (β_ (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A (U : Subgroup G))).hom
+                (β_ (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A
+                    (U : Subgroup G))).hom
                   (q.toNat + p.toNat)).hom
-              (cupH (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A (U : Subgroup G))
+              (cupH (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A
+                  (U : Subgroup G))
                 q.toNat p.toNat y x)))
         = (groupCohomology.map (MonoidHom.id (G ⧸ (U : Subgroup G)))
               (fixedRepMap (B ⊗ A) C ((β_ B A).hom ≫ φ) (U : Subgroup G)) (q.toNat + p.toNat)).hom
             ((groupCohomology.map (MonoidHom.id (G ⧸ (U : Subgroup G)))
                 (CFT.ProfiniteCohomology.tensorCoeff B A (U : Subgroup G)) (q.toNat + p.toNat)).hom
-              (cupH (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A (U : Subgroup G))
+              (cupH (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A
+                  (U : Subgroup G))
                 q.toNat p.toNat y x)) := by
     have hmor :
         (groupCohomology.map (MonoidHom.id (G ⧸ (U : Subgroup G)))
-              (β_ (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A (U : Subgroup G))).hom
+              (β_ (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A
+                  (U : Subgroup G))).hom
                 (q.toNat + p.toNat)) ≫
             (groupCohomology.map (MonoidHom.id (G ⧸ (U : Subgroup G)))
               (CFT.ProfiniteCohomology.tensorCoeff A B (U : Subgroup G)) (q.toNat + p.toNat)) ≫
@@ -2523,10 +2611,12 @@ theorem profiniteLayerCupPos_graded_comm (C : Rep k G) (φ : A ⊗ B ⟶ C)
       congr 1
       exact tensorCoeff_braiding_fixedRepMap A B C φ (U : Subgroup G)
     have := congrArg
-      (fun m : groupCohomology (Rep.quotientToInvariants B (U : Subgroup G) ⊗ Rep.quotientToInvariants A (U : Subgroup G))
+      (fun m : groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)
+          ⊗ Rep.quotientToInvariants A (U : Subgroup G))
             (q.toNat + p.toNat) ⟶
           groupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (q.toNat + p.toNat) =>
-        m.hom (cupH (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A (U : Subgroup G))
+        m.hom (cupH (Rep.quotientToInvariants B (U : Subgroup G)) (Rep.quotientToInvariants A
+            (U : Subgroup G))
           q.toNat p.toNat y x)) hmor
     simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using this
   rw [hcomb]
@@ -2630,7 +2720,8 @@ coprojection along a degree equality `d₁ = d₂` commutes past the correspondi
 private theorem tateProfiniteι_deg_cast (C : Rep k G) {d₁ d₂ : ℤ} (hd : d₁ = d₂)
     (hn₁ : ¬ d₁ ≤ 0) (hn₂ : ¬ d₂ ≤ 0) (V : OpenNormalSubgroup G) :
     tateProfiniteι C d₁ hn₁ V ≫ eqToHom (congrArg (tateProfinite C) hd)
-      = eqToHom (congrArg (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (V : Subgroup G)) d.toNat) hd)
+      = eqToHom (congrArg (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C
+          (V : Subgroup G)) d.toNat) hd)
           ≫ tateProfiniteι C d₂ hn₂ V := by
   subst hd
   simp

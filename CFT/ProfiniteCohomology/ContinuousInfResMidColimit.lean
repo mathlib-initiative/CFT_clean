@@ -93,6 +93,20 @@ noncomputable def finiteLayerContDiscreteNatIso :
     ext a
     exact (contLayerIso_inflation_intertwine A n f a).symm)
 
+/-- The components of `finiteLayerContDiscreteNatIso` (API lemma): the per-layer
+identification `contLayerIso`. -/
+@[simp]
+theorem finiteLayerContDiscreteNatIso_hom_app (V : (OpenNormalSubgroup G)ᵒᵖ) :
+    (finiteLayerContDiscreteNatIso A n).hom.app V = (contLayerIso A V n).hom := by
+  simp only [finiteLayerContDiscreteNatIso, NatIso.ofComponents_hom_app]
+
+/-- The inverse components of `finiteLayerContDiscreteNatIso` (API lemma): the inverse of the
+per-layer identification `contLayerIso`. -/
+@[simp]
+theorem finiteLayerContDiscreteNatIso_inv_app (V : (OpenNormalSubgroup G)ᵒᵖ) :
+    (finiteLayerContDiscreteNatIso A n).inv.app V = (contLayerIso A V n).inv := by
+  simp only [finiteLayerContDiscreteNatIso, NatIso.ofComponents_inv_app]
+
 /-- **Middle-term colimit identification** (Part 1 of the colimit iso of
 `layerInfResDiagram A n U`).  For a profinite group `G`, a discrete `G`-module
 `A` (`hA : IsDiscrete A`), an open normal `U ⊴ G` and `n : ℕ`, the colimit of the
@@ -113,6 +127,23 @@ noncomputable def layerInfResMidColimIso (hA : IsDiscrete A) :
   -- Step 3: the forgotten `ModuleCat`-level finite-layer colimit.
   (((isColimit_forget_finiteLayerCocone A hA n).some).coconePointUniqueUpToIso
       (colimit.isColimit (finiteLayerSystemCont A n ⋙ forgetTopModuleCat k))).symm
+
+/-- The colimit leg of `layerInfResMidColimIso` at a layer `V ≤ U` (API lemma): the inverse
+of the per-layer identification `contLayerIso`, followed by the forgotten continuous inflation
+`continuousInf (discreteModel A) n V`. -/
+theorem ι_layerInfResMidColimIso_hom (hA : IsDiscrete A) (V : LayerInfResIndexCat U) :
+    colimit.ι (layerInfResMid A n U) V ≫ (layerInfResMidColimIso A n U hA).hom
+      = (contLayerIso A V.obj n).inv
+          ≫ (forgetTopModuleCat k).map
+            (continuousInf (discreteModel A) n (V.obj.unop : Subgroup G)) := by
+  rw [layerInfResMidColimIso]
+  simp only [Iso.trans_hom, Iso.symm_hom]
+  change colimit.ι ((layerInfResIndex U).ι ⋙ finiteLayerSystem A n) V ≫ _ = _
+  rw [Functor.Final.ι_colimitIso_hom_assoc, HasColimit.ι_isoOfNatIso_hom_assoc,
+    colimit.comp_coconePointUniqueUpToIso_inv]
+  simp only [Iso.symm_hom, finiteLayerContDiscreteNatIso_inv_app,
+    Functor.mapCocone_ι_app, finiteLayerCocone_ι_app]
+  rfl
 
 /-! ### Colimit identification of the left (constant) term
 
@@ -180,9 +211,10 @@ theorem layerInfResColimSquareLeft (hA : IsDiscrete A) :
     (layerInfResLeftColimIso A n U).hom
         ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel A) n (U : Subgroup G))
       = colimMap (layerInfResInf A n U) ≫ (layerInfResMidColimIso A n U hA).hom := by
-  -- Length (≈60 lines): necessary — the two colimit legs (`hL`, `hM`), the identification of the
-  -- agreement isos with `contLayerIso` (`hagree`, `hVagree`), and the change-of-group intertwining
-  -- (`hkey`); each step is one Mathlib/API lemma. No general lemma to extract beyond the existing
+  -- Length (≈50 lines): necessary — the left colimit leg (`hL`; the middle leg is the extracted
+  -- `ι_layerInfResMidColimIso_hom`), the identification of the agreement isos with `contLayerIso`
+  -- (`hagree`, `hVagree`), and the change-of-group intertwining (`hkey`); each step is one
+  -- Mathlib/API lemma. No further general lemma to extract beyond the existing
   -- `contLayerIso_inflation_intertwine`; strategy direct (colimit.hom_ext), not circular.
   have hUN : (U : Subgroup G).Normal := U.isNormal'
   refine colimit.hom_ext (fun V => ?_)
@@ -197,18 +229,7 @@ theorem layerInfResColimSquareLeft (hA : IsDiscrete A) :
     exact Category.id_comp _
   -- Middle colimit-leg: cofinality ≫ continuous↔discrete diagram iso ≫ forgotten
   -- finite-layer colimit identify the leg with `contLayerIso⁻¹ ≫ forget continuousInf`.
-  have hM : colimit.ι (layerInfResMid A n U) V ≫ (layerInfResMidColimIso A n U hA).hom
-      = (contLayerIso A V.obj n).inv
-          ≫ (forgetTopModuleCat k).map
-            (continuousInf (discreteModel A) n (V.obj.unop : Subgroup G)) := by
-    rw [layerInfResMidColimIso]
-    simp only [Iso.trans_hom, Iso.symm_hom]
-    change colimit.ι ((layerInfResIndex U).ι ⋙ finiteLayerSystem A n) V ≫ _ = _
-    rw [Functor.Final.ι_colimitIso_hom_assoc, HasColimit.ι_isoOfNatIso_hom_assoc,
-      colimit.comp_coconePointUniqueUpToIso_inv]
-    simp only [finiteLayerContDiscreteNatIso, Iso.symm_hom, NatIso.ofComponents_inv_app,
-      Functor.mapCocone_ι_app, finiteLayerCocone_ι_app]
-    rfl
+  have hM := ι_layerInfResMidColimIso_hom A n U hA V
   -- Change-of-group intertwining: `contLayerIso` carries the discrete inflation
   -- `inflationMap` to the forgotten continuous inflation `continuousInflationMap`.
   -- The left agreement iso is the layer identification at the top layer `U`.

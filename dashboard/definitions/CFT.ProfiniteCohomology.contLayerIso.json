@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contLayerIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "none needed in this task: the existing API lemmas `contLayerIso_hom` and `contLayerIso_eq_bridgeU` (CupColimitCont)",
+   "outcome": "named only in raw (uncaptured) traces; measured not load-bearing: once `layerInfResColimSquareLeft` is captured its needs_ours is []; in the leave-one-out for `continuousLayerTransportMap_naturality` dropping it from s0 still passes",
+   "evidence": ".lake/s-mid.json; lake env lean .lake/probe-ltn3.lean (`without CFT.ProfiniteCohomology.contLayerIso: OK`)"
+  }
+ ],
+ "reason": "Composite iso (`mapIso` of the coefficient iso, then `finiteGroupCohomologyIso`); consumers rewrite with `contLayerIso_hom` / `contLayerIso_eq_bridgeU`.",
+ "task": "port-profinitecohomology-l24-1",
+ "date": "2026-10-06"
+}

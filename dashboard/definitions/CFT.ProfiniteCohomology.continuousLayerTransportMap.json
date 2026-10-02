@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousLayerTransportMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportCont.lean",
+   "outcome": "`continuousLayerTransportMap_naturality` (LayerTransportNaturality), before: hb-timeout row at 400k; stored-term probe at 40M: upstream-only-allowed FAIL (ARG Eq.trans … finiteGroupCohomologyIso (Rep.res (layerHom H V.unop).range.subtype …)), all-s0-allowed OK; leave-one-out over the five `CFT.*` constants of s0: only `continuousLayerTransportMap` load-bearing. After the tag: the row re-checks OK at `.implicit` with nothing allowed (4M units). Full build green.",
+   "evidence": "lake env lean .lake/probe-ltn3.lean (leave-one-out over s0's ours: finiteContCochainComplexIso OK, contLayerIso OK, continuousLayerTransportMap FAIL, homogInhomogCochainIso OK, finiteGroupCohomologyIso OK); after tag: lake env lean .lake/probe-ltn.lean (seamcheck.render_template, units 4000000): continuousLayerTransportMap_naturality OK"
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `(finiteGroupCohomologyIso _ n).hom ≫ layerTransportMap A H U n ≫ (finiteGroupCohomologyIso _ n).inv` of known morphisms, same shape as the already-tagged `uSideInflationMap`.",
+ "task": "port-profinitecohomology-l24-1",
+ "date": "2026-10-06"
+}

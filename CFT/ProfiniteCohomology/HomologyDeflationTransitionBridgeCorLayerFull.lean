@@ -148,10 +148,12 @@ variable {k G : Type u} [CommRing k]
   [CompactSpace G] [TotallyDisconnectedSpace G]
   (A : Rep k G) (H : Subgroup G)
 
--- Linter kept off: the two `Fintype` instance binders `hFU`/`hFKV` are part of the port-source
--- statement; dropping them or weakening them to `Finite` would change the signature
--- (PORT_STANDARD rule 5). They became type-unused when the corestriction API moved to `Finite`.
+-- Linters kept off: the two named `Fintype` instance binders `hFU`/`hFKV` are part of the
+-- port-source statement; dropping them, unnaming them or weakening them to `Finite` would change
+-- the signature (PORT_STANDARD rule 5; the sigdiff is textual). They became unused when the
+-- corestriction API moved to `Finite`.
 set_option linter.unusedFintypeInType false in
+set_option linter.unusedVariables false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Homology-level layerBridge / U-corner corestriction collapse.**
 
@@ -235,11 +237,9 @@ theorem tateCorHomologyNeg_layerBridge_Ucorner_collapse
   simp only [Iso.hom_inv_id_assoc]
   -- After telescoping, the goal is exactly the phase-(a) Tate collapse
   -- `tateCorLayerBridge_Ucorner_collapse` whiskered by the two surviving outer
-  -- comparison isos `T1.inv … T2.hom`.  The `Fintype` binders `hFU`/`hFKV` are interface-only
+  -- comparison isos `T1.inv … T2.hom`.  The two `Fintype` binders are interface-only
   -- (the corestriction API now takes `Finite`, so every factor routes through
-  -- `Fintype.ofFinite`); they stay in the statement as at `port-source`.
-  have _hFU := hFU
-  have _hFKV := hFKV
+  -- `Fintype.ofFinite`); they stay in the statement, named, as at `port-source`.
   rw [reassoc_of% (tateCorLayerBridge_Ucorner_collapse A H hVU hVH hUH m)]
 
 end HomologyCorLayerBridge

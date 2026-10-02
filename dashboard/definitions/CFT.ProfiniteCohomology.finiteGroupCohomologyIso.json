@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.finiteGroupCohomologyIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "none needed in this task: the existing API lemma `finiteGroupCohomologyIso_hom` (FiniteGroupCohomology)",
+   "outcome": "named only in raw (uncaptured) traces; measured not load-bearing: `layerInfResColimSquareLeft` captured with needs_ours []; leave-one-out for `continuousLayerTransportMap_naturality`: dropping it from s0 still passes",
+   "evidence": ".lake/s-mid.json; lake env lean .lake/probe-ltn3.lean (`without CFT.ProfiniteCohomology.finiteGroupCohomologyIso: OK`)"
+  }
+ ],
+ "reason": "A composite of the forget-homology comparison and two chain-level `isoOfComponents` isos — not a wrapper to tag; `finiteGroupCohomologyIso_hom` is its API.",
+ "task": "port-profinitecohomology-l24-1",
+ "date": "2026-10-06"
+}

@@ -102,7 +102,7 @@ notes: |
     corLayerTargetDiagram_map]`; both diagrams (functor composites) tagged @[implicit_reducible] in
     TateCorestrictionLimit.lean with rfl `_map` API lemmas; verdict files written.
   * Simp-pruning debris and the two broken docstrings re-joined.
-  Gate (session 2): PENDING
+  Gate (session 2): `bash scripts/port-gate.sh` → GATE PASS (full build green; 0 warnings; statements preserved; 80 theorems in 9 modules, hidden ours 0; hb-timeout 5, not failing). Task stays `open` behind child l25-1-1.
   Lessons:
   - Next time a chunk has one reshaped module of > 500 lines next to plain ones, split it off at the start:
     the plain modules took the whole session (build + 2 seamcheck rounds ≈ 6 min each, warning pass ×4).

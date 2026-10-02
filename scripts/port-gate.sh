@@ -23,6 +23,7 @@ python3 scripts/test_port_gate_unmeasured.py || exit 1
 python3 scripts/test_port_gate_inherited.py || exit 1
 python3 scripts/test_port_gate_classifier.py || exit 1
 python3 scripts/test_port_gate_sigitems.py || exit 1
+python3 scripts/test_port_gate_hbtimeout.py || exit 1
 
 echo "== sorry census"
 python3 scripts/sorry_check.py --check || exit 1

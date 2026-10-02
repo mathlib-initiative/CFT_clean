@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l27-1
 title: "Port 3 ProfiniteCohomology module(s), import level 27, slab 12: DeflationH0Seam, LayerTransportColimitInjective, LayerTransportTermHomologyIdentify"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l04-1, port-profinitecohomology-l24-1, port-profinitecohomology-l25-1, port-profinitecohomology-l26-1, port-profinitecup-l26-1]
 summary: "Port 3 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,37 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 27).
+  2026-10-02 (worker): all three modules ported, green, gate run.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row `fixedRep`), all three modules.
+  - DeflationH0Seam: file-level `attribute [local instance] Fintype.ofFinite` replaced by the named
+    `local instance instFintypeOfFiniteDeflationH0Seam` (Deflation.lean idiom); `omit [Finite G] [Finite P]`
+    on the three theorems that do not use them.
+  - LayerTransportColimitInjective: `layerTransportNatTrans.app` now carries `≫ (hSideCoeffIso …).hom`
+    (l25-1), so `layerTransport_termKernel_dies_deg0` strips the iso with `layerTransportNatTrans_app` and
+    the iso's inverse; its unused statement binder `hA` is kept and silenced with `have _ := hA` (list for
+    Edison, TechDebt §21). `layerTransportMap_zero_mono` shortened 55 -> 20 lines (mono of
+    `map … 0 ≫ H0Iso.hom ≫ shortComplexH0.f` via `map_H0Iso_hom_f`, `mono_of_mono`).
+  - LayerTransportTermHomologyIdentify: port-source statement of `layerTransport_core_cochain_identity`
+    did not elaborate (`failed to synthesize CompactSpace ↥H`) because the landed ContCochainLayerColim had
+    turned an unused `haveI : Finite (H' ⧸ U)` into `have`, which kept it in the term and added a
+    `[CompactSpace H']` parameter to `isIso_contFiniteLayerCochainInclusion_app` and
+    `contFiniteLayerCochainSystemIso` (a silent signature change vs port-source). Fixed at the source by
+    deleting the unused line; consequence: `hSideContCochainColimApexIso`'s `hHc` (LayerTransportHSideOrdinaryColim)
+    became unused, kept with `have _ := hHc` (list for Edison). Dropped the scoped
+    `respectTransparency.types false` on `layerTransportMap_eq_conj_homologyMap_core` (not needed).
+  - Tagged `@[implicit_reducible]` (verdict files written): deflationH0, uSysHomologyIso, hSysHomologyIso,
+    uSideInhomogContSystem, uSideContCochainInclusionAppIso, uSideContCochainSystemInhomogIso,
+    uSideInhomogRelabelIso, uSideCochainContSystemIso, contFiniteLayerCochainInclusion,
+    contFiniteLayerCochainSystemIso.
+  - Declared seams (annotated, verdicts cited): `uSys_hom_app` (finiteGroupCohomologyIso et al., api-lemma),
+    `layerTransport_core_cochain_identity` (contCochainComplexPost api-lemma, cochainsIsoOfCompatiblePair restructured).
+  - erw kept (rw tested and failed, commented at each site): DeflationH0Seam `deflationH0_comp_canonicalInf`;
+    TermHomologyIdentify `uSys_hom_app` (both lemmas) and `hcod` (`Category.comp_id` only; `hcancel` demoted to rw).
+  Lessons:
+  - Next time a port-source statement fails with "failed to synthesize" for an instance nobody provides,
+    `#check @` the callee here vs its port-source source: a `haveI` -> `have` linter fix in an instance/def
+    body keeps an unused instance in the term and silently adds a section-variable parameter (sigdiff is
+    text-only and cannot see it). Fix by deleting the unused `have`, not by adding a binder downstream.
+  - Next time `mono_comp' inferInstance …` fails to synthesize a `Mono` that `inferInstance` finds as a
+    named `have`, name the instances first: inferInstance inside nested explicit arguments is elaborated
+    before its type is known.

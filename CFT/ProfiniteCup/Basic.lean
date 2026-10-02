@@ -1625,7 +1625,6 @@ theorem tateCohomologyIsoOfCompatiblePair_eqToHom_cast
         ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ d').hom := by
   subst h; simp
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Identity-pairing core of the finite-layer transported deflation-cup
 square.** The special case `C := A ⊗ B`, `φ := 𝟙 (A ⊗ B)` of

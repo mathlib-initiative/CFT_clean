@@ -76,7 +76,10 @@ finite-layer cochain systems (each finite discrete layer has
 noncomputable def hSideContCochainColimApexIso (hHc : IsClosed (H : Set G))
     (hA : IsDiscrete A) :
     colimit (hSideContCochainSystem A H) ≅ contCochainComplex (Rep.res H.subtype A) := by
-  haveI : CompactSpace ↥H := isCompact_iff_compactSpace.mp hHc.isCompact
+  -- `hHc` is part of the `port-source` signature, but compactness of `H` is no longer used:
+  -- `contFiniteLayerCochainSystemIso` takes no `CompactSpace` (see its instance in
+  -- `ContCochainLayerColim.lean`).  Kept, and silenced with a use (TechDebt.md Part II §21).
+  have _ := hHc
   -- Chain-level colimit cocone over the *discrete* finite-layer cochain system,
   -- apex `contCochainComplex (res A)`.
   have hcoch := (isColimit_finiteLayerCochainCocone (Rep.res H.subtype A)

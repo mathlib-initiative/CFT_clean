@@ -7942,5 +7942,22 @@
    "CFT.ProfiniteCup.layerHomLinearEquiv"
   ],
   "note": "Same mechanism as `LayerEvalPairingBridge::layerEvalPairing_bridge` (task port-profinitecup-l27-1): without the marker `rw [CFT.Cup.evalPairing_hom_tmul]` finds no occurrence; unfold set uncaptured (78 constants), CFT definitions in it carry api-lemma verdicts (cited). Two `erw` kept for the same reason as there (rw: 'did not find an occurrence of the pattern')."
+ },
+ "CFT.ProfiniteCohomology.LayerTransportTermHomologyIdentify::backward.isDefEq.respectTransparency=false::layerTransport_core_cochain_identity": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.contCochainComplexPost",
+   "CFT.Foundations.cochainsIsoOfCompatiblePair"
+  ],
+  "note": "Seamcheck (task port-profinitecohomology-l27-1) after tagging the uSide*/contFiniteLayer* wrappers: the load-bearing CFT set is `contCochainComplexPost` (verdict api-lemma, port-profinitecohomology-l03-1) and `cochainsIsoOfCompatiblePair` (verdict restructured, port-classformations-l04-1); both verdicts cited, budget not re-spent. The proof's degreewise `show` computes `cochainsMapOfCompatiblePair`, `contCochainInclusion` and `contCochainComplexPost` on a cochain `x` at once; removing the seam means an element-level `_f_apply` API for `cochainsMapOfCompatiblePair` (none exists yet) plus `contCochainComplexPost_f_hom_apply`."
+ },
+ "CFT.ProfiniteCohomology.LayerTransportTermHomologyIdentify::backward.isDefEq.respectTransparency=false::uSys_hom_app": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.finiteGroupCohomologyIso",
+   "CFT.ProfiniteCohomology.homogInhomogCochainIso",
+   "CFT.ProfiniteCohomology.finiteContCochainComplexIso"
+  ],
+  "note": "Seamcheck (task port-profinitecohomology-l27-1): DEFAULT-FAIL row (not captured); `needs_ours` names `finiteGroupCohomologyIso` (verdict api-lemma, port-profinitecohomology-l24-1), `homogInhomogCochainIso` (api-lemma, port-profinitecohomology-l02-1-1), `finiteContCochainComplexIso` (api-lemma, port-profinitecohomology-l03-1); verdicts cited. The seam is the `erw [Iso.inv_hom_id, Category.id_comp]` cancelling `(finiteGroupCohomologyIso _ n).inv` against the `NatIso.ofComponents … .inv.app U` leg of `uSideCochainBridgeNatIso`, whose objects are spelled through `Colimit.lean`'s private `homologyFunctorN`; `rw` fails even under the flag (`Did not find an occurrence of the pattern Iso.inv ?self ≫ Iso.hom ?self`), and `simp only [NatIso.ofComponents_inv_app]` does not fire there."
  }
 }

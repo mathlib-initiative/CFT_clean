@@ -113,6 +113,7 @@ theorem uSideInhomogContMap_comp {W V U : OpenNormalSubgroup G}
 functor bridging `uSideCochainSystem` and `uSideContCochainSystem`): objects
 `inhomogeneousCochains (uSideContRep A H U)`, transitions `uSideInhomogContMap`. -/
 -- blueprint.tex triviality:sylow (2), profinite-cohom:colim (intermediate inhomogeneous system)
+@[implicit_reducible]
 noncomputable def uSideInhomogContSystem (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ CochainComplex (ModuleCat k) ℕ where
   obj U := inhomogeneousCochains (uSideContRep A H U.unop)
@@ -126,6 +127,7 @@ continuous, so the continuous-cochain inclusion `contCochainInclusion
 (uSideContRep A H U)` is an isomorphism (domain-side analogue of
 `finiteLayerContCochainIso`; reuses `isIso_contCochainInclusion`). -/
 -- blueprint.tex prop:colim-finite (finite layer: continuous = all cochains, domain side)
+@[implicit_reducible]
 noncomputable def uSideContCochainInclusionAppIso (U : OpenNormalSubgroup G) :
     contCochainComplex (uSideContRep A H U) ≅ inhomogeneousCochains (uSideContRep A H U) := by
   haveI : DiscreteTopology (↥H ⧸ (U : Subgroup G).subgroupOf H) :=
@@ -136,6 +138,7 @@ noncomputable def uSideContCochainInclusionAppIso (U : OpenNormalSubgroup G) :
 `uSideContCochainInclusionAppIso`; naturality is
 `contCochainsMap_comp_contCochainInclusion` for the transition data. -/
 -- blueprint.tex prop:colim-finite, profinite-cohom:colim (continuous = inhomogeneous, domain side)
+@[implicit_reducible]
 noncomputable def uSideContCochainSystemInhomogIso (n : ℕ) :
     uSideContCochainSystem A H ≅ uSideInhomogContSystem A H n :=
   NatIso.ofComponents
@@ -157,6 +160,7 @@ coefficient comparison is the identity, as `uSideContRep A H U` is *definitional
 `uSideContTransHom = (layerGroupEquiv U)⁻¹ ∘ layerRangeMap ∘ (layerGroupEquiv V)`
 together with `cochainsMap_comp` and `cochainsMap_hom_congr'`. -/
 -- blueprint.tex triviality:sylow (2), profinite-cohom:functor-limit (b) (group-iso relabel)
+@[implicit_reducible]
 noncomputable def uSideInhomogRelabelIso (n : ℕ) :
     uSideInhomogContSystem A H n ≅ uSideCochainSystem A H n :=
   NatIso.ofComponents
@@ -208,6 +212,7 @@ transitions `cochainsMap (uSideContTransHom …) (uSideContCoeff …)`):
   (the group-iso relabel of `groupCohomology.cochainsMap`), natural by the
   `layerRangeMap`/`uSideContTransHom` tower compatibility. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite, profinite-cohom:colim
+@[implicit_reducible]
 noncomputable def uSideCochainContSystemIso (n : ℕ) :
     uSideCochainSystem A H n ≅ uSideContCochainSystem A H :=
   (uSideInhomogRelabelIso A H n).symm ≪≫ (uSideContCochainSystemInhomogIso A H n).symm

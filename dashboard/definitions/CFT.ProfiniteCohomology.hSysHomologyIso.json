@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.hSysHomologyIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportTermHomologyIdentify.lean: it is a transparent wrapper — an iso composite of `hSideBridgeNatIso`, `isoWhiskerLeft`s of `finiteLayerBridgeNatIso` and of the whiskered `contFiniteLayerCochainSystemIso` (app lemma `hSysHomologyIso_inv_app`).",
+   "outcome": "WORKS: removed from the load-bearing set of hSysHomologyIso_inv_app; no downstream breakage.",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.{DeflationH0Seam,LayerTransportTermHomologyIdentify,ContCochainLayerColim,LayerTransportColimHomologyU}: before the tags (.lake/seams.json) hidden ours 4 theorems (deflationH0_comp_canonicalInf, hSysHomologyIso_inv_app, layerTransport_core_cochain_identity with 9 CFT defs, uSys_hom_app); after (.lake/seams2.json) the tagged definition no longer appears in any load-bearing set; full lake build green."
+  }
+ ],
+ "reason": "Transparent wrapper (an iso composite of `hSideBridgeNatIso`, `isoWhiskerLeft`s of `finiteLayerBridgeNatIso` and of the whiskered `contFiniteLayerCochainSystemIso` (app lemma `hSysHomologyIso_inv_app`)); tagged in its defining module per PORT_STANDARD §5.",
+ "task": "port-profinitecohomology-l27-1",
+ "date": "2026-10-02"
+}

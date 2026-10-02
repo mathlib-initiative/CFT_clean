@@ -3,12 +3,12 @@
  "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "API lemma `cosetFiberEquiv_apply_coe` (`(cosetFiberEquiv U g₀ u : G) = g₀ * u`, `rfl`); its only consumer (`deflation_tateNegClass_fiberwise`) rewrites with `Equiv.sum_comp` then `simp only [cosetFiberEquiv_apply_coe]`",
-   "outcome": "the consumer route is API-only; the definition is listed only in the UNMINIMISED recorded set of infCochain_tateNegOneCupCochain, a row seamcheck cannot capture (the .implicit re-check fails even with every recorded constant unfoldable, so no load-bearing set is attributable)",
-   "evidence": "python3 .lake/qc/qcheck.py CFT.ProfiniteCup.Basic CFT.ProfiniteCup.infCochain_tateNegOneCupCochain: okAll=false; seamcheck row captured=false"
+   "fix": "API lemma `cosetFiberEquiv_apply_coe` (`(cosetFiberEquiv U g₀ u : G) = g₀ * u`); its only consumer (`infCochain_tateNegOneCupCochain`) rewrites with `Equiv.sum_comp`, then `simp only [cosetFiberEquiv_apply_coe]`",
+   "outcome": "while the lemma was proved by `rfl`, simp used it as a dsimp step that leaves no trace, so the consumer still needed the definition unfolded. The stored-term probe at 4M units (.lake/qc/probe.py) showed this: all of s0 allowed passes, and leaving `cosetFiberEquiv` out fails (load-bearing). The lemma is now proved by `simp only [cosetFiberEquiv, Equiv.coe_fn_mk]`, so simp rewrites propositionally. Re-probe: s0 no longer contains the definition and upstream-only-allowed passes.",
+   "evidence": "python3 .lake/qc/probe.py CFT.ProfiniteCup.Basic CFT.ProfiniteCup.infCochain_tateNegOneCupCochain 4000000 A, before: leave-out cosetFiberEquiv FAILS (load-bearing); after: ours=[tensorCoeff, normEndo], upstream-only-allowed: OK"
   }
  ],
- "reason": "a private `Equiv` structure (fibre of `G ↠ G/U` reindexed by `U`), not a wrapper; consumers use `cosetFiberEquiv_apply_coe`",
+ "reason": "a private `Equiv` structure (the fibre of `G ↠ G/U`, reindexed by `U`), not a wrapper. Consumers use `cosetFiberEquiv_apply_coe`, which must not be `rfl`-proved because simp would apply it as an untraced dsimp step.",
  "task": "port-profinitecup-l26-1",
  "date": "2026-10-02"
 }

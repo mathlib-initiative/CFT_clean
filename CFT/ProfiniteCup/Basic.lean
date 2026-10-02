@@ -2538,7 +2538,9 @@ theorem exists_profiniteCupPairingPos (C : Rep k G) (φ : A ⊗ B ⟶ C)
   have := U.isNormal'
   simp only [tateProfiniteι]
   rw [← Category.assoc, ← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+  simp only [Category.assoc]
+  rw [eqToHom_trans, eqToHom_trans, eqToHom_refl, eqToHom_refl, Category.comp_id,
+    Category.comp_id]
   rw [← Category.assoc]
   exact (congrArg (· ≫ eqToHom hC.symm) (core U)).trans (Category.assoc _ _ _)
 

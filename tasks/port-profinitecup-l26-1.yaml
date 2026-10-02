@@ -94,6 +94,11 @@ notes: |
       module instance differs. The fix is a `cupCoeff` evaluation lemma on the res-tensor carrier in
       CFT.Cup.ChangeOfGroup. Both definitions already have api-lemma verdicts (cited, budget not re-spent).
     * `bilinDesc`/`bilinDescFun` are no longer in any ours row, so no verdict is needed.
+    * exists_profiniteCupPairingPos: the first gate re-run captured it (DEFAULT-FAIL at 400k), with the
+      200k-unit minimisation naming bilinDesc and tensorCoeff. At 4M units upstream-only passed, so this was
+      a budget artefact. Its tail `simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]`
+      was replaced by an explicit `rw [eqToHom_trans, ..., eqToHom_refl, ...]` chain. Now the .implicit
+      check passes outright (probe at 400k: implicit-plain OK, 1.3 s).
   - Remaining hidden rows in Basic are upstream-only. Examples: `(𝟙 X).hom z = z`;
     `(Rep.ofHom quotientToInvariants_lift).hom z = ↑z`; `fixedRepMap` on elements via Mathlib's
     `quotientToInvariantsFunctor`, which has no apply lemma upstream; trailing `eqToHom_trans` simp.

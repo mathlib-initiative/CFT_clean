@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.normImageHomologyDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/NormImageHomologyFibreSystem.lean, with a comment saying why it is a wrapper",
+   "outcome": "works: the definition is a transparent wrapper (functor structure literal: `obj V := groupHomology (layerNormImageRep V.2) n`, `map f := groupHomology.map (MonoidHom.id _) (layerNormImageTowerIncl …) n`; laws are proofs). After the tag it left the load-bearing set of homologyπ_layerUniversalNormsCone_comm, normImageLayerShortComplex_exact, normImageToCyclesTrans_comp_homologyπTrans.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json CFT.ClassFormations.{NormImageShortComplexDiagram,RestrictedNormCycleLiftSurj,TateLESLimitExactInput,TateProfiniteGrpLC,UNDegreeZeroFlexibilityCompare,WholeLayerHomologyCompact}: hidden ours 16 -> 0 after the tags/API lemmas (declared ours 2 -> 0 after repointing to unSurjColumnResidualCoeff's equation lemma); lake build of the six modules green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: functor structure literal: `obj V := groupHomology (layerNormImageRep V.2) n`, `map f := groupHomology.map (MonoidHom.id _) (layerNormImageTowerIncl …) n`; laws are proofs",
+ "task": "port-classformations-l18-1",
+ "date": "2026-10-02"
+}

@@ -100,3 +100,4 @@ notes: |
   - Watch for API-lemma simp args reported "unused" next to a seam: the simp lemma cannot fire across an
     `OrderDual`-typed carrier (`flexTateNegOneLimitSubEval_apply` needs `respectTransparency.types`), so the proof is
     closing by defeq — declare it, do not keep the dead simp args.
+  harvested: port-slab-08-finalize

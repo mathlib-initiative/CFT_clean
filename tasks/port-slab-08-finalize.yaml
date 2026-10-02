@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-08-finalize
 title: 'Slab 8 finalize: verify the 50 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l14-1
@@ -59,3 +59,31 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.DeflationTermCompactNeg, ClassFormations.DeflationTermCompactNegOne, ClassFormations.DegreeZeroFlexibilityResidualLift, ClassFormations.DegreeZeroFlexibilitySurjective, ClassFormations.LayerTateProfiniteGrp, ClassFormations.NegOneQuotFibreSystem, ClassFormations.NormImageHomologyFibreSystem, ClassFormations.ResidualFamilyClosed, ClassFormations.RestrictedNormSnakeDeflation', ClassFormations.RestrictedNormSnakeDeflationKerMap, ClassFormations.RestrictedTatePresReconcile, ClassFormations.TateDeltaLayerContinuity, ClassFormations.TateLESLimitExactNormSideExactFibre, ClassFormations.TateLESUNNormQuotIntersection, ClassFormations.TateProfiniteNegOneIsoQuot, ClassFormations.TransportTermContinuity, ClassFormations.UNDegreeZeroFlexibility, ClassFormations.UNExactNegOneFibreSystem, ClassFormations.UNMapSurjective, ClassFormations.UNRelNegOneFibreNonempty, ClassFormations.UNResidu
+
+  Session 1 (2026-10-01, worktree_000228, base 331602662) — complete, no Lean change.
+  * Build green (4500 jobs), gate PASS, tracked sorries `[]` (the one licensed OPERATOR-ACCEPTED sorry in
+    CorLayerCoeffTransport has its open fill task sorry-cor-layer-coeff-transport; not a tracked hole). The list holds 52
+    modules, not 50. PR-view checks over the 141 PR files (base a42a65732 = merge-base main; slab 7 not merged yet): rule 1
+    OK, 0 warnings besides the licensed sorry (lake .trace logs), statements preserved (1 reshaped module, slab 7's).
+  * Seamcheck over the 52 (`--cache none --jobs 8 --timeout 5400`, 7 min): 375 theorems, 0 hb_timeout,
+    `hidden ours 0; declared ours 1` on port/cft and on the merge base. Report tasks/sources/slab-08-report.md; twin
+    dashboard/slabs/slab-08.json.
+  * Ledger check OK: 11 declared rows all annotated (the captured ours row cites interLevelCompact's api-lemma verdict);
+    12 uncaptured rows judged by irreducible probes (report §4.1), all clean; the `construction` annotation on
+    deflationTateNeg_desc is over-stated (clean with both defs irreducible; without the marker it fails identically with or
+    without the attribute).
+  * Found, listed, not changed: sigdiff's verbatim-move exemption matched a homonym `instFintypeOfFiniteLocal` in another
+    namespace (report §7 item 2, TechDebt §F36); three public homonym local instances remain in CFT.ProfiniteCohomology.
+  * TechDebt.md: §P8, §F36, Part II §8, §12, §20, §21 (net +68 lines). 5 tasks marked harvested.
+
+  Lessons:
+  - Next time, judge a `construction` annotation with two compiles, not one: irreducible attribute with the marker (does
+    the def matter?) and marker removed without the attribute (is the marker needed anyway?); the same failure in the
+    second means the cause is Mathlib's (deflationTateNeg_desc, ~4 s each).
+  - Watch for `sigdiff`'s "moved verbatim … to X" lines: the exemption matches short names, so check X declares the same
+    fully qualified constant (TechDebt §F36).
+  - Next time, compute the harvest set against the previous finalize's session BASE (689c2cadc), not its merge tip:
+    chunks that merged while that finalize ran (l16-4, l17-1) are complete at the tip but were not harvested.
+  - Next time, list the proof-term `ours` defs of all uncaptured rows of the slab in one `run_cmd` file importing the
+    affected modules (`.lake/scratch/irr8/list.lean`, 3 s) before writing any probe; `value!` panics on non-defn
+    constants when iterating `env.constants`, filter by `ConstantInfo` kind first.

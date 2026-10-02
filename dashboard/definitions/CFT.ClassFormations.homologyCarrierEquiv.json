@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.homologyCarrierEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/WholeLayerHomologyCompact.lean, with a comment saying why it is a wrapper",
+   "outcome": "works: the definition is a transparent wrapper (iso relabel: `(tateNegLayerPresentation V _ n rfl).toLinearEquiv.toAddEquiv`). After the tag it left the load-bearing set of layerNormTransitionHomology_continuous.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json CFT.ClassFormations.{NormImageShortComplexDiagram,RestrictedNormCycleLiftSurj,TateLESLimitExactInput,TateProfiniteGrpLC,UNDegreeZeroFlexibilityCompare,WholeLayerHomologyCompact}: hidden ours 16 -> 0 after the tags/API lemmas (declared ours 2 -> 0 after repointing to unSurjColumnResidualCoeff's equation lemma); lake build of the six modules green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: iso relabel: `(tateNegLayerPresentation V _ n rfl).toLinearEquiv.toAddEquiv`",
+ "task": "port-classformations-l18-1",
+ "date": "2026-10-02"
+}

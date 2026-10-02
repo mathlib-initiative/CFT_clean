@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.wholeTransitionLift",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (first round of this task)",
+   "outcome": "rejected in review: the body is a `cast` along the propositional degree equation `Int.negSucc ((-i - 1).toNat) = i`, not a transparent wrapper (same ruling as CFT.ClassFormations.flexTransitionLift.json); tag removed",
+   "evidence": "reviewer feedback on worktree_000222, criterion 1"
+  },
+  {
+   "fix": "API lemma `wholeTransitionLift_eq` (cast-free unfolding at `Int.negSucc n`) is the consumer entry point; its own proof changed from `unfold wholeTransitionLift; rw [cast_eq_iff_heq]` to `rw [wholeTransitionLift, cast_eq_iff_heq]` (equation lemma). Every consumer (wholeTransitionLift_continuous, wholeTransitionLift_cycles_neg_one, wholeTransitionLift_desc, …) already rewrites with `wholeTransitionLift_eq`.",
+   "outcome": "worked",
+   "evidence": "lake build CFT.ClassFormations.WholeLayerHomologyCompact green, 0 warnings; python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams_wlhc.json CFT.ClassFormations.WholeLayerHomologyCompact: hidden_needs_ours 0, fail_declared 4 (all upstream-only), no CFT.* name in any `needs` (before the first-round fix, wholeTransitionLift was in the `needs` of wholeTransitionLift_eq)"
+  }
+ ],
+ "reason": "Not a wrapper: the body is a `cast` of `wholeTransitionLiftAux` along a degree equation, so tagging it is not honest; the equation lemma plus `wholeTransitionLift_eq` is the API. Precedent: dashboard/definitions/CFT.ClassFormations.flexTransitionLift.json (port-classformations-l11-1).",
+ "task": "port-classformations-l18-1",
+ "date": "2026-10-01"
+}

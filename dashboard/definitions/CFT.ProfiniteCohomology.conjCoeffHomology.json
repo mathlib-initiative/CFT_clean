@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.conjCoeffHomology",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "add the rfl-API lemma `conjCoeffHomology_hom_apply : (conjCoeffHomology A H σ).hom v = A.ρ σ v` (same module) and rewrite with it in `dcTermHomology_zero_H0Iso` instead of the port-source `have hconj … := by simp only [conjCoeffHomology, …]; rfl`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyDoubleCoset -> hidden_needs_ours 0 (was 2)"
+  }
+ ],
+ "reason": "`Rep.ofHom` of an intertwining map built from `A.ρ σ` with an equivariance proof: a construction, not a transparent wrapper; its pointwise action is the intended unfolding point.",
+ "task": "port-profinitecohomology-l15-1",
+ "date": "2026-10-07"
+}

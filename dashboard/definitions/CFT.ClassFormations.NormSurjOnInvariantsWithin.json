@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.NormSurjOnInvariantsWithin",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`normSurjOnInvariantsWithin_iff` (`Iff.rfl`, CFT/ClassFormations/RestrictedNormCycleLiftSurj.lean); consumers apply `.mp`/`.mpr` or `rw` with it instead of unfolding the predicate",
+   "outcome": "works: normCycle_lift_of_normSurjWithin, normSurjOnInvariantsWithin_of_repIso, normSurjOnInvariantsWithin_of_normSurjOnInvariants pass at .implicit",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams2.json CFT.ClassFormations.{NormImageShortComplexDiagram,RestrictedNormCycleLiftSurj,TateLESLimitExactInput,TateProfiniteGrpLC,UNDegreeZeroFlexibilityCompare,WholeLayerHomologyCompact}: hidden ours 16 -> 0 after the tags/API lemmas (declared ours 2 -> 0 after repointing to unSurjColumnResidualCoeff's equation lemma); lake build of the six modules green, 0 warnings"
+  }
+ ],
+ "reason": "a Prop-valued predicate (`∀ y ∈ invariants, … ∃ x, norm x = y`), not a data wrapper: consumers use its defining `_iff` lemma.",
+ "task": "port-classformations-l18-1",
+ "date": "2026-10-02"
+}

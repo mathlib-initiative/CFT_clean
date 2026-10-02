@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-02** at `04a95ea14` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-02** at `8a14c2269` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -64,11 +64,11 @@ A *seam* is a proof step that typechecks only because a `CFT.*` definition unfol
 | verdict | definitions |
 |---|---:|
 | tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 1121 |
-| api-lemma — a read-off lemma replaces the unfolding | 227 |
+| api-lemma — a read-off lemma replaces the unfolding | 228 |
 | restructured — the definition itself was reshaped | 13 |
 | deferred — fix verified, lands in a named task | 0 |
 | **difficult — intrinsic: the construction roadmap** | **9** |
-| **total** | **1370** |
+| **total** | **1371** |
 
 Inherited hidden `ours` seams in pre-existing modules: **141** remaining of 372 when the baseline was created (2026-09-29), in 84 baselined modules (36 now clear). The baseline only shrinks; the gate does not charge these seams to a PR.
 

@@ -361,6 +361,12 @@
    "commit": "9f899d96b",
    "date": "2026-10-02",
    "note": "52 modules (17.8 kloc); the PR itself carried 16 Lean files (6 slab-8 modules, 10 early slab-9/10 chunk modules); two uncaptured rows the finalize had judged clean were seams, fixed before PR #27 merged; TechDebt lessons audit (182 entries, §F38) landed with this PR"
+  },
+  {
+   "label": "Port slab 9 (PR #29)",
+   "commit": "49aeac6c8",
+   "date": "2026-10-02",
+   "note": "59 modules; clean at slab level (430 theorems, hidden 0, declared 4); the PR carried Cup.TateExplicit (slab 10, landed early), whose 2 hidden ours seams were found by the stored-term probe and fixed before the merge (port-slab-10-fix-2); TechDebt §P9 + the slab-9 harvest"
   }
  ]
 }

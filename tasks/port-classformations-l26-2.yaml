@@ -72,3 +72,4 @@ notes: |
     `Rep.subrepresentation` carrier: `mapQ_apply` then needs the `.types` knob; the fix is at the definition's
     type (state it on `repNormKerRep`), which a port cannot change.
 
+  harvested: port-slab-10-finalize

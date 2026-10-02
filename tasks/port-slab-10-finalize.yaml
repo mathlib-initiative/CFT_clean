@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-10-finalize
 title: 'Slab 10 finalize: verify the 57 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l20-1
@@ -71,3 +71,20 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.GeneralDegreeHomologyDescent, ClassFormations.LayerUniversalNormsCoherence, ClassFormations.NormImageInjective, ClassFormations.TateLESLimitExactZero, ClassFormations.TateProfiniteGrpMapLC, ClassFormations.UNResidualTermCompact, ClassFormations.UNSnakeTermMapContinuity, ClassFormations.UNSurjectivityColumnTermContinuitySurj, Cup.Cohomology, Cyclic.Periodicity, ProfiniteCohomology.DeflationCompatiblePair, ProfiniteCohomology.HomologyCoindIsoCoinf, ProfiniteCohomology.HomologyDeflationTransitionBridge, Triviality.HomTensor, ClassFormations.GeneralDegreeNormKernelInjective, ClassFormations.GeneralDegreeUniversalNormCarrier, ClassFormations.TateLESLimitExactLevelInput, ClassFormations.TateLESMapContinuityLC, ClassFormations.TateLESUNNormQuotZeroTermIso, Cup.ChangeOfGroup, Cup.GradedCommShift, Cyclic.HerbrandG, Duality.DeflationCompatPairBridge, ProfiniteCohomology.CoeffNormCo
+  2026-10-02 (finalize, worktree_000272; two sessions, the first ended before committing): 57 of 60 listed modules landed (3 re-levelled
+  to 43/48/49). Full build green; tracked sorries []; gate PASS. Slab seamcheck: 945 theorems, hidden ours 0, declared ours 9 on both
+  bases; every declared row's definitions hold a verdict (5 difficult, listed in the report). Uncaptured rows probed: 1 hidden ours seam
+  (Duality.FiniteLayerCompatSquare.finiteLayerCompatSquare_negOne, unfolding deflNegCyclesMap) fixed proof-only with
+  deflNegCyclesMap_apply_coe (commit e5ad57398), re-probed clean; 36 others clean; the PR's 27 early-landed later-slab modules measured
+  (hidden ours 0) and Cup.TateConnectingCochain's 3 uncaptured rows probed clean. Report tasks/sources/slab-10-report.md,
+  dashboard/slabs/slab-10.json. TechDebt: §P10 + Part I §3, Part II §8/§13/§17/§20/§21 sharpened (net +55 lines after review round 1); 28 tasks marked harvested.
+  Review round 1 (7b): removed three TechDebt duplications — the Part II §13 `Nonempty`-twin bullet (already in "Shrinks (slab 4)"),
+  the §P10 pkill clause (now cites Part I §4), and the §P10 probe clause (folded into §P8's rule as the marker-removal trigger).
+  Lessons:
+  - Next time, commit a verified Lean fix in a finalize at once, before the report/harvest: session 1 found and fixed the
+    FiniteLayerCompatSquare seam and lost the session with everything uncommitted.
+  - Next time, read the probe's `.lake/seamcheck/hbprobe7d-<Module>-40000000.rows` file instead of waiting for the log: rows print one
+    by one, and in heavy modules (TateNakayama.Duality, CoeffNormCoindBridge) the declared rows took > 20 min after the hidden rows
+    had already printed.
+  - Watch for chunk tasks that remove a proof's transparency markers and leave its row `captured: false`: that is where the slab's only
+    hidden seam sat (TechDebt §P8 probe rule); the probe takes ~2 min per light module.

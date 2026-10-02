@@ -81,3 +81,4 @@ notes: |
   - Watch for: `HomologicalComplex.i_cyclesMk` is stated in the `forget₂ … Ab` form, so `rw` with it fails on a
     `ModuleCat.Hom.hom` goal; keep the port-source `rw [show … from i_cyclesMk _ _ _ _]` spelling.
 
+  harvested: port-slab-10-finalize

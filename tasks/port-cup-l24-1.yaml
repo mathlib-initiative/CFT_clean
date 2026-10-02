@@ -72,3 +72,4 @@ notes: |
     per TechDebt.md §21 (`Fintype.ofFinite` replacement) — do those three edits before the first build.
   - Next time, watch for `rw [show <goal-LHS> = … from lemma]`: it is load-bearing when the lemma is
     stated over `S.X₃` of a concrete short complex (`rw` matches syntactically); do not golf it away.
+  harvested: port-slab-10-finalize

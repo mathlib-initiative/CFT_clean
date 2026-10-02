@@ -88,3 +88,4 @@ notes: |
   - Next time, before calling a Mathlib-only seam "nothing to do", diff its seamcheck `needs` against
     `dashboard/convention.json` `constants`: anything outside it is `upstream` and must be declared and
     annotated (PORT_STANDARD.md §3 rule 4) even though the gate does not ask (cost a review round here).
+  harvested: port-slab-10-finalize

@@ -63,3 +63,4 @@ notes: |
   - next time, before deleting `letI`s flagged by `haveILetI` in a topology-transport proof, check whether
     they supply the instance for a later `continuous_induced_dom`; replace with `let` (still a local instance),
     do not delete (`failed to synthesize TopologicalSpace ↑((tateCohomologyFunctor i).obj …)` otherwise).
+  harvested: port-slab-10-finalize

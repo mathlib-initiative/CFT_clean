@@ -95,3 +95,4 @@ notes: |
   - Next time a row is uncaptured, run the targeted probe (/tmp/hbprobe7d.py with `R` set to the worktree, 40M,
     ~11 min in the background via nohup; the bash tool caps at 600 s) instead of trusting a module-wide
     `attribute [local irreducible]` compile.
+  harvested: port-slab-10-finalize

@@ -257,7 +257,8 @@ theorem finiteLayerCompatSquare_negOne (hi : (-1 : ℤ) ≤ 0) :
   -- Step 9: coefficient cochain identity (`b-b`), transported by `chainsIso₀`.
   have hbb := deflNegTermMap_zero_chainsIso₀_coeff A C hVU c
   rw [hcinv] at hbb
-  have hzUval : zU.val = (groupHomology.chainsIso₀ D).inv.hom c'.val := hbb
+  have hzUval : zU.val = (groupHomology.chainsIso₀ D).inv.hom c'.val :=
+    (deflNegCyclesMap_apply_coe A C hVU 0 z).trans hbb
   have hcz_U : (tateComplexScNegOneIso D).hom.τ₂.hom zU.val = c'.val := by
     change (groupHomology.chainsIso₀ D).hom.hom zU.val = c'.val
     rw [hzUval, ModuleCat.hom_inv_apply]

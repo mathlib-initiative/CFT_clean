@@ -40,3 +40,4 @@ notes: |
     row-level check can miss; grep for every copy of the old proof text when fixing one.
   - The stored-term probe on one private declaration costs ~3 s once the module is built (`PROBE_ROOT=$PWD python3 .lake/probe7d.py
     <Module> 40000000 "_private.<Module>.0.<Decl>"`), so probe every textual twin rather than inferring the seam.
+  harvested: port-slab-10-finalize

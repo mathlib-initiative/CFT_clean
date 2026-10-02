@@ -84,3 +84,4 @@ notes: |
   - Next time a 100+-line proof applies a "global" hypothesis to a sub-object (here a class module restricted to `K`), extract the
     statement about the sub-object with its own `[Finite K]` binder: the instance `let`s and the cardinality chase move with it and the
     extraction compiled on the first try (`lake build CFT.ClassFormations.ResidualClassModule`, ~4 s).
+  harvested: port-slab-10-finalize

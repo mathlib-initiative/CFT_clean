@@ -80,3 +80,4 @@ notes: |
   - watch for seamcheck minimisation cost on homology-heavy modules: ResidualHomologyFibreSet took ~6 min for one failing
     theorem (`min_ms` 357387 in .lake/seams2.json); fix the proof and re-check only that module.
 
+  harvested: port-slab-10-finalize

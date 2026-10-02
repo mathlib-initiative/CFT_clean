@@ -112,3 +112,4 @@ notes: |
   - Tagging a `ChainComplex.of` wrapper in a 6.9k-line landed module (Deflation) cost one 33 s
     module rebuild plus a ~200 s full build; no dependent broke.
 
+  harvested: port-slab-10-finalize

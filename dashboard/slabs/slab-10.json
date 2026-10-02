@@ -1,0 +1,13 @@
+{
+ "slab": 10,
+ "date": "2026-10-02",
+ "modules": 57,
+ "modules_measured": 57,
+ "theorems_checked": 945,
+ "hidden_ours_charged": 0,
+ "declared_ours": 9,
+ "tags_landed": 89,
+ "report": "tasks/sources/slab-10-report.md",
+ "source": "tasks/sources/slab-10-report.md §1, §4 and §8 (port-slab-10-finalize, worktree_000272, base HEAD 9bc5c3a1a): `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 8 --out .lake/slab-10-seams.json <the 57 landed slab modules>` (finished 2026-10-02 15:34 CEST, script_errors 0, timed_out 0, hb_timeout 0), then `PORT_GATE_BASE=port/cft` and `PORT_GATE_BASE=49aeac6c8` (= git merge-base main HEAD) `python3 scripts/port_gate_check.py seams .lake/slab-10-seams.json` -> both `945 theorems in 57 module(s); hidden ours 0; declared ours 9; mode attempt`. The 37 uncaptured hidden rows naming an ours constant were judged by the stored-term probe: 36 clean, 1 seam (`Duality.FiniteLayerCompatSquare.finiteLayerCompatSquare_negOne`, unfolding `deflNegCyclesMap`) fixed proof-only in commit e5ad57398 and re-probed clean, so hidden_ours_charged is 0 after the fix. tags_landed 89 = verdict files under dashboard/definitions/ with verdict `tagged` whose task is a slab-10 chunk or its child (163 slab-10 verdicts: 89 tagged, 60 api-lemma, 4 restructured, 10 difficult). The task's generated list holds 60 modules; 3 were re-levelled to later slabs (report header).",
+ "pr": 30
+}

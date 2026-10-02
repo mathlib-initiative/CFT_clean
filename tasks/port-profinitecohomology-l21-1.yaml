@@ -130,3 +130,4 @@ notes: |
     class instance is not definitionally equal") — rely on the module's local instance.
   - Next time, never `pkill -f <pattern>` with a pattern that also appears in your own shell command line:
     it kills the tool's shell (exit -15); filter by PID from `ps` instead.
+  harvested: port-slab-10-finalize

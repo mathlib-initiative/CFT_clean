@@ -97,3 +97,4 @@ notes: |
     `ModuleCat.inv_hom_apply e x` (`exact`/`:=`), not `rw`/`simp` — that removed both markers here.
   - port-source's file-level `attribute [local instance] Fintype.ofFinite` lines can often just be deleted on this
     Mathlib (test once by rebuilding); likewise inherited `synthInstance.maxHeartbeats` bumps (TechDebt.md §14).
+  harvested: port-slab-10-finalize

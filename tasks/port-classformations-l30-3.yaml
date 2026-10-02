@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l30-3
 title: "Port 1 ClassFormations module(s), import level 30, slab 13: UNResidualLayerCompact"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l12-4, port-classformations-l20-1, port-classformations-l29-2]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,27 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 30).
+  2026-10 (port-classformations-l30-3): UNResidualLayerCompact ported, green, gate-clean.
+  - No retired names in this module.
+  - Removed file-level `attribute [local instance] Fintype.ofFinite`: the only consumers were the
+    Deliverable-1 differential proofs, now term-mode instances of the generic
+    `tateComplex.termTopology_continuous_{cochain_d,chain_d,tateNorm,d}`
+    (CFT/ForMathlib/.../TateCohomology/Topology.lean) with a proof-local `Fintype.ofFinite`;
+    `unResidualTermTopology` (= `tateTermTopo`) unifies with `tateComplex.termTopology` at
+    `.implicit` (seamcheck OK on all four). The ~45/~80-line copies of those proofs are gone.
+  - Dropped the file-level `set_option backward.isDefEq.respectTransparency false in` on
+    `_continuous_tateNorm` (no longer needed). Private `unResidual_neg_one_pow_smul_eq_zsmul`
+    kept (statement unchanged) as the instance of `tateComplex.neg_one_pow_smul_eq_zsmul`.
+  - seamcheck: 0 hidden `ours`; 3 hidden upstream-only (Mathlib convention, nothing to do):
+    `unResidualLayerTopology_{t2Space,compactSpace}` (HomologicalComplex.shortComplexFunctor',
+    moduleCatLeftHomologyData), `unResidualCoeffTopology_continuous_rho`
+    (Representation.subrepresentation / LinearMap.restrict). No definitions tagged, no seams declared.
+  Lessons:
+  - Next time a ClassFormations module re-proves Tate-differential continuity for a `tateTermTopo`
+    term topology, replace the proofs by the term-mode `tateComplex.termTopology_continuous_*`
+    instance with `let := Fintype.ofFinite _` in the body: `tateTermTopo` and
+    `tateComplex.termTopology` unify at `.implicit`, so this removes both the copy and the
+    file-level `Fintype.ofFinite` instance.
+  - Next time you replace a private helper by the generic lemma, keep the private declaration (as a
+    one-line instance): the sigdiff gate counts removed private theorems as statement changes.
+

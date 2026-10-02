@@ -83,6 +83,15 @@ theorem unResidualCoeffTopology_continuous_rho (h : G ⧸ U.toSubgroup) :
     (f := (Subtype.val : ↥(unResidualRep A A'' j U) → ↥(layerUniversalNormsRep A U)))
     (t₂ := tU) (t₁ := unResidualCoeffTopology hlcA j U)).mpr hcont
 
+omit [Finite (G ⧸ U.toSubgroup)] in
+/-- Bridge: the module `(-1 : k) ^ n`-scaling agrees with the additive-group
+`(-1 : ℤ) ^ n`-`zsmul`; the instance of `tateComplex.neg_one_pow_smul_eq_zsmul`.  Residual
+analogue of `residualNormImage_neg_one_pow_smul_eq_zsmul`. -/
+private theorem unResidual_neg_one_pow_smul_eq_zsmul (n : ℕ)
+    (y : ↥(unResidualRep A A'' j U)) :
+    ((-1 : k) ^ n) • y = ((-1 : ℤ) ^ n) • y :=
+  tateComplex.neg_one_pow_smul_eq_zsmul _ n y
+
 /-- **Continuity of the nonnegative-degree residual Tate differential** (cochain
 coboundary), mirroring `residualNormImageTermTopology_continuous_cochain_d`; the instance of
 `tateComplex.termTopology_continuous_cochain_d`. -/

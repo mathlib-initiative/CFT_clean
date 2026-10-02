@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l24-1
 title: "Port 2 ProfiniteCup module(s), import level 24, slab 11: DeflationTateNeg, DeflationTateNegOne"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecup-l23-1]
 summary: "Port 2 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,29 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 24).
+  Session 1 (2026-10-02): both modules ported, green, GATE PASS (hidden ours 0, declared ours 0).
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row, TechDebt §C4); long lines rewrapped.
+  - File-level `attribute [local instance] Fintype.ofFinite` -> named `private noncomputable local instance`
+    (idiom of DeflationTateNegBridge / TateNegOnePresentation).
+  - Removed `set_option backward.isDefEq.respectTransparency.types false in` (isTruncHomCycle_of_cocycle; not
+    load-bearing) and `set_option maxRecDepth 4000 in` (homNormTruncClassOne): the recursion came from a
+    `change` unfolding `deflShifted`; replaced by `simp only [deflShifted, comp_f, truncHomComplexIso_hom_f/_inv_f,
+    deflCochain, hom_ofHom]` + `rw [← truncHomTermIso_hom_apply, Iso.hom_inv_id_apply]`.
+  - deflationTateNegOne_tateNegOneClass: `have … := rfl` unfold ladder (seam on deflationTateNegOne,
+    coeffNormNormKer) replaced by the existing api-lemma verdicts: `rw [deflationTateNegOne]` + `coeffNormNormKer_coe`,
+    `normToInvariants_coe`, `Iso.inv_hom_id_apply`. No new definition verdicts were needed.
+  - Extracted private `cyclesMap_hom_eq_of_iCycles` (cycle identity from chain identity) shared by both transport
+    lemmas; three-questions comments on the two ~60-line proofs. `omit` of unused Decidable section instances on
+    the private naturality lemma and on deflationTateNeg_homNormTruncClass (statements only get stronger; sigdiff OK).
+  - Remaining hidden seams are convention/upstream only (Function.Injective, Eq.mpr, eqToHom, LinearMap.toAddMonoidHom,
+    HomologicalComplex.comp).
+  Lessons:
+  - Next time, when a ported proof unfolds a definition by `have h : … := rfl; rw [h]`, check
+    `dashboard/definitions/<def>.json` first: an `api-lemma` verdict names the rewrite (here `rw [deflationTateNegOne]`
+    + `coeffNormNormKer_coe`) and clears the seam in a few lines.
+  - Next time a `set_option maxRecDepth … in` guards a `change`, replace the `change` by `simp only` over the tagged
+    wrappers' `_f`/`_apply` lemmas: the recursion and the seam disappear together (and the core option would otherwise
+    make seamcheck count the theorem as *declared*, demanding annotations for 8 CFT defs).
+  - Watch for: `HomologicalComplex.i_cyclesMk` is stated in the `forget₂ … Ab` form, so `rw` with it fails on a
+    `ModuleCat.Hom.hom` goal; keep the port-source `rw [show … from i_cyclesMk _ _ _ _]` spelling.
+

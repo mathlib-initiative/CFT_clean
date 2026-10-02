@@ -281,6 +281,17 @@
   "date": "2026-10-02",
   "evidence": ".lake/seams_new.json"
  },
+ "CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_forgottenContIso": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "Eq.mpr",
+   "groupCohomology",
+   "CategoryTheory.eqToHom",
+   "CategoryTheory.eqToIso"
+  ],
+  "note": "seamcheck (task port-profinitecup-l27-2) names only Mathlib definitions. The option is load-bearing for the `simp only [Iso.trans_hom, eqToIso.hom, …]` cast cancellation after unfolding `tateProfiniteContCohomologyIso`: that definition's body is only type-correct at default transparency (its `coconePointUniqueUpToIso` iso is stated over the cocone `homologyFunctor.mapCocone (finiteLayerCochainCocone A)` of the composite diagram, used where the `finiteLayerSystem` colimit is expected), so without the option `rw`/`simp` report 'target not type-correct under implicit'. The two `erw` (colimit leg law `leg`, leg square `hleg`) are kept because `rw` fails on the same object mismatch (`homologyFunctor.obj` vs `contCohomology`/`groupCohomology`)."
+ },
  "CFT.Triviality.HomTensor::backward.isDefEq.respectTransparency.types=false::ihom_shortExact_of_injective": {
   "cause": "upstream",
   "needs": [

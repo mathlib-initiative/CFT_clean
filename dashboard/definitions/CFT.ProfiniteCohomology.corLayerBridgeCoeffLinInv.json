@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerBridgeCoeffLinInv",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "split the coefficient composite of `deflationHomology_transition_bridge_corLayer_hstar`'s `hcoeff` leg into vector-level pieces before closing it, so that the inverse `(corLayerBridgeCoeffIso …).inv` (whose underlying map is this linear map) is consumed by an `_apply` rewrite instead of by defeq: `simp? [Rep.hom_comp_toLinearMap, LinearMap.coe_comp, Function.comp_apply]` in front of the closing `exact normEndo_corLayerEquiv_reindex …`",
+   "outcome": "simp fires (res_obj_ρ, Rep.hom_comp, IntertwiningMap.comp_toLinearMap, resMap_hom_toLinearMap, …) but leaves `Hom.hom (resMap _ ((resSymmResHom … ≫ resMap _ (infTransBridgeCoeff A H hVU).hom) ≫ resMap _ (corLayerBridgeCoeffIso A H hVU hVH).inv))` applied to `Hom.hom (toCoinvariantsMkQ … ≫ resMap _ (coeffNorm …))` — `resMap` of a composite and `coeffNorm ∘ toCoinvariantsMkQ` have no vector-level API, so the inverse is never exposed to an `_apply` lemma; the closing `exact` then fails to match (Type mismatch) and the experiment was reverted",
+   "evidence": "lake build CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull with the `simp?` line inserted at the `hcoeff` close (task port-profinitecohomology-l24-1): `Try this: simp only [res_obj_ρ, restrictionONS_toSubgroup, MulEquiv.refl_symm, …, resMap_hom_toLinearMap, …]` then `error: … Type mismatch normEndo_corLayerEquiv_reindex A H V U hVU hVH x`"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "not applied: a hand-built `LinearMap` structure literal whose `toFun` carries two membership proofs (lift of `y ∈ A^{U∩H}` to `A^V ∩ A^{U∩H}`), not a transparent wrapper; and the consumer would stay a seam through `corLayerBridgeCoeffIso` (difficult, l23-1)",
+   "evidence": "dashboard/definitions/CFT.ProfiniteCohomology.corLayerBridgeCoeffIso.json (second `tried` entry: the iso literal around this map was judged not a wrapper)"
+  }
+ ],
+ "reason": "It is the `inv` component of `corLayerBridgeCoeffIso` and enters seams only through it: the seam is the identity-on-vectors closure of a fused coefficient composite inside a groupHomology.map chain, the intrinsic shape recorded for corLayerBridgeCoeffIso / compatiblePairSubCoeffIso. Removing it needs a vector-level API for `coeffNorm ∘ toCoinvariantsMkQ` and `resMap` of composites, then a coefficient-level lemma for the whole composite rewritten in before the vector split — the restructure named in the corLayerBridgeCoeffIso verdict.",
+ "task": "port-profinitecohomology-l24-1",
+ "date": "2026-10-06"
+}

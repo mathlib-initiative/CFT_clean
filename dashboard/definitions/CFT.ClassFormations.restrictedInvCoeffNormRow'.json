@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.restrictedInvCoeffNormRow'",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "none (baseline): consumers `restrictedNormCokerBridge_a'_conj` / `restrictedNormKerBridge_a'_conj` used `simp only [eqToHom_refl, restrictedTateδ_presReconcile_τ₁']` (resp. `_τ₃'`)",
+   "outcome": "hidden ours seam: `simp` with the `rfl` API lemma rewrites definitionally, so the stored term carries a cast that only typechecks if `restrictedInvCoeffNormRow'` unfolds",
+   "evidence": "operator probe /tmp/hbprobe7d.py at 40M heartbeats (PR #27 head 67cf62b87): upstream-only-allowed FAIL `ARG congrArg (fun f => (tateCohomologyFunctor 0).map f ≫ …) (Category.id_comp (restrictedInvCoeffNormLE …))`; leave-one-out /tmp/hbprobe7e.py: only `minus restrictedInvCoeffNormRow'` FAILs (kernelBridgeNegOne, SUdown, restrictedH0CoeffNormNormKer_changeOfGroupIso, restrictedNormKerConjIso all OK)"
+  },
+  {
+   "fix": "use the existing API lemmas `restrictedTateδ_presReconcile_τ₁'` / `_τ₃'` (CFT/ClassFormations/RestrictedTatePresReconcile.lean: `(restrictedInvCoeffNormRow' D).τᵢ = restrictedInvCoeffNormLE …`) through `rw` instead of `simp only`, so the equation is carried by the term",
+   "outcome": "WORKS: both rows pass at `.implicit` with every CFT constant blocked",
+   "evidence": "python3 .lake/probe7d.py CFT.ClassFormations.RestrictedNormSnakeDeltaTransport 40000000 <both names> (copy of /tmp/hbprobe7d.py rooted at the worktree): both rows `upstream-only-allowed: OK / all-s0-allowed: OK / default: OK`; restrictedInvCoeffNormRow' no longer in s0"
+  }
+ ],
+ "reason": "A `ShortComplex.homMk` of the three `restrictedInvCoeffNormLE` legs; its `rfl` leg lemmas `restrictedTateδ_presReconcile_τ₁'`/`_τ₃'` already exist. Consumers must `rw` with them (a `simp only` with an `rfl` lemma is a definitional rewrite and re-creates the seam). Not tagged: `@[implicit_reducible]` would still leave `ShortComplex.homMk` to unfold.",
+ "task": "port-slab-08-fix-1",
+ "date": "2026-10-02"
+}

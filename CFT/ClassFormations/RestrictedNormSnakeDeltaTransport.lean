@@ -201,11 +201,15 @@ theorem restrictedNormCokerBridge_a'_conj
     reassoc_of% (tateZeroCokernelIso_naturality (k := k)
       (G := (G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)),
     Iso.inv_hom_id_assoc]
-  simp only [eqToHom_refl, restrictedTateδ_presReconcile_τ₁']
-  -- `𝟙 ((mk …).map QIF).X₁ ≫ g = g` with `g` typed at the `quotientToInvariants` spelling of the
-  -- same object (the `eqToHom rfl` of `restrictedNormCokerBridge_a'`); upstream object-spelling
-  -- defeq (`ShortComplex.map`/`Rep.quotientToInvariantsFunctor`), no `CFT` definition unfolds
-  -- (measured: the module compiles with every traced `CFT` constant locally irreducible).
+  simp only [eqToHom_refl]
+  -- `𝟙 ((mk …).map QIF).X₁ ≫ g = (restrictedInvCoeffNormRow' D).τ₁` with `g` typed at the
+  -- `quotientToInvariants` spelling of the same object (the `eqToHom rfl` of
+  -- `restrictedNormCokerBridge_a'`). The row leg is replaced by `rw` with its API lemma, not by
+  -- `simp only [restrictedTateδ_presReconcile_τ₁']`: `simp` with an `rfl` lemma rewrites
+  -- definitionally and the stored cast then unfolds `restrictedInvCoeffNormRow'`
+  -- (port-slab-08-fix-1).
+  -- The remaining `𝟙` object mismatch is upstream (`ShortComplex.map` spelling) only.
+  rw [restrictedTateδ_presReconcile_τ₁']
   exact congrArg (fun f => (tateCohomologyFunctor _).map f ≫ _) (Category.id_comp _)
 
 /-- **Kernel leg of the bridge transport, conjugated into `tateCohomologyFunctor` form**:
@@ -229,8 +233,9 @@ theorem restrictedNormKerBridge_a'_conj
     (G := (G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)),
     reassoc_of% (restrictedNormKerConjIso_kernelBridgeNegOne' D), Iso.hom_inv_id,
     Category.comp_id]
-  simp only [eqToHom_refl, restrictedTateδ_presReconcile_τ₃']
-  -- As in `restrictedNormCokerBridge_a'_conj`: upstream object-spelling defeq only.
+  simp only [eqToHom_refl]
+  -- As in `restrictedNormCokerBridge_a'_conj`: the row leg is named by its API lemma.
+  rw [restrictedTateδ_presReconcile_τ₃']
   exact congrArg (fun f => (tateCohomologyFunctor _).map f ≫ _) (Category.id_comp _)
 
 set_option maxHeartbeats 800000 in

@@ -5172,6 +5172,38 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   `port-classformations-l12-1` … `-l12-4`, `-l13-1` … `-l13-5`, `-l13-2-1`, `port-profinitecohomology-l12-1`, `-l13-1`, and of
   the PR window's later-slab chunks `port-classformations-l14-1` … `-l14-4`, `-l15-1` … `-l15-5`, `-l16-1` … `-l16-3`, `-l17-2`,
   `-l17-2-1`, `port-cup-l21-1`, `port-profinitecup-l17-1`, `port-tatenakayama-l21-1`, `-l22-1`.
+- **What cutting the slab-7 PR taught (PR #27, 2026-10-01/02; operator).** *An unmeasured row is not a clean row: two
+  kinds of them hid real `ours` seams that every gate had passed.* (1) The PR-level check at the first head (134 files,
+  1489 theorems, hidden 0, declared 17) reported one `hb-timeout` row, `TateNakayama.Duality::phi0KerCompare_hom_seam_negOneClass`
+  (a slab-10 module landed early, so no finalize had measured it); the gate counts such rows without judging them. A targeted
+  probe — the checker's template rendered with `units := 4000000`, a name filter, no minimisation, one `.implicit` check with
+  s0 minus every `CFT.*` constant allowed and one with all of s0 — answered `upstream-only-allowed:FAIL all-s0-allowed:OK` in
+  40 s: the stored term needed `tateCohomologyNegOneIsoKerNorm` / `tateNegOneClass`. Fix task `port-slab-10-fix-1` (one worker
+  session) repointed the consumers through `tateNegOneClass_eq` and the `negSeam*` equation lemmas and tagged the wrapper.
+  (2) The same probe run over the re-cut head's 23 *uncaptured* rows naming `ours` constants (8 modules, 10 lean processes in
+  parallel, 6 s–42 min each) found 15 declared rows (allowed), 4 hidden rows clean, 2 hidden rows in a module already on `main`
+  with unchanged theorems (baseline), and **2 hidden rows that are seams**:
+  `ClassFormations.RestrictedNormSnakeDeltaTransport::restrictedNorm{Ker,Coker}Bridge_a'_conj` (slab 8, chunk
+  `port-classformations-l16-4`): with the `CFT.*` constants of s0 blocked the stored terms fail with an application-type
+  mismatch at the final `exact congrArg … (Category.id_comp _)`, at 4M and 40M heartbeats alike; a leave-one-out over the five
+  `CFT.*` constants of s0 (28 min at 40M) names exactly one load-bearing definition for both rows, `restrictedInvCoeffNormRow'`.
+  **The slab-8 finalize had recorded both rows clean** on the chunk's module-wide `attribute [local irreducible]` compile — that
+  compile measures the *re-elaboration*, which finds another path; the gate's definition of a seam is the `.implicit` re-typecheck
+  of the *stored term* (§20), and the two can disagree. The cause (fix task `port-slab-08-fix-1`, one session, proof-only): the
+  proofs ended with `simp only [eqToHom_refl, restrictedTateδ_presReconcile_τ₁']` — `simp` uses an `rfl` lemma *definitionally*,
+  so the stored cast still unfolds `restrictedInvCoeffNormRow'`; `rw [restrictedTateδ_presReconcile_τ₁']` before the `exact`
+  carries the equation in the term (verdict `api-lemma`; a tag would still have left Mathlib's `ShortComplex.homMk` to unfold).
+  (3) Both fixes landed on `port/cft` behind the slab-8 finalize, so a re-cut at the tip would have made PR #27 a two-slab PR;
+  each was instead brought onto the slab-7 head by plumbing, byte-identical to its `port/cft` files (every lemma used already
+  existed there; no other task had touched the modules), and the PR re-cut and re-checked there (second head: 135 files, 1571
+  theorems, hidden 0, declared 16, `hb-timeout` 0; CI green; the final head adds the proof-only fix, re-checked the same way —
+  PR #27's body has the rows). **Next time**: (a) an `hb-timeout` count ≠ 0 or an uncaptured row with `ours` constants in a
+  module no finalize has judged blocks the PR until the targeted probe clears it (`/tmp/hbprobe7c.py`, `7d` for error text, `7e`
+  for leave-one-out — they belong in `dashboard/tools/`); (b) the module-wide irreducible compile is evidence for a chunk, not a
+  verdict for an uncaptured row — a finalize judges those rows with the stored-term probe; (c) `simp only [h]` with an `rfl` lemma
+  `h` about one of our definitions is a seam in disguise — use `rw [h]`; (d) a fix for a held PR that lands behind a later
+  finalize is cherry-picked onto the PR head, never used to widen the PR; (e) the gate's silence on `hb-timeout` rows was raised
+  with Edison on 2026-10-01 — his ruling becomes a Part III entry.
 
 ### P8. Port slab 8 — 52 modules; clean at slab level with no Lean change, every uncaptured `ours` row probed clean (2026-10-01)
 

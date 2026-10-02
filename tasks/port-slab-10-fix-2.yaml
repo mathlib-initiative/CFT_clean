@@ -1,0 +1,75 @@
+schema_version: '1'
+id: port-slab-10-fix-2
+title: 'Slab 10 fix (blocks PR #29): two hidden `ours` seams in `Cup.TateExplicit` — `tateCup_one_left` unfolds `oneHom` by
+  `rfl` (use `oneHom_apply`), the private `iCycles_cyclesCup''` unfolds `cyclesCup`/`cochainCupMap`/`cochainCupBilin` by `simp
+  only … ; rfl` (use the API lemmas or declare it); verify with the stored-term probe'
+status: open
+priority: high
+depends_on: []
+summary: 'CFT/Cup/TateExplicit.lean (17007 lines; slab-10 module landed early by `port-cup-l22-1-1`, so it is in PR #29):
+  `theorem tateCup_one_left` (~line 3002) and `private lemma iCycles_cyclesCup''` (~line 1265). Both rows are `captured: false`
+  in every seam run, so rules 2-4 never judged them (the module has 29 such rows). The operator''s stored-term probe (2026-10-02
+  11:40, 40M heartbeats, `.implicit` re-typecheck of the STORED terms with the `CFT.*` constants of the recorded default set
+  blocked, then allowed, then leave-one-out) shows: 27 rows fail identically with or without our constants (strict-mode Mathlib
+  obstructions: `noConfusion_of_Nat`, `congrArg`/`funext` instance mismatches, `Eq.mp`, `let` — not ours), but these two rows
+  fail EARLIER when our constants are blocked: `tateCup_one_left` needs `CFT.Cup.oneHom` to unfold (`have h1 : oneHom 1 =
+  1 • tateFundamentalClass := rfl`), `iCycles_cyclesCup''` needs `cyclesCup`, `cochainCupMap`, `cochainCupBilin` (`simp only
+  [cyclesCup, …, cochainCupMap, cochainCupBilin]; rfl`). Hidden `ours` seams by PORT_STANDARD rule 2, masked by a later upstream
+  failure in the same term. Undeclared. `oneHom`, `cyclesCup`, `cochainCupMap`, `cochainCupBilin` all have `api-lemma` verdicts.
+  PR #29 is held on it.'
+description: |
+  ## What is wrong
+
+  1. `theorem tateCup_one_left` (`CFT/Cup/TateExplicit.lean`, ~line 3002) proves `hone` through
+     `have h1 : (ConcreteCategory.hom oneHom) 1 = (1 : k) • tateFundamentalClass := rfl`. That `rfl` unfolds
+     `CFT.Cup.oneHom` (`ModuleCat.ofHom (LinearMap.toSpanSingleton k _ tateFundamentalClass)`, `CFT/Cup/TateUnitor.lean:55`) in the
+     stored term. Its API lemma already exists: `CFT.Cup.oneHom_apply (r : k) : oneHom r = r • tateFundamentalClass`
+     (`TateUnitor.lean:62`, the `api-lemma` verdict of `port-cup-l13-1`).
+  2. `private lemma iCycles_cyclesCup'` (~line 1265; a local copy of the private `HomComplexConnecting.iCycles_cyclesCup`,
+     `CFT/Cup/HomComplexConnecting.lean:428`) is proved by `rw [← ModuleCat.comp_apply]; simp only [cyclesCup,
+     HomologicalComplex.liftCycles_i, cochainCupMap, cochainCupBilin]; rfl` — `simp only` with the definitions' equation lemmas
+     is a definitional rewrite, so the stored term unfolds `CFT.Cup.cyclesCup`, `cochainCupMap`, `cochainCupBilin`
+     (`CFT/Cup/CochainDescent.lean:387/361/335`; all three have `api-lemma` verdicts from `port-cup-l08-1` — read them: they name
+     the lemmas consumers should rewrite with).
+
+  Evidence (operator, 2026-10-02 11:34-11:45, at the PR #29 head bbc8f9023, module built; `/tmp/hbprobe7d.py` and `/tmp/hbprobe7e.py`
+  with `PROBE_ROOT=/tmp/prcheck-slab09`, `units := 40000000`):
+  * `tateCup_one_left`, s0 = 85 constants, ours = [`oneHom`, `tateCup`]: upstream-only-allowed FAIL at
+    `LET rfl : (hom oneHom) 1 = (hom oneHom) 1 ≠ (hom oneHom) 1 = 1 • tateFundamentalClass`; all-s0-allowed FAIL later at
+    `ARG ModuleCat.comp_apply (tateCup … ≫ eqToHom …)` (upstream; the same failure with only `tateCup` blocked). Leave-one-out:
+    minus `oneHom` → the LET failure; minus `tateCup` → the comp_apply failure. So `oneHom` is load-bearing; `tateCup` is not.
+  * `iCycles_cyclesCup'`, s0 = 65, ours = [`cyclesCup`, `cochainCupBilin`, `cochainCupMap`]: upstream-only-allowed FAIL at
+    `ARG Eq.refl ((tensorHom (iCycles p) (iCycles q)) ≫ ofHom (TensorProduct.lift (LinearMap.mk₂ k (cochainCup D φ p q) …)))`
+    (the unfolded `cyclesCup`); all-s0-allowed FAIL later at an `Eq.refl` on the applied `ConcreteCategory.hom … (za ⊗ₜ zb)` form
+    (upstream coercion). Leave-one-out: minus `cyclesCup` → fails at `liftCycles_i`; minus `cochainCupBilin` or minus
+    `cochainCupMap` → the `Eq.refl` failure. All three are load-bearing.
+  * The other 27 uncaptured rows of the module fail with byte-identical error texts whether our constants are blocked or allowed:
+    no `ours` seam there (noted in the PR; the slab-10 finalize will see them again).
+
+  ## What to do (PORT_STANDARD §2-§3; per definition ≤ 25 tool calls)
+
+  1. `tateCup_one_left`: replace `have h1 … := rfl` by `rw [oneHom_apply, one_smul]` (or `simpa using oneHom_apply (1 : k)` — but
+     NOT `simp only [oneHom_apply]`, which is definitional for an `rfl` lemma: TechDebt.md Part II §20 "`simp only` with an `rfl`
+     lemma"). Rebuild `CFT.Cup.TateExplicit` (17k lines: budget 10-25 min per build; run `lake build` detached under `nohup`
+     and poll — the bash tool caps at 600 s).
+  2. `iCycles_cyclesCup'`: prefer making the original `HomComplexConnecting.iCycles_cyclesCup` public (drop `private`, keep the
+     statement) and deleting the local copy, so the seam lives once; then prove the original through the API lemmas of
+     `cyclesCup`/`cochainCupMap`/`cochainCupBilin` (`rw` with `cyclesCup_…`/`cochainCupMap_…`/`cochainCupBilin_…` as their verdict
+     files name them), or, if the lemma IS the API lemma for `cyclesCup` (an `_apply` statement about the definition), declare it:
+     `set_option backward.isDefEq.respectTransparency false in` above its docstring plus the `dashboard/annotations.json` entry
+     (`cause: construction`, `needs: [CFT.Cup.cyclesCup, CFT.Cup.cochainCupMap, CFT.Cup.cochainCupBilin]`, note: "the `iCycles` value
+     lemma of `cyclesCup`; consumers rewrite with it"). Check with the probe (step 3) that the original in `HomComplexConnecting` is
+     not itself a hidden seam; if it is, the same fix applies there (an existing module: the gate baselines it, so the fix is still
+     wanted, and a verdict is already on file).
+  3. Verify with the checker's method (the gate cannot capture these rows): copy `/tmp/hbprobe7d.py` into `.lake/` and run it with
+     `PROBE_ROOT=<your worktree>` (the module must be built there): `PROBE_ROOT=$PWD python3 .lake/probe7d.py CFT.Cup.TateExplicit
+     40000000 CFT.Cup.tateCup_one_left "_private.CFT.Cup.TateExplicit.0.CFT.Cup.iCycles_cyclesCup'"` (names change if you rename;
+     detached under `nohup`, ~10 min). Each row must print `upstream-only-allowed: OK`, or fail with an error text IDENTICAL to its
+     `all-s0-allowed` text (then no `ours` constant is load-bearing), or be declared+annotated. Paste the rows in `notes:`.
+  4. `bash scripts/port-gate.sh` must pass (statements byte-identical: rule 5). Set `status: complete`; end `notes:` with a
+     `Lessons:` block.
+
+  Do not widen: only `TateExplicit.lean`, `HomComplexConnecting.lean` (if you make the lemma public / fix it there), annotations,
+  verdict files if a verdict changes. No `erw`, no statement change.
+notes: |
+  Filed 2026-10-02 11:50 by the operator: found by the stored-term probe of PR #29's 30 uncaptured rows (`/tmp/hbprobe9c.log`, `/tmp/hbprobe9d.log`, `/tmp/hbprobe9e.log`; TechDebt.md Part II §20, §F38). The 27 non-seam rows of the module are recorded in the PR #29 body.

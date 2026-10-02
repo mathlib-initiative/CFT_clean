@@ -1238,12 +1238,8 @@ theorem tateProfiniteNormGen_layerDeflationTateZero_eq
           ((tateProfiniteZeroLayerProj S.X₃ U₀).hom gen) := by
   -- `hS`, `h₁`-`h₃` are binders of `port-source`'s statement that the proof does not use.
   have _ := hS; have _ := h₁; have _ := h₂; have _ := h₃
-  -- `layerDeflationTateZero = tateProfiniteTransition S.X₃ hV 0` (defeq); expose it.
-  change (tateProfiniteTransition S.X₃ hV 0 (le_refl 0)).hom
-        ((tateProfiniteLayerZeroIso S.X₃ V).inv.hom
-          ((tateProfiniteZeroLayerProj S.X₃ V).hom gen))
-      = (tateProfiniteLayerZeroIso S.X₃ U₀).inv.hom
-          ((tateProfiniteZeroLayerProj S.X₃ U₀).hom gen)
+  -- `layerDeflationTateZero = tateProfiniteTransition S.X₃ hV 0`; expose it.
+  rw [layerDeflationTateZero]
   -- Work with the class `z := [gen]_V ∈ A^G / B_V`.
   set z := (tateProfiniteZeroLayerProj S.X₃ V).hom gen with hz
   -- The transition-quotient compatibility square, applied pointwise at `z`:

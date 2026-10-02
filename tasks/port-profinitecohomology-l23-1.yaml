@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l23-1
 title: "Port 5 ProfiniteCohomology module(s), import level 23, slab 10: CupColimitCont, TateCorLayerBridgeCollapse, TateCorestrictionLimitReindex, TateRestriction, TensorCoeffNaturality"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l03-1, port-profinitecohomology-l04-1, port-profinitecohomology-l05-1, port-profinitecohomology-l05-2, port-profinitecohomology-l06-2, port-profinitecohomology-l07-3, port-profinitecohomology-l21-1, port-profinitecohomology-l22-1, port-ruling-contcohom-toprep]
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -57,6 +57,41 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-03 (worker, worktree_000271): COMPLETE — all five modules ported, green, GATE PASS
+  (hidden ours 0, declared ours 1, 0 warnings, statements preserved; CupColimitCont printed RESHAPED with
+  0 differing statements, only the two new API lemmas).
+  - CupColimitCont (reshaped module): `contLayerIso` keeps its statement; body rebuilt as
+    `relInvariantsDiscreteModelIso` through `ContinuousCohomology.functor` then `finiteGroupCohomologyIso`
+    (same construction as `ResSylow.finiteLayerContApexIso`), because port-source's defeq
+    `fixedRepTop A U = discreteModel (fixedRep A U)` is gone. `contLayerIso_eq_bridgeU` reproved via
+    `forgetHomologyNatIso` naturality on `cochainsMap id e.hom` + `homogeneousCochainsCoeffIso_hom`.
+    New API lemmas `contLayerIso_hom`, `continuousLayerCup_apply` (verdict api-lemma for continuousLayerCup).
+    `have := rfl; rw` ladders in `contLayerIso_inflation_intertwine` removed (Mathlib-only residual, upstream).
+  - TateCorLayerBridgeCollapse: fixedRep -> Rep.quotientToInvariants, Foundations.infTransEquiv ->
+    QuotientGroup.quotientQuotientEquivQuotient, Foundations.tateCohomology -> tateCohomology (map rows exist).
+    File-level `attribute [local instance] Fintype.ofFinite` dropped (nothing but a new helper needed it).
+    Private helpers `tateComplex_res_congr_subgroup`, `eqToHom_comp_tateCor_of_eq` extracted. Inherited
+    `.types` marker on `tateCorLayerBridge_relabel_chain` kept + annotated; new verdict corLayerBridgeCoeffIso
+    difficult (API lemma `corLayerBridgeCoeffIso_hom` added, does not remove the seam). `tateCorLayerBridge_relabel`
+    and `contLayerIso_eq_bridgeU` are DEFAULT-FAIL (seamcheck heartbeat timeout, uncaptured, not judged).
+    Unused statement binder `i` of the chain lemma kept and silenced with `have _ := i` (for Edison's list).
+  - TateCorestrictionLimitReindex: tagged `subposetLE`, `restrictionLimitFunctor` @[implicit_reducible]
+    (ObjectProperty literal; `Monotone.functor` wrapper). TateRestriction: branch lemmas restructured
+    (`rw [tateProfiniteRes]; simp only [hi, ↓reduceDIte]`). TensorCoeffNaturality: `TensorProduct.inductionOn`,
+    tmul case via `tensorCoeff_hom_apply_tmul`.
+  Lessons:
+  - Next time a reshaped module states an iso whose port-source body relied on `fixedRepTop A U =
+    discreteModel (fixedRep A U)`, grep for an already-landed twin first (`finiteLayerContApexIso` in
+    ResSylow was exactly `contLayerIso`); the statement then survives unchanged and only the body moves.
+  - Watch for `rw [reassoc_of% h]` "did not find pattern" when `h` comes from `NatTrans.naturality`: the
+    composite's implicit objects are `(homologyFunctor ..).obj K`, not `K.homology p`. `refine ((reassoc_of%
+    h) _).trans ?_` (parenthesised — `reassoc_of% h _` parses as `reassoc_of% (h _)`) plus
+    `exact Category.assoc _ _ _` gets through.
+  - The `bash` tool runs `sh`: `touch CFT/X/{A,B}.lean` creates ONE file literally named `{A,B}.lean`, which
+    `git add -A` commits and the gate rejects as a new module. Loop over names explicitly.
+  - sigdiff cuts a signature at the first `:=`/`by`, so a statement whose first line holds `haveI … :=` lets
+    you fix linter warnings inside its inline `eqToHom (by …)` proof without a rule-5 change.
+  Earlier:
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 23).

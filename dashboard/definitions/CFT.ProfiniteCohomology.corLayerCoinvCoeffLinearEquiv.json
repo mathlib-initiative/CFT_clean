@@ -3,12 +3,12 @@
  "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "new rfl API `corLayerCoinvCoeffLinearEquiv_apply` (= `corLayerCoinvForward`) in TateCorCoinvariants.lean",
-   "outcome": "its only consumer here, corLayerCoinvShapiro_coeffNorm_recon, reaches it through the `corLayerCoinvCoeffIso` element computation (`hphi`), which also needs `corLayerCoinvCoeffIso`/`corLayerCoeffIso`; declared",
-   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_tcor.json CFT.ProfiniteCohomology.TateCorestrictionLimit"
+   "fix": "repointed its only consumer `corLayerCoinvShapiro_coeffNorm_recon` (`hphi`): instead of simp-unfolding `corLayerCoinvCoeffIso` (`Rep.mkIso_hom_hom_toLinearMap`, exposing the LinearEquiv) and closing by `rfl`, read the iso through `corLayerCoinvCoeffIso_hom_hom_apply` (whose RHS is `corLayerCoinvForward`) and `corLayerCoinvForward_mk`; `corLayerCoinvCoeffLinearEquiv_apply` (TateCorCoinvariants.lean) is the API for any direct consumer",
+   "outcome": "seam removed: the LinearEquiv literal is no longer unfolded by any proof in the module",
+   "evidence": "before: .lake/seams_tcor.json (before: needs_ours lists it); after: python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 4 --out .lake/seams_tcor3.json CFT.ProfiniteCohomology.TateCorestrictionLimit: after the repoint no row of the module lists it (needs_ours = [] for every theorem except corNormKerMap_coe, whose set is coeffMapNormKer/coindResTrace)"
   }
  ],
- "reason": "a `LinearEquiv` structure literal with descended maps, not a wrapper",
+ "reason": "a `LinearEquiv` structure literal with descended maps; consumers go through `corLayerCoinvCoeffIso_hom_hom_apply` / `corLayerCoinvCoeffLinearEquiv_apply`",
  "task": "port-profinitecohomology-l22-1",
  "date": "2026-10-02"
 }

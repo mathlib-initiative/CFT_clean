@@ -182,7 +182,6 @@ section DeflationHomologyCoeff
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
-set_option backward.isDefEq.respectTransparency false in
 omit [Finite G] in
 /-- **Coefficient naturality of `deflationHomology` in `groupHomology.map (id)` form.**
 For any coefficient morphism `f : A ⟶ B` in `Rep k G` and a normal subgroup
@@ -222,14 +221,18 @@ theorem deflationHomology_map_id_naturality {A B : Rep k G} (f : A ⟶ B)
       ⟶ Rep.quotientToInvariantsFunctor (k := k) U ⋙ groupHomology.functor k (G ⧸ U) n :=
     groupHomology.coinfNatTrans (k := k) U n
       ≫ Functor.whiskerRight coeffNormNat (groupHomology.functor k (G ⧸ U) n)
-  have hDHf : deflationHomology A U n
+  -- Read `deflationHomology` through its API `deflationHomology_eq` (coinflation, the
+  -- tagged `coinflationHomology`, then `(coeffNorm)_*`) instead of unfolding it.
+  have hDHf : (coinflationHomology A U n
+          ≫ (groupHomology.functor k (G ⧸ U) n).map (coeffNorm A U))
         ≫ (groupHomology.functor k (G ⧸ U) n).map
             ((Rep.quotientToInvariantsFunctor (k := k) U).map f)
-      = (groupHomology.functor k G n).map f ≫ deflationHomology B U n :=
+      = (groupHomology.functor k G n).map f
+          ≫ coinflationHomology B U n ≫ (groupHomology.functor k (G ⧸ U) n).map (coeffNorm B U) :=
     (dHNat.naturality f).symm
-  have h := hDHf
-  simp only [groupHomology.functor_map] at h
-  exact h
+  rw [deflationHomology_eq, deflationHomology_eq]
+  simp only [groupHomology.functor_map] at hDHf ⊢
+  exact hDHf
 
 end DeflationHomologyCoeff
 
@@ -397,7 +400,6 @@ theorem corCosetEquiv_out_inv_coe (q : Quotient (QuotientGroup.rightRel K))
     ← Module.End.mul_apply, ← map_mul]
   exact (hw _ hmem).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Invariants-level coset-sum reconciliation** underlying the degree-`0`
 finite Tate-cor/deflation square.  All four legs of the square are, at degree
 `0`, `tateZeroπ`-induced maps on invariants (`deflation = deflationTateZero`
@@ -448,7 +450,12 @@ theorem corInvariants_deflation_square_zero :
   set w := compatibleInvariantsMap (corLayerEquiv K N).symm
       (corLayerCoeffIso (A := B) (H := K) hNK)
       (invariantsInclToFixed (Rep.res K.subtype B) (N.subgroupOf K) x) with hw
-  have hwv : ((w : (Rep.quotientToInvariants B N).V) : B.V) = xv := rfl
+  have hwv : ((w : (Rep.quotientToInvariants B N).V) : B.V) = xv := by
+    -- `compatibleInvariantsMap` is `φ.hom.hom` on vectors, `φ.hom = corLayerCoeff` is the
+    -- inclusion; the closing `rfl` only unfolds the tagged `invariantsInclToFixed`.
+    rw [hw, compatibleInvariantsMap_coe, corLayerCoeffIso_hom, corLayerCoeff, Rep.hom_ofHom,
+      IntertwiningMap.coe_mk, Submodule.coe_inclusion]
+    rfl
   -- Unfold the two coset sums (`corInvariants` is a `codRestrict` of a sum).
   have hcoeR : ((CFT.Foundations.corInvariants B K x : B.V))
       = ∑ q : Quotient (QuotientGroup.rightRel K), B.ρ (q.out)⁻¹ xv :=
@@ -631,11 +638,15 @@ theorem corLayerCoinvShapiro_coeffNorm_recon (n : ℕ) :
             ((Rep.res K.subtype B).ρ.comp (N.subgroupOf K).subtype) y)
         = Representation.Coinvariants.mk (B.ρ.comp N.subtype) y := by
     intro y
+    -- `φ_sh.inv` = (tagged relabel `resSymmResSelfIso`, the identity) ≫
+    -- `corLayerCoinvCoeffIso.hom`, read off through its API
+    -- `corLayerCoinvCoeffIso_hom_hom_apply` / `corLayerCoinvForward_mk`.
     simp only [corLayerCoinvShapiroCompatIso, Iso.trans_inv, Functor.mapIso_inv, Iso.symm_inv,
       Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, LinearMap.comp_apply,
-      corLayerCoinvCompatIso, resSymmResSelfIso, Rep.mkIso_inv_hom_toLinearMap,
-      corLayerCoinvCoeffIso, Rep.mkIso_hom_hom_toLinearMap]
-    rfl
+      corLayerCoinvCompatIso, resSymmResSelfIso, Rep.mkIso_inv_hom_toLinearMap]
+    rw [Representation.Equiv.mk_symm]
+    simp only [IntertwiningMap.toLinearMap_apply, LinearEquiv.refl_symm]
+    exact (corLayerCoinvCoeffIso_hom_hom_apply hNK _).trans (corLayerCoinvForward_mk hNK y)
   -- (2) The two coefficient norms `N_N` and `N_{N∩K}` agree on `B.V`.
   have hnorm : ∀ y : B.V,
       normEndo B N y = normEndo (Rep.res K.subtype B) (N.subgroupOf K) y := by
@@ -664,7 +675,9 @@ theorem corLayerCoinvShapiro_coeffNorm_recon (n : ℕ) :
     -- `corLayerCoeff`, the inclusion `A^{N∩K} ↪ A^N`) preserves the underlying vector, so the
     -- RHS coe reduces (by `rfl`) to `normEndo (Res_K B) (N∩K) x`; reconcile the two norms.
     refine Subtype.ext ?_
-    change normEndo B N x = normEndo (Rep.res K.subtype B) (N.subgroupOf K) x
+    rw [corLayerCoeffIso_hom, corLayerCoeff, Rep.hom_ofHom, IntertwiningMap.toLinearMap_mk,
+      resSymmResHom_hom_toLinearMap, LinearMap.id_apply, Submodule.coe_inclusion,
+      coeffNorm_hom_apply_mk, coeffNorm_hom_apply_mk]
     exact hnorm x
 
 set_option maxHeartbeats 800000 in
@@ -926,7 +939,6 @@ theorem tateCorHomologyNeg_comp_deflationHomology_neg
   conv_rhs =>
     rw [reassoc_of% shapiroHomologyIsoNeg_deflationHomology_square B K N hNK i n hmn]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Norm-kernel-level reconciliation** underlying the degree-`(-1)` finite
 Tate-cor/deflation square (`\label{profinite-cohom:functor-limit}` (c), the `-1`
 shadow of `corInvariants_deflation_square_zero`).
@@ -962,17 +974,12 @@ theorem corNormKer_deflation_square_negOne :
   -- `corLayerCoeff` = `Submodule.inclusion`), and the two `coeffNormNormKer`
   -- legs are the coefficient norms `N_{N∩K}` / `N_N` (`normToInvariants_coe`),
   -- so the identity collapses to `N_{N∩K} x = N_N x` on the underlying vector.
-  rw [corNormKerMap_coe (Rep.quotientToInvariants B N) (corLayerSubgroup K N)]
-  rw [compatibleNormKerMap_coe]
-  change (normEndo (Rep.res K.subtype B) (N.subgroupOf K) (x : B.V))
-      = normEndo B N ((corNormKerMap B K x : B.V))
-  -- `corNormKerMap B K` is the inclusion, so the right norm is over all of `N`.
-  rw [corNormKerMap_coe B K]
-  rw [normEndo_apply, normEndo_apply]
+  rw [corNormKerMap_coe (Rep.quotientToInvariants B N) (corLayerSubgroup K N),
+    compatibleNormKerMap_coe, corLayerCoeffIso_hom, corLayerCoeff, Rep.hom_ofHom,
+    IntertwiningMap.coe_mk, Submodule.coe_inclusion, coeffNormNormKer_coe, coeffNormNormKer_coe,
+    corNormKerMap_coe B K, normEndo_apply, normEndo_apply]
   -- `N ≤ K` identifies `N.subgroupOf K ≃* N`, matching the two norm sums termwise.
-  refine Fintype.sum_equiv (Subgroup.subgroupOfEquivOfLe hNK).toEquiv _ _ ?_
-  intro σ
-  rfl
+  exact Fintype.sum_equiv (Subgroup.subgroupOfEquivOfLe hNK).toEquiv _ _ fun σ => rfl
 
 -- Override retired: measured 84822 heartbeats (`#count_heartbeats in`,
 -- `Elab.async false`), within the 200000 default — the former 1600000 override

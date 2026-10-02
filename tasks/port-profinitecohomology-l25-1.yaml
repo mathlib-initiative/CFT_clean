@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l25-1
 title: "Port 5 ProfiniteCohomology module(s), import level 25, slab 11: ContinuousLayerTransportRes, LayerTransportCochainId, LayerTransportTermKernel, MixedTargetColimitIso, TateCorestrictionNaturality"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l25-1-1, port-profinitecohomology-l01-3, port-profinitecohomology-l04-1, port-profinitecohomology-l07-1, port-profinitecohomology-l08-1, port-profinitecohomology-l08-2, port-profinitecohomology-l09-2, port-profinitecohomology-l11-2, port-profinitecohomology-l23-1, port-profinitecohomology-l24-1, port-ruling-contcohom-toprep]
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -119,3 +119,8 @@ notes: |
   - Watch for sigdiff's 40-line signature window (scripts/port_gate_check.py `sig_items`): wrapping long lines inside
     a > 40-line statement shifts the cut and fails rule 5 although no token changed; re-merge short lines inside
     the window until the first 40 lines carry port-source's tokens (`tateLayerCor_naturality_atoms_negOne_elem`).
+  2026-10-04 session 3 (worktree_000281): child port-profinitecohomology-l25-1-1 is complete
+  (MixedTargetColimitIso landed on port/cft); all five modules present on port/cft, sorry-free.
+  Full `lake build` green (4601 jobs), `bash scripts/port-gate.sh` re-run; status set to complete.
+  No Lean change in this session.
+  Lessons: none — this session only closed the parent after its child landed; the session-2 block above carries the lessons.

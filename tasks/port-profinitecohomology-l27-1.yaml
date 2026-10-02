@@ -90,3 +90,6 @@ notes: |
   - Next time `mono_comp' inferInstance …` fails to synthesize a `Mono` that `inferInstance` finds as a
     named `have`, name the instances first: inferInstance inside nested explicit arguments is elaborated
     before its type is known.
+  - Watch for marker order when a declared theorem also needs `omit`: write `omit … in` ABOVE
+    `set_option backward.isDefEq.respectTransparency false in` (then the docstring). With the marker above
+    the `omit` it builds, but seamcheck reports the theorem `declared: false` and the gate fails rule 2.

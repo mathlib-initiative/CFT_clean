@@ -72,6 +72,10 @@ notes: |
   - Left hidden (uncapturable, gate skips): deflationCupEq_zero, exists_profiniteCupPairingPos,
     tensorCoeff_braiding_fixedRepMap -- the declaration marker breaks their proofs (rw pattern not found /
     whnf heartbeat timeout / unused simp args), so they could not be declared without rewriting the proof.
+  Revision 2026-10-02: the returned gate failure (exit -15) was an orchestrator-side cancellation
+    (run.log: "async validation command cancelled (signal 15)"), not a gate verdict. Merged port/cft;
+    gate re-run: GATE PASS. Cache-free orchestrator-mode seamcheck (`--cache none --upstream superset`)
+    measured separately: 932 s, rules 2-4 OK.
   Lessons:
   - Next time, check a single theorem at .implicit with a 30-line script built from seamcheck's
     LEAN_TEMPLATE `run` (Meta check on the stored proof term) instead of rerunning seamcheck on a 2800-line
@@ -84,3 +88,6 @@ notes: |
     `congrArg` seam; `rw [d, h]` does not (profiniteCupSwapped_graded_comm).
   - Next time, test every inherited `set_option ... .types false in` from port-source by deleting all at
     once and restoring only those the build rejects: 4 of 5 here were dead.
+  - Watch for upstream-only seams whose recorded set contains a tagged `@[implicit_reducible]` CFT def:
+    `--upstream superset` still minimises them (profiniteLayerCupPos_graded_comm/_apply/_naturality cost
+    830 s of the 932 s cache-free seamcheck of CFT.ProfiniteCup.Basic, `.lake/orch-seams.json` min_ms).

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l21-1
 title: "Port 1 Duality module(s), import level 21, slab 10: DeflationCompatPairBridge"
-status: open
+status: complete
 priority: default
 depends_on: [port-duality-l07-1, port-profinitecohomology-l20-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,24 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 21).
+  2026-10-01 (port-duality-l21-1): `CFT/Duality/DeflationCompatPairBridge.lean` ported; full build green, GATE PASS,
+  seamcheck 0 failing theorems (1 checked), 0 warnings, statement preserved modulo the map.
+  Repointed: `infTransEquiv V U hVU` → `QuotientGroup.quotientQuotientEquivQuotient V U hVU`,
+  `fixedRep X U` → `Rep.quotientToInvariants X U` (map rows), `groupHomology_map_hom_congr` → Mathlib
+  `groupHomology.map_congr` (map `?` row; TechDebt.md §C8), deprecated `Rep.res_map_hom_toLinearMap` →
+  `Rep.resMap_hom_toLinearMap`. File-level `attribute [local instance] Fintype.ofFinite` deleted (unused).
+  No definitions tagged, no seams declared, no `erw`, no long proof (proof ~35 lines).
+  Lessons:
+  - next time a `Rep ℤ` coefficient leg needs `LinearMap.ext` and hits `AddCommGroup.toIntModule` vs `.hV2`
+    ("synthesized type class instance is not definitionally equal"), use `refine DFunLike.ext _ _ fun z => ?_`
+    (the FunLike instance is unified from the goal, nothing synthesized at ℤ) instead of the source's
+    `letI : Module ℤ _ := _.hV2` pins; `let` instead of `letI` (the `haveILetI` fix) does NOT work there — the
+    let-fvar instance breaks the following `rw [Rep.hom_comp_toLinearMap]`.
+  - next time a local helper about `eqToHom`/carriers must elaborate `.toLinearMap` at ℤ, state it over
+    `{k H : Type} [CommRing k] [Monoid H]` (TechDebt.md Part I "state over `[CommRing k]`") and pass the
+    target object explicitly (`(W := Rep.res …)`): with `W` left to unification the `exact` fails with an
+    identical-looking "Application type mismatch".
+  - next time you prove `HEq ((eqToHom h).hom.toLinearMap x) x` by `rintro … rfl x`, close it with
+    `rw [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_apply]`:
+    a bare `rfl` or `simp only [eqToHom_refl, …]` (dsimp-steps) leaves a hidden upstream seam on
+    `eqToHom`/`IntertwiningMap.id` (measured with seamcheck on this module).

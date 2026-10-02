@@ -119,6 +119,33 @@ theorem tateNegIsoHomology_inv_naturality {B C : Rep k H} (f : B ⟶ C)
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.hom_inv_id_assoc]
   exact tateNegIsoHomology_hom_naturality f i n hmn
 
+/-- **Homology-carrier continuity from Tate-layer continuity.**  If the homology carriers
+`Hₙ(H, B)`, `Hₙ(H, C)` carry the topologies induced from Tate-layer topologies `tB`, `tC`
+along maps `eB`, `eC` that are pointwise the presentation inverses
+`(tateNegIsoHomology _ i n hmn).inv`, and `Θⁱ.map f` is continuous for `tB`, `tC`, then
+`Hₙ.map f = groupHomology.map (𝟙 H) f n` is continuous for the carrier topologies.  The
+transport square is `tateNegIsoHomology_inv_naturality`; the pointwise hypotheses let the
+carrier topologies be stated along any presentation `AddEquiv` whose `symm` has an
+`_symm_apply` lemma. -/
+-- blueprint.tex cf:flexibility (general-degree presentation identification, i ≤ -2)
+theorem groupHomology_map_continuous_of_tateLayer {B C : Rep k H} (f : B ⟶ C)
+    (i : ℤ) (n : ℕ) (hmn : i = -((n : ℤ) + 1)) [NeZero n]
+    {tB : TopologicalSpace ((tateCohomologyFunctor i).obj B)}
+    {tC : TopologicalSpace ((tateCohomologyFunctor i).obj C)}
+    {eB : groupHomology B n → (tateCohomologyFunctor i).obj B}
+    {eC : groupHomology C n → (tateCohomologyFunctor i).obj C}
+    (heB : ∀ x, eB x = (tateNegIsoHomology B i n hmn).inv.hom x)
+    (heC : ∀ x, eC x = (tateNegIsoHomology C i n hmn).inv.hom x)
+    (hf : @Continuous _ _ tB tC ⇑((tateCohomologyFunctor i).map f).hom) :
+    @Continuous _ _ (TopologicalSpace.induced eB tB) (TopologicalSpace.induced eC tC)
+      ⇑(groupHomology.map (MonoidHom.id H) f n).hom := by
+  let _ := tB
+  let _ := tC
+  let _ : TopologicalSpace (groupHomology B n) := TopologicalSpace.induced eB tB
+  refine continuous_induced_rng.2 ((hf.comp continuous_induced_dom).congr fun x => ?_)
+  simp only [Function.comp_apply, heB, heC]
+  exact congrArg (fun m => m.hom x) (tateNegIsoHomology_inv_naturality f i n hmn)
+
 end GeneralDegreePresentation
 
 section Layer

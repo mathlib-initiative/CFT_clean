@@ -5,6 +5,7 @@ Authors: CFT contributors
 -/
 import CFT.ClassFormations.UNFlexibleFamily
 import CFT.ClassFormations.UNCarrierHomologyCompact
+import CFT.ForMathlib.Algebra.Category.ModuleCat.Topology.Limits
 
 /-!
 # Part 9: the inverse-limit topology on the faithful `\UN` flexibility limit vertex
@@ -203,115 +204,18 @@ theorem unUnivNormFamily_transition_continuous (i : ℤ) (hi : i ≤ -1)
     exact unLayerLayer_continuous_transition hlc h i hi hi2
 
 /-- **The universal-norm flexibility limit vertex is compact** for the inverse-limit
-topology.  Method: the injective continuous projection map
-`e x = fun U => (flexibilityLimitπ … U).hom x` embeds the categorical limit into
-the product `∏_U Θⁱ(G/U, \UN_U(A))` of the per-layer *compact* layer topologies
-(`unLayerLayerTopology_compactSpace`, Tychonoff via `Pi.compactSpace`).  Its image
-is identified — via `Types.isLimitEquivSections` for the limit-preserving
-forgetful functor — with the closed set of compatible families
-`{ y | ∀ (h : V ≤ U), (transition h) (y V) = y U }`, closed as an intersection of
-equalizers of continuous maps into the Hausdorff layers
-(`unLayerLayerTopology_t2Space` + `unUnivNormFamily_transition_continuous`).  Then
-`e` is a closed embedding into the compact product, so the limit is compact
-(`Topology.IsClosedEmbedding.compactSpace`). -/
+topology.  An instance of the diagram-level
+`ModuleCat.limit_compactSpace_iInf_induced` (the projections embed the limit as the
+closed set of compatible families in the Tychonoff product), fed with the compact
+Hausdorff layers (`unLayerLayerTopology_compactSpace`, `unLayerLayerTopology_t2Space`)
+and the continuous transitions (`unUnivNormFamily_transition_continuous`). -/
 -- blueprint.tex cf:tate-les-lc(i) (universal-norm flexibility limit compact)
 -- blueprint.tex cf:universal-norms-lc (universal-norm flexibility limit compact-Hausdorff)
 theorem unUnivNormFlexibilityLimitTopology_compactSpace (i : ℤ) (hi : i ≤ -1) :
-    @CompactSpace _ (unUnivNormFlexibilityLimitTopology hlc i hi) := by
-  -- Length (~89 lines): the closed-embedding-into-a-compact-product argument (Tychonoff,
-  -- image = sections of the forgetful diagram = intersection of equalizers, inducing map).
-  -- It uses nothing about `unUnivNormFamily` beyond compact Hausdorff layers with continuous
-  -- transitions, so it could be stated for any `UNFlexibleFamily` and
-  -- `flexibilityLimitInducedTopology`; with this single consumer the extraction would only move
-  -- the text, so it is left until a second family needs it. Strategy standard, not circular.
-  let tlim : TopologicalSpace ((unUnivNormFamily A).flexibilityLimit i hi) :=
-    unUnivNormFlexibilityLimitTopology hlc i hi
-  let t : ∀ U : OpenNormalSubgroup G,
-      TopologicalSpace ((tateCohomologyFunctor i).obj
-        ((unUnivNormFamily A).residualRep U)) :=
-    fun U => unLayerLayerTopology hlc U i
-  let tpi : TopologicalSpace (∀ U : OpenNormalSubgroup G,
-      (tateCohomologyFunctor i).obj ((unUnivNormFamily A).residualRep U)) :=
-    Pi.topologicalSpace
-  -- the product is compact (Tychonoff over compact per-layer topologies)
-  have hpiCompact : @CompactSpace _ tpi :=
-    @Pi.compactSpace (OpenNormalSubgroup G)
-      (fun U => (tateCohomologyFunctor i).obj
-        ((unUnivNormFamily A).residualRep U)) t
-      (fun U => unLayerLayerTopology_compactSpace hlc U i)
-  let D := (unUnivNormFamily A).flexibilityDiagram i hi
-  -- the projection embedding `e`
-  let e : (unUnivNormFamily A).flexibilityLimit i hi →
-      (∀ U : OpenNormalSubgroup G,
-        (tateCohomologyFunctor i).obj ((unUnivNormFamily A).residualRep U)) :=
-    fun x U => ((unUnivNormFamily A).flexibilityLimitπ i hi U).hom x
-  -- underlying-type limit is the sections of the forgetful diagram
-  let tM := isLimitOfPreserves (forget (ModuleCat.{u} k)) (limit.isLimit D)
-  let eqv := Types.isLimitEquivSections tM
-  have hexv : ∀ x, e x
-      = (eqv x : (D ⋙ forget (ModuleCat.{u} k)).sections).val := by
-    intro x
-    funext U
-    exact (Types.isLimitEquivSections_apply tM U x).symm
-  -- `range e` = the sections carrier
-  have hrange : Set.range e = {y | y ∈ (D ⋙ forget (ModuleCat.{u} k)).sections} := by
-    ext y
-    simp only [Set.mem_range]
-    constructor
-    · rintro ⟨x, rfl⟩
-      rw [hexv x]
-      exact (eqv x).2
-    · intro hy
-      exact ⟨eqv.symm ⟨y, hy⟩, by rw [hexv (eqv.symm ⟨y, hy⟩), Equiv.apply_symm_apply]⟩
-  -- the sections carrier = the closed set of compatible families
-  have hset : {y : (∀ U : OpenNormalSubgroup G,
-        (tateCohomologyFunctor i).obj ((unUnivNormFamily A).residualRep U)) |
-        y ∈ (D ⋙ forget (ModuleCat.{u} k)).sections}
-      = ⋂ (V : OpenNormalSubgroup G) (U : OpenNormalSubgroup G) (h : V ≤ U),
-          {y | ⇑((unUnivNormFamily A).transition h i hi).hom (y V) = y U} := by
-    ext y
-    simp only [Set.mem_ofPred_eq, Set.mem_iInter]
-    constructor
-    · intro hy V U h
-      exact hy (homOfLE h)
-    · intro hy V U f
-      exact hy V U (leOfHom f)
-  -- `range e` is closed
-  have hclosed : IsClosed (Set.range e) := by
-    rw [hrange.trans hset]
-    refine isClosed_iInter fun V => ?_
-    refine isClosed_iInter fun U => ?_
-    refine isClosed_iInter fun h => ?_
-    let tV : TopologicalSpace ((tateCohomologyFunctor i).obj
-        (layerUniversalNormsRep A V)) := unLayerLayerTopology hlc V i
-    let tU : TopologicalSpace ((tateCohomologyFunctor i).obj
-        (layerUniversalNormsRep A U)) := unLayerLayerTopology hlc U i
-    have : @T2Space _ tU := unLayerLayerTopology_t2Space hlc U i
-    have : @T2Space _ (t U) := unLayerLayerTopology_t2Space hlc U i
-    exact isClosed_eq
-      ((unUnivNormFamily_transition_continuous hlc i hi h).comp (continuous_apply V))
-      (continuous_apply U)
-  -- `e` is inducing for the inverse-limit topology
-  have hind : tlim = @TopologicalSpace.induced _ _ e tpi := by
-    change (⨅ U : OpenNormalSubgroup G,
-        TopologicalSpace.induced ⇑((unUnivNormFamily A).flexibilityLimitπ i hi U).hom
-          (unLayerLayerTopology hlc U i))
-      = @TopologicalSpace.induced _ _ e
-          (⨅ U : OpenNormalSubgroup G, TopologicalSpace.induced (fun y => y U) (t U))
-    rw [induced_iInf]
-    refine iInf_congr fun U => ?_
-    rw [induced_compose (f := e)]
-    rfl
-  -- `e` is injective (limit extensionality)
-  have hinj : Function.Injective e := by
-    intro x y hxy
-    apply Concrete.limit_ext D
-    intro U
-    exact congrFun hxy U
-  -- assemble the closed embedding and conclude
-  have hce : @Topology.IsClosedEmbedding _ _ tlim tpi e :=
-    { toIsEmbedding := { toIsInducing := ⟨hind⟩, injective := hinj }
-      isClosed_range := hclosed }
-  exact @Topology.IsClosedEmbedding.compactSpace _ _ tlim tpi hpiCompact e hce
+    @CompactSpace _ (unUnivNormFlexibilityLimitTopology hlc i hi) :=
+  ModuleCat.limit_compactSpace_iInf_induced ((unUnivNormFamily A).flexibilityDiagram i hi)
+    (fun U => unLayerLayerTopology hlc U i) (fun U => unLayerLayerTopology_compactSpace hlc U i)
+    (fun U => unLayerLayerTopology_t2Space hlc U i)
+    (fun f => unUnivNormFamily_transition_continuous hlc i hi (leOfHom f))
 
 end CFT.ClassFormations

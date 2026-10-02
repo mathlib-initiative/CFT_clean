@@ -203,65 +203,17 @@ layer `A(U)` instead of the whole layer `A^U`).  Obtained by transporting the
 abstract residual Tate-layer inclusion continuity
 `unLayer_continuous_residualInclusionLayerMap` (at `i = -(n+1)`) across the two
 presentation homeomorphisms `unHomologyCarrierEquiv` / `residualHomologyCarrierEquiv`
-(inducing by `rfl`), using the coefficient-naturality of the presentation iso
-`tateNegIsoHomology_hom_naturality` at `unInclusion F U` to identify the
-conjugate of the carrier map with the abstract Tate-layer map. -/
+(`groupHomology_map_continuous_of_tateLayer`). -/
 -- blueprint.tex cf:flexibility (residual homology-carrier inclusion continuous, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
 theorem unInclusion_continuous_residualHomologyMap (n : ℕ) [NeZero n] :
     @Continuous _ _ (unHomologyCarrierTopology hlc U n)
       (residualHomologyCarrierTopology hlc F U n)
       ⇑(groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (unInclusion F U) n).hom := by
-  -- Length (~45 lines): necessary as written, for the reasons given on
-  -- `residualNormImageTowerIncl_homology_continuous` (explicit carrier topologies, three-step
-  -- composite, pointwise conjugation by `tateNegIsoHomology_hom_naturality`); the coercion
-  -- lemmas are the API (`residualHomologyCarrierEquiv_apply`); not circular.
-  let tLV : TopologicalSpace
-      ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj (layerUniversalNormsRep A U)) :=
-    unLayerLayerTopology hlc U (-((n : ℤ) + 1))
-  let tLU : TopologicalSpace
-      ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj (F.residualRep U)) :=
-    flexLayerTopology hlc F U (-((n : ℤ) + 1))
-  let tCV : TopologicalSpace (groupHomology (layerUniversalNormsRep A U) n) :=
-    unHomologyCarrierTopology hlc U n
-  let tCU : TopologicalSpace (groupHomology (F.residualRep U) n) :=
-    residualHomologyCarrierTopology hlc F U n
-  -- The two presentation homeomorphisms (the carrier topologies are induced along `symm`).
-  have heV : @Continuous _ _ tCV tLV ⇑(unHomologyCarrierEquiv (A := A) U n).symm :=
-    continuous_induced_dom
-  have heU : @Continuous _ _ tLU tCU ⇑(residualHomologyCarrierEquiv F U n) :=
-    continuous_induced_rng.2 (by
-      rw [AddEquiv.symm_comp_self]
-      exact continuous_id)
-  -- The abstract residual Tate-layer inclusion map is continuous.
-  have hmid : @Continuous _ _ tLV tLU
-      ⇑((tateCohomologyFunctor (-((n : ℤ) + 1))).map (unInclusion F U)).hom :=
-    unLayer_continuous_residualInclusionLayerMap hlc F U (-((n : ℤ) + 1))
-  have hcomp : @Continuous _ _ tCV tCU
-      (fun x => (residualHomologyCarrierEquiv F U n)
-        (((tateCohomologyFunctor (-((n : ℤ) + 1))).map (unInclusion F U)).hom
-          ((unHomologyCarrierEquiv (A := A) U n).symm x))) :=
-    (heU.comp hmid).comp heV
-  -- Coefficient-naturality square of the presentation iso `tateNegIsoHomology`.
-  have hnat := tateNegIsoHomology_hom_naturality (unInclusion F U)
-    (-((n : ℤ) + 1)) n rfl
-  -- The presentation `AddEquiv` coercions are the presentation iso's `hom`/`inv`
-  -- (`residualHomologyCarrierEquiv_apply`; `unHomologyCarrierEquiv` is `implicit_reducible`).
-  have coeVsymm : ∀ x, (unHomologyCarrierEquiv (A := A) U n).symm x
-      = (tateNegIsoHomology (layerUniversalNormsRep A U) (-((n : ℤ) + 1)) n rfl).inv.hom x :=
-    fun _ => rfl
-  refine hcomp.congr (fun x => ?_)
-  rw [residualHomologyCarrierEquiv_apply, coeVsymm]
-  have happ := congrArg
-    (fun m : (tateCohomologyFunctor (-((n : ℤ) + 1))).obj (layerUniversalNormsRep A U) ⟶
-        groupHomology (F.residualRep U) n =>
-      m.hom ((tateNegIsoHomology (layerUniversalNormsRep A U) (-((n : ℤ) + 1)) n rfl).inv.hom x))
-    hnat
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-  rw [happ]
-  congr 1
-  rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
+          (unInclusion F U) n).hom :=
+  groupHomology_map_continuous_of_tateLayer (unInclusion F U) _ n rfl
+    (unHomologyCarrierEquiv_symm_apply U n) (residualHomologyCarrierEquiv_symm_apply F U n)
+    (unLayer_continuous_residualInclusionLayerMap hlc F U (-((n : ℤ) + 1)))
 
 end ResidualInclusionHomologyContinuity
 

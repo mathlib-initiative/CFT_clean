@@ -344,6 +344,13 @@ noncomputable def unHomologyCarrierEquiv :
       groupHomology (layerUniversalNormsRep A U) n :=
   (tateNegIsoHomology (layerUniversalNormsRep A U) (-((n : ℤ) + 1)) n rfl).toLinearEquiv.toAddEquiv
 
+omit [Finite (G ⧸ U.toSubgroup)] in
+/-- `(unHomologyCarrierEquiv U n).symm` is the presentation iso's `inv`. -/
+theorem unHomologyCarrierEquiv_symm_apply (x : groupHomology (layerUniversalNormsRep A U) n) :
+    (unHomologyCarrierEquiv (A := A) U n).symm x
+      = (tateNegIsoHomology (layerUniversalNormsRep A U) (-((n : ℤ) + 1)) n rfl).inv.hom x :=
+  rfl
+
 /-- **Compact-Hausdorff topological-group topology on the UN homology carrier**
 `Hₙ(G/U, UN_U(A))`. Transport of the abstract UN Tate-layer topology
 `unLayerLayerTopology` at `i = -(n+1)` along the presentation `AddEquiv`
@@ -695,39 +702,17 @@ the whole-layer homology carrier `homologyCarrierTopology hlc U n`.
 Obtained by transporting the abstract Tate-layer inclusion continuity
 `unLayer_continuous_inclusionLayerMap` (at `i = -(n+1)`) across the two
 presentation homeomorphisms `unHomologyCarrierEquiv` / `homologyCarrierEquiv`
-(inducing by `rfl`), using the coefficient-naturality of the presentation iso
-`tateNegIsoHomology_hom_naturality` at `layerUniversalNormsSubtype A U` to
-identify the conjugate of the carrier map with the abstract Tate-layer map.  This
+(`groupHomology_map_continuous_of_tateLayer`).  This
 is the ingredient that makes the König fibre closed (preimage of a singleton in
 the Hausdorff `A^U` carrier). -/
 -- blueprint.tex cf:universal-norms-lc (UN→whole homology-carrier inclusion continuous)
 theorem unLayer_continuous_inclusionHomologyMap (n : ℕ) [NeZero n] :
     @Continuous _ _ (unHomologyCarrierTopology hlc U n) (homologyCarrierTopology hlc U n)
       ⇑(groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (layerUniversalNormsSubtype A U) n).hom := by
-  -- The coefficient-naturality square of the presentation iso, read across the presentation
-  -- `inv`s (which are `⇑(unHomologyCarrierEquiv U n).symm`, `⇑(homologyCarrierEquiv U n).symm`).
-  have hsq : (tateNegIsoHomology (layerUniversalNormsRep A U) (-((n : ℤ) + 1)) n rfl).inv
-        ≫ (tateCohomologyFunctor (-((n : ℤ) + 1))).map (layerUniversalNormsSubtype A U)
-      = groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup)) (layerUniversalNormsSubtype A U) n
-        ≫ (tateNegIsoHomology (Rep.quotientToInvariants A U.toSubgroup) (-((n : ℤ) + 1)) n
-          rfl).inv := by
-    rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
-    exact tateNegIsoHomology_hom_naturality (layerUniversalNormsSubtype A U) (-((n : ℤ) + 1)) n rfl
-  -- Both carrier topologies are induced along the presentation `inv`s: the conjugate of the
-  -- carrier map is the continuous abstract Tate-layer inclusion map.
-  let tLV : TopologicalSpace
-      ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj (layerUniversalNormsRep A U)) :=
-    unLayerLayerTopology hlc U (-((n : ℤ) + 1))
-  let tLU : TopologicalSpace
-      ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj (Rep.quotientToInvariants A U.toSubgroup)) :=
-    wholeLayerLayerTopology hlc U (-((n : ℤ) + 1))
-  let tCV : TopologicalSpace (groupHomology (layerUniversalNormsRep A U) n) :=
-    unHomologyCarrierTopology hlc U n
-  refine continuous_induced_rng.2
-    (((unLayer_continuous_inclusionLayerMap hlc U (-((n : ℤ) + 1))).comp
-      continuous_induced_dom).congr fun x => ?_)
-  exact congrArg (fun m => m.hom x) hsq
+          (layerUniversalNormsSubtype A U) n).hom :=
+  groupHomology_map_continuous_of_tateLayer (layerUniversalNormsSubtype A U) _ n rfl
+    (unHomologyCarrierEquiv_symm_apply U n) (fun _ => rfl)
+    (unLayer_continuous_inclusionLayerMap hlc U (-((n : ℤ) + 1)))
 
 end AssemblyInclusionContinuity
 

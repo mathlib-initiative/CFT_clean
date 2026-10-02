@@ -190,7 +190,6 @@ theorem residualNormImageCoeffTopology_continuous_rho (hlc : IsLevelCompact A)
     @Continuous _ _ (residualNormImageCoeffTopology hlc F hVU)
       (residualNormImageCoeffTopology hlc F hVU)
       ⇑((residualNormImageRep F hVU).ρ h) := by
-  let : Fintype (G ⧸ U.toSubgroup) := Fintype.ofFinite _
   let tU : TopologicalSpace ↥(F.residualRep U) := flexCoeffTopology hlc F U
   refine continuous_induced_rng.mpr ?_
   have hcont := (flexCoeffTopology_continuous_rho hlc F U h).comp
@@ -935,9 +934,8 @@ induces `groupHomology.map (𝟙 (G ⧸ U)) (residualNormImageTowerIncl F hWV hV
 Hₙ(G/U, N_{U/W} A(W)) ⟶ Hₙ(G/U, N_{U/V} A(V))`, continuous for the coefficient-level
 `residualNormImageHomologyCarrierTopology` on source and target.  Both carriers are
 coefficient-level here, so the transport uses `residualNormImageHomologyCarrierEquiv`
-on both sides, fed with the Tate-layer continuity
-`residualNormImageLayer_continuous_towerIncl` and the presentation naturality square
-`tateNegIsoHomology_hom_naturality (residualNormImageTowerIncl F hWV hVU)`.  Residual
+on both sides: an instance of `groupHomology_map_continuous_of_tateLayer`, fed with the
+Tate-layer continuity `residualNormImageLayer_continuous_towerIncl`.  Residual
 analogue of `layerNormImageTowerIncl_homology_continuous`. -/
 theorem residualNormImageTowerIncl_homology_continuous
     {W V U : OpenNormalSubgroup G} [Finite (G ⧸ U.toSubgroup)]
@@ -946,60 +944,11 @@ theorem residualNormImageTowerIncl_homology_continuous
     @Continuous _ _ (residualNormImageHomologyCarrierTopology hlc F (hWV.trans hVU) n)
       (residualNormImageHomologyCarrierTopology hlc F hVU n)
       ⇑(groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualNormImageTowerIncl F hWV hVU) n).hom := by
-  -- Length (~45 lines): necessary as written. Half of it is the four explicit topologies
-  -- (`let tLW … tCV`) that `@Continuous` needs on carriers with no global instance; the rest
-  -- is the three-step composite and the pointwise conjugation by the presentation
-  -- naturality square. The reusable pieces are already lemmas (the `_apply`/`_symm_apply`
-  -- API of `residualNormImageHomologyCarrierEquiv`, `tateNegIsoHomology_hom_naturality`);
-  -- the strategy is the direct transport (as in
-  -- `flexibilityResidualTransitionHomology_continuous`) and is not circular.
-  let tLW : TopologicalSpace
-      ((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj
-        (residualNormImageRep F (hWV.trans hVU))) :=
-    residualNormImageLayerTopology hlc F (hWV.trans hVU) (-((n : ℤ) + 1))
-  let tLV : TopologicalSpace
-      ((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj (residualNormImageRep F hVU)) :=
-    residualNormImageLayerTopology hlc F hVU (-((n : ℤ) + 1))
-  let tCW : TopologicalSpace
-      (groupHomology (residualNormImageRep F (hWV.trans hVU)) n) :=
-    residualNormImageHomologyCarrierTopology hlc F (hWV.trans hVU) n
-  let tCV : TopologicalSpace
-      (groupHomology (residualNormImageRep F hVU) n) :=
-    residualNormImageHomologyCarrierTopology hlc F hVU n
-  -- The two presentation homeomorphisms (the carrier topologies are induced along `symm`).
-  have heW : @Continuous _ _ tCW tLW
-      ⇑(residualNormImageHomologyCarrierEquiv F (hWV.trans hVU) n).symm :=
-    continuous_induced_dom
-  have heV : @Continuous _ _ tLV tCV ⇑(residualNormImageHomologyCarrierEquiv F hVU n) :=
-    continuous_induced_rng.2 (by
-      rw [AddEquiv.symm_comp_self]
-      exact continuous_id)
-  have hmid : @Continuous _ _ tLW tLV
-      ⇑((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).map
-          (residualNormImageTowerIncl F hWV hVU)).hom :=
-    residualNormImageLayer_continuous_towerIncl hlc F hWV hVU (-((n : ℤ) + 1))
-  have hcomp : @Continuous _ _ tCW tCV
-      (fun x => (residualNormImageHomologyCarrierEquiv F hVU n)
-        (((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).map
-            (residualNormImageTowerIncl F hWV hVU)).hom
-          ((residualNormImageHomologyCarrierEquiv F (hWV.trans hVU) n).symm x))) :=
-    (heV.comp hmid).comp heW
-  have hconj := tateNegIsoHomology_hom_naturality (residualNormImageTowerIncl F hWV hVU)
-    (-((n : ℤ) + 1)) n rfl
-  refine hcomp.congr (fun x => ?_)
-  rw [residualNormImageHomologyCarrierEquiv_apply, residualNormImageHomologyCarrierEquiv_symm_apply]
-  have happ := congrArg
-    (fun m : (_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj
-          (residualNormImageRep F (hWV.trans hVU)) ⟶
-        groupHomology (residualNormImageRep F hVU) n =>
-      m.hom ((tateNegIsoHomology (residualNormImageRep F (hWV.trans hVU))
-        (-((n : ℤ) + 1)) n rfl).inv.hom x))
-    hconj
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-  rw [happ]
-  congr 1
-  rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
+          (residualNormImageTowerIncl F hWV hVU) n).hom :=
+  groupHomology_map_continuous_of_tateLayer (residualNormImageTowerIncl F hWV hVU) _ n rfl
+    (residualNormImageHomologyCarrierEquiv_symm_apply F (hWV.trans hVU) n)
+    (residualNormImageHomologyCarrierEquiv_symm_apply F hVU n)
+    (residualNormImageLayer_continuous_towerIncl hlc F hWV hVU (-((n : ℤ) + 1)))
 
 omit [TotallyDisconnectedSpace G] in
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
@@ -1015,63 +964,21 @@ on the source to the residual carrier topology `residualHomologyCarrierTopology`
 on the target.  Residual analogue of `layerNormImageSubtype_homology_continuous`:
 the map is the transport, across the presentation homeomorphisms
 `residualNormImageHomologyCarrierEquiv` (source) and `residualHomologyCarrierEquiv`
-(target, both inducing by `rfl`), of the Tate-layer inclusion-induced map
-`(tateCohomologyFunctor (-(n+1))).map (residualNormImageSubtype F hVU)`, via the
-presentation naturality square `tateNegIsoHomology_hom_naturality`; the Tate-layer
-continuity is `residualNormImageLayer_continuous_subtype`. -/
+(target), of the Tate-layer inclusion-induced map
+`(tateCohomologyFunctor (-(n+1))).map (residualNormImageSubtype F hVU)`
+(`groupHomology_map_continuous_of_tateLayer`); the Tate-layer continuity is
+`residualNormImageLayer_continuous_subtype`. -/
 theorem residualNormImageSubtype_homology_continuous
     {V U : OpenNormalSubgroup G} [Finite (G ⧸ U.toSubgroup)]
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) (n : ℕ) [NeZero n] :
     @Continuous _ _ (residualNormImageHomologyCarrierTopology hlc F hVU n)
       (residualHomologyCarrierTopology hlc F U n)
       ⇑(groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
-          (residualNormImageSubtype F hVU) n).hom := by
-  -- Length (~43 lines): necessary as written, for the reasons given on
-  -- `residualNormImageTowerIncl_homology_continuous` (explicit carrier topologies, three-step
-  -- composite, pointwise conjugation); no further lemma to extract, not circular.
-  let tLV : TopologicalSpace
-      ((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj (residualNormImageRep F hVU)) :=
-    residualNormImageLayerTopology hlc F hVU (-((n : ℤ) + 1))
-  let tLU : TopologicalSpace
-      ((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj (F.residualRep U)) :=
-    flexLayerTopology hlc F U (-((n : ℤ) + 1))
-  let tCV : TopologicalSpace
-      (groupHomology (residualNormImageRep F hVU) n) :=
-    residualNormImageHomologyCarrierTopology hlc F hVU n
-  let tCU : TopologicalSpace (groupHomology (F.residualRep U) n) :=
-    residualHomologyCarrierTopology hlc F U n
-  -- The two presentation homeomorphisms (the carrier topologies are induced along `symm`).
-  have heV : @Continuous _ _ tCV tLV
-      ⇑(residualNormImageHomologyCarrierEquiv F hVU n).symm :=
-    continuous_induced_dom
-  have heU : @Continuous _ _ tLU tCU ⇑(residualHomologyCarrierEquiv F U n) :=
-    continuous_induced_rng.2 (by
-      rw [AddEquiv.symm_comp_self]
-      exact continuous_id)
-  have hmid : @Continuous _ _ tLV tLU
-      ⇑((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).map
-          (residualNormImageSubtype F hVU)).hom :=
-    residualNormImageLayer_continuous_subtype hlc F hVU (-((n : ℤ) + 1))
-  have hcomp : @Continuous _ _ tCV tCU
-      (fun x => (residualHomologyCarrierEquiv F U n)
-        (((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).map
-            (residualNormImageSubtype F hVU)).hom
-          ((residualNormImageHomologyCarrierEquiv F hVU n).symm x))) :=
-    (heU.comp hmid).comp heV
-  have hconj := tateNegIsoHomology_hom_naturality (residualNormImageSubtype F hVU)
-    (-((n : ℤ) + 1)) n rfl
-  refine hcomp.congr (fun x => ?_)
-  rw [residualHomologyCarrierEquiv_apply, residualNormImageHomologyCarrierEquiv_symm_apply]
-  have happ := congrArg
-    (fun m : (_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj (residualNormImageRep F hVU) ⟶
-        groupHomology (F.residualRep U) n =>
-      m.hom ((tateNegIsoHomology (residualNormImageRep F hVU)
-        (-((n : ℤ) + 1)) n rfl).inv.hom x))
-    hconj
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-  rw [happ]
-  congr 1
-  rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
+          (residualNormImageSubtype F hVU) n).hom :=
+  groupHomology_map_continuous_of_tateLayer (residualNormImageSubtype F hVU) _ n rfl
+    (residualNormImageHomologyCarrierEquiv_symm_apply F hVU n)
+    (residualHomologyCarrierEquiv_symm_apply F U n)
+    (residualNormImageLayer_continuous_subtype hlc F hVU (-((n : ℤ) + 1)))
 
 end HomologyContinuity
 

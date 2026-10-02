@@ -260,6 +260,104 @@ theorem tateLayerCor_naturality_atoms_negOne_elem
   conv_rhs => rw [compatibleNormKerMap_coe, fixedRepCompatIso_hom_apply_coe,
     corLayerCoeffIso_hom_hom_coe]
 
+/-! ### Degree descents consumed by `tateLayerCor_naturality_atoms_neg`
+
+Each Tate factor of the negative-degree naturality residual is converted to its homology
+presentation (`i = -(n+1)`, `n ≥ 1`, through `tateNegIsoHomology`) or, in degree `-1`, to its
+`Ĥ₀` `Submodule.mapQ` presentation (through `modifiedHomologyZeroIsoTateNegOne`). The lemmas
+depend only on `(i, n, hmn)`; the two degrees use different presentation isos, so each
+conversion is stated once per degree. -/
+
+/-- Degree `i = -(n+1)`: a compatible-pair Tate transport is the covariant homology transport
+conjugated by `tateNegIsoHomology`. -/
+private lemma tateCompatPair_hom_eq_negHomology (i : ℤ) (n : ℕ) (hmn : i = -((n : ℤ) + 1))
+    [NeZero n] {H₁ H₂ : Type u} [Group H₁] [Group H₂] [Finite H₁] [Finite H₂] (e : H₁ ≃* H₂)
+    {P : Rep k H₁} {Q : Rep k H₂} (φ : Rep.res e.toMonoidHom Q ≅ P) :
+    (tateCohomologyIsoOfCompatiblePair e φ i).hom
+      = (tateNegIsoHomology Q i n hmn).hom
+        ≫ (groupHomologyIsoOfCompatiblePair e φ n).inv
+        ≫ (tateNegIsoHomology P i n hmn).inv := by
+  rw [← Category.assoc, Iso.eq_comp_inv, groupHomologyIsoOfCompatiblePair_inv_eq_map]
+  exact tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology _ _ i n hmn
+
+/-- Degree `i = -(n+1)`: the finite Tate corestriction is `tateCorHomologyNeg` conjugated by
+`tateNegIsoHomology`. -/
+private lemma tateCor_eq_negHomology (i : ℤ) (n : ℕ) (hmn : i = -((n : ℤ) + 1)) [NeZero n]
+    {Γ : Type u} [Group Γ] [Finite Γ] (P : Rep k Γ) (K : Subgroup Γ) [Finite K] :
+    tateCor P K i = (tateNegIsoHomology (Rep.res K.subtype P) i n hmn).hom
+      ≫ tateCorHomologyNeg P K i n hmn ≫ (tateNegIsoHomology P i n hmn).inv := by
+  rw [← Iso.inv_comp_eq, Iso.eq_comp_inv, Category.assoc]
+  exact tateCohomologyIsoGroupHomology_inv_comp_tateCor_comp_hom P K i n hmn
+
+/-- Degree `i = -(n+1)`: the object `eqToHom` between quotient-invariants Tate groups along a
+subgroup equality, conjugated by `tateNegIsoHomology`, is the homology-level `eqToHom`. -/
+private lemma tateNegIsoHomology_eqToHom_conj (i : ℤ) (n : ℕ) (hmn : i = -((n : ℤ) + 1))
+    [NeZero n] {K : Type u} [Group K] (R : Rep k K) {S₁ S₂ : Subgroup K}
+    [S₁.Normal] [S₂.Normal] [ft₁ : Finite (K ⧸ S₁)] [ft₂ : Finite (K ⧸ S₂)]
+    (h : S₁ = S₂) {W : ModuleCat k}
+    (hT : (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants R S₁)
+      = (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants R S₂))
+    (f : groupHomology (Rep.quotientToInvariants R S₂) n ⟶ W) :
+    (tateNegIsoHomology (Rep.quotientToInvariants R S₁) i n hmn).inv ≫ eqToHom hT
+        ≫ (tateNegIsoHomology (Rep.quotientToInvariants R S₂) i n hmn).hom ≫ f
+      = eqToHom (by subst h; rfl) ≫ f := by
+  subst h
+  cases Subsingleton.elim ft₁ ft₂
+  simp only [eqToHom_refl, Category.id_comp, Iso.inv_hom_id_assoc]
+
+/-- Solve a conjugation equation `eX.hom ≫ f ≫ eY.inv = m` for `f`. -/
+private lemma eq_inv_comp_comp_hom_of_conj {X₀ X Y₀ Y : ModuleCat.{u} k} (eX : X₀ ≅ X)
+    (eY : Y₀ ≅ Y) {f : X ⟶ Y} {m : X₀ ⟶ Y₀} (h : eX.hom ≫ f ≫ eY.inv = m) :
+    f = eX.inv ≫ m ≫ eY.hom := by
+  rw [← h]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+
+/-- Degree `-1`: a compatible-pair Tate transport is its `Ĥ₀` `Submodule.mapQ`. -/
+private lemma tateCompatPair_negOne_hom_eq {H₁ H₂ : Type u} [Group H₁] [Group H₂]
+    [Finite H₁] [Finite H₂] (e : H₁ ≃* H₂) {P : Rep k H₁} {Q : Rep k H₂}
+    (φ : Rep.res e.toMonoidHom Q ≅ P) :
+    (tateCohomologyIsoOfCompatiblePair e φ (-1)).hom
+      = (modifiedHomologyZeroIsoTateNegOne Q).inv
+        ≫ ModuleCat.ofHom (Submodule.mapQ _ _ (compatibleNormKerMap e φ)
+            (compatibleNormKerMap_augmentation_le e φ))
+        ≫ (modifiedHomologyZeroIsoTateNegOne P).hom :=
+  eq_inv_comp_comp_hom_of_conj _ _ (tateCohomologyIsoOfCompatiblePair_negOne_conj e φ)
+
+/-- Degree `-1`: the finite Tate corestriction is its `Ĥ₀` `Submodule.mapQ`. -/
+private lemma tateCor_negOne_eq_mapQ {Γ : Type u} [Group Γ] [Finite Γ] (P : Rep k Γ)
+    (K : Subgroup Γ) [Finite K] :
+    tateCor P K (-1)
+      = (modifiedHomologyZeroIsoTateNegOne (Rep.res K.subtype P)).inv
+        ≫ ModuleCat.ofHom (Submodule.mapQ _ _ (corNormKerMap P K)
+            (corNormKerMap_augmentation_le P K))
+        ≫ (modifiedHomologyZeroIsoTateNegOne P).hom :=
+  eq_inv_comp_comp_hom_of_conj _ _ (tateNegOne_cor_conj P K)
+
+/-- Degree `-1`: the finite deflation is its `Ĥ₀` `Submodule.mapQ`. -/
+private lemma deflationTateNegOne_eq_mapQ {Γ : Type u} [Group Γ] [Finite Γ] (P : Rep k Γ)
+    (S : Subgroup Γ) [S.Normal] [Finite ↑S] :
+    deflationTateNegOne P S
+      = (modifiedHomologyZeroIsoTateNegOne P).inv
+        ≫ ModuleCat.ofHom (Submodule.mapQ _ _ (coeffNormNormKer P S)
+            (coeffNormNormKer_augmentation_le P S))
+        ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants P S)).hom :=
+  eq_inv_comp_comp_hom_of_conj _ _ (deflationTateNegOne_conj P S)
+
+/-- Degree `-1`: the object `eqToHom` between quotient-invariants Tate groups along a subgroup
+equality, conjugated by `modifiedHomologyZeroIsoTateNegOne`, is the `Ĥ₀`-level `eqToHom`. -/
+private lemma modifiedHomologyZeroIso_eqToHom_conj {K : Type u} [Group K] (R : Rep k K)
+    {S₁ S₂ : Subgroup K} [S₁.Normal] [S₂.Normal] [ft₁ : Finite (K ⧸ S₁)]
+    [ft₂ : Finite (K ⧸ S₂)] (h : S₁ = S₂) {W : ModuleCat.{u} k}
+    (hT : (_root_.tateCohomologyFunctor (-1)).obj (Rep.quotientToInvariants R S₁)
+      = (_root_.tateCohomologyFunctor (-1)).obj (Rep.quotientToInvariants R S₂))
+    (f : modifiedHomologyZero (Rep.quotientToInvariants R S₂) ⟶ W) :
+    (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants R S₁)).hom ≫ eqToHom hT
+        ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants R S₂)).inv ≫ f
+      = eqToHom (by subst h; cases Subsingleton.elim ft₁ ft₂; rfl) ≫ f := by
+  subst h
+  cases Subsingleton.elim ft₁ ft₂
+  simp only [eqToHom_refl, Category.id_comp, Iso.hom_inv_id_assoc]
+
 -- `linter.unusedVariables` kept off: the bound `x` of the port-source statement's
 -- `fun x hx => …` membership proof is unused, and renaming it changes the signature
 -- (PORT_STANDARD rule 5; the sigdiff is textual).
@@ -280,12 +378,12 @@ theorem tateLayerCor_naturality_atoms_neg
         ≫ tateLayerCor A H (U : Subgroup G) hUH i
       = tateLayerCor A H (V : Subgroup G) hVH i
         ≫ tateProfiniteTransition A hVU i hi := by
-  -- Length (~95 lines): necessary — after the finite crux `tateCor_comp_deflation` the residual
-  -- is the transport of the deflation subgroup between the `restrictionONS`/`subgroupOf`
-  -- presentations through `tateNegIsoHomology` and three relabelling isos. The 12-line crux
-  -- prefix is shared with `tateLayerCor_naturality_atoms_zero`, but the residuals are degree-
-  -- specific (homology vs. invariants presentations), so no common lemma states both; the
-  -- presentation seam is the construction question (annotation). Not circular.
+  -- Length: 95 lines (76 without comments). Necessary: after the finite crux (12-line prefix)
+  -- each Tate factor is converted to its homology (`i ≤ -2`) or `Ĥ₀` (`i = -1`) presentation.
+  -- Extracted: the eight degree descents above and the finisher `_negOne_elem`; the two
+  -- degrees use different presentation isos, so their descents cannot share a statement.
+  -- What stays is context-specific: the crux steps and the `hpair`/`hpairB` presentation-pair
+  -- cancellations (the annotated construction seam). Not suboptimal, not circular.
   classical
   have hqn : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
     (‹(U : Subgroup G).Normal›).map (QuotientGroup.mk' (V : Subgroup G))
@@ -299,211 +397,81 @@ theorem tateLayerCor_naturality_atoms_neg
       tateLayerCor_eq, tateLayerCor_eq]
   conv_rhs => rw [Category.assoc]
   rw [← reassoc_of% hcrux]
-  -- The goal is now the pure iso/transport residual (finite crux discharged).
-  -- Step 1: transport the crux deflation's subgroup from `(quotOfQuot V U).subgroupOf K`
-  -- to the `.comap (corLayerEquiv H V).symm` orientation of the V-corner, via the
-  -- data-level `eqToHom` transport `deflation_subgroup_congr` and the subgroup
-  -- identity `corLayerCrux_subgroupOf_eq_comap`.
+  -- Step 1: move the crux deflation's subgroup to the V-corner's `.comap` orientation.
   rw [deflation_subgroup_congr (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
         (Rep.quotientToInvariants A (V : Subgroup G)))
             (corLayerCrux_subgroupOf_eq_comap H V U hVU) i hi]
-  -- Step 2: apply the V-corner (deflation-side) intertwining to trade
-  -- `isoCorV ≫ deflation_crux(comap)` for `deflation_H ≫ isoRelabelV`.
+  -- Step 2: the V-corner intertwining trades `isoCorV ≫ deflation` for `deflation ≫ iso`.
   simp only [Category.assoc]
   rw [reassoc_of% (tateLayerCor_deflation_Vcorner A H V U hVH i hi)]
-  -- Step 3: unfold the crux `tateLayerCor` into its two atoms (the second
-  -- `corLayerEquiv (K)(N)` group-relabel iso followed by the inner finite `tateCor`),
-  -- exposing the iterated corLayer layer that the layerBridge machinery reconciles.
+  -- Step 3: unfold the crux `tateLayerCor` into its relabel iso and finite `tateCor`.
   rw [tateLayerCor_eq]
-  rcases lt_or_eq_of_le hi with hlt | h0
-  · rcases lt_or_eq_of_le (show i ≤ -1 by omega) with hlt2 | hm1
-    · -- i ≤ -2 (negative degree): consume the homology transition-bridge square.
-      have hi2 : i ≤ -2 := by omega
-      obtain ⟨n, hmn⟩ : ∃ n : ℕ, i = -((n : ℤ) + 1) :=
-        ⟨(-i - 1).toNat, by
-          have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
-          push_cast [hcast]; omega⟩
-      have : NeZero n := ⟨by omega⟩
-      have hsq := deflationHomology_transition_bridge_corLayer A H V U hVU hVH hUH i n hmn
-      -- Generic Tate↔homology descent for compatible-pair transports (mirrors the
-      -- restriction-side `hc*` conversions of
-      -- `hSide_deflation_transition_transport_inner_neg`): every degree-`i`
-      -- compatible-pair `.hom` descends to the covariant homology
-      -- `groupHomologyIsoOfCompatiblePair.inv` conjugated by `tateNegIsoHomology`.
-      have conv : ∀ {H₁ H₂ : Type u} [inst₁ : Group H₁] [inst₂ : Group H₂]
-          [Finite H₁] [Finite H₂] (e : H₁ ≃* H₂) {P : Rep k H₁} {Q : Rep k H₂}
-          (φ : Rep.res e.toMonoidHom Q ≅ P),
-          (tateCohomologyIsoOfCompatiblePair e φ i).hom
-            = (tateNegIsoHomology Q i n hmn).hom
-              ≫ (groupHomologyIsoOfCompatiblePair e φ n).inv
-              ≫ (tateNegIsoHomology P i n hmn).inv := by
-        intro H₁ H₂ _ _ _ _ e P Q φ
-        rw [← Category.assoc, Iso.eq_comp_inv, groupHomologyIsoOfCompatiblePair_inv_eq_map]
-        exact tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology _ _ i n hmn
-      -- Generic Tate↔homology descent for the finite Tate corestriction in
-      -- negative degree (`tateCohomologyIsoGroupHomology_inv_comp_tateCor_comp_hom`).
-      have convCor : ∀ {Γ : Type u} [inst : Group Γ] [Finite Γ] (P : Rep k Γ)
-          (K : Subgroup Γ) [Finite K],
-          tateCor P K i = (tateNegIsoHomology (Rep.res K.subtype P) i n hmn).hom
-            ≫ tateCorHomologyNeg P K i n hmn
-            ≫ (tateNegIsoHomology P i n hmn).inv := by
-        intro Γ _ _ P K _
-        rw [← tateCohomologyIsoGroupHomology_inv_comp_tateCor_comp_hom P K i n hmn]
-        simp only [tateNegIsoHomology, tateCohomologyIsoGroupHomology, Category.assoc,
-          Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id]
-      -- The `deflation_subgroup_congr` `eqToHom`, conjugated by `tateNegIsoHomology`,
-      -- descends to the homology-level `eqToHom` carried by the transition square.
-      have hEqConj : ∀ {K : Type u} [inst : Group K] (R : Rep k K) {S₁ S₂ : Subgroup K}
-          [S₁.Normal] [S₂.Normal] [ft₁ : Finite (K ⧸ S₁)] [ft₂ : Finite (K ⧸ S₂)]
-          (h : S₁ = S₂) {W : ModuleCat k}
-          (hT : (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants R S₁)
-            = (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants R S₂))
-          (f : groupHomology (Rep.quotientToInvariants R S₂) n ⟶ W),
-          (tateNegIsoHomology (Rep.quotientToInvariants R S₁) i n hmn).inv ≫ eqToHom hT
-              ≫ (tateNegIsoHomology (Rep.quotientToInvariants R S₂) i n hmn).hom ≫ f
-            = eqToHom (by subst h; rfl) ≫ f := by
-        intro K _ R S₁ S₂ _ _ ft₁ ft₂ h W hT f
-        subst h
-        cases Subsingleton.elim ft₁ ft₂
-        simp only [eqToHom_refl, Category.id_comp, Iso.inv_hom_id_assoc]
-      -- Cancellation of the `restrictionONS H U` vs `(U).subgroupOf H` inverse–hom
-      -- pair left by the transition between the deflation/inflation side and the
-      -- corestriction side; its objects agree only up to the (relaxed) defeq.
-      have hpair : ∀ {W : ModuleCat k}
-          (f : groupHomology (Rep.quotientToInvariants (Rep.res H.subtype A)
-              ((U : Subgroup G).subgroupOf H)) n ⟶ W),
-          (tateNegIsoHomology ((Rep.res H.subtype A).quotientToInvariants
-                  (restrictionONS H U : Subgroup H)) i n hmn).inv
-              ≫ (tateNegIsoHomology (Rep.quotientToInvariants (Rep.res H.subtype A)
-                  ((U : Subgroup G).subgroupOf H)) i n hmn).hom ≫ f
-            = f := fun f => Iso.inv_hom_id_assoc _ f
-      simp only [deflation_apply_neg _ _ i hi n hmn, deflationTateNeg_eq _ _ i n hmn,
-        conv, convCor, Category.assoc, hpair, Iso.inv_hom_id_assoc, 
-]
-      rw [hEqConj (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
+  rcases lt_or_eq_of_le (show i ≤ -1 by omega) with hlt2 | hm1
+  · -- i ≤ -2 (negative degree): consume the homology transition-bridge square.
+    have hi2 : i ≤ -2 := by omega
+    obtain ⟨n, hmn⟩ : ∃ n : ℕ, i = -((n : ℤ) + 1) :=
+      ⟨(-i - 1).toNat, by
+        have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
+        push_cast [hcast]; omega⟩
+    have : NeZero n := ⟨by omega⟩
+    have hsq := deflationHomology_transition_bridge_corLayer A H V U hVU hVH hUH i n hmn
+    -- The `restrictionONS H U` / `U.subgroupOf H` presentation pair (objects agree only
+    -- up to the relaxed defeq: the annotated construction seam).
+    have hpair : ∀ {W : ModuleCat k}
+        (f : groupHomology (Rep.quotientToInvariants (Rep.res H.subtype A)
+            ((U : Subgroup G).subgroupOf H)) n ⟶ W),
+        (tateNegIsoHomology ((Rep.res H.subtype A).quotientToInvariants
+                (restrictionONS H U : Subgroup H)) i n hmn).inv
+            ≫ (tateNegIsoHomology (Rep.quotientToInvariants (Rep.res H.subtype A)
+                ((U : Subgroup G).subgroupOf H)) i n hmn).hom ≫ f
+          = f := fun f => Iso.inv_hom_id_assoc _ f
+    simp only [deflation_apply_neg _ _ i hi n hmn, deflationTateNeg_eq _ _ i n hmn,
+      tateCompatPair_hom_eq_negHomology i n hmn, tateCor_eq_negHomology i n hmn,
+      Category.assoc, hpair, Iso.inv_hom_id_assoc]
+    rw [tateNegIsoHomology_eqToHom_conj i n hmn
+          (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
             (Rep.quotientToInvariants A (V : Subgroup G)))
-                (corLayerCrux_subgroupOf_eq_comap H V U hVU).symm,
-        reassoc_of% hsq]
-      rfl
-    · -- i = -1: degree-specific descent to the modified-homology (`H₀`) level.
-      subst hm1
-      -- Solve a conjugation equation `eX.hom ≫ f ≫ eY.inv = m` for `f`.
-      have expand_conj' : ∀ {X₀ X Y₀ Y : ModuleCat.{u} k} (eX : X₀ ≅ X) (eY : Y₀ ≅ Y)
-          (f : X ⟶ Y) (m : X₀ ⟶ Y₀),
-          eX.hom ≫ f ≫ eY.inv = m → f = eX.inv ≫ m ≫ eY.hom := by
-        intro X₀ X Y₀ Y eX eY f m Hh; rw [← Hh]; simp
-      -- Descent of a degree-(-1) compatible-pair transport `.hom` to the
-      -- modified-homology (`H₀`) `Submodule.mapQ` level (`_negOne_conj`).
-      have convIso : ∀ {H₁ H₂ : Type u} [inst₁ : Group H₁] [inst₂ : Group H₂]
-          [Finite H₁] [Finite H₂] (e : H₁ ≃* H₂) {P : Rep k H₁} {Q : Rep k H₂}
-          (φ : Rep.res e.toMonoidHom Q ≅ P),
-          (tateCohomologyIsoOfCompatiblePair e φ (-1)).hom
-            = (modifiedHomologyZeroIsoTateNegOne Q).inv
-              ≫ ModuleCat.ofHom (Submodule.mapQ _ _ (compatibleNormKerMap e φ)
-                  (compatibleNormKerMap_augmentation_le e φ))
-              ≫ (modifiedHomologyZeroIsoTateNegOne P).hom := by
-        intro H₁ H₂ _ _ _ _ e P Q φ
-        exact expand_conj' _ _ _ _ (tateCohomologyIsoOfCompatiblePair_negOne_conj e φ)
-      -- Descent of the degree-(-1) finite Tate corestriction to `H₀` level.
-      have convCor : ∀ {Γ : Type u} [inst : Group Γ] [Finite Γ] (P : Rep k Γ)
-          (K : Subgroup Γ) [Finite K],
-          tateCor P K (-1)
-            = (modifiedHomologyZeroIsoTateNegOne (Rep.res K.subtype P)).inv
-              ≫ ModuleCat.ofHom (Submodule.mapQ _ _ (corNormKerMap P K)
-                  (corNormKerMap_augmentation_le P K))
-              ≫ (modifiedHomologyZeroIsoTateNegOne P).hom := by
-        intro Γ _ _ P K _
-        exact expand_conj' _ _ _ _ (tateNegOne_cor_conj P K)
-      -- Descent of the degree-(-1) deflation to `H₀` level.
-      have convDefl : ∀ {Γ : Type u} [inst : Group Γ] [Finite Γ] (P : Rep k Γ)
-          (S : Subgroup Γ) [S.Normal] [Finite ↑S],
-          deflationTateNegOne P S
-            = (modifiedHomologyZeroIsoTateNegOne P).inv
-              ≫ ModuleCat.ofHom (Submodule.mapQ _ _ (coeffNormNormKer P S)
-                  (coeffNormNormKer_augmentation_le P S))
-              ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants P S)).hom := by
-        intro Γ _ _ P S _ _
-        exact expand_conj' _ _ _ _ (deflationTateNegOne_conj P S)
-      -- LHS presentation seam (`restrictionONS H U` ↔ `U.subgroupOf H`): its two
-      -- modified-homology `M` objects agree only up to the relaxed defeq, so it is
-      -- cancelled by the local `hpairB` (mirrors the neg-branch `hpair`).
-      have hpairB : ∀ {W : ModuleCat.{u} k}
-          (f : modifiedHomologyZero
-            (Rep.quotientToInvariants (Rep.res H.subtype A) ((U : Subgroup G).subgroupOf H)) ⟶ W),
-          (modifiedHomologyZeroIsoTateNegOne
-              ((Rep.res H.subtype A).quotientToInvariants
-                (restrictionONS H U : Subgroup H))).hom
-            ≫ (modifiedHomologyZeroIsoTateNegOne
-                (Rep.quotientToInvariants (Rep.res H.subtype A)
-                    ((U : Subgroup G).subgroupOf H))).inv ≫ f
-          = f := fun f => Iso.hom_inv_id_assoc _ f
-      -- RHS presentation seam: the `deflation_subgroup_congr` `eqToHom`, conjugated
-      -- by `M`, descends to the modified-homology `eqToHom` along the subgroup
-      -- identity `corLayerCrux_subgroupOf_eq_comap` (mirrors the neg-branch `hEqConj`).
-      have hEqConj : ∀ {K : Type u} [inst : Group K] (R : Rep k K) {S₁ S₂ : Subgroup K}
-          [S₁.Normal] [S₂.Normal] [ft₁ : Finite (K ⧸ S₁)] [ft₂ : Finite (K ⧸ S₂)]
-          (h : S₁ = S₂) {W : ModuleCat.{u} k}
-          (hT : (_root_.tateCohomologyFunctor (-1)).obj (Rep.quotientToInvariants R S₁)
-            = (_root_.tateCohomologyFunctor (-1)).obj (Rep.quotientToInvariants R S₂))
-          (f : modifiedHomologyZero (Rep.quotientToInvariants R S₂) ⟶ W),
-          (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants R S₁)).hom ≫ eqToHom hT
-              ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants R S₂)).inv ≫ f
-            = eqToHom (by subst h; cases Subsingleton.elim ft₁ ft₂; rfl) ≫ f := by
-        intro K _ R S₁ S₂ _ _ ft₁ ft₂ h W hT f
-        subst h
-        cases Subsingleton.elim ft₁ ft₂
-        simp only [eqToHom_refl, Category.id_comp, Iso.hom_inv_id_assoc]
-      rw [deflation_apply_negOne, deflation_apply_negOne]
-      simp only [convDefl, convIso, convCor, Category.assoc,
-        Iso.hom_inv_id_assoc, 
-        hpairB]
-      rw [hEqConj (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
+          (corLayerCrux_subgroupOf_eq_comap H V U hVU).symm,
+      reassoc_of% hsq]
+    rfl
+  · -- i = -1: degree-specific descent to the modified-homology (`H₀`) level.
+    subst hm1
+    -- The same presentation pair at the `Ĥ₀` level.
+    have hpairB : ∀ {W : ModuleCat.{u} k}
+        (f : modifiedHomologyZero
+          (Rep.quotientToInvariants (Rep.res H.subtype A) ((U : Subgroup G).subgroupOf H)) ⟶ W),
+        (modifiedHomologyZeroIsoTateNegOne
+            ((Rep.res H.subtype A).quotientToInvariants
+              (restrictionONS H U : Subgroup H))).hom
+          ≫ (modifiedHomologyZeroIsoTateNegOne
+              (Rep.quotientToInvariants (Rep.res H.subtype A)
+                  ((U : Subgroup G).subgroupOf H))).inv ≫ f
+        = f := fun f => Iso.hom_inv_id_assoc _ f
+    rw [deflation_apply_negOne, deflation_apply_negOne]
+    simp only [deflationTateNegOne_eq_mapQ, tateCompatPair_negOne_hom_eq, tateCor_negOne_eq_mapQ,
+      Category.assoc, Iso.hom_inv_id_assoc, hpairB]
+    rw [modifiedHomologyZeroIso_eqToHom_conj
+          (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
             (Rep.quotientToInvariants A (V : Subgroup G)))
-                (corLayerCrux_subgroupOf_eq_comap H V U hVU).symm]
-      -- MACHINE-CHECKED REDUCTION: the descent above has converted every degree-(-1)
-      -- Tate factor (`deflation`, the three `tateCohomologyIsoOfCompatiblePair`
-      -- transports, the two finite `tateCor`) to its modified-homology (`H₀`)
-      -- `Submodule.mapQ` form and cancelled every `modifiedHomologyZeroIsoTateNegOne`
-      -- pair, including the two presentation seams (`restrictionONS`↔`subgroupOf`
-      -- via `hpairB`; the `deflation_subgroup_congr` `eqToHom` via `hEqConj`).  The
-      -- residual is the pure modified-homology `mapQ`-composite identity on
-      -- norm-kernel/augmentation quotients — a linear-algebra `normEndo`
-      -- identity with no Tate/homology machinery left, the degree-(-1) analogue of
-      -- the neg-degree square `deflationHomology_transition_bridge_corLayer`.
-      simp only [restrictionONS_toSubgroup]
-      rw [Iso.cancel_iso_inv_left]
-      simp only [← Category.assoc]
-      rw [Iso.cancel_iso_hom_right]
-      dsimp only [Rep.quotientToInvariants, modifiedHomologyZero]
-      apply ModuleCat.hom_ext
-      refine Submodule.quot_hom_ext _ _ _ ?_
-      intro x
-      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
-        Submodule.mapQ_apply]
-      -- MACHINE-CHECKED REDUCTION (this task): the boundary
-      -- `modifiedHomologyZeroIsoTateNegOne` isos are cancelled
-      -- (`Iso.cancel_iso_inv_left`/`cancel_iso_hom_right` after normalising the
-      -- `restrictionONS`↔`subgroupOf` presentation seam), and the resulting bare
-      -- `Submodule.mapQ` composite is descended through `ModuleCat.hom_ext` +
-      -- `Submodule.quot_hom_ext` to a concrete elementwise identity of
-      -- `Submodule.Quotient.mk` classes in `modifiedHomologyZero (Rep.quotientToInvariants A U)`.
-      -- No Tate / homology / iso machinery remains.  The residual obligation is a
-      -- pure linear-algebra `normEndo` coincidence: on underlying `A`-vectors the
-      -- LHS chain (`corNormKerMap` ∘ `compatibleNormKerMap corU` ∘
-      -- `compatibleNormKerMap infTransH` ∘ `coeffNormNormKer`) and the RHS chain
-      -- (`compatibleNormKerMap infG` ∘ `corNormKerMap` ∘ `compatibleNormKerMap corKN`
-      -- ∘ `eqToHom` relabel ∘ `compatibleNormKerMap relabelV` ∘ `coeffNormNormKer`)
-      -- both reduce to the same H-side norm `normEndo (Rep.quotientToInvariants (Rep.res H A)
-      -- (V∩H)) (quotOfQuot (V∩H) (U∩H)) x`, since `corNormKerMap` (inclusion), the
-      -- coefficient isos (`corLayerCoeffIso` inclusion / `infTransCoeffIso` /
-      -- `fixedRepCompatIso` subtype strips) and the `eqToHom` subgroup relabel are
-      -- all the identity on underlying vectors.
-      -- Discharged by the extracted elementwise finisher (own heartbeat budget):
-      -- the residual `eqToHom`/`normEndo` descent times out at `isDefEq` if run in
-      -- this boundary context, so it lives in `tateLayerCor_naturality_atoms_negOne_elem`.
-      exact tateLayerCor_naturality_atoms_negOne_elem A H V U hVU hVH hUH hqn hNK _ _ x
-  · -- i = 0: handled by the degree-zero helper `tateLayerCor_naturality_atoms_zero`.
-    omega
+          (corLayerCrux_subgroupOf_eq_comap H V U hVU).symm]
+    -- Every degree-(-1) factor is now in `Ĥ₀` `Submodule.mapQ` form and every
+    -- `modifiedHomologyZeroIsoTateNegOne` pair is cancelled; cancel the boundary isos and
+    -- descend to an elementwise identity of `Submodule.Quotient.mk` classes.
+    simp only [restrictionONS_toSubgroup]
+    rw [Iso.cancel_iso_inv_left]
+    simp only [← Category.assoc]
+    rw [Iso.cancel_iso_hom_right]
+    dsimp only [Rep.quotientToInvariants, modifiedHomologyZero]
+    apply ModuleCat.hom_ext
+    refine Submodule.quot_hom_ext _ _ _ ?_
+    intro x
+    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
+      Submodule.mapQ_apply]
+    -- Both chains are the same H-side `normEndo` on underlying `A`-vectors (every
+    -- coefficient iso and the `eqToHom` relabel is the identity there). The extracted
+    -- finisher runs that descent with its own heartbeat budget (in this boundary context
+    -- it times out at `isDefEq`).
+    exact tateLayerCor_naturality_atoms_negOne_elem A H V U hVU hVH hUH hqn hNK _ _ x
 
 /-- The `A^S` invariants module (as a `ModuleCat`) only depends on the normal
 subgroup `S` through its underlying set, so a propositional subgroup equality
@@ -532,9 +500,9 @@ private lemma fixedRep_invariants_congr_transport
 /-- **`tateZeroπ` past a subgroup-orientation `eqToHom`.**  When two normal
 subgroups `S₁ = S₂` of `Γ` agree propositionally, the degree-0 projection
 `tateZeroπ (Rep.quotientToInvariants P S₁)` followed by the object `eqToHom` transporting
-`Ĥ⁰(Rep.quotientToInvariants P S₁)` to `Ĥ⁰(Rep.quotientToInvariants P S₂)` equals a leading object
-`eqToHom`
-(at the invariants level) followed by `tateZeroπ (Rep.quotientToInvariants P S₂)`.  This is the
+`Ĥ⁰(Rep.quotientToInvariants P S₁)` to `Ĥ⁰(Rep.quotientToInvariants P S₂)` equals a leading
+object `eqToHom` (at the invariants level) followed by
+`tateZeroπ (Rep.quotientToInvariants P S₂)`.  This is the
 degree-0 reconciliation that lets the `tateZeroπ` push cascade continue past the
 `deflation_subgroup_congr` `.comap`-vs-`.subgroupOf` cast in
 `tateLayerCor_naturality_atoms_zero`.  We keep the trailing arrow `f` explicit so
@@ -557,9 +525,9 @@ private lemma tateZeroπ_eqToHom_fixedRep_push
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
     [CompactSpace ↥H] [TotallyDisconnectedSpace ↥H] in
 /-- **Single-layer degree-`0` coset-sum** for the corestriction/deflation naturality
-square: the `corLayerSubgroup H U`-transversal sum defining `corInvariants (Rep.quotientToInvariants
-A U)
-(corLayerSubgroup H U)` reindexes, along `corCosetEquiv H U`, onto the `H\G`-transversal
+square: the `corLayerSubgroup H U`-transversal sum defining
+`corInvariants (Rep.quotientToInvariants A U) (corLayerSubgroup H U)` reindexes, along
+`corCosetEquiv H U`, onto the `H\G`-transversal
 sum `∑_{q ∈ H\G} A.ρ q.out⁻¹ (wL)`.  `H`-invariance of the underlying vector is derived
 from `wL`'s `corLayerSubgroup H U`-invariance.  Mirrors `corInvariants_deflation_square_zero`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (finite crux, degree-0 LHS coset sum)
@@ -850,12 +818,8 @@ theorem tateLayerCor_naturality_atoms_zero
     -- invariants-level form (`invariantsInclToFixed` / `compatibleInvariantsMap` /
     -- `corInvariants`), mirroring `tateCor_comp_deflation_zero`.
     simp only [reassoc_of% tateZeroπ_comp_deflationTateZero,
-      
       reassoc_of% tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair,
-      
-      CFT.Foundations.tateZeroπ_comp_tateCor_zero,
-      
-      Category.assoc]
+      CFT.Foundations.tateZeroπ_comp_tateCor_zero, Category.assoc]
     -- The RHS still carries `tateZeroπ (comap) ≫ eqToHom ≫ isoCorKN ≫ …`.  Push
     -- `tateZeroπ` past the `deflation_subgroup_congr` (`.comap`-vs-`.subgroupOf`)
     -- `eqToHom` via `tateZeroπ_eqToHom_fixedRep_push`.  KEY: we do NOT introduce
@@ -991,14 +955,7 @@ noncomputable def tateLayerCorNatTrans (i : ℤ) (hi : i ≤ 0) :
     have hVN : ((V : CorIndex H).val : Subgroup G).Normal := (V : CorIndex H).val.isNormal'
     have hVU : ((V : CorIndex H).val : Subgroup G) ≤ ((U : CorIndex H).val : Subgroup G) :=
       fun _ hx => (leOfHom φ) hx
-    have hVU_H : ((V : CorIndex H).val : Subgroup G).subgroupOf H
-        ≤ ((U : CorIndex H).val : Subgroup G).subgroupOf H :=
-      fun x hx => Subgroup.mem_subgroupOf.mpr (hVU (Subgroup.mem_subgroupOf.mp hx))
-    have hsrc : (corLayerSourceDiagram A H i hi).map φ
-        = tateProfiniteTransition (Rep.res H.subtype A) hVU_H i hi := rfl
-    have htgt : (corLayerTargetDiagram A H i hi).map φ
-        = tateProfiniteTransition A hVU i hi := rfl
-    rw [hsrc, htgt]
+    rw [corLayerSourceDiagram_map, corLayerTargetDiagram_map]
     exact tateLayerCor_naturality_atoms A H (V : CorIndex H).val (U : CorIndex H).val
       hVU (V : CorIndex H).prop (U : CorIndex H).prop i hi
 

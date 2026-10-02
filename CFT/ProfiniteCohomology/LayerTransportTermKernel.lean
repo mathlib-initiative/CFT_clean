@@ -506,8 +506,7 @@ noncomputable def transportBridge (U : OpenNormalSubgroup G) :
   Rep.ofHom ⟨LinearMap.id, fun q => by
     ext y
     simp only [Rep.res_obj_ρ, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-      MulEquiv.symm_apply_apply, LinearMap.id_comp, LinearMap.comp_id,
-]⟩
+      MulEquiv.symm_apply_apply, LinearMap.id_comp, LinearMap.comp_id]⟩
 
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
     [TotallyDisconnectedSpace G] in

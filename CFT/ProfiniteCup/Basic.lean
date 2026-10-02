@@ -110,6 +110,15 @@ noncomputable def tateInf (n : ℤ) (hn : 1 ≤ n) :
     eqToHom (by rw [hm])
 
 omit [Finite U] in
+/-- `tateInf` commutes with the `eqToHom` degree casts on its source and target. -/
+private theorem tateInf_eqToHom_apply (C : Rep k G) {d d' : ℤ} (h : d = d') (hd : 1 ≤ d)
+    (hd' : 1 ≤ d') (z : tateCohomology (Rep.quotientToInvariants C U) d) :
+    (tateInf C U d' hd').hom
+        ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C U)) h)).hom z)
+      = (eqToHom (congrArg (tateCohomology C) h)).hom ((tateInf C U d hd).hom z) := by
+  subst h; simp
+
+omit [Finite U] in
 /-- **Coefficient naturality of `tateInf`.** A morphism `φ : A' ⟶ A''` of
 `G`-modules induces a commuting square between the layer coefficient maps and the
 Tate-level inflation `tateInf`. This is the Tate-range form of
@@ -814,14 +823,6 @@ theorem deflationCupEq_of_le_neg_two (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + 
   have hbridge : ((q : ℕ) : ℤ) = Int.negSucc N + (((N + 1) + q : ℕ) : ℤ) := by
     push_cast [Int.negSucc_eq]; ring
   -- Commuting inflation on `A ⊗ B` past the degree-bridge `eqToHom`.
-  have hmov : ∀ {d d' : ℤ} (h : d = d') (hd : 1 ≤ d) (hd' : 1 ≤ d')
-      (z : tateCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) d),
-      (tateInf (A ⊗ B : Rep k G) U d' hd').hom
-          ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants
-              (A ⊗ B : Rep k G) U)) h)).hom z)
-        = (eqToHom (congrArg (tateCohomology (A ⊗ B : Rep k G)) h)).hom
-            ((tateInf (A ⊗ B : Rep k G) U d hd).hom z) := by
-    intro d d' h hd hd' z; subst h; simp
   unfold DeflationCupEq
   refine ModuleCat.hom_ext (TensorProduct.ext' fun w z => ?_)
   obtain ⟨x, hx, rfl⟩ := exists_tateNegClass A N w
@@ -845,7 +846,7 @@ theorem deflationCupEq_of_le_neg_two (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + 
   rw [tateCup_explicit_pNeg (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U)
       (Rep.quotientToInvariants (A ⊗ B : Rep k G) U)
         (tensorCoeff A B U) N xbar hxbar q y hy]
-  rw [hmov hbridge hqZ]
+  rw [tateInf_eqToHom_apply U (A ⊗ B : Rep k G) hbridge hqZ]
   rw [tateInf_tateCocycleClass (A ⊗ B : Rep k G) U q hqZ]
   -- The underlying cochain identity, via the commutation lemmas and the
   -- transversal cochain identity `infCochain_tateNegCupCochain`.
@@ -898,14 +899,6 @@ theorem deflationCupEq_neg_one (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   have hd1 : (1 : ℤ) ≤ ((m + 1 : ℕ) : ℤ) := by push_cast; omega
   have hbridge : ((m + 1 : ℕ) : ℤ) = (-1) + ((m + 2 : ℕ) : ℤ) := by push_cast; ring
   -- Commuting inflation on `A ⊗ B` past the degree-bridge `eqToHom` (as in `zero`).
-  have hmov : ∀ {d d' : ℤ} (h : d = d') (hd : 1 ≤ d) (hd' : 1 ≤ d')
-      (z : tateCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) d),
-      (tateInf (A ⊗ B : Rep k G) U d' hd').hom
-          ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants
-              (A ⊗ B : Rep k G) U)) h)).hom z)
-        = (eqToHom (congrArg (tateCohomology (A ⊗ B : Rep k G)) h)).hom
-            ((tateInf (A ⊗ B : Rep k G) U d hd).hom z) := by
-    intro d d' h hd hd' z; subst h; simp
   unfold DeflationCupEq
   refine ModuleCat.hom_ext (TensorProduct.ext' fun w z => ?_)
   obtain ⟨a, ha, rfl⟩ := exists_tateNegOneClass A w
@@ -931,7 +924,7 @@ theorem deflationCupEq_neg_one (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
       from tateInf_tateCocycleClass B U (m + 2) (by omega) y hy]
   rw [tateCup_explicit_pNegOne_q_ge_two, tateCup_explicit_pNegOne_q_ge_two]
   simp only []
-  rw [hmov hbridge hd1]
+  rw [tateInf_eqToHom_apply U (A ⊗ B : Rep k G) hbridge hd1]
   -- Fold the fixed-layer class, inflate it, and fold the top-layer class.
   have hfold : ∀ (c : (Fin (m + 1) → G ⧸ U) → (Rep.quotientToInvariants (A ⊗ B : Rep k G) U))
       (hc : inhomogeneousCochains.d (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) (m + 1) c = 0),
@@ -1123,14 +1116,6 @@ theorem deflationCupEq_zero (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   have : NeZero (0 + m) := by rw [Nat.zero_add]; infer_instance
   have hd0m : (1 : ℤ) ≤ ((0 + m : ℕ) : ℤ) := by
     have := (NeZero.ne m); omega
-  have hmov : ∀ {d d' : ℤ} (h : d = d') (hd : 1 ≤ d) (hd' : 1 ≤ d')
-      (z : tateCohomology (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) d),
-      (tateInf (A ⊗ B : Rep k G) U d' hd').hom
-          ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants
-              (A ⊗ B : Rep k G) U)) h)).hom z)
-        = (eqToHom (congrArg (tateCohomology (A ⊗ B : Rep k G)) h)).hom
-            ((tateInf (A ⊗ B : Rep k G) U d hd).hom z) := by
-    intro d d' h hd hd' z; subst h; simp
   unfold DeflationCupEq
   refine ModuleCat.hom_ext (TensorProduct.ext' fun w z => ?_)
   obtain ⟨x, rfl⟩ := exists_tateH0Class A w
@@ -1145,7 +1130,8 @@ theorem deflationCupEq_zero (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
       from tateInf_tateCocycleClass B U m (by omega) y hy]
   rw [tateCup_explicit_p0, tateCup_explicit_p0]
   simp only []
-  rw [hmov (by push_cast; ring : ((0 + m : ℕ) : ℤ) = 0 + ↑m) hd0m]
+  rw [tateInf_eqToHom_apply U (A ⊗ B : Rep k G)
+    (by push_cast; ring : ((0 + m : ℕ) : ℤ) = 0 + ↑m) hd0m]
   -- Fold the fixed-layer class and inflate it, and fold the top-layer class.
   have hfold : ∀ (c : (Fin (0 + m) → G ⧸ U) → (Rep.quotientToInvariants (A ⊗ B : Rep k G) U))
       (hc : inhomogeneousCochains.d (Rep.quotientToInvariants (A ⊗ B : Rep k G) U) (0 + m) c = 0),

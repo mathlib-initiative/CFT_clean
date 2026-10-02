@@ -233,7 +233,6 @@ noncomputable def tateProfiniteδNeg (S : ShortComplex (Rep k G)) (hS : S.ShortE
     ≫ eqToHom (tateProfinite_of_nonpos S.X₁ (i + 1) (by omega)).symm
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Compatibility with the limit projections.** For `V ≤ U₀`, projecting the
 target to the layer `Ĥⁱ⁺¹(G/V, A'^V)` after `δ` equals applying the finite-layer
 Tate boundary after projecting the source to `Ĥⁱ(G/V, A''^V)`:

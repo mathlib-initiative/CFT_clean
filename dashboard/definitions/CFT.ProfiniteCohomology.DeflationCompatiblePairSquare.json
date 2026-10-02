@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.DeflationCompatiblePairSquare",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `Prop`-valued `def` (DeflationCompatiblePair.lean)",
+   "outcome": "the clause proofs (`unfold`) and the `.symm` consumer `deflation_compatiblePair_naturality_general` no longer need it unfolded at default transparency; module and full build green",
+   "evidence": "seamcheck before the tag: needs_ours = [DeflationCompatiblePairSquare] on deflation_compatiblePair_naturality_{general,neg}; after: absent from every row"
+  }
+ ],
+ "reason": "A transparent wrapper: the definition body is exactly the square equation `(iso e φ i).hom ≫ deflation A U₁ i hi = deflation B U₂ i hi ≫ (iso ē φU i).hom`, a named `Prop` with no construction of its own.",
+ "task": "port-profinitecohomology-l20-1",
+ "date": "2026-10-03"
+}

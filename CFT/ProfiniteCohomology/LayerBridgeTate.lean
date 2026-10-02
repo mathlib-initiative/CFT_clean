@@ -179,6 +179,16 @@ noncomputable def layerBridgeCoeffIncl :
         LinearMap.coe_restrict_apply]
       rfl⟩
 
+/-- Carrier lemma for `layerBridgeCoeffIncl`: on underlying `A`-vectors it is the double
+`Subtype` coercion `x ↦ ↑↑x`.  Consumers should rewrite with this instead of unfolding
+`layerBridgeCoeffIncl` / `layerBridgeCoeffLin`. -/
+-- blueprint.tex profinite-cohom:functor-limit (b)/(c) — coefficient inclusion on carriers
+@[simp]
+theorem layerBridgeCoeffIncl_hom_apply_coe (x : (doublyLayeredCoeffRelabel A H hVU).V) :
+    (((layerBridgeCoeffIncl A H hVU).hom.toLinearMap x : (singleLayerCoeff A H).V) : A.V)
+      = ((x.1 : (Rep.quotientToInvariants A V).V) : A.V) :=
+  rfl
+
 /-- **The layer bridge Tate morphism** `Tate(doubly-layered) ⟶ Tate(single-layer)`
 for `V ≤ U`.
 

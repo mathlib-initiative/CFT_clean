@@ -2272,6 +2272,18 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     12 such rows was a real seam (§F34). Scope: `set_option allowUnsafeReducibility true in attribute [local irreducible] D`
     expires with the `in`, and a `local` attribute inside a `section` at its `end`; put both at top level after the imports, or
     a global `attribute [irreducible] D` after a module-local `D` (`port-cup-l22-1-1`).
+  - **The module-wide irreducible compile is not the gate's measure** (PR #27, 2026-10-02). It re-elaborates the proof with
+    `D` sealed, and elaboration can find another path — `simp` applying an `rfl` lemma definitionally, a `congrArg …
+    (Category.id_comp _)` unified against the goal — while the *stored* term still needs `D`: the two
+    `RestrictedNormSnakeDeltaTransport` rows judged clean this way (slab 8, §4.1) failed the checker's own `.implicit`
+    re-typecheck with every `CFT.*` constant blocked and passed with `restrictedInvCoeffNormRow'` allowed, at 4M and 40M
+    heartbeats. An uncaptured or `hb-timeout` row is judged by the **stored-term probe**: render the template
+    (`seamcheck.render_template`) with `units := 4000000` (40M for heartbeat-`DEFAULT-FAIL` rows), filter it to the row, and run
+    `SeamCheck.run v .implicit` twice — with s0 minus its `CFT.*` constants allowed and with all of s0 (40 s–10 min per row;
+    `/tmp/hbprobe7c.py` does a module's rows in one process, `7d` prints the error text, `7e` the leave-one-out over the `CFT.*`
+    constants). `upstream-only-allowed: OK` clears the row; `FAIL` with an `ARG` mismatch and `all-s0-allowed: OK` is a seam; a
+    `(deterministic) timeout` in the upstream-only check is a budget artefact — raise the units. The irreducible compile stays the
+    quick way to *find* a candidate `D` (it pointed at the right lines of `Duality`), not the verdict.
   - An uncaptured row is often a proof shape the minimiser cannot finish, and reshaping puts it back under the
     gate: `simp … at h`/`simpa`/`change` on `congr($f (x ⊗ₜ y))` left three rows uncaptured, and an explicit
     `rw [ModuleCat.comp_apply, tensorHom_tmul, …] at h` captured them (`port-cup-l08-1`); a heartbeat `DEFAULT-FAIL`
@@ -5233,6 +5245,24 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   per consumer), §21 (grep names before porting; `Fintype` instances: private, `rfl` lemmas at the definition), §F36.
   Sources: the `Lessons:` blocks of `port-profinitecohomology-l14-1`, `-l15-1` (slab 8) and of the window's later-slab chunks
   `port-classformations-l16-4`, `-l17-1`, `-l17-3`; slab 8's other eleven chunks were harvested by slabs 6–7.
+- **Correction, and what cutting the slab-8 PR taught (PR #28, 2026-10-02; operator).** *The two uncaptured rows this
+  section calls clean were seams.* Report §4.1 records `RestrictedNormSnakeDeltaTransport::restrictedNorm{Ker,Coker}Bridge_a'_conj`
+  as **clean**, "probed by the chunk, module-wide, not re-run" — the chunk's module-wide `attribute [local irreducible]` compile. The
+  operator's stored-term probe at PR #27 (§P7 addendum; §20) failed both rows with every `CFT.*` constant of the recorded default set
+  blocked and passed with them allowed, at 4M and 40M heartbeats, with an `ARG` mismatch, not a timeout; a leave-one-out named one
+  load-bearing definition for both, `restrictedInvCoeffNormRow'` (a `ShortComplex.homMk`). The cause was `simp only` applying an
+  `rfl` leg lemma *definitionally*, so the stored cast still unfolded the row; `rw` with the same lemma carries the equation in the
+  term. Fix task `port-slab-08-fix-1` (one session, proof-only, verdict `api-lemma`) landed on `port/cft` at `f4a67282e`, reached
+  `main` with PR #27 by cherry-pick, and this PR carries `main`'s versions of every file PR #27 fixed that way (`Duality.lean`,
+  `Foundations/Tate.lean`, this module, two verdict files, two task files) so that its diff is the slab and nothing else. The
+  finalize's care was not the problem; its instrument was: a module-wide irreducible compile shows the *re-elaboration* has another
+  path, not what the *stored term* needs (§20 now says which probe judges an uncaptured row). *The PR is not the slab, again*: of
+  the 51 slab-8 modules of the report's table, 45 had shipped in PR #27 (their chunks landed before the slab-7 cut), 2 earlier,
+  and this PR adds 6 of them plus 10 early slab-9/10 chunk modules (16 Lean files in all). **Next time**: (a) a finalize judges
+  every uncaptured `ours` row with the stored-term probe, and the §4.1 table says which probe was run; (b) files a slab PR carries
+  by cherry-pick (fix tasks, verdict files) conflict at the merge-back when the next finalize marks the task `harvested:` —
+  `postmerge.sh` resolves `tasks/port-slab-*-fix-*.yaml` and `dashboard/definitions/*.json` to the `port/cft` side; (c) the next
+  slab PR overlays `main`'s versions of such files onto its finalize tip before the cut, or its diff would revert them.
 
 ### P9. Port slab 9 — 59 modules; clean at slab level with no Lean change, every uncaptured row probed clean (2026-10-01)
 

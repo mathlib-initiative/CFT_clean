@@ -3,7 +3,7 @@ id: port-slab-08-fix-1
 title: 'Slab 8 fix (blocks PR #27): `ClassFormations.RestrictedNormSnakeDeltaTransport::restrictedNormKerBridge_a''_conj`
   and `::restrictedNormCokerBridge_a''_conj` are hidden `ours` seams the checker could not capture — remove them at the definition
   (`restrictedInvCoeffNormRow''` is a `ShortComplex.homMk` wrapper) or declare them, with verdicts'
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: 'CFT/ClassFormations/RestrictedNormSnakeDeltaTransport.lean, theorems `restrictedNormCokerBridge_a''_conj` (line
@@ -71,3 +71,27 @@ description: |
   (tag/lemma only), verdict files and annotations. No `erw`, no statement change.
 notes: |
   Filed 2026-10-02 02:10 by the operator: found by the targeted `.implicit` probe of PR #27's 23 uncaptured rows (`/tmp/hbprobe7c.log`, diagnostics `/tmp/hbprobe7d-4M.log`, `/tmp/hbprobe7d-40M.log`). Lesson already noted for TechDebt §20 / the finalize procedure: the module-wide irreducible compile and the checker's stored-term re-typecheck can disagree; uncaptured rows need the targeted probe.
+
+  Resolved 2026-10-02 (worker, port-slab-08-fix-1). Cause: both proofs ended with
+  `simp only [eqToHom_refl, restrictedTateδ_presReconcile_τ₁']` (resp. `_τ₃'`). Those are the EXISTING
+  `rfl` API lemmas of `restrictedInvCoeffNormRow'` (`RestrictedTatePresReconcile.lean:101/110`), but `simp` with
+  an `rfl` lemma rewrites definitionally, so the stored term's cast still needed the row to unfold. Fix: drop
+  the lemma from the `simp only` and `rw [restrictedTateδ_presReconcile_τ₁']` (resp. `_τ₃'`) before the final
+  `exact`. No new lemma, no tag (an `@[implicit_reducible]` tag would still leave `ShortComplex.homMk` to unfold),
+  statements unchanged. Verdict: `dashboard/definitions/CFT.ClassFormations.restrictedInvCoeffNormRow'.json`
+  (`api-lemma`). Operator leave-one-out (/tmp/prcheck-slab07/.lake/seamcheck/hbprobe7e-*.rows, ker row): only
+  `minus restrictedInvCoeffNormRow'` FAILs; `kernelBridgeNegOne`, `SUdown`,
+  `restrictedH0CoeffNormNormKer_changeOfGroupIso`, `restrictedNormKerConjIso` OK -> not load-bearing, no verdict
+  files written for them.
+  Probe after the fix (`.lake/probe7d.py` = /tmp/hbprobe7d.py rooted at the worktree, 40M heartbeats, 654 s):
+    PROBE restrictedNormKerBridge_a'_conj   s0=173 ours=[kernelBridgeNegOne, SUdown, restrictedH0CoeffNormNormKer_changeOfGroupIso, restrictedNormKerConjIso]
+      upstream-only-allowed: OK / all-s0-allowed: OK / default: OK
+    PROBE restrictedNormCokerBridge_a'_conj s0=106 ours=[tateZeroCokernelIso, SUdown, restrictedH0CoeffNormNormCoker_changeOfGroupIso, restrictedNormCokerConjIso]
+      upstream-only-allowed: OK / all-s0-allowed: OK / default: OK
+  Lessons:
+  - Next time a `.implicit` re-check fails on a projection of a `CFT` def that already has an `rfl` leg lemma,
+    look for that lemma inside a `simp only`/`dsimp`: an `rfl` lemma used by `simp` is a definitional rewrite and
+    leaves the unfolding in the stored term; `rw` with the same lemma carries it propositionally.
+  - Next time a row is uncaptured, run the targeted probe (/tmp/hbprobe7d.py with `R` set to the worktree, 40M,
+    ~11 min in the background via nohup; the bash tool caps at 600 s) instead of trusting a module-wide
+    `attribute [local irreducible]` compile.

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l28-2
 title: "Port 1 ClassFormations module(s), import level 28, slab 12: UNCarrierHomologyCompact"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l10-1, port-classformations-l11-1, port-classformations-l14-3, port-classformations-l18-1, port-classformations-l19-1, port-classformations-l27-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 28).
+  Done 2026-10-04 (one session). CFT/ClassFormations/UNCarrierHomologyCompact.lean ported; GATE PASS.
+  - Map repoints: `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`,
+    `CFT.ProfiniteCohomology.homology` -> `groupHomology`, `fixedRep` -> `Rep.quotientToInvariants`
+    (all existing rows; no map entry added).
+  - Tagged `@[implicit_reducible]` (verdict files in dashboard/definitions/): `unHomologyCarrierEquiv`
+    (iso relabel of `tateNegIsoHomology`), `unWholeLayerTermIncl` (`τ₂` projection of `unWholeScMap`).
+    Hidden ours 4 -> 0; no declared seams left, no annotation added.
+  - All six `set_option … in` markers removed (four were not load-bearing; the two `.types false` ones
+    went away with the private mkQ lemma now delegating to the shared
+    `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` and the rewritten inclusion-layer proof).
+    The file-level `attribute [local instance] Fintype.ofFinite` was not needed and is gone.
+  - Two `omit [TotallyDisconnectedSpace G] in` (unused-variable linter), as in WholeLayerHomologyCompact.
+  - The three carrier-continuity proofs (52/52/71 lines) shortened to < 32 lines each:
+    `continuous_induced_rng.2 ((hg.comp continuous_induced_dom).congr …)` plus the naturality square
+    turned across the presentation `inv`s by `rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]`.
+  Lessons:
+  - Next time, for "continuity transported along presentation homeomorphisms" proofs, skip the
+    `Equiv.toHomeomorphOfIsInducing … ⟨rfl⟩` scaffolding: when both topologies are `induced e.symm _`,
+    `continuous_induced_rng.2 ((hg.comp continuous_induced_dom).congr fun x => congrArg (·.hom x) hsq)`
+    with `hsq : P.inv ≫ g = f ≫ P'.inv` does it in ~5 lines (and drops `.types false` markers).
+  - Watch for: `Continuous.comp` / `.comp` on `@Continuous` facts with non-instance topologies fails
+    with "failed to synthesize TopologicalSpace"; bind the topologies with `let` first or use
+    `@Continuous.comp _ _ _ t₁ t₂ t₃`.
+  - Next time, delete port-source's file-level `attribute [local instance] Fintype.ofFinite` first and
+    rebuild: in this module it was dead (gate rule 1 flags it only at the end).
+  - Next time, test every inherited `set_option … in` by deleting all of them at once and rebuilding:
+    errors are per declaration, so one build tells which are load-bearing (4 of 6 were not here).

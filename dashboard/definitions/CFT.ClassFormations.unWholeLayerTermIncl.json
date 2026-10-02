@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unWholeLayerTermIncl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/UNCarrierHomologyCompact.lean",
+   "outcome": "works: the definition left the load-bearing sets of its consumers",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.UNCarrierHomologyCompact: hidden ours 4 -> 0 after the two tags (layerUniversalNormsTransitionHomology_continuous, unLayer_continuous_inclusionHomologyMap needed unHomologyCarrierEquiv; unWholeLayer_homologyEquiv_descent, unWholeLayerTermIncl_mapsTo_cycles needed unWholeLayerTermIncl); lake build CFT.ClassFormations.UNCarrierHomologyCompact green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: a projection `(unWholeScMap A U i).τ₂.hom` of the short-complex map (itself `shortComplexFunctor.map (tateComplex.map _)`)",
+ "task": "port-classformations-l28-2",
+ "date": "2026-10-04"
+}

@@ -264,3 +264,14 @@ lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/irr8/list.lean             
 lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/irr8/{KerMap,DeflP,ShiftRight,NegLift,NegLift2}.lean   # §4.1 probes, 4-15 s each
 python3 .lake/plen.py                                                                  # §7 item 8
 ```
+
+## Correction (operator, 2026-10-02)
+
+§4.1 records the two uncaptured rows of `ClassFormations.RestrictedNormSnakeDeltaTransport` (`restrictedNormKerBridge_a'_conj`,
+`restrictedNormCokerBridge_a'_conj`) as **clean**, on the chunk's module-wide `attribute [local irreducible]` compile ("not re-run").
+They were hidden `ours` seams: the stored-term probe run before PR #27 merged (the checker's `.implicit` re-typecheck of the stored
+proof terms with every `CFT.*` constant of the recorded default set blocked, at 4M and 40M heartbeats) failed both with an
+application-type mismatch and passed with `restrictedInvCoeffNormRow'` allowed; a leave-one-out over the five `CFT.*` constants named
+that definition alone. Fixed by `port-slab-08-fix-1` (proof-only: `rw` with the `rfl` leg lemma instead of `simp only`; verdict
+`api-lemma`), on `port/cft` at `f4a67282e` and on `main` with PR #27. The slab-level numbers above are otherwise unchanged; the
+module-wide irreducible compile is no longer accepted as the verdict on an uncaptured row (TechDebt.md Part II §20, §P8).

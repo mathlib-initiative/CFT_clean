@@ -1,0 +1,73 @@
+schema_version: '1'
+id: port-slab-08-fix-1
+title: 'Slab 8 fix (blocks PR #27): `ClassFormations.RestrictedNormSnakeDeltaTransport::restrictedNormKerBridge_a''_conj`
+  and `::restrictedNormCokerBridge_a''_conj` are hidden `ours` seams the checker could not capture — remove them at the definition
+  (`restrictedInvCoeffNormRow''` is a `ShortComplex.homMk` wrapper) or declare them, with verdicts'
+status: open
+priority: high
+depends_on: []
+summary: 'CFT/ClassFormations/RestrictedNormSnakeDeltaTransport.lean, theorems `restrictedNormCokerBridge_a''_conj` (line
+  ~188) and `restrictedNormKerBridge_a''_conj` (~216), module of chunk `port-classformations-l16-4` (slab 8), carried early
+  by PR #27. Both rows are `captured: false` in every seam run (the default-transparency re-check itself hits the heartbeat
+  limit at 400k), so rules 2-4 never judged them; the slab-8 finalize recorded them **clean** on the strength of the chunk''s
+  module-wide `attribute [local irreducible]` compile. Re-checked by the operator with the checker''s own `.implicit` re-typecheck
+  of the STORED proof terms at 4M and 40M heartbeats (2026-10-02 02:00): both FAIL with an application-type mismatch when
+  the `CFT.*` constants of the recorded default-unfold set are blocked and pass when they may unfold — hidden `ours` seams
+  by definition (PORT_STANDARD rule 2). Undeclared; `restrictedInvCoeffNormRow''`, `SUdown`, `restrictedNorm{Ker,Coker}ConjIso`,
+  `restrictedH0CoeffNormNormKer_changeOfGroupIso`, `tateZeroCokernelIso`, `kernelBridgeNegOne` have no verdict file. PR #27
+  is held on it.'
+description: |
+  ## What is wrong
+
+  `theorem restrictedNormCokerBridge_a'_conj` (`CFT/ClassFormations/RestrictedNormSnakeDeltaTransport.lean`, ~line 188) and `theorem restrictedNormKerBridge_a'_conj` (~line 216) end with
+
+      exact congrArg (fun f => (tateCohomologyFunctor _).map f ≫ _) (Category.id_comp _)
+
+  whose stored term proves `…map (𝟙 X ≫ restrictedInvCoeffNormLE h D.SV₁ D.SU₁ …) ≫ _ = …map (restrictedInvCoeffNormLE …) ≫ _`
+  while the goal is spelled with `(restrictedInvCoeffNormRow' D).τ₁`: matching the two needs `restrictedInvCoeffNormRow'`
+  (a `ShortComplex.homMk` of the three `restrictedInvCoeffNormLE` maps, `RestrictedNormSnakeDeflation'.lean:247`) to unfold at default
+  transparency. The comment above the `exact` says "no `CFT` definition unfolds (measured: the module compiles with every traced `CFT`
+  constant locally irreducible)" — that measurement is of the *re-elaboration*, which finds another path; the gate's definition of a seam
+  is the `.implicit` re-typecheck of the *stored term* (PORT_STANDARD §0, `dashboard/tools/seamcheck.py`), and that fails.
+
+  Evidence (operator, 2026-10-02 01:45-02:00, at the PR #27 head 67cf62b87, module built):
+  * the checker's template rendered with `units := 4000000` and `40000000`, name filter on the two theorems, no minimisation
+    (`/tmp/hbprobe7d.py`): `restrictedNormCokerBridge_a'_conj` — `.implicit` with the recorded default set s0 (108 constants) minus its 5 `CFT.*` members
+    allowed: **FAIL** `ARG congrArg (fun f => (tateCohomologyFunctor 0).map f ≫ (restrictedInfTransTateIso h D.SU₁ D.hU₁ 0).hom)
+    (Category.id_comp (restrictedInvCoeffNormLE h D.SV₁ D.SU₁ …)) : …map (𝟙 {X₁ := (A₁.quotientToInvariants ↑V.toOpenSubgroup) …}.X₁ ≫ …`;
+    with all of s0 allowed: OK; default: OK. `restrictedNormKerBridge_a'_conj` — the same shape (s0 170/175 constants) at 40M: upstream-only FAIL (same ARG), all-s0
+    OK, default OK (at 4M its all-s0 and default checks time out — this is why the row is never captured).
+    `CFT.*` constants in s0: `restrictedInvCoeffNormRow'`, `SUdown`, `restrictedNorm{Ker,Coker}ConjIso`,
+    `restrictedH0CoeffNormNorm{Ker,Coker}_changeOfGroupIso`, `tateZeroCokernelIso` / `kernelBridgeNegOne`.
+  * a leave-one-out over those constants (`/tmp/hbprobe7e.py`, 40M) was running when this task was filed; the operator appends its
+    result to `notes:` if it finishes first. Expected load-bearing constant: `restrictedInvCoeffNormRow'` (the `.τ₁` projection
+    through a `def`).
+
+  ## What to do (PORT_STANDARD §2-§3, per definition ≤ 25 tool calls)
+
+  1. `CFT.ClassFormations.restrictedInvCoeffNormRow'` (`CFT/ClassFormations/RestrictedNormSnakeDeflation'.lean:247`): it is a
+     transparent wrapper — `ShortComplex.homMk` of known maps — so `@[implicit_reducible]` is the first move (tag it in its defining
+     module even though that module is already on `port/cft`; rebuild dependents, `lake build CFT.ClassFormations.RestrictedNormSnakeDeltaTransport`).
+     If the tag does not make the two rows pass, give it the API lemmas consumers should use —
+     `restrictedInvCoeffNormRow'_τ₁ : (restrictedInvCoeffNormRow' D).τ₁ = restrictedInvCoeffNormLE h D.SV₁ D.SU₁ D.hV₁ D.hU₁ D.hcompat₁`
+     (`rfl` / `ShortComplex.homMk_τ₁`), `_τ₃` likewise — and `rw` with them before the final `exact` so the equation is carried by the
+     term, not by defeq. Write `dashboard/definitions/CFT.ClassFormations.restrictedInvCoeffNormRow'.json` either way (`task: port-slab-08-fix-1`).
+  2. If a row still needs another `CFT.*` constant, spend the same attempt on it (`SUdown`, `restrictedNorm{Ker,Coker}ConjIso`,
+     `restrictedH0CoeffNormNormKer_changeOfGroupIso`, `tateZeroCokernelIso`, `kernelBridgeNegOne` — verdict file each;
+     `restrictedH0CoeffNormNormCoker_changeOfGroupIso` already has an `api-lemma` verdict: use that lemma). Only if a seam is intrinsic,
+     declare it: `set_option backward.isDefEq.respectTransparency false in` above the docstring plus the `dashboard/annotations.json`
+     entry (`cause: construction`, `needs: [<the load-bearing definitions>]`), and every definition in `needs` with a verdict.
+  3. Verify with the checker's method, because the gate cannot capture these rows: render the template for the module with a larger
+     budget and a name filter —
+     `python3 -c "import sys; sys.path.insert(0,'dashboard/tools'); import seamcheck as sc; t=sc.render_template('CFT.ClassFormations.RestrictedNormSnakeDeltaTransport','',0,1,'min').replace('(units : Nat := 400000)','(units : Nat := 40000000)',1); open('.lake/rnsprobe.lean','w').write(t)"`,
+     then `SEAMCHECK_ROWS=.lake/rnsprobe.rows lake env lean .lake/rnsprobe.lean` (several minutes; or copy the operator's probe
+     `/tmp/hbprobe7d.py`, which prints the error text of the upstream-only / all-s0 / default checks for named theorems). Both rows must be
+     `OK`, or `FAIL` with no `CFT.*` constant needed, or declared+annotated. The module-wide `attribute [local irreducible]` compile is NOT
+     sufficient evidence here — it passed while the stored terms fail. Paste the probe rows in `notes:`.
+  4. `bash scripts/port-gate.sh` must pass (statements byte-identical: rule 5; the gate's own seam run will still show the rows uncaptured —
+     that is expected; the probe of step 3 is the evidence). Set `status: complete`; end `notes:` with a `Lessons:` block.
+
+  Do not widen: only `RestrictedNormSnakeDeltaTransport.lean`, the defining module(s) of the definition(s) you tag or give API lemmas
+  (tag/lemma only), verdict files and annotations. No `erw`, no statement change.
+notes: |
+  Filed 2026-10-02 02:10 by the operator: found by the targeted `.implicit` probe of PR #27's 23 uncaptured rows (`/tmp/hbprobe7c.log`, diagnostics `/tmp/hbprobe7d-4M.log`, `/tmp/hbprobe7d-40M.log`). Lesson already noted for TechDebt §20 / the finalize procedure: the module-wide irreducible compile and the checker's stored-term re-typecheck can disagree; uncaptured rows need the targeted probe.

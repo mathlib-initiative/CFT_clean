@@ -110,8 +110,8 @@ noncomputable def hSysHomologyIso (hHc : IsClosed (H : Set G)) (n : ℕ) :
       (Functor.isoWhiskerRight (contFiniteLayerCochainSystemIso (Rep.res H.subtype A))
         (homologyFunctorN (k := k) n))).symm
 
-set_option backward.isDefEq.respectTransparency false in
 omit [T2Space G] [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 private lemma uSys_hom_app (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵖ) :
     (uSysHomologyIso A H n).hom.app U
       = (homologyFunctorN (k := k) n).map ((uSideCochainContSystemIso A H n).hom.app U) := by
@@ -146,9 +146,9 @@ theorem hSysHomologyIso_inv_app [CompactSpace ↑H] (hHc : IsClosed (H : Set G))
     Functor.isoWhiskerRight_hom, Functor.whiskerRight_app,
     hSideBridgeNatIso, NatIso.ofComponents_hom_app, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TopologicalSpace k] [DiscreteTopology k] [CompactSpace G] [T2Space G]
   [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Cochain-complex-level core identity** (`triviality:sylow` (2),
 `prop:colim-finite`).  The genuine remaining mathematical content of
 `layerTransportMap_eq_conj_homologyMap_core`, after all the

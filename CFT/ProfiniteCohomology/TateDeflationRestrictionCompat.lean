@@ -80,8 +80,8 @@ section RelabelGroupLemmas
 variable {G : Type u} [Group G] (H : Subgroup G)
 
 /-- Subgroup-comap bridge: the doubly-layered corestriction subgroup pulls back,
-along the third-isomorphism relabel `(QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm`, to the
-single-layer corestriction subgroup `corLayerSubgroup H U`. -/
+along the third-isomorphism relabel `(QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm`, to
+the single-layer corestriction subgroup `corLayerSubgroup H U`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) — comap of doubly-layered cor subgroup
 theorem comap_corLayerSubgroup_infTransEquiv
     {V U : Subgroup G} [V.Normal] [U.Normal] (hVU : V ≤ U) :
@@ -90,12 +90,13 @@ theorem comap_corLayerSubgroup_infTransEquiv
     (corLayerSubgroup (corLayerSubgroup H V) (quotOfQuot V U)).comap
         (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm.toMonoidHom
       = corLayerSubgroup H U := by
-  haveI : (quotOfQuot V U).Normal :=
+  have : (quotOfQuot V U).Normal :=
     (inferInstance : U.Normal).map (QuotientGroup.mk' V) (QuotientGroup.mk'_surjective V)
   rw [Subgroup.comap_equiv_eq_map_symm']
   simp only [MulEquiv.symm_symm]
-  show (((H.map (QuotientGroup.mk' V)).map (QuotientGroup.mk' (quotOfQuot V U))).map
-      (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom) = H.map (QuotientGroup.mk' U)
+  change (((H.map (QuotientGroup.mk' V)).map (QuotientGroup.mk' (quotOfQuot V U))).map
+      (QuotientGroup.quotientQuotientEquivQuotient V U hVU).toMonoidHom) =
+        H.map (QuotientGroup.mk' U)
   rw [Subgroup.map_map, Subgroup.map_map, ← Foundations.infTransEquiv_comp_mk'_mk' V U hVU,
     MonoidHom.comp_assoc]
 
@@ -104,8 +105,8 @@ theorem comap_corLayerSubgroup_infTransEquiv
 -- override retired).
 /-- **Group-relabel fold lemma** (crux of `tateLayerRes_transport_lhs_coeffRelabel`).
 
-The forward composite `compatiblePairSubEquiv (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm ∘
-subgroupCongr ∘ corLayerEquiv H U` (on `↥H ⧸ U.subgroupOf H`) equals
+The forward composite `compatiblePairSubEquiv (QuotientGroup.quotientQuotientEquivQuotient V U
+hVU).symm ∘ subgroupCongr ∘ corLayerEquiv H U` (on `↥H ⧸ U.subgroupOf H`) equals
 `corLayerEquiv (corLayerSubgroup H V) (quotOfQuot V U) ∘ (layerBridgeEquiv H V U hVU).symm`.
 Both compose to the same class of `(G/V)/(quotOfQuot V U)`; proved on a coset
 representative `mk h` via the relabel identities (`corLayerEquiv_coe`,
@@ -122,8 +123,7 @@ theorem corLayer_compat_layerBridge_fold {V U : Subgroup G} [V.Normal] [U.Normal
           ((layerBridgeEquiv H V U hVU).symm w) := by
   refine QuotientGroup.induction_on w fun h => ?_
   apply Subtype.ext
-  simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom,
-    compatiblePairSubEquiv_coe_apply, corLayerEquiv_coe, layerBridgeEquiv_symm_mk,
+  simp only [compatiblePairSubEquiv_coe_apply, corLayerEquiv_coe, layerBridgeEquiv_symm_mk,
     MulEquiv.subgroupCongr_apply, Subgroup.coe_subtype, restrictionQuotientMap,
     QuotientGroup.map_mk]
   rw [MulEquiv.symm_apply_eq]
@@ -136,7 +136,7 @@ section TateDeflationRestrictionCompat
 
 variable {k G : Type u} [CommRing k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [CompactSpace G] [TotallyDisconnectedSpace G]
+  [CompactSpace G]
   (A : Rep k G) (H : Subgroup G) [CompactSpace H]
 
 /-- The `eqToHom` cast identifying the codomain of `tateLayerRes A H W i`
@@ -188,16 +188,19 @@ theorem tateLayerResCast_eq_homologyLayerResCast (W : OpenNormalSubgroup G) (i :
     (n : ℕ) (hmn : i = -((n : ℤ) + 1)) [NeZero n] :
     tateLayerResCast A H W i
       = (tateNegIsoHomology
-            (Rep.quotientToInvariants (Rep.res H.subtype A) ((W : Subgroup G).subgroupOf H)) i n hmn).hom
+            (Rep.quotientToInvariants (Rep.res H.subtype A)
+                ((W : Subgroup G).subgroupOf H)) i n hmn).hom
         ≫ homologyLayerResCast A H W n
         ≫ (tateNegIsoHomology
-            (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H W : Subgroup H)) i n hmn).inv := by
+            (Rep.quotientToInvariants (Rep.res H.subtype A)
+                (restrictionONS H W : Subgroup H)) i n hmn).inv := by
   unfold tateLayerResCast homologyLayerResCast
   exact tateNegIsoHomology_eqToHom_fintype
     (Rep.quotientToInvariants (Rep.res H.subtype A) ((W : Subgroup G).subgroupOf H)) i n hmn _ _ _ _
 
 -- No `maxHeartbeats` override needed (hygiene-heartbeats-8): elaborates under the
 -- 200000 default (former 1600000 override retired).
+omit [CompactSpace ↥H] in
 /-- **Group-naturality transport step** of `tateLayerRes_transport_lhs`
 (`profinite-cohom-18-2-4-1-2-1-1-3`): the run-6 group-nat step
 `T₃ ≫ R = R_dbl ≫ CI'`.
@@ -207,7 +210,8 @@ budget — the inline version (inside `tateLayerRes_transport_lhs`) blows past 3
 heartbeats at `whnf`.
 
 This is `Foundations.tateRes_comp_tateCohomologyIsoOfCompatiblePair` applied to
-`e = (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm`, `φ = infTransCoeffIso A V U hVU`, and
+`e = (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm`,
+`φ = infTransCoeffIso A V U hVU`, and
 `H₂ = corLayerSubgroup (corLayerSubgroup H V) (quotOfQuot V U)`.
 
 NOTE on the subgroup form.  The task target restated the LHS `tateRes` subgroup
@@ -235,7 +239,8 @@ theorem tateRes_transport_lhs_groupNat
         (quotOfQuot (V : Subgroup G) (U : Subgroup G))) := Fintype.ofFinite _
     haveI : Fintype ↥((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
         (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
-          (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom) :=
+          (QuotientGroup.quotientQuotientEquivQuotient
+              (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom) :=
       Fintype.ofFinite _
     (tateCohomologyIsoOfCompatiblePair
           (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
@@ -243,18 +248,21 @@ theorem tateRes_transport_lhs_groupNat
         ≫ tateRes (Rep.quotientToInvariants A (U : Subgroup G))
             ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
               (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
-                (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom) i
+                (QuotientGroup.quotientQuotientEquivQuotient
+                    (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom) i
       = tateRes (Rep.quotientToInvariants (Rep.quotientToInvariants A (V : Subgroup G))
               (quotOfQuot (V : Subgroup G) (U : Subgroup G)))
             (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
               (quotOfQuot (V : Subgroup G) (U : Subgroup G))) i
         ≫ (tateCohomologyIsoOfCompatiblePair
             (compatiblePairSubEquiv
-              (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
+              (QuotientGroup.quotientQuotientEquivQuotient
+                  (V : Subgroup G) (U : Subgroup G) hVU).symm
               (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
                 (quotOfQuot (V : Subgroup G) (U : Subgroup G))))
             (compatiblePairSubCoeffIso
-              (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
+              (QuotientGroup.quotientQuotientEquivQuotient
+                  (V : Subgroup G) (U : Subgroup G) hVU).symm
               (Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU)
               (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
                 (quotOfQuot (V : Subgroup G) (U : Subgroup G)))) i).hom := by
@@ -289,7 +297,7 @@ theorem relabelTate_subgroupCongr_eqToHom {W : Type u} [Group W]
       = eqToHom (by
           have key : ∀ (T : Subgroup W) [Finite ↥T], T = S →
               tateComplex (Rep.res T.subtype C) = tateComplex (Rep.res S.subtype C) := by
-            intro T _ hT; subst hT; congr 1 <;> first | rfl | exact Subsingleton.elim _ _
+            intro T _ hT; subst hT; congr 1
           exact key S' h.symm) := by
   subst h
   have hid : relabelTate (MulEquiv.subgroupCongr (rfl : S = S)) (Rep.res S.subtype C)
@@ -306,7 +314,8 @@ object-equality proof `hcx` as an explicit argument, so its RHS is *literally*
 instance-divergence that the `h ▸ inferInstance` derived instance of the primed
 version introduces.  Direction: `S → S'` (matching `eqToHom hcx : … S … = … S' …`),
 via the relabel `MulEquiv.subgroupCongr h.symm : ↥S' ≃* ↥S`. -/
--- blueprint.tex profinite-cohom:functor-limit (b) — chain-level subgroup-equality transport (hcx-parametrised)
+-- blueprint.tex profinite-cohom:functor-limit (b) — chain-level subgroup-equality transport
+-- (hcx-parametrised)
 theorem relabelTate_subgroupCongr_eqToHom' {W : Type u} [Group W]
     (C : Rep k W) {S S' : Subgroup W} [Finite ↥S] [Finite ↥S'] (h : S = S')
     (hcx : tateComplex (Rep.res S'.subtype C) = tateComplex (Rep.res S.subtype C)) :
@@ -327,10 +336,10 @@ theorem relabelTate_subgroupCongr_eqToHom' {W : Type u} [Group W]
 -- the degreewise `ConnectData.map_comp_map` / `cochainsMap_comp` collapse of the
 -- seven-factor Tate chain composite needs slightly above the 200000 default; it
 -- passes at 400000 (measured: fails at 200000, green at 400000).
-set_option maxHeartbeats 400000 in
 -- BUMP: A.1 — the `ConnectData.map_f` seam (`tateComplex` abbrev vs `.cochainComplex`) is only
 -- unifiable at `default` transparency (BUMP.md A.1, translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
+omit [CompactSpace ↥H] in
 /-- **Residual coefficient/relabel identity** (`profinite-cohom-18-2-4-1-2-1-1-4`)
 for the LHS transport, after the group-transport step
 `tateRes_transport_lhs_groupNat` (`-1-1-3`) has been applied and the shared
@@ -356,7 +365,8 @@ chain map in the single category `CochainComplex (ModuleCat k) ℤ`
 `congr 1`, and close the chain equality by `hom_ext`/`ModuleCat.hom_ext`/
 `LinearMap.ext` — the coefficient isos are all the identity on underlying
 vectors and the group relabels compose via the shared MonoidHom identity. -/
--- blueprint.tex profinite-cohom:functor-limit (b) — residual coeff/relabel identity of the LHS transport
+-- blueprint.tex profinite-cohom:functor-limit (b) — residual coeff/relabel identity of the LHS
+-- transport
 theorem tateLayerRes_transport_lhs_coeffRelabel
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (i : ℤ) :
@@ -375,11 +385,12 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
         ≫ eqToHom (by
             have key : ∀ (S : Subgroup (G ⧸ (U : Subgroup G))) [Finite S],
                 S = corLayerSubgroup H (U : Subgroup G) →
-                _root_.tateCohomology (Rep.res S.subtype (Rep.quotientToInvariants A (U : Subgroup G))) i =
+                _root_.tateCohomology (Rep.res S.subtype (Rep.quotientToInvariants A
+                    (U : Subgroup G))) i =
                   _root_.tateCohomology
                     (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
                       (Rep.quotientToInvariants A (U : Subgroup G))) i := by
-              intro S _ hS; subst hS; congr 1 <;> exact Subsingleton.elim _ _
+              intro S _ hS; subst hS; congr 1
             exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU))
         ≫ (tateCohomologyIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G))
             (tateLayerRelabelIso A H) i).hom
@@ -391,14 +402,15 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
               (corLayerSubgroup H (V : Subgroup G))) i).hom
           ≫ (_root_.tateCohomologyFunctor i).map fixedInclRes
           ≫ layerBridgeTateHom A H hVU i := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI : (U : Subgroup G).Normal := U.isNormal'
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
   simp only [tateCohomologyIsoOfCompatiblePair, Functor.mapIso_hom, layerBridgeTateHom,
     _root_.tateCohomologyFunctor, Functor.comp_map, HomologicalComplex.homologyFunctor_map,
-    tateComplexFunctor_map, tateComplexFunctor_obj, Rep.quotientToInvariants]
+    tateComplexFunctor_map, Rep.quotientToInvariants]
   have hcx : tateComplex (Rep.res ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
             (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
-            (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom).subtype
+            (QuotientGroup.quotientQuotientEquivQuotient
+                (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom).subtype
           (A.quotientToInvariants (U : Subgroup G)))
         = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
             (A.quotientToInvariants (U : Subgroup G))) := by
@@ -407,12 +419,13 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
         tateComplex (Rep.res S.subtype (A.quotientToInvariants (U : Subgroup G)))
           = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
               (A.quotientToInvariants (U : Subgroup G))) := by
-      intro S _ hS; subst hS; congr 1 <;> exact Subsingleton.elim _ _
+      intro S _ hS; subst hS; congr 1
     exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
   have hobj' : _root_.tateCohomology (Rep.res ((corLayerSubgroup
             (corLayerSubgroup H (V : Subgroup G))
             (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
-            (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom).subtype
+            (QuotientGroup.quotientQuotientEquivQuotient
+                (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom).subtype
           (A.quotientToInvariants (U : Subgroup G))) i
         = _root_.tateCohomology (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
             (A.quotientToInvariants (U : Subgroup G))) i := by
@@ -421,14 +434,14 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
         _root_.tateCohomology (Rep.res S.subtype (A.quotientToInvariants (U : Subgroup G))) i
           = _root_.tateCohomology (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
               (A.quotientToInvariants (U : Subgroup G))) i := by
-      intro S _ hS; subst hS; congr 1 <;> exact Subsingleton.elim _ _
+      intro S _ hS; subst hS; congr 1
     exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
   have hfold : (eqToHom hobj' : _ ⟶ _)
       = HomologicalComplex.homologyMap (eqToHom hcx) i := by
     rw [← HomologicalComplex.homologyFunctor_map, eqToHom_map]
     rfl
   rw [hfold]
-  letI : Fintype (↥H ⧸ ((U : Subgroup G).subgroupOf H)) := Fintype.ofFinite _
+  let : Fintype (↥H ⧸ ((U : Subgroup G).subgroupOf H)) := Fintype.ofFinite _
   -- All factors are now `HomologicalComplex.homologyMap _ i` of explicit Tate chain
   -- maps in the single category `CochainComplex (ModuleCat k) ℤ` (the `eqToHom`
   -- object cast has been folded into `homologyMap (eqToHom hcx) i` via `hfold`).
@@ -440,11 +453,13 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
   suffices hchain :
       (tateComplexIsoOfCompatiblePair
             (compatiblePairSubEquiv
-              (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
+              (QuotientGroup.quotientQuotientEquivQuotient
+                  (V : Subgroup G) (U : Subgroup G) hVU).symm
               (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
                 (quotOfQuot (V : Subgroup G) (U : Subgroup G))))
             (compatiblePairSubCoeffIso
-              (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
+              (QuotientGroup.quotientQuotientEquivQuotient
+                  (V : Subgroup G) (U : Subgroup G) hVU).symm
               (Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU)
               (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
                 (quotOfQuot (V : Subgroup G) (U : Subgroup G))))).hom
@@ -473,7 +488,7 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
   -- (`subtype_comp_corLayerEquiv`, `layerBridgeEquiv_symm_mk`,
   -- `infTransEquiv_comp_mk'_mk'`, the coeff-iso `_hom_toLinearMap = rfl` simps),
   -- modelled on `tateCohomologyIsoOfCompatiblePair_trans` (TateGroupIso.lean).
-  letI : Fintype ↥(corLayerSubgroup H (U : Subgroup G)) := Fintype.ofFinite _
+  let : Fintype ↥(corLayerSubgroup H (U : Subgroup G)) := Fintype.ofFinite _
   rw [← relabelTate_subgroupCongr_eqToHom' (A.quotientToInvariants (U : Subgroup G))
       (comap_corLayerSubgroup_infTransEquiv (H := H) hVU).symm hcx]
   -- Obstruction (1) discharged: the interior `eqToHom hcx` object cast is now a
@@ -494,7 +509,6 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
   obtain (m | m) := m
   · -- cochains part `fL`: after collapsing to a single `cochainsMap`, both sides
     -- coincide by the relabel/coefficient identities (`congr` closes by defeq).
-    congr 1
     simp only [relabelCochains, ← groupCohomology.cochainsMap_comp]
     -- Residual (cochain): a single `cochainsMap` equality identifying two
     -- composite group-relabel + coefficient morphisms
@@ -525,7 +539,6 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
     exact (DFunLike.congr_fun (infTransEquiv_comp_mk'_mk'
       (↑V.toOpenSubgroup) (↑U.toOpenSubgroup) hVU) (H.subtype h)).symm
   · -- chains part `fK`: same recipe with `chainsMap`.
-    congr 1
     simp only [relabelChains, ← groupHomology.chainsMap_comp]
     -- Residual (chain): the `inhomogeneousChains`-level analogue (reindexing by
     -- `e.symm` with the `resSymmResHom` coefficient twist) of the cochain
@@ -561,16 +574,17 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
 -- 200000 default (former 1600000 override retired).
 /-- **LHS-transport lemma** (`profinite-cohom-18-2-4-1-2-1`).
 
-Write `T₃ := (tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm
-(infTransCoeffIso A V U hVU) i).hom`, the third-isomorphism transport occurring in
-`tateProfiniteTransition A hVU i hi = deflation (Rep.quotientToInvariants A V) (quotOfQuot V U) i hi ≫ T₃`.
+Write `T₃ := (tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientQuotientEquivQuotient V U
+hVU).symm (infTransCoeffIso A V U hVU) i).hom`, the third-isomorphism transport occurring in
+`tateProfiniteTransition A hVU i hi = deflation (Rep.quotientToInvariants A V) (quotOfQuot V U) i hi
+≫ T₃`.
 
 This lemma identifies `T₃` post-composed with the per-layer restriction
 `tateLayerRes A H U ≫ tateLayerResCast A H U` with the **tail** (everything after
 the shared leading `deflation (Rep.quotientToInvariants A V) (quotOfQuot V U)` factor) of the LHS
 of the finite-group square
-`deflation_comp_tateRes_layer (Rep.quotientToInvariants A V) (quotOfQuot V U) (corLayerSubgroup H V) i hi`,
-post-composed with the layer bridge morphism `layerBridgeTateHom A H hVU i`
+`deflation_comp_tateRes_layer (Rep.quotientToInvariants A V) (quotOfQuot V U) (corLayerSubgroup H V)
+i hi`, post-composed with the layer bridge morphism `layerBridgeTateHom A H hVU i`
 (the doubly-layered ⟶ single-layer transport of `LayerBridgeTate.lean`,
 i.e. the group relabel along `layerBridgeEquiv` followed by the coefficient
 inclusion `A^V ∩ A^{H∩U} ↪ A^{H∩U}`) and a subsingleton-`Fintype` cast
@@ -579,15 +593,17 @@ codomain presentations.
 
 Concretely: `tateLayerRes` for the layer `U` commutes with the third-isomorphism
 coefficient/group relabel `T₃`, identifying `corLayerSubgroup H U` with
-`corLayerSubgroup (corLayerSubgroup H V) (quotOfQuot V U)` via `QuotientGroup.quotientQuotientEquivQuotient`,
-and coefficients `A^U` with `(A^V)^{U/V}` via `infTransCoeffIso`.
+`corLayerSubgroup (corLayerSubgroup H V) (quotOfQuot V U)` via
+`QuotientGroup.quotientQuotientEquivQuotient`, and coefficients `A^U` with `(A^V)^{U/V}` via
+`infTransCoeffIso`.
 
 The SAME `layerBridgeTateHom` appears on the RHS-transport sibling
 `profinite-cohom-18-2-4-1-2-2`, so the assembly `-2-3` chains
 `goal-LHS = hfin-LHS ≫ β = hfin-RHS ≫ β = goal-RHS`.
 
 Proof deferred to `profinite-cohom-18-2-4-1-2-1-1`. -/
--- blueprint.tex profinite-cohom:functor-limit (b) — LHS transport of the deflation/restriction square
+-- blueprint.tex profinite-cohom:functor-limit (b) — LHS transport of the deflation/restriction
+-- square
 theorem tateLayerRes_transport_lhs
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (i : ℤ) (hi : i ≤ 0) :
@@ -608,18 +624,19 @@ theorem tateLayerRes_transport_lhs
                 (corLayerSubgroup H (V : Subgroup G))) i).hom
           ≫ (_root_.tateCohomologyFunctor i).map fixedInclRes)
         ≫ layerBridgeTateHom A H hVU i ≫ tateLayerResCast A H U i := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  letI hfd : Fintype ↥(corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  let hfd : Fintype ↥(corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
       (quotOfQuot (V : Subgroup G) (U : Subgroup G))) := Fintype.ofFinite _
-  letI hfc : Fintype ↥((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
+  let hfc : Fintype ↥((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
       (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
-        (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom) :=
+        (QuotientGroup.quotientQuotientEquivQuotient
+            (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom) :=
     Fintype.ofFinite _
-  letI hfqv : Fintype (↥(corLayerSubgroup H (V : Subgroup G)) ⧸
+  let hfqv : Fintype (↥(corLayerSubgroup H (V : Subgroup G)) ⧸
       ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
         (corLayerSubgroup H (V : Subgroup G)))) := Fintype.ofFinite _
-  letI hfU : Fintype (↥H ⧸ ((U : Subgroup G).subgroupOf H)) := Fintype.ofFinite _
+  let hfU : Fintype (↥H ⧸ ((U : Subgroup G).subgroupOf H)) := Fintype.ofFinite _
   -- Subgroup/`Fintype`-cast bridge: `tateRes` at the pulled-back subgroup, post-composed
   -- with the object cast identifying it with `corLayerSubgroup H U`, equals `tateRes`
   -- at `corLayerSubgroup H U` (the two subgroups agree by
@@ -643,27 +660,31 @@ theorem tateLayerRes_transport_lhs
   have ho : _root_.tateCohomology
         (Rep.res ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
           (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
-          (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom).subtype
+          (QuotientGroup.quotientQuotientEquivQuotient
+              (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom).subtype
           (Rep.quotientToInvariants A (U : Subgroup G))) i
       = _root_.tateCohomology
-        (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype (Rep.quotientToInvariants A (U : Subgroup G))) i := by
+        (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype (Rep.quotientToInvariants A
+            (U : Subgroup G))) i := by
     have key : ∀ (S : Subgroup (G ⧸ (U : Subgroup G))) [Finite S],
         S = corLayerSubgroup H (U : Subgroup G) →
         _root_.tateCohomology (Rep.res S.subtype (Rep.quotientToInvariants A (U : Subgroup G))) i =
           _root_.tateCohomology
-            (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype (Rep.quotientToInvariants A (U : Subgroup G))) i := by
-      intro S _ hS; subst hS; congr 1 <;> exact Subsingleton.elim _ _
+            (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype (Rep.quotientToInvariants A
+                (U : Subgroup G))) i := by
+      intro S _ hS; subst hS; congr 1
     exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
   have hb := hbridge
     ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
       (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
-      (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom)
+      (QuotientGroup.quotientQuotientEquivQuotient
+          (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom)
     (comap_corLayerSubgroup_infTransEquiv (H := H) hVU) ho
   have h3 := tateRes_transport_lhs_groupNat A H hVU i
   have h4 := tateLayerRes_transport_lhs_coeffRelabel A H hVU i
   simp only [tateLayerRes]
   -- Cancel the shared trailing subsingleton-`Fintype` cast (an iso, hence mono).
-  haveI : Mono (tateLayerResCast A H U i) := by unfold tateLayerResCast; infer_instance
+  have : Mono (tateLayerResCast A H U i) := by unfold tateLayerResCast; infer_instance
   simp only [← Category.assoc]
   rw [cancel_mono]
   -- Right-associate; then rewrite the LHS forward into the RHS via `hbridge`, the
@@ -681,7 +702,8 @@ theorem tateLayerRes_transport_lhs
           ≫ tateRes (Rep.quotientToInvariants A (U : Subgroup G))
               ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
                 (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
-                (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom) i
+                (QuotientGroup.quotientQuotientEquivQuotient
+                    (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom) i
         = _ := h3
   rw [hstep]
   simp only [Category.assoc]
@@ -727,11 +749,11 @@ theorem modifiedHomologyZeroIsoTateNegOne_eqToHom_fintype {Q : Type u} [Group Q]
   cases Subsingleton.elim ft₁ ft₂
   rw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
 
+set_option maxHeartbeats 400000 in
 -- maxHeartbeats 400000 (hygiene-heartbeats-8, former 1200000 override retired):
 -- the `subst`/`unfold` of the layered transition forces heavy `whnf` on the
 -- finite-quotient layer objects, needing slightly above the 200000 default; it
 -- passes at 400000 (measured: fails at 200000, green at 400000).
-set_option maxHeartbeats 400000 in
 /-- **Inner RHS-transport identity** (`profinite-cohom-18-2-4-1-2-2-1-1`): the
 crux of `hSide_deflation_transition_transport` after whiskering away the shared
 leading `tateRes (Rep.quotientToInvariants A V) (corLayerSubgroup H V) i` factor.
@@ -744,7 +766,8 @@ agrees with the group-relabel/coefficient-inclusion transport of `tateLayerRes`
 followed by the `H`-side deflation transition `tateProfiniteTransition`.
 
 Proof deferred to `profinite-cohom-18-2-4-1-2-2-1-1` (third-isomorphism
-naturality `QuotientGroup.quotientQuotientEquivQuotient`/`infTransCoeffIso` on the `H`-side, the finite square
+naturality `QuotientGroup.quotientQuotientEquivQuotient`/`infTransCoeffIso` on the `H`-side, the
+finite square
 `deflation_comp_tateRes_layer`, and the `tateLayerResCast` subsingleton casts).
 
 The `subst`/`unfold` of the layered transition map forces heavy `whnf` on the
@@ -758,7 +781,8 @@ theorem hSide_deflation_transition_transport_inner_zero
     haveI : (U : Subgroup G).Normal := U.isNormal'
     haveI : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
     deflation
-            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A (V : Subgroup G)))
+            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A
+                (V : Subgroup G)))
             ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
               (corLayerSubgroup H (V : Subgroup G))) i hi
         ≫ layerBridgeTateHom A H hVU i ≫ tateLayerResCast A H U i
@@ -772,7 +796,7 @@ theorem hSide_deflation_transition_transport_inner_zero
   unfold layerBridgeTateHom tateProfiniteTransition
   rw [deflation_apply_zero, deflation_apply_zero]
   -- Cancel the leading epimorphism `tateZeroπ` of the common source object.
-  haveI : Epi (tateZeroπ (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
+  have : Epi (tateZeroπ (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
       (Rep.quotientToInvariants A (V : Subgroup G)))) :=
     (ModuleCat.epi_iff_surjective _).2 (tateZeroπ_surjective _)
   rw [← cancel_epi (tateZeroπ (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
@@ -785,11 +809,9 @@ theorem hSide_deflation_transition_transport_inner_zero
   -- (deferred: presentation mismatch between `Rep.quotientToInvariants` and `singleLayerCoeff` /
   -- `quotientToInvariants` blocks the last `tateZeroπ_comp_deflationTateZero`).
   simp only [reassoc_of% tateZeroπ_comp_deflationTateZero,
-    tateZeroπ_comp_deflationTateZero,
     reassoc_of% tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair,
     tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair,
     reassoc_of% tateZeroπ_comp_tateCohomologyFunctor_map,
-    tateZeroπ_comp_tateCohomologyFunctor_map,
     reassoc_of% tateZeroπ_comp_tateLayerResCast,
     tateZeroπ_comp_tateLayerResCast, Category.assoc]
   apply ModuleCat.hom_ext
@@ -882,8 +904,8 @@ private lemma mHZ_eqToHom_eq_ofHom {Q : Type u} [Group Q] {ft₁ ft₂ : Fintype
   apply Submodule.linearMap_qext
   apply LinearMap.ext
   intro x
-  simp only [ModuleCat.hom_ofHom, ModuleCat.hom_id, LinearMap.comp_apply, Submodule.mkQ_apply,
-    Submodule.mapQ_apply, LinearMap.id_coe, id_eq]
+  simp only [ModuleCat.hom_ofHom, LinearMap.comp_apply, Submodule.mkQ_apply,
+    Submodule.mapQ_apply]
   rfl
 
 /-- Underlying-value form of a dependent transport of a quotient class along an
@@ -914,25 +936,33 @@ theorem modifiedHomologyZeroIsoTateNegOne_comp_tateLayerResCast
       ≫ tateLayerResCast A H W (-1)
     = ModuleCat.ofHom (Submodule.mapQ
         ((Representation.Coinvariants.ker
-            (Rep.quotientToInvariants (Rep.res H.subtype A) ((W : Subgroup G).subgroupOf H)).ρ).comap
-          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A) ((W : Subgroup G).subgroupOf H))).subtype)
+            (Rep.quotientToInvariants (Rep.res H.subtype A)
+                ((W : Subgroup G).subgroupOf H)).ρ).comap
+          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A)
+              ((W : Subgroup G).subgroupOf H))).subtype)
         ((Representation.Coinvariants.ker
-            (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H W : Subgroup H)).ρ).comap
-          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H W : Subgroup H))).subtype)
+            (Rep.quotientToInvariants (Rep.res H.subtype A)
+                (restrictionONS H W : Subgroup H)).ρ).comap
+          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A)
+              (restrictionONS H W : Subgroup H))).subtype)
         (LinearMap.codRestrict
-          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H W : Subgroup H)))
-          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A) ((W : Subgroup G).subgroupOf H))).subtype
+          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A)
+              (restrictionONS H W : Subgroup H)))
+          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A)
+              ((W : Subgroup G).subgroupOf H))).subtype
           (fun y => by
             convert y.2 using 2 <;>
-              first | rfl | exact Subsingleton.elim _ _ | exact proof_irrel_heq _ _))
+              rfl))
         (by intro a ha; exact ha))
       ≫ (modifiedHomologyZeroIsoTateNegOne
-          (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H W : Subgroup H))).hom := by
+          (Rep.quotientToInvariants (Rep.res H.subtype A)
+              (restrictionONS H W : Subgroup H))).hom := by
   -- Object `eqToHom` between the two (defeq) presentations of the restricted
   -- layer `Ĥ₀`; used to relate the emitted `Submodule.mapQ` back to the raw
   -- cast so the already-landed `..._eqToHom_fintype` finishes.
   have h : (modifiedHomologyZero
-        (Rep.quotientToInvariants (Rep.res H.subtype A) ((W : Subgroup G).subgroupOf H)) : ModuleCat k)
+        (Rep.quotientToInvariants (Rep.res H.subtype A)
+            ((W : Subgroup G).subgroupOf H)) : ModuleCat k)
       = modifiedHomologyZero
           (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H W : Subgroup H)) := by
     apply congrArg (fun ft => @modifiedHomologyZero k _ _ _ ft
@@ -941,17 +971,23 @@ theorem modifiedHomologyZeroIsoTateNegOne_comp_tateLayerResCast
   -- The emitted `Submodule.mapQ` is the underlying map of `eqToHom h`.
   have hof : ModuleCat.ofHom (Submodule.mapQ
         ((Representation.Coinvariants.ker
-            (Rep.quotientToInvariants (Rep.res H.subtype A) ((W : Subgroup G).subgroupOf H)).ρ).comap
-          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A) ((W : Subgroup G).subgroupOf H))).subtype)
+            (Rep.quotientToInvariants (Rep.res H.subtype A)
+                ((W : Subgroup G).subgroupOf H)).ρ).comap
+          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A)
+              ((W : Subgroup G).subgroupOf H))).subtype)
         ((Representation.Coinvariants.ker
-            (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H W : Subgroup H)).ρ).comap
-          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H W : Subgroup H))).subtype)
+            (Rep.quotientToInvariants (Rep.res H.subtype A)
+                (restrictionONS H W : Subgroup H)).ρ).comap
+          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A)
+              (restrictionONS H W : Subgroup H))).subtype)
         (LinearMap.codRestrict
-          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H W : Subgroup H)))
-          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A) ((W : Subgroup G).subgroupOf H))).subtype
+          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A)
+              (restrictionONS H W : Subgroup H)))
+          (normKer (Rep.quotientToInvariants (Rep.res H.subtype A)
+              ((W : Subgroup G).subgroupOf H))).subtype
           (fun y => by
             convert y.2 using 2 <;>
-              first | rfl | exact Subsingleton.elim _ _ | exact proof_irrel_heq _ _))
+              rfl))
         (by intro a ha; exact ha)) = eqToHom h :=
     -- `restrictionONS H W` is `rfl`-equal to `(W).subgroupOf H`
     -- (`restrictionONS_toSubgroup`), so the two layer representations are defeq
@@ -971,7 +1007,7 @@ theorem modifiedHomologyZeroIsoTateNegOne_comp_tateLayerResCast
 -- (former 1600000 override on the caller retired).  This is the degree `-1`
 -- analogue of the template's final `normEndo_quotOfQuot_coe` step
 -- (RestrictedDeflationTransition.lean).
-set_option maxHeartbeats 400000 in
+omit [CompactSpace ↥H] in
 /-- **Norm/relabel identity** (extracted tail of
 `hSide_deflation_transition_transport_inner_negOne`): on underlying `A`-vectors,
 the norm `N_W` over the layer `W = (quotOfQuot V U).subgroupOf (corLayerSubgroup H V)`
@@ -997,10 +1033,11 @@ theorem negOne_normEndo_coe
       = ((normEndo (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H))
             (quotOfQuot ((V : Subgroup G).subgroupOf H) ((U : Subgroup G).subgroupOf H))
             (fixedInclRes.hom x)
-          : (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H)).V) : A.V) := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
+          : (Rep.quotientToInvariants (Rep.res H.subtype A)
+              ((V : Subgroup G).subgroupOf H)).V) : A.V) := by
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
   rw [normEndo_apply, normEndo_apply, AddSubmonoidClass.coe_finsetSum,
     AddSubmonoidClass.coe_finsetSum]
   have hmap : (quotOfQuot ((V : Subgroup G).subgroupOf H) ((U : Subgroup G).subgroupOf H)).map
@@ -1016,9 +1053,11 @@ theorem negOne_normEndo_coe
     (fun σ => (((Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H)).ρ
         (σ : ↥H ⧸ (V : Subgroup G).subgroupOf H)
         (fixedInclRes.hom x)
-        : (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H)).V) : A.V))
+        : (Rep.quotientToInvariants (Rep.res H.subtype A)
+            ((V : Subgroup G).subgroupOf H)).V) : A.V))
     (fun τ => (((Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
-          (Rep.quotientToInvariants A (V : Subgroup G))).ρ (τ : ↥(corLayerSubgroup H (V : Subgroup G)))
+          (Rep.quotientToInvariants A (V : Subgroup G))).ρ (τ : ↥(corLayerSubgroup H
+              (V : Subgroup G)))
         x : (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype
           (Rep.quotientToInvariants A (V : Subgroup G))).V) : A.V))
     (fun σ => ?_)).symm
@@ -1027,7 +1066,7 @@ theorem negOne_normEndo_coe
   have hcoe : ((ePW σ : ↥(corLayerSubgroup H (V : Subgroup G))) : G ⧸ (V : Subgroup G))
       = restrictionQuotientMap H (V : Subgroup G) (σ : ↥H ⧸ (V : Subgroup G).subgroupOf H) :=
     corLayerEquiv_coe (H := H) _
-  show (((Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H)).ρ
+  change (((Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H)).ρ
         (σ : ↥H ⧸ (V : Subgroup G).subgroupOf H)
         (fixedInclRes.hom x)
         : (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H)).V) : A.V)
@@ -1058,8 +1097,9 @@ theorem negOne_normEndo_coe
 -- well-definedness proofs, so the intermediate goal cannot be stated by hand.
 set_option maxHeartbeats 600000 in
 -- BUMP: A.1 — the presentation-iso telescope composes across `def`-level coefficient seams
--- (`doublyLayeredCoeff A H` vs `Rep.quotientToInvariants Bres W`, `restrictionONS` vs `subgroupOf`); `Category.assoc`
--- / `Iso.hom_inv_id_assoc` / `reassoc_of%` only unify them at `default` (BUMP.md A.1, translation 5).
+-- (`doublyLayeredCoeff A H` vs `Rep.quotientToInvariants Bres W`, `restrictionONS` vs
+-- `subgroupOf`); `Category.assoc` / `Iso.hom_inv_id_assoc` / `reassoc_of%` only unify them at
+-- `default` (BUMP.md A.1, translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Degree `-1` clause of `hSide_deflation_transition_transport_inner`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) — inner RHS transport, degree -1
@@ -1070,7 +1110,8 @@ theorem hSide_deflation_transition_transport_inner_negOne
     haveI : (U : Subgroup G).Normal := U.isNormal'
     haveI : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
     deflation
-            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A (V : Subgroup G)))
+            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A
+                (V : Subgroup G)))
             ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
               (corLayerSubgroup H (V : Subgroup G))) i hi
         ≫ layerBridgeTateHom A H hVU i ≫ tateLayerResCast A H U i
@@ -1115,12 +1156,14 @@ theorem hSide_deflation_transition_transport_inner_negOne
   have hIso2 := expand_conj'
     (modifiedHomologyZeroIsoTateNegOne Bres)
     (modifiedHomologyZeroIsoTateNegOne
-      (Rep.res (restrictionQuotientMap H (V : Subgroup G)) (Rep.quotientToInvariants A (V : Subgroup G)))) _ _
+      (Rep.res (restrictionQuotientMap H (V : Subgroup G)) (Rep.quotientToInvariants A
+          (V : Subgroup G)))) _ _
     (tateCohomologyIsoOfCompatiblePair_negOne_conj (corLayerEquiv H (V : Subgroup G))
       (tateLayerRelabelIso A H))
   have hMap2 := expand_conj'
     (modifiedHomologyZeroIsoTateNegOne
-      (Rep.res (restrictionQuotientMap H (V : Subgroup G)) (Rep.quotientToInvariants A (V : Subgroup G))))
+      (Rep.res (restrictionQuotientMap H (V : Subgroup G)) (Rep.quotientToInvariants A
+          (V : Subgroup G))))
     (modifiedHomologyZeroIsoTateNegOne
       (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H))) _ _
     (tateNegOne_coeffMap_conj (fixedInclRes (A := A) (H := H)))
@@ -1128,19 +1171,22 @@ theorem hSide_deflation_transition_transport_inner_negOne
     (modifiedHomologyZeroIsoTateNegOne
       (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H V : Subgroup H)))
     (modifiedHomologyZeroIsoTateNegOne
-      (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H V : Subgroup H))
+      (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.res H.subtype A)
+          (restrictionONS H V : Subgroup H))
         (quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)))) _ _
     (deflationTateNegOne_conj
       (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H V : Subgroup H))
       (quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)))
   have hIso3 := expand_conj'
     (modifiedHomologyZeroIsoTateNegOne
-      (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H V : Subgroup H))
+      (Rep.quotientToInvariants (Rep.quotientToInvariants (Rep.res H.subtype A)
+          (restrictionONS H V : Subgroup H))
         (quotOfQuot (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H))))
     (modifiedHomologyZeroIsoTateNegOne
       (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H U : Subgroup H))) _ _
     (tateCohomologyIsoOfCompatiblePair_negOne_conj
-      (QuotientGroup.quotientQuotientEquivQuotient (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)
+      (QuotientGroup.quotientQuotientEquivQuotient
+          (restrictionONS H V : Subgroup H) (restrictionONS H U : Subgroup H)
         (restrictionONS_mono H hVU)).symm
       (infTransCoeffIso (Rep.res H.subtype A) (restrictionONS H V : Subgroup H)
         (restrictionONS H U : Subgroup H) (restrictionONS_mono H hVU)))
@@ -1154,8 +1200,8 @@ theorem hSide_deflation_transition_transport_inner_negOne
   -- identity on `normKer Bres` (plus the two subsingleton-`Fintype` object
   -- `eqToHom` casts).  The residual is the underlying-value norm/group-relabel
   -- identity across `corLayerEquiv H V`, `layerBridgeEquiv H V U hVU` and
-  -- `QuotientGroup.quotientQuotientEquivQuotient (restrictionONS H V) (restrictionONS H U)` — the analogue of
-  -- the template's final `normEndo_quotOfQuot_coe` step
+  -- `QuotientGroup.quotientQuotientEquivQuotient (restrictionONS H V) (restrictionONS H U)` — the
+  -- analogue of the template's final `normEndo_quotOfQuot_coe` step
   -- (RestrictedDeflationTransition.lean:700-792).
   dsimp only [Rep.quotientToInvariants, modifiedHomologyZero]
   apply ModuleCat.hom_ext
@@ -1175,8 +1221,8 @@ theorem hSide_deflation_transition_transport_inner_negOne
   -- residual goal is the explicit elementwise identity
   --   `⟦aL⟧ = mapQ … (mapQ … (mapQ … ⟦aR⟧))`
   -- on `normKer Bres`-classes; all `mapQ`s carry the norm/group-relabel identity
-  -- across `corLayerEquiv`, `layerBridgeEquiv` and `QuotientGroup.quotientQuotientEquivQuotient`.  Finishing this
-  -- elementwise identity is the parent task (template:
+  -- across `corLayerEquiv`, `layerBridgeEquiv` and `QuotientGroup.quotientQuotientEquivQuotient`. 
+  -- Finishing this elementwise identity is the parent task (template:
   -- `inclusion_naturality_negOne`, RestrictedDeflationTransition.lean:800-828).
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
     Submodule.mapQ_apply, CategoryTheory.Iso.hom_inv_id_apply]
@@ -1191,13 +1237,14 @@ theorem hSide_deflation_transition_transport_inner_negOne
   -- Both sides are definitionally underlying-`A` norm sums: the LHS is
   -- `N_W` over `W ⊆ corLayerSubgroup H V ⊆ G/V`, the RHS is `N_P` over
   -- `P = (H∩U)/(H∩V) ⊆ H/(H∩V)`.  The group relabels (`corLayerEquiv`,
-  -- `layerBridgeEquiv`, `QuotientGroup.quotientQuotientEquivQuotient`) and the coefficient identifications
-  -- (`tateLayerRelabelIso`, `infTransCoeffIso`, `fixedInclRes`,
+  -- `layerBridgeEquiv`, `QuotientGroup.quotientQuotientEquivQuotient`) and the coefficient
+  -- identifications (`tateLayerRelabelIso`, `infTransCoeffIso`, `fixedInclRes`,
   -- `layerBridgeCoeffIncl`) are all the identity on underlying `A`-vectors, so
   -- both sides reduce to `∑ A.ρ(g) v` over the layer `(H∩U)/(H∩V)`; the two index
   -- sets are matched by `corLayerEquiv H V` (`corLayerEquiv_map_layer`).
   conv_lhs => change ((normEndo Bres W (x : Bres.V) : Bres.V) : A.V)
-  conv_rhs => change ((normEndo (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H))
+  conv_rhs => change ((normEndo (Rep.quotientToInvariants (Rep.res H.subtype A)
+      ((V : Subgroup G).subgroupOf H))
       (quotOfQuot ((V : Subgroup G).subgroupOf H) ((U : Subgroup G).subgroupOf H))
       (fixedInclRes.hom (x : Bres.V))
       : (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H)).V) : A.V)
@@ -1215,7 +1262,8 @@ theorem hSide_deflation_transition_transport_inner_neg
     haveI : (U : Subgroup G).Normal := U.isNormal'
     haveI : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
     deflation
-            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A (V : Subgroup G)))
+            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A
+                (V : Subgroup G)))
             ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
               (corLayerSubgroup H (V : Subgroup G))) i hi
         ≫ layerBridgeTateHom A H hVU i ≫ tateLayerResCast A H U i
@@ -1230,19 +1278,19 @@ theorem hSide_deflation_transition_transport_inner_neg
     ⟨(-i - 1).toNat, by
       have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
       push_cast [hcast]; omega⟩
-  haveI : NeZero n := ⟨by omega⟩
+  have : NeZero n := ⟨by omega⟩
   -- Layer instances for the two deflations.
-  haveI : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
+  have : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
     layerBridge_quotOfQuot_normal
-  haveI : ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
+  have : ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
       (corLayerSubgroup H (V : Subgroup G))).Normal := inferInstance
-  haveI : Fintype ↥((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
+  have : Fintype ↥((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
       (corLayerSubgroup H (V : Subgroup G))) := Fintype.ofFinite _
-  haveI : (restrictionONS H V : Subgroup H).Normal := (restrictionONS H V).isNormal'
-  haveI : (restrictionONS H U : Subgroup H).Normal := (restrictionONS H U).isNormal'
-  haveI : (quotOfQuot (restrictionONS H V : Subgroup H)
+  have : (restrictionONS H V : Subgroup H).Normal := (restrictionONS H V).isNormal'
+  have : (restrictionONS H U : Subgroup H).Normal := (restrictionONS H U).isNormal'
+  have : (quotOfQuot (restrictionONS H V : Subgroup H)
       (restrictionONS H U : Subgroup H)).Normal := layerBridge_quotOfQuot_normal
-  haveI : Fintype ↥(quotOfQuot (restrictionONS H V : Subgroup H)
+  have : Fintype ↥(quotOfQuot (restrictionONS H V : Subgroup H)
       (restrictionONS H U : Subgroup H)) := Fintype.ofFinite _
   -- Compatible-pair transport #1 (layer bridge relabel), read at homology level.
   have hc1 : (tateCohomologyIsoOfCompatiblePair (layerBridgeEquiv H (V : Subgroup G)
@@ -1312,7 +1360,7 @@ theorem hSide_deflation_transition_transport_inner_neg
     exact tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology _ _ i n hmn
   -- The homology-level bridge/transition square (the genuinely new content).
   have hsq := deflationHomology_transition_bridge_layer A H hVU n
-  simp only [groupHomology.functor_map, groupHomology.functor_obj] at hsq
+  simp only [groupHomology.functor_map] at hsq
   -- Post-compose with the target duality iso (a mono) so the trailing
   -- `tateNegIsoHomology.inv` cancels, then unfold both composite morphisms.
   rw [← cancel_mono (tateNegIsoHomology (Rep.quotientToInvariants (Rep.res H.subtype A)
@@ -1334,7 +1382,8 @@ theorem hSide_deflation_transition_transport_inner
     haveI : (U : Subgroup G).Normal := U.isNormal'
     haveI : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
     deflation
-            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A (V : Subgroup G)))
+            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A
+                (V : Subgroup G)))
             ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
               (corLayerSubgroup H (V : Subgroup G))) i hi
         ≫ layerBridgeTateHom A H hVU i ≫ tateLayerResCast A H U i
@@ -1374,8 +1423,8 @@ This is one of the two transport identities the assembly
 `tateProfiniteTransition_comp_tateLayerRes`.
 
 Proof deferred to `profinite-cohom-18-2-4-1-2-2-1` (third-isomorphism naturality
-`QuotientGroup.quotientQuotientEquivQuotient`/`infTransCoeffIso` on the `H`-side, `tateRes_naturality`, and the
-`tateLayerResCast` subsingleton-`Fintype` casts). -/
+`QuotientGroup.quotientQuotientEquivQuotient`/`infTransCoeffIso` on the `H`-side,
+`tateRes_naturality`, and the `tateLayerResCast` subsingleton-`Fintype` casts). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) — RHS transport of the deflation square, i ≤ 0
 theorem hSide_deflation_transition_transport
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
@@ -1385,16 +1434,17 @@ theorem hSide_deflation_transition_transport
     haveI : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
     tateRes (Rep.quotientToInvariants A (V : Subgroup G)) (corLayerSubgroup H (V : Subgroup G)) i
         ≫ deflation
-            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A (V : Subgroup G)))
+            (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A
+                (V : Subgroup G)))
             ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
               (corLayerSubgroup H (V : Subgroup G))) i hi
         ≫ layerBridgeTateHom A H hVU i ≫ tateLayerResCast A H U i
       = (tateLayerRes A H V i hi ≫ tateLayerResCast A H V i)
         ≫ tateProfiniteTransition (Rep.res H.subtype A)
             (restrictionONS_mono H hVU) i hi := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
   unfold tateLayerRes
   simp only [Category.assoc]
   congr 1
@@ -1433,9 +1483,9 @@ theorem tateProfiniteTransition_comp_tateLayerRes
             (restrictionONS_mono H hVU) i hi := by
   -- Assemble from the finite square `deflation_comp_tateRes_layer` at `G/V` and
   -- the two transport lemmas (see task `profinite-cohom-18-2-4-1-2-3`).
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
   -- Finite-group square at the finite quotient `G/V`, `A' = Rep.quotientToInvariants A V`,
   -- `U' = quotOfQuot V U`, `K' = corLayerSubgroup H V`.
   have hfin := deflation_comp_tateRes_layer (Rep.quotientToInvariants A (V : Subgroup G))

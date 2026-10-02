@@ -4,8 +4,8 @@
  "tried": [
   {
    "fix": "@[implicit_reducible] on the definition in CFT/ProfiniteCohomology/TateConnecting.lean (transparent wrapper: `ModuleCat.of ℤ (A^G ⧸ normFiltration A V)` — the bundled quotient, no new data)",
-   "outcome": "works: the definition no longer appears in any `needs` of CFT.ProfiniteCohomology.TateConnecting; no proof in the module or its dependents broke (one now-redundant `rfl` after `rw [tateProfiniteπPZero]` was deleted)",
-   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ProfiniteCohomology.TateConnecting: the definition left every `needs` set (hidden `ours` 14 -> 1 -> 0 after the follow-up proof fixes); lake build CFT.ProfiniteCohomology.TateConnecting green, full lake build green"
+   "outcome": "works: the most-needed definition of CFT.ProfiniteCohomology.TateConnecting — it left the `needs` of 9 hidden seams (tateProfiniteZeroLayerProj_layerIso_naturality, tateProfiniteδPSeamZero_eq_πPZero_comp, tateProfiniteπPZero_seam_source_surjective, tateProfiniteLayerVClass_mem_range_iff, tateProfiniteNormGen_deepLayer_delta_eq_zero, tateProfiniteLayerV_mem_range_sup_iff_deltaV_zero, tateProfiniteNormGen_mem_range_sup_normFiltration, tateProfiniteδPSeamZero_norm_padic_divisible, tateProfiniteδPSeamZero_norm_eq_zero) and of 6 declared ones; with the other tags this freed the markers of tateProfiniteMapPZero_comp_πPZero, normFiltrationLayerComplex_exact and tateProfiniteNormGen_layerDeflationTateZero_eq (deleted)",
+   "evidence": "seamcheck before the tags (.lake/seams.json, 22:57) vs after (.lake/seams2.json, .lake/seams3.json, .lake/port-seams.json): python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out <file> CFT.ProfiniteCohomology.TateConnecting; markers deleted in commit 4724025f3; lake build CFT.ProfiniteCohomology.TateConnecting and full lake build green; hidden `ours` 14 -> 0"
   }
  ],
  "reason": "transparent wrapper: `ModuleCat.of ℤ (A^G ⧸ normFiltration A V)` — the bundled quotient, no new data",

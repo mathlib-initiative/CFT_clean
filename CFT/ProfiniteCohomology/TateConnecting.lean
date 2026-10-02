@@ -1870,96 +1870,44 @@ theorem tateProfiniteMapPZero_comp_πPZero (S : ShortComplex (Rep ℤ G))
   exact hthis
 
 omit [TotallyDisconnectedSpace G] in
-/-- **Transfer divisibility of `δ_p` on the norm class.** For the corrected
-degree-`0` `p`-primary seam boundary `tateProfiniteδPSeamZero` out of
-`tateProfinitePadicZero S.X₃ p = A''^G ⊗ ℤ_p`, its value on the norm generator
-`N_{G/U₀} z = ∑_{q∈G/U₀} S.X₃.ρ q.out z` (any invariants element `gen` whose
-underlying vector is that coset sum), tensored with `1 : ℤ_[p]`, is
-`pⁿ`-divisible in `Ĥ¹(G,A₁)(p) = tateProfinitePadic S.X₁ p 1` for **every** `n`.
-
-This is child `-5-1` of the connecting-map `p`-part vanishing on the norm class.
-The stated `pⁿ`-divisibility (existence of `w` with the value `= pⁿ • w`) is the
-cohomological input `-5-2` (finiteness + Krull vanishing) consumes.
-
-Proof. `δ_p` factors through the corrected `U₀`-layer projection
-`tateProfiniteπPZero S.X₃ p U₀` (`tateProfiniteδPSeamZero_eq_πPZero_comp`), which
-is the `⊗ ℤ_p` image of the integral quotient projection
-`A''^G ↠ A''^G / N_{G/U₀}A''^{U₀}` (`tateProfiniteZeroLayerProj`). The norm
-generator `gen = N_{G/U₀} z` is, by construction, the image under
-`invariantsOfInvariantsAddHom` of the genuine `G/U₀`-norm
-`tateNormToInvariants (Rep.quotientToInvariants S.X₃ U₀) ⟨z, _⟩` of the (automatically `U₀`-fixed)
-representative `z`, hence lies in `normFiltration S.X₃ U₀ = N_{G/U₀}A''^{U₀}` — the
-kernel of the `U₀`-layer projection. So `π₃(p)(gen ⊗ 1) = 0`, thus
-`δ_p(gen ⊗ 1) = 0`, and `w = 0` witnesses the `pⁿ`-divisibility for every `n`.
-
-(The stronger transfer route `cor ∘ res = ·[U₀:V]` via `seam_deep_norm_lift` is
-not needed for the *fixed*-layer `δ_p`: the norm generator is already a genuine
-`U₀`-norm, so it vanishes at the `U₀` layer directly. The transfer content is what
-would be required for a `δ_p` valued in the full inverse limit; here the corrected
-degree-`0` target `tateProfinitePadicZero` factors through the single `U₀` layer.) -/
--- blueprint.tex profinite-cohom:tate-les (seam i = 0: δ_p kills the norm class N_{G/U₀}z)
--- blueprint.tex profinite-cohom:topology (ii)
--- Length (l30-1): ~43 lines. Necessary: builds the norm class at a `p^n`-deep layer
--- (`normFiltration_le_pow`) and transports it through `⊗ ℤ_p`; shares its middle third with
--- `tateProfiniteδPSeamZero_norm_eq_zero` below (extraction candidate: the `hgen_eq`/`hmem`
--- block). Not circular.
-theorem tateProfiniteδPSeamZero_norm_padic_divisible
-    (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
-    (U₀ : OpenNormalSubgroup G)
-    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
-    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (p : ℕ) [Fact p.Prime]
-    (z : (Rep.invariantsFunctor ℤ G).obj S.X₃)
-    (gen : (Rep.invariantsFunctor ℤ G).obj S.X₃)
-    (hgen : (gen.1 : S.X₃.V)
-      = ∑ q : G ⧸ (U₀ : Subgroup G), S.X₃.ρ q.out z.1)
-    (n : ℕ) :
-    ∃ w : (tateProfinitePadic S.X₁ p 1),
-      (tateProfiniteδPSeamZero S hS U₀ h₁ h₂ h₃ p).hom
-          ((1 : ℤ_[p]) ⊗ₜ[ℤ, Int.castRingHom ℤ_[p]] gen)
-        = (p : ℤ_[p]) ^ n • w := by
+/-- **The coset-sum generator projects to `0` at the `U₀` layer.** Any `G`-invariant `gen` of
+`A` whose underlying vector is the coset sum `∑_{q∈G/U₀} A.ρ q.out z` of an invariant `z` is the
+image under `invariantsOfInvariantsAddHom` of the genuine `G/U₀`-norm
+`tateNormToInvariants (Rep.quotientToInvariants A U₀) z`, hence lies in
+`normFiltration A U₀ = N_{G/U₀}A^{U₀}`, the kernel of the integral layer projection
+`tateProfiniteZeroLayerProj A U₀`. Shared step of `tateProfiniteδPSeamZero_norm_eq_zero`. -/
+theorem tateProfiniteZeroLayerProj_cosetSum_eq_zero (A : Rep ℤ G) (U₀ : OpenNormalSubgroup G)
+    (z : (Rep.invariantsFunctor ℤ G).obj A) (gen : (Rep.invariantsFunctor ℤ G).obj A)
+    (hgen : (gen.1 : A.V) = ∑ q : G ⧸ (U₀ : Subgroup G), A.ρ q.out z.1) :
+    (tateProfiniteZeroLayerProj A U₀).hom gen = 0 := by
   classical
   have : (U₀ : Subgroup G).Normal := U₀.isNormal'
-  -- `z.1` viewed as a `U₀`-fixed vector (automatic since `U₀` fixes all of `S.X₃`),
-  -- obtained through the invariants-of-invariants identification to avoid the
-  -- `Module ℤ` diamond on `Rep ℤ G`.
-  set y0 : (Rep.quotientToInvariants S.X₃ (U₀ : Subgroup G)).V :=
-    ((invariantsOfInvariantsAddEquiv S.X₃ (U₀ : Subgroup G)).symm z).1 with hy0
-  have hy0_coe : (y0 : S.X₃.V) = z.1 := rfl
-  -- The constructed norm generator: the genuine `G/U₀`-norm of `z`, sitting in
-  -- `A''^G` via `invariantsOfInvariantsAddHom`. Manifestly in `normFiltration`.
-  set gconstruct := invariantsOfInvariantsAddHom S.X₃ (U₀ : Subgroup G)
-    (tateNormToInvariants (Rep.quotientToInvariants S.X₃ (U₀ : Subgroup G)) y0) with hgc
-  -- Underlying vector of the construction is the coset sum `∑ ρ q.out z`.
-  have hgc_coe : (gconstruct.1 : S.X₃.V)
-      = ∑ q : G ⧸ (U₀ : Subgroup G), S.X₃.ρ q.out z.1 := by
-    have h := norm_fixedRep_coe (A := S.X₃) U₀ y0
+  -- `z.1` viewed as a `U₀`-fixed vector, obtained through the invariants-of-invariants
+  -- identification to avoid the `Module ℤ` diamond on `Rep ℤ G`.
+  set y0 : (Rep.quotientToInvariants A (U₀ : Subgroup G)).V :=
+    ((invariantsOfInvariantsAddEquiv A (U₀ : Subgroup G)).symm z).1 with hy0
+  have hy0_coe : (y0 : A.V) = z.1 := rfl
+  -- The constructed norm generator: the genuine `G/U₀`-norm of `z`, manifestly in
+  -- `normFiltration`.
+  set gconstruct := invariantsOfInvariantsAddHom A (U₀ : Subgroup G)
+    (tateNormToInvariants (Rep.quotientToInvariants A (U₀ : Subgroup G)) y0) with hgc
+  have hgc_coe : (gconstruct.1 : A.V)
+      = ∑ q : G ⧸ (U₀ : Subgroup G), A.ρ q.out z.1 := by
+    have h := norm_fixedRep_coe (A := A) U₀ y0
     rw [hy0_coe] at h
     exact h
-  -- Hence `gen = gconstruct` (equal invariants share the same underlying vector).
   have hgen_eq : gen = gconstruct := by
     apply Subtype.ext
     rw [hgen, hgc_coe]
-  -- `gconstruct ∈ normFiltration S.X₃ U₀`, the kernel of the `U₀`-layer projection.
-  have hmem : gconstruct ∈ normFiltration S.X₃ U₀ := by
+  have hmem : gconstruct ∈ normFiltration A U₀ := by
     rw [hgc]
     refine AddSubgroup.mem_map_of_mem _ ?_
     rw [Submodule.mem_toAddSubgroup]
     exact ⟨y0, rfl⟩
-  -- Integral layer projection kills the norm generator.
-  have hproj : (tateProfiniteZeroLayerProj S.X₃ U₀).hom gen = 0 := by
-    rw [hgen_eq]
-    change QuotientAddGroup.mk' (normFiltration S.X₃ U₀) gconstruct = 0
-    rw [QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff]
-    exact hmem
-  -- Therefore `δ_p (gen ⊗ 1) = 0`; take `w = 0`.
-  refine ⟨0, ?_⟩
-  rw [smul_zero, tateProfiniteδPSeamZero]
-  have hcomp : (tateProfiniteZeroLayerProj S.X₃ U₀
-        ≫ (tateProfiniteLayerZeroIso S.X₃ U₀).inv
-        ≫ tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃).hom gen = 0 := by
-    rw [ModuleCat.hom_comp, LinearMap.comp_apply, hproj, map_zero]
-  rw [ModuleCat.ExtendScalars.map_tmul, hcomp, TensorProduct.tmul_zero]
-  rfl
+  rw [hgen_eq]
+  change QuotientAddGroup.mk' (normFiltration A U₀) gconstruct = 0
+  rw [QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff]
+  exact hmem
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Connecting-map `p`-part vanishing on the norm class** (deliverable of
@@ -1989,8 +1937,6 @@ norm generator vanishes at the `U₀` layer directly rather than only being
 `pⁿ`-divisible for all `n`.) -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: δ_p kills the norm class N_{G/U₀}z)
 -- blueprint.tex profinite-cohom:topology (ii)
--- Length (l30-1): ~41 lines; see `tateProfiniteδPSeamZero_norm_padic_divisible` (shared middle
--- block, extraction candidate). Not circular.
 theorem tateProfiniteδPSeamZero_norm_eq_zero
     (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     (U₀ : OpenNormalSubgroup G)
@@ -2002,31 +1948,8 @@ theorem tateProfiniteδPSeamZero_norm_eq_zero
       = ∑ q : G ⧸ (U₀ : Subgroup G), S.X₃.ρ q.out z.1) :
     (tateProfiniteδPSeamZero S hS U₀ h₁ h₂ h₃ p).hom
         ((1 : ℤ_[p]) ⊗ₜ[ℤ, Int.castRingHom ℤ_[p]] gen) = 0 := by
-  classical
-  have : (U₀ : Subgroup G).Normal := U₀.isNormal'
-  set y0 : (Rep.quotientToInvariants S.X₃ (U₀ : Subgroup G)).V :=
-    ((invariantsOfInvariantsAddEquiv S.X₃ (U₀ : Subgroup G)).symm z).1 with hy0
-  have hy0_coe : (y0 : S.X₃.V) = z.1 := rfl
-  set gconstruct := invariantsOfInvariantsAddHom S.X₃ (U₀ : Subgroup G)
-    (tateNormToInvariants (Rep.quotientToInvariants S.X₃ (U₀ : Subgroup G)) y0) with hgc
-  have hgc_coe : (gconstruct.1 : S.X₃.V)
-      = ∑ q : G ⧸ (U₀ : Subgroup G), S.X₃.ρ q.out z.1 := by
-    have h := norm_fixedRep_coe (A := S.X₃) U₀ y0
-    rw [hy0_coe] at h
-    exact h
-  have hgen_eq : gen = gconstruct := by
-    apply Subtype.ext
-    rw [hgen, hgc_coe]
-  have hmem : gconstruct ∈ normFiltration S.X₃ U₀ := by
-    rw [hgc]
-    refine AddSubgroup.mem_map_of_mem _ ?_
-    rw [Submodule.mem_toAddSubgroup]
-    exact ⟨y0, rfl⟩
-  have hproj : (tateProfiniteZeroLayerProj S.X₃ U₀).hom gen = 0 := by
-    rw [hgen_eq]
-    change QuotientAddGroup.mk' (normFiltration S.X₃ U₀) gconstruct = 0
-    rw [QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff]
-    exact hmem
+  -- The integral layer projection kills the norm generator, hence so does `δ_p`.
+  have hproj := tateProfiniteZeroLayerProj_cosetSum_eq_zero S.X₃ U₀ z gen hgen
   rw [tateProfiniteδPSeamZero]
   have hcomp : (tateProfiniteZeroLayerProj S.X₃ U₀
         ≫ (tateProfiniteLayerZeroIso S.X₃ U₀).inv
@@ -2035,6 +1958,54 @@ theorem tateProfiniteδPSeamZero_norm_eq_zero
   rw [ModuleCat.ExtendScalars.map_tmul, hcomp, TensorProduct.tmul_zero]
   rfl
 
+omit [TotallyDisconnectedSpace G] in
+/-- **Transfer divisibility of `δ_p` on the norm class.** For the corrected
+degree-`0` `p`-primary seam boundary `tateProfiniteδPSeamZero` out of
+`tateProfinitePadicZero S.X₃ p = A''^G ⊗ ℤ_p`, its value on the norm generator
+`N_{G/U₀} z = ∑_{q∈G/U₀} S.X₃.ρ q.out z` (any invariants element `gen` whose
+underlying vector is that coset sum), tensored with `1 : ℤ_[p]`, is
+`pⁿ`-divisible in `Ĥ¹(G,A₁)(p) = tateProfinitePadic S.X₁ p 1` for **every** `n`.
+
+This is child `-5-1` of the connecting-map `p`-part vanishing on the norm class.
+The stated `pⁿ`-divisibility (existence of `w` with the value `= pⁿ • w`) is the
+cohomological input `-5-2` (finiteness + Krull vanishing) consumes.
+
+Proof. `δ_p` factors through the corrected `U₀`-layer projection
+`tateProfiniteπPZero S.X₃ p U₀` (`tateProfiniteδPSeamZero_eq_πPZero_comp`), which
+is the `⊗ ℤ_p` image of the integral quotient projection
+`A''^G ↠ A''^G / N_{G/U₀}A''^{U₀}` (`tateProfiniteZeroLayerProj`). The norm
+generator `gen = N_{G/U₀} z` is, by construction, the image under
+`invariantsOfInvariantsAddHom` of the genuine `G/U₀`-norm
+`tateNormToInvariants (Rep.quotientToInvariants S.X₃ U₀) ⟨z, _⟩` of the (automatically `U₀`-fixed)
+representative `z`, hence lies in `normFiltration S.X₃ U₀ = N_{G/U₀}A''^{U₀}` — the
+kernel of the `U₀`-layer projection. So `π₃(p)(gen ⊗ 1) = 0`, thus
+`δ_p(gen ⊗ 1) = 0`, and `w = 0` witnesses the `pⁿ`-divisibility for every `n`.
+
+(The stronger transfer route `cor ∘ res = ·[U₀:V]` via `seam_deep_norm_lift` is
+not needed for the *fixed*-layer `δ_p`: the norm generator is already a genuine
+`U₀`-norm, so it vanishes at the `U₀` layer directly. The transfer content is what
+would be required for a `δ_p` valued in the full inverse limit; here the corrected
+degree-`0` target `tateProfinitePadicZero` factors through the single `U₀` layer.) -/
+-- blueprint.tex profinite-cohom:tate-les (seam i = 0: δ_p kills the norm class N_{G/U₀}z)
+-- blueprint.tex profinite-cohom:topology (ii)
+theorem tateProfiniteδPSeamZero_norm_padic_divisible
+    (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
+    (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (p : ℕ) [Fact p.Prime]
+    (z : (Rep.invariantsFunctor ℤ G).obj S.X₃)
+    (gen : (Rep.invariantsFunctor ℤ G).obj S.X₃)
+    (hgen : (gen.1 : S.X₃.V)
+      = ∑ q : G ⧸ (U₀ : Subgroup G), S.X₃.ρ q.out z.1)
+    (n : ℕ) :
+    ∃ w : (tateProfinitePadic S.X₁ p 1),
+      (tateProfiniteδPSeamZero S hS U₀ h₁ h₂ h₃ p).hom
+          ((1 : ℤ_[p]) ⊗ₜ[ℤ, Int.castRingHom ℤ_[p]] gen)
+        = (p : ℤ_[p]) ^ n • w := by
+  -- `w = 0`: the value is already `0` (`tateProfiniteδPSeamZero_norm_eq_zero`).
+  refine ⟨0, ?_⟩
+  rw [smul_zero]
+  exact tateProfiniteδPSeamZero_norm_eq_zero S hS U₀ h₁ h₂ h₃ p z gen hgen
 
 end PadicTarget
 

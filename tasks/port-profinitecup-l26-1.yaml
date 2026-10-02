@@ -115,3 +115,4 @@ notes: |
     5 of 7 uncaptured rows here, each in under 10 tool calls.
   - Watch for `pkill -f <pattern>` in the bash tool: the pattern matches the tool's own command line, so
     the call kills itself (exit -15). Kill by PID instead.
+  harvested: port-slab-11-finalize

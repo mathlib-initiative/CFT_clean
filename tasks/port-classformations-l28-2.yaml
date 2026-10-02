@@ -81,3 +81,4 @@ notes: |
     rebuild: in this module it was dead (gate rule 1 flags it only at the end).
   - Next time, test every inherited `set_option … in` by deleting all of them at once and rebuilding:
     errors are per declaration, so one build tells which are load-bearing (4 of 6 were not here).
+  harvested: port-slab-11-finalize

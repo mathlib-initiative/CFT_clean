@@ -80,3 +80,4 @@ notes: |
     `rw [f]` (equation lemma) then `simp only [h, ↓reduceDIte]`: the simp delta step is an `ours` seam on `f`.
   - Watch for port-source `attribute [local instance] Fintype.ofFinite` lines that are dead: delete-and-build
     first (here nothing needed it) before introducing a named private local instance (TateCorestrictionLimit).
+  harvested: port-slab-11-finalize

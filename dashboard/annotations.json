@@ -8020,5 +8020,12 @@
   ],
   "mathlib": "Rep.quotientToInvariantsFunctor (no reducible `_obj` lemma: `(quotientToInvariantsFunctor k P).obj X` ≡ `X.quotientToInvariants P` only by unfolding it)",
   "note": "seamcheck (task port-profinitecohomology-l28-1) finds the load-bearing set Mathlib-only: `TateCohomology.δ hT'` is typed on `(T.map (Rep.quotientToInvariantsFunctor k P)).Xᵢ` while `tateInflationTateOne`/`deflationTateZero` live on `Rep.quotientToInvariants T.Xᵢ P`. Same seam as `TateDeltaDeflationNegOne::tateδ_comp_deflationTateZero_eq`. Tried without the flag: `rw [reassoc_of% hseam']` -> `Did not find an occurrence of the pattern (tateH0ToTateZero … ≫ TateCohomology.δ hT' 0) ≫ ?h`; `hseam' =≫ _` then `rw [Category.assoc]` -> `Did not find (?f ≫ ?g) ≫ ?h` (the composite is not type-correct at instance transparency)."
+ },
+ "CFT.ClassFormations.TransitionNormColumnLimitSystem::backward.isDefEq.respectTransparency.types=false::transitionColumnNegOneSystem": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.subrepresentation"
+  ],
+  "note": "Def-level marker (seamcheck measures Prop-typed constants only; found by port-slab-11-finalize's marker scan, TechDebt §P3). Load-bearing: with the marker removed the `map_id`/`map_comp` fields fail at `Subtype.ext (layerNormTransition_refl ↑y)` / `Subtype.ext (layerNormTransition_comp …).symm` with an application-type mismatch, and `Submodule.mapQ_apply` goes unused (scratch compile of the module, 2026-10-02). Our wrappers `repNormKerRep`/`repAugInNormKer` are already `@[implicit_reducible]` (verdict files exist); what remains is Mathlib's `Rep.subrepresentation` carrier `↥(repNormKer M)` against the `repNormKer` subtype at implicit-argument types. Fix upstream: a `Rep.subrepresentation` carrier `_coe`/`mapQ` lemma."
  }
 }

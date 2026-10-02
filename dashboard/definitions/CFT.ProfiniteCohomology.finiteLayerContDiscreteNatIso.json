@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.finiteLayerContDiscreteNatIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemmas `finiteLayerContDiscreteNatIso_hom_app` / `_inv_app` (by `simp only [finiteLayerContDiscreteNatIso, NatIso.ofComponents_*_app]`); the colimit leg `hM` of `layerInfResColimSquareLeft` extracted as the lemma `ι_layerInfResMidColimIso_hom`, which uses `_inv_app` instead of unfolding",
+   "outcome": "`ι_layerInfResMidColimIso_hom` and both app lemmas OK at `.implicit`; `layerInfResColimSquareLeft` is now captured (was NOT-CAPTURED / DEFAULT-FAIL heartbeat) with needs_ours = [] — its residual is the Mathlib `groupCohomology` relabel in `hagree`/`hVagree` (`layerContAgreementIso A U n = bridgeU A (op U).unop n`, bridgeU's target being `(inhomogeneousCochains _).homology n`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --out .lake/s-mid.json CFT.ProfiniteCohomology.ContinuousInfResMidColimit: checked 6, ok 5, fail 1 (layerInfResColimSquareLeft, captured, needs_ours [])"
+  }
+ ],
+ "reason": "`NatIso.ofComponents` of `contLayerIso` with a naturality proof; consumers use the component lemmas.",
+ "task": "port-profinitecohomology-l24-1",
+ "date": "2026-10-06"
+}

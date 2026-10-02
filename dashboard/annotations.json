@@ -279,7 +279,6 @@
   "task": "port-profinitecup-l26-1",
   "date": "2026-10-02"
  },
-
  "CFT.Triviality.HomTensor::backward.isDefEq.respectTransparency.types=false::ihom_shortExact_of_injective": {
   "cause": "upstream",
   "needs": [
@@ -7849,5 +7848,17 @@
    "CFT.ProfiniteCohomology.tateLayerRelabelIso"
   ],
   "note": "Declared by its (inherited, measured) heartbeat marker only; no transparency flag. seamcheck could not minimise this row (captured=false: its minimisation hits the harness's 400000-heartbeat limit at `isDefEq`), so the recorded set is an unminimised superset and the gate does not judge it. The degree-0 clause goes through `tateZeroπ` and the helper lemmas `tateZeroπ_eqToHom_fintype` / `tateZeroπ_comp_tateLayerResCast` (`tateLayerResCast` is `@[implicit_reducible]`). `layerBridgeTateHom` is now `@[implicit_reducible]` (verdict tagged, this task) and has left the recorded set (.lake/seams-r2-after.json). Verdicts: deflationTateZero, layerBridgeCoeffIncl, layerBridgeCoeffLin, layerBridgeEquiv api-lemma; tateLayerRelabelIso difficult (port-profinitecohomology-l09-1). Task port-profinitecohomology-l21-1."
+ },
+ "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerBridgeCoeffIso",
+   "CFT.ProfiniteCohomology.corLayerBridgeCoeffLinInv",
+   "CFT.ProfiniteCohomology.corLayerCoeffIso",
+   "CFT.ProfiniteCohomology.fixedRepCompatIso",
+   "CFT.ProfiniteCohomology.fixedRepCompatLinearEquiv",
+   "CFT.ProfiniteCohomology.infTransBridgeCoeff"
+  ],
+  "note": "Seamcheck (task port-profinitecohomology-l24-1): the coefficient leg `hcoeff` of the four-fold groupHomology.map fusion is closed on underlying A-vectors (`exact normEndo_corLayerEquiv_reindex …`), which identifies the fused coefficient composite resSymmResHom ≫ resMap(toCoinvariantsMkQ ≫ resMap coeffNorm) ≫ resMap(infTransBridgeCoeff ≫ corLayerBridgeCoeffIso.inv) with the corestriction-side composite only after unfolding each identity-on-vectors coefficient iso. Verdicts: corLayerBridgeCoeffIso difficult (l23-1), corLayerBridgeCoeffLinInv difficult (this task), corLayerCoeffIso / fixedRepCompatIso / fixedRepCompatLinearEquiv / infTransBridgeCoeff api-lemma. Removing it needs a vector-level API for coeffNorm ∘ toCoinvariantsMkQ (= normEndo) and resMap of composites, then a coefficient-level lemma for the whole composite — the same restructure the corLayerBridgeCoeffIso verdict describes."
  }
 }

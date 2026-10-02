@@ -62,10 +62,13 @@ open CategoryTheory Rep Representation groupCohomology CFT.Foundations
 
 namespace CFT.ProfiniteCohomology
 
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): route every `Fintype`
--- requirement in this file through the single canonical `Fintype.ofFinite`
--- term so all raw Tate references share one instance (defeq preserved).
-attribute [local instance] Fintype.ofFinite
+-- `Fintype` out of `[Finite]`: the source carried a file-level
+-- `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1) forbids.
+-- A named `local instance` is `instanceReducible`, so the statements below stay
+-- defeq-interchangeable with the `Fintype.ofFinite _` spelling (TechDebt.md Part II, rule 1 idiom).
+private noncomputable local instance instFintypeOfFiniteTateCorestrictionLimit (α : Type*)
+    [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 universe u
 
@@ -97,12 +100,16 @@ noncomputable def corLayerCoeffInv {U : Subgroup G} [U.Normal] (hUH : U ≤ H) :
         (Rep.quotientToInvariants (Rep.res H.subtype A) (U.subgroupOf H)).ρ k
             ∘ₗ (Submodule.inclusion (invariants_le_res (A := A) (H := H)))
           = (Submodule.inclusion (invariants_le_res (A := A) (H := H)))
-            ∘ₗ (Rep.res (corLayerSubgroup H U).subtype (Rep.quotientToInvariants A U)).ρ (corLayerEquiv H U k) := by
+            ∘ₗ (Rep.res (corLayerSubgroup H U).subtype (Rep.quotientToInvariants A U)).ρ
+                (corLayerEquiv H U k) := by
       intro k
       refine QuotientGroup.induction_on k ?_
       intro h
       ext a
       rfl
+    -- `hUH` is part of port-source's signature (it fixes the layer), but the inclusion
+    -- `A^U ↪ A^{U∩H}` does not need it; a use keeps the binder name (TechDebt.md Part II).
+    have _ := hUH
     have := key ((corLayerEquiv H U).symm g)
     simpa using this.symm⟩
 
@@ -135,7 +142,8 @@ the deflation-limit regime of `tateProfiniteCor`. -/
 noncomputable def tateLayerCor (A : Rep k G) (H : Subgroup G) (U : Subgroup G) [U.Normal]
     [Finite (G ⧸ U)] [Finite (H ⧸ U.subgroupOf H)] [Finite ↥(corLayerSubgroup H U)]
     (hUH : U ≤ H) (i : ℤ) :
-    (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants (Rep.res H.subtype A) (U.subgroupOf H)) ⟶
+    (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants (Rep.res H.subtype A)
+        (U.subgroupOf H)) ⟶
       (_root_.tateCohomologyFunctor i).obj (Rep.quotientToInvariants A U) :=
   (tateCohomologyIsoOfCompatiblePair (corLayerEquiv H U).symm
       (corLayerCoeffIso (A := A) (H := H) hUH) i).hom ≫
@@ -163,6 +171,7 @@ section DeflationHomologyCoeff
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+omit [Finite G] in
 /-- **Coefficient naturality of `deflationHomology` in `groupHomology.map (id)` form.**
 For any coefficient morphism `f : A ⟶ B` in `Rep k G` and a normal subgroup
 `U ⊴ G` (finite), the homology deflation `deflationHomology` (coinflation followed
@@ -181,7 +190,8 @@ deflation-side input to the trace-factor of
 it says the coset-sum trace commutes with the `Q`-side homology deflation.
 Generic restatement of the local `hDH` inside `deflationTateNeg_naturality`
 (Deflation.lean). -/
--- blueprint.tex profinite-cohom:deflation (deflationHomology coefficient naturality, groupHomology.map form)
+-- blueprint.tex profinite-cohom:deflation (deflationHomology coefficient naturality,
+-- groupHomology.map form)
 theorem deflationHomology_map_id_naturality {A B : Rep k G} (f : A ⟶ B)
     (U : Subgroup G) [U.Normal] [Finite U] (n : ℕ) :
     deflationHomology A U n
@@ -223,12 +233,13 @@ function `shapiroCoeff (A↓H) a` is supported on `H`, so the coset-sum trace
 (whose representative lies in `H`), returning `a` itself.  (It is a genuine
 transfer only after passing to the augmentation quotient — the coset-sum shows up
 via the `N_G = (∑_c ρ(c)) ∘ N_H` factorisation, not at the cycle level.) -/
--- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-(-1) corestriction is the norm-kernel inclusion
+-- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — degree-(-1) corestriction is the
+-- norm-kernel inclusion
 theorem corNormKerMap_coe (A : Rep k G) (H : Subgroup G) [Finite ↥H]
     (x : normKer (Rep.res H.subtype A)) :
     (corNormKerMap A H x : A.V) = (x : A.V) := by
   classical
-  show (coindResTrace A H).hom (shapiroCoeff (Rep.res H.subtype A) (x : A.V)) = (x : A.V)
+  change (coindResTrace A H).hom (shapiroCoeff (Rep.res H.subtype A) (x : A.V)) = (x : A.V)
   unfold coindResTrace
   rw [homEquiv_symm_apply, Rep.hom_ofHom, LinearMap.toIntertwiningMap, LinearMap.sum_apply]
   rw [Finset.sum_eq_single (Quotient.mk (QuotientGroup.rightRel H) (1 : G))]
@@ -241,13 +252,13 @@ theorem corNormKerMap_coe (A : Rep k G) (H : Subgroup G) [Finite ↥H]
         Quotient.out_eq _
       have hrel := QuotientGroup.rightRel_apply.mp (Quotient.exact heq)
       simpa using hrel
-    rw [dif_pos hmem]
+    rw [dite_eq_left hmem]
     simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, ← Module.End.mul_apply, ← map_mul,
       inv_mul_cancel, map_one, Module.End.one_apply]
   · -- every other coset: representative avoids `H`, so the concentrated value is `0`.
     intro q _ hq
     simp only [LinearMap.comp_apply, LinearMap.coe_proj, Function.eval, Submodule.coe_subtype]
-    rw [shapiroCoeff_coe_apply, dif_neg]
+    rw [shapiroCoeff_coe_apply, dite_eq_right]
     · simp
     · intro hmem
       apply hq
@@ -346,13 +357,14 @@ theorem corInvariants_deflation_square_zero :
     (ModuleCat.ofHom (invariantsInclToFixed (Rep.res K.subtype B) (N.subgroupOf K)) ≫
         ModuleCat.ofHom (compatibleInvariantsMap (corLayerEquiv K N).symm
           (corLayerCoeffIso (A := B) (H := K) hNK))) ≫
-        ModuleCat.ofHom (CFT.Foundations.corInvariants (Rep.quotientToInvariants B N) (corLayerSubgroup K N))
+        ModuleCat.ofHom (CFT.Foundations.corInvariants (Rep.quotientToInvariants B N)
+            (corLayerSubgroup K N))
       = ModuleCat.ofHom (CFT.Foundations.corInvariants B K) ≫
           ModuleCat.ofHom (invariantsInclToFixed B N) := by
   classical
   -- Canonical `Fintype` instances for the two right-coset spaces being reindexed.
-  letI iK : Fintype (Quotient (QuotientGroup.rightRel K)) := Fintype.ofFinite _
-  letI iL : Fintype (Quotient (QuotientGroup.rightRel (corLayerSubgroup K N))) :=
+  let iK : Fintype (Quotient (QuotientGroup.rightRel K)) := Fintype.ofFinite _
+  let iL : Fintype (Quotient (QuotientGroup.rightRel (corLayerSubgroup K N))) :=
     Fintype.ofFinite _
   -- Reduce to an equality of underlying `B.V`-vectors.
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
@@ -379,21 +391,23 @@ theorem corInvariants_deflation_square_zero :
                 (Rep.res K.subtype B).ρ.invariants.subtype) _ from rfl,
       LinearMap.codRestrict_apply, LinearMap.comp_apply, LinearMap.sum_apply]
     rfl
-  have hcoeL : (((CFT.Foundations.corInvariants (Rep.quotientToInvariants B N) (corLayerSubgroup K N) w :
-        (Rep.quotientToInvariants B N).V)) : B.V)
+  have hcoeL : (((CFT.Foundations.corInvariants (Rep.quotientToInvariants B N)
+        (corLayerSubgroup K N) w : (Rep.quotientToInvariants B N).V)) : B.V)
       = ∑ c : Quotient (QuotientGroup.rightRel (corLayerSubgroup K N)),
-          (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹ (w : (Rep.quotientToInvariants B N).V) : (Rep.quotientToInvariants B N).V) : B.V) := by
+          (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹ (w : (Rep.quotientToInvariants B N).V) :
+              (Rep.quotientToInvariants B N).V) : B.V) := by
     rw [show CFT.Foundations.corInvariants (Rep.quotientToInvariants B N) (corLayerSubgroup K N)
           = LinearMap.codRestrict (Rep.quotientToInvariants B N).ρ.invariants
               ((∑ c : Quotient (QuotientGroup.rightRel (corLayerSubgroup K N)),
                   (Rep.quotientToInvariants B N).ρ (c.out)⁻¹) ∘ₗ
-                (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)).ρ.invariants.subtype) _
+                (Rep.res (corLayerSubgroup K N).subtype
+                    (Rep.quotientToInvariants B N)).ρ.invariants.subtype) _
               from rfl,
       LinearMap.codRestrict_apply, LinearMap.comp_apply, LinearMap.sum_apply]
     rw [AddSubmonoidClass.coe_finsetSum]
     rfl
   -- Rewrite both underlying vectors as coset sums.
-  show (((CFT.Foundations.corInvariants (Rep.quotientToInvariants B N) (corLayerSubgroup K N) w :
+  change (((CFT.Foundations.corInvariants (Rep.quotientToInvariants B N) (corLayerSubgroup K N) w :
         (Rep.quotientToInvariants B N).V)) : B.V)
       = ((invariantsInclToFixed B N (CFT.Foundations.corInvariants B K x) :
         (Rep.quotientToInvariants B N).V) : B.V)
@@ -402,12 +416,14 @@ theorem corInvariants_deflation_square_zero :
         (Rep.quotientToInvariants B N).V) : B.V)
       = ∑ q : Quotient (QuotientGroup.rightRel K), B.ρ (q.out)⁻¹ xv := by
     rw [show ((invariantsInclToFixed B N (CFT.Foundations.corInvariants B K x) :
-        (Rep.quotientToInvariants B N).V) : B.V) = (CFT.Foundations.corInvariants B K x : B.V) from rfl, hcoeR]
+        (Rep.quotientToInvariants B N).V) : B.V) =
+          (CFT.Foundations.corInvariants B K x : B.V) from rfl, hcoeR]
   rw [hRHS]
   -- Reindex the `(corLayerSubgroup K N)\(Q/N)`-sum onto the `K\Q`-sum.
   refine (Fintype.sum_equiv (corCosetEquiv K N hNK)
     (fun q => B.ρ (q.out)⁻¹ xv)
-    (fun c => (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹ (w : (Rep.quotientToInvariants B N).V) : (Rep.quotientToInvariants B N).V) : B.V))
+    (fun c => (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹
+        (w : (Rep.quotientToInvariants B N).V) : (Rep.quotientToInvariants B N).V) : B.V))
     ?_).symm
   intro q
   set c := corCosetEquiv K N hNK q with hc
@@ -434,7 +450,8 @@ theorem corInvariants_deflation_square_zero :
   -- Compute the LHS coset term through `fixedRep_rho_coe`, using `gc` as a lift.
   have hlift : (c.out)⁻¹ = (QuotientGroup.mk (gc⁻¹) : Q ⧸ N) := by
     rw [← hgc]; rfl
-  have hterm : (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹ (w : (Rep.quotientToInvariants B N).V) : (Rep.quotientToInvariants B N).V) : B.V)
+  have hterm : (((Rep.quotientToInvariants B N).ρ (c.out)⁻¹
+      (w : (Rep.quotientToInvariants B N).V) : (Rep.quotientToInvariants B N).V) : B.V)
       = B.ρ gc⁻¹ xv := by
     rw [hlift, fixedRep_rho_coe, hwv]
   rw [hterm]
@@ -457,7 +474,7 @@ theorem tateCor_comp_deflation_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
   unfold TateCorDeflationSquare tateLayerCor
   rw [deflation_apply_zero, deflation_apply_zero]
   -- Cancel the epimorphism `tateZeroπ (B↓K)` on the source `Ĥ⁰(K, B↓K)`.
-  haveI : Epi (CFT.ProfiniteCohomology.tateZeroπ (Rep.res K.subtype B)) :=
+  have : Epi (CFT.ProfiniteCohomology.tateZeroπ (Rep.res K.subtype B)) :=
     (ModuleCat.epi_iff_surjective _).2 (CFT.ProfiniteCohomology.tateZeroπ_surjective _)
   rw [← cancel_epi (CFT.ProfiniteCohomology.tateZeroπ (Rep.res K.subtype B))]
   -- Push `tateZeroπ` through each degree-0 leg, converting to invariants maps.
@@ -465,7 +482,8 @@ theorem tateCor_comp_deflation_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
         (Rep.res K.subtype B) (N.subgroupOf K)),
     reassoc_of% (CFT.ProfiniteCohomology.tateZeroπ_comp_tateCohomologyIsoOfCompatiblePair
         (corLayerEquiv K N).symm (corLayerCoeffIso (A := B) (H := K) hNK)),
-    CFT.Foundations.tateZeroπ_comp_tateCor_zero (Rep.quotientToInvariants B N) (corLayerSubgroup K N),
+    CFT.Foundations.tateZeroπ_comp_tateCor_zero (Rep.quotientToInvariants B N)
+        (corLayerSubgroup K N),
     reassoc_of% (CFT.Foundations.tateZeroπ_comp_tateCor_zero B K),
     CFT.ProfiniteCohomology.tateZeroπ_comp_deflationTateZero B N]
   -- Both sides are now `(invariants composite) ≫ tateZeroπ (Rep.quotientToInvariants B N)`;
@@ -473,7 +491,8 @@ theorem tateCor_comp_deflation_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
   simp only [← Category.assoc]
   rw [corInvariants_deflation_square_zero]
 
-/-- **Trace factor commutes with the `Q`-side homology deflation** (`\label{profinite-cohom:functor-limit}`
+/-- **Trace factor commutes with the `Q`-side homology deflation**
+(`\label{profinite-cohom:functor-limit}`
 (c), trace-side ingredient of `tateCorHomologyNeg_comp_deflationHomology_neg`).
 
 This is the coefficient-naturality of `deflationHomology` at the coset-sum trace
@@ -505,6 +524,7 @@ theorem coindResTrace_comp_deflationHomology (n : ℕ) :
           ≫ deflationHomology B N n :=
   deflationHomology_map_id_naturality (coindResTrace B K) N n
 
+set_option maxHeartbeats 600000 in
 -- Elaboration budget: measured 399857 heartbeats (`#count_heartbeats in`, with
 -- `Elab.async false`); the cost is statement-level instance synthesis
 -- (`synthesize pending MVars` — the `Fintype (Q ⧸ N)`/`DecidableEq` diamonds shared
@@ -512,7 +532,6 @@ theorem coindResTrace_comp_deflationHomology (n : ℕ) :
 -- or shift seam, so `tasks/sources/TRANSPORT-API.md` does not apply.  Retired the
 -- former >800000 override; 600000 leaves headroom over the measured cost while
 -- staying well under the 800000 ceiling (elaborates in ~5s).
-set_option maxHeartbeats 600000 in
 /-- **Reusable trace-side square** of the negative-degree corestriction/deflation
 crux (`\label{profinite-cohom:functor-limit}` (c), trace side; the lemma the
 assembly `profinite-cohom-18-5-2-1-1-4-2-1-3` chains to fill the trace factor of
@@ -524,7 +543,8 @@ AND identifies the invariants of the coinduced module with the LAYER coinduced
 module.  Concretely: the `Q`-side deflation `deflationHomology _ N` on the
 coinduced module, followed by (i) the homology transport of the Rep-level
 coinduction/`N`-invariants identification `coindFixedIso B K N hNK`
-(`Rep.quotientToInvariants (Coind_K^Q(Res_K B)) N ≅ Coind_{corLayerSubgroup K N}^{Q/N}(Res (Rep.quotientToInvariants B N))`,
+(`Rep.quotientToInvariants (Coind_K^Q(Res_K B)) N ≅ Coind_{corLayerSubgroup K N}^{Q/N}(Res
+(Rep.quotientToInvariants B N))`,
 from `profinite-cohom-18-5-2-1-1-4-2-1-2-1`) and (ii) the homology-level layer
 trace `coindResTrace (Rep.quotientToInvariants B N) (corLayerSubgroup K N)`, equals the coset-sum
 trace passed to homology followed by the `Q`-side deflation on `B`.
@@ -544,7 +564,8 @@ the combined coefficient morphism `coindFixedIso.hom ≫ coindResTrace(layer)` t
 `(quotientToInvariantsFunctor N).map (coindResTrace B K)` by the Rep-level
 compatibility `coindResTrace_comp_coindFixedIso` (`-1-2-1`), then apply the
 landed deflation-side lemma `coindResTrace_comp_deflationHomology`. -/
--- blueprint.tex profinite-cohom:functor-limit (c) (trace-side square: coset-sum trace vs deflation + coind/N-invariants relabel)
+-- blueprint.tex profinite-cohom:functor-limit (c) (trace-side square: coset-sum trace vs deflation
+-- + coind/N-invariants relabel)
 theorem coindResTrace_comp_deflationHomology_layer (n : ℕ) :
     deflationHomology (Rep.coind K.subtype (Rep.res K.subtype B)) N n
         ≫ groupHomology.map (MonoidHom.id (Q ⧸ N)) (coindFixedIso B K N hNK).hom n
@@ -590,7 +611,7 @@ theorem corLayerCoinvShapiro_coeffNorm_recon (n : ℕ) :
         = Representation.Coinvariants.mk (B.ρ.comp N.subtype) y := by
     intro y
     simp only [corLayerCoinvShapiroCompatIso, Iso.trans_inv, Functor.mapIso_inv, Iso.symm_inv,
-      Rep.hom_comp_toLinearMap, Rep.res_map_hom_toLinearMap, LinearMap.comp_apply,
+      Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, LinearMap.comp_apply,
       corLayerCoinvCompatIso, resSymmResSelfIso, Rep.mkIso_inv_hom_toLinearMap,
       corLayerCoinvCoeffIso, Rep.mkIso_hom_hom_toLinearMap]
     rfl
@@ -615,16 +636,17 @@ theorem corLayerCoinvShapiro_coeffNorm_recon (n : ℕ) :
     refine Representation.Coinvariants.induction_on z fun x => ?_
     -- Split both combined coefficient legs into their underlying linear maps and
     -- reduce the coinvariants-side relabel `φ_sh.inv` on the generator `mk x` via `hphi`.
-    simp only [Rep.hom_comp_toLinearMap, Rep.res_map_hom_toLinearMap, LinearMap.comp_apply]
+    simp only [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, LinearMap.comp_apply]
     rw [hphi x]
-    -- Both sides now live in `(Rep.quotientToInvariants B N).V`; compare underlying `B.V` vectors.  The
-    -- invariants-side relabel `ψ` (`resSymmResHom` = id, `corLayerCoeffIso.hom` =
+    -- Both sides now live in `(Rep.quotientToInvariants B N).V`; compare underlying `B.V` vectors.
+    -- The invariants-side relabel `ψ` (`resSymmResHom` = id, `corLayerCoeffIso.hom` =
     -- `corLayerCoeff`, the inclusion `A^{N∩K} ↪ A^N`) preserves the underlying vector, so the
     -- RHS coe reduces (by `rfl`) to `normEndo (Res_K B) (N∩K) x`; reconcile the two norms.
     refine Subtype.ext ?_
-    show normEndo B N x = normEndo (Rep.res K.subtype B) (N.subgroupOf K) x
+    change normEndo B N x = normEndo (Rep.res K.subtype B) (N.subgroupOf K) x
     exact hnorm x
 
+set_option maxHeartbeats 800000 in
 -- Heavy statement elaboration: instance synthesis (`synthesize pending MVars`) of
 -- the corLayerSubgroup/quotient `Fintype`/`DecidableEq` diamonds between the
 -- coinduced and layer objects (as in the trace-side lemma).  Measured 376816
@@ -639,7 +661,6 @@ theorem corLayerCoinvShapiro_coeffNorm_recon (n : ℕ) :
 -- so the 600000 budget no longer suffices; 800000 (the documented ceiling) is
 -- required.  This is a change-of-group Shapiro square, not a degree-cast/shift seam,
 -- so `tasks/sources/TRANSPORT-API.md` supplies no lighter route.
-set_option maxHeartbeats 800000 in
 /-- **Reusable Shapiro-side square** of the negative-degree corestriction/deflation
 crux (`\label{profinite-cohom:functor-limit}` (c), Shapiro side; the second half
 chained by `profinite-cohom-18-5-2-1-1-4-2-1-3` to fill
@@ -680,7 +701,8 @@ theorem shapiroHomologyIsoNeg_deflationHomology_square
               ≫ (Rep.resFunctor (corLayerEquiv K N).symm.symm.toMonoidHom).map
                   (corLayerCoeffIso (A := B) (H := K) hNK).hom) n
         ≫ (shapiroHomologyIsoNeg
-            (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)) i n hmn).hom := by
+            (Rep.res (corLayerSubgroup K N).subtype
+                (Rep.quotientToInvariants B N)) i n hmn).hom := by
   -- **Non-circular assembly** from route A (`coeffNorm_coindCoinvIso_coindFixedIso_compat`,
   -- the pure `Rep`-level coefficient-norm/coind-bridge square) and route B
   -- (`coindCoinvIso_coinflation_shapiro_compat`, the coinvariants-side
@@ -769,24 +791,28 @@ theorem shapiroTateNeg_deflationTateNeg_square
         = (tateNegIsoHomology (Rep.res K.subtype B) i n hmn).hom
           ≫ (shapiroHomologyIsoNeg (Rep.res K.subtype B) i n hmn).hom := by
     simp only [shapiroHomologyIsoNeg, tateNegIsoHomology, tateCohomologyIsoGroupHomology,
-      Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc]
+      Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc]
   -- `shapiro D.hom ≫ G0 (coind D).inv = G0 D.inv ≫ ci D.inv` (from the shapiro defn).
   have hShapD :
-      (shapiroHomologyIsoNeg (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)) i n hmn).hom
+      (shapiroHomologyIsoNeg (Rep.res (corLayerSubgroup K N).subtype
+          (Rep.quotientToInvariants B N)) i n hmn).hom
           ≫ (tateNegIsoHomology (Rep.coind (corLayerSubgroup K N).subtype
               (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N))) i n hmn).inv
-        = (tateNegIsoHomology (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)) i n hmn).inv
+        = (tateNegIsoHomology (Rep.res (corLayerSubgroup K N).subtype
+            (Rep.quotientToInvariants B N)) i n hmn).inv
           ≫ (tateCohomologyCoindIso
               (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)) i).inv := by
     simp only [shapiroHomologyIsoNeg, tateNegIsoHomology, tateCohomologyIsoGroupHomology,
       Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   -- Naturality of the homology-duality iso on the coefficient map `coindFixedIso`.
   have hcfix :
-      (tateNegIsoHomology (Rep.quotientToInvariants (Rep.coind K.subtype (Rep.res K.subtype B)) N) i n hmn).inv
+      (tateNegIsoHomology (Rep.quotientToInvariants (Rep.coind K.subtype
+          (Rep.res K.subtype B)) N) i n hmn).inv
           ≫ (_root_.tateCohomologyFunctor i).map (coindFixedIso B K N hNK).hom
         = groupHomology.map (MonoidHom.id (Q ⧸ N)) (coindFixedIso B K N hNK).hom n
           ≫ (tateNegIsoHomology (Rep.coind (corLayerSubgroup K N).subtype
-              (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N))) i n hmn).inv := by
+              (Rep.res (corLayerSubgroup K N).subtype
+                  (Rep.quotientToInvariants B N))) i n hmn).inv := by
     have h := (TateCohomology.isoGroupHomology (R := k) (G := Q ⧸ N) i n hmn).inv.naturality
       (coindFixedIso B K N hNK).hom
     simp only [groupHomology.functor_map] at h
@@ -795,14 +821,16 @@ theorem shapiroTateNeg_deflationTateNeg_square
   have hcompat' :
       (tateCohomologyIsoOfCompatiblePair (corLayerEquiv K N).symm
             (corLayerCoeffIso (A := B) (H := K) hNK) i).hom
-        = (tateNegIsoHomology (Rep.quotientToInvariants (Rep.res K.subtype B) (N.subgroupOf K)) i n hmn).hom
+        = (tateNegIsoHomology (Rep.quotientToInvariants (Rep.res K.subtype B)
+            (N.subgroupOf K)) i n hmn).hom
           ≫ groupHomology.map (corLayerEquiv K N).toMonoidHom
               (resSymmResHom (corLayerEquiv K N).symm
                   (Rep.quotientToInvariants (Rep.res K.subtype B) (N.subgroupOf K))
                 ≫ (Rep.resFunctor (corLayerEquiv K N).symm.symm.toMonoidHom).map
                     (corLayerCoeffIso (A := B) (H := K) hNK).hom) n
           ≫ (tateNegIsoHomology
-              (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)) i n hmn).inv := by
+              (Rep.res (corLayerSubgroup K N).subtype
+                  (Rep.quotientToInvariants B N)) i n hmn).inv := by
     have hb := tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology
       (corLayerEquiv K N).symm (corLayerCoeffIso (A := B) (H := K) hNK) i n hmn
     simp only [tateNegIsoHomology, tateCohomologyIsoGroupHomology] at hb ⊢
@@ -884,7 +912,8 @@ linear maps `normKer (B↓K) → normKer (B^N)`: the layer coset-sum after the
 norm.  Both are the coset sum over `K\Q ≅ (K/N)\(Q/N)` composed with the norm
 `N_N`; this is the `Ĥ⁻¹` analogue of the degree-`0` reconciliation
 `corInvariants_deflation_square_zero` (coset-sum vs coefficient-norm commute). -/
--- blueprint.tex profinite-cohom:functor-limit (c) (finite crux, degree -1 norm-kernel reconciliation)
+-- blueprint.tex profinite-cohom:functor-limit (c) (finite crux, degree -1 norm-kernel
+-- reconciliation)
 theorem corNormKer_deflation_square_negOne :
     corNormKerMap (Rep.quotientToInvariants B N) (corLayerSubgroup K N) ∘ₗ
         (compatibleNormKerMap (corLayerEquiv K N).symm
@@ -904,7 +933,7 @@ theorem corNormKer_deflation_square_negOne :
   -- so the identity collapses to `N_{N∩K} x = N_N x` on the underlying vector.
   rw [corNormKerMap_coe (Rep.quotientToInvariants B N) (corLayerSubgroup K N)]
   rw [compatibleNormKerMap_coe]
-  show (normEndo (Rep.res K.subtype B) (N.subgroupOf K) (x : B.V))
+  change (normEndo (Rep.res K.subtype B) (N.subgroupOf K) (x : B.V))
       = normEndo B N ((corNormKerMap B K x : B.V))
   -- `corNormKerMap B K` is the inclusion, so the right norm is over all of `N`.
   rw [corNormKerMap_coe B K]
@@ -934,11 +963,13 @@ theorem tateCor_comp_deflation_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
     simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
   -- The five conjugated legs, in solved form.
   have hD1 := conv_of (modifiedHomologyZeroIsoTateNegOne (Rep.res K.subtype B))
-      (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants (Rep.res K.subtype B) (N.subgroupOf K)))
+      (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants (Rep.res K.subtype B)
+          (N.subgroupOf K)))
       (deflationTateNegOne (Rep.res K.subtype B) (N.subgroupOf K)) _
       (deflationTateNegOne_conj (A := Rep.res K.subtype B) (U := N.subgroupOf K))
   have hcompat := conv_of
-      (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants (Rep.res K.subtype B) (N.subgroupOf K)))
+      (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants (Rep.res K.subtype B)
+          (N.subgroupOf K)))
       (modifiedHomologyZeroIsoTateNegOne
         (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)))
       ((tateCohomologyIsoOfCompatiblePair (corLayerEquiv K N).symm
@@ -964,8 +995,7 @@ theorem tateCor_comp_deflation_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
   rw [deflation_apply_negOne, deflation_apply_negOne]
   rw [hD1, hcompat, hcor2, hcor1, hD2]
   -- Telescope the internal presentation isos.
-  simp only [Category.assoc, Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id,
-    Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.id_comp]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
   -- Strip the two outer isos (re-associate so the trailing iso is outermost).
   rw [cancel_epi (modifiedHomologyZeroIsoTateNegOne (Rep.res K.subtype B)).inv]
   simp only [← Category.assoc]
@@ -975,8 +1005,7 @@ theorem tateCor_comp_deflation_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
   apply LinearMap.ext
   intro z
   obtain ⟨w, rfl⟩ := Submodule.Quotient.mk_surjective _ z
-  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
-    Submodule.mapQ_apply]
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
   exact congrArg Submodule.Quotient.mk
     (LinearMap.congr_fun (corNormKer_deflation_square_negOne B K N hNK) w)
 
@@ -988,7 +1017,7 @@ theorem tateCor_comp_deflation_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -2) :
   -- `i = -(n+1) ≤ -2`, `n ≥ 1`.
   set n : ℕ := (-i - 1).toNat with hn
   have hmn : i = -((n : ℤ) + 1) := by rw [hn]; omega
-  haveI : NeZero n := ⟨by rw [hn]; omega⟩
+  have : NeZero n := ⟨by rw [hn]; omega⟩
   -- The three negative-degree homology descents (all in `tateNegIsoHomology`
   -- form, which is defeq to `tateCohomologyIsoGroupHomology`).
   have hcorBK :
@@ -997,7 +1026,8 @@ theorem tateCor_comp_deflation_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -2) :
         = tateCorHomologyNeg B K i n hmn :=
     tateCohomologyIsoGroupHomology_inv_comp_tateCor_comp_hom B K i n hmn
   have hcorCLN :
-      (tateNegIsoHomology (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)) i n hmn).inv ≫
+      (tateNegIsoHomology (Rep.res (corLayerSubgroup K N).subtype
+          (Rep.quotientToInvariants B N)) i n hmn).inv ≫
           CFT.Foundations.tateCor (Rep.quotientToInvariants B N) (corLayerSubgroup K N) i ≫
             (tateNegIsoHomology (Rep.quotientToInvariants B N) i n hmn).hom
         = tateCorHomologyNeg (Rep.quotientToInvariants B N) (corLayerSubgroup K N) i n hmn :=
@@ -1008,7 +1038,8 @@ theorem tateCor_comp_deflation_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -2) :
           (corLayerCoeffIso (A := B) (H := K) hNK) i).hom
         ≫ (tateNegIsoHomology
               (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)) i n hmn).hom
-      = (tateNegIsoHomology (Rep.quotientToInvariants (Rep.res K.subtype B) (N.subgroupOf K)) i n hmn).hom
+      = (tateNegIsoHomology (Rep.quotientToInvariants (Rep.res K.subtype B)
+          (N.subgroupOf K)) i n hmn).hom
         ≫ groupHomology.map (corLayerEquiv K N).symm.symm.toMonoidHom
             (resSymmResHom (corLayerEquiv K N).symm
                 (Rep.quotientToInvariants (Rep.res K.subtype B) (N.subgroupOf K))
@@ -1020,14 +1051,16 @@ theorem tateCor_comp_deflation_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -2) :
   have hcompat' :
       (tateCohomologyIsoOfCompatiblePair (corLayerEquiv K N).symm
           (corLayerCoeffIso (A := B) (H := K) hNK) i).hom
-        = ((tateNegIsoHomology (Rep.quotientToInvariants (Rep.res K.subtype B) (N.subgroupOf K)) i n hmn).hom
+        = ((tateNegIsoHomology (Rep.quotientToInvariants (Rep.res K.subtype B)
+            (N.subgroupOf K)) i n hmn).hom
             ≫ groupHomology.map (corLayerEquiv K N).symm.symm.toMonoidHom
               (resSymmResHom (corLayerEquiv K N).symm
                   (Rep.quotientToInvariants (Rep.res K.subtype B) (N.subgroupOf K))
                 ≫ (Rep.resFunctor (corLayerEquiv K N).symm.symm.toMonoidHom).map
                     (corLayerCoeffIso (A := B) (H := K) hNK).hom) n)
           ≫ (tateNegIsoHomology
-              (Rep.res (corLayerSubgroup K N).subtype (Rep.quotientToInvariants B N)) i n hmn).inv := by
+              (Rep.res (corLayerSubgroup K N).subtype
+                  (Rep.quotientToInvariants B N)) i n hmn).inv := by
     rw [Iso.eq_comp_inv]; exact hcompat
   -- Unfold the square and reduce both `deflation`s to `deflationTateNeg`.
   unfold TateCorDeflationSquare tateLayerCor
@@ -1115,6 +1148,8 @@ noncomputable def corLayerTargetDiagram (i : ℤ) (hi : i ≤ 0) :
     CorIndex H ⥤ ModuleCat.{u} k :=
   corIndexIncl H ⋙ tateProfiniteDiagram A i hi
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] [Finite (G ⧸ H)]
+    [CompactSpace ↥H] [TotallyDisconnectedSpace ↥H] in
 /-- **Deflation-subgroup transport identity for the naturality residual.**
 
 The finite-crux deflation `deflation_crux` in `tateLayerCor_naturality_atoms` is
@@ -1145,6 +1180,8 @@ theorem corLayerCrux_subgroupOf_eq_comap
           (QuotientGroup.mk' ((V : Subgroup G).subgroupOf H)) := rfl
   rw [hqq, corLayerEquiv_comap_layer H hVU, Subgroup.comap_comap, hcomp, Subgroup.comap_id]
 
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ H)] [CompactSpace ↥H]
+    [TotallyDisconnectedSpace ↥H] in
 /-- **V-corner (deflation-side) transport-compatibility** of the Tate
 corestriction deflation square (`profinite-cohom-18-5-2-1-2-3`).
 
@@ -1193,6 +1230,8 @@ theorem tateLayerCor_deflation_Vcorner (V U : OpenNormalSubgroup G)
                 (corLayerCoeffIso (A := A) (H := H) hVH)) i).hom :=
   deflation_compatiblePair_naturality _ _ _ i hi
 
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ H)] [CompactSpace ↥H]
+    [TotallyDisconnectedSpace ↥H] in
 /-- **U-corner (corestriction-side) transport-compatibility square** of the Tate
 corestriction deflation square (`profinite-cohom-18-5-2-1-2-4`).  This is the
 corestriction-side companion of `tateLayerCor_deflation_Vcorner`: the finite Tate

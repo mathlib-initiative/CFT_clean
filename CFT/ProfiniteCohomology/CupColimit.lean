@@ -67,7 +67,8 @@ variable {k G : Type u} [CommRing k] [Group G] (A B : Rep k G) (U : Subgroup G) 
 tensor of the two inclusions `A^U ↪ A`, `B^U ↪ B`. -/
 -- blueprint.tex profinite-cohom:functor-limit (d) (underlying map of `A^U⊗B^U→(A⊗B)^U`)
 noncomputable def tensorCoeffLin :
-    (Rep.quotientToInvariants A U).V ⊗[k] (Rep.quotientToInvariants B U).V →ₗ[k] (A ⊗ B : Rep k G).V :=
+    (Rep.quotientToInvariants A U).V ⊗[k] (Rep.quotientToInvariants B U).V →ₗ[k]
+        (A ⊗ B : Rep k G).V :=
   TensorProduct.map (invariants (A.ρ.comp U.subtype)).subtype
     (invariants (B.ρ.comp U.subtype)).subtype
 
@@ -76,10 +77,10 @@ variable {A B U}
 /-- The coefficient map lands in the `U`-invariants of `A ⊗ B`: a tensor of
 `U`-invariant vectors is `U`-invariant in `A ⊗ B`. -/
 -- blueprint.tex profinite-cohom:functor-limit (d) (`A^U⊗B^U` maps into `(A⊗B)^U`)
-theorem tensorCoeffLin_mem_invariants (x : (Rep.quotientToInvariants A U).V ⊗[k] (Rep.quotientToInvariants B U).V) :
+theorem tensorCoeffLin_mem_invariants (x : (Rep.quotientToInvariants A U).V ⊗[k]
+    (Rep.quotientToInvariants B U).V) :
     tensorCoeffLin A B U x ∈ invariants ((A ⊗ B : Rep k G).ρ.comp U.subtype) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul a b =>
     rw [mem_invariants]
     intro s
@@ -104,7 +105,8 @@ cup `Hᵖ(G/U,A^U) × Hᵍ(G/U,B^U) → Hᵖ⁺ᵍ(G/U,A^U⊗B^U)` factors befor
 `Hᵖ⁺ᵍ(G, A⊗B)`. -/
 -- blueprint.tex profinite-cohom:functor-limit (d) (coefficient map `A^U⊗B^U→(A⊗B)^U`)
 noncomputable def tensorCoeff :
-    (Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U) ⟶ Rep.quotientToInvariants (A ⊗ B : Rep k G) U :=
+    (Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U) ⟶
+      Rep.quotientToInvariants (A ⊗ B : Rep k G) U :=
   Rep.ofHom
     ⟨LinearMap.codRestrict _ (tensorCoeffLin A B U) (tensorCoeffLin_mem_invariants),
       fun g => by
@@ -113,7 +115,8 @@ noncomputable def tensorCoeff :
         rfl⟩
 
 @[simp]
-theorem tensorCoeff_hom_apply_tmul (a : (Rep.quotientToInvariants A U).V) (b : (Rep.quotientToInvariants B U).V) :
+theorem tensorCoeff_hom_apply_tmul (a : (Rep.quotientToInvariants A U).V)
+    (b : (Rep.quotientToInvariants B U).V) :
     ((tensorCoeff A B U).hom (a ⊗ₜ[k] b) : (A ⊗ B : Rep k G).V) = a.1 ⊗ₜ[k] b.1 :=
   rfl
 
@@ -134,15 +137,15 @@ finite-layer coefficient system. -/
 -- blueprint.tex profinite-cohom:functor-limit (d) (diagonal transition `A^U⊗B^U → A^V⊗B^V`)
 noncomputable def tensorFixedIncl {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U) :
     res (QuotientGroup.map (N := V) U (MonoidHom.id G) (by simpa using h))
-        (Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U) ⟶ Rep.quotientToInvariants A V ⊗ Rep.quotientToInvariants B V :=
+        (Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U)
+            ⟶ Rep.quotientToInvariants A V ⊗ Rep.quotientToInvariants B V :=
   Rep.ofHom
     ⟨TensorProduct.map (Submodule.inclusion (invariants_comp_subtype_mono (A := A) h))
         (Submodule.inclusion (invariants_comp_subtype_mono (A := B) h)),
       fun g => by
         refine QuotientGroup.induction_on g fun g => ?_
         ext x
-        induction x using TensorProduct.induction_on with
-        | zero => simp
+        induction x using TensorProduct.inductionOn with
         | tmul a b => rfl
         | add x y hx hy => simp only [map_add, hx, hy]⟩
 
@@ -151,7 +154,8 @@ variable {A B}
 @[simp]
 theorem tensorFixedIncl_hom_apply_tmul {V U : Subgroup G} [V.Normal] [U.Normal] (h : V ≤ U)
     (a : (Rep.quotientToInvariants A U).V) (b : (Rep.quotientToInvariants B U).V) :
-    ((tensorFixedIncl A B h).hom (a ⊗ₜ[k] b) : (Rep.quotientToInvariants A V ⊗ Rep.quotientToInvariants B V).V)
+    ((tensorFixedIncl A B h).hom (a ⊗ₜ[k] b) :
+        (Rep.quotientToInvariants A V ⊗ Rep.quotientToInvariants B V).V)
       = (Submodule.inclusion (invariants_comp_subtype_mono (A := A) h) a) ⊗ₜ[k]
         (Submodule.inclusion (invariants_comp_subtype_mono (A := B) h) b) := by
   rfl
@@ -183,8 +187,7 @@ theorem tensorInflationMap_refl {U : Subgroup G} [U.Normal] (n : ℕ) :
     (ψ := 𝟙 (Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U)) hf ?_ n)
     (map_id (B := Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U) n)
   ext x
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul a b => rfl
   | add x y hx hy => simp only [map_add, hx, hy]
 
@@ -200,7 +203,8 @@ theorem tensorInflationMap_comp {W V U : Subgroup G} [W.Normal] [V.Normal] [U.No
       = QuotientGroup.map W U (MonoidHom.id G) (by simpa using h₂.trans h₁) := by
     ext g; rfl
   have hcomp := groupCohomology.map_comp
-    (A := Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U) (B := Rep.quotientToInvariants A V ⊗ Rep.quotientToInvariants B V)
+    (A := Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U)
+        (B := Rep.quotientToInvariants A V ⊗ Rep.quotientToInvariants B V)
     (C := Rep.quotientToInvariants A W ⊗ Rep.quotientToInvariants B W)
     (QuotientGroup.map V U (MonoidHom.id G) (by simpa using h₁))
     (QuotientGroup.map W V (MonoidHom.id G) (by simpa using h₂))
@@ -209,8 +213,7 @@ theorem tensorInflationMap_comp {W V U : Subgroup G} [W.Normal] [V.Normal] [U.No
   refine hcomp.symm.trans ?_
   refine groupCohomology.map_congr hf ?_ n
   ext x
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul a b => rfl
   | add x y hx hy => simp only [map_add, hx, hy]
 
@@ -225,7 +228,8 @@ diagonal coefficient object at each layer. -/
 noncomputable def diagFiniteLayerSystem (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat k where
   obj U := groupCohomology
-    (Rep.quotientToInvariants A (U.unop : Subgroup G) ⊗ Rep.quotientToInvariants B (U.unop : Subgroup G)) n
+    (Rep.quotientToInvariants A (U.unop : Subgroup G) ⊗
+        Rep.quotientToInvariants B (U.unop : Subgroup G)) n
   map {U V} f := tensorInflationMap (A := A) (B := B)
     (show (V.unop : Subgroup G) ≤ U.unop from fun _ hx => (leOfHom f.unop) hx) n
   map_id _ := tensorInflationMap_refl n
@@ -245,8 +249,7 @@ theorem tensorCoeff_comp_fixedIncl {V U : Subgroup G} [V.Normal] [U.Normal] (h :
         (tensorCoeff A B U) ≫ fixedIncl (A := (A ⊗ B : Rep k G)) h
       = tensorFixedIncl A B h ≫ tensorCoeff A B V := by
   ext x
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul a b => rfl
   | add x y hx hy => simp only [map_add, Submodule.coe_add, hx, hy]
 
@@ -290,13 +293,7 @@ theorem isDiscrete_tensor {A B : Rep k G} (hA : IsDiscrete A) (hB : IsDiscrete B
   suffices h : ∃ V : Subgroup G, IsOpen (V : Set G) ∧ V ≤ stabSubgroup (A ⊗ B : Rep k G) x by
     obtain ⟨V, hVo, hVle⟩ := h
     exact Subgroup.isOpen_mono hVle hVo
-  induction x using TensorProduct.induction_on with
-  | zero =>
-    refine ⟨⊤, ?_, ?_⟩
-    · rw [Subgroup.coe_top]; exact isOpen_univ
-    intro g _
-    change (A ⊗ B : Rep k G).ρ g 0 = 0
-    simp
+  induction x using TensorProduct.inductionOn with
   | tmul a b =>
     refine ⟨stabSubgroup A a ⊓ stabSubgroup B b, ?_, ?_⟩
     · rw [Subgroup.coe_inf]
@@ -335,7 +332,8 @@ at the level of `k`-modules for the (module-level) diagonal direct system. -/
 -- blueprint.tex profinite-cohom:functor-limit (d) (module transition `A^U⊗B^U → A^V⊗B^V`)
 noncomputable def tensorFixedInclLin (A B : Rep k G) {V U : Subgroup G} [V.Normal] [U.Normal]
     (h : V ≤ U) :
-    (Rep.quotientToInvariants A U).V ⊗[k] (Rep.quotientToInvariants B U).V →ₗ[k] (Rep.quotientToInvariants A V).V ⊗[k] (Rep.quotientToInvariants B V).V :=
+    (Rep.quotientToInvariants A U).V ⊗[k] (Rep.quotientToInvariants B U).V →ₗ[k]
+        (Rep.quotientToInvariants A V).V ⊗[k] (Rep.quotientToInvariants B V).V :=
   TensorProduct.map (Submodule.inclusion (invariants_comp_subtype_mono (A := A) h))
     (Submodule.inclusion (invariants_comp_subtype_mono (A := B) h))
 
@@ -388,7 +386,8 @@ transition maps. This is the diagram whose filtered colimit is `A ⊗ B` for `A`
 -- blueprint.tex profinite-cohom:functor-limit (d) (module diagonal system `U ↦ A^U⊗B^U`)
 noncomputable def diagModuleSystem : (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat k where
   obj U := ModuleCat.of k
-    ((Rep.quotientToInvariants A (U.unop : Subgroup G)).V ⊗[k] (Rep.quotientToInvariants B (U.unop : Subgroup G)).V)
+    ((Rep.quotientToInvariants A (U.unop : Subgroup G)).V ⊗[k]
+        (Rep.quotientToInvariants B (U.unop : Subgroup G)).V)
   map {U V} f := ModuleCat.ofHom (tensorFixedInclLin A B
     (show (V.unop : Subgroup G) ≤ U.unop from fun _ hx => (leOfHom f.unop) hx))
   map_id U := by
@@ -449,11 +448,13 @@ noncomputable def tCoconeVal {U : OpenNormalSubgroup G} (a : A.V) (b : B.V)
     (hb : b ∈ invariants (B.ρ.comp (U : Subgroup G).subtype)) : s.pt :=
   (s.ι.app (op U)).hom (⟨a, ha⟩ ⊗ₜ[k] ⟨b, hb⟩)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 theorem tCoconeVal_def {U : OpenNormalSubgroup G} (a : A.V) (b : B.V)
     (ha : a ∈ invariants (A.ρ.comp (U : Subgroup G).subtype))
     (hb : b ∈ invariants (B.ρ.comp (U : Subgroup G).subtype)) :
     tCoconeVal s a b ha hb = (s.ι.app (op U)).hom (⟨a, ha⟩ ⊗ₜ[k] ⟨b, hb⟩) := rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The cocone value is unchanged on passing from `U` to a smaller open normal
 `W ≤ U`: the transition `A^U ⊗ B^U → A^W ⊗ B^W` is the inclusion, and cocone
 compatibility (`s.w`) does the rest. -/
@@ -468,6 +469,7 @@ theorem tCoconeVal_incl {W U : OpenNormalSubgroup G} (hWU : W ≤ U) (a : A.V) (
   rw [tCoconeVal_def, tCoconeVal_def, ← hnat]
   rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The cocone value is independent of the chosen open normal `U` fixing `a`, `b`:
 two choices agree via their intersection `U ⊓ V`. -/
 theorem tCoconeVal_indep {U V : OpenNormalSubgroup G} (a : A.V) (b : B.V)
@@ -530,7 +532,8 @@ noncomputable def tCoconeBilin (hA : IsDiscrete A) (hB : IsDiscrete B) :
           tCoconeDescFun_apply s hA hB a₂ b ha₂ hbW,
           tCoconeDescFun_apply s hA hB (a₁ + a₂) b (Submodule.add_mem _ ha₁ ha₂) hbW,
           tCoconeVal_def, tCoconeVal_def, tCoconeVal_def]
-      rw [show (⟨a₁ + a₂, Submodule.add_mem _ ha₁ ha₂⟩ : (Rep.quotientToInvariants A (W : Subgroup G)).V)
+      rw [show (⟨a₁ + a₂, Submodule.add_mem _ ha₁ ha₂⟩ : (Rep.quotientToInvariants A
+          (W : Subgroup G)).V)
             = ⟨a₁, ha₁⟩ + ⟨a₂, ha₂⟩ from rfl, TensorProduct.add_tmul]
       exact map_add _ _ _)
     (fun c a b => by
@@ -544,7 +547,8 @@ noncomputable def tCoconeBilin (hA : IsDiscrete A) (hB : IsDiscrete B) :
       rw [tCoconeDescFun_apply s hA hB a b haW hbW,
           tCoconeDescFun_apply s hA hB (c • a) b (Submodule.smul_mem _ c haW) hbW,
           tCoconeVal_def, tCoconeVal_def]
-      rw [show (⟨c • a, Submodule.smul_mem _ c haW⟩ : (Rep.quotientToInvariants A (W : Subgroup G)).V)
+      rw [show (⟨c • a, Submodule.smul_mem _ c haW⟩ : (Rep.quotientToInvariants A
+          (W : Subgroup G)).V)
             = c • ⟨a, haW⟩ from rfl, ← TensorProduct.smul_tmul']
       exact map_smul _ _ _)
     (fun a b₁ b₂ => by
@@ -564,7 +568,8 @@ noncomputable def tCoconeBilin (hA : IsDiscrete A) (hB : IsDiscrete B) :
           tCoconeDescFun_apply s hA hB a b₂ haW hb₂,
           tCoconeDescFun_apply s hA hB a (b₁ + b₂) haW (Submodule.add_mem _ hb₁ hb₂),
           tCoconeVal_def, tCoconeVal_def, tCoconeVal_def]
-      rw [show (⟨b₁ + b₂, Submodule.add_mem _ hb₁ hb₂⟩ : (Rep.quotientToInvariants B (W : Subgroup G)).V)
+      rw [show (⟨b₁ + b₂, Submodule.add_mem _ hb₁ hb₂⟩ : (Rep.quotientToInvariants B
+          (W : Subgroup G)).V)
             = ⟨b₁, hb₁⟩ + ⟨b₂, hb₂⟩ from rfl, TensorProduct.tmul_add]
       exact map_add _ _ _)
     (fun c a b => by
@@ -578,7 +583,8 @@ noncomputable def tCoconeBilin (hA : IsDiscrete A) (hB : IsDiscrete B) :
       rw [tCoconeDescFun_apply s hA hB a b haW hbW,
           tCoconeDescFun_apply s hA hB a (c • b) haW (Submodule.smul_mem _ c hbW),
           tCoconeVal_def, tCoconeVal_def]
-      rw [show (⟨c • b, Submodule.smul_mem _ c hbW⟩ : (Rep.quotientToInvariants B (W : Subgroup G)).V)
+      rw [show (⟨c • b, Submodule.smul_mem _ c hbW⟩ : (Rep.quotientToInvariants B
+          (W : Subgroup G)).V)
             = c • ⟨b, hbW⟩ from rfl, TensorProduct.tmul_smul]
       exact map_smul _ _ _)
 
@@ -593,7 +599,8 @@ noncomputable def tCoconeDesc (hA : IsDiscrete A) (hB : IsDiscrete B) :
 modules. -/
 theorem tCoconeDesc_tensorCoeffLin (hA : IsDiscrete A) (hB : IsDiscrete B)
     (U : OpenNormalSubgroup G)
-    (x : (Rep.quotientToInvariants A (U : Subgroup G)).V ⊗[k] (Rep.quotientToInvariants B (U : Subgroup G)).V) :
+    (x : (Rep.quotientToInvariants A (U : Subgroup G)).V ⊗[k]
+        (Rep.quotientToInvariants B (U : Subgroup G)).V) :
     tCoconeDesc s hA hB (tensorCoeffLin A B (U : Subgroup G) x)
       = (s.ι.app (op U)).hom x := by
   have H : (tCoconeDesc s hA hB).comp (tensorCoeffLin A B (U : Subgroup G))
@@ -620,7 +627,7 @@ noncomputable def isColimitTensorCoeffCocone (hA : IsDiscrete A) (hB : IsDiscret
   fac s U := by
     apply ModuleCat.hom_ext
     refine LinearMap.ext fun x => ?_
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, tensorCoeffCocone_ι_app]
+    simp only [tensorCoeffCocone_ι_app]
     exact tCoconeDesc_tensorCoeffLin s hA hB U.unop x
   uniq s m hm := by
     apply ModuleCat.hom_ext
@@ -685,7 +692,8 @@ This peels the `compr₂`/`functor.map` plumbing (both `rfl`) so downstream proo
 need only reason about `groupCohomology.map … (cupH …)`. -/
 -- blueprint.tex profinite-cohom:functor-limit (d) (finite-layer cup, pointwise form)
 theorem finiteLayerCup_apply (U : Subgroup G) [U.Normal] (p q : ℕ)
-    (x : groupCohomology (Rep.quotientToInvariants A U) p) (y : groupCohomology (Rep.quotientToInvariants B U) q) :
+    (x : groupCohomology (Rep.quotientToInvariants A U) p)
+    (y : groupCohomology (Rep.quotientToInvariants B U) q) :
     finiteLayerCup A B U p q x y
       = (groupCohomology.map (MonoidHom.id (G ⧸ U)) (tensorCoeff A B U) (p + q)).hom
           (cupH (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U) p q x y) :=
@@ -713,30 +721,34 @@ theorem finiteLayerCup_inflation {V U : Subgroup G} [V.Normal] [U.Normal] (h : V
   -- Unfold the layer cups and the inflation maps.
   simp only [finiteLayerCup, LinearMap.compr₂_apply, inflationMap, groupCohomology.functor_map]
   -- Rewrite the outer `cupH` on inflated classes via change-of-group naturality.
-  rw [CFT.Cup.cupH_map φ (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U) (Rep.quotientToInvariants A V) (Rep.quotientToInvariants B V)
+  rw [CFT.Cup.cupH_map φ (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U)
+      (Rep.quotientToInvariants A V) (Rep.quotientToInvariants B V)
     (fixedIncl h) (fixedIncl h)]
-  -- Both sides are now `map`s applied to `cupH (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U) p q x y`;
+  -- Both sides are now `map`s applied to `cupH (Rep.quotientToInvariants A U)
+  -- (Rep.quotientToInvariants B U) p q x y`;
   -- reduce to a morphism-level identity.
   set C := cupH (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U) p q x y with hC
   -- Package the two composite morphisms.
   have key :
       groupCohomology.map φ
-            (cupCoeff φ (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U) (Rep.quotientToInvariants A V) (Rep.quotientToInvariants B V)
+            (cupCoeff φ (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U)
+                (Rep.quotientToInvariants A V) (Rep.quotientToInvariants B V)
               (fixedIncl h) (fixedIncl h)) (p + q)
           ≫ groupCohomology.map (MonoidHom.id (G ⧸ V)) (tensorCoeff A B V) (p + q)
         = groupCohomology.map (MonoidHom.id (G ⧸ U)) (tensorCoeff A B U) (p + q)
           ≫ groupCohomology.map φ (fixedIncl (A := (A ⊗ B : Rep k G)) h) (p + q) := by
     rw [← groupCohomology.map_comp φ (MonoidHom.id (G ⧸ V))
-        (cupCoeff φ (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U) (Rep.quotientToInvariants A V) (Rep.quotientToInvariants B V)
+        (cupCoeff φ (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U)
+            (Rep.quotientToInvariants A V) (Rep.quotientToInvariants B V)
           (fixedIncl h) (fixedIncl h)) (tensorCoeff A B V),
-      ← groupCohomology.map_comp (A := (Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U))
+      ← groupCohomology.map_comp
+          (A := (Rep.quotientToInvariants A U ⊗ Rep.quotientToInvariants B U))
         (MonoidHom.id (G ⧸ U)) φ (tensorCoeff A B U)
         (fixedIncl (A := (A ⊗ B : Rep k G)) h)]
     refine groupCohomology.map_congr (by ext g; rfl) ?_ (p + q)
     rw [tensorCoeff_comp_fixedIncl]
     ext x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul a b => rfl
     | add u v hu hv => simp only [map_add, Submodule.coe_add, hu, hv]
   -- Apply the morphism identity to `C`.

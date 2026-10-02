@@ -142,14 +142,6 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
- "CFT.ProfiniteCohomology.CupColimit::backward.isDefEq.respectTransparency.types=false::finiteLayerCup_inflation": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.tensorFixedIncl",
-   "CFT.Cup.cupCoeff"
-  ],
-  "note": "The `.types false` marker is load-bearing for `simp only [LinearMap.compr₂_apply, ..]` (removing it breaks the following `rw [cupH_map ..]`, checked 2026-10-02); `groupCohomology.map_congr (by ext g; rfl)` still crosses tensorFixedIncl/cupCoeff (both api-lemma verdicts) (task port-profinitecohomology-l22-1)."
- },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [
@@ -226,14 +218,6 @@
    "Equiv.refl"
   ],
   "note": "Load-bearing set Mathlib-only after the repoint (seamcheck .lake/seams_tcor3.json, task port-profinitecohomology-l22-1): `hphi` reads `corLayerCoinvCoeffIso` through `corLayerCoinvCoeffIso_hom_hom_apply`/`corLayerCoinvForward_mk` and the closing step reads `corLayerCoeffIso` through `corLayerCoeffIso_hom` + `Submodule.coe_inclusion`, so `needs_ours = []`. The residue is the `Rep.mkIso`/`Representation.Equiv.mk (LinearEquiv.refl _)` body of the tagged relabel `resSymmResSelfIso` and the `Rep.hom_comp_toLinearMap`/`Rep.resMap_hom_toLinearMap` split across the `Rep.res (e.symm.symm)` coercion. Marker verified load-bearing: without it the coefficient-leg `rw [.., Rep.hom_ofHom, ..]` fails (`Did not find an occurrence of the pattern Hom.hom (ofHom ?f)`; `Application type mismatch` on `resMap (corLayerEquiv K N).symm.symm.toMonoidHom (ofHom ..)`). Fix upstream: `Rep.mkIso` simp lemmas stated at `Rep.res` objects."
- },
- "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency=false::corNormKerMap_coe": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.coeffMapNormKer",
-   "CFT.Foundations.coindResTrace"
-  ],
-  "note": "`change`/`unfold coindResTrace` to the coset-sum on the Shapiro concentration; both definitions have api-lemma verdicts (port-classformations-l10-1-1, port-profinitecohomology-l01-6-1) (task port-profinitecohomology-l22-1)."
  },
  "CFT.ProfiniteCohomology.TateNegOneCounitConj::backward.isDefEq.respectTransparency.types=false::cosetSumModHomZero_eq_homologyIsoOp_hom_conj": {
   "cause": "construction",

@@ -90,6 +90,15 @@ notes: |
     with `rfl` through that tagged def (adding one in Deflation.lean would rebuild the closure for no seam).
     Remaining declared `ours`: `corNormKerMap_coe` (coeffMapNormKer/coindResTrace, existing verdicts), CupColimit
     `finiteLayerCup_inflation`.
+  - Revision (review round 2, 2026-10-02): `corNormKerMap_coe` now opens with `rw [corNormKerMap, LinearMap.comp_apply,
+    coeffMapNormKer_coe, shapiroNegOneNormKer_coe, coindResTrace_hom_apply]` (no instance mismatch with the file's named
+    Fintype instance); the `change`/`unfold coindResTrace`/`homEquiv_symm_apply` ladder and the `coe_proj`/`Function.eval`
+    simp steps are gone, the marker deleted (build green), annotation removed; seamcheck row needs_ours [] (Mathlib-only).
+    CupColimit `finiteLayerCup_inflation`: the `key` closes by one `rw` chain ending in `fixedIncl_hom_toLinearMap` (twice) +
+    `tensorFixedIncl_hom_toLinearMap` (the old simp-closing rfl was the tensorFixedIncl/cupCoeff seam), and the opening
+    `simp only [finiteLayerCup, LinearMap.compr₂_apply, …]` became `simp only [finiteLayerCup_apply, inflationMap]`, after
+    which the `.types false` marker was no longer load-bearing: deleted, annotation removed, row needs_ours []
+    (.lake/seams_cup2.json, .lake/seams_tcor4.json). No declared `ours` seam remains in the three modules.
   - Long proofs: `corInvariants_deflation_square_zero` 104 -> 54 lines (extracted `corCosetEquiv_out_inv_coe`, used
     `corInvariants_coe_apply'`); three-questions comments on the five other 44-66-line proofs.
   Lessons:
@@ -102,5 +111,7 @@ notes: |
     `ext x; induction x; rfl` seam on `tensorFixedIncl`; `rw [Rep.resMap_hom_toLinearMap]` misses `(resFunctor f).map`, `simp only` hits it.
   - Next time, before writing `api-lemma`, repoint every consumer the seamcheck row names and re-run it: a `change` or
     `:= rfl` after `compatibleXMap_coe` exposes `φ.hom.hom`, which `<iso>_hom` + `Rep.hom_ofHom` + `IntertwiningMap.coe_mk`
-    rewrites; then try deleting the marker (two of three built without it).
-  - Watch for awk's byte-based `length` over-reporting long lines with Unicode; the linter counts codepoints (use python).
+    rewrites; then try deleting the marker (four of five built without it). This holds for definitions whose api-lemma
+    verdict is another task's too: "cite and move on" covers the verdict, not a new consumer that `unfold`s past the API.
+  - Watch for a `simp only [someDef, LinearMap.compr₂_apply]` that only fires under `respectTransparency.types false`:
+    the def's `_apply` rfl lemma usually makes the marker removable.

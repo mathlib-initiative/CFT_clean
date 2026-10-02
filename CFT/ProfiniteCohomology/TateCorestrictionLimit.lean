@@ -240,7 +240,6 @@ section CorNormKerInclusion
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The degree-`(-1)` corestriction on norm kernels is the underlying inclusion**
 `{}_{N_H}(A↓H) ↪ {}_{N_G}A`.  On underlying vectors `corNormKerMap A H`
 (`= N_{G/H} ∘ (Tate–Shapiro concentration)`) is the identity: the concentrated
@@ -255,12 +254,10 @@ theorem corNormKerMap_coe (A : Rep k G) (H : Subgroup G) [Finite ↥H]
     (x : normKer (Rep.res H.subtype A)) :
     (corNormKerMap A H x : A.V) = (x : A.V) := by
   classical
-  change (coindResTrace A H).hom (shapiroCoeff (Rep.res H.subtype A) (x : A.V)) = (x : A.V)
-  unfold coindResTrace
-  rw [homEquiv_symm_apply, Rep.hom_ofHom, LinearMap.toIntertwiningMap, LinearMap.sum_apply]
+  rw [corNormKerMap, LinearMap.comp_apply, coeffMapNormKer_coe, shapiroNegOneNormKer_coe,
+    coindResTrace_hom_apply]
   rw [Finset.sum_eq_single (Quotient.mk (QuotientGroup.rightRel H) (1 : G))]
   · -- identity coset: representative lies in `H`, term is `ρ(c̄)⁻¹ ρ(c̄) x = x`.
-    simp only [LinearMap.comp_apply, LinearMap.coe_proj, Function.eval, Submodule.coe_subtype]
     rw [shapiroCoeff_coe_apply]
     have hmem : (Quotient.mk (QuotientGroup.rightRel H) (1 : G)).out ∈ H := by
       have heq : Quotient.mk (QuotientGroup.rightRel H)
@@ -273,7 +270,6 @@ theorem corNormKerMap_coe (A : Rep k G) (H : Subgroup G) [Finite ↥H]
       inv_mul_cancel, map_one, Module.End.one_apply]
   · -- every other coset: representative avoids `H`, so the concentrated value is `0`.
     intro q _ hq
-    simp only [LinearMap.comp_apply, LinearMap.coe_proj, Function.eval, Submodule.coe_subtype]
     rw [shapiroCoeff_coe_apply, dite_eq_right]
     · simp
     · intro hmem

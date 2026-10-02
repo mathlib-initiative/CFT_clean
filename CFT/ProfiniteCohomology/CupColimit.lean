@@ -733,7 +733,6 @@ theorem finiteLayerCup_apply (U : Subgroup G) [U.Normal] (p q : ℕ)
 
 variable {A B}
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Compatibility of the finite-layer cups with inflation** (the naturality
 underlying the diagonal cup system of clause (d)): for `V ≤ U` open normal, the
 layer cup at the finer layer `V`, evaluated on inflated classes, equals the
@@ -750,8 +749,8 @@ theorem finiteLayerCup_inflation {V U : Subgroup G} [V.Normal] [U.Normal] (h : V
       = (inflationMap (A := (A ⊗ B : Rep k G)) h (p + q)).hom
           (finiteLayerCup A B U p q x y) := by
   set φ := QuotientGroup.map (N := V) U (MonoidHom.id G) (by simpa using h) with hφ
-  -- Unfold the layer cups and the inflation maps.
-  simp only [finiteLayerCup, LinearMap.compr₂_apply, inflationMap, groupCohomology.functor_map]
+  -- Peel the layer cups (`finiteLayerCup_apply`) and the tagged `inflationMap` wrapper.
+  simp only [finiteLayerCup_apply, inflationMap]
   -- Rewrite the outer `cupH` on inflated classes via change-of-group naturality.
   rw [CFT.Cup.cupH_map φ (Rep.quotientToInvariants A U) (Rep.quotientToInvariants B U)
       (Rep.quotientToInvariants A V) (Rep.quotientToInvariants B V)
@@ -778,9 +777,9 @@ theorem finiteLayerCup_inflation {V U : Subgroup G} [V.Normal] [U.Normal] (h : V
         (MonoidHom.id (G ⧸ U)) φ (tensorCoeff A B U)
         (fixedIncl (A := (A ⊗ B : Rep k G)) h)]
     refine groupCohomology.map_congr (by ext g; rfl) ?_ (p + q)
-    rw [tensorCoeff_comp_fixedIncl]
-    simp only [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap,
-      CFT.Cup.cupCoeff_hom_toLinearMap, fixedIncl_hom_toLinearMap, tensorFixedIncl_hom_toLinearMap]
+    rw [tensorCoeff_comp_fixedIncl, Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap,
+      Rep.resMap_hom_toLinearMap, CFT.Cup.cupCoeff_hom_toLinearMap, fixedIncl_hom_toLinearMap,
+      fixedIncl_hom_toLinearMap, tensorFixedIncl_hom_toLinearMap]
   -- Apply the morphism identity to `C`.
   have h2 := congrArg (fun m : _ ⟶ _ => (ModuleCat.Hom.hom m) C) key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h2

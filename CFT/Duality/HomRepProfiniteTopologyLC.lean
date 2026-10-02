@@ -115,6 +115,7 @@ private noncomputable def eLC :
     Additive ↥(homRepProfiniteGrp A C hlc i hi) ≃+ ↥(tateProfinite (homRep A C) i) :=
   tateProfiniteAddEquivLC (homRep A C) hlc i hi
 
+set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 include hSrc in
 /-- **The source incarnation `eM` agrees with the level-compact transport equiv**
@@ -142,6 +143,7 @@ theorem eSrc_eq_eLC (x : Additive ↥(homRepProfiniteGrp A C hlc i hi)) :
     intro v
     simp only [eqE, tateProfiniteπ, LinearEquiv.coe_toAddEquiv, LinearEquiv.coe_addEquiv_apply,
       Iso.toLinearEquiv_apply, eqToIso.hom, ConcreteCategory.comp_apply]
+    rfl
   rw [hπ, hπ]
   -- LHS via `hSrc`; RHS via the level-compact projection law `tateProfiniteπ_eq_limitπ_LC`;
   -- the two shared limit diagrams coincide (`homRepDiagram_eq_tateProfiniteDiagramLC`), which
@@ -153,6 +155,7 @@ theorem eSrc_eq_eLC (x : Additive ↥(homRepProfiniteGrp A C hlc i hi)) :
   rw [hL, tateProfiniteπ_eq_limitπ_LC (homRep A C) hlc i hi U, AddEquiv.symm_apply_apply]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 include hSrc in
 /-- **Source incarnation is continuous onto the level-compact topology**
@@ -173,6 +176,7 @@ theorem eSrc_continuous_toLC :
   change (tateProfiniteAddEquivLC (homRep A C) hlc i hi) w = eM w
   exact (eSrc_eq_eLC A C hlc i hi eM hSrc w).symm
 
+set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 include hSrc in
 /-- **Inverse of the source incarnation is continuous out of the level-compact

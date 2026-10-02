@@ -63,9 +63,17 @@ notes: |
   - `eSrc_eq_eLC` reproved: `hπ` by `simp only [eqE, tateProfiniteπ, …, Iso.toLinearEquiv_apply,
     eqToIso.hom, ConcreteCategory.comp_apply]` (was a default-transparency `rfl`), RHS through
     `tateProfiniteπ_eq_limitπ_LC` + `AddEquiv.symm_apply_apply` instead of `π_apply` at a retyped argument.
-  - Remaining seams are Mathlib-only (hidden upstream, no annotation needed): `hSrc`'s own statement
+  - Remaining seams are Mathlib-only, `upstream` (their `needs` contain constants outside
+    dashboard/convention.json: `ShortComplex.leftHomologyData`, `Iso.toLinearEquiv`, `ConcreteCategory.hom`,
+    `DFunLike/EquivLike.coe`, `Inhabited.default`, and `ShortComplex.moduleCatHomologyIso`,
+    `Equiv.homeomorph`, `SetLike.coe` for the continuity pair). Declared with
+    `set_option backward.isDefEq.respectTransparency false in` and annotated `cause: upstream`:
+    `CFT.Duality.HomRepProfiniteTopologyLC::backward.isDefEq.respectTransparency=false::eSrc_eq_eLC`,
+    `…::eSrc_continuous_toLC`, `…::eSrc_symm_continuous_ofLC`. Mechanism: `hSrc`'s own statement
     applies `limit.π (homRepProfiniteGrpDiagram …) U` to an element of `homRepProfiniteGrp`, whose
-    carrier match unfolds Mathlib's homology/limit API; the continuity proofs also unfold `Equiv.homeomorph`.
+    carrier match at `.implicit` unfolds Mathlib's homology iso. Under the option the `hπ` `simp only`
+    no longer closes its goal by itself (left with syntactically equal sides up to instances), so a
+    trailing `rfl` was added.
   Lessons:
   - Next time a "two towers are defeq" module fails seamcheck with an ours definition that already has an
     `api-lemma` verdict, check whether its twin on the other tower is tagged: a pointwise API lemma cannot
@@ -77,3 +85,6 @@ notes: |
   - Next time, test a candidate tag in a probe copy under `.lake/` with
     `attribute [local implicit_reducible] X` and the failing `rw` (it reports "target expression is not
     type-correct under the implicit transparency level" without the tag) before touching the defining module.
+  - Next time, before calling a Mathlib-only seam "nothing to do", diff its seamcheck `needs` against
+    `dashboard/convention.json` `constants`: anything outside it is `upstream` and must be declared and
+    annotated (PORT_STANDARD.md §3 rule 4) even though the gate does not ask (cost a review round here).

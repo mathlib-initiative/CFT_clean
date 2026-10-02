@@ -58,12 +58,6 @@ open CategoryTheory Rep CFT.Foundations
 
 namespace CFT.ProfiniteCohomology
 
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1/P7): route every `Fintype`
--- through the single canonical `Fintype.ofFinite` app; the previous
--- statement-level `haveI/letI : Fintype _ := Fintype.ofFinite _` created
--- fvar-vs-app diamonds against the migrated closure and were removed.
-attribute [local instance] Fintype.ofFinite
-
 universe u
 
 section TateCorLayerBridgeCollapse
@@ -189,12 +183,12 @@ end CorLayerBridgeCoeffIso
 section RelabelIdentity
 
 /-- Transport of the Tate complex of a restriction along an equality of finite subgroups
-(the `Finite` instances are subsingletons); shared by the object casts below (the same helper
+(the `Fintype` instances are subsingletons); shared by the object casts below (the same helper
 as in `TateDeflationRestrictionCompat.lean`, private there). -/
 private lemma tateComplex_res_congr_subgroup {k Q : Type u} [CommRing k] [Group Q]
-    (X : Rep k Q) {S T : Subgroup Q} [Finite ↥S] [Finite ↥T] (h : S = T) :
+    (X : Rep k Q) {S T : Subgroup Q} [Fintype ↥S] [Fintype ↥T] (h : S = T) :
     tateComplex (Rep.res S.subtype X) = tateComplex (Rep.res T.subtype X) := by
-  subst h; congr 1
+  subst h; congr 1; exact Subsingleton.elim _ _
 
 variable {k G : Type u} [CommRing k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]

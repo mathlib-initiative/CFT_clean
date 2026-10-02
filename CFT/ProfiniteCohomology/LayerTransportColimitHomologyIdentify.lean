@@ -111,6 +111,10 @@ noncomputable def hContHomColimIso (n : ℕ) :
     (J := (OpenNormalSubgroup G)ᵒᵖ) (ComplexShape.up ℕ) n
   preservesColimitIso (homologyFunctorN (k := k) n) (hSideContCochainSystem A H)
 
+-- Transparent wrappers (`preservesColimitIso` of the homology functor, under the
+-- `preservesColimitsOfShape` instance): consumers see through them at `.implicit`.
+attribute [implicit_reducible] uContHomColimIso hContHomColimIso
+
 -- blueprint.tex triviality:sylow (2), prop:colim-finite, profinite-cohom:colim
 omit [TotallyDisconnectedSpace G] in
 /-- **U-side absorption of the colimit/`Hⁿ` comparison (proof deferred).**  The
@@ -126,49 +130,20 @@ theorem isoOfNatIso_uSysHomologyIso_comp_preservesColimitIso_inv (n : ℕ) :
     (HasColimit.isoOfNatIso (uSysHomologyIso A H n)).hom
         ≫ (uContHomColimIso A H n).inv
       = (uSideOrdinaryColimHomologyIso A H n).hom := by
-  refine colimit.hom_ext (fun U => ?_)
-  -- Key: how `colimit.ι` of the layer system passes through the ad-hoc
-  -- `uSideLayerColimHomologyIso` (a `coconePointUniqueUpToIso` for a
-  -- `uSideCochainBridgeNatIso`-precomposed homology colimit cocone).
-  have hlayer : colimit.ι (uSideLayerSystem A H n) U ≫ (uSideLayerColimHomologyIso A H n).hom
-      = (uSideCochainBridgeNatIso A H n).inv.app U
-        ≫ (homologyFunctorN (k := k) n).map (colimit.ι (uSideCochainSystem A H n) U) := by
-    simp only [uSideLayerColimHomologyIso]
-    exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ U
-  -- Left-hand side, evaluated at `colimit.ι U`: absorb the `preservesColimitIso`
-  -- comparison, then cancel the two `finiteGroupCohomologyIso` bridge factors
-  -- (as in the term-level `uSysHomologyIso`).
-  have hL : colimit.ι (uSideOrdinarySystem A H n) U
-        ≫ ((HasColimit.isoOfNatIso (uSysHomologyIso A H n)).hom ≫ (uContHomColimIso A H n).inv)
-      = (homologyFunctorN (k := k) n).map
-          ((uSideCochainContSystemIso A H n).hom.app U
-            ≫ colimit.ι (uSideContCochainSystem A H) U) := by
-    rw [← Category.assoc, HasColimit.ι_isoOfNatIso_hom, uContHomColimIso, Category.assoc,
-      ι_preservesColimitIso_inv]
-    simp only [uSysHomologyIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
-      Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, uSideBridgeNatIso,
-      uSideCochainBridgeNatIso, NatIso.ofComponents_inv_app, Category.assoc]
-    rw [← Category.assoc]
-    erw [Iso.inv_hom_id, Category.id_comp, ← Functor.map_comp]
-  -- Right-hand side, evaluated at `colimit.ι U`: push through the ordinary→layer
-  -- `isoOfNatIso`, then `hlayer`, cancel the same two bridge factors, and
-  -- identify the residual colimit-comparison factor via `isoOfNatIso_ι_hom`.
-  have hR : colimit.ι (uSideOrdinarySystem A H n) U ≫ (uSideOrdinaryColimHomologyIso A H n).hom
-      = (homologyFunctorN (k := k) n).map
-          ((uSideCochainContSystemIso A H n).hom.app U
-            ≫ colimit.ι (uSideContCochainSystem A H) U) := by
-    rw [uSideOrdinaryColimHomologyIso]
-    simp only [Iso.trans_hom, Functor.mapIso_hom]
-    rw [← Category.assoc (colimit.ι (uSideOrdinarySystem A H n) U),
-      HasColimit.ι_isoOfNatIso_hom, Category.assoc, reassoc_of% hlayer]
-    simp only [Iso.symm_hom, uSideBridgeNatIso, uSideCochainBridgeNatIso,
-      NatIso.ofComponents_inv_app]
-    rw [← Category.assoc]
-    erw [Iso.inv_hom_id, Category.id_comp, ← Functor.map_comp, HasColimit.ι_isoOfNatIso_hom]
-  rw [hL, hR]
+  -- Layerwise: both sides start with the two bridge factors `(uSideBridgeNatIso).inv` and
+  -- `(uSideCochainBridgeNatIso).inv`; the `preservesColimitIso` comparison on the left and the
+  -- layer component of `uSideLayerColimHomologyIso` on the right leave the same `Hⁿ`-image of
+  -- `uSideCochainContSystemIso ≫ ι`.
+  refine colimit.hom_ext fun U => ?_
+  rw [HasColimit.ι_isoOfNatIso_hom_assoc, uContHomColimIso, ι_preservesColimitIso_inv,
+    uSideOrdinaryColimHomologyIso]
+  simp only [uSysHomologyIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
+    Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, Functor.mapIso_hom, Category.assoc,
+    HasColimit.ι_isoOfNatIso_hom_assoc]
+  rw [reassoc_of% (ι_uSideLayerColimHomologyIso_hom A H n U), ← Functor.map_comp,
+    ← Functor.map_comp, HasColimit.ι_isoOfNatIso_hom]
 
 -- blueprint.tex triviality:sylow (2), prop:colim-finite, profinite-cohom:colim
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **H-side absorption of the colimit/`Hⁿ` comparison (proof deferred).**  The
 inverse of the colimit of the term-level identification `hSysHomologyIso`
 factors as the canonical colimit/`Hⁿ` comparison iso
@@ -185,127 +160,26 @@ theorem isoOfNatIso_hSysHomologyIso_inv_eq (hHc : IsClosed (H : Set G))
       = (hContHomColimIso A H n).inv
         ≫ (hSideOrdinaryColimHomologyIso A H hHc hA n).inv := by
   have : CompactSpace ↥H := isCompact_iff_compactSpace.mp hHc.isCompact
-  -- Codomain analogue of child `-2-1`: the substantive content is the `.hom`
-  -- identity that the colimit of the term-level `hSysHomologyIso`, absorbed into
-  -- the canonical `preservesColimitIso` comparison, reassembles the ad-hoc
-  -- full comparison iso `hSideOrdinaryColimHomologyIso`.  We prove that by
-  -- `colimit.hom_ext` and then derive the stated `.inv` identity by iso algebra.
-  -- Per-`j` characterisation of `hSideLayerColimHomologyIso.hom` (unfolding the
-  -- `coconePointUniqueUpToIso` construction).
-  have hLayer : ∀ j : (OpenNormalSubgroup G)ᵒᵖ,
-      colimit.ι (hSideLayerSystem A H hHc n) j
-          ≫ (hSideLayerColimHomologyIso A H hHc hA n).hom
-        = (finiteLayerBridgeNatIso (Rep.res H.subtype A) n).hom.app
-              ((restrictionIndexFunctor H).obj j)
-            ≫ (homologyFunctorN (k := k) n).map
-                ((finiteLayerCochainCocone (Rep.res H.subtype A)).ι.app
-                  ((restrictionIndexFunctor H).obj j)) := by
-    intro j
-    simp only [hSideLayerColimHomologyIso]
-    erw [IsColimit.comp_coconePointUniqueUpToIso_hom]
-    rfl
-  -- Per-`j` characterisation of `hSideContCochainColimApexIso.hom`.
-  have hApex : ∀ j : (OpenNormalSubgroup G)ᵒᵖ,
-      colimit.ι (hSideContCochainSystem A H) j
-          ≫ (hSideContCochainColimApexIso A H hHc hA).hom
-        = (contFiniteLayerCochainSystemIso (Rep.res H.subtype A)).hom.app
-              ((restrictionIndexFunctor H).obj j)
-            ≫ (finiteLayerCochainCocone (Rep.res H.subtype A)).ι.app
-                ((restrictionIndexFunctor H).obj j) := by
-    intro j
-    simp only [hSideContCochainColimApexIso]
-    erw [IsColimit.comp_coconePointUniqueUpToIso_hom]
-    rfl
-  -- The substantive `.hom` identity.
+  -- The substantive content is the `.hom` identity: the colimit of the term-level
+  -- `hSysHomologyIso`, absorbed into the canonical `preservesColimitIso` comparison,
+  -- reassembles the ad-hoc full comparison iso `hSideOrdinaryColimHomologyIso`.  Checked
+  -- layerwise (`colimit.hom_ext`) through the layer-component API lemmas of the two
+  -- `coconePointUniqueUpToIso` isos; the `.inv` identity then follows by iso algebra.
   have hhom :
       (HasColimit.isoOfNatIso (hSysHomologyIso A H hHc n)).hom
           ≫ (hContHomColimIso A H n).inv
         = (hSideOrdinaryColimHomologyIso A H hHc hA n).hom := by
-    apply colimit.hom_ext
-    intro j
-    -- Explicit form of the term-level `.hom` component (analogue of `uSys_hom_app`).
-    have hSysApp : (hSysHomologyIso A H hHc n).hom.app j
-        = (hSideBridgeNatIso A H hHc n).inv.app j
-          ≫ (finiteLayerBridgeNatIso (Rep.res H.subtype A) n).hom.app
-              ((restrictionIndexFunctor H).obj j)
-            ≫ (homologyFunctorN (k := k) n).map
-                ((contFiniteLayerCochainSystemIso (Rep.res H.subtype A)).inv.app
-                  ((restrictionIndexFunctor H).obj j)) := by
-      simp only [hSysHomologyIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
-        Functor.isoWhiskerLeft_hom, Functor.isoWhiskerLeft_inv, Functor.whiskerLeft_app,
-        Functor.isoWhiskerRight_inv, Functor.whiskerRight_app]
-    -- Replace `Hⁿ.map (ι hSideContCochainSystem j)` on the left via `hApex`.
-    have key := (Iso.eq_comp_inv (hSideContCochainColimApexIso A H hHc hA)).mpr
-      (hApex j)
-    have hι : (homologyFunctorN (k := k) n).map (colimit.ι (hSideContCochainSystem A H) j)
-        = (homologyFunctorN (k := k) n).map
-            (((contFiniteLayerCochainSystemIso (Rep.res H.subtype A)).hom.app
-                ((restrictionIndexFunctor H).obj j)
-              ≫ (finiteLayerCochainCocone (Rep.res H.subtype A)).ι.app
-                  ((restrictionIndexFunctor H).obj j))
-                ≫ (hSideContCochainColimApexIso A H hHc hA).inv) :=
-      congrArg (homologyFunctorN (k := k) n).map key
-    -- Left side: absorb `isoOfNatIso` then `preservesColimitIso.inv`.
-    rw [HasColimit.ι_isoOfNatIso_hom_assoc, hSysApp]
-    simp only [hContHomColimIso]
-    rw [ι_preservesColimitIso_inv]
-    erw [hι]
-    -- Right side: unfold the ad-hoc comparison iso and its three factors.
-    rw [hSideOrdinaryColimHomologyIso]
-    simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Functor.mapIso_inv,
-      Category.assoc]
-    rw [colimit.ι_map_assoc]
-    have hLayer' :
-        colimit.ι (hSideLayerSystem A H hHc n) j
-            ≫ (hSideLayerColimHomologyIso A H hHc hA n).hom
-              ≫ (homologyFunctorN (k := k) n).map
-                  (hSideContCochainColimApexIso A H hHc hA).inv
-          = (finiteLayerBridgeNatIso (Rep.res H.subtype A) n).hom.app
-                ((restrictionIndexFunctor H).obj j)
-              ≫ (homologyFunctorN (k := k) n).map
-                  ((finiteLayerCochainCocone (Rep.res H.subtype A)).ι.app
-                    ((restrictionIndexFunctor H).obj j))
-                ≫ (homologyFunctorN (k := k) n).map
-                    (hSideContCochainColimApexIso A H hHc hA).inv := by
-      rw [← Category.assoc, hLayer j]
-      exact Category.assoc _ _ _
-    erw [hLayer']
-    -- Both sides now share the tail; re-elaborate the (definitionally equal but
-    -- `instances`-transparency-opaque) goal into its type-correct normal form,
-    -- then cancel the `contFiniteLayerCochainSystemIso` inverse/hom pair on the left.
-    change ((hSideBridgeNatIso A H hHc n).inv.app j
-          ≫ (finiteLayerBridgeNatIso (Rep.res H.subtype A) n).hom.app
-              ((restrictionIndexFunctor H).obj j)
-            ≫ (homologyFunctorN (k := k) n).map
-                ((contFiniteLayerCochainSystemIso (Rep.res H.subtype A)).inv.app
-                  ((restrictionIndexFunctor H).obj j)))
-        ≫ (homologyFunctorN (k := k) n).map
-            ((contFiniteLayerCochainSystemIso (Rep.res H.subtype A)).hom.app
-                ((restrictionIndexFunctor H).obj j)
-              ≫ (finiteLayerCochainCocone (Rep.res H.subtype A)).ι.app
-                  ((restrictionIndexFunctor H).obj j)
-                ≫ (hSideContCochainColimApexIso A H hHc hA).inv)
-      = (hSideBridgeNatIso A H hHc n).inv.app j
-          ≫ (finiteLayerBridgeNatIso (Rep.res H.subtype A) n).hom.app
-              ((restrictionIndexFunctor H).obj j)
-            ≫ (homologyFunctorN (k := k) n).map
-                ((finiteLayerCochainCocone (Rep.res H.subtype A)).ι.app
-                  ((restrictionIndexFunctor H).obj j))
-              ≫ (homologyFunctorN (k := k) n).map
-                  (hSideContCochainColimApexIso A H hHc hA).inv
-    rw [Category.assoc, Category.assoc]
-    erw [← Functor.map_comp]
-    rw [show (contFiniteLayerCochainSystemIso (Rep.res H.subtype A)).inv.app
-              ((restrictionIndexFunctor H).obj j)
-            ≫ ((contFiniteLayerCochainSystemIso (Rep.res H.subtype A)).hom.app
-                ((restrictionIndexFunctor H).obj j)
-              ≫ (finiteLayerCochainCocone (Rep.res H.subtype A)).ι.app
-                  ((restrictionIndexFunctor H).obj j)
-                ≫ (hSideContCochainColimApexIso A H hHc hA).inv)
-          = (finiteLayerCochainCocone (Rep.res H.subtype A)).ι.app
-                ((restrictionIndexFunctor H).obj j)
-              ≫ (hSideContCochainColimApexIso A H hHc hA).inv
-        from by rw [Iso.inv_hom_id_app_assoc], Functor.map_comp]
+    refine colimit.hom_ext fun j => ?_
+    have key := congrArg (homologyFunctorN (k := k) n).map
+      ((Iso.eq_comp_inv _).mpr (ι_hSideContCochainColimApexIso_hom A H hHc hA j))
+    rw [HasColimit.ι_isoOfNatIso_hom_assoc, hContHomColimIso, ι_preservesColimitIso_inv, key,
+      hSideOrdinaryColimHomologyIso]
+    simp only [hSysHomologyIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
+      Functor.isoWhiskerLeft_hom, Functor.isoWhiskerLeft_inv, Functor.whiskerLeft_app,
+      Functor.isoWhiskerRight_inv, Functor.whiskerRight_app, Functor.mapIso_hom,
+      Functor.mapIso_inv, Category.assoc, colimit.ι_map_assoc]
+    rw [reassoc_of% (ι_hSideLayerColimHomologyIso_hom A H hHc hA n j)]
+    simp only [← Functor.map_comp, Iso.inv_hom_id_app_assoc]
   -- Derive the `.inv` identity from `hhom` by iso algebra.
   have hiso : HasColimit.isoOfNatIso (hSysHomologyIso A H hHc n)
         ≪≫ (hContHomColimIso A H n).symm

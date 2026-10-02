@@ -1,14 +1,19 @@
 {
  "definition": "CFT.Duality.finiteLayerHomologyEquiv",
- "verdict": "api-lemma",
+ "verdict": "tagged",
  "tried": [
   {
    "fix": "rfl API lemma `finiteLayerHomologyEquiv_apply : finiteLayerHomologyEquiv A C U i x = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U i)).hom.hom x` (CFT/Duality/FiniteLayerCompact.lean); replaces the `have hUcoe/hVcoe … := fun _ => rfl` ladder of `finiteLayerHomologyEquiv_homologyMap_deflNegSc`",
    "outcome": "seam removed (CFT part)",
    "evidence": "seamcheck .lake/seams2.json: needs_ours [] for finiteLayerHomologyEquiv_homologyMap_deflNegSc"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/Duality/FiniteLayerCompact.lean (iso relabel `(ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U i)).toLinearEquiv.toAddEquiv`, the exact twin of the tagged `CFT.ClassFormations.wholeLayerHomologyEquiv`)",
+   "outcome": "works: the pointwise API lemma could not help where the two towers `homRepProfiniteGrpDiagram` / `tateProfiniteDiagramLC` are compared as types (the layer topologies are `induced finiteLayerHomologyEquiv` vs `induced wholeLayerHomologyEquiv`); with both equivs tagged the carriers agree at `.implicit`. `CFT.Duality.eSrc_eq_eLC` no longer needs it",
+   "evidence": "probe copy of CFT/Duality/HomRepProfiniteTopologyLC.lean with `attribute [local implicit_reducible] CFT.Duality.finiteLayerHomologyEquiv`: `rw [AddEquiv.symm_apply_apply]` fails without it ('target expression is not type-correct under the implicit transparency level') and passes with it; seamcheck before the tag listed needs_ours [CFT.Duality.finiteLayerHomologyEquiv, eLC] for eSrc_eq_eLC; full lake build green after the tag"
   }
  ],
- "reason": "`Iso.toLinearEquiv.toAddEquiv` of a Mathlib iso; tagging would still leave Mathlib's `Iso.toLinearEquiv` to unfold, the pointwise lemma does not.",
- "task": "port-duality-l09-1",
- "date": "2026-10-01"
+ "reason": "Transparent wrapper: an iso relabel of Mathlib's `ShortComplex.moduleCatHomologyIso`, same shape as the tagged `wholeLayerHomologyEquiv`; the rfl API lemma `finiteLayerHomologyEquiv_apply` stays for pointwise consumers.",
+ "task": "port-duality-l26-1",
+ "date": "2026-10-02"
 }

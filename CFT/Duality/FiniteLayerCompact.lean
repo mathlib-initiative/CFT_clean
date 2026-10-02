@@ -326,6 +326,10 @@ concrete quotient `Zⁱ/Bⁱ = finiteLayerQuot`. We package that identification 
 an additive equivalence, along which `dual-3-2-2-1-2-2` transports the
 compact-Hausdorff topological-group instances onto the abstract layer. -/
 -- blueprint.tex dual:topological-pairing (a) (abstract layer ≃+ Zⁱ/Bⁱ)
+-- Transparent wrapper (iso relabel of Mathlib's `ShortComplex.moduleCatHomologyIso`, the twin of
+-- the tagged `wholeLayerHomologyEquiv`): `implicit_reducible` (PORT_STANDARD.md §3 rule 3;
+-- verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def finiteLayerHomologyEquiv :
     (tateCohomologyFunctor i).obj (coeffM A C U) ≃+ finiteLayerQuot A C U i :=
   (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U i)).toLinearEquiv.toAddEquiv

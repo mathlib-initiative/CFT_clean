@@ -72,6 +72,7 @@ right-unitor iso `coinvTensorTrivialIso`.  On generators it is
 `⟦IndV.mk h a⟧ ↦ ⟦a⟧` (`coinvariantsTensorIndHom_mk_tmul_indVMk` at the unit),
 i.e. the genuine Shapiro trace, NOT a `Rep`-level collapse. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (Shapiro base-degree coset-sum)
+@[implicit_reducible]
 noncomputable def indTraceCoinv :
     (coinvariantsFunctor k G).obj (Rep.ind.{_, _, _, u} S.subtype C) ⟶
       (coinvariantsFunctor k S).obj C :=

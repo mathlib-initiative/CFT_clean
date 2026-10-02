@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNFlexibleFamily.flexTateZeroLimit",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_flexTateZeroLimit` (Iff.rfl) to UNDegreeZeroFlexibilityLimit.lean; `flexTateZeroTargetComp_coherent` is `(F.mem_flexTateZeroLimit.mp z.2) _` instead of applying `z.2` directly",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.UNResidualFibreSystem CFT.ClassFormations.UNDegreeZeroFlexibilityCompareAlg -> no failing theorem names the definition (remaining hidden failures need only Function.Surjective / Set.Nonempty)"
+  }
+ ],
+ "reason": "An instance of `AddInvLim`; the membership lemma `mem_flexTateZeroLimit` is the API — the idiom of the `FlexibleFamily.flexTateZeroLimit` verdict.",
+ "task": "port-classformations-l16-2",
+ "date": "2026-10-07"
+}

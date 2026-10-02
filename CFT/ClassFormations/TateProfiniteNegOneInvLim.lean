@@ -61,6 +61,9 @@ theorem mem_tateNegOneLimitSub {x} :
     x ∈ tateNegOneLimitSub A ↔ x ∈ tateNegOneLimit A := Iff.rfl
 
 /-- Evaluation-at-`U` `k`-linear map on `↥(tateNegOneLimitSub A)`. -/
+-- `@[implicit_reducible]`: a transparent wrapper — the composite `LinearMap.proj U ∘ₗ subtype` of
+-- named maps.
+@[implicit_reducible]
 noncomputable def tateNegOneLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) :
     ↥(tateNegOneLimitSub A) →ₗ[k] layerTateNegOne A (OrderDual.ofDual U) :=
   (LinearMap.proj U).comp (tateNegOneLimitSub A).subtype
@@ -76,7 +79,12 @@ theorem tateNegOneLimitSubEval_apply (U : (OpenNormalSubgroup G)ᵒᵈ)
 `tateProfiniteDiagram A (-1)` with cone point
 `ModuleCat.of k ↥(tateNegOneLimitSub A)`: the leg at `V` is evaluation at `V`
 followed by the inverse of the per-layer Tate identification
-`profiniteLayerTateNegOneIso`. -/
+`profiniteLayerTateNegOneIso`.
+
+`@[implicit_reducible]`: a transparent wrapper — a `Cone` literal whose point is
+`ModuleCat.of k ↥(tateNegOneLimitSub A)` and whose legs are named maps (the naturality field is
+a proof), so `(tateNegOneLimitCone A).pt` and `.π.app V` reduce at `.implicit` transparency. -/
+@[implicit_reducible]
 noncomputable def tateNegOneLimitCone :
     Cone (tateProfiniteDiagram A (-1) (by norm_num : (-1 : ℤ) ≤ 0)) where
   pt := ModuleCat.of k ↥(tateNegOneLimitSub A)

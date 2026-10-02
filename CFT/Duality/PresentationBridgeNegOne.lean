@@ -5,6 +5,7 @@ Authors: CFT contributors
 -/
 import CFT.Duality.FiniteLayerCompact
 import CFT.ProfiniteCohomology.ModifiedHomologyZero
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Duality — single-complex presentation bridge at degree `i = -1`
@@ -30,7 +31,7 @@ concrete `Z⁻¹/B⁻¹` quotient.
 This contains **no** deflation content (no `deflNegTermMap`, no `(V,U)`
 transition); it is purely the single-complex presentation identification.  The
 proof runs the `moduleCatHomologyIso` naturality helper
-`moduleCatHomologyIso_hom_homologyMap_mkQ'` on cocycle representatives, using
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_π` on cocycle representatives, using
 that `tateComplexScNegOneIso M` has middle component `chainsIso₀ M` and that the
 degree `-2 → -1 → 0` `homologyIsoSc'` is the identity.
 
@@ -56,19 +57,11 @@ variable (A C : Rep ℤ G) [Module.Finite ℤ A]
 
 open ShortComplex
 
--- BUMP: A.1 — the `ModuleCat.comp_apply`/`moduleCatCyclesIso_inv_iCycles_apply` rewrites cross the
--- `↑S.moduleCatLeftHomologyData.K ≡ ↥(LinearMap.ker S.g.hom)` seam, which is `default`-only now
--- that `backward.isDefEq.respectTransparency` defaults to `true`.
-set_option backward.isDefEq.respectTransparency false in
-/-- **The concrete `Zⁱ/Bⁱ` description of `ShortComplex.homologyMap`** for a
-morphism `γ` of module short complexes.  Local copy of the helper
-`moduleCatHomologyIso_hom_homologyMap_mkQ'`
-(`CFT/ClassFormations/RestrictedDeflationNeg.lean`), re-derived here because that
-file is not imported by this module.  It states that transporting a cocycle
-class `mk z` back through `moduleCatHomologyIso.inv`, applying `homologyMap γ`,
-and re-identifying via `moduleCatHomologyIso.hom` yields the class of `γ.τ₂` on
-cocycles. -/
--- blueprint.tex profinite-cohom:homology-rk (concrete Zⁱ/Bⁱ description of homologyMap)
+/-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own proof; kept so that the module's declarations are unchanged. Call sites whose
+goal spells the class through `moduleCatLeftHomologyData.π` use the companion
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_π` directly. -/
 private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
     {S S' : ShortComplex (ModuleCat ℤ)} [S.HasHomology] [S'.HasHomology]
     (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
@@ -77,32 +70,8 @@ private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
         ((ShortComplex.homologyMap γ).hom
           (S.moduleCatHomologyIso.inv.hom (S.moduleCatLeftHomologyData.π.hom z)))
       = S'.moduleCatLeftHomologyData.π.hom
-          (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : S.moduleCatHomologyIso.inv.hom (S.moduleCatLeftHomologyData.π.hom z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← ModuleCat.comp_apply, ← ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_π]
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (S'.moduleCatLeftHomologyData.π.hom
-            (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← ModuleCat.comp_apply, ← ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_π]
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
+          (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
 
 -- blueprint.tex profinite-cohom:homology-rk (single-complex presentation bridge, general M)
 -- BUMP: A.1 — `sc (-1)` vs `sc' (-2) (-1) 0` middle-term seam and the `ModuleCat.comp_apply`
@@ -118,12 +87,12 @@ The key device is the bridge morphism `γ = tateComplexScNegOneIso.inv ≫
 isoSc'.inv : normShortComplex M ⟶ (tateComplex M).sc (-1)`.  Composing the two
 `homologyMap` factors of `modifiedHomologyZeroIsoTateNegOne` into `homologyMap γ`
 by functoriality absorbs the `sc (-1)` vs `sc' (-2) (-1) 0` index mismatch, after
-which `moduleCatHomologyIso_hom_homologyMap_mkQ'` reads the result off on
+which `ShortComplex.moduleCatHomologyIso_hom_homologyMap_π` reads the result off on
 cocycle representatives (`γ.τ₂` is the identity on the shared middle term, so it
 carries `c` to `z`). -/
 -- Length (≈45 lines): necessary as a sequence of four named facts (`hchain`, `hτ`, `hz`, `key`)
--- feeding the reusable helper `moduleCatHomologyIso_hom_homologyMap_mkQ'`, which is already the
--- extracted general lemma. The only construction-shaped step is `key`, the unfolding of
+-- feeding the reusable helper `ShortComplex.moduleCatHomologyIso_hom_homologyMap_π`, which is
+-- already the extracted general lemma. The only construction-shaped step is `key`, the unfolding of
 -- `modifiedHomologyZeroIsoTateNegOne` into one `homologyMap γ` — that definition is now
 -- `@[implicit_reducible]` (an iso composite), so no further extraction is warranted. The strategy
 -- (functoriality of `homologyMap` absorbing the `sc`/`sc'` index mismatch) is direct, not circular.
@@ -178,7 +147,7 @@ private theorem presentationBridgeAux
     -- carried by `isoSc'`.
     rfl
   rw [key,
-    moduleCatHomologyIso_hom_homologyMap_mkQ' γ
+    ShortComplex.moduleCatHomologyIso_hom_homologyMap_π γ
       (⟨c.val, hc⟩ : LinearMap.ker (normShortComplex M).g.hom) hz]
   -- Both sides are `π` of the same cocycle (`γ.τ₂ c = z`).
   congr 1

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSurjColumnX₁Transition",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unSurjColumnX₁Transition` (UNSurjectivityColumnTransitionSquare.lean)",
+   "outcome": "works: `unSurjColumnδ_naturality_middle` passes",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "transparent wrapper: the composite `Θ(pkgIso_V.hom) ≫ restrictedDeflationTransition … ≫ Θ(pkgIso_U.inv)`",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

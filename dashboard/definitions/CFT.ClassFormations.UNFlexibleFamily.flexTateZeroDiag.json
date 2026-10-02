@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNFlexibleFamily.flexTateZeroDiag",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`flexTateZeroDiag_ker` restates `hval` as `(F.flexTateZeroDiag x).val U = (0 : _).val U` (by `rw [h]`) and rewrites with the existing rfl lemma `flexTateZeroDiag_val_apply`, plain `rw` instead of `simp only … at` on `congrFun (congrArg Subtype.val h)`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.UNResidualFibreSystem CFT.ClassFormations.UNDegreeZeroFlexibilityCompareAlg -> no failing theorem names the definition (remaining hidden failures need only Function.Surjective / Set.Nonempty)"
+  }
+ ],
+ "reason": "Structure-built `AddMonoidHom`; its rfl lemma `flexTateZeroDiag_val_apply` is the API — the idiom of the `FlexibleFamily.flexTateZeroDiag` verdict.",
+ "task": "port-classformations-l16-2",
+ "date": "2026-10-07"
+}

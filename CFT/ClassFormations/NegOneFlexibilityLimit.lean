@@ -212,6 +212,14 @@ noncomputable def flexTateNegOneLimitSub :
     rw [LinearMap.toAddMonoidHom_coe] at hxij ⊢
     rw [map_smul, hxij]
 
+/-- Membership in `flexTateNegOneLimit` (the unfolding point of the `AddInvLim`), stated with
+`.hom` rather than `toAddMonoidHom`. -/
+theorem mem_flexTateNegOneLimit
+    {x : ∀ U : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateNegOneQuot (OrderDual.ofDual U)} :
+    x ∈ F.flexTateNegOneLimit ↔ ∀ ⦃i j : (OpenNormalSubgroup G)ᵒᵈ⦄ (hh : i ≤ j),
+      (F.negOneSubTransition (OrderDual.ofDual_le_ofDual.mpr hh)).hom (x j) = x i :=
+  Iff.rfl
+
 theorem mem_flexTateNegOneLimitSub {x} :
     x ∈ F.flexTateNegOneLimitSub ↔ x ∈ F.flexTateNegOneLimit := Iff.rfl
 
@@ -219,6 +227,9 @@ theorem mem_flexTateNegOneLimitSub {x} :
 -- matches the evaluated family only at default transparency (`OrderDual.ofDual` is `Equiv.refl`).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Evaluation-at-`U` `k`-linear map on `↥(flexTateNegOneLimitSub F)`. -/
+-- `@[implicit_reducible]`: a transparent wrapper — the composite `LinearMap.proj U ∘ₗ subtype` of
+-- named maps.
+@[implicit_reducible]
 noncomputable def flexTateNegOneLimitSubEval (U : (OpenNormalSubgroup G)ᵒᵈ) :
     ↥(F.flexTateNegOneLimitSub) →ₗ[k] F.layerTateNegOneQuot (OrderDual.ofDual U) :=
   (LinearMap.proj U).comp (F.flexTateNegOneLimitSub).subtype

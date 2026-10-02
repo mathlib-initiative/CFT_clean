@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.CorProjAt",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (a Prop abbreviation: the projection formula at bidegree (p, q), quantified over A, B, H)",
+   "outcome": "left the load-bearing sets of cupH_cor_proj_step_right, cupH_cor_proj_all, cupH_cor_proj; module green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Cup.TateGroupIso CFT.Cup.Functorial (before the tag) vs --out .lake/seams3.json (after): the three theorems needed CFT.Cup.CorProjAt before, none after"
+  }
+ ],
+ "reason": "The induction proofs apply a `CorProjAt p q` hypothesis to arguments, which needs the predicate to unfold to its ∀-statement.",
+ "wrapper": "Prop abbreviation",
+ "task": "port-cup-l22-1",
+ "date": "2026-10-01"
+}

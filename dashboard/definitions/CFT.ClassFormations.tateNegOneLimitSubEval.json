@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateNegOneLimitSubEval",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in TateProfiniteNegOneInvLim.lean (pre-existing module; full build green)",
+   "outcome": "flexibilityComparison_negOne_invLim_apply no longer needs it (seams3)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ClassFormations.FlexibilityNegOneCompatSquare CFT.ClassFormations.TateLESQuotZeroLimitIso"
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `(LinearMap.proj U).comp (tateNegOneLimitSub A).subtype` of named maps.",
+ "task": "port-classformations-l17-1",
+ "date": "2026-10-02"
+}

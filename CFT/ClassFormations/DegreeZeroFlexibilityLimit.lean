@@ -102,6 +102,14 @@ noncomputable def flexTateZeroLimitSub :
     rw [LinearMap.toAddMonoidHom_coe] at hxij ⊢
     rw [map_smul, hxij]
 
+/-- Membership in `flexTateZeroLimit` (the unfolding point of the definition): coherence of
+the components under the transitions `tateZeroSubTransition`. -/
+theorem mem_flexTateZeroLimit
+    {x : ∀ U : (OpenNormalSubgroup G)ᵒᵈ, F.layerTateZeroSub (OrderDual.ofDual U)} :
+    x ∈ F.flexTateZeroLimit ↔ ∀ ⦃i j : (OpenNormalSubgroup G)ᵒᵈ⦄ (hh : i ≤ j),
+      (F.tateZeroSubTransition (OrderDual.ofDual_le_ofDual.mpr hh)).hom (x j) = x i :=
+  Iff.rfl
+
 theorem mem_flexTateZeroLimitSub {x} :
     x ∈ F.flexTateZeroLimitSub ↔ x ∈ F.flexTateZeroLimit := Iff.rfl
 

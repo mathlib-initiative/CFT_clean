@@ -177,6 +177,8 @@ noncomputable def restrictedNormSnakeHomQ''Of
   -- instance agrees with the one `normSnakeHom` resolves internally.
   normSnakeHom D.shortExactV (quotOfQuot V.toSubgroup U.toSubgroup) hT'
 
+attribute [implicit_reducible] restrictedNormSnakeHomQ''Of
+
 /-! ### The concrete `Q`-invariants short-exactness term feeding
 `restrictedNormSnakeHomQ''Of` -/
 
@@ -197,6 +199,8 @@ noncomputable def restrictedNormSnakeHomQ''
     (D : CompatibleRestrictedSES' (A₁ := A₁) (A₂ := A₂) (A₃ := A₃) h)
     (hSEQ : D.QShortExact) :=
   restrictedNormSnakeHomQ''Of D hSEQ
+
+attribute [implicit_reducible] restrictedNormSnakeHomQ''
 
 -- Kept suppression (TechDebt.md Part I §12): `linter.defProp` asks for `theorem`, which changes
 -- the `port-source` signature the textual sigdiff compares (precedent: `port-cup-l16-1`,

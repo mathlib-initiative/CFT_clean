@@ -3,7 +3,7 @@ id: port-cup-l22-1
 title: "Port 3 Cup module(s), import level 22, slab 10: Functorial, TateExplicit, TateGroupIso"
 status: open
 priority: default
-depends_on: [port-cup-l01-1, port-cup-l02-1, port-cup-l02-2, port-cup-l03-1, port-cup-l09-1, port-cup-l09-2, port-cup-l10-1, port-cup-l11-1, port-cup-l13-1, port-cup-l19-1, port-cup-l20-1, port-cup-l21-1]
+depends_on: [port-cup-l01-1, port-cup-l02-1, port-cup-l02-2, port-cup-l03-1, port-cup-l09-1, port-cup-l09-2, port-cup-l10-1, port-cup-l11-1, port-cup-l13-1, port-cup-l19-1, port-cup-l20-1, port-cup-l21-1, port-cup-l22-1-1]
 summary: "Port 3 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 10 · chunk `port-cup-l22-1` · import level 22 (all imports are already in this repository or in chunks this task depends on).
@@ -56,3 +56,54 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 22).
+
+  Session 1 (2026-10-01): CFT/Cup/Functorial.lean and CFT/Cup/TateGroupIso.lean landed green, warning-free and (re)seamchecked.
+  CFT/Cup/TateExplicit.lean (16932 lines, 165 proofs > 40 lines, 2 > 200) is NOT in the tree: split out to the child task
+  port-cup-l22-1-1 (its description has the first-build error census and the known repoints). This task depends on it and only
+  needs closing (status: complete) once the child lands.
+  - Retired names repointed: `CFT.Foundations.tateCohomology(Functor)` → Mathlib root `tateCohomology(Functor)` (map rows, §C4);
+    `CFT.Foundations.tateδ` → `TateCohomology.δ` (map row); `resFunctor_map_shortExact f h` / `shortExact_map_resFunctor h H` →
+    `(Rep.shortExact_res f).2 h` (Mathlib iff; same use as CFT/Triviality/*); `map_hom_congr hf φ ψ hφ n` →
+    `groupCohomology.map_congr (φ := φ) hf hφ n` (§C8 binder-order trap). Deprecated in proofs: `Rep.res_map_hom_toLinearMap` →
+    `Rep.resMap_hom_toLinearMap`, `TensorProduct.induction_on` → `TensorProduct.inductionOn` (which has no `zero` alternative).
+  - `[Fintype _]` for Mathlib's `tateCohomology` comes from a named `private noncomputable local instance instFintypeOfFiniteLocal`
+    in TateGroupIso (idiom of CFT/Foundations/TateGroupIso.lean).
+  - Tagged `@[implicit_reducible]`: TateGroupIso `relabelTatePairing`, `tateCupOfRelabel`; Functorial `shiftUpTensorRightRes`
+    (`ShortComplex.map` of the tagged `shiftUpTensorRight`), `CorProjAt` (Prop abbreviation of the projection formula at (p,q)),
+    `invMulLift` (`codRestrict` of `TensorProduct.map` of two subtypes), `invMul` (`Rep.ofHom` of `invMulLift`). Verdict files under
+    dashboard/definitions/.
+  - Long proofs: `tateCupOfRelabel_isTateCup` (204 lines) split into its four `IsTateCup` clauses
+    (`tateCupOfRelabel_{functorial,degree_zero,delta_left,delta_right}`); `cupH_naturality` shortened with
+    `groupCohomology_induction_on_cocyclesMk`; the `cor`/`res` degree-0 transports of `cupH_cor_proj_zero` extracted as
+    `cor_zero_H0Iso_inv_apply` / `res_zero_H0Iso_inv_apply`; three-questions comments on `cupH_cor_proj_step_left/right`.
+  - erw: sweep_erw demoted 6/8 in TateGroupIso and 3/4 in Functorial; the 3 survivors carry a site comment.
+  - Also tagged in the landed CFT/Cup/Cohomology.lean: `cohomologyQuotEquiv` (iso relabel
+    `moduleCatHomologyIso.toLinearEquiv`) and `cupH` (composite of known linear maps); both left `cupH_res`'s load-bearing set.
+  - Declared (+ annotations, `.types=false` keys): Functorial `corNorm_cup00`, `cupH_conj`, `cupH_inf`, `cupH_res` (construction;
+    all stem from the statements' `Rep.res H (A ⊗ B)` vs `Rep.res H A ⊗ Rep.res H B` typing seam; remaining defs `cupCoeff`,
+    `bilinearQuotient`, `cup00` have api-lemma verdicts, `corNorm`/`resInv` got `difficult` verdicts here), `cupH_cor_proj_res_hφ'/''`
+    (upstream, inherited markers); TateGroupIso `tateCup_compatiblePair` (construction, cupCoeff).
+
+  Revision 2 (2026-10-02, reviewer request_changes on C4 + rule 4):
+  - TateGroupIso: extracted the blocks shared by the `delta_left`/`delta_right` clauses and `tateCup_compatiblePair` as
+    `relabelTatePairing_naturality_left/right` (identity slot simplified), `tateCohomologyIsoOfCompatiblePair_refl_δ` /
+    `_refl_conj_δ` (δ-naturality of the canonical pair, and its solved-for-restricted-δ form) and
+    `tateCohomologyIsoOfCompatiblePair_refl_hom_comp_map` / `_refl_hom_eq` (canonical iso vs `φ`-iso); `tateCupOfRelabel_functorial`
+    now uses `relabelTatePairing_naturality` for its pairing square; `delta_right`'s parity split is `neg_one_pow_eq_or`. Body lengths:
+    functorial ~30, delta_left ~25, delta_right ~34, compatiblePair ~32 (all < 40; short length comments added). seamcheck
+    (.lake/seams-tgi4.json): hidden_needs_ours = 0. Fixed the misplaced docstring of `relabelTatePairing_naturality`.
+  - Functorial: annotated `shiftUpTensorRightRes_hφ'/''` (upstream; removal re-tested: `rw [Category.comp_id, Category.id_comp]`
+    fails, target ill-typed at `.implicit`). Merged the duplicate: `cupHPairing_collapse` moved up and used everywhere;
+    `cupHPairing_id'` stays as a one-line alias because the signature gate (rule 5) rejects removing even a private declaration of
+    `port-source`. Moved the misplaced "Right-slot descent step" docstring from `cupHPairing_collapse` to `cupH_cor_proj_step_right`.
+  Lessons:
+  - Next time you dedupe a `port-source` helper, keep the old name as an alias: `port_gate_check.py sigdiff` counts a removed
+    `private` lemma as a statement change (only helpers moved to another module are exempt).
+  - Next time a term-mode lemma leaves `_` for a ShortComplex argument that must be unified through `S.map F`, give it explicitly:
+    `δ_naturality e _ hS (Iso.refl _) …` hit a whnf heartbeat timeout, the explicit form elaborates instantly.
+  - Next time a module is > 5000 lines, split it into its own task before the first build: TateExplicit's first `lake build` alone took
+    ~25 min and the gate's seamcheck scales worse (940-line Functorial: ~27 min of minimisation, `--timeout 1500` was too short);
+    iterate on a single seam with `scripts/seamprobe.py <Module> <decl>` (~1 min; output cut at 400 chars, `print(line)` it).
+  - Watch for statements that mix `Rep.res H (A ⊗ B)` with `Rep.res H A ⊗ Rep.res H B`: no rfl-API lemma can be rewritten across
+    them (the motive is ill-typed at instances transparency), so the theorem must be declared; don't spend the budget on rw variants.
+  - Next time, never `pkill -f`/`pgrep -f` with a pattern that also occurs in your own command line: it kills the tool's shell (exit -15).

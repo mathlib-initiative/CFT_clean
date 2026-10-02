@@ -6,6 +6,7 @@ Authors: CFT contributors
 import CFT.ClassFormations.TateLESDefs
 import CFT.ClassFormations.DeflationNormBridge
 import CFT.ClassFormations.RestrictedDeflation
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: coefficient pieces of the restricted degree-`(≤ -2)` deflation
@@ -779,18 +780,9 @@ lemma restrictedInfTransTateTerm_negSucc_single (n : ℕ)
   rw [groupHomology.chainsMap_f_single]
   rfl
 
--- BUMP: A.1 — the `↥(S.g.hom).ker ≡ ↑S.moduleCatLeftHomologyData.K` carrier seam is baked into
--- the statement, so the `rw`s on `moduleCatCyclesIso_inv_iCycles_apply`/`_inv_π` only unify at
--- `default` transparency (BUMP.md A.1, translation 5; same as `DeflationChainsTerm`).
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **The concrete `Zⁱ/Bⁱ` description of `ShortComplex.homologyMap`** for a
-morphism `γ` of module short complexes.  Local copy of the private helper
-`moduleCatHomologyIso_hom_homologyMap_mkQ` in `WholeLayerCompact.lean` (that file
-is downstream of this one, so the helper is re-derived here).  It states that
-transporting a cocycle class `mk z` back through `moduleCatHomologyIso.inv`,
-applying `homologyMap γ`, and re-identifying with the concrete model of `S'` via
-`moduleCatHomologyIso.hom` yields the class of the term map `γ.τ₂` on cocycles. -/
--- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
+/-- Local name of the shared `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own proof; kept so that the module's declarations are unchanged. -/
 private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
     (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
@@ -798,40 +790,15 @@ private lemma moduleCatHomologyIso_hom_homologyMap_mkQ'
     S'.moduleCatHomologyIso.hom.hom
         ((ShortComplex.homologyMap γ).hom
           (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
-      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
+      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
 
 omit [Finite ↥(quotOfQuot V.toSubgroup U.toSubgroup)] in
 /-- **Deliverable 3 (task -2): the induced-homology identity pinning
 `restrictedInfTransTateTerm` to `restrictedInfTransTateIso`.**  On the concrete
 `Zⁱ/Bⁱ` homology models `((tateComplex ·).sc i).moduleCatHomologyIso`, the map
 induced by the degree-`i` term map `restrictedInfTransTateTerm` (via the
-`moduleCatHomologyIso_hom_homologyMap_mkQ` pattern) equals
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` pattern) equals
 `restrictedInfTransTateIso.hom` conjugated by the two models.  This uses that
 `restrictedInfTransTateIso.hom = homologyMap (restrictedInfTransTateComplexIso).hom i`
 (definitional), so faithfulness is pinned: the term map genuinely realizes the
@@ -850,7 +817,7 @@ lemma restrictedInfTransTateIso_hom_mkQ (i : ℤ)
       = Submodule.Quotient.mk (⟨(restrictedInfTransTateTerm h SU hU i).hom z.val, hz⟩ :
           LinearMap.ker ((tateComplex
             (Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)).sc i).g.hom) :=
-  moduleCatHomologyIso_hom_homologyMap_mkQ'
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ
     ((HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.up ℤ) i).map
       (restrictedInfTransTateComplexIso h SU hU).hom) z hz
 
@@ -950,7 +917,7 @@ the class of `restrictedDeflationChainsTerm n z`.  Proof: `restrictedDeflationHo
 folds to `groupHomology.map f φ n = HomologicalComplex.homologyMap (chainsMap f φ) n`
 (`restrictedDeflationHomologyLE_as_map`), which on the `.sc n` model is
 `ShortComplex.homologyMap` of `(shortComplexFunctor _ _ n).map (chainsMap f φ)`, so the
-single-`γ` helper `moduleCatHomologyIso_hom_homologyMap_mkQ'` applies directly. -/
+single-`γ` helper `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` applies directly. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:deflation (i)
 --   (restricted layer deflation, induced homology mkQ identity)
 lemma restrictedDeflationHomologyLE_mkQ (n : ℕ) [NeZero n]
@@ -969,7 +936,7 @@ lemma restrictedDeflationHomologyLE_mkQ (n : ℕ) [NeZero n]
             LinearMap.ker
               ((groupHomology.inhomogeneousChains (subrepUD h SU hU)).sc n).g.hom) := by
   rw [restrictedDeflationHomologyLE_as_map]
-  exact moduleCatHomologyIso_hom_homologyMap_mkQ'
+  exact ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ
     ((HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.down ℕ) n).map
       (groupHomology.chainsMap
         ((MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup)).comp
@@ -1301,14 +1268,14 @@ private lemma embLE_f_negSucc (n : ℕ) :
   simp only [ComplexShape.embeddingUpIntLE_f]; omega
 
 -- BUMP: A.1 — same `↥(S.g.hom).ker ≡ ↑S.moduleCatLeftHomologyData.K` statement-level seam as
--- `moduleCatHomologyIso_hom_homologyMap_mkQ'` above (translation 5).
+-- `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` above (translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Element-level bridge from a `homologyπ`-naturality identity to the `mkQ`
 form.**  If a homology map `φ : S.homology ⟶ S'.homology` sends the class of a
 cocycle `z` (in the abstract `homologyπ`/`moduleCatCyclesIso` model) to the class
 of a cocycle `w`, then in the concrete `Zⁱ/Bⁱ` (`moduleCatHomologyIso`/`mkQ`)
 model it sends `mk z` to `mk w`.  This is the ψ-free generalisation of
-`moduleCatHomologyIso_hom_homologyMap_mkQ'`: it accepts *any* `φ` (not just a
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`: it accepts *any* `φ` (not just a
 single `ShortComplex.homologyMap`), so it applies to the shape-crossing
 `tateNegIsoHomology`. -/
 -- blueprint.tex cf:flexibility / profinite-cohom:homology (mkQ bridge)

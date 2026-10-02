@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.layerIncl",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`negOneQuotProj_ker`: `rw [augSubLayer, Submodule.mem_map]` and close the image equation with the existing `layerIncl_apply` (`rw [layerIncl_apply] at hzeq` on the other side) instead of `rfl`",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json/.lake/seams3.json <the 4 l15-2 modules>: hidden_needs_ours 12 -> 0 (remaining hidden seams need Mathlib constants only)"
+  }
+ ],
+ "reason": "`(F.sub U).subtype` with a domain relabel; `layerIncl_apply` is the API (already `@[simp]`).",
+ "task": "port-classformations-l15-2",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateNegOneLimitCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateProfiniteNegOneInvLim.lean; consumer `FlexibleFamily.tateProfiniteNegOneInvLimIso_hom_π` (FlexibilityNegOneCompatSquare) then takes `rw [Iso.trans_hom]` instead of port-source's `erw` (the `{cone := tateNegOneLimitCone A, ..}.cone.pt` seam). Tried first: rfl API lemmas `tateNegOneLimitCone_π_app` / `tateProfiniteNegOneInvLimIso_hom` — the composite still mistyped at `Category.assoc` (cone point vs `ModuleCat.of`), so they were dropped for the tag.",
+   "outcome": "seam removed from tateProfiniteNegOneInvLimIso_hom_π (needs [] after the tag; erw → rw); full lake build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ClassFormations.FlexibilityNegOneCompatSquare CFT.ClassFormations.TateLESQuotZeroLimitIso"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Cone` literal with point `ModuleCat.of k ↥(tateNegOneLimitSub A)` and legs `ofHom (tateNegOneLimitSubEval …) ≫ (profiniteLayerTateNegOneIso …).inv`; the naturality field is a proof (same shape as the tagged `flexibilityComparisonCone`).",
+ "task": "port-classformations-l17-1",
+ "date": "2026-10-02"
+}

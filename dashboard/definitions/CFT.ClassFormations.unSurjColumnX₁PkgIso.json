@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSurjColumnX₁PkgIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unSurjColumnX₁PkgIso` (UNSurjectivityColumnTransitionSquare.lean); removal re-tested",
+   "outcome": "works; load-bearing: without it `unSurjColumnPkgF_coe` and `unResidualLayerPkgIso_hom_coe` fail needing it; with it the seven `respectTransparency.types false` options of the module were all removable",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "iso relabel: `Rep.mkIso` of `Representation.Equiv.mk (Submodule.equivMapOfInjective …)`, identity on underlying vectors",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

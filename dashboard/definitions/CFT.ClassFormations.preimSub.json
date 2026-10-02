@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.preimSub",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`layer_memFwd` reads `g.2` through `(mem_preimSub V).mp`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_DeflationTermCompact.json CFT.ClassFormations.DeflationTermCompact -> no failing theorem names the definition"
+  }
+ ],
+ "reason": "`OpenSubgroup.comap` wrapper; the existing `mem_preimSub` (Iff.rfl) is the API.",
+ "task": "port-classformations-l13-1",
+ "date": "2026-10-01"
+}

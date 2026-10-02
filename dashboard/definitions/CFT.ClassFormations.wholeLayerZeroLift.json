@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.wholeLayerZeroLift",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `wholeLayerZeroLift_coe`; `continuous_wholeLayerZeroLift` rewrites with it (the old `change` became a no-op and was removed) and the descent lemma's `hlift` uses `LinearEquiv.ofEq_symm, LinearEquiv.coe_ofEq_apply, wholeLayerZeroLift_coe` instead of `rw [wholeLayerZeroLift]`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_DeflationTermCompact.json CFT.ClassFormations.DeflationTermCompact -> no failing theorem names the definition"
+  }
+ ],
+ "reason": "`LinearEquiv.ofEq` applied to a `cochainsIso₀` image; `wholeLayerZeroLift_coe` (rfl) is the API.",
+ "task": "port-classformations-l13-1",
+ "date": "2026-10-01"
+}

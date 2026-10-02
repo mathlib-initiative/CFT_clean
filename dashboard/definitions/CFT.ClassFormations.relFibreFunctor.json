@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.relFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `relFibreFunctor` (UNRelFibreSystem.lean)",
+   "outcome": "works: the section argument `(s V).1 ∈ relFibreSet …` reads through `.obj` at `.implicit`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNMapSurjective,UNRelNegOneFibreNonempty,UNResidualFixedClosed,UNSurjectivityColumnTransitionSquare} -> hidden ours 0, declared 0"
+  }
+ ],
+ "reason": "structure-literal functor of known maps (`obj := relFibreObj`, `map := TopCat.ofHom` of the restricted norm transition); twin of the tagged `fibreFunctor`",
+ "task": "port-classformations-l14-4",
+ "date": "2026-10-05"
+}

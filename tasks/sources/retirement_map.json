@@ -1120,6 +1120,13 @@
   "techdebt": "TechDebt.md Part III §C4 alias table: `tateCohomologyFunctor` shadowed Mathlib's identical name (Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140), and the deleted CFT alias named its ring binder `k` where Mathlib's is `R`; a named-argument site therefore needs the binder renamed, nothing else (same constant, same arguments). Whole-application key because the map substitutes on spelling. Site: instance `tateCohomologyFunctor_preservesZero` in CFT/Cyclic/Periodicity.lean (task port-cyclic-l20-1)."
  },
  {
+  "removed": "Foundations.tateδ",
+  "files": 1,
+  "sites": 4,
+  "replacement": "TateCohomology.δ",
+  "techdebt": "TechDebt.md Part III §C4 (alias sweep 2026-08-18, commit `79319596f`): `tateδ` → `TateCohomology.δ`, the same retirement as the bare `tateδ` and the `CFT.Foundations.tateδ` rows; this is the half-qualified spelling (`open CFT` in scope), which neither row matches because sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `Foundations.tateCohomology` row). The alias was the thin `noncomputable abbrev tateδ {S} (hS : S.ShortExact) (n : ℤ) := TateCohomology.δ hS n`: same term, no statement change. Added by task port-classformations-l12-1 for CFT/ClassFormations/IhomDimShiftDeflationDelta.lean (`isIso_tateδ_ihomShiftUpSES`, `genuineDeflation_tateδ_naturality`, `genuineDeflationTransport_tateδ_naturality`)."
+ },
+ {
   "removed": "CFT.ProfiniteCohomology.homology",
   "files": 1,
   "sites": 2,
@@ -1127,10 +1134,24 @@
   "techdebt": "TechDebt.md Part III §C4 alias table, row `homology`, `homologyZeroIso` → `groupHomology`, `groupHomology.H0Iso` (commit 79319596f, \"Delete every literal Mathlib duplication; use the upstream names\"): port-source's `CFT/ProfiniteCohomology/Homology.lean` had `noncomputable abbrev homology (A : Rep k G) (n : ℕ) : ModuleCat k := groupHomology A n`, deleted here; `CFT.ProfiniteCohomology.tateNegIsoHomology` in this repository already states its codomain as `groupHomology A n`. Same term, no statement change. Fully qualified key because sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `CFT.ProfiniteCohomology.fixedRep` row). Added by task port-classformations-l11-1 for the 2 statement sites in CFT/ClassFormations/GeneralDegreePresentation.lean (`tateNegLayerPresentation`, `layerNormTransitionHomology`)."
  },
  {
-  "removed": "Foundations.tateδ",
+  "removed": "tateZeroTransition_mk",
   "files": 1,
-  "sites": 4,
-  "replacement": "TateCohomology.δ",
-  "techdebt": "TechDebt.md Part III §C4 (alias sweep 2026-08-18, commit `79319596f`): `tateδ` → `TateCohomology.δ`, the same retirement as the bare `tateδ` and the `CFT.Foundations.tateδ` rows; this is the half-qualified spelling (`open CFT` in scope), which neither row matches because sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `Foundations.tateCohomology` row). The alias was the thin `noncomputable abbrev tateδ {S} (hS : S.ShortExact) (n : ℤ) := TateCohomology.δ hS n`: same term, no statement change. Added by task port-classformations-l12-1 for CFT/ClassFormations/IhomDimShiftDeflationDelta.lean (`isIso_tateδ_ihomShiftUpSES`, `genuineDeflation_tateδ_naturality`, `genuineDeflationTransport_tateδ_naturality`)."
+  "sites": 1,
+  "replacement": "tateZeroTransition_mk",
+  "techdebt": "Not a deletion: a duplicate already landed under the same name. Commit a34f09646 (task port-classformations LayerTateZeroIso seam work, PORT_STANDARD.md §3 rule 3 'give the definition the API lemma consumers should use') added `CFT.ClassFormations.tateZeroTransition_mk` next to its definition in CFT/ClassFormations/UniversalNormLimits.lean: `tateZeroTransition (A := A) h (Submodule.Quotient.mk x) = (Submodule.Quotient.mk x : layerTateZero A U)` (`rfl`), the same equation as port-source's later homonym in CFT/ClassFormations/TateLESQuotZeroLimitIso.lean, which differs only in taking the representation `B` explicitly instead of implicitly (same hypotheses, same conclusion). The two cannot coexist in one namespace (`has already been declared`); the later port-source copy is dropped and the earlier one serves. port-source has no consumer of the dropped copy (git grep tateZeroTransition_mk port-source: only its declaration). Added by task port-classformations-l17-1."
+ },
+ {
+  "removed": "shiftDown.{u, u, u}",
+  "files": 1,
+  "sites": 5,
+  "replacement": "shiftDown",
+  "techdebt": "Not a rename: the universe pin only. TechDebt.md Part III §C15 (the spare universe of `CFT.Foundations.shiftDown` fixed: `Rep.{u} k G` with `k : Type*`, so it has two universe parameters, not three) and the §C16 port-time edit list, bullet 'Not from this campaign, same edit sites': `shiftDown.{u, u, u}` at `Cup/TateExplicit.lean` fails with 'too many explicit universe levels' since §C15 — drop the pin. Same constant, same term; the pin was redundant (all three levels were `u`). Statement sites: `tateδ_shiftDownShortComplex_zero_seamPrim`, `exists_normImage_of_shiftDown_seamClass_zero`. Added by task port-cup-l22-1-1."
+ },
+ {
+  "removed": "restrictedCoeffNormKer_eq_compatibleNormKerMap_comp",
+  "files": 1,
+  "sites": 1,
+  "replacement": "restrictedCoeffNormKer_eq_compatibleNormKerMap_comp",
+  "techdebt": "Homonym collision made inside the port, same situation as the `deflCoeffNeg_hom_coe` row: task port-classformations-l10-1-1 (commits 1730fb858, 8bee803c0) extracted the inline `hlin` step of `restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero` into the earlier CFT/ClassFormations/RestrictedDeflationTransition.lean under port-source's name of the identical lemma in CFT/ClassFormations/RestrictedDeflationTateZeroLE.lean. The two statements differ only in the proof argument of the relabel: `QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h` there vs `(toSubgroup_le h)` here (port-source spells `infTransEquiv … (toSubgroup_le h)`, TechDebt.md Part III §C4 row `infTransEquiv`), i.e. the same term by proof irrelevance (`toSubgroup_le h : V.toSubgroup ≤ U.toSubgroup := h`, RestrictedDeflationNeg.lean). The consumer `restrictedDeflationTateNegOne_eq_layer` uses the landed lemma unchanged. The identity entry only records that the source declaration is absent from RestrictedDeflationTateZeroLE.lean (sigdiff's verbatim-move exemption needs byte-identical text). Added by task port-classformations-l16-4."
  }
 ]

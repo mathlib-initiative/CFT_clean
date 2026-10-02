@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.flexTateZeroFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (DegreeZeroFlexibilityFibreSystem.lean)",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 6 l14-1 modules>: see flexTateZeroTargetComp's record (same theorem, `flexTateZeroDiag_surjective`)."
+  }
+ ],
+ "reason": "`TopCat.of` the known subspace `↥(flexTateZeroFibreSet z U)` with the known induced topology: a transparent wrapper.",
+ "task": "port-classformations-l14-1",
+ "date": "2026-10-07"
+}

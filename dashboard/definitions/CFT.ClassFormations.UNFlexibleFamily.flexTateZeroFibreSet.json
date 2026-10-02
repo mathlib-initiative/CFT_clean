@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNFlexibleFamily.flexTateZeroFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_flexTateZeroFibreSet` (Iff.rfl) in UNResidualFibreSystem.lean; `flexTateZeroFibreSet_nonempty`, `_isClosed`, `flexTateZeroFibreMap_mem` rewrite with it instead of `simp only [flexTateZeroFibreSet, …]` / anonymous-constructor unfolding",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.UNResidualFibreSystem CFT.ClassFormations.UNDegreeZeroFlexibilityCompareAlg -> no failing theorem names the definition (remaining hidden failures need only Function.Surjective / Set.Nonempty)"
+  }
+ ],
+ "reason": "Set-builder definition; `mem_flexTateZeroFibreSet` (Iff.rfl) is the membership API — the idiom of the `FlexibleFamily.flexTateZeroFibreSet` verdict (port-classformations-l13-1).",
+ "task": "port-classformations-l16-2",
+ "date": "2026-10-07"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateNegOneLimitSub",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`tateNegOneDiagLinear_surjective` builds `⟨y.1, (mem_tateNegOneLimitSub A).mp y.2⟩` instead of `⟨y.1, y.2⟩`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the six l14-3 modules> CFT.ClassFormations.DeflationTermCompact -> hidden_needs_ours 0 (was 12 before the fixes)"
+  }
+ ],
+ "reason": "Submodule given by a `where` with an explicit carrier; `mem_tateNegOneLimitSub` (Iff.rfl) is the membership API. No consumer here projects out of membership, so no tag is needed.",
+ "task": "port-classformations-l14-3",
+ "date": "2026-10-05"
+}

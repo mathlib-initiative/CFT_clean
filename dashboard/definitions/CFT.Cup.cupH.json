@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Cup.cupH",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] in CFT/Cup/Cohomology.lean (wrapper: a composite `(bilinearQuotient … ).compr₂ e.symm |>.compl₁₂ e e` of known linear maps and the tagged `cohomologyQuotEquiv`)",
+   "outcome": "left the load-bearing set of CFT.Cup.Functorial.cupH_res (remaining: bilinearQuotient, cupCoeff — both api-lemma verdicts); full lake build green",
+   "evidence": "python3 scripts/seamprobe.py CFT.Cup.Functorial cupH_res cupH_conj after tagging cohomologyQuotEquiv: needs [bilinearQuotient, cupH, cupCoeff]; after also tagging cupH: [bilinearQuotient, cupCoeff]"
+  }
+ ],
+ "reason": "The cup of classes over `res A`, `res B` is typed in `groupCohomology (res A ⊗ res B)`; consumers that read it in `groupCohomology (res (A ⊗ B))` unfold the composite.",
+ "wrapper": "composite of known linear maps",
+ "task": "port-cup-l22-1",
+ "date": "2026-10-01"
+}

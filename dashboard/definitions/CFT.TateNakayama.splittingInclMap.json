@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.splittingInclMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `splittingInclMap C := LinearMap.inl ℤ C.V _` is a relabel",
+   "outcome": "removed from splittingModule_splits_gamma / splittingIncl_apply",
+   "evidence": "seamcheck CFT.TateNakayama.SplittingModule (.lake/seams.json) before: hidden needs_ours contained splittingInclMap; after: none (seamcheck run on the committed tree)"
+  }
+ ],
+ "reason": "relabel of `LinearMap.inl`",
+ "task": "port-tatenakayama-l22-1",
+ "date": "2026-10-02"
+}

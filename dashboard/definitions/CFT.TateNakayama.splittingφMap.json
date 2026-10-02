@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.splittingφMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `linearCombination (τ ↦ τ − 1) ∘ₗ snd`, a composite of Mathlib linear maps",
+   "outcome": "removed from splittingφMap_inl / splittingφMap_bElt (residual need `LinearMap.snd`, Mathlib)",
+   "evidence": "seamcheck CFT.TateNakayama.SplittingModule (.lake/seams.json) before: hidden needs_ours contained splittingφMap; after: none (seamcheck run on the committed tree)"
+  }
+ ],
+ "reason": "composite of known linear maps",
+ "task": "port-tatenakayama-l22-1",
+ "date": "2026-10-02"
+}

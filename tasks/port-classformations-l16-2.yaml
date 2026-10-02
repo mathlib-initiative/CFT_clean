@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l16-2
 title: "Port 6 ClassFormations module(s), import level 16, slab 9: TateLESUNNormQuotZeroInput, TransportLayerContinuity, UNDegreeZeroFlexibilityCompareAlg, UNResidualFaithfulLayerCompact, UNResidualFibreSystem, UNResi"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l06-1, port-classformations-l09-2, port-classformations-l11-1, port-classformations-l11-2, port-classformations-l11-3, port-classformations-l12-2, port-classformations-l13-4, port-classformations-l15-1, port-classformations-l15-3, port-classformations-l15-4]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,35 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 16).
+  2026-10-07 (port-classformations-l16-2, one session): all six modules ported, full build green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (RetirementMap row `fixedRep`) in
+    TateLESUNNormQuotZeroInput (4 sites), UNDegreeZeroFlexibilityCompareAlg (3), UNResidualLayerZeroNormSurj (2).
+  - Tagged `@[implicit_reducible]` (transparent wrappers, verdict files under dashboard/definitions/): in
+    TateLESUNNormQuotZeroInput `unNormDenom`, `unResidualDenom` (LinearMap.range of a named map),
+    `unNormTateCoeffMap`, `unResidualCoeffMap` (Submodule.mapQ of a named map), `unNormQuotDiagram`,
+    `unResidualQuotDiagram` (Functor.mk of known layers/transitions), `unNormQuotCoeffNatTrans`,
+    `unResidualQuotCoeffNatTrans` (NatTrans with app := ofHom of a named map), `unNormQuotF₁/F₂/F₃`
+    (ι ⋙ D), `unNormQuotα/β` (whiskerLeft), `unNormQuotShortComplex` (ShortComplex.mk of known maps).
+  - API lemmas: `UNFlexibleFamily.mem_flexTateZeroFibreSet` (UNResidualFibreSystem) and
+    `UNFlexibleFamily.mem_flexTateZeroLimit` (added to the existing UNDegreeZeroFlexibilityLimit), mirroring
+    the FlexibleFamily verdicts; `flexTateZeroDiag_ker` repointed through `flexTateZeroDiag_val_apply`;
+    `unNormQuotShortComplex_exact` unfolds `UNNormImageSurjAt` by `rw` (cited verdict api-lemma).
+  - Cleaning: file-level `attribute [local instance] Fintype.ofFinite` in UNResidualFaithfulLayerCompact was
+    dead (plain deletion builds); `set_option backward.isDefEq.respectTransparency.types false in` on
+    `transportLayerHomeomorph` was not load-bearing (removed); 16 `omit [TotallyDisconnectedSpace G] in`
+    (instance binders only) in TateLESUNNormQuotZeroInput over 4 linter rounds; letI/haveI -> let/have,
+    `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq` in UNResidualFibreSystem.
+  - Seams: 0 hidden / 0 declared `ours`; 5 hidden Mathlib-only failures remain (Submodule.mapQ/liftQ,
+    Function.Exact/Surjective, shortComplexFunctor), not annotated. No proof over 40 lines; no erw.
+  Lessons:
+  - Next time, when a `UN*` module is the twin of an already-ported non-UN module, port the twin's
+    verdict idioms wholesale first (`mem_*` Iff.rfl lemmas, `_val_apply` rewrites): it cleared every
+    UN-flex seam in one edit (compare `dashboard/definitions/CFT.ClassFormations.FlexibleFamily.*`).
+  - Next time, tag a whole layer of quotient-diagram wrappers (denominator range, mapQ coefficient map,
+    Functor.mk diagram, NatTrans, ι ⋙ D, whiskerLeft, ShortComplex.mk) together: tagging only the outer
+    ones leaves `.obj V` types that do not reduce at `.implicit`; all 14 together took the module from 9
+    hidden `ours` to 0 with no proof edits.
+  - Next time, replace `rintro _ ⟨x, rfl⟩` on a `LinearMap.range` wrapper by
+    `obtain ⟨x, rfl⟩ := LinearMap.mem_range.mp hy` — the anonymous-constructor form unfolds
+    `LinearMap.range`/`Submodule.copy` in the proof term.
+  harvested: port-slab-07-finalize

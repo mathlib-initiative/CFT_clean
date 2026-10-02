@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.homologyFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_homologyFibreSet`; `homologyFibreSet_nonempty` and `homologyFibreMap_mem` go through it (this also removed the `deflationHomology`/`coinflationHomology`/`layerNormTransitionHomology` unfoldings of `homologyFibreMap_mem`)",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_HomologyFibreSet.json CFT.ClassFormations.HomologyFibreSet -> no failing theorem names the definition"
+  }
+ ],
+ "reason": "Image-of-preimage set; `mem_homologyFibreSet` (Iff.rfl, the `∃ w` form) is the API.",
+ "task": "port-classformations-l13-1",
+ "date": "2026-10-01"
+}

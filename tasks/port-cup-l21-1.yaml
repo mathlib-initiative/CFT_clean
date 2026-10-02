@@ -78,3 +78,4 @@ notes: |
   - Watch for: seamcheck on GradedCommShift takes ~10 min (most of it on `cupH_braiding_delta_transport`'s minimisation);
     run it detached with `setsid` and read `.lake/seamcheck/<Module>.<pid>.rows` as it streams; and never
     `pkill -f <pattern>` with a pattern that also occurs in your own command line (it kills the tool call).
+  harvested: port-slab-07-finalize

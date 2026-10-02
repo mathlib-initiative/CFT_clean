@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l16-4
 title: "Port 2 ClassFormations module(s), import level 16, slab 9: RestrictedDeflationTateZeroLE, RestrictedNormSnakeDeltaTransport"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l05-1, port-classformations-l10-1, port-classformations-l12-3, port-classformations-l14-2, port-classformations-l15-5, port-profinitecohomology-l02-4, port-profinitecohomology-l04-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,59 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  Session 2026-10-01 (worker, worktree_000216) — both modules ported, green, GATE PASS:
+  - Retired names repointed: `fixedRep` → `Rep.quotientToInvariants`, `CFT.Foundations.tateCohomologyFunctor` /
+    `CFT.Foundations.tateCohomology` → Mathlib's bare names, `infTransEquiv` → `QuotientGroup.quotientQuotientEquivQuotient`
+    (all existing map rows). File-level `attribute [local instance] Fintype.ofFinite` → a private local instance per module
+    (idiom of RestrictedDeflationTransition.lean).
+  - Homonym collision: port-source's `restrictedCoeffNormKer_eq_compatibleNormKerMap_comp` in RestrictedDeflationTateZeroLE
+    already lives in RestrictedDeflationTransition (extracted by l10-1-1, relabel proof argument `h` vs `toSubgroup_le h`);
+    deleted here, identity row added to tasks/sources/retirement_map.json + RETIREMENT_MAP.md (precedent `deflCoeffNeg_hom_coe`).
+  - All `respectTransparency(.types) false in` markers dropped (none needed on rc3); `maxHeartbeats` kept: 400000 on
+    `restrictedNormCokerConjIso_tateZeroCokernelIso'` (measured: default times out), 800000 on `restrictedNormSESδ_bridgeTransport'`
+    (fails at 400000). Both markers annotated in dashboard/annotations.json (cause `perf`; see revision below).
+  - Seam removed: `restrictedNormCokerConjIso_tateZeroCokernelIso'` closed its residual by a default-transparency `congr 1`
+    through `restrictedH0CoeffNormNormCoker_changeOfGroupIso`/`normCokerIsoEquiv`/`normCokerResEquiv`; now elementwise via the
+    new rfl lemma `restrictedH0CoeffNormNormCoker_changeOfGroupIso_mk` (in RestrictedNormSnakeDeflation.lean, next to the def)
+    and `invariantsIsoEquiv_apply_coe` / `invariantsResEquiv_symm_apply_coe` (in RestrictedNormSnakeDeltaTransport.lean; they
+    belong in Foundations/NormKernelChangeOfGroup.lean — move them when that module is next touched). Verdicts `api-lemma`.
+  - Long proofs: extracted `modifiedHomologyZeroIsoTateNegOne_hom_comp_restrictedInfTransTateIso`,
+    `tateZeroπ_comp_restrictedInfTransTateIso_zero`, `tateCohomologyZeroIso_inv_comp_restrictedInfTransTateIso_zero`; only
+    `restrictedNormSESδ_bridgeTransport'` stayed > 40 lines (extracted in the revision below).
+  - Unused `[TotallyDisconnectedSpace G]` / `[Finite quotOfQuot]` section instances omitted on the theorems the linter named.
+  Revision 2026-10-04 (review round 1, worktree_000216):
+  - Extracted `hCBs`/`hKBs` of `restrictedNormSESδ_bridgeTransport'` as `restrictedNormCokerBridge_a'_conj` /
+    `restrictedNormKerBridge_a'_conj` (statements depend only on `D`); bridgeTransport is now ~30 lines and seamcheck checks it
+    OK at `.implicit` (it was an uncaptured DEFAULT-FAIL row). The heartbeat need did not move: re-measured, fails at 200000
+    (`whnf`) and 400000 (`isDefEq` at `conv_lhs => rw [← tateδNegOne_seam hSEQ]`), passes at 800000.
+  - Irreducible compile (scratch copy .lake/scratch/irr_all.lean, not committed): `set_option allowUnsafeReducibility true` +
+    `attribute [local irreducible]` on tateZeroCokernelIso, kernelBridgeNegOne, SUdown,
+    restrictedH0CoeffNormNorm{Coker,Ker}_changeOfGroupIso, restrictedNorm{Coker,Ker}ConjIso after the imports;
+    `lake env lean .lake/scratch/irr_all.lean` → rc 0, the whole module compiles. The attribute bites: a MetaM check
+    `isDefEq (const c) (c's value)` at `.default` is false for all seven with the attribute and true without it
+    (.lake/scratch/bite.lean vs bite_ctrl.lean). So none of the `ours` constants in the raw traces is load-bearing; no verdicts.
+  - The two new `_conj` lemmas are uncaptured DEFAULT-FAIL rows (not declared, skipped by the gate). Their only failing node is
+    the terminal `𝟙 ((mk …).map QIF).X₁ ≫ g = g` (the `eqToHom rfl` baked into `restrictedNorm{Coker,Ker}Bridge_a'`, `g` typed
+    at the `quotientToInvariants` spelling), now `exact congrArg (…) (Category.id_comp _)`. Upstream object-spelling defeq:
+    `seam_allow_probe.py … ALLCFT,Rep.quotientToInvariantsFunctor,CategoryTheory.ShortComplex.map,…` still FAILs, i.e. even
+    every CFT def unfoldable does not suffice. Real cure, if wanted: restate the bridges without the `eqToHom rfl` (with
+    `(restrictedInvCoeffNormRow' D).τ₁`) in RestrictedNormSnakeDeflation'.lean.
+  - Annotations added: `…RestrictedNormSnakeDeltaTransport::maxHeartbeats=400000::restrictedNormCokerConjIso_tateZeroCokernelIso'`
+    and `…::maxHeartbeats=800000::restrictedNormSESδ_bridgeTransport'` (cause `perf`, measured needs).
+  - `tateZeroπ_comp_restrictedInfTransTateIso_zero`: `have hdef := rfl; rw [hdef]` → `rw [restrictedInfTransTateIso]`.
+  Lessons:
+  - Next time, check `git log -S'<decl>' port/cft -- CFT` for every declaration of a ported module: an earlier port may have
+    extracted the same lemma under the same name elsewhere; when the texts differ only in a proof argument, sigdiff's verbatim-move
+    exemption does not fire and an identity retirement-map row (precedent `deflCoeffNeg_hom_coe`) is the honest record.
+  - Next time, state an elementwise rfl API lemma in the DEFINING module: the same `rfl` lemma stated in the consumer picked
+    different module-local `Fintype` instances (each port module now has its own private `Fintype.ofFinite` instance), so `simp`
+    made no progress and `rw` timed out at whnf; moved next to the definition it rewrote at once.
+  - Watch for terminal `congr 1` in port-source: it silently closes the residual by default-transparency rfl (a hidden `ours`
+    seam); replace it by `refine congrArg (· ≫ _) ?_` and prove the residual with `_mk`/`_coe` lemmas.
+  - port-source's `respectTransparency … false in` markers were all removable on rc3 for these modules — try deleting them all
+    first and rebuild (one 30 s targeted build) before deciding which to keep.
+  - Next time, extract the `have` blocks of a heartbeat DEFAULT-FAIL row before reporting: here it put the parent row back under
+    the gate (OK at `.implicit`) and isolated the uncaptured part in two small lemmas; then run the module-wide irreducible
+    compile (TechDebt Part II §8, F34) and check the attribute bites with a MetaM `isDefEq (mkConst c) info.value` at `.default`
+    — one generic check for all constants instead of hand-written rfl bodies (placeholders in such rfl bodies fail to elaborate).

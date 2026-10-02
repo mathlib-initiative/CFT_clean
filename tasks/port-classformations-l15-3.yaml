@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l15-3
 title: "Port 6 ClassFormations module(s), import level 15, slab 8: TateCoeffMapContinuity, TateProfiniteZeroDeflationProjBridge, TateSgTermContinuitySurj, TransportReindexContinuity, UNDegreeZeroFlexibilityLimit, UNRe"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l07-1, port-classformations-l12-1, port-classformations-l12-2, port-classformations-l12-4, port-classformations-l13-4, port-classformations-l14-3]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,31 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 15).
+  Session 1 (2026-10-06): all six modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS.
+  - Retired names: `fixedRep A U` → `Rep.quotientToInvariants A U` (map row; TateSgTermContinuitySurj
+    statement + docstrings). Docstring mentions of `fixedRepMap` (still a CFT def) left as is.
+  - File-level `attribute [local instance] Fintype.ofFinite` (TateCoeffMapContinuity, TateSgTermContinuitySurj)
+    → module-local `private noncomputable local instance` (DeflationTermCompactNeg idiom).
+  - Options removed: the four `respectTransparency.types false` in UNDegreeZeroFlexibilityLimit (pin `φ` in
+    `LinearMap.proj` of `flexTateZeroLimitSubEval`, BUMP §A.1 translation 1, and `refine
+    F.mem_flexTateZeroLimitSub.mpr ?_` instead of `rw [mem_flexTateZeroLimitSub]`).
+    Kept + annotated `cause: upstream`: `profiniteLayerTateZeroIso_hom_tateProfiniteπ` (OrderDual/eqToIso),
+    `tateTransportTerm_continuous_inv` (`tateComplexFunctor` vs `tateComplex` in `tateComplexIsoOfCompatiblePair`).
+  - Seams: `UNFlexibleFamily.toFlexibleFamily` tagged `implicit_reducible` (structure literal, field-for-field);
+    `tateProfiniteZeroIsoQuot` got API lemma `tateProfiniteZeroIsoQuot_hom_apply` (in TateProfiniteZeroIsoQuot.lean);
+    `tateZeroDiagLinear` verdict cited (api-lemma, l08-2), its `_val_apply` used.
+  - `omit [TotallyDisconnectedSpace G] in` on the two Bridge theorems the linter flagged (port-source
+    auto-included the unused instance; dropping it only strengthens the theorems).
+  - TransportReindexContinuity: four private component lemmas extracted (relabelCochains/relabelChains
+    component = funCongrLeft/mapDomain, and their `inv`s) — the two reindex proofs went 45/65 → 34/32 lines.
+  Lessons:
+  - Next time a `LinearMap.proj U` on an `OrderDual`-indexed product fails to synthesize without
+    `respectTransparency.types false`, pin `(φ := fun U => … (OrderDual.ofDual U))` (BUMP.md §A.1 translation 1)
+    and replace `rw [mem_…]` on the resulting submodule by `refine (mem_…).mpr ?_` — that freed all four flags here.
+  - Next time the linter asks for `omit [Inst] in` on a ported theorem, check whether a later proof uses a
+    lemma that still carries the instance (here `tateZeroDiagLinear_val_apply` needs `[TotallyDisconnectedSpace G]`):
+    deleting the binder from the section `variable` instead breaks those callers; omit per theorem.
+  - Watch for: `≪≫` of an iso between `tateComplex _` and one between `(tateComplexFunctor k H).obj _`
+    (`tateComplexIsoOfCompatiblePair`) — every consumer that rewrites with `Iso.trans_inv` needs
+    `respectTransparency.types false`; an upstream `tateComplexFunctor_obj` simp/reducible fix would free them.
+  harvested: port-slab-07-finalize

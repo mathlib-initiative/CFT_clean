@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.IsFundamentalClass",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`isFundamentalClass_iff` (`:= Iff.rfl`); `tateRes_isFundamentalClass` rewrites with it",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.TateNakayama.ClassModule/Duality (.lake/seams3.json before, .lake/seams4.json after): tateRes_isFundamentalClass needs_ours → none"
+  }
+ ],
+ "reason": "Prop-valued definition; the unfolding lemma is its interface",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

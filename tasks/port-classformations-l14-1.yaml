@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l14-1
 title: "Port 6 ClassFormations module(s), import level 14, slab 8: DeflationTermCompactNeg, DeflationTermCompactNegOne, DegreeZeroFlexibilityResidualLift, DegreeZeroFlexibilitySurjective, LayerTateProfiniteGrp, NegOne"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l05-1, port-classformations-l13-1, port-classformations-l13-2, port-profinitecohomology-l02-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,32 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 14).
+
+  2026-10-07 (session 1): all 6 modules ported, full build green, GATE PASS (83 theorems in 9 modules,
+  hidden ours 0, declared ours 1).
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map entry exists); `fixedRep_ρ_mk_coe` still exists.
+    File-level `attribute [local instance] Fintype.ofFinite` (DeflationTermCompactNeg) -> a private local instance
+    (RelativeTNDimShift idiom). Deprecations: `coe_finset_sum`->`coe_finsetSum`, `continuous_finset_sum`->`continuous_finsetSum`,
+    `if_pos/if_neg`->`ite_eq_left/right`, `Set.mem_setOf_eq`->`Set.mem_ofPred_eq`.
+  - Tagged `@[implicit_reducible]` (verdict files written): `quotOfQuotONS` (DeflationTermCompact), `residualQuotRep`,
+    `negOneQuotKerTransition`, `flexTateZeroTargetComp`/`flexTateZeroFibreObj`/`flexTateZeroFibreFunctor`
+    (DegreeZeroFlexibilityFibreSystem). API lemmas: `mem_negOneQuotFibreSet`, `mem_flexTateNegOneLimit` (NegOneFlexibilityLimit).
+  - port-source's four `.types false in` markers: three not load-bearing after the tags (removed); the one on
+    `residualDenomLimit_coe_mem_universalNorms` is an OrderDual upstream seam (annotated).
+  - Declared: `interTermTopology_continuous_coeffNormNormKer` (needs `interLevelCompact`, verdict api-lemma from l13-1; the
+    API lemma `interLevelCompact_topology` does not rewrite the statement's topology term).
+  - `erw [deflCoeff_hom_apply]` -> `rw [← Representation.IntertwiningMap.toLinearMap_apply, deflCoeff_hom_apply]`.
+  - Extracted `IsLevelCompact.isEmbedding_sigmaMap_one` (DeflationTermCompact) from the two coefficient continuity proofs.
+    Extraction target left: a `Finsupp` "single x a ↦ single (f x) (φ a) is continuous" lemma for
+    `wholeTermTopology_continuous_deflationChainsTerm` and its port-source siblings.
+
+  Lessons:
+  - next time a deflation coefficient lemma is stated with `.hom.toLinearMap a` and the goal shows `(Rep.Hom.hom f) a`,
+    use `rw [← Representation.IntertwiningMap.toLinearMap_apply, lemma]` instead of `erw`.
+  - next time, re-test every port-source `backward.isDefEq.respectTransparency.types false in` marker AFTER tagging the
+    wrappers the seamcheck names: 3 of 4 here became dead once `negOneQuotKerTransition`/`residualQuotRep` were tagged.
+  - watch for `rw [interLevelCompact_topology]` failing with "did not find pattern" even after `rw [flexFactorTopology]`
+    when the statement elaborated its `Fintype` instance from a different source; budget-wise, declare and cite the verdict.
+  - next time, look for the same sub-proof (here the `sigmaMap A 1` closed embedding, 4+ copies) across siblings before
+    writing the long-proof comment: the extraction is cheap when the module both consumers import is already being touched.
+  harvested: port-slab-07-finalize

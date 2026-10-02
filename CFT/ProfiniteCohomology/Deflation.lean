@@ -185,6 +185,9 @@ induced by the projection `G ↠ G/U` together with the coinvariant projection
 The general layer form `coinf : Hⱼ(G/V, A^V) → Hⱼ(G/U, (A^V)_{U/V})` is this
 applied to `A := Rep.quotientToInvariants A V` and the normal subgroup `U/V ≤ G/V`. -/
 -- blueprint.tex profinite-cohom:deflation (clause (i): coinflation on homology)
+-- Transparent wrapper (one component of Mathlib's `groupHomology.coinfNatTrans`):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def coinflationHomology :
     groupHomology A n ⟶ groupHomology (quotientToCoinvariants A U) n :=
   (groupHomology.coinfNatTrans (k := k) U n).app A
@@ -6534,6 +6537,8 @@ noncomputable def h0CoeffNorm :
     (coinvariantsFunctor k G).obj A ⟶
       (coinvariantsFunctor k (G ⧸ U)).obj (Rep.quotientToInvariants A U) :=
   (coinvDoubleIso A U).hom ≫ (coinvariantsFunctor k (G ⧸ U)).map (coeffNorm A U)
+
+attribute [implicit_reducible] h0CoeffNorm
 
 omit [Finite G] in
 lemma h0CoeffNorm_apply_mk (x : A.V) :

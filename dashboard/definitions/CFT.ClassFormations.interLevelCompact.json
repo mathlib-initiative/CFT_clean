@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.interLevelCompact",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `interLevelCompact_topology`; `continuous_invariantsInclToFixed` and `continuous_wholeLayerZeroLift` `rw [interLevelCompact_topology]` before peeling the induced topology",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_DeflationTermCompact.json CFT.ClassFormations.DeflationTermCompact -> no failing theorem names the definition"
+  }
+ ],
+ "reason": "Structure-built `IsLevelCompact` (not a wrapper); `interLevelCompact_topology` (rfl: the `topology` field is `interTopology`) is the API.",
+ "task": "port-classformations-l13-1",
+ "date": "2026-10-01"
+}

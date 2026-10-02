@@ -343,6 +343,12 @@
    "commit": "99abcf8b2",
    "date": "2026-10-01",
    "note": "cft → CFT_clean port, slab 5: 72 modules (PR #25, merged 2026-10-01): 553 theorems seam-checked, hidden `ours` 0, declared `ours` 6 with verdicts, 82 wrappers tagged; one real seam behind an uncaptured row fixed by the finalize (§F34); PR-level check of its 61 Lean files vs main: 1007 theorems, hidden 0, declared 13 annotated. TechDebt: §P5, §F34 + 8 re-harvested lessons."
+  },
+  {
+   "label": "Port slab 6 (PR #26)",
+   "commit": "a42a65732",
+   "date": "2026-10-01",
+   "note": "cft → CFT_clean port, slab 6: 51 modules (PR #26, merged 2026-10-01): 659 theorems seam-checked, hidden `ours` 0, declared `ours` 5 with verdicts, 116 wrappers tagged; three `ours` seams behind uncaptured rows of modules already on main fixed by the finalize (§P6); PR-level check of its 105 Lean files: 1219 theorems, hidden 0, declared 6; the three heartbeat-timeout theorems of MixedTargetCocone re-checked at 10x budget and with all ours constants irreducible: clean. First window harvest: +102 TechDebt lines, 35 tasks marked harvested."
   }
  ]
 }

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.indTraceCoinv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (HomologyIndIsoBaseCoinvariants.lean): `(coinvTensorTrivialIso _).inv ≫ coinvariantsTensorIndHom S.subtype C (Rep.trivial k G k) ≫ (coinvTensorTrivialIso C).hom`, a composite of three known maps",
+   "outcome": "tag compiles and all dependents rebuild green; the definition drops out of the recorded load-bearing set of `restrictNormCoeffComposite_apply`, but the theorem still needs its marker (the remaining needs are listed in its annotation)",
+   "evidence": "tags applied + marker on restrictNormCoeffComposite_apply deleted: `lake build CFT.ProfiniteCohomology.HomologyMackeyCoinvariantsBaseChar` fails at HomologyMackeyCoinvariantsBaseChar.lean:347:7 (the `erw [hom_toModuleCatHom_apply, …]` step, line 351 of the committed file) `Tactic rewrite failed: Did not find an occurrence of the pattern (ModuleCat.Hom.hom (Hom.toModuleCatHom ?f)) ?v` (the `simp only [ModuleCat.hom_comp, LinearMap.comp_apply]` split stops after factor 1 at the Mathlib `Rep.quotientToCoinvariantsFunctor` obj junction); marker restored. seamcheck --cache none --out .lake/seams_bc2.json with the tags: the row's needs_ours is [quotientToCoinvariantsIndCorLayerIso, quotientToCoinvariantsIndIso, Rep.indComp, Rep.indFunctorCompIso] — this definition no longer appears (before: .lake/seams_bc.json / .lake/port-seams.json listed it); full lake build green"
+  }
+ ],
+ "reason": "Transparent composite of three known maps (two right-unitor isos around Mathlib's coinvariants Shapiro map); tagged in its defining module. Its consumer `restrictNormCoeffComposite_apply` keeps a declared seam, but no longer on this definition: what remains is the quotientToCoinvariantsFunctor junction of `restrictNormCoeffComposite` and the four leftAdjointUniq-based isos (existing api-lemma verdicts); generator API `indTraceCoinv_mk_indVMk`.",
+ "task": "port-profinitecohomology-l12-1",
+ "date": "2026-10-03"
+}

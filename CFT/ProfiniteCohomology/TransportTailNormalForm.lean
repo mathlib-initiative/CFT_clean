@@ -158,6 +158,10 @@ is the residual cost — green at 400000 heartbeats (down from the previous
 iso, not a degree-cast/shift junction, so the transport API does not package
 it. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (shared coinvariants-side prefix)
+-- Transparent wrapper (a composite of two `groupHomology.functor` images of known maps; the
+-- stated codomain names the sealed core `corLayerShapiroCoeff`): `implicit_reducible`
+-- (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def transportTailPrefix (n : ℕ) :
     groupHomology ((Rep.quotientToCoinvariantsFunctor (k := k) U).obj A) n ⟶
       -- Stated codomain sealed to the opaque Shapiro core `corLayerShapiroCoeff A U K`
@@ -189,6 +193,9 @@ coefficient morphism folds the induction-along-`corLayerEquiv` relabel back onto
 the original coinvariants coefficient by precomposing with
 `(indEquivRes …).inv`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (K-level Shapiro normal form)
+-- Transparent wrapper (a composite of known maps behind instance-only `haveI`s), unfolded by
+-- `transportTailNormalForm_eq_map_coeffR`: `implicit_reducible` (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def transportTailNormalForm (n : ℕ) [NeZero n] :
     haveI : Fintype ↥(U.subgroupOf K) := Fintype.ofFinite _
     haveI : Fintype ↥(corLayerSubgroup K U) := Fintype.ofFinite _

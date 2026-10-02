@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.flexTateNegOneLimit",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_flexTateNegOneLimit` (Iff.rfl, stated with `.hom`) to NegOneFlexibilityLimit.lean; `negOneQuotTargetComp_coherent` is `(F.mem_flexTateNegOneLimit.mp (F.mem_flexTateNegOneLimitSub.mp z.2)) hh`",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 6 l14-1 modules>: before, `negOneQuotTargetComp_coherent` needed flexTateNegOneLimit; after, it passes at `.implicit`."
+  }
+ ],
+ "reason": "An instance of `AddInvLim`; the membership lemma is the API (mirror of `flexTateZeroLimit`'s verdict).",
+ "task": "port-classformations-l14-1",
+ "date": "2026-10-07"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l13-3
 title: "Port 6 ClassFormations module(s), import level 13, slab 7: RelBaseVUSlice, RestrictedDeflationZeroIdentity, RestrictedNormSnakeDeflation, TateLESBoundaryZeroSnakeDescent, TateLESBoundaryZeroSnakeMixedHom, Tate"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l04-1, port-classformations-l05-1, port-classformations-l06-1, port-classformations-l09-1, port-classformations-l10-1, port-classformations-l11-2, port-classformations-l12-2, port-classformations-l12-3, port-profinitecohomology-l02-1, port-profinitecohomology-l02-4]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,60 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 13).
+  Session 1 (2026-10-02): all six modules ported, green, gate-clean (see commit log).
+  - Retired names (existing map rows only): `fixedRep X U` -> `Rep.quotientToInvariants X U` (all six; lemma names
+    `fixedRep_ρ_mk_coe`/`fixedRepMap` are live); `infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`
+    (RestrictedNormSnakeDeflation, same argument order). No map entries added.
+  - File-level options: `attribute [local instance] Fintype.ofFinite` dead in TateLESBoundaryZeroSnakeMixedHom (deleted);
+    load-bearing in RestrictedNormSnakeDeflation (statements of `normSnakeCokerLeg_e_cok` etc. need `Fintype` from
+    `Finite`), replaced by the named `private noncomputable local instance instFintypeOfFiniteRestrictedNormSnakeDeflation`
+    (tree idiom, cf. CFT/Triviality/*). `set_option maxSynthPendingDepth 6` (Descent) dead, deleted.
+  - Scoped markers: all `respectTransparency.types false` dead except `unResidualNorm_descZero` (MixedHom); all
+    `maxHeartbeats` dead except `unResidualNorm_descZero` (400000) and `restrictedNormSnakeδ_naturality_QLegTransport`
+    (600000, RNSD). Kept declared `respectTransparency false`: `unMixedSnakeKerLeg`, `unMixedSnakeCokerLeg` (load-bearing
+    set Mathlib-only -> annotated `upstream`), `restrictedNormSnakeδ_naturality_QLegTransport` (passes seamcheck;
+    the flag is an elaboration-cost toggle: without it the `rw [← hcok, reassoc_of% hQ]` times out at `isDefEq`).
+  - Tagged `@[implicit_reducible]` (via `attribute [...]` after the def; verdict files under dashboard/definitions/):
+    new modules: normLimitForward, normSurjFibreSet, normSurjFibreObj, normSurjFibreFunctor, unSnakeSourceFromL₀,
+    restrictedAmbientNormSub, restrictedH0CoeffNorm, restrictedH0CoeffNormNormKer, restrictedInvToCoinv,
+    restrictedInvCoeffNormLE, restrictedNormSnakeQL₀X₃Iso/QL₃X₁Iso, restrictedH0CoeffNorm{Co,}invariants_changeOfGroupIso,
+    restrictedNormKerLegTransport_a, unMixedSnakeL₀X₃Iso, unMixedSnakeHomN; landed modules: unLayerInvariantsIncl,
+    unMixedSnakeInput, unMixedVert, unInvariantsInclVert (TateLESBoundaryZeroSnakeMixed), restrictedNormSnakeHomQ(')
+    (RestrictedNormSnake), h0CoeffNorm (ProfiniteCohomology/Deflation; 3 consumer files, full build green).
+    Api-lemma repoints (existing verdicts cited): layerNormLimit/AddInvLim (`rw [layerNormLimit, mem_AddInvLim]` after
+    destructuring the subtype), UNNormImageSurjAt (equation lemma), IsContinuousFixedMap (`isContinuousFixedMap_iff`),
+    unNormImageRepHom (`unSurjColumn_g` + `unNormImageRepHom_hom_apply`); new verdict UNSurjHyp (api-lemma:
+    `exists_cofinal_unNormImageSurj`). seamcheck: hidden `ours` 17 -> 0; declared `ours` 0.
+  - erw: the one `erw` (MixedHom `hNmk`) became `rw [normCoinvariantsToInvariants, ModuleCat.hom_ofHom, lift_mk,
+    codRestrict_apply]`.
+  - Long proofs: restrictedH0CoeffNorm_mapsTo_normKer (46), restrictedH0CoeffNormNormKer_self (44 after extracting
+    `coinvariantsResEquiv_symm_mk`), unResidualNorm_descZero (56): three-questions comments above each; length is
+    coercion bookkeeping of nested subrepresentation carriers, not strategy.
+  - Warnings: `unusedSectionVars` handled with `omit [...] in` (21 declarations in RestrictedNormSnakeDeflation, the 8
+    cascading ones included); 3 remain scoped `set_option linter.unusedSectionVars false in`
+    (restrictedH0CoeffNorm_normCoinvariantsToInvariants_coe/_conj_coe, restrictedH0CoeffNormNormKer_self) because the
+    never-closed `section RestrictedNormSnake` (L172 to the end) shadows `G`/`V`/`U` in their nested sections (`G✝`), so
+    `omit` cannot name the binders; 3 `defProp` kept with the precedent comment; `show` -> `change`, `letI/haveI` -> `let/have` on Prop goals, deprecated
+    `Set.mem_setOf_eq`/`coe_finset_sum` renamed, ~90 long lines wrapped mechanically (paren-depth wrapper).
+  - Revision (reviewer round 1): have/rw ladders removed — conjLeg_coe and NormKer_self use the existing
+    `restrictedInfTransCoeffIso_hom_hom_apply`; new API lemma `restrictedH0CoeffNormNormKer_hom_apply_coe` (rfl, next to
+    the def) replaces the `hz` ladder; restrictedNormSnakeQ_cokObjEq/_kerObjEq are now plain `rfl` (seamcheck: not a
+    FAIL row); normSurjFibreSet_isClosed is `rw [normSurjFibreSet]; exact isClosed_eq hcont continuous_const`.
+    unSnakeTargetPres: `set_option linter.unusedVariables false in` deleted, `hV` consumed by `have _ := hV` in the body
+    (TechDebt §21) — FOR EDISON: statement variable `hV : UNNormImageSurjAt A A'' j V` of
+    `CFT.ClassFormations.unSnakeTargetPres` is unused by the construction (port-source statement kept).
+    descZero annotation `needs` aligned to seamcheck's set. seamcheck re-run on the 3 changed modules: hidden `ours` 0.
+  Lessons:
+  - Next time, replacing a `set_option linter.unusedSectionVars false in` with `omit [...] in` drops those instance
+    arguments from the lemma, so lemmas that used them only through it start warning too: rebuild and iterate (here 13
+    omits cascaded into 8 more, two rebuilds); the warning's line is the `lemma` keyword, put the `omit` above the docstring.
+  - Next time, run seamcheck on the ported modules right after they are green and tag every `CFT.*` wrapper it names
+    (including the ones in *declared* rows) before touching markers: here the tags alone freed 6 of 9 scoped markers in
+    MixedHom, including two `maxHeartbeats` bumps (measured: one 8 s `lake build` per retry).
+  - Next time, watch for `rw [foo] at hz` where `hz : z.val ∈ foo …` and `z : ↥(foo …)`: the motive fails because `foo`
+    also occurs in `z`'s type; `obtain ⟨x, hx⟩ := z` first, then rewrite `hx` (a `simp only … at` instead launders a seam).
+  - Next time, tagging a wrapper in a deep module (here `h0CoeffNorm` in Deflation, 210 dependents) cost only ~2 min on
+    the dependent chain and ~3.5 min for the full rebuild (`lake build`, measured) — do not defer such tags to save time.
+  - Next time, a `--`-comment above a removed `set_option … in` marker becomes stale prose plus a blank line inside the
+    command (the `emptyLine` linter fires): delete the comment block with the marker.
+  harvested: port-slab-07-finalize

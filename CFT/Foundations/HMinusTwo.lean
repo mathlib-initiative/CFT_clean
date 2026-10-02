@@ -79,6 +79,7 @@ as reusable declarations. -/
 `ℤ ↪ ℚ` the canonical inclusion (`Algebra.linearMap ℤ ℚ`) and `ℚ → ℚ/ℤ` the
 quotient map by `ℤ·1 = Submodule.span ℤ {(1 : ℚ)}`.
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), dual clause SES -/
+@[implicit_reducible]
 noncomputable def qSESModule : ShortComplex (ModuleCat.{0} ℤ) :=
   ShortComplex.mk (ModuleCat.ofHom (Algebra.linearMap ℤ ℚ))
     (ModuleCat.ofHom (Submodule.mkQ (Submodule.span ℤ {(1 : ℚ)})))
@@ -122,6 +123,7 @@ noncomputable instance : PreservesFiniteColimits (Rep.trivialFunctor ℤ G) :=
 `Rep ℤ G`, obtained by applying `Rep.trivialFunctor` to `qSESModule`. Its terms
 are defeq to `Rep.trivial ℤ G ℤ`, `Rep.trivial ℤ G ℚ`, and `QZMod`.
 -- blueprint.tex foundations:H-2-ab (Prop. 1.20), dual clause SES -/
+@[implicit_reducible]
 noncomputable def qSES : ShortComplex (Rep ℤ G) :=
   (Rep.trivialFunctor ℤ G).mapShortComplex.obj qSESModule
 

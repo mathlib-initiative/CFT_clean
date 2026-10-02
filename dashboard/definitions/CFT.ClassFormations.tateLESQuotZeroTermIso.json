@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateLESQuotZeroTermIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (TateLESQuotZeroLimitIso.lean, this task)",
+   "outcome": "tateLESQuotZeroTermIso_inv_π no longer needs it; its remaining need `tateZeroDiagLinear` was repointed to the existing API lemma `tateZeroDiagLinear_val_apply`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ClassFormations.FlexibilityNegOneCompatSquare CFT.ClassFormations.TateLESQuotZeroLimitIso"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso composite `(Functor.Initial.limitIso …).trans ((layerTateZeroFullLimitIso B).trans (tateZeroLinearQuotEquiv B hB).toModuleIso)` of named isos.",
+ "task": "port-classformations-l17-1",
+ "date": "2026-10-02"
+}

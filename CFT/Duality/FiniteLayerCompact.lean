@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: CFT contributors
 -/
 import CFT.Duality.HomRep
+import CFT.ForMathlib.RepresentationTheory.Homological.TateCohomology.Topology
 import Mathlib.Topology.Algebra.Module.Basic
 import Mathlib.Topology.Algebra.Group.ZPow
 import CFT.ProfiniteCohomology.Deflation
@@ -127,7 +128,7 @@ section TermTopology
 
 variable (A C : Rep ℤ G) [Module.Finite ℤ A]
   (hlc : IsLevelCompact (homRep A C)) (U : OpenNormalSubgroup G)
-  [Finite (G ⧸ (U : Subgroup G))]
+  [hQ : Finite (G ⧸ (U : Subgroup G))]
 
 private abbrev coeffMod : Type :=
   ↥(Rep.quotientToInvariants (homRep A C) (U : Subgroup G))
@@ -148,69 +149,36 @@ blueprint.tex ~8218–8235). Every term of `tateComplex M`, with
 `CFT.Foundations.Annihilation.finite_tateComplex_X`.) -/
 -- blueprint.tex dual:topological-pairing (a) (product topology on tateComplex terms)
 @[reducible] noncomputable def termTopology :
-    ∀ j : ℤ,
-      TopologicalSpace ((tateComplex (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))).X j)
-  | (m : ℕ) =>
-      @Pi.topologicalSpace (Fin m → (G ⧸ (U : Subgroup G)))
-        (fun _ => coeffMod A C U) (fun _ => coeffTopology A C hlc U)
-  | .negSucc m =>
-      TopologicalSpace.induced
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U) ≃+
-            ((Fin m → (G ⧸ (U : Subgroup G))) → coeffMod A C U))
-        (@Pi.topologicalSpace (Fin m → (G ⧸ (U : Subgroup G)))
-          (fun _ => coeffMod A C U) (fun _ => coeffTopology A C hlc U))
+    ∀ j : ℤ, TopologicalSpace
+      ((tateComplex (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))).X j) :=
+  -- The `Fintype` behind the generic topology is pinned to the section's `[Finite (G ⧸ U)]`
+  -- (instead of the one found through the topology of `G`), so that `termTopology` keeps that
+  -- binder exactly as before it became an instance of `tateComplex.termTopology`.
+  @tateComplex.termTopology _ _ _ _ (@instFintypeOfFiniteFiniteLayerCompact _ hQ) _
+    (coeffTopology A C hlc U)
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- Each Tate-complex term is compact for `termTopology`: a product of copies of
 the compact coefficient group (nonneg), or its homeomorphic `Finsupp` image (neg). -/
 -- blueprint.tex dual:topological-pairing (a) (tateComplex terms compact)
 theorem termTopology_compactSpace (j : ℤ) :
-    @CompactSpace _ (termTopology A C hlc U j) := by
-  let : TopologicalSpace (coeffMod A C U) := coeffTopology A C hlc U
-  let : CompactSpace (coeffMod A C U) := coeffTopology_compactSpace A C hlc U
-  match j with
-  | (m : ℕ) => exact Pi.compactSpace
-  | .negSucc m =>
-      let : TopologicalSpace ((Fin m → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U) :=
-        termTopology A C hlc U (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.compactSpace
+    @CompactSpace _ (termTopology A C hlc U j) :=
+  tateComplex.termTopology_compactSpace _ _ (coeffTopology_compactSpace A C hlc U) j
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- Each Tate-complex term is Hausdorff for `termTopology`. -/
 -- blueprint.tex dual:topological-pairing (a) (tateComplex terms Hausdorff)
 theorem termTopology_t2Space (j : ℤ) :
-    @T2Space _ (termTopology A C hlc U j) := by
-  let : TopologicalSpace (coeffMod A C U) := coeffTopology A C hlc U
-  let : T2Space (coeffMod A C U) := coeffTopology_t2Space A C hlc U
-  match j with
-  | (m : ℕ) => exact Pi.t2Space
-  | .negSucc m =>
-      let : TopologicalSpace ((Fin m → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U) :=
-        termTopology A C hlc U (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.t2Space
+    @T2Space _ (termTopology A C hlc U j) :=
+  tateComplex.termTopology_t2Space _ _ (coeffTopology_t2Space A C hlc U) j
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- Each Tate-complex term is a topological additive group for `termTopology`. -/
 -- blueprint.tex dual:topological-pairing (a) (tateComplex terms topological add group)
 theorem termTopology_isTopologicalAddGroup (j : ℤ) :
-    @IsTopologicalAddGroup _ (termTopology A C hlc U j) _ := by
-  let : TopologicalSpace (coeffMod A C U) := coeffTopology A C hlc U
-  let : IsTopologicalAddGroup (coeffMod A C U) :=
-    coeffTopology_topologicalAddGroup A C hlc U
-  match j with
-  | (m : ℕ) => exact Pi.isTopologicalAddGroup
-  | .negSucc m =>
-      let : TopologicalSpace
-          ((tateComplex (Rep.quotientToInvariants (homRep A C) (U : Subgroup G))).X
-            (Int.negSucc m)) :=
-        termTopology A C hlc U (Int.negSucc m)
-      exact Topology.IsInducing.isTopologicalAddGroup
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U) ≃+
-            ((Fin m → (G ⧸ (U : Subgroup G))) → coeffMod A C U)) ⟨rfl⟩
+    @IsTopologicalAddGroup _ (termTopology A C hlc U j) _ :=
+  tateComplex.termTopology_isTopologicalAddGroup _ _
+    (coeffTopology_topologicalAddGroup A C hlc U) j
 
 end TermTopology
 
@@ -262,34 +230,10 @@ the product topologies. -/
 -- blueprint.tex dual:topological-pairing (a) (nonneg differential continuous)
 theorem termTopology_continuous_cochain_d (n : ℕ) :
     @Continuous _ _ (termTopology A C hlc U (n : ℤ)) (termTopology A C hlc U ((n : ℤ) + 1))
-      ⇑((tateComplex (coeffM A C U)).d (n : ℤ) ((n : ℤ) + 1)).hom := by
-  let : TopologicalSpace (coeffMod A C U) := coeffTopology A C hlc U
-  let : IsTopologicalAddGroup (coeffMod A C U) :=
-    coeffTopology_topologicalAddGroup A C hlc U
-  -- On nonnegative degrees the Tate differential is the inhomogeneous-cochain
-  -- coboundary (`tateComplex_d_ofNat`, `inhomogeneousCochains.d_def`), and both
-  -- terms carry the `Pi` product topology.
-  rw [tateComplex_d_ofNat, groupCohomology.inhomogeneousCochains.d_def]
-  change @Continuous ((Fin n → (G ⧸ (U : Subgroup G))) → coeffMod A C U)
-      ((Fin (n + 1) → (G ⧸ (U : Subgroup G))) → coeffMod A C U)
-      Pi.topologicalSpace Pi.topologicalSpace
-      ⇑(inhomogeneousCochains.d (coeffM A C U) n).hom
-  -- Reduce to continuity in each output coordinate `g : Fin (n+1) → G/U`.
-  refine continuous_pi (fun g => ?_)
-  -- Each output coordinate is `M.ρ (g 0) (f (·∘succ)) + Σ_j (-1)^(j+1) • f (contractNth …)`.
-  simp only [_root_.inhomogeneousCochains.d_hom_apply]
-  refine Continuous.add ?_ (continuous_finsetSum _ (fun j _ => ?_))
-  · exact (coeffTopology_continuous_rho A C hlc U (g 0)).comp (continuous_apply _)
-  -- Each summand `f ↦ (-1)^(j+1) • f (contractNth …)` is continuous: the module
-  -- `ℤ`-scalar action agrees with the additive-group `zsmul` (`int_smul_eq_zsmul`),
-  -- whose continuity is `continuous_zsmul`.
-  · have hev : Continuous (fun a : (Fin n → (G ⧸ (U : Subgroup G))) → coeffMod A C U =>
-        a (Fin.contractNth j (· * ·) g)) := continuous_apply _
-    have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp hev
-    convert hz using 2 with a
-    simp only [Function.comp_apply]
-    exact int_smul_eq_zsmul (Rep.hV2 (coeffM A C U))
-      ((-1 : ℤ) ^ ((j : ℕ) + 1)) (a (Fin.contractNth j (· * ·) g))
+      ⇑((tateComplex (coeffM A C U)).d (n : ℤ) ((n : ℤ) + 1)).hom :=
+  tateComplex.termTopology_continuous_cochain_d
+    (coeffTopology_topologicalAddGroup A C hlc U)
+    (coeffTopology_continuous_rho A C hlc U) n
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Continuity of the strictly-negative-degree Tate differential** (chain
@@ -301,100 +245,10 @@ product topologies. -/
 -- blueprint.tex dual:topological-pairing (a) (neg differential continuous)
 theorem termTopology_continuous_chain_d (m : ℕ) :
     @Continuous _ _ (termTopology A C hlc U (-(m + 2 : ℤ))) (termTopology A C hlc U (-(m + 1 : ℤ)))
-      ⇑((tateComplex (coeffM A C U)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom := by
-  -- Length (~80 lines). Necessary as written: the negative-degree terms are `Finsupp`s whose
-  -- topology is transported through `Finsupp.addEquivFunOnFinite`, so continuity goes
-  -- coordinatewise, through the singleton decomposition of `x`, and then summand by summand of
-  -- `d_single` (the inverse-action face and the alternating `contractNth` faces, the latter
-  -- bridged from the `Rep` ℤ-action to `zsmul`). Extractable: "a linear map between finite
-  -- `Finsupp`s with the transported product topologies is continuous iff it is on singletons"
-  -- — a Mathlib-shaped lemma with this one consumer, not extracted here. Construction: the
-  -- non-instance `termTopology` forces the `@Continuous` bookkeeping. Strategy: direct.
-  classical
-  let τM : TopologicalSpace (coeffMod A C U) := coeffTopology A C hlc U
-  have : IsTopologicalAddGroup (coeffMod A C U) :=
-    coeffTopology_topologicalAddGroup A C hlc U
-  let tDomX : TopologicalSpace ((tateComplex (coeffM A C U)).X (-(m + 2 : ℤ))) :=
-    termTopology A C hlc U (-(m + 2 : ℤ))
-  let tCodX : TopologicalSpace ((tateComplex (coeffM A C U)).X (-(m + 1 : ℤ))) :=
-    termTopology A C hlc U (-(m + 1 : ℤ))
-  let tDom : TopologicalSpace ((Fin (m + 1) → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U) :=
-    termTopology A C hlc U (-(m + 2 : ℤ))
-  let tCod : TopologicalSpace ((Fin m → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U) :=
-    termTopology A C hlc U (-(m + 1 : ℤ))
-  -- The strictly-negative Tate differential is the inhomogeneous-chains boundary `d M m`.
-  have hdhom :
-      ⇑((tateComplex (coeffM A C U)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom
-        = ⇑(groupHomology.inhomogeneousChains.d (coeffM A C U) m).hom := by
-    rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
-    rfl
-  -- Abbreviations for the two `Finsupp` index types and their transporting `AddEquiv`s.
-  set eD : ((Fin (m + 1) → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U) ≃+
-      ((Fin (m + 1) → (G ⧸ (U : Subgroup G))) → coeffMod A C U) :=
-    Finsupp.addEquivFunOnFinite with hEDdef
-  set eC : ((Fin m → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U) ≃+
-      ((Fin m → (G ⧸ (U : Subgroup G))) → coeffMod A C U) :=
-    Finsupp.addEquivFunOnFinite with hECdef
-  -- The two term topologies are (definitionally) the induced product topologies.
-  have hDomEq : termTopology A C hlc U (-(m + 2 : ℤ))
-      = TopologicalSpace.induced eD Pi.topologicalSpace := rfl
-  have hCodEq : termTopology A C hlc U (-(m + 1 : ℤ))
-      = TopologicalSpace.induced eC Pi.topologicalSpace := rfl
-  -- It suffices to prove continuity of `d M m` for the transported topologies.
-  refine Continuous.congr ?_ (fun x => (congrFun hdhom x).symm)
-  -- Coordinate evaluations `x ↦ x g` on the induced domain topology are continuous.
-  have hDomEval : ∀ g : Fin (m + 1) → (G ⧸ (U : Subgroup G)),
-      @Continuous _ _ (termTopology A C hlc U (-(m + 2 : ℤ))) τM
-        (fun x : (Fin (m + 1) → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U => x g) := by
-    intro g
-    have he : @Continuous _ _ (termTopology A C hlc U (-(m + 2 : ℤ))) Pi.topologicalSpace
-        (⇑eD) := by
-      rw [hDomEq]; exact continuous_induced_dom
-    exact (continuous_apply g).comp he
-  -- Continuity into the induced codomain reduces to each coordinate `t`.
-  rw [hCodEq]
-  refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-  -- Reduce `(d M m x) t` to a finite sum of continuous singleton contributions.
-  have hcoord : (fun x : (Fin (m + 1) → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U =>
-        (eC ((groupHomology.inhomogeneousChains.d (coeffM A C U) m).hom x)) t)
-      = fun x => ∑ g : Fin (m + 1) → (G ⧸ (U : Subgroup G)),
-          ((groupHomology.inhomogeneousChains.d (coeffM A C U) m).hom
-            (Finsupp.single g (x g))) t := by
-    funext x
-    change ((groupHomology.inhomogeneousChains.d (coeffM A C U) m).hom x) t = _
-    conv_lhs => rw [(Finsupp.univ_sum_single x).symm]
-    rw [map_sum, Finsupp.finsetSum_apply]
-  refine Continuous.congr ?_ (fun x => (congrFun hcoord x).symm)
-  refine continuous_finsetSum Finset.univ (fun g _ => ?_)
-  -- Expand the `t`-coefficient of `d (single g (x g))` via `d_single`, in place so the
-  -- module scalar action is kept in the form produced by `d_single`.
-  -- Expand the `t`-coefficient of `d (single g (x g))` via `d_single` (rewritten under the binder
-  -- with `conv`, since `d_single` fires only through the concrete-category coercion).
-  conv in ((groupHomology.inhomogeneousChains.d (coeffM A C U) m).hom _) =>
-    rw [groupHomology.inhomogeneousChains.d_single]
-  simp only [Finsupp.add_apply, Finsupp.single_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply]
-  -- Each summand is continuous in `x` (through the continuous coordinate `x ↦ x g`).
-  refine Continuous.add ?_ ?_
-  · by_cases h : (fun i => g i.succ) = t
-    · simp only [ite_eq_left h]
-      exact (coeffTopology_continuous_rho A C hlc U (g 0)⁻¹).comp (hDomEval g)
-    · simp only [ite_eq_right h]; exact continuous_const
-  · refine continuous_finsetSum Finset.univ (fun j _ => ?_)
-    by_cases h : Fin.contractNth j (· * ·) g = t
-    · simp only [ite_eq_left h]
-      -- Goal: `Continuous (fun x => (-1)^(j+1) • (x g))`, `•` the coefficient module ℤ-action
-      -- carried through `d_single` (the Tate-chain `Rep`-module action `(coeffM A C U).hV2`).
-      -- This is only *propositionally* (not definitionally) the additive-group `zsmul`, so we
-      -- prove continuity for the `zsmul` action (`continuous_zsmul`, precomposed with the
-      -- continuous coordinate map `hDomEval g`) and bridge pointwise to the module action via
-      -- `int_smul_eq_zsmul` with the exact module instance `(coeffM A C U).hV2` (all ℤ-module
-      -- structures on an `AddCommGroup` agree).
-      have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp (hDomEval g)
-      refine hz.congr (fun x => ?_)
-      -- BUMP (A.1): `Function.comp_apply` is rfl; `simp only` refuses the goal at implicit
-      -- transparency, so close it directly.
-      exact (int_smul_eq_zsmul (coeffM A C U).hV2 _ _).symm
-    · simp only [ite_eq_right h]; exact continuous_const
+      ⇑((tateComplex (coeffM A C U)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom :=
+  tateComplex.termTopology_continuous_chain_d
+    (coeffTopology_topologicalAddGroup A C hlc U)
+    (coeffTopology_continuous_rho A C hlc U) m
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Continuity of the norm-seam Tate differential** `d (-1) 0 = Rep.tateNorm M`.
@@ -403,68 +257,10 @@ The Tate norm `Σ_{h ∈ G/U} h·(-)` is a finite sum of continuous action maps
 -- blueprint.tex dual:topological-pairing (a) (norm-seam differential continuous)
 theorem termTopology_continuous_tateNorm :
     @Continuous _ _ (termTopology A C hlc U (-1)) (termTopology A C hlc U 0)
-      ⇑((tateComplex (coeffM A C U)).d (-1) 0).hom := by
-  -- Length (~50 lines). Necessary: the norm seam goes through the `Unique` index
-  -- `Fin 0 → G/U`, so the Tate norm is computed on a chain (`hval`) before the transported
-  -- topology can be compared with the product one. No general lemma beyond `hnorm` (continuity
-  -- of `ρ.norm` from that of each `ρ h`, a one-line `continuous_finsetSum`); no construction
-  -- problem; direct strategy.
-  let : TopologicalSpace (coeffMod A C U) := coeffTopology A C hlc U
-  let : IsTopologicalAddGroup (coeffMod A C U) :=
-    coeffTopology_topologicalAddGroup A C hlc U
-  -- Pin the `ℤ`-module instance of the coefficient carrier to the one carried by
-  -- the representation (its `hV2`), so `Representation.norm` elaborates against the
-  -- same instance that `(coeffM A C U).ρ` uses (avoiding the `AddCommGroup.toIntModule`
-  -- vs `hV2` clash for `Rep ℤ`).
-  let : Module ℤ (coeffMod A C U) := (coeffM A C U).hV2
-  -- Continuity of the coefficient norm `M.ρ.norm = ∑_{h ∈ G/U} M.ρ h`.
-  have hnorm : @Continuous _ _ (coeffTopology A C hlc U) (coeffTopology A C hlc U)
-      ⇑((coeffM A C U).ρ.norm) := by
-    have hval : ⇑((coeffM A C U).ρ.norm)
-        = fun x => ∑ h : G ⧸ (U : Subgroup G), (coeffM A C U).ρ h x := by
-      funext x
-      rw [Representation.norm, LinearMap.sum_apply]
-    rw [hval]
-    exact continuous_finsetSum Finset.univ
-      (fun h _ => coeffTopology_continuous_rho A C hlc U h)
-  -- Register the domain/codomain topologies as instances so we can use the
-  -- instance-based `Continuous` API (`.comp`, `continuous_induced_dom`, `.congr`).
-  let tD : TopologicalSpace ((Fin 0 → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U) :=
-    termTopology A C hlc U (-1)
-  -- The seam differential is the Tate norm; move to the instance-based `Continuous`.
-  rw [tateComplex_d_neg_one]
-  change Continuous ⇑((coeffM A C U).tateNorm.hom)
-  -- The domain carries the topology induced by `Finsupp.addEquivFunOnFinite`.
-  set e := (Finsupp.addEquivFunOnFinite :
-      ((Fin 0 → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U) ≃+
-        ((Fin 0 → (G ⧸ (U : Subgroup G))) → coeffMod A C U)) with he
-  -- Value of the Tate norm on a finite chain over the singleton index `Fin 0 → G/U`:
-  -- the constant function `_ ↦ N_{G/U}(f default)`.
-  have hval : ∀ f : (Fin 0 → (G ⧸ (U : Subgroup G))) →₀ coeffMod A C U,
-      ⇑((coeffM A C U).tateNorm.hom) f = fun _ : (Fin 0 → (G ⧸ (U : Subgroup G))) =>
-        (coeffM A C U).ρ.norm (f default) := by
-    intro f
-    rw [Rep.tateNorm_eq]
-    funext y
-    simp only [ModuleCat.hom_ofHom, Finsupp.lsum_apply]
-    rw [Finsupp.sum_fintype _ _ (fun _ => map_zero _), Fintype.sum_unique, LinearMap.pi_apply]
-    -- `Fintype.sum_unique` and the target lambda pick different `Inhabited` instances
-    -- for the singleton index `Fin 0 → G/U`; they agree by `Subsingleton.elim`.
-    exact congrArg _ (congrArg _ (Subsingleton.elim _ _))
-  -- The transported map `ψ : (Fin 0 → G/U) → M ⟶ ...`, `ψ F = _ ↦ N_{G/U}(F default)`,
-  -- is continuous coordinatewise: each coordinate is `N_{G/U} ∘ (eval default)`.
-  have hψ : Continuous
-      (fun F : (Fin 0 → (G ⧸ (U : Subgroup G))) → coeffMod A C U =>
-        fun _ : (Fin 0 → (G ⧸ (U : Subgroup G))) => (coeffM A C U).ρ.norm (F default)) := by
-    apply continuous_pi
-    intro _
-    exact hnorm.comp (continuous_apply default)
-  -- `φ = ψ ∘ e`: on `f`, `(e f) default = f default`, so both give `_ ↦ N(f default)`;
-  -- transfer continuity of `ψ ∘ e` to the seam via `Continuous.congr` (value-defeq).
-  refine (hψ.comp continuous_induced_dom).congr (fun f => ?_)
-  rw [hval]
-  funext _
-  rfl
+      ⇑((tateComplex (coeffM A C U)).d (-1) 0).hom :=
+  tateComplex.termTopology_continuous_tateNorm
+    (coeffTopology_topologicalAddGroup A C hlc U)
+    (coeffTopology_continuous_rho A C hlc U)
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Continuity of every Tate-complex differential** (`dual:topological-pairing`(a),
@@ -482,25 +278,10 @@ and `tateComplex_d_neg_one`. -/
 -- blueprint.tex dual:topological-pairing (a) (all Tate differentials continuous)
 theorem termTopology_continuous_d (i j : ℤ) :
     @Continuous _ _ (termTopology A C hlc U i) (termTopology A C hlc U j)
-      ⇑((tateComplex (coeffM A C U)).d i j).hom := by
-  by_cases hij : (ComplexShape.up ℤ).Rel i j
-  · rw [ComplexShape.up_Rel] at hij
-    subst hij
-    match i with
-    | (n : ℕ) =>
-        exact termTopology_continuous_cochain_d A C hlc U n
-    | Int.negSucc n =>
-        match n with
-        | 0 =>
-            rw [show (Int.negSucc 0) = (-1 : ℤ) from rfl,
-              show ((-1 : ℤ) + 1) = 0 from by ring]
-            exact termTopology_continuous_tateNorm A C hlc U
-        | Nat.succ m =>
-            rw [show (Int.negSucc (m + 1)) = (-(m + 2 : ℤ)) from rfl,
-              show (-(m + 2 : ℤ) + 1) = (-(m + 1 : ℤ)) from by ring]
-            exact termTopology_continuous_chain_d A C hlc U m
-  · rw [HomologicalComplex.shape _ i j hij, ModuleCat.hom_zero]
-    exact @continuous_const _ _ (termTopology A C hlc U i) (termTopology A C hlc U j) 0
+      ⇑((tateComplex (coeffM A C U)).d i j).hom :=
+  tateComplex.termTopology_continuous_d
+    (coeffTopology_topologicalAddGroup A C hlc U)
+    (coeffTopology_continuous_rho A C hlc U) i j
 
 end DifferentialContinuity
 

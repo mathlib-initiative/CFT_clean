@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.splittingInclMap'",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "rebuilt as a direct `@LinearMap.mk` (`x ↦ (x, 0)`, `map_smul'` via `int_smul_eq_zsmul` on both module structures) instead of an `Eq.mpr` transport of `splittingInclMap` along `Subsingleton.elim C.hV2 toIntModule`; statement (type) unchanged",
+   "outcome": "splittingIncl_apply and splittingIncl_hom_apply are now `:= rfl` (rfl-api); the `eqmpr_linmap_apply` detour is no longer used by any proof",
+   "evidence": "seamcheck CFT.TateNakayama.SplittingModule (.lake/seams.json) before: hidden needs_ours contained splittingInclMap'; after: none (seamcheck run on the committed tree)"
+  }
+ ],
+ "reason": "the `Eq.mpr` cast made every application lemma a seam on `splittingInclMap'`/`splittingIncl`; a structure literal computes",
+ "task": "port-tatenakayama-l22-1",
+ "date": "2026-10-02"
+}

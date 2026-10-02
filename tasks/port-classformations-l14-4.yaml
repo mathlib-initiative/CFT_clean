@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l14-4
 title: "Port 4 ClassFormations module(s), import level 14, slab 8: UNMapSurjective, UNRelNegOneFibreNonempty, UNResidualFixedClosed, UNSurjectivityColumnTransitionSquare"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l06-1, port-classformations-l08-2, port-classformations-l10-1, port-classformations-l12-2, port-classformations-l12-3, port-classformations-l13-2, port-classformations-l13-4, port-classformations-l13-5, port-profinitecohomology-l07-2, port-triviality-l02-1, port-triviality-l07-1]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,47 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 14).
+
+  2026-10-05 (worker session 1): all four modules ported, green, warning-free, GATE PASS (hidden ours 0, declared ours 0).
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row `fixedRep`; dot notation
+    `X.quotientToInvariants U` on lines the rename pushed past 100 chars); `CFT.Foundations.tateCohomologyFunctor` ->
+    bare `tateCohomologyFunctor` (Mathlib's); `CFT.Foundations.tateδ` -> `TateCohomology.δ`,
+    `CFT.Foundations.tateδ_naturality` -> `TateCohomology.δ_naturality` (same statement in Mathlib).
+    `Set.mem_setOf_eq` (deprecated) -> `Set.mem_ofPred_eq`.
+  - File-level `attribute [local instance] Fintype.ofFinite` (TransitionSquare) -> named `noncomputable local instance`
+    (repo idiom, PElementary.lean). The seven `set_option backward.isDefEq.respectTransparency.types false in`
+    (BUMP A.1) all became removable once `unSurjColumnX₁PkgIso` was tagged; removed with their stale comment.
+  - Tags (`@[implicit_reducible]`, verdict files under dashboard/definitions/): UNFlexibleFamily.residualRep/.transition,
+    unUnivNormFamily, unResidualFamily (UNFlexibleFamily.lean); relFibreObj, relFibreFunctor (UNRelFibreSystem.lean);
+    unSurjColumnδ (UNSurjectivityColumnBoundary.lean); unSurjColumnδFlex (…BoundaryFlex.lean); unSurjColumnX₁PkgIso,
+    unSurjColumnX₁Transition, unSurjColumnCompatibleRestrictedSES (TransitionSquare). The four structure-literal / iso
+    tags were each re-tested by removal: all load-bearing.
+  - API repoints (existing verdicts cited): `mem_relFibreSet`, `(mem_layerNormLimit A'').mp`,
+    `layerNormLimitToUniversal_coe`, `rw [UNNormImageSurjAt]`; new api-lemma verdicts: UNSurjHyp
+    (`exists_cofinal_unNormImageSurj`), LayerQCohomologicallyTrivial (`rw [LayerQCohomologicallyTrivial] at h`).
+    `hφ` in `unSurjColumnResidualLayerIso_transition_square` now rewrites with `unResidualLayerPkgIso_hom_coe` /
+    `restrictedNormTransition_coe` instead of unfolding `unSurjColumnResidualLayerRepIso`.
+  - erw: both (`Functor.map_id, Category.id_comp` at `nat`) became `rw`.
+  - Long proofs: `unSurjColumnδ_naturality_middle` 102 -> 68 lines by extracting `unSurjColumnδ_comp_pkgIso_hom`
+    (new theorem, per-layer δ through the packaging iso); `unSurjColumnResidualLayerIso_transition_square` 98 lines,
+    three-questions comment (length = restated 8-argument restrictedDeflationTransition terms; not circular).
+  - Warnings: `omit [TotallyDisconnectedSpace G] in` on 4 UNMapSurjective theorems, `omit [IsTopologicalGroup G]
+    [CompactSpace G] in` on 2 UNResidualFixedClosed + 2 TransitionSquare lemmas (instance binders only; sigdiff cannot
+    see them); `haveI/letI` -> `have/let` on Prop goals; `show` -> `change`; two unused simp args dropped; two `rfl`
+    after closing `rw`s dropped. `unSurjColumnShortExactVQ` stays a proof-valued `def` with
+    `set_option linter.defProp false in` (sigdiff rejects def -> theorem; precedent port-cup-l16-1, RestrictedNormSnake).
+  - Remaining hidden seams are upstream/convention only (Rep.mkIso/Submodule.equivMapOfInjective,
+    Function.Injective, Subgroup.subgroupOf, snakeInput), not budgeted.
+
+  Lessons:
+  - Next time a ported module carries BUMP A.1 `respectTransparency.types false` options, tag the packaging iso /
+    wrapper the options mention first, then strip all the options at once and rebuild: here one tag
+    (`unSurjColumnX₁PkgIso`) freed all seven.
+  - Next time the seamcheck names a `UN*`/`un*` definition, look for its tagged non-UN twin first
+    (`FlexibleFamily.residualRep`, `fibreObj`, `RelBaseV.relFibreObj`): the same tag + reason transfers, costing ~2 tool
+    calls instead of a budget.
+  - Watch for `linter.defProp` on proof-valued defs: `def` -> `theorem` fails the sigdiff (it compares the keyword);
+    use the per-declaration suppression with the reason comment (tasks/port-classformations-l11-2.yaml Lessons).
+  - Watch for explicit-`A` membership lemmas (`mem_layerNormLimit A`): `mem_layerNormLimit.mp` reports "Unknown constant
+    …mem_layerNormLimit.mp", not an arity error.
+  harvested: port-slab-07-finalize

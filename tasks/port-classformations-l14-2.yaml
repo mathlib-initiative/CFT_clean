@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l14-2
 title: "Port 4 ClassFormations module(s), import level 14, slab 8: NormImageHomologyFibreSystem, ResidualFamilyClosed, RestrictedNormSnakeDeflation', TateDeltaLayerContinuity"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l11-2, port-classformations-l12-2, port-classformations-l13-1, port-classformations-l13-3, port-classformations-l13-4, port-profinitecohomology-l02-4]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 8; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,26 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/RestrictedTatePresReconcile.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 15. Moved to `port-classformations-l15-5`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/RestrictedNormSnakeDeflationKerMap.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 15. Moved to `port-classformations-l15-5`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 14).
+  2026-10-01 (worker, port-classformations-l14-2): all four modules ported, green, warning-free, GATE PASS.
+  Retired names repointed: `CFT.ProfiniteCohomology.homology` -> `groupHomology` (NormImageHomologyFibreSystem);
+  `tateδ` -> `TateCohomology.δ`, `Foundations.tateCohomology` -> `tateCohomology` (TateDeltaLayerContinuity);
+  `fixedRep A U` -> `Rep.quotientToInvariants A U` (RestrictedNormSnakeDeflation'). No map entries added.
+  File-level `attribute [local instance] Fintype.ofFinite` (TateDeltaLayerContinuity, RestrictedNormSnakeDeflation')
+  replaced by a named module-local `instFintypeOfFinite…` instance (idiom of TateSnakeRepr / RestrictedNormSnakeDeflation).
+  Tagged `@[implicit_reducible]` (transparent wrappers, verdict files under dashboard/definitions/):
+  `layerNormImageTowerIncl`, `layerUniversalNormsToNormImage` (GeneralDegreeNormKernelThread, `Rep.ofHom ⟨Submodule.inclusion _, _⟩`),
+  `restrictedNormSnakeHomQ''Of`, `restrictedNormSnakeHomQ''` (RestrictedNormSnake', aliases of `normSnakeHom`),
+  `restrictedNormSnakeQL₀X₃Iso'`, `restrictedNormSnakeQL₃X₁Iso'` (aliases of `normSnakeL…Iso`). Hidden `ours` 4 -> 0; the one
+  declared seam (`restrictedNormSnakeδ_naturality_QLegTransport'`) lost its `respectTransparency false` marker; its heartbeat
+  budget measured down 600000 -> 400000 (fails at 200000). Unused section instances: `omit … in` (13 lemmas in Deflation',
+  2 in ResidualFamilyClosed). `linter.defProp`: per-declaration suppression on `restrictedNormSnakeQ_e_{cok,ker}'`
+  (precedent RestrictedNormSnakeDeflation.lean). Long proof: `scLayer_continuous_tateδ` 169 -> 141 lines after extracting
+  `snake_d_mem_range_f` / `snake_lift_d_eq_zero`; rest justified in the comment above it.
+  Lessons:
+  - next time, re-test every declared `respectTransparency false` after tagging the wrappers its `needs` names: here the
+    tags alone made the flag dead and cut the heartbeat budget by a third (one 16 s targeted rebuild per probe).
+  - next time, expect `unusedSectionVars` to report in waves: fixing one batch surfaced 5 more lemmas on the next build;
+    loop "parse warnings -> insert `omit … in` above the docstring -> rebuild" until clean.
+  - next time, after a retirement rename that lengthens a name (`fixedRep` -> `Rep.quotientToInvariants`), wrap lines
+    measuring codepoints (Python `len` on a UTF-8-decoded str), not bytes (`awk length` in the C locale over-reports).
+  harvested: port-slab-07-finalize

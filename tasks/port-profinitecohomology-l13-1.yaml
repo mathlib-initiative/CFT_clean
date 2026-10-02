@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l13-1
 title: "Port 4 ProfiniteCohomology module(s), import level 13, slab 7: ContCochainLayerColim, CorLayerCoeffTransportRep, HomologyRestrictionShapiroCoeffAlignmentDegOne, IndIsoBaseDegreeCyclesReadoff"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-4, port-profinitecohomology-l01-6, port-profinitecohomology-l01-7, port-profinitecohomology-l02-3, port-profinitecohomology-l03-1, port-profinitecohomology-l03-2, port-profinitecohomology-l06-1, port-profinitecohomology-l07-4, port-profinitecohomology-l08-2, port-profinitecohomology-l09-2, port-profinitecohomology-l10-1, port-profinitecohomology-l11-2, port-profinitecohomology-l12-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 7; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,49 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 13).
+
+  Done 2026-10-02 (one session): all four modules ported, green, GATE PASS (hidden ours 0, declared ours 0).
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (ContCochainLayerColim, CorLayerCoeffTransportRep).
+  - Tagged `@[implicit_reducible]` (verdict files under dashboard/definitions/): transportTailNormalForm (in
+    TransportTailNormalForm.lean), transportTailCoeffR, transportTailTailShared, transportTailCoeffL,
+    transportTailCoeffShared (CorLayerCoeffTransportRep), indReadoffFull (IndIsoBaseDegreeCyclesReadoff); augTot: api-lemma
+    (augTot_single now `rw [augTot]` instead of `simp [augTot]`).
+  - HomologyRestrictionShapiroCoeffAlignmentDegOne: file-level `attribute [local instance] Fintype.ofFinite` replaced by
+    `private noncomputable local instance instFintypeOfFiniteHRShapiroCoeffAlignDegOne` (plain deletion broke 11 decls);
+    `[DecidableEq G']` bound in two port-source statements -> `set_option linter.unusedDecidableInType false in` (TechDebt §12).
+  - CorLayerCoeffTransportRep: the region-wide `attribute [local reducible/semireducible]` toggles are now
+    declaration-scoped `attribute [...] X in` (no reset needed); both still load-bearing.
+  - Dead markers removed (one-marker-at-a-time `lake env lean` test, then all-dead combined + 150000-heartbeat headroom
+    compile): 8 in CorLayer, 2 maxHeartbeats in HR, the `respectTransparency false` on indIso_zero_coinv_readoff.
+    Remaining declared markers are upstream/perf, annotated in dashboard/annotations.json (8 entries).
+  - erw: IndIso 1 kept (Mathlib `curriedTensor` vs `tprod` spelling of the coinvariants rep), HR 2 kept for
+    `← homologyMap_comp` (motive ill-typed at instances: `(Rep.barResolution k K).complex` vs bar complex); the
+    `homologyπ_naturality` half of one split off as plain `rw`.
+  - Round 2 (reviewer C2): transportTailCoeffR_hom_mk no longer carries `attribute [local reducible] corLayerCoinvCoeff
+    transportTailCoeffShared in`, the two `change`s or `maxRecDepth 4000`: its rewrites are `rw (transparency := .implicit)`.
+    The marker stays (`Rep.hom_comp` cannot split `iso.hom ≫ indMap …` without it). The row is NOT-CAPTURED (default re-check
+    times out), so it is annotated `construction` with the ours part of the trace (quotientToCoinvariantsIndCorLayerIso,
+    quotientToCoinvariantsIndIso, Rep.indComp, Rep.indFunctorCompIso; all have api-lemma verdicts). Splitting the per-summand
+    step into its own lemma fails at statement elaboration (whnf timeout). transportTailCoeffL_hom_mk: the in-proof
+    `have : Fintype` is dropped; the terminal `exact Rep.indMap_mk` is kept, because `rw (transparency := .implicit)` closes it
+    but makes the row NOT-CAPTURED (with `exact` the row is captured and Mathlib-only, .lake/seams5.json).
+  - Long proofs: three-question comments on HR `…_inner_module` (duplicate comment block removed), `…_inner`, IndIso
+    `indShapiroCyclesReadoff`; none > 100 lines.
+
+  Lessons:
+  - Next time, batch the dead-marker test as one scratch copy per marker (`sed "${l}d"` into `.lake/scratch/one_<M>_<l>.lean`,
+    `xargs -P 8 lake env lean`): 20 markers judged in 47 s; then confirm the dead set combined and with a file-level
+    `set_option maxHeartbeats 150000` in the scratch copy (TechDebt §12 headroom) — 11 of 20 were dead here.
+  - Next time a port-source proof carries `attribute [local reducible] D` for one of our definitions, first tag D
+    `@[implicit_reducible]` (if a wrapper) and run the failing rewrites as `rw (transparency := .implicit) [...]` (TechDebt §8);
+    for an applied `map_sum` that stalls on an instance diamond, name the map: `map_sum (f).hom.hom`. Only if that fails,
+    scope `set_option allowUnsafeReducibility true in attribute [local reducible] D in` on the one declaration and declare
+    the seam `construction` with D in `needs` — never `upstream`, the attribute hides D from seamcheck.
+  - Watch for `rw (transparency := .implicit)` replacing a terminal `exact`: it can make seamcheck's default re-check time
+    out (row NOT-CAPTURED, so the gate skips it). Re-run seamcheck after each such swap and keep the form whose row is captured.
+  - Watch for an `omit`-insertion script walking up from `theorem`: skip `-- blueprint …` line comments between the
+    docstring and the declaration (else `omit` lands after the docstring: "unexpected token 'omit'; expected 'lemma'"),
+    and a stray `-- … -/` line comment after a proof makes seamcheck attach the previous marker to the next theorem.
+  - Extracting tactic-local `∀`-`have`s (elementwise `cyclesMap_i`/`cyclesMap_comp`) as private lemmas made `simp only`
+    stop using them ("simp argument unused") — test the extraction before rewriting the proof around it.
+  harvested: port-slab-07-finalize

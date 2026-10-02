@@ -153,6 +153,23 @@ attribute [implicit_reducible]
   tateNormToInvariants normSubmodule normShortComplexZero tateComplexScZeroIso
   tateCohomologyZeroIso tateZeroπ
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Morphism-level unfolding of the presentation iso `tateCohomologyZeroIso`: its forward
+map is the homology map of the combined chain map `isoSc'.hom ≫ tateComplexScZeroIso.hom`,
+followed by the concrete `moduleCatHomologyIso` and the quotient relabelling along
+`invariants_eq_ker_d₀₁`. Consumers rewrite with this instead of unfolding the iso. -/
+theorem tateCohomologyZeroIso_hom (A : Rep k G) :
+    (tateCohomologyZeroIso A).hom =
+      ShortComplex.homologyMap
+          (((tateComplex A).isoSc' (-1) 0 1 (by simp) (by simp)).hom ≫
+            (tateComplexScZeroIso A).hom) ≫
+        (normShortComplexZero A).moduleCatHomologyIso.hom ≫
+          (Submodule.Quotient.equiv _ _ (LinearEquiv.ofEq _ _ (invariants_eq_ker_d₀₁ A))
+            (normSubmodule_map_ofEq A)).symm.toModuleIso.hom := by
+  rw [tateCohomologyZeroIso]
+  simp only [HomologicalComplex.homologyIsoSc', Iso.trans_hom,
+    ShortComplex.homologyMapIso_hom, ShortComplex.homologyMap_comp, Category.assoc]
+
 /-- Compatibility: `tateZeroπ` followed by the presentation iso is the quotient
 projection `A^G → A^G/N_G A`. -/
 @[simp]

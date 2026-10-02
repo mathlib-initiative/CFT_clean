@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.negOneQuotFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_negOneQuotFibreSet` (Iff.rfl) after the definition; `negOneQuotFibreSet_nonempty`, `negOneQuotFibreSet_isClosed`, `negOneQuotFibreMap_mem` rewrite with it instead of `simp only [negOneQuotFibreSet, Set.mem_setOf_eq]`",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 6 l14-1 modules>: before, the three theorems needed negOneQuotFibreSet; after, the two remaining failures need only `Function.Surjective`/`Set.Nonempty` (convention)."
+  }
+ ],
+ "reason": "Set-builder definition; the membership lemma `mem_negOneQuotFibreSet` is the API (same shape as `flexTateZeroFibreSet`'s verdict).",
+ "task": "port-classformations-l14-1",
+ "date": "2026-10-07"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.residualQuotRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (DegreeZeroFlexibilityResidualLift.lean)",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 6 l14-1 modules>: before, `residualToFullTateZero_range_eq_ker_beta`, `residualQuotInvariantsMap_normImage_le`, `residualQuotRep_norm_mk` needed residualQuotRep; after, none names a CFT definition (Mathlib-only residue) and the `.types` markers of port-source on two of them are no longer needed (removed, build green)."
+  }
+ ],
+ "reason": "`Rep.of` of Mathlib's `Representation.quotient` of the known `A^U` by the known `F.sub U`: a transparent wrapper.",
+ "task": "port-classformations-l14-1",
+ "date": "2026-10-07"
+}

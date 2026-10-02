@@ -1,0 +1,58 @@
+schema_version: "1"
+id: port-cup-l22-1-1-1
+title: "Seam attempts for the 18 landed CFT definitions that CFT/Cup/TateExplicit.lean's proofs unfold"
+status: open
+priority: default
+depends_on: []
+summary: "Spend the PORT_STANDARD rule-3 attempt (<= 25 tool calls each: tag a transparent wrapper, else API lemma, else small restructure) on the 18 CFT definitions from already-landed modules that the seamcheck of the green port of CFT.Cup.TateExplicit names in its load-bearing sets, and write one dashboard/definitions/<name>.json verdict per definition, so that the port of TateExplicit (task port-cup-l22-1-1) can cite verdicts instead of spending the budget."
+description: |
+  Child of `port-cup-l22-1-1` (port of `CFT/Cup/TateExplicit.lean`, 16932 lines at `port-source`).
+
+  ## State you start from
+  The green, warning-free port of the module is kept OUTSIDE the build as
+  `tasks/sources/drafts/TateExplicit.lean` (it cannot land before its seams are dealt with: the gate's
+  rule 2 fails on 48 hidden `ours` seams). To measure it:
+  ```bash
+  cp tasks/sources/drafts/TateExplicit.lean CFT/Cup/TateExplicit.lean
+  lake build CFT.Cup.TateExplicit 2>&1 | grep -E "^error" | head      # ~5 min, timeout 600
+  python3 dashboard/tools/seamcheck.py --repo . --jobs 16 --timeout 3600 --cache auto \
+    --out .lake/seams.json CFT.Cup.TateExplicit                        # ~6 min with 14 slices
+  ```
+  and `git rm --cached`/delete `CFT/Cup/TateExplicit.lean` again before you commit (it must not land from
+  this task). If your tags or API lemmas change a proof of the draft, edit the draft and re-verify it
+  compiles (copy in, build, copy back).
+
+  ## The definitions (seamcheck 2026-10-01 on the draft; count = failing TateExplicit theorems naming it)
+    - `CFT.Cup.tateCocycleClass` ×22 (`CFT/Cup/TateCupCochainDefs.lean`: `(tateCohomologyIsoGroupCohomology B q).inv.hom ((π B q).hom (cocyclesMk y hy))`)
+    - `CFT.Cup.tateCup` ×14 (`CFT/Cup/TateUniqueness.lean`)
+    - `CFT.Foundations.IsCompleteResolutionCocycle` ×8 (`CFT/Foundations/TateNegModel.lean`)
+    - `CFT.Cup.tateNegCupCochain` ×8 (`CFT/Cup/TateCupCochainDefs.lean`)
+    - `CFT.Foundations.tateNegClass` ×5 (`TateNegModel`), `CFT.Foundations.reduceCycle` ×1 (`TateNegModel`)
+    - `CFT.Cup.cupHPairing` ×4 (`CFT/Cup/Cohomology.lean`)
+    - `CFT.Foundations.negDegSeamLiftCanon` ×4, `negSeamCanonSingle` ×4, `negSeamCanonSingleHom` ×2,
+      `negDegSeamPullback` ×1, `negDegSeamDiff` ×1 (`CFT/Foundations/TateConnectingReprNegGeneral.lean`)
+    - `CFT.Cup.shiftDownPairingLeft` ×3, `CFT.Cup.shiftUpPairingRight` ×2 (`CFT/Cup/TateBase.lean`)
+    - `CFT.Foundations.kernelTateToKerNorm` ×2, `negSeamBottom` ×1, `negSeamBottomMap` ×1
+      (`CFT/Foundations/TateConnectingReprNeg.lean`)
+    - `CFT.Foundations.tateCohomologyNegOneIsoKerNorm` ×1 (`CFT/Foundations/Tate.lean`)
+  Definitions that already have verdicts (cite, do not re-spend): `Rep.EquivariantValueFun`, `Cup.bilinearQuotient(Inner)`,
+  `Foundations.indTensorFirstIso/SecondIso`, `Cup.invariantsBilin`, `cup00`, `tateComplexIsoLinearYoneda`, `oneHom`, `pull`,
+  `cyclesCup`, `cochainCupBilin`, `cochainCupMap`.
+
+  ## What is already measured
+  After the draft's 60 dead `respectTransparency.types` flags were deleted (end of session 1) the same seams are hidden:
+  87 hidden `ours` rows, same definition list. A what-if run (on the pre-deletion text) (`seamcheck.py --assume <all 18> --upstream superset`) turned only 5 of the 175 failing
+  theorems into passes (`tateδ_tateH0Class`, `tateCup_explicit_pNeg_base_bridge`, `tateNegCupCochain_smul`,
+  `tateNegCupCochain_add`, `kernelTateToKerNorm_hom_comp_subtype`) and moved hidden `ours` 48 → 44: blanket
+  tagging is NOT the cure here. Expect API lemmas (`tateCocycleClass_def`/an `_apply` form that consumers
+  `rw` with, `IsCompleteResolutionCocycle` unfolding lemma, `tateNegCupCochain_apply`) to be the main
+  instrument; read the per-theorem `err`/`needs` in `.lake/seams.json`.
+
+  ## Deliverable
+  One `dashboard/definitions/<Fully.Qualified.Name>.json` per definition (verdict `tagged` / `api-lemma` /
+  `restructured` / `difficult` with tried/outcome/evidence, or `deferred` naming `port-cup-l22-1-1` when the fix is
+  verified but its consumers live in the draft), the tags / API lemmas in the defining modules, full `lake build`
+  green, `bash scripts/port-gate.sh` GATE PASS on the changed modules, and the draft still compiling.
+notes: |
+  Filed 2026-10-01 by port-cup-l22-1-1 (session 1), which made the module green and warning-free and measured
+  its seams (`.lake/seams.json` is not committed; re-run seamcheck as above, ~6 min).

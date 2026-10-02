@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "the `Continuous.congr` steps of `continuous_invariantsInclToFixed` and `continuous_wholeLayerZeroLift` `rw [Function.comp_apply, sigmaMap_apply, …, layerEquiv_apply_coe]` before the residual `change`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_DeflationTermCompact.json CFT.ClassFormations.DeflationTermCompact -> no failing theorem names the definition"
+  }
+ ],
+ "reason": "Structure-built `LinearEquiv`; the existing rfl lemma `layerEquiv_apply_coe` is the API.",
+ "task": "port-classformations-l13-1",
+ "date": "2026-10-01"
+}

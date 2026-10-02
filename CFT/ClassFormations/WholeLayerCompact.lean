@@ -7,6 +7,7 @@ import CFT.ClassFormations.TateLESDefs
 import CFT.ClassFormations.FlexibilityProduct
 import CFT.ClassFormations.FlexibilityLayerCompact
 import CFT.Foundations.Annihilation
+import CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
 # Part 9: compact topology on the whole-layer Tate groups `Θⁱ(G/U, A^U)`
@@ -111,7 +112,7 @@ end CoefficientTopology
 section TermTopology
 
 variable {A : Rep k G} (hlc : IsLevelCompact A)
-  (U : OpenNormalSubgroup G) [Finite (G ⧸ U.toSubgroup)]
+  (U : OpenNormalSubgroup G) [hQ : Finite (G ⧸ U.toSubgroup)]
 
 private abbrev wholeCoeffMod (A : Rep k G)
     (U : OpenNormalSubgroup G) := ↥(Rep.quotientToInvariants A U.toSubgroup)
@@ -129,66 +130,34 @@ Mirrors `flexTermTopology` / `termTopology` with factor topology
 `wholeCoeffTopology`. -/
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
 @[reducible] noncomputable def wholeTermTopology :
-    ∀ j : ℤ, TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X j)
-  | (m : ℕ) =>
-      @Pi.topologicalSpace (Fin m → (G ⧸ U.toSubgroup))
-        (fun _ => wholeCoeffMod A U) (fun _ => wholeCoeffTopology hlc U)
-  | .negSucc m =>
-      TopologicalSpace.induced
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ wholeCoeffMod A U) ≃+
-            ((Fin m → (G ⧸ U.toSubgroup)) → wholeCoeffMod A U))
-        (@Pi.topologicalSpace (Fin m → (G ⧸ U.toSubgroup))
-          (fun _ => wholeCoeffMod A U) (fun _ => wholeCoeffTopology hlc U))
+    ∀ j : ℤ, TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X j) :=
+  -- The `Fintype` behind the generic topology is pinned to the section's `[Finite (G ⧸ U)]`
+  -- (instead of the one found through the topology of `G`), so that `wholeTermTopology` keeps
+  -- that binder exactly as before it became an instance of `tateComplex.termTopology`.
+  @tateComplex.termTopology _ _ _ _ (@instFintypeOfFiniteWholeLayerCompact _ hQ) _
+    (wholeCoeffTopology hlc U)
 
 /-- Each whole-layer Tate term is compact for `wholeTermTopology`: a product of
 copies of the compact coefficient group (nonneg), or its homeomorphic `Finsupp`
 image (neg). No closedness premise needed. -/
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
 theorem wholeTermTopology_compactSpace (j : ℤ) :
-    @CompactSpace _ (wholeTermTopology hlc U j) := by
-  let : TopologicalSpace (wholeCoeffMod A U) := wholeCoeffTopology hlc U
-  let : CompactSpace (wholeCoeffMod A U) := wholeCoeffTopology_compactSpace hlc U
-  match j with
-  | (m : ℕ) => exact Pi.compactSpace
-  | .negSucc m =>
-      let : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ wholeCoeffMod A U) :=
-        wholeTermTopology hlc U (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.compactSpace
+    @CompactSpace _ (wholeTermTopology hlc U j) :=
+  tateComplex.termTopology_compactSpace _ _ (wholeCoeffTopology_compactSpace hlc U) j
 
 /-- Each whole-layer Tate term is Hausdorff for `wholeTermTopology`. -/
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
 theorem wholeTermTopology_t2Space (j : ℤ) :
-    @T2Space _ (wholeTermTopology hlc U j) := by
-  let : TopologicalSpace (wholeCoeffMod A U) := wholeCoeffTopology hlc U
-  let : T2Space (wholeCoeffMod A U) := wholeCoeffTopology_t2Space hlc U
-  match j with
-  | (m : ℕ) => exact Pi.t2Space
-  | .negSucc m =>
-      let : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ wholeCoeffMod A U) :=
-        wholeTermTopology hlc U (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.t2Space
+    @T2Space _ (wholeTermTopology hlc U j) :=
+  tateComplex.termTopology_t2Space _ _ (wholeCoeffTopology_t2Space hlc U) j
 
 /-- Each whole-layer Tate term is a topological additive group for
 `wholeTermTopology`. -/
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
 theorem wholeTermTopology_isTopologicalAddGroup (j : ℤ) :
-    @IsTopologicalAddGroup _ (wholeTermTopology hlc U j) _ := by
-  let : TopologicalSpace (wholeCoeffMod A U) := wholeCoeffTopology hlc U
-  let : IsTopologicalAddGroup (wholeCoeffMod A U) :=
-    wholeCoeffTopology_isTopologicalAddGroup hlc U
-  match j with
-  | (m : ℕ) => exact Pi.isTopologicalAddGroup
-  | .negSucc m =>
-      let : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X
-          (Int.negSucc m)) :=
-        wholeTermTopology hlc U (Int.negSucc m)
-      exact Topology.IsInducing.isTopologicalAddGroup
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ wholeCoeffMod A U) ≃+
-            ((Fin m → (G ⧸ U.toSubgroup)) → wholeCoeffMod A U)) ⟨rfl⟩
+    @IsTopologicalAddGroup _ (wholeTermTopology hlc U j) _ :=
+  tateComplex.termTopology_isTopologicalAddGroup _ _
+    (wholeCoeffTopology_isTopologicalAddGroup hlc U) j
 
 end TermTopology
 
@@ -206,10 +175,8 @@ omit [IsTopologicalGroup G] [CompactSpace G] [Finite (G ⧸ U.toSubgroup)] in
 Mirrors `flex_neg_one_pow_smul_eq_zsmul`. -/
 private theorem whole_neg_one_pow_smul_eq_zsmul (n : ℕ)
     (y : ↥(Rep.quotientToInvariants A U.toSubgroup)) :
-    ((-1 : k) ^ n) • y = ((-1 : ℤ) ^ n) • y := by
-  rw [← Int.cast_smul_eq_zsmul k ((-1 : ℤ) ^ n) y]
-  push_cast
-  rfl
+    ((-1 : k) ^ n) • y = ((-1 : ℤ) ^ n) • y :=
+  tateComplex.neg_one_pow_smul_eq_zsmul _ n y
 
 /-- **Continuity of the nonnegative-degree whole-layer Tate differential**
 (cochain coboundary), mirroring `flexTermTopology_continuous_cochain_d`. The
@@ -218,176 +185,32 @@ coefficient action `(Rep.quotientToInvariants A U.toSubgroup).ρ (g 0)` is conti
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
 theorem wholeTermTopology_continuous_cochain_d (n : ℕ) :
     @Continuous _ _ (wholeTermTopology hlc U (n : ℤ)) (wholeTermTopology hlc U ((n : ℤ) + 1))
-      ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (n : ℤ) ((n : ℤ) + 1)).hom := by
-  let : TopologicalSpace (wholeCM A U) := wholeCoeffTopology hlc U
-  let : IsTopologicalAddGroup (wholeCM A U) :=
-    wholeCoeffTopology_isTopologicalAddGroup hlc U
-  rw [tateComplex_d_ofNat, groupCohomology.inhomogeneousCochains.d_def]
-  change @Continuous ((Fin n → (G ⧸ U.toSubgroup)) → wholeCM A U)
-      ((Fin (n + 1) → (G ⧸ U.toSubgroup)) → wholeCM A U)
-      Pi.topologicalSpace Pi.topologicalSpace
-      ⇑(inhomogeneousCochains.d (Rep.quotientToInvariants A U.toSubgroup) n).hom
-  refine continuous_pi (fun g => ?_)
-  simp only [_root_.inhomogeneousCochains.d_hom_apply]
-  refine Continuous.add ?_ (continuous_finsetSum _ (fun j _ => ?_))
-  · exact (continuous_layerAction hlc U (g 0)).comp (continuous_apply _)
-  · have hev : Continuous (fun a : (Fin n → (G ⧸ U.toSubgroup)) → wholeCM A U =>
-        a (Fin.contractNth j (· * ·) g)) := continuous_apply _
-    have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp hev
-    convert hz using 2 with a
-    simp only [Function.comp_apply]
-    exact whole_neg_one_pow_smul_eq_zsmul U _ (a (Fin.contractNth j (· * ·) g))
+      ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (n : ℤ) ((n : ℤ) + 1)).hom :=
+  tateComplex.termTopology_continuous_cochain_d
+    (wholeCoeffTopology_isTopologicalAddGroup hlc U)
+    (continuous_layerAction hlc U) n
 
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the strictly-negative-degree whole-layer Tate differential**
 (chain boundary), mirroring `flexTermTopology_continuous_chain_d`. -/
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
--- Long proof (≈72 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Mostly bookkeeping: the topology `let`s pin the term topologies on
---   both spellings of the carriers (`tateComplex.X` vs the `Finsupp` model), then the chain
---   boundary is written coordinatewise and each summand is shown continuous.
--- * General lemma to extract, or a construction to fix?  The shared pieces (evaluation and
---   `whole_neg_one_pow_smul_eq_zsmul`) are already extracted; the `let` block is the cost of
---   `wholeTermTopology` being defined by cases on the degree.  Mirrors
---   `flexTermTopology_continuous_chain_d`.
--- * Strategy suboptimal or circular?  Not circular (only earlier continuity lemmas are used).
 theorem wholeTermTopology_continuous_chain_d (m : ℕ) :
     @Continuous _ _ (wholeTermTopology hlc U (-(m + 2 : ℤ)))
       (wholeTermTopology hlc U (-(m + 1 : ℤ)))
       ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (-(m + 2 : ℤ))
-          (-(m + 1 : ℤ))).hom := by
-  classical
-  let τM : TopologicalSpace (wholeCM A U) := wholeCoeffTopology hlc U
-  have : IsTopologicalAddGroup (wholeCM A U) :=
-    wholeCoeffTopology_isTopologicalAddGroup hlc U
-  let tDomX : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X
-      (-(m + 2 : ℤ))) :=
-    wholeTermTopology hlc U (-(m + 2 : ℤ))
-  let tCodX : TopologicalSpace ((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).X
-      (-(m + 1 : ℤ))) :=
-    wholeTermTopology hlc U (-(m + 1 : ℤ))
-  let tDom : TopologicalSpace ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ wholeCM A U) :=
-    wholeTermTopology hlc U (-(m + 2 : ℤ))
-  let tCod : TopologicalSpace ((Fin m → (G ⧸ U.toSubgroup)) →₀ wholeCM A U) :=
-    wholeTermTopology hlc U (-(m + 1 : ℤ))
-  have hdhom :
-      ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom
-        = ⇑(groupHomology.inhomogeneousChains.d
-            (Rep.quotientToInvariants A U.toSubgroup) m).hom := by
-    rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
-    rfl
-  set eD : ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ wholeCM A U) ≃+
-      ((Fin (m + 1) → (G ⧸ U.toSubgroup)) → wholeCM A U) :=
-    Finsupp.addEquivFunOnFinite with hEDdef
-  set eC : ((Fin m → (G ⧸ U.toSubgroup)) →₀ wholeCM A U) ≃+
-      ((Fin m → (G ⧸ U.toSubgroup)) → wholeCM A U) :=
-    Finsupp.addEquivFunOnFinite with hECdef
-  have hDomEq : wholeTermTopology hlc U (-(m + 2 : ℤ))
-      = TopologicalSpace.induced eD Pi.topologicalSpace := rfl
-  have hCodEq : wholeTermTopology hlc U (-(m + 1 : ℤ))
-      = TopologicalSpace.induced eC Pi.topologicalSpace := rfl
-  refine Continuous.congr ?_ (fun x => (congrFun hdhom x).symm)
-  have hDomEval : ∀ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
-      @Continuous _ _ (wholeTermTopology hlc U (-(m + 2 : ℤ))) τM
-        (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ wholeCM A U => x g) := by
-    intro g
-    have he : @Continuous _ _ (wholeTermTopology hlc U (-(m + 2 : ℤ)))
-        Pi.topologicalSpace (⇑eD) := by
-      rw [hDomEq]; exact continuous_induced_dom
-    exact (continuous_apply g).comp he
-  rw [hCodEq]
-  refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-  simp only [Function.comp_apply]
-  have hcoord : (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ wholeCM A U =>
-        (eC ((groupHomology.inhomogeneousChains.d
-            (Rep.quotientToInvariants A U.toSubgroup) m).hom x)) t)
-      = fun x => ∑ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
-          ((groupHomology.inhomogeneousChains.d (Rep.quotientToInvariants A U.toSubgroup) m).hom
-            (Finsupp.single g (x g))) t := by
-    funext x
-    change ((groupHomology.inhomogeneousChains.d
-        (Rep.quotientToInvariants A U.toSubgroup) m).hom x) t = _
-    conv_lhs => rw [(Finsupp.univ_sum_single x).symm]
-    rw [map_sum, Finsupp.finsetSum_apply]
-  refine Continuous.congr ?_ (fun x => (congrFun hcoord x).symm)
-  refine continuous_finsetSum Finset.univ (fun g _ => ?_)
-  conv in ((groupHomology.inhomogeneousChains.d
-      (Rep.quotientToInvariants A U.toSubgroup) m).hom _) =>
-    rw [groupHomology.inhomogeneousChains.d_single]
-  simp only [Finsupp.add_apply, Finsupp.single_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply]
-  refine Continuous.add ?_ ?_
-  · by_cases h : (fun i => g i.succ) = t
-    · simp only [h, ↓reduceIte]
-      exact (continuous_layerAction hlc U (g 0)⁻¹).comp (hDomEval g)
-    · simp only [h, ↓reduceIte]; exact continuous_const
-  · refine continuous_finsetSum Finset.univ (fun j _ => ?_)
-    by_cases h : Fin.contractNth j (· * ·) g = t
-    · simp only [h, ↓reduceIte]
-      have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp (hDomEval g)
-      refine hz.congr (fun (x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ wholeCM A U) => ?_)
-      simp only [Function.comp_apply]
-      exact (whole_neg_one_pow_smul_eq_zsmul U _ (x g)).symm
-    · simp only [h, ↓reduceIte, smul_zero]; exact continuous_const
+          (-(m + 1 : ℤ))).hom :=
+  tateComplex.termTopology_continuous_chain_d
+    (wholeCoeffTopology_isTopologicalAddGroup hlc U)
+    (continuous_layerAction hlc U) m
 
 /-- **Continuity of the norm-seam whole-layer Tate differential** `d (-1) 0`,
 the Tate norm, mirroring `flexTermTopology_continuous_tateNorm`. -/
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
--- Long proof (≈45 tactic lines); three questions (PORT_STANDARD.md §3 rule 7):
--- * Is the length necessary?  Yes: the Tate norm is a finite sum of continuous `ρ g`; the length
---   is the carrier/topology identification at the norm seam (`d (-1) 0`) on both sides.
--- * General lemma to extract, or a construction to fix?  None beyond `continuous_layerAction`,
---   already a lemma; mirrors `flexTermTopology_continuous_tateNorm`.
--- * Strategy suboptimal or circular?  Neither.
 theorem wholeTermTopology_continuous_tateNorm :
     @Continuous _ _ (wholeTermTopology hlc U (-1)) (wholeTermTopology hlc U 0)
-      ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (-1) 0).hom := by
-  let : TopologicalSpace (wholeCM A U) := wholeCoeffTopology hlc U
-  let : IsTopologicalAddGroup (wholeCM A U) :=
-    wholeCoeffTopology_isTopologicalAddGroup hlc U
-  have hnorm : @Continuous _ _ (wholeCoeffTopology hlc U) (wholeCoeffTopology hlc U)
-      ⇑((Rep.quotientToInvariants A U.toSubgroup).ρ.norm) := by
-    have hval : ⇑((Rep.quotientToInvariants A U.toSubgroup).ρ.norm)
-        = fun x => ∑ h : G ⧸ U.toSubgroup, (Rep.quotientToInvariants A U.toSubgroup).ρ h x := by
-      funext x
-      change (∑ g : G ⧸ U.toSubgroup, (Rep.quotientToInvariants A U.toSubgroup).ρ g) x = _
-      rw [LinearMap.sum_apply]
-    rw [hval]
-    exact continuous_finsetSum Finset.univ
-      (fun h _ => continuous_layerAction hlc U h)
-  let tD : TopologicalSpace ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ wholeCM A U) :=
-    wholeTermTopology hlc U (-1)
-  rw [tateComplex_d_neg_one]
-  change Continuous ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom)
-  set e := (Finsupp.addEquivFunOnFinite :
-      ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ wholeCM A U) ≃+
-        ((Fin 0 → (G ⧸ U.toSubgroup)) → wholeCM A U)) with he
-  have hval : ∀ f : (Fin 0 → (G ⧸ U.toSubgroup)) →₀ wholeCM A U,
-      ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom) f = fun _ : (Fin 0 →
-          (G ⧸ U.toSubgroup)) =>
-        (Rep.quotientToInvariants A U.toSubgroup).ρ.norm (f default) := by
-    intro f
-    rw [Rep.tateNorm_eq]
-    funext y
-    simp only [ModuleCat.hom_ofHom, Finsupp.lsum_apply]
-    rw [Finsupp.sum_fintype _ _ (fun _ => map_zero _), Fintype.sum_unique, LinearMap.pi_apply]
-    exact congrArg _ (congrArg _ (Subsingleton.elim _ _))
-  have hψ : Continuous
-      (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → wholeCM A U =>
-        fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) => (Rep.quotientToInvariants A U.toSubgroup).ρ.norm
-            (F' default)) := by
-    apply continuous_pi
-    intro _
-    exact hnorm.comp (continuous_apply default)
-  refine (hψ.comp continuous_induced_dom).congr (fun f => ?_)
-  change (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → wholeCM A U =>
-      fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) => (Rep.quotientToInvariants A U.toSubgroup).ρ.norm
-          (F' default)) (⇑e f)
-    = ⇑((Rep.quotientToInvariants A U.toSubgroup).tateNorm.hom) f
-  rw [hval]
-  funext _
-  rfl
+      ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d (-1) 0).hom :=
+  tateComplex.termTopology_continuous_tateNorm
+    (wholeCoeffTopology_isTopologicalAddGroup hlc U)
+    (continuous_layerAction hlc U)
 
 /-- **Continuity of every whole-layer Tate-complex differential**
 (`cf:flexibility`, blueprint.tex ~7353). For all `i j : ℤ`, the differential
@@ -398,25 +221,10 @@ and `wholeTermTopology_continuous_tateNorm`; off-relation differentials vanish. 
 -- blueprint.tex cf:flexibility (compact topology on the whole Tate layers, i ≤ -2)
 theorem wholeTermTopology_continuous_d (i j : ℤ) :
     @Continuous _ _ (wholeTermTopology hlc U i) (wholeTermTopology hlc U j)
-      ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d i j).hom := by
-  by_cases hij : (ComplexShape.up ℤ).Rel i j
-  · rw [ComplexShape.up_Rel] at hij
-    subst hij
-    match i with
-    | (n : ℕ) =>
-        exact wholeTermTopology_continuous_cochain_d hlc U n
-    | Int.negSucc n =>
-        match n with
-        | 0 =>
-            rw [show (Int.negSucc 0) = (-1 : ℤ) from rfl,
-              show ((-1 : ℤ) + 1) = 0 from by ring]
-            exact wholeTermTopology_continuous_tateNorm hlc U
-        | Nat.succ m =>
-            rw [show (Int.negSucc (m + 1)) = (-(m + 2 : ℤ)) from rfl,
-              show (-(m + 2 : ℤ) + 1) = (-(m + 1 : ℤ)) from by ring]
-            exact wholeTermTopology_continuous_chain_d hlc U m
-  · rw [HomologicalComplex.shape _ i j hij, ModuleCat.hom_zero]
-    exact @continuous_const _ _ (wholeTermTopology hlc U i) (wholeTermTopology hlc U j) 0
+      ⇑((tateComplex (Rep.quotientToInvariants A U.toSubgroup)).d i j).hom :=
+  tateComplex.termTopology_continuous_d
+    (wholeCoeffTopology_isTopologicalAddGroup hlc U)
+    (continuous_layerAction hlc U) i j
 
 end DifferentialContinuity
 
@@ -702,63 +510,6 @@ theorem wholeLayerTopology_isTopologicalAddGroup :
 
 end HomologyModel
 
-section HomologyMapConcrete
-
--- BUMP: A.1 — flexibility / restricted-deflation `eqToHom` seams need the pre-v4.35 defeq check;
--- Mathlib's knob.
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **The concrete `Zⁱ/Bⁱ` description of `ShortComplex.homologyMap`** for a
-morphism `γ` of module short complexes. Transporting a cocycle class
-`mk z ∈ Zⁱ/Bⁱ` back to `S.homology` via `moduleCatHomologyIso.inv`, applying
-`homologyMap γ`, and re-identifying with the concrete `S'` model via
-`moduleCatHomologyIso.hom` yields the class of the corestricted term map
-`γ.τ₂` on cocycles. This is the element-level `Submodule.mapQ` factorization of
-the transported homology map, proved from the moduleCat cycles/homology iso
-naturality lemmas (`π_moduleCatCyclesIso_hom`, `moduleCatCyclesIso_inv_π`,
-`homologyπ_naturality`, `cyclesMap_i`). -/
--- blueprint.tex cf:flexibility (inclusion continuous, i ≤ -2)
-private lemma moduleCatHomologyIso_hom_homologyMap_mkQ
-    {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
-    (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
-    (hz : γ.τ₂.hom z.val ∈ LinearMap.ker S'.g.hom) :
-    S'.moduleCatHomologyIso.hom.hom
-        ((ShortComplex.homologyMap γ).hom
-          (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
-      = Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  -- (A) Cycle-level identity: `cyclesMap γ` sends the concrete cocycle `z` to
-  -- `⟨γ.τ₂ z, hz⟩`, checked after applying the mono `iCycles`.
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  -- (B) `moduleCatHomologyIso.inv (mk z) = homologyπ (cyclesIso.inv z)`.
-  have hBrel : S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  -- (C) Naturality of `homologyπ` along `homologyMap γ`.
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- (D) `homologyπ' (cyclesIso'.inv w) = moduleCatHomologyIso'.inv (mk w)`.
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
-
-end HomologyMapConcrete
-
 section GenericHomologyMapContinuity
 
 /-!
@@ -780,7 +531,7 @@ compact-Hausdorff-style term topologies on `S.X₂` / `S'.X₂`:
 
 Cocycle preservation (`ker g ↦ ker g'`) is automatic from `γ.comm₂₃`, and the
 concrete `Submodule.mapQ` factorization is supplied by
-`moduleCatHomologyIso_hom_homologyMap_mkQ`. `flexLayer_continuous_inclusion`
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`. `flexLayer_continuous_inclusion`
 is exactly this engine specialized to `γ = tateComplex.map (F.inclusion U)` and
 the `flexTermTopology` / `wholeTermTopology` term topologies, and
 `wholeLayerTopology_continuous_of_lift` is the lift engine at `S = wholeLayerSc`.
@@ -887,7 +638,7 @@ transported abstract layer topologies `scLayerTopology`.
 
 This is `scLayerTopology_continuous_of_lift` with the lift `γ.τ₂`: cocycle
 preservation is automatic from `γ.comm₂₃`, and the descent identity is
-`moduleCatHomologyIso_hom_homologyMap_mkQ`. -/
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`. -/
 -- blueprint.tex cf:flexibility (reusable continuity engine, 7268–7302)
 theorem scLayer_continuous_homologyMap
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
@@ -903,7 +654,7 @@ theorem scLayer_continuous_homologyMap
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc
     rw [hc, hz, map_zero]
   exact scLayerTopology_continuous_of_lift (ShortComplex.homologyMap γ) γ.τ₂.hom hγ hmaps
-    (fun z => moduleCatHomologyIso_hom_homologyMap_mkQ γ z (hmaps z.val z.property))
+    (fun z => ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z (hmaps z.val z.property))
 
 /-!
 ### Generic separation facts for the source-homology layer

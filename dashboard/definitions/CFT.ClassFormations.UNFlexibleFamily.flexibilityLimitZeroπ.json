@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.UNFlexibleFamily.flexibilityLimitZeroπ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] …` in UNDegreeZeroFlexibility.lean",
+   "outcome": "works: `unFlexibilityLimitZeroRestrictedIso_hom_π` passes at .implicit",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.{UNDegreeZeroFlexibilitySurjective,UNFlexibilityLimitCoeffMap,UNResidualLayerZeroVanish,UNSurjectivityColumnBoundaryConeZeroLayerTopology,UNSurjectivityColumnCofinalZero,UNResidualFibreSystem,UNDegreeZeroFlexibility} -> hidden ours 0 (was 5), declared ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: the limit leg `limit.π F.flexibilityDiagramZero U`; mirror of `UNFlexibleFamily.flexibilityLimitπ` (tagged, port-classformations-l16-3).",
+ "task": "port-classformations-l17-2",
+ "date": "2026-10-02"
+}

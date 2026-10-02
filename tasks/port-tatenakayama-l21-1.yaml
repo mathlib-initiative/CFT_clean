@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-tatenakayama-l21-1
 title: "Port 2 TateNakayama module(s), import level 21, slab 10: ClassModule, Duality"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l19-1, port-cyclic-l20-1, port-foundations-p15-payload]
 summary: "Port 2 module(s) of CFT.TateNakayama from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,66 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 21).
+
+  Done (sessions 2026-09-29 .. 2026-10-01): both modules ported, full build green.
+  - Retired names repointed: `tateδ`/`Foundations.tateδ` -> `TateCohomology.δ` (map row
+    `Foundations.tateδ` added, TechDebt.md Part III §C4), `tateCohomology` aliases -> Mathlib's.
+    File-level `attribute [local instance] Fintype.ofFinite` replaced by a named `local instance`
+    (TechDebt.md §21 idiom) in both modules.
+  - API lemmas added instead of unfolding (rfl-api): `isClassModule_iff`, `isFundamentalClass_iff`
+    (ClassModule); `phi0Descend_comp_mk`, `phi0Descend_apply_mk`, `phi0General_π`,
+    `dualityZDomIso_hom`, `dualityZPlainIso_hom` (Duality); `tateNegOneClass_eq`
+    (Foundations/TateConnectingReprNegSeam); `tateShiftUpStepIso'_inv`, `tateShiftDownStepIso'_hom`
+    (Foundations/DimensionShift).
+  - Tagged `@[implicit_reducible]` (transparent wrappers): evalPairing, homSES, phi0KerCompare,
+    phi0Pairing, phi0GeneralTransportedQZ, Φ₀, dualityPairingQZ, dualityAdjointQZ,
+    dualityShiftDomIso(Up) (Duality); qSESModule, qSES (Foundations/HMinusTwo);
+    dualShiftBridgeIso(Up) (Cup/TateDualShiftBridge). Verdicts under dashboard/definitions/.
+  - Review round 1 (2026-10-02):
+    * shiftDownIter seam removed by restructure (verdict now `restructured`): dualShiftBridgeIso.τ₃
+      := (shiftUpBaseIhomIso A ℚ/ℤ).symm (comm via the new DimensionShift lemma
+      `shiftUpBaseIhomIso_cokernelπ_compat`), dualShiftBridgeIsoUp.τ₁ := (shiftDownMapIso
+      (Iso.refl _) ≪≫ shiftDownBaseIhomIso A ℚ/ℤ).symm (keeps `dualShiftBridgeIsoUp_hom_τ₁` rfl),
+      dualityShiftDomIso(Up) rebuilt on the same isos. The markers and annotations of
+      dualityShiftDomIso(Up)_hom_eq_tateδ_dualSC are gone; dualityShiftDomIsoUp_hom_eq_tateδ_dualSC
+      moved above dualityAdjointQZ_shift_step_up, which now uses it instead of an inline copy.
+    * tateNakayama_QZMod_seam_const_family and norm_ind_single_QZMod are now 4-line corollaries of
+      tateNakayama_A_seam_family / norm_ind_single (moved above them); the false rule-6 comment is gone.
+    * dualityAdjointQZ_shift_step (198 → 157 proof lines) and _up (172 → 135): the parity split is
+      gone; the sign is a scalar throughout. hstep's `(-1 : k)^n •` (ModuleCat.instSMulHom at k = ℤ)
+      differs from the goal's `ℤ`-action (ModuleCat.instSMulIntHom); bridge with
+      `ext x; exact int_smul_eq_zsmul _ _ _`, then `Linear.comp_smul`/`smul_comp`.
+    * erw kept (each with a one-line reason in the file): Duality 2366 (`TensorProduct.lift.tmul`
+      on the unfolded phi0GeneralTransported composite), 2461 (trailing-transport helper vs goal
+      spelling), and in the two shift steps the `smul_comp`/`Category.assoc`/`eqToHom_trans` steps
+      after `rw [hB]` (hB typed at `dualSC` object spellings, the goal's composite at `Rep.ihom`
+      spellings; rw finds no instance). The erw at 2398 became rw.
+    * Scoped linter suppressions for Edison (each now carries a reason comment): 12 ×
+      `set_option linter.unusedDecidableInType false in` in Duality, on theorems whose port-source
+      statement carries `[DecidableEq G]`: tateNakayama_A_seam_family,
+      tateNakayama_QZMod_seam_const_family, tateNakayama_QZMod_seam_transport,
+      evalPairingShiftDown_QZMod_codomain_collapse, phi0KerCompare_seam_cup_bridge,
+      invariantsCup_evalPairingShiftDown_eq_phi0Pairing,
+      evalPairingShiftDown_QZ_trailing_transport_value, phi0GeneralTransportedQZ_apply_tmul_eq,
+      invariantsCup_evalPairingShiftDown_eq_phi0General, tateCup_evalPairing_zero_negOne,
+      dualityAdjointQZ_zero_factorization_pairing, dualityAdjointQZ_zero_factorization. Dropping
+      the binder would change the statement (rule 5).
+  - Long proofs: rule-6 comments on all > 40-line proofs; the two shift steps are justified in
+    writing (degree collars and tensor interchange typed at the step's degrees and `dualSC`
+    spellings).
+
+  Lessons:
+  - Next time, replace `unfold D at h` by an `D_iff`/`D_eq` rfl-lemma and `rw`: for a non-recursive
+    def `unfold` is a delta step and seamcheck still reports `D` as load-bearing.
+  - Next time a seam names a structurally recursive def at a literal (`shiftDownIter X 1`), do not
+    stop at `--assume` (tagging cannot help): rebuild the consuming isos on the base-case isos
+    (`shiftUpBaseIhomIso`/`shiftDownBaseIhomIso`) so no object is spelled with the recursion.
+  - Watch for two `ℤ`-actions on `ModuleCat ℤ` morphisms: a generic-`k` lemma at `k = ℤ` uses
+    `ModuleCat.instSMulHom`, a literal `(n : ℤ) • f` uses `instSMulIntHom`; `Linear.comp_smul` will
+    not match across them. Bridge with `ext x; exact int_smul_eq_zsmul _ _ _` (never `module`: it
+    produced a kernel type mismatch here).
+  - Next time, carry a sign `(-1)^n` as a scalar (`Linear.comp_smul`, `ε * ε = 1`) instead of
+    `rcases Int.even_or_odd` — the case split doubled two 170-line proofs.
+  - Partially qualified retired names (`Foundations.tateδ` inside `namespace CFT`) need their own
+    retirement-map row; the bare and fully-qualified rows do not fire after a dot.
+  harvested: port-slab-07-finalize

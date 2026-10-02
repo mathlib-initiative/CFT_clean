@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.surjColumn",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (SurjectivityColumn.lean)",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json/.lake/seams3.json <the 4 l15-2 modules>: hidden_needs_ours 12 -> 0 (remaining hidden seams need Mathlib constants only)"
+  }
+ ],
+ "reason": "Transparent wrapper: a functor composite, `(Rep.trivialFunctor k (G ⧸ U)).mapShortComplex.obj (surjColumnModule A A'' j U)`.",
+ "task": "port-classformations-l15-2",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideContCoeff",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemmas `uSideContCoeff_hom_toLinearMap` (underlying linear map = `Submodule.inclusion (invariants_comp_subtype_mono h)`) and `uSideContCoeff_hom_apply` (element form), both `rfl`, next to the definition; consumers `uSideContCochainMap_refl`, `uSideContCochainMap_comp`, `uSideContCochainMap_transportCoeff_naturality` rewrite with them instead of closing by `rfl` through the definition",
+   "outcome": "all three seams on `uSideContCoeff` gone (and the naturality theorem's `respectTransparency` marker became dead and was removed)",
+   "evidence": "seamcheck .lake/seams.json (before: 3 hidden ours on uSideContCoeff) vs .lake/seams_lt.json (after: 0 ours in CFT.ProfiniteCohomology.LayerTransportColimHomology)"
+  }
+ ],
+ "reason": "`Rep.ofHom ⟨Submodule.inclusion …, proof⟩`; the API lemma is the intended unfolding point.",
+ "task": "port-profinitecohomology-l12-1",
+ "date": "2026-10-02"
+}

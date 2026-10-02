@@ -420,6 +420,13 @@
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},
    "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResContShiftMidColim.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypothesis h1 of all eight declarations (contShiftUpFiniteShiftMidColimIso, contShiftUpFiniteShiftMidColim_isZero_iff/_isZero/_isZero_symm, contShiftUpMidDegreeColimIso, contShiftUpMidDegreeColim_isZero_iff/_isZero/_isZero_symm) is `IsZero ((continuousCohomology k ↥(V.obj.unop : Subgroup G) 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))`, nothing else changed — exactly the hypothesis of the consumed `contShiftUpFiniteShiftLayerNatIso` (ContinuousInfResContShiftFinalNatIso, already reshaped the same way); added by port-profinitecohomology-l12-1",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
   }
  },
  "new_modules": {}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.negOneQuotFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (NegOneQuotFibreSystem.lean)",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json/.lake/seams3.json <the 4 l15-2 modules>: hidden_needs_ours 12 -> 0 (remaining hidden seams need Mathlib constants only)"
+  }
+ ],
+ "reason": "`Functor.mk` of the known objects `negOneQuotFibreObj` and the known restricted transitions `negOneQuotKerTransition` (laws are Props); same verdict as `negOneFibreFunctor`, `flexTateZeroFibreFunctor`.",
+ "task": "port-classformations-l15-2",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualA'",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `residualA'` in CFT/ClassFormations/SurjectivityColumn.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "before: `surjColumn_f_continuous_coeff`, `surjColumn_f_continuous_tate`, `surjColumn_f_injective_tate`, `residualA'_isClosed` (ResidualTrivialTermCompact) needed it; after the tag hidden_needs_ours 0 in that module (remaining hidden failures need only Mathlib `Submodule.subtype` / `Function.Injective`). Measured with: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 5 task modules + SurjectivityColumn + NormImageTowerLimit>"
+  }
+ ],
+ "reason": "Transparent wrapper: `LinearMap.ker (normImageMap A A'' j U)`, a Mathlib construction applied to a named map.",
+ "task": "port-classformations-l16-1",
+ "date": "2026-10-07"
+}

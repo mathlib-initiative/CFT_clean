@@ -78,6 +78,9 @@ since `ProfiniteCohomology.normKer (Rep.quotientToInvariants A U) = LinearMap.ke
 `= normKer A U` and `Coinvariants.ker (Rep.quotientToInvariants A U).ρ = augSub A U`. -/
 -- blueprint.tex cf:flexibility (i = -1 A-side presentation)
 -- blueprint.tex profinite-cohom:homology-rk
+-- `@[implicit_reducible]`: a transparent wrapper — an iso relabel, the `.symm` of Mathlib's
+-- `modifiedHomologyZeroIsoTateNegOne`.
+@[implicit_reducible]
 noncomputable def profiniteLayerTateNegOneIso (U : OpenNormalSubgroup G) :
     (_root_.tateCohomologyFunctor (-1)).obj (Rep.quotientToInvariants A (U : Subgroup G)) ≅
       ModuleCat.of k (layerTateNegOne A U) :=

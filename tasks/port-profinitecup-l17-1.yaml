@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l17-1
 title: "Port 1 ProfiniteCup module(s), import level 17, slab 9: LayerDualColumnDeltaNaturality"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l16-3, port-profinitecup-l08-1, port-profinitecup-l16-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,26 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 17).
+
+  Done 2026-10-02 (CFT/ProfiniteCup/LayerDualColumnDeltaNaturality.lean, green, gate-clean).
+  - Retired names: `fixedRep` -> `Rep.quotientToInvariants` (2 sites, open list trimmed);
+    `CFT.Foundations.tateδ` -> `TateCohomology.δ`, `CFT.Foundations.tateCohomologyFunctor` ->
+    `tateCohomologyFunctor`, `CFT.Foundations.tateδ_naturality` -> Mathlib `TateCohomology.δ_naturality`
+    (proof term only). All already in the map; no map entries added.
+  - Removed: file-level `attribute [local instance] Rep.hV2 / Submodule.module` (not needed),
+    `set_option linter.unusedSimpArgs false in` (simp list minimised to 3 lemmas),
+    `linter.unusedSectionVars false in` (-> `omit … in`), and the
+    `respectTransparency.types false` / `respectTransparency true` pair on `cruxRightSquare`.
+  - Tagged `@[implicit_reducible]`: `cruxLeft`, `cruxRight`, `cruxτ₂`, `cruxτ₃` (relabels of an existing
+    short complex / iso leg). Added rfl unfolding-point lemmas `cruxτ₂_hom_apply`, `cruxτ₃_hom_apply`,
+    `cruxLeft_g_hom_apply_underlying`; `cruxRightSquare` no longer needs `layerHomLinearEquiv` /
+    `unNormImageRepHom` (both had api-lemma verdicts). Remaining hidden seams are upstream-only
+    (`CategoryTheory.ihom`, `Rep.ihom`, `Rep.quotientToInvariantsFunctor`). No declared seams.
+  Lessons:
+  - Next time a generic API lemma (`layerHomFixedRepIso_inv_hom_apply`) fails to `rw` because the
+    goal's argument lives at a wrapper's carrier (`(cruxLeft …).X₂` vs `layerUniversalNormsRep …`),
+    state the rfl lemma at the wrapper's own spelling in the consuming module (`cruxτ₂_hom_apply`):
+    keyed matching then succeeds and the lemma lands in the `rfl-api` bucket.
+  - Watch for `set_option backward.isDefEq.respectTransparency.types false in` in port-source: it is
+    a relaxation hiding a carrier-spelling mismatch at a `rw`; removing it surfaces the exact `rw`.
+  harvested: port-slab-07-finalize

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.flexTateZeroTargetComp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (DegreeZeroFlexibilityFibreSystem.lean)",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <the 6 l14-1 modules>: before, `flexTateZeroDiag_surjective` needed [flexTateZeroFibreObj, flexTateZeroFibreFunctor, flexTateZeroTargetComp, flexTateZeroFibreSet, OrderDual…]; after the three tags and `mem_flexTateZeroFibreSet` it passes for every CFT definition (OrderDual/sections convention only)."
+  }
+ ],
+ "reason": "The evaluation `z.val (toDual U)`: a projection relabel.",
+ "task": "port-classformations-l14-1",
+ "date": "2026-10-07"
+}

@@ -125,6 +125,7 @@ theorem sub_le_comap (U : OpenNormalSubgroup G) (g : G ⧸ U.toSubgroup) :
 restricting the `G/U`-action on `A^U` to `A(U)`.  Mirrors
 `FlexibleFamily.residualRep`. -/
 -- blueprint.tex cf:flexibility (`A(U)` as a `G/U`-module)
+@[implicit_reducible]
 noncomputable def residualRep (U : OpenNormalSubgroup G) : Rep k (G ⧸ U.toSubgroup) :=
   Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) (F.sub U) (F.sub_le_comap U)
 
@@ -140,6 +141,7 @@ restricted (modified) deflation `restrictedDeflationTransition` instantiated at
 `S_V := F.sub V`, `S_U := F.sub U`, with the norm-transition compatibility
 `F.transition_le h`. -/
 -- blueprint.tex cf:flexibility (modified-deflation transition on residualReps, i ≤ -1)
+@[implicit_reducible]
 noncomputable def transition {V U : OpenNormalSubgroup G} (h : V ≤ U) (i : ℤ)
     (hi : i ≤ -1) :
     (tateCohomologyFunctor i).obj (F.residualRep V) ⟶
@@ -191,6 +193,8 @@ noncomputable def flexibilityLimitπ (i : ℤ) (hi : i ≤ -1) (U : OpenNormalSu
       (tateCohomologyFunctor i).obj (F.residualRep U) :=
   limit.π (F.flexibilityDiagram i hi) U
 
+attribute [implicit_reducible] flexibilityDiagram flexibilityLimit flexibilityLimitπ
+
 /-- Compatibility of the flexibility-limit projections with the transitions
 (the limit cone condition). -/
 -- blueprint.tex cf:flexibility (limit cone compatibility)
@@ -213,6 +217,7 @@ Its `residualRep U` is defeq to `unLayerRep A U` (both are
 `Rep.subrepresentation (Rep.quotientToInvariants A U) (layerUniversalNorms A U) …`, the residual
 `G/U`-representation on `\UN_U(A)` — see `unUnivNormFamily_residualRep`). -/
 -- blueprint.tex cf:tate-les-lc(i) (the universal-norm family for `A''`)
+@[implicit_reducible]
 noncomputable def unUnivNormFamily (A : Rep k G) : UNFlexibleFamily A where
   sub U := layerUniversalNorms A U
   invt U := layerUniversalNorms_invt A U
@@ -246,6 +251,7 @@ Its `residualRep U` is defeq to `unResidualRepFaithful A' A A'' i j U` (both are
 `Rep.subrepresentation (Rep.quotientToInvariants A' U) (unResidualSub A' A A'' i j U) …` — see
 `unResidualFamily_residualRep`). -/
 -- blueprint.tex cf:tate-les-lc(i) (the faithful residual family for `A'`)
+@[implicit_reducible]
 noncomputable def unResidualFamily (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0) : UNFlexibleFamily A' where
   sub U := unResidualSub A' A A'' i j U
@@ -307,6 +313,8 @@ noncomputable def flexibleFamilyResidual (A' A A'' : Rep k G) (i : A' ⟶ A)
   invt U := (unResidualFamily A' A A'' i j hij).invt U
   layerUniversalNorms_le U := (unResidualFamily A' A A'' i j hij).univNorm_le U
   transition_le h := (unResidualFamily A' A A'' i j hij).transition_le h
+
+attribute [implicit_reducible] flexibleFamilyResidual
 
 @[simp]
 theorem flexibleFamilyResidual_sub (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')

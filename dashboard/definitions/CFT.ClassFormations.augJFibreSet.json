@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.augJFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_augJFibreSet` and repointed `augJFibreSet_map_mem`, `augJFibreSet_isClosed`, `augJFibreSet_nonempty` to `rw [mem_augJFibreSet]`",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_AugLimitJFibreSystem.json CFT.ClassFormations.AugLimitJFibreSystem -> no failing theorem names the definition"
+  }
+ ],
+ "reason": "Set-builder definition; consumers rewrite with `mem_augJFibreSet` (Iff.rfl) instead of `simp only [augJFibreSet, Set.mem_setOf_eq]`.",
+ "task": "port-classformations-l13-1",
+ "date": "2026-10-01"
+}

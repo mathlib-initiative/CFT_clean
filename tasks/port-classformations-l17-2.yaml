@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l17-2
 title: "Port 5 ClassFormations module(s), import level 17, slab 9: UNDegreeZeroFlexibilitySurjective, UNFlexibilityLimitCoeffMap, UNResidualLayerZeroVanish, UNSurjectivityColumnBoundaryConeZeroLayerTopology, UNSurject"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l12-1, port-classformations-l14-3, port-classformations-l15-3, port-classformations-l16-2, port-classformations-l16-3, port-profinitecohomology-l02-1]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 9; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,33 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 17).
+
+  2026-10-02 (worker session 1): all 5 modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS
+  (hidden ours 0, declared ours 0).
+  - Retired names: `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor` (map row present),
+    `fixedRep A U` -> `Rep.quotientToInvariants A U` (map row `fixedRep`), both in UNFlexibilityLimitCoeffMap.
+  - rc3/linter fixes: `Set.mem_setOf_eq` (deprecated) dropped via `mem_flexTateZeroFibreSet`; `letI`/`haveI` -> `let`/`have`
+    in proofs, `show` -> `change`/`rw`, an unused simp arg, a dead `rfl` after `simp` (BUMP A.3 note, now closes),
+    `omit [TotallyDisconnectedSpace G] in` on `unFlexibilityLimitZeroRestrictedIso_hom_π` (instance binder only;
+    sigdiff cannot see it — disclosed here).
+  - Tagged `@[implicit_reducible]` (twins of already-tagged FlexibleFamily / UNFlexibleFamily definitions):
+    `UNFlexibleFamily.flexTateZeroTargetComp`, `flexTateZeroFibreObj`, `flexTateZeroFibreFunctor` (UNResidualFibreSystem);
+    `UNFlexibleFamily.flexibilityDiagramZero`, `flexibilityLimitZero`, `flexibilityLimitZeroπ` (UNDegreeZeroFlexibility).
+  - API instead of unfolding: new rfl lemma `FlexibleFamily.flexLayerZeroLift_coe`; seams on `unResidualCoeffHom`,
+    `unSurjColumnResidualCoeff`, `unSurjColumnResidualLayerIso`, `unFlexibilityLimitZeroRestrictedIso`, `unNormImageRepHom`,
+    `unLayerTransition` removed by rewriting with equation lemmas / existing `_coe`/`_apply` lemmas. Verdict files written.
+  - `exists_continuous_flexLayerZeroLift` (100 lines) split into `continuous_flexLayerZeroLift` and
+    `tateCohomologyZeroIso_hom_flexLayerZeroLift` (mirror of DeflationTermCompact); the respectTransparency marker moved
+    to the latter, re-tested load-bearing, annotated `cause: upstream`. Two `.types` markers kept (re-tested), annotated upstream.
+  - Follow-up filed: port-classformations-l17-2-1 (eight private copies of `moduleCatHomologyIso_hom_homologyMap_mkQ`).
+  Lessons:
+  - Next time, never let a docstring line start with a declaration keyword (`class of …`, `theorem …`): seamcheck's
+    `source_markers` parses it as a declaration, so the following theorem's `set_option … in` marker is attributed to the
+    PREVIOUS theorem (a false `declared`, and the real one reads as hidden). Check with
+    `python3 -c "import seamcheck as s; …source_markers(Path(f))"` from `dashboard/tools`.
+  - Next time a UN-family module fails seamcheck, first look for the FlexibleFamily twin's verdict and port diff
+    (`git diff port-source HEAD -- CFT/ClassFormations/<Twin>.lean`): every seam in this chunk had a twin fix already landed
+    (tags, `mem_…` API, `tateCohomologyZeroIso_hom`, `Functor.Initial.limitIso_inv`), applied in < 5 tool calls each.
+  - Watch for the gate's rule-5 linter set being stricter than port-source's build: `linter.style.haveILetI`, `linter.style.show`,
+    `unusedSectionVars` all fired on files that built warning-free in cft.
+  harvested: port-slab-07-finalize

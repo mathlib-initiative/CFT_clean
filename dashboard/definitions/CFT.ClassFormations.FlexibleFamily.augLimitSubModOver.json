@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.augLimitSubModOver",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in NegOneFlexibilityCompare.lean (pre-existing module; full build green)",
+   "outcome": "flexibilityComparison_isIso_negOne no longer needs it (seams3: needs_ours [])",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ClassFormations.FlexibilityNegOneCompatSquare CFT.ClassFormations.TateLESQuotZeroLimitIso"
+  }
+ ],
+ "reason": "Transparent wrapper: `Submodule.comap` of the named `augLimitSubMod` along the named subtype.",
+ "task": "port-classformations-l17-1",
+ "date": "2026-10-02"
+}

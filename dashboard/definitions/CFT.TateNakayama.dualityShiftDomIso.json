@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.dualityShiftDomIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (transparent wrapper: `tateShiftUpStepIso' … ≪≫ (tateCohomologyFunctor _).mapIso (shiftUpIter_ihom_iso A QZMod 1)`: iso composite)",
+   "outcome": "proofs in CFT.TateNakayama.Duality that read its components by defeq pass at .implicit; full build green",
+   "evidence": "seamcheck CFT.TateNakayama.Duality (.lake/seams4.json): no hidden `ours` row names it"
+  }
+ ],
+ "reason": "transparent wrapper: `tateShiftUpStepIso' … ≪≫ (tateCohomologyFunctor _).mapIso (shiftUpBaseIhomIso A QZMod)`: iso composite (body rebuilt on the base isos in review round 1, see CFT.Foundations.shiftDownIter.json)",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.FlexibleFamily.negOneQuotProj",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`negOneQuotProj_ker`: read the kernel condition with the existing rfl lemma `negOneQuotProj_apply_coe` (+ `ZeroMemClass.coe_zero`, `Pi.zero_apply`) instead of `congrFun (congrArg Subtype.val hx) U` by defeq / `change`",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json/.lake/seams3.json <the 4 l15-2 modules>: hidden_needs_ours 12 -> 0 (remaining hidden seams need Mathlib constants only)"
+  }
+ ],
+ "reason": "A `LinearMap` structure (`toFun` into a subtype); `negOneQuotProj_apply_coe` is the evaluation API.",
+ "task": "port-classformations-l15-2",
+ "date": "2026-10-01"
+}

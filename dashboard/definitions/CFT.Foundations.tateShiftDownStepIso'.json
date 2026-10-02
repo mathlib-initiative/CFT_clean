@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tateShiftDownStepIso'",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`tateShiftDownStepIso'_hom` (DimensionShift.lean, `:= rfl`): hom = connecting map; dualityShiftDomIsoUp_hom_eq_tateδ_dualSC rewrites with it",
+   "outcome": "dependence on tateShiftDownStepIso' removed (residual: shiftDownIter)",
+   "evidence": "seamcheck before: needs [shiftDownIter, tateShiftDownStepIso']; after: [shiftDownIter, isoMk, ihom]"
+  }
+ ],
+ "reason": "`asIso δ` with instance plumbing; its hom is the interface",
+ "task": "port-tatenakayama-l21-1",
+ "date": "2026-10-01"
+}

@@ -32,26 +32,6 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
- "CFT.Duality.FiniteLayerCompatSquare::backward.isDefEq.respectTransparency.types=false::finiteLayerCompatSquare_negOne": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.compatibleNormKerMap",
-   "CFT.ProfiniteCohomology.coeffNormNormKer",
-   "CFT.ProfiniteCohomology.deflationTateNegOne",
-   "CFT.ProfiniteCohomology.deflation"
-  ],
-  "note": "Port of port-source's marker (task port-duality-l23-1). The cocycle-chase glue matches the `moduleCatHomologyIso` (Z/B) presentation against `modifiedHomologyZeroIsoTateNegOne` and rewrites with `ModuleCat.comp_apply`/`ModuleCat.inv_hom_apply` across `chainsIso₀`/`cochainsIso₀` whose objects are only equal to `Rep.quotientToInvariants (homRep A C) V` up to type-level unfolding. Without the flag: `rewrite failed: Did not find an occurrence of the pattern (ConcreteCategory.hom ?g) ((ConcreteCategory.hom ?f) ?x)` at the `tateNorm_cochains` step and at `ModuleCat.inv_hom_apply`. All four CFT definitions already have api-lemma verdicts in dashboard/definitions/; seamcheck does not capture this theorem (timeout at isDefEq at .implicit)."
- },
- "CFT.Duality.FiniteLayerCompatSquare::backward.isDefEq.respectTransparency.types=false::finiteLayerCompatSquare_zero": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.deflationTateZero",
-   "CFT.Duality.concreteLayerTransition",
-   "CFT.ProfiniteCohomology.deflation",
-   "CFT.Duality.deflationTateZeroConcrete"
-  ],
-  "note": "Port of port-source's marker (task port-duality-l23-1). The final step identifies `deflationTateZeroConcrete` (built over the private `coeffM A C V`) with the expanded `tateProfiniteTransition` (built over `Rep.quotientToInvariants (homRep A C) V`); `simp only [ModuleCat.hom_comp, …]` cannot split the composite until the two coefficient objects agree at type-level transparency. Without the flag: `Tactic rfl failed` at the closing `rfl` (the RHS composite stays unsimplified, `ModuleCat.inv_hom_apply` reported unused). All four CFT definitions already have api-lemma verdicts in dashboard/definitions/; seamcheck does not capture this theorem (timeout at whnf at .implicit)."
- },
  "CFT.Duality.PresentationHomologyIso::backward.isDefEq.respectTransparency=false::deflNegSc_homologyMap_eq": {
   "cause": "upstream",
   "needs": [

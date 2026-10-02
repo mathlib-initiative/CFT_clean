@@ -56,14 +56,15 @@ variable (A C : Rep ℤ G) [Module.Finite ℤ A]
   (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
 
 -- blueprint.tex profinite-cohom:deflation (compatibility square, degree 0)
--- Length (~80 lines). Necessary as written: a dozen lines pin the `ℤ`-module instances
+-- Length (~75 lines). Necessary as written: a dozen lines pin the `ℤ`-module instances
 -- on the invariants and norm quotients, the rest is three morphism identities (`hconj`,
--- `hmapQ`, `htpt`) and the transport to functions. The general lemma behind `hconj`/`htpt`
--- ("degree-0 transition = `mapQ` conjugated by `tateCohomologyZeroIso`") is already
--- `deflationTateZero_eq` + `tateCohomologyIsoOfCompatiblePair_zero_conj`; what is left is
--- the relabel between the private `coeffM A C V` and `Rep.quotientToInvariants (homRep A C) V`
--- (the declared seam), a construction issue upstream of this file. Not circular.
-set_option backward.isDefEq.respectTransparency.types false in
+-- `hmapQ`, `htpt`) and the transport to functions. Every CFT definition is reached through
+-- its API equation (`concreteLayerTransition_zero`, `tateProfiniteTransition_eq`,
+-- `deflation_apply_zero`, `deflationTateZero_eq`, `finiteLayerHomologyEquiv_apply`,
+-- `deflationTateZeroConcrete_apply`); the general lemma behind `hconj`/`htpt` ("degree-0
+-- transition = `mapQ` conjugated by `tateCohomologyZeroIso`") is already
+-- `deflationTateZero_eq` + `tateCohomologyIsoOfCompatiblePair_zero_conj`. What is left is
+-- degree-specific glue; no further extraction. Not circular.
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Compatibility square, degree `i = 0`** (`dual-3-2-2-2-1-3-1`).  The
 concrete `Z⁰/B⁰` transition `concreteLayerTransition A C hVU 0`
@@ -101,12 +102,7 @@ theorem finiteLayerCompatSquare_zero (hi : (0 : ℤ) ≤ 0) :
       normSubmodule (Rep.quotientToInvariants B P)) :=
     Submodule.Quotient.module _
   -- `concreteLayerTransition _ 0` is `deflationTateZeroConcrete`.
-  have hclt : concreteLayerTransition A C hVU 0 hi = deflationTateZeroConcrete A C hVU := rfl
-  rw [hclt]
-  -- `tateProfiniteTransition _ 0` unfolds (at degree 0) to `deflationTateZero ≫ transport`.
-  have hunfold : tateProfiniteTransition (homRep A C) hVU 0 hi
-      = deflationTateZero B P
-        ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ 0).hom := rfl
+  rw [concreteLayerTransition_zero]
   -- Conjugation bridge for the transport (`B := Rep.quotientToInvariants B P`, `A := D`).
   have hconj : (tateCohomologyZeroIso
         (Rep.quotientToInvariants B (P : Subgroup (G ⧸ (V : Subgroup G))))).inv
@@ -140,23 +136,16 @@ theorem finiteLayerCompatSquare_zero (hi : (0 : ℤ) ≤ 0) :
         ≫ ModuleCat.ofHom (Submodule.mapQ (normSubmodule B) (normSubmodule D)
             (deflZeroInvMap A C hVU) (deflZeroInvMap_normSubmodule_le_comap A C hVU))
         ≫ (tateCohomologyZeroIso D).inv := by
-    rw [hunfold, deflationTateZero_eq]
+    rw [tateProfiniteTransition_eq, deflation_apply_zero, deflationTateZero_eq]
     slice_lhs 3 4 => rw [hconj]
     slice_lhs 2 3 => rw [hmapQ]
   -- Convert the morphism identity into the required function equality.
   funext x
-  show finiteLayerHomologyEquiv A C U 0
-        ((tateProfiniteTransition (homRep A C) hVU 0 hi).hom x)
-      = deflationTateZeroConcrete A C hVU (finiteLayerHomologyEquiv A C V 0 x)
-  -- `finiteLayerHomologyEquiv _ = moduleCatHomologyIso _ .hom` (as functions).
-  have hUcoe : ∀ y, finiteLayerHomologyEquiv A C U 0 y
-      = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C U 0)).hom.hom y := fun _ => rfl
-  have hVcoe : ∀ y, finiteLayerHomologyEquiv A C V 0 y
-      = (ShortComplex.moduleCatHomologyIso (finiteLayerSc A C V 0)).hom.hom y := fun _ => rfl
-  rw [hUcoe, htpt, deflationTateZeroConcrete, hVcoe]
-  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply,
-    ModuleCat.inv_hom_apply]
-  rfl
+  rw [finiteLayerHomologyEquiv_apply, htpt, deflationTateZeroConcrete_apply,
+    finiteLayerHomologyEquiv_apply]
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply]
+  congr 4
+  exact (ModuleCat.inv_hom_apply _ x).symm
 
 /-- Solve a conjugation equation `eX.hom ≫ f ≫ eY.inv = m` for `f`
 (reuse of the `RestrictedDeflationTransition` helper of the same name; kept local
@@ -181,14 +170,13 @@ private lemma chainsIso₀_mem_normKer {H : Type} [Group H] [Finite H] [Fintype 
   exact LinearMap.mem_ker.mpr h.symm
 
 -- blueprint.tex profinite-cohom:deflation (compatibility square, degree -1)
--- Length (~100 lines). Extraction done: the norm-cocycle step is `chainsIso₀_mem_normKer`;
+-- Length (~95 lines). Extraction done: the norm-cocycle step is `chainsIso₀_mem_normKer`;
 -- the two presentation bridges and the coefficient cochain identity are already lemmas
 -- (`finiteLayerHomologyEquiv_modifiedHomologyZeroIsoTateNegOne`,
 -- `deflNegTermMap_zero_chainsIso₀_coeff`). What remains is the representative chase between
 -- them (steps 1-12); the `V`- and `U`-side representatives come from different
 -- constructions (a `π`-lift vs `deflNegCyclesMap`), so folding them into one lemma gains
 -- little. Strategy is direct (cocycle representatives), not circular.
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Compatibility square, degree `i = -1`** (`dual-3-2-2-2-1-3-2`). -/
 theorem finiteLayerCompatSquare_negOne (hi : (-1 : ℤ) ≤ 0) :
@@ -208,17 +196,14 @@ theorem finiteLayerCompatSquare_negOne (hi : (-1 : ℤ) ≤ 0) :
   set eB := modifiedHomologyZeroIsoTateNegOne B with heB
   set eP := modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants B P) with heP
   set eD := modifiedHomologyZeroIsoTateNegOne D with heD
-  -- `tateProfiniteTransition _ (-1)` unfolds to `deflationTateNegOne ≫ transport`.
-  have hunfold : tateProfiniteTransition (homRep A C) hVU (-1) hi
-      = deflationTateNegOne B P
-        ≫ (Foundations.tateCohomologyIsoOfCompatiblePair e φ (-1)).hom := rfl
   -- The abstract deflation half, in conjugated `mapQ` form (`deflationTateNegOne_conj`).
   have hD' := expand_conj eB eP _ _ (deflationTateNegOne_conj B P)
   -- The compatible-pair transport, in conjugated `mapQ` form.
   have hT := expand_conj eP eD _ _ (tateCohomologyIsoOfCompatiblePair_negOne_conj e φ)
   -- Rewrite the abstract transition into the two conjugated coefficient-norm
   -- `mapQ`s (the presentation-iso `eP` cancels between the two halves).
-  rw [hunfold, hD', hT]
+  -- (`tateProfiniteTransition _ (-1)` is `deflationTateNegOne ≫ transport`.)
+  rw [tateProfiniteTransition_eq, deflation_apply_negOne, hD', hT]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
   funext x
   -- Presentation bridge glue: identify the `moduleCatHomologyIso` (`Zⁱ/Bⁱ`) model
@@ -250,10 +235,8 @@ theorem finiteLayerCompatSquare_negOne (hi : (-1 : ℤ) ≤ 0) :
     chainsIso₀_mem_normKer B z.val hzcoc
   -- Step 5: package `c` and record `chainsIso₀.inv c = z.val`.
   set c : ↥(normKer B) := ⟨(groupHomology.chainsIso₀ B).hom.hom z.val, hmem⟩ with hc
-  have hcinv : (groupHomology.chainsIso₀ B).inv.hom c.val = z.val := by
-    change (groupHomology.chainsIso₀ B).inv.hom ((groupHomology.chainsIso₀ B).hom.hom z.val)
-      = z.val
-    rw [ModuleCat.inv_hom_apply]
+  have hcinv : (groupHomology.chainsIso₀ B).inv.hom c.val = z.val :=
+    ModuleCat.inv_hom_apply (groupHomology.chainsIso₀ B) z.val
   -- Step 6: presentation bridge for `V`, and invert it to `eB.inv x = mk c`.
   have hcz : (tateComplexScNegOneIso B).hom.τ₂.hom z.val = c.val := rfl
   have hbridgeV : finiteLayerHomologyEquiv A C V (-1)
@@ -287,10 +270,8 @@ theorem finiteLayerCompatSquare_negOne (hi : (-1 : ℤ) ≤ 0) :
   -- Step 11: concrete side is `π zU` (negSucc-0 branch is `mapQ deflNegCyclesMap`).
   have hconc : concreteLayerTransition A C hVU (-1) hi
         ((finiteLayerSc A C V (-1)).moduleCatLeftHomologyData.π.hom z)
-      = (finiteLayerSc A C U (-1)).moduleCatLeftHomologyData.π.hom zU := by
-    change (finiteLayerSc A C U (-1)).moduleCatLeftHomologyData.π.hom
-        (deflNegCyclesMap A C hVU 0 z) = _
-    rfl
+      = (finiteLayerSc A C U (-1)).moduleCatLeftHomologyData.π.hom zU :=
+    (congrFun (concreteLayerTransition_neg_succ A C hVU 0 hi) _).trans rfl
   -- Step 12: assemble.
   rw [← hz, hconc, ← hbridgeU]
   congr 1

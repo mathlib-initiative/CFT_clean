@@ -71,13 +71,23 @@ notes: |
   - ThirdIsoPresentationCompat: file-level `attribute [local instance] Fintype.ofFinite` dropped (not needed);
     `respectTransparency false in` on `infTrans_truncHomHomologyIso_square` was dead (removed); module docstring moved
     after the imports, copyright header added. 0 seam failures.
+  Session 2 (2026-10-02, review round 1): the two `.types false` markers are GONE. Both proofs were repointed
+  through the existing api-lemma verdicts instead of inherited `rfl` ladders: `concreteLayerTransition_zero`,
+  `tateProfiniteTransition_eq` + `deflation_apply_zero`/`deflation_apply_negOne`, `finiteLayerHomologyEquiv_apply`,
+  `deflationTateZeroConcrete_apply`, `concreteLayerTransition_neg_succ A C hVU 0 hi` (applied with `congrFun … |>.trans rfl`;
+  `-1` vs `-(↑0+1)` unifies at default). The remaining type-level relabel (`x : (tateCohomologyFunctor 0).obj B` vs
+  the `moduleCatHomologyIso` domain, `z.val` vs the `chainsIso₀` domain) is closed by term-mode
+  `ModuleCat.inv_hom_apply _ x` (after `congr 4` in `_zero`) instead of `rw`/`simp`, which cannot match across it.
+  The two annotations were removed; the "cited, no budget spent" line above is superseded. The redundant `show`
+  after `funext` in `_zero` is gone.
   Lessons:
   - Next time a generic helper needs a Foundations lemma stated under `[Finite G]` + the local
     `Foundations.instFintypeOfFiniteLocal`, take `[Finite H] [Fintype H]` and start the proof with
     `obtain rfl : ‹Fintype H› = Foundations.instFintypeOfFiniteLocal H := Subsingleton.elim _ _`; otherwise `simp`
     cannot rewrite with the hypothesis (instance mismatch in `Representation.norm`/`Rep.tateNorm`).
-  - Next time a ported `respectTransparency.types false` proof fails without the flag at `ModuleCat.comp_apply`
-    rewrites over a private relabelled coefficient object (`coeffM` vs `Rep.quotientToInvariants`), keep the flag:
-    the fix is at the relabel, not in the proof.
+  - Next time a ported proof needs `respectTransparency.types false`, first repoint every `have h : f … = … := rfl`
+    ladder to the definition's existing api-lemma (check `dashboard/definitions/<def>.json`; a verdict there is a
+    prescription, not a licence), then close `e.inv (e.hom x) = x` across a type relabel with term-mode
+    `ModuleCat.inv_hom_apply e x` (`exact`/`:=`), not `rw`/`simp` — that removed both markers here.
   - port-source's file-level `attribute [local instance] Fintype.ofFinite` lines can often just be deleted on this
     Mathlib (test once by rebuilding); likewise inherited `synthInstance.maxHeartbeats` bumps (TechDebt.md §14).

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualHomologyFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/FlexibilityUNCarrierBridge.lean",
+   "outcome": "seam removed in exists_flexibilityResidualTransitionHomology_thread",
+   "evidence": "seamcheck on CFT.ClassFormations.FlexibilityUNCarrierBridge: before the tags hidden `ours` = 7 theorems (needs listed this definition); after (.lake/seams.json) no CFT definition in any `needs` (8 hidden failures, all Mathlib-only); module build green, full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: `TopCat.of ↥(residualHomologyFibreSet F x V)` with the carrier topology (residual analogue of `homologyFibreObj`, tagged); section elements must be read as fibre elements.",
+ "task": "port-classformations-l27-1",
+ "date": "2026-10-01"
+}

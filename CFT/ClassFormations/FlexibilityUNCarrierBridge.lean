@@ -93,6 +93,9 @@ full UN inclusion `layerUniversalNormsSubtype A U : UN_U ↪ A^U` through the
 residual rep (`unInclusion_comp_inclusion`). -/
 -- blueprint.tex cf:flexibility (UN_U ↪ A(U), i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
+-- `@[implicit_reducible]`: a transparent wrapper — `Rep.ofHom` of the literal
+-- `Submodule.inclusion` (same shape as `layerNormImageTowerIncl`, tagged).
+@[implicit_reducible]
 noncomputable def unInclusion (F : FlexibleFamily A) (U : OpenNormalSubgroup G) :
     layerUniversalNormsRep A U ⟶ F.residualRep U :=
   Rep.ofHom ⟨Submodule.inclusion (F.layerUniversalNorms_le U), fun _ => rfl⟩
@@ -148,6 +151,9 @@ former submodule sits inside the latter, and the inclusion is the literal
 `subrepUD`-analogue of the residual embedding `unInclusion F ·`. -/
 -- blueprint.tex cf:flexibility
 -- (residual subrepUD inclusion `subrepUD(UN) ↪ subrepUD(A(·))`, i ≤ -2)
+-- `@[implicit_reducible]`: a transparent wrapper — `Rep.ofHom` of the literal
+-- `Submodule.inclusion` (same shape as `layerNormImageTowerIncl`, tagged).
+@[implicit_reducible]
 noncomputable def residualUNsubrepUDIncl (F : FlexibleFamily A)
     {W V : OpenNormalSubgroup G} (hWV : (W : Subgroup G) ≤ (V : Subgroup G)) :
     subrepUD hWV (layerUniversalNorms A V) (layerUniversalNorms_le_comap A V) ⟶
@@ -186,13 +192,15 @@ private theorem residual_un_inclusion_deflationHomology_naturality (F : Flexible
   rw [← groupHomology.map_comp, ← groupHomology.map_comp]
   refine groupHomology.map_congr ?_ ?_ n
   · simp only [MonoidHom.id_comp, MonoidHom.comp_id]
-  · apply LinearMap.ext
-    intro x
-    -- Both composites send `x` to `normEndo (A.quotientToInvariants W) Q` of its underlying
-    -- `A^W`-vector (`restrictedCoeffNormLE_coe`, itself `rfl`); the residual
-    -- inclusions `unInclusion`/`residualUNsubrepUDIncl` are literal on vectors,
-    -- so the two sides are definitionally equal after peeling the subtype layers.
-    exact Subtype.ext (Subtype.ext rfl)
+  · -- Both composites send `x` to `normEndo (A.quotientToInvariants W) Q` of its underlying
+    -- `A^W`-vector (`restrictedCoeffNormLE_coe`); the residual inclusions
+    -- `unInclusion`/`residualUNsubrepUDIncl` are literal on vectors.
+    refine LinearMap.ext fun x => Subtype.ext (Subtype.ext ?_)
+    exact (restrictedCoeffNormLE_coe hWV (F.sub W) (F.sub V) (F.sub_le_comap W)
+        (F.sub_le_comap V) (F.transition_le hWV) _).trans
+      (restrictedCoeffNormLE_coe hWV (layerUniversalNorms A W) (layerUniversalNorms A V)
+        (layerUniversalNorms_le_comap A W) (layerUniversalNorms_le_comap A V)
+        (layerUniversalNorms_transition_le hWV) x).symm
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Transport-half of the residual inclusion square** (`\label{cf:flexibility}`,
@@ -296,6 +304,9 @@ compact-Hausdorff carrier topology `residualHomologyCarrierTopology`
 `residualHomologyCarrierTopology hlc F V n`.  Residual analogue of
 `homologyFibreObj`. -/
 -- blueprint.tex cf:flexibility (residual homology-carrier fibre object, degree-n)
+-- `@[implicit_reducible]`: a transparent wrapper — `TopCat.of` of the fibre subspace with the
+-- carrier topology (residual analogue of `homologyFibreObj`, tagged).
+@[implicit_reducible]
 noncomputable def residualHomologyFibreObj (F : FlexibleFamily A) (hlc : IsLevelCompact A)
     {U : OpenNormalSubgroup G} {n : ℕ} [NeZero n]
     (x : groupHomology (F.residualRep U) n)
@@ -312,6 +323,9 @@ the fibres — well defined by `residualHomologyFibreMap_mem`, continuous by
 `flexibilityResidualTransitionHomology_self` / `_comp_apply`.  Residual analogue
 of `homologyFibreFunctor`. -/
 -- blueprint.tex cf:flexibility (residual homology-carrier fibre inverse system, degree-n)
+-- `@[implicit_reducible]`: structure-literal functor of known maps; sections of `· ⋙ forget`
+-- are read as fibre elements (residual analogue of `homologyFibreFunctor`, tagged).
+@[implicit_reducible]
 noncomputable def residualHomologyFibreFunctor (F : FlexibleFamily A) (hlc : IsLevelCompact A)
     {U : OpenNormalSubgroup G} {n : ℕ} [NeZero n]
     (x : groupHomology (F.residualRep U) n) :
@@ -375,6 +389,10 @@ theorem residualHomologyFibreFunctor_obj_compactSpace (F : FlexibleFamily A)
     (x : groupHomology (F.residualRep U) n)
     (V : OpenNormalSubgroup G) :
     CompactSpace ((residualHomologyFibreFunctor F hlc x).obj V) := by
+  -- Length (~45 lines): necessary as written — the content is one line (`IsCompact.image` of a
+  -- closed hence compact fibre), the rest is naming the three carrier topologies and the fibre
+  -- set so the `@`-instances line up.  No general lemma to extract (Mathlib's
+  -- `IsCompact.image`/`IsClosed.isCompact` already are), no construction at fault, not circular.
   let tVU : TopologicalSpace
       (groupHomology (F.residualRep (V ⊓ U)) n) :=
     residualHomologyCarrierTopology hlc F (V ⊓ U) n
@@ -409,8 +427,17 @@ theorem residualHomologyFibreFunctor_obj_compactSpace (F : FlexibleFamily A)
         (inf_le_left : (V ⊓ U : OpenNormalSubgroup G) ≤ V) n).hom :=
     flexibilityResidualTransitionHomology_continuous hlc F
       (inf_le_left : (V ⊓ U : OpenNormalSubgroup G) ≤ V) n
-  have hcompact : @IsCompact _ tV (residualHomologyFibreSet F x V) :=
-    hScompact.image hcont_left
+  have hfib : residualHomologyFibreSet F x V =
+      ⇑(flexibilityResidualTransitionHomology F
+        (inf_le_left : (V ⊓ U : OpenNormalSubgroup G) ≤ V) n).hom ''
+        { w | (flexibilityResidualTransitionHomology F
+          (inf_le_right : (V ⊓ U : OpenNormalSubgroup G) ≤ U) n).hom w = x } := by
+    ext z
+    rw [mem_residualHomologyFibreSet, Set.mem_image]
+    simp only [Set.mem_ofPred_eq]
+  have hcompact : @IsCompact _ tV (residualHomologyFibreSet F x V) := by
+    rw [hfib]
+    exact hScompact.image hcont_left
   exact @isCompact_iff_compactSpace _ tV _ |>.mp hcompact
 
 omit [TotallyDisconnectedSpace G] in
@@ -516,6 +543,9 @@ restricting the residual `G/U`-action on `A(U) = F.residualRep U`.  Residual
 analogue of `layerNormImageRep`. -/
 -- blueprint.tex cf:flexibility (homology-carrier norm-image core, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
+-- `@[implicit_reducible]`: a transparent wrapper — one `Rep.subrepresentation` application
+-- (residual analogue of `layerNormImageRep`, tagged).
+@[implicit_reducible]
 noncomputable def residualNormImageRep (F : FlexibleFamily A)
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) :
     Rep k (G ⧸ U.toSubgroup) :=
@@ -528,6 +558,9 @@ morphism of `G ⧸ U`-representations.  Residual analogue of
 `layerNormImageSubtype`. -/
 -- blueprint.tex cf:flexibility (homology-carrier norm-image core, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
+-- `@[implicit_reducible]`: a transparent wrapper — one `Rep.subtype` application
+-- (residual analogue of `layerNormImageSubtype`, tagged).
+@[implicit_reducible]
 noncomputable def residualNormImageSubtype (F : FlexibleFamily A)
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) :
     residualNormImageRep F hVU ⟶ F.residualRep U :=
@@ -582,6 +615,11 @@ theorem exists_residualNormImage_coeff_factor (F : FlexibleFamily A)
               (QuotientGroup.quotientQuotientEquivQuotient
                  V.toSubgroup U.toSubgroup hVU).symm.symm.toMonoidHom).map
               (residualNormImageSubtype F hVU)).hom.toLinearMap := by
+  -- Length (~50 lines): necessary — it builds the witness `Φ` (a corestriction, its
+  -- intertwining proof, and the value computation `hval` via the `_coe` API of
+  -- `restrictedCoeffNormLE` / `restrictedInfTransCoeffIso`).  The only reusable piece would be a
+  -- generic "corestrict a `Rep` morphism to a subrepresentation containing its range", which
+  -- Mathlib lacks for `Rep`; with one consumer here it is not extracted.  Strategy direct.
   classical
   -- Expose the norm-image subrepresentation as the plain range submodule so the
   -- module instances of the corestriction below match up definitionally.
@@ -606,17 +644,13 @@ theorem exists_residualNormImage_coeff_factor (F : FlexibleFamily A)
     rw [hMdef, Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, Rep.hom_comp_toLinearMap,
       Rep.resMap_hom_toLinearMap, resSymmResHom_hom_toLinearMap]
     -- The restricted coefficient iso is `restrictedInfTransCoeffLinearEquiv` on
-    -- `A`-vectors (identity via `infTransCoeffLinearEquiv`), and
-    -- `restrictedCoeffNormLE [x] = normEndo [x]`, matched with `N_{U/V}` by
-    -- `normEndo_quotOfQuot_coe`.
+    -- `A`-vectors, and `restrictedInfTransCoeffLinearEquiv (restrictedCoeffNormLE [x])`
+    -- is the restricted norm transition of `x`, i.e. `N_{U/V} x` on `A^U`-vectors.
     apply Subtype.ext
-    rw [F.residualNormTransitionMap_coe]
-    apply Subtype.ext
-    -- Everything except `normEndo = N_{U/V}` is definitional: the restricted
-    -- third-iso coefficient equiv is the identity on `A`-vectors and
-    -- `restrictedCoeffNormLE [x]` is `normEndo x`, so the underlying `A`-vector
-    -- equality is exactly `normEndo_quotOfQuot_coe`.
-    exact normEndo_quotOfQuot_coe hVU x.1
+    rw [F.residualNormTransitionMap_coe, LinearMap.comp_apply, LinearMap.comp_apply,
+      LinearMap.id_apply, Representation.IntertwiningMap.toLinearMap_apply,
+      restrictedInfTransCoeffIso_hom_hom_apply, Representation.IntertwiningMap.toLinearMap_apply,
+      restrictedInfTransCoeffLinearEquiv_restrictedCoeffNormLE, restrictedNormTransition_coe]
   -- The composite lands inside the residual norm image `N_{U/V} A(V)`.
   have hmem : ∀ z, M.hom.toLinearMap z ∈
       LinearMap.range (F.residualNormTransitionMap hVU) := by
@@ -667,6 +701,10 @@ theorem range_flexibilityResidualTransitionHomology_le_residualNormImage
             (residualNormImageSubtype F hVU) n :
             groupHomology (residualNormImageRep F hVU) n ⟶
             groupHomology (F.residualRep U) n)).hom := by
+  -- Length (~55 lines): mostly the restated composite types of `tail_eq`/`key`; the logic is
+  -- `map_comp`/`map_congr` + one `range_comp_le_range`.  The `h1` restatement of the source was
+  -- folded into `key` (unfold + `rw` chain).  No construction at fault: the composite is the
+  -- tagged `flexibilityResidualTransitionHomology`.  Strategy direct, not circular.
   obtain ⟨Φ, hΦ⟩ := exists_residualNormImage_coeff_factor F hVU
   -- Fold the tail `map id restrictedCoeffNormLE ≫ map φ transport` and re-route it
   -- through the residual norm-image inclusion `residualNormImageSubtype`.
@@ -698,18 +736,7 @@ theorem range_flexibilityResidualTransitionHomology_le_residualNormImage
       rw [MonoidHom.comp_id, MonoidHom.id_comp]
     exact groupHomology.map_congr hf hΦ n
   -- Assemble the factorisation of the whole transition map.
-  have key : restrictedDeflationHomologyLE hVU (F.sub V) (F.sub U)
-        (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le hVU) n
-      ≫ groupHomology.map
-          (QuotientGroup.quotientQuotientEquivQuotient
-             V.toSubgroup U.toSubgroup hVU).symm.symm.toMonoidHom
-          (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient
-                            V.toSubgroup U.toSubgroup hVU).symm
-              (subrepUD hVU (F.sub U) (F.sub_le_comap U))
-            ≫ (Rep.resFunctor
-                (QuotientGroup.quotientQuotientEquivQuotient
-                   V.toSubgroup U.toSubgroup hVU).symm.symm.toMonoidHom).map
-                (restrictedInfTransCoeffIso hVU (F.sub U) (F.sub_le_comap U)).hom) n
+  have key : flexibilityResidualTransitionHomology F hVU n
       = (CFT.ProfiniteCohomology.coinflationHomology
             (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) (F.sub V)
               (F.sub_le_comap V))
@@ -719,40 +746,9 @@ theorem range_flexibilityResidualTransitionHomology_le_residualNormImage
               Φ n)
         ≫ groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
             (residualNormImageSubtype F hVU) n := by
-    have h1 : restrictedDeflationHomologyLE hVU (F.sub V) (F.sub U)
-          (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le hVU) n
-        ≫ groupHomology.map
-            (QuotientGroup.quotientQuotientEquivQuotient
-               V.toSubgroup U.toSubgroup hVU).symm.symm.toMonoidHom
-            (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient
-                              V.toSubgroup U.toSubgroup hVU).symm
-                (subrepUD hVU (F.sub U) (F.sub_le_comap U))
-              ≫ (Rep.resFunctor
-                  (QuotientGroup.quotientQuotientEquivQuotient
-                     V.toSubgroup U.toSubgroup hVU).symm.symm.toMonoidHom).map
-                  (restrictedInfTransCoeffIso hVU (F.sub U) (F.sub_le_comap U)).hom) n
-        = CFT.ProfiniteCohomology.coinflationHomology
-              (Rep.subrepresentation (Rep.quotientToInvariants A V.toSubgroup) (F.sub V)
-                (F.sub_le_comap V))
-              (quotOfQuot V.toSubgroup U.toSubgroup) n
-            ≫ (groupHomology.map
-                  (MonoidHom.id ((G ⧸ V.toSubgroup) ⧸ quotOfQuot V.toSubgroup U.toSubgroup))
-                  (restrictedCoeffNormLE hVU (F.sub V) (F.sub U)
-                    (F.sub_le_comap V) (F.sub_le_comap U) (F.transition_le hVU)) n
-                ≫ groupHomology.map
-                    (QuotientGroup.quotientQuotientEquivQuotient
-                       V.toSubgroup U.toSubgroup hVU).symm.symm.toMonoidHom
-                    (resSymmResHom (QuotientGroup.quotientQuotientEquivQuotient
-                                      V.toSubgroup U.toSubgroup hVU).symm
-                        (subrepUD hVU (F.sub U) (F.sub_le_comap U))
-                      ≫ (Rep.resFunctor (QuotientGroup.quotientQuotientEquivQuotient
-                                           V.toSubgroup U.toSubgroup
-                              hVU).symm.symm.toMonoidHom).map
-                          (restrictedInfTransCoeffIso hVU (F.sub U)
-                            (F.sub_le_comap U)).hom) n) := by
-      unfold restrictedDeflationHomologyLE
-      rw [groupHomology.functor_map, Category.assoc]
-    rw [h1, tail_eq, ← Category.assoc]
+    -- `restrictedDeflationHomologyLE = coinflation ≫ map id restrictedCoeffNormLE`.
+    unfold flexibilityResidualTransitionHomology restrictedDeflationHomologyLE
+    rw [groupHomology.functor_map, Category.assoc, tail_eq, ← Category.assoc]
   -- Package the factorisation as `flex = β ≫ (map 𝟙 incl_V)` with `β` at the
   -- residual-rep morphism type.  Binding `β` through an existential keeps the
   -- subrep-based coinflation domain behind an abstract variable, so the composite

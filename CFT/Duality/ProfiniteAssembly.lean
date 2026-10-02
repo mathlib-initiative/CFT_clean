@@ -180,14 +180,6 @@ inverse limit of profinite groups is profinite. -/
 noncomputable def homRepProfiniteGrp (i : ℤ) (hi : i ≤ 0) : ProfiniteGrp.{0} :=
   limit (homRepProfiniteGrpDiagram A C hlc i hi)
 
-/-- The forgetful functor `ProfiniteGrp ⥤ Type` preserves every limit: it factors as
-`forget₂ ProfiniteGrp Profinite ⋙ forget Profinite`, and both factors preserve limits. -/
-private theorem preservesLimit_forget_profiniteGrp {J : Type} [SmallCategory J]
-    (K : J ⥤ ProfiniteGrp.{0}) : PreservesLimit K (forget ProfiniteGrp) := by
-  have h1 : PreservesLimit K (forget₂ ProfiniteGrp Profinite ⋙ forget Profinite) :=
-    inferInstance
-  rwa [HasForget₂.forget_comp] at h1
-
 /-- **Projection-compatible transport datum** for the profinite structure on
 `Ĥⁱ(G,Hom(A,C))` (`i ≤ 0`, `dual:topological-pairing`(a)).
 
@@ -216,96 +208,28 @@ structure HomRepProfiniteTransportGrp (i : ℤ) (hi : i ≤ 0) where
 /-- **Construction of the projection-compatible transport** for the profinite
 structure on `Ĥⁱ(G,Hom(A,C))` (`dual:topological-pairing`(a), `i ≤ 0`).
 
-Builds the section-based bijection `e : ↥(limit F) ≃ ↥(limit D)` between the two
-cofiltered limits, *keeping* the projection-commutation fact
-`hchar : limit.π D U (e a) = limit.π F U a` (which `homRep_addEquiv_profiniteGrp`,
-derived from this, discards), and composes with the `eqToHom` identification
-`Ĥⁱ(G,Hom(A,C)) = limit D`.  Mirrors
-`CFT.ProfiniteCohomology.tateProfiniteTransportGrp`. -/
+`tateProfiniteLimitAddEquiv` for the deflation diagram `homRepProfiniteGrpDiagram`, whose
+underlying types are the layers `Multiplicative Ĥⁱ(G/U, Hom(A,C)^U)` (`Multiplicative.toAdd`
+componentwise); the projection law is `tateProfiniteπ_tateProfiniteLimitAddEquiv`.  Mirrors
+`CFT.ProfiniteCohomology.tateProfiniteTransportGrp`; `homRep_addEquiv_profiniteGrp` is derived
+from this construction below. -/
 -- blueprint.tex dual:topological-pairing (a) (projection-compatible transport, `i ≤ 0`)
--- Length (~70 lines). Necessary? Mostly: the two limits live in different concrete categories
--- (`ProfiniteGrp`, `ModuleCat ℤ`), so the bijection is built from the type-level sections of both
--- diagrams (inverse pair + projection law + additivity). It was duplicated verbatim in
--- `homRep_addEquiv_profiniteGrp`; that theorem is now a one-line corollary of this definition, and
--- the forgetful-preservation step is the separate lemma `preservesLimit_forget_profiniteGrp`.
--- General lemma to extract? Yes in principle ("limits of a `ProfiniteGrp`- and a `ModuleCat ℤ`-
--- diagram with the same underlying `Type`-diagram have additively equivalent points"); its twin
--- `ProfiniteCohomology.tateProfiniteTransportGrp` is not in this repository yet, so the shared
--- lemma belongs with whichever port lands second. Strategy circular? No.
 noncomputable def homRepProfiniteTransportGrp (i : ℤ) (hi : i ≤ 0) :
-    HomRepProfiniteTransportGrp A C hlc i hi := by
-  classical
-  set D := tateProfiniteDiagram (homRep A C) i hi with hDdef
-  set F := homRepProfiniteGrpDiagram A C hlc i hi with hFdef
-  haveI := preservesLimit_forget_profiniteGrp F
-  let tP := isLimitOfPreserves (forget ProfiniteGrp) (limit.isLimit F)
-  let tM := isLimitOfPreserves (forget (ModuleCat ℤ)) (limit.isLimit D)
-  let sP := Types.isLimitEquivSections tP
-  let sM := Types.isLimitEquivSections tM
-  let sec : ↥(limit F) → (D ⋙ forget (ModuleCat ℤ)).sections := fun a =>
-    ⟨fun j => (sP a).val j, fun {u v} f => (sP a).property f⟩
-  let secBack : ↥(limit D) → (F ⋙ forget ProfiniteGrp).sections := fun z =>
-    ⟨fun j => (sM z).val j, fun {u v} f => (sM z).property f⟩
-  let e : ↥(limit F) ≃ ↥(limit D) :=
-    { toFun := fun a => sM.symm (sec a)
-      invFun := fun z => sP.symm (secBack z)
-      left_inv := fun a => by
-        dsimp only
-        have h : secBack (sM.symm (sec a)) = sP a := by
-          apply Subtype.ext; funext j
-          change (sM (sM.symm (sec a))).val j = (sP a).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sP.symm_apply_apply]
-      right_inv := fun z => by
-        dsimp only
-        have h : sec (sP.symm (secBack z)) = sM z := by
-          apply Subtype.ext; funext j
-          change (sP (sP.symm (secBack z))).val j = (sM z).val j
-          rw [Equiv.apply_symm_apply]
-        rw [h, sM.symm_apply_apply] }
-  have hcharP : ∀ (a : ↥(limit F)) (j), (sP a).val j = limit.π F j a := fun a j =>
-    Types.isLimitEquivSections_apply tP j a
-  have hcharM : ∀ (z : ↥(limit D)) (j), (sM z).val j = limit.π D j z := fun z j =>
-    Types.isLimitEquivSections_apply tM j z
-  have hchar : ∀ (a : ↥(limit F)) (j), limit.π D j (e a) = limit.π F j a := by
-    intro a j
-    have h : limit.π D j (e a) = (sM (e a)).val j := (hcharM (e a) j).symm
-    rw [h]
-    change (sM (sM.symm (sec a))).val j = limit.π F j a
-    rw [sM.apply_symm_apply]
-    change (sP a).val j = limit.π F j a
-    exact hcharP a j
-  have key : ∀ a b : ↥(limit F), e (a * b) = e a + e b := by
-    intro a b
-    apply Concrete.limit_ext D
-    intro j
-    rw [hchar (a * b) j, map_mul, map_add, hchar a j, hchar b j]
-    rfl
-  let addE : Additive ↥(limit F) ≃+ ↥(limit D) :=
-    { toFun := fun x => e (Additive.toMul x)
-      invFun := fun z => Additive.ofMul (e.symm z)
-      left_inv := fun x => by
-        change Additive.ofMul (e.symm (e (Additive.toMul x))) = x
-        rw [e.symm_apply_apply]; rfl
-      right_inv := fun z => by
-        change e (e.symm z) = z
-        exact e.apply_symm_apply z
-      map_add' := fun x y => key _ _ }
-  let eqE : ↥(tateProfinite (homRep A C) i) ≃+ ↥(limit D) :=
-    (eqToIso (tateProfinite_of_nonpos (homRep A C) i hi)).toLinearEquiv.toAddEquiv
-  refine { addEquiv := addE.trans eqE.symm, π_apply := ?_ }
-  intro U a
-  change (tateProfiniteπ (homRep A C) i hi U) (eqE.symm (e a)) = limit.π F U a
-  -- rc3 (BUMP.md A.1): `rw [tateProfiniteπ, ModuleCat.comp_apply]` no longer splits the
-  -- composite whose codomain is the functor-object seam `D.obj U`; state the pointwise form
-  -- (BUMP.md A.1 addenda, `TateProfiniteTopologyLC` row).
-  have hcancel : (eqToHom (tateProfinite_of_nonpos (homRep A C) i hi)) (eqE.symm (e a)) = e a := by
-    change eqE (eqE.symm (e a)) = e a
-    rw [eqE.apply_symm_apply]
-  change (limit.π D U) ((eqToHom (tateProfinite_of_nonpos (homRep A C) i hi)) (eqE.symm (e a)))
-    = limit.π F U a
-  rw [hcancel]
-  exact hchar a U
+    HomRepProfiniteTransportGrp A C hlc i hi :=
+  let h : homRepProfiniteGrpDiagram A C hlc i hi ⋙ forget ProfiniteGrp ≅
+      tateProfiniteDiagram (homRep A C) i hi ⋙ forget (ModuleCat ℤ) :=
+    NatIso.ofComponents (fun U =>
+      (Multiplicative.toAdd :
+        Multiplicative ↥((tateProfiniteDiagram (homRep A C) i hi).obj U) ≃ _).toIso)
+      (fun _ => rfl)
+  have hmul : ∀ (U : OpenNormalSubgroup G)
+      (x y : ↥((homRepProfiniteGrpDiagram A C hlc i hi).obj U)),
+      h.hom.app U (x * y) = h.hom.app U x + h.hom.app U y :=
+    fun _ _ _ => rfl
+  { addEquiv := tateProfiniteLimitAddEquiv (homRep A C) i hi
+      (homRepProfiniteGrpDiagram A C hlc i hi) h hmul
+    π_apply := fun U a => tateProfiniteπ_tateProfiniteLimitAddEquiv (homRep A C) i hi
+      (homRepProfiniteGrpDiagram A C hlc i hi) h hmul U a }
 
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Faithfulness of the profinite structure** (`dual:topological-pairing`(a)):

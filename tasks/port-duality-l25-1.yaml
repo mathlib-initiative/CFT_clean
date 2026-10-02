@@ -59,17 +59,22 @@ notes: |
   - Tagged `@[implicit_reducible]`: homRepProfiniteGrpLayer (ProfiniteGrp.of packaging), homRepProfiniteGrpTransition (ProfiniteGrp.ofHom
     of a known hom), homRepProfiniteGrpDiagram (functor of those), homRepProfiniteGrp (`limit` of it). Verdicts in dashboard/definitions/.
     Before: the port-source body of homRep_addEquiv_profiniteGrp needed all four (hidden ours); after: convention-only residual.
-  - Restructure: homRep_addEquiv_profiniteGrp duplicated the 75-line section-transport of homRepProfiniteTransportGrp; it is now moved after
-    it and proved as `⟨(homRepProfiniteTransportGrp A C hlc i hi).addEquiv⟩`. Forget-preservation extracted to private
-    `preservesLimit_forget_profiniteGrp` (generic in the index category). Three-questions comment above homRepProfiniteTransportGrp.
+  - Restructure: homRep_addEquiv_profiniteGrp duplicated the section-transport of homRepProfiniteTransportGrp; it is now moved after
+    it and proved as `⟨(homRepProfiniteTransportGrp A C hlc i hi).addEquiv⟩`.
+  - Revision (review round 1): homRepProfiniteTransportGrp rebuilt on the Tate.lean LimitTransport API, exactly like
+    `tateProfiniteTransportGrp` (Tate.lean ~886): `h := NatIso.ofComponents (Multiplicative.toAdd).toIso (fun _ => rfl)`,
+    `hmul := fun _ _ _ => rfl`, `addEquiv := tateProfiniteLimitAddEquiv (homRep A C) i hi (homRepProfiniteGrpDiagram …) h hmul`,
+    `π_apply := tateProfiniteπ_tateProfiniteLimitAddEquiv …`. Naturality and hmul are both `rfl` (with the Layer/Transition tags);
+    no API lemma needed. The ~70-line sections bijection, the change/hcancel tail, the three-questions comment and the private
+    `preservesLimit_forget_profiniteGrp` (duplicate of the haveI inside limitForgetIsoOfForgetIsoModule) are deleted. Definition is ~20 lines.
   - No seams declared, no erw, no sorry, no map entries. `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in` on the two theorems
     (unusedSectionVars).
   Lessons:
   - Next time a port-source module proves a `Nonempty` equivalence and then rebuilds the same equivalence as data, derive the `Nonempty`
     theorem from the data (`⟨d.field⟩`) and move it below: it deletes the duplicate and the theorem's seam at once.
-  - Watch for `ProfiniteCohomology.tateProfiniteTransportGrp` (twin of homRepProfiniteTransportGrp, not ported yet): whoever ports it should
-    extract the shared "ProfiniteGrp-limit vs ModuleCat-limit with the same Type-diagram" bijection and reuse
-    `preservesLimit_forget_profiniteGrp` (currently private in CFT/Duality/ProfiniteAssembly.lean; make it public/ForMathlib then).
+  - Next time the source's docstring says a construction "mirrors X", grep the repository for X and its section before hand-writing
+    it: the shared API may already be extracted in an imported module (here Tate.lean's LimitTransport section /
+    `tateProfiniteLimitAddEquiv` turned a 70-line sections bijection into a 20-line application).
   - Next time seamcheck names a cluster of CFT packaging defs (ProfiniteGrp.of / ofHom / functor / limit), tag them all together and
     re-run seamcheck: one build + one seamcheck (~25 s total here) settles all four verdicts.
 

@@ -134,12 +134,9 @@ theorem isColimit_precompose_mixedTargetComparison (hA : IsDiscrete A) :
   -- Hence the colimit map of the whiskered comparison is an iso.
   have hαiso : IsIso (colimMap (Functor.whiskerRight (mixedTargetComparison A Gₚ n)
       (forgetTopModuleCat k))) := by
-    rw [hα, colimMap_eq, Functor.map_comp, Functor.map_comp]
-    have h1 : IsIso (colim.map (mixedTargetForgetUSideIso A Gₚ n).hom) := inferInstance
-    have h2 : IsIso (colim.map (layerTransportNatTrans A Gₚ.toSubgroup Gₚ.isClosed' n)) := by
-      rw [← colimMap_eq]; exact hLiso
-    have h3 : IsIso (colim.map (hSideWhiskerForgetIso A Gₚ n).inv) := inferInstance
-    exact IsIso.comp_isIso' h1 (IsIso.comp_isIso' h2 h3)
+    rw [hα, colimMap_eq, Functor.map_comp, Functor.map_comp,
+      ← colimMap_eq (layerTransportNatTrans A Gₚ.toSubgroup Gₚ.isClosed' n)]
+    infer_instance
   -- Transport the codomain colimit back along the whiskered comparison, then
   -- commute `mapCocone` with `precompose` (`Functor.mapCoconePrecompose`).
   have hMod : IsColimit ((forgetTopModuleCat k).mapCocone

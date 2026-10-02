@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.cokerCochainSystem",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportCokerCochainColim.lean (ported in this task)",
+   "outcome": "colim_cokerCochain_degree_isZero needed it (with cokerCochainMap); hidden `ours` 1 -> 0 after the tag",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportCokerCochainColim: needs_ours lists it before the tag, not after; lake build CFT.ProfiniteCohomology.LayerTransportCokerCochainColim green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `Functor.mk` of known objects `inhomogeneousCochains (cokerRep A H U)` and of the maps `cokerCochainMap`, the functor laws `Prop` fields (mirror of the tagged `uSideCochainSystem`).",
+ "task": "port-profinitecohomology-l26-1",
+ "date": "2026-10-05"
+}

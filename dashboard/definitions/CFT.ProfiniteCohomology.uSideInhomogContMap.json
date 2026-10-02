@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideInhomogContMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportColimHomologyU.lean (ported in this task)",
+   "outcome": "uSideInhomogContMap_refl needed it (`cochainsMap_hom_congr'` argument against the goal); hidden `ours` 1 -> 0 after the tag (its remaining `uSideContCoeff` need was cured with the existing `uSideContCoeff_hom_toLinearMap` API lemma, verdict api-lemma in dashboard/definitions/CFT.ProfiniteCohomology.uSideContCoeff.json)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportColimHomologyU: needs_ours lists it before the tag, not after; lake build CFT.ProfiniteCohomology.LayerTransportColimHomologyU green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: one `cochainsMap (uSideContTransHom H h) (uSideContCoeff A H h)` of known maps.",
+ "task": "port-profinitecohomology-l26-1",
+ "date": "2026-10-05"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.cokerCoeffModuleSystem",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportCokerCochainColim.lean (ported in this task)",
+   "outcome": "without port-source's declaration-level `respectTransparency.types false` flag on colim_cokerCochain_degree_isZero, `rw [ModuleCat.comp_apply]` (and `LinearMap.comp_apply` after `ModuleCat.hom_comp`) failed with 'did not find an occurrence of the pattern' on `(C.map (mfun s) ≫ C.map _).hom (a s)`, because `a s` lives in the cochain coefficient `(cokerRep A H U).V` while `C.obj U` only unfolds through this definition; after the tag the original `rw` chain works and the theorem needs no flag",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportCokerCochainColim: needs_ours lists it before the tag, not after; lake build CFT.ProfiniteCohomology.LayerTransportCokerCochainColim green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `Functor.mk` of the known objects `ModuleCat.of k (cokerRep A H U).V` and the maps `ModuleCat.ofHom` of `cokerCoeffMap`, the functor laws `Prop` fields.",
+ "task": "port-profinitecohomology-l26-1",
+ "date": "2026-10-05"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l21-1
 title: "Port 3 ProfiniteCohomology module(s), import level 21, slab 10: CoeffNormCoindBridge, TateCorLayerCoeffTransport, TateDeflationRestrictionCompat"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l06-1, port-profinitecohomology-l07-3, port-profinitecohomology-l07-4, port-profinitecohomology-l08-2, port-profinitecohomology-l14-1, port-profinitecohomology-l19-1, port-profinitecohomology-l20-1]
 summary: "Port 3 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -73,7 +73,8 @@ notes: |
     already-tagged `homologyLayerResCast`).
   - Seams removed by proof: `corLayer_compat_layerBridge_fold` (rw the rfl lemma `layerBridgeEquiv_symm_mk`,
     normalise `infTransEquiv_comp_mk'_mk'` to coercion spelling), `hSide_deflation_transition_transport`
-    (`rw [tateLayerRes]` instead of `unfold`, then `eqToHom_refl`). Verdicts written for tateLayerResCast,
+    (`rw [tateLayerRes]` instead of `unfold`, then `eqToHom_refl`), `tateLayerRes_transport_lhs` (same idiom).
+    Verdicts written for tateLayerResCast,
     tateLayerRes, layerBridgeEquiv.
   - Annotated (declared): TCLCT `tateTransportTailPrefix_conj` (maxHeartbeats; cites corLayerIndCoeff's
     verdict); CNB `coindCoinvIso_hom_apply`, `coeffNorm_coindCoinvIso_coindFixedIso_compat` (maxRecDepth);
@@ -86,7 +87,11 @@ notes: |
   Lessons:
   - Next time, replace `unfold <def>` by `rw [<def>]` first: on a non-recursive def `unfold` deltas and leaves
     an `id` cast that seamcheck reports as a seam on the def; the equation-lemma rewrite is seam-free
-    (hSide_deflation_transition_transport, measured with `with_implicit` in a scratch file in ~3 s).
+    (hSide_deflation_transition_transport, measured with `with_implicit` in a scratch file in ~3 s). Keep the
+    `rw [<def>]` a separate step: folding it into `simp only [<def>, eqToHom_refl, comp_id]` left the def
+    load-bearing (tateLayerRes_transport_lhs) although `with_implicit` on the closer passed — `with_implicit`
+    does not see seams inside simp's proof term; only seamcheck does
+    (`seamcheck.py --upstream superset --slice-threshold 10 --slice-size 5 --jobs 6`: ~4 min vs ~15 min).
   - Next time, watch for `simp only [rflLemma, ...]` silently not firing on an `.symm` generator lemma
     (`layerBridgeEquiv_symm_mk`): the closing `exact` then unfolds the def; `rw [rflLemma]` before the simp
     set makes it explicit.

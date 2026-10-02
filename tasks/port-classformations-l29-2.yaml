@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l29-2
 title: "Port 5 ClassFormations module(s), import level 29, slab 12: ResidualNormImageHomologyCompact, ResidualUNInclusionLayerCompact, UNCoeffLayerContinuity, UNFlexibilityLimitTopology, UNSurjectivityColumnBoundaryCon"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l11-3, port-classformations-l12-1, port-classformations-l13-4, port-classformations-l14-2, port-classformations-l14-3, port-classformations-l20-1, port-classformations-l20-2, port-classformations-l24-2, port-classformations-l27-1, port-classformations-l28-1, port-classformations-l28-2]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,39 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 29).
+
+  Done (2026-10-04, port-classformations-l29-2). All five modules ported, green, GATE PASS.
+  - Retired names: `CFT.ProfiniteCohomology.homology` -> `groupHomology`, `CFT.Foundations.tateCohomologyFunctor` ->
+    `tateCohomologyFunctor`, `fixedRep A U.toSubgroup` -> `A.quotientToInvariants U.toSubgroup` (all already in the map).
+  - Dropped the file-level `attribute [local instance] Fintype.ofFinite` in ResidualNormImageHomologyCompact and
+    ResidualUNInclusionLayerCompact (not needed: `instFintypeQuotToSubgroup` comes from the compact topology of `G`).
+  - Tagged `@[implicit_reducible]` (verdicts in dashboard/definitions/): `unLayerHomologyEquiv` (UNCarrierHomologyCompact,
+    iso relabel of `moduleCatHomologyIso`), `unFlexLayerTermIncl` (`(unFlexScMap F U i).τ₂.hom`),
+    `residualNormImageHomologyCarrierEquiv` (iso relabel of `tateNegIsoHomology`; also given `_apply`/`_symm_apply`).
+    `residualHomologyCarrierEquiv` already had an `api-lemma` verdict: consumers repointed to its `_apply` lemma and to
+    `continuous_induced_rng` + `AddEquiv.symm_comp_self`. Hidden ours 6 -> 0.
+  - `residualNormImageTermTopology` is now `tateComplex.termTopology` of its coefficient (as l13-2-1 did for flex/whole);
+    its compactSpace/t2Space/isTopologicalAddGroup/continuous_{cochain_d,chain_d,tateNorm,d} are one-line instances
+    (the 74-line chain_d copy is gone). The def no longer needs `[Finite (G ⧸ U)]` (its `Fintype` is the global
+    `instFintypeQuotToSubgroup`), so 8 theorems of that file `omit` the then-unused `[Finite (G ⧸ U.toSubgroup)]`.
+  - `unLayer_continuous_residualInclusionLayerMap` is now `scLayer_continuous_homologyMap (unFlexScMap F U i) …` (one line,
+    no `.types false` flag); `resun_moduleCatHomologyIso_hom_homologyMap_mkQ` is the ForMathlib
+    `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` (flag gone). Dead flags removed on
+    `residualNormImageTermTopology_continuous_tateNorm` and `residualNormImageQuotTopology`. No declared seams remain.
+  - `UNFlexibilityLimitTopology.hind`: `rw [induced_compose]` now hits the LHS first (unLayerLayerTopology is reducible),
+    fixed with `rw [induced_compose (f := e)]`.
+  - Long proofs (40-100 lines, commented): the two residual-norm-image homology continuity transports, the
+    `unInclusion_continuous_residualHomologyMap` transport, and `unUnivNormFlexibilityLimitTopology_compactSpace` (89 lines;
+    generic over any `UNFlexibleFamily`, single consumer, extraction deferred until a second family needs it).
+
+  Lessons:
+  - Next time a ported `*_continuous_*LayerMap` proof spells out the subspace/quotient descent by hand, try
+    `scLayer_continuous_homologyMap γ hγ` (WholeLayerCompact) first: it closed a 47-line flagged proof in one flag-free line
+    (`ResidualUNInclusionLayerCompact`).
+  - Next time a term topology becomes an instance of `tateComplex.termTopology`, check which `Fintype` the def's *type*
+    uses (`#check` with `pp.explicit`): when it is a global instance (here `instFintypeQuotToSubgroup`), the section's
+    `[Finite (G ⧸ U)]` cannot be pinned and becomes unused; budget an `omit` cascade (here 4 rounds, `.lake/omitmerge.py`-style
+    script over the build log). This complements the l13-2-1 lesson, which only covers the local-instance case.
+  - Watch for `rw [induced_compose]` in ported inverse-limit proofs: once the layer topology is `@[reducible]` the LHS matches
+    first; name the outer map (`induced_compose (f := e)`).
+

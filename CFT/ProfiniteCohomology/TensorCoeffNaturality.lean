@@ -54,7 +54,15 @@ theorem tensorCoeff_naturality (A B A' B' : Rep k G)
         ≫ fixedRepMap (A ⊗ B) (A' ⊗ B') (MonoidalCategory.tensorHom fA fB) U := by
   ext x
   induction x using TensorProduct.inductionOn with
-  | tmul a b => rfl
+  | tmul a b =>
+    change ((tensorCoeff A' B' U).hom
+        ((fixedRepMap A A' fA U).hom a ⊗ₜ[k] (fixedRepMap B B' fB U).hom b) :
+          (A' ⊗ B' : Rep k G).V) =
+      (fA ⊗ₘ fB).hom ((tensorCoeff A B U).hom (a ⊗ₜ[k] b) : (A ⊗ B : Rep k G).V)
+    rw [tensorCoeff_hom_apply_tmul, tensorCoeff_hom_apply_tmul]
+    -- `quotientToInvariantsFunctor.map f` acts as `f` on underlying vectors (Mathlib, by `rfl`).
+    simp only [fixedRepMap, Rep.hom_tensorHom]
+    rfl
   | add x y hx hy => simp only [map_add, Submodule.coe_add, hx, hy]
 
 end CFT.ProfiniteCup

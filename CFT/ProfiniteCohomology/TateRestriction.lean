@@ -72,7 +72,8 @@ omit [TopologicalSpace k] [DiscreteTopology k] in
 -- blueprint.tex profinite-cohom:functor-limit (b) (i ≤ 0 branch)
 theorem tateProfiniteRes_of_nonpos (i : ℤ) (hi : i ≤ 0) :
     tateProfiniteRes A H i = tateProfiniteResNonpos A H i hi := by
-  simp only [tateProfiniteRes, hi, ↓reduceDIte]
+  rw [tateProfiniteRes]
+  simp only [hi, ↓reduceDIte]
 
 omit [TopologicalSpace k] [DiscreteTopology k] in
 /-- Branch characterisation of `tateProfiniteRes` in the colimit regime
@@ -80,6 +81,7 @@ omit [TopologicalSpace k] [DiscreteTopology k] in
 -- blueprint.tex profinite-cohom:functor-limit (b) (i > 0 branch)
 theorem tateProfiniteRes_of_pos (i : ℤ) (hi : ¬ i ≤ 0) :
     tateProfiniteRes A H i = tateProfiniteResPos A H i hi := by
-  simp only [tateProfiniteRes, hi, ↓reduceDIte]
+  rw [tateProfiniteRes]
+  simp only [hi, ↓reduceDIte]
 
 end CFT.ProfiniteCohomology

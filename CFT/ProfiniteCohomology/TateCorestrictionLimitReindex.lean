@@ -79,6 +79,7 @@ variable {G : Type u} [Group G] [TopologicalSpace G]
 Its full subcategory `(subposetLE H).FullSubcategory` is the index poset
 `{U ⊴ G : U ⊆ H}` over which the per-layer Tate corestriction is defined. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (the index sub-poset `{U ⊆ H}`)
+@[implicit_reducible]
 def subposetLE (H : Subgroup G) : ObjectProperty (OpenNormalSubgroup G) :=
   fun U => (U : Subgroup G) ≤ H
 
@@ -86,6 +87,7 @@ def subposetLE (H : Subgroup G) : ObjectProperty (OpenNormalSubgroup G) :=
 sending an open normal `U ⊴ G` to `H ∩ U = U.subgroupOf H`.  This is the
 limit-side counterpart of `restrictionIndexFunctor` (which is its opposite). -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (reindexing `U ↦ H∩U`, limit side)
+@[implicit_reducible]
 def restrictionLimitFunctor (H : Subgroup G) :
     OpenNormalSubgroup G ⥤ OpenNormalSubgroup H :=
   (restrictionONS_mono H).functor

@@ -7774,6 +7774,17 @@
   ],
   "note": "Declared by its (inherited) maxRecDepth marker; DEFAULT-FAIL in seamcheck (the harness's default-transparency re-check hits its 400000-heartbeat limit at `whnf`), so the recorded set is an unminimised superset and the gate does not judge it. The proof folds the four-factor Ind-route composite through the normal-form API lemma `coindCoinvIso_hom` (then `rfl` across the Mathlib `quotientToCoinvariantsFunctor.obj` seam), then reads off generators with the existing API (`Representation.coindMap_coe_apply_apply`, `Rep.indToCoindAux_*`) and the new `corLayerCoinvCoeffIso_hom_hom_apply` (rewritten by `rw`). The `respectTransparency.types` flag of the source and its `erw` are gone. Verdicts: coindCoinvIso, corLayerCoinvCoeffIso api-lemma (this task); quotientToCoinvariantsInd(CorLayer)Iso api-lemma (port-profinitecohomology-l08-2). Task port-profinitecohomology-l21-1."
  },
+ "CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse::backward.isDefEq.respectTransparency.types=false::tateCorLayerBridge_relabel_chain": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.compatiblePairSubCoeffIso",
+   "CFT.ProfiniteCohomology.corLayerBridgeCoeffIso",
+   "CFT.ProfiniteCohomology.corLayerCoeffIso",
+   "CFT.ProfiniteCohomology.layerBridgeCoeffIncl",
+   "CFT.ProfiniteCohomology.layerBridgeCoeffLin"
+  ],
+  "note": "Inherited flag from port-source (BUMP A.1 translation 5): the degreewise `ConnectData.map_f` collapse of the Tate chain composite unifies the `tateComplex` abbrev against its `.cochainComplex` presentation only at default transparency. Captured row (seamcheck .lake/seams2.json): both halves (cochains `fL`, chains `fK`) close the coefficient composite by `congr 1` through identity-on-vectors coefficient isos — the corestriction-side twin of `TateDeflationRestrictionCompat::tateLayerRes_transport_lhs_coeffRelabel_chain`. Verdicts: compatiblePairSubCoeffIso difficult (port-profinitecohomology-l21-1), corLayerBridgeCoeffIso difficult (this task: the rfl API lemma `corLayerBridgeCoeffIso_hom` fed to the simp set does not remove it — simp applies it by defeq), corLayerCoeffIso / layerBridgeCoeffIncl / layerBridgeCoeffLin api-lemma. Task port-profinitecohomology-l23-1."
+ },
  "CFT.ProfiniteCohomology.TateCorLayerCoeffTransport::maxHeartbeats=800000::tateTransportTailPrefix_conj": {
   "cause": "construction",
   "needs": [

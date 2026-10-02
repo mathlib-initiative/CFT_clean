@@ -178,15 +178,37 @@ noncomputable def corLayerBridgeCoeffIso (hVH : V ≤ H) :
   hom_inv_id := by apply Rep.hom_ext; ext y; rfl
   inv_hom_id := by apply Rep.hom_ext; ext y; rfl
 
+/-- The forward map of `corLayerBridgeCoeffIso` is the layer-bridge coefficient inclusion
+(API lemma: consumers rewrite with it instead of unfolding the iso). -/
+theorem corLayerBridgeCoeffIso_hom (hVH : V ≤ H) :
+    (corLayerBridgeCoeffIso A H hVU hVH).hom = layerBridgeCoeffIncl A H hVU :=
+  rfl
+
 end CorLayerBridgeCoeffIso
 
 section RelabelIdentity
+
+/-- Transport of the Tate complex of a restriction along an equality of finite subgroups
+(the `Finite` instances are subsingletons); shared by the object casts below (the same helper
+as in `TateDeflationRestrictionCompat.lean`, private there). -/
+private lemma tateComplex_res_congr_subgroup {k Q : Type u} [CommRing k] [Group Q]
+    (X : Rep k Q) {S T : Subgroup Q} [Finite ↥S] [Finite ↥T] (h : S = T) :
+    tateComplex (Rep.res S.subtype X) = tateComplex (Rep.res T.subtype X) := by
+  subst h; congr 1
 
 variable {k G : Type u} [CommRing k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
   (A : Rep k G) (H : Subgroup G)
 
+-- Proof length (~90 lines). Necessary? Two symmetric degreewise halves (cochains `fL`, chains
+-- `fK`) of the same group-relabel fold, plus the `suffices` restating the goal with a literal
+-- `eqToHom hcx`. General lemma? The fold itself is `corLayer_compat_layerBridge_fold` and the
+-- object cast `tateComplex_res_congr_subgroup` / `relabelTate_subgroupCongr_eqToHom'`; the two
+-- halves differ in the API (`cochainsMap` vs `chainsMap`), as in the restriction-side sibling
+-- `tateLayerRes_transport_lhs_coeffRelabel_chain`. Construction problem? The coefficient
+-- isos are identity on vectors and are closed by `congr 1` (seam, declared below; verdicts:
+-- `compatiblePairSubCoeffIso` difficult, `corLayerBridgeCoeffIso` difficult). Not circular.
 omit [TotallyDisconnectedSpace G] in
 -- Performance: measured proof cost ~5k heartbeats (`hygiene-heartbeats-20`);
 -- the former `maxHeartbeats 3200000` override was retired (default budget suffices).
@@ -253,13 +275,7 @@ theorem tateCorLayerBridge_relabel_chain
             (einfTrans hVU).toMonoidHom).subtype (Rep.quotientToInvariants A (U : Subgroup G)))
         = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
             (Rep.quotientToInvariants A (U : Subgroup G))) := by
-    have key : ∀ (S : Subgroup (G ⧸ (U : Subgroup G))) [Finite S],
-        S = corLayerSubgroup H (U : Subgroup G) →
-        tateComplex (Rep.res S.subtype (Rep.quotientToInvariants A (U : Subgroup G)))
-          = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
-              (Rep.quotientToInvariants A (U : Subgroup G))) := by
-      intro S _ hS; subst hS; congr 1
-    exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
+    exact tateComplex_res_congr_subgroup _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
   -- Restate the goal with the trailing object cast written *literally* as
   -- `eqToHom hcx` (defeq to the statement's inline proof by proof irrelevance),
   -- so `relabelTate_subgroupCongr_eqToHom'` can rewrite it syntactically.
@@ -295,7 +311,7 @@ theorem tateCorLayerBridge_relabel_chain
   -- Expose the underlying `ConnectData.map` composites.
   simp only [tateComplexIsoOfCompatiblePair, Iso.trans_hom, relabelTateIso, asIso_hom,
     Functor.mapIso_hom, tateComplexFunctor_map, relabelTate, tateComplex.map,
-    CochainComplex.ConnectData.map_comp_map]
+    CochainComplex.ConnectData.map_comp_map, corLayerBridgeCoeffIso_hom]
   refine HomologicalComplex.hom_ext _ _ fun m => ?_
   simp only [CochainComplex.ConnectData.map_f]
   obtain (m | m) := m
@@ -340,6 +356,11 @@ theorem tateCorLayerBridge_relabel_chain
     rw [← hf]
     simp only [MulEquiv.symm_apply_apply]
 
+-- Proof length (~48 lines). Necessary? Mostly the restatement of the chain-level goal
+-- (`suffices hchain`), which must be spelled out to apply the homology functor. General lemma?
+-- The chain-level content is already extracted (`tateCorLayerBridge_relabel_chain`), and the
+-- object cast by `tateComplex_res_congr_subgroup`. Strategy: reduce to chain level and apply
+-- `homologyFunctor`; direct, not circular.
 omit [TotallyDisconnectedSpace G] in
 /-- **Pure relabel-iso identity** — the Tate image of the group-relabel fold
 `corLayer_compat_layerBridge_fold`, carrying NO `tateCor`.  Every factor is a
@@ -393,13 +414,7 @@ theorem tateCorLayerBridge_relabel
             (einfTrans hVU).toMonoidHom).subtype (Rep.quotientToInvariants A (U : Subgroup G)))
         = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
             (Rep.quotientToInvariants A (U : Subgroup G))) := by
-    have key : ∀ (S : Subgroup (G ⧸ (U : Subgroup G))) [Finite S],
-        S = corLayerSubgroup H (U : Subgroup G) →
-        tateComplex (Rep.res S.subtype (Rep.quotientToInvariants A (U : Subgroup G)))
-          = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
-              (Rep.quotientToInvariants A (U : Subgroup G))) := by
-      intro S _ hS; subst hS; congr 1
-    exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
+    exact tateComplex_res_congr_subgroup _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
   -- Machine-checked reduction: it suffices to prove the identity at the level of
   -- the underlying Tate cochain complexes; applying the homology functor (which
   -- preserves composition) yields the cohomology-level goal.  The remaining
@@ -441,11 +456,27 @@ end RelabelIdentity
 
 section Collapse
 
+/-- An object cast between the Tate cohomologies of restrictions to two equal finite subgroups
+is absorbed by the corestriction: `eqToHom P ≫ tateCor X T i = tateCor X S i` for `S = T`
+(the `Finite` instances are subsingletons, so after `subst` the cast is the identity). -/
+private lemma eqToHom_comp_tateCor_of_eq {k Q : Type u} [CommRing k] [Group Q] [Finite Q]
+    (X : Rep k Q)
+    {S T : Subgroup Q} [Finite ↥S] [Finite ↥T] (h : S = T) (i : ℤ)
+    (P : tateCohomology (Rep.res S.subtype X) i = tateCohomology (Rep.res T.subtype X) i) :
+    eqToHom P ≫ CFT.Foundations.tateCor X T i = CFT.Foundations.tateCor X S i := by
+  subst h
+  rw [eqToHom_refl, Category.id_comp]
+
 variable {k G : Type u} [CommRing k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
   (A : Rep k G) (H : Subgroup G)
 
+-- Proof length (~50 lines). Necessary? Mostly statement-sized `have`s: `hmid` restates the
+-- U-corner block with the object cast. General lemma? The cast absorption was extracted as
+-- `eqToHom_comp_tateCor_of_eq`; what remains is one rewrite by `tateCorLayerBridge_relabel`
+-- and one by `tateInfTrans_cor_Ucorner`. Strategy: direct (two proven halves glued), not
+-- circular; the length is the size of the Tate-iso expressions, not of the argument.
 omit [TotallyDisconnectedSpace G] in
 /-- **Tate-level layerBridge / U-corner corestriction collapse** — the deliverable.
 The single-`corLayer` U-corner Tate block
@@ -515,22 +546,7 @@ theorem tateCorLayerBridge_Ucorner_collapse
                 (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
               (einfTrans hVU).toMonoidHom) i := by
     intro P
-    have key : ∀ (S : Subgroup (G ⧸ (U : Subgroup G))) [Finite S],
-        S = corLayerSubgroup H (U : Subgroup G) →
-        ∀ (Q : tateCohomology (Rep.res S.subtype (Rep.quotientToInvariants A (U : Subgroup G))) i
-              = tateCohomology
-                  (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
-                    (Rep.quotientToInvariants A (U : Subgroup G))) i),
-        eqToHom Q ≫ CFT.Foundations.tateCor (Rep.quotientToInvariants A (U : Subgroup G))
-              (corLayerSubgroup H (U : Subgroup G)) i
-          = CFT.Foundations.tateCor (Rep.quotientToInvariants A (U : Subgroup G)) S i := by
-      intro S _ hS Q
-      subst hS
-      -- Route P (p15-finite-refactor-6-4): with `tateCor` now on `[Finite S]`, the
-      -- abstracted finiteness instance is proof-irrelevant, so after `subst hS` the two
-      -- `tateCohomology` objects are syntactically equal and `Q` is a self-equality.
-      rw [eqToHom_refl, Category.id_comp]
-    exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU) P
+    exact eqToHom_comp_tateCor_of_eq _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU) i P
   -- Reduce the U-corner block via the corestriction intertwining (A) + the cast.
   have hmid : ∀ (P : tateCohomology
         (Rep.res ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))

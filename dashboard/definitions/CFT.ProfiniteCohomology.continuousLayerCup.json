@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousLayerCup",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `continuousLayerCup_apply` (conjugate of `finiteLayerCup` by `contLayerIso`), used by `rw` in `continuousLayerCup_naturality` instead of `simp only [continuousLayerCup, compl₁₂_apply, compr₂_apply]`",
+   "outcome": "the consumer is no longer a seam",
+   "evidence": "seamcheck .lake/seams.json (before: needs_ours = [continuousLayerCup]) vs .lake/seams2.json (after: no failure)"
+  }
+ ],
+ "reason": "a bilinear-map construction (`compr₂`/`compl₁₂` of `finiteLayerCup`), not a wrapper; its value formula is the interface",
+ "task": "port-profinitecohomology-l23-1",
+ "date": "2026-10-03"
+}

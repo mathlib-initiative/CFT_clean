@@ -31,8 +31,8 @@ normal `U ⊴ G` identifies
 
 (the layer `G ⧸ U` is finite and discrete, and its coefficient
 `(relInvariantsFunctor k U).obj (discreteModel A)` is isomorphic to
-`discreteModel (Rep.quotientToInvariants A U)` by `relInvariantsDiscreteModelIso`), we transport the diagonal layer cups onto the **continuous**
-finite-layer systems, obtaining a bilinear, diagonal-natural family in exactly
+`discreteModel (Rep.quotientToInvariants A U)` by `relInvariantsDiscreteModelIso`), we
+transport the diagonal layer cups onto the **continuous** finite-layer systems, obtaining a bilinear, diagonal-natural family in exactly
 the shape consumed by the generic bilinear colimit descent
 (`profinite-cohom-1-3-4-2-2-1-1`).
 
@@ -190,14 +190,8 @@ theorem contLayerIso_inflation_intertwine (p : ℕ)
     -- Replace `contLayerIso` by the homology-level bridge iso `bridgeU`.
     rw [contLayerIso_eq_bridgeU A U, contLayerIso_eq_bridgeU A V]
     -- The discrete inflation is `homologyMap` of the chain-level inflation
-    -- `cochainInflationMap`; the continuous inflation is `continuousInflationMap`.
-    have hinfl : (finiteLayerSystem A p).map f
-        = (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℕ) p).map
-            (cochainInflationMap A h) := rfl
-    have hcont : (finiteLayerSystemCont A p).map f =
-        continuousInflationMap (discreteModel A) p h := rfl
-    rw [hinfl, hcont]
-    -- This is exactly the bridge transition square.
+    -- `cochainInflationMap`; the continuous inflation is `continuousInflationMap`:
+    -- this is exactly the bridge transition square.
     exact (continuousInflationMap_comp_bridgeV A h p).symm
   -- Evaluate the morphism identity at `a`.
   have happ := congrArg (fun m : _ ⟶ _ => (ModuleCat.Hom.hom m) a) key
@@ -225,6 +219,19 @@ noncomputable def continuousLayerCup (U : (OpenNormalSubgroup G)ᵒᵖ) (p q : �
   ((finiteLayerCup A B (U.unop : Subgroup G) p q).compr₂
         (contLayerIso (A ⊗ B : Rep k G) U (p + q)).inv.hom).compl₁₂
     (contLayerIso A U p).hom.hom (contLayerIso B U q).hom.hom
+
+omit [TotallyDisconnectedSpace G] in
+/-- Value of the transported continuous layer cup (API lemma: consumers rewrite with it instead
+of unfolding `continuousLayerCup`): pass both factors to discrete cohomology, cup there with
+`finiteLayerCup`, and pass back with `contLayerIso .inv`. -/
+theorem continuousLayerCup_apply (U : (OpenNormalSubgroup G)ᵒᵖ) (p q : ℕ)
+    (x : (forgetTopModuleCat k).obj ((finiteLayerSystemCont A p).obj U))
+    (y : (forgetTopModuleCat k).obj ((finiteLayerSystemCont B q).obj U)) :
+    continuousLayerCup A B U p q x y =
+      (contLayerIso (A ⊗ B : Rep k G) U (p + q)).inv.hom
+        (finiteLayerCup A B (U.unop : Subgroup G) p q
+          ((contLayerIso A U p).hom.hom x) ((contLayerIso B U q).hom.hom y)) :=
+  rfl
 
 variable {A B}
 
@@ -309,8 +316,8 @@ theorem continuousLayerCup_naturality (p q : ℕ)
       ((contLayerIso (A ⊗ B : Rep k G) V (p + q)).hom.hom z) = z := by
     intro z
     simp
-  simp only [continuousLayerCup, LinearMap.compl₁₂_apply, LinearMap.compr₂_apply]
-  refine bilinearTransportNaturality
+  rw [continuousLayerCup_apply, continuousLayerCup_apply]
+  exact bilinearTransportNaturality
     (contLayerIso A U p).hom.hom (contLayerIso B U q).hom.hom
     (contLayerIso (A ⊗ B : Rep k G) U (p + q)).hom.hom
     (contLayerIso (A ⊗ B : Rep k G) U (p + q)).inv.hom

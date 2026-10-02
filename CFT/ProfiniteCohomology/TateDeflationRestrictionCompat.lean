@@ -692,7 +692,9 @@ theorem tateLayerRes_transport_lhs
     (comap_corLayerSubgroup_infTransEquiv (H := H) hVU) ho
   have h3 := tateRes_transport_lhs_groupNat A H hVU i
   have h4 := tateLayerRes_transport_lhs_coeffRelabel A H hVU i
-  simp only [tateLayerRes]
+  -- The trailing `eqToHom` of `tateLayerRes` is between instance-defeq objects: clear it,
+  -- so the final `congr 1` matches `h4` without unfolding `tateLayerRes`.
+  simp only [tateLayerRes, eqToHom_refl, Category.comp_id]
   -- Cancel the shared trailing subsingleton-`Fintype` cast (an iso, hence mono).
   have : Mono (tateLayerResCast A H U i) := by unfold tateLayerResCast; infer_instance
   simp only [← Category.assoc]

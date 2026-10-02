@@ -1259,19 +1259,17 @@ theorem cochainCup_Dstd_negTwo_one_iCycles_apply [DecidableEq G] (A B C : Rep k 
     iCycles_tateCocycleClassHomCochainCycle_apply]
 
 /-- **Underlying cochain of the cocycle-level cup `cyclesCup`** is the cochain-level
-cup of the underlying cocycles.  (Local copy of the private
-`HomComplexConnecting.iCycles_cyclesCup`, needed here for the canonical-`Dstd`
+cup of the underlying cocycles.  (Local name for the public
+`iCycles_cyclesCup_cochainCup` of `TateNegCupCochainICycles`, which proves it through the
+`cyclesCup_i`/`cochainCupMap_tmul` API; needed here for the canonical-`Dstd`
 corner cochain comparison.) -/
 private lemma iCycles_cyclesCup' {A B C : Rep k G} (D : DiagonalApprox k G)
     (φ : A ⊗ B ⟶ C) (p q : ℤ)
     (za : (homCochainComplex A).cycles p) (zb : (homCochainComplex B).cycles q) :
     ((homCochainComplex C).iCycles (p + q)).hom ((cyclesCup D φ p q).hom (za ⊗ₜ[k] zb))
       = cochainCup D φ p q (((homCochainComplex A).iCycles p).hom za)
-          (((homCochainComplex B).iCycles q).hom zb) := by
-  rw [← ModuleCat.comp_apply]
-  simp only [cyclesCup, HomologicalComplex.liftCycles_i,
-    cochainCupMap, cochainCupBilin]
-  rfl
+          (((homCochainComplex B).iCycles q).hom zb) :=
+  iCycles_cyclesCup_cochainCup D φ p q za zb
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **(-2,1) target-column `iCycles` value on the complete-resolution generator.**
@@ -3018,9 +3016,7 @@ theorem tateCup_one_left (A : Rep k G) (n : ℤ)
   -- `oneHom` sends the scalar `1 : k` to the fundamental class `1̄ ∈ Ĥ⁰(G, 𝟙_)`.
   have hone : (ConcreteCategory.hom (oneHom (k := k) (G := G))) (1 : k)
       = tateFundamentalClass (k := k) (G := G) := by
-    have h1 : (ConcreteCategory.hom (oneHom (k := k) (G := G))) (1 : k)
-        = (1 : k) • tateFundamentalClass (k := k) (G := G) := rfl
-    rw [h1, one_smul]
+    rw [oneHom_apply, one_smul]
   have key := tateCup_left_unitor (k := k) (G := G) A n
   have hβ := congrArg
     (fun f : tateCohomology A n ⟶ tateCohomology A n => f β) key

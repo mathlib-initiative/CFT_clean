@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.mixedCoeffInclRep",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/MixedTargetColimitIso.lean (ported in this task)",
+   "outcome": "the `fun _ => rfl` coefficient hypothesis of `forget_mixedLayerInflationMap_fgcIso` and the `ext; rfl` coefficient square of `mixedLayerProj_layerRangeMap_gc_square` need only Mathlib constants",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.MixedTargetColimitIso: hidden `ours` 4 (.lake/seams.json, before the tags) -> 1 (.lake/seams2.json, after; the residual needed only CFT.quotientProj, removed via its api-lemma quotientProj_mk) -> 0 (.lake/seams3.json); `lake build CFT.ProfiniteCohomology.MixedTargetColimitIso` green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.ofHom` of `Submodule.inclusion (invariants_comp_subtype_mono h)` with the intertwining `Prop` side goal (the shape of `domCoeffIncl`).",
+ "task": "port-profinitecohomology-l25-1-1",
+ "date": "2026-10-07"
+}

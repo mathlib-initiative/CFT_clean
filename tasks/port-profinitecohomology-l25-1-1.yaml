@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l25-1-1
 title: "Port CFT/ProfiniteCohomology/MixedTargetColimitIso.lean onto the TopRep continuous-cohomology API (reshaped module, slab 11)"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Port the reshaped module CFT.ProfiniteCohomology.MixedTargetColimitIso (633 lines at port-source) from `port-source` into CFT_clean on Mathlib's TopRep / object-level continuousCohomology API, to the port standard. Split out of port-profinitecohomology-l25-1, whose other four modules landed."
@@ -60,3 +60,46 @@ description: |
 notes: |
   Filed 2026-10-02 by port-profinitecohomology-l25-1 (session 1), which ran out of session budget after
   landing the other four modules of the chunk.
+
+  Session 2 (2026-10-07, worktree_000276): DONE. Module ported, green, GATE PASS (hidden ours 0,
+  declared ours 0, no set_option, no erw, no sorry; 585 lines vs 633; no proof > 30 lines).
+  - Retired names: fixedRep -> Rep.quotientToInvariants (map); CFT.Foundations.map_hom_congr ->
+    groupCohomology.map_congr ?_ ?_ n (§C8). quotQuotMap only in a comment.
+  - Reshaped statements (reviewer: CONTCOHOM_TOPREP §2): mixedTargetForgetUSideObjIso object-level
+    (continuousCohomology n X) with the new identity-coefficient iso `mixedTargetForgetUSideCoeffIso`
+    (Iso.refl, tagged) + new API lemma `mixedTargetForgetUSideObjIso_hom` (= one ContinuousCohomology.map
+    along φ⁻¹); continuousCohomologyResNatIso_hom_app_eq / continuousCohomology_map_eq_homologyFunctor
+    restated on TopRep (object-level `.hom`, `ContinuousCohomology.functor` / `cochainsMap (id) g`);
+    `mixedTargetGroupTransport_coeffCohMap_forget_fgcIso` gains `≫ (hSideCoeffIso … (op V)).inv` and
+    `mixedTargetComparison_forget_eq_layerTransport_app` gains `≫ (hSideCoeffIso … (op V)).hom` (the
+    fixedRepTop -> relInvariantsFunctor reshape; identity at port-source, the same factor the landed
+    layerTransportNatTrans carries). Final theorem statement unchanged. Nothing dropped.
+  - Tagged @[implicit_reducible] (verdict files written): layerImageRangeContEquiv, mixedCoeffInclRep,
+    rangeImageCongrHom, congrCoeffRep, mixedTargetForgetUSideCoeffIso. CFT.quotientProj: cited its
+    api-lemma verdict, repointed onto quotientProj_mk (QuotientGroup.induction_on).
+  - port-source's maxHeartbeats 400000 + `attribute [local irreducible] homogeneousCochains` on the
+    domain-side bridge are gone: on the upstream API the bridge elaborates under the default budget
+    (whole module 13 s).
+  - Review round 1 (C5, §C18): mixedLayerProj_layerRangeMap_gc_square group-hom bullet rewritten with
+    API lemmas (MulEquiv.subgroupCongr_symm_apply, QuotientGroup.map_mk', MonoidHom.id_apply) instead of
+    `have hx := rfl; rw [hx]` / `.trans rfl` and two goal-restating `change`s; mixedTargetForgetUSide_naturality
+    rewrites with the equation lemma `layerRangeInflMap` instead of `show … from rfl`.
+
+  Lessons:
+  - next time a coercion through `MulEquiv.subgroupCongr` needs to vanish, use
+    `MulEquiv.subgroupCongr_symm_apply` (after `MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass`;
+    `MonoidHom.coe_coe` is deprecated and warns) rather than a `have … := rfl` rewrite (§C18).
+  - next time a reshaped proof must merge `functor.map` factors whose group argument is spelled two
+    defeq ways (`G ⧸ V.subgroupOf H` vs `G ⧸ ↑(unop (restrictionIndexFunctor H).obj (op V))`), state the
+    merge `have` in the spelling the first factor uses, instantiate the closing naturality lemma as
+    `have key`, `rw [← merge] at key` and finish with `exact key`: `rw [hmerge]` / `rw [← map_comp]` on the
+    goal fail syntactically or with "motive is not type correct".
+  - next time `(resFunctor f).map e.hom` refuses to elaborate inside a `ContinuousCohomology.map`
+    argument (expected `TopRep.res …`, got `(resFunctor f).obj ?m`), check that `open Rep` did not resolve
+    `resFunctor` to `Rep.resFunctor`; write `TopRep.resFunctor` and pass `(X := …)`.
+  - next time a fixedRepTop-era identity coefficient appears, name it as a tagged `Iso.refl` def: it
+    lets the API lemma state the transport as one `ContinuousCohomology.map` and the
+    `finiteGroupCohomologyIso_groupHom_naturality` closing step goes through with `fun _ => rfl`.
+  - seamcheck on this 585-line module takes ~3 min (`timeout 590 python3 dashboard/tools/seamcheck.py
+    --repo . --jobs 4 …`); a 60 s bash default times out — always pass timeout_seconds.
+

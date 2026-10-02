@@ -957,8 +957,8 @@ theorem deflTransfer_d_comm (n : ℕ) (c : (Fin (n + 1) → G) →₀ A) :
       congr 1
       apply Subtype.ext
       have hmk : ((fun i => (QuotientGroup.mk (g i) : G ⧸ U)) 0)⁻¹
-          = (QuotientGroup.mk ((g 0)⁻¹) : G ⧸ U) := by
-        simp
+          = (QuotientGroup.mk ((g 0)⁻¹) : G ⧸ U) :=
+        (QuotientGroup.mk_inv (N := U) (g 0)).symm
       rw [hmk]
       rw [fixedRep_rho_coe, normToInvariants_coe, normToInvariants_coe]
       exact rho_comp_normEndo A U (g 0)⁻¹ a

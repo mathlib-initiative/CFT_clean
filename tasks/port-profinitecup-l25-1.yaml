@@ -78,7 +78,8 @@ notes: |
     `have _ := hf` (TechDebt §21; `clear` does not silence it) — listed for Edison.
   - Revision (review round 1): `quotientToInvariants_ρ_normToInvariants_coe` and `deflTransfer_d_comm`
     now use `rw [fixedRep_rho_coe, normToInvariants_coe]` instead of `have := rfl; rw` / `change`; the
-    `show … from rfl` in `deflTransfer_reduce` is `Pi.smul_apply, smul_eq_mul`.
+    `show … from rfl` in `deflTransfer_reduce` is `Pi.smul_apply, smul_eq_mul`; the `simp` for `hmk` there is `(QuotientGroup.mk_inv (N := U) (g 0)).symm`.
+    Both hidden rows (`quotientToInvariants_ρ_normToInvariants_coe`, `deflTransfer_d_comm`) left seamcheck.
   Lessons:
   - Next time a port-source proof inlines a lemma "because applying it diverges in whnf", retry the direct
     application first: the divergence was often the hand-built `fixedRep`, gone after the Mathlib retirement.

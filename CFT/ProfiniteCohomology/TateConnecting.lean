@@ -959,7 +959,6 @@ noncomputable def normFiltrationLayerComplex (A : Rep ℤ G) (V : OpenNormalSubg
     exact (QuotientAddGroup.eq_zero_iff x.1).2 x.2)
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The norm-filtration inclusion is exactly the kernel of the layer projection.**
 The integral short complex `N_{G/V}A^V ↪ A^G ↠ A^G/N_{G/V}A^V` is exact: the
 range of the inclusion equals the kernel of `tateProfiniteZeroLayerProj`
@@ -1210,7 +1209,6 @@ theorem tateProfiniteLayerV_mem_range_sup_iff_deltaV_zero
     (f := (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V hV) 0).hom)
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Source `Ĥ⁰`-layer compatibility of the norm-generator class under the
 degree-`0` layer deflation `V → U₀`.** The layer-`V` class `[gen]_V` of a
 `G`-invariant-projected element `gen` (obtained via the layer projection
@@ -1813,7 +1811,6 @@ theorem tateProfinitePadicLES_comp_zero₃_seamZero (S : ShortComplex (Rep ℤ G
   exact Functor.map_zero _ _ _
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`g(p)`/π compatibility square in the corrected degree-`0` object**
 (deliverable 3), analogue of `tateProfiniteMap_extendScalars_comp_πP_seam`
 (TateConnecting.lean ~L730).
@@ -2083,7 +2080,6 @@ noncomputable def tateProfinitePadicPosColimIso (A : Rep ℤ G)
         (restrictedFiniteLayerSystem A U₀ i.toNat)
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Naturality of the target-side transfer bridge `tateProfinitePadicPosColimIso`.**
 For a `G`-module map `f : A ⟶ B` and `i > 0`, the induced `p`-primary map
 `tateProfinitePadicMap A B f p i = (⊗ ℤ_p)(Ĥⁱ(G,f))` corresponds, under

@@ -332,6 +332,22 @@ theorem relabelTate_subgroupCongr_eqToHom' {W : Type u} [Group W]
   rw [← tateComplexFunctor_map, eqToHom_map]
   exact eqToHom_refl _ _
 
+/-- Transport of the Tate complex of a restriction along an equality of finite subgroups
+(the `Fintype` instances are subsingletons).  Shared by the object casts of the LHS
+transport. -/
+private lemma tateComplex_res_congr_subgroup {Q : Type u} [Group Q] (X : Rep k Q)
+    {S T : Subgroup Q} [Finite ↥S] [Finite ↥T] (h : S = T) :
+    tateComplex (Rep.res S.subtype X) = tateComplex (Rep.res T.subtype X) := by
+  subst h; congr 1
+
+/-- Transport of the Tate cohomology of a restriction along an equality of finite
+subgroups (the `Fintype` instances are subsingletons). -/
+private lemma tateCohomology_res_congr_subgroup {Q : Type u} [Group Q] (X : Rep k Q)
+    {S T : Subgroup Q} [Finite ↥S] [Finite ↥T] (h : S = T) (i : ℤ) :
+    _root_.tateCohomology (Rep.res S.subtype X) i =
+      _root_.tateCohomology (Rep.res T.subtype X) i := by
+  subst h; congr 1
+
 -- maxHeartbeats 400000 (hygiene-heartbeats-8, former 3200000 override retired):
 -- the degreewise `ConnectData.map_comp_map` / `cochainsMap_comp` collapse of the
 -- seven-factor Tate chain composite needs slightly above the 200000 default; it
@@ -414,13 +430,7 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
           (A.quotientToInvariants (U : Subgroup G)))
         = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
             (A.quotientToInvariants (U : Subgroup G))) := by
-    have key : ∀ (S : Subgroup (G ⧸ (U : Subgroup G))) [Finite S],
-        S = corLayerSubgroup H (U : Subgroup G) →
-        tateComplex (Rep.res S.subtype (A.quotientToInvariants (U : Subgroup G)))
-          = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
-              (A.quotientToInvariants (U : Subgroup G))) := by
-      intro S _ hS; subst hS; congr 1
-    exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
+    exact tateComplex_res_congr_subgroup _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
   have hobj' : _root_.tateCohomology (Rep.res ((corLayerSubgroup
             (corLayerSubgroup H (V : Subgroup G))
             (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
@@ -429,13 +439,8 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
           (A.quotientToInvariants (U : Subgroup G))) i
         = _root_.tateCohomology (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
             (A.quotientToInvariants (U : Subgroup G))) i := by
-    have key : ∀ (S : Subgroup (G ⧸ (U : Subgroup G))) [Finite S],
-        S = corLayerSubgroup H (U : Subgroup G) →
-        _root_.tateCohomology (Rep.res S.subtype (A.quotientToInvariants (U : Subgroup G))) i
-          = _root_.tateCohomology (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
-              (A.quotientToInvariants (U : Subgroup G))) i := by
-      intro S _ hS; subst hS; congr 1
-    exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
+    exact tateCohomology_res_congr_subgroup _
+      (comap_corLayerSubgroup_infTransEquiv (H := H) hVU) i
   have hfold : (eqToHom hobj' : _ ⟶ _)
       = HomologicalComplex.homologyMap (eqToHom hcx) i := by
     rw [← HomologicalComplex.homologyFunctor_map, eqToHom_map]
@@ -529,15 +534,9 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
     funext j
     simp only [Function.comp_apply]
     generalize g j = y
-    refine QuotientGroup.induction_on y fun h => ?_
-    apply Subtype.ext
-    simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom,
-      compatiblePairSubEquiv_coe_apply, corLayerEquiv_coe, layerBridgeEquiv_symm_mk,
-      MulEquiv.subgroupCongr_apply, Subgroup.coe_subtype, restrictionQuotientMap,
-      QuotientGroup.map_mk]
-    rw [MulEquiv.symm_apply_eq]
-    exact (DFunLike.congr_fun (infTransEquiv_comp_mk'_mk'
-      (↑V.toOpenSubgroup) (↑U.toOpenSubgroup) hVU) (H.subtype h)).symm
+    -- The same forward group-relabel identity as the chain part below.
+    simp only [MonoidHom.comp_apply, MonoidHom.id_apply, MulEquiv.coe_toMonoidHom]
+    exact corLayer_compat_layerBridge_fold H hVU y
   · -- chains part `fK`: same recipe with `chainsMap`.
     simp only [relabelChains, ← groupHomology.chainsMap_comp]
     -- Residual (chain): the `inhomogeneousChains`-level analogue (reindexing by
@@ -666,14 +665,8 @@ theorem tateLayerRes_transport_lhs
       = _root_.tateCohomology
         (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype (Rep.quotientToInvariants A
             (U : Subgroup G))) i := by
-    have key : ∀ (S : Subgroup (G ⧸ (U : Subgroup G))) [Finite S],
-        S = corLayerSubgroup H (U : Subgroup G) →
-        _root_.tateCohomology (Rep.res S.subtype (Rep.quotientToInvariants A (U : Subgroup G))) i =
-          _root_.tateCohomology
-            (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype (Rep.quotientToInvariants A
-                (U : Subgroup G))) i := by
-      intro S _ hS; subst hS; congr 1
-    exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
+    exact tateCohomology_res_congr_subgroup _
+      (comap_corLayerSubgroup_infTransEquiv (H := H) hVU) i
   have hb := hbridge
     ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
       (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap

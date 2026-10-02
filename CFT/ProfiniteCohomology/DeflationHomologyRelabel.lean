@@ -100,6 +100,19 @@ private lemma deflationHomology_as_map' {G : Type u} [Group G] (C : Rep k G)
     C (C.quotientToCoinvariants U) (Rep.quotientToInvariants C U) (QuotientGroup.mk' U)
     (MonoidHom.id (G ⧸ U)) (Rep.toCoinvariantsMkQ C U) (coeffNorm C U) m).symm
 
+/-- Carrier lemma for the coefficient composite `C → C_U → C^U` of `deflationHomology` as a
+single `groupHomology.map` (`deflationHomology_as_map'`): the coinvariant projection followed by
+`coeffNorm` restricted along `G ↠ G/U` is the norm `normEndo C U` on underlying vectors.
+Consumers should rewrite with this instead of unfolding the composite: its middle object is
+`Rep.toCoinvariants C U`, met as `Rep.res (mk' U) (quotientToCoinvariants C U)`, so `Rep.hom_comp`
+does not split it. -/
+-- blueprint.tex profinite-cohom:deflation (clause (i): coefficient of deflation on vectors)
+lemma toCoinvariantsMkQ_resMap_coeffNorm_apply {G : Type u} [Group G] (C : Rep k G)
+    (U : Subgroup G) [U.Normal] [Finite U] (x : C.V) :
+    (((Rep.toCoinvariantsMkQ C U ≫ Rep.resMap (QuotientGroup.mk' U) (coeffNorm C U)).hom.toLinearMap
+        x : (Rep.quotientToInvariants C U).V) : C.V) = normEndo C U x :=
+  rfl
+
 /-- **Group-relabel naturality of `deflationHomology` (`.hom` orientation).**
 The deflation on homology intertwines with the compatible-pair group-relabel
 homology isos on the source `(e, φ)` and the quotient `(ē, φᵁ)`. -/

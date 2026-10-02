@@ -139,6 +139,23 @@ theorem groupHomologyIsoOfCompatiblePair_corLayerCoinvShapiro_hom (hNK : N ≤ K
   exact h.symm
 
 
+open Classical in
+/-- `Rep.indCoindIso` coefficient naturality (naturality of Mathlib's `Rep.indCoindNatIso`) for
+the corestriction-layer coefficient iso `J = corLayerCoinvCoeffIso`: `Ind J` followed by the
+`Ind ≅ Coind` identification equals the identification followed by `Coind J`. -/
+-- blueprint.tex profinite-cohom:functor-limit (c) (coind side: `indCoindIso` naturality in `J`)
+theorem indMap_corLayerCoinvCoeffIso_comp_indCoindIso (hNK : N ≤ K) :
+    Rep.indMap (corLayerSubgroup K N).subtype
+          (corLayerCoinvCoeffIso (B := B) (N := N) (K := K) hNK).hom
+        ≫ (Rep.indCoindIso
+            (Rep.res (corLayerSubgroup K N).subtype (B.quotientToCoinvariants N))).hom
+      = (Rep.indCoindIso (corLayerCoinvCoeff B N K)).hom
+        ≫ (coindFunctor k (corLayerSubgroup K N).subtype).map
+            (corLayerCoinvCoeffIso (B := B) (N := N) (K := K) hNK).hom := by
+  have hn := (Rep.indCoindNatIso k (corLayerSubgroup K N)).hom.naturality
+    (corLayerCoinvCoeffIso (B := B) (N := N) (K := K) hNK).hom
+  simpa only [Rep.indCoindNatIso_hom_app, Rep.indFunctor_map] using hn
+
 -- The `Ind`/coind coinvariants coefficient objects make the composition seams in this
 -- statement genuinely expensive; disabling backward transparency-respecting defeq
 -- (as in the Ind-side square `indIso_coinflation_corLayer_compat`) keeps these seam checks
@@ -159,6 +176,14 @@ groups via the `corLayerEquiv K N` relabel and the `coindCoinvIso` coefficient
 identification.  The coind/`shapiroHomologyIsoNeg`-side analogue of the Ind-side
 square `indIso_coinflation_corLayer_compat`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (coinflation-Shapiro square, coind side)
+-- Length (~60 lines, about half comments; ~30 tactic lines). Necessary? Yes: the square has
+-- three factors per side and each of the three steps (Shapiro via `indIso`, the Ind-side
+-- square, the coind-side coefficient naturality) is one rewrite group. Extracted: the
+-- Ind-side square (`indIso_coinflation_corLayer_compat_invForm`), the relabel factorisation
+-- (`groupHomologyIsoOfCompatiblePair_corLayerCoinvShapiro_hom`) and the `indCoindIso`
+-- naturality (`indMap_corLayerCoinvCoeffIso_comp_indCoindIso`); what is left is assembly.
+-- Construction: no CFT definition is at fault (the declared seam is upstream, the
+-- `DecidableEq (Q ⧸ N)` presentations of Mathlib's `indIso`). Strategy: not circular.
 theorem coindCoinvIso_coinflation_shapiro_compat (hNK : N ≤ K)
     (i : ℤ) (n : ℕ) (hmn : i = -(n + 1)) [NeZero n] :
     (shapiroHomologyIsoNeg (Rep.res K.subtype B) i n hmn).hom
@@ -202,12 +227,9 @@ theorem coindCoinvIso_coinflation_shapiro_compat (hNK : N ≤ K)
   -- `coinfl ≫ gHIoCP φ_ind ≫ …`; what remains is to slide `map J` across `(indIso _ RQ).inv`
   -- (Shapiro `indIso` inverse coefficient naturality) and then across `(indCoindIso RQ).hom`
   -- (`indCoindIso` coefficient naturality, `hcoind`), landing `J` on the coind coefficient.
-  -- BLOCKER (recorded in task notes): the `indIso` in the `coindCoinvIso_hom`-unfolded goal and
-  -- the `indIso` produced by `groupHomology.indIso_naturality` are defeq but use *different*
-  -- `DecidableEq (Q ⧸ N)` instance representations, so neither `rw`/`simp` matches (syntactic)
-  -- nor `exact`/`erw` finishes (defeq `whnf` blows the heartbeat budget).  The fix is the
-  -- `conv` + `congrArg`/`Subsingleton.elim` instance-reconciliation technique used by
-  -- `homologyRes_naturality` / `CorLayerCoeffTransport`.
+  -- The two `indIso`s met here (from the `coindCoinvIso_hom`-unfolded goal and from
+  -- `groupHomology.indIso_naturality`) are defeq but carry different `DecidableEq (Q ⧸ N)`
+  -- representations, so the last step is a bounded `convert` rather than `rw`/`exact`.
   -- Peel the two common prefix factors (`coinflationHomology`, `gHIoCP φ_ind`).
   refine congrArg (coinflationHomology (Rep.res K.subtype B) (N.subgroupOf K) n ≫ ·) ?_
   refine congrArg
@@ -218,14 +240,7 @@ theorem coindCoinvIso_coinflation_shapiro_compat (hNK : N ≤ K)
   have h := groupHomology.indIso_naturality (corLayerSubgroup K N)
     (corLayerCoinvCoeffIso (B := B) (N := N) (K := K) hNK).hom n
   -- (hcoind) `Rep.indCoindIso` coefficient naturality (naturality of `indCoindNatIso`).
-  have hcoind : Rep.indMap (corLayerSubgroup K N).subtype (corLayerCoinvCoeffIso hNK).hom
-        ≫ (Rep.indCoindIso
-            (Rep.res (corLayerSubgroup K N).subtype (B.quotientToCoinvariants N))).hom
-      = (Rep.indCoindIso (corLayerCoinvCoeff B N K)).hom
-        ≫ (coindFunctor k (corLayerSubgroup K N).subtype).map (corLayerCoinvCoeffIso hNK).hom := by
-    have hn := (Rep.indCoindNatIso k (corLayerSubgroup K N)).hom.naturality
-      (corLayerCoinvCoeffIso (B := B) (N := N) (K := K) hNK).hom
-    simpa only [Rep.indCoindNatIso_hom_app, Rep.indFunctor_map] using hn
+  have hcoind := indMap_corLayerCoinvCoeffIso_comp_indCoindIso B K N hNK
   -- Assemble: replace the coind coefficient `F3 ≫ F4` by `indMap J ≫ (indCoindIso RQ).hom`
   -- (`hcoind`, keeping the `map` argument a concrete composite so no res-target metavariable
   -- appears), split via `map_id_comp`, and reduce the leading two-factor `indIso` slide to

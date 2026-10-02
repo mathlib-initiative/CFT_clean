@@ -1,19 +1,19 @@
 {
  "definition": "CFT.ProfiniteCohomology.layerBridgeCoeffIncl",
- "verdict": "deferred",
+ "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "unfold by equation lemmas before the leg-(b) `rfl` collapses of `deflationHomology_transition_bridge_layer`: `simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply, Rep.resMap_hom_toLinearMap, layerBridgeCoeffIncl, layerBridgeCoeffLin, corLayerBridgeCoeff]` (LHS) and `[…, infTransBridgeCoeff]` (RHS)",
-   "outcome": "builds, but the four definitions stay in the load-bearing set: they are also unfolded at the head factor-corollary rewrite, where the goal and `deflationHomology_transition_bridge_corLayer_factor` present the middle object as `(U : Subgroup G).subgroupOf H` vs `restrictionONS H U`",
-   "evidence": "seamcheck (.lake/seams_hdtb.json): first failing application `ARG (groupHomology.functor k (↥H ⧸ (↑U.toOpenSubgroup).subgroupOf H) n).map (CFT.ProfiniteCohomology.layerBridgeCoeffIncl A H hVU) : …`; needs_ours = [corLayerBridgeCoeff, fixedRepCompatLinearEquiv, fixedRepCompatIso, layerBridgeCoeffIncl, layerBridgeCoeffLin, tateLayerRelabelIso, infTransBridgeCoeff]"
+   "fix": "unfold by equation lemmas before the leg-(b) `rfl` collapses of `deflationHomology_transition_bridge_layer` (`simp only [..., layerBridgeCoeffIncl, layerBridgeCoeffLin, corLayerBridgeCoeff]` / `[..., infTransBridgeCoeff]`)",
+   "outcome": "builds, but the definitions stay in the load-bearing set (the in-proof `respectTransparency` markers were still needed)",
+   "evidence": "seamcheck .lake/seams_hdtb.json (previous round): needs_ours unchanged"
   },
   {
-   "fix": "API route for leg (b): split the coefficient composite with Mathlib API and finish with carrier lemmas",
-   "outcome": "the split works (`Rep.hom_comp`, `IntertwiningMap.comp_toLinearMap`, `Rep.resMap_hom_toLinearMap`; `Rep.resMap_hom_apply` does not fire, its DFunLike instance is on `M.ρ.comp f`) down to `↑(layerBridgeCoeffIncl.hom (corLayerBridgeCoeff.hom.hom (resSymmResHom … ((toCoinvariantsMkQ ≫ resMap _ coeffNorm) x)))) = ↑(normEndo _ _ x)`; finishing needs carrier lemmas for layerBridgeCoeffIncl, corLayerBridgeCoeff, infTransBridgeCoeff and the coeffNorm composite (Deflation.lean) in four modules, plus the head-rewrite presentation fix — handed to task port-profinitecohomology-l20-1-1",
-   "evidence": "trace_state after the split in a build of CFT.ProfiniteCohomology.HomologyDeflationTransitionBridge (goal reproduced in tasks/port-profinitecohomology-l20-1-1.yaml)"
+   "fix": "carrier API lemma `layerBridgeCoeffIncl_hom_apply_coe` (rfl, in LayerBridgeTate.lean); leg (b) of `deflationHomology_transition_bridge_layer` repointed: `simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply, Rep.resMap_hom_toLinearMap, resSymmResHom_hom_toLinearMap, LinearMap.id_apply]` then `rw [<carrier lemmas>, toCoinvariantsMkQ_resMap_coeffNorm_apply]` (`rw`, not `simp`: simp reports the carrier lemmas unused on these goals), both in-proof markers removed",
+   "outcome": "seam removed; the head factor-corollary rewrite (presentation `(U : Subgroup G).subgroupOf H` vs `restrictionONS H U`), which the previous round suspected as a second source, needs only Mathlib constants — the `err` field of seamcheck names the first failing application, not the location of each `ours` constant",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --out .lake/s_small.json CFT.ProfiniteCohomology.HomologyDeflationTransitionBridge …: deflationHomology_transition_bridge_layer needs_ours = [] (was [corLayerBridgeCoeff, fixedRepCompatLinearEquiv, fixedRepCompatIso, layerBridgeCoeffIncl, layerBridgeCoeffLin, tateLayerRelabelIso, infTransBridgeCoeff]); the theorem now builds with no `respectTransparency` marker and its annotation is removed"
   }
  ],
- "reason": "A construction, not a transparent wrapper: `Rep.ofHom ⟨layerBridgeCoeffLin A H hVU, equivariance proof⟩` (LayerBridgeTate.lean); tagging is not admissible. The fix is carrier (`_hom_apply_coe`, rfl in the defining module) API for the bridge coefficients plus repointing the two leg-(b) `rfl` collapses and the head rewrite of `deflationHomology_transition_bridge_layer`; its first half (the Mathlib split of the composite) is verified here, the carrier lemmas span four modules (one is Deflation.lean) and land in port-profinitecohomology-l20-1-1. Until then the consumer is declared and annotated.",
- "task": "port-profinitecohomology-l20-1-1",
+ "reason": "A construction (`Rep.ofHom ⟨layerBridgeCoeffLin A H hVU, equivariance proof⟩`), not a wrapper. Given the carrier lemma `layerBridgeCoeffIncl_hom_apply_coe` (`x ↦ ↑↑x` on underlying `A`-vectors); its consumer no longer unfolds it.",
+ "task": "port-profinitecohomology-l20-1",
  "date": "2026-10-03"
 }

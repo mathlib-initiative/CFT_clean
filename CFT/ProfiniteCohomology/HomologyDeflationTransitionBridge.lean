@@ -224,10 +224,11 @@ to `profinite-cohom-18-2-4-1-2-2-1-1-3-1-3`. -/
 -- is a five-factor square on both sides, and each fusion step needs its own instance handling.
 -- Extracted: the index-subgroup identity `corLayer_quotOfQuot_comap_eq_restrictionONS` and the
 -- summand identity `quotientToInvariants_res_restrictionQuotientMap_ρ_coe` (leg (b)), on top of
--- the earlier abstract primitive `groupHomology_map_comp_cast_square`. Construction: the two
--- `rfl` collapses of leg (b) exist because the bridge coefficients (`corLayerBridgeCoeff`,
--- `layerBridgeCoeffIncl`, `infTransBridgeCoeff`) have no carrier API; that is the declared seam
--- below (see `dashboard/definitions/`). Strategy: not circular (factor corollaries + primitive).
+-- the earlier abstract primitive `groupHomology_map_comp_cast_square`. Construction: the bridge
+-- coefficients (`corLayerBridgeCoeff`, `layerBridgeCoeffIncl`, `infTransBridgeCoeff`) and the
+-- deflation coefficient composite got carrier lemmas (`*_hom_apply_coe`,
+-- `toCoinvariantsMkQ_resMap_coeffNorm_apply`), so leg (b) no longer unfolds any CFT
+-- definition. Strategy: not circular (factor corollaries + primitive).
 theorem deflationHomology_transition_bridge_layer
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (n : ℕ) [NeZero n] :
@@ -342,11 +343,12 @@ theorem deflationHomology_transition_bridge_layer
       -- `corLayerBridgeCoeff`, `resSymmResHom`, `coeffNorm`, `toCoinvariantsMkQ`) is the
       -- `W_L`-norm on underlying `A`-vectors; every wrapper is the identity on carriers.
       simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
-        LinearMap.comp_apply, Rep.resMap_hom_toLinearMap, layerBridgeCoeffIncl,
-        layerBridgeCoeffLin, corLayerBridgeCoeff]
-      -- declared seam (annotation): the carrier collapse unfolds the bridge coefficients; a
-      -- theorem-level marker would make the `refine` above time out (measured: `whnf`).
-      set_option backward.isDefEq.respectTransparency false in rfl
+        LinearMap.comp_apply, Rep.resMap_hom_toLinearMap, resSymmResHom_hom_toLinearMap,
+        LinearMap.id_apply]
+      -- `rw`, not `simp`: the carrier lemmas sit under coercions whose instance arguments simp's
+      -- congruence cannot traverse here (measured: `simp only` reports them unused).
+      rw [layerBridgeCoeffIncl_hom_apply_coe, corLayerBridgeCoeff_hom_apply_coe,
+        toCoinvariantsMkQ_resMap_coeffNorm_apply]
     trans (((normEndo
           (Rep.quotientToInvariants (Rep.res H.subtype A) ((V : Subgroup G).subgroupOf H))
         (Subgroup.comap (MulEquiv.refl (↥H ⧸ (restrictionONS H V : Subgroup H))).toMonoidHom
@@ -360,8 +362,10 @@ theorem deflationHomology_transition_bridge_layer
     · -- RHS collapse: symmetric, for the `restrictionONS`/`infTrans` chain (`fixedInclRes`,
       -- `infTransBridgeCoeff`, `resSymmResHom`, `coeffNorm`): the `W_R`-norm on vectors.
       simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap,
-        LinearMap.comp_apply, Rep.resMap_hom_toLinearMap, infTransBridgeCoeff]
-      set_option backward.isDefEq.respectTransparency false in rfl
+        LinearMap.comp_apply, Rep.resMap_hom_toLinearMap]
+      rw [infTransBridgeCoeff_hom_apply_coe, resSymmResHom_hom_toLinearMap, LinearMap.id_apply,
+        toCoinvariantsMkQ_resMap_coeffNorm_apply]
+      rfl
 
 end HomologyDeflationTransitionBridge
 

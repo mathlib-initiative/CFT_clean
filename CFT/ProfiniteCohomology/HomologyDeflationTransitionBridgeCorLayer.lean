@@ -107,6 +107,22 @@ noncomputable def corLayerBridgeCoeff (A : Rep k G) (hVU : V ≤ U) :
         induction g using QuotientGroup.induction_on with
         | H h => rfl))
 
+/-- Carrier lemma for `corLayerBridgeCoeff`: it is the identity on underlying `A`-vectors
+(both `fixedRepCompatIso` and the relabel `Rep.mkIso` are).  Consumers should rewrite with this
+instead of unfolding `corLayerBridgeCoeff`. -/
+-- blueprint.tex profinite-cohom:functor-limit (b)/(c) — corLayer coeff iso χ on carriers
+@[simp]
+theorem corLayerBridgeCoeff_hom_apply_coe (A : Rep k G) (hVU : V ≤ U)
+    (x : (Rep.res (corLayerBridgeT H hVU).toMonoidHom
+        (Rep.quotientToInvariants
+          (Rep.res (restrictionQuotientMap H V) (Rep.quotientToInvariants A V))
+          (((quotOfQuot V U).subgroupOf (corLayerSubgroup H V)).comap
+            (corLayerEquiv H V).toMonoidHom))).V) :
+    ((((corLayerBridgeCoeff H A hVU).hom.hom.toLinearMap x).1 :
+        (Rep.quotientToInvariants A V).V) : A.V)
+      = ((x.1 : (Rep.quotientToInvariants A V).V) : A.V) :=
+  rfl
+
 end CorLayerFactor
 
 section FactorLemma

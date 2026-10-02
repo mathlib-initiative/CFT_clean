@@ -183,6 +183,30 @@ theorem deflation_compatiblePair_naturality_zero (i : ℤ) (hi : i ≤ 0) (h0 : 
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
   congr 1
 
+/-- Telescoping helper for the degree `-1` clause: insert `M.inv ≫ M.hom` after the first two
+factors of a composite `a ≫ b ≫ c`. -/
+theorem comp_comp_eq_comp_comp_inv_comp_hom {C : Type*} [Category C] {W X Y Z T : C}
+    (a : W ⟶ X) (b : X ⟶ Y) (M : Z ≅ Y) (c : Y ⟶ T) :
+    a ≫ b ≫ c = (a ≫ b ≫ M.inv) ≫ (M.hom ≫ c) := by
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+
+/-- **Key coefficient identity of the degree `-1` clause**: on norm kernels the coefficient norm
+intertwines with the compatible-pair relabel, `N_{U₁} ∘ φ = φU ∘ N_{U₂}`, because `e` maps the
+pulled-back subgroup `U₁ = e⁻¹(U₂)` bijectively onto `U₂` and `φ` is `e`-equivariant. -/
+-- blueprint.tex profinite-cohom:deflation (deflation vs relabel, degree -1 clause: norm vs relabel)
+theorem coeffNormNormKer_compatibleNormKerMap (x : normKer B) :
+    coeffNormNormKer A (U₂.comap e.toMonoidHom) (compatibleNormKerMap e φ x)
+      = compatibleNormKerMap (quotRelabelEquiv e U₂) (fixedRepCompatIso e U₂ φ)
+          (coeffNormNormKer B U₂ x) := by
+  apply Subtype.ext
+  apply Subtype.ext
+  rw [coeffNormNormKer_coe, compatibleNormKerMap_coe, compatibleNormKerMap_coe,
+    fixedRepCompatIso_hom_apply_coe, coeffNormNormKer_coe]
+  -- `normEndo_compat` (the `φ.inv` form, reindexing `U₁ ≃ U₂` by `e`) transported along `φ`.
+  have h := congrArg φ.hom.hom (normEndo_compat e U₂ φ (φ.hom.hom (x : B.V)))
+  rw [Rep.inv_hom_apply, Rep.hom_inv_apply] at h
+  exact h.symm
+
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degree `-1` clause** of the deflation/compatible-pair-relabel square
 (`i = -1`; deflation is `deflationTateNegOne`, the coefficient norm `N_U`). -/
@@ -196,66 +220,21 @@ theorem deflation_compatiblePair_naturality_negOne (i : ℤ) (hi : i ≤ 0) (h1 
   set φU := fixedRepCompatIso e U₂ φ with hφU
   -- Both deflations at degree `-1` are `deflationTateNegOne`.
   rw [deflation_apply_negOne, deflation_apply_negOne]
-  -- Presentation-iso abbreviations.
-  -- **Key coefficient identity** `N_{U₁} ∘ φ = φU ∘ N_{U₂}` on norm kernels:
-  -- the coefficient norm intertwines with the compatible-pair relabel, because
-  -- `e` maps the pulled-back subgroup `U₁ = e⁻¹(U₂)` bijectively onto `U₂` and
-  -- `φ` is `e`-equivariant.
-  have hkey : ∀ x : normKer B,
-      coeffNormNormKer A U₁ (compatibleNormKerMap e φ x)
-        = compatibleNormKerMap ē φU (coeffNormNormKer B U₂ x) := by
-    intro x
-    apply Subtype.ext
-    apply Subtype.ext
-    -- The relabel bijection `U₁ ≃ U₂`, `τ ↦ e τ`.
-    have hmem : ∀ τ : U₁, e (τ : G₁) ∈ U₂ := fun τ => Subgroup.mem_comap.mp τ.2
-    let ι : U₁ → U₂ := fun τ => ⟨e (τ : G₁), hmem τ⟩
-    have hbij : Function.Bijective ι := by
-      constructor
-      · intro a b hab
-        exact Subtype.ext (e.injective (Subtype.ext_iff.1 hab))
-      · intro σ
-        refine ⟨⟨e.symm (σ : G₂), ?_⟩, ?_⟩
-        · exact Subgroup.mem_comap.mpr (by
-            simpa only [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply] using σ.2)
-        · exact Subtype.ext (e.apply_symm_apply _)
-    change (normEndo A U₁) (φ.hom.hom (x : B.V)) = φ.hom.hom ((normEndo B U₂) (x : B.V))
-    rw [normEndo_apply, normEndo_apply, map_sum]
-    refine Fintype.sum_bijective ι hbij _ _ (fun τ => ?_)
-    have hc := Rep.hom_comm_apply φ.hom (τ : G₁) (x : B.V)
-    rw [Rep.coe_res_obj_ρ'] at hc
-    rw [← hc]
-    rfl
+  have hkey := coeffNormNormKer_compatibleNormKerMap e U₂ φ
   -- Assemble the four presentation-iso conjugations into the reduced `mapQ` square.
   have cE := tateCohomologyIsoOfCompatiblePair_negOne_conj e φ
   have cEb := tateCohomologyIsoOfCompatiblePair_negOne_conj ē φU
   have dA := deflationTateNegOne_conj (A := A) (U := U₁)
   have dB := deflationTateNegOne_conj (A := B) (U := U₂)
   -- Telescoping identities inserting `M(A).inv ≫ M(A).hom` (resp. `M(B^{U₂})`).
-  have eqL :
-      (modifiedHomologyZeroIsoTateNegOne B).hom
-          ≫ (tateCohomologyIsoOfCompatiblePair e φ (-1)).hom
-          ≫ deflationTateNegOne A U₁
-          ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U₁)).inv
-      = ((modifiedHomologyZeroIsoTateNegOne B).hom
-            ≫ (tateCohomologyIsoOfCompatiblePair e φ (-1)).hom
-            ≫ (modifiedHomologyZeroIsoTateNegOne A).inv)
-          ≫ ((modifiedHomologyZeroIsoTateNegOne A).hom
-            ≫ deflationTateNegOne A U₁
-            ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U₁)).inv) := by
-    simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  have eqR :
-      (modifiedHomologyZeroIsoTateNegOne B).hom
-          ≫ deflationTateNegOne B U₂
-          ≫ (tateCohomologyIsoOfCompatiblePair ē φU (-1)).hom
-          ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U₁)).inv
-      = ((modifiedHomologyZeroIsoTateNegOne B).hom
-            ≫ deflationTateNegOne B U₂
-            ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants B U₂)).inv)
-          ≫ ((modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants B U₂)).hom
-            ≫ (tateCohomologyIsoOfCompatiblePair ē φU (-1)).hom
-            ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U₁)).inv) := by
-    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  have eqL := comp_comp_eq_comp_comp_inv_comp_hom (modifiedHomologyZeroIsoTateNegOne B).hom
+    (tateCohomologyIsoOfCompatiblePair e φ (-1)).hom (modifiedHomologyZeroIsoTateNegOne A)
+    (deflationTateNegOne A U₁
+      ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U₁)).inv)
+  have eqR := comp_comp_eq_comp_comp_inv_comp_hom (modifiedHomologyZeroIsoTateNegOne B).hom
+    (deflationTateNegOne B U₂) (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants B U₂))
+    ((tateCohomologyIsoOfCompatiblePair ē φU (-1)).hom
+      ≫ (modifiedHomologyZeroIsoTateNegOne (Rep.quotientToInvariants A U₁)).inv)
   -- Conjugate the whole square by `M(B).hom` (epi) and `M(A^{U₁}).inv` (mono).
   refine (cancel_epi (modifiedHomologyZeroIsoTateNegOne B).hom).mp ?_
   refine (cancel_mono

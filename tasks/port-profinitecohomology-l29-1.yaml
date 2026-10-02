@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l29-1
 title: "Port 2 ProfiniteCohomology module(s), import level 29, slab 12: LayerTransportColimitSurjective, TateLayerDeltaSquare"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l05-2, port-profinitecohomology-l06-2, port-profinitecohomology-l07-2, port-profinitecohomology-l08-2, port-profinitecohomology-l24-1, port-profinitecohomology-l28-1]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,29 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 29).
+  2026-10-02 (port-profinitecohomology-l29-1): both modules ported, full build green, GATE PASS.
+  - LayerTransportColimitSurjective: verbatim except `haveI` -> `have` (linter suggestion). No seams declared;
+    the one hidden failure needs only `Function.Bijective` (convention).
+  - TateLayerDeltaSquare: repointed `CFT.Foundations.tateCohomology` -> `tateCohomology`, `fixedRep A U` ->
+    `Rep.quotientToInvariants A U`, `infTransEquiv` / `Foundations.infTransEquiv` ->
+    `QuotientGroup.quotientQuotientEquivQuotient` (same argument order), `CFT.Foundations.tateδ` ->
+    `TateCohomology.δ`, `map_hom_congr hfg _ _ h n` -> `groupCohomology.map_congr hfg h n` (TechDebt §C8 binder
+    trap). Deleted the file-level `attribute [local instance] Fintype.ofFinite` (nothing needed it). Added
+    `omit [TopologicalSpace G] [IsTopologicalGroup G] in` / `omit [TotallyDisconnectedSpace G] in` on four
+    theorems (unusedSectionVars, the linter's own fix; statements text-unchanged). No definition tagged.
+  - Declared seam kept: `layerδ_eq_deflation_comp` (`respectTransparency.types false`), annotated
+    `...TateLayerDeltaSquare::backward.isDefEq.respectTransparency.types=false::layerδ_eq_deflation_comp`,
+    cause upstream (`Rep.quotientToInvariantsFunctor`, same seam as l28-1's
+    `tateδ_comp_deflationTateZero_inflation`); seamcheck does not capture it (default re-check times out), the only CFT
+    constant in its unminimised set is `deflationTateZero` (verdict api-lemma, cited).
+  - Long proofs: `layerδ_eq_deflation_comp` shortened 69 -> ~45 lines by inlining `hdefl`/`hinfl`/`hδnat`/`RHS_eq`;
+    `tateInflationTransport_eq` ~50 lines kept (three-questions comments above both).
+  Lessons:
+  - Next time, `omit [...] in` must sit above the docstring (like `set_option ... in`); placed between docstring and
+    `theorem` it is a parse error ("unexpected token 'omit'; expected 'lemma'").
+  - Next time, when a ported proof states `have h : <restated type> := lemma ...` only to fix a `↑(1 : ℕ)` vs `(1 : ℤ)`
+    degree literal, keep it: a direct `rw [lemma]` fails ("did not find an occurrence"); a ℤ-literal variant of
+    `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology` would remove these restatements.
+  - Next time, try inlining one-shot `have`s whose type is just an unfold (`hdefl : layerDeflationTateZero .. = ..` via
+    `rw [def, _eq lemmas]`): putting the unfolding lemmas straight in the main `rw` chain worked and cut ~25 lines.
+

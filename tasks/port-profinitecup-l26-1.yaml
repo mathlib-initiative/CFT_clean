@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l26-1
 title: "Port 2 ProfiniteCup module(s), import level 26, slab 11: Basic, CompatLeibnizCore"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l09-1, port-cup-l19-1, port-cup-l21-1, port-cup-l22-1, port-profinitecohomology-l01-1, port-profinitecohomology-l05-2, port-profinitecohomology-l06-2, port-profinitecohomology-l22-1, port-profinitecohomology-l23-1, port-profinitecup-l24-1, port-profinitecup-l25-1]
 summary: "Port 2 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,32 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 26).
+  Session 2026-10-02 (port-profinitecup-l26-1): both modules ported, green, gate run (see final report).
+  - Retired names repointed: `fixedRep` -> `Rep.quotientToInvariants` (map row, §C4);
+    `Foundations.tateCohomology(Functor)` -> Mathlib root `tateCohomology(Functor)` (map rows, §C4).
+    File-level `attribute [local instance] Fintype.ofFinite` replaced by a named private local instance.
+  - Tagged `@[implicit_reducible]` (transparent composites, verdict files under dashboard/definitions/):
+    `tateInf`, `infCochain`, `tateProfiniteι`, `profiniteLayerCup`, `profiniteLayerCupPos` (Basic),
+    `fixedTensorPairing` (CompatLeibnizCore). `DeflationCupEq` got the API lemma `deflationCupEq_iff`.
+  - `profiniteCupSwapped_graded_comm`: `simp only [profiniteCupSwapped, hPeq]` -> `rw [...]` removed its seam.
+  - Four `.types false` options from port-source were not load-bearing and were dropped; the one on
+    `tateH0ToTateZero_comp_tateCohomologyZeroIso_hom` is load-bearing (rw fails without it) and stays.
+  - Declared + annotated (cause construction, cited verdicts): infCochain_tateNegOneCupCochain,
+    infCochain_tateNegCupCochain, cupCoeff_infTransCoeffIso_tensorCoeff_id,
+    profiniteLayerCup_deflation_square_id. These rows are NOT capturable by seamcheck (re-check fails
+    even with every recorded constant unfoldable), so the gate skips them.
+  - Left hidden (uncapturable, gate skips): deflationCupEq_zero, exists_profiniteCupPairingPos,
+    tensorCoeff_braiding_fixedRepMap -- the declaration marker breaks their proofs (rw pattern not found /
+    whnf heartbeat timeout / unused simp args), so they could not be declared without rewriting the proof.
+  Lessons:
+  - Next time, check a single theorem at .implicit with a 30-line script built from seamcheck's
+    LEAN_TEMPLATE `run` (Meta check on the stored proof term) instead of rerunning seamcheck on a 2800-line
+    module: one theorem takes seconds, the full module took 15 min (`seamcheck ... CFT.ProfiniteCup.Basic`,
+    min_ms 920096) and a single slice because the module has < 60 theorems (`--slice-threshold`).
+  - Watch for seamcheck rows with `captured: false`: the gate ignores them, and adding
+    `set_option backward.isDefEq.respectTransparency false in` can BREAK the proof (it changes elaboration,
+    not just checking) -- build after every inserted marker.
+  - Next time, `simp only [d, h]` closing a goal after unfolding a `Classical.choose` def leaves a
+    `congrArg` seam; `rw [d, h]` does not (profiniteCupSwapped_graded_comm).
+  - Next time, test every inherited `set_option ... .types false in` from port-source by deleting all at
+    once and restoring only those the build rejects: 4 of 5 here were dead.

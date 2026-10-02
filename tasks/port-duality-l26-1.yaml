@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l26-1
 title: "Port 1 Duality module(s), import level 26, slab 11: HomRepProfiniteTopologyLC"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l19-2, port-duality-l25-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,26 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 26).
+  2026-10-02 (port-duality-l26-1 worker): ported CFT/Duality/HomRepProfiniteTopologyLC.lean.
+  - No retired names. `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in` on all six theorems
+    (unusedSectionVars; precedent ProfiniteAssembly.lean); `letI` -> `let _`, `show` -> `change`.
+  - Tagged `@[implicit_reducible]`: `CFT.Duality.finiteLayerHomologyEquiv` (FiniteLayerCompact.lean;
+    iso relabel, twin of the tagged `wholeLayerHomologyEquiv`; earlier verdict `api-lemma` upgraded to
+    `tagged`) and the private wrapper `eLC` (retyping of `tateProfiniteAddEquivLC`).
+  - `eSrc_eq_eLC` reproved: `hπ` by `simp only [eqE, tateProfiniteπ, …, Iso.toLinearEquiv_apply,
+    eqToIso.hom, ConcreteCategory.comp_apply]` (was a default-transparency `rfl`), RHS through
+    `tateProfiniteπ_eq_limitπ_LC` + `AddEquiv.symm_apply_apply` instead of `π_apply` at a retyped argument.
+  - Remaining seams are Mathlib-only (hidden upstream, no annotation needed): `hSrc`'s own statement
+    applies `limit.π (homRepProfiniteGrpDiagram …) U` to an element of `homRepProfiniteGrp`, whose
+    carrier match unfolds Mathlib's homology/limit API; the continuity proofs also unfold `Equiv.homeomorph`.
+  Lessons:
+  - Next time a "two towers are defeq" module fails seamcheck with an ours definition that already has an
+    `api-lemma` verdict, check whether its twin on the other tower is tagged: a pointwise API lemma cannot
+    help when the two constructions are compared as *types*; tagging the twin is the fix
+    (finiteLayerHomologyEquiv vs wholeLayerHomologyEquiv).
+  - Next time, run seamcheck with `nohup … &` and poll the `.lake/seamcheck/<Module>.<pid>.rows` file:
+    on such modules the minimisation takes ~7 min per failing theorem (440 s measured on eSrc_eq_eLC), so a
+    foreground call hits the 600 s cap; do not `pkill -f` a pattern that also matches your own shell.
+  - Next time, test a candidate tag in a probe copy under `.lake/` with
+    `attribute [local implicit_reducible] X` and the failing `rw` (it reports "target expression is not
+    type-correct under the implicit transparency level" without the tag) before touching the defining module.

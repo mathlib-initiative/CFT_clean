@@ -5882,6 +5882,32 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   `-l19-1`, `-l19-2`, `port-profinitecohomology-l16-1`, `-l16-1-1`, `-l17-1`, `-l18-1`, `-l19-1`, and of the window's
   later-slab tasks `port-classformations-l20-1`, `-l20-2`, `-l21-1`, `port-cup-l22-1`, `-l22-1-1`, `-l22-1-1-1`, `-l22-1-1-2`
   (merged while slab 8's finalize ran), `port-slab-10-fix-1`; slab 9's other chunks were harvested by slabs 7–8.
+- **What cutting the slab-9 PR taught (PR #29, 2026-10-02; operator).** *A slab-10 module that landed early carried 29
+  unmeasured rows into the slab-9 PR, and two of them were seams.* `Cup.TateExplicit` (17 007 lines, `port-cup-l22-1-1`)
+  merged before the slab-9 finalize tip, so it is in this PR, and no finalize had judged it. The PR-level check (63 files,
+  880 theorems, hidden 0, declared 3) listed its 29 uncaptured rows naming `ours` constants. The stored-term probe at 40M
+  heartbeats, run twice per row (our constants blocked, then allowed; §20), gave a usable criterion: for 27 rows the two
+  error texts are byte-identical — allowing our definitions changes nothing, so the strict failure is Mathlib's
+  (`noConfusion_of_Nat` on numerals, `congrArg`/`funext` instance mismatches, `let`), not a seam of ours; for 2 rows the
+  texts differ — with ours blocked the failure moves *earlier*, to `have h1 : oneHom 1 = 1 • tateFundamentalClass := rfl`
+  (`tateCup_one_left`) and to `simp only [cyclesCup, …, cochainCupMap, cochainCupBilin]; rfl` (private `iCycles_cyclesCup'`);
+  the leave-one-out named exactly `oneHom`, resp. all three cup definitions. Both are hidden `ours` seams masked by a later
+  upstream failure in the same term — the reason no run ever captured them. Fix task `port-slab-10-fix-2` (one session,
+  proof-only): `rw [oneHom_apply, one_smul]`; the private copy now *is* the public `iCycles_cyclesCup_cochainCup`
+  (`TateNegCupCochainICycles`, proved through `cyclesCup_i`/`cochainCupMap_tmul`) — deleting a private lemma fails rule 5, so
+  the copy stays as a one-line alias; the original private `HomComplexConnecting.iCycles_cyclesCup` had the same proof and
+  got the same cure; a third copy (`TateConnectingCochain`, already on `main`, not in this PR) is `port-slab-10-fix-2-1`. The
+  fix was cherry-picked onto the head, byte-identical to `port/cft`. *Mechanics that bit*: (1) the probe's name filter used
+  backtick names and a private name's numeric component (`_private.….0.…`) broke the parse — string literals now; (2) the
+  error-text probe was rooted at the previous PR's archive — `PROBE_ROOT` now; (3) the cut's trial merge hit an add/add
+  conflict on a cherry-picked fix-task file (the slab-9 finalize had added its `harvested:` marker) — the cut script resolves
+  `tasks/port-slab-*-fix-*.yaml` and `dashboard/definitions/*.json` to the branch side, as `postmerge.sh` does; (4) the head
+  overlays `main`'s versions of the four files PRs #27/#28 carried by cherry-pick, and its TechDebt.md was rebuilt from the
+  tip (the §P7/§P8 addenda, the audit's 182 entries, §F38) and checked byte-identical to `port/cft` before the cut. **Next
+  time**: (a) the two-run probe with identical-text comparison is the verdict for an uncaptured row — `upstream-only: OK` or
+  identical texts clear it; a failure that moves earlier when ours is blocked is a seam; (b) a module that lands ahead of its
+  slab is checked by the PR that carries it, not left to its finalize; (c) private copies of a value lemma multiply a seam —
+  one public lemma proved through the API, and aliases.
 
 ---
 

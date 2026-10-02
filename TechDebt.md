@@ -1424,6 +1424,9 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
     A `have h : f.hom = … := by rw […]; rfl` on an `asIso`-built def is a hidden `ours` seam (the closing `rfl`
     unfolds the def at default): end with `rw [theDef, asIso_hom]`, the equation lemma, instead of tagging
     (`port-profinitecohomology-l11-2`).
+  - Watch for a `simp only [someDef, LinearMap.compr₂_apply]` that only fires under a `.types false` marker: state
+    the def's `_apply` rfl lemma and `simp only [someDef_apply, …]` instead — the marker then stopped being
+    load-bearing and was deleted (`finiteLayerCup_inflation`, `port-profinitecohomology-l22-1`).
 - **Which definitions may be tagged: the wrapper licence after slab 1 (2026-09-30)**, drawn by
   the review over 365 `tagged` verdicts in `dashboard/definitions/`.
   - **A wrapper** is one term applied to fixed data: `ShortComplex.mk` of known maps, a functor
@@ -2710,6 +2713,9 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     Watch for `let some x := e | alt` in a probe's `do` block: it leaves the whole block unless `alt` ends in
     `continue`; and write rows to an `IO.FS.Handle` and flush, since `run_cmd` output is buffered
     (`port-slab-02-fix-1`).
+    Once the module is built under `PROBE_ROOT`, a single row is cheap (`PROBE_ROOT=$PWD python3 .lake/probe7d.py <Mod>
+    40000000 <name>`: 3–4 s per row on `TateExplicit`), so probe the private original a copy came from and the public
+    lemma the fix now cites too, not only the reported row (`port-slab-10-fix-2`).
   - An uncaptured row is often a proof shape the minimiser cannot finish, and reshaping puts it back under the
     gate: `simp … at h`/`simpa`/`change` on `congr($f (x ⊗ₜ y))` left three rows uncaptured, and an explicit
     `rw [ModuleCat.comp_apply, tensorHom_tmul, …] at h` captured them (`port-cup-l08-1`); a heartbeat `DEFAULT-FAIL`
@@ -3072,6 +3078,10 @@ textual substitution**, then compares signatures.
   `tateCohomology` need `Fintype` where the retired aliases took `[Finite]`: the named instance goes above *all*
   sections (`port-classformations-l12-1`); a def that used `[Finite X]` only in its body silently loses the binder
   when rebuilt from a generic `[Fintype]` def: name it and pin the instance (`-l13-2-1`).
+  Before privatising a named local instance in a new file, run `python3 scripts/port_gate_check.py sigdiff
+  port-source <files>` first: if port-source itself declares that instance, adding `private` is a statement
+  change (rule 5 FAIL, the mirror of `private lemma X` → `lemma X` above) — keep port-source's own instances
+  public and privatise only the one you introduce (`port-profinitecohomology-l21-1`).
 - **Mathlib's Tate functor has no `map` equation.** Watch for `rw [tateCohomologyFunctor, Functor.comp_map, …]` on a
   goal indexed by `(tateCohomologyFunctor i).obj _`: it fails ("Failed to rewrite using equation theorems") and no
   Mathlib lemma states `(tateCohomologyFunctor n).map f = homologyMap (tateComplex.map f) n`; the terminal `exact` is
@@ -5963,6 +5973,12 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   `port-slab-10-fix-2`, `-fix-2-1`, `sorry-cor-layer-coeff-transport`. Slab 10's other chunks were harvested by slabs 6–9 (two empty re-levelled ones had no lessons).
 - **Next time**: §P8's probe rule now also triggers on a chunk that removes a proof's markers (this slab's one seam);
   `pkill -f` cost a session again (Part I §4).
+- **Lessons-coverage check before PR #30 (operator, 2026-10-02; the §F38 rule).** The 21 `Lessons:` bullets of the five
+  tasks that completed after the 06:50 audit (`port-profinitecohomology-l21-1`, `-l22-1`, `-l23-1`, `port-slab-10-fix-2`, this
+  finalize) were checked bullet by bullet against this file: 18 recorded, 3 not (the harvest's budget): `-l21-1` #3 (sigdiff
+  before privatising a named local instance → §21), `-l22-1` #5 (a `simp only [def, compr₂_apply]` cured by the def's `_apply`
+  lemma → §8) and `port-slab-10-fix-2` #3 (per-row probe cost; probe the original and the replacement too → §20). All three
+  inserted at those sections in PR #30 and on `port/cft`, identical text.
 
 ---
 

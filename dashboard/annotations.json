@@ -20,19 +20,6 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
  },
- "CFT.ClassFormations.ResidualUNInclusionLayerCompact::backward.isDefEq.respectTransparency.types=false::unLayer_continuous_residualInclusionLayerMap": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
-   "HomologicalComplex.shortComplexFunctor'",
-   "HomologicalComplex.shortComplexFunctor",
-   "Submodule.mkQ",
-   "Equiv.toHomeomorphOfIsInducing",
-   "Homeomorph.symm",
-   "AddEquiv.symm"
-  ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l29-2). `flexLayerQuot` is an abbrev for Mathlib's `(flexLayerSc F U i).moduleCatLeftHomologyData.H`; the descent step composes `(flexLayerBoundaries F U i).mkQ`, typed at the `Submodule` quotient `ker ⧸ range`, with that carrier, which only typechecks after unfolding Mathlib's `ShortComplex.moduleCatLeftHomologyData`. Removing the flag (also with the flag-free tail of the sibling `unLayer_continuous_inclusionLayerMap`) fails: `simp made no progress ... Application type mismatch: ⇑(flexLayerBoundaries F U i).mkQ has type ... ⧸ flexLayerBoundaries F U i but is expected to have type ↥(flexLayerCycles F U i) → flexLayerQuot F U i`. Fix upstream: a reducible `moduleCatLeftHomologyData_H` API (or state `moduleCatHomologyIso` on the quotient spelling)."
- },
  "CFT.ClassFormations.TateSnakeRepr::backward.isDefEq.respectTransparency.types=false::tateδ_scHomologyEquiv_symm_mk": {
   "cause": "upstream",
   "needs": [

@@ -947,6 +947,13 @@ theorem residualNormImageTowerIncl_homology_continuous
       (residualNormImageHomologyCarrierTopology hlc F hVU n)
       ⇑(groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
           (residualNormImageTowerIncl F hWV hVU) n).hom := by
+  -- Length (~45 lines): necessary as written. Half of it is the four explicit topologies
+  -- (`let tLW … tCV`) that `@Continuous` needs on carriers with no global instance; the rest
+  -- is the three-step composite and the pointwise conjugation by the presentation
+  -- naturality square. The reusable pieces are already lemmas (the `_apply`/`_symm_apply`
+  -- API of `residualNormImageHomologyCarrierEquiv`, `tateNegIsoHomology_hom_naturality`);
+  -- the strategy is the direct transport (as in
+  -- `flexibilityResidualTransitionHomology_continuous`) and is not circular.
   let tLW : TopologicalSpace
       ((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj
         (residualNormImageRep F (hWV.trans hVU))) :=
@@ -1019,6 +1026,9 @@ theorem residualNormImageSubtype_homology_continuous
       (residualHomologyCarrierTopology hlc F U n)
       ⇑(groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
           (residualNormImageSubtype F hVU) n).hom := by
+  -- Length (~43 lines): necessary as written, for the reasons given on
+  -- `residualNormImageTowerIncl_homology_continuous` (explicit carrier topologies, three-step
+  -- composite, pointwise conjugation); no further lemma to extract, not circular.
   let tLV : TopologicalSpace
       ((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj (residualNormImageRep F hVU)) :=
     residualNormImageLayerTopology hlc F hVU (-((n : ℤ) + 1))

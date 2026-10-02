@@ -218,6 +218,12 @@ equalizers of continuous maps into the Hausdorff layers
 -- blueprint.tex cf:universal-norms-lc (universal-norm flexibility limit compact-Hausdorff)
 theorem unUnivNormFlexibilityLimitTopology_compactSpace (i : ℤ) (hi : i ≤ -1) :
     @CompactSpace _ (unUnivNormFlexibilityLimitTopology hlc i hi) := by
+  -- Length (~89 lines): the closed-embedding-into-a-compact-product argument (Tychonoff,
+  -- image = sections of the forgetful diagram = intersection of equalizers, inducing map).
+  -- It uses nothing about `unUnivNormFamily` beyond compact Hausdorff layers with continuous
+  -- transitions, so it could be stated for any `UNFlexibleFamily` and
+  -- `flexibilityLimitInducedTopology`; with this single consumer the extraction would only move
+  -- the text, so it is left until a second family needs it. Strategy standard, not circular.
   let tlim : TopologicalSpace ((unUnivNormFamily A).flexibilityLimit i hi) :=
     unUnivNormFlexibilityLimitTopology hlc i hi
   let t : ∀ U : OpenNormalSubgroup G,

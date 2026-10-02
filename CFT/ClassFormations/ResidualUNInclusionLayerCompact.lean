@@ -164,69 +164,23 @@ theorem unFlexLayer_homologyEquiv_descent (z : ↥(unLayerCycles A U i)) :
   resun_moduleCatHomologyIso_hom_homologyMap_mkQ (unFlexScMap F U i) z
     (unFlexLayerTermIncl_mapsTo_cycles F U i z.val z.property)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the abstract UN→flex residual Tate-layer inclusion map**
 (Tate-layer level, degree `i`).  The map
 `(tateCohomologyFunctor i).map (unInclusion F U)` (the functorial image of the
 residual coefficient inclusion `UN_U(A) ↪ A(U)`) is continuous from the abstract
 UN Tate layer `unLayerLayerTopology` into the flexibility Tate layer
 `flexLayerTopology`.  Residual analogue of `unLayer_continuous_inclusionLayerMap`
-(target = flexibility layer `A(U)` instead of the whole layer `A^U`), assembled
-from the continuous cocycle-preserving inclusion `φ = unFlexLayerTermIncl`
-(`unFlexLayerTermIncl_continuous`, `unFlexLayerTermIncl_mapsTo_cycles`) and the
-`Zⁱ/Bⁱ` descent identity `unFlexLayer_homologyEquiv_descent`. -/
+(target = flexibility layer `A(U)` instead of the whole layer `A^U`): the generic
+`scLayer_continuous_homologyMap` for the short-complex map `unFlexScMap F U i`, whose
+`τ₂ = unFlexLayerTermIncl` is continuous (`unFlexLayerTermIncl_continuous`); the cocycle
+preservation and the `Zⁱ/Bⁱ` descent identity (`unFlexLayer_homologyEquiv_descent`) are
+the generic lemma's. -/
 -- blueprint.tex cf:flexibility (abstract UN→flex residual Tate-layer inclusion continuous, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
 theorem unLayer_continuous_residualInclusionLayerMap :
     @Continuous _ _ (unLayerLayerTopology hlc U i) (flexLayerTopology hlc F U i)
-      ⇑((tateCohomologyFunctor i).map (unInclusion F U)).hom := by
-  let tTV : TopologicalSpace ((unLayerSc (A := A) U i).X₂) :=
-    layerUniversalNormsTermTopology hlc U i
-  let tTU : TopologicalSpace ((flexLayerSc F U i).X₂) := flexTermTopology hlc F U i
-  let tCV : TopologicalSpace ↥(unLayerCycles (A := A) U i) := unLayerCyclesTopology hlc U i
-  let tCU : TopologicalSpace ↥(flexLayerCycles F U i) := flexCyclesTopology hlc F U i
-  let tQV : TopologicalSpace (unLayerQuot (A := A) U i) := unLayerQuotTopology hlc U i
-  let tQU : TopologicalSpace (flexLayerQuot F U i) := flexQuotTopology hlc F U i
-  let tLV : TopologicalSpace ((tateCohomologyFunctor i).obj (layerUniversalNormsRep A U)) :=
-    unLayerLayerTopology hlc U i
-  let tLU : TopologicalSpace ((tateCohomologyFunctor i).obj (F.residualRep U)) :=
-    flexLayerTopology hlc F U i
-  set φ := unFlexLayerTermIncl F U i with hφ
-  set ψ_Z : ↥(unLayerCycles (A := A) U i) → ↥(flexLayerCycles F U i) :=
-    fun z => ⟨φ z.val, unFlexLayerTermIncl_mapsTo_cycles F U i z.val z.property⟩ with hψZ
-  have hvalV : @Continuous _ _ tCV tTV (Subtype.val : ↥(unLayerCycles (A := A) U i) → _) :=
-    @continuous_induced_dom _ _ (Subtype.val : ↥(unLayerCycles (A := A) U i) → _) tTV
-  have hcont : @Continuous _ _ tTV tTU ⇑φ := unFlexLayerTermIncl_continuous hlc F U i
-  have hφval : @Continuous _ _ tCV tTU (fun z : ↥(unLayerCycles (A := A) U i) => φ z.val) :=
-    @Continuous.comp _ _ _ tCV tTV tTU _ _ hcont hvalV
-  have hψc : @Continuous _ _ tCV tCU ψ_Z :=
-    hφval.subtype_mk (fun z => unFlexLayerTermIncl_mapsTo_cycles F U i z.val z.property)
-  have hmkU : @Continuous _ _ tCU tQU ⇑(flexLayerBoundaries F U i).mkQ :=
-    (flexLayerBoundaries F U i).continuous_mkQ
-  have key : @Continuous _ _ tCV tQU (fun z => Submodule.Quotient.mk (ψ_Z z)) :=
-    hmkU.comp hψc
-  have hφq : @Continuous _ _ tQV tQU
-      (fun q => flexLayerHomologyEquiv F U i
-        (((tateCohomologyFunctor i).map (unInclusion F U)).hom
-          ((unLayerHomologyEquiv A U i).symm q))) := by
-    refine ((unLayerBoundaries (A := A) U i).isQuotientMap_mkQ).continuous_iff.mpr
-      (key.congr (fun z => ?_))
-    simp only [Function.comp_apply, Submodule.mkQ_apply]
-    exact (unFlexLayer_homologyEquiv_descent F U i z).symm
-  have heV : @Continuous _ _ tLV tQV ⇑(unLayerHomologyEquiv A U i) :=
-    (Equiv.toHomeomorphOfIsInducing (unLayerHomologyEquiv A U i).toEquiv ⟨rfl⟩).continuous
-  have heU : @Continuous _ _ tQU tLU ⇑(flexLayerHomologyEquiv F U i).symm :=
-    (Equiv.toHomeomorphOfIsInducing
-      (flexLayerHomologyEquiv F U i).toEquiv ⟨rfl⟩).symm.continuous
-  have hcomp : @Continuous _ _ tLV tLU
-      (fun x => (flexLayerHomologyEquiv F U i).symm
-        ((fun q => flexLayerHomologyEquiv F U i
-          (((tateCohomologyFunctor i).map (unInclusion F U)).hom
-            ((unLayerHomologyEquiv A U i).symm q)))
-          (unLayerHomologyEquiv A U i x))) :=
-    (heU.comp hφq).comp heV
-  refine hcomp.congr (fun x => ?_)
-  simp only [AddEquiv.symm_apply_apply]
+      ⇑((tateCohomologyFunctor i).map (unInclusion F U)).hom :=
+  scLayer_continuous_homologyMap (unFlexScMap F U i) (unFlexLayerTermIncl_continuous hlc F U i)
 
 end ResidualInclusionContinuity
 
@@ -259,6 +213,10 @@ theorem unInclusion_continuous_residualHomologyMap (n : ℕ) [NeZero n] :
       (residualHomologyCarrierTopology hlc F U n)
       ⇑(groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
           (unInclusion F U) n).hom := by
+  -- Length (~45 lines): necessary as written, for the reasons given on
+  -- `residualNormImageTowerIncl_homology_continuous` (explicit carrier topologies, three-step
+  -- composite, pointwise conjugation by `tateNegIsoHomology_hom_naturality`); the coercion
+  -- lemmas are the API (`residualHomologyCarrierEquiv_apply`); not circular.
   let tLV : TopologicalSpace
       ((tateCohomologyFunctor (-((n : ℤ) + 1))).obj (layerUniversalNormsRep A U)) :=
     unLayerLayerTopology hlc U (-((n : ℤ) + 1))

@@ -355,6 +355,12 @@
    "commit": "1c626fecd",
    "date": "2026-10-02",
    "note": "59 modules (21.2 kloc), clean at slab level with no Lean change; the PR carried two early-chunk ours seams (Duality hb-timeout row, RestrictedNormSnakeDeltaTransport uncaptured rows) found by the operator's stored-term probe and fixed before the merge"
+  },
+  {
+   "label": "Port slab 8 (PR #28)",
+   "commit": "9f899d96b",
+   "date": "2026-10-02",
+   "note": "52 modules (17.8 kloc); the PR itself carried 16 Lean files (6 slab-8 modules, 10 early slab-9/10 chunk modules); two uncaptured rows the finalize had judged clean were seams, fixed before PR #27 merged; TechDebt lessons audit (182 entries, §F38) landed with this PR"
   }
  ]
 }

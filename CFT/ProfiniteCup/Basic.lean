@@ -226,6 +226,18 @@ theorem exists_tateCocycleClass (B : Rep k G) (n : ℕ) [NeZero n]
     rw [groupCohomology.iCocycles_mk]
   rw [CFT.Cup.tateCocycleClass, hmk, hc, he, ModuleCat.inv_hom_apply]
 
+/-- The Tate norm `tateH0Norm` read through the degree-0 isomorphisms, evaluated at an element:
+`tateH0Norm (H0Iso.inv c) = H0Iso.inv (N_G c)` (homology `H₀ ≅ A_G` on the left, cohomology
+`H⁰ ≅ Aᴳ` on the right). Shared by both halves of `exists_tateNegOneClass`. -/
+private theorem H0Iso_inv_tateH0Norm_apply (A : Rep k G) (c : (Rep.coinvariantsFunctor k G).obj A) :
+    (CFT.Foundations.tateH0Norm A).hom ((groupHomology.H0Iso A).inv.hom c)
+      = (groupCohomology.H0Iso A).inv.hom
+          ((CFT.Foundations.normCoinvariantsToInvariants A).hom c) := by
+  have hcomp : (groupHomology.H0Iso A).inv ≫ CFT.Foundations.tateH0Norm A
+      = CFT.Foundations.normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv := by
+    rw [CFT.Foundations.tateH0Norm, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
+  exact congrArg (fun m => m.hom c) hcomp
+
 /-- Every degree-`(-1)` Tate class comes from a norm-kernel element: it is a
 `tateNegOneClass` representative.  `Ĥ⁻¹(G, A) = ₙA / I_G A`, and the composite
 `Ĥ⁻¹ ≅ ker (tateH0Norm A)` (`CFT.Foundations.tateCohomologyNegOneIso`, iso),
@@ -253,13 +265,7 @@ theorem exists_tateNegOneClass (A : Rep k G)
   -- The reverse of the `hcomp`/`h2` argument: `N_G [a] = 0`.
   have ha : (CFT.Foundations.normCoinvariantsToInvariants A).hom
       (((Rep.coinvariantsMk k G).app A).hom a) = 0 := by
-    have hcomp : (groupHomology.H0Iso A).inv ≫ CFT.Foundations.tateH0Norm A
-        = CFT.Foundations.normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv := by
-      rw [CFT.Foundations.tateH0Norm, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-    have h2 := congrArg
-      (fun m : (Rep.coinvariantsFunctor k G).obj A ⟶ groupCohomology.H0 A =>
-        m.hom (((Rep.coinvariantsMk k G).app A).hom a)) hcomp
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h2
+    have h2 := H0Iso_inv_tateH0Norm_apply A (((Rep.coinvariantsMk k G).app A).hom a)
     -- `tateH0Norm (k0.1) = 0` because `k0 ∈ ker (tateH0Norm A)`.
     have hker : (CFT.Foundations.tateH0Norm A).hom (k0 : groupHomology.H0 A) = 0 := by
       have := k0.2
@@ -275,15 +281,8 @@ theorem exists_tateNegOneClass (A : Rep k G)
   -- Unfold `tateNegOneClass` and cancel the isos back to `z`.
   rw [CFT.Cup.tateNegOneClass]
   have hsub : (⟨(groupHomology.H0Iso A).inv.hom (((Rep.coinvariantsMk k G).app A).hom a), by
-        rw [LinearMap.mem_ker]
-        have hcomp : (groupHomology.H0Iso A).inv ≫ CFT.Foundations.tateH0Norm A
-            = CFT.Foundations.normCoinvariantsToInvariants A ≫ (groupCohomology.H0Iso A).inv := by
-          rw [CFT.Foundations.tateH0Norm, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-        have h2 := congrArg
-          (fun m : (Rep.coinvariantsFunctor k G).obj A ⟶ groupCohomology.H0 A =>
-            m.hom (((Rep.coinvariantsMk k G).app A).hom a)) hcomp
-        simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h2
-        rw [h2, ha, map_zero]⟩ : LinearMap.ker (CFT.Foundations.tateH0Norm A).hom) = k0 :=
+        rw [LinearMap.mem_ker, H0Iso_inv_tateH0Norm_apply, ha, map_zero]⟩ :
+          LinearMap.ker (CFT.Foundations.tateH0Norm A).hom) = k0 :=
     Subtype.ext hk1
   rw [hsub, hk0, ModuleCat.inv_hom_apply, hw, ModuleCat.inv_hom_apply]
 
@@ -525,6 +524,24 @@ def DeflationCupEq (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n) : Prop :=
             (tensorCoeff A B U) i n ≫
           tateInf (A ⊗ B : Rep k G) U (i + n) hq
 
+/-- The fibre of `G ↠ G/U` over the coset of `g₀`, reindexed by `U` via `u ↦ g₀ * u`. -/
+private def cosetFiberEquiv (g₀ : G) :
+    U ≃ {i : G // (QuotientGroup.mk' U) i = (g₀ : G ⧸ U)} where
+  toFun u := ⟨g₀ * (u : G), by
+    rw [map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
+      (QuotientGroup.eq_one_iff (u : G)).2 u.2, mul_one]⟩
+  invFun i := ⟨g₀⁻¹ * i.1, by
+    have h : (i.1 : G ⧸ U) = (g₀ : G ⧸ U) := by
+      rw [← QuotientGroup.mk'_apply, i.2]
+    simpa [mul_inv_rev] using U.inv_mem (QuotientGroup.eq.1 h)⟩
+  left_inv u := by ext; simp
+  right_inv i := by ext; simp
+
+omit [Finite G] [Finite U] in
+private theorem cosetFiberEquiv_apply_coe (g₀ : G) (u : U) :
+    ((cosetFiberEquiv U g₀ u : {i : G // (QuotientGroup.mk' U) i = (g₀ : G ⧸ U)}) : G)
+      = g₀ * (u : G) := rfl
+
 /-- **Transversal cochain identity** for the `i = -1` deflation–cup square
 (`profinite-cup-1-1-2-4`, blueprint.tex ~5900–5940, `∑_{u∈U} tu·a = t·(N_U a)`).
 
@@ -570,18 +587,8 @@ theorem infCochain_tateNegOneCupCochain (m : ℕ) (a : A)
       · simp only [Fin.cons_succ]
     simp only [hfib]
     -- Reindex the fibre `{i // mk' i = ⟦g₀⟧}` by `U` via `u ↦ g₀·u`.
-    let e : U ≃ {i : G // (QuotientGroup.mk' U) i = (g₀ : G ⧸ U)} :=
-      { toFun := fun u => ⟨g₀ * (u : G), by
-          rw [map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
-            (QuotientGroup.eq_one_iff (u : G)).2 u.2, mul_one]⟩
-        invFun := fun i => ⟨g₀⁻¹ * i.1, by
-          have h : (i.1 : G ⧸ U) = (g₀ : G ⧸ U) := by
-            rw [← QuotientGroup.mk'_apply, i.2]
-          simpa [mul_inv_rev] using U.inv_mem (QuotientGroup.eq.1 h)⟩
-        left_inv := fun u => by ext; simp
-        right_inv := fun i => by ext; simp }
-    rw [← Equiv.sum_comp e]
-    simp only [e, Equiv.coe_fn_mk]
+    rw [← Equiv.sum_comp (cosetFiberEquiv U g₀)]
+    simp only [cosetFiberEquiv_apply_coe]
     -- Reduce to the underlying modules: the coefficient inclusions `D^U ↪ D` are
     -- the subtype coercions, the identity pairing is the identity, and the
     -- `G/U`-action on `D^U` is `ρ g` read on the underlying module. All of these
@@ -1605,28 +1612,7 @@ theorem profiniteLayerCup_deflation_square_id
     ‹Subgroup.Normal (U : Subgroup G)›.map (QuotientGroup.mk' _)
       (QuotientGroup.mk'_surjective _)
   rw [tateCup_tensorCoeff_eq_id_map A B i m]
-  rw [CFT.Cup.tateCup_compatiblePair
-      (QuotientGroup.quotientQuotientEquivQuotient (W : Subgroup G) (U : Subgroup G) hWU).symm
-      (Rep.quotientToInvariants (Rep.quotientToInvariants A (W : Subgroup G)) (quotOfQuot
-          (W : Subgroup G) (U : Subgroup G)))
-      (Rep.quotientToInvariants (Rep.quotientToInvariants B (W : Subgroup G)) (quotOfQuot
-          (W : Subgroup G) (U : Subgroup G)))
-      (Rep.quotientToInvariants (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G))
-        (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-      (Rep.quotientToInvariants A (U : Subgroup G)) (Rep.quotientToInvariants B (U : Subgroup G))
-      (Rep.quotientToInvariants (A ⊗ B : Rep k G) (U : Subgroup G))
-      (infTransCoeffIso A (W : Subgroup G) (U : Subgroup G) hWU)
-      (infTransCoeffIso B (W : Subgroup G) (U : Subgroup G) hWU)
-      (infTransCoeffIso (A ⊗ B : Rep k G) (W : Subgroup G) (U : Subgroup G) hWU)
-      (tensorCoeff (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants B
-          (W : Subgroup G))
-          (quotOfQuot (W : Subgroup G) (U : Subgroup G))
-        ≫ fixedRepMap (Rep.quotientToInvariants A (W : Subgroup G) ⊗ Rep.quotientToInvariants B
-            (W : Subgroup G))
-            (Rep.quotientToInvariants (A ⊗ B : Rep k G) (W : Subgroup G))
-            (tensorCoeff A B (W : Subgroup G))
-            (quotOfQuot (W : Subgroup G) (U : Subgroup G)))
-      (tensorCoeff A B (U : Subgroup G))
+  rw [CFT.Cup.tateCup_compatiblePair _ _ _ _ _ _ _ _ _ _ _ _
       (cupCoeff_infTransCoeffIso_tensorCoeff_id A B hWU) i m]
   rw [← tateCup_bottomBridge_B2 A B hWU i m]
   -- Engine equation over `H := G⧸W`, subgroup `P := quotOfQuot W U`.

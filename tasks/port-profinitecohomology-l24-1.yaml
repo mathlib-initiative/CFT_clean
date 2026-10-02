@@ -57,6 +57,45 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-06 (worker, session 1): all 5 modules ported, green, gate run below.
+  - TateRestrictionLimitPi: BUMP `respectTransparency.types` marker removed; `erw [hπ, limMap_π]; rfl` -> `rw [hπ, limMap_π]`;
+    `omit [TopologicalSpace k] [DiscreteTopology k] in` (unusedSectionVars). Tagged `tateProfiniteResNonpos`
+    @[implicit_reducible] in TateRestrictionLimitAssembly (composite of eqToHom / limMap / iso.hom); the theorem's remaining
+    seam needs only {Eq.mpr, eqToHom} (convention).
+  - CupProfinite (reshaped; added to tasks/sources/reshaped_modules.json): `(continuousCohomology k G p).obj (discreteModel A)`
+    -> `continuousCohomology p (discreteModel A)`, `continuousInf A p U.unop` -> `continuousInf (discreteModel A) p (U.unop : Subgroup G)`.
+  - ContinuousInfResMidColimit (reshaped): same table rows + `fixedRepTop A U` -> `(relInvariantsFunctor k U).obj (discreteModel A)`,
+    `fixedRep` -> `Rep.quotientToInvariants`; marker removed; `erw` -> `rw` after a `change` to the `ι ⋙ finiteLayerSystem`
+    spelling of the implicit_reducible `layerInfResMid`; deprecated `HasColimit.isoOfNatIso_ι_hom_assoc` renamed.
+    `layerInfResColimSquareLeft` is a not-captured (DEFAULT-FAIL) seamcheck row, not charged by the gate.
+  - LayerTransportNaturality (reshaped; added to reshaped_modules.json): the transport codomain and the hSide layer object are no
+    longer defeq (relInvariantsDiscreteModelIso), so new `hSideCoeffIso` (coefficient iso through ContinuousCohomology.functor)
+    + API lemma `hSideCoeffIso_hom_comp_contLayerIso_hom`; the naturality square and the NatTrans components are composed with
+    it; proof rewritten via `cancel_mono (contLayerIso …).hom` (shorter than port-source's). seamcheck: 2 hb-timeouts, no fail.
+  - HomologyDeflationTransitionBridgeCorLayerFull: file-level `attribute [local instance] Fintype.ofFinite` removed (not
+    load-bearing); `fixedRep` -> `Rep.quotientToInvariants`, `Foundations.infTransEquiv` ->
+    `QuotientGroup.quotientQuotientEquivQuotient`, `groupHomology_map_hom_congr hf _ ψ hφ n` -> `groupHomology.map_congr (ψ := ψ) hf hφ n`
+    (TechDebt §C8). Both BUMP markers removed. `simp only [← groupHomology.map_comp]` now fuses BOTH sides (it fused only the
+    RHS at port-source) -> `conv_rhs => rw [← groupHomology.map_comp]`. Extracted `normEndo_corLayerEquiv_reindex` (private) from
+    `…_hstar` (was ~140 lines). `…_hstar` declared (`respectTransparency false`, annotation, cause construction) citing verdicts
+    corLayerBridgeCoeffIso (difficult, l23-1), corLayerCoeffIso / fixedRepCompatIso / fixedRepCompatLinearEquiv /
+    infTransBridgeCoeff (api-lemma); new verdict corLayerBridgeCoeffLinInv (difficult). Section CorLayerFullSquare dropped the
+    unused `[TotallyDisconnectedSpace G] [Finite (G ⧸ H)] [TotallyDisconnectedSpace H]` (every theorem omitted them).
+    `tateCorHomologyNeg_layerBridge_Ucorner_collapse` keeps port-source's `[hFU : Fintype …] [hFKV : Fintype …]` binders:
+    `set_option linter.unusedFintypeInType false in` with a reason comment (precedent: the DecidableEq rows of TechDebt §12)
+    and `have _hFU := hFU` to keep the names referenced.
+  Lessons:
+  - Next time, check port-source modules that are NOT in reshaped_modules.json for `(continuousCohomology k G n).obj` /
+    `continuousInf A n U` / `fixedRepTop`: CupProfinite and LayerTransportNaturality were reshaped-API consumers missing from the
+    list; add them to reshaped_modules.json by inserting at the sorted position (re-sorting the whole map rewrites 76 lines).
+  - Next time a port-source theorem composes a map into a `finiteLayerSystemCont`-style object: on TopRep the layer coefficient
+    `(relInvariantsFunctor k U).obj (discreteModel A)` is only isomorphic to `discreteModel (A.quotientToInvariants U)` — insert
+    `relInvariantsDiscreteModelIso` through `ContinuousCohomology.functor` and give a `_hom_comp_contLayerIso_hom` API lemma
+    (cancels by `rw [def, contLayerIso, Iso.symm_hom, Iso.trans_hom, Iso.inv_hom_id_assoc]`).
+  - Watch for `simp only [← groupHomology.map_comp]` in port-source proofs that then `refine` a k-fold fusion lemma: on this pin
+    simp fuses every chain, so restrict it with `conv_rhs`/`conv_lhs` (error was "typeclass instance problem is stuck Group ?m").
+  - `rw` cannot match `colimit.ι (F ⋙ G)` lemmas against an `@[implicit_reducible]` alias of `F ⋙ G`; a `change` to the composite
+    spelling first lets `rw` replace `erw` (ContinuousInfResMidColimit).
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 24).

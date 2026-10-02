@@ -91,11 +91,13 @@ notes: |
     `unSnakeTargetLimitTopology_compactSpace`; a pointer is in the notes of the open `port-classformations-l41-3`.
     Removed the in-proof `let : Fintype` in `residualNormImageCoeffTopology_continuous_rho` (not needed: the global
     `instFintypeQuotToSubgroup` applies). No proof in the five modules is now over 40 lines.
-  - `omit` disclosure (TechDebt §21): ResidualNormImageHomologyCompact has about 25 theorems with
-    `omit [TotallyDisconnectedSpace G] in` (and `omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in`). The
-    section variables carry `[TotallyDisconnectedSpace G]` for the `instFintypeQuotToSubgroup`-using declarations, and the
-    linter flags it as unused on the theorems that only go through the carrier/layer API. They only drop unused instance
-    binders, so the statements get stronger, never weaker. The `[Finite (G ⧸ U)]` omits are described above.
+  - `omit` disclosure (TechDebt §21): ResidualNormImageHomologyCompact has 38 `omit [TotallyDisconnectedSpace G] in`
+    lines (some also omit `[Finite (G ⧸ U.toSubgroup)]`). port-source has none. They were added in this port when the
+    file-level `attribute [local instance] Fintype.ofFinite` was dropped. The file-level `variable` carries
+    `[TotallyDisconnectedSpace G]` for the declarations whose `Fintype (G ⧸ U)` is the global
+    `instFintypeQuotToSubgroup`, and the unused-section-variable linter flags it on every theorem that does not reach
+    that instance. Each omit only drops an unused instance binder, so the statement gets stronger, never weaker. The
+    `[Finite (G ⧸ U)]` omits are described above.
   Lessons:
   - Next time a ported `*_continuous_*LayerMap` proof spells out the subspace/quotient descent by hand, try
     `scLayer_continuous_homologyMap γ hγ` (WholeLayerCompact) first: it closed a 47-line flagged proof in one flag-free line

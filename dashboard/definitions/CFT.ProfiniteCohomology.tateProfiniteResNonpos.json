@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteResNonpos",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/TateRestrictionLimitAssembly.lean",
+   "outcome": "the only seam that needed it (`tateProfiniteRes_comp_tateProfiniteπ`, TateRestrictionLimitPi) no longer lists it: its load-bearing set drops to {Eq.mpr, CategoryTheory.eqToHom} (Mathlib convention); its two consumers TateRestriction and TateRestrictionLimitPi build green, no warnings",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_pi.json CFT.ProfiniteCohomology.TateRestrictionLimitPi CFT.ProfiniteCohomology.TateRestrictionLimitAssembly CFT.ProfiniteCohomology.TateRestriction: needs_ours [tateProfiniteResNonpos] (before) -> [] (after); TateRestriction / TateRestrictionLimitAssembly 0 fails"
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `eqToHom ≫ limMap (tateProfiniteResNatTrans A H i hi) ≫ (tateProfiniteReindexLimIso A H i hi).hom ≫ eqToHom` of known morphisms.",
+ "task": "port-profinitecohomology-l24-1",
+ "date": "2026-10-06"
+}

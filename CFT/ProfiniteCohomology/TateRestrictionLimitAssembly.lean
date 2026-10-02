@@ -118,9 +118,13 @@ limit with the genuine `H`-side deflation limit.
 
 This mirrors `tateProfiniteMap` (`TateFunctor.lean`, `limMap` + `eqToHom`) and the
 colimit-regime `tateProfiniteResPos` (`TateRestrictionColimit.lean`, `colimMap` +
-finality iso). -/
+finality iso).
+
+`@[implicit_reducible]`: a transparent wrapper — the composite of two `eqToHom` object casts,
+`limMap` of a known natural transformation and the `.hom` of a known iso. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) / prop:profinite-cup-compat (iii)
 --   (profinite restriction on `tateProfinite`, deflation-limit regime, i ≤ 0)
+@[implicit_reducible]
 noncomputable def tateProfiniteResNonpos (i : ℤ) (hi : i ≤ 0) :
     tateProfinite A i ⟶ tateProfinite (Rep.res H.subtype A) i :=
   eqToHom (tateProfinite_of_nonpos A i hi)

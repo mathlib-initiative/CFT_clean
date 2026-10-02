@@ -136,7 +136,7 @@ private theorem tateZeroPi_tateCup_zero_zero (A B C : Rep k G) (phi : A ⊗ B �
   have key := congr($hdz ((groupCohomology.H0Iso A).inv.hom a ⊗ₜ[k]
       (groupCohomology.H0Iso B).inv.hom b))
   simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-    invariantsCup, ModuleCat.ofHom_apply, TensorProduct.lift.tmul,
+    invariantsCup,
     Iso.inv_hom_id_apply] at key
   exact key
 
@@ -154,7 +154,7 @@ private theorem corInvariants_invariantsBilin (A B C : Rep k G) (phi : A ⊗ B �
           (CFT.ProfiniteCohomology.invariantsResSubgroupMap B H b))
       = invariantsBilin A B C phi (CFT.Foundations.corInvariants A H a) b := by
   classical
-  letI : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
+  let : Fintype (Quotient (QuotientGroup.rightRel H)) := Fintype.ofFinite _
   apply Subtype.ext
   have hcoe : ∀ (X : Rep k G) (x : (Rep.res H.subtype X).ρ.invariants),
       ((CFT.Foundations.corInvariants X H x : X.V))
@@ -171,7 +171,7 @@ private theorem corInvariants_invariantsBilin (A B C : Rep k G) (phi : A ⊗ B �
         (CFT.ProfiniteCohomology.invariantsResSubgroupMap B H b) : C.V))
       = phi.hom ((a : A.V) ⊗ₜ[k] (b : B.V)) := rfl
   rw [hcoe C _, hvalL]
-  show (∑ q : Quotient (QuotientGroup.rightRel H),
+  change (∑ q : Quotient (QuotientGroup.rightRel H),
         C.ρ (q.out)⁻¹ (phi.hom ((a : A.V) ⊗ₜ[k] (b : B.V))))
       = phi.hom ((CFT.Foundations.corInvariants A H a : A.V) ⊗ₜ[k] (b : B.V))
   rw [hcoe A a, TensorProduct.sum_tmul, map_sum]
@@ -197,7 +197,7 @@ theorem tateCup_cor_proj_zero_zero : TateCorProjAt (k := k) (G := G) 0 0 := by
   have hcorA := LinearMap.congr_fun
     (congrArg ModuleCat.Hom.hom (CFT.Foundations.tateZeroπ_comp_tateCor_zero A H)) a
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom] at hres hcorC hcorA
-  show (CFT.Foundations.tateCor C H 0).hom
+  change (CFT.Foundations.tateCor C H 0).hom
         ((tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
             ((Rep.resFunctor H.subtype).map phi) 0 0).hom
           ((CFT.ProfiniteCohomology.tateZeroπ (Rep.res H.subtype A)).hom a ⊗ₜ[k]
@@ -313,9 +313,9 @@ theorem corProj_L_delta_left {SA SC : ShortComplex (Rep k G)} (hSA : SA.ShortExa
     intro _ _ _ _ f g; apply Rep.hom_ext; rfl
   -- Restricted first-slot ladder squares: the `resFunctor`-images of `hφ'`/`hφ''`.
   have hφ'H := congrArg (Rep.resFunctor H.subtype).map hφ'
-  simp only [Functor.map_comp, hmt, Functor.map_id] at hφ'H
+  simp only at hφ'H
   have hφ''H := congrArg (Rep.resFunctor H.subtype).map hφ''
-  simp only [Functor.map_comp, hmt, Functor.map_id] at hφ''H
+  simp only at hφ''H
   -- Degree bookkeeping `((p+q)+1 = (p+1)+q)`.
   have hcastEq : ((p + q) + 1 : ℤ) = (p + 1) + q := by ring
   -- Step 2: first-slot `δ`-compatibility of `tateCup` over `↥H` for the restricted
@@ -377,7 +377,7 @@ theorem tateCup_cor_proj_step_left_mp (p q : ℤ) :
   have hSC := Foundations.shiftDownShortComplex_shortExact C
   -- The whole-group connecting map of the target `shiftDown` SES is an iso
   -- (`Ind_G C` is `G`-Tate-acyclic), so `TateCohomology.δ hSC (p+q)` is a `Mono` to cancel.
-  haveI hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
+  have hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
     isIso_tateδ_of_acyclic_middle hSC
       (fun n => Foundations.isZero_tateCohomology_ind_full C n) (p + q)
   -- First-slot δ-compatibility of the two sides of the projection identity.
@@ -455,8 +455,7 @@ private lemma shiftUpPairingLeft_res_ladder_f (A B C : Rep k G) (φ : A ⊗ B �
   intro a b
   have key := congr(($(shiftUp_ladder_left_f A B C φ)).hom.toLinearMap (a ⊗ₜ[k] b))
   simp only [restrictedShortComplex, ShortComplex.map_f, shiftUpShortComplex,
-    Rep.hom_comp_toLinearMap, LinearMap.comp_apply, Rep.hom_whiskerRight,
-    Rep.hom_tensorHom] at key ⊢
+    Rep.hom_comp_toLinearMap, LinearMap.comp_apply, Rep.hom_whiskerRight] at key ⊢
   exact key
 
 -- blueprint.tex cup:tate (Prop. 2.13)(iii); foundations:dim-shift
@@ -497,7 +496,7 @@ theorem tateCup_cor_proj_step_left_mpr (p q : ℤ) :
   have hacA : ∀ n, CategoryTheory.Limits.IsZero (tateCohomology
       (restrictedShortComplex (shiftUpShortComplex A) H).X₂ n) :=
     fun n => isZero_tateCohomology_ind A H n
-  haveI hisoA : IsIso (TateCohomology.δ hSresA p) := isIso_tateδ_of_acyclic_middle hSresA hacA p
+  have hisoA : IsIso (TateCohomology.δ hSresA p) := isIso_tateδ_of_acyclic_middle hSresA hacA p
   obtain ⟨α', hα'⟩ := (ModuleCat.epi_iff_surjective _).1
     (inferInstance : Epi (TateCohomology.δ hSresA p)) α
   -- Restricted first-slot ladder squares (images of `shiftUp_ladder_left_f/g` under `res`).
@@ -584,6 +583,7 @@ theorem tateCup_cor_proj_step_left (p q : ℤ) :
     TateCorProjAt (k := k) (G := G) (p + 1) q ↔ TateCorProjAt (k := k) (G := G) p q :=
   ⟨tateCup_cor_proj_step_left_mp p q, tateCup_cor_proj_step_left_mpr p q⟩
 
+omit [Finite G] in
 /-- Restriction is **strictly monoidal on morphisms**: `(resFunctor).map` of a
 monoidal tensor of morphisms is the monoidal tensor of the restricted morphisms
 (both carry the same underlying `TensorProduct.map` on carriers, `res` not
@@ -669,9 +669,9 @@ private lemma tateCup_cor_proj_step_right_mp (p q : ℤ)
       (indPairingRight A B C φ) (shiftDownPairingRight A B C φ) φ hφ'G hφ''G p q
     -- H-side ladder squares: apply `resFunctor` to the G squares.
     have hφ'H := congrArg (Rep.resFunctor H.subtype).map hφ'G
-    simp only [Functor.map_comp, resFunctor_map_tensorHom, Functor.map_id] at hφ'H
+    simp only at hφ'H
     have hφ''H := congrArg (Rep.resFunctor H.subtype).map hφ''G
-    simp only [Functor.map_comp, resFunctor_map_tensorHom, Functor.map_id] at hφ''H
+    simp only at hφ''H
     -- H-side `delta_right` over `↥H` for the restricted sequences.
     have hFdH := (tateCup_isTateCup (k := k) (G := ↥H)).delta_right
       (Rep.res H.subtype A) hSBH hSCH
@@ -679,7 +679,7 @@ private lemma tateCup_cor_proj_step_right_mp (p q : ℤ)
       ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map φ) hφ'H hφ''H p q
     -- The second-slot connecting map is an iso (`ind C` Tate-acyclic).
-    haveI hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
+    have hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
       isIso_tateδ_of_acyclic_middle hSC
         (fun n => Foundations.isZero_tateCohomology_ind_full C n) (p + q)
     -- Abbreviations for the data.
@@ -712,8 +712,7 @@ private lemma tateCup_cor_proj_step_right_mp (p q : ℤ)
               (α ⊗ₜ[k] resδβ) := by
       have h := ConcreteCategory.congr_hom hFdH (α ⊗ₜ[k] resβ)
       simp only [ModuleCat.hom_smul, ModuleCat.comp_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply,
-        Pi.smul_apply, smul_eq_mul] at h
+        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at h
       rw [← hresδβ]
       exact h
     -- key G: evaluate `hFd` at `cα ⊗ β`.
@@ -725,8 +724,7 @@ private lemma tateCup_cor_proj_step_right_mp (p q : ℤ)
               (shiftDownPairingRight A B C φ) p (q + 1)).hom (cα ⊗ₜ[k] δβ) := by
       have h := ConcreteCategory.congr_hom hFd (cα ⊗ₜ[k] β)
       simp only [ModuleCat.hom_smul, ModuleCat.comp_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply,
-        Pi.smul_apply, smul_eq_mul] at h
+        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at h
       rw [hδβ]
       exact h
     -- `δ`-commutation of `tateCor`/`TateCohomology.δ` at `M0`, in the clean `shiftDown C`/`C`
@@ -805,9 +803,9 @@ theorem tateCup_cor_proj_step_right (p q : ℤ) :
       (indPairingRight A B C φ) φ (shiftUpPairingRight A B C φ) hφ'G hφ''G p q
     -- H-side ladder squares: apply `resFunctor` to the G squares.
     have hφ'H := congrArg (Rep.resFunctor H.subtype).map hφ'G
-    simp only [Functor.map_comp, resFunctor_map_tensorHom, Functor.map_id] at hφ'H
+    simp only at hφ'H
     have hφ''H := congrArg (Rep.resFunctor H.subtype).map hφ''G
-    simp only [Functor.map_comp, resFunctor_map_tensorHom, Functor.map_id] at hφ''H
+    simp only at hφ''H
     -- H-side `delta_right` over `↥H` for the restricted sequences.
     have hFdH := (tateCup_isTateCup (k := k) (G := ↥H)).delta_right
       (Rep.res H.subtype A) hSBH hSCH
@@ -815,7 +813,7 @@ theorem tateCup_cor_proj_step_right (p q : ℤ) :
       ((Rep.resFunctor H.subtype).map φ)
       ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ)) hφ'H hφ''H p q
     -- Write `β = TateCohomology.δ β'` (the middle `ind B` is Tate-acyclic, so `TateCohomology.δ` is iso).
-    haveI hisoB : IsIso (TateCohomology.δ hSB q) :=
+    have hisoB : IsIso (TateCohomology.δ hSB q) :=
       isIso_tateδ_of_acyclic_middle hSB
         (fun n => Foundations.isZero_tateCohomology_ind_full B n) q
     obtain ⟨β', hβ'⟩ :=
@@ -845,8 +843,7 @@ theorem tateCup_cor_proj_step_right (p q : ℤ) :
                 ((TateCohomology.δ hSCH (p + q)).hom T) := by
       have h := ConcreteCategory.congr_hom hFdH (α ⊗ₜ[k] resβ')
       simp only [ModuleCat.hom_smul, ModuleCat.comp_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply,
-        Pi.smul_apply, smul_eq_mul] at h ⊢
+        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at h ⊢
       rw [hresβ]
       exact h.symm
     -- key G: evaluate `hFd` at `cα ⊗ₜ β'`.
@@ -859,8 +856,7 @@ theorem tateCup_cor_proj_step_right (p q : ℤ) :
                       (shiftUpPairingRight A B C φ) p q).hom (cα ⊗ₜ[k] β'))) := by
       have h := ConcreteCategory.congr_hom hFd (cα ⊗ₜ[k] β')
       simp only [ModuleCat.hom_smul, ModuleCat.comp_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply,
-        Pi.smul_apply, smul_eq_mul] at h ⊢
+        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at h ⊢
       rw [hβ'] at h
       exact h.symm
     -- key hq: the hypothesis at module `shiftUp B` rewrites the inner G-cup.
@@ -872,7 +868,7 @@ theorem tateCup_cor_proj_step_right (p q : ℤ) :
       rw [hcα, hT, hresβ']
       exact h.symm
     -- Assemble.
-    show (Foundations.tateCor C H (p + (q + 1))).hom
+    change (Foundations.tateCor C H (p + (q + 1))).hom
         ((tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
             ((Rep.resFunctor H.subtype).map φ) p (q + 1)).hom
           (α ⊗ₜ[k] (Foundations.tateRes B H (q + 1)).hom β))
@@ -1040,6 +1036,7 @@ theorem tateH0ToTateZero_comp_tateRes_zero (X : Rep k G) (H : Subgroup G)
   -- across the coinduced bridge (`h2`), and reconcile with `resH0` (`hrec`).
   rw [hA, ← Category.assoc, ← h1, Category.assoc, h2, ← Category.assoc, hrec]
 
+omit [Finite G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Restriction is natural for the invariants pairing** (blueprint
 `cup:res-cor-inf`(iii), Tate range, invariants level). The degree-`0` invariants
@@ -1084,11 +1081,11 @@ invariants-level compatibility (the Tate analogue of `corNorm_cup00` /
 theorem agreeRes_zero_zero (H : Subgroup G) [Finite ↥H] :
     AgreeRes (k := k) H 0 0 := by
   intro A B C φ
-  haveI hepiA : Epi (CFT.Foundations.tateH0ToTateZero A) :=
+  have hepiA : Epi (CFT.Foundations.tateH0ToTateZero A) :=
     (CFT.Foundations.tateTyingExactRight A).2
-  haveI hepiB : Epi (CFT.Foundations.tateH0ToTateZero B) :=
+  have hepiB : Epi (CFT.Foundations.tateH0ToTateZero B) :=
     (CFT.Foundations.tateTyingExactRight B).2
-  haveI hepi : Epi (MonoidalCategory.tensorHom (CFT.Foundations.tateH0ToTateZero A)
+  have hepi : Epi (MonoidalCategory.tensorHom (CFT.Foundations.tateH0ToTateZero A)
       (CFT.Foundations.tateH0ToTateZero B)) := by
     rw [ModuleCat.epi_iff_surjective]
     have hsurj := TensorProduct.map_surjective
@@ -1116,7 +1113,7 @@ theorem agreeRes_zero_zero (H : Subgroup G) [Finite ↥H] :
   rw [Category.assoc]
   -- Fix the target degree at `0` (the equation's type still carried the stale
   -- `0 + 0`); defeq restatement of the whole goal.
-  show invariantsCup A B C φ ≫ tateH0ToTateZero C ≫ tateRes C H 0 =
+  change invariantsCup A B C φ ≫ tateH0ToTateZero C ≫ tateRes C H 0 =
     MonoidalCategory.tensorHom (resH0 A H) (resH0 B H) ≫
       invariantsCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
           ((Rep.resFunctor H.subtype).map φ) ≫
@@ -1302,10 +1299,10 @@ theorem agreeRes_step_left (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
     intro hagree A B C φ
     have hSA := Foundations.shiftDownShortComplex_shortExact A
     have hSC := Foundations.shiftDownShortComplex_shortExact C
-    haveI hisoC : IsIso (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hSC) (p + q)) :=
+    have hisoC : IsIso (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hSC) (p + q)) :=
       isIso_tateδ_of_acyclic_middle ((Rep.shortExact_res H.subtype).2 hSC)
         (fun n => Foundations.isZero_tateCohomology_ind C H n) (p + q)
-    haveI hmonoC : Mono (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hSC) (p + q)) :=
+    have hmonoC : Mono (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hSC) (p + q)) :=
       inferInstance
     have hL := agreeRes_L_delta_left hSA hSC H B
       (indPairingLeft A B C φ) (shiftDownPairingLeft A B C φ) φ
@@ -1337,10 +1334,10 @@ theorem agreeRes_step_left (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
     intro hagree A B C φ
     have hSA := Foundations.shiftUpShortComplex_shortExact A
     have hSC := Foundations.shiftUpShortComplex_shortExact C
-    haveI hisoA : IsIso (TateCohomology.δ hSA p) :=
+    have hisoA : IsIso (TateCohomology.δ hSA p) :=
       isIso_tateδ_of_acyclic_middle hSA
         (fun n => Foundations.isZero_tateCohomology_ind_full A n) p
-    haveI : IsIso (tensorHom (TateCohomology.δ hSA p) (𝟙 (tateCohomology B q))) := by
+    have : IsIso (tensorHom (TateCohomology.δ hSA p) (𝟙 (tateCohomology B q))) := by
       rw [show tensorHom (TateCohomology.δ hSA p) (𝟙 (tateCohomology B q))
           = (tensorIso (asIso (TateCohomology.δ hSA p))
               (Iso.refl (tateCohomology B q))).hom from by
@@ -1380,7 +1377,7 @@ private lemma tateRes_delta_slide {S : ShortComplex (Rep k G)} (hS : S.ShortExac
           ((Rep.shortExact_res H.subtype).2 hS) n ≫
           tateDegCast (Rep.res H.subtype S.X₁) h := by
   subst h
-  simp only [tateDegCast_refl, Category.comp_id, Category.id_comp]
+  simp only [tateDegCast_refl, Category.id_comp]
   exact (CFT.Foundations.tateRes_comp_tateδ hS H n).symm
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -1422,7 +1419,7 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
       hSBH hSCH ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map φ) hfH hgH p q
-    haveI hisoC : IsIso (TateCohomology.δ hSCH (p + q)) :=
+    have hisoC : IsIso (TateCohomology.δ hSCH (p + q)) :=
       isIso_tateδ_of_acyclic_middle hSCH
         (fun n => CFT.Foundations.isZero_tateCohomology_ind C H n) (p + q)
     set s : k := (-1 : k) ^ p.natAbs with hs
@@ -1502,13 +1499,13 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
       ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ)) hfH hgH p q
     -- The whole-group middle term `Ind_G(B)` is Tate-acyclic, so the second-slot
     -- connecting map is an isomorphism, hence `pref` is an epimorphism.
-    haveI hisoB : IsIso (TateCohomology.δ hSB q) :=
+    have hisoB : IsIso (TateCohomology.δ hSB q) :=
       isIso_tateδ_of_acyclic_middle hSB
         (fun n => CFT.Foundations.isZero_tateCohomology_ind_full B n) q
     set s : k := (-1 : k) ^ p.natAbs with hs
     set pref := MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
       (TateCohomology.δ hSB q) with hpref
-    haveI hisoPref : IsIso pref := by
+    have hisoPref : IsIso pref := by
       rw [hpref, MonoidalCategory.id_tensorHom]; infer_instance
     have hL2 : pref ≫ (tateCup A ((shiftUpShortComplex B).X₁) ((shiftUpShortComplex C).X₁) φ
             p (q + 1) ≫ tateRes ((shiftUpShortComplex C).X₁) H (p + (q + 1)))
@@ -1710,6 +1707,7 @@ private instance epi_tateH0ToTateZero_tensor (A B : Rep k G) (H : Subgroup G) [F
   simpa only [ModuleCat.hom_tensorHom] using hsurj
 
 -- blueprint.tex foundations:conj (Prop. 1.18): underlying-vector formula for `h0Conj`
+omit [Finite G] in
 /-- **Underlying-vector formula for the degree-`0` conjugation `h0Conj`.**  For
 `z : H⁰(H, Res X)`, the invariants representative (through `groupCohomology.H0Iso`)
 of `h0Conj X H σ z` is `X.ρ σ` applied to the representative of `z`.  The
@@ -1735,7 +1733,7 @@ private lemma h0Conj_H0Iso_hom_coe (X : Rep k G) (H : Subgroup G) [Finite ↥H]
   simp only [groupCohomology.shortComplexH0_f] at hmap
   -- Bridge `.f` (= `ofHom subtype`) and `.1` by defeq, then reduce.
   refine hmap.trans ?_
-  show (Rep.Hom.hom (conjNormalCoeff X H σ).hom).toLinearMap
+  change (Rep.Hom.hom (conjNormalCoeff X H σ).hom).toLinearMap
         (((groupCohomology.H0Iso ((Rep.resFunctor (MulAut.conjNormal σ).symm.toMonoidHom).obj
             (Rep.res H.subtype X))).hom
           (CFT.Foundations.relabelH0 (MulAut.conjNormal σ).symm (Rep.res H.subtype X) z)).1)
@@ -1765,7 +1763,7 @@ private lemma invariantsCup_comp_h0Conj (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   apply ModuleCat.hom_ext
   refine TensorProduct.ext' fun x y => ?_
   -- Move to the coercion form and unfold both invariants cups on `x ⊗ y`.
-  show (invariantsCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
+  change (invariantsCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
           ((Rep.resFunctor H.subtype).map φ) ≫ h0Conj C H σ) (x ⊗ₜ[k] y)
       = (MonoidalCategory.tensorHom (h0Conj A H σ) (h0Conj B H σ) ≫
           invariantsCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
@@ -1820,7 +1818,7 @@ theorem conjAgreesAt_zero_zero (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : G
     (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
     ((Rep.resFunctor H.subtype).map φ)
   have hstar := invariantsCup_comp_h0Conj A B C φ H σ
-  haveI := epi_tateH0ToTateZero_tensor A B H
+  have := epi_tateH0ToTateZero_tensor A B H
   apply (cancel_epi (MonoidalCategory.tensorHom
     (tateH0ToTateZero (Rep.res H.subtype A)) (tateH0ToTateZero (Rep.res H.subtype B)))).1
   -- Left side: cup → invariants pairing (`hdz`); `tateConj` transports through `t0` (`hNC`).
@@ -1879,9 +1877,9 @@ theorem conjAgreesAt_L_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
       MonoidalCategory.tensorHom_id] using shiftDown_ladder_left_g A B C φ
   -- Push the G-side squares through `resFunctor` to the `H`-side (mirrors `agreeRes`).
   have hφ'H := congrArg (Rep.resFunctor H.subtype).map hφ'G
-  simp only [Functor.map_comp, resFunctor_map_tensorHom, Functor.map_id] at hφ'H
+  simp only at hφ'H
   have hφ''H := congrArg (Rep.resFunctor H.subtype).map hφ''G
-  simp only [Functor.map_comp, resFunctor_map_tensorHom, Functor.map_id] at hφ''H
+  simp only at hφ''H
   -- `tateCup`'s first-slot `δ`-compatibility over `↥H` for the restricted sequences.
   have hd := (tateCup_isTateCup (k := k) (G := ↥H)).delta_left hSA hSC (Rep.res H.subtype B)
     ((Rep.resFunctor H.subtype).map (indPairingLeft A B C φ))
@@ -1900,7 +1898,7 @@ theorem conjAgreesAt_L_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
       = tateCohomology (Rep.res H.subtype (Foundations.shiftDown C)) ((p + 1) + q) := by
     rw [show ((p + q) + 1 : ℤ) = (p + 1) + q by ring]
   -- Restate the `hom_ext`/`ext'` goal in nested `.hom` form (definitional).
-  show (tateConj (Foundations.shiftDown C) H σ (p + 1 + q)).hom.hom
+  change (tateConj (Foundations.shiftDown C) H σ (p + 1 + q)).hom.hom
         ((tateCup (Rep.res H.subtype (Foundations.shiftDown A)) (Rep.res H.subtype B)
             (Rep.res H.subtype (Foundations.shiftDown C))
             ((Rep.resFunctor H.subtype).map (shiftDownPairingLeft A B C φ)) (p + 1) q).hom
@@ -1988,9 +1986,9 @@ theorem conjAgreesAt_R_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
       MonoidalCategory.tensorHom_id] using shiftDown_ladder_left_g A B C φ
   -- Transport the ladder squares to the `H`-restricted sequences via `resFunctor`.
   have hφ'H := congrArg (Rep.resFunctor H.subtype).map hφ'G
-  simp only [Functor.map_comp, resFunctor_map_tensorHom, Functor.map_id] at hφ'H
+  simp only at hφ'H
   have hφ''H := congrArg (Rep.resFunctor H.subtype).map hφ''G
-  simp only [Functor.map_comp, resFunctor_map_tensorHom, Functor.map_id] at hφ''H
+  simp only at hφ''H
   -- First-slot `δ`-compatibility of `tateCup` over `↥H` for the restricted sequences.
   have hd := (tateCup_isTateCup (k := k) (G := ↥H)).delta_left hSA hSC
     (Rep.res H.subtype B)
@@ -2044,10 +2042,10 @@ private lemma stepUp_hom_tateδ_id (M : Rep k G) (H : Subgroup G) [Finite ↥H] 
         ≫ TateCohomology.δ (Foundations.shiftUpShortComplex_res_shortExact M H) m
       = 𝟙 (tateCohomology (Rep.res H.subtype M) (m + 1)) := by
   have hSE := Foundations.shiftUpShortComplex_res_shortExact M H
-  haveI hiso : IsIso (TateCohomology.δ hSE (m + 1 - 1)) :=
+  have hiso : IsIso (TateCohomology.δ hSE (m + 1 - 1)) :=
     isIso_tateδ_of_acyclic_middle hSE
       (fun n => Foundations.isZero_tateCohomology_ind M H n) (m + 1 - 1)
-  haveI hisoD : IsIso (TateCohomology.δ hSE m) :=
+  have hisoD : IsIso (TateCohomology.δ hSE m) :=
     isIso_tateδ_of_acyclic_middle hSE
       (fun n => Foundations.isZero_tateCohomology_ind M H n) m
   let d : tateCohomology (Rep.res H.subtype (Foundations.shiftUp M)) (m + 1 - 1)
@@ -2076,7 +2074,7 @@ private lemma stepUp_hom_tateδ_id (M : Rep k G) (H : Subgroup G) [Finite ↥H] 
                 = tateCohomology (Rep.res H.subtype M) (m + 1)
               from by rw [show m + 1 - 1 + 1 = m + 1 from by ring]) :=
     tateδ_eqToHom hSE (show (m + 1 - 1 : ℤ) = m from by ring)
-  show (tateShiftUpStepIso M H (m + 1)).hom
+  change (tateShiftUpStepIso M H (m + 1)).hom
         ≫ eqToHom (show tateCohomology (Rep.res H.subtype (Foundations.shiftUp M)) (m + 1 - 1)
               = tateCohomology (Rep.res H.subtype (Foundations.shiftUp M)) m
             from by rw [show (m + 1 - 1 : ℤ) = m from by ring])
@@ -2102,10 +2100,10 @@ private lemma tateδ_stepUp_hom_id (M : Rep k G) (H : Subgroup G) [Finite ↥H]
       = 𝟙 (tateCohomology (Rep.res H.subtype (Foundations.shiftUp M)) m) := by
   subst hn
   have hSE := Foundations.shiftUpShortComplex_res_shortExact M H
-  haveI hiso : IsIso (TateCohomology.δ hSE (m + 1 - 1)) :=
+  have hiso : IsIso (TateCohomology.δ hSE (m + 1 - 1)) :=
     isIso_tateδ_of_acyclic_middle hSE
       (fun k => Foundations.isZero_tateCohomology_ind M H k) (m + 1 - 1)
-  haveI hisoD : IsIso (TateCohomology.δ hSE m) :=
+  have hisoD : IsIso (TateCohomology.δ hSE m) :=
     isIso_tateδ_of_acyclic_middle hSE
       (fun k => Foundations.isZero_tateCohomology_ind M H k) m
   let d : tateCohomology (Rep.res H.subtype (Foundations.shiftUp M)) (m + 1 - 1)
@@ -2128,7 +2126,7 @@ private lemma tateδ_stepUp_hom_id (M : Rep k G) (H : Subgroup G) [Finite ↥H]
             from by rw [show (m + 1 - 1 : ℤ) = m from by ring])
           ≫ d.hom :=
     (tateδ_eqToHom hSE (show (m : ℤ) = m + 1 - 1 from by ring)).symm
-  show D.hom ≫ eqToHom e ≫ (tateShiftUpStepIso M H (m + 1)).hom ≫ eqToHom e2
+  change D.hom ≫ eqToHom e ≫ (tateShiftUpStepIso M H (m + 1)).hom ≫ eqToHom e2
       = 𝟙 (tateCohomology (Rep.res H.subtype (Foundations.shiftUp M)) m)
   rw [hstep]
   simp only [eqToHom_refl, Category.id_comp, Category.assoc]
@@ -2184,9 +2182,9 @@ theorem conjAgreesAt_L_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
   -- `ShortComplex.map … .X₁` whnf blowup that the raw `TateCohomology.δ` codomain would force.
   have hSA := Foundations.shiftUpShortComplex_res_shortExact A H
   have hSC := Foundations.shiftUpShortComplex_res_shortExact C H
-  haveI hisoA : IsIso (TateCohomology.δ hSA p) :=
+  have hisoA : IsIso (TateCohomology.δ hSA p) :=
     isIso_tateδ_of_acyclic_middle hSA (fun n => Foundations.isZero_tateCohomology_ind A H n) p
-  haveI hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
+  have hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
     isIso_tateδ_of_acyclic_middle hSC (fun n => Foundations.isZero_tateCohomology_ind C H n) (p + q)
   let DA : tateCohomology (Rep.res H.subtype (shiftUp A)) p
         ≅ tateCohomology (Rep.res H.subtype A) (p + 1) :=
@@ -2511,7 +2509,7 @@ theorem conjAgreesAt_step_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : G
   constructor
   · -- Forward: agreement at `(p+1, q)` ⇒ agreement at `(p, q)`, via `shiftDown`.
     intro hyp A B C φ
-    haveI hisoC : IsIso (tateShiftDownStepIso C H (p + q)).hom := inferInstance
+    have hisoC : IsIso (tateShiftDownStepIso C H (p + q)).hom := inferInstance
     have hL := conjAgreesAt_L_delta_left H σ A B C φ p q
     have hR := conjAgreesAt_R_delta_left H σ A B C φ p q
     have hag := hyp (shiftDown A) B (shiftDown C) (shiftDownPairingLeft A B C φ)
@@ -2525,7 +2523,7 @@ theorem conjAgreesAt_step_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : G
   · -- Backward: agreement at `(p, q)` ⇒ agreement at `(p+1, q)`, via `shiftUp`.
     -- Exact `shiftUp` dual of the forward branch, using the `_up` helpers.
     intro hyp A B C φ
-    haveI hisoC : IsIso (tateShiftUpStepIso C H (p + 1 + q)).hom := inferInstance
+    have hisoC : IsIso (tateShiftUpStepIso C H (p + 1 + q)).hom := inferInstance
     have hL := conjAgreesAt_L_delta_left_up H σ A B C φ p q
     have hR := conjAgreesAt_R_delta_left_up H σ A B C φ p q
     have hag := hyp (shiftUp A) B (shiftUp C) (shiftUpPairingLeft A B C φ)
@@ -2572,7 +2570,7 @@ private lemma tateConj_tateδ_shiftUp (M : Rep k G) (H : Subgroup G) [Finite ↥
   have hSE := Foundations.shiftUpShortComplex_res_shortExact M H
   -- Its middle term `Res (Ind_G M)` is Tate-acyclic, so `TateCohomology.δ hSE` is iso in
   -- every degree (this is exactly the `IsIso` witness `tateShiftUpStepIso` pins).
-  haveI hiso' : IsIso (TateCohomology.δ hSE (q + 1 - 1)) :=
+  have hiso' : IsIso (TateCohomology.δ hSE (q + 1 - 1)) :=
     isIso_tateδ_of_acyclic_middle hSE
       (fun n => Foundations.isZero_tateCohomology_ind M H n) (q + 1 - 1)
   -- Package the connecting map at degree `q+1-1` as an explicit iso whose
@@ -2640,7 +2638,7 @@ private lemma conjAgreesAt_step_right_backward_aux
     (eC : cC' ≫ eqC = eqC ≫ cC)
     (htB : tB = MonoidalCategory.tensorHom (𝟙 RA) δB) (hiso : IsIso tB) :
     cO ≫ cC = MonoidalCategory.tensorHom cA cB1 ≫ cO := by
-  haveI := hiso
+  have := hiso
   -- Swap `tB` past the `A`-slot conjugation using `tensorHom` bifunctoriality and `bB`.
   have hswap : MonoidalCategory.tensorHom cA cSB ≫ tB
       = tB ≫ MonoidalCategory.tensorHom cA cB1 := by
@@ -2704,9 +2702,9 @@ theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : 
             (shiftDown_ladder_right_g A B C φ)
           exact h)
       p q
-    haveI hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
+    have hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
       isIso_tateδ_of_acyclic_middle hSC (fun n => isZero_tateCohomology_ind C H n) (p + q)
-    haveI hisoB : IsIso (TateCohomology.δ hSB q) :=
+    have hisoB : IsIso (TateCohomology.δ hSB q) :=
       isIso_tateδ_of_acyclic_middle hSB (fun n => isZero_tateCohomology_ind B H n) q
     have hcs := h A (Foundations.shiftDown B) (Foundations.shiftDown C)
       (shiftDownPairingRight A B C φ)
@@ -2759,8 +2757,8 @@ theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : 
         (show ((p + q) + 1 : ℤ) = p + (q + 1) by ring) hdeg
       exact h2
     -- Cancel the (iso) connecting map `dC ≫ eqToHom`.
-    haveI : IsIso dC := hisoC
-    haveI : IsIso (dC ≫ eqToHom hdeg) := inferInstance
+    have : IsIso dC := hisoC
+    have : IsIso (dC ≫ eqToHom hdeg) := inferInstance
     refine (cancel_mono (dC ≫ eqToHom hdeg)).1 ?_
     rw [Category.assoc, Category.assoc, ← reassoc_of% hCδ, hnat, reassoc_of% hd2, hd2,
       Linear.smul_comp, Linear.comp_smul]
@@ -2785,9 +2783,9 @@ theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : 
             (shiftUp_ladder_right_g A B C φ).symm
           exact h)
       p q
-    haveI hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
+    have hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
       isIso_tateδ_of_acyclic_middle hSC (fun n => isZero_tateCohomology_ind C H n) (p + q)
-    haveI hisoB : IsIso (TateCohomology.δ hSB q) :=
+    have hisoB : IsIso (TateCohomology.δ hSB q) :=
       isIso_tateδ_of_acyclic_middle hSB (fun n => isZero_tateCohomology_ind B H n) q
     have hcs := h A (Foundations.shiftUp B) (Foundations.shiftUp C)
       (shiftUpPairingRight A B C φ)
@@ -2811,7 +2809,7 @@ theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : 
       tateConj_tateδ_shiftUp C H σ (p + q)
     -- `𝟙 ⊗ TateCohomology.δ hSB q` is an isomorphism (`Ind_G B` being Tate-acyclic), as in the
     -- uniqueness step `isTateCup_agree_right_step`.
-    haveI htBiso : IsIso (MonoidalCategory.tensorHom
+    have htBiso : IsIso (MonoidalCategory.tensorHom
         (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (TateCohomology.δ hSB q)) := by
       rw [MonoidalCategory.id_tensorHom]; infer_instance
     -- Instantiate the abstract combine lemma.  The objects/arrows are inferred from
@@ -2916,12 +2914,8 @@ theorem tateCup_conj_general (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (H : Subgrou
     intro a b
     -- `φ`-equivariance at `σ`: `φ ((A ⊗ B).ρ σ (a ⊗ b)) = C.ρ σ (φ (a ⊗ b))`.
     have key := Rep.hom_comm_apply φ σ (a ⊗ₜ[k] b)
-    simp only [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul] at key
-    simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, cupCoeff, Rep.ofHom_hom,
-      Rep.res_map_hom_toLinearMap, TensorProduct.map_tmul,
-      Foundations.conjCoeffIso, Rep.mkIso, Representation.Equiv.mk,
-      LinearMap.intertwiningMap_of_isIntertwiningMap, LinearEquiv.coe_coe,
-      Foundations.rhoLinearEquiv_apply]
+    simp only [Rep.tensor_ρ] at key
+    simp only [cupCoeff, Foundations.conjCoeffIso, Rep.mkIso, Representation.Equiv.mk]
     exact key
   have hkey := tateCup_compatiblePair (k := k) ((MulAut.conj σ).subgroupMap H).symm
     (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)

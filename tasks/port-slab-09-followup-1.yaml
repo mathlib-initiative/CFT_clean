@@ -59,3 +59,4 @@ notes: |
   - Next time `congr 1` turns out to close a goal outright (it does when the sides are defeq — TechDebt.md Part II §8),
     replace it by an explicit `congrArg (fun f => … f …) (LinearMap.ext fun x => ?_)` so the remaining equation is visible
     and can be closed by `rw` through `_coe` API lemmas.
+  harvested: port-slab-10-finalize

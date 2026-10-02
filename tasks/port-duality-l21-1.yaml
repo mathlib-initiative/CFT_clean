@@ -75,3 +75,4 @@ notes: |
     `rw [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.toLinearMap_id, LinearMap.id_apply]`:
     a bare `rfl` or `simp only [eqToHom_refl, …]` (dsimp-steps) leaves a hidden upstream seam on
     `eqToHom`/`IntertwiningMap.id` (measured with seamcheck on this module).
+  harvested: port-slab-10-finalize

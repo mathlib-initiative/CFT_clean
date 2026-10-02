@@ -82,3 +82,4 @@ notes: |
     reports OK-IMPLICIT because its arguments are elaborated at default; `seam_exact` on `congrArg Subtype.val h` alone shows NEEDS.
   - Next time, test each candidate `@[implicit_reducible]` tag by removing it and re-running seamcheck (≈12 s per module) and,
     for defs, seamprobe: `normKerTowerTypeFunctor`'s tag is invisible to seamcheck but changes the probe's NEEDS set.
+  harvested: port-slab-10-finalize

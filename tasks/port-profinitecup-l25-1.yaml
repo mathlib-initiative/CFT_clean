@@ -92,3 +92,4 @@ notes: |
   - Watch for the `omit [DecidablePred …]` cascade: omitting an instance from a lemma used inside a `def`
     body (`deflFiberSumVal := ⟨…, deflFiberSumRaw_mem …⟩`) silently drops it from the def and from every
     downstream statement; rebuild and expect a second round of `unusedDecidableInType` warnings.
+  harvested: port-slab-10-finalize

@@ -80,3 +80,4 @@ notes: |
   - Next time a proof restates a long `homologyMap (isoSc' …).hom = (homologyIsoSc' …).hom` via `show … from rfl`,
     unfold the CFT def with `simp only [<def>, ShortComplex.homologyMap_comp]` and close with
     `simp [HomologicalComplex.homologyIsoSc']` (Mathlib's def is `homologyMapIso (isoSc' …)`), 56 -> 7 lines here.
+  harvested: port-slab-10-finalize

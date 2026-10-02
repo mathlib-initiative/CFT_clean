@@ -78,3 +78,4 @@ notes: |
   - Watch for `OrderDual.toDual_le_toDual.mpr h` ascribed to `toDual a ≤ U`: it instantiates the index as
     `toDual (ofDual U)`, so later `rw`s miss syntactically; use `OrderDual.toDual_le.mpr h` to keep the index `U`.
 
+  harvested: port-slab-10-finalize

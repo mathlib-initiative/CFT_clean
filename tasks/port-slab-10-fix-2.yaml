@@ -106,3 +106,4 @@ notes: |
   * The probe on a single row is cheap once the module is built (`PROBE_ROOT=$PWD python3 .lake/probe7d.py <Mod> 40000000
     <name>`: 3-4 s per row here), so run it on the original and on the replacement too, not only on the reported row.
 
+  harvested: port-slab-10-finalize

@@ -104,3 +104,4 @@ notes: |
   - Next time `simp only [def]; rfl` needs a heartbeat bump on an `Iso` unfolding lemma, try plain `by rfl` (same cost,
     and it lands in seamcheck's `rfl-api` bucket instead of a seam on the definition's constituents).
   - Next time you move an `omit … in` above a theorem, place it before the docstring (after it: "unexpected token 'omit'").
+  harvested: port-slab-10-finalize

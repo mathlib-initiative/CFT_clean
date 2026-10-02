@@ -78,3 +78,4 @@ notes: |
   - Next time seamcheck names a cluster of CFT packaging defs (ProfiniteGrp.of / ofHom / functor / limit), tag them all together and
     re-run seamcheck: one build + one seamcheck (~25 s total here) settles all four verdicts.
 
+  harvested: port-slab-10-finalize

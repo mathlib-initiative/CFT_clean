@@ -115,3 +115,4 @@ notes: |
     verdict is another task's too: "cite and move on" covers the verdict, not a new consumer that `unfold`s past the API.
   - Watch for a `simp only [someDef, LinearMap.compr₂_apply]` that only fires under `respectTransparency.types false`:
     the def's `_apply` rfl lemma usually makes the marker removable.
+  harvested: port-slab-10-finalize

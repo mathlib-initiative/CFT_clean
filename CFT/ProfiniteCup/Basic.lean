@@ -2496,8 +2496,10 @@ theorem exists_profiniteCupPairingPos (C : Rep k G) (φ : A ⊗ B ⟶ C)
     have hle : (W.unop : Subgroup G) ≤ (V.unop : Subgroup G) := fun _ hx => (leOfHom f.unop) hx
     have hnat := ConcreteCategory.congr_hom
       (profiniteLayerCupPos_naturality A B C φ p q hp hq hle) (x ⊗ₜ[k] y)
-    simp only [μ, TensorProduct.curry_apply, ModuleCat.comp_apply,
-      ModuleCat.hom_tensorHom] at hnat ⊢
+    rw [ModuleCat.comp_apply, ModuleCat.comp_apply,
+      ModuleCat.MonoidalCategory.tensorHom_tmul] at hnat
+    simp only [μ]
+    rw [TensorProduct.curry_apply, TensorProduct.curry_apply]
     -- the transition maps are the inflation maps (proof-irrelevant).
     exact hnat
   -- The double-colimit bilinear descent, retyped through the irreducible `colimit`
@@ -2527,8 +2529,8 @@ theorem exists_profiniteCupPairingPos (C : Rep k G) (φ : A ⊗ B ⟶ C)
         (colimit.isColimit (finiteLayerSystem B q.toNat)) μ hμ (Opposite.op U) x y
     conv_lhs => rw [ModuleCat.hom_comp, LinearMap.comp_apply, hP, ModuleCat.hom_ofHom,
       ModuleCat.hom_tensorHom, TensorProduct.map_tmul, TensorProduct.lift.tmul, key]
-    simp only [μ, TensorProduct.curry_apply]
-    rfl
+    simp only [μ]
+    rw [TensorProduct.curry_apply, ModuleCat.hom_comp, LinearMap.comp_apply]
   refine ⟨MonoidalCategory.tensorHom (eqToHom hA) (eqToHom hB) ≫ P ≫ eqToHom hC.symm, ?_⟩
   intro U
   have := U.isNormal'

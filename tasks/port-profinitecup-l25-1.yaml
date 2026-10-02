@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l25-1
 title: "Port 1 ProfiniteCup module(s), import level 25, slab 11: DeflationFiberSum"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l22-1, port-profinitecup-l24-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,34 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 25).
+
+  2026-10-02 (worker): ported, green, GATE PASS (hidden ours 0, declared ours 0, 0 warnings).
+  - Retired names: `fixedRep` → `Rep.quotientToInvariants` (map); qualified
+    `CFT.Foundations.tateCohomology` → Mathlib `tateCohomology` (map). `rw [IsCompleteResolutionCocycle]`
+    no longer rewrites (equation theorems refused) → `isCompleteResolutionCocycle_iff`.
+  - File-level `attribute [local instance] Fintype.ofFinite` → private named local instance
+    `instFintypeOfFiniteDFS` (TechDebt §21). `set_option maxRecDepth 4000 in` dropped (not needed).
+  - Tagged `@[implicit_reducible]`: `deflZ` (linear-map composite), `deflFiberSumRaw` (one `Finset.sum`).
+    API lemmas added: `deflFiberSumFun_apply_eq_raw`, private `fibShiftEquiv_apply_coe`; repointed to
+    existing `xOfZ_apply`, `isTruncHomCycle_iff`, `alphaNeg_hom_apply`, `normToInvariants_coe`,
+    `Rep.EquivariantValueFun.apply_smul`, `Rep.ofMulActionValueEquiv_apply_coe`. Verdicts in
+    dashboard/definitions/ for deflZ, deflFiberSumRaw, deflFiberSumFun, deflFiberSumVal, fibShiftEquiv, alphaNeg.
+  - `isCompleteResolutionCocycle_deflFiberSumFun_succ`: port-source inlined the converse's 50-line proof
+    because applying it over `fixedRep` diverged; over `Rep.quotientToInvariants` the direct application
+    elaborates — now a 2-line term.
+  - Extracted `quotientToInvariants_ρ_normToInvariants_coe` (private) from `xOfZ_deflZ_eq_deflFiberSum_xOfZ`
+    (127 → 98 lines); the 14-line `insertNth` fibre iff is Mathlib's `Fin.eq_insertNth_iff`.
+  - Omits: dropping `[DecidablePred (· ∈ U)]` from `deflFiberSumRaw_mem` cascades (deflFiberSumVal/Fun no
+    longer need it); handled by `omit … in` on 7 theorems, `classical` in two proofs, and the §12-sanctioned
+    `set_option linter.unusedDecidableInType false in` on the three private theorems whose port-source
+    statements bind it explicitly. `deflFiberSumFun_reduce_sub_boundary`: unused `hf hg` silenced by
+    `have _ := hf` (TechDebt §21; `clear` does not silence it) — listed for Edison.
+  Lessons:
+  - Next time a port-source proof inlines a lemma "because applying it diverges in whnf", retry the direct
+    application first: the divergence was often the hand-built `fixedRep`, gone after the Mathlib retirement.
+  - Next time `with_implicit exact` passes but seamcheck still names a one-expression `def` (here a
+    `Finset.sum` over a subtype), run `seamcheck --assume <def>` before hunting the step: it confirms in
+    one ~35 s run whether tagging clears the row.
+  - Watch for the `omit [DecidablePred …]` cascade: omitting an instance from a lemma used inside a `def`
+    body (`deflFiberSumVal := ⟨…, deflFiberSumRaw_mem …⟩`) silently drops it from the def and from every
+    downstream statement; rebuild and expect a second round of `unusedDecidableInType` warnings.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerCoeffIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API `corLayerCoeffIso_hom` / `corLayerCoeffIso_inv` (@[simp]) in TateCorestrictionLimit.lean; repointed its three consumers: `corNormKer_deflation_square_negOne` (rw [compatibleNormKerMap_coe, corLayerCoeffIso_hom, corLayerCoeff, Rep.hom_ofHom, IntertwiningMap.coe_mk, Submodule.coe_inclusion, coeffNormNormKer_coe, ..] replacing the `change`), `corInvariants_deflation_square_zero` (`hwv` by rw [compatibleInvariantsMap_coe, corLayerCoeffIso_hom, corLayerCoeff, ..] instead of `:= rfl`), `corLayerCoinvShapiro_coeffNorm_recon` (closing rw [corLayerCoeffIso_hom, corLayerCoeff, Rep.hom_ofHom, IntertwiningMap.toLinearMap_mk, resSymmResHom_hom_toLinearMap, LinearMap.id_apply, Submodule.coe_inclusion, coeffNorm_hom_apply_mk ×2] replacing the `change`)",
+   "outcome": "seam removed from all three; the markers on corNormKer_deflation_square_negOne and corInvariants_deflation_square_zero were dropped (both build without the flag; residue Mathlib-only: Subgroup.subtype / subgroupOfEquivOfLe); corLayerCoinvShapiro_coeffNorm_recon keeps its marker with an upstream annotation",
+   "evidence": "before: .lake/seams_tcor.json (before: needs_ours lists it); after: python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 4 --out .lake/seams_tcor3.json CFT.ProfiniteCohomology.TateCorestrictionLimit: after the repoint no row of the module lists it (needs_ours = [] for every theorem except corNormKerMap_coe, whose set is coeffMapNormKer/coindResTrace)"
+  }
+ ],
+ "reason": "an `Iso` structure literal (hom := corLayerCoeff, inv := corLayerCoeffInv, proofs); `corLayerCoeffIso_hom`/`_inv` are the interface and every consumer now reads it through them",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

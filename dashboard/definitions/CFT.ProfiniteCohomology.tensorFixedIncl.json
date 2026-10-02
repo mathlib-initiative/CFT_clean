@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tensorFixedIncl",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API `tensorFixedIncl_hom_toLinearMap` (underlying map = `TensorProduct.map` of inclusions); tensorInflationMap_refl/_comp rewrite with it (+ `Rep.hom_comp_toLinearMap`, `Rep.resMap_hom_toLinearMap`, `TensorProduct.ext'`) instead of `ext; induction; rfl`",
+   "outcome": "both seams cleared; finiteLayerCup_inflation still needs it inside `groupCohomology.map_congr (by ext g; rfl)` under the load-bearing `respectTransparency.types false` (removing the option breaks `LinearMap.compr₂_apply`): declared",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_cup.json CFT.ProfiniteCohomology.CupColimit: tensorInflationMap_refl/_comp needs_ours []; finiteLayerCup_inflation needs_ours [tensorFixedIncl, cupCoeff]"
+  },
+  {
+   "fix": "round-3 review: finiteLayerCup_inflation's `key` closes by `rw [tensorCoeff_comp_fixedIncl, Rep.hom_comp_toLinearMap ×2, Rep.resMap_hom_toLinearMap, CFT.Cup.cupCoeff_hom_toLinearMap, fixedIncl_hom_toLinearMap ×2, tensorFixedIncl_hom_toLinearMap]` (no closing simp-rfl); the opening `simp only [finiteLayerCup, LinearMap.compr₂_apply, …]` replaced by the existing `finiteLayerCup_apply`, which made `respectTransparency.types false` unnecessary",
+   "outcome": "marker and annotation removed; finiteLayerCup_inflation needs_ours [] (Mathlib-only hidden row)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 4 --out .lake/seams_cup2.json CFT.ProfiniteCohomology.CupColimit: finiteLayerCup_inflation declared false, needs_ours []; hidden_needs_ours 1 = tensorCoeff_comp_fixedIncl, uncaptured (unchanged from .lake/seams_cup.json)"
+  }
+ ],
+ "reason": "`Rep.ofHom` of a bundled intertwining map with an equivariance proof, not a pure wrapper; consumers go through `_hom_toLinearMap` / `_hom_apply_tmul`",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

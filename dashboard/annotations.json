@@ -204,6 +204,21 @@
   "date": "2026-09-30",
   "evidence": ".lake/seams1.json"
  },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency=false::corLayerCoinvShapiro_coeffNorm_recon": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.mkIso",
+   "Representation.Equiv.mk",
+   "LinearEquiv.refl",
+   "Representation.IntertwiningMap.comp",
+   "LinearMap.ofClass",
+   "Subgroup.subtype",
+   "Subgroup.subgroupOfEquivOfLe",
+   "MulEquiv.symm",
+   "Equiv.refl"
+  ],
+  "note": "Load-bearing set Mathlib-only after the repoint (seamcheck .lake/seams_tcor3.json, task port-profinitecohomology-l22-1): `hphi` reads `corLayerCoinvCoeffIso` through `corLayerCoinvCoeffIso_hom_hom_apply`/`corLayerCoinvForward_mk` and the closing step reads `corLayerCoeffIso` through `corLayerCoeffIso_hom` + `Submodule.coe_inclusion`, so `needs_ours = []`. The residue is the `Rep.mkIso`/`Representation.Equiv.mk (LinearEquiv.refl _)` body of the tagged relabel `resSymmResSelfIso` and the `Rep.hom_comp_toLinearMap`/`Rep.resMap_hom_toLinearMap` split across the `Rep.res (e.symm.symm)` coercion. Marker verified load-bearing: without it the coefficient-leg `rw [.., Rep.hom_ofHom, ..]` fails (`Did not find an occurrence of the pattern Hom.hom (ofHom ?f)`; `Application type mismatch` on `resMap (corLayerEquiv K N).symm.symm.toMonoidHom (ofHom ..)`). Fix upstream: `Rep.mkIso` simp lemmas stated at `Rep.res` objects."
+ },
  "CFT.ProfiniteCohomology.TateNegOneCounitConj::backward.isDefEq.respectTransparency.types=false::cosetSumModHomZero_eq_homologyIsoOp_hom_conj": {
   "cause": "construction",
   "needs": [

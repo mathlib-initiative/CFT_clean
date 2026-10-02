@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tensorFixedInclLin",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body is `TensorProduct.map` of two `Submodule.inclusion`s)",
+   "outcome": "tensorFixedInclLin_refl/_comp, tCoconeVal_incl no longer need it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_cup.json CFT.ProfiniteCohomology.CupColimit: needs_ours [] on all three"
+  }
+ ],
+ "reason": "transparent wrapper: a single `TensorProduct.map` of two `Submodule.inclusion`s",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

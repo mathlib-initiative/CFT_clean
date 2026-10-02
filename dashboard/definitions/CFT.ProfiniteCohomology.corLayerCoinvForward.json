@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerCoinvForward",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repointed `corLayerCoinvShapiro_coeffNorm_recon`'s `hphi` to close with `(corLayerCoinvCoeffIso_hom_hom_apply hNK _).trans (corLayerCoinvForward_mk hNK y)` instead of `rfl` through the unfolded `Coinvariants.lift`",
+   "outcome": "seam removed: `corLayerCoinvForward` no longer appears in any load-bearing set of the module",
+   "evidence": "before: .lake/seams_tcor.json (before: needs_ours lists it); after: python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 4 --out .lake/seams_tcor3.json CFT.ProfiniteCohomology.TateCorestrictionLimit: after the repoint no row of the module lists it (needs_ours = [] for every theorem except corNormKerMap_coe, whose set is coeffMapNormKer/coindResTrace)"
+  }
+ ],
+ "reason": "`Coinvariants.lift` with a well-definedness proof; `corLayerCoinvForward_mk` (rfl, @[simp]) is the interface and the consumer now uses it",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

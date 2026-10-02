@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tensorCoeffLin",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (body is `TensorProduct.map` of the two invariant-submodule inclusions)",
+   "outcome": "no theorem's needs_ours names it any more",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_cup.json CFT.ProfiniteCohomology.CupColimit: tensorCoeffLin_mem_invariants / tensorCoeffLin_comp_tensorFixedInclLin needs_ours [] (Mathlib TensorProduct internals only)"
+  }
+ ],
+ "reason": "transparent wrapper: a single `TensorProduct.map f g` of known Mathlib maps",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

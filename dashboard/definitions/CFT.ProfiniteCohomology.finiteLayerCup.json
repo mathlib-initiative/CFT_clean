@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.finiteLayerCup",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body is `cupH.compr₂` of a functor map)",
+   "outcome": "finiteLayerCup_inflation no longer lists it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_cup.json CFT.ProfiniteCohomology.CupColimit: finiteLayerCup_inflation needs_ours [tensorFixedIncl, cupCoeff]"
+  }
+ ],
+ "reason": "transparent wrapper: `(cupH ..).compr₂ ((groupCohomology.functor ..).map (tensorCoeff ..)).hom`, a composite of known maps",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

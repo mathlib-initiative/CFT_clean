@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l22-1
 title: "Port 3 ProfiniteCohomology module(s), import level 22, slab 10: CupColimit, TateCorestrictionLimit, TateRestrictionLimitAssembly"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l01-1, port-cup-l20-1, port-cup-l21-1, port-profinitecohomology-l01-5, port-profinitecohomology-l01-6, port-profinitecohomology-l04-2, port-profinitecohomology-l05-1, port-profinitecohomology-l05-2, port-profinitecohomology-l06-1, port-profinitecohomology-l07-3, port-profinitecohomology-l07-4, port-profinitecohomology-l09-1, port-profinitecohomology-l20-1, port-profinitecohomology-l21-1]
 summary: "Port 3 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 10; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,62 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 22).
+  Session 1 (2026-10-02): all three modules ported, green; gate run at the end of the session.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row); `CFT.Foundations.map_hom_congr hf φ ψ h n`
+    -> `groupCohomology.map_congr (φ := φ) (ψ := ψ) hf h n` (binder-order trap, TechDebt §C8; in `tensorInflationMap_refl`
+    `f`/`g` must be given explicitly or elaboration times out at isDefEq); `groupHomology_map_hom_congr` -> `groupHomology.map_congr`.
+    Deprecations: `TensorProduct.induction_on` -> `TensorProduct.inductionOn` (no `zero` case: the alternatives were deleted),
+    `dif_pos/neg` -> `dite_eq_left/right`, `Rep.res_map_hom_toLinearMap` -> `Rep.resMap_hom_toLinearMap`.
+  - Rule 1: TateCorestrictionLimit's `attribute [local instance] Fintype.ofFinite` -> private named
+    `instFintypeOfFiniteTateCorestrictionLimit` (plain deletion broke 3 proofs with `Fintype Q`).
+  - Tagged @[implicit_reducible]: CupColimit `tensorCoeffLin`, `tensorFixedInclLin` (TensorProduct.map of inclusions),
+    `tCoconeVal` (cocone leg on a pure tensor), `finiteLayerCup` (compr₂ composite), `diagModuleSystem` (functor literal of
+    known obj/map); TateCor `tateLayerCor` (iso.hom ≫ tateCor), `TateCorDeflationSquare` (named equation);
+    HomologyCoindIsoCoinf `corLayerCoinvShapiroCompatIso` (iso composite).
+  - API lemmas: `tensorFixedIncl_hom_toLinearMap`, `tensorCoeff_hom_toLinearMap`, `mem_stabSubgroup`, `coe_stabSubgroup`,
+    `corLayerCoeffIso_hom/_inv`, `corLayerCoinvCoeffLinearEquiv_apply` (TateCorCoinvariants).
+  - Declared seams (annotated): TateCor `corLayerCoinvShapiro_coeffNorm_recon`, `deflationHomology_map_id_naturality`,
+    `corNormKerMap_coe`, `corInvariants_deflation_square_zero`, `corNormKer_deflation_square_negOne`; CupColimit
+    `finiteLayerCup_inflation` (its `.types false` marker is load-bearing).
+  - erw: `shapiroHomologyIsoNeg_deflationHomology_square` keeps one (`rw [Category.assoc]` misses the concrete
+    `ModuleCat.moduleCategory` instance path); the second became `rw`.
+  - Revision (review round 1, 2026-10-02): repointed the consumers of the three hollow `api-lemma` definitions.
+    `corNormKer_deflation_square_negOne` and `hwv` in `corInvariants_deflation_square_zero` now read `corLayerCoeffIso` via
+    `compatibleNormKerMap_coe`/`compatibleInvariantsMap_coe` + `corLayerCoeffIso_hom` + `corLayerCoeff`/`Rep.hom_ofHom`/
+    `IntertwiningMap.coe_mk`/`Submodule.coe_inclusion` (+ `coeffNormNormKer_coe`); `hphi` in `corLayerCoinvShapiro_coeffNorm_recon`
+    closes with `corLayerCoinvCoeffIso_hom_hom_apply` + `corLayerCoinvForward_mk`, its tail with `corLayerCoeffIso_hom` +
+    `resSymmResHom_hom_toLinearMap` + `coeffNorm_hom_apply_mk`. `deflationHomology_map_id_naturality` now `rw [deflationHomology_eq]`
+    (tagged `coinflationHomology` underneath). Seamcheck (.lake/seams_tcor3.json): hidden ours 0; corLayerCoeffIso,
+    corLayerCoinvCoeffLinearEquiv, corLayerCoinvForward and deflationHomology no longer in any load-bearing set (verdict files
+    rewritten with before/after evidence). Markers dropped (build green without them; residue Mathlib-only): negOne, zero,
+    deflationHomology_map_id_naturality; their annotations removed. `corLayerCoinvShapiro_coeffNorm_recon` keeps its marker
+    (load-bearing: without it the coefficient-leg `rw [.., Rep.hom_ofHom]` fails) re-annotated `upstream`
+    (Rep.mkIso/Representation.Equiv.mk of the tagged `resSymmResSelfIso`). `invariantsInclToFixed` has no coe lemma; `hwv` ends
+    with `rfl` through that tagged def (adding one in Deflation.lean would rebuild the closure for no seam).
+    Remaining declared `ours`: `corNormKerMap_coe` (coeffMapNormKer/coindResTrace, existing verdicts), CupColimit
+    `finiteLayerCup_inflation`.
+  - Revision (review round 2, 2026-10-02): `corNormKerMap_coe` now opens with `rw [corNormKerMap, LinearMap.comp_apply,
+    coeffMapNormKer_coe, shapiroNegOneNormKer_coe, coindResTrace_hom_apply]` (no instance mismatch with the file's named
+    Fintype instance); the `change`/`unfold coindResTrace`/`homEquiv_symm_apply` ladder and the `coe_proj`/`Function.eval`
+    simp steps are gone, the marker deleted (build green), annotation removed; seamcheck row needs_ours [] (Mathlib-only).
+    CupColimit `finiteLayerCup_inflation`: the `key` closes by one `rw` chain ending in `fixedIncl_hom_toLinearMap` (twice) +
+    `tensorFixedIncl_hom_toLinearMap` (the old simp-closing rfl was the tensorFixedIncl/cupCoeff seam), and the opening
+    `simp only [finiteLayerCup, LinearMap.compr₂_apply, …]` became `simp only [finiteLayerCup_apply, inflationMap]`, after
+    which the `.types false` marker was no longer load-bearing: deleted, annotation removed, row needs_ours []
+    (.lake/seams_cup2.json, .lake/seams_tcor4.json). No declared `ours` seam remains in the three modules.
+  - Long proofs: `corInvariants_deflation_square_zero` 104 -> 54 lines (extracted `corCosetEquiv_out_inv_coe`, used
+    `corInvariants_coe_apply'`); three-questions comments on the five other 44-66-line proofs.
+  Lessons:
+  - Next time, run the TateCor-sized seamcheck (~16 min) with nohup in the background right after the first green build and
+    poll; a foreground 600 s call kills it without writing JSON.
+  - Watch for `TensorProduct.inductionOn` (the non-deprecated name) having no `zero` alternative: delete `| zero =>` arms
+    rather than keeping the deprecated `induction_on`.
+  - Next time, prove `Rep` morphism equalities via `Rep.hom_ext (IntertwiningMap.ext _)` + `Rep.hom_comp_toLinearMap` /
+    `Rep.resMap_hom_toLinearMap` / a `_hom_toLinearMap` rfl lemma + `TensorProduct.ext'`: this cleared every
+    `ext x; induction x; rfl` seam on `tensorFixedIncl`; `rw [Rep.resMap_hom_toLinearMap]` misses `(resFunctor f).map`, `simp only` hits it.
+  - Next time, before writing `api-lemma`, repoint every consumer the seamcheck row names and re-run it: a `change` or
+    `:= rfl` after `compatibleXMap_coe` exposes `φ.hom.hom`, which `<iso>_hom` + `Rep.hom_ofHom` + `IntertwiningMap.coe_mk`
+    rewrites; then try deleting the marker (four of five built without it). This holds for definitions whose api-lemma
+    verdict is another task's too: "cite and move on" covers the verdict, not a new consumer that `unfold`s past the API.
+  - Watch for a `simp only [someDef, LinearMap.compr₂_apply]` that only fires under `respectTransparency.types false`:
+    the def's `_apply` rfl lemma usually makes the marker removable.

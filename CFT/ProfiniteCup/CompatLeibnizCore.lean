@@ -381,7 +381,7 @@ variable {k G : Type u} [CommRing k]
   (W : Subgroup G) [W.Normal] [DecidablePred (· ∈ W)] [Finite W]
   [DecidableEq (G ⧸ W)] [Finite (G ⧸ W)]
 
-omit [DecidablePred (· ∈ W)][TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+omit [DecidablePred (· ∈ W)] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
     [TotallyDisconnectedSpace G] in
 /-- **Level-`W` first-variable chain-Leibniz core** (`profinite-cup-8-5-1-3`,
 sub-piece (A3) — the assembly).

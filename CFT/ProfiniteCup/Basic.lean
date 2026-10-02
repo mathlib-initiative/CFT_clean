@@ -705,10 +705,11 @@ theorem infCochain_tateNegCupCochain (j q : ℕ)
   simp only [harg]
   -- `𝟙.hom` is the identity, so strip it; then the constant `B`-slot factors out.
   have hid : ∀ z : (A ⊗ B : Rep k G).V,
-      ((𝟙 (A ⊗ B : Rep k G) : (A ⊗ B : Rep k G) ⟶ (A ⊗ B : Rep k G)).hom) z = z := fun _ => rfl
+      ((𝟙 (A ⊗ B : Rep k G) : (A ⊗ B : Rep k G) ⟶ (A ⊗ B : Rep k G)).hom) z = z := fun z => by
+    rw [Rep.hom_id, Representation.IntertwiningMap.id_apply]
   simp only [hid]
   rw [← TensorProduct.sum_tmul, ← hX tbar]
-  rfl
+  exact tensorCoeff_hom_apply_tmul A B U (xbar tbar) (y ARG)
 
 open scoped Classical in
 /-- **Fibrewise class-form deflation on `tateNegClass` in degrees `i ≤ -2`**
@@ -1061,6 +1062,8 @@ theorem tateH0ToTateZero_comp_tateCohomologyZeroIso_hom (A : Rep k G) :
         (tateSC0 A).iCycles = kernel.ι (tateSC0 A).g :=
       (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel
           (tateSC0 A)).cyclesIso_inv_comp_iCycles
+    -- `erw`: `rw` cannot find `cyclesIso.inv ≫ iCycles` — the goal is not type-correct at
+    -- `.implicit` (the `cyclesIso.inv` codomain is `(tateSC0 A).cycles` only up to unfolding).
     erw [reassoc_of% hci, ← CFT.Foundations.tateKer0Iso_hom_subtype, Iso.inv_hom_id_assoc]
     -- RHS: the recasting followed by the kernel inclusion is `A^G ↪ A.V`.
     apply ModuleCat.hom_ext; ext x; rfl
@@ -1069,11 +1072,16 @@ theorem tateH0ToTateZero_comp_tateCohomologyZeroIso_hom (A : Rep k G) :
   simp only [Iso.trans_inv, Iso.symm_inv, ShortComplex.homologyMapIso_hom, Category.assoc]
   rw [show cokernel.π (kernel.lift (tateSC0 A).g (tateSC0 A).f (tateSC0 A).zero)
         = (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).π from rfl]
+  -- `erw`: the goal is not type-correct at `.implicit` (the homology objects of `tateSC0 A`
+  -- and of its `ofHasKernelOfHasCokernel` data agree only by unfolding), so `rw` finds no match.
   erw [ShortComplex.LeftHomologyData.π_comp_leftHomologyIso_inv_assoc]
   have hfold : (tateSC0 A).leftHomologyπ ≫ (tateSC0 A).leftHomologyIso.hom
       = (tateSC0 A).homologyπ := rfl
-  erw [reassoc_of% hfold, ShortComplex.homologyπ_naturality_assoc,
-    ShortComplex.π_moduleCatCyclesIso_hom_assoc, reassoc_of% hP]
+  rw [reassoc_of% hfold, ShortComplex.homologyπ_naturality_assoc,
+    ShortComplex.π_moduleCatCyclesIso_hom_assoc]
+  -- `erw`: the quotient-equivalence factor's domain `ker d₀₁ ⧸ range` matches the cycles object
+  -- only by unfolding (the goal is not type-correct at `.implicit`), so `rw` misses `hP`.
+  erw [reassoc_of% hP]
   -- Now both projections compose to `mkQ`.
   apply ModuleCat.hom_ext
   ext x
@@ -1680,11 +1688,11 @@ theorem profiniteLayerCup_deflation_square_id
   -- Normalise both `key` and the goal into whiskering (`◁`/`▷`) form; this
   -- exposes that the goal LHS is exactly `key`'s LHS pre-composed by the
   -- whiskered iso prefix `X ◁ (e1 ≫ oB_m.hom ≫ gB_U.hom)` and post-composed by
-  -- `e1 ≫ gAB_W.hom`. See task notes (RUN 14) for the residual identity.
+  -- `e1 ≫ gAB_W.hom`.
   simp only [Category.assoc, MonoidalCategory.id_tensorHom, MonoidalCategory.tensorHom_id,
     MonoidalCategory.whiskerLeft_comp, MonoidalCategory.comp_whiskerRight] at key ⊢
   -- The whiskered iso prefix of `key`'s LHS, packaged as an honest `Iso` so we can
-  -- cancel it without a `cancel_epi` defeq blowup (see task notes RUN 15).
+  -- cancel it without a `cancel_epi` defeq blowup.
   set preIso :=
     MonoidalCategory.whiskerLeftIso (tateCohomology (Rep.quotientToInvariants A (W : Subgroup G)) i)
       (eqToIso (show tateCohomology
@@ -2257,6 +2265,9 @@ theorem profiniteLayerCupPos_apply (C : Rep k G) (φ : A ⊗ B ⟶ C)
         = Z :=
     fun Z => ModuleCat.hom_inv_apply
       (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (m + n)) Z
+  -- `erw`: the earlier `simp only` leaves `cupH x y : groupCohomology (A' ⊗ B') (m + n)` as an
+  -- argument expected in `(groupCohomology.functor _ _ (m + n)).obj _`; the goal is not
+  -- type-correct at `.implicit`, so `rw [hcol]` finds no occurrence.
   erw [hcol]
   -- Split the coefficient functor along `tensorCoeff ≫ fixedRepMap φ` (staying in
   -- `functor.map` form, which is type-correct), cancel the positive-factor isos, and
@@ -2538,16 +2549,18 @@ theorem tensorCoeff_braiding_fixedRepMap (C : Rep k G) (φ : A ⊗ B ⟶ C)
   apply Subtype.ext
   -- underlying value of the layer coefficient map `fixedRepMap g` on `w` is `g.hom ↑w`
   have hfr : ∀ {M : Rep k G} (g : M ⟶ C) (w : Rep.quotientToInvariants M (U : Subgroup G)),
-      ((fixedRepMap M C g (U : Subgroup G)) w : C.V) = g.hom (w : M.V) := fun _ _ => rfl
+      (((fixedRepMap M C g (U : Subgroup G)).hom w : _) : C.V) = g.hom (w : M.V) :=
+    fun _ _ => rfl
   -- both sides are `φ.hom (a.1 ⊗ₜ b.1)`; on the RHS the braiding `β_ B A` sends
   -- `b.1 ⊗ₜ a.1 ↦ a.1 ⊗ₜ b.1`
-  simp only [Rep.hom_comp, Representation.IntertwiningMap.coe_toLinearMap,
-    Representation.IntertwiningMap.comp_apply,
-    Rep.hom_braiding, Representation.Equiv.coe_toIntertwiningMap,
-    Representation.TensorProduct.comm_apply, hfr]
-  -- both underlying arguments of `φ.hom` are `a.1 ⊗ₜ b.1` (definitionally, via
-  -- `tensorCoeff_hom_apply_tmul` and `comm_apply`)
-  rfl
+  rw [Rep.hom_comp, Rep.hom_comp, Rep.hom_comp, Representation.IntertwiningMap.coe_toLinearMap,
+    Representation.IntertwiningMap.coe_toLinearMap, Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.comp_apply, Representation.IntertwiningMap.comp_apply,
+    hfr, hfr, Rep.hom_braiding, Representation.Equiv.coe_toIntertwiningMap,
+    Representation.TensorProduct.comm_apply]
+  rw [tensorCoeff_hom_apply_tmul A B U a b, tensorCoeff_hom_apply_tmul B A U b a, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply, Rep.hom_braiding,
+    Representation.Equiv.coe_toIntertwiningMap, Representation.TensorProduct.comm_apply]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Finite-layer positive graded commutativity** (blueprint `cup:assoc-comm`,
@@ -2581,7 +2594,7 @@ theorem profiniteLayerCupPos_graded_comm (C : Rep k G) (φ : A ⊗ B ⟶ C)
   refine TensorProduct.ext' fun x y => ?_
   rw [profiniteLayerCupPos_apply A B C φ p q hp hq U]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_smul, LinearMap.smul_apply]
-  erw [ModuleCat.MonoidalCategory.braiding_hom_apply x y]
+  rw [ModuleCat.MonoidalCategory.braiding_hom_apply x y]
   rw [profiniteLayerCupPos_apply B A C ((β_ B A).hom ≫ φ) q p hq hp U y x]
   rw [finiteLayerCup_apply, finiteLayerCup_apply]
   rw [CFT.Cup.cupH_graded_comm (Rep.quotientToInvariants A (U : Subgroup G))

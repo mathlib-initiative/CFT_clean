@@ -84,6 +84,9 @@ projection to the layer `Ĥⁱ(H/(H∩U), (A↓H)^{H∩U})` (at `H ∩ U = restr
 followed by the per-layer Tate corestriction `tateLayerCor A H U hUH i`
 (`cor^{G/U}_{H/U}`). -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (leg `Ĥⁱ(H,A↓H) → Ĥⁱ(G/U, A^U)`)
+-- `@[implicit_reducible]`: a transparent wrapper (the composite of two named maps), so consumers
+-- may see through it at `.implicit` transparency (PORT_STANDARD.md §3 rule 3).
+@[implicit_reducible]
 noncomputable def corestrictionπApp (i : ℤ) (hi : i ≤ 0)
     (W : (subposetLE H).FullSubcategory) :
     tateProfinite (Rep.res H.subtype A) i ⟶
@@ -99,6 +102,10 @@ apex the H-side profinite Tate limit `tateProfinite (A↓H) i`.  Its `U`-leg is
 with respect to deflation (`tateLayerCorNatTrans`) plus the limit-cone
 compatibility of the H-side projections (`tateProfiniteπ_comp_transition`). -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (the corestriction cone over `{U ⊆ H}`)
+-- `@[implicit_reducible]`: a transparent wrapper (`Cone.mk` of the named apex `tateProfinite` and
+-- legs `corestrictionπApp`, plus the naturality proof), like `ShortComplex.mk` of known maps;
+-- `tateProfiniteCorNonpos` needs `(corestrictionCone A H i hi).pt` to be its apex at `.implicit`.
+@[implicit_reducible]
 noncomputable def corestrictionCone (i : ℤ) (hi : i ≤ 0) :
     Cone ((subposetLE H).ι ⋙ tateProfiniteDiagram A i hi) where
   pt := tateProfinite (Rep.res H.subtype A) i
@@ -140,6 +147,13 @@ noncomputable def corestrictionCone (i : ℤ) (hi : i ≤ 0) :
           = tateProfiniteTransition A hWW' i hi := rfl
       simp only [Functor.const_obj_map, hmap]
       exact hcone.symm }
+
+omit [TotallyDisconnectedSpace G] [TotallyDisconnectedSpace H] in
+/-- The legs of `corestrictionCone` are `corestrictionπApp`: the API consumers rewrite with
+instead of unfolding the cone (a structure carrying a naturality proof). -/
+@[simp] theorem corestrictionCone_π_app (i : ℤ) (hi : i ≤ 0)
+    (W : (subposetLE H).FullSubcategory) :
+    (corestrictionCone A H i hi).π.app W = corestrictionπApp A H i hi W := rfl
 
 /-- **The profinite corestriction morphism in the deflation-limit regime**
 (`profinite-cohom:functor-limit` clause (c), `i ≤ 0`; consumed by

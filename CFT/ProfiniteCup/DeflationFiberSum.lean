@@ -737,10 +737,7 @@ private theorem quotientToInvariants_ρ_normToInvariants_coe (q : G ⧸ U) (V : 
       = ∑ h ∈ Finset.univ.filter (fun h : G => (QuotientGroup.mk h : G ⧸ U) = q), A.ρ h V := by
   induction q using QuotientGroup.induction_on with
   | H h₀ =>
-    have hcoe : (((Rep.quotientToInvariants A U).ρ (QuotientGroup.mk h₀)
-          (normToInvariants A U V) : Rep.quotientToInvariants A U) : A)
-        = A.ρ h₀ (normEndo A U V) := rfl
-    rw [hcoe, normEndo_apply, map_sum]
+    rw [fixedRep_rho_coe, normToInvariants_coe, normEndo_apply, map_sum]
     refine Finset.sum_bij' (fun (u : U) _ => (h₀ * (u : G) : G))
       (fun (h : G) (hh : h ∈ _) =>
         (⟨h₀⁻¹ * h, by
@@ -963,7 +960,7 @@ theorem deflTransfer_d_comm (n : ℕ) (c : (Fin (n + 1) → G) →₀ A) :
           = (QuotientGroup.mk ((g 0)⁻¹) : G ⧸ U) := by
         simp
       rw [hmk]
-      change A.ρ (g 0)⁻¹ (normEndo A U a) = normEndo A U (A.ρ (g 0)⁻¹ a)
+      rw [fixedRep_rho_coe, normToInvariants_coe, normToInvariants_coe]
       exact rho_comp_normEndo A U (g 0)⁻¹ a
     · -- the alternating contraction terms
       have hf : ∀ x y : G,
@@ -1060,9 +1057,8 @@ theorem deflTransfer_reduce
     funext i
     change (QuotientGroup.mk (((p.2 : G) • Fin.partialProd p.1) i) : G ⧸ U)
         = Fin.partialProd ybar₀ i
-    rw [show ((p.2 : G) • Fin.partialProd p.1) i = (p.2 : G) * Fin.partialProd p.1 i from rfl,
-      QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff (p.2 : G)).2 (p.2).2, one_mul,
-      hmk_pp, hp2]
+    rw [Pi.smul_apply, smul_eq_mul, QuotientGroup.mk_mul,
+      (QuotientGroup.eq_one_iff (p.2 : G)).2 (p.2).2, one_mul, hmk_pp, hp2]
   · -- `j (i τ) = τ`
     intro τ hτ
     exact Fin.partialProd_left_inv τ

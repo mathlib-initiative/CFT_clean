@@ -47,10 +47,10 @@ universe u
 variable {k Q : Type u} [CommRing k] [Group Q] [Finite Q]
   (B : Rep k Q) (K N : Subgroup Q) [N.Normal]
 
-private noncomputable local instance instFintypeNCoeffNormBridge : Fintype ↥N := Fintype.ofFinite _
-private noncomputable local instance instFintypeQuotNCoeffNormBridge : Fintype (Q ⧸ N) :=
+noncomputable local instance instFintypeNCoeffNormBridge : Fintype ↥N := Fintype.ofFinite _
+noncomputable local instance instFintypeQuotNCoeffNormBridge : Fintype (Q ⧸ N) :=
   Fintype.ofFinite _
-private noncomputable local instance instFintypeCorLayerCoeffNormBridge :
+noncomputable local instance instFintypeCorLayerCoeffNormBridge :
     Fintype ↥(corLayerSubgroup K N) := Fintype.ofFinite _
 
 open CoindFixed
@@ -150,6 +150,10 @@ theorem coindCoinvIso_hom_apply (hNK : N ≤ K) (w : (Wmod B K).V) (g : Q) :
     ((coindCoinvIso B K N hNK).hom.hom.toLinearMap
         (Coinvariants.mk ((Wmod B K).ρ.comp N.subtype) w)).1 (QuotientGroup.mk g)
       = Coinvariants.mk (B.ρ.comp N.subtype) (w.1 g) := by
+  -- Length (≈64 lines, rule 6 > 40): necessary — the four-factor Ind-route composite
+  -- defining `coindCoinvIso` is folded to a nested application and read off on a coset
+  -- sum, where only the coset of `g` survives.  A general lemma would be an element
+  -- formula for `coindCoinvIso` itself, which is exactly this theorem.  Not circular.
   classical
   have : (corLayerSubgroup K N).FiniteIndex := Subgroup.finiteIndex_of_finite
   have : K.FiniteIndex := Subgroup.finiteIndex_of_finite

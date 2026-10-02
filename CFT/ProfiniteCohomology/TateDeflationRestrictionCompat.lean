@@ -354,10 +354,8 @@ private lemma tateCohomology_res_congr_subgroup {Q : Type u} [Group Q] (X : Rep 
       _root_.tateCohomology (Rep.res T.subtype X) i := by
   subst h; congr 1
 
--- maxHeartbeats 400000 (hygiene-heartbeats-8, former 3200000 override retired):
--- the degreewise `ConnectData.map_comp_map` / `cochainsMap_comp` collapse of the
--- seven-factor Tate chain composite needs slightly above the 200000 default; it
--- passes at 400000 (measured: fails at 200000, green at 400000).
+-- Heartbeats: green at the 200000 default in the port (measured by the port build; the
+-- source carried a 400000 override here).
 -- BUMP: A.1 — the `ConnectData.map_f` seam (`tateComplex` abbrev vs `.cochainComplex`) is only
 -- unifiable at `default` transparency (BUMP.md A.1, translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
@@ -412,6 +410,15 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
                   _root_.tateCohomology
                     (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
                       (Rep.quotientToInvariants A (U : Subgroup G))) i := by
+  -- Length (≈110 code lines, rule 6 > 100): necessary — seven Tate-chain factors must be
+  -- turned into `homologyMap`s, one interior object cast folded, and the chain residual
+  -- closed degreewise on both the cochain and chain halves of the Tate complex.  Extraction
+  -- done: the two subgroup-congruence casts (`tateComplex_res_congr_subgroup`,
+  -- `tateCohomology_res_congr_subgroup`) and the cochain-half group identity
+  -- (`corLayer_compat_layerBridge_fold`) are separate lemmas.  The chain-level residual
+  -- (`hchain`) is not extracted: its statement is the full seven-factor composite over the
+  -- pulled-back subgroup and is longer than its proof.  Strategy is not circular; the
+  -- constructions are Mathlib's (`tateComplexIsoOfCompatiblePair`, `ConnectData`).
               intro S _ hS; subst hS; congr 1
             exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU))
         ≫ (tateCohomologyIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G))
@@ -629,6 +636,10 @@ theorem tateLayerRes_transport_lhs
                 (corLayerSubgroup H (V : Subgroup G))) i).hom
           ≫ (_root_.tateCohomologyFunctor i).map fixedInclRes)
         ≫ layerBridgeTateHom A H hVU i ≫ tateLayerResCast A H U i := by
+  -- Length (≈65 code lines, rule 6 > 40): necessary — it assembles the bridge cast, the
+  -- group-naturality step and the coefficient/relabel residual, each already its own
+  -- lemma (`tateRes_transport_lhs_groupNat`, `tateLayerRes_transport_lhs_coeffRelabel`);
+  -- what remains is the restating of `h3` at the ambient instances.  Not circular.
   have : (V : Subgroup G).Normal := V.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
   let hfd : Fintype ↥(corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
@@ -956,6 +967,9 @@ theorem modifiedHomologyZeroIsoTateNegOne_comp_tateLayerResCast
       ≫ (modifiedHomologyZeroIsoTateNegOne
           (Rep.quotientToInvariants (Rep.res H.subtype A)
               (restrictionONS H W : Subgroup H))).hom := by
+  -- Length (≈40 code lines, rule 6 > 40): necessary — an element-level descent through the
+  -- degree -1 presentation on both `Fintype` instances; the pieces (`mHZ_eqToHom_*`,
+  -- `normKer_cast_coe`, `transport_mk_eq`) are already extracted.  Not circular.
   -- Object `eqToHom` between the two (defeq) presentations of the restricted
   -- layer `Ĥ₀`; used to relate the emitted `Submodule.mapQ` back to the raw
   -- cast so the already-landed `..._eqToHom_fintype` finishes.
@@ -999,7 +1013,7 @@ theorem modifiedHomologyZeroIsoTateNegOne_comp_tateLayerResCast
   unfold tateLayerResCast
   apply modifiedHomologyZeroIsoTateNegOne_eqToHom_fintype
 
--- maxHeartbeats 400000 (hygiene-heartbeats-8): the underlying-value norm/group
+-- Green at the 200000 default in the port (the source carried 400000). The norm/group
 -- relabel identity that used to sit at the tail of
 -- `hSide_deflation_transition_transport_inner_negOne` is extracted here as its
 -- own declaration so both it and its caller stay under the 800000 ceiling
@@ -1034,6 +1048,9 @@ theorem negOne_normEndo_coe
             (fixedInclRes.hom x)
           : (Rep.quotientToInvariants (Rep.res H.subtype A)
               ((V : Subgroup G).subgroupOf H)).V) : A.V) := by
+  -- Length (≈40 code lines, rule 6 > 40): necessary — it is itself the extraction of the
+  -- norm identity out of `hSide_deflation_transition_transport_inner_negOne`; the steps are
+  -- coset-sum reindexings with no general lemma beyond Mathlib's `Finset.sum_bij`.
   have : (V : Subgroup G).Normal := V.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
   have : Fintype ↥(corLayerSubgroup H (V : Subgroup G)) := Fintype.ofFinite _
@@ -1120,6 +1137,12 @@ theorem hSide_deflation_transition_transport_inner_negOne
         ≫ tateLayerResCast A H V i
         ≫ tateProfiniteTransition (Rep.res H.subtype A)
             (restrictionONS_mono H hVU) i hi := by
+  -- Length (≈85 code lines, rule 6 > 40): necessary — a telescope of seven
+  -- `modifiedHomologyZeroIsoTateNegOne` conjugations plus a quotient descent.  Already
+  -- extracted: `negOne_normEndo_coe` (the norm identity), `mHZ_eqToHom_*`,
+  -- `modifiedHomologyZeroIsoTateNegOne_comp_tateLayerResCast`.  The post-telescope
+  -- intermediate goal cannot be stated by hand (eight anonymous `Submodule.mapQ` proofs),
+  -- which blocks a further split; the strategy is direct, not circular.
   classical
   subst hm1
   -- Verified opening: unfold the layer bridge and the H-side transition, and
@@ -1272,6 +1295,11 @@ theorem hSide_deflation_transition_transport_inner_neg
         ≫ tateLayerResCast A H V i
         ≫ tateProfiniteTransition (Rep.res H.subtype A)
             (restrictionONS_mono H hVU) i hi := by
+  -- Length (≈90 code lines, rule 6 > 40): necessary — the degree ≤ -2 clause conjugates
+  -- every factor down to `groupHomology` through `tateNegIsoHomology` and reuses the
+  -- homology square; the casts are handled by the extracted
+  -- `tateLayerResCast_eq_homologyLayerResCast` and `tateNegIsoHomology_eqToHom_fintype`.
+  -- No further general lemma: the remaining steps are instance-specific reassociations.
   -- Degree data `i = -(n+1)`, `n ≥ 1`.
   obtain ⟨n, hmn⟩ : ∃ n : ℕ, i = -((n : ℤ) + 1) :=
     ⟨(-i - 1).toNat, by

@@ -131,6 +131,32 @@
   ],
   "note": "Declared by its (inherited, measured: 400000 whnf-times-out at the `map_comp` step) heartbeat marker. The `htp` step unseals the base-change iso through its rfl API lemmas (`quotientToCoinvariantsIndCorLayerShapiroIsoSealed_eq`, `quotientToCoinvariantsIndCorLayerIsoSealed_eq`) and closes with term-mode `Functor.map_comp`; the residual is one delta of the deliberate seal `corLayerIndCoeff` (verdict api-lemma, port-profinitecohomology-l08-2: the seal is the point, its rfl lemmas are already used here) plus the Mathlib `groupHomology.functor`/`quotientToCoinvariantsFunctor` middle object, which no CFT tag can remove (same mechanism as HomologyIndIsoCoinf::indIso_coinflation_corLayer_compat_functorForm_sealed). Task port-profinitecohomology-l21-1."
  },
+ "CFT.ProfiniteCohomology.TateDeflationRestrictionCompat::backward.isDefEq.respectTransparency.types=false::hSide_deflation_transition_transport_inner_negOne": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.compatibleNormKerMap",
+   "CFT.ProfiniteCohomology.coeffMapNormKer",
+   "CFT.ProfiniteCohomology.coeffNormNormKer"
+  ],
+  "note": "Inherited flag (BUMP A.1 translation 5): the degree -1 presentation-iso telescope composes `modifiedHomologyZeroIsoTateNegOne` conjugations across coefficient objects that agree only after unfolding (`doublyLayeredCoeff A H` vs `Rep.quotientToInvariants Bres W`, `restrictionONS` vs `subgroupOf`), so `Category.assoc` / `Iso.hom_inv_id_assoc` / `reassoc_of%` match only at default. All three recorded `ours` definitions already have api-lemma verdicts (port-profinitecohomology-l05-2-1, port-classformations-l10-1-1). seamcheck did not finish minimising this row (captured=false: unminimised superset, not judged by the gate). Task port-profinitecohomology-l21-1."
+ },
+ "CFT.ProfiniteCohomology.TateDeflationRestrictionCompat::backward.isDefEq.respectTransparency.types=false::tateLayerRes_transport_lhs_coeffRelabel": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.compatiblePairSubCoeffIso"
+  ],
+  "note": "Inherited flag (BUMP A.1 translation 5): the degreewise `ConnectData.map_f` / `cochainsMap_comp` collapse of the seven-factor Tate chain composite unifies the `tateComplex` abbrev against its `.cochainComplex` presentation only at default transparency; without the flag `ConnectData.map_comp_map` does not match. seamcheck did not finish minimising this row (captured=false: the recorded set is an unminimised superset and the gate does not judge it); the only `ours` constant recorded is the Foundations compatible-pair coefficient iso. The port extracted the two subgroup-congruence object casts (`tateComplex_res_congr_subgroup`, `tateCohomology_res_congr_subgroup`) and reused `corLayer_compat_layerBridge_fold` for the cochain-part group identity. Task port-profinitecohomology-l21-1."
+ },
+ "CFT.ProfiniteCohomology.TateDeflationRestrictionCompat::maxHeartbeats=400000::hSide_deflation_transition_transport_inner_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.deflationTateZero",
+   "CFT.ProfiniteCohomology.layerBridgeTateHom",
+   "CFT.ProfiniteCohomology.layerBridgeCoeffIncl",
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+  ],
+  "note": "Declared by its (inherited, measured) heartbeat marker only; no transparency flag. seamcheck did not finish minimising this row (captured=false: the recorded set is an unminimised superset and the gate does not judge it). The degree-0 clause goes through `tateZero\u03c0` and the helper lemmas `tateZero\u03c0_eqToHom_fintype` / `tateZero\u03c0_comp_tateLayerResCast` (`tateLayerResCast` is now `@[implicit_reducible]`); deflationTateZero, layerBridgeCoeffIncl and tateLayerRelabelIso have api-lemma verdicts. Task port-profinitecohomology-l21-1."
+ },
  "CFT.ProfiniteCohomology.TateNegOneCounitConj::backward.isDefEq.respectTransparency.types=false::cosetSumModHomZero_eq_homologyIsoOp_hom_conj": {
   "cause": "construction",
   "needs": [

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.truncHomComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `truncHomComplex` (CFT/ProfiniteCohomology/Deflation.lean) — a transparent wrapper: `ChainComplex.of (truncHomTerm A) (truncHomD A) d²=0-proof`",
+   "outcome": "WORKS: `homNormTruncClass_groupHomology` needs_ours empty (only Mathlib constants remain); Deflation and all dependents rebuild green (full lake build).",
+   "evidence": ".lake/seams.json (task port-profinitecup-l23-1); full build log .lake/worker-build.log"
+  }
+ ],
+ "reason": "Transparent `ChainComplex.of` wrapper.",
+ "task": "port-profinitecup-l23-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCup.xOfZ",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `xOfZ_apply : (xOfZ A n z : _ → A) s = (homNorm _ A z).hom (MonoidAlgebra.single s 1)`; the terminal `rfl` in `reduce_xOfZ` and `homNormOneChain_eq_reduce` replaced by `rw [diagonalHomEquiv_apply, xOfZ_apply]`",
+   "outcome": "WORKS: both theorems pass seamcheck at .implicit (needs_ours was [xOfZ, Rep.ofMulActionValueEquiv]; now OK).",
+   "evidence": ".lake/seams.json after the change (task port-profinitecup-l23-1)"
+  },
+  {
+   "fix": "`@[implicit_reducible]` (considered)",
+   "outcome": "not needed; the API lemma is the consumer-facing interface and also covers `Rep.ofMulActionValueEquiv` (verdict api-lemma).",
+   "evidence": "CFT/ProfiniteCup/DeflationTateNegBridge.lean xOfZ_apply"
+  }
+ ],
+ "reason": "Value function of the norm representative; consumers use `xOfZ_apply`.",
+ "task": "port-profinitecup-l23-1",
+ "date": "2026-10-02"
+}

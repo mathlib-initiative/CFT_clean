@@ -278,20 +278,15 @@ theorem mixedLayerProj_layerRangeMap_gc_square {V U : OpenNormalSubgroup G}
     -- class `x` to `quotientProj/quotQuotMap h x` (the same quotient transition,
     -- reinterpreted through the two `subgroupCongr` presentation isos).
     refine MonoidHom.ext fun x => Subtype.ext ?_
-    -- Reduce both sides to the underlying element of `G ⧸ U`.
-    change (mixedLayerProj A Gₚ h ((rangeImageCongrHom Gₚ V) x) : G ⧸ (U : Subgroup G))
-      = (((rangeImageCongrHom Gₚ U) (layerRangeMap Gₚ.toSubgroup h x)) : G ⧸ (U : Subgroup G))
-    rw [mixedLayerProj_coe]
+    rw [MonoidHom.comp_apply, MonoidHom.comp_apply, mixedLayerProj_coe, rangeImageCongrHom,
+      rangeImageCongrHom]
     -- `rangeImageCongrHom` is `subgroupCongr.symm`, an identity on underlying values.
-    change quotientProj h ((rangeImageCongrHom Gₚ V x : layerImage Gₚ.toSubgroup V) :
-        G ⧸ (V : Subgroup G)) = ((layerRangeMap Gₚ.toSubgroup h x :
-          (layerHom Gₚ.toSubgroup U).range) : G ⧸ (U : Subgroup G))
+    simp only [MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass,
+      MulEquiv.subgroupCongr_symm_apply]
     rw [layerRangeMap_coe]
-    have hx : ((rangeImageCongrHom Gₚ V x : layerImage Gₚ.toSubgroup V) :
-        G ⧸ (V : Subgroup G)) = x := rfl
-    rw [hx]
     induction (x : G ⧸ (V : Subgroup G)) using QuotientGroup.induction_on with
-    | H y => exact (quotientProj_mk h y).trans rfl
+    | H y => rw [← QuotientGroup.mk'_apply, quotientProj_mk, QuotientGroup.map_mk',
+        MonoidHom.id_apply, QuotientGroup.mk'_apply]
   · -- Coefficient square: all four morphisms have underlying `Submodule.inclusion`s
     -- of `A^U` into `A^V`, so the composites agree pointwise.
     ext x
@@ -324,10 +319,7 @@ theorem mixedTargetForgetUSide_naturality {U V : (OpenNormalSubgroup G)ᵒᵖ}
   -- RHS
   rw [uSideInflationMap]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [show layerRangeInflMap A Gₚ.toSubgroup h n
-        = groupCohomology.map (layerRangeMap Gₚ.toSubgroup h)
-            (domCoeffIncl A Gₚ.toSubgroup h) n from rfl,
-    ← Category.assoc
+  rw [layerRangeInflMap, ← Category.assoc
       ((forgetTopModuleCat k).map (mixedTargetForgetUSideObjIso A Gₚ n U.unop).hom),
     mixedTargetForgetUSideObjIso_fgcIso, Category.assoc]
 

@@ -80,8 +80,15 @@ notes: |
   - port-source's maxHeartbeats 400000 + `attribute [local irreducible] homogeneousCochains` on the
     domain-side bridge are gone: on the upstream API the bridge elaborates under the default budget
     (whole module 13 s).
+  - Review round 1 (C5, §C18): mixedLayerProj_layerRangeMap_gc_square group-hom bullet rewritten with
+    API lemmas (MulEquiv.subgroupCongr_symm_apply, QuotientGroup.map_mk', MonoidHom.id_apply) instead of
+    `have hx := rfl; rw [hx]` / `.trans rfl` and two goal-restating `change`s; mixedTargetForgetUSide_naturality
+    rewrites with the equation lemma `layerRangeInflMap` instead of `show … from rfl`.
 
   Lessons:
+  - next time a coercion through `MulEquiv.subgroupCongr` needs to vanish, use
+    `MulEquiv.subgroupCongr_symm_apply` (after `MulEquiv.toMonoidHom_eq_coe, MonoidHom.coe_ofClass`;
+    `MonoidHom.coe_coe` is deprecated and warns) rather than a `have … := rfl` rewrite (§C18).
   - next time a reshaped proof must merge `functor.map` factors whose group argument is spelled two
     defeq ways (`G ⧸ V.subgroupOf H` vs `G ⧸ ↑(unop (restrictionIndexFunctor H).obj (op V))`), state the
     merge `have` in the spelling the first factor uses, instantiate the closing naturality lemma as

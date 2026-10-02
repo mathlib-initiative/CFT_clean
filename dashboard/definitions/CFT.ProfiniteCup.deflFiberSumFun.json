@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.deflFiberSumFun",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `deflFiberSumFun_apply_eq_raw : ((deflFiberSumFun A U N x) tbar : A) = deflFiberSumRaw A U N x tbar`; `deflFiberSumFun_insertNth_alternating` rewrites with it termwise instead of `simp_rw [deflFiberSumFun_apply]` + `exact` against the folded `deflFiberSumRaw` statement",
+   "outcome": "WORKS: the row's residual is `Function.Injective` only (convention).",
+   "evidence": ".lake/seams.json (task port-profinitecup-l25-1)"
+  }
+ ],
+ "reason": "Equivariant value function packaged as a Submodule element; consumers use `deflFiberSumFun_apply` / `deflFiberSumFun_apply_eq_raw`.",
+ "task": "port-profinitecup-l25-1",
+ "date": "2026-10-02"
+}

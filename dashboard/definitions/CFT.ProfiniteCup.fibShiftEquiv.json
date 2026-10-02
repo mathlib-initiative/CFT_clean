@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.fibShiftEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "private rfl API lemma `fibShiftEquiv_apply_coe : (fibShiftEquiv U tbar s τ : _) = (s : G) • τ`; `deflFiberSumRaw_mem` rewrites with it (and with `Representation.mem_invariants`, `Rep.EquivariantValueFun.apply_smul`) instead of two `change`s",
+   "outcome": "WORKS: `deflFiberSumRaw_mem` passes seamcheck.",
+   "evidence": ".lake/seams.json (task port-profinitecup-l25-1)"
+  }
+ ],
+ "reason": "A private `Equiv` with proof fields; its one consumer uses the pointwise lemma.",
+ "task": "port-profinitecup-l25-1",
+ "date": "2026-10-02"
+}

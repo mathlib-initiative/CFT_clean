@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.deflZ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `deflZ` (a name for the linear-map composite `(normToInvariants A U).comp (z.comp (alphaNeg U (N+1)).hom.toLinearMap)`)",
+   "outcome": "WORKS: `deflation_tateNegClass_deflFiberSumFun`, `isCompleteResolutionCocycle_xOfZ_deflZ` and `xOfZ_deflZ_eq_deflFiberSum_xOfZ` no longer list `deflZ` (they consume `deflation_tateNegClass` / `deflHomDeg_homNorm`, stated with the unfolded composite).",
+   "evidence": ".lake/seams.json (seamcheck CFT.ProfiniteCup.DeflationFiberSum, hidden_needs_ours 0)"
+  }
+ ],
+ "reason": "Transparent wrapper: a composite of three known linear maps, no structure fields or proofs.",
+ "task": "port-profinitecup-l25-1",
+ "date": "2026-10-02"
+}

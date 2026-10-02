@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.normFiltrationQuotientMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/ProfiniteCohomology/TateProfiniteZeroInvLim.lean (transparent wrapper: `ModuleCat.ofHom (QuotientAddGroup.map (normFiltration A V) (normFiltration A U) (AddMonoidHom.id _) _).toIntLinearMap` — the bundled induced quotient map)",
+   "outcome": "works: its only seam consumer, the declared tateProfiniteNormGen_layerDeflationTateZero_eq in CFT.ProfiniteCohomology.TateConnecting, no longer needs it; with layerDeflationTateZero, tateProfiniteLayerZeroIso and tateProfiniteLayerZeroQuotEquiv also tagged, that marker was deleted",
+   "evidence": "seamcheck before the tags (.lake/seams.json, 22:57) vs after (.lake/seams2.json, .lake/seams3.json, .lake/port-seams.json): python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out <file> CFT.ProfiniteCohomology.TateConnecting; markers deleted in commit 4724025f3; lake build CFT.ProfiniteCohomology.TateConnecting and full lake build green; hidden `ours` 14 -> 0"
+  }
+ ],
+ "reason": "transparent wrapper: `ModuleCat.ofHom (QuotientAddGroup.map (normFiltration A V) (normFiltration A U) (AddMonoidHom.id _) _).toIntLinearMap` — the bundled induced quotient map",
+ "task": "port-profinitecohomology-l30-1",
+ "date": "2026-10-02"
+}

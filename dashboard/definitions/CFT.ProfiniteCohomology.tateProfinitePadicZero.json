@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfinitePadicZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/ProfiniteCohomology/TateConnecting.lean (transparent wrapper: `(ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj ((Rep.invariantsFunctor ℤ G).obj A)` — a functor composite applied to an object)",
+   "outcome": "works: in CFT.ProfiniteCohomology.TateConnecting it left the `needs` of 5 hidden seams (tateProfiniteπPZero_seam_ker_le_range, tateProfiniteδPSeamZero_eq_πPZero_comp, tateProfinitePadicZero_moduleFinite, tateProfiniteδPSeamZero_norm_padic_divisible, tateProfiniteδPSeamZero_norm_eq_zero) and of 2 declared ones (tateProfiniteMapPZero_comp_πPZero — marker then deleted — and tateProfinitePadicLES_comp_zero₃_seamZero, whose remaining marker is upstream-only); co-responsible for the redundant trailing `rfl` of tateProfiniteδPSeamZero_eq_πPZero_comp (deleted)",
+   "evidence": "seamcheck before the tags (.lake/seams.json, 22:57) vs after (.lake/seams2.json, .lake/seams3.json, .lake/port-seams.json): python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out <file> CFT.ProfiniteCohomology.TateConnecting; markers deleted in commit 4724025f3; lake build CFT.ProfiniteCohomology.TateConnecting and full lake build green; hidden `ours` 14 -> 0"
+  }
+ ],
+ "reason": "transparent wrapper: `(ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj ((Rep.invariantsFunctor ℤ G).obj A)` — a functor composite applied to an object",
+ "task": "port-profinitecohomology-l30-1",
+ "date": "2026-10-02"
+}

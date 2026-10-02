@@ -248,6 +248,7 @@ Given explicitly here (no existential wrapper) as leg 1 of discharging
 `tateδ_tateInflationMapH1_range_eq_layerδ`. -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0, group-level glue)
 -- blueprint.tex foundations:tate-les
+@[implicit_reducible]
 noncomputable def layerDeflationTateZero
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
     (hVU₀ : (V.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G)) :

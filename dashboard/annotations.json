@@ -32,6 +32,34 @@
   ],
   "note": "Inherited from port-source (per-declaration flag, already scoped there). Only Mathlib definitions load-bear (seamcheck: needs_ours = []). Without the flag, `rw [← ModuleCat.comp_apply, M.X₃.liftCycles_i]` fails to find `liftCycles ≫ iCycles` in the `ConcreteCategory.hom` goal produced by `ModuleCat.mono_iff_injective`, and a morphism-level restatement (`cancel_mono` then `liftCycles_i`) fails on the `Hom` type of the `ModuleCat.of k k ⟶ cycles` equation (the category instance reached through `CochainComplex (ModuleCat k) ℤ` vs `ModuleCat k`): Mathlib's `HomologicalComplex.liftCycles_i` is itself proved under `backward.isDefEq.respectTransparency false`. Port task port-classformations-l13-4."
  },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::conjAgreesAt_R_delta_left_up": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.tateShiftUpStepIso"
+  ],
+  "note": "seamcheck (task port-cup-l28-1) names `CFT.Foundations.tateShiftUpStepIso` as the only CFT definition in the load-bearing set. The definition already has a verdict (dashboard/definitions/CFT.Foundations.tateShiftUpStepIso.json: api-lemma, a tactic-built `asIso δ`, not a wrapper; its intended unfolding point is `tateShiftUpStepIso_hom_eq`, stated at `δ hSE (n - 1)`). This proof works with the step iso at degree `m + 1` against `δ` at degree `m` (and its inverse), so it identifies `(tateShiftUpStepIso M H (m + 1)).hom` with `eqToHom ≫ (asIso δ).inv` definitionally (`have hstep … := rfl` / `.inv … := rfl` restatements); repointing to the API lemma needs a degree-`m`-indexed companion of `tateShiftUpStepIso_hom_eq` in CFT/Foundations/DimensionShift.lean (rebuilds the Foundations closure), left to the Cup cleanup. Cited, not re-attempted (budget rule 3)."
+ },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::stepUp_hom_tateδ_id": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.tateShiftUpStepIso"
+  ],
+  "note": "seamcheck (task port-cup-l28-1) names `CFT.Foundations.tateShiftUpStepIso` as the only CFT definition in the load-bearing set. The definition already has a verdict (dashboard/definitions/CFT.Foundations.tateShiftUpStepIso.json: api-lemma, a tactic-built `asIso δ`, not a wrapper; its intended unfolding point is `tateShiftUpStepIso_hom_eq`, stated at `δ hSE (n - 1)`). This proof works with the step iso at degree `m + 1` against `δ` at degree `m` (and its inverse), so it identifies `(tateShiftUpStepIso M H (m + 1)).hom` with `eqToHom ≫ (asIso δ).inv` definitionally (`have hstep … := rfl` / `.inv … := rfl` restatements); repointing to the API lemma needs a degree-`m`-indexed companion of `tateShiftUpStepIso_hom_eq` in CFT/Foundations/DimensionShift.lean (rebuilds the Foundations closure), left to the Cup cleanup. Cited, not re-attempted (budget rule 3)."
+ },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::tateConj_tateδ_shiftUp": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.tateShiftUpStepIso"
+  ],
+  "note": "seamcheck (task port-cup-l28-1) names `CFT.Foundations.tateShiftUpStepIso` as the only CFT definition in the load-bearing set. The definition already has a verdict (dashboard/definitions/CFT.Foundations.tateShiftUpStepIso.json: api-lemma, a tactic-built `asIso δ`, not a wrapper; its intended unfolding point is `tateShiftUpStepIso_hom_eq`, stated at `δ hSE (n - 1)`). This proof works with the step iso at degree `m + 1` against `δ` at degree `m` (and its inverse), so it identifies `(tateShiftUpStepIso M H (m + 1)).hom` with `eqToHom ≫ (asIso δ).inv` definitionally (`have hstep … := rfl` / `.inv … := rfl` restatements); repointing to the API lemma needs a degree-`m`-indexed companion of `tateShiftUpStepIso_hom_eq` in CFT/Foundations/DimensionShift.lean (rebuilds the Foundations closure), left to the Cup cleanup. Cited, not re-attempted (budget rule 3)."
+ },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::tateδ_stepUp_hom_id": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.tateShiftUpStepIso"
+  ],
+  "note": "seamcheck (task port-cup-l28-1) names `CFT.Foundations.tateShiftUpStepIso` as the only CFT definition in the load-bearing set. The definition already has a verdict (dashboard/definitions/CFT.Foundations.tateShiftUpStepIso.json: api-lemma, a tactic-built `asIso δ`, not a wrapper; its intended unfolding point is `tateShiftUpStepIso_hom_eq`, stated at `δ hSE (n - 1)`). This proof works with the step iso at degree `m + 1` against `δ` at degree `m` (and its inverse), so it identifies `(tateShiftUpStepIso M H (m + 1)).hom` with `eqToHom ≫ (asIso δ).inv` definitionally (`have hstep … := rfl` / `.inv … := rfl` restatements); repointing to the API lemma needs a degree-`m`-indexed companion of `tateShiftUpStepIso_hom_eq` in CFT/Foundations/DimensionShift.lean (rebuilds the Foundations closure), left to the Cup cleanup. Cited, not re-attempted (budget rule 3)."
+ },
  "CFT.Duality.HomRepProfiniteTopologyLC::backward.isDefEq.respectTransparency=false::eSrc_continuous_toLC": {
   "cause": "upstream",
   "needs": [

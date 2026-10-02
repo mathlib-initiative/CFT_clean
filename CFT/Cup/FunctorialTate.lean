@@ -165,16 +165,12 @@ private theorem corInvariants_invariantsBilin (A B C : Rep k G) (phi : A ⊗ B �
       ((CFT.Foundations.corInvariants X H x : X.V))
         = ∑ q : Quotient (QuotientGroup.rightRel H), X.ρ (q.out)⁻¹ (x : X.V) := by
     intro X x
-    rw [show CFT.Foundations.corInvariants X H
-          = LinearMap.codRestrict X.ρ.invariants
-              ((∑ q : Quotient (QuotientGroup.rightRel H), X.ρ (q.out)⁻¹) ∘ₗ
-                (Rep.res H.subtype X).ρ.invariants.subtype) _ from rfl,
-      LinearMap.codRestrict_apply, LinearMap.comp_apply, LinearMap.sum_apply]
-    rfl
+    exact CFT.Foundations.corInvariants_coe_apply' X H x
   have hvalL : ((invariantsBilin (Rep.res H.subtype A) (Rep.res H.subtype B)
         (Rep.res H.subtype C) ((Rep.resFunctor H.subtype).map phi) a
         (CFT.ProfiniteCohomology.invariantsResSubgroupMap B H b) : C.V))
-      = phi.hom ((a : A.V) ⊗ₜ[k] (b : B.V)) := rfl
+      = phi.hom ((a : A.V) ⊗ₜ[k] (b : B.V)) :=
+    (invariantsBilin_apply_coe _ _ _ _ a _).trans rfl
   rw [hcoe C _, hvalL]
   change (∑ q : Quotient (QuotientGroup.rightRel H),
         C.ρ (q.out)⁻¹ (phi.hom ((a : A.V) ⊗ₜ[k] (b : B.V))))
@@ -1994,10 +1990,10 @@ theorem conjAgreesAt_L_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
     ((Rep.resFunctor H.subtype).map (indPairingLeft A B C φ))
     ((Rep.resFunctor H.subtype).map (shiftDownPairingLeft A B C φ))
     ((Rep.resFunctor H.subtype).map φ) hφ'H hφ''H p q
-  -- The restricted step isos are (definitionally) the restricted connecting maps
-  -- `TateCohomology.δ`.
-  rw [show TateCohomology.δ hSA p = (tateShiftDownStepIso A H p).hom from rfl,
-    show TateCohomology.δ hSC (p + q) = (tateShiftDownStepIso C H (p + q)).hom from rfl] at hd
+  -- The restricted step isos are the restricted connecting maps `TateCohomology.δ`
+  -- (the API lemma `tateShiftDownStepIso_hom_eq`).
+  rw [← tateShiftDownStepIso_hom_eq A H p hSA,
+    ← tateShiftDownStepIso_hom_eq C H (p + q) hSC] at hd
   -- Work at the element level (mirrors `tateCup_cor_proj_step_right`): this pins every
   -- `tateCup`/`tateConj` object argument by the element's type, so the `SA.X₁ ⇝
   -- res (shiftDown A)` seam is discharged only once, inside `hde`'s `simpa`, by a cheap
@@ -2138,6 +2134,7 @@ theorem conjAgreesAt_R_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
 -- the `tateShiftUpStepIso`-form goals without ever reintroducing the raw SES
 -- `.X₁`/`.X₃` spelling.
 -- blueprint.tex foundations:dim-shift (Prop.)
+set_option backward.isDefEq.respectTransparency false in
 /-- `stepIso.hom ≫ (degree eqToHom) ≫ TateCohomology.δ = 𝟙` on `Ĥᵐ⁺¹(Res M)`: the up-shift
 step iso post-composed with the restricted connecting map is the identity. -/
 private lemma stepUp_hom_tateδ_id (M : Rep k G) (H : Subgroup G) [Finite ↥H] (m : ℤ) :
@@ -2194,6 +2191,7 @@ private lemma stepUp_hom_tateδ_id (M : Rep k G) (H : Subgroup G) [Finite ↥H] 
   simp
 
 -- blueprint.tex foundations:dim-shift (Prop.)
+set_option backward.isDefEq.respectTransparency false in
 /-- `TateCohomology.δ ≫ (degree eqToHom) ≫ stepIso.hom ≫ (degree eqToHom) = 𝟙` on
 `Ĥᵐ(Res shiftUp M)`: the restricted connecting map pre-composed with the up-shift
 step iso is the identity.  Stated with a free target degree `n = m + 1` (with
@@ -2418,6 +2416,7 @@ theorem conjAgreesAt_L_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
 
 -- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of R = (tateConj⊗tateConj) ≫
 -- tateCup (shiftUp)
+set_option backward.isDefEq.respectTransparency false in
 /-- **First-slot `δ`-compatibility of the right family
 `R = (tateConj ⊗ tateConj) ≫ tateCup`**, via the `shiftUp` sequence (blueprint
 `cup:res-cor-inf`(i), Tate range). The `shiftUp` dual of
@@ -2670,6 +2669,7 @@ private lemma tateConj_tateδ_shiftDown (M : Rep k G) (H : Subgroup G) [Finite �
               (Foundations.shiftDownShortComplex_shortExact M)) n :=
   (Foundations.tateConj_tateShiftDownStep_naturality (A := M) (H := H) σ n).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **δ-naturality of `tateConj` under the second-slot up-shift SES** (`TateCohomology.δ`
 form). For a normal `H ◁ G`, the Tate connecting map of the restricted
 whole-group up-shift sequence `0 → M → Ind_G M → shiftUp M → 0` commutes with the

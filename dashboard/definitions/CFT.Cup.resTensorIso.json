@@ -1,0 +1,14 @@
+{
+  "definition": "CFT.Cup.resTensorIso",
+  "verdict": "tagged",
+  "tried": [
+    {
+      "fix": "@[implicit_reducible] on resTensorIso (`Iso.refl _` between `res (A ⊗ B)` and `res A ⊗ res B`)",
+      "outcome": "dropped from the needs of resTensorIso_hom_comp_map_tensorHom(_assoc) and resTensorIso_hom_naturality_left/right, whose residual sets are Mathlib-only (IntertwiningMap.tensor/comp/id, LinearMap.ofClass); the module builds unchanged (~6 s)",
+      "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams5.json CFT.ProfiniteCup.CompatDeflLayerBotRelabel: hidden_needs_ours 0 (was 8 before the tags)"
+    }
+  ],
+  "reason": "Transparent wrapper: an identity iso relabelling two definitionally equal objects.",
+  "task": "port-profinitecup-l28-1",
+  "date": "2026-10-02"
+}

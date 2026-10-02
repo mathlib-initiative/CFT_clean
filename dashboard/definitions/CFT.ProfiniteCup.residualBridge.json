@@ -1,0 +1,14 @@
+{
+  "definition": "CFT.ProfiniteCup.residualBridge",
+  "verdict": "tagged",
+  "tried": [
+    {
+      "fix": "@[implicit_reducible] on residualBridge (`(unSurjColumnResidualLayerRepIso …).inv ≫ (flexibleFamilyResidual …).inclusion V`)",
+      "outcome": "dropped from the needs of residualBridge_apply_eq_tau1 and of the torsion bridge theorems",
+      "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion: residualBridge no longer in any needs_ours"
+    }
+  ],
+  "reason": "Transparent wrapper: a composite of a named iso inverse and a named inclusion.",
+  "task": "port-profinitecup-l28-1",
+  "date": "2026-10-02"
+}

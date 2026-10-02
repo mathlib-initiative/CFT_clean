@@ -1,0 +1,14 @@
+{
+  "definition": "CFT.Cup.botLayerCoeffFwdIso",
+  "verdict": "tagged",
+  "tried": [
+    {
+      "fix": "@[implicit_reducible] on botLayerCoeffFwdIso (`(Rep.mkIso (Representation.Equiv.mk (botLayerSourceCoeffLinearEquiv A) _)).symm`)",
+      "outcome": "dropped from the needs of botLayerCoeffFwdIso_hom_naturality and botFwdCoeff_comp; the remaining unfolding of botLayerSourceCoeffLinearEquiv was removed by repointing through the rfl API botLayerCoeffFwdIso_hom_hom_apply",
+      "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams5.json CFT.ProfiniteCup.CompatDeflLayerBotRelabel: hidden_needs_ours 0 (was 8 before the tags)"
+    }
+  ],
+  "reason": "Transparent wrapper: an iso relabel (mkIso of a named linear equivalence); consumers use botLayerCoeffFwdIso_hom_hom_apply / _inv_hom_apply.",
+  "task": "port-profinitecup-l28-1",
+  "date": "2026-10-02"
+}

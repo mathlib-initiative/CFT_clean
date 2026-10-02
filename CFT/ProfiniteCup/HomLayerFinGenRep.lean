@@ -412,6 +412,13 @@ forward direction of `layerHomFixedRepIso` is the packaged forward image
     (φ : ↑(homRep (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V))) :
     (layerHomFixedRepIso M C V hVfix).hom.hom φ = layerHomFwdRep M C V hVfix φ := rfl
 
+/-- **Underlying-hom value of the inverse iso.**  On the underlying carriers, the
+inverse direction of `layerHomFixedRepIso` is `layerHomInv` (so consumers never unfold
+`layerHomLinearEquiv`). -/
+@[simp] theorem layerHomFixedRepIso_inv_hom_apply [Module.Finite ℤ M] [Module.Free ℤ M]
+    (Ψ : ↑(layerUniversalNormsRep (homRep M C) V)) :
+    (layerHomFixedRepIso M C V hVfix).inv.hom Ψ = layerHomInv M C V hVfix Ψ := rfl
+
 -- Declared upstream seam: `Rep.subtype` carries its sub-`ℤ`-module through
 -- `Submodule.module` while the target carries `Rep.hV2`; at `.implicit` the unfolded
 -- `Rep.subtype` term is ill-typed (instance diamond `AddCommGroup.toIntModule` vs

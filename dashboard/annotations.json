@@ -7959,5 +7959,37 @@
    "CFT.ProfiniteCohomology.finiteContCochainComplexIso"
   ],
   "note": "Seamcheck (task port-profinitecohomology-l27-1): DEFAULT-FAIL row (not captured); `needs_ours` names `finiteGroupCohomologyIso` (verdict api-lemma, port-profinitecohomology-l24-1), `homogInhomogCochainIso` (api-lemma, port-profinitecohomology-l02-1-1), `finiteContCochainComplexIso` (api-lemma, port-profinitecohomology-l03-1); verdicts cited. The seam is the `erw [Iso.inv_hom_id, Category.id_comp]` cancelling `(finiteGroupCohomologyIso _ n).inv` against the `NatIso.ofComponents … .inv.app U` leg of `uSideCochainBridgeNatIso`, whose objects are spelled through `Colimit.lean`'s private `homologyFunctorN`; `rw` fails even under the flag (`Did not find an occurrence of the pattern Iso.inv ?self ≫ Iso.hom ?self`), and `simp only [NatIso.ofComponents_inv_app]` does not fire there."
+ },
+ "CFT.ProfiniteCup.CompatDeflLayerBotRelabel::backward.isDefEq.respectTransparency.types=false::DiagonalApprox.relabel": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapHomologicalComplex"
+  ],
+  "note": "A `def` (not Prop-typed, so seamcheck does not measure it); the marker covers its `chain`/`aug` field proofs. Removing it breaks `rw [hleft, MonoidalCategory.tensorHom_comp_tensorHom_assoc]` in `aug` (no occurrence): the `ι.inv.f 0 ≫ ε₁` junction types `((res e).mapHomologicalComplex _).obj X₂).X 0` against `(res e).obj (X₂.X 0)`, default-defeq only through Mathlib's `Functor.mapHomologicalComplex` (task port-profinitecup-l28-1)."
+ },
+ "CFT.ProfiniteCup.CompatDeflLayerBotRelabel::backward.isDefEq.respectTransparency.types=false::cochainCup_relabel": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Representation.IntertwiningMap.comp",
+   "Representation.tprod"
+  ],
+  "note": "Load-bearing set Mathlib-only after tagging relabelφ/resTensorIso/DiagonalApprox.relabel @[implicit_reducible] (seamcheck, task port-profinitecup-l28-1). The marker is load-bearing for elaboration: without it `simp only [cochainCup_def, …]` no longer fires on the LHS and the `ι.inv.f r ≫ ι.hom.f r ≫ g` cancellation cannot match, because `((res e).mapHomologicalComplex _).obj X₂).X r` is only default-defeq to `(res e).obj (X₂.X r)` (Mathlib's `Functor.mapHomologicalComplex`). With the marker the two former `erw` are plain `rw`."
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion::backward.isDefEq.respectTransparency=false::profiniteLayerCup_evalPairing_bridge_torsion": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Declared, not load-bearing for elaboration (builds without it since step 1 moved to residualBridge_tensorCoeff_compat), but the stored term fails the .implicit check and seamcheck's default re-check hits the 400k-heartbeat limit (DEFAULT-FAIL), so no minimal load-bearing set was captured (task port-profinitecup-l28-1). The CFT definitions in its unfold set carry verdicts (cited, not re-spent): tateCup difficult (port-cup-l22-1-1-1), tensorCoeff api-lemma (port-profinitecohomology-l22-1); residualBridge and cruxHom were tagged here. Likely residual: the `hpl := rfl` restatement of profiniteLayerCup's body and the two `functorial` instantiations typed through tateCup (same residual as LayerCupToDiagonal, port-profinitecup-l27-1)."
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsion::backward.isDefEq.respectTransparency=false::residualBridge_tensorCoeff_compat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.ClassFormations.unSurjColumnResidualLayerRepIso"
+  ],
+  "note": "Extracted in task port-profinitecup-l28-1 from step 1 of profiniteLayerCup_evalPairing_bridge_torsion. seamcheck did not capture a minimal set; the unfold set's CFT definitions carry verdicts (cited, not re-spent): tensorCoeff api-lemma (port-profinitecohomology-l22-1), unSurjColumnResidualLayerRepIso restructured (port-classformations-l12-3); residualBridge and cruxHom were tagged here. The marker is load-bearing: without it `rw [fixedRepMap_val, tensorCoeff_hom_apply_tmul]` reports no occurrence (the `quotientToInvariants` carrier's `Module ℤ` instance is only default-defeq to the lemma's), and the two `erw` (IntertwiningMap.tensor_apply, Cup.evalPairing_hom_tmul) fail as `rw` for the same reason."
  }
 }

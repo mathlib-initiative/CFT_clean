@@ -1,0 +1,14 @@
+{
+  "definition": "CFT.Cup.DiagonalApprox.relabel",
+  "verdict": "tagged",
+  "tried": [
+    {
+      "fix": "@[implicit_reducible] on DiagonalApprox.relabel (structure literal `{ φ := relabelφ e D, chain := …, aug := … }`)",
+      "outcome": "dropped from the needs of cochainCup_relabel (residual set Mathlib-only)",
+      "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams5.json CFT.ProfiniteCup.CompatDeflLayerBotRelabel: hidden_needs_ours 0 (was 8 before the tags)"
+    }
+  ],
+  "reason": "Transparent wrapper: a structure literal whose data field is the named family relabelφ e D; the other fields are proofs.",
+  "task": "port-profinitecup-l28-1",
+  "date": "2026-10-02"
+}

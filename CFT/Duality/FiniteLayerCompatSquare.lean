@@ -56,6 +56,13 @@ variable (A C : Rep ℤ G) [Module.Finite ℤ A]
   (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
 
 -- blueprint.tex profinite-cohom:deflation (compatibility square, degree 0)
+-- Length (~80 lines). Necessary as written: a dozen lines pin the `ℤ`-module instances
+-- on the invariants and norm quotients, the rest is three morphism identities (`hconj`,
+-- `hmapQ`, `htpt`) and the transport to functions. The general lemma behind `hconj`/`htpt`
+-- ("degree-0 transition = `mapQ` conjugated by `tateCohomologyZeroIso`") is already
+-- `deflationTateZero_eq` + `tateCohomologyIsoOfCompatiblePair_zero_conj`; what is left is
+-- the relabel between the private `coeffM A C V` and `Rep.quotientToInvariants (homRep A C) V`
+-- (the declared seam), a construction issue upstream of this file. Not circular.
 set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Compatibility square, degree `i = 0`** (`dual-3-2-2-2-1-3-1`).  The
@@ -162,7 +169,25 @@ private lemma expand_conj {D : Type*} [Category D] {X₀ X Y₀ Y : D}
     (H : eX.hom ≫ f ≫ eY.inv = m) : f = eX.inv ≫ m ≫ eY.hom := by
   rw [← H]; simp
 
+/-- A degree-`0` chain killed by the Tate norm lands, under `chainsIso₀`, in the norm
+kernel `normKer` (the Tate norm is `Representation.norm` conjugated by `chainsIso₀` and
+`cochainsIso₀`, `Foundations.tateNorm_cochains`). -/
+private lemma chainsIso₀_mem_normKer {H : Type} [Group H] [Finite H] [Fintype H] (B : Rep ℤ H)
+    (x : (groupHomology.inhomogeneousChains B).X 0) (hx : (Rep.tateNorm B).hom x = 0) :
+    (groupHomology.chainsIso₀ B).hom.hom x ∈ normKer B := by
+  obtain rfl : ‹Fintype H› = Foundations.instFintypeOfFiniteLocal H := Subsingleton.elim _ _
+  have h := congr($(Foundations.tateNorm_cochains B).hom x)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hx, map_zero, ModuleCat.hom_ofHom] at h
+  exact LinearMap.mem_ker.mpr h.symm
+
 -- blueprint.tex profinite-cohom:deflation (compatibility square, degree -1)
+-- Length (~100 lines). Extraction done: the norm-cocycle step is `chainsIso₀_mem_normKer`;
+-- the two presentation bridges and the coefficient cochain identity are already lemmas
+-- (`finiteLayerHomologyEquiv_modifiedHomologyZeroIsoTateNegOne`,
+-- `deflNegTermMap_zero_chainsIso₀_coeff`). What remains is the representative chase between
+-- them (steps 1-12); the `V`- and `U`-side representatives come from different
+-- constructions (a `π`-lift vs `deflNegCyclesMap`), so folding them into one lemma gains
+-- little. Strategy is direct (cocycle representatives), not circular.
 set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Compatibility square, degree `i = -1`** (`dual-3-2-2-2-1-3-2`). -/
@@ -221,13 +246,8 @@ theorem finiteLayerCompatSquare_negOne (hi : (-1 : ℤ) ≤ 0) :
       (LinearMap.mem_ker.mp z.property)
     rwa [tateComplex_d_neg_one] at h0
   -- Step 4: `c := chainsIso₀ z` lies in `normKer B`.
-  have hmem : (groupHomology.chainsIso₀ B).hom.hom z.val ∈ normKer B := by
-    have h2 : (groupCohomology.cochainsIso₀ B).hom.hom ((Rep.tateNorm B).hom z.val)
-        = (Representation.norm B.ρ) ((groupHomology.chainsIso₀ B).hom.hom z.val) := by
-      rw [← ModuleCat.comp_apply, Foundations.tateNorm_cochains B, ModuleCat.comp_apply]
-      rfl
-    rw [hzcoc, map_zero] at h2
-    exact LinearMap.mem_ker.mpr h2.symm
+  have hmem : (groupHomology.chainsIso₀ B).hom.hom z.val ∈ normKer B :=
+    chainsIso₀_mem_normKer B z.val hzcoc
   -- Step 5: package `c` and record `chainsIso₀.inv c = z.val`.
   set c : ↥(normKer B) := ⟨(groupHomology.chainsIso₀ B).hom.hom z.val, hmem⟩ with hc
   have hcinv : (groupHomology.chainsIso₀ B).inv.hom c.val = z.val := by

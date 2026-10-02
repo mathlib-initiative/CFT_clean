@@ -1255,7 +1255,7 @@ theorem tateProfiniteNormGen_layerDeflationTateZero_eq
   --   normFiltrationQuotientMap [gen]_V = [gen]_{U₀}.
   have hquot : (normFiltrationQuotientMap S.X₃ hV).hom z
       = (tateProfiniteZeroLayerProj S.X₃ U₀).hom gen := by
-    rw [hz]; rfl
+    simp [hz, normFiltrationQuotientMap, tateProfiniteZeroLayerProj]
   -- Rewrite the target class as `li_U.inv (normFiltrationQuotientMap z)`, then use `key`
   -- to fold it back through `li_U.hom` and cancel the iso pointwise.
   -- Pointwise `hom ≫ inv = 𝟙` cancellation for the layer-`U₀` iso.

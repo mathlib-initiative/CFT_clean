@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerCoinvCoeffLinearEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API `corLayerCoinvCoeffLinearEquiv_apply` (= `corLayerCoinvForward`) in TateCorCoinvariants.lean",
+   "outcome": "its only consumer here, corLayerCoinvShapiro_coeffNorm_recon, reaches it through the `corLayerCoinvCoeffIso` element computation (`hphi`), which also needs `corLayerCoinvCoeffIso`/`corLayerCoeffIso`; declared",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_tcor.json CFT.ProfiniteCohomology.TateCorestrictionLimit"
+  }
+ ],
+ "reason": "a `LinearEquiv` structure literal with descended maps, not a wrapper",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

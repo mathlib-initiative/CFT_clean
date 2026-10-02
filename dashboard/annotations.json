@@ -142,6 +142,14 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.ProfiniteCohomology.CupColimit::backward.isDefEq.respectTransparency.types=false::finiteLayerCup_inflation": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorFixedIncl",
+   "CFT.Cup.cupCoeff"
+  ],
+  "note": "The `.types false` marker is load-bearing for `simp only [LinearMap.compr₂_apply, ..]` (removing it breaks the following `rw [cupH_map ..]`, checked 2026-10-02); `groupCohomology.map_congr (by ext g; rfl)` still crosses tensorFixedIncl/cupCoeff (both api-lemma verdicts) (task port-profinitecohomology-l22-1)."
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [
@@ -203,6 +211,46 @@
   "task": "port-profinitecohomology-l01-6-1",
   "date": "2026-09-30",
   "evidence": ".lake/seams1.json"
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency=false::corInvariants_deflation_square_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerCoeffIso"
+  ],
+  "note": "`hwv : ↑↑w = xv := rfl` reads the underlying vector through `compatibleInvariantsMap .. (corLayerCoeffIso ..)`; api-lemma verdict on corLayerCoeffIso (task port-profinitecohomology-l22-1)."
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency=false::corLayerCoinvShapiro_coeffNorm_recon": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerCoinvCoeffLinearEquiv",
+   "CFT.ProfiniteCohomology.corLayerCoinvCoeffIso",
+   "CFT.ProfiniteCohomology.corLayerCoeffIso",
+   "CFT.ProfiniteCohomology.corLayerCoinvForward"
+  ],
+  "note": "Coefficient legs compared on elements (`hphi`, `change normEndo ..`) through the relabel isos; all four definitions carry api-lemma verdicts, the element-level computation still crosses their structure literals (task port-profinitecohomology-l22-1)."
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency=false::corNormKerMap_coe": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.coeffMapNormKer",
+   "CFT.Foundations.coindResTrace"
+  ],
+  "note": "`change`/`unfold coindResTrace` to the coset-sum on the Shapiro concentration; both definitions have api-lemma verdicts (port-classformations-l10-1-1, port-profinitecohomology-l01-6-1) (task port-profinitecohomology-l22-1)."
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency=false::corNormKer_deflation_square_negOne": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerCoeffIso",
+   "CFT.ProfiniteCohomology.coeffNormNormKer"
+  ],
+  "note": "Final quotient-element comparison unfolds the compat-pair relabel and the norm-kernel coefficient map; both have api-lemma verdicts (this task; port-profinitecohomology-l05-2-1)."
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency=false::deflationHomology_map_id_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.deflationHomology"
+  ],
+  "note": "Generic coefficient naturality of `deflationHomology`; cites the api-lemma verdict on `deflationHomology` (port-classformations-l12-1); the proof still unfolds it through `deflationHomology_eq`'s composite (task port-profinitecohomology-l22-1)."
  },
  "CFT.ProfiniteCohomology.TateNegOneCounitConj::backward.isDefEq.respectTransparency.types=false::cosetSumModHomZero_eq_homologyIsoOp_hom_conj": {
   "cause": "construction",

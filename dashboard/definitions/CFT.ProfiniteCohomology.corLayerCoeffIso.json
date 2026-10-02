@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerCoeffIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API `corLayerCoeffIso_hom` / `corLayerCoeffIso_inv` (@[simp]) in TateCorestrictionLimit.lean",
+   "outcome": "remaining consumers (corInvariants_deflation_square_zero, corNormKer_deflation_square_negOne, corLayerCoinvShapiro_coeffNorm_recon) unfold it inside element-level `rfl`/`change` coercion steps through `compatibleInvariantsMap`/`compatibleNormKerMap`, where the iso appears as an argument, not as a rewritable `.hom`; declared",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_tcor.json CFT.ProfiniteCohomology.TateCorestrictionLimit: these three still list it"
+  }
+ ],
+ "reason": "an `Iso` structure literal (hom/inv/proofs), not a wrapper; `_hom`/`_inv` are the intended interface",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

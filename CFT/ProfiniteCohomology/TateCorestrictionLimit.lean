@@ -182,6 +182,7 @@ section DeflationHomologyCoeff
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Finite G] in
 /-- **Coefficient naturality of `deflationHomology` in `groupHomology.map (id)` form.**
 For any coefficient morphism `f : A ⟶ B` in `Rep k G` and a normal subgroup
@@ -236,6 +237,7 @@ section CorNormKerInclusion
 
 variable {k G : Type u} [CommRing k] [Group G] [Finite G]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The degree-`(-1)` corestriction on norm kernels is the underlying inclusion**
 `{}_{N_H}(A↓H) ↪ {}_{N_G}A`.  On underlying vectors `corNormKerMap A H`
 (`= N_{G/H} ∘ (Tate–Shapiro concentration)`) is the identity: the concentrated
@@ -395,6 +397,7 @@ theorem corCosetEquiv_out_inv_coe (q : Quotient (QuotientGroup.rightRel K))
     ← Module.End.mul_apply, ← map_mul]
   exact (hw _ hmem).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Invariants-level coset-sum reconciliation** underlying the degree-`0`
 finite Tate-cor/deflation square.  All four legs of the square are, at degree
 `0`, `tateZeroπ`-induced maps on invariants (`deflation = deflationTateZero`
@@ -413,6 +416,10 @@ Both are the coset sum over `K\Q ≅ (K/N)\(Q/N)`; this identifies the two coset
 transversals.  This is the Tate/deflation analogue of the degree-`0` case of
 `corCochainMap_comp_inflation` (CorestrictionLimit.lean). -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (finite crux, degree 0 invariants reconciliation)
+-- Length (rule 6, ~55 lines): necessary — two coset sums over different transversals are
+-- unfolded (`corInvariants_coe_apply'`) and reindexed along `corCosetEquiv`.  Extracted: the
+-- per-coset identity `corCosetEquiv_out_inv_coe` (was ~35 lines inline; the proof was 104).
+-- Constructions fine; direct strategy, not circular.
 theorem corInvariants_deflation_square_zero :
     (ModuleCat.ofHom (invariantsInclToFixed (Rep.res K.subtype B) (N.subgroupOf K)) ≫
         ModuleCat.ofHom (compatibleInvariantsMap (corLayerEquiv K N).symm
@@ -586,6 +593,7 @@ theorem coindResTrace_comp_deflationHomology_layer (n : ℕ) :
   rw [← groupHomology.map_id_comp, coindResTrace_comp_coindFixedIso B K N hNK]
   exact coindResTrace_comp_deflationHomology B K N n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Coefficient reconciliation `hrecon` for the Shapiro-side homology square.**
 The coinvariants-side compatible-pair relabel `groupHomologyIsoOfCompatiblePair
 (corLayerEquiv K N) (corLayerCoinvShapiroCompatIso …)` absorbed by the layer
@@ -600,6 +608,9 @@ invariants relabel `corLayerCoeff` are the descent/inclusion of the identity on
 `B.V`, and the two coefficient norms `N_{N}` and `N_{N∩K}` agree under the
 bijection `N.subgroupOf K ≃ N` (`subgroupOfEquivOfLe`, valid since `N ≤ K`). -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (coefficient reconciliation, Shapiro side)
+-- Length (rule 6, ~45 lines): steps (1)-(4) are each short; `hphi`/`hnorm` are facts about
+-- this specific relabel pair with no other consumer, so nothing general to extract.  Direct
+-- `map_comp`/`map_congr` strategy, not circular.
 theorem corLayerCoinvShapiro_coeffNorm_recon (n : ℕ) :
     (groupHomologyIsoOfCompatiblePair (corLayerEquiv K N)
           (corLayerCoinvShapiroCompatIso B K N hNK) n).hom
@@ -699,6 +710,9 @@ with the deflation/coinduction relabel (`coindRelabelIso`,
 `deflationHomology_compatiblePair_naturality`); proof owned by the child task
 `profinite-cohom-18-5-2-1-1-4-2-1-3-1`. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (Shapiro-side square)
+-- Length (rule 6, ~50 lines): about half is the restated statement of `hrecon` (already its
+-- own lemma `corLayerCoinvShapiro_coeffNorm_recon`); the rest chains routes A/B.  Nothing
+-- further to extract; non-circular (routes A/B do not use this square).
 theorem shapiroHomologyIsoNeg_deflationHomology_square
     (i : ℤ) (n : ℕ) [NeZero n] (hmn : i = -(n + 1)) :
     (shapiroHomologyIsoNeg (Rep.res K.subtype B) i n hmn).hom
@@ -785,6 +799,10 @@ the compatible-pair Tate iso `tateCohomologyIsoOfCompatiblePair`.  The proof is 
 pure iso-cancellation reduction to the homology square (non-circular: the
 homology square is proved from routes A/B, not from this Tate square). -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (Shapiro-side square, Tate form)
+-- Length (rule 6, ~63 lines): pure iso conjugation of the homology square; the length is the
+-- four restated conjugation legs `hShapRK`/`hShapD`/`hcfix`/`hcompat'`, whose statements are
+-- specific to this square.  A generic conjugation lemma would only move the restatements.
+-- Not circular (the homology square is proved independently).
 theorem shapiroTateNeg_deflationTateNeg_square
     (i : ℤ) (n : ℕ) [NeZero n] (hmn : i = -(n + 1)) :
     (tateCohomologyCoindIso (Rep.res K.subtype B) i).inv
@@ -908,6 +926,7 @@ theorem tateCorHomologyNeg_comp_deflationHomology_neg
   conv_rhs =>
     rw [reassoc_of% shapiroHomologyIsoNeg_deflationHomology_square B K N hNK i n hmn]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Norm-kernel-level reconciliation** underlying the degree-`(-1)` finite
 Tate-cor/deflation square (`\label{profinite-cohom:functor-limit}` (c), the `-1`
 shadow of `corInvariants_deflation_square_zero`).
@@ -962,6 +981,9 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree `-1` clause** of the finite Tate-corestriction/deflation square
 (`i = -1`; deflation is `deflationTateNegOne`, the coefficient norm `N_U`). -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (finite crux, degree -1 clause)
+-- Length (rule 6, ~57 lines): five conjugated legs put in solved form through the local
+-- `conv_of` (a two-line `Iso` rearrangement) and telescoped, then a norm-kernel computation.
+-- The legs' statements are what is long; no construction to fix; not circular.
 theorem tateCor_comp_deflation_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
     TateCorDeflationSquare B K N hNK i hi := by
   subst h1
@@ -1024,6 +1046,9 @@ theorem tateCor_comp_deflation_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
 /-- **Degree `≤ -2` clause** of the finite Tate-corestriction/deflation square
 (`i ≤ -2`; deflation is `deflationTateNeg`, homology duality + coinflation + norm). -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (finite crux, degree ≤ -2 clause)
+-- Length (rule 6, ~66 lines): same shape as `tateCor_comp_deflation_negOne` in homology
+-- form — three descents plus the compat-pair leg conjugated through `tateNegIsoHomology`;
+-- the long part is restating the legs.  No general lemma beyond Mathlib's `Iso` API; direct.
 theorem tateCor_comp_deflation_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -2) :
     TateCorDeflationSquare B K N hNK i hi := by
   -- `i = -(n+1) ≤ -2`, `n ≥ 1`.

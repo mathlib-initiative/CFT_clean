@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerCoinvForward",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "existing rfl API `corLayerCoinvForward_mk` (TateCorCoinvariants.lean) is the intended interface; checked the consumer",
+   "outcome": "corLayerCoinvShapiro_coeffNorm_recon's `hphi` closes `mk_{N∩K} y ↦ mk_N y` by defeq together with the other relabel isos; declared rather than rewritten this session",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_tcor.json CFT.ProfiniteCohomology.TateCorestrictionLimit"
+  }
+ ],
+ "reason": "`Coinvariants.lift` with a well-definedness proof, not a wrapper",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

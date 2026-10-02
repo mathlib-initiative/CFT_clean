@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateLayerCor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] (body is `(tateCohomologyIsoOfCompatiblePair ..).hom ≫ tateCor ..`)",
+   "outcome": "tateCor_comp_deflation_zero/_negOne/_neg no longer need it",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_tcor.json CFT.ProfiniteCohomology.TateCorestrictionLimit: needs_ours of the three clauses []"
+  }
+ ],
+ "reason": "transparent wrapper: a composite of two known morphisms (with the rfl API `tateLayerCor_eq`)",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

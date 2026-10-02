@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.stabSubgroup",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new API `mem_stabSubgroup` (Iff.rfl) and `coe_stabSubgroup` (rfl); `isDiscrete_tensor` rewrites with them instead of `change`/`have h : .. := hg`",
+   "outcome": "isDiscrete_tensor passes the strict check",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_cup.json CFT.ProfiniteCohomology.CupColimit: isDiscrete_tensor no longer FAILs"
+  }
+ ],
+ "reason": "a `Subgroup` structure literal, not a wrapper; membership/carrier lemmas are the intended interface",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

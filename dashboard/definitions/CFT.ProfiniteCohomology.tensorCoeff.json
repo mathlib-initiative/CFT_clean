@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tensorCoeff",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API `tensorCoeff_hom_toLinearMap` (underlying map = `codRestrict` of `tensorCoeffLin`); tensorCoeff_comp_fixedIncl rewritten through `Rep.hom_ext`/`IntertwiningMap.ext` and the toLinearMap lemmas",
+   "outcome": "tensorCoeff_comp_fixedIncl's remaining FAIL is not captured (no minimised load-bearing set) and the residual `rfl` only unfolds Mathlib's `codRestrict`/`inclusion` and the tagged `tensorCoeffLin`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/seams_cup.json CFT.ProfiniteCohomology.CupColimit"
+  }
+ ],
+ "reason": "`Rep.ofHom` of a `codRestrict` with an equivariance proof, not a pure wrapper; consumers go through `_hom_toLinearMap` / `_hom_apply_tmul`",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.TateCorDeflationSquare",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the Prop-valued abbreviation of the square equation",
+   "outcome": "tateCor_comp_deflation_zero/_negOne/_neg pass the ours check",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams_tcor.json CFT.ProfiniteCohomology.TateCorestrictionLimit: not listed in any needs_ours"
+  }
+ ],
+ "reason": "transparent wrapper: a named equation `deflation .. ≫ tateLayerCor .. = tateCor .. ≫ deflation ..`",
+ "task": "port-profinitecohomology-l22-1",
+ "date": "2026-10-02"
+}

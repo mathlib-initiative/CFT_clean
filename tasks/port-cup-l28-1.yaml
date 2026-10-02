@@ -71,7 +71,9 @@ notes: |
     `tateShiftDownStepIso_hom_eq`; private rfl-API `tateConjGeneral_eq_compatiblePair` for `tateConjGeneral`.
   - Declared (+ annotated, verdict cited): tateConj_tateδ_shiftUp, stepUp_hom_tateδ_id, tateδ_stepUp_hom_id,
     conjAgreesAt_R_delta_left_up (need `tateShiftUpStepIso`; a degree-`m` companion of `tateShiftUpStepIso_hom_eq`
-    in DimensionShift would free them).
+    in DimensionShift would free them); conjAgreesAt_R_delta_left (`tateShiftDownStepIso`) and
+    corInvariants_invariantsBilin (`invariantsBilin`): both residuals are the statement's own use of
+    `(Rep.resFunctor H.subtype).map φ` as a pairing on `res A ⊗ res B` (Rep.res strict-monoidality defeq).
   - erw: 3 of 6 became `rw` (fold `eqToHom` into `tateDegCast` with `← tateDegCast_eq_eqToHom X hpq`); 3 kept, with
     an inline comment each (`(shiftDownShortComplex B).X₃` vs `B`, `ShortComplex.map … X₃` vs `Rep.res`).
   - Rule 7: eight ShortComplex-spelled ladder lemmas (`shiftDownSC_ladder_*`, `shiftUpSC_ladder_*`) extracted from 15

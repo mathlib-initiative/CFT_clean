@@ -204,6 +204,12 @@ noncomputable def corLayerCoinvCoeffIso (hNK : N ≤ K) :
     rw [corLayerCoinvCoeff_ρ_corLayerEquiv_mk, corLayerCoinvForward_mk, corLayerCoinvForward_mk,
       res_quotientToCoinvariants_ρ_corLayerEquiv_mk]
 
+omit [Finite Q] in
+/-- The underlying map of `corLayerCoinvCoeffIso` is `corLayerCoinvForward` (the API through
+which consumers read the iso off, instead of unfolding `Rep.mkIso`). -/
+lemma corLayerCoinvCoeffIso_hom_hom_apply (hNK : N ≤ K) (x : (corLayerCoinvCoeff B N K).V) :
+    (corLayerCoinvCoeffIso hNK).hom.hom x = corLayerCoinvForward hNK x := rfl
+
 end Coeff
 
 section Main

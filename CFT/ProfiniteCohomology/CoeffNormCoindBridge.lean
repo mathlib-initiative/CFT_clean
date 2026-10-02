@@ -199,7 +199,7 @@ theorem coindCoinvIso_hom_apply (hNK : N ≤ K) (w : (Wmod B K).V) (g : Q) :
     rw [quotientToCoinvariantsIndCorLayerIso_hom_mk B N K g (w.1 g)]
     rw [indCoindIso_hom_val_indVMk (corLayerCoinvCoeff B N K) (QuotientGroup.mk' N g)
         (QuotientGroup.mk' N g) _]
-    rw [Rep.indToCoindAux_self]
+    rw [Rep.indToCoindAux_self, corLayerCoinvCoeffIso_hom_hom_apply]
     exact corLayerCoinvForward_mk hNK (w.1 g)
   · -- Off-diagonal cosets vanish.
     intro q _ hne

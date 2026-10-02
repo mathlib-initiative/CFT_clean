@@ -354,152 +354,57 @@ private lemma tateCohomology_res_congr_subgroup {Q : Type u} [Group Q] (X : Rep 
       _root_.tateCohomology (Rep.res T.subtype X) i := by
   subst h; congr 1
 
--- Heartbeats: green at the 200000 default in the port (measured by the port build; the
--- source carried a 400000 override here).
 -- BUMP: A.1 — the `ConnectData.map_f` seam (`tateComplex` abbrev vs `.cochainComplex`) is only
 -- unifiable at `default` transparency (BUMP.md A.1, translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
 omit [CompactSpace ↥H] in
-/-- **Residual coefficient/relabel identity** (`profinite-cohom-18-2-4-1-2-1-1-4`)
-for the LHS transport, after the group-transport step
-`tateRes_transport_lhs_groupNat` (`-1-1-3`) has been applied and the shared
-`tateRes` factor cancelled.
-
-This identity carries NO `tateRes` factor: every factor is either a
-`tateCohomologyIsoOfCompatiblePair` iso (a group-relabel/coefficient transport)
-or `(tateCohomologyFunctor i).map` of a coefficient morphism.  The leading
-`eqToHom` is the object cast identifying the codomain of the group-transported
-iso `CI'` — which lands in the pullback subgroup
-`(corLayerSubgroup (corLayerSubgroup H V) (quotOfQuot V U)).comap
-(QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm` — with `corLayerSubgroup H U`, via
-`comap_corLayerSubgroup_infTransEquiv`.  As a *standalone* equation this cast is
-necessary: the two subgroups are only propositionally equal, so without it the
-two sides of `≫` have non-defeq endpoint objects (see this task's `notes:`).
-
-Proof deferred to `profinite-cohom-18-2-4-1-2-1-1-4`.  Route: rewrite every
-`.hom`/`.map`/`eqToHom` factor as `HomologicalComplex.homologyMap _ i` of a Tate
-chain map in the single category `CochainComplex (ModuleCat k) ℤ`
-(`tateCohomologyIsoOfCompatiblePair` = `homologyFunctor.mapIso
-(tateComplexIsoOfCompatiblePair …)`; `tateCohomologyFunctor = tateComplexFunctor
-⋙ homologyFunctor`), collapse with `← HomologicalComplex.homologyMap_comp`,
-`congr 1`, and close the chain equality by `hom_ext`/`ModuleCat.hom_ext`/
-`LinearMap.ext` — the coefficient isos are all the identity on underlying
-vectors and the group relabels compose via the shared MonoidHom identity. -/
--- blueprint.tex profinite-cohom:functor-limit (b) — residual coeff/relabel identity of the LHS
--- transport
-theorem tateLayerRes_transport_lhs_coeffRelabel
+/-- Chain-level residual of `tateLayerRes_transport_lhs_coeffRelabel`: the seven-factor
+composite at the level of Tate cochain complexes (no homology), with the interior object
+cast `eqToHom hcx` along `comap_corLayerSubgroup_infTransEquiv`.  Closed degreewise on the
+cochain and chain halves of the Tate complex by the group-relabel identity
+`corLayer_compat_layerBridge_fold`. -/
+private lemma tateLayerRes_transport_lhs_coeffRelabel_chain
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
-    (i : ℤ) :
-    haveI : (V : Subgroup G).Normal := V.isNormal'
-    haveI : (U : Subgroup G).Normal := U.isNormal'
-    (tateCohomologyIsoOfCompatiblePair
-          (compatiblePairSubEquiv
-            (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
-            (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
-              (quotOfQuot (V : Subgroup G) (U : Subgroup G))))
-          (compatiblePairSubCoeffIso
-            (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
-            (Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU)
-            (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
-              (quotOfQuot (V : Subgroup G) (U : Subgroup G)))) i).hom
-        ≫ eqToHom (by
-            have key : ∀ (S : Subgroup (G ⧸ (U : Subgroup G))) [Finite S],
-                S = corLayerSubgroup H (U : Subgroup G) →
-                _root_.tateCohomology (Rep.res S.subtype (Rep.quotientToInvariants A
-                    (U : Subgroup G))) i =
-                  _root_.tateCohomology
-                    (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
-                      (Rep.quotientToInvariants A (U : Subgroup G))) i := by
-  -- Length (≈110 code lines, rule 6 > 100): necessary — seven Tate-chain factors must be
-  -- turned into `homologyMap`s, one interior object cast folded, and the chain residual
-  -- closed degreewise on both the cochain and chain halves of the Tate complex.  Extraction
-  -- done: the two subgroup-congruence casts (`tateComplex_res_congr_subgroup`,
-  -- `tateCohomology_res_congr_subgroup`) and the cochain-half group identity
-  -- (`corLayer_compat_layerBridge_fold`) are separate lemmas.  The chain-level residual
-  -- (`hchain`) is not extracted: its statement is the full seven-factor composite over the
-  -- pulled-back subgroup and is longer than its proof.  Strategy is not circular; the
-  -- constructions are Mathlib's (`tateComplexIsoOfCompatiblePair`, `ConnectData`).
-              intro S _ hS; subst hS; congr 1
-            exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU))
-        ≫ (tateCohomologyIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G))
-            (tateLayerRelabelIso A H) i).hom
-        ≫ (_root_.tateCohomologyFunctor i).map fixedInclRes
-      = (tateCohomologyIsoOfCompatiblePair
-            (corLayerEquiv (corLayerSubgroup H (V : Subgroup G))
-              (quotOfQuot (V : Subgroup G) (U : Subgroup G)))
-            (tateLayerRelabelIso (Rep.quotientToInvariants A (V : Subgroup G))
-              (corLayerSubgroup H (V : Subgroup G))) i).hom
-          ≫ (_root_.tateCohomologyFunctor i).map fixedInclRes
-          ≫ layerBridgeTateHom A H hVU i := by
-  have : (V : Subgroup G).Normal := V.isNormal'
-  have : (U : Subgroup G).Normal := U.isNormal'
-  simp only [tateCohomologyIsoOfCompatiblePair, Functor.mapIso_hom, layerBridgeTateHom,
-    _root_.tateCohomologyFunctor, Functor.comp_map, HomologicalComplex.homologyFunctor_map,
-    tateComplexFunctor_map, Rep.quotientToInvariants]
-  have hcx : tateComplex (Rep.res ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
+    [(V : Subgroup G).Normal] [(U : Subgroup G).Normal]
+    (hcx : tateComplex (Rep.res ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
             (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
             (QuotientGroup.quotientQuotientEquivQuotient
                 (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom).subtype
           (A.quotientToInvariants (U : Subgroup G)))
         = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
-            (A.quotientToInvariants (U : Subgroup G))) := by
-    exact tateComplex_res_congr_subgroup _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
-  have hobj' : _root_.tateCohomology (Rep.res ((corLayerSubgroup
-            (corLayerSubgroup H (V : Subgroup G))
-            (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
+            (A.quotientToInvariants (U : Subgroup G)))) :
+    (tateComplexIsoOfCompatiblePair
+          (compatiblePairSubEquiv
             (QuotientGroup.quotientQuotientEquivQuotient
-                (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom).subtype
-          (A.quotientToInvariants (U : Subgroup G))) i
-        = _root_.tateCohomology (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
-            (A.quotientToInvariants (U : Subgroup G))) i := by
-    exact tateCohomology_res_congr_subgroup _
-      (comap_corLayerSubgroup_infTransEquiv (H := H) hVU) i
-  have hfold : (eqToHom hobj' : _ ⟶ _)
-      = HomologicalComplex.homologyMap (eqToHom hcx) i := by
-    rw [← HomologicalComplex.homologyFunctor_map, eqToHom_map]
-    rfl
-  rw [hfold]
-  let : Fintype (↥H ⧸ ((U : Subgroup G).subgroupOf H)) := Fintype.ofFinite _
-  -- All factors are now `HomologicalComplex.homologyMap _ i` of explicit Tate chain
-  -- maps in the single category `CochainComplex (ModuleCat k) ℤ` (the `eqToHom`
-  -- object cast has been folded into `homologyMap (eqToHom hcx) i` via `hfold`).
-  -- Machine-checked reduction: it suffices to prove the identity at the level of
-  -- the underlying Tate cochain complexes; applying the homology functor (which
-  -- preserves composition) then yields the cohomology-level goal.  The chain-level
-  -- obligation is strictly smaller: no homology, purely chain maps closable
-  -- degreewise.
-  suffices hchain :
-      (tateComplexIsoOfCompatiblePair
-            (compatiblePairSubEquiv
-              (QuotientGroup.quotientQuotientEquivQuotient
-                  (V : Subgroup G) (U : Subgroup G) hVU).symm
-              (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
-                (quotOfQuot (V : Subgroup G) (U : Subgroup G))))
-            (compatiblePairSubCoeffIso
-              (QuotientGroup.quotientQuotientEquivQuotient
-                  (V : Subgroup G) (U : Subgroup G) hVU).symm
-              (Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU)
-              (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
-                (quotOfQuot (V : Subgroup G) (U : Subgroup G))))).hom
-          ≫ eqToHom hcx
-          ≫ (tateComplexIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G))
-              (tateLayerRelabelIso A H)).hom
-          ≫ tateComplex.map fixedInclRes
-        = (tateComplexIsoOfCompatiblePair
-              (corLayerEquiv (corLayerSubgroup H (V : Subgroup G))
-                (quotOfQuot (V : Subgroup G) (U : Subgroup G)))
-              (tateLayerRelabelIso (A.quotientToInvariants (V : Subgroup G))
-                (corLayerSubgroup H (V : Subgroup G)))).hom
-          ≫ tateComplex.map fixedInclRes
-          ≫ (tateComplexIsoOfCompatiblePair
-              (layerBridgeEquiv H (V : Subgroup G) (U : Subgroup G) hVU).symm
-              (Iso.refl (doublyLayeredCoeffRelabel A H hVU))).hom
-          ≫ tateComplex.map (layerBridgeCoeffIncl A H hVU) by
-    have h2 := (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) i).congr_map
-      hchain
-    simp only [HomologicalComplex.homologyFunctor_map,
-      HomologicalComplex.homologyMap_comp] at h2
-    exact h2
+                (V : Subgroup G) (U : Subgroup G) hVU).symm
+            (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
+              (quotOfQuot (V : Subgroup G) (U : Subgroup G))))
+          (compatiblePairSubCoeffIso
+            (QuotientGroup.quotientQuotientEquivQuotient
+                (V : Subgroup G) (U : Subgroup G) hVU).symm
+            (Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU)
+            (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
+              (quotOfQuot (V : Subgroup G) (U : Subgroup G))))).hom
+        ≫ eqToHom hcx
+        ≫ (tateComplexIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G))
+            (tateLayerRelabelIso A H)).hom
+        ≫ tateComplex.map fixedInclRes
+      = (tateComplexIsoOfCompatiblePair
+            (corLayerEquiv (corLayerSubgroup H (V : Subgroup G))
+              (quotOfQuot (V : Subgroup G) (U : Subgroup G)))
+            (tateLayerRelabelIso (A.quotientToInvariants (V : Subgroup G))
+              (corLayerSubgroup H (V : Subgroup G)))).hom
+        ≫ tateComplex.map fixedInclRes
+        ≫ (tateComplexIsoOfCompatiblePair
+            (layerBridgeEquiv H (V : Subgroup G) (U : Subgroup G) hVU).symm
+            (Iso.refl (doublyLayeredCoeffRelabel A H hVU))).hom
+        ≫ tateComplex.map (layerBridgeCoeffIncl A H hVU) := by
+  -- Length (~41 code lines, rule 6): necessary — one interior-cast rewrite, then a degreewise
+  -- close of the two halves (cochains / chains) of the Tate `ConnectData` complex, each a
+  -- Mathlib `cochainsMap`/`chainsMap` collapse followed by the group identity.  The shared
+  -- group identity is already extracted (`corLayer_compat_layerBridge_fold`); the two halves
+  -- use different Mathlib APIs (`cochainsMap_f` on functions vs `chainsMap_f_hom` on
+  -- `Finsupp`), so no common lemma remains to extract.  Not circular.
   -- Chain-level residual: a composite equality of Tate cochain-complex relabel
   -- isomorphisms (no homology).  Close degreewise (`HomologicalComplex.hom_ext`
   -- → `ModuleCat.hom_ext` → `LinearMap.ext`) via the relabel identities
@@ -561,10 +466,9 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
     simp only [LinearMap.comp_apply, Finsupp.lsingle_apply,
       groupHomology.chainsMap_f_hom, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single,
       Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single]
-    -- The coefficient factors agree definitionally (`rfl`, discharged above): all
-    -- factors are identity-on-`A`-vectors / honest subtype coercions.  The
-    -- reindexing tuple `F₁ ∘ x = F₂ ∘ x` reduces (pointwise) to a single composite
-    -- group-relabel identity on the layer group, filed as the child below.
+    -- The coefficient factors agree definitionally (`rfl`): all factors are
+    -- identity-on-`A`-vectors / honest subtype coercions.  The reindexing tuple `F₁ ∘ x = F₂ ∘ x` reduces
+    -- (pointwise) to a single composite group-relabel identity on the layer group.
     refine congrArg₂ Finsupp.single ?_ rfl
     funext j
     simp only [Function.comp_apply, MonoidHom.coe_comp, MonoidHom.id_comp,
@@ -581,6 +485,117 @@ theorem tateLayerRes_transport_lhs_coeffRelabel
     rw [← MulEquiv.symm_apply_eq, MulEquiv.eq_symm_apply,
       ← corLayer_compat_layerBridge_fold H hVU]
     simp only [MulEquiv.apply_symm_apply]
+
+-- Heartbeats: green at the 200000 default in the port (measured by the port build; the
+-- source carried a 400000 override here).
+-- BUMP: A.1 — the `ConnectData.map_f` seam (`tateComplex` abbrev vs `.cochainComplex`) is only
+-- unifiable at `default` transparency (BUMP.md A.1, translation 5).
+-- BUMP: A.1 — the `tateCohomologyIsoOfCompatiblePair`/`tateCohomologyFunctor` unfolding
+-- (`simp only`, `Functor.mapIso_hom`) only matches at `default` transparency.
+set_option backward.isDefEq.respectTransparency.types false in
+omit [CompactSpace ↥H] in
+/-- **Residual coefficient/relabel identity** (`profinite-cohom-18-2-4-1-2-1-1-4`)
+for the LHS transport, after the group-transport step
+`tateRes_transport_lhs_groupNat` (`-1-1-3`) has been applied and the shared
+`tateRes` factor cancelled.
+
+This identity carries NO `tateRes` factor: every factor is either a
+`tateCohomologyIsoOfCompatiblePair` iso (a group-relabel/coefficient transport)
+or `(tateCohomologyFunctor i).map` of a coefficient morphism.  The leading
+`eqToHom` is the object cast identifying the codomain of the group-transported
+iso `CI'` — which lands in the pullback subgroup
+`(corLayerSubgroup (corLayerSubgroup H V) (quotOfQuot V U)).comap
+(QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm` — with `corLayerSubgroup H U`, via
+`comap_corLayerSubgroup_infTransEquiv`.  As a *standalone* equation this cast is
+necessary: the two subgroups are only propositionally equal, so without it the
+two sides of `≫` have non-defeq endpoint objects (see this task's `notes:`).
+
+Proof deferred to `profinite-cohom-18-2-4-1-2-1-1-4`.  Route: rewrite every
+`.hom`/`.map`/`eqToHom` factor as `HomologicalComplex.homologyMap _ i` of a Tate
+chain map in the single category `CochainComplex (ModuleCat k) ℤ`
+(`tateCohomologyIsoOfCompatiblePair` = `homologyFunctor.mapIso
+(tateComplexIsoOfCompatiblePair …)`; `tateCohomologyFunctor = tateComplexFunctor
+⋙ homologyFunctor`), collapse with `← HomologicalComplex.homologyMap_comp`,
+`congr 1`, and close the chain equality by `hom_ext`/`ModuleCat.hom_ext`/
+`LinearMap.ext` — the coefficient isos are all the identity on underlying
+vectors and the group relabels compose via the shared MonoidHom identity. -/
+-- blueprint.tex profinite-cohom:functor-limit (b) — residual coeff/relabel identity of the LHS
+-- transport
+theorem tateLayerRes_transport_lhs_coeffRelabel
+    {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
+    (i : ℤ) :
+    haveI : (V : Subgroup G).Normal := V.isNormal'
+    haveI : (U : Subgroup G).Normal := U.isNormal'
+    (tateCohomologyIsoOfCompatiblePair
+          (compatiblePairSubEquiv
+            (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
+            (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
+              (quotOfQuot (V : Subgroup G) (U : Subgroup G))))
+          (compatiblePairSubCoeffIso
+            (QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) hVU).symm
+            (Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU)
+            (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
+              (quotOfQuot (V : Subgroup G) (U : Subgroup G)))) i).hom
+        ≫ eqToHom (by
+            have key : ∀ (S : Subgroup (G ⧸ (U : Subgroup G))) [Finite S],
+                S = corLayerSubgroup H (U : Subgroup G) →
+                _root_.tateCohomology (Rep.res S.subtype (Rep.quotientToInvariants A
+                    (U : Subgroup G))) i =
+                  _root_.tateCohomology
+                    (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
+                      (Rep.quotientToInvariants A (U : Subgroup G))) i := by
+              intro S _ hS; subst hS; congr 1
+            exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU))
+        ≫ (tateCohomologyIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G))
+            (tateLayerRelabelIso A H) i).hom
+        ≫ (_root_.tateCohomologyFunctor i).map fixedInclRes
+      = (tateCohomologyIsoOfCompatiblePair
+            (corLayerEquiv (corLayerSubgroup H (V : Subgroup G))
+              (quotOfQuot (V : Subgroup G) (U : Subgroup G)))
+            (tateLayerRelabelIso (Rep.quotientToInvariants A (V : Subgroup G))
+              (corLayerSubgroup H (V : Subgroup G))) i).hom
+          ≫ (_root_.tateCohomologyFunctor i).map fixedInclRes
+          ≫ layerBridgeTateHom A H hVU i := by
+  -- Length (~35 code lines after extraction; rule 6): the seven Tate factors are turned
+  -- into `homologyMap`s of chain maps (`simp only` + the folded interior cast `hfold`), and
+  -- the chain-level residual is the extracted lemma
+  -- `tateLayerRes_transport_lhs_coeffRelabel_chain`; the two subgroup-congruence casts are
+  -- `tateComplex_res_congr_subgroup` / `tateCohomology_res_congr_subgroup`, the group identity
+  -- is `corLayer_compat_layerBridge_fold`.  What remains is the cast bookkeeping (`hcx`,
+  -- `hobj'`), which must sit in the instance context of this statement.  Not circular; the
+  -- constructions are Mathlib's (`tateComplexIsoOfCompatiblePair`, `ConnectData`).
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  simp only [tateCohomologyIsoOfCompatiblePair, Functor.mapIso_hom, layerBridgeTateHom,
+    _root_.tateCohomologyFunctor, Functor.comp_map, HomologicalComplex.homologyFunctor_map,
+    tateComplexFunctor_map, Rep.quotientToInvariants]
+  have hcx : tateComplex (Rep.res ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
+            (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
+            (QuotientGroup.quotientQuotientEquivQuotient
+                (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom).subtype
+          (A.quotientToInvariants (U : Subgroup G)))
+        = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
+            (A.quotientToInvariants (U : Subgroup G))) := by
+    exact tateComplex_res_congr_subgroup _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
+  have hobj' : _root_.tateCohomology (Rep.res ((corLayerSubgroup
+            (corLayerSubgroup H (V : Subgroup G))
+            (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
+            (QuotientGroup.quotientQuotientEquivQuotient
+                (V : Subgroup G) (U : Subgroup G) hVU).symm.toMonoidHom).subtype
+          (A.quotientToInvariants (U : Subgroup G))) i
+        = _root_.tateCohomology (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
+            (A.quotientToInvariants (U : Subgroup G))) i := by
+    exact tateCohomology_res_congr_subgroup _
+      (comap_corLayerSubgroup_infTransEquiv (H := H) hVU) i
+  have hfold : (eqToHom hobj' : _ ⟶ _)
+      = HomologicalComplex.homologyMap (eqToHom hcx) i := by
+    rw [← HomologicalComplex.homologyFunctor_map, eqToHom_map]
+    rfl
+  rw [hfold]
+  have h2 := (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) i).congr_map
+    (tateLayerRes_transport_lhs_coeffRelabel_chain A H hVU hcx)
+  simp only [HomologicalComplex.homologyFunctor_map, HomologicalComplex.homologyMap_comp] at h2
+  exact h2
 
 -- No `maxHeartbeats` override needed (hygiene-heartbeats-8): elaborates under the
 -- 200000 default (former 1600000 override retired).

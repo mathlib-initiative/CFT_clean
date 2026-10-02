@@ -48,7 +48,7 @@
    "CFT.ProfiniteCohomology.normEndo",
    "CFT.ProfiniteCohomology.coindCoinvIso"
   ],
-  "note": "Declared by its (inherited) maxRecDepth marker; seamcheck did not finish minimising this row (captured=false: unminimised superset, not judged by the gate). The proof rewrites with the element readoffs `coindCoinvIso_hom_apply`, `coeffNorm_hom_apply_mk`, `normEndo_coind_apply` after a `change` folding both coind maps to their readoffs; coindFixedIso/coindFixedEquiv (api-lemma, port-profinitecohomology-l07-3) and normEndo (api-lemma, port-classformations-l09-1) already have verdicts. Task port-profinitecohomology-l21-1."
+  "note": "Declared by its (inherited) maxRecDepth marker; DEFAULT-FAIL in seamcheck (the harness's default-transparency re-check hits its 400000-heartbeat limit at `whnf`), so the recorded set is an unminimised superset and the gate does not judge it. The proof rewrites with the element readoffs `coindCoinvIso_hom_apply`, `coeffNorm_hom_apply_mk`, `normEndo_coind_apply` after a `change` folding both coind maps to their readoffs. Verdicts: coindFixedIso/coindFixedEquiv api-lemma (port-profinitecohomology-l07-3), normEndo api-lemma (port-classformations-l09-1), coindCoinvIso api-lemma (this task). Task port-profinitecohomology-l21-1."
  },
  "CFT.ProfiniteCohomology.CoeffNormCoindBridge::maxRecDepth=4000::coindCoinvIso_hom_apply": {
   "cause": "construction",
@@ -58,7 +58,7 @@
    "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
    "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso"
   ],
-  "note": "Declared by its (inherited) maxRecDepth marker; seamcheck did not finish minimising this row (captured=false), so its recorded set is an unminimised superset and the gate does not judge it. The proof folds the four-factor Ind-route composite defining `coindCoinvIso` (Rep.indCoindIso / corLayerCoinvCoeffIso / quotientToCoinvariantsInd*Iso) to its nested application by `show ... from rfl`, then reads off generators with the existing API (`Representation.coindMap_coe_apply_apply`, `Rep.indToCoindAux_*`). The `respectTransparency.types` flag of the source and its `erw` are gone. quotientToCoinvariantsInd(CorLayer)Iso have api-lemma verdicts (port-profinitecohomology-l08-2); coindCoinvIso is the generator readoff this theorem itself provides. Task port-profinitecohomology-l21-1."
+  "note": "Declared by its (inherited) maxRecDepth marker; DEFAULT-FAIL in seamcheck (the harness's default-transparency re-check hits its 400000-heartbeat limit at `whnf`), so the recorded set is an unminimised superset and the gate does not judge it. The proof folds the four-factor Ind-route composite through the normal-form API lemma `coindCoinvIso_hom` (then `rfl` across the Mathlib `quotientToCoinvariantsFunctor.obj` seam), then reads off generators with the existing API (`Representation.coindMap_coe_apply_apply`, `Rep.indToCoindAux_*`) and the new `corLayerCoinvCoeffIso_hom_hom_apply` (rewritten by `rw`). The `respectTransparency.types` flag of the source and its `erw` are gone. Verdicts: coindCoinvIso, corLayerCoinvCoeffIso api-lemma (this task); quotientToCoinvariantsInd(CorLayer)Iso api-lemma (port-profinitecohomology-l08-2). Task port-profinitecohomology-l21-1."
  },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
@@ -145,17 +145,28 @@
   "needs": [
    "CFT.Foundations.compatiblePairSubCoeffIso"
   ],
-  "note": "Inherited flag (BUMP A.1 translation 5): the degreewise `ConnectData.map_f` / `cochainsMap_comp` collapse of the seven-factor Tate chain composite unifies the `tateComplex` abbrev against its `.cochainComplex` presentation only at default transparency; without the flag `ConnectData.map_comp_map` does not match. seamcheck did not finish minimising this row (captured=false: the recorded set is an unminimised superset and the gate does not judge it); the only `ours` constant recorded is the Foundations compatible-pair coefficient iso. The port extracted the two subgroup-congruence object casts (`tateComplex_res_congr_subgroup`, `tateCohomology_res_congr_subgroup`) and reused `corLayer_compat_layerBridge_fold` for the cochain-part group identity. Task port-profinitecohomology-l21-1."
+  "note": "Inherited flag (BUMP A.1 translation 5): the opening `simp only [tateCohomologyIsoOfCompatiblePair, Functor.mapIso_hom, …]` that turns the seven Tate factors into `homologyMap`s only matches at default transparency (measured: without the flag `Functor.mapIso_hom` and `homologyFunctor_map` are reported unused and the closing `exact` fails). The chain-level residual is the extracted lemma `tateLayerRes_transport_lhs_coeffRelabel_chain` (separately annotated, captured). This row is DEFAULT-FAIL in seamcheck: the harness's own default-transparency re-check hits its 400000-heartbeat limit (`timeout at whnf`), so the recorded set is an unminimised superset and the gate does not judge it; its only `ours` constant, compatiblePairSubCoeffIso, has a verdict (difficult, this task). Task port-profinitecohomology-l21-1."
+ },
+ "CFT.ProfiniteCohomology.TateDeflationRestrictionCompat::backward.isDefEq.respectTransparency.types=false::tateLayerRes_transport_lhs_coeffRelabel_chain": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.compatiblePairSubCoeffIso",
+   "CFT.ProfiniteCohomology.layerBridgeCoeffIncl",
+   "CFT.ProfiniteCohomology.layerBridgeCoeffLin",
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+  ],
+  "note": "Chain-level residual extracted from `tateLayerRes_transport_lhs_coeffRelabel` (review round 1). Inherited flag (BUMP A.1 translation 5): the degreewise `ConnectData.map_f` / `cochainsMap_comp` collapse of the seven-factor Tate chain composite unifies the `tateComplex` abbrev against its `.cochainComplex` presentation only at default transparency. Captured row (seamcheck .lake/seams-r2-after.json): the coefficient composite in both halves is closed by defeq (`congr 1` / `congrArg₂ Finsupp.single ?_ rfl`) through four identity-on-vectors coefficient isos. tateLayerRelabelIso and compatiblePairSubCoeffIso are `difficult` (port-profinitecohomology-l09-1; this task: simp erases the rfl API lemma into defeq, `rw` times out at kabstract), layerBridgeCoeffIncl and layerBridgeCoeffLin have api-lemma verdicts. Task port-profinitecohomology-l21-1."
  },
  "CFT.ProfiniteCohomology.TateDeflationRestrictionCompat::maxHeartbeats=400000::hSide_deflation_transition_transport_inner_zero": {
   "cause": "construction",
   "needs": [
    "CFT.ProfiniteCohomology.deflationTateZero",
-   "CFT.ProfiniteCohomology.layerBridgeTateHom",
    "CFT.ProfiniteCohomology.layerBridgeCoeffIncl",
+   "CFT.ProfiniteCohomology.layerBridgeCoeffLin",
+   "CFT.ProfiniteCohomology.layerBridgeEquiv",
    "CFT.ProfiniteCohomology.tateLayerRelabelIso"
   ],
-  "note": "Declared by its (inherited, measured) heartbeat marker only; no transparency flag. seamcheck did not finish minimising this row (captured=false: the recorded set is an unminimised superset and the gate does not judge it). The degree-0 clause goes through `tateZero\u03c0` and the helper lemmas `tateZero\u03c0_eqToHom_fintype` / `tateZero\u03c0_comp_tateLayerResCast` (`tateLayerResCast` is now `@[implicit_reducible]`); deflationTateZero, layerBridgeCoeffIncl and tateLayerRelabelIso have api-lemma verdicts. Task port-profinitecohomology-l21-1."
+  "note": "Declared by its (inherited, measured) heartbeat marker only; no transparency flag. seamcheck could not minimise this row (captured=false: its minimisation hits the harness's 400000-heartbeat limit at `isDefEq`), so the recorded set is an unminimised superset and the gate does not judge it. The degree-0 clause goes through `tateZeroπ` and the helper lemmas `tateZeroπ_eqToHom_fintype` / `tateZeroπ_comp_tateLayerResCast` (`tateLayerResCast` is `@[implicit_reducible]`). `layerBridgeTateHom` is now `@[implicit_reducible]` (verdict tagged, this task) and has left the recorded set (.lake/seams-r2-after.json). Verdicts: deflationTateZero, layerBridgeCoeffIncl, layerBridgeCoeffLin, layerBridgeEquiv api-lemma; tateLayerRelabelIso difficult (port-profinitecohomology-l09-1). Task port-profinitecohomology-l21-1."
  },
  "CFT.ProfiniteCohomology.TateNegOneCounitConj::backward.isDefEq.respectTransparency.types=false::cosetSumModHomZero_eq_homologyIsoOp_hom_conj": {
   "cause": "construction",

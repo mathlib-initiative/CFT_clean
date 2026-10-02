@@ -50,9 +50,6 @@ open CategoryTheory CFT.ProfiniteCohomology Representation
 
 namespace CFT.ClassFormations
 
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
-attribute [local instance] Fintype.ofFinite
-
 universe u
 
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]

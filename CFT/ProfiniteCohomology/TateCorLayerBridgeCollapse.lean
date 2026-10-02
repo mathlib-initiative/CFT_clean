@@ -81,6 +81,7 @@ noncomputable abbrev einfTrans {V U : Subgroup G} [V.Normal] [U.Normal]
     (inferInstance : U.Normal).map (QuotientGroup.mk' V) (QuotientGroup.mk'_surjective V)
   (QuotientGroup.quotientQuotientEquivQuotient V U hVU).symm
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Corestriction intertwining (U-corner over the infTrans relabel).**  The
 general finite-group naturality `tateCor_comp_tateCohomologyIsoOfCompatiblePair`
 instantiated at `e := (infTransEquiv V U hVU).symm`, coefficient iso
@@ -186,11 +187,12 @@ variable {k G : Type u} [CommRing k]
   [CompactSpace G] [TotallyDisconnectedSpace G]
   (A : Rep k G) (H : Subgroup G)
 
+omit [TotallyDisconnectedSpace G] in
 -- Performance: measured proof cost ~5k heartbeats (`hygiene-heartbeats-20`);
 -- the former `maxHeartbeats 3200000` override was retired (default budget suffices).
--- BUMP: A.1 — the `ConnectData.map_f` seam (`tateComplex` abbrev vs `.cochainComplex`) is only
--- unifiable at `default` transparency (BUMP.md A.1, translation 5; same knob as the restriction-side
--- sibling `tateLayerRes_transport_lhs_coeffRelabel`).
+-- BUMP.md A.1: the `ConnectData.map_f` seam (`tateComplex` abbrev vs `.cochainComplex`) is
+-- only unifiable at `default` transparency (BUMP.md A.1, translation 5; same knob as the
+-- restriction-side sibling `tateLayerRes_transport_lhs_coeffRelabel`).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Chain-level pure relabel identity** (the strictly smaller obligation of
 `tateCorLayerBridge_relabel`): the same fold-image identity, but at the level of
@@ -199,7 +201,8 @@ homology.  Closable degreewise (`HomologicalComplex.hom_ext` → cochains/chains
 the group-relabel fold `corLayer_compat_layerBridge_fold` +
 `relabelTate_subgroupCongr_eqToHom'` for the interior object cast), closely
 mirroring the RESTRICTION-side sibling `tateLayerRes_transport_lhs_coeffRelabel`. -/
--- blueprint.tex profinite-cohom:functor-limit (c) — chain-level Tate image of the group-relabel fold
+-- blueprint.tex profinite-cohom:functor-limit (c)
+--   (chain-level Tate image of the group-relabel fold)
 theorem tateCorLayerBridge_relabel_chain
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (hVH : (V : Subgroup G) ≤ H) (hUH : (U : Subgroup G) ≤ H) (i : ℤ) :
@@ -235,11 +238,14 @@ theorem tateCorLayerBridge_relabel_chain
                 tateComplex (Rep.res S.subtype (Rep.quotientToInvariants A (U : Subgroup G)))
                   = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
                       (Rep.quotientToInvariants A (U : Subgroup G))) := by
-              intro S _ hS; subst hS; congr 1 <;> exact Subsingleton.elim _ _
+              intro S _ hS; subst hS; congr 1
             exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)) := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
+  -- `i` is part of port-source's statement but unused at chain level; keep the binder
+  -- (sigdiff compares binder names) and silence the linter with a use.
+  have _ := i
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
     (inferInstance : (U : Subgroup G).Normal).map (QuotientGroup.mk' (V : Subgroup G))
       (QuotientGroup.mk'_surjective (V : Subgroup G))
   have hcx : tateComplex (Rep.res ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
@@ -252,7 +258,7 @@ theorem tateCorLayerBridge_relabel_chain
         tateComplex (Rep.res S.subtype (Rep.quotientToInvariants A (U : Subgroup G)))
           = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
               (Rep.quotientToInvariants A (U : Subgroup G))) := by
-      intro S _ hS; subst hS; congr 1 <;> exact Subsingleton.elim _ _
+      intro S _ hS; subst hS; congr 1
     exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
   -- Restate the goal with the trailing object cast written *literally* as
   -- `eqToHom hcx` (defeq to the statement's inline proof by proof irrelevance),
@@ -294,7 +300,6 @@ theorem tateCorLayerBridge_relabel_chain
   simp only [CochainComplex.ConnectData.map_f]
   obtain (m | m) := m
   · -- cochains part `fL`
-    congr 1
     simp only [relabelCochains, ← groupCohomology.cochainsMap_comp]
     apply ModuleCat.hom_ext
     refine LinearMap.ext fun x => funext fun g => ?_
@@ -304,7 +309,7 @@ theorem tateCorLayerBridge_relabel_chain
     congr 1
     congr 1
     funext j
-    simp only [Function.comp_apply, MonoidHom.coe_comp, MonoidHom.id_comp,
+    simp only [Function.comp_apply, MonoidHom.coe_comp,
       MonoidHom.comp_id, MulEquiv.coe_toMonoidHom]
     -- Goal: `layerBridge.symm (corLayerEquiv(H,U).symm (g j))`
     --   `= corLayerEquiv(KV).symm (compatiblePairSubEquiv einfTrans (subgroupCongr (g j)))`.
@@ -314,7 +319,6 @@ theorem tateCorLayerBridge_relabel_chain
     rw [MulEquiv.apply_symm_apply] at hf
     rw [hf, MulEquiv.symm_apply_apply]
   · -- chains part `fK`
-    congr 1
     simp only [relabelChains, ← groupHomology.chainsMap_comp]
     apply ModuleCat.hom_ext
     refine Finsupp.lhom_ext' fun x => ?_
@@ -325,9 +329,10 @@ theorem tateCorLayerBridge_relabel_chain
     refine congrArg₂ Finsupp.single ?_ rfl
     funext j
     simp only [Function.comp_apply, MonoidHom.coe_comp, MonoidHom.id_comp,
-      MonoidHom.comp_id, MulEquiv.coe_toMonoidHom, MulEquiv.symm_symm]
+      MulEquiv.coe_toMonoidHom, MulEquiv.symm_symm]
     -- Goal: `corLayerEquiv(H,U) (layerBridge (x j))`
-    --   `= (subgroupCongr).symm (compatiblePairSubEquiv einfTrans .symm (corLayerEquiv(KV) (x j)))`.
+    --   `= (subgroupCongr).symm`
+    --     `(compatiblePairSubEquiv einfTrans .symm (corLayerEquiv(KV) (x j)))`.
     -- Close by the forward fold at `w := layerBridge (x j)`.
     have hf := corLayer_compat_layerBridge_fold H hVU
       (layerBridgeEquiv H (V : Subgroup G) (U : Subgroup G) hVU (x j))
@@ -335,6 +340,7 @@ theorem tateCorLayerBridge_relabel_chain
     rw [← hf]
     simp only [MulEquiv.symm_apply_apply]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Pure relabel-iso identity** — the Tate image of the group-relabel fold
 `corLayer_compat_layerBridge_fold`, carrying NO `tateCor`.  Every factor is a
 `tateCohomologyIsoOfCompatiblePair` relabel iso. -/
@@ -349,7 +355,8 @@ theorem tateCorLayerBridge_relabel
         (QuotientGroup.mk'_surjective (V : Subgroup G))
     (tateCohomologyIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G)).symm
           (corLayerCoeffIso (A := A) (H := H) hUH) i).hom
-      = (tateCohomologyIsoOfCompatiblePair (layerBridgeEquiv H (V : Subgroup G) (U : Subgroup G) hVU).symm
+      = (tateCohomologyIsoOfCompatiblePair
+            (layerBridgeEquiv H (V : Subgroup G) (U : Subgroup G) hVU).symm
             (corLayerBridgeCoeffIso A H hVU hVH) i).inv
         ≫ (tateCohomologyIsoOfCompatiblePair
               (corLayerEquiv (corLayerSubgroup H (V : Subgroup G))
@@ -374,7 +381,7 @@ theorem tateCorLayerBridge_relabel
                   tateCohomology
                     (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
                       (Rep.quotientToInvariants A (U : Subgroup G))) i := by
-              intro S _ hS; subst hS; congr 1 <;> exact Subsingleton.elim _ _
+              intro S _ hS; subst hS; congr 1
             exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)) := by
   -- Move `LB.inv` to the left: reduce to the composite identity
   --   `LB.hom ≫ isoCorU.hom = isoCorKV.hom ≫ isoInfSub.hom ≫ eqToHom`.
@@ -391,7 +398,7 @@ theorem tateCorLayerBridge_relabel
         tateComplex (Rep.res S.subtype (Rep.quotientToInvariants A (U : Subgroup G)))
           = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
               (Rep.quotientToInvariants A (U : Subgroup G))) := by
-      intro S _ hS; subst hS; congr 1 <;> exact Subsingleton.elim _ _
+      intro S _ hS; subst hS; congr 1
     exact key _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
   -- Machine-checked reduction: it suffices to prove the identity at the level of
   -- the underlying Tate cochain complexes; applying the homology functor (which
@@ -426,7 +433,7 @@ theorem tateCorLayerBridge_relabel
     have h2 := congrArg
       (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) i).map hchain
     simp only [Functor.map_comp, eqToHom_map] at h2
-    simp only [tateCohomologyIsoOfCompatiblePair, Functor.mapIso_hom]
+    simp only [tateCohomologyIsoOfCompatiblePair]
     exact h2
   exact tateCorLayerBridge_relabel_chain A H hVU hVH hUH i
 
@@ -439,6 +446,7 @@ variable {k G : Type u} [CommRing k]
   [CompactSpace G] [TotallyDisconnectedSpace G]
   (A : Rep k G) (H : Subgroup G)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Tate-level layerBridge / U-corner corestriction collapse** — the deliverable.
 The single-`corLayer` U-corner Tate block
   `isoCorU.hom ≫ tateCor (Rep.quotientToInvariants A U) (corLayerSubgroup H U) i`
@@ -458,7 +466,8 @@ the U-corner `tateCor` across the infTrans relabel with the corestriction
 intertwining `tateInfTrans_cor_Ucorner`.  The interior object cast between the
 `comap` presentation of the corner subgroup and `corLayerSubgroup H U` is
 discharged by proof irrelevance (`comap_corLayerSubgroup_infTransEquiv`). -/
--- blueprint.tex profinite-cohom:functor-limit (c) — Tate layerBridge/U-corner collapse (deliverable)
+-- blueprint.tex profinite-cohom:functor-limit (c)
+--   (Tate layerBridge/U-corner collapse, deliverable)
 theorem tateCorLayerBridge_Ucorner_collapse
     {V U : OpenNormalSubgroup G} (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (hVH : (V : Subgroup G) ≤ H) (hUH : (U : Subgroup G) ≤ H) (i : ℤ) :

@@ -53,8 +53,7 @@ theorem tensorCoeff_naturality (A B A' B' : Rep k G)
       = tensorCoeff A B U
         ≫ fixedRepMap (A ⊗ B) (A' ⊗ B') (MonoidalCategory.tensorHom fA fB) U := by
   ext x
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul a b => rfl
   | add x y hx hy => simp only [map_add, Submodule.coe_add, hx, hy]
 

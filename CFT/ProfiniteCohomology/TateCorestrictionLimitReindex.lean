@@ -153,7 +153,7 @@ computed over the sub-poset `{U ⊆ H}` indexing the per-layer Tate corestrictio
 -- blueprint.tex profinite-cohom:functor-limit (c) (`tateProfinite A i` computed over `{U ⊆ H}`)
 theorem isLimit_whisker_tateProfiniteDiagram (hH : IsOpen (H : Set G)) (i : ℤ) (hi : i ≤ 0) :
     Nonempty (IsLimit ((limit.cone (tateProfiniteDiagram A i hi)).whisker (subposetLE H).ι)) := by
-  haveI := subposetι_initial H hH
+  have := subposetι_initial H hH
   exact ⟨(Functor.Initial.isLimitWhiskerEquiv (subposetLE H).ι _).symm (limit.isLimit _)⟩
 
 omit [TopologicalSpace k] [DiscreteTopology k] in
@@ -177,10 +177,10 @@ theorem isLimit_whisker_tateProfiniteDiagram_res (hH : IsOpen (H : Set G)) (i : 
       isCompact_iff_compactSpace.mp (H.isClosed_of_isOpen hH).isCompact
     Nonempty (IsLimit ((limit.cone (tateProfiniteDiagram (Rep.res H.subtype A) i hi)).whisker
       ((subposetLE H).ι ⋙ restrictionLimitFunctor H))) := by
-  haveI : CompactSpace H := isCompact_iff_compactSpace.mp (H.isClosed_of_isOpen hH).isCompact
-  haveI := subposetι_initial H hH
-  haveI := restrictionLimitFunctor_initial H
-  haveI : ((subposetLE H).ι ⋙ restrictionLimitFunctor H).Initial :=
+  have : CompactSpace H := isCompact_iff_compactSpace.mp (H.isClosed_of_isOpen hH).isCompact
+  have := subposetι_initial H hH
+  have := restrictionLimitFunctor_initial H
+  have : ((subposetLE H).ι ⋙ restrictionLimitFunctor H).Initial :=
     Functor.initial_comp _ _
   exact ⟨(Functor.Initial.isLimitWhiskerEquiv
     ((subposetLE H).ι ⋙ restrictionLimitFunctor H) _).symm (limit.isLimit _)⟩

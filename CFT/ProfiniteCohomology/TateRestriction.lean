@@ -66,18 +66,20 @@ noncomputable def tateProfiniteRes (i : ℤ) :
   else
     tateProfiniteResPos A H i hi
 
+omit [TopologicalSpace k] [DiscreteTopology k] in
 /-- Branch characterisation of `tateProfiniteRes` in the deflation-limit regime
 (`i ≤ 0`): it agrees with `tateProfiniteResNonpos`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (i ≤ 0 branch)
 theorem tateProfiniteRes_of_nonpos (i : ℤ) (hi : i ≤ 0) :
     tateProfiniteRes A H i = tateProfiniteResNonpos A H i hi := by
-  simp only [tateProfiniteRes, dif_pos hi]
+  simp only [tateProfiniteRes, hi, ↓reduceDIte]
 
+omit [TopologicalSpace k] [DiscreteTopology k] in
 /-- Branch characterisation of `tateProfiniteRes` in the colimit regime
 (`i > 0`): it agrees with `tateProfiniteResPos`. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (i > 0 branch)
 theorem tateProfiniteRes_of_pos (i : ℤ) (hi : ¬ i ≤ 0) :
     tateProfiniteRes A H i = tateProfiniteResPos A H i hi := by
-  simp only [tateProfiniteRes, dif_neg hi]
+  simp only [tateProfiniteRes, hi, ↓reduceDIte]
 
 end CFT.ProfiniteCohomology

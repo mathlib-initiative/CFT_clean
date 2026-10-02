@@ -19,7 +19,7 @@ The profinite cup product lives on **continuous** cohomology
 `finiteLayerSystemCont A p` (valued in `TopModuleCat k`, `Colimit.lean`). The
 diagonal layer cups already landed — `finiteLayerCup` and its inflation
 compatibility `finiteLayerCup_naturality` (`CupColimit.lean`) — live on the
-*discrete* `groupCohomology (fixedRep A U) p` layers (`finiteLayerSystem A p`,
+*discrete* `groupCohomology (Rep.quotientToInvariants A U) p` layers (`finiteLayerSystem A p`,
 `FiniteLayers.lean`).
 
 Using the finite-group continuous = discrete cohomology identification
@@ -29,8 +29,9 @@ normal `U ⊴ G` identifies
     (forgetTopModuleCat k).obj ((finiteLayerSystemCont A p).obj U)
       ≅ (finiteLayerSystem A p).obj U
 
-(the layer `G ⧸ U` is finite and discrete, `fixedRepTop A U = discreteModel
-(fixedRep A U)`), we transport the diagonal layer cups onto the **continuous**
+(the layer `G ⧸ U` is finite and discrete, and its coefficient
+`(relInvariantsFunctor k U).obj (discreteModel A)` is isomorphic to
+`discreteModel (Rep.quotientToInvariants A U)` by `relInvariantsDiscreteModelIso`), we transport the diagonal layer cups onto the **continuous**
 finite-layer systems, obtaining a bilinear, diagonal-natural family in exactly
 the shape consumed by the generic bilinear colimit descent
 (`profinite-cohom-1-3-4-2-2-1-1`).
@@ -40,7 +41,8 @@ the shape consumed by the generic bilinear colimit descent
 * `contLayerIso A U p` — the per-layer identification
   `(forgetTopModuleCat k).obj ((finiteLayerSystemCont A p).obj U)
     ≅ (finiteLayerSystem A p).obj U`, i.e. `finiteGroupCohomologyIso` for the
-  finite discrete group `G ⧸ U` and coefficient `fixedRep A U`.
+  finite discrete group `G ⧸ U` and coefficient `Rep.quotientToInvariants A U`, preceded by
+  the coefficient iso `relInvariantsDiscreteModelIso`.
 * `continuousLayerCup A B U p q` — the **transported continuous layer cup**, the
   conjugate of `finiteLayerCup` by `contLayerIso`, a bilinear map on the
   forgetful `ModuleCat`-images of the continuous finite-layer objects.
@@ -68,14 +70,20 @@ variable (A : Rep k G)
 
 /-- The **per-layer continuous = discrete cohomology identification**: for an
 open normal `U ⊴ G`, the finite quotient `G ⧸ U` is finite and discrete, so the
-continuous cohomology of the discrete finite-layer coefficient `fixedRepTop A U =
-discreteModel (fixedRep A U)`, forgotten to `ModuleCat k`, is the ordinary group
-cohomology `groupCohomology (fixedRep A U) p`. Concretely this is
-`finiteGroupCohomologyIso` for the group `G ⧸ U`, matching the objects of the two
-finite-layer systems:
+continuous cohomology of the finite-layer coefficient
+`(relInvariantsFunctor k U).obj (discreteModel A)`, forgotten to `ModuleCat k`, is the ordinary
+group cohomology `groupCohomology (Rep.quotientToInvariants A U) p`. Concretely this is the
+coefficient iso `relInvariantsDiscreteModelIso A U` passed through
+`ContinuousCohomology.functor`, followed by `finiteGroupCohomologyIso` for the group `G ⧸ U`,
+matching the objects of the two finite-layer systems:
 
     (forgetTopModuleCat k).obj ((finiteLayerSystemCont A p).obj U)
-      ≅ (finiteLayerSystem A p).obj U. -/
+      ≅ (finiteLayerSystem A p).obj U.
+
+(Reshaped, `tasks/sources/CONTCOHOM_TOPREP.md` §2: at `port-source` the layer coefficient was
+`fixedRepTop A U = discreteModel (fixedRep A U)` definitionally, so the iso was
+`finiteGroupCohomologyIso` alone; the two carriers are now different subtypes of `A`. The
+statement is unchanged; the same construction is `finiteLayerContApexIso` in `ResSylow.lean`.) -/
 -- blueprint.tex profinite-cohom:functor-limit (d) / profinite-cohom:colim
 noncomputable def contLayerIso (U : (OpenNormalSubgroup G)ᵒᵖ) (p : ℕ) :
     (forgetTopModuleCat k).obj ((finiteLayerSystemCont A p).obj U) ≅
@@ -121,7 +129,7 @@ comparison is `finiteContCochainComplexIso` on one side and
 theorem contLayerIso_eq_bridgeU (U : (OpenNormalSubgroup G)ᵒᵖ) (p : ℕ)
     [T2Space G] :
     contLayerIso A U p = bridgeU A U.unop p := by
-  haveI : DiscreteTopology (G ⧸ (U.unop : Subgroup G)) :=
+  have : DiscreteTopology (G ⧸ (U.unop : Subgroup G)) :=
     QuotientGroup.discreteTopology_iff.mpr U.unop.toOpenSubgroup.isOpen'
   -- The two finite continuous=all-cochains isos share the same underlying
   -- morphism (`contCochainInclusion`).
@@ -186,7 +194,8 @@ theorem contLayerIso_inflation_intertwine (p : ℕ)
     have hinfl : (finiteLayerSystem A p).map f
         = (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℕ) p).map
             (cochainInflationMap A h) := rfl
-    have hcont : (finiteLayerSystemCont A p).map f = continuousInflationMap (discreteModel A) p h := rfl
+    have hcont : (finiteLayerSystemCont A p).map f =
+        continuousInflationMap (discreteModel A) p h := rfl
     rw [hinfl, hcont]
     -- This is exactly the bridge transition square.
     exact (continuousInflationMap_comp_bridgeV A h p).symm
@@ -219,6 +228,7 @@ noncomputable def continuousLayerCup (U : (OpenNormalSubgroup G)ᵒᵖ) (p q : �
 
 variable {A B}
 
+omit [TopologicalSpace k] [DiscreteTopology k] in
 /-- **Generic algebraic transport of bilinear naturality across three
 identifications.** This is the arithmetic-free skeleton of the transported-cup
 naturality: given per-factor identifications (`homA*`/`homB*`/`homAB*` with the
@@ -294,15 +304,11 @@ theorem continuousLayerCup_naturality (p q : ℕ)
   have hcd : ∀ c, (contLayerIso (A ⊗ B : Rep k G) U (p + q)).hom.hom
         ((contLayerIso (A ⊗ B : Rep k G) U (p + q)).inv.hom c) = c := by
     intro c
-    have h := congrArg (fun m : _ ⟶ _ => (ModuleCat.Hom.hom m) c)
-      (contLayerIso (A ⊗ B : Rep k G) U (p + q)).inv_hom_id
-    simpa using h
+    simp
   have hhi : ∀ z, (contLayerIso (A ⊗ B : Rep k G) V (p + q)).inv.hom
       ((contLayerIso (A ⊗ B : Rep k G) V (p + q)).hom.hom z) = z := by
     intro z
-    have h := congrArg (fun m : _ ⟶ _ => (ModuleCat.Hom.hom m) z)
-      (contLayerIso (A ⊗ B : Rep k G) V (p + q)).hom_inv_id
-    simpa using h
+    simp
   simp only [continuousLayerCup, LinearMap.compl₁₂_apply, LinearMap.compr₂_apply]
   refine bilinearTransportNaturality
     (contLayerIso A U p).hom.hom (contLayerIso B U q).hom.hom

@@ -182,27 +182,19 @@ end CorLayerBridgeCoeffIso
 
 section RelabelIdentity
 
-/-- Transport of the Tate complex of a restriction along an equality of finite subgroups
-(the `Fintype` instances are subsingletons); shared by the object casts below (the same helper
-as in `TateDeflationRestrictionCompat.lean`, private there). -/
-private lemma tateComplex_res_congr_subgroup {k Q : Type u} [CommRing k] [Group Q]
-    (X : Rep k Q) {S T : Subgroup Q} [Fintype ↥S] [Fintype ↥T] (h : S = T) :
-    tateComplex (Rep.res S.subtype X) = tateComplex (Rep.res T.subtype X) := by
-  subst h; congr 1; exact Subsingleton.elim _ _
-
 variable {k G : Type u} [CommRing k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
   (A : Rep k G) (H : Subgroup G)
 
--- Proof length (~90 lines). Necessary? Two symmetric degreewise halves (cochains `fL`, chains
--- `fK`) of the same group-relabel fold, plus the `suffices` restating the goal with a literal
--- `eqToHom hcx`. General lemma? The fold itself is `corLayer_compat_layerBridge_fold` and the
--- object cast `tateComplex_res_congr_subgroup` / `relabelTate_subgroupCongr_eqToHom'`; the two
--- halves differ in the API (`cochainsMap` vs `chainsMap`), as in the restriction-side sibling
--- `tateLayerRes_transport_lhs_coeffRelabel_chain`. Construction problem? The coefficient
--- isos are identity on vectors and are closed by `congr 1` (seam, declared below; verdicts:
--- `compatiblePairSubCoeffIso` difficult, `corLayerBridgeCoeffIso` difficult). Not circular.
+-- Proof length (~60 lines). Necessary? Yes: after one rewrite converting the trailing object
+-- cast (`relabelTate_subgroupCongr_eqToHom'`), the proof is two symmetric degreewise halves
+-- (cochains `fL`, chains `fK`) of the same group-relabel fold. General lemma? The fold itself
+-- is `corLayer_compat_layerBridge_fold`; the two halves differ in the API (`cochainsMap` vs
+-- `chainsMap`), as in the restriction-side sibling `tateLayerRes_transport_lhs_coeffRelabel`.
+-- Construction problem? The coefficient isos are identity on vectors and are closed by
+-- `congr 1` (seam, declared below; verdicts: `compatiblePairSubCoeffIso` difficult,
+-- `corLayerBridgeCoeffIso` difficult). Not circular.
 omit [TotallyDisconnectedSpace G] in
 -- Performance: measured proof cost ~5k heartbeats (`hygiene-heartbeats-20`);
 -- the former `maxHeartbeats 3200000` override was retired (default budget suffices).
@@ -264,44 +256,11 @@ theorem tateCorLayerBridge_relabel_chain
   have : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal :=
     (inferInstance : (U : Subgroup G).Normal).map (QuotientGroup.mk' (V : Subgroup G))
       (QuotientGroup.mk'_surjective (V : Subgroup G))
-  have hcx : tateComplex (Rep.res ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
-            (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
-            (einfTrans hVU).toMonoidHom).subtype (Rep.quotientToInvariants A (U : Subgroup G)))
-        = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
-            (Rep.quotientToInvariants A (U : Subgroup G))) := by
-    exact tateComplex_res_congr_subgroup _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
-  -- Restate the goal with the trailing object cast written *literally* as
-  -- `eqToHom hcx` (defeq to the statement's inline proof by proof irrelevance),
-  -- so `relabelTate_subgroupCongr_eqToHom'` can rewrite it syntactically.
-  suffices key :
-      (tateComplexIsoOfCompatiblePair
-            (layerBridgeEquiv H (V : Subgroup G) (U : Subgroup G) hVU).symm
-            (corLayerBridgeCoeffIso A H hVU hVH)).hom
-          ≫ (tateComplexIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G)).symm
-              (corLayerCoeffIso (A := A) (H := H) hUH)).hom
-        = (tateComplexIsoOfCompatiblePair
-              (corLayerEquiv (corLayerSubgroup H (V : Subgroup G))
-                (quotOfQuot (V : Subgroup G) (U : Subgroup G))).symm
-              (corLayerCoeffIso (A := Rep.quotientToInvariants A (V : Subgroup G))
-                (H := corLayerSubgroup H (V : Subgroup G))
-                (Subgroup.map_mono hUH :
-                  quotOfQuot (V : Subgroup G) (U : Subgroup G) ≤
-                    corLayerSubgroup H (V : Subgroup G)))).hom
-          ≫ (tateComplexIsoOfCompatiblePair
-              (compatiblePairSubEquiv (einfTrans hVU)
-                (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
-                  (quotOfQuot (V : Subgroup G) (U : Subgroup G))))
-              (compatiblePairSubCoeffIso (einfTrans hVU)
-                (Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU)
-                (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
-                  (quotOfQuot (V : Subgroup G) (U : Subgroup G))))).hom
-          ≫ eqToHom hcx by
-    exact key
-  -- Convert the trailing `eqToHom hcx` object cast into the pure
+  -- Convert the trailing `eqToHom` object cast into the pure
   -- `relabelTate (subgroupCongr …) ≫ tateComplex.map (eqToHom coeff-cast)` composite,
   -- oriented via `(comap_corLayerSubgroup_infTransEquiv H hVU).symm`.
   rw [← relabelTate_subgroupCongr_eqToHom' (Rep.quotientToInvariants A (U : Subgroup G))
-      (comap_corLayerSubgroup_infTransEquiv (H := H) hVU).symm hcx]
+      (comap_corLayerSubgroup_infTransEquiv (H := H) hVU).symm]
   -- Expose the underlying `ConnectData.map` composites.
   simp only [tateComplexIsoOfCompatiblePair, Iso.trans_hom, relabelTateIso, asIso_hom,
     Functor.mapIso_hom, tateComplexFunctor_map, relabelTate, tateComplex.map,
@@ -350,12 +309,11 @@ theorem tateCorLayerBridge_relabel_chain
     rw [← hf]
     simp only [MulEquiv.symm_apply_apply]
 
--- Proof length (~48 lines). Necessary? Mostly the restatement of the chain-level goal
--- (`suffices hchain`), which must be spelled out to apply the homology functor. General lemma?
--- The chain-level content is already extracted (`tateCorLayerBridge_relabel_chain`), and the
--- object cast by `tateComplex_res_congr_subgroup`. Strategy: reduce to chain level and apply
--- `homologyFunctor`; direct, not circular.
 omit [TotallyDisconnectedSpace G] in
+-- Upstream seam (Mathlib only): `exact h2` matches `homologyFunctor.obj (tateComplex _)` against
+-- `tateCohomology _ i = (tateCohomologyFunctor i).obj _`, which unfolds Mathlib's plain-`def`
+-- `tateCohomologyFunctor` / `tateComplexFunctor`.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Pure relabel-iso identity** — the Tate image of the group-relabel fold
 `corLayer_compat_layerBridge_fold`, carrying NO `tateCor`.  Every factor is a
 `tateCohomologyIsoOfCompatiblePair` relabel iso. -/
@@ -401,50 +359,13 @@ theorem tateCorLayerBridge_relabel
   -- Move `LB.inv` to the left: reduce to the composite identity
   --   `LB.hom ≫ isoCorU.hom = isoCorKV.hom ≫ isoInfSub.hom ≫ eqToHom`.
   rw [Iso.eq_inv_comp]
-  -- The trailing `eqToHom` object cast (`comap` vs `corLayerSubgroup H U`) is the
-  -- image, under the homology functor, of the chain-level cast `eqToHom hcx`.
-  have hcx : tateComplex (Rep.res ((corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
-            (quotOfQuot (V : Subgroup G) (U : Subgroup G))).comap
-            (einfTrans hVU).toMonoidHom).subtype (Rep.quotientToInvariants A (U : Subgroup G)))
-        = tateComplex (Rep.res (corLayerSubgroup H (U : Subgroup G)).subtype
-            (Rep.quotientToInvariants A (U : Subgroup G))) := by
-    exact tateComplex_res_congr_subgroup _ (comap_corLayerSubgroup_infTransEquiv (H := H) hVU)
-  -- Machine-checked reduction: it suffices to prove the identity at the level of
-  -- the underlying Tate cochain complexes; applying the homology functor (which
-  -- preserves composition) yields the cohomology-level goal.  The remaining
-  -- obligation `hchain` is strictly smaller: no homology, purely chain iso
-  -- composites, closable degreewise via the group-relabel fold and
-  -- `relabelTate_subgroupCongr_eqToHom'` (cf. the RESTRICTION-side sibling
-  -- `tateLayerRes_transport_lhs_coeffRelabel`).
-  suffices hchain :
-      (tateComplexIsoOfCompatiblePair
-            (layerBridgeEquiv H (V : Subgroup G) (U : Subgroup G) hVU).symm
-            (corLayerBridgeCoeffIso A H hVU hVH)).hom
-          ≫ (tateComplexIsoOfCompatiblePair (corLayerEquiv H (U : Subgroup G)).symm
-              (corLayerCoeffIso (A := A) (H := H) hUH)).hom
-        = (tateComplexIsoOfCompatiblePair
-              (corLayerEquiv (corLayerSubgroup H (V : Subgroup G))
-                (quotOfQuot (V : Subgroup G) (U : Subgroup G))).symm
-              (corLayerCoeffIso (A := Rep.quotientToInvariants A (V : Subgroup G))
-                (H := corLayerSubgroup H (V : Subgroup G))
-                (Subgroup.map_mono hUH :
-                  quotOfQuot (V : Subgroup G) (U : Subgroup G) ≤
-                    corLayerSubgroup H (V : Subgroup G)))).hom
-          ≫ (tateComplexIsoOfCompatiblePair
-              (compatiblePairSubEquiv (einfTrans hVU)
-                (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
-                  (quotOfQuot (V : Subgroup G) (U : Subgroup G))))
-              (compatiblePairSubCoeffIso (einfTrans hVU)
-                (Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) hVU)
-                (corLayerSubgroup (corLayerSubgroup H (V : Subgroup G))
-                  (quotOfQuot (V : Subgroup G) (U : Subgroup G))))).hom
-          ≫ eqToHom hcx by
-    have h2 := congrArg
-      (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) i).map hchain
-    simp only [Functor.map_comp, eqToHom_map] at h2
-    simp only [tateCohomologyIsoOfCompatiblePair]
-    exact h2
-  exact tateCorLayerBridge_relabel_chain A H hVU hVH hUH i
+  -- The cohomology-level identity is the image of the chain-level one under the homology
+  -- functor (which preserves composition and `eqToHom`).
+  have h2 := congrArg (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) i).map
+    (tateCorLayerBridge_relabel_chain A H hVU hVH hUH i)
+  simp only [Functor.map_comp, eqToHom_map] at h2
+  simp only [tateCohomologyIsoOfCompatiblePair]
+  exact h2
 
 end RelabelIdentity
 

@@ -57,6 +57,30 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-04 (worker, worktree_000271, review round 2 — criterion 4): TateCorLayerBridgeCollapse long proofs
+  shortened as the reviewer showed: `tateCorLayerBridge_relabel` is now the homology-functor image of
+  `tateCorLayerBridge_relabel_chain` (6 lines, no `suffices` restatement; length comment removed); in the
+  chain lemma the `have hcx` + `suffices key` restatement is gone (the `relabelTate_subgroupCongr_eqToHom'`
+  rewrite unifies the inline cast proof); its comment now describes the two degreewise halves (~60 lines).
+  Unused helper `tateComplex_res_congr_subgroup` deleted. Re-ran seamcheck (.lake/rev-seams.json):
+  `tateCorLayerBridge_relabel` became a CAPTURED row with needs_ours = [] and needs = [tateComplexFunctor,
+  tateCohomologyFunctor] (Mathlib only) -> declared `set_option backward.isDefEq.respectTransparency false in`
+  + annotation `cause: upstream`. Chain lemma unchanged (declared, needs_ours as before, verdicts cited).
+  `TensorCoeffNaturality.tensorCoeff_naturality` is an UNCAPTURED seamcheck row (marker only the weak
+  `change`) whose unminimised `needs` contains `CFT.ProfiniteCohomology.tensorCoeff`; the gate skips
+  uncaptured rows, and `tensorCoeff` already has an api-lemma verdict (l22-1). The `change` there now has
+  a comment: Mathlib's `IntertwiningMap.tensor_apply` does not fire on the `Rep` tensor object and
+  `tensorCoeff_hom_apply_tmul` needs the applied form.
+  Lessons (round 2):
+  - Next time a cohomology-level lemma is the homology image of a chain-level lemma, do not restate the chain
+    goal in a `suffices`: `congrArg (homologyFunctor ..).map (chain_lemma ..)` + `simp only [Functor.map_comp,
+    eqToHom_map]` is the whole proof.
+  - Watch for a `have hcx : <cast> := …` + `suffices … ≫ eqToHom hcx` added only to make a rewrite match
+    syntactically: `rw [← lemma … h.symm]` with the proof argument omitted unifies the statement's inline
+    cast proof (proof irrelevance), so the restatement is dead weight.
+  - Shortening a proof can turn an uncaptured DEFAULT-FAIL seamcheck row into a captured one; re-run seamcheck
+    on the module after any proof restructure, before reporting.
+
   2026-10-03 (worker, worktree_000271): COMPLETE — all five modules ported, green, GATE PASS
   (hidden ours 0, declared ours 1, 0 warnings, statements preserved; CupColimitCont printed RESHAPED with
   0 differing statements, only the two new API lemmas).

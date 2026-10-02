@@ -55,6 +55,8 @@ theorem tensorCoeff_naturality (A B A' B' : Rep k G)
   ext x
   induction x using TensorProduct.inductionOn with
   | tmul a b =>
+    -- Mathlib's `IntertwiningMap.tensor_apply` does not fire on the `Rep` tensor object;
+    -- state the applied form so `tensorCoeff_hom_apply_tmul` can rewrite.
     change ((tensorCoeff A' B' U).hom
         ((fixedRepMap A A' fA U).hom a ⊗ₜ[k] (fixedRepMap B B' fB U).hom b) :
           (A' ⊗ B' : Rep k G).V) =

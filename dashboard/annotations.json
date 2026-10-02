@@ -7785,6 +7785,14 @@
   ],
   "note": "Inherited flag from port-source (BUMP A.1 translation 5): the degreewise `ConnectData.map_f` collapse of the Tate chain composite unifies the `tateComplex` abbrev against its `.cochainComplex` presentation only at default transparency. Captured row (seamcheck .lake/seams2.json): both halves (cochains `fL`, chains `fK`) close the coefficient composite by `congr 1` through identity-on-vectors coefficient isos — the corestriction-side twin of `TateDeflationRestrictionCompat::tateLayerRes_transport_lhs_coeffRelabel_chain`. Verdicts: compatiblePairSubCoeffIso difficult (port-profinitecohomology-l21-1), corLayerBridgeCoeffIso difficult (this task: the rfl API lemma `corLayerBridgeCoeffIso_hom` fed to the simp set does not remove it — simp applies it by defeq), corLayerCoeffIso / layerBridgeCoeffIncl / layerBridgeCoeffLin api-lemma. Task port-profinitecohomology-l23-1."
  },
+ "CFT.ProfiniteCohomology.TateCorLayerBridgeCollapse::backward.isDefEq.respectTransparency=false::tateCorLayerBridge_relabel": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor"
+  ],
+  "note": "Only Mathlib definitions load-bear (seamcheck: needs_ours = [], needs = [tateComplexFunctor, tateCohomologyFunctor]). The proof is the image of `tateCorLayerBridge_relabel_chain` under `HomologicalComplex.homologyFunctor`; the resulting equation is typed at `homologyFunctor.obj (tateComplex _)` while the statement is typed at `tateCohomology _ i`, a Mathlib abbrev for `(tateCohomologyFunctor i).obj _` with `tateCohomologyFunctor` a plain def. Fix upstream: a reducible identification of `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n`. Port task port-profinitecohomology-l23-1 (review round 2)."
+ },
  "CFT.ProfiniteCohomology.TateCorLayerCoeffTransport::maxHeartbeats=800000::tateTransportTailPrefix_conj": {
   "cause": "construction",
   "needs": [

@@ -216,6 +216,59 @@
   "date": "2026-09-30",
   "evidence": ".lake/seams1.json"
  },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency.types=false::tateProfiniteConnectingNatTrans": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "A `def` (not checked by seamcheck); the marker is load-bearing for its `naturality` field (build fails without it, task port-profinitecohomology-l30-1): `tateCohomologyIsoOfCompatiblePair_δ_naturality` is stated on the double-fixed sequence `(S.map _).map _`, the goal on the `Rep.quotientToInvariants` objects of `layerShortExact`, equal only after unfolding Mathlib's `Rep.quotientToInvariantsFunctor` (the same seam as `layerδ_eq_deflation_comp`)."
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency.types=false::tateProfiniteLayerZeroIso_inv_proj_apply": {
+  "cause": "upstream",
+  "needs": [
+   "QuotientAddGroup.congr",
+   "AddEquiv.toIntLinearEquiv",
+   "Submodule.Quotient.mk",
+   "QuotientAddGroup.mk'"
+  ],
+  "note": "Load-bearing set Mathlib-only after tagging `tateProfiniteLayerZeroIso`/`tateProfiniteLayerZeroQuotEquiv` (seamcheck, task port-profinitecohomology-l30-1): the `Module ℤ` diamond between the submodule quotient of `tateCohomologyZeroIso` and the additive-group quotient `A^G ⧸ B_V` (BUMP §A.1 `AddCommGroup.toIntModule`), reconciled by unfolding Mathlib's quotient constructions."
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency.types=false::tateProfiniteNormGen_delta_layer_res_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l30-1): the `(S.map (Rep.quotientToInvariantsFunctor ℤ V)).Xᵢ` vs `Rep.quotientToInvariants S.Xᵢ V` spelling of the layer `TateCohomology.δ`."
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency.types=false::tateProfinitePadicLES_comp_zero₃_seamZero": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l30-1): the `(S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).g` vs `fixedRepMap` spelling of the layer map."
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency=false::extendScalars_padic_map_range_le": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.extendScalars",
+   "ModuleCat.ExtendScalars.obj'",
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'",
+   "Submodule.copy"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l30-1): the same `extendScalars` carrier diamond as `extendScalars_padic_one_tmul_zsmul` (`ModuleCat.ExtendScalars.map_tmul` fires only through it)."
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency=false::extendScalars_padic_one_tmul_zsmul": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.extendScalars",
+   "ModuleCat.ExtendScalars.obj'",
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'",
+   "SMul.smul"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l30-1): the `extendScalars` carrier diamond: the tensor's first slot is `(restrictScalars (Int.castRingHom ℤ_[p])).obj (ModuleCat.of ℤ_[p] ℤ_[p])`, identified with `ℤ_[p]` (and its `ℤ`-action with `zsmul`) only by unfolding Mathlib's `ModuleCat.extendScalars`/`restrictScalars` and the `Padic` ring structure."
+ },
  "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency=false::corLayerCoinvShapiro_coeffNorm_recon": {
   "cause": "upstream",
   "needs": [

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerDeflationTateZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/ProfiniteCohomology/TateLayerDeltaSquare.lean (transparent wrapper: `tateProfiniteTransition S.X₃ hVU₀ 0 (le_refl 0)` — a pure relabel of a known map)",
+   "outcome": "works: the definition no longer appears in any `needs` of CFT.ProfiniteCohomology.TateConnecting; no proof in the module or its dependents broke (one now-redundant `rfl` after `rw [tateProfiniteπPZero]` was deleted)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ProfiniteCohomology.TateConnecting: the definition left every `needs` set (hidden `ours` 14 -> 1 -> 0 after the follow-up proof fixes); lake build CFT.ProfiniteCohomology.TateConnecting green, full lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: `tateProfiniteTransition S.X₃ hVU₀ 0 (le_refl 0)` — a pure relabel of a known map",
+ "task": "port-profinitecohomology-l30-1",
+ "date": "2026-10-02"
+}

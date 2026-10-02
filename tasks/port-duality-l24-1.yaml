@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-duality-l24-1
 title: "Port 1 Duality module(s), import level 24, slab 11: FiniteLayerHomologyTransitionContinuous"
-status: open
+status: complete
 priority: default
 depends_on: [port-duality-l11-1, port-duality-l23-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,12 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 24).
+  2026-10 (port-duality-l24-1): ported `CFT/Duality/FiniteLayerHomologyTransitionContinuous.lean` verbatim up to
+  warnings: three `letI` (Prop goal) → `let` (they are load-bearing: deleting them breaks instance synthesis of
+  the layer topology at the final `exact`), and `omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in` on
+  `tateProfiniteTransition_continuous` (unusedSectionVars; same omit as the upstream ConcreteLayer* modules).
+  No retired names, no file-level options, no erw, seamcheck 1/1 ok (0 fails), no seams declared, no tags.
+  Lessons:
+  - next time, before deleting `letI`s flagged by `haveILetI` in a topology-transport proof, check whether
+    they supply the instance for a later `continuous_induced_dom`; replace with `let` (still a local instance),
+    do not delete (`failed to synthesize TopologicalSpace ↑((tateCohomologyFunctor i).obj …)` otherwise).

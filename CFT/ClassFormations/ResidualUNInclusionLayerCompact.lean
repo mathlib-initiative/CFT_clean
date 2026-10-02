@@ -74,6 +74,9 @@ terms, induced by the residual coefficient inclusion `unInclusion F U`
 (`UN_U(A) ↪ A(U)`). This is `τ₂` of `unFlexScMap`, i.e. the degree-`i` component
 of the Tate chain map. Residual analogue of `unWholeLayerTermIncl`. -/
 -- blueprint.tex cf:flexibility (term-level `UN_U(A) ↪ A(U)` on Tate terms, i ≤ -2)
+-- Transparent wrapper (the `τ₂` component of `unFlexScMap`):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def unFlexLayerTermIncl (F : FlexibleFamily A) (U : OpenNormalSubgroup G)
     [Finite (G ⧸ U.toSubgroup)] (i : ℤ) :
     (unLayerSc A U i).X₂ →ₗ[k] (flexLayerSc F U i).X₂ :=
@@ -124,14 +127,13 @@ theorem unFlexLayerTermIncl_mapsTo_cycles :
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc
   rw [hc, hx0, map_zero]
 
--- BUMP (bump-final-green-16): A.1 `.types` seams (`moduleCatCyclesIso`/`homologyπ` naturality
--- `rw`s), mirroring the knob on the same declarations in `WholeLayerCompact` /
--- `UNCarrierHomologyCompact`.
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Concrete `Zⁱ/Bⁱ` description of `homologyMap (γ)`** on the concrete quotient
 model, re-derived from the moduleCat cycles/homology iso naturality lemmas exactly
 as the (private) `un_moduleCatHomologyIso_hom_homologyMap_mkQ` of
-`UNCarrierHomologyCompact.lean`. -/
+`UNCarrierHomologyCompact.lean`; now a restatement of
+`ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ`
+(`CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean`), which replaced this
+module's own copy of the proof; kept so that the module's declarations are unchanged. -/
 private lemma resun_moduleCatHomologyIso_hom_homologyMap_mkQ
     {S S' : ShortComplex (ModuleCat k)} [S.HasHomology] [S'.HasHomology]
     (γ : S ⟶ S') (z : LinearMap.ker S.g.hom)
@@ -140,33 +142,8 @@ private lemma resun_moduleCatHomologyIso_hom_homologyMap_mkQ
         ((ShortComplex.homologyMap γ).hom
           (S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)))
       = Submodule.Quotient.mk
-          (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-  have hcyceq : (ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)
-      = S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) := by
-    apply (ModuleCat.mono_iff_injective S'.iCycles).1 inferInstance
-    rw [← ModuleCat.comp_apply, ShortComplex.cyclesMap_i, ModuleCat.comp_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply,
-      ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]
-    rfl
-  have hBrel : S.moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk z)
-      = S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  have hnat : (ShortComplex.homologyMap γ).hom
-        (S.homologyπ.hom (S.moduleCatCyclesIso.inv.hom z))
-      = S'.homologyπ.hom ((ShortComplex.cyclesMap γ).hom (S.moduleCatCyclesIso.inv.hom z)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ShortComplex.homologyπ_naturality,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  have hDrel : S'.homologyπ.hom
-        (S'.moduleCatCyclesIso.inv.hom (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom))
-      = S'.moduleCatHomologyIso.inv.hom
-          (Submodule.Quotient.mk (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom)) := by
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp,
-      ShortComplex.moduleCatCyclesIso_inv_π, ModuleCat.hom_comp, LinearMap.comp_apply]
-    rfl
-  rw [hBrel, hnat, hcyceq, hDrel, ← ModuleCat.comp_apply, Iso.inv_hom_id,
-    ModuleCat.id_apply]
+          (⟨γ.τ₂.hom z.val, hz⟩ : LinearMap.ker S'.g.hom) :=
+  ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ γ z hz
 
 /-- **Descent identity for the residual UN→flex coefficient inclusion.**
 Transporting a cocycle class `mk z ∈ Zⁱ/Bⁱ` of `UN_U(A)` back to the abstract UN
@@ -292,13 +269,13 @@ theorem unInclusion_continuous_residualHomologyMap (n : ℕ) [NeZero n] :
     unHomologyCarrierTopology hlc U n
   let tCU : TopologicalSpace (groupHomology (F.residualRep U) n) :=
     residualHomologyCarrierTopology hlc F U n
-  -- The two presentation homeomorphisms (inducing by `rfl`).
+  -- The two presentation homeomorphisms (the carrier topologies are induced along `symm`).
   have heV : @Continuous _ _ tCV tLV ⇑(unHomologyCarrierEquiv (A := A) U n).symm :=
-    (Equiv.toHomeomorphOfIsInducing
-      (unHomologyCarrierEquiv (A := A) U n).symm.toEquiv ⟨rfl⟩).continuous
+    continuous_induced_dom
   have heU : @Continuous _ _ tLU tCU ⇑(residualHomologyCarrierEquiv F U n) :=
-    (Equiv.toHomeomorphOfIsInducing
-      (residualHomologyCarrierEquiv F U n).symm.toEquiv ⟨rfl⟩).symm.continuous
+    continuous_induced_rng.2 (by
+      rw [AddEquiv.symm_comp_self]
+      exact continuous_id)
   -- The abstract residual Tate-layer inclusion map is continuous.
   have hmid : @Continuous _ _ tLV tLU
       ⇑((tateCohomologyFunctor (-((n : ℤ) + 1))).map (unInclusion F U)).hom :=
@@ -311,15 +288,13 @@ theorem unInclusion_continuous_residualHomologyMap (n : ℕ) [NeZero n] :
   -- Coefficient-naturality square of the presentation iso `tateNegIsoHomology`.
   have hnat := tateNegIsoHomology_hom_naturality (unInclusion F U)
     (-((n : ℤ) + 1)) n rfl
-  -- The presentation `AddEquiv` coercions are the presentation iso's `hom`/`inv` (by `rfl`).
-  have coeU : ∀ z, (residualHomologyCarrierEquiv F U n) z
-      = (tateNegIsoHomology (F.residualRep U) (-((n : ℤ) + 1)) n rfl).hom.hom z :=
-    fun _ => rfl
+  -- The presentation `AddEquiv` coercions are the presentation iso's `hom`/`inv`
+  -- (`residualHomologyCarrierEquiv_apply`; `unHomologyCarrierEquiv` is `implicit_reducible`).
   have coeVsymm : ∀ x, (unHomologyCarrierEquiv (A := A) U n).symm x
       = (tateNegIsoHomology (layerUniversalNormsRep A U) (-((n : ℤ) + 1)) n rfl).inv.hom x :=
     fun _ => rfl
   refine hcomp.congr (fun x => ?_)
-  rw [coeU, coeVsymm]
+  rw [residualHomologyCarrierEquiv_apply, coeVsymm]
   have happ := congrArg
     (fun m : (tateCohomologyFunctor (-((n : ℤ) + 1))).obj (layerUniversalNormsRep A U) ⟶
         groupHomology (F.residualRep U) n =>

@@ -221,21 +221,10 @@ anchored on `residualNormImageCoeffTopology hlc F hVU`. -/
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
 @[reducible] noncomputable def residualNormImageTermTopology :
-    ∀ j : ℤ, TopologicalSpace ((tateComplex (residualNormImageRep F hVU)).X j)
-  | (m : ℕ) =>
-      @Pi.topologicalSpace (Fin m → (G ⧸ U.toSubgroup))
-        (fun _ => residualNormImageMod F hVU)
-        (fun _ => residualNormImageCoeffTopology hlc F hVU)
-  | .negSucc m =>
-      TopologicalSpace.induced
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ residualNormImageMod F hVU) ≃+
-            ((Fin m → (G ⧸ U.toSubgroup)) → residualNormImageMod F hVU))
-        (@Pi.topologicalSpace (Fin m → (G ⧸ U.toSubgroup))
-          (fun _ => residualNormImageMod F hVU)
-          (fun _ => residualNormImageCoeffTopology hlc F hVU))
+    ∀ j : ℤ, TopologicalSpace ((tateComplex (residualNormImageRep F hVU)).X j) :=
+  tateComplex.termTopology _ (residualNormImageCoeffTopology hlc F hVU)
 
-omit [TotallyDisconnectedSpace G] in
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- Each residual norm-image Tate term is compact for
 `residualNormImageTermTopology` (via the closedness premise `hcl`, threaded
 through `residualNormImageCoeffTopology_compactSpace`). -/
@@ -245,61 +234,28 @@ theorem residualNormImageTermTopology_compactSpace
     (hcl : ∀ W : OpenNormalSubgroup G,
       @IsClosed _ (hlc.topology W.toOpenSubgroup) (SetLike.coe (F.sub W)))
     (j : ℤ) :
-    @CompactSpace _ (residualNormImageTermTopology hlc F hVU j) := by
-  let : TopologicalSpace (residualNormImageMod F hVU) :=
-    residualNormImageCoeffTopology hlc F hVU
-  let : CompactSpace (residualNormImageMod F hVU) :=
-    residualNormImageCoeffTopology_compactSpace hlc F hcl hVU
-  match j with
-  | (m : ℕ) => exact Pi.compactSpace
-  | .negSucc m =>
-      let : TopologicalSpace
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ residualNormImageMod F hVU) :=
-        residualNormImageTermTopology hlc F hVU (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.compactSpace
+    @CompactSpace _ (residualNormImageTermTopology hlc F hVU j) :=
+  tateComplex.termTopology_compactSpace _ _
+    (residualNormImageCoeffTopology_compactSpace hlc F hcl hVU) j
 
-omit [TotallyDisconnectedSpace G] in
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- Each residual norm-image Tate term is Hausdorff for
 `residualNormImageTermTopology`. -/
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
 theorem residualNormImageTermTopology_t2Space (j : ℤ) :
-    @T2Space _ (residualNormImageTermTopology hlc F hVU j) := by
-  let : TopologicalSpace (residualNormImageMod F hVU) :=
-    residualNormImageCoeffTopology hlc F hVU
-  let : T2Space (residualNormImageMod F hVU) :=
-    residualNormImageCoeffTopology_t2Space hlc F hVU
-  match j with
-  | (m : ℕ) => exact Pi.t2Space
-  | .negSucc m =>
-      let : TopologicalSpace
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ residualNormImageMod F hVU) :=
-        residualNormImageTermTopology hlc F hVU (Int.negSucc m)
-      exact (Equiv.toHomeomorphOfIsInducing
-        (Finsupp.addEquivFunOnFinite).toEquiv ⟨rfl⟩).symm.t2Space
+    @T2Space _ (residualNormImageTermTopology hlc F hVU j) :=
+  tateComplex.termTopology_t2Space _ _ (residualNormImageCoeffTopology_t2Space hlc F hVU) j
 
-omit [TotallyDisconnectedSpace G] in
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- Each residual norm-image Tate term is a topological additive group for
 `residualNormImageTermTopology`. -/
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
 theorem residualNormImageTermTopology_isTopologicalAddGroup (j : ℤ) :
-    @IsTopologicalAddGroup _ (residualNormImageTermTopology hlc F hVU j) _ := by
-  let : TopologicalSpace (residualNormImageMod F hVU) :=
-    residualNormImageCoeffTopology hlc F hVU
-  let : IsTopologicalAddGroup (residualNormImageMod F hVU) :=
-    residualNormImageCoeffTopology_isTopologicalAddGroup hlc F hVU
-  match j with
-  | (m : ℕ) => exact Pi.isTopologicalAddGroup
-  | .negSucc m =>
-      let : TopologicalSpace
-          ((tateComplex (residualNormImageRep F hVU)).X (Int.negSucc m)) :=
-        residualNormImageTermTopology hlc F hVU (Int.negSucc m)
-      exact Topology.IsInducing.isTopologicalAddGroup
-        (Finsupp.addEquivFunOnFinite :
-          ((Fin m → (G ⧸ U.toSubgroup)) →₀ residualNormImageMod F hVU) ≃+
-            ((Fin m → (G ⧸ U.toSubgroup)) → residualNormImageMod F hVU)) ⟨rfl⟩
+    @IsTopologicalAddGroup _ (residualNormImageTermTopology hlc F hVU j) _ :=
+  tateComplex.termTopology_isTopologicalAddGroup _ _
+    (residualNormImageCoeffTopology_isTopologicalAddGroup hlc F hVU) j
 
 end TermTopology
 
@@ -313,13 +269,11 @@ private abbrev residualNormImageCM := ↥(residualNormImageRep F hVU)
 
 omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- Bridge: the module `(-1 : k) ^ n`-scaling agrees with the additive-group
-`(-1 : ℤ) ^ n`-`zsmul`.  Copy of `flex_neg_one_pow_smul_eq_zsmul`. -/
+`(-1 : ℤ) ^ n`-`zsmul`; the instance of `tateComplex.neg_one_pow_smul_eq_zsmul`. -/
 private theorem residualNormImage_neg_one_pow_smul_eq_zsmul (n : ℕ)
     (y : ↥(residualNormImageRep F hVU)) :
-    ((-1 : k) ^ n) • y = ((-1 : ℤ) ^ n) • y := by
-  rw [← Int.cast_smul_eq_zsmul k ((-1 : ℤ) ^ n) y]
-  push_cast
-  rfl
+    ((-1 : k) ^ n) • y = ((-1 : ℤ) ^ n) • y :=
+  tateComplex.neg_one_pow_smul_eq_zsmul _ n y
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Continuity of the nonnegative-degree residual norm-image Tate differential**
@@ -329,28 +283,10 @@ omit [TotallyDisconnectedSpace G] in
 theorem residualNormImageTermTopology_continuous_cochain_d (n : ℕ) :
     @Continuous _ _ (residualNormImageTermTopology hlc F hVU (n : ℤ))
       (residualNormImageTermTopology hlc F hVU ((n : ℤ) + 1))
-      ⇑((tateComplex (residualNormImageRep F hVU)).d (n : ℤ) ((n : ℤ) + 1)).hom := by
-  let : TopologicalSpace (residualNormImageCM F hVU) :=
-    residualNormImageCoeffTopology hlc F hVU
-  let : IsTopologicalAddGroup (residualNormImageCM F hVU) :=
-    residualNormImageCoeffTopology_isTopologicalAddGroup hlc F hVU
-  rw [tateComplex_d_ofNat, groupCohomology.inhomogeneousCochains.d_def]
-  change @Continuous ((Fin n → (G ⧸ U.toSubgroup)) → residualNormImageCM F hVU)
-      ((Fin (n + 1) → (G ⧸ U.toSubgroup)) → residualNormImageCM F hVU)
-      Pi.topologicalSpace Pi.topologicalSpace
-      ⇑(inhomogeneousCochains.d (residualNormImageRep F hVU) n).hom
-  refine continuous_pi (fun g => ?_)
-  simp only [_root_.inhomogeneousCochains.d_hom_apply]
-  refine Continuous.add ?_ (continuous_finsetSum _ (fun j _ => ?_))
-  · exact (residualNormImageCoeffTopology_continuous_rho hlc F hVU (g 0)).comp
-      (continuous_apply _)
-  · have hev : Continuous (fun a : (Fin n → (G ⧸ U.toSubgroup)) → residualNormImageCM F hVU =>
-        a (Fin.contractNth j (· * ·) g)) := continuous_apply _
-    have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp hev
-    convert hz using 2 with a
-    simp only [Function.comp_apply]
-    exact residualNormImage_neg_one_pow_smul_eq_zsmul F hVU _
-      (a (Fin.contractNth j (· * ·) g))
+      ⇑((tateComplex (residualNormImageRep F hVU)).d (n : ℤ) ((n : ℤ) + 1)).hom :=
+  tateComplex.termTopology_continuous_cochain_d
+    (residualNormImageCoeffTopology_isTopologicalAddGroup hlc F hVU)
+    (residualNormImageCoeffTopology_continuous_rho hlc F hVU) n
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Continuity of the strictly-negative-degree residual norm-image Tate
@@ -360,84 +296,12 @@ differential** (chain boundary), mirroring `flexTermTopology_continuous_chain_d`
 theorem residualNormImageTermTopology_continuous_chain_d (m : ℕ) :
     @Continuous _ _ (residualNormImageTermTopology hlc F hVU (-(m + 2 : ℤ)))
       (residualNormImageTermTopology hlc F hVU (-(m + 1 : ℤ)))
-      ⇑((tateComplex (residualNormImageRep F hVU)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom := by
-  classical
-  let τM : TopologicalSpace (residualNormImageCM F hVU) :=
-    residualNormImageCoeffTopology hlc F hVU
-  have : IsTopologicalAddGroup (residualNormImageCM F hVU) :=
-    residualNormImageCoeffTopology_isTopologicalAddGroup hlc F hVU
-  let tDomX : TopologicalSpace
-      ((tateComplex (residualNormImageRep F hVU)).X (-(m + 2 : ℤ))) :=
-    residualNormImageTermTopology hlc F hVU (-(m + 2 : ℤ))
-  let tCodX : TopologicalSpace
-      ((tateComplex (residualNormImageRep F hVU)).X (-(m + 1 : ℤ))) :=
-    residualNormImageTermTopology hlc F hVU (-(m + 1 : ℤ))
-  let tDom : TopologicalSpace
-      ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ residualNormImageCM F hVU) :=
-    residualNormImageTermTopology hlc F hVU (-(m + 2 : ℤ))
-  let tCod : TopologicalSpace
-      ((Fin m → (G ⧸ U.toSubgroup)) →₀ residualNormImageCM F hVU) :=
-    residualNormImageTermTopology hlc F hVU (-(m + 1 : ℤ))
-  have hdhom :
-      ⇑((tateComplex (residualNormImageRep F hVU)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom
-        = ⇑(groupHomology.inhomogeneousChains.d (residualNormImageRep F hVU) m).hom := by
-    rw [tateComplex_d_neg, groupHomology.inhomogeneousChains.d_def]
-    rfl
-  set eD : ((Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ residualNormImageCM F hVU) ≃+
-      ((Fin (m + 1) → (G ⧸ U.toSubgroup)) → residualNormImageCM F hVU) :=
-    Finsupp.addEquivFunOnFinite with hEDdef
-  set eC : ((Fin m → (G ⧸ U.toSubgroup)) →₀ residualNormImageCM F hVU) ≃+
-      ((Fin m → (G ⧸ U.toSubgroup)) → residualNormImageCM F hVU) :=
-    Finsupp.addEquivFunOnFinite with hECdef
-  have hDomEq : residualNormImageTermTopology hlc F hVU (-(m + 2 : ℤ))
-      = TopologicalSpace.induced eD Pi.topologicalSpace := rfl
-  have hCodEq : residualNormImageTermTopology hlc F hVU (-(m + 1 : ℤ))
-      = TopologicalSpace.induced eC Pi.topologicalSpace := rfl
-  refine Continuous.congr ?_ (fun x => (congrFun hdhom x).symm)
-  have hDomEval : ∀ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
-      @Continuous _ _ (residualNormImageTermTopology hlc F hVU (-(m + 2 : ℤ))) τM
-        (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ residualNormImageCM F hVU => x g) := by
-    intro g
-    have he : @Continuous _ _ (residualNormImageTermTopology hlc F hVU (-(m + 2 : ℤ)))
-        Pi.topologicalSpace (⇑eD) := by
-      rw [hDomEq]; exact continuous_induced_dom
-    exact (continuous_apply g).comp he
-  rw [hCodEq]
-  refine continuous_induced_rng.mpr (continuous_pi (fun t => ?_))
-  dsimp only
-  have hcoord : (fun x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ residualNormImageCM F hVU =>
-        (eC ((groupHomology.inhomogeneousChains.d (residualNormImageRep F hVU) m).hom x)) t)
-      = fun x => ∑ g : Fin (m + 1) → (G ⧸ U.toSubgroup),
-          ((groupHomology.inhomogeneousChains.d (residualNormImageRep F hVU) m).hom
-            (Finsupp.single g (x g))) t := by
-    funext x
-    change ((groupHomology.inhomogeneousChains.d (residualNormImageRep F hVU) m).hom x) t = _
-    conv_lhs => rw [(Finsupp.univ_sum_single x).symm]
-    rw [map_sum, Finsupp.finsetSum_apply]
-  refine Continuous.congr ?_ (fun x => (congrFun hcoord x).symm)
-  refine continuous_finsetSum Finset.univ (fun g _ => ?_)
-  conv in ((groupHomology.inhomogeneousChains.d (residualNormImageRep F hVU) m).hom _) =>
-    rw [groupHomology.inhomogeneousChains.d_single]
-  simp only [Finsupp.add_apply, Finsupp.single_apply, Finsupp.finsetSum_apply, Finsupp.smul_apply]
-  refine Continuous.add ?_ ?_
-  · by_cases h : (fun i => g i.succ) = t
-    · simp only [ite_eq_left h]
-      exact (residualNormImageCoeffTopology_continuous_rho hlc F hVU (g 0)⁻¹).comp (hDomEval g)
-    · simp only [ite_eq_right h]; exact continuous_const
-  · refine continuous_finsetSum Finset.univ (fun j _ => ?_)
-    by_cases h : Fin.contractNth j (· * ·) g = t
-    · simp only [ite_eq_left h]
-      have hz := (continuous_zsmul ((-1 : ℤ) ^ ((j : ℕ) + 1))).comp (hDomEval g)
-      refine hz.congr
-        (fun (x : (Fin (m + 1) → (G ⧸ U.toSubgroup)) →₀ residualNormImageCM F hVU) => ?_)
-      -- BUMP (bump-final-green-16): `simp only [Function.comp_apply]` no longer fires on the
-      -- `(tateComplex …).X (-(m+2)) ≡ (Fin (m+1) → G⧸U) →₀ …` carrier seam (A.1); the `comp`
-      -- unfolds definitionally, so close by `exact` at `default`.
-      exact (residualNormImage_neg_one_pow_smul_eq_zsmul F hVU _ (x g)).symm
-    · simp only [ite_eq_right h, smul_zero]; exact continuous_const
+      ⇑((tateComplex (residualNormImageRep F hVU)).d (-(m + 2 : ℤ)) (-(m + 1 : ℤ))).hom :=
+  tateComplex.termTopology_continuous_chain_d
+    (residualNormImageCoeffTopology_isTopologicalAddGroup hlc F hVU)
+    (residualNormImageCoeffTopology_continuous_rho hlc F hVU) m
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Continuity of the norm-seam residual norm-image Tate differential** `d (-1) 0`,
 the Tate norm, mirroring `flexTermTopology_continuous_tateNorm`. -/
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
@@ -445,53 +309,10 @@ the Tate norm, mirroring `flexTermTopology_continuous_tateNorm`. -/
 theorem residualNormImageTermTopology_continuous_tateNorm :
     @Continuous _ _ (residualNormImageTermTopology hlc F hVU (-1))
       (residualNormImageTermTopology hlc F hVU 0)
-      ⇑((tateComplex (residualNormImageRep F hVU)).d (-1) 0).hom := by
-  let : TopologicalSpace (residualNormImageCM F hVU) :=
-    residualNormImageCoeffTopology hlc F hVU
-  let : IsTopologicalAddGroup (residualNormImageCM F hVU) :=
-    residualNormImageCoeffTopology_isTopologicalAddGroup hlc F hVU
-  have hnorm : @Continuous _ _ (residualNormImageCoeffTopology hlc F hVU)
-      (residualNormImageCoeffTopology hlc F hVU)
-      ⇑((residualNormImageRep F hVU).ρ.norm) := by
-    have hval : ⇑((residualNormImageRep F hVU).ρ.norm)
-        = fun x => ∑ h : G ⧸ U.toSubgroup, (residualNormImageRep F hVU).ρ h x := by
-      funext x
-      change (∑ g : G ⧸ U.toSubgroup, (residualNormImageRep F hVU).ρ g) x = _
-      rw [LinearMap.sum_apply]
-    rw [hval]
-    exact continuous_finsetSum Finset.univ
-      (fun h _ => residualNormImageCoeffTopology_continuous_rho hlc F hVU h)
-  let tD : TopologicalSpace ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ residualNormImageCM F hVU) :=
-    residualNormImageTermTopology hlc F hVU (-1)
-  rw [tateComplex_d_neg_one]
-  change Continuous ⇑((residualNormImageRep F hVU).tateNorm.hom)
-  set e := (Finsupp.addEquivFunOnFinite :
-      ((Fin 0 → (G ⧸ U.toSubgroup)) →₀ residualNormImageCM F hVU) ≃+
-        ((Fin 0 → (G ⧸ U.toSubgroup)) → residualNormImageCM F hVU)) with he
-  have hval : ∀ f : (Fin 0 → (G ⧸ U.toSubgroup)) →₀ residualNormImageCM F hVU,
-      ⇑((residualNormImageRep F hVU).tateNorm.hom) f = fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
-        (residualNormImageRep F hVU).ρ.norm (f default) := by
-    intro f
-    rw [Rep.tateNorm_eq]
-    funext y
-    simp only [ModuleCat.hom_ofHom, Finsupp.lsum_apply]
-    rw [Finsupp.sum_fintype _ _ (fun _ => map_zero _), Fintype.sum_unique, LinearMap.pi_apply]
-    exact congrArg _ (congrArg _ (Subsingleton.elim _ _))
-  have hψ : Continuous
-      (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → residualNormImageCM F hVU =>
-        fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
-          (residualNormImageRep F hVU).ρ.norm (F' default)) := by
-    apply continuous_pi
-    intro _
-    exact hnorm.comp (continuous_apply default)
-  refine (hψ.comp continuous_induced_dom).congr (fun f => ?_)
-  change (fun F' : (Fin 0 → (G ⧸ U.toSubgroup)) → residualNormImageCM F hVU =>
-      fun _ : (Fin 0 → (G ⧸ U.toSubgroup)) =>
-        (residualNormImageRep F hVU).ρ.norm (F' default)) (⇑e f)
-    = ⇑((residualNormImageRep F hVU).tateNorm.hom) f
-  rw [hval]
-  funext _
-  rfl
+      ⇑((tateComplex (residualNormImageRep F hVU)).d (-1) 0).hom :=
+  tateComplex.termTopology_continuous_tateNorm
+    (residualNormImageCoeffTopology_isTopologicalAddGroup hlc F hVU)
+    (residualNormImageCoeffTopology_continuous_rho hlc F hVU)
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Continuity of every residual norm-image Tate-complex differential**
@@ -506,26 +327,10 @@ vanish.  Residual analogue of `flexTermTopology_continuous_d` /
 theorem residualNormImageTermTopology_continuous_d (i j : ℤ) :
     @Continuous _ _ (residualNormImageTermTopology hlc F hVU i)
       (residualNormImageTermTopology hlc F hVU j)
-      ⇑((tateComplex (residualNormImageRep F hVU)).d i j).hom := by
-  by_cases hij : (ComplexShape.up ℤ).Rel i j
-  · rw [ComplexShape.up_Rel] at hij
-    subst hij
-    match i with
-    | (n : ℕ) =>
-        exact residualNormImageTermTopology_continuous_cochain_d hlc F hVU n
-    | Int.negSucc n =>
-        match n with
-        | 0 =>
-            rw [show (Int.negSucc 0) = (-1 : ℤ) from rfl,
-              show ((-1 : ℤ) + 1) = 0 from by ring]
-            exact residualNormImageTermTopology_continuous_tateNorm hlc F hVU
-        | Nat.succ m =>
-            rw [show (Int.negSucc (m + 1)) = (-(m + 2 : ℤ)) from rfl,
-              show (-(m + 2 : ℤ) + 1) = (-(m + 1 : ℤ)) from by ring]
-            exact residualNormImageTermTopology_continuous_chain_d hlc F hVU m
-  · rw [HomologicalComplex.shape _ i j hij, ModuleCat.hom_zero]
-    exact @continuous_const _ _ (residualNormImageTermTopology hlc F hVU i)
-      (residualNormImageTermTopology hlc F hVU j) 0
+      ⇑((tateComplex (residualNormImageRep F hVU)).d i j).hom :=
+  tateComplex.termTopology_continuous_d
+    (residualNormImageCoeffTopology_isTopologicalAddGroup hlc F hVU)
+    (residualNormImageCoeffTopology_continuous_rho hlc F hVU) i j
 
 end DifferentialContinuity
 
@@ -705,7 +510,7 @@ theorem residualNormImageCyclesTopology_compactSpace
     residualNormImageTermTopology_isClosed_cycles hlc F hVU i
   exact isCompact_iff_compactSpace.mp hcl'.isCompact
 
-omit [TotallyDisconnectedSpace G] in
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **`Zⁱ` is Hausdorff** for `residualNormImageCyclesTopology`: a subspace of the
 Hausdorff term `X₂` (`residualNormImageTermTopology_t2Space`).  Residual analogue
 of `coeffFiltCyclesTopology_t2Space`. -/
@@ -718,7 +523,7 @@ theorem residualNormImageCyclesTopology_t2Space (i : ℤ) :
   have : @T2Space _ tX₂ := residualNormImageTermTopology_t2Space hlc F hVU i
   exact inferInstance
 
-omit [TotallyDisconnectedSpace G] in
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **`Zⁱ` is a topological additive group** for `residualNormImageCyclesTopology`:
 a submodule of the topological additive group term `X₂`
 (`residualNormImageTermTopology_isTopologicalAddGroup`).  Residual analogue of
@@ -793,8 +598,6 @@ theorem residualNormImageTermTopology_isClosed_boundaries
   rw [hset]
   exact (@isCompact_range _ _ tX₁ tCyc hcompact _ hcont).isClosed
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Quotient topology on the concrete residual norm-image `Zⁱ/Bⁱ`**.
 `residualNormImageQuot` is defeq to the `Submodule` quotient
 `↥(residualNormImageCycles F hVU i) ⧸ Bⁱ`; we give it the quotient topology of
@@ -823,7 +626,7 @@ theorem residualNormImageQuotTopology_compactSpace
   have : @CompactSpace _ tCyc := residualNormImageCyclesTopology_compactSpace hlc F hVU hcl i
   exact @Quotient.compactSpace _ tCyc _ _
 
-omit [TotallyDisconnectedSpace G] in
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **The residual norm-image `Zⁱ/Bⁱ` is a topological additive group** for
 `residualNormImageQuotTopology`: the quotient of the topological additive group
 `Zⁱ` (`residualNormImageCyclesTopology_isTopologicalAddGroup`) by the submodule
@@ -921,7 +724,7 @@ theorem residualNormImageLayerTopology_t2Space
   exact (Equiv.toHomeomorphOfIsInducing
     (residualNormImageHomologyEquiv F hVU i).toEquiv ⟨rfl⟩).symm.t2Space
 
-omit [TotallyDisconnectedSpace G] in
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **The abstract residual norm-image Tate layer is a topological additive
 group** for `residualNormImageLayerTopology`.  Transported across
 `residualNormImageHomologyEquiv` (inducing by `rfl`) from the topological
@@ -1006,11 +809,31 @@ Residual analogue of `normImageHomologyCarrierEquiv` /
 `residualHomologyCarrierEquiv`. -/
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
+-- Transparent wrapper (an iso relabel of `tateNegIsoHomology`):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def residualNormImageHomologyCarrierEquiv :
     (_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj (residualNormImageRep F hVU) ≃+
       groupHomology (residualNormImageRep F hVU) n :=
   (tateNegIsoHomology (residualNormImageRep F hVU) (-((n : ℤ) + 1)) n
     rfl).toLinearEquiv.toAddEquiv
+
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
+/-- `residualNormImageHomologyCarrierEquiv` is the presentation iso's `hom` (the unfolding
+point: consumers rewrite with this lemma rather than unfolding the definition). -/
+theorem residualNormImageHomologyCarrierEquiv_apply
+    (z : (_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj (residualNormImageRep F hVU)) :
+    residualNormImageHomologyCarrierEquiv F hVU n z
+      = (tateNegIsoHomology (residualNormImageRep F hVU) (-((n : ℤ) + 1)) n rfl).hom.hom z :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
+/-- `(residualNormImageHomologyCarrierEquiv F hVU n).symm` is the presentation iso's `inv`. -/
+theorem residualNormImageHomologyCarrierEquiv_symm_apply
+    (x : groupHomology (residualNormImageRep F hVU) n) :
+    (residualNormImageHomologyCarrierEquiv F hVU n).symm x
+      = (tateNegIsoHomology (residualNormImageRep F hVU) (-((n : ℤ) + 1)) n rfl).inv.hom x :=
+  rfl
 
 /-- **Compact-Hausdorff topological-group topology on the residual norm-image
 homology carrier** `Hₙ(G/U, residualNormImageRep F hVU)`.  Transport of the
@@ -1075,7 +898,7 @@ theorem residualNormImageHomologyCarrierTopology_t2Space
   exact (Equiv.toHomeomorphOfIsInducing
     (residualNormImageHomologyCarrierEquiv F hVU n).symm.toEquiv ⟨rfl⟩).symm.t2Space
 
-omit [TotallyDisconnectedSpace G] in
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ U.toSubgroup)] in
 /-- **The residual norm-image homology carrier is a topological additive group**
 for `residualNormImageHomologyCarrierTopology`.  Transported across
 `residualNormImageHomologyCarrierEquiv.symm` (inducing by `rfl`) from the
@@ -1137,13 +960,14 @@ theorem residualNormImageTowerIncl_homology_continuous
   let tCV : TopologicalSpace
       (groupHomology (residualNormImageRep F hVU) n) :=
     residualNormImageHomologyCarrierTopology hlc F hVU n
+  -- The two presentation homeomorphisms (the carrier topologies are induced along `symm`).
   have heW : @Continuous _ _ tCW tLW
       ⇑(residualNormImageHomologyCarrierEquiv F (hWV.trans hVU) n).symm :=
-    (Equiv.toHomeomorphOfIsInducing
-      (residualNormImageHomologyCarrierEquiv F (hWV.trans hVU) n).symm.toEquiv ⟨rfl⟩).continuous
+    continuous_induced_dom
   have heV : @Continuous _ _ tLV tCV ⇑(residualNormImageHomologyCarrierEquiv F hVU n) :=
-    (Equiv.toHomeomorphOfIsInducing
-      (residualNormImageHomologyCarrierEquiv F hVU n).symm.toEquiv ⟨rfl⟩).symm.continuous
+    continuous_induced_rng.2 (by
+      rw [AddEquiv.symm_comp_self]
+      exact continuous_id)
   have hmid : @Continuous _ _ tLW tLV
       ⇑((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).map
           (residualNormImageTowerIncl F hWV hVU)).hom :=
@@ -1156,14 +980,8 @@ theorem residualNormImageTowerIncl_homology_continuous
     (heV.comp hmid).comp heW
   have hconj := tateNegIsoHomology_hom_naturality (residualNormImageTowerIncl F hWV hVU)
     (-((n : ℤ) + 1)) n rfl
-  have coeV : ∀ z, (residualNormImageHomologyCarrierEquiv F hVU n) z
-      = (tateNegIsoHomology (residualNormImageRep F hVU)
-          (-((n : ℤ) + 1)) n rfl).hom.hom z := fun _ => rfl
-  have coeWsymm : ∀ x, (residualNormImageHomologyCarrierEquiv F (hWV.trans hVU) n).symm x
-      = (tateNegIsoHomology (residualNormImageRep F (hWV.trans hVU))
-          (-((n : ℤ) + 1)) n rfl).inv.hom x := fun _ => rfl
   refine hcomp.congr (fun x => ?_)
-  rw [coeV, coeWsymm]
+  rw [residualNormImageHomologyCarrierEquiv_apply, residualNormImageHomologyCarrierEquiv_symm_apply]
   have happ := congrArg
     (fun m : (_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj
           (residualNormImageRep F (hWV.trans hVU)) ⟶
@@ -1212,13 +1030,14 @@ theorem residualNormImageSubtype_homology_continuous
     residualNormImageHomologyCarrierTopology hlc F hVU n
   let tCU : TopologicalSpace (groupHomology (F.residualRep U) n) :=
     residualHomologyCarrierTopology hlc F U n
+  -- The two presentation homeomorphisms (the carrier topologies are induced along `symm`).
   have heV : @Continuous _ _ tCV tLV
       ⇑(residualNormImageHomologyCarrierEquiv F hVU n).symm :=
-    (Equiv.toHomeomorphOfIsInducing
-      (residualNormImageHomologyCarrierEquiv F hVU n).symm.toEquiv ⟨rfl⟩).continuous
+    continuous_induced_dom
   have heU : @Continuous _ _ tLU tCU ⇑(residualHomologyCarrierEquiv F U n) :=
-    (Equiv.toHomeomorphOfIsInducing
-      (residualHomologyCarrierEquiv F U n).symm.toEquiv ⟨rfl⟩).symm.continuous
+    continuous_induced_rng.2 (by
+      rw [AddEquiv.symm_comp_self]
+      exact continuous_id)
   have hmid : @Continuous _ _ tLV tLU
       ⇑((_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).map
           (residualNormImageSubtype F hVU)).hom :=
@@ -1231,14 +1050,8 @@ theorem residualNormImageSubtype_homology_continuous
     (heU.comp hmid).comp heV
   have hconj := tateNegIsoHomology_hom_naturality (residualNormImageSubtype F hVU)
     (-((n : ℤ) + 1)) n rfl
-  have coeU : ∀ z, (residualHomologyCarrierEquiv F U n) z
-      = (tateNegIsoHomology (F.residualRep U) (-((n : ℤ) + 1)) n rfl).hom.hom z :=
-    fun _ => rfl
-  have coeVsymm : ∀ x, (residualNormImageHomologyCarrierEquiv F hVU n).symm x
-      = (tateNegIsoHomology (residualNormImageRep F hVU)
-          (-((n : ℤ) + 1)) n rfl).inv.hom x := fun _ => rfl
   refine hcomp.congr (fun x => ?_)
-  rw [coeU, coeVsymm]
+  rw [residualHomologyCarrierEquiv_apply, residualNormImageHomologyCarrierEquiv_symm_apply]
   have happ := congrArg
     (fun m : (_root_.tateCohomologyFunctor (-((n : ℤ) + 1))).obj (residualNormImageRep F hVU) ⟶
         groupHomology (F.residualRep U) n =>

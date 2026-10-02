@@ -89,6 +89,9 @@ Tate group `(tateCohomologyFunctor i).obj (layerUniversalNormsRep A U)` is (defe
 the homology `sc.homology`, and `ShortComplex.moduleCatHomologyIso` identifies it
 linearly with the concrete quotient `Zⁱ/Bⁱ`. Mirrors `wholeLayerHomologyEquiv`. -/
 -- blueprint.tex cf:universal-norms-lc (abstract-to-concrete UN layer `AddEquiv`)
+-- Transparent wrapper (an iso relabel of `ShortComplex.moduleCatHomologyIso`):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def unLayerHomologyEquiv (A : Rep k G) (U : OpenNormalSubgroup G)
     [Finite (G ⧸ U.toSubgroup)] (i : ℤ) :
     (tateCohomologyFunctor i).obj (layerUniversalNormsRep A U) ≃+ unLayerQuot A U i :=

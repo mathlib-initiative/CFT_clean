@@ -8,9 +8,9 @@
    "evidence": "scratch .lake/scratch/hside.lean (`lake env lean`, no errors); seamcheck before: needs_ours = [tateLayerRes] (.lake/seams-all.json), after: .lake/seams-tdrc.json"
   },
   {
-   "fix": "in `tateLayerRes_transport_lhs`: `simp only [tateLayerRes, eqToHom_refl, Category.comp_id]` instead of `simp only [tateLayerRes]`, clearing the same trailing instance-defeq `eqToHom` before `cancel_mono` and the closing `congr 1` (which matches `h4`)",
-   "outcome": "`with_implicit congr 1` passes",
-   "evidence": "scratch .lake/scratch/lhs.lean (`lake env lean`, only the expected `sorry` warning from a stubbed private cast); seamcheck before: needs_ours = [tateLayerRes] (.lake/seams-tdrc.json)"
+   "fix": "in `tateLayerRes_transport_lhs`: `rw [tateLayerRes]` then `simp only [eqToHom_refl, Category.comp_id]` instead of `simp only [tateLayerRes]`, clearing the trailing instance-defeq `eqToHom` before `cancel_mono` and the closing `congr 1` (which matches `h4`)",
+   "outcome": "`simp only [tateLayerRes, eqToHom_refl, Category.comp_id]` still left `tateLayerRes` load-bearing (the combined simp proof's `comp_id` step; port-gate seamcheck .lake/port-seams.json); split as `rw [tateLayerRes]` then `simp only [eqToHom_refl, Category.comp_id]` (the hSide idiom) it is seam-free",
+   "evidence": "seamcheck --upstream superset .lake/seams-tdrc2.json: tateLayerRes_transport_lhs has no `ours` need (before: needs_ours = [tateLayerRes], .lake/seams-tdrc.json)"
   }
  ],
  "reason": "A tactic-built composite (tateRes ≫ compatible-pair relabel ≫ coefficient inclusion ≫ an `eqToHom` across a genuine `Fintype` instance diamond); not a wrapper. Its equation lemma (`rw [tateLayerRes]` / `simp only [tateLayerRes]`) is the API; no new lemma needed.",

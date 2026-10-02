@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCup.deflFiberSumRaw",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "rewrote `stepA` of `deflFiberSumRaw_insertNth_alternating` (`rw [deflFiberSumRaw, ← Finset.sum_filter]` then `Finset.sum_subtype`); `with_implicit exact` passes but seamcheck still reported an ARG mismatch on the `Eq.mpr` with `deflFiberSumRaw` load-bearing",
+   "outcome": "did not clear the row",
+   "evidence": "seamcheck err `ARG Eq.mpr (id (congrArg (fun _a => ∑ τ, ↑x ↑τ = _a) (Eq.symm (Finset.sum_filter ...`"
+  },
+  {
+   "fix": "what-if `seamcheck --assume CFT.ProfiniteCup.deflFiberSumRaw`, then @[implicit_reducible] on the definition",
+   "outcome": "WORKS: the row's residual is Mathlib-only (`MonoidHom.mk'`, `QuotientGroup.mk'`, `Fin.insertNthEquiv`, `Fin.removeNth`).",
+   "evidence": ".lake/seams-wi.json, then .lake/seams.json"
+  }
+ ],
+ "reason": "Transparent wrapper: a name for one `Finset.sum` expression over the fibre subtype; the value lemma `deflFiberSumFun_apply` is `rfl`.",
+ "task": "port-profinitecup-l25-1",
+ "date": "2026-10-02"
+}

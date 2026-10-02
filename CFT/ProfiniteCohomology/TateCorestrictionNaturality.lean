@@ -896,13 +896,18 @@ theorem tateLayerCor_naturality_atoms_zero
     -- top-level `rw`/`simp` triggers here), then discharge it with
     -- `fixedRep_invariants_congr_transport` supplied with explicit arguments (again to
     -- avoid the metavariable `isDefEq` timeout).  Once the transport is gone, both
-    -- coercion chains are definitionally the identity on `x.1.1`, so `rfl` closes it.
+    -- coercion chains are the identity on `x.1.1`: peel them with the legs' `_coe` lemmas
+    -- (a closing `rfl` here unfolded `compatibleInvariantsMap`/`corLayerCoeffIso`/
+    -- `infTransCoeffIso`/`fixedRepCompatIso`: a hidden seam, port-slab-11-finalize).
     conv_rhs => rw [eqToHom_hom_apply_self, compatibleInvariantsMap_coe,
       corLayerCoeffIso_hom_hom_coe]
     conv_rhs => rw [fixedRep_invariants_congr_transport
       (Rep.res (corLayerSubgroup H ↑V.toOpenSubgroup).subtype
           (Rep.quotientToInvariants A ↑V.toOpenSubgroup)) hsub]
-    rfl
+    conv_lhs => rw [compatibleInvariantsMap_coe, corLayerCoeffIso_hom_hom_coe,
+      compatibleInvariantsMap_coe, infTransCoeffIso_hom_hom_apply_coe]
+    conv_rhs => rw [compatibleInvariantsMap_coe, fixedRepCompatIso_hom_apply_coe,
+      corLayerCoeffIso_hom_hom_coe]
 
 -- `linter.unusedVariables` kept off: the bound `x` of the port-source statement's
 -- `fun x hx => …` membership proof is unused, and renaming it changes the signature

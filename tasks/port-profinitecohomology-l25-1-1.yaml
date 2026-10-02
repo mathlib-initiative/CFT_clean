@@ -1,0 +1,62 @@
+schema_version: "1"
+id: port-profinitecohomology-l25-1-1
+title: "Port CFT/ProfiniteCohomology/MixedTargetColimitIso.lean onto the TopRep continuous-cohomology API (reshaped module, slab 11)"
+status: open
+priority: default
+depends_on: []
+summary: "Port the reshaped module CFT.ProfiniteCohomology.MixedTargetColimitIso (633 lines at port-source) from `port-source` into CFT_clean on Mathlib's TopRep / object-level continuousCohomology API, to the port standard. Split out of port-profinitecohomology-l25-1, whose other four modules landed."
+description: |
+  Child of `port-profinitecohomology-l25-1` (slab 11, import level 25). The parent ported
+  ContinuousLayerTransportRes, LayerTransportCochainId, LayerTransportTermKernel and
+  TateCorestrictionNaturality (green, gate-clean); this module is a full reshape and did not fit in the
+  same session. All its imports are in the repository (MixedTargetCocone, LayerTransportNaturality,
+  ContinuousCohomologyTransportFinite).
+
+  ## What to do
+  1. `git show port-source:CFT/ProfiniteCohomology/MixedTargetColimitIso.lean > CFT/ProfiniteCohomology/MixedTargetColimitIso.lean`,
+     then apply the retirement map textually (it fires on `fixedRep` ×24 → `Rep.quotientToInvariants`,
+     `quotQuotMap` ×1, `map_hom_congr` ×1; for `CFT.Foundations.map_hom_congr ?_ _ _ ?_ n` write
+     `groupCohomology.map_congr ?_ ?_ n`, TechDebt.md §21 / §C8).
+  2. The module is in `tasks/sources/reshaped_modules.json` (`dropped: {}`): follow
+     `tasks/sources/CONTCOHOM_TOPREP.md` §2. First errors after step 1 (`lake build
+     CFT.ProfiniteCohomology.MixedTargetColimitIso`):
+     - l.102/105: `(continuousCohomology k (layerImage …) n).obj X` → object-level
+       `continuousCohomology n X` (the declaration `mixedTargetForgetUSideObjIso`; its body
+       `continuousCohomologyTransport (layerImageRangeContEquiv Gₚ V) n (Action.mkIso (Iso.refl _) …)`
+       needs the TopRep coefficient iso: see how `MixedTargetCocone.lean` / `ContinuousCohomologyTransportFinite.lean`
+       build `res φ X ≅ Y` isos with identity carrier on the landed API);
+     - l.184-316: everything downstream of `mixedTargetForgetUSideObjIso` (`_fgcIso`,
+       `mixedTargetForgetUSide_naturality`, `mixedTargetForgetUSideIso`);
+     - l.236/362: `CFT.Foundations.map_hom_congr` (see step 1);
+     - l.377-403: `continuousCohomologyResNatIso_hom_app_eq` and
+       `continuousCohomology_map_eq_homologyFunctor` are stated on `Action (TopModuleCat k) Q`,
+       `continuousCohomology k Q m` and `ContinuousCohomology.homogeneousCochains` (deleted). Restate on
+       `TopRep k Q` / `ContinuousCohomology.functor k Q m` / `ContinuousCohomology.cochainsMap`
+       per the table, or record them under `dropped` if the upstream API makes them vacuous;
+       `attribute [local irreducible] ContinuousCohomology.homogeneousCochains` (l.~400) goes;
+     - port-source l.208 and l.524 used `continuousCohomologyHomogeneousCochainsPull_hom_app`
+       (dropped): rewrite with the rfl lemma `continuousCohomologyHomogeneousCochainsPull_hom`;
+       l.473 unfolded `continuousCohomologyTransport`: rewrite with
+       `continuousCohomologyTransport_hom` / `continuousCohomologyCochainsTransport_hom`
+       (ContinuousCohomologyTransport.lean; see tasks/port-profinitecohomology-l01-2-1.yaml, session 6);
+     - l.625: `mixedTargetComparison_forget_eq_layerTransport_app` unknown — cascade.
+  3. `hSideWhiskerForgetIso` (`Iso.refl _`) and the final compatibility square must now match
+     the landed `layerTransportNatTrans`, whose component is
+     `continuousLayerTransportMap A H U.unop n ≫ (hSideCoeffIso A H hHc n U).hom` (API lemma
+     `layerTransportNatTrans_app`, LayerTransportNaturality.lean; the `hSideCoeffIso` factor was the
+     identity at port-source). Use `hSideCoeffIso_hom_comp_contLayerIso_hom` to cancel it, as
+     `layerTransportNatTrans_eq_conj` (LayerTransportCochainId.lean) and
+     `layerTransportNatTrans_app_eq_forget_continuousLayerRes` (ContinuousLayerTransportRes.lean) do.
+  4. Clean to PORT_STANDARD (no file-level options; seamcheck; verdicts for every `CFT.*` definition a
+     declared seam needs — many already exist under dashboard/definitions/, e.g. `continuousLayerTransportMap`,
+     `finiteGroupCohomologyIso`, `contLayerIso`, `layerTransportNatTrans`, `hSideCoeffIso` (all tagged or api-lemma);
+     `erw` → `rw`; three-question comments on proofs > 40 lines; port-source's `maxHeartbeats 400000`
+     on the domain-side bridge should be re-measured on the new API).
+  5. Full `lake build`, `bash scripts/port-gate.sh` → GATE PASS; record every dropped declaration in
+     the module's `dropped` entry of `tasks/sources/reshaped_modules.json`.
+
+  Consumers at port-source: `git grep -l MixedTargetColimitIso port-source -- CFT` (later slabs depend
+  on `port-profinitecohomology-l25-1`, which depends on this task).
+notes: |
+  Filed 2026-10-02 by port-profinitecohomology-l25-1 (session 1), which ran out of session budget after
+  landing the other four modules of the chunk.

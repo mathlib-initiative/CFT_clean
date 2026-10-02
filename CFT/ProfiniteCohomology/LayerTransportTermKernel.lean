@@ -79,12 +79,14 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 coefficient comparison mono `A^U ↪ (res A)^{H∩U}`, as a functor
 `(OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat k`. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (cokernel system coker_U)
+@[implicit_reducible]
 noncomputable def coeffCokerSystem :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat.{u} k :=
   cokernel (coeffComparisonModuleNatTrans A H)
 
 /-- The cokernel projection natTrans `(res A)^{H∩U} ↠ coker_U`. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (cokernel projection)
+@[implicit_reducible]
 noncomputable def coeffCokerProj :
     (restrictionIndexFunctor H ⋙ fixedModuleSystem (Rep.res H.subtype A)) ⟶
       coeffCokerSystem A H :=
@@ -94,6 +96,7 @@ noncomputable def coeffCokerProj :
 `0 → A^U → (res A)^{H∩U} → coker_U → 0`: the mono is
 `coeffComparisonModuleNatTrans A H`, the epi is the cokernel projection. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (coefficient SES of U-systems)
+@[implicit_reducible]
 noncomputable def coeffShortComplex :
     ShortComplex ((OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat.{u} k) :=
   ShortComplex.mk (coeffComparisonModuleNatTrans A H) (coeffCokerProj A H)
@@ -206,6 +209,7 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 The mono is the equivariant coefficient inclusion `transportCoeff A H U`; the epi
 is the categorical cokernel projection. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (per-U coefficient SES in Rep k Q_U)
+@[implicit_reducible]
 noncomputable def layerCoeffShortComplex :
     haveI : (U : Subgroup G).Normal := U.isNormal'
     haveI : ((U : Subgroup G).subgroupOf H).Normal := U.isNormal'.subgroupOf H
@@ -345,6 +349,7 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 `X₃ = cokerRep A H U`.  This is the same SES as part (b)'s `layerCoeffShortComplex`
 transported to the `HU/U` home along `layerGroupEquiv H U`. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (per-U coefficient SES over HU/U)
+@[implicit_reducible]
 noncomputable def cokerLayerShortComplex (U : OpenNormalSubgroup G) :
     ShortComplex (Rep k ((layerHom H U).range)) :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -379,6 +384,7 @@ transporting the ordinary connecting map `groupCohomology.δ` of
 domain is `(coeffCokerLayerSystem A H i).obj U` and its codomain is
 `(uSideLayerSystem A H j).obj U`. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (connecting map δ_U, continuous shape)
+@[implicit_reducible]
 noncomputable def coeffCokerδLevel (U : (OpenNormalSubgroup G)ᵒᵖ) (i j : ℕ)
     (hij : i + 1 = j) :
     (coeffCokerLayerSystem A H i).obj U ⟶ (uSideLayerSystem A H j).obj U :=
@@ -469,6 +475,7 @@ continuous connecting map commutes with the inflation transition maps
 i.e. the long-exact-sequence connecting map is natural in the layer tower — the
 deferred proof obligation of the child proof task. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (δ as a natTrans of U-systems)
+@[implicit_reducible]
 noncomputable def coeffCokerδNatTrans (i j : ℕ) (hij : i + 1 = j) :
     coeffCokerLayerSystem A H i ⟶ uSideLayerSystem A H j where
   app U := coeffCokerδLevel A H U i j hij
@@ -487,6 +494,7 @@ map is the identity; equivariance holds because
 presentations of the coefficient inclusion, `coeffComparison` (over `HU/U`) and
 `transportCoeff` (over `H/(H∩U)`). -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (res-cancellation bridge for the layer iso)
+@[implicit_reducible]
 noncomputable def transportBridge (U : OpenNormalSubgroup G) :
     haveI : (U : Subgroup G).Normal := U.isNormal'
     haveI : ((U : Subgroup G).subgroupOf H).Normal := U.isNormal'.subgroupOf H
@@ -712,7 +720,6 @@ theorem layerTransportTermShortComplex_exact_levelwise (hHc : IsClosed (H : Set 
       coeffCokerδNatTrans_app, coeffCokerδLevel, ← hδ, ← he₁, ← he₂]
     simp only [Category.assoc]
     rw [Iso.inv_hom_id, Category.comp_id]
-    rfl
   · -- e₂.hom ≫ τ = continuousLayerTransportMap ≫ e₃.hom
     rw [ShortComplex.map_g, evaluation_obj_map, layerTransportTermShortComplex_g,
       layerTransportNatTrans_app, he₃, Iso.trans_hom, Iso.symm_hom, Category.assoc,

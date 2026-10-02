@@ -77,6 +77,7 @@ was `fixedRepTop (res A) (H∩U) = discreteModel (fixedRep (res A) (H∩U))` def
 identification was the identity; on the upstream `TopRep` API the two carriers are different
 subtypes of `A`, as for `contLayerIso`.) -/
 -- blueprint.tex triviality:sylow (2) (codomain of the transport = the `H/(H∩U)`-side layer)
+@[implicit_reducible]
 noncomputable def hSideCoeffIso (hHc : IsClosed (H : Set G)) (n : ℕ)
     (U : (OpenNormalSubgroup G)ᵒᵖ) :
     haveI : ((U.unop : Subgroup G).subgroupOf H).Normal := U.unop.isNormal'.subgroupOf H
@@ -173,6 +174,7 @@ with naturality discharged by `continuousLayerTransportMap_naturality`.
 have strictly different coefficients in general, so this transformation induces an
 isomorphism only after the colimit over `U` (`triviality-2-3-2-2`). -/
 -- blueprint.tex triviality:sylow (2) (transport as a morphism of the two `U`-systems)
+@[implicit_reducible]
 noncomputable def layerTransportNatTrans (hHc : IsClosed (H : Set G)) (n : ℕ) :
     uSideLayerSystem A H n ⟶ hSideLayerSystem A H hHc n where
   app U := continuousLayerTransportMap A H U.unop n ≫ (hSideCoeffIso A H hHc n U).hom

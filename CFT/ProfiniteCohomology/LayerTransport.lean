@@ -114,6 +114,7 @@ is a strict monomorphism in general; the transport map becomes an isomorphism
 only after passing to the colimit over `U` (see `triviality-2-3-2-2`).  The
 continuous lift is the sibling `triviality-2-3-2-2-3-3-2`. -/
 -- blueprint.tex triviality:sylow (2) (the layer transport MAP on cohomology, not a term-wise iso)
+@[implicit_reducible]
 noncomputable def layerTransportMap (n : ℕ) :
     haveI : (U : Subgroup G).Normal := U.isNormal'
     haveI : ((U : Subgroup G).subgroupOf H).Normal := U.isNormal'.subgroupOf H

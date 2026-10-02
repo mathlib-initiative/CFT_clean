@@ -96,6 +96,7 @@ sub-quotient inflation `layerRangeInflMap` as transition morphisms.  This is the
 "before conjugation" version of `uSideLayerSystem`: applying
 `finiteGroupCohomologyIso` termwise turns it back into `uSideLayerSystem`. -/
 -- blueprint.tex triviality:sylow (2) (ordinary domain-side direct system over `U`)
+@[implicit_reducible]
 noncomputable def uSideOrdinarySystem (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat k where
   obj U := groupCohomology
@@ -113,6 +114,7 @@ obtained by reindexing the ordinary `H`-side finite-layer inflation system
 `restrictionIndexFunctor H` (`U ↦ H ∩ U`).  This is the "before conjugation"
 version of `hSideLayerSystem` (which uses `finiteLayerSystemCont` instead). -/
 -- blueprint.tex triviality:sylow (2) (ordinary codomain-side direct system over `U`)
+@[implicit_reducible]
 noncomputable def hSideOrdinarySystem (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat k :=
   restrictionIndexFunctor H ⋙ finiteLayerSystem (Rep.res H.subtype A) n
@@ -122,6 +124,7 @@ noncomputable def hSideOrdinarySystem (n : ℕ) :
 `layerTransportMap A H U n`, with naturality the ordinary square
 `layerRangeInflMap_layerTransportMap_naturality`. -/
 -- blueprint.tex triviality:sylow (2) (ordinary transport as a morphism of the two `U`-systems)
+@[implicit_reducible]
 noncomputable def ordinaryLayerTransportNatTrans (n : ℕ) :
     uSideOrdinarySystem A H n ⟶ hSideOrdinarySystem A H n where
   app U := layerTransportMap A H U.unop n
@@ -134,6 +137,7 @@ noncomputable def ordinaryLayerTransportNatTrans (n : ℕ) :
 `finiteGroupCohomologyIso` of `A^U` over `HU/U`.  Naturality is the definitional
 conjugation identity `uSideInflationMap = fgci.hom ≫ layerRangeInflMap ≫ fgci.inv`. -/
 -- blueprint.tex triviality:sylow (2) (domain-side layer identification, natural in `U`)
+@[implicit_reducible]
 noncomputable def uSideBridgeNatIso (n : ℕ) :
     uSideLayerSystem A H n ≅ uSideOrdinarySystem A H n :=
   NatIso.ofComponents
@@ -160,6 +164,7 @@ noncomputable def uSideBridgeNatIso (n : ℕ) :
 Naturality is the change-of-group intertwining `contLayerIso_inflation_intertwine`
 (the same intertwining used in `continuousLayerTransportMap_naturality`). -/
 -- blueprint.tex triviality:sylow (2) (codomain-side layer identification, natural in `U`)
+@[implicit_reducible]
 noncomputable def hSideBridgeNatIso (hHc : IsClosed (H : Set G)) (n : ℕ) :
     hSideLayerSystem A H hHc n ≅ hSideOrdinarySystem A H n :=
   haveI : CompactSpace ↥H := isCompact_iff_compactSpace.mp hHc.isCompact
@@ -172,6 +177,31 @@ noncomputable def hSideBridgeNatIso (hHc : IsClosed (H : Set G)) (n : ℕ) :
       intro a
       exact (contLayerIso_inflation_intertwine (Rep.res H.subtype A) n
         ((restrictionIndexFunctor H).map f) a).symm)
+
+omit [TotallyDisconnectedSpace G] in
+/-- The degree-`U` component of `uSideBridgeNatIso` is the layer `finiteGroupCohomologyIso`. -/
+theorem uSideBridgeNatIso_hom_app (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵖ) :
+    (uSideBridgeNatIso A H n).hom.app U =
+      (finiteGroupCohomologyIso
+        (Rep.res ((layerHom H U.unop).range).subtype (Rep.quotientToInvariants A
+          (U.unop : Subgroup G))) n).hom :=
+  rfl
+
+/-- The degree-`U` component of the inverse of `hSideBridgeNatIso` is the inverse of the
+layer `contLayerIso`. -/
+theorem hSideBridgeNatIso_inv_app (hHc : IsClosed (H : Set G)) (n : ℕ)
+    (U : (OpenNormalSubgroup G)ᵒᵖ) :
+    haveI : CompactSpace ↥H := isCompact_iff_compactSpace.mp hHc.isCompact
+    (hSideBridgeNatIso A H hHc n).inv.app U =
+      (contLayerIso (Rep.res H.subtype A) ((restrictionIndexFunctor H).obj U) n).inv :=
+  rfl
+
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+    [TotallyDisconnectedSpace G] in
+/-- The degree-`U` component of `ordinaryLayerTransportNatTrans` is `layerTransportMap`. -/
+theorem ordinaryLayerTransportNatTrans_app (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵖ) :
+    (ordinaryLayerTransportNatTrans A H n).app U = layerTransportMap A H U.unop n :=
+  rfl
 
 /-- **P2 — the continuous layer transport natTrans is the conjugation, natural in
 `U`, of the ordinary transport by the two layer `finiteGroupCohomologyIso`s**
@@ -189,8 +219,13 @@ theorem layerTransportNatTrans_eq_conj (hHc : IsClosed (H : Set G)) (n : ℕ) :
     layerTransportNatTrans A H hHc n
       = (uSideBridgeNatIso A H n).hom ≫ ordinaryLayerTransportNatTrans A H n
           ≫ (hSideBridgeNatIso A H hHc n).inv := by
+  have : CompactSpace ↥H := isCompact_iff_compactSpace.mp hHc.isCompact
   apply NatTrans.ext
   funext U
+  rw [NatTrans.comp_app, NatTrans.comp_app, layerTransportNatTrans_app, uSideBridgeNatIso_hom_app,
+    hSideBridgeNatIso_inv_app, ordinaryLayerTransportNatTrans_app, continuousLayerTransportMap,
+    hSideCoeffIso, contLayerIso]
+  simp only [Iso.trans_inv, Iso.symm_hom, Functor.mapIso_inv, Category.assoc]
   rfl
 
 end Conjugation

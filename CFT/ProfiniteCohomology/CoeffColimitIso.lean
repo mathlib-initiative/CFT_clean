@@ -75,6 +75,7 @@ component is the fixed-submodule inclusion `A^U ↪ (res A)^{H∩U}`
 It is a term-wise mono, strict in general — the point of `prop:colim-finite` is
 that it becomes an iso *after* the filtered colimit. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (coefficient map A^U ↪ (res A)^{H∩U})
+@[implicit_reducible]
 noncomputable def coeffComparisonModuleNatTrans :
     fixedModuleSystem A ⟶
       restrictionIndexFunctor H ⋙ fixedModuleSystem (Rep.res H.subtype A) where

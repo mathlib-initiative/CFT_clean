@@ -584,17 +584,8 @@ private lemma corInvariants_corLayer_cosetSum (U : Subgroup G) [U.Normal] (hUH :
       = ∑ c : Quotient (QuotientGroup.rightRel (corLayerSubgroup H U)),
           (((Rep.quotientToInvariants A U).ρ (c.out)⁻¹ (wL : (Rep.quotientToInvariants A U).V) :
             (Rep.quotientToInvariants A U).V) : A.V) := by
-    rw [show CFT.Foundations.corInvariants (Rep.quotientToInvariants A U)
-          (corLayerSubgroup H U)
-          = LinearMap.codRestrict (Rep.quotientToInvariants A U).ρ.invariants
-              ((∑ c : Quotient (QuotientGroup.rightRel (corLayerSubgroup H U)),
-                  (Rep.quotientToInvariants A U).ρ (c.out)⁻¹) ∘ₗ
-                (Rep.res (corLayerSubgroup H U).subtype
-                  (Rep.quotientToInvariants A U)).ρ.invariants.subtype) _
-              from rfl,
-      LinearMap.codRestrict_apply, LinearMap.comp_apply, LinearMap.sum_apply]
+    rw [CFT.Foundations.corInvariants_coe_apply']
     rw [AddSubmonoidClass.coe_finsetSum]
-    rfl
   rw [hcoeL]
   refine (Fintype.sum_equiv (corCosetEquiv H U hUH)
     (fun q => A.ρ (q.out)⁻¹ xv)
@@ -701,21 +692,8 @@ private lemma corInvariants_doubleLayer_cosetSum
                   (Rep.quotientToInvariants (Rep.quotientToInvariants A V) N').V) :
             (Rep.quotientToInvariants A V).V) : A.V) := by
     rw [compatibleInvariantsMap_coe, infTransCoeffIso_hom_hom_apply_coe]
-    rw [show CFT.Foundations.corInvariants (Rep.quotientToInvariants
-        (Rep.quotientToInvariants A V) N')
-          (corLayerSubgroup (corLayerSubgroup H V) N')
-          = LinearMap.codRestrict (Rep.quotientToInvariants
-              (Rep.quotientToInvariants A V) N').ρ.invariants
-              ((∑ c : Quotient (QuotientGroup.rightRel
-                    (corLayerSubgroup (corLayerSubgroup H V) N')),
-                  (Rep.quotientToInvariants (Rep.quotientToInvariants A V) N').ρ (c.out)⁻¹) ∘ₗ
-                (Rep.res (corLayerSubgroup (corLayerSubgroup H V) N').subtype
-                  (Rep.quotientToInvariants
-                      (Rep.quotientToInvariants A V) N')).ρ.invariants.subtype) _
-              from rfl,
-      LinearMap.codRestrict_apply, LinearMap.comp_apply, LinearMap.sum_apply]
+    rw [CFT.Foundations.corInvariants_coe_apply']
     rw [AddSubmonoidClass.coe_finsetSum, AddSubmonoidClass.coe_finsetSum]
-    rfl
   rw [hcoeL]
   -- reindex the double-layer transversal onto `H\G` via `corCosetEquiv H V` then
   -- `corCosetEquiv (corLayerSubgroup H V) N'`.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualNormImageSubtype",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/FlexibilityUNCarrierBridge.lean",
+   "outcome": "seam removed in exists_residualNormImage_coeff_factor",
+   "evidence": "seamcheck on CFT.ClassFormations.FlexibilityUNCarrierBridge: before the tags hidden `ours` = 7 theorems (needs listed this definition); after (.lake/seams.json) no CFT definition in any `needs` (8 hidden failures, all Mathlib-only); module build green, full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: one application `Rep.subtype (F.residualRep U) (range (F.residualNormTransitionMap hVU)) _` (residual analogue of `layerNormImageSubtype`, tagged).",
+ "task": "port-classformations-l27-1",
+ "date": "2026-10-01"
+}

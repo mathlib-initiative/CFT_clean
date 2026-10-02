@@ -88,6 +88,10 @@ on homology `restrictedDeflationHomologyLE` (whose effect on carriers is the nor
 transport `(G/V)/(U/V) ≅ G/U` on homology (`restrictedInfTransCoeffIso`). -/
 -- blueprint.tex cf:flexibility (UN-side general-degree transition, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
+-- `@[implicit_reducible]`: a transparent wrapper — the composite of the named maps
+-- `restrictedDeflationHomologyLE ≫ groupHomology.map … (restrictedInfTransCoeffIso …).hom`
+-- (UN analogue of `flexibilityResidualTransitionHomology`, tagged for the same reason).
+@[implicit_reducible]
 noncomputable def layerUniversalNormsTransitionHomology {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) (n : ℕ) [NeZero n] :
     groupHomology (layerUniversalNormsRep A V) n ⟶

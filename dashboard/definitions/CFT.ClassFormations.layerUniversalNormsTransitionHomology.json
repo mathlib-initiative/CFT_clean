@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerUniversalNormsTransitionHomology",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/GeneralDegreeNormKernelDescent.lean (signature text untouched); dependents rebuilt by the full `lake build`",
+   "outcome": "seam removed in flexibilityResidualTransitionHomology_unInclusion_square (FlexibilityUNCarrierBridge)",
+   "evidence": "seamcheck on CFT.ClassFormations.FlexibilityUNCarrierBridge: before the tags hidden `ours` = 7 theorems (needs listed this definition); after (.lake/seams.json) no CFT definition in any `needs` (8 hidden failures, all Mathlib-only); module build green, full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `restrictedDeflationHomologyLE … ≫ groupHomology.map … (resSymmResHom … ≫ (Rep.resFunctor …).map (restrictedInfTransCoeffIso …).hom)` of named maps — the UN analogue of `flexibilityResidualTransitionHomology`, which is tagged for the same reason.",
+ "task": "port-classformations-l27-1",
+ "date": "2026-10-01"
+}

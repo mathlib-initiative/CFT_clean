@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualHomologyFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/FlexibilityUNCarrierBridge.lean",
+   "outcome": "seam removed in exists_flexibilityResidualTransitionHomology_thread",
+   "evidence": "seamcheck on CFT.ClassFormations.FlexibilityUNCarrierBridge: before the tags hidden `ours` = 7 theorems (needs listed this definition); after (.lake/seams.json) no CFT definition in any `needs` (8 hidden failures, all Mathlib-only); module build green, full `lake build` green."
+  }
+ ],
+ "reason": "Structure-literal functor of known maps (`obj V := residualHomologyFibreObj …`, `map` = restricted `flexibilityResidualTransitionHomology`); residual analogue of `homologyFibreFunctor` (tagged). Sections of `· ⋙ forget` are read as fibre elements, which needs `obj` to reduce.",
+ "task": "port-classformations-l27-1",
+ "date": "2026-10-01"
+}

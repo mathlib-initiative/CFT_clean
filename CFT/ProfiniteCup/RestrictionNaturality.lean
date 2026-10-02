@@ -69,13 +69,9 @@ theorem tateProfiniteι_comp_tateProfiniteRes (X : Rep k G) (H : Subgroup G)
       = colimit.ι (finiteLayerSystem X n.toNat) (Opposite.op U) := by
     simp only [tateProfiniteι, Category.assoc, eqToHom_trans, eqToHom_refl,
       Category.comp_id]
-  -- Expand the target coprojection on the RHS.
-  have e2 : tateProfiniteι (Rep.res H.subtype X) n hn (restrictionONS H U)
-      = colimit.ι (finiteLayerSystem (Rep.res H.subtype X) n.toNat)
-          (Opposite.op (restrictionONS H U))
-        ≫ eqToHom (tateProfinite_of_pos (Rep.res H.subtype X) n hn).symm := rfl
-  rw [e2, ← Category.assoc (tateProfiniteι X n hn U)]
-  rw [e1]
+  rw [← Category.assoc (tateProfiniteι X n hn U), e1]
+  -- Expand the target coprojection on the RHS by its equation lemma.
+  rw [tateProfiniteι]
   -- Peel the coprojection through `colimMap` (Mathlib `ι_colimMap`).
   rw [ι_colimMap_assoc]
   -- The finality-iso coprojection compatibility, stated on the composite functor,
@@ -91,9 +87,6 @@ theorem tateProfiniteι_comp_tateProfiniteRes (X : Rep k G) (H : Subgroup G)
     Functor.Final.ι_colimitIso_hom_assoc (restrictionIndexFunctor H)
       (finiteLayerSystem (Rep.res H.subtype X) n.toNat) (Opposite.op U) _
   rw [hbase]
-  -- `(layerResNatTrans X H n.toNat).app (op U)` is `layerRes X H (U : Subgroup G) n.toNat`
-  -- definitionally; rewrite it explicitly to make both sides syntactically equal.
-  rw [show (layerResNatTrans X H n.toNat).app (Opposite.op U)
-        = layerRes X H (U : Subgroup G) n.toNat from rfl]
+  rw [layerResNatTrans_app]
 
 end CFT.ProfiniteCup

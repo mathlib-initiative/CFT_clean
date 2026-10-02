@@ -71,12 +71,10 @@ theorem bridgeG_comp_contCohomologyForgottenIso_inv (A : Rep.{u} k G) (hA : IsDi
   rw [Iso.comp_inv_eq, bridgeG_hom]
   rfl
 
--- BUMP (bump-final-green-16): `Category.assoc` no longer fires across the `colimit
--- (finiteLayerSystem …) ≡ tateProfinite A n` and `homologyFunctor.obj ≡ groupCohomology /
--- contCohomology` seams (BUMP.md A.1, translation 5).
--- BUMP (bump-final-green-16): `Category.assoc` no longer fires across the `colimit
--- (finiteLayerSystem …) ≡ tateProfinite A n` and `homologyFunctor.obj ≡ groupCohomology /
--- contCohomology` seams (BUMP.md A.1, translation 5).
+-- Upstream seam (the `simp only [Iso.trans_hom, eqToIso.hom, …]` cast cancellation across
+-- Mathlib's `groupCohomology` ≡ `homologyFunctor.obj`); see dashboard/annotations.json key
+-- `CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::`
+-- `tateProfiniteι_comp_forgottenContIso`.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Layer coprojection = continuous inflation.** For a discrete `A : Rep k G`,
 `n ≥ 1`, and open normal `U ⊴ G`, the inflation-colimit coprojection into the

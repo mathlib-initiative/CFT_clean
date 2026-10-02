@@ -55,6 +55,16 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-03 (worker, review round 1): RestrictionNaturality bridges swept: the `e2 := rfl` restatement of
+    `tateProfiniteι` replaced by `rw [tateProfiniteι]` (equation lemma) after folding e1; the terminal
+    `show (layerResNatTrans …).app (op U) = layerRes … from rfl` replaced by the new rfl API lemma
+    `layerResNatTrans_app` (added next to the definition in CFT/ProfiniteCohomology/RestrictionLimit.lean).
+    `hbase` kept: no existing lemma identifies `reindexedResSystem A H n` with
+    `restrictionIndexFunctor H ⋙ finiteLayerSystem (res A) n` (grep CFT/ for both spellings). TatePosLayerCoproj:
+    duplicated stale BUMP comment replaced by one line pointing at the annotation key.
+  - Hidden upstream-only seams (allowed by rule 4, needs_ours = []): `tateProfiniteι_comp_tateProfiniteRes`
+    (RestrictionNaturality) and `bridgeG_comp_contCohomologyForgottenIso_inv` (TatePosLayerCoproj; its terminal
+    `rfl` fails under implicit transparency because it needs Mathlib's homology isos).
   2026-10-02 (worker, port-profinitecup-l27-2): all three modules ported, full build green, GATE PASS.
   - UNLayerFunctorialBridge: `fixedRep` -> `Rep.quotientToInvariants`, `CFT.Foundations.tateCohomology(Functor)` ->
     Mathlib's (existing map rows); `omit [TotallyDisconnectedSpace G] in`; `haveI` -> `have`. Seam-free at .implicit.
@@ -71,7 +81,8 @@ notes: |
   - Next time, when `rw [Iso.trans_hom]` fails after unfolding a CFT iso with "target not type-correct under implicit",
     the defect is in that iso's *body* (here `tateProfiniteContCohomologyIso` uses an `IsColimit` over
     `finiteLayerCochainSystem ⋙ homologyFunctor` where `finiteLayerSystem` is expected); no consumer-side tactic fixes
-    it — keep the declared option, or restructure the definition with an explicit diagram iso in its own task.
+    it; keep the declared option (a restructure of the body with an explicit diagram iso is possible but is not
+    filed as a task: the remaining seam is Mathlib's `groupCohomology` ≡ `homologyFunctor.obj`, cause upstream).
   - Next time, try dropping each BUMP-era `.types false` option first: in RestrictionNaturality it was no longer
     load-bearing (cost: one targeted build).
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology

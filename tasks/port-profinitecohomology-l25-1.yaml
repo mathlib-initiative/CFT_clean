@@ -124,3 +124,4 @@ notes: |
   Full `lake build` green (4601 jobs), `bash scripts/port-gate.sh` re-run; status set to complete.
   No Lean change in this session.
   Lessons: none — this session only closed the parent after its child landed; the session-2 block above carries the lessons.
+  harvested: port-slab-11-finalize

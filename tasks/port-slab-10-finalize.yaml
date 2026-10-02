@@ -88,3 +88,4 @@ notes: |
     had already printed.
   - Watch for chunk tasks that remove a proof's transparency markers and leave its row `captured: false`: that is where the slab's only
     hidden seam sat (TechDebt §P8 probe rule); the probe takes ~2 min per light module.
+  harvested: port-slab-11-finalize

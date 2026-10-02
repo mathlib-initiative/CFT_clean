@@ -71,3 +71,4 @@ notes: |
     `_self`/`_comp`/factorisation `rfl`-by-`ext` seams with no proof edits (same outcome as layerNormImageTowerIncl, unInclusion).
   - next time, add the `omit [TotallyDisconnectedSpace G] in` to every theorem of the ClassFormations flexibility files in one pass: the
     linter reports them a few per rebuild (TechDebt.md Part I warnings table, `unusedSectionVars` row).
+  harvested: port-slab-11-finalize

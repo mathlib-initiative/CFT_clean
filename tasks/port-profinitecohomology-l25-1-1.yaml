@@ -102,4 +102,4 @@ notes: |
     `finiteGroupCohomologyIso_groupHom_naturality` closing step goes through with `fun _ => rfl`.
   - seamcheck on this 585-line module takes ~3 min (`timeout 590 python3 dashboard/tools/seamcheck.py
     --repo . --jobs 4 …`); a 60 s bash default times out — always pass timeout_seconds.
-
+  harvested: port-slab-11-finalize

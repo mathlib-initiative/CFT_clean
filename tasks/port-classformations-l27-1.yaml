@@ -82,3 +82,4 @@ notes: |
     arguments in an `Eq.trans` chain; with `_` placeholders elaboration fails to synthesize the compatibility hypotheses.
   - next time, unused-section-variable warnings from port-source (`[TotallyDisconnectedSpace G]`) are fixed with `omit … in`
     above the docstring; sigdiff reads only the declaration header, so it is not a statement change.
+  harvested: port-slab-11-finalize

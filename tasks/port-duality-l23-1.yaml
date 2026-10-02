@@ -78,7 +78,13 @@ notes: |
   `-1` vs `-(↑0+1)` unifies at default). The remaining type-level relabel (`x : (tateCohomologyFunctor 0).obj B` vs
   the `moduleCatHomologyIso` domain, `z.val` vs the `chainsIso₀` domain) is closed by term-mode
   `ModuleCat.inv_hom_apply _ x` (after `congr 4` in `_zero`) instead of `rw`/`simp`, which cannot match across it.
-  The two annotations were removed; the "cited, no budget spent" line above is superseded. The redundant `show`
+  The two annotations were removed; the "cited, no budget spent" line above is superseded.
+  seamcheck (`--cache none`, .lake/my-seams.json): `_zero` hidden, needs_ours = [] (uncaptured, whnf timeout);
+  `_negOne` hidden + uncaptured (whnf timeout) with a raw-trace superset naming compatibleNormKerMap, normEndo,
+  finiteLayerHomologyEquiv, coeffNormNormKer, deflationTateNegOne; the module compiles with all of those (plus
+  deflation, deflationTateZero, concreteLayerTransition, deflationTateZeroConcrete, tateProfiniteTransition)
+  `attribute [local irreducible]` (`lake env lean` on a scratch copy), so none is load-bearing.
+  `port_gate_check.py seams`: hidden ours 0, declared ours 0. The redundant `show`
   after `funext` in `_zero` is gone.
   Lessons:
   - Next time a generic helper needs a Foundations lemma stated under `[Finite G]` + the local

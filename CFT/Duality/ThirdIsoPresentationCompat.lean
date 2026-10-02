@@ -52,11 +52,6 @@ section PresentationCompat
 variable {G : Type} [Group G] [Finite G] (A C : Rep ℤ G)
   (V U : Subgroup G) [V.Normal] [U.Normal] (hVU : V ≤ U)
 
--- Transparency relaxed: conjugating the change-of-group square through
--- the `tateNegIsoHomology` bridges runs heavy `isDefEq` on the negative-degree
--- proof arguments (the `-(↑m+3)` vs `-(↑(m+2)+1)` normalisation), as in the
--- neighbouring `deflThirdCompatIso_hom_bridge` / `finiteLayerTruncHomIso` lemmas.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Tate-layer presentation-compatibility square** (deliverable of
 `dual-3-2-2-2-1-3-3-2-1-2-3-1-2`).
 

@@ -163,13 +163,6 @@ private lemma expand_conj {D : Type*} [Category D] {X₀ X Y₀ Y : D}
   rw [← H]; simp
 
 -- blueprint.tex profinite-cohom:deflation (compatibility square, degree -1)
-set_option synthInstance.maxHeartbeats 300000 in
--- The glue does heavy `ℤ`-module-instance-laden bookkeeping across the norm-kernel
--- quotients; raise the *instance-synthesis* budget so resolution at line ~237
--- completes.  MEASURED: term elaboration needs only ~826 heartbeats (plain
--- `maxHeartbeats` override retired); instance synthesis fails at the 20000
--- default but passes with headroom at 300000 (this is a `synthInstance`, not a
--- term, budget — the transport API does not cover instance-search cost).
 set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ A] in
 /-- **Compatibility square, degree `i = -1`** (`dual-3-2-2-2-1-3-2`). -/

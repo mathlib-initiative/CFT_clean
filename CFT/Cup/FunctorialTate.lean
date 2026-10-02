@@ -365,6 +365,67 @@ theorem corProj_L_delta_left {SA SC : ShortComplex (Rep k G)} (hSA : SA.ShortExa
   exact (congrArg (tateCor SC.X₁ H ((p + 1) + q)).hom E).trans
     (G2.trans (congrArg (tateDegCast SC.X₁ hcastEq).hom F))
 
+/-! ### Dimension-shift ladder squares in `ShortComplex` spelling
+
+The `cup:tate`(iii) ladder squares of `CFT/Cup/TateBase.lean` (`shiftDown_ladder_left_f`, …),
+restated at the `(shiftDownShortComplex ·).f/g`, `(shiftUpShortComplex ·).f/g` spelling that
+`IsTateCup.delta_left`/`delta_right` and the `δ`-compatibility lemmas below consume.  Extracted
+(rule 7 of the port standard) from the dimension-shift steps, which each restated them inline. -/
+
+private lemma shiftDownSC_ladder_left_f (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
+    MonoidalCategory.tensorHom (Foundations.shiftDownShortComplex A).f (𝟙 B)
+        ≫ indPairingLeft A B C φ
+      = shiftDownPairingLeft A B C φ ≫ (Foundations.shiftDownShortComplex C).f := by
+  simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
+    MonoidalCategory.tensorHom_id] using (shiftDown_ladder_left_f A B C φ).symm
+
+private lemma shiftDownSC_ladder_left_g (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
+    indPairingLeft A B C φ ≫ (Foundations.shiftDownShortComplex C).g
+      = MonoidalCategory.tensorHom (Foundations.shiftDownShortComplex A).g (𝟙 B) ≫ φ := by
+  simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
+    MonoidalCategory.tensorHom_id] using shiftDown_ladder_left_g A B C φ
+
+private lemma shiftUpSC_ladder_left_f (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
+    MonoidalCategory.tensorHom (Foundations.shiftUpShortComplex A).f (𝟙 B)
+        ≫ indPairingLeft A B C φ
+      = φ ≫ (Foundations.shiftUpShortComplex C).f := by
+  simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
+    MonoidalCategory.tensorHom_id] using shiftUp_ladder_left_f A B C φ
+
+private lemma shiftUpSC_ladder_left_g (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
+    indPairingLeft A B C φ ≫ (Foundations.shiftUpShortComplex C).g
+      = MonoidalCategory.tensorHom (Foundations.shiftUpShortComplex A).g (𝟙 B)
+        ≫ shiftUpPairingLeft A B C φ := by
+  simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
+    MonoidalCategory.tensorHom_id] using (shiftUp_ladder_left_g A B C φ).symm
+
+private lemma shiftDownSC_ladder_right_f (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
+    MonoidalCategory.tensorHom (𝟙 A) (Foundations.shiftDownShortComplex B).f
+        ≫ indPairingRight A B C φ
+      = shiftDownPairingRight A B C φ ≫ (Foundations.shiftDownShortComplex C).f := by
+  simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
+    MonoidalCategory.id_tensorHom] using (shiftDown_ladder_right_f A B C φ).symm
+
+private lemma shiftDownSC_ladder_right_g (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
+    indPairingRight A B C φ ≫ (Foundations.shiftDownShortComplex C).g
+      = MonoidalCategory.tensorHom (𝟙 A) (Foundations.shiftDownShortComplex B).g ≫ φ := by
+  simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
+    MonoidalCategory.id_tensorHom] using shiftDown_ladder_right_g A B C φ
+
+private lemma shiftUpSC_ladder_right_f (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
+    MonoidalCategory.tensorHom (𝟙 A) (Foundations.shiftUpShortComplex B).f
+        ≫ indPairingRight A B C φ
+      = φ ≫ (Foundations.shiftUpShortComplex C).f := by
+  simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
+    MonoidalCategory.id_tensorHom] using shiftUp_ladder_right_f A B C φ
+
+private lemma shiftUpSC_ladder_right_g (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
+    indPairingRight A B C φ ≫ (Foundations.shiftUpShortComplex C).g
+      = MonoidalCategory.tensorHom (𝟙 A) (Foundations.shiftUpShortComplex B).g
+        ≫ shiftUpPairingRight A B C φ := by
+  simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
+    MonoidalCategory.id_tensorHom] using (shiftUp_ladder_right_g A B C φ).symm
+
 -- Drop-degree half `(p + 1, q) → (p, q)`: whole-group first-slot `shiftDown`
 -- sequences (middle `Ind_G(-)` Tate-acyclic), `δ`-crossed via `IsTateCup.delta_left`
 -- and `CFT.Foundations.tateδ_comp_tateCor` / `tateRes_comp_tateδ`; the `(p, q)`
@@ -383,16 +444,12 @@ theorem tateCup_cor_proj_step_left_mp (p q : ℤ) :
   -- First-slot δ-compatibility of the two sides of the projection identity.
   have hL := corProj_L_delta_left hSA hSC H B
     (indPairingLeft A B C φ) (shiftDownPairingLeft A B C φ) φ
-    (by simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-      MonoidalCategory.tensorHom_id] using (shiftDown_ladder_left_f A B C φ).symm)
-    (by simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-      MonoidalCategory.tensorHom_id] using shiftDown_ladder_left_g A B C φ) p q
+    (shiftDownSC_ladder_left_f A B C φ)
+    (shiftDownSC_ladder_left_g A B C φ) p q
   have hR := corProj_R_delta_left hSA hSC H B
     (indPairingLeft A B C φ) (shiftDownPairingLeft A B C φ) φ
-    (by simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-      MonoidalCategory.tensorHom_id] using (shiftDown_ladder_left_f A B C φ).symm)
-    (by simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-      MonoidalCategory.tensorHom_id] using shiftDown_ladder_left_g A B C φ) p q
+    (shiftDownSC_ladder_left_f A B C φ)
+    (shiftDownSC_ladder_left_g A B C φ) p q
   -- The hypothesis at bidegree `(p+1, q)`, applied to the shifted data
   -- `shiftDown A`, `shiftDown C` and pairing `shiftDownPairingLeft`, is exactly the
   -- equality of the `(p+1, q)` L- and R-sides on the shifted modules; convert its
@@ -509,10 +566,8 @@ theorem tateCup_cor_proj_step_left_mpr (p q : ℤ) :
   -- G-side first-slot `δ`-move of `IsTateCup.delta_left` for `tateCup` over `G`.
   have hdlG := (tateCup_isTateCup (k := k) (G := G)).delta_left hSA_G hSC_G B
     (indPairingLeft A B C φ) φ (shiftUpPairingLeft A B C φ)
-    (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.tensorHom_id] using
-      shiftUp_ladder_left_f A B C φ)
-    (by simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.tensorHom_id] using
-      (shiftUp_ladder_left_g A B C φ).symm) p q
+    (shiftUpSC_ladder_left_f A B C φ)
+    (shiftUpSC_ladder_left_g A B C φ) p q
   have hdlG_el := congr($hdlG ((tateCor (shiftUp A) H p).hom α' ⊗ₜ[k] β))
   simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
     ModuleCat.id_apply] at hdlG_el
@@ -649,16 +704,8 @@ private lemma tateCup_cor_proj_step_right_mp (p q : ℤ)
     have hSCH := (Rep.shortExact_res H.subtype).2 hSC
     -- G-side ladder squares for `delta_right` (shiftDown pairing arrangement:
     -- `φ' = shiftDownPairingRight`, `φ'' = φ`).
-    have hφ'G : MonoidalCategory.tensorHom (𝟙 A) (Foundations.shiftDownShortComplex B).f
-            ≫ indPairingRight A B C φ
-          = shiftDownPairingRight A B C φ ≫ (Foundations.shiftDownShortComplex C).f := by
-      simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-        MonoidalCategory.id_tensorHom] using (shiftDown_ladder_right_f A B C φ).symm
-    have hφ''G : indPairingRight A B C φ ≫ (Foundations.shiftDownShortComplex C).g
-          = MonoidalCategory.tensorHom (𝟙 A) (Foundations.shiftDownShortComplex B).g
-            ≫ φ := by
-      simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-        MonoidalCategory.id_tensorHom] using shiftDown_ladder_right_g A B C φ
+    have hφ'G := shiftDownSC_ladder_right_f A B C φ
+    have hφ''G := shiftDownSC_ladder_right_g A B C φ
     -- G-side `delta_right`.
     have hFd := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
       (indPairingRight A B C φ) (shiftDownPairingRight A B C φ) φ hφ'G hφ''G p q
@@ -783,16 +830,8 @@ theorem tateCup_cor_proj_step_right (p q : ℤ) :
     have hSBH := (Rep.shortExact_res H.subtype).2 hSB
     have hSCH := (Rep.shortExact_res H.subtype).2 hSC
     -- G-side ladder squares for `delta_right` (shiftUp pairing arrangement).
-    have hφ'G : MonoidalCategory.tensorHom (𝟙 A) (Foundations.shiftUpShortComplex B).f
-            ≫ indPairingRight A B C φ
-          = φ ≫ (Foundations.shiftUpShortComplex C).f := by
-      simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
-        MonoidalCategory.id_tensorHom] using shiftUp_ladder_right_f A B C φ
-    have hφ''G : indPairingRight A B C φ ≫ (Foundations.shiftUpShortComplex C).g
-          = MonoidalCategory.tensorHom (𝟙 A) (Foundations.shiftUpShortComplex B).g
-            ≫ shiftUpPairingRight A B C φ := by
-      simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
-        MonoidalCategory.id_tensorHom] using (shiftUp_ladder_right_g A B C φ).symm
+    have hφ'G := shiftUpSC_ladder_right_f A B C φ
+    have hφ''G := shiftUpSC_ladder_right_g A B C φ
     -- G-side `delta_right`.
     have hFd := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
       (indPairingRight A B C φ) φ (shiftUpPairingRight A B C φ) hφ'G hφ''G p q
@@ -1303,20 +1342,12 @@ theorem agreeRes_step_left (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
       inferInstance
     have hL := agreeRes_L_delta_left hSA hSC H B
       (indPairingLeft A B C φ) (shiftDownPairingLeft A B C φ) φ
-      (by simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-        MonoidalCategory.tensorHom_id] using
-        (shiftDown_ladder_left_f A B C φ).symm)
-      (by simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-        MonoidalCategory.tensorHom_id] using
-        shiftDown_ladder_left_g A B C φ) p q
+      (shiftDownSC_ladder_left_f A B C φ)
+      (shiftDownSC_ladder_left_g A B C φ) p q
     have hR := agreeRes_R_delta_left hSA hSC H B
       (indPairingLeft A B C φ) (shiftDownPairingLeft A B C φ) φ
-      (by simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-        MonoidalCategory.tensorHom_id] using
-        (shiftDown_ladder_left_f A B C φ).symm)
-      (by simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-        MonoidalCategory.tensorHom_id] using
-        shiftDown_ladder_left_g A B C φ) p q
+      (shiftDownSC_ladder_left_f A B C φ)
+      (shiftDownSC_ladder_left_g A B C φ) p q
     have hag := hagree (Foundations.shiftDownShortComplex A).X₁ B
       (Foundations.shiftDownShortComplex C).X₁ (shiftDownPairingLeft A B C φ)
     rw [hag] at hL
@@ -1343,20 +1374,12 @@ theorem agreeRes_step_left (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
       infer_instance
     have hL := agreeRes_L_delta_left hSA hSC H B
       (indPairingLeft A B C φ) φ (shiftUpPairingLeft A B C φ)
-      (by simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
-        MonoidalCategory.tensorHom_id] using
-        shiftUp_ladder_left_f A B C φ)
-      (by simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
-        MonoidalCategory.tensorHom_id] using
-        (shiftUp_ladder_left_g A B C φ).symm) p q
+      (shiftUpSC_ladder_left_f A B C φ)
+      (shiftUpSC_ladder_left_g A B C φ) p q
     have hR := agreeRes_R_delta_left hSA hSC H B
       (indPairingLeft A B C φ) φ (shiftUpPairingLeft A B C φ)
-      (by simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
-        MonoidalCategory.tensorHom_id] using
-        shiftUp_ladder_left_f A B C φ)
-      (by simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
-        MonoidalCategory.tensorHom_id] using
-        (shiftUp_ladder_left_g A B C φ).symm) p q
+      (shiftUpSC_ladder_left_f A B C φ)
+      (shiftUpSC_ladder_left_g A B C φ) p q
     have hag := hagree (Foundations.shiftUpShortComplex A).X₃ B
       (Foundations.shiftUpShortComplex C).X₃ (shiftUpPairingLeft A B C φ)
     rw [hag] at hL
@@ -1400,15 +1423,8 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
     have hSC := shiftDownShortComplex_shortExact C
     have hSBH := (Rep.shortExact_res H.subtype).2 hSB
     have hSCH := (Rep.shortExact_res H.subtype).2 hSC
-    have hf : MonoidalCategory.tensorHom (𝟙 A) (shiftDownShortComplex B).f
-          ≫ indPairingRight A B C φ
-        = shiftDownPairingRight A B C φ ≫ (shiftDownShortComplex C).f := by
-      simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.id_tensorHom] using
-        (shiftDown_ladder_right_f A B C φ).symm
-    have hg : indPairingRight A B C φ ≫ (shiftDownShortComplex C).g
-        = MonoidalCategory.tensorHom (𝟙 A) (shiftDownShortComplex B).g ≫ φ := by
-      simpa [shiftDownShortComplex, shiftDown, MonoidalCategory.id_tensorHom] using
-        shiftDown_ladder_right_g A B C φ
+    have hf := shiftDownSC_ladder_right_f A B C φ
+    have hg := shiftDownSC_ladder_right_g A B C φ
     have hfH := congrArg (Rep.resFunctor H.subtype).map hf
     have hgH := congrArg (Rep.resFunctor H.subtype).map hg
     have hGd := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
@@ -1482,16 +1498,8 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
     have hSC := shiftUpShortComplex_shortExact C
     have hSBH := (Rep.shortExact_res H.subtype).2 hSB
     have hSCH := (Rep.shortExact_res H.subtype).2 hSC
-    have hf : MonoidalCategory.tensorHom (𝟙 A) (shiftUpShortComplex B).f
-          ≫ indPairingRight A B C φ
-        = φ ≫ (shiftUpShortComplex C).f := by
-      simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-        shiftUp_ladder_right_f A B C φ
-    have hg : indPairingRight A B C φ ≫ (shiftUpShortComplex C).g
-        = MonoidalCategory.tensorHom (𝟙 A) (shiftUpShortComplex B).g
-          ≫ shiftUpPairingRight A B C φ := by
-      simpa [shiftUpShortComplex, shiftUp, MonoidalCategory.id_tensorHom] using
-        (shiftUp_ladder_right_g A B C φ).symm
+    have hf := shiftUpSC_ladder_right_f A B C φ
+    have hg := shiftUpSC_ladder_right_g A B C φ
     have hfH := congrArg (Rep.resFunctor H.subtype).map hf
     have hgH := congrArg (Rep.resFunctor H.subtype).map hg
     have hGd := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
@@ -1875,15 +1883,8 @@ theorem conjAgreesAt_L_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
     (Rep.shortExact_res H.subtype).2
       (Foundations.shiftDownShortComplex_shortExact C)
   -- The two G-side ladder squares of the shift-down pairings (`cup:tate` iii shape).
-  have hφ'G : MonoidalCategory.tensorHom (Foundations.shiftDownShortComplex A).f (𝟙 B)
-        ≫ indPairingLeft A B C φ
-      = shiftDownPairingLeft A B C φ ≫ (Foundations.shiftDownShortComplex C).f := by
-    simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-      MonoidalCategory.tensorHom_id] using (shiftDown_ladder_left_f A B C φ).symm
-  have hφ''G : indPairingLeft A B C φ ≫ (Foundations.shiftDownShortComplex C).g
-      = MonoidalCategory.tensorHom (Foundations.shiftDownShortComplex A).g (𝟙 B) ≫ φ := by
-    simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-      MonoidalCategory.tensorHom_id] using shiftDown_ladder_left_g A B C φ
+  have hφ'G := shiftDownSC_ladder_left_f A B C φ
+  have hφ''G := shiftDownSC_ladder_left_g A B C φ
   -- Push the G-side squares through `resFunctor` to the `H`-side (mirrors `agreeRes`).
   have hφ'H := congrArg (Rep.resFunctor H.subtype).map hφ'G
   simp only at hφ'H
@@ -1983,15 +1984,8 @@ theorem conjAgreesAt_R_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
     (Rep.shortExact_res H.subtype).2
       (Foundations.shiftDownShortComplex_shortExact C)
   -- Whole-group first-slot ladder squares (as in `isTateCup_step_left`).
-  have hφ'G : MonoidalCategory.tensorHom (Foundations.shiftDownShortComplex A).f (𝟙 B)
-        ≫ indPairingLeft A B C φ
-      = shiftDownPairingLeft A B C φ ≫ (Foundations.shiftDownShortComplex C).f := by
-    simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-      MonoidalCategory.tensorHom_id] using (shiftDown_ladder_left_f A B C φ).symm
-  have hφ''G : indPairingLeft A B C φ ≫ (Foundations.shiftDownShortComplex C).g
-      = MonoidalCategory.tensorHom (Foundations.shiftDownShortComplex A).g (𝟙 B) ≫ φ := by
-    simpa [Foundations.shiftDownShortComplex, Foundations.shiftDown,
-      MonoidalCategory.tensorHom_id] using shiftDown_ladder_left_g A B C φ
+  have hφ'G := shiftDownSC_ladder_left_f A B C φ
+  have hφ''G := shiftDownSC_ladder_left_g A B C φ
   -- Transport the ladder squares to the `H`-restricted sequences via `resFunctor`.
   have hφ'H := congrArg (Rep.resFunctor H.subtype).map hφ'G
   simp only at hφ'H
@@ -2345,16 +2339,8 @@ theorem conjAgreesAt_R_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
       (((Foundations.shiftUpShortComplex C).map (Rep.resFunctor H.subtype))).ShortExact :=
     Foundations.shiftUpShortComplex_res_shortExact C H
   -- Whole-group first-slot ladder squares (as in `isTateCup_step_left`).
-  have hφ'G : MonoidalCategory.tensorHom (Foundations.shiftUpShortComplex A).f (𝟙 B)
-        ≫ indPairingLeft A B C φ
-      = φ ≫ (Foundations.shiftUpShortComplex C).f := by
-    simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
-      MonoidalCategory.tensorHom_id] using shiftUp_ladder_left_f A B C φ
-  have hφ''G : indPairingLeft A B C φ ≫ (Foundations.shiftUpShortComplex C).g
-      = MonoidalCategory.tensorHom (Foundations.shiftUpShortComplex A).g (𝟙 B)
-        ≫ shiftUpPairingLeft A B C φ := by
-    simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
-      MonoidalCategory.tensorHom_id] using (shiftUp_ladder_left_g A B C φ).symm
+  have hφ'G := shiftUpSC_ladder_left_f A B C φ
+  have hφ''G := shiftUpSC_ladder_left_g A B C φ
   -- Transport the ladder squares to the `H`-restricted sequences via `resFunctor`.
   have hφ'H := congrArg (Rep.resFunctor H.subtype).map hφ'G
   have hφ''H := congrArg (Rep.resFunctor H.subtype).map hφ''G

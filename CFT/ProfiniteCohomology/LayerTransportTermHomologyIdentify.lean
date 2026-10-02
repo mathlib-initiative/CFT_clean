@@ -116,6 +116,8 @@ private lemma uSys_hom_app (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵖ) :
     Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, uSideBridgeNatIso,
     uSideCochainBridgeNatIso, NatIso.ofComponents_inv_app,]
   rw [← Category.assoc]
+  -- `erw` kept: neither lemma matches as `rw` (the `NatIso.ofComponents … .inv.app U` leg and
+  -- the identity on `(uSideOrdinarySystem A H n).obj U` are spelled at a different object).
   erw [Iso.inv_hom_id, Category.id_comp]
 
 omit [T2Space G] in
@@ -216,7 +218,6 @@ theorem layerTransport_core_cochain_identity (n : ℕ) (U : (OpenNormalSubgroup 
   -- Cancel the iso on the left to recover the stated (hom-app) identity.
   exact (Iso.inv_comp_eq ((uSideCochainContSystemIso A H n).app U)).mp key
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cochain/bridge-level core of the per-`U` homology-system identity**
 (`triviality:sylow` (2), `prop:colim-finite`).  With the domain-side
 `finiteGroupCohomologyIso` conjugation already cancelled (see
@@ -259,7 +260,10 @@ theorem layerTransportMap_eq_conj_homologyMap_core (hHc : IsClosed (H : Set G))
           ((contFiniteLayerCochainSystemIso (Rep.res H.subtype A)).hom.app
             ((restrictionIndexFunctor H).obj U)) := by
     rw [hSysHomologyIso_inv_app A H hHc n U]
-    erw [hcancel, Category.comp_id]
+    rw [hcancel]
+    -- `erw` kept: `rw [Category.comp_id]` fails, the identity sits at an object spelled with
+    -- `Colimit.lean`'s private `homologyFunctorN` abbreviation.
+    erw [Category.comp_id]
   rw [hcod]
   -- Reduce the term-wise map to `Hⁿ` of the underlying cochain-complex identity
   -- (P1 + the core cochain identity), then split it into the three factors.

@@ -151,6 +151,8 @@ theorem deflationH0_comp_canonicalInf :
   apply LinearMap.ext
   intro x
   simp only [deflationH0_eq, hci, Category.id_comp, Category.assoc]
+  -- `erw` kept: both lemmas fail as `rw` (the goal carries `ModuleCat.Hom.hom'`/`Rep.Hom.hom`
+  -- spellings of the composite that only default-transparency `kabstract` matches).
   erw [groupCohomology.map_H0Iso_hom_f_apply, Iso.inv_hom_id_apply]
   rfl
 

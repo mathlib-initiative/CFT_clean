@@ -1884,9 +1884,6 @@ trying proof variants; missing it cost several rounds of `simp`/`reassoc_of%` at
   <smul/tmul/map distrib lemmas>, Finset.sum_add_distrib, Finset.sum_neg_distrib] at h`, then
   `rw [← sub_eq_zero, ← h]; abel`: 58 lines became 18 (`port-cup-l23-1`). Conversely keep `rw [show <goal-LHS> = … from
   lemma]` when the lemma is stated over `S.X₃` of a concrete short complex: `rw` matches syntactically (`port-cup-l24-1`).
-- **A `Nonempty` twin of a data construction.** When port-source proves `Nonempty (A ≃ B)` and later builds the same
-  equivalence as data, derive the theorem from the data (`⟨d.field⟩`) below it: the duplicate and its seam go together
-  (`port-duality-l25-1`).
 - **`Function.comp`** is only `implicit_reducible`, so `simp` cannot key through it, and a bare
   `congr_fun` on a composite equation does not give the pointwise form.
   `(Function.comp_apply ▸ congr_fun hc' idx :)` does.
@@ -5834,7 +5831,8 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   (`coinvBridge`, `-l15-5`) had never been probed; with three others it came out clean in four 4–15 s irreducible compiles
   (report §4.1). The declared `construction` row `deflationTateNeg_desc` is clean too, and failing identically without its
   marker with or without the attribute — the third over-stated `construction` annotation in three slabs. **Next time**, a
-  chunk that lists an uncaptured `ours` row runs the §F34 probe itself; and test a `construction` annotation by removing the
+  chunk that lists an uncaptured `ours` row — or removes a proof's markers and leaves its row `captured: false`, the §P10
+  case — runs the §F34 probe itself; and test a `construction` annotation by removing the
   marker *without* the irreducible attribute: the same failure means the cause is Mathlib's.
 - **What the check found besides.** `sigdiff`'s verbatim-move exemption matched a homonym in another namespace (§F36);
   three non-private `instFintypeOfFiniteLocal` share `CFT.ProfiniteCohomology` (Part II §21).
@@ -5956,17 +5954,15 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   §20); twins inherit verdicts, but a type-level tower comparison needs the twin *tagged* (§8); a verdict covers the
   definition, not a new consumer that `change`s past its API (§8); `sh` has no brace expansion (Part I §3 rule 6).
 - **Where the lessons went.** Part I §3 rule 6; Part II §8 (`IntertwiningMap.ext` + `TensorProduct.ext'`, `reassoc_of%`
-  parenthesised, verdict ≠ new consumer, twin towers, `mem_` iff for `AddInvLim`), §13 (`S.X₃` `rw [show …]`, `Nonempty`
-  from data), §17 (`unfold` vs `rw [f]`), §20 (`simpa`, `dsimp only at h`), §21 (reshaped iso twins, sigdiff's `:=` cut). Most
+  parenthesised, verdict ≠ new consumer, twin towers, `mem_` iff for `AddInvLim`), §13 (`S.X₃` `rw [show …]`), §17 (`unfold` vs `rw [f]`), §20 (`simpa`, `dsimp only at h`), §21 (reshaped iso twins, sigdiff's `:=` cut). Most
   window bullets were already in the file from the 2026-10-02 audit (§F38); the rest were merged, none dropped. Sources: the
   `Lessons:` blocks of slab 10's `port-classformations-l22-1`, `-l23-1`, `-l23-2`, `port-cup-l23-1`, `port-duality-l21-1`,
   `-l22-1`, `-l23-1`, `port-profinitecohomology-l20-1`, `-l21-1`, `-l22-1`, `-l23-1`, `port-profinitecup-l23-1`; of the window's
   later-slab tasks `port-classformations-l24-1`, `-l24-2`, `-l25-1`, `-l26-1`, `-l26-2`, `port-cup-l24-1`, `port-duality-l24-1`,
   `-l25-1`, `-l26-1`, `port-profinitecup-l24-1`, `-l25-1`; and `port-slab-08-fix-1`, `port-slab-09-followup-1`,
   `port-slab-10-fix-2`, `-fix-2-1`, `sorry-cor-layer-coeff-transport`. Slab 10's other chunks were harvested by slabs 6–9 (two empty re-levelled ones had no lessons).
-- **Next time**: probe every uncaptured hidden `ours` row of a chunk *in the chunk* (`probe7d.py`, seconds per light row) —
-  removing a proof's markers is exactly when a hidden seam appears behind an upstream failure; and never `pkill -f` a
-  pattern your own command line contains (it killed this session's shell; kill by PID).
+- **Next time**: §P8's probe rule now also triggers on a chunk that removes a proof's markers (this slab's one seam);
+  `pkill -f` cost a session again (Part I §4).
 
 ---
 

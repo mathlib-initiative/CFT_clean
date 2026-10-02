@@ -77,7 +77,9 @@ notes: |
   (Duality.FiniteLayerCompatSquare.finiteLayerCompatSquare_negOne, unfolding deflNegCyclesMap) fixed proof-only with
   deflNegCyclesMap_apply_coe (commit e5ad57398), re-probed clean; 36 others clean; the PR's 27 early-landed later-slab modules measured
   (hidden ours 0) and Cup.TateConnectingCochain's 3 uncaptured rows probed clean. Report tasks/sources/slab-10-report.md,
-  dashboard/slabs/slab-10.json. TechDebt: §P10 + Part I §3, Part II §8/§13/§17/§20/§21 sharpened (net +~60 lines); 28 tasks marked harvested.
+  dashboard/slabs/slab-10.json. TechDebt: §P10 + Part I §3, Part II §8/§13/§17/§20/§21 sharpened (net +55 lines after review round 1); 28 tasks marked harvested.
+  Review round 1 (7b): removed three TechDebt duplications — the Part II §13 `Nonempty`-twin bullet (already in "Shrinks (slab 4)"),
+  the §P10 pkill clause (now cites Part I §4), and the §P10 probe clause (folded into §P8's rule as the marker-removal trigger).
   Lessons:
   - Next time, commit a verified Lean fix in a finalize at once, before the report/harvest: session 1 found and fixed the
     FiniteLayerCompatSquare seam and lost the session with everything uncommitted.
@@ -85,4 +87,4 @@ notes: |
     by one, and in heavy modules (TateNakayama.Duality, CoeffNormCoindBridge) the declared rows took > 20 min after the hidden rows
     had already printed.
   - Watch for chunk tasks that remove a proof's transparency markers and leave its row `captured: false`: that is where the slab's only
-    hidden seam sat (TechDebt §P10); the probe takes ~2 min per light module.
+    hidden seam sat (TechDebt §P8 probe rule); the probe takes ~2 min per light module.

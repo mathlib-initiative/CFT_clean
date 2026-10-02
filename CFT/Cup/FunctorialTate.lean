@@ -479,11 +479,6 @@ private lemma shiftUpPairingLeft_res_ladder_g (A B C : Rep k G) (φ : A ⊗ B �
   exact key
 
 set_option backward.isDefEq.respectTransparency.types false in
--- The dimension-shift `δ`-crossing argument bridges the whole-group and
--- `H`-restricted `shiftUp` short-complex spellings by definitional equality over
--- large `tateCup` terms; this raises the elaboration cost modestly above the
--- default (build ~22s, well within the CPU-time budget). Not a transport-API case.
-set_option maxHeartbeats 400000 in
 theorem tateCup_cor_proj_step_left_mpr (p q : ℤ) :
     TateCorProjAt (k := k) (G := G) p q → TateCorProjAt (k := k) (G := G) (p + 1) q := by
   intro h A B C φ H _ α β
@@ -812,7 +807,8 @@ theorem tateCup_cor_proj_step_right (p q : ℤ) :
       ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map φ)
       ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ)) hφ'H hφ''H p q
-    -- Write `β = TateCohomology.δ β'` (the middle `ind B` is Tate-acyclic, so `TateCohomology.δ` is iso).
+    -- Write `β = TateCohomology.δ β'` (the middle `ind B` is Tate-acyclic, so `TateCohomology.δ`
+    -- is iso).
     have hisoB : IsIso (TateCohomology.δ hSB q) :=
       isIso_tateδ_of_acyclic_middle hSB
         (fun n => Foundations.isZero_tateCohomology_ind_full B n) q
@@ -1178,7 +1174,8 @@ with `CFT.Foundations.tateRes_comp_tateδ`, then apply `tateCup`'s `delta_left`
 `(Rep.shortExact_res H.subtype).2 hSA` / `hSC H` and the restricted pairings
 `(Rep.resFunctor H.subtype).map φ`, whose ladder conditions are the `resFunctor`
 images of `hφ'`/`hφ''`. Pure ladder computation. -/
--- blueprint.tex cup:res-cor-inf (iii) (Tate range): first-slot δ-compat of R = (tateRes⊗tateRes) ≫ tateCup_H
+-- blueprint.tex cup:res-cor-inf (iii) (Tate range): first-slot δ-compat of R = (tateRes⊗tateRes) ≫
+-- tateCup_H
 theorem agreeRes_R_delta_left {SA SC : ShortComplex (Rep k G)} (hSA : SA.ShortExact)
     (hSC : SC.ShortExact) (H : Subgroup G) [Finite ↥H] (B : Rep k G)
     (φ : SA.X₂ ⊗ B ⟶ SC.X₂) (φ' : SA.X₁ ⊗ B ⟶ SC.X₁) (φ'' : SA.X₃ ⊗ B ⟶ SC.X₃)
@@ -1324,7 +1321,8 @@ theorem agreeRes_step_left (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
       (Foundations.shiftDownShortComplex C).X₁ (shiftDownPairingLeft A B C φ)
     rw [hag] at hL
     have key := hL.symm.trans hR
-    -- `key : L A ≫ TateCohomology.δ ≫ eqToHom = R A ≫ TateCohomology.δ ≫ eqToHom`; re-associate to the left and
+    -- `key : L A ≫ TateCohomology.δ ≫ eqToHom = R A ≫ TateCohomology.δ ≫ eqToHom`; re-associate to
+    -- the left and
     -- cancel the trailing `eqToHom` (iso). Cancel the restricted connecting iso `TateCohomology.δ`
     -- (`hmonoC`) in term mode: `rw [cancel_mono]` here would re-typecheck the `shiftDown`
     -- seam `(shiftDownShortComplex A).X₃ = A` at `instances` transparency and fail.
@@ -1744,6 +1742,7 @@ private lemma h0Conj_H0Iso_hom_coe (X : Rep k G) (H : Subgroup G) [Finite ↥H]
   simp only [conjNormalCoeff, Rep.mkIso_hom_hom, Representation.Equiv.mk]
   rfl
 
+omit [Finite G] in
 set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex foundations:conj (Prop. 1.18): invariants-level multiplicativity of `h0Conj`
 /-- **Invariants-level multiplicativity of the degree-`0` conjugation.**  The
@@ -1830,7 +1829,8 @@ theorem conjAgreesAt_zero_zero (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : G
   -- Reduced to the invariants-level multiplicativity of conjugation.
   rw [← Category.assoc, hstar, Category.assoc]
 
--- blueprint.tex cup:res-cor-inf (i) (Tate range) — first-slot δ-compat of L = tateCup ≫ tateConj (shiftDown)
+-- blueprint.tex cup:res-cor-inf (i) (Tate range) — first-slot δ-compat of L = tateCup ≫ tateConj
+-- (shiftDown)
 /-- **First-slot `δ`-compatibility of the left family `L = tateCup ≫ tateConj`**,
 via the `shiftDown` sequence (blueprint `cup:res-cor-inf`(i), Tate range). For the
 first-slot down-shift sequences `0 → shiftDown A → Ind_G A → A → 0` (restricted to
@@ -1885,7 +1885,8 @@ theorem conjAgreesAt_L_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
     ((Rep.resFunctor H.subtype).map (indPairingLeft A B C φ))
     ((Rep.resFunctor H.subtype).map (shiftDownPairingLeft A B C φ))
     ((Rep.resFunctor H.subtype).map φ) hφ'H hφ''H p q
-  -- The restricted step isos are (definitionally) the restricted connecting maps `TateCohomology.δ`.
+  -- The restricted step isos are (definitionally) the restricted connecting maps
+  -- `TateCohomology.δ`.
   rw [show TateCohomology.δ hSA p = (tateShiftDownStepIso A H p).hom from rfl,
     show TateCohomology.δ hSC (p + q) = (tateShiftDownStepIso C H (p + q)).hom from rfl] at hd
   -- Work at the element level (mirrors `tateCup_cor_proj_step_right`): this pins every
@@ -1936,11 +1937,8 @@ theorem conjAgreesAt_L_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
   rw [hnat, hbk]
   exact congrArg _ hde
 
--- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of R = (tateConj⊗tateConj) ≫ tateCup
--- Finite refactor (FACT-1): genuine (non-looping) whnf cost of the second-slot
--- `tateShiftDownStepIso`/`tensorHom` change-of-group ladder; transport API does
--- not cover this junction.
-set_option maxHeartbeats 800000 in
+-- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of R = (tateConj⊗tateConj) ≫
+-- tateCup
 /-- **First-slot `δ`-compatibility of the right family
 `R = (tateConj ⊗ tateConj) ≫ tateCup`**, via the `shiftDown` sequence (blueprint
 `cup:res-cor-inf`(i), Tate range). Same shape as `conjAgreesAt_L_delta_left`, but
@@ -1965,7 +1963,8 @@ theorem conjAgreesAt_R_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
         (tateShiftDownStepIso C H (p + q)).hom ≫
           eqToHom (by rw [show ((p + q) + 1 : ℤ) = (p + 1) + q by ring]) := by
   -- The `H`-restricted first-slot down-shift SESs (the exact spelling underlying
-  -- `tateShiftDownStepIso`, so `(tateShiftDownStepIso · H ·).hom = TateCohomology.δ hS· ·` by `rfl`).
+  -- `tateShiftDownStepIso`, so `(tateShiftDownStepIso · H ·).hom = TateCohomology.δ hS· ·` by
+  -- `rfl`).
   have hSA :
       (((Foundations.shiftDownShortComplex A).map (Rep.resFunctor H.subtype))).ShortExact :=
     (Rep.shortExact_res H.subtype).2
@@ -2026,7 +2025,8 @@ theorem conjAgreesAt_R_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
 
 -- Bridge: `tateShiftUpStepIso` is the degree-corrected inverse of the restricted
 -- up-shift connecting map `TateCohomology.δ`.  These two `id`-lemmas package the two
--- composites `stepIso.hom ≫ TateCohomology.δ` and `TateCohomology.δ ≫ stepIso.hom` (with the required
+-- composites `stepIso.hom ≫ TateCohomology.δ` and `TateCohomology.δ ≫ stepIso.hom` (with the
+-- required
 -- degree `eqToHom` corrections) as identities, so that the `shiftUp` δ-compat
 -- lemmas below can substitute the `TateCohomology.δ`-form `IsTateCup.delta_left` output into
 -- the `tateShiftUpStepIso`-form goals without ever reintroducing the raw SES
@@ -2052,7 +2052,8 @@ private lemma stepUp_hom_tateδ_id (M : Rep k G) (H : Subgroup G) [Finite ↥H] 
         ≅ tateCohomology (Rep.res H.subtype M) (m + 1 - 1 + 1) :=
     @asIso _ _ _ _ (TateCohomology.δ hSE (m + 1 - 1)) hiso
   -- `D` is the same connecting map at degree `m`, ascribed to the clean `Rep.res`
-  -- spelling; `D.hom = TateCohomology.δ hSE m` by defeq.  Laundering the raw `TateCohomology.δ` of the
+  -- spelling; `D.hom = TateCohomology.δ hSE m` by defeq.  Laundering the raw `TateCohomology.δ` of
+  -- the
   -- statement into `D.hom` (via `show`) keeps every subsequent tactic in the
   -- `Rep.res` spelling, dodging the `ShortComplex.map … .X₁` whnf blowup.
   let D : tateCohomology (Rep.res H.subtype (Foundations.shiftUp M)) m
@@ -2133,7 +2134,8 @@ private lemma tateδ_stepUp_hom_id (M : Rep k G) (H : Subgroup G) [Finite ↥H]
   rw [← Category.assoc, hcast2, Category.assoc, Iso.hom_inv_id_assoc]
   simp
 
--- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of L = tateCup ≫ tateConj (shiftUp)
+-- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of L = tateCup ≫ tateConj
+-- (shiftUp)
 /-- **First-slot `δ`-compatibility of the left family `L = tateCup ≫ tateConj`**,
 via the `shiftUp` sequence (blueprint `cup:res-cor-inf`(i), Tate range). The
 `shiftUp` dual of `conjAgreesAt_L_delta_left`: for the first-slot up-shift
@@ -2296,13 +2298,8 @@ theorem conjAgreesAt_L_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
   -- Assemble: expand `L`, apply `(**)`, then slide via `(N)`.
   rw [← Category.assoc, hstar, Category.assoc, hN, ← Category.assoc]
 
--- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of R = (tateConj⊗tateConj) ≫ tateCup (shiftUp)
--- Budget: the `shiftUp` dual threads the connecting *inverse* iso through several
--- `tateShiftUpStepIso` `.inv`/`eqToHom` defeq restatements and the `tateConj`
--- degree-transport naturality (`tateConj_eqToHom_naturality`), whose `whnf`
--- through `tateCohomology`/`tateConj` is not covered by the TRANSPORT-API; the
--- combined per-declaration cost sits just over the default budget.
-set_option maxHeartbeats 400000 in
+-- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of R = (tateConj⊗tateConj) ≫
+-- tateCup (shiftUp)
 /-- **First-slot `δ`-compatibility of the right family
 `R = (tateConj ⊗ tateConj) ≫ tateCup`**, via the `shiftUp` sequence (blueprint
 `cup:res-cor-inf`(i), Tate range). The `shiftUp` dual of
@@ -2407,7 +2404,8 @@ theorem conjAgreesAt_R_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
         eqToHom (show tateCohomology (Rep.res H.subtype C) (p + 1 + q - 1 + 1)
             = tateCohomology (Rep.res H.subtype C) (p + 1 + q) by
           rw [show (p + 1 + q - 1 + 1 : ℤ) = p + 1 + q by ring]) := rfl
-  -- `IA.inv = TateCohomology.δ hSA p`, `IC.inv = TateCohomology.δ hSC (p+q) ≫ eqToHom` (degree bookkeeping).
+  -- `IA.inv = TateCohomology.δ hSA p`, `IC.inv = TateCohomology.δ hSC (p+q) ≫ eqToHom` (degree
+  -- bookkeeping).
   have FA2 : IA.inv = TateCohomology.δ hSA p := by
     rw [hIAinv, hstepinvA, transδA (show p = p + 1 - 1 from by ring)]
   have FC2 : IC.inv = TateCohomology.δ hSC (p + q) ≫
@@ -2666,17 +2664,6 @@ private lemma conjAgreesAt_step_right_backward_aux
     _ = tB ≫ (MonoidalCategory.tensorHom cA cB1 ≫ cO) := by simp only [Category.assoc]
 
 -- blueprint.tex cup:res-cor-inf (i) (Tate range) — second-slot dimension shift
-section
--- `shiftUp`/`shiftUpShortComplex` are made locally reducible so the single
--- `ShortComplex.map`-projection defeq `Res(A₁) ↔ SB.X₃`/`SC.X₃` collapses when the
--- abstract combine lemma `conjAgreesAt_step_right_backward_aux` is instantiated in
--- the backward direction (ELABORATION.md technique 2).
-set_option allowUnsafeReducibility true in
-attribute [local reducible] Foundations.shiftUp Foundations.shiftUpShortComplex
--- The backward instantiation pays one restricted-dimension-shift
--- `ShortComplex.map`-projection defeq; genuine (non-loop) cost that passes under
--- this budget with the local reducibility above (ELABORATION.md meta-rule).
-set_option maxHeartbeats 400000 in
 /-- **Second-slot dimension-shift step** of the Tate-range conjugation ring-map
 identity: agreement at `(p, q + 1)` is equivalent to agreement at `(p, q)`.
 Transports `ConjAgreesAt` across the second-slot whole-group dimension-shift
@@ -2723,7 +2710,8 @@ theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : 
         = tateCohomology (Rep.res H.subtype (Foundations.shiftDown C))
           (p + (q + 1)) := by
       rw [show ((p + q) + 1 : ℤ) = p + (q + 1) by ring]
-    -- The two connecting maps, re-typed in the goal's `Rep.res`-form (defeq to `TateCohomology.δ hS·`).
+    -- The two connecting maps, re-typed in the goal's `Rep.res`-form (defeq to `TateCohomology.δ
+    -- hS·`).
     -- This makes every composite below syntactically homogeneous, so `rw`/`reassoc` apply.
     set dC : tateCohomology (Rep.res H.subtype C) (p + q)
         ⟶ tateCohomology (Rep.res H.subtype (Foundations.shiftDown C)) ((p + q) + 1) :=
@@ -2815,10 +2803,9 @@ theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : 
     -- Instantiate the abstract combine lemma.  The objects/arrows are inferred from
     -- the already-elaborated hypotheses (no re-elaboration ⇒ no universe leakage);
     -- the sole `ShortComplex.map`-projection defeq `Res(A₁) ↔ SB.X₃`/`SC.X₃` is paid
-    -- once here, `shiftUp`/`shiftUpShortComplex` made locally reducible so the
-    -- `.X₃` junctions collapse (ELABORATION.md technique 2).
+    -- once here (`shiftUp`/`shiftUpShortComplex` are `implicit_reducible`, so the
+    -- `.X₃` junctions collapse).
     exact conjAgreesAt_step_right_backward_aux hd hcs bB bC eC rfl htBiso
-end
 
 -- blueprint.tex cup:res-cor-inf (i) (Tate range) — double induction assembly
 /-- **Every bidegree** satisfies the Tate-range conjugation ring-map identity,
@@ -2895,7 +2882,8 @@ theorem tateCup_conj_general (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (H : Subgrou
           ((tateConjGeneral A H σ p).hom.hom α ⊗ₜ[k] (tateConjGeneral B H σ q).hom.hom β) := by
   -- The general Tate conjugation iso `tateConjGeneral · H σ n` is by definition the
   -- compatible-pair Tate isomorphism
-  -- `tateCohomologyIsoOfCompatiblePair ((MulAut.conj σ).subgroupMap H).symm (conjCoeffIso · H σ) n`,
+  -- `tateCohomologyIsoOfCompatiblePair ((MulAut.conj σ).subgroupMap H).symm (conjCoeffIso · H σ)
+  -- n`,
   -- so this is an instance of the group-relabeling cup naturality
   -- `tateCup_compatiblePair` for the group MulEquiv `σHσ⁻¹ ≃* H` and the coefficient
   -- isos `conjCoeffIso` — exactly the Tate analogue of how `cupH_conj` uses `cupH_map`.

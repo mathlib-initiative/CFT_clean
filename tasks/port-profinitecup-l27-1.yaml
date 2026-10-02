@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l27-1
 title: "Port 6 ProfiniteCup module(s), import level 27, slab 12: CompatNegDiscRepr, CompatPosDiscBothHeart, CorestrictionNaturality, LayerCupToDiagonal, LayerEvalPairingBridge, LayerEvalPairingBridgeSwappedAlpha"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l07-2, port-cup-l13-1, port-profinitecohomology-l06-2, port-profinitecohomology-l22-1, port-profinitecohomology-l26-1, port-profinitecup-l08-1, port-profinitecup-l16-1, port-profinitecup-l23-1, port-profinitecup-l24-1, port-profinitecup-l25-1, port-profinitecup-l26-1]
 summary: "Port 6 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,38 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 27).
+
+  2026-10-02 (session 1): all six modules ported, full build green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row); dropped `fixedRep` from the
+    `open CFT.ProfiniteCohomology (...)` lists (its failure killed the whole `open`, so `tensorCoeff`/`fixedRepMap`
+    looked unknown too); `Foundations.tateCohomology` -> `tateCohomology`; `CFT.Foundations.tateCohomologyFunctor`
+    -> `tateCohomologyFunctor` (map rows). No map entry added.
+  - File-level `attribute [local instance] Fintype.ofFinite` (CompatNegDiscRepr, CompatPosDiscBothHeart,
+    CorestrictionNaturality) -> named `private noncomputable local instance` (DeflationFiberSum idiom).
+    `attribute [local instance 100002] Rep.hV2` deleted (dead since TechDebt §C17); `attribute [local instance 100001]
+    Submodule.module` (LayerEvalPairingBridge{,SwappedAlpha}) -> named private local instance of the same priority:
+    without it `apply Representation.IntertwiningMap.toLinearMap_injective` / `TensorProduct.ext'` fail
+    ("failed to assign synthesized instance": `AddCommGroup.toIntModule` vs `quotientToInvariants … .hV2`).
+  - Tagged `@[implicit_reducible]`: `ProfiniteCohomology.corestrictionCone` (Cone literal of named apex/legs +
+    naturality proof) and `corestrictionπApp` (composite), with API `corestrictionCone_π_app` (rfl) in
+    TateCorestrictionLimitAssembly — removed the `.types false` marker of
+    `tateProfiniteCorNonpos_comp_tateProfiniteπ` and every seam of TateCorestrictionLimitAssembly;
+    `ProfiniteCup.layerHomFwd` (∘ₗ composite) in HomLayerFinGenRep. Verdict files written.
+  - Marker of `tateProfiniteι_comp_tateProfiniteCorPos` was not load-bearing: removed.
+  - Declared + annotated: LayerCupToDiagonal both theorems (uncaptured, cites verdicts of tateCup/cyclesCup/…),
+    LayerEvalPairingBridge `layerEvalPairing_bridge` (construction) and `profiniteLayerCup_evalPairing_bridge`
+    (upstream, `CategoryTheory.ihom`), SwappedAlpha `layerEvalPairing_bridge_braided` (construction).
+  - erw kept (4): `IntertwiningMap.tensor_apply`, `Cup.evalPairing_hom_tmul` in both bridge files (rw: no occurrence).
+    CorestrictionNaturality's two erw became rw.
+  - Long proof: `profiniteLayerCup_evalPairing_bridge` (~48 lines incl. comments): Length comment, direct.
+  Lessons:
+  - Next time a port-source `open NS (a b c)` names one retired declaration, expect every name in the list to be
+    reported unknown: fix the `open` first, before reading the remaining errors.
+  - Next time a terminal `rfl` closes a `TensorProduct.map … (x ⊗ₜ y)` goal after `simp only [ModuleCat.hom_tensorHom]`,
+    use `ModuleCat.MonoidalCategory.tensorHom_tmul` + `LinearMap.id_apply` in the simp set instead (`TensorProduct.map_tmul`
+    made no progress there); `rw` then closes the goal and the TensorProduct.map unfolding disappears.
+  - Next time a definition body types `IsLimit.lift (c)` at `c.pt` for a project cone `c`, tag the cone def
+    `@[implicit_reducible]` (Cone.mk of named data is a wrapper like `ShortComplex.mk`): it removed a `.types false`
+    marker downstream and all seams of the defining module (seamcheck 3 ok / 0 fail).
+  - Watch for: the gate skips seamcheck rows with `captured: false`, so uncaptured `ours` seams pass silently;
+    declare/annotate them by hand.

@@ -80,8 +80,12 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   (A : Rep.{u} k G) (Gₚ : ClosedSubgroup G) (n : ℕ)
 
 /-- The discrete topological group isomorphism `layerImage Gₚ V ≃ₜ* (layerHom Gₚ V).range`
-reconciling the two presentations of the finite layer group `GₚV/V`. -/
+reconciling the two presentations of the finite layer group `GₚV/V`.
+
+`@[implicit_reducible]`: a transparent wrapper — the known `MulEquiv.subgroupCongr
+(layerImage_eq_range Gₚ V)` with the two continuity `Prop` fields. -/
 -- blueprint.tex foundations:res-sylow (layerImage Gₚ V ≃ₜ* (layerHom Gₚ V).range)
+@[implicit_reducible]
 noncomputable def layerImageRangeContEquiv (V : OpenNormalSubgroup G) :
     layerImage Gₚ.toSubgroup V ≃ₜ* (layerHom Gₚ.toSubgroup V).range := by
   haveI : DiscreteTopology (G ⧸ (V : Subgroup G)) :=
@@ -151,8 +155,12 @@ theorem mixedTargetForgetUSideObjIso_hom (V : OpenNormalSubgroup G) :
 Rep-level (inhomogeneous) analogue of `mixedCoeffInfl` and of `domCoeffIncl`
 (`LayerTransportSystems.lean`), oriented for the layer-image transition hom
 `mixedLayerProj A Gₚ h : layerImage Gₚ V →* layerImage Gₚ U`.  Underlying map is
-the monotone fixed-submodule inclusion `A^U ↪ A^V`. -/
+the monotone fixed-submodule inclusion `A^U ↪ A^V`.
+
+`@[implicit_reducible]`: a transparent wrapper — `Rep.ofHom` of `Submodule.inclusion`, the
+intertwining a `Prop` side goal (the shape of `domCoeffIncl`). -/
 -- blueprint.tex foundations:res-sylow (inhomogeneous coeff inclusion, layer-image side)
+@[implicit_reducible]
 noncomputable def mixedCoeffInclRep {V U : OpenNormalSubgroup G}
     (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
     Rep.res (mixedLayerProj A Gₚ h)
@@ -168,15 +176,23 @@ noncomputable def mixedCoeffInclRep {V U : OpenNormalSubgroup G}
 
 /-- The group iso `(layerHom Gₚ W).range ≃* layerImage Gₚ W` (`layerImage_eq_range`,
 orientation `range → image`), as a `MonoidHom`.  Used to intertwine the two
-presentations of the finite layer group at the `groupCohomology.map` level. -/
+presentations of the finite layer group at the `groupCohomology.map` level.
+
+`@[implicit_reducible]`: a transparent wrapper — a relabel of the known
+`(MulEquiv.subgroupCongr (layerImage_eq_range Gₚ W)).symm.toMonoidHom`. -/
 -- blueprint.tex foundations:res-sylow (range → image subgroupCongr)
+@[implicit_reducible]
 noncomputable def rangeImageCongrHom (W : OpenNormalSubgroup G) :
     (layerHom Gₚ.toSubgroup W).range →* layerImage Gₚ.toSubgroup W :=
   (MulEquiv.subgroupCongr (layerImage_eq_range Gₚ W)).symm.toMonoidHom
 
 /-- Coefficient iso `A^W ↪ A^W` intertwining the two presentations of the layer
-group, oriented for `rangeImageCongrHom` (identity underlying map). -/
+group, oriented for `rangeImageCongrHom` (identity underlying map).
+
+`@[implicit_reducible]`: a transparent wrapper — `Rep.ofHom` of `LinearMap.id`, the intertwining a
+`Prop` side goal. -/
 -- blueprint.tex foundations:res-sylow (coeff iso across the range/image presentations)
+@[implicit_reducible]
 noncomputable def congrCoeffRep (W : OpenNormalSubgroup G) :
     Rep.res (rangeImageCongrHom Gₚ W)
         (Rep.res (layerImage Gₚ.toSubgroup W).subtype
@@ -271,7 +287,11 @@ theorem mixedLayerProj_layerRangeMap_gc_square {V U : OpenNormalSubgroup G}
         G ⧸ (V : Subgroup G)) = ((layerRangeMap Gₚ.toSubgroup h x :
           (layerHom Gₚ.toSubgroup U).range) : G ⧸ (U : Subgroup G))
     rw [layerRangeMap_coe]
-    rfl
+    have hx : ((rangeImageCongrHom Gₚ V x : layerImage Gₚ.toSubgroup V) :
+        G ⧸ (V : Subgroup G)) = x := rfl
+    rw [hx]
+    induction (x : G ⧸ (V : Subgroup G)) using QuotientGroup.induction_on with
+    | H y => exact (quotientProj_mk h y).trans rfl
   · -- Coefficient square: all four morphisms have underlying `Submodule.inclusion`s
     -- of `A^U` into `A^V`, so the composites agree pointwise.
     ext x
@@ -370,7 +390,7 @@ noncomputable def hSideWhiskerForgetIso :
 -- Seam lemma (ELABORATION.md technique 1): the RHS coefficient/group-hom
 -- reconciliation `map rangeImageCongrHom congrCoeffRep ≫ layerTransportMap =
 -- map φ.symm mixedTargetCoeffRep` owns the heavy `groupCohomology.map_comp` +
--- `map_hom_congr` defeq unification once, so the main bridge below no longer
+-- `groupCohomology.map_congr` unification once, so the main bridge below no longer
 -- pays it.  Measured cost of this unification in isolation is well under the
 -- default budget once extracted from the large ambient tactic context.
 omit [TopologicalSpace k] [DiscreteTopology k] [CompactSpace G] [T2Space G]

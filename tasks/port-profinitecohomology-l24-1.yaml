@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l24-1
 title: "Port 5 ProfiniteCohomology module(s), import level 24, slab 11: ContinuousInfResMidColimit, CupProfinite, HomologyDeflationTransitionBridgeCorLayerFull, LayerTransportNaturality, TateRestrictionLimitPi"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-1, port-profinitecohomology-l01-2, port-profinitecohomology-l03-2, port-profinitecohomology-l04-1, port-profinitecohomology-l10-2, port-profinitecohomology-l11-2, port-profinitecohomology-l20-1, port-profinitecohomology-l22-1, port-profinitecohomology-l23-1, port-ruling-contcohom-toprep]
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -57,7 +57,7 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
-  2026-10-06 (worker, session 1): all 5 modules ported, green, gate run below.
+  2026-10-06 (worker, session 1): all 5 modules ported, green; `bash scripts/port-gate.sh` GATE PASS on 022490b42 (session 2 confirmed, set complete).
   - TateRestrictionLimitPi: BUMP `respectTransparency.types` marker removed; `erw [hπ, limMap_π]; rfl` -> `rw [hπ, limMap_π]`;
     `omit [TopologicalSpace k] [DiscreteTopology k] in` (unusedSectionVars). Tagged `tateProfiniteResNonpos`
     @[implicit_reducible] in TateRestrictionLimitAssembly (composite of eqToHom / limMap / iso.hom); the theorem's remaining

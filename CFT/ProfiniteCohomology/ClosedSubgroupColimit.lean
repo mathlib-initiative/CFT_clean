@@ -74,6 +74,7 @@ It is the composite of the colimit-iso of the transport morphism
 with the identification of the codomain-side colimit apex
 (`isColimit_forget_whisker_hSideLayerSystem`, `triviality-2-3-2-2-4-1`). -/
 -- blueprint.tex triviality:sylow (2) (apex iso of the closed-subgroup layer colimit)
+@[implicit_reducible]
 noncomputable def uSideLayerColimitIso (hA : IsDiscrete A)
     (hHc : IsClosed (H : Set G)) (n : ℕ) :
     colimit (uSideLayerSystem A H n) ≅
@@ -90,6 +91,7 @@ noncomputable def uSideLayerColimitIso (hA : IsDiscrete A)
 (through `forgetTopModuleCat`).  It is the standard colimit cocone of
 `uSideLayerSystem` re-based along `uSideLayerColimitIso`. -/
 -- blueprint.tex triviality:sylow (2) (colimit cocone with apex Hⁿ_cont(H, res A))
+@[implicit_reducible]
 noncomputable def uSideLayerCocone (hA : IsDiscrete A)
     (hHc : IsClosed (H : Set G)) (n : ℕ) : Cocone (uSideLayerSystem A H n) :=
   (colimit.cocone (uSideLayerSystem A H n)).extend (uSideLayerColimitIso A H hA hHc n).hom

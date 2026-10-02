@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideLayerColimitIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ClosedSubgroupColimit.lean (ported in this task)",
+   "outcome": "all seams on it removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.ClosedSubgroupColimit: hidden `ours` 7 (6 needing uSideLayerCocone, 1 needing uSideLayerColimitIso + uSideLayerCocone) before the tags -> 0 fails of 8 checked after; `lake build CFT.ProfiniteCohomology.ClosedSubgroupColimit` green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso composite `asIso (colimMap (layerTransportNatTrans …)) ≪≫ IsColimit.coconePointUniqueUpToIso …` of Mathlib constructions on known morphisms (the `IsIso` instance is a local `haveI` of `layerTransport_colimMap_isIso`); the leg proof `uSideLayerCocone_ι_app_eq_forget_continuousInf` unfolds it to its two factors.",
+ "task": "port-profinitecohomology-l31-1",
+ "date": "2026-10-03"
+}

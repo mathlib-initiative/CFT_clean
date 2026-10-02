@@ -32,7 +32,7 @@ FILE = MODULE.replace(".", "/") + ".lean"
 P = "CFT.Test."   # theorem names that are in no source and no baseline
 HB = f"SEAMCHECK\t{P}hb_row_selftest\tthm\tHB-TIMEOUT\t18734"
 OK_RE = f"SEAMCHECK\t{P}hb_ok_selftest\tthm\tOK\t66757\thb-recheck=40000000"
-FAIL_RE = (f"SEAMCHECK\t{P}hb_fail_selftest\tthm\tFAIL\t120000\t[CFT.X.w, Foo.bar]\tdefault-ok\tmin\tARG ...\t[CFT.X.w]"
+FAIL_RE = (f"SEAMCHECK\t{P}hb_fail_selftest\tthm\tFAIL\t120000\t[CFT.X.w, Foo.bar]\tdefault-ok\thb-superset\tARG ...\t[CFT.X.w]"
            "\t[CFT.X, Mathlib.Foo]\t345\t7\t9\thb-recheck=40000000")
 
 

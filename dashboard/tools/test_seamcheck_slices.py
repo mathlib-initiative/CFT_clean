@@ -112,14 +112,15 @@ expect("SeamCheck.minimise env v s0 nchk true" in sc.render_template("CFT.X", ""
 HB_PLAIN = "SEAMCHECK\tCFT.X.h\tthm\tHB-TIMEOUT\t18734"
 HB_AGAIN = "SEAMCHECK\tCFT.X.i\tthm\tHB-TIMEOUT\t900000\thb-recheck=40000000"
 OK_RE = "SEAMCHECK\tCFT.X.j\tthm\tOK\t66757\thb-recheck=40000000"
-FAIL_RE = ("SEAMCHECK\tCFT.X.k\tthm\tFAIL\t120000\t[CFT.X.w, Foo.bar]\tdefault-ok\tmin\tARG ...\t[CFT.X.w]"
+FAIL_RE = ("SEAMCHECK\tCFT.X.k\tthm\tFAIL\t120000\t[CFT.X.w, Foo.bar]\tdefault-ok\thb-superset\tARG ...\t[CFT.X.w]"
            "\t[CFT.X, Mathlib.Foo]\t345\t7\t9\thb-recheck=40000000")
 expect(sc.parse_row(HB_PLAIN)["hb_recheck"] == 0 and sc.parse_row(OK_A)["hb_recheck"] == 0
        and sc.parse_row(FAIL_NEW)["hb_recheck"] == 0, "rows without the column: not re-checked")
 expect(sc.parse_row(HB_AGAIN)["hb_recheck"] == 40000000 and sc.parse_row(OK_RE)["hb_recheck"] == 40000000,
        "OK / HB-TIMEOUT rows carry the re-check budget at column 5")
 r = sc.parse_row(FAIL_RE)
-expect(r["hb_recheck"] == 40000000 and r["s0_size"] == 9 and r["needs_ours"] == ["CFT.X.w"] and r["captured"],
+expect(r["hb_recheck"] == 40000000 and r["s0_size"] == 9 and r["needs_ours"] == ["CFT.X.w"] and r["captured"]
+       and r["hb_superset"] and not r["upstream_superset"],
        f"a re-checked FAIL row is an ordinary FAIL row plus the column: {r}")
 rows = [sc.parse_row(x) for x in (OK_A, HB_PLAIN, HB_AGAIN, OK_RE, FAIL_RE)]
 t, rc = sc.hb_rows(rows)
@@ -136,6 +137,8 @@ expect("then 40000000 else 0" in sc.render_template("CFT.X", "", hb_recheck=4000
        "the re-check budget reaches the template")
 expect("then 0 else 0" in sc.render_template("CFT.X", ""), "re-check off by default")
 expect("(units := budget)" in sc.render_template("CFT.X", ""), "the FAIL path runs at the row's budget")
+expect("(hb := decide (rc > 0))" in sc.render_template("CFT.X", ""), "a re-checked row skips the leave-one-out")
+expect(not sc.parse_row(FAIL_NEW)["hb_superset"], "a min row is not an hb-superset row")
 # Lean >= 4.2x writes `error(<kind>):`; such a template failure must surface as a script error
 _, _, _, errs, _ = sc.merge_slices([slice_([], None, out="t.lean:239:20: error(lean.synthInstanceFailed): failed")], 1)
 expect(len(errs) == 1, f"`error(<kind>):` lines are script errors: {errs}")

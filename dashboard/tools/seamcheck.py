@@ -47,7 +47,9 @@ the 400000-unit budget is an `HB-TIMEOUT` row: neither OK nor FAIL, so neither a
 JSON now keeps their names (`hb_timeout_rows: [{name, ms, recheck_units}]`, next to the `hb_timeout` count),
 and `--hb-recheck-units N` (e.g. 40000000; default 0 = off) re-runs each such strict check once at N units in
 the same Lean process: a pass is an `OK` row, a failure goes through the ordinary FAIL path (`.default` run
-and minimisation at budget N / N/2), so the gate's `hidden ours` count sees it, and a second timeout stays
+and superset check at budget N; no leave-one-out -- one upstream-only check at N decides whether an `ours`
+constant is load-bearing, row marker `hb-superset`; see `SeamCheck.minimise`), so the gate's `hidden ours`
+count sees it, and a second timeout stays
 `HB-TIMEOUT` (with `recheck_units` = N). Re-checked rows carry `hb-recheck=<N>` as a trailing column and are
 listed with their outcome in `hb_rechecked`. Why: slab 11 had 8 such rows; at 40M units 6 passed (24-510 s
 each) and 2 were hidden `ours` seams. The default budget is unchanged: every slab was measured at 400000.
@@ -267,17 +269,35 @@ def gallop (e : Expr) (n : IO.Ref Nat) (cur : NameSet) (cands : List Name) (unit
   different trajectory gives a different `needs_ours` -- a gate verdict change.  Same order as before,
   same trajectory whenever chunk drops imply single drops.
 * Every returned minimised set passed a check (as before): `gallop` only accepts a drop that passed.
-* `units` is the superset check's budget and `units / 2` the leave-one-out checks' (400000 / 200000 by
-  default, as always); a row whose strict check needed the `--hb-recheck-units` budget is minimised at that
-  budget, or every check would time out again and the row would come out `NOT-CAPTURED`. -/
+* `units` is the superset check's budget (400000 by default, as always); a row whose strict check needed
+  the `--hb-recheck-units` budget gets its superset check at that budget, or it would time out again and the
+  row would come out `NOT-CAPTURED` -- which the gate skips.  The leave-one-out checks stay at 200000 for
+  every row: a check that fails by running out of budget costs the WHOLE budget (~18 s per 400000 units on
+  the slab-11 rows, so ~15 min per failing check at 20M), and a re-checked row's minimisation at the raised
+  budget did not finish in 40 min on one theorem (task port-slab-11-finalize-1).  A leave-one-out check that
+  times out counts as a failure, i.e. keeps its candidate.
+* `hb := true` (a re-checked row): no leave-one-out at all -- measured on the slab-11 seam
+  `tateLayerCor_naturality_atoms_zero` (|s0| = 106): 107 strict re-checks, every one out of budget at 200000,
+  26 min, result = `s0`.  Instead the stored-term probe's criterion (slab-11 report §4), at the raised budget:
+  if `s0` has no `ours` constant, `s0` is returned (an upstream/convention row); otherwise ONE check with only
+  the upstream part of `s0` allowed decides -- it passes: no `ours` constant is load-bearing, the upstream part
+  is returned (`needs_ours` empty); it fails (or runs out of budget): `s0` is returned, so `needs_ours` is
+  every `ours` constant of `s0` (a superset of the load-bearing ones: it over-reports, never hides).
+  Returned with the `superset` flag (row marker `hb-superset`). -/
 def minimise (env : Environment) (e : Expr) (s0 : NameSet) (n : IO.Ref Nat) (upstream : Bool := true)
-    (units : Nat := 400000) : MetaM (Option (List Name) × Option String × Bool) := do
+    (units : Nat := 400000) (hb : Bool := false) : MetaM (Option (List Name) × Option String × Bool) := do
   n.modify (· + 1)
   let sup ← run e .implicit none s0 (units := units)
   unless sup.isNone do return (none, sup, false)
   let all := s0.toList
   if !upstream && all.all (fun c => !oursModule (declModule env c)) then return (some all, none, true)
-  let s ← gallop e n s0 all (units / 2)
+  if hb then
+    let ours := all.filter (fun c => oursModule (declModule env c))
+    if ours.isEmpty then return (some all, none, true)
+    let up := ours.foldl (fun t x => t.erase x) s0
+    if ← passes e n up units then return (some up.toList, none, true)
+    return (some all, none, true)
+  let s ← gallop e n s0 all
   return (some s.toList, none, false)
 
 /-- Where the result rows go.  NOT `logInfo`, and not `IO.getStdout`: inside a `run_cmd` both the
@@ -366,7 +386,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let dflt ← SeamCheck.run v .default (some ref) (units := budget)
         let s0 ← ref.get
         let nchk ← IO.mkRef 0
-        let (min?, supErr, superset) ← SeamCheck.minimise env v s0 nchk @@UPSTREAM@@ (units := budget)
+        let (min?, supErr, superset) ← SeamCheck.minimise env v s0 nchk @@UPSTREAM@@ (units := budget) (hb := decide (rc > 0))
         let t2 ← IO.monoMsNow
         let nChecks ← nchk.get
         let needsL := match min? with | some l => l | none => s0.toList
@@ -378,7 +398,8 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let oursL := (needsL.zip mods).filterMap fun (c, m) => if SeamCheck.oursModule m then some c else none
         let ours := ", ".intercalate (oursL.map toString)
         let modsS := ", ".intercalate (mods.map toString)
-        let cap := if min?.isNone then "NOT-CAPTURED" else if superset then "superset" else "min"
+        let cap := if min?.isNone then "NOT-CAPTURED" else if superset then (if rc > 0 then "hb-superset" else "superset")
+          else "min"
         -- NOT-CAPTURED: the superset check's own error (`minimise` returns it; it used to be re-run here)
         let head := if min?.isNone then toString ((clean (supErr.getD msg)).take 300)
           else toString ((clean msg).take 200)
@@ -625,8 +646,11 @@ def parse_row(line: str) -> dict:
         row["default"] = f[6] if len(f) > 6 else ""
         # `superset` (--upstream superset): no `ours` constant was even recorded, so `needs_ours` is exactly
         # empty and `needs` is the unminimised recorded set -- captured for the gate, which reads only `needs_ours`
-        row["captured"] = (f[7] in ("min", "superset")) if len(f) > 7 else False
+        row["captured"] = (f[7] in ("min", "superset", "hb-superset")) if len(f) > 7 else False
         row["upstream_superset"] = len(f) > 7 and f[7] == "superset"
+        # `hb-superset` (a row re-checked at --hb-recheck-units): not minimised, `needs_ours` decided by one
+        # upstream-only check at the raised budget (see `SeamCheck.minimise`)
+        row["hb_superset"] = len(f) > 7 and f[7] == "hb-superset"
         row["err"] = f[8] if len(f) > 8 else ""
         row["needs_ours"], row["needs_modules"] = classify_needs(needs, f)
         # additive columns 12-13: minimisation cost (ms of the `.default` run + minimisation, re-checks)
@@ -754,7 +778,8 @@ def summarise_module(module: str, rows: list[dict], completed: bool, timed_out: 
                    # module-classified `ours` subset of `needs` (declaring module under `CFT`, ForMathlib
                    # included) and the declaring module of each need; the gate reads `needs_ours`.
                    "needs_ours": r["needs_ours"], "needs_modules": r.get("needs_modules"),
-                   "captured": r.get("captured"), "upstream_superset": r.get("upstream_superset", False), "default": r.get("default"), "err": r["err"][:160],
+                   "captured": r.get("captured"), "upstream_superset": r.get("upstream_superset", False),
+                   "hb_superset": r.get("hb_superset", False), "default": r.get("default"), "err": r["err"][:160],
                    "min_ms": r.get("min_ms"), "min_checks": r.get("min_checks"), "s0_size": r.get("s0_size"),
                    "hb_recheck": r.get("hb_recheck", 0)} for r in fails],
     }

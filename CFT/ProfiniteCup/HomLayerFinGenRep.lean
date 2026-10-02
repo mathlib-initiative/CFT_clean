@@ -105,6 +105,8 @@ noncomputable def layerHomApplyMV
 compose `Φ` with the inclusion `M ↪ M^V` (source) and the value inclusions
 `N_V C ↪ C^V ↪ C` (target).  Its values land in `N_V C ⊆ C`. -/
 -- blueprint.tex rem:profinite-cup-fingen (image hom `M → N_V C ⊆ C`)
+-- `@[implicit_reducible]`: a transparent wrapper (a `∘ₗ` composite of named linear maps).
+@[implicit_reducible]
 noncomputable def layerHomFwd
     (Φ : ↑(homRep (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V))) :
     ↑(homRep M C) :=

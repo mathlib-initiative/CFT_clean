@@ -1,0 +1,14 @@
+{
+  "definition": "CFT.ProfiniteCup.layerHomFwd",
+  "verdict": "tagged",
+  "tried": [
+    {
+      "fix": "@[implicit_reducible] on layerHomFwd (`((invariants …).subtype ∘ₗ (layerUniversalNorms C V).subtype ∘ₗ Φ) ∘ₗ layerHomMk M V hVfix`)",
+      "outcome": "dropped from the default-transparency unfold set of LayerEvalPairingBridge.layerEvalPairing_bridge and LayerEvalPairingBridgeSwappedAlpha.layerEvalPairing_bridge_braided; dependents (HomLayerFinGenRep, LayerDualColumnDeltaNaturality) build unchanged",
+      "evidence": "lake build CFT.ProfiniteCup.LayerDualColumnDeltaNaturality CFT.ProfiniteCup.LayerEvalPairingBridge CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlpha green; seamcheck needs_ours of both theorems = [tensorCoeff, layerHomLinearEquiv]"
+    }
+  ],
+  "reason": "Transparent wrapper: a `∘ₗ` composite of named linear maps.",
+  "task": "port-profinitecup-l27-1",
+  "date": "2026-10-02"
+}

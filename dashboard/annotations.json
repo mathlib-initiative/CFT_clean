@@ -7897,5 +7897,50 @@
   "note": "The proof is `Rep.hom_ext; IntertwiningMap.ext; TensorProduct.ext'; rfl`: both sides send `a ⊗ₜ b` to `a.1.1 ⊗ₜ b.1.1`, which needs `cupCoeff` and `tensorCoeff` evaluated on a pure tensor. Load-bearing set measured with the stored-term probe at 4M units (.lake/qc/probe2.py: default-transparency strict check with constants blocked): s0 has 60 constants, ours = {tensorCoeff, cupCoeff}; blocking either one makes the check fail (both load-bearing). The .implicit re-check with all of s0 allowed also fails, so seamcheck cannot minimise this row. Repointing through the API lemmas (`cupCoeff_hom_tmul`, `tensorCoeff_hom_apply_tmul`, `infTransCoeffIso_hom_hom_apply_coe`, both verdicts api-lemma) was tried: `rw [cupCoeff_hom_tmul]` reports `did not find an occurrence` even though the printed pattern is identical, because the `a ⊗ₜ b` that `TensorProduct.ext'` produces lives on the carrier of `res e (X ⊗ Y)`, whose module instance differs from the lemma's. Fixing this needs a `cupCoeff` evaluation lemma stated on the `res`-tensor carrier, which belongs in CFT.Cup.ChangeOfGroup (not here).",
   "task": "port-profinitecup-l26-1",
   "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCup.LayerCupToDiagonal::backward.isDefEq.respectTransparency=false::profiniteLayerCupPos_tmul_eq_tateCupOfDiagonal": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.cyclesCup",
+   "CFT.Cup.linearYonedaCupHomology",
+   "CFT.Cup.tateComplexIsoLinearYoneda",
+   "CFT.Cup.tateCup",
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "seamcheck (task port-profinitecup-l27-1) did not capture a minimal load-bearing set (137 constants unfold at default; the failing step is the `Eq.mpr` of the `simp only [profiniteLayerCup…]`/`rw [tateCup_eq_tateCupOfDiagonal D]` rewrite through the tactic-mode bodies of `profiniteLayerCup`/`profiniteLayerCupPos`). The CFT definitions in the unfold set all carry verdicts (cited, not re-spent): `tateCup` difficult (Exists.choose), `cyclesCup`/`linearYonedaCupHomology`/`tateComplexIsoLinearYoneda`/`tensorCoeff` api-lemma. The terminal `rfl` of port-source was replaced by `ModuleCat.MonoidalCategory.tensorHom_tmul`/`LinearMap.id_apply`, which removed the TensorProduct.map unfolding; the residual needs `profiniteLayerCup`'s body (built `by haveI …; exact …`) rebuilt as a term with an `_eq` API lemma."
+ },
+ "CFT.ProfiniteCup.LayerCupToDiagonal::backward.isDefEq.respectTransparency=false::profiniteLayerCup_tmul_eq_tateCupOfDiagonal": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.cyclesCup",
+   "CFT.Cup.linearYonedaCupHomology",
+   "CFT.Cup.tateComplexIsoLinearYoneda",
+   "CFT.Cup.tateCup",
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Same mechanism as `profiniteLayerCupPos_tmul_eq_tateCupOfDiagonal` in this module. seamcheck (task port-profinitecup-l27-1) did not capture a minimal load-bearing set (137 constants unfold at default; the failing step is the `Eq.mpr` of the `simp only [profiniteLayerCup…]`/`rw [tateCup_eq_tateCupOfDiagonal D]` rewrite through the tactic-mode bodies of `profiniteLayerCup`/`profiniteLayerCupPos`). The CFT definitions in the unfold set all carry verdicts (cited, not re-spent): `tateCup` difficult (Exists.choose), `cyclesCup`/`linearYonedaCupHomology`/`tateComplexIsoLinearYoneda`/`tensorCoeff` api-lemma. The terminal `rfl` of port-source was replaced by `ModuleCat.MonoidalCategory.tensorHom_tmul`/`LinearMap.id_apply`, which removed the TensorProduct.map unfolding; the residual needs `profiniteLayerCup`'s body (built `by haveI …; exact …`) rebuilt as a term with an `_eq` API lemma."
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridge::backward.isDefEq.respectTransparency=false::layerEvalPairing_bridge": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.ProfiniteCup.layerHomLinearEquiv"
+  ],
+  "note": "Marker load-bearing: without it `rw [CFT.Cup.evalPairing_hom_tmul]` finds no occurrence (task port-profinitecup-l27-1). seamcheck did not capture a minimal set (78 constants); the CFT definitions in the unfold set carry api-lemma verdicts (`tensorCoeff`, `layerHomLinearEquiv`, cited); `layerHomFwd`, also in the set before, was tagged `@[implicit_reducible]` in this task. Two `erw` kept: `rw [Representation.IntertwiningMap.tensor_apply]` and `rw [CFT.Cup.evalPairing_hom_tmul]` report 'did not find an occurrence of the pattern' (the `Module ℤ` slots on the `quotientToInvariants` carriers differ syntactically)."
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridge::backward.isDefEq.respectTransparency=false::profiniteLayerCup_evalPairing_bridge": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l27-1): `Cup.evalPairing M C : (ihom M).obj C ⊗ M ⟶ C` vs `homRep M C ⊗ M` needs Mathlib's `CategoryTheory.ihom` unfolded. Without the marker the assembly step fails ('Type mismatch: After simplification')."
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlpha::backward.isDefEq.respectTransparency=false::layerEvalPairing_bridge_braided": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.ProfiniteCup.layerHomLinearEquiv"
+  ],
+  "note": "Same mechanism as `LayerEvalPairingBridge::layerEvalPairing_bridge` (task port-profinitecup-l27-1): without the marker `rw [CFT.Cup.evalPairing_hom_tmul]` finds no occurrence; unfold set uncaptured (78 constants), CFT definitions in it carry api-lemma verdicts (cited). Two `erw` kept for the same reason as there (rw: 'did not find an occurrence of the pattern')."
  }
 }

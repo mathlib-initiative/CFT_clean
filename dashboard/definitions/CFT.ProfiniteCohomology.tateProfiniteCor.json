@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteCor",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "the consumers `tateProfiniteCor_of_nonpos` / `_of_pos` rewrite with the definition's generated equation lemma (`rw [tateProfiniteCor]`, then `simp only [hi, ↓reduceDIte]`) instead of `simp only [tateProfiniteCor, dif_pos hi]`, whose delta step left `dite_eq_left_of_eq_true` typed against the folded constant",
+   "outcome": "both seams gone; the deprecated `dif_pos`/`dif_neg` warnings went with them",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TateCorestrictionLimitAssembly: 2 hidden `ours` (needs tateProfiniteCor) before -> 0 fails after"
+  }
+ ],
+ "reason": "A `dite` over the two regimes is not a wrapper to tag; the equation lemma plus the `_of_nonpos`/`_of_pos` lemmas themselves are the API consumers should use.",
+ "task": "port-profinitecohomology-l26-1",
+ "date": "2026-10-05"
+}

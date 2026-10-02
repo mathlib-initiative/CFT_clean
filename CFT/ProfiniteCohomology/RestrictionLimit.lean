@@ -530,6 +530,12 @@ noncomputable def layerResNatTrans (n : ℕ) :
     ext x
     rfl
 
+/-- The component of `layerResNatTrans A H n` at `U` is the finite-layer restriction
+`layerRes A H U n` (API lemma for consumers; avoids a defeq bridge). -/
+theorem layerResNatTrans_app (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵖ) :
+    (layerResNatTrans A H n).app U = layerRes A H (U.unop : Subgroup G) n :=
+  rfl
+
 end Restriction
 
 end CFT.ProfiniteCohomology

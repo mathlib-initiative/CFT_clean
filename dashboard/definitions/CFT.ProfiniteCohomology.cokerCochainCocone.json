@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.cokerCochainCocone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportCokerCochainColim.lean (ported in this task)",
+   "outcome": "isColimit_homology_cokerCochainCocone, whose `colimit.isColimit (cokerCochainSystem A H n)` argument must see the cocone as `colimit.cocone`; hidden `ours` 1 -> 0 after the tag",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportCokerCochainColim: needs_ours lists it before the tag, not after; lake build CFT.ProfiniteCohomology.LayerTransportCokerCochainColim green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: literally `colimit.cocone (cokerCochainSystem A H n)` (mirror of the tagged `uSideCochainCocone`).",
+ "task": "port-profinitecohomology-l26-1",
+ "date": "2026-10-05"
+}

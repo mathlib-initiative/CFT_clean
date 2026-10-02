@@ -122,23 +122,20 @@ set_option maxHeartbeats 400000 in
 -- analogue of `negOne_normEndo_coe` (`TateDeflationRestrictionCompat.lean`).
 omit [TotallyDisconnectedSpace G] [Finite (G ⧸ H)] [TotallyDisconnectedSpace ↥H] in
 theorem tateLayerCor_naturality_atoms_negOne_elem
-    (V U : OpenNormalSubgroup G)
-    [(V : Subgroup G).Normal] [(U : Subgroup G).Normal]
+    (V U : OpenNormalSubgroup G) [(V : Subgroup G).Normal] [(U : Subgroup G).Normal]
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G))
     (hVH : (V : Subgroup G) ≤ H) (hUH : (U : Subgroup G) ≤ H)
     (hqn : (quotOfQuot (V : Subgroup G) (U : Subgroup G)).Normal)
     (hNK : quotOfQuot (V : Subgroup G) (U : Subgroup G) ≤ corLayerSubgroup H (V : Subgroup G))
     (hVUH : (V : Subgroup G).subgroupOf H ≤ (U : Subgroup G).subgroupOf H)
-    (hmhz :
-      (modifiedHomologyZero (Rep.quotientToInvariants
+    (hmhz : (modifiedHomologyZero (Rep.quotientToInvariants
           (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A
               (V : Subgroup G)))
           ((quotOfQuot ((V : Subgroup G).subgroupOf H) ((U : Subgroup G).subgroupOf H)).comap
             (corLayerEquiv H (V : Subgroup G)).symm.toMonoidHom)) : ModuleCat.{u} k)
         = modifiedHomologyZero (Rep.quotientToInvariants
             (Rep.res (corLayerSubgroup H (V : Subgroup G)).subtype (Rep.quotientToInvariants A
-                (V : Subgroup G)))
-            ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
+                (V : Subgroup G))) ((quotOfQuot (V : Subgroup G) (U : Subgroup G)).subgroupOf
               (corLayerSubgroup H (V : Subgroup G)))))
     (x : ↥(normKer ((Rep.res H.subtype A).quotientToInvariants ((V : Subgroup G).subgroupOf H)))) :
     Submodule.Quotient.mk
@@ -153,12 +150,9 @@ theorem tateLayerCor_naturality_atoms_negOne_elem
               ((coeffNormNormKer ((Rep.res H.subtype A).quotientToInvariants
                   (((V : Subgroup G)).subgroupOf H))
                   (quotOfQuot (((V : Subgroup G)).subgroupOf H) (((U : Subgroup G)).subgroupOf H)))
-                x)))) =
-      ((Submodule.comap
-              (normKer
+                x)))) = ((Submodule.comap (normKer
                   ((A.quotientToInvariants (V : Subgroup G)).quotientToInvariants
-                    (quotOfQuot (V : Subgroup G) (U : Subgroup G)))).subtype
-              (Coinvariants.ker
+                    (quotOfQuot (V : Subgroup G) (U : Subgroup G)))).subtype (Coinvariants.ker
                 ((A.ρ.quotientToInvariants (V : Subgroup G)).quotientToInvariants
                   (quotOfQuot (V : Subgroup G) (U : Subgroup G))))).mapQ
           (Submodule.comap (normKer (A.quotientToInvariants (U : Subgroup G))).subtype

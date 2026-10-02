@@ -298,6 +298,7 @@ Rationale for `⊗ ℤ_p` over `AddCommGroup.primaryComponent`:
 Reuses `ModuleCat.extendScalars` from Mathlib (no local tensoring). -/
 -- blueprint.tex profinite-cohom:tate-les (the `p`-primary codomain `Ĥⁱ(G,A)(p) = ⊗ ℤ_p`)
 -- blueprint.tex profinite-cohom:topology (ii) (`Ĥ⁰(p) ≅ A^G ⊗ ℤ_p`; the `⊗ ℤ_p` bridge)
+@[implicit_reducible]
 noncomputable def tateProfinitePadic (A : Rep ℤ G) (p : ℕ) [Fact p.Prime]
     (i : ℤ) : ModuleCat ℤ_[p] :=
   (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj (tateProfinite A i)
@@ -340,6 +341,7 @@ in which the deeper norms genuinely vanish. This target does NOT alter
 it is the degree-`0`-specific correction. -/
 -- blueprint.tex profinite-cohom:topology (ii) (`Ĥ⁰(G,A)(p) ≅ A^G ⊗ ℤ_p`)
 -- blueprint.tex profinite-cohom:norm-padic-cofinal (`= varprojlim (A^G/N_{G/V}A^V)(p)`)
+@[implicit_reducible]
 noncomputable def tateProfinitePadicZero (A : Rep ℤ G) (p : ℕ) [Fact p.Prime] :
     ModuleCat ℤ_[p] :=
   (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj
@@ -406,6 +408,7 @@ layers `A^G/N_{G/V}A^V`, so each is an honest `ModuleCat ℤ_[p]` morphism. -/
 `tateProfiniteLayerZeroIso`). This is the `V = U₀` component of the blueprint's
 inverse system `varprojlim (A^G/N_{G/V}A^V)`. -/
 -- blueprint.tex profinite-cohom:topology (ii) (finite layer `A^G/N_{G/V}A^V`)
+@[implicit_reducible]
 noncomputable def tateProfiniteZeroLayer (A : Rep ℤ G) (V : OpenNormalSubgroup G) :
     ModuleCat ℤ :=
   ModuleCat.of ℤ (↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A V)
@@ -414,6 +417,7 @@ noncomputable def tateProfiniteZeroLayer (A : Rep ℤ G) (V : OpenNormalSubgroup
 as a `ModuleCat ℤ` morphism (the canonical `ℤ`-linearity of `QuotientAddGroup.mk'`).
 This is the source projection cutting out `invLimPrimary`'s `V`-component. -/
 -- blueprint.tex profinite-cohom:topology (ii) (projection onto the finite layer)
+@[implicit_reducible]
 noncomputable def tateProfiniteZeroLayerProj (A : Rep ℤ G) (V : OpenNormalSubgroup G) :
     (Rep.invariantsFunctor ℤ G).obj A ⟶ tateProfiniteZeroLayer A V :=
   -- Build the `ℤ`-linear map with all module instances inferred from the ambient
@@ -447,6 +451,7 @@ its `⊗ ℤ_p` is exactly its `p`-primary part). Built as the `⊗ ℤ_p` image
 integral layer projection `tateProfiniteZeroLayerProj`. -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: `π₃(p)` re-homed to `A^G ⊗ ℤ_p`)
 -- blueprint.tex profinite-cohom:topology (ii)
+@[implicit_reducible]
 noncomputable def tateProfiniteπPZero (A : Rep ℤ G) (p : ℕ) [Fact p.Prime]
     (U₀ : OpenNormalSubgroup G) :
     tateProfinitePadicZero A p ⟶
@@ -460,6 +465,7 @@ invariants `(Rep.invariantsFunctor ℤ G).map f : A^G ⟶ B^G`, which is the cor
 degree-`0` object (whereas the old `extendScalars.map (tateProfiniteMap … 0)`
 landed in the wrong `(invLim)⊗ℤ_p`). -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: `g(p)` re-homed to `A^G ⊗ ℤ_p`)
+@[implicit_reducible]
 noncomputable def tateProfiniteMapPZero (A B : Rep ℤ G) (f : A ⟶ B) (p : ℕ) [Fact p.Prime] :
     tateProfinitePadicZero A p ⟶ tateProfinitePadicZero B p :=
   (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map ((Rep.invariantsFunctor ℤ G).map f)
@@ -544,6 +550,7 @@ We take the already-built integral boundary
 `⊗ ℤ_p` (extension of scalars along `ℤ → ℤ_[p]`); the resulting morphism lands
 between the `p`-primary targets `tateProfinitePadic` by definition. -/
 -- blueprint.tex profinite-cohom:tate-les (i ≤ -1)
+@[implicit_reducible]
 noncomputable def tateProfiniteδPNeg (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     (U₀ : OpenNormalSubgroup G)
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
@@ -925,6 +932,7 @@ invariants `A^G`, as a `ModuleCat ℤ` morphism (`ℤ`-linearity of the `AddSubg
 subtype is automatic over the PID `ℤ`). Its `⊗ ℤ_p` image is the range that
 absorbs the kernel of the degree-`0` layer projection `π₃(p)`. -/
 -- blueprint.tex profinite-cohom:topology (ii) (B_V = N_{G/V}A^V ⊆ A^G)
+@[implicit_reducible]
 noncomputable def normFiltrationInclusion (A : Rep ℤ G) (V : OpenNormalSubgroup G) :
     ModuleCat.of ℤ (↥(normFiltration A V)) ⟶ (Rep.invariantsFunctor ℤ G).obj A :=
   @ModuleCat.ofHom ℤ _ (↥(normFiltration A V))
@@ -941,6 +949,7 @@ noncomputable def normFiltrationInclusion (A : Rep ℤ G) (V : OpenNormalSubgrou
 /-- The integral short complex `N_{G/V}A^V ↪ A^G ↠ A^G/N_{G/V}A^V` (inclusion of
 the norm filtration followed by the layer projection `tateProfiniteZeroLayerProj`). -/
 -- blueprint.tex profinite-cohom:topology (ii)
+@[implicit_reducible]
 noncomputable def normFiltrationLayerComplex (A : Rep ℤ G) (V : OpenNormalSubgroup G) :
     ShortComplex (ModuleCat ℤ) :=
   ShortComplex.mk (normFiltrationInclusion A V) (tateProfiniteZeroLayerProj A V) (by
@@ -1727,7 +1736,6 @@ theorem tateProfiniteδPSeamZero_eq_πPZero_comp (S : ShortComplex (Rep ℤ G)) 
             ((tateProfiniteLayerZeroIso S.X₃ U₀).inv
               ≫ tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃) := by
   rw [tateProfiniteδPSeamZero, Functor.map_comp, tateProfiniteπPZero]
-  rfl
 
 /-- **Induced finite-layer coefficient map** `A₂^G/N_{G/U₀}A₂^{U₀} →
 A₃^G/N_{G/U₀}A₃^{U₀}` for `S.g`, built as the `tateProfiniteLayerZeroIso`-conjugate
@@ -2060,6 +2068,7 @@ seam target `H¹(G/U₀, A'^{U₀})` from `seamLayerTate_exact₁`) through the
 inflation colimit and `⊗ ℤ_p` to the profinite `p`-primary object `Hⁱ(G,A)(p)`. -/
 -- blueprint.tex profinite-cohom:colim
 -- blueprint.tex profinite-cohom:colim-p-primary
+@[implicit_reducible]
 noncomputable def tateProfinitePadicPosColimIso (A : Rep ℤ G)
     (U₀ : OpenNormalSubgroup G) (p : ℕ) [Fact p.Prime] (i : ℤ) (hi : ¬ i ≤ 0) :
     tateProfinitePadic A p i ≅

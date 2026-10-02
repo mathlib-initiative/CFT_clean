@@ -84,6 +84,31 @@ notes: |
   - Long proofs: three-questions comments on all seven > 40 lines; `tateLayerRes_transport_lhs_coeffRelabel`
     (~110 code lines) had its extraction attempt (two subgroup-congruence lemmas + reuse of the fold lemma).
 
+  Session 2 (2026-10-02, review round 1 fixes).
+  - Long proof: `tateLayerRes_transport_lhs_coeffRelabel` lost its chain-level residual to the private
+    lemma `tateLayerRes_transport_lhs_coeffRelabel_chain` (statement = the old `suffices hchain`, with the
+    object-cast proof `hcx` as a hypothesis and the two `Normal` instances as binders; no `Fintype` binder —
+    one clashes with the imported `instFintypeOfFiniteLocal` baked into the statement). Main proof ~32
+    code lines, lemma ~41; three-questions comments now sit below each `:= by`. Both keep the inherited
+    `.types` flag: the main theorem needs it for its opening `simp only [tateCohomologyIsoOfCompatiblePair,
+    Functor.mapIso_hom, …]` (measured: without it those simp args are unused and `exact h2` fails), the lemma
+    for `ConnectData.map_f`. `simpa … using congr_map …` did not close the main goal; kept `have h2; simp only
+    at h2; exact h2`.
+  - Tagged `@[implicit_reducible]`: `layerBridgeTateHom` (LayerBridgeTate; relabel-iso `.hom` ≫ functor map,
+    wrapper). It left the recorded set of `hSide_deflation_transition_transport_inner_zero`.
+  - New API lemma `corLayerCoinvCoeffIso_hom_hom_apply` (TateCorCoinvariants, rfl), used by `rw` in CNB
+    `coindCoinvIso_hom_apply`.
+  - Verdicts: coindCoinvIso api-lemma, corLayerCoinvCoeffIso api-lemma, layerBridgeTateHom tagged,
+    compatiblePairSubCoeffIso difficult (simp erases its rfl API lemma into defeq; `rw` times out at
+    kabstract under the `.types` flag; tag what-if does not clear the row, whose tateLayerRelabelIso factor is
+    already `difficult`). New annotation for the `_chain` lemma (captured row).
+  - `hSide_deflation_transition_transport_inner_neg` (undeclared, captured=false) is the module's
+    "hidden_needs_ours: 1": a DEFAULT-FAIL row — seamcheck's own default-transparency re-check of the proof
+    hits the harness's 400000-heartbeat limit (`timeout at whnf`, .lake/seams-r2-after.json `default` /
+    `err`), so its needs list [layerBridgeCoeffIncl, tateLayerRelabelIso, layerBridgeEquiv] is an
+    unminimised superset that the gate does not judge. It carries no marker at port-source either and builds
+    at the 200000 default; all three definitions have verdicts.
+
   Lessons:
   - Next time, replace `unfold <def>` by `rw [<def>]` first: on a non-recursive def `unfold` deltas and leaves
     an `id` cast that seamcheck reports as a seam on the def; the equation-lemma rewrite is seam-free
@@ -97,5 +122,11 @@ notes: |
     set makes it explicit.
   - Next time, check sigdiff before privatising a named local instance: if port-source already declares it,
     adding `private` is a statement change (`python3 scripts/port_gate_check.py sigdiff port-source <files>`).
+  - Next time, rewrite with a definition's rfl API lemma by `rw`, never inside `simp only`: simp applies
+    rfl lemmas by defeq, so the definition stays load-bearing in the proof term even though the printed goal
+    no longer mentions it (compatiblePairSubCoeffIso in `_chain`; seamcheck .lake/seams-r2-after.json).
+  - Next time, when extracting a `suffices` block into a lemma, do not add `[Fintype …]` binders for
+    instances the statement already gets from imported definitions: the binder clashes ("synthesized type
+    class instance is not definitionally equal") — rely on the module's local instance.
   - Next time, never `pkill -f <pattern>` with a pattern that also appears in your own shell command line:
     it kills the tool's shell (exit -15); filter by PID from `ps` instead.

@@ -467,8 +467,9 @@ private lemma tateLayerRes_transport_lhs_coeffRelabel_chain
       groupHomology.chainsMap_f_hom, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single,
       Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single]
     -- The coefficient factors agree definitionally (`rfl`): all factors are
-    -- identity-on-`A`-vectors / honest subtype coercions.  The reindexing tuple `F₁ ∘ x = F₂ ∘ x` reduces
-    -- (pointwise) to a single composite group-relabel identity on the layer group.
+    -- identity-on-`A`-vectors / honest subtype coercions.  The reindexing tuple
+    -- `F₁ ∘ x = F₂ ∘ x` reduces (pointwise) to a single composite group-relabel identity
+    -- on the layer group.
     refine congrArg₂ Finsupp.single ?_ rfl
     funext j
     simp only [Function.comp_apply, MonoidHom.coe_comp, MonoidHom.id_comp,

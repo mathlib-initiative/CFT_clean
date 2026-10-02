@@ -378,6 +378,8 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
    runs `sh` (no brace expansion, no `$'\t'`): `touch CFT/X/{A,B}.lean` created one file named `{A,B}.lean`, `git add -A`
    committed it and the gate rejected it as a new module — loop over names, read `git status --short` before committing
    (`port-profinitecohomology-l23-1`).
+   The same `sh` has no `time` keyword either: bracket the command with `date +%s` before and after instead
+   (`port-slab-11-finalize`).
 7. **Prefer a mechanical pass + compiler adjudication over agent-per-file edits.** One careful
    scripted rename that the compiler checks is more reliable than N independent editors.
 8. **Anchor every scripted edit on the construct it governs, never on a line number, a first
@@ -2739,6 +2741,8 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     Once the module is built under `PROBE_ROOT`, a single row is cheap (`PROBE_ROOT=$PWD python3 .lake/probe7d.py <Mod>
     40000000 <name>`: 3–4 s per row on `TateExplicit`), so probe the private original a copy came from and the public
     lemma the fix now cites too, not only the reported row (`port-slab-10-fix-2`).
+    Watch for two `probe7d` runs on the same module: the script copy and its `.rows` file are named per module, so the
+    second run clobbers the first; give the second copy a suffix (`probe7d_b.py`) (`port-slab-11-finalize`).
   - An uncaptured row is often a proof shape the minimiser cannot finish, and reshaping puts it back under the
     gate: `simp … at h`/`simpa`/`change` on `congr($f (x ⊗ₜ y))` left three rows uncaptured, and an explicit
     `rw [ModuleCat.comp_apply, tensorHom_tmul, …] at h` captured them (`port-cup-l08-1`); a heartbeat `DEFAULT-FAIL`
@@ -2752,6 +2756,10 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     `fin_cases` leaves a `List`-membership `noConfusion` term that fails at `.implicit` and hides the real set:
     `match i with | 0 => … | 5 => …` exposed it (`port-cyclic-l21-1`); `by aesop_cat` on a pairing square
     unfolded two of our wrappers where `by simp` did not (`port-cyclic-l20-1`).
+  - Watch for `simp only [...] at h ⊢; exact h` and a closing `rfl`/`congr 1` behind an uncaptured row: the
+    stored-term probe reports them as `ARG` mismatches on `Eq.refl`/`Eq.mp`. Explicit `rw` chains through API
+    lemmas (`_hom_apply_tmul`, `_coe`, `_congr_of_eq`) cleared 5 of 7 such rows (`upstream-only-allowed: OK`),
+    each in under 10 tool calls (`port-profinitecup-l26-1`).
   - Next time, compute annotation keys with `dashboard/generate.py`'s `scan_files` + `occurrence_key`, not a hand
     regex: tactic-level markers are keyed by the tactic name (`::rw`, `::rw::1`), which the gate's declaration-key
     lookup never matches (`port-ledger-hygiene-1`).
@@ -2933,6 +2941,10 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     600 s tool call and a killed run leaves no JSON: start it `setsid nohup … &` *before* editing, poll
     `.lake/gate.log`, and do not `lake build` its import closure meanwhile (`port-profinitecohomology-l01-6-1`,
     `-l01-6-1-1`, `port-classformations-l11-1`).
+  - Even a mid-size module outruns the tool's *default* call timeout: seamcheck on the 585-line
+    `MixedTargetColimitIso` took ~3 min (`timeout 590 python3 dashboard/tools/seamcheck.py --repo . --jobs 4 …`)
+    and a 60 s default call died. Next time, pass an explicit tool timeout (≤ 600 s) to every foreground
+    seamcheck, or detach it (`port-profinitecohomology-l25-1-1`).
   In a finalize that is only waiting on fixes, start the slab seamcheck (detached) first and do the build, gate and
   PR checks and the report while it runs: slab 2's close was one 37-min measurement long (`port-slab-02-finalize`).
   For a single-module re-measure, `seamcheck.py --upstream superset --slice-threshold 10 --slice-size 5 --jobs 6` took
@@ -6057,6 +6069,13 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   `Lessons:` blocks of slab 11's `port-profinitecohomology-l24-1`, `-l25-1`, `-l25-1-1`, `-l26-1`, `port-profinitecup-l26-1`; of the
   window's later-slab tasks `port-classformations-l27-1`, `-l28-1`, `-l28-2`, `port-profinitecup-l27-2`; and `port-slab-10-finalize`
   (already checked by the operator before PR #30, marked here). Slab 11's other chunks were harvested by slab 10.
+- **Lessons-coverage check before PR #31 (operator, 2026-10-02; the §F38 rule).** The 34 `Lessons:` bullets of the nine
+  slab-11 tasks this finalize harvested were checked bullet by bullet against this file: 30 recorded, 4 not (the harvest's
+  budget): `port-profinitecohomology-l25-1-1` #5 (a mid-size module's seamcheck outruns the tool's default call timeout →
+  §20), `port-profinitecup-l26-1` #3 (`simp only … at h ⊢; exact h` / closing `rfl` behind an uncaptured row: `rw` chains
+  through API lemmas cleared 5 of 7 → §20), this finalize's #3 (two `probe7d` runs on one module clobber each other → §20)
+  and #4 (`sh` has no `time` keyword → Part I §3). All four inserted at those sections in PR #31 and on `port/cft`,
+  identical text.
 
 ---
 

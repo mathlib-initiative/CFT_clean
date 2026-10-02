@@ -437,6 +437,12 @@ lemma infCochain_eq_cochainsMap (n : ℕ) (y : (Fin n → G ⧸ U) → (Rep.quot
           (Rep.ofHom (B.ρ.quotientToInvariants_lift U))).f n).hom y := rfl
 
 omit [Finite G] [Finite U] in
+/-- The layer inclusion `A^U ↪ A` (`Rep.ofHom` of `quotientToInvariants_lift`) on elements is the
+subtype coercion. -/
+private lemma ofHom_quotientToInvariants_lift_apply (z : Rep.quotientToInvariants B U) :
+    (Rep.ofHom (B.ρ.quotientToInvariants_lift U)).hom z = (z : B.V) := rfl
+
+omit [Finite G] [Finite U] in
 /-- Inflation preserves the cocycle condition: the pullback `infCochain` of an
 `n`-cocycle is an `n`-cocycle. This is the chain-map property of `cochainsMap`. -/
 -- blueprint.tex foundations:inf (Def. 1.15): inflation is a chain map
@@ -1197,7 +1203,15 @@ theorem deflationCupEq_zero (i n : ℤ) (hi : i ≤ 0) (hq : 1 ≤ i + n)
   -- Reduce to the underlying cochain equality; the two `G`-cochains coincide
   -- (identity pairing inflation vs. `tensorCoeff` bottom cup, both
   -- `σ ↦ x ⊗ y(σ mod U)`).
-  congr 1
+  refine CFT.Cup.tateCocycleClass_congr_of_eq _ _ _ _ _ _ (funext fun g => ?_)
+  have hp : ∀ {H : Type u} [Group H] (h : Fin (0 + m) → H), CFT.Cup.cupPrefix 0 m h = 1 :=
+    fun h => by simp [CFT.Cup.cupPrefix]
+  have hincl : (((invariantsInclToFixed A U x : (Rep.quotientToInvariants A U).ρ.invariants) :
+      Rep.quotientToInvariants A U) : A.V) = (x : A.V) := rfl
+  rw [infCochain, cupCochain_apply, cupCochain_apply, infCochain, hp, hp, map_one, map_one,
+    Module.End.one_apply, Module.End.one_apply, Rep.hom_id, Representation.IntertwiningMap.id_apply,
+    ofHom_quotientToInvariants_lift_apply, ofHom_quotientToInvariants_lift_apply,
+    tensorCoeff_hom_apply_tmul, hincl]
 
 /-- **The deflation–cup square** (`prop:profinite-cup-deflation-cup`), assembled
 from the three degree ranges of the blueprint proof. -/

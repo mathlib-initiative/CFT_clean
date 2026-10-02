@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Duality.homRepProfiniteGrp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (CFT/Duality/ProfiniteAssembly.lean)",
+   "outcome": "seam removed (CFT part); module and dependents build",
+   "evidence": "seamcheck .lake/seams.json on CFT.Duality.ProfiniteAssembly: before the tags homRep_addEquiv_profiniteGrp (port-source body) failed hidden with needs_ours [homRepProfiniteGrpDiagram, homRepProfiniteGrpTransition, homRepProfiniteGrpLayer, homRepProfiniteGrp]; after tagging all four, needs_ours [] (residual LinearMap.toAddMonoidHom, AddMonoidHom.toMultiplicative, Multiplicative, Mul.mul, Functor.sections, all in dashboard/convention.json)"
+  }
+ ],
+ "reason": "transparent wrapper: `limit (homRepProfiniteGrpDiagram A C hlc i hi)`. The four are unfolded together when the ProfiniteGrp-limit sections are read as ModuleCat-limit sections.",
+ "task": "port-duality-l25-1",
+ "date": "2026-10-02"
+}

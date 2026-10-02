@@ -33,7 +33,8 @@ normal `U ⊴ G` identifies
 `(relInvariantsFunctor k U).obj (discreteModel A)` is isomorphic to
 `discreteModel (Rep.quotientToInvariants A U)` by `relInvariantsDiscreteModelIso`), we
 transport the diagonal layer cups onto the **continuous** finite-layer systems,
-obtaining a bilinear, diagonal-natural family in exactly the shape consumed by the generic bilinear colimit descent
+obtaining a bilinear, diagonal-natural family in exactly the shape consumed by the
+generic bilinear colimit descent
 (`profinite-cohom-1-3-4-2-2-1-1`).
 
 ## Main definitions

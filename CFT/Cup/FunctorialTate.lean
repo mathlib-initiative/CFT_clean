@@ -146,6 +146,7 @@ private theorem tateZeroPi_tateCup_zero_zero (A B C : Rep k G) (phi : A ⊗ B �
   exact key
 
 -- blueprint.tex cup:res-cor-inf (iv) -- invariants-level Tate norm identity (base case)
+set_option backward.isDefEq.respectTransparency false in
 /-- Invariants-level Tate norm identity underlying the (0,0) base case of the
 Tate-range projection formula. For `a` in `(Res A)^H` and `b` in `B^G`, the
 coset-sum `N_{G/H} = corInvariants` satisfies `N_{G/H}(a b) = (N_{G/H} a) b`.
@@ -179,7 +180,8 @@ private theorem corInvariants_invariantsBilin (A B C : Rep k G) (phi : A ⊗ B �
   have hrho : ∀ g : G, (A ⊗ B).ρ g ((a : A.V) ⊗ₜ[k] (b : B.V))
       = A.ρ g (a : A.V) ⊗ₜ[k] B.ρ g (b : B.V) := by
     intro g
-    rw [Rep.tensor_ρ, Representation.tprod_apply, TensorProduct.map_tmul]
+    rw [Rep.tensor_ρ]
+    rfl
   refine Finset.sum_congr rfl (fun q _ => ?_)
   rw [← Rep.hom_comm_apply phi (q.out)⁻¹, hrho (q.out)⁻¹,
     show B.ρ (q.out)⁻¹ (b : B.V) = (b : B.V) from b.2 _]
@@ -2044,6 +2046,7 @@ theorem conjAgreesAt_L_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
 
 -- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of R = (tateConj⊗tateConj) ≫
 -- tateCup
+set_option backward.isDefEq.respectTransparency false in
 /-- **First-slot `δ`-compatibility of the right family
 `R = (tateConj ⊗ tateConj) ≫ tateCup`**, via the `shiftDown` sequence (blueprint
 `cup:res-cor-inf`(i), Tate range). Same shape as `conjAgreesAt_L_delta_left`, but

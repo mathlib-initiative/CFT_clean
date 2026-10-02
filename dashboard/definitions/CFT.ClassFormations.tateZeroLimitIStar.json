@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateZeroLimitIStar",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "add the rfl component lemma `tateZeroLimitIStar_val_apply` and prove `tateZeroLimitIStar_tateZeroDiagLinear` by `rw [tateZeroLimitIStar_val_apply, tateZeroDiagLinear_val_apply, layerTateZeroCoeffMap_mk]` instead of `change`",
+   "outcome": "worked: no theorem names it any more",
+   "evidence": "seamcheck CFT.ClassFormations.TransitionNormColumnDeltaExact: `tateZeroLimitIStar_tateZeroDiagLinear` (needs tateZeroLimitIStar, tateZeroDiagLinear) passes at .implicit"
+  }
+ ],
+ "reason": "`LinearMap` structure literal carrying a coherence proof in `toFun`, not a wrapper; `tateZeroLimitIStar_val_apply` is its intended unfolding point.",
+ "task": "port-classformations-l26-1",
+ "date": "2026-10-02"
+}

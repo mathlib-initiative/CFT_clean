@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetReconcileIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] unSnakeTargetReconcileIso`; the `have hrec … := rfl; rw [hrec]` ladder of `unSnakeTargetReconcileIso_hom_comp_layerQuotMap` replaced by `rw [unSnakeTargetReconcileIso, Iso.trans_hom]`",
+   "outcome": "no failing theorem names it",
+   "evidence": ".lake/seams2.json"
+  }
+ ],
+ "reason": "Transparent wrapper (`Iso.trans` of two known isos).",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

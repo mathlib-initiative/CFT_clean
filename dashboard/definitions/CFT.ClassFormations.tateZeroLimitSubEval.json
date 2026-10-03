@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateZeroLimitSubEval",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "existing rfl API lemma `tateZeroLimitSubEval_apply`, used by `tateδZeroSnakeTargetIso_hom_layer_eq`",
+   "outcome": "what-if with every CFT definition implicit_reducible still FAILs",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology tateδZeroSnakeTargetIso_hom_layer_eq (and CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection unSnakeTargetReconcileIso_hom_comp_layerQuotMap) --assume <all 11 CFT definitions of the two load-bearing sets> -> both still FAIL; residual: Submodule.Quotient.mk, Quot.map, Quotient.congr, Quot.congr, Submodule.quotEquivOfEq, LinearEquiv.trans, LinearMap.proj, Equiv.refl, eqToHom/eqToIso, LinearEquiv.toModuleIso"
+  }
+ ],
+ "reason": "Evaluation map of the degree-`0` inverse-limit presentation (TateProfiniteZeroIsoQuot.lean); residual seam is Mathlib's (eqToHom casts, OrderDual, quotient internals).",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

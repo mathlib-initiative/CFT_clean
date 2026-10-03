@@ -179,6 +179,7 @@ theorem unSnakeTargetProj_eq_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A
     (unNormImageSurjProperty A A'' j).ι U
 
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **F2 — RECONCILE / TARGET-LIMIT-PROJECTION COMPATIBILITY (A'-side).**
 For each cofinal layer `U`, the reconciling iso post-composed with the natural
 layer quotient map `q'_U` recovers the honest per-layer projection `projA'_U`:

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetInvLimIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] unSnakeTargetInvLimIso` (`limit.isoLimitCone ⟨cone, isLimit⟩`) plus cone-leg API lemmas `unSnakeTargetInvLimIso_hom_eval`/`_inv_π` (`@[reassoc]`) in `TateLESBoundaryZeroSnake.lean`",
+   "outcome": "the lemmas are seam-free; `unSnakeTargetReconcileIso_hom_comp_layerQuotMap` and `tateδZeroSnakeTargetIso_hom_layer_eq` use them and no longer need the definition",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnake unSnakeTargetInvLimIso_hom_eval unSnakeTargetInvLimIso_inv_π -> OK; .lake/seams2.json"
+  }
+ ],
+ "reason": "Transparent wrapper (`limit.isoLimitCone`).",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

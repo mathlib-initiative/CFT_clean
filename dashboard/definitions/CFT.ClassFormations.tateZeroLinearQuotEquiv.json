@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateZeroLinearQuotEquiv",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "consumers unfold it only through its equation lemma; what-if implicit_reducible",
+   "outcome": "still FAILs",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology tateδZeroSnakeTargetIso_hom_layer_eq (and CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection unSnakeTargetReconcileIso_hom_comp_layerQuotMap) --assume <all 11 CFT definitions of the two load-bearing sets> -> both still FAIL; residual: Submodule.Quotient.mk, Quot.map, Quotient.congr, Quot.congr, Submodule.quotEquivOfEq, LinearEquiv.trans, LinearMap.proj, Equiv.refl, eqToHom/eqToIso, LinearEquiv.toModuleIso"
+  }
+ ],
+ "reason": "`LinearEquiv.trans` of Mathlib quotient equivalences (TateProfiniteZeroIsoQuot.lean); residual seam is Mathlib's.",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

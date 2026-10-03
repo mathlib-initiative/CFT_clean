@@ -29,6 +29,45 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
  },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology::backward.isDefEq.respectTransparency=false::unLayerHomologyEquiv_unSnakeQ": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.unSnakeCycleLift",
+   "CFT.ClassFormations.unSnakeNormKer",
+   "CFT.ClassFormations.unSnakeScNegOneMor",
+   "CFT.ClassFormations.kerUnLayerNormToTate"
+  ],
+  "note": "Reconciles the two degree-(-1) presentations; the subtype literals' values are read off at default transparency. With all four CFT definitions assumed implicit_reducible the theorem still fails on Mathlib's isoSc'/shortComplexFunctor'/moduleCatLeftHomologyData/Quotient internals (verdicts in dashboard/definitions/, task port-classformations-l41-3)."
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology::backward.isDefEq.respectTransparency=false::unSnakeCycleLift_continuous": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.unSnakeCycleLift",
+   "CFT.ClassFormations.unSnakeScNegOneMor"
+  ],
+  "note": "Coordinatewise continuity into the degree-(-1) term topology: identifies (tateComplex M).X (-1) (a CochainComplex.ConnectData object, Finsupp.addEquivFunOnFinite) with the cycle-lift value. Residual with both definitions assumed implicit_reducible is Mathlib-only (isoSc', ConnectData, chainsIso₀); verdict `difficult`."
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection::backward.isDefEq.respectTransparency=false::unSnakeTargetReconcileIso_hom_comp_layerQuotMap": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.unSnakeTargetLinearQuotEquiv",
+   "CFT.ClassFormations.unSnakeTargetLimitSubEval"
+  ],
+  "note": "After the l41-3 tags/API lemmas (unSnakeTargetInvLimIso_hom_eval, unSnakeTargetReconcileIso tag) the residual is the evaluation of Mathlib's quotient equivalences (Quot.map, Quotient.congr, Submodule.quotEquivOfEq) on a diagonal class; it persists with every CFT definition assumed implicit_reducible."
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology::backward.isDefEq.respectTransparency=false::tateδZeroSnakeTargetIso_hom_layer_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.tateProfiniteZeroIsoQuot",
+   "CFT.ClassFormations.tateZeroDiagLinear",
+   "CFT.ClassFormations.unSnakeTargetLinearQuotEquiv",
+   "CFT.ClassFormations.tateZeroLimitSubEval",
+   "CFT.ClassFormations.unSnakeTargetLimitSubEval",
+   "CFT.ClassFormations.tateZeroLinearQuotEquiv",
+   "CFT.ClassFormations.unSnakeTargetDiagLinear"
+  ],
+  "note": "Four-iso composite checked on diagonal classes; the iso composites are now tagged and the snake-target cone leg is the API lemma unSnakeTargetInvLimIso_inv_π. The residual (quotient-equivalence evaluation, eqToHom casts of the degree-0 inverse-limit leg) persists with every CFT definition assumed implicit_reducible."
+ },
  "CFT.ClassFormations.TateLESExactA'Limit::backward.isDefEq.respectTransparency=false::tateLESA'LimitExact": {
   "cause": "construction",
   "needs": [

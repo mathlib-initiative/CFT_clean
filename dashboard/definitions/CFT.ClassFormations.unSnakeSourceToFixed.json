@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeSourceToFixed",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`unSnakeSourceToFixed_range` repointed through the existing rfl `@[simp]` lemma `unSnakeSourceToFixed_apply` (a `rw` instead of a `calc … := rfl`); new rfl lemma `unSnakeSourceToFixed_eq_comp_normKer` (`⇑unSnakeSourceToFixed = Subtype.val ∘ (unSnakeNormKer · ).1`) used by `unSnakeCycleLift_continuous` instead of an `exact` across the defeq",
+   "outcome": "no failing theorem names the definition",
+   "evidence": "python3 dashboard/tools/seamcheck.py … TateLESBoundaryZeroSnakeSourceTopology (.lake/seams2.json): `unSnakeSourceToFixed_range` needs only [LinearMap.ker, Set.singleton]; `unSnakeCycleLift_continuous` no longer needs it"
+  }
+ ],
+ "reason": "A `LinearMap` composite; the rfl lemmas are the API.",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

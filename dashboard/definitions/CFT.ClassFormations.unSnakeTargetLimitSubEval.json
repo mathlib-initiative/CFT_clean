@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetLimitSubEval",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "existing rfl `@[simp]` API lemma `unSnakeTargetLimitSubEval_apply`, used by both consumers",
+   "outcome": "still in the load-bearing set; a what-if with it (and all other CFT definitions) implicit_reducible still FAILs",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology tateδZeroSnakeTargetIso_hom_layer_eq (and CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection unSnakeTargetReconcileIso_hom_comp_layerQuotMap) --assume <all 11 CFT definitions of the two load-bearing sets> -> both still FAIL; residual: Submodule.Quotient.mk, Quot.map, Quotient.congr, Quot.congr, Submodule.quotEquivOfEq, LinearEquiv.trans, LinearMap.proj, Equiv.refl, eqToHom/eqToIso, LinearEquiv.toModuleIso"
+  }
+ ],
+ "reason": "`(LinearMap.proj U).comp subtype`; its `_apply` lemma is the API, the residual seam is Mathlib's (LinearMap.proj, Submodule.subtype, quotient internals).",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

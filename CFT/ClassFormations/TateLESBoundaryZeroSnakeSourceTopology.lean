@@ -283,6 +283,7 @@ noncomputable def unSnakeCycleLift (U : OpenNormalSubgroup G) (z : ↥(unSnakeSo
     rw [hc, hv0, map_zero]⟩
 
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Element identity for the cycle-lift bridge** (child
 `class-formations-6-5-5-5-3-4-3-2-3-2-1-1-1-1`).  The honest source quotient epi
 `q_U = unSnakeQ A'' U`, pushed to the concrete `Z⁻¹/B⁻¹` model via
@@ -298,6 +299,13 @@ theorem unLayerHomologyEquiv_unSnakeQ (U : OpenNormalSubgroup G)
     (z : ↥(unSnakeSource A'' U)) :
     unLayerHomologyEquiv A'' U (-1) ((unSnakeQ A'' U).hom z)
       = Submodule.Quotient.mk (unSnakeCycleLift A'' U z) := by
+  -- Length (~70 lines): necessary — it reconciles two independent degree-`(-1)` presentations
+  -- (the honest kernel one through `tateCohomologyNegOneIsoKerNorm`, the subquotient one through
+  -- `modifiedHomologyZeroIsoTateNegOne`) by sending both to the explicit `tateNegOneClass`; each
+  -- `have` is one bridge with its own Mathlib/CFT lemma.  The only reusable piece, the
+  -- `chainsIso₀`-transpose `hcz`, is a fact about the presentation morphism
+  -- `unSnakeScNegOneMor` used once; the construction is not wrong (the seam is the Mathlib
+  -- `isoSc'`/`ConnectData` defeq, see the annotation).  Not circular: no step uses the theorem.
   -- The underlying norm-kernel value of `z` and its coinvariant class.
   set a : ((univNormFamily A'').residualRep U) :=
     (((unSnakeSourceIsoKer A'' U).hom.hom z).1 : ((univNormFamily A'').residualRep U))
@@ -371,6 +379,7 @@ theorem unLayerHomologyEquiv_unSnakeQ (U : OpenNormalSubgroup G)
     (unSnakeNormKer A'' U z) (unSnakeCycleLift A'' U z) hcz
 
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Continuity of the cycle-lift bridge** (child
 `class-formations-6-5-5-5-3-4-3-2-3-2-1-1-1-2`).  The bridge `φ = unSnakeCycleLift`
 is continuous from the honest-source topology into the compact cycle topology

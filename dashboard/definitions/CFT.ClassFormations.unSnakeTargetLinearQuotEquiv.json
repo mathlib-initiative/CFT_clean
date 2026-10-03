@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetLinearQuotEquiv",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "what-if: treat it and every other CFT definition of the two load-bearing sets as implicit_reducible",
+   "outcome": "both consumers still FAIL",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology tateδZeroSnakeTargetIso_hom_layer_eq (and CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection unSnakeTargetReconcileIso_hom_comp_layerQuotMap) --assume <all 11 CFT definitions of the two load-bearing sets> -> both still FAIL; residual: Submodule.Quotient.mk, Quot.map, Quotient.congr, Quot.congr, Submodule.quotEquivOfEq, LinearEquiv.trans, LinearMap.proj, Equiv.refl, eqToHom/eqToIso, LinearEquiv.toModuleIso"
+  },
+  {
+   "fix": "consumers already unfold it only through its equation lemma (`simp only [unSnakeTargetLinearQuotEquiv, LinearEquiv.trans_apply, LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.quotEquivOfEq_mk]`)",
+   "outcome": "the remaining default-transparency step is the evaluation of Mathlib's quotient equivalences on `Submodule.Quotient.mk` (Quot.map/Quotient.congr)",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology tateδZeroSnakeTargetIso_hom_layer_eq (and CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection unSnakeTargetReconcileIso_hom_comp_layerQuotMap) --assume <all 11 CFT definitions of the two load-bearing sets> -> both still FAIL; residual: Submodule.Quotient.mk, Quot.map, Quotient.congr, Quot.congr, Submodule.quotEquivOfEq, LinearEquiv.trans, LinearMap.proj, Equiv.refl, eqToHom/eqToIso, LinearEquiv.toModuleIso"
+  }
+ ],
+ "reason": "`LinearEquiv.trans` of Mathlib quotient equivalences; the seam is Mathlib's `Submodule.quotEquivOfEq`/`Quot.map` reduction.",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

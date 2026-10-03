@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.SeamStage2aPassOutput",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (a named `Prop`: an `∃ … ∧ …` bundle with no data of its own, the twin of the tagged `SeamStage2aChainOutput`/`Stage2aOutput`), plus `let _ := φ` to keep port-source's unused binder name (TechDebt §12 precedent of `Stage2aOutput`)",
+   "outcome": "works: `exists_seamStage2aPass`'s `refine ⟨W, hWU, D, …⟩` into the bundle needs no unfolding of it; module green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams.json CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass -> exists_seamStage2aPass needs_ours [] (remaining needs Mathlib-only: linearYonedaObj carrier, Rep.quotientToInvariantsFunctor, ZSMul.zsmul, Function.Injective)"
+  }
+ ],
+ "reason": "Transparent Prop wrapper introduced only to keep `W` explicit (out from under an existential) during statement elaboration; unfolding it is the intended use. Tagged on sight, following the Stage1Output/Stage2aOutput/SeamStage2aChainOutput precedent (task port-profinitecup-l36-1 lesson).",
+ "task": "port-profinitecup-l37-1",
+ "date": "2026-10-03"
+}

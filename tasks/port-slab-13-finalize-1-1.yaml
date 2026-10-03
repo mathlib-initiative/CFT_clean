@@ -1,0 +1,57 @@
+schema_version: '1'
+id: port-slab-13-finalize-1-1
+title: 'seamcheck: keep a single-slice module with several ours-blocked check rows under the gate''s 3600 s module timeout'
+status: complete
+priority: high
+depends_on: []
+summary: Since port-slab-13-finalize-1 the in-run ours-blocked `.default` check also runs on uncaptured heartbeat-DEFAULT-FAIL
+  rows. On `CFT.ProfiniteCohomology.TateLES` (46 theorems, under the 60-theorem slice threshold, so ONE Lean process) its three
+  such rows run serially and the module's seamcheck wall goes from 536 s to 3023 s, within 600 s of the gate's default
+  `PORT_GATE_SEAM_TIMEOUT` of 3600 s; a timed-out module fails the gate. Make the driver spread these rows so wall stays bounded.
+description: |
+  Measured by port-slab-13-finalize-1 (2026-10-03, gate settings: `--jobs 6 --cache none --upstream superset
+  --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000`, see the comment above `SEAM_BO` in `scripts/port-gate.sh`):
+  `CFT.ProfiniteCohomology.TateLES` 536 s wall with the check off, 3023 s with it on (`tateProfiniteLES_exact₁` OK 647 s,
+  `_exact₃` OK 632 s, `_exact₂` HB-TIMEOUT 1221 s); all inside the module's single slice because `n_slices`
+  (`dashboard/tools/seamcheck.py`, `SLICE_THRESHOLD = 60`) gives 1 slice for 46 Prop declarations. On a loaded machine (12
+  workers share it) this crosses `--timeout 3600`, and `port_gate_check.py seams` then fails the gate ("seamcheck did not
+  finish"), for any branch that touches `TateLES` (or a module like it).
+
+  What to do (pick the cheapest that bounds wall; measure before/after side by side on TateLES, `.lake/` logs only):
+  1. Option A: when `--uncaptured-ours-check-units > 0`, defer the ours-blocked checks out of the row loop: the slice emits the
+     row without `blockours=`, records the theorem name, and the driver runs the deferred checks in extra Lean processes
+     (one per row, up to `--jobs`), merging their `blockours=` columns into the row before `parse_row`. The template already
+     has the claim mechanism (`SEAMCHECK_CLAIMS`, `SeamCheck.claim`) to reuse for a "check-only" mode.
+  2. Option B (simpler): use ≥ 2 slices whenever the module has ≥ ~30 Prop declarations and the check is on, so the claim-based
+     work stealing spreads the heavy rows; measure that the import cost of the extra process (~10 s) is small.
+  3. Self-test in `dashboard/tools/test_seamcheck_slices.py` style; keep the row columns and the gate's handling unchanged.
+  4. Re-measure TateLES and `CFT.ClassFormations.TateLESAMiddleLimitCompact` (1290 s, one 1232 s HB-TIMEOUT row) and record the
+     numbers in the `scripts/port-gate.sh` comment.
+notes: |
+  Filed 2026-10-03 by port-slab-13-finalize-1; non-blocking. The pre-fix TateLES (f367ec199^ compiled as CFT.Scratch.TateLESPre)
+  measured 3016 s with the check on: the same serial cost, so the cost is the check, not the fix.
+
+  2026-10-03 (worker): Option A implemented (commit 497dc4d75): with the check on, the driver sets `SEAMCHECK_BO_DEFER=1`;
+  a slice writes a selected row at once with the placeholder `blockours=DEFERRED`; the driver polls the rows file every
+  `POLL_S` = 5 s and starts a check-only Lean process per such row (`SEAMCHECK_BO_ONLY=<name>`, one --jobs slot, same
+  --timeout) whose `SEAMCHECK-BO` columns replace the placeholder before `parse_row` (byte-identical to the inline row);
+  a check that never reports leaves the module incomplete ("ours-blocked check did not finish"). Also: `run_slice` now
+  runs `lake env lean` via Popen with output to a file and on timeout kills the whole process tree (`kill_tree`):
+  `subprocess.run(timeout=)` killed `lake` only and left the `lean` child running. Self-test cases added to
+  `dashboard/tools/test_seamcheck_slices.py`. Row columns and the gate's handling unchanged (all scripts/test_port_gate_*.py
+  pass).
+  Measured (gate settings `--jobs 6 --cache none --upstream superset --hb-recheck-units 40000000
+  --uncaptured-ours-check-units 1000000`, before = the pre-change seamcheck copied to `.lake/seamcheck_before.py`, run
+  side by side): TateLES 2980 s -> 1541 s (exact₁ OK 614 s, exact₃ OK 622 s, exact₂ HB-TIMEOUT 1185 s; same rows and
+  statuses); LayerCorProjection 352 -> 354 s; TateLESAMiddleLimitCompact 18 -> 18 s (its 1232 s row is gone since
+  port-slab-13-followup-1). Numbers recorded in the comment above `SEAM_BO` in scripts/port-gate.sh.
+  Lessons:
+  - next time a seamcheck change can alter wall time, measure with a frozen copy of the old driver
+    (`cp dashboard/tools/seamcheck.py .lake/seamcheck_before.py`) run concurrently with the new one, so machine load
+    affects both sides equally.
+  - watch for `subprocess.run(["lake","env","lean",...], timeout=)`: it kills `lake` only; the `lean` grandchild keeps
+    running and holds the output pipe open. Use Popen + output to a file + kill the process tree.
+  - next time, expect a check-only process's HB-TIMEOUT error text to differ from the inline one (different elaboration
+    caches before the check): compare statuses, not `err` strings, when checking equivalence.
+  - a single heavy ours-blocked check (TateLES exact₂, ~1200 s) still bounds module wall from below; if a module ever has
+    one near 3600 s, the remedy is a lower `--uncaptured-ours-check-units`, not more parallelism.

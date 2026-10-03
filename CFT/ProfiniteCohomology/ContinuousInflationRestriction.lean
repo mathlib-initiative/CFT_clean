@@ -59,7 +59,7 @@ scratch.
 -- blueprint.tex foundations:inf-res (inflation injective in degree n, continuous form)
 -/
 
-open CategoryTheory CategoryTheory.Limits Rep
+open CategoryTheory CategoryTheory.Limits Rep TopRep
 
 namespace CFT.ProfiniteCohomology
 
@@ -74,8 +74,6 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 -- instance search and defeq checking heavy in this equivariance proof, so we raise
 -- the heartbeat limits (as `CFT.Foundations.infTransCoeffIso` does for the forward
 -- coefficient iso).
-set_option synthInstance.maxHeartbeats 800000 in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Reverse third-isomorphism coefficient iso.**
 
 The coefficient identification `res ē (A^U) ≅ (A^V)^{U/V}` over `(G⧸V)/(U/V)`,
@@ -85,20 +83,74 @@ vectors of `A` (mirror of `CFT.Foundations.infTransCoeffIso`, oriented so its
 source is `res ē (A^U)`, ready to feed `groupCohomology.map ē`). -/
 noncomputable def revCoeffIso (A : Rep.{u, u, u} k G) {V U : Subgroup G}
     [V.Normal] [U.Normal] (h : V ≤ U) :
-    Rep.res (CFT.Foundations.infTransEquiv V U h).toMonoidHom (fixedRep A U) ≅
-      (fixedRep A V).quotientToInvariants (CFT.Foundations.quotOfQuot V U) :=
+    Rep.res (QuotientGroup.quotientQuotientEquivQuotient V U h).toMonoidHom
+        (Rep.quotientToInvariants A U) ≅
+      (Rep.quotientToInvariants A V).quotientToInvariants (CFT.Foundations.quotOfQuot V U) :=
   Rep.mkIso <| Representation.Equiv.mk
     (CFT.Foundations.infTransCoeffLinearEquiv A V U h).symm <| by
     intro g
     refine QuotientGroup.induction_on g fun x => ?_
     refine QuotientGroup.induction_on x fun a => ?_
     ext y
-    have he : (CFT.Foundations.infTransEquiv V U h)
+    have he : (QuotientGroup.quotientQuotientEquivQuotient V U h)
         (((a : G ⧸ V) : (G ⧸ V) ⧸ CFT.Foundations.quotOfQuot V U)) = (a : G ⧸ U) := by
-      simp [CFT.Foundations.infTransEquiv, QuotientGroup.quotientQuotientEquivQuotient]
+      rw [← QuotientGroup.quotientQuotientEquivQuotient_symm_mk V U h a,
+        MulEquiv.apply_symm_apply]
     simp [CFT.Foundations.infTransCoeffLinearEquiv, Rep.quotientToInvariants, he,
       Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
       LinearMap.coe_restrict_apply]
+
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
+/-- **The `ε'` bridge between finite-layer and abstract inflation.** For open normal `V ≤ U`,
+the discrete finite-layer inflation `inflationMap A h n : Hⁿ(G ⧸ U, A^U) ⟶ Hⁿ(G ⧸ V, A^V)`
+factors as an isomorphism `ε'` followed by the abstract inflation `inf (A^V) (U/V) n`:
+`ε'` is `groupCohomology.map` along the third-isomorphism-theorem equivalence
+`(G⧸V)/(U/V) ≃* G⧸U` and the coefficient iso `revCoeffIso`, with inverse induced by
+`infTransCoeffIso`. Shared by `mono_inflationMap` and `isIso_inflationMap_one`. -/
+theorem exists_iso_comp_inf_eq_inflationMap (A : Rep.{u, u, u} k G) (n : ℕ)
+    {V U : OpenNormalSubgroup G} (h : (V : Subgroup G) ≤ (U : Subgroup G)) :
+    ∃ ε' : groupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) n ≅
+        groupCohomology ((Rep.quotientToInvariants A (V : Subgroup G)).quotientToInvariants
+          (CFT.Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G))) n,
+      ε'.hom ≫ CFT.Foundations.inf (Rep.quotientToInvariants A (V : Subgroup G))
+          (CFT.Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G)) n
+        = inflationMap (A := A) h n := by
+  set B := Rep.quotientToInvariants A (V : Subgroup G) with hB
+  set K := CFT.Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G) with hKdef
+  set e := QuotientGroup.quotientQuotientEquivQuotient (V : Subgroup G) (U : Subgroup G) h
+    with hedef
+  set φ := (CFT.Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) h).hom
+    with hφ
+  set ψ := (revCoeffIso A h).hom with hψ
+  set ε := groupCohomology.map e.symm.toMonoidHom φ n with hε
+  set ε' := groupCohomology.map e.toMonoidHom ψ n with hε'
+  have hid1 : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id (G ⧸ (U : Subgroup G)) := by
+    ext x; simp
+  have hid2 : e.symm.toMonoidHom.comp e.toMonoidHom
+      = MonoidHom.id ((G ⧸ (V : Subgroup G)) ⧸ K) := by
+    ext x; simp
+  have hεε' : ε ≫ ε' = 𝟙 _ := by
+    rw [hε, hε', ← groupCohomology.map_comp]
+    refine Eq.trans (groupCohomology.map_congr (ψ := 𝟙 _) hid2 ?_ n)
+      (groupCohomology.map_id (B := B.quotientToInvariants K) (n := n))
+    ext v; rfl
+  have hε'ε : ε' ≫ ε = 𝟙 _ := by
+    rw [hε, hε', ← groupCohomology.map_comp]
+    refine Eq.trans (groupCohomology.map_congr (ψ := 𝟙 _) hid1 ?_ n)
+      (groupCohomology.map_id (B := Rep.quotientToInvariants A (U : Subgroup G)) (n := n))
+    ext v; rfl
+  refine ⟨⟨ε', ε, hε'ε, hεε'⟩, ?_⟩
+  change ε' ≫ CFT.Foundations.inf B K n = inflationMap (A := A) h n
+  rw [hε', CFT.Foundations.inf, inflationMap, ← groupCohomology.map_comp]
+  refine groupCohomology.map_congr ?_ ?_ n
+  · ext x
+    simp only [e, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, QuotientGroup.map_mk,
+      MonoidHom.id_apply, QuotientGroup.mk'_apply,
+      QuotientGroup.quotientQuotientEquivQuotient]
+    exact QuotientGroup.quotientQuotientEquivQuotientAux_mk_mk
+      (V : Subgroup G) (U : Subgroup G) h x
+  · ext v; rfl
 
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
   [TotallyDisconnectedSpace G] in
@@ -123,46 +175,14 @@ theorem mono_inflationMap (A : Rep.{u, u, u} k G) (n : ℕ) (hn : 1 ≤ n)
     (hvanish : ∀ i : ℕ, 1 ≤ i → i ≤ n - 1 →
       IsZero (groupCohomology (Rep.res
         (Subgroup.map (QuotientGroup.mk' (V : Subgroup G)) (U : Subgroup G)).subtype
-        (fixedRep A (V : Subgroup G))) i)) :
+        (Rep.quotientToInvariants A (V : Subgroup G))) i)) :
     Mono (inflationMap (A := A) h n) := by
-  set B := fixedRep A (V : Subgroup G) with hB
-  set K := CFT.Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G) with hKdef
-  set e := CFT.Foundations.infTransEquiv (V : Subgroup G) (U : Subgroup G) h with hedef
-  haveI hmonoInf : Mono (CFT.Foundations.inf B K n) :=
-    CFT.Foundations.infResComplexHigher_mono B K n hn hvanish
-  set φ := (CFT.Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) h).hom
-    with hφ
-  set ψ := (revCoeffIso A h).hom with hψ
-  set ε := groupCohomology.map e.symm.toMonoidHom φ n with hε
-  set ε' := groupCohomology.map e.toMonoidHom ψ n with hε'
-  have hid1 : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id (G ⧸ (U : Subgroup G)) := by
-    ext x; simp
-  have hid2 : e.symm.toMonoidHom.comp e.toMonoidHom
-      = MonoidHom.id ((G ⧸ (V : Subgroup G)) ⧸ K) := by
-    ext x; simp
-  have hεε' : ε ≫ ε' = 𝟙 _ := by
-    rw [hε, hε', ← groupCohomology.map_comp]
-    refine Eq.trans (CFT.Foundations.map_hom_congr hid2 _ (𝟙 _) ?_ n)
-      (groupCohomology.map_id (B := B.quotientToInvariants K) (n := n))
-    ext v; rfl
-  have hε'ε : ε' ≫ ε = 𝟙 _ := by
-    rw [hε, hε', ← groupCohomology.map_comp]
-    refine Eq.trans (CFT.Foundations.map_hom_congr hid1 _ (𝟙 _) ?_ n)
-      (groupCohomology.map_id (B := fixedRep A (U : Subgroup G)) (n := n))
-    ext v; rfl
-  haveI : IsIso ε' := ⟨ε, hε'ε, hεε'⟩
-  have hmain : ε' ≫ CFT.Foundations.inf B K n = inflationMap (A := A) h n := by
-    rw [hε', CFT.Foundations.inf, inflationMap, ← groupCohomology.map_comp]
-    refine CFT.Foundations.map_hom_congr ?_ _ _ ?_ n
-    · ext x
-      simp only [e, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, QuotientGroup.map_mk,
-        MonoidHom.id_apply, QuotientGroup.mk'_apply,
-        QuotientGroup.quotientQuotientEquivQuotient]
-      exact QuotientGroup.quotientQuotientEquivQuotientAux_mk_mk
-        (V : Subgroup G) (U : Subgroup G) h x
-    · ext v; rfl
+  obtain ⟨ε', hmain⟩ := exists_iso_comp_inf_eq_inflationMap A n h
+  have : Mono (CFT.Foundations.inf (Rep.quotientToInvariants A (V : Subgroup G))
+      (CFT.Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G)) n) :=
+    CFT.Foundations.infResComplexHigher_mono _ _ n hn hvanish
   rw [← hmain]
-  exact mono_comp ε' (CFT.Foundations.inf B K n)
+  infer_instance
 
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
   [TotallyDisconnectedSpace G] in
@@ -191,69 +211,36 @@ theorem isIso_inflationMap_one (A : Rep.{u, u, u} k G)
     {V U : OpenNormalSubgroup G} (h : (V : Subgroup G) ≤ (U : Subgroup G))
     (hvanish : IsZero (groupCohomology (Rep.res
         (Subgroup.map (QuotientGroup.mk' (V : Subgroup G)) (U : Subgroup G)).subtype
-        (fixedRep A (V : Subgroup G))) 1)) :
+        (Rep.quotientToInvariants A (V : Subgroup G))) 1)) :
     IsIso (inflationMap (A := A) h 1) := by
-  set B := fixedRep A (V : Subgroup G) with hB
+  set B := Rep.quotientToInvariants A (V : Subgroup G) with hB
   set K := CFT.Foundations.quotOfQuot (V : Subgroup G) (U : Subgroup G) with hKdef
-  set e := CFT.Foundations.infTransEquiv (V : Subgroup G) (U : Subgroup G) h with hedef
   -- The abstract inflation `inf B K 1 = (H1InfRes B K).f` is an isomorphism.
-  haveI hmonoInf : Mono (groupCohomology.H1InfRes B K).f := inferInstance
   have hz : IsZero (groupCohomology.H1InfRes B K).X₃ := hvanish
   have hg0 : (groupCohomology.H1InfRes B K).g = 0 := hz.eq_of_tgt _ 0
-  haveI hepiInf : Epi (groupCohomology.H1InfRes B K).f :=
+  have : Epi (groupCohomology.H1InfRes B K).f :=
     (ShortComplex.exact_iff_epi _ hg0).1 (groupCohomology.H1InfRes_exact B K)
-  haveI hisoInfF : IsIso (groupCohomology.H1InfRes B K).f :=
-    isIso_of_mono_of_epi _
-  haveI hisoInf : IsIso (CFT.Foundations.inf B K 1) := hisoInfF
-  -- The `ε'` bridge (mirroring `mono_inflationMap`).
-  set φ := (CFT.Foundations.infTransCoeffIso A (V : Subgroup G) (U : Subgroup G) h).hom
-    with hφ
-  set ψ := (revCoeffIso A h).hom with hψ
-  set ε := groupCohomology.map e.symm.toMonoidHom φ 1 with hε
-  set ε' := groupCohomology.map e.toMonoidHom ψ 1 with hε'
-  have hid1 : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id (G ⧸ (U : Subgroup G)) := by
-    ext x; simp
-  have hid2 : e.symm.toMonoidHom.comp e.toMonoidHom
-      = MonoidHom.id ((G ⧸ (V : Subgroup G)) ⧸ K) := by
-    ext x; simp
-  have hεε' : ε ≫ ε' = 𝟙 _ := by
-    rw [hε, hε', ← groupCohomology.map_comp]
-    refine Eq.trans (CFT.Foundations.map_hom_congr hid2 _ (𝟙 _) ?_ 1)
-      (groupCohomology.map_id (B := B.quotientToInvariants K) (n := 1))
-    ext v; rfl
-  have hε'ε : ε' ≫ ε = 𝟙 _ := by
-    rw [hε, hε', ← groupCohomology.map_comp]
-    refine Eq.trans (CFT.Foundations.map_hom_congr hid1 _ (𝟙 _) ?_ 1)
-      (groupCohomology.map_id (B := fixedRep A (U : Subgroup G)) (n := 1))
-    ext v; rfl
-  haveI : IsIso ε' := ⟨ε, hε'ε, hεε'⟩
-  have hmain : ε' ≫ CFT.Foundations.inf B K 1 = inflationMap (A := A) h 1 := by
-    rw [hε', CFT.Foundations.inf, inflationMap, ← groupCohomology.map_comp]
-    refine CFT.Foundations.map_hom_congr ?_ _ _ ?_ 1
-    · ext x
-      simp only [e, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, QuotientGroup.map_mk,
-        MonoidHom.id_apply, QuotientGroup.mk'_apply,
-        QuotientGroup.quotientQuotientEquivQuotient]
-      exact QuotientGroup.quotientQuotientEquivQuotientAux_mk_mk
-        (V : Subgroup G) (U : Subgroup G) h x
-    · ext v; rfl
+  have : IsIso (groupCohomology.H1InfRes B K).f := isIso_of_mono_of_epi _
+  have : IsIso (CFT.Foundations.inf B K 1) := this
+  -- Transport along the `ε'` bridge.
+  obtain ⟨ε', hmain⟩ := exists_iso_comp_inf_eq_inflationMap A 1 h
   rw [← hmain]
   infer_instance
 
 /-- **Transport of finite-layer inflation Mono from discrete to continuous.**
 
-The *continuous* finite-layer inflation `continuousInflationMap A n h` and the
+The *continuous* finite-layer inflation `continuousInflationMap (discreteModel A) n h` and the
 *discrete* `inflationMap A h n` are intertwined by the per-layer continuous =
 discrete cohomology identification `contLayerIso` (`CupColimitCont.lean`,
 `contLayerIso_inflation_intertwine`).  Since `contLayerIso` is an isomorphism and
 the forgetful functor `TopModuleCat k ⥤ ModuleCat k` is faithful (hence reflects
 monomorphisms), `Mono (inflationMap A h n)` transports to
-`Mono (continuousInflationMap A n h)`. -/
+`Mono (continuousInflationMap (discreteModel A) n h)`. -/
 -- blueprint.tex foundations:inf-res / profinite-cohom:colim (transport of inflation mono)
 theorem mono_continuousInflationMap_of_mono (A : Rep.{u, u, u} k G) (n : ℕ)
     {V U : OpenNormalSubgroup G} (h : (V : Subgroup G) ≤ (U : Subgroup G))
     (hmono : Mono (inflationMap (A := A) h n)) :
-    Mono (continuousInflationMap A n h) := by
+    Mono (continuousInflationMap (discreteModel A) n h) := by
   -- Morphism `op U ⟶ op V` in the opposite poset of open normal subgroups.
   let f : (Opposite.op U) ⟶ (Opposite.op V) := (homOfLE (show V ≤ U from h)).op
   -- The pointwise change-of-group intertwining, assembled into a morphism identity.
@@ -273,7 +260,7 @@ theorem mono_continuousInflationMap_of_mono (A : Rep.{u, u, u} k G) (n : ℕ)
     rw [← Category.assoc]
     exact (Iso.eq_comp_inv _).mpr key.symm
   -- `(finiteLayerSystem A n).map f` is definitionally `inflationMap A h n`, hence Mono.
-  haveI : Mono ((finiteLayerSystem A n).map f) := hmono
+  have : Mono ((finiteLayerSystem A n).map f) := hmono
   -- Faithful forgetful functor reflects monos; the forgotten map is iso ∘ mono ∘ iso.
   suffices hforget : Mono ((forgetTopModuleCat k).map ((finiteLayerSystemCont A n).map f)) by
     exact (forgetTopModuleCat k).mono_of_mono_map hforget
@@ -284,7 +271,7 @@ theorem mono_continuousInflationMap_of_mono (A : Rep.{u, u, u} k G) (n : ℕ)
 (`triviality-2-3-1-1-1-1`).
 
 For open normal `V ≤ U` of the profinite group `G` and `n ≥ 1`, the continuous
-finite-layer inflation `continuousInflationMap A n h : Hⁿ_cont(G⧸U, A^U) ⟶
+finite-layer inflation `continuousInflationMap (discreteModel A) n h : Hⁿ_cont(G⧸U, A^U) ⟶
 Hⁿ_cont(G⧸V, A^V)` is a monomorphism, given the intermediate vanishing of the
 finite cohomology of `U/V ⊴ G/V` with coefficients `A^V` (in the shape consumed
 by `infResComplexHigher_mono`).
@@ -298,8 +285,8 @@ theorem mono_continuousInflationMap (A : Rep.{u, u, u} k G) (n : ℕ) (hn : 1 �
     (hvanish : ∀ i : ℕ, 1 ≤ i → i ≤ n - 1 →
       IsZero (groupCohomology (Rep.res
         (Subgroup.map (QuotientGroup.mk' (V : Subgroup G)) (U : Subgroup G)).subtype
-        (fixedRep A (V : Subgroup G))) i)) :
-    Mono (continuousInflationMap A n h) :=
+        (Rep.quotientToInvariants A (V : Subgroup G))) i)) :
+    Mono (continuousInflationMap (discreteModel A) n h) :=
   mono_continuousInflationMap_of_mono A n h (mono_inflationMap A n hn h hvanish)
 
 /-- **Filtered-colimit-leg mono criterion for `continuousInf`**
@@ -325,12 +312,13 @@ equal. -/
 theorem mono_continuousInf_of_transition_mono (A : Rep.{u, u, u} k G)
     (U : OpenNormalSubgroup G) (n : ℕ) (hA : IsDiscrete A)
     (hmono : ∀ (V : OpenNormalSubgroup G) (h : (V : Subgroup G) ≤ (U : Subgroup G)),
-        Mono (continuousInflationMap A n h)) :
-    Mono (continuousInf A n U) := by
+        Mono (continuousInflationMap (discreteModel A) n h)) :
+    Mono (continuousInf (discreteModel A) n (U : Subgroup G)) := by
   -- The forgotten finite-layer cocone is a colimit in `ModuleCat k`.
   obtain ⟨hcol⟩ := isColimit_forget_finiteLayerCocone A hA n
   -- Faithful forgetful functor reflects monos: reduce to `ModuleCat k`.
-  apply (forgetTopModuleCat k).mono_of_mono_map (f := continuousInf A n U)
+  apply (forgetTopModuleCat k).mono_of_mono_map
+    (f := continuousInf (discreteModel A) n (U : Subgroup G))
   -- In `ModuleCat k`, mono ⟺ injective; and the forgotten leg is the colimit
   -- cocone leg at `Opposite.op U`.
   rw [ModuleCat.mono_iff_injective]
@@ -341,25 +329,26 @@ theorem mono_continuousInf_of_transition_mono (A : Rep.{u, u, u} k G)
       = ((forgetTopModuleCat k).mapCocone (finiteLayerCocone A n)).ι.app
         (Opposite.op U) y := hxy
   -- Filtered-colimit identification: some transition out of `U` equates `x`, `y`.
-  haveI : IsFilteredOrEmpty ((OpenNormalSubgroup G)ᵒᵖ) := inferInstance
-  haveI : PreservesFilteredColimits (forget (ModuleCat k)) := inferInstance
+  have : IsFilteredOrEmpty ((OpenNormalSubgroup G)ᵒᵖ) := inferInstance
+  have : PreservesFilteredColimits (forget (ModuleCat k)) := inferInstance
   obtain ⟨j, f, hf⟩ := (hcol.eq_iff' x y).mp hxy'
   -- `f : op U ⟶ j` in `(OpenNormalSubgroup G)ᵒᵖ`, i.e. `j.unop ≤ U`.
   have h : (j.unop : Subgroup G) ≤ (U : Subgroup G) := fun _ hx => (leOfHom f.unop) hx
-  -- The transition is `continuousInflationMap A n h`, mono by hypothesis; forget
+  -- The transition is `continuousInflationMap (discreteModel A) n h`, mono by hypothesis; forget
   -- it into `ModuleCat k` (forgetful preserves monos) and read off injectivity.
-  haveI : Mono (continuousInflationMap A n h) := hmono j.unop h
-  haveI : (forgetTopModuleCat k).PreservesMonomorphisms := inferInstance
-  haveI : Mono ((finiteLayerSystemCont A n ⋙ forgetTopModuleCat k).map f) := by
-    have hfm : (finiteLayerSystemCont A n).map f = continuousInflationMap A n h := rfl
+  have : Mono (continuousInflationMap (discreteModel A) n h) := hmono j.unop h
+  have : (forgetTopModuleCat k).PreservesMonomorphisms := inferInstance
+  have : Mono ((finiteLayerSystemCont A n ⋙ forgetTopModuleCat k).map f) := by
+    have hfm : (finiteLayerSystemCont A n).map f =
+        continuousInflationMap (discreteModel A) n h := rfl
     rw [Functor.comp_map, hfm]
-    exact Functor.map_mono (forgetTopModuleCat k) (continuousInflationMap A n h)
+    exact Functor.map_mono (forgetTopModuleCat k) (continuousInflationMap (discreteModel A) n h)
   exact (ModuleCat.mono_iff_injective _).mp this hf
 
 -- **Injectivity of continuous inflation in degree `n`** (`foundations:inf-res`,
 -- continuous form; the piece `triviality-2-3-1` consumes).
 --
--- The statement `Mono (continuousInf A n U)` is proved as
+-- The statement `Mono (continuousInf (discreteModel A) n (U : Subgroup G))` is proved as
 -- `CFT.ProfiniteCohomology.mono_continuousInf` in
 -- `CFT/ProfiniteCohomology/ContinuousInfResExact.lean` (task
 -- `triviality-2-3-1-1-1`): its proof needs the continuous inflation–restriction

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.botLayerSourceCoeffIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Added the private carrier lemma `botLayerSourceCoeffIso_hom_apply` (`rfl`, the `res quotientBot.symm` counterpart of `botLayerCoeffFwdIso_hom_hom_apply`) in CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean, its only value-level consumer; `botFwdCoeff_botBwdCoeff` / `botBwdCoeff_botFwdCoeff` rewrite with it instead of restating the goal with `change` and closing by `rfl`.",
+   "outcome": "Both round-trip lemmas are now captured rows with needs [LinearMap.ofClass, Representation.IntertwiningMap.comp] (Mathlib only); before they were uncaptured with botLayerSourceCoeffIso, botLayerSourceCoeffLinearEquiv, completeStandardComplexRelabelIso, relabelCompleteStandardComplexHom in the raw set.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/seams-r1.json CFT.ProfiniteCup.CompatDeflLayerBothProfinite: not_captured 0, hidden_needs_ours 0"
+  }
+ ],
+ "reason": "An `Rep.mkIso` of `botLayerSourceCoeffLinearEquiv` in CFT/ProfiniteCohomology/Deflation.lean (444 dependent modules; see the botLayerSourceCoeffLinearEquiv verdict): a carrier lemma at the consumer is enough. If a second module needs it, move the lemma next to the definition.",
+ "task": "port-profinitecup-l29-1",
+ "date": "2026-10-03"
+}

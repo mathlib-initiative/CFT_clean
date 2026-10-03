@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.completeStandardComplexRelabelIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Consumers in CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean now go through the existing component lemmas `completeStandardComplexRelabelIso_hom_f_ofNat` / `_hom_f_negSucc` plus a new private componentwise round-trip lemma `completeStandardComplexRelabelIso_roundtrip` (for `e` and a left inverse `e'`; proved from `resDiagCongr_inv_single` and `resDualDiagCongr_inv_eq`), replacing four goal-restating `change` blocks and two `erw [resDiagCongr_inv_single …]`.",
+   "outcome": "completeStandardComplexRelabelIso and relabelCompleteStandardComplexHom are no longer in any needs set of the module; the round-trip lemma's own residual needs are Mathlib-only (Rep.standardComplex, Representation.ofMulAction, MonoidAlgebra.mapDomainLinearMap, …: the `X n` of Mathlib's standard complex is `ofMulAction` only by unfolding).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/seams-r1.json CFT.ProfiniteCup.CompatDeflLayerBothProfinite: completeStandardComplexRelabelIso_roundtrip captured, needs_ours []"
+  }
+ ],
+ "reason": "`(relabelCompleteStandardComplex e).symm` already has per-degree `_hom_f_*`/`_inv_f_*` lemmas, which are the interface; the consumers needed one componentwise round trip, now a lemma.",
+ "task": "port-profinitecup-l29-1",
+ "date": "2026-10-03"
+}

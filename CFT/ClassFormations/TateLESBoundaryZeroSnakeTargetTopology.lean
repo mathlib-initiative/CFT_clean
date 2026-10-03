@@ -8,6 +8,7 @@ import CFT.ClassFormations.InvariantsCompact
 import CFT.ClassFormations.TateProfiniteTopologyLC
 import CFT.ClassFormations.DeflationTermCompact
 import CFT.ClassFormations.LayerTateZeroIso
+import CFT.ForMathlib.Algebra.Category.ModuleCat.Topology.Limits
 
 /-!
 # The snake-target inverse-limit topology `t_tgt` and the target-reconciliation leg
@@ -268,14 +269,11 @@ theorem unSnakeTargetLimitTopology_t2Space (A' A A'' : Rep k G)
 
 omit [TotallyDisconnectedSpace G] in
 /-- **The snake-target limit is compact** for `t_tgt` (blueprint `cf:tate-les-lc`(i)).
-Method (mirroring `unUnivNormFlexibilityLimitTopology_compactSpace`): the injective
-continuous projection map `e x = fun U => (limit.π (unSnakeTargetDiagram …) U).hom x`
-embeds the categorical limit into the product `∏_U ((A')^G/N_{G/U}A'(U))` of the
-per-layer *compact* layer topologies (`unSnakeTargetLayerTopology_compactSpace`,
-Tychonoff).  Its image is the closed set of compatible families (closed as an
-intersection of equalizers of the continuous transitions
-`unSnakeTargetTransition_continuous` into the Hausdorff layers), so `e` is a closed
-embedding into the compact product, hence the limit is compact. -/
+An instance of the diagram-level `ModuleCat.limit_compactSpace_iInf_induced` (as
+`unUnivNormFlexibilityLimitTopology_compactSpace`): the layers are compact
+(`unSnakeTargetLayerTopology_compactSpace`) and Hausdorff
+(`unSnakeTargetLayerTopology_t2Space`), and the transitions are continuous
+(`unSnakeTargetTransition_continuous`). -/
 -- blueprint.tex cf:tate-les-lc(i) (snake-target limit compact)
 theorem unSnakeTargetLimitTopology_compactSpace (A' A A'' : Rep k G)
     (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
@@ -283,79 +281,12 @@ theorem unSnakeTargetLimitTopology_compactSpace (A' A A'' : Rep k G)
     (hmono : Function.Injective i.hom.toLinearMap) (hA' : IsLevelCompact A')
     (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
     (hi : IsContinuousFixedMap hA' hA i) (hj : IsContinuousFixedMap hA hA'' j) :
-    @CompactSpace _ (unSnakeTargetLimitTopology A' A A'' i j hij hexact hmono hA') := by
-  let tlim := unSnakeTargetLimitTopology A' A A'' i j hij hexact hmono hA'
-  let t : ∀ U : OpenNormalSubgroup G,
-      TopologicalSpace (unSnakeTarget A' A A'' i j hij hexact hmono U) :=
-    fun U => unSnakeTargetLayerTopology A' A A'' i j hij hexact hmono hA' U
-  let tpi : TopologicalSpace (∀ U : OpenNormalSubgroup G,
-      unSnakeTarget A' A A'' i j hij hexact hmono U) := Pi.topologicalSpace
-  have hpiCompact : @CompactSpace _ tpi :=
-    @Pi.compactSpace (OpenNormalSubgroup G)
-      (fun U => unSnakeTarget A' A A'' i j hij hexact hmono U) t
-      (fun U => unSnakeTargetLayerTopology_compactSpace A' A A'' i j hij hexact hmono hA' U)
-  set D := unSnakeTargetDiagram A' A A'' i j hij hexact hmono with hD
-  let e : ↥(unSnakeTargetLimit A' A A'' i j hij hexact hmono) →
-      (∀ U : OpenNormalSubgroup G, unSnakeTarget A' A A'' i j hij hexact hmono U) :=
-    fun x U => (limit.π D U).hom x
-  -- underlying-type limit is the sections of the forgetful diagram
-  let tM := isLimitOfPreserves (forget (ModuleCat.{u} k)) (limit.isLimit D)
-  let eqv := Types.isLimitEquivSections tM
-  have hexv : ∀ x, e x = (eqv x : (D ⋙ forget (ModuleCat.{u} k)).sections).val := by
-    intro x
-    funext U
-    exact (Types.isLimitEquivSections_apply tM U x).symm
-  have hrange : Set.range e = {y | y ∈ (D ⋙ forget (ModuleCat.{u} k)).sections} := by
-    ext y
-    simp only [Set.mem_range]
-    constructor
-    · rintro ⟨x, rfl⟩
-      rw [hexv x]
-      exact (eqv x).2
-    · intro hy
-      exact ⟨eqv.symm ⟨y, hy⟩, by rw [hexv (eqv.symm ⟨y, hy⟩), Equiv.apply_symm_apply]⟩
-  have hset : {y : (∀ U : OpenNormalSubgroup G,
-        unSnakeTarget A' A A'' i j hij hexact hmono U) |
-        y ∈ (D ⋙ forget (ModuleCat.{u} k)).sections}
-      = ⋂ (V : OpenNormalSubgroup G) (U : OpenNormalSubgroup G) (h : V ≤ U),
-          {y | ⇑(unSnakeTargetTransition A' A A'' i j hij hexact hmono h).hom (y V) = y U} := by
-    ext y
-    simp only [Set.mem_ofPred_eq, Set.mem_iInter]
-    constructor
-    · intro hy V U h
-      exact hy (homOfLE h)
-    · intro hy V U f
-      exact hy V U (leOfHom f)
-  have hclosed : IsClosed (Set.range e) := by
-    rw [hrange.trans hset]
-    refine isClosed_iInter fun V => ?_
-    refine isClosed_iInter fun U => ?_
-    refine isClosed_iInter fun h => ?_
-    have : @T2Space _ (t U) :=
-      unSnakeTargetLayerTopology_t2Space A' A A'' i j hij hexact hmono hA' hA hA'' hi hj U
-    exact isClosed_eq
-      ((unSnakeTargetTransition_continuous A' A A'' i j hij hexact hmono hA' h).comp
-        (continuous_apply V))
-      (continuous_apply U)
-  have hind : tlim = @TopologicalSpace.induced _ _ e tpi := by
-    change (⨅ U : OpenNormalSubgroup G,
-        TopologicalSpace.induced ⇑(limit.π D U).hom
-          (unSnakeTargetLayerTopology A' A A'' i j hij hexact hmono hA' U))
-      = @TopologicalSpace.induced _ _ e
-          (⨅ U : OpenNormalSubgroup G, TopologicalSpace.induced (fun y => y U) (t U))
-    rw [induced_iInf]
-    refine iInf_congr fun U => ?_
-    rw [induced_compose]
-    rfl
-  have hinj : Function.Injective e := by
-    intro x y hxy
-    apply Concrete.limit_ext D
-    intro U
-    exact congrFun hxy U
-  have hce : @Topology.IsClosedEmbedding _ _ tlim tpi e :=
-    { toIsEmbedding := { toIsInducing := ⟨hind⟩, injective := hinj }
-      isClosed_range := hclosed }
-  exact @Topology.IsClosedEmbedding.compactSpace _ _ tlim tpi hpiCompact e hce
+    @CompactSpace _ (unSnakeTargetLimitTopology A' A A'' i j hij hexact hmono hA') :=
+  ModuleCat.limit_compactSpace_iInf_induced (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)
+    (fun U => unSnakeTargetLayerTopology A' A A'' i j hij hexact hmono hA' U)
+    (fun U => unSnakeTargetLayerTopology_compactSpace A' A A'' i j hij hexact hmono hA' U)
+    (fun U => unSnakeTargetLayerTopology_t2Space A' A A'' i j hij hexact hmono hA' hA hA'' hi hj U)
+    (fun f => unSnakeTargetTransition_continuous A' A A'' i j hij hexact hmono hA' (leOfHom f))
 
 /-! ## Leg B: continuity of the target-reconciliation identification -/
 

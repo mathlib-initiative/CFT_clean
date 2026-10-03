@@ -7797,6 +7797,17 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l22-1; the CFT definitions `restrictedCoeffNormLE`/`restrictedCoeffNormPre` it named before were removed by routing the vector step through the API lemma `restrictedCoeffNormLE_coe`). The marker is a proof-internal `set_option backward.isDefEq.respectTransparency.types false in` on the single `rw [← groupHomology.map_comp ×3]` that fuses the tails after `restrictedDeflationHomologyLE`/`groupHomology.functor_map` are unfolded: without it the rewrite fails (`Did not find an occurrence of the pattern`), because the coinvariants-functor and `groupHomology.functor` spellings of the intermediate objects agree only after unfolding Mathlib's definitions. port-source carried the same knob at declaration level."
  },
+ "CFT.ProfiniteCup.CompatPosLayerModelBridgeInf::backward.isDefEq.respectTransparency.types=false::bridgeG_continuousInf_descendLayerClass": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "LinearMap.toAddMonoidHom",
+   "ComplexShape.up",
+   "ComplexShape.up'",
+   "Function.Injective"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l31-1; all in dashboard/convention.json). The leg square `bridgeU_comp_contCochainInflation` composes `bridgeU`'s codomain `HomologicalComplex.homology` with `(homologyFunctor …).map`, typed at `(homologyFunctor …).obj`; without the flag `simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ` leaves the composite unsplit (`rw [hcancel]`: Did not find an occurrence of the pattern), and a morphism-level restatement fails at `rw [Iso.inv_hom_id_assoc]` (pattern `Iso.inv ?self ≫ Iso.hom ?self ≫ ?h` not found) for the same object mismatch. The CFT need `contClass` was removed by rewriting with its equation lemma instead of `change`. Fix upstream: a reducible `homologyFunctor_obj`."
+ },
  "CFT.ProfiniteCup.DeflationTateNegBridge::backward.isDefEq.respectTransparency.types=false::homologyπ_truncHomHomologyToHomology": {
   "cause": "upstream",
   "needs": [

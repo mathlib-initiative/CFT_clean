@@ -833,6 +833,21 @@
   "date": "2026-10-02",
   "evidence": ".lake/seams_new.json"
  },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass::backward.isDefEq.respectTransparency.types=false::exists_seamStage2aPass": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l37-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source and verified load-bearing (deleting it: `unsolved goals` in the helper, `Tactic rewrite failed: Did not find an occurrence of the pattern` in the main theorems). Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`. `SeamStage2aPassOutput` tagged `@[implicit_reducible]` and the `decide` on `Int.negOnePow 1` replaced by `Int.negOnePow_one` in the same task, which removed every CFT constant from the load-bearing set."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply₃": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l37-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source and verified load-bearing (deleting it: `unsolved goals` in the helper, `Tactic rewrite failed: Did not find an occurrence of the pattern` in the main theorems). Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`."
+ },
  "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::cyclesCup_two_term_eq_toCycles": {
   "cause": "upstream",
   "needs": [
@@ -868,6 +883,20 @@
    "CFT.Cup.linearYonedaCupHomology"
   ],
   "note": "Unfolding `tateCupOfDiagonal` (simp) and applying `linearYonedaCupHomology_homologyπ_tmul` needs `linearYonedaCupHomology` and `cyclesCup` to unfold against Mathlib's monoidal-ModuleCat tensor carrier (seamcheck row not captured; needs_ours from the default-transparency recording). Both definitions already have `api-lemma` verdicts (dashboard/definitions/CFT.Cup.cyclesCup.json, CFT.Cup.linearYonedaCupHomology.json, task port-cup-l08-1): the descent lemma is the interface and the residual seam is the tensor carrier. The bridge-level helper that removed the seam upstream (`tateCupOfDiagonal_tmul_of_bridge`, CFT/Cup/TateConnectingCochain.lean) is private, so it cannot be reused here; marker added in task port-profinitecup-l32-1."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PosConn::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply'": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l37-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source and verified load-bearing (deleting it: `unsolved goals` in the helper, `Tactic rewrite failed: Did not find an occurrence of the pattern` in the main theorems). Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PosConn::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_deflLayerClass_a_conn_eq_tateProfiniteδPosDisc": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l37-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source and verified load-bearing (deleting it: `unsolved goals` in the helper, `Tactic rewrite failed: Did not find an occurrence of the pattern` in the main theorems). Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`."
  },
  "CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_forgottenContIso": {
   "cause": "upstream",

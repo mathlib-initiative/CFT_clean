@@ -93,4 +93,4 @@ notes: |
   - Next time `reassoc_of% h` leaves `(f ≫ g) ≫ k` instead of `f ≫ g ≫ k`, the inner composite straddles an
     object seam (`(T.map F).Xᵢ` vs the `F.obj` spelling): close with an explicit term
     `congrArg (a ≫ ·) (….trans (Category.assoc _ _ _).symm)` — `rw`/`simp [Category.assoc]` cannot see it.
-
+  harvested: port-slab-12-finalize

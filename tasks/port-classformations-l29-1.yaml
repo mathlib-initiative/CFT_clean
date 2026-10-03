@@ -67,3 +67,4 @@ notes: |
   - Next time a `respectTransparency.types false` marker only exists to make `rw [lemma]` match, watch for the trap that applying the lemma as a term (`refine (lemma _).mpr`, terminal `exact`) still unifies at default transparency: it compiles without the flag but seamcheck reports a hidden FAIL — keep the flag and annotate unless a real API lemma removes the seam (PORT_STANDARD §4).
   - Next time a residual/variant module mirrors an already-cleaned layer module, grep `dashboard/definitions/` for the layer analogue's verdict first: the same wrapper shape (Rep.ofHom ⟨codRestrict…⟩, cone/functor structure literals) tags cleanly, so the whole seam pass is ~5 tool calls.
   - `omit [X] in` must sit above the docstring (between docstring and `theorem` is a parse error, "expected 'lemma'").
+  harvested: port-slab-12-finalize

@@ -67,3 +67,4 @@ notes: |
   Lessons:
   - next time, for a qualified retired name (`CFT.Foundations.X`, `CFT.ProfiniteCohomology.X`) check `tasks/sources/retirement_map.json` for the qualified row before adding one: sigdiff does not match the bare row after a dot, and most qualified rows already exist.
   - next time, a delegation lemma that relies on a by-definition equality goes through at `.implicit` with no rewriting once the definition is `@[implicit_reducible]`; look for the definition's verdict file before planning a proof change.
+  harvested: port-slab-12-finalize

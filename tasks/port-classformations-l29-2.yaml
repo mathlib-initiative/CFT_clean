@@ -112,4 +112,4 @@ notes: |
     `git grep -n "mirroring" port-source -- CFT`: both the 20-line pattern and the port-source mirror were there.
   - Watch for `rw [induced_compose]` in ported inverse-limit proofs: once the layer topology is `@[reducible]` the LHS matches
     first; name the outer map (`induced_compose (f := e)`).
-
+  harvested: port-slab-12-finalize

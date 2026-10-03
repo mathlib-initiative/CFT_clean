@@ -119,3 +119,4 @@ notes: |
   - Next time a round-trip lemma repeats a peel/`change`/cancel block per degree and direction, state the
     componentwise cancellation once for `e` and a left inverse `e'` (`h : ∀ g, e' (e g) = g`), not for
     `e`/`e.symm`: both orders then instantiate it, without fighting `e.symm.symm` in dependent types.
+  harvested: port-slab-12-finalize

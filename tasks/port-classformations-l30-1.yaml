@@ -73,3 +73,4 @@ notes: |
     `(Functor.const J).obj M` with the point `limit.lift Q ⟨M, 𝟙 _⟩ x`: it cut this proof from ≈120 to ≈50 lines and removed the 100-line rule-7 obligation.
   - Watch for `Category.comp_id` failing to `rw` on `f ≫ 𝟙 M` when `M` is a `let`-bound ModuleCat object; `exact (Category.comp_id _).symm` works.
   - Watch for `limit.π _ V x'` with a placeholder diagram: the coercion to a function is not inserted ("Function expected"); name the diagram (`let Q := …`) and write `limit.π Q V x'`.
+  harvested: port-slab-12-finalize

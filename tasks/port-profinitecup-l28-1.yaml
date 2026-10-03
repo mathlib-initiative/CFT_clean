@@ -93,4 +93,4 @@ notes: |
     marker: the parent then builds without it (check the parent still passes .implicit before dropping the declaration).
   - Watch for `erw` in comments: seamcheck's `weak_markers` greps the proof text, so a comment saying "port-source used
     `erw`" reports an erw that is not there.
-
+  harvested: port-slab-12-finalize

@@ -101,3 +101,4 @@ notes: |
     instance is not definitionally equal"); `Representation.equivOfIso (asIso φ)` gives the linear equivalence.
   - Watch for the ported markers after tagging wrappers: re-run the comment-out-all-markers build once more
     (§14) — 4 of 10 here became unnecessary only after the tags.
+  harvested: port-slab-12-finalize

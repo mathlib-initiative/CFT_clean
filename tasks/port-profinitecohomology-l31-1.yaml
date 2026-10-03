@@ -86,3 +86,4 @@ notes: |
     all 7 were dead (measured: `lake build` of the 5 modules green with none, seamcheck 0 declared).
   - Next time, when the `unusedSectionVars` linter fires on every theorem of a section for the same binders, drop
     them from the `variable` line (TechDebt.md §12) — one edit replaced 12 `omit` lines in TateColimitExact.
+  harvested: port-slab-12-finalize

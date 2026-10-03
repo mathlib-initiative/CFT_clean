@@ -84,3 +84,4 @@ notes: |
   - Watch for two probe7d runs on the same module: the script and `.rows` file are named per module, so the second clobbers the first;
     give the copy a suffix (`probe7d_b.py`).
   - Watch for `time` in the bash tool: `/bin/sh` has no `time` keyword (like brace expansion, Part I §3 rule 6); bracket with `date`.
+  harvested: port-slab-12-finalize

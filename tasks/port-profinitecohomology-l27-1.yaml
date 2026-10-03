@@ -93,3 +93,4 @@ notes: |
   - Watch for marker order when a declared theorem also needs `omit`: write `omit … in` ABOVE
     `set_option backward.isDefEq.respectTransparency false in` (then the docstring). With the marker above
     the `omit` it builds, but seamcheck reports the theorem `declared: false` and the gate fails rule 2.
+  harvested: port-slab-12-finalize

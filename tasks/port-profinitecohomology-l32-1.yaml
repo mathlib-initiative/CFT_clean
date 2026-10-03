@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l32-1
 title: "Port 5 ProfiniteCohomology module(s), import level 32, slab 13: ContinuousInfResUSideColimit, ContinuousInflationRestriction, InvLimPrimaryStabEquiv, ResSylowClosed, TateLES"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-2, port-classformations-l31-2, port-profinitecohomology-l01-4, port-profinitecohomology-l01-6, port-profinitecohomology-l06-2, port-profinitecohomology-l07-3, port-profinitecohomology-l09-2, port-profinitecohomology-l23-1, port-profinitecohomology-l24-1, port-profinitecohomology-l30-1, port-profinitecohomology-l31-1, port-ruling-contcohom-toprep]
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -79,6 +79,15 @@ notes: |
     the maxRecDepth option were removable; 8 of 9 erw are rw (the one kept, continuous_tateProfiniteδNeg's
     `erw [hom_pi, limMap_π M V, …]`, fails as rw: `F.obj V` vs `V.1` only up to unfolding trivializingIncl).
     Extracted exists_trivializingSubgroup_int and tateProfiniteδPSeam_target_map_injective; length reviews written.
+  - Tagged @[implicit_reducible] (all transparent wrappers, verdict files under dashboard/definitions/):
+    TateConnecting: finiteLayerConnectingNatTrans, tateProfiniteConnectingNatTrans, tateProfiniteδPPos, tateProfiniteδPSeam;
+    TateColimitExact: finiteLayerMiddleShortComplex, finiteLayerMiddleShortComplex₂, tateConnectingLayerShortComplex;
+    TateLES: tateProfinitePadicMap, tateProfiniteFiniteLayerNatTrans, tateProfiniteδPos. After the tags: hidden ours 0.
+  - One declared seam: TateLES.tateProfinitePadicLES_exact₁_w_seam (port-source marker kept), annotated
+    (needs tateProfinite; verdict CFT.ProfiniteCohomology.tateProfinite.json = difficult: tateProfinite is a dite on i ≤ 0).
+  - Unmeasured by the gate (default-transparency recheck times out, `captured: false`): TateLES.tateProfiniteLES_exact₂
+    (superset needs tateProfiniteMap, verdict api-lemma) and continuous_tateProfiniteδNeg (deflation, api-lemma).
+  - Gate: `bash scripts/port-gate.sh` → GATE PASS (163 theorems in 8 modules; hidden ours 0; declared ours 1).
 
   Lessons:
   - Next time a reshaped statement times out at `whnf` while elaborating (not in the proof), check the `open` line first:

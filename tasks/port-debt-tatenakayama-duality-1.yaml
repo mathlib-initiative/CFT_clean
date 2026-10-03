@@ -280,6 +280,13 @@ notes: |
   a cheaper closer (candidates measured OK at plain `.default`: `refine congrArg _ (congrArg _ (Subtype.ext (congrArg
   (Representation.Coinvariants.mk _) ?_)))` then `simp only [Iso.inv_hom_id_apply, s2_…, hpair]`).
 
+  Session 3 close: `bash scripts/port-gate.sh` -> GATE PASS (full build green; seams: 91 theorems, hidden ours 0,
+  declared ours 0; uncaptured ours-blocked OK 2, HB-TIMEOUT 1 = `phi0GeneralTransportedQZ_apply_tmul_eq`, reported
+  as undecided, not a failure). A 4M-unit background probe (`BLOCK_UNITS=4000000 PROBE_TAG=s4`) ran > 80 min without a
+  verdict and was killed: deciding that row by budget is not practical; the next session should instead make the
+  stored term cheaper (e.g. state the `s2`/`hpair` collapse as a separate lemma about the `Coinvariants.mk` argument
+  and finish with one `congrArg`), then re-run seamcheck.
+
   Remaining (in order): G3 (collared restatement of `tateNegOneIso_tateδ_shiftDown`; 2080, 2149) and, on top of it,
   `dualityAdjointQZ_zero_factorization_pairing` (restate `hkey` with an explicit `eqToHom (0 + -1 → 0 + (-0 - 1))`
   collar via `tateCup_congr_q`, `hΦ` via `rw [Φ₀, phi0General_π]` instead of `exact cokernel.π_desc`, `hsym` via a

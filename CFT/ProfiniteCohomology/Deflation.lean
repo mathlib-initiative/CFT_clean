@@ -2634,6 +2634,7 @@ theorem deflation_comp_deflation_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_comp, LinearMap.comp_apply]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree `-1` clause** of deflation transitivity: the composite of the
 coefficient norms `N_{U/V} ∘ N_{V/W} = N_{U/W}` (`normToInvariants_layer_mul`),
 with the transport isos matched via `tateCohomologyIsoOfCompatiblePair`
@@ -3360,6 +3361,7 @@ theorem deflation_bot_layer_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
   -- The underlying linear maps agree: both are the identity on underlying `A.V` vectors.
   congr 1
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degree `-1` clause** of the ⊥-layer collapse. -/
 -- blueprint.tex profinite-cohom:def-comp-def (⊥-layer collapse, degree -1 clause)
 theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
@@ -3989,6 +3991,7 @@ theorem normToInvariants_thirdIso_single
   -- nested normal chain `V ≤ U ≤ W`.
   (normToInvariants_layer_shift A V U W hVU hUW x).symm
 
+set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 400000 in
 -- The nested `Rep.quotientToInvariants`/`quotientToInvariants` layers and the presentation-iso
 -- telescoping make defeq checking heavy; measured need is between 200000 and
@@ -4547,6 +4550,7 @@ theorem deflation_thirdIso_naturality_profinite_zero (i : ℤ) (hi : i ≤ 0) (h
   simp only [← Category.assoc]
   congr 1
 
+set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 600000 in
 -- The conjugation/telescoping through the modified-homology presentations at the
 -- five profinite layer objects makes `whnf` defeq checking heavy. MEASURED

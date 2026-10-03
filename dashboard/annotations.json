@@ -633,6 +633,58 @@
   "date": "2026-10-03",
   "minimised": true
  },
+ "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_bot_layer_negOne": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.compatibleNormKerMap",
+   "CFT.ProfiniteCohomology.botLayerSourceCoeffLinearEquiv",
+   "CFT.ProfiniteCohomology.botLayerSourceCoeffIso",
+   "CFT.ProfiniteCohomology.coeffNormNormKer"
+  ],
+  "note": "Degree -1 bottom-layer collapse. The 4 `erw [Iso.hom_inv_id_assoc]` are now plain `rw`. Flag kept: the `.implicit` re-check still unfolds the coefficient isos `botLayerSourceCoeffIso`/`botLayerSourceCoeffLinearEquiv` and the norm-kernel maps `compatibleNormKerMap`/`coeffNormNormKer` in `hkey`'s carrier `change` and the term-mode closer; all have `api-lemma` verdicts. `botLayerSourceIso` and `BotLayerDeflation` were tagged in this task (transparent wrappers) and left the load-bearing set.",
+  "task": "port-debt-profinitecohomology-deflation-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_comp_deflation_negOne": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.compatibleNormKerMap",
+   "CFT.ProfiniteCohomology.coeffNormNormKer",
+   "CFT.ProfiniteCohomology.deflationTateNegOne"
+  ],
+  "note": "Degree -1 transitivity. The 3 `erw` of the M(.)-junction telescope are now plain `rw` (the Fintype-instance diamond the old comment blamed does not exist: the conj lemmas fire syntactically). The flag is kept because the `.implicit` re-check of the proof term still unfolds the coefficient maps `compatibleNormKerMap`/`coeffNormNormKer` (`Submodule.mapQ`/`codRestrict` bodies carrying proofs) and `deflationTateNegOne` at the `mapQ`-composite step closed by `normToInvariants_layer_mul`. All three have `api-lemma` verdicts (dashboard/definitions/); repointing the element-level tail onto `compatibleNormKerMap_coe`/`coeffNormNormKer_coe` is the remaining work (the `change` at the tail). `DeflationComp` was tagged in this task and dropped out of the load-bearing set.",
+  "task": "port-debt-profinitecohomology-deflation-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_thirdIso_naturality_negOne": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.compatibleNormKerMap",
+   "CFT.ProfiniteCohomology.coeffNormNormKer"
+  ],
+  "note": "Degree -1 third-isomorphism naturality. The 5 `erw` of the four-transport telescope are now plain `rw`. Flag kept: the `.implicit` re-check of the `mapQ`-composite tail (`congr 1`, `Subtype.ext`, the carrier `change`, `normToInvariants_thirdIso_single`) unfolds `compatibleNormKerMap`/`coeffNormNormKer` (both `api-lemma` verdicts). The `.default` recording does not converge (uncaptured row); heartbeat budget 400000 kept, unmeasured since the erw removal.",
+  "task": "port-debt-profinitecohomology-deflation-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_thirdIso_naturality_profinite_negOne": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.compatibleNormKerMap",
+   "CFT.ProfiniteCohomology.coeffNormNormKer"
+  ],
+  "note": "Profinite twin of `deflation_thirdIso_naturality_negOne`. The 4 `erw [Iso.hom_inv_id_assoc]` are now plain `rw`. Flag kept: the element-level tail (`congrArg` on `M(A^W).hom` and on `Submodule.Quotient.mk`, `Subtype.ext`, `normToInvariants_layer_shift_profinite`) unfolds `compatibleNormKerMap`/`coeffNormNormKer` at `.implicit` (both `api-lemma` verdicts). Uncaptured row; heartbeat budget 600000 kept, unmeasured since the erw removal.",
+  "task": "port-debt-profinitecohomology-deflation-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.Deflation::upstream::modifiedHomologyZeroToHomologyZero_mono": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.Coinvariants"
+  ],
+  "note": "RELOCATED, not reduced: the `respectTransparency` flag was removed (the ascribed `have h2 := hxy` absorber replaced by `rw [ModuleCat.ofHom_apply, …, Submodule.Quotient.eq] at hxy`), but the `.implicit` re-check still fails on Mathlib constants only: the `Representation.Coinvariants` quotient carrier and its `instAddCommGroup`/`instModule` aux projections (plus convention `Function.Injective`/`Surjective`), where `Submodule.Quotient.eq` on `A.ρ.Coinvariants` meets the `Coinvariants.ker` quotient. No `CFT` constant is load-bearing.",
+  "task": "port-debt-profinitecohomology-deflation-1",
+  "date": "2026-10-03"
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [
@@ -4416,53 +4468,30 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::truncHomComplex": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `truncHomComplex` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupIso"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflationTateNegOne_conj": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `deflationTateNegOne_conj` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupIso"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_comp_deflation_negOne": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `deflation_comp_deflation_negOne` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupIso"
+   "cause": "construction",
+   "needs": [
+    "CFT.ProfiniteCohomology.compatibleNormKerMap",
+    "CFT.ProfiniteCohomology.coeffNormNormKer",
+    "CFT.ProfiniteCohomology.deflationTateNegOne"
    ],
-   "note": "derived-from-file-level"
+   "reason": "Degree -1 transitivity. The 3 `erw` of the M(.)-junction telescope are now plain `rw` (the Fintype-instance diamond the old comment blamed does not exist: the conj lemmas fire syntactically). The flag is kept because the `.implicit` re-check of the proof term still unfolds the coefficient maps `compatibleNormKerMap`/`coeffNormNormKer` (`Submodule.mapQ`/`codRestrict` bodies carrying proofs) and `deflationTateNegOne` at the `mapQ`-composite step closed by `normToInvariants_layer_mul`. All three have `api-lemma` verdicts (dashboard/definitions/); repointing the element-level tail onto `compatibleNormKerMap_coe`/`coeffNormNormKer_coe` is the remaining work (the `change` at the tail). `DeflationComp` was tagged in this task and dropped out of the load-bearing set.",
+   "fix": "Repoint the element-level tail onto the carrier API lemmas of the named definitions (`compatibleNormKerMap_coe`, `coeffNormNormKer_coe`, …) instead of `change`/`congr`/`Subtype.ext` at default, then strip the flag and re-run seamcheck.",
+   "task": "port-debt-profinitecohomology-deflation-1",
+   "date": "2026-10-03"
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_bot_layer_negOne": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `deflation_bot_layer_negOne` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupIso"
+   "cause": "construction",
+   "needs": [
+    "CFT.ProfiniteCohomology.compatibleNormKerMap",
+    "CFT.ProfiniteCohomology.botLayerSourceCoeffLinearEquiv",
+    "CFT.ProfiniteCohomology.botLayerSourceCoeffIso",
+    "CFT.ProfiniteCohomology.coeffNormNormKer"
    ],
-   "note": "derived-from-file-level"
+   "reason": "Degree -1 bottom-layer collapse. The 4 `erw [Iso.hom_inv_id_assoc]` are now plain `rw`. Flag kept: the `.implicit` re-check still unfolds the coefficient isos `botLayerSourceCoeffIso`/`botLayerSourceCoeffLinearEquiv` and the norm-kernel maps `compatibleNormKerMap`/`coeffNormNormKer` in `hkey`'s carrier `change` and the term-mode closer; all have `api-lemma` verdicts. `botLayerSourceIso` and `BotLayerDeflation` were tagged in this task (transparent wrappers) and left the load-bearing set.",
+   "fix": "Repoint the element-level tail onto the carrier API lemmas of the named definitions (`compatibleNormKerMap_coe`, `coeffNormNormKer_coe`, …) instead of `change`/`congr`/`Subtype.ext` at default, then strip the flag and re-run seamcheck.",
+   "task": "port-debt-profinitecohomology-deflation-1",
+   "date": "2026-10-03"
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::coinflationHomology_thirdIso_naturality": {
    "cause": "monoidalgebra-refactor",
@@ -4489,44 +4518,30 @@
    "note": "derived-from-file-level"
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_thirdIso_naturality_negOne": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `deflation_thirdIso_naturality_negOne` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupIso"
+   "cause": "construction",
+   "needs": [
+    "CFT.ProfiniteCohomology.compatibleNormKerMap",
+    "CFT.ProfiniteCohomology.coeffNormNormKer"
    ],
-   "note": "derived-from-file-level"
+   "reason": "Degree -1 third-isomorphism naturality. The 5 `erw` of the four-transport telescope are now plain `rw`. Flag kept: the `.implicit` re-check of the `mapQ`-composite tail (`congr 1`, `Subtype.ext`, the carrier `change`, `normToInvariants_thirdIso_single`) unfolds `compatibleNormKerMap`/`coeffNormNormKer` (both `api-lemma` verdicts). The `.default` recording does not converge (uncaptured row); heartbeat budget 400000 kept, unmeasured since the erw removal.",
+   "fix": "Repoint the element-level tail onto the carrier API lemmas of the named definitions (`compatibleNormKerMap_coe`, `coeffNormNormKer_coe`, …) instead of `change`/`congr`/`Subtype.ext` at default, then strip the flag and re-run seamcheck.",
+   "task": "port-debt-profinitecohomology-deflation-1",
+   "date": "2026-10-03"
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_thirdIso_naturality_profinite_negOne": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `deflation_thirdIso_naturality_profinite_negOne` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupIso"
+   "cause": "construction",
+   "needs": [
+    "CFT.ProfiniteCohomology.compatibleNormKerMap",
+    "CFT.ProfiniteCohomology.coeffNormNormKer"
    ],
-   "note": "derived-from-file-level"
+   "reason": "Profinite twin of `deflation_thirdIso_naturality_negOne`. The 4 `erw [Iso.hom_inv_id_assoc]` are now plain `rw`. Flag kept: the element-level tail (`congrArg` on `M(A^W).hom` and on `Submodule.Quotient.mk`, `Subtype.ext`, `normToInvariants_layer_shift_profinite`) unfolds `compatibleNormKerMap`/`coeffNormNormKer` at `.implicit` (both `api-lemma` verdicts). Uncaptured row; heartbeat budget 600000 kept, unmeasured since the erw removal.",
+   "fix": "Repoint the element-level tail onto the carrier API lemmas of the named definitions (`compatibleNormKerMap_coe`, `coeffNormNormKer_coe`, …) instead of `change`/`congr`/`Subtype.ext` at default, then strip the flag and re-run seamcheck.",
+   "task": "port-debt-profinitecohomology-deflation-1",
+   "date": "2026-10-03"
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflationHomology_thirdIso_naturality_profinite": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `deflationHomology_thirdIso_naturality_profinite` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupIso"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::modifiedHomologyZeroToHomologyZero_mono": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `modifiedHomologyZeroToHomologyZero_mono` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
    "difficulty": "M",
    "test_now": false,
@@ -4587,18 +4602,6 @@
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::tateδ_comp_deflation_negTwo": {
    "cause": "monoidalgebra-refactor",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateδ_comp_deflation_negTwo` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate",
-    "CFT.Foundations.TateGroupIso"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::tateCohomologyNegOneIsoKerNorm_hom_ker_ι": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCohomologyNegOneIsoKerNorm_hom_ker_ι` needs it. Deflation builds the coinflation chain map alphaNegD (lines 745-810) as the ledger's sandwich Finsupp.lift ∘ₗ MonoidAlgebra.coeffLinearEquiv on the permutation modules k[(Fin i → G/U)], and its single-evaluation and equivariance proofs (alphaNegD_single, alphaNegD_comm via MonoidAlgebra.induction_linear) sit directly on the Finsupp/MonoidAlgebra boundary. The bump-added file-level flag was what let these plus the many Tate-seam spellings (tateComplex, resSymmResHom transports) elaborate after the refactor.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Not a ledger round-2 candidate; unwind after the high-blast Foundations flags. Delete the flag, rebuild CFT.ProfiniteCohomology.Deflation alone (cold), and scope the option to the failing declarations — the four decls already carrying pre-bump scoped flags (lines 2806, 2907, 4067, 5310) are the expected survivors; the alphaNegD block should be checked for over-reliance on defeq through coeffLinearEquiv and given @[simp] coeff lemmas if needed.",
    "difficulty": "M",
    "test_now": false,

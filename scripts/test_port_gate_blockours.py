@@ -15,7 +15,10 @@ seamcheck's own `parse_row` / `summarise_module` from synthetic rows and fed to 
   * `blockours=HB-TIMEOUT` passes, but the gate names the row (undecided);
   * an uncaptured hidden row naming `ours` constants without the field: the gate says whether the JSON predates the
     check or the check was off, by name, and does not fail;
-  * an uncaptured row without `ours` constants is not listed.
+  * an uncaptured row without `ours` constants is not listed;
+  * a heartbeat-`DEFAULT-FAIL` row (`default-hb=1`, task port-slab-13-finalize-1: its trace is a prefix) with an EMPTY
+    `needs_ours`: `blockours=FAIL` fails the gate and names the row; `blockours=OK` passes; without a verdict (check
+    off) it is listed as unjudged.
 """
 from __future__ import annotations
 
@@ -47,6 +50,11 @@ BO_OK = notcap("bo_ok_selftest", "\tblockours=OK\tblockours-ms=59000")
 BO_TO = notcap("bo_to_selftest", "\tblockours=HB-TIMEOUT\tblockours-ms=105000")
 BO_NONE = notcap("bo_none_selftest")
 UP_NONE = notcap("bo_upstream_selftest", ours="")
+# slab 13's `TateLES.tateProfiniteLES_exact₁` shape: heartbeat DEFAULT-FAIL, trace all Mathlib, an `ours` seam
+HB_FAIL = notcap("hb_fail_selftest", "\tdefault-hb=1\tblockours=FAIL\tblockours-ms=648000\tblockours-err=ARG Eq.trans ≠ f",
+                 ours="")
+HB_OK = notcap("hb_ok_selftest", "\tdefault-hb=1\tblockours=OK\tblockours-ms=649000", ours="")
+HB_NONE = notcap("hb_none_selftest", "\tdefault-hb=1", ours="")
 
 
 def module_json(lines, units=1000000, drop_field=False):
@@ -108,10 +116,24 @@ def main() -> int:
     if code != 0 or "bo_none_selftest" not in out or "check off" not in out:
         bad.append(f"check off: the unjudged row is named and the check said to be off (exit {code}):\n{out}")
 
+    code, out = run(module_json([HB_FAIL, HB_OK]))
+    if code == 0:
+        bad.append(f"a heartbeat-DEFAULT-FAIL row with empty needs_ours and blockours=FAIL is a hidden seam:\n{out}")
+    elif "hb_fail_selftest" not in out or "ran out of heartbeats" not in out or "hb_ok_selftest" in out:
+        bad.append(f"the failure must name the heartbeat row (and not the OK one):\n{out}")
+
+    code, out = run(module_json([HB_OK]))
+    if code != 0 or "uncaptured ours-blocked OK 1" not in out:
+        bad.append(f"a heartbeat row with blockours=OK passes and is counted (exit {code}):\n{out}")
+
+    code, out = run(module_json([HB_NONE], units=0))
+    if code != 0 or "hb_none_selftest" not in out or "check off" not in out:
+        bad.append(f"check off: the unjudged heartbeat row is named (exit {code}):\n{out}")
+
     if bad:
         print("FAIL:\n  " + "\n  ".join(bad))
         return 1
-    print("OK: 4 uncaptured-row (ours-blocked check) cases")
+    print("OK: 7 uncaptured-row (ours-blocked check) cases")
     return 0
 
 

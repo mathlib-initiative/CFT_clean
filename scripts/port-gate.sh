@@ -83,6 +83,14 @@ SEAM_HB="${PORT_GATE_HB_RECHECK:-40000000}"
 # (run side by side): its 10 rows cost 363 s of Lean time (2-97 s each), absorbed by FunctorialTate's 4 slices; all OK.
 # The pre-fix FunctorialTate (2b9f88602^, compiled as CFT.Scratch.X; --slice-threshold 12 --slice-size 12, --jobs 8):
 # 394 s wall, 7 rows (255 s), the two slab-12 seams FAIL (tateZeroPi_tateCup_zero_zero, tateCup_conj_general).
+# Since task port-slab-13-finalize-1 the check also runs on an uncaptured row whose `.default` recording ran out of
+# heartbeats (`default-hb=1`: its trace is a prefix, so an empty `ours` part proves nothing). Measured 2026-10-03, gate
+# settings, run side by side: ProfiniteCohomology.TateLES (46 theorems, 1 slice, 3 such rows) 536 s wall with the check
+# off, 3023 s with it on (exact₁ OK 647 s, exact₃ OK 632 s, exact₂ HB-TIMEOUT 1221 s, run serially in the one slice --
+# within 600 s of the 3600 s module timeout); the pre-fix TateLES (f367ec199^, as CFT.Scratch.TateLESPre): 3016 s, the
+# slab-13 seam reported (tateProfiniteLES_exact₁ FAIL 640 s, gate FAIL); ClassFormations.TateLESAMiddleLimitCompact:
+# 1290 s, unTateMiddleContα HB-TIMEOUT 1232 s (selected already: its trace names `ours`). Follow-up on the wall cost:
+# task port-slab-13-finalize-1-1.
 # PORT_GATE_UNCAPTURED_CHECK overrides the budget (0 = off).
 SEAM_BO="${PORT_GATE_UNCAPTURED_CHECK:-1000000}"
 python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --cache "$SEAM_CACHE" --upstream "$SEAM_UPSTREAM" --hb-recheck-units "$SEAM_HB" --uncaptured-ours-check-units "$SEAM_BO" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \

@@ -20,6 +20,9 @@ a timeout, and must not read as "0 hidden seams".  Cases:
     FAIL row is an ordinary (hidden `ours`) FAIL in the module JSON, and the budget reaches the template;
   * `blockours=OK|FAIL|HB-TIMEOUT` columns (the ours-blocked `.default` check of an uncaptured row) parse, also
     after `hb-recheck=`, reach the module JSON, and the budget and the source's declared names reach the template;
+  * a heartbeat-`DEFAULT-FAIL` row (`default-hb=1`, its recorded trace a prefix) with an EMPTY `needs_ours` is
+    selected for the ours-blocked check (task port-slab-13-finalize-1): the column parses before `blockours=`, reaches
+    the module JSON, and the template's selector is `ours constant recorded OR .default timed out`;
   * a Lean `error(<kind>):` line is a script error;
   * the slice count follows the threshold.
 """
@@ -165,6 +168,22 @@ t = sc.render_template("CFT.X", "")
 expect("let boUnits : Nat := 0" in t and "SeamCheck.markers : List (String × Bool) := []" in t, "ours-blocked check off by default")
 expect("declaredInSource SeamCheck.markers true n" in sc.render_template("CFT.X", "", blockours=1, file_core=True),
        "a file-level marker declares every row")
+# heartbeat-DEFAULT-FAIL rows (task port-slab-13-finalize-1): `default-hb=1` and the ours-blocked check on an empty
+# `needs_ours` (slab 13's `TateLES.tateProfiniteLES_exact₁`: 87 recorded constants, all Mathlib, an `ours` seam)
+HB_EMPTY = NOTCAP + "\t87\tdefault-hb=1\tblockours=FAIL\tblockours-ms=648000\tblockours-err=ARG Eq.trans ≠ f"
+r = sc.parse_row(HB_EMPTY)
+expect(r["needs_ours"] == [] and r["default_hb"] and r["blockours"] == "FAIL" and r["blockours_ms"] == 648000
+       and r["blockours_err"] == "ARG Eq.trans ≠ f", f"a heartbeat-DEFAULT-FAIL row with empty needs_ours is checked: {r}")
+expect(not sc.parse_row(NOTCAP)["default_hb"] and not sc.parse_row(FAIL_NEW)["default_hb"], "no column: not a heartbeat row")
+r = sc.parse_row(NOTCAP + "\t87\thb-recheck=40000000\tdefault-hb=1")
+expect(r["default_hb"] and r["hb_recheck"] == 40000000 and r["blockours"] is None, f"default-hb after hb-recheck: {r}")
+m = sc.summarise_module("CFT.X", [sc.parse_row(HB_EMPTY)], True, False, [], Path("/nonexistent/CFT/X.lean"), 1500)
+expect(m["fails"][0]["default_hb"] and m["blockours"]["FAIL"] == 1 and m["blockours_rows"][0]["name"] == "CFT.X.d",
+       f"module JSON: default_hb and the ours-blocked row: {m['fails'][0]} {m['blockours_rows']}")
+t = sc.render_template("CFT.X", "", blockours=1000000)
+expect("let dfltHB := (dflt.map isTO).getD false" in t and "min?.isNone && (s0Ours || dfltHB) &&" in t
+       and "{rcCol}{hbCol}{boCol}" in t and 'if dfltHB then "\\tdefault-hb=1"' in t,
+       "the template selects uncaptured rows naming ours OR whose .default recording timed out, and emits default-hb")
 expect(sc.lean_str('a"b\\c') == '"a\\"b\\\\c"', "Lean string escaping of quotes and backslashes")
 
 # Lean >= 4.2x writes `error(<kind>):`; such a template failure must surface as a script error

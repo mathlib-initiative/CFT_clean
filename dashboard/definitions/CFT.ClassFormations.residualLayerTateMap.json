@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualLayerTateMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (it is `unSurjColumnResidualCoeff … U m` retyped into `univNormFamily`/`flexibleFamilyResidual` coordinates, a pure relabel)",
+   "outcome": "worked: `flexibleFamilyResidualCoeffMap_π` and `flexibleFamilyResidualCoeffMap_comp_flexibilityComparison` pass the strict check; build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityCoeffNaturality: before, both FAIL hidden needs [CFT.ClassFormations.residualLayerTateMap]; after, OK"
+  }
+ ],
+ "reason": "transparent retyping wrapper of `unSurjColumnResidualCoeff`",
+ "task": "port-classformations-l41-2",
+ "date": "2026-10-04"
+}

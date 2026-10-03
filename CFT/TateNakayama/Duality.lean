@@ -3281,8 +3281,8 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- **Restated source of the coupled up-shift step** (`cup:delta-both-tate`(b) at
 `SA := shiftUpShortComplex A`, `C := QZMod`, `p = i`, `q = -(i+1)-1`), in this file's spelling:
 `Rep.ihom` objects, this file's `evalPairing`, the dual connecting map replaced by
-`(dualityShiftDomIsoUp A i).hom` (`dualityShiftDomIsoUp_hom_eq_tateδ_dualSC`) and the sign read through
-the goal's `ℤ`-action (`int_smul_eq_zsmul`). The `dualSC`/`ihom` → `Rep.ihom` crossing of
+`(dualityShiftDomIsoUp A i).hom` (`dualityShiftDomIsoUp_hom_eq_tateδ_dualSC`) and the sign read
+through the goal's `ℤ`-action (`int_smul_eq_zsmul`). The `dualSC`/`ihom` → `Rep.ihom` crossing of
 `CFT.Cup.tateCup_delta_both_eval_step` happens here and nowhere else. -/
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(b); tn:duality-QZ ("General i")
 private theorem tateCup_delta_both_eval_step_shiftUp (A : Rep ℤ G) (i : ℤ) :
@@ -3368,7 +3368,8 @@ theorem dualityAdjointQZ_shift_step_up (A : Rep ℤ G) (i : ℤ) :
           = tateCohomology (QZMod (G := G)) (i + (-i - 1)) by congr 1; ring) by
       rw [eqToHom_trans]]
   simp only [Category.assoc]
-  rw [reassoc_of% tateCup_delta_both_eval_step_shiftUp A i, Linear.smul_comp, Linear.comp_smul, smul_smul, hεε, one_smul]
+  rw [reassoc_of% tateCup_delta_both_eval_step_shiftUp A i, Linear.smul_comp, Linear.comp_smul,
+    smul_smul, hεε, one_smul]
   simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id]
   rw [← hpl, Iso.inv_hom_id_assoc,
     tateCup_deg_congr_right (evalPairing A (QZMod (G := G)))

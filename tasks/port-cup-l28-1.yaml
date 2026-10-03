@@ -112,3 +112,4 @@ notes: |
     existing lemma at the shifted degree and let `tateδ_eqToHom` move the cast -- check with seamcheck before declaring.
   - Next time a verdict cites "the row that named it", measure it: toggle the tag and diff two seamcheck JSONs
     (`--upstream superset --cache none` still took ~20 min unsliced here; slice it, see the first lesson).
+  harvested: port-slab-12-finalize

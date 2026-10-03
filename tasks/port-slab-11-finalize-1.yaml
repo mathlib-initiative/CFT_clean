@@ -68,4 +68,4 @@ notes: |
   - Lean v4.35 error lines read `file:l:c: error(lean.<kind>): …`; any tool that greps `: error:` misses them.
   - Never `pkill -f <pattern>` from the bash tool when the pattern appears in the same command line: it kills the tool's
     own shell (exit -15) before the rest of the command runs.
-
+  harvested: port-slab-12-finalize

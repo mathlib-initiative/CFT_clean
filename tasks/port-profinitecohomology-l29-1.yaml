@@ -80,4 +80,4 @@ notes: |
     `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology` would remove these restatements.
   - Next time, try inlining one-shot `have`s whose type is just an unfold (`hdefl : layerDeflationTateZero .. = ..` via
     `rw [def, _eq lemmas]`): putting the unfolding lemmas straight in the main `rw` chain worked and cut ~25 lines.
-
+  harvested: port-slab-12-finalize

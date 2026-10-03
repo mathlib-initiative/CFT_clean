@@ -66,4 +66,4 @@ notes: |
   Lessons:
   - Next time, try deleting a file-level `attribute [local instance] Fintype.ofFinite` before adding a named replacement: dead again here (TechDebt.md Part III "Replacing `attribute [local instance] Fintype.ofFinite`" already says plain deletion first; one more data point, `port-classformations-l30-2`).
   - Next time, a short level-30 chunk whose imports are all landed takes ~15 tool calls: copy, `sed` the map's `fixedRep`/`tateδ`/`tateCohomologyFunctor` rows, fix `unusedVariables` with `_`, run the gate (`bash scripts/port-gate.sh`, ~30 s when the build is warm).
-
+  harvested: port-slab-12-finalize

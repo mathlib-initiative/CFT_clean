@@ -57,6 +57,36 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10 (worker, worktree_000309): all five modules ported, green, warning-free.
+  - ContinuousInfResUSideColimit: reshaped (one statement, functor-level -> object-level continuousCohomology n
+    (discreteModel …), matching the landed uSideLayerColimitIso); recorded in tasks/sources/reshaped_modules.json
+    (was not on the original list).
+  - ContinuousInflationRestriction (reshaped): fixedRep -> Rep.quotientToInvariants, CFT.Foundations.infTransEquiv ->
+    QuotientGroup.quotientQuotientEquivQuotient, CFT.Foundations.map_hom_congr -> groupCohomology.map_congr
+    (binder trap: `(ψ := 𝟙 _) hid ?_ n`), continuousInflationMap/continuousInf take `discreteModel A` and
+    `(U : Subgroup G)`. The duplicated eps'-bridge of mono_inflationMap / isIso_inflationMap_one is extracted as
+    `exists_iso_comp_inf_eq_inflationMap`. revCoeffIso tagged @[implicit_reducible] (wrapper; mirror of
+    infTransCoeffIso); its synthInstance/respectTransparency.types options are no longer needed.
+  - ResSylowClosed (reshaped): statement of exists_layer_res_zero_mixed along the table; needs `open … TopRep` (without it
+    the statement elaborates into a 200000-heartbeat whnf timeout); unused [T2Space G] dropped from the variable line.
+  - InvLimPrimaryStabEquiv: normFiltrationQuotAddHom and evalPrimaryHom tagged (wrappers); new API lemma
+    mem_invLimPrimary_iff in UniversalNorms; evalPrimaryHom_bijective (146 lines) split into
+    normFiltrationQuotAddHom_comp_apply, primaryComponentMap_normFiltrationQuotAddHom_{comp_apply,val},
+    evalPrimaryHom_{injective,surjective}_of_bijective; normFiltrationPrimaryTransition_bijective uses the new general
+    primaryComponentMap_bijective_of_surjective. Three synthInstance options were unnecessary (one kept, on evalPrimaryHom).
+  - TateLES: tateδ -> TateCohomology.δ, tate_exact₁/₃ -> TateCohomology.exact₁/₃, fixedRep -> Rep.quotientToInvariants,
+    Foundations.tateCohomologyFunctor -> tateCohomologyFunctor (proof site). 6 of 8 respectTransparency.types options and
+    the maxRecDepth option were removable; 8 of 9 erw are rw (the one kept, continuous_tateProfiniteδNeg's
+    `erw [hom_pi, limMap_π M V, …]`, fails as rw: `F.obj V` vs `V.1` only up to unfolding trivializingIncl).
+    Extracted exists_trivializingSubgroup_int and tateProfiniteδPSeam_target_map_injective; length reviews written.
+
+  Lessons:
+  - Next time a reshaped statement times out at `whnf` while elaborating (not in the proof), check the `open` line first:
+    the landed modules `open … TopRep`, and without it `continuousInf (discreteModel A) n U ξ` spins for 200000 heartbeats.
+  - Next time, test every `set_option … in` and `erw` of a module in two scratch copies at once (all options removed /
+    all erw→rw), compiled with `lake env lean`: one compile each tells you which ones are load-bearing (TateLES: 2 of 8, 1 of 9).
+  - Next time, watch for port-source theorems with `set_option synthInstance.maxHeartbeats` and a comment ABOVE it: the
+    maxHeartbeats linter wants the comment directly below the `set_option … in` line.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 32).

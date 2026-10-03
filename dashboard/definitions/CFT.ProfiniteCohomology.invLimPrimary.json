@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.invLimPrimary",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `mem_invLimPrimary_iff` (`Iff.rfl`, phrased through the tagged `qm`) in CFT/ProfiniteCohomology/UniversalNorms.lean; consumers use `(mem_invLimPrimary_iff _ p _).mp g.2` / `rw [mem_invLimPrimary_iff]` instead of applying membership as a function",
+   "outcome": "works: primaryComponentMap_normFiltrationQuotAddHom_val and evalPrimaryHom_surjective_of_bijective no longer name invLimPrimary",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.InvLimPrimaryStabEquiv: before needs contains CFT.ProfiniteCohomology.invLimPrimary (2 theorems); after hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Not a wrapper (an AddSubgroup with a hand-written carrier), so not tagged; the membership API lemma is the intended unfolding point, mirroring mem_invLim_iff.",
+ "task": "port-profinitecohomology-l32-1",
+ "date": "2026-10-03"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.evalPrimaryHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] evalPrimaryHom in CFT/ProfiniteCohomology/InvLimPrimaryStabEquiv.lean (defining module)",
+   "outcome": "works: evalPrimaryHom_naturality (`ext x; rfl`) no longer names it; its needs are Mathlib-only (AddMonoidHom.codRestrict, Pi.evalAddMonoidHom, AddMonoidHom.pi, AddSubgroup.subtype)",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.InvLimPrimaryStabEquiv before: needs contains CFT.ProfiniteCohomology.evalPrimaryHom; after: no CFT constant"
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `(Pi.evalAddMonoidHom _ U₁).comp (invLimPrimary _ p).subtype` of two Mathlib maps.",
+ "task": "port-profinitecohomology-l32-1",
+ "date": "2026-10-03"
+}

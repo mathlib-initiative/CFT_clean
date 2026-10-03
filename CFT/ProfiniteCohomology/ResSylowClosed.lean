@@ -70,6 +70,13 @@ theorem exists_layer_res_zero_mixed
           (layerImage Gₚ.toSubgroup V) n).hom
         ((finiteLayerContApexIso A V n).hom
           ((continuousInflationMap (discreteModel A) n hV) ξ₀)) = 0 := by
+  -- Length review (PORT_STANDARD rule 7, ~50 lines). Necessary: the blueprint's Steps 1–4
+  -- (cocone square, colimit of the mixed system, filtered-colimit equalisation, naturality of the
+  -- mixed restriction) each take a few lines, plus the transport of the abstract `TopModuleCat`
+  -- colimit to the concrete `ModuleCat` one. A general lemma? The equalisation step is
+  -- `Concrete.colimit_rep_eq_zero`, the squares are already lemmas
+  -- (`mixedLayerRes_comp_mixedTargetLeg`, `mixedInflationMap_comp_mixedLayerRes`,
+  -- `mixedLayerRes_apex_square`); what remains is glue. Strategy is the blueprint's, not circular.
   classical
   -- Step 2: the MIXED (A^V) target inflation cocone is a (filtered) colimit, with
   -- apex `Hⁿ_cont(Gₚ, A)` (child `-2`: `isColimit_mixedTargetCocone`).

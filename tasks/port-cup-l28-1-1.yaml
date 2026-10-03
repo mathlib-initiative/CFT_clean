@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l28-1-1
 title: "Extract the IsTateCup-transport lemma shared by the AgreeRes / ConjAgreesAt / TateCorProjAt inductions in CFT.Cup.FunctorialTate"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Rule-7 extraction in CFT/Cup/FunctorialTate.lean: state once the abstract transport of the IsTateCup dimension-shift step across a natural family of change-of-group maps, and re-derive the six over-100-line step proofs of the three double dimension-shift inductions from it."
@@ -40,3 +40,42 @@ description: |
   instead and close the task with the evidence.
 notes: |
   Filed by port-cup-l28-1 (review round 2, rule 7: an identified extractable lemma must be a task).
+
+  Done (port-cup-l28-1-1). `CFT/Cup/FunctorialTate.lean` gains a `Transport` section of five generic
+  lemmas over any `Linear k` category (`tateCupTransport_comp` post-composition with a δ-natural
+  map, `_pre` pre-composition, `_down` cancel a mono target map with an involutive sign, `_up`
+  cancel an epi source map, `_inv` trade the connecting maps for one-sided inverses). Every
+  second-slot step (`tateCup_cor_proj_step_right_mp`, `tateCup_cor_proj_step_right`,
+  `agreeRes_step_right`, `conjAgreesAt_step_right` down branch, `conjAgreesAt_step_right_backward_aux`)
+  is now "build the two `delta_right` instances and two naturality squares, then one `exact`".
+  `TateCorProjAt` (elementwise) is moved to morphism form by the new private
+  `tateCorProj_hom_iff`; the target square for `tateCor` is the new private `tateCor_delta_slide`
+  (twin of `tateRes_delta_slide`). The conj first-slot `shiftUp` halves shared a 70-line cup-level
+  derivation done two different ways: it is now the private `tateCup_delta_left_up` (via
+  `tateCupTransport_inv`), and `conjAgreesAt_L_delta_left_up` / `_R_delta_left_up` are ~15-line
+  naturality slides on top of it.
+  Measured (`python3 .lake/plen.py` = tactic-body line count): six proofs over 100 lines
+  (164/158/148/131/130/104) -> none; the longest is `conjAgreesAt_step_right` (96, its backward
+  branch still feeds the aux lemma). Module 3090 -> 2765 lines. Public statements untouched.
+  Seams: the `.types false` markers on `agreeRes_step_right`, `tateCup_cor_proj_step_right`,
+  `tateCup_cor_proj_step_right_mp` are gone (they compile without them; the proofs no longer
+  `erw`/`change` across the `ShortComplex.map … .X₃` vs `Rep.res` spelling at the morphism level),
+  so their three `dashboard/annotations.json` entries were removed. No marker added.
+  Retained but no longer consumed (a private helper's removal is a "gone" signature for the gate):
+  `tateCor_eqToHom_apply`, `tateCor_comp_tateδ_shiftDown`, `tateShiftUpStepIso_inv_eq`; each has a
+  comment saying so. The first-slot steps (`*_step_left*`, < 100 lines, already built on the
+  extracted `*_L/R_delta_left` halves) were left as they were.
+
+  Lessons:
+  - Next time a family of dimension-shift inductions repeats, state the transport over an
+    arbitrary `Linear k` category with every object/arrow implicit: instantiation is then one
+    `exact` and the `.X₃`-vs-`Rep.res` defeq is paid once by unification, which is what made the
+    three `.types false` markers removable.
+  - Next time you pass `IsTateCup.delta_right` ladder hypotheses for restricted sequences, use
+    `congrArg (Rep.resFunctor H.subtype).map (shiftDownSC_ladder_right_f A B C φ)` directly; the
+    `Rep.hom_ext (IntertwiningMap.ext …)` restatements and `simp only at hφ'H` are unnecessary.
+  - Watch for: deleting a now-unused `private` helper fails rule 5 (`port_gate_check.py` treats
+    it as a deleted statement unless it moved publicly); keep it with a comment instead.
+  - `lake env lean CFT/Cup/FunctorialTate.lean` re-elaborates this 3000-line module in ~11 s
+    wall: iterate on a copy under `.lake/` while seamcheck (which reads the source for markers)
+    runs on the committed file.

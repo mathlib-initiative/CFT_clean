@@ -89,6 +89,9 @@ theorem nsmul_primary_eq_zero (hp : p.Prime) {m : ℕ} (hm : ¬ p ∣ m) {x : Q}
 
 /-- **`m•` restricted to the finite `p`-primary component** as an endomorphism of
 the (finite) subtype `↥((Q)(p))`. -/
+-- `@[implicit_reducible]`: a transparent wrapper — the `codRestrict` of the composite
+-- `nsmulAddMonoidHom m ∘ subtype`.
+@[implicit_reducible]
 noncomputable def nsmulPrimaryEndo (Q : Type*) [AddCommGroup Q] (p m : ℕ) :
     ↥(AddCommGroup.primaryComponent Q p) →+ ↥(AddCommGroup.primaryComponent Q p) :=
   ((nsmulAddMonoidHom m).comp (AddCommGroup.primaryComponent Q p).subtype).codRestrict
@@ -132,6 +135,9 @@ open CFT.ClassFormations
 
 /-- The transition map `B ⧸ B_ l →+ B ⧸ B_ m` for `B_ l ≤ B_ m` (identity of
 `B`), matching the compatibility conditions cutting out `invLim`/`invLimPrimary`. -/
+-- `@[implicit_reducible]`: a transparent wrapper — the known map `QuotientAddGroup.map (B_ l) (B_
+-- m) (AddMonoidHom.id B) _`.
+@[implicit_reducible]
 private noncomputable def bTrans {l m : Λ} (h : B_ l ≤ B_ m) :
     (B ⧸ B_ l) →+ (B ⧸ B_ m) :=
   QuotientAddGroup.map (B_ l) (B_ m) (AddMonoidHom.id B)
@@ -184,7 +190,7 @@ theorem invLim_pSylow_forward_mem
         ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p))) ∈ invLimPrimary B_ p := by
   rw [mem_invLimPrimary_iff']
   intro l m h
-  exact X.val.2 l m h
+  exact (mem_invLim_iff' B_ X.val.val).mp X.val.2 l m h
 
 omit [Fact p.Prime] [∀ l, Finite (B ⧸ B_ l)] in
 /-- Layerwise `m`-th roots of a compatible `p`-primary thread are compatible: for `m` coprime
@@ -246,6 +252,9 @@ variable (B_ p)
 `abelianProfinitePSylow p ↥(invLim B_) ≃+ invLimPrimary B_ p`: the prime-to-`p`-
 divisible subgroup of `X = varprojlim B/B_λ` equals `varprojlim (B/B_λ)(p)`. -/
 -- blueprint.tex profinite-cohom:topology (ii) / profinite-cohom:norm-padic-cofinal
+-- `@[implicit_reducible]`: a transparent wrapper — an `AddEquiv` literal whose `toFun`/`invFun` are
+-- subtype repackagings; the rest are Prop fields.
+@[implicit_reducible]
 noncomputable def invLimPSylow_addEquiv_invLimPrimary :
     ↥(abelianProfinitePSylow p ↥(invLim B_)) ≃+ ↥(invLimPrimary B_ p) where
   toFun X := ⟨fun l => ⟨X.val.val l, invLim_pSylow_component_primary X l⟩,
@@ -266,6 +275,9 @@ end InvLimPSylow
 map on `p`-Sylow subgroups `X(p) →+ Y(p)`, built from
 `map_mem_abelianProfinitePSylow` (`f` sends the `p`-Sylow into the `p`-Sylow). -/
 -- blueprint.tex profinite-cohom:topology (ii)
+-- `@[implicit_reducible]`: a transparent wrapper — an `AddMonoidHom` literal `x ↦ ⟨f x, _⟩`; the
+-- rest are Prop fields.
+@[implicit_reducible]
 def pSylowRestrict {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
     (f : X →+ Y) (p : ℕ) :
     ↥(CFT.ClassFormations.abelianProfinitePSylow p X)
@@ -277,6 +289,9 @@ def pSylowRestrict {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
 /-- **`p`-Sylow transported along an `AddEquiv`.** For `e : X ≃+ Y`, the `p`-Sylow
 subgroups correspond: `X(p) ≃+ Y(p)`, via `map_mem_abelianProfinitePSylow` on `e`
 and `e.symm`. -/
+-- `@[implicit_reducible]`: a transparent wrapper — an `AddEquiv` literal `x ↦ ⟨e x, _⟩`, `y ↦
+-- ⟨e.symm y, _⟩`; the rest are Prop fields.
+@[implicit_reducible]
 noncomputable def abelianProfinitePSylow_congr {X Y : Type*} [AddCommGroup X]
     [AddCommGroup Y] (p : ℕ) (e : X ≃+ Y) :
     ↥(CFT.ClassFormations.abelianProfinitePSylow p X)
@@ -321,6 +336,9 @@ its blueprint `p`-part `A^G ⊗ ℤ_p`, by chaining:
   (`invLimPrimary (normFiltration A) p ≃+ A^G ⊗ ℤ_p`), applied backwards. -/
 -- blueprint.tex profinite-cohom:topology (ii) (`Ĥ⁰(G,A)(p) ≅ A^G ⊗ ℤ_p`)
 -- blueprint.tex profinite-cohom:norm-padic-cofinal
+-- `@[implicit_reducible]`: a transparent wrapper — the composite `e₁.trans (e₂.trans e₃.symm)` of
+-- three named equivs.
+@[implicit_reducible]
 noncomputable def tateProfiniteZeroPSylow_padic_bridge
     (A : Rep ℤ G) [Module.Finite ℤ A] (hd : IsDiscrete A) (p : ℕ) [Fact p.Prime]
     (hG : ∀ n : ℕ, ∃ V : OpenNormalSubgroup G,
@@ -352,6 +370,9 @@ variable {B C : Type*} [AddCommGroup B] [AddCommGroup C] {Λ : Type*}
 
 /-- The layer map `B ⧸ B_l → C ⧸ C_l` induced by an `AddMonoidHom φ : B →+ C`
 carrying each filtration layer into the target layer. -/
+-- `@[implicit_reducible]`: a transparent wrapper — the known map `QuotientAddGroup.map (B_ l) (C_
+-- l) φ _`.
+@[implicit_reducible]
 noncomputable def invLimLayerMap (B_ : Λ → AddSubgroup B) (C_ : Λ → AddSubgroup C)
     (φ : B →+ C) (hφ : ∀ l, (B_ l).map φ ≤ C_ l) (l : Λ) :
     (B ⧸ B_ l) →+ (C ⧸ C_ l) :=
@@ -367,6 +388,9 @@ layer maps `invLimLayerMap`. Transition-compatibility holds because
 `QuotientAddGroup.map (AddMonoidHom.id) …` commutes with the induced layer maps;
 the proof reduces the two components to a common representative via directedness of
 the filtration. -/
+-- `@[implicit_reducible]`: a transparent wrapper — the `codRestrict` of a composite of known maps
+-- (`AddMonoidHom.pi`, `Pi.evalAddMonoidHom`, `subtype`).
+@[implicit_reducible]
 noncomputable def invLimInducedHom (B_ : Λ → AddSubgroup B) (C_ : Λ → AddSubgroup C)
     (φ : B →+ C) (hφ : ∀ l, (B_ l).map φ ≤ C_ l)
     (hdir : ∀ l m, ∃ n, B_ n ≤ B_ l ∧ B_ n ≤ B_ m) :
@@ -404,6 +428,9 @@ theorem primaryComponentMap_coe {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
 `↥(invLimPrimary B_ p) →+ ↥(invLimPrimary C_ p)`. Well-defined on primary
 components by `map_mem_primaryComponent`; transition-compatibility is the same
 reduction as in `invLimInducedHom`. -/
+-- `@[implicit_reducible]`: a transparent wrapper — the `codRestrict` of a composite of known maps
+-- (`AddMonoidHom.pi`, `primaryComponentMap`, `subtype`).
+@[implicit_reducible]
 noncomputable def invLimInducedPrimaryHom (B_ : Λ → AddSubgroup B) (C_ : Λ → AddSubgroup C)
     (φ : B →+ C) (hφ : ∀ l, (B_ l).map φ ≤ C_ l)
     (hdir : ∀ l m, ∃ n, B_ n ≤ B_ l ∧ B_ n ≤ B_ m) (p : ℕ) :
@@ -566,6 +593,8 @@ theorem normFiltration_directed (A : Rep k G) (V U : OpenNormalSubgroup G) :
 /-- **Deliverable 2.** The componentwise map on inverse limits of norm filtrations
 induced by a morphism `f : A ⟶ B`, via the invariants functor. -/
 -- blueprint.tex profinite-cohom:topology (ii)
+-- `@[implicit_reducible]`: a transparent wrapper — `invLimInducedHom` at the norm filtration.
+@[implicit_reducible]
 noncomputable def invLimNormMap (A B : Rep k G) (f : A ⟶ B) :
     ↥(invLim (normFiltration A)) →+ ↥(invLim (normFiltration B)) :=
   invLimInducedHom (normFiltration A) (normFiltration B)
@@ -574,6 +603,9 @@ noncomputable def invLimNormMap (A B : Rep k G) (f : A ⟶ B) :
 
 /-- **Deliverable 3.** The primary-component restriction of `invLimNormMap`. -/
 -- blueprint.tex profinite-cohom:topology (ii)
+-- `@[implicit_reducible]`: a transparent wrapper — `invLimInducedPrimaryHom` at the norm
+-- filtration.
+@[implicit_reducible]
 noncomputable def invLimPrimaryMap (A B : Rep k G) (f : A ⟶ B) (p : ℕ) :
     ↥(invLimPrimary (normFiltration A) p) →+ ↥(invLimPrimary (normFiltration B) p) :=
   invLimInducedPrimaryHom (normFiltration A) (normFiltration B)
@@ -771,6 +803,9 @@ map `↥(invLim (kerPrimary (normFiltration A) p)) →+ ↥(invLim (kerPrimary
 fed with the carries-into `kerPrimary_normFiltration_map_le` and directedness
 inherited from the norm filtration (`kerPrimary_directed`). -/
 -- blueprint.tex profinite-cohom:topology (ii) (naturality of the p-adic inverse-limit model)
+-- `@[implicit_reducible]`: a transparent wrapper — `invLimInducedHom` at the `kerPrimary`
+-- filtration.
+@[implicit_reducible]
 noncomputable def invLimKerPrimaryMap [Fact p.Prime]
     [∀ l, Finite (↥A.ρ.invariants ⧸ normFiltration A l)]
     [∀ l, Finite (↥B.ρ.invariants ⧸ normFiltration B l)] :
@@ -916,6 +951,8 @@ theorem padicFiltration_map_le (n : ℕ) :
 `↥(invLim (Q_{A^G})) →+ ↥(invLim (Q_{B^G}))` induced by `φ`, via `invLimInducedHom`
 fed with `padicFiltration_map_le` and `padicFiltration_directed`.
 -- blueprint.tex profinite-cohom:topology (ii) (naturality of the p-adic inverse-limit model) -/
+-- `@[implicit_reducible]`: a transparent wrapper — `invLimInducedHom` at the `p`-adic filtration.
+@[implicit_reducible]
 noncomputable def invLimPadicFiltMap :
     ↥(invLim (fun n : ℕ => AddMonoidHom.range ((smulAddHom ℤ A.ρ.invariants) ((p : ℤ) ^ n))))
       →+ ↥(invLim

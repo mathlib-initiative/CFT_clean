@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualChainsTermCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `residualChainsTermCone` in CFT/ClassFormations/ResidualNormImageChainsTermLimit.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: build green",
+   "evidence": "Tagged pre-emptively at port time, mirroring the non-residual `chainsTermDiagram`/`chainsTermCone` tags so that consumers (`residualChainsTermConeIsLimit` and later modules) stay seam-free; module builds green and warning-free; seamcheck on CFT.ClassFormations.ResidualNormImageChainsTermLimit names no `CFT` definition after the tags."
+  }
+ ],
+ "reason": "Transparent wrapper: a `Cone` literal whose apex and legs are known terms (`(inhomogeneousChains _).X j`, `(chainsMap _ _).f j`); naturality is a Prop field; residual analogue of `chainsTermCone` (tagged in NormImageChainsTermLimit).",
+ "task": "port-classformations-l31-2",
+ "date": "2026-10-03"
+}

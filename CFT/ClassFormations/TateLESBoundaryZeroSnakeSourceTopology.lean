@@ -211,7 +211,6 @@ theorem unSnakeSourceTopology_isTopologicalAddGroup (hA'' : IsLevelCompact A'')
 
 /-! ## The cycle-lift bridge `φ : X(A'',U) → Z⁻¹` -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Norm-kernel element underlying an honest-source element.** For
 `z : X(A'',U) = unSnakeSource A'' U`, the honest kernel iso `unSnakeSourceIsoKer`
 places `z` at an element `x ∈ ker(unLayerNorm A'' U) ⊆ \UN_U(A'')`; its underlying
@@ -251,7 +250,6 @@ noncomputable def unSnakeScNegOneMor (U : OpenNormalSubgroup G) :
   (tateComplexScNegOneIso (layerUniversalNormsRep A'' U)).inv ≫
     ((tateComplex (layerUniversalNormsRep A'' U)).isoSc' (-2) (-1) 0 (by simp) (by simp)).inv
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The cycle-lift bridge `φ : X(A'',U) → Z⁻¹`.**  Places the honest-source
 element's norm-kernel value (`unSnakeNormKer`) at the degree-`(-1)` cycles
 `Z⁻¹ = unLayerCycles A'' U (-1)` via the presentation short-complex morphism
@@ -280,7 +278,6 @@ noncomputable def unSnakeCycleLift (U : OpenNormalSubgroup G) (z : ↥(unSnakeSo
     rw [hc, hv0, map_zero]⟩
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Element identity for the cycle-lift bridge** (child
 `class-formations-6-5-5-5-3-4-3-2-3-2-1-1-1-1`).  The honest source quotient epi
 `q_U = unSnakeQ A'' U`, pushed to the concrete `Z⁻¹/B⁻¹` model via
@@ -426,7 +423,6 @@ theorem unSnakeCycleLift_continuous (hA'' : IsLevelCompact A'')
 /-! ## The quotient-map / coinduce identity -/
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the honest source quotient epi `q_U = unSnakeQ A'' U`** from the
 honest-source topology into the abstract UN Tate layer topology
 `unLayerLayerTopology hA'' U (-1)`.

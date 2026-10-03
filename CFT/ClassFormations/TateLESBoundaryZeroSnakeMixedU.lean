@@ -143,7 +143,6 @@ theorem unMixedCoinvProj_comp_unMixedVert (A' A A'' : Rep k G) (i : A' ⟶ A) (j
 
 /-! ## The snake-input morphism `U ⟶ M` -/
 
-set_option maxHeartbeats 400000 in -- SnakeInput.Hom assembly (kernel/cokernel.map objects + preservation instances) elaborates above the default heartbeat budget, as `normSnakeInputUN`/`unMixedSnakeInput`
 /-- **The snake-input morphism `U ⟶ M`.**  The `ShortComplex.SnakeInput.Hom`
 from `normSnakeInputUN` (the bare `U`-snake) to `unMixedSnakeInput` (the mixed
 input `M`), with top leg the coinvariants projection `π` (`unMixedCoinvProj`),

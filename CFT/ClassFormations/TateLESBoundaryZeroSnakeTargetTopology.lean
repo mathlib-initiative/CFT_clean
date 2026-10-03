@@ -121,10 +121,6 @@ theorem unSnakeTargetLayerTopology_compactSpace (A' A A'' : Rep k G)
   exact @Function.Surjective.compactSpace _ _ tI tL _
     (unSnakeTargetLayer_π_continuous A' A A'' i j hij hexact hmono hA' U) _ hsurj
 
-set_option maxHeartbeats 400000 in
--- Budget: the cokernel-iso transport (`cokernelIsoRangeQuotient` is a heavy
--- `colimit.isoColimitCocone`) elaborates above the default heartbeat budget; 400000
--- is under the transport-API policy ceiling and mirrors the flexibility-layer analogues.
 omit [TotallyDisconnectedSpace G] in
 /-- **The snake-target layer is Hausdorff** for the layer topology: it is the
 quotient of the topological additive group `(A')^G` by the **closed** submodule
@@ -453,7 +449,6 @@ theorem continuous_invariantsInclToFixed_base (A' : Rep k G) (hA' : IsLevelCompa
       rw [map_one, Module.End.one_apply])
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Layer-morphism continuity (child `…-3-1-1-2`).**  The fixed layer morphism
 `q_U` post-composed with `(profiniteLayerTateZeroIso A' U).inv` is continuous from
 the per-`U` snake-target layer topology `unSnakeTargetLayerTopology … U` into the
@@ -586,7 +581,6 @@ theorem unSnakeTargetLayerToTateZero_continuous (A' A A'' : Rep k G) (i : A' ⟶
   rfl
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Leg-B target morphism identity (child `…-3-1-1-1`).**  For every element `x`
 of the snake-target limit, the deg-`0` layer projection of the target
 identification factors through the comparison quotient `q_U` and the deg-`0` layer

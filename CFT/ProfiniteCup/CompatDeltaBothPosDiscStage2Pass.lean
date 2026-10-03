@@ -173,8 +173,13 @@ private lemma homCochainComplex_d_hom₂ (A : Rep ℤ H) (i j : ℤ)
 cohomology class in `Ĥⁱ(H, A)` obtained by forming the `homCochainComplex`
 homology class (`cyclesMk`/`homologyπ`) and transporting it back along the
 comparison bridge `tateCohomologyIsoLinearYonedaHomology`.  This is the concrete
-form of the layer-`W` connecting classes `POS`, `AHAT_W`, `NEGCONN`. -/
+form of the layer-`W` connecting classes `POS`, `AHAT_W`, `NEGCONN`.
+
+`@[implicit_reducible]`: a transparent wrapper — the named value of a composite of known maps
+(`bridge.inv ∘ homologyπ ∘ cyclesMk`, no proof obligation beyond `cyclesMk`'s `next` index), so
+consumers that compute with it see the composite without a transparency seam. -/
 -- blueprint.tex cup:delta-both-tate (a) — layer connecting homology class
+@[implicit_reducible]
 noncomputable def deflLayerClass (A : Rep ℤ H) (i : ℤ)
     (u : (CFT.Cup.homCochainComplex A).X i)
     (hu : (forget₂ (ModuleCat ℤ) Ab).map
@@ -295,6 +300,62 @@ theorem tateCupOfDiagonal_bridgeInv_homologyπ_tmul (D : DiagonalApprox ℤ H)
     ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.hom_inv_apply]
   rw [linearYonedaCupHomology_homologyπ_tmul]
 
+omit [DecidableEq H] in
+-- `linearYonedaObj` carrier seam: the cochains are morphisms `X_n ⟶ A` fed to
+-- `cyclesMk` on `(homCochainComplex A).X n` (BUMP.md A.1 translation 5).
+set_option backward.isDefEq.respectTransparency.types false in
+/-- **A two-term cochain identity lifts to cycles.**  If the chain-level identity
+`a₁ ∪ b₃ + (-1)^p • a₃ ∪ b₁ = ∂ (a₂ ∪ b₂)` holds (degree bookkeeping by `eqToHom`), then
+the cocycle cups of the four cocycles `a₁, b₃, a₃, b₁` (`cyclesCup` of their `cyclesMk`)
+add up to the boundary `toCycles (a₂ ∪ b₂)` in the cycles of degree `p + q + 1`.  Both sides
+are compared after `iCycles` (a monomorphism), where they are the two sides of the
+hypothesis.  This is the cycle-level step of every two-term connecting-class identity. -/
+-- blueprint.tex cup:delta-both-tate (a) — the coboundary dies on classes
+private lemma cyclesCup_two_term_eq_toCycles (D : DiagonalApprox ℤ H)
+    {A₁ A₂ A₃ B₁ B₂ B₃ Cc : Rep ℤ H}
+    (ψr : A₁ ⊗ B₃ ⟶ Cc) (ψl : A₃ ⊗ B₁ ⟶ Cc) (ψ : A₂ ⊗ B₂ ⟶ Cc) (p q : ℤ)
+    (a₁ : (completeStandardComplex ℤ H).X (p + 1) ⟶ A₁)
+    (b₃ : (completeStandardComplex ℤ H).X q ⟶ B₃)
+    (a₃ : (completeStandardComplex ℤ H).X p ⟶ A₃)
+    (b₁ : (completeStandardComplex ℤ H).X (q + 1) ⟶ B₁)
+    (a₂ : (completeStandardComplex ℤ H).X p ⟶ A₂)
+    (b₂ : (completeStandardComplex ℤ H).X q ⟶ B₂)
+    (ha₁ : (forget₂ (ModuleCat ℤ) Ab).map ((homCochainComplex A₁).d (p + 1) (p + 1 + 1)) a₁ = 0)
+    (hb₃ : (forget₂ (ModuleCat ℤ) Ab).map ((homCochainComplex B₃).d q (q + 1)) b₃ = 0)
+    (ha₃ : (forget₂ (ModuleCat ℤ) Ab).map ((homCochainComplex A₃).d p (p + 1)) a₃ = 0)
+    (hb₁ : (forget₂ (ModuleCat ℤ) Ab).map ((homCochainComplex B₁).d (q + 1) (q + 1 + 1)) b₁ = 0)
+    (hchain : (eqToHom (by rw [show (p + q + 1 : ℤ) = (p + 1) + q by ring]) ≫
+          cochainCup D ψr (p + 1) q a₁ b₃)
+        + (Int.negOnePow p : ℤ) •
+          (eqToHom (by rw [show (p + q + 1 : ℤ) = p + (q + 1) by ring]) ≫
+            cochainCup D ψl p (q + 1) a₃ b₁)
+        = (completeStandardComplex ℤ H).d (p + q + 1) (p + q) ≫ cochainCup D ψ p q a₂ b₂) :
+    (eqToHom (congrArg (fun n => (homCochainComplex Cc).cycles n)
+          (show ((p + 1) + q : ℤ) = p + q + 1 by ring))).hom
+        ((cyclesCup D ψr (p + 1) q).hom
+          ((homCochainComplex A₁).cyclesMk a₁ (p + 1 + 1) (by simp) ha₁ ⊗ₜ[ℤ]
+            (homCochainComplex B₃).cyclesMk b₃ (q + 1) (by simp) hb₃))
+      + (-1 : ℤ) ^ p.natAbs •
+          (eqToHom (congrArg (fun n => (homCochainComplex Cc).cycles n)
+              (show (p + (q + 1) : ℤ) = p + q + 1 by ring))).hom
+            ((cyclesCup D ψl p (q + 1)).hom
+              ((homCochainComplex A₃).cyclesMk a₃ (p + 1) (by simp) ha₃ ⊗ₜ[ℤ]
+                (homCochainComplex B₁).cyclesMk b₁ (q + 1 + 1) (by simp) hb₁))
+      = ((homCochainComplex Cc).toCycles (p + q) (p + q + 1)).hom
+          (cochainCup D ψ p q a₂ b₂) := by
+  apply (ModuleCat.mono_iff_injective ((homCochainComplex Cc).iCycles (p + q + 1))).mp
+    inferInstance
+  rw [map_add, map_zsmul,
+    iCycles_comp_eqToHom_apply' (show ((p + 1) + q : ℤ) = p + q + 1 by ring),
+    iCycles_comp_eqToHom_apply' (show (p + (q + 1) : ℤ) = p + q + 1 by ring),
+    iCycles_cyclesCup', iCycles_cyclesCup',
+    iCycles_cyclesMk', iCycles_cyclesMk', iCycles_cyclesMk', iCycles_cyclesMk',
+    homCochainComplex_X_eqToHom_apply' (show ((p + 1) + q : ℤ) = p + q + 1 by ring),
+    homCochainComplex_X_eqToHom_apply' (show (p + (q + 1) : ℤ) = p + q + 1 by ring),
+    ← ModuleCat.comp_apply, HomologicalComplex.toCycles_i, homCochainComplex_d_hom₂,
+    ← Int.coe_negOnePow ℤ p]
+  exact hchain
+
 /-! ### Combinatorial residue helpers for the `⊥`-layer negative cochain
 
 These are the pure-permutation-module value computations feeding
@@ -385,7 +446,7 @@ private lemma botRelabelNegCochain_dsx_inv_single (A : Rep ℤ H) (N : ℕ) [NeZ
   rw [hcoe, deflFiberSumFun_apply]
   -- The ⊥-transversal fibre above `tbar` is the singleton `{u}`.
   have hu : (fun i => QuotientGroup.mk' (⊥ : Subgroup H) (u i)) = tbar := by
-    funext i; rw [htbar]; rfl
+    funext i; rw [htbar, relabelPi_symm_apply]; rfl
   have hinj : Function.Injective (QuotientGroup.mk' (⊥ : Subgroup H)) :=
     (MonoidHom.ker_eq_bot_iff _).mp (QuotientGroup.ker_mk' (⊥ : Subgroup H))
   have : Subsingleton {τ : Fin (N + 1) → H //
@@ -689,6 +750,9 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a
     deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) (Int.negSucc N + 1) b_conn (by
       have h := deflLayer_b_conn_cocycle T hT W N b_lift b_conn hbf
       rwa [show (Int.negSucc N + 1 + 1 : ℤ) = Int.negSucc N + 2 by ring])
+  have hnb := deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+    (Int.negSucc N) (botRelabelNegCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y)
+    (botRelabelNegCochain_comp_d (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y hy)
   refine ⟨W, hWU, D, z'', hz'', a_lift, a_conn, a'', hga, hfa, y, hy,
     z, x, hcz, hcx, hlift, hx, hxv, b_lift, b_conn, hbg, hbf,
     hca, haa, hcb, hahat, hyclass, hLid, hCid, ?_⟩
@@ -708,9 +772,7 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a
               ((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).cyclesMk
                 (botRelabelNegCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y)
                 (Int.negSucc N + 1) (by simp)
-                (deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (Int.negSucc N)
-                  (botRelabelNegCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y)
-                  (botRelabelNegCochain_comp_d (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y hy)))) from by
+                hnb)) from by
       rw [homologyπ_cyclesMk_botRelabelNegCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y hy,
         ModuleCat.inv_hom_apply]]
   rw [tateCupOfDiagonal_bridgeInv_homologyπ_tmul, tateCupOfDiagonal_bridgeInv_homologyπ_tmul,
@@ -733,52 +795,12 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a
   -- the argument is the coboundary `∂ (cochainCup φ a_lift b_lift)`, killed by
   -- `homologyπ` (`toCycles_comp_homologyπ`); the boundary identity is exactly the
   -- stage-1 `hchainid` after reconciling the sign `(-1)^m.natAbs = m.negOnePow`.
-  have hbd :
-      (eqToHom (congrArg (fun n => (homCochainComplex (Rep.quotientToInvariants C (W : Subgroup G))).cycles n)
-            (show ((m + 1) + Int.negSucc N : ℤ) = m + Int.negSucc N + 1 by ring))).hom
-          ((cyclesCup D (fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G)) (m + 1)
-              (Int.negSucc N)).hom
-            ((homCochainComplex (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).cyclesMk a_conn (m + 1 + 1)
-                (by simp) hca ⊗ₜ[ℤ]
-              (homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).cyclesMk
-                (botRelabelNegCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y) (Int.negSucc N + 1)
-                (by simp)
-                (deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (Int.negSucc N)
-                  (botRelabelNegCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y)
-                  (botRelabelNegCochain_comp_d (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y hy))))
-        + (-1 : ℤ) ^ m.natAbs •
-            (eqToHom (congrArg (fun n => (homCochainComplex (Rep.quotientToInvariants C (W : Subgroup G))).cycles n)
-                (show (m + (Int.negSucc N + 1) : ℤ) = m + Int.negSucc N + 1 by ring))).hom
-              ((cyclesCup D (fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G)) m
-                  (Int.negSucc N + 1)).hom
-                ((homCochainComplex (Rep.quotientToInvariants S.X₃ (W : Subgroup G))).cyclesMk a'' (m + 1)
-                    (by simp) haa ⊗ₜ[ℤ]
-                  (homCochainComplex (Rep.quotientToInvariants T.X₁ (W : Subgroup G))).cyclesMk b_conn
-                    (Int.negSucc N + 1 + 1) (by simp) hcb))
-      = ((homCochainComplex (Rep.quotientToInvariants C (W : Subgroup G))).toCycles
-            (m + Int.negSucc N) (m + Int.negSucc N + 1)).hom
-          (cochainCup D (fixedTensorPairing S.X₂ T.X₂ C φ (W : Subgroup G)) m (Int.negSucc N)
-            a_lift b_lift) := by
-    apply (ModuleCat.mono_iff_injective
-      ((homCochainComplex (Rep.quotientToInvariants C (W : Subgroup G))).iCycles
-        (m + Int.negSucc N + 1))).mp inferInstance
-    rw [map_add, map_zsmul,
-      iCycles_comp_eqToHom_apply'
-        (show ((m + 1) + Int.negSucc N : ℤ) = m + Int.negSucc N + 1 by ring),
-      iCycles_comp_eqToHom_apply'
-        (show (m + (Int.negSucc N + 1) : ℤ) = m + Int.negSucc N + 1 by ring),
-      iCycles_cyclesCup', iCycles_cyclesCup',
-      iCycles_cyclesMk', iCycles_cyclesMk', iCycles_cyclesMk', iCycles_cyclesMk',
-      homCochainComplex_X_eqToHom_apply'
-        (show ((m + 1) + Int.negSucc N : ℤ) = m + Int.negSucc N + 1 by ring),
-      homCochainComplex_X_eqToHom_apply'
-        (show (m + (Int.negSucc N + 1) : ℤ) = m + Int.negSucc N + 1 by ring),
-      ← ModuleCat.comp_apply, HomologicalComplex.toCycles_i, homCochainComplex_d_hom₂]
-    rw [show ((-1 : ℤ) ^ m.natAbs) = (Int.negOnePow m : ℤ) from ?_]
-    · exact hchainid
-    · rcases Int.even_or_odd m with hp | hp
-      · rw [(Int.natAbs_even.mpr hp).neg_one_pow, Int.negOnePow_even m hp]; simp
-      · rw [(Int.natAbs_odd.mpr hp).neg_one_pow, Int.negOnePow_odd m hp]; simp
+  have hbd := cyclesCup_two_term_eq_toCycles D
+    (fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G))
+    (fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G))
+    (fixedTensorPairing S.X₂ T.X₂ C φ (W : Subgroup G)) m (Int.negSucc N)
+    a_conn (botRelabelNegCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y)
+    a'' b_conn a_lift b_lift hca hnb haa hcb hchainid
   rw [hbd, ← ModuleCat.comp_apply, HomologicalComplex.toCycles_comp_homologyπ]
   simp
 

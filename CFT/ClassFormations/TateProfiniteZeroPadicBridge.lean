@@ -1255,23 +1255,64 @@ theorem moduleFinite_invariants_toIntModule [Module.Finite ℤ A] :
       ((Rep.invariantsFunctor ℤ G).obj A).isModule (AddCommGroup.toIntModule _)
       (AddEquiv.refl ↥A.ρ.invariants))
 
--- Length (~55 lines, mostly explicit witness arguments): the duplicated finiteness preliminaries
--- were extracted (`moduleFinite_invariants_toIntModule`, `finite_invariants_quot_normFiltration`);
--- what is left is the `Module ℤ` instance set-up, the `_apply` rewrites expanding both equivs
--- (with the named directedness/cofinality witnesses), one `rw` through the three factor squares,
--- and the transport bridge `rTensor_congr_transfer` — each step an existing lemma. Not circular.
 set_option maxHeartbeats 400000 in
--- The factor-square `rw` (`kabstract` of the factor equivs inside the `A^G ⊗ ℤ_[p]` carriers,
--- across the `Module ℤ` invariants diamond) times out at the default budget, also after the
--- `unfold` was replaced by the `_apply` API lemmas (measured twice, port-classformations-l31-2).
+-- The factor-square `rw` (`kabstract` of `invLimPrimary_equiv_invLim_ker … (invLimPrimaryMap …)`
+-- and of the cofinality equiv over the `invLim`/`invLimPrimary` carriers) times out at the
+-- default budget (measured, port-classformations-l31-2: it did with the old `unfold` proof too).
+omit [TotallyDisconnectedSpace G] in
+/-- **Factor: base-change naturality of `normPadicCofinalEquiv` on the norm filtration.**
+`normPadicCofinalEquiv` (for `B_ = normFiltration`, over the `AddCommGroup.toIntModule`
+structure on `A^G`) intertwines `invLimPrimaryMap A B f p` with `φ ⊗ id_{ℤ_[p]}`. This is the
+chain of the three factor squares (`invLimPrimary_equiv_invLim_ker_naturality_apply`,
+`invLimEquivOfCofinal_naturality_apply`, `tensorPadic_equiv_invLim_padic'_symm_naturality_apply`)
+through `normPadicCofinalEquiv_apply`; the finiteness/cofinality hypotheses are free. -/
+theorem normPadicCofinalEquiv_normFiltration_naturality
+    [Module.Finite ℤ A] [Module.Finite ℤ B]
+    [∀ l, Finite (↥A.ρ.invariants ⧸ normFiltration A l)]
+    [∀ l, Finite (↥B.ρ.invariants ⧸ normFiltration B l)]
+    (hfinA hfinB hcofA hcofB) (g : ↥(invLimPrimary (normFiltration A) p)) :
+    haveI := moduleFinite_invariants_toIntModule A
+    haveI := moduleFinite_invariants_toIntModule B
+    -- the tensor `A^G ⊗ ℤ_[p]` of `normPadicCofinalEquiv` is over `AddCommGroup.toIntModule`
+    letI : Module ℤ ↑((Rep.invariantsFunctor ℤ G).obj A) := AddCommGroup.toIntModule _
+    letI : Module ℤ ↑((Rep.invariantsFunctor ℤ G).obj B) := AddCommGroup.toIntModule _
+    normPadicCofinalEquiv p (normFiltration B) hfinB (normFiltration_directed B) hcofB
+        (invLimPrimaryMap A B f p g)
+      = LinearMap.rTensor ℤ_[p]
+          ((Rep.invariantsFunctor ℤ G).map f).hom.toAddMonoidHom.toIntLinearMap
+          (normPadicCofinalEquiv p (normFiltration A) hfinA (normFiltration_directed A) hcofA
+            g) := by
+  -- `ℤ`-finiteness of the invariants `A^G`, `B^G` over the `AddCommGroup.toIntModule`
+  -- structure; consumed by the third factor square.
+  have hAfin := moduleFinite_invariants_toIntModule A
+  have hBfin := moduleFinite_invariants_toIntModule B
+  have hAGfinZ : @Module.Finite ℤ ↑((Rep.invariantsFunctor ℤ G).obj A) _ _
+      (AddCommGroup.toIntModule _) := hAfin
+  have hBGfinZ : @Module.Finite ℤ ↑((Rep.invariantsFunctor ℤ G).obj B) _ _
+      (AddCommGroup.toIntModule _) := hBfin
+  rw [normPadicCofinalEquiv_apply p _ hfinB _ hcofB (normFiltration_directed B)
+      (kerPrimary_directed _ p (normFiltration_directed B)) (smulRange_pow_directed p)
+      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofB),
+    normPadicCofinalEquiv_apply p _ hfinA _ hcofA (normFiltration_directed A)
+      (kerPrimary_directed _ p (normFiltration_directed A)) (smulRange_pow_directed p)
+      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofA),
+    invLimPrimary_equiv_invLim_ker_naturality_apply A B f p (normFiltration_directed A)
+      (normFiltration_directed B) g,
+    invLimEquivOfCofinal_naturality_apply A B f p
+      (kerPrimary_directed _ p (normFiltration_directed A)) (smulRange_pow_directed p)
+      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofA)
+      (kerPrimary_directed _ p (normFiltration_directed B)) (smulRange_pow_directed p)
+      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofB),
+    tensorPadic_equiv_invLim_padic'_symm_naturality_apply A B f p]
+
 /-- **Factor: base-change naturality of `tateProfiniteZero_padic_addEquiv`.**
 The canonical equiv `invLimPrimary (normFiltration A) p ≃+ A^G ⊗ ℤ_[p]` intertwines
 `invLimPrimaryMap A B f p` (on the `varprojlim` side) with the base change
 `φ ⊗ id_{ℤ_[p]}` (on the tensor side), for `φ = (invariantsFunctor ℤ G).map f`.
-This is the chain of the three factor squares
-(`invLimPrimary_equiv_invLim_ker_naturality`, `invLimEquivOfCofinal_naturality`,
-`tensorPadic_equiv_invLim_padic'_naturality`) plus the final module-transport
-bridge internal to `tateProfiniteZero_padic_addEquiv`. -/
+This is `normPadicCofinalEquiv_normFiltration_naturality` (the three factor squares)
+transported along the identity `Module ℤ` transport internal to
+`tateProfiniteZero_padic_addEquiv` (`tateProfiniteZero_padic_addEquiv_apply`,
+`rTensor_congr_transfer`). -/
 -- blueprint.tex profinite-cohom:topology (ii) (naturality of Ĥ⁰(G,A)(p) ≅ A^G ⊗ ℤ_p)
 theorem tateProfiniteZero_padic_addEquiv_naturality
     [Module.Finite ℤ A] [Module.Finite ℤ B] (hdA : IsDiscrete A) (hdB : IsDiscrete B)
@@ -1281,43 +1322,17 @@ theorem tateProfiniteZero_padic_addEquiv_naturality
     tateProfiniteZero_padic_addEquiv B hdB p hG (invLimPrimaryMap A B f p g)
       = LinearMap.rTensor ℤ_[p] ((Rep.invariantsFunctor ℤ G).map f).hom
           (tateProfiniteZero_padic_addEquiv A hdA p hG g) := by
-  let iAV : Module ℤ A.V := A.hV2
-  let iBV : Module ℤ B.V := B.hV2
-  -- `ℤ`-finiteness of the invariants `A^G`, `B^G` over the `AddCommGroup.toIntModule`
-  -- structure; consumed by the three factor-square rewrites.
   have hAfin := moduleFinite_invariants_toIntModule A
   have hBfin := moduleFinite_invariants_toIntModule B
-  have hAGfinZ : @Module.Finite ℤ ↑((Rep.invariantsFunctor ℤ G).obj A) _ _
-      (AddCommGroup.toIntModule _) := hAfin
-  have hBGfinZ : @Module.Finite ℤ ↑((Rep.invariantsFunctor ℤ G).obj B) _ _
-      (AddCommGroup.toIntModule _) := hBfin
-  -- finiteness of the norm-filtration layers `A^G / N_{G/V} A^V`
-  have hAfinq : ∀ l, Finite (↥A.ρ.invariants ⧸ normFiltration A l) :=
-    finite_invariants_quot_normFiltration A
-  have hBfinq : ∀ l, Finite (↥B.ρ.invariants ⧸ normFiltration B l) :=
-    finite_invariants_quot_normFiltration B
-  -- Expand both equivs into the composite of the three factors followed by the final
-  -- `TensorProduct.congr` module transport (API lemmas `tateProfiniteZero_padic_addEquiv_apply`,
-  -- `normPadicCofinalEquiv_apply`, with the named directedness/cofinality witnesses), then
-  -- rewrite each factor square.
+  have hAfinq := finite_invariants_quot_normFiltration A
+  have hBfinq := finite_invariants_quot_normFiltration B
   have hcofA := exists_normFiltration_le_smulRange A hdA p hG
   have hcofB := exists_normFiltration_le_smulRange B hdB p hG
+  -- Expand both equivs into `normPadicCofinalEquiv` followed by the identity `Module ℤ`
+  -- transport, then apply the `normPadicCofinalEquiv` square.
   rw [tateProfiniteZero_padic_addEquiv_apply B hdB p hG hBfinq (normFiltration_directed B) hcofB,
     tateProfiniteZero_padic_addEquiv_apply A hdA p hG hAfinq (normFiltration_directed A) hcofA,
-    normPadicCofinalEquiv_apply p _ hBfinq _ hcofB (normFiltration_directed B)
-      (kerPrimary_directed _ p (normFiltration_directed B)) (smulRange_pow_directed p)
-      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofB),
-    normPadicCofinalEquiv_apply p _ hAfinq _ hcofA (normFiltration_directed A)
-      (kerPrimary_directed _ p (normFiltration_directed A)) (smulRange_pow_directed p)
-      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofA)]
-  rw [invLimPrimary_equiv_invLim_ker_naturality_apply A B f p (normFiltration_directed A)
-      (normFiltration_directed B) g,
-    invLimEquivOfCofinal_naturality_apply A B f p
-      (kerPrimary_directed _ p (normFiltration_directed A)) (smulRange_pow_directed p)
-      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofA)
-      (kerPrimary_directed _ p (normFiltration_directed B)) (smulRange_pow_directed p)
-      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofB),
-    tensorPadic_equiv_invLim_padic'_symm_naturality_apply A B f p]
+    normPadicCofinalEquiv_normFiltration_naturality A B f p hAfinq hBfinq hcofA hcofB g]
   -- The remaining goal is exactly the generic module-transport bridge, with the two
   -- `TensorProduct.congr` transports being (element-wise) the identity `A^G ≃+ (…).obj A`.
   exact rTensor_congr_transfer p

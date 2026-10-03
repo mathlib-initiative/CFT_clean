@@ -3503,80 +3503,7 @@ theorem les_δ_zero_comp_augH1CokerIso :
     (groupCohomology.H0Iso S.X.X₃).inv ≫ groupCohomology.δ S.hX 0 1 rfl
         ≫ S.R₁.augH1CokerIso.hom
       = -S.inducedZeroMap := by
-  -- Length (rule 7): not intrinsic. About 50 of these lines rebuild the pullback zig-zag
-  -- locally (`ι₃`, `P`, `fst`, `snd`, `q`, `h`, `toSeam`),
-  -- duplicating the shared augZZ* data.
-  -- Extracted so far: the descent step (`*ToSeam_eq_of` + the `*Snd_comp_seamZigZag*` lemma).
-  -- Remaining extraction: state the zig-zag steps directly on that data; task
-  -- port-debt-foundations-acyclicresolution-1-1.
   let F := Rep.invariantsFunctor k G
-  -- termwise invariants short exact sequences at levels 0, 1, 2
-  have hT0 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 0) (S.R₁.acyclic 0 0)
-  have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
-  have hT2 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 2) (S.R₁.acyclic 2 0)
-  have := hT0.mono_f
-  have := hT1.mono_f
-  have : Epi (F.map (S.g.f 0)) := hT0.epi_g
-  have : Mono (F.map (S.f.f 0)) := hT0.mono_f
-  have : Mono (F.map (S.f.f 1)) := hT1.mono_f
-  have : Mono (F.map (S.f.f 2)) := hT2.mono_f
-  -- the pullback square (augmentation `ι₃ := F(aug₃)`)
-  set ι₃ : F.obj S.X.X₃ ⟶ F.obj (S.R₃.Y.X 0) := F.map S.R₃.aug with hι₃
-  set P := pullback (F.map (S.g.f 0)) ι₃ with hP
-  set fst : P ⟶ F.obj (S.R₂.Y.X 0) := pullback.fst (F.map (S.g.f 0)) ι₃ with hfst
-  set snd : P ⟶ F.obj S.X.X₃ := pullback.snd (F.map (S.g.f 0)) ι₃ with hsnd
-  have hpc : fst ≫ F.map (S.g.f 0) = snd ≫ ι₃ := pullback.condition
-  have : Epi snd := by rw [hsnd]; infer_instance
-  -- `q := fst ≫ F(d₂ 0 1)` lands in `ker(F(g.f 1))`
-  set q : P ⟶ F.obj (S.R₂.Y.X 1) := fst ≫ F.map (S.R₂.Y.d 0 1) with hq_def
-  have hq : q ≫ F.map (S.g.f 1) = 0 := by
-    have hcomm : S.R₂.Y.d 0 1 ≫ S.g.f 1 = S.g.f 0 ≫ S.R₃.Y.d 0 1 := (S.g.comm 0 1).symm
-    calc q ≫ F.map (S.g.f 1)
-        = fst ≫ (F.map (S.R₂.Y.d 0 1) ≫ F.map (S.g.f 1)) := by rw [hq_def, Category.assoc]
-      _ = fst ≫ F.map (S.R₂.Y.d 0 1 ≫ S.g.f 1) := by rw [← F.map_comp]
-      _ = fst ≫ F.map (S.g.f 0 ≫ S.R₃.Y.d 0 1) := by rw [hcomm]
-      _ = (fst ≫ F.map (S.g.f 0)) ≫ F.map (S.R₃.Y.d 0 1) := by
-            rw [F.map_comp, Category.assoc]
-      _ = (snd ≫ ι₃) ≫ F.map (S.R₃.Y.d 0 1) := by rw [hpc]
-      _ = snd ≫ (F.map S.R₃.aug ≫ F.map (S.R₃.Y.d 0 1)) := by rw [hι₃, Category.assoc]
-      _ = snd ≫ F.map (S.R₃.aug ≫ S.R₃.Y.d 0 1) := by rw [← F.map_comp]
-      _ = snd ≫ F.map (0 : S.X.X₃ ⟶ S.R₃.Y.X 1) := by rw [S.R₃.aug_comp]
-      _ = 0 := by rw [F.map_zero, comp_zero]
-  -- unique lift `h : P ⟶ F(Y₁¹)` with `h ≫ F(f.f 1) = q`
-  set h : P ⟶ F.obj (S.R₁.Y.X 1) := hT1.exact.lift q hq with hh_def
-  have hh : h ≫ F.map (S.f.f 1) = q := hT1.exact.lift_f q hq
-  -- `h` is a cocycle: `h ≫ F(d₁ 1 2) = 0`
-  have hcocyc : h ≫ F.map (S.R₁.Y.d 1 2) = 0 := by
-    apply (cancel_mono (F.map (S.f.f 2))).1
-    rw [zero_comp]
-    calc (h ≫ F.map (S.R₁.Y.d 1 2)) ≫ F.map (S.f.f 2)
-        = h ≫ F.map (S.R₁.Y.d 1 2 ≫ S.f.f 2) := by rw [Category.assoc, ← F.map_comp]
-      _ = h ≫ F.map (S.f.f 1 ≫ S.R₂.Y.d 1 2) := by rw [S.f.comm 1 2]
-      _ = (h ≫ F.map (S.f.f 1)) ≫ F.map (S.R₂.Y.d 1 2) := by rw [F.map_comp, Category.assoc]
-      _ = q ≫ F.map (S.R₂.Y.d 1 2) := by rw [hh]
-      _ = fst ≫ (F.map (S.R₂.Y.d 0 1) ≫ F.map (S.R₂.Y.d 1 2)) := by
-            rw [hq_def, Category.assoc]
-      _ = fst ≫ F.map (S.R₂.Y.d 0 1 ≫ S.R₂.Y.d 1 2) := by rw [← F.map_comp]
-      _ = fst ≫ F.map (0 : S.R₂.Y.X 0 ⟶ S.R₂.Y.X 2) := by rw [HomologicalComplex.d_comp_d]
-      _ = 0 := by rw [F.map_zero, comp_zero]
-  -- factor `h` through `F(seam₁ 0) = F(ker(d₁ 1 2))`
-  set hker : P ⟶ kernel (F.map (S.R₁.Y.d 1 2)) :=
-    kernel.lift (F.map (S.R₁.Y.d 1 2)) h hcocyc with hker_def
-  set toSeam : P ⟶ F.obj (S.R₁.seam 0) :=
-    hker ≫ (PreservesKernel.iso F (S.R₁.Y.d 1 2)).inv with htoSeam_def
-  have hinv : (PreservesKernel.iso F (S.R₁.Y.d 1 2)).inv
-        ≫ F.map (kernel.ι (S.R₁.Y.d 1 2)) = kernel.ι (F.map (S.R₁.Y.d 1 2)) := by
-    rw [← kernelComparison_comp_ι (S.R₁.Y.d 1 2) F, ← PreservesKernel.iso_hom,
-      Iso.inv_hom_id_assoc]
-  have htoSeam_ι : toSeam ≫ F.map (kernel.ι (S.R₁.Y.d 1 2)) = h := by
-    rw [htoSeam_def, Category.assoc, hinv, hker_def, kernel.lift_ι]
-  set φ : P ⟶ cokernel (F.map S.R₁.augCorestriction) :=
-    toSeam ≫ cokernel.π (F.map S.R₁.augCorestriction) with hφ_def
-  -- Defining descent of `inducedZeroMap = seamZigZagZero` through the epi `snd`.
-  have htoSeam_eq : toSeam = S.augZZToSeam := S.augZZToSeam_eq_of toSeam h htoSeam_ι hh
-  have hdesc : snd ≫ S.inducedZeroMap = φ := by
-    rw [inducedZeroMap, hφ_def, htoSeam_eq]
-    exact S.augZZSnd_comp_seamZigZagZero
   -- Target-side inverse-form identification of the `R₁` augmentation-seam SES:
   -- `cokernel.π (F augCorestriction₁) ≫ augH1CokerIso.inv` equals
   -- `H0Iso(seam₁ 0).inv ≫ groupCohomology.δ (augSeam R₁) 0 1`.
@@ -3590,25 +3517,14 @@ theorem les_δ_zero_comp_augH1CokerIso :
           ≫ groupCohomology.δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl) ≫
             S.R₁.augH1CokerIso.hom := by
     rw [← hpi, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  -- Irreducible residual δ-vs-δ core (deferred to its own proof task): the coefficient
-  -- connecting map `groupCohomology.δ S.hX 0 1` and the augmentation connecting map
-  -- `groupCohomology.δ (augSeam R₁) 0 1` agree on the shared pullback data `snd`/`toSeam`.
-  -- Honest signed residual δ-vs-δ core (`augZZ_les_δ_zero_residual_signed`): the two
-  -- connecting maps are anticommutative on the shared pullback data.  `augZZSnd`/
-  -- `augZZToSeam` are defeq to the inline `snd`/`toSeam`, so the committed signed lemma
-  -- is consumed directly.
-  have hres : (snd ≫ (groupCohomology.H0Iso S.X.X₃).inv) ≫ groupCohomology.δ S.hX 0 1 rfl
-      = -(toSeam ≫ (groupCohomology.H0Iso (S.R₁.seam 0)).inv
-          ≫ groupCohomology.δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl) := by
-    rw [htoSeam_eq]
-    exact S.augZZ_les_δ_zero_residual_signed
-  -- Assemble: precompose with the epi `snd`, discharge the descent (`hdesc`) and the
-  -- target transport (`hpi'`), then reduce to the SIGNED residual core `hres`.  The
-  -- leading `-` on `inducedZeroMap` absorbs the honest residual sign.
-  apply (cancel_epi snd).1
-  rw [Preadditive.comp_neg, hdesc, hφ_def, hpi']
+  -- Assemble: precompose with the epi `augZZSnd`, discharge the defining descent
+  -- (`augZZSnd_comp_seamZigZagZero`) and the target transport (`hpi'`), then reduce to the
+  -- SIGNED residual δ-vs-δ core `augZZ_les_δ_zero_residual_signed` on the shared pullback
+  -- data.  The leading `-` on `inducedZeroMap` absorbs the honest residual sign.
+  apply (cancel_epi S.augZZSnd).1
+  rw [Preadditive.comp_neg, inducedZeroMap, S.augZZSnd_comp_seamZigZagZero, hpi']
   simp only [Category.assoc]
-  rw [reassoc_of% hres]
+  rw [reassoc_of% S.augZZ_les_δ_zero_residual_signed]
   simp only [Preadditive.neg_comp, Category.assoc]
 
 /-- **Snake characterization of `seamZigZagZero`, degree `0 → 1`.** The concrete

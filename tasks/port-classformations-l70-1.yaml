@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l70-1
 title: "Port 1 ClassFormations module(s), import level 70, slab 19: Reciprocity"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l02-1, port-classformations-l02-2, port-classformations-l03-2, port-classformations-l04-1, port-classformations-l08-2, port-classformations-l34-1, port-classformations-l44-3, port-classformations-l45-3, port-classformations-l46-3, port-classformations-l47-4, port-classformations-l48-2, port-classformations-l50-2, port-classformations-l51-2, port-classformations-l54-1, port-classformations-l55-1, port-classformations-l67-1, port-classformations-l68-1, port-classformations-l69-1, port-finitereciprocity-l47-1, port-finitereciprocity-l49-1, port-profinitecohomology-l01-1, port-profinitecohomology-l01-3, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2, port-profinitecohomology-l09-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
 description: |

@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecup-l33-1
 title: "Port 3 ProfiniteCup module(s), import level 33, slab 14: CompatDeltaBothPosDiscStage2NegFactor, CompatDeltaBothPosDiscStage2PassNegOneBridge, CompatPosLayerModelBridgeLayerModel"
 status: open
-priority: default
+priority: high
 depends_on: [port-profinitecohomology-l03-2, port-profinitecohomology-l32-1, port-profinitecup-l28-1, port-profinitecup-l30-1, port-profinitecup-l32-1, port-ruling-contcohom-toprep]
 summary: "Port 3 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
 description: |

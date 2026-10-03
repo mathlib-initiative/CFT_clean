@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l37-1
 title: "Port 1 ClassFormations module(s), import level 37, slab 15: FlexibilityNormImage"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l06-1, port-classformations-l12-1, port-classformations-l21-1, port-classformations-l23-1, port-classformations-l24-1, port-classformations-l26-1, port-classformations-l29-1, port-classformations-l35-1, port-classformations-l36-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
 description: |

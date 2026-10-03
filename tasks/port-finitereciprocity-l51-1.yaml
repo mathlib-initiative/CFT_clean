@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-finitereciprocity-l51-1
 title: "Port 1 FiniteReciprocity module(s), import level 51, slab 18: InvTopGroupIso"
 status: open
-priority: default
+priority: high
 depends_on: [port-finitereciprocity-l46-1, port-tatenakayama-l50-1]
 summary: "Port 1 module(s) of CFT.FiniteReciprocity from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
 description: |

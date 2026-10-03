@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l60-1
 title: "Port 4 ClassFormations module(s), import level 60, slab 19: CofinalLayerF2Collapse, DeflationCupProjectionGenuineDecoupledBase, NakayamaTateNonposResidualCollapse, ResidualResClassInputs"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l23-1, port-classformations-l44-3, port-classformations-l51-2, port-classformations-l56-1, port-classformations-l59-1]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
 description: |

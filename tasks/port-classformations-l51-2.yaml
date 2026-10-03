@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l51-2
 title: "Port 6 ClassFormations module(s), import level 51, slab 18: DeflationCupProjectionNegOne, DeflationCupProjectionNegSucc, DeflationSurjNegCochain, GenuineCoeffDescent, ReciprocityDomainBridge, ReciprocityInflGamma"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l01-1, port-classformations-l01-2, port-classformations-l09-1, port-classformations-l45-3, port-classformations-l47-3, port-classformations-l50-2, port-finitereciprocity-l49-1, port-profinitecup-l23-1, port-profinitecup-l24-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
 description: |

@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecohomology-l35-1
 title: "Port 4 ProfiniteCohomology module(s), import level 35, slab 14: ContinuousInfResRecSESGeneric, ContinuousInfResShiftLayerLeft, ContinuousInfResUSideConjDelta, SeamPSylowForward"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l33-2, port-profinitecohomology-l01-4, port-profinitecohomology-l07-1, port-profinitecohomology-l31-1, port-profinitecohomology-l32-1, port-profinitecohomology-l34-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
 description: |

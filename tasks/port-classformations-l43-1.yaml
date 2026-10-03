@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l43-1
 title: "Port 2 ClassFormations module(s), import level 43, slab 16: TateLESBoundaryNegContinuity, TateLESBoundaryPeel"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l08-1, port-classformations-l11-1, port-classformations-l12-4, port-classformations-l16-2, port-classformations-l19-2, port-classformations-l29-2, port-classformations-l32-1, port-classformations-l32-2, port-classformations-l35-1, port-classformations-l35-3, port-classformations-l36-1, port-classformations-l38-2, port-classformations-l40-1, port-classformations-l41-1, port-classformations-l42-1, port-classformations-l42-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
 description: |

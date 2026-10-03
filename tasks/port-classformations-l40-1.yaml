@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l40-1
 title: "Port 1 ClassFormations module(s), import level 40, slab 15: FlexibilityProjectionNaturality"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l08-1, port-classformations-l09-1, port-classformations-l10-1, port-classformations-l30-1, port-classformations-l32-1, port-classformations-l34-1, port-classformations-l35-1, port-classformations-l35-2, port-classformations-l35-3, port-classformations-l36-1, port-classformations-l37-1, port-classformations-l39-1, port-classformations-l39-2, port-profinitecohomology-l06-2]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
 description: |

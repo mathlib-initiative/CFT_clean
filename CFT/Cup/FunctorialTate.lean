@@ -433,6 +433,78 @@ private lemma shiftUpSC_ladder_right_g (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
   simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
     MonoidalCategory.id_tensorHom] using (shiftUp_ladder_right_g A B C φ).symm
 
+/-! ### Restricted second-slot ladder squares
+
+The `resFunctor`-images of the second-slot ladder squares, stated in the
+`(shiftDownShortComplex ·).map (Rep.resFunctor H.subtype)` spelling that `IsTateCup.delta_right`
+over `↥H` consumes, and proved elementwise. Passing `congrArg (Rep.resFunctor H.subtype).map` of
+the whole-group square instead makes the kernel re-derive the functoriality defeq at the call
+site, which unfolds `shiftDownPairingRight` (seamcheck, task port-cup-l28-1-1). -/
+
+private lemma shiftDownSC_res_ladder_right_f (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (H : Subgroup G) :
+    MonoidalCategory.tensorHom (𝟙 (Rep.res H.subtype A))
+        ((Foundations.shiftDownShortComplex B).map (Rep.resFunctor H.subtype)).f
+      ≫ (Rep.resFunctor H.subtype).map (indPairingRight A B C φ)
+    = (Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ)
+      ≫ ((Foundations.shiftDownShortComplex C).map (Rep.resFunctor H.subtype)).f := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  apply TensorProduct.ext'
+  intro a b
+  have key := congr(($((shiftDown_ladder_right_f A B C φ).symm)).hom.toLinearMap (a ⊗ₜ[k] b))
+  simp only [ShortComplex.map_f, Foundations.shiftDownShortComplex, Rep.hom_comp_toLinearMap,
+    LinearMap.comp_apply, Rep.hom_whiskerLeft, MonoidalCategory.id_tensorHom] at key ⊢
+  exact key
+
+private lemma shiftDownSC_res_ladder_right_g (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (H : Subgroup G) :
+    (Rep.resFunctor H.subtype).map (indPairingRight A B C φ)
+      ≫ ((Foundations.shiftDownShortComplex C).map (Rep.resFunctor H.subtype)).g
+    = MonoidalCategory.tensorHom (𝟙 (Rep.res H.subtype A))
+        ((Foundations.shiftDownShortComplex B).map (Rep.resFunctor H.subtype)).g
+      ≫ (Rep.resFunctor H.subtype).map φ := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  apply TensorProduct.ext'
+  intro a b
+  have key := congr(($(shiftDown_ladder_right_g A B C φ)).hom.toLinearMap (a ⊗ₜ[k] b))
+  simp only [ShortComplex.map_g, Foundations.shiftDownShortComplex, Rep.hom_comp_toLinearMap,
+    LinearMap.comp_apply, Rep.hom_whiskerLeft, MonoidalCategory.id_tensorHom] at key ⊢
+  exact key
+
+private lemma shiftUpSC_res_ladder_right_f (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (H : Subgroup G) :
+    MonoidalCategory.tensorHom (𝟙 (Rep.res H.subtype A))
+        ((Foundations.shiftUpShortComplex B).map (Rep.resFunctor H.subtype)).f
+      ≫ (Rep.resFunctor H.subtype).map (indPairingRight A B C φ)
+    = (Rep.resFunctor H.subtype).map φ
+      ≫ ((Foundations.shiftUpShortComplex C).map (Rep.resFunctor H.subtype)).f := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  apply TensorProduct.ext'
+  intro a b
+  have key := congr(($(shiftUp_ladder_right_f A B C φ)).hom.toLinearMap (a ⊗ₜ[k] b))
+  simp only [ShortComplex.map_f, Foundations.shiftUpShortComplex, Rep.hom_comp_toLinearMap,
+    LinearMap.comp_apply, Rep.hom_whiskerLeft, MonoidalCategory.id_tensorHom] at key ⊢
+  exact key
+
+private lemma shiftUpSC_res_ladder_right_g (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (H : Subgroup G) :
+    (Rep.resFunctor H.subtype).map (indPairingRight A B C φ)
+      ≫ ((Foundations.shiftUpShortComplex C).map (Rep.resFunctor H.subtype)).g
+    = MonoidalCategory.tensorHom (𝟙 (Rep.res H.subtype A))
+        ((Foundations.shiftUpShortComplex B).map (Rep.resFunctor H.subtype)).g
+      ≫ (Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ) := by
+  apply Rep.hom_ext
+  apply Representation.IntertwiningMap.toLinearMap_injective
+  apply TensorProduct.ext'
+  intro a b
+  have key := congr(($((shiftUp_ladder_right_g A B C φ).symm)).hom.toLinearMap (a ⊗ₜ[k] b))
+  simp only [ShortComplex.map_g, Foundations.shiftUpShortComplex, Rep.hom_comp_toLinearMap,
+    LinearMap.comp_apply, Rep.hom_whiskerLeft, MonoidalCategory.id_tensorHom] at key ⊢
+  exact key
+
 /-! ### Abstract `IsTateCup` transport
 
 The three double dimension-shift inductions of this file (`TateCorProjAt`, `AgreeRes`,
@@ -836,8 +908,8 @@ private lemma tateCup_cor_proj_step_right_mp (p q : ℤ)
     (Rep.res H.subtype A) hSBH hSCH
     ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
     ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ))
-    ((Rep.resFunctor H.subtype).map φ) (congrArg (Rep.resFunctor H.subtype).map hf)
-    (congrArg (Rep.resFunctor H.subtype).map hg) p q
+    ((Rep.resFunctor H.subtype).map φ) (shiftDownSC_res_ladder_right_f A B C φ H)
+    (shiftDownSC_res_ladder_right_g A B C φ H) p q
   -- `tT = δ_G ≫ cast` is mono: the middle `Ind_G C` is Tate-acyclic.
   have : IsIso (TateCohomology.δ hSC (p + q)) :=
     isIso_tateδ_of_acyclic_middle hSC
@@ -896,8 +968,8 @@ theorem tateCup_cor_proj_step_right (p q : ℤ) :
     ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
     ((Rep.resFunctor H.subtype).map φ)
     ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ))
-    (congrArg (Rep.resFunctor H.subtype).map hf)
-    (congrArg (Rep.resFunctor H.subtype).map hg) p q
+    (shiftUpSC_res_ladder_right_f A B C φ H)
+    (shiftUpSC_res_ladder_right_g A B C φ H) p q
   -- `tD = 𝟙 ⊗ δ_G` is epi: the middle `Ind_G B` is Tate-acyclic.
   have : IsIso (TateCohomology.δ hSB q) :=
     isIso_tateδ_of_acyclic_middle hSB
@@ -1476,8 +1548,8 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
     have hHd := (tateCup_isTateCup (k := k) (G := ↥H)).delta_right (Rep.res H.subtype A)
       hSBH hSCH ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ))
-      ((Rep.resFunctor H.subtype).map φ) (congrArg (Rep.resFunctor H.subtype).map hf)
-      (congrArg (Rep.resFunctor H.subtype).map hg) p q
+      ((Rep.resFunctor H.subtype).map φ) (shiftDownSC_res_ladder_right_f A B C φ H)
+      (shiftDownSC_res_ladder_right_g A B C φ H) p q
     have : IsIso (TateCohomology.δ hSCH (p + q)) :=
       isIso_tateδ_of_acyclic_middle hSCH
         (fun n => CFT.Foundations.isZero_tateCohomology_ind C H n) (p + q)
@@ -1514,8 +1586,8 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
       hSBH hSCH ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map φ)
       ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ))
-      (congrArg (Rep.resFunctor H.subtype).map hf)
-      (congrArg (Rep.resFunctor H.subtype).map hg) p q
+      (shiftUpSC_res_ladder_right_f A B C φ H)
+      (shiftUpSC_res_ladder_right_g A B C φ H) p q
     -- The whole-group middle term `Ind_G(B)` is Tate-acyclic: `𝟙 ⊗ δ_G` is an isomorphism.
     have : IsIso (TateCohomology.δ hSB q) :=
       isIso_tateδ_of_acyclic_middle hSB
@@ -2567,8 +2639,8 @@ theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : 
       ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map φ)
-      (congrArg (Rep.resFunctor H.subtype).map (shiftDownSC_ladder_right_f A B C φ))
-      (congrArg (Rep.resFunctor H.subtype).map (shiftDownSC_ladder_right_g A B C φ)) p q
+      (shiftDownSC_res_ladder_right_f A B C φ H)
+      (shiftDownSC_res_ladder_right_g A B C φ H) p q
     have : IsIso (TateCohomology.δ hSC (p + q)) :=
       isIso_tateδ_of_acyclic_middle hSC (fun n => isZero_tateCohomology_ind C H n) (p + q)
     have hdeg : tateCohomology (Rep.res H.subtype (Foundations.shiftDown C)) ((p + q) + 1)
@@ -2605,8 +2677,8 @@ theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : 
       ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map φ)
       ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ))
-      (congrArg (Rep.resFunctor H.subtype).map (shiftUpSC_ladder_right_f A B C φ))
-      (congrArg (Rep.resFunctor H.subtype).map (shiftUpSC_ladder_right_g A B C φ)) p q
+      (shiftUpSC_res_ladder_right_f A B C φ H)
+      (shiftUpSC_res_ladder_right_g A B C φ H) p q
     have hisoB : IsIso (TateCohomology.δ hSB q) :=
       isIso_tateδ_of_acyclic_middle hSB (fun n => isZero_tateCohomology_ind B H n) q
     have hcs := h A (Foundations.shiftUp B) (Foundations.shiftUp C)

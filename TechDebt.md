@@ -2798,6 +2798,10 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     second run clobbers the first; give the second copy a suffix (`probe7d_b.py`) (`port-slab-11-finalize`).
     Run `seam_blockours_probe.py` at 1M units, one process per row in parallel (6–105 s per row); one sequential run
     at 4M sat > 15 min on a single row without deciding (`port-slab-12-finalize`).
+    Until 2026-10-03 the script's `PROBE_TAG` never reached its file names (`Path.with_suffix` cut
+    `blockours-CFT.Cup.FunctorialTate-<tag>` to `blockours-CFT.Cup.lean`), so parallel runs on one module clobbered each
+    other and a log could report another run's row; fixed, but check that the row name a probe prints is the one you
+    asked for (PR #32 check).
     Next time a strict check hits `HB-TIMEOUT` at 400k, re-check it at 2M–40M before probing anything else: the
     400k timeout is a search artefact, not a slow proof — slab 11's `tateLayerCor_naturality_atoms_zero` took 18 s to
     time out at 400k and FAILED with a real `ARG Eq.refl …` in 24 s at 2M (`port-slab-11-finalize-1`).

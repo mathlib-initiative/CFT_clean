@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-debt-foundations-acyclicresolution-1-1
 title: 'Debt reduction: CFT.Foundations.AcyclicResolution — collapse the seven local pullback zig-zag rebuilds onto the shared seamZZ*/augZZ* data'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Seven proofs in CFT/Foundations/AcyclicResolution.lean (pOne_seamZigZagOne, augCorestriction_comp_seamZigZagOne,
@@ -33,3 +33,39 @@ description: |
   (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/AcyclicResolution.lean`).
 notes: |
   Filed 2026-10-03 by port-debt-foundations-acyclicresolution-1.
+  Session 1 (2026-10-03): done. All seven proofs now run on the shared data; no local
+  `set ι₃ … set P … set toSeam` block remains, no flag/`change`/hidden `ours` row was added.
+  Line counts (statement + proof, incl. rule-7 comments) before → after: pOne_seamZigZagOne
+  114 → 58, augCorestriction_comp_seamZigZagOne 103 → 36,
+  seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne 136 → 27, les_δ_zero_comp_augH1CokerIso
+  111 → 27, pZero_seamZigZagZero 121 → 52, π_seamCorestriction_comp_δ_coker 168 → 91,
+  interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag 148 → 28 (file 6041 → 5520 lines).
+  Gate: GATE PASS (149 theorems, hidden ours 0, declared ours 2).
+  - Extracted `seamZZ_δ_residual_signed (n)` (after `residualLifts`): the element-level δ-vs-δ
+    core both seam-degree crux lemmas inlined (n = 0 and n = m + 1); twin of the existing
+    `augZZ_les_δ_zero_residual_signed`. `residualLifts`/`residualLiftsAt` are port-source
+    declarations and stay, now unused.
+  - `π_seamCorestriction_comp_δ_coker`: its `hconj` (a hand-built morphism of snake inputs) is
+    now read off `δ_naturality_succ_succ_fixedPointsCoker`, which was moved up (unchanged) to sit
+    before it. That removed the reason for the flag: `set_option
+    backward.isDefEq.respectTransparency false in` dropped from π_seamCorestriction_comp_δ_coker
+    and its `upstream` annotation deleted; seamcheck row is now hidden upstream-only
+    (`ComplexShape.up` Rel `rfl` in the statement — convention).
+  - The degree-1/degree-0/interior target read-offs use `*ToSeam_eq_of` on
+    `liftCycles h ≫ (kernel.lift … ≫ iso.inv)` (resp. `≫ pOne`, via `pOne_comp`) instead of
+    `congr 2` + `cancel_mono` on a local `kernel.lift`.
+  Lessons:
+  - Next time, iterate on a large module with `lake env lean <file>` (elaborates, writes no
+    .olean): it is safe while a background seamcheck reads the built .olean, which `lake build`
+    is not. It does not run the style linters (longLine), so finish with `lake build`.
+  - Next time a proof restates a `*_comp_*_hom` lemma stated at `n + 2`, keep a typed `have`
+    at the concrete indices (`hcoker`) rather than rewriting with the lemma directly: the
+    `0 + 2` spelling it leaves blocks the closing `simp only [Category.assoc]`.
+  - Watch for `let F := Rep.invariantsFunctor k G` vs the explicit functor in the shared
+    lemmas: `simp only` does not zeta-delta `F`, so a goal `… ≫ cokernel.π (F.map _)` vs
+    `… ≫ cokernel.π ((Rep.invariantsFunctor k G).map _)` stays open; spell the cokernel side
+    explicitly in the restated `have`.
+  - Before writing a local conjugation/naturality square, grep the module for the same square
+    stated later (`δ_naturality_succ_succ_fixedPointsCoker` was hconj in inverse form); moving
+    it up removed a flag.
+

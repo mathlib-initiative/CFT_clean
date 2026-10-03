@@ -1806,6 +1806,7 @@ lemma cochainsShortComplex_shortExact :
 fixed-point short exact sequence, i.e. `ShortComplex.ShortExact.δ` applied to
 `fixedPointsShortComplex_shortExact`. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-naturality: fixed-point δ)
+@[implicit_reducible]
 noncomputable def δ_fp (n j : ℕ) (hnj : (ComplexShape.up ℕ).Rel n j) :
     S.R₃.fixedPoints.homology n ⟶ S.R₁.fixedPoints.homology j :=
   S.fixedPointsShortComplex_shortExact.δ n j hnj
@@ -2849,58 +2850,6 @@ lemma augZZToSeam_ι :
   unfold augZZToSeam
   rw [Category.assoc, hinv, kernel.lift_ι]
 
-/-- **Uniqueness of the lifted cocycle `augZZToSeam`** (degree-0 twin of
-`seamZZToSeam_eq_of`): any `t : P ⟶ F(seam₁ 0)` whose image `t ≫ F(kernel.ι d₁)` lifts
-`fst ≫ F(d₂ 0 1)` along the mono `F(f.f 1)` is `augZZToSeam`. -/
--- blueprint.tex foundations:acyclic-resolution (δ-square degree 0: toSeam uniqueness)
-lemma augZZToSeam_eq_of
-    (t : S.augZZPullback ⟶ (Rep.invariantsFunctor k G).obj (S.R₁.seam 0))
-    (h : S.augZZPullback ⟶ (Rep.invariantsFunctor k G).obj (S.R₁.Y.X 1))
-    (ht : t ≫ (Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d 1 2)) = h)
-    (hh : h ≫ (Rep.invariantsFunctor k G).map (S.f.f 1)
-      = S.augZZFst ≫ (Rep.invariantsFunctor k G).map (S.R₂.Y.d 0 1)) :
-    t = S.augZZToSeam := by
-  have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
-  have : Mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d 1 2))) :=
-    (Rep.invariantsFunctor k G).map_mono _
-  have : Mono ((Rep.invariantsFunctor k G).map (S.f.f 1)) := hT1.mono_f
-  apply (cancel_mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d 1 2)))).1
-  rw [ht, S.augZZToSeam_ι]
-  apply (cancel_mono ((Rep.invariantsFunctor k G).map (S.f.f 1))).1
-  rw [hh, S.augZZH_f]
-
-/-- **The augmentation zig-zag kills `ker(augZZSnd)`.** On the kernel of the epi
-second projection, the lifted cocycle `augZZToSeam` is the coboundary
-`F(augCorestriction₁) ∘ w` (`w` the lift along `F(f.f 0)` given by the level-0
-invariants SES), hence vanishes in `coker(F augCorestriction₁)`. This is the
-descent condition of `seamZigZagZero`. -/
--- blueprint.tex foundations:acyclic-resolution (δ-square degree 0: hkill)
-lemma augZZ_kill :
-    kernel.ι S.augZZSnd ≫ S.augZZToSeam
-      ≫ cokernel.π ((Rep.invariantsFunctor k G).map S.R₁.augCorestriction) = 0 := by
-  have hT0 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 0) (S.R₁.acyclic 0 0)
-  have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
-  have := hT0.mono_f
-  have : Mono ((Rep.invariantsFunctor k G).map (S.f.f 1)) := hT1.mono_f
-  have : Mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d 1 2))) :=
-    (Rep.invariantsFunctor k G).map_mono _
-  have hwcond : (kernel.ι S.augZZSnd ≫ S.augZZFst)
-      ≫ (Rep.invariantsFunctor k G).map (S.g.f 0) = 0 := by
-    rw [Category.assoc, S.augZZ_condition, ← Category.assoc, kernel.condition, zero_comp]
-  have hw : hT0.exact.lift _ hwcond ≫ (Rep.invariantsFunctor k G).map (S.f.f 0)
-      = kernel.ι S.augZZSnd ≫ S.augZZFst := hT0.exact.lift_f _ hwcond
-  have hkey : kernel.ι S.augZZSnd ≫ S.augZZToSeam
-      = hT0.exact.lift _ hwcond ≫ (Rep.invariantsFunctor k G).map S.R₁.augCorestriction := by
-    apply (cancel_mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d 1 2)))).1
-    rw [Category.assoc, S.augZZToSeam_ι, Category.assoc, ← Functor.map_comp,
-      show S.R₁.augCorestriction ≫ kernel.ι (S.R₁.Y.d 1 2) = S.R₁.Y.d 0 1 from
-        kernel.lift_ι _ _ _]
-    apply (cancel_mono ((Rep.invariantsFunctor k G).map (S.f.f 1))).1
-    rw [Category.assoc, S.augZZH_f, Category.assoc, ← Functor.map_comp, ← S.f.comm 0 1,
-      Functor.map_comp, ← Category.assoc _ _ ((Rep.invariantsFunctor k G).map (S.R₂.Y.d 0 1)),
-      ← Category.assoc, hw]
-  rw [← Category.assoc, hkey, Category.assoc, cokernel.condition, comp_zero]
-
 /-- Left underlying 0-cochain lift (degree 0): an underlying (generally
 NON-invariant) preimage of the invariant class `(augZZSnd p).1 : X₃` under the epi
 `S.X.g` (`S.hX.epi_g`, via `surjInv`).  LEFT SES is the coefficient SES `S.hX`. -/
@@ -3478,6 +3427,58 @@ noncomputable def inducedCokerMapOne :
   cokernel.desc ((Rep.invariantsFunctor k G).map S.R₃.augCorestriction) S.seamZigZagOne
     S.augCorestriction_comp_seamZigZagOne
 
+/-- **Uniqueness of the lifted cocycle `augZZToSeam`** (degree-0 twin of
+`seamZZToSeam_eq_of`): any `t : P ⟶ F(seam₁ 0)` whose image `t ≫ F(kernel.ι d₁)` lifts
+`fst ≫ F(d₂ 0 1)` along the mono `F(f.f 1)` is `augZZToSeam`. -/
+-- blueprint.tex foundations:acyclic-resolution (δ-square degree 0: toSeam uniqueness)
+lemma augZZToSeam_eq_of
+    (t : S.augZZPullback ⟶ (Rep.invariantsFunctor k G).obj (S.R₁.seam 0))
+    (h : S.augZZPullback ⟶ (Rep.invariantsFunctor k G).obj (S.R₁.Y.X 1))
+    (ht : t ≫ (Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d 1 2)) = h)
+    (hh : h ≫ (Rep.invariantsFunctor k G).map (S.f.f 1)
+      = S.augZZFst ≫ (Rep.invariantsFunctor k G).map (S.R₂.Y.d 0 1)) :
+    t = S.augZZToSeam := by
+  have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
+  have : Mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d 1 2))) :=
+    (Rep.invariantsFunctor k G).map_mono _
+  have : Mono ((Rep.invariantsFunctor k G).map (S.f.f 1)) := hT1.mono_f
+  apply (cancel_mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d 1 2)))).1
+  rw [ht, S.augZZToSeam_ι]
+  apply (cancel_mono ((Rep.invariantsFunctor k G).map (S.f.f 1))).1
+  rw [hh, S.augZZH_f]
+
+/-- **The augmentation zig-zag kills `ker(augZZSnd)`.** On the kernel of the epi
+second projection, the lifted cocycle `augZZToSeam` is the coboundary
+`F(augCorestriction₁) ∘ w` (`w` the lift along `F(f.f 0)` given by the level-0
+invariants SES), hence vanishes in `coker(F augCorestriction₁)`. This is the
+descent condition of `seamZigZagZero`. -/
+-- blueprint.tex foundations:acyclic-resolution (δ-square degree 0: hkill)
+lemma augZZ_kill :
+    kernel.ι S.augZZSnd ≫ S.augZZToSeam
+      ≫ cokernel.π ((Rep.invariantsFunctor k G).map S.R₁.augCorestriction) = 0 := by
+  have hT0 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 0) (S.R₁.acyclic 0 0)
+  have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
+  have := hT0.mono_f
+  have : Mono ((Rep.invariantsFunctor k G).map (S.f.f 1)) := hT1.mono_f
+  have : Mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d 1 2))) :=
+    (Rep.invariantsFunctor k G).map_mono _
+  have hwcond : (kernel.ι S.augZZSnd ≫ S.augZZFst)
+      ≫ (Rep.invariantsFunctor k G).map (S.g.f 0) = 0 := by
+    rw [Category.assoc, S.augZZ_condition, ← Category.assoc, kernel.condition, zero_comp]
+  have hw : hT0.exact.lift _ hwcond ≫ (Rep.invariantsFunctor k G).map (S.f.f 0)
+      = kernel.ι S.augZZSnd ≫ S.augZZFst := hT0.exact.lift_f _ hwcond
+  have hkey : kernel.ι S.augZZSnd ≫ S.augZZToSeam
+      = hT0.exact.lift _ hwcond ≫ (Rep.invariantsFunctor k G).map S.R₁.augCorestriction := by
+    apply (cancel_mono ((Rep.invariantsFunctor k G).map (kernel.ι (S.R₁.Y.d 1 2)))).1
+    rw [Category.assoc, S.augZZToSeam_ι, Category.assoc, ← Functor.map_comp,
+      show S.R₁.augCorestriction ≫ kernel.ι (S.R₁.Y.d 1 2) = S.R₁.Y.d 0 1 from
+        kernel.lift_ι _ _ _]
+    apply (cancel_mono ((Rep.invariantsFunctor k G).map (S.f.f 1))).1
+    rw [Category.assoc, S.augZZH_f, Category.assoc, ← Functor.map_comp, ← S.f.comm 0 1,
+      Functor.map_comp, ← Category.assoc _ _ ((Rep.invariantsFunctor k G).map (S.R₂.Y.d 0 1)),
+      ← Category.assoc, hw]
+  rw [← Category.assoc, hkey, Category.assoc, cokernel.condition, comp_zero]
+
 /-- **Concrete section-free snake zig-zag, degree `0 → 1`.** The morphism
 `(X₃)ᴳ ⟶ coker(F augCorestriction₁) ≅ H¹((Y•₁)ᴳ)` (with
 `F := Rep.invariantsFunctor k G`) reconstructing the degree `0 → 1` snake
@@ -3679,8 +3680,9 @@ theorem les_δ_zero_comp_augH1CokerIso :
   set φ : P ⟶ cokernel (F.map S.R₁.augCorestriction) :=
     toSeam ≫ cokernel.π (F.map S.R₁.augCorestriction) with hφ_def
   -- Defining descent of `inducedZeroMap = seamZigZagZero` through the epi `snd`.
+  have htoSeam_eq : toSeam = S.augZZToSeam := S.augZZToSeam_eq_of toSeam h htoSeam_ι hh
   have hdesc : snd ≫ S.inducedZeroMap = φ := by
-    rw [inducedZeroMap, hφ_def, S.augZZToSeam_eq_of toSeam h htoSeam_ι hh]
+    rw [inducedZeroMap, hφ_def, htoSeam_eq]
     exact S.augZZSnd_comp_seamZigZagZero
   -- Target-side inverse-form identification of the `R₁` augmentation-seam SES:
   -- `cokernel.π (F augCorestriction₁) ≫ augH1CokerIso.inv` equals
@@ -3704,8 +3706,9 @@ theorem les_δ_zero_comp_augH1CokerIso :
   -- is consumed directly.
   have hres : (snd ≫ (groupCohomology.H0Iso S.X.X₃).inv) ≫ groupCohomology.δ S.hX 0 1 rfl
       = -(toSeam ≫ (groupCohomology.H0Iso (S.R₁.seam 0)).inv
-          ≫ groupCohomology.δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl) :=
-    S.augZZ_les_δ_zero_residual_signed
+          ≫ groupCohomology.δ S.R₁.augSeamShortComplex_shortExact 0 1 rfl) := by
+    rw [htoSeam_eq]
+    exact S.augZZ_les_δ_zero_residual_signed
   -- Assemble: precompose with the epi `snd`, discharge the descent (`hdesc`) and the
   -- target transport (`hpi'`), then reduce to the SIGNED residual core `hres`.  The
   -- leading `-` on `inducedZeroMap` absorbs the honest residual sign.
@@ -4042,8 +4045,9 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
   set φ : P ⟶ cokernel (F.map (S.R₁.seamCorestriction 0)) :=
     toSeam ≫ cokernel.π (F.map (S.R₁.seamCorestriction 0)) with hφ_def
   -- the defining descent of `seamZigZagOne`
+  have htoSeam_eq : toSeam = S.seamZZToSeam 0 := S.seamZZToSeam_eq_of 0 toSeam h htoSeam_ι hh
   have hdesc : snd ≫ S.seamZigZagOne = φ := by
-    rw [hφ_def, S.seamZZToSeam_eq_of 0 toSeam h htoSeam_ι hh]
+    rw [hφ_def, htoSeam_eq]
     exact S.seamZZSnd_comp_seamZigZagOne
   -- Target-side rewrite: the interior cokernel projection through `interiorH1CokerIso.inv`
   -- is `H0Iso(seam₁ 1).inv ≫ δ_interior` (landed helper).
@@ -4061,11 +4065,12 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
     -- Element-level glue: evaluate both connecting maps on `p : P` via `δ₀_apply`,
     -- then compare the two resulting `H¹`-classes with `H1π_eq_iff`, whose
     -- coboundary obligation `x_L + x_R ∈ B¹` is exactly the `residualLifts` output.
+    rw [htoSeam_eq]
     refine ModuleCat.hom_ext (LinearMap.ext fun p => ?_)
     change groupCohomology.δ (S.seamShortComplex_shortExact 0) 0 1 rfl
           ((groupCohomology.H0Iso (S.R₃.seam 0)).inv (snd p))
         = -(groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl
-            ((groupCohomology.H0Iso (S.R₁.seam 1)).inv (toSeam p)))
+            ((groupCohomology.H0Iso (S.R₁.seam 1)).inv (S.seamZZToSeam 0 p)))
     obtain ⟨hgL, hcorR, hfL, hfR, hcob⟩ := S.residualLifts p
     -- The two 1-cocycles produced by the lifts.
     set cL : groupCohomology.cocycles₁ (S.R₁.seam 0) :=
@@ -4082,9 +4087,9 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
         (S.x_L 0 p) hfL
     -- RHS connecting map via `δ₀_apply` on the interior seam SES (`groupCohomology.δ = δ`).
     have eR : groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl
-          ((groupCohomology.H0Iso (S.R₁.seam 1)).inv (toSeam p))
+          ((groupCohomology.H0Iso (S.R₁.seam 1)).inv (S.seamZZToSeam 0 p))
         = groupCohomology.H1π (S.R₁.seam 0) cR :=
-      groupCohomology.δ₀_apply (S.R₁.interiorSeamShortComplex_shortExact 0) (toSeam p)
+      groupCohomology.δ₀_apply (S.R₁.interiorSeamShortComplex_shortExact 0) (S.seamZZToSeam 0 p)
         (S.y_R 0 p) hcorR (S.x_R 0 p) hfR
     -- Fold the leading minus into the cocycle argument (`map_neg`), then reduce to a
     -- coboundary membership via `H1π_eq_iff`.
@@ -4105,7 +4110,7 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
   congr 1
   symm
   rw [Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, ← Category.assoc, hdesc,
-      hφ_def, Category.assoc, hhelper]
+      hφ_def, htoSeam_eq, Category.assoc, hhelper]
 
 /-- **Collapsed forward snake identity, degree-1 group-cohomology side.** The
 type-correct residual of `les_δ_one_comp_dimShiftIso_interiorH1CokerIso` after the
@@ -5286,8 +5291,10 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
   set φ : P ⟶ cokernel (F.map (S.R₁.seamCorestriction (m + 1))) :=
     toSeam ≫ cokernel.π (F.map (S.R₁.seamCorestriction (m + 1))) with hφ_def
   -- the defining descent of `seamZigZag m`
+  have htoSeam_eq : toSeam = S.seamZZToSeam (m + 1) :=
+    S.seamZZToSeam_eq_of (m + 1) toSeam h htoSeam_ι hh
   have hdesc : snd ≫ S.seamZigZag m = φ := by
-    rw [hφ_def, S.seamZZToSeam_eq_of (m + 1) toSeam h htoSeam_ι hh]
+    rw [hφ_def, htoSeam_eq]
     exact S.seamZZSnd_comp_seamZigZag m
   -- Target-side rewrite: the interior cokernel projection through `interiorH1CokerIso.inv`
   -- is `H0Iso(seam₁ 1).inv ≫ δ_interior` (landed helper).
@@ -5306,11 +5313,12 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
     -- connecting maps on `p : P` via `δ₀_apply`, then compare the two resulting
     -- `H¹`-classes with `H1π_eq_iff`, whose coboundary obligation `xL + xR ∈ B¹`
     -- is exactly the `residualLiftsAt (m+1)` output.
+    rw [htoSeam_eq]
     refine ModuleCat.hom_ext (LinearMap.ext fun p => ?_)
     change groupCohomology.δ (S.seamShortComplex_shortExact (m + 1)) 0 1 rfl
           ((groupCohomology.H0Iso (S.R₃.seam (m + 1))).inv (snd p))
         = -(groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl
-            ((groupCohomology.H0Iso (S.R₁.seam (m + 2))).inv (toSeam p)))
+            ((groupCohomology.H0Iso (S.R₁.seam (m + 2))).inv (S.seamZZToSeam (m + 1) p)))
     obtain ⟨yL, yR, xL, xR, c, hgL, hcorR, hfL, hfR, hcob⟩ := S.residualLiftsAt (m + 1) p
     set cL : groupCohomology.cocycles₁ (S.R₁.seam (m + 1)) :=
       ⟨xL, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁
@@ -5326,9 +5334,10 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
         xL hfL
     -- RHS connecting map via `δ₀_apply` on the interior seam SES (`groupCohomology.δ = δ`).
     have eR : groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl
-          ((groupCohomology.H0Iso (S.R₁.seam (m + 2))).inv (toSeam p))
+          ((groupCohomology.H0Iso (S.R₁.seam (m + 2))).inv (S.seamZZToSeam (m + 1) p))
         = groupCohomology.H1π (S.R₁.seam (m + 1)) cR :=
-      groupCohomology.δ₀_apply (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) (toSeam p)
+      groupCohomology.δ₀_apply (S.R₁.interiorSeamShortComplex_shortExact (m + 1))
+        (S.seamZZToSeam (m + 1) p)
         yR hcorR xR hfR
     -- Fold the leading minus into the cocycle argument (`map_neg`), then reduce to
     -- a coboundary membership via `H1π_eq_iff`.
@@ -5349,7 +5358,7 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
   congr 1
   symm
   rw [Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, ← Category.assoc, hdesc,
-      hφ_def, Category.assoc, hhelper]
+      hφ_def, htoSeam_eq, Category.assoc, hhelper]
 
 /-- **Forward interior snake identity.** The genuine snake / dimension-shift
 computation on the group-cohomology side of the interior-H¹-cokernel factor

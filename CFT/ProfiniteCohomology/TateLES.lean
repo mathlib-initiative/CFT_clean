@@ -27,8 +27,8 @@ The maps are the induced coefficient maps `tateProfiniteMap` (of
 `profinite-cohom:tate-profinite`, `TateFunctor.lean`) and the integral connecting
 maps `tateProfiniteδNeg` (of `profinite-cohom-5-2-1`, `TateConnecting.lean`).
 Exactness at each spot is packaged as a `ShortComplex.Exact` triple, mirroring
-the finite-group statements `CFT.Foundations.tate_exact₁/₂/₃`. Every proof is left
-as `sorry -- proof: profinite-cohom-16-1/2/3`.
+the finite-group statements `CFT.Foundations.tate_exact₁/₂/₃`, and proved here (blueprint tasks
+`profinite-cohom-16-1/2/3`).
 
 ## Seam-scope guard (adversarial-review guard, DO NOT re-flag)
 
@@ -54,6 +54,26 @@ sequence. A consumer needing an integral cross-seam boundary must obtain it from
 open CategoryTheory CategoryTheory.Limits Rep CFT.Foundations
 
 namespace CFT.ProfiniteCohomology
+
+/-- **Naturality of the cofinal-restriction iso `Functor.Initial.limitIso` in the diagram.**
+For an initial `F : K ⥤ J` and `η : D ⟶ D'`, restricting along `F` commutes with `limMap`.
+This is the limit-side twin of Mathlib's `colimit.pre_map`, read through `limitIso`; it is
+`limit.map_pre` with the `limit.pre`s inverted. -/
+theorem limMap_comp_initialLimitIso_inv {J K C : Type*} [Category* J] [Category* K]
+    [Category* C] (F : K ⥤ J) [F.Initial] {D D' : J ⥤ C} [HasLimit D] [HasLimit D']
+    (η : D ⟶ D') :
+    limMap η ≫ (Functor.Initial.limitIso F D').inv
+      = (Functor.Initial.limitIso F D).inv ≫ limMap (Functor.whiskerLeft F η) := by
+  apply limit.hom_ext; intro k
+  simp [Functor.Initial.limitIso_inv]
+
+/-- `limMap_comp_initialLimitIso_inv` with the cofinal-restriction isos on the other side. -/
+theorem initialLimitIso_hom_comp_limMap {J K C : Type*} [Category* J] [Category* K]
+    [Category* C] (F : K ⥤ J) [F.Initial] {D D' : J ⥤ C} [HasLimit D] [HasLimit D']
+    (η : D ⟶ D') :
+    (Functor.Initial.limitIso F D).hom ≫ limMap η
+      = limMap (Functor.whiskerLeft F η) ≫ (Functor.Initial.limitIso F D').hom := by
+  rw [← Iso.comp_inv_eq, Category.assoc, limMap_comp_initialLimitIso_inv, Iso.hom_inv_id_assoc]
 
 section LES
 
@@ -253,6 +273,38 @@ theorem tateProfiniteLES_exact₂_all (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
       rw [← Category.assoc, sq S.X₂ S.X₃ S.g, Category.assoc]
 
 omit [TotallyDisconnectedSpace G] in
+/-- **Layerwise `g ≫ δ = 0`** over the trivializing subsystem `{V ≤ U₀}`: the restricted
+coefficient map of `S.g` followed by the layerwise Tate connecting maps is zero, as a natural
+transformation (`TateCohomology.map_δ` at each layer). -/
+theorem whiskerLeft_g_comp_tateProfiniteConnectingNatTrans (S : ShortComplex (Rep ℤ G))
+    (hS : S.ShortExact) (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (i : ℤ) (hi : i ≤ -1) :
+    Functor.whiskerLeft (trivializingIncl U₀)
+        (tateProfiniteDiagramNatTrans S.X₂ S.X₃ S.g i (by omega))
+      ≫ tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi = 0 := by
+  apply NatTrans.ext; funext V
+  rw [NatTrans.comp_app, Functor.whiskerLeft_app, tateProfiniteDiagramNatTrans_app,
+    tateProfiniteConnectingNatTrans_app, Limits.zero_app]
+  exact TateCohomology.map_δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+
+omit [TotallyDisconnectedSpace G] in
+/-- **Layerwise `δ ≫ f = 0`** over the trivializing subsystem `{V ≤ U₀}`: the layerwise Tate
+connecting maps followed by the restricted coefficient map of `S.f` is zero, as a natural
+transformation (`TateCohomology.δ_map` at each layer). -/
+theorem tateProfiniteConnectingNatTrans_comp_whiskerLeft_f (S : ShortComplex (Rep ℤ G))
+    (hS : S.ShortExact) (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (i : ℤ) (hi : i ≤ -1) :
+    tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi
+      ≫ Functor.whiskerLeft (trivializingIncl U₀)
+          (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega)) = 0 := by
+  apply NatTrans.ext; funext V
+  rw [NatTrans.comp_app, Functor.whiskerLeft_app, tateProfiniteConnectingNatTrans_app,
+    tateProfiniteDiagramNatTrans_app, Limits.zero_app]
+  exact TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+
+omit [TotallyDisconnectedSpace G] in
 /-- **Composite-zero at the `Ĥⁱ(G, A'')` spot** of the integral non-positive Tate
 sequence, for `i ≤ -1`: `g ≫ δ = 0`, i.e.
 `tateProfiniteMap S.g i ≫ tateProfiniteδNeg = 0`. This is the `w`-hypothesis of the
@@ -266,33 +318,13 @@ theorem tateProfiniteLES_exact₃_w (S : ShortComplex (Rep ℤ G)) (hS : S.Short
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (i : ℤ) (hi : i ≤ -1) :
     tateProfiniteMap S.X₂ S.X₃ S.g i ≫ tateProfiniteδNeg S hS U₀ h₁ h₂ h₃ i hi = 0 := by
-  set η := tateProfiniteDiagramNatTrans S.X₂ S.X₃ S.g i (by omega) with hη
-  set βr := Functor.whiskerLeft (trivializingIncl U₀) η with hβr
-  set δnt := tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi with hδnt
-  -- The layerwise Tate composite-zero assembles into a natural-transformation identity.
-  have hzr : βr ≫ δnt = 0 := by
-    apply NatTrans.ext; funext V
-    simp only [hβr, hδnt, hη, NatTrans.comp_app, Limits.zero_app,
-      Functor.whiskerLeft_app, tateProfiniteDiagramNatTrans_app,
-      tateProfiniteConnectingNatTrans_app]
-    exact TateCohomology.map_δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
-  have hcomp0 : limMap βr ≫ limMap δnt = 0 := limMap_comp_eq_zero βr δnt hzr
-  -- Naturality of the cofinality reindexing `limit.pre` with respect to `η`.
-  have hpre : limMap η
-        ≫ (Functor.Initial.limitIso (trivializingIncl U₀)
-            (tateProfiniteDiagram S.X₃ i (by omega))).inv
-      = (Functor.Initial.limitIso (trivializingIncl U₀)
-            (tateProfiniteDiagram S.X₂ i (by omega))).inv ≫ limMap βr := by
-    simp only [hβr, Functor.Initial.limitIso_inv]
-    exact limit.map_pre η (trivializingIncl U₀)
-  have hkey : limMap η
-        ≫ (Functor.Initial.limitIso (trivializingIncl U₀)
-            (tateProfiniteDiagram S.X₃ i (by omega))).inv
-        ≫ limMap δnt = 0 := by
-    rw [← Category.assoc, hpre, Category.assoc, hcomp0, comp_zero]
+  -- Move `limMap g` across the cofinal restriction, then the restricted `g ≫ δ` is zero.
   rw [tateProfiniteMap_of_nonpos S.X₂ S.X₃ S.g i (by omega), tateProfiniteδNeg]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  slice_lhs 2 4 => rw [hkey]
+  rw [reassoc_of% (limMap_comp_initialLimitIso_inv (trivializingIncl U₀)
+      (tateProfiniteDiagramNatTrans S.X₂ S.X₃ S.g i (by omega))),
+    reassoc_of% (limMap_comp_eq_zero _ _
+      (whiskerLeft_g_comp_tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi))]
   simp
 
 omit [TotallyDisconnectedSpace G] in
@@ -311,11 +343,11 @@ theorem tateProfiniteLES_exact₃ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     (ShortComplex.mk (tateProfiniteMap S.X₂ S.X₃ S.g i)
       (tateProfiniteδNeg S hS U₀ h₁ h₂ h₃ i hi)
       (tateProfiniteLES_exact₃_w S hS U₀ h₁ h₂ h₃ i hi)).Exact := by
-  -- Length review (rule 7, ~55 lines). Necessary: same four-step shape as
-  -- `tateProfiniteLES_exact₂` (composite zero at the natural-transformation level, layerwise
-  -- `TateCohomology.exact₃`, cofiltered-limit exactness, transport along the cofinal reindexing).
-  -- No further general lemma: the transport involves the connecting map `tateProfiniteδNeg`,
-  -- whose naturality square is specific. Construction and strategy are the direct ones.
+  -- Length review (rule 7, ~45 lines). Same four-step shape as `tateProfiniteLES_exact₂`
+  -- (composite zero at the natural-transformation level, layerwise `TateCohomology.exact₃`,
+  -- cofiltered-limit exactness, transport along the cofinal reindexing). The two reusable pieces
+  -- are extracted (`whiskerLeft_g_comp_tateProfiniteConnectingNatTrans`,
+  -- `initialLimitIso_hom_comp_limMap`); what is left is the transport `isoMk` and its two squares.
   set η := tateProfiniteDiagramNatTrans S.X₂ S.X₃ S.g i (by omega) with hη
   set βr := Functor.whiskerLeft (trivializingIncl U₀) η with hβr
   set δnt := tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi with hδnt
@@ -325,12 +357,8 @@ theorem tateProfiniteLES_exact₃ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
       Finite ((trivializingIncl U₀ ⋙ tateProfiniteDiagram S.X₂ i (by omega)).obj V) :=
     fun V => finite_tateProfiniteLayer S.X₂ V.1 i
   -- (composite-zero at the natural-transformation level).
-  have hzr : βr ≫ δnt = 0 := by
-    apply NatTrans.ext; funext V
-    simp only [hβr, hδnt, hη, NatTrans.comp_app, Limits.zero_app,
-      Functor.whiskerLeft_app, tateProfiniteDiagramNatTrans_app,
-      tateProfiniteConnectingNatTrans_app]
-    exact TateCohomology.map_δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+  have hzr : βr ≫ δnt = 0 :=
+    whiskerLeft_g_comp_tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi
   -- (termwise middle-exactness of the restricted layer complex via `tate_exact₃`).
   have hexact : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
       (ShortComplex.mk (βr.app V) (δnt.app V)
@@ -340,18 +368,7 @@ theorem tateProfiniteLES_exact₃ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
   -- (cofiltered-limit exactness of the restricted system).
   have helperExact := shortComplex_limit_exact βr δnt hzr hexact
   -- Naturality of the cofinality reindexing for the middle map `g`.
-  have hpre : limMap η
-        ≫ (Functor.Initial.limitIso (trivializingIncl U₀)
-            (tateProfiniteDiagram S.X₃ i (by omega))).inv
-      = (Functor.Initial.limitIso (trivializingIncl U₀)
-            (tateProfiniteDiagram S.X₂ i (by omega))).inv ≫ limMap βr := by
-    simp only [hβr, Functor.Initial.limitIso_inv]
-    exact limit.map_pre η (trivializingIncl U₀)
-  have star : (Functor.Initial.limitIso (trivializingIncl U₀)
-          (tateProfiniteDiagram S.X₂ i (by omega))).hom ≫ limMap η
-      = limMap βr ≫ (Functor.Initial.limitIso (trivializingIncl U₀)
-          (tateProfiniteDiagram S.X₃ i (by omega))).hom := by
-    rw [← Iso.comp_inv_eq, Category.assoc, hpre, Iso.hom_inv_id_assoc]
+  have star := initialLimitIso_hom_comp_limMap (trivializingIncl U₀) η
   -- Transport the restricted-limit exactness to the target complex.
   refine ShortComplex.exact_of_iso (ShortComplex.isoMk
     ((Functor.Initial.limitIso (trivializingIncl U₀) (tateProfiniteDiagram S.X₂ i (by omega)))
@@ -389,41 +406,13 @@ theorem tateProfiniteLES_exact₁_w_neg (S : ShortComplex (Rep ℤ G)) (hS : S.S
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (i : ℤ) (hi : i ≤ -1) :
     tateProfiniteδNeg S hS U₀ h₁ h₂ h₃ i hi
         ≫ tateProfiniteMap S.X₁ S.X₂ S.f (i + 1) = 0 := by
-  -- Naturality of the cofinal-restriction iso against the middle coefficient map,
-  -- i.e. `limit.map_pre` for the initial functor `trivializingIncl U₀`.
-  have hnat : (Functor.Initial.limitIso (trivializingIncl U₀)
-          (tateProfiniteDiagram S.X₁ (i + 1) (by omega))).hom
-        ≫ limMap (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))
-      = limMap (Functor.whiskerLeft (trivializingIncl U₀)
-          (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega)))
-        ≫ (Functor.Initial.limitIso (trivializingIncl U₀)
-            (tateProfiniteDiagram S.X₂ (i + 1) (by omega))).hom := by
-    rw [← cancel_mono (Functor.Initial.limitIso (trivializingIncl U₀)
-          (tateProfiniteDiagram S.X₂ (i + 1) (by omega))).inv]
-    have hinv : limMap (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))
-          ≫ (Functor.Initial.limitIso (trivializingIncl U₀)
-              (tateProfiniteDiagram S.X₂ (i + 1) (by omega))).inv
-        = (Functor.Initial.limitIso (trivializingIncl U₀)
-              (tateProfiniteDiagram S.X₁ (i + 1) (by omega))).inv
-          ≫ limMap (Functor.whiskerLeft (trivializingIncl U₀)
-              (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))) := by
-      rw [Functor.Initial.limitIso_inv, Functor.Initial.limitIso_inv]
-      exact limit.map_pre (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))
-        (trivializingIncl U₀)
-    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, hinv,
-      Iso.hom_inv_id_assoc]
-  -- The finite-layer composite `δ ≫ f` vanishes (`TateCohomology.δ_map`).
-  have hlz : tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi
-        ≫ Functor.whiskerLeft (trivializingIncl U₀)
-            (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega)) = 0 := by
-    apply NatTrans.ext; funext V
-    rw [NatTrans.comp_app, Functor.whiskerLeft_app,
-      tateProfiniteConnectingNatTrans_app, tateProfiniteDiagramNatTrans_app,
-      Limits.zero_app]
-    exact TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+  -- Move `limMap f` across the cofinal restriction, then the restricted `δ ≫ f` is zero.
   rw [tateProfiniteδNeg, tateProfiniteMap_of_nonpos S.X₁ S.X₂ S.f (i + 1) (by omega)]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [reassoc_of% hnat, reassoc_of% (limMap_comp_eq_zero _ _ hlz)]
+  rw [reassoc_of% (initialLimitIso_hom_comp_limMap (trivializingIncl U₀)
+      (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))),
+    reassoc_of% (limMap_comp_eq_zero _ _
+      (tateProfiniteConnectingNatTrans_comp_whiskerLeft_f S hS U₀ h₁ h₂ h₃ i hi))]
   simp
 
 omit [TotallyDisconnectedSpace G] in
@@ -441,21 +430,15 @@ theorem tateProfiniteLES_exact₁ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     (ShortComplex.mk (tateProfiniteδNeg S hS U₀ h₁ h₂ h₃ i hi)
       (tateProfiniteMap S.X₁ S.X₂ S.f (i + 1))
       (tateProfiniteLES_exact₁_w_neg S hS U₀ h₁ h₂ h₃ i hi)).Exact := by
-  -- Length review (rule 7, ~80 lines). Necessary: the mirror of
-  -- `tateProfiniteLES_exact₃` at the `Ĥⁱ⁺¹(G, A')` spot (layerwise `TateCohomology.exact₁`,
-  -- cofiltered-limit exactness, `limit.map_pre` transport); the extra length is the finiteness of
-  -- the left diagram layers that the limit-exactness lemma needs. No general lemma beyond the
-  -- shared helpers already used (`shortComplex_limit_exact`); not circular.
+  -- Length review (rule 7, ~50 lines). The mirror of `tateProfiniteLES_exact₃` at the
+  -- `Ĥⁱ⁺¹(G, A')` spot (layerwise `TateCohomology.exact₁`, cofiltered-limit exactness, transport
+  -- along the cofinal reindexing). The reusable pieces are extracted
+  -- (`tateProfiniteConnectingNatTrans_comp_whiskerLeft_f`, `initialLimitIso_hom_comp_limMap`);
+  -- what is left is the finiteness of the left diagram layers that `shortComplex_limit_exact`
+  -- needs, and the transport `isoMk` with its two squares. Not circular.
   classical
   -- The finite-layer composite `δ ≫ f` vanishes (`TateCohomology.δ_map`).
-  have hlz : tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi
-        ≫ Functor.whiskerLeft (trivializingIncl U₀)
-            (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega)) = 0 := by
-    apply NatTrans.ext; funext V
-    rw [NatTrans.comp_app, Functor.whiskerLeft_app,
-      tateProfiniteConnectingNatTrans_app, tateProfiniteDiagramNatTrans_app,
-      Limits.zero_app]
-    exact TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+  have hlz := tateProfiniteConnectingNatTrans_comp_whiskerLeft_f S hS U₀ h₁ h₂ h₃ i hi
   -- Cofiltered index and finiteness of the left diagram layers.
   have : IsCofiltered {V : OpenNormalSubgroup G // V ≤ U₀} :=
     inferInstanceAs (IsCofiltered ↥(Set.Iic U₀))
@@ -475,27 +458,8 @@ theorem tateProfiniteLES_exact₁ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     (Functor.whiskerLeft (trivializingIncl U₀)
       (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))) hlz hexact
   -- `limit.map_pre` naturality of the cofinal-restriction iso in the middle spot.
-  have hnat : (Functor.Initial.limitIso (trivializingIncl U₀)
-          (tateProfiniteDiagram S.X₁ (i + 1) (by omega))).hom
-        ≫ limMap (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))
-      = limMap (Functor.whiskerLeft (trivializingIncl U₀)
-          (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega)))
-        ≫ (Functor.Initial.limitIso (trivializingIncl U₀)
-            (tateProfiniteDiagram S.X₂ (i + 1) (by omega))).hom := by
-    rw [← cancel_mono (Functor.Initial.limitIso (trivializingIncl U₀)
-          (tateProfiniteDiagram S.X₂ (i + 1) (by omega))).inv]
-    have hinv : limMap (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))
-          ≫ (Functor.Initial.limitIso (trivializingIncl U₀)
-              (tateProfiniteDiagram S.X₂ (i + 1) (by omega))).inv
-        = (Functor.Initial.limitIso (trivializingIncl U₀)
-              (tateProfiniteDiagram S.X₁ (i + 1) (by omega))).inv
-          ≫ limMap (Functor.whiskerLeft (trivializingIncl U₀)
-              (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))) := by
-      rw [Functor.Initial.limitIso_inv, Functor.Initial.limitIso_inv]
-      exact limit.map_pre (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))
-        (trivializingIncl U₀)
-    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, hinv,
-      Iso.hom_inv_id_assoc]
+  have hnat := initialLimitIso_hom_comp_limMap (trivializingIncl U₀)
+    (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))
   -- Transport the restricted-limit exactness to the target short complex.
   refine ShortComplex.exact_of_iso (ShortComplex.isoMk
     ((Functor.Initial.limitIso (trivializingIncl U₀) (tateProfiniteDiagram S.X₃ i (by omega)))
@@ -518,8 +482,8 @@ theorem tateProfiniteLES_exact₁ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
 
 Blueprint (blueprint.tex ~L5547–5549, L5645–5649): in the Tate LES the groups are
 compact for `i ≤ 0` and discrete for `i > 0`, and every homomorphism (including the
-connecting maps) is continuous. These clauses are stated below; every proof is left
-as `sorry -- proof: profinite-cohom-16-8`.
+connecting maps) is continuous. These clauses are stated and proved below
+(blueprint task `profinite-cohom-16-8`).
 
 The topology on `Ĥⁱ(G, A)` is:
 * for `i ≤ 0`, the cofiltered-limit **profinite** topology `tateProfiniteProfiniteGrp`
@@ -786,8 +750,8 @@ The `p^∞ ∣ #G` hypothesis is encoded by `hp` exactly as `tateProfiniteδP`
 requires it. Unlike the integral sequence, this sequence continues into positive
 degrees and across the seam `i = 0`; the `p`-only seam triple is the case `i = 0`
 of the triples below (and is exposed separately as
-`tateProfinitePadicLES_seam`). Every proof is
-`sorry -- proof: profinite-cohom-16-4/5/6/7`.
+`tateProfinitePadicLES_seam`). The proofs are those of blueprint tasks
+`profinite-cohom-16-4/5/6/7`.
 
 SEAM-SCOPE GUARD (DO NOT re-flag; see the file header): the `Ĥ⁰(G,A'')(p) →
 H¹(G,A')(p)` boundary exists **only** `p`-primarily — there is deliberately no
@@ -1537,7 +1501,32 @@ theorem tateProfinitePadicLES_exact₁_w_neg (S : ShortComplex (Rep ℤ G)) (hS 
     _ = 0 := Functor.map_zero _ _ _
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
+/-- **Colimit model of `tateProfiniteMap` in positive degree, source side.** After the
+identification `colimit (finiteLayerSystem A i.toNat) = tateProfinite A i`, the induced
+coefficient map is the colimit map of the finite-layer system followed by the same
+identification for `B`. Stated with the `eqToHom` on the left so that consumers never
+need to unfold `tateProfinite` to cancel an `eqToHom` pair. -/
+theorem eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap (A B : Rep ℤ G) (f : A ⟶ B) (i : ℤ)
+    (hi : ¬ i ≤ 0) :
+    eqToHom (tateProfinite_of_pos A i hi).symm ≫ tateProfiniteMap A B f i
+      = colimMap (finiteLayerSystemNatTrans A B f i.toNat)
+        ≫ eqToHom (tateProfinite_of_pos B i hi).symm := by
+  rw [tateProfiniteMap_of_pos A B f i hi, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+
+omit [TotallyDisconnectedSpace G] in
+/-- **Layer inclusion followed by `tateProfiniteMap`** (positive degree): the finite-layer
+inclusion into `tateProfinite A i`, then the coefficient map, is the layer coefficient map
+followed by the layer inclusion into `tateProfinite B i`. -/
+theorem colimit_ι_comp_eqToHom_comp_tateProfiniteMap (A B : Rep ℤ G) (f : A ⟶ B) (i : ℤ)
+    (hi : ¬ i ≤ 0) (U : (OpenNormalSubgroup G)ᵒᵖ) :
+    colimit.ι (finiteLayerSystem A i.toNat) U ≫ eqToHom (tateProfinite_of_pos A i hi).symm
+        ≫ tateProfiniteMap A B f i
+      = (finiteLayerSystemNatTrans A B f i.toNat).app U
+        ≫ colimit.ι (finiteLayerSystem B i.toNat) U
+        ≫ eqToHom (tateProfinite_of_pos B i hi).symm := by
+  rw [eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap A B f i hi, ι_colimMap_assoc]
+
+omit [TotallyDisconnectedSpace G] in
 -- blueprint.tex profinite-cohom:tate-les (p-primary composite-zero at `Ĥ⁰(G,A')(p)`, seam i = 0)
 theorem tateProfinitePadicLES_exact₁_w_seam (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
@@ -1546,23 +1535,16 @@ theorem tateProfinitePadicLES_exact₁_w_seam (S : ShortComplex (Rep ℤ G)) (hS
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (p : ℕ) [Fact p.Prime] :
     tateProfiniteδPSeam S hS U₀ h₁ h₂ h₃ p
         ≫ tateProfinitePadicMap S.X₁ S.X₂ S.f p 1 = 0 := by
-  -- Both maps are `extendScalars (ℤ → ℤ_[p])` images; fold via `Functor.map_comp`
-  -- and reduce to the integral finite-layer composite being zero.
-  rw [tateProfiniteδPSeam, tateProfinitePadicMap, ← Functor.map_comp,
-    ← Functor.map_zero (ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))]
-  congr 1
-  -- Integral composite (in `ModuleCat ℤ`):
-  --   π ≫ tateδ(layer,0) ≫ iso.hom ≫ colimit.ι ≫ eqToHom ≫ tateProfiniteMap f 1 = 0.
-  rw [tateProfiniteMap_of_pos S.X₁ S.X₂ S.f 1 (by norm_num)]
-  -- Cancel the `eqToHom`s that bracket the colimit inclusion / colimit map.
-  simp only [Category.assoc, eqToHom_refl, Category.id_comp,
-    Int.toNat_one]
-  -- `colimit.ι ≫ colimMap = nat.trans.app ≫ colimit.ι`.
-  rw [ι_colimMap_assoc, finiteLayerSystemNatTrans_app]
-  simp only [Opposite.unop_op, Category.comp_id]
-  -- The middle three-term composite `tateδ ≫ iso.hom ≫ (gc coefficient map)` is zero:
-  -- naturality of the `Ĥ¹ ≅ H¹` comparison iso plus the finite-layer Tate
-  -- composite-zero `tateδ ≫ f = 0` (`TateCohomology.δ_map`).
+  -- Length review (rule 7, ~45 lines). The work is the integral fixed-layer statement `hfix`;
+  -- the `p`-primary statement is its `extendScalars` image (last line). The reassociations are
+  -- term-mode `Category.assoc` because the fixed-layer composite (`TateCohomology.δ` on
+  -- `(S.map (quotientToInvariantsFunctor U₀)).X₃`, `colimit.ι` on `finiteLayerSystem`) is only
+  -- type-correct at default transparency (Mathlib's plain `Rep.quotientToInvariantsFunctor` /
+  -- `groupCohomology.functor`), so `simp only [Category.assoc]` and `rw` refuse it. The colimit
+  -- step goes through the API lemma `colimit_ι_comp_eqToHom_comp_tateProfiniteMap`, so the
+  -- `eqToHom` pair of `tateProfinite_of_pos` is never cancelled by unfolding `tateProfinite`.
+  -- (1) Layer `U₀`: the finite-group Tate `δ ≫ f = 0`, moved to group cohomology by the
+  -- naturality of the `Ĥ¹ ≅ H¹` comparison.
   have hzero :
       TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
         ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology
@@ -1575,8 +1557,29 @@ theorem tateProfinitePadicLES_exact₁_w_seam (S : ShortComplex (Rep ℤ G)) (hS
         ≫ (tateCohomologyFunctor ((1 : ℕ) : ℤ)).map
             (fixedRepMap S.X₁ S.X₂ S.f (U₀ : Subgroup G)) = 0 :=
       TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
-    rw [← hnat, reassoc_of% hz, zero_comp]
-  rw [reassoc_of% hzero, zero_comp, comp_zero]
+    exact (congrArg (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0 ≫ ·)
+      hnat).symm.trans ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hz).trans zero_comp))
+  -- (2) The fixed-layer boundary followed by the integral coefficient map is zero.
+  have hfix : tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃
+      ≫ tateProfiniteMap S.X₁ S.X₂ S.f 1 = 0 := by
+    have hcol := colimit_ι_comp_eqToHom_comp_tateProfiniteMap S.X₁ S.X₂ S.f 1 (by norm_num)
+      (Opposite.op U₀)
+    have hfix' : (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+        ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology
+            (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
+        ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
+        ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm)
+        ≫ tateProfiniteMap S.X₁ S.X₂ S.f 1 = 0 := by
+      refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
+        (congrArg (_ ≫ ·) hcol))).trans ?_)
+      rw [finiteLayerSystemNatTrans_app]
+      exact ((congrArg (_ ≫ ·) (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm).trans
+        ((congrArg (· ≫ _) hzero).trans zero_comp)
+    rw [tateProfiniteδPSeamFixedLayer]
+    exact hfix'
+  -- (3) `δ_p ≫ f(p)` is the `extendScalars` image of `π ≫ (hfix's composite)`.
+  rw [tateProfiniteδPSeam_factorsThroughFixedLayer, tateProfinitePadicMap, Category.assoc,
+    ← Functor.map_comp, hfix, Functor.map_zero, comp_zero]
 
 omit [TotallyDisconnectedSpace G] in
 -- blueprint.tex profinite-cohom:tate-les (p-primary composite-zero at `Ĥⁱ⁺¹(G,A')(p)`, i ≥ 1)

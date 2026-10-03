@@ -83,11 +83,19 @@ notes: |
     TateConnecting: finiteLayerConnectingNatTrans, tateProfiniteConnectingNatTrans, tateProfiniteδPPos, tateProfiniteδPSeam;
     TateColimitExact: finiteLayerMiddleShortComplex, finiteLayerMiddleShortComplex₂, tateConnectingLayerShortComplex;
     TateLES: tateProfinitePadicMap, tateProfiniteFiniteLayerNatTrans, tateProfiniteδPos. After the tags: hidden ours 0.
-  - One declared seam: TateLES.tateProfinitePadicLES_exact₁_w_seam (port-source marker kept), annotated
-    (needs tateProfinite; verdict CFT.ProfiniteCohomology.tateProfinite.json = difficult: tateProfinite is a dite on i ≤ 0).
+  - Round 2 (review): the `difficult` verdict on tateProfinite was wrong. tateProfinitePadicLES_exact₁_w_seam now goes
+    through new API lemmas (TateLES) eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap /
+    colimit_ι_comp_eqToHom_comp_tateProfiniteMap, tateProfiniteδPSeam_factorsThroughFixedLayer, and term-mode
+    Category.assoc at the δ/iso/colimit.ι junctions; marker and annotation removed. seamcheck: the row is hidden with
+    needs = [Rep.quotientToInvariantsFunctor, groupCohomology.functor] (upstream only), needs_ours = []; verdict
+    CFT.ProfiniteCohomology.tateProfinite.json is now api-lemma (all three attempts recorded).
+  - Round 2: extracted limMap_comp_initialLimitIso_inv / initialLimitIso_hom_comp_limMap (limit-side twin of
+    colimit.pre_map, general J K C) and the layerwise zero identities whiskerLeft_g_comp_tateProfiniteConnectingNatTrans /
+    tateProfiniteConnectingNatTrans_comp_whiskerLeft_f; exact₁_w_neg, exact₁, exact₃_w, exact₃ use them (exact₃_w and
+    exact₁_w_neg are now 7-line proofs). Stale `sorry -- proof:` wording removed from the three section docstrings.
   - Unmeasured by the gate (default-transparency recheck times out, `captured: false`): TateLES.tateProfiniteLES_exact₂
     (superset needs tateProfiniteMap, verdict api-lemma) and continuous_tateProfiniteδNeg (deflation, api-lemma).
-  - Gate: `bash scripts/port-gate.sh` → GATE PASS (163 theorems in 8 modules; hidden ours 0; declared ours 1).
+  - Gate (round 1): GATE PASS (163 theorems in 8 modules; hidden ours 0; declared ours 1).
 
   Lessons:
   - Next time a reshaped statement times out at `whnf` while elaborating (not in the proof), check the `open` line first:
@@ -96,6 +104,13 @@ notes: |
     all erw→rw), compiled with `lake env lean`: one compile each tells you which ones are load-bearing (TateLES: 2 of 8, 1 of 9).
   - Next time, watch for port-source theorems with `set_option synthInstance.maxHeartbeats` and a comment ABOVE it: the
     maxHeartbeats linter wants the comment directly below the `set_option … in` line.
+  - Next time a proof fails only because a composite of a def's body is type-correct at default transparency alone
+    (`simp only [Category.assoc]` "made no progress … not type-correct under the implicit transparency level"),
+    reassociate in term mode (`(Category.assoc _ _ _).trans (congrArg (_ ≫ ·) h)`): the elaborator unifies at default,
+    and seamcheck then names the real (often Mathlib-only) load-bearing set instead of the def you were blaming.
+  - Next time before writing a `difficult` verdict, read which tactic first fails in a no-marker scratch compile: the
+    quoted error names the obstruction; a `simp` through `Int.toNat_one` inside an `eqToHom` drags the dite-defined
+    object (tateProfinite) into `needs`, a general-`i` API lemma used by `have` at the literal avoids it.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 32).

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteZero_padic_addEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `tateProfiniteZero_padic_addEquiv_apply` (CFT/ProfiniteCohomology/TateProfiniteNormMult.lean, `:= rfl`): `e x = TensorProduct.congr (identity toIntLinearEquiv) (LinearEquiv.refl ℤ ℤ_[p]) (normPadicCofinalEquiv p (normFiltration A) hfin hdir hcof x)` with `hfin`/`hdir`/`hcof` and the `Module.Finite` instance free; plus `exists_normFiltration_le_smulRange` (the `hcof` the consumer supplies, over the `AddCommGroup.toIntModule` structure). The consumer `tateProfiniteZero_padic_addEquiv_naturality` rewrites with it instead of `unfold`.",
+   "outcome": "works: the definition left the load-bearing set; the remaining seam of the consumer is Mathlib-only (annotated upstream). The definition's body and signature are unchanged.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams8.json CFT.ClassFormations.TateProfiniteZeroPadicBridge -> `tateProfiniteZero_padic_addEquiv_naturality` needs_ours = [] (needs: LinearMap.toAddMonoidHom, AddEquiv.toIntLinearEquiv, AddEquiv.toLinearEquiv, AddMonoidHom.toIntLinearMap); `normPadicCofinalEquiv_normFiltration_naturality` OK; full `lake build` green"
+  }
+ ],
+ "reason": "Tactic-built (instance plumbing across the two `Module ℤ` structures on `A^G`), so not a tag candidate; the `_apply` rfl lemma with free Prop arguments is the API.",
+ "task": "port-classformations-l31-2",
+ "date": "2026-10-03"
+}

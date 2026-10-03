@@ -1,0 +1,14 @@
+{
+ "definition": "_private.CFT.ClassFormations.TateProfiniteZeroPadicBridge.0.CFT.ProfiniteCohomology.bTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `bTrans` in CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: module builds green and warning-free; the seams it caused are gone",
+   "evidence": "before: seamcheck named `bTrans` in the load-bearing set of invLim_pSylow_forward_mem (.lake/seams3.json); after tagging the 13 wrappers of the module: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.ClassFormations.TateProfiniteZeroPadicBridge -> no hidden `ours` row with a captured load-bearing set; the module has no importer in this repository yet."
+  }
+ ],
+ "reason": "Transparent wrapper: the known map `QuotientAddGroup.map (B_ l) (B_ m) (AddMonoidHom.id B) _` (private `bTrans`).",
+ "task": "port-classformations-l31-2",
+ "date": "2026-10-03"
+}

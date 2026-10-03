@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.invLimPrimary_equiv_invLim_ker",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "definitional componentwise lemma `invLimPrimary_equiv_invLim_ker_apply_coe` (`(e g).1 l = (kerPrimaryQuotEquiv B_ p l).symm (g.1 l) := rfl`, stated in CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean next to its consumer, to avoid rebuilding UniversalNorms' importers); `invLimPrimary_equiv_invLim_ker_naturality` rewrites with it instead of the `have hA1 : … := rfl; rw [hA1]` ladder",
+   "outcome": "works: the definition is gone from the load-bearing set (remaining set Mathlib-only: AddEquiv.toAddMonoidHom, AddMonoidHom.codRestrict, Pi.evalAddMonoidHom, AddMonoidHom.pi, AddSubgroup.subtype)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams5.json CFT.ClassFormations.TateProfiniteZeroPadicBridge"
+  }
+ ],
+ "reason": "an `AddEquiv` literal whose `toFun` carries a substantial compatibility proof (not a pure wrapper); the componentwise `_apply_coe` lemma is the API. Candidate to move next to the definition in UniversalNorms.lean when that module is next touched.",
+ "task": "port-classformations-l31-2",
+ "date": "2026-10-03"
+}

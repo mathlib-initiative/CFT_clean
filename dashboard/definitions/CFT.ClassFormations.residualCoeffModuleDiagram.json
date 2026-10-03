@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualCoeffModuleDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `residualCoeffModuleDiagram` in CFT/ClassFormations/ResidualNormImageTowerLimit.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: build green",
+   "evidence": "`residualChainsTermDiagram_map_comp_lapply` needed `residualNormImageTowerDiagram` and `residualCoeffModuleDiagram` (seamcheck, before); after the two tags its load-bearing set is only `Set.Iic` (Mathlib). Measured with: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams1.json CFT.ClassFormations.ResidualNormImageChainsTermLimit CFT.ClassFormations.ResidualNormImageTowerLimit; lake build of both modules and of the importer FlexibilityResidualLimitComparison green."
+  }
+ ],
+ "reason": "Transparent wrapper: the functor composite `residualNormImageTowerDiagram F U ⋙ forget₂ (Rep k (G ⧸ U)) (ModuleCat k)`; residual analogue of `coeffModuleDiagram` (verdict tagged, port-classformations-l16-1).",
+ "task": "port-classformations-l31-2",
+ "date": "2026-10-03"
+}

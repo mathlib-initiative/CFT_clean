@@ -8282,5 +8282,26 @@
    "CFT.ClassFormations.unSurjColumnResidualLayerRepIso"
   ],
   "note": "Load-bearing for elaboration (removing the marker: rewrite at step (3), the crux naturality square, finds no occurrence). Verdict cited, not re-spent: unSurjColumnResidualLayerRepIso restructured (port-classformations-l12-3; tactic-built Rep.mkIso of LinearEquiv.ofBijective, consumers use `_hom_coe`). The other 50 needs are Mathlib. The sibling marker on tateCup_evalPairing_bridge_torsion was removed in this port (its value square now comes from residualBridge_tensorCoeff_compat). Task port-profinitecup-l30-1."
+ },
+ "CFT.ClassFormations.ResidualNormImageChainsTermLimit::upstream::residualChainsTermDiagram_map_comp_lapply": {
+  "cause": "upstream",
+  "needs": [
+   "Set.Iic"
+  ],
+  "note": "Hidden seam with no `CFT` constant left after tagging `residualNormImageTowerDiagram`, `residualCoeffModuleDiagram` (ResidualNormImageTowerLimit) and `residualChainsTermDiagram`. `Set.Iic` unfolds because the index category `normImageHomIndex U = ↥(Set.Iic U)` is read as a subtype (`V.property : ↑V ∈ Set.Iic U` against the `≤` on `toOpenSubgroup`); Mathlib-design, roadmap only (same as the FlexibilityFibreSystem rows).",
+  "task": "port-classformations-l31-2",
+  "date": "2026-10-03"
+ },
+ "CFT.ClassFormations.TateProfiniteZeroPadicBridge::upstream::tateProfiniteZero_padic_addEquiv_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "AddEquiv.toIntLinearEquiv",
+   "AddEquiv.toLinearEquiv",
+   "AddMonoidHom.toIntLinearMap"
+  ],
+  "note": "Hidden seam with no `CFT` constant left once the `unfold` of `tateProfiniteZero_padic_addEquiv`/`normPadicCofinalEquiv` was replaced by their API lemmas (`tateProfiniteZero_padic_addEquiv_apply`, `normPadicCofinalEquiv_apply`) and the factor squares were split into `normPadicCofinalEquiv_normFiltration_naturality` (passes the strict check). What unfolds is Mathlib's `Module ℤ` transport: the identity `AddEquiv.toIntLinearEquiv` between the `AddCommGroup.toIntModule` and `ModuleCat` `.isModule` structures on `A^G` (closing `rTensor_congr_transfer` with `fun _ => rfl`), and `AddMonoidHom.toIntLinearMap` vs the `ModuleCat` hom. Mathlib-design (two `Subsingleton`-equal `Module ℤ` instances); roadmap only. seamcheck: .lake/seams8.json.",
+  "task": "port-classformations-l31-2",
+  "date": "2026-10-03"
  }
 }

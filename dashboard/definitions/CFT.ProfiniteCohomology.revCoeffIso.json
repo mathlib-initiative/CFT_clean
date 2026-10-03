@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.revCoeffIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] revCoeffIso in CFT/ProfiniteCohomology/ContinuousInflationRestriction.lean (defining module)",
+   "outcome": "works: the extracted consumer exists_iso_comp_inf_eq_inflationMap (its `ext v; rfl` coefficient steps) no longer names any CFT definition; module builds warning-free",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ProfiniteCohomology.ContinuousInflationRestriction: before the tag needs contains CFT.ProfiniteCohomology.revCoeffIso, after the tag no CFT constant in any needs set"
+  }
+ ],
+ "reason": "Transparent wrapper: `Rep.mkIso (Representation.Equiv.mk (infTransCoeffLinearEquiv A V U h).symm _)`, the mirror of the already-tagged CFT.Foundations.infTransCoeffIso (dashboard/definitions/CFT.Foundations.infTransCoeffIso.json); the only non-data field is the equivariance proof.",
+ "task": "port-profinitecohomology-l32-1",
+ "date": "2026-10-03"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.padicIntAddEquivAdicCompletion",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`padicIntAddEquivAdicCompletion_apply : padicIntAddEquivAdicCompletion p x = padicIntEquivAdicCompletion p x := rfl` (in CFT/ClassFormations/TateProfiniteSeamZeroDeltaBridgeCompat.lean, so the 340 importers of UniversalNorms.lean are not rebuilt); the consumer `rw`s with it and `map_one` instead of `show … from map_one (padicIntEquivAdicCompletion p)`",
+   "outcome": "worked: seam removed, module builds green and warning-free",
+   "evidence": "seamcheck before (.lake/seams.json): tensorPadic_equiv_invLim_padic_tmul_one_coe needs it; after (.lake/seams2.json): needs_ours []."
+  }
+ ],
+ "reason": "`(padicIntEquivAdicCompletion p).toAddEquiv`; the `_apply` rfl lemma is the unfolding point. Candidate to move next to the definition in UniversalNorms.lean when that module is next touched.",
+ "task": "port-classformations-l33-2",
+ "date": "2026-10-06"
+}

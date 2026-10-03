@@ -118,6 +118,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/ContinuousInfResUSideColimit.lean": {
+   "reason": "stated against the retired functor-level continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): uSideLayerInfResColimIso's codomain is (forgetTopModuleCat k).obj ((continuousCohomology k ↥U n).obj (discreteModel …)), now the object-level continuousCohomology n (discreteModel …) of the landed ClosedSubgroupColimit.uSideLayerColimitIso; added by port-profinitecohomology-l32-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/ContinuousInflationDelta.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

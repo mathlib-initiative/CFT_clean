@@ -85,3 +85,4 @@ notes: |
     compiled first try and the call site matched by proof irrelevance.
   - Watch for `linter.unusedSectionVars` reporting only part of a file's offenders per build after you add `omit`s: rebuild until
     clean rather than trusting the first warning list (three rounds here).
+  harvested: port-slab-13-finalize

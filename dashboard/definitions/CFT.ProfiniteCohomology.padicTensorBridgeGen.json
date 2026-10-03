@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.padicTensorBridgeGen",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ClassFormations/TateProfiniteSeamZeroDeltaBridgeCompat.lean)",
+   "outcome": "worked: seam removed, module builds green and warning-free",
+   "evidence": "seamcheck before (.lake/seams.json): in the needs of padicTensorBridgeGen_naturality and tateProfinitePadicZero_invLimPrimary_addEquiv_symm_layerProj; after (.lake/seams2.json, .lake/seams3.json with --uncaptured-ours-check-units): needs_ours [] on both rows."
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `TensorProduct.comm` then `TensorProduct.congr (refl) (restrictScalars relabel)`, the M-general form of the already tagged `padicZeroTensorBridge`.",
+ "task": "port-classformations-l33-2",
+ "date": "2026-10-06"
+}

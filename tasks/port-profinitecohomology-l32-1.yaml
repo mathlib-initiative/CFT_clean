@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l32-1
 title: "Port 5 ProfiniteCohomology module(s), import level 32, slab 13: ContinuousInfResUSideColimit, ContinuousInflationRestriction, InvLimPrimaryStabEquiv, ResSylowClosed, TateLES"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-2, port-classformations-l31-2, port-profinitecohomology-l01-4, port-profinitecohomology-l01-6, port-profinitecohomology-l06-2, port-profinitecohomology-l07-3, port-profinitecohomology-l09-2, port-profinitecohomology-l23-1, port-profinitecohomology-l24-1, port-profinitecohomology-l30-1, port-profinitecohomology-l31-1, port-ruling-contcohom-toprep]
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -57,6 +57,81 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10 (worker, worktree_000309): all five modules ported, green, warning-free.
+  - ContinuousInfResUSideColimit: reshaped (one statement, functor-level -> object-level continuousCohomology n
+    (discreteModel …), matching the landed uSideLayerColimitIso); recorded in tasks/sources/reshaped_modules.json
+    (was not on the original list).
+  - ContinuousInflationRestriction (reshaped): fixedRep -> Rep.quotientToInvariants, CFT.Foundations.infTransEquiv ->
+    QuotientGroup.quotientQuotientEquivQuotient, CFT.Foundations.map_hom_congr -> groupCohomology.map_congr
+    (binder trap: `(ψ := 𝟙 _) hid ?_ n`), continuousInflationMap/continuousInf take `discreteModel A` and
+    `(U : Subgroup G)`. The duplicated eps'-bridge of mono_inflationMap / isIso_inflationMap_one is extracted as
+    `exists_iso_comp_inf_eq_inflationMap`. revCoeffIso tagged @[implicit_reducible] (wrapper; mirror of
+    infTransCoeffIso); its synthInstance/respectTransparency.types options are no longer needed.
+  - ResSylowClosed (reshaped): statement of exists_layer_res_zero_mixed along the table; needs `open … TopRep` (without it
+    the statement elaborates into a 200000-heartbeat whnf timeout); unused [T2Space G] dropped from the variable line.
+  - InvLimPrimaryStabEquiv: normFiltrationQuotAddHom and evalPrimaryHom tagged (wrappers); new API lemma
+    mem_invLimPrimary_iff_qm in UniversalNorms; evalPrimaryHom_bijective (146 lines) split into
+    normFiltrationQuotAddHom_comp_apply, primaryComponentMap_normFiltrationQuotAddHom_{comp_apply,val},
+    evalPrimaryHom_{injective,surjective}_of_bijective; normFiltrationPrimaryTransition_bijective uses the new general
+    primaryComponentMap_bijective_of_surjective. Three synthInstance options were unnecessary (one kept, on evalPrimaryHom).
+  - TateLES: tateδ -> TateCohomology.δ, tate_exact₁/₃ -> TateCohomology.exact₁/₃, fixedRep -> Rep.quotientToInvariants,
+    Foundations.tateCohomologyFunctor -> tateCohomologyFunctor (proof site). 6 of 8 respectTransparency.types options and
+    the maxRecDepth option were removable; 8 of 9 erw are rw (the one kept, continuous_tateProfiniteδNeg's
+    `erw [hom_pi, limMap_π M V, …]`, fails as rw: `F.obj V` vs `V.1` only up to unfolding trivializingIncl).
+    Extracted exists_trivializingSubgroup_int and tateProfiniteδPSeam_target_map_injective; length reviews written.
+  - Tagged @[implicit_reducible] (all transparent wrappers, verdict files under dashboard/definitions/):
+    TateConnecting: finiteLayerConnectingNatTrans, tateProfiniteConnectingNatTrans, tateProfiniteδPPos, tateProfiniteδPSeam;
+    TateColimitExact: finiteLayerMiddleShortComplex, finiteLayerMiddleShortComplex₂, tateConnectingLayerShortComplex;
+    TateLES: tateProfinitePadicMap, tateProfiniteFiniteLayerNatTrans, tateProfiniteδPos. After the tags: hidden ours 0.
+  - Round 2 (review): the `difficult` verdict on tateProfinite was wrong. tateProfinitePadicLES_exact₁_w_seam now goes
+    through new API lemmas (TateLES) eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap /
+    colimit_ι_comp_eqToHom_comp_tateProfiniteMap, tateProfiniteδPSeam_factorsThroughFixedLayer, and term-mode
+    Category.assoc at the δ/iso/colimit.ι junctions; marker and annotation removed. seamcheck: the row is hidden with
+    needs = [Rep.quotientToInvariantsFunctor, groupCohomology.functor] (upstream only), needs_ours = []; verdict
+    CFT.ProfiniteCohomology.tateProfinite.json is now api-lemma (all three attempts recorded).
+  - Round 2: extracted limMap_comp_initialLimitIso_inv / initialLimitIso_hom_comp_limMap (limit-side twin of
+    colimit.pre_map, general J K C) and the layerwise zero identities whiskerLeft_g_comp_tateProfiniteConnectingNatTrans /
+    tateProfiniteConnectingNatTrans_comp_whiskerLeft_f; exact₁_w_neg, exact₁, exact₃_w, exact₃ use them (exact₃_w and
+    exact₁_w_neg are now 7-line proofs). Stale `sorry -- proof:` wording removed from the three section docstrings.
+  - Round 2, after merging port/cft (gate now runs the ours-blocked check on uncaptured rows): continuous_tateProfiniteδNeg
+    was a real hidden ours seam (closing `rfl` read `.app` of tateProfiniteConnectingFiniteLayerNatTrans); tagged that
+    NatTrans (wrapper, verdict file), probe OK. tateProfiniteLES_exact₂'s ours-blocked check is undecided at 1M units
+    (out of budget after ~1200 s; listed, not failed by the gate); its superset names tateProfiniteMap (verdict api-lemma).
+  - Unmeasured by the gate (default-transparency recheck times out, `captured: false`): TateLES.tateProfiniteLES_exact₂
+    (superset needs tateProfiniteMap, verdict api-lemma) and continuous_tateProfiniteδNeg (deflation, api-lemma).
+  - Round 3 (review): extracted finalColimitIso_hom_comp_colimMap (colimit-side twin of initialLimitIso_hom_comp_limMap,
+    general J K C, proof `colimit.hom_ext` + `simp`) and used it at the six inline finality-naturality squares (exact₂_all,
+    comp_zero₃_pos, exact₃_pos, PadicLES_exact₁_w_pos, LES_exact₁_w_pos, LES_exact₁_pos); deleted the two `have … := rfl`
+    ladders (`hpre`, `hiso`) restating `colimitIso.hom = colimit.pre`. Restating `change`s for tateProfinitePadicMap in
+    comp_zero₃_pos/comp_zero₃ became `rw [tateProfinitePadicMap(, tateProfiniteδPNeg | tateProfiniteδPSeam)]`; the one
+    inside the `ShortComplex.mk` proof field of PadicLES_exact₂'s statement was left alone (statement text).
+  - Gate (round 1): GATE PASS (163 theorems in 8 modules; hidden ours 0; declared ours 1).
+
+  Round 4 (pre-merge gate failure: `mem_invLimPrimary_iff` declared twice): l33-2's TateProfiniteSeamZeroDeltaBridgeCompat
+  landed the same API lemma (spelled with `QuotientAddGroup.map` instead of `qm`) while this task added it to
+  UniversalNorms. Deleting the BridgeCompat copy fails rule 5 (the gate diffs existing files against the integration
+  baseline, so a removed declaration is a changed statement); renamed ours to `mem_invLimPrimary_iff_qm` (UniversalNorms,
+  used by InvLimPrimaryStabEquiv) and left BridgeCompat untouched. invLimPrimary verdict file updated.
+  Lessons:
+  - Next time you add an API lemma to an already-landed shared module (UniversalNorms), `git grep` the name on port/cft
+    right before reporting: a parallel slab can add the same lemma downstream and the merge fails with `already declared`; resolve by renaming your new lemma, not by deleting the landed one (rule 5 counts it as removed).
+  - Next time a reshaped statement times out at `whnf` while elaborating (not in the proof), check the `open` line first:
+    the landed modules `open … TopRep`, and without it `continuousInf (discreteModel A) n U ξ` spins for 200000 heartbeats.
+  - Next time, test every `set_option … in` and `erw` of a module in two scratch copies at once (all options removed /
+    all erw→rw), compiled with `lake env lean`: one compile each tells you which ones are load-bearing (TateLES: 2 of 8, 1 of 9).
+  - Next time, watch for port-source theorems with `set_option synthInstance.maxHeartbeats` and a comment ABOVE it: the
+    maxHeartbeats linter wants the comment directly below the `set_option … in` line.
+  - Next time a proof fails only because a composite of a def's body is type-correct at default transparency alone
+    (`simp only [Category.assoc]` "made no progress … not type-correct under the implicit transparency level"),
+    reassociate in term mode (`(Category.assoc _ _ _).trans (congrArg (_ ≫ ·) h)`): the elaborator unifies at default,
+    and seamcheck then names the real (often Mathlib-only) load-bearing set instead of the def you were blaming.
+  - Next time before writing a `difficult` verdict, read which tactic first fails in a no-marker scratch compile: the
+    quoted error names the obstruction; a `simp` through `Int.toNat_one` inside an `eqToHom` drags the dite-defined
+    object (tateProfinite) into `needs`, a general-`i` API lemma used by `have` at the literal avoids it.
+  - Next time you extract a naturality lemma for one side (limits), extract its dual (colimits) in the same pass and grep
+    for `colimit.pre_map` / `Final.colimitIso` restatements: a term-mode `colimit.pre_map` closing `colimitIso.hom ≫ …`
+    matches only at default transparency and puts `Functor.Final.colimitIso` in seamcheck's needs at every copy.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 32).
+  harvested: port-slab-13-finalize

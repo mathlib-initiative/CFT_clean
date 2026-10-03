@@ -6,9 +6,14 @@
    "fix": "what-if: allow `coinvChangeHom` to unfold at .implicit (equivalent to tagging it `@[implicit_reducible]`)",
    "outcome": "no effect: coinvChangeHom_dNext and coinvChangeHom_map_comp fail(s) at exactly the same application node with the definition allowed as without it, so the definition is not load-bearing there (the failing node is the `erw [coinvChangeHom_mk]` / `erw [coinvTensorObj_map_mk]` step, where the goal's `Coinvariants.mk` is indexed by `((curriedTensor (Rep k S)).obj A).obj X).ρ` and the lemma's by `A.ρ.tprod X.ρ`)",
    "evidence": "scratch probe .lake/probe/Probe.lean (seamcheck.py's `strict` checker, run on the stored proof terms with an explicit allow-list): the .implicit re-check with the 7 CFT definitions of the finalize's traces allowed to unfold reports the identical ARG failure for coinvChangeHom_dNext and coinvChangeHom_map_comp (probe.rows `[none]` vs `[ours]` lines); seamcheck (.lake/seams.json, 2026-09-30) marks the rows `captured: false`, i.e. its raw default-transparency trace, not a load-bearing set."
+  },
+  {
+   "fix": "api-lemma at Mathlib's spelling: `coinvChangeHom_coinvariantsTensorMk (η) (a) (b) : coinvChangeHom ψ coeff η (coinvariantsTensorMk A₁ X a b) = coinvariantsTensorMk A₂ Y (coeff.hom a) (η.hom b) := rfl` (the one declaration typed across the tprod/functor-object diamond), consumers' generator proofs switched from ModuleCat.hom_ext + Coinvariants/TensorProduct induction to `coinvariantsTensor_hom_ext` + plain `rw`",
+   "outcome": "coinvChangeHom_dNext and coinvChangeHom_map_comp compile with NO respectTransparency marker and no erw (−3 erw, −2 markers); the `refine coinvariantsTensor_hom_ext …` steps pass under `with_implicit`; the former terminal `rfl` of coinvChangeHom_map_comp (`((resFunctor ψ).map θ).hom` vs `θ.hom`) is replaced by `simp only [Rep.resMap_hom_apply]`, which passes under `with_implicit`. changeOfGroupNormalFormWitness_eq_coinvChangeMap was tried with the same API plus `coinvChangeMap_f_coinvariantsTensorMk`: the outer `coinvTensorObj_map_coinvariantsTensorMk (cmp₁.f i) a b` rewrite finds no instance (the composite `c₁.f i ≫ (coinvChangeMap …).f i ≫ c₂.f i` carries its intermediate objects as `(barResolution k S).complex.X i` while coinvChangeMap's are `(barComplex k S).X i`; Rep.barResolution is a plain Mathlib def), so its three erw stay; reverted.",
+   "evidence": "lake build CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc (22 s per iteration), with_implicit scratch build; seamcheck .lake/debt-seams-s2.json"
   }
  ],
  "reason": "Not a transparent wrapper: a `Representation.Coinvariants.lift` carrying a well-definedness proof (S₁-invariance), so tagging is not licensed. Its API is the generator formula `coinvChangeHom_mk` (proved from the equation lemma + `Coinvariants.lift_mk`), which every consumer uses instead of unfolding. The recorded rows that mention it are Mathlib-side seams (see the per-theorem annotations in dashboard/annotations.json).",
  "task": "port-slab-02-fix-1",
- "date": "2026-09-30"
+ "date": "2026-10-03"
 }

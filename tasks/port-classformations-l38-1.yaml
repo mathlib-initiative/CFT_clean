@@ -1,8 +1,8 @@
 schema_version: "1"
 id: port-classformations-l38-1
 title: "Port 1 ClassFormations module(s), import level 38, slab 15: FlexibilityEpiFibreSystem"
-status: open
-priority: default
+status: complete
+priority: high
 depends_on: [port-classformations-l04-1, port-classformations-l08-1, port-classformations-l12-4, port-classformations-l25-1, port-classformations-l26-1, port-classformations-l27-1, port-classformations-l27-2, port-classformations-l28-1, port-classformations-l29-1, port-classformations-l30-2, port-classformations-l35-1, port-classformations-l36-1, port-classformations-l37-1, port-finitereciprocity-l01-1, port-profinitecohomology-l02-1, port-profinitecohomology-l20-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
 description: |
@@ -59,3 +59,21 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonposDomain.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 61. Moved to `port-classformations-l61-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerCodomainBridge.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 61. Moved to `port-classformations-l61-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 38).
+  2026-10-03 (port-classformations-l38-1, worker): FlexibilityEpiFibreSystem ported, green, GATE PASS.
+  - Retired names: `CFT.Foundations.tateCohomologyFunctor` -> Mathlib `tateCohomologyFunctor` (map row); `fixedRep A U.toSubgroup`
+    -> `Rep.quotientToInvariants A U.toSubgroup` (map row, 2 sites); deprecated `Set.mem_setOf_eq` gone with the API lemma below.
+  - Seams: `flexEpiFibreSet` api-lemma (`mem_flexEpiFibreSet`, Iff.rfl); `flexEpiFibreObj` (`TopCat.of` of the subspace) and
+    `flexEpiFibreFunctor` (`Functor.mk` of known objects/maps, Prop laws) tagged `@[implicit_reducible]`; verdicts under
+    dashboard/definitions/. hidden ours 4 -> 0; 3 hidden convention-only left (`Set.Nonempty`, `Functor.sections`, `Function.Injective`).
+  - The per-declaration `set_option backward.isDefEq.respectTransparency.types false in` (and its BUMP comment) on
+    `flexibilityComparison_epi_le_negTwo` was not load-bearing after the renames: removed, build green.
+  - Warnings: `letI`/`haveI` -> `let`/`have` (13); `omit [TotallyDisconnectedSpace G] in` on `mem_flexEpiFibreSet`,
+    `flexEpiFibreMap_mem`, `flexEpiFibreSet_isClosed`, `flexEpiFibreFunctor_obj_compactSpace`, `flexEpiFibreFunctor_obj_t2Space`
+    (sigdiff accepts; disclosed per TechDebt.md §21 / l22-1 item 13). No erw, no map entries.
+  - Long proof: `flexibilityComparison_epi_le_negTwo` (~40 lines after golfing two `intro; exact` into terms): three-questions
+    comment added; length necessary, Kőnig part already extracted.
+  Lessons:
+  - next time, try deleting an inherited per-declaration `…respectTransparency.types false in` BUMP marker once the retired names are
+    repointed — here it was dead (build green without it), and leaving it would have been a declared marker for nothing.
+  - next time, a new `mem_<fibreSet>` API lemma inherits the section instances: put `omit [TotallyDisconnectedSpace G] in` on it at once,
+    or every consumer that already omits it fails with `failed to synthesize TotallyDisconnectedSpace G` at the `rw`.

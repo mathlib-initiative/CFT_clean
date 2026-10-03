@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.normFiltrationQuotAddHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] normFiltrationQuotAddHom in CFT/ProfiniteCohomology/InvLimPrimaryStabEquiv.lean (defining module)",
+   "outcome": "works: no theorem of the module names it in `needs`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.InvLimPrimaryStabEquiv: hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `QuotientAddGroup.map _ _ (AddMonoidHom.id _) _`, the same shape as the tagged CFT.ProfiniteCohomology.qm.",
+ "task": "port-profinitecohomology-l32-1",
+ "date": "2026-10-03"
+}

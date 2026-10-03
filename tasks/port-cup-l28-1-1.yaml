@@ -88,3 +88,4 @@ notes: |
   - `lake env lean CFT/Cup/FunctorialTate.lean` re-elaborates this 3000-line module in ~11 s
     wall: iterate on a copy under `.lake/` while seamcheck (which reads the source for markers)
     runs on the committed file.
+  harvested: port-slab-13-finalize

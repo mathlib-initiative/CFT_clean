@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.invLimLayerMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `invLimLayerMap` in CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: module builds green and warning-free; the seams it caused are gone",
+   "evidence": "before: seamcheck named `invLimLayerMap` in the load-bearing set of kerPrimaryQuotEquiv_symm_naturality, tensorPadic_equiv_invLim_padic'_naturality (.lake/seams3.json); after tagging the 13 wrappers of the module: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.ClassFormations.TateProfiniteZeroPadicBridge -> no hidden `ours` row with a captured load-bearing set; the module has no importer in this repository yet."
+  }
+ ],
+ "reason": "Transparent wrapper: the known map `QuotientAddGroup.map (B_ l) (C_ l) φ _`.",
+ "task": "port-classformations-l31-2",
+ "date": "2026-10-03"
+}

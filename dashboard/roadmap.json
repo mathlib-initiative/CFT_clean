@@ -1,6 +1,6 @@
 {
  "_comment": "Hand-curated judgement that generate.py renders into SUMMARY.md. Counts are NEVER stored here — the generator recounts them from the tree on every run, so this file cannot go stale about numbers. Determining that a declaration is a *pure alias* requires reading it; that judgement is what lives here.",
- "updated": "2026-10-02",
+ "updated": "2026-10-03",
  "aliases": [],
  "not_aliases": [
   {
@@ -373,6 +373,18 @@
    "commit": "092770054",
    "date": "2026-10-02",
    "note": "57 modules; clean at slab level (945 theorems, hidden 0, declared 9, 89 tags); one proof-only fix by the finalize (finiteLayerCompatSquare_negOne); the PR carried the 3 lessons the harvest budget had dropped (§F38 coverage check)"
+  },
+  {
+   "label": "Port slab 11 (PR #31)",
+   "commit": "e806abff8",
+   "date": "2026-10-03",
+   "note": "31 modules (19 re-leveled to 44–52); clean at slab level (235 theorems, hidden 0, declared 1); the finalize re-checked its 8 hb-timeout rows at 40M and fixed 2 hidden seams before landing; 4 lessons re-harvested (§F38)"
+  },
+  {
+   "label": "Port slab 12 (PR #32)",
+   "commit": "493183ecb",
+   "date": "2026-10-03",
+   "note": "37 modules (34 re-leveled to later slabs; 7 chunks empty); clean at slab level (272 theorems, hidden 0, declared 3, 0 hb-timeout); the finalize's new ours-blocked probe judged the 9 uncaptured ours rows and fixed 2 hidden seams in Cup.FunctorialTate before landing; 5 lessons re-harvested (§F38)"
   }
  ]
 }

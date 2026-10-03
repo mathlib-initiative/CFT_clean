@@ -18,6 +18,8 @@ a timeout, and must not read as "0 hidden seams".  Cases:
   * a `superset` row (--upstream superset: no `ours` constant recorded, not minimised) is captured;
   * HB-TIMEOUT rows are kept by name (`hb_timeout_rows`), `hb-recheck=<units>` rows parse, a re-checked
     FAIL row is an ordinary (hidden `ours`) FAIL in the module JSON, and the budget reaches the template;
+  * `blockours=OK|FAIL|HB-TIMEOUT` columns (the ours-blocked `.default` check of an uncaptured row) parse, also
+    after `hb-recheck=`, reach the module JSON, and the budget and the source's declared names reach the template;
   * a Lean `error(<kind>):` line is a script error;
   * the slice count follows the threshold.
 """
@@ -139,6 +141,32 @@ expect("then 0 else 0" in sc.render_template("CFT.X", ""), "re-check off by defa
 expect("(units := budget)" in sc.render_template("CFT.X", ""), "the FAIL path runs at the row's budget")
 expect("(hb := decide (rc > 0))" in sc.render_template("CFT.X", ""), "a re-checked row skips the leave-one-out")
 expect(not sc.parse_row(FAIL_NEW)["hb_superset"], "a min row is not an hb-superset row")
+# ours-blocked `.default` check of uncaptured rows (task port-slab-12-finalize-1): trailing `blockours=` columns
+BO_FAIL = (NOTCAP + "\t2\tblockours=FAIL\tblockours-ms=2009\tblockours-err=ARG Eq.trans (a = b) ≠ c")
+BO_HB = (NOTCAP + "\t2\thb-recheck=40000000\tblockours=HB-TIMEOUT\tblockours-ms=105000")
+r = sc.parse_row(BO_FAIL)
+expect(not r["captured"] and r["blockours"] == "FAIL" and r["blockours_ms"] == 2009
+       and r["blockours_err"] == "ARG Eq.trans (a = b) ≠ c" and r["hb_recheck"] == 0, f"blockours FAIL row: {r}")
+r = sc.parse_row(BO_HB)
+expect(r["blockours"] == "HB-TIMEOUT" and r["hb_recheck"] == 40000000 and r["blockours_err"] == "",
+       f"blockours after hb-recheck: both trailing columns parse: {r}")
+expect(sc.parse_row(NOTCAP)["blockours"] is None and sc.parse_row(FAIL_NEW)["blockours"] is None,
+       "rows without the column: check not run")
+m = sc.summarise_module("CFT.X", [sc.parse_row(x) for x in (OK_A, BO_FAIL, BO_HB, NOTCAP)], True, False, [],
+                        Path("/nonexistent/CFT/X.lean"), 1500)
+expect(m["blockours"] == {"OK": 0, "FAIL": 1, "HB-TIMEOUT": 1} and [x["name"] for x in m["blockours_rows"]] == ["CFT.X.d", "CFT.X.d"]
+       and m["fails"][0]["blockours"] == "FAIL" and "Eq.trans" in m["fails"][0]["blockours_err"] and "blockours_units" in m,
+       f"module JSON: blockours counts, rows and per-fail fields: {m.get('blockours')} {m.get('blockours_rows')}")
+t = sc.render_template("CFT.X", "", blockours=1000000, markers={"foo": {"marker_core": True}, "Bar.baz": {"marker_core": False}})
+expect("let boUnits : Nat := 1000000" in t and '("Bar.baz", false), ("foo", true)' in t
+       and "declaredInSource SeamCheck.markers false n" in t and "{boCol}" in t,
+       "the ours-blocked budget, the source markers and the column reach the template")
+t = sc.render_template("CFT.X", "")
+expect("let boUnits : Nat := 0" in t and "SeamCheck.markers : List (String × Bool) := []" in t, "ours-blocked check off by default")
+expect("declaredInSource SeamCheck.markers true n" in sc.render_template("CFT.X", "", blockours=1, file_core=True),
+       "a file-level marker declares every row")
+expect(sc.lean_str('a"b\\c') == '"a\\"b\\\\c"', "Lean string escaping of quotes and backslashes")
+
 # Lean >= 4.2x writes `error(<kind>):`; such a template failure must surface as a script error
 _, _, _, errs, _ = sc.merge_slices([slice_([], None, out="t.lean:239:20: error(lean.synthInstanceFailed): failed")], 1)
 expect(len(errs) == 1, f"`error(<kind>):` lines are script errors: {errs}")

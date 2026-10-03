@@ -1,0 +1,34 @@
+schema_version: '1'
+id: port-slab-13-finalize-1
+title: 'seamcheck: run the ours-blocked check on uncaptured heartbeat-DEFAULT-FAIL rows whose (prefix) trace names no ours constant'
+status: open
+priority: default
+depends_on: []
+summary: seamcheck's in-run ours-blocked `.default` check (`--uncaptured-ours-check-units`, port-slab-12-finalize-1) only judges
+  uncaptured rows whose recorded `needs` holds an `ours` constant. A heartbeat-`DEFAULT-FAIL` row records a prefix of the
+  unfolded set, not a superset, so an empty `needs_ours` proves nothing; slab 13 had a hidden `ours` seam behind exactly such a
+  row. Extend the check (and the gate) to those rows, and measure the cost.
+description: |
+  Found by `port-slab-13-finalize` (tasks/sources/slab-13-report.md §4). `CFT.ProfiniteCohomology.TateLES.tateProfiniteLES_exact₁`
+  was reported `captured: false`, `default: DEFAULT-FAIL` (the 400k `.default` re-check timed out at `whnf`), `needs_ours []`
+  (87 recorded constants, all Mathlib): seamcheck did not run the ours-blocked check on it, and `port_gate_check.py seams` passed
+  it unjudged. `PROBE_TAG=e1 BLOCK_UNITS=6000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ProfiniteCohomology.TateLES
+  CFT.ProfiniteCohomology.tateProfiniteLES_exact₁` FAILED in 648 s: `ARG Eq.trans (Category.assoc …) … ≠ … { …, f :=
+  tateProfiniteδNeg …, … }.f = …` — `simp only [tateProfiniteδNeg, …]` delta-unfolded the def (fixed proof-only by the
+  finalize: `simp only [Iso.trans_hom, eqToIso.hom]; rw [tateProfiniteδNeg]; simp only […]`, probe OK after, 662 s). Its twin
+  `tateProfiniteLES_exact₃` (also DEFAULT-FAIL, `needs_ours []`) probed OK (649 s).
+
+  What to do:
+  1. In `dashboard/tools/seamcheck.py`, select for the ours-blocked check every NOT-CAPTURED FAIL row of an undeclared theorem
+     that either names an `ours` constant (as now) **or** has `default == DEFAULT-FAIL` (heartbeat). Keep the row column
+     `blockours=OK|FAIL|HB-TIMEOUT`; the gate already charges FAIL as hidden `ours` and lists HB-TIMEOUT rows.
+  2. Self-test (dashboard/tools/test_seamcheck_*.py style): a DEFAULT-FAIL row with an empty `needs_ours` is selected.
+  3. Measure the gate cost on `CFT.ProfiniteCohomology.TateLES` (3 such rows; the in-run check ran 1175 s on
+     `tateProfiniteLES_exact₂` at 1M and timed out) side by side with the check off: per-row Lean time is not wall time when the
+     module's slowest slice dominates (TechDebt §20, `port-slab-12-finalize-1`). Record the numbers in `scripts/port-gate.sh`'s
+     comment and TechDebt-bound notes.
+  4. Re-run the slab-13 measurement of the changed selector on `CFT.ProfiniteCohomology.TateLES`
+     `CFT.ClassFormations.TateLESAMiddleLimitCompact` to confirm it now reports the rows.
+notes: |
+  Filed 2026-10-03 by port-slab-13-finalize; non-blocking (precedent: port-slab-12-finalize-1). The finalize's own
+  probes are in tasks/sources/slab-13-report.md §4.

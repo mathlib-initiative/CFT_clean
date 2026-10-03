@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-tatenakayama-l50-1
 title: "Port 1 TateNakayama module(s), import level 50, slab 18: InvGroupIso"
 status: open
-priority: default
+priority: high
 depends_on: [port-finitereciprocity-l48-1, port-finitereciprocity-l49-1, port-tatenakayama-l43-1, port-tatenakayama-l45-1]
 summary: "Port 1 module(s) of CFT.TateNakayama from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
 description: |

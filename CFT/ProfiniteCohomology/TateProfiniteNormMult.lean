@@ -490,6 +490,41 @@ noncomputable def tateProfiniteZero_padic_addEquiv [Module.Finite ℤ A]
       { toFun := id, invFun := id, left_inv := fun _ => rfl, right_inv := fun _ => rfl,
         map_add' := fun _ _ => rfl }
 
+/-- The cofinality hypothesis `hcof` that `tateProfiniteZero_padic_addEquiv` feeds to
+`normPadicCofinalEquiv`, stated over the `AddCommGroup.toIntModule` structure on `A^G` that
+`normPadicCofinalEquiv` uses (`exists_normFiltration_le_pow` is over the `Submodule.module` copy;
+the two are `Subsingleton`-equal, hence `convert`). -/
+theorem exists_normFiltration_le_smulRange [Module.Finite ℤ A] (hd : IsDiscrete A)
+    (p : ℕ) [Fact p.Prime]
+    (hG : ∀ n : ℕ, ∃ V : OpenNormalSubgroup G,
+      (p ^ n : ℕ) ∣ Nat.card (G ⧸ (V : Subgroup G))) (N : ℕ) :
+    ∃ V : OpenNormalSubgroup G, normFiltration A V ≤ AddMonoidHom.range
+      ((@smulAddHom ℤ ↥A.ρ.invariants _ _ (AddCommGroup.toIntModule _)) ((p : ℤ) ^ N)) := by
+  obtain ⟨V, hV⟩ :=
+    exists_normFiltration_le_pow A (exists_openNormal_fixed A hd).choose_spec p hG N
+  exact ⟨V, by convert hV using 2⟩
+
+/-- `tateProfiniteZero_padic_addEquiv` applied to `x` is `normPadicCofinalEquiv` followed by the
+identity `Module ℤ` transport `A^G ⊗ ℤ_p → (invariantsFunctor ℤ G).obj A ⊗ ℤ_p`. The hypotheses
+`hfin`/`hdir`/`hcof` of `normPadicCofinalEquiv` (and its `Module.Finite` instance) are free
+(`Prop`s, so any proofs agree with the ones the `def` builds), so consumers rewrite with this
+lemma instead of unfolding the definition. -/
+theorem tateProfiniteZero_padic_addEquiv_apply [Module.Finite ℤ A]
+    (hd : IsDiscrete A) (p : ℕ) [Fact p.Prime]
+    (hG : ∀ n : ℕ, ∃ V : OpenNormalSubgroup G,
+      (p ^ n : ℕ) ∣ Nat.card (G ⧸ (V : Subgroup G)))
+    [@Module.Finite ℤ ↥A.ρ.invariants _ _ (AddCommGroup.toIntModule _)]
+    (hfin hdir hcof) (x : ↥(invLimPrimary (normFiltration A) p)) :
+    tateProfiniteZero_padic_addEquiv A hd p hG x
+      = TensorProduct.congr
+          (@AddEquiv.toIntLinearEquiv (↥A.ρ.invariants) (↥((invariantsFunctor ℤ G).obj A))
+            _ _ (AddCommGroup.toIntModule _) ((invariantsFunctor ℤ G).obj A).isModule
+            { toFun := id, invFun := id, left_inv := fun _ => rfl, right_inv := fun _ => rfl,
+              map_add' := fun _ _ => rfl })
+          (LinearEquiv.refl ℤ ℤ_[p])
+          (normPadicCofinalEquiv p (normFiltration A) hfin hdir hcof x) :=
+  rfl
+
 /-- Nonempty corollary of the canonical `tateProfiniteZero_padic_addEquiv`, kept as
 a drop-in for existing consumers. -/
 -- blueprint.tex profinite-cohom:topology (ii) (`Ĥ⁰(G,A)(p) ≅ A^G ⊗ ℤ_p`)

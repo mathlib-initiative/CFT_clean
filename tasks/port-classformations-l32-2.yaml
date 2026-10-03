@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l32-2
 title: "Port 2 ClassFormations module(s), import level 32, slab 13: TateProfiniteSeamZeroDelta, UNSurjectivityColumnBoundaryConeContinuity"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l15-4, port-classformations-l16-3, port-classformations-l17-2, port-classformations-l29-2, port-classformations-l31-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,21 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 32).
+  Session 1 (2026-10-03): both modules copied verbatim from port-source and green at once (no retired names).
+  - TateProfiniteSeamZeroDelta: `omit [TotallyDisconnectedSpace G] in` on the two theorems (`_apply`,
+    `_mem_pSylow`; unusedSectionVars, not flagged by sigdiff — disclosed). `_mem_pSylow` was a hidden upstream
+    seam (needs `AddSubgroup.subtype`: the term-mode `map_mem_abelianProfinitePSylow … y.2` matched the
+    `.comp subtype` composite by unfolding); now `rw [tateProfiniteSeamZeroDelta_apply]` (rfl-api) then the same
+    term — seam-free (seamcheck fail 0).
+  - UNSurjectivityColumnBoundaryConeContinuity: no theorem uses `[TotallyDisconnectedSpace G]`, so it is dropped
+    from the `variable` line (TechDebt.md Part I §12 table, unusedSectionVars row). One hidden seam remains,
+    `unSurjColumnδFlex_continuous`, load-bearing set Mathlib-only (`tateCohomologyFunctor`, `tateComplexFunctor`,
+    `HomologicalComplex.homology{,Functor}`, `shortComplexFunctor{,'}`): the explicit middle topology
+    `unResidualLayerTopology` is typed on `(tateComplex _).X`-homology while `unSurjColumnδ_continuous` states it
+    on the `tateCohomologyFunctor` object; upstream, not budgeted, left hidden (gate tolerates hidden upstream).
+  - No `CFT.*` definition load-bearing in either module: no verdict files, no annotations, no tags.
+  Lessons:
+  - next time, when a term-mode proof of a fact about `f.comp S.subtype` applied to `y` is a hidden seam on
+    `AddSubgroup.subtype`, rewrite with the definition's rfl `_apply` lemma first; the lemma is rfl-api and the
+    remaining term then checks at `.implicit`.
+  harvested: port-slab-13-finalize

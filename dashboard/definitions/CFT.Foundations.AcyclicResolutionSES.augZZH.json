@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolutionSES.augZZH",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers go through `augZZH_f` (inside the new `*ToSeam_eq_of` uniqueness lemma)",
+   "outcome": "landed; no consumer outside the defining lemma unfolds it",
+   "evidence": "seamcheck .lake/seams5.json: only the defining lemma needs it (inherited row)"
+  }
+ ],
+ "reason": "`Exact.lift` of known maps with a proof obligation; its API is the defining lemma `augZZH_f`.",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

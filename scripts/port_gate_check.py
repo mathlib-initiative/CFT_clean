@@ -510,6 +510,26 @@ def hb_report(d):
                         "re-measure with `seamcheck.py --hb-recheck-units 40000000`):")
     return lines, rechecked
 
+def blockours_report(d, uncaptured_unjudged):
+    """Lines for the ours-blocked `.default` check of uncaptured rows (task port-slab-12-finalize-1): every row whose
+    check ran out of budget (`blockours: HB-TIMEOUT`, undecided -- listed by name like an hb-timeout row), and every
+    uncaptured hidden row naming `ours` constants that was not judged because the JSON predates the check or the
+    check was off (`uncaptured_unjudged`: (module, name, ours, why)). A `blockours: FAIL` row is not listed here:
+    it is a hidden `ours` seam (rule 2)."""
+    lines, counts = [], {"OK": 0, "FAIL": 0, "HB-TIMEOUT": 0}
+    for m in d["modules"]:
+        for x in m.get("blockours_rows") or []:
+            if x.get("status") in counts: counts[x["status"]] += 1
+            if x.get("status") == "HB-TIMEOUT":
+                lines.append(f"     {m['module']}::{x['name']}  (ours-blocked .default check out of budget "
+                             f"{m.get('blockours_units')} units after {x.get('ms')} ms: undecided -- probe it with "
+                             "dashboard/tools/seam_blockours_probe.py and a larger BLOCK_UNITS)")
+    for mod, name, ours, why in uncaptured_unjudged:
+        lines.append(f"     {mod}::{name}  uncaptured, names {', '.join(ours[:4])}{' …' if len(ours) > 4 else ''}: NOT JUDGED ({why})")
+    if lines:
+        lines.insert(0, "   uncaptured rows the ours-blocked check could not decide (neither OK nor a seam -- probe each):")
+    return lines, counts
+
 def cmd_seams(seams_json, files):
     d = json.load(open(seams_json))
     conv = set(json.load(open(REPO / "dashboard/convention.json"))["constants"])
@@ -523,6 +543,7 @@ def cmd_seams(seams_json, files):
     base_srcs = {}   # module -> merge-base source (None for new modules)
     budget = min([slabs[m]["budget"] for m in mods if m in slabs] or [10])
     hidden, unannotated, bad_attempt, declared, theorems = [], [], [], [], 0
+    uncaptured_unjudged = []   # (module, name, ours, why): uncaptured hidden rows naming ours constants, no blockours verdict
     timed_out_new = []
     for m in d["modules"]:
         theorems += m["ok"] + m["fail"]
@@ -547,7 +568,21 @@ def cmd_seams(seams_json, files):
         if m["module"] not in base_srcs: base_srcs[m["module"]] = show(base, str(p)) if base else None
         inherited_n = 0
         for f in m["fails"]:
-            if not f.get("captured"): continue
+            # An uncaptured row (`.default` recording or minimisation did not converge) has an unminimised `needs`;
+            # it used to be skipped outright, and 2 of slab 12's 9 uncaptured hidden rows naming `ours` constants
+            # were seams. Since task port-slab-12-finalize-1 seamcheck (`--uncaptured-ours-check-units`) runs the
+            # ours-blocked `.default` check on such rows: `blockours: FAIL` = an `ours` definition is load-bearing,
+            # judged below as hidden `ours` (rule 2, `needs` = the unminimised `ours` part); OK / HB-TIMEOUT / not
+            # run stays unjudged (HB-TIMEOUT and not-run rows are listed by name).
+            bo_fail = not f.get("captured") and f.get("blockours") == "FAIL" and not f["declared"]
+            if not f.get("captured") and not bo_fail:
+                ours_u = sorted(set(ours_needs(f)) - conv)
+                if ours_u and not f["declared"] and not f.get("blockours"):
+                    if "blockours_units" not in m: why = "seamcheck JSON predates the ours-blocked check"
+                    elif not m.get("blockours_units"): why = "ours-blocked check off: --uncaptured-ours-check-units 0"
+                    else: why = "the check did not run on this row (seamcheck saw it as declared: source changed since?)"
+                    uncaptured_unjudged.append((m["module"], f["name"], ours_u, why))
+                continue
             res = set(f.get("needs") or []) - conv
             ours = sorted(set(ours_needs(f)) - conv)
             if not ours: continue                                    # convention / upstream: not budgeted
@@ -557,7 +592,9 @@ def cmd_seams(seams_json, files):
             if not f["declared"]:
                 if short in baseline.get(m["module"], []): continue          # inherited debt, tracked by the dashboard, not this PR's
                 if inherited_theorem(base_srcs[m["module"]], src, short): inherited_n += 1; continue   # theorem text unchanged since the merge base
-                hidden.append((m["module"], short, ours)); continue
+                hidden.append((m["module"], short, ours if not bo_fail else
+                               ours + ["(uncaptured: unminimised; ours-blocked .default check FAILED: "
+                                       + (f.get("blockours_err") or "")[:200] + ")"])); continue
             declared.append((m["module"], short))
             keys = [k for k in ann if k.startswith(m["module"] + "::") and (k.endswith("::" + short) or ("::" + short + "::") in k)]
             entries = [ann[k] for k in keys if isinstance(ann[k], dict) and ann[k].get("cause") in ("construction", "upstream", "perf")]
@@ -582,11 +619,14 @@ def cmd_seams(seams_json, files):
     unmeasured = unmeasured_modules(d)
     hb = sum(m.get("hb_timeout", 0) for m in d["modules"])
     hb_lines, rechecked = hb_report(d)
+    bo_lines, bo_counts = blockours_report(d, uncaptured_unjudged)
     print(f"   seams: {theorems} theorems in {len(d['modules'])} module(s); hidden ours {len(hidden)}; declared ours {len(declared)}; mode {cfg.get('mode')}"
           + (f"; hb-timeout {hb}" if hb else "")
           + (f"; hb-recheck " + ", ".join(f"{k} {v}" for k, v in rechecked.items() if v) if any(rechecked.values()) else "")
+          + (f"; uncaptured ours-blocked " + ", ".join(f"{k} {v}" for k, v in bo_counts.items() if v) if any(bo_counts.values()) else "")
+          + (f"; uncaptured unjudged {len(uncaptured_unjudged)}" if uncaptured_unjudged else "")
           + (f"; UNMEASURED {len(unmeasured)} module(s)" if unmeasured else ""))
-    for l in hb_lines:
+    for l in hb_lines + bo_lines:
         print(l)
     if timed_out_new:
         # Same rule, read one step stricter: a NEW module with no rows at all (even without a

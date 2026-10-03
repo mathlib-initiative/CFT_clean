@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolutionSES.seamZigZagOne",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "redefined in term mode as `Abelian.epiDesc (S.seamZZSnd 0) (S.seamZZToSeam 0 ≫ cokernel.π _) (…seamZZ_key 0…)` on the shared pullback data instead of a 95-line tactic rebuild ending in `(kernelSequence_exact snd).desc`; added the descent lemma `seamZZSnd_comp_seamZigZagOne` (by `rw [seamZigZagOne, Abelian.comp_epiDesc]`) and the uniqueness lemma `seamZZToSeam_eq_of`",
+   "outcome": "landed; consumers pOne_seamZigZagOne, augCorestriction_comp_seamZigZagOne, seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne replace `with_unfolding_all rfl` / `unfold seamZigZagOne` by `rw [hφ_def, S.seamZZToSeam_eq_of 0 toSeam h htoSeam_ι hh]; exact S.seamZZSnd_comp_seamZigZagOne`; two of them lose their respectTransparency flag",
+   "evidence": "lake build CFT.Foundations.AcyclicResolution green; seamcheck .lake/seams4.json"
+  }
+ ],
+ "reason": "The old body was a tactic construction whose consumers re-derived it locally and bridged by `with_unfolding_all rfl`. The new body is `epiDesc` of the already-promoted `seamZZ*` data, and its API is the descent lemma; no consumer unfolds it any more.",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

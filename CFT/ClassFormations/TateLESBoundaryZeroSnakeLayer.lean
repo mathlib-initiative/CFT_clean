@@ -224,6 +224,7 @@ theorem unResidualPreimage_mem_invariants (A' A A'' : Rep k G) (i : A' ⟶ A)
 
 /-- The preimage as an element of `(A')^U = Rep.quotientToInvariants A' U`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`x' ∈ (A')^U`)
+@[implicit_reducible]
 noncomputable def unResidualPreimageFixed (A' A A'' : Rep k G) (i : A' ⟶ A)
     (j : A ⟶ A'') (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
     (hmono : Function.Injective i.hom.toLinearMap) (U : OpenNormalSubgroup G) :

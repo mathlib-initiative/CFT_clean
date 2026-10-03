@@ -6,6 +6,13 @@
    "fix": "`attribute [implicit_reducible] barCoinvψ` in its defining module CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean (transparent wrapper), then rebuild every dependent",
    "outcome": "seam removed: the consuming theorems now typecheck at `.implicit` transparency (seamcheck reports 0 hidden `ours` for the module) and the full `lake build` stays green",
    "evidence": ".lake/seams.json (before) listed barCoinvψ_f_mk with needs [\"CFT.ProfiniteCohomology.barCoinvψ\"]; .lake/seams2.json / the port-gate run after the tag no longer reports it. Tag site: CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean."
+  },
+  {
+   "fix": "dropped the def's compile-dead `respectTransparency false` marker",
+   "outcome": "compiles; `refine ModuleCat.hom_ext …` and the leaf `exact barCoinvψ_comm_single …` pass `with_implicit` (absorber test)",
+   "evidence": ".lake/scratch/HRSDabs2.lean: no errors",
+   "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
+   "date": "2026-10-04"
   }
  ],
  "reason": "Transparent wrapper — `HomologicalComplex.Hom` literal whose components are `ModuleCat.ofHom (barCoinvψUnderlying …)`. Tagged rather than declared, per PORT_STANDARD.md §5 (wrapper tagging allowed, reviewer confirms).",

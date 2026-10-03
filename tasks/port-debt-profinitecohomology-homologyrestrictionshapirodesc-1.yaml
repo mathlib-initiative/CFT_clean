@@ -1,0 +1,277 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologyrestrictionshapirodesc-1
+title: 'Debt reduction: ProfiniteCohomology/HomologyRestrictionShapiroDesc — 39 set_option, 38 erw: coinvariantsTensorMk API,
+  dead markers, chainNat golf'
+status: open
+priority: default
+depends_on: []
+summary: 'HomologyRestrictionShapiroDesc (2383 lines, port/cft) carries 39 scoped core set_options (29 respectTransparency,
+  5 instanceSearchTypes, 4 .types, 1 maxHeartbeats 250000) and 38 erw rewrite sites in 28 calls, plus 6 change tactics; 21
+  declarations are annotated, 14 marker-bearing declarations are not.
+
+  Cheapest honest yield: 5 markers that are dead or duplicate (3 recorded NOT load-bearing by port-ledger-hygiene-1; freeMapφ_comm_barD
+  is literally freeMapφ_comm_single at ψ; coinvBarD_mk is coinvChange_d_mk at barComplex), then the (H)/lsingle erws and the
+  maxHeartbeats line in indIso_homologyIsoNaturality by reusing the module''s own chainsIso_hom_f_single, then a @[simp] barMapψ_f_single
+  twin of barMapφ_f_single for the (B) erws.
+
+  The large (T) family (16 erw) is Mathlib''s Rep tensor diamond (tprod vs curriedTensor/Action.instMonoidalCategory): restate
+  the generator lemmas at Mathlib''s coinvariantsTensorMk spelling (precedent CFT/Foundations/TateNegModel.lean:354) and prove
+  comm'' fields by coinvariantsTensor_hom_ext, so the diamond is crossed once per definition and every consumer uses plain
+  rw.
+
+  Most respectTransparency flags are measured upstream seams (Functor.mapProjectiveResolution, Rep.barResolution, Functor.mapHomologicalComplex,
+  tensorObj) that only Mathlib tags (Part IV M26) can retire: they stay, and closing the 14-declaration annotation gap is
+  part of the task. Realistic target: set_option 39 -> 32..34, erw 38 -> 8..18, change 6 -> 6, hidden ours 0, every survivor
+  annotated.'
+description: |
+  # Debt reduction: `CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean`
+
+  **Task id:** `port-debt-profinitecohomology-homologyrestrictionshapirodesc-1` · **priority: default** (TechDebt §F40: porting chunks take free slots first; at most 4 debt tasks open) · **Module:** `CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc` (2383 lines on `port/cft`; 8 importers, all `import CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc`: `HomologyCoindDeltaLHS`, `HomologyIndIsoCoinf`, `HomologyRestrictionShapiroBarBridge`, `HomologyRestrictionShapiroChainIdentityDegOne`, `HomologyRestrictionShapiroFADelta`, `HomologyRestrictionShapiroIndIsoBarPresentationDegOne`, `IndIsoBaseDegree`, `ShapiroHomologyDelta`).
+
+  ## Counts before (verified on `port/cft`, 2026-10-03)
+
+  | kind | count | detail |
+  |---|---|---|
+  | scoped core `set_option … in` | **39** | 29 `backward.isDefEq.respectTransparency false`, 5 `….instanceSearchTypes false`, 4 `….types false`, 1 `maxHeartbeats 250000` (L947); no `linter.*`, no file-level option |
+  | `erw` lemma sites | **38** in 28 calls | each lemma of `erw [a, b]` is one site (`dashboard/generate.py`) |
+  | `change` (soft) | **6** | L240, 553, 557, 584, 1887, 2153 — must not rise |
+  | ledger keys for this module | 21 | 19 marker-bearing declarations + 2 hidden rows (`upstream::DfUnderlying_mk`, `upstream::barCoinvψUnderlying_mk`) |
+  | marker-bearing declarations with **no** annotation | **14** | DfUnderlying, barMapφ, indIso_chainNaturality, changeOfGroupNormalFormWitness, freeMapφ_comm_barD, barMapψ, coinvBarD_mk, barCoinvψ_comm_single, barCoinvψ, barMapψ_chainNaturality, coinvChangeMap, coinvChangeHomotopy, barPi_f0_tensorStep, barPi_f0_single |
+
+  Verdict files under `dashboard/definitions/CFT.ProfiniteCohomology.*.json` exist for D, Df, DfUnderlying, coinvChangeHom, coinvChangeMap, indBaseChangeUnderlying, indChangeOfGroupMap, stepCPsiRelabel, stepCTargetπ, barCoinvψ, barCoinvψUnderlying, barFreeMapφ, barFreeMapψ, barMapφ, barMapψ, freeMapφ (tagged: D, barFreeMapφ, barMapφ, barFreeMapψ, barMapψ, barCoinvψ, coinvChangeMap, stepCPsiRelabel, stepCTargetπ, freeMapφ; api-lemma: Df, DfUnderlying, coinvChangeHom, barCoinvψUnderlying, indBaseChangeUnderlying, indChangeOfGroupMap). No verdict exists for changeOfGroupNormalFormWitness, coinvChangeHomotopy, stepCHomotopy or the abbrevs stepCTargetP₂/stepCTargetComplex/stepCTargetObj/stepCSourceP₁ — write one only if a `construction` annotation you add names it.
+
+  Reproduce the counts with `python3 dashboard/generate.py --json` (filter the module) or `grep -c` of the three patterns on the file; record them in `notes:` before and after.
+
+  ## Edison's principle (2026-10-03, TechDebt Part III §F40) and the no-hiding test
+
+  Porting is the priority; idle agents reduce `set_option`s and `erw`s in landed modules, and **reduction is NOT hiding the debt**. A site counts as reduced only when the `set_option … in` line or the `erw` lemma is gone **and** the proof is honest at the standard transparency:
+
+  - allowed: a fix at the definition (`@[implicit_reducible]` on a transparent wrapper + its `dashboard/definitions/` verdict); an API lemma at the goal's spelling (`_apply` / `_hom` / the restated source lemma) used by plain `rw`/`simp`; a `@[simp]` junction lemma; proof restructuring (TechDebt Part I §13); for `maxHeartbeats`, a genuinely cheaper proof. Preference order: Part I §10.
+  - rejected (hiding): a `change`/`show`-only bridge (the `change` count 6 must not rise); an `erw`↔flag swap in either direction; moving a marker onto a `def`; `simp`/`unfold` of our own `def` that seamcheck then reports as a hidden `ours` seam; a file-level option; `sorry`; any statement or hypothesis change (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` must print `rule 5 OK`; keep every public lemma even when it becomes a one-liner, and keep the three `private` ones — sigdiff counts a removal).
+  - **Two consequences the draft of this task missed, now binding:**
+    1. **Deleting a marker the compiler does not need is not a reduction when a later tactic absorbs the unfolding.** TechDebt §8 absorber test / §C18 ("kept: closer needs default anyway"; Edison: "don't remove technical debts with terminal non-implicit-reducible `exact`s"). A flag may go only if, with it removed, every later closing tactic of the block passes `with_implicit` (`set_option backward.isDefEq.respectTransparency true in with_implicit <tac>` while the flag is still present is the pre-test) and the declaration's seamcheck row is **OK at `.implicit`** afterwards. If the row would merely change from declared to hidden (a Mathlib-only FAIL), the marker stays: do **not** re-key its annotation to `upstream::<decl>` — revert. (The existing `upstream::DfUnderlying_mk` row is a lemma that never had a marker; it is not a precedent for removing one.)
+    2. **An `erw` → `rw` demotion inside a flagged declaration must be re-tested with the flag switched on for that tactic** (`set_option backward.isDefEq.respectTransparency true in rw […]` at the site, TechDebt §8 "the flag blinds `with_implicit`", §10, §C19's verifier). 25 of the 38 sites sit in flagged declarations (every (T) and (L) site, L794, L1621, L2297×3). A demotion that only compiles because of the flag is an `erw`→flag swap.
+
+  Both mechanical sweeps (§C6, §C19) ran before the 2026-09-30 tags of this module (`barMapψ`, `barMapφ`, `barFreeMapφ`, `coinvChangeMap`, `stepCPsiRelabel`, task `port-slab-02-fix-1`), and `port-ledger-hygiene-1` (2026-10-01) recorded three markers (L394, L748, L798) as compile-dead — compile-only, which §F40/§C18 say is not enough. Everything here is proof/definition work under PORT_STANDARD §3 rule 3 (≤ 25 tool calls per load-bearing definition), not a sweep. Rule 6: an annotation may be deleted only when the checker no longer finds the seam.
+
+  ## Mathlib facts the plan relies on (pinned Mathlib `8de4fb72`, verified)
+
+  - `Rep.coinvariantsTensor` is an **abbrev** `(Functor.postcompose₂.obj (coinvariantsFunctor k G)).obj (curriedTensor _)`; `postcompose₂`, `curriedTensor`, `coinvariantsFunctor` (`simps! obj_carrier map_hom` → `Rep.coinvariantsFunctor_map_hom`) and `Functor.mapHomologicalComplex` are `@[implicit_reducible]`; `HomologicalComplex.coinvariantsTensorObj`, `Rep.barComplex`, `Rep.res`, `Rep.resFunctor`, `Rep.free` are abbrevs. So the `(T)` seam is **not** `curriedTensor`: it is `(A ⊗ B).ρ` vs `A.ρ.tprod B.ρ` (`Rep.tensor_ρ` is `rfl`; `Action.instMonoidalCategory` is a `Monoidal.transport`), i.e. `CategoryTheory.MonoidalCategoryStruct.tensorObj` / `Representation.tprod` / `Action.instMonoidalCategory`.
+  - `Rep.coinvariantsTensorMk A B : A →ₗ[k] B →ₗ[k] ((coinvariantsTensor k G).obj A).obj B` is an **abbrev** `(TensorProduct.mk k A B).compr₂ (Coinvariants.mk (A.ρ.tprod B.ρ))` — tprod-indexed body, functor-object type; `coinvariantsTensorMk_apply … = Coinvariants.mk _ (a ⊗ₜ b) := rfl` (its RHS index is the functor spelling); `@[ext] coinvariantsTensor_hom_ext` has hypothesis `(coinvariantsTensorMk A B).compr₂ f.hom = (coinvariantsTensorMk A B).compr₂ g.hom`. `Representation.Coinvariants.lift_mk` and `Coinvariants.map_mk` are `rfl`. `Rep.hom_whiskerRight : (f ▷ Y).hom = .rTensor _ f.hom := rfl`; `Rep.hom_whiskerLeft` is `@[simp]`.
+  - `Functor.mapProjectiveResolution` (`@[simps complex π]`) and `Rep.barResolution` (`@[simps complex]` → `Rep.barResolution_complex`) are **plain defs**: their projections rewrite by simp but do not reduce at `.implicit`. `ChainComplex.of` is a plain def (`of_x`, `of_d` are simp lemmas); `barComplex.d_def : (barComplex k G).d (n+1) n = barComplex.d k G n`.
+  - `groupHomology.inhomogeneousChainsIso` takes `[DecidableEq G]`; `groupHomology.chainsMap_f_single` is stated with `Finsupp.single` (goals after `ModuleCat.hom_ext` carry `Finsupp.lsingle`: add `Finsupp.lsingle_apply`).
+  - `MonoidAlgebra` is a structure (TechDebt §11): the coefficient-level extensionality is `MonoidAlgebra.lhom_ext' fun g => LinearMap.ext_ring …` (no unprimed lemma; `Finsupp.lhom_ext'` only on the outer `Finsupp`).
+  - Precedent for the first/second-argument generator lemma at Mathlib's spelling: `CFT/Foundations/TateNegModel.lean:354` `coinvariantsTensor_obj_map_hom_coinvariantsTensorMk … := by rfl` (not in this module's import closure).
+  - The gate buckets a lemma whose body is literally `:= rfl` / `:= by rfl` **on the `:=` line** as `rfl-api` (intended unfolding point, not debt); `:= by` + newline + `rfl` is not recognised.
+  - `ELABORATION.md` does not exist in this tree; the module's docstrings cite it from the `cft` source. Use TechDebt §13 and PORT_STANDARD rule 7 for extraction.
+
+  ## Inventory — `set_option` sites (39)
+
+  Legend: RT = `backward.isDefEq.respectTransparency false`, IST = `…instanceSearchTypes false`, TY = `…types false`. "ann" = existing ledger key (`u` upstream, `c` construction, `—` none).
+
+  | line | declaration | kind | ann | plan |
+  |---|---|---|---|---|
+  | 207 | indBaseChangeUnderlying_indVmk | RT | c | stays (the lemma is the lift's intended unfolding point; verdict api-lemma). G8: confirm the note cites the verdict |
+  | 216 | indBaseChangeUnderlying_mk | RT | c | stays, as 207 |
+  | 285 | DfUnderlying (def, L296) | RT | — | G7 (optional re-expression through coinvChangeHom); otherwise G8 marker-on-def annotation after blanking once |
+  | 394 | coinvResBarD_mk (L398) | RT | u (compile-dead) | **stays** unless the absorber test passes: the closer `exact coinvTensorObj_map_mk …` crosses `b : (barComplex k G).X (i+1)` vs `P.complex.X (i+1)` (mapProjectiveResolution, barResolution). Expected: stays |
+  | 422/423 | Df_comm_single (L441) | IST+RT | u | stay; re-test once after G4 |
+  | 468 | D (def, L478) | RT | u (def form) | stays; re-test once after G4's comm' rewrite |
+  | 560 | barFreeMapφ (def, L569) | RT | u (def form) | stays (contains `change` L584 — leave it) |
+  | 593 | barMapφ (def, L604) | RT | — | G8: blank once in a scratch copy, annotate upstream (mapProjectiveResolution, barResolution) in the D/barFreeMapφ form |
+  | 634/635 | D_eq_coinvariantsTensor_barMapφ_mk (L645) | IST+RT | u | stay; re-test after G4 |
+  | 748 | crossIndHom_Df_gen (L760) | RT | u (compile-dead) | **stays** unless the absorber test passes: closers `erw [Df_mk]; rfl` at plain types vs Df's `.X i` types |
+  | 798 | indChangeOfGroup_chainNaturality_gen (L829) | RT | u (compile-dead) | **stays** unless the absorber test passes: `exact crossIndHom_Df_gen …` across the `.X i`/plain object seam (its docstring says so). Rebuild HomologyIndIsoCoinf if anything here changes |
+  | 853 | indChangeOfGroup_chainNaturality (L875) | RT | u | stays |
+  | 905 | indIso_chainNaturality (L916) | TY | — | G8: annotate upstream (expected mapProjectiveResolution, barResolution: `exact indHom_coinvTensorMap_gen …` across `P.complex.X i` vs `res S.subtype ((barComplex k G).X i)`) |
+  | 947 | indIso_homologyIsoNaturality (L969) | maxHeartbeats 250000 | n/a | G2 |
+  | 1094 | changeOfGroupNormalFormWitness (def, L1108) | RT | — | G8: annotate upstream (Rep.barResolution, marker-on-def form) after blanking once |
+  | 1124 | changeOfGroupNormalFormWitness_naturality (L1135) | RT | u | stays |
+  | 1402 | freeMapφ_comm_barD (L1409) | RT | — | **G1: remove** — term proof `freeMapφ_comm_single (k := k) ψ j x g r` (identical statement, generic φ := ψ) |
+  | 1418/1420 | barMapψ (def, L1427) | IST+RT | — | G7: comm' from `freeMapφ_comm`, then blank both; if the `f i := barFreeMapψ ψ i` field still needs them, G8 annotate upstream (ChainComplex.of, Functor.mapHomologicalComplex) |
+  | 1505 | coinvBarD_mk (L1509) | RT | — | **G1: remove** — the proof is literally the flag-free `coinvChange_d_mk (C := barComplex k G)` (abbrev + implicit_reducible layers only); confirm `coinvChange_d_mk`'s own seamcheck row is OK at `.implicit` first |
+  | 1518/1520 | barCoinvψ_comm_single (L1522) | IST+RT | — | G4; then G8 annotate upstream if they stay (ChainComplex.of, tensorObj/tprod) |
+  | 1548 | barCoinvψ (def, L1556) | RT | — | G4 comm' rewrite, blank once; G8 annotate if it stays |
+  | 1590 | barMapψ_chainNaturality (L1607) | RT | — | G4; G8 |
+  | 1718 | coinvChangeMap (def, L1729) | RT | — | G4 comm' rewrite, blank once; G8 (tensorObj, Functor.mapHomologicalComplex) if it stays |
+  | 1804 | coinvChangeHom_dNext (L1809) | RT | u | G4; re-test |
+  | 1835 | coinvChangeHom_map_comp (L1841) | RT | u | G4; re-test |
+  | 1868 | coinvChangeHomotopy (def, L1878) | RT | — | G8 annotate upstream (tensorObj/tprod) in the def form; optional soft win on the L1887 `change` (see G8) |
+  | 1913 | D_eq_coinvChangeMap (L1922) | RT | u | stays |
+  | 1934 | changeOfGroupNormalFormWitness_eq_coinvChangeMap (L1955) | RT | u | stays (first failure is Rep.resFunctor/Rep.trivial); its three erws are G4 |
+  | 2081 | barPi_f0_tensorStep (L2092) | TY | — | G8: annotate upstream (expected Representation.linearizeOfMulActionIso, TypeCat.endEquiv, Rep.linearizationOfMulActionIso, Rep.diagonalSuccIsoTensorTrivial — read the row) |
+  | 2111 | barPi_f0_muStep (L2123) | RT | u | stays |
+  | 2136 | barPi_f0_single (L2143) | TY | — | G8: annotate upstream (Rep.barResolution, Rep.standardComplex); the `change` L2153 stays unless `dsimp only` of Mathlib simps lemmas fires |
+  | 2200 | stepCLhsComm (L2208) | TY | u | stays (Function.Injective is convention; barResolution carrier); its six erws are G6 |
+  | 2263/2264 | stepC_barMapψ_covers_aug (L2270) | IST+RT | u | stay; its three erws are G3 |
+  | 2300 | stepCRhsComm (L2302) | RT | u | stays |
+
+  ## Inventory — `erw` sites (38 in 28 calls)
+
+  Legend (module docstring L40-57): **(T)** `Rep` tensor diamond (goal's `Coinvariants.mk` indexed through the functor object, lemma's through `A.ρ.tprod X.ρ`, plus the element carrier `↑((barComplex k G).X i)` vs `(Fin i → G) →₀ MonoidAlgebra k G` in the tensor's implicit arguments); **(H)** `ModuleCat.Hom.hom` vs `ConcreteCategory.hom`, or `Finsupp.lsingle` vs `single`; **(C)** composite whose intermediate objects agree only up to defeq; **(L)** `LinearMap.map_zero/map_add` on a `Rep`-morphism `.toLinearMap` whose FunLike is found through the carrier; **(B)** element on `(barComplex k S).X i` / `(barMapψ ψ).f i`, lemma on `free k S (Fin i → S)` / `barFreeMapψ ψ i`. "flagged" = the enclosing declaration carries a respectTransparency flag (re-test rule 2 applies).
+
+  | line | declaration | lemmas | cause | flagged | group |
+  |---|---|---|---|---|---|
+  | 153 | indHom_coinvTensorMap_gen | `ModuleCat.ofHom_apply` | H | no | G2 |
+  | 454 | Df_comm_single | `coinvResBarD_mk (G := G₂) …` | T | yes | G4 |
+  | 459 | Df_comm_single | `Df_mk` | T | yes | G4 |
+  | 464 | Df_comm_single | `Df_mk` | T | yes | G4 |
+  | 794 | crossIndHom_Df_gen | `Df_mk` (then `rfl`) | T | yes | G4 (expected to stay: statement at plain types) |
+  | 1043 | indIso_homologyIsoNaturality · chainNat | `groupHomology.chainsMap_f_single` | H | maxHeartbeats only | G2 |
+  | 1046 | chainNat | `finsuppToCoinvariantsTensorFree_single`, `hmap` | H | — | G2 |
+  | 1087 | indIso_homologyIsoNaturality · star | `reassoc_of% e2`, `Category.assoc`, `key`, `Category.assoc` | C | — | G5 |
+  | 1091 | indIso_homologyIsoNaturality · assembly | `reassoc_of% e1`; `star`, `Category.assoc` | C | — | G5 |
+  | 1294 | groupHomology.indIso_naturality | `← HomologicalComplex.homologyMap_comp_assoc` | C | no | G5 |
+  | 1533 | barCoinvψ_comm_single | `coinvBarD_mk (G := S₂) …` | T | yes | G4 |
+  | 1538 | barCoinvψ_comm_single | `barCoinvψUnderlying_mk` | T | yes | G4 |
+  | 1543 | barCoinvψ_comm_single | `barCoinvψUnderlying_mk` (then `rfl`) | T | yes | G4 |
+  | 1621 | barMapψ_chainNaturality | `barCoinvψ_f_mk` | T | yes | G4 |
+  | 1743 | coinvChangeMap · comm' | `coinvChange_d_mk (S := S₂) …` | T | yes (def) | G4 |
+  | 1746 | coinvChangeMap · comm' | `coinvChangeHom_mk` | T | yes (def) | G4 |
+  | 1791 | barCoinvψ_eq_coinvChangeMap | `barFreeMapψ_hom_single` | B | no | G3 |
+  | 1825 | coinvChangeHom_dNext | `coinvChangeHom_mk`, `coinvChangeHom_mk` | T | yes | G4 |
+  | 1853 | coinvChangeHom_map_comp | `coinvTensorObj_map_mk … θ …` | T | yes | G4 |
+  | 2006 | changeOfGroupNormalFormWitness_eq_coinvChangeMap | `coinvTensorObj_map_mk … (cmp₁.f i) a b` | T | yes | G4 |
+  | 2008 | same | `coinvChangeMap_f_mk ψ coeff (barMapψ ψ) i a …` | T | yes | G4 |
+  | 2010 | same | `coinvTensorObj_map_mk … (cmp₂.f i) …` (closes the goal) | T | yes | G4 |
+  | 2236 | stepCLhsComm | `LinearMap.map_zero` | L | yes (TY) | G6 |
+  | 2239 | stepCLhsComm | `LinearMap.map_add`, `LinearMap.map_add` | L | yes | G6 |
+  | 2244 | stepCLhsComm | `LinearMap.map_zero` | L | yes | G6 |
+  | 2248 | stepCLhsComm | `LinearMap.map_add`, `LinearMap.map_add` | L | yes | G6 |
+  | 2297 | stepC_barMapψ_covers_aug | `barFreeMapψ_hom_single`, `barPi_f0_single`, `barPi_f0_single` (then `rfl`) | B | yes | G3 |
+
+  ## Work plan, by group (each group = one or two definitions' budget; stop a group at 25 tool calls per definition and record what was tried)
+
+  ### G1. Dead and duplicate markers — honest yield 2, the other three stay unless the absorber test passes
+  - **L1402 `freeMapφ_comm_barD`**: its statement is `freeMapφ_comm_single` (L519, flag-free, generic in the group hom) at `(S₁, S₂, ψ)`. Replace the proof by the term `freeMapφ_comm_single (k := k) ψ j x g r`, delete the marker and its comment. No defeq is crossed (the term's type is the statement). −1.
+  - **L1505 `coinvBarD_mk`**: after `rw [← barComplex.d_def]` the goal is syntactically the instance `coinvChange_d_mk (C := barComplex k G) i a b` (L1696, flag-free; `coinvariantsTensorObj`/`barComplex` are abbrevs and `Functor.mapHomologicalComplex` is implicit_reducible, so the `.d` reduces at `.implicit`). Delete the marker; optionally move `coinvChange_d_mk` above L1509 (it depends only on `coinvTensorObj_map_mk`, L363) and prove `coinvBarD_mk` by `by rw [← barComplex.d_def]; exact coinvChange_d_mk i a b`. Precondition: the seamcheck row of `coinvChange_d_mk` is OK at `.implicit` (it is unannotated today; if it is a hidden Mathlib-only FAIL, record `upstream::coinvChange_d_mk` and keep the L1505 marker). −1.
+  - **L394 `coinvResBarD_mk`, L748 `crossIndHom_Df_gen`, L798 `indChangeOfGroup_chainNaturality_gen`** (hygiene-1: "compiles with it removed"): run the §8 absorber test on each closer with the flag still present (`set_option backward.isDefEq.respectTransparency true in with_implicit exact …` / `… rfl`). Expected outcome: all three fail (the closers cross `Functor.mapProjectiveResolution`/`Rep.barResolution` object seams that the statements themselves bake in: `b : (barComplex k G).X (i+1)` against `P.complex.X (i+1)`; plain-typed generator against `Df`'s `.X i` types). Then the markers **stay** with their existing upstream annotations — update each note from "a sweep candidate" to "closer needs default anyway (§C18): kept". Only if a closer passes `with_implicit` and the row is OK at `.implicit` after removal may the marker go (then delete the annotation under rule 6).
+  - After G1: seamcheck on the module; hidden rows must not have grown.
+
+  ### G2. (H) sites and the `maxHeartbeats` budget: `indHom_coinvTensorMap_gen` (L153) and `indIso_homologyIsoNaturality.chainNat` (L1023-1046)
+  - Add one API lemma next to `coinvTensorObj_map_mk` (L363), the first-argument twin: `lemma coinvariantsTensor_map_app_mk {S} [Group S] {A B : Rep k S} (f : A ⟶ B) (X : Rep k S) (a : A) (b : X) : ModuleCat.Hom.hom (((coinvariantsTensor k S).map f).app X) (Coinvariants.mk _ (a ⊗ₜ[k] b)) = Coinvariants.mk _ (f.hom a ⊗ₜ[k] b)`. Proof: `simp only [Functor.postcompose₂_obj_obj_map_app, Rep.coinvariantsFunctor_map_hom, Coinvariants.map_mk, Rep.hom_whiskerRight, LinearMap.rTensor_tmul]` (check the simps names with `#check` in a scratch file); if it is simply `rfl`, write `:= rfl` on the `:=` line (gate bucket rfl-api). This lemma closes **both** L153 (`exact coinvariantsTensor_map_app_mk S f (res S.subtype Y) a (Y.ρ h w)` after the existing `simp only [Rep.coinvariantsTensor, Functor.postcompose₂_obj_obj_map_app]`, or `rw` with it) and chainNat's `hmap` (delete the local `have … := rfl`).
+  - Rewrite chainNat the way `indIso_chainNaturality` (L916-945) and `barMapψ_chainNaturality` (L1607-1622) already do — do not unfold `inhomogeneousChainsIso`: `simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply, Finsupp.lsingle_apply, NatTrans.mapHomologicalComplex_app_f]`, `rw [groupHomology.chainsMap_f_single]`, `simp only [MonoidHom.coe_id, Function.id_comp, TensorProduct.mk_apply]`, `rw [chainsIso_hom_f_single, chainsIso_hom_f_single, coinvariantsTensor_map_app_mk]`. Extract chainNat as a standalone lemma (`inhomogeneousChainsIso_naturality_chainsMap_id`, TechDebt §13 / rule 7) stated `open Classical in` so its `inhomogeneousChainsIso` instance matches the `classical` consumer (precedent `chainsIso_hom_f_single` vs the primed binder variant); insert it above the whole `set_option … in` / `open Classical in` / docstring stack (§9 trap 1). Then delete `set_option maxHeartbeats 250000 in` and its 3-line comment and compile at the default 200000; use `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean indIso_homologyIsoNaturality` before/after for the notes (TechDebt §15: profiled units are for comparison, the budget is decided by compiling). No `maxHeartbeats` on the extracted lemma, no `maxRecDepth`.
+  - Expected: −4 erw, −1 maxHeartbeats. Hiding risk: no `change`/`show` to the `ofHom` form; no terminal `rfl` where `simp only` left a tensor-diamond residue (chainNat is not flagged, so a passing plain `rw` is enough; still read the seamcheck row of the new lemma).
+
+  ### G3. (B) sites: a `@[simp]` junction lemma `barMapψ_f_single`, twin of `barMapφ_f_single` (L629)
+  - Add after `attribute [implicit_reducible] barMapψ` (L1458): `@[simp] lemma barMapψ_f_single (i : ℕ) (x : Fin i → S₁) (g : S₁) (r : k) : ((barMapψ ψ).f i).hom (single x (MonoidAlgebra.single g r)) = single (ψ ∘ x) (MonoidAlgebra.single (ψ g) r) := freeMapφ_single_single ψ i x g r` — exactly `barMapφ_f_single`'s shape (statement at the goal's `(barComplex k S₁).X i` spelling, term proof through the tagged wrappers; no flag, like its twin). Record it as a new `tried` entry in `dashboard/definitions/CFT.ProfiniteCohomology.barMapψ.json`.
+  - L1791: `erw [barFreeMapψ_hom_single]` → `rw [barMapψ_f_single]` (the goal after `rw [coinvChangeMap_f_mk …]` reads `((barMapψ ψ).f i).hom (single x …)`; the declaration is unflagged, so `rw` passing is the test).
+  - L2297 (`stepC_barMapψ_covers_aug`, flagged): drop `simp only [barMapψ]`, `rw [barMapψ_f_single]`; strip the `(Rep.resFunctor ψ).map` layer with the module's `resFunctor_map_hom_apply` (L2059, rfl simp lemma) so `((barResolution k S₂).π.f 0).hom (single …)` appears syntactically, then `rw [barPi_f0_single, barPi_f0_single]`. Each demoted `rw` must also pass with `set_option backward.isDefEq.respectTransparency true in` in front of it; the trailing `rfl` (L2298) must not become what absorbs the carrier defeq (if it does, that site stays). The flags 2263/2264 stay (measured Rep.barResolution).
+  - Expected: −2..−4 erw. Hiding risk: do not `simp only [barMapψ, barFreeMapψ]` deeper; no `show`.
+
+  ### G4. (T) family: generator API at Mathlib's `coinvariantsTensorMk` spelling, `comm'`/`hom_ext` proofs by `coinvariantsTensor_hom_ext`
+  Why this is the honest move: `coinvariantsTensorMk A B a b` pins every implicit argument (mk index, tensor carrier, instances) through `B`, so a lemma stated with it rewrites by plain `rw` at any consumer whose object is `B`; the tprod/tensorObj crossing happens once, in the typing of one API lemma, instead of at every consumer.
+  1. Generic lemmas (local, next to `coinvTensorObj_map_mk`; or in a new `CFT/ForMathlib/RepresentationTheory/Coinvariants.lean` — ForMathlib is exempt from rule 5's new-module check and `lakefile.toml` builds every `CFT.+` module, so no aggregator edit is needed; then make `TateNegModel`'s copy a one-line wrapper only if cheap, otherwise leave it):
+     - `coinvariantsTensor_obj_map_hom_coinvariantsTensorMk (φ : B ⟶ B') (a) (b) : (((coinvariantsTensor k G).obj A).map φ).hom (coinvariantsTensorMk A B a b) = coinvariantsTensorMk A B' a (φ.hom b)` — prefer a simp proof (`Functor.postcompose₂_obj_obj_map`, `Rep.coinvariantsFunctor_map_hom`, `Coinvariants.map_mk`, `Rep.hom_whiskerLeft`, `LinearMap.lTensor_tmul`, `curriedTensor_obj_obj`); `:= rfl` on one line is the fallback (rfl-api).
+     - `@[simp] coinvariantsTensorObj_d_coinvariantsTensorMk (C : ChainComplex (Rep k S) ℕ) (i j) (a) (b : C.X i) : ((C.coinvariantsTensorObj A).d i j).hom (coinvariantsTensorMk A (C.X i) a b) = coinvariantsTensorMk A (C.X j) a ((C.d i j).hom b)` (from the previous one; keep `coinvChange_d_mk`, `coinvChange_d_mk'`, `coinvBarD_mk`, `coinvResBarD_mk` — public, rule 5).
+  2. Module lemmas: `coinvChangeHom_coinvariantsTensorMk (η : X ⟶ res ψ Y) (a) (b) : coinvChangeHom ψ coeff η (coinvariantsTensorMk A₁ X a b) = coinvariantsTensorMk A₂ Y (coeff.hom a) (η.hom b)` — **this is the one declaration that carries the diamond** (coinvChangeHom is typed through `tprod`, `coinvariantsTensorMk`'s codomain through the functor object); the proof is `rfl` (`Coinvariants.lift_mk` is rfl) — write `:= rfl` on the `:=` line (rfl-api bucket); if seamcheck still reports a non-rfl-api FAIL row, record `upstream::coinvChangeHom_coinvariantsTensorMk` naming `CategoryTheory.MonoidalCategoryStruct.tensorObj`, `Representation.tprod`, `Action.instMonoidalCategory`. Do **not** put a `.types false` marker on it (the compiler does not need one; a dead marker is not a declaration). It appears in the before/after table either way. Then `coinvChangeMap_f_coinvariantsTensorMk`, `Df_coinvariantsTensorMk`, `barCoinvψ_f_coinvariantsTensorMk` (statements through `(… ).f i` and `coinvariantsTensorMk A (C.X i)`, proofs by plain `rw` from the previous ones and `freeMapφ_single_single`/`barMapψ_f_single`; note that for `Df` the element `b` lives on `P₁.complex.X i`, so the `.X i`↔`res (free …)` carrier seam of `Functor.mapProjectiveResolution`/`Rep.barResolution` is still crossed in `Df_coinvariantsTensorMk`'s statement — that is the measured upstream seam of the Df family and the flags 422/423/468/634/635 are expected to stay).
+  3. Rewrite each `comm'`/`hom_ext` proof: replace `ModuleCat.hom_ext (LinearMap.ext fun z => ?_)` + `Coinvariants.induction_on` + `TensorProduct.inductionOn` by `refine coinvariantsTensor_hom_ext (LinearMap.ext fun a => LinearMap.ext fun b => ?_)`, `simp only [LinearMap.compr₂_apply]`, then plain `rw`/`simp only` with the new lemmas; the `Finsupp`/`MonoidAlgebra` inductions on the free factor stay. Order (one definition per budget): coinvChangeMap/coinvChangeHom (L1743, 1746, 1825×2, 1853 and flags 1718, 1804, 1835), then changeOfGroupNormalFormWitness_eq_coinvChangeMap (L2006, 2008, 2010 — the last must close by `rw [resFunctor_map_hom_apply]`, not by a default-level `rfl`), then barCoinvψ (L1533, 1538, 1543, 1621; flags 1518/1520, 1548, 1590), then Df/D (L454, 459, 464, 794; flags 422/423, 468, 634/635).
+  4. Lemmas whose **statements** are fixed in the old `Coinvariants.mk _ (a ⊗ₜ single …)` spelling (`Df_comm_single`, `barCoinvψ_comm_single`, `crossIndHom_Df_gen`): prove a `_coinvariantsTensorMk` twin by plain `rw`, then derive the old lemma only where `rw [← coinvariantsTensorMk_apply]` / `simp only [coinvariantsTensorMk_apply]` is a syntactic rewrite at that goal. If the only closer is a defeq `exact`/`simpa`, the old proof and its `erw` stay (`rw [coinvariantsTensorMk_apply]` at every consumer, or `change`/`show` to the tprod spelling, is the old bridge moved — reject; `simp [coinvChangeHom]`/`unfold` is a hidden `ours` seam — reject).
+  5. Every demoted `rw` in a flagged declaration passes with `set_option backward.isDefEq.respectTransparency true in` in front of it; then blank the declaration's flag(s) once in a scratch copy — expected to stay (measured sets: mapProjectiveResolution / barResolution / Functor.mapHomologicalComplex / tensorObj; none in `dashboard/convention.json`, none ours); a flag that stays keeps or gains its `upstream` annotation. Update the verdict files `CFT.ProfiniteCohomology.{coinvChangeHom,coinvChangeMap,Df,DfUnderlying,barCoinvψ,barCoinvψUnderlying,D}.json` with the new API lemmas (verdicts unchanged).
+  - Expected: −6..−12 erw (16 is the ceiling); 0..−3 set_option.
+
+  ### G5. (C) composites: `indIso_homologyIsoNaturality` (star L1087, assembly L1091) and `groupHomology.indIso_naturality` (L1294)
+  - Read each site under `set_option pp.explicit true` (TechDebt §8) first. Expected mismatches: (a) `((Rep.Tor k S n).map f).app (Rep.trivial k S k)` vs `.app ((Rep.resFunctor S.subtype).obj (Rep.trivial k G k))` (the `appeq` rfl; upstream Rep.resFunctor/Rep.trivial); (b) `(barResolution k S).complex` vs `barComplex k S` under `torIso C (barResolution k S) n` (upstream Rep.barResolution); (c) the `[DecidableEq G]` instance of `inhomogeneousChainsIso` under `classical`.
+  - Honest moves: state `e1`/`e2`/`star`/`derived` with their objects spelled as the goal spells them (`derived` is generic in `Z`: instantiate it at `(Rep.resFunctor S.subtype).obj (Rep.trivial k G k)`), so `rw [reassoc_of% e2]`, `rw [star]`, `rw [Category.assoc]` match syntactically; place `rw [appeq]` so both sides are uniform before `star`. A reassociation helper must be `have h := Category.assoc f g k` **with no restated type** — a `have h : <restated> := …` whose type differs from its proof's only up to the object defeq is the have-then-rw ladder PORT_STANDARD rule 8 rejects. For L1294 try `rw [← Category.assoc, ← HomologicalComplex.homologyMap_comp]` on the explicitly bracketed composite; bridge a `Classical.propDecidable` instance with `Subsingleton.elim` only inside a `congr`/`convert`-free `rw` argument, never with `change`. Mirror the flag-free technique of `changeOfGroupNormalFormWitness_naturality` (L1135-1206: `cancel_epi`/`cancel_mono` + one terminal `simp only [Category.assoc, Iso.hom_inv_id_assoc, …]`).
+  - Expected: 0..−8 erw. Hiding risk: a terminal `exact (…).trans …` or `congrArg (a ≫ ·) (….trans (Category.assoc _ _ _).symm)` across the object seam compiles but is a hidden FAIL (TechDebt §13 "Small traps (slab 12)"); if that is the only closer, the site stays as `erw` and is documented in the site comment.
+
+  ### G6. (L) sites: `stepCLhsComm`'s Finsupp descent (L2236, 2239×2, 2244, 2248×2)
+  - First try the sibling's closers (`stepC_barMapψ_covers_aug`, L2270-2298, runs the same descent on `barComplex`): `simp` in the zero cases, `simp only [map_add] at hp hq ⊢; rw [hp, hq]` in the add cases — one compile, each step re-tested with `set_option backward.isDefEq.respectTransparency true in` (the declaration carries `.types false`).
+  - If the `P₁.complex.X 0` carrier blocks instance synthesis, restructure to remove the zero/add cases: `refine Finsupp.lhom_ext' fun x => MonoidAlgebra.lhom_ext' fun g => LinearMap.ext_ring ?_` on the two `.toLinearMap`s (TechDebt §11: the inner coefficient is `MonoidAlgebra`, a structure; the leaf becomes `single x (MonoidAlgebra.single g 1)`), closed as now by `barMapφ_f_single`, `stepCTargetπ_f0_single`, `stepCSourceP₁π_f0_single`.
+  - Expected: −6 erw; the `.types false` flag stays (Function.Injective is convention, the barResolution carrier upstream) unless seamcheck passes after the restructure. Hiding risk: no `change` of the descent goals to the free-module spelling; no second flag.
+
+  ### G7. Def-level markers: `barMapψ.comm'` via `freeMapφ_comm` (mirror `barMapφ`); optional re-expression of `DfUnderlying`/`barCoinvψUnderlying` through `coinvChangeHom`
+  - `barMapψ` (L1427; flags 1418/1420): replace the 20-line element induction by `barMapφ`'s 4-line proof (L604-614): `refine Rep.hom_ext ?_; refine Representation.IntertwiningMap.ext ?_; rw [Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap, Functor.mapHomologicalComplex_obj_d, resMap_hom_toLinearMap, barComplex.d_def, barComplex.d_def]` (+ a one-line `barFreeMapψ_hom_toLinearMap … := rfl` API lemma if the `.toLinearMap` of the tagged wrapper does not reduce by `simp only [barFreeMapψ, Rep.hom_ofHom]`), `exact (freeMapφ_comm (k := k) ψ j).symm`. Then blank both flags in a scratch copy: if the `f i := barFreeMapψ ψ i` field still needs them (`ChainComplex.of_x` / `Functor.mapHomologicalComplex_obj_X`), they stay and get an `upstream` annotation in the marker-on-def form (ChainComplex.of, CategoryTheory.Functor.mapHomologicalComplex). Keep `freeMapφ_comm_barD` (public).
+  - Optional, only after G4 and with budget left: `coinvChangeHom` (L1643) depends only on Mathlib — move it (with `coinvChangeHom_mk`) above `section CrossGroupResChainMap`; add a tagged wrapper `resFreeMapφ φ ψ hψ i : Rep.res S₁.subtype (free k G₁ (Fin i → G₁)) ⟶ Rep.res ψ (Rep.res S₂.subtype (free k G₂ (Fin i → G₂)))` (`Rep.ofHom ⟨freeMapφ φ i, equivariance⟩`, like `barFreeMapψ`; new verdict file, verdict tagged) and re-express the **bodies** (types unchanged) `DfUnderlying … i := coinvChangeHom ψ coeff (resFreeMapφ φ ψ hψ i)` and `barCoinvψUnderlying … i := coinvChangeHom ψ coeff (barFreeMapψ ψ i)`, so the two duplicated `Coinvariants.lift` well-definedness proofs (the part the L285 flag covers) disappear; `DfUnderlying_mk`/`barCoinvψUnderlying_mk` then follow from `coinvChangeHom_mk`. Constraints: `#check @DfUnderlying` and `#check @barCoinvψUnderlying` binder lists identical before/after (TechDebt §F39 — sigdiff compares text, not elaborated types); full `lake build` (8 importers, downstream `rfl`s); re-test the L285 flag only then.
+  - barMapφ (593) and changeOfGroupNormalFormWitness (1094) stay (object seams in the composite's typing): annotate in G8. Expected: 0..−3 set_option, −20 proof lines. Hiding risk: no marker moved from a lemma onto a def; no `change` in a field.
+
+  ### G8. Annotation closure for every site that stays (required for exit; inherited gaps are part of the task)
+  - After G1-G7, run `python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/debt-seams-after.json CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc` (~35 min; start the "before" run under `setsid nohup … &` at the beginning of the task). Give every surviving marker a ledger entry keyed `CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::<option>=false::<decl>` — for a declaration with both `instanceSearchTypes` and `respectTransparency` markers one key, `backward.isDefEq.respectTransparency=false::<decl>` (precedent Df_comm_single; the gate matches any key ending in `::<decl>`); `.types` markers key as `backward.isDefEq.respectTransparency.types=false::<decl>` (precedent stepCLhsComm). `cause: upstream` with `needs` = the row's load-bearing set minus `dashboard/convention.json` (expected: Rep.barResolution, CategoryTheory.Functor.mapProjectiveResolution, CategoryTheory.Functor.mapHomologicalComplex, ChainComplex.of, CategoryTheory.MonoidalCategoryStruct.tensorObj / Representation.tprod / Action.instMonoidalCategory, Rep.resFunctor / Rep.trivial, Representation.linearizeOfMulActionIso / TypeCat.endEquiv / Rep.linearizationOfMulActionIso for barPi_f0_tensorStep, Rep.standardComplex / Rep.barResolution for barPi_f0_single), or `cause: construction` only when a `CFT.*` constant is load-bearing (then its definition needs a verdict file; write one if missing). Markers on defs (285, 593, 1094, 1418/1420, 1548, 1718, 1868) are not measured by seamcheck: blank each once in a scratch copy, read the failure, and write the note in the D/barFreeMapφ form ("Marker on a def … load-bearing: without it <field> fails at <line> (scratch compile)"). Insert entries in sorted key order, one per line.
+  - Removed markers: delete the annotation only when the checker no longer finds the seam (rule 6); never re-key a removed marker's annotation to `upstream::` (see no-hiding test, consequence 1).
+  - Optional soft-debt win at L1887 (`coinvChangeHomotopy.comm`): replace the `change` by `rw [coinvChangeMap_f]` with a new `@[simp] lemma coinvChangeMap_f … : (coinvChangeMap ψ coeff M).f i = ModuleCat.ofHom (coinvChangeHom ψ coeff (M.f i)) := rfl` (named rfl API lemma, §C9), or `dsimp only [coinvChangeMap]` (tagged wrapper) if that fires; otherwise leave it.
+  - Update the module docstring's `erw` legend (L40-57) and every surviving site's one-line `-- erw kept (X): …` comment; the sweep-evidence sentence must name this task. Do not write the word `erw` in any other comment (seamcheck's `weak_markers` greps proof text).
+
+  ## Exit criteria (all required)
+  1. `lake build` green for the module and its 8 importers (and the whole tree if any def body changed); zero new warnings in changed files.
+  2. `python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` prints `rule 5 OK` (also for any new ForMathlib file and for TateNegModel if touched); read every `skipping …` line (§F36).
+  3. Counts after, in `notes:` next to the counts before: `set_option` 39 → expected 34..36 (−2 from G1, −1 if G2 lands, 0..−2 from G7), `erw` 38 → expected 8..20, `change` 6 → ≤ 6; list every site removed with its replacement, and every new lemma (including any rfl-api junction lemma) by name.
+  4. Seamcheck before and after on the module: hidden `ours` 0 both times; **no row moves from declared to hidden** (every removed marker corresponds to a row that is OK at `.implicit` afterwards or to a closer replaced by a plain `rw`/API lemma); new lemmas either OK, rfl-api, or recorded `upstream::<decl>`.
+  5. Every `erw`→`rw` demotion inside a flagged declaration recorded as re-tested with `set_option backward.isDefEq.respectTransparency true in` (list the sites); `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` shows no remaining `erw` that compiles as `rw` outside a flagged declaration.
+  6. Every surviving marker has a ledger entry (`upstream` naming Mathlib declarations, or `construction` whose definitions have verdicts); the 14-declaration gap is closed; verdict files updated with the new API lemmas; `bash scripts/port-gate.sh` passes (GATE PASS).
+  7. `python3 dashboard/generate.py` re-run; `TechDebt.md` ledger moved (per-site rows in the task notes; a `Lessons:` block at the end of `notes:` — e.g. which (T) sites the `coinvariantsTensorMk` spelling actually freed, and whether the three compile-dead markers survived the absorber test).
+  8. Budget: ≤ 25 tool calls per load-bearing definition (D/Df/DfUnderlying, coinvChangeHom/coinvChangeMap, barCoinvψ/barCoinvψUnderlying, barMapψ, indIso_homologyIsoNaturality, stepCLhsComm); a group that runs out records what was tried and moves on — a site that stays with a recorded reason is a valid outcome, a site that disappears behind a `change`, a swapped flag, or a terminal default-level `exact` is not.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons).
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 39, "erw": 38, "change": 6, "respectTransparency": 38, "heartbeats_or_recdepth": 1}.
+
+  ## Session 1 (2026-10-03) — partial: G1, G2 (minus maxHeartbeats), G3, G7 def markers, G8 annotations. Task stays OPEN.
+
+  Counts (grep on the file): `set_option … in` 39 → **30**; `erw` lemma sites 38 → **32**; `change` 6 → 6; `maxHeartbeats` 1 → 1.
+
+  Removed `set_option` sites (9):
+  - `freeMapφ_comm_barD` (RT): proof is now the term `freeMapφ_comm_single (k := k) ψ j x g r` (same statement).
+  - Def markers that compile blanked AND whose closers pass `with_implicit` with the flag gone (absorber test, .lake/scratch/HRSDabs2.lean, no errors): `DfUnderlying` (RT), `barMapψ` (IST + RT), `barCoinvψ` (RT), `coinvChangeMap` (RT), `coinvChangeHomotopy` (RT). Recorded as `tried` entries in the verdict files of DfUnderlying, barMapψ, barCoinvψ, coinvChangeMap (verdicts unchanged).
+  - `barCoinvψ_comm_single` (IST + RT): its seamcheck row is OK at `.implicit` (.lake/debt-seams-after.json) and the module compiles without the markers. Its three (T) `erw`s do not demote to `rw` (scratch .lake/scratch/T1.lean: `rewrite` finds no `curriedTensor`-indexed `Coinvariants.mk`).
+  - NOT removed after all: `coinvBarD_mk` (dead, row OK). Removing its two lines changes the gate's source block (decl text up to the next DECL_START line, `port_gate_check.py decl_blocks`) of the preceding lemma `barCoinvψUnderlying_mk`, an inherited hidden row whose ours-blocked check FAILs; the gate then no longer sees it as inherited and fails rule 2. Restored verbatim. It goes once barCoinvψUnderlying_mk is fixed (see "remaining").
+  - Kept by the absorber test (compile-dead but a closer needs default): `barMapφ` (HRSDabs.lean:623, `exact (freeMapφ_comm φ j).symm` across mapProjectiveResolution/barResolution `.X` carriers), `changeOfGroupNormalFormWitness` (HRSDabs3.lean:1155, `ProjectiveResolution.lift … (barResolution k G₂) P₂` typed at `(barResolution k G₂).complex`, expected `barComplex k G₂`). Both annotated upstream.
+  - `maxHeartbeats 250000` on indIso_homologyIsoNaturality stays: with chainNat/e2 extracted it still overruns 200000 (the comment above it says where).
+
+  Removed `erw` sites (6): `indHom_coinvTensorMap_gen` (H) → `rw [coinvariantsTensor_map_app_mk]`; chainNat's three (H) (`chainsMap_f_single`, `finsuppToCoinvariantsTensorFree_single` ×2 + `hmap`) → extracted lemma `inhomogeneousChainsIso_naturality_chainsMap_id` (plain `rw`); `barCoinvψ_eq_coinvChangeMap` (B) → `rw [barMapψ_f_single]`; `stepC_barMapψ_covers_aug` `barFreeMapψ_hom_single` (B) → `rw [barMapψ_f_single]` (passes with `set_option backward.isDefEq.respectTransparency true in` in front). Kept there: `erw [barPi_f0_single, barPi_f0_single]` (goal not type-correct at `.implicit` after the `singleMapHC_down_hom_app_f0` simp).
+
+  New lemmas: `coinvariantsTensor_map_app_mk` (private, `:= rfl`, rfl-api); `barMapψ_f_single` (@[simp], term proof, row OK); `inhomogeneousChainsIso_naturality_chainsMap_id` (hidden row, needs only convention constants Finsupp.singleAddHom/HomologicalComplex.comp/Finsupp.lsingle: nothing to do); `torIso_barResolution_naturality` (hidden upstream row, terminal `rfl` across `(barResolution k S).complex` = `barComplex k S`; `rw [Rep.barResolution_complex]` is `motive is not type correct` (T2.lean:994) → annotated `upstream::torIso_barResolution_naturality`).
+
+  Annotations added (dashboard/annotations.json, upstream): barMapφ, changeOfGroupNormalFormWitness, indIso_chainNaturality (.types), barMapψ_chainNaturality, barPi_f0_tensorStep (.types), barPi_f0_single (.types), upstream::torIso_barResolution_naturality. Every surviving marker of the module now has an entry (the 14-declaration gap is closed: 7 annotated, 7 removed).
+
+  Seamcheck after (.lake/debt-seams-after.json, before the last marker removals): 73 checked, 43 FAIL, 22 declared, 21 hidden, hidden-with-ours 2 = the inherited rows DfUnderlying_mk / barCoinvψUnderlying_mk (uncaptured, ours-blocked FAIL; text unchanged since the merge base).
+
+  ### Remaining (next session)
+  - G4 (T) family, 16+ erw: the `coinvariantsTensorMk` generator API (coinvChangeHom/coinvChangeMap first, then barCoinvψ, then Df/D) — not started.
+  - G5 (C) composites (indIso_homologyIsoNaturality star/assembly, groupHomology.indIso_naturality L~1294), G6 (L) stepCLhsComm descent — not started.
+  - The inherited hidden-ours rows DfUnderlying_mk / barCoinvψUnderlying_mk: the defs' bodies type `TensorProduct.map coeff.hom.toLinearMap (freeMapφ ψ i)` on the Finsupp carrier and compose with `Coinvariants.mk (A.ρ.tprod (free …).ρ)`. Tried: body via `(barFreeMapψ ψ i).hom.toLinearMap` — the well-definedness proof and `_mk` then fail because `barFreeMapψ_hom_single` does not fire on `(Hom.hom (barFreeMapψ ψ i)) (single x …)` after `Representation.free_single_single` (carrier/FunLike mismatch; reverted). Next try: re-express both bodies through `coinvChangeHom` (plan G7) or a `freeMapφ` junction stated on `Rep.free` carriers. Once barCoinvψUnderlying_mk is fixed, drop coinvBarD_mk's dead marker.
+  - maxHeartbeats on indIso_homologyIsoNaturality (needs G5's rewrites to get cheaper).
+
+  Lessons:
+  - Next time, before deleting a dead marker or comment, check the declaration just above it: the gate's `inherited_theorem` compares the whole source block up to the next DECL_START line (`set_option` counts, a `--` comment does not), so deleting `-- …\nset_option … in` after an inherited hidden-`ours` lemma makes that lemma "changed" and fails rule 2 (`scripts/port_gate_check.py` decl_blocks/inherited_theorem).
+  - Def-level markers are not measured by seamcheck; the cheap decisive test is one scratch copy with every def marker blanked AND `with_implicit` prepended to each `refine`/`exact`/`rfl`/`change` of the def's proof fields: here 6 of 8 compile-dead def markers passed and were removed, 2 failed and stay (TechDebt §C18).
+  - A seamcheck row that is OK at `.implicit` while the declaration carries a marker (barCoinvψ_comm_single) means the marker is dead in the honest sense: remove it after a compile; grep the seamcheck JSON `fails` list for declared names that are absent.
+
+  ## Session 2 (2026-10-03) — G4 for the coinvChangeHom/coinvChangeMap family, G6 measured. Task stays OPEN.
+
+  Counts (grep on the file): `set_option … in` 30 → **28**; `erw` lemma sites 32 → **27**; `change` 6 → 6; `maxHeartbeats` 1 → 1.
+
+  New API lemmas (all at Mathlib's `coinvariantsTensorMk` spelling; seamcheck rows OK, .lake/debt-seams-s2b.json):
+  - `coinvTensorObj_map_coinvariantsTensorMk` (second-argument map on a generator, `:= rfl`), next to `coinvTensorObj_map_mk`;
+  - `@[simp] coinvariantsTensorObj_d_coinvariantsTensorMk` (differential of `C.coinvariantsTensorObj A`, term proof);
+  - `coinvChangeHom_coinvariantsTensorMk` (`:= rfl`; the one place the tprod/functor-object diamond is crossed for coinvChangeHom).
+  - `resFunctor_map_hom_apply` MOVED up (from section StepCPsiRelabel to just above `coinvChangeHom_map_comp`), text unchanged.
+
+  Sites removed:
+  - `coinvChangeMap.comm'`: 2 (T) erw → `refine coinvariantsTensor_hom_ext (LinearMap.ext fun a => LinearMap.ext fun b => ?_)` + plain `rw` (`LinearMap.compr₂_apply (coinvariantsTensorMk A₁ (C₁.X (j + 1)))` twice — the explicit first argument is needed: an unpinned second `compr₂_apply` rewrites INSIDE the `coinvariantsTensorMk` abbrev).
+  - `coinvChangeHom_dNext`: marker + 2 erw → same idiom; row OK at `.implicit`.
+  - `coinvChangeHom_map_comp`: marker + 1 erw → same idiom, closed by `rw [resFunctor_map_hom_apply]`; row OK. (A first version closed by `simp only [Rep.resMap_hom_apply]`: passes `with_implicit` but seamcheck reported a hidden FAIL needing `LinearMap.ofClass` at the simp's `of_eq_true (eq_self …)`; replaced.)
+  - The two annotations `…::backward.isDefEq.respectTransparency=false::coinvChangeHom_dNext` / `…::coinvChangeHom_map_comp` deleted (rule 6: rows OK). The `refine coinvariantsTensor_hom_ext …` steps were checked with `with_implicit` (scratch build, passes).
+
+  Tried and reverted (sites stay):
+  - `changeOfGroupNormalFormWitness_eq_coinvChangeMap` (3 (T) erw): same idiom plus a `coinvChangeMap_f_coinvariantsTensorMk` twin. Needs the `set F₁/F₂` lines inlined (a `rw [hF₁]` is `motive is not type correct`: the `Additive` instance depends on F₁). Then `rw [coinvTensorObj_map_coinvariantsTensorMk (cmp₁.f i) a b]` finds no instance although the printed pattern is identical: the composite `c₁.f i ≫ (coinvChangeMap ψ coeff (barMapψ ψ)).f i ≫ c₂.f i` carries intermediate objects at `(barResolution k S).complex.X i` while coinvChangeMap's lemmas are at `(barComplex k S).X i` (Rep.barResolution is a plain Mathlib def). Intrinsic to the statement; reverted, erw stay, annotation (upstream) unchanged.
+  - `barMapψ_chainNaturality` (1 (T) erw `barCoinvψ_f_mk`): `rw` fails with an identically-printed pattern (implicit-argument mismatch of the tensor/element carrier, not diagnosed with pp.explicit). Next: `set_option pp.explicit true` at the site, then a twin of `barCoinvψ_f_mk` at the goal's spelling.
+  - G6 `stepCLhsComm` (6 (L) sites): sibling closers (`simp` / `simp only [map_add] at hp hq ⊢`) make no progress; `Finsupp.lhom_ext' … MonoidAlgebra.lhom_ext' … LinearMap.ext_ring` elaborates only by crossing the mapProjectiveResolution carrier (leaf goal "not type-correct under the implicit transparency level"). Sites stay; evidence appended to the stepCLhsComm annotation note.
+
+  Verdict files updated (tried entries, verdicts unchanged): CFT.ProfiniteCohomology.coinvChangeHom.json, CFT.ProfiniteCohomology.coinvChangeMap.json.
+
+  Validation: `lake build` full green (4698 jobs); `bash scripts/port-gate.sh` GATE PASS (76 theorems, hidden ours 0; the 2 uncaptured ours-blocked rows are the inherited DfUnderlying_mk / barCoinvψUnderlying_mk, untouched); sigdiff rule 5 OK.
+
+  ### Remaining (next session)
+  - G4 for barCoinvψ (barCoinvψ_comm_single ×3, barMapψ_chainNaturality ×1) and Df/D (Df_comm_single ×3, crossIndHom_Df_gen ×1): these lemmas' statements/inputs are at the `Rep.free`/tprod carrier through `barCoinvψUnderlying`/`DfUnderlying`; the honest route is plan G7's re-expression of those two bodies through `coinvChangeHom` (then `coinvChangeHom_coinvariantsTensorMk` serves them) — also fixes the inherited hidden-ours rows.
+  - G5 composites (indIso_homologyIsoNaturality star/assembly, groupHomology.indIso_naturality), maxHeartbeats.
+  - changeOfGroupNormalFormWitness_eq_coinvChangeMap: stays unless barResolution's complex is spelled as barComplex in the statement's lifts (statement fixed) — expected to stay.
+
+  Lessons:
+  - Next time a comm'/hom_ext proof over `coinvariantsTensorObj` carries (T) erws, use `refine coinvariantsTensor_hom_ext (LinearMap.ext fun a => LinearMap.ext fun b => ?_)` and pin `LinearMap.compr₂_apply (coinvariantsTensorMk A _)`: plain `simp only [LinearMap.compr₂_apply]` or an unpinned second `rw` unfolds the `coinvariantsTensorMk` abbrev itself and the generator lemmas no longer match.
+  - Watch for `with_implicit simp only [...]` passing while seamcheck still FAILs: simp's closing `eq_self` can cross a FunLike instance (`LinearMap.ofClass` here); prefer a `rw` with a `:= rfl` API lemma (resFunctor_map_hom_apply) and re-run seamcheck (~13 min for this 2400-line module, `--jobs 6`).
+  - Watch for "pattern not found" with an identically printed pattern when a composite's intermediate objects are `(barResolution k S).complex.X i` and the lemma's `(barComplex k S).X i`: that is the statement's object seam, not a spelling to fix — stop there and keep the erw.
+  - `lake build` of this module alone is ~23 s, so iterate on the module file directly rather than in scratch copies; but do not rebuild while a seamcheck run is in flight.

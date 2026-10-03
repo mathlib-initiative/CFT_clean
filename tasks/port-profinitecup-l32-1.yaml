@@ -117,3 +117,4 @@ notes: |
   - Watch for docstring lines that begin with a declaration keyword (`class`, `instance`, `def`, ...):
     seamcheck's source scanner (DECL_RE in dashboard/tools/seamcheck.py) reads them as declarations and
     misattributes the following `set_option … in` marker; check with `seamcheck.source_markers`.
+  harvested: port-slab-13-finalize

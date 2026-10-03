@@ -1,8 +1,8 @@
 schema_version: "1"
 id: port-classformations-l41-2
 title: "Port 2 ClassFormations module(s), import level 41, slab 16: FlexibilityCoeffNaturality, TateLESBoundaryZero"
-status: open
-priority: default
+status: complete
+priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l10-1, port-classformations-l14-2, port-classformations-l14-3, port-classformations-l16-3, port-classformations-l17-2, port-classformations-l25-1, port-classformations-l29-1, port-classformations-l34-1, port-classformations-l35-1, port-classformations-l35-2, port-classformations-l37-1, port-classformations-l38-1, port-classformations-l38-2, port-classformations-l39-1, port-classformations-l39-2, port-classformations-l40-1, port-classformations-l40-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
 description: |
@@ -59,3 +59,10 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalNonposGenuineGammaRel.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 64. Moved to `port-classformations-l64-2`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNPosResidualNTNatural.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 64. Moved to `port-classformations-l64-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 41).
+  2026-10-04 (worker, port-classformations-l41-2): both modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS (16 theorems, hidden ours 0, declared ours 0).
+  FlexibilityCoeffNaturality: retired `CFT.Foundations.tateCohomologyFunctor` -> Mathlib `tateCohomologyFunctor` (map entry exists). Tagged `@[implicit_reducible]` the three local retyping wrappers `univNormLayerMap` (= `unNormImageRepHom` retyped), `residualLayerMap` (= `repIso.hom ≫ (unSurjColumn …).f` retyped), `residualLayerTateMap` (= `unSurjColumnResidualCoeff` retyped); verdict files under dashboard/definitions/. Added value lemmas `univNormLayerMap_hom_coe` (rfl) and `residualLayerMap_hom_coe` and a private `rep_subtype_hom_toLinearMap` (Mathlib's `Rep.subtype` has `@[simps!]` but generates no lemma); the two `ext v; rfl` layer squares now go through them (residual needs: `Representation.IntertwiningMap.comp`, convention). `flexibility_hom_square_of_comparison_square` uses `flexibility_inv` (existing verdict, api-lemma) instead of `have … := rfl`. Unused `[TotallyDisconnectedSpace G]` omitted on 10 theorems. No long proofs (> 40 lines), no erw, no seams declared.
+  TateLESBoundaryZero: compiled unchanged (defs only, no theorems for seamcheck).
+  Lessons:
+  - next time an `ext v; rfl` on a `Rep` square fails seamcheck, add a `(f.hom.toLinearMap v).1 = …` value lemma (`:= rfl`, rfl-api) per wrapper and close with `rw`; state it with `.1`, not with `(x : Rep.quotientToInvariants …)` coercions — the carrier `↑(F.residualRep U)` does not elaborate as a subtype under coercion.
+  - watch for `Rep.subtype`: `@[simps!]` produces no lemma at Mathlib 8de4fb72, so `simp` never rewrites it; a private `(Rep.subtype A W h).hom.toLinearMap = W.subtype := rfl` and `rw` (not `simp only`, which leaves `Submodule.subtype_apply` unused) clears the upstream `Rep.subtype` unfolding.
+

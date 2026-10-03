@@ -1,8 +1,8 @@
 schema_version: "1"
 id: port-classformations-l40-2
 title: "Port 2 ClassFormations module(s), import level 40, slab 15: TateLESBoundaryZeroSnake, UNFlexibilityIso"
-status: open
-priority: default
+status: complete
+priority: high
 depends_on: [port-classformations-l08-2, port-classformations-l09-1, port-classformations-l10-1, port-classformations-l11-2, port-classformations-l12-2, port-classformations-l13-3, port-classformations-l15-3, port-classformations-l16-3, port-classformations-l27-2, port-classformations-l29-1, port-classformations-l35-1, port-classformations-l36-1, port-classformations-l37-1, port-classformations-l39-1, port-classformations-l39-2, port-profinitecohomology-l08-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
 description: |
@@ -56,3 +56,49 @@ description: |
 notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/ResidualInflationHgamma.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 63. Moved to `port-classformations-l63-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 40).
+  2026-10-03 (worker, port-classformations-l40-2): both modules ported, green, warning-free, gate-clean.
+  TateLESBoundaryZeroSnake: repointed `fixedRep` -> `Rep.quotientToInvariants`, `CFT.Foundations.tateCohomologyFunctor`
+  -> bare `tateCohomologyFunctor` (existing map rows). File-level `attribute [local instance] Fintype.ofFinite` replaced
+  by `private noncomputable local instance instFintypeOfFiniteTateLESBoundaryZeroSnake` (only `tateNegOneIsoKerNorm_map_subtype`,
+  `[Finite H]` + Mathlib's Fintype-based Tate functor, needs it). Tagged `@[implicit_reducible]` (all named by seamcheck,
+  verdict files under dashboard/definitions/): unSnakeSourceDiagram, unSnakeTargetDiagram, unSnakeSourceLimit,
+  unSnakeTargetLimit, unSnakeδNatTrans, unSnakeSourceGMapNatTrans, unSnakeQ, unSnakeδFactored_U, unSnakeTargetDiagLinear,
+  unSnakeTargetLimitSub (this module) and unResidualPreimageFixed (TateLESBoundaryZeroSnakeLayer). After that: hidden
+  `ours` 8 -> 0, the port-source `respectTransparency.types false` on unSnakeSourceGMapLimit_comp_unSnakeδLimit_zero
+  was removed (not needed), both `erw` became `rw`, `unSnakeQ_comp_gmap`'s closing `change` replaced by the value lemmas
+  `kerUnLayerNormToTate_apply_coe` / `Rep.coinvariantsFunctor_map_hom` / `Coinvariants.map_mk` / `unNormImageRepHom_hom_apply`,
+  `unSnakeδLimit_comp_π`'s big `change` replaced by `rw [unSnakeδLimit]`. Omit cascade: 9 theorems got
+  `omit [TotallyDisconnectedSpace G] in` (unused-section-variable linter; sigdiff OK). Extracted
+  `unSnakeSourceIsoKer_hom_subtype` / `unSnakeSourceTransition_isoKer_subtype` (duplicated in two proofs). Five 40-100
+  line proofs carry the three-questions comment. Declared seams: none.
+  UNFlexibilityIso: one `omit [TotallyDisconnectedSpace G] in`; seam-clean.
+  2026-10-03 (revision after review round 1): tags on unSnakeTargetLimitSub and unSnakeTargetDiagLinear REMOVED (they
+  are `where` structure literals, not wrappers; the repository rules them `api-lemma`, like tateZeroLimitSub /
+  tateZeroDiagLinear). Final tag list (9): unSnakeSourceDiagram, unSnakeTargetDiagram, unSnakeSourceLimit,
+  unSnakeTargetLimit, unSnakeδNatTrans, unSnakeSourceGMapNatTrans, unSnakeQ, unSnakeδFactored_U (this module),
+  unResidualPreimageFixed (TateLESBoundaryZeroSnakeLayer). api-lemma repoints: `unSnakeTargetDiagLinear_surjective`
+  uses `mem_unSnakeTargetLimitSub` for the coherence equations; `unSnakeTargetDiag_component_eq_iff` opens with
+  `rw [unSnakeTargetDiagLinear_apply, unSnakeTargetDiagLinear_apply]`; `unSnakeTargetDiagLinear_ker` builds `hzero`
+  by `rw` and goes through `LinearMap.mem_range.1`. The duplicated `hbridge`/`hinj`/`hcU` block in `unSnakeQ_comp_gmap`
+  and `unSnakeSourceTransition_comp_unSnakeQ` is now `(ModuleCat.mono_iff_injective _).1 inferInstance` and
+  `rw [ModuleCat.hom_inv_apply]`; the closing `change … ; rfl` of the latter is now
+  `restrictedCoeffNormKerNorm_subtype` + `kerUnLayerNormToTate_apply_coe` + `restrictedNormTransitionCoinv_mk`, and
+  `hcoinv` opens with `rw [kerUnLayerNormToTate_apply_coe]`. Seamcheck: hidden `ours` = 1, the pre-existing uncaptured
+  DEFAULT-FAIL row `unSnakeδLimit_comp_π` (heartbeat timeout; present in round 1 too, the gate's ours-blocked check
+  clears it).
+  Lessons:
+  - Next time, never let `simp only [<rfl lemma about our def>] at h` retype a hypothesis: simp closes rfl steps by
+    bare defeq, so the proof term keeps the old type and seamcheck reports `ARG h : <old> ≠ <new>` needing the def.
+    Restate `h` with `have h : <new> := by rw [...]` instead (unSnakeTargetDiagLinear_ker).
+  - Next time, before tagging a `def … where` (Submodule / LinearMap literal), `ls dashboard/definitions | grep` its
+    siblings: the repo already ruled such literals `api-lemma`, and a tag is rejected in review.
+  - Next time, tag the `limit …` / functor-literal / `NatTrans` wrappers of a snake-limit module first: in
+    TateLESBoundaryZeroSnake those tags alone turned both port-source `erw`s into `rw` and freed a
+    `respectTransparency.types false` marker; re-test every `erw` and scoped flag after tagging.
+  - Watch for `unSnakeδLimit_comp_π`-style rows (`captured: false`, recorded set naming `ours` constants): only the
+    gate's ours-blocked check settles them, and it cost ~770 s for one row; run
+    `seamcheck.py --uncaptured-ours-check-units 1000000 --hb-recheck-units 40000000` under `nohup` (the bash tool's
+    600 s cap kills it) before running the gate.
+  - Replacing `change <unfolded goal>` by the defining equation (`rw [unSnakeδLimit]`) and value lemmas
+    (`*_apply_coe`, `Coinvariants.map_mk`) is cheaper to type-check and removes the `change` from seamcheck's weak markers.
+

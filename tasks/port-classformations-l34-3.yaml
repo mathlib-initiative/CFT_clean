@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l34-3
 title: "Port 1 ClassFormations module(s), import level 34, slab 14: TateLESExactA''Limit"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l19-1, port-classformations-l29-2, port-classformations-l33-2, port-profinitecohomology-l02-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,16 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-03 (worker, worktree_000311): ported `CFT/ClassFormations/TateLESExactA''Limit.lean`. No retired names. Warnings fixed:
+  `haveI` -> `have` (the instance `IsCofiltered` is a Prop), `omit [TotallyDisconnectedSpace G] in` on `tateLESA''LimitExact`
+  (unused auto-included section instance; same as the sibling `tateLESA'LimitExact`; sigdiff does not flag `omit`).
+  The one hidden `ours` seam needed `unTateMiddlej` + `flexibilityLimitCoeffNatTrans` (engine's `cont_α` is on `α.app V`);
+  both tagged `@[implicit_reducible]` in their defining modules (TateLESLimitExactInput, UNFlexibilityLimitCoeffMap) —
+  whiskerLeft of a known nat-trans, and a NatTrans literal of given legs. Seam gone; verdicts in dashboard/definitions/.
+  Lessons:
+  - Next time an engine hypothesis is stated on `α.app V` while the supplied lemma is about the layer map, expect a seam on
+    every nat-trans wrapper between them: seamcheck's `needs_ours` listed both links (the whiskering and the `NatTrans`
+    literal); tag them all in one rebuild rather than one per round.
+  - Tagging a wrapper whose dependents are few is cheap: rebuilding the 4 dependents took 15 s (`lake build <dependents>`).
+  harvested: port-slab-13-finalize

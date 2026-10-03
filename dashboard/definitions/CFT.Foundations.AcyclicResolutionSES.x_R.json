@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolutionSES.x_R",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "none beyond the existing defining lemma `interiorSeamMapF_x_R` (the declared row is that lemma itself)",
+   "outcome": "kept: the defining lemma must unfold `Function.invFun`-based `x_R` once; every consumer uses `interiorSeamMapF_x_R`",
+   "evidence": "seamcheck .lake/seams5.json: only interiorSeamMapF_x_R needs x_R"
+  }
+ ],
+ "reason": "Choice-based (`Function.invFun`): not a transparent wrapper, never tag. Its defining lemma `interiorSeamMapF_x_R` is the API; consumers rewrite with it.",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

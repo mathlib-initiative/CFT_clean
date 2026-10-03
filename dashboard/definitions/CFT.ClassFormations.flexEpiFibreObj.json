@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexEpiFibreObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (FlexibilityEpiFibreSystem.lean)",
+   "outcome": "worked: no longer in the load-bearing set of `flexEpiFibreSectionsFree`; build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityEpiFibreSystem -> hidden_needs_ours 4 -> 0"
+  }
+ ],
+ "reason": "`TopCat.of` the known subspace `↥(flexEpiFibreSet F hi x U)` with the known `flexLayerTopology` subspace topology: a transparent wrapper (precedent: CFT.ClassFormations.FlexibleFamily.flexTateZeroFibreObj).",
+ "task": "port-classformations-l38-1",
+ "date": "2026-10-03"
+}

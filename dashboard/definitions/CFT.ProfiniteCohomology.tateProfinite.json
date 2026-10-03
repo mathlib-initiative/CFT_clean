@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfinite",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "drop the port-source marker on TateLES.tateProfinitePadicLES_exact₁_w_seam and keep the port-source proof (unfold tateProfiniteδPSeam, rw tateProfiniteMap_of_pos, simp only [Category.assoc, eqToHom_refl, Int.toNat_one], rw ι_colimMap_assoc)",
+   "outcome": "fails. First obstruction (reviewer's diagnosis, confirmed): after unfolding, the tateProfiniteδPSeam body is not type-correct at implicit transparency, so `simp only [Category.assoc]` makes no progress; the `Int.toNat_one` simp through the eqToHom of tateProfinite_of_pos is what put tateProfinite into needs",
+   "evidence": "lake env lean .lake/scratch/Seam1.lean: `simp made no progress … The target expression is not type-correct under the implicit transparency level … Application type mismatch: TateCohomology.δ ⋯ 0 has type tateCohomology (S.map (quotientToInvariantsFunctor ℤ ↑U₀)).X₃ 0 ⟶ … but is expected to have type (tateCohomologyFunctor 0).obj (S.X₃.quotientToInvariants ↑U₀) ⟶ …`; old seamcheck row needs = [Eq.mpr, Rep.quotientToInvariantsFunctor, eqToHom, groupCohomology.functor, CFT.ProfiniteCohomology.tateProfinite]"
+  },
+  {
+   "fix": "API lemmas for the colimit model of tateProfiniteMap in positive degree, at a general i with ¬ i ≤ 0 (TateLES): eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap (`eqToHom (tateProfinite_of_pos A i hi).symm ≫ tateProfiniteMap A B f i = colimMap (finiteLayerSystemNatTrans A B f i.toNat) ≫ eqToHom (tateProfinite_of_pos B i hi).symm`) and colimit_ι_comp_eqToHom_comp_tateProfiniteMap (the same after colimit.ι); rewrite the seam proof to go through tateProfiniteδPSeam_factorsThroughFixedLayer, unfold only tateProfiniteδPSeamFixedLayer, apply the colimit lemma at i = 1 by `have`, and reassociate in term mode (Category.assoc / congrArg) where the δ/iso/colimit.ι junctions are only default-transparency type-correct",
+   "outcome": "works: the proof compiles without the marker, and seamcheck puts tateProfinite out of needs_ours. The row is now hidden with needs = [Rep.quotientToInvariantsFunctor, groupCohomology.functor] (Mathlib only, upstream), needs_ours = []",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --cache none --out .lake/tl-seams.json CFT.ProfiniteCohomology.TateLES: tateProfinitePadicLES_exact₁_w_seam declared=False needs_ours=[] needs=['Rep.quotientToInvariantsFunctor','groupCohomology.functor']; stated at the literal 1, the rewrite `rw [eqToHom_…_comp_tateProfiniteMap]` finds no occurrence (`Int.toNat ?i =?= 1`), hence the `have` at i = 1"
+  },
+  {
+   "fix": "@[implicit_reducible] on tateProfinite (Tate.lean)",
+   "outcome": "not applied: tateProfinite is `if hi : i ≤ 0 then limit … else colimit …`, a case split, not a transparent wrapper; and not needed once the API lemmas above exist",
+   "evidence": "CFT/ProfiniteCohomology/Tate.lean `noncomputable def tateProfinite (i : ℤ) : ModuleCat.{u} k := if hi : i ≤ 0 then limit (tateProfiniteDiagram A i hi) else colimit (finiteLayerSystem A i.toNat)`"
+  }
+ ],
+ "reason": "Consumers that need the positive-degree colimit model of tateProfiniteMap should use eqToHom_tateProfinite_of_pos_comp_tateProfiniteMap / colimit_ι_comp_eqToHom_comp_tateProfiniteMap (TateLES) instead of cancelling the tateProfinite_of_pos eqToHom pair by unfolding the dite. The remaining seam of tateProfinitePadicLES_exact₁_w_seam is upstream: Mathlib's plain `Rep.quotientToInvariantsFunctor` (no `_obj` lemma, not implicit_reducible) and `groupCohomology.functor`, which the δPSeam/δPSeamFixedLayer bodies cross at the `TateCohomology.δ` and `colimit.ι` junctions. The earlier `difficult` record blamed the dite; that was wrong.",
+ "task": "port-profinitecohomology-l32-1",
+ "date": "2026-10-03"
+}

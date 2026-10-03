@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-duality-l51-2
 title: "Port 2 Duality module(s), import level 51, slab 18: FiniteLayerCupCochainZero, TateLESDeltaRungOne"
 status: open
-priority: default
+priority: high
 depends_on: [port-duality-l09-1, port-duality-l50-3, port-profinitecup-l46-1, port-profinitecup-l50-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
 description: |

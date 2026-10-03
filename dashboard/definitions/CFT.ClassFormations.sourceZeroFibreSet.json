@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.sourceZeroFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new `Iff.rfl` lemma `mem_sourceZeroFibreSet` (membership ↔ the fibre equation) in UNRelSourceZeroFibreSystem.lean; `sourceZeroFibreMap_mem` and `sourceZeroFibreSet_isClosed` rewrite with it instead of `simp only [sourceZeroFibreSet, Set.mem_setOf_eq]`.",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams.json CFT.ClassFormations.UNRelSourceZeroFibreSystem: before, `sourceZeroFibreMap_mem` and `sourceZeroFibreSet_isClosed` FAIL hidden, needs_ours [CFT.ClassFormations.sourceZeroFibreSet]; after, hidden_needs_ours 0 (the remaining `sourceZeroFibreSet_isClosed` fail needs only Set.Subsingleton)."
+  }
+ ],
+ "reason": "A set-builder `def`; its membership lemma is the API (Mathlib idiom `mem_*` := Iff.rfl).",
+ "task": "port-classformations-l41-4",
+ "date": "2026-10-03"
+}

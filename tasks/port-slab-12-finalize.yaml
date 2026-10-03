@@ -88,3 +88,4 @@ notes: |
     Part I §4 already says it ("Match by PID or the bracket trick"); use `pgrep -fa '[h]bprobe'` and kill PIDs.
   - Next time a fix touches a big module, time one rebuild first: FunctorialTate (3.1 kloc) rebuilt in 13 s, so five
     fix-and-probe rounds cost < 10 min, while its unsliced seamcheck takes 21 min (slice the re-measure, §20).
+  harvested: port-slab-13-finalize

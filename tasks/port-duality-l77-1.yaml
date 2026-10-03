@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-duality-l77-1
 title: "Port 2 Duality module(s), import level 77, slab 19: GeneralBijectivityNonpos, GeneralBijectivityNonposPrimarySquares"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l06-1, port-classformations-l73-1, port-classformations-l74-1, port-duality-l08-1, port-duality-l25-1, port-duality-l46-1, port-duality-l72-1, port-duality-l76-1, port-profinitecup-l16-1, port-profinitecup-l57-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
 description: |

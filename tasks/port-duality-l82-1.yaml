@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-duality-l82-1
 title: "Port 6 Duality module(s), import level 82, slab 20: GeneralBijectivityOnePrimaryDeltaSquare, GeneralBijectivityPosBoundaryDeltaSquare, GeneralBijectivityPosPrimaryDeltaSquare, GeneralBijectivityPosPrimaryRows, GeneralBijectivityPosReduction, OneFunctorialitySquares"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l50-2, port-classformations-l50-3, port-duality-l54-3, port-duality-l55-2, port-duality-l56-2, port-duality-l72-1, port-duality-l79-1, port-duality-l80-1, port-duality-l81-1, port-duality-l81-2]
 summary: "Port 6 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 20; per-definition attempt budget: 25 tool calls)."
 description: |

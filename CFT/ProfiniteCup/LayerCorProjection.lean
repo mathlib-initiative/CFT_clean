@@ -144,6 +144,9 @@ the Tate↔ordinary agreement squares `tateRes_comp_iso_hom` /
 `tateCor_comp_iso_hom` (`CFT/Foundations/TateResCorBridge.lean`). -/
 -- blueprint.tex cup:res-cor-inf (iv) (Tate form, positive-factor / layer shape);
 -- blueprint.tex profinite-cohom:functor-limit (c)
+-- Length (~42 lines): necessary. Four named bridges (`hres`, `hcor` from the Tate/ordinary
+-- comparison, `hmorph` the pure-Tate engine, `heq` the degree cast) and a rewrite chain through
+-- the two interchange laws; each `have` is a single lemma instance used once. Not circular.
 theorem layerTateCupCorProjPos (A B C : Rep k Q) (φ : A ⊗ B ⟶ C) (K : Subgroup Q)
     [Finite ↥K] [Finite (Q ⧸ K)] (i : ℤ) (n j : ℕ) [NeZero n] [NeZero j]
     (hj : (j : ℤ) = i + n) :
@@ -408,6 +411,30 @@ private lemma tateCompatIso_inv_eqToHom {H₁ H₂ : Type u} [Group H₁] [Group
         (tateCohomologyIsoOfCompatiblePair e φ d').inv := by
   subst h; simp
 
+/-- **Reverse relabel cancellation** (extracted from `resLayerCup_eq_relabel`).  The reverse
+`corLayerEquiv` relabel carrying `corLayerCoeff` (`A^{U∩H} ↪ A^U`), followed by the forward
+relabel carrying `fixedInclRes`, is the identity; the mirror of `corLayerRelabel_cancel`. -/
+-- blueprint.tex profinite-cohom:functor-limit (c) (relabel transport cancellation)
+private lemma corLayerRelabel_cancel_symm (X : Rep k G) (H U : Subgroup G) [U.Normal]
+    (hUH : U ≤ H) (n : ℕ) :
+    groupCohomology.map (corLayerEquiv H U).symm.toMonoidHom
+          (corLayerCoeffIso (A := X) (H := H) hUH).hom n ≫
+        groupCohomology.map (corLayerEquiv H U).toMonoidHom fixedInclRes n
+      = 𝟙 _ := by
+  have hgid : (corLayerEquiv H U).symm.toMonoidHom.comp (corLayerEquiv H U).toMonoidHom
+      = MonoidHom.id (H ⧸ U.subgroupOf H) :=
+    MonoidHom.ext (fun x => (corLayerEquiv H U).symm_apply_apply x)
+  calc groupCohomology.map (corLayerEquiv H U).symm.toMonoidHom
+          (corLayerCoeffIso (A := X) (H := H) hUH).hom n ≫
+        groupCohomology.map (corLayerEquiv H U).toMonoidHom fixedInclRes n
+      = groupCohomology.map
+          ((corLayerEquiv H U).symm.toMonoidHom.comp (corLayerEquiv H U).toMonoidHom) _ n :=
+        (groupCohomology.map_comp _ _ _ _ _).symm
+    _ = groupCohomology.map (MonoidHom.id (H ⧸ U.subgroupOf H))
+          (𝟙 (Rep.quotientToInvariants (Rep.res H.subtype X) (U.subgroupOf H))) n :=
+        groupCohomology.map_congr hgid (by rw [corLayerCoeffIso_hom]; ext x; rfl) n
+    _ = 𝟙 _ := groupCohomology.map_id n
+
 /-- **H-side layer cup relabel square** (`profinite-cup-8-3-1-1`).  The H-side
 finite-layer cup `resLayerCup` on `H/(U∩H)` equals the raw layer-subgroup
 `cupShape` on `K = corLayerSubgroup H U ⊆ G/U` (through the restricted `G/U`
@@ -422,6 +449,13 @@ positive factors read through `Ĥ ≅ H`, via
 `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology`.  Contains no
 corestriction/restriction projection content (that is `profinite-cup-8-3-1-2`). -/
 -- blueprint.tex prop:profinite-cup-compat (iii) (H-side layer cup relabel square)
+-- Length (~97 lines after extracting `corLayerRelabel_cancel_symm`, was 114): necessary. The
+-- statement threads three relabel isos through `Ĥ ≅ H` comparisons on two factors and the
+-- output; `hbrB` / `hbrC` are the second-factor and output instances of
+-- `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology` plus a degree cast (one in the
+-- `hom`, one in the `inv` direction, so a common lemma would need both orientations), and
+-- `hlead` is the interchange law. The strategy (reduce to `resLayerTateCup_relabel`) is direct;
+-- not circular.
 theorem resLayerCup_eq_relabel (A B C : Rep k G) (phi : A ⊗ B ⟶ C)
     (H U : Subgroup G) [U.Normal] [Finite (H ⧸ U.subgroupOf H)]
     [Finite ↥(corLayerSubgroup H U)] (hUH : U ≤ H)
@@ -487,25 +521,7 @@ theorem resLayerCup_eq_relabel (A B C : Rep k G) (phi : A ⊗ B ⟶ C)
     rw [brB0']
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   -- Output bridge: `Ĥ ≅ H` threaded past the compatible-pair iso and the reverse relabel.
-  have hcancelC :
-      groupCohomology.map (corLayerEquiv H U).symm.toMonoidHom
-            (corLayerCoeffIso (A := C) (H := H) hUH).hom (i + m).toNat ≫
-          groupCohomology.map (corLayerEquiv H U).toMonoidHom fixedInclRes (i + m).toNat
-        = 𝟙 _ := by
-    have hgid : (corLayerEquiv H U).symm.toMonoidHom.comp (corLayerEquiv H U).toMonoidHom
-        = MonoidHom.id (H ⧸ U.subgroupOf H) :=
-      MonoidHom.ext (fun x => (corLayerEquiv H U).symm_apply_apply x)
-    calc groupCohomology.map (corLayerEquiv H U).symm.toMonoidHom
-            (corLayerCoeffIso (A := C) (H := H) hUH).hom (i + m).toNat ≫
-          groupCohomology.map (corLayerEquiv H U).toMonoidHom fixedInclRes (i + m).toNat
-        = groupCohomology.map
-            ((corLayerEquiv H U).symm.toMonoidHom.comp (corLayerEquiv H U).toMonoidHom) _
-            (i + m).toNat :=
-          (groupCohomology.map_comp _ _ _ _ _).symm
-      _ = groupCohomology.map (MonoidHom.id (H ⧸ U.subgroupOf H))
-            (𝟙 (Rep.quotientToInvariants (Rep.res H.subtype C) (U.subgroupOf H))) (i + m).toNat :=
-          groupCohomology.map_congr hgid (by rw [corLayerCoeffIso_hom]; ext x; rfl) (i + m).toNat
-      _ = 𝟙 _ := groupCohomology.map_id (i + m).toNat
+  have hcancelC := corLayerRelabel_cancel_symm C H U hUH (i + m).toNat
   have hbrC :
       (tateCohomologyIsoOfCompatiblePair (corLayerEquiv H U).symm
             (corLayerCoeffIso (A := C) (H := H) hUH) (i + m)).inv ≫
@@ -666,6 +682,11 @@ corestriction via `tateLayerCor_eq`, and unfold the definitional `layerCor`; the
 shared `corLayerEquiv`/coeff-iso transports then cancel (`corLayerRelabel_cancel`)
 and the `isoGC`/`eqToHom` degree bookkeeping folds via `cupShape_form_bridge`. -/
 -- blueprint.tex prop:profinite-cup-compat (iii); cup:res-cor-inf (iv) (Tate form, layer bridge)
+-- Length (~51 lines): necessary. Instantiate the finite engine `layerTateCupCorProjPos`, rewrite
+-- the three layer atoms to their raw-`K` forms (`layerRes_corLayerSubgroup_eq`,
+-- `resLayerCup_eq_relabel`, `tateLayerCor_eq`), normalise both cup shapes with
+-- `cupShape_form_bridge`, then cancel the relabel transports; the length is the 12-line
+-- `cupShape_form_bridge` instantiation. Not circular.
 theorem profiniteLayerCup_cor_proj (A B C : Rep k G) (phi : A ⊗ B ⟶ C)
     (H : Subgroup G) (U : OpenNormalSubgroup G)
     [Finite (H ⧸ (U : Subgroup G).subgroupOf H)]

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l29-1
 title: "Port 5 ProfiniteCup module(s), import level 29, slab 12: CompatCommonLayer, CompatCommonLayerNegOne, CompatDeflLayerBothProfinite, LayerCorProjection, LayerEvalPairingBridgeTorsionDelta"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l28-1, port-profinitecohomology-l22-1, port-profinitecup-l09-1, port-profinitecup-l26-1, port-profinitecup-l27-1, port-profinitecup-l28-1]
 summary: "Port 5 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,46 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 29).
+
+  Done (2026-10-02, worker session 1): all five modules ported, green, gate-clean.
+  - Retired names repointed: `fixedRep` -> `Rep.quotientToInvariants` (all five files),
+    `CFT.Foundations.tateCohomology(Functor)` -> Mathlib's bare names, `CFT.Foundations.tateδ` ->
+    `TateCohomology.δ` (TorsionDelta), `CFT.Foundations.map_hom_congr` -> `groupCohomology.map_congr`
+    (LayerCorProjection; binder-order trap of TechDebt §C8: `φ ψ` implicit, so `_ _` dropped).
+  - File-level attributes removed: `Rep.hV2`/`Submodule.module` pins in TorsionDelta were dead (builds
+    without); `attribute [local instance] Fintype.ofFinite` (CompatDeflLayerBothProfinite,
+    LayerCorProjection) became a named private local instance (idiom of DeflationTateNegOne).
+  - Tagged `@[implicit_reducible]`: `botBwdCoeff` (new here; composite like the tagged `botFwdCoeff`),
+    `CFT.ClassFormations.layerUniversalNorms` (named `iInf` submodule; removed it from the TorsionDelta
+    seam; full `lake build` green after the tag).
+  - API-lemma repoints: relabelPi (`rw [relabelPi_symm_apply]` instead of simp), resDualDiagCongr
+    (`Iso.inv_ext` + `resDualDiagCongr_hom`), botRelabelNegCochain (equation lemma), corLayerCoeffIso
+    (`corLayerCoeffIso_hom`), botLayerSourceCoeffLinearEquiv (`botLayerCoeffFwdIso_hom_naturality` in
+    `botLayer_shortExact`'s NatIso).
+  - Declared seams (annotated): TorsionDelta `profiniteLayerCup_evalPairing_bridge_torsion_delta`
+    (construction, unSurjColumnResidualLayerRepIso); `corLayerRelabel_cancel`,
+    `botFwdCoeff_cochainCup`, `deflLayer_chainLeibniz_both_profinite` (upstream, markers inherited and
+    load-bearing for elaboration).
+  - Uncaptured FAIL rows left (seamcheck could not minimise; the gate skips them):
+    botFwdCoeff_botBwdCoeff, botBwdCoeff_botFwdCoeff, resMap_pairing_comp_botLayerCoeffFwdIso
+    (CompatDeflLayerBothProfinite), resLayerPairing_cupCoeff_square, tateCupCorProj_morphism
+    (LayerCorProjection). Their raw unfold sets include completeStandardComplexRelabelIso,
+    botLayerSourceCoeffIso, relabelCompleteStandardComplexHom, resLayerPairing (no verdicts yet).
+  - erw: 3 of 5 became rw; the two `resDiagCongr_inv_single` erw in the round-trip lemmas stay (rw finds
+    no occurrence after the `change`).
+  - Long proofs: three-question comments on 5 proofs; resLayerCup_eq_relabel (114 lines) got the
+    extraction `corLayerRelabel_cancel_symm` (now ~97).
+
+  Lessons:
+  - Next time a seam's load-bearing set is a CFT def with an `@[simp] … := rfl` API lemma, look for a
+    `simp only [that_lemma]`: simp applies rfl-lemmas as dsimp steps, so the stored term still unfolds the
+    def; `rw [that_lemma]` inserts the lemma and clears the seam (relabelPi, 2 seams, here).
+  - Next time `simp only [someDef, Iso.trans_inv, …]` proves an `.inv` formula for an iso composite,
+    use `Iso.inv_ext` + the definitional `_hom` lemma + `rw` cancellations instead; simp's delta-unfold
+    of the def is a seam.
+  - Watch for `Functor.map_id` resolving to the Haskell-style `Functor.map_id` (`id <$> x`) in
+    `rw` inside `namespace CFT…` with `open CategoryTheory`: spell `CategoryTheory.Functor.map_id`.
+  - Adding `omit … in` to clear unusedSectionVars cascades: after omitting on a lemma, its consumers
+    may newly report unused vars; rebuild and repeat until no warning.
+  - Tagging a def in an existing module with ~200 dependents is cheap here: `lake build` of the
+    consumer rebuilt the chain in 73 s and the full build stayed green (96 cores).

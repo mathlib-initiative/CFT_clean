@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.layerUniversalNorms",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `layerUniversalNorms` (CFT/ClassFormations/LayerUniversalNorms.lean), a named `⨅ V : {V // V ≤ U}, LinearMap.range (layerNormTransition V.2)`; rebuilt its dependents (full `lake build`).",
+   "outcome": "Removed from the load-bearing set of profiniteLayerCup_evalPairing_bridge_torsion_delta (LayerEvalPairingBridgeTorsionDelta): needs went from [layerUniversalNorms, unSurjColumnResidualLayerRepIso] to [unSurjColumnResidualLayerRepIso] (verdict restructured, port-classformations-l12-3).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ProfiniteCup.LayerEvalPairingBridgeTorsionDelta (before: needs_ours [layerUniversalNorms, unSurjColumnResidualLayerRepIso]; after the tag: [unSurjColumnResidualLayerRepIso]); lake build green"
+  }
+ ],
+ "reason": "A named submodule (an `iInf` of ranges) with no structure of its own; consumers need its carrier to agree with the carrier of `layerUniversalNormsRep`/`layerUniversalNormsSubtype` (both already tagged, port-profinitecup-l08-1), so it is tagged the same way.",
+ "task": "port-profinitecup-l29-1",
+ "date": "2026-10-02"
+}

@@ -334,6 +334,34 @@
   "date": "2026-10-02",
   "evidence": ".lake/seams_new.json"
  },
+ "CFT.ProfiniteCup.CompatDeflLayerBothProfinite::backward.isDefEq.respectTransparency.types=false::botFwdCoeff_cochainCup": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod"
+  ],
+  "note": "Load-bearing set Mathlib-convention only (Representation.tprod, in dashboard/convention.json); marker inherited from port-source, checked in task port-profinitecup-l29-1 (seamcheck: needs_ours empty)."
+ },
+ "CFT.ProfiniteCup.CompatDeflLayerBothProfinite::backward.isDefEq.respectTransparency.types=false::deflLayer_chainLeibniz_both_profinite": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (Rep.quotientToInvariantsFunctor: the layer short complexes `S.map (quotientToInvariantsFunctor W)` are matched against the explicit Rep.quotientToInvariants carriers of the finite-ambient heart); marker inherited from port-source, checked in task port-profinitecup-l29-1 (seamcheck: needs_ours empty)."
+ },
+ "CFT.ProfiniteCup.LayerCorProjection::backward.isDefEq.respectTransparency=false::corLayerRelabel_cancel": {
+  "cause": "upstream",
+  "needs": [
+   "MonoidHom.ofInjective"
+  ],
+  "note": "Load-bearing set Mathlib-only after the corLayerCoeffIso seam was removed via corLayerCoeffIso_hom (task port-profinitecup-l29-1). The marker is load-bearing for elaboration: removing it makes `rw [← groupCohomology.map_comp]` report no occurrence of `map ?f ?φ ?n ≫ map ?g ?ψ ?n` (verified by build in that task)."
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsionDelta::backward.isDefEq.respectTransparency=false::profiniteLayerCup_evalPairing_bridge_torsion_delta": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.unSurjColumnResidualLayerRepIso"
+  ],
+  "note": "Ported in task port-profinitecup-l29-1. The assembly rewrites with profiniteLayerCup_evalPairing_bridge_torsion and crux_tateδ_naturality, whose statements read the first factor through residualBridge (tagged), i.e. through the tactic-built iso unSurjColumnResidualLayerRepIso; matching them against the goal's flexibleFamilyResidual inclusion needs that iso to unfold. Verdict cited, not re-spent: unSurjColumnResidualLayerRepIso restructured (port-classformations-l12-3). layerUniversalNorms, the other definition in the original load-bearing set, was tagged @[implicit_reducible] here (seamcheck before/after: [layerUniversalNorms, unSurjColumnResidualLayerRepIso] -> [unSurjColumnResidualLayerRepIso])."
+ },
  "CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_forgottenContIso": {
   "cause": "upstream",
   "needs": [

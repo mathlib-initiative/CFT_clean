@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.resDualDiagCongr",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "resDualDiagCongr_inv_eq (CompatDeflLayerBothProfinite) re-proved through the existing API lemma `resDualDiagCongr_hom` and `Iso.inv_ext` + `rw` cancellations, instead of `simp only [resDualDiagCongr, Iso.trans_inv, …]` (simp's delta-unfolding of the definition).",
+   "outcome": "resDualDiagCongr no longer in any needs set of the module.",
+   "evidence": "seamcheck .lake/seams2.json: resDualDiagCongr_inv_eq absent from the FAIL list (was needs [resDualDiagCongr])"
+  }
+ ],
+ "reason": "Iso composite in CFT/Foundations/DualStandardComplexGroupIso (163 dependent modules) with the definitional `_hom` lemma as its interface; consumers derive `.inv` facts from it via `Iso.inv_ext`.",
+ "task": "port-profinitecup-l29-1",
+ "date": "2026-10-02"
+}

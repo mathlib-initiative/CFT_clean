@@ -108,7 +108,7 @@ private lemma resDualDiagCongr_inv_dsc_single (e : G₁ ≃* G₂) (m : ℕ)
           (MonoidAlgebra.single ((relabelPi e (m + 1)).symm c) (1 : k)) := by
   rw [resDualDiagCongr_inv_eq]
   simp only [ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
-  erw [resDiagCongr_inv_single]
+  rw [resDiagCongr_inv_single]
   rfl
 
 /-- **Double round-trip cancellation** of the negative-half relabel isos for `e`
@@ -170,6 +170,13 @@ noncomputable def botBwdCoeff {A : Rep k H} {n : ℤ}
 omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H] in
 /-- **Forward∘backward round-trip.** `botFwdCoeff` is split by `botBwdCoeff`. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta
+-- Length (~42 lines): necessary as written. Two degree cases (`ofNat` through `resDiagCongr`,
+-- `negSucc` through `resDualDiagCongr`), each the same peel/`change`/cancel pattern; the
+-- general lemma would be a componentwise round-trip `(completeStandardComplexRelabelIso e.symm)
+-- ∘ (completeStandardComplexRelabelIso e) = id` in
+-- `CFT/Foundations/CompleteStandardComplexRelabelIso`, with one consumer pair (this lemma and
+-- `botBwdCoeff_botFwdCoeff`) — not worth a Foundations
+-- change here. Not circular.
 lemma botFwdCoeff_botBwdCoeff {A : Rep k H} {n : ℤ}
     (x : (completeStandardComplex k (H ⧸ (⊥ : Subgroup H))).X n ⟶ Rep.quotientToInvariants A
         (⊥ : Subgroup H)) :
@@ -188,6 +195,8 @@ lemma botFwdCoeff_botBwdCoeff {A : Rep k H} {n : ℤ}
           ((completeStandardComplexRelabelIso botQuotientEquiv).hom.f (Int.ofNat m)
             (MonoidAlgebra.single c 1))))) = x (MonoidAlgebra.single c 1)
     simp only [Int.ofNat_eq_natCast, completeStandardComplexRelabelIso_hom_f_ofNat]
+    -- `erw`: `rw` finds no occurrence (the goal's `resFunctor.map` carrier is only
+    -- default-defeq to the lemma's `resDiagCongr` source).
     erw [resDiagCongr_inv_single botQuotientEquiv (m + 1) c 1,
       resDiagCongr_inv_single botQuotientEquiv.symm (m + 1) _ 1]
     rw [show (relabelPi botQuotientEquiv.symm (m + 1)).symm
@@ -212,7 +221,7 @@ lemma botFwdCoeff_botBwdCoeff {A : Rep k H} {n : ℤ}
                 (MonoidAlgebra.single c 1))))))
       = x ((dualStandardComplex_xIso k (H ⧸ (⊥ : Subgroup H)) m).inv (MonoidAlgebra.single c 1))
     simp only [completeStandardComplexRelabelIso_hom_f_negSucc]
-    erw [resDualDiagCongr_roundtrip_single]
+    rw [resDualDiagCongr_roundtrip_single]
     apply Subtype.ext
     rw [botLayerCoeffFwdIso_hom_hom_apply]
     rfl
@@ -233,6 +242,8 @@ lemma botBwdCoeff_botFwdCoeff {A : Rep k H} {n : ℤ}
           ((completeStandardComplexRelabelIso botQuotientEquiv.symm).hom.f (Int.ofNat m)
             (MonoidAlgebra.single c 1))))) = a (MonoidAlgebra.single c 1)
     simp only [Int.ofNat_eq_natCast, completeStandardComplexRelabelIso_hom_f_ofNat]
+    -- `erw`: `rw` finds no occurrence (the goal's `resFunctor.map` carrier is only
+    -- default-defeq to the lemma's `resDiagCongr` source).
     erw [resDiagCongr_inv_single botQuotientEquiv.symm (m + 1) c 1,
       resDiagCongr_inv_single botQuotientEquiv (m + 1) _ 1]
     rw [show (relabelPi botQuotientEquiv (m + 1)).symm
@@ -252,7 +263,7 @@ lemma botBwdCoeff_botFwdCoeff {A : Rep k H} {n : ℤ}
             ((dualStandardComplex_xIso k H m).inv (MonoidAlgebra.single c 1))))))
       = a ((dualStandardComplex_xIso k H m).inv (MonoidAlgebra.single c 1))
     simp only [completeStandardComplexRelabelIso_hom_f_negSucc]
-    erw [resDualDiagCongr_roundtrip_single']
+    rw [resDualDiagCongr_roundtrip_single']
     exact botLayerCoeffFwdIso_hom_hom_apply A _
 
 omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H] in
@@ -465,6 +476,9 @@ This is the profinite instantiation of `deflLayer_chainLeibniz_both` at ambient
 `H := G ⧸ W`, subgroup `⊥`, reconciled back to the `G ⧸ W`-model via the ⊥-layer /
 group-relabel transport primitives of `CompatDeflLayerBotRelabel.lean`. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta
+-- Length (~44 lines): necessary. One instantiation of `deflLayer_chainLeibniz_both` (18 lines of
+-- arguments) and three one-line transports through the injective `botFwdCoeff`; every step is a
+-- named lemma of this file or `CompatDeflLayerBotRelabel`. Nothing to extract; not circular.
 theorem deflLayer_chainLeibniz_both_profinite
     (S T : ShortComplex (Rep ℤ G)) (C : Rep ℤ G) (W : OpenNormalSubgroup G)
     -- `DecidableEq (G ⧸ W)` is taken as an instance *parameter* (not a fixed local

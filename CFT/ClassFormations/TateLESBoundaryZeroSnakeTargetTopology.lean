@@ -358,6 +358,7 @@ theorem continuous_invariantsInclToFixed_base (A' : Rep k G) (hA' : IsLevelCompa
   have hcond : ∀ w : G, w ∈ preimSub U (⊤ : OpenSubgroup (G ⧸ U.toSubgroup)) →
       (1 : G)⁻¹ * w * 1 ∈ (⊤ : OpenSubgroup G) := fun w _ => Subgroup.mem_top _
   refine continuous_induced_rng.mpr ?_
+  rw [interLevelCompact_topology]
   refine continuous_induced_rng.mpr ?_
   have hg : @Continuous _ _ (hA'.topology (⊤ : OpenSubgroup G))
       (hA'.topology (preimSub U (⊤ : OpenSubgroup (G ⧸ U.toSubgroup))))
@@ -376,8 +377,10 @@ theorem continuous_invariantsInclToFixed_base (A' : Rep k G) (hA' : IsLevelCompa
     (hA'.topology (preimSub U (⊤ : OpenSubgroup (G ⧸ U.toSubgroup))))
     _ _ hcomp (fun x => by
       apply Subtype.ext
-      change (A'.ρ (1 : G)) (x : A') = (x : A')
-      rw [map_one, Module.End.one_apply])
+      rw [Function.comp_apply, sigmaMap_apply, Function.comp_apply, layerEquiv_apply_coe,
+        Function.comp_apply, invariantsEquivTop, invariantsEquivTop, LinearEquiv.coe_ofEq_apply,
+        LinearEquiv.coe_ofEq_apply, invariantsOfInvariantsEquiv_symm_apply_coe, map_one,
+        Module.End.one_apply])
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Layer-morphism continuity (child `…-3-1-1-2`).**  The fixed layer morphism

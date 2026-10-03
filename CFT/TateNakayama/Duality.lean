@@ -755,7 +755,6 @@ private lemma eqToHom_tateCohomology_deg_apply {X : Rep k G} {a b : ℤ} (hab : 
   rw [Subsingleton.elim h rfl, eqToHom_refl]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Seam second-slot transport identity** (`tate-nakayama-1-1-1-1-1-2-3-4-1-2-1`;
 blueprint.tex `tn:duality-QZ`, "Case i = 0", ~L3494-3533). This is helper (3) for the
 parent glue `invariantsCup_evalPairingShiftDown_eq_phi0General`: it collapses the `s2`
@@ -1351,7 +1350,6 @@ lemma evalPairingShiftDown_iota_hom_tmul (A : Rep ℤ G)
   -- Remaining goal: `((ihom.ev A).app QZMod).hom (xσ ⊗ₜ f) = f (xσ)` (counit `a ⊗ φ ↦ φ a`).
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The cup family `σ ↦ f(a σ)` is constant** (`tate-nakayama-1-1-1-1-1-2-3-3-2-2`;
 blueprint.tex `tn:duality-QZ`, "Case i = 0", ~L3494–3533, the `(f, ā) ↦ f(a)` value
 and its well-definedness). This is the codomain-collapse step: the induced family
@@ -1761,7 +1759,6 @@ theorem evalPairingShiftDown_QZMod_codomain_collapse [DecidableEq G] (A : Rep �
   intro c' hc'
   exact coinvariantsMk_injective_of_isTrivial (QZMod (G := G)).ρ (hc'.trans hval)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Value of `invariantsBilin (evalPairingShiftDown A)` on invariant representatives**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2`; blueprint.tex `tn:duality-QZ`, Case i = 0,
 ~L3494–3533). Reading the invariants-bilinear pairing of the concrete first-slot
@@ -1788,7 +1785,6 @@ lemma invariantsBilin_evalPairingShiftDown_iota (A : Rep ℤ G)
   rw [CFT.Cup.invariantsBilin_coe]
   exact evalPairingShiftDown_iota_hom_tmul A f ā.1
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`invariantsCup(φ')` as `invariantsBilin` on `H0Iso` representatives**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2`; blueprint.tex `tn:duality-QZ`, "Case i = 0",
 ~L3494–3533). Lifting from `invariantsBilin` to `CFT.Cup.invariantsCup` via
@@ -1883,7 +1879,6 @@ lemma tateH0ToTateZero_comp_normQuotient_hom (A : Rep ℤ G) :
   simp only [CFT.Foundations.tateH0ToTateZero, Category.assoc, Iso.inv_hom_id,
     Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **An invariant norm-kernel family is determined by its value at `1`**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2-3-1`). For an invariant `ā ∈ (A₋₁)ᴳ` (invariant
 in `X₁ = ker(ν) ⊆ Ind_G A`), the underlying family `y = ι(ā) : G → A` satisfies
@@ -1921,7 +1916,6 @@ lemma tateH0ToTateZero_comp_normQuotient_hom_gen {k : Type} [CommRing k] (A : Re
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
 -- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Bridge: the phi0-seam lift and the cup value-at-identity have equal
 coinvariant classes** (`tate-nakayama-1-1-1-1-1-2-3-3-2-3-1`; blueprint.tex
 `tn:duality-QZ`, Case i = 0, ~L3494–3533). For an `A₋₁` H0 representative
@@ -1953,7 +1947,7 @@ theorem phi0KerCompare_seam_cup_bridge {k : Type} [CommRing k] [DecidableEq G]
     have hcond : (normHom A).hom ((Limits.kernel.ι (normHom A)).hom ā.1) = 0 := by
       have h := Limits.kernel.condition (normHom A)
       have h2 : ((Limits.kernel.ι (normHom A)) ≫ normHom A).hom ā.1 = 0 := by
-        rw [h]; rfl
+        rw [h, Rep.zero_hom, Representation.IntertwiningMap.coe_zero, Pi.zero_apply]
       rw [Rep.hom_comp] at h2
       exact h2
     rw [CFT.Foundations.normHom_hom_apply] at hcond
@@ -2225,7 +2219,6 @@ lemma tateCup_evalPairing_zero_negOne_invariantsCup (A : Rep ℤ G) :
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
 -- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Helper (5): LHS codomain packaging for the `i = 0` `ℚ/ℤ` cup identity**
 (`tate-nakayama-1-1-1-1-1-2-3-4-1-2-2`; blueprint.tex `tn:duality-QZ`, "Case i = 0",
 ~L3494–3533). Identifies the trailing QZ transport of
@@ -2427,7 +2420,6 @@ lemma phi0GeneralTransportedQZ_apply_tmul_eq [DecidableEq G] (A : Rep ℤ G)
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
 -- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Morphism-level identity `invariantsCup(φ') = Φ₀` (transported), `ℚ/ℤ`
 coefficients** (`tate-nakayama-1-1-1-1-1-2-3-4-1-2`; blueprint.tex `tn:duality-QZ`,
 "Case i = 0", ~L3494-3533). Equates the RHS morphism of
@@ -3822,7 +3814,6 @@ private lemma tateδ_congr_deg {S : ShortComplex (Rep ℤ G)} (hS : S.ShortExact
       TateCohomology.δ hS p := by
   subst h; simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 private lemma dualityPairingZ_shift_step_aux (A : Rep ℤ G) [Module.Free ℤ A] (i : ℤ) :
     dualityPairingZ A (i + 1) =
       MonoidalCategory.tensorHom (dualityZDomIso A i).hom (dualityZPlainIso A i).hom ≫

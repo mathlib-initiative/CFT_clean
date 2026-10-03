@@ -89,6 +89,12 @@ noncomputable def finiteLayerMiddleShortComplex (S : ShortComplex (Rep ℤ G))
     exact (groupCohomology.mapShortComplex₃ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2)
       (i := i.toNat) (j := (i + 1).toNat) (by omega)).zero
 
+-- Transparent wrapper: `ShortComplex.mk` of a whiskered coefficient natural transformation and
+-- `finiteLayerConnectingNatTrans` (the zero field is a proof); tagged so that its consumers
+-- typecheck without a
+-- transparency seam (PORT_STANDARD §2/§5; task port-profinitecohomology-l32-1).
+attribute [implicit_reducible] finiteLayerMiddleShortComplex
+
 -- blueprint.tex profinite-cohom:colim (each layer is Mathlib's LES short complex)
 /-- The `V`-component of `finiteLayerMiddleShortComplex` is definitionally the
 ordinary group-cohomology middle short complex `groupCohomology.mapShortComplex₃`
@@ -184,6 +190,11 @@ noncomputable def finiteLayerMiddleShortComplex₂ (S : ShortComplex (Rep ℤ G)
     exact (groupCohomology.mapShortComplex₂
       (S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (V.unop.1 : Subgroup G))) n).zero
 
+-- Transparent wrapper: `ShortComplex.mk` of two whiskered coefficient natural transformations
+-- (the zero field is a proof); tagged so that its consumers typecheck without a
+-- transparency seam (PORT_STANDARD §2/§5; task port-profinitecohomology-l32-1).
+attribute [implicit_reducible] finiteLayerMiddleShortComplex₂
+
 -- blueprint.tex profinite-cohom:colim (each layer is Mathlib's LES middle short complex)
 /-- The `V`-component of `finiteLayerMiddleShortComplex₂` is definitionally the
 ordinary group-cohomology middle short complex `groupCohomology.mapShortComplex₂`
@@ -276,6 +287,12 @@ noncomputable def tateConnectingLayerShortComplex (S : ShortComplex (Rep ℤ G))
     refine NatTrans.ext (funext fun V => ?_)
     exact (groupCohomology.mapShortComplex₁ (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2)
       (i := i.toNat) (j := (i + 1).toNat) (by omega)).zero
+
+-- Transparent wrapper: `ShortComplex.mk` of `finiteLayerConnectingNatTrans` and a whiskered
+-- coefficient natural transformation (the zero field is a proof); tagged so that its consumers
+-- typecheck without a
+-- transparency seam (PORT_STANDARD §2/§5; task port-profinitecohomology-l32-1).
+attribute [implicit_reducible] tateConnectingLayerShortComplex
 
 -- blueprint.tex profinite-cohom:colim (each layer is Mathlib's LES connecting short complex)
 /-- The `V`-component of `tateConnectingLayerShortComplex` is definitionally the

@@ -196,6 +196,12 @@ noncomputable def tateProfiniteConnectingNatTrans (S : ShortComplex (Rep k G))
     -- `Rep.quotientToInvariantsFunctor`. After `l2`, `rw [← Category.assoc]` fails the same way.
     erw [l2, ← Category.assoc, ← l1, Category.assoc]
 
+-- Transparent wrapper: the `NatTrans` whose components are Mathlib's `TateCohomology.δ` of the
+-- layer short exact sequences (naturality is a proof field); tagged so that its consumers
+-- typecheck without a
+-- transparency seam (PORT_STANDARD §2/§5; task port-profinitecohomology-l32-1).
+attribute [implicit_reducible] tateProfiniteConnectingNatTrans
+
 omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem tateProfiniteConnectingNatTrans_app (S : ShortComplex (Rep k G))
@@ -637,6 +643,12 @@ noncomputable def tateProfiniteδPSeam (S : ShortComplex (Rep ℤ G)) (hS : S.Sh
           (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
       ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
       ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm)
+
+-- Transparent wrapper: the `extendScalars.map` of a composite of known maps (`tateProfiniteπ`,
+-- `TateCohomology.δ`, the Tate/group-cohomology iso, `colimit.ι`, `eqToHom`); tagged so that its
+-- consumers typecheck without a
+-- transparency seam (PORT_STANDARD §2/§5; task port-profinitecohomology-l32-1).
+attribute [implicit_reducible] tateProfiniteδPSeam
 
 /-- **Fixed-layer factor of the seam boundary** (source identification, integral).
 The part of `tateProfiniteδPSeam` that lives entirely on the *fixed* trivializing
@@ -2209,6 +2221,12 @@ noncomputable def finiteLayerConnectingNatTrans (S : ShortComplex (Rep ℤ G))
       (fixedIncl_naturality S.f hVU) (fixedIncl_naturality S.g hVU)
       i.toNat (i + 1).toNat (by omega)
 
+-- Transparent wrapper: the `NatTrans` whose components are Mathlib's `groupCohomology.δ` of the
+-- layer short exact sequences (naturality is a proof field); tagged so that its consumers
+-- typecheck without a
+-- transparency seam (PORT_STANDARD §2/§5; task port-profinitecohomology-l32-1).
+attribute [implicit_reducible] finiteLayerConnectingNatTrans
+
 /-- **The `p`-primary profinite Tate connecting homomorphism** `δ_p`
 (`\label{profinite-cohom:tate-les}`), for `i ≥ 1`:
 `δ_p : Ĥⁱ(G, A'')(p) ⟶ Ĥⁱ⁺¹(G, A')(p)`.
@@ -2244,6 +2262,11 @@ noncomputable def tateProfiniteδPPos (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
               (finiteLayerSystem S.X₁ (i + 1).toNat)).hom)
     ≫ eqToHom (by
         rw [tateProfinitePadic_def, tateProfinite_of_pos S.X₁ (i + 1) (by omega)])
+
+-- Transparent wrapper: an `eqToHom`/`extendScalars.map`/`colimitIso`/`colimMap` composite of
+-- known maps; tagged so that its consumers typecheck without a
+-- transparency seam (PORT_STANDARD §2/§5; task port-profinitecohomology-l32-1).
+attribute [implicit_reducible] tateProfiniteδPPos
 
 end PadicConnectingPos
 

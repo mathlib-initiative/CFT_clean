@@ -61,7 +61,6 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
-omit [TotallyDisconnectedSpace G] in
 /-- `exists_trivializingSubgroup` for integral coefficients, with the finiteness hypotheses
 stated over the `Rep ℤ G` module structure (`hV2`, the default since Mathlib #44219) rather than
 `AddCommGroup.toIntModule`, over which `exists_trivializingSubgroup` (stated for `Rep k G`) is
@@ -638,6 +637,11 @@ noncomputable def tateProfiniteFiniteLayerNatTrans (A B : Rep ℤ G)
     ext x
     exact hkey x
 
+-- Transparent wrapper: the `NatTrans` with components `tateProfiniteFiniteLayerMap` (naturality
+-- is a proof field); tagged so that its consumers typecheck without a
+-- transparency seam (PORT_STANDARD §2/§5; task port-profinitecohomology-l32-1).
+attribute [implicit_reducible] tateProfiniteFiniteLayerNatTrans
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Continuity of the induced coefficient maps** (`profinite-cohom:tate-les`
 topology clause; `profinite-cohom:topology`(i)), for `i ≤ 0`. The induced map
@@ -804,6 +808,11 @@ noncomputable def tateProfinitePadicMap (A B : Rep ℤ G) (f : A ⟶ B) (p : ℕ
     [Fact p.Prime] (i : ℤ) :
     tateProfinitePadic A p i ⟶ tateProfinitePadic B p i :=
   (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap A B f i)
+
+-- Transparent wrapper: `(extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap A B f i)`;
+-- tagged so that its consumers typecheck without a
+-- transparency seam (PORT_STANDARD §2/§5; task port-profinitecohomology-l32-1).
+attribute [implicit_reducible] tateProfinitePadicMap
 
 /-- **Exactness at `Ĥⁱ(G,A)(p)` (the middle spot)** of the `p`-primary Tate
 sequence, for **all** `i : ℤ`:
@@ -1715,6 +1724,11 @@ noncomputable def tateProfiniteδPos (S : ShortComplex (Rep ℤ G)) (hS : S.Shor
     ≫ (Functor.Final.colimitIso (trivializingIncl U₀).op
           (finiteLayerSystem S.X₁ (i + 1).toNat)).hom
     ≫ eqToHom (tateProfinite_of_pos S.X₁ (i + 1) (by omega)).symm
+
+-- Transparent wrapper: an `eqToHom`/`colimitIso`/`colimMap` composite of known maps; tagged so
+-- that its consumers typecheck without a
+-- transparency seam (PORT_STANDARD §2/§5; task port-profinitecohomology-l32-1).
+attribute [implicit_reducible] tateProfiniteδPos
 
 /-- **The integral seam connecting map** `δ : Ĥ⁰(G,A'') ⟶ H¹(G,A')`
 (blueprint `profinite-cohom:tate-les`, seam `i = 0`), *before* `⊗ ℤ_p`.

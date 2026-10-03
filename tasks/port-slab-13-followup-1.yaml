@@ -58,8 +58,9 @@ notes: |
   - Step 5: `unTateMiddleContα` decided. `with_implicit` per step: the `rw`, `hiso` and the final
     `Continuous.comp` pass at `.implicit`; the only failing steps were the in-proof `hincl` (Mathlib `Rep.subtype`)
     and `hf` (Mathlib `HomologicalComplex.shortComplexFunctor`, argument `τ₂` vs `(tateComplex.map f).f n`).
-    Compiling the original proof with `attribute [local irreducible] unNormImageMap layerNormTransition` succeeds,
-    so the recorded `ours` were never load-bearing. `hincl` was a duplicate of the existing
+    A probe compile of the original proof with `attribute [local irreducible] unNormImageMap layerNormTransition`
+    pointed at `hincl`/`hf` as the candidate steps (it re-elaborates, so it is not the verdict — TechDebt.md
+    Part II, PR #27); the verdict is the post-change seamcheck below. `hincl` was a duplicate of the existing
     `unResidualIncl_continuous` (UNResidualTermCompact.lean); `hf` extracted as the new lemma
     `unSurjColumn_f_tateMap_continuous` (same module). Re-measured: `unTateMiddleContα` OK; the new lemma FAILs
     captured, default-ok, needs only `HomologicalComplex.shortComplexFunctor(')` (Mathlib convention, nothing
@@ -67,13 +68,14 @@ notes: |
     whole term hit 400000 heartbeats at `whnf` (DEFAULT-FAIL), not because of a CFT definition.
 
   Lessons:
-  - Next time an uncaptured DEFAULT-FAIL row names `ours`, first compile the proof in a probe with
-    `attribute [local irreducible] <the ours>`: a 3 s `lake env lean` decides what the 6M-unit block-ours probe
-    (> 70 min) could not.
+  - Next time an uncaptured DEFAULT-FAIL row names `ours`, use the irreducible probe compile only to find the
+    candidate steps (here 3 s vs > 70 min for the 6M-unit block-ours probe; sharpens TechDebt.md Part II "quick way
+    to find a candidate D"), then extract the step and re-measure with seamcheck — the compile is not the verdict.
   - Next time a large proof term will not re-check at `.default`, extract the one Mathlib-convention step into its
     own lemma: the small row is captured and the parent passes at `.implicit` (here 41 s DEFAULT-FAIL -> 0.4 s).
-  - Watch for recorded `needs` of uncaptured rows: they are what the default unifier explored, not what is
-    load-bearing; the real culprit here (`unTateδLeg`, an untagged `NatTrans` literal) was absent from the list.
+  - Watch for an untagged `NatTrans` literal over a tagged leg: here (`unTateδLeg`) it was the real culprit and
+    absent from the recorded set (cf. TechDebt.md Part II "raw trace is a prefix"); bisect with `with_implicit`
+    on the consumer's argument to find it.
   - `pkill -f <pattern>` in the bash tool kills the tool's own shell when the pattern occurs in the command line
     (exit -15); kill by PID.
 

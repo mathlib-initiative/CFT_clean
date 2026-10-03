@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.kerInfShiftKerPcatFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` in CFT/Foundations/InflationRestriction.lean (transparent wrapper: `Functor` literal: `obj A := kernel (kerInfShiftPcat A H m)`, `map φ := kernel.map …` of the named maps `(invSESbX₁Functor H ⋙ functor).map φ`, `(invSESbX₂Functor H ⋙ functor).map φ` and the `kerInfShiftPcatNatTrans` naturality square; laws are Props)",
+   "outcome": "tag landed; module and full tree build green; the seams that needed this definition are gone",
+   "evidence": ".lake/seams-ir-before.json vs .lake/seams-ir-after2.json (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out <f> CFT.Foundations.InflationRestriction`): module fail 74 -> 72, declared 8 -> 5, hidden `ours` 25 -> 17; `kerInfShiftLeftEpiNatTrans_app_epi` is now OK (was hidden, needs [kerInfShiftKerPcatFunctor, conjQuotientFunctor]); `kerInfShiftKerPcatFunctor_map_comp_ι(_assoc)`, `kerInflationRecMonoNatTrans_app_mono`, `kerInfShiftKerCompNatTrans_comp_zero` no longer list it."
+  }
+ ],
+ "reason": "Transparent wrapper (`Functor` literal: `obj A := kernel (kerInfShiftPcat A H m)`, `map φ := kernel.map …` of the named maps `(invSESbX₁Functor H ⋙ functor).map φ`, `(invSESbX₂Functor H ⋙ functor).map φ` and the `kerInfShiftPcatNatTrans` naturality square; laws are Props); PORT_STANDARD §5 licenses `@[implicit_reducible]` for this shape and the seamcheck delta shows it was load-bearing.",
+ "wrapper": "`Functor` literal: `obj A := kernel (kerInfShiftPcat A H m)`, `map φ := kernel.map …` of the named maps `(invSESbX₁Functor H ⋙ functor).map φ`, `(invSESbX₂Functor H ⋙ functor).map φ` and the `kerInfShiftPcatNatTrans` naturality square; laws are Props",
+ "task": "port-debt-foundations-inflationrestriction-1",
+ "date": "2026-10-03"
+}

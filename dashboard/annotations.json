@@ -1172,25 +1172,6 @@
    "test_now": false,
    "depends_on": []
   },
-  "CFT.Foundations.InflationRestriction::maxHeartbeats=400000::transgression": {
-   "cause": "perf-timeout",
-   "reason": "`transgression` is a LinearMap structure whose map_add'/map_smul' fields each assemble three `exists_transgression_datum` choice-triples, their independence lemmas and a long calc into one elaboration unit; the site comment records it was measured to time out at the default 200000 but build under 400000, and that the file's six other former heartbeat overrides were retired while only this definition still needs the 2x budget. Genuine pre-existing elaboration cost, not bump scaffolding.",
-   "fix": "Split the structure fields out: prove `transgression_toFun_add` and `transgression_toFun_smul` as standalone theorems over the chosen data (each comfortably under default budget), then define `transgression` with `map_add' := transgression_toFun_add ..` so the where-block elaboration is trivial; then delete the option.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftLeftEpiNatTrans": {
-   "cause": "port-defeq-debt",
-   "reason": "A pre-bump scoped flag on the naturality proof, which cancel_mono-collapses kernel lifts and then bridges the connecting map through the invSESbHom τ-component boundary (invSESbHom_τ₃ / invSESbHom_τ₁_eq_functor_map rewrites of les_δ_naturality) — the original port scoped lax transparency to exactly this seam. Since the bump added the file-level `respectTransparency false` at line 12, this scoped occurrence with the *same value* is a shadowed no-op duplicate.",
-   "fix": "Leave in place: it is the one pre-bump site already known to need lax transparency in this 5343-line file, and the InflationRestriction::file plan is probe-remove-then-rescope — this scoped flag is exactly the kind of record that plan re-derives at build cost. When the file-level flag at line 12 is removed, this re-arms automatically; retest it then and retire it via the invSESbHom_τ₃/invSESbHom_τ₁_eq_functor_map spelling-control lemmas if still needed.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.LongExactSequence"
-   ],
-   "critic_note": "Harmonization: 'plain-delete the shadowed no-op now' contradicts the file-level annotation's probe-and-rescope plan, which would then have to rediscover this known-needy site from a failing cold build; keeping it is free."
-  },
   "CFT.Foundations.DiagonalHomEquivComp::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_inv_hom_single": {
    "cause": "port-defeq-debt",
    "reason": "diagonalSuccIsoFree_inv_hom_single unfolds Mathlib's Rep.diagonalSuccIsoFree through a long simp only chain and three erw steps (LinearizeMonoidal.μ_apply_single_single, linearizeMap_single, Action.diagonalSuccIsoTensorTrivial_inv_hom_apply); the erws bridge instance-path and Finsupp-vs-MonoidAlgebra single mismatches that hold only definitionally through the Rep.tensor/Action monoidal layers. Predates the bump (the original port already leaned on lax defeq to evaluate this iso on generators); currently also shadowed by the file-level flag at line 8.",
@@ -2857,253 +2838,6 @@
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::res_eq_top_comp": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `res_eq_top_comp` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::transgressionHigher_resToInvariantsHigher": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `transgressionHigher_resToInvariantsHigher` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::transgressionHigher_succ": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `transgressionHigher_succ` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::inf_invSESa_δ": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `inf_invSESa_δ` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::invSESb": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `invSESb` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::invSESb_shortExact": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `invSESb_shortExact` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInflationFunctor": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInflationFunctor` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerComp_comp_zero": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInfShiftKerComp_comp_zero` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::invSESaFunctor": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `invSESaFunctor` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::invSESaδNatTrans": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `invSESaδNatTrans` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKey_natTrans": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInfShiftKey_natTrans` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::invConnectingNaturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `invConnectingNaturality` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftCompFunctor": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInfShiftCompFunctor` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInflationShiftIso_hom_comp_ι_δ": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInflationShiftIso_hom_comp_ι_δ` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerPcatFunctor": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInfShiftKerPcatFunctor` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerCompFunctor": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInfShiftKerCompFunctor` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerQFunctor": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInfShiftKerQFunctor` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerCompMonoNatTrans": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInfShiftKerCompMonoNatTrans` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerCompπNatTrans": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kerInfShiftKerCompπNatTrans` needs it. Zero Finsupp/MonoidAlgebra hits in 5343 lines; the file's LES/kernel machinery permanently crosses defeq seams between ChangeOfGroup's `inf` abbrev, LongExactSequence's `les_δ` abbrev and mapShortComplex₁ components — the documented worst case being the kerInfShiftPcat boundary 'codomain (mapShortComplex₁ (invSESb_shortExact A') rfl).X₃ vs domain (shiftUp A').quotientToInvariants H' (lines 4702-4705), which even at lax transparency needed term-mode surgery to avoid 800000-heartbeat re-typechecks. Post-bump these instance-path/eta identifications fail strict unification, so the sweep added the file-level flag.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Do not flip blind: probe-remove, collect the failing declarations from the build log, re-scope `set_option ... in` onto exactly those (above the docstrings, minding the ledger's parse-error trap), then per-decl install spelling-control lemmas at the seams (the existing invSESbHom_τ₁_eq_functor_map / kerInfShift*_comp_ι family is the model) until the scoped flags can go too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift"
    ],
    "note": "derived-from-file-level"
   },
@@ -5031,19 +4765,55 @@
   "task": "port-foundations-tag-pass-1-1",
   "date": "2026-09-30"
  },
- "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInflationShiftIso_hom_comp_ι_δ": {
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::invSESaδNatTrans": {
   "cause": "upstream",
   "needs": [
-   "HomologicalComplex.homologyFunctor",
-   "groupCohomology",
-   "Rep.quotientToInvariantsFunctor",
-   "CategoryTheory.ShortComplex.SnakeInput.L₂'",
-   "HomologicalComplex.HomologySequence.snakeInput",
-   "groupCohomology.cochainsFunctor"
+   "groupCohomology.functor",
+   "CategoryTheory.ShortComplex.π₁",
+   "CategoryTheory.ShortComplex.π₃"
   ],
-  "note": "Kernel-comparison identity for the inflation-kernel shift iso. The `ours` part of this seam is gone: `CFT.Foundations.shiftUpShortComplex`, `CFT.Foundations.shiftUpFunctor` and `CFT.Foundations.conjEndo` are now all `@[implicit_reducible]` (dashboard/definitions/CFT.Foundations.{shiftUpShortComplex,shiftUpFunctor,conjEndo}.json, verdict `tagged`), and seamcheck's minimised load-bearing set for this theorem contains only Mathlib constants (.lake/seams-a.json, task port-profinitecohomology-l01-2-2-1). The marker is KEPT because the proof does not elaborate without it: removing it makes the closing `erw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]` step report `simp made no progress`; the `slice_lhs`/`kernel.lift_ι` peeling is elaborated against Mathlib's `kernel`, `SnakeInput.L₂'` and `groupCohomology` spellings. The three `erw`s are pre-existing (documented in the proof's own comment: the `hasKernel_iso_comp` instance blocks whole-chain `rw`/`simp`).",
-  "task": "port-profinitecohomology-l01-2-2-1",
-  "date": "2026-09-30"
+  "note": "Def-level marker, kept. Flag-off compile (all markers stripped in a scratch copy, `lake env lean .lake/scratch/IRstrip.lean`, after this task's tags): `naturality` → `Tactic rewrite failed: Did not find an occurrence of the pattern (groupCohomology.functor ?k ?G ?n).map ?φ in … (groupCohomology.functor k (G ⧸ H) n).map ((invSESaFunctor H).map φ).τ₃ ≫ invSESa_δ A' H n = …`. `invSESaδTargetFunctor` is now tagged. All listed constants are in dashboard/convention.json (convention-class); the marker is kept only because the definition does not elaborate without it (seamcheck measures Prop-typed constants only, so these `needs` are read off the flag-off compile error, TechDebt §20).",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::invSESb": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "Def-level marker, kept. Flag-off compile (all markers stripped in a scratch copy, `lake env lean .lake/scratch/IRstrip.lean`, after this task's tags): `zero` field, `rw [← Category.assoc, ← nat, Category.assoc, ← Category.assoc _ M D, hom₃M, Category.id_comp, hcd]` → `Did not find an occurrence of the pattern 𝟙 ?m ≫ ?f … target not type-correct under implicit`: `D : groupCohomology ((shiftUpShortComplex A).map (Rep.resFunctor H.subtype)).X₃ 0 ⟶ …` composed after `𝟙 ((Rep.resFunctor H.subtype ⋙ groupCohomology.functor k H 0).obj (shiftUpShortComplex A).X₃)`. The `hFinv` ladder (`simp only [Rep.forget₂_moduleCat_map, invConnecting]; rfl`) is replaced by the new API lemma `invConnecting_forget₂_moduleCat_map`, so no CFT definition is unfolded. All listed constants are in dashboard/convention.json (convention-class); the marker is kept only because the definition does not elaborate without it (seamcheck measures Prop-typed constants only, so these `needs` are read off the flag-off compile error, TechDebt §20).",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftCompFunctor": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "CategoryTheory.ShortComplex.π₃"
+  ],
+  "note": "Def-level marker, kept. Flag-off compile (all markers stripped in a scratch copy, `lake env lean .lake/scratch/IRstrip.lean`, after this task's tags): `map_comp` → `unsolved goals ⊢ kernel.ι (…) ≫ (invSESbX₁Functor H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ ≫ … = kernel.lift/kernel.map …` (same shape as `kerInflationFunctor`: the kernel-map composite is typed through `(F ⋙ groupCohomology.functor _ _ _).obj A` against `groupCohomology _ _` / `(mapShortComplex₁ …).X₂`). The definition itself is now tagged (dashboard/definitions/CFT.Foundations.kerInfShiftCompFunctor.json). All listed constants are in dashboard/convention.json (convention-class); the marker is kept only because the definition does not elaborate without it (seamcheck measures Prop-typed constants only, so these `needs` are read off the flag-off compile error, TechDebt §20).",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerCompFunctor": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "CategoryTheory.ShortComplex.π₃"
+  ],
+  "note": "Def-level marker, kept. Flag-off compile (all markers stripped in a scratch copy, `lake env lean .lake/scratch/IRstrip.lean`, after this task's tags): `map_comp` → `unsolved goals ⊢ kernel.ι (…) ≫ (invSESbX₁Functor H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ ≫ … = kernel.lift/kernel.map …` (same shape as `kerInflationFunctor`: the kernel-map composite is typed through `(F ⋙ groupCohomology.functor _ _ _).obj A` against `groupCohomology _ _` / `(mapShortComplex₁ …).X₂`). The definition itself is now tagged (dashboard/definitions/CFT.Foundations.kerInfShiftKerCompFunctor.json). All listed constants are in dashboard/convention.json (convention-class); the marker is kept only because the definition does not elaborate without it (seamcheck measures Prop-typed constants only, so these `needs` are read off the flag-off compile error, TechDebt §20).",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerCompMonoNatTrans": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "CategoryTheory.ShortComplex.π₃"
+  ],
+  "note": "Def-level marker, kept. Flag-off compile (all markers stripped in a scratch copy, `lake env lean .lake/scratch/IRstrip.lean`, after this task's tags): `naturality` → `unsolved goals ⊢ kernel.ι (kerInfShiftPcat A H m) ≫ (invSESbX₁Functor H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ = kernel.map … (𝟙 (groupCohomology.mapShortComplex₁ ⋯ ⋯).X₂) … ≫ …`. The source/target functors `kerInfShiftKerPcatFunctor`, `kerInfShiftKerCompFunctor` are now tagged; the marker did not fall after tagging. All listed constants are in dashboard/convention.json (convention-class); the marker is kept only because the definition does not elaborate without it (seamcheck measures Prop-typed constants only, so these `needs` are read off the flag-off compile error, TechDebt §20).",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
  },
  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerComp_comp_zero": {
   "cause": "upstream",
@@ -5059,6 +4829,38 @@
   "task": "port-profinitecohomology-l01-2-2-1",
   "date": "2026-09-30"
  },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerCompπNatTrans": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "CategoryTheory.ShortComplex.π₃",
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Def-level marker, kept. Flag-off compile (all markers stripped in a scratch copy, `lake env lean .lake/scratch/IRstrip.lean`, after this task's tags): `naturality` closer `congrArg (fun x => kernel.ι (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1)) ≫ x) hnat` → `Type mismatch`: expected type spelled through `kernel.map … (𝟙 (groupCohomology (shiftUp A) (m + 1)))` and `(invSESbX₂Functor H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ`. Source/target functors are now tagged; the marker did not fall.",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerPcatFunctor": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "CategoryTheory.ShortComplex.π₃"
+  ],
+  "note": "Def-level marker, kept. Flag-off compile (all markers stripped in a scratch copy, `lake env lean .lake/scratch/IRstrip.lean`, after this task's tags): `map_comp` → `unsolved goals ⊢ kernel.ι (…) ≫ (invSESbX₁Functor H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ ≫ … = kernel.lift/kernel.map …` (same shape as `kerInflationFunctor`: the kernel-map composite is typed through `(F ⋙ groupCohomology.functor _ _ _).obj A` against `groupCohomology _ _` / `(mapShortComplex₁ …).X₂`). The definition itself is now tagged (dashboard/definitions/CFT.Foundations.kerInfShiftKerPcatFunctor.json). All listed constants are in dashboard/convention.json (convention-class); the marker is kept only because the definition does not elaborate without it (seamcheck measures Prop-typed constants only, so these `needs` are read off the flag-off compile error, TechDebt §20).",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerQFunctor": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "CategoryTheory.ShortComplex.π₃",
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Def-level marker, kept. Flag-off compile (all markers stripped in a scratch copy, `lake env lean .lake/scratch/IRstrip.lean`, after this task's tags): `map_comp` → `unsolved goals ⊢ kernel.ι (…) ≫ (invSESbX₁Functor H ⋙ groupCohomology.functor k (G ⧸ H) (m + 1)).map φ ≫ … = kernel.lift/kernel.map …` (same shape as `kerInflationFunctor`: the kernel-map composite is typed through `(F ⋙ groupCohomology.functor _ _ _).obj A` against `groupCohomology _ _` / `(mapShortComplex₁ …).X₂`). The definition itself is now tagged (dashboard/definitions/CFT.Foundations.kerInfShiftKerQFunctor.json). ",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKey_natTrans": {
   "cause": "upstream",
   "needs": [
@@ -5073,6 +4875,101 @@
    "groupCohomology.cochainsFunctor"
   ],
   "note": "Naturality of the key kernel-shift transformation. The `ours` part of this seam is gone: `CFT.Foundations.shiftUpShortComplex`, `CFT.Foundations.shiftUpFunctor` and `CFT.Foundations.conjEndo` are now all `@[implicit_reducible]` (dashboard/definitions/CFT.Foundations.{shiftUpShortComplex,shiftUpFunctor,conjEndo}.json, verdict `tagged`), and seamcheck's minimised load-bearing set for this theorem contains only Mathlib constants (.lake/seams-a.json, task port-profinitecohomology-l01-2-2-1). (`CFT.Foundations.shiftUpFunctor` was the last `CFT.*` constant here and is now tagged.) The marker is KEPT because the proof does not elaborate without it: removing it makes the `rw [kerInfShift_key A H m]` after the `change` fail with `Tactic rewrite failed: Did not find an occurrence of the pattern`, the componentwise identity being stated against Mathlib's `groupCohomology.functor` / `cochainsFunctor` / `HomologicalComplex.homologyFunctor` spellings of the same map.",
+  "task": "port-profinitecohomology-l01-2-2-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftLeftEpiNatTrans": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "Def-level marker, kept. Flag-off compile (all markers stripped in a scratch copy, `lake env lean .lake/scratch/IRstrip.lean`, after this task's tags): `naturality` closer `exact hnat.symm` → `Type mismatch: hnat.symm : groupCohomology.map (MonoidHom.id (G ⧸ H)) (conjQuotientHom φ H 1) m ≫ groupCohomology.δ ⋯ m (m + 1) ⋯ = … but is expected to have type (groupCohomology.map … ≫ kerInfShiftLeftEpi A' H m) ≫ kernel.ι (kerInfShiftPcat A' H m) = …` (objects `(groupCohomology.functor k (G ⧸ H) m).obj X` vs `groupCohomology X m`). `conjQuotientFunctor` and `kerInfShiftKerPcatFunctor` are now tagged (which turned `kerInfShiftLeftEpiNatTrans_app_epi` OK); the marker itself did not fall. Replaces the stale legacy `port-defeq-debt` row. All listed constants are in dashboard/convention.json (convention-class); the marker is kept only because the definition does not elaborate without it (seamcheck measures Prop-typed constants only, so these `needs` are read off the flag-off compile error, TechDebt §20).",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInflationFunctor": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "Rep.quotientToInvariantsFunctor",
+   "groupCohomology.infNatTrans"
+  ],
+  "note": "Def-level marker, kept. Flag-off compile (all markers stripped in a scratch copy, `lake env lean .lake/scratch/IRstrip.lean`, after this task's tags): `map_comp` → `unsolved goals ⊢ kernel.ι (inf A H n) ≫ groupCohomology.map (MonoidHom.id (G ⧸ H)) ((Rep.quotientToInvariantsFunctor k H).map φ) n ≫ … = kernel.lift (inf A' H n) …`. Tried `simp only [Category.assoc, kernel.lift_ι, Functor.map_comp]; rw [← Category.assoc (kernel.map _ _ _ _ _), kernel.lift_ι, Category.assoc]`: `target not type-correct under implicit: (Q ⋙ functor).map φ ≫ (Q ⋙ functor).map ψ` typed `(Q ⋙ functor k (G ⧸ H) n).obj A ⟶ …obj A''` against `groupCohomology (A.quotientToInvariants H) n` — intrinsic to Mathlib's plain `groupCohomology.functor`/`Rep.quotientToInvariantsFunctor`. The definition itself is now tagged (dashboard/definitions/CFT.Foundations.kerInflationFunctor.json).",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInflationShiftIso_hom_comp_ι_δ": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "groupCohomology",
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.ShortComplex.SnakeInput.L₂'",
+   "HomologicalComplex.HomologySequence.snakeInput",
+   "groupCohomology.cochainsFunctor"
+  ],
+  "note": "Kernel-comparison identity for the inflation-kernel shift iso. The `ours` part of this seam is gone: `CFT.Foundations.shiftUpShortComplex`, `CFT.Foundations.shiftUpFunctor` and `CFT.Foundations.conjEndo` are now all `@[implicit_reducible]` (dashboard/definitions/CFT.Foundations.{shiftUpShortComplex,shiftUpFunctor,conjEndo}.json, verdict `tagged`), and seamcheck's minimised load-bearing set for this theorem contains only Mathlib constants (.lake/seams-a.json, task port-profinitecohomology-l01-2-2-1). The marker is KEPT because the proof does not elaborate without it: removing it makes the closing `erw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]` step report `simp made no progress`; the `slice_lhs`/`kernel.lift_ι` peeling is elaborated against Mathlib's `kernel`, `SnakeInput.L₂'` and `groupCohomology` spellings. The three `erw`s are pre-existing (documented in the proof's own comment: the `hasKernel_iso_comp` instance blocks whole-chain `rw`/`simp`).",
+  "task": "port-profinitecohomology-l01-2-2-1",
+  "date": "2026-09-30"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::res_eq_top_comp": {
+  "cause": "upstream",
+  "needs": [
+   "MonoidHom.comp",
+   "Rep.res",
+   "LinearMap.ofClass",
+   "MonoidHom.mk'",
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id"
+  ],
+  "note": "The STATEMENT is not type-correct at `.implicit`: its second factor `groupCohomology.map (Subgroup.inclusion le_top) (𝟙 (Rep.res H.subtype A))` uses `𝟙 (Rep.res H.subtype A)` as a morphism out of `Rep.res (Subgroup.inclusion le_top) (Rep.res ⊤.subtype A)`, which is the same object only after unfolding `MonoidHom.comp`/`Rep.res` (statement fixed by port-source). Flag-off: `rw [← groupCohomology.map_comp]` → `Did not find an occurrence of the pattern map ?f ?φ ?n ≫ map ?g ?ψ ?n … The target expression is not type-correct under the implicit transparency level` (`Application type mismatch: 𝟙 (Rep.res H.subtype A) … expected … Rep.res (Subgroup.inclusion ⋯) (Rep.res ⊤.subtype A)`). Tried the prescribed `exact groupCohomology.map_congr (Subgroup.subtype_comp_inclusion le_top).symm (by rw [Functor.map_id, Category.comp_id]) n` closer: the preceding `rw` already fails identically. seamcheck needs (minimised): LinearMap.ofClass, MonoidHom.mk', Subgroup.subtype, Representation.IntertwiningMap.comp, Subgroup.inclusion, Representation.IntertwiningMap.id.",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::transgressionHigher_resToInvariantsHigher": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "seamcheck: the stored proof term passes the `.implicit` re-check (row OK while declared), so the marker is elaboration-only. Flag-off: case m+2 `simp` → `simp made no progress … target not type-correct under implicit`: `ModuleCat.Hom.hom (shiftUpInvariants_δ A H ⋯ (m + 2))` typed at `groupCohomology (shiftUpInvariantsShortComplex A H).X₃ (m + 2)` vs the `(shiftUp A).quotientToInvariants H` spelling of the composite (`Rep.quotientToInvariantsFunctor`, not convention). The `_apply_val` API route of the task plan was not attempted this session.",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::transgressionHigher_succ": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Proof is `rw [transgressionHigher]`. Flag-off: `unsolved goals … ⊢ ModuleCat.Hom.hom (shiftUpInvariants_δ A H ⋯ (m + 2)) ∘ₗ transgressionHigher (shiftUp A) H (m + 1) ⋯ ⋯ ∘ₗ ↑(conjInvariantsDimShiftEquiv A H (m + 1) ⋯) = <the same>`: the two sides print identically and differ only in implicit object spellings `(shiftUpInvariantsShortComplex A H).X₃` vs `(shiftUp A).quotientToInvariants H`, which `rw`'s reducible `rfl` cannot close. seamcheck needs (minimised): Rep.quotientToInvariantsFunctor. No CFT constant is load-bearing.",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::upstream::inf_invSESa_δ": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "RELOCATION, not a reduction: the `respectTransparency` marker was dead (the declaration compiles without it, verified by the strip-all scratch build) and was removed, but the stored proof term still fails the `.implicit` re-check on Mathlib's plain `Rep.quotientToInvariantsFunctor` (coefficient maps typed at `Rep.res (mk' H) (Xᵢ.quotientToInvariants H)` vs `(invSESa A H).Xᵢ`). seamcheck .lake/seams-ir-after2.json: hidden, needs [Rep.quotientToInvariantsFunctor]; no CFT constant.",
+  "task": "port-debt-foundations-inflationrestriction-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.InflationRestriction::upstream::resH0NatIso_hom_conjEndo_comm": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.ofQuotient",
+   "Quotient.liftOn'",
+   "Rep.quotientToInvariantsFunctor",
+   "LinearMap.restrict",
+   "LinearMap.domRestrict",
+   "LinearMap.codRestrict",
+   "Con.liftOn",
+   "Con.lift",
+   "groupCohomology.shortComplexH0",
+   "groupCohomology.functor",
+   "LinearMap.intertwiningMap_of_isIntertwiningMap",
+   "Submodule.subtype"
+  ],
+  "note": "Degree-0 `G/H`-equivariance of `H⁰(H, -) ≅ (-)ᴴ`. The `ours` part of this seam is gone: `CFT.Foundations.shiftUpShortComplex`, `CFT.Foundations.shiftUpFunctor` and `CFT.Foundations.conjEndo` are now all `@[implicit_reducible]` (dashboard/definitions/CFT.Foundations.{shiftUpShortComplex,shiftUpFunctor,conjEndo}.json, verdict `tagged`), and seamcheck's minimised load-bearing set for this theorem contains only Mathlib constants (.lake/seams-a.json, task port-profinitecohomology-l01-2-2-1). Its marker was DELETED in that task (the proof elaborates without it) — tagging `CFT.Foundations.conjEndo` `@[implicit_reducible]` was exactly the fix. The residual constants are Mathlib's residual-action plumbing (`Representation.ofQuotient` through `Con.lift`/`Quotient.liftOn'`, `LinearMap.restrict`-family, `groupCohomology.shortComplexH0`). Nothing for us to fix at a definition.",
   "task": "port-profinitecohomology-l01-2-2-1",
   "date": "2026-09-30"
  },
@@ -5094,26 +4991,6 @@
    "Rep.quotientToInvariantsFunctor"
   ],
   "note": "Morphism form of the transgression/δ dimension-shift square. The `ours` part of this seam is gone: `CFT.Foundations.shiftUpShortComplex`, `CFT.Foundations.shiftUpFunctor` and `CFT.Foundations.conjEndo` are now all `@[implicit_reducible]` (dashboard/definitions/CFT.Foundations.{shiftUpShortComplex,shiftUpFunctor,conjEndo}.json, verdict `tagged`), and seamcheck's minimised load-bearing set for this theorem contains only Mathlib constants (.lake/seams-a.json, task port-profinitecohomology-l01-2-2-1). Its marker was DELETED in that task (the proof elaborates without it); the single residual constant is Mathlib's `Rep.quotientToInvariantsFunctor` (the `(-)ᴴ` functor whose object part the statement spells as the invariants module) — a known Mathlib design point, PORT_STANDARD.md §2 lists it among the top `upstream` constants. Nothing for us to fix at a definition.",
-  "task": "port-profinitecohomology-l01-2-2-1",
-  "date": "2026-09-30"
- },
- "CFT.Foundations.InflationRestriction::upstream::resH0NatIso_hom_conjEndo_comm": {
-  "cause": "upstream",
-  "needs": [
-   "Representation.ofQuotient",
-   "Quotient.liftOn'",
-   "Rep.quotientToInvariantsFunctor",
-   "LinearMap.restrict",
-   "LinearMap.domRestrict",
-   "LinearMap.codRestrict",
-   "Con.liftOn",
-   "Con.lift",
-   "groupCohomology.shortComplexH0",
-   "groupCohomology.functor",
-   "LinearMap.intertwiningMap_of_isIntertwiningMap",
-   "Submodule.subtype"
-  ],
-  "note": "Degree-0 `G/H`-equivariance of `H⁰(H, -) ≅ (-)ᴴ`. The `ours` part of this seam is gone: `CFT.Foundations.shiftUpShortComplex`, `CFT.Foundations.shiftUpFunctor` and `CFT.Foundations.conjEndo` are now all `@[implicit_reducible]` (dashboard/definitions/CFT.Foundations.{shiftUpShortComplex,shiftUpFunctor,conjEndo}.json, verdict `tagged`), and seamcheck's minimised load-bearing set for this theorem contains only Mathlib constants (.lake/seams-a.json, task port-profinitecohomology-l01-2-2-1). Its marker was DELETED in that task (the proof elaborates without it) — tagging `CFT.Foundations.conjEndo` `@[implicit_reducible]` was exactly the fix. The residual constants are Mathlib's residual-action plumbing (`Representation.ofQuotient` through `Con.lift`/`Quotient.liftOn'`, `LinearMap.restrict`-family, `groupCohomology.shortComplexH0`). Nothing for us to fix at a definition.",
   "task": "port-profinitecohomology-l01-2-2-1",
   "date": "2026-09-30"
  },

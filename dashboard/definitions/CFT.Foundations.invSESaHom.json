@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.invSESaHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` in CFT/Foundations/InflationRestriction.lean (transparent wrapper: `ShortComplex.Hom` literal of the named maps `((shiftUpInvariantsSCFunctor H).map φ).τ₁/τ₂` and `image.map (invSESaArrow H φ)`; `comm₁₂`/`comm₂₃` are Props)",
+   "outcome": "tag landed; module and full tree build green; the seams that needed this definition are gone",
+   "evidence": ".lake/seams-ir-before.json vs .lake/seams-ir-after2.json (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out <f> CFT.Foundations.InflationRestriction`): module fail 74 -> 72, declared 8 -> 5, hidden `ours` 25 -> 17; `kerInflationShiftNatIso_naturality` no longer lists the definition in `needs`."
+  }
+ ],
+ "reason": "Transparent wrapper (`ShortComplex.Hom` literal of the named maps `((shiftUpInvariantsSCFunctor H).map φ).τ₁/τ₂` and `image.map (invSESaArrow H φ)`; `comm₁₂`/`comm₂₃` are Props); PORT_STANDARD §5 licenses `@[implicit_reducible]` for this shape and the seamcheck delta shows it was load-bearing.",
+ "wrapper": "`ShortComplex.Hom` literal of the named maps `((shiftUpInvariantsSCFunctor H).map φ).τ₁/τ₂` and `image.map (invSESaArrow H φ)`; `comm₁₂`/`comm₂₃` are Props",
+ "task": "port-debt-foundations-inflationrestriction-1",
+ "date": "2026-10-03"
+}

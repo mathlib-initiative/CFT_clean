@@ -444,7 +444,7 @@ private lemma botRelabelNegCochain_dsx_inv_single (A : Rep ℤ H) (N : ℕ) [NeZ
   set tbar : Fin (N + 1) → H ⧸ (⊥ : Subgroup H) :=
     (relabelPi (botQuotientEquiv (H := H)).symm (N + 1)).symm u with htbar
   -- `botLayerSourceCoeffIso` is the identity on carriers; expose the fibre sum.
-  rw [botLayerSourceCoeffIso_hom_apply, deflFiberSumFun_apply]
+  rw [botLayerSourceCoeffIso_hom_hom_apply, deflFiberSumFun_apply]
   -- The ⊥-transversal fibre above `tbar` is the singleton `{u}`.
   have hu : (fun i => QuotientGroup.mk' (⊥ : Subgroup H) (u i)) = tbar := by
     funext i; rw [htbar, relabelPi_symm_apply]; rfl

@@ -195,11 +195,22 @@ variable {k : Type u} [CommRing k] {H : Type u} [Group H]
 omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H]
     [DecidableEq H] [Finite H] in
 /-- `botLayerSourceCoeffIso` is the identity on underlying vectors of `A` (carrier API, the
-`res quotientBot.symm` counterpart of `botLayerCoeffFwdIso_hom_hom_apply`). -/
+`res quotientBot.symm` counterpart of `botLayerCoeffFwdIso_hom_hom_apply`; public: its consumers
+are this module and `CompatDeltaBothPosDiscStage2Pass`). -/
 -- blueprint.tex profinite-cohom:def-comp-def (⊥-layer coefficient Rep iso)
-lemma botLayerSourceCoeffIso_hom_apply (A : Rep k H)
+lemma botLayerSourceCoeffIso_hom_hom_apply (A : Rep k H)
     (v : (Rep.quotientToInvariants A (⊥ : Subgroup H)).V) :
     (botLayerSourceCoeffIso A).hom.hom v = (v : A.V) := rfl
+
+omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H]
+    [DecidableEq H] [Finite H] in
+/-- Private alias of `botLayerSourceCoeffIso_hom_hom_apply`, used by the round-trip lemmas below
+(kept: the port gate freezes the signatures of an existing module, `private` included). -/
+-- blueprint.tex profinite-cohom:def-comp-def (⊥-layer coefficient Rep iso)
+private lemma botLayerSourceCoeffIso_hom_apply (A : Rep k H)
+    (v : (Rep.quotientToInvariants A (⊥ : Subgroup H)).V) :
+    (botLayerSourceCoeffIso A).hom.hom v = (v : A.V) :=
+  botLayerSourceCoeffIso_hom_hom_apply A v
 
 /-- **Backward ⊥-layer transport of a coefficient morphism.** Inverse direction of
 `botFwdCoeff`: carries a representative in the `H ⧸ ⊥`-model

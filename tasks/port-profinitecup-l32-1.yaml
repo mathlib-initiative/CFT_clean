@@ -81,9 +81,12 @@ notes: |
     DescentGlue lemmas omit `[DecidableEq H]`. `Stage2aOutput`'s unused `φ` kept by name and used via
     `let _ := φ` (TechDebt §C binder-name rule).
   Session 2 (2026-10-03, review round 1): two declared seams cleared, markers + annotations removed.
-  - `botRelabelNegCochain_dsx_inv_single`: dropped `private` from `botLayerSourceCoeffIso_hom_apply`
-    (CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean, second consumer); the `have hcoe := rfl` /
-    `rw [hcoe]` ladder became `rw [botLayerSourceCoeffIso_hom_apply, deflFiberSumFun_apply]` (no
+  - `botRelabelNegCochain_dsx_inv_single`: added public `botLayerSourceCoeffIso_hom_hom_apply` in
+    CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean (dropping `private` from the existing
+    `botLayerSourceCoeffIso_hom_apply`, as the review asked, fails gate rule 5 — the sigdiff counts
+    `private` → public as a changed signature — so the private lemma stays as an alias proved by the
+    public one); the `have hcoe := rfl` / `rw [hcoe]` ladder became
+    `rw [botLayerSourceCoeffIso_hom_hom_apply, deflFiberSumFun_apply]` (no
     `Rep.hom_apply` bridge needed). `.types` marker + annotation removed; row is now hidden Mathlib-only
     (QuotientGroup.quotientBot, MonoidHom.mker, ...; needs_ours []). Tried entry added to the
     botLayerSourceCoeffIso verdict.

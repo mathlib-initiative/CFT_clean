@@ -108,6 +108,12 @@ notes: |
     fire there (the argument's type is the `uSideLayerInvariantsObj` carrier, not `↥invariants`).
   - Long proofs now: uSideLayerInvariantsColimForward_surjective ~80 lines, tateProfiniteδPSeam_range_eq_seamColim
     ~85 lines (comments updated).
+  2026-10-05 (worker, review round 2): uSideLayerInvariantsColimForward_surjective cut to ~55 lines by
+    extracting `uSideLayerConjEndo_map_fixed` (per-coset descent through the thin index) and
+    `uSideLayerInvariantsColimForward_ι_val` (value of the lift; `rw [_ι]; dsimp only; rw [_apply,
+    Iso.hom_inv_id_apply]` — a single `rw` chain fails with "motive is not type correct" on the subtype
+    proof); the `hcancel` ladder in `uSideLayerConjEndo_fixes_invariants` -> `rw [Iso.inv_hom_id_apply]`;
+    `LayerInfResIndexCat.hom_ext` proved by `Injective.eq_iff`.  No annotation/verdict changes.
   Lessons:
   - Next time, `rw [Functor.comp_map, <F>_map]` with a `<F>_map := rfl` lemma next to every Functor-literal
     def replaces both the `have hmap : F.map φ = … := rfl` bridge and the following goal-restating `change`

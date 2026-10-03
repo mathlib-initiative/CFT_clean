@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l41-1
 title: "Port 1 ProfiniteCup module(s), import level 41, slab 16: LayerTerm2FirstFactor"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l40-1, port-profinitecup-l17-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,26 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 41).
+  2026-10-03 (worker, task port-profinitecup-l41-1): `CFT/ProfiniteCup/LayerTerm2FirstFactor.lean` ported.
+  - Retired names (map rows exist): `CFT.Foundations.tateCohomologyFunctor` -> Mathlib `tateCohomologyFunctor`;
+    the unused `open CFT.ProfiniteCohomology (fixedRep)` dropped (`fixedRep` retired, §C4).
+  - File-level `attribute [local instance 10000x] Rep.hV2` / `Submodule.module` deleted (rule 1); not load-bearing
+    (sibling LayerDualColumnDeltaNaturality did the same).
+  - `omit [Module.Finite ℤ SA.X₃] in` on `tateProfiniteπ_eq_term2_first_factor` (unusedSectionVars fired once the
+    local instances were gone; sigdiff does not flag `omit`, TechDebt.md Part I §7 item 13, port-duality-l22-1).
+  - Seams: the port-source proof was a hidden, UNCAPTURED seam (`.default` recheck hit 400k heartbeats, blockours
+    HB-TIMEOUT at 1M units; unminimised needs named restrictedDeflationTransition/layerNormTransition). Restructured:
+    new generic lemma `tateProfiniteπ_eq_flexibility_carrier` (any level-compact `A`, any `e : Y ≅ UN_V(A)`) is
+    seam-free; the R1 theorem is `rw [hτ₃]` + `exact` of it at `A := (Cup.dualSC SA C).X₃`. Remaining seam is
+    captured and upstream only: needs `[CategoryTheory.ihom, Rep.quotientToInvariantsFunctor]` — the statement
+    itself identifies `homRep SA.X₁ C = (Rep.ihom _).obj C` with `(dualSC SA C).X₃ = (ihom _).obj C`. No CFT
+    definition load-bearing, no verdict needed, nothing declared.
+  Lessons:
+  - Next time a proof mixes two spellings of one object (here `homRep` = `Rep.ihom` vs `dualSC.X₃` = `ihom`) and
+    seamcheck reports it uncaptured (default recheck heartbeat timeout), state the argument once over a generic
+    object (`{A : Rep ℤ G}`, carrier iso as a parameter) and `exact` it at the instance: the spelling seam collapses
+    to one cheap application check, the minimiser converges, and the unminimised `ours` names disappear.
+  - Next time, bisect `have … := rfl` ladders with `by with_implicit rfl` on each before restructuring: here two of
+    three were already `.implicit`-clean (tagged wrappers), and only the one crossing `ihom`/`Rep.ihom` failed.
+  - Watch for `git stash -q; git stash apply` in a worktree with only untracked changes: stash saves nothing and
+    `apply` applies another worktree's stash (the stash list is shared across worktrees).

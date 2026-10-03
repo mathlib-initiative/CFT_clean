@@ -1638,6 +1638,8 @@ instead of an option. Tracked as debt: 170 sites in 47 files.
     compile k), so one whole-file compile tests a site in every proof at once (`port-slab-02-fix-1`).
   - Next time an `erw` carries the "BUMP (A.1): tuple typed `Fin (termEntries ↑p)`" comment, grep
     `CFT/Cup/Diagonal.lean` for the primed `_single'` restatement first: it turns the `erw` into a plain `rw` for free
+  - Debt-reduction tasks on landed modules (`port-debt-*`, Edison's 2026-10-03 principle) follow this recipe and §F40's
+    no-hiding test: a `change`-only bridge or a flag↔`erw` swap is not a reduction.
     (`port-cup-l08-2`).
   - A rewrite that errors "did not find" right after a `simp only` naming the same lemma is dead, not a seam:
     `erw [Rep.hom_tensorHom, …]` after `simp only […, Rep.hom_tensorHom]` fails because the simp set already did the
@@ -5714,6 +5716,39 @@ it judged and try the cure your own annotation names (slab-9 report §5, §7 ite
 - **Rule.** A linter edit in a `def`/`instance` body can change its binder list: delete an unused `have`/`haveI` there, never
   convert it; when a port-source statement fails to synthesize an instance nobody provides, compare `#check @callee` here and
   at `port-source` before adding a binder downstream. sigdiff compares text, not elaborated types (§F36, §21).
+
+### F40. Debt reduction in the port's idle slots: porting first, and reduction is not hiding (Edison, 2026-10-03)
+
+- **The principle (Edison, 2026-10-03).** "If there's a porting job, that's definitely the priority, but if we have extra
+  space for other agents, then do debt reduction on `set_option`s and `erw`s on earlier modules — reduction is NOT hide
+  the debt." Context: at levels 33–40 the import graph is three chains (ClassFormations, ProfiniteCohomology, ProfiniteCup)
+  three to five modules wide, so 3–4 of the orchestrator's 12 worker slots carry the port for about a day and the rest idle.
+- **Priority is enforced by the scheduler, not by hand.** Every open `port-*` chunk and finalize task carries
+  `priority: high`; debt tasks are `priority: default`, so a chunk that becomes dispatchable always takes the next free
+  slot (tend orders ready tasks `max` > `high` > `default`, FIFO within a level). At most 4 debt tasks are open at a time —
+  the staging merge gate is serial and a gate run on a 2 kloc module takes 25–45 min; more would slow the chunks.
+- **What counts as reduction.** A `set_option … in` or an `erw` is reduced only when the line is gone *and* the proof is
+  honest at the standard transparency: fix at the definition (`@[implicit_reducible]` on a transparent wrapper, with its
+  `dashboard/definitions/` verdict), an API lemma at the goal's spelling (`_apply`, `_hom`, the restated source lemma) used
+  by plain `rw`/`simp`, a `@[simp]` junction lemma, proof restructuring (Part I §13), or — for `maxHeartbeats`/`maxRecDepth`
+  — a genuinely cheaper proof. The order of preference is Part I §10's.
+- **What is hiding, and is rejected.** Swapping the flag for a `change`/`show`-only bridge (the dashboard counts `change` as
+  soft debt: that number must not rise); swapping `erw` for a flag or a flag for `erw`; moving a marker onto the definition
+  (def-level markers are the §P3 debt); `simp`/`unfold` of our own `def` that the seam checker then reports as a hidden
+  `ours` seam; a file-level option; a `sorry`; any statement or hypothesis change (`port_gate_check.py sigdiff port/cft` on
+  the module must print `rule 5 OK`). The two mechanical sweeps (§C6, §C19) already removed every flag the compiler did not
+  insist on, so every remaining site is load-bearing: a debt task is proof and definition work under the per-definition
+  budget (PORT_STANDARD §3), not a sweep.
+- **Measured, per task, in the task's notes:** the module's `set_option`/`erw`/`change` counts before and after
+  (`python3 dashboard/generate.py` or the `grep -c` of the three patterns), `seamcheck.py` on the module before and after
+  (hidden `ours` 0 both times; declared count down by the markers removed), `GATE PASS`. Every site that stays gets a reason
+  the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose
+  definitions have verdicts — inherited modules (`Foundations.*`, `TateNakayama.*`) carry hundreds of markers with no
+  annotation at all, and closing that gap is part of the task even where nothing can be removed.
+- **Where the tasks come from.** `tasks/port-debt-<part>-<module>-<n>.yaml`, one module per task (disjoint files, so two
+  debt tasks never conflict), chosen by the per-module inventory of landed modules (scoped core flags + `erw`; 2026-10-03:
+  793 flags — 542 `respectTransparency`, 59 heartbeat — and 459 `erw` in 252 landed modules; the top ten modules hold a
+  quarter of it). Lessons go in the task's `notes:` like any chunk's; the next finalize harvests them.
 
 ## P. The cft → CFT_clean port (2026-09-29 →)
 

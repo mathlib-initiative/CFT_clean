@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-slab-12-finalize-1
 title: "seamcheck/gate: judge `captured: false` rows that name `ours` constants (ours-blocked .default check) — two seams hid behind them in slab 12"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "The gate reads `needs_ours` only for captured rows, so an uncaptured hidden row passes rule 2 whatever it unfolds. In slab 12, 2 of 9 uncaptured hidden rows naming CFT constants were real `ours` seams (Cup.FunctorialTate, fixed by port-slab-12-finalize). Add the ours-blocked strict check (dashboard/tools/seam_blockours_probe.py) to seamcheck for such rows and let the gate fail on it."
@@ -36,3 +36,31 @@ description: |
   Do not change the strict check's default budget or the `.implicit` criterion.
 notes: |
   Filed 2026-10-03 by port-slab-12-finalize (non-blocking: the slab's two seams are fixed; this closes the gate gap).
+  Done 2026-10-03 (port-slab-12-finalize-1):
+  - seamcheck `--uncaptured-ours-check-units N` (gate: 1000000, `PORT_GATE_UNCAPTURED_CHECK` overrides, 0 = off): on every
+    NOT-CAPTURED FAIL row whose recorded set holds an `ours` constant and whose theorem the source does not declare,
+    `SeamCheck.blockOurs` (the probe's block, now shared by `seam_blockours_probe.py`) runs once; trailing row columns
+    `blockours=OK|FAIL|HB-TIMEOUT`, `blockours-ms=`, `blockours-err=`; module JSON `blockours_units`, `blockours`,
+    `blockours_rows`, per-fail `blockours*`; cache key includes N. Declared rows are skipped (the gate judges declared rows
+    by annotation, so the check would only cost time there); the declared test mirrors `summarise_module` (source markers
+    passed into the template as `SeamCheck.markers`).
+  - `port_gate_check.py seams`: `blockours: FAIL` on a hidden row -> hidden `ours` (same baseline/inherited/rfl exemptions
+    as a captured row; `needs` printed as the unminimised `ours` part + the error text); `HB-TIMEOUT` and unjudged rows
+    (JSON predating the check, or check off) listed by name, never a failure.
+  - Self-tests: blockours cases in dashboard/tools/test_seamcheck_slices.py; scripts/test_port_gate_blockours.py (4 cases)
+    added to port-gate.sh.
+  - Validation: pre-fix FunctorialTate (2b9f88602^ as CFT.Scratch.X, not committed): 7 rows checked, exactly
+    tateZeroPi_tateCup_zero_zero and tateCup_conj_general FAIL, gate fails naming both; current tree, the three slab-12
+    modules: 10 rows, all OK, gate `hidden ours 0`. Cost in the port-gate.sh comment (740 s wall with and without).
+  Remaining gap (not this task): an UNCAPTURED DECLARED row with `ours` needs is still skipped by the attempt-mode verdict
+  check (rule 3) -- slab 12 had 13; running blockours on declared rows would let the gate demand their verdicts.
+  Lessons:
+  - Next time, launch a long background measurement from a tool call that returns at once (`setsid nohup … &`, then
+    poll): a background job started inside a call that hits the bash tool's timeout is killed with it, silently (the
+    first CFT.Scratch.X run died that way with no error line).
+  - Next time a gate check runs per row inside seamcheck, measure it side by side with the check off on the same
+    modules: the 10 rows' 363 s of Lean time cost 0 s of wall clock (740 s both), because a module's wall time is its
+    slowest slice -- per-row Lean time is not the gate's cost.
+  - Next time, watch for Lean-side and Python-side classifications drifting apart (here: which rows are declared): pass
+    the Python classification into the template rather than re-deriving it, and have the gate name any row the check
+    should have judged but did not (`uncaptured unjudged`).

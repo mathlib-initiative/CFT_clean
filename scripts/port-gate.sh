@@ -24,6 +24,7 @@ python3 scripts/test_port_gate_inherited.py || exit 1
 python3 scripts/test_port_gate_classifier.py || exit 1
 python3 scripts/test_port_gate_sigitems.py || exit 1
 python3 scripts/test_port_gate_hbtimeout.py || exit 1
+python3 scripts/test_port_gate_blockours.py || exit 1
 
 echo "== sorry census"
 python3 scripts/sorry_check.py --check || exit 1
@@ -72,7 +73,19 @@ SEAM_UPSTREAM="${PORT_GATE_SEAM_UPSTREAM:-}"; if [[ -z "$SEAM_UPSTREAM" ]]; then
 # on the pre-fix TateCorestrictionNaturality (one hidden seam behind an hb row): 680 s, the seam reported as hidden `ours`.
 # PORT_GATE_HB_RECHECK overrides the budget (0 = off).
 SEAM_HB="${PORT_GATE_HB_RECHECK:-40000000}"
-python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --cache "$SEAM_CACHE" --upstream "$SEAM_UPSTREAM" --hb-recheck-units "$SEAM_HB" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
+# Uncaptured rows (task port-slab-12-finalize-1): a FAIL row whose `.default` recording did not converge is
+# `captured: false`, and the gate skipped it whatever it unfolded -- 2 of slab 12's 9 uncaptured hidden rows naming
+# `ours` constants were seams. seamcheck runs the ours-blocked `.default` check (the stored term at `.default`, every
+# `ours` constant not unfolding at `.implicit` refused) on each such undeclared row at 1M units: `blockours: FAIL`
+# is hidden `ours` (rule 2), `HB-TIMEOUT` is listed by name. Measured 2026-10-03 at the gate's settings (--jobs 6,
+# --cache none, --upstream superset): slab 12's three modules with uncaptured `ours` rows (Cup.FunctorialTate,
+# ProfiniteCup.LayerCorProjection, ProfiniteCohomology.TateConnecting): 740 s wall with the check and 740 s without
+# (run side by side): its 10 rows cost 363 s of Lean time (2-97 s each), absorbed by FunctorialTate's 4 slices; all OK.
+# The pre-fix FunctorialTate (2b9f88602^, compiled as CFT.Scratch.X; --slice-threshold 12 --slice-size 12, --jobs 8):
+# 394 s wall, 7 rows (255 s), the two slab-12 seams FAIL (tateZeroPi_tateCup_zero_zero, tateCup_conj_general).
+# PORT_GATE_UNCAPTURED_CHECK overrides the budget (0 = off).
+SEAM_BO="${PORT_GATE_UNCAPTURED_CHECK:-1000000}"
+python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --cache "$SEAM_CACHE" --upstream "$SEAM_UPSTREAM" --hb-recheck-units "$SEAM_HB" --uncaptured-ours-check-units "$SEAM_BO" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \
   || { echo "GATE FAIL: seamcheck did not run"; tail -5 .lake/port-seams.log; exit 1; }
 python3 scripts/port_gate_check.py seams .lake/port-seams.json "${CHANGED[@]}" || exit 1
 echo "GATE PASS"

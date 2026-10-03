@@ -433,6 +433,58 @@ private lemma shiftUpSC_ladder_right_g (A B C : Rep k G) (φ : A ⊗ B ⟶ C) :
   simpa [Foundations.shiftUpShortComplex, Foundations.shiftUp,
     MonoidalCategory.id_tensorHom] using (shiftUp_ladder_right_g A B C φ).symm
 
+/-! ### Abstract `IsTateCup` transport
+
+The three double dimension-shift inductions of this file (`TateCorProjAt`, `AgreeRes`,
+`ConjAgreesAt`) share one step shape. At one bidegree the predicate equates two cup-like
+composites `L R : D ⟶ T`; at the shifted bidegree, `L' R' : D' ⟶ T'`. The source map
+`tD : D ⟶ D'` is `δ` on one tensor slot, the target map `tT : T ⟶ T'` is `δ` followed by the
+degree `eqToHom`. `IsTateCup.delta_left`/`delta_right` give `s • (cup ≫ tT) = tD ≫ cup'`
+(`s = (-1)ᵖ` in the second slot, `s = 1` in the first), and each change-of-group map
+(`tateRes`, `tateCor`, `tateConj`) commutes with `δ`. The lemmas below push that identity
+through post-composition with a change-of-group map (`tateCupTransport_comp`) and through
+pre-composition with one (`tateCupTransport_pre`), then conclude agreement downwards when `tT`
+is mono (`tateCupTransport_down`) and upwards when `tD` is epi (`tateCupTransport_up`). Each
+step proof only instantiates them. -/
+
+section Transport
+
+variable {𝒞 : Type*} [Category 𝒞] [Preadditive 𝒞] [Linear k 𝒞]
+
+/-- Post-composition: a `δ`-compatible `F` followed by a `δ`-natural map `c` is `δ`-compatible. -/
+private lemma tateCupTransport_comp {D D' X X' T T' : 𝒞} {s : k} {tD : D ⟶ D'}
+    {F : D ⟶ X} {F' : D' ⟶ X'} {tX : X ⟶ X'} {c : X ⟶ T} {c' : X' ⟶ T'} {tT : T ⟶ T'}
+    (hF : s • (F ≫ tX) = tD ≫ F') (hc : c ≫ tT = tX ≫ c') :
+    s • ((F ≫ c) ≫ tT) = tD ≫ F' ≫ c' := by
+  rw [Category.assoc, hc, ← Category.assoc, ← Linear.smul_comp, hF, Category.assoc]
+
+/-- Pre-composition: a `δ`-natural map `v` followed by a `δ`-compatible `F` is
+`δ`-compatible. -/
+private lemma tateCupTransport_pre {D D' E E' T T' : 𝒞} {s : k} {tD : D ⟶ D'}
+    {v : D ⟶ E} {v' : D' ⟶ E'} {tE : E ⟶ E'} {F : E ⟶ T} {F' : E' ⟶ T'} {tT : T ⟶ T'}
+    (hF : s • (F ≫ tT) = tE ≫ F') (hv : v ≫ tE = tD ≫ v') :
+    s • ((v ≫ F) ≫ tT) = tD ≫ v' ≫ F' := by
+  rw [Category.assoc, ← Linear.comp_smul, hF, ← Category.assoc, hv, Category.assoc]
+
+/-- Downward transport: agreement of the shifted composites gives agreement of the original
+ones when the target map `tT` is mono and the sign `s` is an involution. -/
+private lemma tateCupTransport_down {D D' T T' : 𝒞} {s : k} {tD : D ⟶ D'} {tT : T ⟶ T'}
+    [Mono tT] {L R : D ⟶ T} {L' R' : D' ⟶ T'} (hs : s * s = 1)
+    (hL : s • (L ≫ tT) = tD ≫ L') (hR : s • (R ≫ tT) = tD ≫ R') (h : L' = R') : L = R := by
+  refine (cancel_mono tT).1 ?_
+  have h2 := congrArg (fun z => s • z) (hL.trans (h ▸ hR.symm))
+  simpa only [smul_smul, hs, one_smul] using h2
+
+/-- Upward transport: agreement of the original composites gives agreement of the shifted
+ones when the source map `tD` is epi. -/
+private lemma tateCupTransport_up {D D' T T' : 𝒞} {s : k} {tD : D ⟶ D'} {tT : T ⟶ T'}
+    [Epi tD] {L R : D ⟶ T} {L' R' : D' ⟶ T'}
+    (hL : s • (L ≫ tT) = tD ≫ L') (hR : s • (R ≫ tT) = tD ≫ R') (h : L = R) : L' = R' := by
+  refine (cancel_epi tD).1 ?_
+  rw [← hL, ← hR, h]
+
+end Transport
+
 -- Drop-degree half `(p + 1, q) → (p, q)`: whole-group first-slot `shiftDown`
 -- sequences (middle `Ind_G(-)` Tate-acyclic), `δ`-crossed via `IsTateCup.delta_left`
 -- and `CFT.Foundations.tateδ_comp_tateCor` / `tateRes_comp_tateδ`; the `(p, q)`
@@ -1487,24 +1539,14 @@ The `(-1)^p` sign of `delta_right` cancels between the two sides. This is the
 -- blueprint.tex cup:res-cor-inf (iii) (Tate range): second-slot dimension-shift step
 theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
     AgreeRes (k := k) H p (q + 1) ↔ AgreeRes (k := k) H p q := by
-  -- Length (rule 7): necessary. One dimension-shift step instantiates
-  -- `IsTateCup.delta_left`/`delta_right` over `G` and over `H`, moves the ladder squares through
-  -- `Rep.resFunctor`, and cancels a connecting isomorphism; each piece feeds a different lemma.
-  -- Already extracted: the ladder squares (`shiftDownSC_ladder_*`, `shiftUpSC_ladder_*`) and the
-  -- `δ`-compatibility halves (`*_L_delta_left`, `*_R_delta_left`); what is left is this step's own
-  -- bookkeeping. Strategy: the standard double dimension-shift induction (as
-  -- `isTateCup_agree_right_step`); not circular, it only uses the neighbouring-bidegree hypothesis
-  -- and lemmas proved above. Over 100 lines: the two directions mirror each other over
-  -- `shiftDown`/`shiftUp` with different cancellations (`δ` an iso vs. its inverse); splitting them
-  -- only moves the length. The remaining shared shape is an abstract `IsTateCup`-transport across a
-  -- natural family of change-of-group maps, common to `AgreeRes`, `ConjAgreesAt` and
-  -- `TateCorProjAt` (one instance is `conjAgreesAt_step_right_backward_aux`); stating it generally
-  -- is a refactor of all three inductions, filed as task `port-cup-l28-1-1`.
+  -- One instance of the abstract transport (`tateCupTransport_*`): `L = tateCup_G ≫ tateRes`,
+  -- `R = (tateRes ⊗ tateRes) ≫ tateCup_H`, `tD = 𝟙 ⊗ δ_G`, `tT = δ_H ≫ eqToHom`; the inputs
+  -- are `delta_right` over `G` and over `H`, and `tateRes_comp_tateδ` on either slot.
   have hss : ((-1 : k) ^ p.natAbs) * ((-1 : k) ^ p.natAbs) = 1 := by
     rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
   have hpq : (p + q) + 1 = p + (q + 1) := by ring
   constructor
-  · -- `(p, q+1) → (p, q)` via the second-slot `shiftDown` sequences.
+  · -- `(p, q+1) → (p, q)` via the second-slot `shiftDown` sequences (`δ_H` mono).
     intro hq1 A B C φ
     have hSB := shiftDownShortComplex_shortExact B
     have hSC := shiftDownShortComplex_shortExact C
@@ -1512,74 +1554,36 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
     have hSCH := (Rep.shortExact_res H.subtype).2 hSC
     have hf := shiftDownSC_ladder_right_f A B C φ
     have hg := shiftDownSC_ladder_right_g A B C φ
-    have hfH := congrArg (Rep.resFunctor H.subtype).map hf
-    have hgH := congrArg (Rep.resFunctor H.subtype).map hg
     have hGd := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
       (indPairingRight A B C φ) (shiftDownPairingRight A B C φ) φ hf hg p q
     have hHd := (tateCup_isTateCup (k := k) (G := ↥H)).delta_right (Rep.res H.subtype A)
       hSBH hSCH ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ))
-      ((Rep.resFunctor H.subtype).map φ) hfH hgH p q
-    have hisoC : IsIso (TateCohomology.δ hSCH (p + q)) :=
+      ((Rep.resFunctor H.subtype).map φ) (congrArg (Rep.resFunctor H.subtype).map hf)
+      (congrArg (Rep.resFunctor H.subtype).map hg) p q
+    have : IsIso (TateCohomology.δ hSCH (p + q)) :=
       isIso_tateδ_of_acyclic_middle hSCH
         (fun n => CFT.Foundations.isZero_tateCohomology_ind C H n) (p + q)
-    set s : k := (-1 : k) ^ p.natAbs with hs
-    set pref := MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
-      (TateCohomology.δ hSB q) with hpref
-    have hL2 : s • ((tateCup A B C φ p q ≫ tateRes C H (p + q)) ≫
-          TateCohomology.δ hSCH (p + q) ≫
-          tateDegCast (Rep.res H.subtype ((shiftDownShortComplex C).X₁)) hpq)
-        = pref ≫ (tateCup A ((shiftDownShortComplex B).X₁) ((shiftDownShortComplex C).X₁)
-            (shiftDownPairingRight A B C φ) p (q + 1)
-          ≫ tateRes ((shiftDownShortComplex C).X₁) H (p + (q + 1))) := by
-      rw [← Category.assoc pref, ← hGd, Linear.smul_comp]
-      congr 1
-      simp only [Category.assoc]
-      rw [← tateDegCast_eq_eqToHom (shiftDownShortComplex C).X₁ hpq,
-        tateRes_delta_slide hSC H hpq]
+    have hc : tateRes C H (p + q) ≫ TateCohomology.δ hSCH (p + q) ≫
+          tateDegCast (Rep.res H.subtype ((shiftDownShortComplex C).X₁)) hpq
+        = (TateCohomology.δ hSC (p + q) ≫ tateDegCast (shiftDownShortComplex C).X₁ hpq) ≫
+          tateRes ((shiftDownShortComplex C).X₁) H (p + (q + 1)) := by
+      rw [Category.assoc, tateRes_delta_slide hSC H hpq]
       rfl
-    have hR2 : s • (((MonoidalCategory.tensorHom (tateRes A H p) (tateRes B H q)) ≫
-          tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-            ((Rep.resFunctor H.subtype).map φ) p q) ≫
-          TateCohomology.δ hSCH (p + q) ≫
-          tateDegCast (Rep.res H.subtype ((shiftDownShortComplex C).X₁)) hpq)
-        = pref ≫ (MonoidalCategory.tensorHom (tateRes A H p)
-            (tateRes ((shiftDownShortComplex B).X₁) H (q + 1)) ≫
-          tateCup (Rep.res H.subtype A) (Rep.res H.subtype ((shiftDownShortComplex B).X₁))
-            (Rep.res H.subtype ((shiftDownShortComplex C).X₁))
-            ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ)) p (q + 1)) := by
-      have hpp : MonoidalCategory.tensorHom (tateRes A H p) (tateRes B H q) ≫
-            MonoidalCategory.tensorHom
-              (𝟙 (tateCohomology (Rep.res H.subtype A) p))
-              (TateCohomology.δ hSBH q)
-          = pref ≫ MonoidalCategory.tensorHom (tateRes A H p)
-              (tateRes ((shiftDownShortComplex B).X₁) H (q + 1)) := by
-        rw [hpref, tensorHom_comp_tensorHom, tensorHom_comp_tensorHom,
-          Category.comp_id, Category.id_comp]
-        -- `erw`, not `rw`: the lemma is stated at `(shiftDownShortComplex B).X₃`, the goal at `B`.
-        erw [CFT.Foundations.tateRes_comp_tateδ hSB H q]
-      rw [Category.assoc, ← Linear.comp_smul]
-      -- `erw`, not `rw`: `hHd` is spelled at `((shiftDownShortComplex ·).map res).X₃` with
-      -- `eqToHom`, the goal at `Rep.res H.subtype B` with `tateDegCast`; folding the casts and
-      -- `simp only [ShortComplex.map_X₃]` still leaves `Rep.of (… ∘ H.subtype)` vs `Rep.res`.
-      erw [hHd]
-      have hbridge := congrArg (· ≫ tateCup (Rep.res H.subtype A)
-          (Rep.res H.subtype ((shiftDownShortComplex B).X₁))
-          (Rep.res H.subtype ((shiftDownShortComplex C).X₁))
-          ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ)) p (q + 1)) hpp
-      simp only [Category.assoc] at hbridge ⊢
-      exact hbridge
-    have key := hq1 A ((shiftDownShortComplex B).X₁) ((shiftDownShortComplex C).X₁)
-      (shiftDownPairingRight A B C φ)
-    have hcore := hL2.trans ((congrArg (pref ≫ ·) key).trans hR2.symm)
-    have hcore2 := congrArg (fun z => s • z) hcore
-    simp only [smul_smul, hss, one_smul] at hcore2
-    simp only [← Category.assoc] at hcore2
-    -- Bridge the API cast back to `eqToHom` only for the final `cancel_mono`.
-    simp only [tateDegCast_eq_eqToHom] at hcore2
-    exact (cancel_mono (TateCohomology.δ hSCH (p + q))).1
-      ((cancel_mono (eqToHom _)).1 hcore2)
-  · -- `(p, q) → (p, q+1)` via the second-slot `shiftUp` sequences.
+    have hv : tensorHom (tateRes A H p) (tateRes B H q) ≫
+          tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (TateCohomology.δ hSBH q)
+        = tensorHom (𝟙 (tateCohomology A p)) (TateCohomology.δ hSB q) ≫
+          tensorHom (tateRes A H p) (tateRes ((shiftDownShortComplex B).X₁) H (q + 1)) := by
+      rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom, Category.comp_id,
+        Category.id_comp]
+      exact congrArg _ (tateRes_comp_tateδ hSB H q)
+    have : Mono (tateDegCast (Rep.res H.subtype ((shiftDownShortComplex C).X₁)) hpq) := by
+      rw [tateDegCast_eq_eqToHom]; infer_instance
+    exact tateCupTransport_down hss (tateCupTransport_comp hGd hc)
+      (tateCupTransport_pre hHd hv)
+      (hq1 A ((shiftDownShortComplex B).X₁) ((shiftDownShortComplex C).X₁)
+        (shiftDownPairingRight A B C φ))
+  · -- `(p, q) → (p, q+1)` via the second-slot `shiftUp` sequences (`𝟙 ⊗ δ_G` epi).
     intro hq A B C φ
     have hSB := shiftUpShortComplex_shortExact B
     have hSC := shiftUpShortComplex_shortExact C
@@ -1587,70 +1591,35 @@ theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
     have hSCH := (Rep.shortExact_res H.subtype).2 hSC
     have hf := shiftUpSC_ladder_right_f A B C φ
     have hg := shiftUpSC_ladder_right_g A B C φ
-    have hfH := congrArg (Rep.resFunctor H.subtype).map hf
-    have hgH := congrArg (Rep.resFunctor H.subtype).map hg
     have hGd := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
       (indPairingRight A B C φ) φ (shiftUpPairingRight A B C φ) hf hg p q
     have hHd := (tateCup_isTateCup (k := k) (G := ↥H)).delta_right (Rep.res H.subtype A)
       hSBH hSCH ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map φ)
-      ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ)) hfH hgH p q
-    -- The whole-group middle term `Ind_G(B)` is Tate-acyclic, so the second-slot
-    -- connecting map is an isomorphism, hence `pref` is an epimorphism.
-    have hisoB : IsIso (TateCohomology.δ hSB q) :=
+      ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ))
+      (congrArg (Rep.resFunctor H.subtype).map hf)
+      (congrArg (Rep.resFunctor H.subtype).map hg) p q
+    -- The whole-group middle term `Ind_G(B)` is Tate-acyclic: `𝟙 ⊗ δ_G` is an isomorphism.
+    have : IsIso (TateCohomology.δ hSB q) :=
       isIso_tateδ_of_acyclic_middle hSB
         (fun n => CFT.Foundations.isZero_tateCohomology_ind_full B n) q
-    set s : k := (-1 : k) ^ p.natAbs with hs
-    set pref := MonoidalCategory.tensorHom (𝟙 (tateCohomology A p))
-      (TateCohomology.δ hSB q) with hpref
-    have hisoPref : IsIso pref := by
-      rw [hpref, MonoidalCategory.id_tensorHom]; infer_instance
-    have hL2 : pref ≫ (tateCup A ((shiftUpShortComplex B).X₁) ((shiftUpShortComplex C).X₁) φ
-            p (q + 1) ≫ tateRes ((shiftUpShortComplex C).X₁) H (p + (q + 1)))
-        = s • ((tateCup A ((shiftUpShortComplex B).X₃) ((shiftUpShortComplex C).X₃)
-            (shiftUpPairingRight A B C φ) p q ≫
-            tateRes ((shiftUpShortComplex C).X₃) H (p + q)) ≫
-          TateCohomology.δ hSCH (p + q) ≫
-          tateDegCast (Rep.res H.subtype ((shiftUpShortComplex C).X₁)) hpq) := by
-      rw [← Category.assoc pref, ← hGd, Linear.smul_comp]
-      congr 1
-      simp only [Category.assoc]
-      rw [← tateDegCast_eq_eqToHom (shiftUpShortComplex C).X₁ hpq,
-        tateRes_delta_slide hSC H hpq]
-    have hpp : pref ≫ MonoidalCategory.tensorHom (tateRes A H p) (tateRes B H (q + 1))
-        = MonoidalCategory.tensorHom (tateRes A H p)
-            (tateRes ((shiftUpShortComplex B).X₃) H q) ≫
-          MonoidalCategory.tensorHom
-            (𝟙 (tateCohomology (Rep.res H.subtype A) p))
-            (TateCohomology.δ hSBH q) := by
-      rw [hpref, tensorHom_comp_tensorHom, tensorHom_comp_tensorHom,
-        Category.comp_id, Category.id_comp]
-      rw [CFT.Foundations.tateRes_comp_tateδ hSB H q]
-      rfl
-    have hR2 : s • ((MonoidalCategory.tensorHom (tateRes A H p)
-            (tateRes ((shiftUpShortComplex B).X₃) H q) ≫
-          tateCup (Rep.res H.subtype A) (Rep.res H.subtype ((shiftUpShortComplex B).X₃))
-            (Rep.res H.subtype ((shiftUpShortComplex C).X₃))
-            ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ)) p q) ≫
-          TateCohomology.δ hSCH (p + q) ≫
-          tateDegCast (Rep.res H.subtype ((shiftUpShortComplex C).X₁)) hpq)
-        = pref ≫ (MonoidalCategory.tensorHom (tateRes A H p) (tateRes B H (q + 1)) ≫
-          tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-            ((Rep.resFunctor H.subtype).map φ) p (q + 1)) := by
-      rw [Category.assoc, ← Linear.comp_smul]
-      -- `erw`, not `rw`: `hHd` is spelled at `((shiftUpShortComplex ·).map res).X₃` with
-      -- `eqToHom`, the goal at `Rep.res H.subtype (shiftUpShortComplex ·).X₃` with `tateDegCast`;
-      -- folding the casts and `simp only [ShortComplex.map_X₃]` still leaves `Rep.of (… ∘ ·)`.
-      erw [hHd]
-      have hbridge := congrArg (· ≫ tateCup (Rep.res H.subtype A) (Rep.res H.subtype B)
-          (Rep.res H.subtype C) ((Rep.resFunctor H.subtype).map φ) p (q + 1)) hpp
-      simp only [Category.assoc] at hbridge ⊢
-      exact hbridge.symm
-    have key := hq A ((shiftUpShortComplex B).X₃) ((shiftUpShortComplex C).X₃)
-      (shiftUpPairingRight A B C φ)
-    have hmid := congrArg (fun t => s • (t ≫ TateCohomology.δ hSCH (p + q) ≫
-        tateDegCast (Rep.res H.subtype ((shiftUpShortComplex C).X₁)) hpq)) key
-    exact (cancel_epi pref).1 (hL2.trans (hmid.trans hR2))
+    have : Epi (tensorHom (𝟙 (tateCohomology A p)) (TateCohomology.δ hSB q)) := by
+      rw [MonoidalCategory.id_tensorHom]; infer_instance
+    have hc : tateRes ((shiftUpShortComplex C).X₃) H (p + q) ≫ TateCohomology.δ hSCH (p + q) ≫
+          tateDegCast (Rep.res H.subtype ((shiftUpShortComplex C).X₁)) hpq
+        = (TateCohomology.δ hSC (p + q) ≫ tateDegCast (shiftUpShortComplex C).X₁ hpq) ≫
+          tateRes ((shiftUpShortComplex C).X₁) H (p + (q + 1)) := by
+      rw [Category.assoc, tateRes_delta_slide hSC H hpq]
+    have hv : tensorHom (tateRes A H p) (tateRes ((shiftUpShortComplex B).X₃) H q) ≫
+          tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (TateCohomology.δ hSBH q)
+        = tensorHom (𝟙 (tateCohomology A p)) (TateCohomology.δ hSB q) ≫
+          tensorHom (tateRes A H p) (tateRes B H (q + 1)) := by
+      rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom, Category.comp_id,
+        Category.id_comp]
+      exact congrArg _ (tateRes_comp_tateδ hSB H q)
+    exact tateCupTransport_up (tateCupTransport_comp hGd hc) (tateCupTransport_pre hHd hv)
+      (hq A ((shiftUpShortComplex B).X₃) ((shiftUpShortComplex C).X₃)
+        (shiftUpPairingRight A B C φ))
 
 /-- **Agreement in every bidegree** (blueprint `cup:res-cor-inf`(iii), Tate
 range). The double integer induction mirroring `CFT.Cup.isTateCup_unique`:
@@ -2760,7 +2729,7 @@ private lemma tateConj_tateδ_shiftUp (M : Rep k G) (H : Subgroup G) [Finite ↥
   exact key
 
 -- blueprint.tex cup:res-cor-inf (i) (Tate range) — second-slot backward transport algebra
-/-- **Abstract combine lemma for the backward (up-shift) second-slot step**
+/-- **Combine lemma for the backward (up-shift) second-slot step** of `ConjAgreesAt`
 (technique 5 of `ELABORATION.md`).  Packages the pure `ModuleCat k` diagram chase
 behind opaque arrows so the main theorem only *instantiates* it (no re-elaboration
 of the `tateCup`/pairing terms, hence no universe-metavariable leakage), and the
@@ -2782,32 +2751,15 @@ private lemma conjAgreesAt_step_right_backward_aux
     (eC : cC' ≫ eqC = eqC ≫ cC)
     (htB : tB = MonoidalCategory.tensorHom (𝟙 RA) δB) (hiso : IsIso tB) :
     cO ≫ cC = MonoidalCategory.tensorHom cA cB1 ≫ cO := by
+  -- An instance of the abstract transport: `L = cS ≫ cSC`, `R = (cA ⊗ cSB) ≫ cS`,
+  -- `tD = tB` (epi), `tT = δC ≫ eqC`.
   have := hiso
-  -- Swap `tB` past the `A`-slot conjugation using `tensorHom` bifunctoriality and `bB`.
-  have hswap : MonoidalCategory.tensorHom cA cSB ≫ tB
-      = tB ≫ MonoidalCategory.tensorHom cA cB1 := by
+  have hc : cSC ≫ δC ≫ eqC = (δC ≫ eqC) ≫ cC := by
+    rw [← reassoc_of% bC, eC, Category.assoc]
+  have hv : MonoidalCategory.tensorHom cA cSB ≫ tB = tB ≫ MonoidalCategory.tensorHom cA cB1 := by
     rw [htB, MonoidalCategory.tensorHom_comp_tensorHom,
       MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp, bB]
-  -- Cancel the (iso) first tensor factor and run the transport algebra.
-  refine (cancel_epi tB).1 ?_
-  calc tB ≫ (cO ≫ cC)
-      = (tB ≫ cO) ≫ cC := by simp only [Category.assoc]
-    _ = (s • (cS ≫ δC ≫ eqC)) ≫ cC := by rw [← hd]
-    _ = s • ((cS ≫ δC ≫ eqC) ≫ cC) := by rw [Linear.smul_comp]
-    _ = s • (cS ≫ δC ≫ eqC ≫ cC) := by simp only [Category.assoc]
-    _ = s • (cS ≫ δC ≫ cC' ≫ eqC) := by rw [← eC]
-    _ = s • (cS ≫ (δC ≫ cC') ≫ eqC) := by simp only [Category.assoc]
-    _ = s • (cS ≫ (cSC ≫ δC) ≫ eqC) := by rw [bC]
-    _ = s • ((cS ≫ cSC) ≫ δC ≫ eqC) := by simp only [Category.assoc]
-    _ = s • ((MonoidalCategory.tensorHom cA cSB ≫ cS) ≫ δC ≫ eqC) := by rw [hcs]
-    _ = s • (MonoidalCategory.tensorHom cA cSB ≫ (cS ≫ δC ≫ eqC)) := by
-          simp only [Category.assoc]
-    _ = MonoidalCategory.tensorHom cA cSB ≫ (s • (cS ≫ δC ≫ eqC)) := by
-          rw [Linear.comp_smul]
-    _ = MonoidalCategory.tensorHom cA cSB ≫ (tB ≫ cO) := by rw [hd]
-    _ = (MonoidalCategory.tensorHom cA cSB ≫ tB) ≫ cO := by simp only [Category.assoc]
-    _ = (tB ≫ MonoidalCategory.tensorHom cA cB1) ≫ cO := by rw [hswap]
-    _ = tB ≫ (MonoidalCategory.tensorHom cA cB1 ≫ cO) := by simp only [Category.assoc]
+  exact tateCupTransport_up (tateCupTransport_comp hd hc) (tateCupTransport_pre hd hv) hcs
 
 -- blueprint.tex cup:res-cor-inf (i) (Tate range) — second-slot dimension shift
 /-- **Second-slot dimension-shift step** of the Tate-range conjugation ring-map
@@ -2817,21 +2769,16 @@ short exact sequences using `IsTateCup.delta_right` for `tateCup` together with
 the δ-commutation of conjugation; mirrors `CFT.Cup.isTateCup_agree_right_step`. -/
 theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : G) (p q : ℤ) :
     ConjAgreesAt (k := k) H σ p (q + 1) ↔ ConjAgreesAt (k := k) H σ p q := by
-  -- Length (rule 7): necessary. One dimension-shift step instantiates
-  -- `IsTateCup.delta_left`/`delta_right` over `G` and over `H`, moves the ladder squares through
-  -- `Rep.resFunctor`, and cancels a connecting isomorphism; each piece feeds a different lemma.
-  -- Already extracted: the ladder squares (`shiftDownSC_ladder_*`, `shiftUpSC_ladder_*`) and the
-  -- `δ`-compatibility halves (`*_L_delta_left`, `*_R_delta_left`); what is left is this step's own
-  -- bookkeeping. Strategy: the standard double dimension-shift induction (as
-  -- `isTateCup_agree_right_step`); not circular, it only uses the neighbouring-bidegree hypothesis
-  -- and lemmas proved above. Over 100 lines: the two directions mirror each other over
-  -- `shiftDown`/`shiftUp` with different cancellations (`δ` an iso vs. its inverse); splitting them
-  -- only moves the length. The remaining shared shape is an abstract `IsTateCup`-transport across a
-  -- natural family of change-of-group maps, common to `AgreeRes`, `ConjAgreesAt` and
-  -- `TateCorProjAt` (one instance is `conjAgreesAt_step_right_backward_aux`); stating it generally
-  -- is a refactor of all three inductions, filed as task `port-cup-l28-1-1`.
+  -- One instance of the abstract transport (`tateCupTransport_*`), entirely over `H`:
+  -- `L = tateCup ≫ tateConj`, `R = (tateConj ⊗ tateConj) ≫ tateCup`, `tD = 𝟙 ⊗ δ`,
+  -- `tT = δ ≫ eqToHom`; the inputs are `delta_right` over `H` and the `δ`-naturality of
+  -- `tateConj` (`tateConj_tateδ_shiftDown`/`_shiftUp`, `tateConj_eqToHom_naturality`).
+  have hss : ((-1 : k) ^ p.natAbs) * ((-1 : k) ^ p.natAbs) = 1 := by
+    rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
+  have hpq : ((p + q) + 1 : ℤ) = p + (q + 1) := by ring
   constructor
-  · intro h A B C φ
+  · -- `(p, q+1) → (p, q)` via the restricted second-slot `shiftDown` sequences (`δ` mono).
+    intro h A B C φ
     have hSB := (Rep.shortExact_res H.subtype).2 (shiftDownShortComplex_shortExact B)
     have hSC := (Rep.shortExact_res H.subtype).2 (shiftDownShortComplex_shortExact C)
     have hd := (tateCup_isTateCup (k := k) (G := ↥H)).delta_right (Rep.res H.subtype A)
@@ -2839,80 +2786,36 @@ theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : 
       ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map φ)
-      (by refine Rep.hom_ext (Representation.IntertwiningMap.ext ?_)
-          have h := congrArg (fun m => (Rep.Hom.hom m).toLinearMap)
-            (shiftDown_ladder_right_f A B C φ).symm
-          exact h)
-      (by refine Rep.hom_ext (Representation.IntertwiningMap.ext ?_)
-          have h := congrArg (fun m => (Rep.Hom.hom m).toLinearMap)
-            (shiftDown_ladder_right_g A B C φ)
-          exact h)
-      p q
-    have hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
+      (congrArg (Rep.resFunctor H.subtype).map (shiftDownSC_ladder_right_f A B C φ))
+      (congrArg (Rep.resFunctor H.subtype).map (shiftDownSC_ladder_right_g A B C φ)) p q
+    have : IsIso (TateCohomology.δ hSC (p + q)) :=
       isIso_tateδ_of_acyclic_middle hSC (fun n => isZero_tateCohomology_ind C H n) (p + q)
-    have hisoB : IsIso (TateCohomology.δ hSB q) :=
-      isIso_tateδ_of_acyclic_middle hSB (fun n => isZero_tateCohomology_ind B H n) q
-    have hcs := h A (Foundations.shiftDown B) (Foundations.shiftDown C)
-      (shiftDownPairingRight A B C φ)
-    -- Abbreviate the two cups (keeps `rw` working on small fvars).
-    set cO := tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-      ((Rep.resFunctor H.subtype).map φ) p q with hcO
-    set cS := tateCup (Rep.res H.subtype A) (Rep.res H.subtype (Foundations.shiftDown B))
-      (Rep.res H.subtype (Foundations.shiftDown C))
-      ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ)) p (q + 1) with hcS
-    -- Sign unit `s = (-1)^p` (`s * s = 1`).
-    have hss : ((-1 : k) ^ p.natAbs) * ((-1 : k) ^ p.natAbs) = 1 := by
-      rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
-    -- Degree-correction object equality (the `eqToHom` of `delta_right`).
-    have hdeg : tateCohomology (Rep.res H.subtype (Foundations.shiftDown C))
-          ((p + q) + 1)
-        = tateCohomology (Rep.res H.subtype (Foundations.shiftDown C))
-          (p + (q + 1)) := by
-      rw [show ((p + q) + 1 : ℤ) = p + (q + 1) by ring]
-    -- The two connecting maps, re-typed in the goal's `Rep.res`-form (defeq to `TateCohomology.δ
-    -- hS·`).
-    -- This makes every composite below syntactically homogeneous, so `rw`/`reassoc` apply.
-    set dC : tateCohomology (Rep.res H.subtype C) (p + q)
-        ⟶ tateCohomology (Rep.res H.subtype (Foundations.shiftDown C)) ((p + q) + 1) :=
-      TateCohomology.δ hSC (p + q) with hdCdef
-    set dB : tateCohomology (Rep.res H.subtype B) q
-        ⟶ tateCohomology (Rep.res H.subtype (Foundations.shiftDown B)) (q + 1) :=
-      TateCohomology.δ hSB q with hdBdef
-    -- `hd` (from `delta_right`) re-typed with `cO`, `cS`, `dC`, `dB` (defeq bridge).
-    have hd' : ((-1 : k) ^ p.natAbs) • (cO ≫ dC ≫ eqToHom hdeg)
-        = MonoidalCategory.tensorHom
-              (𝟙 (tateCohomology (Rep.res H.subtype A) p)) dB ≫ cS := hd
-    -- Solve `hd'` for `cO ≫ dC ≫ eqToHom` (the sign `s` is a unit).
-    have hd2 : cO ≫ dC ≫ eqToHom hdeg
-        = ((-1 : k) ^ p.natAbs) • (MonoidalCategory.tensorHom
-              (𝟙 (tateCohomology (Rep.res H.subtype A) p)) dB ≫ cS) := by
-      have h2 := congrArg (fun z => ((-1 : k) ^ p.natAbs) • z) hd'
-      simp only [smul_smul, hss, one_smul] at h2
-      exact h2
-    -- δ commutes with conjugation on both slots (proved), restated with `dC`/`dB`.
-    have hCδ : dC ≫ (tateConj (Foundations.shiftDown C) H σ ((p + q) + 1)).hom
-        = (tateConj C H σ (p + q)).hom ≫ dC :=
+    have hdeg : tateCohomology (Rep.res H.subtype (Foundations.shiftDown C)) ((p + q) + 1)
+        = tateCohomology (Rep.res H.subtype (Foundations.shiftDown C)) (p + (q + 1)) := by
+      rw [hpq]
+    have hCδ : TateCohomology.δ hSC (p + q) ≫
+          (tateConj (Foundations.shiftDown C) H σ ((p + q) + 1)).hom
+        = (tateConj C H σ (p + q)).hom ≫ TateCohomology.δ hSC (p + q) :=
       tateConj_tateδ_shiftDown C H σ (p + q)
-    have hBδ : dB ≫ (tateConj (Foundations.shiftDown B) H σ (q + 1)).hom
-        = (tateConj B H σ q).hom ≫ dB :=
+    have hBδ : TateCohomology.δ hSB q ≫ (tateConj (Foundations.shiftDown B) H σ (q + 1)).hom
+        = (tateConj B H σ q).hom ≫ TateCohomology.δ hSB q :=
       tateConj_tateδ_shiftDown B H σ q
-    -- `tateConj` threads through the `eqToHom` degree correction.
-    have hnat : (tateConj (Foundations.shiftDown C) H σ ((p + q) + 1)).hom ≫ eqToHom hdeg
-        = eqToHom hdeg ≫ (tateConj (Foundations.shiftDown C) H σ (p + (q + 1))).hom := by
-      have h2 := CFT.Foundations.tateConj_eqToHom_naturality H σ
-        (rfl : Foundations.shiftDown C = Foundations.shiftDown C)
-        (show ((p + q) + 1 : ℤ) = p + (q + 1) by ring) hdeg
-      exact h2
-    -- Cancel the (iso) connecting map `dC ≫ eqToHom`.
-    have : IsIso dC := hisoC
-    have : IsIso (dC ≫ eqToHom hdeg) := inferInstance
-    refine (cancel_mono (dC ≫ eqToHom hdeg)).1 ?_
-    rw [Category.assoc, Category.assoc, ← reassoc_of% hCδ, hnat, reassoc_of% hd2, hd2,
-      Linear.smul_comp, Linear.comp_smul]
-    congr 1
-    -- Remaining: `((𝟙 ⊗ d_B) ≫ cS) ≫ conj_{↓C} = (conjA ⊗ conjB) ≫ (𝟙 ⊗ d_B) ≫ cS`.
-    rw [Category.assoc, hcs, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
-      MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.id_comp, Category.comp_id, hBδ]
+    have hc : (tateConj C H σ (p + q)).hom ≫ TateCohomology.δ hSC (p + q) ≫ eqToHom hdeg
+        = (TateCohomology.δ hSC (p + q) ≫ eqToHom hdeg) ≫
+          (tateConj (Foundations.shiftDown C) H σ (p + (q + 1))).hom := by
+      have hnat : (tateConj (Foundations.shiftDown C) H σ ((p + q) + 1)).hom ≫ eqToHom hdeg
+          = eqToHom hdeg ≫ (tateConj (Foundations.shiftDown C) H σ (p + (q + 1))).hom :=
+        CFT.Foundations.tateConj_eqToHom_naturality H σ rfl hpq hdeg
+      rw [← reassoc_of% hCδ, hnat, Category.assoc]
+    have hv : tensorHom (tateConj A H σ p).hom (tateConj B H σ q).hom ≫
+          tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (TateCohomology.δ hSB q)
+        = tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (TateCohomology.δ hSB q) ≫
+          tensorHom (tateConj A H σ p).hom
+            (tateConj (Foundations.shiftDown B) H σ (q + 1)).hom := by
+      rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom, Category.comp_id,
+        Category.id_comp, hBδ]
+    exact tateCupTransport_down hss (tateCupTransport_comp hd hc) (tateCupTransport_pre hd hv)
+      (h A (Foundations.shiftDown B) (Foundations.shiftDown C) (shiftDownPairingRight A B C φ))
   · intro h A B C φ
     have hSB := shiftUpShortComplex_res_shortExact B H
     have hSC := shiftUpShortComplex_res_shortExact C H
@@ -2921,17 +2824,8 @@ theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : 
       ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
       ((Rep.resFunctor H.subtype).map φ)
       ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ))
-      (by refine Rep.hom_ext (Representation.IntertwiningMap.ext ?_)
-          have h := congrArg (fun m => (Rep.Hom.hom m).toLinearMap)
-            (shiftUp_ladder_right_f A B C φ)
-          exact h)
-      (by refine Rep.hom_ext (Representation.IntertwiningMap.ext ?_)
-          have h := congrArg (fun m => (Rep.Hom.hom m).toLinearMap)
-            (shiftUp_ladder_right_g A B C φ).symm
-          exact h)
-      p q
-    have hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
-      isIso_tateδ_of_acyclic_middle hSC (fun n => isZero_tateCohomology_ind C H n) (p + q)
+      (congrArg (Rep.resFunctor H.subtype).map (shiftUpSC_ladder_right_f A B C φ))
+      (congrArg (Rep.resFunctor H.subtype).map (shiftUpSC_ladder_right_g A B C φ)) p q
     have hisoB : IsIso (TateCohomology.δ hSB q) :=
       isIso_tateδ_of_acyclic_middle hSB (fun n => isZero_tateCohomology_ind B H n) q
     have hcs := h A (Foundations.shiftUp B) (Foundations.shiftUp C)

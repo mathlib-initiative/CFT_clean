@@ -79,7 +79,6 @@ noncomputable def uSideLayerConjEndo (σ : G) (V : OpenNormalSubgroup G) :
       (Rep.res ((layerHom (↑U : Subgroup G) V).range).subtype
         (Rep.quotientToInvariants A (V : Subgroup G))) n).inv
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Identity law for the per-layer conjugation endomorphism: `1_* = id`. -/
 -- blueprint.tex triviality:sylow (2)
 theorem uSideLayerConjEndo_one (V : OpenNormalSubgroup G) :
@@ -89,7 +88,6 @@ theorem uSideLayerConjEndo_one (V : OpenNormalSubgroup G) :
   rw [uSideLayerConjEndo, QuotientGroup.mk_one,
     CFT.Foundations.conjEndo_one, Category.id_comp, Iso.hom_inv_id]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Composition law for the per-layer conjugation endomorphism:
 `(στ)_* = τ_* ≫ σ_*` (categorical order). -/
 -- blueprint.tex triviality:sylow (2)
@@ -102,7 +100,6 @@ theorem uSideLayerConjEndo_mul (σ τ : G) (V : OpenNormalSubgroup G) :
     QuotientGroup.mk_mul, CFT.Foundations.conjEndo_mul]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The per-layer conjugation endomorphism is the identity for `u ∈ U`
 (triviality of the `↥U`-action, `conjEndo_eq_id_of_mem`).  This is what lets the
 assembled `G`-action factor through `G ⧸ U`. -/
@@ -117,7 +114,6 @@ theorem uSideLayerConjEndo_eq_id_of_mem (u : G) (hu : u ∈ (↑U : Subgroup G))
   rw [uSideLayerConjEndo, CFT.Foundations.conjEndo_eq_id_of_mem _ _ _ hmem,
     Category.id_comp, Iso.hom_inv_id]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Compatibility of the per-layer conjugation with the layer inflation**
 transition maps (the main content of this node): for `V' ≤ V ≤ U`, the
 continuous layer inflation `uSideInflationMap A ↑U h n` intertwines the per-layer
@@ -143,9 +139,8 @@ theorem uSideInflationMap_layerConjEndo (σ : G) {V' V : OpenNormalSubgroup G}
     layerRangeInflMap_conjEndo_naturality A U h (σ : G ⧸ (V' : Subgroup G)) n
   rw [uSideInflationMap, uSideLayerConjEndo, uSideLayerConjEndo]
   simp only [Category.assoc]
-  erw [Iso.inv_hom_id_assoc, Iso.inv_hom_id_assoc]
+  rw [Iso.inv_hom_id_assoc, Iso.inv_hom_id_assoc]
   rw [reassoc_of% hcore]
-  rfl
 
 /-- The **conjugation natural endomorphism** of the `↥U`-side diagram `F` for a
 fixed `σ : G`: the per-layer endomorphisms `uSideLayerConjEndo`, natural in the
@@ -278,7 +273,6 @@ theorem uSideLayerInvariantsToApex_apply (V : LayerInfResIndexCat U)
   simp only [uSideLayerInvariantsToApex, ModuleCat.comp_apply]
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The per-layer conjugation endomorphism fixes the image under
 `finiteGroupCohomologyIso⁻¹` of a `(G/V)/(U/V)`-invariant layer class: this is
 the key intertwining that makes the coprojection land in the `G/U`-invariants of
@@ -337,7 +331,6 @@ theorem res_layerHom_range_mem_invariants (V : LayerInfResIndexCat U)
   exact CFT.Foundations.res_mem_invariantsHigher (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
     ((layerHom (↑U : Subgroup G) V.obj.unop).range) n w
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The per-layer inclusion lands in the finite `G/U`-invariants of the apex.**
 The `G/U`-action of `⟦σ⟧` is `colimMap (σ_*)`; by `ι_colimMap` it acts
 on a coprojection through the per-layer conjugation `uSideLayerConjEndo`, which
@@ -635,7 +628,6 @@ theorem uSideColimDiagram_ι_eq_iff (V : LayerInfResIndexCat U)
 
 /-! ### Surjectivity (epi) of the forward comparison map -- the descent crux -/
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Surjectivity of the forward comparison map** (deliverable of this node):
 `uSideLayerInvariantsColimForward A U n` is surjective.  Combined with
 injectivity (`uSideLayerInvariantsColimForward_injective`), this makes the

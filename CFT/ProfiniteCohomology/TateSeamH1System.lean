@@ -54,8 +54,12 @@ open CategoryTheory CategoryTheory.Limits Rep CFT.Foundations
 
 namespace CFT.ProfiniteCohomology
 
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
-attribute [local instance] Fintype.ofFinite
+/-- `Fintype` from `Finite`, for Mathlib's Tate API (`tateCohomology`, `TateCohomology.δ`,
+`tateCohomologyIsoGroupCohomology` take `[Fintype]`). Replaces port-source's file-level
+`attribute [local instance] Fintype.ofFinite` (`PORT_STANDARD.md` rule 1). -/
+private noncomputable local instance instFintypeOfFiniteTateSeamH1System (α : Type*) [Finite α] :
+    Fintype α :=
+  Fintype.ofFinite α
 
 section
 
@@ -479,7 +483,6 @@ theorem seamConnectingNatTrans_app_range_eq_layerδ
   exact range_comp_iso_eq _ _ _
     (tateδ_tateInflationMapH1_range_eq_layerδ S hS U₀ h₁ h₂ h₃ V hVU₀)
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem seamFunctorShortComplex_exact
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) :
     ((seamFunctorShortComplex S hS U₀ h₁ h₂ h₃).map
@@ -738,7 +741,6 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
       eqToIso.inv, Category.assoc, Int.toNat_one]
     rw [ι_preservesColimitIso_inv_assoc, Functor.map_comp, Functor.map_comp, eqToHom_map]
     simp only [Functor.mapIso_hom]
-    rfl
   -- The `ℤ`-level identity: the constant-source connecting map at `U₀`, followed
   -- by the restricted colimit leg and the finality/transfer identifications,
   -- equals the fixed-layer boundary `δPSeamFixedLayer`. The `U₀ ≤ U₀` inflation

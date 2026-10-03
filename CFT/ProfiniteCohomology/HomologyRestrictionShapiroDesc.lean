@@ -1647,6 +1647,18 @@ lemma barCoinvψ_f_mk (i : ℕ) (x : Fin i → S₁) (g : S₁) (r : k) (a : A�
   simp only [barCoinvψ]
   exact barCoinvψUnderlying_mk ψ coeff i x g r a
 
+/-- **`barCoinvψ` on an `inhomogeneousChainsIso` generator.**  `barCoinvψ_f_mk` applied to the
+generator `chainsIso_hom_f_single'` produces, stated with the coinvariants element spelled as that
+lemma elaborates it (index and carrier unified from the iso's codomain, not from `barCoinvψ`'s
+domain), so consumers rewrite it by plain `rw`.  The carrier crossing happens once, here. -/
+lemma barCoinvψ_f_chainsIso_single [DecidableEq S₁] (i : ℕ) (g : Fin i → S₁) (a : A₁) :
+    ModuleCat.Hom.hom ((barCoinvψ ψ coeff).f i)
+        (ModuleCat.Hom.hom ((groupHomology.inhomogeneousChainsIso A₁).hom.f i) (Finsupp.single g a))
+      = Coinvariants.mk _
+          (coeff.hom a ⊗ₜ[k] Finsupp.single (ψ ∘ g) (MonoidAlgebra.single (1 : S₂) (1 : k))) := by
+  rw [chainsIso_hom_f_single']
+  exact (barCoinvψ_f_mk ψ coeff i g 1 1 a).trans (by rw [map_one])
+
 -- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
 set_option backward.isDefEq.respectTransparency false in
 /-- **STEP B: chain-level normal-form identity for the middle factor of `Φ_w`.**
@@ -1677,10 +1689,7 @@ theorem barMapψ_chainNaturality [DecidableEq S₁] [DecidableEq S₂] :
   refine ModuleCat.hom_ext (LinearMap.ext fun a => ?_)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
     Finsupp.lsingle_apply]
-  rw [chainsIso_hom_f_single', groupHomology.chainsMap_f_single, chainsIso_hom_f_single']
-  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-  erw [barCoinvψ_f_mk]
-  rw [map_one]
+  rw [barCoinvψ_f_chainsIso_single, groupHomology.chainsMap_f_single, chainsIso_hom_f_single']
 
 end CrossGroupBarChainMap
 

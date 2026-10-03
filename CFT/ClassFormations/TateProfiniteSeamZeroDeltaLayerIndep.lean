@@ -84,10 +84,11 @@ theorem tateInflationMapH1_comp_layerInfl_tail (A' : Rep ℤ G)
 
 -- The `instances`-transparency relaxation is required because the shared middle
 -- object of the deflation–boundary composition is spelled two defeq-but-distinct
--- ways (`(tateCohomologyFunctor 0).obj (fixedRep S.X₃ U₀)` from the deflation
+-- ways (`(tateCohomologyFunctor 0).obj (Rep.quotientToInvariants S.X₃ U₀)` from the deflation
 -- transition vs. `tateCohomology (S.map (QTI U₀)).X₃ 0` from the layer boundary);
 -- reassociating the composition re-checks this junction at `instances`
--- transparency, which does not see through the functor/`fixedRep` unfolding.
+-- transparency, which does not see through Mathlib's `Rep.quotientToInvariantsFunctor`
+-- (annotated `upstream` in `dashboard/annotations.json`).
 set_option backward.isDefEq.respectTransparency false in
 /-- **The deflation transition intertwines the fixed-layer seam boundaries.**  For
 `L ≤ U₀`, the degree-`0` deflation transition `Ĥ⁰(G/L, A''^L) ⟶ Ĥ⁰(G/U₀, A''^{U₀})`

@@ -20,6 +20,28 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
  },
+ "CFT.ClassFormations.TateProfiniteSeamZeroDeltaBridgeCompat::backward.isDefEq.respectTransparency.types=false::tensorPadic_equiv_invLim_padic'_tmul_one_coe": {
+  "cause": "upstream",
+  "needs": [
+   "Shrink.addEquiv",
+   "Equiv.addEquiv",
+   "QuotientAddGroup.congr",
+   "QuotientAddGroup.map",
+   "QuotientAddGroup.lift"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l33-2): `Module.Finite.shrink` (at `Shrink.instModule`) vs the statement's `AddCommGroup.toIntModule (Shrink M)` instance path is `default`-defeq only, and the `QuotientAddGroup.congr` along `Shrink.linearEquiv` is read through `Shrink.addEquiv`. Removing the flag breaks `rw [tensorPadic_equiv_invLim_padic_tmul_one_coe]` (`did not find an occurrence of the pattern`). Fix upstream: a `Shrink.linearEquiv`-compatible `QuotientAddGroup.congr` apply lemma."
+ },
+ "CFT.ClassFormations.TateProfiniteSeamZeroDeltaLayerIndep::backward.isDefEq.respectTransparency=false::tateProfiniteTransition_comp_δPSeamFixedLayer": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "groupCohomology",
+   "HomologicalComplex.homologyFunctor",
+   "inhomogeneousCochains.d",
+   "Representation.ofQuotient"
+  ],
+  "note": "Load-bearing set Mathlib-only after tagging `tateProfiniteδPSeamFixedLayer` (seamcheck, task port-classformations-l33-2): the middle object of the deflation–boundary composite is spelled `(tateCohomologyFunctor 0).obj (Rep.quotientToInvariants S.X₃ U₀)` by the transition and `tateCohomology (S.map (quotientToInvariantsFunctor U₀)).X₃ 0` by the layer boundary; identifying them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Removing the flag: `simp made no progress` at `simp only [tateProfiniteδPSeamFixedLayer]` (the target is not type-correct at `.implicit`). Fix upstream: `Rep.quotientToInvariantsFunctor_obj` as a reducible/simp rfl lemma."
+ },
  "CFT.ClassFormations.TateSnakeRepr::backward.isDefEq.respectTransparency.types=false::tateδ_scHomologyEquiv_symm_mk": {
   "cause": "upstream",
   "needs": [

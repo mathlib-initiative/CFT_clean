@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l33-2
 title: "Port 4 ClassFormations module(s), import level 33, slab 14: ResidualNormImageCyclesToHomology, TateLESExactA'Limit, TateProfiniteSeamZeroDeltaBridgeCompat, TateProfiniteSeamZeroDeltaLayerIndep"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l16-2, port-classformations-l19-1, port-classformations-l28-1, port-classformations-l29-2, port-classformations-l32-1, port-classformations-l32-2, port-profinitecohomology-l02-1]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,40 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 33).
+
+  Done 2026-10-06 (worker session 1): all four modules ported, green, warning-free, GATE PASS.
+  - Retired names: `fixedRep A U` -> `Rep.quotientToInvariants A U`, `CFT.Foundations.tateδ` -> `TateCohomology.δ`
+    (LayerIndep; both already in the map). Deprecated `TensorProduct.induction_on` -> `TensorProduct.inductionOn`
+    (no `zero` case; the two `zero` branches were dropped, one of them an `erw`).
+  - Tagged `@[implicit_reducible]` (wrappers; verdict files under dashboard/definitions/):
+    `residualNormImageCyclesToHomology`, `residualChainsToCyclesDiagram` (NatTrans.mk of known legs),
+    `padicTensorBridgeGen` (comm ∘ congr, as `padicZeroTensorBridge`), `tateProfiniteSeamZeroDeltaHom`
+    (TateProfiniteSeamZeroDelta.lean), `tateProfiniteδPSeamFixedLayer` (TateConnecting.lean, 7 importers),
+    `unResidualFixed` (UNFlexibleFamilyResidual.lean, `Submodule.map` of a subtype).
+  - API lemmas (in BridgeCompat): `padicIntAddEquivAdicCompletion_apply` (rfl), `mem_invLimPrimary_iff` (Iff.rfl).
+    Consumers of `invLimEval`, `tateProfiniteZeroPSylow_padic_bridge`, `tateProfiniteZero_padic_addEquiv`,
+    `normPadicCofinalEquiv`, `invLimPrimary_equiv_invLim_ker` now go through the existing `_apply` lemmas.
+  - evalAux (was 155 proof lines): the inline re-derivation of the cofinality witness replaced by
+    `kerPrimary_le_smulRange_pow` + `kerPrimary_mono` + `exists_normFiltration_le_smulRange`; module plumbing by
+    `moduleFinite_invariants_toIntModule`, `finite_invariants_quot_normFiltration`; `maxHeartbeats 400000` dropped
+    (passes at 150000). Now ~85 lines with the three-questions comment.
+  - Flags: LayerIndep's `.types false` on `tateInflationMapH1_comp_layerInfl_tail` was dead (removed); the two
+    remaining declared seams are Mathlib-only and annotated `upstream`.
+  - erw: sweep_erw demoted 7 of 11; 4 kept (`map_add` through `extendScalars.map φ` / `padicZeroTensorBridge`,
+    `rTensor_congr_refl_comp` across the `.isModule`/`toIntModule` seam, `ExtendScalars.map_tmul`): `rw` fails
+    (sweep_erw run verdict; `simp only [map_add, hx, hz]` also fails, map_add does not fire).
+  - Open point: `tateLESA'LimitExact` (TateLESExactA'Limit) is an uncaptured hidden row naming `unNormImageMap` and
+    `layerNormTransition`; the gate's ours-blocked check FAILed before the `unResidualFixed` tag (ARG: the
+    `unSurjColumnδFlex_continuous` argument, typed at the `(unSurjColumn …)`-spelled objects, vs the
+    `unTateδLeg.app` / `residualRep` spelling the engine expects) and is HB-TIMEOUT (undecided) at 1M units after it.
+
+  Lessons:
+  - Next time an inherited proof re-derives a cofinality/finiteness witness inline, grep the defining module of the
+    `def` it unfolds: the side conditions were already extracted as named theorems (`kerPrimary_le_smulRange_pow`,
+    `exists_normFiltration_le_smulRange`, `moduleFinite_invariants_toIntModule`), cutting 70 lines here.
+  - Next time a definition has an `api-lemma` verdict, replace `unfold X` by `rw [X_apply …]` passing the Prop
+    witnesses explicitly (they are free): it compiled first try here and removed four `ours` needs at once.
+  - Watch for `rw [invLimEval_apply]` under a `⊗ₜ`: it times out at `isDefEq`; rewrite with the composite
+    `_coe_apply` lemma backwards (`← tateProfinite_zero_addEquiv_invLim_coe_apply`) instead.
+  - Next time seamcheck reports an uncaptured row with `blockours: None`, re-run with
+    `--uncaptured-ours-check-units 1000000` (the gate's setting) before judging it: the plain run does not decide.

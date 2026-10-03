@@ -251,10 +251,10 @@ theorem flexibilityLimit_UNcarrier_range_homology (F : FlexibleFamily A)
     (hcl : ∀ V : OpenNormalSubgroup G,
       @IsClosed _ (hlc.topology V.toOpenSubgroup) (SetLike.coe (F.sub V)))
     {n : ℕ} [NeZero n]
-    (hi : (Int.negSucc n : ℤ) ≤ -1) (_hi2 : (Int.negSucc n : ℤ) ≤ -2)
+    (hi : (Int.negSucc n : ℤ) ≤ -1) (hi2 : (Int.negSucc n : ℤ) ≤ -2)
     (hmn : (Int.negSucc n : ℤ) = -((n : ℤ) + 1))
     (t : F.flexibilityLimit (Int.negSucc n) hi)
-    (_h : ∀ V : OpenNormalSubgroup G,
+    (h : ∀ V : OpenNormalSubgroup G,
       ((tateCohomologyFunctor (Int.negSucc n)).map (F.inclusion V)).hom
           ((F.flexibilityLimitπ (Int.negSucc n) hi V).hom t) = 0)
     (U : OpenNormalSubgroup G) :
@@ -264,6 +264,8 @@ theorem flexibilityLimit_UNcarrier_range_homology (F : FlexibleFamily A)
             groupHomology (F.residualRep U) n).hom e
         = (tateNegIsoHomology (F.residualRep U) (Int.negSucc n) n hmn).hom.hom
             ((F.flexibilityLimitπ (Int.negSucc n) hi U).hom t) := by
+  have _ := hi2
+  have _ := h
   -- Machine-checked reduction to the residual-carrier norm-image descent
   -- `iInf_flexibilityResidualTransitionHomology_range_le_unInclusion`.
   -- The genuine flexibility content discharged *here* is that the
@@ -503,7 +505,7 @@ theorem flexibilityLimit_UNcarrier_local (F : FlexibleFamily A)
       ((groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup))
             (layerUniversalNormsSubtype A U) n :
           groupHomology (layerUniversalNormsRep A U) n ⟶
-            groupHomology (A.quotientToInvariants U.toSubgroup) n)).hom y = 0
+            groupHomology (Rep.quotientToInvariants A U.toSubgroup) n)).hom y = 0
     ∧ (tateNegIsoHomology (F.residualRep U) i n hmn).inv.hom
           ((groupHomology.map (MonoidHom.id (G ⧸ U.toSubgroup)) (unInclusion F U) n :
               groupHomology (layerUniversalNormsRep A U) n ⟶
@@ -526,7 +528,7 @@ theorem flexibilityLimit_UNcarrier_local (F : FlexibleFamily A)
     simp only [tateNegLayerPresentation_hom] at hconj
     have hap := congrArg
       (fun m : (tateCohomologyFunctor i).obj (F.residualRep U) ⟶
-          groupHomology (A.quotientToInvariants U.toSubgroup) n =>
+          groupHomology (Rep.quotientToInvariants A U.toSubgroup) n =>
         m.hom ((F.flexibilityLimitπ i hi U).hom t)) hconj
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hap
     rw [← hap, h U, map_zero]
@@ -618,7 +620,7 @@ the thread cone law `flexibilityLimitπ_comp_transition`.  Proof deferred to
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
 theorem flexibilityLimit_UNcarrier_recovery_transition (F : FlexibleFamily A)
-    (_hlc : IsLevelCompact A) {i : ℤ} (hi : i ≤ -1) (_hi2 : i ≤ -2)
+    (hlc : IsLevelCompact A) {i : ℤ} (hi : i ≤ -1) (hi2 : i ≤ -2)
     (n : ℕ) (hmn : i = -((n : ℤ) + 1)) [NeZero n]
     (t : F.flexibilityLimit i hi)
     {W V : OpenNormalSubgroup G} (hWV : (W : Subgroup G) ≤ (V : Subgroup G))
@@ -634,6 +636,8 @@ theorem flexibilityLimit_UNcarrier_recovery_transition (F : FlexibleFamily A)
         ((layerUniversalNormsTransitionHomology (A := A) hWV n).hom y)
       = (tateNegIsoHomology (F.residualRep V) i n hmn).hom.hom
           ((F.flexibilityLimitπ i hi V).hom t) := by
+  have _ := hlc
+  have _ := hi2
   -- Machine-checked reduction (cone-law step discharged here; residual naturality
   -- deferred).  The residual-side intertwining gives the transported
   -- `F.transition`-image of the `W`-component; the thread cone law

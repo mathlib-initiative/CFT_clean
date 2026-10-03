@@ -262,7 +262,6 @@ concrete carrier of `varprojlim_U ((A')^G/N_{G/U}A'(U))` (over the non-opposite
 poset `OpenNormalSubgroup G`), the `Submodule k` refinement realising
 `unSnakeTargetLimit …`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_U ((A')^G/N_{G/U}A'(U))` as a `k`-submodule)
-@[implicit_reducible]
 noncomputable def unSnakeTargetLimitSub (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -437,7 +436,6 @@ Sends an invariant `c` to the constant coherent family of its classes
 `[c]_U = cokernel.π (unResidualNorm … U) c`.  The `k`-linear refinement mirroring
 `tateZeroDiagLinear`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`(A')^G → varprojlim_U ((A')^G/N_{G/U}A'(U))`, ~7455–7470)
-@[implicit_reducible]
 noncomputable def unSnakeTargetDiagLinear (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -659,15 +657,17 @@ theorem unSnakeTargetDiagLinear_ker (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A �
     LinearMap.ker (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono)
       = (universalNorms A').comap (invariants A'.ρ).subtype := by
   ext c
-  simp only [LinearMap.mem_ker, Submodule.mem_comap, Submodule.subtype_apply,
-    mem_universalNorms]
+  rw [LinearMap.mem_ker, Submodule.mem_comap, Submodule.subtype_apply, mem_universalNorms]
   constructor
   · -- `c ∈ ker` ⟹ every class vanishes ⟹ residual norm ⟹ `\UN`-norm at each `U`
     intro hker U
-    have hzero := congrArg (fun z => z.1 U) hker
-    simp only [unSnakeTargetDiagLinear_apply, ZeroMemClass.coe_zero, Pi.zero_apply] at hzero
-    obtain ⟨x, hx⟩ := (cokernelπ_hom_apply_eq_zero_iff
-      (ModuleCat.ofHom (unResidualNorm A' A A'' i j hij hexact hmono U)) c).mp hzero
+    -- `rw`, not `simp only`: `unSnakeTargetDiagLinear_apply` is `rfl`, and `simp … at` would
+    -- change `hzero`'s type by a bare defeq (a seam on `unSnakeTargetDiagLinear`).
+    have hzero : (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).1 U = 0 := by
+      rw [hker, ZeroMemClass.coe_zero, Pi.zero_apply]
+    rw [unSnakeTargetDiagLinear_apply] at hzero
+    obtain ⟨x, hx⟩ := LinearMap.mem_range.1 ((cokernelπ_hom_apply_eq_zero_iff
+      (ModuleCat.ofHom (unResidualNorm A' A A'' i j hij hexact hmono U)) c).mp hzero)
     rw [ModuleCat.hom_ofHom] at hx
     have hmem := unResidualNorm_mem_normImage A' A A'' i j hij hexact hmono U x
     rwa [hx] at hmem
@@ -930,8 +930,8 @@ theorem unSnakeTargetDiag_component_surjective (A' A A'' : Rep k G) (i : A' ⟶ 
 
 -- blueprint.tex cf:tate-les-lc(i) (`[c]_U = [c']_U ↔ c - c' ∈ range(N_{G/U})`)
 -- Budget note: same opaque snake-target-carrier defeq as `_component_surjective`; the
--- `change` restates the goal at the cokernel carrier (defeq via `unSnakeTargetDiagLinear_apply`,
--- which is `rfl`) so `sub_eq_zero`/`map_sub` act on cokernel-typed terms.  MEASURED
+-- `unSnakeTargetDiagLinear_apply` rewrites restate the goal at the cokernel carrier so
+-- `sub_eq_zero`/`map_sub` act on cokernel-typed terms.  MEASURED
 -- (hygiene-heartbeats-27): builds green at the 200000 default, so the former
 -- `maxHeartbeats 800000` override is unnecessary and is retired.
 /-- **Fibre description of the diagonal component.**  Two invariants have the same
@@ -945,12 +945,8 @@ theorem unSnakeTargetDiag_component_eq_iff (A' A A'' : Rep k G) (i : A' ⟶ A)
     (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).1 U
         = (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c').1 U
       ↔ c - c' ∈ LinearMap.range (unResidualNorm A' A A'' i j hij hexact hmono U) := by
-  change (cokernel.π (ModuleCat.ofHom
-        (unResidualNorm A' A A'' i j hij hexact hmono U))).hom c
-      = (cokernel.π (ModuleCat.ofHom
-          (unResidualNorm A' A A'' i j hij hexact hmono U))).hom c'
-    ↔ c - c' ∈ LinearMap.range (unResidualNorm A' A A'' i j hij hexact hmono U)
-  rw [← sub_eq_zero, ← map_sub, cokernelπ_hom_apply_eq_zero_iff, ModuleCat.hom_ofHom]
+  rw [unSnakeTargetDiagLinear_apply, unSnakeTargetDiagLinear_apply, ← sub_eq_zero, ← map_sub,
+    cokernelπ_hom_apply_eq_zero_iff, ModuleCat.hom_ofHom]
 
 /-- **Surjectivity of the snake-target diagonal** (`cf:tate-les-lc`(i)).  For
 level-compact `A'`, the diagonal
@@ -994,7 +990,9 @@ theorem unSnakeTargetDiagLinear_surjective (A' A A'' : Rep k G) (i : A' ⟶ A) (
   have hanti : ∀ {V U : OpenNormalSubgroup G}, V ≤ U → S V ⊆ S U := by
     intro V U h c hc
     simp only [hS, Set.mem_ofPred_eq] at hc ⊢
-    rw [← (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).2 V U h, hc, y.2 V U h]
+    rw [← (mem_unSnakeTargetLimitSub A' A A'' i j hij hexact hmono).1
+      (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c).2 V U h, hc,
+      (mem_unSnakeTargetLimitSub A' A A'' i j hij hexact hmono).1 y.2 V U h]
   -- the family is downward directed via the cofiltered meet `U₁ ⊓ U₂`
   have hdir : Directed (· ⊇ ·) S :=
     fun U₁ U₂ => ⟨U₁ ⊓ U₂, hanti inf_le_left, hanti inf_le_right⟩
@@ -1472,9 +1470,9 @@ presentation) and `unSnakeSourceGMap_isoKer_coe` (`N_U(j)|_{ker N}` underlying m
 -- through the injective `Θ⁻¹ ≅ ker N` iso and compared on coinvariant representatives; the
 -- kernel-bridge naturality is already extracted (`tateNegOneIsoKerNorm_map_subtype`) and the
 -- last step uses the value lemmas `kerUnLayerNormToTate_apply_coe` /
--- `unNormImageRepHom_hom_apply`. The injectivity of an iso's `hom.hom` is re-derived by hand
--- (`hinj`); Mathlib's `(ModuleCat … ).hom.hom` injectivity would shorten it slightly.
--- Not circular.
+-- `unNormImageRepHom_hom_apply`; injectivity / cancellation of the `Θ⁻¹ ≅ ker N` iso are
+-- one-liners (`ModuleCat.mono_iff_injective`, `ModuleCat.hom_inv_apply`). The rest is the
+-- representative bookkeeping, which no other consumer shares. Not circular.
 theorem unSnakeQ_comp_gmap (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1495,23 +1493,9 @@ theorem unSnakeQ_comp_gmap (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  have hbridge : ∀ y, (CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-      ((univNormFamily A'').residualRep U)).inv.hom
-      ((CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-        ((univNormFamily A'').residualRep U)).hom.hom y) = y :=
-    fun y => ModuleCat.inv_hom_apply _ y
   have hinj : Function.Injective (CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-      ((univNormFamily A'').residualRep U)).hom.hom := by
-    intro a b hab
-    have h2 := congrArg (CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-      ((univNormFamily A'').residualRep U)).inv.hom hab
-    rw [hbridge, hbridge] at h2
-    exact h2
-  have hcU : ∀ y, (CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-        ((univNormFamily A'').residualRep U)).hom.hom
-      ((CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-          ((univNormFamily A'').residualRep U)).inv.hom y) = y :=
-    fun y => ModuleCat.hom_inv_apply _ y
+      ((univNormFamily A'').residualRep U)).hom.hom :=
+    (ModuleCat.mono_iff_injective _).1 inferInstance
   -- The degree-`(-1)` kernel-bridge naturality, transported to the residual isos
   -- (`residualRep = unLayerRep` definitionally).
   have hC2 := tateNegOneIsoKerNorm_map_subtype
@@ -1520,7 +1504,7 @@ theorem unSnakeQ_comp_gmap (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
   apply hinj
   rw [unSnakeQ_eq A U, unSnakeQ_eq A'' U]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
-  rw [hcU]
+  rw [ModuleCat.hom_inv_apply]
   apply Subtype.ext
   -- rewrite the LHS via `hC2` at the representative `w = [isoKer.hom x]`.
   have hRw := congrArg (fun m => m.hom
@@ -1573,12 +1557,15 @@ This is the source-system half of `unSnakeδFactored_naturality`: it says the
 modified-deflation transition IS the descent of the honest kernel-of-norm transition
 through the `Θ⁻¹ = X/Y` quotient presentation. -/
 -- blueprint.tex cf:tate-les-lc(i) (q compatible with N_{U/V} vs modified-deflation transition)
--- Proof length (~80 lines). The level-wise kernel-iso bookkeeping was duplicated with
+-- Proof length (~70 lines). The level-wise kernel-iso bookkeeping was duplicated with
 -- `unSnakeSourceTransition_isoKer_coe` and is now extracted
--- (`unSnakeSourceIsoKer_hom_subtype`, `unSnakeSourceTransition_isoKer_subtype`). The rest is
--- necessary: identify the modified-deflation transition with the coinvariant norm-kernel leg
--- (`restrictedDeflationTateNegOne_kernelNormMap`), then compare on representatives after
--- cancelling the `Θ⁻¹ ≅ ker N` iso. Not circular; the strategy follows `unSnakeQ_comp_gmap`.
+-- (`unSnakeSourceIsoKer_hom_subtype`, `unSnakeSourceTransition_isoKer_subtype`); the iso
+-- injectivity / cancellation are one-liners (`ModuleCat.mono_iff_injective`,
+-- `ModuleCat.hom_inv_apply`). The rest is necessary: identify the modified-deflation transition
+-- with the coinvariant norm-kernel leg (`restrictedDeflationTateNegOne_kernelNormMap`), then
+-- compare on representatives through the value lemmas `restrictedCoeffNormKerNorm_subtype`,
+-- `kerUnLayerNormToTate_apply_coe`, `restrictedNormTransitionCoinv_mk`. Not circular; the
+-- strategy follows `unSnakeQ_comp_gmap`.
 theorem unSnakeSourceTransition_comp_unSnakeQ (A'' : Rep k G)
     {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     unSnakeSourceTransition A'' h ≫ unSnakeQ A'' U
@@ -1609,28 +1596,14 @@ theorem unSnakeSourceTransition_comp_unSnakeQ (A'' : Rep k G)
   intro x
   -- injectivity of the `Θ⁻¹ ≅ ker N` iso at `U`.
   have hinj : Function.Injective (CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-      ((univNormFamily A'').residualRep U)).hom.hom := by
-    intro a b hab
-    have h2 := congrArg (CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-      ((univNormFamily A'').residualRep U)).inv.hom hab
-    have hbridge : ∀ y, (CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-        ((univNormFamily A'').residualRep U)).inv.hom
-        ((CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-          ((univNormFamily A'').residualRep U)).hom.hom y) = y :=
-      fun y => ModuleCat.inv_hom_apply _ y
-    rw [hbridge, hbridge] at h2
-    exact h2
+      ((univNormFamily A'').residualRep U)).hom.hom :=
+    (ModuleCat.mono_iff_injective _).1 inferInstance
   apply hinj
   -- expand both sides through `unSnakeQ_eq`.
   rw [unSnakeQ_eq A'' U, unSnakeQ_eq A'' V]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
   -- cancel `tU.hom ∘ tU.inv` on the LHS.
-  have hcU : ∀ y, (CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-        ((univNormFamily A'').residualRep U)).hom.hom
-      ((CFT.Foundations.tateCohomologyNegOneIsoKerNorm
-          ((univNormFamily A'').residualRep U)).inv.hom y) = y :=
-    fun y => ModuleCat.hom_inv_apply _ y
-  rw [hcU]
+  rw [ModuleCat.hom_inv_apply]
   -- rewrite the RHS via `hC2` applied to the representative `w`.
   have hRw := congrArg (fun m => m.hom
       (kerUnLayerNormToTate A'' V ((unSnakeSourceIsoKer A'' V).hom.hom x))) hC2
@@ -1651,19 +1624,21 @@ theorem unSnakeSourceTransition_comp_unSnakeQ (A'' : Rep k G)
             ((univNormFamily A'').transition_le h)
             (((unSnakeSourceIsoKer A'' V).hom.hom x).1
               : ((univNormFamily A'').residualRep V))) := by
-    change Representation.Coinvariants.mk ((univNormFamily A'').residualRep U).ρ _ = _
+    rw [kerUnLayerNormToTate_apply_coe]
     refine congrArg (Representation.Coinvariants.mk ((univNormFamily A'').residualRep U).ρ) ?_
     apply Subtype.ext
     rw [restrictedNormTransition_coe, hval, unLayerTransition_coe]
   rw [hcoinv]
-  -- the RHS is defeq to `restrictedNormTransitionCoinv` of the coinvariant class of `x`.
-  change _ = restrictedNormTransitionCoinv h ((univNormFamily A'').sub V)
+  -- the RHS is `restrictedNormTransitionCoinv` of the coinvariant class of `x`.
+  have hsub := congrArg (fun m => m.hom
+      (kerUnLayerNormToTate A'' V ((unSnakeSourceIsoKer A'' V).hom.hom x)))
+    (restrictedCoeffNormKerNorm_subtype h ((univNormFamily A'').sub V)
       ((univNormFamily A'').sub U) ((univNormFamily A'').sub_le_comap V)
-      ((univNormFamily A'').sub_le_comap U) ((univNormFamily A'').transition_le h)
-      (Representation.Coinvariants.mk ((univNormFamily A'').residualRep V).ρ
-        (((unSnakeSourceIsoKer A'' V).hom.hom x).1 : ((univNormFamily A'').residualRep V)))
-  -- `restrictedNormTransitionCoinv` on a class is `mk` of `restrictedNormTransition` (defeq).
-  rfl
+      ((univNormFamily A'').sub_le_comap U) ((univNormFamily A'').transition_le h))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+    Submodule.subtype_apply, ← hrCNKN] at hsub
+  rw [hsub, kerUnLayerNormToTate_apply_coe]
+  exact (restrictedNormTransitionCoinv_mk h _ _ _ _ _ _).symm
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Naturality of the factored connecting map** `δ̄_U` w.r.t. the modified-deflation

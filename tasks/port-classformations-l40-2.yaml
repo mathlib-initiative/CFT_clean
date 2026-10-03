@@ -72,7 +72,26 @@ notes: |
   `unSnakeSourceIsoKer_hom_subtype` / `unSnakeSourceTransition_isoKer_subtype` (duplicated in two proofs). Five 40-100
   line proofs carry the three-questions comment. Declared seams: none.
   UNFlexibilityIso: one `omit [TotallyDisconnectedSpace G] in`; seam-clean.
+  2026-10-03 (revision after review round 1): tags on unSnakeTargetLimitSub and unSnakeTargetDiagLinear REMOVED (they
+  are `where` structure literals, not wrappers; the repository rules them `api-lemma`, like tateZeroLimitSub /
+  tateZeroDiagLinear). Final tag list (9): unSnakeSourceDiagram, unSnakeTargetDiagram, unSnakeSourceLimit,
+  unSnakeTargetLimit, unSnakeδNatTrans, unSnakeSourceGMapNatTrans, unSnakeQ, unSnakeδFactored_U (this module),
+  unResidualPreimageFixed (TateLESBoundaryZeroSnakeLayer). api-lemma repoints: `unSnakeTargetDiagLinear_surjective`
+  uses `mem_unSnakeTargetLimitSub` for the coherence equations; `unSnakeTargetDiag_component_eq_iff` opens with
+  `rw [unSnakeTargetDiagLinear_apply, unSnakeTargetDiagLinear_apply]`; `unSnakeTargetDiagLinear_ker` builds `hzero`
+  by `rw` and goes through `LinearMap.mem_range.1`. The duplicated `hbridge`/`hinj`/`hcU` block in `unSnakeQ_comp_gmap`
+  and `unSnakeSourceTransition_comp_unSnakeQ` is now `(ModuleCat.mono_iff_injective _).1 inferInstance` and
+  `rw [ModuleCat.hom_inv_apply]`; the closing `change … ; rfl` of the latter is now
+  `restrictedCoeffNormKerNorm_subtype` + `kerUnLayerNormToTate_apply_coe` + `restrictedNormTransitionCoinv_mk`, and
+  `hcoinv` opens with `rw [kerUnLayerNormToTate_apply_coe]`. Seamcheck: hidden `ours` = 1, the pre-existing uncaptured
+  DEFAULT-FAIL row `unSnakeδLimit_comp_π` (heartbeat timeout; present in round 1 too, the gate's ours-blocked check
+  clears it).
   Lessons:
+  - Next time, never let `simp only [<rfl lemma about our def>] at h` retype a hypothesis: simp closes rfl steps by
+    bare defeq, so the proof term keeps the old type and seamcheck reports `ARG h : <old> ≠ <new>` needing the def.
+    Restate `h` with `have h : <new> := by rw [...]` instead (unSnakeTargetDiagLinear_ker).
+  - Next time, before tagging a `def … where` (Submodule / LinearMap literal), `ls dashboard/definitions | grep` its
+    siblings: the repo already ruled such literals `api-lemma`, and a tag is rejected in review.
   - Next time, tag the `limit …` / functor-literal / `NatTrans` wrappers of a snake-limit module first: in
     TateLESBoundaryZeroSnake those tags alone turned both port-source `erw`s into `rw` and freed a
     `respectTransparency.types false` marker; re-test every `erw` and scoped flag after tagging.

@@ -1,14 +1,19 @@
 {
  "definition": "CFT.ClassFormations.unSnakeTargetDiagLinear",
- "verdict": "tagged",
+ "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnake.lean, rebuild, re-run seamcheck.",
-   "outcome": "seam removed in unSnakeTargetDiagLinear_ker, unSnakeTargetDiag_component_eq_iff",
-   "evidence": "seamcheck CFT.ClassFormations.TateLESBoundaryZeroSnake before/after (.lake/seams.json): hidden `ours` 8 -> 0, the one declared seam (unSnakeSourceGMapLimit_comp_unSnakeδLimit_zero, `respectTransparency.types false`) passes undeclared after the marker was removed; `lake build` (full) green."
+   "fix": "`@[implicit_reducible]` on the def (round 1)",
+   "outcome": "removed the seams, but rejected in review: a structure-built LinearMap with its own toFun/map_add'/map_smul' is not a wrapper (cf. tateZeroDiagLinear, tateNegOneDiagLinear, unNormQuotDiagLinear)",
+   "evidence": "reviewer round 1 of port-classformations-l40-2"
+  },
+  {
+   "fix": "tag removed; consumers repointed through `unSnakeTargetDiagLinear_apply` (rfl, simp): `unSnakeTargetDiag_component_eq_iff` opens with `rw [unSnakeTargetDiagLinear_apply, unSnakeTargetDiagLinear_apply]` instead of a `change`; `unSnakeTargetDiagLinear_ker` builds `hzero` by `rw` (a `simp only [unSnakeTargetDiagLinear_apply] at hzero` retyped the hypothesis by bare defeq: seamcheck `ARG hzero : ↑(unSnakeTargetDiagLinear … c) U = ↑0 U ≠ (cokernel.π …) c = 0`) and uses `LinearMap.mem_range.1` before `obtain`",
+   "outcome": "no hidden `ours` seam on unSnakeTargetDiagLinear",
+   "evidence": "seamcheck CFT.ClassFormations.TateLESBoundaryZeroSnake (.lake/seams_r4.json -> .lake/seams_r5.json): unSnakeTargetDiagLinear_ker leaves `fails`; hidden_needs_ours 2 -> 1 (the remaining one is the pre-existing uncaptured DEFAULT-FAIL unSnakeδLimit_comp_π)"
   }
  ],
- "reason": "Transparent wrapper: `LinearMap` literal `c ↦ ⟨fun U => cokernel.π (…) c, coherence⟩` — the constant family of known maps, `map_add`/`map_smul` from the components.",
+ "reason": "Structure-built LinearMap (not a wrapper); its component lemma `unSnakeTargetDiagLinear_apply` is the intended unfolding point.",
  "task": "port-classformations-l40-2",
  "date": "2026-10-03"
 }

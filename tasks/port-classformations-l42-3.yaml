@@ -77,9 +77,11 @@ notes: |
     needed `unSnakeSourceIsoKer` (now tagged: literally `ModuleCat.kernelIsoKer (ofHom _)`, + API lemma
     `unSnakeSourceIsoKer_hom_apply_coe`), `kerUnLayerNormToTate` (existing `kerUnLayerNormToTate_apply_coe`) and
     `unMixedSnakeHomU` (existing `unMixedSnakeHomU_f₁`, verdict api-lemma); with those rewrites the proof elaborates
-    with all 13 untagged-or-just-tagged CFT constants of its closure locally irreducible (`.lake/scratch/P7.lean`). `seam_blockours_probe.py` at 1M
-    units: heartbeat timeout both before (891 s, `whnf`) and after (874 s, `isDefEq`) -> undecided; a 3M run was
-    started (`.lake/probe-v3-3m.log`). The residualRep/X₃ seam named in the comment is on implicit_reducible CFT
+    with all 12 plain CFT constants of its closure (enumerated mechanically, incl. `unMixedCoinvProj` which the
+    first hand-made list missed) plus the 2 just-tagged ones locally irreducible (`.lake/scratch/P8.lean`, exit 0).
+    `seam_blockours_probe.py`: heartbeat timeout at 1M units before (891 s, `whnf`) and after (874 s, `isDefEq`),
+    and at 3M units after (2523 s, `isDefEq`) -> undecided; the annotation keeps `upstream` on the elaboration test
+    and says the probe is undecided. The residualRep/X₃ seam named in the comment is on implicit_reducible CFT
     definitions (`univNormFamily`, `residualRep`, `unSurjColumn`); what unfolds is Mathlib's.
   Lessons:
   - Next time, test every ported `maxHeartbeats` flag by sed-ing it to 150000 and building once before scoping it:
@@ -90,3 +92,6 @@ notes: |
     row is a prefix (seamcheck.py header). For a declared row whose `seam_blockours_probe.py` also times out (here
     ~880 s at 1M units), decide per definition with `attribute [local irreducible] <def>` on a scratch copy of the
     proof: one elaboration per definition names the load-bearing `ours` ones.
+  - Next time, enumerate the plain-CFT constant closure mechanically instead of by eye: a `run_cmd` over the
+    `.thmInfo` value (not `ConstantInfo.value?`, which returned nothing for the theorem here) collecting `CFT.*`
+    constants, expanding through `@[implicit_reducible]` definitions and theorem types; the hand list missed one.

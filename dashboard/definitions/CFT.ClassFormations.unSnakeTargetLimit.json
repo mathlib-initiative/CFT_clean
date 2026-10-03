@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetLimit",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnake.lean, rebuild, re-run seamcheck.",
+   "outcome": "seam removed in unSnakeSourceGMapLimit_comp_unSnakeδLimit_zero",
+   "evidence": "seamcheck CFT.ClassFormations.TateLESBoundaryZeroSnake before/after (.lake/seams.json): hidden `ours` 8 -> 0, the one declared seam (unSnakeSourceGMapLimit_comp_unSnakeδLimit_zero, `respectTransparency.types false`) passes undeclared after the marker was removed; `lake build` (full) green."
+  }
+ ],
+ "reason": "Transparent wrapper: `limit (unSnakeTargetDiagram …)` — a one-line relabel.",
+ "task": "port-classformations-l40-2",
+ "date": "2026-10-03"
+}

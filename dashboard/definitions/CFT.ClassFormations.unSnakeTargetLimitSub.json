@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetLimitSub",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnake.lean, rebuild, re-run seamcheck.",
+   "outcome": "seam removed in unSnakeTargetDiagLinear_surjective",
+   "evidence": "seamcheck CFT.ClassFormations.TateLESBoundaryZeroSnake before/after (.lake/seams.json): hidden `ours` 8 -> 0, the one declared seam (unSnakeSourceGMapLimit_comp_unSnakeδLimit_zero, `respectTransparency.types false`) passes undeclared after the marker was removed; `lake build` (full) green."
+  }
+ ],
+ "reason": "Transparent wrapper: `Submodule` literal with carrier the coherent families `{x | ∀ V U h, transition h (x V) = x U}` (the concrete limit carrier); closure fields are proofs.",
+ "task": "port-classformations-l40-2",
+ "date": "2026-10-03"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unResidualPreimageFixed",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnakeLayer.lean (already landed; statement text untouched, sigdiff vs port/cft OK), full `lake build` green.",
+   "outcome": "seam removed in unResidualPreimageFixed_range_isClosed (CFT/ClassFormations/TateLESBoundaryZeroSnake.lean)",
+   "evidence": "seamcheck CFT.ClassFormations.TateLESBoundaryZeroSnake before/after (.lake/seams.json): hidden `ours` 8 -> 0, the one declared seam (unSnakeSourceGMapLimit_comp_unSnakeδLimit_zero, `respectTransparency.types false`) passes undeclared after the marker was removed; `lake build` (full) green."
+  }
+ ],
+ "reason": "Transparent wrapper: `LinearMap.codRestrict (invariants …) (unResidualPreimage …) (unResidualPreimage_mem_invariants …)` of a known map; `unResidualPreimageFixed_coe` (rfl) is its value lemma.",
+ "task": "port-classformations-l40-2",
+ "date": "2026-10-03"
+}

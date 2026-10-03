@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetDiagLinear",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnake.lean, rebuild, re-run seamcheck.",
+   "outcome": "seam removed in unSnakeTargetDiagLinear_ker, unSnakeTargetDiag_component_eq_iff",
+   "evidence": "seamcheck CFT.ClassFormations.TateLESBoundaryZeroSnake before/after (.lake/seams.json): hidden `ours` 8 -> 0, the one declared seam (unSnakeSourceGMapLimit_comp_unSnakeδLimit_zero, `respectTransparency.types false`) passes undeclared after the marker was removed; `lake build` (full) green."
+  }
+ ],
+ "reason": "Transparent wrapper: `LinearMap` literal `c ↦ ⟨fun U => cokernel.π (…) c, coherence⟩` — the constant family of known maps, `map_add`/`map_smul` from the components.",
+ "task": "port-classformations-l40-2",
+ "date": "2026-10-03"
+}

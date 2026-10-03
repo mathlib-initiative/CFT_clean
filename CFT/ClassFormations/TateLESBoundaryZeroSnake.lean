@@ -497,6 +497,14 @@ system `V ≤ U` are nonempty (from norm membership at `V` via norm transitivity
 intersection is nonempty; any common point lands in
 `⋂_{V ≤ U} N_{U/V}(A'^V) = \UN_U(A')`. -/
 -- blueprint.tex cf:universal-norms-lc (`N_G A' = N_{G/U}(\UN_U(A'))`, ~7455–7470)
+-- Proof length (~65 lines). Necessary: it sets up the level topologies on `(A')^U`/`(A')^V`
+-- and checks the three Cantor hypotheses (directed, closed, nonempty) for the fibres. General
+-- lemma: the Cantor core is Mathlib's
+-- `IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed`; the fibre-family
+-- set-up duplicates `tateZeroDiag_surjective` (`UniversalNormLimits.lean`) and
+-- `unSnakeTargetDiagLinear_surjective` below, but over different index posets and carriers, so a
+-- shared lemma would need a coherent-fibre interface no other consumer has yet. Strategy is the
+-- blueprint's; not circular.
 theorem exists_mem_layerUniversalNorms_layerNorm_eq
     (A' : Rep k G) (hA' : IsLevelCompact A') (c : invariants A'.ρ)
     (h : ∀ V : OpenNormalSubgroup G, ((c : invariants A'.ρ) : A') ∈ normImage A' V)
@@ -793,6 +801,13 @@ fact deferred to the grand-child.  It is the sole non-formal topological input o
 the snake-target diagonal surjectivity. -/
 -- blueprint.tex cf:tate-les-lc(i)
 -- (`range(N_{G/U} : A'(U) → (A')^G)` closed in `(A')^G`, ~7455–7470)
+-- Proof length (~80 lines). Necessary as structured: the range of `N_{G/U}` is closed because it
+-- is the image of a compact set under the continuous map `Φ : (A')^U → (A')^G`, and continuity of
+-- `Φ` has to be transported through the embedding `(A')^⊤ ↪ (A')^U` and the homeomorphism
+-- `invariantsHomeomorph`. Extraction candidate: continuity of the norm into the full invariants
+-- (`hnorm_cont`/`hΦ_cont`) is a statement about `IsLevelCompact` alone and would belong in
+-- `LevelCompactMap.lean`; it has no second consumer in this module, so it stays local.
+-- Not circular.
 theorem unResidualNorm_range_isClosed (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -952,6 +967,12 @@ re-checks the `cokernel =?= unSnakeTarget` defeq (owned by the two bridge lemmas
 above). -/
 -- blueprint.tex cf:tate-les-lc(i)
 -- (`(A')^G → varprojlim_U ((A')^G/N_{G/U}A'(U))` onto, ~7455–7470)
+-- Proof length (~50 lines). Necessary: Cantor's intersection on `(A')^G` with fibres that are
+-- cosets of the closed denominators `range(unResidualNorm … U)`; the closedness and nonemptiness
+-- inputs are already extracted (`unResidualNorm_range_isClosed`,
+-- `unSnakeTargetDiag_component_surjective`). The remaining body is the directedness / coherence
+-- bookkeeping of `tateZeroDiag_surjective`; see the note on
+-- `exists_mem_layerUniversalNorms_layerNorm_eq`. Not circular.
 theorem unSnakeTargetDiagLinear_surjective (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1447,6 +1468,13 @@ the restricted norm-kernel map `N_U(j)|_{ker N_{G/U}}`.  Proved via
 `tateNegOneIsoKerNorm_map_subtype` (kernel-bridge naturality in the honest `ker N`
 presentation) and `unSnakeSourceGMap_isoKer_coe` (`N_U(j)|_{ker N}` underlying map). -/
 -- blueprint.tex cf:tate-les-lc(i) (q-naturality of the layer j-map, deg -1)
+-- Proof length (~45 lines). Necessary: the two presentations `unSnakeQ_eq` are conjugated
+-- through the injective `Θ⁻¹ ≅ ker N` iso and compared on coinvariant representatives; the
+-- kernel-bridge naturality is already extracted (`tateNegOneIsoKerNorm_map_subtype`) and the
+-- last step uses the value lemmas `kerUnLayerNormToTate_apply_coe` /
+-- `unNormImageRepHom_hom_apply`. The injectivity of an iso's `hom.hom` is re-derived by hand
+-- (`hinj`); Mathlib's `(ModuleCat … ).hom.hom` injectivity would shorten it slightly.
+-- Not circular.
 theorem unSnakeQ_comp_gmap (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1507,6 +1535,32 @@ theorem unSnakeQ_comp_gmap (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (unSnakeSourceGMap_isoKer_coe A' A A'' i j hij hexact hmono U hsurj x).symm
 
 omit [TotallyDisconnectedSpace G] in
+/-- The kernel iso `unSnakeSourceIsoKer` followed by the `ker N` inclusion is the kernel
+inclusion of the snake source. -/
+private lemma unSnakeSourceIsoKer_hom_subtype (A'' : Rep k G) (U : OpenNormalSubgroup G) :
+    (unSnakeSourceIsoKer A'' U).hom
+        ≫ ModuleCat.ofHom (LinearMap.ker (unLayerNorm A'' U)).subtype
+      = kernel.ι (ModuleCat.ofHom (unLayerNorm A'' U)) := by
+  rw [unSnakeSourceIsoKer]
+  exact ModuleCat.kernelIsoKer_hom_ker_subtype _
+
+omit [TotallyDisconnectedSpace G] in
+/-- Through the kernel isos `unSnakeSourceIsoKer`, the honest source transition
+`unSnakeSourceTransition A'' h` acts as `N_{U/V} = unLayerTransition A'' h` on the
+underlying `ker N` elements (morphism form). -/
+private lemma unSnakeSourceTransition_isoKer_subtype (A'' : Rep k G)
+    {V U : OpenNormalSubgroup G} (h : V ≤ U) :
+    unSnakeSourceTransition A'' h
+        ≫ (unSnakeSourceIsoKer A'' U).hom
+        ≫ ModuleCat.ofHom (LinearMap.ker (unLayerNorm A'' U)).subtype
+      = (unSnakeSourceIsoKer A'' V).hom
+          ≫ ModuleCat.ofHom (LinearMap.ker (unLayerNorm A'' V)).subtype
+          ≫ ModuleCat.ofHom (unLayerTransition A'' h) := by
+  rw [unSnakeSourceIsoKer_hom_subtype, ← Category.assoc, unSnakeSourceIsoKer_hom_subtype,
+    unSnakeSourceTransition]
+  exact kernel.lift_ι _ _ _
+
+omit [TotallyDisconnectedSpace G] in
 /-- **Compatibility of the honest source quotient epi `q_U` with the transitions.**
 The honest quotient epi `q_U` descends the honest source transition
 `unSnakeSourceTransition A'' h` (the `kernel.map` norm transition on `X(A'',·)`) to the
@@ -1519,6 +1573,12 @@ This is the source-system half of `unSnakeδFactored_naturality`: it says the
 modified-deflation transition IS the descent of the honest kernel-of-norm transition
 through the `Θ⁻¹ = X/Y` quotient presentation. -/
 -- blueprint.tex cf:tate-les-lc(i) (q compatible with N_{U/V} vs modified-deflation transition)
+-- Proof length (~80 lines). The level-wise kernel-iso bookkeeping was duplicated with
+-- `unSnakeSourceTransition_isoKer_coe` and is now extracted
+-- (`unSnakeSourceIsoKer_hom_subtype`, `unSnakeSourceTransition_isoKer_subtype`). The rest is
+-- necessary: identify the modified-deflation transition with the coinvariant norm-kernel leg
+-- (`restrictedDeflationTateNegOne_kernelNormMap`), then compare on representatives after
+-- cancelling the `Θ⁻¹ ≅ ker N` iso. Not circular; the strategy follows `unSnakeQ_comp_gmap`.
 theorem unSnakeSourceTransition_comp_unSnakeQ (A'' : Rep k G)
     {V U : OpenNormalSubgroup G} (h : V ≤ U) :
     unSnakeSourceTransition A'' h ≫ unSnakeQ A'' U
@@ -1541,22 +1601,7 @@ theorem unSnakeSourceTransition_comp_unSnakeQ (A'' : Rep k G)
       ((univNormFamily A'').sub_le_comap U) ((univNormFamily A'').transition_le h)
   -- Underlying-value compatibility of `unSnakeSourceTransition` with the kernel iso:
   -- through `unSnakeSourceIsoKer` it acts as `N_{U/V} = unLayerTransition A'' h`.
-  have hsubU : (unSnakeSourceIsoKer A'' U).hom
-        ≫ ModuleCat.ofHom (LinearMap.ker (unLayerNorm A'' U)).subtype
-      = kernel.ι (ModuleCat.ofHom (unLayerNorm A'' U)) := by
-    rw [unSnakeSourceIsoKer]; exact ModuleCat.kernelIsoKer_hom_ker_subtype _
-  have hsubV : (unSnakeSourceIsoKer A'' V).hom
-        ≫ ModuleCat.ofHom (LinearMap.ker (unLayerNorm A'' V)).subtype
-      = kernel.ι (ModuleCat.ofHom (unLayerNorm A'' V)) := by
-    rw [unSnakeSourceIsoKer]; exact ModuleCat.kernelIsoKer_hom_ker_subtype _
-  have hmor : unSnakeSourceTransition A'' h
-        ≫ (unSnakeSourceIsoKer A'' U).hom
-        ≫ ModuleCat.ofHom (LinearMap.ker (unLayerNorm A'' U)).subtype
-      = (unSnakeSourceIsoKer A'' V).hom
-          ≫ ModuleCat.ofHom (LinearMap.ker (unLayerNorm A'' V)).subtype
-          ≫ ModuleCat.ofHom (unLayerTransition A'' h) := by
-    rw [hsubU, ← Category.assoc, hsubV, unSnakeSourceTransition]
-    exact kernel.lift_ι _ _ _
+  have hmor := unSnakeSourceTransition_isoKer_subtype A'' h
   -- The two composites agree; check on `x`, then cancel the shared `Θ⁻¹ ≅ ker N` iso
   -- (`tateCohomologyNegOneIsoKerNorm (residualRep U)`) at the element level.
   apply ModuleCat.hom_ext
@@ -1779,22 +1824,7 @@ lemma unSnakeSourceTransition_isoKer_coe (B : Rep k G)
         : layerUniversalNorms B U)
       = unLayerTransition B h
           (((unSnakeSourceIsoKer B V).hom.hom x) : layerUniversalNorms B V) := by
-  have hsubU : (unSnakeSourceIsoKer B U).hom
-        ≫ ModuleCat.ofHom (LinearMap.ker (unLayerNorm B U)).subtype
-      = kernel.ι (ModuleCat.ofHom (unLayerNorm B U)) := by
-    rw [unSnakeSourceIsoKer]; exact ModuleCat.kernelIsoKer_hom_ker_subtype _
-  have hsubV : (unSnakeSourceIsoKer B V).hom
-        ≫ ModuleCat.ofHom (LinearMap.ker (unLayerNorm B V)).subtype
-      = kernel.ι (ModuleCat.ofHom (unLayerNorm B V)) := by
-    rw [unSnakeSourceIsoKer]; exact ModuleCat.kernelIsoKer_hom_ker_subtype _
-  have hmor : unSnakeSourceTransition B h
-        ≫ (unSnakeSourceIsoKer B U).hom
-        ≫ ModuleCat.ofHom (LinearMap.ker (unLayerNorm B U)).subtype
-      = (unSnakeSourceIsoKer B V).hom
-          ≫ ModuleCat.ofHom (LinearMap.ker (unLayerNorm B V)).subtype
-          ≫ ModuleCat.ofHom (unLayerTransition B h) := by
-    rw [hsubU, ← Category.assoc, hsubV, unSnakeSourceTransition]
-    exact kernel.lift_ι _ _ _
+  have hmor := unSnakeSourceTransition_isoKer_subtype B h
   have hx := congrArg (fun m => m.hom x) hmor
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
     Submodule.subtype_apply] at hx

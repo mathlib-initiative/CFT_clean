@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeδFactored_U",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnake.lean, rebuild, re-run seamcheck.",
+   "outcome": "seam removed in unSnakeδFactored_q_comp",
+   "evidence": "seamcheck CFT.ClassFormations.TateLESBoundaryZeroSnake before/after (.lake/seams.json): hidden `ours` 8 -> 0, the one declared seam (unSnakeSourceGMapLimit_comp_unSnakeδLimit_zero, `respectTransparency.types false`) passes undeclared after the marker was removed; `lake build` (full) green."
+  }
+ ],
+ "reason": "Transparent wrapper: composite `(unSnakePresIso A'' U).hom ≫ cokernel.desc … (unSnakeδ_U …)` of known maps.",
+ "task": "port-classformations-l40-2",
+ "date": "2026-10-03"
+}

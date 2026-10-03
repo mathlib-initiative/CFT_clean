@@ -16,7 +16,7 @@ ride in PR #31 (landed early); **10 are new against `github/port/slab-11`**. Eve
 | check | command | result |
 |---|---|---|
 | full build | `lake build` | `Build completed successfully (4660 jobs)` (before and after the §4 fix) |
-| gate | `bash scripts/port-gate.sh` | `GATE PASS (no changed Lean files)` before the fix (520 task files valid, checker self-tests OK); after the fix see §8 (1 changed file) |
+| gate | `bash scripts/port-gate.sh` | `GATE PASS (no changed Lean files)` before the fix (520 task files valid, checker self-tests OK); after the fix `GATE PASS` (1 changed file: rule 1 OK, 0 warnings, statements preserved, `58 theorems in 1 module(s); hidden ours 0; declared ours 1`, 0 hb-timeout) |
 | tracked sorries | `python3 scripts/sorry_check.py --tracked-json` | `[]`; census: 0 licensed (baseline 1), 0 tracked, 0 bare, 0 axioms |
 | rules 2–4, slab | `PORT_GATE_BASE=<base> python3 scripts/port_gate_check.py seams .lake/slab-12-seams.json <37 files>` | `272 theorems in 37 module(s); hidden ours 0; declared ours 3; mode attempt` → OK, **0 hb-timeout** (re-check at 40M armed, nothing to re-check) |
 | rules 2–4, PR-window extras | same over `.lake/pr-extra-seams.json` (13 modules, §2) | `117 theorems in 13 module(s); hidden ours 0; declared ours 0` → OK, 0 hb-timeout |

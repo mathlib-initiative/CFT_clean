@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexEpiFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (FlexibilityEpiFibreSystem.lean)",
+   "outcome": "worked: section components `(s U).1` read as elements of the layer and `(s U).2` as fibre membership at `.implicit`; build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityEpiFibreSystem -> hidden_needs_ours 4 -> 0"
+  }
+ ],
+ "reason": "`Functor.mk` of the known objects `flexEpiFibreObj` and the known restricted transitions `F.transition` (laws are Props) — same shape as CFT.ClassFormations.FlexibleFamily.flexTateZeroFibreFunctor (tagged).",
+ "task": "port-classformations-l38-1",
+ "date": "2026-10-03"
+}

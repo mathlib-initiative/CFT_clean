@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-03** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 13 closed (§P13; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-03** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 13 closed (§P13, §F40; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -5763,6 +5763,16 @@ it judged and try the cure your own annotation names (slab-9 report §5, §7 ite
   convert it; when a port-source statement fails to synthesize an instance nobody provides, compare `#check @callee` here and
   at `port-source` before adding a binder downstream. sigdiff compares text, not elaborated types (§F36, §21).
 
+### F40. The in-run ours-blocked check skipped a seam behind a heartbeat-`DEFAULT-FAIL` row (slab 13)
+
+- **What happened.** `port-slab-12-finalize-1` moved the ours-blocked check into seamcheck, selecting uncaptured rows whose
+  recorded `needs` names an `ours` constant. `TateLES.tateProfiniteLES_exact₁` was uncaptured with `default: DEFAULT-FAIL` and
+  `needs_ours []`: not selected, and the gate passed it. Probed by hand at 6M it FAILED (648 s): `simp only […,
+  tateProfiniteδNeg, …]` had delta-unfolded the def; fixed by `rw` with its equation lemma (slab-13 report §4).
+- **Rule.** A heartbeat-`DEFAULT-FAIL` trace is a prefix (§20), so an empty `needs_ours` on such a row proves nothing: probe every
+  uncaptured `DEFAULT-FAIL` row of an undeclared theorem until `port-slab-13-finalize-1` selects them in seamcheck, and treat a
+  `simp only [<our def>]` in such a proof as the first suspect.
+
 ## P. The cft → CFT_clean port (2026-09-29 →)
 
 The port moves `cft`'s 1090 other modules (`port-source` = cft `main` at `79bc17893`, same Lean
@@ -6256,7 +6266,7 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   row → §20) and #4 (time one rebuild before planning fix rounds → §20). All five inserted at those sections in PR #32 and
   on `port/cft`, identical text.
 
-### P13. Port slab 13 — 33 modules; clean at slab level with no Lean change, the in-run ours-blocked check left 2 rows to probe (2026-10-03)
+### P13. Port slab 13 — 33 modules; one `ours` seam behind a `DEFAULT-FAIL` row the in-run check skips, fixed by the finalize (2026-10-03)
 
 - **Scope and result.** 16 chunk tasks (levels 30–32; three Duality chunks ended empty after re-levelling) landed 33 of the 61
   listed modules (13.5 kloc); 17 were already on `main` (landed early, PR #32), 13 are new, 3 edited. Slab run (`seamcheck.py --cache
@@ -6267,16 +6277,19 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   names an untried restructure: follow-up `port-slab-13-followup-1`, §F37's rule). 0 map rows, 1 reshaped entry
   (`ContinuousInfResUSideColimit`).
 - **The in-run check, first slab.** `port-slab-12-finalize-1`'s `--uncaptured-ours-check-units` judged 3 of the 5 undeclared uncaptured
-  rows naming `ours` constants and timed out (~20 min each at 1M) on 2, which `seam_blockours_probe.py` at 6M decided: PROBES. It does
-  not look at a heartbeat-`DEFAULT-FAIL` row whose (prefix) trace names no `ours` constant: `TateLES.tateProfiniteLES_exact₁`/`_exact₃`,
-  probed by hand: PROBES2. Two declared `.types false` rows of `TateLES` with Mathlib-only needs had no annotation; the gate does not ask
+  rows naming `ours` constants and timed out (~20 min each at 1M) on 2; at 6M `seam_blockours_probe.py` cleared `TateLES.
+  tateProfiniteLES_exact₂` (1228 s) and left `TateLESAMiddleLimitCompact.unTateMiddleContα` undecided (> 70 min; the two-run probe timed
+  out too; OK at 4M before two later tags; carried by `port-slab-13-followup-1`). It does not look at a heartbeat-`DEFAULT-FAIL` row whose
+  (prefix) trace names no `ours` constant: of `TateLES.tateProfiniteLES_exact₁`/`_exact₃`, probed by hand, **`_exact₁` FAILED** —
+  `simp only [tateProfiniteδNeg]` — fixed proof-only (§F40; tool task `port-slab-13-finalize-1`). A probe's error is cut at 4000
+  characters, before the `≠` side: raise `.take` in a copy to read which def unfolds. Two declared `.types false` rows of `TateLES` with Mathlib-only needs had no annotation; the gate does not ask
   for one (`upstream` added here).
 - **What the chunks taught.** API-lemma verdicts are used by `rw [X_apply …]` with explicit witnesses (four chunks, §8); extracting
   generically (over arbitrary Reps, or a `Linear k` category) removed markers and halved the longest proofs (§13); heartbeat bumps and
   `erw`s are tested in batch scratch copies (§20); two parallel chunks added the same API lemma to a landed module (§21).
 - **Cost.** Slab seamcheck 32 min wall (TateLES alone for the last 12 min: 743 s of minimisation plus a 1175 s ours-blocked check);
-  extras 8 min in parallel; four 6M probes in parallel, ~20 min each. One session.
-- **Where the lessons went.** Part II §8 (api-lemma `rw`, marker-free ≠ seam-free, term-mode reassociation, `↑0` paths, wrapper
+  extras 8 min in parallel; 6M probes 11–20 min per row, one process each; the fix compiled on a scratch olean in 7 s. One session.
+- **Where the lessons went.** §F40; Part II §8 (api-lemma `rw`, marker-free ≠ seam-free, term-mode reassociation, `↑0` paths, wrapper
   batches), §12 (multi-goal after `rw [_ _ x]`, `maxHeartbeats` comment placement), §13 (grep the defining module/sibling/twin; generic
   extraction), §17 (`invLimEval_apply` under `⊗ₜ`), §20 (heartbeat bumps in batch; `blockours` None/HB-TIMEOUT; Lean time vs wall;
   `difficult` from the failing tactic), §21 (duplicate API lemmas across chunks; `open … TopRep` spin). Sources: the `Lessons:` blocks of

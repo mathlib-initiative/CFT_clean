@@ -1,6 +1,6 @@
 schema_version: '1'
 id: port-slab-13-followup-1
-title: 'Restructure the UN boundary-leg continuity so tateLESA''LimitExact needs no seam on layerNormTransition (CFT.ClassFormations.TateLESExactA''Limit)'
+title: 'Restructure the UN boundary-leg continuity so tateLESA''LimitExact needs no seam on layerNormTransition (CFT.ClassFormations.TateLESExactA''Limit); decide unTateMiddleContα'
 status: open
 priority: default
 depends_on: []
@@ -33,6 +33,15 @@ description: |
      dashboard/tools/seam_blockours_probe.py`): `ARG fun V => unSurjColumnδFlex_continuous … : Continuous
      ⇑(ModuleCat.Hom.hom (unSurjColumnδFlex … V.obj ⋯ n)) ≠ Continuous ⇑(ConcreteCategory.hom ((unTateδLeg …).app V))`.
   4. Rewrite the verdict file: `restructured` if the seam went, or a `difficult` whose reason no longer names an untried cure.
+  5. Decide the uncaptured hidden row `CFT.ClassFormations.unTateMiddleContα` (CFT/ClassFormations/TateLESAMiddleLimitCompact.lean),
+     whose trace names the same two definitions (`unNormImageMap`, `layerNormTransition`) and whose proof relies on the same
+     family-vs-`unSurjColumn` topology identifications (its comments: `unResidualFaithfulLayerTopology` defeq the goal's
+     `flexLayerTopology hA' (flexibleFamilyResidual …)`). `port-classformations-l32-1` probed it OK at 4M (255–802 s) before the
+     later tags of `unResidualFixed` / `unTateMiddlej`; at slab 13's finalize the in-run check timed out at 1M (1207 s), the
+     two-run probe (`/tmp/hbprobe7d.py`, 4M) timed out in both runs, and `BLOCK_UNITS=6000000 seam_blockours_probe.py` ran
+     > 70 min undecided (slab-13 report §4). If the restructure of step 1 gives a family-spelling continuity lemma, repoint this
+     proof's final `exact @Continuous.comp …` to it so the row is captured; otherwise decide it with the probe at a larger budget
+     under `setsid nohup`, and fix or declare + annotate.
   Statements are port-source's (rule 5): add the new lemma, change no existing statement.
 notes: |
   Filed 2026-10-03 by port-slab-13-finalize; non-blocking (precedent: port-slab-09-followup-1). The chunk's notes

@@ -1870,6 +1870,12 @@ lemma prevD_chain_nat {V : Type*} [CategoryTheory.Category V]
     prevD i f = f i (i + 1) ≫ D.d (i + 1) i :=
   prevD_eq f (ComplexShape.down_mk (i + 1) i rfl)
 
+/-- Underlying-map transparency of the restriction functor: `(resFunctor φ).map p` acts on a
+vector exactly as `p` does (restriction changes only the action, not the module or map). -/
+@[simp] lemma resFunctor_map_hom_apply {G H : Type u} [Monoid G] [Monoid H] (φ : G →* H)
+    {A B : Rep.{u} k H} (p : A ⟶ B) (v : A) :
+    ((Rep.resFunctor φ).map p).hom v = p.hom v := rfl
+
 /-- **Post-composition naturality of `coinvChangeHom`.**
 Composing on generators with the `coinvariantsTensor`-image of an `S₂`-morphism `θ` equals
 `coinvChangeHom` of the post-composite `η ≫ (resFunctor ψ).map θ`.  Proved on single
@@ -1886,8 +1892,7 @@ lemma coinvChangeHom_map_comp {X : Rep.{u} k S₁} {Y Y' : Rep.{u} k S₂}
     LinearMap.comp_apply, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
     coinvChangeHom_coinvariantsTensorMk, coinvChangeHom_coinvariantsTensorMk,
     coinvTensorObj_map_coinvariantsTensorMk, Rep.hom_comp,
-    Representation.IntertwiningMap.comp_apply]
-  simp only [Rep.resMap_hom_apply]
+    Representation.IntertwiningMap.comp_apply, resFunctor_map_hom_apply]
 
 /-- **`coinvChangeHom` transports `prevD`.**
 The degreewise transport of a homotopy family `H` commutes with `prevD`.  The composition
@@ -2089,12 +2094,6 @@ lemma singleMapHC_down_hom_app_f0_hom_apply {W₁ : Type*} [CategoryTheory.Categ
       = v := by
   rw [singleMapHC_down_hom_app_f0]
   rfl
-
-/-- Underlying-map transparency of the restriction functor: `(resFunctor φ).map p` acts on a
-vector exactly as `p` does (restriction changes only the action, not the module or map). -/
-@[simp] lemma resFunctor_map_hom_apply {G H : Type u} [Monoid G] [Monoid H] (φ : G →* H)
-    {A B : Rep.{u} k H} (p : A ⟶ B) (v : A) :
-    ((Rep.resFunctor φ).map p).hom v = p.hom v := rfl
 
 /-- **STEP C.2 DELIVERABLE 1: the trivial-rep `ψ`-relabel map `f`.**
 

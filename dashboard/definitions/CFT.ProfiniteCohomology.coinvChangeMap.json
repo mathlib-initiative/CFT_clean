@@ -13,9 +13,14 @@
    "evidence": ".lake/scratch/HRSDabs2.lean: no errors",
    "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
    "date": "2026-10-04"
+  },
+  {
+   "fix": "comm' re-proved by `coinvariantsTensor_hom_ext` + plain `rw` with `coinvariantsTensorObj_d_coinvariantsTensorMk` and `coinvChangeHom_coinvariantsTensorMk`",
+   "outcome": "compiles without marker and without its two (T) erw; verdict unchanged (tagged)",
+   "evidence": "lake build CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc; `with_implicit refine coinvariantsTensor_hom_ext …` scratch build passes"
   }
  ],
  "reason": "Transparent wrapper: a `HomologicalComplex.Hom` literal with components `ModuleCat.ofHom (coinvChangeHom ψ coeff (M.f i))` (plus the `comm'` proof), the same shape as barMapφ/barMapψ (tagged, this task). Its generator formula coinvChangeMap_f_mk stays the API consumers use.",
  "task": "port-slab-02-fix-1",
- "date": "2026-09-30"
+ "date": "2026-10-03"
 }

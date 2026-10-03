@@ -83,6 +83,18 @@ noncomputable def unMixedCoinvProj (A A'' : Rep k G) (j : A ⟶ A'')
       ⟶ (unSurjColumn A A'' j U).map (Rep.coinvariantsFunctor k (G ⧸ U.toSubgroup)) :=
   (unSurjColumn A A'' j U).mapNatTrans (Rep.coinvariantsMk k (G ⧸ U.toSubgroup))
 
+@[simp] lemma unMixedCoinvProj_τ₁ (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G) :
+    (unMixedCoinvProj A A'' j U).τ₁
+      = (Rep.coinvariantsMk k (G ⧸ U.toSubgroup)).app (unSurjColumn A A'' j U).X₁ := rfl
+
+@[simp] lemma unMixedCoinvProj_τ₂ (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G) :
+    (unMixedCoinvProj A A'' j U).τ₂
+      = (Rep.coinvariantsMk k (G ⧸ U.toSubgroup)).app (unSurjColumn A A'' j U).X₂ := rfl
+
+@[simp] lemma unMixedCoinvProj_τ₃ (A A'' : Rep k G) (j : A ⟶ A'') (U : OpenNormalSubgroup G) :
+    (unMixedCoinvProj A A'' j U).τ₃
+      = (Rep.coinvariantsMk k (G ⧸ U.toSubgroup)).app (unSurjColumn A A'' j U).X₃ := rfl
+
 /-- **The middle square `π ; unMixedVert = normVertUN` (objectwise).**  For the
 level-`U` `\UN`-surjectivity SES, precomposing the mixed vertical
 `unMixedVert = normVert(G⧸U) ; incl` with the coinvariants projection `π` recovers
@@ -99,47 +111,25 @@ theorem unMixedCoinvProj_comp_unMixedVert (A' A A'' : Rep k G) (i : A' ⟶ A) (j
       = normVertUN A' A A'' i j hij hexact hmono U := by
   -- Componentwise (via `ShortComplex.hom_ext`) this is the objectwise norm
   -- factorization `N_{G/U} = π ; N_{G⧸U} ; incl` (`unResidualNorm_factor` on `X₁`,
-  -- `unLayerNorm_factor` on `X₂`/`X₃`).  On each component both sides are morphisms
-  -- of `ModuleCat`; `unMixedCoinvProj.τᵢ = coinvariantsMk.app`, `unMixedVert` is
-  -- `normVert ≫ unInvariantsInclVert`, and `normVert.τᵢ = normCoinvariantsToInvariants`,
-  -- so the LHS is `ofHom (mk) ≫ ofHom (N.hom) ≫ ofHom (incl)`; the RHS factor lemma
-  -- rewrites `ofHom (unXNorm)` into `ofHom (incl ∘ₗ N.hom ∘ₗ mk)`, which `ModuleCat.ofHom_comp`
-  -- splits into the same composite (up to the defeq of the invariants-row objects,
-  -- closed by `rfl`).
-  -- Finite refactor (p15-finite-refactor-8-5): with the ambient binder now `[Finite
-  -- (G ⧸ U)]`, the LHS chain's `Fintype` (resolved to `Fintype.ofFinite _` via the
-  -- Route-P `attribute [local instance]`) and the global `fintypeQuotU U`
-  -- (`= Fintype.ofFinite _` too, `FlexibilityProduct.lean:74`) are defeq by
-  -- proof irrelevance of `Finite`, so no explicit `Subsingleton.elim` alignment is
-  -- needed and the componentwise `rfl` factorizations below close directly.
+  -- `unLayerNorm_factor` on `X₂`/`X₃`): on each component `unMixedCoinvProj.τᵢ` is
+  -- `coinvariantsMk.app` (`mapNatTrans_τᵢ`), and `unMixedVert = normVert ≫ incl`
+  -- (`normVert_τᵢ`, `unInvariantsInclVert_τᵢ`).
   refine ShortComplex.hom_ext _ _ ?_ ?_ ?_
-  · -- τ₁ (left column): `unResidualNorm_factor`.  The LHS component is definitionally
-    -- `ofHom (incl ∘ₗ N.hom ∘ₗ mk)` (composition of `ModuleCat` morphisms), i.e. `ofHom`
-    -- of the RHS of `unResidualNorm_factor`; `← factor` collapses it to `ofHom unResidualNorm`.
-    have hlhs :
-        (unMixedCoinvProj A A'' j U ≫ unMixedVert A' A A'' i j hij hexact hmono U).τ₁
-          = ModuleCat.ofHom ((unResidualInvariantsIncl A' A A'' i j hexact hmono U).comp
-              ((normCoinvariantsToInvariants (unResidualRep A A'' j U)).hom.comp
-                (Representation.Coinvariants.mk (unResidualRep A A'' j U).ρ))) := rfl
-    rw [hlhs, normVertUN_τ₁]
-    exact (congrArg ModuleCat.ofHom
-      (unResidualNorm_factor A' A A'' i j hij hexact hmono U)).symm
-  · -- τ₂ (middle column): `unLayerNorm_factor`
-    have hlhs :
-        (unMixedCoinvProj A A'' j U ≫ unMixedVert A' A A'' i j hij hexact hmono U).τ₂
-          = ModuleCat.ofHom ((unLayerInvariantsIncl A U).comp
-              ((normCoinvariantsToInvariants (unLayerRep A U)).hom.comp
-                (Representation.Coinvariants.mk (unLayerRep A U).ρ))) := rfl
-    rw [hlhs, normVertUN_τ₂]
-    exact (congrArg ModuleCat.ofHom (unLayerNorm_factor A U)).symm
-  · -- τ₃ (right column): `unLayerNorm_factor`
-    have hlhs :
-        (unMixedCoinvProj A A'' j U ≫ unMixedVert A' A A'' i j hij hexact hmono U).τ₃
-          = ModuleCat.ofHom ((unLayerInvariantsIncl A'' U).comp
-              ((normCoinvariantsToInvariants (unLayerRep A'' U)).hom.comp
-                (Representation.Coinvariants.mk (unLayerRep A'' U).ρ))) := rfl
-    rw [hlhs, normVertUN_τ₃]
-    exact (congrArg ModuleCat.ofHom (unLayerNorm_factor A'' U)).symm
+  · rw [normVertUN_τ₁, unResidualNorm_factor A' A A'' i j hij hexact hmono U,
+      ShortComplex.comp_τ₁, unMixedCoinvProj_τ₁, unMixedVert, ShortComplex.comp_τ₁, normVert_τ₁,
+      unInvariantsInclVert_τ₁, ModuleCat.ofHom_comp, ModuleCat.ofHom_comp, ModuleCat.ofHom_hom,
+      ← Rep.coinvariantsMk_app_hom, ModuleCat.ofHom_hom, Category.assoc]
+    rfl
+  · rw [normVertUN_τ₂, unLayerNorm_factor A U,
+      ShortComplex.comp_τ₂, unMixedCoinvProj_τ₂, unMixedVert, ShortComplex.comp_τ₂, normVert_τ₂,
+      unInvariantsInclVert_τ₂, ModuleCat.ofHom_comp, ModuleCat.ofHom_comp, ModuleCat.ofHom_hom,
+      ← Rep.coinvariantsMk_app_hom, ModuleCat.ofHom_hom, Category.assoc]
+    rfl
+  · rw [normVertUN_τ₃, unLayerNorm_factor A'' U,
+      ShortComplex.comp_τ₃, unMixedCoinvProj_τ₃, unMixedVert, ShortComplex.comp_τ₃, normVert_τ₃,
+      unInvariantsInclVert_τ₃, ModuleCat.ofHom_comp, ModuleCat.ofHom_comp, ModuleCat.ofHom_hom,
+      ← Rep.coinvariantsMk_app_hom, ModuleCat.ofHom_hom, Category.assoc]
+    rfl
 
 /-! ## The snake-input morphism `U ⟶ M` -/
 

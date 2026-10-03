@@ -91,7 +91,7 @@ theorem unTateMiddleContα (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
   -- `α.app V` is the residual coefficient map `unSurjColumnResidualCoeff …`
   -- (`unTateMiddleι_app`), which is `iso.inv ≫ Θⁿ(f)` where `f = (unSurjColumn …).f`
   -- is the residual SES inclusion `A'(V) ↪ \UN_V(A)`.
-  rw [unTateMiddleι_app]
+  rw [unTateMiddleι_app, unSurjColumnResidualCoeff, ConcreteCategory.coe_comp]
   -- **Factor 1**: continuity of the residual layer iso `.inv` from the faithful
   -- residual-flexibility layer topology (defeq to the goal source topology via
   -- `flexibleFamilyResidual`/`unResidualFamily.toFlexibleFamily`) to

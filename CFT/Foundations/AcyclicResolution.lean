@@ -326,7 +326,6 @@ noncomputable def barAug : (Rep.barComplex k G).X 0 ⟶ Rep.trivial k G k :=
 
 /-- The `G`-hom `k → Y^q`, `r ↦ r • w.1`, associated to an invariant
 `w ∈ (Y^q)ᴳ`. -/
-@[implicit_reducible]
 noncomputable def invariantToTrivialHom (q : ℕ)
     (w : (Rep.invariantsFunctor k G).obj (R.Y.X q)) :
     Rep.trivial k G k ⟶ R.Y.X q :=
@@ -334,6 +333,12 @@ noncomputable def invariantToTrivialHom (q : ℕ)
     ext
     simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.toSpanSingleton_apply,
       map_smul, Representation.trivial_apply, w.2 g]⟩
+
+/-- Evaluation API for `invariantToTrivialHom`: `r ↦ r • w`. -/
+@[simp] lemma invariantToTrivialHom_hom_apply (q : ℕ)
+    (w : (Rep.invariantsFunctor k G).obj (R.Y.X q)) (r : k) :
+    Rep.Hom.hom (R.invariantToTrivialHom q w) r = r • w.1 :=
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The component `(Y^q)ᴳ ⟶ Hom_G(P₀, Y^q) = D^{0,q}` of the `p`-direction edge:
@@ -350,15 +355,25 @@ noncomputable def fixedPointsToRow (q : ℕ) :
             = R.invariantToTrivialHom q w + R.invariantToTrivialHom q w' := by
           apply Rep.hom_ext
           ext
-          simp [invariantToTrivialHom, Rep.add_hom, LinearMap.toSpanSingleton_apply, smul_add]
+          simp only [Representation.IntertwiningMap.coe_toLinearMap, Rep.add_hom,
+            Representation.IntertwiningMap.coe_add, Pi.add_apply,
+            invariantToTrivialHom_hom_apply R q w,
+            invariantToTrivialHom_hom_apply R q w', invariantToTrivialHom_hom_apply R q (w + w'),
+            Submodule.coe_add, smul_add]
         rw [this, Preadditive.comp_add]
       map_smul' := fun c w => by
         have : R.invariantToTrivialHom q (c • w) = c • R.invariantToTrivialHom q w := by
           apply Rep.hom_ext
           ext
-          simp [invariantToTrivialHom, Rep.smul_hom, LinearMap.toSpanSingleton_apply,
-            smul_comm]
+          simp only [Representation.IntertwiningMap.coe_toLinearMap, Rep.smul_hom,
+            Representation.IntertwiningMap.smul_apply, invariantToTrivialHom_hom_apply R q w,
+            invariantToTrivialHom_hom_apply R q (c • w), Submodule.coe_smul, one_smul]
         simp only [this, Linear.comp_smul, RingHom.id_apply] }
+
+/-- Evaluation API for `fixedPointsToRow`: an invariant `w` goes to `barAug ≫ (r ↦ r • w)`. -/
+lemma fixedPointsToRow_hom_apply (q : ℕ) (w : (Rep.invariantsFunctor k G).obj (R.Y.X q)) :
+    (R.fixedPointsToRow q).hom w = barAug ≫ R.invariantToTrivialHom q w :=
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The `p`-direction augmentation edge chain map `(Y•)ᴳ ⟶ Tot D`.
@@ -385,7 +400,10 @@ noncomputable def fixedPointsToTotal :
       intro w
       apply Rep.hom_ext
       ext
-      simp [invariantToTrivialHom, LinearMap.toSpanSingleton_apply]
+      simp only [Representation.IntertwiningMap.coe_toLinearMap,
+        invariantToTrivialHom_hom_apply R j ((Rep.invariantsFunctor k G).map (R.Y.d i j) w)]
+      simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
+        invariantToTrivialHom_hom_apply R i w, one_smul, Rep.invariantsFunctor_map_hom]
       rfl
     -- Horizontal (`p`-)contribution vanishes on the `p = 0` row.
     have hhor : R.fixedPointsToRow i ≫ (R.comparisonBicomplex.d 0 1).f i = 0 := by
@@ -521,7 +539,7 @@ lemma fixedPointsToRow_comp_inhomIso (q : ℕ) :
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun w => ?_
   -- unfold the three maps on the element `w`
-  have hrow : (R.fixedPointsToRow q).hom w = barAug ≫ R.invariantToTrivialHom q w := rfl
+  have hrow := R.fixedPointsToRow_hom_apply q w
   have hinv : ((groupCohomology.inhomogeneousCochainsIso (R.Y.X q)).inv.f 0).hom
         (barAug ≫ R.invariantToTrivialHom q w)
       = fun (_ : Fin 0 → G) => (barAug ≫ R.invariantToTrivialHom q w).hom
@@ -537,8 +555,7 @@ lemma fixedPointsToRow_comp_inhomIso (q : ℕ) :
       (Finsupp.single (default : Fin 0 → G) (MonoidAlgebra.single (1 : G) (1 : k))))
       = ((R.Y.X q).ρ.invariants.subtype w)
   rw [barAug_apply]
-  change LinearMap.toSpanSingleton k (R.Y.X q) w.1 (1 : k) = ((R.Y.X q).ρ.invariants.subtype w)
-  rw [LinearMap.toSpanSingleton_apply, one_smul]
+  rw [invariantToTrivialHom_hom_apply, one_smul]
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -1289,7 +1306,6 @@ cycle as an invariant of the kernel `K¹ = ker(d¹ : Y¹ → Y²)`: it is the fa
 `iCycles` (which lands in the kernel of `F d¹` by `iCycles_d`) through the preserved kernel
 `PreservesKernel.iso`. Used to describe `fixedPointsHomologyOneIso` on cycles. -/
 -- blueprint.tex foundations:acyclic-resolution (proof, degree-1 cycle section)
-@[implicit_reducible]
 noncomputable def pOne :
     R.fixedPoints.cycles 1 ⟶ (Rep.invariantsFunctor k G).obj (R.seam 0) :=
   kernel.lift ((Rep.invariantsFunctor k G).map (R.Y.d 1 2)) (R.fixedPoints.iCycles 1)

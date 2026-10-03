@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.CompleteAcyclicResolution.seamCorestriction",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; seamcheck-load-bearing",
+   "evidence": "seamcheck with this tag (and the other elaboration-dead tags) removed (.lake/seams3.json) names it in the load-bearing set of 1 theorem(s): seamSES_shortExact; with the tag (.lake/port-seams.json, final gate run) it no longer appears."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): `kernel.lift (R.Y.d (m+1) (m+1+1)) (R.Y.d m (m+1)) _` — one Mathlib term. Tagging it lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "`kernel.lift (R.Y.d (m+1) (m+1+1)) (R.Y.d m (m+1)) _` — one Mathlib term",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

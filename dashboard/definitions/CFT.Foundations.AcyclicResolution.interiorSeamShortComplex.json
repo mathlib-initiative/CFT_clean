@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolution.interiorSeamShortComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/AcyclicResolution.lean), then the `respectTransparency false` markers of its consumers removed",
+   "outcome": "landed; elaboration-load-bearing",
+   "evidence": "scratch compile of the module with every other tag in place and only this tag removed (`lake env lean .lake/w/D_interiorSeamShortComplex.lean`, log .lake/w/D_interiorSeamShortComplex.log): 8 error(s) in flag-free consumers; with the tag the module and the full tree build (`lake build` -> Build completed successfully)."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): `ShortComplex.mk (kernel.ι _) (R.seamCorestriction m) _` (the `zero` field is a proof). Tagging it lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "`ShortComplex.mk (kernel.ι _) (R.seamCorestriction m) _` (the `zero` field is a proof)",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

@@ -106,6 +106,39 @@ theorem primaryComponent_subsingleton_of_smul {X : Type*} [AddCommGroup X]
   have hdvd1 : addOrderOf (z : X) ∣ 1 := hcop ▸ Nat.dvd_gcd h1 h2
   exact AddMonoid.addOrderOf_eq_one_iff.mp (Nat.dvd_one.mp hdvd1)
 
+/-- **A surjection with `p`-primary-trivial kernel is bijective on `p`-primary components.**
+For a surjective `f : X →+ Y` of torsion groups whose kernel has trivial `p`-primary component,
+`f(p) : X(p) → Y(p)` is bijective: injective by exactness of `K(p) → X(p) → Y(p)` with `K(p) = 0`,
+surjective by right exactness of `·(p)` (`exact_primaryComponentMap` against `Y → 0`). -/
+theorem primaryComponentMap_bijective_of_surjective {X Y : Type*} [AddCommGroup X]
+    [AddCommGroup Y] (f : X →+ Y) {p : ℕ} (hp : p.Prime) (htorK : IsAddTorsion f.ker)
+    (htorX : IsAddTorsion X) (hsurj : Function.Surjective f)
+    (hker : Subsingleton (AddCommGroup.primaryComponent f.ker p)) :
+    Function.Bijective (primaryComponentMap f p) := by
+  refine ⟨?_, ?_⟩
+  · -- **Injective.** Exactness of `K(p) → X(p) → Y(p)` with `K(p) = 0`.
+    have hexactK : Function.Exact f.ker.subtype f := by
+      intro y
+      constructor
+      · intro hy; exact ⟨⟨y, AddMonoidHom.mem_ker.mpr hy⟩, rfl⟩
+      · rintro ⟨⟨z, hz⟩, rfl⟩; exact AddMonoidHom.mem_ker.mp hz
+    have hpc := exact_primaryComponentMap htorK hp f.ker.subtype f hexactK
+    rw [injective_iff_map_eq_zero]
+    intro w hw
+    obtain ⟨t, ht⟩ := (hpc w).mp hw
+    rw [← ht, Subsingleton.elim t 0, map_zero]
+  · -- **Surjective.** `f` is surjective, so `f(p)` is surjective (right exactness of `·(p)`).
+    have : Subsingleton (↥(AddCommGroup.primaryComponent PUnit.{1} p)) :=
+      ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
+    have hex0 : Function.Exact f (0 : Y →+ PUnit.{1}) := by
+      intro z
+      constructor
+      · intro _; exact hsurj z
+      · intro _; exact Subsingleton.elim _ _
+    have hpc0 := exact_primaryComponentMap htorX hp f (0 : Y →+ PUnit.{1}) hex0
+    intro y
+    exact (hpc0 y).mp (Subsingleton.elim _ _)
+
 /-- **Step 1 — the transition map is an iso on `p`-primary components below the
 stabilising layer.** For `V ≤ U₁` with `[U₁ : V] = V.relIndex U₁` prime to `p`,
 the induced map on `p`-primary components of the quotient transition
@@ -160,36 +193,8 @@ theorem normFiltrationPrimaryTransition_bijective (A : Rep.{0} ℤ G) [Module.Fi
     exact (map_nsmul (QuotientAddGroup.mk' (normFiltration A V)) d a).symm.trans
       ((QuotientAddGroup.eq_zero_iff (d • a)).mpr hda)
   -- Since `p ∤ d` and `d` annihilates the kernel, its `p`-primary component is trivial.
-  have hkerss : Subsingleton (AddCommGroup.primaryComponent (↥qm.ker) p) :=
-    primaryComponent_subsingleton_of_smul hpp hp hann
-  have htorK : IsAddTorsion (↥qm.ker) := isAddTorsion_of_finite
-  have htorV : IsAddTorsion
-      (↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A V) := isAddTorsion_of_finite
-  refine ⟨?_, ?_⟩
-  · -- **Injective.** Exactness of `K(p) → (A^G/B_V)(p) → (A^G/B_{U₁})(p)` with `K(p) = 0`.
-    have hexactK : Function.Exact (qm.ker.subtype) qm := by
-      intro y
-      constructor
-      · intro hy; exact ⟨⟨y, AddMonoidHom.mem_ker.mpr hy⟩, rfl⟩
-      · rintro ⟨⟨z, hz⟩, rfl⟩; exact AddMonoidHom.mem_ker.mp hz
-    have hpc := exact_primaryComponentMap htorK hpp (qm.ker.subtype) qm hexactK
-    rw [injective_iff_map_eq_zero]
-    intro w hw
-    obtain ⟨t, ht⟩ := (hpc w).mp hw
-    rw [← ht, Subsingleton.elim t 0, map_zero]
-  · -- **Surjective.** `qm` is surjective, so `qm(p)` is surjective (right exactness of `·(p)`).
-    have : Subsingleton (↥(AddCommGroup.primaryComponent PUnit.{1} p)) :=
-      ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
-    have hex0 : Function.Exact qm
-        (0 : (↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A U₁) →+ PUnit.{1}) := by
-      intro z
-      constructor
-      · intro _; exact hsurj z
-      · intro _; exact Subsingleton.elim _ _
-    have hpc0 := exact_primaryComponentMap htorV hpp qm
-      (0 : (↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A U₁) →+ PUnit.{1}) hex0
-    intro y
-    exact (hpc0 y).mp (Subsingleton.elim _ _)
+  exact primaryComponentMap_bijective_of_surjective qm hpp isAddTorsion_of_finite
+    isAddTorsion_of_finite hsurj (primaryComponent_subsingleton_of_smul hpp hp hann)
 
 set_option synthInstance.maxHeartbeats 200000 in
 -- The `p`-primary inverse limit `↥(invLimPrimary (normFiltration A) p)` nests
@@ -205,6 +210,10 @@ noncomputable def evalPrimaryHom (A : Rep ℤ G) (p : ℕ) (U₁ : OpenNormalSub
       (fun l => ↥(AddCommGroup.primaryComponent
         (↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A l) p)) U₁).comp
     (invLimPrimary (normFiltration A) p).subtype
+
+-- `evalPrimaryHom` is the transparent composite `Pi.evalAddMonoidHom _ U₁ ∘ subtype` of two
+-- Mathlib maps; tagging it keeps its consumers free of transparency seams (PORT_STANDARD §2).
+attribute [implicit_reducible] evalPrimaryHom
 
 @[simp] theorem evalPrimaryHom_coe (A : Rep ℤ G) (p : ℕ) (U₁ : OpenNormalSubgroup G)
     (g : ↥(invLimPrimary (normFiltration A) p)) :
@@ -240,7 +249,7 @@ theorem primaryComponentMap_normFiltrationQuotAddHom_val (A : Rep ℤ G) (p : �
     primaryComponentMap (normFiltrationQuotAddHom A hlm) p (g.val l) = g.val m := by
   apply Subtype.ext
   rw [primaryComponentMap_coe]
-  exact g.2 l m (normFiltration_mono A hlm)
+  exact (mem_invLimPrimary_iff _ p _).mp g.2 l m (normFiltration_mono A hlm)
 
 /-- **Injectivity half of Step 2.** If every transition map below `U₁` is bijective on
 `p`-primary components, a thread is determined by its value at `U₁`: every `V` has the
@@ -314,6 +323,7 @@ theorem evalPrimaryHom_surjective_of_bijective (A : Rep ℤ G) (p : ℕ) (U₁ :
     rw [primaryComponentMap_coe, ← hcompat_below N' (l ⊓ U₁) hN'U inf_le_right hN'Wl,
       primaryComponentMap_coe, normFiltrationQuotAddHom_comp_apply]
   have hmem : gVal ∈ invLimPrimary (normFiltration A) p := by
+    rw [mem_invLimPrimary_iff]
     intro l m hlm
     set N := (l ⊓ U₁) ⊓ (m ⊓ U₁) with hN
     have hN_Wl : (N : Subgroup G) ≤ ((l ⊓ U₁ : OpenNormalSubgroup G) : Subgroup G) := inf_le_left
@@ -321,7 +331,6 @@ theorem evalPrimaryHom_surjective_of_bijective (A : Rep ℤ G) (p : ℕ) (U₁ :
     have hN_l : (N : Subgroup G) ≤ (l : Subgroup G) := hN_Wl.trans inf_le_left
     have hN_m : (N : Subgroup G) ≤ (m : Subgroup G) := hN_Wm.trans inf_le_left
     have hN_U : (N : Subgroup G) ≤ (U₁ : Subgroup G) := hN_Wl.trans inf_le_right
-    change qm hlm (↑(gVal l)) = ↑(gVal m)
     rw [gVal_below l N hN_l hN_U hN_Wl, gVal_below m N hN_m hN_U hN_Wm]
     -- Both sides collapse to `qm (normFiltration N ≤ normFiltration m) [b]`.
     induction (↑(belowVal N hN_U) : ↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A N)

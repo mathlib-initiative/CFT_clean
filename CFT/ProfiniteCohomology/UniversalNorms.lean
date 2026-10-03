@@ -192,6 +192,14 @@ theorem mem_invLim_iff {B : Type*} [AddCommGroup B] {Λ : Type*}
     f ∈ invLim B_ ↔ ∀ l m (h : B_ l ≤ B_ m), qm h (f l) = f m :=
   Iff.rfl
 
+/-- Membership in `invLimPrimary` phrased through `qm`: a family of `p`-primary classes lies in
+the `p`-primary inverse limit iff its components are compatible along every inclusion. This is
+definitional; it is the API consumers use instead of unfolding `invLimPrimary`. -/
+theorem mem_invLimPrimary_iff {B : Type*} [AddCommGroup B] {Λ : Type*}
+    (B_ : Λ → AddSubgroup B) (p : ℕ) (g : ∀ l, ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p)) :
+    g ∈ invLimPrimary B_ p ↔ ∀ l m (h : B_ l ≤ B_ m), qm h (g l : B ⧸ B_ l) = (g m : B ⧸ B_ m) :=
+  Iff.rfl
+
 /-- The comparison homomorphism `invLim D_ →+ invLim C_` built from a choice
 `κ` of cofinality witnesses `D_ (κ k) ≤ C_ k`. Well-definedness of the target
 compatibility uses downward directedness of the `D_` system. -/

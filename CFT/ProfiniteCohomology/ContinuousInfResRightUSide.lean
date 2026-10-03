@@ -243,6 +243,9 @@ maps.  This is the target of the parent task's term-wise natural iso; it mirrors
 the abstract `layerInfResRight` with the `(layerHom ↑U V).range` encoding of the
 layer subgroup `U/V`. -/
 -- blueprint.tex triviality:sylow (2) — the ↥U-side invariants RHS functor
+-- `@[implicit_reducible]`: a transparent wrapper — a `Functor` literal with `obj` the known
+-- `uSideLayerInvariantsObj` and `map` the known `uSideLayerInvariantsRightMap` (laws are proofs).
+@[implicit_reducible]
 noncomputable def uSideLayerInvariantsSystem : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := uSideLayerInvariantsObj A U n V
   map {P Q} f := uSideLayerInvariantsRightMap A U n

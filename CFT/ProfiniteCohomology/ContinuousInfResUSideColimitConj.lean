@@ -291,8 +291,8 @@ theorem uSideLayerInvariantsToApex_apply (V : LayerInfResIndexCat U)
               (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv x.1) := by
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have := layerHom_range_normal U V.obj.unop
-  simp only [uSideLayerInvariantsToApex, ModuleCat.comp_apply]
-  rfl
+  rw [uSideLayerInvariantsToApex, ModuleCat.comp_apply, ModuleCat.comp_apply,
+    ModuleCat.ofHom_apply, Submodule.subtype_apply]
 
 omit [TotallyDisconnectedSpace G] in
 /-- The per-layer conjugation endomorphism fixes the image under

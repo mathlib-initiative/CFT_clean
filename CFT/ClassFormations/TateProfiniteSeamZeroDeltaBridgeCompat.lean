@@ -68,6 +68,9 @@ This is the `M`-general form of `padicZeroTensorBridge`
 (`TateProfiniteZeroPadicBridge.lean`, there fixed to `M = A^G`), needed to peel the
 tensor-bridge plumbing off the layer-projection third-iso identity. -/
 -- blueprint.tex profinite-cohom:topology (ii) (generic `⊗ ℤ_p` tensor bridge)
+-- `@[implicit_reducible]`: a transparent wrapper — the composite `TensorProduct.comm` then
+-- `TensorProduct.congr (refl) (restrictScalars relabel)`, as for `padicZeroTensorBridge`.
+@[implicit_reducible]
 noncomputable def padicTensorBridgeGen (M : ModuleCat ℤ) (p : ℕ) [Fact p.Prime] :
     ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj M) ≃+
       TensorProduct ℤ M ℤ_[p] := by
@@ -111,6 +114,13 @@ theorem padicTensorBridgeGen_naturality (A : Rep ℤ G)
   | tmul s a =>
     rfl
 
+/-- `padicIntAddEquivAdicCompletion` is the additive equivalence underlying the ring
+equivalence `padicIntEquivAdicCompletion`; consumers rewrite with this lemma instead of
+unfolding the definition. -/
+theorem padicIntAddEquivAdicCompletion_apply (p : ℕ) [Fact p.Prime] (x : ℤ_[p]) :
+    padicIntAddEquivAdicCompletion p x = padicIntEquivAdicCompletion p x :=
+  rfl
+
 /-- **`Type 0` pure-tensor component.** The `Type 0` `p`-adic bridge
 `tensorPadic_equiv_invLim_padic` sends a pure tensor `x ⊗ 1` to the constant family
 whose `n`-th component is the class `[x]` in `B ⧸ pⁿB`. Unfolding the four-step
@@ -133,10 +143,7 @@ private theorem tensorPadic_equiv_invLim_padic_tmul_one_coe
     rw [TensorProduct.comm_tmul, TensorProduct.congr_tmul, LinearEquiv.refl_apply,
       AdicCompletion.ofTensorProductEquivOfFiniteNoetherian_apply,
       AdicCompletion.ofTensorProduct_tmul, AddEquiv.coe_toIntLinearEquiv,
-      show padicIntAddEquivAdicCompletion p (1 : ℤ_[p])
-          = (1 : AdicCompletion (Ideal.span {(p : ℤ)}) ℤ) from
-        map_one (padicIntEquivAdicCompletion p),
-      one_smul]
+      padicIntAddEquivAdicCompletion_apply, map_one, one_smul]
   rw [key, adicCompletionEquivInvLim_coe, AdicCompletion.of_apply]
   exact qm_mk _ x
 
@@ -183,6 +190,30 @@ theorem rTensor_congr_refl_comp {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y
       LinearMap.rTensor_tmul, LinearMap.comp_apply, LinearEquiv.coe_coe]
   | add u v hu hv => simp only [map_add, hu, hv]
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
+/-- `A^G` is a finitely generated `ℤ`-module for the `AddCommGroup.toIntModule` structure that
+`normPadicCofinalEquiv` and the base-change naturality of the `p`-adic bridge use on it: it is a
+submodule of the Noetherian `A.V`, transported along the identity from the `Submodule.module`
+copy. -/
+theorem invariants_moduleFinite_toIntModule (A : Rep ℤ G) [Module.Finite ℤ A] :
+    @Module.Finite ℤ ↥A.ρ.invariants _ _ (AddCommGroup.toIntModule _) := by
+  have hnoeth : IsNoetherian ℤ A.V := isNoetherian_of_isNoetherianRing_of_finite ℤ A.V
+  exact @Module.Finite.equiv ℤ (↥A.ρ.invariants) (↥A.ρ.invariants) _ _
+    A.ρ.invariants.module _ (AddCommGroup.toIntModule _)
+    (Module.Finite.iff_fg.mpr (hnoeth.noetherian _))
+    (@AddEquiv.toIntLinearEquiv (↥A.ρ.invariants) (↥A.ρ.invariants) _ _
+      A.ρ.invariants.module (AddCommGroup.toIntModule _) (AddEquiv.refl (↥A.ρ.invariants)))
+
+/-- Membership in `invLimPrimary B_ p` is the transition-compatibility of the components;
+consumers rewrite with this lemma instead of unfolding the definition. -/
+theorem mem_invLimPrimary_iff {B : Type*} [AddCommGroup B] {Λ : Type*}
+    (B_ : Λ → AddSubgroup B) (p : ℕ) (g : ∀ l, ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p)) :
+    g ∈ invLimPrimary B_ p ↔ ∀ l m (h : B_ l ≤ B_ m),
+      QuotientAddGroup.map (B_ l) (B_ m) (AddMonoidHom.id B)
+        (by rw [AddSubgroup.comap_id]; exact h) (g l : B ⧸ B_ l) = (g m : B ⧸ B_ m) :=
+  Iff.rfl
+
 /-- **Layer-component residual of `tateProfiniteZero_padic_addEquiv`.** After
 peeling the `tensorPadic` bridge off the finite target `(A^G/B_{U₀}) ⊗ ℤ_p` by
 injectivity, the `n`-th component of the bridge value of
@@ -213,33 +244,20 @@ theorem tateProfiniteZero_padic_addEquiv_layerComponent_evalAux
       = QuotientAddGroup.mk
           (↑(g.val U₀) : ↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A U₀) := by
   classical
-  -- Pin `A.hV2` as the ambient `Module ℤ A.V` (else `AddCommGroup.toIntModule ↑A`
-  -- competes with `A.ρ`'s baked module), mirroring `tateProfiniteZero_padic_addEquiv`.
-  let iAV : Module ℤ A.V := A.hV2
-  -- Since Mathlib #44219 the finiteness hypothesis is already stated over `A.hV2`.
-  have hAV : Module.Finite ℤ A.V := inferInstance
-  have hnoeth : IsNoetherian ℤ A.V := isNoetherian_of_isNoetherianRing_of_finite ℤ A.V
-  have hFG : A.ρ.invariants.FG := hnoeth.noetherian _
-  -- `Module.Finite ℤ A^G` over the `AddCommGroup.toIntModule` structure the base-change
-  -- naturality lemma forces on its source; transport the `Submodule.module` copy of `hFG`.
-  have hBfin : Module.Finite ℤ (↥A.ρ.invariants) :=
-    @Module.Finite.equiv ℤ (↥A.ρ.invariants) (↥A.ρ.invariants) _ _
-      A.ρ.invariants.module _ (AddCommGroup.toIntModule _)
-      (Module.Finite.iff_fg.mpr hFG)
-      (@AddEquiv.toIntLinearEquiv (↥A.ρ.invariants) (↥A.ρ.invariants) _ _
-        A.ρ.invariants.module (AddCommGroup.toIntModule _)
-        (AddEquiv.refl (↥A.ρ.invariants)))
-  -- `∀ l, Finite (A^G / B_l)` (each Tate layer is finite); needed so the peeled goal's
-  -- `kerPrimary (normFiltration A) p` families elaborate under the pinned module.
-  have hfin : ∀ l : OpenNormalSubgroup G,
-      Finite (↥A.ρ.invariants ⧸ normFiltration A l) := by
-    intro V
-    have := finite_tateProfiniteLayer A V 0
-    exact Finite.of_equiv _ (tateProfiniteLayerZeroIso A V).toLinearEquiv.toEquiv
+  have hBfin := invariants_moduleFinite_toIntModule A
+  have hfin := finite_invariants_quot_normFiltration A
   let iL : Module ℤ ↥(tateProfiniteZeroLayer A U₀) := (tateProfiniteZeroLayer A U₀).isModule
   have hLmod : Module.Finite ℤ ↥(tateProfiniteZeroLayer A U₀) := Module.Finite.of_finite
-  unfold tateProfiniteZero_padic_addEquiv normPadicCofinalEquiv
-  simp only [AddEquiv.trans_apply, LinearEquiv.coe_toAddEquiv]
+  -- Downward directedness of the norm filtration, and its cofinality in the `p`-adic one.
+  have hdir : ∀ V U : OpenNormalSubgroup G,
+      ∃ W : OpenNormalSubgroup G,
+        normFiltration A W ≤ normFiltration A V ∧ normFiltration A W ≤ normFiltration A U :=
+    fun V U => ⟨V ⊓ U, normFiltration_mono A inf_le_left, normFiltration_mono A inf_le_right⟩
+  have hcof := exists_normFiltration_le_smulRange A hd p hG
+  rw [tateProfiniteZero_padic_addEquiv_apply A hd p hG hfin hdir hcof,
+    normPadicCofinalEquiv_apply p _ hfin hdir hcof hdir (kerPrimary_directed _ p hdir)
+      (smulRange_pow_directed p) (smulRange_pow_le_kerPrimary _ p)
+      (kerPrimary_le_smulRange_pow _ p hcof)]
   erw [rTensor_congr_refl_comp p _ (tateProfiniteZeroLayerProj A U₀).hom]
   refine (tensorPadic_equiv_invLim_padic'_naturality_coe p _ _ n).trans ?_
   rw [AddEquiv.apply_symm_apply]
@@ -254,12 +272,6 @@ theorem tateProfiniteZero_padic_addEquiv_layerComponent_evalAux
   -- `kerPrimary … k ≤ pⁿ·A^G` and `normFiltration A k ≤ normFiltration A U₀`) together with the
   -- coset identity `[a]_{B_{U₀}} ≡ ↑(g.val U₀)  (mod pⁿ·L)`.
   -- === Step 3: cofinality witness `k` dominating `U₀` with `K_ k ≤ pⁿ·A^G` ===
-  -- `hdir` (downward directedness of the norm filtration), stated here so the
-  -- inner cofinal-equiv component reduces definitionally (proof-irrelevant match).
-  have hdir : ∀ V U : OpenNormalSubgroup G,
-      ∃ W : OpenNormalSubgroup G,
-        normFiltration A W ≤ normFiltration A V ∧ normFiltration A W ≤ normFiltration A U :=
-    fun V U => ⟨V ⊓ U, normFiltration_mono A inf_le_left, normFiltration_mono A inf_le_right⟩
   -- `K_l ≤ pⁿ·A^G` for some `l` (`kerPrimary_le_smulRange_pow`, fed by the cofinality of the
   -- norm filtration), then pass to `k = l ⊓ U₀`, which also dominates `U₀`.
   have := hfin
@@ -274,11 +286,8 @@ theorem tateProfiniteZero_padic_addEquiv_layerComponent_evalAux
   rw [invLimEquivOfCofinal_apply_coe (kerPrimary (normFiltration A) p)
       (fun m => ((smulAddHom ℤ (↥A.ρ.invariants)) ((p : ℤ) ^ m)).range)
       _ _ _ _ _ n k hK_pad]
-  -- The `k`-component of `invLimPrimary_equiv_invLim_ker` is definitionally
-  -- `(kerPrimaryQuotEquiv …).symm (g k)`.
-  rw [show ((invLimPrimary_equiv_invLim_ker (normFiltration A) p hdir g) :
-          ∀ l, ↥A.ρ.invariants ⧸ kerPrimary (normFiltration A) p l) k
-        = (kerPrimaryQuotEquiv (normFiltration A) p k).symm (g.val k) from rfl]
+  -- The `k`-component of `invLimPrimary_equiv_invLim_ker` is `(kerPrimaryQuotEquiv …).symm (g k)`.
+  rw [invLimPrimary_equiv_invLim_ker_apply_coe]
   obtain ⟨a, ha⟩ := QuotientAddGroup.mk_surjective
     ((kerPrimaryQuotEquiv (normFiltration A) p k).symm (g.val k))
   rw [← ha, qm_mk]
@@ -315,7 +324,7 @@ theorem tateProfiniteZero_padic_addEquiv_layerComponent_evalAux
     rw [map_sub, qm_mk]
     congr 1
     rw [hproj]
-    exact g.2 k U₀ hBk_U0
+    exact (mem_invLimPrimary_iff _ p g.1).1 g.2 k U₀ hBk_U0
   rw [← hqmw]
   have hmem := padicRange_le_comap p (qm hBk_U0) n hw
   rwa [AddSubgroup.mem_comap] at hmem
@@ -464,18 +473,13 @@ theorem tateProfiniteSeamZeroDelta_bridge_sourceSquare (S : ShortComplex (Rep �
     intro V
     have := finite_tateProfiniteLayer S.X₃ V 0
     exact Finite.of_equiv _ (tateProfiniteLayerZeroIso S.X₃ V).toLinearEquiv.toEquiv
-  -- Unfold the bridge into its three-equiv chain applied to `y`; the composite is
-  -- definitionally `padicEquiv.symm` of the `p`-Sylow/invLimPrimary image of `y`.
-  have hby : tateProfiniteZeroPSylow_padic_bridge S.X₃ hd₃ p hp y
-      = (tateProfinitePadicZero_invLimPrimary_addEquiv S.X₃ hd₃ p hp).symm
-          (invLimPSylow_addEquiv_invLimPrimary (normFiltration S.X₃) p
-            (abelianProfinitePSylow_congr p
-              (tateProfinite_zero_addEquiv_invLim S.X₃) y)) := rfl
   -- Extract exactly the `U₀`-layer via the residual third-iso component lemma, then
   -- identify that component with `layerZeroIso.hom (π_{U₀} y)` via
   -- `tateProfiniteπ_layerZeroIso_hom_apply`.
+  have hby := tateProfiniteZeroPSylow_padic_bridge_apply S.X₃ hd₃ p hp y
   rw [hby, tateProfinitePadicZero_invLimPrimary_addEquiv_symm_layerProj S.X₃ hd₃ p hp U₀,
     tateProfiniteπ_layerZeroIso_hom_apply]
+  simp only [invLimEval_apply]
   -- Both sides are now `1 ⊗ (U₀-component of the invLim image of y)`, defeq via the
   -- unfoldings of `abelianProfinitePSylow_congr` / `invLimPSylow_addEquiv_invLimPrimary`
   -- / `invLimEval`.

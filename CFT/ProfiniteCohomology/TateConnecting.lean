@@ -649,6 +649,9 @@ layer `Ĥ⁰(G/U₀, A''^{U₀}) = (A''^G / N_{G/U₀}A'')`, which is where the 
 boundary factors after applying the limit projection `tateProfiniteπ … U₀`. -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0, source id)
 -- blueprint.tex profinite-cohom:topology (ii)
+-- `@[implicit_reducible]`: a transparent wrapper — the composite of the known maps
+-- `TateCohomology.δ _ 0 ≫ (tateCohomologyIsoGroupCohomology _ 1).hom ≫ colimit.ι _ _ ≫ eqToHom _`.
+@[implicit_reducible]
 noncomputable def tateProfiniteδPSeamFixedLayer (S : ShortComplex (Rep ℤ G))
     (hS : S.ShortExact) (U₀ : OpenNormalSubgroup G)
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))

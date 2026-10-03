@@ -66,6 +66,9 @@ profinite Tate group onto the fixed trivializing layer `G/U₀`
 `H¹(G, S.X₁) = tateProfinite S.X₁ 1`). -/
 -- blueprint.tex dual:abstract (ii) Step 3 (degree-0 seam connecting map, integral)
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0, integral)
+-- `@[implicit_reducible]`: a transparent wrapper — the composite of the known maps
+-- `tateProfiniteπ … U₀ ≫ tateProfiniteδPSeamFixedLayer …`.
+@[implicit_reducible]
 noncomputable def tateProfiniteSeamZeroDeltaHom (S : ShortComplex (Rep ℤ G))
     (hS : S.ShortExact) (U₀ : OpenNormalSubgroup G)
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))

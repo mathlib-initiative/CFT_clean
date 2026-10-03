@@ -64,6 +64,9 @@ homology.  Naturality against the tower transition maps is
 `normImageCyclesToHomology`. -/
 -- blueprint.tex cf:universal-norms-lc (cycles ↠ homology, natural in the tower)
 -- blueprint.tex cf:flexibility
+-- `@[implicit_reducible]`: a transparent wrapper — `NatTrans.mk` whose components are the known
+-- maps `groupHomology.π _ n` (naturality is a proof field).
+@[implicit_reducible]
 noncomputable def residualNormImageCyclesToHomology (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     residualCyclesDiagram F U n ⟶ residualNormImageHomologyDiagram F U n where
@@ -84,6 +87,9 @@ cancelled against the mono `iCycles`.  Residual analogue of
 `chainsToCyclesDiagram`. -/
 -- blueprint.tex cf:flexibility (boundary Cₙ₊₁ → Zₙ, natural in the tower)
 -- blueprint.tex cf:universal-norms-lc
+-- `@[implicit_reducible]`: a transparent wrapper — `NatTrans.mk` whose components are the known
+-- maps `(inhomogeneousChains _).toCycles (n + 1) n` (naturality is a proof field).
+@[implicit_reducible]
 noncomputable def residualChainsToCyclesDiagram (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     residualChainsTermDiagram F U (n + 1) ⟶ residualCyclesDiagram F U n where

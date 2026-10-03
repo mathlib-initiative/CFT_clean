@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l39-2
 title: "Port 1 ClassFormations module(s), import level 39, slab 15: TateLES"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-1, port-classformations-l02-2, port-classformations-l07-1, port-classformations-l10-1, port-classformations-l17-1, port-classformations-l37-1, port-classformations-l38-1, port-profinitecohomology-l05-2]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,12 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 39).
+  2026-10 (worker): ported `CFT/ClassFormations/TateLES.lean` verbatim from `port-source`; it built green with no
+  edits (no retired names, no rc3 idioms, no file-level options). Only change: the module docstring's stale
+  "proof is deferred to `class-formations-5`" sentence replaced by a one-line description of the actual proof.
+  seamcheck: 0 theorems (the module holds a single `def`, `flexibility`); no seams, no tags, no annotations,
+  no `erw`, no long proofs. Full build green; `bash scripts/port-gate.sh` → GATE PASS.
+  Lessons:
+  - next time, a leaf module whose only declaration is a `def` assembling already-proved `IsIso` facts is a
+    one-build port: run `lake build` + the gate first before reading the whole cookbook — seamcheck reports
+    `checked: 0` for def-only modules, which is expected, not a checker failure.

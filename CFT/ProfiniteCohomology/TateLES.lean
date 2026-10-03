@@ -470,9 +470,13 @@ theorem tateProfiniteLES_exact₁ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     ((Functor.Initial.limitIso (trivializingIncl U₀) (tateProfiniteDiagram S.X₂ (i + 1) (by omega)))
       ≪≫ eqToIso (tateProfinite_of_nonpos S.X₂ (i + 1) (by omega)).symm)
     ?_ ?_) hR
-  · -- comm₁₂ : `φ₁.hom ≫ δ = limMap conn ≫ φ₂.hom`.
-    simp only [Iso.trans_hom, eqToIso.hom, tateProfiniteδNeg, Category.assoc,
-      eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Iso.hom_inv_id_assoc]
+  · -- comm₁₂ : `φ₁.hom ≫ δ = limMap conn ≫ φ₂.hom`. Fold `δ` with its equation lemma (`rw`):
+    -- `simp only [tateProfiniteδNeg]` delta-unfolds it, a hidden seam on the def
+    -- (port-slab-13-finalize, ours-blocked probe).
+    simp only [Iso.trans_hom, eqToIso.hom]
+    rw [tateProfiniteδNeg]
+    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+      Iso.hom_inv_id_assoc]
   · -- comm₂₃ : `φ₂.hom ≫ f = limMap wβ ≫ φ₃.hom`.
     simp only [Iso.trans_hom, eqToIso.hom,
       tateProfiniteMap_of_nonpos S.X₁ S.X₂ S.f (i + 1) (by omega), Category.assoc,

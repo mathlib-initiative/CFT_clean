@@ -89,7 +89,10 @@ private lemma resDualDiagCongr_inv_eq (e : G₁ ≃* G₂) (m : ℕ) :
     (resDualDiagCongr e m).inv
       = (dualStandardComplex_xIso k G₁ m).hom ≫ (resDiagCongr e (m + 1)).inv
           ≫ (Rep.resFunctor e.toMonoidHom).map (dualStandardComplex_xIso k G₂ m).inv := by
-  simp only [resDualDiagCongr, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv, Category.assoc]
+  refine Iso.inv_ext ?_
+  rw [resDualDiagCongr_hom]
+  rw [Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc,
+    ← Functor.map_comp, Iso.hom_inv_id, CategoryTheory.Functor.map_id]
 
 /-- Action of `(resDualDiagCongr e m).inv` on a `dualStandardComplex_xIso`-transported
 permutation generator: it reindexes the generator along `(relabelPi e (m+1)).symm`
@@ -122,7 +125,7 @@ private lemma resDualDiagCongr_roundtrip_single (e : G₁ ≃* G₂) (m : ℕ)
       = (dualStandardComplex_xIso k G₁ m).inv (MonoidAlgebra.single c (1 : k)) := by
   rw [resDualDiagCongr_inv_dsc_single, resDualDiagCongr_inv_dsc_single]
   rw [show (relabelPi e.symm (m + 1)).symm ((relabelPi e (m + 1)).symm c) = c from by
-    funext i; simp only [relabelPi_symm_apply, MulEquiv.symm_apply_apply]]
+    funext i; rw [relabelPi_symm_apply, relabelPi_symm_apply, MulEquiv.symm_apply_apply]]
 
 /-- The mirror of `resDualDiagCongr_roundtrip_single` with the two relabel isos
 applied in the opposite order (`e.symm` inner, `e` outer). -/
@@ -135,7 +138,7 @@ private lemma resDualDiagCongr_roundtrip_single' (e : G₁ ≃* G₂) (m : ℕ)
       = (dualStandardComplex_xIso k G₂ m).inv (MonoidAlgebra.single c (1 : k)) := by
   rw [resDualDiagCongr_inv_dsc_single, resDualDiagCongr_inv_dsc_single]
   rw [show (relabelPi e (m + 1)).symm ((relabelPi e.symm (m + 1)).symm c) = c from by
-    funext i; simp only [relabelPi_symm_apply, MulEquiv.apply_symm_apply]]
+    funext i; rw [relabelPi_symm_apply, relabelPi_symm_apply, MulEquiv.apply_symm_apply]]
 
 end DualReindexCancel
 
@@ -155,6 +158,7 @@ group-relabel chain iso `completeStandardComplexRelabelIso quotientBot.symm`
 (resolution side) and the source coefficient iso `botLayerSourceCoeffIso`
 (`res quotientBot.symm A^⊥ ≅ A`).  Same shape as `botRelabelNegCochain`. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta
+@[implicit_reducible]
 noncomputable def botBwdCoeff {A : Rep k H} {n : ℤ}
     (x : (completeStandardComplex k (H ⧸ (⊥ : Subgroup H))).X n ⟶ Rep.quotientToInvariants A
         (⊥ : Subgroup H)) :
@@ -372,7 +376,8 @@ lemma botFwdCoeff_botRelabelNegCochain (A : Rep k H) (N : ℕ) [NeZero N]
   -- conjugation `R_symm.f n ≫ F_symm.map (·) ≫ (botLayerSourceCoeffIso A).hom`
   -- by the reverse relabel/source-coefficient isos (`CompatDeflLayerBotRelabel`).
   have hbwd : botRelabelNegCochain A N y
-      = botBwdCoeff (deflNegCochain A (⊥ : Subgroup H) N y) := rfl
+      = botBwdCoeff (deflNegCochain A (⊥ : Subgroup H) N y) := by
+    rw [botRelabelNegCochain, botBwdCoeff]
   -- so the forward transport is split by the forward∘backward round-trip.
   rw [hbwd, botFwdCoeff_botBwdCoeff, eqToHom_refl, Category.comp_id]
 
@@ -424,7 +429,7 @@ lemma botLayer_shortExact (T : ShortComplex (Rep ℤ G)) (W : OpenNormalSubgroup
   let e : Rep.resFunctor (botQuotientEquiv (H := H)).toMonoidHom ≅
       Rep.quotientToInvariantsFunctor (k := ℤ) (⊥ : Subgroup H) :=
     NatIso.ofComponents (fun A => botLayerCoeffFwdIso A)
-      (fun {A B} f => by apply Rep.hom_ext; rfl)
+      (fun f => botLayerCoeffFwdIso_hom_naturality f)
   have : (Rep.quotientToInvariantsFunctor (k := ℤ)
       (⊥ : Subgroup H)).PreservesZeroMorphisms :=
     Functor.preservesZeroMorphisms_of_iso e

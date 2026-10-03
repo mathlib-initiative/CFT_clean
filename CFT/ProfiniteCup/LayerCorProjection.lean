@@ -504,7 +504,7 @@ theorem resLayerCup_eq_relabel (A B C : Rep k G) (phi : A ⊗ B ⟶ C)
           (groupCohomology.map_comp _ _ _ _ _).symm
       _ = groupCohomology.map (MonoidHom.id (H ⧸ U.subgroupOf H))
             (𝟙 (Rep.quotientToInvariants (Rep.res H.subtype C) (U.subgroupOf H))) (i + m).toNat :=
-          groupCohomology.map_congr hgid (by ext x; rfl) (i + m).toNat
+          groupCohomology.map_congr hgid (by rw [corLayerCoeffIso_hom]; ext x; rfl) (i + m).toNat
       _ = 𝟙 _ := groupCohomology.map_id (i + m).toNat
   have hbrC :
       (tateCohomologyIsoOfCompatiblePair (corLayerEquiv H U).symm
@@ -602,6 +602,7 @@ theorem corLayerRelabel_cancel (X : Rep k G) (H U : Subgroup G) [U.Normal]
     ← groupCohomology.map_id (n := n)
       (B := Rep.res (corLayerSubgroup H U).subtype (Rep.quotientToInvariants X U))]
   refine groupCohomology.map_congr hgid ?_ n
+  rw [corLayerCoeffIso_hom]
   ext x
   rfl
 
@@ -697,8 +698,7 @@ theorem profiniteLayerCup_cor_proj (A B C : Rep k G) (phi : A ⊗ B ⟶ C)
   -- The two relabel-transport cancellations (input second factor / output).
   have hcancelB := corLayerRelabel_cancel B H (U : Subgroup G) hUH m.toNat
   have hcancelC := corLayerRelabel_cancel C H (U : Subgroup G) hUH (i + m).toNat
-  rw [show (corLayerCoeffIso (A := C) (H := H) hUH).hom
-        = corLayerCoeff (A := C) (H := H) hUH from rfl] at hcancelC
+  rw [corLayerCoeffIso_hom] at hcancelC
   -- Unfold the layer atoms into their raw-`K` form.
   rw [layerRes_corLayerSubgroup_eq B H (U : Subgroup G) m.toNat,
       resLayerCup_eq_relabel A B C phi H (U : Subgroup G) hUH i m hm hq,

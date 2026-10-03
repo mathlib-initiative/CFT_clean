@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l33-1
 title: "Port 4 ProfiniteCohomology module(s), import level 33, slab 14: ContinuousInfResUSideColimitConj, SeamStabBridge, SylowVanish, TateSeamH1System"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-3, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2, port-profinitecohomology-l06-3, port-profinitecohomology-l08-2, port-profinitecohomology-l09-2, port-profinitecohomology-l11-1, port-profinitecohomology-l28-1, port-profinitecohomology-l29-1, port-profinitecohomology-l30-1, port-profinitecohomology-l31-1, port-profinitecohomology-l32-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,43 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 33).
+
+  2026-10-03 (worker, three sessions): all four modules ported, green, gate-clean.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row, TechDebt §C4) in
+    ContinuousInfResUSideColimitConj and TateSeamH1System.  SylowVanish follows the reshaped
+    continuous-cohomology API (`(continuousCohomology k G n).obj X` -> `continuousCohomology n X`,
+    CONTCOHOM_TOPREP.md §2) and is recorded under `modules` in tasks/sources/reshaped_modules.json
+    (it was not on the original list).
+  - Tagged `@[implicit_reducible]` (transparent wrappers; one verdict file each under
+    dashboard/definitions/): uSideLayerConjEndo, uSideColimConjNatTrans, uSideColimConjInvariants,
+    uSideLayerInvariantsColimForward, uSideLayerInvariantsToDiagram, uSideColimConjInvariantsιApex
+    (Conj); uSideLayerInvariantsSystem (ContinuousInfResRightUSide, a Functor literal over the already
+    tagged Obj/RightMap); layerQuot (TateSeamH1ChangeOfGroup); seamFunctorShortComplex(Padic),
+    seamConnectingNatTrans, seamRightNatTrans, seamColimMiddle/RightIsoPadic (TateSeamH1System);
+    tateProfiniteZeroPSylow_stab_bridge (SeamStabBridge).
+  - Declared seams: SeamStabBridge::tateProfiniteZeroPSylow_stab_bridge_factor12 and
+    ::tateProfiniteZeroPSylow_stab_bridge_map_naturality — the seam is in port-source's statement
+    (coercion through the degree-0 unfolding of `tateProfinite`, api-lemma verdict from l32-1).
+    TateSeamH1System keeps 2 core + 3 `.types` markers whose rows need only Mathlib definitions
+    (load-bearing for elaboration: removing the `.types` ones breaks calc/rw/simp, measured).
+    Conj's three `.types` markers were dropped (no longer load-bearing after the tags).
+  - Hidden seams removed by proof changes: uSideLayerInvariantsToApex_apply (terminal `rfl` ->
+    `rw [ModuleCat.ofHom_apply, Submodule.subtype_apply]`); uSideLayerConjEndo_fixed_hom_mem_invariants
+    (QuotientGroup.induction_on + congrArg of `E.hom` + Iso.inv_hom_id_apply, instead of
+    mk_surjective + an `hcanc` ladder).
+  - Long proofs: uSideLayerInvariantsColimForward_surjective (~110 lines after extracting
+    uSideLayerConjEndo_fixed_hom_mem_invariants) and tateProfiniteδPSeam_range_eq_seamColim (~120 after
+    extracting range_precomp_surj, isIso_colimit_ι_const) carry the three-question comments: length
+    intrinsic to the descent / seam argument, not circular.
+  Lessons:
+  - Next time, time the gate-mode seamcheck (`--cache none --upstream superset`, what the orchestrator
+    runs, one Lean process per module, 3600 s) before tagging: tagging wrappers moved 9 rows of
+    ContinuousInfResUSideColimitConj to HB-TIMEOUT at 400k, and each 40M recheck costs 40-300 s; a
+    FAIL at 40M (fixed_hom_mem_invariants) then pays the `.default` run + minimisation at 40M and held a
+    min-mode run for over an hour. Measured with .lake/run_s9.sh (~2000 s for the module after the fixes).
+  - Next time, probe one row without the driver: copy the generated .lake/seamcheck/<M>.<pid>.lean,
+    add `set_option Elab.async false`, scratch variants of the theorem, and a `run_cmd` calling
+    `SeamCheck.run v .implicit none {} (units := …)` on them (read the value from `.thmInfo`, not
+    `ConstantInfo.value?`, which is `none` for theorems); ~20 s per variant at 400k.
+  - Next time, watch for `obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective c`: it is a NOT-A-PI
+    `Function.Surjective` row at `.implicit`; `induction c using QuotientGroup.induction_on` is not.

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l41-3
 title: "Port 6 ClassFormations module(s), import level 41, slab 16: TateLESBoundaryZeroSnakeCoeff, TateLESBoundaryZeroSnakeMixedU, TateLESBoundaryZeroSnakeSourceTopology, TateLESBoundaryZeroSnakeTargetProjection, TateL"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l03-1, port-classformations-l07-1, port-classformations-l12-3, port-classformations-l13-1, port-classformations-l17-1, port-classformations-l19-2, port-classformations-l28-2, port-classformations-l40-2]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
@@ -67,3 +67,35 @@ notes: |
   Precedent: `unUnivNormFlexibilityLimitTopology_compactSpace` (UNFlexibilityLimitTopology.lean) is now that
   one-liner. If `unSnakeTargetLimit`/its topology are plain defs over `limit (unSnakeTargetDiagram …)`, they are
   transparent wrappers (tag `@[implicit_reducible]`) so the lemma applies without a seam.
+  Session 1 (2026-10-03, worker port-classformations-l41-3): all six modules ported, green, gate run.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row, §C4) in SourceTopology,
+    TargetTopology, ResidualNormColumnTate. Deprecations: `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq`,
+    `IsInducing.topologicalAddGroup` -> `isTopologicalAddGroup`.
+  - File-level `attribute [local instance] Fintype.ofFinite` (MixedU) deleted: not load-bearing.
+    All scoped `maxHeartbeats 400000` and `respectTransparency.types false` flags were dead (heartbeat
+    ones re-checked at 150000) and are gone. `unMixedSnakeδ_naturalityU` keeps `set_option linter.defProp
+    false in` (precedent `unMixedSnakeδ_naturality`, MixedHom).
+  - `unSnakeTargetLimitTopology_compactSpace` is now the `ModuleCat.limit_compactSpace_iInf_induced` one-liner
+    (reviewer pointer from l29-2; import of CFT.ForMathlib...Topology.Limits added).
+  - Tags (attribute commands): unSnakeTargetLayerToTateZero (cokernel.desc), unSnakeTargetInvLimIso
+    (limit.isoLimitCone), unSnakeTargetReconcileIso / tateδZeroSnakeTargetIso (Iso.trans composites),
+    unSnakeTargetLimitCone (Cone.mk of known point and eval legs — reviewer: confirm wrapper).
+    API lemmas: unMixedCoinvProj_τ₁/₂/₃, unSnakeTargetLimitCone_π_app, unSnakeTargetInvLimIso_hom_eval/_inv_π
+    (TateLESBoundaryZeroSnake.lean), invariantsOfInvariantsEquiv_symm_apply_coe (TateProfiniteZeroInvLim.lean),
+    unSnakeSourceToFixed_eq_comp_normKer. Extracted `layerNormQuot_t2Space` from the 106-line
+    `unSnakeTargetLayerToTateZero_continuous`.
+  - Declared + annotated (cause construction; verdicts in dashboard/definitions/): unLayerHomologyEquiv_unSnakeQ,
+    unSnakeCycleLift_continuous, unSnakeTargetReconcileIso_hom_comp_layerQuotMap,
+    tateδZeroSnakeTargetIso_hom_layer_eq — each still FAILs with every CFT definition of its load-bearing set
+    assumed implicit_reducible (seamprobe --assume), residual Mathlib-only.
+  Lessons:
+  - Next time, test a candidate tag with `scripts/seamprobe.py <Module> <decl> --assume <defs>` before
+    editing anything: when the theorem still FAILs with all `ours` assumed, the residual is upstream and the
+    honest outcome is declare + `difficult`, not more API lemmas (~10 tool calls saved per definition).
+  - Next time, read the full SEAMCHECK row with `lake env lean .lake/seamprobe.lean | grep SEAMCHECK | cut -f9-`:
+    seamprobe.py truncates rows at 400 chars, which hides the failing sub-term (the `ARG`/`NOT-A-PI` witness).
+  - Watch for `have h : X.τᵢ = ofHom … := rfl; rw [h]` component ladders on `S.mapNatTrans`-style defs: rfl
+    `_τᵢ` lemmas plus `ModuleCat.ofHom_comp`/`← Rep.coinvariantsMk_app_hom` in one `rw` make them seam-free,
+    whereas `simp only [mapNatTrans_τᵢ]` through an `implicit_reducible` tag does not fire.
+  - Watch for a trailing `rfl` that becomes "No goals" once `respectTransparency false` is added to declare a
+    seam: `simp` closes more under the flag; rebuild after inserting markers.

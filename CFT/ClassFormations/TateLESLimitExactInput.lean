@@ -123,6 +123,9 @@ noncomputable def unTateMiddleι (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ 
 (`(tateCohomologyFunctor n).map (unNormImageRepHom …)`, layerwise the `.g` norm map
 of the residual SES), whiskered to the cofinal subcategory. -/
 -- blueprint.tex cf:tate-les-lc (i) (β = j on layers)
+-- Transparent wrapper (a whiskered natural transformation):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def unTateMiddlej (A A'' : Rep k G) (j : A ⟶ A'') (n : ℤ) (hn : n ≤ -1) :
     unTateMiddleF₂ A A'' j n hn ⟶ unTateMiddleF₃ A A'' j n hn :=
   Functor.whiskerLeft (unNormImageSurjProperty A A'' j).ι

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-13-finalize
 title: 'Slab 13 finalize: verify the 32 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l30-1
@@ -62,3 +62,17 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.CofinalLayerHomTNPosResidualCoeffTransport, ClassFormations.DeflationCupProjectionNegOne, ClassFormations.DeflationCupProjectionNegSucc, ClassFormations.DeflationSurjNegCochain, ClassFormations.FlexibilityResidualLimitLiftClass, ClassFormations.HomLayerProfiniteFinite, ClassFormations.NegOneUNColumnDeltaValue, ClassFormations.ReciprocityRecNaturality, ClassFormations.RelativeTNFaithfulPontryagin, ClassFormations.ResidualNormImageTowerLimit, ClassFormations.TateLESExactA''Limit, ClassFormations.TateLESExactA''ZeroLimit, ClassFormations.UNResidualLayerCompact, Duality.FiniteLayerCupCochainZero, Duality.FiniteLayerCupNegContinuity, Duality.FiniteLayerCupTNAgreementPos, Duality.FiniteLayerDegOnePontryaginCoord, Duality.HomRepLayerPPartIso, ProfiniteCohomology.LayerTransportColimitIso, ProfiniteCohomology.TateConnecting, ProfiniteCup.CompatDeflLayerBothProfiniteNegOne, Profini
+
+  2026-10-03, port-slab-13-finalize (worktree_000312): slab 13 verified as a unit; report tasks/sources/slab-13-report.md,
+  dashboard/slabs/slab-13.json; TechDebt §P13, §F41 (renumbered from F40 on merge: port/cft took F40 for Edison's debt-reduction principle) and Part II sharpened (12 tasks marked harvested). One Lean change:
+  TateLES.tateProfiniteLES_exact₁ hid an `ours` seam on tateProfiniteδNeg behind an uncaptured heartbeat-DEFAULT-FAIL row the gate
+  does not judge; fixed proof-only (commit f367ec199, rw with the equation lemma instead of `simp only [tateProfiniteδNeg]`), probe OK.
+  Two `upstream` annotations added (TateLES). Follow-ups (non-blocking, depends_on []): port-slab-13-followup-1 (layerNormTransition
+  restructure + decide unTateMiddleContα, which stayed undecided: 6M probe > 110 min, 4M two-run probe heartbeat-limited) and
+  port-slab-13-finalize-1 (seamcheck: judge DEFAULT-FAIL rows in the in-run ours-blocked check).
+  Lessons:
+  - Next time, probe every uncaptured heartbeat-`DEFAULT-FAIL` row of an undeclared theorem with `seam_blockours_probe.py` even when its
+    `needs_ours` is empty: the trace is a prefix (TechDebt §F41, §20); `simp only [<our def>]` in its proof is the first suspect.
+  - Next time, run `bash scripts/port-gate.sh` under `setsid nohup … > .lake/gateN.log &` and poll for `GATE (PASS|FAIL)` on the log's
+    last lines: a tool interruption kills a foreground gate and orphans its seamcheck lean process (kill it before re-running).
+

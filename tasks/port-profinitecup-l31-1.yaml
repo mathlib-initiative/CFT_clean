@@ -86,3 +86,4 @@ notes: |
   - Next time a `Prop`-valued `def` bundles an `∃ … ∧ …` only to keep a parameter out from under an existential, tag it
     `@[implicit_reducible]` in the defining module: the producer's `exact ⟨…⟩` then passes seamcheck with no marker.
 
+  harvested: port-slab-13-finalize

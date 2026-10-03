@@ -72,3 +72,4 @@ notes: |
   - next time, when a term-mode proof of a fact about `f.comp S.subtype` applied to `y` is a hidden seam on
     `AddSubgroup.subtype`, rewrite with the definition's rfl `_apply` lemma first; the lemma is rfl-api and the
     remaining term then checks at `.implicit`.
+  harvested: port-slab-13-finalize

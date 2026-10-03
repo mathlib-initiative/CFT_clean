@@ -190,21 +190,6 @@ theorem rTensor_congr_refl_comp {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y
       LinearMap.rTensor_tmul, LinearMap.comp_apply, LinearEquiv.coe_coe]
   | add u v hu hv => simp only [map_add, hu, hv]
 
-omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
-  [TotallyDisconnectedSpace G] in
-/-- `A^G` is a finitely generated `ℤ`-module for the `AddCommGroup.toIntModule` structure that
-`normPadicCofinalEquiv` and the base-change naturality of the `p`-adic bridge use on it: it is a
-submodule of the Noetherian `A.V`, transported along the identity from the `Submodule.module`
-copy. -/
-theorem invariants_moduleFinite_toIntModule (A : Rep ℤ G) [Module.Finite ℤ A] :
-    @Module.Finite ℤ ↥A.ρ.invariants _ _ (AddCommGroup.toIntModule _) := by
-  have hnoeth : IsNoetherian ℤ A.V := isNoetherian_of_isNoetherianRing_of_finite ℤ A.V
-  exact @Module.Finite.equiv ℤ (↥A.ρ.invariants) (↥A.ρ.invariants) _ _
-    A.ρ.invariants.module _ (AddCommGroup.toIntModule _)
-    (Module.Finite.iff_fg.mpr (hnoeth.noetherian _))
-    (@AddEquiv.toIntLinearEquiv (↥A.ρ.invariants) (↥A.ρ.invariants) _ _
-      A.ρ.invariants.module (AddCommGroup.toIntModule _) (AddEquiv.refl (↥A.ρ.invariants)))
-
 /-- Membership in `invLimPrimary B_ p` is the transition-compatibility of the components;
 consumers rewrite with this lemma instead of unfolding the definition. -/
 theorem mem_invLimPrimary_iff {B : Type*} [AddCommGroup B] {Λ : Type*}
@@ -244,7 +229,7 @@ theorem tateProfiniteZero_padic_addEquiv_layerComponent_evalAux
       = QuotientAddGroup.mk
           (↑(g.val U₀) : ↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A U₀) := by
   classical
-  have hBfin := invariants_moduleFinite_toIntModule A
+  have hBfin := moduleFinite_invariants_toIntModule A
   have hfin := finite_invariants_quot_normFiltration A
   let iL : Module ℤ ↥(tateProfiniteZeroLayer A U₀) := (tateProfiniteZeroLayer A U₀).isModule
   have hLmod : Module.Finite ℤ ↥(tateProfiniteZeroLayer A U₀) := Module.Finite.of_finite
@@ -475,14 +460,13 @@ theorem tateProfiniteSeamZeroDelta_bridge_sourceSquare (S : ShortComplex (Rep �
     exact Finite.of_equiv _ (tateProfiniteLayerZeroIso S.X₃ V).toLinearEquiv.toEquiv
   -- Extract exactly the `U₀`-layer via the residual third-iso component lemma, then
   -- identify that component with `layerZeroIso.hom (π_{U₀} y)` via
-  -- `tateProfiniteπ_layerZeroIso_hom_apply`.
+  -- `tateProfinite_zero_addEquiv_invLim_coe_apply`.
   have hby := tateProfiniteZeroPSylow_padic_bridge_apply S.X₃ hd₃ p hp y
   rw [hby, tateProfinitePadicZero_invLimPrimary_addEquiv_symm_layerProj S.X₃ hd₃ p hp U₀,
-    tateProfiniteπ_layerZeroIso_hom_apply]
-  simp only [invLimEval_apply]
+    ← tateProfinite_zero_addEquiv_invLim_coe_apply]
   -- Both sides are now `1 ⊗ (U₀-component of the invLim image of y)`, defeq via the
-  -- unfoldings of `abelianProfinitePSylow_congr` / `invLimPSylow_addEquiv_invLimPrimary`
-  -- / `invLimEval`.
+  -- (`@[implicit_reducible]`) wrappers `abelianProfinitePSylow_congr` /
+  -- `invLimPSylow_addEquiv_invLimPrimary`.
   rfl
 
 /-- **The bridge-compatibility commuting square** relating `δ⁰`

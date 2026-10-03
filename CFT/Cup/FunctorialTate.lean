@@ -3052,10 +3052,10 @@ theorem tateCup_conj_general (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (H : Subgrou
           (Rep.res (conjSubgroup H σ).subtype C)
           ((Rep.resFunctor (conjSubgroup H σ).subtype).map φ) p q).hom
           ((tateConjGeneral A H σ p).hom.hom α ⊗ₜ[k] (tateConjGeneral B H σ q).hom.hom β) := by
-  -- Length (~50 lines, a fifth comments): necessary — one application of `tateCup_compatiblePair`, whose
-  -- pairing hypothesis `hφ` lives on `res (A ⊗ B)` vs `res A ⊗ res B`, so its two sides are computed
-  -- piecewise (seam-free; `port-slab-12-finalize`). Nothing to extract (single use); construction and
-  -- strategy are the direct ones.
+  -- Length (~50 lines, a fifth comments): necessary. One application of
+  -- `tateCup_compatiblePair`, whose pairing hypothesis `hφ` lives on `res (A ⊗ B)` vs
+  -- `res A ⊗ res B`, so its two sides are computed piecewise (seam-free, port-slab-12-finalize).
+  -- Nothing to extract (single use); construction and strategy are the direct ones.
   -- The general Tate conjugation iso `tateConjGeneral · H σ n` is by definition the
   -- compatible-pair Tate isomorphism
   -- `tateCohomologyIsoOfCompatiblePair ((MulAut.conj σ).subgroupMap H).symm (conjCoeffIso · H σ)

@@ -1,0 +1,38 @@
+schema_version: "1"
+id: port-slab-12-finalize-1
+title: "seamcheck/gate: judge `captured: false` rows that name `ours` constants (ours-blocked .default check) — two seams hid behind them in slab 12"
+status: open
+priority: high
+depends_on: []
+summary: "The gate reads `needs_ours` only for captured rows, so an uncaptured hidden row passes rule 2 whatever it unfolds. In slab 12, 2 of 9 uncaptured hidden rows naming CFT constants were real `ours` seams (Cup.FunctorialTate, fixed by port-slab-12-finalize). Add the ours-blocked strict check (dashboard/tools/seam_blockours_probe.py) to seamcheck for such rows and let the gate fail on it."
+description: |
+  ## Measured (port-slab-12-finalize, 2026-10-03; tasks/sources/slab-12-report.md §4)
+  `seamcheck.py` marks a FAIL row `captured: false` when its `.default` recording or minimisation does not converge; the
+  `needs` list is then an unminimised superset and `scripts/port_gate_check.py seams` skips the row (TechDebt §20, §P9).
+  Slab 12's 37 modules had 23 uncaptured rows, 9 of them hidden and naming CFT constants (7 in `CFT.Cup.FunctorialTate`, 1 in
+  `CFT.ProfiniteCup.LayerCorProjection`, 1 in `CFT.ProfiniteCohomology.TateConnecting`). The two-run stored-term probe
+  (`/tmp/hbprobe7d.py`: `.implicit` with s0 minus `ours`, and with all of s0) could not decide any of them: both runs FAILED
+  with the same error text on 8 of 9. The new probe `dashboard/tools/seam_blockours_probe.py <Module> <full names…>` re-runs
+  seamcheck's `strict` on the stored proof term at `.default`, refusing any `CFT.*` constant that does not already unfold at
+  `.implicit`: 7 rows `OK`, 2 `FAIL: ARG …` naming the unfolded body — `tateZeroPi_tateCup_zero_zero` (`simp only
+  [invariantsCup]`) and `tateCup_conj_general` (`simp only [cupCoeff, Foundations.conjCoeffIso, …]` and `simp only
+  [tateConjGeneral_eq_compatiblePair]`). Both were fixed (commits 2b9f88602, 3d53bf3ef) and re-checked `OK`; seamcheck still
+  reports them uncaptured (the `.default` recording unfolds the constants while searching, so s0 keeps them). Cost: 6–105 s
+  per row at 1M units (`BLOCK_UNITS`), one Lean process per module load (~5–40 s).
+
+  ## What to do
+  1. In seamcheck's template, for every FAIL row whose recorded set holds an `ours` constant and that ends `captured: false`,
+     run the ours-blocked `.default` check (copy the block from `seam_blockours_probe.py`; budget e.g. 1M units, a flag such as
+     `--uncaptured-ours-check-units`, on in the gate). Record the outcome in the row (`blockours: OK|FAIL|HB-TIMEOUT`, error
+     text truncated) and in the module summary.
+  2. `port_gate_check.py seams`: a hidden row with `blockours: FAIL` counts as hidden `ours` (rule 2); `HB-TIMEOUT` is listed
+     by name like an `hb-timeout` row. Old JSON without the field: say so.
+  3. Self-tests: a row-format case in `dashboard/tools/test_seamcheck_slices.py` and a gate case beside
+     `scripts/test_port_gate_hbtimeout.py`; add the latter to `scripts/port-gate.sh`.
+  4. Measure the wall-time cost on slab 12's three modules above (unsliced FunctorialTate took 21 min with `--cache none`;
+     `--slice-threshold 12 --slice-size 12` ~8 min) and write it in the port-gate.sh comment, as port-slab-11-finalize-1 did.
+  Validation of the check itself: the pre-fix FunctorialTate (`git show 2b9f88602^:CFT/Cup/FunctorialTate.lean`, compiled to a
+  scratch name as in TechDebt §20, `CFT.Scratch.X`) must report both rows FAIL; the current tree must report 0.
+  Do not change the strict check's default budget or the `.implicit` criterion.
+notes: |
+  Filed 2026-10-03 by port-slab-12-finalize (non-blocking: the slab's two seams are fixed; this closes the gate gap).

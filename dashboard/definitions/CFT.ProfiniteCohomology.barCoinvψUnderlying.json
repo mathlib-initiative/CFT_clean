@@ -6,9 +6,16 @@
    "fix": "what-if: allow `barCoinvψUnderlying` to unfold at .implicit (equivalent to tagging it `@[implicit_reducible]`)",
    "outcome": "no effect: barCoinvψUnderlying_mk fail(s) at exactly the same application node with the definition allowed as without it, so the definition is not load-bearing there (same node as DfUnderlying_mk: `freeMapφ_single_single` typed on the `Finsupp` carrier, used on the `Rep.free` carrier)",
    "evidence": "scratch probe .lake/probe/Probe.lean (seamcheck.py's `strict` checker, run on the stored proof terms with an explicit allow-list): the .implicit re-check with the 7 CFT definitions of the finalize's traces allowed to unfold reports the identical ARG failure for barCoinvψUnderlying_mk (probe.rows `[none]` vs `[ours]` lines); seamcheck (.lake/seams.json, 2026-09-30) marks the rows `captured: false`, i.e. its raw default-transparency trace, not a load-bearing set."
+  },
+  {
+   "fix": "restated the API lemma `barCoinvψUnderlying_mk`'s proof as a recorded rewrite chain `rw [barCoinvψUnderlying, Coinvariants.lift_mk, LinearMap.comp_apply, TensorProduct.map_tmul, Representation.IntertwiningMap.coe_toLinearMap, freeMapφ_single_single]` instead of `simp only [barCoinvψUnderlying, Coinvariants.lift_mk, …]`",
+   "outcome": "fixed: the old `simp only` applied the rfl-lemmas `barCoinvψUnderlying.eq_1` / `Coinvariants.lift_mk` as dsimp steps, so the stored term was a bare `congrArg (Coinvariants.mk _) (congrArg (tmul k (coeff.hom a)) (freeMapφ_single_single …))` whose type matched the statement only by unfolding `barCoinvψUnderlying` (ours-blocked `.default` probe: `FAIL: ARG congrArg (⇑(Representation.Coinvariants.mk …)) …`). With `rw` each equation is an explicit `Eq.mpr` step; the row now passes seamcheck's `.implicit` strict check outright (no seam at all), and the ours-blocked probe reports no failure",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc CFT.ProfiniteCohomology.barCoinvψUnderlying_mk: before `FAIL: ARG …`, after `SEAMCHECK barCoinvψUnderlying_mk thm OK`; seamcheck .lake/seams.json: hidden ours 0, hidden 19 (all upstream-only)",
+   "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-2",
+   "date": "2026-10-04"
   }
  ],
- "reason": "Not a transparent wrapper: a `Representation.Coinvariants.lift` carrying a well-definedness proof (S₁-invariance), so tagging is not licensed. Its API is the generator formula `barCoinvψUnderlying_mk (and barCoinvψ_f_mk)` (proved from the equation lemma + `Coinvariants.lift_mk`), which every consumer uses instead of unfolding. The recorded rows that mention it are Mathlib-side seams (see the per-theorem annotations in dashboard/annotations.json).",
- "task": "port-slab-02-fix-1",
- "date": "2026-09-30"
+ "reason": "Not a transparent wrapper: a `Representation.Coinvariants.lift` carrying a well-definedness proof (S₁-invariance), so tagging is not licensed. Its API is the generator formula `barCoinvψUnderlying_mk`, now proved by a recorded `rw` chain through the equation lemma + `Coinvariants.lift_mk` (seam-free at `.implicit`); every consumer uses it instead of unfolding. The earlier classification of `barCoinvψUnderlying_mk` as an upstream seam (port-slab-02-fix-1) was wrong: the ours-blocked probe showed the definition was load-bearing through simp's dsimp steps.",
+ "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-2",
+ "date": "2026-10-04"
 }

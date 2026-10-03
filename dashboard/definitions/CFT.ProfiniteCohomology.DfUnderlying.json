@@ -13,9 +13,16 @@
    "evidence": ".lake/scratch/HRSDabs2.lean: no errors",
    "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
    "date": "2026-10-04"
+  },
+  {
+   "fix": "restated the API lemma `DfUnderlying_mk`'s proof as a recorded rewrite chain `rw [DfUnderlying, Coinvariants.lift_mk, LinearMap.comp_apply, TensorProduct.map_tmul, Representation.IntertwiningMap.coe_toLinearMap, freeMapφ_single_single]` instead of `simp only [DfUnderlying, Coinvariants.lift_mk, …]`",
+   "outcome": "fixed: the old `simp only` applied the rfl-lemmas `DfUnderlying.eq_1` / `Coinvariants.lift_mk` as dsimp steps, so the stored term was a bare `congrArg (Coinvariants.mk _) (congrArg (tmul k (coeff.hom a)) (freeMapφ_single_single …))` whose type matched the statement only by unfolding `DfUnderlying` (ours-blocked `.default` probe: `FAIL: ARG congrArg (⇑(Representation.Coinvariants.mk …)) …`). With `rw` each equation is an explicit `Eq.mpr` step; the row now passes seamcheck's `.implicit` strict check outright (no seam at all), and the ours-blocked probe reports no failure",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc CFT.ProfiniteCohomology.DfUnderlying_mk: before `FAIL: ARG …`, after `SEAMCHECK DfUnderlying_mk thm OK`; seamcheck .lake/seams.json: hidden ours 0, hidden 19 (all upstream-only)",
+   "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-2",
+   "date": "2026-10-04"
   }
  ],
- "reason": "Not a transparent wrapper: a `Representation.Coinvariants.lift` carrying a well-definedness proof (S₁-invariance), so tagging is not licensed. Its API is the generator formula `DfUnderlying_mk (and Df_mk)` (proved from the equation lemma + `Coinvariants.lift_mk`), which every consumer uses instead of unfolding. The recorded rows that mention it are Mathlib-side seams (see the per-theorem annotations in dashboard/annotations.json).",
- "task": "port-slab-02-fix-1",
- "date": "2026-09-30"
+ "reason": "Not a transparent wrapper: a `Representation.Coinvariants.lift` carrying a well-definedness proof (S₁-invariance), so tagging is not licensed. Its API is the generator formula `DfUnderlying_mk`, now proved by a recorded `rw` chain through the equation lemma + `Coinvariants.lift_mk` (seam-free at `.implicit`); every consumer uses it instead of unfolding. The earlier classification of `DfUnderlying_mk` as an upstream seam (port-slab-02-fix-1) was wrong: the ours-blocked probe showed the definition was load-bearing through simp's dsimp steps.",
+ "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-2",
+ "date": "2026-10-04"
 }

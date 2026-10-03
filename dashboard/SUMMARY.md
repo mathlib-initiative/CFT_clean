@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-03** at `8b0b942b7` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-03** at `43d262d67` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -10,16 +10,16 @@ Generated **2026-10-03** at `8b0b942b7` · interactive dashboard: `dashboard/ind
 |---|---:|---:|
 | change *(soft)* | 1389 | 327 |
 | respectTransparency | 700 | 215 |
-| erw | 505 | 90 |
+| erw | 503 | 90 |
 | linter | 101 | 38 |
 | maxHeartbeats | 63 | 32 |
 | maxRecDepth | 29 | 20 |
 | other | 3 | 3 |
 | synth maxHeartbeats | 2 | 2 |
 | defeqAttrib | 2 | 1 |
-| **total (strict)** | **1405** | **270** |
+| **total (strict)** | **1403** | **270** |
 
-Severity: 572 medium · 833 low · 1389 soft
+Severity: 572 medium · 831 low · 1389 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -171,14 +171,14 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 `–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, `change` or linter suppressions only), which does not propagate through imports.
 
-## erw defeq bridges — 505 sites in 90 files
+## erw defeq bridges — 503 sites in 90 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 
 | module | erw rewrites |
 |---|---:|
 | `ProfiniteCohomology.HomologyRestrictionShapiroDesc` | 38 |
-| `Foundations.Tate` | 24 |
+| `Foundations.Tate` | 22 |
 | `Foundations.TateCorHomComplexRelabel` | 22 |
 | `Foundations.Transfer` | 22 |
 | `TateNakayama.Duality` | 19 |

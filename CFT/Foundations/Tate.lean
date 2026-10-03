@@ -881,6 +881,54 @@ private lemma moduleCatHomologyIso_inv_mk (S : ShortComplex (ModuleCat k)) [S.Ha
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
+-- blueprint.tex foundations:tate-def (Def. 1.11): the degree-(-1) tying map factored.
+/-- **`tateNegOneToH0` factored through the front homology identifications.** Peels
+`tateCohomologyNegOneIso` down to the leading `homologyIsoSc'`,
+`homologyIsoKernelDesc`, and the descended kernel inclusion into `coker (tateSC1).f`,
+followed by the bridge `tateCoker0Iso` and `H0Iso.inv`. Used as the `hmor2` step of
+`tateNegOneToH0_moduleCatHomologyClass`. -/
+private lemma tateNegOneToH0_eq (A : Rep k G) :
+    tateNegOneToH0 A
+      = ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).hom ≫
+          (tateSC1 A).homologyIsoKernelDesc.hom ≫
+          kernel.ι (cokernel.desc (tateSC1 A).f (tateSC1 A).g (tateSC1 A).zero) ≫
+          (tateCoker0Iso A).hom ≫ (groupHomology.H0Iso A).inv := by
+  have hmono1 : Mono (ModuleCat.ofHom A.ρ.invariants.subtype) :=
+    (ModuleCat.mono_iff_injective _).2 (Submodule.injective_subtype _)
+  have hmono2 : Mono (ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv) :=
+    mono_comp _ _
+  have hk5 : (kernelTateToNorm1 A).symm.hom ≫ kernel.ι (tateH0Norm A)
+      = kernel.ι (normCoinvariantsToInvariants A) ≫ (groupHomology.H0Iso A).inv := by
+    simp only [kernelTateToNorm1, Iso.trans_symm, Iso.symm_hom, Iso.trans_hom,
+      kernelIsIsoComp_inv, kernelCompMono_inv, Category.assoc, tateH0Norm, kernel.lift_ι,
+      kernel.lift_ι_assoc, IsIso.Iso.inv_hom]
+  have hk4 : (kernelCompMono (normCoinvariantsToInvariants A)
+          (ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)).hom
+        ≫ kernel.ι (normCoinvariantsToInvariants A)
+      = kernel.ι (normCoinvariantsToInvariants A ≫
+          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv) := by
+    simp only [kernelCompMono_hom, kernel.lift_ι]
+  have hk3 : (kernelIsIsoComp (tateCoker0Iso A).hom (normCoinvariantsToInvariants A ≫
+          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)).hom
+        ≫ kernel.ι (normCoinvariantsToInvariants A ≫
+          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)
+      = kernel.ι ((tateCoker0Iso A).hom ≫ normCoinvariantsToInvariants A ≫
+          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)
+          ≫ (tateCoker0Iso A).hom := by
+    simp only [kernelIsIsoComp_hom, kernel.lift_ι]
+  have hk2 : (kernelIsoOfEq (tateDescEq A)).hom
+        ≫ kernel.ι ((tateCoker0Iso A).hom ≫ normCoinvariantsToInvariants A ≫
+          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)
+      = kernel.ι (cokernel.desc (tateSC1 A).f (tateSC1 A).g (tateSC1 A).zero) := by
+    rw [kernelIsoOfEq_hom_comp_ι]
+  unfold tateNegOneToH0 tateCohomologyNegOneIso
+  simp only [Iso.trans_hom, Category.assoc]
+  rw [hk5, reassoc_of% hk4]
+  -- erw: `rw` fails on the implicit kernel object `(tateSC1 A).X₃` vs
+  -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); plain `rw [kernelIsIsoComp_hom, …]` too
+  erw [reassoc_of% hk3, reassoc_of% hk2]
+
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:tate-def (Def. 1.11): value of the tying map on the
 -- `Ĥ⁻¹`-class of a norm-kernel cycle.
 /-- **`tateNegOneToH0` on a norm-kernel cycle class.** For `a : A.V` with
@@ -909,48 +957,13 @@ lemma tateNegOneToH0_moduleCatHomologyClass (A : Rep k G) (a : A.V)
                     ModuleCat.hom_inv_apply, ha, map_zero]
                 exact LinearMap.mem_ker.mpr h⟩)))
       = (groupHomology.H0Iso A).inv.hom (((Rep.coinvariantsMk k G).app A).hom a) := by
-  have hmono1 : Mono (ModuleCat.ofHom A.ρ.invariants.subtype) :=
-    (ModuleCat.mono_iff_injective _).2 (Submodule.injective_subtype _)
-  have hmono2 : Mono (ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv) :=
-    mono_comp _ _
   set hs := (tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp) with hhs
-  -- The individual kernel-iso legs, each composed with the appropriate `kernel.ι`.
-  -- Proved in isolation so the `HasKernel` instances stay coherent.
-  have hk5 : (kernelTateToNorm1 A).symm.hom ≫ kernel.ι (tateH0Norm A)
-      = kernel.ι (normCoinvariantsToInvariants A) ≫ (groupHomology.H0Iso A).inv := by
-    simp only [kernelTateToNorm1, Iso.trans_symm, Iso.symm_hom, Iso.trans_hom,
-      kernelIsIsoComp_inv, kernelCompMono_inv, Category.assoc, tateH0Norm, kernel.lift_ι,
-      kernel.lift_ι_assoc, IsIso.Iso.inv_hom]
-  have hk4 : (kernelCompMono (normCoinvariantsToInvariants A)
-          (ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)).hom
-        ≫ kernel.ι (normCoinvariantsToInvariants A)
-      = kernel.ι (normCoinvariantsToInvariants A ≫
-          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv) := by
-    simp only [kernelCompMono_hom, kernel.lift_ι]
-  have hk3 : (kernelIsIsoComp (tateCoker0Iso A).hom (normCoinvariantsToInvariants A ≫
-          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)).hom
-        ≫ kernel.ι (normCoinvariantsToInvariants A ≫
-          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)
-      = kernel.ι ((tateCoker0Iso A).hom ≫ normCoinvariantsToInvariants A ≫
-          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)
-          ≫ (tateCoker0Iso A).hom := by
-    simp only [kernelIsIsoComp_hom, kernel.lift_ι]
-  have hk2 : (kernelIsoOfEq (tateDescEq A)).hom
-        ≫ kernel.ι ((tateCoker0Iso A).hom ≫ normCoinvariantsToInvariants A ≫
-          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)
-      = kernel.ι (cokernel.desc (tateSC1 A).f (tateSC1 A).g (tateSC1 A).zero) := by
-    rw [kernelIsoOfEq_hom_comp_ι]
   -- `tateNegOneToH0` factored through the leading `homologyIsoSc'` and the descended kernel.
   have hmor2 : tateNegOneToH0 A
         = hs.hom ≫ (tateSC1 A).homologyIsoKernelDesc.hom ≫
             kernel.ι (cokernel.desc (tateSC1 A).f (tateSC1 A).g (tateSC1 A).zero) ≫
-            (tateCoker0Iso A).hom ≫ (groupHomology.H0Iso A).inv := by
-    unfold tateNegOneToH0 tateCohomologyNegOneIso
-    simp only [Iso.trans_hom, Category.assoc]
-    rw [hk5, reassoc_of% hk4]
-    -- erw: `rw` fails on the implicit kernel object `(tateSC1 A).X₃` vs
-    -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); plain `rw [kernelIsIsoComp_hom, …]` too
-    erw [reassoc_of% hk3, reassoc_of% hk2]
+            (tateCoker0Iso A).hom ≫ (groupHomology.H0Iso A).inv :=
+    tateNegOneToH0_eq A
   -- Precompose with `homologyπ` and apply the generic homological fact.
   have hfull :
       (tateSC1 A).homologyπ ≫ hs.inv ≫ tateNegOneToH0 A
@@ -1034,54 +1047,6 @@ lemma tateCoker0Iso_naturality {A B : Rep k G} (φ : A ⟶ B) :
   erw [chainsMap_f_0_comp_chainsIso₀_assoc (MonoidHom.id G) φ]
   rw [show φ.toModuleCatHom = (forget₂ (Rep k G) (ModuleCat k)).map φ from rfl,
     (Rep.coinvariantsMk k G).naturality φ]
-
-set_option backward.isDefEq.respectTransparency false in
--- blueprint.tex foundations:tate-def (Def. 1.11): the degree-(-1) tying map factored.
-/-- **`tateNegOneToH0` factored through the front homology identifications.** Peels
-`tateCohomologyNegOneIso` down to the leading `homologyIsoSc'`,
-`homologyIsoKernelDesc`, and the descended kernel inclusion into `coker (tateSC1).f`,
-followed by the bridge `tateCoker0Iso` and `H0Iso.inv`. Mirrors the `hmor2` step of
-`tateNegOneToH0_moduleCatHomologyClass`. -/
-private lemma tateNegOneToH0_eq (A : Rep k G) :
-    tateNegOneToH0 A
-      = ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).hom ≫
-          (tateSC1 A).homologyIsoKernelDesc.hom ≫
-          kernel.ι (cokernel.desc (tateSC1 A).f (tateSC1 A).g (tateSC1 A).zero) ≫
-          (tateCoker0Iso A).hom ≫ (groupHomology.H0Iso A).inv := by
-  have hmono1 : Mono (ModuleCat.ofHom A.ρ.invariants.subtype) :=
-    (ModuleCat.mono_iff_injective _).2 (Submodule.injective_subtype _)
-  have hmono2 : Mono (ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv) :=
-    mono_comp _ _
-  have hk5 : (kernelTateToNorm1 A).symm.hom ≫ kernel.ι (tateH0Norm A)
-      = kernel.ι (normCoinvariantsToInvariants A) ≫ (groupHomology.H0Iso A).inv := by
-    simp only [kernelTateToNorm1, Iso.trans_symm, Iso.symm_hom, Iso.trans_hom,
-      kernelIsIsoComp_inv, kernelCompMono_inv, Category.assoc, tateH0Norm, kernel.lift_ι,
-      kernel.lift_ι_assoc, IsIso.Iso.inv_hom]
-  have hk4 : (kernelCompMono (normCoinvariantsToInvariants A)
-          (ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)).hom
-        ≫ kernel.ι (normCoinvariantsToInvariants A)
-      = kernel.ι (normCoinvariantsToInvariants A ≫
-          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv) := by
-    simp only [kernelCompMono_hom, kernel.lift_ι]
-  have hk3 : (kernelIsIsoComp (tateCoker0Iso A).hom (normCoinvariantsToInvariants A ≫
-          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)).hom
-        ≫ kernel.ι (normCoinvariantsToInvariants A ≫
-          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)
-      = kernel.ι ((tateCoker0Iso A).hom ≫ normCoinvariantsToInvariants A ≫
-          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)
-          ≫ (tateCoker0Iso A).hom := by
-    simp only [kernelIsIsoComp_hom, kernel.lift_ι]
-  have hk2 : (kernelIsoOfEq (tateDescEq A)).hom
-        ≫ kernel.ι ((tateCoker0Iso A).hom ≫ normCoinvariantsToInvariants A ≫
-          ModuleCat.ofHom A.ρ.invariants.subtype ≫ (cochainsIso₀ A).inv)
-      = kernel.ι (cokernel.desc (tateSC1 A).f (tateSC1 A).g (tateSC1 A).zero) := by
-    rw [kernelIsoOfEq_hom_comp_ι]
-  unfold tateNegOneToH0 tateCohomologyNegOneIso
-  simp only [Iso.trans_hom, Category.assoc]
-  rw [hk5, reassoc_of% hk4]
-  -- erw: `rw` fails on the implicit kernel object `(tateSC1 A).X₃` vs
-  -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); plain `rw [kernelIsIsoComp_hom, …]` too
-  erw [reassoc_of% hk3, reassoc_of% hk2]
 
 set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:tate-def (Def. 1.11): naturality of the degree-(-1) tying map.

@@ -2796,6 +2796,11 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     lemma the fix now cites too, not only the reported row (`port-slab-10-fix-2`).
     Watch for two `probe7d` runs on the same module: the script copy and its `.rows` file are named per module, so the
     second run clobbers the first; give the second copy a suffix (`probe7d_b.py`) (`port-slab-11-finalize`).
+    Run `seam_blockours_probe.py` at 1M units, one process per row in parallel (6–105 s per row); one sequential run
+    at 4M sat > 15 min on a single row without deciding (`port-slab-12-finalize`).
+    Next time a strict check hits `HB-TIMEOUT` at 400k, re-check it at 2M–40M before probing anything else: the
+    400k timeout is a search artefact, not a slow proof — slab 11's `tateLayerCor_naturality_atoms_zero` took 18 s to
+    time out at 400k and FAILED with a real `ARG Eq.refl …` in 24 s at 2M (`port-slab-11-finalize-1`).
   - An uncaptured row is often a proof shape the minimiser cannot finish, and reshaping puts it back under the
     gate: `simp … at h`/`simpa`/`change` on `congr($f (x ⊗ₜ y))` left three rows uncaptured, and an explicit
     `rw [ModuleCat.comp_apply, tensorHom_tmul, …] at h` captured them (`port-cup-l08-1`); a heartbeat `DEFAULT-FAIL`
@@ -2813,6 +2818,10 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     stored-term probe reports them as `ARG` mismatches on `Eq.refl`/`Eq.mp`. Explicit `rw` chains through API
     lemmas (`_hom_apply_tmul`, `_coe`, `_congr_of_eq`) cleared 5 of 7 such rows (`upstream-only-allowed: OK`),
     each in under 10 tool calls (`port-profinitecup-l26-1`).
+  - Next time a `captured: false` row names `CFT.*` constants in its unminimised set, run
+    `dashboard/tools/seam_allow_probe.py <Module> <decl> <candidates>` (seconds): the suspects were not the seam.
+    Watch for `simp [defs]` in place of a terminal `rfl`: the row stayed uncaptured, and with every `CFT.*` allowed the
+    probe failed at simp's own `Eq.refl` on `QuotientAddGroup.coe_mk'`: upstream (`port-profinitecohomology-l30-1`).
   - Next time, compute annotation keys with `dashboard/generate.py`'s `scan_files` + `occurrence_key`, not a hand
     regex: tactic-level markers are keyed by the tactic name (`::rw`, `::rw::1`), which the gate's declaration-key
     lookup never matches (`port-ledger-hygiene-1`).
@@ -3004,6 +3013,9 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
   ~4 min against ~15 min with the defaults (`port-profinitecohomology-l21-1`).
   A whole-tree run (321 modules, `--jobs 10 --cache none`) takes ~50 min wall clock; `Deflation`, `AcyclicResolution`
   and `InflationRestrictionGroupChange` exceed the 1500 s default — pass `--timeout 5400` (`port-slab-02-fix-3-1`).
+  Next time a fix touches a big module, time one rebuild before planning the rounds: `Cup.FunctorialTate` (3.1 kloc)
+  rebuilt in 13 s, so five fix-and-probe rounds cost < 10 min, while its unsliced seamcheck took 21 min — slice the
+  re-measure (`--slice-threshold`/`--slice-size` above) or probe only the named rows (`port-slab-12-finalize`).
 - **Two shapes that keep auxiliary constructions seam-free** (§C24). State helper lemmas over an
   abstract operator given by an existential (`∃ B₀ : _ →L[ℝ] _, ∀ v x, B₀ v x = …`) and pass the
   characterising equation as a hypothesis instead of introducing a `def` (`CompactBoundedExponent`:
@@ -3229,6 +3241,10 @@ textual substitution**, then compares signatures.
   `NakayamaMap` (closure: 227 absent modules, real level 46) was scheduled at level 1.
 - **Aggregator-only modules.** Next time, `git show port-source:<path>` first: a file with no declarations is a copy +
   full build + gate task, and the lakefile's `CFT.+` glob builds it without touching `CFT.lean` (`port-cup-l19-1`).
+- **Cost of a routine chunk.** Next time, budget ~15 tool calls for a short chunk whose imports are all landed:
+  copy from `port-source`, `sed` the map's existing rows (`fixedRep`, `tateδ`, `tateCohomologyFunctor`), `_` for
+  unused `fun` binders in def bodies, then `bash scripts/port-gate.sh` (~30 s when the build is warm;
+  `port-classformations-l30-2`).
 
 ## 22. Filling a licensed sorry
 
@@ -6180,6 +6196,13 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   `-l31-1`; of `port-slab-11-finalize-1`; and `port-slab-11-finalize` (checked by the operator before PR #31, marked here).
   Slab 12's other chunks were harvested by slab 11 (`port-classformations-l27-1`, `-l28-1`, `-l28-2`, `port-profinitecup-l27-2`)
   or have no lessons (seven empty chunks).
+- **Lessons-coverage check before PR #32 (operator, 2026-10-03; the §F38 rule).** The 63 `Lessons:` bullets of the 17 tasks
+  this finalize harvested were checked bullet by bullet against this file: 58 recorded, 5 not (the harvest's budget):
+  `port-classformations-l30-2` #2 (the cost of a routine chunk → §21), `port-profinitecohomology-l30-1` #2
+  (`seam_allow_probe.py` on an uncaptured row; `simp [defs]` in place of a terminal `rfl` → §20), `port-slab-11-finalize-1`
+  #1 (re-check an `HB-TIMEOUT` at 2M–40M first → §20), this finalize's #2 (`seam_blockours_probe.py` at 1M, one process per
+  row → §20) and #4 (time one rebuild before planning fix rounds → §20). All five inserted at those sections in PR #32 and
+  on `port/cft`, identical text.
 
 ---
 

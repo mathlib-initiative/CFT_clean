@@ -72,22 +72,38 @@ notes: |
     (removed ones compile under 150000/15000); 13 wrappers + `padicZeroTensorBridge` tagged `@[implicit_reducible]`;
     `invLimPrimary_equiv_invLim_ker_apply_coe` (rfl API lemma) replaces a `have := rfl; rw` ladder; extracted
     `bTrans_eq_of_nsmul_eq`, `finite_invariants_quot_normFiltration`, `moduleFinite_invariants_toIntModule`,
-    `tateProfinite_zero_addEquiv_invLim_coe_apply` (duplicated sub-proofs). One declared `ours` seam left:
-    `tateProfiniteZero_padic_addEquiv_naturality` (needs `normPadicCofinalEquiv`, `tateProfiniteZero_padic_addEquiv`,
-    verdict difficult, restructure filed as port-classformations-l31-2-1). `erw` kept: three `map_add` rewrites in
+    `tateProfinite_zero_addEquiv_invLim_coe_apply` (duplicated sub-proofs). `erw` kept: three `map_add` rewrites in
     `padicZeroTensorBridge_naturality` (each fails as `rw`, tested one at a time); `hx`, `hz` demoted to `rw`.
+  2026-10-03 (revision after review round 1):
+  - Ladders gone: `invLimPrimaryMap_coe`, `invLimNormMap_coe` (rfl, next to the defs, like the sibling `_coe`
+    lemmas) and `tateProfiniteZeroPSylow_padic_bridge_apply` (rfl, Finite instance as a hypothesis) replace the
+    `hPrim`, `hR`-`change` and `hbA`/`hbB` ladders. `hR` still closes by `rfl` against `tateProfiniteZeroLayerProj`
+    (tagged `@[implicit_reducible]`, no `_apply` lemma), commented in place.
+  - `normPadicCofinalEquiv` (UniversalNorms): its local `hdirQ`/`claimA`/`claimB` (+`hann`, now the existing private
+    `exists_primaryComponent_annihilator`) are top-level theorems `smulRange_pow_directed`,
+    `smulRange_pow_le_kerPrimary`, `kerPrimary_le_smulRange_pow`; body = composite of named terms; signature unchanged;
+    API `normPadicCofinalEquiv_apply` (rfl, witnesses free). `tateProfiniteZero_padic_addEquiv` (TateProfiniteNormMult):
+    API `tateProfiniteZero_padic_addEquiv_apply` (rfl, hfin/hdir/hcof free) + `exists_normFiltration_le_smulRange`.
+    Both verdicts now `api-lemma`; the round-1 `difficult` records were wrong (Prop arguments can be lemma
+    hypotheses). Child task port-classformations-l31-2-1 deleted (never on port/cft; its work is done here).
+  - `tateProfiniteZero_padic_addEquiv_naturality` split: the factor-square chain is
+    `normPadicCofinalEquiv_normFiltration_naturality` (keeps a measured `maxHeartbeats 400000`; passes the strict
+    check), the rest drops its heartbeat bump and is a hidden Mathlib-only seam (`AddEquiv.toIntLinearEquiv`, …),
+    annotated `upstream`.
   Lessons:
-  - Next time, a `set_option maxHeartbeats … in` is a declaration marker for seamcheck: a theorem that keeps a heartbeat
-    bump and needs a `CFT` definition is a *declared* `ours` seam and needs an annotation + verdict, so check the
-    seams of every bumped theorem, not only the hidden ones.
+  - Next time a definition is tactic-built with local proof `have`s, do not call an equation lemma "not statable":
+    take the Prop witnesses as free hypotheses and close by `rfl`; if the consumer then needs the witnesses, extract
+    them as theorems at the definition (here UniversalNorms, 317 dependents: full rebuild ~15 min on 96 cores).
+  - Next time, a `set_option maxHeartbeats … in` is a declaration marker for seamcheck, so check the seams of every
+    bumped theorem; and watch for such a row going `DEFAULT-FAIL` / `captured: false` (its `needs` is the unminimised
+    set, `--assume` cannot change it): split the expensive part into its own lemma so the rest is measurable.
   - Next time, re-measure inherited heartbeat bumps in one scratch compile: strip them all
     (`sed '/^set_option (synthInstance\.)?maxHeartbeats [0-9]+ in$/d'` into `.lake/scratch/X.lean`, `lake env lean`),
     keep only those that fail, then add file-level `maxHeartbeats 150000`/`synthInstance.maxHeartbeats 15000` to the
     scratch copy for the headroom check (here 14 -> 5 in four compiles, ~25 s each).
   - Watch for `rw [lemma _ _ x]` lines whose `_` proofs occur only on the right-hand side: they stay goals until a later
-    tactic assigns them, and the multigoal linter fires on every tactic in between; chaining the rewrites in one
-    `rw [a, b, c]` silences it without restating the proofs.
-  - Watch for `pkill -f <pattern>`: it matches the bash tool's own command line and kills the call (exit -15); find the
-    PID with `ps aux | grep "[p]attern"` instead.
-  - seamcheck on a 1400-line module with ~45 theorems took ~11 min (`--jobs 4`): run it under `nohup … &` and poll,
-    never inside a 600 s tool call, and do not rebuild the module while it runs.
+    tactic assigns them, and the multigoal linter fires on every tactic in between; passing the named witnesses
+    explicitly (or chaining the rewrites in one `rw [a, b, c]`) avoids it.
+  - seamcheck on a 1500-line module with ~50 theorems takes ~13 min (`--jobs 6`): launch it with
+    `setsid nohup … < /dev/null &` (a plain `( … & )` died with the tool call that timed out) and poll; find stray
+    PIDs with `ps aux | grep "[p]attern"`, never `pkill -f` (it matches the bash tool's own command line).

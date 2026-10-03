@@ -1,19 +1,14 @@
 {
  "definition": "CFT.ProfiniteCohomology.tateProfiniteZero_padic_addEquiv",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "API lemma: an `_eq` lemma stating the definition equals its final composite, so the consumer rewrites instead of `unfold`ing",
-   "outcome": "not statable: the composite `(invLimPrimary_equiv_invLim_ker B_ p hdir).trans ((invLimEquivOfCofinal (kerPrimary B_ p) Q hdirK hdirQ claimA claimB).trans (tensorPadic_equiv_invLim_padic' p).symm)` takes the proofs `hdirK`/`hdirQ`/`claimA`/`claimB`, which are local `have`s inside the tactic body of `normPadicCofinalEquiv` (claimB ~25 lines); the consumer works around it with one `rw` whose `_` arguments are filled by unification",
-   "evidence": "CFT/ProfiniteCohomology/UniversalNorms.lean:1417-1500 (`normPadicCofinalEquiv`), CFT/ProfiniteCohomology/TateProfiniteNormMult.lean:408 (`tateProfiniteZero_padic_addEquiv`); consumer proof in CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean (`unfold tateProfiniteZero_padic_addEquiv normPadicCofinalEquiv`)"
-  },
-  {
-   "fix": "what-if: treat both definitions as `implicit_reducible` (seamcheck `--assume`)",
-   "outcome": "the seam is NOT removed: the row keeps failing; the `Module ℤ` diamond transport (`AddEquiv.toIntLinearEquiv`, `AddEquiv.toLinearEquiv`, Mathlib) is load-bearing as well",
-   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --cache none --assume CFT.ProfiniteCohomology.tateProfiniteZero_padic_addEquiv,CFT.ProfiniteCohomology.normPadicCofinalEquiv --out .lake/seams_whatif.json CFT.ClassFormations.TateProfiniteZeroPadicBridge -> `tateProfiniteZero_padic_addEquiv_naturality` still FAILS with the same load-bearing set as without the assumption (LinearMap.toAddMonoidHom, AddEquiv.toIntLinearEquiv, Equiv.trans, AddEquivClass.toAddEquiv, AddEquiv.trans, AddEquiv.toLinearEquiv, + the two definitions)"
+   "fix": "API lemma `tateProfiniteZero_padic_addEquiv_apply` (CFT/ProfiniteCohomology/TateProfiniteNormMult.lean, `:= rfl`): `e x = TensorProduct.congr (identity toIntLinearEquiv) (LinearEquiv.refl ℤ ℤ_[p]) (normPadicCofinalEquiv p (normFiltration A) hfin hdir hcof x)` with `hfin`/`hdir`/`hcof` and the `Module.Finite` instance free; plus `exists_normFiltration_le_smulRange` (the `hcof` the consumer supplies, over the `AddCommGroup.toIntModule` structure). The consumer `tateProfiniteZero_padic_addEquiv_naturality` rewrites with it instead of `unfold`.",
+   "outcome": "works: the definition left the load-bearing set; the remaining seam of the consumer is Mathlib-only (annotated upstream). The definition's body and signature are unchanged.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams8.json CFT.ClassFormations.TateProfiniteZeroPadicBridge -> `tateProfiniteZero_padic_addEquiv_naturality` needs_ours = [] (needs: LinearMap.toAddMonoidHom, AddEquiv.toIntLinearEquiv, AddEquiv.toLinearEquiv, AddMonoidHom.toIntLinearMap); `normPadicCofinalEquiv_normFiltration_naturality` OK; full `lake build` green"
   }
  ],
- "reason": "Both definitions are tactic-built equivalences, not wrappers: tagging is not allowed, an equation lemma cannot be stated without restating proofs that live inside the tactic block, and the what-if shows that unfolding them alone would not make the consumer Mathlib-grade (the `Module ℤ` instance-diamond transport through `AddEquiv.toIntLinearEquiv` is intrinsic). The restructure that would at least turn them into composites of named terms (extract `hdirQ`/`claimA`/`claimB` as top-level lemmas in UniversalNorms) touches two landed modules with many importers; filed as task port-classformations-l31-2-1.",
+ "reason": "Tactic-built (instance plumbing across the two `Module ℤ` structures on `A^G`), so not a tag candidate; the `_apply` rfl lemma with free Prop arguments is the API.",
  "task": "port-classformations-l31-2",
  "date": "2026-10-03"
 }

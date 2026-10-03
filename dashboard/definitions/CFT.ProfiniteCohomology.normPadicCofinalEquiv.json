@@ -1,19 +1,14 @@
 {
  "definition": "CFT.ProfiniteCohomology.normPadicCofinalEquiv",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "API lemma: an `_eq` lemma stating the definition equals its final composite, so the consumer rewrites instead of `unfold`ing",
-   "outcome": "not statable: the composite `(invLimPrimary_equiv_invLim_ker B_ p hdir).trans ((invLimEquivOfCofinal (kerPrimary B_ p) Q hdirK hdirQ claimA claimB).trans (tensorPadic_equiv_invLim_padic' p).symm)` takes the proofs `hdirK`/`hdirQ`/`claimA`/`claimB`, which are local `have`s inside the tactic body of `normPadicCofinalEquiv` (claimB ~25 lines); the consumer works around it with one `rw` whose `_` arguments are filled by unification",
-   "evidence": "CFT/ProfiniteCohomology/UniversalNorms.lean:1417-1500 (`normPadicCofinalEquiv`), CFT/ProfiniteCohomology/TateProfiniteNormMult.lean:408 (`tateProfiniteZero_padic_addEquiv`); consumer proof in CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean (`unfold tateProfiniteZero_padic_addEquiv normPadicCofinalEquiv`)"
-  },
-  {
-   "fix": "what-if: treat both definitions as `implicit_reducible` (seamcheck `--assume`)",
-   "outcome": "the seam is NOT removed: the row keeps failing; the `Module ℤ` diamond transport (`AddEquiv.toIntLinearEquiv`, `AddEquiv.toLinearEquiv`, Mathlib) is load-bearing as well",
-   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --cache none --assume CFT.ProfiniteCohomology.tateProfiniteZero_padic_addEquiv,CFT.ProfiniteCohomology.normPadicCofinalEquiv --out .lake/seams_whatif.json CFT.ClassFormations.TateProfiniteZeroPadicBridge -> `tateProfiniteZero_padic_addEquiv_naturality` still FAILS with the same load-bearing set as without the assumption (LinearMap.toAddMonoidHom, AddEquiv.toIntLinearEquiv, Equiv.trans, AddEquivClass.toAddEquiv, AddEquiv.trans, AddEquiv.toLinearEquiv, + the two definitions)"
+   "fix": "restructure + API lemma: the four side conditions that were local `have`s of the tactic body are now named theorems in UniversalNorms.lean (`smulRange_pow_directed`, `smulRange_pow_le_kerPrimary` (old claimA), `kerPrimary_le_smulRange_pow` (old claimB), with `kerPrimary_directed`); the body is the displayed composite of named terms; `normPadicCofinalEquiv_apply` (`:= rfl`, all witnesses free hypotheses, Props so proof irrelevance closes it) states `e x = (tensorPadic_equiv_invLim_padic' p).symm (invLimEquivOfCofinal … (invLimPrimary_equiv_invLim_ker B_ p hdir x))`. Consumers rewrite with it instead of `unfold`.",
+   "outcome": "works: the definition left the load-bearing set of its only `unfold` consumer `tateProfiniteZero_padic_addEquiv_naturality` (CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean); the factor-square chain is now `normPadicCofinalEquiv_normFiltration_naturality`, which passes the strict check. Signature of the definition unchanged.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams8.json CFT.ClassFormations.TateProfiniteZeroPadicBridge -> `tateProfiniteZero_padic_addEquiv_naturality` needs_ours = [] (needs: LinearMap.toAddMonoidHom, AddEquiv.toIntLinearEquiv, AddEquiv.toLinearEquiv, AddMonoidHom.toIntLinearMap); `normPadicCofinalEquiv_normFiltration_naturality` OK; full `lake build` green"
   }
  ],
- "reason": "Both definitions are tactic-built equivalences, not wrappers: tagging is not allowed, an equation lemma cannot be stated without restating proofs that live inside the tactic block, and the what-if shows that unfolding them alone would not make the consumer Mathlib-grade (the `Module ℤ` instance-diamond transport through `AddEquiv.toIntLinearEquiv` is intrinsic). The restructure that would at least turn them into composites of named terms (extract `hdirQ`/`claimA`/`claimB` as top-level lemmas in UniversalNorms) touches two landed modules with many importers; filed as task port-classformations-l31-2-1.",
+ "reason": "A composite of named equivalences whose cofinality witnesses are proofs; the `_apply` rfl lemma is the API (not tagged: no consumer needs it unfolded at implicit transparency once the lemma exists). The earlier `difficult` record was wrong: an equation lemma can take the proof arguments as hypotheses (reviewer, round 1). The earlier `--assume` what-if row was a DEFAULT-FAIL capture (unminimised superset), so it could not show the effect of the assumption.",
  "task": "port-classformations-l31-2",
  "date": "2026-10-03"
 }

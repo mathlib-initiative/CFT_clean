@@ -29,13 +29,15 @@
   "task": "port-classformations-l31-2",
   "date": "2026-10-03"
  },
- "CFT.ClassFormations.TateProfiniteZeroPadicBridge::maxHeartbeats=400000::tateProfiniteZero_padic_addEquiv_naturality": {
-  "cause": "construction",
+ "CFT.ClassFormations.TateProfiniteZeroPadicBridge::upstream::tateProfiniteZero_padic_addEquiv_naturality": {
+  "cause": "upstream",
   "needs": [
-   "CFT.ProfiniteCohomology.tateProfiniteZero_padic_addEquiv",
-   "CFT.ProfiniteCohomology.normPadicCofinalEquiv"
+   "LinearMap.toAddMonoidHom",
+   "AddEquiv.toIntLinearEquiv",
+   "AddEquiv.toLinearEquiv",
+   "AddMonoidHom.toIntLinearMap"
   ],
-  "note": "Declared by its `set_option maxHeartbeats 400000 in` (load-bearing: times out at the default budget). The proof `unfold`s the two tactic-built equivalences to rewrite with the three factor squares; neither is a wrapper and no equation lemma can be stated without the proofs local to `normPadicCofinalEquiv`'s tactic body; seamcheck `--assume` both still fails (the `Module ℤ` diamond transport `AddEquiv.toIntLinearEquiv` is load-bearing too). Verdicts: difficult (dashboard/definitions/); restructure filed as port-classformations-l31-2-1.",
+  "note": "Hidden seam with no `CFT` constant left once the `unfold` of `tateProfiniteZero_padic_addEquiv`/`normPadicCofinalEquiv` was replaced by their API lemmas (`tateProfiniteZero_padic_addEquiv_apply`, `normPadicCofinalEquiv_apply`) and the factor squares were split into `normPadicCofinalEquiv_normFiltration_naturality` (passes the strict check). What unfolds is Mathlib's `Module ℤ` transport: the identity `AddEquiv.toIntLinearEquiv` between the `AddCommGroup.toIntModule` and `ModuleCat` `.isModule` structures on `A^G` (closing `rTensor_congr_transfer` with `fun _ => rfl`), and `AddMonoidHom.toIntLinearMap` vs the `ModuleCat` hom. Mathlib-design (two `Subsingleton`-equal `Module ℤ` instances); roadmap only. seamcheck: .lake/seams8.json.",
   "task": "port-classformations-l31-2",
   "date": "2026-10-03"
  },

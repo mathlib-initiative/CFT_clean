@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolution.fixedPointsToRow",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "add `fixedPointsToRow_hom_apply : (R.fixedPointsToRow q).hom w = barAug ≫ R.invariantToTrivialHom q w := rfl` and use it for the `hrow` step of fixedPointsToRow_comp_inhomIso (was `have hrow : … := rfl`)",
+   "outcome": "landed; fixedPointsToRow_comp_inhomIso no longer names fixedPointsToRow (its remaining needs are Mathlib-only); hidden_needs_ours 18 -> 17",
+   "evidence": "seamcheck .lake/seams2.json; PORT_GATE_BASE=port/cft port_gate_check.py seams -> hidden ours 0"
+  }
+ ],
+ "reason": "`ModuleCat.ofHom` of a linear map built from `invariantToTrivialHom`; consumers evaluate it through the API lemma instead of unfolding it.",
+ "task": "port-debt-foundations-acyclicresolution-2",
+ "date": "2026-10-03"
+}

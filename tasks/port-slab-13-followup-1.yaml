@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-13-followup-1
 title: 'Restructure the UN boundary-leg continuity so tateLESA''LimitExact needs no seam on layerNormTransition (CFT.ClassFormations.TateLESExactA''Limit); decide unTateMiddleContα'
 status: complete
-priority: default
+priority: high
 depends_on: []
 summary: The declared seam on `tateLESA'LimitExact` (CFT/ClassFormations/TateLESExactA'Limit.lean) cites a `difficult` verdict
   on `CFT.ClassFormations.layerNormTransition` whose own reason names the cure (a restructure not done for budget). Do the

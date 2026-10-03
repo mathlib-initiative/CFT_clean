@@ -56,6 +56,16 @@ replaced by `rw` in a scratch copy, whole file compiled); at every site `rw` fai
 * **(B)** the element lives in `(barResolution k S).complex.X i` / `(barMapψ ψ).f i`, the lemma
   is stated on `free k S (Fin i → S)` / `barFreeMapψ ψ i`.
 
+Task `port-debt-profinitecohomology-homologyrestrictionshapirodesc-1` (2026-10-03) replaced the
+(H), (B) and part of the (T) sites by API lemmas at the goal's spelling (`coinvariantsTensorMk`
+generators, `barMapψ_f_single`, `coinvBarD_mk_tprod`, `barCoinvψUnderlying_mk_tensorObj`,
+`barCoinvψ_f_chainsIso_single`).  The (C) sites of `indIso_homologyIsoNaturality` and
+`groupHomology.indIso_naturality` were re-tested: after unfolding Mathlib's
+`groupHomologyIsoTor` / `groupHomology.map` the goal itself is not type-correct at `.implicit`
+(`(barResolution k S).complex` vs `barComplex k S`, `groupHomology A n` vs the homology object),
+so `rw` cannot match; the (T) sites of `Df_comm_single` match a goal-spelled twin only with the
+declaration's transparency flag, so they stay.
+
 -- blueprint.tex foundations:shapiro (Prop 1.13)
 -/
 
@@ -332,9 +342,8 @@ noncomputable def DfUnderlying (i : ℕ) :
     DfUnderlying φ ψ hψ coeff i
         (Coinvariants.mk _ (a ⊗ₜ[k] single x (MonoidAlgebra.single g r)))
       = Coinvariants.mk _ (coeff.hom a ⊗ₜ[k] single (φ ∘ x) (MonoidAlgebra.single (φ g) r)) := by
-  simp only [DfUnderlying, Coinvariants.lift_mk, LinearMap.coe_comp, Function.comp_apply,
-    TensorProduct.map_tmul, Representation.IntertwiningMap.coe_toLinearMap,
-    freeMapφ_single_single]
+  rw [DfUnderlying, Coinvariants.lift_mk, LinearMap.comp_apply, TensorProduct.map_tmul,
+    Representation.IntertwiningMap.coe_toLinearMap, freeMapφ_single_single]
 
 /-- **Degreewise underlying `ModuleCat` map of the cross-group res-based normal-form
 chain map `D`.** -/
@@ -1544,9 +1553,8 @@ noncomputable def barCoinvψUnderlying (i : ℕ) :
     barCoinvψUnderlying ψ coeff i
         (Coinvariants.mk _ (a ⊗ₜ[k] single x (MonoidAlgebra.single g r)))
       = Coinvariants.mk _ (coeff.hom a ⊗ₜ[k] single (ψ ∘ x) (MonoidAlgebra.single (ψ g) r)) := by
-  simp only [barCoinvψUnderlying, Coinvariants.lift_mk, LinearMap.coe_comp, Function.comp_apply,
-    TensorProduct.map_tmul, Representation.IntertwiningMap.coe_toLinearMap,
-    freeMapφ_single_single]
+  rw [barCoinvψUnderlying, Coinvariants.lift_mk, LinearMap.comp_apply, TensorProduct.map_tmul,
+    Representation.IntertwiningMap.coe_toLinearMap, freeMapφ_single_single]
 
 -- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
 set_option backward.isDefEq.respectTransparency false in
@@ -1562,6 +1570,30 @@ lemma coinvBarD_mk {G : Type u} [Group G] {A : Rep.{u} k G} (i : ℕ)
   rw [← barComplex.d_def]
   exact coinvTensorObj_map_mk (k := k) (S := G) (A := A) ((barComplex k G).d (i + 1) i) a b
 
+/-- **`coinvBarD_mk` at the `tprod` spelling** of the coinvariants index, i.e. on the generator
+`Coinvariants.mk (A.ρ.tprod (free k G (Fin (i+1) → G)).ρ) (a ⊗ₜ b)` that the `Coinvariants.lift`
+descents (`barCoinvψUnderlying`, `DfUnderlying`) produce.  The `tprod`/`tensorObj` crossing
+happens once, in this statement's typing. -/
+lemma coinvBarD_mk_tprod {G : Type u} [Group G] {A : Rep.{u} k G} (i : ℕ)
+    (a : A) (b : Rep.free k G (Fin (i + 1) → G)) :
+    ModuleCat.Hom.hom
+        (((barComplex k G).coinvariantsTensorObj A).d (i + 1) i)
+        (Coinvariants.mk (A.ρ.tprod (Rep.free k G (Fin (i + 1) → G)).ρ) (a ⊗ₜ[k] b))
+      = Coinvariants.mk (A.ρ.tprod (Rep.free k G (Fin i → G)).ρ)
+          (a ⊗ₜ[k] (barComplex.d k G i).hom b) :=
+  coinvBarD_mk i a b
+
+/-- **`barCoinvψUnderlying_mk` on a generator spelled through the bar complex's
+`coinvariantsTensorObj`** (the spelling `coinvBarD_mk` produces): the coinvariants index is
+`(A₁ ⊗ (barComplex k S₁).X i).ρ` rather than `A₁.ρ.tprod (free k S₁ (Fin i → S₁)).ρ`.  The
+`tensorObj`/`tprod` crossing happens once, in this statement's typing. -/
+lemma barCoinvψUnderlying_mk_tensorObj (i : ℕ) (x : Fin i → S₁) (g : S₁) (r : k) (a : A₁) :
+    barCoinvψUnderlying ψ coeff i
+        (Coinvariants.mk _ (a ⊗ₜ[k] (single x (MonoidAlgebra.single g r) :
+            Rep.free k S₁ (Fin i → S₁))) : ((barComplex k S₁).coinvariantsTensorObj A₁).X i)
+      = Coinvariants.mk _ (coeff.hom a ⊗ₜ[k] single (ψ ∘ x) (MonoidAlgebra.single (ψ g) r)) :=
+  barCoinvψUnderlying_mk ψ coeff i x g r a
+
 /-- **Single-generator differential-compatibility for `barCoinvψ`.** -/
 lemma barCoinvψ_comm_single (j : ℕ) (a : A₁) (x : Fin (j + 1) → S₁) (g : S₁) (r : k) :
     ModuleCat.Hom.hom
@@ -1572,21 +1604,16 @@ lemma barCoinvψ_comm_single (j : ℕ) (a : A₁) (x : Fin (j + 1) → S₁) (g 
         (ModuleCat.Hom.hom
           (((barComplex k S₁).coinvariantsTensorObj A₁).d (j + 1) j)
           (Coinvariants.mk _ (a ⊗ₜ[k] single x (MonoidAlgebra.single g r)))) := by
-  rw [barCoinvψUnderlying_mk]
-  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-  erw [coinvBarD_mk (G := S₂) (A := A₂)]
+  rw [barCoinvψUnderlying_mk, coinvBarD_mk_tprod]
   rw [coinvBarD_mk (G := S₁) (A := A₁), barD_single, barD_single]
   simp only [tmul_add, tmul_sum, map_add, map_sum]
   congr 1
-  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-  · erw [barCoinvψUnderlying_mk]
+  · rw [barCoinvψUnderlying_mk_tensorObj]
     rw [map_mul]
     congr 2
   · refine Finset.sum_congr rfl fun jj _ => ?_
-    -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-    erw [barCoinvψUnderlying_mk]
+    rw [barCoinvψUnderlying_mk_tensorObj]
     rw [Fin.comp_contractNth (· * ·) (· * ·) (f := ⇑ψ) ψ.map_mul]
-    rfl
 
 /-- **The coinvariants-tensor image of `(coeff, barMapψ)`.**
 The middle factor of the change-of-group normal-form witness at the bar resolutions of the
@@ -1628,6 +1655,18 @@ lemma barCoinvψ_f_mk (i : ℕ) (x : Fin i → S₁) (g : S₁) (r : k) (a : A�
   simp only [barCoinvψ]
   exact barCoinvψUnderlying_mk ψ coeff i x g r a
 
+/-- **`barCoinvψ` on an `inhomogeneousChainsIso` generator.**  `barCoinvψ_f_mk` applied to the
+generator `chainsIso_hom_f_single'` produces, stated with the coinvariants element spelled as that
+lemma elaborates it (index and carrier unified from the iso's codomain, not from `barCoinvψ`'s
+domain), so consumers rewrite it by plain `rw`.  The carrier crossing happens once, here. -/
+lemma barCoinvψ_f_chainsIso_single [DecidableEq S₁] (i : ℕ) (g : Fin i → S₁) (a : A₁) :
+    ModuleCat.Hom.hom ((barCoinvψ ψ coeff).f i)
+        (ModuleCat.Hom.hom ((groupHomology.inhomogeneousChainsIso A₁).hom.f i) (Finsupp.single g a))
+      = Coinvariants.mk _
+          (coeff.hom a ⊗ₜ[k] Finsupp.single (ψ ∘ g) (MonoidAlgebra.single (1 : S₂) (1 : k))) := by
+  rw [chainsIso_hom_f_single']
+  exact (barCoinvψ_f_mk ψ coeff i g 1 1 a).trans (by rw [map_one])
+
 -- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
 set_option backward.isDefEq.respectTransparency false in
 /-- **STEP B: chain-level normal-form identity for the middle factor of `Φ_w`.**
@@ -1658,10 +1697,7 @@ theorem barMapψ_chainNaturality [DecidableEq S₁] [DecidableEq S₂] :
   refine ModuleCat.hom_ext (LinearMap.ext fun a => ?_)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
     Finsupp.lsingle_apply]
-  rw [chainsIso_hom_f_single', groupHomology.chainsMap_f_single, chainsIso_hom_f_single']
-  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-  erw [barCoinvψ_f_mk]
-  rw [map_one]
+  rw [barCoinvψ_f_chainsIso_single, groupHomology.chainsMap_f_single, chainsIso_hom_f_single']
 
 end CrossGroupBarChainMap
 

@@ -79,7 +79,11 @@ omit [TotallyDisconnectedSpace G] in
 -- `(univNormFamily A'').residualRep V ≡ (unSurjColumn A A'' j V).X₃` (`= unLayerRep A'' V`)
 -- presentation seam (defeq only up to the `Rep.subrepresentation` proof argument); the two
 -- degree-`(-1)` kernel-of-norm presentation isos `tateCohomologyNegOneIsoKerNorm` cancel only
--- across it.  Not covered by the transport API, as the parent module / sibling reconcilers.
+-- across it.  Our side of that seam is transparent (`univNormFamily`, `unSurjColumn`,
+-- `unSnakeSourceIsoKer` are `@[implicit_reducible]`; the other constructions are opened by API
+-- lemmas), so what must unfold is Mathlib's (`Rep.subrepresentation`, `ShortComplex.map`/`π₃`,
+-- `kernelCompMono`): the proof re-elaborates with every plain `CFT` definition of its constant
+-- closure `attribute [local irreducible]` (port-classformations-l42-3).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Source-frame reconciliation** (`-4-1-4-1`).  The two kernel presentations of the
 mixed-input source object `M.L₀.X₃` agree: the `U`-frame route
@@ -178,10 +182,17 @@ theorem unMixedSnakeSrcReconcile (hV : UNNormImageSurjAt A A'' j V) :
   --   `kUNTT ≫ subtype` seam is never re-entered by a motive.
   rw [hKB, ← Category.assoc (unSnakeQ A'' V), hQt]
   -- Goal: `(isoKer.hom ≫ ofHom kUNTT) ≫ ofHom subtype = kernel.ι (normVertUN.τ₃) ≫ f₁.τ₃`.
-  -- Both send the honest source element `z` to its coinvariants class `⟦z⟧`; the residualRep/X₃
-  -- seam is discharged by `rfl` at the level of underlying elements (no further `rw`).
+  -- Both send the honest source element `z` to its coinvariants class `⟦z⟧`.  Our three
+  -- constructions are opened through their API lemmas (`unMixedSnakeHomU_f₁`,
+  -- `unMixedCoinvProj_τ₃`, `kerUnLayerNormToTate_apply_coe`, `unSnakeSourceIsoKer_hom_apply_coe`);
+  -- the closing `rfl` is the Mathlib-level residualRep/X₃ (`Rep.subrepresentation`) and
+  -- `normVertUN.τ₃ ≡ ofHom unLayerNorm` (`ShortComplex.map`) presentation seam only.
   apply ModuleCat.hom_ext
   ext z
+  rw [unMixedSnakeHomU_f₁, unMixedCoinvProj_τ₃]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom, Submodule.subtype_apply]
+  refine (kerUnLayerNormToTate_apply_coe A'' V _).trans ?_
+  rw [Rep.coinvariantsMk_app_hom, unSnakeSourceIsoKer_hom_apply_coe]
   rfl
 
 omit [TotallyDisconnectedSpace G] in

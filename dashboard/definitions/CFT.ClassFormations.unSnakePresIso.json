@@ -4,8 +4,8 @@
  "tried": [
   {
    "fix": "`@[implicit_reducible]` on `unSnakePresIso` (TateLESBoundaryZeroSnakePresentation.lean), a transparent wrapper: the `≪≫` composite of three named isos (`unSnakePresQuotIso`, a `quotEquivOfEq` relabel, `cokernelIsoRangeQuotient.symm`).",
-   "outcome": "worked: `unSnakePresIso` and `unSnakeAug` leave the load-bearing set of `unMixedSnakeSrcReconcile` (TateLESBoundaryZeroSnakeMixedCore); the residual is Mathlib-only (upstream). Downstream build green.",
-   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore: before needs_ours [unSnakePresIso, unSnakeAug], after needs_ours []."
+   "outcome": "tagged as a transparent wrapper; downstream full `lake build` green. Not shown load-bearing for `unMixedSnakeSrcReconcile`: the earlier 'needs_ours [unSnakePresIso, unSnakeAug] -> []' reading came from heartbeat-truncated `.default` recordings (`captured: false`, `default_hb: true`) and proves nothing. The theorem's real `ours` dependencies were `unSnakeSourceIsoKer`, `kerUnLayerNormToTate`, `unMixedSnakeHomU` (closing `rfl`), now opened by API lemmas; the proof re-elaborates with this definition and every other plain CFT definition of its closure `attribute [local irreducible]`.",
+   "evidence": "`.lake/scratch/P7.lean` (the proof with `unSnakePresIso`, `unSnakeAug` and the 11 plain CFT definitions of its constant closure locally irreducible) elaborates with no error; ours-blocked probe result in the annotation note of `unMixedSnakeSrcReconcile`."
   }
  ],
  "reason": "Iso composite of named isos; tagging lets the element-level `rfl` close at implicit transparency without an `ours` unfolding.",

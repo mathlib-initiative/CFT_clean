@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeSourceIsoKer",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unSnakeSourceIsoKer` (TateLESBoundaryZeroSnakePresentation.lean), a transparent wrapper: it is literally `ModuleCat.kernelIsoKer (ModuleCat.ofHom (unLayerNorm A'' U))`; plus the consumer API lemma `unSnakeSourceIsoKer_hom_apply_coe : ((unSnakeSourceIsoKer A'' U).hom z).1 = (kernel.ι (ofHom (unLayerNorm A'' U))).hom z` (Mathlib's elementwise `kernelIsoKer_hom_ker_subtype_apply`).",
+   "outcome": "worked: the closing `rfl` of `unMixedSnakeSrcReconcile` (TateLESBoundaryZeroSnakeMixedCore) is preceded by `rw [unSnakeSourceIsoKer_hom_apply_coe]`; the proof re-elaborates with every remaining plain `CFT` definition of its closure `attribute [local irreducible]`. Full `lake build` green.",
+   "evidence": "Before: the proof with `attribute [local irreducible] unSnakeSourceIsoKer` failed at the final `rfl` (`Tactic rfl failed: The left-hand side ... is not definitionally equal`); same for `unMixedSnakeHomU` and `kerUnLayerNormToTate`. After: the proof with all 11 remaining plain CFT definitions of its constant closure locally irreducible elaborates with no error (.lake/scratch/P6.lean). Ours-blocked probe: see the annotation note of unMixedSnakeSrcReconcile."
+  }
+ ],
+ "reason": "Alias of a Mathlib iso; tagging plus the elementwise API lemma is the intended unfolding point.",
+ "task": "port-classformations-l42-3",
+ "date": "2026-10-03"
+}

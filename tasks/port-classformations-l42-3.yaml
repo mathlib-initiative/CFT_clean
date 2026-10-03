@@ -66,16 +66,27 @@ notes: |
     (`.types` marker), cites the existing `coeffInvariantsMapG` verdict; annotated `cause: construction`.
   - TateLESBoundaryZeroSnakeMixedCore: `unSnakePresIso` (iso composite) and `unSnakeAug` (`Submodule.map` along a
     named equiv) tagged `@[implicit_reducible]` in TateLESBoundaryZeroSnakePresentation.lean; `unMixedSnakeSrcReconcile`
-    becomes upstream-only (annotated `cause: upstream`), `unMixedSnakeTgtReconcile` convention-only. Marker on
+    stays declared (annotated `cause: upstream`, see revision below), `unMixedSnakeTgtReconcile` convention-only. Marker on
     `unSnakeδFactored_U_eq_normSESδ` removed (not load-bearing). `unMixedSnakeTgtReconcile` golfed (its epi argument
     re-proved `hRHS`). Extracting `hMι` as `unMixedSnakeL₀X₃Iso_hom_ι` into MixedHom tried and reverted: it needs the
     same respectTransparency marker (new declared seam for two consumers).
   - All `maxHeartbeats 400000` flags (3 in MixedCore, 1 in TargetProjection) dropped: everything compiles at 150000.
+  Revision 2026-10-03/04 (review round 1, C2): the earlier "needs_ours [unSnakePresIso, unSnakeAug] -> []" was read off
+    heartbeat-truncated rows (`captured: false`, `default_hb: true`) and proved nothing. Per-definition test instead:
+    the proof with `attribute [local irreducible] X` for each plain CFT constant of its closure. The closing `rfl`
+    needed `unSnakeSourceIsoKer` (now tagged: literally `ModuleCat.kernelIsoKer (ofHom _)`, + API lemma
+    `unSnakeSourceIsoKer_hom_apply_coe`), `kerUnLayerNormToTate` (existing `kerUnLayerNormToTate_apply_coe`) and
+    `unMixedSnakeHomU` (existing `unMixedSnakeHomU_f₁`, verdict api-lemma); with those rewrites the proof elaborates
+    with all 13 untagged-or-just-tagged CFT constants of its closure locally irreducible (`.lake/scratch/P7.lean`). `seam_blockours_probe.py` at 1M
+    units: heartbeat timeout both before (891 s, `whnf`) and after (874 s, `isDefEq`) -> undecided; a 3M run was
+    started (`.lake/probe-v3-3m.log`). The residualRep/X₃ seam named in the comment is on implicit_reducible CFT
+    definitions (`univNormFamily`, `residualRep`, `unSurjColumn`); what unfolds is Mathlib's.
   Lessons:
   - Next time, test every ported `maxHeartbeats` flag by sed-ing it to 150000 and building once before scoping it:
     all four here were obsolete (TechDebt.md §12 "unscoped maxHeartbeats").
   - Next time, when an `rfl` API lemma (`projA_U_quot_mk`) does not fire under `simp only`, try `rw [lemma]` after the
     simp before concluding it is mis-stated: here simp silently skipped it and `rw` closed the step.
-  - Next time, for a declared seam whose `needs` lists many Mathlib constants plus one or two of ours, tag our
-    iso-composite / `Submodule.map` wrappers first: the theorem then drops to `upstream` (no verdict debt) in one
-    rebuild (`seamcheck ... TateLESBoundaryZeroSnakeMixedCore`, needs_ours 2 -> 0).
+  - Next time, before reading `needs_ours` off a seamcheck row, check `captured`/`default_hb`: a heartbeat-truncated
+    row is a prefix (seamcheck.py header). For a declared row whose `seam_blockours_probe.py` also times out (here
+    ~880 s at 1M units), decide per definition with `attribute [local irreducible] <def>` on a scratch copy of the
+    proof: one elaboration per definition names the load-bearing `ours` ones.

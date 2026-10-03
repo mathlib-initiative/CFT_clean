@@ -4,8 +4,8 @@
  "tried": [
   {
    "fix": "`@[implicit_reducible]` on `unSnakeAug` (TateLESBoundaryZeroSnakePresentation.lean), a transparent wrapper: a single `Submodule.map` of `unSnakeAugKer` along the named equivalence `(unSnakeSourceIsoKer A'' U).toLinearEquiv.symm`.",
-   "outcome": "worked: together with the `unSnakePresIso` tag, removes both `CFT` constants from the load-bearing set of `unMixedSnakeSrcReconcile`; downstream build green.",
-   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore: before needs_ours [unSnakePresIso, unSnakeAug], after needs_ours []."
+   "outcome": "tagged as a transparent wrapper; downstream full `lake build` green. Not shown load-bearing for `unMixedSnakeSrcReconcile`: the earlier 'needs_ours [unSnakePresIso, unSnakeAug] -> []' reading came from heartbeat-truncated `.default` recordings (`captured: false`, `default_hb: true`) and proves nothing. The theorem's real `ours` dependencies were `unSnakeSourceIsoKer`, `kerUnLayerNormToTate`, `unMixedSnakeHomU` (closing `rfl`), now opened by API lemmas; the proof re-elaborates with this definition and every other plain CFT definition of its closure `attribute [local irreducible]`.",
+   "evidence": "`.lake/scratch/P7.lean` (the proof with `unSnakePresIso`, `unSnakeAug` and the 11 plain CFT definitions of its constant closure locally irreducible) elaborates with no error; ours-blocked probe result in the annotation note of `unMixedSnakeSrcReconcile`."
   }
  ],
  "reason": "Transport of a submodule along a named linear equivalence; no data of its own.",

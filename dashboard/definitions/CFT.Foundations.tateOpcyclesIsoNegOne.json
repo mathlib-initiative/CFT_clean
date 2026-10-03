@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tateOpcyclesIsoNegOne",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateOpcyclesIsoNegOne` immediately after the definition in CFT/Foundations/Tate.lean (commit 638fa242f), then rebuild of the module and the full tree",
+   "outcome": "landed: the tag typechecks, CFT.Foundations.Tate and the full `lake build` stay green; seamcheck of CFT.Foundations.Tate after the tag shows hidden `ours` 0 and no FAIL row naming this definition (its consumers' remaining seams are Mathlib-only: `ConnectData.cochainComplex`/`ConnectData.X`/`ConnectData.d`/`shortComplexFunctor'`, annotated `upstream`). The tag did not by itself let any flag of its consumers fall.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --out .lake/seams-tate-after.json CFT.Foundations.Tate: checked 81, hidden_needs_ours 0, fail_declared 33; python3 scripts/port_gate_check.py seams .lake/seams-tate-after.json CFT/Foundations/Tate.lean: rules 2-4 OK."
+  }
+ ],
+ "reason": "Transparent wrapper: `opcyclesIsoSc' ≪≫ opcyclesIsoCokernel ≪≫ tateCoker0Iso` iso relabel of `(tateComplex A).opcycles (-1)` with the coinvariants (CFT/Foundations/Tate.lean), same family as the 18 already-tagged seam isos of the module (e.g. `tateKer0Iso`, `tateCoker0Iso`). Tagged with an `attribute` line next to the definition (sigdiff-neutral) so consumers here and downstream see through the relabel at `.implicit`.",
+ "task": "port-debt-foundations-tate-1",
+ "date": "2026-10-03"
+}

@@ -1556,8 +1556,6 @@ noncomputable def barCoinvψUnderlying (i : ℕ) :
   rw [barCoinvψUnderlying, Coinvariants.lift_mk, LinearMap.comp_apply, TensorProduct.map_tmul,
     Representation.IntertwiningMap.coe_toLinearMap, freeMapφ_single_single]
 
--- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Generator formula for the differential of the plain bar `coinvariantsTensorObj`
 complex.**  The differential of `(barResolution k S)_S ⊗ A` at `(i+1) ⟶ i` acts on a
 coinvariants generator `⟦a ⊗ₜ b⟧` by applying the bar differential to the free-module factor. -/

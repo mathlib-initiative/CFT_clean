@@ -99,6 +99,12 @@ notes: |
     (out of budget after ~1200 s; listed, not failed by the gate); its superset names tateProfiniteMap (verdict api-lemma).
   - Unmeasured by the gate (default-transparency recheck times out, `captured: false`): TateLES.tateProfiniteLES_exact₂
     (superset needs tateProfiniteMap, verdict api-lemma) and continuous_tateProfiniteδNeg (deflation, api-lemma).
+  - Round 3 (review): extracted finalColimitIso_hom_comp_colimMap (colimit-side twin of initialLimitIso_hom_comp_limMap,
+    general J K C, proof `colimit.hom_ext` + `simp`) and used it at the six inline finality-naturality squares (exact₂_all,
+    comp_zero₃_pos, exact₃_pos, PadicLES_exact₁_w_pos, LES_exact₁_w_pos, LES_exact₁_pos); deleted the two `have … := rfl`
+    ladders (`hpre`, `hiso`) restating `colimitIso.hom = colimit.pre`. Restating `change`s for tateProfinitePadicMap in
+    comp_zero₃_pos/comp_zero₃ became `rw [tateProfinitePadicMap(, tateProfiniteδPNeg | tateProfiniteδPSeam)]`; the one
+    inside the `ShortComplex.mk` proof field of PadicLES_exact₂'s statement was left alone (statement text).
   - Gate (round 1): GATE PASS (163 theorems in 8 modules; hidden ours 0; declared ours 1).
 
   Lessons:
@@ -115,6 +121,9 @@ notes: |
   - Next time before writing a `difficult` verdict, read which tactic first fails in a no-marker scratch compile: the
     quoted error names the obstruction; a `simp` through `Int.toNat_one` inside an `eqToHom` drags the dite-defined
     object (tateProfinite) into `needs`, a general-`i` API lemma used by `have` at the literal avoids it.
+  - Next time you extract a naturality lemma for one side (limits), extract its dual (colimits) in the same pass and grep
+    for `colimit.pre_map` / `Final.colimitIso` restatements: a term-mode `colimit.pre_map` closing `colimitIso.hom ≫ …`
+    matches only at default transparency and puts `Functor.Final.colimitIso` in seamcheck's needs at every copy.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 32).

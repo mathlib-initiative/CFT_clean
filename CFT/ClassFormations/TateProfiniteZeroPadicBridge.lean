@@ -186,6 +186,21 @@ theorem invLim_pSylow_forward_mem
   intro l m h
   exact X.val.2 l m h
 
+omit [Fact p.Prime] [∀ l, Finite (B ⧸ B_ l)] in
+/-- Layerwise `m`-th roots of a compatible `p`-primary thread are compatible: for `m` coprime
+to `p`, if `bTrans (m • y_l) = m • y_{m'}` then `bTrans y_l = y_{m'}`, since `m•` is
+injective on `p`-primary elements (`nsmul_primary_eq_zero`). -/
+private theorem bTrans_eq_of_nsmul_eq (hp : p.Prime) {m : ℕ} (hpm : ¬ p ∣ m) {l m' : Λ}
+    (h : B_ l ≤ B_ m') (yl : ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p))
+    (ym : ↥(AddCommGroup.primaryComponent (B ⧸ B_ m') p))
+    (key : bTrans B_ h (m • (yl : B ⧸ B_ l)) = m • (ym : B ⧸ B_ m')) :
+    bTrans B_ h (yl : B ⧸ B_ l) = (ym : B ⧸ B_ m') := by
+  have hsub : bTrans B_ h (yl : B ⧸ B_ l) - (ym : B ⧸ B_ m') = 0 := by
+    apply nsmul_primary_eq_zero hp hpm
+      (sub_mem (map_mem_primaryComponent (bTrans B_ h) p yl.2) ym.2)
+    rw [smul_sub, ← map_nsmul, key, sub_self]
+  rwa [sub_eq_zero] at hsub
+
 /-- **Backward membership (the profinite `p`-Sylow crux).** The coerced thread of
 a compatible family of `p`-primary layer components lies in the prime-to-`p`-
 divisible subgroup `abelianProfinitePSylow p ↥(invLim B_)`: for each `m` coprime
@@ -209,30 +224,14 @@ theorem invLimPrimary_coe_mem_pSylow (g : ↥(invLimPrimary B_ p))
   have hcompat : ∀ l m' (h : B_ l ≤ B_ m'),
       bTrans B_ h (y l : B ⧸ B_ l) = (y m' : B ⧸ B_ m') := by
     intro l m' h
-    -- both sides are `p`-primary; `m•` is injective there.
-    have hmemL : bTrans B_ h (y l : B ⧸ B_ l) ∈
-        AddCommGroup.primaryComponent (B ⧸ B_ m') p :=
-      map_mem_primaryComponent (bTrans B_ h) p (y l).2
-    have hmemR : (y m' : B ⧸ B_ m') ∈ AddCommGroup.primaryComponent (B ⧸ B_ m') p :=
-      (y m').2
-    -- `m •` of both sides are equal (using `g` compatibility).
-    have key : m • bTrans B_ h (y l : B ⧸ B_ l) = m • (y m' : B ⧸ B_ m') := by
-      have hL : m • (y l : B ⧸ B_ l) = (g.val l : B ⧸ B_ l) := by
-        have := congrArg Subtype.val (hy l); simpa [nsmulPrimaryEndo_coe] using this
-      have hR : m • (y m' : B ⧸ B_ m') = (g.val m' : B ⧸ B_ m') := by
-        have := congrArg Subtype.val (hy m'); simpa [nsmulPrimaryEndo_coe] using this
-      have hgc : bTrans B_ h (g.val l : B ⧸ B_ l) = (g.val m' : B ⧸ B_ m') :=
-        (mem_invLimPrimary_iff' B_ p g.val).mp g.2 l m' h
-      calc m • bTrans B_ h (y l : B ⧸ B_ l)
-            = bTrans B_ h (m • (y l : B ⧸ B_ l)) := by rw [map_nsmul]
-        _ = bTrans B_ h (g.val l : B ⧸ B_ l) := by rw [hL]
-        _ = (g.val m' : B ⧸ B_ m') := hgc
-        _ = m • (y m' : B ⧸ B_ m') := hR.symm
-    -- cancel `m•` on the `p`-primary component
-    have hsub : bTrans B_ h (y l : B ⧸ B_ l) - (y m' : B ⧸ B_ m') = 0 := by
-      apply nsmul_primary_eq_zero hp hpm (sub_mem hmemL hmemR)
-      rw [smul_sub, key, sub_self]
-    rwa [sub_eq_zero] at hsub
+    -- cancel `m•` on the `p`-primary component, using the compatibility of `g`
+    refine bTrans_eq_of_nsmul_eq hp hpm h (y l) (y m') ?_
+    have hL : m • (y l : B ⧸ B_ l) = (g.val l : B ⧸ B_ l) := by
+      have := congrArg Subtype.val (hy l); simpa [nsmulPrimaryEndo_coe] using this
+    have hR : m • (y m' : B ⧸ B_ m') = (g.val m' : B ⧸ B_ m') := by
+      have := congrArg Subtype.val (hy m'); simpa [nsmulPrimaryEndo_coe] using this
+    rw [hL, hR]
+    exact (mem_invLimPrimary_iff' B_ p g.val).mp g.2 l m' h
   -- Assemble the preimage in `invLim`.
   refine ⟨⟨fun l => (y l : B ⧸ B_ l), (mem_invLim_iff' B_ _).mpr hcompat⟩, ?_⟩
   apply Subtype.ext
@@ -297,6 +296,16 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
+/-- The norm-filtration layers `A^G ⧸ N_{G/V} A^V` of a finitely generated `A : Rep ℤ G` are
+finite: they are the degree-`0` Tate layers, finite by `finite_tateProfiniteLayer`. Shared by
+the bridge and its naturality squares. -/
+theorem finite_invariants_quot_normFiltration (A : Rep.{0} ℤ G) [Module.Finite ℤ A]
+    (l : OpenNormalSubgroup G) :
+    Finite (↥(@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 A.ρ) ⧸ normFiltration A l) := by
+  have := finite_tateProfiniteLayer A l 0
+  exact Finite.of_equiv _ (tateProfiniteLayerZeroIso A l).toLinearEquiv.toEquiv
+
 /-- **The degree-`0` `p`-adic bridge** (`profinite-cohom:topology` (ii)): for a
 finitely generated discrete `A : Rep ℤ G` and a prime `p` with `p^∞ ∣ #G`,
 
@@ -319,10 +328,8 @@ noncomputable def tateProfiniteZeroPSylow_padic_bridge
     ↥(CFT.ClassFormations.abelianProfinitePSylow p ↥(tateProfinite A 0))
       ≃+ ↥(tateProfinitePadicZero A p) := by
   haveI hfin : ∀ l : OpenNormalSubgroup G,
-      Finite (↥(@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 A.ρ) ⧸ normFiltration A l) := by
-    intro V
-    have := finite_tateProfiniteLayer A V 0
-    exact Finite.of_equiv _ (tateProfiniteLayerZeroIso A V).toLinearEquiv.toEquiv
+      Finite (↥(@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 A.ρ) ⧸ normFiltration A l) :=
+    finite_invariants_quot_normFiltration A
   exact (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim A)).trans
     ((invLimPSylow_addEquiv_invLimPrimary (normFiltration A) p).trans
       (tateProfinitePadicZero_invLimPrimary_addEquiv A hd p hG).symm)
@@ -608,6 +615,21 @@ theorem invLimPSylow_addEquiv_invLimPrimary_naturality :
 end
 
 omit [TotallyDisconnectedSpace G] in
+/-- The `V`-component of the inverse-limit model of `Ĥ⁰(G, A)` is the layer iso applied to the
+projection `π_V` (`tateProfiniteπ_layerZeroIso_hom_apply`, read componentwise). -/
+theorem tateProfinite_zero_addEquiv_invLim_coe_apply (A : Rep ℤ G) (V : OpenNormalSubgroup G)
+    (x : ↥(tateProfinite A 0)) :
+    (tateProfinite_zero_addEquiv_invLim A x).1 V
+      = (tateProfiniteLayerZeroIso A V).hom ((tateProfiniteπ A 0 (le_refl (0 : ℤ)) V) x) := by
+  rw [← invLimEval_apply, tateProfiniteπ_layerZeroIso_hom_apply]
+
+-- Length (~50 lines, a third of them comments): necessary — a componentwise diagram chase
+-- through four independent facts, each an existing lemma: the layer map on representatives
+-- (`invLimLayerMap_mk`), the `V`-component of the `invLim` model (extracted as
+-- `tateProfinite_zero_addEquiv_invLim_coe_apply`, used twice), the projection compatibility
+-- `tateProfiniteMap_comp_π`, and the finite-layer naturality
+-- `tateProfiniteZeroLayerProj_layerIso_naturality`. No construction to fix; not circular.
+omit [TotallyDisconnectedSpace G] in
 /-- **Factor-1 naturality square** (`profinite-cohom:topology` (ii)): the
 inverse-limit model equivalence `tateProfinite_zero_addEquiv_invLim` intertwines
 the degree-`0` profinite map `tateProfiniteMap A B f 0` with the componentwise
@@ -652,16 +674,9 @@ theorem tateProfinite_zero_addEquiv_invLim_naturality (A B : Rep ℤ G) (f : A �
   -- `q_A = (layerIso A V).hom (π_A x)`.
   have hqAeq : qA = (tateProfiniteLayerZeroIso A V).hom
       ((tateProfiniteπ A 0 (le_refl (0 : ℤ)) V) x) := by
-    rw [hqA, ← invLimEval_apply, ← tateProfiniteπ_layerZeroIso_hom_apply A V x]
+    rw [hqA, tateProfinite_zero_addEquiv_invLim_coe_apply]
   -- LHS `V`-component: `(layerIso B V).hom (π_B (map x))`.
-  have hL : (tateProfinite_zero_addEquiv_invLim B
-        ((tateProfiniteMap A B f 0).hom x)).1 V
-      = (tateProfiniteLayerZeroIso B V).hom
-          ((tateProfiniteπ B 0 (le_refl (0 : ℤ)) V)
-            ((tateProfiniteMap A B f 0).hom x)) := by
-    rw [← invLimEval_apply,
-      ← tateProfiniteπ_layerZeroIso_hom_apply B V ((tateProfiniteMap A B f 0).hom x)]
-  rw [hL, hR]
+  rw [tateProfinite_zero_addEquiv_invLim_coe_apply, hR]
   -- Projection compatibility of the profinite map at `V`.
   have hcompπ := congrArg (fun mm => (ModuleCat.Hom.hom mm) x)
     (tateProfiniteMap_comp_π A B f 0 (le_refl (0 : ℤ)) V)
@@ -824,7 +839,8 @@ theorem kerPrimaryQuotEquiv_symm_naturality [Fact p.Prime]
 set_option maxHeartbeats 400000 in
 -- The final defeq check between the two induced-map component families unfolds
 -- `kerPrimaryQuotEquiv` (a first-isomorphism equiv) over the `invLim`/`invLimPrimary`
--- carriers; it does not fit 150000 (75 % of the default) (measured 2026-10: fails at the default budget; port-classformations-l31-2).
+-- carriers; it passes at the default 200000 but not at 150000, the 75 % headroom
+-- TechDebt §12 asks for (measured, port-classformations-l31-2).
 omit [TotallyDisconnectedSpace G] in
 /-- **Square 1: `invLimPrimary_equiv_invLim_ker` is natural in the base change.**
 The canonical equiv `invLimPrimary_equiv_invLim_ker (normFiltration ·) p`
@@ -950,7 +966,7 @@ theorem tensorPadic_equiv_invLim_padic'_naturality [Fact p.Prime]
 set_option synthInstance.maxHeartbeats 80000 in
 -- Instance search for the `AddCommGroup` structures of the nested `invLim`/`QuotientAddGroup`/
 -- `kerPrimary`/`range` carriers fails at the default `synthInstance` budget
--- (measured 2026-10: fails at the default budget; port-classformations-l31-2).
+-- (measured, port-classformations-l31-2).
 omit [TotallyDisconnectedSpace G] in
 /-- **Square 2 (`dual-…-6-3`): the cofinality comparison `invLimEquivOfCofinal`
 is natural under base change.** For `f : A ⟶ B` the canonical cofinality iso
@@ -1156,11 +1172,27 @@ theorem tateProfinitePadicZero_invLimPrimary_addEquiv_eq
           (tateProfiniteZero_padic_addEquiv A hd p hG).symm :=
   rfl
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- `A^G` is a finite `ℤ`-module for the `AddCommGroup.toIntModule` structure: transported
+from `invariantsFunctor_moduleFinite`, which is stated over the `ModuleCat` `.isModule`. -/
+theorem moduleFinite_invariants_toIntModule [Module.Finite ℤ A] :
+    @Module.Finite ℤ ↥A.ρ.invariants _ _ (AddCommGroup.toIntModule _) :=
+  @Module.Finite.equiv ℤ ↥A.ρ.invariants ↥A.ρ.invariants _ _
+    ((Rep.invariantsFunctor ℤ G).obj A).isModule _ (AddCommGroup.toIntModule _)
+    (invariantsFunctor_moduleFinite A)
+    (@AddEquiv.toIntLinearEquiv ↥A.ρ.invariants ↥A.ρ.invariants _ _
+      ((Rep.invariantsFunctor ℤ G).obj A).isModule (AddCommGroup.toIntModule _)
+      (AddEquiv.refl ↥A.ρ.invariants))
+
+-- Length (~40 lines): the duplicated finiteness preliminaries were extracted
+-- (`moduleFinite_invariants_toIntModule`, `finite_invariants_quot_normFiltration`); what is left
+-- is the `Module ℤ` instance set-up, one `rw` through the three factor squares, and the
+-- transport bridge `rTensor_congr_transfer` — each step an existing lemma. Not circular.
 set_option maxHeartbeats 400000 in
 -- The final `exact` unifies the goal (built from `unfold`ing the packaged equiv) with
 -- the generic transport lemma across the `Module ℤ` invariants diamond; the resulting
 -- `isDefEq` work times out at the default budget
--- (measured 2026-10: fails at the default budget; port-classformations-l31-2).
+-- (measured, port-classformations-l31-2).
 /-- **Factor: base-change naturality of `tateProfiniteZero_padic_addEquiv`.**
 The canonical equiv `invLimPrimary (normFiltration A) p ≃+ A^G ⊗ ℤ_[p]` intertwines
 `invLimPrimaryMap A B f p` (on the `varprojlim` side) with the base change
@@ -1181,35 +1213,18 @@ theorem tateProfiniteZero_padic_addEquiv_naturality
   let iAV : Module ℤ A.V := A.hV2
   let iBV : Module ℤ B.V := B.hV2
   -- `ℤ`-finiteness of the invariants `A^G`, `B^G` over the `AddCommGroup.toIntModule`
-  -- structure (transported from `invariantsFunctor_moduleFinite`, which is stated
-  -- over the `ModuleCat` `.isModule`); consumed by the three factor-square rewrites.
-  have hAfin : @Module.Finite ℤ ↥A.ρ.invariants _ _ (AddCommGroup.toIntModule _) :=
-    @Module.Finite.equiv ℤ ↥A.ρ.invariants ↥A.ρ.invariants _ _
-      ((Rep.invariantsFunctor ℤ G).obj A).isModule _ (AddCommGroup.toIntModule _)
-      (invariantsFunctor_moduleFinite A)
-      (@AddEquiv.toIntLinearEquiv ↥A.ρ.invariants ↥A.ρ.invariants _ _
-        ((Rep.invariantsFunctor ℤ G).obj A).isModule (AddCommGroup.toIntModule _)
-        (AddEquiv.refl ↥A.ρ.invariants))
-  have hBfin : @Module.Finite ℤ ↥B.ρ.invariants _ _ (AddCommGroup.toIntModule _) :=
-    @Module.Finite.equiv ℤ ↥B.ρ.invariants ↥B.ρ.invariants _ _
-      ((Rep.invariantsFunctor ℤ G).obj B).isModule _ (AddCommGroup.toIntModule _)
-      (invariantsFunctor_moduleFinite B)
-      (@AddEquiv.toIntLinearEquiv ↥B.ρ.invariants ↥B.ρ.invariants _ _
-        ((Rep.invariantsFunctor ℤ G).obj B).isModule (AddCommGroup.toIntModule _)
-        (AddEquiv.refl ↥B.ρ.invariants))
+  -- structure; consumed by the three factor-square rewrites.
+  have hAfin := moduleFinite_invariants_toIntModule A
+  have hBfin := moduleFinite_invariants_toIntModule B
   have hAGfinZ : @Module.Finite ℤ ↑((Rep.invariantsFunctor ℤ G).obj A) _ _
       (AddCommGroup.toIntModule _) := hAfin
   have hBGfinZ : @Module.Finite ℤ ↑((Rep.invariantsFunctor ℤ G).obj B) _ _
       (AddCommGroup.toIntModule _) := hBfin
   -- finiteness of the norm-filtration layers `A^G / N_{G/V} A^V`
-  have hAfinq : ∀ l, Finite (↥A.ρ.invariants ⧸ normFiltration A l) := by
-    intro V
-    have := finite_tateProfiniteLayer A V 0
-    exact Finite.of_equiv _ (tateProfiniteLayerZeroIso A V).toLinearEquiv.toEquiv
-  have hBfinq : ∀ l, Finite (↥B.ρ.invariants ⧸ normFiltration B l) := by
-    intro V
-    have := finite_tateProfiniteLayer B V 0
-    exact Finite.of_equiv _ (tateProfiniteLayerZeroIso B V).toLinearEquiv.toEquiv
+  have hAfinq : ∀ l, Finite (↥A.ρ.invariants ⧸ normFiltration A l) :=
+    finite_invariants_quot_normFiltration A
+  have hBfinq : ∀ l, Finite (↥B.ρ.invariants ⧸ normFiltration B l) :=
+    finite_invariants_quot_normFiltration B
   -- Unfold the equiv to the composite of the three factor squares followed by the
   -- final `TensorProduct.congr` module transport, then rewrite each factor square.
   unfold tateProfiniteZero_padic_addEquiv normPadicCofinalEquiv
@@ -1254,12 +1269,15 @@ theorem padicZeroTensorBridge_naturality [Module.Finite ℤ A] [Module.Finite �
   -- `restrictScalars`/`TensorProduct` `Zero`/`Add` instance diamond on the `ℤ_[p]`
   -- factor is pinned (a bare `rw`/`simp` cannot infer the metavariable map here).
   induction y using TensorProduct.inductionOn with
-  -- `erw` (reducible defeq) bridges the diamond between the two syntactically distinct
-  -- `Add` instances on the `ℤ_[p]` factor; the maps are named so `erw` pins the
-  -- correct occurrence (notably `rTensor`, whose distribution a bare `erw` cannot infer).
+  -- `erw` (default-transparency matching) bridges the diamond between the two syntactically
+  -- distinct `Add` instances on the `ℤ_[p]` factor; the maps are named so `erw` pins the
+  -- correct occurrence. Each of the three `map_add` rewrites fails as plain `rw` ("did not find
+  -- an occurrence of the pattern", tested one by one, port-classformations-l31-2); `hx`, `hz`
+  -- do not.
   | add x z hx hz =>
     erw [map_add (tateProfiniteMapPZero A B f p).hom, map_add (padicZeroTensorBridge B p),
-      map_add (padicZeroTensorBridge A p) x z, hx, hz]
+      map_add (padicZeroTensorBridge A p) x z]
+    rw [hx, hz]
     -- The remaining goal `rTensor (bA x) + rTensor (bA z) = rTensor (bA x + bA z)` is the
     -- additivity of `rTensor` as a *term* (a `rw`/`erw` cannot match the `+` across the
     -- `TensorProduct` module diamond, but `exact` closes it up to defeq).
@@ -1275,7 +1293,7 @@ theorem padicZeroTensorBridge_naturality [Module.Finite ℤ A] [Module.Finite �
 set_option maxHeartbeats 400000 in
 -- The final `rw` chain unifies over the very large `ℤ_[p] ⊗ A^G` / `A^G ⊗ ℤ_[p]`
 -- tensor carriers (the degree-`0` `p`-adic diamond); `kabstract` of the equiv/tensor
--- subterms times out at the default budget (measured 2026-10: fails at the default budget; port-classformations-l31-2).
+-- subterms times out at the default budget (measured, port-classformations-l31-2).
 /-- **Base-change naturality of the degree-`0` `p`-adic equiv**
 (`profinite-cohom:topology` (ii)).  The equiv
 `tateProfinitePadicZero_invLimPrimary_addEquiv` intertwines the degree-`0`
@@ -1306,11 +1324,20 @@ theorem tateProfinitePadicZero_invLimPrimary_addEquiv_naturality
     tateProfiniteZero_padic_addEquiv_naturality A B f p hdA hdB hG,
     AddEquiv.apply_symm_apply]
 
+-- Length (~70 lines): necessary as written — the bridge is the composite `e₁.trans (e₂.trans
+-- e₃.symm)` and each factor square is already its own theorem
+-- (`tateProfinite_zero_addEquiv_invLim_naturality`,
+-- `invLimPSylow_addEquiv_invLimPrimary_naturality`,
+-- `tateProfinitePadicZero_invLimPrimary_addEquiv_naturality`); the proof only instantiates them,
+-- and most lines are the explicit statements of the intermediate `have`s over long carrier
+-- names. The finiteness set-up is the extracted `finite_invariants_quot_normFiltration`. A generic
+-- "three naturality squares compose" lemma does not fit: factor 1 enters through its `p`-Sylow
+-- restriction (`hF1`). Not circular: the factors are proved independently above.
 set_option maxHeartbeats 400000 in
 -- The closing composition (`congrArg` across `e₃B⁻¹`, then `symm_apply_eq`) does
 -- `isDefEq` bookkeeping over the deeply nested `abelianProfinitePSylow`/`invLim`/
 -- `invLimPrimary` subtype carriers; it times out at the default budget
--- (measured 2026-10: fails at the default budget; port-classformations-l31-2).
+-- (measured, port-classformations-l31-2).
 /-- **Assembly: `q_*` naturality of the degree-`0` `p`-adic bridge**
 (`profinite-cohom:topology` (ii)). The bridge iso intertwines the degree-`0`
 profinite map `tateProfiniteMap A B f 0` restricted to the `p`-Sylow
@@ -1330,16 +1357,8 @@ theorem tateProfiniteZeroPSylow_padic_bridge_naturality
         (pSylowRestrict (tateProfiniteMap A B f 0).hom.toAddMonoidHom p)
       = (tateProfiniteMapPZero A B f p).hom.toAddMonoidHom.comp
           (tateProfiniteZeroPSylow_padic_bridge A hdA p hG).toAddMonoidHom := by
-  have hfinA : ∀ l : OpenNormalSubgroup G,
-      Finite (↥(@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 A.ρ) ⧸ normFiltration A l) := by
-    intro V
-    have := finite_tateProfiniteLayer A V 0
-    exact Finite.of_equiv _ (tateProfiniteLayerZeroIso A V).toLinearEquiv.toEquiv
-  have hfinB : ∀ l : OpenNormalSubgroup G,
-      Finite (↥(@Representation.invariants ℤ _ ↑B _ _ _ B.hV2 B.ρ) ⧸ normFiltration B l) := by
-    intro V
-    have := finite_tateProfiniteLayer B V 0
-    exact Finite.of_equiv _ (tateProfiniteLayerZeroIso B V).toLinearEquiv.toEquiv
+  have hfinA := finite_invariants_quot_normFiltration A
+  have hfinB := finite_invariants_quot_normFiltration B
   -- Reification of the bridge `= e₁.trans (e₂.trans e₃.symm)` as the composite of
   -- its three factors, so we can rewrite each factor square in turn.  The `rfl`
   -- holds because the three factor equivs do not reference the `Finite` instance

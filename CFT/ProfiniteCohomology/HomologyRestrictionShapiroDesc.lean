@@ -1019,12 +1019,6 @@ lemma torIso_barResolution_naturality {S : Type u} [Group S] {A B : Rep.{u} k S}
   rw [derived, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rfl
 
-set_option maxHeartbeats 250000 in
--- The multi-step derived-functor/chain-level assembly below is heartbeat-heavy: measured on this
--- text it fails at the default 200000 and passes at 250000.  Bisected (2026-10, task
--- port-debt-profinitecohomology-homologyrestrictionshapirodesc-1): with `chainNat` and `e2`
--- extracted as lemmas the haves fit the default; the overrun is the final assembly's two
--- defeq-heavy rewrites across the `res (trivial) = trivial` object seam.
 open Classical in
 /-- **Naturality of `groupHomologyIso` for a fixed projective resolution.**
 
@@ -1077,7 +1071,13 @@ theorem indIso_homologyIsoNaturality {G : Type u} [Group G] (S : Subgroup G)
           ≫ HomologicalComplex.homologyMap
               ((α.mapHomologicalComplex (ComplexShape.down ℕ)).app Q.complex) n
             ≫ (torIso B Q n).inv :=
-    fun Q => ProjectiveResolution.leftDerived_app_eq α Q n
+    -- Rewritten through Mathlib's `Rep.Tor_map` / `homologyFunctor_map` rather than elaborating
+    -- `leftDerived_app_eq` against this restated type: that unification ran `Tor`/`homologyFunctor`
+    -- at default and was what pushed the declaration past the default heartbeat budget.
+    fun Q => by
+      rw [Rep.Tor_map, ProjectiveResolution.leftDerived_app_eq α Q n,
+        HomologicalComplex.homologyFunctor_map]
+      rfl
   -- (4) `groupHomology.map (id) f n` is `homologyMap (chainsMap (id) f) n`.
   have gm : groupHomology.map (MonoidHom.id S) f n
       = HomologicalComplex.homologyMap (groupHomology.chainsMap (MonoidHom.id S) f) n := rfl

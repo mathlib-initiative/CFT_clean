@@ -1,0 +1,32 @@
+schema_version: '1'
+id: port-slab-13-finalize-1-1
+title: 'seamcheck: keep a single-slice module with several ours-blocked check rows under the gate''s 3600 s module timeout'
+status: open
+priority: default
+depends_on: []
+summary: Since port-slab-13-finalize-1 the in-run ours-blocked `.default` check also runs on uncaptured heartbeat-DEFAULT-FAIL
+  rows. On `CFT.ProfiniteCohomology.TateLES` (46 theorems, under the 60-theorem slice threshold, so ONE Lean process) its three
+  such rows run serially and the module's seamcheck wall goes from 536 s to 3023 s, within 600 s of the gate's default
+  `PORT_GATE_SEAM_TIMEOUT` of 3600 s; a timed-out module fails the gate. Make the driver spread these rows so wall stays bounded.
+description: |
+  Measured by port-slab-13-finalize-1 (2026-10-03, gate settings: `--jobs 6 --cache none --upstream superset
+  --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000`, see the comment above `SEAM_BO` in `scripts/port-gate.sh`):
+  `CFT.ProfiniteCohomology.TateLES` 536 s wall with the check off, 3023 s with it on (`tateProfiniteLES_exact₁` OK 647 s,
+  `_exact₃` OK 632 s, `_exact₂` HB-TIMEOUT 1221 s); all inside the module's single slice because `n_slices`
+  (`dashboard/tools/seamcheck.py`, `SLICE_THRESHOLD = 60`) gives 1 slice for 46 Prop declarations. On a loaded machine (12
+  workers share it) this crosses `--timeout 3600`, and `port_gate_check.py seams` then fails the gate ("seamcheck did not
+  finish"), for any branch that touches `TateLES` (or a module like it).
+
+  What to do (pick the cheapest that bounds wall; measure before/after side by side on TateLES, `.lake/` logs only):
+  1. Option A: when `--uncaptured-ours-check-units > 0`, defer the ours-blocked checks out of the row loop: the slice emits the
+     row without `blockours=`, records the theorem name, and the driver runs the deferred checks in extra Lean processes
+     (one per row, up to `--jobs`), merging their `blockours=` columns into the row before `parse_row`. The template already
+     has the claim mechanism (`SEAMCHECK_CLAIMS`, `SeamCheck.claim`) to reuse for a "check-only" mode.
+  2. Option B (simpler): use ≥ 2 slices whenever the module has ≥ ~30 Prop declarations and the check is on, so the claim-based
+     work stealing spreads the heavy rows; measure that the import cost of the extra process (~10 s) is small.
+  3. Self-test in `dashboard/tools/test_seamcheck_slices.py` style; keep the row columns and the gate's handling unchanged.
+  4. Re-measure TateLES and `CFT.ClassFormations.TateLESAMiddleLimitCompact` (1290 s, one 1232 s HB-TIMEOUT row) and record the
+     numbers in the `scripts/port-gate.sh` comment.
+notes: |
+  Filed 2026-10-03 by port-slab-13-finalize-1; non-blocking. The pre-fix TateLES (f367ec199^ compiled as CFT.Scratch.TateLESPre)
+  measured 3016 s with the check on: the same serial cost, so the cost is the check, not the fix.

@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-slab-13-finalize-1
 title: 'seamcheck: run the ours-blocked check on uncaptured heartbeat-DEFAULT-FAIL rows whose (prefix) trace names no ours constant'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: seamcheck's in-run ours-blocked `.default` check (`--uncaptured-ours-check-units`, port-slab-12-finalize-1) only judges
@@ -32,3 +32,30 @@ description: |
 notes: |
   Filed 2026-10-03 by port-slab-13-finalize; non-blocking (precedent: port-slab-12-finalize-1). The finalize's own
   probes are in tasks/sources/slab-13-report.md §4.
+
+  Done 2026-10-03 (port-slab-13-finalize-1):
+  1. `dashboard/tools/seamcheck.py`: the template's selector is now `min?.isNone && (s0Ours || dfltHB)` (undeclared rows only),
+     `dfltHB` = the `.default` recording ran out of heartbeats; such rows carry the new trailing column `default-hb=1`
+     (JSON `default_hb`, whether or not the check ran). A non-timeout DEFAULT-FAIL is not selected on that ground (blockOurs
+     runs at `.default` too: a spurious FAIL). `scripts/port_gate_check.py seams`: an unjudged `default_hb` row is listed by
+     name; `blockours: FAIL` on one is charged as hidden `ours` with a placeholder `needs` saying the trace was a prefix.
+  2. Self-tests: `dashboard/tools/test_seamcheck_slices.py` (parse, column order after `hb-recheck=`, module JSON, template
+     selector) and `scripts/test_port_gate_blockours.py` (7 cases: FAIL charged, OK passes, check-off listed). All 9 tool
+     self-tests pass.
+  3/4. Measured side by side at gate settings (`.lake/m13/run.sh <tag> <units> <module>`: `--jobs 6 --cache none --upstream
+     superset --hb-recheck-units 40000000`): TateLES off 536 s / on 3023 s (exact₁ OK 647 s, exact₃ OK 632 s, exact₂ HB-TIMEOUT
+     1221 s, serial in one slice); pre-fix TateLES (f367ec199^ as CFT.Scratch.TateLESPre, `lake env lean -o`): 3016 s,
+     exact₁ FAIL 640 s, `port_gate_check.py seams` FAILs naming it; TateLESAMiddleLimitCompact 1290 s, unTateMiddleContα
+     HB-TIMEOUT 1232 s (already selected by its `ours` trace). Numbers in the `SEAM_BO` comment of `scripts/port-gate.sh`.
+     The 3023 s is within 600 s of the 3600 s module timeout -> follow-up `port-slab-13-finalize-1-1`.
+
+  Lessons:
+  - Next time a seamcheck selector changes, run the gate's exact command on the pre-fix module compiled as a scratch olean
+    (`CFT/Scratch/X.lean`, `lake env lean -o .lake/build/lib/lean/CFT/Scratch/X.olean`) AND pipe its JSON through
+    `port_gate_check.py seams <json> CFT/Scratch/X.lean`: that proves both halves (row reported, gate charges it); delete the
+    scratch before the final build.
+  - Next time, watch for single-slice modules (< 60 theorems): every in-run check (hb-recheck, ours-blocked) runs serially in
+    one process, so per-row Lean time IS wall time there; TateLES went 536 s -> 3023 s against a 3600 s timeout.
+  - Next time, a heartbeat DEFAULT-FAIL costs ~650 s per row at 1M units whether it passes or fails (blockours-ms 632-647 s
+    OK, 640 s FAIL on TateLES); budget ~20 min per HB-TIMEOUT row.
+

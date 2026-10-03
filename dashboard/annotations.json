@@ -364,6 +364,16 @@
   "date": "2026-10-02",
   "evidence": ".lake/seams_new.json"
  },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2NegFactor::backward.isDefEq.respectTransparency.types=false::negConn_layer_eq_tateδ": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unop",
+   "Rep.quotientToInvariantsFunctor",
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda"
+  ],
+  "note": "The `hlift`/`hconn` side goals of the layer descent are stated over `(S.map (Rep.quotientToInvariantsFunctor W)).g`/`.f` and the `homCochainComplex` carrier `ChainComplex.linearYonedaObj` (Mathlib); `rw [homCochainComplexMap_f_hom_apply]` only matches after the `change` to the `fixedRepMap`/`completeStandardComplex.X _ ⟶ _` spelling, which needs `.types false` (BUMP.md A.1 translation 5). Load-bearing set is Mathlib-only (seamcheck: needs_ours [])."
+ },
  "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::cyclesCup_two_term_eq_toCycles": {
   "cause": "upstream",
   "needs": [

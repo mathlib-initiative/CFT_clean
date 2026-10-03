@@ -79,27 +79,30 @@ noncomputable def uSideLayerConjEndo (σ : G) (V : OpenNormalSubgroup G) :
       (Rep.res ((layerHom (↑U : Subgroup G) V).range).subtype
         (Rep.quotientToInvariants A (V : Subgroup G))) n).inv
 
+omit [TotallyDisconnectedSpace G] in
 /-- Identity law for the per-layer conjugation endomorphism: `1_* = id`. -/
 -- blueprint.tex triviality:sylow (2)
 theorem uSideLayerConjEndo_one (V : OpenNormalSubgroup G) :
     uSideLayerConjEndo A U n (1 : G) V = 𝟙 _ := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI := layerHom_range_normal U V
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have := layerHom_range_normal U V
   rw [uSideLayerConjEndo, QuotientGroup.mk_one,
     CFT.Foundations.conjEndo_one, Category.id_comp, Iso.hom_inv_id]
 
+omit [TotallyDisconnectedSpace G] in
 /-- Composition law for the per-layer conjugation endomorphism:
 `(στ)_* = τ_* ≫ σ_*` (categorical order). -/
 -- blueprint.tex triviality:sylow (2)
 theorem uSideLayerConjEndo_mul (σ τ : G) (V : OpenNormalSubgroup G) :
     uSideLayerConjEndo A U n (σ * τ) V
       = uSideLayerConjEndo A U n τ V ≫ uSideLayerConjEndo A U n σ V := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI := layerHom_range_normal U V
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have := layerHom_range_normal U V
   rw [uSideLayerConjEndo, uSideLayerConjEndo, uSideLayerConjEndo,
     QuotientGroup.mk_mul, CFT.Foundations.conjEndo_mul]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
+omit [TotallyDisconnectedSpace G] in
 /-- The per-layer conjugation endomorphism is the identity for `u ∈ U`
 (triviality of the `↥U`-action, `conjEndo_eq_id_of_mem`).  This is what lets the
 assembled `G`-action factor through `G ⧸ U`. -/
@@ -107,13 +110,14 @@ assembled `G`-action factor through `G ⧸ U`. -/
 theorem uSideLayerConjEndo_eq_id_of_mem (u : G) (hu : u ∈ (↑U : Subgroup G))
     (V : OpenNormalSubgroup G) :
     uSideLayerConjEndo A U n u V = 𝟙 _ := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI := layerHom_range_normal U V
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have := layerHom_range_normal U V
   have hmem : (u : G ⧸ (V : Subgroup G)) ∈ (layerHom (↑U : Subgroup G) V).range :=
     ⟨⟨u, hu⟩, rfl⟩
   rw [uSideLayerConjEndo, CFT.Foundations.conjEndo_eq_id_of_mem _ _ _ hmem,
     Category.id_comp, Iso.hom_inv_id]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Compatibility of the per-layer conjugation with the layer inflation**
 transition maps (the main content of this node): for `V' ≤ V ≤ U`, the
 continuous layer inflation `uSideInflationMap A ↑U h n` intertwines the per-layer
@@ -125,10 +129,10 @@ theorem uSideInflationMap_layerConjEndo (σ : G) {V' V : OpenNormalSubgroup G}
     (h : (V' : Subgroup G) ≤ (V : Subgroup G)) :
     uSideInflationMap A (↑U : Subgroup G) h n ≫ uSideLayerConjEndo A U n σ V'
       = uSideLayerConjEndo A U n σ V ≫ uSideInflationMap A (↑U : Subgroup G) h n := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
-  haveI : (V' : Subgroup G).Normal := V'.isNormal'
-  haveI := layerHom_range_normal U V
-  haveI := layerHom_range_normal U V'
+  have : (V : Subgroup G).Normal := V.isNormal'
+  have : (V' : Subgroup G).Normal := V'.isNormal'
+  have := layerHom_range_normal U V
+  have := layerHom_range_normal U V'
   have hcore :
       layerRangeInflMap A (↑U : Subgroup G) h n ≫
           CFT.Foundations.conjEndo (Rep.quotientToInvariants A (V' : Subgroup G))
@@ -154,24 +158,29 @@ noncomputable def uSideColimConjNatTrans (σ : G) :
       (show (W'.obj.unop : Subgroup G) ≤ W.obj.unop from
         fun _ hx => (leOfHom ((layerInfResIndex U).ι.map f).unop) hx)
 
+omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem uSideColimConjNatTrans_app (σ : G) (W : LayerInfResIndexCat U) :
     (uSideColimConjNatTrans A U n σ).app W = uSideLayerConjEndo A U n σ W.obj.unop :=
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 theorem uSideColimConjNatTrans_one :
     uSideColimConjNatTrans A U n (1 : G) = 𝟙 _ :=
   NatTrans.ext (funext fun W => uSideLayerConjEndo_one A U n W.obj.unop)
 
+omit [TotallyDisconnectedSpace G] in
 theorem uSideColimConjNatTrans_mul (σ τ : G) :
     uSideColimConjNatTrans A U n (σ * τ)
       = uSideColimConjNatTrans A U n τ ≫ uSideColimConjNatTrans A U n σ :=
   NatTrans.ext (funext fun W => uSideLayerConjEndo_mul A U n σ τ W.obj.unop)
 
+omit [TotallyDisconnectedSpace G] in
 theorem colimMap_apex_id :
     colimMap (𝟙 (uSideColimDiagram A U n)) = 𝟙 _ := by
   refine colimit.hom_ext (fun W => ?_); simp
 
+omit [TotallyDisconnectedSpace G] in
 theorem colimMap_apex_comp (α β : uSideColimDiagram A U n ⟶ uSideColimDiagram A U n) :
     colimMap (α ≫ β) = colimMap α ≫ colimMap β := by
   refine colimit.hom_ext (fun W => ?_); simp
@@ -188,7 +197,7 @@ noncomputable def uSideColimConjRepresentationG :
     rw [uSideColimConjNatTrans_one, colimMap_apex_id]
     rfl
   map_mul' σ τ := by
-    show (colimMap (uSideColimConjNatTrans A U n (σ * τ))).hom
+    change (colimMap (uSideColimConjNatTrans A U n (σ * τ))).hom
       = (colimMap (uSideColimConjNatTrans A U n σ)).hom
         * (colimMap (uSideColimConjNatTrans A U n τ)).hom
     rw [uSideColimConjNatTrans_mul, colimMap_apex_comp]
@@ -205,13 +214,14 @@ noncomputable def uSideColimConjRepresentation :
   haveI : (↑U : Subgroup G).Normal := U.isNormal'
   QuotientGroup.lift (↑U : Subgroup G) (uSideColimConjRepresentationG A U n)
     (fun u hu => by
-      show (colimMap (uSideColimConjNatTrans A U n u)).hom = 1
+      change (colimMap (uSideColimConjNatTrans A U n u)).hom = 1
       have hnt : uSideColimConjNatTrans A U n u = 𝟙 _ :=
         NatTrans.ext
           (funext fun W => uSideLayerConjEndo_eq_id_of_mem A U n u hu W.obj.unop)
       rw [hnt, colimMap_apex_id]
       rfl)
 
+omit [TotallyDisconnectedSpace G] in
 /-- The `G ⧸ U`-action of a class `⟦σ⟧` on `colimit F` is `colimMap (σ_*)`; the
 defining compatibility of `uSideColimConjRepresentation` with the underlying
 `G`-action. -/
@@ -256,6 +266,7 @@ noncomputable def uSideLayerInvariantsToApex (V : LayerInfResIndexCat U) :
           (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv ≫
     colimit.ι (uSideColimDiagram A U n) V
 
+omit [TotallyDisconnectedSpace G] in
 /-- Value of the per-layer inclusion: `ι_V ∘ finiteGroupCohomologyIso⁻¹` applied
 to the underlying layer class. -/
 -- blueprint.tex triviality:sylow (2)
@@ -268,11 +279,12 @@ theorem uSideLayerInvariantsToApex_apply (V : LayerInfResIndexCat U)
           ((finiteGroupCohomologyIso
             (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
               (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv x.1) := by
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI := layerHom_range_normal U V.obj.unop
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have := layerHom_range_normal U V.obj.unop
   simp only [uSideLayerInvariantsToApex, ModuleCat.comp_apply]
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- The per-layer conjugation endomorphism fixes the image under
 `finiteGroupCohomologyIso⁻¹` of a `(G/V)/(U/V)`-invariant layer class: this is
 the key intertwining that makes the coprojection land in the `G/U`-invariants of
@@ -289,8 +301,8 @@ theorem uSideLayerConjEndo_fixes_invariants (σ : G) (V : LayerInfResIndexCat U)
       = (finiteGroupCohomologyIso
           (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
             (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv x.1 := by
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI := layerHom_range_normal U V.obj.unop
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have := layerHom_range_normal U V.obj.unop
   have hx := (Representation.mem_invariants _ x.1).1 x.2
     ((σ : G ⧸ (V.obj.unop : Subgroup G)) :
       (G ⧸ (V.obj.unop : Subgroup G)) ⧸ (layerHom (↑U : Subgroup G) V.obj.unop).range)
@@ -306,6 +318,7 @@ theorem uSideLayerConjEndo_fixes_invariants (σ : G) (V : LayerInfResIndexCat U)
   erw [hcancel]
   exact congrArg _ hx
 
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Finite per-layer transport of `res_mem_invariants`** (`foundations:conj`
 Prop. 1.29, ↥U-side layer form).  At a layer `V`, the restriction to the
 residual subgroup `(layerHom ↑U V).range` of any class `w` coming from the whole
@@ -326,11 +339,12 @@ theorem res_layerHom_range_mem_invariants (V : LayerInfResIndexCat U)
         ((layerHom (↑U : Subgroup G) V.obj.unop).range) n).hom w
       ∈ (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
           ((layerHom (↑U : Subgroup G) V.obj.unop).range) n).invariants := by
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI := layerHom_range_normal U V.obj.unop
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have := layerHom_range_normal U V.obj.unop
   exact CFT.Foundations.res_mem_invariantsHigher (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
     ((layerHom (↑U : Subgroup G) V.obj.unop).range) n w
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The per-layer inclusion lands in the finite `G/U`-invariants of the apex.**
 The `G/U`-action of `⟦σ⟧` is `colimMap (σ_*)`; by `ι_colimMap` it acts
 on a coprojection through the per-layer conjugation `uSideLayerConjEndo`, which
@@ -368,15 +382,15 @@ noncomputable def uSideLayerInvariantsColimForward :
           naturality := fun P Q φ => by
             apply ModuleCat.hom_ext
             refine LinearMap.ext fun x => Subtype.ext ?_
-            simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
+            simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
             -- reduce to the apex-level compatibility
             change (uSideLayerInvariantsToApex A U n Q)
                 ((uSideLayerInvariantsSystem A U n).map φ x)
               = (uSideLayerInvariantsToApex A U n P) x
-            haveI : (P.obj.unop : Subgroup G).Normal := P.obj.unop.isNormal'
-            haveI : (Q.obj.unop : Subgroup G).Normal := Q.obj.unop.isNormal'
-            haveI := layerHom_range_normal U P.obj.unop
-            haveI := layerHom_range_normal U Q.obj.unop
+            have : (P.obj.unop : Subgroup G).Normal := P.obj.unop.isNormal'
+            have : (Q.obj.unop : Subgroup G).Normal := Q.obj.unop.isNormal'
+            have := layerHom_range_normal U P.obj.unop
+            have := layerHom_range_normal U Q.obj.unop
             rw [uSideLayerInvariantsToApex_apply, uSideLayerInvariantsToApex_apply]
             -- transition map is the invariants-restriction of `layerRangeInflMap`
             have hrm : ((uSideLayerInvariantsSystem A U n).map φ x).1
@@ -406,6 +420,7 @@ noncomputable def uSideLayerInvariantsColimForward :
             rw [uSideInflationMap]
             simp only [ModuleCat.comp_apply, ModuleCat.hom_inv_apply] } }
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 @[simp]
 theorem uSideLayerInvariantsColimForward_ι (V : LayerInfResIndexCat U)
@@ -474,11 +489,11 @@ noncomputable def uSideLayerInvariantsToDiagram :
   naturality P Q φ := by
     apply ModuleCat.hom_ext
     refine LinearMap.ext fun x => ?_
-    haveI : (P.obj.unop : Subgroup G).Normal := P.obj.unop.isNormal'
-    haveI : (Q.obj.unop : Subgroup G).Normal := Q.obj.unop.isNormal'
-    haveI := layerHom_range_normal U P.obj.unop
-    haveI := layerHom_range_normal U Q.obj.unop
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
+    have : (P.obj.unop : Subgroup G).Normal := P.obj.unop.isNormal'
+    have : (Q.obj.unop : Subgroup G).Normal := Q.obj.unop.isNormal'
+    have := layerHom_range_normal U P.obj.unop
+    have := layerHom_range_normal U Q.obj.unop
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
     have hrm : ((uSideLayerInvariantsSystem A U n).map φ x).1
         = (layerRangeInflMap A (↑U : Subgroup G)
             (show (Q.obj.unop : Subgroup G) ≤ P.obj.unop from
@@ -510,8 +525,8 @@ an isomorphism. -/
 -- blueprint.tex triviality:sylow (2) — the transformation is levelwise mono
 instance uSideLayerInvariantsToDiagram_app_mono (V : LayerInfResIndexCat U) :
     Mono ((uSideLayerInvariantsToDiagram A U n).app V) := by
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI := layerHom_range_normal U V.obj.unop
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have := layerHom_range_normal U V.obj.unop
   rw [ModuleCat.mono_iff_injective]
   have hinv : Function.Injective (finiteGroupCohomologyIso
       (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
@@ -519,19 +534,21 @@ instance uSideLayerInvariantsToDiagram_app_mono (V : LayerInfResIndexCat U) :
     (ModuleCat.mono_iff_injective _).mp inferInstance
   exact hinv.comp Subtype.val_injective
 
+omit [TotallyDisconnectedSpace G] in
 /-- `uSideLayerInvariantsToDiagram` is a monomorphism in the functor category
 (levelwise mono, `NatTrans.mono_of_mono_app`). -/
 -- blueprint.tex triviality:sylow (2)
 theorem uSideLayerInvariantsToDiagram_mono :
     Mono (uSideLayerInvariantsToDiagram A U n) := NatTrans.mono_of_mono_app _
 
+omit [TotallyDisconnectedSpace G] in
 /-- The filtered colimit `colimMap (uSideLayerInvariantsToDiagram)` is a
 monomorphism: `colim` preserves monos (AB5 exactness ⇒ `PreservesFiniteLimits`
 ⇒ `PreservesMonomorphisms`). -/
 -- blueprint.tex triviality:sylow (2) — filtered colimit preserves the mono
 theorem colimMap_uSideLayerInvariantsToDiagram_mono :
     Mono (colimMap (uSideLayerInvariantsToDiagram A U n)) := by
-  haveI := uSideLayerInvariantsToDiagram_mono A U n
+  have := uSideLayerInvariantsToDiagram_mono A U n
   exact Functor.map_mono colim _
 
 /-- The **invariants inclusion** `(colim F)^{G/U} ↪ colim F` of the apex, a
@@ -541,6 +558,7 @@ noncomputable def uSideColimConjInvariantsιApex :
     uSideColimConjInvariants A U n ⟶ colimit (uSideColimDiagram A U n) :=
   ModuleCat.ofHom (uSideColimConjRepresentation A U n).invariants.subtype
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The forward comparison map composed with the invariants inclusion equals the
 filtered colimit `colimMap (uSideLayerInvariantsToDiagram)`.  Both send a
@@ -552,8 +570,8 @@ theorem uSideLayerInvariantsColimForward_comp_incl :
   refine colimit.hom_ext (fun V => ?_)
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x => ?_
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI := layerHom_range_normal U V.obj.unop
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have := layerHom_range_normal U V.obj.unop
   simp only [ModuleCat.comp_apply]
   rw [uSideLayerInvariantsColimForward_ι]
   rw [← ModuleCat.comp_apply, ι_colimMap, ModuleCat.comp_apply]
@@ -563,6 +581,7 @@ theorem uSideLayerInvariantsColimForward_comp_incl :
   rw [uSideLayerInvariantsToApex_apply]
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The forward comparison map is a monomorphism** (deliverable of this node):
 by cancellation, since `forward ≫ (mono invariants inclusion) = colimMap (…)`
 is mono. -/
@@ -575,14 +594,16 @@ theorem uSideLayerInvariantsColimForward_mono :
     exact colimMap_uSideLayerInvariantsToDiagram_mono A U n
   exact mono_of_mono _ (uSideColimConjInvariantsιApex A U n)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The forward comparison map is injective** (the `ModuleCat`-element form of
 `uSideLayerInvariantsColimForward_mono`). -/
 -- blueprint.tex triviality:sylow (2) — forward map is injective
 theorem uSideLayerInvariantsColimForward_injective :
     Function.Injective (uSideLayerInvariantsColimForward A U n).hom := by
-  haveI := uSideLayerInvariantsColimForward_mono A U n
+  have := uSideLayerInvariantsColimForward_mono A U n
   exact (ModuleCat.mono_iff_injective _).mp inferInstance
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Joint surjectivity of the coprojections** for the filtered colimit
 `colimit (uSideColimDiagram A U n)`: every element `y` of the apex is
 `colimit.ι F V x` for some layer `V` and element `x` of that layer.  This is
@@ -597,6 +618,7 @@ theorem uSideColimDiagram_ι_jointly_surjective
       colimit.ι (uSideColimDiagram A U n) V x = y :=
   Concrete.colimit_exists_rep (uSideColimDiagram A U n) y
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Equality of coprojections detects agreement after a transition map** for
 the filtered colimit `colimit (uSideColimDiagram A U n)`: for `a b` at a common
 layer `V`, `colimit.ι F V a = colimit.ι F V b` holds iff there is a further
@@ -628,6 +650,7 @@ theorem uSideColimDiagram_ι_eq_iff (V : LayerInfResIndexCat U)
 
 /-! ### Surjectivity (epi) of the forward comparison map -- the descent crux -/
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Surjectivity of the forward comparison map** (deliverable of this node):
 `uSideLayerInvariantsColimForward A U n` is surjective.  Combined with
 injectivity (`uSideLayerInvariantsColimForward_injective`), this makes the
@@ -637,10 +660,10 @@ isomorphism. -/
 theorem uSideLayerInvariantsColimForward_surjective :
     Function.Surjective (uSideLayerInvariantsColimForward A U n).hom := by
   classical
-  haveI : (↑U : Subgroup G).Normal := U.isNormal'
-  haveI : Finite (G ⧸ (↑U : Subgroup G)) := inferInstance
-  haveI : Fintype (G ⧸ (↑U : Subgroup G)) := Fintype.ofFinite _
-  haveI : Nonempty (G ⧸ (↑U : Subgroup G)) := ⟨1⟩
+  have : (↑U : Subgroup G).Normal := U.isNormal'
+  have : Finite (G ⧸ (↑U : Subgroup G)) := inferInstance
+  have : Fintype (G ⧸ (↑U : Subgroup G)) := Fintype.ofFinite _
+  have : Nonempty (G ⧸ (↑U : Subgroup G)) := ⟨1⟩
   have hthin : ∀ {P Q : LayerInfResIndexCat U} (f h : P ⟶ Q), f = h := by
     intro P Q f h
     apply ObjectProperty.hom_ext
@@ -678,8 +701,8 @@ theorem uSideLayerInvariantsColimForward_surjective :
   let χ : ∀ g, Wf g ⟶ W := fun g =>
     ObjectProperty.homMk (Quiver.Hom.op (homOfLE (hWWg g)))
   set x_W := (uSideColimDiagram A U n).map ψ x₀ with hxW
-  haveI : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
-  haveI := layerHom_range_normal U W.obj.unop
+  have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
+  have := layerHom_range_normal U W.obj.unop
   have hmapψ : (uSideColimDiagram A U n).map ψ
       = uSideInflationMap A (↑U : Subgroup G) hWVsub n := rfl
   have hrep : ∀ g : G ⧸ (↑U : Subgroup G),
@@ -763,12 +786,12 @@ theorem uSideLayerInvariantsColimForward_surjective :
           (uSideColimConjRepresentation A U n).invariants)
         from uSideLayerInvariantsColimForward_ι A U n W xbarW]
   apply Subtype.ext
-  show (uSideLayerInvariantsToApex A U n W) xbarW = y.1
+  change (uSideLayerInvariantsToApex A U n W) xbarW = y.1
   rw [uSideLayerInvariantsToApex_apply]
   have hcancel : (finiteGroupCohomologyIso
         (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
           (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).inv xbarW.1 = x_W := by
-    show (finiteGroupCohomologyIso
+    change (finiteGroupCohomologyIso
         (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
           (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).inv
         ((finiteGroupCohomologyIso
@@ -781,6 +804,7 @@ theorem uSideLayerInvariantsColimForward_surjective :
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hw
   rw [hw, hx₀]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The forward comparison map is an epimorphism**. -/
 -- blueprint.tex triviality:sylow (2) -- forward map is epi
 theorem uSideLayerInvariantsColimForward_epi :
@@ -807,6 +831,7 @@ noncomputable def uSideLayerInvariantsColimExchangeIso :
         uSideLayerInvariantsColimForward_surjective A U n⟩
   asIso (uSideLayerInvariantsColimForward A U n)
 
+omit [TotallyDisconnectedSpace G] in
 @[simp]
 theorem uSideLayerInvariantsColimExchangeIso_hom :
     (uSideLayerInvariantsColimExchangeIso A U n).hom

@@ -198,6 +198,7 @@ noncomputable def seamRightNatTrans :
   Functor.whiskerLeft (trivializingIncl U₀).op
     (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f 1)
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Pointwise form of `seamConnectingNatTrans_comp_seamRightNatTrans`: at each
 layer `V := X.unop.1 ≤ U₀`, the seam connecting composite followed by the right
@@ -259,6 +260,7 @@ theorem seamConnectingNatTrans_comp_seamRightNatTrans_app
         rw [Category.assoc, Category.assoc]
     _ = 0 := by rw [hzero, zero_comp]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The composability/zero condition** `seamConnectingNatTrans ≫
 seamRightNatTrans = 0` as natural transformations. Pointwise this is the seam
 short-complex zero relation at the `U₀` layer (`TateCohomology.δ_map … 0`),
@@ -308,6 +310,7 @@ private theorem range_comp_iso_eq {W W' X Y : ModuleCat ℤ} (a : W ⟶ X) (b : 
     LinearMap.range (a ≫ e.hom).hom = LinearMap.range (b ≫ e.hom).hom := by
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.range_comp, LinearMap.range_comp, h]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The `Ĥ⁰`-source deflation `d` (`layerDeflationTateZero`) is surjective.**
 Directly `tateProfiniteTransition_zero_surjective` at coefficients `A'' = S.X₃`.
 This is the property that makes the change-of-group `δ`-square
@@ -321,6 +324,7 @@ theorem layerDeflationTateZero_surjective
     Function.Surjective (layerDeflationTateZero S U₀ V hVU₀) :=
   tateProfiniteTransition_zero_surjective S.X₃ hVU₀
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The `Ĥ⁰`-source deflation `d` has full range** (`LinearMap.range d.hom = ⊤`).
 This is the `LinearMap.range … = ⊤` reformulation of `layerDeflationTateZero_surjective`,
 the exact shape consumed by `LinearMap.range_comp_of_range_eq_top` when collapsing the
@@ -334,6 +338,7 @@ theorem layerDeflationTateZero_range_eq_top
     LinearMap.range (layerDeflationTateZero S U₀ V hVU₀).hom = ⊤ :=
   LinearMap.range_eq_top.2 (layerDeflationTateZero_surjective S U₀ V hVU₀)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Ordinary group-cohomology change-of-group `δ`-square for `layerQuot`**
 (degrees `0 → 1`). This is the pure group-cohomology core underlying the Tate
 bridge of `layerCogTauThree_tateδ_eq_deflation_comp` (route step 2): the
@@ -370,6 +375,7 @@ theorem layerInflationMap_comm_δ
     (by rfl)
     0 1 rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The genuine cross-group degree-0/1 `δ`-compatibility core** (Step 3 of the
 assembly of `layerδ_eq_deflation_comp`). Over the single group `G ⧸ V`, the
 degree-0 `Ĥ⁰`-source functor map of the change-of-group morphism `Φ.τ₃`
@@ -414,6 +420,7 @@ theorem layerCogTauThree_tateδ_eq_deflation_comp
   rw [← nat, layerδ_eq_deflation_comp S hS U₀ h₁ h₂ h₃ V hVU₀]
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Tate-level image factorization of the seam connecting map** (the genuine
 cohomological core). At each layer `V ≤ U₀`, the `Ĥ⁰`-source Tate boundary at the
@@ -449,6 +456,7 @@ theorem tateδ_tateInflationMapH1_range_eq_layerδ
   exact (LinearMap.range_comp_of_range_eq_top _
     (layerDeflationTateZero_range_eq_top S U₀ V hVU₀)).symm
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 theorem seamConnectingNatTrans_app_range_eq_layerδ
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) :
@@ -472,7 +480,7 @@ theorem seamConnectingNatTrans_app_range_eq_layerδ
       = (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
           ≫ tateInflationMapH1 (A := S.X₁) hVU₀)
         ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (V.unop.1 : Subgroup G)) 1).hom := by
-    show TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+    change TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
           ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
           ≫ inflationMap (A := S.X₁) hVU₀ 1
         = _
@@ -483,6 +491,7 @@ theorem seamConnectingNatTrans_app_range_eq_layerδ
   exact range_comp_iso_eq _ _ _
     (tateδ_tateInflationMapH1_range_eq_layerδ S hS U₀ h₁ h₂ h₃ V hVU₀)
 
+omit [TotallyDisconnectedSpace G] in
 theorem seamFunctorShortComplex_exact
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) :
     ((seamFunctorShortComplex S hS U₀ h₁ h₂ h₃).map
@@ -527,11 +536,12 @@ theorem seamFunctorShortComplex_exact
     · exact Category.id_comp _
     · exact hrel.symm
   rw [ShortComplex.moduleCat_exact_iff_range_eq_ker]
-  show LinearMap.range ((seamConnectingNatTrans S hS U₀ h₁ h₂ h₃).app V).hom
+  change LinearMap.range ((seamConnectingNatTrans S hS U₀ h₁ h₂ h₃).app V).hom
       = LinearMap.ker g.hom
   rw [seamConnectingNatTrans_app_range_eq_layerδ S hS U₀ h₁ h₂ h₃ V]
   exact hMexact.moduleCat_range_eq_ker
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Pointwise exactness of the `⊗ ℤ_p` seam short complex of functors.**
 
 For every `V`, evaluating `seamFunctorShortComplexPadic` at `V` yields an `.Exact`
@@ -559,6 +569,7 @@ theorem seamFunctorShortComplexPadic_exact (p : ℕ) [Fact p.Prime]
   rw [hEq]
   exact extendScalarsPadic_map_exact p (seamFunctorShortComplex_exact S hS U₀ h₁ h₂ h₃ V)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Exactness of the `⊗ ℤ_p` seam short complex after taking the filtered
 colimit over `{V ≤ U₀}ᵒᵖ`.**
 
@@ -578,9 +589,9 @@ theorem seamColimShortComplexPadic_exact (p : ℕ) [Fact p.Prime] :
     ((seamFunctorShortComplexPadic S hS U₀ h₁ h₂ h₃ p).map
         (colim (J := ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
           (C := ModuleCat.{0} ℤ_[p]))).Exact := by
-  haveI : IsCofiltered {V : OpenNormalSubgroup G // V ≤ U₀} :=
+  have : IsCofiltered {V : OpenNormalSubgroup G // V ≤ U₀} :=
     inferInstanceAs (IsCofiltered ↥(Set.Iic U₀))
-  haveI : IsFiltered ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ := inferInstance
+  have : IsFiltered ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ := inferInstance
   exact colim_mapShortComplex_exact (seamFunctorShortComplexPadic S hS U₀ h₁ h₂ h₃ p)
     (seamFunctorShortComplexPadic_exact S hS U₀ h₁ h₂ h₃ p)
 
@@ -628,6 +639,7 @@ noncomputable def seamColimRightIsoPadic (p : ℕ) [Fact p.Prime] :
     (seamColimShortComplexPadic S hS U₀ h₁ h₂ h₃ p).X₃ ≅ tateProfinitePadic S.X₂ p 1 :=
   (tateProfinitePadicPosColimIso S.X₂ U₀ p 1 (by norm_num)).symm
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Right-map transport.** Under the middle/right transfer identifications, the
 colimit seam right map (the colimit of the base-changed layer coefficient maps
 `f_V(p)`) becomes the profinite `p`-primary coefficient map
@@ -650,6 +662,7 @@ theorem seamColimShortComplexPadic_g_naturality (p : ℕ) [Fact p.Prime] :
   -- naturality with `i = 1` (`f(p) = (⊗ℤ_p)(tateProfiniteMap)` by definition).
   tateProfinitePadicPosColimIso_hom_naturality S.X₁ S.X₂ S.f U₀ p 1 (by norm_num)
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Right-map transport** (isomorphism form). Under the middle/right transfer
 identifications `seamColimMiddleIsoPadic`/`seamColimRightIsoPadic`, the colimit
@@ -683,6 +696,7 @@ Step-1 colimit exactness through the Step-2 middle/right identifications and
 reducing exactness at the middle spot to a range equality — is discharged here
 and machine-checked. -/
 
+omit [TotallyDisconnectedSpace G] in
 /-- **LEFT (connecting-map) image identification.** The image of the `p`-only
 seam boundary `tateProfiniteδPSeam` equals the image of the colimit seam
 connecting map `colim_V δ_V(p)` (transported to `H¹(G,A')(p)` via the Step-2
@@ -756,7 +770,7 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
             ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm)
       = tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃ := by
     rw [tateProfiniteδPSeamFixedLayer]
-    show (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+    change (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
         ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
           ≫ inflationMap (A := S.X₁) (le_refl (U₀ : Subgroup G)) 1)
           ≫ colimit.ι (restrictedFiniteLayerSystem S.X₁ U₀ 1)
@@ -770,7 +784,7 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
                 ((trivializingIncl U₀).op.obj
                   (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀})))
             ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm
-    simp only [inflationMap_refl, Category.comp_id, Category.assoc]
+    simp only [inflationMap_refl, Category.assoc]
     congr 1
     congr 1
     exact Functor.Final.ι_colimitIso_hom_assoc _ _ _ _
@@ -783,7 +797,7 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
             ≫ (seamColimMiddleIsoPadic S hS U₀ h₁ h₂ h₃ p).hom)
       = (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
           (tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃) := by
-    show colimit.ι (seamSourceConst S U₀
+    change colimit.ι (seamSourceConst S U₀
             ⋙ ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))
           (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))
         ≫ (colimMap (Functor.whiskerRight (seamConnectingNatTrans S hS U₀ h₁ h₂ h₃)
@@ -799,7 +813,7 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
       (colimit.ι (seamSourceConst S U₀
           ⋙ ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))
         (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))).hom := by
-    haveI : IsConnected ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ :=
+    have : IsConnected ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ :=
       IsFiltered.isConnected _
     have e : (seamSourceConst S U₀ ⋙ ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))
         ≅ (Functor.const _).obj
@@ -808,11 +822,11 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
                 ((S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (U₀ : Subgroup G))).X₃)
                 (0 : ℤ))) :=
       Functor.constComp _ _ _
-    haveI hei : IsIso (e.hom.app
+    have hei : IsIso (e.hom.app
         (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))) :=
       NatIso.isIso_app_of_isIso e.hom _
     -- The colimit leg of the CONSTANT functor at `j₀` is an isomorphism (connected index).
-    haveI hGiso : IsIso (colimit.ι ((Functor.const _).obj
+    have hGiso : IsIso (colimit.ι ((Functor.const _).obj
           ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj
             (tateCohomology
               ((S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (U₀ : Subgroup G))).X₃)
@@ -826,7 +840,7 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
               (0 : ℤ)))))
         (isColimitConstCocone _ _)
         (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))
-      haveI : IsIso ((colimit.cocone _).ι.app
+      have : IsIso ((colimit.cocone _).ι.app
           (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))
           ≫ (IsColimit.coconePointUniqueUpToIso (colimit.isColimit _)
               (isColimitConstCocone ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ
@@ -842,13 +856,13 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
         (IsColimit.coconePointUniqueUpToIso (colimit.isColimit _)
           (isColimitConstCocone _ _)).hom
     -- Transport isomorphism-ness along the natural iso `e`.
-    haveI : IsIso ((colimit.ι (seamSourceConst S U₀
+    have : IsIso ((colimit.ι (seamSourceConst S U₀
             ⋙ ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))
           (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀})))
         ≫ colimMap e.hom) := by
       rw [ι_colimMap]
       infer_instance
-    haveI : IsIso (colimit.ι (seamSourceConst S U₀
+    have : IsIso (colimit.ι (seamSourceConst S U₀
         ⋙ ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))
         (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))) :=
       IsIso.of_isIso_comp_right _ (colimMap e.hom)
@@ -863,6 +877,7 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
   rw [hA]
   exact hB.symm
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Final exact seam triple** `Ĥ⁰(G,A'')(p) --δ_p--> H¹(G,A')(p) --f(p)-->
 H¹(G,A)(p)` with `δ_p = tateProfiniteδPSeam` and the right map the profinite
 `p`-primary coefficient map `f(p) = tateProfinitePadicMap S.X₁ S.X₂ S.f p 1`.
@@ -908,6 +923,7 @@ theorem tateProfinitePadicSeamColim_exact₁
     ← hTexact.moduleCat_range_eq_ker]
   exact tateProfiniteδPSeam_range_eq_seamColim S hS U₀ h₁ h₂ h₃ p
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Exactness at `Ĥ¹(G,A')(p)` across the seam `i = 0`.** The connecting map is
 the `p`-only seam boundary `tateProfiniteδPSeam = tateProfiniteδP … 0`; this
 case pairs the `Ĥ⁰(G,A'')(p) → H¹(G,A')(p)` seam boundary with `f(p)` on `H¹`.
@@ -936,10 +952,11 @@ theorem tateProfinitePadicLES_exact₁_seam
   refine ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_
   · simp only [Iso.refl_hom, Category.id_comp]
     exact tateProfiniteδP_seam S hS U₀ h₁ h₂ h₃ p hp
-  · show 𝟙 _ ≫ tateProfinitePadicMap S.X₁ S.X₂ S.f p 1
+  · change 𝟙 _ ≫ tateProfinitePadicMap S.X₁ S.X₂ S.f p 1
         = tateProfinitePadicMap S.X₁ S.X₂ S.f p 1 ≫ 𝟙 _
-    simp only [Iso.refl_hom, Category.id_comp, Category.comp_id]
+    simp only [Category.id_comp, Category.comp_id]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The `p`-primary Tate long exact sequence, exactness at `Ĥⁱ⁺¹(G,A')(p)`**
 (full index `i : ℤ`), assembled from the negative range
 (`tateProfinitePadicLES_exact₁_neg`), the seam `i = 0`
@@ -979,6 +996,7 @@ theorem tateCohFunctor_one_map_eq {H : Type} [Group H] [Finite H] {A B : Rep ℤ
     ← Category.assoc, Iso.eq_comp_inv, Iso.app_hom, Iso.app_hom]
   exact hn
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Degree-1 target leg identification.** The change-of-group target transport of
 route step 1 — the Tate inflation `tateInflationMapH1 (U₀ → V)` followed by the
 degree-1 target bridge factor `(tateCohomologyFunctor 1).map (fixedInflHom …)`

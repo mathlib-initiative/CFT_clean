@@ -1393,6 +1393,66 @@ noncomputable def invLimPrimary_equiv_invLim_ker
     funext l
     exact map_add (kerPrimaryQuotEquiv B_ p l).symm (g₁.1 l) (g₂.1 l)
 
+omit [Fact p.Prime] in
+/-- The `p`-adic filtration `n ↦ range (pⁿ • ·)` is downward directed (it is antitone). -/
+theorem smulRange_pow_directed (a b : ℕ) :
+    ∃ n, AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ n))
+        ≤ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ a)) ∧
+      AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ n))
+        ≤ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ b)) := by
+  have hQle : ∀ {a b : ℕ}, a ≤ b → AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ b))
+      ≤ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ a)) := by
+    intro a b hab
+    rintro _ ⟨x, rfl⟩
+    refine ⟨(p : ℤ) ^ (b - a) • x, ?_⟩
+    simp only [smulAddHom_apply]
+    rw [smul_smul, ← pow_add, Nat.add_sub_cancel' hab]
+  exact ⟨max a b, hQle (le_max_left a b), hQle (le_max_right a b)⟩
+
+/-- **Cofinality A** (`profinite-cohom:norm-padic-cofinal`): every `p`-primary kernel `K_ l`
+contains some layer `range (pⁿ • ·)` of the `p`-adic filtration, because the finite
+`p`-primary component of `B ⧸ B_ l` is killed by a uniform power of `p`. -/
+theorem smulRange_pow_le_kerPrimary (l : Λ) :
+    ∃ n : ℕ, AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ n)) ≤ kerPrimary B_ p l := by
+  obtain ⟨N, hN⟩ := exists_primaryComponent_annihilator (B ⧸ B_ l) p
+  refine ⟨N, ?_⟩
+  rintro _ ⟨b, rfl⟩
+  rw [kerPrimary, AddMonoidHom.mem_ker, AddMonoidHom.comp_apply, smulAddHom_apply,
+    map_zsmul, map_zsmul]
+  apply Subtype.ext
+  rw [AddSubgroup.coe_zsmul, ZeroMemClass.coe_zero,
+    show ((p : ℤ) ^ N) = (((p ^ N : ℕ) : ℤ)) by push_cast; ring, natCast_zsmul]
+  exact hN _ (primaryProj (B ⧸ B_ l) p (QuotientAddGroup.mk' (B_ l) b)).2
+
+/-- **Cofinality B** (`profinite-cohom:norm-padic-cofinal`): if `B_` is cofinal below the
+`p`-adic filtration, every layer `range (p^N • ·)` contains some `p`-primary kernel `K_ l`
+(the prime-to-`p` part of `B ⧸ B_ l` is `p`-divisible, `primaryProj_ker_le`). -/
+theorem kerPrimary_le_smulRange_pow
+    (hcof : ∀ N : ℕ, ∃ l, B_ l ≤ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ N)))
+    (N : ℕ) : ∃ l : Λ, kerPrimary B_ p l ≤ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ N)) := by
+  obtain ⟨l, hl⟩ := hcof N
+  refine ⟨l, fun x hx => ?_⟩
+  rw [kerPrimary, AddMonoidHom.mem_ker, AddMonoidHom.comp_apply,
+    QuotientAddGroup.mk'_apply] at hx
+  have hker : (QuotientAddGroup.mk x : B ⧸ B_ l) ∈ (primaryProj (B ⧸ B_ l) p).ker := by
+    rw [AddMonoidHom.mem_ker]; exact hx
+  obtain ⟨g, hg⟩ := primaryProj_ker_le (B ⧸ B_ l) p N hker
+  obtain ⟨c, rfl⟩ := QuotientAddGroup.mk'_surjective (B_ l) g
+  rw [smulAddHom_apply, QuotientAddGroup.mk'_apply] at hg
+  -- `hg : (p:ℤ)^N • mk c = mk x`, so `x - (p:ℤ)^N • c ∈ B_ l`.
+  have hmemBl : x - (p : ℤ) ^ N • c ∈ B_ l := by
+    rw [← QuotientAddGroup.eq_zero_iff]
+    have : (QuotientAddGroup.mk' (B_ l)) (x - (p : ℤ) ^ N • c) = 0 := by
+      rw [map_sub, map_zsmul, QuotientAddGroup.mk'_apply, QuotientAddGroup.mk'_apply, hg,
+        sub_self]
+    simpa using this
+  have h1 : (p : ℤ) ^ N • c ∈ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ N)) := ⟨c, rfl⟩
+  have h2 : x - (p : ℤ) ^ N • c ∈ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ N)) :=
+    hl hmemBl
+  have hx' : x = (p : ℤ) ^ N • c + (x - (p : ℤ) ^ N • c) := by abel
+  rw [hx']
+  exact add_mem h1 h2
+
 end KerPrimary
 
 /-- **Cofinality of the norm filtration with the `p`-adic filtration.** Let `B`
@@ -1407,13 +1467,10 @@ object (see the design note / ℤ_p counterexample).
 
 Used to make `profinite-cohom:topology`(ii) formalization-grade.
 -- blueprint.tex profinite-cohom:norm-padic-cofinal (Lemma, sec:profinite-cohom) -/
--- Length (82 lines, PORT_STANDARD rule 6): necessary. (1) yes — this is the assembly theorem of
--- the section: it chains `invLimPrimary_equiv_invLim_ker`, `invLimEquivOfCofinal` (whose four
--- directedness/cofinality side conditions have to be discharged from `hdir`/`hcof`) and
--- `tensorPadic_equiv_invLim_padic`; the bulk is those side conditions; (2) every mathematical
--- ingredient is already a separate declaration — the remaining lines are glue that cannot be
--- shared with anything else; (3) the strategy (cofinality of the two filtrations, then the
--- `p`-adic bridge) is the blueprint's own and is not circular.
+-- The four directedness/cofinality side conditions of `invLimEquivOfCofinal` are the named
+-- theorems `kerPrimary_directed`, `smulRange_pow_directed`, `smulRange_pow_le_kerPrimary` and
+-- `kerPrimary_le_smulRange_pow` (extracted from this body in task port-classformations-l31-2, so
+-- that `normPadicCofinalEquiv_apply` can name them); what is left is the composite.
 noncomputable def normPadicCofinalEquiv {B : Type*} [AddCommGroup B] [Module.Finite ℤ B]
     {Λ : Type*} (B_ : Λ → AddSubgroup B)
     (hfin : ∀ l, Finite (B ⧸ B_ l))
@@ -1422,82 +1479,45 @@ noncomputable def normPadicCofinalEquiv {B : Type*} [AddCommGroup B] [Module.Fin
     ↥(invLimPrimary B_ p) ≃+ TensorProduct ℤ B ℤ_[p] := by
   classical
   haveI : ∀ l, Finite (B ⧸ B_ l) := hfin
-  set Q : ℕ → AddSubgroup B :=
-    fun n => AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ n)) with hQ
-  -- `Q` is antitone: `Q b ≤ Q a` when `a ≤ b`.
-  have hQle : ∀ {a b : ℕ}, a ≤ b → Q b ≤ Q a := by
-    intro a b hab
-    rintro _ ⟨x, rfl⟩
-    refine ⟨(p : ℤ) ^ (b - a) • x, ?_⟩
-    simp only [smulAddHom_apply]
-    rw [smul_smul, ← pow_add, Nat.add_sub_cancel' hab]
-  -- `Q` is downward directed.
-  have hdirQ : ∀ a b : ℕ, ∃ n, Q n ≤ Q a ∧ Q n ≤ Q b := fun a b =>
-    ⟨max a b, hQle (le_max_left a b), hQle (le_max_right a b)⟩
-  -- `K_` is downward directed.
-  have hdirK := kerPrimary_directed B_ p hdir
-  -- Uniform annihilation of the finite `p`-primary component of each `B ⧸ B_ l`:
-  -- since it is a finite `p`-group, some `pᴺ` kills every element.
-  have hann : ∀ l : Λ, ∃ N : ℕ,
-      ∀ y : ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p),
-        (p ^ N : ℕ) • (y : B ⧸ B_ l) = 0 := by
-    intro l
-    have : Fintype ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p) := Fintype.ofFinite _
-    have hex : ∀ y : ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p),
-        ∃ k : ℕ, (p ^ k : ℕ) • (y : B ⧸ B_ l) = 0 := fun y =>
-      (AddCommGroup.mem_primaryComponent).1 y.2
-    choose kk hkk using hex
-    refine ⟨Finset.univ.sup kk, fun y => ?_⟩
-    have hle : kk y ≤ Finset.univ.sup kk := Finset.le_sup (Finset.mem_univ y)
-    calc (p ^ (Finset.univ.sup kk) : ℕ) • (y : B ⧸ B_ l)
-        = (p ^ (Finset.univ.sup kk - kk y) : ℕ) • ((p ^ kk y : ℕ) • (y : B ⧸ B_ l)) := by
-          rw [smul_smul, ← pow_add, Nat.sub_add_cancel hle]
-      _ = 0 := by rw [hkk y, smul_zero]
-  -- Cofinality A: every `K_ l` dominates some `Q N` (the `p`-adic filtration is
-  -- cofinal below the `p`-primary kernel family). Uses uniform annihilation.
-  have claimA : ∀ l : Λ, ∃ n : ℕ, Q n ≤ kerPrimary B_ p l := by
-    intro l
-    obtain ⟨N, hN⟩ := hann l
-    refine ⟨N, ?_⟩
-    rintro _ ⟨b, rfl⟩
-    rw [kerPrimary, AddMonoidHom.mem_ker, AddMonoidHom.comp_apply, smulAddHom_apply,
-      map_zsmul, map_zsmul]
-    apply Subtype.ext
-    rw [AddSubgroup.coe_zsmul, ZeroMemClass.coe_zero,
-      show ((p : ℤ) ^ N) = (((p ^ N : ℕ) : ℤ)) by push_cast; ring, natCast_zsmul]
-    exact hN (primaryProj (B ⧸ B_ l) p (QuotientAddGroup.mk' (B_ l) b))
-  -- Cofinality B: every `Q N` dominates some `K_ l` (the `p`-primary kernel family
-  -- is cofinal below the `p`-adic filtration). Uses `hcof` (step 1) plus the
-  -- `p`-divisibility of the prime-to-`p` part (`primaryProj_ker_le`).
-  have claimB : ∀ N : ℕ, ∃ l : Λ, kerPrimary B_ p l ≤ Q N := by
-    intro N
-    obtain ⟨l, hl⟩ := hcof N
-    refine ⟨l, fun x hx => ?_⟩
-    rw [kerPrimary, AddMonoidHom.mem_ker, AddMonoidHom.comp_apply,
-      QuotientAddGroup.mk'_apply] at hx
-    have hker : (QuotientAddGroup.mk x : B ⧸ B_ l) ∈ (primaryProj (B ⧸ B_ l) p).ker := by
-      rw [AddMonoidHom.mem_ker]; exact hx
-    obtain ⟨g, hg⟩ := primaryProj_ker_le (B ⧸ B_ l) p N hker
-    obtain ⟨c, rfl⟩ := QuotientAddGroup.mk'_surjective (B_ l) g
-    rw [smulAddHom_apply, QuotientAddGroup.mk'_apply] at hg
-    -- `hg : (p:ℤ)^N • mk c = mk x`, so `x - (p:ℤ)^N • c ∈ B_ l`.
-    have hmemBl : x - (p : ℤ) ^ N • c ∈ B_ l := by
-      rw [← QuotientAddGroup.eq_zero_iff]
-      have : (QuotientAddGroup.mk' (B_ l)) (x - (p : ℤ) ^ N • c) = 0 := by
-        rw [map_sub, map_zsmul, QuotientAddGroup.mk'_apply, QuotientAddGroup.mk'_apply, hg,
-          sub_self]
-      simpa using this
-    have h1 : (p : ℤ) ^ N • c ∈ Q N := ⟨c, rfl⟩
-    have h2 : x - (p : ℤ) ^ N • c ∈ Q N := hl hmemBl
-    have hx' : x = (p : ℤ) ^ N • c + (x - (p : ℤ) ^ N • c) := by abel
-    rw [hx']
-    exact add_mem h1 h2
-  -- Chain the equivalences: `invLimPrimary B_ p ≃+ invLim K_ ≃+ invLim Q`.
-  -- The final bridge `invLim Q ≃+ B ⊗ ℤ_[p]` is the universe-general
-  -- `tensorPadic_equiv_invLim_padic'` (transported from `Type 0` via `Shrink`).
+  -- Chain the equivalences: `invLimPrimary B_ p ≃+ invLim K_ ≃+ invLim Q`, where
+  -- `Q n = range (pⁿ • ·)`; the cofinality side conditions are the theorems
+  -- `smulRange_pow_le_kerPrimary` / `kerPrimary_le_smulRange_pow`. The final bridge
+  -- `invLim Q ≃+ B ⊗ ℤ_[p]` is the universe-general `tensorPadic_equiv_invLim_padic'`
+  -- (transported from `Type 0` via `Shrink`).
   exact (invLimPrimary_equiv_invLim_ker B_ p hdir).trans
-    ((invLimEquivOfCofinal (kerPrimary B_ p) Q hdirK hdirQ claimA claimB).trans
+    ((invLimEquivOfCofinal (kerPrimary B_ p)
+        (fun n : ℕ => AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ n)))
+        (kerPrimary_directed B_ p hdir) (smulRange_pow_directed p)
+        (smulRange_pow_le_kerPrimary B_ p) (kerPrimary_le_smulRange_pow B_ p hcof)).trans
       (tensorPadic_equiv_invLim_padic' p).symm)
+
+/-- `normPadicCofinalEquiv` applied to `x` is the composite of its three factors
+`invLimPrimary_equiv_invLim_ker`, `invLimEquivOfCofinal` and
+`(tensorPadic_equiv_invLim_padic' p).symm`. All directedness/cofinality witnesses on the
+right are free hypotheses (`Prop`s, so any proofs agree with the ones the `def` uses): consumers
+rewrite with this lemma and unify them against whatever witnesses their own factor squares carry,
+instead of unfolding the definition. -/
+theorem normPadicCofinalEquiv_apply {B : Type*} [AddCommGroup B] [Module.Finite ℤ B]
+    {Λ : Type*} (B_ : Λ → AddSubgroup B)
+    (hfin : ∀ l, Finite (B ⧸ B_ l))
+    (hdir : ∀ l m, ∃ n, B_ n ≤ B_ l ∧ B_ n ≤ B_ m)
+    (hcof : ∀ N : ℕ, ∃ l, B_ l ≤ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ N)))
+    [∀ l, Finite (B ⧸ B_ l)] (hdir' : ∀ l m, ∃ n, B_ n ≤ B_ l ∧ B_ n ≤ B_ m)
+    (hdirK : ∀ l m, ∃ n, kerPrimary B_ p n ≤ kerPrimary B_ p l ∧
+      kerPrimary B_ p n ≤ kerPrimary B_ p m)
+    (hdirQ : ∀ a b : ℕ, ∃ n, AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ n))
+        ≤ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ a)) ∧
+      AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ n))
+        ≤ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ b)))
+    (hCD : ∀ l, ∃ n : ℕ, AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ n)) ≤ kerPrimary B_ p l)
+    (hDC : ∀ N : ℕ, ∃ l, kerPrimary B_ p l ≤ AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ N)))
+    (x : ↥(invLimPrimary B_ p)) :
+    normPadicCofinalEquiv p B_ hfin hdir hcof x
+      = (tensorPadic_equiv_invLim_padic' p).symm
+          (invLimEquivOfCofinal (kerPrimary B_ p)
+            (fun n : ℕ => AddMonoidHom.range ((smulAddHom ℤ B) ((p : ℤ) ^ n)))
+            hdirK hdirQ hCD hDC (invLimPrimary_equiv_invLim_ker B_ p hdir' x)) :=
+  rfl
 
 /-- Nonempty corollary of the canonical `normPadicCofinalEquiv`, kept as a drop-in
 for existing consumers. -/

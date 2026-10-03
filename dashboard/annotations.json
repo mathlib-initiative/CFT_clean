@@ -494,7 +494,11 @@
  },
  "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::tateCup_evalPairing_zero_negOne_seam": {
   "cause": "upstream",
-  "needs": [],
+  "needs": [
+   "CategoryTheory.ShortComplex.homologyIsoCokernelLift",
+   "tateCohomologyFunctor",
+   "tateComplexConnectData"
+  ],
   "note": "Uncaptured row, no CFT constant in the unminimised set (`.default` recording timed out at 400000; set: `tateCohomologyFunctor`, `tateComplexConnectData`, `ShortComplex.homologyIsoCokernelLift`, Int `HAdd`/`Neg`/`OfNat`). Mechanism: degree collar — Foundations' `tateNegOneIso_tateδ_shiftDown` composes `δ (-1)` (codomain degree `-1+1`) with a map out of degree `0`, so `htate` identifies the Int literals `-1+1`/`0` through Mathlib's `tateCohomologyFunctor`. Plan G3 of this task (one collared restatement) is open. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
   "task": "port-debt-tatenakayama-duality-1",
   "date": "2026-10-03"
@@ -511,16 +515,12 @@
  },
  "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::tateCup_evalPairing_zero_negOne_invariantsCup": {
   "cause": "upstream",
-  "needs": [],
+  "needs": [
+   "CategoryTheory.ShortComplex.homologyIsoCokernelLift",
+   "tateCohomologyFunctor",
+   "tateComplexConnectData"
+  ],
   "note": "Uncaptured row, no CFT constant in the unminimised set (same set as `tateCup_evalPairing_zero_negOne_seam`). `tateCup_congr_q … (show (-1+1:ℤ) = 0 by omega)` followed by `simp only […, eqToHom_refl]` needs `tateCohomology A (-1+1) ≡ tateCohomology A 0` through Mathlib's `tateCohomologyFunctor`/`tateComplexConnectData`. Plan G3 of this task is open. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
-  "task": "port-debt-tatenakayama-duality-1",
-  "date": "2026-10-03"
- },
- "CFT.TateNakayama.Duality::maxRecDepth=10000::dualityAdjointQZ_zero_factorization_pairing": {
-  "cause": "perf",
-  "needs": [],
-  "note": "Inherited from port/cft unchanged. `hkey` ends in `rfl` (`dualityPairingQZ A 0` at `-0-1` vs the cup, whnf of the unfolded `phi0GeneralTransportedQZ`), `hsym := rfl` unfolds `homSideDomEquiv`, the terminal `rfl` unfolds `homSideCodEquiv`/`qzTorsionIso`/`qzNegOneKerIso`/`qzKerNormEquiv`/`qzTorsionArrowEquiv`/`phi0GeneralTransported` (uncaptured row; these definitions have no verdict yet — plan G2(d) of this task, open, tags/API for them).",
-  "evidence": "seamcheck .lake/seams-duality-after.json row dualityAdjointQZ_zero_factorization_pairing: DEFAULT-FAIL, ARG `Eq.refl ((ModuleCat.Hom.hom (dualityPairingQZ A 0)) …`",
   "task": "port-debt-tatenakayama-duality-1",
   "date": "2026-10-03"
  },
@@ -534,8 +534,12 @@
  },
  "CFT.TateNakayama.Duality::upstream::dualityAdjointQZ_shift_step_up": {
   "cause": "upstream",
-  "needs": [],
-  "note": "Hidden uncaptured row (its `.default` recording times out at 400000 in the `ℤ`-smul/`(-1)^n` sign handling); the unminimised set names `CFT.Cup.tateCup` and `CFT.TateNakayama.dualityShiftPlainIsoUp`, but the ours-blocked `.default` check passes: no CFT definition is load-bearing. The step's former `.types` flag and 6 erw were relocated into `tateCup_delta_both_eval_step_shiftUp` (see its annotation).",
+  "needs": [
+   "AddCommGroup.toIntModule",
+   "SubNegMonoid.zsmul",
+   "int_smul_eq_zsmul"
+  ],
+  "note": "Hidden uncaptured row (its `.default` recording times out at 400000 in the `ℤ`-smul/`(-1)^n` sign handling); the unminimised set names `CFT.Cup.tateCup` and `CFT.TateNakayama.dualityShiftPlainIsoUp`, but the ours-blocked `.default` check passes: no CFT definition is load-bearing. What remains is Mathlib's `k = ℤ` scalar diamond in the sign handling: the `(-1)^n • ` of the `Linear ℤ` hom action vs `SubNegMonoid.zsmul` under `AddCommGroup.toIntModule`, bridged by `int_smul_eq_zsmul`. The step's former `.types` flag and 6 erw were relocated into `tateCup_delta_both_eval_step_shiftUp` (see its annotation).",
   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.TateNakayama.Duality CFT.TateNakayama.dualityAdjointQZ_shift_step_up → `BLOCKOURS-DEFAULT … OK` (600 s)",
   "task": "port-debt-tatenakayama-duality-1",
   "date": "2026-10-03"

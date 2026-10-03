@@ -1256,9 +1256,6 @@ kernel lift of the composite `(𝟙 ⊗ (A₋₁ ↪ Ind_G A)) ≫ evalPairingIn
 lands in `ker ν_{ℚ/ℤ} = (ℚ/ℤ)₋₁` by `evalPairingIndMid_norm_comm` and
 `kernel.condition`. This is the canonical `φ'` for `tateCup_evalPairing_zero_negOne_shift`. -/
 -- blueprint.tex tn:duality-QZ (Prop., ℚ/ℤ duality), Case i = 0 (~L3494–3533)
--- PORT (PORT_STANDARD rule 3): `@[implicit_reducible]` — a transparent wrapper (a composite of
--- known maps: the `kernel.lift` of `(𝟙 ⊗ kernel.ι) ≫ evalPairingIndMid A`).
-@[implicit_reducible]
 noncomputable def evalPairingShiftDown (A : Rep ℤ G) :
     (Rep.ihom A).obj (QZMod (G := G)) ⊗ Limits.kernel (normHom A) ⟶
       Limits.kernel (normHom (QZMod (G := G))) :=
@@ -1353,8 +1350,14 @@ lemma evalPairingShiftDown_iota_hom_tmul (A : Rep ℤ G)
     Rep.hom_braiding,
     Representation.Equiv.coe_toIntertwiningMap,
     Foundations.indMap_hom_apply]
-  -- Remaining goal: `((ihom.ev A).app QZMod).hom (xσ ⊗ₜ f) = f (xσ)` (counit `a ⊗ φ ↦ φ a`).
-  rfl
+  -- Through the API of `indTensorRightIso` (`indTensorRightIso_hom_tmul`) and of the counit
+  -- (`Rep.ihom_ev_app_hom`, `a ⊗ φ ↦ φ a`), not by unfolding them.
+  rw [Representation.IntertwiningMap.tensor_apply, Representation.TensorProduct.comm_apply,
+    Foundations.indTensorRightIso_hom_tmul, Representation.IntertwiningMap.id_apply,
+    ← Representation.IntertwiningMap.coe_toLinearMap]
+  refine (congr($(Rep.ihom_ev_app_hom A (QZMod (G := G)))
+    ((Limits.kernel.ι (normHom A)).hom ā σ ⊗ₜ f))).trans ?_
+  rw [TensorProduct.uncurry_apply, LinearMap.flip_apply, LinearMap.id_apply]
 
 /-- **The cup family `σ ↦ f(a σ)` is constant** (`tate-nakayama-1-1-1-1-1-2-3-3-2-2`;
 blueprint.tex `tn:duality-QZ`, "Case i = 0", ~L3494–3533, the `(f, ā) ↦ f(a)` value
@@ -3271,12 +3274,6 @@ theorem dualityShiftDomIsoUp_hom_eq_tateδ_dualSC (A : Rep ℤ G) (i : ℤ)
   rw [dualityShiftDomIsoUp, Iso.trans_hom, CFT.Foundations.tateShiftDownStepIso'_hom]
   exact hgoal
 
--- Length (rule 6): necessary? yes — > 100 lines, justified: mirror of
--- `dualityAdjointQZ_shift_step` in the up direction; same structure (pairing engine extracted,
--- δ-bridges `dualityShiftDomIsoUp_hom_eq_tateδ_dualSC` / `dualityShiftPlainIsoUp_hom`
--- extracted and now used rather than inlined). The sign is carried as a scalar (`ε * ε = 1`),
--- no parity case split (review round 1: 172 → ~135 lines). The remainder is the plain-factor
--- δ-iso packaging and degree collars specific to this step.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Restated source of the coupled up-shift step** (`cup:delta-both-tate`(b) at
 `SA := shiftUpShortComplex A`, `C := QZMod`, `p = i`, `q = -(i+1)-1`), in this file's spelling:
@@ -3307,6 +3304,9 @@ private theorem tateCup_delta_both_eval_step_shiftUp (A : Rep ℤ G) (i : ℤ) :
   ext x
   exact int_smul_eq_zsmul _ _ _
 
+-- Length: ~30 lines after the coupled Cup step was restated once in file spelling
+-- (`tateCup_delta_both_eval_step_shiftUp`): collar bookkeeping plus the plain-factor δ-iso
+-- packaging (`dualityShiftPlainIsoUp_hom`); the sign is a scalar, no parity case split.
 /-- **Single coupled dimension-shift commuting square for `dualityAdjointQZ`,
 UP direction** (`tn:duality-QZ`, "General i", ~L3535-3661): the mirror of
 `dualityAdjointQZ_shift_step` that INCREASES `i`, needed to drive the `i ≤ 0`

@@ -1,14 +1,19 @@
 {
  "definition": "CFT.Foundations.indTensorRightIso",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "repoint the terminal `rfl` of `CFT.TateNakayama.evalPairingShiftDown_iota_hom_tmul` through the existing API: add `Foundations.indTensorRightIso_hom_tmul`, `Representation.IntertwiningMap.tensor_apply`, `Representation.IntertwiningMap.id_apply`, `Representation.TensorProduct.comm_apply` to its `simp only` and close by `with_implicit rfl`",
-   "outcome": "simp leaves the goal untouched (the lemmas are reported unused); `with_implicit rfl` fails: `The left-hand side (Rep.Hom.hom ((ihom.ev A).app QZMod)) ((Rep.Hom.hom (indTensorRightIso A (A.ihom.obj QZMod)).hom) ((Representation.TensorProduct.comm (A.ihom.obj QZMod).ρ (ind A).ρ) (((Representation.IntertwiningMap.id (A.ihom.obj QZMod).ρ).tensor (Rep.Hom.hom (Limits.kernel.ι (normHom A)))) (f ⊗ₜ[ℤ] ā))) σ) is not definitionally equal to the right-hand side f ((Rep.Hom.hom (Limits.kernel.ι (normHom A))) ā σ)`",
-   "evidence": "scratch copy of the proof against the built module (.lake/scratch/T1.lean, `lake env lean`), 2026-10-03"
+   "fix": "repoint the terminal `rfl` of `CFT.TateNakayama.evalPairingShiftDown_iota_hom_tmul` by adding `indTensorRightIso_hom_tmul`, `IntertwiningMap.tensor_apply`, `IntertwiningMap.id_apply`, `TensorProduct.comm_apply` to its `simp only` (session 1)",
+   "outcome": "simp reported the lemmas unused (reducible-transparency instance matching on the `k = ℤ` pure tensor); the `rfl` stayed and the ours-blocked probe FAILed on it (`ARG Eq.refl … (indTensorRightIso A (A.ihom.obj QZMod)).hom … ≠ … = f (ι ā σ)`)",
+   "evidence": ".lake/bo-evalPairingShiftDown_iota_hom_tmul.out (BLOCK_UNITS=1000000 seam_blockours_probe.py, 2026-10-03)"
+  },
+  {
+   "fix": "the same API by `rw`: `rw [IntertwiningMap.tensor_apply, TensorProduct.comm_apply, Foundations.indTensorRightIso_hom_tmul, IntertwiningMap.id_apply, ← IntertwiningMap.coe_toLinearMap]`, then the counit through Mathlib's `Rep.ihom_ev_app_hom` (`congr(...)`) and `TensorProduct.uncurry_apply`/`LinearMap.flip_apply`/`LinearMap.id_apply`. No `k = ℤ` variant of `indTensorRightIso_hom_tmul` was needed: `rw` matches the general lemma at the statement's `hV2` pure tensor",
+   "outcome": "lake build CFT.TateNakayama.Duality green; ours-blocked `.default` probe on `evalPairingShiftDown_iota_hom_tmul` now prints OK — `indTensorRightIso` is no longer load-bearing",
+   "evidence": "PROBE_TAG=iota2 BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.TateNakayama.Duality CFT.TateNakayama.evalPairingShiftDown_iota_hom_tmul → BLOCKOURS-DEFAULT … OK, 2026-10-03"
   }
  ],
- "reason": "The definition already has its interface (`@[simp] indTensorRightIso_hom_tmul`, `indTensorRightIso_hom_comp_normHom`); the consumer cannot use it because its pure tensor `f ⊗ₜ ā` carries the explicit `hV2` (`ModuleCat.isModule`) module instances the `k = ℤ` port-source statement pins, while the API lemmas elaborate the `⊗ₜ` with `AddCommGroup.toIntModule` — the Mathlib `ModuleCat ℤ` diamond documented on `CFT.Cup.evalPairing_hom_tmul`. The seam is the statement's instance spelling, not this construction (a `TensorProduct.piLeft`-built `Rep.mkIso`, not a wrapper: not taggable).",
+ "reason": "A `Rep.mkIso` of `TensorProduct.piLeft` (not a wrapper, not tagged). Its interface `@[simp] indTensorRightIso_hom_tmul` / `indTensorRightIso_hom_comp_normHom` suffices; the one consumer that unfolded it now rewrites with the interface (by `rw`, which matches where `simp only` did not).",
  "task": "port-debt-tatenakayama-duality-1",
  "date": "2026-10-03"
 }

@@ -1,14 +1,19 @@
 {
  "definition": "CFT.TateNakayama.evalPairingShiftDown",
- "verdict": "tagged",
+ "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "`@[implicit_reducible]` on the def (PORT_STANDARD rule 3, transparent wrapper: the `kernel.lift` of `(𝟙 ⊗ kernel.ι) ≫ evalPairingIndMid A` — a composite of known maps)",
-   "outcome": "full build green; consumers in CFT.TateNakayama.Duality unfold it at `.implicit`, so it leaves the load-bearing sets",
-   "evidence": "commit 2c201a3c6; lake build CFT.TateNakayama.Duality green; seamcheck .lake/seams-duality-after.json"
+   "fix": "`@[implicit_reducible]` on the def (session 1, commit 2c201a3c6)",
+   "outcome": "build green, but the def is `Limits.kernel.lift (normHom QZMod) ((𝟙 ⊗ kernel.ι) ≫ evalPairingIndMid A) <proof>`, a universal-property map, and after the tag consumer rows (e.g. `invariantsBilin_evalPairingShiftDown_iota`) listed `Fork.mkHom`/`getLimitCone`/`kernelIsKernel` in their needs: the limit internals were being unfolded under Mathlib names. Same shape and same ruling as `CFT.Cup.shiftDownPairingLeft` (not a wrapper; tagged, measured, untagged)",
+   "evidence": "review of worktree_000328, discussion turn 2; dashboard/definitions/CFT.Cup.shiftDownPairingLeft.json"
+  },
+  {
+   "fix": "untag; consumers go through the interface lemma `evalPairingShiftDown_comm` (= `kernel.lift_ι`), which `evalPairingShiftDown_iota_hom_tmul` already uses (its `key` step), and the latter is the pointwise interface for every further consumer",
+   "outcome": "lake build CFT.TateNakayama.Duality green without the tag; the ours-blocked `.default` probe (evalPairingShiftDown blocked) prints OK on all three consumers",
+   "evidence": "PROBE_TAG=iota2 BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.TateNakayama.Duality CFT.TateNakayama.evalPairingShiftDown_iota_hom_tmul CFT.TateNakayama.invariantsBilin_evalPairingShiftDown_iota CFT.TateNakayama.evalPairingShiftDown_family_const → BLOCKOURS-DEFAULT … OK ×3 (11 s), 2026-10-03"
   }
  ],
- "reason": "transparent wrapper: the `kernel.lift` of `(𝟙 ⊗ kernel.ι) ≫ evalPairingIndMid A` — a composite of known maps",
+ "reason": "Not a wrapper (a `kernel.lift` with a proof obligation; the `presRBtoK` tag precedent is not followed, the `shiftDownPairingLeft` ruling is). Its interface is `evalPairingShiftDown_comm` (kernel.lift_ι) and the pointwise `evalPairingShiftDown_iota_hom_tmul`; with them no consumer needs it unfolded (probe above).",
  "task": "port-debt-tatenakayama-duality-1",
  "date": "2026-10-03"
 }

@@ -172,7 +172,16 @@ notes: |
   `CFT.Foundations.infCoinvCoeffIso` + carrier lemmas, 5 fold lemmas); G4; G5/G6 top-level `upstream` annotations for the 11
   untouched flagged theorems and rewrite of their 18 legacy `occurrences` rows.
 
+  Session 1b (2026-10-04): the gate flagged `modifiedHomologyZeroToHomologyZero_mk` as hidden ours (needs the plain def
+  `modifiedHomologyZeroToHomologyZero`): it was never marked, but the gate's `inherited_theorem` text slice of `_mk` ran into
+  the `set_option … in` line of `_mono` that this task removed, so the row stopped counting as inherited. Fix: tagged
+  `modifiedHomologyZeroToHomologyZero` (`ofHom (mapQ …) ≫ H0Iso.inv`, a composite of named maps; verdict file written);
+  `_mk` now re-checks with Mathlib-only needs → top-level `…Deflation::upstream::modifiedHomologyZeroToHomologyZero_mk`.
+  The six earlier tag verdicts got their outcome/evidence from seamcheck before/after (each def left every row's needs).
+
   Lessons:
+  - Watch for removing a `set_option … in` line directly below an untouched theorem: the gate's inherited-theorem check
+    slices the text up to the next declaration, so the untouched neighbour counts as changed and its old hidden seam surfaces.
   - Next time, after removing a `respectTransparency` marker because the build stays green, seamprobe the theorem before
     committing: elaboration not needing the flag says nothing about the `.implicit` re-check, and an unmarked failing row
     naming a CFT def is a hidden-ours gate failure (`python3 scripts/seamprobe.py <Module> <decl>…`, ~5 min on Deflation).

@@ -74,6 +74,9 @@ universal norms: the image of the residual submodule
 `unResidualA' A A'' j U ⊆ layerUniversalNorms A U` under the inclusion
 `\UN_U(A) = layerUniversalNorms A U ↪ A^U`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`A'(U) ⊆ A^U` on `\UN`)
+-- `@[implicit_reducible]`: a transparent wrapper — the image `Submodule.map` of
+-- `unResidualA' A A'' j U` under the known inclusion `(layerUniversalNorms A U).subtype`.
+@[implicit_reducible]
 noncomputable def unResidualFixed (A A'' : Rep k G) (j : A ⟶ A'')
     (U : OpenNormalSubgroup G) : Submodule k (Rep.quotientToInvariants A U.toSubgroup) :=
   (unResidualA' A A'' j U).map (layerUniversalNorms A U).subtype

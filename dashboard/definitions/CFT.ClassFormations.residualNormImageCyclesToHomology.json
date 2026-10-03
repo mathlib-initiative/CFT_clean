@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualNormImageCyclesToHomology",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ClassFormations/ResidualNormImageCyclesToHomology.lean)",
+   "outcome": "worked: seam removed, module builds green and warning-free",
+   "evidence": "seamcheck before (.lake/seams.json): needed by residualChainsToCyclesDiagram_comp_residualNormImageCyclesToHomology and residualChainsToCyclesDiagram_shortComplex_exact; after the tag (.lake/seams2.json): both rows have needs_ours [] (only Mathlib `groupHomology`/`Set.Iic` remain, convention/upstream)."
+  }
+ ],
+ "reason": "Transparent wrapper: `NatTrans.mk` whose components are the known maps `groupHomology.π _ n` (naturality is a proof field); same verdict as its layer analogue `normImageCyclesToHomology`.",
+ "task": "port-classformations-l33-2",
+ "date": "2026-10-06"
+}

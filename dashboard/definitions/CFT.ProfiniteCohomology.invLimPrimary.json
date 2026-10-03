@@ -6,9 +6,14 @@
    "fix": "new rfl-API lemma `mem_invLimPrimary_iff` (`Iff.rfl`, phrased through the tagged `qm`) in CFT/ProfiniteCohomology/UniversalNorms.lean; consumers use `(mem_invLimPrimary_iff _ p _).mp g.2` / `rw [mem_invLimPrimary_iff]` instead of applying membership as a function",
    "outcome": "works: primaryComponentMap_normFiltrationQuotAddHom_val and evalPrimaryHom_surjective_of_bijective no longer name invLimPrimary",
    "evidence": "seamcheck on CFT.ProfiniteCohomology.InvLimPrimaryStabEquiv: before needs contains CFT.ProfiniteCohomology.invLimPrimary (2 theorems); after hidden_needs_ours 0"
+  },
+  {
+   "fix": "`mem_invLimPrimary_iff` (`Iff.rfl`, public; the existing `mem_invLimPrimary_iff'` in TateProfiniteZeroPadicBridge.lean is private) in CFT/ClassFormations/TateProfiniteSeamZeroDeltaBridgeCompat.lean; the consumer reads the compatibility of `g` through it instead of applying `g.2` as a function",
+   "outcome": "worked: seam removed, module builds green and warning-free",
+   "evidence": "seamcheck before (.lake/seams.json): tateProfiniteZero_padic_addEquiv_layerComponent_evalAux needs it; after (.lake/seams2.json): needs_ours []."
   }
  ],
- "reason": "Not a wrapper (an AddSubgroup with a hand-written carrier), so not tagged; the membership API lemma is the intended unfolding point, mirroring mem_invLim_iff.",
- "task": "port-profinitecohomology-l32-1",
- "date": "2026-10-03"
+ "reason": "Not a wrapper (an AddSubgroup with a hand-written carrier), so not tagged; the membership API lemma is the intended unfolding point, mirroring mem_invLim_iff. | An `AddSubgroup` literal whose carrier is the compatibility predicate; the membership `Iff.rfl` lemma is the API. Candidate to move next to the definition in UniversalNorms.lean when that module is next touched.",
+ "task": "port-profinitecohomology-l32-1, port-classformations-l33-2",
+ "date": "2026-10-06"
 }

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteSeamZeroDeltaHom",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ClassFormations/TateProfiniteSeamZeroDelta.lean; its only importers are the two modules of this task)",
+   "outcome": "worked: seam removed, module builds green and warning-free",
+   "evidence": "seamcheck before (.lake/seams.json): needed by tateProfiniteSeamZeroDelta_bridge_square and tateProfiniteSeamZeroDeltaHom_layer_indep; after (.lake/seams2.json): the bridge_square row has needs_ours [] and layer_indep passes."
+  }
+ ],
+ "reason": "Transparent wrapper: the composite of the known maps `tateProfiniteπ … U₀ ≫ tateProfiniteδPSeamFixedLayer …`.",
+ "task": "port-classformations-l33-2",
+ "date": "2026-10-06"
+}

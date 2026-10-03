@@ -117,6 +117,13 @@ def sourceZeroFibreSet (A' : Rep k G) (a' : invariants A'.ρ)
     (V : OpenNormalSubgroup G) : Set ↥(layerUniversalNorms A' V) :=
   {d | ((unLayerNorm A' V d : invariants A'.ρ) : A') = (a' : A')}
 
+/-- Membership in `sourceZeroFibreSet`: the defining fibre equation. -/
+theorem mem_sourceZeroFibreSet {A' : Rep k G} {a' : invariants A'.ρ}
+    {V : OpenNormalSubgroup G} {d : ↥(layerUniversalNorms A' V)} :
+    d ∈ sourceZeroFibreSet A' a' V ↔
+      ((unLayerNorm A' V d : invariants A'.ρ) : A') = (a' : A') :=
+  Iff.rfl
+
 /-- **Transition into the source degree-`0` fibre / monotonicity.**  For `V ≤ U`
 the `\UN`-layer norm transition `N_{U/V}` (`unLayerTransition`) carries
 `sourceZeroFibreSet A' a' V` into `sourceZeroFibreSet A' a' U`: by norm
@@ -129,7 +136,7 @@ theorem sourceZeroFibreMap_mem {A' : Rep k G} {a' : invariants A'.ρ}
     {V U : OpenNormalSubgroup G} (h : V ≤ U) {d : ↥(layerUniversalNorms A' V)}
     (hd : d ∈ sourceZeroFibreSet A' a' V) :
     unLayerTransition A' h d ∈ sourceZeroFibreSet A' a' U := by
-  simp only [sourceZeroFibreSet, Set.mem_ofPred_eq] at hd ⊢
+  rw [mem_sourceZeroFibreSet] at hd ⊢
   rw [unLayerNorm_unLayerTransition]
   exact hd
 
@@ -182,8 +189,7 @@ theorem sourceZeroFibreSet_isClosed {A' : Rep k G} (hlcA' : IsLevelCompact A')
           layerNorm A' V (d : Rep.quotientToInvariants A' V.toSubgroup))
         ⁻¹' {e : Rep.quotientToInvariants A' V.toSubgroup | (e : A') = (a' : A')} := by
     ext d
-    simp only [sourceZeroFibreSet, Set.mem_ofPred_eq, Set.mem_preimage]
-    rw [unLayerNorm_coe]
+    rw [mem_sourceZeroFibreSet, Set.mem_preimage, Set.mem_ofPred_eq, unLayerNorm_coe]
   rw [hEq]
   exact hpre
 

@@ -194,7 +194,7 @@ theorem unNormQuotαApp_continuous (hA' : IsLevelCompact A') (hA : IsLevelCompac
   have hcoeffMap : @Continuous _ _ tA' tA ⇑(coeffInvariantsMapG A' A i) := by
     refine (invariantsCoeffMap_continuous hA' hA i hi).congr (fun x => ?_)
     apply Subtype.ext
-    rfl
+    rw [invariantsCoeffMap_coe, coeffInvariantsMapG_coe]
   refine (Submodule.isQuotientMap_mkQ
     (unResidualDenom A' A A'' i j hij hexact hmono V)).continuous_iff.mpr ?_
   have hcomp : ⇑(ModuleCat.ofHom (unResidualCoeffMap A' A A'' i j hij hexact hmono V))

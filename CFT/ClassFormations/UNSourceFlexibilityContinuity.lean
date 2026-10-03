@@ -177,8 +177,9 @@ theorem unUnivNormSourceFlexibilityLayerπ_continuous_negOne
       have hmor : I.inv ≫ tateProfiniteπ A (-1) (by norm_num) U
           = (univNormFamily A).flexibilityLimitπ (-1) (le_refl (-1)) U
               ≫ (tateCohomologyFunctor (-1)).map
-                  ((univNormFamily A).inclusion U) :=
-        ((univNormFamily A).flexibilityLimitπ_comp_inclusion (-1) (le_refl (-1)) U).symm
+                  ((univNormFamily A).inclusion U) := by
+        rw [hIdef, flexibility_inv]
+        exact ((univNormFamily A).flexibilityLimitπ_comp_inclusion (-1) (le_refl (-1)) U).symm
       refine @Continuous.congr _ _ t1 (wholeLayerLayerTopology hlc U (-1)) _ _ hcont
         (fun x => ?_)
       rw [← hmor, ModuleCat.comp_apply]

@@ -5636,28 +5636,6 @@
   "task": "port-slab-02-fix-1",
   "date": "2026-09-30"
  },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::upstream::DfUnderlying_mk": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.free",
-   "Rep.res",
-   "Representation.finsupp",
-   "MonoidAlgebra.coeffEquiv"
-  ],
-  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe.lean, task notes): allowing `CFT.ProfiniteCohomology.DfUnderlying` to unfold leaves the failure unchanged, at `congrArg (TensorProduct.tmul k (coeff.hom a)) (freeMapφ_single_single φ i x g r)`: `freeMapφ` is typed on `(Fin i → G₂) →₀ MonoidAlgebra k G₂`, the tensor factor on the carrier of `Rep.res S₂.subtype (free k G₂ (Fin i → G₂))`, equal only through Mathlib's `Rep.free`/`MonoidAlgebra` carrier. Not our construction (verdict dashboard/definitions/CFT.ProfiniteCohomology.DfUnderlying.json: api-lemma, not load-bearing); no marker is needed for the build, so the row stays hidden and is recorded here.",
-  "task": "port-slab-02-fix-1",
-  "date": "2026-09-30"
- },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::upstream::barCoinvψUnderlying_mk": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.free",
-   "Representation.finsupp"
-  ],
-  "note": "Seamcheck row is `captured: false` (leave-one-out minimisation fails: the .implicit re-check still fails with the whole default-transparency trace allowed), so its `needs` is the raw trace, not a load-bearing set. Classified with a scratch probe of seamcheck's `strict` checker (.lake/probe/Probe.lean, task notes): allowing `CFT.ProfiniteCohomology.barCoinvψUnderlying` to unfold leaves the failure unchanged, at `congrArg (TensorProduct.tmul k (coeff.hom a)) (freeMapφ_single_single ψ i x g r)` (the `Finsupp` vs `Rep.free` carrier, as DfUnderlying_mk). Verdict dashboard/definitions/CFT.ProfiniteCohomology.barCoinvψUnderlying.json (api-lemma, not load-bearing); the row stays hidden and is recorded here.",
-  "task": "port-slab-02-fix-1",
-  "date": "2026-09-30"
- },
  "CFT.ProfiniteCohomology.ModifiedHomologyZero::backward.isDefEq.respectTransparency=false::homologyMap_normShortComplex_comp_presentation": {
   "cause": "upstream",
   "needs": [],

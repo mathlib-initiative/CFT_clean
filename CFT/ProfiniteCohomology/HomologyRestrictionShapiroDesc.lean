@@ -332,9 +332,8 @@ noncomputable def DfUnderlying (i : ℕ) :
     DfUnderlying φ ψ hψ coeff i
         (Coinvariants.mk _ (a ⊗ₜ[k] single x (MonoidAlgebra.single g r)))
       = Coinvariants.mk _ (coeff.hom a ⊗ₜ[k] single (φ ∘ x) (MonoidAlgebra.single (φ g) r)) := by
-  simp only [DfUnderlying, Coinvariants.lift_mk, LinearMap.coe_comp, Function.comp_apply,
-    TensorProduct.map_tmul, Representation.IntertwiningMap.coe_toLinearMap,
-    freeMapφ_single_single]
+  rw [DfUnderlying, Coinvariants.lift_mk, LinearMap.comp_apply, TensorProduct.map_tmul,
+    Representation.IntertwiningMap.coe_toLinearMap, freeMapφ_single_single]
 
 /-- **Degreewise underlying `ModuleCat` map of the cross-group res-based normal-form
 chain map `D`.** -/
@@ -1544,9 +1543,8 @@ noncomputable def barCoinvψUnderlying (i : ℕ) :
     barCoinvψUnderlying ψ coeff i
         (Coinvariants.mk _ (a ⊗ₜ[k] single x (MonoidAlgebra.single g r)))
       = Coinvariants.mk _ (coeff.hom a ⊗ₜ[k] single (ψ ∘ x) (MonoidAlgebra.single (ψ g) r)) := by
-  simp only [barCoinvψUnderlying, Coinvariants.lift_mk, LinearMap.coe_comp, Function.comp_apply,
-    TensorProduct.map_tmul, Representation.IntertwiningMap.coe_toLinearMap,
-    freeMapφ_single_single]
+  rw [barCoinvψUnderlying, Coinvariants.lift_mk, LinearMap.comp_apply, TensorProduct.map_tmul,
+    Representation.IntertwiningMap.coe_toLinearMap, freeMapφ_single_single]
 
 -- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
 set_option backward.isDefEq.respectTransparency false in

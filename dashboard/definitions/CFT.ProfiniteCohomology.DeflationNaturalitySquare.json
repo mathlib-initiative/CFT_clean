@@ -1,0 +1,20 @@
+{
+ "definition": "CFT.ProfiniteCohomology.DeflationNaturalitySquare",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] DeflationNaturalitySquare` right after the definition in CFT/ProfiniteCohomology/Deflation.lean, with a comment saying why it is a wrapper",
+   "outcome": "PENDING",
+   "evidence": "PENDING"
+  }
+ ],
+ "reason": "transparent wrapper: a `Prop` abbreviation for one commuting square (`deflation ≫ (tcf i).map (qtiF U).map f = (tcf i).map f ≫ deflation`); it hides no choice, limit or proof-relevant construction (precedent: CFT.ProfiniteCohomology.TateδDeflationSquare).",
+ "task": "port-debt-profinitecohomology-deflation-1",
+ "date": "2026-10-03",
+ "rows": [
+  "deflation_naturality",
+  "deflation_naturality_neg",
+  "deflation_naturality_zero",
+  "deflation_naturality_negOne"
+ ]
+}

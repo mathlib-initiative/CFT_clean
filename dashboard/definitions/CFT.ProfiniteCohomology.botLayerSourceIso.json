@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.botLayerSourceIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] botLayerSourceIso` right after the definition in CFT/ProfiniteCohomology/Deflation.lean, with a comment saying why it is a wrapper",
+   "outcome": "PENDING",
+   "evidence": "PENDING"
+  }
+ ],
+ "reason": "transparent wrapper: an iso relabel: `tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientBot).symm (botLayerSourceCoeffIso A) i`, the same shape as the tagged `deflationTransportIso`; it hides no choice, limit or proof-relevant construction (precedent: CFT.ProfiniteCohomology.deflationTransportIso).",
+ "task": "port-debt-profinitecohomology-deflation-1",
+ "date": "2026-10-03",
+ "rows": [
+  "deflation_bot_layer_zero",
+  "deflation_bot_layer_neg",
+  "deflation_bot_layer_negOne"
+ ]
+}

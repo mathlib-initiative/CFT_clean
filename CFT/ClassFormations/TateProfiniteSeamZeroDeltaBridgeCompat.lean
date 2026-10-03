@@ -199,6 +199,14 @@ theorem mem_invLimPrimary_iff {B : Type*} [AddCommGroup B] {Λ : Type*}
         (by rw [AddSubgroup.comap_id]; exact h) (g l : B ⧸ B_ l) = (g m : B ⧸ B_ m) :=
   Iff.rfl
 
+-- Length (~85 lines, a third of them comments): necessary — a componentwise evaluation through
+-- three equivalences plus a coset chase. The general pieces are already extracted and reused:
+-- the cofinality witness is `kerPrimary_le_smulRange_pow` + `kerPrimary_mono` (it replaced a
+-- 50-line inline re-derivation of `exists_normFiltration_le_pow`), the module plumbing is
+-- `moduleFinite_invariants_toIntModule` / `finite_invariants_quot_normFiltration`, and the
+-- definitions are entered through their `_apply` lemmas, not `unfold`. What remains (the
+-- `primaryProj` coset argument at the witness `k`) is specific to this evaluation; the strategy
+-- is direct, not circular (no lemma downstream of this one is used).
 /-- **Layer-component residual of `tateProfiniteZero_padic_addEquiv`.** After
 peeling the `tensorPadic` bridge off the finite target `(A^G/B_{U₀}) ⊗ ℤ_p` by
 injectivity, the `n`-th component of the bridge value of

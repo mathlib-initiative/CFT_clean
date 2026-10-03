@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.invLimPrimary",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`mem_invLimPrimary_iff` (`Iff.rfl`, public; the existing `mem_invLimPrimary_iff'` in TateProfiniteZeroPadicBridge.lean is private) in CFT/ClassFormations/TateProfiniteSeamZeroDeltaBridgeCompat.lean; the consumer reads the compatibility of `g` through it instead of applying `g.2` as a function",
+   "outcome": "worked: seam removed, module builds green and warning-free",
+   "evidence": "seamcheck before (.lake/seams.json): tateProfiniteZero_padic_addEquiv_layerComponent_evalAux needs it; after (.lake/seams2.json): needs_ours []."
+  }
+ ],
+ "reason": "An `AddSubgroup` literal whose carrier is the compatibility predicate; the membership `Iff.rfl` lemma is the API. Candidate to move next to the definition in UniversalNorms.lean when that module is next touched.",
+ "task": "port-classformations-l33-2",
+ "date": "2026-10-06"
+}

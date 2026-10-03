@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteδPSeamFixedLayer",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ProfiniteCohomology/TateConnecting.lean, 7 transitive importers; full `lake build` green)",
+   "outcome": "worked: seam removed, module builds green and warning-free",
+   "evidence": "seamcheck before (.lake/seams.json): needed by tateProfiniteTransition_comp_δPSeamFixedLayer (declared); after (.lake/seams2.json): needs_ours [] — what remains is Mathlib's `Rep.quotientToInvariantsFunctor`/`groupCohomology` spelling (annotated upstream)."
+  }
+ ],
+ "reason": "Transparent wrapper: the composite of the known maps `TateCohomology.δ _ 0 ≫ (tateCohomologyIsoGroupCohomology _ 1).hom ≫ colimit.ι _ _ ≫ eqToHom _`.",
+ "task": "port-classformations-l33-2",
+ "date": "2026-10-06"
+}

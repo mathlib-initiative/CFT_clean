@@ -87,6 +87,12 @@ noncomputable def unTateδLeg (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A''
     have h : X.obj ≤ Y.obj := leOfHom ((unNormImageSurjProperty A A'' j).ι.map f)
     exact unSurjColumnδFlex'_naturality A' A A'' i j hij hexact hmono h X.2 Y.2 n hn hn1
 
+-- A transparent wrapper: the `NatTrans` literal whose layer is the (tagged) retyped
+-- boundary leg `unSurjColumnδFlex'`; naturality is a proof.  Tagged post hoc so the
+-- declaration header stays `port-source`'s (PORT_STANDARD.md §3 rule 3; verdict in
+-- `dashboard/definitions/`).
+attribute [implicit_reducible] unTateδLeg
+
 omit [TotallyDisconnectedSpace G] in
 /-- The leg of `unTateδLeg` at `V` is the transported boundary leg (`rfl`). -/
 theorem unTateδLeg_app (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')

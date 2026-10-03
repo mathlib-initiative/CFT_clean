@@ -42,9 +42,10 @@ the Tate layers `Θⁿ(G/V, \UN_V(A''))` are compact Hausdorff but not finite.
   `unLayerLayerTopology_t2Space`, `unResidualFaithfulLayerTopology_t2Space`.
 * **transition continuity** (`cont_map₁`):
   `unUnivNormFamily_transition_continuous` (`UNFlexibilityLimitTopology.lean`).
-* **`α` continuity** (`cont_α`): `unSurjColumnδFlex_continuous`
-  (`UNSurjectivityColumnBoundaryConeContinuity.lean`); note
-  `unTateδLeg.app V = unSurjColumnδFlex' = unSurjColumnδFlex` by `rfl`.
+* **`α` continuity** (`cont_α`): `unSurjColumnδFlex'_continuous`
+  (`UNSurjectivityColumnBoundaryConeContinuity.lean`), stated at the family
+  spelling `unTateδLeg.app V = unSurjColumnδFlex'` (`unTateδLeg` is
+  `implicit_reducible`).
 * **composite-zero** `unTateRes_comp_zero` and **per-object exactness**
   `unTateResExact` (`TateLESLimitExactInputDelta.lean`).
 
@@ -108,11 +109,6 @@ theorem unNormImageSurjProperty_isCofiltered (A A'' : Rep k G) (j : A ⟶ A'')
 /-! ## Limit-level exactness of the `A'`-node δ segment -/
 
 omit [TotallyDisconnectedSpace G] in
--- Declared seam (annotated `construction`): the continuity argument
--- `unSurjColumnδFlex_continuous` is typed at the `unSurjColumn`-spelled layer objects, the
--- engine expects it at the `unTateδLeg.app` (`residualRep`) spelling; identifying the two
--- carriers unfolds `unNormImageMap` and `layerNormTransition`.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Limit-level exactness of the `A'`-node δ segment of `cf:tate-les-lc`(i)**
 (blueprint `\label{cf:tate-les-lc}`(i), general `k`, `n ≤ -2`).
 
@@ -127,7 +123,7 @@ compact-Hausdorff topology on the left layers `Θⁿ(\UN_V(A''))` is
 `unLayerLayerTopology`, the Hausdorff topology on the middle layers `Θⁿ⁺¹(A'(V))`
 is `unResidualFaithfulLayerTopology`, the left-transition continuity is
 `unUnivNormFamily_transition_continuous`, the `α = δ`-leg continuity is
-`unSurjColumnδFlex_continuous`, the composite-zero is `unTateRes_comp_zero`, and
+`unSurjColumnδFlex'_continuous`, the composite-zero is `unTateRes_comp_zero`, and
 the per-object exactness is `unTateResExact` (from the ordinary Tate LES
 `tate_exact₁` on the faithful residual SES).
 
@@ -162,7 +158,7 @@ theorem tateLESA'LimitExact (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
       unUnivNormFamily_transition_continuous hlcA'' n hn
         (leOfHom ((unNormImageSurjProperty A A'' j).ι.map f)))
     (fun V =>
-      unSurjColumnδFlex_continuous A' A A'' i j hij hexact hmono
+      unSurjColumnδFlex'_continuous A' A A'' i j hij hexact hmono
         hlcA' hlcA hlcA'' hi hj V.obj V.2 n)
     (unTateRes_comp_zero A' A A'' i j hij hexact hmono n hn hn1)
     (fun V => unTateResExact A' A A'' i j hij hexact hmono n hn hn1 V)

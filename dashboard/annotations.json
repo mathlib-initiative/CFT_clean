@@ -29,14 +29,6 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
  },
- "CFT.ClassFormations.TateLESExactA'Limit::backward.isDefEq.respectTransparency=false::tateLESA'LimitExact": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.unNormImageMap",
-   "CFT.ClassFormations.layerNormTransition"
-  ],
-  "note": "Uncaptured row; the ours-blocked .default check FAILs (seam_blockours_probe.py, BLOCK_UNITS=6000000, 1353 s; task port-classformations-l33-2): ARG `fun V => unSurjColumnδFlex_continuous … V.obj V.property n` : `Continuous ⇑(unSurjColumnδFlex …).hom` ≠ `Continuous ⇑((unTateδLeg …).app V)`. The carriers are the `unSurjColumn`-spelled layer objects vs the `(unUnivNormFamily A'').residualRep`/`unResidualFamily` spelling that `unSurjColumnδFlex'` retypes by `rfl`; identifying them unfolds `unNormImageMap` (api-lemma verdict) and `layerNormTransition` (difficult verdict). Tagging `unResidualFixed` (done here) removed it from the load-bearing set but not the seam. It cannot be removed here: a type-level identification inside a `Continuous` argument is not reachable by an equation lemma; the fix is a continuity lemma stated at the family spelling next to `unSurjColumnδFlex'` (restructure of the retyping)."
- },
  "CFT.ClassFormations.TateProfiniteSeamZeroDeltaBridgeCompat::backward.isDefEq.respectTransparency.types=false::tensorPadic_equiv_invLim_padic'_tmul_one_coe": {
   "cause": "upstream",
   "needs": [

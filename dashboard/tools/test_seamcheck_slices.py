@@ -23,6 +23,10 @@ a timeout, and must not read as "0 hidden seams".  Cases:
   * a heartbeat-`DEFAULT-FAIL` row (`default-hb=1`, its recorded trace a prefix) with an EMPTY `needs_ours` is
     selected for the ours-blocked check (task port-slab-13-finalize-1): the column parses before `blockours=`, reaches
     the module JSON, and the template's selector is `ours constant recorded OR .default timed out`;
+  * deferred ours-blocked checks (task port-slab-13-finalize-1-1): a slice writes a selected row with
+    `blockours=DEFERRED`, the driver runs each such row's check in a check-only process as the row appears, and the
+    result columns replace the placeholder (byte-identical to the inline row); a check that never reported leaves the
+    module incomplete, a timed-out one times it out; with the check off nothing is deferred;
   * a Lean `error(<kind>):` line is a script error;
   * the slice count follows the threshold.
 """
@@ -185,6 +189,71 @@ expect("let dfltHB := (dflt.map isTO).getD false" in t and "min?.isNone && (s0Ou
        and "{rcCol}{hbCol}{boCol}" in t and 'if dfltHB then "\\tdefault-hb=1"' in t,
        "the template selects uncaptured rows naming ours OR whose .default recording timed out, and emits default-hb")
 expect(sc.lean_str('a"b\\c') == '"a\\"b\\\\c"', "Lean string escaping of quotes and backslashes")
+
+# deferred ours-blocked checks (task port-slab-13-finalize-1-1)
+INLINE = HB_EMPTY                                       # what an inline check writes
+DEFER = NOTCAP + "\t87\tdefault-hb=1\tblockours=DEFERRED"  # what a deferring slice writes for the same row
+BO_LINE = "SEAMCHECK-BO\tCFT.X.d\tblockours=FAIL\tblockours-ms=648000\tblockours-err=ARG Eq.trans ≠ f"
+expect(sc.deferred_name(DEFER) == "CFT.X.d" and sc.deferred_name(INLINE) is None and sc.deferred_name(OK_A) is None
+       and sc.deferred_name(BO_LINE) is None, "deferred_name picks exactly the placeholder rows")
+fixed, unres = sc.resolve_deferred([slice_([OK_A, DEFER], "SEAMCHECK-DONE\t40\t0/1")],
+                                   [(BO_LINE + "\nSEAMCHECK-BO-DONE\tCFT.X.d\n", "", False)])
+expect(not unres and fixed[0][0].split("\n")[1] == INLINE, f"the result replaces the placeholder byte-for-byte: {fixed}")
+rows, completed, _, _, _ = sc.merge_slices(fixed + [(BO_LINE, "", False)], 1)
+expect(completed and [r["name"] for r in rows] == ["CFT.X.a", "CFT.X.d"] and rows[1]["blockours"] == "FAIL",
+       f"check-only output adds no row and no sentinel: {rows}")
+fixed, unres = sc.resolve_deferred([slice_([DEFER], "SEAMCHECK-DONE\t40\t0/1")], [("", "", True)])
+expect(unres == ["CFT.X.d"] and "blockours=DEFERRED" in fixed[0][0], "a check that never reported stays deferred")
+t = sc.render_template("CFT.X", "", blockours=1000000)
+expect('IO.getEnv "SEAMCHECK_BO_ONLY"' in t and 'IO.getEnv "SEAMCHECK_BO_DEFER"' in t
+       and 'if boOn && deferBO then "\\tblockours=DEFERRED"' in t and "SeamCheck.blockOurs env v 1000000" in t
+       and 's!"SEAMCHECK-BO\\t{n}{SeamCheck.boCols bo (t3 - t2)}"' in t,
+       "the template defers on SEAMCHECK_BO_DEFER and has the check-only mode")
+
+# check_module end to end with a fake Lean: the deferred check is dispatched while the slice runs, merged back
+_real = sc.run_slice
+_calls = []
+
+
+def _fake(repo, module, timeout, slice_i, nslices, claims=None, on_line=None, bo_only=None, tag_suffix="",
+          fail_bo=False, time_out_bo=False):
+    _calls.append((bo_only, on_line is not None))
+    if bo_only is not None:
+        if fail_bo:
+            return ("", "", time_out_bo)
+        return (BO_LINE + "\nSEAMCHECK-BO-DONE\tCFT.X.d\n", "", False)
+    text = "\n".join([OK_A, DEFER if on_line else INLINE, "SEAMCHECK-DONE\t40\t0/1"]) + "\n"
+    if on_line:
+        for line in text.split("\n")[:-1]:
+            on_line(line)
+    return (text, "", False)
+
+
+try:
+    old_bo = sc.BLOCKOURS
+    sc.BLOCKOURS = 1000000
+    sc.run_slice = _fake
+    m = sc.check_module(Path("/nonexistent"), "CFT.X", 100)
+    expect(m["completed"] and not m["timed_out"] and m["blockours"]["FAIL"] == 1 and m["checked"] == 2
+           and m["blockours_deferred"] == 1
+           and sorted(_calls, key=str) == sorted([(None, True), ("CFT.X.d", False)], key=str),
+           f"check_module: one slice, one check-only process, the row resolved: {_calls} {m.get('blockours')}")
+    _calls.clear()
+    sc.run_slice = lambda *a, **k: _fake(*a, **k, fail_bo=True)
+    m = sc.check_module(Path("/nonexistent"), "CFT.X", 100)
+    expect(not m["completed"] and any("did not finish" in e for e in m["script_errors"]),
+           f"a check-only process that wrote nothing leaves the module incomplete: {m['completed']} {m['script_errors']}")
+    sc.run_slice = lambda *a, **k: _fake(*a, **k, fail_bo=True, time_out_bo=True)
+    m = sc.check_module(Path("/nonexistent"), "CFT.X", 100)
+    expect(not m["completed"] and m["timed_out"], "a timed-out check-only process times the module out")
+    _calls.clear()
+    sc.BLOCKOURS = 0
+    sc.run_slice = _fake
+    m = sc.check_module(Path("/nonexistent"), "CFT.X", 100)
+    expect(m["completed"] and _calls == [(None, False)], f"check off: nothing deferred, no extra process: {_calls}")
+finally:
+    sc.run_slice = _real
+    sc.BLOCKOURS = old_bo
 
 # Lean >= 4.2x writes `error(<kind>):`; such a template failure must surface as a script error
 _, _, _, errs, _ = sc.merge_slices([slice_([], None, out="t.lean:239:20: error(lean.synthInstanceFailed): failed")], 1)

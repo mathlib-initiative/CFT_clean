@@ -75,6 +75,15 @@ the trailing column `default-hb=1` (JSON `default_hb: true`) and, when uncapture
 check whatever their recorded set names. A non-timeout `DEFAULT-FAIL` is not selected on that ground (the check runs at
 `.default` too, so it would fail regardless).
 
+Deferred ours-blocked checks (task port-slab-13-finalize-1-1, 2026-10-03). Run inline, a slice's selected rows were
+checked one after another inside it: TateLES (46 theorems, one slice) went from 536 s to 3023 s on three heavy checks.
+The driver now sets `SEAMCHECK_BO_DEFER=1`: the slice writes a selected row at once with the placeholder column
+`blockours=DEFERRED`; the driver polls the rows file (every `POLL_S` s) and, for each such row, starts a check-only
+Lean process (`SEAMCHECK_BO_ONLY=<name>`: imports the module, runs `SeamCheck.blockOurs` on that one declaration,
+writes `SEAMCHECK-BO\t<name><columns>`), which holds one --jobs slot like a slice and has the same `--timeout`. The
+result replaces the placeholder before the row is parsed, so rows, JSON and the gate's handling are unchanged; a
+check that never reported leaves the module incomplete. A hand-run script (no `SEAMCHECK_BO_DEFER`) checks inline.
+
 Cache (2026-09-30): `--cache DIR|none|auto` (default `auto`). A module's measurement is a pure function of
 its built .olean and of everything it imports (an `@[implicit_reducible]` added upstream changes what may
 unfold), so the cache key is lake's `depHash` from `.lake/build/lib/lean/<Module>.trace` -- which covers
@@ -114,9 +123,11 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import threading
+import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -385,6 +396,15 @@ def declaredInSource (markers : List (String × Bool)) (fileCore : Bool) (n : Na
     let parts := n.toString.splitOn "."
     ((List.range parts.length).findSome? fun k => markers.lookup (".".intercalate (parts.drop k))).getD false
 
+/-- The trailing row columns of an ours-blocked check outcome (`blockOurs`'s result, `ms` its cost):
+`blockours=OK|FAIL|HB-TIMEOUT`, `blockours-ms=<ms>` and, on FAIL, `blockours-err=<error text>`. -/
+def boCols (bo : Option String) (ms : Nat) : String :=
+  match bo with
+  | none => s!"\tblockours=OK\tblockours-ms={ms}"
+  | some e =>
+    if (e.splitOn "(deterministic) timeout").length > 1 then s!"\tblockours=HB-TIMEOUT\tblockours-ms={ms}"
+    else s!"\tblockours=FAIL\tblockours-ms={ms}\tblockours-err={((e.replace "\n" " ").replace "\t" " ").take 600}"
+
 end SeamCheck
 
 def SeamCheck.assume : NameSet := ([@@ASSUME@@] : List Name).foldl (fun s n => s.insert n) {}
@@ -398,6 +418,24 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   let env ← getEnv
   let some idx := env.getModuleIdx? `@@MODULE@@ | throwError "module not found: @@MODULE@@"
   let names := env.header.moduleData[idx]!.constNames
+  -- Check-only mode (task port-slab-13-finalize-1-1): with `SEAMCHECK_BO_ONLY=<name>` (the driver) this process runs
+  -- only the ours-blocked `.default` check of the declaration printed as `<name>` -- a row its slice emitted with
+  -- `blockours=DEFERRED` -- and writes `SEAMCHECK-BO\t<name><the columns>`, then `SEAMCHECK-BO-DONE\t<name>`.
+  if let some target := (← IO.getEnv "SEAMCHECK_BO_ONLY") then
+    for n in names do
+      unless toString n == target do continue
+      let some ci := env.find? n | continue
+      let some v := (match ci with | .thmInfo t => some t.value | .defnInfo d => some d.value | _ => none) | continue
+      let t2 ← IO.monoMsNow
+      let bo ← SeamCheck.blockOurs env v @@BLOCKOURS@@ SeamCheck.assume
+      let t3 ← IO.monoMsNow
+      SeamCheck.emit rows s!"SEAMCHECK-BO\t{n}{SeamCheck.boCols bo (t3 - t2)}"
+    SeamCheck.emit rows s!"SEAMCHECK-BO-DONE\t{target}"
+    return
+  -- `SEAMCHECK_BO_DEFER` set (the driver): a row selected for the ours-blocked check is emitted at once with the
+  -- placeholder column `blockours=DEFERRED`, and the driver runs the check in a check-only process of its own
+  -- (several heavy checks used to run serially inside one slice: TateLES 536 s -> 3023 s).
+  let deferBO := (← IO.getEnv "SEAMCHECK_BO_DEFER").isSome
   -- Slice @@SLICE@@ of @@NSLICES@@: a heavy module is split across Lean processes by the driver.  With
   -- `SEAMCHECK_CLAIMS` set (the driver) this process checks the Prop-typed declarations it claims (`claim`);
   -- without it (a hand-run script) those whose index among them is ≡ @@SLICE@@ mod @@NSLICES@@.
@@ -462,14 +500,11 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let boOn := boUnits > 0 && min?.isNone && (s0Ours || dfltHB) &&
           !SeamCheck.declaredInSource SeamCheck.markers @@FILECORE@@ n
         let hbCol := if dfltHB then "\tdefault-hb=1" else ""
-        let bo? ← if boOn then some <$> SeamCheck.blockOurs env v boUnits SeamCheck.assume else pure none
+        let bo? ← if boOn && !deferBO then some <$> SeamCheck.blockOurs env v boUnits SeamCheck.assume else pure none
         let t3 ← IO.monoMsNow
-        let boCol := match bo? with
+        let boCol := if boOn && deferBO then "\tblockours=DEFERRED" else match bo? with
           | none => ""
-          | some none => s!"\tblockours=OK\tblockours-ms={t3 - t2}"
-          | some (some e) =>
-            if isTO e then s!"\tblockours=HB-TIMEOUT\tblockours-ms={t3 - t2}"
-            else s!"\tblockours=FAIL\tblockours-ms={t3 - t2}\tblockours-err={(clean e).take 600}"
+          | some bo => SeamCheck.boCols bo (t3 - t2)
         let needsL := match min? with | some l => l | none => s0.toList
         let needs := ", ".intercalate (needsL.map toString)
         -- `ours` is decided by the DECLARING MODULE, not by the `CFT.` name prefix: a `def` we declare
@@ -662,6 +697,7 @@ LEAN_SLOTS = threading.BoundedSemaphore(8)
 MAX_SLICES = 8
 HB_RECHECK = 0     # --hb-recheck-units: re-check budget for HB-TIMEOUT rows (0 = off; see the module docstring)
 BLOCKOURS = 0      # --uncaptured-ours-check-units: ours-blocked `.default` check of uncaptured hidden rows (0 = off)
+POLL_S = 5.0      # how often a running slice's rows file is read for deferred ours-blocked checks
 UPSTREAM = "min"   # --upstream: `min` (minimise every FAIL row) or `superset` (skip rows with no `ours` constant recorded)
 
 
@@ -676,15 +712,37 @@ def n_slices(n_props: int) -> int:
     return max(1, min(MAX_SLICES, -(-n_props // SLICE_SIZE)))
 
 
+def kill_tree(pid: int) -> None:
+    """SIGKILL the descendants of `pid` (Linux `/proc/<pid>/task/*/children`; elsewhere a no-op), deepest first."""
+    kids: list[int] = []
+    for t in Path(f"/proc/{pid}/task").glob("*/children"):
+        try:
+            kids += [int(x) for x in t.read_text().split()]
+        except (OSError, ValueError):
+            pass
+    for k in kids:
+        kill_tree(k)
+        try:
+            os.kill(k, signal.SIGKILL)
+        except OSError:
+            pass
+
+
 def run_slice(repo: Path, module: str, timeout: int, slice_: int, nslices: int,
-              claims: Path | None = None) -> tuple[str, str, bool]:
+              claims: Path | None = None, on_line=None, bo_only: str | None = None,
+              tag_suffix: str = "") -> tuple[str, str, bool]:
     """One Lean process, slice `slice_` of `nslices`: (rows-file text, stdout+stderr, timed out).  With `claims`
-    (a directory shared by the module's slices) the declarations are distributed dynamically (`SeamCheck.claim`)."""
+    (a directory shared by the module's slices) the declarations are distributed dynamically (`SeamCheck.claim`).
+
+    `on_line` (task port-slab-13-finalize-1-1): called with every complete line of the rows file as it appears
+    (polled while the process runs), and the process gets `SEAMCHECK_BO_DEFER=1`: a row selected for the
+    ours-blocked check is written with `blockours=DEFERRED` and the caller runs the check elsewhere.  `bo_only`:
+    a check-only process (`SEAMCHECK_BO_ONLY=<name>`, see the template) for one such row."""
     script_dir = repo / ".lake" / "seamcheck"
     script_dir.mkdir(parents=True, exist_ok=True)
     # pid in the name, like the rows file below: two runs in one worktree (a `--assume` what-if next to a
     # plain run) wrote the same script path and each could measure the other's `assume` list.
-    tag = f"{module}.{os.getpid()}" + (f".s{slice_}of{nslices}" if nslices > 1 else "")
+    tag = f"{module}.{os.getpid()}" + (f".s{slice_}of{nslices}" if nslices > 1 else "") + tag_suffix
     script = script_dir / f"{tag}.lean"
     assume = ", ".join(f"`{c}" for c in ASSUME)   # raw Name literals: the def may live downstream of the checked module
     markers, file_core = ({}, False)
@@ -703,26 +761,95 @@ def run_slice(repo: Path, module: str, timeout: int, slice_: int, nslices: int,
     env["SEAMCHECK_ROWS"] = str(rows_file)
     if claims is not None:
         env["SEAMCHECK_CLAIMS"] = str(claims)
+    if on_line is not None:
+        env["SEAMCHECK_BO_DEFER"] = "1"
+    if bo_only is not None:
+        env["SEAMCHECK_BO_ONLY"] = bo_only
     timed_out = False
+    seen = 0   # complete lines of the rows file already passed to `on_line`
+
+    def poll_rows() -> None:
+        nonlocal seen
+        if on_line is None or not rows_file.exists():
+            return
+        lines = rows_file.read_text(encoding="utf-8", errors="replace").split("\n")
+        for line in lines[seen:len(lines) - 1]:   # the last element is the unterminated tail
+            on_line(line)
+        seen = max(seen, len(lines) - 1)
+
+    # The output goes to a file, not a pipe: `lake env lean` runs `lean` as a CHILD, so after a kill a pipe stays
+    # open until that child exits.  A timeout kills the process tree (`kill_tree`: `lean` included;
+    # `subprocess.run(timeout=)` used to kill `lake` only and leave `lean` running).  No new session: a signal to
+    # the driver's process group still reaches every Lean process.
+    out_file = script_dir / f"{tag}.out"
     with LEAN_SLOTS:
-        try:
-            r = subprocess.run(["lake", "env", "lean", str(script)], cwd=repo, capture_output=True, text=True,
-                               timeout=timeout, env=env)
-            out = r.stdout + r.stderr
-        except subprocess.TimeoutExpired as e:
-            # `subprocess.run` attaches the output read so far to the exception, but as BYTES even in
-            # text mode (CPython `Popen._communicate`), so an `isinstance(..., str)` test would throw it
-            # away; the rows file below is the reliable partial record either way.
-            raw = e.stdout
-            if isinstance(raw, (bytes, bytearray)):
-                raw = raw.decode("utf-8", "replace")
-            out = raw or ""
-            timed_out = True
+        with open(out_file, "w", encoding="utf-8") as fo:
+            p = subprocess.Popen(["lake", "env", "lean", str(script)], cwd=repo, stdout=fo,
+                                 stderr=subprocess.STDOUT, text=True, env=env)
+            deadline = time.monotonic() + timeout
+            while True:
+                try:
+                    p.wait(timeout=max(0.1, min(POLL_S, deadline - time.monotonic())))
+                    break
+                except subprocess.TimeoutExpired:
+                    poll_rows()
+                    if time.monotonic() >= deadline:
+                        kill_tree(p.pid)
+                        p.kill()
+                        p.wait()
+                        timed_out = True
+                        break
+    out = out_file.read_text(encoding="utf-8", errors="replace") if out_file.exists() else ""
+    out_file.unlink(missing_ok=True)
+    poll_rows()
     row_text = rows_file.read_text(encoding="utf-8", errors="replace") if rows_file.exists() else ""
+    if on_line is not None and row_text and not row_text.endswith("\n"):
+        on_line(row_text.split("\n")[-1])
     # per-pid files: remove them once read, or every run leaves two files per module behind
     rows_file.unlink(missing_ok=True)
     script.unlink(missing_ok=True)
     return row_text, out, timed_out
+
+
+DEFERRED_COL = "\tblockours=DEFERRED"
+
+
+def deferred_name(line: str) -> str | None:
+    """The declaration of a row whose ours-blocked check its slice deferred (`blockours=DEFERRED`), else None."""
+    if not line.startswith("SEAMCHECK\t"):
+        return None
+    f = line.split("\t")
+    return f[1] if "blockours=DEFERRED" in f[14:] else None
+
+
+def resolve_deferred(slices: list[tuple[str, str, bool]], checks: list[tuple[str, str, bool]]
+                     ) -> tuple[list[tuple[str, str, bool]], list[str]]:
+    """Put the check-only processes' results (`SEAMCHECK-BO\t<name><columns>`) in place of the `blockours=DEFERRED`
+    placeholder of their rows: (slices with the rows completed, names still deferred).  A completed row is
+    byte-identical to the row an inline check would have written (same columns, same order).  A name still
+    deferred (its check process died or timed out) makes the module incomplete (`check_module`)."""
+    results: dict[str, str] = {}
+    for row_text, out, _ in checks:
+        for line in (row_text + "\n" + out).split("\n"):
+            if line.startswith("SEAMCHECK-BO\t"):
+                name, _, cols = line[len("SEAMCHECK-BO\t"):].partition("\t")
+                results.setdefault(name, "\t" + cols)
+    unresolved: list[str] = []
+    fixed = []
+    for row_text, out, to in slices:
+        def fix(text: str) -> str:
+            lines = text.split("\n")
+            for i, line in enumerate(lines):
+                name = deferred_name(line)
+                if name is None:
+                    continue
+                if name in results:
+                    lines[i] = line.replace(DEFERRED_COL, results[name], 1)
+                elif name not in unresolved:
+                    unresolved.append(name)
+            return "\n".join(lines)
+        fixed.append((fix(row_text), fix(out), to))
+    return fixed, unresolved
 
 
 def _trailing(f: list[str], i: int) -> dict[str, str]:
@@ -836,20 +963,60 @@ def blockours_rows(rows: list[dict]) -> list[dict]:
 def check_module(repo: Path, module: str, timeout: int) -> dict:
     n_props = estimate_props(repo, module)
     nslices = n_slices(n_props)
-    if nslices == 1:
-        slices = [run_slice(repo, module, timeout, 0, 1)]
-    else:
-        claims = repo / ".lake" / "seamcheck" / f"{module}.{os.getpid()}.claims"
-        shutil.rmtree(claims, ignore_errors=True)
-        claims.mkdir(parents=True)
-        try:
-            with ThreadPoolExecutor(max_workers=nslices) as ex:
-                slices = list(ex.map(lambda i: run_slice(repo, module, timeout, i, nslices, claims), range(nslices)))
-        finally:
+    # Deferred ours-blocked checks (task port-slab-13-finalize-1-1): with the check on, a slice writes a selected
+    # row at once with `blockours=DEFERRED`, and each such row's check runs in a check-only Lean process of its own
+    # (one per row, started as soon as the row appears, sharing the --jobs slots), merged back into the row before
+    # it is parsed.  Run inline, TateLES's three heavy checks (647 + 632 + 1221 s) ran one after another in its
+    # single slice: 536 s of measurement became 3023 s.
+    checks: list = []
+    lock = threading.Lock()
+    pool = ThreadPoolExecutor(max_workers=MAX_SLICES) if BLOCKOURS > 0 else None
+    submitted: set[str] = set()
+
+    def on_line(line: str) -> None:
+        name = deferred_name(line)
+        if name is None:
+            return
+        with lock:
+            if name in submitted:
+                return
+            submitted.add(name)
+            k = len(submitted)
+            checks.append(pool.submit(run_slice, repo, module, timeout, 0, nslices, None, None, name, f".bo{k}"))
+
+    cb = on_line if pool is not None else None
+    try:
+        if nslices == 1:
+            slices = [run_slice(repo, module, timeout, 0, 1, None, cb)]
+        else:
+            claims = repo / ".lake" / "seamcheck" / f"{module}.{os.getpid()}.claims"
             shutil.rmtree(claims, ignore_errors=True)
-    rows, completed, timed_out, script_errors, out = merge_slices(slices, nslices)
-    return summarise_module(module, rows, completed, timed_out, script_errors,
-                            repo / (module.replace(".", "/") + ".lean"), timeout, nslices)
+            claims.mkdir(parents=True)
+            try:
+                with ThreadPoolExecutor(max_workers=nslices) as ex:
+                    slices = list(ex.map(lambda i: run_slice(repo, module, timeout, i, nslices, claims, cb),
+                                         range(nslices)))
+            finally:
+                shutil.rmtree(claims, ignore_errors=True)
+        with lock:
+            futs = list(checks)
+        bo_results = [f.result() for f in futs]
+    finally:
+        if pool is not None:
+            pool.shutdown(wait=True)
+    unresolved: list[str] = []
+    if pool is not None:
+        slices, unresolved = resolve_deferred(slices, bo_results)
+    # the check-only processes join the merge for their time-outs and script errors (they write no `SEAMCHECK\t`
+    # row and no `SEAMCHECK-DONE` sentinel, so they change neither the rows nor the completion test)
+    rows, completed, timed_out, script_errors, out = merge_slices(slices + bo_results, nslices)
+    if unresolved:
+        completed = False
+        script_errors = script_errors + [f"ours-blocked check did not finish: {n}"[:160] for n in unresolved]
+    m = summarise_module(module, rows, completed, timed_out, script_errors,
+                         repo / (module.replace(".", "/") + ".lean"), timeout, nslices)
+    m["blockours_deferred"] = len(bo_results)   # check-only processes run (rows deferred by the slices)
+    return m
 
 
 def summarise_module(module: str, rows: list[dict], completed: bool, timed_out: bool, script_errors: list[str],

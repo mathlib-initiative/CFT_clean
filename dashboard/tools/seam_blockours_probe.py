@@ -16,6 +16,9 @@ Rows go to .lake/seamcheck/blockours-<Module>-<tag>.rows (PROBE_TAG, default the
 Measured 2026-10-03 (port-slab-12-finalize): 9 uncaptured hidden rows naming CFT constants, 6–105 s each at 1M units;
 2 FAIL (`tateZeroPi_tateCup_zero_zero` needing `invariantsCup`, `tateCup_conj_general` needing `cupCoeff`/`conjCoeffIso`),
 both fixed and OK after; 7 OK.
+The same check runs inside seamcheck (`--uncaptured-ours-check-units`, on in the gate) on every NOT-CAPTURED hidden
+row naming an `ours` constant (`SeamCheck.blockOurs`, shared with this probe); this script stays for re-probing one
+row at a larger budget (e.g. a `blockours=HB-TIMEOUT` row) or a declared row, which seamcheck does not check.
 """
 import os, subprocess, sys, pathlib, time
 R = pathlib.Path(__file__).resolve().parents[2]
@@ -33,22 +36,7 @@ start = t.index('        let nchk ← IO.mkRef 0')
 endm = 'SeamCheck.emit rows s!"SEAMCHECK\\t{n}\\t{kind}\\tFAIL\\t{t1 - t0}\\t[{needs}]'
 end = t.index('\n', t.index(endm)) + 1
 repl = f'''        let env ← getEnv
-        let r3 ← SeamCheck.withHB {units} (do
-          let visited ← IO.mkRef ({{}} : Std.HashSet Expr)
-          tryCatchRuntimeEx
-            (do
-              withoutModifyingState do
-                withTransparency .default do
-                  withCanUnfoldPred (fun cfg info => do
-                    let ok ← canUnfoldDefault cfg info
-                    if !ok then return false
-                    if SeamCheck.oursModule (SeamCheck.declModule env info.name) then
-                      return (← canUnfoldDefault {{ cfg with transparency := .implicit }} info)
-                    return true) (SeamCheck.strict visited v)
-              pure (none : Option String))
-            (fun ex => match ex with
-              | .error _ md => do pure (some (← md.toString))
-              | .internal id _ => do pure (some s!"INTERNAL:{{(← id.getName)}}")))
+        let r3 ← SeamCheck.blockOurs env v {units} SeamCheck.assume
         let cut := fun (o : Option String) => match o with | none => "OK" | some e => "FAIL: " ++ (e.replace "\\n" " ").take 4000
         SeamCheck.emit rows s!"BLOCKOURS-DEFAULT\\t{{n}}\\t{{cut r3}}"
 '''
@@ -56,7 +44,8 @@ t = t[:start] + repl + t[end:]
 tag = os.environ.get('PROBE_TAG', str(os.getpid()))
 base = R / f'.lake/seamcheck/blockours-{mod}-{tag}'
 base.parent.mkdir(parents=True, exist_ok=True)
-script, rows = base.with_suffix('.lean'), base.with_suffix('.rows')
+# not with_suffix: the module name's dots count as suffixes and would cut the name (and the tag) off
+script, rows = base.parent / (base.name + '.lean'), base.parent / (base.name + '.rows')
 script.write_text(t, encoding='utf-8'); rows.unlink(missing_ok=True)
 env = dict(os.environ); env['PATH'] = f"{pathlib.Path.home()}/.elan/bin:" + env.get('PATH', ''); env['SEAMCHECK_ROWS'] = str(rows)
 t0 = time.time()

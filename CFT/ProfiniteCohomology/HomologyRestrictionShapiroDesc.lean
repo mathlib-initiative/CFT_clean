@@ -373,6 +373,23 @@ private lemma coinvTensorObj_map_mk {S : Type u} [Group S] {A X Y : Rep.{u} k S}
   simp only [Rep.coinvariantsTensor]
   rfl
 
+/-- **Second-argument functoriality on a generator, at Mathlib's `coinvariantsTensorMk`
+spelling** (precedent `CFT/Foundations/TateNegModel.lean`).  Stated with
+`coinvariantsTensorMk A B a b`, which pins the coinvariants index through `B`, so it rewrites by
+plain `rw` wherever the object is `B` (no `tprod`/`tensorObj` crossing at the consumer). -/
+lemma coinvTensorObj_map_coinvariantsTensorMk {S : Type u} [Group S] {A X Y : Rep.{u} k S}
+    (η : X ⟶ Y) (a : A) (b : X) :
+    (((coinvariantsTensor k S).obj A).map η).hom (coinvariantsTensorMk A X a b)
+      = coinvariantsTensorMk A Y a (η.hom b) := rfl
+
+/-- **Generator formula for the differential of `C.coinvariantsTensorObj A`, at the
+`coinvariantsTensorMk` spelling.** -/
+@[simp] lemma coinvariantsTensorObj_d_coinvariantsTensorMk {S : Type u} [Group S]
+    {A : Rep.{u} k S} (C : ChainComplex (Rep.{u} k S) ℕ) (i j : ℕ) (a : A) (b : C.X i) :
+    ((C.coinvariantsTensorObj A).d i j).hom (coinvariantsTensorMk A (C.X i) a b)
+      = coinvariantsTensorMk A (C.X j) a ((C.d i j).hom b) :=
+  coinvTensorObj_map_coinvariantsTensorMk (C.d i j) a b
+
 /-- **Generator formula for the bar-resolution differential** on `single x (single g r)`.
 Extends `barComplex.d_single` (which handles the `single 1 1` coefficient) to a general
 inner `single g r`, using the `k[G]`-equivariance of `barComplex.d`. -/
@@ -1689,6 +1706,15 @@ noncomputable def coinvChangeHom {X : Rep.{u} k S₁} {Y : Rep.{u} k S₂}
   simp only [coinvChangeHom, Coinvariants.lift_mk, LinearMap.coe_comp, Function.comp_apply,
     TensorProduct.map_tmul, Representation.IntertwiningMap.coe_toLinearMap]
 
+/-- **Generator formula for `coinvChangeHom` at Mathlib's `coinvariantsTensorMk` spelling.**
+This is the one place the `Rep` tensor diamond is crossed for `coinvChangeHom`: its type is
+indexed through `A.ρ.tprod X.ρ`, `coinvariantsTensorMk`'s codomain through the functor object
+`((coinvariantsTensor k S).obj A).obj X`; consumers then rewrite by plain `rw`. -/
+lemma coinvChangeHom_coinvariantsTensorMk {X : Rep.{u} k S₁} {Y : Rep.{u} k S₂}
+    (η : X ⟶ Rep.res ψ Y) (a : A₁) (b : X) :
+    coinvChangeHom ψ coeff η (coinvariantsTensorMk A₁ X a b)
+      = coinvariantsTensorMk A₂ Y (coeff.hom a) (η.hom b) := rfl
+
 /-- **Additivity of `coinvChangeHom` in the `Rep` morphism.** -/
 lemma coinvChangeHom_add {X : Rep.{u} k S₁} {Y : Rep.{u} k S₂}
     (η₁ η₂ : X ⟶ Rep.res ψ Y) :
@@ -1756,20 +1782,14 @@ noncomputable def coinvChangeMap
   f i := ModuleCat.ofHom (coinvChangeHom ψ coeff (M.f i))
   comm' i j hij := by
     obtain rfl : j + 1 = i := hij
-    refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
-    induction z using Representation.Coinvariants.induction_on with
-    | h t =>
-      induction t using TensorProduct.inductionOn with
-      | add p q hp hq => simp only [map_add, hp, hq]
-      | tmul a b =>
-        simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
-        -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-        erw [coinvChange_d_mk (S := S₂) (A := A₂) (C := C₂) j (coeff.hom a) ((M.f (j + 1)).hom b)]
-        rw [coinvChange_d_mk (S := S₁) (A := A₁) (C := C₁) j a b]
-        -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-        erw [coinvChangeHom_mk]
-        rw [coinvChangeMap_comm_key ψ M j b]
-        rfl
+    refine coinvariantsTensor_hom_ext (LinearMap.ext fun a => LinearMap.ext fun b => ?_)
+    rw [LinearMap.compr₂_apply (coinvariantsTensorMk A₁ (C₁.X (j + 1))),
+      LinearMap.compr₂_apply (coinvariantsTensorMk A₁ (C₁.X (j + 1))), ModuleCat.hom_comp,
+      ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+      ModuleCat.hom_ofHom]
+    rw [coinvariantsTensorObj_d_coinvariantsTensorMk, coinvChangeHom_coinvariantsTensorMk,
+      coinvChangeHom_coinvariantsTensorMk, coinvariantsTensorObj_d_coinvariantsTensorMk,
+      coinvChangeMap_comm_key ψ M j b]
 
 -- Transparent wrapper: a `HomologicalComplex.Hom` literal with components
 -- `ModuleCat.ofHom (coinvChangeHom ψ coeff (M.f i))` (plus the `comm'` proof), as `barMapψ`.

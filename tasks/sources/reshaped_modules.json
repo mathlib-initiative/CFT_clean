@@ -379,6 +379,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCup/CompatPosLayerModelBridgeComparison.lean": {
+   "reason": "consumes the reshaped CompatPosLayerModelBridgeInf / ProfiniteCohomology.Inflation: port-source's `continuousInf A n W` (A : Rep ℤ G, W : OpenNormalSubgroup G, on the retired Action (TopModuleCat k) G API) is Mathlib-#41144-style `continuousInf (discreteModel A) n (W : Subgroup G)` on TopRep k G (the `discreteModel` row of the table, exactly as the landed `bridgeG_continuousInf_descendLayerClass` it cites); only that subterm of the one theorem's statement changes; added by port-profinitecup-l34-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCup/CompatPosLayerModelBridgeInf.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

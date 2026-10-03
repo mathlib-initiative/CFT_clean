@@ -316,7 +316,7 @@ add up to the boundary `toCycles (a₂ ∪ b₂)` in the cycles of degree `p + q
 are compared after `iCycles` (a monomorphism), where they are the two sides of the
 hypothesis.  This is the cycle-level step of every two-term connecting-class identity. -/
 -- blueprint.tex cup:delta-both-tate (a) — the coboundary dies on classes
-private lemma cyclesCup_two_term_eq_toCycles (D : DiagonalApprox ℤ H)
+lemma cyclesCup_two_term_eq_toCycles (D : DiagonalApprox ℤ H)
     {A₁ A₂ A₃ B₁ B₂ B₃ Cc : Rep ℤ H}
     (ψr : A₁ ⊗ B₃ ⟶ Cc) (ψl : A₃ ⊗ B₁ ⟶ Cc) (ψ : A₂ ⊗ B₂ ⟶ Cc) (p q : ℤ)
     (a₁ : (completeStandardComplex ℤ H).X (p + 1) ⟶ A₁)

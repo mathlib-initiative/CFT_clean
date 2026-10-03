@@ -107,13 +107,59 @@ theorem deflLayerClass_eq_tateδ_of_deg {SA : ShortComplex (Rep ℤ H)} (hSA : S
   subst hm
   exact deflLayerClass_eq_tateδ_of hSA n za α a_lift a_conn hαclass hlift hconn hcoc hcb
 
+omit [DecidableEq H] in
+-- `linearYonedaObj` carrier seam: the cochains are morphisms `X_n ⟶ A` fed to `cyclesMk` and
+-- `homCochainComplexMap` on `(homCochainComplex A).X n` (BUMP.md A.1 translation 5).
+set_option backward.isDefEq.respectTransparency.types false in
+/-- **Degree-`0` snake data computes `tateδ`.**  For a short exact sequence `SA` of
+`H`-modules, a degree-`0` cocycle `b'' : X_0 ⟶ SA.X₃`, a lift `b_lift` of `b''` along `SA.g`
+and a connecting cochain `b_conn : X_1 ⟶ SA.X₁` of `∂ b_lift` along `SA.f` (itself a cocycle),
+the class of `b_conn` is `tateδ hSA 0` of the class of `b''`.  This is
+`deflLayerClass_eq_tateδ_of_deg` at `n = 0`, `m = 1`, with its four bridge hypotheses
+discharged from the snake data. -/
+-- blueprint.tex cup:tate (proof) — the degree-`0` instance of the descent core
+private theorem deflLayerClass_one_eq_tateδ_zero {SA : ShortComplex (Rep ℤ H)}
+    (hSA : SA.ShortExact) (b'' : (completeStandardComplex ℤ H).X 0 ⟶ SA.X₃)
+    (hcb'' : (forget₂ (ModuleCat ℤ) Ab).map
+        ((CFT.Cup.homCochainComplex SA.X₃).d 0 (0 + 1)) b'' = 0)
+    (b_lift : (completeStandardComplex ℤ H).X 0 ⟶ SA.X₂)
+    (b_conn : (completeStandardComplex ℤ H).X 1 ⟶ SA.X₁)
+    (hbg : b_lift ≫ SA.g = b'')
+    (hbf : b_conn ≫ SA.f = (completeStandardComplex ℤ H).d 1 0 ≫ b_lift)
+    (hbconncocy : (completeStandardComplex ℤ H).d (1 + 1) 1 ≫ b_conn = 0)
+    (hcb : (forget₂ (ModuleCat ℤ) Ab).map
+        ((CFT.Cup.homCochainComplex SA.X₁).d 1 (1 + 1)) b_conn = 0) :
+    deflLayerClass SA.X₁ 1 b_conn hcb
+      = (TateCohomology.δ hSA 0).hom (deflLayerClass SA.X₃ 0 b'' hcb'') := by
+  refine deflLayerClass_eq_tateδ_of_deg hSA 0 1 rfl
+    ((homCochainComplex SA.X₃).cyclesMk b'' (0 + 1) (by simp) hcb'')
+    (deflLayerClass SA.X₃ 0 b'' hcb'') b_lift b_conn ?_ ?_ ?_ ?_ hcb
+  · -- hαclass: the comparison-bridge class of `deflLayerClass b''` is `homologyπ (cyclesMk b'')`
+    exact ModuleCat.hom_inv_apply _ _
+  · -- hlift: `b_lift ≫ g = iCycles (cyclesMk b'') = b''`
+    rw [CFT.Cup.homCochainComplexMap_f_hom_apply]
+    have h := (homCochainComplex SA.X₃).i_cyclesMk (i := 0) b'' (0 + 1) (by simp) hcb''
+    simp only [forget₂Ab_apply'] at h
+    rw [h]
+    exact hbg
+  · -- hconn: `b_conn ≫ f = ∂ b_lift`
+    rw [CFT.Cup.homCochainComplexMap_f_hom_apply,
+      show ((homCochainComplex SA.X₂).d 0 1).hom b_lift
+          = (completeStandardComplex ℤ H).d 1 0 ≫ b_lift from by
+        simp only [CFT.Cup.homCochainComplex, ChainComplex.linearYonedaObj_d]; rfl]
+    exact hbf
+  · -- hcoc: `b_conn` is a cocycle (`.hom` form at `d 1 (0+2)`)
+    rw [show ((homCochainComplex SA.X₁).d 1 (0 + 2)).hom b_conn
+        = (completeStandardComplex ℤ H).d (1 + 1) 1 ≫ b_conn from by
+      simp only [CFT.Cup.homCochainComplex, ChainComplex.linearYonedaObj_d]; rfl]
+    exact hbconncocy
+
 end DegNormalForm
 
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 open scoped Classical in
 /-- **Degree-`0` seam representative + finite-layer descent (seam route-(1) core).**
 
@@ -156,6 +202,14 @@ theorem exists_seamZeroRepr_layerDescent
       deflLayerClass (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) 1 b_conn hcb
           = (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWU) 0).hom
               (deflLayerClass (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 0 b'' hcb'') := by
+  -- Length (≈ 90 lines): necessary — it builds the four cochains of the statement (representing
+  -- cycle, its lift, the connecting cochain) and their cocycle witnesses at concrete
+  -- `Rep.quotientToInvariants _ W` coefficients, whose spelled-out types make each step several
+  -- lines. The reusable step — degree-`0` snake data computes `tateδ` — is extracted as
+  -- `deflLayerClass_one_eq_tateδ_zero` (a 45-line inline `have`, generic in `H` and `SA`). No
+  -- construction is at fault; not circular. The lift/pullback could also come from
+  -- `CFT.Cup.exists_connecting_cochain_datum`, but its degree `0 + 1` cochain would put an
+  -- `Int.add` defeq on the statement's degree-`1` cochain, which the explicit `set`s avoid.
   classical
   refine ⟨UT, le_rfl, ?_⟩
   set W : OpenNormalSubgroup G := UT with hWdef
@@ -182,7 +236,7 @@ theorem exists_seamZeroRepr_layerDescent
   have hb''cocy : (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d (0 + 1) 0 ≫ b'' = 0 := by
     have h := congr($((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).iCycles_d
       0 (0 + 1)) za)
-    simp only [CFT.Cup.homCochainComplex, ChainComplex.linearYonedaObj_d, ModuleCat.comp_apply,
+    simp only [CFT.Cup.homCochainComplex, ChainComplex.linearYonedaObj_d,
       ModuleCat.hom_zero, LinearMap.zero_apply] at h
     exact h
   have hcb'' : (forget₂ (ModuleCat ℤ) Ab).map
@@ -241,57 +295,8 @@ theorem exists_seamZeroRepr_layerDescent
             b'' (0 + 1) (by simp) hcb'')) = (tateProfiniteπ T.X₃ 0 le_rfl W).hom α
     rw [hzamk, hza]
     exact ModuleCat.inv_hom_apply _ αW
-  -- The finite-layer descent, via the degree-normalized core at `n = 0`, `m = 1`.
-  have hd2 : deflLayerClass (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) 1 b_conn hcb
-      = (TateCohomology.δ hSA 0).hom
-          (deflLayerClass (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 0 b'' hcb'') := by
-    refine deflLayerClass_eq_tateδ_of_deg (H := G ⧸ (W : Subgroup G)) hSA 0 1 rfl
-      ((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).cyclesMk b'' (0 + 1)
-          (by simp)
-        hcb'')
-      (deflLayerClass (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 0 b'' hcb'')
-      b_lift b_conn ?_ ?_ ?_ ?_ hcb
-    · -- hαclass: the comparison-bridge class of `deflLayerClass b''` is `homologyπ (cyclesMk b'')`
-      change (CFT.Cup.tateCohomologyIsoLinearYonedaHomology
-              (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 0).hom.hom
-          (deflLayerClass (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 0 b'' hcb'')
-        = ((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).homologyπ 0).hom
-            ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).cyclesMk
-              b'' (0 + 1) (by simp) hcb'')
-      exact ModuleCat.hom_inv_apply _ _
-    · -- hlift: `b_lift ≫ g^W = iCycles (cyclesMk b'') = b''`
-      change ((CFT.Cup.homCochainComplexMap (fixedRepMap T.X₂ T.X₃ T.g (W : Subgroup G))).f 0).hom
-          b_lift
-        = ((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).iCycles 0).hom
-            ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).cyclesMk
-              b'' (0 + 1) (by simp) hcb'')
-      rw [CFT.Cup.homCochainComplexMap_f_hom_apply]
-      rw [show ((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).iCycles 0).hom
-            ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).cyclesMk
-              b'' (0 + 1) (by simp) hcb'') = b'' from ?_]
-      · exact hbg
-      · have h := (homCochainComplex
-          (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).i_cyclesMk (i := 0)
-          b'' (0 + 1) (by simp) hcb''
-        simpa only [forget₂Ab_apply'] using h
-    · -- hconn: `b_conn ≫ f^W = ∂ b_lift`
-      change ((CFT.Cup.homCochainComplexMap (fixedRepMap T.X₁ T.X₂ T.f (W : Subgroup G))).f 1).hom
-          b_conn
-        = ((homCochainComplex (Rep.quotientToInvariants T.X₂ (W : Subgroup G))).d 0 1).hom b_lift
-      rw [CFT.Cup.homCochainComplexMap_f_hom_apply,
-        show ((homCochainComplex (Rep.quotientToInvariants T.X₂ (W : Subgroup G))).d 0 1).hom b_lift
-            = (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d 1 0 ≫ b_lift from by
-          simp only [CFT.Cup.homCochainComplex, ChainComplex.linearYonedaObj_d]; rfl]
-      exact hbf
-    · -- hcoc: `b_conn` is a cocycle (`.hom` form at `d 1 (0+2)`)
-      change ((homCochainComplex (Rep.quotientToInvariants T.X₁ (W : Subgroup G))).d 1
-          (0 + 2)).hom b_conn = 0
-      rw [show ((homCochainComplex (Rep.quotientToInvariants T.X₁ (W : Subgroup G))).d 1
-          (0 + 2)).hom b_conn
-          = (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d (1 + 1) 1 ≫ b_conn from ?_]
-      · exact hbconncocy
-      · simp only [CFT.Cup.homCochainComplex, ChainComplex.linearYonedaObj_d]
-        rfl
+  -- The finite-layer descent: the generic degree-`0` snake identity at layer `W`.
+  have hd2 := deflLayerClass_one_eq_tateδ_zero hSA b'' hcb'' b_lift b_conn hbg hbf hbconncocy hcb
   exact ⟨b'', hcb'', b_lift, b_conn, hcb, hbg, hbf, hd1, hd2⟩
 
 end CFT.ProfiniteCup

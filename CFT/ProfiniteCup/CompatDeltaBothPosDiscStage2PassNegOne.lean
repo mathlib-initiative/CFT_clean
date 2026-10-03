@@ -158,6 +158,25 @@ private lemma iCycles_cyclesMk₃ {M : Rep ℤ H} (i j : ℤ)
   have h := (homCochainComplex M).i_cyclesMk x j hj hx
   simpa only [forget₂Ab_apply₃] using h
 
+/-- The norm-kernel class `tateNegOneClass A a ha` is the bridge-inverse image of the
+homology class of the norm-kernel cochain `nkNegOneCochain A a`, with the comparison iso and
+`homologyπ`/`cyclesMk` all at the index `Int.negSucc 0` (the second degree of
+`tateCupOfDiagonal` in the stage-2a identity); the `Int.negSucc 0`-vs-`-1` reconciliation
+against `homologyπ_cyclesMk_nkNegOneCochain` (typed at `-1`) is discharged in term mode. -/
+private lemma tateNegOneClass_eq_bridgeInv_homologyπ [DecidableEq H] (A : Rep ℤ H) (a : A)
+    (ha : (CFT.Foundations.normCoinvariantsToInvariants A).hom
+            (((Rep.coinvariantsMk ℤ H).app A).hom a) = 0) :
+    CFT.Cup.tateNegOneClass A a ha
+      = (tateCohomologyIsoLinearYonedaHomology A (Int.negSucc 0)).inv.hom
+          (((homCochainComplex A).homologyπ (Int.negSucc 0)).hom
+            ((homCochainComplex A).cyclesMk (nkNegOneCochain A a) (Int.negSucc 0 + 1) (by simp)
+              (deflLayer_forget₂_cocycle A (Int.negSucc 0) (nkNegOneCochain A a)
+                (nkNegOneCochain_comp_d A a ha)))) :=
+  Eq.trans (ModuleCat.inv_hom_apply (tateCohomologyIsoLinearYonedaHomology A (-1))
+      (CFT.Cup.tateNegOneClass A a ha)).symm
+    (congrArg (fun w => (tateCohomologyIsoLinearYonedaHomology A (Int.negSucc 0)).inv.hom w)
+      (homologyπ_cyclesMk_nkNegOneCochain A a ha).symm)
+
 end DescentGlue
 
 /-! ## Stage-2a output package and existence theorem (degree `-1`) -/
@@ -178,8 +197,13 @@ layer-`W` `tateCohomology` classes.  The four connecting homology classes are
 
 spelled out so stage 2b/2c can identify them with the whole-module connecting
 classes.  The negative representative `(a, ha)` is the norm-kernel datum, and its
-connecting cochain is `nkNegOneCochain (Rep.quotientToInvariants T.X₃ W) a`. -/
+connecting cochain is `nkNegOneCochain (Rep.quotientToInvariants T.X₃ W) a`.
+
+`@[implicit_reducible]`: a transparent wrapper — a named `Prop` (an `∃ … ∧ …` with no data of
+its own, the degree `-1` twin of the tagged `Stage2aOutput`), so the producer's
+anonymous-constructor proof sees through it without a transparency seam. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) proof body / cup:delta-both-tate (a), degree -1
+@[implicit_reducible]
 def Stage2aOutputNegOne
     (S T : ShortComplex (Rep ℤ G)) (C : Rep ℤ G)
     (φ : S.X₂ ⊗ T.X₂ ⟶ C) (φ_left : S.X₃ ⊗ T.X₁ ⟶ C) (φ_right : S.X₁ ⊗ T.X₃ ⟶ C)
@@ -308,6 +332,13 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a_negOne
     (α : tateProfinite T.X₃ (-1)) :
     ∃ (W : OpenNormalSubgroup G) (_hWU : (W : Subgroup G) ≤ (UT : Subgroup G)),
       Stage2aOutputNegOne S T C φ φ_left φ_right hd₃ m hm hmn hi ahat α W := by
+  -- Length (≈ 80 lines): necessary — the bookkeeping of the three cocycle witnesses and the
+  -- bridge / `eqToHom` rewrites at concrete `Rep.quotientToInvariants _ W` coefficients, whose
+  -- spelled-out types make each step several lines. The two reusable steps are extracted: the
+  -- cycle-level two-term identity is `cyclesCup_two_term_eq_toCycles` (shared with the `N ≥ 1`
+  -- twin; it replaced a 55-line inline `have`) and the norm-kernel bridge is
+  -- `tateNegOneClass_eq_bridgeInv_homologyπ`. No construction is at fault (stage 1 hands over
+  -- exactly the needed data); not circular: both lemmas are generic and use no stage-2 fact.
   obtain ⟨W, hWU, hout⟩ := profiniteCup_delta_both_posDisc_neg_stage1_negOne S T hS hT C φ
     φ_left φ_right hleft hright hd₁ hd₂ hd₃ UT hT₁ hT₂ hT₃ m hm hmn hi ahat α
   obtain ⟨D, z'', hz'', a_lift, a_conn, a'', hga, hfa, a, ha,
@@ -348,28 +379,7 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a_negOne
   -- comparison iso and the `homologyπ`/`cyclesMk` are both forced to `Int.negSucc 0`
   -- here (matching `tateCupOfDiagonal`'s second degree); the `Int.negSucc 0`-vs-`-1`
   -- reconciliation against the bridge lemma (typed at `-1`) is discharged in term mode.
-  have hneg : CFT.Cup.tateNegOneClass (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a ha
-      = (tateCohomologyIsoLinearYonedaHomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-            (Int.negSucc 0)).inv.hom
-          (((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).homologyπ
-              (Int.negSucc 0)).hom
-            ((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).cyclesMk
-              (nkNegOneCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a)
-              (Int.negSucc 0 + 1) (by simp)
-              (deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                  (Int.negSucc 0)
-                (nkNegOneCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a)
-                (nkNegOneCochain_comp_d (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a ha)))) :=
-    Eq.trans
-      (ModuleCat.inv_hom_apply
-        (tateCohomologyIsoLinearYonedaHomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-            (-1))
-        (CFT.Cup.tateNegOneClass (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a ha)).symm
-      (congrArg (fun w => (tateCohomologyIsoLinearYonedaHomology
-          (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (Int.negSucc 0)).inv.hom w)
-        (homologyπ_cyclesMk_nkNegOneCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-            a ha).symm)
-  rw [hneg]
+  rw [tateNegOneClass_eq_bridgeInv_homologyπ (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a ha]
   rw [tateCupOfDiagonal_bridgeInv_homologyπ_tmul, tateCupOfDiagonal_bridgeInv_homologyπ_tmul,
     bridge_inv_eqToHom_apply₃ (Rep.quotientToInvariants C (W : Subgroup G))
       (show ((m + 1) + Int.negSucc 0 : ℤ) = m + Int.negSucc 0 + 1 by ring),
@@ -390,60 +400,16 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a_negOne
   -- the argument is the coboundary `∂ (cochainCup φ a_lift b_lift)`, killed by
   -- `homologyπ`; the boundary identity is exactly the stage-1 `hchainid` after
   -- reconciling the sign `(-1)^m.natAbs = m.negOnePow`.
-  have hbd :
-      (eqToHom (congrArg
-          (fun n => (homCochainComplex (Rep.quotientToInvariants C (W : Subgroup G))).cycles n)
-            (show ((m + 1) + Int.negSucc 0 : ℤ) = m + Int.negSucc 0 + 1 by ring))).hom
-          ((cyclesCup D (fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G)) (m + 1)
-              (Int.negSucc 0)).hom
-            ((homCochainComplex (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).cyclesMk a_conn
-                (m + 1 + 1)
-                (by simp) hca ⊗ₜ[ℤ]
-              (homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).cyclesMk
-                (nkNegOneCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                    a) (Int.negSucc 0 + 1)
-                (by simp)
-                (deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                    (Int.negSucc 0)
-                  (nkNegOneCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a)
-                  (nkNegOneCochain_comp_d (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a ha))))
-        + (-1 : ℤ) ^ m.natAbs •
-            (eqToHom (congrArg
-                (fun n =>
-                    (homCochainComplex (Rep.quotientToInvariants C (W : Subgroup G))).cycles n)
-                (show (m + (Int.negSucc 0 + 1) : ℤ) = m + Int.negSucc 0 + 1 by ring))).hom
-              ((cyclesCup D (fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G)) m
-                  (Int.negSucc 0 + 1)).hom
-                ((homCochainComplex (Rep.quotientToInvariants S.X₃ (W : Subgroup G))).cyclesMk a''
-                    (m + 1)
-                    (by simp) haa ⊗ₜ[ℤ]
-                  (homCochainComplex
-                      (Rep.quotientToInvariants T.X₁ (W : Subgroup G))).cyclesMk b_conn
-                    (Int.negSucc 0 + 1 + 1) (by simp) hcb))
-      = ((homCochainComplex (Rep.quotientToInvariants C (W : Subgroup G))).toCycles
-            (m + Int.negSucc 0) (m + Int.negSucc 0 + 1)).hom
-          (cochainCup D (fixedTensorPairing S.X₂ T.X₂ C φ (W : Subgroup G)) m (Int.negSucc 0)
-            a_lift b_lift) := by
-    apply (ModuleCat.mono_iff_injective
-      ((homCochainComplex (Rep.quotientToInvariants C (W : Subgroup G))).iCycles
-        (m + Int.negSucc 0 + 1))).mp inferInstance
-    rw [map_add, map_zsmul,
-      iCycles_comp_eqToHom_apply₃
-        (show ((m + 1) + Int.negSucc 0 : ℤ) = m + Int.negSucc 0 + 1 by ring),
-      iCycles_comp_eqToHom_apply₃
-        (show (m + (Int.negSucc 0 + 1) : ℤ) = m + Int.negSucc 0 + 1 by ring),
-      iCycles_cyclesCup₃, iCycles_cyclesCup₃,
-      iCycles_cyclesMk₃, iCycles_cyclesMk₃, iCycles_cyclesMk₃, iCycles_cyclesMk₃,
-      homCochainComplex_X_eqToHom_apply₃
-        (show ((m + 1) + Int.negSucc 0 : ℤ) = m + Int.negSucc 0 + 1 by ring),
-      homCochainComplex_X_eqToHom_apply₃
-        (show (m + (Int.negSucc 0 + 1) : ℤ) = m + Int.negSucc 0 + 1 by ring),
-      ← ModuleCat.comp_apply, HomologicalComplex.toCycles_i, homCochainComplex_d_hom₃]
-    rw [show ((-1 : ℤ) ^ m.natAbs) = (Int.negOnePow m : ℤ) from ?_]
-    · exact hchainid
-    · rcases Int.even_or_odd m with hp | hp
-      · rw [(Int.natAbs_even.mpr hp).neg_one_pow, Int.negOnePow_even m hp]; simp
-      · rw [(Int.natAbs_odd.mpr hp).neg_one_pow, Int.negOnePow_odd m hp]; simp
+  have hbd := cyclesCup_two_term_eq_toCycles D
+    (fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G))
+    (fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G))
+    (fixedTensorPairing S.X₂ T.X₂ C φ (W : Subgroup G)) m (Int.negSucc 0)
+    a_conn (nkNegOneCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a)
+    a'' b_conn a_lift b_lift hca
+    (deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (Int.negSucc 0)
+      (nkNegOneCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a)
+      (nkNegOneCochain_comp_d (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a ha))
+    haa hcb hchainid
   rw [hbd]
   -- Generalise the boundary cochain (whose `completeStandardComplex.X (m + Int.negSucc 0)`
   -- type is not reducibly the expected `homCochainComplex.X (…)` at this closed index) so

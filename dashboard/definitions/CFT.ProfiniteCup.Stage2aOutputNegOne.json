@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.Stage2aOutputNegOne",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (a named `Prop`: an `∃ … ∧ …` bundle with no data of its own, the degree `-1` twin of the tagged `Stage2aOutput`; its body starts with the zeta-reducible `let _ := φ` that keeps the port-source binder name used, TechDebt §12)",
+   "outcome": "works: `profiniteCup_delta_both_posDisc_neg_stage2a_negOne`'s anonymous-constructor proof no longer unfolds it; module green, warning-free",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PassNegOne -> profiniteCup_delta_both_posDisc_neg_stage2a_negOne needs_ours [] (was [CFT.ProfiniteCup.Stage2aOutputNegOne])"
+  }
+ ],
+ "reason": "Transparent Prop wrapper introduced only to keep `W` out from under an existential during statement elaboration; unfolding it is the intended use.",
+ "task": "port-profinitecup-l34-1",
+ "date": "2026-10-02"
+}

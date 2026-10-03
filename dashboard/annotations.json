@@ -29,6 +29,18 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
  },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore::backward.isDefEq.respectTransparency=false::unMixedSnakeSrcReconcile": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Limits.kernelComparison",
+   "CategoryTheory.Limits.kernelCompMono",
+   "CategoryTheory.Limits.CokernelCofork.mapIsoOfIsColimit",
+   "CategoryTheory.ShortComplex.homologyData",
+   "CategoryTheory.ShortComplex.homologyIsoKernelDesc",
+   "HomologicalComplex.isoHomologyι"
+  ],
+  "note": "Load-bearing set Mathlib-only after tagging `unSnakePresIso`/`unSnakeAug` @[implicit_reducible] (seamcheck, task port-classformations-l42-3; 55 non-convention constants, the kernel/cokernel comparison and short-complex homology presentations of the degree-(-1) Tate group). The closing element-level `rfl` crosses the `(univNormFamily A'').residualRep V = (unSurjColumn A A'' j V).X₃` presentation seam. Removing the marker breaks `rw [kernel.lift_ι]` in `hMι` (`Did not find an occurrence of the pattern`) and the `simp only [Category.assoc, Iso.inv_hom_id_assoc]` step (`simp made no progress`)."
+ },
  "CFT.ClassFormations.TateProfiniteSeamZeroDeltaBridgeCompat::backward.isDefEq.respectTransparency.types=false::tensorPadic_equiv_invLim_padic'_tmul_one_coe": {
   "cause": "upstream",
   "needs": [
@@ -50,6 +62,13 @@
    "Representation.ofQuotient"
   ],
   "note": "Load-bearing set Mathlib-only after tagging `tateProfiniteδPSeamFixedLayer` (seamcheck, task port-classformations-l33-2): the middle object of the deflation–boundary composite is spelled `(tateCohomologyFunctor 0).obj (Rep.quotientToInvariants S.X₃ U₀)` by the transition and `tateCohomology (S.map (quotientToInvariantsFunctor U₀)).X₃ 0` by the layer boundary; identifying them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Removing the flag: `simp made no progress` at `simp only [tateProfiniteδPSeamFixedLayer]` (the target is not type-correct at `.implicit`). Fix upstream: `Rep.quotientToInvariantsFunctor_obj` as a reducible/simp rfl lemma."
+ },
+ "CFT.ClassFormations.TateProfiniteZeroSnakeTargetProjection::backward.isDefEq.respectTransparency.types=false::snakeTargetInducedMap_layerQuotMap_mk": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.coeffInvariantsMapG"
+  ],
+  "note": "Step B (`exact h2` after the `comm₁₂` square) identifies `(normSnakeInputUN …).L₂.f` with `ModuleCat.ofHom (coeffInvariantsMapG A' A i)`, which holds only after unfolding `coeffInvariantsMapG` (`((Rep.invariantsFunctor k G).map i).hom`). The definition has a verdict (dashboard/definitions/CFT.ClassFormations.coeffInvariantsMapG.json, api-lemma `coeffInvariantsMapG_coe`, task port-classformations-l41-4); cited, not re-spent (task port-classformations-l42-3)."
  },
  "CFT.ClassFormations.TateSnakeRepr::backward.isDefEq.respectTransparency.types=false::tateδ_scHomologyEquiv_symm_mk": {
   "cause": "upstream",

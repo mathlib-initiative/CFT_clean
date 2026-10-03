@@ -197,6 +197,7 @@ noncomputable def unSnakeSourceIsoKer :
 /-- The augmentation submodule `Y(A'',U) = I_{G/U}·\UN_U(A'')`, transported onto the
 honest snake source `unSnakeSource A'' U`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`Y(A'',U) = I_{G/U}·\UN_U(A'')`)
+@[implicit_reducible]
 noncomputable def unSnakeAug : Submodule k ↥(unSnakeSource A'' U) :=
   (unSnakeAugKer A'' U).map
     ((unSnakeSourceIsoKer A'' U).toLinearEquiv.symm : _ →ₗ[k] _)
@@ -234,6 +235,7 @@ noncomputable def unSnakePresQuotIso :
 augmentation inclusion `Y ↪ unSnakeSource A'' U`, hence carries the universal property
 needed to descend maps OUT of the Tate group.  Blueprint `cf:tate-les-lc`(i). -/
 -- blueprint.tex cf:tate-les-lc(i) (`Θ⁻¹` as cokernel of the augmentation `Y ↪ X`)
+@[implicit_reducible]
 noncomputable def unSnakePresIso :
     (tateCohomologyFunctor (-1)).obj ((univNormFamily A'').residualRep U)
       ≅ cokernel (ModuleCat.ofHom (unSnakeAug A'' U).subtype) :=

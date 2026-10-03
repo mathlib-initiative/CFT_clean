@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeAug",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unSnakeAug` (TateLESBoundaryZeroSnakePresentation.lean), a transparent wrapper: a single `Submodule.map` of `unSnakeAugKer` along the named equivalence `(unSnakeSourceIsoKer A'' U).toLinearEquiv.symm`.",
+   "outcome": "worked: together with the `unSnakePresIso` tag, removes both `CFT` constants from the load-bearing set of `unMixedSnakeSrcReconcile`; downstream build green.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore: before needs_ours [unSnakePresIso, unSnakeAug], after needs_ours []."
+  }
+ ],
+ "reason": "Transport of a submodule along a named linear equivalence; no data of its own.",
+ "task": "port-classformations-l42-3",
+ "date": "2026-10-03"
+}

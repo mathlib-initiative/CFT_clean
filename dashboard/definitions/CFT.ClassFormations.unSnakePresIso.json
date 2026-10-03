@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakePresIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unSnakePresIso` (TateLESBoundaryZeroSnakePresentation.lean), a transparent wrapper: the `≪≫` composite of three named isos (`unSnakePresQuotIso`, a `quotEquivOfEq` relabel, `cokernelIsoRangeQuotient.symm`).",
+   "outcome": "worked: `unSnakePresIso` and `unSnakeAug` leave the load-bearing set of `unMixedSnakeSrcReconcile` (TateLESBoundaryZeroSnakeMixedCore); the residual is Mathlib-only (upstream). Downstream build green.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedCore: before needs_ours [unSnakePresIso, unSnakeAug], after needs_ours []."
+  }
+ ],
+ "reason": "Iso composite of named isos; tagging lets the element-level `rfl` close at implicit transparency without an `ours` unfolding.",
+ "task": "port-classformations-l42-3",
+ "date": "2026-10-03"
+}

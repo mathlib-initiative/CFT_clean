@@ -22,7 +22,8 @@ classes.  The *first* thing this needs is that the three connecting cochains
 
 * `a_conn : (completeStandardComplex ℤ (G ⧸ W)).X (m + 1) ⟶ Rep.quotientToInvariants S.X₁ W`,
 * `a''    : (completeStandardComplex ℤ (G ⧸ W)).X m       ⟶ Rep.quotientToInvariants S.X₃ W`,
-* `b_conn : (completeStandardComplex ℤ (G ⧸ W)).X (negSucc N + 1) ⟶ Rep.quotientToInvariants T.X₁ W`,
+* `b_conn : (completeStandardComplex ℤ (G ⧸ W)).X (negSucc N + 1)
+    ⟶ Rep.quotientToInvariants T.X₁ W`,
 
 are genuine **cocycles** of the `Hom_G(X_•, -)` cochain complex — equivalently
 (`homCochainComplex_d_hom'`, `CFT/Cup/TateConnectingCochain.lean:288`) that the
@@ -232,7 +233,8 @@ private lemma iCycles_comp_eqToHom_apply'
 
 omit [DecidableEq H] in
 -- BUMP: `(homCochainComplex M).X a ≡ ((completeStandardComplex ℤ H).X a ⟶ M)` is a
--- `linearYonedaObj` carrier seam, `default`-only (BUMP.md A.1 translation 5, `linearYonedaObj` row).
+-- `linearYonedaObj` carrier seam, `default`-only (BUMP.md A.1 translation 5,
+-- `linearYonedaObj` row).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Degree-reindexing `eqToHom` on the `Hom`-cochain object is precomposition by
 the resolution's degree-`eqToHom`; local copy of the `private` helper. -/
@@ -410,7 +412,8 @@ private lemma dualValueEquiv_symm_dsx_inv_single {G : Type} [Group G] [Finite G]
     simp only [Iso.refl_inv, Category.comp_id]
   rw [hf, ConcreteCategory.comp_apply,
     show (ConcreteCategory.hom (dualStandardComplex_xIso ℤ G n).hom)
-        ((ConcreteCategory.hom (dualStandardComplex_xIso ℤ G n).inv) (MonoidAlgebra.single tbar (1 : ℤ)))
+        ((ConcreteCategory.hom (dualStandardComplex_xIso ℤ G n).inv)
+          (MonoidAlgebra.single tbar (1 : ℤ)))
       = MonoidAlgebra.single tbar (1 : ℤ) from by
       rw [← ConcreteCategory.comp_apply, Iso.inv_hom_id, ConcreteCategory.id_apply]]
   exact Rep.ofMulActionValueEquiv_symm_hom_single B (Fin (n + 1) → G) w tbar
@@ -431,7 +434,8 @@ private lemma botRelabelNegCochain_dsx_inv_single (A : Rep ℤ H) (N : ℕ) [NeZ
   classical
   -- Peel the three composites of `botRelabelNegCochain` through its equation lemma.
   rw [botRelabelNegCochain, Rep.hom_comp, Rep.hom_comp]
-  simp only [Representation.IntertwiningMap.comp_apply, completeStandardComplexRelabelIso_hom_f_negSucc]
+  simp only [Representation.IntertwiningMap.comp_apply,
+    completeStandardComplexRelabelIso_hom_f_negSucc]
   rw [resDualDiagCongr_inv_dsx_single', Rep.resMap_hom_apply, deflNegCochain,
     dualValueEquiv_symm_dsx_inv_single]
   set tbar : Fin (N + 1) → H ⧸ (⊥ : Subgroup H) :=
@@ -439,9 +443,11 @@ private lemma botRelabelNegCochain_dsx_inv_single (A : Rep ℤ H) (N : ℕ) [NeZ
   -- `botLayerSourceCoeffIso` is the identity on carriers; expose the fibre sum.
   have hcoe : (botLayerSourceCoeffIso A).hom
         ((deflFiberSumFun A (⊥ : Subgroup H) N y :
-            (Fin (N + 1) → H ⧸ (⊥ : Subgroup H)) → Rep.quotientToInvariants A (⊥ : Subgroup H)) tbar)
+            (Fin (N + 1) → H ⧸ (⊥ : Subgroup H)) →
+              Rep.quotientToInvariants A (⊥ : Subgroup H)) tbar)
       = (((deflFiberSumFun A (⊥ : Subgroup H) N y :
-            (Fin (N + 1) → H ⧸ (⊥ : Subgroup H)) → Rep.quotientToInvariants A (⊥ : Subgroup H)) tbar :
+            (Fin (N + 1) → H ⧸ (⊥ : Subgroup H)) →
+              Rep.quotientToInvariants A (⊥ : Subgroup H)) tbar :
             Rep.quotientToInvariants A (⊥ : Subgroup H)) : A) := rfl
   rw [hcoe, deflFiberSumFun_apply]
   -- The ⊥-transversal fibre above `tbar` is the singleton `{u}`.
@@ -482,6 +488,11 @@ theorem botRelabelNegCochain_eq_componentNegEquiv_reduce (A : Rep ℤ H) (N : �
     (y : Rep.EquivariantValueFun A (Fin (N + 1) → H)) :
     (botRelabelNegCochain A N y : (homCochainComplex A).X (Int.negSucc N))
       = tateComplexIsoLinearYoneda.componentNegEquiv A N (CFT.Foundations.reduce A N y) := by
+  -- Length (≈ 45 tactic lines): necessary — after the value-function injectivity reduction the
+  -- residue is the equivariance computation `u = u 0 • partialProd (…)` (`key`, `hsmul`, `hy`),
+  -- which no imported lemma states for `EquivariantValueFun`; the two native-basis value
+  -- lemmas it splices are already extracted above (`botRelabelNegCochain_dsx_inv_single`,
+  -- `componentNegEquiv_reduce_dsx_inv_single`). Not circular; strategy is direct.
   -- (No `classical`: the ambient section `[DecidableEq H]` is the *only* decidability
   -- instance in play, avoiding a `Classical.propDecidable`-vs-`[DecidableEq H]` diamond
   -- in the permutation-module isos, which desynchronises across import contexts.)
@@ -658,7 +669,8 @@ def Stage2aOutput
     -- derived cocycle witnesses (the three cocycle lemmas of this module,
     -- in the `forget₂`-differential form required by `cyclesMk`)
     (hca : (forget₂ (ModuleCat ℤ) Ab).map
-        ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).d (m + 1) (m + 1 + 1))
+        ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).d
+          (m + 1) (m + 1 + 1))
         a_conn = 0)
     (haa : (forget₂ (ModuleCat ℤ) Ab).map
         ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants S.X₃ (W : Subgroup G))).d m (m + 1))
@@ -680,7 +692,8 @@ def Stage2aOutput
     (eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
           (show ((m + 1) + Int.negSucc N : ℤ) = m + Int.negSucc N + 1 by ring))).hom
         ((CFT.Cup.tateCupOfDiagonal D (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-            (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (Rep.quotientToInvariants C (W : Subgroup G))
+            (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+            (Rep.quotientToInvariants C (W : Subgroup G))
             (fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G)) (m + 1)
             (Int.negSucc N)).hom
           (deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1) a_conn hca ⊗ₜ[ℤ]
@@ -689,7 +702,8 @@ def Stage2aOutput
           (eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
               (show (m + (Int.negSucc N + 1) : ℤ) = m + Int.negSucc N + 1 by ring))).hom
             ((CFT.Cup.tateCupOfDiagonal D (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-                (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) (Rep.quotientToInvariants C (W : Subgroup G))
+                (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                (Rep.quotientToInvariants C (W : Subgroup G))
                 (fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G)) m
                 (Int.negSucc N + 1)).hom
               (deflLayerClass (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m a'' haa ⊗ₜ[ℤ]
@@ -698,7 +712,8 @@ def Stage2aOutput
       = 0
 
 open scoped Classical in
--- BUMP: A.1 `linearYonedaObj` carrier seam (`iCycles_cyclesMk`, `ConcreteCategory.comp_apply` on `homCochainComplex`).
+-- BUMP: A.1 `linearYonedaObj` carrier seam (`iCycles_cyclesMk`, `ConcreteCategory.comp_apply`
+-- on `homCochainComplex`).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Route-(1) final assembly, stage 2a.**  Passing the stage-1 level-`W`
 `DeflLayerBothChainIdentity` cochain identity to layer-`W` `tateCohomology`
@@ -727,6 +742,12 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a
     (α : tateProfinite T.X₃ (Int.negSucc N)) :
     ∃ (W : OpenNormalSubgroup G) (_hWU : (W : Subgroup G) ≤ (UT : Subgroup G)),
       Stage2aOutput S T C φ φ_left φ_right hd₃ m hm hmn N hi ahat α W := by
+  -- Length (≈ 75 lines): mostly the bookkeeping of the three cocycle witnesses and the bridge /
+  -- `eqToHom` rewrites at concrete `Rep.quotientToInvariants _ W` coefficients, whose spelled-out
+  -- types make each step several lines. The one reusable mathematical step — a two-term cochain
+  -- identity lifts to cycles — is extracted as `cyclesCup_two_term_eq_toCycles` (it was a 45-line
+  -- inline `have`). No construction is at fault (stage 1 hands over exactly the needed data);
+  -- not circular: the extracted lemma is generic in the coefficients and uses no stage-2 fact.
   obtain ⟨W, hWU, hout⟩ := profiniteCup_delta_both_posDisc_neg_stage1 S T hS hT C φ φ_left φ_right
     hleft hright hd₁ hd₂ hd₃ UT hT₁ hT₂ hT₃ m hm hmn N hi ahat α
   obtain ⟨D, z'', hz'', a_lift, a_conn, a'', hga, hfa, y, hy,
@@ -734,7 +755,8 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a
   obtain ⟨b_lift, b_conn, hbg, hbf, hchainid⟩ := hE
   -- derived cocycle witnesses via the three cocycle lemmas of this module.
   have hca : (forget₂ (ModuleCat ℤ) Ab).map
-      ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).d (m + 1) (m + 1 + 1))
+      ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).d
+        (m + 1) (m + 1 + 1))
       a_conn = 0 :=
     deflLayer_forget₂_cocycle (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1) a_conn (by
       have h := deflLayer_a_conn_cocycle S hS W m a_lift a_conn hfa
@@ -747,9 +769,10 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a
   have hcb : (forget₂ (ModuleCat ℤ) Ab).map
       ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants T.X₁ (W : Subgroup G))).d
         (Int.negSucc N + 1) (Int.negSucc N + 1 + 1)) b_conn = 0 :=
-    deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) (Int.negSucc N + 1) b_conn (by
-      have h := deflLayer_b_conn_cocycle T hT W N b_lift b_conn hbf
-      rwa [show (Int.negSucc N + 1 + 1 : ℤ) = Int.negSucc N + 2 by ring])
+    deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) (Int.negSucc N + 1)
+      b_conn (by
+        have h := deflLayer_b_conn_cocycle T hT W N b_lift b_conn hbf
+        rwa [show (Int.negSucc N + 1 + 1 : ℤ) = Int.negSucc N + 2 by ring])
   have hnb := deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
     (Int.negSucc N) (botRelabelNegCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y)
     (botRelabelNegCochain_comp_d (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y hy)
@@ -773,7 +796,8 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a
                 (botRelabelNegCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y)
                 (Int.negSucc N + 1) (by simp)
                 hnb)) from by
-      rw [homologyπ_cyclesMk_botRelabelNegCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y hy,
+      rw [homologyπ_cyclesMk_botRelabelNegCochain
+          (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) N y hy,
         ModuleCat.inv_hom_apply]]
   rw [tateCupOfDiagonal_bridgeInv_homologyπ_tmul, tateCupOfDiagonal_bridgeInv_homologyπ_tmul,
     bridge_inv_eqToHom_apply' (Rep.quotientToInvariants C (W : Subgroup G))

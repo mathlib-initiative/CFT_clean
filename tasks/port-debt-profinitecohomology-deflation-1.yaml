@@ -179,12 +179,16 @@ notes: |
   `_mk` now re-checks with Mathlib-only needs → top-level `…Deflation::upstream::modifiedHomologyZeroToHomologyZero_mk`.
   The six earlier tag verdicts got their outcome/evidence from seamcheck before/after (each def left every row's needs).
 
-  Session 1c (2026-10-04): G2 `change` → `unfold BotLayerDeflation` at the three ⊥-layer clauses
-  (`deflation_bot_layer_zero`/`_negOne`/`_neg`; the `change` text was exactly the tagged Prop wrapper's body): −3 change,
-  module builds green, gate re-run. Still open: G1 element tails (2632/3354/3981/4539 flags), 5222 rfl lemmas in
+  Session 1c (2026-10-04): G2 `change` → `unfold BotLayerDeflation` at `deflation_bot_layer_negOne`/`_neg` (the
+  `change` text was exactly the tagged Prop wrapper's body): −2 change. Reverted at `deflation_bot_layer_zero`: editing it
+  un-inherits its baseline hidden seam (gate: hidden ours, needs `botLayerSourceCoeffIso`, `botLayerSourceCoeffLinearEquiv`,
+  `deflation`) — fixing that row is a proof-level job for the next session (its `congr 1` tail). Still open: G1 element tails (2632/3354/3981/4539 flags), 5222 rfl lemmas in
   ModifiedHomologyZero.lean, G3 (infCoinvCoeffIso tag + 5 fold lemmas), G4, G5/G6 annotations + the 18 legacy rows.
 
   Lessons:
+  - Watch for a cosmetic edit inside an unflagged theorem: the gate's "inherited" exemption is text-identity with the merge
+    base, so any edit (even `change` → `unfold` of a tagged wrapper) surfaces its old hidden `ours` row (cost one gate run on
+    `deflation_bot_layer_zero`); seamprobe the theorem first, or edit only flagged/clean ones.
   - Watch for removing a `set_option … in` line directly below an untouched theorem: the gate's inherited-theorem check
     slices the text up to the next declaration, so the untouched neighbour counts as changed and its old hidden seam surfaces.
   - Next time, after removing a `respectTransparency` marker because the build stays green, seamprobe the theorem before

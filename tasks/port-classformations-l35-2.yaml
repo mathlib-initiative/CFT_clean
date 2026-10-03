@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l35-2
 title: "Port 1 ClassFormations module(s), import level 35, slab 14: FlexibilityUNCarrierDescent"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l08-1, port-classformations-l26-1, port-classformations-l27-1, port-classformations-l28-1, port-classformations-l29-1, port-classformations-l30-1, port-classformations-l31-1, port-classformations-l32-1, port-classformations-l34-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,19 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/HomLayerReductionEquivNat.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 58. Moved to `port-classformations-l58-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/GenuineCSlotCollapse.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 56. Moved to `port-classformations-l56-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 35).
+  2026-10-03 (port-classformations-l35-2 worker): `FlexibilityUNCarrierDescent.lean` ported, green, GATE PASS.
+  Repointed (all existing map rows): `CFT.ProfiniteCohomology.homology` -> `groupHomology`,
+  `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor`, `fixedRep A U.toSubgroup` ->
+  `Rep.quotientToInvariants A U.toSubgroup`. `[TotallyDisconnectedSpace G]` was unused by every theorem, so it
+  was dropped from the section `variable` line (TechDebt.md §12). Port-source-unused hypotheses kept by name and
+  silenced with `have _ := h` (TechDebt.md §21): `hi2`, `h` of `flexibilityLimit_UNcarrier_range_homology`;
+  `hlc`, `hi2` of `flexibilityLimit_UNcarrier_recovery_transition` — for Edison's list.
+  The two `change`s in `iInf_range_residualNormImage_le_range_unInclusion` replaced by
+  `rw [ModuleCat.hom_comp, LinearMap.comp_apply]`; its one remaining hidden seam is upstream-only (`Set.Iic`, via
+  `residualNormImageHomologyDiagram._proof_1`), annotated `cause: upstream`. No `ours` seams, no `erw`, no tags,
+  no map entries, no proof > 40 lines.
+  Lessons:
+  - next time, spell a retired name with the map's exact replacement text (`Rep.quotientToInvariants A U`, not dot
+    notation `A.quotientToInvariants U`): sigdiff compares text after substitution, so the dot form fails rule 5.
+  - next time, drop the section binder and every `omit` at once when the unusedSectionVars cascade reaches all
+    theorems (TechDebt.md §12 already says so): adding `omit` on every docstring first made the cascade one build.

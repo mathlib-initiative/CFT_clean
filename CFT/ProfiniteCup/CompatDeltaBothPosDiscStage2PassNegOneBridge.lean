@@ -97,10 +97,10 @@ theorem nkNegOneCochain_eq_iCycles_tateNegOneHomCycle (A : Rep ℤ H) (a : A)
   -- Length (~47 lines). Necessary as written: the identity is proved pointwise through the
   -- injective value-function equivalence (equivariance reduces every tuple to the base tuple
   -- `fun _ => 1`, where `iCycles_tateNegOneHomCycle_hom_gen` evaluates). The general lemma
-  -- behind it — "two cochains `X₀ ⟶ A` agreeing on the base tuple are equal" — is not available upstream of
-  -- this module; extracting it would serve one consumer, so it stays inline. The construction is
-  -- right (`nkNegOneCochain` is `valueEquiv.symm` of its value function, consumed through
-  -- `nkNegOneValueFun_apply`); the strategy is direct, not circular.
+  -- behind it — "two cochains `X₀ ⟶ A` agreeing on the base tuple are equal" — is not available
+  -- upstream of this module; extracting it would serve one consumer, so it stays inline. The
+  -- construction is right (`nkNegOneCochain` is `valueEquiv.symm` of its value function, consumed
+  -- through `nkNegOneValueFun_apply`); the strategy is direct, not circular.
   -- Both sides are morphisms `(dualStandardComplex ℤ H).X 0 ⟶ A`; compare via the
   -- injective value-function equivalence.
   show (nkNegOneCochain A a : (dualStandardComplex ℤ H).X 0 ⟶ A)

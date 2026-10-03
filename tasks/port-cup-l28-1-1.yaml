@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l28-1-1
 title: "Extract the IsTateCup-transport lemma shared by the AgreeRes / ConjAgreesAt / TateCorProjAt inductions in CFT.Cup.FunctorialTate"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Rule-7 extraction in CFT/Cup/FunctorialTate.lean: state once the abstract transport of the IsTateCup dimension-shift step across a natural family of change-of-group maps, and re-derive the six over-100-line step proofs of the three double dimension-shift inductions from it."
@@ -40,3 +40,51 @@ description: |
   instead and close the task with the evidence.
 notes: |
   Filed by port-cup-l28-1 (review round 2, rule 7: an identified extractable lemma must be a task).
+
+  Done (port-cup-l28-1-1). `CFT/Cup/FunctorialTate.lean` gains a `Transport` section of five generic
+  lemmas over any `Linear k` category (`tateCupTransport_comp` post-composition with a δ-natural
+  map, `_pre` pre-composition, `_down` cancel a mono target map with an involutive sign, `_up`
+  cancel an epi source map, `_inv` trade the connecting maps for one-sided inverses). Every
+  second-slot step (`tateCup_cor_proj_step_right_mp`, `tateCup_cor_proj_step_right`,
+  `agreeRes_step_right`, `conjAgreesAt_step_right` down branch, `conjAgreesAt_step_right_backward_aux`)
+  is now "build the two `delta_right` instances and two naturality squares, then one `exact`".
+  `TateCorProjAt` (elementwise) is moved to morphism form by the new private
+  `tateCorProj_hom_iff`; the target square for `tateCor` is the new private `tateCor_delta_slide`
+  (twin of `tateRes_delta_slide`). The conj first-slot `shiftUp` halves shared a 70-line cup-level
+  derivation done two different ways: it is now the private `tateCup_delta_left_up` (via
+  `tateCupTransport_inv`), and `conjAgreesAt_L_delta_left_up` / `_R_delta_left_up` are ~15-line
+  naturality slides on top of it. The restricted second-slot ladder squares are four new private
+  elementwise lemmas (`shiftDownSC_res_ladder_right_f/g`, `shiftUpSC_res_ladder_right_f/g`), used by
+  all six `delta_right`-over-`↥H` call sites.
+  Measured (tactic-body line count, lines from `:= by` to the next column-0 line): six proofs over 100 lines
+  (164/158/148/131/130/104) -> none; the longest is `conjAgreesAt_step_right` (96, its backward
+  branch still feeds the aux lemma). Module 3090 -> 2837 lines. Public statements untouched.
+  Seams: the `.types false` markers on `agreeRes_step_right`, `tateCup_cor_proj_step_right`,
+  `tateCup_cor_proj_step_right_mp` are gone (they compile without them; the proofs no longer
+  `erw`/`change` across the `ShortComplex.map … .X₃` vs `Rep.res` spelling at the morphism level),
+  so their three `dashboard/annotations.json` entries were removed. No marker added. seamcheck
+  (gate flags, .lake/port-seams2.json): all four second-slot steps and the four new ladder lemmas
+  have `needs_ours = []`; the new `tateCorProj_hom_iff` is a not-captured FAIL row naming
+  `homologyIsoOp`/`tateCup`, the same elementwise `fun a b => h a b` shape as the inherited
+  `tateCup_cor_proj_step_left_mp`.
+  Retained but no longer consumed (a private helper's removal is a "gone" signature for the gate):
+  `tateCor_eqToHom_apply`, `tateCor_comp_tateδ_shiftDown`, `tateShiftUpStepIso_inv_eq`; each has a
+  comment saying so. The first-slot steps (`*_step_left*`, < 100 lines, already built on the
+  extracted `*_L/R_delta_left` halves) were left as they were.
+
+  Lessons:
+  - Next time a family of dimension-shift inductions repeats, state the transport over an
+    arbitrary `Linear k` category with every object/arrow implicit: instantiation is then one
+    `exact` and the `.X₃`-vs-`Rep.res` defeq is paid once by unification, which is what made the
+    three `.types false` markers removable.
+  - Watch for: "compiles without the marker" is not "no seam". Passing
+    `congrArg (Rep.resFunctor H.subtype).map (shiftDownSC_ladder_right_f A B C φ)` as the ladder
+    argument of `delta_right` over `↥H` compiled, but seamcheck reported a hidden `ours` seam
+    (needs `shiftDownPairingRight`, `indTensorFirstIso`) on two of the four steps. Next time state
+    the restricted square in the exact `(S.map (Rep.resFunctor H.subtype)).f` spelling and prove it
+    elementwise (`shiftDownSC_res_ladder_right_*`, after `shiftUpPairingLeft_res_ladder_f`).
+  - Watch for: deleting a now-unused `private` helper fails rule 5 (`port_gate_check.py` treats
+    it as a deleted statement unless it moved publicly); keep it with a comment instead.
+  - `lake env lean CFT/Cup/FunctorialTate.lean` re-elaborates this 3000-line module in ~11 s
+    wall: iterate on a copy under `.lake/` while seamcheck (which reads the source for markers)
+    runs on the committed file.

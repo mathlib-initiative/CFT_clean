@@ -8107,19 +8107,6 @@
   "mathlib": "Rep.quotientToInvariantsFunctor (no reducible `_obj` lemma: `(quotientToInvariantsFunctor k P).obj X` ≡ `X.quotientToInvariants P` only by unfolding it)",
   "note": "Same seam as `TateDeltaDeflationZeroOne::tateδ_comp_deflationTateZero_inflation`: `TateCohomology.δ hT'` (hT' = doubleLayerShortExact) is typed on `(S.map F_V).map F_P).Xᵢ` while `tateInflationTransport_eq`/`deflationTateZero` live on `Rep.quotientToInvariants (Rep.quotientToInvariants S.Xᵢ V) P`. Without the `.types false` marker `rw [← Category.assoc, hA']` fails with `Did not find an occurrence of the pattern` (task port-profinitecohomology-l29-1). seamcheck does not capture this theorem (re-check at default times out at 400000 heartbeats), so its `needs` is the unminimised 46-constant set; the only CFT constant in it, `CFT.ProfiniteCohomology.deflationTateZero`, already has verdict api-lemma (dashboard/definitions/CFT.ProfiniteCohomology.deflationTateZero.json) and the proof rewrites it through `tateProfiniteTransition_eq`/`deflation_apply_zero` rather than unfolding it."
  },
- "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency.types=false::agreeRes_step_right": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.shiftDownPairingRight",
-   "CFT.Foundations.indTensorFirstIso",
-   "CFT.Cup.shiftUpPairingRight",
-   "CFT.Foundations.indTensorSecondIso",
-   "CFT.Cup.tateCup"
-  ],
-  "note": "Marker inherited from port-source (`.types` variant, per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1) does not capture this row (the `.implicit` re-check hits the 400000-heartbeat `whnf` limit; one `erw` is kept, with its reason in the proof) so its `needs_ours` is read from the unminimised load-bearing set: `CFT.Cup.shiftDownPairingRight`, `CFT.Foundations.indTensorFirstIso`, `CFT.Cup.shiftUpPairingRight`, `CFT.Foundations.indTensorSecondIso`, `CFT.Cup.tateCup`. Every one already has a verdict, cited not re-attempted (budget rule 3): dashboard/definitions/CFT.Cup.shiftDownPairingRight.json (difficult); dashboard/definitions/CFT.Foundations.indTensorFirstIso.json (api-lemma); dashboard/definitions/CFT.Cup.shiftUpPairingRight.json (difficult); dashboard/definitions/CFT.Foundations.indTensorSecondIso.json (api-lemma); dashboard/definitions/CFT.Cup.tateCup.json (difficult).",
-  "task": "port-cup-l28-1",
-  "date": "2026-10-03"
- },
  "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency.types=false::invariantsCup_comp_h0Conj": {
   "cause": "upstream",
   "needs": [
@@ -8148,32 +8135,6 @@
    "CFT.Cup.tateCup"
   ],
   "note": "Marker inherited from port-source (`.types` variant, per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1) does not capture this row (first failing ARG: the `congrArg (TensorProduct.tmul k (δ hSresA p α')) (ModuleCat.id_apply …)` step, where the restricted short complex's `X₁`/`X₃` meet the `Rep.res` spelling of `tateCup`'s arguments) so its `needs_ours` is read from the unminimised load-bearing set: `CFT.Foundations.CompleteResolution.homologyIsoOp`, `CFT.Cup.tateCup`. Every one already has a verdict, cited not re-attempted (budget rule 3): dashboard/definitions/CFT.Foundations.CompleteResolution.homologyIsoOp.json (difficult); dashboard/definitions/CFT.Cup.tateCup.json (difficult).",
-  "task": "port-cup-l28-1",
-  "date": "2026-10-03"
- },
- "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency.types=false::tateCup_cor_proj_step_right": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.CompleteResolution.homologyIsoOp",
-   "CFT.Foundations.indTensorFirstIso",
-   "CFT.Cup.shiftUpPairingRight",
-   "CFT.Foundations.indTensorSecondIso",
-   "CFT.Cup.tateCup"
-  ],
-  "note": "Marker inherited from port-source (`.types` variant, per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1) does not capture this row (first failing ARG: the `congrFun' (congrArg (TensorProduct.tmul k) (ModuleCat.id_apply …))` step against the restricted connecting map, the `.X₁`/`Rep.res` spelling seam of the second-slot up-shift ladder) so its `needs_ours` is read from the unminimised load-bearing set: `CFT.Foundations.CompleteResolution.homologyIsoOp`, `CFT.Foundations.indTensorFirstIso`, `CFT.Cup.shiftUpPairingRight`, `CFT.Foundations.indTensorSecondIso`, `CFT.Cup.tateCup`. Every one already has a verdict, cited not re-attempted (budget rule 3): dashboard/definitions/CFT.Foundations.CompleteResolution.homologyIsoOp.json (difficult); dashboard/definitions/CFT.Foundations.indTensorFirstIso.json (api-lemma); dashboard/definitions/CFT.Cup.shiftUpPairingRight.json (difficult); dashboard/definitions/CFT.Foundations.indTensorSecondIso.json (api-lemma); dashboard/definitions/CFT.Cup.tateCup.json (difficult).",
-  "task": "port-cup-l28-1",
-  "date": "2026-10-03"
- },
- "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency.types=false::tateCup_cor_proj_step_right_mp": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Cup.shiftDownPairingRight",
-   "CFT.Foundations.CompleteResolution.homologyIsoOp",
-   "CFT.Foundations.indTensorFirstIso",
-   "CFT.Foundations.indTensorSecondIso",
-   "CFT.Cup.tateCup"
-  ],
-  "note": "Marker inherited from port-source (`.types` variant, per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1) does not capture this row (first failing ARG: the `congrFun' (congrArg (TensorProduct.tmul k) (ModuleCat.id_apply …))` step against the restricted connecting map, the `.X₁`/`Rep.res` spelling seam of the second-slot down-shift ladder) so its `needs_ours` is read from the unminimised load-bearing set: `CFT.Cup.shiftDownPairingRight`, `CFT.Foundations.CompleteResolution.homologyIsoOp`, `CFT.Foundations.indTensorFirstIso`, `CFT.Foundations.indTensorSecondIso`, `CFT.Cup.tateCup`. Every one already has a verdict, cited not re-attempted (budget rule 3): dashboard/definitions/CFT.Cup.shiftDownPairingRight.json (difficult); dashboard/definitions/CFT.Foundations.CompleteResolution.homologyIsoOp.json (difficult); dashboard/definitions/CFT.Foundations.indTensorFirstIso.json (api-lemma); dashboard/definitions/CFT.Foundations.indTensorSecondIso.json (api-lemma); dashboard/definitions/CFT.Cup.tateCup.json (difficult).",
   "task": "port-cup-l28-1",
   "date": "2026-10-03"
  },

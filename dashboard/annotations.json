@@ -8669,12 +8669,11 @@
  "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::phi0GeneralTransportedQZ_apply_tmul_eq": {
   "cause": "construction",
   "needs": [
-   "CFT.Cup.invariantsCup",
    "CFT.TateNakayama.phi0Descend"
   ],
-  "note": "Uncaptured row (`.default` replay hits maxRecDepth); the unminimised set names `CFT.Cup.invariantsCup` and `CFT.TateNakayama.phi0Descend`, both with api-lemma verdicts (cited). The proof unfolds `phi0GeneralTransported` by its equation lemma and `erw [TensorProduct.lift.tmul]`s the unfolded `TensorProduct.lift (compl₂ …)`: its `⊗ₜ` instance arguments match only at default transparency (`k = ℤ` diamond, `AddCommGroup.toIntModule` vs `ModuleCat.isModule`). Plan G2 (a general-`k` `phi0GeneralTransported_apply_tmul`) is open in this task.",
+  "note": "Kept (undecided). Proof = `refine phi0GeneralTransported_apply_tmul_of_eq A _ _ _ _ ?_ hc; rw [phi0GeneralTransportedQZ_scalar_eq]` (no erw, no bridge, no maxRecDepth). Row uncaptured: seamcheck's `.default` replay and its ours-blocked check (1M units) both stop at `maximum recursion depth` (.lake/seams-s4b.json); the unminimised needs_ours is `CFT.TateNakayama.phi0Descend` (api-lemma verdict, cited). Measured cause (scratch first-difference probe): the `?_` goal instantiated from the general-`k` API carries `CommRing.toRing ℤ Int.instCommRing` where the ℤ-elaborated scalar lemma carries `Int.instRing`; `rw`'s instances-transparency matching identifies them, `exact` at default transparency overflows maxRecDepth. Previous closers: ours-blocked FAIL by recursion (session 3 s3a) and HB-TIMEOUT at 1M/4M (session 3). The statement itself passes the ours-blocked check (probe on a `sorry` copy: OK).",
   "task": "port-debt-tatenakayama-duality-1",
-  "date": "2026-10-03"
+  "date": "2026-10-04"
  },
  "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::tateCup_evalPairing_zero_negOne_invariantsCup": {
   "cause": "upstream",
@@ -8684,14 +8683,6 @@
    "tateComplexConnectData"
   ],
   "note": "Uncaptured row, no CFT constant in the unminimised set (same set as `tateCup_evalPairing_zero_negOne_seam`). `tateCup_congr_q … (show (-1+1:ℤ) = 0 by omega)` followed by `simp only […, eqToHom_refl]` needs `tateCohomology A (-1+1) ≡ tateCohomology A 0` through Mathlib's `tateCohomologyFunctor`/`tateComplexConnectData`. Plan G3 of this task is open. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
-  "task": "port-debt-tatenakayama-duality-1",
-  "date": "2026-10-03"
- },
- "CFT.TateNakayama.Duality::maxRecDepth=10000::phi0GeneralTransportedQZ_apply_tmul_eq": {
-  "cause": "perf",
-  "needs": [],
-  "note": "Recursion budget for the whnf of the unfolded `TensorProduct.lift (compl₂ …)` and the `refine (?_ : …)` restatement; seamcheck's `.default` replay of the stored term reports `maximum recursion depth has been reached`. Expected to fall with plan G2 (open).",
-  "evidence": "seamcheck .lake/seams-duality-after.json row phi0GeneralTransportedQZ_apply_tmul_eq: DEFAULT-FAIL `maximum recursion depth has been reached`",
   "task": "port-debt-tatenakayama-duality-1",
   "date": "2026-10-03"
  },

@@ -278,6 +278,9 @@ private lemma iCycles_cyclesMk' {M : Rep ℤ H} (i j : ℤ)
   simpa only [forget₂Ab_apply₂] using h
 
 omit [DecidableEq H] in
+-- Declared seam: unfolding `tateCupOfDiagonal` exposes `linearYonedaCupHomology` and
+-- `cyclesCup` (both `api-lemma` verdicts; `dashboard/annotations.json`).
+set_option backward.isDefEq.respectTransparency false in
 /-- **Descent of `tateCupOfDiagonal` on chain-level homology classes.**  On the
 tensor of two classes presented as `bridge.inv (homologyπ za)` and
 `bridge.inv (homologyπ zb)` (the form of `deflLayerClass` and, via
@@ -418,6 +421,10 @@ private lemma dualValueEquiv_symm_dsx_inv_single {G : Type} [Group G] [Finite G]
       rw [← ConcreteCategory.comp_apply, Iso.inv_hom_id, ConcreteCategory.id_apply]]
   exact Rep.ofMulActionValueEquiv_symm_hom_single B (Fin (n + 1) → G) w tbar
 
+-- Declared seam: `botLayerSourceCoeffIso` is read as the identity on carriers (`hcoe`); its
+-- `_hom_apply` API is private to `CompatDeflLayerBothProfinite` (`dashboard/annotations.json`).
+-- (The `.types` variant: the full flag breaks the `resDualDiagCongr_inv_dsx_single'` rewrite.)
+set_option backward.isDefEq.respectTransparency.types false in
 open CFT.Foundations CFT.ProfiniteCohomology CFT.ProfiniteCup in
 /-- **Native-basis value of the reconciled `⊥`-layer negative cochain.**  On the
 permutation generator `dualStandardComplex_xIso.inv (single u 1)`, the cochain

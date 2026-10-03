@@ -334,6 +334,59 @@
   "date": "2026-10-02",
   "evidence": ".lake/seams_new.json"
  },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::botRelabelNegCochain_dsx_inv_single": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.botLayerSourceCoeffIso",
+   "CFT.ProfiniteCohomology.botLayerSourceCoeffLinearEquiv"
+  ],
+  "note": "The carrier step `hcoe` reads `botLayerSourceCoeffIso A` as the identity on underlying vectors; its API lemma `botLayerSourceCoeffIso_hom_apply` is private to CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean. Both definitions have `api-lemma` verdicts (dashboard/definitions/, tasks port-profinitecup-l28-1/-l29-1). Task port-profinitecup-l32-1 removed the other load-bearing definitions of port-source's proof (`botRelabelNegCochain`, `deflNegCochain`, `relabelPi`: equation lemmas / `relabelPi_symm_apply` instead of `change`, and both `erw`s became `rw`). `.types` variant because the full flag breaks the `resDualDiagCongr_inv_dsx_single'` rewrite (`Did not find an occurrence of the pattern`). Fix: make `botLayerSourceCoeffIso_hom_apply` public in its defining module."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::botRelabelNegCochain_eq_componentNegEquiv_reduce": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.dualStandardComplexValueEquiv",
+   "Rep.EquivariantValueFun",
+   "Rep.ofMulActionValueEquiv"
+  ],
+  "note": "Marker inherited from port-source. The `change`/`show` steps that pin the domain to `dualStandardComplex.X N` and read value functions through `Linear.homCongr` unfold `dualStandardComplexValueEquiv`, `ofMulActionValueEquiv` and the `EquivariantValueFun` carrier; all three have `api-lemma` verdicts (dashboard/definitions/, task port-slab-02-fix-3-1-1), cited here without a second attempt (task port-profinitecup-l32-1)."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::cyclesCup_two_term_eq_toCycles": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l32-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source. Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`. Lemma extracted from `profiniteCup_delta_both_posDisc_neg_stage2a` (rule 7)."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply'": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l32-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source. Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::homologyπ_cyclesMk_botRelabelNegCochain": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l32-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source. Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::profiniteCup_delta_both_posDisc_neg_stage2a": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l32-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source. Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`. `Stage2aOutput` and `deflLayerClass` tagged `@[implicit_reducible]` in the same task, which removed them from the load-bearing set."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency=false::tateCupOfDiagonal_bridgeInv_homologyπ_tmul": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.cyclesCup",
+   "CFT.Cup.linearYonedaCupHomology"
+  ],
+  "note": "Unfolding `tateCupOfDiagonal` (simp) and applying `linearYonedaCupHomology_homologyπ_tmul` needs `linearYonedaCupHomology` and `cyclesCup` to unfold against Mathlib's monoidal-ModuleCat tensor carrier (seamcheck row not captured; needs_ours from the default-transparency recording). Both definitions already have `api-lemma` verdicts (dashboard/definitions/CFT.Cup.cyclesCup.json, CFT.Cup.linearYonedaCupHomology.json, task port-cup-l08-1): the descent lemma is the interface and the residual seam is the tensor carrier. The bridge-level helper that removed the seam upstream (`tateCupOfDiagonal_tmul_of_bridge`, CFT/Cup/TateConnectingCochain.lean) is private, so it cannot be reused here; marker added in task port-profinitecup-l32-1."
+ },
  "CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_forgottenContIso": {
   "cause": "upstream",
   "needs": [

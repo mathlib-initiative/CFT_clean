@@ -2755,6 +2755,9 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     (`port-profinitecohomology-l14-1`), all of them in `port-classformations-l16-4` — delete first, then decide.
     Slab 9: 6 of 7 dead once the module's wrappers were tagged (`port-classformations-l19-1`); a load-bearing one guarded
     a dead `have` (`port-classformations-l20-1`): check the failing step is used before keeping it.
+    Headroom check for the kept heartbeat bumps, in the scratch copy above: put file-level `set_option maxHeartbeats
+    150000` and `set_option synthInstance.maxHeartbeats 15000` (75 % of the defaults, §12) at its top and compile once:
+    every declaration whose bump was removed must pass, or its bump goes back (`port-classformations-l31-2`).
     With `shiftUp`/`shiftDown` and their short complexes tagged, all 25 section seals and heartbeat options of a
     Cup module were dead in one 12 s build; the only fallout is `rw`-closing `rfl`s on `.X₁`/`.X₃` junction goals
     (add `; rfl`; `port-cup-l15-1`).
@@ -3013,6 +3016,9 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     valued class def add `ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass` (`port-profinitecup-l31-1`).
     A tactic-built def with local proof `have`s still has an equation lemma: take the witnesses as free hypotheses, close by
     `rfl` (`port-classformations-l31-2`). A fact about `(f.comp S.subtype) y`: its rfl `_apply` lemma first (`-l32-2`).
+    If the consumer then needs those witnesses, extract them as theorems beside the def (`normPadicCofinalEquiv`'s
+    local `have`s became `smulRange_pow_directed`, …; a Prop argument is never grounds for `difficult`). Budget the
+    rebuild first: UniversalNorms has 317 dependents, a full rebuild ~15 min on 96 cores (`port-classformations-l31-2`).
   - Watch for: compiling without the marker is not seam-free. `congrArg (Rep.resFunctor H.subtype).map ladder` compiled and
     seamcheck found hidden `ours` on two of four steps; state the restricted square in the `(S.map F).f` spelling and prove it
     elementwise (`port-cup-l28-1-1`). `simp only [Category.assoc]` "not type-correct under the implicit transparency level":
@@ -3021,6 +3027,10 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     `forget₂` bridge `at h ⊢` and use `congrArg Subtype.val h` (`port-profinitecup-l31-1`). Tag in one rebuild every
     nat-trans wrapper `needs_ours` lists between an engine's `α.app V` and the layer map (4 dependents: 15 s, `-l34-3`), and a
     `Prop`-valued def that only bundles `∃ … ∧ …` (`port-profinitecup-l31-1`).
+  - Watch for `Functor.Final.colimitIso` in `needs`: a term-mode `colimit.pre_map` closing `colimitIso.hom ≫ …`
+    unifies `colimitIso.hom = colimit.pre` only at default transparency, so every copy is a seam. State the square
+    once as a general lemma over `colimitIso.hom` (`finalColimitIso_hom_comp_colimMap`, twin of the limit-side
+    `initialLimitIso_hom_comp_limMap`) and grep the module for the restatements (`port-profinitecohomology-l32-1`).
   - Watch for a def whose body elaborated a carrier from `_` (`ModuleCat.ofHom (LinearMap.toSpanSingleton k _ x)`):
     the `_` is stored as Mathlib's unfolded spelling (`(sc …).homologyData.left.H`), so a `rw` with that def is a
     Mathlib-only seam. Use the def's value lemma instead (`port-cyclic-l20-1`).
@@ -6335,6 +6345,12 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   §20 `source_markers`, scratch copies, ours-blocked cost, rebuild timing, §21 dead private helpers; §P12). Slab 13's other chunks
   were harvested by slab 12 (`port-classformations-l30-1`, `-l30-2`, `-l30-3`, `-l31-1`, `port-profinitecohomology-l30-1`, `-l31-1`) or
   have no lessons (three empty chunks).
+- **Lessons-coverage check before PR #33 (operator, 2026-10-03; the §F38 rule).** The 45 `Lessons:` bullets of the 12 tasks
+  this finalize harvested were checked bullet by bullet against this file: 42 recorded, 3 not (the harvest's budget):
+  `port-classformations-l31-2` #1 (a tactic-built def still has an equation lemma; extract its local `have`s as theorems;
+  budget the dependent rebuild → §20) and #3 (the file-level 75 %-headroom compile for kept heartbeat bumps → §20), and
+  `port-profinitecohomology-l32-1` #7 (`Functor.Final.colimitIso` in `needs`: state the `colimit.pre` square once as a lemma
+  → §20). All three inserted at those sections in PR #33 and on `port/cft`, identical text.
 
 ---
 

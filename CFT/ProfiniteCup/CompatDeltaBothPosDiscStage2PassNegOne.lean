@@ -177,6 +177,63 @@ private lemma tateNegOneClass_eq_bridgeInv_homologyπ [DecidableEq H] (A : Rep �
     (congrArg (fun w => (tateCohomologyIsoLinearYonedaHomology A (Int.negSucc 0)).inv.hom w)
       (homologyπ_cyclesMk_nkNegOneCochain A a ha).symm)
 
+-- `linearYonedaObj` carrier seam: the cochains are morphisms `X_n ⟶ A` fed to
+-- `cyclesMk` on `(homCochainComplex A).X n` (BUMP.md A.1 translation 5).
+set_option backward.isDefEq.respectTransparency.types false in
+/-- **A two-term cochain identity lifts to cycles.**  If the chain-level identity
+`a₁ ∪ b₃ + (-1)^p • a₃ ∪ b₁ = ∂ (a₂ ∪ b₂)` holds (degree bookkeeping by `eqToHom`), then
+the cocycle cups of the four cocycles `a₁, b₃, a₃, b₁` (`cyclesCup` of their `cyclesMk`)
+add up to the boundary `toCycles (a₂ ∪ b₂)` in the cycles of degree `p + q + 1`.  Both sides
+are compared after `iCycles` (a monomorphism), where they are the two sides of the
+hypothesis.  This is the cycle-level step of every two-term connecting-class identity; local
+copy of the `private` helper `cyclesCup_two_term_eq_toCycles` of
+`CompatDeltaBothPosDiscStage2Pass.lean`. -/
+-- blueprint.tex cup:delta-both-tate (a) — the coboundary dies on classes
+private lemma cyclesCup_two_term_eq_toCycles₃ (D : DiagonalApprox ℤ H)
+    {A₁ A₂ A₃ B₁ B₂ B₃ Cc : Rep ℤ H}
+    (ψr : A₁ ⊗ B₃ ⟶ Cc) (ψl : A₃ ⊗ B₁ ⟶ Cc) (ψ : A₂ ⊗ B₂ ⟶ Cc) (p q : ℤ)
+    (a₁ : (completeStandardComplex ℤ H).X (p + 1) ⟶ A₁)
+    (b₃ : (completeStandardComplex ℤ H).X q ⟶ B₃)
+    (a₃ : (completeStandardComplex ℤ H).X p ⟶ A₃)
+    (b₁ : (completeStandardComplex ℤ H).X (q + 1) ⟶ B₁)
+    (a₂ : (completeStandardComplex ℤ H).X p ⟶ A₂)
+    (b₂ : (completeStandardComplex ℤ H).X q ⟶ B₂)
+    (ha₁ : (forget₂ (ModuleCat ℤ) Ab).map ((homCochainComplex A₁).d (p + 1) (p + 1 + 1)) a₁ = 0)
+    (hb₃ : (forget₂ (ModuleCat ℤ) Ab).map ((homCochainComplex B₃).d q (q + 1)) b₃ = 0)
+    (ha₃ : (forget₂ (ModuleCat ℤ) Ab).map ((homCochainComplex A₃).d p (p + 1)) a₃ = 0)
+    (hb₁ : (forget₂ (ModuleCat ℤ) Ab).map ((homCochainComplex B₁).d (q + 1) (q + 1 + 1)) b₁ = 0)
+    (hchain : (eqToHom (by rw [show (p + q + 1 : ℤ) = (p + 1) + q by ring]) ≫
+          cochainCup D ψr (p + 1) q a₁ b₃)
+        + (Int.negOnePow p : ℤ) •
+          (eqToHom (by rw [show (p + q + 1 : ℤ) = p + (q + 1) by ring]) ≫
+            cochainCup D ψl p (q + 1) a₃ b₁)
+        = (completeStandardComplex ℤ H).d (p + q + 1) (p + q) ≫ cochainCup D ψ p q a₂ b₂) :
+    (eqToHom (congrArg (fun n => (homCochainComplex Cc).cycles n)
+          (show ((p + 1) + q : ℤ) = p + q + 1 by ring))).hom
+        ((cyclesCup D ψr (p + 1) q).hom
+          ((homCochainComplex A₁).cyclesMk a₁ (p + 1 + 1) (by simp) ha₁ ⊗ₜ[ℤ]
+            (homCochainComplex B₃).cyclesMk b₃ (q + 1) (by simp) hb₃))
+      + (-1 : ℤ) ^ p.natAbs •
+          (eqToHom (congrArg (fun n => (homCochainComplex Cc).cycles n)
+              (show (p + (q + 1) : ℤ) = p + q + 1 by ring))).hom
+            ((cyclesCup D ψl p (q + 1)).hom
+              ((homCochainComplex A₃).cyclesMk a₃ (p + 1) (by simp) ha₃ ⊗ₜ[ℤ]
+                (homCochainComplex B₁).cyclesMk b₁ (q + 1 + 1) (by simp) hb₁))
+      = ((homCochainComplex Cc).toCycles (p + q) (p + q + 1)).hom
+          (cochainCup D ψ p q a₂ b₂) := by
+  apply (ModuleCat.mono_iff_injective ((homCochainComplex Cc).iCycles (p + q + 1))).mp
+    inferInstance
+  rw [map_add, map_zsmul,
+    iCycles_comp_eqToHom_apply₃ (show ((p + 1) + q : ℤ) = p + q + 1 by ring),
+    iCycles_comp_eqToHom_apply₃ (show (p + (q + 1) : ℤ) = p + q + 1 by ring),
+    iCycles_cyclesCup₃, iCycles_cyclesCup₃,
+    iCycles_cyclesMk₃, iCycles_cyclesMk₃, iCycles_cyclesMk₃, iCycles_cyclesMk₃,
+    homCochainComplex_X_eqToHom_apply₃ (show ((p + 1) + q : ℤ) = p + q + 1 by ring),
+    homCochainComplex_X_eqToHom_apply₃ (show (p + (q + 1) : ℤ) = p + q + 1 by ring),
+    ← ModuleCat.comp_apply, HomologicalComplex.toCycles_i, homCochainComplex_d_hom₃,
+    ← Int.coe_negOnePow ℤ p]
+  exact hchain
+
 end DescentGlue
 
 /-! ## Stage-2a output package and existence theorem (degree `-1`) -/
@@ -335,8 +392,8 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a_negOne
   -- Length (≈ 80 lines): necessary — the bookkeeping of the three cocycle witnesses and the
   -- bridge / `eqToHom` rewrites at concrete `Rep.quotientToInvariants _ W` coefficients, whose
   -- spelled-out types make each step several lines. The two reusable steps are extracted: the
-  -- cycle-level two-term identity is `cyclesCup_two_term_eq_toCycles` (shared with the `N ≥ 1`
-  -- twin; it replaced a 55-line inline `have`) and the norm-kernel bridge is
+  -- cycle-level two-term identity is `cyclesCup_two_term_eq_toCycles₃` (the local copy of the
+  -- `N ≥ 1` twin's helper; it replaced a 55-line inline `have`) and the norm-kernel bridge is
   -- `tateNegOneClass_eq_bridgeInv_homologyπ`. No construction is at fault (stage 1 hands over
   -- exactly the needed data); not circular: both lemmas are generic and use no stage-2 fact.
   obtain ⟨W, hWU, hout⟩ := profiniteCup_delta_both_posDisc_neg_stage1_negOne S T hS hT C φ
@@ -400,7 +457,7 @@ theorem profiniteCup_delta_both_posDisc_neg_stage2a_negOne
   -- the argument is the coboundary `∂ (cochainCup φ a_lift b_lift)`, killed by
   -- `homologyπ`; the boundary identity is exactly the stage-1 `hchainid` after
   -- reconciling the sign `(-1)^m.natAbs = m.negOnePow`.
-  have hbd := cyclesCup_two_term_eq_toCycles D
+  have hbd := cyclesCup_two_term_eq_toCycles₃ D
     (fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G))
     (fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G))
     (fixedTensorPairing S.X₂ T.X₂ C φ (W : Subgroup G)) m (Int.negSucc 0)

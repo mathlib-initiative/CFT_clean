@@ -259,7 +259,8 @@ noncomputable def uSideLayerInvariantsToApex (V : LayerInfResIndexCat U) :
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   haveI := layerHom_range_normal U V.obj.unop
   ModuleCat.ofHom
-      (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+      (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A
+          (V.obj.unop : Subgroup G))
           ((layerHom (↑U : Subgroup G) V.obj.unop).range) n).invariants.subtype ≫
     (finiteGroupCohomologyIso
         (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
@@ -318,12 +319,14 @@ theorem uSideLayerConjEndo_fixes_invariants (σ : G) (V : LayerInfResIndexCat U)
   erw [hcancel]
   exact congrArg _ hx
 
-omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+    [TotallyDisconnectedSpace G] in
 /-- **Finite per-layer transport of `res_mem_invariants`** (`foundations:conj`
 Prop. 1.29, ↥U-side layer form).  At a layer `V`, the restriction to the
 residual subgroup `(layerHom ↑U V).range` of any class `w` coming from the whole
 quotient `G ⧸ V` (i.e. `Hⁿ(G/V, A^V)`) lands in the `(G/V)/(U/V)`-conjugation
-invariants `(conjQuotientRepresentation (Rep.quotientToInvariants A V) (layerHom ↑U V).range n).invariants`.
+invariants
+`(conjQuotientRepresentation (Rep.quotientToInvariants A V) (layerHom ↑U V).range n).invariants`.
 This is the finite-level ingredient behind
 `forgetContinuousResToApex_mem_invariants`: the layer class produced by the
 `↥U`-side per-layer restriction of a global class is such an invariant, because a
@@ -337,11 +340,13 @@ theorem res_layerHom_range_mem_invariants (V : LayerInfResIndexCat U)
     haveI := layerHom_range_normal U V.obj.unop
     (CFT.Foundations.res (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
         ((layerHom (↑U : Subgroup G) V.obj.unop).range) n).hom w
-      ∈ (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+      ∈ (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A
+          (V.obj.unop : Subgroup G))
           ((layerHom (↑U : Subgroup G) V.obj.unop).range) n).invariants := by
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have := layerHom_range_normal U V.obj.unop
-  exact CFT.Foundations.res_mem_invariantsHigher (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+  exact CFT.Foundations.res_mem_invariantsHigher (Rep.quotientToInvariants A
+      (V.obj.unop : Subgroup G))
     ((layerHom (↑U : Subgroup G) V.obj.unop).range) n w
 
 omit [TotallyDisconnectedSpace G] in
@@ -458,7 +463,8 @@ instance layerInfResIndexCat_isFiltered : IsFiltered (LayerInfResIndexCat U) whe
       ObjectProperty.homMk
         (Quiver.Hom.op (homOfLE (inf_le_right : X.obj.unop ⊓ Y.obj.unop ≤ Y.obj.unop))), trivial⟩
     change ((X.obj.unop ⊓ Y.obj.unop : OpenNormalSubgroup G) : Subgroup G) ≤ (U : Subgroup G)
-    exact le_trans (by exact_mod_cast (inf_le_left : X.obj.unop ⊓ Y.obj.unop ≤ X.obj.unop)) X.property
+    exact le_trans (by exact_mod_cast
+        (inf_le_left : X.obj.unop ⊓ Y.obj.unop ≤ X.obj.unop)) X.property
   cocone_maps X Y f g :=
     ⟨Y, 𝟙 Y, by
       have hfg : f = g := by
@@ -481,7 +487,8 @@ noncomputable def uSideLayerInvariantsToDiagram :
     haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
     haveI := layerHom_range_normal U V.obj.unop
     ModuleCat.ofHom
-        (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+        (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A
+            (V.obj.unop : Subgroup G))
             ((layerHom (↑U : Subgroup G) V.obj.unop).range) n).invariants.subtype ≫
       (finiteGroupCohomologyIso
           (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
@@ -748,7 +755,8 @@ theorem uSideLayerInvariantsColimForward_surjective :
   have hinvariance : (finiteGroupCohomologyIso
         (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
           (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom x_W
-      ∈ (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))
+      ∈ (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A
+          (W.obj.unop : Subgroup G))
           ((layerHom (↑U : Subgroup G) W.obj.unop).range) n).invariants := by
     rw [Representation.mem_invariants]
     intro c

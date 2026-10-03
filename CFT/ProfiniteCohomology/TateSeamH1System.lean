@@ -95,11 +95,14 @@ as the ordinary `H¹` layer `restrictedFiniteLayerSystem A U₀ 1`. -/
 noncomputable def restrictedFiniteLayerTateH1IsoH1 (U₀ : OpenNormalSubgroup G) :
     restrictedFiniteLayerTateH1System A U₀ ≅ restrictedFiniteLayerSystem A U₀ 1 :=
   NatIso.ofComponents
-    (fun X => tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (X.unop.1 : Subgroup G)) 1)
+    (fun X => tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A
+        (X.unop.1 : Subgroup G)) 1)
     (fun {X Y} f => by
       change tateInflationMapH1 (A := A) _
-          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (Y.unop.1 : Subgroup G)) 1).hom
-        = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (X.unop.1 : Subgroup G)) 1).hom
+          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A
+              (Y.unop.1 : Subgroup G)) 1).hom
+        = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A
+            (X.unop.1 : Subgroup G)) 1).hom
           ≫ inflationMap (A := A) _ 1
       rw [tateInflationMapH1, Category.assoc, Category.assoc, Iso.inv_hom_id,
         Category.comp_id])
@@ -239,22 +242,26 @@ theorem seamConnectingNatTrans_comp_seamRightNatTrans_app
     -- goal: `δ ≫ iso_A.hom ≫ groupCohomology.map φ = 0`; use the comparison iso
     -- naturality (`hnat2`, via defeq-tolerant `congrArg`) then the Tate `δ_map` zero.
     calc TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
-            ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
+            ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
+                (U₀ : Subgroup G)) 1).hom
             ≫ (groupCohomology.functor ℤ (G ⧸ (U₀ : Subgroup G)) 1).map
                 (fixedRepMap S.X₁ S.X₂ S.f (U₀ : Subgroup G))
         = TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
             ≫ ((tateCohomologyFunctor ((1 : ℕ) : ℤ)).map
                   (fixedRepMap S.X₁ S.X₂ S.f (U₀ : Subgroup G))
-               ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₂ (U₀ : Subgroup G)) 1).hom) :=
+               ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₂
+                   (U₀ : Subgroup G)) 1).hom) :=
           congrArg _ hnat2.symm
       _ = 0 := by rw [reassoc_of% hz, zero_comp]
   rw [Category.assoc, Category.assoc, hnat]
   calc TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
-          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
+          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
+              (U₀ : Subgroup G)) 1).hom
           ≫ (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f 1).app (Opposite.op U₀)
           ≫ inflationMap (A := S.X₂) hVU₀ 1
       = (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
-          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
+          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
+              (U₀ : Subgroup G)) 1).hom
           ≫ (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f 1).app (Opposite.op U₀))
           ≫ inflationMap (A := S.X₂) hVU₀ 1 := by
         rw [Category.assoc, Category.assoc]
@@ -471,7 +478,8 @@ theorem seamConnectingNatTrans_app_range_eq_layerδ
   -- definition, the ordinary `H¹`-inflation conjugated by the `Ĥ¹ ≅ H¹` iso, so
   -- `iso_{U₀}.hom ≫ infl_{U₀→V}` and `tateInflationMapH1 ≫ iso_V.hom` agree.
   have key : tateInflationMapH1 (A := S.X₁) hVU₀
-        ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (V.unop.1 : Subgroup G)) 1).hom
+        ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
+            (V.unop.1 : Subgroup G)) 1).hom
       = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
         ≫ inflationMap (A := S.X₁) hVU₀ 1 := by
     rw [tateInflationMapH1, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -479,9 +487,11 @@ theorem seamConnectingNatTrans_app_range_eq_layerδ
   have happ : (seamConnectingNatTrans S hS U₀ h₁ h₂ h₃).app V
       = (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
           ≫ tateInflationMapH1 (A := S.X₁) hVU₀)
-        ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (V.unop.1 : Subgroup G)) 1).hom := by
+        ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
+            (V.unop.1 : Subgroup G)) 1).hom := by
     change TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
-          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
+          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
+              (U₀ : Subgroup G)) 1).hom
           ≫ inflationMap (A := S.X₁) hVU₀ 1
         = _
     rw [Category.assoc, key]
@@ -499,9 +509,11 @@ theorem seamFunctorShortComplex_exact
   -- All objects/indices are written in the `Rep.quotientToInvariants`/`↑(1:ℕ)` form so that the
   -- composites `dV ≫ iso1V.hom` etc. are *syntactically* well-typed (the raw
   -- `TateCohomology.δ` uses the defeq `(S.map …).Xᵢ` / `0+1` form).
-  set iso1V := tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (V.unop.1 : Subgroup G)) 1
+  set iso1V := tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
+      (V.unop.1 : Subgroup G)) 1
     with hiso1V
-  set iso2V := tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₂ (V.unop.1 : Subgroup G)) 1
+  set iso2V := tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₂
+      (V.unop.1 : Subgroup G)) 1
     with hiso2V
   set dV : tateCohomology (Rep.quotientToInvariants S.X₃ (V.unop.1 : Subgroup G)) 0
         ⟶ tateCohomology (Rep.quotientToInvariants S.X₁ (V.unop.1 : Subgroup G)) ((1 : ℕ) : ℤ) :=
@@ -779,7 +791,8 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
                   (finiteLayerSystem S.X₁ 1)).hom
             ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm
         = TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
-          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
+          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
+              (U₀ : Subgroup G)) 1).hom
             ≫ colimit.ι (finiteLayerSystem S.X₁ 1)
                 ((trivializingIncl U₀).op.obj
                   (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀})))

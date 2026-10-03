@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteZeroPSylow_stab_bridge",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `tateProfiniteZeroPSylow_stab_bridge` in its defining module (signature untouched); rebuilt the module and its dependents (full `lake build` green, 0 warnings) and re-ran seamcheck.",
+   "outcome": "seam removed: no failing theorem of the consumer module has this definition in its load-bearing set any more",
+   "evidence": "Tagged before the first measurement: port-source's `tateProfiniteZeroPSylow_stab_bridge_map_naturality` unfolded the carrier through `have hbA : ∀ y, … := fun _ => rfl` ladders; those were replaced by `simp only [tateProfiniteZeroPSylow_stab_bridge, AddEquiv.trans_apply]`. seamcheck (--hb-recheck-units 40000000) on CFT.ProfiniteCohomology.SeamStabBridge then lists the carrier in no load-bearing set (.lake/s2.json; the remaining seams need only `tateProfinite`, a statement-level seam)."
+  }
+ ],
+ "reason": "Transparent wrapper: the `AddEquiv.trans` composite `e₁.trans (e₂.trans e₃)` of three named equivs (the `haveI` only supplies a `Finite` proof).",
+ "task": "port-profinitecohomology-l33-1",
+ "date": "2026-10-03"
+}

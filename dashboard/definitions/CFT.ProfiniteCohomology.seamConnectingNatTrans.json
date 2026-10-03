@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.seamConnectingNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `seamConnectingNatTrans` in its defining module (signature untouched); rebuilt the module and its dependents (full `lake build` green, 0 warnings) and re-ran seamcheck.",
+   "outcome": "seam removed: no failing theorem of the consumer module has this definition in its load-bearing set any more",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 CFT.ProfiniteCohomology.TateSeamH1System: before the tag the definition was in the load-bearing set of failing theorems of the module (task port-profinitecohomology-l33-1, .lake/seams.json); after the tag it is in none (.lake/s2.json / the gate run)."
+  }
+ ],
+ "reason": "Transparent wrapper: a `NatTrans` literal whose components are the composite `TateCohomology.δ ≫ (Ĥ¹ ≅ H¹).hom ≫ inflationMap` of known maps; naturality is a proof field.",
+ "task": "port-profinitecohomology-l33-1",
+ "date": "2026-10-03"
+}

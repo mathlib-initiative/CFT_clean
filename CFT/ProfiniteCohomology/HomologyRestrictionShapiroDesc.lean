@@ -1699,8 +1699,7 @@ theorem barMapψ_chainNaturality [DecidableEq S₁] [DecidableEq S₂] :
   refine ModuleCat.hom_ext (LinearMap.ext fun a => ?_)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
     Finsupp.lsingle_apply]
-  (set_option backward.isDefEq.respectTransparency true in
-    rw [barCoinvψ_f_chainsIso_single, groupHomology.chainsMap_f_single, chainsIso_hom_f_single'])
+  rw [barCoinvψ_f_chainsIso_single, groupHomology.chainsMap_f_single, chainsIso_hom_f_single']
 
 end CrossGroupBarChainMap
 

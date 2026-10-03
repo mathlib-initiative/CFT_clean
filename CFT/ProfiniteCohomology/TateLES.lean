@@ -86,9 +86,9 @@ theorem tateProfiniteLES_exact₂ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     -- `exists_trivializingSubgroup` is stated for `Rep k G`, so its finiteness hypotheses are over
     -- `AddCommGroup.toIntModule`; ours are over `hV2` (the default since Mathlib #44219).
     exists_trivializingSubgroup S hd₁ hd₂ hd₃
-      (by convert (inferInstance : Module.Finite ℤ S.X₁) using 2 <;> exact Subsingleton.elim _ _)
-      (by convert (inferInstance : Module.Finite ℤ S.X₂) using 2 <;> exact Subsingleton.elim _ _)
-      (by convert (inferInstance : Module.Finite ℤ S.X₃) using 2 <;> exact Subsingleton.elim _ _)
+      (by convert (inferInstance : Module.Finite ℤ S.X₁) using 2; exact Subsingleton.elim _ _)
+      (by convert (inferInstance : Module.Finite ℤ S.X₂) using 2; exact Subsingleton.elim _ _)
+      (by convert (inferInstance : Module.Finite ℤ S.X₃) using 2; exact Subsingleton.elim _ _)
   -- The deflation inverse systems and coefficient natural transformations.
   set incl := trivializingIncl U₀ with hincl
   set D₁ := tateProfiniteDiagram S.X₁ i hi with hD₁
@@ -105,7 +105,7 @@ theorem tateProfiniteLES_exact₂ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
   have hz : tateProfiniteDiagramNatTrans S.X₁ S.X₃ (S.f ≫ S.g) i hi = 0 := by
     rw [S.zero]
     apply NatTrans.ext; funext U
-    haveI : (_root_.tateCohomologyFunctor (R := ℤ)
+    have : (_root_.tateCohomologyFunctor (R := ℤ)
         (G := G ⧸ (U : Subgroup G)) i).Additive := by
       unfold _root_.tateCohomologyFunctor; infer_instance
     rw [tateProfiniteDiagramNatTrans_app, fixedRepMap_zero, Limits.zero_app]
@@ -113,7 +113,7 @@ theorem tateProfiniteLES_exact₂ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
   have h0 : α ≫ β = 0 := hnt.trans hz
   -- Finiteness of each left-diagram layer over the trivializing subsystem
   -- (`finite_tateProfiniteLayer`, `profinite-cohom:topology`(i)).
-  haveI hfin : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
+  have hfin : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
       Finite ((incl ⋙ D₁).obj V) := fun V => finite_tateProfiniteLayer S.X₁ V.1 i
   -- (Step 2) Termwise middle-exactness of the restricted layer complex: for each
   -- `V ≤ U₀`, the layer SES `0 → X₁^V → X₂^V → X₃^V → 0` (`layerShortExact`) plus
@@ -125,9 +125,10 @@ theorem tateProfiniteLES_exact₂ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     have hV : (V.1 : Subgroup G) ≤ (U₀ : Subgroup G) := V.2
     exact tate_exact₂ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 hV) i
   -- (Step 3) Cofiltered-limit exactness of the restricted system (`profinite-cohom-16-1-2-1`).
-  haveI : IsCofiltered {V : OpenNormalSubgroup G // V ≤ U₀} :=
+  have : IsCofiltered {V : OpenNormalSubgroup G // V ≤ U₀} :=
     inferInstanceAs (IsCofiltered ↥(Set.Iic U₀))
-  have helperExact := shortComplex_limit_exact (Functor.whiskerLeft incl α) (Functor.whiskerLeft incl β)
+  have helperExact := shortComplex_limit_exact (Functor.whiskerLeft incl α)
+    (Functor.whiskerLeft incl β)
     (by rw [← Functor.whiskerLeft_comp, h0]; rfl) hexact
   -- (Step 4a) The full-poset limit complex is exact: transport across the
   -- cofinal restriction `incl` (initial ⇒ `limit.pre` are isos, `limit.map_pre`).
@@ -143,10 +144,10 @@ theorem tateProfiniteLES_exact₂ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     (eqToIso (tateProfinite_of_nonpos S.X₁ i hi).symm)
     (eqToIso (tateProfinite_of_nonpos S.X₂ i hi).symm)
     (eqToIso (tateProfinite_of_nonpos S.X₃ i hi).symm) ?_ ?_
-  · simp only [eqToIso.hom, tateProfiniteMap_of_nonpos S.X₁ S.X₂ S.f i hi, Category.assoc,
-      eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl, Category.id_comp, ← hαdef]
-  · simp only [eqToIso.hom, tateProfiniteMap_of_nonpos S.X₂ S.X₃ S.g i hi, Category.assoc,
-      eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl, Category.id_comp, ← hβdef]
+  · simp only [eqToIso.hom, tateProfiniteMap_of_nonpos S.X₁ S.X₂ S.f i hi,
+      eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, ← hαdef]
+  · simp only [eqToIso.hom, tateProfiniteMap_of_nonpos S.X₂ S.X₃ S.g i hi,
+      eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, ← hβdef]
 
 /-- **Exactness at `Ĥⁱ(G, A)` (the middle spot) for EVERY `i : ℤ`** of the integral
 Tate sequence (unbounded version). This is the all-degrees generalisation of
@@ -180,9 +181,9 @@ theorem tateProfiniteLES_exact₂_all (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
     -- Trivializing open normal `U₀` fixing all three modules (needs discreteness).
     obtain ⟨U₀, h₁, h₂, h₃⟩ :=
       exists_trivializingSubgroup S hd₁ hd₂ hd₃
-      (by convert (inferInstance : Module.Finite ℤ S.X₁) using 2 <;> exact Subsingleton.elim _ _)
-      (by convert (inferInstance : Module.Finite ℤ S.X₂) using 2 <;> exact Subsingleton.elim _ _)
-      (by convert (inferInstance : Module.Finite ℤ S.X₃) using 2 <;> exact Subsingleton.elim _ _)
+      (by convert (inferInstance : Module.Finite ℤ S.X₁) using 2; exact Subsingleton.elim _ _)
+      (by convert (inferInstance : Module.Finite ℤ S.X₂) using 2; exact Subsingleton.elim _ _)
+      (by convert (inferInstance : Module.Finite ℤ S.X₃) using 2; exact Subsingleton.elim _ _)
     set n : ℕ := i.toNat with hn
     have hcolex := colim_finiteLayerMiddleShortComplex₂_exact S hS U₀ h₁ h₂ h₃ n
     set L := (trivializingIncl U₀).op with hL
@@ -211,7 +212,8 @@ theorem tateProfiniteLES_exact₂_all (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
     have key : (ShortComplex.mk
         (colimMap (Functor.whiskerLeft L (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f n)))
         (colimMap (Functor.whiskerLeft L (finiteLayerSystemNatTrans S.X₂ S.X₃ S.g n)))
-        ((colim (J := ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) (C := ModuleCat ℤ)).mapShortComplex.obj
+        ((colim (J := ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
+          (C := ModuleCat ℤ)).mapShortComplex.obj
           (finiteLayerMiddleShortComplex₂ S hS U₀ h₁ h₂ h₃ n)).zero).Exact :=
       hcolex
     refine ShortComplex.exact_of_iso
@@ -220,15 +222,16 @@ theorem tateProfiniteLES_exact₂_all (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
       dsimp only [φ]
       simp only [Iso.trans_hom, eqToIso.hom, Category.assoc]
       rw [tateProfiniteMap_of_pos S.X₁ S.X₂ S.f i hi]
-      simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+      simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
       rw [← Category.assoc, sq S.X₁ S.X₂ S.f, Category.assoc]
     · -- `φ_B ≫ Ĥⁱ(G,g) = colimMap(whisker g) ≫ φ_C`.
       dsimp only [φ]
       simp only [Iso.trans_hom, eqToIso.hom, Category.assoc]
       rw [tateProfiniteMap_of_pos S.X₂ S.X₃ S.g i hi]
-      simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+      simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
       rw [← Category.assoc, sq S.X₂ S.X₃ S.g, Category.assoc]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Composite-zero at the `Ĥⁱ(G, A'')` spot** of the integral non-positive Tate
 sequence, for `i ≤ -1`: `g ≫ δ = 0`, i.e.
 `tateProfiniteMap S.g i ≫ tateProfiniteδNeg = 0`. This is the `w`-hypothesis of the
@@ -271,6 +274,7 @@ theorem tateProfiniteLES_exact₃_w (S : ShortComplex (Rep ℤ G)) (hS : S.Short
   slice_lhs 2 4 => rw [hkey]
   simp
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Exactness at `Ĥⁱ(G, A'')`** of the integral non-positive Tate sequence, for
 `i ≤ -1`:
 `Ĥⁱ(G, A) --g--> Ĥⁱ(G, A'') --δ--> Ĥⁱ⁺¹(G, A')` is exact. Mirrors
@@ -289,9 +293,9 @@ theorem tateProfiniteLES_exact₃ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
   set η := tateProfiniteDiagramNatTrans S.X₂ S.X₃ S.g i (by omega) with hη
   set βr := Functor.whiskerLeft (trivializingIncl U₀) η with hβr
   set δnt := tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi with hδnt
-  haveI : IsCofiltered {V : OpenNormalSubgroup G // V ≤ U₀} :=
+  have : IsCofiltered {V : OpenNormalSubgroup G // V ≤ U₀} :=
     inferInstanceAs (IsCofiltered ↥(Set.Iic U₀))
-  haveI hfin : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
+  have hfin : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
       Finite ((trivializingIncl U₀ ⋙ tateProfiniteDiagram S.X₂ i (by omega)).obj V) :=
     fun V => finite_tateProfiniteLayer S.X₂ V.1 i
   -- (composite-zero at the natural-transformation level).
@@ -343,6 +347,7 @@ theorem tateProfiniteLES_exact₃ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
       Iso.hom_inv_id_assoc]
     rw [← hδnt]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Composite-zero at the `Ĥⁱ⁺¹(G,A')` spot** of the integral non-positive
 Tate sequence, for `i ≤ -1`: `δ ≫ f = 0`, i.e.
 `tateProfiniteδNeg ≫ tateProfiniteMap S.f (i+1) = 0`. This is the `w`-hypothesis
@@ -395,6 +400,7 @@ theorem tateProfiniteLES_exact₁_w_neg (S : ShortComplex (Rep ℤ G)) (hS : S.S
   rw [reassoc_of% hnat, reassoc_of% (limMap_comp_eq_zero _ _ hlz)]
   simp
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Exactness at `Ĥⁱ⁺¹(G, A')`** of the integral non-positive Tate sequence, for
 `i ≤ -1`:
 `Ĥⁱ(G, A'') --δ--> Ĥⁱ⁺¹(G, A') --f--> Ĥⁱ⁺¹(G, A)` is exact. Mirrors
@@ -420,9 +426,9 @@ theorem tateProfiniteLES_exact₁ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
       Limits.zero_app]
     exact TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
   -- Cofiltered index and finiteness of the left diagram layers.
-  haveI : IsCofiltered {V : OpenNormalSubgroup G // V ≤ U₀} :=
+  have : IsCofiltered {V : OpenNormalSubgroup G // V ≤ U₀} :=
     inferInstanceAs (IsCofiltered ↥(Set.Iic U₀))
-  haveI : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
+  have : ∀ V : {V : OpenNormalSubgroup G // V ≤ U₀},
       Finite ((restrictedTateDiagram S.X₃ U₀ i (by omega)).obj V) := fun V =>
     finite_tateProfiniteLayer S.X₃ V.1 i
   -- Layer exactness: mirror of `CFT.Foundations.tate_exact₁` at each `G/V`.
@@ -492,6 +498,7 @@ The topology on `Ĥⁱ(G, A)` is:
   (`profinite-cohom:topology`(i), `Tate.lean`).
 -/
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Compactness for `i ≤ 0`** (`profinite-cohom:topology`(i)). The Tate group
 `Ĥⁱ(G, A)` carries the profinite topology `tateProfiniteProfiniteGrp A i hi`
 (whose underlying additive group is `tateProfinite A i`,
@@ -502,6 +509,7 @@ theorem compactSpace_tateProfinite (A : Rep ℤ G) [Module.Finite ℤ A]
     CompactSpace ↥(tateProfiniteProfiniteGrp A i hi) :=
   inferInstance
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Discreteness for `i > 0`** (`profinite-cohom:topology`(i)). For `i ≥ 1` the
 Tate group `Ĥⁱ(G, A) = Hⁱ(G, A)` is torsion (`isTorsion_tateProfinite`) and carries
 the discrete topology `tateProfinitePosTopology`. Re-export of
@@ -587,17 +595,18 @@ noncomputable def tateProfiniteFiniteLayerNatTrans (A B : Rep ℤ G)
           = (((tateProfiniteDiagramNatTrans A B f i hi).app V
               ≫ (tateProfiniteDiagram B i hi).map φ)).hom y :=
       fun y => by rw [key]
-    haveI : Finite ↥((tateProfiniteDiagram A i hi).obj V) :=
+    have : Finite ↥((tateProfiniteDiagram A i hi).obj V) :=
       finite_tateProfiniteLayer A V i
-    haveI : Finite ↥((tateProfiniteDiagram A i hi).obj U) :=
+    have : Finite ↥((tateProfiniteDiagram A i hi).obj U) :=
       finite_tateProfiniteLayer A U i
-    haveI : Finite ↥((tateProfiniteDiagram B i hi).obj V) :=
+    have : Finite ↥((tateProfiniteDiagram B i hi).obj V) :=
       finite_tateProfiniteLayer B V i
-    haveI : Finite ↥((tateProfiniteDiagram B i hi).obj U) :=
+    have : Finite ↥((tateProfiniteDiagram B i hi).obj U) :=
       finite_tateProfiniteLayer B U i
     ext x
     exact hkey x
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Continuity of the induced coefficient maps** (`profinite-cohom:tate-les`
 topology clause; `profinite-cohom:topology`(i)), for `i ≤ 0`. The induced map
 `tateProfiniteMap A B f i` is continuous: it is realised by a genuine morphism
@@ -646,17 +655,18 @@ noncomputable def tateProfiniteConnectingFiniteLayerNatTrans (S : ShortComplex (
           = (((tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi).app V
               ≫ (restrictedTateDiagram S.X₁ U₀ (i + 1) (by omega)).map φ)).hom y :=
       fun y => by rw [key]
-    haveI : Finite ↥((tateProfiniteDiagram S.X₃ i (by omega)).obj V.1) :=
+    have : Finite ↥((tateProfiniteDiagram S.X₃ i (by omega)).obj V.1) :=
       finite_tateProfiniteLayer S.X₃ V.1 i
-    haveI : Finite ↥((tateProfiniteDiagram S.X₃ i (by omega)).obj U.1) :=
+    have : Finite ↥((tateProfiniteDiagram S.X₃ i (by omega)).obj U.1) :=
       finite_tateProfiniteLayer S.X₃ U.1 i
-    haveI : Finite ↥((tateProfiniteDiagram S.X₁ (i + 1) (by omega)).obj V.1) :=
+    have : Finite ↥((tateProfiniteDiagram S.X₁ (i + 1) (by omega)).obj V.1) :=
       finite_tateProfiniteLayer S.X₁ V.1 (i + 1)
-    haveI : Finite ↥((tateProfiniteDiagram S.X₁ (i + 1) (by omega)).obj U.1) :=
+    have : Finite ↥((tateProfiniteDiagram S.X₁ (i + 1) (by omega)).obj U.1) :=
       finite_tateProfiniteLayer S.X₁ U.1 (i + 1)
     ext x
     exact hkey x
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Continuity of the connecting maps** (`profinite-cohom:tate-les` topology
 clause), for `i ≤ -1`. The integral connecting map `tateProfiniteδNeg`
@@ -775,7 +785,7 @@ theorem tateProfinitePadicLES_exact₂ (S : ShortComplex (Rep ℤ G)) (hS : S.Sh
         -- Composite-zero: fold the two `⊗ ℤ_p` images into one via
         -- `Functor.map_comp`, then use coefficient-functoriality, `S.zero`,
         -- the all-`i` zero law, and `Functor.map_zero`.
-        show (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
+        change (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
               (tateProfiniteMap S.X₁ S.X₂ S.f i)
             ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
               (tateProfiniteMap S.X₂ S.X₃ S.g i) = 0
@@ -793,6 +803,7 @@ theorem tateProfinitePadicLES_exact₂ (S : ShortComplex (Rep ℤ G)) (hS : S.Sh
     (by simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]; rfl)
     (by simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]; rfl)
 
+omit [TotallyDisconnectedSpace G] in
 -- blueprint.tex profinite-cohom:tate-profinite (limit projections are jointly monic)
 private theorem tateProfinite_hom_ext_zero {A : Rep ℤ G} {Y : ModuleCat ℤ} {j : ℤ}
     (hj : j ≤ 0) (m : Y ⟶ tateProfinite A j)
@@ -806,6 +817,7 @@ private theorem tateProfinite_hom_ext_zero {A : Rep ℤ G} {Y : ModuleCat ℤ} {
         ≫ limit.π (tateProfiniteDiagram A j hj) U = tateProfiniteπ A j hj U from rfl]
   exact h U
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Composite-zero at the `Ĥⁱ(G,A'')(p)` spot for the positive range `i ≥ 1`.**
 Deferred to `profinite-cohom-16-5-1-1`. -/
 -- blueprint.tex profinite-cohom:tate-les (p-primary LES, composite-zero at `Ĥⁱ(G,A'')(p)`, i ≥ 1)
@@ -886,7 +898,7 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
                   (finiteLayerSystem S.X₁ (i + 1).toNat)).hom)
             ≫ eqToHom (tateProfinite_of_pos S.X₁ (i + 1) hnpos1).symm) = 0 := by
     rw [tateProfiniteMap_of_pos S.X₂ S.X₃ S.g i hnpos]
-    simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
+    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
       Category.id_comp]
     slice_lhs 2 5 => rw [hcore]
     simp
@@ -902,12 +914,13 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
       = tateProfiniteδPPos S hS U₀ h₁ h₂ h₃ p i hi := by
     rw [tateProfiniteδPPos, Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
   -- Assemble: `g(p) ≫ δ_p = ⊗ ℤ_p (integral composite) = ⊗ ℤ_p 0 = 0`.
-  show (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap S.X₂ S.X₃ S.g i)
+  change (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap S.X₂ S.X₃ S.g i)
       ≫ tateProfiniteδPPos S hS U₀ h₁ h₂ h₃ p i hi = 0
   have key := congrArg (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map hB
   rw [Functor.map_zero, Functor.map_comp, hA] at key
   exact key
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Composite-zero at the `Ĥⁱ(G,A'')(p)` spot** of the `p`-primary Tate
 sequence, for **all** `i : ℤ`: `g(p) ≫ δ_p = 0`. This is the `w` shared by the
@@ -955,7 +968,7 @@ theorem tateProfinitePadicLES_comp_zero₃ (S : ShortComplex (Rep ℤ G)) (hS : 
           tateProfiniteδNeg_comp_π S hS U₀ h₁ h₂ h₃ i hi ⟨W, hWU₀⟩]
         exact hfrontW
       rw [hinner, Limits.zero_comp]
-    show (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap S.X₂ S.X₃ S.g i)
+    change (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap S.X₂ S.X₃ S.g i)
         ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
             (tateProfiniteδNeg S hS U₀ h₁ h₂ h₃ i hi) = 0
     rw [← Functor.map_comp, hzero, Functor.map_zero]
@@ -979,11 +992,12 @@ theorem tateProfinitePadicLES_comp_zero₃ (S : ShortComplex (Rep ℤ G)) (hS : 
           ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm) = 0 := by
       slice_lhs 1 3 => rw [hfront]
       simp only [Limits.zero_comp]
-    show (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap S.X₂ S.X₃ S.g 0)
+    change (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap S.X₂ S.X₃ S.g 0)
         ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map _ = 0
     rw [← Functor.map_comp, hz, Functor.map_zero]
   · exact tateProfinitePadicLES_comp_zero₃_pos S hS U₀ h₁ h₂ h₃ p hp i (by omega)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Exactness at `Ĥⁱ(G,A'')(p)` for the negative range `i ≤ -1`** of the
 `p`-primary Tate sequence: on this range `δ_p = tateProfiniteδPNeg` is the
 `⊗ ℤ_p` image of the integral boundary, so exactness follows from the integral
@@ -1010,12 +1024,12 @@ theorem tateProfinitePadicLES_exact₃_neg (S : ShortComplex (Rep ℤ G)) (hS : 
     rw [← algebraMap_int_eq, RingHom.flat_algebraMap_iff]
     infer_instance
   -- `F` preserves finite limits (flat) and finite colimits (left adjoint), hence homology
-  haveI : Limits.PreservesFiniteLimits F :=
+  have : Limits.PreservesFiniteLimits F :=
     ModuleCat.preservesFiniteLimits_extendScalars_of_flat hflat
-  haveI : Limits.PreservesColimitsOfSize F :=
+  have : Limits.PreservesColimitsOfSize F :=
     (ModuleCat.extendRestrictScalarsAdj (Int.castRingHom ℤ_[p])).leftAdjoint_preservesColimits
-  haveI : Limits.PreservesFiniteColimits F := inferInstance
-  haveI : F.PreservesHomology := Functor.preservesHomologyOfExact F
+  have : Limits.PreservesFiniteColimits F := inferInstance
+  have : F.PreservesHomology := Functor.preservesHomologyOfExact F
   -- exactness of the integral triple, transported through `F`
   have hE := (tateProfiniteLES_exact₃ S hS U₀ h₁ h₂ h₃ i hi).map F
   -- identify the `p`-primary maps with the `extendScalars` images:
@@ -1026,6 +1040,7 @@ theorem tateProfinitePadicLES_exact₃_neg (S : ShortComplex (Rep ℤ G)) (hS : 
       | rfl
       | exact tateProfiniteδP_neg S hS U₀ h₁ h₂ h₃ p hp i hi
 
+omit [TotallyDisconnectedSpace G] in
 /-- The canonical norm-filtration quotient projection `A^G / B_V → A^G / B_U`
 (`V ≤ U`) is surjective: it sends `mk a ↦ mk a` and `mk` is onto. -/
 theorem normFiltrationQuotientMap_surjective (A : Rep ℤ G)
@@ -1035,6 +1050,7 @@ theorem normFiltrationQuotientMap_surjective (A : Rep ℤ G)
   induction y using QuotientAddGroup.induction_on with
   | H a => exact ⟨QuotientAddGroup.mk a, rfl⟩
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Degree-`0` deflation transitions are surjective.** Conjugated by the
 per-layer isos `tateProfiniteLayerZeroIso`, `tateProfiniteTransition A hVU 0` is
 the norm-quotient projection `A^G/B_V ↠ A^G/B_U`
@@ -1066,6 +1082,7 @@ theorem tateProfiniteTransition_zero_surjective (A : Rep ℤ G)
   refine ⟨(tateProfiniteLayerZeroIso A V).inv x, hinjU ?_⟩
   rw [hfun x, hx]
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **The degree-`0` profinite-Tate limit projection is surjective**
 (Mittag-Leffler). `tateProfinite A 0 = lim_U Ĥ⁰(G/U, A^U)` is a cofiltered limit
@@ -1078,12 +1095,12 @@ theorem tateProfiniteπ_zero_surjective (A : Rep ℤ G) [Module.Finite ℤ A]
     (U₀ : OpenNormalSubgroup G) :
     Function.Surjective (tateProfiniteπ A 0 (le_refl (0 : ℤ)) U₀) := by
   set D := tateProfiniteDiagram A 0 (le_refl (0 : ℤ)) with hD
-  haveI : ∀ U, Finite (D.obj U) := fun U => finite_tateProfiniteLayer A U 0
-  haveI : ∀ U, Nonempty (D.obj U) := fun U => ⟨0⟩
+  have : ∀ U, Finite (D.obj U) := fun U => finite_tateProfiniteLayer A U 0
+  have : ∀ U, Nonempty (D.obj U) := fun U => ⟨0⟩
   -- BUMP (A.1): instance search no longer sees through `(D ⋙ forget _).obj U ≡ D.obj U`
-  haveI : ∀ U, Finite ((D ⋙ forget (ModuleCat.{0} ℤ)).obj U) :=
+  have : ∀ U, Finite ((D ⋙ forget (ModuleCat.{0} ℤ)).obj U) :=
     fun U => finite_tateProfiniteLayer A U 0
-  haveI : ∀ U, Nonempty ((D ⋙ forget (ModuleCat.{0} ℤ)).obj U) := fun U => ⟨0⟩
+  have : ∀ U, Nonempty ((D ⋙ forget (ModuleCat.{0} ℤ)).obj U) := fun U => ⟨0⟩
   -- transition surjectivity, as a hypothesis for the cofiltered-system lemma
   have Fsur : ∀ ⦃V U : OpenNormalSubgroup G⦄ (f : V ⟶ U),
       Function.Surjective ((D ⋙ forget (ModuleCat.{0} ℤ)).map f) :=
@@ -1112,6 +1129,7 @@ theorem tateProfiniteπ_zero_surjective (A : Rep ℤ G) [Module.Finite ℤ A]
   rw [ModuleCat.comp_apply, hv]
   exact hw
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Surjectivity of the seam source projection after `⊗ ℤ_p`.** The
 degree-`0` limit projection `tateProfiniteπ A 0 le_rfl U₀ : Ĥ⁰(G,A) →
 Ĥ⁰(G/U₀, A^{U₀})` is surjective (it is the leg of the profinite Tate limit
@@ -1133,14 +1151,15 @@ theorem tateProfiniteπP_seam_source_surjective (A : Rep ℤ G) [Module.Finite �
   -- adjoint, hence preserves epis (= surjections in `ModuleCat`).
   have hInt : Function.Surjective (tateProfiniteπ A 0 le_rfl U₀) :=
     tateProfiniteπ_zero_surjective A U₀
-  haveI hepi : Epi (tateProfiniteπ A 0 le_rfl U₀) := (ModuleCat.epi_iff_surjective _).2 hInt
-  haveI : (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).PreservesEpimorphisms :=
+  have hepi : Epi (tateProfiniteπ A 0 le_rfl U₀) := (ModuleCat.epi_iff_surjective _).2 hInt
+  have : (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).PreservesEpimorphisms :=
     Functor.preservesEpimorphisms_of_adjunction
       (ModuleCat.extendRestrictScalarsAdj (Int.castRingHom ℤ_[p]))
-  haveI : Epi ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
+  have : Epi ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
       (tateProfiniteπ A 0 le_rfl U₀)) := inferInstance
   exact (ModuleCat.epi_iff_surjective _).1 inferInstance
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Exactness at `Ĥ⁰(G,A'')(p)` at the seam `i = 0`** of the `p`-primary Tate
 sequence, RE-HOMED onto the corrected degree-`0` object
@@ -1168,18 +1187,18 @@ theorem tateProfinitePadicLES_exact₃_seam (S : ShortComplex (Rep ℤ G)) (hS :
       (tateProfinitePadicLES_comp_zero₃_seamZero S hS U₀ h₁ h₂ h₃ p)).Exact := by
   -- `ℤ → ℤ_[p]` is flat, so `extendScalars` preserves finite limits, hence monos.
   have hflat : (Int.castRingHom ℤ_[p]).Flat := intCastRingHom_padic_flat p
-  haveI : Limits.PreservesFiniteLimits
+  have : Limits.PreservesFiniteLimits
       (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])) :=
     ModuleCat.preservesFiniteLimits_extendScalars_of_flat hflat
-  haveI : (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).PreservesMonomorphisms :=
+  have : (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).PreservesMonomorphisms :=
     inferInstance
   -- The seam target factor `Mp` (post-`tateδ`) is a mono; hence so is its `⊗ ℤ_p` image.
-  haveI hmonoMp : Mono ((CFT.Foundations.tateCohomologyIsoGroupCohomology
+  have hmonoMp : Mono ((CFT.Foundations.tateCohomologyIsoGroupCohomology
               (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
           ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
           ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm) :=
     tateProfiniteδPSeam_target_mono S U₀
-  haveI : Mono ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
+  have : Mono ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
         ((CFT.Foundations.tateCohomologyIsoGroupCohomology
               (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
           ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
@@ -1206,7 +1225,7 @@ theorem tateProfinitePadicLES_exact₃_seam (S : ShortComplex (Rep ℤ G)) (hS :
               ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm) := by
     rw [tateProfiniteδPSeamZero_eq_πPZero_comp S hS U₀ h₁ h₂ h₃ p,
       tateProfiniteδPSeamFixedLayer]
-    simp only [Functor.map_comp, Category.assoc]
+    simp only [Functor.map_comp]
   rw [ShortComplex.moduleCat_exact_iff]
   intro x hx
   change (tateProfiniteδPSeamZero S hS U₀ h₁ h₂ h₃ p) x = 0 at hx
@@ -1234,7 +1253,7 @@ theorem tateProfinitePadicLES_exact₃_seam (S : ShortComplex (Rep ℤ G)) (hS :
   -- Lift `z'` through the iso `li₂⁻¹(p)` and the surjective source projection `π₂(p)`.
   have hiso2 : Function.Surjective ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
       (tateProfiniteLayerZeroIso S.X₂ U₀).inv) := by
-    haveI : IsIso ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
+    have : IsIso ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
         (tateProfiniteLayerZeroIso S.X₂ U₀).inv) := inferInstance
     exact (ModuleCat.epi_iff_surjective _).1 inferInstance
   have hsurj := tateProfiniteπPZero_seam_source_surjective S.X₂ p U₀
@@ -1278,6 +1297,7 @@ theorem tateProfinitePadicLES_exact₃_seam (S : ShortComplex (Rep ℤ G)) (hS :
   obtain ⟨y, hy⟩ := hxrange
   exact ⟨y, hy⟩
 
+omit [TotallyDisconnectedSpace G] in
 set_option maxRecDepth 4000 in
 /-- **Exactness at `Ĥⁱ(G,A'')(p)` for the positive range `i ≥ 1`** of the
 `p`-primary Tate sequence: on this range `δ_p = tateProfiniteδPPos` is the
@@ -1302,7 +1322,8 @@ theorem tateProfinitePadicLES_exact₃_pos (S : ShortComplex (Rep ℤ G)) (hS : 
   -- helper -1: the integral filtered-colimit middle short complex is exact.
   have hCexact := colim_finiteLayerMiddleShortComplex_exact S hS U₀ h₁ h₂ h₃ i hi
   -- helper -2: `extendScalars` (flatness) preserves exactness, so its image is exact.
-  have hE : (((colim (J := ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) (C := ModuleCat ℤ)).mapShortComplex.obj
+  have hE : (((colim (J := ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
+      (C := ModuleCat ℤ)).mapShortComplex.obj
         (finiteLayerMiddleShortComplex S hS U₀ h₁ h₂ h₃ i hi)).map
         (ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))).Exact :=
     extendScalarsPadic_map_exact p hCexact
@@ -1344,7 +1365,7 @@ theorem tateProfinitePadicLES_exact₃_pos (S : ShortComplex (Rep ℤ G)) (hS : 
           (α := finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat) (trivializingIncl U₀).op
       rw [reassoc_of% hcore]
     -- Transport through `extendScalars` and match objects/maps.
-    show ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).mapIso
+    change ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).mapIso
             (Functor.Final.colimitIso (trivializingIncl U₀).op (finiteLayerSystem S.X₂ i.toNat)
               ≪≫ eqToIso (tateProfinite_of_pos S.X₂ i hpos).symm)).hom
           ≫ tateProfinitePadicMap S.X₂ S.X₃ S.g p i
@@ -1373,7 +1394,7 @@ theorem tateProfinitePadicLES_exact₃_pos (S : ShortComplex (Rep ℤ G)) (hS : 
               ≫ eqToHom (tateProfinite_of_pos S.X₁ (i + 1) hpos1).symm) := by
       rw [tateProfiniteδPPos]
       simp only [Functor.map_comp, eqToHom_map, colimMap_eq, Category.assoc]
-    show ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).mapIso
+    change ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).mapIso
             (Functor.Final.colimitIso (trivializingIncl U₀).op (finiteLayerSystem S.X₃ i.toNat)
               ≪≫ eqToIso (tateProfinite_of_pos S.X₃ i hpos).symm)).hom
           ≫ tateProfiniteδP S hS U₀ h₁ h₂ h₃ p hp i
@@ -1387,9 +1408,10 @@ theorem tateProfinitePadicLES_exact₃_pos (S : ShortComplex (Rep ℤ G)) (hS : 
     simp only [Functor.mapIso_hom, Iso.trans_hom, eqToIso.hom, tateProfinitePadic_def]
     erw [← Functor.map_comp, ← Functor.map_comp]
     refine congrArg (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map ?_
-    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, colimMap_eq]
+    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
     rw [Iso.hom_inv_id_assoc]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Exactness at `Ĥⁱ(G,A'')(p)`** of the `p`-primary Tate sequence, for **all**
 `i : ℤ`:
 `Ĥⁱ(G,A)(p) --g(p)--> Ĥⁱ(G,A'')(p) --δ_p--> Ĥⁱ⁺¹(G,A')(p)` is exact. The
@@ -1424,6 +1446,7 @@ theorem tateProfinitePadicLES_exact₃ (S : ShortComplex (Rep ℤ G)) (hS : S.Sh
   · exact absurd hi hi0
   · exact tateProfinitePadicLES_exact₃_pos S hS U₀ h₁ h₂ h₃ p hp i (by omega)
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Composite-zero at the `Ĥⁱ⁺¹(G,A')(p)` spot** of the `p`-primary Tate
 sequence, for **all** `i : ℤ`: `δ_p ≫ f(p) = 0`. This is the `w`-hypothesis of
@@ -1452,6 +1475,7 @@ theorem tateProfinitePadicLES_exact₁_w_neg (S : ShortComplex (Rep ℤ G)) (hS 
         rw [tateProfiniteLES_exact₁_w_neg S hS U₀ h₁ h₂ h₃ i hi]
     _ = 0 := Functor.map_zero _ _ _
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex profinite-cohom:tate-les (p-primary composite-zero at `Ĥ⁰(G,A')(p)`, seam i = 0)
 theorem tateProfinitePadicLES_exact₁_w_seam (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
@@ -1493,6 +1517,7 @@ theorem tateProfinitePadicLES_exact₁_w_seam (S : ShortComplex (Rep ℤ G)) (hS
     rw [← hnat, reassoc_of% hz, zero_comp]
   rw [reassoc_of% hzero, zero_comp, comp_zero]
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex profinite-cohom:tate-les (p-primary composite-zero at `Ĥⁱ⁺¹(G,A')(p)`, i ≥ 1)
 theorem tateProfinitePadicLES_exact₁_w_pos (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
@@ -1555,6 +1580,7 @@ theorem tateProfinitePadicLES_exact₁_w_pos (S : ShortComplex (Rep ℤ G)) (hS 
   erw [reassoc_of% hFcolim]
   simp
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex profinite-cohom:tate-les (p-primary LES, composite-zero at `Ĥⁱ⁺¹(G,A')(p)`)
 theorem tateProfinitePadicLES_exact₁_w (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
@@ -1576,6 +1602,7 @@ theorem tateProfinitePadicLES_exact₁_w (S : ShortComplex (Rep ℤ G)) (hS : S.
   · rw [tateProfiniteδP_pos S hS U₀ h₁ h₂ h₃ p hp i (by omega)]
     exact tateProfinitePadicLES_exact₁_w_pos S hS U₀ h₁ h₂ h₃ p i (by omega)
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Exactness at `Ĥⁱ⁺¹(G,A')(p)` in the integral range `i ≤ -1`.** Here `δ_p`
 is the `⊗ ℤ_p` image of the integral connecting map `tateProfiniteδNeg`, so
 exactness passes from the integral spot exactness `tateProfiniteLES_exact₁`
@@ -1666,6 +1693,7 @@ noncomputable def tateProfiniteδSeam (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
     ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
     ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm
 
+omit [TotallyDisconnectedSpace G] in
 /-- The `p`-primary seam connecting map `tateProfiniteδPSeam` is the
 `⊗ ℤ_p = extendScalars (Int.castRingHom ℤ_[p])` image of the integral seam
 connecting map `tateProfiniteδSeam`. Definitional: both sides are the
@@ -1710,6 +1738,7 @@ noncomputable def tateProfiniteδ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     subst h0
     exact tateProfiniteδSeam S hS U₀ h₁ h₂ h₃
 
+omit [TotallyDisconnectedSpace G] in
 /-- On the range `i ≤ -1`, `tateProfiniteδ` reduces to the negative branch
 `tateProfiniteδNeg`. -/
 -- blueprint.tex profinite-cohom:tate-les (integral δ, i ≤ -1)
@@ -1719,8 +1748,9 @@ theorem tateProfiniteδ_neg (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (i : ℤ) (hi : i ≤ -1) :
     tateProfiniteδ S hS U₀ h₁ h₂ h₃ i
       = tateProfiniteδNeg S hS U₀ h₁ h₂ h₃ i hi := by
-  rw [tateProfiniteδ, dif_pos hi]
+  rw [tateProfiniteδ, dite_eq_left hi]
 
+omit [TotallyDisconnectedSpace G] in
 /-- On the range `i ≥ 1`, `tateProfiniteδ` reduces to the positive branch
 `tateProfiniteδPos`. -/
 -- blueprint.tex profinite-cohom:tate-les (integral δ, i ≥ 1)
@@ -1730,8 +1760,9 @@ theorem tateProfiniteδ_pos (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) (i : ℤ) (hi : 1 ≤ i) :
     tateProfiniteδ S hS U₀ h₁ h₂ h₃ i
       = tateProfiniteδPos S hS U₀ h₁ h₂ h₃ i hi := by
-  rw [tateProfiniteδ, dif_neg (by omega : ¬ i ≤ -1), dif_pos hi]
+  rw [tateProfiniteδ, dite_eq_right (by omega : ¬ i ≤ -1), dite_eq_left hi]
 
+omit [TotallyDisconnectedSpace G] in
 /-- At the seam `i = 0`, `tateProfiniteδ` reduces to the seam branch
 `tateProfiniteδSeam`. -/
 -- blueprint.tex profinite-cohom:tate-les (integral δ, seam i = 0)
@@ -1741,9 +1772,10 @@ theorem tateProfiniteδ_seam (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) :
     tateProfiniteδ S hS U₀ h₁ h₂ h₃ 0
       = tateProfiniteδSeam S hS U₀ h₁ h₂ h₃ := by
-  rw [tateProfiniteδ, dif_neg (by norm_num : ¬ (0 : ℤ) ≤ -1),
-    dif_neg (by norm_num : ¬ (1 : ℤ) ≤ 0)]
+  rw [tateProfiniteδ, dite_eq_right (by norm_num : ¬ (0 : ℤ) ≤ -1),
+    dite_eq_right (by norm_num : ¬ (1 : ℤ) ≤ 0)]
 
+omit [TotallyDisconnectedSpace G] in
 /-- The `p`-primary positive connecting map `tateProfiniteδPPos` is the
 `⊗ ℤ_p = extendScalars (Int.castRingHom ℤ_[p])` image of the integral positive
 connecting map `tateProfiniteδPos`. Both sides are `eqToHom ≫ (functor image of
@@ -1762,6 +1794,7 @@ theorem tateProfiniteδPPos_eq_map_δPos (S : ShortComplex (Rep ℤ G)) (hS : S.
   rw [tateProfiniteδPPos, tateProfiniteδPos]
   simp only [Functor.map_comp, eqToHom_map, Category.assoc]
 
+omit [TotallyDisconnectedSpace G] in
 /-- The `p`-primary unified connecting map `tateProfiniteδP` is the
 `⊗ ℤ_p` image of the integral unified connecting map `tateProfiniteδ` on every
 branch. Proven branchwise via the three reduction lemmas of each side. -/
@@ -1788,6 +1821,7 @@ theorem tateProfiniteδP_eq_map_δ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortE
       tateProfiniteδPPos_eq_map_δPos S hS U₀ h₁ h₂ h₃ p i (by omega)]
 
 -- blueprint.tex profinite-cohom:tate-les (integral composite-zero at `Hⁱ⁺¹(G,A')`, i ≥ 1)
+omit [TotallyDisconnectedSpace G] in
 /-- **Composite-zero at the `Hⁱ⁺¹(G,A')` spot** of the integral positive Tate
 sequence, for `i ≥ 1`: `δ ≫ f = 0`, i.e.
 `tateProfiniteδPos ≫ tateProfiniteMap S.f (i+1) = 0`. This is the `w`-hypothesis
@@ -1834,6 +1868,7 @@ theorem tateProfiniteLES_exact₁_w_pos (S : ShortComplex (Rep ℤ G)) (hS : S.S
   slice_lhs 3 4 => rw [hcolim0]
   simp
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Integral positive-degree exactness at `Hⁱ⁺¹(G,A')`** (`i ≥ 1`). -/
 -- blueprint.tex profinite-cohom:tate-les (integral LES, exactness at `Hⁱ⁺¹(G,A')`, i ≥ 1)
 theorem tateProfiniteLES_exact₁_pos (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
@@ -1898,6 +1933,7 @@ theorem tateProfiniteLES_exact₁_pos (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
   · exact comm₁₂.symm
   · exact comm₂₃.symm
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Exactness at `Ĥⁱ⁺¹(G,A')(p)` in the positive range `i ≥ 1`.** Here `δ_p`
 is the `⊗ ℤ_p` image of the filtered colimit of the finite-layer ordinary
 connecting maps (`tateProfiniteδPPos`); exactness follows from finite-group Tate
@@ -1926,7 +1962,7 @@ theorem tateProfinitePadicLES_exact₁_pos (S : ShortComplex (Rep ℤ G)) (hS : 
       (tateProfiniteLES_exact₁_pos S hS U₀ h₁ h₂ h₃ i hi))
   refine ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_
   · simp only [Iso.refl_hom]
-    show tateProfiniteδP S hS U₀ h₁ h₂ h₃ p hp i
+    change tateProfiniteδP S hS U₀ h₁ h₂ h₃ p hp i
         = (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
             (tateProfiniteδPos S hS U₀ h₁ h₂ h₃ i hi)
     rw [tateProfiniteδP_pos S hS U₀ h₁ h₂ h₃ p hp i hi,
@@ -1934,6 +1970,7 @@ theorem tateProfinitePadicLES_exact₁_pos (S : ShortComplex (Rep ℤ G)) (hS : 
   · simp only [Iso.refl_hom]
     rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The `p`-only seam exactness triple** `Ĥ⁰(G,A)(p) → Ĥ⁰(G,A'')(p) --δ_p-->
 H¹(G,A')(p)` (blueprint `profinite-cohom:tate-les`, seam `i = 0`, `p`-only),
 stated in the CORRECTED degree-`0` object `tateProfinitePadicZero · p = A^G ⊗ ℤ_p`
@@ -1945,7 +1982,8 @@ cross-degree `Ĥ⁰ → H¹` boundary exists **only** `p`-primarily (there is no
 integral analogue) and lives in the corrected degree-`0` object, which differs
 from the uniform degree-indexed `tateProfinitePadic` family. Proved directly by
 the re-homed `tateProfinitePadicLES_exact₃_seam`. -/
--- blueprint.tex profinite-cohom:tate-les (p-only seam `Ĥ⁰(G,A'')(p) → H¹(G,A')(p)`, corrected object)
+-- blueprint.tex profinite-cohom:tate-les (p-only seam `Ĥ⁰(G,A'')(p) → H¹(G,A')(p)`,
+-- corrected object)
 theorem tateProfinitePadicLES_seam (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
     (U₀ : OpenNormalSubgroup G)

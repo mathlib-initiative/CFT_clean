@@ -444,8 +444,9 @@ degree `eqToHom`. `IsTateCup.delta_left`/`delta_right` give `s • (cup ≫ tT) 
 (`tateRes`, `tateCor`, `tateConj`) commutes with `δ`. The lemmas below push that identity
 through post-composition with a change-of-group map (`tateCupTransport_comp`) and through
 pre-composition with one (`tateCupTransport_pre`), then conclude agreement downwards when `tT`
-is mono (`tateCupTransport_down`) and upwards when `tD` is epi (`tateCupTransport_up`). Each
-step proof only instantiates them. -/
+is mono (`tateCupTransport_down`) and upwards when `tD` is epi (`tateCupTransport_up`);
+`tateCupTransport_inv` trades the connecting maps for one-sided inverses (the `shiftUp` step
+isomorphisms of the first slot). Each step proof only instantiates them. -/
 
 section Transport
 
@@ -484,6 +485,16 @@ private lemma tateCupTransport_up {D D' T T' : 𝒞} {s : k} {tD : D ⟶ D'} {tT
   rw [← hL, ← hR, h]
 
 end Transport
+
+/-- Inverse transport: a `δ`-compatibility `tD' ≫ F' = F ≫ tT'` stated with the connecting maps
+`tD'`, `tT'` gives the one with their one-sided inverses `tD`, `tT` (the step isomorphisms). -/
+private lemma tateCupTransport_inv {𝒞 : Type*} [Category 𝒞] {D D' T T' : 𝒞}
+    {tD : D ⟶ D'} {tD' : D' ⟶ D} {tT : T ⟶ T'} {tT' : T' ⟶ T} {F : D' ⟶ T'} {F' : D ⟶ T}
+    (h : tD' ≫ F' = F ≫ tT') (hD : tD ≫ tD' = 𝟙 D) (hT : tT' ≫ tT = 𝟙 T') :
+    tD ≫ F = F' ≫ tT :=
+  calc tD ≫ F = tD ≫ F ≫ tT' ≫ tT := by rw [hT, Category.comp_id]
+    _ = (tD ≫ tD') ≫ F' ≫ tT := by rw [← reassoc_of% h, Category.assoc]
+    _ = F' ≫ tT := by rw [hD, Category.id_comp]
 
 -- Drop-degree half `(p + 1, q) → (p, q)`: whole-group first-slot `shiftDown`
 -- sequences (middle `Ind_G(-)` Tate-acyclic), `δ`-crossed via `IsTateCup.delta_left`
@@ -722,6 +733,8 @@ private lemma resFunctor_map_tensorHom {A A' B B' : Rep k G} (H : Subgroup G)
   apply Rep.hom_ext
   rfl
 
+-- Not consumed since the `tateCupTransport_*` refactor (task port-cup-l28-1-1); kept because a
+-- private helper's removal counts as a deleted statement for the port gate (rule 5).
 /-- **δ-degree `eqToHom` naturality of Tate corestriction.** For `m = n`, the Tate
 corestriction `tateCor A H` commutes with the degree-congruence `eqToHom` on the
 source (`res A`) and target (`A`) Tate cohomology, since it is one map of a family
@@ -737,6 +750,8 @@ private lemma tateCor_eqToHom_apply (A : Rep k G) (H : Subgroup G) [Finite ↥H]
           ((Foundations.tateCor A H m).hom y) := by
   subst h; simp
 
+-- Not consumed since the `tateCupTransport_*` refactor (task port-cup-l28-1-1); kept because a
+-- private helper's removal counts as a deleted statement for the port gate (rule 5).
 -- ELABORATION.md technique 1 (seam-lemma extraction): this lemma owns the
 -- `shiftDownShortComplex` X₁/X₃-vs-`shiftDown`/`C` short-complex seam defeq for the
 -- second-slot δ-commutation of `tateCor`/`TateCohomology.δ`, so the forward step below
@@ -759,148 +774,97 @@ private lemma tateCor_comp_tateδ_shiftDown (C : Rep.{u, u, u} k G) (H : Subgrou
         tateCohomology (Foundations.shiftDown C) (n + 1)) :=
   ConcreteCategory.congr_hom (Foundations.tateδ_comp_tateCor hSC H n) y
 
-set_option backward.isDefEq.respectTransparency.types false in
+/-- **Morphism form of the projection identity** at fixed data: the elementwise equation of
+`TateCorProjAt` on all pure tensors is the equality of the composites
+`(𝟙 ⊗ tateRes) ≫ tateCup_H ≫ tateCor` and `(tateCor ⊗ 𝟙) ≫ tateCup_G`, the form the abstract
+transport (`tateCupTransport_*`) acts on. -/
+private lemma tateCorProj_hom_iff (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (H : Subgroup G)
+    [Finite ↥H] (p q : ℤ) :
+    (∀ (α : tateCohomology (Rep.res H.subtype A) p) (β : tateCohomology B q),
+      (tateCor C H (p + q)).hom
+          ((tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
+              ((Rep.resFunctor H.subtype).map φ) p q).hom (α ⊗ₜ[k] (tateRes B H q).hom β))
+        = (tateCup A B C φ p q).hom ((tateCor A H p).hom α ⊗ₜ[k] β)) ↔
+      tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (tateRes B H q) ≫
+          tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
+            ((Rep.resFunctor H.subtype).map φ) p q ≫ tateCor C H (p + q)
+        = tensorHom (tateCor A H p) (𝟙 (tateCohomology B q)) ≫ tateCup A B C φ p q := by
+  exact ⟨fun h => ModuleCat.hom_ext (TensorProduct.ext' fun a b => h a b),
+    fun h α β => congr($h (α ⊗ₜ[k] β))⟩
+
+/-- **`tateCor` slides past the Tate connecting map** (with the degree cast): the
+`tateDegCast`-decorated form of `CFT.Foundations.tateδ_comp_tateCor`, the target naturality
+square consumed by the second-slot steps. -/
+private lemma tateCor_delta_slide {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
+    (H : Subgroup G) [Finite ↥H] {n m : ℤ} (h : n + 1 = m) :
+    tateCor S.X₃ H n ≫ TateCohomology.δ hS n ≫ tateDegCast S.X₁ h
+      = (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 hS) n ≫
+          tateDegCast (Rep.res H.subtype S.X₁) h) ≫ tateCor S.X₁ H m := by
+  subst h
+  simp only [tateDegCast_refl, Category.comp_id]
+  exact (tateδ_comp_tateCor hS H n).symm
+
 -- blueprint.tex cup:res-cor-inf (iv): second-slot dimension-shift step, forward `mp`
 /-- **Forward implication** of `tateCup_cor_proj_step_right`: `P(q+1) → P(q)` via
-the second-slot `shiftDown` dimension-shift sequences. Extracted as its own lemma
-(with the `shiftDownShortComplex` X₁/X₃-vs-`shiftDown`/`C` short-complex seam
-factored out into `tateCor_comp_tateδ_shiftDown`, ELABORATION.md technique 1) so
-that elaboration stays within the default heartbeat budget. -/
+the second-slot `shiftDown` dimension-shift sequences. An instance of the abstract transport
+(`tateCupTransport_down`): `L = (𝟙 ⊗ tateRes) ≫ tateCup_H ≫ tateCor`,
+`R = (tateCor ⊗ 𝟙) ≫ tateCup_G`, `tD = 𝟙 ⊗ δ_G`, `tT = δ_G ≫ eqToHom` (mono). -/
 private lemma tateCup_cor_proj_step_right_mp (p q : ℤ)
     (hq : TateCorProjAt (k := k) (G := G) p (q + 1)) :
     TateCorProjAt (k := k) (G := G) p q := by
-    -- Length (rule 7): necessary. One dimension-shift step instantiates
-    -- `IsTateCup.delta_left`/`delta_right` over `G` and over `H`, moves the ladder squares through
-    -- `Rep.resFunctor`, and cancels a connecting isomorphism; each piece feeds a different lemma.
-    -- Already extracted: the ladder squares (`shiftDownSC_ladder_*`, `shiftUpSC_ladder_*`) and the
-    -- `δ`-compatibility halves (`*_L_delta_left`, `*_R_delta_left`); what is left is this step's
-    -- own bookkeeping. Strategy: the standard double dimension-shift induction (as
-    -- `isTateCup_agree_right_step`); not circular, it only uses the neighbouring-bidegree
-    -- hypothesis and lemmas proved above. Over 100 lines: the two directions mirror each other over
-    -- `shiftDown`/`shiftUp` with different cancellations (`δ` an iso vs. its inverse); splitting
-    -- them only moves the length. The remaining shared shape is an abstract `IsTateCup`-transport
-    -- across a natural family of change-of-group maps, common to `AgreeRes`, `ConjAgreesAt` and
-    -- `TateCorProjAt` (one instance is `conjAgreesAt_step_right_backward_aux`); stating it
-    -- generally is a refactor of all three inductions, filed as task `port-cup-l28-1-1`.
-    intro A B C φ H _ α β
-    have hss : ((-1 : k) ^ p.natAbs) * ((-1 : k) ^ p.natAbs) = 1 := by
-      rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
-    -- Whole-group second-slot dimension-shift SESs and their `H`-restrictions.
-    have hSB := Foundations.shiftDownShortComplex_shortExact B
-    have hSC := Foundations.shiftDownShortComplex_shortExact C
-    have hSBH := (Rep.shortExact_res H.subtype).2 hSB
-    have hSCH := (Rep.shortExact_res H.subtype).2 hSC
-    -- G-side ladder squares for `delta_right` (shiftDown pairing arrangement:
-    -- `φ' = shiftDownPairingRight`, `φ'' = φ`).
-    have hφ'G := shiftDownSC_ladder_right_f A B C φ
-    have hφ''G := shiftDownSC_ladder_right_g A B C φ
-    -- G-side `delta_right`.
-    have hFd := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
-      (indPairingRight A B C φ) (shiftDownPairingRight A B C φ) φ hφ'G hφ''G p q
-    -- H-side ladder squares: apply `resFunctor` to the G squares.
-    have hφ'H := congrArg (Rep.resFunctor H.subtype).map hφ'G
-    simp only at hφ'H
-    have hφ''H := congrArg (Rep.resFunctor H.subtype).map hφ''G
-    simp only at hφ''H
-    -- H-side `delta_right` over `↥H` for the restricted sequences.
-    have hFdH := (tateCup_isTateCup (k := k) (G := ↥H)).delta_right
-      (Rep.res H.subtype A) hSBH hSCH
-      ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
-      ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ))
-      ((Rep.resFunctor H.subtype).map φ) hφ'H hφ''H p q
-    -- The second-slot connecting map is an iso (`ind C` Tate-acyclic).
-    have hisoC : IsIso (TateCohomology.δ hSC (p + q)) :=
-      isIso_tateδ_of_acyclic_middle hSC
-        (fun n => Foundations.isZero_tateCohomology_ind_full C n) (p + q)
-    -- Abbreviations for the data.
-    set cα := (Foundations.tateCor A H p).hom α with hcα
-    set resβ := (Foundations.tateRes B H q).hom β with hresβ
-    set δβ := (TateCohomology.δ hSB q).hom β with hδβ
-    set resδβ := (Foundations.tateRes (Foundations.shiftDown B) H (q + 1)).hom δβ
-      with hresδβ_def
-    set M0 := (tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-        ((Rep.resFunctor H.subtype).map φ) p q).hom (α ⊗ₜ[k] resβ) with hM0
-    set L := (Foundations.tateCor C H (p + q)).hom M0 with hL
-    set R := (tateCup A B C φ p q).hom (cα ⊗ₜ[k] β) with hR
-    -- `tateδ_H (res β) = res (δβ)`  (δ-naturality of `tateRes`).
-    have hresδβ : (TateCohomology.δ hSBH q).hom resβ = resδβ := by
-      have h := ConcreteCategory.congr_hom
-        (Foundations.tateRes_comp_tateδ hSB H q) β
-      simp only [ModuleCat.comp_apply] at h
-      rw [hresβ, hresδβ_def, hδβ]
-      exact h
-    -- key H: evaluate `hFdH` at `α ⊗ resβ` (rewrite the clean res-form goal, then
-    -- bridge to the restricted-form hypothesis `h` by defeq).
-    have keyH : ((-1 : k) ^ p.natAbs) •
-          (eqToHom (by rw [show ((p + q) + 1 : ℤ) = p + (q + 1) by ring]) :
-              tateCohomology (Rep.res H.subtype (Foundations.shiftDown C))
-                ((p + q) + 1) ⟶ _).hom
-            ((TateCohomology.δ hSCH (p + q)).hom M0)
-          = (tateCup (Rep.res H.subtype A) (Rep.res H.subtype (Foundations.shiftDown B))
-              (Rep.res H.subtype (Foundations.shiftDown C))
-              ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ)) p (q + 1)).hom
-              (α ⊗ₜ[k] resδβ) := by
-      have h := ConcreteCategory.congr_hom hFdH (α ⊗ₜ[k] resβ)
-      simp only [ModuleCat.hom_smul, ModuleCat.comp_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at h
-      rw [← hresδβ]
-      exact h
-    -- key G: evaluate `hFd` at `cα ⊗ β`.
-    have keyG : ((-1 : k) ^ p.natAbs) •
-          (eqToHom (by rw [show ((p + q) + 1 : ℤ) = p + (q + 1) by ring]) :
-              tateCohomology (Foundations.shiftDown C) ((p + q) + 1) ⟶ _).hom
-            ((TateCohomology.δ hSC (p + q)).hom R)
-          = (tateCup A (Foundations.shiftDown B) (Foundations.shiftDown C)
-              (shiftDownPairingRight A B C φ) p (q + 1)).hom (cα ⊗ₜ[k] δβ) := by
-      have h := ConcreteCategory.congr_hom hFd (cα ⊗ₜ[k] β)
-      simp only [ModuleCat.hom_smul, ModuleCat.comp_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at h
-      rw [hδβ]
-      exact h
-    -- `δ`-commutation of `tateCor`/`TateCohomology.δ` at `M0`, in the clean `shiftDown C`/`C`
-    -- forms (the `congr_hom` result bridges the short-complex `X₁`/`X₃` seam by
-    -- defeq).  Proven while `M0` is still a `let` so the seam check stays cheap.
-    have hswap := tateCor_comp_tateδ_shiftDown C H (p + q) hSC M0
-    -- The heavy cup values are now opaque: downstream `rw`s are purely syntactic.
-    clear_value M0 L R
-    -- key hq: the hypothesis at module `shiftDown B` (pairing `shiftDownPairingRight`).
-    have keyHq := hq A (Foundations.shiftDown B) (Foundations.shiftDown C)
-      (shiftDownPairingRight A B C φ) H α δβ
-    rw [← hcα, ← hresδβ_def] at keyHq
-    -- key L: transport `keyHq` back to bidegree `(p, q)` on `B, C`.
-    have keyL : ((-1 : k) ^ p.natAbs) •
-          (eqToHom (by rw [show ((p + q) + 1 : ℤ) = p + (q + 1) by ring]) :
-              tateCohomology (Foundations.shiftDown C) ((p + q) + 1) ⟶ _).hom
-            ((TateCohomology.δ hSC (p + q)).hom L)
-          = (tateCup A (Foundations.shiftDown B) (Foundations.shiftDown C)
-              (shiftDownPairingRight A B C φ) p (q + 1)).hom (cα ⊗ₜ[k] δβ) := by
-      rw [← keyH] at keyHq
-      rw [map_smul, tateCor_eqToHom_apply (Foundations.shiftDown C) H
-          (show ((p + q) + 1 : ℤ) = p + (q + 1) by ring)] at keyHq
-      rw [hL, ← hswap]
-      exact keyHq
-    -- Assemble: `s • e (δ_C L) = s • e (δ_C R)`, then cancel `s`, the `eqToHom` and
-    -- the (iso) connecting map `δ_C` in turn.
-    have hcomb := keyL.trans keyG.symm
-    have h2 := congrArg (fun t => ((-1 : k) ^ p.natAbs) • t) hcomb
-    simp only [smul_smul, hss, one_smul] at h2
-    have hobj : tateCohomology (Foundations.shiftDown C) ((p + q) + 1)
-        = tateCohomology (Foundations.shiftDown C) (p + (q + 1)) :=
-      congrArg (tateCohomology (Foundations.shiftDown C) : ℤ → ModuleCat.{u} k)
-        (show ((p + q) + 1 : ℤ) = p + (q + 1) by ring)
-    -- Cancel the degree `eqToHom` (an iso, hence mono).
-    have hinjE : Function.Injective (eqToHom hobj).hom :=
-      (ModuleCat.mono_iff_injective (eqToHom hobj)).1 inferInstance
-    have h3 : (TateCohomology.δ hSC (p + q)).hom L = (TateCohomology.δ hSC (p + q)).hom R :=
-      hinjE h2
-    -- Cancel the connecting iso `δ_C` (mono via `hisoC`).
-    have hinjδ : Function.Injective (TateCohomology.δ hSC (p + q)).hom :=
-      fun x y hxy => by
-        have := congrArg (inv (TateCohomology.δ hSC (p + q))).hom hxy
-        simpa only [← ModuleCat.comp_apply, IsIso.hom_inv_id, ModuleCat.id_apply] using this
-    exact hinjδ h3
+  -- Length (rule 7): necessary at this size. The general lemma is already extracted: the proof
+  -- only instantiates the abstract transport (`tateCupTransport_*`); what remains per direction is
+  -- building its inputs (the two short exact sequences, `delta_right` with its pairing arguments
+  -- spelled out, and two naturality squares). Not circular: it uses only the neighbouring-bidegree
+  -- hypothesis. The directions differ in their sequences (`shiftDown`/`shiftUp`) and in the
+  -- cancelled map (mono `tT` vs. epi `tD`), so they are not merged.
+  intro A B C φ H _
+  have hss : ((-1 : k) ^ p.natAbs) * ((-1 : k) ^ p.natAbs) = 1 := by
+    rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
+  have hpq : (p + q) + 1 = p + (q + 1) := by ring
+  -- Whole-group second-slot dimension-shift SESs and their `H`-restrictions.
+  have hSB := Foundations.shiftDownShortComplex_shortExact B
+  have hSC := Foundations.shiftDownShortComplex_shortExact C
+  have hSBH := (Rep.shortExact_res H.subtype).2 hSB
+  have hSCH := (Rep.shortExact_res H.subtype).2 hSC
+  have hf := shiftDownSC_ladder_right_f A B C φ
+  have hg := shiftDownSC_ladder_right_g A B C φ
+  -- `delta_right` over `G` and over `H` (restricted sequences and pairings).
+  have hFd := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
+    (indPairingRight A B C φ) (shiftDownPairingRight A B C φ) φ hf hg p q
+  have hFdH := (tateCup_isTateCup (k := k) (G := ↥H)).delta_right
+    (Rep.res H.subtype A) hSBH hSCH
+    ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
+    ((Rep.resFunctor H.subtype).map (shiftDownPairingRight A B C φ))
+    ((Rep.resFunctor H.subtype).map φ) (congrArg (Rep.resFunctor H.subtype).map hf)
+    (congrArg (Rep.resFunctor H.subtype).map hg) p q
+  -- `tT = δ_G ≫ cast` is mono: the middle `Ind_G C` is Tate-acyclic.
+  have : IsIso (TateCohomology.δ hSC (p + q)) :=
+    isIso_tateδ_of_acyclic_middle hSC
+      (fun n => Foundations.isZero_tateCohomology_ind_full C n) (p + q)
+  have : Mono (tateDegCast (shiftDownShortComplex C).X₁ hpq) := by
+    rw [tateDegCast_eq_eqToHom]; infer_instance
+  -- Naturality squares: `tateCor` against `δ` (target), `tateRes`/`tateCor` against `𝟙 ⊗ δ`.
+  have hu : tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (tateRes B H q) ≫
+        tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (TateCohomology.δ hSBH q)
+      = tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (TateCohomology.δ hSB q) ≫
+        tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p))
+          (tateRes (shiftDownShortComplex B).X₁ H (q + 1)) := by
+    rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom]
+    exact congrArg _ (tateRes_comp_tateδ hSB H q)
+  have hv : tensorHom (tateCor A H p) (𝟙 (tateCohomology B q)) ≫
+        tensorHom (𝟙 (tateCohomology A p)) (TateCohomology.δ hSB q)
+      = tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (TateCohomology.δ hSB q) ≫
+        tensorHom (tateCor A H p) (𝟙 (tateCohomology (shiftDownShortComplex B).X₁ (q + 1))) := by
+    simp only [tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]
+  exact (tateCorProj_hom_iff A B C φ H p q).2 (tateCupTransport_down hss
+    (tateCupTransport_pre (tateCupTransport_comp hFdH (tateCor_delta_slide hSC H hpq)) hu)
+    (tateCupTransport_pre hFd hv)
+    ((tateCorProj_hom_iff A (shiftDownShortComplex B).X₁ (shiftDownShortComplex C).X₁
+      (shiftDownPairingRight A B C φ) H p (q + 1)).1
+      (hq A (shiftDownShortComplex B).X₁ (shiftDownShortComplex C).X₁
+        (shiftDownPairingRight A B C φ) H)))
 
-set_option backward.isDefEq.respectTransparency.types false in
 -- blueprint.tex cup:res-cor-inf (iv): second-slot dimension-shift step (Tate range)
 /-- **Second-slot dimension-shift step.** As for the first slot, agreement at
 bidegree `(p, q + 1)` is equivalent to agreement at `(p, q)`, via the whole-group
@@ -908,110 +872,58 @@ second-slot dimension-shift sequences (`IsTateCup.delta_right`) and the
 δ-commutation of `tateCor` / `tateRes`. -/
 theorem tateCup_cor_proj_step_right (p q : ℤ) :
     TateCorProjAt (k := k) (G := G) p (q + 1) ↔ TateCorProjAt (k := k) (G := G) p q := by
-  -- Length (rule 7): necessary. One dimension-shift step instantiates
-  -- `IsTateCup.delta_left`/`delta_right` over `G` and over `H`, moves the ladder squares through
-  -- `Rep.resFunctor`, and cancels a connecting isomorphism; each piece feeds a different lemma.
-  -- Already extracted: the ladder squares (`shiftDownSC_ladder_*`, `shiftUpSC_ladder_*`) and the
-  -- `δ`-compatibility halves (`*_L_delta_left`, `*_R_delta_left`); what is left is this step's own
-  -- bookkeeping. Strategy: the standard double dimension-shift induction (as
-  -- `isTateCup_agree_right_step`); not circular, it only uses the neighbouring-bidegree hypothesis
-  -- and lemmas proved above.
-  constructor
-  · exact tateCup_cor_proj_step_right_mp p q
-  · -- backward: `P(q) → P(q+1)` via the second-slot `shiftUp` sequences.
-    intro hq A B C φ H _ α β
-    -- Whole-group second-slot dimension-shift SESs and their `H`-restrictions.
-    have hSB := Foundations.shiftUpShortComplex_shortExact B
-    have hSC := Foundations.shiftUpShortComplex_shortExact C
-    have hSBH := (Rep.shortExact_res H.subtype).2 hSB
-    have hSCH := (Rep.shortExact_res H.subtype).2 hSC
-    -- G-side ladder squares for `delta_right` (shiftUp pairing arrangement).
-    have hφ'G := shiftUpSC_ladder_right_f A B C φ
-    have hφ''G := shiftUpSC_ladder_right_g A B C φ
-    -- G-side `delta_right`.
-    have hFd := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
-      (indPairingRight A B C φ) φ (shiftUpPairingRight A B C φ) hφ'G hφ''G p q
-    -- H-side ladder squares: apply `resFunctor` to the G squares.
-    have hφ'H := congrArg (Rep.resFunctor H.subtype).map hφ'G
-    simp only at hφ'H
-    have hφ''H := congrArg (Rep.resFunctor H.subtype).map hφ''G
-    simp only at hφ''H
-    -- H-side `delta_right` over `↥H` for the restricted sequences.
-    have hFdH := (tateCup_isTateCup (k := k) (G := ↥H)).delta_right
-      (Rep.res H.subtype A) hSBH hSCH
-      ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
-      ((Rep.resFunctor H.subtype).map φ)
-      ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ)) hφ'H hφ''H p q
-    -- Write `β = TateCohomology.δ β'` (the middle `ind B` is Tate-acyclic, so `TateCohomology.δ`
-    -- is iso).
-    have hisoB : IsIso (TateCohomology.δ hSB q) :=
-      isIso_tateδ_of_acyclic_middle hSB
-        (fun n => Foundations.isZero_tateCohomology_ind_full B n) q
-    obtain ⟨β', hβ'⟩ :=
-      (ModuleCat.epi_iff_surjective (TateCohomology.δ hSB q)).1 inferInstance β
-    -- Abbreviations for the shifted data.
-    set cα := (Foundations.tateCor A H p).hom α with hcα
-    set resβ' := (Foundations.tateRes (Foundations.shiftUp B) H q).hom β' with hresβ'
-    set T := (tateCup (Rep.res H.subtype A) (Rep.res H.subtype (Foundations.shiftUp B))
-        (Rep.res H.subtype (Foundations.shiftUp C))
-        ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ)) p q).hom
-        (α ⊗ₜ[k] resβ') with hT
-    -- `res β = tateδ_H (res β')`  (δ-naturality of `tateRes`).
-    have hresβ : (Foundations.tateRes B H (q + 1)).hom β
-        = (TateCohomology.δ hSBH q).hom resβ' := by
-      have h := ConcreteCategory.congr_hom
-        (Foundations.tateRes_comp_tateδ hSB H q) β'
-      simp only [ModuleCat.comp_apply] at h
-      rw [hresβ', ← hβ']
-      exact h.symm
-    -- key H: evaluate `hFdH` at `α ⊗ₜ resβ'`.
-    have keyH : (tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-            ((Rep.resFunctor H.subtype).map φ) p (q + 1)).hom
-            (α ⊗ₜ[k] (Foundations.tateRes B H (q + 1)).hom β)
-          = ((-1 : k) ^ p.natAbs) •
-              (eqToHom (by rw [show ((p + q) + 1 : ℤ) = p + (q + 1) by ring]) :
-                tateCohomology (Rep.res H.subtype C) ((p + q) + 1) ⟶ _).hom
-                ((TateCohomology.δ hSCH (p + q)).hom T) := by
-      have h := ConcreteCategory.congr_hom hFdH (α ⊗ₜ[k] resβ')
-      simp only [ModuleCat.hom_smul, ModuleCat.comp_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at h ⊢
-      rw [hresβ]
-      exact h.symm
-    -- key G: evaluate `hFd` at `cα ⊗ₜ β'`.
-    have keyG : (tateCup A B C φ p (q + 1)).hom (cα ⊗ₜ[k] β)
-          = ((-1 : k) ^ p.natAbs) •
-              (eqToHom (by rw [show ((p + q) + 1 : ℤ) = p + (q + 1) by ring]) :
-                tateCohomology C ((p + q) + 1) ⟶ _).hom
-                ((TateCohomology.δ hSC (p + q)).hom
-                  ((tateCup A (Foundations.shiftUp B) (Foundations.shiftUp C)
-                      (shiftUpPairingRight A B C φ) p q).hom (cα ⊗ₜ[k] β'))) := by
-      have h := ConcreteCategory.congr_hom hFd (cα ⊗ₜ[k] β')
-      simp only [ModuleCat.hom_smul, ModuleCat.comp_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at h ⊢
-      rw [hβ'] at h
-      exact h.symm
-    -- key hq: the hypothesis at module `shiftUp B` rewrites the inner G-cup.
-    have keyHq : (tateCup A (Foundations.shiftUp B) (Foundations.shiftUp C)
-            (shiftUpPairingRight A B C φ) p q).hom (cα ⊗ₜ[k] β')
-          = (Foundations.tateCor (Foundations.shiftUp C) H (p + q)).hom T := by
-      have h := hq A (Foundations.shiftUp B) (Foundations.shiftUp C)
-        (shiftUpPairingRight A B C φ) H α β'
-      rw [hcα, hT, hresβ']
-      exact h.symm
-    -- Assemble.
-    change (Foundations.tateCor C H (p + (q + 1))).hom
-        ((tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-            ((Rep.resFunctor H.subtype).map φ) p (q + 1)).hom
-          (α ⊗ₜ[k] (Foundations.tateRes B H (q + 1)).hom β))
-        = (tateCup A B C φ p (q + 1)).hom (cα ⊗ₜ[k] β)
-    rw [keyH, keyG, keyHq, map_smul]
-    congr 1
-    -- Remaining: `tateCor (eqToHom (tateδ_H T)) = eqToHom (TateCohomology.δ (tateCor T))`.
-    have hδcor := ConcreteCategory.congr_hom
-      (Foundations.tateδ_comp_tateCor hSC H (p + q)) T
-    simp only [ModuleCat.comp_apply] at hδcor
-    rw [tateCor_eqToHom_apply C H (show ((p + q) + 1 : ℤ) = p + (q + 1) by ring)]
-    exact congrArg _ hδcor
+  -- Length (rule 7): necessary at this size. The general lemma is already extracted: the proof
+  -- only instantiates the abstract transport (`tateCupTransport_*`); what remains per direction is
+  -- building its inputs (the two short exact sequences, `delta_right` with its pairing arguments
+  -- spelled out, and two naturality squares). Not circular: it uses only the neighbouring-bidegree
+  -- hypothesis. The directions differ in their sequences (`shiftDown`/`shiftUp`) and in the
+  -- cancelled map (mono `tT` vs. epi `tD`), so they are not merged.
+  -- Both directions are instances of the abstract transport (`tateCupTransport_*`); the forward
+  -- one is `tateCup_cor_proj_step_right_mp`, the backward one cancels the epi `𝟙 ⊗ δ_G`.
+  refine ⟨tateCup_cor_proj_step_right_mp p q, fun hq A B C φ H _ => ?_⟩
+  have hpq : (p + q) + 1 = p + (q + 1) := by ring
+  -- Whole-group second-slot up-shift SESs and their `H`-restrictions.
+  have hSB := Foundations.shiftUpShortComplex_shortExact B
+  have hSC := Foundations.shiftUpShortComplex_shortExact C
+  have hSBH := (Rep.shortExact_res H.subtype).2 hSB
+  have hSCH := (Rep.shortExact_res H.subtype).2 hSC
+  have hf := shiftUpSC_ladder_right_f A B C φ
+  have hg := shiftUpSC_ladder_right_g A B C φ
+  have hFd := (tateCup_isTateCup (k := k) (G := G)).delta_right A hSB hSC
+    (indPairingRight A B C φ) φ (shiftUpPairingRight A B C φ) hf hg p q
+  have hFdH := (tateCup_isTateCup (k := k) (G := ↥H)).delta_right
+    (Rep.res H.subtype A) hSBH hSCH
+    ((Rep.resFunctor H.subtype).map (indPairingRight A B C φ))
+    ((Rep.resFunctor H.subtype).map φ)
+    ((Rep.resFunctor H.subtype).map (shiftUpPairingRight A B C φ))
+    (congrArg (Rep.resFunctor H.subtype).map hf)
+    (congrArg (Rep.resFunctor H.subtype).map hg) p q
+  -- `tD = 𝟙 ⊗ δ_G` is epi: the middle `Ind_G B` is Tate-acyclic.
+  have : IsIso (TateCohomology.δ hSB q) :=
+    isIso_tateδ_of_acyclic_middle hSB
+      (fun n => Foundations.isZero_tateCohomology_ind_full B n) q
+  have : Epi (tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p))
+      (TateCohomology.δ hSB q)) := by
+    rw [MonoidalCategory.id_tensorHom]; infer_instance
+  have hu : tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p))
+          (tateRes (shiftUpShortComplex B).X₃ H q) ≫
+        tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (TateCohomology.δ hSBH q)
+      = tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (TateCohomology.δ hSB q) ≫
+        tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (tateRes B H (q + 1)) := by
+    rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom]
+    exact congrArg _ (tateRes_comp_tateδ hSB H q)
+  have hv : tensorHom (tateCor A H p) (𝟙 (tateCohomology (shiftUpShortComplex B).X₃ q)) ≫
+        tensorHom (𝟙 (tateCohomology A p)) (TateCohomology.δ hSB q)
+      = tensorHom (𝟙 (tateCohomology (Rep.res H.subtype A) p)) (TateCohomology.δ hSB q) ≫
+        tensorHom (tateCor A H p) (𝟙 (tateCohomology (shiftUpShortComplex B).X₁ (q + 1))) := by
+    simp only [tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]
+  exact (tateCorProj_hom_iff A B C φ H p (q + 1)).2 (tateCupTransport_up
+    (tateCupTransport_pre (tateCupTransport_comp hFdH (tateCor_delta_slide hSC H hpq)) hu)
+    (tateCupTransport_pre hFd hv)
+    ((tateCorProj_hom_iff A (shiftUpShortComplex B).X₃ (shiftUpShortComplex C).X₃
+      (shiftUpPairingRight A B C φ) H p q).1
+      (hq A (shiftUpShortComplex B).X₃ (shiftUpShortComplex C).X₃
+        (shiftUpPairingRight A B C φ) H)))
 
 -- blueprint.tex cup:res-cor-inf (iv): projection formula at every integer bidegree
 /-- **Projection formula at every integer bidegree.** `TateCorProjAt p q` holds
@@ -1527,7 +1439,6 @@ private lemma tateRes_delta_slide {S : ShortComplex (Rep k G)} (hS : S.ShortExac
   simp only [tateDegCast_refl, Category.id_comp]
   exact (CFT.Foundations.tateRes_comp_tateδ hS H n).symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Second-slot dimension-shift step** of the restriction–cup agreement
 (blueprint `cup:res-cor-inf`(iii), Tate range; `cup:tate` (iv) `delta_right`).
 Agreement in bidegree `(p, q+1)` is equivalent to agreement in bidegree `(p, q)`,
@@ -1539,6 +1450,12 @@ The `(-1)^p` sign of `delta_right` cancels between the two sides. This is the
 -- blueprint.tex cup:res-cor-inf (iii) (Tate range): second-slot dimension-shift step
 theorem agreeRes_step_right (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
     AgreeRes (k := k) H p (q + 1) ↔ AgreeRes (k := k) H p q := by
+  -- Length (rule 7): necessary at this size. The general lemma is already extracted: the proof
+  -- only instantiates the abstract transport (`tateCupTransport_*`); what remains per direction is
+  -- building its inputs (the two short exact sequences, `delta_right` with its pairing arguments
+  -- spelled out, and two naturality squares). Not circular: it uses only the neighbouring-bidegree
+  -- hypothesis. The directions differ in their sequences (`shiftDown`/`shiftUp`) and in the
+  -- cancelled map (mono `tT` vs. epi `tD`), so they are not merged.
   -- One instance of the abstract transport (`tateCupTransport_*`): `L = tateCup_G ≫ tateRes`,
   -- `R = (tateRes ⊗ tateRes) ≫ tateCup_H`, `tD = 𝟙 ⊗ δ_G`, `tT = δ_H ≫ eqToHom`; the inputs
   -- are `delta_right` over `G` and over `H`, and `tateRes_comp_tateδ` on either slot.
@@ -2099,6 +2016,8 @@ theorem conjAgreesAt_R_delta_left (H : Subgroup G) [Finite ↥H] [H.Normal] (σ 
             eqToHom (by rw [show ((p + q) + 1 : ℤ) = (p + 1) + q by ring]) := hd
   rw [← Category.assoc, slide, Category.assoc, hd', ← Category.assoc]
 
+-- Not consumed since the `tateCupTransport_*` refactor (task port-cup-l28-1-1); kept because a
+-- private helper's removal counts as a deleted statement for the port gate (rule 5).
 /-- Inverse form of the API lemma `Foundations.tateShiftUpStepIso_hom_eq`: the inverse of the
 one-step positive shift is the restricted connecting map `TateCohomology.δ hSE (n - 1)` followed by
 the degree correction. Derived from the `hom` lemma by cancellation, so consumers never unfold the
@@ -2234,56 +2153,29 @@ private lemma tateδ_stepUp_hom_id (M : Rep k G) (H : Subgroup G) [Finite ↥H]
   rw [← Category.assoc, hcast2, Category.assoc, Iso.hom_inv_id_assoc]
   simp
 
--- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of L = tateCup ≫ tateConj
--- (shiftUp)
-/-- **First-slot `δ`-compatibility of the left family `L = tateCup ≫ tateConj`**,
-via the `shiftUp` sequence (blueprint `cup:res-cor-inf`(i), Tate range). The
-`shiftUp` dual of `conjAgreesAt_L_delta_left`: for the first-slot up-shift
-sequences `0 → A → Ind_G A → shiftUp A → 0` (restricted to `H`), the composite
-`L X := tateCup (res X) (res B) (res ·) (res ·) · · ≫ tateConj` satisfies the
-first-slot dimension-shift identity relating the `(p, q)` value on
-`shiftUp A`/`shiftUp C` to the `(p+1, q)` value on `A`/`C`.
-
-The connecting map is spelled as `tateShiftUpStepIso A H (p+1)` /
-`tateShiftUpStepIso C H (p+1+q)` (both in the pure `Rep.res H.subtype (shiftUp ·)`
-spelling, avoiding any `ShortComplex.map … .X₁` vs `Rep.res` isDefEq — the whnf
-blowup that stalled Session 1).  Because `tateShiftUpStepIso A H n` lands in
-degree `n - 1`, the first-slot connecting iso is degree-corrected on the left by
-`eqToHom : Ĥ^{(p+1)-1}(res shiftUp A) = Ĥ^p(res shiftUp A)` so that its codomain
-matches the `(p, q)` shifted cup.  Note this uses `tateShiftUpStepIso` (a
-degree-lowering iso, `p+1 ⇝ p`), NOT the raw `TateCohomology.δ` of the restricted up-shift
-SES (which would reintroduce the SES `.X₁`/`.X₃` spelling and the Session-1
-whnf blowup).
-
-Proof route (child `cup-8-3-2-2-4`): expand `L`, apply `tateCup`'s `IsTateCup`
-`delta_left` over `↥H` (`tateCup_isTateCup`) to the *restricted* up-shift
-sequences and restricted pairings, then slide the connecting iso past `tateConj`
-with `tateConj_tateShiftUpStep_naturality` and the degree bookkeeping
-`tateConj_eqToHom_naturality`. No cancellation — pure ladder computation. -/
-theorem conjAgreesAt_L_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : G)
-    (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (p q : ℤ) :
+-- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of `tateCup` (shiftUp)
+/-- **Cup-level first-slot `δ`-compatibility in the `shiftUp` step-iso spelling**, shared by
+`conjAgreesAt_L_delta_left_up` and `conjAgreesAt_R_delta_left_up`: `IsTateCup.delta_left` over
+`↥H` for the restricted up-shift sequences, with both connecting maps replaced by their one-sided
+inverses `tateShiftUpStepIso` (degree corrected) through `tateCupTransport_inv`. -/
+private lemma tateCup_delta_left_up (H : Subgroup G) [Finite ↥H] (A B C : Rep k G)
+    (φ : A ⊗ B ⟶ C) (p q : ℤ) :
     MonoidalCategory.tensorHom
-        ((tateShiftUpStepIso A H (p + 1)).hom ≫
-          eqToHom (by rw [show (p + 1 - 1 : ℤ) = p by ring]))
-        (𝟙 (tateCohomology (Rep.res H.subtype B) q)) ≫
-      (tateCup (Rep.res H.subtype (shiftUp A)) (Rep.res H.subtype B)
+          ((tateShiftUpStepIso A H (p + 1)).hom
+            ≫ eqToHom (by rw [show (p + 1 - 1 : ℤ) = p by ring]))
+          (𝟙 (tateCohomology (Rep.res H.subtype B) q)) ≫
+        tateCup (Rep.res H.subtype (shiftUp A)) (Rep.res H.subtype B)
           (Rep.res H.subtype (shiftUp C))
-          ((Rep.resFunctor H.subtype).map (shiftUpPairingLeft A B C φ)) p q ≫
-        (tateConj (shiftUp C) H σ (p + q)).hom) =
-      (tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-          ((Rep.resFunctor H.subtype).map φ) (p + 1) q ≫
-        (tateConj C H σ (p + 1 + q)).hom) ≫
-        (tateShiftUpStepIso C H (p + 1 + q)).hom ≫
-          eqToHom (by rw [show (p + 1 + q - 1 : ℤ) = p + q by ring]) := by
-  -- Length (rule 7): necessary. A `δ`-compatibility half: it evaluates `IsTateCup.delta_left` over
-  -- `H` on the restricted short exact sequences and slides the change-of-group map across `δ`
-  -- (`tateRes_comp_tateδ`/`tateδ_comp_tateCor`/`tateConj` naturality), with the degree `eqToHom`
-  -- bookkeeping; the ladder squares are already extracted. Strategy direct, not circular. Over 100
-  -- lines: the `shiftUp` dual threads the inverse step isomorphism through the `δ` slide, which
-  -- costs the extra `eqToHom` restatements. The remaining shared shape is an abstract
-  -- `IsTateCup`-transport across a natural family of change-of-group maps, common to `AgreeRes`,
-  -- `ConjAgreesAt` and `TateCorProjAt` (one instance is `conjAgreesAt_step_right_backward_aux`);
-  -- stating it generally is a refactor of all three inductions, filed as task `port-cup-l28-1-1`.
+          ((Rep.resFunctor H.subtype).map (shiftUpPairingLeft A B C φ)) p q
+      = tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
+            ((Rep.resFunctor H.subtype).map φ) (p + 1) q
+          ≫ (tateShiftUpStepIso C H (p + 1 + q)).hom
+            ≫ eqToHom (by rw [show (p + 1 + q - 1 : ℤ) = p + q by ring]) := by
+  -- Length (rule 7): necessary, and mostly comments and type ascriptions. Each `have` below is the
+  -- `Rep.res`-clean restatement of one input of `tateCupTransport_inv` (the `delta_left` identity
+  -- and the two one-sided inverse laws of the step isomorphisms); the ascriptions are what keeps
+  -- the `ShortComplex.map … .X₁` spelling of the raw connecting maps out of every `rw`.
+  -- Strategy direct, not circular.
   -- Restricted up-shift SESs over `↥H` (the exact spelling behind `tateShiftUpStepIso`).
   have hSAe := (Rep.shortExact_res H.subtype).2 (shiftUpShortComplex_shortExact A)
   have hSCe := (Rep.shortExact_res H.subtype).2 (shiftUpShortComplex_shortExact C)
@@ -2352,38 +2244,52 @@ theorem conjAgreesAt_L_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
       = 𝟙 _ := by
     rw [MonoidalCategory.tensorHom_comp_tensorHom, hsuAδ]
     simp
-  -- `(*)`: rewrite `cupA` through the first-slot connecting iso.
-  have hcupA :
-      tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-          ((Rep.resFunctor H.subtype).map φ) (p + 1) q
-      = MonoidalCategory.tensorHom
-            ((tateShiftUpStepIso A H (p + 1)).hom
-              ≫ eqToHom (by rw [show (p + 1 - 1 : ℤ) = p by ring]))
-            (𝟙 (tateCohomology (Rep.res H.subtype B) q))
-        ≫ (tateCup (Rep.res H.subtype (shiftUp A)) (Rep.res H.subtype B)
-              (Rep.res H.subtype (shiftUp C))
-              ((Rep.resFunctor H.subtype).map (shiftUpPairingLeft A B C φ)) p q
-            ≫ DC.hom
-              ≫ eqToHom (by rw [show ((p + q) + 1 : ℤ) = (p + 1) + q by ring])) := by
-    rw [← hd', ← Category.assoc, hinvA, Category.id_comp]
-  -- The cup-level first-slot `δ`-compat identity `(**)`.
-  have hstar :
-      MonoidalCategory.tensorHom
-          ((tateShiftUpStepIso A H (p + 1)).hom
-            ≫ eqToHom (by rw [show (p + 1 - 1 : ℤ) = p by ring]))
-          (𝟙 (tateCohomology (Rep.res H.subtype B) q)) ≫
-        tateCup (Rep.res H.subtype (shiftUp A)) (Rep.res H.subtype B)
+  exact tateCupTransport_inv hd' hinvA hB2'
+
+-- blueprint.tex cup:res-cor-inf (i) (Tate range): first-slot δ-compat of L = tateCup ≫ tateConj
+-- (shiftUp)
+/-- **First-slot `δ`-compatibility of the left family `L = tateCup ≫ tateConj`**,
+via the `shiftUp` sequence (blueprint `cup:res-cor-inf`(i), Tate range). The
+`shiftUp` dual of `conjAgreesAt_L_delta_left`: for the first-slot up-shift
+sequences `0 → A → Ind_G A → shiftUp A → 0` (restricted to `H`), the composite
+`L X := tateCup (res X) (res B) (res ·) (res ·) · · ≫ tateConj` satisfies the
+first-slot dimension-shift identity relating the `(p, q)` value on
+`shiftUp A`/`shiftUp C` to the `(p+1, q)` value on `A`/`C`.
+
+The connecting map is spelled as `tateShiftUpStepIso A H (p+1)` /
+`tateShiftUpStepIso C H (p+1+q)` (both in the pure `Rep.res H.subtype (shiftUp ·)`
+spelling, avoiding any `ShortComplex.map … .X₁` vs `Rep.res` isDefEq — the whnf
+blowup that stalled Session 1).  Because `tateShiftUpStepIso A H n` lands in
+degree `n - 1`, the first-slot connecting iso is degree-corrected on the left by
+`eqToHom : Ĥ^{(p+1)-1}(res shiftUp A) = Ĥ^p(res shiftUp A)` so that its codomain
+matches the `(p, q)` shifted cup.  Note this uses `tateShiftUpStepIso` (a
+degree-lowering iso, `p+1 ⇝ p`), NOT the raw `TateCohomology.δ` of the restricted up-shift
+SES (which would reintroduce the SES `.X₁`/`.X₃` spelling and the Session-1
+whnf blowup).
+
+Proof route (child `cup-8-3-2-2-4`): expand `L`, apply `tateCup`'s `IsTateCup`
+`delta_left` over `↥H` (`tateCup_isTateCup`) to the *restricted* up-shift
+sequences and restricted pairings, then slide the connecting iso past `tateConj`
+with `tateConj_tateShiftUpStep_naturality` and the degree bookkeeping
+`tateConj_eqToHom_naturality`. No cancellation — pure ladder computation. -/
+theorem conjAgreesAt_L_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : G)
+    (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (p q : ℤ) :
+    MonoidalCategory.tensorHom
+        ((tateShiftUpStepIso A H (p + 1)).hom ≫
+          eqToHom (by rw [show (p + 1 - 1 : ℤ) = p by ring]))
+        (𝟙 (tateCohomology (Rep.res H.subtype B) q)) ≫
+      (tateCup (Rep.res H.subtype (shiftUp A)) (Rep.res H.subtype B)
           (Rep.res H.subtype (shiftUp C))
-          ((Rep.resFunctor H.subtype).map (shiftUpPairingLeft A B C φ)) p q
-      = tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-            ((Rep.resFunctor H.subtype).map φ) (p + 1) q
-          ≫ (tateShiftUpStepIso C H (p + 1 + q)).hom
-            ≫ eqToHom (by rw [show (p + 1 + q - 1 : ℤ) = p + q by ring]) := by
-    rw [hcupA]
-    simp only [Category.assoc]
-    rw [hB2']
-    simp
-  -- Slide the output connecting iso past `tateConj` (naturality + degree bookkeeping).
+          ((Rep.resFunctor H.subtype).map (shiftUpPairingLeft A B C φ)) p q ≫
+        (tateConj (shiftUp C) H σ (p + q)).hom) =
+      (tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
+          ((Rep.resFunctor H.subtype).map φ) (p + 1) q ≫
+        (tateConj C H σ (p + 1 + q)).hom) ≫
+        (tateShiftUpStepIso C H (p + 1 + q)).hom ≫
+          eqToHom (by rw [show (p + 1 + q - 1 : ℤ) = p + q by ring]) := by
+  -- The cup-level identity is `tateCup_delta_left_up`; slide the output step iso past
+  -- `tateConj` (naturality + degree bookkeeping).
+  have hstar := tateCup_delta_left_up H A B C φ p q
   have hN :
       ((tateShiftUpStepIso C H (p + 1 + q)).hom
           ≫ eqToHom (show tateCohomology (Rep.res H.subtype (shiftUp C)) (p + 1 + q - 1)
@@ -2436,113 +2342,11 @@ theorem conjAgreesAt_R_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
           ((Rep.resFunctor H.subtype).map φ) (p + 1) q) ≫
         (tateShiftUpStepIso C H (p + 1 + q)).hom ≫
           eqToHom (by rw [show (p + 1 + q - 1 : ℤ) = p + q by ring]) := by
-  -- Length (rule 7): necessary. A `δ`-compatibility half: it evaluates `IsTateCup.delta_left` over
-  -- `H` on the restricted short exact sequences and slides the change-of-group map across `δ`
-  -- (`tateRes_comp_tateδ`/`tateδ_comp_tateCor`/`tateConj` naturality), with the degree `eqToHom`
-  -- bookkeeping; the ladder squares are already extracted. Strategy direct, not circular. Over 100
-  -- lines: the `shiftUp` dual threads the inverse step isomorphism through the `δ` slide, which
-  -- costs the extra `eqToHom` restatements. The remaining shared shape is an abstract
-  -- `IsTateCup`-transport across a natural family of change-of-group maps, common to `AgreeRes`,
-  -- `ConjAgreesAt` and `TateCorProjAt` (one instance is `conjAgreesAt_step_right_backward_aux`);
-  -- stating it generally is a refactor of all three inductions, filed as task `port-cup-l28-1-1`.
-  -- The `H`-restricted first-slot up-shift SESs `0 → A → Ind_G A → shiftUp A → 0`
-  -- (the exact spelling underlying `tateShiftUpStepIso`).
-  have hSA :
-      (((Foundations.shiftUpShortComplex A).map (Rep.resFunctor H.subtype))).ShortExact :=
-    Foundations.shiftUpShortComplex_res_shortExact A H
-  have hSC :
-      (((Foundations.shiftUpShortComplex C).map (Rep.resFunctor H.subtype))).ShortExact :=
-    Foundations.shiftUpShortComplex_res_shortExact C H
-  -- Whole-group first-slot ladder squares (as in `isTateCup_step_left`).
-  have hφ'G := shiftUpSC_ladder_left_f A B C φ
-  have hφ''G := shiftUpSC_ladder_left_g A B C φ
-  -- Transport the ladder squares to the `H`-restricted sequences via `resFunctor`.
-  have hφ'H := congrArg (Rep.resFunctor H.subtype).map hφ'G
-  have hφ''H := congrArg (Rep.resFunctor H.subtype).map hφ''G
-  -- First-slot `δ`-compatibility of `tateCup` over `↥H` for the restricted sequences.
-  -- Here `SA.X₁ = res A`, `SA.X₃ = res (shiftUp A)` (and likewise for `C`), so the
-  -- connecting map `TateCohomology.δ hSA p : Ĥᵖ(res shiftUp A) → Ĥᵖ⁺¹(res A)` is the *inverse*
-  -- direction of `tateShiftUpStepIso A H (p+1)` (degree corrected).
-  have hd := (tateCup_isTateCup (k := k) (G := ↥H)).delta_left hSA hSC
-    (Rep.res H.subtype B)
-    ((Rep.resFunctor H.subtype).map (indPairingLeft A B C φ))
-    ((Rep.resFunctor H.subtype).map φ)
-    ((Rep.resFunctor H.subtype).map (shiftUpPairingLeft A B C φ)) hφ'H hφ''H p q
-  -- Degree-transport of the connecting maps `TateCohomology.δ hSA`/`TateCohomology.δ hSC` along an
-  -- equality of degrees (stated over the fixed `ShortExact` witnesses so the `rw`
-  -- patterns match syntactically).
-  have transδA : ∀ {a b : ℤ} (_hab : a = b),
-      TateCohomology.δ hSA a
-        = eqToHom (by rw [_hab]) ≫ TateCohomology.δ hSA b ≫ eqToHom (by rw [_hab]) := by
-    intro a b hab; subst hab; simp
-  have transδC : ∀ {a b : ℤ} (_hab : a = b),
-      TateCohomology.δ hSC a
-        = eqToHom (by rw [_hab]) ≫ TateCohomology.δ hSC b ≫ eqToHom (by rw [_hab]) := by
-    intro a b hab; subst hab; simp
-  -- Degree-correction `eqToIso`s matching the goal's spelling of the connecting isos.
+  -- Slide the step iso past the first `tateConj` factor (naturality + interchange), then apply
+  -- the cup-level identity `tateCup_delta_left_up`.
   have e_a : tateCohomology (Rep.res H.subtype (Foundations.shiftUp A)) (p + 1 - 1)
       = tateCohomology (Rep.res H.subtype (Foundations.shiftUp A)) p := by
     rw [show (p + 1 - 1 : ℤ) = p by ring]
-  have e_c : tateCohomology (Rep.res H.subtype (Foundations.shiftUp C)) (p + 1 + q - 1)
-      = tateCohomology (Rep.res H.subtype (Foundations.shiftUp C)) (p + q) := by
-    rw [show (p + 1 + q - 1 : ℤ) = p + q by ring]
-  -- Package the degree-corrected connecting isos.  Their `.hom` is exactly the
-  -- goal's connecting factor; their `.inv` is the raw `TateCohomology.δ` (up to `eqToHom`),
-  -- which is what `delta_left` (`hd`) speaks about.
-  let IA : tateCohomology (Rep.res H.subtype A) (p + 1)
-      ≅ tateCohomology (Rep.res H.subtype (Foundations.shiftUp A)) p :=
-    Foundations.tateShiftUpStepIso A H (p + 1) ≪≫ eqToIso e_a
-  let IC : tateCohomology (Rep.res H.subtype C) (p + 1 + q)
-      ≅ tateCohomology (Rep.res H.subtype (Foundations.shiftUp C)) (p + q) :=
-    Foundations.tateShiftUpStepIso C H (p + 1 + q) ≪≫ eqToIso e_c
-  have hIAhom : IA.hom
-      = (Foundations.tateShiftUpStepIso A H (p + 1)).hom ≫ eqToHom e_a := rfl
-  have hIChom : IC.hom
-      = (Foundations.tateShiftUpStepIso C H (p + 1 + q)).hom ≫ eqToHom e_c := rfl
-  -- `IA`/`IC` inverses (rfl: `Iso.trans`/`eqToIso` structure), and the step-iso inverses as raw
-  -- `TateCohomology.δ` (degree corrected) via `tateShiftUpStepIso_inv_eq`.
-  have hIAinv : IA.inv
-      = eqToHom e_a.symm ≫ (Foundations.tateShiftUpStepIso A H (p + 1)).inv := rfl
-  have hICinv : IC.inv
-      = eqToHom e_c.symm ≫ (Foundations.tateShiftUpStepIso C H (p + 1 + q)).inv := rfl
-  have hstepinvA : (Foundations.tateShiftUpStepIso A H (p + 1)).inv
-      = TateCohomology.δ hSA (p + 1 - 1) ≫
-        eqToHom (show tateCohomology (Rep.res H.subtype A) (p + 1 - 1 + 1)
-            = tateCohomology (Rep.res H.subtype A) (p + 1) by
-          rw [show (p + 1 - 1 + 1 : ℤ) = p + 1 by ring]) :=
-    tateShiftUpStepIso_inv_eq A H (p + 1) hSA
-      (by rw [show (p + 1 - 1 + 1 : ℤ) = p + 1 by ring])
-  have hstepinvC : (Foundations.tateShiftUpStepIso C H (p + 1 + q)).inv
-      = TateCohomology.δ hSC (p + 1 + q - 1) ≫
-        eqToHom (show tateCohomology (Rep.res H.subtype C) (p + 1 + q - 1 + 1)
-            = tateCohomology (Rep.res H.subtype C) (p + 1 + q) by
-          rw [show (p + 1 + q - 1 + 1 : ℤ) = p + 1 + q by ring]) :=
-    tateShiftUpStepIso_inv_eq C H (p + 1 + q) hSC
-      (by rw [show (p + 1 + q - 1 + 1 : ℤ) = p + 1 + q by ring])
-  -- `IA.inv = TateCohomology.δ hSA p`, `IC.inv = TateCohomology.δ hSC (p+q) ≫ eqToHom` (degree
-  -- bookkeeping).
-  have FA2 : IA.inv = TateCohomology.δ hSA p := by
-    rw [hIAinv, hstepinvA, transδA (show p = p + 1 - 1 from by ring)]
-  have FC2 : IC.inv = TateCohomology.δ hSC (p + q) ≫
-      eqToHom (show tateCohomology
-            (((Foundations.shiftUpShortComplex C).map
-              (Rep.resFunctor H.subtype)).X₁) ((p + q) + 1)
-          = tateCohomology
-            (((Foundations.shiftUpShortComplex C).map
-              (Rep.resFunctor H.subtype)).X₁) ((p + 1) + q) by
-        rw [show ((p + q) + 1 : ℤ) = (p + 1) + q by ring]) := by
-    rw [hICinv, hstepinvC, transδC (show p + q = p + 1 + q - 1 from by ring)]
-    simp only [Category.assoc, eqToHom_trans]
-  -- Rephrase `delta_left` (`hd`) in the inverse-iso form.
-  have hd2 : MonoidalCategory.tensorHom IA.inv
-        (𝟙 (tateCohomology (Rep.res H.subtype B) q)) ≫
-        tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-          ((Rep.resFunctor H.subtype).map φ) (p + 1) q
-      = tateCup (Rep.res H.subtype (Foundations.shiftUp A)) (Rep.res H.subtype B)
-            (Rep.res H.subtype (Foundations.shiftUp C))
-            ((Rep.resFunctor H.subtype).map (shiftUpPairingLeft A B C φ)) p q ≫ IC.inv := by
-    rw [FA2, FC2]; exact hd
-  -- Slide the connecting iso past the first `tateConj` factor (naturality + interchange).
   have hconj_eq : eqToHom e_a ≫ (tateConj (Foundations.shiftUp A) H σ p).hom
       = (tateConj (Foundations.shiftUp A) H σ (p + 1 - 1)).hom ≫ eqToHom e_a :=
     (Foundations.tateConj_eqToHom_naturality H σ
@@ -2563,37 +2367,8 @@ theorem conjAgreesAt_R_delta_left_up (H : Subgroup G) [Finite ↥H] [H.Normal] (
     congr 1
     rw [Category.assoc, hconj_eq, ← Category.assoc,
       ← Foundations.tateConj_tateShiftUpStep_naturality, Category.assoc]
-  -- The `H`-side δ-move in the goal's `tateShiftUpStepIso` spelling: cancel the isos.
-  have hd' :
-      MonoidalCategory.tensorHom
-          ((Foundations.tateShiftUpStepIso A H (p + 1)).hom ≫ eqToHom e_a)
-          (𝟙 (tateCohomology (Rep.res H.subtype B) q)) ≫
-        tateCup (Rep.res H.subtype (Foundations.shiftUp A)) (Rep.res H.subtype B)
-          (Rep.res H.subtype (Foundations.shiftUp C))
-          ((Rep.resFunctor H.subtype).map (shiftUpPairingLeft A B C φ)) p q
-      = tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-            ((Rep.resFunctor H.subtype).map φ) (p + 1) q ≫
-          ((Foundations.tateShiftUpStepIso C H (p + 1 + q)).hom ≫ eqToHom e_c) := by
-    rw [← hIAhom, ← hIChom]
-    calc MonoidalCategory.tensorHom IA.hom
-            (𝟙 (tateCohomology (Rep.res H.subtype B) q)) ≫
-          tateCup (Rep.res H.subtype (Foundations.shiftUp A)) (Rep.res H.subtype B)
-            (Rep.res H.subtype (Foundations.shiftUp C))
-            ((Rep.resFunctor H.subtype).map (shiftUpPairingLeft A B C φ)) p q
-        = MonoidalCategory.tensorHom IA.hom
-              (𝟙 (tateCohomology (Rep.res H.subtype B) q)) ≫
-            (MonoidalCategory.tensorHom IA.inv
-                (𝟙 (tateCohomology (Rep.res H.subtype B) q)) ≫
-              tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-                ((Rep.resFunctor H.subtype).map φ) (p + 1) q) ≫ IC.hom := by
-          rw [hd2, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-      _ = tateCup (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
-            ((Rep.resFunctor H.subtype).map φ) (p + 1) q ≫ IC.hom := by
-          rw [← Category.assoc, ← Category.assoc,
-            MonoidalCategory.tensorHom_comp_tensorHom, Iso.hom_inv_id, Category.comp_id,
-            MonoidalCategory.id_tensorHom_id, Category.id_comp]
-  -- Assemble: slide the conjugation factors, then apply the `δ`-move `hd'`.
-  rw [← Category.assoc, slide, Category.assoc, hd', ← Category.assoc]
+  rw [← Category.assoc, slide, Category.assoc, tateCup_delta_left_up H A B C φ p q,
+    ← Category.assoc]
 
 -- blueprint.tex cup:res-cor-inf (i) (Tate range) — first-slot dimension shift
 /-- **First-slot dimension-shift step** of the Tate-range conjugation ring-map
@@ -2769,6 +2544,12 @@ short exact sequences using `IsTateCup.delta_right` for `tateCup` together with
 the δ-commutation of conjugation; mirrors `CFT.Cup.isTateCup_agree_right_step`. -/
 theorem conjAgreesAt_step_right (H : Subgroup G) [Finite ↥H] [H.Normal] (σ : G) (p q : ℤ) :
     ConjAgreesAt (k := k) H σ p (q + 1) ↔ ConjAgreesAt (k := k) H σ p q := by
+  -- Length (rule 7): necessary at this size. The general lemma is already extracted: the proof
+  -- only instantiates the abstract transport (`tateCupTransport_*`); what remains per direction is
+  -- building its inputs (the two short exact sequences, `delta_right` with its pairing arguments
+  -- spelled out, and two naturality squares). Not circular: it uses only the neighbouring-bidegree
+  -- hypothesis. The directions differ in their sequences (`shiftDown`/`shiftUp`) and in the
+  -- cancelled map (mono `tT` vs. epi `tD`), so they are not merged.
   -- One instance of the abstract transport (`tateCupTransport_*`), entirely over `H`:
   -- `L = tateCup ≫ tateConj`, `R = (tateConj ⊗ tateConj) ≫ tateCup`, `tD = 𝟙 ⊗ δ`,
   -- `tT = δ ≫ eqToHom`; the inputs are `delta_right` over `H` and the `δ`-naturality of

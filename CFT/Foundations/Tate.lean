@@ -266,13 +266,12 @@ Tate complex (`tateComplex A` around the connecting degree `0`). -/
 noncomputable abbrev tateSC0 : ShortComplex (ModuleCat k) :=
   (tateComplex A).sc' (-1) 0 1
 
-set_option backward.isDefEq.respectTransparency false in
 lemma tateSC0_f : (tateSC0 A).f = Rep.tateNorm A := by
-  simp
+  rw [HomologicalComplex.shortComplexFunctor'_obj_f, tateComplex_d_neg_one]
 
-set_option backward.isDefEq.respectTransparency false in
 lemma tateSC0_g : (tateSC0 A).g = (inhomogeneousCochains A).d 0 1 := by
-  simp
+  rw [HomologicalComplex.shortComplexFunctor'_obj_g, CochainComplex.ConnectData.cochainComplex_d,
+    CochainComplex.ConnectData.d_zero_one]
 
 /-- The bridge isomorphism `ker d₀₁ ≅ Aᴳ` identifying the categorical kernel of the
 degree-`(0→1)` differential of the Tate complex with the invariants. -/
@@ -377,13 +376,12 @@ Tate complex (around the connecting degree `-1`). -/
 private noncomputable abbrev tateSC1 : ShortComplex (ModuleCat k) :=
   (tateComplex A).sc' (-2) (-1) 0
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma tateSC1_f : (tateSC1 A).f = (inhomogeneousChains A).d 1 0 := by
-  simp
+  rw [HomologicalComplex.shortComplexFunctor'_obj_f, CochainComplex.ConnectData.cochainComplex_d,
+    CochainComplex.ConnectData.d_sub_two_sub_one]
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma tateSC1_g : (tateSC1 A).g = Rep.tateNorm A := by
-  simp
+  rw [HomologicalComplex.shortComplexFunctor'_obj_g, tateComplex_d_neg_one]
 
 /-- The bridge isomorphism `coker d₁₀ ≅ A_G` identifying the categorical cokernel of
 the degree-`(-2→-1)` differential of the Tate complex with the coinvariants. -/
@@ -690,7 +688,6 @@ lemma tateFrontFactors_naturality {A B : Rep k G} (φ : A ⟶ B)
       hcomm]
 
 end FrontFactorNaturality
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:tate-def (Def. 1.11): compatibility of `cokernelTateToNorm0`
 -- with the cokernel projections.
 /-- The cokernel projection along the abstract norm `tateH0Norm` composed with the
@@ -1987,6 +1984,8 @@ noncomputable def tateCyclesIsoNegOne (A : Rep k G) :
   (tateComplex A).cyclesIsoSc' (-2) (-1) 0 (by simp) (by simp) ≪≫
     (tateSC1 A).cyclesIsoKernel ≪≫ kernelIsoOfEq (tateSC1_g A)
 
+attribute [implicit_reducible] tateCyclesIsoNegOne
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Compatibility of `tateCyclesIsoNegOne` with the cycles inclusion: the seam iso
 followed by `kernel.ι (Rep.tateNorm A)` is the Tate `iCycles (-1)`. Analogue of
@@ -2034,6 +2033,8 @@ noncomputable def tateOpcyclesIsoZero (A : Rep k G) :
     (tateComplex A).opcycles 0 ≅ cokernel (Rep.tateNorm A) :=
   (tateComplex A).opcyclesIsoSc' (-1) 0 1 (by simp) (by simp) ≪≫
     (tateSC0 A).opcyclesIsoCokernel ≪≫ cokernelIsoOfEq (tateSC0_f A)
+
+attribute [implicit_reducible] tateOpcyclesIsoZero
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Compatibility of `tateOpcyclesIsoZero` with the opcycles projection: the Tate
@@ -2084,6 +2085,8 @@ noncomputable def tateOpcyclesIsoNegOne (A : Rep k G) :
     (tateComplex A).opcycles (-1) ≅ (Rep.coinvariantsFunctor k G).obj A :=
   (tateComplex A).opcyclesIsoSc' (-2) (-1) 0 (by simp) (by simp) ≪≫
     (tateSC1 A).opcyclesIsoCokernel ≪≫ tateCoker0Iso A
+
+attribute [implicit_reducible] tateOpcyclesIsoNegOne
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Compatibility of `tateOpcyclesIsoNegOne` with the opcycles projection: the
@@ -2150,6 +2153,8 @@ noncomputable def tateCyclesIsoZero (A : Rep k G) :
     (tateComplex A).cycles 0 ≅ ModuleCat.of k A.ρ.invariants :=
   (tateComplex A).cyclesIsoSc' (-1) 0 1 (by simp) (by simp) ≪≫
     (tateSC0 A).cyclesIsoKernel ≪≫ tateKer0Iso A
+
+attribute [implicit_reducible] tateCyclesIsoZero
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Compatibility of `tateCyclesIsoZero` with the invariants inclusion: the seam

@@ -216,6 +216,7 @@ degree and the second (inner) index `i₂ = q` is the `Y`-degree, so
 `(comparisonBicomplex.X p).X q = Hom_G(P_p, Y^q)`.  Downstream edge maps must
 respect this `(p, q)` orientation. -/
 -- blueprint.tex foundations:acyclic-resolution: comparison bicomplex Hom_G(P_p, Y^q)
+@[implicit_reducible]
 noncomputable def comparisonBicomplex :
     HomologicalComplex₂ (ModuleCat k) (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   ((((linearYoneda k (Rep k G)).flip).mapBifunctorHomologicalComplex
@@ -226,6 +227,7 @@ instance : (R.comparisonBicomplex).HasTotal (ComplexShape.up ℕ) :=
 
 /-- The total complex of the comparison bicomplex `Hom_G(P•, Y•)`. -/
 -- blueprint.tex foundations:acyclic-resolution: total complex of Hom_G(P_p, Y^q)
+@[implicit_reducible]
 noncomputable def comparisonTotal : CochainComplex (ModuleCat k) ℕ :=
   R.comparisonBicomplex.total (ComplexShape.up ℕ)
 
@@ -324,6 +326,7 @@ noncomputable def barAug : (Rep.barComplex k G).X 0 ⟶ Rep.trivial k G k :=
 
 /-- The `G`-hom `k → Y^q`, `r ↦ r • w.1`, associated to an invariant
 `w ∈ (Y^q)ᴳ`. -/
+@[implicit_reducible]
 noncomputable def invariantToTrivialHom (q : ℕ)
     (w : (Rep.invariantsFunctor k G).obj (R.Y.X q)) :
     Rep.trivial k G k ⟶ R.Y.X q :=
@@ -1081,6 +1084,7 @@ of the augmentation seam SES `0 → A → Y⁰ → K¹ → 0` is an isomorphism
 `δ : Hⁿ(G, K¹) ≅ Hⁿ⁺¹(G, A)`. It is iso because the neighbouring terms
 `Hⁿ(G, Y⁰)` and `Hⁿ⁺¹(G, Y⁰)` vanish by `R.acyclic 0`. -/
 -- blueprint.tex foundations:acyclic-resolution (proof, augmentation δ iso)
+@[implicit_reducible]
 noncomputable def augSeamδIso (n : ℕ) :
     groupCohomology (R.seam 0) (n + 1) ≅ groupCohomology A (n + 2) :=
   @asIso _ _ _ _ (groupCohomology.δ R.augSeamShortComplex_shortExact
@@ -1283,6 +1287,7 @@ cycle as an invariant of the kernel `K¹ = ker(d¹ : Y¹ → Y²)`: it is the fa
 `iCycles` (which lands in the kernel of `F d¹` by `iCycles_d`) through the preserved kernel
 `PreservesKernel.iso`. Used to describe `fixedPointsHomologyOneIso` on cycles. -/
 -- blueprint.tex foundations:acyclic-resolution (proof, degree-1 cycle section)
+@[implicit_reducible]
 noncomputable def pOne :
     R.fixedPoints.cycles 1 ⟶ (Rep.invariantsFunctor k G).obj (R.seam 0) :=
   kernel.lift ((Rep.invariantsFunctor k G).map (R.Y.d 1 2)) (R.fixedPoints.iCycles 1)
@@ -1480,6 +1485,7 @@ intertwines `g*` with the invariants map `gᴳ`
 (`groupCohomology.map_id_comp_H0Iso_hom`), so `cokernel g* ≅ cokernel gᴳ`
 (`cokernel.mapIso`). -/
 -- blueprint.tex foundations:acyclic-resolution (proof ~line 719: δ is a cokernel)
+@[implicit_reducible]
 noncomputable def h1CokerIso {X : ShortComplex (Rep k G)} (hX : X.ShortExact)
     (h1 : IsZero (groupCohomology X.X₂ 1)) :
     groupCohomology X.X₁ 1 ≅ cokernel ((Rep.invariantsFunctor k G).map X.g) :=
@@ -1579,6 +1585,7 @@ exhibits `H¹(G, seam m)` as the cokernel of the invariants map
 segment `H⁰(Yᵐ⁺¹) → H⁰(seam (m+1)) →[δ] H¹(seam m) → H¹(Yᵐ⁺¹)=0` of the LES, with
 `H¹(G, Yᵐ⁺¹) = 0` from `R.acyclic (m+1) 0`. -/
 -- blueprint.tex foundations:acyclic-resolution (proof ~line 719: interior H¹ ≅ coker)
+@[implicit_reducible]
 noncomputable def interiorH1CokerIso (m : ℕ) :
     groupCohomology (R.seam m) 1 ≅
       cokernel ((Rep.invariantsFunctor k G).map (R.seamCorestriction m)) :=
@@ -1609,6 +1616,7 @@ augmentation corestriction. This is the segment
 `H⁰(Y⁰) → H⁰(seam 0) →[δ] H¹(A) → H¹(Y⁰)=0` of the LES, with `H¹(G, Y⁰) = 0` from
 `R.acyclic 0 0`. -/
 -- blueprint.tex foundations:acyclic-resolution (proof ~line 719: augmentation H¹ ≅ coker)
+@[implicit_reducible]
 noncomputable def augH1CokerIso :
     groupCohomology A 1 ≅
       cokernel ((Rep.invariantsFunctor k G).map R.augCorestriction) :=
@@ -1977,6 +1985,7 @@ defined as the genuine composite of the seam-SES connecting map at index `m`
 intermediate map at which the `dimShiftIso` and `interiorH1CokerIso` naturality
 squares meet. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-naturality: seam connecting map)
+@[implicit_reducible]
 noncomputable def δ_seam (m : ℕ) :
     groupCohomology (S.R₃.seam m) 1 ⟶ groupCohomology (S.R₁.seam (m + 1)) 1 :=
   groupCohomology.δ (S.seamShortComplex_shortExact m) 1 2 rfl ≫
@@ -3646,6 +3655,7 @@ directly (no source-side cokernel quotient, unlike degree 1 whose source `H¹` i
 `seamZigZagZero` itself.  Its intertwining with `δ_fp 0 1` is the separate degree-0
 δ-square task, NOT its definition. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-square: degree-0 induced map)
+@[implicit_reducible]
 noncomputable def inducedZeroMap :
     (Rep.invariantsFunctor k G).obj S.X.X₃
       ⟶ cokernel ((Rep.invariantsFunctor k G).map S.R₁.augCorestriction) :=
@@ -4078,6 +4088,7 @@ from `S.X.f/g`, `S.f.f 0`/`S.g.f 0` and the induced seam maps `seamMapF/G 0`; th
 two augmentation squares commute by `aug_compat_f/g` and the corestriction squares
 by `S.f.comm`/`S.g.comm`. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-naturality: 3×3 augmentation seam diagram)
+@[implicit_reducible]
 noncomputable def augSeamSES3x3 : ShortComplex (ShortComplex (Rep k G)) :=
   ShortComplex.mk
     (ShortComplex.homMk (S₁ := S.R₁.augSeamShortComplex) (S₂ := S.R₂.augSeamShortComplex)
@@ -4931,6 +4942,7 @@ snake used to build `δ_coker`.  It is deliberately built on the cokernel
 presentation (not on `fixedPoints.homology`), so the resulting connecting map is
 not definitionally a conjugate of `δ_fp`. -/
 -- blueprint.tex foundations:acyclic-resolution (δ_coker: invariants-cokernel row)
+@[implicit_reducible]
 noncomputable def invariantsCokerShortComplex (m : ℕ) : ShortComplex (ModuleCat k) :=
   ShortComplex.mk (S.cokerMapF m) (S.cokerMapG m) (by
     apply (cancel_epi (cokernel.π
@@ -5053,6 +5065,7 @@ cokernel-iso naturality lemmas `cokerIso_naturality_f`/`_g`.  Applied at `m` it 
 the `L₀` transport, and at `m+1` (degree `m+3`) the `L₃` transport, of the cokernel
 snake. -/
 -- blueprint.tex foundations:acyclic-resolution (δ_coker: homology row ≅ coker row)
+@[implicit_reducible]
 noncomputable def cokerHomologyRowIso (m : ℕ) :
     (HomologicalComplex.homologyFunctor
         (ModuleCat k) (ComplexShape.up ℕ) (m + 2)).mapShortComplex.obj
@@ -5938,6 +5951,7 @@ equals `im(dᵐ⁻¹ : Yᵐ⁻¹ → Yᵐ)`. -/
 `dᵐ : Yᵐ → Yᵐ⁺¹`, landing in the kernel object `kernelObj (m + 1)` because
 `dᵐ ≫ dᵐ⁺¹ = 0`. -/
 -- blueprint.tex foundations:acyclic-resolution (finite-`G` variant): seam corestriction
+@[implicit_reducible]
 noncomputable def seamCorestriction (m : ℤ) : R.Y.X m ⟶ R.kernelObj (m + 1) :=
   kernel.lift (R.Y.d (m + 1) (m + 1 + 1)) (R.Y.d m (m + 1))
     (R.Y.d_comp_d m (m + 1) (m + 1 + 1))

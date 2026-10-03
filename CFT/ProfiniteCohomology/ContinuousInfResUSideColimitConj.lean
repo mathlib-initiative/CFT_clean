@@ -695,28 +695,16 @@ theorem uSideLayerConjEndo_fixed_hom_mem_invariants (W : LayerInfResIndexCat U)
   have := layerHom_range_normal U W.obj.unop
   rw [Representation.mem_invariants]
   intro c
-  obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective c
-  obtain ⟨σ, rfl⟩ := QuotientGroup.mk_surjective t
+  induction c using QuotientGroup.induction_on with | H t => ?_
+  induction t using QuotientGroup.induction_on with | H σ => ?_
   rw [CFT.Foundations.conjQuotientRepresentation_mk]
-  have hcanc : ∀ z, (finiteGroupCohomologyIso
+  -- apply `E.hom` to `hfix σ : E.inv (conjEndo (E.hom x)) = x` and cancel `E.hom ∘ E.inv`
+  have h := congrArg (finiteGroupCohomologyIso
       (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-        (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom
-      ((finiteGroupCohomologyIso
-        (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-          (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).inv z) = z := fun z => by
-    have hz := ModuleCat.comp_apply
-      (finiteGroupCohomologyIso
-        (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-          (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).inv
-      (finiteGroupCohomologyIso
-        (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-          (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom z
-    rw [Iso.inv_hom_id, ModuleCat.id_apply] at hz
-    exact hz.symm
-  have h := hfix σ
-  simp only [uSideLayerConjEndo, ModuleCat.comp_apply] at h
-  -- `h : E.inv (conjEndo (E.hom x)) = x`; apply `E.hom` and cancel
-  exact ((hcanc _).symm).trans (congrArg _ h)
+        (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom (hfix σ)
+  rw [uSideLayerConjEndo, ModuleCat.comp_apply, ModuleCat.comp_apply,
+    Iso.inv_hom_id_apply] at h
+  exact h
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Surjectivity of the forward comparison map** (deliverable of this node):

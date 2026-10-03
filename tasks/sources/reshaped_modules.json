@@ -365,6 +365,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/SylowVanish.lean": {
+   "reason": "stated against the retired functor-level continuous-cohomology API (Mathlib #41144 upstreamed it): the only reshaped statement, isZero_continuousCohomology_of_sylow_vanish, follows the memo §2 row `(continuousCohomology k G n).obj X ⇒ continuousCohomology n X` in the hypothesis hSylow and the conclusion; the coefficient `discreteModel A` / `discreteModel (Rep.res Gp.toSubgroup.subtype A)`, the hypotheses and the name are unchanged (the section instance `[T2Space G]`, unused by the statement and proof, is omitted at the linter's request). Added by port-profinitecohomology-l33-1 (not on the original list).",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/TatePositiveExact.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

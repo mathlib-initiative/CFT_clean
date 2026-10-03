@@ -1,0 +1,39 @@
+schema_version: '1'
+id: port-slab-13-followup-1
+title: 'Restructure the UN boundary-leg continuity so tateLESA''LimitExact needs no seam on layerNormTransition (CFT.ClassFormations.TateLESExactA''Limit)'
+status: open
+priority: default
+depends_on: []
+summary: The declared seam on `tateLESA'LimitExact` (CFT/ClassFormations/TateLESExactA'Limit.lean) cites a `difficult` verdict
+  on `CFT.ClassFormations.layerNormTransition` whose own reason names the cure (a restructure not done for budget). Do the
+  restructure, remove the marker and its annotation, and rewrite or delete the verdict.
+description: |
+  Found by `port-slab-13-finalize` (slab-13 report §3, §7). The PR window of slab 13 carries
+  `CFT/ClassFormations/TateLESExactA'Limit.lean` (landed early by `port-classformations-l33-2`, slab 14). Its theorem
+  `tateLESA'LimitExact` carries `set_option backward.isDefEq.respectTransparency false in`, annotated
+  `CFT.ClassFormations.TateLESExactA'Limit::backward.isDefEq.respectTransparency=false::tateLESA'LimitExact`
+  (cause construction, needs `unNormImageMap` [api-lemma] and `layerNormTransition` [difficult]).
+
+  The `difficult` verdict `dashboard/definitions/CFT.ClassFormations.layerNormTransition.json` says in its own `reason`
+  that the seam is not intrinsic to the definition but to the two-spelling design of the boundary leg:
+  `unSurjColumnδFlex'` retypes `unSurjColumnδFlex` by `rfl` onto the `residualRep` objects, and the identification
+  unfolds `layerNormTransition` and `unNormImageMap`. TechDebt.md §F37's rule: `difficult` is for a seam measured as
+  intrinsic; a verdict that names its cure must be tried before it is cited.
+
+  What to do:
+  1. Next to `unSurjColumnδFlex'` (grep `unSurjColumnδFlex'` under CFT/ClassFormations), state and prove
+     `unSurjColumnδFlex'_continuous` at the family (`unTateδLeg.app V` / `residualRep`) spelling, carrying the
+     identification once (if it needs the marker there, it is one declared seam instead of several, at the definition
+     that causes it).
+  2. Repoint `tateLESA'LimitExact` and `unSurjColumnδCone_π_app_continuous` to it; delete the marker on
+     `tateLESA'LimitExact` and its annotation if the row then passes.
+  3. Re-measure: `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 4 --uncaptured-ours-check-units 1000000
+     --out .lake/fu.json CFT.ClassFormations.TateLESExactA'Limit <the module of unSurjColumnδFlex'>`; the row was
+     uncaptured, and the ours-blocked check at 6M units FAILED (1353 s, `BLOCK_UNITS=6000000
+     dashboard/tools/seam_blockours_probe.py`): `ARG fun V => unSurjColumnδFlex_continuous … : Continuous
+     ⇑(ModuleCat.Hom.hom (unSurjColumnδFlex … V.obj ⋯ n)) ≠ Continuous ⇑(ConcreteCategory.hom ((unTateδLeg …).app V))`.
+  4. Rewrite the verdict file: `restructured` if the seam went, or a `difficult` whose reason no longer names an untried cure.
+  Statements are port-source's (rule 5): add the new lemma, change no existing statement.
+notes: |
+  Filed 2026-10-03 by port-slab-13-finalize; non-blocking (precedent: port-slab-09-followup-1). The chunk's notes
+  (tasks/port-classformations-l33-2.yaml, "Declared seam") record the measurement.

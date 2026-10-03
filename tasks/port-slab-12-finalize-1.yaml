@@ -64,3 +64,4 @@ notes: |
   - Next time, watch for Lean-side and Python-side classifications drifting apart (here: which rows are declared): pass
     the Python classification into the template rather than re-deriving it, and have the gate name any row the check
     should have judged but did not (`uncaptured unjudged`).
+  harvested: port-slab-13-finalize

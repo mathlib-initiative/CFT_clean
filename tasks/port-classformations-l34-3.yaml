@@ -67,3 +67,4 @@ notes: |
     every nat-trans wrapper between them: seamcheck's `needs_ours` listed both links (the whiskering and the `NatTrans`
     literal); tag them all in one rebuild rather than one per round.
   - Tagging a wrapper whose dependents are few is cheap: rebuilding the 4 dependents took 15 s (`lake build <dependents>`).
+  harvested: port-slab-13-finalize

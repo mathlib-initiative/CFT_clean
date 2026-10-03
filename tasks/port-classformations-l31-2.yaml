@@ -107,3 +107,4 @@ notes: |
   - seamcheck on a 1500-line module with ~50 theorems takes ~13 min (`--jobs 6`): launch it with
     `setsid nohup … < /dev/null &` (a plain `( … & )` died with the tool call that timed out) and poll; find stray
     PIDs with `ps aux | grep "[p]attern"`, never `pkill -f` (it matches the bash tool's own command line).
+  harvested: port-slab-13-finalize

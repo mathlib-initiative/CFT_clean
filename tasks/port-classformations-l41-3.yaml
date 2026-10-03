@@ -112,3 +112,7 @@ notes: |
   - Next time, before writing a Hausdorff/compactness lemma for a quotient layer, grep the sibling modules
     for the same `@T2Space _ (coinduced … mkQ …)` statement: two "mirrors" of one statement should be one
     lemma with the differing input (here a continuity hypothesis) as an argument.
+  - Watch for a new API lemma being itself a hidden seam: `unSnakeTargetLinearQuotEquiv_diag` proved by
+    `simp only [def, LinearEquiv.trans_apply, quotKerEquivOfSurjective_symm_apply, …]` FAILed seamcheck
+    (ARG congrArg on the quotient equiv); the `rw [def, trans_apply, show … by rw [symm_apply_eq,
+    quotKerEquivOfSurjective_apply_mk]]` form is OK. Seamprobe each new API lemma before repointing.

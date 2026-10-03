@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.finiteLayerMiddleShortComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] finiteLayerMiddleShortComplex in CFT/ProfiniteCohomology/TateColimitExact.lean (defining module)",
+   "outcome": "works: the consumers typecheck at .implicit without naming it; full build green",
+   "evidence": "full `lake build` green after the tag (.lake/worker-build.log: Build completed successfully (4676 jobs)); `bash scripts/port-gate.sh` seamcheck over TateLES/TateConnecting/TateColimitExact (.lake/port-seams.json): no theorem names this definition in `needs_ours` any more; before the tag (.lake/seams4.json) it was named by TateLES.tateProfinitePadicLES_exact₃_pos"
+  }
+ ],
+ "reason": "Transparent wrapper: ShortComplex.mk of a whiskered coefficient natural transformation and finiteLayerConnectingNatTrans (zero is a proof field).",
+ "task": "port-profinitecohomology-l32-1",
+ "date": "2026-10-03"
+}

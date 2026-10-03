@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfinite",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "drop the port-source marker `set_option backward.isDefEq.respectTransparency false in` on TateLES.tateProfinitePadicLES_exact₁_w_seam and keep the proof, which already goes through the API lemmas tateProfiniteMap_of_pos / tateProfinite_of_pos",
+   "outcome": "fails: the `eqToHom (tateProfinite_of_pos …)` pair bracketing `colimit.ι ≫ colimMap` is not cancelled by `simp only [Category.assoc, eqToHom_refl, …]`, so `rw [ι_colimMap_assoc, finiteLayerSystemNatTrans_app]` finds no occurrence",
+   "evidence": "lake env lean .lake/scratch/TLC.lean: `Tactic rewrite failed: Did not find an occurrence of the pattern colimit.ι ?m ?j ≫ colimMap ?α ≫ ?h` … `Application type mismatch: The argument TateCohomology.δ ⋯ 0 has type … tateCohomology (S.map …).X₃ 0 … but is expected to have type … (tateCohomologyFunctor 0).obj (S.X₃.quotientToInvariants …)`"
+  },
+  {
+   "fix": "@[implicit_reducible] on tateProfinite (Tate.lean)",
+   "outcome": "not applied: tateProfinite is `if hi : i ≤ 0 then limit … else colimit …`, a case split, not a transparent wrapper (PORT_STANDARD §5 admits the tag for wrappers only); tagging it would let unification unfold a `dite` on `Int.decLe` in every consumer of the profinite Tate groups (≈200 modules)",
+   "evidence": "CFT/ProfiniteCohomology/Tate.lean `noncomputable def tateProfinite (i : ℤ) : ModuleCat.{u} k := if hi : i ≤ 0 then limit (tateProfiniteDiagram A i hi) else colimit (finiteLayerSystem A i.toNat)`"
+  }
+ ],
+ "reason": "Intrinsic to the construction: the degree-`i` profinite Tate group is a `dite` on `i ≤ 0`, so every statement that mixes the limit/colimit model with `tateProfinite A i` crosses an object-level equation (`tateProfinite_of_pos` / `_of_nonpos`) whose `eqToHom`s only cancel after the `dite` is unfolded. The structural fix is a construction change (two separate definitions for the two ranges with an iso-valued gluing, or an `eqToHom`-free API producing the colimit-model maps), which affects every consumer of `tateProfinite` and is outside a port slab. The one consumer in this task (TateLES.tateProfinitePadicLES_exact₁_w_seam) is declared and annotated.",
+ "task": "port-profinitecohomology-l32-1",
+ "date": "2026-10-03"
+}

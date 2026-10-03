@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteFiniteLayerNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] tateProfiniteFiniteLayerNatTrans in CFT/ProfiniteCohomology/TateLES.lean (defining module)",
+   "outcome": "works: the consumers typecheck at .implicit without naming it; full build green",
+   "evidence": "full `lake build` green after the tag (.lake/worker-build.log: Build completed successfully (4676 jobs)); `bash scripts/port-gate.sh` seamcheck over TateLES/TateConnecting/TateColimitExact (.lake/port-seams.json): no theorem names this definition in `needs_ours` any more; before the tag (.lake/seams4.json) it was named by TateLES.continuous_tateProfiniteMap"
+  }
+ ],
+ "reason": "Transparent wrapper: the NatTrans with components tateProfiniteFiniteLayerMap; naturality is a proof field.",
+ "task": "port-profinitecohomology-l32-1",
+ "date": "2026-10-03"
+}

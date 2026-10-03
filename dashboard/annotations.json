@@ -284,6 +284,13 @@
   ],
   "note": "Load-bearing set Mathlib-only after the repoint (seamcheck .lake/seams_tcor3.json, task port-profinitecohomology-l22-1): `hphi` reads `corLayerCoinvCoeffIso` through `corLayerCoinvCoeffIso_hom_hom_apply`/`corLayerCoinvForward_mk` and the closing step reads `corLayerCoeffIso` through `corLayerCoeffIso_hom` + `Submodule.coe_inclusion`, so `needs_ours = []`. The residue is the `Rep.mkIso`/`Representation.Equiv.mk (LinearEquiv.refl _)` body of the tagged relabel `resSymmResSelfIso` and the `Rep.hom_comp_toLinearMap`/`Rep.resMap_hom_toLinearMap` split across the `Rep.res (e.symm.symm)` coercion. Marker verified load-bearing: without it the coefficient-leg `rw [.., Rep.hom_ofHom, ..]` fails (`Did not find an occurrence of the pattern Hom.hom (ofHom ?f)`; `Application type mismatch` on `resMap (corLayerEquiv K N).symm.symm.toMonoidHom (ofHom ..)`). Fix upstream: `Rep.mkIso` simp lemmas stated at `Rep.res` objects."
  },
+ "CFT.ProfiniteCohomology.TateLES::backward.isDefEq.respectTransparency=false::tateProfinitePadicLES_exact₁_w_seam": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateProfinite"
+  ],
+  "note": "The integral composite is typed through `tateProfinite S.X₁ 1`, a `dite` on `i ≤ 0` (not a wrapper); cancelling the `eqToHom (tateProfinite_of_pos …)` pair around `colimit.ι`/`colimMap` needs that `dite` unfolded. Without the marker the proof fails at `rw [ι_colimMap_assoc, …]` (the `eqToHom`s are not cancelled; `TateCohomology.δ`'s type mismatches `(tateCohomologyFunctor 0).obj …`). Verdict: dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json (difficult); port-source carried the same marker. Task port-profinitecohomology-l32-1."
+ },
  "CFT.ProfiniteCohomology.TateNegOneCounitConj::backward.isDefEq.respectTransparency.types=false::cosetSumModHomZero_eq_homologyIsoOp_hom_conj": {
   "cause": "construction",
   "needs": [

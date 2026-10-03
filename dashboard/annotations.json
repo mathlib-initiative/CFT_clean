@@ -7182,6 +7182,24 @@
   "task": "port-classformations-l13-2",
   "date": "2026-10-06"
  },
+ "CFT.ClassFormations.NegOneUNBridgeRepresentative::backward.isDefEq.respectTransparency.types=false::unLayerHomologyEquiv_symm_tateNegOneClass": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.homologyπ",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "LinearEquiv.ofLinearMap",
+   "Submodule.mkQ",
+   "HomologicalComplex.homology",
+   "HomologicalComplex.cycles"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Load-bearing set Mathlib-only (seamcheck .lake/seams3.json: declared, needs_ours = [] once `unLayerNegOneCocycle` is tagged). Without the flag `rw [AddEquiv.symm_apply_eq]` and `rw [ShortComplex.π_moduleCatCyclesIso_hom_apply]` do not unify: `Submodule.Quotient.mk (unLayerNegOneCocycle …)` is typed in `(unLayerSc A U (-1)).g.ker ⧸ …` while the equiv's codomain is `unLayerQuot`, and the Tate cycle lives in `(tateComplex …).cycles (-1)`, which is `(unLayerSc A U (-1)).cycles` only after unfolding Mathlib's `HomologicalComplex.cycles` / `tateComplexFunctor` / `moduleCatLeftHomologyData`. Applying the two lemmas as terms (`refine (AddEquiv.symm_apply_eq _).mpr`, terminal `exact`) compiles without the flag but only hides the same default-transparency unification (seamcheck: hidden FAIL, argument-type mismatch on `Submodule.Quotient.mk`). Fix upstream: a reducible identification of `(tateComplex _).cycles i` with the cycles of its `sc`, or `π_moduleCatCyclesIso_hom_apply` stated on a complex's cycles.",
+  "task": "port-classformations-l29-1",
+  "date": "2026-10-07"
+ },
  "CFT.ClassFormations.NormSystemMittagLeffler::backward.isDefEq.respectTransparency.types=false::normKerTowerSectionsEquiv": {
   "cause": "construction",
   "needs": [

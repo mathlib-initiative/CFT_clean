@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.evalPairingShiftDown",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (PORT_STANDARD rule 3, transparent wrapper: the `kernel.lift` of `(𝟙 ⊗ kernel.ι) ≫ evalPairingIndMid A` — a composite of known maps)",
+   "outcome": "full build green; consumers in CFT.TateNakayama.Duality unfold it at `.implicit`, so it leaves the load-bearing sets",
+   "evidence": "commit 2c201a3c6; lake build CFT.TateNakayama.Duality green; seamcheck .lake/seams-duality-after.json"
+  }
+ ],
+ "reason": "transparent wrapper: the `kernel.lift` of `(𝟙 ⊗ kernel.ι) ≫ evalPairingIndMid A` — a composite of known maps",
+ "task": "port-debt-tatenakayama-duality-1",
+ "date": "2026-10-03"
+}

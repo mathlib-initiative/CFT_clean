@@ -1482,6 +1482,17 @@ noncomputable def conjInvariantsDimShiftEquiv (n : ℕ) (hn : 0 < n) :
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hx
   exact hx
 
+/-- **Underlying value of `conjInvariantsDimShiftEquiv`**: the invariants-level
+dimension shift is the corestriction of the inverse `H`-level connecting iso
+`δ_H⁻¹ : Hⁿ⁺¹(H, A) → Hⁿ(H, A₁)`, so on underlying classes it is `(inv δ_H).hom`.
+The unfolding point of `conjInvariantsDimShiftEquiv` (a tactic-built `def`). -/
+lemma conjInvariantsDimShiftEquiv_apply_val (n : ℕ) (hn : 0 < n)
+    (ξ : (conjQuotientRepresentation A H (n + 1)).invariants) :
+    (conjInvariantsDimShiftEquiv A H n hn ξ).val =
+      (haveI := shiftUp_δ_iso A H n hn
+       inv (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl)).hom
+        ξ.val := rfl
+
 end InvariantsDimShift
 
 /-! ## `H`-invariants of the defining dimension-shift SES over `G/H`
@@ -2164,6 +2175,19 @@ noncomputable def resToInvariantsHigher (n : ℕ) :
     apply Subtype.ext
     simp
 
+/-- **Underlying value of `resToInvariantsHigher`**: the corestricted restriction
+is `resⁿ` on underlying classes. -/
+@[simp] lemma resToInvariantsHigher_apply_val (n : ℕ) (x : groupCohomology A n) :
+    (resToInvariantsHigher A H n x).val = (res A H n).hom x := rfl
+
+/-- **`resToInvariantsHigher` at `n = 1` is the degree-1 corestriction.** Both
+are the corestriction of `res A H 1` into `(conjQuotientRepresentation A H 1)`'s
+invariants; they differ only in the (propositional) membership proof, hence are
+definitionally equal. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — res corestriction agreement
+theorem resToInvariantsHigher_one :
+    resToInvariantsHigher A H 1 = resToInvariants A H := rfl
+
 /-- **Map along the trivial homomorphism vanishes in positive degree.** For any
 coefficient morphism `φ`, the map on `Hⁿ⁺¹` induced by the trivial homomorphism
 `1 : M →* L` is zero, because it factors through the cohomology of the
@@ -2268,9 +2292,10 @@ theorem conjInvariantsDimShiftEquiv_resToInvariantsHigher (n : ℕ) (hn : 0 < n)
   apply Subtype.ext
   have hval := congrArg (fun φ => φ.hom y) square'
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hval
-  exact hval
+  rw [conjInvariantsDimShiftEquiv_apply_val, resToInvariantsHigher_apply_val,
+    resToInvariantsHigher_apply_val]
+  with_implicit exact hval
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The easy inclusion `im(resⁿ) ⊆ ker(tgⁿ)`** (blueprint.tex
 `\label{foundations:inf-res}`, Prop. 1.29): for every class `x : Hⁿ(G, A)`, the
 degree-`n` transgression of its corestricted restriction vanishes,
@@ -2298,13 +2323,14 @@ theorem transgressionHigher_resToInvariantsHigher (H : Subgroup G) [H.Normal] :
     transgressionHigher A H n hn hvanish (resToInvariantsHigher A H n x) = 0
   | _, 0, hn, _, _ => absurd hn (by omega)
   | A, 1, hn, hvanish, x => by
-      rw [transgressionHigher_one]
-      have hre : resToInvariantsHigher A H 1 x = resToInvariants A H x := rfl
-      rw [hre]
+      rw [transgressionHigher_one, resToInvariantsHigher_one]
       exact transgression_resToInvariants A H x
   | A, (m + 2), hn, hvanish, x => by
       rw [transgressionHigher]
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+      change (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
+        (transgressionHigher (shiftUp A) H (m + 1) (by omega) _
+          (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)
+            (resToInvariantsHigher A H (m + 2) x))) = 0
       -- Single-step dimension-shift connecting maps are isos; register the
       -- `IsIso` witnesses on the *inlined* `groupCohomology.δ` terms so that instance search
       -- on `inv (groupCohomology.δ …)` succeeds by exact match (no `let`/`have` indirection).
@@ -2333,7 +2359,9 @@ theorem transgressionHigher_resToInvariantsHigher (H : Subgroup G) [H.Normal] :
         apply Subtype.ext
         have hval := congrArg (fun φ => φ.hom x) key
         simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hval
-        exact hval
+        rw [conjInvariantsDimShiftEquiv_apply_val, resToInvariantsHigher_apply_val,
+          resToInvariantsHigher_apply_val]
+        with_implicit exact hval
       rw [hkey]
       refine Eq.trans (congrArg
         (fun t => (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom t)
@@ -2482,14 +2510,6 @@ complexes at `n = 1` by transport from the assembled degree-1 five-term sequence
 `foundations-15-3-3-3`. The vanishing hypothesis at `n = 1` is vacuous
 (`1 ≤ i ≤ 0` is empty) but is kept as a parameter for uniformity with the
 inductive statement. -/
-
-/-- **`resToInvariantsHigher` at `n = 1` is the degree-1 corestriction.** Both
-are the corestriction of `res A H 1` into `(conjQuotientRepresentation A H 1)`'s
-invariants; they differ only in the (propositional) membership proof, hence are
-definitionally equal. -/
--- blueprint.tex foundations:inf-res (Prop. 1.29) — res corestriction agreement
-theorem resToInvariantsHigher_one :
-    resToInvariantsHigher A H 1 = resToInvariants A H := rfl
 
 /-- **Base case `n = 1`: `infⁿ` is a monomorphism.** Transport of
 `groupCohomology.H1InfRes`; the first map of `infResComplexHigher A H 1` is definitionally
@@ -3155,20 +3175,19 @@ theorem resH0NatIso_hom_conjEndo_comm (X : Rep k G) (H : Subgroup G) [H.Normal]
     rintro K rfl p
     simp
   rw [key (conjSubgroup H σ) (conjSubgroup_eq_self H σ)]
-  -- `conj = groupCohomology.map`; reduce it via `map_H0Iso_hom_f` (subtype form).
-  have hmap := groupCohomology.map_H0Iso_hom_f (f := conjHom H σ) (φ := conjCoeff X H σ)
-  rw [groupCohomology.shortComplexH0_f, groupCohomology.shortComplexH0_f] at hmap
+  -- `conj = groupCohomology.map`; reduce it via `map_H0Iso_hom_f_apply`.
   rw [show conj X H σ 0 = groupCohomology.map (conjHom H σ) (conjCoeff X H σ) 0 from rfl]
-  erw [hmap]
-  -- Cancel the leading iso `H0Iso.hom`; reduces to: on invariants the conjugation
-  -- coefficient `x ↦ σ · x` equals the residual `G ⧸ H`-action of `⟦σ⟧`.
-  refine (cancel_epi (groupCohomology.H0Iso (Rep.res H.subtype X)).hom).mpr ?_
+  -- Go elementwise: `map_H0Iso_hom_f` and the goal agree only up to Mathlib's `H0` vs
+  -- `groupCohomology _ 0` object labels, which `rw` cannot see through (the old `erw`);
+  -- on elements both are the same function.
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x => ?_
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
-    Rep.Hom.toModuleCatHom, conjCoeff, Rep.ofHom, Representation.ofQuotient_coe_apply,
-    Representation.subrepresentation_apply, LinearMap.coe_restrict_apply,
-    Submodule.coe_subtype]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  refine
+    (groupCohomology.map_H0Iso_hom_f_apply (conjHom H σ) (conjCoeff X H σ) x).trans ?_
+  -- On invariants the conjugation coefficient `v ↦ σ · v` is the residual `G ⧸ H`-action of `⟦σ⟧`.
+  simp only [ModuleCat.hom_ofHom, Representation.ofQuotient_coe_apply,
+    Representation.subrepresentation_apply, LinearMap.coe_restrict_apply, Submodule.coe_subtype]
   rfl
 
 /-- **The degree-`0` `G/H`-equivariant connecting morphism `A₁ᴴ ⟶ H¹(H, A)`.**
@@ -4737,10 +4756,16 @@ lemma kerInflationShiftIso_hom_comp_ι_δ (A : Rep k G) (H : Subgroup G) [H.Norm
   unfold kerInflationShiftIso
   simp only [Iso.trans_hom, Iso.symm_hom, kernelCompMono_hom, kernelIsIsoComp_inv,
     Category.assoc]
+  -- The six `erw`s below are kept: each passes as plain `rw` only under this declaration's
+  -- flag, and each fails the strict re-test (`set_option backward.isDefEq.respectTransparency
+  -- true in with_implicit rw [_]`): the pattern meets Mathlib's `kernel`/`inv` instance
+  -- arguments and the `(Rep.quotientToInvariantsFunctor k H).obj A` object label (upstream).
   slice_lhs 3 4 => erw [kernel.lift_ι]
   slice_lhs 2 3 => erw [kernelIsoOfEq_hom_comp_ι]
   slice_lhs 1 2 => erw [kernel.lift_ι]
-  erw [Category.assoc, CategoryTheory.IsIso.inv_hom_id, Category.comp_id]
+  erw [Category.assoc]
+  erw [CategoryTheory.IsIso.inv_hom_id]
+  erw [Category.comp_id]
 
 /-- **Naturality square of the dimension-shift kernel iso.**
 

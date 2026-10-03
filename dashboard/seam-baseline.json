@@ -139,7 +139,6 @@
    "chainsMapOfCompatiblePair_f_isIso"
   ],
   "CFT.Foundations.InflationRestriction": [
-   "conjInvariantsDimShiftEquiv_resToInvariantsHigher",
    "invConnecting_epi",
    "invMidComplex_exact",
    "isIso_invSESa_δ",

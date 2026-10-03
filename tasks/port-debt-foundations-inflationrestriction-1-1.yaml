@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-debt-foundations-inflationrestriction-1-1
 title: 'Debt reduction (continued): CFT.Foundations.InflationRestriction — transgressionHigher _apply_val route (G5) and the erw sites (G3)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Remaining sites of port-debt-foundations-inflationrestriction-1 on CFT/Foundations/InflationRestriction.lean: the G5 `_apply_val`
@@ -44,3 +44,31 @@ description: |
   `Lessons:` in notes.
 notes: |
   Filed 2026-10-03 by port-debt-foundations-inflationrestriction-1 for the sites it did not reach.
+
+  Done 2026-10-04 (worktree_000356). Per-site table (seamcheck `.lake/seams.json`, CFT.Foundations.InflationRestriction:
+  169 checked, 98 OK, 71 FAIL, 5 declared, hidden-needs-ours 16 ≤ 17; all 16 are seam-baseline names or byte-identical
+  inherited declarations):
+
+  | site | before | after |
+  |---|---|---|
+  | `transgressionHigher_resToInvariantsHigher` (G5) | flag + `upstream` flag annotation | flag REMOVED; row OK (no relocation key needed: seamcheck passes the term at `.implicit`, so the old flag annotation is deleted, not relocated). Case 1: `rw [transgressionHigher_one, resToInvariantsHigher_one]`; case m+2: `change` to the `shiftUpInvariants_δ ∘ transgressionHigher ∘ conjInvariantsDimShiftEquiv` application (replaces `simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]`, which reported "no progress" flag-off), `hkey` via the two `_apply_val` rewrites + `with_implicit exact hval` (passes). |
+  | `conjInvariantsDimShiftEquiv_resToInvariantsHigher` (inherited hidden row) | hidden `ours` | OK after the same `_apply_val` rewrites + `with_implicit exact hval`; name removed from `dashboard/seam-baseline.json` (shrink-only). |
+  | new API | — | `conjInvariantsDimShiftEquiv_apply_val` (after the def, `:= rfl`), `@[simp] resToInvariantsHigher_apply_val` (`:= rfl`); `resToInvariantsHigher_one` moved above its first consumer. `conjInvariantsDimShiftEquiv`/`shiftUpInvariants_δ` NOT tagged (tactic-built). |
+  | `resH0NatIso_hom_conjEndo_comm` erw (G3) | `erw [hmap]` | erw GONE: elementwise via `ModuleCat.hom_ext`, `LinearMap.ext`, `(groupCohomology.map_H0Iso_hom_f_apply …).trans`; `simp only [conjCoeff, …]` dropped (TechDebt §C9). `…::upstream::resH0NatIso_hom_conjEndo_comm` `needs` refreshed (Mathlib-only). |
+  | `kerInflationShiftIso_hom_comp_ι_δ` erw ×6 (G3) | 3 `slice_lhs` erw + one 3-lemma erw | split one lemma per line; all six KEPT: each compiles as `rw` under the flag but fails the strict re-test `set_option backward.isDefEq.respectTransparency true in with_implicit rw [_]` (`Did not find an occurrence of the pattern ?f ≫ 𝟙 ?m`, object label `(Rep.quotientToInvariantsFunctor k H).obj A`). Flag kept (flag-off: the opening `simp only` reports no progress). Annotation note refreshed. |
+
+  `change` count +1 (the m+2 `change`): measured alternatives — `rw [transgressionHigher, LinearMap.comp_apply, …]` fails
+  (`Did not find an occurrence of the pattern (?f ∘ₛₗ ?g) ?x`: the composite's middle object is
+  `(shiftUpInvariantsShortComplex A H).X₃` vs `(shiftUp A).quotientToInvariants H`), `transgressionHigher_succ` is declared
+  later in the file; net on the module: flag −1, erw −1 (resH0NatIso_hom_conjEndo_comm), hidden-ours −1, change +1.
+
+  Lessons:
+  - Next time, for a corestricted map (`LinearMap.codRestrict`/`LinearEquiv` into invariants) give it a `_apply_val := rfl`
+    lemma at the definition and `rw` with it before an `exact` that unfolds a tactic-built def; that turned one flagged and
+    one hidden-`ours` theorem OK without tagging anything.
+  - Next time a `simp only [LinearMap.comp_apply, …]` on an unfolded `∘ₗ` recursion reports "no progress" flag-off, a single
+    `change` to the explicit application of the composite factors elaborates at default transparency and is seam-free.
+  - Next time a flag is removed and seamcheck reports the row OK, delete the flag annotation outright; a `…::upstream::`
+    relocation key is only for rows that still FAIL hidden with Mathlib-only needs.
+  - Watch for: `with_implicit rw` strict re-test is the only honest test for an `erw` inside a still-flagged declaration —
+    plain `rw` passing there proves nothing (TechDebt §10).

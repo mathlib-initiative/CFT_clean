@@ -74,6 +74,31 @@ theorem functor_map_inv_hom_cancel {𝒞 𝒟 : Type*} [Category 𝒞] [Category
     T.map e.inv ≫ T.map (e.hom ≫ g) = T.map g := by
   rw [← CategoryTheory.Functor.map_comp, ← Category.assoc, e.inv_hom_id, Category.id_comp]
 
+/-- **Generic term2 first-factor reconciliation.**  For a level-compact `A` and any carrier
+bridge `e : Y ≅ UN_V(A)`, the raw Tate limit projection of `ahat` to the `V`-layer equals the
+flexibility/universal-norm reading of `ahat`, transported along `e.inv` and back along
+`e.hom ≫ layerUniversalNormsSubtype A V`: the carriers cancel (`functor_map_inv_hom_cancel`),
+leaving the projection-naturality core of the flexibility iso
+(`flexibility_hom_comp_flexibilityLimitπ_comp_inclusion`).  Stated over a generic `A` so that
+every object is spelled once; `tateProfiniteπ_eq_term2_first_factor` is its instance at
+`A := (Cup.dualSC SA C).X₃`. -/
+-- blueprint.tex prop:profinite-cup-compat-divisible-neg (R1, term2 first-factor)
+-- blueprint.tex cf:tate-les-lc (i) (flexibility/universal-norm reading of the neg-degree class)
+theorem tateProfiniteπ_eq_flexibility_carrier {A : Rep ℤ G} (hLC : IsLevelCompact A)
+    {Y : Rep ℤ (G ⧸ V.toSubgroup)} (e : Y ≅ layerUniversalNormsRep A V)
+    {m : ℤ} (hm : m ≤ -1) (ahat : tateProfinite A m) :
+    (tateProfiniteπ A m (by omega) V).hom ahat
+      = ((tateCohomologyFunctor m).map (e.hom ≫ layerUniversalNormsSubtype A V))
+          (((tateCohomologyFunctor m).map e.inv)
+            (((flexibility hLC (univNormFamily A)
+                  (fun W => layerUniversalNorms_isClosed hLC W) hm).hom
+                ≫ (unUnivNormFamily A).flexibilityLimitπ m hm V) ahat)) := by
+  rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply]
+  refine ConcreteCategory.congr_hom ?_ ahat
+  rw [Category.assoc, functor_map_inv_hom_cancel]
+  exact (flexibility_hom_comp_flexibilityLimitπ_comp_inclusion hLC (univNormFamily A)
+    (fun W => layerUniversalNorms_isClosed hLC W) hm V).symm.trans (Category.assoc _ _ _).symm
+
 omit [Module.Finite ℤ SA.X₃] in
 /-- **Term2 first-factor reconciliation (R1)** for the divisible-neg
 layer→profinite assembly (`profinite-cup-10-5-3-4-2`).
@@ -107,44 +132,13 @@ theorem tateProfiniteπ_eq_term2_first_factor
                   (fun W => layerUniversalNorms_isClosed hLCd₃ W) hm).hom
                 ≫ (unUnivNormFamily (Cup.dualSC SA C).X₃).flexibilityLimitπ m hm V)
               ahat)) := by
-  -- `cruxHom.τ₃` is definitionally the inverted carrier bridge `iso.inv`.
+  -- `cruxHom.τ₃` is definitionally the inverted carrier bridge `iso.inv` (`.implicit`: `cruxHom`
+  -- is a tagged wrapper); the rest is the generic reconciliation at `A := (dualSC).X₃`, read along
+  -- Mathlib's `ihom A = Rep.ihom A` (`(Cup.dualSC SA C).X₃` is `ihom`, `homRep` is `Rep.ihom`).
   have hτ₃ : (cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₃
       = (layerHomFixedRepIso SA.X₁ C V hVfix1).inv := rfl
-  -- The flexibility-limit projection of the UN family coincides with that of the
-  -- FlexibleFamily `univNormFamily` (same modified-deflation inverse system).
-  have hπ : (unUnivNormFamily (Cup.dualSC SA C).X₃).flexibilityLimitπ m hm V
-      = (univNormFamily (Cup.dualSC SA C).X₃).flexibilityLimitπ m hm V := rfl
-  -- The target-side universal-norm inclusion coincides with `univNormFamily.inclusion V`.
-  have hincl : layerUniversalNormsSubtype (homRep SA.X₁ C) V
-      = (univNormFamily (Cup.dualSC SA C).X₃).inclusion V := rfl
-  rw [hτ₃, hπ]
-  -- Arrow-level identity: cancel the two carrier-bridge maps and recognise the
-  -- residual as the projection-naturality core of the flexibility iso.  Applied
-  -- to `ahat` and expanded via `ModuleCat.comp_apply` (the codebase idiom), this
-  -- gives exactly the goal.
-  -- Cancel the two carrier bridges cleanly (native objects, no rewrite friction),
-  -- then whisker the cancellation onto the residual-reading composite and finish
-  -- with the flexibility projection-naturality core.
-  have hcanc := functor_map_inv_hom_cancel (tateCohomologyFunctor m)
-    (layerHomFixedRepIso SA.X₁ C V hVfix1) (layerUniversalNormsSubtype (homRep SA.X₁ C) V)
-  have hkey := flexibility_hom_comp_flexibilityLimitπ_comp_inclusion hLCd₃
-    (univNormFamily (Cup.dualSC SA C).X₃)
-    (fun W => layerUniversalNorms_isClosed hLCd₃ W) hm V
-  -- Read the flexibility core's inclusion in its `layerUniversalNormsSubtype` form.
-  rw [← hincl] at hkey
-  have harrow :
-      ((flexibility hLCd₃ (univNormFamily (Cup.dualSC SA C).X₃)
-              (fun W => layerUniversalNorms_isClosed hLCd₃ W) hm).hom
-            ≫ (univNormFamily (Cup.dualSC SA C).X₃).flexibilityLimitπ m hm V)
-          ≫ ((tateCohomologyFunctor m).map
-                (layerHomFixedRepIso SA.X₁ C V hVfix1).inv
-            ≫ (tateCohomologyFunctor m).map
-                ((layerHomFixedRepIso SA.X₁ C V hVfix1).hom
-                  ≫ layerUniversalNormsSubtype (homRep SA.X₁ C) V))
-        = tateProfiniteπ (Cup.dualSC SA C).X₃ m (by omega) V :=
-    (whisker_eq _ hcanc).trans ((Category.assoc _ _ _).trans hkey)
-  have he := ConcreteCategory.congr_hom harrow ahat
-  exact he.symm
+  rw [hτ₃]
+  exact tateProfiniteπ_eq_flexibility_carrier hLCd₃ (layerHomFixedRepIso SA.X₁ C V hVfix1) hm ahat
 
 end CFT.ProfiniteCup
 

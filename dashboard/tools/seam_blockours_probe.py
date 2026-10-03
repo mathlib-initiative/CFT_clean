@@ -44,7 +44,8 @@ t = t[:start] + repl + t[end:]
 tag = os.environ.get('PROBE_TAG', str(os.getpid()))
 base = R / f'.lake/seamcheck/blockours-{mod}-{tag}'
 base.parent.mkdir(parents=True, exist_ok=True)
-script, rows = base.with_suffix('.lean'), base.with_suffix('.rows')
+# not with_suffix: the module name's dots count as suffixes and would cut the name (and the tag) off
+script, rows = base.parent / (base.name + '.lean'), base.parent / (base.name + '.rows')
 script.write_text(t, encoding='utf-8'); rows.unlink(missing_ok=True)
 env = dict(os.environ); env['PATH'] = f"{pathlib.Path.home()}/.elan/bin:" + env.get('PATH', ''); env['SEAMCHECK_ROWS'] = str(rows)
 t0 = time.time()

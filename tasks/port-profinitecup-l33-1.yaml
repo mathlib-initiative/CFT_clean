@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l33-1
 title: "Port 3 ProfiniteCup module(s), import level 33, slab 14: CompatDeltaBothPosDiscStage2NegFactor, CompatDeltaBothPosDiscStage2PassNegOneBridge, CompatPosLayerModelBridgeLayerModel"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l03-2, port-profinitecohomology-l32-1, port-profinitecup-l28-1, port-profinitecup-l30-1, port-profinitecup-l32-1, port-ruling-contcohom-toprep]
 summary: "Port 3 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
@@ -55,6 +55,76 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-03 (worker, session 3; reviewer round 1 request_changes): took option (c). The `.types false` flag
+  and the `cause: upstream` annotation on LayerModel::layerContAgreementIso_hom_descendContLayerContClass are
+  gone. New API lemma `layerContAgreementIso_hom_forgetHomologyNatIso_apply` (same module, next to its consumer;
+  ColimitBridge left untouched so nothing downstream rebuilds) does the `Functor.comp_obj` split once:
+  `F.hom.app X ≫ (layerContAgreementIso A W n).hom = (homologyFunctor n).map Φ.hom` by `rw [layerContAgreementIso,
+  bridgeU_hom, Iso.app_hom]` + `exact hom_inv_id_app_assoc`, then `congrArg`. The theorem is now
+  `set Φ` + hΦ + hv + `rw [descendContLayerContClass, <lemma>]` + `exact homologyMap_homologyπ_cyclesMk …`
+  (23 lines, no `change`, no flag; the duplicated `cF` term and the `F.inv ∘ F.hom` round-trip are gone).
+  seamcheck (gate settings, `.lake/seams-lm.json`): the theorem FAILs in 19 ms with needs_ours [] (captured, min:
+  Mathlib-only, convention); the new lemma is NOT-CAPTURED with needs_ours [ContRepresentation.relInvariants] and
+  `blockours=OK` (576 s at 1M units) — no `ours` definition is load-bearing. Declared ours in the module: 0.
+  Child task port-profinitecup-l33-1-1 is withdrawn (deleted; it had not reached port/cft): its fix is done here.
+  Lessons:
+  - next time a `rw` misses across `(F ⋙ G).obj X` vs `G.obj (F.obj X)`, prove the morphism-level equation
+    (`α.hom.app X ≫ e.hom = …`) by `exact`, then `congrArg (fun f => f.hom c)` for the pointwise API lemma:
+    a three-line lemma replaces a flagged 50-line proof and its strict check stays bounded.
+  - next time the gate's seamcheck row for a declared theorem is DEFAULT-FAIL/NOT-CAPTURED with `ours` in
+    `needs`, run the ours-blocked check directly (`SeamCheck.blockOurs` on the stored term, skipping the
+    `.implicit` pre-check that times out — `seam_blockours_probe.py` never reaches it on such a row) before
+    labelling the annotation `upstream`.
+  2026-10-03 (worker, session 2): GATE PASS (`bash scripts/port-gate.sh`, run with nohup and polled; seamcheck
+  finished all 3 modules in ~9 min: 16 theorems, hidden ours 0, declared ours 0, uncaptured ours-blocked OK 1).
+  Fixed the one remaining rule-5 failure (a >100-char comment line in NegOneBridge — `awk length` counts bytes,
+  the linter counts characters). The LayerModel declared seam stays (annotated upstream: `Functor.comp_obj`;
+  `bridgeU`/`forgetHomologyNatIso` already tagged); its removal was filed as port-profinitecup-l33-1-1 (superseded by session 3).
+  Lessons:
+  - next time, check line lengths with Python `len(line)` (characters), not `awk length` (bytes): `—`/`ℤ`-heavy
+    comment lines pass awk's count wrongly and fail `linter.style.longLine` in the gate.
+  - next time, run `bash scripts/port-gate.sh` under `nohup … > .lake/gate.log &` and poll with `sleep 580`: the
+    seamcheck stage on a module with a 40M-unit re-check outlives one 600 s bash call but finishes within the gate's
+    3600 s module budget.
+  2026-10-03 (worker, session 1): all three modules ported, green, warning-free; full `lake build` green.
+  Gate NOT yet passed: seamcheck under the gate's settings (`--hb-recheck-units 40000000
+  --uncaptured-ours-check-units 1000000`) does not finish CFT.ProfiniteCup.CompatPosLayerModelBridgeLayerModel
+  in 600 s — its first-checked declaration `layerContAgreementIso_hom_descendContLayerContClass` exhausts the
+  400000-unit strict check and is re-checked at 40M units (0 rows streamed after 10 min, every proof variant).
+  Run the gate (3600 s per-module budget) and read `.lake/port-seams.json`; if it still times out, see below.
+  - Retired names repointed: `fixedRep` -> `Rep.quotientToInvariants`, `CFT.Foundations.tateCohomology` ->
+    `tateCohomology`, `CFT.Foundations.tateδ` -> `TateCohomology.δ` (all in the map).
+  - Reshaped (CONTCOHOM_TOPREP.md §2), CompatPosLayerModelBridgeLayerModel: `(ContinuousCohomology.homogeneousCochains
+    ℤ (G ⧸ W)).obj (fixedRepTop A W)` -> `TopRep.homogeneousCochains ((TopRep.relInvariantsFunctor ℤ W).obj
+    (discreteModel A))`; `(continuousCohomology ℤ (G ⧸ W) n).obj (fixedRepTop A W)` -> `continuousCohomology n
+    ((TopRep.relInvariantsFunctor ℤ W).obj (discreteModel A))`. Nothing dropped, no new module.
+  - File-level `attribute [local instance] Fintype.ofFinite` (NegFactor, NegOneBridge) -> named private
+    `local instance` (Stage2Pass idiom). `.types false` flags removed where not load-bearing
+    (LayerModel::tateCohomologyIsoGroupCohomology_deflLayerClass_descendContCochain); kept on
+    NegFactor::negConn_layer_eq_tateδ (annotated upstream, needs_ours []) and
+    LayerModel::layerContAgreementIso_hom_descendContLayerContClass (port-source's proof restored; annotation pending
+    the measurement).
+  - API lemmas used instead of unfolding: `dualStandardComplexValueEquiv_apply_coe`, `EquivariantValueFun.apply_smul`,
+    `nkNegOneValueFun_apply` (NegOneBridge::nkNegOneCochain_eq_iCycles_tateNegOneHomCycle: ours-blocked check OK).
+  - The LayerModel theorem's difficulty: `descendContLayerContClass`'s body has type
+    `(homologyFunctor ⋙ forgetTopModuleCat).obj X` where the statement says `(forgetTopModuleCat ℤ).obj
+    (continuousCohomology n L)` (`Functor.comp_obj`), and `bridgeU_hom` composes across the same two spellings, so
+    `rw [ModuleCat.hom_comp/comp_apply/Category.assoc/Iso.hom_inv_id_app_assoc]` never matches; unification
+    (`(ModuleCat.comp_apply _ _ _).symm.trans (ConcreteCategory.congr_hom hcomp _ |>.trans key)`) builds but the
+    strict check is expensive. Measured: the preamble (hid/hΦ/hv/key) checks in 36 ms; the `rw [descendContLayerContClass]`
+    step is where the budget goes. Fix to try next: restate `bridgeU`/`forgetHomologyNatIso` (ColimitBridge) with an
+    `_app_hom_apply` API lemma `(bridgeU A U n).hom.hom (((forgetHomologyNatIso n).app X).hom.hom c) =
+    ((homologyFunctor _ _ n).map Φ.hom).hom c`, proved once there, and have `descendContLayerContClass` consumers
+    rewrite with it.
+  Lessons:
+  - next time, before rewriting a proof that `rw` cannot split across `(F ⋙ G).obj` vs `G.obj (F.obj _)`, run the
+    seamcheck driver on the module with a START row per declaration (`SeamCheck.emit rows s!"START…"` before
+    `SeamCheck.run`): a strict check that blows its budget streams nothing, and three 600 s runs were lost before
+    the culprit was located.
+  - next time, a theorem in a scratch file is invisible to `ConstantInfo.value?` inside `run_cmd` (async
+    elaboration): match `.thmInfo t` and read `t.value`.
+  - next time, `pkill -f <pattern>` from the bash tool kills the tool's own shell when the pattern occurs in the
+    command line: write the pattern as `[x]yz`.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 33).

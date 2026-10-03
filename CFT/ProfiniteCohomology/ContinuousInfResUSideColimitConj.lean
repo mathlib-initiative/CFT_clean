@@ -316,7 +316,7 @@ theorem uSideLayerConjEndo_fixes_invariants (σ : G) (V : LayerInfResIndexCat U)
         (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
           (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv x.1) = x.1 := by
     rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
-  erw [hcancel]
+  rw [hcancel]
   exact congrArg _ hx
 
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]

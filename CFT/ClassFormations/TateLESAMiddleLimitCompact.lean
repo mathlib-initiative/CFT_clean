@@ -62,6 +62,12 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
 
+-- Length (48 lines, ~20 of them comments): necessary — the proof is two continuity factors
+-- (`hiso` from `unSurjColumnResidualLayerIso_continuous_inv`, `hf` from the
+-- `scLayer_continuous_homologyMap`/`tateTermTopo_continuous_map` engines) and one
+-- `Continuous.comp`; the topologies must be named explicitly because they are not instances.
+-- No general lemma to extract (each factor is already a one-call application of an existing
+-- engine) and no construction to fix; the strategy is direct, not circular.
 omit [TotallyDisconnectedSpace G] in
 /-- **Per-layer continuity of `α = unTateMiddleι`** for the compact flexibility
 layer topologies on `F₁` (residual `A'(V)` layers) and `F₂` (middle `\UN_V(A)`
@@ -130,6 +136,10 @@ theorem unTateMiddleContα (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (unResidualLayerTopology hA j V.obj n)
     (flexLayerTopology hA (univNormFamily A) V.obj n) _ _ hf hiso
 
+-- Length (40 lines): necessary — one application of `shortComplex_limit_exact_of_compact`,
+-- whose eight per-layer topology/continuity arguments are spelled out, plus the cofilteredness
+-- of the cofinal index `J` (from `unNormImageSurjProperty_ι_initial`) and the `F₁`-transition
+-- continuity split at `n = -1`. Nothing to extract; the strategy is direct.
 omit [TotallyDisconnectedSpace G] in
 /-- **Middle-node compact limit exactness** (`cf:tate-les-lc`(i), `n ≤ -1`, general
 `k`).  The cofiltered-limit middle short complex

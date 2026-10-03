@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l32-1
 title: "Port 2 ClassFormations module(s), import level 32, slab 13: ResidualNormImageCyclesLimit, TateLESAMiddleLimitCompact"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l10-1, port-classformations-l11-1, port-classformations-l12-2, port-classformations-l16-3, port-classformations-l18-1, port-classformations-l26-1, port-classformations-l31-1, port-classformations-l31-2, port-cup-l13-1, port-profinitecohomology-l02-1, port-profinitecohomology-l07-3]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,11 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/LayerHomTNNatural.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 55. Moved to `port-classformations-l55-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/DeflationCupProjectionNakayama.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 53. Moved to `port-classformations-l53-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 32).
+  2026-10-03 (port-classformations-l32-1, worker): both modules ported, green, GATE PASS.
+    ResidualNormImageCyclesLimit: dropped the file-level `attribute [local instance] Fintype.ofFinite` (rule 1) — not load-bearing here, the module builds without it (no named local instance needed, unlike ResidualNormImageChainsTermLimit). Tagged `@[implicit_reducible]` `residualCyclesDiagram` (Functor literal of `groupHomology.cycles`/`cyclesMap`) and `residualCyclesCone` (Cone literal of `cyclesMap` legs), mirroring `cyclesDiagram`/`cyclesCone`; verdicts in dashboard/definitions/. Remaining seamcheck FAILs need only `Set.Iic` (convention). `omit [TotallyDisconnectedSpace G] in` on 8 theorems (unusedSectionVars; sigdiff does not see omit lines — disclosed).
+    TateLESAMiddleLimitCompact: `CFT.Foundations.tateCohomologyFunctor` → Mathlib's root `tateCohomologyFunctor` (RETIREMENT_MAP row `tateCohomologyFunctor`, TechDebt §C4). `letI`/`haveI` → `let`/`have` in proofs (haveILetI linter). `omit [TotallyDisconnectedSpace G] in` on both theorems. Three-questions comments on both proofs (48 and 40 lines): length necessary, nothing to extract.
+    Open observation: seamcheck reports `unTateMiddleContα` as FAIL with `captured: False` / DEFAULT-FAIL (the checker cannot re-typecheck the term at default either, so no load-bearing set); the gate skips uncaptured rows. Its recorded (unminimised) set contains CFT `unNormImageMap` (verdict api-lemma), `unResidualFixed`, `layerNormTransition`; the proof composes continuity statements across non-instance topologies (`@Continuous.comp` with explicit `unResidualFaithfulLayerTopology` vs `flexLayerTopology … (flexibleFamilyResidual …)`), all of which are already `@[reducible]`.
+  Lessons:
+    - Next time, before re-creating a source's `attribute [local instance] Fintype.ofFinite`, just delete it and build: in ResidualNormImageCyclesLimit it was dead (only the sibling ChainsTermLimit needed the named local-instance idiom).
+    - Next time, add `omit [TotallyDisconnectedSpace G] in` to every theorem of a CFT.ClassFormations section-variable block in one pass: the linter reported them 2–3 per rebuild here (TechDebt.md §7 item 13 states the same for alias fallout).
+    - Watch for `captured: False` rows in .lake/seams.json: the gate skips them silently, so read `fails` yourself and record them in notes rather than assuming hidden-ours 0 means seam-free.

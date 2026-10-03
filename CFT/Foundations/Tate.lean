@@ -486,6 +486,8 @@ lemma tateKer0Iso_naturality {A B : Rep k G} (φ : A ⟶ B) :
   rw [← cancel_mono (ModuleCat.ofHom B.ρ.invariants.subtype),
     Category.assoc, tateKer0Iso_hom_subtype, ← Category.assoc, kernel.lift_ι,
     Category.assoc]
+  -- erw: `rw [hstep]` fails: `kernel.lift_ι` leaves the `≫` objects at `(tateSC0 _).X₂`,
+  -- `hstep` is typed at `(tateComplex _).X 0` (`shortComplexFunctor'`, `ConnectData.X`)
   erw [hstep]
   exact hrhs.symm
 
@@ -946,6 +948,8 @@ lemma tateNegOneToH0_moduleCatHomologyClass (A : Rep k G) (a : A.V)
     unfold tateNegOneToH0 tateCohomologyNegOneIso
     simp only [Iso.trans_hom, Category.assoc]
     rw [hk5, reassoc_of% hk4]
+    -- erw: `rw` fails on the implicit kernel object `(tateSC1 A).X₃` vs
+    -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); plain `rw [kernelIsIsoComp_hom, …]` too
     erw [reassoc_of% hk3, reassoc_of% hk2]
   -- Precompose with `homologyπ` and apply the generic homological fact.
   have hfull :
@@ -1075,6 +1079,8 @@ private lemma tateNegOneToH0_eq (A : Rep k G) :
   unfold tateNegOneToH0 tateCohomologyNegOneIso
   simp only [Iso.trans_hom, Category.assoc]
   rw [hk5, reassoc_of% hk4]
+  -- erw: `rw` fails on the implicit kernel object `(tateSC1 A).X₃` vs
+  -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); plain `rw [kernelIsIsoComp_hom, …]` too
   erw [reassoc_of% hk3, reassoc_of% hk2]
 
 set_option backward.isDefEq.respectTransparency false in
@@ -1179,10 +1185,14 @@ lemma tateCohomologyIsoNormQuotient_hom_liftCycles {A' : ModuleCat k} (A : Rep k
     -- `(inhomogeneousCochains A).X 0` (`shortComplexFunctor'`, `ConnectData.X`)
     erw [tateKer0Iso_hom_subtype]
     rw [← ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel_i (tateSC0 A)]
+    -- erw: `rw` fails on the `≫` objects `(tateSC0 A).X₂` vs `(tateComplex A).X 0`
+    -- (`shortComplexFunctor'`, `ConnectData.X`)
     erw [ShortComplex.LeftHomologyData.cyclesIso_hom_comp_i_assoc,
       HomologicalComplex.cyclesIsoSc'_hom_iCycles_assoc,
       HomologicalComplex.liftCycles_i_assoc]
     rw [hx]
+    -- erw: after `rw [hx]` the `≫` objects mix `(tateComplex A).X 0` and
+    -- `(inhomogeneousCochains A).X 0` (`ConnectData.X`); `rw` does not match
     erw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   -- The cokernel-side collapse `cokernel.π(N_G) ≫ cokernelTateToNorm0⁻¹`.
   have hπinv : cokernel.π (normCoinvariantsToInvariants A) ≫ (cokernelTateToNorm0 A).inv

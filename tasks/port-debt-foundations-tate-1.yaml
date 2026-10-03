@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-tate-1
 title: 'Debt reduction: CFT.Foundations.Tate — 39 set_option, 33 erw: junction lemmas for the Tate↔(co)chains spellings, then
   annotate the ConnectData.X residue upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/Tate.lean (port/cft, 2247 lines) carries 39 scoped `backward.isDefEq.respectTransparency false`
@@ -143,3 +143,23 @@ description: |
   with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons).
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 39, "erw": 33, "change": 12, "respectTransparency": 39, "heartbeats_or_recdepth": 0}.
+  Session 2026-10-03 (worker, port-debt-foundations-tate-1). Outcome: GATE PASS, full `lake build` green (4697 jobs), sigdiff rule 5 OK, 0 warnings in Tate.lean.
+  (i) Counts: set_option 39 -> 34; erw rewrites 33 -> 24 (13 tactic lines, each with an at-site `-- erw:` comment); change 12 -> 12;
+  seamcheck (.lake/seams-tate-before.json -> .lake/seams-tate-after.json): checked 81/81, hidden ours 0 -> 0, declared 37 -> 33,
+  hidden `::upstream::`-class rows 22 -> 26 (the 4 extra are the RELOCATED tateSC0_f/g, tateSC1_f/g, not reductions).
+  (ii) Per-site outcomes (line numbers of port/cft at filing):
+  - 269/273/380/384 tateSC0_f, tateSC0_g, tateSC1_f, tateSC1_g: flag fell (literal `shortComplexFunctor'_obj_f/_g` + `tateComplex_d_neg_one` / `ConnectData.cochainComplex_d` + `d_zero_one`/`d_sub_two_sub_one` rewrites) but seamcheck still FAILs Mathlib-only -> relocated, keys `CFT.Foundations.Tate::upstream::<name>`.
+  - 693 π_comp_cokernelTateToNorm0_hom: flag dead (no FAIL row before or after) -> reduced.
+  - 843 homologyπ_homologyIsoKernelDesc_hom_ι, 870 moduleCatHomologyIso_inv_mk (G3): tried the simps-lemma rewrites flag-free; both fail because the target expression is ill-typed at `.implicit` (`h.Q` vs `cokernel S.f`; `Submodule.Quotient.mk x` typed at the moduleCatLeftHomologyData quotient) -> kept, annotated upstream (~3 calls).
+  - 484/2240 hinv passengers: `Category.assoc` passenger split off (9 erw rewrites demoted by the per-lemma split, each re-tested with `set_option backward.isDefEq.respectTransparency true in with_implicit`); the residual `erw [Category.assoc]` kept with comment.
+  - 488 hstep, 1173/1178/1196, 1233, 969: erw kept with at-site comment (object respelling `(tateSCᵢ _).Xⱼ` vs `(inhomogeneous(Co)chains _).X n`).
+  - 1025/2214 `chainsMap_f_0_comp_chainsIso₀_assoc`: tried `rw [shortComplexFunctor'_map_τ₂, tateComplex_map_f_negOne]` + `dsimp only [tateSC1, shortComplexFunctor'_obj_X₂/_X₃, cochainComplex_X, X_negOne, X_zero]`; under the strict re-test the `rw` fails (`(chainsMap _ φ).f 0` sits at `(HomologicalComplex.sc' (tateComplex A) …).X₂`; dsimp does not rewrite the implicit objects of `≫`) -> reverted (junction lemma not added), erw kept (~4 calls).
+  - 949/1073 hk3/hk2 ladders (G2): tried `rw [kernelIsIsoComp_hom, kernel.lift_ι_assoc, reassoc_of% (kernelIsoOfEq_hom_comp_ι (tateDescEq A))]` under the strict re-test: `kernel.lift … ≫ kernel.ι …` pattern not found (implicit kernel object clash) -> erw kept, dedup of hmor2 not done (~2 calls).
+  - G4 tags: tateCyclesIsoNegOne, tateOpcyclesIsoZero, tateOpcyclesIsoNegOne, tateCyclesIsoZero tagged (attribute lines); no consumer flag fell from them (residue is ConnectData/sc'), verdict files record that.
+  - All other flags (tateKer0Iso_hom_subtype, tateW0, tateCoker0Iso_pi, tateKer0Iso_naturality, kernelLift_tateSC0_naturality, cokernelMapIso_tateSC0_naturality, tateNegOneToH0_moduleCatHomologyClass, tateCoker0Iso_naturality, tateNegOneToH0_eq, tateNegOneToH0_naturality, tateCohomologyIsoNormQuotient_hom_liftCycles, …_hom_naturality, tateH0ToTateZero_naturality, tateCyclesIsoPosOne_inv_naturality/_iCycles, pOpcycles_tateSnakeSeamOpcycles, tateSnakeSeam_opcyclesToCycles(_negOne), tateKer0Iso_inv_kernelι, homologyπ_H0Iso_tateKer0Iso_inv_kernelι, tateH0ToTateZero_comp_homologyι, the (-1,0)-window lemmas, tateNegOneToH0_H0Iso_hom): annotated upstream with seamcheck-minimised Mathlib needs. cokernelTateH0NormTrivialIsoZMod_apply: annotated construction (needs the api-lemma def). tateSnakeSeamOpcycles (def-level flag): upstream row by hand. Not attempted: the 1433/1877 restructures, the `change` deletions (count unchanged).
+  (iii) New files: dashboard/definitions/CFT.Foundations.{tateCyclesIsoNegOne,tateOpcyclesIsoZero,tateOpcyclesIsoNegOne,tateCyclesIsoZero}.json. annotations.json: 34 gate keys `CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::<decl>` + 4 `CFT.Foundations.Tate::upstream::tateSC{0,1}_{f,g}`; the 34 matching `occurrences` rows rewritten (cause/needs/reason/fix, the `show` recipes dropped); 6 stale rows deleted (the 5 fallen flags + cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one).
+  Lessons:
+  - Next time, do the strict re-test (`set_option backward.isDefEq.respectTransparency true in with_implicit rw […]`) before writing a demotion into a still-flagged declaration: two plausible `dsimp only [shortComplexFunctor'_obj_X₂, ConnectData.X_negOne]` + `rw` demotions compiled only because the surrounding flag absorbed the object clash.
+  - Watch for: `dsimp only` with Mathlib's `shortComplexFunctor'_obj_*`/`ConnectData.X_*` rfl lemmas does not respell the implicit objects of `≫` (simp's congruence lemma fixes them through the morphism types), so route (a) of this task's §3.2 does not work for `(tateSCᵢ A).Xⱼ` vs `(inhomogeneous(Co)chains A).X n`; the honest fix is upstream (reducible `ConnectData.X`/`cochainComplex`).
+  - Watch for: a flag that falls on a statement-level seam (tateSC0_f etc.) reappears as a hidden Mathlib-only seamcheck row; diff `fail_declared`/`fail_hidden` of the before/after seamcheck JSON to separate reductions from relocations.
+  - Next time, regenerate annotations from the seamcheck JSON with a script (load, insert keys at sorted position, `json.dumps(indent=1, ensure_ascii=False)+"\n"` round-trips annotations.json byte-exactly).

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.nkNegOneValueFun",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `nkNegOneValueFun_apply` (`(nkNegOneValueFun A a : _ → A) τ = A.ρ (τ 0) a := rfl`) added next to the definition; `nkNegOneCochain_comp_d` rewrites with it instead of `change A.ρ ((h • c) 0) a = …`",
+   "outcome": "works: nkNegOneCochain_comp_d no longer needs the definition (remaining needs are Mathlib only: MonoidAlgebra.lsingle, Finsupp.singleAddHom, …)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCup.CompatDeflLayerBothProfiniteNegOne -> needs_ours [] (was [CFT.ProfiniteCup.nkNegOneValueFun])"
+  }
+ ],
+ "reason": "Not a wrapper: an anonymous-constructor subtype element (value function + equivariance proof) of the Submodule `Rep.EquivariantValueFun`. The intended unfolding point is its value, now stated as an `rfl` API lemma.",
+ "task": "port-profinitecup-l30-1",
+ "date": "2026-10-02"
+}

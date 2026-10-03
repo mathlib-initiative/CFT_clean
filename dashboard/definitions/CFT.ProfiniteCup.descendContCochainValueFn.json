@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.descendContCochainValueFn",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `descendContCochainValueFn_val` (`(descendContCochainValueFn A W n h hfix c).val = h.val (fun i => Quotient.out (c i)) := rfl`); `descendContCochainValueFn_mk` and `descendContCochainMorphism_naturality` rewrite with it instead of `change …` / closing `rfl`",
+   "outcome": "works: both theorems drop the definition from their load-bearing set (naturality keeps only Mathlib `Rep.quotientToInvariantsFunctor` / `LinearMap.codRestrict` needs)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCup.CompatPosLayerDatumBridge -> hidden ours 0 (was 2)"
+  }
+ ],
+ "reason": "Not a wrapper: a lambda producing subtype elements of the `W`-invariants via `Quotient.out` lifts. Its value is the API; stated as an `rfl` lemma.",
+ "task": "port-profinitecup-l30-1",
+ "date": "2026-10-02"
+}

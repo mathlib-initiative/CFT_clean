@@ -152,6 +152,15 @@ the per-object residual-flexibility layer topology
 /-- **Leg 1**: the source flexibility iso `.hom` is continuous from the transported
 profinite topology to the source flexibility-limit topology `t1`. -/
 -- blueprint.tex cf:tate-les-lc(i) (leg 1 continuity: source flexibility iso)
+-- Long proof (≈70 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: the typed topology `let`s, the `Equiv` packaging of the
+--   iso and the layerwise reduction of `continuous_into_tateProfiniteLC` (projection continuity,
+--   inclusion continuity, the morphism identity `hmor`) are each a few lines.
+-- * General lemma to extract, or a construction to fix?  The compact→Hausdorff step is
+--   Mathlib's `Continuous.continuous_symm_of_equiv_compact_to_t2`; the layerwise step is the
+--   same shape as `tateδLESNeg_leg4_continuous`, but the two concern different families
+--   (`univNormFamily` vs `flexibleFamilyResidual`) with different layer topologies. Not done.
+-- * Strategy suboptimal or circular?  Neither.
 theorem tateδLESNeg_leg1_continuous (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -277,11 +286,29 @@ theorem tateδLESNeg_leg2_continuous (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A 
     (unResidualFaithfulLayerTopology hA' hij U.obj (n + 1)) _ _ hcone
     (fun x => (congrFun key x).symm)
 
+/-- Cofinality-projection law for `Functor.Initial.limitIso` along a morphism: for an
+initial `F`, the `d`-projection of the full limit, pulled back through the cofinality iso,
+is the `j`-projection of the restricted limit followed by `H.map f` for any
+`f : F.obj j ⟶ d`. -/
+theorem initialLimitIso_hom_π_map {C D E : Type*} [Category C] [Category D] [Category E]
+    (F : C ⥤ D) [F.Initial] (H : D ⥤ E) [HasLimit H] (j : C) {d : D} (f : F.obj j ⟶ d) :
+    (Functor.Initial.limitIso F H).hom ≫ limit.π H d = limit.π (F ⋙ H) j ≫ H.map f := by
+  rw [← limit.w H f, ← Category.assoc]
+  congr 1
+  rw [← Iso.eq_inv_comp, Functor.Initial.limitIso_inv, limit.pre_π]
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Leg 3**: the cofinality `Functor.Initial.limitIso.hom` is continuous from the
 restricted-limit topology `t2` to the full residual flexibility-limit topology
 `t3`. -/
 -- blueprint.tex cf:tate-les-lc(i) (leg 3 continuity: cofinality limitIso)
+-- Long proof (≈80 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  After extracting the generic cofinality identity
+--   `initialLimitIso_hom_π_map` (was ≈45 lines of `hpre`/`hcompat`/`hmor` here), what remains is
+--   the initial-topology reduction, the choice of a cofinal `W ≤ U`, and three continuity facts
+--   (restricted projection, layer transition, composite) — each needs its explicit topologies.
+-- * General lemma to extract, or a construction to fix?  Extracted the one general lemma.
+-- * Strategy suboptimal or circular?  Neither.
 theorem tateδLESNeg_leg3_continuous (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -344,65 +371,14 @@ theorem tateδLESNeg_leg3_continuous (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A 
     (flexLayerTopology hA' (flexibleFamilyResidual A' A A'' i j hij hexact hmono)
       U (n + 1))
     _ _ htrans hπ
-  -- The cofinality bridge (`unFlexibilityLimitRestrictedIso_hom_π`): composing the
-  -- cofinality `limitIso.hom` with the full flexibility projection at `W.obj`
-  -- recovers the restricted projection at `W`.  We keep the whole morphism
-  -- identity inside the `unResidualFamily` flexibility API (its diagram/limit are
-  -- *definitionally* those of `flexibleFamilyResidual`, but staying on one side
-  -- keeps the intermediate composites type-correct at `instances` transparency).
-  -- Work entirely with the *raw* limit API of the restricted flexibility diagram
-  -- `Dun := (unResidualFamily …).flexibilityDiagram (n+1) hn1` (over which the
-  -- cofinality `Functor.Initial.limitIso` is taken); its `flexibilityLimitπ`,
-  -- `transition`, and layer topologies are definitionally the `flexibleFamilyResidual`
-  -- ones, so the final `exact` bridges the two presentations by defeq while every
-  -- intermediate composite stays type-correct at `instances` transparency.
-  have hpre : (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-          ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)).inv
-        ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-            (unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) W
-      = limit.π ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)
-          W.obj :=
-    limit.pre_π ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)
-      (unNormImageSurjProperty A A'' j).ι W
-  -- cofinal cone identity: `limitIso.hom ≫ limit.π Dun W.obj = limit.π (ι⋙Dun) W`.
-  have hcompat : (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-          ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)).hom
-        ≫ limit.π ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)
-            W.obj
-      = limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-          (unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) W :=
-    (Iso.eq_inv_comp _).mp hpre.symm
-  -- Turn the cofinal cone identity plus the limit-cone step (`limit.w`) into the
-  -- leg-3 morphism identity.
-  have hmor : (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-            ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)).hom
-        ≫ limit.π ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) U
-      = limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-            (unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) W
-        ≫ ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1).map
-            (homOfLE hWU) :=
-    calc (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-              ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)).hom
-            ≫ limit.π ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) U
-        = (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-                ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)).hom
-            ≫ (limit.π ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)
-                W.obj
-              ≫ ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1).map
-                  (homOfLE hWU)) := by
-            rw [limit.w]
-      _ = ((Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-                ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)).hom
-            ≫ limit.π ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)
-                W.obj)
-            ≫ ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1).map
-                (homOfLE hWU) := (Category.assoc _ _ _).symm
-      _ = limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-              (unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) W
-            ≫ ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1).map
-                (homOfLE hWU) :=
-        hcompat =≫ ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1).map
-          (homOfLE hWU)
+  -- The cofinality bridge: `limitIso.hom` followed by the full projection at `U` is the
+  -- restricted projection at `W` followed by the diagram transition `W.obj ⟶ U`.  We keep
+  -- the morphism identity inside the `unResidualFamily` flexibility API (the diagram over
+  -- which the cofinality `Functor.Initial.limitIso` is taken); its transitions and layer
+  -- topologies are those of `flexibleFamilyResidual` by the `@[implicit_reducible]`
+  -- wrappers `flexibleFamilyResidual`/`toFlexibleFamily`.
+  have hmor := initialLimitIso_hom_π_map (unNormImageSurjProperty A A'' j).ι
+    ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) W (homOfLE hWU)
   -- Transfer `hcomp` along `hmor` (as underlying functions).  The topologies are
   -- explicit (not instances), so `Continuous.congr` is applied with `@`.
   refine @Continuous.congr _ _
@@ -420,6 +396,13 @@ theorem tateδLESNeg_leg3_continuous (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A 
 residual flexibility-limit topology `t3` to the transported profinite topology on
 the target. -/
 -- blueprint.tex cf:tate-les-lc(i) (leg 4 continuity: target flexibility iso inverse)
+-- Long proof (≈50 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Yes: the layerwise reduction of `continuous_into_tateProfiniteLC`
+--   needs the projection-naturality identity, its pointwise form, and two continuity facts.
+-- * General lemma to extract, or a construction to fix?  The layerwise step could become a
+--   `FlexibleFamily` lemma "`(flexibility …).inv` is continuous for the induced topology", but
+--   this is its only consumer. Not done.
+-- * Strategy suboptimal or circular?  Neither.
 theorem tateδLESNeg_leg4_continuous (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

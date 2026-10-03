@@ -84,6 +84,15 @@ codomain of the cone leg to the fixed-point-cohomology codomain of
 `tateProfiniteπ`.  This is the level-compact analogue of
 `tateProfiniteδNeg_comp_π`. -/
 -- blueprint.tex cf:tate-les-lc(i) (level-U peel of δⁿ, negative range n ≤ -2)
+-- Long proof (≈80 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 7):
+-- * Is the length necessary?  Mostly: most lines are the spelled-out composites the
+--   `congrArg`/`Category.assoc` steps need (the diagrams and cones carry eleven arguments);
+--   the mathematical content is three peels: `flexibility_inv`, the cofinality projection law
+--   `limitIso_hom_pi`, and `limit.lift_π` on the boundary cone.
+-- * General lemma to extract, or a construction to fix?  The cofinality law is already
+--   extracted (`limitIso_hom_pi`, above); `step` is `flexibilityLimitπ_comp_inclusion`. Not more.
+-- * Strategy suboptimal or circular?  Neither; the `congrArg` steps (rather than `rw`) keep the
+--   source `flexibility` term from being re-elaborated, as the inline comments explain.
 theorem tateδLESNeg_comp_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

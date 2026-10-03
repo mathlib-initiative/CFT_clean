@@ -19,7 +19,7 @@ files (17 A, 8 M, +7.3k/−81): the 16 new/modified slab modules plus 9 other fi
 | check | command | result |
 |---|---|---|
 | full build | `lake build` | `Build completed successfully (4685 jobs)` |
-| gate | `bash scripts/port-gate.sh` | before the fix `GATE PASS (no changed Lean files)` (task files valid, checker self-tests OK); after it GATE_RERUN |
+| gate | `bash scripts/port-gate.sh` | before the fix `GATE PASS (no changed Lean files)` (task files valid, checker self-tests OK); after it (`.lake/gate3.log`, 16:29–17:03) `GATE PASS` — build green, `seams: 46 theorems in 1 module(s); hidden ours 0; declared ours 0; uncaptured ours-blocked HB-TIMEOUT 1` (`tateProfiniteLES_exact₂`, decided OK at 6M in §4; its proof is untouched by the fix) |
 | tracked sorries | `python3 scripts/sorry_check.py --tracked-json` | `[]` |
 | rules 2–4, slab | `PORT_GATE_BASE=<base> python3 scripts/port_gate_check.py seams .lake/slab-13-seams.json <33 files>` | `280 theorems in 33 module(s); hidden ours 0; declared ours 0; mode attempt; hb-recheck FAIL 1; uncaptured ours-blocked OK 2, HB-TIMEOUT 2` → rules 2-4 OK; the 2 undecided rows, and 2 rows the check skips, are judged in §4 (1 seam, fixed) |
 | rules 2–4, PR-window extras | same over `.lake/pr-extra-seams.json` (9 files, §2) | `94 theorems in 9 module(s); hidden ours 0; declared ours 0; uncaptured ours-blocked OK 1` → OK |

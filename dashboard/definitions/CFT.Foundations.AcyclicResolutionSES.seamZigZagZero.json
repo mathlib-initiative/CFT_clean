@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolutionSES.seamZigZagZero",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "redefined as `Abelian.epiDesc S.augZZSnd (S.augZZToSeam ≫ cokernel.π _) S.augZZ_kill`; new lemmas `augZZToSeam_eq_of`, `augZZ_kill`, descent lemma `augZZSnd_comp_seamZigZagZero`",
+   "outcome": "landed; les_δ_zero_comp_augH1CokerIso (through the tagged `inducedZeroMap`) and pZero_seamZigZagZero replace `with_unfolding_all rfl` and lose their flags",
+   "evidence": "lake build CFT.Foundations.AcyclicResolution green; seamcheck .lake/seams4.json"
+  }
+ ],
+ "reason": "Degree-0 twin on the augmentation pullback; the descent lemma is the API.",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

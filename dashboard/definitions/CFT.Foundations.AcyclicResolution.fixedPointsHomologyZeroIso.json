@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolution.fixedPointsHomologyZeroIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; see .lake/seams7.json for homologyπ_fixedPointsHomologyZeroIso_hom_aug; the full tree (CorestrictionResolution's 35 uses) builds",
+   "evidence": "seamcheck .lake/seams6.json (row needs [fixedPointsHomologyZeroIso]) vs .lake/seams7.json; lake build -> Build completed successfully"
+  }
+ ],
+ "reason": "Iso composite `homologyIsoSc' ≪≫ (asIsoHomologyPi hf).symm ≪≫ cyclesIsoKernel ≪≫ (PreservesKernel.iso F _).symm ≪≫ F.mapIso augKernelIso` of Mathlib isos (the `set F` is a let of `Rep.invariantsFunctor k G`).",
+ "wrapper": "`… ≪≫ (PreservesKernel.iso F (R.Y.d 0 1)).symm ≪≫ F.mapIso R.augKernelIso`",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

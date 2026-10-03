@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-acyclicresolution-1
 title: 'Debt reduction: CFT.Foundations.AcyclicResolution — 35 set_option, 9 erw: tag the fixedPoints/seam wrappers, term-mode
   zig-zags with descent lemmas'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/AcyclicResolution.lean carries 35 scoped `respectTransparency false` flags (no heartbeat flags),
@@ -116,3 +116,49 @@ description: |
   with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons).
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 35, "respectTransparency": 35, "heartbeats_or_recdepth": 0, "erw": 9, "change": 33}.
+
+  ## Outcome (2026-10-03, sessions 1-2, branch commits 786627627..HEAD)
+  Counts before → after: respectTransparency flags 35 → 14; `erw` 9 rewrites → 2 (the `erw [← NatTrans.comp_app]` in the def bodies of cochainsToTotal/cochainsRow, under their def-level flags; `erw [haug]`/`erw [PreservesKernel.iso_inv_ι]` demoted to `rw` after the iso tags);
+  `change` 33 → 32; `with_unfolding_all` 7 → 0; seamcheck hidden `ours` (changed theorems) 0 → 0; declared rows with an
+  `ours` need 14 → 2 (both `api-lemma` choice defs). Tags: 34 `@[implicit_reducible]` definitions, each with a
+  `dashboard/definitions/<FQN>.json` verdict (plus `api-lemma` verdicts for x_R, x_R0, seamZZH, seamZZToSeam, augZZH,
+  augZZToSeam and `restructured` for the three zig-zags). The 35 stale legacy `occurrences` annotations of this module are
+  deleted; the 14 remaining flag sites have top-level annotations (`…::backward.isDefEq.respectTransparency=false::<decl>`).
+
+  G3 (zig-zags): `seamZigZagOne`, `seamZigZag m`, `seamZigZagZero` are now `Abelian.epiDesc` of the shared
+  `seamZZ* 0` / `seamZZ* (m+1)` / `augZZ*` data (new `augZZ_kill`); descent lemmas `seamZZSnd_comp_seamZigZagOne`,
+  `seamZZSnd_comp_seamZigZag`, `augZZSnd_comp_seamZigZagZero` (by `rw [def, Abelian.comp_epiDesc]`); uniqueness lemmas
+  `seamZZToSeam_eq_of`, `augZZToSeam_eq_of` identify a proof's local `toSeam` with the shared one by cancelling monos.
+  Flags removed by it: pOne_seamZigZagOne, pZero_seamZigZagZero (plus tag `δ_fp`), les_δ_zero_comp_augH1CokerIso,
+  seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne, interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag; ~120 lines of
+  dead `w`/`hkey`/`hkill` blocks deleted. The remaining local zig-zag rebuilds (rule 7, 98-164 lines) are
+  port-debt-foundations-acyclicresolution-1-1.
+
+  Per remaining site (line numbers drift; key = decl): cochainsToTotal, cochainsRow, fixedPointsToRow (def-level; flag-off
+  build fails in `rw` across `mapBifunctorHomologicalComplexObj`: upstream); fixedPointsToTotal (flag-off builds but the
+  bifunctor simp lemmas stop firing and the `change` absorbs the unfolding — kept, not hidden); cokerSnakeInput (def-level;
+  w₀₂/w₁₃ through Mathlib `snakeInput` projections: upstream); fixedPointsAugCol_quasiIsoAt_zero (upstream
+  mapBifunctorHomologicalComplexObj/linearYonedaObj); homologyπ_augHomologyZeroIso_hom_aug,
+  homologyπ_fixedPointsHomologyZeroIso_hom_aug (upstream shortComplexFunctor' after tagging augKernelIso,
+  augHomologyZeroIso, fixedPointsHomologyZeroIso); homologyπ_comp_cokerIsoAux_hom (upstream left-homology data);
+  les_delta_comp_h1CokerIso_hom, δ_naturality_succ_succ_fixedPointsCoker, π_seamCorestriction_comp_δ_coker (upstream
+  `HomologySequence.snakeInput` after tagging h1CokerIso, cokerSnakeInput, δ_coker); interiorSeamMapF_x_R,
+  augMapF_x_R0 (construction: defining lemmas of the `Function.invFun` defs x_R/x_R0, verdict api-lemma).
+  1492 bisection (les_delta_comp_h1CokerIso_hom): after tagging h1CokerIso the load-bearing set is Mathlib-only
+  (snakeInput, SnakeInput.L₁', cochainsFunctor).
+
+  Lessons:
+  - Next time a proof rebuilds a tactic-built definition locally and bridges with `with_unfolding_all rfl`, redefine the
+    definition as `Abelian.epiDesc`/`Exact.lift` of already-promoted data, give it a descent lemma
+    (`rw [def, Abelian.comp_epiDesc]`), and add a uniqueness lemma (`t = shared` by cancelling the monos) so each
+    consumer swaps its `rfl` bridge for one `rw`; this removed 5 flags and all 7 `with_unfolding_all` here.
+  - Watch for `(kernelSequence f).X₂`: `ShortComplex.Exact.desc` on `kernelSequence` types the descended map at an
+    untagged Mathlib projection, so even `rw` inside the definition fails at `.implicit`; `Abelian.epiDesc` avoids it.
+  - Watch for the gate's "inherited theorem" test: it compares the text from a declaration to the next declaration
+    keyword, so a new lemma (or its docstring) inserted after an unchanged lemma whose hidden row is baseline debt makes
+    that row yours. Insert new lemmas after a `def` body instead.
+  - A theorem left with only Mathlib constants in `needs` after tagging is upstream (`snakeInput`,
+    `shortComplexFunctor'`, `mapBifunctorHomologicalComplexObj`, `linearYonedaObj` here): Part IV candidates.
+  - Measured: seamcheck of this 6.3k-line module with `--cache auto --jobs 6` takes 3-4 min wall
+    (`python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache auto --out .lake/seamsN.json
+    CFT.Foundations.AcyclicResolution`), so measuring after each tag batch is cheap.

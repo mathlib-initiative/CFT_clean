@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolutionSES.δ_fp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; pOne_seamZigZagOne and pZero_seamZigZagZero (flags removed) no longer need it at `.implicit`",
+   "evidence": "seamcheck .lake/seams4.json (untagged): both rows hidden with needs_ours = [δ_fp]; .lake/seams5.json (tagged): hidden ours 0"
+  }
+ ],
+ "reason": "Transparent wrapper: `S.fixedPointsShortComplex_shortExact.δ n j hnj`, a Mathlib connecting map under a new name.",
+ "wrapper": "`S.fixedPointsShortComplex_shortExact.δ n j hnj`",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

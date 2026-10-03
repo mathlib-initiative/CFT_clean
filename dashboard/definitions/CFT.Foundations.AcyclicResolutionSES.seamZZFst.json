@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolutionSES.seamZZFst",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; seamcheck-load-bearing (clears inherited hidden rows)",
+   "evidence": "seamcheck before the tag (.lake/seams2.json) names it in the load-bearing set of 3 theorem(s): interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag, seamZZ_condition, seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne; after the tag (.lake/seams3.json): 0."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): `pullback.fst _ _` of the same cospan. Tagging it lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "`pullback.fst _ _` of the same cospan",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

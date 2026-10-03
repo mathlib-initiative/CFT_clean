@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolutionSES.seamZigZag",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "redefined as `Abelian.epiDesc (S.seamZZSnd (m+1)) (S.seamZZToSeam (m+1) ≫ cokernel.π _) (…seamZZ_key (m+1)…)`; descent lemma `seamZZSnd_comp_seamZigZag`",
+   "outcome": "landed; π_seamCorestriction_comp_δ_coker and interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag replace `with_unfolding_all rfl` by `seamZZToSeam_eq_of (m+1)` + the descent lemma; the latter loses its flag",
+   "evidence": "lake build CFT.Foundations.AcyclicResolution green; seamcheck .lake/seams4.json"
+  }
+ ],
+ "reason": "Same as seamZigZagOne at n = m+1: the definition is now `epiDesc` of the shared seamZZ data and its descent lemma is the API.",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

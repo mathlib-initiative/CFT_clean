@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolution.seamCorestriction",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; seamcheck-load-bearing (clears inherited hidden rows)",
+   "evidence": "seamcheck before the tag (.lake/seams2.json) names it in the load-bearing set of 11 theorem(s): augCorestriction_comp_seamZigZagOne, d_y_R_sub_resU, homologyπ_comp_fixedPointsHomologyCokerIso_hom, interiorSeamShortComplex_shortExact, interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag, pOne_seamZigZagOne, seamCorestriction_comp_seamMapF, seamCorestriction_comp_seamMapG, seamZZ_key, seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne, π_seamCorestriction_comp_δ_coker; after the tag (.lake/seams3.json): 0."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): `kernel.lift (R.Y.d (m+2) (m+3)) (R.Y.d (m+1) (m+2)) _` — one Mathlib term. Tagging it lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "`kernel.lift (R.Y.d (m+2) (m+3)) (R.Y.d (m+1) (m+2)) _` — one Mathlib term",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

@@ -1106,8 +1106,12 @@ theorem unSnakeTargetLinearQuotEquiv_diag (A' A A'' : Rep k G) (i : A' ⟶ A) (j
     unSnakeTargetLinearQuotEquiv A' A A'' i j hij hexact hmono hlc hA hA'' hi hj
         (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c)
       = Submodule.Quotient.mk c := by
-  simp only [unSnakeTargetLinearQuotEquiv, LinearEquiv.trans_apply,
-    LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.quotEquivOfEq_mk]
+  rw [unSnakeTargetLinearQuotEquiv, LinearEquiv.trans_apply,
+    show ((unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono).quotKerEquivOfSurjective
+        (unSnakeTargetDiagLinear_surjective A' A A'' i j hij hexact hmono hlc hA hA'' hi hj)).symm
+        (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c) = Submodule.Quotient.mk c by
+      rw [LinearEquiv.symm_apply_eq, LinearMap.quotKerEquivOfSurjective_apply_mk],
+    Submodule.quotEquivOfEq_mk]
 
 /-! ## Source identification of the terminal snake at `i = -1` (δ-kills-Y passage)
 

@@ -88,6 +88,16 @@ notes: |
     unSnakeCycleLift_continuous, unSnakeTargetReconcileIso_hom_comp_layerQuotMap,
     tateδZeroSnakeTargetIso_hom_layer_eq — each still FAILs with every CFT definition of its load-bearing set
     assumed implicit_reducible (seamprobe --assume), residual Mathlib-only.
+  Session 2 (2026-10-03, review round 1 — criterion 4 on `layerNormQuot_t2Space`):
+  - Three questions answered by extraction: `layerNormQuot_t2Space` and `interLayerInvariantsQuot_t2Space`
+    (DeflationTermCompact) were one statement up to the coefficient-identity continuity. New general lemma
+    `normSubmoduleQuot_t2Space_of_continuous` (DeflationTermCompact, before `interLayerInvariantsQuot_t2Space`;
+    `hpre` is `normSubmodule_map_eq` + `Submodule.comap_map_eq_of_injective`, ~20 lines). Both theorems are now
+    instances (1 line / 9 lines); the old ~65-line body in DeflationTermCompact is gone.
+  - Nits: `epres` = `(tateCohomologyZeroIso B).toLinearEquiv.toEquiv`; `hleg` uses
+    `unSnakeTargetInvLimIso_inv_π` directly; TargetTopology module docstring no longer claims a `sorry`.
+  - API lemma `unSnakeTargetLinearQuotEquiv_diag` (TateLESBoundaryZeroSnake) replaces the inline unfolds in
+    `hqe` (TargetProjection) and `hdiag` (TargetTopology); recorded in that definition's verdict `tried`.
   Lessons:
   - Next time, test a candidate tag with `scripts/seamprobe.py <Module> <decl> --assume <defs>` before
     editing anything: when the theorem still FAILs with all `ours` assumed, the residual is upstream and the
@@ -99,3 +109,6 @@ notes: |
     whereas `simp only [mapNatTrans_τᵢ]` through an `implicit_reducible` tag does not fire.
   - Watch for a trailing `rfl` that becomes "No goals" once `respectTransparency false` is added to declare a
     seam: `simp` closes more under the flag; rebuild after inserting markers.
+  - Next time, before writing a Hausdorff/compactness lemma for a quotient layer, grep the sibling modules
+    for the same `@T2Space _ (coinduced … mkQ …)` statement: two "mirrors" of one statement should be one
+    lemma with the differing input (here a continuity hypothesis) as an argument.

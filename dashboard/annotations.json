@@ -50,17 +50,15 @@
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection::backward.isDefEq.respectTransparency=false::unSnakeTargetReconcileIso_hom_comp_layerQuotMap": {
   "cause": "construction",
   "needs": [
-   "CFT.ClassFormations.unSnakeTargetLinearQuotEquiv",
    "CFT.ClassFormations.unSnakeTargetLimitSubEval"
   ],
-  "note": "After the l41-3 tags/API lemmas (unSnakeTargetInvLimIso_hom_eval, unSnakeTargetReconcileIso tag) the residual is the evaluation of Mathlib's quotient equivalences (Quot.map, Quotient.congr, Submodule.quotEquivOfEq) on a diagonal class; it persists with every CFT definition assumed implicit_reducible."
+  "note": "After the l41-3 tags/API lemmas (unSnakeTargetInvLimIso_hom_eval, unSnakeTargetReconcileIso tag, unSnakeTargetLinearQuotEquiv_diag) the residual witness is NOT-A-PI `Function.Surjective` (applying the diagonal surjectivity in the `obtain`); it persists with unSnakeTargetLimitSubEval assumed implicit_reducible (seamprobe --assume)."
  },
  "CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology::backward.isDefEq.respectTransparency=false::tateδZeroSnakeTargetIso_hom_layer_eq": {
   "cause": "construction",
   "needs": [
    "CFT.ClassFormations.tateProfiniteZeroIsoQuot",
    "CFT.ClassFormations.tateZeroDiagLinear",
-   "CFT.ClassFormations.unSnakeTargetLinearQuotEquiv",
    "CFT.ClassFormations.tateZeroLimitSubEval",
    "CFT.ClassFormations.unSnakeTargetLimitSubEval",
    "CFT.ClassFormations.tateZeroLinearQuotEquiv",

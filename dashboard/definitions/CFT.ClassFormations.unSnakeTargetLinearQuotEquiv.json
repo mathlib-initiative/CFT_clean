@@ -1,6 +1,6 @@
 {
  "definition": "CFT.ClassFormations.unSnakeTargetLinearQuotEquiv",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
    "fix": "what-if: treat it and every other CFT definition of the two load-bearing sets as implicit_reducible",
@@ -11,9 +11,14 @@
    "fix": "consumers already unfold it only through its equation lemma (`simp only [unSnakeTargetLinearQuotEquiv, LinearEquiv.trans_apply, LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.quotEquivOfEq_mk]`)",
    "outcome": "the remaining default-transparency step is the evaluation of Mathlib's quotient equivalences on `Submodule.Quotient.mk` (Quot.map/Quotient.congr)",
    "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology tateδZeroSnakeTargetIso_hom_layer_eq (and CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection unSnakeTargetReconcileIso_hom_comp_layerQuotMap) --assume <all 11 CFT definitions of the two load-bearing sets> -> both still FAIL; residual: Submodule.Quotient.mk, Quot.map, Quotient.congr, Quot.congr, Submodule.quotEquivOfEq, LinearEquiv.trans, LinearMap.proj, Equiv.refl, eqToHom/eqToIso, LinearEquiv.toModuleIso"
+  },
+  {
+   "fix": "API lemma `unSnakeTargetLinearQuotEquiv_diag` (TateLESBoundaryZeroSnake.lean: the equivalence sends the diagonal of `c` to `mk c`, proved by `rw` like `tateZeroLinearQuotEquiv_diag`); repointed `hqe` (unSnakeTargetReconcileIso_hom_comp_layerQuotMap) and `hdiag` (tateδZeroSnakeTargetIso_hom_layer_eq)",
+   "outcome": "the definition left both consumers' load-bearing sets; the lemma itself is seam-free (the first `simp only [unSnakeTargetLinearQuotEquiv, …]` form was a hidden seam, the `rw … show … by rw [LinearEquiv.symm_apply_eq, quotKerEquivOfSurjective_apply_mk]` form is OK). Both consumers stay declared for the residual Mathlib quotient/eqToHom steps and other CFT definitions",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnake unSnakeTargetLinearQuotEquiv_diag -> OK; seamprobe on unSnakeTargetReconcileIso_hom_comp_layerQuotMap -> needs [LinearMap.proj, Submodule.subtype, unSnakeTargetLimitSubEval, Function.Surjective]; on tateδZeroSnakeTargetIso_hom_layer_eq -> needs no longer list unSnakeTargetLinearQuotEquiv"
   }
  ],
- "reason": "`LinearEquiv.trans` of Mathlib quotient equivalences; the seam is Mathlib's `Submodule.quotEquivOfEq`/`Quot.map` reduction.",
+ "reason": "Consumers use the API lemma `unSnakeTargetLinearQuotEquiv_diag`; no proof in the changed modules needs the definition unfolded any more (review round 1 suggestion (b)).",
  "task": "port-classformations-l41-3",
  "date": "2026-10-03"
 }

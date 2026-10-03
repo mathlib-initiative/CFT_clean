@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualCyclesCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `residualCyclesCone` in CFT/ClassFormations/ResidualNormImageCyclesLimit.lean, pre-emptively, mirroring the non-residual `cyclesCone` tag",
+   "outcome": "build green; seamcheck on the module names no CFT definition",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.ResidualNormImageCyclesLimit"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Cone` literal with apex `groupHomology.cycles (layerUniversalNormsRep A U) n` and legs the named `groupHomology.cyclesMap`s; naturality is a proof. Residual analogue of `cyclesCone`.",
+ "task": "port-classformations-l32-1",
+ "date": "2026-10-03"
+}

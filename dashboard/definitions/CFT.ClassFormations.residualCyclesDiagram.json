@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualCyclesDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `residualCyclesDiagram` in CFT/ClassFormations/ResidualNormImageCyclesLimit.lean (ported in this task), with a docstring note saying why it is a wrapper",
+   "outcome": "residualCyclesDiagram_map_comp_iCycles and residualCyclesChainLift_comp_d no longer need it (needs ['Set.Iic'] only, convention)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.ResidualNormImageCyclesLimit"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Functor` literal whose `obj`/`map` are Mathlib's `groupHomology.cycles`/`groupHomology.cyclesMap` of named maps; functoriality fields are proofs. Residual analogue of `cyclesDiagram` (tagged, port-classformations-l17-1).",
+ "task": "port-classformations-l32-1",
+ "date": "2026-10-03"
+}

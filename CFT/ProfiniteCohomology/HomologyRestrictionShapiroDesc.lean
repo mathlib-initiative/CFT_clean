@@ -1558,17 +1558,6 @@ noncomputable def barCoinvψUnderlying (i : ℕ) :
     TensorProduct.map_tmul, Representation.IntertwiningMap.coe_toLinearMap,
     freeMapφ_single_single]
 
-/-- **`barCoinvψUnderlying_mk` on a generator spelled through the bar complex's
-`coinvariantsTensorObj`** (the spelling `coinvBarD_mk` produces): the coinvariants index is
-`(A₁ ⊗ (barComplex k S₁).X i).ρ` rather than `A₁.ρ.tprod (free k S₁ (Fin i → S₁)).ρ`.  The
-`tensorObj`/`tprod` crossing happens once, in this statement's typing. -/
-lemma barCoinvψUnderlying_mk_tensorObj (i : ℕ) (x : Fin i → S₁) (g : S₁) (r : k) (a : A₁) :
-    barCoinvψUnderlying ψ coeff i
-        (Coinvariants.mk _ (a ⊗ₜ[k] (single x (MonoidAlgebra.single g r) :
-            Rep.free k S₁ (Fin i → S₁))) : ((barComplex k S₁).coinvariantsTensorObj A₁).X i)
-      = Coinvariants.mk _ (coeff.hom a ⊗ₜ[k] single (ψ ∘ x) (MonoidAlgebra.single (ψ g) r)) :=
-  barCoinvψUnderlying_mk ψ coeff i x g r a
-
 -- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
 set_option backward.isDefEq.respectTransparency false in
 /-- **Generator formula for the differential of the plain bar `coinvariantsTensorObj`
@@ -1595,6 +1584,17 @@ lemma coinvBarD_mk_tprod {G : Type u} [Group G] {A : Rep.{u} k G} (i : ℕ)
       = Coinvariants.mk (A.ρ.tprod (Rep.free k G (Fin i → G)).ρ)
           (a ⊗ₜ[k] (barComplex.d k G i).hom b) :=
   coinvBarD_mk i a b
+
+/-- **`barCoinvψUnderlying_mk` on a generator spelled through the bar complex's
+`coinvariantsTensorObj`** (the spelling `coinvBarD_mk` produces): the coinvariants index is
+`(A₁ ⊗ (barComplex k S₁).X i).ρ` rather than `A₁.ρ.tprod (free k S₁ (Fin i → S₁)).ρ`.  The
+`tensorObj`/`tprod` crossing happens once, in this statement's typing. -/
+lemma barCoinvψUnderlying_mk_tensorObj (i : ℕ) (x : Fin i → S₁) (g : S₁) (r : k) (a : A₁) :
+    barCoinvψUnderlying ψ coeff i
+        (Coinvariants.mk _ (a ⊗ₜ[k] (single x (MonoidAlgebra.single g r) :
+            Rep.free k S₁ (Fin i → S₁))) : ((barComplex k S₁).coinvariantsTensorObj A₁).X i)
+      = Coinvariants.mk _ (coeff.hom a ⊗ₜ[k] single (ψ ∘ x) (MonoidAlgebra.single (ψ g) r)) :=
+  barCoinvψUnderlying_mk ψ coeff i x g r a
 
 /-- **Single-generator differential-compatibility for `barCoinvψ`.** -/
 lemma barCoinvψ_comm_single (j : ℕ) (a : A₁) (x : Fin (j + 1) → S₁) (g : S₁) (r : k) :

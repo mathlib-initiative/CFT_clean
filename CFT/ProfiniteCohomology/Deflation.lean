@@ -3303,7 +3303,10 @@ attribute [implicit_reducible] BotLayerDeflation
 theorem deflation_bot_layer_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
     BotLayerDeflation A X i hi := by
   subst h0
-  unfold BotLayerDeflation
+  change deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
+    (⊥ : Subgroup G) X) 0 hi
+        ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le 0).hom
+      = (botLayerSourceIso A 0).hom ≫ deflation A X 0 hi
   -- Abbreviations for the compatible pairs.
   set e := (QuotientGroup.quotientQuotientEquivQuotient (⊥ : Subgroup G) X bot_le).symm with he
   set φ := infTransCoeffIso A (⊥ : Subgroup G) X bot_le with hφ

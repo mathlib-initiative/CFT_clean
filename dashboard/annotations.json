@@ -8655,17 +8655,6 @@
   "task": "port-debt-tatenakayama-duality-1",
   "date": "2026-10-03"
  },
- "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::tateCup_evalPairing_zero_negOne_seam": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.ShortComplex.homologyIsoCokernelLift",
-   "tateCohomologyFunctor",
-   "tateComplexConnectData"
-  ],
-  "note": "Uncaptured row, no CFT constant in the unminimised set (`.default` recording timed out at 400000; set: `tateCohomologyFunctor`, `tateComplexConnectData`, `ShortComplex.homologyIsoCokernelLift`, Int `HAdd`/`Neg`/`OfNat`). Mechanism: degree collar — Foundations' `tateNegOneIso_tateδ_shiftDown` composes `δ (-1)` (codomain degree `-1+1`) with a map out of degree `0`, so `htate` identifies the Int literals `-1+1`/`0` through Mathlib's `tateCohomologyFunctor`. Plan G3 of this task (one collared restatement) is open. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
-  "task": "port-debt-tatenakayama-duality-1",
-  "date": "2026-10-03"
- },
  "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::phi0GeneralTransportedQZ_apply_tmul_eq": {
   "cause": "construction",
   "needs": [
@@ -8675,16 +8664,16 @@
   "task": "port-debt-tatenakayama-duality-1",
   "date": "2026-10-04"
  },
- "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::tateCup_evalPairing_zero_negOne_invariantsCup": {
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::tateδ_shiftDown_negOne_collared": {
   "cause": "upstream",
   "needs": [
    "CategoryTheory.ShortComplex.homologyIsoCokernelLift",
    "tateCohomologyFunctor",
    "tateComplexConnectData"
   ],
-  "note": "Uncaptured row, no CFT constant in the unminimised set (same set as `tateCup_evalPairing_zero_negOne_seam`). `tateCup_congr_q … (show (-1+1:ℤ) = 0 by omega)` followed by `simp only […, eqToHom_refl]` needs `tateCohomology A (-1+1) ≡ tateCohomology A 0` through Mathlib's `tateCohomologyFunctor`/`tateComplexConnectData`. Plan G3 of this task is open. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
+  "note": "Relocated here (G3) from `tateCup_evalPairing_zero_negOne_seam` (`.types` marker) and `tateCup_evalPairing_zero_negOne_invariantsCup` (`respectTransparency false` marker), both now flag-free: `_seam` row OK, `_invariantsCup` row captured, default-ok, min needs [Eq.mpr, CategoryTheory.eqToHom] (convention.json). Mechanism: Foundations' `tateNegOneIso_tateδ_shiftDown` (TateConnectingReprNegSeam.lean:100, port-source statement) composes `δ (-1)` (codomain degree `-1 + 1`) with `(tateCohomologyIsoNormQuotient _).hom` (domain degree `0`), so any term using it identifies `tateCohomology X (-1 + 1)` with `tateCohomology X 0`, i.e. the core Int literals `-1 + 1 ≡ 0` (`HAdd.hAdd`/`Neg.neg`/`OfNat.ofNat` on `ℤ`), through Mathlib's `tateCohomologyFunctor`/`tateComplexConnectData`; this lemma solves it once with an explicit `eqToHom` collar. Evidence: `python3 scripts/seamprobe.py CFT.TateNakayama.Duality tateδ_shiftDown_negOne_collared` → FAIL, NOT-CAPTURED (`.default` recording timed out at 400000 heartbeats), unminimised set has no CFT constant (needs above + Int `HAdd`/`Neg`/`OfNat`/`Sub`); the recording is a truncated prefix, and the ours-blocked check is UNDECIDED at 1000000 units (`BLOCK_UNITS=1000000 PROBE_TAG=s5col python3 dashboard/tools/seam_blockours_probe.py CFT.TateNakayama.Duality CFT.TateNakayama.tateδ_shiftDown_negOne_collared` → `timeout at whnf … (1000000)`, 1071 s). The marker is not needed for elaboration; it declares the seam the statement forces.",
   "task": "port-debt-tatenakayama-duality-1",
-  "date": "2026-10-03"
+  "date": "2026-10-04"
  },
  "CFT.TateNakayama.Duality::upstream::dualityAdjointQZ_shift_step_up": {
   "cause": "upstream",

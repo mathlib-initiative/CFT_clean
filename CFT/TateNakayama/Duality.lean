@@ -1223,6 +1223,9 @@ braiding to put `Ind_G(A)` on the left, the projection-formula strength iso
 `Ind_G(A) ⊗ Aᵛ ≅ Ind_G(A ⊗ Aᵛ)`, and `Ind_G(-)` of the (braided) evaluation
 pairing `A ⊗ Aᵛ ⟶ ℚ/ℤ`. -/
 -- blueprint.tex tn:duality-QZ (Prop., ℚ/ℤ duality), Case i = 0 (~L3494–3533)
+-- PORT (PORT_STANDARD rule 3): `@[implicit_reducible]` — a transparent wrapper (a composite of
+-- known maps: braiding, `indTensorRightIso`, `indMap` of the braided evaluation).
+@[implicit_reducible]
 noncomputable def evalPairingIndMid (A : Rep ℤ G) :
     (Rep.ihom A).obj (QZMod (G := G)) ⊗ ind A ⟶ ind (QZMod (G := G)) :=
   (β_ ((Rep.ihom A).obj QZMod) (ind A)).hom ≫
@@ -1253,6 +1256,9 @@ kernel lift of the composite `(𝟙 ⊗ (A₋₁ ↪ Ind_G A)) ≫ evalPairingIn
 lands in `ker ν_{ℚ/ℤ} = (ℚ/ℤ)₋₁` by `evalPairingIndMid_norm_comm` and
 `kernel.condition`. This is the canonical `φ'` for `tateCup_evalPairing_zero_negOne_shift`. -/
 -- blueprint.tex tn:duality-QZ (Prop., ℚ/ℤ duality), Case i = 0 (~L3494–3533)
+-- PORT (PORT_STANDARD rule 3): `@[implicit_reducible]` — a transparent wrapper (a composite of
+-- known maps: the `kernel.lift` of `(𝟙 ⊗ kernel.ι) ≫ evalPairingIndMid A`).
+@[implicit_reducible]
 noncomputable def evalPairingShiftDown (A : Rep ℤ G) :
     (Rep.ihom A).obj (QZMod (G := G)) ⊗ Limits.kernel (normHom A) ⟶
       Limits.kernel (normHom (QZMod (G := G))) :=

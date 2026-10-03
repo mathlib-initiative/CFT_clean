@@ -440,6 +440,9 @@ required by the interface: `kernel (tateH0Norm S.X₃) ⟶ cokernel (tateH0Norm 
 It is `negSeamBottom` precomposed with the transport `kernelTateToKerNorm`; the
 recipe is the genuine `δ₃` diagram chase, not a conjugate of `TateCohomology.δ (-1)`. -/
 -- blueprint.tex thm:finrec-explicit (δ₃, deg -1 → 0)
+-- PORT (PORT_STANDARD rule 3): `@[implicit_reducible]` — a transparent wrapper, the composite
+-- `(kernelTateToKerNorm S.X₃).hom ≫ negSeamBottom hS` of two known maps.
+@[implicit_reducible]
 noncomputable def tateNegSeamBottom {S : ShortComplex (Rep k G)} (hS : S.ShortExact) :
     kernel (tateH0Norm S.X₃) ⟶ cokernel (tateH0Norm S.X₁) :=
   (kernelTateToKerNorm S.X₃).hom ≫ negSeamBottom hS

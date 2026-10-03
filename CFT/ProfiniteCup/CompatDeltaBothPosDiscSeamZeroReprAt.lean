@@ -32,6 +32,11 @@ namespace CFT.ProfiniteCup
 
 open CFT.Foundations CFT.ProfiniteCohomology CFT.Cup
 
+/-- Element-level unfolding of the `forget₂ (ModuleCat ℤ) Ab` functor on a morphism
+(a local copy of the private helper in `CompatDeltaBothPosDiscSeamZeroRepr.lean`). -/
+private lemma forget₂Ab_apply' {M N : ModuleCat ℤ} (f : M ⟶ N) (x : M) :
+    (forget₂ (ModuleCat ℤ) Ab).map f x = f.hom x := rfl
+
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 

@@ -102,7 +102,6 @@ theorem tateProfiniteLES_exact₂ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     apply NatTrans.ext; funext U
     simp only [tateProfiniteDiagramNatTrans_app, NatTrans.comp_app, fixedRepMap_comp,
       Functor.map_comp]
-    rfl
   have hz : tateProfiniteDiagramNatTrans S.X₁ S.X₃ (S.f ≫ S.g) i hi = 0 := by
     rw [S.zero]
     apply NatTrans.ext; funext U
@@ -307,7 +306,7 @@ theorem tateProfiniteLES_exact₃ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
       (ShortComplex.mk (βr.app V) (δnt.app V)
         (by rw [← NatTrans.comp_app, hzr]; rfl)).Exact := by
     intro V
-    exact tate_exact₃ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+    exact TateCohomology.exact₃ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
   -- (cofiltered-limit exactness of the restricted system).
   have helperExact := shortComplex_limit_exact βr δnt hzr hexact
   -- Naturality of the cofinality reindexing for the middle map `g`.
@@ -433,7 +432,7 @@ theorem tateProfiniteLES_exact₁ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
             (tateProfiniteDiagramNatTrans S.X₁ S.X₂ S.f (i + 1) (by omega))).app V)
         (by rw [← NatTrans.comp_app, hlz, Limits.zero_app])).Exact := by
     intro V
-    exact CFT.Foundations.tate_exact₁ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
+    exact TateCohomology.exact₁ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i
   -- Cofiltered-limit exactness over the trivializing subsystem.
   have hR := shortComplex_limit_exact (tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi)
     (Functor.whiskerLeft (trivializingIncl U₀)
@@ -565,7 +564,7 @@ noncomputable def tateProfiniteConnectingFiniteLayerMap (S : ShortComplex (Rep �
   haveI : Finite ↥((tateProfiniteDiagram S.X₁ (i + 1) (by omega)).obj V.1) :=
     finite_tateProfiniteLayer S.X₁ V.1 (i + 1)
   FiniteGrp.ofHom
-    ((CFT.Foundations.tateδ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2)
+    ((TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2)
         i).hom.toAddMonoidHom.toMultiplicative)
 
 /-- The finite-layer coefficient maps `tateProfiniteFiniteLayerMap` assemble into
@@ -902,7 +901,6 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
             ≫ eqToHom (tateProfinite_of_pos S.X₁ (i + 1) hnpos1).symm)
       = tateProfiniteδPPos S hS U₀ h₁ h₂ h₃ p i hi := by
     rw [tateProfiniteδPPos, Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
-    rfl
   -- Assemble: `g(p) ≫ δ_p = ⊗ ℤ_p (integral composite) = ⊗ ℤ_p 0 = 0`.
   show (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap S.X₂ S.X₃ S.g i)
       ≫ tateProfiniteδPPos S hS U₀ h₁ h₂ h₃ p i hi = 0
@@ -943,11 +941,11 @@ theorem tateProfinitePadicLES_comp_zero₃ (S : ShortComplex (Rep ℤ G)) (hS : 
         ← Category.assoc, ← Category.assoc]
       have hfrontW : tateProfiniteMap S.X₂ S.X₃ S.g i
           ≫ tateProfiniteπ S.X₃ i (by omega) W
-          ≫ CFT.Foundations.tateδ (layerShortExact S hS U₀ h₁ h₂ h₃ W hWU₀) i = 0 := by
+          ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ W hWU₀) i = 0 := by
         rw [← Category.assoc, tateProfiniteMap_comp_π S.X₂ S.X₃ S.g i (by omega) W,
           Category.assoc,
           show (_root_.tateCohomologyFunctor i).map (fixedRepMap S.X₂ S.X₃ S.g (W : Subgroup G))
-                ≫ CFT.Foundations.tateδ (layerShortExact S hS U₀ h₁ h₂ h₃ W hWU₀) i = 0 from
+                ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ W hWU₀) i = 0 from
             TateCohomology.map_δ (layerShortExact S hS U₀ h₁ h₂ h₃ W hWU₀) i,
           Limits.comp_zero]
       have hinner : (tateProfiniteMap S.X₂ S.X₃ S.g i
@@ -965,18 +963,18 @@ theorem tateProfinitePadicLES_comp_zero₃ (S : ShortComplex (Rep ℤ G)) (hS : 
     rw [tateProfiniteδP_seam S hS U₀ h₁ h₂ h₃ p hp]
     have hfront : tateProfiniteMap S.X₂ S.X₃ S.g 0
         ≫ tateProfiniteπ S.X₃ 0 (le_refl (0 : ℤ)) U₀
-        ≫ CFT.Foundations.tateδ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0 = 0 := by
+        ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0 = 0 := by
       rw [← Category.assoc, tateProfiniteMap_comp_π S.X₂ S.X₃ S.g 0 (le_refl (0 : ℤ)) U₀,
         Category.assoc,
         show (_root_.tateCohomologyFunctor 0).map (fixedRepMap S.X₂ S.X₃ S.g (U₀ : Subgroup G))
-              ≫ CFT.Foundations.tateδ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0 = 0 from
+              ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0 = 0 from
           TateCohomology.map_δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0,
         Limits.comp_zero]
     have hz : tateProfiniteMap S.X₂ S.X₃ S.g 0
         ≫ (tateProfiniteπ S.X₃ 0 (le_refl (0 : ℤ)) U₀
-          ≫ CFT.Foundations.tateδ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+          ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
           ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology
-              (fixedRep S.X₁ (U₀ : Subgroup G)) 1).hom
+              (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
           ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
           ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm) = 0 := by
       slice_lhs 1 3 => rw [hfront]
@@ -1026,7 +1024,7 @@ theorem tateProfinitePadicLES_exact₃_neg (S : ShortComplex (Rep ℤ G)) (hS : 
   convert hE using 2 <;>
     first
       | rfl
-      | exact heq_of_eq (tateProfiniteδP_neg S hS U₀ h₁ h₂ h₃ p hp i hi)
+      | exact tateProfiniteδP_neg S hS U₀ h₁ h₂ h₃ p hp i hi
 
 /-- The canonical norm-filtration quotient projection `A^G / B_V → A^G / B_U`
 (`V ≤ U`) is surjective: it sends `mk a ↦ mk a` and `mk` is onto. -/
@@ -1177,13 +1175,13 @@ theorem tateProfinitePadicLES_exact₃_seam (S : ShortComplex (Rep ℤ G)) (hS :
     inferInstance
   -- The seam target factor `Mp` (post-`tateδ`) is a mono; hence so is its `⊗ ℤ_p` image.
   haveI hmonoMp : Mono ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-              (fixedRep S.X₁ (U₀ : Subgroup G)) 1).hom
+              (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
           ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
           ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm) :=
     tateProfiniteδPSeam_target_mono S U₀
   haveI : Mono ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
         ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-              (fixedRep S.X₁ (U₀ : Subgroup G)) 1).hom
+              (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
           ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
           ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm)) := inferInstance
   -- Finite-layer exactness at the seam source `Ĥ⁰(G/U₀, ·)(p)`, base-changed along `⊗ ℤ_p`.
@@ -1200,10 +1198,10 @@ theorem tateProfinitePadicLES_exact₃_seam (S : ShortComplex (Rep ℤ G)) (hS :
         ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
             (tateProfiniteLayerZeroIso S.X₃ U₀).inv
         ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
-            (CFT.Foundations.tateδ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0)
+            (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0)
         ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
             ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-                (fixedRep S.X₁ (U₀ : Subgroup G)) 1).hom
+                (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
               ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
               ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm) := by
     rw [tateProfiniteδPSeamZero_eq_πPZero_comp S hS U₀ h₁ h₂ h₃ p,
@@ -1218,7 +1216,7 @@ theorem tateProfinitePadicLES_exact₃_seam (S : ShortComplex (Rep ℤ G)) (hS :
   have hMpInj : Function.Injective
       ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
         ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-              (fixedRep S.X₁ (U₀ : Subgroup G)) 1).hom
+              (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
           ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
           ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm)) :=
     (ModuleCat.mono_iff_injective _).mp inferInstance
@@ -1375,7 +1373,6 @@ theorem tateProfinitePadicLES_exact₃_pos (S : ShortComplex (Rep ℤ G)) (hS : 
               ≫ eqToHom (tateProfinite_of_pos S.X₁ (i + 1) hpos1).symm) := by
       rw [tateProfiniteδPPos]
       simp only [Functor.map_comp, eqToHom_map, colimMap_eq, Category.assoc]
-      rfl
     show ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).mapIso
             (Functor.Final.colimitIso (trivializingIncl U₀).op (finiteLayerSystem S.X₃ i.toNat)
               ≪≫ eqToIso (tateProfinite_of_pos S.X₃ i hpos).symm)).hom
@@ -1482,15 +1479,15 @@ theorem tateProfinitePadicLES_exact₁_w_seam (S : ShortComplex (Rep ℤ G)) (hS
   -- naturality of the `Ĥ¹ ≅ H¹` comparison iso plus the finite-layer Tate
   -- composite-zero `tateδ ≫ f = 0` (`TateCohomology.δ_map`).
   have hzero :
-      CFT.Foundations.tateδ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+      TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
         ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (fixedRep S.X₁ (U₀ : Subgroup G)) 1).hom
+            (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
         ≫ (groupCohomology.functor ℤ (G ⧸ (U₀ : Subgroup G)) 1).map
             (fixedRepMap S.X₁ S.X₂ S.f (U₀ : Subgroup G)) = 0 := by
     have hnat := CFT.Foundations.tateCohomologyFunctor_map_comp_isoGroupCohomology
       (fixedRepMap S.X₁ S.X₂ S.f (U₀ : Subgroup G)) 1
-    have hz : CFT.Foundations.tateδ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
-        ≫ (Foundations.tateCohomologyFunctor ((1 : ℕ) : ℤ)).map
+    have hz : TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+        ≫ (tateCohomologyFunctor ((1 : ℕ) : ℤ)).map
             (fixedRepMap S.X₁ S.X₂ S.f (U₀ : Subgroup G)) = 0 :=
       TateCohomology.δ_map (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
     rw [← hnat, reassoc_of% hz, zero_comp]
@@ -1663,9 +1660,9 @@ noncomputable def tateProfiniteδSeam (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
     (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G)) :
     tateProfinite S.X₃ 0 ⟶ tateProfinite S.X₁ 1 :=
   tateProfiniteπ S.X₃ 0 (le_refl (0 : ℤ)) U₀
-    ≫ CFT.Foundations.tateδ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+    ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
     ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (fixedRep S.X₁ (U₀ : Subgroup G)) 1).hom
+        (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
     ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op U₀)
     ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm
 
@@ -1764,7 +1761,6 @@ theorem tateProfiniteδPPos_eq_map_δPos (S : ShortComplex (Rep ℤ G)) (hS : S.
           (tateProfiniteδPos S hS U₀ h₁ h₂ h₃ i hi) := by
   rw [tateProfiniteδPPos, tateProfiniteδPos]
   simp only [Functor.map_comp, eqToHom_map, Category.assoc]
-  rfl
 
 /-- The `p`-primary unified connecting map `tateProfiniteδP` is the
 `⊗ ℤ_p` image of the integral unified connecting map `tateProfiniteδ` on every

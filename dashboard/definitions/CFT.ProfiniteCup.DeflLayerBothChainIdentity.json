@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.DeflLayerBothChainIdentity",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (a named `Prop`: an `∃ … ∧ …` bundle with no data of its own, i.e. a transparent wrapper)",
+   "outcome": "works: `profiniteCup_delta_both_posDisc_neg_stage1`'s anonymous-constructor proof typechecks at `.implicit`; module green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.CompatDeltaBothPosDiscStage1 -> fail 0 (was 1 hidden ours, needs [CFT.ProfiniteCup.DeflLayerBothChainIdentity, …])"
+  }
+ ],
+ "reason": "Transparent Prop wrapper introduced only to keep `W` out from under an existential during statement elaboration; unfolding it is the intended use.",
+ "task": "port-profinitecup-l31-1",
+ "date": "2026-10-02"
+}

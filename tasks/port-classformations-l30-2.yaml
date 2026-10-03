@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l30-2
 title: "Port 2 ClassFormations module(s), import level 30, slab 13: NegOneUNColumnDeltaValue, ResidualNormImageTowerLimit"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l03-1, port-classformations-l19-1, port-classformations-l23-1, port-classformations-l23-2, port-classformations-l24-1, port-classformations-l25-1, port-classformations-l26-1, port-classformations-l29-1, port-classformations-l29-2, port-finitereciprocity-l03-1, port-finitereciprocity-l29-1, port-profinitecohomology-l02-1, port-profinitecohomology-l07-3]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,11 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/RelativeTNFaithfulPontryagin.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 53. Moved to `port-classformations-l53-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/ReciprocityRecNaturality.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 54. Moved to `port-classformations-l54-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 30).
+  2026-10-03 (worker, port-classformations-l30-2): both modules ported; full build green; GATE PASS.
+  - NegOneUNColumnDeltaValue: repointed `CFT.Foundations.tateδ` → `TateCohomology.δ`, `CFT.Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`, `fixedRep` → `Rep.quotientToInvariants` (all existing map rows). The file-level `attribute [local instance] Fintype.ofFinite` was dead: plain deletion builds (instances come from the imports). The one theorem has a hidden `upstream` seam only (`ShortComplex.moduleCatLeftHomologyData`, raised by the statement's `Submodule.Quotient.mk` argument); not ours, left as is.
+  - ResidualNormImageTowerLimit: `fixedRep` → `Rep.quotientToInvariants`; unused-variable linter fixed with `_` binders in `map`/`map_comp`; `omit [TotallyDisconnectedSpace G] in` on `residualNormImageTowerDiagram_map` (instance binder only, no positional shift). Seam-free.
+  - No definitions tagged, no seams declared, no `erw`, no proof over 40 lines, no map entries added.
+  Lessons:
+  - Next time, try deleting a file-level `attribute [local instance] Fintype.ofFinite` before adding a named replacement: dead again here (TechDebt.md Part III "Replacing `attribute [local instance] Fintype.ofFinite`" already says plain deletion first; one more data point, `port-classformations-l30-2`).
+  - Next time, a short level-30 chunk whose imports are all landed takes ~15 tool calls: copy, `sed` the map's `fixedRep`/`tateδ`/`tateCohomologyFunctor` rows, fix `unusedVariables` with `_`, run the gate (`bash scripts/port-gate.sh`, ~30 s when the build is warm).
+  harvested: port-slab-12-finalize

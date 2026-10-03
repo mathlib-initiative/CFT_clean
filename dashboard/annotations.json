@@ -216,6 +216,59 @@
   "date": "2026-09-30",
   "evidence": ".lake/seams1.json"
  },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency.types=false::tateProfiniteConnectingNatTrans": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "A `def` (not checked by seamcheck); the marker is load-bearing for its `naturality` field (build fails without it, task port-profinitecohomology-l30-1): `tateCohomologyIsoOfCompatiblePair_δ_naturality` is stated on the double-fixed sequence `(S.map _).map _`, the goal on the `Rep.quotientToInvariants` objects of `layerShortExact`, equal only after unfolding Mathlib's `Rep.quotientToInvariantsFunctor` (the same seam as `layerδ_eq_deflation_comp`)."
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency.types=false::tateProfiniteLayerZeroIso_inv_proj_apply": {
+  "cause": "upstream",
+  "needs": [
+   "QuotientAddGroup.congr",
+   "AddEquiv.toIntLinearEquiv",
+   "Submodule.Quotient.mk",
+   "QuotientAddGroup.mk'"
+  ],
+  "note": "Load-bearing set Mathlib-only after tagging `tateProfiniteLayerZeroIso`/`tateProfiniteLayerZeroQuotEquiv` (seamcheck, task port-profinitecohomology-l30-1): the `Module ℤ` diamond between the submodule quotient of `tateCohomologyZeroIso` and the additive-group quotient `A^G ⧸ B_V` (BUMP §A.1 `AddCommGroup.toIntModule`), reconciled by unfolding Mathlib's quotient constructions."
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency.types=false::tateProfiniteNormGen_delta_layer_res_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l30-1): the `(S.map (Rep.quotientToInvariantsFunctor ℤ V)).Xᵢ` vs `Rep.quotientToInvariants S.Xᵢ V` spelling of the layer `TateCohomology.δ`."
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency.types=false::tateProfinitePadicLES_comp_zero₃_seamZero": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l30-1): the `(S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).g` vs `fixedRepMap` spelling of the layer map."
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency=false::extendScalars_padic_map_range_le": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.extendScalars",
+   "ModuleCat.ExtendScalars.obj'",
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'",
+   "Submodule.copy"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l30-1): the same `extendScalars` carrier diamond as `extendScalars_padic_one_tmul_zsmul` (`ModuleCat.ExtendScalars.map_tmul` fires only through it)."
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency=false::extendScalars_padic_one_tmul_zsmul": {
+  "cause": "upstream",
+  "needs": [
+   "ModuleCat.extendScalars",
+   "ModuleCat.ExtendScalars.obj'",
+   "ModuleCat.restrictScalars",
+   "ModuleCat.RestrictScalars.obj'",
+   "SMul.smul"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l30-1): the `extendScalars` carrier diamond: the tensor's first slot is `(restrictScalars (Int.castRingHom ℤ_[p])).obj (ModuleCat.of ℤ_[p] ℤ_[p])`, identified with `ℤ_[p]` (and its `ℤ`-action with `zsmul`) only by unfolding Mathlib's `ModuleCat.extendScalars`/`restrictScalars` and the `Padic` ring structure."
+ },
  "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency=false::corLayerCoinvShapiro_coeffNorm_recon": {
   "cause": "upstream",
   "needs": [
@@ -280,6 +333,42 @@
   "task": "port-profinitecohomology-l06-2",
   "date": "2026-10-02",
   "evidence": ".lake/seams_new.json"
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::cyclesCup_two_term_eq_toCycles": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l32-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source. Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`. Lemma extracted from `profiniteCup_delta_both_posDisc_neg_stage2a` (rule 7)."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply'": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l32-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source. Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::homologyπ_cyclesMk_botRelabelNegCochain": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l32-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source. Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::profiniteCup_delta_both_posDisc_neg_stage2a": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l32-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source. Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`. `Stage2aOutput` and `deflLayerClass` tagged `@[implicit_reducible]` in the same task, which removed them from the load-bearing set."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency=false::tateCupOfDiagonal_bridgeInv_homologyπ_tmul": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.cyclesCup",
+   "CFT.Cup.linearYonedaCupHomology"
+  ],
+  "note": "Unfolding `tateCupOfDiagonal` (simp) and applying `linearYonedaCupHomology_homologyπ_tmul` needs `linearYonedaCupHomology` and `cyclesCup` to unfold against Mathlib's monoidal-ModuleCat tensor carrier (seamcheck row not captured; needs_ours from the default-transparency recording). Both definitions already have `api-lemma` verdicts (dashboard/definitions/CFT.Cup.cyclesCup.json, CFT.Cup.linearYonedaCupHomology.json, task port-cup-l08-1): the descent lemma is the interface and the residual seam is the tensor carrier. The bridge-level helper that removed the seam upstream (`tateCupOfDiagonal_tmul_of_bridge`, CFT/Cup/TateConnectingCochain.lean) is private, so it cannot be reused here; marker added in task port-profinitecup-l32-1."
  },
  "CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_forgottenContIso": {
   "cause": "upstream",
@@ -7129,6 +7218,24 @@
   "task": "port-classformations-l13-2",
   "date": "2026-10-06"
  },
+ "CFT.ClassFormations.NegOneUNBridgeRepresentative::backward.isDefEq.respectTransparency.types=false::unLayerHomologyEquiv_symm_tateNegOneClass": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.homologyπ",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "LinearEquiv.ofLinearMap",
+   "Submodule.mkQ",
+   "HomologicalComplex.homology",
+   "HomologicalComplex.cycles"
+  ],
+  "note": "Inherited from port-source (BUMP-era `.types` marker). Load-bearing set Mathlib-only (seamcheck .lake/seams3.json: declared, needs_ours = [] once `unLayerNegOneCocycle` is tagged). Without the flag `rw [AddEquiv.symm_apply_eq]` and `rw [ShortComplex.π_moduleCatCyclesIso_hom_apply]` do not unify: `Submodule.Quotient.mk (unLayerNegOneCocycle …)` is typed in `(unLayerSc A U (-1)).g.ker ⧸ …` while the equiv's codomain is `unLayerQuot`, and the Tate cycle lives in `(tateComplex …).cycles (-1)`, which is `(unLayerSc A U (-1)).cycles` only after unfolding Mathlib's `HomologicalComplex.cycles` / `tateComplexFunctor` / `moduleCatLeftHomologyData`. Applying the two lemmas as terms (`refine (AddEquiv.symm_apply_eq _).mpr`, terminal `exact`) compiles without the flag but only hides the same default-transparency unification (seamcheck: hidden FAIL, argument-type mismatch on `Submodule.Quotient.mk`). Fix upstream: a reducible identification of `(tateComplex _).cycles i` with the cycles of its `sc`, or `π_moduleCatCyclesIso_hom_apply` stated on a complex's cycles.",
+  "task": "port-classformations-l29-1",
+  "date": "2026-10-07"
+ },
  "CFT.ClassFormations.NormSystemMittagLeffler::backward.isDefEq.respectTransparency.types=false::normKerTowerSectionsEquiv": {
   "cause": "construction",
   "needs": [
@@ -7726,6 +7833,17 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l22-1; the CFT definitions `restrictedCoeffNormLE`/`restrictedCoeffNormPre` it named before were removed by routing the vector step through the API lemma `restrictedCoeffNormLE_coe`). The marker is a proof-internal `set_option backward.isDefEq.respectTransparency.types false in` on the single `rw [← groupHomology.map_comp ×3]` that fuses the tails after `restrictedDeflationHomologyLE`/`groupHomology.functor_map` are unfolded: without it the rewrite fails (`Did not find an occurrence of the pattern`), because the coinvariants-functor and `groupHomology.functor` spellings of the intermediate objects agree only after unfolding Mathlib's definitions. port-source carried the same knob at declaration level."
  },
+ "CFT.ProfiniteCup.CompatPosLayerModelBridgeInf::backward.isDefEq.respectTransparency.types=false::bridgeG_continuousInf_descendLayerClass": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "LinearMap.toAddMonoidHom",
+   "ComplexShape.up",
+   "ComplexShape.up'",
+   "Function.Injective"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l31-1; all in dashboard/convention.json). The leg square `bridgeU_comp_contCochainInflation` composes `bridgeU`'s codomain `HomologicalComplex.homology` with `(homologyFunctor …).map`, typed at `(homologyFunctor …).obj`; without the flag `simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ` leaves the composite unsplit (`rw [hcancel]`: Did not find an occurrence of the pattern), and a morphism-level restatement fails at `rw [Iso.inv_hom_id_assoc]` (pattern `Iso.inv ?self ≫ Iso.hom ?self ≫ ?h` not found) for the same object mismatch. The CFT need `contClass` was removed by rewriting with its equation lemma instead of `change`. Fix upstream: a reducible `homologyFunctor_obj`."
+ },
  "CFT.ProfiniteCup.DeflationTateNegBridge::backward.isDefEq.respectTransparency.types=false::homologyπ_truncHomHomologyToHomology": {
   "cause": "upstream",
   "needs": [
@@ -8027,5 +8145,142 @@
    "Rep.subrepresentation"
   ],
   "note": "Def-level marker (seamcheck measures Prop-typed constants only; found by port-slab-11-finalize's marker scan, TechDebt §P3). Load-bearing: with the marker removed the `map_id`/`map_comp` fields fail at `Subtype.ext (layerNormTransition_refl ↑y)` / `Subtype.ext (layerNormTransition_comp …).symm` with an application-type mismatch, and `Submodule.mapQ_apply` goes unused (scratch compile of the module, 2026-10-02). Our wrappers `repNormKerRep`/`repAugInNormKer` are already `@[implicit_reducible]` (verdict files exist); what remains is Mathlib's `Rep.subrepresentation` carrier `↥(repNormKer M)` against the `repNormKer` subtype at implicit-argument types. Fix upstream: a `Rep.subrepresentation` carrier `_coe`/`mapQ` lemma."
+ },
+ "CFT.ProfiniteCohomology.TateLayerDeltaSquare::backward.isDefEq.respectTransparency.types=false::layerδ_eq_deflation_comp": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "mathlib": "Rep.quotientToInvariantsFunctor (no reducible `_obj` lemma: `(quotientToInvariantsFunctor k P).obj X` ≡ `X.quotientToInvariants P` only by unfolding it)",
+  "note": "Same seam as `TateDeltaDeflationZeroOne::tateδ_comp_deflationTateZero_inflation`: `TateCohomology.δ hT'` (hT' = doubleLayerShortExact) is typed on `(S.map F_V).map F_P).Xᵢ` while `tateInflationTransport_eq`/`deflationTateZero` live on `Rep.quotientToInvariants (Rep.quotientToInvariants S.Xᵢ V) P`. Without the `.types false` marker `rw [← Category.assoc, hA']` fails with `Did not find an occurrence of the pattern` (task port-profinitecohomology-l29-1). seamcheck does not capture this theorem (re-check at default times out at 400000 heartbeats), so its `needs` is the unminimised 46-constant set; the only CFT constant in it, `CFT.ProfiniteCohomology.deflationTateZero`, already has verdict api-lemma (dashboard/definitions/CFT.ProfiniteCohomology.deflationTateZero.json) and the proof rewrites it through `tateProfiniteTransition_eq`/`deflation_apply_zero` rather than unfolding it."
+ },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency.types=false::invariantsCup_comp_h0Conj": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Representation.tprod",
+   "Function.Injective"
+  ],
+  "note": "Marker inherited from port-source (`.types` variant, per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1): needs_ours = [], minimised load-bearing set Mathlib-only. First failing ARG is the statement's `(Rep.resFunctor H.subtype).map φ : res (A ⊗ B) ⟶ res C` used as a pairing on `res A ⊗ res B`: Mathlib's `Rep.res` of a tensor is `res A ⊗ res B` only after unfolding `Representation.tprod` (the tensor representation). Fix upstream: a reducible/simp `Rep.res_tensor` identification (`Rep.resFunctor` strict monoidal at `.implicit`).",
+  "task": "port-cup-l28-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency.types=false::invariantsCup_resH0": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.resInv",
+   "CFT.Cup.invariantsBilin"
+  ],
+  "note": "Marker inherited from port-source (`.types` variant, per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1) does not capture this row (first failing ARG: the closing `Eq.refl` on `↑((ofHom (TensorProduct.lift (invariantsBilin A B C φ)) ≫ …) …)`: the restricted invariant cup is compared with `resInv` of the whole-group one on pure tensors, and `res (A ⊗ B)` vs `res A ⊗ res B` is Mathlib's strict-monoidal defeq — the analogue of Cup.Functorial's `cupH_res`) so its `needs_ours` is read from the unminimised load-bearing set: `CFT.Foundations.resInv`, `CFT.Cup.invariantsBilin`. Every one already has a verdict, cited not re-attempted (budget rule 3): dashboard/definitions/CFT.Foundations.resInv.json (difficult); dashboard/definitions/CFT.Cup.invariantsBilin.json (api-lemma).",
+  "task": "port-cup-l28-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency.types=false::tateCup_cor_proj_step_left_mpr": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.CompleteResolution.homologyIsoOp",
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Marker inherited from port-source (`.types` variant, per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1) does not capture this row (first failing ARG: the `congrArg (TensorProduct.tmul k (δ hSresA p α')) (ModuleCat.id_apply …)` step, where the restricted short complex's `X₁`/`X₃` meet the `Rep.res` spelling of `tateCup`'s arguments) so its `needs_ours` is read from the unminimised load-bearing set: `CFT.Foundations.CompleteResolution.homologyIsoOp`, `CFT.Cup.tateCup`. Every one already has a verdict, cited not re-attempted (budget rule 3): dashboard/definitions/CFT.Foundations.CompleteResolution.homologyIsoOp.json (difficult); dashboard/definitions/CFT.Cup.tateCup.json (difficult).",
+  "task": "port-cup-l28-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::conjAgreesAt_R_delta_left": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.tateShiftDownStepIso"
+  ],
+  "note": "seamcheck (task port-cup-l28-1) names `CFT.Foundations.tateShiftDownStepIso` (verdict api-lemma, dashboard/definitions/CFT.Foundations.tateShiftDownStepIso.json). The explicit `show δ = (tateShiftDownStepIso …).hom from rfl` bridge was repointed to `tateShiftDownStepIso_hom_eq`; the residual is where `(Rep.resFunctor H.subtype).map (shiftDownPairingLeft A B C φ)` (typed `res (A₋₁ ⊗ B) ⟶ res C₋₁`) is fed to `IsTateCup.delta_left` as a pairing `res A₋₁ ⊗ res B ⟶ res C₋₁` and the result is matched against the step-iso-spelled statement — the strict-monoidality defeq of Rep.res plus the step iso's body (seamcheck err: first failing ARG is that `map`). Intrinsic to port-source's statement shape (`tateShiftDownStepIso` in the statement, restricted pairings); cited, not re-attempted (rule 3)."
+ },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::conjAgreesAt_zero_zero": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod"
+  ],
+  "note": "Marker inherited from port-source (per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1): needs_ours = [], load-bearing set exactly Mathlib's `Representation.tprod`. First failing ARG is the statement's `(Rep.resFunctor H.subtype).map φ : res (A ⊗ B) ⟶ res C` used as a pairing on `res A ⊗ res B` (the input of `tateCup` over `H`): the restricted tensor representation agrees with the tensor of the restrictions only after unfolding `Representation.tprod`. Fix upstream: a reducible `Rep.res`-of-tensor identification (`Rep.resFunctor` strict monoidal at `.implicit`).",
+  "task": "port-cup-l28-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::corInvariants_invariantsBilin": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.invariantsBilin"
+  ],
+  "note": "seamcheck (task port-cup-l28-1) names `CFT.Cup.invariantsBilin` (verdict api-lemma, dashboard/definitions/CFT.Cup.invariantsBilin.json). The `corInvariants` unfolding was repointed to `corInvariants_coe_apply'` and `hvalL` to `invariantsBilin_apply_coe`; the residual is the statement's own `invariantsBilin (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C) ((Rep.resFunctor H.subtype).map phi)`, which uses `res.map phi : res (A ⊗ B) ⟶ res C` as a pairing on `res A ⊗ res B` (seamcheck err: first failing ARG), and the `change` to the `phi.hom (… ⊗ₜ …)` form, where `rw [invariantsBilin_apply_coe]` does not fire (coercion spelled at `C.V` vs `C`). Declaring the theorem made `rw [Rep.tensor_ρ, Representation.tprod_apply, …]` in `hrho` fail under the option; replaced by `rw [Rep.tensor_ρ]; rfl`."
+ },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_tateConj_zero": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "groupCohomology",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Marker inherited from port-source (per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1): needs_ours = [], minimised load-bearing set Mathlib-only. First failing ARG is `(tateCohomologyIsoOfCompatiblePair e (Iso.refl ((Rep.resFunctor e.toMonoidHom).obj Y)) 0).hom : tateCohomology Y 0 ⟶ …`, compared with the `H⁰`-level map through `tateH0ToTateZero`: the `tateCohomology` vs `(tateComplex _).homology` head mismatch, resolved only by unfolding Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor`/`HomologicalComplex.homologyFunctor`. Fix upstream: as for `tateH0ToTateZero_comp_tateRes_zero`.",
+  "task": "port-cup-l28-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Cup.FunctorialTate::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_tateRes_zero": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "groupCohomology",
+   "groupCohomology.functor",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Marker inherited from port-source (per-declaration). seamcheck (.lake/ft-seams-r2.json, task port-cup-l28-1): needs_ours = [], minimised load-bearing set Mathlib-only. First failing ARG is the composite `homologyMap (restrictedRes X H) 0 ≫ (restrictedTateComplexHomologyIso X H 0).hom` of the `hA` restatement of `tateRes X H 0`: a map into `(tateComplex _).homology 0` composed with one out of `tateCohomology _ 0`, which typechecks only after unfolding Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` (and `groupCohomology.functor` for the `h1` naturality square). Fix upstream: `tateCohomology X n` reducible to `(tateComplex X).homology n` (or a `tateCohomologyFunctor_obj` rfl-simp lemma at `.implicit`).",
+  "task": "port-cup-l28-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCup.CompatDeflLayerBothProfinite::backward.isDefEq.respectTransparency.types=false::botFwdCoeff_cochainCup": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod"
+  ],
+  "note": "Load-bearing set Mathlib-convention only (Representation.tprod, in dashboard/convention.json); marker inherited from port-source, checked in task port-profinitecup-l29-1 (seamcheck: needs_ours empty)."
+ },
+ "CFT.ProfiniteCup.CompatDeflLayerBothProfinite::backward.isDefEq.respectTransparency.types=false::deflLayer_chainLeibniz_both_profinite": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (Rep.quotientToInvariantsFunctor: the layer short complexes `S.map (quotientToInvariantsFunctor W)` are matched against the explicit Rep.quotientToInvariants carriers of the finite-ambient heart); marker inherited from port-source, checked in task port-profinitecup-l29-1 (seamcheck: needs_ours empty)."
+ },
+ "CFT.ProfiniteCup.LayerCorProjection::backward.isDefEq.respectTransparency=false::corLayerRelabel_cancel": {
+  "cause": "upstream",
+  "needs": [
+   "MonoidHom.ofInjective"
+  ],
+  "note": "Load-bearing set Mathlib-only after the corLayerCoeffIso seam was removed via corLayerCoeffIso_hom (task port-profinitecup-l29-1). The marker is load-bearing for elaboration: removing it makes `rw [← groupCohomology.map_comp]` report no occurrence of `map ?f ?φ ?n ≫ map ?g ?ψ ?n` (verified by build in that task)."
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsionDelta::backward.isDefEq.respectTransparency=false::profiniteLayerCup_evalPairing_bridge_torsion_delta": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.unSurjColumnResidualLayerRepIso"
+  ],
+  "note": "Ported in task port-profinitecup-l29-1. The assembly rewrites with profiniteLayerCup_evalPairing_bridge_torsion and crux_tateδ_naturality, whose statements read the first factor through residualBridge (tagged), i.e. through the tactic-built iso unSurjColumnResidualLayerRepIso; matching them against the goal's flexibleFamilyResidual inclusion needs that iso to unfold. Verdict cited, not re-spent: unSurjColumnResidualLayerRepIso restructured (port-classformations-l12-3). layerUniversalNorms, the other definition in the original load-bearing set, was tagged @[implicit_reducible] here (seamcheck before/after: [layerUniversalNorms, unSurjColumnResidualLayerRepIso] -> [unSurjColumnResidualLayerRepIso])."
+ },
+ "CFT.ProfiniteCup.CompatDeflLayerBothProfiniteNegOne::backward.isDefEq.respectTransparency.types=false::deflLayer_chainLeibniz_both_profinite_negOne": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Load-bearing for elaboration (removing the marker breaks three `rw`s at the hbneg/bot-layer transport: 'Did not find an occurrence of the pattern'). The only definition the stored term must unfold is Mathlib's `Rep.quotientToInvariantsFunctor` (the `T.map quotientToInvariantsFunctor` short complex read as `Rep.quotientToInvariants T.Xᵢ W`); no CFT definition in the load-bearing set (seamcheck, task port-profinitecup-l30-1)."
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingAssembly::backward.isDefEq.respectTransparency.types=false::profiniteLayerCup_evalDelta_two_term_sum_eq_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.unSurjColumnResidualLayerIso",
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Load-bearing for elaboration (removing the marker: 'unsolved goals' at the hpush simp and a failed rw at the hsum step). The CFT definitions in the minimised unfold set carry verdicts, cited not re-spent: unSurjColumnResidualLayerIso api-lemma (port-classformations-l17-2), Cup.tateCup difficult (port-cup-l22-1-1-1, an Exists.choose). The remaining 156 needs are Mathlib (group-cohomology homology, Rep.ihom, quotientToInvariantsFunctor). Task port-profinitecup-l30-1."
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsionDeltaGeneric::backward.isDefEq.respectTransparency=false::tateCup_evalPairing_bridge_torsion_delta": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.unSurjColumnResidualLayerRepIso"
+  ],
+  "note": "Load-bearing for elaboration (removing the marker: rewrite at step (3), the crux naturality square, finds no occurrence). Verdict cited, not re-spent: unSurjColumnResidualLayerRepIso restructured (port-classformations-l12-3; tactic-built Rep.mkIso of LinearEquiv.ofBijective, consumers use `_hom_coe`). The other 50 needs are Mathlib. The sibling marker on tateCup_evalPairing_bridge_torsion was removed in this port (its value square now comes from residualBridge_tensorCoeff_compat). Task port-profinitecup-l30-1."
  }
 }

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l30-1
 title: "Port 4 ProfiniteCup module(s), import level 30, slab 13: CompatDeflLayerBothProfiniteNegOne, CompatPosLayerDatumBridge, LayerEvalPairingAssembly, LayerEvalPairingBridgeTorsionDeltaGeneric"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l22-1, port-profinitecohomology-l05-2, port-profinitecup-l27-1, port-profinitecup-l29-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,31 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 30).
+  Session 1 (2026-10-02): all four modules ported, green, gate run.
+  - Retired names (map rows, no new rows): `tateCohomologyFunctor`/`CFT.Foundations.tateCohomologyFunctor` -> Mathlib
+    `tateCohomologyFunctor`; `tateδ`/`CFT.Foundations.tateδ` -> `TateCohomology.δ`; `fixedRep`/`CFT.ProfiniteCohomology.fixedRep`
+    -> `Rep.quotientToInvariants` (and dropped from `open CFT.ProfiniteCohomology (…)` lists). `CFT.Foundations.tateδ_comp_isoGroupCohomology`
+    and the private `tateδ_cast'` keep their names (not retired).
+  - File-level lines removed: `attribute [local instance] Fintype.ofFinite` -> private named local instances
+    `instFintypeOfFiniteCDLBPNegOne` / `instFintypeOfFiniteLEPA`; `Rep.hV2`/`Submodule.module` local instances deleted (dead once the
+    Generic value square reuses `residualBridge_tensorCoeff_compat`); `set_option linter.unusedSectionVars false` -> `omit … in`.
+  - Unused hypothesis `hcdz` (statement text, must stay) silenced with `have _ := hcdz` (TechDebt §7 binder-name rule).
+  - API lemmas added (rule 3, verdict files `api-lemma`): `nkNegOneValueFun_apply`, `descendContCochainValueFn_val`.
+  - Declared seams (annotated): NegOne `deflLayer_chainLeibniz_both_profinite_negOne` (.types, upstream),
+    Assembly `profiniteLayerCup_evalDelta_two_term_sum_eq_zero` (.types, construction: cites unSurjColumnResidualLayerIso api-lemma,
+    Cup.tateCup difficult), Generic `tateCup_evalPairing_bridge_torsion_delta` (construction: cites unSurjColumnResidualLayerRepIso
+    restructured). Marker on Generic `tateCup_evalPairing_bridge_torsion` removed (not load-bearing).
+  - erw: none kept (DatumBridge's two became dead after `simp`; Generic's sat in the inlined value square, now a lemma call).
+  - Long proof: Assembly main theorem 375 -> ~175 lines by extracting generic `tateCup_groupδ_slot_fold` and reusing `isoGC_cast'`
+    for the source's duplicate `hiso_nat`; justification comment above it.
+  Lessons:
+  - Next time a ported proof inlines a value square that a sibling port already extracted (here
+    `residualBridge_tensorCoeff_compat` in LayerEvalPairingBridgeTorsion), grep the sibling first: calling it removed an `erw`
+    pair, two file-level local instances and a transparency marker in one edit.
+  - Next time you bulk-rename `tateδ` with sed, use a Unicode-aware boundary (`perl -Mutf8 -CSD`, `(?![\w'])`): POSIX `[[:alnum:]]`
+    does not treat `δ` as a word char and the naive rule rewrote `tateδ_comp_isoGroupCohomology` / `tateδ_cast'`.
+  - Next time a >200-line source proof ends in `congr 1` branches of eqToHom/isoGC bookkeeping, state the branch's morphism identity
+    generically (any finite `H`, short exact `T`, pairing `φ`; eqToHom proofs written inline, `NeZero` as instance args): it
+    compiled first try and the call site matched by proof irrelevance.
+  - Watch for `linter.unusedSectionVars` reporting only part of a file's offenders per build after you add `omit`s: rebuild until
+    clean rather than trusting the first warning list (three rounds here).

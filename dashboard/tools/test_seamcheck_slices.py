@@ -16,6 +16,9 @@ a timeout, and must not read as "0 hidden seams".  Cases:
   * FAIL rows carry the additive minimisation columns (min_ms, min_checks), and rows without them
     (an old script) still parse;
   * a `superset` row (--upstream superset: no `ours` constant recorded, not minimised) is captured;
+  * HB-TIMEOUT rows are kept by name (`hb_timeout_rows`), `hb-recheck=<units>` rows parse, a re-checked
+    FAIL row is an ordinary (hidden `ours`) FAIL in the module JSON, and the budget reaches the template;
+  * a Lean `error(<kind>):` line is a script error;
   * the slice count follows the threshold.
 """
 from __future__ import annotations
@@ -104,6 +107,41 @@ expect("SeamCheck.minimise env v s0 nchk false" in sc.render_template("CFT.X", "
        "superset template must skip the upstream minimisation")
 expect("SeamCheck.minimise env v s0 nchk true" in sc.render_template("CFT.X", ""),
        "default template minimises the upstream part")
+
+# HB-TIMEOUT rows (task port-slab-11-finalize-1): kept BY NAME, and the --hb-recheck-units outcomes
+HB_PLAIN = "SEAMCHECK\tCFT.X.h\tthm\tHB-TIMEOUT\t18734"
+HB_AGAIN = "SEAMCHECK\tCFT.X.i\tthm\tHB-TIMEOUT\t900000\thb-recheck=40000000"
+OK_RE = "SEAMCHECK\tCFT.X.j\tthm\tOK\t66757\thb-recheck=40000000"
+FAIL_RE = ("SEAMCHECK\tCFT.X.k\tthm\tFAIL\t120000\t[CFT.X.w, Foo.bar]\tdefault-ok\thb-superset\tARG ...\t[CFT.X.w]"
+           "\t[CFT.X, Mathlib.Foo]\t345\t7\t9\thb-recheck=40000000")
+expect(sc.parse_row(HB_PLAIN)["hb_recheck"] == 0 and sc.parse_row(OK_A)["hb_recheck"] == 0
+       and sc.parse_row(FAIL_NEW)["hb_recheck"] == 0, "rows without the column: not re-checked")
+expect(sc.parse_row(HB_AGAIN)["hb_recheck"] == 40000000 and sc.parse_row(OK_RE)["hb_recheck"] == 40000000,
+       "OK / HB-TIMEOUT rows carry the re-check budget at column 5")
+r = sc.parse_row(FAIL_RE)
+expect(r["hb_recheck"] == 40000000 and r["s0_size"] == 9 and r["needs_ours"] == ["CFT.X.w"] and r["captured"]
+       and r["hb_superset"] and not r["upstream_superset"],
+       f"a re-checked FAIL row is an ordinary FAIL row plus the column: {r}")
+rows = [sc.parse_row(x) for x in (OK_A, HB_PLAIN, HB_AGAIN, OK_RE, FAIL_RE)]
+t, rc = sc.hb_rows(rows)
+expect([x["name"] for x in t] == ["CFT.X.h", "CFT.X.i"] and t[0]["ms"] == 18734 and t[0]["recheck_units"] == 0
+       and t[1]["recheck_units"] == 40000000, f"hb_timeout_rows names every HB-TIMEOUT row: {t}")
+expect([(x["name"], x["status"]) for x in rc] == [("CFT.X.i", "HB-TIMEOUT"), ("CFT.X.j", "OK"), ("CFT.X.k", "FAIL")],
+       f"hb_rechecked lists every re-checked row with its outcome: {rc}")
+m = sc.summarise_module("CFT.X", rows, True, False, [], Path("/nonexistent/CFT/X.lean"), 1500)
+expect(m["hb_timeout"] == 2 and [x["name"] for x in m["hb_timeout_rows"]] == ["CFT.X.h", "CFT.X.i"],
+       f"module JSON keeps the count AND the names: {m['hb_timeout']} {m['hb_timeout_rows']}")
+expect(m["ok"] == 2 and m["fail"] == 1 and m["fail_hidden"] == 1 and m["hidden_needs_ours"] == 1
+       and m["fails"][0]["hb_recheck"] == 40000000, f"a re-checked FAIL is a hidden ours seam like any other: {m}")
+expect("then 40000000 else 0" in sc.render_template("CFT.X", "", hb_recheck=40000000),
+       "the re-check budget reaches the template")
+expect("then 0 else 0" in sc.render_template("CFT.X", ""), "re-check off by default")
+expect("(units := budget)" in sc.render_template("CFT.X", ""), "the FAIL path runs at the row's budget")
+expect("(hb := decide (rc > 0))" in sc.render_template("CFT.X", ""), "a re-checked row skips the leave-one-out")
+expect(not sc.parse_row(FAIL_NEW)["hb_superset"], "a min row is not an hb-superset row")
+# Lean >= 4.2x writes `error(<kind>):`; such a template failure must surface as a script error
+_, _, _, errs, _ = sc.merge_slices([slice_([], None, out="t.lean:239:20: error(lean.synthInstanceFailed): failed")], 1)
+expect(len(errs) == 1, f"`error(<kind>):` lines are script errors: {errs}")
 
 # slice count
 expect(sc.n_slices(sc.SLICE_THRESHOLD) == 1, "at the threshold: one slice")

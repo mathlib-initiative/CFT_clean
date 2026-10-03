@@ -141,6 +141,7 @@ invariants-of-invariants identification `(A^V)^{G/V} = A^G`, of the norm
 submodule `N_{G/V} A^V` of the finite quotient `G/V` acting on the layer
 coefficients `A^V = Rep.quotientToInvariants A V`.
 -- blueprint.tex profinite-cohom:topology (ii) (B_V = N_{G/V} A^V ⊆ A^G) -/
+@[implicit_reducible]
 noncomputable def normFiltration (V : OpenNormalSubgroup G) :
     AddSubgroup A.ρ.invariants :=
   haveI : (V : Subgroup G).Normal := V.isNormal'
@@ -200,6 +201,7 @@ We stay purely additive here to avoid the genuine `Module ℤ` diamond on
 `A : Rep ℤ G` (see the module docstring / the sibling defs task notes): the
 underlying map is the additive shadow `invariantsOfInvariantsAddHom`.
 -- blueprint.tex profinite-cohom:topology (ii) ((A^V)^{G/V}/N ≃ A^G/B_V) -/
+@[implicit_reducible]
 noncomputable def tateProfiniteLayerZeroQuotEquiv (V : OpenNormalSubgroup G) :=
   QuotientAddGroup.congr
     (normSubmodule (Rep.quotientToInvariants A (V : Subgroup G))).toAddSubgroup
@@ -218,6 +220,7 @@ Built from `tateCohomologyZeroIso (Rep.quotientToInvariants A V)` — which give
 `A^G / B_V` along `invariantsOfInvariantsEquiv`.
 -- blueprint.tex profinite-cohom:topology (ii)
 -- blueprint.tex profinite-cohom:tate-profinite -/
+@[implicit_reducible]
 noncomputable def tateProfiniteLayerZeroIso (V : OpenNormalSubgroup G) :
     (tateCohomologyFunctor 0).obj (Rep.quotientToInvariants A (V : Subgroup G)) ≅
       ModuleCat.of ℤ (↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A V) :=
@@ -248,6 +251,7 @@ induced by the identity of `A^G = A^G` and the filtration inclusion
 `UniversalNorms.invLim` (`QuotientAddGroup.map … (AddMonoidHom.id _)`), packaged
 as a `ModuleCat ℤ` morphism via the canonical `ℤ`-linearity of an additive map.
 -- blueprint.tex profinite-cohom:topology (ii) (quotient transition A^G/B_V → A^G/B_U) -/
+@[implicit_reducible]
 noncomputable def normFiltrationQuotientMap {V U : OpenNormalSubgroup G}
     (hVU : (V : Subgroup G) ≤ (U : Subgroup G)) :
     ModuleCat.of ℤ (↥((Rep.invariantsFunctor ℤ G).obj A) ⧸ normFiltration A V) ⟶

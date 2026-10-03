@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.relabelPi",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "In CompatDeflLayerBothProfinite's resDualDiagCongr_roundtrip_single / _single', replaced `funext i; simp only [relabelPi_symm_apply, MulEquiv.symm_apply_apply]` by `funext i; rw [relabelPi_symm_apply, relabelPi_symm_apply, MulEquiv.symm_apply_apply]`: simp applies the rfl-lemma `relabelPi_symm_apply` as a definitional (dsimp) step, leaving a term that typechecks only by unfolding relabelPi; `rw` inserts the lemma as a proof.",
+   "outcome": "relabelPi no longer in either theorem's needs set (both pass the strict check).",
+   "evidence": "seamcheck .lake/seams2.json: resDualDiagCongr_roundtrip_single(') absent from the FAIL list (were needs [relabelPi, Pi.map, Equiv.piCongrRight, MulEquiv.symm])"
+  }
+ ],
+ "reason": "Wrapper over `Equiv.piCongrRight` in CFT/Foundations/StandardComplexGroupIso (164 dependent modules); its rfl API `relabelPi_apply`/`relabelPi_symm_apply`, used through `rw` rather than `simp`, is enough for consumers, so no tag.",
+ "task": "port-profinitecup-l29-1",
+ "date": "2026-10-02"
+}

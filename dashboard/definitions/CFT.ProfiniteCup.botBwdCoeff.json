@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.botBwdCoeff",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (new in this module, CompatDeflLayerBothProfinite): `R.hom.f n ≫ F.map x ≫ (botLayerSourceCoeffIso A).hom`, the composite of three named maps, mirror of the already-tagged `botFwdCoeff` (CompatDeflLayerBotRelabel).",
+   "outcome": "botBwdCoeff no longer in any captured needs set of CompatDeflLayerBothProfinite (was in botFwdCoeff_botRelabelNegCochain together with botRelabelNegCochain, which is now rewritten with its equation lemma).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCup.CompatDeflLayerBothProfinite CFT.ProfiniteCup.LayerCorProjection: captured hidden ours 0 in CompatDeflLayerBothProfinite (was 6)"
+  }
+ ],
+ "reason": "Transparent wrapper: a composite of the reverse relabel iso component, a functor image and a coefficient iso, exactly like `botFwdCoeff` (tagged in port-profinitecup-l28-1).",
+ "task": "port-profinitecup-l29-1",
+ "date": "2026-10-02"
+}

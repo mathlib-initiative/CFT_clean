@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l30-1
 title: "Port 1 ClassFormations module(s), import level 30, slab 13: FlexibilityResidualLimitLiftClass"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-1, port-classformations-l03-1, port-classformations-l08-1, port-classformations-l09-1, port-classformations-l27-1, port-classformations-l29-1, port-classformations-l29-2, port-profinitecohomology-l06-2, port-profinitecup-l23-1, port-profinitecup-l24-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,18 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/DeflationCupProjectionNegOne.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 51. Moved to `port-classformations-l51-2`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNPosResidualCoeffTransport.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 50. Moved to `port-classformations-l50-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 30).
+  2026-10 (worker, port-classformations-l30-1): ported `CFT/ClassFormations/FlexibilityResidualLimitLiftClass.lean`.
+  Retired name repointed: `CFT.ProfiniteCohomology.homology` → `groupHomology` (existing map entry, §C4 alias table); no map entries added.
+  No file-level options in the source. Linter fixes: `haveI`/`letI` → `have`/`let` in proof positions; `omit [TotallyDisconnectedSpace G] in`
+  on the theorem (unused section variable; precedent l29-1, sigdiff accepts it). Proof shortened from ≈120 to ≈50 lines by routing the
+  inline Kőnig step through `exists_limMap_eq_of_compact_fibres` (CompactTateLimitExact) with φ : residual diagram ⟶ const diagram at
+  Hₙ(G⧸U, A(U)), x lifted to the constant limit point `limit.lift Q ⟨M, 𝟙 _⟩ x`; three-questions comment above the theorem.
+  Seams: 1 hidden upstream-only (Rep.subtype / Submodule.subtype / codRestrict, from `Rep.hom_ext (by ext z; rfl)` in the naturality square),
+  0 ours, no markers, no annotations, no erw. Gate: GATE PASS.
+  Lessons:
+  - Next time a port-source proof rebuilds a Kőnig fibre system by hand (fibre functor + `nonempty_sections_of_compact_t2_cofiltered_system`
+    + `isLimitEquivSections` repackaging), replace it by `exists_limMap_eq_of_compact_fibres` against the constant diagram
+    `(Functor.const J).obj M` with the point `limit.lift Q ⟨M, 𝟙 _⟩ x`: it cut this proof from ≈120 to ≈50 lines and removed the 100-line rule-7 obligation.
+  - Watch for `Category.comp_id` failing to `rw` on `f ≫ 𝟙 M` when `M` is a `let`-bound ModuleCat object; `exact (Category.comp_id _).symm` works.
+  - Watch for `limit.π _ V x'` with a placeholder diagram: the coercion to a function is not inserted ("Function expected"); name the diagram (`let Q := …`) and write `limit.π Q V x'`.
+  harvested: port-slab-12-finalize

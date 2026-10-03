@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l31-1
 title: "Port 1 ClassFormations module(s), import level 31, slab 13: NegOneNormPreimageASubStep2Delta"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l11-3, port-classformations-l27-1, port-classformations-l29-1, port-classformations-l30-1, port-classformations-l30-2, port-profinitecohomology-l05-2, port-profinitecohomology-l06-2]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,12 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/DeflationCupProjectionLeg.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 52. Moved to `port-classformations-l52-2`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/DeflationCupProjectionGen.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 52. Moved to `port-classformations-l52-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 31).
+  2026-10-02 (worker): ported `CFT/ClassFormations/NegOneNormPreimageASubStep2Delta.lean`. Retired names repointed via existing map rows:
+  `fixedRep` -> `Rep.quotientToInvariants` (2 sites in `hy`), `CFT.Foundations.tateCohomologyFunctor` -> `tateCohomologyFunctor` (1 site).
+  Docstring/comment mentions of `CFT.Foundations.tateδ` updated to `TateCohomology.δ` (prose only). No tags, no declared seams, no erw,
+  no long proofs; the one theorem is a term-mode delegation that is seam-free because `unSurjColumnδ` is already `@[implicit_reducible]`
+  (verdict `dashboard/definitions/CFT.ClassFormations.unSurjColumnδ.json`). Full build green, `bash scripts/port-gate.sh` GATE PASS.
+  Lessons:
+  - next time, for a qualified retired name (`CFT.Foundations.X`, `CFT.ProfiniteCohomology.X`) check `tasks/sources/retirement_map.json` for the qualified row before adding one: sigdiff does not match the bare row after a dot, and most qualified rows already exist.
+  - next time, a delegation lemma that relies on a by-definition equality goes through at `.implicit` with no rewriting once the definition is `@[implicit_reducible]`; look for the definition's verdict file before planning a proof change.
+  harvested: port-slab-12-finalize

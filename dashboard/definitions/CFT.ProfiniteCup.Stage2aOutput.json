@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.Stage2aOutput",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (a named `Prop`: an `∃ … ∧ …` bundle with no data of its own, the stage-2a twin of the tagged `Stage1Output`)",
+   "outcome": "works: `profiniteCup_delta_both_posDisc_neg_stage2a`'s `refine ⟨…⟩` into the bundle no longer unfolds it; module green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass -> stage2a needs_ours [CFT.ProfiniteCup.deflLayerClass] (was [deflLayerClass, Stage2aOutput])"
+  }
+ ],
+ "reason": "Transparent Prop wrapper introduced only to keep `W` out from under an existential during statement elaboration; unfolding it is the intended use.",
+ "task": "port-profinitecup-l32-1",
+ "date": "2026-10-02"
+}

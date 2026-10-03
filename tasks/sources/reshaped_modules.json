@@ -448,6 +448,13 @@
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},
    "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ClosedSubgroupColimit.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): uSideLayerColimitIso and uSideLayerCocone_pt name the apex `(continuousCohomology k ↥H n).obj (discreteModel (Rep.res H.subtype A))` at port-source, a spelling (`↥H`) the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `continuousCohomology n (discreteModel (Rep.res H.subtype A))`. uSideLayerCocone_ι_app_eq_forget_continuousInf and its _apply form name the leg `continuousInf (Rep.res H.subtype A) n (restrictionONS H W.unop)`, whose first argument was a `Rep` coerced through the retired Action (TopModuleCat k) API; the landed reshaped `continuousInf` takes the TopRep, so it is ported as `continuousInf (discreteModel (Rep.res H.subtype A)) n (restrictionONS H W.unop)` — the same coefficient object, as in the landed FiniteLayerCocone (`finiteLayerCocone_ι_app`). Names, hypotheses and content unchanged, nothing dropped; added by port-profinitecohomology-l31-1",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
   }
  },
  "new_modules": {}

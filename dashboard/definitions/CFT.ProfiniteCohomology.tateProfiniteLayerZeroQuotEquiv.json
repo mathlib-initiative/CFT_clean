@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteLayerZeroQuotEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/ProfiniteCohomology/TateProfiniteZeroInvLim.lean (transparent wrapper: `QuotientAddGroup.congr … (invariantsOfInvariantsAddEquiv A V) rfl` — a relabel of a known equivalence (same as the already-tagged `tateProfiniteLayerZeroQuotEquivGen`))",
+   "outcome": "works: it left the `needs` of the declared tateProfiniteNormGen_layerDeflationTateZero_eq (marker then deleted) and of the declared tateProfiniteLayerZeroIso_inv_proj_apply in CFT.ProfiniteCohomology.TateConnecting; the latter keeps an upstream-only marker (residual QuotientAddGroup.congr / AddEquiv.toIntLinearEquiv, annotated)",
+   "evidence": "seamcheck before the tags (.lake/seams.json, 22:57) vs after (.lake/seams2.json, .lake/seams3.json, .lake/port-seams.json): python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out <file> CFT.ProfiniteCohomology.TateConnecting; markers deleted in commit 4724025f3; lake build CFT.ProfiniteCohomology.TateConnecting and full lake build green; hidden `ours` 14 -> 0"
+  }
+ ],
+ "reason": "transparent wrapper: `QuotientAddGroup.congr … (invariantsOfInvariantsAddEquiv A V) rfl` — a relabel of a known equivalence (same as the already-tagged `tateProfiniteLayerZeroQuotEquivGen`)",
+ "task": "port-profinitecohomology-l30-1",
+ "date": "2026-10-02"
+}

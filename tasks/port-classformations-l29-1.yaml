@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l29-1
 title: "Port 2 ClassFormations module(s), import level 29, slab 12: FlexibilityResidualLimitComparison, NegOneUNBridgeRepresentative"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l03-1, port-classformations-l08-1, port-classformations-l09-2, port-classformations-l10-1, port-classformations-l20-1, port-classformations-l24-1, port-classformations-l26-1, port-classformations-l27-2, port-classformations-l28-1, port-classformations-l28-2, port-cup-l22-1, port-cup-l28-1, port-finitereciprocity-l03-1, port-finitereciprocity-l23-1, port-profinitecup-l26-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,12 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/DeflationCupProjection.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 50. Moved to `port-classformations-l50-2`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNPosResidualNTRecon.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 49. Moved to `port-classformations-l49-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 29).
+  2026-10-02 (port-classformations-l29-1): both modules ported, green, GATE PASS.
+  FlexibilityResidualLimitComparison: retired names `fixedRep` -> `Rep.quotientToInvariants`, `CFT.ProfiniteCohomology.homology` -> `groupHomology` (both map rows exist); `omit [TotallyDisconnectedSpace G] in` above three theorems (unusedSectionVars); tagged `residualUniversalNormsToNormImage`, `residualUniversalNormsCone` here and `residualNormImageHomologyDiagram` in FlexibilityResidualNormImageFibreSystem (residual analogues of the l14-2/l18-1 tagged layer wrappers). Remaining hidden seams are Mathlib-only (Submodule.inclusion/codRestrict, Set.Iic).
+  NegOneUNBridgeRepresentative: blanket `attribute [local instance] Fintype.ofFinite` was dead (global `instFintypeQuotV` from RestrictedDeflationNeg). Tagged `unLayerNegOneCocycle` (single application). `unLayerHomologyEquiv_symm_tateNegOneClass` keeps its port-source proof and `respectTransparency.types false` flag as a declared upstream seam (annotation `CFT.ClassFormations.NegOneUNBridgeRepresentative::backward.isDefEq.respectTransparency.types=false::unLayerHomologyEquiv_symm_tateNegOneClass`; seamcheck needs_ours = [], needs Mathlib-only: HomologicalComplex.cycles / tateComplexFunctor / moduleCatLeftHomologyData …). No long proofs, no erw.
+  2026-10-07 (review round 1): the first submission had replaced the two flagged `rw`s with term-mode `refine (AddEquiv.symm_apply_eq _).mpr ?_` / terminal `exact (π_moduleCatCyclesIso_hom_apply _ _).symm` and dropped the flag; seamcheck showed the theorem as a hidden FAIL (same 62-constant Mathlib unification). Reverted to the flagged port-source proof and annotated it.
+  Lessons:
+  - Next time a `respectTransparency.types false` marker only exists to make `rw [lemma]` match, watch for the trap that applying the lemma as a term (`refine (lemma _).mpr`, terminal `exact`) still unifies at default transparency: it compiles without the flag but seamcheck reports a hidden FAIL — keep the flag and annotate unless a real API lemma removes the seam (PORT_STANDARD §4).
+  - Next time a residual/variant module mirrors an already-cleaned layer module, grep `dashboard/definitions/` for the layer analogue's verdict first: the same wrapper shape (Rep.ofHom ⟨codRestrict…⟩, cone/functor structure literals) tags cleanly, so the whole seam pass is ~5 tool calls.
+  - `omit [X] in` must sit above the docstring (between docstring and `theorem` is a parse error, "expected 'lemma'").
+  harvested: port-slab-12-finalize

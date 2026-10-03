@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l30-1
 title: "Port 2 ProfiniteCohomology module(s), import level 30, slab 13: LayerTransportColimitIso, TateConnecting"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l01-5, port-profinitecohomology-l05-2, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-profinitecohomology-l27-1, port-profinitecohomology-l29-1]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,50 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 30).
+  2026-10-02 (port-profinitecohomology-l30-1): both modules ported, full build green, GATE PASS (hidden ours 0).
+  - LayerTransportColimitIso: verbatim; its one hidden failure needs only `Function.Bijective` (convention).
+  - TateConnecting, retired names: `CFT.Foundations.tateδ`/`tateδ` -> `TateCohomology.δ`, `fixedRep` ->
+    `Rep.quotientToInvariants`, `Foundations.infTransEquiv` -> `QuotientGroup.quotientQuotientEquivQuotient`,
+    `CFT.Foundations.tate_exact₁/₃` -> `TateCohomology.exact₁/₃`, `map_hom_congr` -> `groupCohomology.map_congr`,
+    `infResH1_mono` -> `(inferInstance : Mono (groupCohomology.H1InfRes _ _).f)`,
+    `isIso_groupCohomology_map_of_mulEquiv` (retired, §C8) -> new local lemma
+    `isIso_groupCohomology_map_symm_of_isIso` (4 lines over Mathlib's `groupCohomology.mapIso` with
+    `Representation.equivOfIso (asIso φ)`).
+  - Tagged `@[implicit_reducible]` (verdict files written): in TateConnecting tateProfinitePadic,
+    tateProfinitePadicZero, tateProfiniteZeroLayer, tateProfiniteZeroLayerProj, tateProfiniteπPZero,
+    tateProfiniteMapPZero, tateProfiniteδPNeg, normFiltrationInclusion, normFiltrationLayerComplex,
+    tateProfinitePadicPosColimIso; in TateProfiniteZeroInvLim normFiltration, tateProfiniteLayerZeroQuotEquiv,
+    tateProfiniteLayerZeroIso, normFiltrationQuotientMap; in TateLayerDeltaSquare layerDeflationTateZero.
+    Five `respectTransparency` markers became (or were) non-load-bearing and were deleted; the six kept are
+    upstream-only (annotated).
+  - erw: 7 of 9 -> rw; 2 kept in `tateProfiniteConnectingNatTrans.naturality` and `tateProfiniteδNeg_comp_π`
+    (rw fails, reason commented at each site).
+  - Warnings: universe-check warning on tateProfiniteZeroLayerProj/πPZero/normFiltrationLayerComplex fixed by
+    pinning `@ModuleCat.ofHom.{u}` in the BODY of tateProfiniteZeroLayerProj (statement text unchanged);
+    unused statement binders silenced with `have _ := h` (tateProfiniteLayerVClass_mem_range_iff,
+    tateProfiniteNormGen_layerDeflationTateZero_eq, tateProfiniteδP's seam branch) — list for Edison.
+  - Long proofs: 6 between 41 and 80 lines, three-questions comments above each (single consumers, left
+    inline); none > 100. Review round 1: tateProfiniteδPSeamZero_norm_padic_divisible and
+    tateProfiniteδPSeamZero_norm_eq_zero carried the same ~40-line body; the shared step is now the lemma
+    `tateProfiniteZeroLayerProj_cosetSum_eq_zero` (coset-sum generator projects to 0 at the U₀ layer),
+    norm_eq_zero is ~10 lines over it and norm_padic_divisible (moved below it) is `⟨0, smul_zero ▸ norm_eq_zero⟩`.
+  - Verdict files: each `outcome` now names the hidden/declared seams that left `needs` and the markers
+    deleted (from .lake/seams.json before vs seams2/seams3 after the tags).
+  Lessons:
+  - Next time a ported def warns "universes u_1, u_2 only occur together", pin the universe in the def BODY
+    (`@ModuleCat.ofHom.{u} …`, with the file's `universe u`): the max came from body elaboration, the statement
+    text stays untouched for sigdiff, and the downstream defs' identical warnings vanish with it.
+  - Next time seamcheck reports `captured: false` with CFT names in an unminimised set, run
+    `python3 dashboard/tools/seam_allow_probe.py <Module> <decl> <candidates>` (seconds, not minutes): here it
+    showed the CFT names in the superset (`deflation`/`deflationTateZero`) are not what fails. After
+    `simp [defs]` replaced the terminal `rfl` the theorem is still captured=false/DEFAULT-FAIL, and the probe
+    with ALLCFT now fails at the `Eq.refl : ⇑(QuotientAddGroup.mk' N) = QuotientAddGroup.mk` step
+    (`QuotientAddGroup.coe_mk'`) that simp emits: the residual is upstream, simp did not clear it.
+  - Next time two theorems share a body (one being `⟨0, …⟩` of the other), reorder and derive one from the
+    other in the first pass; a Length comment saying "shares its middle third" is a rule-6 rejection.
+  - Next time Mathlib's `groupCohomology.mapIso` is used at `k = ℤ`, state the helper over a general `k`:
+    at ℤ the `e'` argument hits the `Rep.hV2` vs `AddCommGroup.toIntModule` diamond ("synthesized type class
+    instance is not definitionally equal"); `Representation.equivOfIso (asIso φ)` gives the linear equivalence.
+  - Watch for the ported markers after tagging wrappers: re-run the comment-out-all-markers build once more
+    (§14) — 4 of 10 here became unnecessary only after the tags.
+  harvested: port-slab-12-finalize

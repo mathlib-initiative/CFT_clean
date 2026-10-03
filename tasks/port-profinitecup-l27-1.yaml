@@ -94,3 +94,4 @@ notes: |
     marker downstream and all seams of the defining module (seamcheck 3 ok / 0 fail).
   - Watch for: the gate skips seamcheck rows with `captured: false`, so uncaptured `ours` seams pass silently;
     declare/annotate them by hand.
+  harvested: port-slab-12-finalize

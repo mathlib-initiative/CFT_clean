@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.deflLayerClass",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (the named value `(tateCohomologyIsoLinearYonedaHomology A i).inv.hom ((homologyπ i).hom (cyclesMk u (i+1) _ hu))`: a composite of known maps applied to a cocycle, no data or proof obligation of its own beyond `cyclesMk`'s `next` index)",
+   "outcome": "works: the stage-2a class identity (`simp only [deflLayerClass]` then the bridge/descent rewrites) no longer unfolds it; module green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass -> profiniteCup_delta_both_posDisc_neg_stage2a needs_ours [] (was [CFT.ProfiniteCup.deflLayerClass]); remaining needs Mathlib-only (ChainComplex.linearYonedaObj)"
+  }
+ ],
+ "reason": "Transparent named composite of the layer connecting class; consumers are meant to see `bridge.inv ∘ homologyπ ∘ cyclesMk`.",
+ "task": "port-profinitecup-l32-1",
+ "date": "2026-10-02"
+}

@@ -77,4 +77,4 @@ notes: |
     file-level `Fintype.ofFinite` instance.
   - Next time you replace a private helper by the generic lemma, keep the private declaration (as a
     one-line instance): the sigdiff gate counts removed private theorems as statement changes.
-
+  harvested: port-slab-12-finalize

@@ -486,6 +486,30 @@ def ours_needs(f):
         return list(f["needs_ours"])
     return [c for c in (f.get("needs") or []) if c.startswith("CFT.") or c.startswith("_private.CFT.")]
 
+def hb_report(d):
+    """Lines naming every row still `HB-TIMEOUT` (task port-slab-11-finalize-1), and the `--hb-recheck-units`
+    outcome counts. Such a row is neither a pass nor a seam -- its strict `.implicit` check ran out of budget --
+    and 2 of slab 11's 8 were hidden `ours` seams; the gate does not fail on them (a heartbeat budget is not a
+    verdict), but it names them so the worker can probe each (seamcheck `--hb-recheck-units 40000000`, then
+    the stored-term probe if it still times out; tasks/sources/slab-11-report.md §4). JSON written before the
+    names were recorded keeps only the count."""
+    lines, rechecked = [], {"OK": 0, "FAIL": 0, "HB-TIMEOUT": 0}
+    for m in d["modules"]:
+        for x in m.get("hb_rechecked") or []:
+            if x.get("status") in rechecked: rechecked[x["status"]] += 1
+        rows = m.get("hb_timeout_rows")
+        if rows is None:
+            if m.get("hb_timeout"):
+                lines.append(f"     {m['module']}: {m['hb_timeout']} hb-timeout row(s), names not recorded (seamcheck JSON predates hb_timeout_rows)")
+            continue
+        for x in rows:
+            budget = x.get("recheck_units") or 400000
+            lines.append(f"     {m['module']}::{x['name']}  ({x.get('ms')} ms, budget {budget} units)")
+    if lines:
+        lines.insert(0, "   hb-timeout rows (strict check over budget: neither OK nor a seam -- probe each; "
+                        "re-measure with `seamcheck.py --hb-recheck-units 40000000`):")
+    return lines, rechecked
+
 def cmd_seams(seams_json, files):
     d = json.load(open(seams_json))
     conv = set(json.load(open(REPO / "dashboard/convention.json"))["constants"])
@@ -557,9 +581,13 @@ def cmd_seams(seams_json, files):
                     bad_attempt.append((m["module"], short, missing))
     unmeasured = unmeasured_modules(d)
     hb = sum(m.get("hb_timeout", 0) for m in d["modules"])
+    hb_lines, rechecked = hb_report(d)
     print(f"   seams: {theorems} theorems in {len(d['modules'])} module(s); hidden ours {len(hidden)}; declared ours {len(declared)}; mode {cfg.get('mode')}"
           + (f"; hb-timeout {hb}" if hb else "")
+          + (f"; hb-recheck " + ", ".join(f"{k} {v}" for k, v in rechecked.items() if v) if any(rechecked.values()) else "")
           + (f"; UNMEASURED {len(unmeasured)} module(s)" if unmeasured else ""))
+    for l in hb_lines:
+        print(l)
     if timed_out_new:
         # Same rule, read one step stricter: a NEW module with no rows at all (even without a
         # `timed_out` flag) was not measured either, so `hidden ours 0` means nothing for it.

@@ -42,6 +42,19 @@ Usage:
     python3 dashboard/tools/seamcheck.py --repo . --out ml.json Mathlib.RepresentationTheory.Rep.Basic   # noise floor
 Module arguments may be dotted names or paths.
 
+HB-TIMEOUT rows (task port-slab-11-finalize-1, 2026-10-02). A theorem whose strict `.implicit` check exceeds
+the 400000-unit budget is an `HB-TIMEOUT` row: neither OK nor FAIL, so neither a pass nor a seam. The module
+JSON now keeps their names (`hb_timeout_rows: [{name, ms, recheck_units}]`, next to the `hb_timeout` count),
+and `--hb-recheck-units N` (e.g. 40000000; default 0 = off) re-runs each such strict check once at N units in
+the same Lean process: a pass is an `OK` row, a failure goes through the ordinary FAIL path (`.default` run
+and superset check at budget N; no leave-one-out -- one upstream-only check at N decides whether an `ours`
+constant is load-bearing, row marker `hb-superset`; see `SeamCheck.minimise`), so the gate's `hidden ours`
+count sees it, and a second timeout stays
+`HB-TIMEOUT` (with `recheck_units` = N). Re-checked rows carry `hb-recheck=<N>` as a trailing column and are
+listed with their outcome in `hb_rechecked`. Why: slab 11 had 8 such rows; at 40M units 6 passed (24-510 s
+each) and 2 were hidden `ours` seams. The default budget is unchanged: every slab was measured at 400000.
+The cache key includes N.
+
 Cache (2026-09-30): `--cache DIR|none|auto` (default `auto`). A module's measurement is a pure function of
 its built .olean and of everything it imports (an `@[implicit_reducible]` added upstream changes what may
 unfold), so the cache key is lake's `depHash` from `.lake/build/lib/lean/<Module>.trace` -- which covers
@@ -209,7 +222,8 @@ load-bearing among n at random positions, 300 trials; plain leave-one-out = n): 
 n=130,k=10: 74; n=60,k=20: 59; n=100,k=45: 104; n=50,k=50: 50.  (QuickXplain, tried first, is better on
 sparse sets but costs up to 1.9·n on dense ones -- n=100,k=45: 151; measured on
 `CFT.Duality.FreePresentation`: 27 re-checks for |s0| = 16.) -/
-def gallop (e : Expr) (n : IO.Ref Nat) (cur : NameSet) (cands : List Name) : MetaM NameSet := do
+def gallop (e : Expr) (n : IO.Ref Nat) (cur : NameSet) (cands : List Name) (units : Nat := 200000) :
+    MetaM NameSet := do
   let arr := cands.toArray
   let mut s := cur
   let mut i := 0
@@ -224,7 +238,7 @@ def gallop (e : Expr) (n : IO.Ref Nat) (cur : NameSet) (cands : List Name) : Met
     let cc := if bad == 0 then c else min c (bad - i - 1)
     let chunk := arr.extract i (i + cc)
     let s' := chunk.foldl (fun t x => t.erase x) s
-    if ← passes e n s' then
+    if ← passes e n s' units then
       s := s'
       i := i + chunk.size
       streak := streak + 1
@@ -254,14 +268,35 @@ def gallop (e : Expr) (n : IO.Ref Nat) (cur : NameSet) (cands : List Name) : Met
   allow-sets hit the 200000-heartbeat budget where smaller ones pass, so the oracle is not monotone, and a
   different trajectory gives a different `needs_ours` -- a gate verdict change.  Same order as before,
   same trajectory whenever chunk drops imply single drops.
-* Every returned minimised set passed a check (as before): `gallop` only accepts a drop that passed. -/
-def minimise (env : Environment) (e : Expr) (s0 : NameSet) (n : IO.Ref Nat) (upstream : Bool := true) :
-    MetaM (Option (List Name) × Option String × Bool) := do
+* Every returned minimised set passed a check (as before): `gallop` only accepts a drop that passed.
+* `units` is the superset check's budget (400000 by default, as always); a row whose strict check needed
+  the `--hb-recheck-units` budget gets its superset check at that budget, or it would time out again and the
+  row would come out `NOT-CAPTURED` -- which the gate skips.  The leave-one-out checks stay at 200000 for
+  every row: a check that fails by running out of budget costs the WHOLE budget (~18 s per 400000 units on
+  the slab-11 rows, so ~15 min per failing check at 20M), and a re-checked row's minimisation at the raised
+  budget did not finish in 40 min on one theorem (task port-slab-11-finalize-1).  A leave-one-out check that
+  times out counts as a failure, i.e. keeps its candidate.
+* `hb := true` (a re-checked row): no leave-one-out at all -- measured on the slab-11 seam
+  `tateLayerCor_naturality_atoms_zero` (|s0| = 106): 107 strict re-checks, every one out of budget at 200000,
+  26 min, result = `s0`.  Instead the stored-term probe's criterion (slab-11 report §4), at the raised budget:
+  if `s0` has no `ours` constant, `s0` is returned (an upstream/convention row); otherwise ONE check with only
+  the upstream part of `s0` allowed decides -- it passes: no `ours` constant is load-bearing, the upstream part
+  is returned (`needs_ours` empty); it fails (or runs out of budget): `s0` is returned, so `needs_ours` is
+  every `ours` constant of `s0` (a superset of the load-bearing ones: it over-reports, never hides).
+  Returned with the `superset` flag (row marker `hb-superset`). -/
+def minimise (env : Environment) (e : Expr) (s0 : NameSet) (n : IO.Ref Nat) (upstream : Bool := true)
+    (units : Nat := 400000) (hb : Bool := false) : MetaM (Option (List Name) × Option String × Bool) := do
   n.modify (· + 1)
-  let sup ← run e .implicit none s0
+  let sup ← run e .implicit none s0 (units := units)
   unless sup.isNone do return (none, sup, false)
   let all := s0.toList
   if !upstream && all.all (fun c => !oursModule (declModule env c)) then return (some all, none, true)
+  if hb then
+    let ours := all.filter (fun c => oursModule (declModule env c))
+    if ours.isEmpty then return (some all, none, true)
+    let up := ours.foldl (fun t x => t.erase x) s0
+    if ← passes e n up units then return (some up.toList, none, true)
+    return (some all, none, true)
   let s ← gallop e n s0 all
   return (some s.toList, none, false)
 
@@ -328,20 +363,30 @@ run_cmd Lean.Elab.Command.liftTermElabM do
     propIdx := propIdx + 1
     unless mine do continue
     let t0 ← IO.monoMsNow
-    let failMsg? ← SeamCheck.run v .implicit none SeamCheck.assume
+    let failMsg0? ← SeamCheck.run v .implicit none SeamCheck.assume
+    let isTO := fun (x : String) => decide ((x.splitOn "(deterministic) timeout").length > 1)
+    -- HB re-check (`--hb-recheck-units`; @@HB_RECHECK@@ here, 0 = off): a strict check that ran out of the
+    -- 400000-unit budget is re-run ONCE at the raised budget, and the row reports that second check -- OK, an
+    -- ordinary FAIL (`.default` run and minimisation at the raised budget too), or still HB-TIMEOUT.  `rc` is
+    -- the re-check budget (0: not re-checked); such rows carry a trailing `hb-recheck=<rc>` column and their
+    -- `ms` covers both strict checks.  With the flag off every row is byte-identical to the old output.
+    let rc : Nat := if (failMsg0?.map isTO).getD false then @@HB_RECHECK@@ else 0
+    let failMsg? ← if rc > 0 then SeamCheck.run v .implicit none SeamCheck.assume (units := rc) else pure failMsg0?
     let t1 ← IO.monoMsNow
+    let rcCol := if rc > 0 then s!"\thb-recheck={rc}" else ""
+    let budget : Nat := if rc > 0 then rc else 400000
     let clean := fun (x : String) => ((x.replace "\n" " ").replace "\t" " ")
     match failMsg? with
-    | none => SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tOK\t{t1 - t0}"
+    | none => SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tOK\t{t1 - t0}{rcCol}"
     | some msg =>
-      if (msg.splitOn "(deterministic) timeout").length > 1 then
-        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tHB-TIMEOUT\t{t1 - t0}"
+      if isTO msg then
+        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tHB-TIMEOUT\t{t1 - t0}{rcCol}"
       else
         let ref ← IO.mkRef ({} : NameSet)
-        let dflt ← SeamCheck.run v .default (some ref)
+        let dflt ← SeamCheck.run v .default (some ref) (units := budget)
         let s0 ← ref.get
         let nchk ← IO.mkRef 0
-        let (min?, supErr, superset) ← SeamCheck.minimise env v s0 nchk @@UPSTREAM@@
+        let (min?, supErr, superset) ← SeamCheck.minimise env v s0 nchk @@UPSTREAM@@ (units := budget) (hb := decide (rc > 0))
         let t2 ← IO.monoMsNow
         let nChecks ← nchk.get
         let needsL := match min? with | some l => l | none => s0.toList
@@ -353,13 +398,14 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let oursL := (needsL.zip mods).filterMap fun (c, m) => if SeamCheck.oursModule m then some c else none
         let ours := ", ".intercalate (oursL.map toString)
         let modsS := ", ".intercalate (mods.map toString)
-        let cap := if min?.isNone then "NOT-CAPTURED" else if superset then "superset" else "min"
+        let cap := if min?.isNone then "NOT-CAPTURED" else if superset then (if rc > 0 then "hb-superset" else "superset")
+          else "min"
         -- NOT-CAPTURED: the superset check's own error (`minimise` returns it; it used to be re-run here)
         let head := if min?.isNone then toString ((clean (supErr.getD msg)).take 300)
           else toString ((clean msg).take 200)
         -- columns 12-14 (additive): ms of the `.default` run + minimisation, the number of strict re-checks,
         -- and the size of the recorded set `s0` that was minimised
-        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}\t[{ours}]\t[{modsS}]\t{t2 - t1}\t{nChecks}\t{s0.size}"
+        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}\t[{ours}]\t[{modsS}]\t{t2 - t1}\t{nChecks}\t{s0.size}{rcCol}"
   -- Completion sentinel: the driver reached the end of the module's constant list.  Without it a
   -- module with no Prop-typed declarations (only `def`/`abbrev` data, e.g.
   -- CFT.ProfiniteCohomology.RestrictedBarResolution) is indistinguishable from a run that died or
@@ -367,15 +413,17 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   SeamCheck.emit rows s!"SEAMCHECK-DONE\t{names.size}\t@@SLICE@@/@@NSLICES@@"
 '''
 
-def render_template(module: str, assume: str, slice_: int = 0, nslices: int = 1, upstream: str = "min") -> str:
+def render_template(module: str, assume: str, slice_: int = 0, nslices: int = 1, upstream: str = "min",
+                    hb_recheck: int = 0) -> str:
     """The driver script for one module (`assume`: comma-separated raw Name literals), checking slice
     `slice_` of `nslices` of its Prop-typed declarations (the default checks them all); `upstream` is
     `min` (every FAIL row's load-bearing set minimised) or `superset` (a row whose recorded set has no
-    `ours` constant is left unminimised)."""
+    `ours` constant is left unminimised); `hb_recheck` is the `--hb-recheck-units` budget (0 = off)."""
     return (LEAN_TEMPLATE.replace("@@INTERNAL_NAME@@", INTERNAL_NAME_LEAN)
             .replace("@@MODULE@@", module).replace("@@ASSUME@@", assume)
             .replace("@@SLICE@@", str(slice_)).replace("@@NSLICES@@", str(nslices))
-            .replace("@@UPSTREAM@@", "false" if upstream == "superset" else "true"))
+            .replace("@@UPSTREAM@@", "false" if upstream == "superset" else "true")
+            .replace("@@HB_RECHECK@@", str(max(0, int(hb_recheck)))))
 
 
 DECL_RE = re.compile(
@@ -519,6 +567,7 @@ SLICE_THRESHOLD = 60
 SLICE_SIZE = 20
 LEAN_SLOTS = threading.BoundedSemaphore(8)
 MAX_SLICES = 8
+HB_RECHECK = 0     # --hb-recheck-units: re-check budget for HB-TIMEOUT rows (0 = off; see the module docstring)
 UPSTREAM = "min"   # --upstream: `min` (minimise every FAIL row) or `superset` (skip rows with no `ours` constant recorded)
 
 
@@ -544,7 +593,7 @@ def run_slice(repo: Path, module: str, timeout: int, slice_: int, nslices: int,
     tag = f"{module}.{os.getpid()}" + (f".s{slice_}of{nslices}" if nslices > 1 else "")
     script = script_dir / f"{tag}.lean"
     assume = ", ".join(f"`{c}" for c in ASSUME)   # raw Name literals: the def may live downstream of the checked module
-    script.write_text(render_template(module, assume, slice_, nslices, UPSTREAM), encoding="utf-8")
+    script.write_text(render_template(module, assume, slice_, nslices, UPSTREAM, HB_RECHECK), encoding="utf-8")
     env = dict(os.environ)
     env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")
     # The rows go to a real file, flushed per declaration: a `run_cmd`'s stdout and message log are
@@ -578,17 +627,30 @@ def run_slice(repo: Path, module: str, timeout: int, slice_: int, nslices: int,
     return row_text, out, timed_out
 
 
+def _hb_recheck_col(f: list[str], i: int) -> int:
+    """The `hb-recheck=<units>` column at index `i` (0 when absent: the row was not re-checked)."""
+    if len(f) > i and f[i].startswith("hb-recheck="):
+        v = f[i][len("hb-recheck="):]
+        return int(v) if v.isdigit() else 0
+    return 0
+
+
 def parse_row(line: str) -> dict:
     f = line.split("\t")
     row = {"name": f[1], "kind": f[2], "status": f[3], "ms": int(f[4]) if f[4].isdigit() else -1}
+    # --hb-recheck-units: OK / HB-TIMEOUT rows carry the column at index 5, FAIL rows after column 14
+    row["hb_recheck"] = _hb_recheck_col(f, 14 if row["status"] == "FAIL" else 5)
     if row["status"] == "FAIL":
         needs = [c.strip() for c in f[5].strip("[]").split(",") if c.strip()] if len(f) > 5 else []
         row["needs"] = needs
         row["default"] = f[6] if len(f) > 6 else ""
         # `superset` (--upstream superset): no `ours` constant was even recorded, so `needs_ours` is exactly
         # empty and `needs` is the unminimised recorded set -- captured for the gate, which reads only `needs_ours`
-        row["captured"] = (f[7] in ("min", "superset")) if len(f) > 7 else False
+        row["captured"] = (f[7] in ("min", "superset", "hb-superset")) if len(f) > 7 else False
         row["upstream_superset"] = len(f) > 7 and f[7] == "superset"
+        # `hb-superset` (a row re-checked at --hb-recheck-units): not minimised, `needs_ours` decided by one
+        # upstream-only check at the raised budget (see `SeamCheck.minimise`)
+        row["hb_superset"] = len(f) > 7 and f[7] == "hb-superset"
         row["err"] = f[8] if len(f) > 8 else ""
         row["needs_ours"], row["needs_modules"] = classify_needs(needs, f)
         # additive columns 12-13: minimisation cost (ms of the `.default` run + minimisation, re-checks)
@@ -629,8 +691,24 @@ def merge_slices(slices: list[tuple[str, str, bool]], nslices: int) -> tuple[lis
             rows.append(parse_row(line))
     completed = done == {str(i) for i in range(nslices)}
     out = "\n".join(outs)
-    script_errors = [l[:160] for l in out.split("\n") if ": error:" in l]
+    # `: error:` and, since Lean v4.2x, `: error(<kind>):` (`error(lean.synthInstanceFailed): ...`); only the
+    # former was matched, so a template that failed to elaborate read as "incomplete, no script error"
+    script_errors = [l[:160] for l in out.split("\n") if re.search(r": error[:(]", l)]
     return rows, completed, timed_out, script_errors, out
+
+
+def hb_rows(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+    """(`hb_timeout_rows`, `hb_rechecked`) for the module JSON.  The first: every row still `HB-TIMEOUT`
+    (its strict check exceeded the budget -- the default 400000 units, or the `--hb-recheck-units` budget
+    when `recheck_units` > 0), BY NAME: until task port-slab-11-finalize-1 only their count was kept, and 2
+    of slab 11's 8 such rows were hidden `ours` seams that nobody could see.  The second: every row that was
+    re-checked at the raised budget, with the outcome (OK / FAIL / HB-TIMEOUT); a FAIL row also appears in
+    `fails` as an ordinary FAIL, so the gate judges it like any other."""
+    timeouts = [{"name": r["name"], "ms": r["ms"], "recheck_units": r.get("hb_recheck", 0)}
+                for r in rows if r["status"] == "HB-TIMEOUT"]
+    rechecked = [{"name": r["name"], "status": r["status"], "ms": r["ms"], "recheck_units": r["hb_recheck"]}
+                 for r in rows if r.get("hb_recheck")]
+    return timeouts, rechecked
 
 
 def check_module(repo: Path, module: str, timeout: int) -> dict:
@@ -648,8 +726,15 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
         finally:
             shutil.rmtree(claims, ignore_errors=True)
     rows, completed, timed_out, script_errors, out = merge_slices(slices, nslices)
-    timeouts = [r for r in rows if r["status"] == "HB-TIMEOUT"]
-    src_path = repo / (module.replace(".", "/") + ".lean")
+    return summarise_module(module, rows, completed, timed_out, script_errors,
+                            repo / (module.replace(".", "/") + ".lean"), timeout, nslices)
+
+
+def summarise_module(module: str, rows: list[dict], completed: bool, timed_out: bool, script_errors: list[str],
+                     src_path: Path, timeout: int, nslices: int = 1) -> dict:
+    """The module's JSON record from its parsed rows (no Lean: the self-tests feed it synthetic rows); the
+    `declared` classification reads the source at `src_path` (none when it does not exist)."""
+    timeouts, rechecked = hb_rows(rows)
     markers, file_core, nlines = source_markers(src_path)
     fails = [r for r in rows if r["status"] == "FAIL"]
     for r in fails:
@@ -668,6 +753,8 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
         # trustworthy, the absence of a row is not (consumers must not read "0 hidden" off it).
         "partial": timed_out and bool(rows), "timeout_s": timeout,
         "checked": len(rows), "ok": sum(1 for r in rows if r["status"] == "OK"), "fail": len(fails), "hb_timeout": len(timeouts),
+        # the names (the count is kept: the dashboard reads it), and the --hb-recheck-units outcomes
+        "hb_timeout_rows": timeouts, "hb_recheck_units": HB_RECHECK, "hb_rechecked": rechecked,
         "fail_declared": sum(1 for r in fails if r["declared"]), "fail_hidden": sum(1 for r in fails if not r["declared"]),
         # hidden seams whose proof merely uses `change`/`erw` — what the old disjunction counted as declared
         "fail_weak_only": sum(1 for r in fails if not r["declared"] and r["weak_markers"]),
@@ -691,8 +778,10 @@ def check_module(repo: Path, module: str, timeout: int) -> dict:
                    # module-classified `ours` subset of `needs` (declaring module under `CFT`, ForMathlib
                    # included) and the declaring module of each need; the gate reads `needs_ours`.
                    "needs_ours": r["needs_ours"], "needs_modules": r.get("needs_modules"),
-                   "captured": r.get("captured"), "upstream_superset": r.get("upstream_superset", False), "default": r.get("default"), "err": r["err"][:160],
-                   "min_ms": r.get("min_ms"), "min_checks": r.get("min_checks"), "s0_size": r.get("s0_size")} for r in fails],
+                   "captured": r.get("captured"), "upstream_superset": r.get("upstream_superset", False),
+                   "hb_superset": r.get("hb_superset", False), "default": r.get("default"), "err": r["err"][:160],
+                   "min_ms": r.get("min_ms"), "min_checks": r.get("min_checks"), "s0_size": r.get("s0_size"),
+                   "hb_recheck": r.get("hb_recheck", 0)} for r in fails],
     }
 
 
@@ -739,7 +828,7 @@ def cache_key(repo: Path, module: str) -> str | None:
         # up-to-date check (depHash + existence) does not repair it. The measurement is of the .olean that
         # `lake env lean` loads, so its live bytes are in the key (OSError when unbuilt -> None).
         olean_live = hashlib.sha256((lib / (rel + ".olean")).read_bytes()).hexdigest()
-        return hashlib.sha256(json.dumps([dep, olean, src, olean_live, CHECKER_HASH, sorted(ASSUME)]).encode()).hexdigest()[:24]
+        return hashlib.sha256(json.dumps([dep, olean, src, olean_live, CHECKER_HASH, sorted(ASSUME), HB_RECHECK]).encode()).hexdigest()[:24]
     except (ValueError, OSError):
         return None
 
@@ -844,7 +933,7 @@ def check_module_cached(repo: Path, module: str, timeout: int, cdir: Path | None
 
 
 def main() -> None:
-    global ASSUME, LEAN_SLOTS, MAX_SLICES, SLICE_THRESHOLD, SLICE_SIZE, UPSTREAM
+    global ASSUME, LEAN_SLOTS, MAX_SLICES, SLICE_THRESHOLD, SLICE_SIZE, UPSTREAM, HB_RECHECK
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True)
     ap.add_argument("--jobs", type=int, default=8)
@@ -858,12 +947,16 @@ def main() -> None:
     ap.add_argument("--upstream", choices=("min", "superset"), default="min",
                     help="minimise every FAIL row's load-bearing set (min, default), or leave a row whose recorded set "
                          "has no `ours` constant unminimised (superset: faster; `needs_ours`, all the gate reads, is the same)")
+    ap.add_argument("--hb-recheck-units", type=int, default=0,
+                    help="re-run the strict check of every HB-TIMEOUT row once at this budget (maxHeartbeats units, "
+                         "e.g. 40000000); 0 (default) = off. The default 400000-unit budget is unchanged")
     ap.add_argument("modules", nargs="+")
     a = ap.parse_args()
     LEAN_SLOTS = threading.BoundedSemaphore(max(1, a.jobs))
     MAX_SLICES = max(1, a.jobs)
     SLICE_THRESHOLD, SLICE_SIZE = a.slice_threshold, max(1, a.slice_size)
     UPSTREAM = a.upstream
+    HB_RECHECK = max(0, a.hb_recheck_units)
     ASSUME = [c.strip() for c in a.assume.split(",") if c.strip()]
     repo = Path(a.repo).resolve()
     mods = []
@@ -891,7 +984,7 @@ def main() -> None:
             r = fut.result()
             results.append(r)
             print(f"{r['module']:62} checked={r['checked']:4} FAIL={r['fail']:4} hidden={r['fail_hidden']:4} declared={r['fail_declared']:3} "
-                  f"ms={r['check_ms_total']:7} min_ms={r.get('min_ms_total', 0):8} checks={r.get('min_checks_total', 0):6} slices={r.get('slices', 1)}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}{' CACHED' if r.get('cached') else ''}",
+                  f"hb={r['hb_timeout']} ms={r['check_ms_total']:7} min_ms={r.get('min_ms_total', 0):8} checks={r.get('min_checks_total', 0):6} slices={r.get('slices', 1)}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}{' CACHED' if r.get('cached') else ''}",
                   file=sys.stderr, flush=True)
     results.sort(key=lambda r: r["module"])
     T = lambda k: sum(r[k] for r in results)
@@ -902,6 +995,10 @@ def main() -> None:
     lines = T("lines")
     summary = {
         "modules": len(results), "lines": lines, "checked": T("checked"), "ok": T("ok"), "fail": T("fail"), "hb_timeout": T("hb_timeout"),
+        "hb_timeout_rows": [f"{r['module']}::{x['name']}" for r in results for x in r.get("hb_timeout_rows", [])],
+        "hb_recheck_units": HB_RECHECK,
+        "hb_rechecked": {st: sum(1 for r in results for x in r.get("hb_rechecked", []) if x["status"] == st)
+                         for st in ("OK", "FAIL", "HB-TIMEOUT")},
         "fail_declared": T("fail_declared"), "fail_hidden": T("fail_hidden"), "fail_weak_only": T("fail_weak_only"),
         "fail_default_fail": T("fail_default_fail"),
         "hidden_needs_ours": T("hidden_needs_ours"), "hidden_needs_upstream_only": T("hidden_needs_upstream_only"),

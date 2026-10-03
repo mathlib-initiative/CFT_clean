@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideLayerCocone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ClosedSubgroupColimit.lean (ported in this task)",
+   "outcome": "all seams on it removed",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ProfiniteCohomology.ClosedSubgroupColimit: hidden `ours` 7 (6 needing uSideLayerCocone, 1 needing uSideLayerColimitIso + uSideLayerCocone) before the tags -> 0 fails of 8 checked after; `lake build CFT.ProfiniteCohomology.ClosedSubgroupColimit` green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `(colimit.cocone (uSideLayerSystem A H n)).extend (uSideLayerColimitIso A H hA hHc n).hom` — Mathlib's standard colimit cocone re-based along a known iso, no new data.",
+ "task": "port-profinitecohomology-l31-1",
+ "date": "2026-10-03"
+}

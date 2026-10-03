@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteZeroLayerProj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in CFT/ProfiniteCohomology/TateConnecting.lean (transparent wrapper: `ModuleCat.ofHom` of `QuotientAddGroup.mk' (normFiltration A V)` (with its automatic ℤ-linearity) — the bundled quotient map)",
+   "outcome": "works: in CFT.ProfiniteCohomology.TateConnecting it left the `needs` of 4 hidden seams (tateProfiniteπPZero_seam_source_surjective, tateProfiniteLayerVClass_mem_range_iff, tateProfiniteδPSeamZero_norm_padic_divisible, tateProfiniteδPSeamZero_norm_eq_zero) and of 3 declared ones; together with normFiltrationInclusion/normFiltrationLayerComplex it freed the marker of normFiltrationLayerComplex_exact (deleted)",
+   "evidence": "seamcheck before the tags (.lake/seams.json, 22:57) vs after (.lake/seams2.json, .lake/seams3.json, .lake/port-seams.json): python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out <file> CFT.ProfiniteCohomology.TateConnecting; markers deleted in commit 4724025f3; lake build CFT.ProfiniteCohomology.TateConnecting and full lake build green; hidden `ours` 14 -> 0"
+  }
+ ],
+ "reason": "transparent wrapper: `ModuleCat.ofHom` of `QuotientAddGroup.mk' (normFiltration A V)` (with its automatic ℤ-linearity) — the bundled quotient map",
+ "task": "port-profinitecohomology-l30-1",
+ "date": "2026-10-02"
+}

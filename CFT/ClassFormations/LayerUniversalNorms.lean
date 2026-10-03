@@ -94,6 +94,7 @@ subgroups `V ⊆ U`; by norm transitivity (`layerNorm_comp_normTransition`) thes
 form a decreasing family, so the intersection is the inverse limit along the
 inclusions, matching the blueprint's `varprojlim`. -/
 -- blueprint.tex cf:universal-norms (`N_U C = ⋂_{V⊆U} N_{U/V}C^U = varprojlim_V N_{U/V}C^V`)
+@[implicit_reducible]
 noncomputable def layerUniversalNorms (A : Rep k G) (U : OpenNormalSubgroup G) :
     Submodule k (Rep.quotientToInvariants A U.toSubgroup) :=
   ⨅ V : {V : OpenNormalSubgroup G // V ≤ U},

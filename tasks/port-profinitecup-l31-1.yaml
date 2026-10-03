@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l31-1
 title: "Port 3 ProfiniteCup module(s), import level 31, slab 13: CompatDeltaBothPosDiscStage1, CompatDeltaBothPosDiscStage1NegOne, CompatPosLayerModelBridgeInf"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l10-1, port-profinitecohomology-l02-1, port-profinitecohomology-l07-2, port-profinitecup-l08-1, port-profinitecup-l27-2, port-profinitecup-l29-1, port-profinitecup-l30-1, port-ruling-contcohom-toprep]
 summary: "Port 3 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,31 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 31).
+  Session 1 (2026-10-02): all three modules ported, green, GATE PASS.
+  - Retired names (existing map rows): `fixedRep` -> `Rep.quotientToInvariants` (all three modules; `fixedRepMap` is live, untouched).
+  - Reshaped (CompatPosLayerModelBridgeInf, CONTCOHOM_TOPREP.md §2): `continuousInf A n W` -> `continuousInf (discreteModel A) n
+    (W : Subgroup G)` (as ColimitBridge's `bridgeU_comp_contCochainInflation` now states it); docstring `fixedRepTop` model ->
+    `continuousCohomology n ((relInvariantsFunctor ℤ W).obj (discreteModel A))`. Nothing dropped (`dropped: {}`).
+    `[T2Space G]` (and, on the cocycle lemma, the unused topological instances) omitted via `omit … in`: unused on the TopRep API.
+  - Tagged `@[implicit_reducible]` (named Prop bundles, verdict files `tagged`): DeflLayerBothChainIdentity, Stage1Output,
+    DeflLayerBothChainIdentityNegOne, Stage1OutputNegOne -> both stage-1 theorems seam-free.
+  - `descendContCochainValueFn` need removed with its api-lemma `descendContCochainValueFn_val` (existing verdict); `contClass` need
+    removed by `rw [contClass, ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass]` instead of `change`.
+  - Declared seam kept: `bridgeG_continuousInf_descendLayerClass` (`.types false`), needs Mathlib-only (convention set), annotated
+    `cause: upstream`. No erw, no long proofs (> 40 lines).
+  Session 2 (review round 1): `descendContCochainValueFn_cocycle` now opens with `rw [ModuleCat.forget₂_map,
+    AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass] at hxv ⊢` (no defeq `have hdx`, no terminal `exact hz`); `hdz` fed
+    as `(congrArg Subtype.val hxv).symm`; final Zero `rfl` replaced by `ZeroMemClass.coe_zero`/`Pi.zero_apply` rewrites.
+    seamcheck: forget₂/LinearMap.toAddMonoidHom needs gone; still hidden upstream-only with needs [Zero.zero] (convention set):
+    the `0` of `hxv`'s statement lives in the `forget₂ … .obj` carrier and differs from the Submodule zero only by instance
+    unfolding — statement-intrinsic. Trailing whitespace in the four Stage1 docstring lines stripped. Gate re-run: GATE PASS (full build green, hidden ours 0).
+  Lessons:
+  - Next time a hypothesis is stated as `(forget₂ …).map f x = 0`, `rw [… at h ⊢]` the forget₂ bridge first and use
+    `congrArg Subtype.val h` instead of restating `0`'s coercion: a hand-written `↑0 = 0` picks a different `Zero` instance
+    path and re-introduces a `Zero.zero` seam (seamcheck err `ARG congrArg … coe_zero`).
+  - Next time a proof `change`s a goal to unfold a `toAb`/`forget₂`-valued class def (e.g. `contClass`), rewrite with the def's
+    equation lemma plus `ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass` (CompatPosDiscRepr's idiom):
+    it drops the CFT def from the load-bearing set.
+  - Next time a `Prop`-valued `def` bundles an `∃ … ∧ …` only to keep a parameter out from under an existential, tag it
+    `@[implicit_reducible]` in the defining module: the producer's `exact ⟨…⟩` then passes seamcheck with no marker.
+

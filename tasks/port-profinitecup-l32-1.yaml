@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l32-1
 title: "Port 1 ProfiniteCup module(s), import level 32, slab 13: CompatDeltaBothPosDiscStage2Pass"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l10-1, port-cup-l22-1, port-profinitecohomology-l07-2, port-profinitecup-l31-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,66 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 32).
+
+  Session 1 (2026-10-02): CompatDeltaBothPosDiscStage2Pass ported, green, gate-clean.
+  - Renames (map): `fixedRep X U` -> `Rep.quotientToInvariants X U`; `CFT.Foundations.tateCohomology`
+    -> `tateCohomology`. No map entries added.
+  - File-level `attribute [local instance] Fintype.ofFinite` (plain deletion fails: `Fintype H` not
+    synthesized) -> private named `instFintypeOfFiniteCDBPS2P` (TechDebt Part III idiom).
+  - Tagged `@[implicit_reducible]`: `Stage2aOutput` (Prop ∃-bundle, twin of `Stage1Output`),
+    `deflLayerClass` (named composite `bridge.inv ∘ homologyπ ∘ cyclesMk`); verdict files written.
+  - Seams removed at the proof: `resDualDiagCongr_inv_eq'` (Iso.inv_ext + `resDualDiagCongr_hom`,
+    copied from CompatDeflLayerBothProfinite), `iCycles_cyclesCup'` (= public
+    `iCycles_cyclesCup_cochainCup`), `botRelabelNegCochain_dsx_inv_single` lost `change` + both `erw`
+    (equation lemmas `botRelabelNegCochain`/`deflNegCochain`, `Rep.hom_comp`, `Rep.resMap_hom_apply`,
+    `relabelPi_symm_apply`); third `erw` (`resDiagCongr_inv_single`) is a plain `rw`.
+  - Declared + annotated (construction, citing existing api-lemma verdicts):
+    `tateCupOfDiagonal_bridgeInv_homologyπ_tmul` (cyclesCup, linearYonedaCupHomology),
+    `botRelabelNegCochain_dsx_inv_single` (botLayerSourceCoeffIso: its `_hom_apply` is private in
+    CompatDeflLayerBothProfinite), `botRelabelNegCochain_eq_componentNegEquiv_reduce`
+    (dualStandardComplexValueEquiv, EquivariantValueFun, ofMulActionValueEquiv). Inherited `.types`
+    markers with Mathlib-only needs (linearYonedaObj) annotated upstream.
+  - Long proof: stage2a was 116 lines; extracted the generic `cyclesCup_two_term_eq_toCycles`
+    (two-term cochain identity lifts to cycles) and replaced the sign case split by
+    `Int.coe_negOnePow`; now ~76 lines with the three-questions comment.
+  - `omit [...] in` added (zero-warning rule; sigdiff cannot see them): three cocycle lemmas omit
+    `[IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]`; seven ClassBuilder /
+    DescentGlue lemmas omit `[DecidableEq H]`. `Stage2aOutput`'s unused `φ` kept by name and used via
+    `let _ := φ` (TechDebt §C binder-name rule).
+  Session 2 (2026-10-03, review round 1): two declared seams cleared, markers + annotations removed.
+  - `botRelabelNegCochain_dsx_inv_single`: added public `botLayerSourceCoeffIso_hom_hom_apply` in
+    CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean (dropping `private` from the existing
+    `botLayerSourceCoeffIso_hom_apply`, as the review asked, fails gate rule 5 — the sigdiff counts
+    `private` → public as a changed signature — so the private lemma stays as an alias proved by the
+    public one); the `have hcoe := rfl` / `rw [hcoe]` ladder became
+    `rw [botLayerSourceCoeffIso_hom_hom_apply, deflFiberSumFun_apply]` (no
+    `Rep.hom_apply` bridge needed). `.types` marker + annotation removed; row is now hidden Mathlib-only
+    (QuotientGroup.quotientBot, MonoidHom.mker, ...; needs_ours []). Tried entry added to the
+    botLayerSourceCoeffIso verdict.
+  - `botRelabelNegCochain_eq_componentNegEquiv_reduce`: `hval` is now
+    `rw [dualStandardComplexValueEquiv_apply_coe, Linear.homCongr_apply, Iso.refl_hom,
+    Category.comp_id, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]`; the post-`funext`
+    `change` was simply unnecessary (deleted); `y.2 (u 0) …` -> `Rep.EquivariantValueFun.apply_smul`.
+    `.types` marker + annotation removed; residual row needs only `Function.Injective` (Mathlib
+    convention, from `apply e.injective`).
+  - seamcheck source-scanner trap: a docstring line starting with `class is …` (homologyπ_cyclesMk_…)
+    was parsed by DECL_RE as a `class` declaration, so the NEXT declaration's marker was attributed to
+    the body of the one before (botRelabelNegCochain_eq_… showed `declared: true` with no marker).
+    Reflowed the docstring. Evidence: .lake/seams-r2.json, hidden_needs_ours 0 in both modules.
+  Lessons:
+  - Next time a port-source lemma peels a composite with `change` + `erw`, try `rw [<def>]` (equation
+    lemma) + `Rep.hom_comp` + `Representation.IntertwiningMap.comp_apply` first: here it removed the
+    `change` and both `erw`s in three lines and dropped three CFT defs from the load-bearing set.
+    Likewise, when a named definition already has an `api-lemma` verdict, rewrite with that lemma
+    before declaring (it cleared both remaining construction seams in review round 1).
+  - Watch for `set_option backward.isDefEq.respectTransparency false in` breaking a `rw` that works
+    without it (`Did not find an occurrence` on a `ConcreteCategory.hom` vs `Rep.Hom.hom` pattern); the
+    `.types` variant declares the seam just as well and keeps the proof working.
+  - Next time a >100-line proof ends with a big inline `have hbd : <cycles identity>`, extract it
+    generically over the coefficients (all Reps/pairings as variables): the stage-specific call is then
+    one positional application, and syntactic matching for the later `rw [hbd]` survived unchanged.
+  - Before declaring a seam on a private local copy, grep for a public twin of the helper
+    (`iCycles_cyclesCup_cochainCup` in TateNegCupCochainICycles was one).
+  - Watch for docstring lines that begin with a declaration keyword (`class`, `instance`, `def`, ...):
+    seamcheck's source scanner (DECL_RE in dashboard/tools/seamcheck.py) reads them as declarations and
+    misattributes the following `set_option … in` marker; check with `seamcheck.source_markers`.

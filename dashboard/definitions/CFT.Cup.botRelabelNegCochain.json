@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.botRelabelNegCochain",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "botFwdCoeff_botRelabelNegCochain: the restatement `botRelabelNegCochain A N y = botBwdCoeff (deflNegCochain …)` is now `by rw [botRelabelNegCochain, botBwdCoeff]` (equation lemmas) instead of `:= rfl`.",
+   "outcome": "botRelabelNegCochain no longer in the theorem's needs set; the theorem passes the strict check.",
+   "evidence": "seamcheck .lake/seams2.json: botFwdCoeff_botRelabelNegCochain absent from the FAIL list (was needs [botBwdCoeff, botRelabelNegCochain])"
+  }
+ ],
+ "reason": "Composite cochain in CompatDeflLayerBotRelabel; its equation lemma is the interface consumers rewrite with (one consumer here), no tag needed.",
+ "task": "port-profinitecup-l29-1",
+ "date": "2026-10-02"
+}

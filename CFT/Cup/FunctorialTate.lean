@@ -3013,6 +3013,12 @@ theorem tateCup_conj (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (H : Subgroup G)
   have h := congrArg (fun m => ModuleCat.Hom.hom m (α ⊗ₜ[k] β)) hmor
   simpa only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] using h
 
+omit [Finite G] in
+/-- The value of `Foundations.conjCoeffIso`'s forward map: the action of `σ` (its intended
+unfolding point, `rfl`; `tateCup_conj_general` rewrites with it instead of unfolding the iso). -/
+private lemma conjCoeffIso_hom_hom_apply (X : Rep k G) (H : Subgroup G) (σ : G) (v : X) :
+    (Foundations.conjCoeffIso X H σ).hom.hom v = X.ρ σ v := rfl
+
 /-- `tateConjGeneral` unfolded to the compatible-pair Tate isomorphism it is defined as (its
 intended unfolding point, `rfl`; consumers rewrite with it instead of unfolding the definition). -/
 private lemma tateConjGeneral_eq_compatiblePair (A : Rep k G) (H : Subgroup G) [Finite ↥H]
@@ -3069,8 +3075,15 @@ theorem tateCup_conj_general (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (H : Subgrou
     -- `φ`-equivariance at `σ`: `φ ((A ⊗ B).ρ σ (a ⊗ b)) = C.ρ σ (φ (a ⊗ b))`.
     have key := Rep.hom_comm_apply φ σ (a ⊗ₜ[k] b)
     simp only [Rep.tensor_ρ] at key
-    simp only [cupCoeff, Foundations.conjCoeffIso, Rep.mkIso, Representation.Equiv.mk]
-    exact key
+    have hL := cupCoeff_hom_tmul (Foundations.conjHom H σ) (Rep.res H.subtype A)
+      (Rep.res H.subtype B) (Rep.res (conjSubgroup H σ).subtype A)
+      (Rep.res (conjSubgroup H σ).subtype B) (Foundations.conjCoeffIso A H σ).hom
+      (Foundations.conjCoeffIso B H σ).hom a b
+    simp only [Representation.IntertwiningMap.toLinearMap_apply] at hL
+    rw [conjCoeffIso_hom_hom_apply, conjCoeffIso_hom_hom_apply] at hL
+    have hR := conjCoeffIso_hom_hom_apply C H σ (φ.hom (a ⊗ₜ[k] b))
+    exact (congrArg (fun v => ((Rep.resFunctor (conjSubgroup H σ).subtype).map φ).hom v) hL).trans
+      (key.trans hR.symm)
   have hkey := tateCup_compatiblePair (k := k) ((MulAut.conj σ).subgroupMap H).symm
     (Rep.res H.subtype A) (Rep.res H.subtype B) (Rep.res H.subtype C)
     (Rep.res (conjSubgroup H σ).subtype A) (Rep.res (conjSubgroup H σ).subtype B)
@@ -3083,7 +3096,8 @@ theorem tateCup_conj_general (A B C : Rep k G) (φ : A ⊗ B ⟶ C) (H : Subgrou
   -- `tateConjGeneral · H σ n` is definitionally `tateCohomologyIsoOfCompatiblePair … n`;
   -- unfolding it makes the conjugating isos match those produced by `hkey`, so the
   -- `inv`/`hom` pair cancels on the two input factors (`Iso.inv_hom_id_apply`).
-  simp only [tateConjGeneral_eq_compatiblePair, ModuleCat.hom_comp, LinearMap.comp_apply,
-    ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.inv_hom_apply]
+  rw [tateConjGeneral_eq_compatiblePair, tateConjGeneral_eq_compatiblePair,
+    tateConjGeneral_eq_compatiblePair, ModuleCat.comp_apply, ModuleCat.comp_apply,
+    ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.inv_hom_apply, ModuleCat.inv_hom_apply]
 
 end CFT.Cup

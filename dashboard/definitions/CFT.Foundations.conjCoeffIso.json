@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.conjCoeffIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API: private rfl lemma `conjCoeffIso_hom_hom_apply : (conjCoeffIso X H σ).hom.hom v = X.ρ σ v` in CFT/Cup/FunctorialTate.lean (its only consumer; next to the file's `tateConjGeneral_eq_compatiblePair`), used by `rw` in `tateCup_conj_general`'s pairing hypothesis `hφ`, whose values are now computed piecewise (`cupCoeff_hom_tmul`, `Representation.IntertwiningMap.toLinearMap_apply`) instead of `simp only [cupCoeff, Foundations.conjCoeffIso, Rep.mkIso, Representation.Equiv.mk]; exact key`",
+   "outcome": "`tateCup_conj_general` (a hidden uncaptured seamcheck row) passes the stored-term strict check at .default with every non-implicit-reducible CFT constant refused (`BLOCKOURS-DEFAULT … OK`, 1M units); before the fix it failed at the `key` step (ARG `key : (Rep.Hom.hom φ) (((A ⊗ B).ρ σ) (a ⊗ₜ b)) = …`)",
+   "evidence": ".lake/seamcheck/hbprobe7f-CFT_Cup_FunctorialTate-4000000-fix3.rows (task port-slab-12-finalize); lake build CFT.Cup.FunctorialTate green"
+  }
+ ],
+ "reason": "`Rep.mkIso` of `Representation.Equiv.mk (rhoLinearEquiv A σ) <proof>` in CFT/Foundations/TateChangeOfGroup.lean; the value lemma is the interface. Not tagged: the only consumer is FunctorialTate and the API lemma suffices, so the Foundations closure need not be rebuilt.",
+ "task": "port-slab-12-finalize",
+ "date": "2026-10-03"
+}

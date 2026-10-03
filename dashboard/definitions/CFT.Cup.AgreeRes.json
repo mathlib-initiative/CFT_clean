@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Cup.AgreeRes",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] AgreeRes` right after the definition in CFT/Cup/FunctorialTate.lean",
+   "outcome": "WORKS: the predicate is a transparent `∀`-abbreviation (Prop-valued, no data), so `intro A B C φ` on it no longer unfolds a plain def; it drops out of the load-bearing sets of tateCup_res, agreeRes_step_left, agreeRes_step_right",
+   "evidence": "seamcheck run 1 (.lake/seams.json, before the tag) named it in the load-bearing set of the induction steps that `intro` through it; re-run after the tag (task port-cup-l28-1) — see the commit `tag the Prop-valued induction predicates`. Module builds warning-free (`lake build CFT.Cup.FunctorialTate`)."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): `def AgreeRes H p q : Prop := ∀ A B C φ, tateCup … ≫ tateRes … = (tateRes ⊗ tateRes) ≫ tateCup …` — a Prop-valued ∀-abbreviation of an equation, used only as the induction predicate of this module.",
+ "task": "port-cup-l28-1",
+ "date": "2026-10-02"
+}

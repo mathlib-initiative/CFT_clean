@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-cup-l28-1
 title: "Port 1 Cup module(s), import level 28, slab 12: FunctorialTate"
-status: open
+status: complete
 priority: default
 depends_on: [port-cup-l13-1, port-cup-l19-1, port-cup-l22-1, port-profinitecohomology-l01-6, port-profinitecohomology-l02-4, port-profinitecohomology-l27-1]
 summary: "Port 1 module(s) of CFT.Cup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,61 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 28).
+
+  Session 1 (2026-10-02, worktree_000289): CFT/Cup/FunctorialTate.lean ported, green, 0 warnings.
+  - Retired names: `Foundations.tateCohomology`/`CFT.Foundations.tateCohomology` -> `tateCohomology`;
+    `tateδ` (all spellings) -> `TateCohomology.δ`; `restrictedShortComplex_shortExact hS H` ->
+    `(Rep.shortExact_res H.subtype).2 hS`; `resFunctor_map_shortExact H.subtype` -> `(Rep.shortExact_res H.subtype).2`.
+    Five whole-application keys added to tasks/sources/retirement_map.json (TechDebt.md §C15 table; the bare rows
+    have no replacement because the argument order changes).
+  - File-level `attribute [local instance] Fintype.ofFinite` -> named `local instance instFintypeOfFiniteFunctorialTate`;
+    the section-local `allowUnsafeReducibility` + `attribute [local reducible] shiftUp shiftUpShortComplex` deleted
+    (both are already `implicit_reducible`); all four `maxHeartbeats` bumps deleted (module compiles at 150000).
+  - Tagged `@[implicit_reducible]` (module-local wrappers): `TateCorProjAt`, `AgreeRes`, `ConjAgreesAt` (Prop-valued
+    ∀-abbreviations), `resH0` (composite of three maps). Verdict files written, plus `shiftDownPairingRight` (difficult,
+    kernel.lift; twin of shiftDownPairingLeft).
+  - Seams repointed to existing API lemmas: `corInvariants_coe_apply'`, `invariantsBilin_apply_coe`,
+    `tateShiftDownStepIso_hom_eq`; private rfl-API `tateConjGeneral_eq_compatiblePair` for `tateConjGeneral`.
+  - Declared (+ annotated, verdict cited): tateConj_tateδ_shiftUp, stepUp_hom_tateδ_id, tateδ_stepUp_hom_id,
+    conjAgreesAt_R_delta_left_up (need `tateShiftUpStepIso`; a degree-`m` companion of `tateShiftUpStepIso_hom_eq`
+    in DimensionShift would free them); conjAgreesAt_R_delta_left (`tateShiftDownStepIso`) and
+    corInvariants_invariantsBilin (`invariantsBilin`): both residuals are the statement's own use of
+    `(Rep.resFunctor H.subtype).map φ` as a pairing on `res A ⊗ res B` (Rep.res strict-monoidality defeq).
+  - erw: 3 of 6 became `rw` (fold `eqToHom` into `tateDegCast` with `← tateDegCast_eq_eqToHom X hpq`); 3 kept, with
+    an inline comment each (`(shiftDownShortComplex B).X₃` vs `B`, `ShortComplex.map … X₃` vs `Rep.res`).
+  - Rule 7: eight ShortComplex-spelled ladder lemmas (`shiftDownSC_ladder_*`, `shiftUpSC_ladder_*`) extracted from 15
+    inline restatements; three-question comments on the 17 proofs > 40 lines (5 are > 100, justified in writing; none > 200).
+
+  Review round 2 (2026-10-03, same worktree), reviewer criteria 2/5/7:
+  - The four `tateShiftUpStepIso` seams added in session 1 are gone (markers and annotations removed):
+    stepUp_hom_tateδ_id / tateδ_stepUp_hom_id / tateConj_tateδ_shiftUp now take `hstep` from the existing API lemma
+    `Foundations.tateShiftUpStepIso_hom_eq` (the session-1 claim that a degree-`m` companion was needed was wrong:
+    the degree shift is `tateδ_eqToHom`'s job); `hdhom := rfl` -> `asIso_hom`. conjAgreesAt_R_delta_left_up uses a
+    new private `tateShiftUpStepIso_inv_eq` (FunctorialTate), derived from the hom lemma by `cancel_epi` -- no
+    unfolding, no Foundations rebuild. seamcheck (.lake/ft-seams-r2.json): tateConj_tateδ_shiftUp passes; the other
+    three are hidden with needs_ours = [] (Mathlib `eqToHom`/`Eq.mpr` only).
+  - Every remaining declared marker is annotated (rule 4): 3 upstream `respectTransparency` (tateH0ToTateZero_comp_
+    tateRes_zero, tateH0ToTateZero_comp_tateConj_zero, conjAgreesAt_zero_zero), 6 `.types` (5 construction citing
+    existing verdicts, invariantsCup_comp_h0Conj upstream). All 9 are inherited from port-source.
+  - resH0 verdict re-measured by toggling the tag (with: needs_ours [] ; without: tateH0ToTateZero_comp_tateRes_zero
+    needs CFT.Cup.resH0). New verdict CFT.Foundations.tateConjGeneral.json (api-lemma; lemma kept private next to its
+    single consumer to avoid rebuilding the Foundations closure).
+  - Rule 7: tateH0ToTateZero_comp_tateRes_zero comment corrected (morphism-level rw assembly); the IsTateCup-transport
+    extraction is filed as port-cup-l28-1-1 and cited in the five over-100 comments.
+
+  Lessons:
+  - Next time a module has < 60 theorems but slow minimisation, run seamcheck with
+    `--slice-threshold 12 --slice-size 12` (4 parallel slices): 56 theorems took ~8 min instead of > 25 min unsliced.
+  - Next time a retired lemma changes argument order (`restrictedShortComplex_shortExact hS H` ->
+    `(Rep.shortExact_res H.subtype).2 hS`), add one whole-application map key per argument spelling and per
+    qualification (`Foundations.`, `CFT.Foundations.`), and run `port_gate_check.py sigdiff` before the full gate.
+  - Watch for `respectTransparency false` breaking an unrelated `rw [Rep.tensor_ρ, Representation.tprod_apply]` in the
+    same proof: repoint to the definition's API lemma instead of declaring.
+  - Next time a source `section` carries `allowUnsafeReducibility` + `attribute [local reducible]` on a def that is
+    already `implicit_reducible`, just delete both lines and rebuild (it was dead here).
+  - Next time an API lemma exists only for `.hom` of a tactic-built iso, derive the `.inv` form locally by
+    `rw [← cancel_epi e.hom, Iso.hom_inv_id, e_hom_eq]; simp` instead of declaring the seam or editing Foundations.
+  - Watch for a degree mismatch (`(m+1)-1` vs `m`) that looks like it needs a new companion API lemma: instantiate the
+    existing lemma at the shifted degree and let `tateδ_eqToHom` move the cast -- check with seamcheck before declaring.
+  - Next time a verdict cites "the row that named it", measure it: toggle the tag and diff two seamcheck JSONs
+    (`--upstream superset --cache none` still took ~20 min unsliced here; slice it, see the first lesson).

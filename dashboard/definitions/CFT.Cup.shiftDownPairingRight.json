@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Cup.shiftDownPairingRight",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "Considered `@[implicit_reducible]` in CFT/Cup/TateBase.lean",
+   "outcome": "Not applied: the body is `kernel.lift (normHom C) ((A ◁ kernel.ι (normHom B)) ≫ indPairingRight A B C φ) (shiftDownPairingRight_aux A B C φ)`, a universal-property construction with a proof obligation, not a wrapper; its first-slot twin `shiftDownPairingLeft` was tagged, measured and untagged in port-cup-l22-1-1-1 (no gate-judged row changed). In FunctorialTate it appears only in `agreeRes_step_right` / `tateCup_cor_proj_step_right_mp`, whose load-bearing sets also contain `CFT.Cup.tateCup` (verdict difficult: `Exists.choose`), so a tag could not remove those seams anyway.",
+   "evidence": ".lake/seams.json (task port-cup-l28-1): both rows list `CFT.Cup.tateCup` next to it; dashboard/definitions/CFT.Cup.shiftDownPairingLeft.json for the twin measurement"
+  },
+  {
+   "fix": "API: the consumers now go through the ladder lemmas `shiftDownSC_ladder_right_f/g` (CFT/Cup/FunctorialTate.lean, restating `shiftDown_ladder_right_f/g` of TateBase) instead of inline `simpa [shiftDownShortComplex, shiftDown]`",
+   "outcome": "The interface exists and is used; the residual unfolding is inside `IsTateCup.delta_right`'s instantiation at the restricted pairings",
+   "evidence": "lake build CFT.Cup.FunctorialTate (green, 0 warnings)"
+  }
+ ],
+ "reason": "Not a wrapper: a `kernel.lift` universal-property construction whose interface is the ladder lemmas (`shiftDown_ladder_right_f/g`). The seams that name it are intrinsic to the `tateCup` (Exists.choose) construction they also need.",
+ "task": "port-cup-l28-1",
+ "date": "2026-10-02"
+}

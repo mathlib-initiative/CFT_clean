@@ -1,0 +1,42 @@
+schema_version: "1"
+id: port-cup-l28-1-1
+title: "Extract the IsTateCup-transport lemma shared by the AgreeRes / ConjAgreesAt / TateCorProjAt inductions in CFT.Cup.FunctorialTate"
+status: open
+priority: default
+depends_on: []
+summary: "Rule-7 extraction in CFT/Cup/FunctorialTate.lean: state once the abstract transport of the IsTateCup dimension-shift step across a natural family of change-of-group maps, and re-derive the six over-100-line step proofs of the three double dimension-shift inductions from it."
+description: |
+  Module: `CFT/Cup/FunctorialTate.lean` (`CFT.Cup.FunctorialTate`), ported by `port-cup-l28-1`.
+
+  ## What is duplicated
+  Three Prop-valued induction predicates of the module — `TateCorProjAt` (corestriction projection
+  formula), `AgreeRes` (restriction commutes with the Tate cup) and `ConjAgreesAt` (conjugation
+  `tateConj` commutes with the Tate cup) — are each proved for all bidegrees `(p, q)` by the same
+  double dimension-shift induction: a degree-(0,0) base case, then first-slot and second-slot steps
+  `P (p+1) q ↔ P p q` and `P p (q+1) ↔ P p q` via `shiftDown`/`shiftUp` and the `IsTateCup`
+  `delta_left`/`delta_right` axioms of `tateCup` (`tateCup_isTateCup`) over `H`, plus naturality of
+  the change-of-group map with respect to the restricted connecting map
+  (`tateRes`/`tateCor`/`tateConj` vs `TateCohomology.δ`).
+  The six step proofs over 100 lines (`tateCup_cor_proj_step_right_mp` (~L718),
+  `tateCup_cor_proj_step_right`, `agreeRes_step_right` (~L1486), `conjAgreesAt_R_delta_left_up`
+  (~L2443), `conjAgreesAt_step_right_backward_aux`'s consumer (~L2828) and their mirrors) each carry a
+  rule-7 comment pointing here.
+
+  ## What to do
+  1. State an abstract lemma, in the style of `conjAgreesAt_step_right_backward_aux` (already one
+     instance, a pure `ModuleCat k` diagram chase behind opaque arrows): given two cup-like families
+     `L, R : ∀ p q, Ĥᵖ(H, A) ⊗ Ĥ^q(H, B) ⟶ Ĥ^{p+q}(H', C)` built from `tateCup` and a change-of-group
+     map `c` natural in the coefficient and commuting with `TateCohomology.δ` (up to the sign/degree
+     `eqToHom` bookkeeping), the `delta_left` / `delta_right` identities for `tateCup` transport
+     agreement `L = R` at `(p+1, q)` to `(p, q)` and back (iso `δ` vs. its inverse).
+  2. Instantiate it three times (c = `tateCor`, `tateRes`, `tateConj`) and re-prove the step lemmas
+     as instantiations; keep every public statement byte-identical (statements are port-source's).
+  3. Rebuild `CFT.Cup.FunctorialTate` and its dependents; run
+     `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.FunctorialTate`;
+     do not add seams (declared markers / annotations in `dashboard/annotations.json` for this module
+     must stay or shrink); then `bash scripts/port-gate.sh`.
+  If the abstract statement needs more bookkeeping than it saves (the sign `(-1)^p` twist in the
+  second slot and the degree casts differ per family), record that measurement in the rule-7 comments
+  instead and close the task with the evidence.
+notes: |
+  Filed by port-cup-l28-1 (review round 2, rule 7: an identified extractable lemma must be a task).

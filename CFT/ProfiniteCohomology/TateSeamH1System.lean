@@ -172,6 +172,10 @@ constant: the naturality square reduces to `inflationMap_comp`
 `{V ≤ U₀}ᵒᵖ`). -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0, group-level glue)
 -- blueprint.tex foundations:tate-les
+-- `@[implicit_reducible]`: a transparent wrapper — a `NatTrans` literal whose components are
+-- the composite `TateCohomology.δ ≫ (Ĥ¹ ≅ H¹).hom ≫ inflationMap` of known maps (the naturality
+-- field is a proof).
+@[implicit_reducible]
 noncomputable def seamConnectingNatTrans :
     seamSourceConst S U₀ ⟶ restrictedFiniteLayerSystem S.X₁ U₀ 1 where
   app X :=
@@ -196,6 +200,10 @@ trivializing subsystem, via whiskering with `(trivializingIncl U₀).op`. No new
 naturality is required — this is the whiskering of an existing natural
 transformation. -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0, right map f_V(1))
+-- `@[implicit_reducible]`: a transparent wrapper — a whiskering `Functor.whiskerLeft
+-- (trivializingIncl U₀).op (finiteLayerSystemNatTrans …)` of an existing natural
+-- transformation.
+@[implicit_reducible]
 noncomputable def seamRightNatTrans :
     restrictedFiniteLayerSystem S.X₁ U₀ 1 ⟶ restrictedFiniteLayerSystem S.X₂ U₀ 1 :=
   Functor.whiskerLeft (trivializingIncl U₀).op
@@ -293,6 +301,9 @@ theorem seamConnectingNatTrans_comp_seamRightNatTrans :
 `zero` supplied by `seamConnectingNatTrans_comp_seamRightNatTrans`. -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0, group-level glue)
 -- blueprint.tex foundations:tate-les
+-- `@[implicit_reducible]`: a transparent wrapper — `ShortComplex.mk` of the two known natural
+-- transformations.
+@[implicit_reducible]
 noncomputable def seamFunctorShortComplex :
     ShortComplex (({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ ⥤ ModuleCat ℤ) :=
   ShortComplex.mk (seamConnectingNatTrans S hS U₀ h₁ h₂ h₃) (seamRightNatTrans S U₀)
@@ -302,6 +313,9 @@ noncomputable def seamFunctorShortComplex :
 whiskering with `ModuleCat.extendScalars (Int.castRingHom ℤ_[p])` on the right. -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0, p-part = layer LES ⊗ ℤ_p)
 -- blueprint.tex foundations:tate-les
+-- `@[implicit_reducible]`: a transparent wrapper — the image `ShortComplex.map` of
+-- `seamFunctorShortComplex` under a whiskering functor.
+@[implicit_reducible]
 noncomputable def seamFunctorShortComplexPadic (p : ℕ) [Fact p.Prime] :
     ShortComplex (({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ ⥤ ModuleCat.{0} ℤ_[p]) :=
   (seamFunctorShortComplex S hS U₀ h₁ h₂ h₃).map
@@ -637,6 +651,9 @@ identified with the profinite `p`-primary object `H¹(G, A')(p) =
 tateProfinitePadic S.X₁ p 1` via the (inverse of the) transfer bridge. -/
 -- blueprint.tex profinite-cohom:colim
 -- blueprint.tex profinite-cohom:colim-p-primary
+-- `@[implicit_reducible]`: a transparent wrapper — an iso relabel, the `.symm` of
+-- `tateProfinitePadicPosColimIso`.
+@[implicit_reducible]
 noncomputable def seamColimMiddleIsoPadic (p : ℕ) [Fact p.Prime] :
     (seamColimShortComplexPadic S hS U₀ h₁ h₂ h₃ p).X₂ ≅ tateProfinitePadic S.X₁ p 1 :=
   (tateProfinitePadicPosColimIso S.X₁ U₀ p 1 (by norm_num)).symm
@@ -647,6 +664,9 @@ identified with the profinite `p`-primary object `H¹(G, A)(p) =
 tateProfinitePadic S.X₂ p 1` via the (inverse of the) transfer bridge. -/
 -- blueprint.tex profinite-cohom:colim
 -- blueprint.tex profinite-cohom:colim-p-primary
+-- `@[implicit_reducible]`: a transparent wrapper — an iso relabel, the `.symm` of
+-- `tateProfinitePadicPosColimIso`.
+@[implicit_reducible]
 noncomputable def seamColimRightIsoPadic (p : ℕ) [Fact p.Prime] :
     (seamColimShortComplexPadic S hS U₀ h₁ h₂ h₃ p).X₃ ≅ tateProfinitePadic S.X₂ p 1 :=
   (tateProfinitePadicPosColimIso S.X₂ U₀ p 1 (by norm_num)).symm
@@ -675,7 +695,6 @@ theorem seamColimShortComplexPadic_g_naturality (p : ℕ) [Fact p.Prime] :
   tateProfinitePadicPosColimIso_hom_naturality S.X₁ S.X₂ S.f U₀ p 1 (by norm_num)
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Right-map transport** (isomorphism form). Under the middle/right transfer
 identifications `seamColimMiddleIsoPadic`/`seamColimRightIsoPadic`, the colimit
 seam right map `g` becomes the profinite `p`-primary coefficient map
@@ -694,7 +713,7 @@ theorem seamColimShortComplexPadic_g_eq (p : ℕ) [Fact p.Prime] :
           ≫ (tateProfinitePadicPosColimIso S.X₁ U₀ p 1 (by norm_num)).hom
           ≫ (seamColimShortComplexPadic S hS U₀ h₁ h₂ h₃ p).g := by
         rw [Iso.inv_hom_id_assoc]
-    _ = _ := by rw [← hnat]; rfl
+    _ = _ := by rw [← hnat]
 
 /-! ### Step 3: connecting-map image identification + final exact seam triple
 

@@ -65,6 +65,9 @@ endomorphism `conjEndo` for the `(G/V)/(U/V)`-conjugation action (at the coset
 `finiteGroupCohomologyIso`.  This is the `↥U`-side, continuous analogue of
 `conjEndo`. -/
 -- blueprint.tex triviality:sylow (2) — per-layer conjugation on the continuous value
+-- `@[implicit_reducible]`: a transparent wrapper — the conjugate `iso.hom ≫ conjEndo … ≫ iso.inv`
+-- of `conjEndo` by `finiteGroupCohomologyIso` (the `haveI`s only supply `Normal` proofs).
+@[implicit_reducible]
 noncomputable def uSideLayerConjEndo (σ : G) (V : OpenNormalSubgroup G) :
     (uSideLayerSystem A (↑U : Subgroup G) n).obj (Opposite.op V) ⟶
       (uSideLayerSystem A (↑U : Subgroup G) n).obj (Opposite.op V) :=
@@ -150,6 +153,9 @@ theorem uSideInflationMap_layerConjEndo (σ : G) {V' V : OpenNormalSubgroup G}
 fixed `σ : G`: the per-layer endomorphisms `uSideLayerConjEndo`, natural in the
 layer via `uSideInflationMap_layerConjEndo`. -/
 -- blueprint.tex triviality:sylow (2) — the diagram endomorphism σ_*
+-- `@[implicit_reducible]`: a transparent wrapper — a `NatTrans` literal with components
+-- `uSideLayerConjEndo … W.obj.unop` (the naturality field is a proof).
+@[implicit_reducible]
 noncomputable def uSideColimConjNatTrans (σ : G) :
     uSideColimDiagram A U n ⟶ uSideColimDiagram A U n where
   app W := uSideLayerConjEndo A U n σ W.obj.unop
@@ -237,6 +243,9 @@ theorem uSideColimConjRepresentation_mk (σ : G) :
 finite-group-invariants / filtered-colimit exchange iso: the `G ⧸ U`-conjugation
 invariants of the colimit apex of the plain `↥U`-side finite-layer system. -/
 -- blueprint.tex triviality:sylow (2) — RHS (colimit F)^{G/U}
+-- `@[implicit_reducible]`: a transparent wrapper — `ModuleCat.of` of the invariants submodule of
+-- `uSideColimConjRepresentation`.
+@[implicit_reducible]
 noncomputable def uSideColimConjInvariants : ModuleCat.{u} k :=
   ModuleCat.of k (uSideColimConjRepresentation A U n).invariants
 
@@ -376,6 +385,9 @@ iso: assembled from the per-layer invariants inclusions `uSideLayerInvariantsToA
 with cocone compatibility supplied by `colimit.w` for `uSideColimDiagram` and the
 definition of the invariants transition maps `uSideLayerInvariantsRightMap`. -/
 -- blueprint.tex triviality:sylow (2) — forward comparison map of the exchange iso
+-- `@[implicit_reducible]`: a transparent wrapper — `colimit.desc` of a cocone literal whose legs
+-- are `ofHom (codRestrict …)` of the known per-layer maps (the naturality field is a proof).
+@[implicit_reducible]
 noncomputable def uSideLayerInvariantsColimForward :
     colimit (uSideLayerInvariantsSystem A U n) ⟶ uSideColimConjInvariants A U n :=
   colimit.desc (uSideLayerInvariantsSystem A U n)
@@ -481,6 +493,9 @@ the invariants `Submodule.subtype` followed by `finiteGroupCohomologyIso⁻¹`
 compatibility of the invariants transition maps with the layer inflation
 (the same `uSideInflationMap`/`layerRangeInflMap` reasoning as the forward map). -/
 -- blueprint.tex triviality:sylow (2) — invariants system ⟶ plain diagram (levelwise mono)
+-- `@[implicit_reducible]`: a transparent wrapper — a `NatTrans` literal with components `ofHom
+-- (invariants.subtype) ≫ iso.inv` (the naturality field is a proof).
+@[implicit_reducible]
 noncomputable def uSideLayerInvariantsToDiagram :
     uSideLayerInvariantsSystem A U n ⟶ uSideColimDiagram A U n where
   app V :=
@@ -561,6 +576,9 @@ theorem colimMap_uSideLayerInvariantsToDiagram_mono :
 /-- The **invariants inclusion** `(colim F)^{G/U} ↪ colim F` of the apex, a
 monomorphism (`Submodule.subtype`). -/
 -- blueprint.tex triviality:sylow (2) — (colim F)^{G/U} ↪ colim F
+-- `@[implicit_reducible]`: a transparent wrapper — `ModuleCat.ofHom` of the invariants
+-- `Submodule.subtype`.
+@[implicit_reducible]
 noncomputable def uSideColimConjInvariantsιApex :
     uSideColimConjInvariants A U n ⟶ colimit (uSideColimDiagram A U n) :=
   ModuleCat.ofHom (uSideColimConjRepresentation A U n).invariants.subtype

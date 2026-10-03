@@ -87,9 +87,9 @@ noncomputable def tateProfiniteZeroPSylow_stab_bridge
     ((invLimPSylow_addEquiv_invLimPrimary (normFiltration A) p).trans
       (invLimPrimaryStabEquiv A hd p U₁ hU₁))
 
--- The two factor squares (`e₁`–`e₂` corner and the `e₃` corner) below each carry
--- their own heartbeat budget: composed together in one declaration they exceed the
--- 400k policy over the deeply nested
+-- The two factor squares (`e₁`–`e₂` corner and the `e₃` corner) are separate
+-- declarations: composed together in one declaration they exceed the
+-- 400k heartbeat policy over the deeply nested
 -- `abelianProfinitePSylow`/`invLim`/`invLimPrimary`/`primaryComponent` carriers
 -- (the same carrier heaviness documented on the `p`-adic factor squares), so we
 -- isolate each factor and combine cheap equalities in the final assembly.
@@ -108,6 +108,7 @@ set_option maxHeartbeats 400000 in
 -- The closing `exact hF2` unifies the factor-2 square against the goal through the nested
 -- `abelianProfinitePSylow`/`invLim`/`invLimPrimary` subtype carriers: over the 200k default.
 omit [TotallyDisconnectedSpace G] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Factors 1+2 of the g-square.** Composite of the factor-1 (`p`-Sylow-restricted)
 and factor-2 naturality squares: through `e₂ ∘ e₁` the `p`-Sylow-restricted
 `tateProfiniteMap S.X₂ S.X₃ S.g 0` corresponds to `invLimPrimaryMap S.X₂ S.X₃ S.g p`.
@@ -149,7 +150,7 @@ theorem tateProfiniteZeroPSylow_stab_bridge_factor12
 end Factor12
 
 -- Factor-3 corner: the componentwise identity through the stabilisation `AddEquiv`.
--- Isolated for its own heartbeat budget over the nested primary-component carriers.
+-- Isolated from the factors-1+2 corner (see the comment above `section Factor12`).
 omit [TotallyDisconnectedSpace G] in
 /-- **Factor 3 of the g-square.** The forward factor-3 square
 (`invLimPrimaryStabEquiv_naturality`) applied at a point: through the
@@ -178,6 +179,7 @@ theorem tateProfiniteZeroPSylow_stab_bridge_factor3
 -- The final assembly chains the factor-3 corner with `e₃` of the factors-1+2 corner; the
 -- carrier unfolds to its factors through its `@[implicit_reducible]` tag.
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **The finite-Sylow g-transport square** (`profinite-cohom:topology` (ii),
 `profinite-cohom:tate-les` seam `i = 0`).  Through the stabilisation transport
 carrier `tateProfiniteZeroPSylow_stab_bridge`, the `p`-Sylow-restricted degree-`0`
@@ -224,21 +226,9 @@ theorem tateProfiniteZeroPSylow_stab_bridge_map_naturality
     intro V
     have := finite_tateProfiniteLayer S.X₃ V 0
     exact Finite.of_equiv _ (tateProfiniteLayerZeroIso S.X₃ V).toLinearEquiv.toEquiv
-  -- Reify the carrier `= e₁.trans (e₂.trans e₃)` as the composite of its three
-  -- factors, so the two factor lemmas can be rewritten in turn.  The `rfl` holds
-  -- because the factor equivs do not reference the `Finite` instance the carrier
-  -- `def` establishes internally.
-  have hbA : ∀ y, tateProfiniteZeroPSylow_stab_bridge S.X₂ hd₂ p U₁ hU₁ y
-      = (invLimPrimaryStabEquiv S.X₂ hd₂ p U₁ hU₁)
-          ((invLimPSylow_addEquiv_invLimPrimary (normFiltration S.X₂) p)
-            (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim S.X₂) y)) :=
-    fun _ => rfl
-  have hbB : ∀ y, tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p U₁ hU₁ y
-      = (invLimPrimaryStabEquiv S.X₃ hd₃ p U₁ hU₁)
-          ((invLimPSylow_addEquiv_invLimPrimary (normFiltration S.X₃) p)
-            (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim S.X₃) y)) :=
-    fun _ => rfl
-  rw [hbA, hbB]
+  -- Unfold the carrier `e₁.trans (e₂.trans e₃)` (`@[implicit_reducible]`) into its three
+  -- factors, so the two factor lemmas can be applied in turn.
+  simp only [tateProfiniteZeroPSylow_stab_bridge, AddEquiv.trans_apply]
   -- Factor-3 corner at `z = e₂A (e₁A w)`, then `e₃B` of the factors-1+2 corner.
   exact (tateProfiniteZeroPSylow_stab_bridge_factor3 S hd₂ hd₃ p U₁ hU₁
       ((invLimPSylow_addEquiv_invLimPrimary (normFiltration S.X₂) p)

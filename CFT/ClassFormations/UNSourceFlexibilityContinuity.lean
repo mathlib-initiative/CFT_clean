@@ -197,7 +197,9 @@ theorem unUnivNormSourceFlexibilityLayerπ_continuous_negOne
           rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
         right_inv := fun x => by
           rw [← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply] }
-    have hce : @Continuous _ _ t1 tsrc ⇑e := unUnivNormSourceFlexibility_inv_continuous_negOne hlc
+    have hce : @Continuous _ _ t1 tsrc ⇑e := by
+      simp only [e, Equiv.coe_fn_mk]
+      exact unUnivNormSourceFlexibility_inv_continuous_negOne hlc
     -- A continuous bijection compact → Hausdorff is a homeomorphism; its inverse
     -- `e.symm = I.hom` is therefore continuous.
     exact hce.continuous_symm_of_equiv_compact_to_t2

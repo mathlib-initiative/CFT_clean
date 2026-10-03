@@ -168,9 +168,7 @@ theorem unNormQuotResidualTransition_continuous (hA' : IsLevelCompact A')
         ∘ ⇑(unResidualDenom A' A A'' i j hij hexact hmono V).mkQ
       = ⇑(unResidualDenom A' A A'' i j hij hexact hmono W).mkQ := by
     funext x
-    change (unResidualTateTransition A' A A'' i j hij hexact hmono h)
-        ((unResidualDenom A' A A'' i j hij hexact hmono V).mkQ x)
-      = (unResidualDenom A' A A'' i j hij hexact hmono W).mkQ x
+    rw [Function.comp_apply, ModuleCat.ofHom_apply]
     rw [unResidualTateTransition, Submodule.mkQ_apply, Submodule.mapQ_apply, LinearMap.id_apply,
       Submodule.mkQ_apply]
   rw [hcomp]
@@ -201,9 +199,7 @@ theorem unNormQuotαApp_continuous (hA' : IsLevelCompact A') (hA : IsLevelCompac
         ∘ ⇑(unResidualDenom A' A A'' i j hij hexact hmono V).mkQ
       = ⇑(unNormDenom A V).mkQ ∘ ⇑(coeffInvariantsMapG A' A i) := by
     funext x
-    change (unResidualCoeffMap A' A A'' i j hij hexact hmono V)
-        ((unResidualDenom A' A A'' i j hij hexact hmono V).mkQ x)
-      = (unNormDenom A V).mkQ (coeffInvariantsMapG A' A i x)
+    rw [Function.comp_apply, Function.comp_apply, ModuleCat.ofHom_apply]
     rw [unResidualCoeffMap, Submodule.mkQ_apply, Submodule.mapQ_apply, Submodule.mkQ_apply]
   rw [hcomp]
   exact (Submodule.continuous_mkQ _).comp hcoeffMap

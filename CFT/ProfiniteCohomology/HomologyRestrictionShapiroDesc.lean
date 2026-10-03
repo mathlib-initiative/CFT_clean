@@ -1669,6 +1669,8 @@ lemma barCoinvψ_f_chainsIso_single [DecidableEq S₁] (i : ℕ) (g : Fin i → 
   rw [chainsIso_hom_f_single']
   exact (barCoinvψ_f_mk ψ coeff i g 1 1 a).trans (by rw [map_one])
 
+-- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
+set_option backward.isDefEq.respectTransparency false in
 /-- **STEP B: chain-level normal-form identity for the middle factor of `Φ_w`.**
 
 Over the subgroups `S₁, S₂` as ambient groups, the middle factor
@@ -1697,7 +1699,8 @@ theorem barMapψ_chainNaturality [DecidableEq S₁] [DecidableEq S₂] :
   refine ModuleCat.hom_ext (LinearMap.ext fun a => ?_)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
     Finsupp.lsingle_apply]
-  rw [barCoinvψ_f_chainsIso_single, groupHomology.chainsMap_f_single, chainsIso_hom_f_single']
+  (set_option backward.isDefEq.respectTransparency true in
+    rw [barCoinvψ_f_chainsIso_single, groupHomology.chainsMap_f_single, chainsIso_hom_f_single'])
 
 end CrossGroupBarChainMap
 

@@ -152,3 +152,71 @@ description: |
   with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons).
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 24, "erw": 19, "change": 13, "respectTransparency": 21, "heartbeats_or_recdepth": 3}.
+
+  ## Session 1 (2026-10-03) — G1 done, G4 removals done, every survivor annotated; G2, G3, G5, G6 open
+
+  Deltas (port/cft → HEAD, `CFT/TateNakayama/Duality.lean`): `set_option` core 24 → 14; `erw` rewrites 19 → 2
+  (7 calls → 2); `change` 13 → 13; lines 3950 → 3759. seamcheck (`.lake/seams-duality-before.json` →
+  `-after.json`): declared rows 19 → 12; hidden rows 32 → 41 (the +9 are the rows of the 9 flags removed, all
+  `needs ∖ convention.json = ∅` except `dualityAdjointQZ_shift_step_up`, see below); hidden `ours` rows 1 → 2, both
+  uncaptured and neither a seam: `tateNakayama_A_seam_family` (inherited, text unchanged since the merge base) and
+  `dualityAdjointQZ_shift_step_up` (ours-blocked `.default` check OK, `BLOCK_UNITS=1000000
+  seam_blockours_probe.py`, 600 s). hbprof was not run (the `maxHeartbeats 400000` site vanished with the rewrite of
+  `dualityAdjointQZ_shift_step`; the full build is green without it).
+
+  | port/cft line | decl | kind | outcome | calls |
+  |---|---|---|---|---|
+  | 110 | evalPairing_map | T | annotated upstream (elaboration-only, `CategoryTheory.ihom`) | 0 |
+  | 297 | ihom_norm_eq | T | annotated upstream (elaboration-only, `Rep.ihom` carrier) | 0 |
+  | 319 | phi0Descend (def) | T | annotated upstream (verdict phi0Descend cited) | 0 |
+  | 381 | phi0Pairing_comp_norm | T | annotated upstream (`LinearMap.lcomp`) | 0 |
+  | 466 | exists_norm_preimage_of_kills_kerNorm | T | annotated upstream | 0 |
+  | 564 | phi0KerCompare_hom_negOneClass | T | annotated upstream (`tateCohomologyFunctor`, `tateComplexConnectData`); G5 not attempted | 0 |
+  | 758 | s2_evalPairingShiftDown_negOneClass | R | reduced (row PASS) | – |
+  | 1286 | evalPairingShiftDown_iota_hom_tmul | T | annotated construction (`indTensorRightIso`, verdict difficult: its `_hom_tmul` API does not fire on the `hV2`-pinned `⊗ₜ`) | 6 |
+  | 1354 | evalPairingShiftDown_family_const | T | removed; row convention-only | – |
+  | 1764 | invariantsBilin_evalPairingShiftDown_iota | T | removed; row convention-only | – |
+  | 1791 | invariantsCup_evalPairingShiftDown_H0Iso | T | reduced (row PASS) | – |
+  | 1886 | invariant_ind_family | T | removed; row convention-only | – |
+  | 1924 | phi0KerCompare_seam_cup_bridge | T | removed (`rw [h, Rep.zero_hom, …]` instead of `rw [h]; rfl`); row convention-only | – |
+  | 2077 | tateCup_evalPairing_zero_negOne_seam | T | annotated upstream (degree collar; G3 open) | 0 |
+  | 2146 | tateCup_evalPairing_zero_negOne_invariantsCup | R | annotated upstream (degree collar; G3 open) | 0 |
+  | 2228 | evalPairingShiftDown_QZ_trailing_transport_value | R | removed; row convention-only | – |
+  | 2342/2343 | phi0GeneralTransportedQZ_apply_tmul_eq | R + RD | annotated construction (invariantsCup, phi0Descend: api-lemma verdicts) + perf; G2 open | 0 |
+  | 2385 | same | E(1) | kept (`lift.tmul` on the unfolded `phi0GeneralTransported`, `⊗ₜ` instances differ); G2 open | 0 |
+  | 2430 | invariantsCup_evalPairingShiftDown_eq_phi0General | R | removed; row convention-only (weak marker: the erw) | – |
+  | 2482 | same | E(1) | kept (helper LHS spelling); G2(c) open | 0 |
+  | 2631 | dualityAdjointQZ_zero_factorization_pairing | RD | annotated perf (inherited); G2(d) open | 0 |
+  | 3055/3072 | dualityAdjointQZ_shift_step | HB + T | relocated → `tateCup_delta_both_eval_step_shiftDown` (declared `.types`, annotated construction `CFT.Cup.tateCup`); HB gone; step row convention-only | – |
+  | 3248–3263 | same | E(11) | reduced (plain `rw`/`simp only`) | – |
+  | 3399 | dualityAdjointQZ_shift_step_up | T | relocated → `tateCup_delta_both_eval_step_shiftUp` (declared `.types`, annotated upstream); step row: hidden, uncaptured, blockours OK, annotated `::upstream::` | 3 |
+  | 3562–3565 | same | E(6) | reduced | – |
+  | 3825 | dualityPairingZ_shift_step_aux | T | removed; row convention-only | – |
+
+  New verdict files: `CFT.TateNakayama.evalPairingIndMid`, `CFT.TateNakayama.evalPairingShiftDown`,
+  `CFT.Foundations.tateNegSeamBottom` (tagged, transparent composites), `CFT.Foundations.indTensorRightIso` (difficult).
+  Annotation keys written: `CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::{evalPairing_map,
+  ihom_norm_eq, phi0Descend, phi0Pairing_comp_norm, exists_norm_preimage_of_kills_kerNorm, phi0KerCompare_hom_negOneClass,
+  evalPairingShiftDown_iota_hom_tmul, tateCup_evalPairing_zero_negOne_seam, tateCup_delta_both_eval_step_shiftDown,
+  tateCup_delta_both_eval_step_shiftUp}`, `…::backward.isDefEq.respectTransparency=false::{tateCup_evalPairing_zero_negOne_invariantsCup,
+  phi0GeneralTransportedQZ_apply_tmul_eq}`, `…::maxRecDepth=10000::{phi0GeneralTransportedQZ_apply_tmul_eq,
+  dualityAdjointQZ_zero_factorization_pairing}`, `…::upstream::dualityAdjointQZ_shift_step_up`. The 7 convention-only
+  hidden rows carry no annotation (Mathlib-convention, nothing to do).
+
+  Remaining (next session, in this order): G2 (a) `phi0GeneralTransported_apply_tmul` at general `k`, (b)/(c) the two
+  erws and the 2342 R/RD flags, (d) tag/API for `homSideDomEquiv`, `homSideCodEquiv`, `qzTorsionIso`, `qzNegOneKerIso`,
+  `homSideHomEquiv`, `homSideIsoQZ`, `qzTorsionArrowEquiv`, `qzKerNormEquiv`, `phi0GeneralTransported` (none has a
+  verdict yet; the `dualityAdjointQZ_zero_factorization_pairing` row names them all, unminimised); G3 collared
+  restatement of `tateNegOneIso_tateδ_shiftDown` (2077, 2146); G5 (564); G6 bonus. TechDebt §F40 ledger entry is the
+  finalize's job (do not edit TechDebt.md).
+
+  Lessons:
+  - Next time, before deleting a marker from a long categorical proof, check the after-row's `captured` field: an
+    uncaptured hidden row that names CFT constants is judged only by the ours-blocked check — run
+    `BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py <Module> <decl>` in the background
+    (600 s for `dualityAdjointQZ_shift_step_up`; a foreground call is killed by the tool timeout).
+  - Next time, test an API repoint of a `k = ℤ` pure-tensor proof in a scratch file importing the built module
+    (`lake env lean .lake/scratch/X.lean`, ~3 s per try) — public declarations only; private lemmas are not visible,
+    so private-proof experiments need a module rebuild.
+  - Watch for: `simp only [IntertwiningMap.tensor_apply, …_hom_tmul]` silently not firing (reported as unused simp
+    args) on a `⊗ₜ` whose `hV2` instances the statement pins — that is the `ModuleCat ℤ` diamond, not a missing lemma.

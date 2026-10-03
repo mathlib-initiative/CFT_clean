@@ -1025,6 +1025,8 @@ lemma tateCoker0Iso_naturality {A B : Rep k G} (φ : A ⟶ B) :
   refine (cancel_epi (cokernel.π (tateSC1 A).f)).1 ?_
   rw [← Category.assoc, cokernel.π_desc, Category.assoc, tateCoker0Iso_pi,
     reassoc_of% tateCoker0Iso_pi]
+  -- erw: `rw` fails on the `≫` objects `(tateSC1 B).X₂` (`sc'`/`shortComplexFunctor'`,
+  -- `ConnectData.X`) vs `(inhomogeneousChains B).X 0`; `dsimp only` cannot respell them
   erw [chainsMap_f_0_comp_chainsIso₀_assoc (MonoidHom.id G) φ]
   rw [show φ.toModuleCatHom = (forget₂ (Rep k G) (ModuleCat k)).map φ from rfl,
     (Rep.coinvariantsMk k G).naturality φ]
@@ -1238,6 +1240,8 @@ lemma tateCohomologyIsoNormQuotient_hom_naturality {A B : Rep k G} (φ : A ⟶ B
   -- Front factors: move `homologyMap` past `homologyIsoSc' ≫ homologyIsoCokernelLift`.
   rw [reassoc_of% (tateFrontFactors_naturality φ hcomm)]
   -- `cokernel.mapIso` factor.
+  -- erw: `rw` fails because the lemma's statement elaborated `Iso.refl` at the unfolded
+  -- object `↧((Fin 0 → G) →₀ ↑B)` while the goal has `(tateSC0 B).X₁` (`ConnectData.X`)
   erw [reassoc_of% (cokernelMapIso_tateSC0_naturality φ)]
   -- `cokernelEpiComp` factor.
   rw [reassoc_of% (cokernelEpiComp_tateAlpha0_naturality φ)]
@@ -2227,6 +2231,8 @@ lemma tateOpcyclesIsoNegOne_naturality {A B : Rep k G} (φ : A ⟶ B) :
   rw [← Category.assoc, HomologicalComplex.p_opcyclesMap, Category.assoc,
     pOpcycles_tateOpcyclesIsoNegOne, tateCoker0Iso_pi,
     reassoc_of% pOpcycles_tateOpcyclesIsoNegOne, reassoc_of% tateCoker0Iso_pi]
+  -- erw: `rw` fails on the `≫` objects `(tateSC1 B).X₂` (`sc'`/`shortComplexFunctor'`,
+  -- `ConnectData.X`) vs `(inhomogeneousChains B).X 0`; `dsimp only` cannot respell them
   erw [chainsMap_f_0_comp_chainsIso₀_assoc (MonoidHom.id G) φ]
   rw [show φ.toModuleCatHom = (forget₂ (Rep k G) (ModuleCat k)).map φ from rfl,
     (Rep.coinvariantsMk k G).naturality φ]

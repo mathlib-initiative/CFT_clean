@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l36-1
 title: "Port 2 ProfiniteCup module(s), import level 36, slab 15: CompatDeltaBothPosDiscSeamStage2aChain, CompatDeltaBothPosDiscStage2bFactor"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l10-1, port-classformations-l35-1, port-cup-l15-1, port-profinitecup-l07-1, port-profinitecup-l09-1, port-profinitecup-l30-1, port-profinitecup-l35-1]
 summary: "Port 2 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,16 @@ description: |
 notes: |
   2026-09-29 (operator re-level): `CFT/ProfiniteCup/UNSurjHypProvider.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 57. Moved to `port-profinitecup-l57-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 36).
+  2026-10-03 (worker, port-profinitecup-l36-1): both modules ported, green, GATE PASS.
+  Retired names repointed (map rows): `fixedRep X U` -> `Rep.quotientToInvariants X U` (statements and docstrings),
+  `CFT.Foundations.tateδ` -> `TateCohomology.δ`. With those two substitutions the rest of both files elaborates unchanged
+  (the `rewrite failed`/`No goals` errors of the first build were cascades of the unknown identifiers).
+  Tagged `@[implicit_reducible]`: `CFT.ProfiniteCup.SeamStage2aChainOutput` (a data-free `∃ … ∧ …` Prop package, the seam twin
+  of the already-tagged `Stage2aOutput`; verdict file `dashboard/definitions/CFT.ProfiniteCup.SeamStage2aChainOutput.json`).
+  Remaining hidden seams are Mathlib-only (`ChainComplex.linearYonedaObj` carrier, `Rep.quotientToInvariantsFunctor`):
+  `exists_seamStage2aChain`, `tateProfiniteι_deflLayerClass_eq_tateProfiniteδPosDisc`. No erw, no long proofs, no map entries added.
+  Lessons:
+  - next time a module defines a `def … : Prop := ∃ …` package that its producer `refine ⟨…⟩`s into, tag it `@[implicit_reducible]`
+    straight away (Stage1Output/Stage2aOutput/SeamStage2aChainOutput precedent) — it is always the only `ours` need.
+  - next time, after `sed` on `fixedRep X` -> `Rep.quotientToInvariants X`, re-wrap lines: the rename adds 13 chars and pushes
+    statement lines past 100 columns.

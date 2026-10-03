@@ -3550,122 +3550,50 @@ lemma pZero_seamZigZagZero :
         ≫ S.R₁.fixedPointsHomologyOneIso.hom
       = (S.R₃.fixedPoints.homologyπ 0 ≫ S.R₃.fixedPointsHomologyZeroIso.hom)
           ≫ S.seamZigZagZero := by
-  -- Length (rule 7): not intrinsic. About 50 of these lines rebuild the pullback zig-zag
-  -- locally (`ι₃`, `P`, `fst`, `snd`, `q`, `h`, `toSeam`),
-  -- duplicating the shared augZZ* data.
-  -- Extracted so far: the descent step (`*ToSeam_eq_of` + the `*Snd_comp_seamZigZag*` lemma).
-  -- Remaining extraction: state the zig-zag steps directly on that data; task
-  -- port-debt-foundations-acyclicresolution-1-1.
   let F := Rep.invariantsFunctor k G
-  have hT0 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 0) (S.R₁.acyclic 0 0)
-  have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
-  have hT2 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 2) (S.R₁.acyclic 2 0)
-  have := hT0.mono_f
-  have := hT1.mono_f
-  have : Epi (F.map (S.g.f 0)) := hT0.epi_g
-  have : Mono (F.map (S.f.f 0)) := hT0.mono_f
-  have : Mono (F.map (S.f.f 1)) := hT1.mono_f
-  have : Mono (F.map (S.f.f 2)) := hT2.mono_f
-  -- the pullback square (augmentation `ι₃ := F(aug₃)`)
-  set ι₃ : F.obj S.X.X₃ ⟶ F.obj (S.R₃.Y.X 0) := F.map S.R₃.aug with hι₃
-  set P := pullback (F.map (S.g.f 0)) ι₃ with hP
-  set fst : P ⟶ F.obj (S.R₂.Y.X 0) := pullback.fst (F.map (S.g.f 0)) ι₃ with hfst
-  set snd : P ⟶ F.obj S.X.X₃ := pullback.snd (F.map (S.g.f 0)) ι₃ with hsnd
-  have hpc : fst ≫ F.map (S.g.f 0) = snd ≫ ι₃ := pullback.condition
-  have : Epi snd := by rw [hsnd]; infer_instance
-  -- `q := fst ≫ F(d₂ 0 1)` lands in `ker(F(g.f 1))`
-  set q : P ⟶ F.obj (S.R₂.Y.X 1) := fst ≫ F.map (S.R₂.Y.d 0 1) with hq_def
-  have hq : q ≫ F.map (S.g.f 1) = 0 := by
-    have hcomm : S.R₂.Y.d 0 1 ≫ S.g.f 1 = S.g.f 0 ≫ S.R₃.Y.d 0 1 := (S.g.comm 0 1).symm
-    calc q ≫ F.map (S.g.f 1)
-        = fst ≫ (F.map (S.R₂.Y.d 0 1) ≫ F.map (S.g.f 1)) := by rw [hq_def, Category.assoc]
-      _ = fst ≫ F.map (S.R₂.Y.d 0 1 ≫ S.g.f 1) := by rw [← F.map_comp]
-      _ = fst ≫ F.map (S.g.f 0 ≫ S.R₃.Y.d 0 1) := by rw [hcomm]
-      _ = (fst ≫ F.map (S.g.f 0)) ≫ F.map (S.R₃.Y.d 0 1) := by
-            rw [F.map_comp, Category.assoc]
-      _ = (snd ≫ ι₃) ≫ F.map (S.R₃.Y.d 0 1) := by rw [hpc]
-      _ = snd ≫ (F.map S.R₃.aug ≫ F.map (S.R₃.Y.d 0 1)) := by rw [hι₃, Category.assoc]
-      _ = snd ≫ F.map (S.R₃.aug ≫ S.R₃.Y.d 0 1) := by rw [← F.map_comp]
-      _ = snd ≫ F.map (0 : S.X.X₃ ⟶ S.R₃.Y.X 1) := by rw [S.R₃.aug_comp]
-      _ = 0 := by rw [F.map_zero, comp_zero]
-  -- unique lift `h : P ⟶ F(Y₁¹)` with `h ≫ F(f.f 1) = q`
-  set h : P ⟶ F.obj (S.R₁.Y.X 1) := hT1.exact.lift q hq with hh_def
-  have hh : h ≫ F.map (S.f.f 1) = q := hT1.exact.lift_f q hq
-  -- `h` is a cocycle: `h ≫ F(d₁ 1 2) = 0`
-  have hcocyc : h ≫ F.map (S.R₁.Y.d 1 2) = 0 := by
-    apply (cancel_mono (F.map (S.f.f 2))).1
-    rw [zero_comp]
-    calc (h ≫ F.map (S.R₁.Y.d 1 2)) ≫ F.map (S.f.f 2)
-        = h ≫ F.map (S.R₁.Y.d 1 2 ≫ S.f.f 2) := by rw [Category.assoc, ← F.map_comp]
-      _ = h ≫ F.map (S.f.f 1 ≫ S.R₂.Y.d 1 2) := by rw [S.f.comm 1 2]
-      _ = (h ≫ F.map (S.f.f 1)) ≫ F.map (S.R₂.Y.d 1 2) := by rw [F.map_comp, Category.assoc]
-      _ = q ≫ F.map (S.R₂.Y.d 1 2) := by rw [hh]
-      _ = fst ≫ (F.map (S.R₂.Y.d 0 1) ≫ F.map (S.R₂.Y.d 1 2)) := by
-            rw [hq_def, Category.assoc]
-      _ = fst ≫ F.map (S.R₂.Y.d 0 1 ≫ S.R₂.Y.d 1 2) := by rw [← F.map_comp]
-      _ = fst ≫ F.map (0 : S.R₂.Y.X 0 ⟶ S.R₂.Y.X 2) := by rw [HomologicalComplex.d_comp_d]
-      _ = 0 := by rw [F.map_zero, comp_zero]
-  -- factor `h` through `F(seam₁ 0) = F(ker(d₁ 1 2))`
-  set hker : P ⟶ kernel (F.map (S.R₁.Y.d 1 2)) :=
-    kernel.lift (F.map (S.R₁.Y.d 1 2)) h hcocyc with hker_def
-  set toSeam : P ⟶ F.obj (S.R₁.seam 0) :=
-    hker ≫ (PreservesKernel.iso F (S.R₁.Y.d 1 2)).inv with htoSeam_def
-  have hinv : (PreservesKernel.iso F (S.R₁.Y.d 1 2)).inv
-        ≫ F.map (kernel.ι (S.R₁.Y.d 1 2)) = kernel.ι (F.map (S.R₁.Y.d 1 2)) := by
-    rw [← kernelComparison_comp_ι (S.R₁.Y.d 1 2) F, ← PreservesKernel.iso_hom,
-      Iso.inv_hom_id_assoc]
-  have htoSeam_ι : toSeam ≫ F.map (kernel.ι (S.R₁.Y.d 1 2)) = h := by
-    rw [htoSeam_def, Category.assoc, hinv, hker_def, kernel.lift_ι]
-  set φ : P ⟶ cokernel (F.map S.R₁.augCorestriction) :=
-    toSeam ≫ cokernel.π (F.map S.R₁.augCorestriction) with hφ_def
-  -- the defining descent of `seamZigZagZero`
-  have hdesc : snd ≫ S.seamZigZagZero = φ := by
-    rw [hφ_def, S.augZZToSeam_eq_of toSeam h htoSeam_ι hh]
-    exact S.augZZSnd_comp_seamZigZagZero
+  -- the shared augmentation zig-zag data: `x₃ = snd ≫ F(aug₃)`, `x₂ = fst`, `x₁ = h`
+  have hcocyc : S.augZZH ≫ F.map (S.R₁.Y.d 1 2) = 0 := by
+    rw [← S.augZZToSeam_ι, Category.assoc, ← F.map_comp, kernel.condition, F.map_zero,
+      comp_zero]
   -- source degree-0 cycle section `p0 := homologyπ 0 ≫ fixedPointsHomologyZeroIso.hom`
   set p0 : S.R₃.fixedPoints.cycles 0 ⟶ F.obj S.X.X₃ :=
     S.R₃.fixedPoints.homologyπ 0 ≫ S.R₃.fixedPointsHomologyZeroIso.hom with hp0
-  have hp0aug : p0 ≫ ι₃ = S.R₃.fixedPoints.iCycles 0 := by
-    rw [hp0, hι₃, Category.assoc]
+  have hp0aug : p0 ≫ F.map S.R₃.aug = S.R₃.fixedPoints.iCycles 0 := by
+    rw [hp0, Category.assoc]
     exact S.R₃.homologyπ_fixedPointsHomologyZeroIso_hom_aug
   have : Mono p0 := mono_of_mono_fac hp0aug
   have : Epi p0 := by rw [hp0]; exact epi_comp _ _
   have : IsIso p0 := isIso_of_mono_of_epi p0
-  -- degree-0 cocycle `snd ≫ ι₃`
-  have hx₃ : (snd ≫ ι₃) ≫ S.R₃.fixedPoints.d 0 1 = 0 := by
-    change (snd ≫ F.map S.R₃.aug) ≫ F.map (S.R₃.Y.d 0 1) = 0
+  -- degree-0 cocycle `snd ≫ F(aug₃)`
+  have hx₃ : (S.augZZSnd ≫ F.map S.R₃.aug) ≫ S.R₃.fixedPoints.d 0 1 = 0 := by
+    change (S.augZZSnd ≫ F.map S.R₃.aug) ≫ F.map (S.R₃.Y.d 0 1) = 0
     rw [Category.assoc, ← F.map_comp, S.R₃.aug_comp, F.map_zero, comp_zero]
-  -- `snd ≫ inv p0` is the `liftCycles` of the cocycle `snd ≫ ι₃`
-  have hpinv : inv p0 ≫ S.R₃.fixedPoints.iCycles 0 = ι₃ := by
-    rw [← hp0aug, ← Category.assoc, IsIso.inv_hom_id, Category.id_comp]
-  have hβ : snd ≫ inv p0
-      = S.R₃.fixedPoints.liftCycles (snd ≫ ι₃) 1 ((ComplexShape.up ℕ).next_eq' rfl) hx₃ := by
+  -- `snd ≫ inv p0` is the `liftCycles` of the cocycle `snd ≫ F(aug₃)`
+  have hβ : S.augZZSnd ≫ inv p0
+      = S.R₃.fixedPoints.liftCycles (S.augZZSnd ≫ F.map S.R₃.aug) 1
+          ((ComplexShape.up ℕ).next_eq' rfl) hx₃ := by
     apply (cancel_mono (S.R₃.fixedPoints.iCycles 0)).1
-    rw [HomologicalComplex.liftCycles_i, Category.assoc, hpinv]
-  -- the snake `δ_eq` on the explicit pullback zig-zag `(snd ≫ ι₃, fst, h)`
-  have hδeq := S.fixedPointsShortComplex_shortExact.δ_eq 0 1 rfl (snd ≫ ι₃) hx₃
-    fst hpc h (by
-      change h ≫ F.map (S.f.f 1) = fst ≫ F.map (S.R₂.Y.d 0 1)
-      rw [hh, hq_def]) 2 ((ComplexShape.up ℕ).next_eq' rfl)
-  -- assemble: cancel the epi `snd ≫ inv p0`
-  apply (cancel_epi (snd ≫ inv p0)).1
-  -- RHS collapses to `φ`
-  rw [show (snd ≫ inv p0) ≫ p0 ≫ S.seamZigZagZero = φ from by
-        rw [Category.assoc, IsIso.inv_hom_id_assoc, hdesc]]
-  -- LHS: unfold δ_fp, use hβ, δ_eq, and the degree-1 coker identification.
-  have hδeq2 : S.R₃.fixedPoints.liftCycles (snd ≫ ι₃) 1
+    rw [HomologicalComplex.liftCycles_i, Category.assoc, ← hp0aug, IsIso.inv_hom_id_assoc]
+  -- the snake `δ_eq` on the shared zig-zag, restated in `Rᵢ.fixedPoints` form
+  have hδeq : S.R₃.fixedPoints.liftCycles (S.augZZSnd ≫ F.map S.R₃.aug) 1
           ((ComplexShape.up ℕ).next_eq' rfl) hx₃
         ≫ S.R₃.fixedPoints.homologyπ 0 ≫ S.fixedPointsShortComplex_shortExact.δ 0 1 rfl
-      = S.R₁.fixedPoints.liftCycles h 2 ((ComplexShape.up ℕ).next_eq' rfl) hcocyc
-        ≫ S.R₁.fixedPoints.homologyπ 1 := hδeq
+      = S.R₁.fixedPoints.liftCycles S.augZZH 2 ((ComplexShape.up ℕ).next_eq' rfl) hcocyc
+        ≫ S.R₁.fixedPoints.homologyπ 1 :=
+    S.fixedPointsShortComplex_shortExact.δ_eq 0 1 rfl _ hx₃
+      S.augZZFst S.augZZ_condition S.augZZH S.augZZH_f 2 ((ComplexShape.up ℕ).next_eq' rfl)
+  -- the degree-1 cycle section turns `liftCycles h` into `augZZToSeam`
+  have htoSeam : S.R₁.fixedPoints.liftCycles S.augZZH 2 ((ComplexShape.up ℕ).next_eq' rfl)
+        hcocyc ≫ S.R₁.pOne = S.augZZToSeam :=
+    S.augZZToSeam_eq_of _ S.augZZH
+      (by rw [Category.assoc, S.R₁.pOne_comp, HomologicalComplex.liftCycles_i]) S.augZZH_f
+  -- assemble: cancel the epi `snd ≫ inv p0`
+  apply (cancel_epi (S.augZZSnd ≫ inv p0)).1
+  conv_rhs => rw [Category.assoc, IsIso.inv_hom_id_assoc, S.augZZSnd_comp_seamZigZagZero]
+  rw [← Category.assoc, hβ, Category.assoc]
   unfold AcyclicResolutionSES.δ_fp
-  rw [hβ, reassoc_of% hδeq2, S.R₁.homologyπ_comp_fixedPointsHomologyOneIso_hom]
-  unfold AcyclicResolution.pOne
-  rw [hφ_def, htoSeam_def, hker_def, ← Category.assoc, ← Category.assoc]
-  -- reduce to `liftCycles h ≫ kernel.lift (iCycles) = kernel.lift h`
-  congr 2
-  apply (cancel_mono (kernel.ι (F.map (S.R₁.Y.d 1 2)))).1
-  rw [Category.assoc, kernel.lift_ι, HomologicalComplex.liftCycles_i, kernel.lift_ι]
+  rw [reassoc_of% hδeq, S.R₁.homologyπ_comp_fixedPointsHomologyOneIso_hom, ← htoSeam,
+    Category.assoc]
 
 /-- **Degree-0 fixed-point δ-square.** The fixed-point homology identifications
 intertwine the fixed-point connecting map `S.δ_fp 0 1 rfl : H⁰((Y•₃)ᴳ) ⟶
@@ -3809,7 +3737,8 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
           ≫ groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl :=
     S.R₁.cokernelπ_comp_interiorH1CokerIso_inv 0
   -- Residual δ-vs-δ core (target coker iso eliminated, seamZigZagOne descent discharged):
-  -- both sides are connecting maps evaluated on the shared pullback data `seamZZSnd 0`/`seamZZToSeam 0`.
+  -- both sides are connecting maps evaluated on the shared pullback data
+  -- `seamZZSnd 0`/`seamZZToSeam 0`.
   have hres : (S.seamZZSnd 0 ≫ (groupCohomology.H0Iso (S.R₃.seam 0)).inv)
         ≫ groupCohomology.δ (S.seamShortComplex_shortExact 0) 0 1 rfl
       = -(S.seamZZToSeam 0 ≫ (groupCohomology.H0Iso (S.R₁.seam 1)).inv

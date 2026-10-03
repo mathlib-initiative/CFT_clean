@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.ClassFormations.layerNormTransition",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "tag the neighbouring wrapper `unResidualFixed` (`Submodule.map` of a subtype) in UNFlexibleFamilyResidual.lean, so that only genuinely non-wrapper definitions stay load-bearing in `tateLESA'LimitExact`",
+   "outcome": "`unResidualFixed` left the load-bearing set; the seam stayed, now naming `unNormImageMap` and `layerNormTransition`",
+   "evidence": "gate seamcheck (.lake/port-seams.json): needs_ours [unNormImageMap, layerNormTransition], blockours HB-TIMEOUT at 1M units (was FAIL before the tag); BLOCK_UNITS=6000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ClassFormations.TateLESExactA'Limit CFT.ClassFormations.tateLESA'LimitExact -> FAIL: ARG fun V => unSurjColumnδFlex_continuous … : Continuous ⇑(ModuleCat.Hom.hom (unSurjColumnδFlex … V.obj ⋯ n)) ≠ Continuous ⇑(ConcreteCategory.hom ((unTateδLeg …).app V))"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on `layerNormTransition` itself (judged, not landed)",
+   "outcome": "rejected: not a transparent wrapper — a `LinearMap` structure literal whose `toFun` builds the subtype value `⟨Representation.norm (resQuotRep A V U) a, proof⟩`; tagging it would make every consumer unfold the norm sum at `.implicit`, and UniversalNormLimits.lean has 274 transitive importers",
+   "evidence": "CFT/ClassFormations/UniversalNormLimits.lean:135 (definition); transitive importer count from the CFT import graph"
+  },
+  {
+   "fix": "API lemma route: the existing `layerNormTransition_coe` (simp)",
+   "outcome": "does not apply: the failing step is a type-level identification (the carrier types inside the `Continuous ⇑f` argument), which no equation lemma can rewrite",
+   "evidence": "the ARG error above: the two sides differ only in the spelling of the source/target objects of the same morphism"
+  }
+ ],
+ "reason": "Intrinsic to the two-spelling design of the `\\UN` boundary leg: `unSurjColumnδFlex'` retypes `unSurjColumnδFlex` by `rfl` onto the `residualRep` objects, whose definitional identification with the `unSurjColumn` objects unfolds `layerNormTransition` and `unNormImageMap`. The remedy is a restructure, not a tag or an equation lemma: state the continuity of the boundary leg at the family spelling (an `unSurjColumnδFlex'_continuous` next to `unSurjColumnδFlex'`, carrying the seam once) and repoint `tateLESA'LimitExact` and `unSurjColumnδCone_π_app_continuous` to it.",
+ "task": "port-classformations-l33-2",
+ "date": "2026-10-06"
+}

@@ -108,6 +108,11 @@ theorem unNormImageSurjProperty_isCofiltered (A A'' : Rep k G) (j : A ⟶ A'')
 /-! ## Limit-level exactness of the `A'`-node δ segment -/
 
 omit [TotallyDisconnectedSpace G] in
+-- Declared seam (annotated `construction`): the continuity argument
+-- `unSurjColumnδFlex_continuous` is typed at the `unSurjColumn`-spelled layer objects, the
+-- engine expects it at the `unTateδLeg.app` (`residualRep`) spelling; identifying the two
+-- carriers unfolds `unNormImageMap` and `layerNormTransition`.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Limit-level exactness of the `A'`-node δ segment of `cf:tate-les-lc`(i)**
 (blueprint `\label{cf:tate-les-lc}`(i), general `k`, `n ≤ -2`).
 

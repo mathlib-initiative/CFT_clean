@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unResidualFixed",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/ClassFormations/UNFlexibleFamilyResidual.lean; full `lake build` green)",
+   "outcome": "worked: `unResidualFixed` is no longer in the load-bearing set of `tateLESA'LimitExact` (the seam itself remains, on `unNormImageMap`/`layerNormTransition`, see that verdict)",
+   "evidence": "seamcheck --uncaptured-ours-check-units 1000000 before (.lake/seams3.json): needs_ours [unNormImageMap, unResidualFixed, layerNormTransition]; after (gate, .lake/port-seams.json): needs_ours [unNormImageMap, layerNormTransition]"
+  }
+ ],
+ "reason": "Transparent wrapper: the image `Submodule.map` of `unResidualA' A A'' j U` under the known inclusion `(layerUniversalNorms A U).subtype`.",
+ "task": "port-classformations-l33-2",
+ "date": "2026-10-06"
+}

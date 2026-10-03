@@ -79,10 +79,14 @@ notes: |
   - erw: sweep_erw demoted 7 of 11; 4 kept (`map_add` through `extendScalars.map φ` / `padicZeroTensorBridge`,
     `rTensor_congr_refl_comp` across the `.isModule`/`toIntModule` seam, `ExtendScalars.map_tmul`): `rw` fails
     (sweep_erw run verdict; `simp only [map_add, hx, hz]` also fails, map_add does not fire).
-  - Open point: `tateLESA'LimitExact` (TateLESExactA'Limit) is an uncaptured hidden row naming `unNormImageMap` and
-    `layerNormTransition`; the gate's ours-blocked check FAILed before the `unResidualFixed` tag (ARG: the
-    `unSurjColumnδFlex_continuous` argument, typed at the `(unSurjColumn …)`-spelled objects, vs the
-    `unTateδLeg.app` / `residualRep` spelling the engine expects) and is HB-TIMEOUT (undecided) at 1M units after it.
+  - Declared seam: `tateLESA'LimitExact` (TateLESExactA'Limit), key
+    `CFT.ClassFormations.TateLESExactA'Limit::backward.isDefEq.respectTransparency=false::tateLESA'LimitExact`,
+    cause construction, needs `unNormImageMap` (api-lemma verdict, port-classformations-l10-1) and
+    `layerNormTransition` (difficult verdict, this task). Uncaptured row; ours-blocked check FAIL at 6M units
+    (`seam_blockours_probe.py`, 1353 s): the `unSurjColumnδFlex_continuous` argument is typed at the `unSurjColumn`
+    objects, the engine wants the `unTateδLeg.app`/`residualRep` spelling that `unSurjColumnδFlex'` retypes by rfl.
+    Restructure (not done, budget): an `unSurjColumnδFlex'_continuous` at the family spelling next to
+    `unSurjColumnδFlex'`, repointing this theorem and `unSurjColumnδCone_π_app_continuous`.
 
   Lessons:
   - Next time an inherited proof re-derives a cofinality/finiteness witness inline, grep the defining module of the
@@ -93,4 +97,5 @@ notes: |
   - Watch for `rw [invLimEval_apply]` under a `⊗ₜ`: it times out at `isDefEq`; rewrite with the composite
     `_coe_apply` lemma backwards (`← tateProfinite_zero_addEquiv_invLim_coe_apply`) instead.
   - Next time seamcheck reports an uncaptured row with `blockours: None`, re-run with
-    `--uncaptured-ours-check-units 1000000` (the gate's setting) before judging it: the plain run does not decide.
+    `--uncaptured-ours-check-units 1000000` (the gate's setting) before judging it; a gate HB-TIMEOUT row is decided
+    by `BLOCK_UNITS=6000000 seam_blockours_probe.py` in the background (`nohup`, ~23 min here) — it was a FAIL.

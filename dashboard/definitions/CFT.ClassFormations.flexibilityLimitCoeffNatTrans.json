@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexibilityLimitCoeffNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/UNFlexibilityLimitCoeffMap.lean",
+   "outcome": "works: the engine's `cont_α` argument (stated on `α.app V`) accepts `unNormImageRepHom_continuous_layer` at `.implicit` transparency",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json \"CFT.ClassFormations.TateLESExactA''Limit\" CFT.ClassFormations.TateLESLimitExactInput CFT.ClassFormations.UNFlexibilityLimitCoeffMap: tateLESA''LimitExact hidden ours 1 -> 0 (needs were exactly {flexibilityLimitCoeffNatTrans, unTateMiddlej} + Mathlib); no new fails in the two defining modules; dependents (TateLESLimitExactInputZero/Delta, TateLESAMiddleLimitCompact, NegOneUNKernelLayerDiagram) rebuild green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: a `NatTrans` literal whose legs are the given family `φ` and whose naturality is the given `hφ`; consumers need `.app U = φ U` definitionally",
+ "task": "port-classformations-l34-3",
+ "date": "2026-10-03"
+}

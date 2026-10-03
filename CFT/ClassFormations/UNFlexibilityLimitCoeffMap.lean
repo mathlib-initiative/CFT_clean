@@ -90,6 +90,9 @@ the modified-deflation transitions of the two families (`hφ`), the `φ`'s assem
 into a natural transformation of the inverse systems
 `F.flexibilityDiagram i hi ⟹ F'.flexibilityDiagram i hi`. -/
 -- blueprint.tex cf:flexibility (coefficient natural transformation of the flexibility diagram)
+-- Transparent wrapper (a `NatTrans` literal of the given legs):
+-- `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def flexibilityLimitCoeffNatTrans {A A' : Rep k G}
     (F : UNFlexibleFamily A) (F' : UNFlexibleFamily A') (i : ℤ) (hi : i ≤ -1)
     (φ : ∀ U : OpenNormalSubgroup G,

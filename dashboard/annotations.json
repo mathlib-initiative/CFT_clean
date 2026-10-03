@@ -410,14 +410,6 @@
   ],
   "note": "Unfolding `tateCupOfDiagonal` (simp) and applying `linearYonedaCupHomology_homologyπ_tmul` needs `linearYonedaCupHomology` and `cyclesCup` to unfold against Mathlib's monoidal-ModuleCat tensor carrier (seamcheck row not captured; needs_ours from the default-transparency recording). Both definitions already have `api-lemma` verdicts (dashboard/definitions/CFT.Cup.cyclesCup.json, CFT.Cup.linearYonedaCupHomology.json, task port-cup-l08-1): the descent lemma is the interface and the residual seam is the tensor carrier. The bridge-level helper that removed the seam upstream (`tateCupOfDiagonal_tmul_of_bridge`, CFT/Cup/TateConnectingCochain.lean) is private, so it cannot be reused here; marker added in task port-profinitecup-l32-1."
  },
- "CFT.ProfiniteCup.CompatPosLayerModelBridgeLayerModel::backward.isDefEq.respectTransparency.types=false::layerContAgreementIso_hom_descendContLayerContClass": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.Functor.comp",
-   "HomologicalComplex.homologyFunctor"
-  ],
-  "note": "port-source's proof, `.types false` kept. `descendContLayerContClass` (this module) and `bridgeU_hom` (ColimitBridge) type the forgetful bridge's codomain as `(homologyFunctor ⋙ forgetTopModuleCat).obj X` against the declared `(forgetTopModuleCat ℤ).obj (continuousCohomology n _)`; the identification is `Functor.comp_obj` (Mathlib, not reducible), so no `rw` splits the composite. seamcheck: strict check exhausts 400000 units and the `.default` recording times out (DEFAULT-FAIL, captured false), so its `needs` (which lists ColimitBridge's homogInhomog* chain) is unminimised; every rewrite-free variant tried (`ModuleCat.comp_apply` split by unification, an `≫ 𝟙 _` retyped body) built but made the strict check run > 10 min. `forgetHomologyNatIso` and `bridgeU` are already tagged `@[implicit_reducible]` (dashboard/definitions/CFT.ProfiniteCohomology.{forgetHomologyNatIso,bridgeU}.json), so the residual identification is Mathlib's `Functor.comp_obj`. Follow-up: task port-profinitecup-l33-1-1 (a pointwise `bridgeU_hom_apply` API lemma in ColimitBridge, then drop the flag here)."
- },
  "CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_forgottenContIso": {
   "cause": "upstream",
   "needs": [

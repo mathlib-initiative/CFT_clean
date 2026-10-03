@@ -55,11 +55,31 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-03 (worker, session 3; reviewer round 1 request_changes): took option (c). The `.types false` flag
+  and the `cause: upstream` annotation on LayerModel::layerContAgreementIso_hom_descendContLayerContClass are
+  gone. New API lemma `layerContAgreementIso_hom_forgetHomologyNatIso_apply` (same module, next to its consumer;
+  ColimitBridge left untouched so nothing downstream rebuilds) does the `Functor.comp_obj` split once:
+  `F.hom.app X ≫ (layerContAgreementIso A W n).hom = (homologyFunctor n).map Φ.hom` by `rw [layerContAgreementIso,
+  bridgeU_hom, Iso.app_hom]` + `exact hom_inv_id_app_assoc`, then `congrArg`. The theorem is now
+  `set Φ` + hΦ + hv + `rw [descendContLayerContClass, <lemma>]` + `exact homologyMap_homologyπ_cyclesMk …`
+  (23 lines, no `change`, no flag; the duplicated `cF` term and the `F.inv ∘ F.hom` round-trip are gone).
+  seamcheck (gate settings, `.lake/seams-lm.json`): the theorem FAILs in 19 ms with needs_ours [] (captured, min:
+  Mathlib-only, convention); the new lemma is NOT-CAPTURED with needs_ours [ContRepresentation.relInvariants] and
+  `blockours=OK` (576 s at 1M units) — no `ours` definition is load-bearing. Declared ours in the module: 0.
+  Child task port-profinitecup-l33-1-1 is withdrawn (deleted; it had not reached port/cft): its fix is done here.
+  Lessons:
+  - next time a `rw` misses across `(F ⋙ G).obj X` vs `G.obj (F.obj X)`, prove the morphism-level equation
+    (`α.hom.app X ≫ e.hom = …`) by `exact`, then `congrArg (fun f => f.hom c)` for the pointwise API lemma:
+    a three-line lemma replaces a flagged 50-line proof and its strict check stays bounded.
+  - next time the gate's seamcheck row for a declared theorem is DEFAULT-FAIL/NOT-CAPTURED with `ours` in
+    `needs`, run the ours-blocked check directly (`SeamCheck.blockOurs` on the stored term, skipping the
+    `.implicit` pre-check that times out — `seam_blockours_probe.py` never reaches it on such a row) before
+    labelling the annotation `upstream`.
   2026-10-03 (worker, session 2): GATE PASS (`bash scripts/port-gate.sh`, run with nohup and polled; seamcheck
   finished all 3 modules in ~9 min: 16 theorems, hidden ours 0, declared ours 0, uncaptured ours-blocked OK 1).
   Fixed the one remaining rule-5 failure (a >100-char comment line in NegOneBridge — `awk length` counts bytes,
   the linter counts characters). The LayerModel declared seam stays (annotated upstream: `Functor.comp_obj`;
-  `bridgeU`/`forgetHomologyNatIso` already tagged); its removal is filed as port-profinitecup-l33-1-1.
+  `bridgeU`/`forgetHomologyNatIso` already tagged); its removal was filed as port-profinitecup-l33-1-1 (superseded by session 3).
   Lessons:
   - next time, check line lengths with Python `len(line)` (characters), not `awk length` (bytes): `—`/`ℤ`-heavy
     comment lines pass awk's count wrongly and fail `linter.style.longLine` in the gate.

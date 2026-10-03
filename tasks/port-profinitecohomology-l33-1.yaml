@@ -85,7 +85,37 @@ notes: |
     uSideLayerConjEndo_fixed_hom_mem_invariants) and tateProfiniteδPSeam_range_eq_seamColim (~120 after
     extracting range_precomp_surj, isIso_colimit_ι_const) carry the three-question comments: length
     intrinsic to the descent / seam argument, not circular.
+  2026-10-04 (worker, review round 1 fixes):
+  - Annotations added (cause upstream; needs from .lake/port-seams.json, measured failure in each note):
+    CFT.ProfiniteCohomology.TateSeamH1System::backward.isDefEq.respectTransparency=false::seamConnectingNatTrans
+    (def marker, load-bearing: its naturality `rw [Category.assoc …]` fails without it, object mismatch
+    through Rep.quotientToInvariantsFunctor), ::backward.isDefEq.respectTransparency=false::
+    seamConnectingNatTrans_app_range_eq_layerδ, ::backward.isDefEq.respectTransparency.types=false::
+    {seamConnectingNatTrans_comp_seamRightNatTrans_app, tateδ_tateInflationMapH1_range_eq_layerδ,
+    tateCohFunctor_one_map_eq}.  Each marker re-measured by deletion (all five load-bearing).
+    `task`/`date` fields added to the two SeamStabBridge entries.
+  - Extracted / API lemmas: `LayerInfResIndexCat.hom_ext` (thin index; used by the filteredness instance,
+    `uSideColimDiagram_ι_eq_iff`, the surjectivity proof), `uSideLayerConjEndo_fixed_of_fixed_reps`
+    (coset reps -> all of G), `uSideLayerSystem_map` (LayerTransportSystems), `uSideLayerInvariantsSystem_map`
+    and `uSideLayerInvariantsRightMap_apply_coe` (ContinuousInfResRightUSide), `seamConnectingNatTrans_app`,
+    `seamColimShortComplexPadic_f`, `isIso_colimit_ι_of_iso_const` (TateSeamH1System).
+  - Removed: the `hrm := rfl; rw [hrm]` bridges in both naturality fields, `hmapψ`, `hcancel`
+    (-> `Iso.hom_inv_id_apply`), the `rw [show … from uSideLayerInvariantsColimForward_ι …]` (plain
+    `rw [uSideLayerInvariantsColimForward_ι]` works), the goal-restating `change` blocks in hℤ, hkey and
+    `happ` (seamConnectingNatTrans_app_range_eq_layerδ) and the second `change` of each Conj naturality
+    field.  Kept: the first `change` in `uSideLayerInvariantsToDiagram.naturality` — it rewrites
+    `invariants.subtype (…)` to `.1`; `simp only [ModuleCat.hom_ofHom, Submodule.subtype_apply]` does not
+    fire there (the argument's type is the `uSideLayerInvariantsObj` carrier, not `↥invariants`).
+  - Long proofs now: uSideLayerInvariantsColimForward_surjective ~80 lines, tateProfiniteδPSeam_range_eq_seamColim
+    ~85 lines (comments updated).
   Lessons:
+  - Next time, `rw [Functor.comp_map, <F>_map]` with a `<F>_map := rfl` lemma next to every Functor-literal
+    def replaces both the `have hmap : F.map φ = … := rfl` bridge and the following goal-restating `change`
+    (TechDebt Part I "X_app := rfl lemma" applies to Functor.map too); after it, `Iso.inv_hom_id_apply` needs
+    `ObjectProperty.ι_obj` in the same `simp only` to see `ι.obj P` and `P.obj` as the same object.
+  - Next time, the gate does not require annotations for upstream markers but the reviewer does (PORT_STANDARD
+    rule 4): annotate every declared marker, including one on a `def` (seamcheck does not list defs — read
+    `needs` off the error you get by deleting the marker).
   - Next time, time the gate-mode seamcheck (`--cache none --upstream superset`, what the orchestrator
     runs, one Lean process per module, 3600 s) before tagging: tagging wrappers moved 9 rows of
     ContinuousInfResUSideColimitConj to HB-TIMEOUT at 400k, and each 40M recheck costs 40-300 s; a

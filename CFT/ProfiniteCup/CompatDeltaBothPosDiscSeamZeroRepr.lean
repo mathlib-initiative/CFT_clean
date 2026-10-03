@@ -154,6 +154,80 @@ private theorem deflLayerClass_one_eq_tateδ_zero {SA : ShortComplex (Rep ℤ H)
       simp only [CFT.Cup.homCochainComplex, ChainComplex.linearYonedaObj_d]; rfl]
     exact hbconncocy
 
+omit [DecidableEq H] in
+/-- **Degree-`0` snake representative at a finite layer.**  For a short exact sequence `SA` of
+`H`-modules (`H` finite) and a class `α ∈ Ĥ⁰(H, SA.X₃)`, there are a degree-`0` cocycle
+`b'' : X_0 ⟶ SA.X₃` representing `α`, a lift `b_lift` of `b''` along `SA.g` (projectivity of
+`X_0`) and a connecting cochain `b_conn` of `∂ b_lift` along `SA.f` (exactness + projectivity of
+`X_1`), itself a cocycle, whose class is `tateδ hSA 0 α`.  This is the layer-independent core of
+`exists_seamZeroRepr_layerDescent` and of its layer-parametrized variant
+`exists_seamZeroRepr_layerDescent_at`. -/
+-- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cohom:tate-les (seam) / cup:tate
+theorem exists_deflLayerClass_snakeZero {SA : ShortComplex (Rep ℤ H)} (hSA : SA.ShortExact)
+    (α : tateCohomology SA.X₃ 0) :
+    ∃ (b'' : (completeStandardComplex ℤ H).X 0 ⟶ SA.X₃)
+      (hcb'' : (forget₂ (ModuleCat ℤ) Ab).map
+          ((CFT.Cup.homCochainComplex SA.X₃).d 0 (0 + 1)) b'' = 0)
+      (b_lift : (completeStandardComplex ℤ H).X 0 ⟶ SA.X₂)
+      (b_conn : (completeStandardComplex ℤ H).X 1 ⟶ SA.X₁)
+      (hcb : (forget₂ (ModuleCat ℤ) Ab).map
+          ((CFT.Cup.homCochainComplex SA.X₁).d 1 (1 + 1)) b_conn = 0),
+      b_lift ≫ SA.g = b'' ∧
+      b_conn ≫ SA.f = (completeStandardComplex ℤ H).d 1 0 ≫ b_lift ∧
+      deflLayerClass SA.X₃ 0 b'' hcb'' = α ∧
+      deflLayerClass SA.X₁ 1 b_conn hcb
+          = (TateCohomology.δ hSA 0).hom (deflLayerClass SA.X₃ 0 b'' hcb'') := by
+  -- Length (≈ 45 lines): necessary — it builds the four cochains of the statement (representing
+  -- cycle, its lift, the connecting cochain) and their cocycle witnesses; the final identity is
+  -- the extracted `deflLayerClass_one_eq_tateδ_zero`. No construction is at fault; not circular.
+  have : Epi SA.g := hSA.epi_g
+  have : Mono SA.f := hSA.mono_f
+  -- Surjectivity of `homologyπ` extracts a representing cycle `za` for `α`.
+  have hπ : Function.Surjective ((homCochainComplex SA.X₃).homologyπ 0).hom :=
+    (ModuleCat.epi_iff_surjective _).mp inferInstance
+  obtain ⟨za, hza⟩ := hπ ((tateCohomologyIsoLinearYonedaHomology SA.X₃ 0).hom.hom α)
+  -- `b''` is the underlying degree-`0` cochain of `za`, a cocycle.
+  set b'' : (completeStandardComplex ℤ H).X 0 ⟶ SA.X₃ :=
+    ((homCochainComplex SA.X₃).iCycles 0).hom za with hb''def
+  have hb''cocy : (completeStandardComplex ℤ H).d (0 + 1) 0 ≫ b'' = 0 := by
+    have h := congr($((homCochainComplex SA.X₃).iCycles_d 0 (0 + 1)) za)
+    simp only [CFT.Cup.homCochainComplex, ChainComplex.linearYonedaObj_d,
+      ModuleCat.hom_zero, LinearMap.zero_apply] at h
+    exact h
+  have hcb'' : (forget₂ (ModuleCat ℤ) Ab).map
+      ((homCochainComplex SA.X₃).d 0 (0 + 1)) b'' = 0 :=
+    deflLayer_forget₂_cocycle SA.X₃ 0 b'' hb''cocy
+  -- `cyclesMk b'' = za` (both have underlying cochain `b''`; `iCycles` is mono).
+  have hzamk : (homCochainComplex SA.X₃).cyclesMk b'' (0 + 1) (by simp) hcb'' = za := by
+    apply (ModuleCat.mono_iff_injective ((homCochainComplex SA.X₃).iCycles 0)).mp inferInstance
+    have h := (homCochainComplex SA.X₃).i_cyclesMk (i := 0) b'' (0 + 1) (by simp) hcb''
+    simpa only [forget₂Ab_apply', hb''def] using h
+  -- `b_lift`: lift `b''` along the epi `SA.g` (projectivity of `X_0`).
+  set b_lift : (completeStandardComplex ℤ H).X 0 ⟶ SA.X₂ := Projective.factorThru b'' SA.g
+  have hbg : b_lift ≫ SA.g = b'' := Projective.factorThru_comp b'' SA.g
+  -- `b_conn`: pull `∂ b_lift` back along the mono `SA.f` (exactness + projectivity of `X_1`).
+  have hdblg : ((completeStandardComplex ℤ H).d 1 0 ≫ b_lift) ≫ SA.g = 0 := by
+    rw [Category.assoc, hbg]
+    -- `d 1 0 ≫ b'' = 0` is `d (0 + 1) 0 ≫ b'' = 0` (`1 ≡ 0 + 1` as numerals).
+    exact hb''cocy
+  set b_conn : (completeStandardComplex ℤ H).X 1 ⟶ SA.X₁ :=
+    hSA.exact.liftFromProjective _ hdblg
+  have hbf : b_conn ≫ SA.f = (completeStandardComplex ℤ H).d 1 0 ≫ b_lift :=
+    hSA.exact.liftFromProjective_comp _ hdblg
+  -- `b_conn` is a cocycle, via the mono `SA.f` and `∂∘∂ = 0`.
+  have hbconncocy : (completeStandardComplex ℤ H).d (1 + 1) 1 ≫ b_conn = 0 := by
+    rw [← cancel_mono SA.f, Category.assoc, hbf, ← Category.assoc,
+      HomologicalComplex.d_comp_d, zero_comp, zero_comp]
+  have hcb : (forget₂ (ModuleCat ℤ) Ab).map
+      ((homCochainComplex SA.X₁).d 1 (1 + 1)) b_conn = 0 :=
+    deflLayer_forget₂_cocycle SA.X₁ 1 _ hbconncocy
+  -- The class identification `class(b'') = α`.
+  have hd1 : deflLayerClass SA.X₃ 0 b'' hcb'' = α := by
+    rw [deflLayerClass, hzamk, hza]
+    exact ModuleCat.inv_hom_apply _ α
+  exact ⟨b'', hcb'', b_lift, b_conn, hcb, hbg, hbf, hd1,
+    deflLayerClass_one_eq_tateδ_zero hSA b'' hcb'' b_lift b_conn hbg hbf hbconncocy hcb⟩
+
 end DegNormalForm
 
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -202,101 +276,9 @@ theorem exists_seamZeroRepr_layerDescent
       deflLayerClass (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) 1 b_conn hcb
           = (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWU) 0).hom
               (deflLayerClass (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 0 b'' hcb'') := by
-  -- Length (≈ 90 lines): necessary — it builds the four cochains of the statement (representing
-  -- cycle, its lift, the connecting cochain) and their cocycle witnesses at concrete
-  -- `Rep.quotientToInvariants _ W` coefficients, whose spelled-out types make each step several
-  -- lines. The reusable step — degree-`0` snake data computes `tateδ` — is extracted as
-  -- `deflLayerClass_one_eq_tateδ_zero` (a 45-line inline `have`, generic in `H` and `SA`). No
-  -- construction is at fault; not circular. The lift/pullback could also come from
-  -- `CFT.Cup.exists_connecting_cochain_datum`, but its degree `0 + 1` cochain would put an
-  -- `Int.add` defeq on the statement's degree-`1` cochain, which the explicit `set`s avoid.
-  classical
-  refine ⟨UT, le_rfl, ?_⟩
-  set W : OpenNormalSubgroup G := UT with hWdef
-  have hWU : (W : Subgroup G) ≤ (UT : Subgroup G) := le_rfl
-  set hSA := layerShortExact T hT UT hT₁ hT₂ hT₃ W hWU with hSAdef
-  have : Epi (fixedRepMap T.X₂ T.X₃ T.g (W : Subgroup G)) := hSA.epi_g
-  have : Mono (fixedRepMap T.X₁ T.X₂ T.f (W : Subgroup G)) := hSA.mono_f
-  -- The finite-layer projection of `α`, and its bridge class in `homCochainComplex` homology.
-  set αW : tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 0 :=
-    (tateProfiniteπ T.X₃ 0 le_rfl W).hom α with hαWdef
-  -- Surjectivity of `homologyπ` extracts a representing cycle `za` for `αW`.
-  have hπ : Function.Surjective
-      ((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).homologyπ 0).hom :=
-    (ModuleCat.epi_iff_surjective _).mp inferInstance
-  obtain ⟨za, hza⟩ := hπ
-    ((tateCohomologyIsoLinearYonedaHomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-        0).hom.hom αW)
-  -- `b''` is the underlying degree-`0` cochain of `za`.
-  set b'' : (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).X 0
-      ⟶ Rep.quotientToInvariants T.X₃ (W : Subgroup G) :=
-    ((homCochainComplex
-        (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).iCycles 0).hom za with hb''def
-  -- `b''` is a cocycle: `∂ ≫ b'' = 0`.
-  have hb''cocy : (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d (0 + 1) 0 ≫ b'' = 0 := by
-    have h := congr($((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).iCycles_d
-      0 (0 + 1)) za)
-    simp only [CFT.Cup.homCochainComplex, ChainComplex.linearYonedaObj_d,
-      ModuleCat.hom_zero, LinearMap.zero_apply] at h
-    exact h
-  have hcb'' : (forget₂ (ModuleCat ℤ) Ab).map
-      ((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).d 0 (0 + 1)) b'' = 0 :=
-    deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 0 b'' hb''cocy
-  -- `cyclesMk b'' = za` (both have underlying cochain `b''`; `iCycles` is mono).
-  have hzamk : (CFT.Cup.homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).cyclesMk
-      b'' (0 + 1) (by simp) hcb'' = za := by
-    apply (ModuleCat.mono_iff_injective
-      ((homCochainComplex
-          (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).iCycles 0)).mp inferInstance
-    have h := (homCochainComplex
-        (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).i_cyclesMk (i := 0)
-      b'' (0 + 1) (by simp) hcb''
-    simpa only [forget₂Ab_apply', hb''def] using h
-  -- `b_lift`: lift `b''` along `g^W` using projectivity of `X_0` (`g^W` is epi).
-  set b_lift : (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).X 0
-      ⟶ Rep.quotientToInvariants T.X₂ (W : Subgroup G) :=
-    Projective.factorThru b'' (fixedRepMap T.X₂ T.X₃ T.g (W : Subgroup G)) with hbliftdef
-  have hbg : b_lift ≫ fixedRepMap T.X₂ T.X₃ T.g (W : Subgroup G) = b'' :=
-    Projective.factorThru_comp b'' (fixedRepMap T.X₂ T.X₃ T.g (W : Subgroup G))
-  -- `∂ b_lift` (degree `1`) and the fact that it dies under `g^W` (because `∂ b'' = 0`).
-  set dbl : (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).X 1
-      ⟶ Rep.quotientToInvariants T.X₂ (W : Subgroup G) :=
-    (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d 1 0 ≫ b_lift with hdbldef
-  have hdblg : dbl ≫ fixedRepMap T.X₂ T.X₃ T.g (W : Subgroup G) = 0 := by
-    rw [hdbldef, Category.assoc, hbg]
-    -- `d 1 0 ≫ b'' = 0` is defeq to `d (0 + 1) 0 ≫ b'' = 0` (`1 ≡ 0 + 1`).
-    exact hb''cocy
-  -- `b_conn`: pull `∂ b_lift` back along the mono `f^W` using exactness + projectivity.
-  set b_conn : (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).X 1
-      ⟶ Rep.quotientToInvariants T.X₁ (W : Subgroup G) :=
-    hSA.exact.liftFromProjective dbl hdblg with hbconndef
-  have hbf : b_conn ≫ fixedRepMap T.X₁ T.X₂ T.f (W : Subgroup G)
-      = (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d 1 0 ≫ b_lift :=
-    hSA.exact.liftFromProjective_comp dbl hdblg
-  -- `b_conn` is a cocycle (`∂ ≫ b_conn = 0`), via the mono `f^W` and `∂∘∂ = 0`.
-  have hbconncocy :
-      (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d (1 + 1) 1 ≫ b_conn = 0 := by
-    have hchain : ((completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d (1 + 1) 1
-        ≫ b_conn) ≫ fixedRepMap T.X₁ T.X₂ T.f (W : Subgroup G) = 0 := by
-      rw [Category.assoc, hbf, ← Category.assoc,
-        HomologicalComplex.d_comp_d, zero_comp]
-    exact (cancel_mono (fixedRepMap T.X₁ T.X₂ T.f (W : Subgroup G))).1 (hchain.trans zero_comp.symm)
-  have hcb : (forget₂ (ModuleCat ℤ) Ab).map
-      ((homCochainComplex (Rep.quotientToInvariants T.X₁ (W : Subgroup G))).d 1
-          (1 + 1)) b_conn = 0 :=
-    deflLayer_forget₂_cocycle (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) 1 _ hbconncocy
-  -- The layer-`W` `Ĥ⁰` class identification: `class(b'') = αW`.
-  have hd1 : deflLayerClass (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 0 b'' hcb''
-      = (tateProfiniteπ T.X₃ 0 le_rfl W).hom α := by
-    change (tateCohomologyIsoLinearYonedaHomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-        0).inv.hom
-        (((homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).homologyπ 0).hom
-          ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).cyclesMk
-            b'' (0 + 1) (by simp) hcb'')) = (tateProfiniteπ T.X₃ 0 le_rfl W).hom α
-    rw [hzamk, hza]
-    exact ModuleCat.inv_hom_apply _ αW
-  -- The finite-layer descent: the generic degree-`0` snake identity at layer `W`.
-  have hd2 := deflLayerClass_one_eq_tateδ_zero hSA b'' hcb'' b_lift b_conn hbg hbf hbconncocy hcb
-  exact ⟨b'', hcb'', b_lift, b_conn, hcb, hbg, hbf, hd1, hd2⟩
+  -- The layer `W = UT` itself; the snake data is the layer-independent
+  -- `exists_deflLayerClass_snakeZero` at that layer.
+  exact ⟨UT, le_rfl, exists_deflLayerClass_snakeZero (layerShortExact T hT UT hT₁ hT₂ hT₃ UT le_rfl)
+    ((tateProfiniteπ T.X₃ 0 le_rfl UT).hom α)⟩
 
 end CFT.ProfiniteCup

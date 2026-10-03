@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.residualLayerMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (`repIso.hom ≫ (unSurjColumn A A'' j U).f` retyped into FlexibleFamily `residualRep` coordinates: a composite of known maps)",
+   "outcome": "worked: `unSurjColumnResidualCoeff_eq_map` no longer needs it; build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityCoeffNaturality: before, unSurjColumnResidualCoeff_eq_map FAIL hidden needs [CFT.ClassFormations.residualLayerMap]; after, OK"
+  },
+  {
+   "fix": "API lemma `residualLayerMap_hom_coe` (proved by `unSurjColumnResidualLayerRepIso_hom_coe`) and repointed `residualLayerMap_comp_inclusion` (was `ext v; rfl`) through it",
+   "outcome": "worked: residual needs = [Representation.IntertwiningMap.comp] (Mathlib convention)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityCoeffNaturality: residualLayerMap_comp_inclusion needs went from [unSurjColumnResidualLayerRepIso, residualLayerMap, Rep.subtype, LinearEquiv.ofBijective, ...] to [Representation.IntertwiningMap.comp]"
+  }
+ ],
+ "reason": "transparent wrapper (composite of two known Rep morphisms, retyped); tagged, with a value lemma for element-level consumers",
+ "task": "port-classformations-l41-2",
+ "date": "2026-10-04"
+}

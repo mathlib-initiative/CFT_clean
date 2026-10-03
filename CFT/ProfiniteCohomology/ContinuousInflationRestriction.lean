@@ -100,6 +100,12 @@ noncomputable def revCoeffIso (A : Rep.{u, u, u} k G) {V U : Subgroup G}
       Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
       LinearMap.coe_restrict_apply]
 
+-- Transparent wrapper: `Rep.mkIso (Representation.Equiv.mk (infTransCoeffLinearEquiv …).symm _)`,
+-- the mirror of `CFT.Foundations.infTransCoeffIso` (tagged for the same reason, see
+-- `dashboard/definitions/CFT.Foundations.infTransCoeffIso.json`); tagging it keeps the
+-- `ext v; rfl` steps of its consumers free of transparency seams (PORT_STANDARD §2).
+attribute [implicit_reducible] revCoeffIso
+
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
   [TotallyDisconnectedSpace G] in
 /-- **The `ε'` bridge between finite-layer and abstract inflation.** For open normal `V ≤ U`,

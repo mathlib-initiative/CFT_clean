@@ -3226,7 +3226,6 @@ lemma seamZZSnd_comp_seamZigZagOne :
         ≫ cokernel.π ((Rep.invariantsFunctor k G).map (S.R₁.seamCorestriction 0)) := by
   rw [seamZigZagOne, Abelian.comp_epiDesc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Snake characterization of `seamZigZagOne`, degree `1 → 2`.** The concrete
 section-free zig-zag `seamZigZagOne` realises the fixed-point snake connecting map
 `δ_fp 1 2` on cocycle representatives: transported through the source degree-1 cycle
@@ -3589,7 +3588,6 @@ lemma augZZ_les_δ_zero_residual_signed :
     sub_neg_eq_add]
   exact (S.x_L0_add_x_R0_eq_d₀₁_coordWitness0 p s).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Group-cohomology side of the degree-`0` δ-square.** The coefficient
 connecting map `groupCohomology.δ S.hX 0 1 : H⁰(G,X₃) ⟶ H¹(G,X₁)`, read on the invariants
 `(X₃)ᴳ ≅ H⁰(G,X₃)` via `groupCohomology.H0Iso X₃` (source) and transported through
@@ -3604,7 +3602,7 @@ Proof route (mirror of the crux `seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne
 reconstruct the augmentation pullback `P` underlying `seamZigZagZero`, whose second
 projection `snd : P ⟶ F(X₃)` is epi, so it suffices to check the identity after
 precomposition with `snd`.  Its defining descent `snd ≫ inducedZeroMap = φ =
-toSeam ≫ cokernel.π (F augCorestriction₁)` (`hdesc`, via `with_unfolding_all`) and
+toSeam ≫ cokernel.π (F augCorestriction₁)` (`hdesc`, via `augZZSnd_comp_seamZigZagZero`) and
 the target-side inverse-form identification `cokernelπ_comp_h1CokerIso_inv` of the
 `R₁` augmentation-seam SES reduce the goal to the irreducible residual δ-vs-δ core
 `hres`, a pure connecting-map identity at the underlying (invariants) level between
@@ -3717,7 +3715,6 @@ theorem les_δ_zero_comp_augH1CokerIso :
   rw [reassoc_of% hres]
   simp only [Preadditive.neg_comp, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Snake characterization of `seamZigZagZero`, degree `0 → 1`.** The concrete
 section-free zig-zag `seamZigZagZero` realises the fixed-point snake connecting map
 `δ_fp 0 1` on cocycle representatives: transported through the degree-0 source
@@ -3969,7 +3966,6 @@ theorem les_δ_one_stageA_seamδNaturality :
   -- The `R₁` row-δ at `1 2` is defeq to `(augSeamδIso R₁ 0).hom`.
   exact key
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Crux cokernel identification (degree `1 → 2`, group-cohomology side).** The
 group-cohomology connecting map `δ` of the horizontal induced-seam SES
 `0 → seam₁ 0 → seam₂ 0 → seam₃ 0 → 0` (`seamShortComplex 0`), read at degrees
@@ -5203,7 +5199,6 @@ lemma residualLiftsAt (n : ℕ) (p : S.seamZZPullback n) :
     S.seamMapG_y_L n p, S.seamCorestriction_y_R n p, S.seamMapF_x_L n p,
     S.interiorSeamMapF_x_R n p, fun s => S.x_L_add_x_R_eq_d₀₁_coordWitness n p s⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Interior crux cokernel identification (degree `0 → 1`, group-cohomology
 side).** The connecting map `δ (seamShortComplex (m+1)) 0 1 :
 H⁰(seam₃ (m+1)) ⟶ H¹(seam₁ (m+1))` of the horizontal seam SES, transported

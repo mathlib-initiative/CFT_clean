@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l49-3
 title: "Port 5 ClassFormations module(s), import level 49, slab 17: FiniteNakayamaTatePontryaginApply, HomLayerCoeffReductionInfNat, SeamCompactLayer, TateLESConnectingUnbounded, TateSurjInflationDelta"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l08-2, port-classformations-l14-4, port-classformations-l19-1, port-classformations-l19-2, port-classformations-l43-2, port-classformations-l47-4, port-classformations-l48-2, port-classformations-l48-3]
 summary: "Port 5 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

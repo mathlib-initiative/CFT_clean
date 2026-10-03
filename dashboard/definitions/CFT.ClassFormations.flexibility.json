@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexibility",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `flexibility_inv : (flexibility hlc F hcl hi).inv = F.flexibilityComparison i hi := rfl` (`@[simp]`) in TateLES.lean; the consumer `flexibility_hom_comp_flexibilityLimitπ_comp_inclusion` now rewrites `← flexibility_inv` and closes with `Iso.hom_inv_id_assoc` instead of typing `(flexibility …).hom_inv_id` against `… ≫ flexibilityComparison = 𝟙`.",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityProjectionNaturality CFT.ClassFormations.TateLES: before, `flexibility_hom_comp_flexibilityLimitπ_comp_inclusion` FAIL hidden, needs [CFT.ClassFormations.flexibility]; after, 0 fails in both modules (`flexibility_inv` is the rfl-api unfolding point)."
+  }
+ ],
+ "reason": "Not tagged: `flexibility` is `(asIso flexibilityComparison).symm` behind a `haveI : IsIso` case split, not a pure relabel; the one fact consumers need (its `.inv`) is given as an rfl API lemma.",
+ "task": "port-classformations-l40-1",
+ "date": "2026-10-03"
+}

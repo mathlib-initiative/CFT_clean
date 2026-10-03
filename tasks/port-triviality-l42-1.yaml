@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-triviality-l42-1
 title: "Port 1 Triviality module(s), import level 42, slab 16: Sylow"
 status: open
-priority: default
+priority: high
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l31-1, port-profinitecohomology-l33-1, port-profinitecohomology-l41-1, port-triviality-l01-1]
 summary: "Port 1 module(s) of CFT.Triviality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
 description: |

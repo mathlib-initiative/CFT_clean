@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSectionFibreFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on `unSectionFibreFunctor` (functor literal `obj V := unSectionFibreObj F hlc z V`, `map` = restricted `layerUniversalNormsTransitionHomology`)",
+   "outcome": "worked",
+   "evidence": "seamcheck CFT.ClassFormations.FlexibilityUNCarrierSection: before the tags `flexibilityLimit_UNcarrier_coherent_section` needed [unSectionFibreFunctor, Set.Nonempty, unSectionFibreObj, Functor.sections]; after (.lake/seams.json) needs only [Set.Nonempty, CategoryTheory.Functor.sections], hidden ours 0; module build green"
+  }
+ ],
+ "reason": "the functor's `obj`/`map` are known terms (analogue of the tagged `unFibreFunctor`/`residualHomologyFibreFunctor`); sections of `unSectionFibreFunctor ⋙ forget` are read as fibre elements, which needs `obj` to reduce",
+ "task": "port-classformations-l36-1",
+ "date": "2026-10-03"
+}

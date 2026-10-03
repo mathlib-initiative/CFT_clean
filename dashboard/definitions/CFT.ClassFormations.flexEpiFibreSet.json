@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.flexEpiFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_flexEpiFibreSet` (Iff.rfl); `flexEpiFibreMap_mem`, `flexEpiFibreSet_isClosed` rewrite with it instead of `simp only [flexEpiFibreSet, Set.mem_setOf_eq]`; `flexEpiFibreSet_nonempty` and `flexEpiFibreSectionsFree` go through `.mpr`/`.mp`",
+   "outcome": "worked: no failing theorem names the definition; remaining sets are convention (`Set.Nonempty`, `Functor.sections`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityEpiFibreSystem -> hidden_needs_ours 4 -> 0"
+  }
+ ],
+ "reason": "Set-builder definition; its membership lemma is the Mathlib idiom for the unfolding point (precedent: CFT.ClassFormations.FlexibleFamily.flexTateZeroFibreSet).",
+ "task": "port-classformations-l38-1",
+ "date": "2026-10-03"
+}

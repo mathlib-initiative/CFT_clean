@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-duality-l68-1
 title: "Port 2 Duality module(s), import level 68, slab 19: FiniteLayerPairingReconcileNonpos, FiniteLayerPairingReconcilePos"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l23-1, port-classformations-l49-3, port-classformations-l58-1, port-classformations-l59-1, port-classformations-l60-1, port-classformations-l65-1, port-classformations-l66-1, port-duality-l49-3, port-duality-l50-3, port-duality-l52-1, port-duality-l53-2, port-duality-l67-1, port-finitereciprocity-l53-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
 description: |

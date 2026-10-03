@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l41-2
 title: "Port 2 ClassFormations module(s), import level 41, slab 16: FlexibilityCoeffNaturality, TateLESBoundaryZero"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l10-1, port-classformations-l14-2, port-classformations-l14-3, port-classformations-l16-3, port-classformations-l17-2, port-classformations-l25-1, port-classformations-l29-1, port-classformations-l34-1, port-classformations-l35-1, port-classformations-l35-2, port-classformations-l37-1, port-classformations-l38-1, port-classformations-l38-2, port-classformations-l39-1, port-classformations-l39-2, port-classformations-l40-1, port-classformations-l40-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
 description: |

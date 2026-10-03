@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l48-2
 title: "Port 6 ClassFormations module(s), import level 48, slab 17: CleanFiniteTateDuality, DualFreeBiproductIso, FiniteLayerDegOneTNPontryagin, FiniteNakayamaTatePontryaginNat, FiniteNakayamaTateReciprocity, HomLayerReducedInflation"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l03-1, port-classformations-l47-3, port-classformations-l47-4, port-finitereciprocity-l47-1, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-profinitecohomology-l22-1, port-tatenakayama-l21-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

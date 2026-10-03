@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l52-2
 title: "Port 6 ClassFormations module(s), import level 52, slab 18: DeflationCupProjectionGen, DeflationCupProjectionLeg, ReciprocitySurjInflGamma, RelativeHomTN, TateDeltaZeroBoundaryPMap, TateDeltaZeroBoundaryPMapGen"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l02-1, port-classformations-l03-1, port-classformations-l04-1, port-classformations-l21-1, port-classformations-l44-3, port-classformations-l46-3, port-classformations-l47-4, port-classformations-l48-2, port-classformations-l48-3, port-classformations-l50-2, port-classformations-l51-2, port-classformations-l51-3]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
 description: |

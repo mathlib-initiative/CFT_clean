@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l47-3
 title: "Port 6 ClassFormations module(s), import level 47, slab 17: CofinalLayerHomTNNonposResidualPrimalMatchMid, FiniteLayerDegOneTNChar, FiniteNakayamaTatePontryagin, GenuineHomFixedRepIso, HomLayerCoeffReduction, HomLayerDegreeOneCoeffTransport"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l46-3, port-finitereciprocity-l46-1, port-profinitecohomology-l01-6, port-profinitecohomology-l02-3, port-profinitecohomology-l07-2, port-profinitecohomology-l20-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

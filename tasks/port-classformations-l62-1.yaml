@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l62-1
 title: "Port 6 ClassFormations module(s), import level 62, slab 19: CofinalLayerF2DomainCoeff, CofinalLayerF2ResidualCore, CofinalLayerHomTNNonposResidualPrimalMatch, CofinalLayerHomTNPosResidualCoeffTransportFactor, FiniteNakayamaTatePontryaginNatDeflGenuineCup, ResidualTateSurjInflationTransport"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l47-3, port-classformations-l48-2, port-classformations-l49-2, port-classformations-l50-2, port-classformations-l56-1, port-classformations-l61-1, port-classformations-l61-2]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 19; per-definition attempt budget: 25 tool calls)."
 description: |

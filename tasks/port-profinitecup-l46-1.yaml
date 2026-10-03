@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecup-l46-1
 title: "Port 1 ProfiniteCup module(s), import level 46, slab 17: Compat"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l01-1, port-classformations-l06-1, port-classformations-l42-2, port-classformations-l45-1, port-classformations-l45-2, port-cup-l10-1, port-cup-l21-1, port-profinitecohomology-l23-1, port-profinitecohomology-l26-1, port-profinitecohomology-l32-1, port-profinitecup-l26-1, port-profinitecup-l27-1, port-profinitecup-l27-2, port-profinitecup-l29-1, port-profinitecup-l30-1, port-profinitecup-l32-1, port-profinitecup-l41-1, port-profinitecup-l44-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

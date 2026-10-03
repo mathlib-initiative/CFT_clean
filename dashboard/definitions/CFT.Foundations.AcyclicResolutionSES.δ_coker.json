@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolutionSES.δ_coker",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; with cokerSnakeInput tagged too, π_seamCorestriction_comp_δ_coker's load-bearing ours set falls from [cokerSnakeInput, δ_coker] to [] (only Mathlib `HomologySequence.snakeInput` etc. remain)",
+   "evidence": "seamcheck .lake/seams5.json (untagged) vs .lake/seams6.json (tagged)"
+  }
+ ],
+ "reason": "Transparent wrapper: `(S.cokerSnakeInput m).δ`.",
+ "wrapper": "`(S.cokerSnakeInput m).δ`",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

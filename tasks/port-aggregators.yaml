@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-aggregators
 title: "Port the part aggregator modules (ClassFormations, Triviality, Cup, TateNakayama, Duality, FiniteReciprocity, Cyclic, ProfiniteCup, ProfiniteCohomology) and wire CFT.lean once every slab has landed"
 status: open
-priority: default
+priority: high
 depends_on: [port-slab-20-finalize]
 summary: "The lakefile builds every module under CFT/ (globs), so the aggregators were not needed during the port; port them last from `port-source`, drop imports of modules this repository retired, and make `CFT.lean` import every part. Gate must pass."
 description: |

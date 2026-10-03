@@ -1,0 +1,35 @@
+schema_version: '1'
+id: port-debt-foundations-acyclicresolution-1-1
+title: 'Debt reduction: CFT.Foundations.AcyclicResolution — collapse the seven local pullback zig-zag rebuilds onto the shared seamZZ*/augZZ* data'
+status: open
+priority: default
+depends_on: []
+summary: 'Seven proofs in CFT/Foundations/AcyclicResolution.lean (pOne_seamZigZagOne, augCorestriction_comp_seamZigZagOne,
+  seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne, les_δ_zero_comp_augH1CokerIso, pZero_seamZigZagZero,
+  π_seamCorestriction_comp_δ_coker, interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag) are 98-164 lines long because
+  each rebuilds the pullback zig-zag (ι₃, P, fst, snd, q, h, hker, toSeam, ~50 lines) that the module already provides
+  as seamZZPullback/Fst/Snd/H/ToSeam n and augZZ*. Restate the steps on the shared data (rule 7 extraction).'
+description: |
+  Follow-up of port-debt-foundations-acyclicresolution-1 (which made seamZigZagOne / seamZigZag m / seamZigZagZero
+  `Abelian.epiDesc` of the shared data, added the descent lemmas `seamZZSnd_comp_seamZigZagOne`,
+  `seamZZSnd_comp_seamZigZag`, `augZZSnd_comp_seamZigZagZero` and the uniqueness lemmas `seamZZToSeam_eq_of`,
+  `augZZToSeam_eq_of`, `augZZ_kill`, and removed every `with_unfolding_all`).
+
+  Each of the seven proofs listed in the summary still opens with a local `set ι₃ … set P … set fst … set snd …
+  set q … set h … set hker … set toSeam … set φ` block and its calc proofs (`hq`, `hcocyc`, `hinv`, `htoSeam_ι`), then
+  identifies `toSeam` with `S.seamZZToSeam n` (resp. `S.augZZToSeam`) through `*ToSeam_eq_of`. Each carries a
+  `-- Length (rule 7)` comment pointing here.
+
+  How: in each proof replace the local block by the shared data: `snd` → `S.seamZZSnd n` (tagged, pullback.snd),
+  `fst` → `S.seamZZFst n`, `h` → `S.seamZZH n` with `S.seamZZH_f n`, `toSeam` → `S.seamZZToSeam n` with
+  `S.seamZZToSeam_ι n`, the pullback condition → `S.seamZZ_condition n`, Epi of snd → `S.epi_seamZZSnd n`; the
+  degree-0 proofs use `augZZSnd/augZZFst/augZZH/augZZToSeam`, `augZZH_f`, `augZZToSeam_ι`, `augZZ_condition`
+  (augZZ_condition is in dashboard/seam-baseline.json: use it, do not edit it). `hdesc` becomes the descent lemma
+  directly. The `δ_eq` steps take `x₃ := S.seamZZSnd n ≫ F.map (kernel.ι _)`, `x₂ := S.seamZZFst n`,
+  `x₁ := S.seamZZH n`. Index arithmetic: `seamZZ* (m + 1)` is stated at `m + 1 + 1`; rewrite or pass terms (do not
+  `change`). Expected: each proof shrinks by ~50 lines; none may gain a flag, a `change`, or a hidden `ours` row
+  (run `python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache auto --out .lake/seams.json
+  CFT.Foundations.AcyclicResolution`, then `bash scripts/port-gate.sh`). Statements must not change
+  (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/AcyclicResolution.lean`).
+notes: |
+  Filed 2026-10-03 by port-debt-foundations-acyclicresolution-1.

@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-duality-l54-2
 title: "Port 6 Duality module(s), import level 54, slab 18: CoordinateAgreementPosThetaLayer, FiniteLayerDegOnePontryaginCoord, PSylowDualExactRow, PairingCompatQuotient, PrimeToPTorsionTateVanish, TateProfiniteOnePadicPrimaryBridge"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l48-2, port-duality-l02-1, port-duality-l03-1, port-duality-l09-1, port-duality-l47-2, port-duality-l53-2, port-profinitecohomology-l30-1, port-profinitecohomology-l32-1]
 summary: "Port 6 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
 description: |

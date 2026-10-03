@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolutionSES.inducedZeroMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; seamcheck-load-bearing",
+   "evidence": "seamcheck with this tag (and the other elaboration-dead tags) removed (.lake/seams3.json) names it in the load-bearing set of 1 theorem(s): les_δ_zero_comp_augH1CokerIso; with the tag (.lake/port-seams.json, final gate run) it no longer appears."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): `cokernel.desc _ S.seamZigZagZero _` — one Mathlib term around our zig-zag. Tagging it lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "`cokernel.desc _ S.seamZigZagZero _` — one Mathlib term around our zig-zag",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

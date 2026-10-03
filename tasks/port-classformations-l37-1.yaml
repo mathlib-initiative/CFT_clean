@@ -1,8 +1,8 @@
 schema_version: "1"
 id: port-classformations-l37-1
 title: "Port 1 ClassFormations module(s), import level 37, slab 15: FlexibilityNormImage"
-status: open
-priority: default
+status: complete
+priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l06-1, port-classformations-l12-1, port-classformations-l21-1, port-classformations-l23-1, port-classformations-l24-1, port-classformations-l26-1, port-classformations-l29-1, port-classformations-l35-1, port-classformations-l36-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
 description: |
@@ -58,3 +58,16 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/DeflationCupProjectionGenuine.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 58. Moved to `port-classformations-l58-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerF2Collapse.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 60. Moved to `port-classformations-l60-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 37).
+  2026-10-03 (port-classformations-l37-1, worker): FlexibilityNormImage ported, green, GATE PASS.
+  - Retired names: `CFT.Foundations.tateCohomologyFunctor` -> Mathlib `tateCohomologyFunctor` (existing map row, 6 sites).
+  - Warnings fixed: dropped the duplicate inner `variable [TotallyDisconnectedSpace G]` (overlappingInstances; the outer one stays,
+    `iInf_transition_range_le_inclusion` needs it); `haveI` -> `have` (2); unused statement binder `hi` in
+    `iInf_transition_range_le_inclusion` now consumed in the proof (`hi.trans (by norm_num)` for the bridge's `i ≤ 0`) instead of
+    renaming it; `show` in `flexibilityLimit_mono_of_inclusion` replaced by `rw [ModuleCat.hom_comp, LinearMap.comp_apply,
+    ModuleCat.hom_zero, LinearMap.zero_apply]`.
+  - Seams: 1 hidden upstream-only (`iInf_transition_range_le_inclusion`: `fun _ => rfl` / `ext x; rfl` for the submodule
+    inclusion `incl'`, needs Submodule.inclusion / Rep.subtype / IntertwiningMap.comp — Mathlib only); left as allowed. 0 ours.
+  - No tags, no map entries, no erw, no long proofs.
+  Lessons:
+  - next time, when the unusedVariables linter flags a statement binder (`hi`) that the source fed to `by omega`, consume it explicitly in the proof (`hi.trans (by norm_num)`) rather than renaming it to `_hi` — no signature change for sigdiff to judge.
+  - next time, for a duplicated section instance (outer `variable` + inner `variable [X]`), delete only the inner line and rebuild: deleting both broke `failed to synthesize TotallyDisconnectedSpace G` in two proofs.

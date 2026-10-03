@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l33-1
 title: "Port 2 ClassFormations module(s), import level 33, slab 14: InflationIsoTrivialLayer, ResidualNormImageChainCycleCompact"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l08-1, port-classformations-l26-1, port-classformations-l29-2, port-classformations-l32-1, port-profinitecohomology-l04-1, port-profinitecohomology-l05-2, port-profinitecohomology-l24-1, port-profinitecohomology-l32-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,20 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteNakayamaTatePontryaginNatInfl.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 54. Moved to `port-classformations-l54-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteNakayamaTatePontryaginNatDefl.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 54. Moved to `port-classformations-l54-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 33).
+  2026-10-02 (worker): both modules ported, green, gate-clean.
+  - InflationIsoTrivialLayer: `fixedRep A` -> `Rep.quotientToInvariants A` (map row `fixedRep`); the declaration name
+    `isTrivial_res_fixedRep_quotOfQuot` is kept. The port-source body of `isIso_inflationMap_one_of_trivial_below`
+    re-derived the whole third-isomorphism transport (`infTransEquiv`, ε/ε', `map_hom_congr`) and the H1InfRes
+    mono/epi argument; both are already the landed `isIso_inflationMap_one` (ContinuousInflationRestriction), so the
+    proof is now the hypotheses packaging + one `exact`. `haveI`→`have`, `omit … in` for unused section instances.
+  - ResidualNormImageChainCycleCompact: file-level `attribute [local instance] Fintype.ofFinite` deleted (nothing
+    needed it); `letI`/`haveI`→`let`/`have` (Prop goals); `omit … in` for unused `[TotallyDisconnectedSpace G]`
+    / `[Finite (G ⧸ U.toSubgroup)]`.
+  - seamcheck: hidden `ours` = 0 in both; remaining fails need only Mathlib definitions (`Set.Iic`,
+    `CochainComplex.ConnectData.*`, `Representation.ofQuotient`, …). No tags, no declared seams, no erw, no proof > 40 lines.
+  Lessons:
+  - Next time a port-source proof re-derives the ε' third-isomorphism transport for `inflationMap`, grep
+    ContinuousInflationRestriction first: `exists_iso_comp_inf_eq_inflationMap`/`isIso_inflationMap_one`/`mono_inflationMap`
+    already package it, and calling them removes every retired name (`infTransEquiv`, `map_hom_congr`) from the proof.
+  - Next time a module carries `attribute [local instance] Fintype.ofFinite`, delete it and build before replacing it
+    with per-declaration instances: here (as in l24-1) nothing used it.

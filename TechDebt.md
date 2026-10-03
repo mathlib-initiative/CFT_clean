@@ -11,7 +11,7 @@ tracker, and it is generated.
 | **III. Log** | what we actually did — every campaign, every failure | *append-only*, newest last |
 | **IV. Mathlib TODOs** | the Mathlib changes this repo wants: the exact change, where it goes, what it retires here | *curated* — update an entry when its PR opens or lands; live status is in `roadmap.json` |
 
-Last updated: **2026-10-03** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 13 closed (§P13, §F40; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
+Last updated: **2026-10-03** (Lean `v4.35.0-rc3`, Mathlib `8de4fb7272`; latest entries: slab 13 closed (§P13, §F41; its lessons sharpened into Part II §8, §12, §13, §17, §20, §21), idle-slot debt reduction (§F40, Edison), slab 12 closed (§P12, §F39; its lessons sharpened into Part I §9, Part II §8, §10, §13, §16, §20, §21), slab 11 closed (§P11; its lessons sharpened into Part II §8, §10, §20, §21), the sorry campaign
 (§C24: all four licensed sorries proved; Part II §22, §20; Part IV M45–M48), the sorry gate (§D),
 §F33, slab 10 closed (§P10; its lessons sharpened into Part I §3, Part II §8, §13, §17, §20, §21), slab 9 closed (§P9, §F37; its lessons sharpened into Part I §9, Part II §8, §12, §13, §16, §20, §21), slab 8 closed (§P8, §F36; its lessons sharpened into Part II §8, §12, §20, §21), slab 7 closed (§P7; its lessons sharpened into Part II §8, §13, §16, §20, §21), slab 6 closed (§P6, §F35; its lessons sharpened into Part I §4, Part II §8, §12, §13, §20, §21), slab 5 closed (§P5, §F34; its lessons sharpened into Part II §8, §13, §20, §21), slab 4 closed
 (§P4; its lessons sharpened into Part I §6A.6, Part II §8, §10, §12, §13, §20, §21), slab 3 closed
@@ -1638,6 +1638,8 @@ instead of an option. Tracked as debt: 170 sites in 47 files.
     compile k), so one whole-file compile tests a site in every proof at once (`port-slab-02-fix-1`).
   - Next time an `erw` carries the "BUMP (A.1): tuple typed `Fin (termEntries ↑p)`" comment, grep
     `CFT/Cup/Diagonal.lean` for the primed `_single'` restatement first: it turns the `erw` into a plain `rw` for free
+  - Debt-reduction tasks on landed modules (`port-debt-*`, Edison's 2026-10-03 principle) follow this recipe and §F40's
+    no-hiding test: a `change`-only bridge or a flag↔`erw` swap is not a reduction.
     (`port-cup-l08-2`).
   - A rewrite that errors "did not find" right after a `simp only` naming the same lemma is dead, not a seam:
     `erw [Rep.hom_tensorHom, …]` after `simp only […, Rep.hom_tensorHom]` fails because the simp set already did the
@@ -5763,7 +5765,40 @@ it judged and try the cure your own annotation names (slab-9 report §5, §7 ite
   convert it; when a port-source statement fails to synthesize an instance nobody provides, compare `#check @callee` here and
   at `port-source` before adding a binder downstream. sigdiff compares text, not elaborated types (§F36, §21).
 
-### F40. The in-run ours-blocked check skipped a seam behind a heartbeat-`DEFAULT-FAIL` row (slab 13)
+### F40. Debt reduction in the port's idle slots: porting first, and reduction is not hiding (Edison, 2026-10-03)
+
+- **The principle (Edison, 2026-10-03).** "If there's a porting job, that's definitely the priority, but if we have extra
+  space for other agents, then do debt reduction on `set_option`s and `erw`s on earlier modules — reduction is NOT hide
+  the debt." Context: at levels 33–40 the import graph is three chains (ClassFormations, ProfiniteCohomology, ProfiniteCup)
+  three to five modules wide, so 3–4 of the orchestrator's 12 worker slots carry the port for about a day and the rest idle.
+- **Priority is enforced by the scheduler, not by hand.** Every open `port-*` chunk and finalize task carries
+  `priority: high`; debt tasks are `priority: default`, so a chunk that becomes dispatchable always takes the next free
+  slot (tend orders ready tasks `max` > `high` > `default`, FIFO within a level). At most 4 debt tasks are open at a time —
+  the staging merge gate is serial and a gate run on a 2 kloc module takes 25–45 min; more would slow the chunks.
+- **What counts as reduction.** A `set_option … in` or an `erw` is reduced only when the line is gone *and* the proof is
+  honest at the standard transparency: fix at the definition (`@[implicit_reducible]` on a transparent wrapper, with its
+  `dashboard/definitions/` verdict), an API lemma at the goal's spelling (`_apply`, `_hom`, the restated source lemma) used
+  by plain `rw`/`simp`, a `@[simp]` junction lemma, proof restructuring (Part I §13), or — for `maxHeartbeats`/`maxRecDepth`
+  — a genuinely cheaper proof. The order of preference is Part I §10's.
+- **What is hiding, and is rejected.** Swapping the flag for a `change`/`show`-only bridge (the dashboard counts `change` as
+  soft debt: that number must not rise); swapping `erw` for a flag or a flag for `erw`; moving a marker onto the definition
+  (def-level markers are the §P3 debt); `simp`/`unfold` of our own `def` that the seam checker then reports as a hidden
+  `ours` seam; a file-level option; a `sorry`; any statement or hypothesis change (`port_gate_check.py sigdiff port/cft` on
+  the module must print `rule 5 OK`). The two mechanical sweeps (§C6, §C19) already removed every flag the compiler did not
+  insist on, so every remaining site is load-bearing: a debt task is proof and definition work under the per-definition
+  budget (PORT_STANDARD §3), not a sweep.
+- **Measured, per task, in the task's notes:** the module's `set_option`/`erw`/`change` counts before and after
+  (`python3 dashboard/generate.py` or the `grep -c` of the three patterns), `seamcheck.py` on the module before and after
+  (hidden `ours` 0 both times; declared count down by the markers removed), `GATE PASS`. Every site that stays gets a reason
+  the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose
+  definitions have verdicts — inherited modules (`Foundations.*`, `TateNakayama.*`) carry hundreds of markers with no
+  annotation at all, and closing that gap is part of the task even where nothing can be removed.
+- **Where the tasks come from.** `tasks/port-debt-<part>-<module>-<n>.yaml`, one module per task (disjoint files, so two
+  debt tasks never conflict), chosen by the per-module inventory of landed modules (scoped core flags + `erw`; 2026-10-03:
+  793 flags — 542 `respectTransparency`, 59 heartbeat — and 459 `erw` in 252 landed modules; the top ten modules hold a
+  quarter of it). Lessons go in the task's `notes:` like any chunk's; the next finalize harvests them.
+
+### F41. The in-run ours-blocked check skipped a seam behind a heartbeat-`DEFAULT-FAIL` row (slab 13)
 
 - **What happened.** `port-slab-12-finalize-1` moved the ours-blocked check into seamcheck, selecting uncaptured rows whose
   recorded `needs` names an `ours` constant. `TateLES.tateProfiniteLES_exact₁` was uncaptured with `default: DEFAULT-FAIL` and
@@ -6281,7 +6316,7 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   tateProfiniteLES_exact₂` (1228 s) and left `TateLESAMiddleLimitCompact.unTateMiddleContα` undecided (> 70 min; the two-run probe timed
   out too; OK at 4M before two later tags; carried by `port-slab-13-followup-1`). It does not look at a heartbeat-`DEFAULT-FAIL` row whose
   (prefix) trace names no `ours` constant: of `TateLES.tateProfiniteLES_exact₁`/`_exact₃`, probed by hand, **`_exact₁` FAILED** —
-  `simp only [tateProfiniteδNeg]` — fixed proof-only (§F40; tool task `port-slab-13-finalize-1`). A probe's error is cut at 4000
+  `simp only [tateProfiniteδNeg]` — fixed proof-only (§F41; tool task `port-slab-13-finalize-1`). A probe's error is cut at 4000
   characters, before the `≠` side: raise `.take` in a copy to read which def unfolds. Two declared `.types false` rows of `TateLES` with Mathlib-only needs had no annotation; the gate does not ask
   for one (`upstream` added here).
 - **What the chunks taught.** API-lemma verdicts are used by `rw [X_apply …]` with explicit witnesses (four chunks, §8); extracting
@@ -6289,7 +6324,7 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   `erw`s are tested in batch scratch copies (§20); two parallel chunks added the same API lemma to a landed module (§21).
 - **Cost.** Slab seamcheck 32 min wall (TateLES alone for the last 12 min: 743 s of minimisation plus a 1175 s ours-blocked check);
   extras 8 min in parallel; 6M probes 11–20 min per row, one process each; the fix compiled on a scratch olean in 7 s. One session.
-- **Where the lessons went.** §F40; Part II §8 (api-lemma `rw`, marker-free ≠ seam-free, term-mode reassociation, `↑0` paths, wrapper
+- **Where the lessons went.** §F41; Part II §8 (api-lemma `rw`, marker-free ≠ seam-free, term-mode reassociation, `↑0` paths, wrapper
   batches), §12 (multi-goal after `rw [_ _ x]`, `maxHeartbeats` comment placement), §13 (grep the defining module/sibling/twin; generic
   extraction), §17 (`invLimEval_apply` under `⊗ₜ`), §20 (heartbeat bumps in batch; `blockours` None/HB-TIMEOUT; Lean time vs wall;
   `difficult` from the failing tactic), §21 (duplicate API lemmas across chunks; `open … TopRep` spin). Sources: the `Lessons:` blocks of

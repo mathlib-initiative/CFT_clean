@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolution.comparisonBicomplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; seamcheck-load-bearing",
+   "evidence": "seamcheck with this tag (and the other elaboration-dead tags) removed (.lake/seams3.json) names it in the load-bearing set of 5 theorem(s): cochainsRow_quasiIso, cochainsToTotal_quasiIso, fixedPointsAugCol_quasiIso, fixedPointsAugCol_quasiIsoAt_zero, fixedPointsToRow_comp_inhomIso; with the tag (.lake/port-seams.json, final gate run) it no longer appears."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): `(((linearYoneda k _).flip.mapBifunctorHomologicalComplex _ _).obj (barComplex).op).obj R.Y` — a functor composite applied to objects. Tagging it lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "`(((linearYoneda k _).flip.mapBifunctorHomologicalComplex _ _).obj (barComplex).op).obj R.Y` — a functor composite applied to objects",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

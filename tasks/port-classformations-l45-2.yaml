@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l45-2
 title: "Port 1 ClassFormations module(s), import level 45, slab 17: UNSurjectivityColumnFiniteLayerBridgeZero"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l16-3, port-classformations-l42-2, port-classformations-l42-3, port-classformations-l43-2, port-classformations-l44-1, port-classformations-l44-2, port-profinitecohomology-l04-2, port-profinitecohomology-l07-3]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

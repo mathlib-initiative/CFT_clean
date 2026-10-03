@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecohomology-l34-1
 title: "Port 5 ProfiniteCohomology module(s), import level 34, slab 14: ContinuousInfResErrorLayerColim, ContinuousInfResRecSES, ContinuousInfResUSideColimitConjIntrinsic, SeamStabBridgeDelta, TateSeamH1TargetBridge"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l33-2, port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l03-1, port-profinitecohomology-l04-1, port-profinitecohomology-l08-2, port-profinitecohomology-l32-1, port-profinitecohomology-l33-1, port-ruling-contcohom-toprep]
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
 description: |

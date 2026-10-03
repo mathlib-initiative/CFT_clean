@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l48-3
 title: "Port 6 ClassFormations module(s), import level 48, slab 17: LayerShortExactLC, RelativeNakayamaTatePontryaginFaithful, RelativeTNFaithful, ResidualNakayamaTatePontryagin, SeamCompactTie, TateDeltaZeroConcreteGen"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l07-1, port-classformations-l08-2, port-classformations-l10-1, port-classformations-l12-2, port-classformations-l23-1, port-classformations-l41-3, port-classformations-l44-3, port-classformations-l46-3, port-classformations-l47-3, port-classformations-l47-4, port-profinitecohomology-l08-1, port-tatenakayama-l43-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

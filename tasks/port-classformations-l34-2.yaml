@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l34-2
 title: "Port 1 ClassFormations module(s), import level 34, slab 14: TateProfiniteSeamZeroKerRange"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l33-2, port-profinitecohomology-l32-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,14 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 34).
+  Session 1 (2026-10): ported CFT/ClassFormations/TateProfiniteSeamZeroKerRange.lean. Built green verbatim (no retired
+  names, no rc3 idioms needed, no file-level options). Seamcheck initially reported one hidden upstream/convention seam
+  (needs LinearMap.toAddMonoidHom, AddEquiv.toAddMonoidHom, Function.Injective); removed it in the proof only:
+  `simp only [comp_apply, coe_toAddMonoidHom, toAddMonoidHom_coe] at hnat` -> the same lemmas via `rw … at hnat`, and
+  `bridge.injective hbridge` -> `(EquivLike.apply_eq_iff_eq _).mp hbridge`. Now 0 failing theorems; statement unchanged;
+  no tags, no declared seams, no annotations, no map entries. GATE PASS.
+  Lessons:
+  - next time, when seamcheck flags `simp only [<rfl coe lemmas>] at h` (e.g. `AddEquiv.coe_toAddMonoidHom`,
+    `LinearMap.toAddMonoidHom_coe`), replay the same lemmas with `rw … at h`: simp's dsimp step casts by defeq, rw's motive does not.
+  - next time, prefer `(EquivLike.apply_eq_iff_eq _).mp h` over `e.injective h`: applying `Function.Injective` as a function
+    needs it unfolded (seamcheck `NOT-A-PI Function.Injective`).

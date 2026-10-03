@@ -90,7 +90,12 @@ SEAM_HB="${PORT_GATE_HB_RECHECK:-40000000}"
 # within 600 s of the 3600 s module timeout); the pre-fix TateLES (f367ec199^, as CFT.Scratch.TateLESPre): 3016 s, the
 # slab-13 seam reported (tateProfiniteLES_exact₁ FAIL 640 s, gate FAIL); ClassFormations.TateLESAMiddleLimitCompact:
 # 1290 s, unTateMiddleContα HB-TIMEOUT 1232 s (selected already: its trace names `ours`). Follow-up on the wall cost:
-# task port-slab-13-finalize-1-1.
+# task port-slab-13-finalize-1-1: seamcheck now defers each selected row's check to a check-only Lean process of its own
+# (started as soon as the slice writes the row, sharing the --jobs slots), so the checks run in parallel with the slice and
+# with each other. Measured 2026-10-03, gate settings, run side by side: TateLES 2980 s wall before -> 1541 s after (the
+# 1185 s exact₂ HB-TIMEOUT check is now the critical path; rows, statuses and JSON identical apart from timings and the
+# HB-TIMEOUT error's location text); ProfiniteCup.LayerCorProjection 352 s -> 354 s (1 deferred check, 2 s);
+# TateLESAMiddleLimitCompact 18 s -> 18 s (no selected row since port-slab-13-followup-1 decided unTateMiddleContα).
 # PORT_GATE_UNCAPTURED_CHECK overrides the budget (0 = off).
 SEAM_BO="${PORT_GATE_UNCAPTURED_CHECK:-1000000}"
 python3 dashboard/tools/seamcheck.py --repo . --jobs "${PORT_GATE_JOBS:-6}" --timeout "${PORT_GATE_SEAM_TIMEOUT:-3600}" --cache "$SEAM_CACHE" --upstream "$SEAM_UPSTREAM" --hb-recheck-units "$SEAM_HB" --uncaptured-ours-check-units "$SEAM_BO" --out .lake/port-seams.json "${MODS[@]}" >/dev/null 2>.lake/port-seams.log \

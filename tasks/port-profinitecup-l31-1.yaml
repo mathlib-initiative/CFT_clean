@@ -75,7 +75,7 @@ notes: |
     as `(congrArg Subtype.val hxv).symm`; final Zero `rfl` replaced by `ZeroMemClass.coe_zero`/`Pi.zero_apply` rewrites.
     seamcheck: forget₂/LinearMap.toAddMonoidHom needs gone; still hidden upstream-only with needs [Zero.zero] (convention set):
     the `0` of `hxv`'s statement lives in the `forget₂ … .obj` carrier and differs from the Submodule zero only by instance
-    unfolding — statement-intrinsic. Trailing whitespace in the four Stage1 docstring lines stripped. Gate re-run: see final report.
+    unfolding — statement-intrinsic. Trailing whitespace in the four Stage1 docstring lines stripped. Gate re-run: GATE PASS (full build green, hidden ours 0).
   Lessons:
   - Next time a hypothesis is stated as `(forget₂ …).map f x = 0`, `rw [… at h ⊢]` the forget₂ bridge first and use
     `congrArg Subtype.val h` instead of restating `0`'s coercion: a hand-written `↑0 = 0` picks a different `Zero` instance

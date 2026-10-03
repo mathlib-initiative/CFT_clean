@@ -216,6 +216,7 @@ degree and the second (inner) index `i₂ = q` is the `Y`-degree, so
 `(comparisonBicomplex.X p).X q = Hom_G(P_p, Y^q)`.  Downstream edge maps must
 respect this `(p, q)` orientation. -/
 -- blueprint.tex foundations:acyclic-resolution: comparison bicomplex Hom_G(P_p, Y^q)
+@[implicit_reducible]
 noncomputable def comparisonBicomplex :
     HomologicalComplex₂ (ModuleCat k) (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   ((((linearYoneda k (Rep k G)).flip).mapBifunctorHomologicalComplex
@@ -226,6 +227,7 @@ instance : (R.comparisonBicomplex).HasTotal (ComplexShape.up ℕ) :=
 
 /-- The total complex of the comparison bicomplex `Hom_G(P•, Y•)`. -/
 -- blueprint.tex foundations:acyclic-resolution: total complex of Hom_G(P_p, Y^q)
+@[implicit_reducible]
 noncomputable def comparisonTotal : CochainComplex (ModuleCat k) ℕ :=
   R.comparisonBicomplex.total (ComplexShape.up ℕ)
 
@@ -324,6 +326,7 @@ noncomputable def barAug : (Rep.barComplex k G).X 0 ⟶ Rep.trivial k G k :=
 
 /-- The `G`-hom `k → Y^q`, `r ↦ r • w.1`, associated to an invariant
 `w ∈ (Y^q)ᴳ`. -/
+@[implicit_reducible]
 noncomputable def invariantToTrivialHom (q : ℕ)
     (w : (Rep.invariantsFunctor k G).obj (R.Y.X q)) :
     Rep.trivial k G k ⟶ R.Y.X q :=
@@ -476,7 +479,6 @@ noncomputable def fixedPointsAugCol (q : ℕ) :
     change (Rep.barComplex k G).d 1 0 ≫ (barAug ≫ R.invariantToTrivialHom q w) = 0
     rw [← Category.assoc, key, Limits.zero_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The degree-`0` (`haug`) compatibility of `fixedPointsAugCol`: its `f 0`
 component, twisted by the single-object identification, is `R.fixedPointsToRow q`.
 This is exactly the `haug` hypothesis of
@@ -3219,7 +3221,6 @@ noncomputable def seamZigZagOne :
   haveI : Epi (kernelSequence snd).g := ‹Epi snd›
   exact (kernelSequence_exact snd).desc φ hkill
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Snake characterization of `seamZigZagOne`, degree `1 → 2`.** The concrete
 section-free zig-zag `seamZigZagOne` realises the fixed-point snake connecting map
 `δ_fp 1 2` on cocycle representatives: transported through the source degree-1 cycle
@@ -3514,6 +3515,7 @@ the source-side well-definedness `augCorestriction_comp_seamZigZagOne`.  This is
 independently-built induced map; its intertwining with `δ_fp 1 2` is the separate
 δ-square task (`foundations-8-3-4-1-3-3-1-3-2-2`), NOT its definition. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-square: degree-1 induced coker map)
+@[implicit_reducible]
 noncomputable def inducedCokerMapOne :
     cokernel ((Rep.invariantsFunctor k G).map S.R₃.augCorestriction)
       ⟶ cokernel ((Rep.invariantsFunctor k G).map (S.R₁.seamCorestriction 0)) :=
@@ -3644,12 +3646,12 @@ directly (no source-side cokernel quotient, unlike degree 1 whose source `H¹` i
 `seamZigZagZero` itself.  Its intertwining with `δ_fp 0 1` is the separate degree-0
 δ-square task, NOT its definition. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-square: degree-0 induced map)
+@[implicit_reducible]
 noncomputable def inducedZeroMap :
     (Rep.invariantsFunctor k G).obj S.X.X₃
       ⟶ cokernel ((Rep.invariantsFunctor k G).map S.R₁.augCorestriction) :=
   S.seamZigZagZero
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Machine-checked sign of the degree-`0` residual δ-vs-δ core.** On the shared
 augmentation-pullback data (`augZZSnd`/`augZZToSeam`, defeq to the inline
 `snd`/`toSeam` of `les_δ_zero_comp_augH1CokerIso`), the coefficient connecting map
@@ -3707,7 +3709,6 @@ lemma augZZ_les_δ_zero_residual_signed :
     sub_neg_eq_add]
   exact (S.x_L0_add_x_R0_eq_d₀₁_coordWitness0 p s).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Group-cohomology side of the degree-`0` δ-square.** The coefficient
 connecting map `groupCohomology.δ S.hX 0 1 : H⁰(G,X₃) ⟶ H¹(G,X₁)`, read on the invariants
 `(X₃)ᴳ ≅ H⁰(G,X₃)` via `groupCohomology.H0Iso X₃` (source) and transported through
@@ -3862,7 +3863,6 @@ theorem les_δ_zero_comp_augH1CokerIso :
   rw [reassoc_of% hres]
   simp only [Preadditive.neg_comp, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Snake characterization of `seamZigZagZero`, degree `0 → 1`.** The concrete
 section-free zig-zag `seamZigZagZero` realises the fixed-point snake connecting map
 `δ_fp 0 1` on cocycle representatives: transported through the degree-0 source
@@ -4077,6 +4077,7 @@ from `S.X.f/g`, `S.f.f 0`/`S.g.f 0` and the induced seam maps `seamMapF/G 0`; th
 two augmentation squares commute by `aug_compat_f/g` and the corestriction squares
 by `S.f.comm`/`S.g.comm`. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-naturality: 3×3 augmentation seam diagram)
+@[implicit_reducible]
 noncomputable def augSeamSES3x3 : ShortComplex (ShortComplex (Rep k G)) :=
   ShortComplex.mk
     (ShortComplex.homMk (S₁ := S.R₁.augSeamShortComplex) (S₂ := S.R₂.augSeamShortComplex)
@@ -4140,7 +4141,6 @@ theorem les_δ_one_stageA_seamδNaturality :
   -- The `R₁` row-δ at `1 2` is defeq to `(augSeamδIso R₁ 0).hom`.
   exact key
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Crux cokernel identification (degree `1 → 2`, group-cohomology side).** The
 group-cohomology connecting map `δ` of the horizontal induced-seam SES
 `0 → seam₁ 0 → seam₂ 0 → seam₃ 0 → 0` (`seamShortComplex 0`), read at degrees
@@ -4930,6 +4930,7 @@ snake used to build `δ_coker`.  It is deliberately built on the cokernel
 presentation (not on `fixedPoints.homology`), so the resulting connecting map is
 not definitionally a conjugate of `δ_fp`. -/
 -- blueprint.tex foundations:acyclic-resolution (δ_coker: invariants-cokernel row)
+@[implicit_reducible]
 noncomputable def invariantsCokerShortComplex (m : ℕ) : ShortComplex (ModuleCat k) :=
   ShortComplex.mk (S.cokerMapF m) (S.cokerMapG m) (by
     apply (cancel_epi (cokernel.π
@@ -5052,6 +5053,7 @@ cokernel-iso naturality lemmas `cokerIso_naturality_f`/`_g`.  Applied at `m` it 
 the `L₀` transport, and at `m+1` (degree `m+3`) the `L₃` transport, of the cokernel
 snake. -/
 -- blueprint.tex foundations:acyclic-resolution (δ_coker: homology row ≅ coker row)
+@[implicit_reducible]
 noncomputable def cokerHomologyRowIso (m : ℕ) :
     (HomologicalComplex.homologyFunctor
         (ModuleCat k) (ComplexShape.up ℕ) (m + 2)).mapShortComplex.obj
@@ -5517,7 +5519,6 @@ lemma residualLiftsAt (n : ℕ) (p : S.seamZZPullback n) :
     S.seamMapG_y_L n p, S.seamCorestriction_y_R n p, S.seamMapF_x_L n p,
     S.interiorSeamMapF_x_R n p, fun s => S.x_L_add_x_R_eq_d₀₁_coordWitness n p s⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Interior crux cokernel identification (degree `0 → 1`, group-cohomology
 side).** The connecting map `δ (seamShortComplex (m+1)) 0 1 :
 H⁰(seam₃ (m+1)) ⟶ H¹(seam₁ (m+1))` of the horizontal seam SES, transported
@@ -5939,6 +5940,7 @@ equals `im(dᵐ⁻¹ : Yᵐ⁻¹ → Yᵐ)`. -/
 `dᵐ : Yᵐ → Yᵐ⁺¹`, landing in the kernel object `kernelObj (m + 1)` because
 `dᵐ ≫ dᵐ⁺¹ = 0`. -/
 -- blueprint.tex foundations:acyclic-resolution (finite-`G` variant): seam corestriction
+@[implicit_reducible]
 noncomputable def seamCorestriction (m : ℤ) : R.Y.X m ⟶ R.kernelObj (m + 1) :=
   kernel.lift (R.Y.d (m + 1) (m + 1 + 1)) (R.Y.d m (m + 1))
     (R.Y.d_comp_d m (m + 1) (m + 1 + 1))
@@ -5951,13 +5953,13 @@ lemma seamCorestriction_ι (m : ℤ) :
 /-- The **seam short complex** `0 → Kᵐ → Yᵐ → Kᵐ⁺¹ → 0`, built from the inclusion
 `Kᵐ = ker(dᵐ) ↪ Yᵐ` and the corestriction `Yᵐ ⟶ Kᵐ⁺¹` of `dᵐ`. -/
 -- blueprint.tex foundations:acyclic-resolution (finite-`G` variant): seam SES
+@[implicit_reducible]
 noncomputable def seamSES (m : ℤ) : ShortComplex (Rep k G) :=
   ShortComplex.mk (kernel.ι (R.Y.d m (m + 1))) (R.seamCorestriction m) (by
     rw [← cancel_mono (kernel.ι (R.Y.d (m + 1) (m + 1 + 1))), zero_comp,
       Category.assoc, seamCorestriction_ι]
     simp [kernel.condition])
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The seam sequence `0 → Kᵐ → Yᵐ → Kᵐ⁺¹ → 0` is short exact for every `m : ℤ`:
 `Kᵐ ↪ Yᵐ` is a mono (it is `kernel.ι`), `Yᵐ ↠ Kᵐ⁺¹` is epi (exactness of `Y` at
 `m + 1`), and the sequence is exact in the middle (`Kᵐ` is the kernel of the

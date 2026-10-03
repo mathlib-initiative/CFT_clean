@@ -194,6 +194,19 @@ noncomputable def seamConnectingNatTrans :
       inflationMap_comp _ _ 1
     exact (Category.id_comp _).trans (by rw [Category.assoc, Category.assoc, h])
 
+omit [TotallyDisconnectedSpace G] in
+/-- The component of `seamConnectingNatTrans` at `V`: the `U₀`-layer Tate boundary, the
+comparison `Ĥ¹ ≅ H¹`, then the inflation `U₀ → V`. -/
+-- blueprint.tex profinite-cohom:tate-les (seam i = 0, group-level glue)
+theorem seamConnectingNatTrans_app (X : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) :
+    (seamConnectingNatTrans S hS U₀ h₁ h₂ h₃).app X =
+      TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
+        ≫ (tateCohomologyIsoGroupCohomology
+            (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
+        ≫ inflationMap (A := S.X₁)
+            (show (X.unop.1 : Subgroup G) ≤ (U₀ : Subgroup G) from fun _ ha => X.unop.2 ha) 1 :=
+  rfl
+
 /-- **The right coefficient natural transformation `f_V`** over `{V ≤ U₀}ᵒᵖ`:
 the restriction of `finiteLayerSystemNatTrans S.f 1` (`TateFunctor.lean`) to the
 trivializing subsystem, via whiskering with `(trivializingIncl U₀).op`. No new
@@ -506,12 +519,7 @@ theorem seamConnectingNatTrans_app_range_eq_layerδ
           ≫ tateInflationMapH1 (A := S.X₁) hVU₀)
         ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
             (V.unop.1 : Subgroup G)) 1).hom := by
-    change TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
-          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
-              (U₀ : Subgroup G)) 1).hom
-          ≫ inflationMap (A := S.X₁) hVU₀ 1
-        = _
-    rw [Category.assoc, key]
+    rw [seamConnectingNatTrans_app, Category.assoc, key]
   -- Both images are the `iso_V.hom`-pushforward of a Tate-level image; since
   -- `iso_V.hom` is an iso, image agreement reduces to the Tate-level factorization.
   rw [happ]
@@ -651,6 +659,16 @@ noncomputable abbrev seamColimShortComplexPadic (p : ℕ) [Fact p.Prime] :
   (seamFunctorShortComplexPadic S hS U₀ h₁ h₂ h₃ p).map
     (colim (J := ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) (C := ModuleCat.{0} ℤ_[p]))
 
+omit [TotallyDisconnectedSpace G] in
+/-- The left map of the colimit seam short complex is the colimit of the base-changed seam
+connecting transformation. -/
+-- blueprint.tex profinite-cohom:colim
+theorem seamColimShortComplexPadic_f (p : ℕ) [Fact p.Prime] :
+    (seamColimShortComplexPadic S hS U₀ h₁ h₂ h₃ p).f =
+      colimMap (Functor.whiskerRight (seamConnectingNatTrans S hS U₀ h₁ h₂ h₃)
+        (ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))) :=
+  rfl
+
 /-- **Middle-object transport.** The middle object of the colimit seam short
 complex `colim (restrictedFiniteLayerSystem S.X₁ U₀ 1 ⋙ extendScalars)` is
 identified with the profinite `p`-primary object `H¹(G, A')(p) =
@@ -753,6 +771,18 @@ private theorem isIso_colimit_ι_const {J : Type*} [Category J] [IsConnected J]
   exact IsIso.of_isIso_comp_right ((colimit.cocone _).ι.app j)
     (IsColimit.coconePointUniqueUpToIso (colimit.isColimit _) (isColimitConstCocone _ _)).hom
 
+/-- The colimit leg of a functor isomorphic to a constant one, over a connected index
+category, is an iso. -/
+private theorem isIso_colimit_ι_of_iso_const {J : Type*} [Category J] [IsConnected J]
+    {C : Type*} [Category C] {F : J ⥤ C} {X : C} (e : F ≅ (Functor.const J).obj X)
+    [HasColimit F] [HasColimit ((Functor.const J).obj X)] (j : J) :
+    IsIso (colimit.ι F j) := by
+  have := isIso_colimit_ι_const X j
+  have : IsIso (colimit.ι F j ≫ colimMap e.hom) := by
+    rw [ι_colimMap]
+    infer_instance
+  exact IsIso.of_isIso_comp_right _ (colimMap e.hom)
+
 omit [TotallyDisconnectedSpace G] in
 /-- **LEFT (connecting-map) image identification.** The image of the `p`-only
 seam boundary `tateProfiniteδPSeam` equals the image of the colimit seam
@@ -771,11 +801,13 @@ Route (deferred to `profinite-cohom-16-6-4-3-3-1`):
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0)
 -- blueprint.tex profinite-cohom:colim
 -- blueprint.tex profinite-cohom:colim-p-primary
--- Length (~120 lines after extracting `range_precomp_surj`, `isIso_colimit_ι_const`): the
--- remaining steps are specific to this seam (fixed-layer factorisation through `π₃`, the
--- colimit-leg identity `hcolimι`/`hℤ` at `U₀`, the constant-source leg is an iso); each uses
--- the local `U₀`-leg spelling, so a further split only moves the statements around. Not
--- circular: it consumes `tateProfiniteδPSeam_factorsThroughFixedLayer` and the transfer iso.
+-- Length (~85 lines): extracted `range_precomp_surj` and `isIso_colimit_ι_of_iso_const` (a
+-- colimit leg of a functor iso to a constant one over a connected index is an iso), and the
+-- goal-restating `change` blocks are replaced by the API lemmas `seamConnectingNatTrans_app`,
+-- `seamColimShortComplexPadic_f`. What remains is specific to this seam (fixed-layer
+-- factorisation through `π₃`, the colimit-leg identities `hcolimι`/`hℤ`/`hkey` at `U₀`), each in
+-- the local `U₀`-leg spelling. Not circular: it consumes
+-- `tateProfiniteδPSeam_factorsThroughFixedLayer` and the transfer iso.
 theorem tateProfiniteδPSeam_range_eq_seamColim
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
     (p : ℕ) [Fact p.Prime] :
@@ -823,25 +855,9 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
                   (finiteLayerSystem S.X₁ 1)).hom
             ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm)
       = tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃ := by
-    rw [tateProfiniteδPSeamFixedLayer]
-    change (TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
-        ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G)) 1).hom
-          ≫ inflationMap (A := S.X₁) (le_refl (U₀ : Subgroup G)) 1)
-          ≫ colimit.ι (restrictedFiniteLayerSystem S.X₁ U₀ 1)
-              (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))
-            ≫ (Functor.Final.colimitIso (trivializingIncl U₀).op
-                  (finiteLayerSystem S.X₁ 1)).hom
-            ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm
-        = TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ U₀ le_rfl) 0
-          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
-              (U₀ : Subgroup G)) 1).hom
-            ≫ colimit.ι (finiteLayerSystem S.X₁ 1)
-                ((trivializingIncl U₀).op.obj
-                  (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀})))
-            ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm
-    simp only [inflationMap_refl, Category.assoc]
-    congr 1
-    congr 1
+    rw [tateProfiniteδPSeamFixedLayer, seamConnectingNatTrans_app]
+    simp only [Opposite.unop_op, inflationMap_refl, Category.assoc]
+    congr 2
     exact Functor.Final.ι_colimitIso_hom_assoc _ _ _ _
   -- Assemble the colimit-`ι` identity.
   have hkey :
@@ -852,15 +868,8 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
             ≫ (seamColimMiddleIsoPadic S hS U₀ h₁ h₂ h₃ p).hom)
       = (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
           (tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃) := by
-    change colimit.ι (seamSourceConst S U₀
-            ⋙ ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))
-          (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))
-        ≫ (colimMap (Functor.whiskerRight (seamConnectingNatTrans S hS U₀ h₁ h₂ h₃)
-              (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])))
-            ≫ (tateProfinitePadicPosColimIso S.X₁ U₀ p 1 (by norm_num)).inv)
-        = (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
-            (tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃)
-    rw [← Category.assoc, ι_colimMap, Category.assoc, hcolimι, ← hℤ]
+    rw [seamColimShortComplexPadic_f, seamColimMiddleIsoPadic, Iso.symm_hom,
+      ← Category.assoc, ι_colimMap, Category.assoc, hcolimι, ← hℤ]
     simp only [Functor.whiskerRight_app]
     exact (Functor.map_comp (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])) _ _).symm
   -- The colimit `ι` at `U₀` for the constant source is an isomorphism.
@@ -870,33 +879,10 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
         (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))).hom := by
     have : IsConnected ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ :=
       IsFiltered.isConnected _
-    have e : (seamSourceConst S U₀ ⋙ ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))
-        ≅ (Functor.const _).obj
-            ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj
-              (tateCohomology
-                ((S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (U₀ : Subgroup G))).X₃)
-                (0 : ℤ))) :=
-      Functor.constComp _ _ _
-    have hei : IsIso (e.hom.app
-        (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))) :=
-      NatIso.isIso_app_of_isIso e.hom _
-    -- The colimit leg of the CONSTANT functor at `j₀` is an isomorphism (connected index).
-    have := isIso_colimit_ι_const (J := ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
-      ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj
-        (tateCohomology
-          ((S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (U₀ : Subgroup G))).X₃) (0 : ℤ)))
+    have := isIso_colimit_ι_of_iso_const
+      (F := seamSourceConst S U₀ ⋙ ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))
+      (Functor.constComp _ _ _)
       (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))
-    -- Transport isomorphism-ness along the natural iso `e`.
-    have : IsIso ((colimit.ι (seamSourceConst S U₀
-            ⋙ ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))
-          (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀})))
-        ≫ colimMap e.hom) := by
-      rw [ι_colimMap]
-      infer_instance
-    have : IsIso (colimit.ι (seamSourceConst S U₀
-        ⋙ ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))
-        (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))) :=
-      IsIso.of_isIso_comp_right _ (colimMap e.hom)
     exact (ModuleCat.epi_iff_surjective _).1 inferInstance
   -- Conclude STEP B.
   have hB : LinearMap.range ((seamColimShortComplexPadic S hS U₀ h₁ h₂ h₃ p).f

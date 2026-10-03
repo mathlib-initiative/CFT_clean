@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteConnectingFiniteLayerNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] tateProfiniteConnectingFiniteLayerNatTrans in CFT/ProfiniteCohomology/TateLES.lean (defining module)",
+   "outcome": "works: the closing `rfl` of continuous_tateProfiniteδNeg (`limit.π G₃ (F.obj V) ≫ M.app V = …`, M = whiskerRight of this NatTrans) no longer needs an ours definition unfolded; build green",
+   "evidence": "gate after merging port/cft (seamcheck --uncaptured-ours-check-units 1000000): `continuous_tateProfiniteδNeg … ours-blocked .default check FAILED: ARG Eq.refl (limit.π G₃ (F.obj V) ≫ M.app V)`; after the tag `BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ProfiniteCohomology.TateLES CFT.ProfiniteCohomology.continuous_tateProfiniteδNeg` → OK (4057 ms)"
+  }
+ ],
+ "reason": "Transparent wrapper: the NatTrans with components tateProfiniteConnectingFiniteLayerMap; naturality is a proof field (the same shape as the tagged tateProfiniteFiniteLayerNatTrans).",
+ "task": "port-profinitecohomology-l32-1",
+ "date": "2026-10-03"
+}

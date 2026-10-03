@@ -93,6 +93,10 @@ notes: |
     colimit.pre_map, general J K C) and the layerwise zero identities whiskerLeft_g_comp_tateProfiniteConnectingNatTrans /
     tateProfiniteConnectingNatTrans_comp_whiskerLeft_f; exact₁_w_neg, exact₁, exact₃_w, exact₃ use them (exact₃_w and
     exact₁_w_neg are now 7-line proofs). Stale `sorry -- proof:` wording removed from the three section docstrings.
+  - Round 2, after merging port/cft (gate now runs the ours-blocked check on uncaptured rows): continuous_tateProfiniteδNeg
+    was a real hidden ours seam (closing `rfl` read `.app` of tateProfiniteConnectingFiniteLayerNatTrans); tagged that
+    NatTrans (wrapper, verdict file), probe OK. tateProfiniteLES_exact₂'s ours-blocked check is undecided at 1M units
+    (out of budget after ~1200 s; listed, not failed by the gate); its superset names tateProfiniteMap (verdict api-lemma).
   - Unmeasured by the gate (default-transparency recheck times out, `captured: false`): TateLES.tateProfiniteLES_exact₂
     (superset needs tateProfiniteMap, verdict api-lemma) and continuous_tateProfiniteδNeg (deflation, api-lemma).
   - Gate (round 1): GATE PASS (163 theorems in 8 modules; hidden ours 0; declared ours 1).

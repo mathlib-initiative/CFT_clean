@@ -666,6 +666,11 @@ noncomputable def tateProfiniteConnectingFiniteLayerNatTrans (S : ShortComplex (
     ext x
     exact hkey x
 
+-- Transparent wrapper: the `NatTrans` with components `tateProfiniteConnectingFiniteLayerMap`
+-- (naturality is a proof field); tagged so that `continuous_tateProfiniteδNeg` reads its
+-- components without unfolding it (PORT_STANDARD §2/§5; task port-profinitecohomology-l32-1).
+attribute [implicit_reducible] tateProfiniteConnectingFiniteLayerNatTrans
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Continuity of the connecting maps** (`profinite-cohom:tate-les` topology
 clause), for `i ≤ -1`. The integral connecting map `tateProfiniteδNeg`

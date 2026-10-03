@@ -69,7 +69,6 @@ variable {SA : ShortComplex (Rep ℤ G)} {C : Rep ℤ G} {V : OpenNormalSubgroup
   [Module.Finite ℤ SA.X₁] [Module.Free ℤ SA.X₁]
   [Module.Finite ℤ SA.X₂] [Module.Free ℤ SA.X₂]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The torsion-end coefficient-cup bridge, at the bare `tateCup` level**
 (degree-generic analogue of `profiniteLayerCup_evalPairing_bridge_torsion`, valid at
 ALL integers `i m`).

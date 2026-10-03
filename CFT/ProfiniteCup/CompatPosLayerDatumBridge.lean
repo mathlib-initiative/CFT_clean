@@ -76,6 +76,17 @@ noncomputable def descendContCochainValueFn (A : Rep ℤ G) (W : OpenNormalSubgr
     fun g => hfix (fun i => Quotient.out (c i)) (g : G) g.2⟩
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- Values of `descendContCochainValueFn`: the cochain evaluated at the coordinatewise
+`Quotient.out` lift (the API consumers rewrite with instead of unfolding the definition,
+PORT_STANDARD rule 3). -/
+theorem descendContCochainValueFn_val (A : Rep ℤ G) (W : OpenNormalSubgroup G) (n : ℕ)
+    (h : contCochainSubmodule A n)
+    (hfix : ∀ (σ : Fin n → G) (g : G), g ∈ W → A.ρ g (h.val σ) = h.val σ)
+    (c : Fin n → G ⧸ (W : Subgroup G)) :
+    (descendContCochainValueFn A W n h hfix c).val = h.val (fun i => Quotient.out (c i)) :=
+  rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Value-function characterization**: on the image of a genuine tuple `σ` the
 descended value function returns `h.val σ`.  This is the well-definedness
 statement — the `Quotient.out` lift may differ from `σ`, but coset-constancy
@@ -88,7 +99,7 @@ theorem descendContCochainValueFn_mk (A : Rep ℤ G) (W : OpenNormalSubgroup G) 
     (σ : Fin n → G) :
     (descendContCochainValueFn A W n h hfix (fun i => (QuotientGroup.mk (σ i)))).val
       = h.val σ := by
-  change h.val (fun i => Quotient.out (QuotientGroup.mk (σ i))) = h.val σ
+  rw [descendContCochainValueFn_val]
   set w : Fin n → G := fun i => Quotient.out (QuotientGroup.mk (σ i)) with hw
   have hmk : ∀ i, (QuotientGroup.mk (w i) : G ⧸ (W : Subgroup G)) = QuotientGroup.mk (σ i) := by
     intro i; simp [hw]
@@ -155,7 +166,12 @@ theorem descendContCochainMorphism_naturality (A B : Rep ℤ G) (ψ : A ⟶ B)
       = descendContCochainValueFn B W n (contCochainPost ψ n h) hfix' := by
     funext c
     apply Subtype.ext
-    rfl
+    -- `fixedRepMap` acts on values by `ψ` (Mathlib has no value lemma for
+    -- `Rep.quotientToInvariantsFunctor.map`; `ClassFormations.fixedRepMap_val` is not
+    -- imported here).
+    change ψ.hom (descendContCochainValueFn A W n h hfix c).val = _
+    rw [descendContCochainValueFn_val, descendContCochainValueFn_val, contCochainPost_val,
+      Function.comp_apply]
   rw [descendContCochainMorphism_eq, descendContCochainMorphism_eq, Category.assoc,
     ← CFT.Foundations.freeLiftLEquiv_symm_naturality (fixedRepMap A B ψ (W : Subgroup G))
       (descendContCochainValueFn A W n h hfix), hval]

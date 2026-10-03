@@ -334,6 +334,28 @@
   "date": "2026-10-02",
   "evidence": ".lake/seams_new.json"
  },
+ "CFT.ProfiniteCup.CompatDeflLayerBothProfiniteNegOne::backward.isDefEq.respectTransparency.types=false::deflLayer_chainLeibniz_both_profinite_negOne": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Load-bearing for elaboration (removing the marker breaks three `rw`s at the hbneg/bot-layer transport: 'Did not find an occurrence of the pattern'). The only definition the stored term must unfold is Mathlib's `Rep.quotientToInvariantsFunctor` (the `T.map quotientToInvariantsFunctor` short complex read as `Rep.quotientToInvariants T.Xᵢ W`); no CFT definition in the load-bearing set (seamcheck, task port-profinitecup-l30-1)."
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingAssembly::backward.isDefEq.respectTransparency.types=false::profiniteLayerCup_evalDelta_two_term_sum_eq_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.unSurjColumnResidualLayerIso",
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Load-bearing for elaboration (removing the marker: 'unsolved goals' at the hpush simp and a failed rw at the hsum step). The CFT definitions in the minimised unfold set carry verdicts, cited not re-spent: unSurjColumnResidualLayerIso api-lemma (port-classformations-l17-2), Cup.tateCup difficult (port-cup-l22-1-1-1, an Exists.choose). The remaining 156 needs are Mathlib (group-cohomology homology, Rep.ihom, quotientToInvariantsFunctor). Task port-profinitecup-l30-1."
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridgeTorsionDeltaGeneric::backward.isDefEq.respectTransparency=false::tateCup_evalPairing_bridge_torsion_delta": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.unSurjColumnResidualLayerRepIso"
+  ],
+  "note": "Load-bearing for elaboration (removing the marker: rewrite at step (3), the crux naturality square, finds no occurrence). Verdict cited, not re-spent: unSurjColumnResidualLayerRepIso restructured (port-classformations-l12-3; tactic-built Rep.mkIso of LinearEquiv.ofBijective, consumers use `_hom_coe`). The other 50 needs are Mathlib. The sibling marker on tateCup_evalPairing_bridge_torsion was removed in this port (its value square now comes from residualBridge_tensorCoeff_compat). Task port-profinitecup-l30-1."
+ },
  "CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_forgottenContIso": {
   "cause": "upstream",
   "needs": [

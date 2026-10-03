@@ -93,6 +93,12 @@ noncomputable def nkNegOneValueFun (A : Rep k H) (a : A) :
       simp only [Pi.smul_apply, smul_eq_mul]
     rw [h0, map_mul, Module.End.mul_apply]⟩
 
+omit [Finite H] [DecidableEq H] in
+/-- Values of `nkNegOneValueFun`: `τ ↦ A.ρ (τ 0) a` (the API consumers rewrite with instead
+of unfolding the definition, PORT_STANDARD rule 3). -/
+lemma nkNegOneValueFun_apply (A : Rep k H) (a : A) (τ : Fin (0 + 1) → H) :
+    (nkNegOneValueFun A a : (Fin (0 + 1) → H) → A) τ = A.ρ (τ 0) a := rfl
+
 /-- **Degree-`-1` norm-kernel negative cochain over the complete standard complex.**
 The negative-factor cochain
 `X_{-1} = (completeStandardComplex k H).X (Int.negSucc 0) ⟶ A` built from a
@@ -135,6 +141,13 @@ cochain and evaluating on a permutation-basis generator `single c 1` yields
 `∑_h A.ρ (h * c 0) a`; the right-translation reindexing `σ = h * c 0` turns this
 into `∑_σ A.ρ σ a`, which vanishes by the norm-kernel hypothesis. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β): degree-(-1) negative cochain is a cocycle
+-- Length (~55 lines): necessary. One permutation-generator computation (`hnorm`: the norm
+-- expands to a sum of translated generators, each evaluated by the value-function API
+-- `nkNegOneValueFun_apply`, then a right-translation reindexing) and a three-rewrite assembly
+-- through the landed seam identity `completeSeam_comp_dualXIso_eq_norm`. The reindexing is
+-- `Fintype.sum_bijective` and the vanishing is `Cup.sum_rho_eq_zero_of_normCoinvariants_eq_zero`,
+-- both already general lemmas; nothing further to extract, the construction is the intended one
+-- (value-function cochain), not circular.
 theorem nkNegOneCochain_comp_d (A : Rep k H) (a : A)
     (ha : (CFT.Foundations.normCoinvariantsToInvariants A).hom
             (((Rep.coinvariantsMk k H).app A).hom a) = 0) :
@@ -158,8 +171,7 @@ theorem nkNegOneCochain_comp_d (A : Rep k H) (a : A)
       intro h
       rw [Representation.ofMulAction_single, hg,
         Rep.ofMulActionValueEquiv_symm_hom_single]
-      change A.ρ ((h • c) 0) a = A.ρ (h * c 0) a
-      simp only [Pi.smul_apply, smul_eq_mul]
+      rw [nkNegOneValueFun_apply, Pi.smul_apply, smul_eq_mul]
     rw [Finset.sum_congr rfl (fun h _ => hval h)]
     -- Reindex `σ = h * c 0` and apply the norm-kernel hypothesis.
     have hreindex : (∑ h : H, A.ρ (h * c 0) a) = ∑ σ : H, A.ρ σ a :=
@@ -304,6 +316,12 @@ negative-cochain transport lemma is needed: the forward transport of the LANDED
 cochain is *definitionally* the heart's negative cochain, and the reconciliation
 collapses to the `botFwdCoeff`/`botBwdCoeff` round-trip. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta (degree -1)
+-- Length (~56 lines): necessary. The cocycle property of the transported cochain (`hbneg`,
+-- via `botFwdCoeff_d_comp` and `nkNegOneCochain_comp_d`), one instantiation of
+-- `deflLayer_chainLeibniz_both_negOne` (16 lines of arguments) and three transports through the
+-- injective `botFwdCoeff`, each a chain of named `botFwdCoeff_*` lemmas of
+-- `CompatDeflLayerBotRelabel`. Same shape as the positive-degree sibling
+-- `deflLayer_chainLeibniz_both_profinite`; nothing to extract, not circular.
 theorem deflLayer_chainLeibniz_both_profinite_negOne
     (S T : ShortComplex (Rep ℤ G)) (C : Rep ℤ G) (W : OpenNormalSubgroup G)
     [DecidableEq (G ⧸ (W : Subgroup G))]

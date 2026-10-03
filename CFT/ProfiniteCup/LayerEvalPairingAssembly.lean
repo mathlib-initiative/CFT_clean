@@ -93,6 +93,70 @@ private lemma isoGC_cast' {H : Type} [Group H] [Finite H] (A : Rep ℤ H)
         (CFT.Foundations.tateCohomologyIsoGroupCohomology A b).hom := by
   subst hab; simp
 
+/-- **Second-slot fold** of the free summand (extracted from
+`profiniteLayerCup_evalDelta_two_term_sum_eq_zero`, PORT_STANDARD rule 7).  For a short
+exact `T` over a finite group, the group `δ` in the second slot of a Tate cup, conjugated by
+the comparison isos `Ĥⁿ ≅ Hⁿ`, is the isoGC-adapted Tate `δ` followed by the
+`(q - 1) + 1 = q` degree cast, which the cup absorbs into the trailing degree casts. -/
+-- Length (~43 lines): necessary. Two named sub-identities (`hSlot`: the group/Tate `δ`
+-- comparison through `tateδ_comp_isoGroupCohomology` and the local degree-cast lemmas; `htail`:
+-- `Cup.tateCup_degCast_right`) and a four-line whisker assembly. Not circular: it uses only
+-- the private cast lemmas above and landed API.
+private lemma tateCup_groupδ_slot_fold {H : Type} [Group H] [Finite H]
+    {T : ShortComplex (Rep ℤ H)} (hT : T.ShortExact) (X Z : Rep ℤ H) (φ : X ⊗ T.X₁ ⟶ Z)
+    (m q : ℤ) (hq : 1 ≤ q) (hmq : 0 ≤ m + q)
+    [NeZero (q - 1).toNat] [NeZero q.toNat] [NeZero (m + q).toNat] :
+    MonoidalCategory.tensorHom (𝟙 (tateCohomology X m))
+        (groupCohomology.δ hT (q - 1).toNat q.toNat (by omega))
+      ≫ MonoidalCategory.tensorHom (𝟙 _)
+          ((CFT.Foundations.tateCohomologyIsoGroupCohomology T.X₁ q.toNat).inv ≫
+            eqToHom (congrArg (tateCohomology T.X₁) (Int.toNat_of_nonneg (by omega))))
+      ≫ Cup.tateCup X T.X₁ Z φ m q
+      ≫ eqToHom (congrArg (tateCohomology Z) (Int.toNat_of_nonneg hmq).symm)
+      ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology Z (m + q).toNat).hom
+    = MonoidalCategory.tensorHom (𝟙 _)
+          ((CFT.Foundations.tateCohomologyIsoGroupCohomology T.X₃ (q - 1).toNat).inv ≫
+            eqToHom (congrArg (tateCohomology T.X₃) (Int.toNat_of_nonneg (by omega))))
+      ≫ MonoidalCategory.tensorHom (𝟙 _) (TateCohomology.δ hT (q - 1))
+      ≫ Cup.tateCup X T.X₁ Z φ m ((q - 1) + 1)
+      ≫ eqToHom (congrArg (tateCohomology Z)
+          (show m + (q - 1 + 1) = ((m + q).toNat : ℤ) by omega))
+      ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology Z (m + q).toNat).hom := by
+  have he : (q - 1) + 1 = q := by omega
+  have hnn : ((q - 1).toNat : ℤ) = q - 1 := Int.toNat_of_nonneg (by omega)
+  have hj : (q - 1).toNat + 1 = q.toNat := by omega
+  -- Group `δ` conjugated by `isoGC` on the target = `isoGC`-adapted Tate `δ` on the source,
+  -- up to the `(q - 1) + 1 = q` degree cast.
+  have hSlot : groupCohomology.δ hT (q - 1).toNat q.toNat hj ≫
+        (CFT.Foundations.tateCohomologyIsoGroupCohomology T.X₁ q.toNat).inv ≫
+          eqToHom (congrArg (tateCohomology T.X₁) (Int.toNat_of_nonneg (by omega)))
+      = (CFT.Foundations.tateCohomologyIsoGroupCohomology T.X₃ (q - 1).toNat).inv ≫
+          eqToHom (congrArg (tateCohomology T.X₃) hnn) ≫
+          TateCohomology.δ hT (q - 1) ≫ Cup.tateDegCast T.X₁ he := by
+    rw [Iso.eq_inv_comp, gcδ_idx' hT (q - 1).toNat q.toNat hj]
+    simp only [Category.assoc]
+    rw [reassoc_of% (CFT.Foundations.tateδ_comp_isoGroupCohomology hT (q - 1).toNat),
+      reassoc_of% (isoGC_cast' _ hj)]
+    simp only [Iso.hom_inv_id_assoc, eqToHom_trans, eqToHom_refl, Category.id_comp]
+    rw [reassoc_of% (tateδ_cast' hT hnn)]
+    simp only [Cup.tateDegCast, eqToHom_trans]
+  -- The degree cast crosses the cup's second slot and fuses with the trailing casts.
+  have htail : MonoidalCategory.tensorHom (𝟙 (tateCohomology X m)) (Cup.tateDegCast T.X₁ he) ≫
+        Cup.tateCup X T.X₁ Z φ m q ≫
+          eqToHom (congrArg (tateCohomology Z) (Int.toNat_of_nonneg hmq).symm) ≫
+          (CFT.Foundations.tateCohomologyIsoGroupCohomology Z (m + q).toNat).hom
+      = Cup.tateCup X T.X₁ Z φ m ((q - 1) + 1) ≫
+          eqToHom (congrArg (tateCohomology Z)
+            (show m + (q - 1 + 1) = ((m + q).toNat : ℤ) by omega)) ≫
+          (CFT.Foundations.tateCohomologyIsoGroupCohomology Z (m + q).toNat).hom := by
+    rw [← Category.assoc (MonoidalCategory.tensorHom _ _),
+      Cup.tateCup_degCast_right X T.X₁ Z φ m he]
+    simp only [Cup.tateDegCast, Category.assoc, eqToHom_trans_assoc]
+  simp only [MonoidalCategory.id_tensorHom] at htail ⊢
+  rw [← MonoidalCategory.whiskerLeft_comp_assoc, hSlot]
+  simp only [MonoidalCategory.whiskerLeft_comp, Category.assoc] at htail ⊢
+  rw [htail]
+
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 variable {SA : ShortComplex (Rep ℤ G)} {C : Rep ℤ G} {V : OpenNormalSubgroup G}
@@ -128,6 +192,17 @@ This is the element-level combine of the two single-term bridges
 -- blueprint.tex prop:profinite-cup-compat (ii) (finite per-layer two-cup identity, LAYER route)
 -- blueprint.tex cup:delta-both-tate (b) (block-10-5-2 two-sided δ-cup identity)
 -- blueprint.tex rem:profinite-cup-fingen (first-factor carrier re-reading; free/torsion split)
+-- Length (~175 lines; 375 at `port-source`). Extraction done: the free summand's second-slot
+-- reconciliation (`hSlot`/`htail`/`hfin`, ~155 lines in the source) is the generic
+-- `tateCup_groupδ_slot_fold` above (any finite group, any short exact `T`, any pairing), and the
+-- source's inline `hiso_nat` was a duplicate of `isoGC_cast'`, now reused. What remains is
+-- intrinsic to this statement: the two bridge applications (`hb1`/`hb2`, with the `rfl` recast of
+-- term 2 into the `⊗ₘ 𝟙` composite the free bridge rewrites), the block-10-5-2 vanishing `hpush`
+-- pushed through the `ℤ`-linear comparison `Φ`, and the dualiser-slot reconciliation `hmor`,
+-- whose morphism identity is stated in the `cruxRight`/`cruxHom` presentation and is consumed
+-- only here. Most of the remaining lines are the restated objects of those identities, not
+-- steps. Not circular (the bridges and `hpush` are landed lemmas of earlier modules); no
+-- construction problem identified beyond the declared seam (see `dashboard/annotations.json`).
 theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
     (hSD : Cup.DualLeftExact SA C)
     (hV : UNNormImageSurjAt (Cup.dualSC SA C).X₂ (Cup.dualSC SA C).X₃ (Cup.dualSC SA C).g V)
@@ -263,26 +338,6 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
     have hE4 : tateCohomology (Rep.quotientToInvariants C V.toSubgroup) ((m + 1) + (q - 1))
         = tateCohomology (Rep.quotientToInvariants C V.toSubgroup) (m + (q - 1 + 1)) := by
       congr 1; omega
-    have hET : tateCohomology (Rep.quotientToInvariants C V.toSubgroup)
-          (((m + 1) + (q - 1)).toNat : ℤ)
-        = tateCohomology (Rep.quotientToInvariants C V.toSubgroup) ((m + q).toNat : ℤ) := by
-      congr 1; omega
-    -- `isoGC` degree-naturality: for `a = b : ℕ` the iso commutes past the casts.
-    have hiso_nat : ∀ {a b : ℕ} (h : a = b) [NeZero a] [NeZero b]
-        (eG : groupCohomology (Rep.quotientToInvariants C V.toSubgroup) a
-            = groupCohomology (Rep.quotientToInvariants C V.toSubgroup) b)
-        (eT : tateCohomology (Rep.quotientToInvariants C V.toSubgroup) (a : ℤ)
-            = tateCohomology (Rep.quotientToInvariants C V.toSubgroup) (b : ℤ)),
-        (CFT.Foundations.tateCohomologyIsoGroupCohomology
-            (Rep.quotientToInvariants C V.toSubgroup) a).hom
-              ≫ eqToHom eG
-          = eqToHom eT
-              ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology
-                  (Rep.quotientToInvariants C V.toSubgroup) b).hom := by
-      intro a b h
-      subst h
-      intro _ _ eG eT
-      simp
     -- Splitting `tensorHom (a ≫ b) g` (interchange with `𝟙` on the second slot).
     have hsplit : ∀ {P Q R S T : ModuleCat ℤ} (a : P ⟶ Q) (b : Q ⟶ R) (g : S ⟶ T),
         MonoidalCategory.tensorHom (a ≫ b) g
@@ -329,7 +384,7 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
       congr 1
       congr 1
       congr 1
-      rw [hΦ, hiso_nat hab hE3 hET, ← Category.assoc, ← Category.assoc, eqToHom_trans,
+      rw [hΦ, isoGC_cast' _ hab, ← Category.assoc, ← Category.assoc, eqToHom_trans,
         eqToHom_trans]
     rw [show (y0 ⊗ₜ[ℤ] αV')
           = (ConcreteCategory.hom
@@ -344,197 +399,16 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
     exact ConcreteCategory.congr_hom hmor (ahat ⊗ₜ[ℤ] α_V)
   · rw [map_zsmul]
     congr 1
-    -- blueprint.tex prop:profinite-cup-compat (ii): group-δ ↔ conjugated TateCohomology.δ slot.
-    have he : (q - 1) + 1 = q := by omega
-    have hnn : ((q - 1).toNat : ℤ) = q - 1 := Int.toNat_of_nonneg (by omega)
-    have hj : (q - 1).toNat + 1 = q.toNat := by omega
-    have hcast1 : tateCohomology (Rep.quotientToInvariants SA.X₁ V.toSubgroup) (q.toNat : ℤ)
-        = tateCohomology (Rep.quotientToInvariants SA.X₁ V.toSubgroup) q := by
-      rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ q)]
-    have hcast2 : tateCohomology (Rep.quotientToInvariants C V.toSubgroup) (m + q)
-        = tateCohomology (Rep.quotientToInvariants C V.toSubgroup) ((m + q).toNat : ℤ) := by
-      rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m + q)]
-    have hαV : tateCohomology (Rep.quotientToInvariants SA.X₃ V.toSubgroup) ((q - 1).toNat : ℤ)
-        = tateCohomology (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (q - 1) := by
-      rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ q - 1)]
-    -- (SA.map quot)-form degree casts.  Stating `hSlot`/`htail` uniformly in the
-    -- `(SA.map quot).X₁`/`.X₃` and `dualSC (SA.map quot)` object presentation keeps
-    -- every `TateCohomology.δ`/`isoGC`/`tateDegCast`/`tateCup` composition junction
-    -- syntactically homogeneous, so element-level `comp_apply`/`tensorHom_tmul`
-    -- normalise fully across it (they stall on the `Rep.quotientToInvariants`≡`(SA.map quot)` defeq
-    -- junction).  The residual `Rep.quotientToInvariants`/`(SA.map quot)` defeq is discharged only
-    -- at the final `exact` (as in sibling `-1`).
-    have hcast1S : tateCohomology
-          (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-            (V.toSubgroup : Subgroup G))).X₁ (q.toNat : ℤ)
-        = tateCohomology
-          (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-            (V.toSubgroup : Subgroup G))).X₁ q := by
-      rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ q)]
-    have hαVS : tateCohomology
-          (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-            (V.toSubgroup : Subgroup G))).X₃ ((q - 1).toNat : ℤ)
-        = tateCohomology
-          (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-            (V.toSubgroup : Subgroup G))).X₃ (q - 1) := by
-      rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ q - 1)]
-    -- Second-slot reconciliation: group-δ conjugated by `isoGC` on the target equals
-    -- `isoGC`-adapted `TateCohomology.δ` on the source, up to the `(q-1)+1 = q` degree cast.
-    have hSlot :
-        groupCohomology.δ hSA_V (q - 1).toNat q.toNat hj ≫
-            (CFT.Foundations.tateCohomologyIsoGroupCohomology
-              (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                (V.toSubgroup : Subgroup G))).X₁ q.toNat).inv ≫
-            eqToHom hcast1S
-          = (CFT.Foundations.tateCohomologyIsoGroupCohomology
-              (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                (V.toSubgroup : Subgroup G))).X₃ (q - 1).toNat).inv ≫
-            eqToHom hαVS ≫
-            TateCohomology.δ hSA_V (q - 1) ≫
-            Cup.tateDegCast
-              (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                (V.toSubgroup : Subgroup G))).X₁ he := by
-      rw [Iso.eq_inv_comp]
-      rw [gcδ_idx' hSA_V (q - 1).toNat q.toNat hj]
-      simp only [Category.assoc]
-      rw [reassoc_of% (CFT.Foundations.tateδ_comp_isoGroupCohomology hSA_V (q - 1).toNat)]
-      rw [reassoc_of% (isoGC_cast' _ hj)]
-      simp only [Iso.hom_inv_id_assoc, eqToHom_trans, eqToHom_refl, Category.id_comp]
-      rw [reassoc_of% (tateδ_cast' hSA_V hnn)]
-      simp only [Cup.tateDegCast, eqToHom_trans]
-    -- Tail: the `(q-1)+1 = q` degree cast crosses the free cup's second slot and fuses
-    -- with the trailing degree casts to reproduce `Φ`.
-    have htail :
-        MonoidalCategory.tensorHom
-            (𝟙 (tateCohomology
-              (Cup.dualSC (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                (V.toSubgroup : Subgroup G))) (layerUniversalNormsRep C V)).X₃ m))
-            (Cup.tateDegCast
-              (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                (V.toSubgroup : Subgroup G))).X₁ he) ≫
-          Cup.tateCup
-              (Cup.dualSC (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                (V.toSubgroup : Subgroup G))) (layerUniversalNormsRep C V)).X₃
-              (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                (V.toSubgroup : Subgroup G))).X₁ (Rep.quotientToInvariants C V.toSubgroup)
-              (Cup.evalPairing
-                (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                  (V.toSubgroup : Subgroup G))).X₁ (layerUniversalNormsRep C V) ≫
-                layerUniversalNormsSubtype C V) m q ≫
-            eqToHom hcast2 ≫
-              (CFT.Foundations.tateCohomologyIsoGroupCohomology
-                  (Rep.quotientToInvariants C V.toSubgroup)
-                (m + q).toNat).hom
-          = Cup.tateCup
-              (Cup.dualSC (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                (V.toSubgroup : Subgroup G))) (layerUniversalNormsRep C V)).X₃
-              (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                (V.toSubgroup : Subgroup G))).X₁ (Rep.quotientToInvariants C V.toSubgroup)
-              (Cup.evalPairing
-                (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                  (V.toSubgroup : Subgroup G))).X₁ (layerUniversalNormsRep C V) ≫
-                layerUniversalNormsSubtype C V) m ((q - 1) + 1) ≫ Φ := by
-      rw [← Category.assoc (MonoidalCategory.tensorHom _ _),
-        Cup.tateCup_degCast_right
-          (Cup.dualSC (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-            (V.toSubgroup : Subgroup G))) (layerUniversalNormsRep C V)).X₃
-          (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-            (V.toSubgroup : Subgroup G))).X₁ (Rep.quotientToInvariants C V.toSubgroup)
-          (Cup.evalPairing
-            (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-              (V.toSubgroup : Subgroup G))).X₁ (layerUniversalNormsRep C V) ≫
-            layerUniversalNormsSubtype C V) m he]
-      rw [hΦ]
-      simp only [Cup.tateDegCast, Category.assoc, eqToHom_trans_assoc]
-    -- Assemble the full free-slot morphism identity `hfin` (both sides wholly in
-    -- the `(SA.map quot)`/`dualSC` object presentation, keeping every junction
-    -- syntactic), then apply once at `y0 ⊗ α_V`.  The final `exact` bridges the
-    -- residual `Rep.quotientToInvariants`/`(SA.map quot)`-object and `δ`-proof defeq to the goal
-    -- (whose LHS is the `Rep.quotientToInvariants` `Mfree` presentation), as in sibling `-1`.
-    have hfin :
-        MonoidalCategory.tensorHom
-            (𝟙 (tateCohomology
-              (Cup.dualSC (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                (V.toSubgroup : Subgroup G))) (layerUniversalNormsRep C V)).X₃ m))
-            (groupCohomology.δ hSA_V (q - 1).toNat q.toNat hj)
-          ≫ MonoidalCategory.tensorHom (𝟙 _)
-              ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-                (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                  (V.toSubgroup : Subgroup G))).X₁ q.toNat).inv ≫ eqToHom hcast1S)
-            ≫ Cup.tateCup
-                (Cup.dualSC (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                  (V.toSubgroup : Subgroup G))) (layerUniversalNormsRep C V)).X₃
-                (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                  (V.toSubgroup : Subgroup G))).X₁ (Rep.quotientToInvariants C V.toSubgroup)
-                (Cup.evalPairing
-                  (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                    (V.toSubgroup : Subgroup G))).X₁ (layerUniversalNormsRep C V) ≫
-                  layerUniversalNormsSubtype C V) m q
-              ≫ eqToHom hcast2
-                ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology
-                    (Rep.quotientToInvariants C V.toSubgroup)
-                    (m + q).toNat).hom
-        = MonoidalCategory.tensorHom (𝟙 _)
-              ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-                (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                  (V.toSubgroup : Subgroup G))).X₃ (q - 1).toNat).inv ≫ eqToHom hαVS)
-            ≫ MonoidalCategory.tensorHom (𝟙 _) (TateCohomology.δ hSA_V (q - 1))
-              ≫ Cup.tateCup
-                  (Cup.dualSC (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                    (V.toSubgroup : Subgroup G))) (layerUniversalNormsRep C V)).X₃
-                  (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                    (V.toSubgroup : Subgroup G))).X₁ (Rep.quotientToInvariants C V.toSubgroup)
-                  (Cup.evalPairing
-                    (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                      (V.toSubgroup : Subgroup G))).X₁ (layerUniversalNormsRep C V) ≫
-                    layerUniversalNormsSubtype C V) m ((q - 1) + 1)
-                ≫ Φ := by
-      -- Combine the two `𝟙`-whiskered second-slot maps and fold via the crux `hSlot`.
-      rw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 _) (groupCohomology.δ _ _ _ hj)),
-        MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp, hSlot]
-      -- Peel the trailing `tateDegCast` off the (now `(SA.map quot)`-uniform) second
-      -- slot, reassociate, and fuse `(𝟙 ⊗ tateDegCast) ≫ tcL ≫ …` via `htail`.
-      rw [show MonoidalCategory.tensorHom
-              (𝟙 (tateCohomology
-                (Cup.dualSC (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                  (V.toSubgroup : Subgroup G))) (layerUniversalNormsRep C V)).X₃ m))
-              ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-                  (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                    (V.toSubgroup : Subgroup G))).X₃ (q - 1).toNat).inv ≫
-                eqToHom hαVS ≫ TateCohomology.δ hSA_V (q - 1) ≫
-                Cup.tateDegCast (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                  (V.toSubgroup : Subgroup G))).X₁ he)
-            = MonoidalCategory.tensorHom (𝟙 _)
-                ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-                    (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                      (V.toSubgroup : Subgroup G))).X₃ (q - 1).toNat).inv ≫
-                  eqToHom hαVS ≫ TateCohomology.δ hSA_V (q - 1))
-              ≫ MonoidalCategory.tensorHom (𝟙 _)
-                  (Cup.tateDegCast (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                    (V.toSubgroup : Subgroup G))).X₁ he)
-          from by
-            rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp]
-            simp only [Category.assoc]]
-      simp only [Category.assoc]
-      rw [htail]
-      -- Split the remaining `𝟙`-whiskered `isoGC₃ ≫ TateCohomology.δ` to match the RHS.
-      rw [show MonoidalCategory.tensorHom
-              (𝟙 (tateCohomology
-                (Cup.dualSC (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                  (V.toSubgroup : Subgroup G))) (layerUniversalNormsRep C V)).X₃ m))
-              ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-                  (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                    (V.toSubgroup : Subgroup G))).X₃ (q - 1).toNat).inv ≫
-                eqToHom hαVS ≫ TateCohomology.δ hSA_V (q - 1))
-            = MonoidalCategory.tensorHom (𝟙 _)
-                ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-                    (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
-                      (V.toSubgroup : Subgroup G))).X₃ (q - 1).toNat).inv ≫ eqToHom hαVS)
-              ≫ MonoidalCategory.tensorHom (𝟙 _) (TateCohomology.δ hSA_V (q - 1))
-          from by
-            rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp]
-            simp only [Category.assoc]]
-      simp only [Category.assoc]
+    -- blueprint.tex prop:profinite-cup-compat (ii): group-δ ↔ conjugated Tate δ slot.
+    have hfin := tateCup_groupδ_slot_fold hSA_V
+      (Cup.dualSC (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
+        (V.toSubgroup : Subgroup G))) (layerUniversalNormsRep C V)).X₃
+      (Rep.quotientToInvariants C V.toSubgroup)
+      (Cup.evalPairing (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
+          (V.toSubgroup : Subgroup G))).X₁ (layerUniversalNormsRep C V) ≫
+        layerUniversalNormsSubtype C V) m q (by omega) (by omega)
+    -- The final `exact` bridges the residual `Rep.quotientToInvariants`/`(SA.map quot)`-object
+    -- and `δ`-proof defeq to the goal (the declared `.types` seam of this theorem).
     have happ := ConcreteCategory.congr_hom hfin (y0 ⊗ₜ[ℤ] α_V)
     simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
       ModuleCat.id_apply] at happ ⊢

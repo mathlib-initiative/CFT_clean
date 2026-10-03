@@ -1844,7 +1844,6 @@ lemma coinvChange_d_mk' {S : Type u} [Group S] {A : Rep.{u} k S}
       = Coinvariants.mk _ (a ⊗ₜ[k] (C.d i j).hom b) :=
   coinvTensorObj_map_mk (k := k) (S := S) (A := A) (C.d i j) a b
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`coinvChangeHom` transports `dNext`.**
 The degreewise transport `p q ↦ coinvChangeHom coeff (H p q)` of a homotopy family `H`
 commutes with `dNext`: pre-composition with the source differential `C₁.d i (i-1)` (an
@@ -1856,16 +1855,12 @@ lemma coinvChangeHom_dNext
         (fun p q => ModuleCat.ofHom (coinvChangeHom ψ coeff (H p q)))
       = ModuleCat.ofHom (coinvChangeHom ψ coeff (dNext i H)) := by
   rw [dNext_nat, dNext_nat]
-  refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
-  induction z using Representation.Coinvariants.induction_on with
-  | h t =>
-    induction t using TensorProduct.inductionOn with
-    | add p q hp hq => simp only [map_add, hp, hq]
-    | tmul a b =>
-      rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
-      rw [coinvChange_d_mk' (C := C₁) i (i - 1) a b]
-      -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-      erw [coinvChangeHom_mk, coinvChangeHom_mk]
+  refine coinvariantsTensor_hom_ext (LinearMap.ext fun a => LinearMap.ext fun b => ?_)
+  rw [LinearMap.compr₂_apply (coinvariantsTensorMk A₁ (C₁.X i)),
+    LinearMap.compr₂_apply (coinvariantsTensorMk A₁ (C₁.X i)), ModuleCat.hom_comp,
+    LinearMap.comp_apply, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+    coinvariantsTensorObj_d_coinvariantsTensorMk, coinvChangeHom_coinvariantsTensorMk,
+    coinvChangeHom_coinvariantsTensorMk, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
 
 /-- `prevD` on a `ChainComplex _ ℕ` (down shape) in the explicit composition form, with a
 generic family so it rewrites cheaply (analogue of `dNext_nat`). -/
@@ -1875,25 +1870,24 @@ lemma prevD_chain_nat {V : Type*} [CategoryTheory.Category V]
     prevD i f = f i (i + 1) ≫ D.d (i + 1) i :=
   prevD_eq f (ComplexShape.down_mk (i + 1) i rfl)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Post-composition naturality of `coinvChangeHom`.**
 Composing on generators with the `coinvariantsTensor`-image of an `S₂`-morphism `θ` equals
 `coinvChangeHom` of the post-composite `η ≫ (resFunctor ψ).map θ`.  Proved on single
-coinvariants generators, bridging the `tprod`/`curriedTensor` representation diamond with
-`erw`.  This is the engine for the `prevD` transport. -/
+coinvariants generators at Mathlib's `coinvariantsTensorMk` spelling (the diamond is crossed
+once, in `coinvChangeHom_coinvariantsTensorMk`).  This is the engine for the `prevD`
+transport. -/
 lemma coinvChangeHom_map_comp {X : Rep.{u} k S₁} {Y Y' : Rep.{u} k S₂}
     (η : X ⟶ Rep.res ψ Y) (θ : Y ⟶ Y') :
     ModuleCat.ofHom (coinvChangeHom ψ coeff η) ≫ ((coinvariantsTensor k S₂).obj A₂).map θ
       = ModuleCat.ofHom (coinvChangeHom ψ coeff (η ≫ (Rep.resFunctor ψ).map θ)) := by
-  refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
-  induction z using Representation.Coinvariants.induction_on with
-  | h t =>
-    induction t using TensorProduct.inductionOn with
-    | add p q hp hq => simp only [map_add, hp, hq]
-    | tmul a b =>
-      rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom, coinvChangeHom_mk]
-      -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-      erw [coinvTensorObj_map_mk (k := k) (S := S₂) (A := A₂) θ (coeff.hom a) (η.hom b)]
+  refine coinvariantsTensor_hom_ext (LinearMap.ext fun a => LinearMap.ext fun b => ?_)
+  rw [LinearMap.compr₂_apply (coinvariantsTensorMk A₁ X),
+    LinearMap.compr₂_apply (coinvariantsTensorMk A₁ X), ModuleCat.hom_comp,
+    LinearMap.comp_apply, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+    coinvChangeHom_coinvariantsTensorMk, coinvChangeHom_coinvariantsTensorMk,
+    coinvTensorObj_map_coinvariantsTensorMk, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply]
+  simp only [Rep.resMap_hom_apply]
 
 /-- **`coinvChangeHom` transports `prevD`.**
 The degreewise transport of a homotopy family `H` commutes with `prevD`.  The composition

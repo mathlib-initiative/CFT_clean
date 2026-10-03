@@ -154,6 +154,7 @@ finer → coarser, exactly as `tateProfiniteDiagram`) sending `U` to
 transitivity of the `\UN`-layer norm transition (`unLayerTransition_self` /
 `unLayerTransition_comp`). -/
 -- blueprint.tex cf:tate-les-lc(i) (inverse system of the snake source `X(A'',·)`)
+@[implicit_reducible]
 noncomputable def unSnakeSourceDiagram (A'' : Rep k G) :
     OpenNormalSubgroup G ⥤ ModuleCat.{u} k where
   obj U := unSnakeSource A'' U
@@ -204,6 +205,7 @@ theorem unSnakeTargetTransition_comp (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A 
 `unSnakeTargetTransition`.  Functoriality holds because the target leg of each
 `cokernel.map` is the identity on the level-independent invariants `(A')^G`. -/
 -- blueprint.tex cf:tate-les-lc(i) (inverse system of the snake target `(A')^G/N_{G/·}A'(·)`)
+@[implicit_reducible]
 noncomputable def unSnakeTargetDiagram (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -222,6 +224,7 @@ source inverse system.  This is the source object of the assembled profinite
 snake connecting map (before the `-1`-flexibility source identification of the
 sibling child). -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_U X(A'',U)`)
+@[implicit_reducible]
 noncomputable def unSnakeSourceLimit (A'' : Rep k G) : ModuleCat.{u} k :=
   limit (unSnakeSourceDiagram A'')
 
@@ -230,6 +233,7 @@ snake target inverse system.  The sibling target-reconciliation child identifies
 this with `tateProfinite A' 0` via the sorry-free `tateProfiniteZeroIsoQuot`
 (`cf:universal-norms-lc`(i)). -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_U ((A')^G/N_{G/U}A'(U))`)
+@[implicit_reducible]
 noncomputable def unSnakeTargetLimit (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -258,6 +262,7 @@ concrete carrier of `varprojlim_U ((A')^G/N_{G/U}A'(U))` (over the non-opposite
 poset `OpenNormalSubgroup G`), the `Submodule k` refinement realising
 `unSnakeTargetLimit …`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_U ((A')^G/N_{G/U}A'(U))` as a `k`-submodule)
+@[implicit_reducible]
 noncomputable def unSnakeTargetLimitSub (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -432,6 +437,7 @@ Sends an invariant `c` to the constant coherent family of its classes
 `[c]_U = cokernel.π (unResidualNorm … U) c`.  The `k`-linear refinement mirroring
 `tateZeroDiagLinear`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`(A')^G → varprojlim_U ((A')^G/N_{G/U}A'(U))`, ~7455–7470)
+@[implicit_reducible]
 noncomputable def unSnakeTargetDiagLinear (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1179,6 +1185,7 @@ subcategory object's own witness `U.2 : UNNormImageSurjAt A A'' j U.obj`), and t
 naturality squares are exactly `unSnakeδ_naturality` (the commuting square of `δ_U`
 w.r.t. the norm transitions `N_{U/V}`, `TateLESBoundaryZeroSnakeLayer.lean`). -/
 -- blueprint.tex cf:tate-les-lc(i) (natural transformation `δ_U` of the terminal snake systems)
+@[implicit_reducible]
 noncomputable def unSnakeδNatTrans (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1200,6 +1207,7 @@ by the cofinality isomorphisms `Functor.Initial.limitIso` (from
 those subcategory limits with the full-poset limits `unSnakeSourceLimit` /
 `unSnakeTargetLimit`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_U δ_U` of the terminal snake connecting maps)
+@[implicit_reducible]
 noncomputable def unSnakeδLimit (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1260,10 +1268,7 @@ theorem unSnakeδLimit_comp_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'
       = limit.π (unSnakeSourceDiagram A'') U
         ≫ unSnakeδ_U A' A A'' i j hij hexact hmono U hsurjU
   rw [Category.assoc, Category.assoc, hhom]
-  -- `erw` throughout: the `HasLimit (ι ⋙ –)` instance produced by `limMap_π` and the one
-  -- expected by `limit.pre_π` are defeq but not syntactically equal (a cofinality diamond),
-  -- which `rw` rejects; `erw` matches up to that defeq.
-  erw [limMap_π (unSnakeδNatTrans A' A A'' i j hij hexact hmono) V, ← Category.assoc,
+  rw [limMap_π (unSnakeδNatTrans A' A A'' i j hij hexact hmono) V, ← Category.assoc,
     Functor.Initial.limitIso_inv, limit.pre_π]
   rfl
 
@@ -1313,6 +1318,7 @@ The δ-kills-Y factorization is genuine substantive content (either descend
 `unSnakeδ_U` through the honest quotient `X(A'',U) ↠ X/Y`, or read `δ̄_U` off the
 snake-input homology directly). -/
 -- blueprint.tex cf:tate-les-lc(i) (δ kills Y = I_{G/U}\UN_U(A''); factored δ̄_U, ~7455–7466)
+@[implicit_reducible]
 noncomputable def unSnakeδFactored_U (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1335,6 +1341,7 @@ the cokernel projection of the augmentation inclusion `Y ↪ X` post-composed wi
 inverse of the cokernel presentation iso `unSnakePresIso`.  It is the honest
 quotient map through which `unSnakeδ_U` factors: `q_U ≫ δ̄_U = unSnakeδ_U`
 (`unSnakeδFactored_q_comp`). -/
+@[implicit_reducible]
 noncomputable def unSnakeQ (A'' : Rep k G) (U : OpenNormalSubgroup G) :
     unSnakeSource A'' U ⟶
       (tateCohomologyFunctor (-1)).obj ((univNormFamily A'').residualRep U) :=
@@ -1503,14 +1510,10 @@ theorem unSnakeQ_comp_gmap (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
       (kerUnLayerNormToTate A U ((unSnakeSourceIsoKer A U).hom.hom x))) hC2
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
     Submodule.subtype_apply] at hRw
-  rw [hRw]
+  rw [hRw, kerUnLayerNormToTate_apply_coe, kerUnLayerNormToTate_apply_coe]
   -- remaining coinvariants identity: `[N_U(j) · isoKer x] = [isoKer(gmap x)]`
-  -- (all maps unfold definitionally to `Coinvariants.mk` of the underlying values).
-  change Representation.Coinvariants.mk ((univNormFamily A'').residualRep U).ρ
-        (unNormImageMap A A'' j U (((unSnakeSourceIsoKer A U).hom.hom x).1))
-      = Representation.Coinvariants.mk ((univNormFamily A'').residualRep U).ρ
-        (((unSnakeSourceIsoKer A'' U).hom.hom
-          ((unSnakeSourceGMap A' A A'' i j hij hexact hmono U hsurj).hom x)).1)
+  simp only [Rep.coinvariantsFunctor_map_hom, unSurjColumn_g]
+  rw [Representation.Coinvariants.map_mk, unNormImageRepHom_hom_apply]
   exact congrArg (Representation.Coinvariants.mk ((univNormFamily A'').residualRep U).ρ)
     (unSnakeSourceGMap_isoKer_coe A' A A'' i j hij hexact hmono U hsurj x).symm
 
@@ -1617,11 +1620,7 @@ theorem unSnakeSourceTransition_comp_unSnakeQ (A'' : Rep k G)
     change Representation.Coinvariants.mk ((univNormFamily A'').residualRep U).ρ _ = _
     refine congrArg (Representation.Coinvariants.mk ((univNormFamily A'').residualRep U).ρ) ?_
     apply Subtype.ext
-    -- BUMP (A.1): `rw [restrictedNormTransition_coe]` no longer unifies the argument across the
-    -- `layerUniversalNorms A'' V ≡ (Rep.quotientToInvariants …).subrepresentation …`
-    -- carrier seam; `erw` does.
-    erw [restrictedNormTransition_coe]
-    rw [hval, unLayerTransition_coe]
+    rw [restrictedNormTransition_coe, hval, unLayerTransition_coe]
   rw [hcoinv]
   -- the RHS is defeq to `restrictedNormTransitionCoinv` of the coinvariant class of `x`.
   change _ = restrictedNormTransitionCoinv h ((univNormFamily A'').sub V)
@@ -1860,6 +1859,7 @@ component at `U` is `gmap_U = unSnakeSourceGMap … U.obj U.2`, from the honest 
 system `ι ⋙ unSnakeSourceDiagram A` to `ι ⋙ unSnakeSourceDiagram A''`, with
 naturality `unSnakeSourceGMap_naturality`.  Mirrors `unSnakeδNatTrans`. -/
 -- blueprint.tex cf:tate-les-lc(i) (natural transformation of the honest source `j`-maps)
+@[implicit_reducible]
 noncomputable def unSnakeSourceGMapNatTrans (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1879,6 +1879,7 @@ the cofinality isomorphisms `Functor.Initial.limitIso` (from
 those subcategory limits with the full-poset limits `unSnakeSourceLimit A` /
 `unSnakeSourceLimit A''`.  Mirrors `unSnakeδLimit`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_U N_U(j)|_{ker N}`, honest source `j`-map)
+@[implicit_reducible]
 noncomputable def unSnakeSourceGMapLimit (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1892,10 +1893,6 @@ noncomputable def unSnakeSourceGMapLimit (A' A A'' : Rep k G) (i : A' ⟶ A) (j 
     ≫ (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
         (unSnakeSourceDiagram A'')).hom
 
--- BUMP (A.1, translation 5): after `rw [unSnakeSourceGMapLimit, unSnakeδLimit]` the goal joins
--- the `def` `unSnakeSourceLimit A` with `limit (unSnakeSourceDiagram A)`; `simp only
--- [Category.assoc, …]` then makes no progress at `implicit` transparency.
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **The SOURCE-side limit composite-zero `g ≫ δ = 0`** (honest-kernel form).
 The honest-kernel source `j`-map limit `unSnakeSourceGMapLimit` composes to zero

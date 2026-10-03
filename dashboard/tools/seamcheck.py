@@ -67,6 +67,14 @@ on FAIL `blockours-err=` (the failing step, 600 chars); per module `blockours_un
 `blockours_rows`. The gate counts `blockours: FAIL` on a hidden row as hidden `ours` and lists `HB-TIMEOUT` rows by
 name. The cache key includes N.
 
+Heartbeat-DEFAULT-FAIL rows (task port-slab-13-finalize-1, 2026-10-03). A row whose `.default` recording itself ran out
+of heartbeats (`DEFAULT-FAIL` with a `(deterministic) timeout` error) recorded only a PREFIX of the constants that unfold,
+so an empty `ours` part of it proves nothing: slab 13's `TateLES.tateProfiniteLES_exact₁` (`needs_ours []`, 87 recorded
+Mathlib constants) hid an `ours` seam (`simp only [tateProfiniteδNeg, …]` delta-unfolding the def). Such rows now carry
+the trailing column `default-hb=1` (JSON `default_hb: true`) and, when uncaptured and undeclared, get the ours-blocked
+check whatever their recorded set names. A non-timeout `DEFAULT-FAIL` is not selected on that ground (the check runs at
+`.default` too, so it would fail regardless).
+
 Cache (2026-09-30): `--cache DIR|none|auto` (default `auto`). A module's measurement is a pure function of
 its built .olean and of everything it imports (an `@[implicit_reducible]` added upstream changes what may
 unfold), so the cache key is lake's `depHash` from `.lake/build/lib/lean/<Module>.trace` -- which covers
@@ -439,13 +447,21 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let nChecks ← nchk.get
         -- Ours-blocked `.default` check (`--uncaptured-ours-check-units`; @@BLOCKOURS@@ here, 0 = off; task
         -- port-slab-12-finalize-1): a NOT-CAPTURED row (`minimise` returned `none`) has an unminimised `needs`, and
-        -- the gate cannot judge it.  When its recorded set holds an `ours` constant and the source does not declare
-        -- the theorem, `SeamCheck.blockOurs` decides whether an `ours` definition is load-bearing: trailing columns
-        -- `blockours=OK|FAIL|HB-TIMEOUT`, `blockours-ms=<ms>` and, on FAIL, `blockours-err=<error text>`.
+        -- the gate cannot judge it.  When its recorded set holds an `ours` constant -- or the `.default` recording
+        -- itself ran out of heartbeats (`dfltHB`, task port-slab-13-finalize-1: the recorded set is then a PREFIX of
+        -- what unfolds, so an empty `ours` part proves nothing; slab 13's `TateLES.tateProfiniteLES_exact₁` hid an
+        -- `ours` seam behind exactly such a row) -- and the source does not declare the theorem,
+        -- `SeamCheck.blockOurs` decides whether an `ours` definition is load-bearing: trailing columns
+        -- `blockours=OK|FAIL|HB-TIMEOUT`, `blockours-ms=<ms>` and, on FAIL, `blockours-err=<error text>`.  A row
+        -- whose `.default` recording timed out also carries `default-hb=1` (whether or not the check ran).  A
+        -- `.default` failure that is NOT a timeout is not selected on that ground: `blockOurs` runs at `.default`
+        -- too and would fail whatever `ours` does, a spurious FAIL.
         let boUnits : Nat := @@BLOCKOURS@@
         let s0Ours := s0.toList.any fun c => SeamCheck.oursModule (SeamCheck.declModule env c)
-        let boOn := boUnits > 0 && min?.isNone && s0Ours &&
+        let dfltHB := (dflt.map isTO).getD false
+        let boOn := boUnits > 0 && min?.isNone && (s0Ours || dfltHB) &&
           !SeamCheck.declaredInSource SeamCheck.markers @@FILECORE@@ n
+        let hbCol := if dfltHB then "\tdefault-hb=1" else ""
         let bo? ← if boOn then some <$> SeamCheck.blockOurs env v boUnits SeamCheck.assume else pure none
         let t3 ← IO.monoMsNow
         let boCol := match bo? with
@@ -470,7 +486,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
           else toString ((clean msg).take 200)
         -- columns 12-14 (additive): ms of the `.default` run + minimisation, the number of strict re-checks,
         -- and the size of the recorded set `s0` that was minimised
-        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}\t[{ours}]\t[{modsS}]\t{t2 - t1}\t{nChecks}\t{s0.size}{rcCol}{boCol}"
+        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}\t[{ours}]\t[{modsS}]\t{t2 - t1}\t{nChecks}\t{s0.size}{rcCol}{hbCol}{boCol}"
   -- Completion sentinel: the driver reached the end of the module's constant list.  Without it a
   -- module with no Prop-typed declarations (only `def`/`abbrev` data, e.g.
   -- CFT.ProfiniteCohomology.RestrictedBarResolution) is indistinguishable from a run that died or
@@ -710,12 +726,12 @@ def run_slice(repo: Path, module: str, timeout: int, slice_: int, nslices: int,
 
 
 def _trailing(f: list[str], i: int) -> dict[str, str]:
-    """The trailing `key=value` columns from index `i` on (`hb-recheck=`, `blockours=`, `blockours-ms=`,
+    """The trailing `key=value` columns from index `i` on (`hb-recheck=`, `default-hb=`, `blockours=`, `blockours-ms=`,
     `blockours-err=`; the error text is last and may itself contain `=`)."""
     out = {}
     for col in f[i:]:
         k, sep, v = col.partition("=")
-        if sep and k in ("hb-recheck", "blockours", "blockours-ms", "blockours-err") and k not in out:
+        if sep and k in ("hb-recheck", "default-hb", "blockours", "blockours-ms", "blockours-err") and k not in out:
             out[k] = v
     return out
 
@@ -749,8 +765,10 @@ def parse_row(line: str) -> dict:
         row["min_checks"] = int(f[12]) if len(f) > 12 and f[12].isdigit() else None
         row["s0_size"] = int(f[13]) if len(f) > 13 and f[13].isdigit() else None
         # --uncaptured-ours-check-units: the ours-blocked `.default` check of a NOT-CAPTURED hidden row whose
-        # recorded set holds an `ours` constant (None: not run -- captured, declared, no `ours`, or the check off)
+        # recorded set holds an `ours` constant or whose `.default` recording timed out (`default-hb=1`; task
+        # port-slab-13-finalize-1) (None: not run -- captured, declared, neither, or the check off)
         tr = _trailing(f, 14)
+        row["default_hb"] = tr.get("default-hb") == "1"
         row["blockours"] = tr.get("blockours")
         row["blockours_ms"] = int(tr["blockours-ms"]) if tr.get("blockours-ms", "").isdigit() else None
         row["blockours_err"] = tr.get("blockours-err", "")
@@ -888,7 +906,8 @@ def summarise_module(module: str, rows: list[dict], completed: bool, timed_out: 
                    "captured": r.get("captured"), "upstream_superset": r.get("upstream_superset", False),
                    "hb_superset": r.get("hb_superset", False), "default": r.get("default"), "err": r["err"][:160],
                    "min_ms": r.get("min_ms"), "min_checks": r.get("min_checks"), "s0_size": r.get("s0_size"),
-                   "hb_recheck": r.get("hb_recheck", 0), "blockours": r.get("blockours"),
+                   "hb_recheck": r.get("hb_recheck", 0), "default_hb": r.get("default_hb", False),
+                   "blockours": r.get("blockours"),
                    "blockours_ms": r.get("blockours_ms"), "blockours_err": (r.get("blockours_err") or "")[:400]}
                   for r in fails],
     }

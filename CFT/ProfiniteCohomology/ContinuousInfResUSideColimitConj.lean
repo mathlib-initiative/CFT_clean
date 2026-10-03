@@ -377,7 +377,6 @@ theorem uSideLayerInvariantsToApex_mem_invariants (V : LayerInfResIndexCat U)
     uSideColimConjNatTrans_app]
   exact congrArg _ (uSideLayerConjEndo_fixes_invariants A U n σ V x)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The forward comparison morphism**
 `colim (uSideLayerInvariantsSystem A U n) ⟶ (colim F)^{G/U}` of the exchange
 iso: assembled from the per-layer invariants inclusions `uSideLayerInvariantsToApex`
@@ -438,7 +437,6 @@ noncomputable def uSideLayerInvariantsColimForward :
             simp only [ModuleCat.comp_apply, ModuleCat.hom_inv_apply] } }
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 @[simp]
 theorem uSideLayerInvariantsColimForward_ι (V : LayerInfResIndexCat U)
     (x : uSideLayerInvariantsObj A U n V) :
@@ -584,7 +582,6 @@ noncomputable def uSideColimConjInvariantsιApex :
   ModuleCat.ofHom (uSideColimConjRepresentation A U n).invariants.subtype
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The forward comparison map composed with the invariants inclusion equals the
 filtered colimit `colimMap (uSideLayerInvariantsToDiagram)`.  Both send a
 coprojection `colimit.ι V x` to `colimit.ι V (finiteGroupCohomologyIso⁻¹ x.1)`. -/

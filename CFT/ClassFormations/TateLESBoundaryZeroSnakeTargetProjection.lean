@@ -202,21 +202,10 @@ theorem unSnakeTargetReconcileIso_hom_comp_layerQuotMap
     (unSnakeTargetReconcileIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj).hom
         ≫ unSnakeTargetLayerQuotMap A' A A'' i j hij hexact hmono hA' U.obj
       = unSnakeTargetProj A' A A'' i j hij hexact hmono h U := by
-  -- RHS = the full-poset projection `limit.π D U.obj`.
-  rw [unSnakeTargetProj_eq_π]
-  -- The `limit.isoLimitCone` leg: `InvLimIso.hom ≫ eval U.obj = limit.π D U.obj`.
-  have hpi : limit.π (unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U.obj
-      = (unSnakeTargetInvLimIso A' A A'' i j hij hexact hmono).hom
-        ≫ ModuleCat.ofHom
-            (unSnakeTargetLimitSubEval A' A A'' i j hij hexact hmono U.obj) :=
-    (Iso.inv_comp_eq _).mp (limit.isoLimitCone_inv_π _ U.obj)
-  rw [hpi]
-  -- `reconcile.hom = InvLimIso.hom ≫ quotEquiv.toModuleIso.hom` (`Iso.trans`, `rfl`).
-  have hrec : (unSnakeTargetReconcileIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj).hom
-      = (unSnakeTargetInvLimIso A' A A'' i j hij hexact hmono).hom
-        ≫ (unSnakeTargetLinearQuotEquiv A' A A'' i j hij hexact hmono hA' hA hA''
-            hi hj).toModuleIso.hom := rfl
-  rw [hrec, Category.assoc]
+  -- RHS = the full-poset projection `limit.π D U.obj`, which is the `limit.isoLimitCone` leg
+  -- `InvLimIso.hom ≫ eval U.obj`; `reconcile.hom = InvLimIso.hom ≫ quotEquiv.toModuleIso.hom`.
+  rw [unSnakeTargetProj_eq_π, ← unSnakeTargetInvLimIso_hom_eval, unSnakeTargetReconcileIso,
+    Iso.trans_hom, Category.assoc]
   -- Cancel the shared `InvLimIso.hom`, reduce to the diagonal computation.
   congr 1
   apply ModuleCat.hom_ext

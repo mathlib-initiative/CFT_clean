@@ -104,6 +104,7 @@ theorem unSnakeSourceToFixed_range (U : OpenNormalSubgroup G) :
   simp only [Set.mem_range, Set.mem_inter_iff, SetLike.mem_coe, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨z, rfl⟩
+    rw [unSnakeSourceToFixed_apply]
     refine ⟨((unSnakeSourceIsoKer A'' U).hom.hom z : ↥(layerUniversalNorms A'' U)).2, ?_⟩
     -- `isoKer.hom z ∈ ker(unLayerNorm)`, so `layerNorm A'' U (its value) = 0`.
     have hker : unLayerNorm A'' U
@@ -127,11 +128,7 @@ theorem unSnakeSourceToFixed_range (U : OpenNormalSubgroup G) :
     have hhom : (unSnakeSourceIsoKer A'' U).hom.hom
         ((unSnakeSourceIsoKer A'' U).inv.hom ⟨⟨a, ha⟩, hmem⟩) = ⟨⟨a, ha⟩, hmem⟩ :=
       ModuleCat.hom_inv_apply (unSnakeSourceIsoKer A'' U) ⟨⟨a, ha⟩, hmem⟩
-    calc unSnakeSourceToFixed A'' U ((unSnakeSourceIsoKer A'' U).inv.hom ⟨⟨a, ha⟩, hmem⟩)
-        = (((unSnakeSourceIsoKer A'' U).hom.hom
-              ((unSnakeSourceIsoKer A'' U).inv.hom ⟨⟨a, ha⟩, hmem⟩)
-              : ↥(layerUniversalNorms A'' U)) : Rep.quotientToInvariants A'' U.toSubgroup) := rfl
-      _ = a := by rw [hhom]
+    rw [unSnakeSourceToFixed_apply, hhom]
 
 /-! ## The honest-source topology -/
 
@@ -236,6 +233,14 @@ noncomputable def unSnakeNormKer (U : OpenNormalSubgroup G) (z : ↥(unSnakeSour
     change (Representation.norm ((univNormFamily A'').residualRep U).ρ x.1).1 = _
     rw [(univNormFamily A'').residualRep_norm_coe U x.1, hln]
     rfl⟩
+
+omit [TotallyDisconnectedSpace G] in
+/-- The honest inclusion `X(A'',U) ↪ (A'')^U` is the underlying value of the norm-kernel
+element `unSnakeNormKer` (API for `unSnakeSourceToFixed`/`unSnakeNormKer`). -/
+theorem unSnakeSourceToFixed_eq_comp_normKer (U : OpenNormalSubgroup G) :
+    ⇑(unSnakeSourceToFixed A'' U)
+      = Subtype.val ∘ fun z => ((unSnakeNormKer A'' U z).1 : ↥(layerUniversalNorms A'' U)) :=
+  rfl
 
 /-- **The presentation short-complex morphism**
 `γ : normShortComplex M ⟶ (tateComplex M).sc (-1)`
@@ -392,9 +397,8 @@ theorem unSnakeCycleLift_continuous (hA'' : IsLevelCompact A'')
   -- topology (`continuous_induced_dom`).
   have hcoeff : @Continuous _ _ tS tCoeff (fun z => (unSnakeNormKer A'' U z).1) := by
     refine continuous_induced_rng.mpr ?_
-    have hd : @Continuous _ _ tS (hA''.topology U.toOpenSubgroup)
-        ⇑(unSnakeSourceToFixed A'' U) := continuous_induced_dom
-    exact hd
+    rw [← unSnakeSourceToFixed_eq_comp_normKer]
+    exact continuous_induced_dom
   -- Reduce continuity into `unLayerCyclesTopology = induced Subtype.val (term topology)`,
   -- then into the negative-degree `Finsupp.addEquivFunOnFinite`-transported product
   -- topology, then coordinatewise (`continuous_pi`).

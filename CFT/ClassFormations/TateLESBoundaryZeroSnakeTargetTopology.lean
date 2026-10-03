@@ -317,6 +317,11 @@ noncomputable def unSnakeTargetLayerToTateZero (A' A A'' : Rep k G) (i : A' ⟶ 
       rw [Submodule.mem_comap, Submodule.subtype_apply]
       exact unResidualNorm_mem_normImage A' A A'' i j hij hexact hmono U x)
 
+-- `@[implicit_reducible]`: a transparent wrapper (`cokernel.desc` of the known `mkQ`), so
+-- `cokernel.π_desc` applies to it at `.implicit` transparency (separate `attribute` command,
+-- so the signature text stays byte-identical to `port-source`).
+attribute [implicit_reducible] unSnakeTargetLayerToTateZero
+
 omit [TotallyDisconnectedSpace G] in
 /-- Characterisation `q_U ∘ cokernel.π = mkQ` of the comparison quotient. -/
 -- blueprint.tex cf:tate-les-lc(i) (`q_U ∘ cokernel.π = mkQ`)

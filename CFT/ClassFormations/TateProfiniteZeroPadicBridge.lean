@@ -871,6 +871,15 @@ theorem kerPrimaryQuotEquiv_symm_naturality [Fact p.Prime]
         ((Rep.invariantsFunctor k G).map f).hom.toAddMonoidHom
         (fun l => normFiltration_map_le A B f l) l) (QuotientAddGroup.mk a)
 
+/-- Componentwise form of `invLimPrimary_equiv_invLim_ker` (definitional): the `l`-component of
+the image of a `p`-primary thread `g` is `(kerPrimaryQuotEquiv B_ p l).symm (g l)`. -/
+theorem invLimPrimary_equiv_invLim_ker_apply_coe {M : Type*} [AddCommGroup M] {Λ : Type*}
+    (M_ : Λ → AddSubgroup M) (q : ℕ) [Fact q.Prime] [∀ l, Finite (M ⧸ M_ l)]
+    (hdir : ∀ l m, ∃ n, M_ n ≤ M_ l ∧ M_ n ≤ M_ m) (g : ↥(invLimPrimary M_ q)) (l : Λ) :
+    (invLimPrimary_equiv_invLim_ker M_ q hdir g).1 l
+      = (kerPrimaryQuotEquiv M_ q l).symm (g.1 l) :=
+  rfl
+
 set_option maxHeartbeats 400000 in
 -- The final defeq check between the two induced-map component families unfolds
 -- `kerPrimaryQuotEquiv` (a first-isomorphism equiv) over the `invLim`/`invLimPrimary`
@@ -896,19 +905,13 @@ theorem invLimPrimary_equiv_invLim_ker_naturality [Fact p.Prime]
   simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
   apply Subtype.ext
   funext l
-  rw [invLimKerPrimaryMap_coe]
-  have hA1 : (invLimPrimary_equiv_invLim_ker (normFiltration A) p
-        (normFiltration_directed A) x).1 l
-      = (kerPrimaryQuotEquiv (normFiltration A) p l).symm (x.1 l) := rfl
-  have hB1 : (invLimPrimary_equiv_invLim_ker (normFiltration B) p
-        (normFiltration_directed B) (invLimPrimaryMap A B f p x)).1 l
-      = (kerPrimaryQuotEquiv (normFiltration B) p l).symm
-          ((invLimPrimaryMap A B f p x).1 l) := rfl
+  rw [invLimKerPrimaryMap_coe, invLimPrimary_equiv_invLim_ker_apply_coe,
+    invLimPrimary_equiv_invLim_ker_apply_coe]
   have hPrim : (invLimPrimaryMap A B f p x).1 l
       = primaryComponentMap (invLimLayerMap (normFiltration A) (normFiltration B)
           ((Rep.invariantsFunctor k G).map f).hom.toAddMonoidHom
           (fun l => normFiltration_map_le A B f l) l) p (x.1 l) := rfl
-  rw [hA1, hB1, hPrim]
+  rw [hPrim]
   exact kerPrimaryQuotEquiv_symm_naturality A B f p l (x.1 l)
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
@@ -1176,6 +1179,10 @@ degree-`0` target `tateProfinitePadicZero A p = ℤ_[p] ⊗ A^G` with `A^G ⊗ �
 definition of `tateProfinitePadicZero_invLimPrimary_addEquiv` in `TateConnecting.lean`
 — so the base-change naturality of the degree-`0` `p`-adic equiv factors cleanly. -/
 -- blueprint.tex profinite-cohom:topology (ii) (`Ĥ⁰(G,A)(p) ≅ A^G ⊗ ℤ_p`)
+-- `@[implicit_reducible]`: a transparent wrapper — the composite `TensorProduct.comm` then
+-- `TensorProduct.congr (refl) (restrictScalars relabel)`, with the two `Module ℤ` structures
+-- pinned by `letI` to `TensorProduct.instModule`.
+@[implicit_reducible]
 noncomputable def padicZeroTensorBridge :
     tateProfinitePadicZero A p ≃+
       TensorProduct ℤ ((Rep.invariantsFunctor ℤ G).obj A) ℤ_[p] := by

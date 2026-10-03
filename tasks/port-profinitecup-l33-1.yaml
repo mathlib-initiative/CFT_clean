@@ -55,6 +55,45 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-03 (worker, session 1): all three modules ported, green, warning-free; full `lake build` green.
+  Gate NOT yet passed: seamcheck under the gate's settings (`--hb-recheck-units 40000000
+  --uncaptured-ours-check-units 1000000`) does not finish CFT.ProfiniteCup.CompatPosLayerModelBridgeLayerModel
+  in 600 s — its first-checked declaration `layerContAgreementIso_hom_descendContLayerContClass` exhausts the
+  400000-unit strict check and is re-checked at 40M units (0 rows streamed after 10 min, every proof variant).
+  Run the gate (3600 s per-module budget) and read `.lake/port-seams.json`; if it still times out, see below.
+  - Retired names repointed: `fixedRep` -> `Rep.quotientToInvariants`, `CFT.Foundations.tateCohomology` ->
+    `tateCohomology`, `CFT.Foundations.tateδ` -> `TateCohomology.δ` (all in the map).
+  - Reshaped (CONTCOHOM_TOPREP.md §2), CompatPosLayerModelBridgeLayerModel: `(ContinuousCohomology.homogeneousCochains
+    ℤ (G ⧸ W)).obj (fixedRepTop A W)` -> `TopRep.homogeneousCochains ((TopRep.relInvariantsFunctor ℤ W).obj
+    (discreteModel A))`; `(continuousCohomology ℤ (G ⧸ W) n).obj (fixedRepTop A W)` -> `continuousCohomology n
+    ((TopRep.relInvariantsFunctor ℤ W).obj (discreteModel A))`. Nothing dropped, no new module.
+  - File-level `attribute [local instance] Fintype.ofFinite` (NegFactor, NegOneBridge) -> named private
+    `local instance` (Stage2Pass idiom). `.types false` flags removed where not load-bearing
+    (LayerModel::tateCohomologyIsoGroupCohomology_deflLayerClass_descendContCochain); kept on
+    NegFactor::negConn_layer_eq_tateδ (annotated upstream, needs_ours []) and
+    LayerModel::layerContAgreementIso_hom_descendContLayerContClass (port-source's proof restored; annotation pending
+    the measurement).
+  - API lemmas used instead of unfolding: `dualStandardComplexValueEquiv_apply_coe`, `EquivariantValueFun.apply_smul`,
+    `nkNegOneValueFun_apply` (NegOneBridge::nkNegOneCochain_eq_iCycles_tateNegOneHomCycle: ours-blocked check OK).
+  - The LayerModel theorem's difficulty: `descendContLayerContClass`'s body has type
+    `(homologyFunctor ⋙ forgetTopModuleCat).obj X` where the statement says `(forgetTopModuleCat ℤ).obj
+    (continuousCohomology n L)` (`Functor.comp_obj`), and `bridgeU_hom` composes across the same two spellings, so
+    `rw [ModuleCat.hom_comp/comp_apply/Category.assoc/Iso.hom_inv_id_app_assoc]` never matches; unification
+    (`(ModuleCat.comp_apply _ _ _).symm.trans (ConcreteCategory.congr_hom hcomp _ |>.trans key)`) builds but the
+    strict check is expensive. Measured: the preamble (hid/hΦ/hv/key) checks in 36 ms; the `rw [descendContLayerContClass]`
+    step is where the budget goes. Fix to try next: restate `bridgeU`/`forgetHomologyNatIso` (ColimitBridge) with an
+    `_app_hom_apply` API lemma `(bridgeU A U n).hom.hom (((forgetHomologyNatIso n).app X).hom.hom c) =
+    ((homologyFunctor _ _ n).map Φ.hom).hom c`, proved once there, and have `descendContLayerContClass` consumers
+    rewrite with it.
+  Lessons:
+  - next time, before rewriting a proof that `rw` cannot split across `(F ⋙ G).obj` vs `G.obj (F.obj _)`, run the
+    seamcheck driver on the module with a START row per declaration (`SeamCheck.emit rows s!"START…"` before
+    `SeamCheck.run`): a strict check that blows its budget streams nothing, and three 600 s runs were lost before
+    the culprit was located.
+  - next time, a theorem in a scratch file is invisible to `ConstantInfo.value?` inside `run_cmd` (async
+    elaboration): match `.thmInfo t` and read `t.value`.
+  - next time, `pkill -f <pattern>` from the bash tool kills the tool's own shell when the pattern occurs in the
+    command line: write the pattern as `[x]yz`.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 33).

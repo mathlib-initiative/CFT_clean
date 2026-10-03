@@ -279,7 +279,12 @@ noncomputable def descendContLayerContClass (A : Rep ℤ G) (n : ℕ) [NeZero n]
         (descendContForgotten_cocycle A n W x hfix hcoc))))
 
 -- BUMP: A.1 `rw [← LinearMap.comp_apply]` miss on `set`-bound `forgetHomologyNatIso` components.
+-- `rw [← LinearMap.comp_apply]` misses the `set`-bound `forgetHomologyNatIso` components across the
+-- `(homologyFunctor ⋙ forgetTopModuleCat).obj` / `continuousCohomology` spelling (BUMP.md A.1); the
+-- `.types` flag is load-bearing. Without it every proof found (`change`, or `ModuleCat.comp_apply`
+-- split by unification) makes seamcheck's strict check exhaust its heartbeat budget.
 omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- **bridgeU-representative fact (a-i).**
 
 The finite-layer agreement isomorphism `layerContAgreementIso A W n` (`= bridgeU A W n`)
@@ -321,13 +326,30 @@ theorem layerContAgreementIso_hom_descendContLayerContClass (A : Rep ℤ G) (n :
       (descendContCochainValueFn A W n x hfix))
     (descendContForgotten_cocycle A n W x hfix hcoc)
     (descendContCochainValueFn A W n x hfix) hΦ hv
-  rw [layerContAgreementIso, bridgeU_hom, descendContLayerContClass]
-  -- `bridgeU_hom`'s composite passes through `(homologyFunctor ⋙ forgetTopModuleCat).obj`, which
-  -- `rw [ModuleCat.comp_apply]` cannot match against the `continuousCohomology` spelling
-  -- (`Functor.comp_obj` is not reducible); split it by unification instead.
-  refine (ModuleCat.comp_apply _ _ _).trans (Eq.trans ?_ key)
-  congr 1
-  exact (forgetHomologyNatIso n).hom_inv_id_app_apply _ _
+  rw [layerContAgreementIso, descendContLayerContClass, bridgeU]
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
+  set F := (forgetHomologyNatIso n).app
+    (TopRep.homogeneousCochains
+      ((TopRep.relInvariantsFunctor ℤ (W : Subgroup G)).obj (discreteModel A))) with hF
+  set M := (HomologicalComplex.homologyFunctor (ModuleCat ℤ) (ComplexShape.up ℕ) n).map
+    ((fixedLayerHomogInhomogCochainIso A W).hom ≫ (finiteLayerContCochainIso A W).hom) with hM
+  set cF := (((forgetCochainComplex ℤ).obj
+      (TopRep.homogeneousCochains
+        ((TopRep.relInvariantsFunctor ℤ (W : Subgroup G)).obj (discreteModel A)))).homologyπ
+          n).hom
+      ((((forgetCochainComplex ℤ).obj
+        (TopRep.homogeneousCochains
+          ((TopRep.relInvariantsFunctor ℤ (W : Subgroup G)).obj (discreteModel A)))).cyclesMk
+        (((fixedLayerHomogInhomogCochainIso A W ≪≫ finiteLayerContCochainIso A W).inv.f n).hom
+          (descendContCochainValueFn A W n x hfix)) (n + 1) (by simp)
+        (descendContForgotten_cocycle A n W x hfix hcoc))) with hcF
+  -- Cancel the `F.inv ∘ F.hom` round-trip left by `bridgeU`'s forgetful bridge.
+  have hFY : F.inv.hom (F.hom.hom cF) = cF := by
+    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.hom_inv_id]
+    simp
+  change M.hom (F.inv.hom (F.hom.hom cF)) = _
+  rw [hFY]
+  exact key
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Model bridge (a-i), transported-by-`layerContAgreementIso` form.**

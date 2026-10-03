@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologyrestrictionshapirodesc-1
 title: 'Debt reduction: ProfiniteCohomology/HomologyRestrictionShapiroDesc — 39 set_option, 38 erw: coinvariantsTensorMk API,
   dead markers, chainNat golf'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'HomologyRestrictionShapiroDesc (2383 lines, port/cft) carries 39 scoped core set_options (29 respectTransparency,
@@ -303,3 +303,24 @@ notes: |
   - Watch for `pkill -f "lake build"`: the worker agents' own command lines contain that string (the prompt), so it kills the agent process and interrupts the session; use `pgrep -x lake` / kill by PID.
   - Session 1's block lesson also covers INSERTIONS: a new lemma placed directly after the inherited hidden row `barCoinvψUnderlying_mk` made the gate treat that row as changed (rule 2 FAIL); put new lemmas after the next DECL_START (here below `coinvBarD_mk`).
   - A `set_option … true in` re-test wrapper must be dropped after the test (it is a set_option line the gate counts); record the evidence in the annotation note instead.
+
+  ## Session 4 (2026-10-03) — closing session: maxHeartbeats removed, coinvBarD_mk's dead marker dropped, exit measured. Task COMPLETE.
+
+  Counts (grep on the file; before = filing / after): `set_option … in` 39 → **26** (`^set_option .* in`); `erw` rewrites 38 → **23** in 16 calls (sweep_erw counter); `change`/`show` lines unchanged (9 by `^\s*(change|show) `, the same at the merge base: no change added); `maxHeartbeats` 1 → **0**.
+
+  Sites removed this session:
+  - `coinvBarD_mk`: dead `respectTransparency` marker deleted (row OK at `.implicit`). Safe now because task -2 fixed the predecessor inherited row `barCoinvψUnderlying_mk` (session 1 lesson: the gate's source block of that lemma included this marker). No annotation existed.
+  - `indIso_homologyIsoNaturality`: `maxHeartbeats 250000` removed. The `derived` have now rewrites `rw [Rep.Tor_map, ProjectiveResolution.leftDerived_app_eq α Q n, HomologicalComplex.homologyFunctor_map]; rfl` instead of elaborating `leftDerived_app_eq` against the restated type (that unification unfolded `Tor`/`homologyFunctor` at default and was the heartbeat overrun). Fits the default 200000. The row was and stays a hidden **upstream-only** FAIL (needs Mathlib's Rep.barResolution / leftDerived / groupHomologyIsoTor; needs_ours = []), the (C) composite G5 measured intrinsic in session 3.
+
+  Exit measurements:
+  - `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` (on HEAD f46370536): 0/23 rewrites demotable — every surviving erw needs default matching (criterion 5).
+  - Seamcheck (gate run, .lake/port-seams.json): 79 checked, 39 FAIL (19 declared, 20 hidden), hidden_needs_ours 0, hidden_needs_upstream_only 20, blockours rows 0 (the inherited DfUnderlying_mk / barCoinvψUnderlying_mk ours-blocked FAILs are gone, fixed by -2). Session 1 "after": 43 FAIL / 22 declared / 21 hidden / 2 ours-blocked.
+  - `bash scripts/port-gate.sh`: GATE PASS (full build 4721 jobs; rule 1, rule 5 warnings + sigdiff OK; rules 2-4 OK, hidden ours 0).
+  - `python3 dashboard/generate.py` re-run.
+
+  Left as measured intrinsic (no further work planned here; recorded in annotations / verdict files): Df_comm_single ×3 and crossIndHom_Df_gen ×1 (T) erw (twins rewrite only under the flag = erw→flag swap; the honest route is the optional G7 re-expression of `DfUnderlying` through `coinvChangeHom` + a `resFreeMapφ` wrapper, not attempted); changeOfGroupNormalFormWitness_eq_coinvChangeMap ×3 and the G5 composites (barResolution.complex vs barComplex object seam in the statements); stepCLhsComm ×6 (L) (mapProjectiveResolution carrier); barPi_f0_single ×2 in stepC_barMapψ_covers_aug.
+
+  Lessons:
+  - Next time a `have h : <restated type> := mathlibLemma …` costs heartbeats, rewrite to the lemma's own spelling first (`rw [Rep.Tor_map, ProjectiveResolution.leftDerived_app_eq …, HomologicalComplex.homologyFunctor_map]`) instead of letting the elaborator unify the restated type at default: that alone retired a `maxHeartbeats 250000` here.
+  - Watch for an interrupted tool call killing a foreground `port-gate.sh`: run the gate under `setsid nohup bash scripts/port-gate.sh > .lake/gate.log 2>&1 &` and poll, it survives the interruption (seamcheck on this 2450-line module is ~10 min with the cache).
+  - A dead marker that is blocked only by an inherited neighbour row (session 1) becomes removable as soon as that row is fixed elsewhere: re-check such "blocked" removals when the neighbour's task closes.

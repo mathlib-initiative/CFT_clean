@@ -961,6 +961,57 @@ theorem rawTransgression_add
   simp only [Submodule.coe_add, Pi.add_apply, quotientCocycle,
     partialCoboundary, hext, map_add]
 
+omit hHN in
+/-- Addition on `1`-cocycles is pointwise: `(x₁ + x₂) τ = x₁ τ + x₂ τ`. -/
+private theorem cocycles₁_add_apply (x₁ x₂ : cocycles₁ (Rep.res H.subtype A)) (τ : H) :
+    (x₁ + x₂) τ = x₁ τ + x₂ τ := rfl
+
+/-- The defining relation is additive in the datum: if `(x₁, y₁)` and `(x₂, y₂)` are
+data for `s`, so is `(x₁ + x₂, y₁ + y₂)`. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — datum addition
+theorem definingRelation_add
+    (x₁ x₂ : cocycles₁ (Rep.res H.subtype A)) (y₁ y₂ : G ⧸ H → A.V)
+    (hrel₁ : DefiningRelation s x₁ y₁) (hrel₂ : DefiningRelation s x₂ y₂) :
+    DefiningRelation s (x₁ + x₂) (y₁ + y₂) := by
+  intro σ τ
+  have e₁ := hrel₁ σ τ
+  have e₂ := hrel₂ σ τ
+  rw [cocycles₁_add_apply, cocycles₁_add_apply, Pi.add_apply, map_add, add_sub_add_comm, e₁, e₂,
+    map_add]
+  abel
+
+include hs in
+/-- **Additivity of the raw transgression across data.** If the datum `(xS, yS)`
+represents the class `[x₁ + x₂]`, its raw transgression is the sum of those of
+`(x₁, y₁)` and `(x₂, y₂)` (`rawTransgression_repr_indep` to the sum datum, then
+`rawTransgression_add`). The `map_add'` field of `transgression`. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — additivity of the transgression
+theorem rawTransgression_add_of_datum
+    (x₁ x₂ xS : cocycles₁ (Rep.res H.subtype A)) (y₁ y₂ yS : G ⧸ H → A.V)
+    (hrel₁ : DefiningRelation s x₁ y₁) (hrel₂ : DefiningRelation s x₂ y₂)
+    (hrelS : DefiningRelation s xS yS)
+    (hcohom : H1π (Rep.res H.subtype A) xS = H1π (Rep.res H.subtype A) (x₁ + x₂)) :
+    rawTransgression s hs xS yS hrelS
+      = rawTransgression s hs x₁ y₁ hrel₁ + rawTransgression s hs x₂ y₂ hrel₂ := by
+  have hrelsum := definingRelation_add s x₁ x₂ y₁ y₂ hrel₁ hrel₂
+  rw [rawTransgression_repr_indep s hs xS yS s hs (x₁ + x₂) (y₁ + y₂) hcohom hrelS hrelsum]
+  exact rawTransgression_add s hs x₁ x₂ y₁ y₂ hrel₁ hrel₂ hrelsum
+
+include hs in
+/-- **Homogeneity of the raw transgression across data.** If the datum `(xS, yS)`
+represents the class `[r • x]`, its raw transgression is `r` times that of `(x, y₀)`
+(`rawTransgression_repr_indep` to the scaled datum, then `rawTransgression_smul`).
+The `map_smul'` field of `transgression`. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — homogeneity of the transgression
+theorem rawTransgression_smul_of_datum (r : k)
+    (xS : cocycles₁ (Rep.res H.subtype A)) (yS : G ⧸ H → A.V)
+    (hrel : DefiningRelation s x y₀) (hrelS : DefiningRelation s xS yS)
+    (hcohom : H1π (Rep.res H.subtype A) xS = H1π (Rep.res H.subtype A) (r • x)) :
+    rawTransgression s hs xS yS hrelS = r • rawTransgression s hs x y₀ hrel := by
+  have hrelr := definingRelation_smul s x y₀ r hrel
+  rw [rawTransgression_repr_indep s hs xS yS s hs (r • x) (r • y₀) hcohom hrelS hrelr]
+  exact rawTransgression_smul s hs x y₀ r hrel hrelr
+
 /-! ### Transgression, step 4: the assembled `k`-linear map `tg`
 
 We fix, once and for all, a set-theoretic section `s : G/H → G` of the quotient
@@ -987,12 +1038,6 @@ theorem transgressionSection_one (H : Subgroup G) [H.Normal] :
     transgressionSection H 1 = 1 := by
   unfold transgressionSection; simp
 
-set_option maxHeartbeats 400000 in
--- Both `map_add'` and `map_smul'` are assembled from the (independence +
--- additivity/homogeneity) lemmas above; the combined elaboration exceeds the
--- default heartbeat budget. Measured: builds under 400000 (2× default) but
--- times out at the default 200000; the six other former overrides in this file
--- were retired (build green at default), only this definition needs the bump.
 open Classical in
 /-- **The transgression map** `tg : H¹(H, A)^{G/H} →ₗ[k] H²(G/H, Aᴴ)`.
 
@@ -1010,87 +1055,24 @@ noncomputable def transgression (A : Rep k G) (H : Subgroup G) [H.Normal] :
       (transgressionSection_spec H) (transgressionSection_one H) ξ
     rawTransgression (transgressionSection H) (transgressionSection_spec H)
       h.choose h.choose_spec.choose h.choose_spec.choose_spec.2.2
-  map_add' := by
-    intro ξ ξ'
+  map_add' ξ ξ' := by
     dsimp only
-    set s := transgressionSection H with hs_def
-    -- the three chosen data (fixed normalised section `s`)
-    set h₁ := exists_transgression_datum s (transgressionSection_spec H)
-      (transgressionSection_one H) ξ with hh₁
-    set h₂ := exists_transgression_datum s (transgressionSection_spec H)
-      (transgressionSection_one H) ξ' with hh₂
-    set hS := exists_transgression_datum s (transgressionSection_spec H)
-      (transgressionSection_one H) (ξ + ξ') with hhS
-    have hval₁ := h₁.choose_spec.choose_spec.1
-    have hval₂ := h₂.choose_spec.choose_spec.1
-    have hvalS := hS.choose_spec.choose_spec.1
-    have hrel₁ := h₁.choose_spec.choose_spec.2.2
-    have hrel₂ := h₂.choose_spec.choose_spec.2.2
-    have hrelS := hS.choose_spec.choose_spec.2.2
-    -- the sum datum `(x₁ + x₂, y₁ + y₂)` satisfies the defining relation
-    have hrelsum : DefiningRelation s (h₁.choose + h₂.choose)
-        (h₁.choose_spec.choose + h₂.choose_spec.choose) := by
-      intro σ τ
-      have e₁ := hrel₁ σ τ
-      have e₂ := hrel₂ σ τ
-      calc A.ρ (s (mk' H σ)) ((h₁.choose + h₂.choose) (conjH s σ τ))
-              - (h₁.choose + h₂.choose) τ
-          = (A.ρ (s (mk' H σ)) (h₁.choose (conjH s σ τ)) - h₁.choose τ)
-            + (A.ρ (s (mk' H σ)) (h₂.choose (conjH s σ τ)) - h₂.choose τ) := by
-            rw [show (h₁.choose + h₂.choose) (conjH s σ τ)
-                  = h₁.choose (conjH s σ τ) + h₂.choose (conjH s σ τ) from rfl,
-              show (h₁.choose + h₂.choose) τ = h₁.choose τ + h₂.choose τ from rfl,
-              map_add]
-            abel
-        _ = (A.ρ (τ : G) (h₁.choose_spec.choose (mk' H σ))
-              - h₁.choose_spec.choose (mk' H σ))
-            + (A.ρ (τ : G) (h₂.choose_spec.choose (mk' H σ))
-              - h₂.choose_spec.choose (mk' H σ)) := by rw [e₁, e₂]
-        _ = A.ρ (τ : G) ((h₁.choose_spec.choose + h₂.choose_spec.choose) (mk' H σ))
-            - (h₁.choose_spec.choose + h₂.choose_spec.choose) (mk' H σ) := by
-            simp only [Pi.add_apply, map_add]
-            abel
-    -- classes agree: `H1π (x_Σ) = (ξ + ξ').val = ξ.val + ξ'.val = H1π (x₁ + x₂)`
-    have hcohom : H1π (Rep.res H.subtype A) hS.choose
-        = H1π (Rep.res H.subtype A) (h₁.choose + h₂.choose) := by
-      rw [hvalS, map_add, hval₁, hval₂]; rfl
-    rw [rawTransgression_repr_indep s (transgressionSection_spec H) hS.choose
-      hS.choose_spec.choose s (transgressionSection_spec H)
-      (h₁.choose + h₂.choose) (h₁.choose_spec.choose + h₂.choose_spec.choose)
-      hcohom hrelS hrelsum]
-    exact rawTransgression_add s (transgressionSection_spec H) h₁.choose h₂.choose
-      h₁.choose_spec.choose h₂.choose_spec.choose hrel₁ hrel₂ hrelsum
-  map_smul' := by
-    intro r ξ
-    simp only [RingHom.id_apply]
-    -- Notation for the fixed section and the chosen data of `ξ`, `r • ξ`.
-    set s := transgressionSection H with hsdef
-    set hs := transgressionSection_spec H with hsspec
-    set hs1 := transgressionSection_one H with hs1def
-    set hξ := exists_transgression_datum s hs hs1 ξ with hξdef
-    set hrξ := exists_transgression_datum s hs hs1 (r • ξ) with hrξdef
-    -- Reduce the `let`-bound `toFun` to the explicit raw-transgression classes.
-    -- `(r • x, r • y₀)` is a valid datum, where `(x, y₀)` is the chosen datum of `ξ`.
-    have hrelS : DefiningRelation s (r • hξ.choose) (r • hξ.choose_spec.choose) :=
-      definingRelation_smul s hξ.choose hξ.choose_spec.choose r
-        hξ.choose_spec.choose_spec.2.2
-    -- The chosen representative of `r • ξ` is cohomologous to `r • x`.
-    have hcohom : H1π (Rep.res H.subtype A) hrξ.choose
-        = H1π (Rep.res H.subtype A) (r • hξ.choose) := by
-      rw [hrξ.choose_spec.choose_spec.1, map_smul,
-        hξ.choose_spec.choose_spec.1]
-      rfl
-    -- Assemble: repr-independence to the scaled datum, then homogeneity.
-    calc rawTransgression s hs hrξ.choose hrξ.choose_spec.choose
-            hrξ.choose_spec.choose_spec.2.2
-        = rawTransgression s hs (r • hξ.choose) (r • hξ.choose_spec.choose) hrelS :=
-          rawTransgression_repr_indep s hs hrξ.choose hrξ.choose_spec.choose
-            s hs (r • hξ.choose) (r • hξ.choose_spec.choose) hcohom
-            hrξ.choose_spec.choose_spec.2.2 hrelS
-      _ = r • rawTransgression s hs hξ.choose hξ.choose_spec.choose
-            hξ.choose_spec.choose_spec.2.2 :=
-          rawTransgression_smul s hs hξ.choose hξ.choose_spec.choose r
-            hξ.choose_spec.choose_spec.2.2 hrelS
+    obtain ⟨hv₁, -, hr₁⟩ := (exists_transgression_datum (transgressionSection H)
+      (transgressionSection_spec H) (transgressionSection_one H) ξ).choose_spec.choose_spec
+    obtain ⟨hv₂, -, hr₂⟩ := (exists_transgression_datum (transgressionSection H)
+      (transgressionSection_spec H) (transgressionSection_one H) ξ').choose_spec.choose_spec
+    obtain ⟨hvS, -, hrS⟩ := (exists_transgression_datum (transgressionSection H)
+      (transgressionSection_spec H) (transgressionSection_one H) (ξ + ξ')).choose_spec.choose_spec
+    exact rawTransgression_add_of_datum _ _ _ _ _ _ _ _ hr₁ hr₂ hrS
+      (by rw [hvS, map_add, hv₁, hv₂, Submodule.coe_add])
+  map_smul' r ξ := by
+    dsimp only [RingHom.id_apply]
+    obtain ⟨hv, -, hr⟩ := (exists_transgression_datum (transgressionSection H)
+      (transgressionSection_spec H) (transgressionSection_one H) ξ).choose_spec.choose_spec
+    obtain ⟨hvS, -, hrS⟩ := (exists_transgression_datum (transgressionSection H)
+      (transgressionSection_spec H) (transgressionSection_one H) (r • ξ)).choose_spec.choose_spec
+    exact rawTransgression_smul_of_datum _ _ _ _ r _ _ hr hrS
+      (by rw [hvS, map_smul, hv, Submodule.coe_smul])
 
 /-- **The intended unfolding point of `transgression`** (`rfl`-API lemma): on a
 `G/H`-invariant class `ξ`, `tg ξ` is the raw transgression of the datum that
@@ -1390,6 +1372,7 @@ open groupCohomology
 representations `ρ`, `ρ'`) restricts to a `k`-linear equivalence between the
 invariant subspaces `ρ.invariants ≃ₗ[k] ρ'.invariants`. Reusable helper used to
 transport the dimension-shift iso to the `G/H`-invariants. -/
+@[implicit_reducible]
 def invariantsLinearEquivOfEquivariant {M N Q : Type u}
     [AddCommGroup M] [Module k M] [AddCommGroup N] [Module k N] [Group Q]
     {ρ : Representation k Q M} {ρ' : Representation k Q N}
@@ -3066,7 +3049,6 @@ lemma isIso_invSESa_δ (A : Rep k G) (H : Subgroup G) [H.Normal]
     (isZero_groupCohomology_of_isInduced hind m)
     (isZero_groupCohomology_of_isInduced hind (m + 1))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Inflation compatibility square for SES `(a)`.**
 The non-vanishing SES `(a) 0 → Aᴴ → Iᴴ → B → 0` (`invSESa`) at the `G ⧸ H`-level
 maps, along `f = QuotientGroup.mk' H : G ↠ G/H` via the coefficient lifts
@@ -3253,6 +3235,15 @@ noncomputable def invConnecting (A : Rep k G) (H : Subgroup G) [H.Normal] :
         simp only [ModuleCat.hom_comp] at hfin
         exact hfin }
 
+/-- The underlying `k`-linear map of `invConnecting`: `resH0NatIso⁻¹` followed by the
+degree-`0` connecting map of the `H`-restricted defining SES. The intended unfolding
+point of `invConnecting` (its `api-lemma` verdict). -/
+lemma invConnecting_forget₂_moduleCat_map (A : Rep k G) (H : Subgroup G) [H.Normal] :
+    (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map (invConnecting A H) =
+      (resH0NatIso H).inv.app ((shiftUpShortComplex A).X₃) ≫
+        groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl :=
+  rfl
+
 /-- **`invConnecting` is an epimorphism.** Since `Ind_G A` is coinduced, the
 degree-`1` cohomology `H¹(H, Ind_G A) = 0` vanishes, so the connecting map
 `δ⁰ : H⁰(H, A₁) ⟶ H¹(H, A)` of the restricted defining SES is surjective
@@ -3311,8 +3302,7 @@ noncomputable def invSESb (A : Rep k G) (H : Subgroup G) [H.Normal] :
     have hFinv : (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map (invConnecting A H)
         = M ≫ D := by
       rw [hMdef, hDdef]
-      simp only [Rep.forget₂_moduleCat_map, invConnecting]
-      rfl
+      exact invConnecting_forget₂_moduleCat_map A H
     rw [hFinv]
     -- `resH0NatIso` naturality applied to `g : Ind_G A → A₁`: the invariants map `g`
     -- corresponds to `groupCohomology.map` on `H⁰(H, -)`.
@@ -3346,6 +3336,7 @@ Unlike `invSESb` (whose `X₁` is the image `B`), this uses the full incoming ma
 middle-exactness of the invariants 4-term sequence; short-exactness of `invSESb`
 follows by comparing `B = image g` with `Iᴴ` via `factorThruImage`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — invariants middle short complex
+@[implicit_reducible]
 noncomputable def invMidComplex (A : Rep k G) (H : Subgroup G) [H.Normal] :
     ShortComplex (Rep k (G ⧸ H)) where
   X₁ := (shiftUpInvariantsShortComplex A H).X₂
@@ -3397,7 +3388,6 @@ lemma invMidComplex_exact (A : Rep k G) (H : Subgroup G) [H.Normal] :
   exact ShortComplex.exact_of_iso e.symm
     (groupCohomology.mapShortComplex₃_exact hSE (i := 0) (j := 1) rfl)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Short-exactness of `(b) 0 → B → A₁ᴴ → H¹(H,A) → 0`.**
 `mono_f` is `image.ι` being a monomorphism; `epi_g` is `invConnecting_epi`;
 exactness in the middle (`im(B ↪ A₁ᴴ) = ker(invConnecting)`) transfers from
@@ -3714,6 +3704,7 @@ functorial upgrade of the finiteness invariant `Finite (ker (inf A H n).hom)`
 controlled by `finite_ker_inflation`; unlike the latter it is natural in the
 coefficients and hence can be transported through a diagram/colimit of `A`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — natural-in-A kernel of inflation
+@[implicit_reducible]
 noncomputable def kerInflationFunctor (H : Subgroup G) [H.Normal] (n : ℕ) :
     Rep k G ⥤ ModuleCat k where
   obj A := kernel (inf A H n)
@@ -4097,6 +4088,7 @@ it is the functorial `H`-invariants of `φ`/`Ind_G φ`, and on the intermediate
 module `X₃ = B = image g` it is `image.map` of the induced arrow (functoriality
 of the image). The `g`-compatibility `comm₂₃` is exactly `image.factor_map`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def invSESaHom (H : Subgroup G) [H.Normal] {A A' : Rep k G} (φ : A ⟶ A') :
     invSESa A H ⟶ invSESa A' H where
   τ₁ := ((shiftUpInvariantsSCFunctor H).map φ).τ₁
@@ -4114,7 +4106,6 @@ noncomputable def invSESaHom (H : Subgroup G) [H.Normal] {A A' : Rep k G} (φ : 
 @[simp] lemma invSESaHom_τ₃ (H : Subgroup G) [H.Normal] {A A' : Rep k G} (φ : A ⟶ A') :
     (invSESaHom H φ).τ₃ = image.map (invSESaArrow H φ) := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The `(a)`-SES as a functor** `A ↦ invSESa A H`,
 `Rep k G ⥤ ShortComplex (Rep k (G ⧸ H))`, packaging `invSESaHom` on morphisms.
 The functor laws on `X₁`, `X₂` are those of `shiftUpInvariantsSCFunctor`; on the
@@ -4128,21 +4119,27 @@ noncomputable def invSESaFunctor (H : Subgroup G) [H.Normal] :
   map φ := invSESaHom H φ
   map_id A := by
     refine ShortComplex.hom_ext _ _ ?_ ?_ ?_
-    · rw [invSESaHom_τ₁, CategoryTheory.Functor.map_id]; rfl
-    · rw [invSESaHom_τ₂, CategoryTheory.Functor.map_id]; rfl
+    · rw [invSESaHom_τ₁, CategoryTheory.Functor.map_id, ShortComplex.id_τ₁, ShortComplex.id_τ₁]
+      with_implicit rfl
+    · rw [invSESaHom_τ₂, CategoryTheory.Functor.map_id, ShortComplex.id_τ₂, ShortComplex.id_τ₂]
+      with_implicit rfl
     · have harr : invSESaArrow H (𝟙 A)
           = 𝟙 (Arrow.mk ((shiftUpInvariantsShortComplex A H).g)) := by
         refine Arrow.hom_ext _ _ ?_ ?_
-        · simp only [invSESaArrow, Arrow.homMk'_left, CategoryTheory.Functor.map_id]
-          rfl
-        · simp only [invSESaArrow, Arrow.homMk'_right, CategoryTheory.Functor.map_id]
-          rfl
-      change image.map (invSESaArrow H (𝟙 A)) = _
-      rw [harr, image.map_id]; rfl
+        · simp only [invSESaArrow, Arrow.homMk'_left, CategoryTheory.Functor.map_id,
+            ShortComplex.id_τ₂, Arrow.id_left]
+          with_implicit rfl
+        · simp only [invSESaArrow, Arrow.homMk'_right, CategoryTheory.Functor.map_id,
+            ShortComplex.id_τ₃, Arrow.id_right]
+          with_implicit rfl
+      rw [invSESaHom_τ₃, harr, image.map_id, ShortComplex.id_τ₃]
+      with_implicit rfl
   map_comp {A A' A''} φ ψ := by
     refine ShortComplex.hom_ext _ _ ?_ ?_ ?_
-    · rw [invSESaHom_τ₁, CategoryTheory.Functor.map_comp]; rfl
-    · rw [invSESaHom_τ₂, CategoryTheory.Functor.map_comp]; rfl
+    · rw [invSESaHom_τ₁, CategoryTheory.Functor.map_comp, ShortComplex.comp_τ₁,
+        ShortComplex.comp_τ₁, invSESaHom_τ₁, invSESaHom_τ₁]
+    · rw [invSESaHom_τ₂, CategoryTheory.Functor.map_comp, ShortComplex.comp_τ₂,
+        ShortComplex.comp_τ₂, invSESaHom_τ₂, invSESaHom_τ₂]
     · have harr : invSESaArrow H (φ ≫ ψ)
           = invSESaArrow H φ ≫ invSESaArrow H ψ := by
         refine Arrow.hom_ext _ _ ?_ ?_
@@ -4150,8 +4147,8 @@ noncomputable def invSESaFunctor (H : Subgroup G) [H.Normal] :
             CategoryTheory.Functor.map_comp, ShortComplex.comp_τ₂]
         · simp only [invSESaArrow, Arrow.comp_right, Arrow.homMk'_right,
             CategoryTheory.Functor.map_comp, ShortComplex.comp_τ₃]
-      change image.map (invSESaArrow H (φ ≫ ψ)) = _
-      rw [harr, image.map_comp, ShortComplex.comp_τ₃, invSESaHom_τ₃, invSESaHom_τ₃]
+      rw [invSESaHom_τ₃, harr, image.map_comp, ShortComplex.comp_τ₃, invSESaHom_τ₃,
+        invSESaHom_τ₃]
 
 @[simp] lemma invSESaFunctor_obj (H : Subgroup G) [H.Normal] (A : Rep k G) :
     (invSESaFunctor (k := k) H).obj A = invSESa A H := rfl
@@ -4169,6 +4166,7 @@ noncomputable def invSESaδSourceFunctor (H : Subgroup G) [H.Normal] (n : ℕ) :
 the per-`A` codomain of `invSESa_δ A H n`, as the functor
 `invSESaFunctor ⋙ π₁ ⋙ Hⁿ⁺¹(G/H, -)` (with `(invSESa A H).X₁ = Aᴴ`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def invSESaδTargetFunctor (H : Subgroup G) [H.Normal] (n : ℕ) :
     Rep k G ⥤ ModuleCat k :=
   invSESaFunctor H ⋙ ShortComplex.π₁ ⋙ groupCohomology.functor k (G ⧸ H) (n + 1)
@@ -4513,6 +4511,7 @@ group-cohomology functoriality map `Hⁿ(H, A) ⟶ Hⁿ(H, A')`. -/
 are inherited from the group-cohomology functor `Rep.resFunctor H.subtype ⋙
 groupCohomology.functor k H n` via `conjQuotientHom_hom`.  No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29); foundations:conj (Prop. 1.18)
+@[implicit_reducible]
 noncomputable def conjQuotientFunctor (H : Subgroup G) [H.Normal] (n : ℕ) :
     Rep k G ⥤ Rep k (G ⧸ H) where
   obj A := Rep.of (conjQuotientRepresentation A H n)
@@ -4535,7 +4534,6 @@ noncomputable def conjQuotientFunctor (H : Subgroup G) [H.Normal] (n : ℕ) :
     (n : ℕ) :
     (conjQuotientFunctor H n).map φ = conjQuotientHom φ H n := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality in `A` of the degree-`0` connecting morphism `invConnecting`.**
 
 The degree-`0` `G ⧸ H`-equivariant connecting map `A₁ᴴ ⟶ H¹(H, A)` is natural in
@@ -4570,16 +4568,17 @@ theorem invConnectingNaturality {A A' : Rep k G} (φ : A ⟶ A')
   -- Underlying `k`-linear maps of the two connecting morphisms `M ≫ δ⁰`.
   have hcA : (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map (invConnecting A H)
       = (resH0NatIso H).inv.app (shiftUp A)
-        ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl := by
-    simp only [Rep.forget₂_moduleCat_map, invConnecting]; rfl
+        ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl :=
+    invConnecting_forget₂_moduleCat_map A H
   have hcA' : (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map (invConnecting A' H)
       = (resH0NatIso H).inv.app (shiftUp A')
-        ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl := by
-    simp only [Rep.forget₂_moduleCat_map, invConnecting]; rfl
+        ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A' H) 0 1 rfl :=
+    invConnecting_forget₂_moduleCat_map A' H
   -- Underlying map of the `H¹(H, ·)` component: the genuine cohomology map.
   have hcj : (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map (conjQuotientHom φ H 1)
       = groupCohomology.map (MonoidHom.id H) ((Rep.resFunctor H.subtype).map φ) 1 := by
-    simp only [Rep.forget₂_moduleCat_map, conjQuotientHom_hom]; rfl
+    rw [Rep.forget₂_moduleCat_map, conjQuotientHom_hom, Functor.comp_map,
+      groupCohomology.functor_map, ModuleCat.ofHom_hom]
   -- Underlying map of the `X₃` invariants component: `forget₂ (quotientToInv.map (shiftUpMap φ))`.
   have hτ : (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map ((shiftUpInvariantsShortComplexHom φ H).τ₃)
       = (Rep.quotientToInvariantsFunctor k H ⋙ forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map
@@ -4672,6 +4671,7 @@ naturality of the composite NatTrans provides the required square.  This is the
 codomain of `kerInflationShiftIso`, packaged as a functor `Rep k G ⥤ ModuleCat k`.
 No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — target kernel functor of the dim-shift reduction
+@[implicit_reducible]
 noncomputable def kerInfShiftCompFunctor (H : Subgroup G) [H.Normal] (m : ℕ) :
     Rep k G ⥤ ModuleCat k where
   obj A := kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
@@ -4940,6 +4940,7 @@ set_option backward.isDefEq.respectTransparency false in
 Mirrors `kerInflationFunctor`: the morphism part is `kernel.map …` using the
 naturality square of `kerInfShiftPcatNatTrans`.  No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — natural-in-A kernel of Pcat
+@[implicit_reducible]
 noncomputable def kerInfShiftKerPcatFunctor (H : Subgroup G) [H.Normal] (m : ℕ) :
     Rep k G ⥤ ModuleCat k where
   obj A := kernel (kerInfShiftPcat A H m)
@@ -4979,6 +4980,7 @@ set_option backward.isDefEq.respectTransparency false in
 the kernel-of-composite SES.  Its morphism part is `kernel.map …` using the
 naturality square of the composite `kerInfShiftCompNatTrans`.  No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — natural-in-A kernel of Pcat ≫ Q
+@[implicit_reducible]
 noncomputable def kerInfShiftKerCompFunctor (H : Subgroup G) [H.Normal] (m : ℕ) :
     Rep k G ⥤ ModuleCat k where
   obj A := kernel (kerInfShiftPcat A H m ≫ inf (shiftUp A) H (m + 1))
@@ -5018,6 +5020,7 @@ transformation `infShiftUpNatTrans`.  It is definitionally equal to
 this explicit presentation so its `map` reduces cleanly for the `π`-naturality
 square.  No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — natural-in-A kernel of Q
+@[implicit_reducible]
 noncomputable def kerInfShiftKerQFunctor (H : Subgroup G) [H.Normal] (m : ℕ) :
     Rep k G ⥤ ModuleCat k where
   obj A := kernel (inf (shiftUp A) H (m + 1))

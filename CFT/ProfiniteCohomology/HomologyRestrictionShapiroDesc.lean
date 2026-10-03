@@ -1548,6 +1548,17 @@ noncomputable def barCoinvψUnderlying (i : ℕ) :
     TensorProduct.map_tmul, Representation.IntertwiningMap.coe_toLinearMap,
     freeMapφ_single_single]
 
+/-- **`barCoinvψUnderlying_mk` on a generator spelled through the bar complex's
+`coinvariantsTensorObj`** (the spelling `coinvBarD_mk` produces): the coinvariants index is
+`(A₁ ⊗ (barComplex k S₁).X i).ρ` rather than `A₁.ρ.tprod (free k S₁ (Fin i → S₁)).ρ`.  The
+`tensorObj`/`tprod` crossing happens once, in this statement's typing. -/
+lemma barCoinvψUnderlying_mk_tensorObj (i : ℕ) (x : Fin i → S₁) (g : S₁) (r : k) (a : A₁) :
+    barCoinvψUnderlying ψ coeff i
+        (Coinvariants.mk _ (a ⊗ₜ[k] (single x (MonoidAlgebra.single g r) :
+            Rep.free k S₁ (Fin i → S₁))) : ((barComplex k S₁).coinvariantsTensorObj A₁).X i)
+      = Coinvariants.mk _ (coeff.hom a ⊗ₜ[k] single (ψ ∘ x) (MonoidAlgebra.single (ψ g) r)) :=
+  barCoinvψUnderlying_mk ψ coeff i x g r a
+
 -- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
 set_option backward.isDefEq.respectTransparency false in
 /-- **Generator formula for the differential of the plain bar `coinvariantsTensorObj`
@@ -1562,6 +1573,19 @@ lemma coinvBarD_mk {G : Type u} [Group G] {A : Rep.{u} k G} (i : ℕ)
   rw [← barComplex.d_def]
   exact coinvTensorObj_map_mk (k := k) (S := G) (A := A) ((barComplex k G).d (i + 1) i) a b
 
+/-- **`coinvBarD_mk` at the `tprod` spelling** of the coinvariants index, i.e. on the generator
+`Coinvariants.mk (A.ρ.tprod (free k G (Fin (i+1) → G)).ρ) (a ⊗ₜ b)` that the `Coinvariants.lift`
+descents (`barCoinvψUnderlying`, `DfUnderlying`) produce.  The `tprod`/`tensorObj` crossing
+happens once, in this statement's typing. -/
+lemma coinvBarD_mk_tprod {G : Type u} [Group G] {A : Rep.{u} k G} (i : ℕ)
+    (a : A) (b : Rep.free k G (Fin (i + 1) → G)) :
+    ModuleCat.Hom.hom
+        (((barComplex k G).coinvariantsTensorObj A).d (i + 1) i)
+        (Coinvariants.mk (A.ρ.tprod (Rep.free k G (Fin (i + 1) → G)).ρ) (a ⊗ₜ[k] b))
+      = Coinvariants.mk (A.ρ.tprod (Rep.free k G (Fin i → G)).ρ)
+          (a ⊗ₜ[k] (barComplex.d k G i).hom b) :=
+  coinvBarD_mk i a b
+
 /-- **Single-generator differential-compatibility for `barCoinvψ`.** -/
 lemma barCoinvψ_comm_single (j : ℕ) (a : A₁) (x : Fin (j + 1) → S₁) (g : S₁) (r : k) :
     ModuleCat.Hom.hom
@@ -1572,21 +1596,16 @@ lemma barCoinvψ_comm_single (j : ℕ) (a : A₁) (x : Fin (j + 1) → S₁) (g 
         (ModuleCat.Hom.hom
           (((barComplex k S₁).coinvariantsTensorObj A₁).d (j + 1) j)
           (Coinvariants.mk _ (a ⊗ₜ[k] single x (MonoidAlgebra.single g r)))) := by
-  rw [barCoinvψUnderlying_mk]
-  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-  erw [coinvBarD_mk (G := S₂) (A := A₂)]
+  rw [barCoinvψUnderlying_mk, coinvBarD_mk_tprod]
   rw [coinvBarD_mk (G := S₁) (A := A₁), barD_single, barD_single]
   simp only [tmul_add, tmul_sum, map_add, map_sum]
   congr 1
-  -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-  · erw [barCoinvψUnderlying_mk]
+  · rw [barCoinvψUnderlying_mk_tensorObj]
     rw [map_mul]
     congr 2
   · refine Finset.sum_congr rfl fun jj _ => ?_
-    -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-    erw [barCoinvψUnderlying_mk]
+    rw [barCoinvψUnderlying_mk_tensorObj]
     rw [Fin.comp_contractNth (· * ·) (· * ·) (f := ⇑ψ) ψ.map_mul]
-    rfl
 
 /-- **The coinvariants-tensor image of `(coeff, barMapψ)`.**
 The middle factor of the change-of-group normal-form witness at the bar resolutions of the

@@ -3303,10 +3303,7 @@ attribute [implicit_reducible] BotLayerDeflation
 theorem deflation_bot_layer_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
     BotLayerDeflation A X i hi := by
   subst h0
-  change deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
-    (⊥ : Subgroup G) X) 0 hi
-        ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le 0).hom
-      = (botLayerSourceIso A 0).hom ≫ deflation A X 0 hi
+  unfold BotLayerDeflation
   -- Abbreviations for the compatible pairs.
   set e := (QuotientGroup.quotientQuotientEquivQuotient (⊥ : Subgroup G) X bot_le).symm with he
   set φ := infTransCoeffIso A (⊥ : Subgroup G) X bot_le with hφ
@@ -3367,10 +3364,7 @@ set_option backward.isDefEq.respectTransparency false in
 theorem deflation_bot_layer_negOne (i : ℤ) (hi : i ≤ 0) (h1 : i = -1) :
     BotLayerDeflation A X i hi := by
   subst h1
-  change deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X)
-    (-1) hi
-        ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le (-1)).hom
-      = (botLayerSourceIso A (-1)).hom ≫ deflation A X (-1) hi
+  unfold BotLayerDeflation
   -- Compatible pairs for the two transport isos.
   set e := (QuotientGroup.quotientQuotientEquivQuotient (⊥ : Subgroup G) X bot_le).symm with he
   set φ := infTransCoeffIso A (⊥ : Subgroup G) X bot_le with hφ
@@ -3477,10 +3471,7 @@ theorem deflation_bot_layer_neg (i : ℤ) (hi : i ≤ 0) (h2 : i ≤ -2) :
   have hcast : ((-i - 1).toNat : ℤ) = -i - 1 := Int.toNat_of_nonneg (by omega)
   have hmn : i = -((n : ℤ) + 1) := by rw [hn]; push_cast [hcast]; omega
   have : NeZero n := ⟨by rw [hn]; omega⟩
-  change deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
-    (⊥ : Subgroup G) X) i hi
-        ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le i).hom
-      = (botLayerSourceIso A i).hom ≫ deflation A X i hi
+  unfold BotLayerDeflation
   -- Reduce both `deflation`s at `i ≤ -2` to `deflationTateNeg` and unfold to the
   -- `tateNegIsoHomology`-conjugated `deflationHomology`.
   rw [deflation_apply_neg (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot

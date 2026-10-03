@@ -685,6 +685,7 @@ noncomputable def cochainsRow (p : ℕ) :
 unique cone point up to isomorphism. Analogue of `kernelZeroIso` in the finite-`G`
 variant. -/
 -- blueprint.tex foundations:acyclic-resolution (proof, ker d⁰ ≅ A)
+@[implicit_reducible]
 noncomputable def augKernelIso : kernel (R.Y.d 0 1) ≅ A :=
   haveI := R.aug_mono
   IsLimit.conePointUniqueUpToIso (kernelIsKernel (R.Y.d 0 1)) R.exact_zero.fIsKernel
@@ -694,6 +695,7 @@ there is no incoming differential at degree `0`, so `H⁰(Y•) = ker(d⁰)`, an
 `aug : A ↪ Y⁰` identifies `A ≅ ker(d⁰)` (`R.exact_zero`, `R.aug_mono`).  This is
 the identity-functor analogue of `fixedPointsHomologyZeroIso`. -/
 -- blueprint.tex foundations:acyclic-resolution (proof, H⁰(Y•) ≅ A)
+@[implicit_reducible]
 noncomputable def augHomologyZeroIso : R.Y.homology 0 ≅ A := by
   have hprev : (ComplexShape.up ℕ).prev 0 = 0 := by simp
   have hnext : (ComplexShape.up ℕ).next 0 = 1 := by simp
@@ -4884,6 +4886,7 @@ properties `h₀`/`h₃`, the middle exactness `L₁_exact`/`L₂_exact`, and
 `epi_L₁_g`/`mono_L₂_f` are transported from the library snake (the outer rows being
 replaced by isomorphic ones). -/
 -- blueprint.tex foundations:acyclic-resolution (δ_coker: cokernel snake input)
+@[implicit_reducible]
 noncomputable def cokerSnakeInput (m : ℕ) : ShortComplex.SnakeInput (ModuleCat k) :=
   let lib := HomologicalComplex.HomologySequence.snakeInput
       S.fixedPointsShortComplex_shortExact (m + 2) (m + 3) rfl
@@ -4916,6 +4919,7 @@ invariants-cokernel rows independently of `δ_fp`/`δ_seam` (its outer rows are 
 cokernel presentation, not `fixedPoints.homology`), so the downstream comparison
 helpers are non-vacuous. -/
 -- blueprint.tex foundations:acyclic-resolution (δ_coker: cokernel connecting map)
+@[implicit_reducible]
 noncomputable def δ_coker (m : ℕ) :
     cokernel ((Rep.invariantsFunctor k G).map (S.R₃.seamCorestriction m)) ⟶
       cokernel ((Rep.invariantsFunctor k G).map (S.R₁.seamCorestriction (m + 1))) :=

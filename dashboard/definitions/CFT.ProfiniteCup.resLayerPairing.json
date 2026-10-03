@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.resLayerPairing",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Added the carrier API `resLayerPairing_hom_apply_tmul` (CFT/ProfiniteCup/LayerCorProjection.lean, right after the definition, `rfl`): on pure invariant tensors it is `phi` on underlying vectors. Repointed `resLayerPairing_cupCoeff_square` from `TensorProduct.ext'; intro a b; rfl` to a value-level `rw` proof through `cupCoeff_hom_tmul`, `tensorCoeff_hom_apply_tmul`, `resLayerPairing_hom_apply_tmul`, `corLayerCoeffIso_hom` and rfl values of the tagged `fixedRepMap`/`corLayerCoeff`.",
+   "outcome": "resLayerPairing_cupCoeff_square is now a captured row whose needs are Mathlib-only (LinearMap.ofClass, Rep.quotientToInvariantsFunctor, Representation.IntertwiningMap.comp, Representation.tprod, Submodule.inclusion, Submodule.subtype, LinearMap.codRestrict, Function.Injective): the residual is the res-is-monoidal-by-defeq bridge `res K (A^U ⊗ B^U)` vs `res K A^U ⊗ res K B^U` in the port-source statement itself. Before: uncaptured, raw set contained resLayerPairing, cupCoeff, tensorCoeff, corLayerCoeffIso.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/seams-r2.json CFT.ProfiniteCup.LayerCorProjection: resLayerPairing_cupCoeff_square captured=true, needs_ours=[]"
+  }
+ ],
+ "reason": "A `by have : Normal; exact tensorCoeff … ≫ fixedRepMap …` composite whose only consumer needing its value reads it through one carrier lemma; an apply lemma is the smaller interface than a tag on a tactic-bodied def.",
+ "task": "port-profinitecup-l29-1",
+ "date": "2026-10-03"
+}

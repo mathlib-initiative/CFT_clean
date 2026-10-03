@@ -78,15 +78,29 @@ notes: |
     (construction, unSurjColumnResidualLayerRepIso); `corLayerRelabel_cancel`,
     `botFwdCoeff_cochainCup`, `deflLayer_chainLeibniz_both_profinite` (upstream, markers inherited and
     load-bearing for elaboration).
-  - Uncaptured FAIL rows left (seamcheck could not minimise; the gate skips them):
-    botFwdCoeff_botBwdCoeff, botBwdCoeff_botFwdCoeff, resMap_pairing_comp_botLayerCoeffFwdIso
-    (CompatDeflLayerBothProfinite), resLayerPairing_cupCoeff_square, tateCupCorProj_morphism
-    (LayerCorProjection). Their raw unfold sets include completeStandardComplexRelabelIso,
-    botLayerSourceCoeffIso, relabelCompleteStandardComplexHom, resLayerPairing (no verdicts yet).
-  - erw: 3 of 5 became rw; the two `resDiagCongr_inv_single` erw in the round-trip lemmas stay (rw finds
-    no occurrence after the `change`).
-  - Long proofs: three-question comments on 5 proofs; resLayerCup_eq_relabel (114 lines) got the
-    extraction `corLayerRelabel_cancel_symm` (now ~97).
+  - (Review round 1, revised 2026-10-03) Uncaptured FAIL rows: all repointed through API except one.
+    CompatDeflLayerBothProfinite: the four goal-restating `change` blocks and both
+    `erw [resDiagCongr_inv_single …]` in `botFwdCoeff_botBwdCoeff` / `botBwdCoeff_botFwdCoeff` are gone; both
+    lemmas are now `ext v; rw [botFwdCoeff, botBwdCoeff]; simp only [Rep.hom_comp_toLinearMap, …]; rw [roundtrip,
+    carrier lemmas]` through the new private `completeStandardComplexRelabelIso_roundtrip` (e and a left inverse
+    e'; proved from `_hom_f_ofNat/_negSucc`, `resDiagCongr_inv_single`, `resDualDiagCongr_inv_eq`) and the new
+    private carrier lemma `botLayerSourceCoeffIso_hom_apply`. `resMap_pairing_comp_botLayerCoeffFwdIso` no longer
+    ends `Subtype.ext; rfl`: two value lemmas (hL/hR via `botLayerCoeffFwdIso_hom_hom_apply`,
+    `tensorCoeff_hom_apply_tmul`, `Rep.hom_tensorHom`, `fixedRepMap` value) closed by `exact`.
+    LayerCorProjection: `resLayerPairing_cupCoeff_square` likewise (hL/hR via `cupCoeff_hom_tmul`,
+    `tensorCoeff_hom_apply_tmul`, `corLayerCoeffIso_hom`, new `resLayerPairing_hom_apply_tmul`).
+    After: seamcheck (.lake/seams-r1.json, .lake/seams-r2.json) shows every one of these rows captured with
+    needs_ours = [] (residual Mathlib-only: `Representation.tprod`/`Rep.of` — the statements compare
+    `res (A ⊗ B)` with `res A ⊗ res B`, which agree only by default unfolding — and `Rep.standardComplex`/
+    `Representation.ofMulAction` for the round trip). Verdicts written: completeStandardComplexRelabelIso,
+    botLayerSourceCoeffIso, resLayerPairing (all api-lemma). relabelCompleteStandardComplexHom is no longer in
+    any raw set. Remaining uncaptured row: `tateCupCorProj_morphism` (LayerCorProjection), raw set
+    homologyIsoOp + tateCup, both already `difficult` (dashboard/definitions/
+    CFT.Foundations.CompleteResolution.homologyIsoOp.json, CFT.Cup.tateCup.json) — nothing spent there.
+  - erw: none left in the five files.
+  - Long proofs: three-question comments on 4 proofs; resLayerCup_eq_relabel (114 lines) got the
+    extraction `corLayerRelabel_cancel_symm` (now ~97); botFwdCoeff_botBwdCoeff (was 45) is now 10 lines
+    after the round-trip extraction.
 
   Lessons:
   - Next time a seam's load-bearing set is a CFT def with an `@[simp] … := rfl` API lemma, look for a
@@ -97,7 +111,11 @@ notes: |
     of the def is a seam.
   - Watch for `Functor.map_id` resolving to the Haskell-style `Functor.map_id` (`id <$> x`) in
     `rw` inside `namespace CFT…` with `open CategoryTheory`: spell `CategoryTheory.Functor.map_id`.
-  - Adding `omit … in` to clear unusedSectionVars cascades: after omitting on a lemma, its consumers
-    may newly report unused vars; rebuild and repeat until no warning.
-  - Tagging a def in an existing module with ~200 dependents is cheap here: `lake build` of the
-    consumer rebuilt the chain in 73 s and the full build stayed green (96 cores).
+  - Next time two sides of a port-source equation live over `res (A ⊗ B)` vs `res A ⊗ res B` (or any
+    source only default-defeq to the other), do not `rw [Rep.hom_comp]` on the whole goal (it silently
+    fails: the composite is ill-typed at `.implicit`); compute each side's value in its own `have`
+    (well-typed pieces, carrier `rw`s) and close with `exact Subtype.ext (hL.trans hR.symm)`: the residual
+    is then Mathlib-only and seamcheck captures the row.
+  - Next time a round-trip lemma repeats a peel/`change`/cancel block per degree and direction, state the
+    componentwise cancellation once for `e` and a left inverse `e'` (`h : ∀ g, e' (e g) = g`), not for
+    `e`/`e.symm`: both orders then instantiate it, without fighting `e.symm.symm` in dependent types.

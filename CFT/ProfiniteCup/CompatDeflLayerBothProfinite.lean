@@ -94,6 +94,51 @@ private lemma resDualDiagCongr_inv_eq (e : G₁ ≃* G₂) (m : ℕ) :
   rw [Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc,
     ← Functor.map_comp, Iso.hom_inv_id, CategoryTheory.Functor.map_id]
 
+omit [Finite G₁] [DecidableEq G₁] [Finite G₂] [DecidableEq G₂] in
+/-- **Round trip of the positive-half relabel isos** for `e` and a left inverse `e'`: the
+reindexings along `(relabelPi e m).symm` and `(relabelPi e' m).symm` cancel (`e' ∘ e = id`
+componentwise), checked on `MonoidAlgebra.single` generators. -/
+-- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta
+private lemma resDiagCongr_inv_roundtrip (e : G₁ ≃* G₂) (e' : G₂ ≃* G₁)
+    (h : ∀ g, e' (e g) = g) (m : ℕ) (v : Rep.ofMulAction k G₁ (Fin m → G₁)) :
+    (resDiagCongr e' m).inv ((resDiagCongr e m).inv v) = v := by
+  induction v using MonoidAlgebra.induction_linear with
+  | zero => rw [map_zero, map_zero]
+  | add a b ha hb => rw [map_add, map_add, ha, hb]
+  | single c r =>
+    rw [resDiagCongr_inv_single, resDiagCongr_inv_single,
+      show (relabelPi e' m).symm ((relabelPi e m).symm c) = c from by
+        funext i; rw [relabelPi_symm_apply, relabelPi_symm_apply, h]]
+
+/-- **Round trip of the negative-half relabel isos** for `e` and a left inverse `e'`: after
+`resDualDiagCongr_inv_eq` the inner `dualStandardComplex_xIso` conjugations cancel and the
+positive-half cores cancel by `resDiagCongr_inv_roundtrip`. -/
+-- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta
+private lemma resDualDiagCongr_inv_roundtrip (e : G₁ ≃* G₂) (e' : G₂ ≃* G₁)
+    (h : ∀ g, e' (e g) = g) (m : ℕ) (v : (dualStandardComplex k G₁).X m) :
+    (resDualDiagCongr e' m).inv ((resDualDiagCongr e m).inv v) = v := by
+  rw [resDualDiagCongr_inv_eq, resDualDiagCongr_inv_eq]
+  simp only [ConcreteCategory.comp_apply]
+  rw [Rep.resMap_hom_apply, Rep.resMap_hom_apply, Iso.inv_hom_id_apply,
+    resDiagCongr_inv_roundtrip e e' h]
+  exact Iso.hom_inv_id_apply (dualStandardComplex_xIso k G₁ m) v
+
+/-- **Componentwise round trip of the group-relabel chain isos** for `e` and a left inverse
+`e'` (on underlying vectors): `(completeStandardComplexRelabelIso e').hom.f n` undoes
+`(completeStandardComplexRelabelIso e).hom.f n`.  This is the one cancellation behind both
+`botFwdCoeff_botBwdCoeff` (`e' = e.symm`) and `botBwdCoeff_botFwdCoeff` (`e := e.symm`,
+`e' = e`). -/
+-- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta
+private lemma completeStandardComplexRelabelIso_roundtrip (e : G₁ ≃* G₂) (e' : G₂ ≃* G₁)
+    (h : ∀ g, e' (e g) = g) (n : ℤ) (v : (completeStandardComplex k G₁).X n) :
+    ((completeStandardComplexRelabelIso (k := k) e').hom.f n).hom
+        (((completeStandardComplexRelabelIso (k := k) e).hom.f n).hom v) = v := by
+  rcases n with m | m
+  · simp only [Int.ofNat_eq_natCast, completeStandardComplexRelabelIso_hom_f_ofNat]
+    exact resDiagCongr_inv_roundtrip e e' h (m + 1) v
+  · simp only [completeStandardComplexRelabelIso_hom_f_negSucc]
+    exact resDualDiagCongr_inv_roundtrip e e' h m v
+
 /-- Action of `(resDualDiagCongr e m).inv` on a `dualStandardComplex_xIso`-transported
 permutation generator: it reindexes the generator along `(relabelPi e (m+1)).symm`
 (componentwise `e`) and lands in the `G₂`-side permutation module.  The two
@@ -115,17 +160,16 @@ private lemma resDualDiagCongr_inv_dsc_single (e : G₁ ≃* G₂) (m : ℕ)
 and `e.symm`, on a permutation-module generator transported by
 `dualStandardComplex_xIso`.  The two `dualStandardComplex_xIso` conjugations
 cancel via `Iso.inv_hom_id` and the underlying `resDiagCongr` cores cancel by
-`relabelPi` composition (`e.symm ∘ e = id`), exactly as in the `ofNat` branch. -/
+`relabelPi` composition (`e.symm ∘ e = id`): the generator case of
+`resDualDiagCongr_inv_roundtrip`. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta
 private lemma resDualDiagCongr_roundtrip_single (e : G₁ ≃* G₂) (m : ℕ)
     (c : Fin (m + 1) → G₁) :
     (resDualDiagCongr e.symm m).inv
         ((resDualDiagCongr e m).inv
           ((dualStandardComplex_xIso k G₁ m).inv (MonoidAlgebra.single c (1 : k))))
-      = (dualStandardComplex_xIso k G₁ m).inv (MonoidAlgebra.single c (1 : k)) := by
-  rw [resDualDiagCongr_inv_dsc_single, resDualDiagCongr_inv_dsc_single]
-  rw [show (relabelPi e.symm (m + 1)).symm ((relabelPi e (m + 1)).symm c) = c from by
-    funext i; rw [relabelPi_symm_apply, relabelPi_symm_apply, MulEquiv.symm_apply_apply]]
+      = (dualStandardComplex_xIso k G₁ m).inv (MonoidAlgebra.single c (1 : k)) :=
+  resDualDiagCongr_inv_roundtrip e e.symm e.symm_apply_apply m _
 
 /-- The mirror of `resDualDiagCongr_roundtrip_single` with the two relabel isos
 applied in the opposite order (`e.symm` inner, `e` outer). -/
@@ -135,10 +179,8 @@ private lemma resDualDiagCongr_roundtrip_single' (e : G₁ ≃* G₂) (m : ℕ)
     (resDualDiagCongr e m).inv
         ((resDualDiagCongr e.symm m).inv
           ((dualStandardComplex_xIso k G₂ m).inv (MonoidAlgebra.single c (1 : k))))
-      = (dualStandardComplex_xIso k G₂ m).inv (MonoidAlgebra.single c (1 : k)) := by
-  rw [resDualDiagCongr_inv_dsc_single, resDualDiagCongr_inv_dsc_single]
-  rw [show (relabelPi e (m + 1)).symm ((relabelPi e.symm (m + 1)).symm c) = c from by
-    funext i; rw [relabelPi_symm_apply, relabelPi_symm_apply, MulEquiv.apply_symm_apply]]
+      = (dualStandardComplex_xIso k G₂ m).inv (MonoidAlgebra.single c (1 : k)) :=
+  resDualDiagCongr_inv_roundtrip e.symm e e.apply_symm_apply m _
 
 end DualReindexCancel
 
@@ -149,6 +191,15 @@ open CFT.Cup
 variable {k : Type u} [CommRing k] {H : Type u} [Group H]
   [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H]
   [Finite H] [DecidableEq H]
+
+omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H]
+    [DecidableEq H] [Finite H] in
+/-- `botLayerSourceCoeffIso` is the identity on underlying vectors of `A` (carrier API, the
+`res quotientBot.symm` counterpart of `botLayerCoeffFwdIso_hom_hom_apply`). -/
+-- blueprint.tex profinite-cohom:def-comp-def (⊥-layer coefficient Rep iso)
+private lemma botLayerSourceCoeffIso_hom_apply (A : Rep k H)
+    (v : (Rep.quotientToInvariants A (⊥ : Subgroup H)).V) :
+    (botLayerSourceCoeffIso A).hom.hom v = (v : A.V) := rfl
 
 /-- **Backward ⊥-layer transport of a coefficient morphism.** Inverse direction of
 `botFwdCoeff`: carries a representative in the `H ⧸ ⊥`-model
@@ -170,61 +221,19 @@ noncomputable def botBwdCoeff {A : Rep k H} {n : ℤ}
 omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H] in
 /-- **Forward∘backward round-trip.** `botFwdCoeff` is split by `botBwdCoeff`. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta
--- Length (~42 lines): necessary as written. Two degree cases (`ofNat` through `resDiagCongr`,
--- `negSucc` through `resDualDiagCongr`), each the same peel/`change`/cancel pattern; the
--- general lemma would be a componentwise round-trip `(completeStandardComplexRelabelIso e.symm)
--- ∘ (completeStandardComplexRelabelIso e) = id` in
--- `CFT/Foundations/CompleteStandardComplexRelabelIso`, with one consumer pair (this lemma and
--- `botBwdCoeff_botFwdCoeff`) — not worth a Foundations
--- change here. Not circular.
 lemma botFwdCoeff_botBwdCoeff {A : Rep k H} {n : ℤ}
     (x : (completeStandardComplex k (H ⧸ (⊥ : Subgroup H))).X n ⟶ Rep.quotientToInvariants A
         (⊥ : Subgroup H)) :
     botFwdCoeff (botBwdCoeff x) = x := by
-  rcases n with m | m
-  · -- Nonnegative degree: the two relabel components are `resDiagCongr` reindexings
-    -- for `quotientBot` / `quotientBot.symm`, which cancel on generators via
-    -- `relabelPi`; the coefficient isos are the identity on carriers.
-    apply Rep.hom_ext
-    apply Representation.IntertwiningMap.toLinearMap_injective
-    refine MonoidAlgebra.lhom_ext' fun c => LinearMap.ext_ring ?_
-    -- Peel the two definitional composites (`resFunctor.map`/`≫` are defeq on
-    -- underlying vectors) into the fully-applied element form.
-    change (botLayerCoeffFwdIso A).hom ((botLayerSourceCoeffIso A).hom
-        (x ((completeStandardComplexRelabelIso botQuotientEquiv.symm).hom.f (Int.ofNat m)
-          ((completeStandardComplexRelabelIso botQuotientEquiv).hom.f (Int.ofNat m)
-            (MonoidAlgebra.single c 1))))) = x (MonoidAlgebra.single c 1)
-    simp only [Int.ofNat_eq_natCast, completeStandardComplexRelabelIso_hom_f_ofNat]
-    -- `erw`: `rw` finds no occurrence (the goal's `resFunctor.map` carrier is only
-    -- default-defeq to the lemma's `resDiagCongr` source).
-    erw [resDiagCongr_inv_single botQuotientEquiv (m + 1) c 1,
-      resDiagCongr_inv_single botQuotientEquiv.symm (m + 1) _ 1]
-    rw [show (relabelPi botQuotientEquiv.symm (m + 1)).symm
-          ((relabelPi botQuotientEquiv (m + 1)).symm c) = c from by
-      funext i; exact MulEquiv.symm_apply_apply botQuotientEquiv (c i)]
-    apply Subtype.ext
-    rw [botLayerCoeffFwdIso_hom_hom_apply]
-    rfl
-  · -- Strictly-negative degree: the domain `(completeStandardComplex).X (negSucc m)`
-    -- is the dual-complex carrier; precompose with the epi `dualStandardComplex_xIso.inv`
-    -- to expose a `Finsupp` generator, then reduce exactly as `ofNat` — the two relabel
-    -- components are now `(resDualDiagCongr · m).inv`, which cancel via
-    -- `resDualDiagCongr_roundtrip_single`; the coefficient isos are the identity on carriers.
-    refine (cancel_epi (dualStandardComplex_xIso k (H ⧸ (⊥ : Subgroup H)) m).inv).mp ?_
-    apply Rep.hom_ext
-    apply Representation.IntertwiningMap.toLinearMap_injective
-    refine MonoidAlgebra.lhom_ext' fun c => LinearMap.ext_ring ?_
-    change (botLayerCoeffFwdIso A).hom ((botLayerSourceCoeffIso A).hom
-        (x ((completeStandardComplexRelabelIso botQuotientEquiv.symm).hom.f (Int.negSucc m)
-          ((completeStandardComplexRelabelIso botQuotientEquiv).hom.f (Int.negSucc m)
-            ((dualStandardComplex_xIso k (H ⧸ (⊥ : Subgroup H)) m).inv
-                (MonoidAlgebra.single c 1))))))
-      = x ((dualStandardComplex_xIso k (H ⧸ (⊥ : Subgroup H)) m).inv (MonoidAlgebra.single c 1))
-    simp only [completeStandardComplexRelabelIso_hom_f_negSucc]
-    rw [resDualDiagCongr_roundtrip_single]
-    apply Subtype.ext
-    rw [botLayerCoeffFwdIso_hom_hom_apply]
-    rfl
+  -- On underlying vectors: the two relabel components cancel
+  -- (`completeStandardComplexRelabelIso_roundtrip`) and both coefficient isos are the
+  -- identity on carriers (`botLayerCoeffFwdIso_hom_hom_apply`, `botLayerSourceCoeffIso_hom_apply`).
+  ext v
+  rw [botFwdCoeff, botBwdCoeff]
+  simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, Rep.resMap_hom_toLinearMap,
+    Representation.IntertwiningMap.toLinearMap_apply]
+  rw [completeStandardComplexRelabelIso_roundtrip _ _ (MulEquiv.symm_apply_apply _),
+    botLayerCoeffFwdIso_hom_hom_apply, botLayerSourceCoeffIso_hom_apply]
 
 omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H] in
 /-- **Backward∘forward round-trip.** Dual of `botFwdCoeff_botBwdCoeff`. -/
@@ -232,39 +241,12 @@ omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDiscon
 lemma botBwdCoeff_botFwdCoeff {A : Rep k H} {n : ℤ}
     (a : (completeStandardComplex k H).X n ⟶ A) :
     botBwdCoeff (botFwdCoeff a) = a := by
-  rcases n with m | m
-  · -- Symmetric to `botFwdCoeff_botBwdCoeff`: `e` and `e.symm` swapped.
-    apply Rep.hom_ext
-    apply Representation.IntertwiningMap.toLinearMap_injective
-    refine MonoidAlgebra.lhom_ext' fun c => LinearMap.ext_ring ?_
-    change (botLayerSourceCoeffIso A).hom ((botLayerCoeffFwdIso A).hom
-        (a ((completeStandardComplexRelabelIso botQuotientEquiv).hom.f (Int.ofNat m)
-          ((completeStandardComplexRelabelIso botQuotientEquiv.symm).hom.f (Int.ofNat m)
-            (MonoidAlgebra.single c 1))))) = a (MonoidAlgebra.single c 1)
-    simp only [Int.ofNat_eq_natCast, completeStandardComplexRelabelIso_hom_f_ofNat]
-    -- `erw`: `rw` finds no occurrence (the goal's `resFunctor.map` carrier is only
-    -- default-defeq to the lemma's `resDiagCongr` source).
-    erw [resDiagCongr_inv_single botQuotientEquiv.symm (m + 1) c 1,
-      resDiagCongr_inv_single botQuotientEquiv (m + 1) _ 1]
-    rw [show (relabelPi botQuotientEquiv (m + 1)).symm
-          ((relabelPi botQuotientEquiv.symm (m + 1)).symm c) = c from by
-      funext i; exact MulEquiv.apply_symm_apply botQuotientEquiv (c i)]
-    exact botLayerCoeffFwdIso_hom_hom_apply A _
-  · -- Strictly-negative degree: symmetric to `botFwdCoeff_botBwdCoeff` (`e`/`e.symm`
-    -- swapped), reduced to `Finsupp` generators via the epi `dualStandardComplex_xIso.inv`
-    -- and the reindex cancellation `resDualDiagCongr_roundtrip_single'`.
-    refine (cancel_epi (dualStandardComplex_xIso k H m).inv).mp ?_
-    apply Rep.hom_ext
-    apply Representation.IntertwiningMap.toLinearMap_injective
-    refine MonoidAlgebra.lhom_ext' fun c => LinearMap.ext_ring ?_
-    change (botLayerSourceCoeffIso A).hom ((botLayerCoeffFwdIso A).hom
-        (a ((completeStandardComplexRelabelIso botQuotientEquiv).hom.f (Int.negSucc m)
-          ((completeStandardComplexRelabelIso botQuotientEquiv.symm).hom.f (Int.negSucc m)
-            ((dualStandardComplex_xIso k H m).inv (MonoidAlgebra.single c 1))))))
-      = a ((dualStandardComplex_xIso k H m).inv (MonoidAlgebra.single c 1))
-    simp only [completeStandardComplexRelabelIso_hom_f_negSucc]
-    rw [resDualDiagCongr_roundtrip_single']
-    exact botLayerCoeffFwdIso_hom_hom_apply A _
+  ext v
+  rw [botFwdCoeff, botBwdCoeff]
+  simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, Rep.resMap_hom_toLinearMap,
+    Representation.IntertwiningMap.toLinearMap_apply]
+  rw [completeStandardComplexRelabelIso_roundtrip _ _ (MulEquiv.apply_symm_apply _),
+    botLayerSourceCoeffIso_hom_apply, botLayerCoeffFwdIso_hom_hom_apply]
 
 omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H] in
 /-- **`botFwdCoeff` is injective on coefficient morphisms** (split by `botBwdCoeff`). -/
@@ -309,19 +291,38 @@ target ⊥-layer coefficient iso `botLayerCoeffFwdIso C` equals the tensored sou
 coefficient isos post-composed with `fixedTensorPairing A B C pairing ⊥`.  Both
 sides act as `pairing.hom` on underlying pure tensors (every comparison map is the
 identity on carriers), so this is `Rep.hom_ext` + a tensor induction reducing to
-`Subtype.ext` and `rfl`. -/
+`Subtype.ext` and the carrier API lemmas. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta
 lemma resMap_pairing_comp_botLayerCoeffFwdIso {A B C : Rep k H} (pairing : A ⊗ B ⟶ C) :
     (Rep.resFunctor (botQuotientEquiv (H := H)).toMonoidHom).map pairing
         ≫ (botLayerCoeffFwdIso C).hom
       = MonoidalCategory.tensorHom (botLayerCoeffFwdIso A).hom (botLayerCoeffFwdIso B).hom
           ≫ fixedTensorPairing A B C pairing (⊥ : Subgroup H) := by
+  -- Value level, through the carrier APIs (`botLayerCoeffFwdIso_hom_hom_apply`,
+  -- `tensorCoeff_hom_apply_tmul`, `Rep.resMap_hom_apply`) and the value of `fixedRepMap` (a
+  -- tagged functor map): both sides send `a ⊗ₜ b` to `pairing (a ⊗ₜ b)`.  The two values are
+  -- computed separately because the sides have different (only default-defeq) sources,
+  -- `res (A ⊗ B)` and `res A ⊗ res B` (Mathlib's `Rep.of_tensor`), so the closing `exact`
+  -- identifies them.
+  have hmap (y : (Rep.quotientToInvariants (A ⊗ B) (⊥ : Subgroup H)).V) :
+      ((fixedRepMap (A ⊗ B) C pairing (⊥ : Subgroup H)).hom y : C.V)
+        = pairing.hom (y : (A ⊗ B).V) := rfl
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
   apply TensorProduct.ext'
   intro a b
-  apply Subtype.ext
-  rfl
+  have hL : ((((Rep.resFunctor (botQuotientEquiv (H := H)).toMonoidHom).map pairing
+      ≫ (botLayerCoeffFwdIso C).hom).hom (a ⊗ₜ[k] b)) : C.V) = pairing.hom (a ⊗ₜ[k] b) := by
+    rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
+      botLayerCoeffFwdIso_hom_hom_apply, Rep.resMap_hom_apply]
+  have hR : (((MonoidalCategory.tensorHom (botLayerCoeffFwdIso A).hom
+      (botLayerCoeffFwdIso B).hom ≫ fixedTensorPairing A B C pairing (⊥ : Subgroup H)).hom
+        (a ⊗ₜ[k] b)) : C.V) = pairing.hom (a ⊗ₜ[k] b) := by
+    rw [fixedTensorPairing, Rep.hom_comp, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
+      Representation.IntertwiningMap.comp_apply, hmap, Rep.hom_tensorHom,
+      Representation.IntertwiningMap.tensor_apply, tensorCoeff_hom_apply_tmul,
+      botLayerCoeffFwdIso_hom_hom_apply, botLayerCoeffFwdIso_hom_hom_apply]
+  exact Subtype.ext (hL.trans hR.symm)
 
 omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDisconnectedSpace H] in
 set_option backward.isDefEq.respectTransparency.types false in

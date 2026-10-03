@@ -274,6 +274,18 @@ noncomputable def resLayerPairing (A B C : Rep k G) (phi : A ⊗ B ⟶ C)
     fixedRepMap (Rep.res H.subtype A ⊗ Rep.res H.subtype B) (Rep.res H.subtype C)
       (Rep.ofHom ⟨phi.hom.toLinearMap, fun h => phi.hom.2 (H.subtype h)⟩) (U.subgroupOf H)
 
+/-- Carrier API of `resLayerPairing`: on invariant pure tensors it is `phi` on the
+underlying vectors (`tensorCoeff` then the restricted `fixedRepMap`).  Consumers rewrite
+with this instead of unfolding the definition. -/
+-- blueprint.tex prop:profinite-cup-compat (iii) (restricted-coefficient layer pairing)
+theorem resLayerPairing_hom_apply_tmul (A B C : Rep k G) (phi : A ⊗ B ⟶ C)
+    (H U : Subgroup G) [U.Normal]
+    (a : (Rep.quotientToInvariants (Rep.res H.subtype A) (U.subgroupOf H)).V)
+    (b : (Rep.quotientToInvariants (Rep.res H.subtype B) (U.subgroupOf H)).V) :
+    ((resLayerPairing A B C phi H U).hom (a ⊗ₜ[k] b) : C.V)
+      = phi.hom ((a : A.V) ⊗ₜ[k] (b : B.V)) :=
+  rfl
+
 /-- The **H-side finite-layer Tate cup** on the layer group `H / (U.subgroupOf H)`
 for a pairing `phi : A ⊗ B ⟶ C` (`i ≤ 0`, `m ≥ 1`, `i + m ≥ 1`): the exact
 `H`-restricted analogue of `CFT.ProfiniteCup.profiniteLayerCup`, the finite-layer
@@ -332,11 +344,43 @@ theorem resLayerPairing_cupCoeff_square (A B C : Rep k G) (phi : A ⊗ B ⟶ C)
             (resLayerPairing A B C phi H U) ≫
           (corLayerCoeffIso (A := C) (H := H) hUH).hom := by
   have : (U.subgroupOf H).Normal := Subgroup.normal_subgroupOf
+  have hmap (y : (Rep.quotientToInvariants (A ⊗ B) U).V) :
+      ((fixedRepMap (A ⊗ B) C phi U).hom y : C.V) = phi.hom (y : (A ⊗ B).V) := rfl
+  have hcoe {X : Rep k G}
+      (y : (Rep.res (corLayerEquiv H U).symm.toMonoidHom
+        (Rep.quotientToInvariants (Rep.res H.subtype X) (U.subgroupOf H))).V) :
+      ((corLayerCoeff (A := X) hUH).hom y : X.V) = (y : X.V) := rfl
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
   apply TensorProduct.ext'
   intro a b
-  rfl
+  -- Value level: both sides send `a ⊗ₜ b` to `phi (a ⊗ₜ b)`, through the carrier APIs
+  -- (`cupCoeff_hom_tmul`, `tensorCoeff_hom_apply_tmul`, `resLayerPairing_hom_apply_tmul`,
+  -- `corLayerCoeffIso_hom`) and the values of the tagged `fixedRepMap` / `corLayerCoeff`.
+  -- The two values are computed separately because the left composite passes through
+  -- `res K A^U ⊗ res K B^U` while `res K` of `tensorCoeff ≫ fixedRepMap` starts at
+  -- `res K (A^U ⊗ B^U)` (only default-defeq: Mathlib's `Rep.of_tensor`/`Representation.tprod`),
+  -- so the closing `exact` identifies them.
+  have hL : (((Rep.resFunctor (corLayerSubgroup H U).subtype).map
+      (tensorCoeff A B U ≫ fixedRepMap (A ⊗ B) C phi U)).hom
+        ((CFT.Cup.cupCoeff (corLayerEquiv H U).symm.toMonoidHom
+          (Rep.quotientToInvariants (Rep.res H.subtype A) (U.subgroupOf H))
+          (Rep.quotientToInvariants (Rep.res H.subtype B) (U.subgroupOf H))
+          (Rep.res (corLayerSubgroup H U).subtype (Rep.quotientToInvariants A U))
+          (Rep.res (corLayerSubgroup H U).subtype (Rep.quotientToInvariants B U))
+          (corLayerCoeffIso (A := A) (H := H) hUH).hom
+          (corLayerCoeffIso (A := B) (H := H) hUH).hom).hom.toLinearMap (a ⊗ₜ[k] b)) : C.V)
+        = phi.hom ((a : A.V) ⊗ₜ[k] (b : B.V)) := by
+    rw [CFT.Cup.cupCoeff_hom_tmul, Rep.resMap_hom_apply, Rep.hom_comp,
+      Representation.IntertwiningMap.comp_apply, hmap, corLayerCoeffIso_hom, corLayerCoeffIso_hom,
+      Representation.IntertwiningMap.toLinearMap_apply,
+      Representation.IntertwiningMap.toLinearMap_apply, tensorCoeff_hom_apply_tmul, hcoe, hcoe]
+  have hR : ((corLayerCoeffIso (A := C) (H := H) hUH).hom.hom
+      (((Rep.resFunctor (corLayerEquiv H U).symm.toMonoidHom).map
+        (resLayerPairing A B C phi H U)).hom (a ⊗ₜ[k] b)) : C.V)
+        = phi.hom ((a : A.V) ⊗ₜ[k] (b : B.V)) := by
+    rw [corLayerCoeffIso_hom, hcoe, Rep.resMap_hom_apply, resLayerPairing_hom_apply_tmul]
+  exact Subtype.ext (hL.trans hR.symm)
 
 /-- **Pure-cup relabel square (Tate degrees).**  The H-side finite-layer Tate cup
 through `resLayerPairing` on `H/(U∩H)` equals the raw layer-subgroup Tate cup on

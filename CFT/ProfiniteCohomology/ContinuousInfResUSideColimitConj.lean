@@ -676,12 +676,61 @@ theorem uSideColimDiagram_ι_eq_iff (V : LayerInfResIndexCat U)
 /-! ### Surjectivity (epi) of the forward comparison map -- the descent crux -/
 
 omit [TotallyDisconnectedSpace G] in
+/-- A layer class fixed by every per-layer conjugation endomorphism `uSideLayerConjEndo σ`
+lands, under `finiteGroupCohomologyIso`, in the `(G/V)/(U/V)`-conjugation invariants of
+the finite layer.  The invariance half of `uSideLayerInvariantsColimForward_surjective`. -/
+-- blueprint.tex triviality:sylow (2)
+theorem uSideLayerConjEndo_fixed_hom_mem_invariants (W : LayerInfResIndexCat U)
+    (x : (uSideColimDiagram A U n).obj W)
+    (hfix : ∀ σ : G, (uSideLayerConjEndo A U n σ W.obj.unop) x = x) :
+    haveI : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
+    haveI := layerHom_range_normal U W.obj.unop
+    (finiteGroupCohomologyIso
+        (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
+          (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom x
+      ∈ (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A
+          (W.obj.unop : Subgroup G))
+          ((layerHom (↑U : Subgroup G) W.obj.unop).range) n).invariants := by
+  have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
+  have := layerHom_range_normal U W.obj.unop
+  rw [Representation.mem_invariants]
+  intro c
+  obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective c
+  obtain ⟨σ, rfl⟩ := QuotientGroup.mk_surjective t
+  rw [CFT.Foundations.conjQuotientRepresentation_mk]
+  have hcanc : ∀ z, (finiteGroupCohomologyIso
+      (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
+        (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom
+      ((finiteGroupCohomologyIso
+        (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
+          (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).inv z) = z := fun z => by
+    have hz := ModuleCat.comp_apply
+      (finiteGroupCohomologyIso
+        (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
+          (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).inv
+      (finiteGroupCohomologyIso
+        (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
+          (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom z
+    rw [Iso.inv_hom_id, ModuleCat.id_apply] at hz
+    exact hz.symm
+  have h := hfix σ
+  simp only [uSideLayerConjEndo, ModuleCat.comp_apply] at h
+  -- `h : E.inv (conjEndo (E.hom x)) = x`; apply `E.hom` and cancel
+  exact ((hcanc _).symm).trans (congrArg _ h)
+
+omit [TotallyDisconnectedSpace G] in
 /-- **Surjectivity of the forward comparison map** (deliverable of this node):
 `uSideLayerInvariantsColimForward A U n` is surjective.  Combined with
 injectivity (`uSideLayerInvariantsColimForward_injective`), this makes the
 forward map of the finite-group-invariants / filtered-colimit exchange an
 isomorphism. -/
 -- blueprint.tex triviality:sylow (2) -- forward map is surjective (descent crux)
+-- Length (~110 lines after extracting `uSideLayerConjEndo_fixed_hom_mem_invariants`): necessary —
+-- it is the finite-descent argument (one witness layer per coset of the finite `G ⧸ U`, their
+-- common refinement, transport of the fixed-point equalities to it, then the invariant lift).
+-- The invariance step is extracted; the remaining steps share the local refinement `W`, `ψ`,
+-- `χ` and do not stand alone.  Strategy is direct (not circular): it uses only the cocone/`ι`
+-- API lemmas proved above.
 theorem uSideLayerInvariantsColimForward_surjective :
     Function.Surjective (uSideLayerInvariantsColimForward A U n).hom := by
   classical
@@ -770,36 +819,7 @@ theorem uSideLayerInvariantsColimForward_surjective :
       _ = (uSideLayerConjEndo A U n (σrep g) W.obj.unop) x_W := by
             rw [uSideLayerConjEndo_eq_id_of_mem A U n _ hu W.obj.unop, ModuleCat.id_apply]
       _ = x_W := hrep g
-  have hinvariance : (finiteGroupCohomologyIso
-        (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-          (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom x_W
-      ∈ (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A
-          (W.obj.unop : Subgroup G))
-          ((layerHom (↑U : Subgroup G) W.obj.unop).range) n).invariants := by
-    rw [Representation.mem_invariants]
-    intro c
-    obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective c
-    obtain ⟨σ, rfl⟩ := QuotientGroup.mk_surjective t
-    rw [CFT.Foundations.conjQuotientRepresentation_mk]
-    have hcanc : ∀ z, (finiteGroupCohomologyIso
-        (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-          (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom
-        ((finiteGroupCohomologyIso
-          (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-            (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).inv z) = z := fun z => by
-      have hz := ModuleCat.comp_apply
-        (finiteGroupCohomologyIso
-          (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-            (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).inv
-        (finiteGroupCohomologyIso
-          (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-            (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom z
-      rw [Iso.inv_hom_id, ModuleCat.id_apply] at hz
-      exact hz.symm
-    have h := hfix σ
-    simp only [uSideLayerConjEndo, ModuleCat.comp_apply] at h
-    -- `h : E.inv (conjEndo (E.hom x_W)) = x_W`; apply `E.hom` and cancel
-    exact ((hcanc _).symm).trans (congrArg _ h)
+  have hinvariance := uSideLayerConjEndo_fixed_hom_mem_invariants A U n W x_W hfix
   let xbarW : uSideLayerInvariantsObj A U n W :=
     ⟨(finiteGroupCohomologyIso
         (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype

@@ -218,6 +218,9 @@ defeq-`show`) so that the natural-transformation assembly stays `#print axioms`
 clean. -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0, δ_V ≫ f_V = 0, pointwise)
 -- blueprint.tex foundations:tate-les
+-- Length (~48 lines): necessary — naturality of `f` past the inflation, then the `U₀`-layer
+-- zero `δ ≫ f = 0` transported across `Ĥ¹ ≅ H¹`; the `calc` blocks only reassociate. No
+-- general lemma to extract beyond `hzero`, which is specific to this seam; not circular.
 theorem seamConnectingNatTrans_comp_seamRightNatTrans_app
     (X : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
     (hVU₀ : ((X.unop.1 : OpenNormalSubgroup G) : Subgroup G) ≤ (U₀ : Subgroup G)) :
@@ -516,6 +519,9 @@ theorem seamConnectingNatTrans_app_range_eq_layerδ
     (tateδ_tateInflationMapH1_range_eq_layerδ S hS U₀ h₁ h₂ h₃ V hVU₀)
 
 omit [TotallyDisconnectedSpace G] in
+-- Length (~46 lines): necessary — levelwise exactness at each `V` from the layer Tate LES
+-- (`tateδ_tateInflationMapH1_range_eq_layerδ` supplies the image of `δ_V`), plus the
+-- `Ĥ¹ ≅ H¹` transport; no further general lemma, not circular.
 theorem seamFunctorShortComplex_exact
     (V : ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ) :
     ((seamFunctorShortComplex S hS U₀ h₁ h₂ h₃).map
@@ -727,6 +733,26 @@ Step-1 colimit exactness through the Step-2 middle/right identifications and
 reducing exactness at the middle spot to a range equality — is discharged here
 and machine-checked. -/
 
+/-- Precomposing a `ModuleCat` map by a surjection does not change its range. -/
+private theorem range_precomp_surj {R : Type*} [Ring R] {W X Y : ModuleCat.{0} R}
+    {a : W ⟶ X} {b : X ⟶ Y} (ha : Function.Surjective a.hom) :
+    LinearMap.range (a ≫ b).hom = LinearMap.range b.hom := by
+  rw [ModuleCat.hom_comp, LinearMap.range_comp, LinearMap.range_eq_top.2 ha, Submodule.map_top]
+
+/-- The colimit leg of a constant functor over a connected index category is an iso. -/
+private theorem isIso_colimit_ι_const {J : Type*} [Category J] [IsConnected J]
+    {C : Type*} [Category C] (X : C) [HasColimit ((Functor.const J).obj X)] (j : J) :
+    IsIso (colimit.ι ((Functor.const J).obj X) j) := by
+  have h := IsColimit.comp_coconePointUniqueUpToIso_hom
+    (colimit.isColimit ((Functor.const J).obj X)) (isColimitConstCocone J X) j
+  have : IsIso ((colimit.cocone _).ι.app j
+      ≫ (IsColimit.coconePointUniqueUpToIso (colimit.isColimit _)
+          (isColimitConstCocone J X)).hom) := by
+    rw [h, constCocone_ι, NatTrans.id_app]
+    exact IsIso.id _
+  exact IsIso.of_isIso_comp_right ((colimit.cocone _).ι.app j)
+    (IsColimit.coconePointUniqueUpToIso (colimit.isColimit _) (isColimitConstCocone _ _)).hom
+
 omit [TotallyDisconnectedSpace G] in
 /-- **LEFT (connecting-map) image identification.** The image of the `p`-only
 seam boundary `tateProfiniteδPSeam` equals the image of the colimit seam
@@ -745,6 +771,11 @@ Route (deferred to `profinite-cohom-16-6-4-3-3-1`):
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0)
 -- blueprint.tex profinite-cohom:colim
 -- blueprint.tex profinite-cohom:colim-p-primary
+-- Length (~120 lines after extracting `range_precomp_surj`, `isIso_colimit_ι_const`): the
+-- remaining steps are specific to this seam (fixed-layer factorisation through `π₃`, the
+-- colimit-leg identity `hcolimι`/`hℤ` at `U₀`, the constant-source leg is an iso); each uses
+-- the local `U₀`-leg spelling, so a further split only moves the statements around. Not
+-- circular: it consumes `tateProfiniteδPSeam_factorsThroughFixedLayer` and the transfer iso.
 theorem tateProfiniteδPSeam_range_eq_seamColim
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
     (p : ℕ) [Fact p.Prime] :
@@ -752,21 +783,13 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
       = LinearMap.range
           ((seamColimShortComplexPadic S hS U₀ h₁ h₂ h₃ p).f
             ≫ (seamColimMiddleIsoPadic S hS U₀ h₁ h₂ h₃ p).hom).hom := by
-  -- Abbreviation for the base-change functor `⊗ ℤ_p`.
-  -- Generic helper: precomposing a `ModuleCat ℤ_[p]` map by a surjection preserves range.
-  have range_precomp_surj : ∀ {W X Y : ModuleCat.{0} ℤ_[p]} (a : W ⟶ X) (b : X ⟶ Y),
-      Function.Surjective a.hom →
-        LinearMap.range (a ≫ b).hom = LinearMap.range b.hom := by
-    intro W X Y a b ha
-    rw [ModuleCat.hom_comp, LinearMap.range_comp, LinearMap.range_eq_top.2 ha,
-      Submodule.map_top]
   -- STEP A: `range δ_p = range (⊗ℤ_p)(δPSeamFixedLayer)` via surjectivity of the
   -- limit projection `π₃` after `⊗ ℤ_p`.
   have hA : LinearMap.range (tateProfiniteδPSeam S hS U₀ h₁ h₂ h₃ p).hom
       = LinearMap.range ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
           (tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃)).hom := by
     conv_lhs => rw [tateProfiniteδPSeam_factorsThroughFixedLayer]
-    exact range_precomp_surj _ _ (tateProfiniteπP_seam_source_surjective S.X₃ p U₀)
+    exact range_precomp_surj (tateProfiniteπP_seam_source_surjective S.X₃ p U₀)
   -- STEP B: `range RHS = range (⊗ℤ_p)(δPSeamFixedLayer)` via the constant-source
   -- colimit `ι` at `U₀`, which is an isomorphism (hence surjective).
   -- The colimit `ι` composed with `RHS` equals `(⊗ℤ_p)(δPSeamFixedLayer)`.
@@ -858,35 +881,11 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
         (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))) :=
       NatIso.isIso_app_of_isIso e.hom _
     -- The colimit leg of the CONSTANT functor at `j₀` is an isomorphism (connected index).
-    have hGiso : IsIso (colimit.ι ((Functor.const _).obj
-          ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj
-            (tateCohomology
-              ((S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (U₀ : Subgroup G))).X₃)
-              (0 : ℤ))))
-        (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))) := by
-      have h := IsColimit.comp_coconePointUniqueUpToIso_hom
-        (colimit.isColimit ((Functor.const ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ).obj
-          ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj
-            (tateCohomology
-              ((S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (U₀ : Subgroup G))).X₃)
-              (0 : ℤ)))))
-        (isColimitConstCocone _ _)
-        (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))
-      have : IsIso ((colimit.cocone _).ι.app
-          (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))
-          ≫ (IsColimit.coconePointUniqueUpToIso (colimit.isColimit _)
-              (isColimitConstCocone ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ
-                ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj
-                  (tateCohomology
-                    ((S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (U₀ : Subgroup G))).X₃)
-                    (0 : ℤ))))).hom) := by
-        rw [h, constCocone_ι, NatTrans.id_app]
-        exact IsIso.id _
-      exact IsIso.of_isIso_comp_right
-        ((colimit.cocone _).ι.app
-          (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀})))
-        (IsColimit.coconePointUniqueUpToIso (colimit.isColimit _)
-          (isColimitConstCocone _ _)).hom
+    have := isIso_colimit_ι_const (J := ({V : OpenNormalSubgroup G // V ≤ U₀})ᵒᵖ)
+      ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).obj
+        (tateCohomology
+          ((S.map (Rep.quotientToInvariantsFunctor (k := ℤ) (U₀ : Subgroup G))).X₃) (0 : ℤ)))
+      (Opposite.op (⟨U₀, le_rfl⟩ : {V : OpenNormalSubgroup G // V ≤ U₀}))
     -- Transport isomorphism-ness along the natural iso `e`.
     have : IsIso ((colimit.ι (seamSourceConst S U₀
             ⋙ ModuleCat.extendScalars (Int.castRingHom ℤ_[p]))
@@ -905,7 +904,7 @@ theorem tateProfiniteδPSeam_range_eq_seamColim
       = LinearMap.range ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
           (tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃)).hom := by
     rw [← hkey]
-    exact (range_precomp_surj _ _ hιsurj).symm
+    exact (range_precomp_surj hιsurj).symm
   rw [hA]
   exact hB.symm
 

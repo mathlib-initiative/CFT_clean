@@ -62,12 +62,27 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
 
--- Length (48 lines, ~20 of them comments): necessary — the proof is two continuity factors
--- (`hiso` from `unSurjColumnResidualLayerIso_continuous_inv`, `hf` from the
--- `scLayer_continuous_homologyMap`/`tateTermTopo_continuous_map` engines) and one
--- `Continuous.comp`; the topologies must be named explicitly because they are not instances.
--- No general lemma to extract (each factor is already a one-call application of an existing
--- engine) and no construction to fix; the strategy is direct, not circular.
+omit [TotallyDisconnectedSpace G] in
+/-- **Continuity of the Tate image of the residual SES inclusion** `Θⁿ(f)` for
+`f = (unSurjColumn A A'' j U).f : A'(U) ↪ \UN_U(A)`, from the residual layer topology
+`unResidualLayerTopology` to the flexibility layer topology of `univNormFamily A` (whose
+`residualRep U` is `unLayerRep A U`, with coefficient topology
+`layerUniversalNormsCoeffTopology`).  The homology-map engine
+`scLayer_continuous_homologyMap` on the term-level continuity `unResidualIncl_continuous`.
+Stated separately so that the continuity of `α = unTateMiddleι` (`unTateMiddleContα`) only
+composes. -/
+-- blueprint.tex cf:tate-les-lc (i) (Θⁿ of the residual inclusion is continuous)
+theorem unSurjColumn_f_tateMap_continuous (A A'' : Rep k G) (j : A ⟶ A'')
+    (hA : IsLevelCompact A) (U : OpenNormalSubgroup G) [Finite (G ⧸ U.toSubgroup)] (n : ℤ) :
+    @Continuous _ _
+      (unResidualLayerTopology hA j U n)
+      (flexLayerTopology hA (univNormFamily A) U n)
+      ⇑((tateCohomologyFunctor n).map (unSurjColumn A A'' j U).f).hom :=
+  scLayer_continuous_homologyMap
+    ((HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.up ℤ) n).map
+      (tateComplex.map (unSurjColumn A A'' j U).f))
+    (unResidualIncl_continuous hA j U n)
+
 omit [TotallyDisconnectedSpace G] in
 /-- **Per-layer continuity of `α = unTateMiddleι`** for the compact flexibility
 layer topologies on `F₁` (residual `A'(V)` layers) and `F₂` (middle `\UN_V(A)`
@@ -102,30 +117,8 @@ theorem unTateMiddleContα (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
       ⇑(unSurjColumnResidualLayerIso A' A A'' i j hij hexact hmono V.obj n).inv.hom :=
     unSurjColumnResidualLayerIso_continuous_inv i j hij hexact hmono V.obj hA' hA hi n
   -- **Factor 2**: continuity of the Tate image `Θⁿ(f)` of the SES inclusion
-  -- `(unSurjColumn A A'' j V.obj).f : A'(V) ↪ \UN_V(A)`, from `unResidualLayerTopology`
-  -- to `flexLayerTopology hA (univNormFamily A)` (defeq to the goal target topology,
-  -- since `(univNormFamily A).residualRep V.obj` is defeq `unLayerRep A V.obj` and
-  -- `flexCoeffTopology hA (univNormFamily A)` is defeq `layerUniversalNormsCoeffTopology hA`).
-  -- Reduced to term-level continuity of the coefficient inclusion `Subtype.val`
-  -- through the `scLayer_continuous_homologyMap` / `tateTermTopo_continuous_map` engines.
-  have hincl : @Continuous _ _
-      (unResidualCoeffTopology hA j V.obj) (layerUniversalNormsCoeffTopology hA V.obj)
-      ⇑(unSurjColumn A A'' j V.obj).f.hom := by
-    let tU : TopologicalSpace ↥(layerUniversalNormsRep A V.obj) :=
-      layerUniversalNormsCoeffTopology hA V.obj
-    exact @continuous_induced_dom _ _
-      (Subtype.val : ↥(unResidualRep A A'' j V.obj) → ↥(layerUniversalNormsRep A V.obj)) tU
-  have hf : @Continuous _ _
-      (unResidualLayerTopology hA j V.obj n)
-      (flexLayerTopology hA (univNormFamily A) V.obj n)
-      ⇑((tateCohomologyFunctor n).map (unSurjColumn A A'' j V.obj).f).hom :=
-    scLayer_continuous_homologyMap
-      ((HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.up ℤ) n).map
-        (tateComplex.map (unSurjColumn A A'' j V.obj).f))
-      (tateTermTopo_continuous_map V.obj (unSurjColumn A A'' j V.obj).f
-        (unResidualCoeffTopology hA j V.obj) (layerUniversalNormsCoeffTopology hA V.obj)
-        (unResidualCoeffTopology_isTopologicalAddGroup hA j V.obj)
-        (layerUniversalNormsCoeffTopology_isTopologicalAddGroup hA V.obj) hincl n)
+  -- `(unSurjColumn A A'' j V.obj).f`, into the goal's target topology.
+  have hf := unSurjColumn_f_tateMap_continuous A A'' j hA V.obj n
   -- **Assemble**: `unSurjColumnResidualCoeff = iso.inv ≫ Θⁿ(f)`; on underlying
   -- functions ModuleCat composition is `Θⁿ(f) ∘ iso.inv`, so `Continuous.comp`.
   -- The shared middle topology is `unResidualLayerTopology hA j V.obj n`; the source

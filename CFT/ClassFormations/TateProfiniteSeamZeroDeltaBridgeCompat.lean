@@ -190,6 +190,15 @@ theorem rTensor_congr_refl_comp {X Y Z : Type*} [AddCommGroup X] [AddCommGroup Y
       LinearMap.rTensor_tmul, LinearMap.comp_apply, LinearEquiv.coe_coe]
   | add u v hu hv => simp only [map_add, hu, hv]
 
+/-- Membership in `invLimPrimary B_ p` is the transition-compatibility of the components;
+consumers rewrite with this lemma instead of unfolding the definition. -/
+theorem mem_invLimPrimary_iff {B : Type*} [AddCommGroup B] {Λ : Type*}
+    (B_ : Λ → AddSubgroup B) (p : ℕ) (g : ∀ l, ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p)) :
+    g ∈ invLimPrimary B_ p ↔ ∀ l m (h : B_ l ≤ B_ m),
+      QuotientAddGroup.map (B_ l) (B_ m) (AddMonoidHom.id B)
+        (by rw [AddSubgroup.comap_id]; exact h) (g l : B ⧸ B_ l) = (g m : B ⧸ B_ m) :=
+  Iff.rfl
+
 -- Length (~85 lines, a third of them comments): necessary — a componentwise evaluation through
 -- three equivalences plus a coset chase. The general pieces are already extracted and reused:
 -- the cofinality witness is `kerPrimary_le_smulRange_pow` + `kerPrimary_mono` (it replaced a

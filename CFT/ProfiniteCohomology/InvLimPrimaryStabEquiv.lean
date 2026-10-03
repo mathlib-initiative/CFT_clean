@@ -249,7 +249,7 @@ theorem primaryComponentMap_normFiltrationQuotAddHom_val (A : Rep ℤ G) (p : �
     primaryComponentMap (normFiltrationQuotAddHom A hlm) p (g.val l) = g.val m := by
   apply Subtype.ext
   rw [primaryComponentMap_coe]
-  exact (mem_invLimPrimary_iff _ p _).mp g.2 l m (normFiltration_mono A hlm)
+  exact (mem_invLimPrimary_iff_qm _ p _).mp g.2 l m (normFiltration_mono A hlm)
 
 /-- **Injectivity half of Step 2.** If every transition map below `U₁` is bijective on
 `p`-primary components, a thread is determined by its value at `U₁`: every `V` has the
@@ -323,7 +323,7 @@ theorem evalPrimaryHom_surjective_of_bijective (A : Rep ℤ G) (p : ℕ) (U₁ :
     rw [primaryComponentMap_coe, ← hcompat_below N' (l ⊓ U₁) hN'U inf_le_right hN'Wl,
       primaryComponentMap_coe, normFiltrationQuotAddHom_comp_apply]
   have hmem : gVal ∈ invLimPrimary (normFiltration A) p := by
-    rw [mem_invLimPrimary_iff]
+    rw [mem_invLimPrimary_iff_qm]
     intro l m hlm
     set N := (l ⊓ U₁) ⊓ (m ⊓ U₁) with hN
     have hN_Wl : (N : Subgroup G) ≤ ((l ⊓ U₁ : OpenNormalSubgroup G) : Subgroup G) := inf_le_left

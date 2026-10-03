@@ -194,8 +194,10 @@ theorem mem_invLim_iff {B : Type*} [AddCommGroup B] {Λ : Type*}
 
 /-- Membership in `invLimPrimary` phrased through `qm`: a family of `p`-primary classes lies in
 the `p`-primary inverse limit iff its components are compatible along every inclusion. This is
-definitional; it is the API consumers use instead of unfolding `invLimPrimary`. -/
-theorem mem_invLimPrimary_iff {B : Type*} [AddCommGroup B] {Λ : Type*}
+definitional; it is the API consumers use instead of unfolding `invLimPrimary`. (Downstream,
+`TateProfiniteSeamZeroDeltaBridgeCompat` states the same fact as `mem_invLimPrimary_iff`, with `qm`
+unfolded to `QuotientAddGroup.map`.) -/
+theorem mem_invLimPrimary_iff_qm {B : Type*} [AddCommGroup B] {Λ : Type*}
     (B_ : Λ → AddSubgroup B) (p : ℕ) (g : ∀ l, ↥(AddCommGroup.primaryComponent (B ⧸ B_ l) p)) :
     g ∈ invLimPrimary B_ p ↔ ∀ l m (h : B_ l ≤ B_ m), qm h (g l : B ⧸ B_ l) = (g m : B ⧸ B_ m) :=
   Iff.rfl

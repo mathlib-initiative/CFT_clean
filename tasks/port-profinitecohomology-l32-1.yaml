@@ -70,7 +70,7 @@ notes: |
   - ResSylowClosed (reshaped): statement of exists_layer_res_zero_mixed along the table; needs `open … TopRep` (without it
     the statement elaborates into a 200000-heartbeat whnf timeout); unused [T2Space G] dropped from the variable line.
   - InvLimPrimaryStabEquiv: normFiltrationQuotAddHom and evalPrimaryHom tagged (wrappers); new API lemma
-    mem_invLimPrimary_iff in UniversalNorms; evalPrimaryHom_bijective (146 lines) split into
+    mem_invLimPrimary_iff_qm in UniversalNorms; evalPrimaryHom_bijective (146 lines) split into
     normFiltrationQuotAddHom_comp_apply, primaryComponentMap_normFiltrationQuotAddHom_{comp_apply,val},
     evalPrimaryHom_{injective,surjective}_of_bijective; normFiltrationPrimaryTransition_bijective uses the new general
     primaryComponentMap_bijective_of_surjective. Three synthInstance options were unnecessary (one kept, on evalPrimaryHom).
@@ -107,13 +107,14 @@ notes: |
     inside the `ShortComplex.mk` proof field of PadicLES_exact₂'s statement was left alone (statement text).
   - Gate (round 1): GATE PASS (163 theorems in 8 modules; hidden ours 0; declared ours 1).
 
-  Round 4 (pre-merge gate failure: `mem_invLimPrimary_iff` declared twice): l34's TateProfiniteSeamZeroDeltaBridgeCompat
-  added the same API lemma (spelled with `QuotientAddGroup.map` instead of `qm`) while this task added it to
-  UniversalNorms. Merged port/cft and deleted the BridgeCompat copy; its one use site compiles against the UniversalNorms
-  version (qm is implicit_reducible). Full build green.
+  Round 4 (pre-merge gate failure: `mem_invLimPrimary_iff` declared twice): l33-2's TateProfiniteSeamZeroDeltaBridgeCompat
+  landed the same API lemma (spelled with `QuotientAddGroup.map` instead of `qm`) while this task added it to
+  UniversalNorms. Deleting the BridgeCompat copy fails rule 5 (the gate diffs existing files against the integration
+  baseline, so a removed declaration is a changed statement); renamed ours to `mem_invLimPrimary_iff_qm` (UniversalNorms,
+  used by InvLimPrimaryStabEquiv) and left BridgeCompat untouched. invLimPrimary verdict file updated.
   Lessons:
   - Next time you add an API lemma to an already-landed shared module (UniversalNorms), `git grep` the name on port/cft
-    right before reporting: a parallel slab can add the same lemma downstream and the merge fails with `already declared`.
+    right before reporting: a parallel slab can add the same lemma downstream and the merge fails with `already declared`; resolve by renaming your new lemma, not by deleting the landed one (rule 5 counts it as removed).
   - Next time a reshaped statement times out at `whnf` while elaborating (not in the proof), check the `open` line first:
     the landed modules `open … TopRep`, and without it `continuousInf (discreteModel A) n U ξ` spins for 200000 heartbeats.
   - Next time, test every `set_option … in` and `erw` of a module in two scratch copies at once (all options removed /

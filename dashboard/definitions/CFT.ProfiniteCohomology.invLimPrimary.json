@@ -3,7 +3,7 @@
  "verdict": "api-lemma",
  "tried": [
   {
-   "fix": "new rfl-API lemma `mem_invLimPrimary_iff` (`Iff.rfl`, phrased through the tagged `qm`) in CFT/ProfiniteCohomology/UniversalNorms.lean; consumers use `(mem_invLimPrimary_iff _ p _).mp g.2` / `rw [mem_invLimPrimary_iff]` instead of applying membership as a function",
+   "fix": "new rfl-API lemma `mem_invLimPrimary_iff_qm` (`Iff.rfl`, phrased through the tagged `qm`) in CFT/ProfiniteCohomology/UniversalNorms.lean; consumers use `(mem_invLimPrimary_iff_qm _ p _).mp g.2` / `rw [mem_invLimPrimary_iff_qm]` instead of applying membership as a function (named `_qm` because the BridgeCompat lemma `mem_invLimPrimary_iff`, spelled with `QuotientAddGroup.map`, landed in parallel and is part of the integration baseline)",
    "outcome": "works: primaryComponentMap_normFiltrationQuotAddHom_val and evalPrimaryHom_surjective_of_bijective no longer name invLimPrimary",
    "evidence": "seamcheck on CFT.ProfiniteCohomology.InvLimPrimaryStabEquiv: before needs contains CFT.ProfiniteCohomology.invLimPrimary (2 theorems); after hidden_needs_ours 0"
   },

@@ -56,6 +56,16 @@ replaced by `rw` in a scratch copy, whole file compiled); at every site `rw` fai
 * **(B)** the element lives in `(barResolution k S).complex.X i` / `(barMapψ ψ).f i`, the lemma
   is stated on `free k S (Fin i → S)` / `barFreeMapψ ψ i`.
 
+Task `port-debt-profinitecohomology-homologyrestrictionshapirodesc-1` (2026-10-03) replaced the
+(H), (B) and part of the (T) sites by API lemmas at the goal's spelling (`coinvariantsTensorMk`
+generators, `barMapψ_f_single`, `coinvBarD_mk_tprod`, `barCoinvψUnderlying_mk_tensorObj`,
+`barCoinvψ_f_chainsIso_single`).  The (C) sites of `indIso_homologyIsoNaturality` and
+`groupHomology.indIso_naturality` were re-tested: after unfolding Mathlib's
+`groupHomologyIsoTor` / `groupHomology.map` the goal itself is not type-correct at `.implicit`
+(`(barResolution k S).complex` vs `barComplex k S`, `groupHomology A n` vs the homology object),
+so `rw` cannot match; the (T) sites of `Df_comm_single` match a goal-spelled twin only with the
+declaration's transparency flag, so they stay.
+
 -- blueprint.tex foundations:shapiro (Prop 1.13)
 -/
 
@@ -1659,8 +1669,6 @@ lemma barCoinvψ_f_chainsIso_single [DecidableEq S₁] (i : ℕ) (g : Fin i → 
   rw [chainsIso_hom_f_single']
   exact (barCoinvψ_f_mk ψ coeff i g 1 1 a).trans (by rw [map_one])
 
--- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
-set_option backward.isDefEq.respectTransparency false in
 /-- **STEP B: chain-level normal-form identity for the middle factor of `Φ_w`.**
 
 Over the subgroups `S₁, S₂` as ambient groups, the middle factor

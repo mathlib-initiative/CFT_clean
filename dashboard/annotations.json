@@ -414,10 +414,9 @@
   "cause": "upstream",
   "needs": [
    "CategoryTheory.Functor.comp",
-   "HomologicalComplex.homologyFunctor",
-   "CFT.ProfiniteCohomology.forgetHomologyNatIso (implicit_reducible)"
+   "HomologicalComplex.homologyFunctor"
   ],
-  "note": "port-source's proof, `.types false` kept. `descendContLayerContClass` (this module) and `bridgeU_hom` (ColimitBridge) type the forgetful bridge's codomain as `(homologyFunctor ⋙ forgetTopModuleCat).obj X` against the declared `(forgetTopModuleCat ℤ).obj (continuousCohomology n _)`; the identification is `Functor.comp_obj` (Mathlib, not reducible), so no `rw` splits the composite. seamcheck: strict check exhausts 400000 units and the `.default` recording times out (DEFAULT-FAIL, captured false), so its `needs` (which lists ColimitBridge's homogInhomog* chain) is unminimised; every rewrite-free variant tried (`ModuleCat.comp_apply` split by unification, an `≫ 𝟙 _` retyped body) built but made the strict check run > 10 min. Follow-up: a pointwise `bridgeU_hom_apply` API lemma in ColimitBridge (see task notes of port-profinitecup-l33-1)."
+  "note": "port-source's proof, `.types false` kept. `descendContLayerContClass` (this module) and `bridgeU_hom` (ColimitBridge) type the forgetful bridge's codomain as `(homologyFunctor ⋙ forgetTopModuleCat).obj X` against the declared `(forgetTopModuleCat ℤ).obj (continuousCohomology n _)`; the identification is `Functor.comp_obj` (Mathlib, not reducible), so no `rw` splits the composite. seamcheck: strict check exhausts 400000 units and the `.default` recording times out (DEFAULT-FAIL, captured false), so its `needs` (which lists ColimitBridge's homogInhomog* chain) is unminimised; every rewrite-free variant tried (`ModuleCat.comp_apply` split by unification, an `≫ 𝟙 _` retyped body) built but made the strict check run > 10 min. `forgetHomologyNatIso` and `bridgeU` are already tagged `@[implicit_reducible]` (dashboard/definitions/CFT.ProfiniteCohomology.{forgetHomologyNatIso,bridgeU}.json), so the residual identification is Mathlib's `Functor.comp_obj`. Follow-up: task port-profinitecup-l33-1-1 (a pointwise `bridgeU_hom_apply` API lemma in ColimitBridge, then drop the flag here)."
  },
  "CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_forgottenContIso": {
   "cause": "upstream",

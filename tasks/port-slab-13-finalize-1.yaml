@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-13-finalize-1
 title: 'seamcheck: run the ours-blocked check on uncaptured heartbeat-DEFAULT-FAIL rows whose (prefix) trace names no ours constant'
 status: complete
-priority: default
+priority: high
 depends_on: []
 summary: seamcheck's in-run ours-blocked `.default` check (`--uncaptured-ours-check-units`, port-slab-12-finalize-1) only judges
   uncaptured rows whose recorded `needs` holds an `ours` constant. A heartbeat-`DEFAULT-FAIL` row records a prefix of the

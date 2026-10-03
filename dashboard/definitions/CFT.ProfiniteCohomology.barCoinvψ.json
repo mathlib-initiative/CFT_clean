@@ -13,6 +13,11 @@
    "evidence": ".lake/scratch/HRSDabs2.lean: no errors",
    "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
    "date": "2026-10-04"
+  },
+  {
+   "fix": "API lemma `barCoinvψ_f_chainsIso_single` (barCoinvψ on an `inhomogeneousChainsIso` generator, stated with the element as `chainsIso_hom_f_single'` elaborates it); session 3 of the debt task",
+   "outcome": "barMapψ_chainNaturality's (T) site became a plain `rw` that passes with `set_option backward.isDefEq.respectTransparency true in`; new lemma's row OK at `.implicit`; the declaration's marker stays (blanked once: row FAIL with the convention-only set)",
+   "evidence": ".lake/seams-s3.json"
   }
  ],
  "reason": "Transparent wrapper — `HomologicalComplex.Hom` literal whose components are `ModuleCat.ofHom (barCoinvψUnderlying …)`. Tagged rather than declared, per PORT_STANDARD.md §5 (wrapper tagging allowed, reviewer confirms).",

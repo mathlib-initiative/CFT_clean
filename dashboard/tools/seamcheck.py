@@ -55,6 +55,18 @@ listed with their outcome in `hb_rechecked`. Why: slab 11 had 8 such rows; at 40
 each) and 2 were hidden `ours` seams. The default budget is unchanged: every slab was measured at 400000.
 The cache key includes N.
 
+Uncaptured rows (task port-slab-12-finalize-1, 2026-10-03). A FAIL row is `NOT-CAPTURED` (`captured: false`) when
+the superset check with its whole recorded set fails (the `.default` recording did not converge); its `needs` is then
+an unminimised superset and the gate used to skip it -- 2 of slab 12's 9 uncaptured hidden rows naming `ours`
+constants were seams. `--uncaptured-ours-check-units N` (e.g. 1000000; default 0 = off; on in the gate) runs, on
+every such row whose recorded set holds an `ours` constant and whose theorem the source does not declare (no core
+marker: declared rows are judged by their annotation, not by rule 2), ONE ours-blocked strict check
+(`SeamCheck.blockOurs`, the check of `seam_blockours_probe.py`): the stored term at `.default`, every `ours` constant
+that does not unfold at `.implicit` refused. Trailing row columns `blockours=OK|FAIL|HB-TIMEOUT`, `blockours-ms=`, and
+on FAIL `blockours-err=` (the failing step, 600 chars); per module `blockours_units`, `blockours` (counts) and
+`blockours_rows`. The gate counts `blockours: FAIL` on a hidden row as hidden `ours` and lists `HB-TIMEOUT` rows by
+name. The cache key includes N.
+
 Cache (2026-09-30): `--cache DIR|none|auto` (default `auto`). A module's measurement is a pure function of
 its built .olean and of everything it imports (an `@[implicit_reducible]` added upstream changes what may
 unfold), so the cache key is lake's `depHash` from `.lake/build/lib/lean/<Module>.trace` -- which covers
@@ -333,9 +345,45 @@ def claim (dir : String) (i : Nat) : IO Bool := do
     return true
   catch _ => return false
 
+/-- The ours-blocked `.default` check (task port-slab-12-finalize-1; the block of
+`dashboard/tools/seam_blockours_probe.py`): the kernel application rule (`strict`) on the stored term at `.default`
+transparency, refusing to unfold any constant declared in a `CFT` module unless it already unfolds at `.implicit`
+(`@[implicit_reducible]`/reducible) or is in `allow` (the `--assume` list).  `none` = no `ours` definition is
+load-bearing; `some err` = an `ours` definition must unfold (the error shows the step), or the budget ran out (the
+caller tells the two apart by the `(deterministic) timeout` text). -/
+def blockOurs (env : Environment) (e : Expr) (units : Nat) (allow : NameSet) : MetaM (Option String) :=
+  withHB units do
+  let visited ← IO.mkRef ({} : Std.HashSet Expr)
+  tryCatchRuntimeEx
+    (do
+      withoutModifyingState do
+        withTransparency .default do
+          withCanUnfoldPred (fun cfg info => do
+            let ok ← canUnfoldDefault cfg info
+            if !ok then return allow.contains info.name
+            if oursModule (declModule env info.name) && !allow.contains info.name then
+              return (← canUnfoldDefault { cfg with transparency := .implicit } info)
+            return true) (strict visited e)
+      pure (none : Option String))
+    (fun ex => match ex with
+      | .error _ md => do pure (some (← md.toString))
+      | .internal id _ => do pure (some s!"INTERNAL:{(← id.getName)}"))
+
+/-- Is the declaration `n` DECLARED in the source (a core `set_option … in` marker, or a file-level one)?  The same
+lookup as the driver's `lookup`/`summarise_module`: the longest dot-suffix of `n` that is a declaration name of the
+file decides.  Used only to skip the ours-blocked check on declared rows (the gate judges it on hidden rows only). -/
+def declaredInSource (markers : List (String × Bool)) (fileCore : Bool) (n : Name) : Bool :=
+  fileCore ||
+    let parts := n.toString.splitOn "."
+    ((List.range parts.length).findSome? fun k => markers.lookup (".".intercalate (parts.drop k))).getD false
+
 end SeamCheck
 
 def SeamCheck.assume : NameSet := ([@@ASSUME@@] : List Name).foldl (fun s n => s.insert n) {}
+
+/-- The source's declaration names with their `declared` flag, for `SeamCheck.declaredInSource` (filled only when
+the ours-blocked check is on). -/
+def SeamCheck.markers : List (String × Bool) := [@@MARKERS@@]
 
 run_cmd Lean.Elab.Command.liftTermElabM do
   let rows ← SeamCheck.openRows
@@ -389,6 +437,23 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let (min?, supErr, superset) ← SeamCheck.minimise env v s0 nchk @@UPSTREAM@@ (units := budget) (hb := decide (rc > 0))
         let t2 ← IO.monoMsNow
         let nChecks ← nchk.get
+        -- Ours-blocked `.default` check (`--uncaptured-ours-check-units`; @@BLOCKOURS@@ here, 0 = off; task
+        -- port-slab-12-finalize-1): a NOT-CAPTURED row (`minimise` returned `none`) has an unminimised `needs`, and
+        -- the gate cannot judge it.  When its recorded set holds an `ours` constant and the source does not declare
+        -- the theorem, `SeamCheck.blockOurs` decides whether an `ours` definition is load-bearing: trailing columns
+        -- `blockours=OK|FAIL|HB-TIMEOUT`, `blockours-ms=<ms>` and, on FAIL, `blockours-err=<error text>`.
+        let boUnits : Nat := @@BLOCKOURS@@
+        let s0Ours := s0.toList.any fun c => SeamCheck.oursModule (SeamCheck.declModule env c)
+        let boOn := boUnits > 0 && min?.isNone && s0Ours &&
+          !SeamCheck.declaredInSource SeamCheck.markers @@FILECORE@@ n
+        let bo? ← if boOn then some <$> SeamCheck.blockOurs env v boUnits SeamCheck.assume else pure none
+        let t3 ← IO.monoMsNow
+        let boCol := match bo? with
+          | none => ""
+          | some none => s!"\tblockours=OK\tblockours-ms={t3 - t2}"
+          | some (some e) =>
+            if isTO e then s!"\tblockours=HB-TIMEOUT\tblockours-ms={t3 - t2}"
+            else s!"\tblockours=FAIL\tblockours-ms={t3 - t2}\tblockours-err={(clean e).take 600}"
         let needsL := match min? with | some l => l | none => s0.toList
         let needs := ", ".intercalate (needsL.map toString)
         -- `ours` is decided by the DECLARING MODULE, not by the `CFT.` name prefix: a `def` we declare
@@ -405,7 +470,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
           else toString ((clean msg).take 200)
         -- columns 12-14 (additive): ms of the `.default` run + minimisation, the number of strict re-checks,
         -- and the size of the recorded set `s0` that was minimised
-        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}\t[{ours}]\t[{modsS}]\t{t2 - t1}\t{nChecks}\t{s0.size}{rcCol}"
+        SeamCheck.emit rows s!"SEAMCHECK\t{n}\t{kind}\tFAIL\t{t1 - t0}\t[{needs}]\t{if dflt.isNone then "default-ok" else "DEFAULT-FAIL"}\t{cap}\t{head}\t[{ours}]\t[{modsS}]\t{t2 - t1}\t{nChecks}\t{s0.size}{rcCol}{boCol}"
   -- Completion sentinel: the driver reached the end of the module's constant list.  Without it a
   -- module with no Prop-typed declarations (only `def`/`abbrev` data, e.g.
   -- CFT.ProfiniteCohomology.RestrictedBarResolution) is indistinguishable from a run that died or
@@ -413,17 +478,29 @@ run_cmd Lean.Elab.Command.liftTermElabM do
   SeamCheck.emit rows s!"SEAMCHECK-DONE\t{names.size}\t@@SLICE@@/@@NSLICES@@"
 '''
 
+def lean_str(x: str) -> str:
+    """A Lean string literal for `x` (declaration names: no interpolation, so `{` is harmless)."""
+    return '"' + x.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+
+
 def render_template(module: str, assume: str, slice_: int = 0, nslices: int = 1, upstream: str = "min",
-                    hb_recheck: int = 0) -> str:
+                    hb_recheck: int = 0, blockours: int = 0, markers: dict | None = None,
+                    file_core: bool = False) -> str:
     """The driver script for one module (`assume`: comma-separated raw Name literals), checking slice
     `slice_` of `nslices` of its Prop-typed declarations (the default checks them all); `upstream` is
     `min` (every FAIL row's load-bearing set minimised) or `superset` (a row whose recorded set has no
-    `ours` constant is left unminimised); `hb_recheck` is the `--hb-recheck-units` budget (0 = off)."""
+    `ours` constant is left unminimised); `hb_recheck` is the `--hb-recheck-units` budget (0 = off);
+    `blockours` the `--uncaptured-ours-check-units` budget (0 = off), with the source's `markers`
+    (`source_markers`) and `file_core` deciding which rows are declared (those are not checked)."""
+    mk = ", ".join(f"({lean_str(k)}, {'true' if v.get('marker_core') else 'false'})"
+                   for k, v in sorted((markers or {}).items())) if blockours > 0 else ""
     return (LEAN_TEMPLATE.replace("@@INTERNAL_NAME@@", INTERNAL_NAME_LEAN)
             .replace("@@MODULE@@", module).replace("@@ASSUME@@", assume)
             .replace("@@SLICE@@", str(slice_)).replace("@@NSLICES@@", str(nslices))
             .replace("@@UPSTREAM@@", "false" if upstream == "superset" else "true")
-            .replace("@@HB_RECHECK@@", str(max(0, int(hb_recheck)))))
+            .replace("@@HB_RECHECK@@", str(max(0, int(hb_recheck))))
+            .replace("@@BLOCKOURS@@", str(max(0, int(blockours))))
+            .replace("@@MARKERS@@", mk).replace("@@FILECORE@@", "true" if file_core else "false"))
 
 
 DECL_RE = re.compile(
@@ -568,6 +645,7 @@ SLICE_SIZE = 20
 LEAN_SLOTS = threading.BoundedSemaphore(8)
 MAX_SLICES = 8
 HB_RECHECK = 0     # --hb-recheck-units: re-check budget for HB-TIMEOUT rows (0 = off; see the module docstring)
+BLOCKOURS = 0      # --uncaptured-ours-check-units: ours-blocked `.default` check of uncaptured hidden rows (0 = off)
 UPSTREAM = "min"   # --upstream: `min` (minimise every FAIL row) or `superset` (skip rows with no `ours` constant recorded)
 
 
@@ -593,7 +671,11 @@ def run_slice(repo: Path, module: str, timeout: int, slice_: int, nslices: int,
     tag = f"{module}.{os.getpid()}" + (f".s{slice_}of{nslices}" if nslices > 1 else "")
     script = script_dir / f"{tag}.lean"
     assume = ", ".join(f"`{c}" for c in ASSUME)   # raw Name literals: the def may live downstream of the checked module
-    script.write_text(render_template(module, assume, slice_, nslices, UPSTREAM, HB_RECHECK), encoding="utf-8")
+    markers, file_core = ({}, False)
+    if BLOCKOURS > 0:
+        markers, file_core, _ = source_markers(repo / (module.replace(".", "/") + ".lean"))
+    script.write_text(render_template(module, assume, slice_, nslices, UPSTREAM, HB_RECHECK, BLOCKOURS, markers, file_core),
+                      encoding="utf-8")
     env = dict(os.environ)
     env["PATH"] = f"{Path.home()}/.elan/bin:" + env.get("PATH", "")
     # The rows go to a real file, flushed per declaration: a `run_cmd`'s stdout and message log are
@@ -627,12 +709,21 @@ def run_slice(repo: Path, module: str, timeout: int, slice_: int, nslices: int,
     return row_text, out, timed_out
 
 
+def _trailing(f: list[str], i: int) -> dict[str, str]:
+    """The trailing `key=value` columns from index `i` on (`hb-recheck=`, `blockours=`, `blockours-ms=`,
+    `blockours-err=`; the error text is last and may itself contain `=`)."""
+    out = {}
+    for col in f[i:]:
+        k, sep, v = col.partition("=")
+        if sep and k in ("hb-recheck", "blockours", "blockours-ms", "blockours-err") and k not in out:
+            out[k] = v
+    return out
+
+
 def _hb_recheck_col(f: list[str], i: int) -> int:
-    """The `hb-recheck=<units>` column at index `i` (0 when absent: the row was not re-checked)."""
-    if len(f) > i and f[i].startswith("hb-recheck="):
-        v = f[i][len("hb-recheck="):]
-        return int(v) if v.isdigit() else 0
-    return 0
+    """The `hb-recheck=<units>` column at index `i` or later (0 when absent: the row was not re-checked)."""
+    v = _trailing(f, i).get("hb-recheck", "")
+    return int(v) if v.isdigit() else 0
 
 
 def parse_row(line: str) -> dict:
@@ -657,6 +748,12 @@ def parse_row(line: str) -> dict:
         row["min_ms"] = int(f[11]) if len(f) > 11 and f[11].isdigit() else None
         row["min_checks"] = int(f[12]) if len(f) > 12 and f[12].isdigit() else None
         row["s0_size"] = int(f[13]) if len(f) > 13 and f[13].isdigit() else None
+        # --uncaptured-ours-check-units: the ours-blocked `.default` check of a NOT-CAPTURED hidden row whose
+        # recorded set holds an `ours` constant (None: not run -- captured, declared, no `ours`, or the check off)
+        tr = _trailing(f, 14)
+        row["blockours"] = tr.get("blockours")
+        row["blockours_ms"] = int(tr["blockours-ms"]) if tr.get("blockours-ms", "").isdigit() else None
+        row["blockours_err"] = tr.get("blockours-err", "")
     return row
 
 
@@ -711,6 +808,13 @@ def hb_rows(rows: list[dict]) -> tuple[list[dict], list[dict]]:
     return timeouts, rechecked
 
 
+def blockours_rows(rows: list[dict]) -> list[dict]:
+    """Every FAIL row the ours-blocked `.default` check ran on, with its outcome (OK / FAIL / HB-TIMEOUT)."""
+    return [{"name": r["name"], "status": r["blockours"], "ms": r.get("blockours_ms"),
+             "err": (r.get("blockours_err") or "")[:300]}
+            for r in rows if r["status"] == "FAIL" and r.get("blockours")]
+
+
 def check_module(repo: Path, module: str, timeout: int) -> dict:
     n_props = estimate_props(repo, module)
     nslices = n_slices(n_props)
@@ -755,6 +859,9 @@ def summarise_module(module: str, rows: list[dict], completed: bool, timed_out: 
         "checked": len(rows), "ok": sum(1 for r in rows if r["status"] == "OK"), "fail": len(fails), "hb_timeout": len(timeouts),
         # the names (the count is kept: the dashboard reads it), and the --hb-recheck-units outcomes
         "hb_timeout_rows": timeouts, "hb_recheck_units": HB_RECHECK, "hb_rechecked": rechecked,
+        # the ours-blocked `.default` check of uncaptured hidden rows (--uncaptured-ours-check-units; 0 = off)
+        "blockours_units": BLOCKOURS, "blockours_rows": blockours_rows(rows),
+        "blockours": {st: sum(1 for x in blockours_rows(rows) if x["status"] == st) for st in ("OK", "FAIL", "HB-TIMEOUT")},
         "fail_declared": sum(1 for r in fails if r["declared"]), "fail_hidden": sum(1 for r in fails if not r["declared"]),
         # hidden seams whose proof merely uses `change`/`erw` — what the old disjunction counted as declared
         "fail_weak_only": sum(1 for r in fails if not r["declared"] and r["weak_markers"]),
@@ -781,7 +888,9 @@ def summarise_module(module: str, rows: list[dict], completed: bool, timed_out: 
                    "captured": r.get("captured"), "upstream_superset": r.get("upstream_superset", False),
                    "hb_superset": r.get("hb_superset", False), "default": r.get("default"), "err": r["err"][:160],
                    "min_ms": r.get("min_ms"), "min_checks": r.get("min_checks"), "s0_size": r.get("s0_size"),
-                   "hb_recheck": r.get("hb_recheck", 0)} for r in fails],
+                   "hb_recheck": r.get("hb_recheck", 0), "blockours": r.get("blockours"),
+                   "blockours_ms": r.get("blockours_ms"), "blockours_err": (r.get("blockours_err") or "")[:400]}
+                  for r in fails],
     }
 
 
@@ -828,7 +937,7 @@ def cache_key(repo: Path, module: str) -> str | None:
         # up-to-date check (depHash + existence) does not repair it. The measurement is of the .olean that
         # `lake env lean` loads, so its live bytes are in the key (OSError when unbuilt -> None).
         olean_live = hashlib.sha256((lib / (rel + ".olean")).read_bytes()).hexdigest()
-        return hashlib.sha256(json.dumps([dep, olean, src, olean_live, CHECKER_HASH, sorted(ASSUME), HB_RECHECK]).encode()).hexdigest()[:24]
+        return hashlib.sha256(json.dumps([dep, olean, src, olean_live, CHECKER_HASH, sorted(ASSUME), HB_RECHECK, BLOCKOURS]).encode()).hexdigest()[:24]
     except (ValueError, OSError):
         return None
 
@@ -933,7 +1042,7 @@ def check_module_cached(repo: Path, module: str, timeout: int, cdir: Path | None
 
 
 def main() -> None:
-    global ASSUME, LEAN_SLOTS, MAX_SLICES, SLICE_THRESHOLD, SLICE_SIZE, UPSTREAM, HB_RECHECK
+    global ASSUME, LEAN_SLOTS, MAX_SLICES, SLICE_THRESHOLD, SLICE_SIZE, UPSTREAM, HB_RECHECK, BLOCKOURS
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True)
     ap.add_argument("--jobs", type=int, default=8)
@@ -950,6 +1059,10 @@ def main() -> None:
     ap.add_argument("--hb-recheck-units", type=int, default=0,
                     help="re-run the strict check of every HB-TIMEOUT row once at this budget (maxHeartbeats units, "
                          "e.g. 40000000); 0 (default) = off. The default 400000-unit budget is unchanged")
+    ap.add_argument("--uncaptured-ours-check-units", type=int, default=0,
+                    help="for every NOT-CAPTURED FAIL row of an undeclared theorem whose recorded set holds an `ours` "
+                         "constant, run the ours-blocked `.default` strict check at this budget (e.g. 1000000); "
+                         "0 (default) = off. Row columns blockours=OK|FAIL|HB-TIMEOUT (the gate reads them)")
     ap.add_argument("modules", nargs="+")
     a = ap.parse_args()
     LEAN_SLOTS = threading.BoundedSemaphore(max(1, a.jobs))
@@ -957,6 +1070,7 @@ def main() -> None:
     SLICE_THRESHOLD, SLICE_SIZE = a.slice_threshold, max(1, a.slice_size)
     UPSTREAM = a.upstream
     HB_RECHECK = max(0, a.hb_recheck_units)
+    BLOCKOURS = max(0, a.uncaptured_ours_check_units)
     ASSUME = [c.strip() for c in a.assume.split(",") if c.strip()]
     repo = Path(a.repo).resolve()
     mods = []
@@ -984,7 +1098,7 @@ def main() -> None:
             r = fut.result()
             results.append(r)
             print(f"{r['module']:62} checked={r['checked']:4} FAIL={r['fail']:4} hidden={r['fail_hidden']:4} declared={r['fail_declared']:3} "
-                  f"hb={r['hb_timeout']} ms={r['check_ms_total']:7} min_ms={r.get('min_ms_total', 0):8} checks={r.get('min_checks_total', 0):6} slices={r.get('slices', 1)}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}{' CACHED' if r.get('cached') else ''}",
+                  f"hb={r['hb_timeout']} bo={r.get('blockours', {}).get('FAIL', 0)}/{len(r.get('blockours_rows', []))} ms={r['check_ms_total']:7} min_ms={r.get('min_ms_total', 0):8} checks={r.get('min_checks_total', 0):6} slices={r.get('slices', 1)}{(' TIMEOUT(partial)' if r['partial'] else ' TIMEOUT') if r['timed_out'] else ''}{' SCRIPT-ERR' if r['script_errors'] else ''}{' CACHED' if r.get('cached') else ''}",
                   file=sys.stderr, flush=True)
     results.sort(key=lambda r: r["module"])
     T = lambda k: sum(r[k] for r in results)
@@ -997,6 +1111,9 @@ def main() -> None:
         "modules": len(results), "lines": lines, "checked": T("checked"), "ok": T("ok"), "fail": T("fail"), "hb_timeout": T("hb_timeout"),
         "hb_timeout_rows": [f"{r['module']}::{x['name']}" for r in results for x in r.get("hb_timeout_rows", [])],
         "hb_recheck_units": HB_RECHECK,
+        "blockours_units": BLOCKOURS,
+        "blockours": {st: sum(r.get("blockours", {}).get(st, 0) for r in results) for st in ("OK", "FAIL", "HB-TIMEOUT")},
+        "blockours_rows": [f"{r['module']}::{x['name']}: {x['status']}" for r in results for x in r.get("blockours_rows", [])],
         "hb_rechecked": {st: sum(1 for r in results for x in r.get("hb_rechecked", []) if x["status"] == st)
                          for st in ("OK", "FAIL", "HB-TIMEOUT")},
         "fail_declared": T("fail_declared"), "fail_hidden": T("fail_hidden"), "fail_weak_only": T("fail_weak_only"),

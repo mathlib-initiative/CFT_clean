@@ -755,7 +755,6 @@ private lemma eqToHom_tateCohomology_deg_apply {X : Rep k G} {a b : ℤ} (hab : 
   rw [Subsingleton.elim h rfl, eqToHom_refl]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Seam second-slot transport identity** (`tate-nakayama-1-1-1-1-1-2-3-4-1-2-1`;
 blueprint.tex `tn:duality-QZ`, "Case i = 0", ~L3494-3533). This is helper (3) for the
 parent glue `invariantsCup_evalPairingShiftDown_eq_phi0General`: it collapses the `s2`
@@ -806,7 +805,7 @@ theorem s2_evalPairingShiftDown_negOneClass (A : Rep ℤ G)
           (fun n => isZero_tateCohomology_ind_full _ n) (-1)).hom.hom
           (CFT.Foundations.tateNegOneClass A a ha) from ?_]
   · rw [← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
-  · rw [CFT.Cup.tateδIsoOfAcyclicMiddle, asIso_hom, hδ]
+  · rw [CFT.Cup.tateδIsoOfAcyclicMiddle_hom, hδ]
     exact eq_of_heq (eqToHom_tateCohomology_deg_apply (X := (shiftDownShortComplex A).X₁)
       (show ((0 : ℤ)) = -1 + 1 by norm_num) _ _)
 
@@ -1224,6 +1223,9 @@ braiding to put `Ind_G(A)` on the left, the projection-formula strength iso
 `Ind_G(A) ⊗ Aᵛ ≅ Ind_G(A ⊗ Aᵛ)`, and `Ind_G(-)` of the (braided) evaluation
 pairing `A ⊗ Aᵛ ⟶ ℚ/ℤ`. -/
 -- blueprint.tex tn:duality-QZ (Prop., ℚ/ℤ duality), Case i = 0 (~L3494–3533)
+-- PORT (PORT_STANDARD rule 3): `@[implicit_reducible]` — a transparent wrapper (a composite of
+-- known maps: braiding, `indTensorRightIso`, `indMap` of the braided evaluation).
+@[implicit_reducible]
 noncomputable def evalPairingIndMid (A : Rep ℤ G) :
     (Rep.ihom A).obj (QZMod (G := G)) ⊗ ind A ⟶ ind (QZMod (G := G)) :=
   (β_ ((Rep.ihom A).obj QZMod) (ind A)).hom ≫
@@ -1348,10 +1350,15 @@ lemma evalPairingShiftDown_iota_hom_tmul (A : Rep ℤ G)
     Rep.hom_braiding,
     Representation.Equiv.coe_toIntertwiningMap,
     Foundations.indMap_hom_apply]
-  -- Remaining goal: `((ihom.ev A).app QZMod).hom (xσ ⊗ₜ f) = f (xσ)` (counit `a ⊗ φ ↦ φ a`).
-  rfl
+  -- Through the API of `indTensorRightIso` (`indTensorRightIso_hom_tmul`) and of the counit
+  -- (`Rep.ihom_ev_app_hom`, `a ⊗ φ ↦ φ a`), not by unfolding them.
+  rw [Representation.IntertwiningMap.tensor_apply, Representation.TensorProduct.comm_apply,
+    Foundations.indTensorRightIso_hom_tmul, Representation.IntertwiningMap.id_apply,
+    ← Representation.IntertwiningMap.coe_toLinearMap]
+  refine (congr($(Rep.ihom_ev_app_hom A (QZMod (G := G)))
+    ((Limits.kernel.ι (normHom A)).hom ā σ ⊗ₜ f))).trans ?_
+  rw [TensorProduct.uncurry_apply, LinearMap.flip_apply, LinearMap.id_apply]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The cup family `σ ↦ f(a σ)` is constant** (`tate-nakayama-1-1-1-1-1-2-3-3-2-2`;
 blueprint.tex `tn:duality-QZ`, "Case i = 0", ~L3494–3533, the `(f, ā) ↦ f(a)` value
 and its well-definedness). This is the codomain-collapse step: the induced family
@@ -1761,7 +1768,6 @@ theorem evalPairingShiftDown_QZMod_codomain_collapse [DecidableEq G] (A : Rep �
   intro c' hc'
   exact coinvariantsMk_injective_of_isTrivial (QZMod (G := G)).ρ (hc'.trans hval)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Value of `invariantsBilin (evalPairingShiftDown A)` on invariant representatives**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2`; blueprint.tex `tn:duality-QZ`, Case i = 0,
 ~L3494–3533). Reading the invariants-bilinear pairing of the concrete first-slot
@@ -1788,7 +1794,6 @@ lemma invariantsBilin_evalPairingShiftDown_iota (A : Rep ℤ G)
   rw [CFT.Cup.invariantsBilin_coe]
   exact evalPairingShiftDown_iota_hom_tmul A f ā.1
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`invariantsCup(φ')` as `invariantsBilin` on `H0Iso` representatives**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2`; blueprint.tex `tn:duality-QZ`, "Case i = 0",
 ~L3494–3533). Lifting from `invariantsBilin` to `CFT.Cup.invariantsCup` via
@@ -1883,7 +1888,6 @@ lemma tateH0ToTateZero_comp_normQuotient_hom (A : Rep ℤ G) :
   simp only [CFT.Foundations.tateH0ToTateZero, Category.assoc, Iso.inv_hom_id,
     Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **An invariant norm-kernel family is determined by its value at `1`**
 (`tate-nakayama-1-1-1-1-1-2-3-3-2-3-1`). For an invariant `ā ∈ (A₋₁)ᴳ` (invariant
 in `X₁ = ker(ν) ⊆ Ind_G A`), the underlying family `y = ι(ā) : G → A` satisfies
@@ -1921,7 +1925,6 @@ lemma tateH0ToTateZero_comp_normQuotient_hom_gen {k : Type} [CommRing k] (A : Re
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
 -- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Bridge: the phi0-seam lift and the cup value-at-identity have equal
 coinvariant classes** (`tate-nakayama-1-1-1-1-1-2-3-3-2-3-1`; blueprint.tex
 `tn:duality-QZ`, Case i = 0, ~L3494–3533). For an `A₋₁` H0 representative
@@ -1953,7 +1956,7 @@ theorem phi0KerCompare_seam_cup_bridge {k : Type} [CommRing k] [DecidableEq G]
     have hcond : (normHom A).hom ((Limits.kernel.ι (normHom A)).hom ā.1) = 0 := by
       have h := Limits.kernel.condition (normHom A)
       have h2 : ((Limits.kernel.ι (normHom A)) ≫ normHom A).hom ā.1 = 0 := by
-        rw [h]; rfl
+        rw [h, Rep.zero_hom, Representation.IntertwiningMap.coe_zero, Pi.zero_apply]
       rw [Rep.hom_comp] at h2
       exact h2
     rw [CFT.Foundations.normHom_hom_apply] at hcond
@@ -2195,7 +2198,7 @@ lemma tateCup_evalPairing_zero_negOne_invariantsCup (A : Rep ℤ G) :
           CFT.Foundations.tateNegSeamBottom (shiftDownShortComplex_shortExact A) ≫
           (CFT.Foundations.tateCohomologyIsoNormQuotient
             (shiftDownShortComplex A).X₁).inv ≫ eqToHom hdeg := by
-    rw [CFT.Cup.tateδIsoOfAcyclicMiddle, asIso_hom]
+    rw [CFT.Cup.tateδIsoOfAcyclicMiddle_hom]
     have h := CFT.Foundations.tateNegOneIso_tateδ_shiftDown A
     rw [← h]; simp
   -- Reduce the second slot: `S ≫ (seam factor) = tateH0ToTateZero A₋₁ ≫ eqToHom hdeg`,
@@ -2225,7 +2228,6 @@ lemma tateCup_evalPairing_zero_negOne_invariantsCup (A : Rep ℤ G) :
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
 -- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Helper (5): LHS codomain packaging for the `i = 0` `ℚ/ℤ` cup identity**
 (`tate-nakayama-1-1-1-1-1-2-3-4-1-2-2`; blueprint.tex `tn:duality-QZ`, "Case i = 0",
 ~L3494–3533). Identifies the trailing QZ transport of
@@ -2427,7 +2429,6 @@ lemma phi0GeneralTransportedQZ_apply_tmul_eq [DecidableEq G] (A : Rep ℤ G)
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
 -- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Morphism-level identity `invariantsCup(φ') = Φ₀` (transported), `ℚ/ℤ`
 coefficients** (`tate-nakayama-1-1-1-1-1-2-3-4-1-2`; blueprint.tex `tn:duality-QZ`,
 "Case i = 0", ~L3494-3533). Equates the RHS morphism of
@@ -3052,24 +3053,44 @@ private lemma tateδ_deg_congr {S : ShortComplex (Rep ℤ G)} (hS : S.ShortExact
       = eqToHom (by rw [hab]) ≫ TateCohomology.δ hS b ≫ eqToHom (by rw [hab]) := by
   subst hab; simp
 
-set_option maxHeartbeats 400000 in
--- Measured (hygiene-heartbeats-27-5, 2026-07): the coupled positive/negative
--- dimension-shift conjugation drives an `isDefEq` at line ~3275 that times out at
--- 200000 and 300000 but passes at 400000. The seam is the simultaneous
--- `dualityShiftDomIso`/`dualityShiftPlainIso` (`tateShiftUp`/`tateShiftDown`)
--- transport with the fixed `ℚ/ℤ` target -- a two-sided shift pair that
--- tasks/sources/TRANSPORT-API.md covers only per-single-shift, so the composed
--- defeq is not reducible through the documented one-shift helpers.
--- Length (rule 6): necessary? yes — > 100 lines, justified: coupled δ-step in the down
--- direction — reduce to the pairing identity `hpair` through
--- `dualityAdjointQZ_of_pairing_step` (extracted), then `tateCup_delta_both_eval_step` with the
--- two δ-bridges (extracted). The sign `ε = (-1)^i.natAbs` is carried as a scalar
--- (`Linear.comp_smul`), so there is no parity case split (review round 1 removed the
--- duplicated even/odd blocks, 198 → ~155 lines). What remains is `eqToHom` degree collars and
--- the tensor-interchange helpers (`heleft`/`heright`), typed at this step's degrees and at the
--- `dualSC` object spellings; an extracted lemma would restate the same collars. The UP twin
--- below shares the structure but not the degrees/collars.
 set_option backward.isDefEq.respectTransparency.types false in
+/-- **Restated source of the coupled down-shift step** (`cup:delta-both-tate`(b) at
+`SA := shiftDownShortComplex A`, `C := QZMod`, `p = i-1`, `q = -i-1`), in this file's spelling:
+`Rep.ihom` objects, this file's `evalPairing`, the dual connecting map replaced by
+`(dualityShiftDomIso A i).inv` (`dualityShiftDomIso_hom_eq_tateδ_dualSC`) and the sign read through
+the goal's `ℤ`-action (`int_smul_eq_zsmul`). The `dualSC`/`ihom` → `Rep.ihom` crossing of
+`CFT.Cup.tateCup_delta_both_eval_step` happens here and nowhere else. -/
+-- blueprint.tex cup:delta-both-tate (Prop. 2.20)(b); tn:duality-QZ ("General i")
+private theorem tateCup_delta_both_eval_step_shiftDown (A : Rep ℤ G) (i : ℤ) :
+    ((((dualityShiftDomIso A i).inv ≫
+          eqToHom (show tateCohomology ((Rep.ihom A).obj (QZMod (G := G))) i
+            = tateCohomology ((Rep.ihom A).obj (QZMod (G := G))) ((i - 1) + 1) by
+              congr 1; ring)) ⊗ₘ 𝟙 (tateCohomology A (-i - 1))) ≫
+        CFT.Cup.tateCup ((Rep.ihom A).obj (QZMod (G := G))) A (QZMod (G := G))
+          (evalPairing A (QZMod (G := G))) ((i - 1) + 1) (-i - 1) ≫
+        eqToHom (show tateCohomology (QZMod (G := G)) (((i - 1) + 1) + (-i - 1))
+          = tateCohomology (QZMod (G := G)) ((i - 1) + ((-i - 1) + 1)) by congr 1; ring))
+      = ((-1 : ℤ) ^ i.natAbs) •
+        ((𝟙 (tateCohomology ((Rep.ihom (shiftDown A)).obj (QZMod (G := G))) (i - 1)) ⊗ₘ
+            TateCohomology.δ (Foundations.shiftDownShortComplex_shortExact A) (-i - 1)) ≫
+          CFT.Cup.tateCup ((Rep.ihom (shiftDown A)).obj (QZMod (G := G))) (shiftDown A)
+            (QZMod (G := G)) (evalPairing (shiftDown A) (QZMod (G := G)))
+            (i - 1) ((-i - 1) + 1)) := by
+  have hSD : (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
+      (QZMod (G := G))).ShortExact :=
+    ShortComplex.shortExact_of_iso (CFT.Cup.dualShiftBridgeIso A).symm
+      (Foundations.shiftUpShortComplex_shortExact ((Rep.ihom A).obj (QZMod (G := G))))
+  have h := CFT.Cup.tateCup_delta_both_eval_step
+    (Foundations.shiftDownShortComplex_shortExact A) (QZMod (G := G)) hSD (i - 1) (-i - 1)
+  have hε : ((-1 : ℤ) ^ ((i - 1) + 1).natAbs) = (-1 : ℤ) ^ i.natAbs := by
+    rw [show ((i - 1) + 1 : ℤ) = i by ring]
+  rw [dualityShiftDomIso_hom_eq_tateδ_dualSC A i hSD, hε] at h
+  refine h.trans ?_
+  ext x
+  exact int_smul_eq_zsmul _ _ _
+-- Length: ~25 lines after the coupled Cup step was restated once in file spelling
+-- (`tateCup_delta_both_eval_step_shiftDown`): the proof is collar bookkeeping only
+-- (`tateCup_deg_congr_left/right`, `eqToHom_trans`) plus one cancellation `D.hom ≫ D.inv`.
 /-- **Single coupled dimension-shift commuting square for `dualityAdjointQZ`**
 (`tn:duality-QZ`, "General i", ~L3535-3661): the technical heart of the general-`i`
 reduction. One simultaneous dimension shift — positive on the dual factor
@@ -3106,162 +3127,25 @@ theorem dualityAdjointQZ_shift_step (A : Rep ℤ G) (i : ℤ) :
                       ((i - 1) + (-(i - 1) - 1))
                     = tateCohomology (QZMod (G := G)) (i + (-i - 1)) by
                   congr 1; ring))) := by
-  -- Mirror of `dualityAdjointQZ_shift_step_up`: reduce, via the curry/braiding
-  -- transport engine `dualityAdjointQZ_of_pairing_step`, to the pairing-level
-  -- coupled δ-identity `hpair`, assembled from
-  -- `CFT.Cup.tateCup_delta_both_eval_step` at `SA := shiftDownShortComplex A`,
-  -- `C := QZMod`, `p = i-1`, `q = -i-1`, together with the landed shift-iso ↔
-  -- `TateCohomology.δ` bridges `dualityShiftDomIso_hom_eq_tateδ_dualSC` (dual factor,
-  -- inverted here) and `dualityShiftPlainIso_inv` (plain factor, direct).
   refine dualityAdjointQZ_of_pairing_step A (shiftDown A) i (i - 1)
     (dualityShiftDomIso A i) (dualityShiftPlainIso A i)
     ((-1 : ℤ) ^ i.natAbs) ?_
-  -- === Pairing-level coupled δ-identity `hpair`. ===
-  have hSA := Foundations.shiftDownShortComplex_shortExact A
-  have hSD : (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-      (QZMod (G := G))).ShortExact :=
-    ShortComplex.shortExact_of_iso (CFT.Cup.dualShiftBridgeIso A).symm
-      (Foundations.shiftUpShortComplex_shortExact ((Rep.ihom A).obj (QZMod (G := G))))
-  -- Dual-factor δ-bridge: `TateCohomology.δ hSD (i-1) = domIso.inv ≫ eqToHom`.
-  have hδd := dualityShiftDomIso_hom_eq_tateδ_dualSC A i hSD
-  -- Package the dual δ as an iso whose `.hom` is `TateCohomology.δ hSD (i-1)` (typed via
-  -- `dualSC` so `.inv`'s (co)domains match the `cup1`/`cup2` spellings syntactically).
-  set δdIso : tateCohomology (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-        (QZMod (G := G))).X₃ (i - 1)
-      ≅ tateCohomology (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-          (QZMod (G := G))).X₁ ((i - 1) + 1) :=
-    (dualityShiftDomIso A i).symm ≪≫
-      eqToIso (show tateCohomology ((Rep.ihom A).obj (QZMod (G := G))) i
-        = tateCohomology (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-            (QZMod (G := G))).X₁ ((i - 1) + 1) by congr 1; ring) with hδdiso
-  have hδdh : TateCohomology.δ hSD (i - 1) = δdIso.hom := by
-    rw [hδdiso, hδd]; rfl
-  have hdominv : (dualityShiftDomIso A i).hom
-      = eqToHom (show tateCohomology ((Rep.ihom A).obj (QZMod (G := G))) i
-          = tateCohomology (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-              (QZMod (G := G))).X₁ ((i - 1) + 1) by congr 1; ring) ≫ δdIso.inv := by
-    rw [hδdiso]; simp
-  have hih : δdIso.inv ≫ TateCohomology.δ hSD (i - 1) = 𝟙 _ := by
-    rw [hδdh]; exact δdIso.inv_hom_id
-  -- The per-step two-sided evaluation δ-identity.
-  have hstep := CFT.Cup.tateCup_delta_both_eval_step hSA (QZMod (G := G)) hSD (i - 1) (-i - 1)
-  clear_value δdIso
-  set cup1 := CFT.Cup.tateCup (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-      (QZMod (G := G))).X₁ (Foundations.shiftDownShortComplex A).X₃ (QZMod (G := G))
-      (CFT.Cup.evalPairing (Foundations.shiftDownShortComplex A).X₃ (QZMod (G := G)))
-      ((i - 1) + 1) (-i - 1) with hcup1def
-  set cup2 := CFT.Cup.tateCup (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-      (QZMod (G := G))).X₃ (Foundations.shiftDownShortComplex A).X₁ (QZMod (G := G))
-      (CFT.Cup.evalPairing (Foundations.shiftDownShortComplex A).X₁ (QZMod (G := G)))
-      (i - 1) ((-i - 1) + 1) with hcup2def
-  have hP1cup : CFT.Cup.tateCup ((Rep.ihom A).obj (QZMod (G := G))) A (QZMod (G := G))
-      (evalPairing A (QZMod (G := G))) ((i - 1) + 1) (-i - 1) = cup1 := rfl
-  have hbridge2 : CFT.Cup.tateCup ((Rep.ihom (shiftDown A)).obj (QZMod (G := G)))
-      (shiftDown A) (QZMod (G := G)) (evalPairing (shiftDown A) (QZMod (G := G)))
-      (i - 1) ((-i - 1) + 1) = cup2 := rfl
-  -- Rewrite both file-spelled pairings onto the `cup1`/`cup2` spellings.
-  rw [show dualityPairingQZ A i
-        = CFT.Cup.tateCup ((Rep.ihom A).obj (QZMod (G := G))) A (QZMod (G := G))
-            (evalPairing A (QZMod (G := G))) i (-i - 1) from rfl,
-      tateCup_deg_congr_left (evalPairing A (QZMod (G := G)))
-        (show (i : ℤ) = (i - 1) + 1 by ring),
-      hP1cup,
-      show dualityPairingQZ (shiftDown A) (i - 1)
-        = CFT.Cup.tateCup ((Rep.ihom (shiftDown A)).obj (QZMod (G := G))) (shiftDown A)
-            (QZMod (G := G)) (evalPairing (shiftDown A) (QZMod (G := G)))
-            (i - 1) (-(i - 1) - 1) from rfl,
-      tateCup_deg_congr_right (evalPairing (shiftDown A) (QZMod (G := G)))
-        (show (-(i - 1) - 1 : ℤ) = (-i - 1) + 1 by ring),
-      hbridge2]
-  -- Expand `(domIso.hom ⊗ plainIso.inv)` into a δd/δa core with `eqToHom` collars.
-  have hfull : ((dualityShiftDomIso A i).hom ⊗ₘ (dualityShiftPlainIso A i).inv)
-      = (eqToHom (show tateCohomology ((Rep.ihom A).obj (QZMod (G := G))) i
-            = tateCohomology (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-                (QZMod (G := G))).X₁ ((i - 1) + 1) by congr 1; ring)
-          ⊗ₘ 𝟙 (tateCohomology A (-i - 1)))
-        ≫ (δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1))
-        ≫ (𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-              (QZMod (G := G))).X₃ (i - 1))
-            ⊗ₘ eqToHom (show tateCohomology (shiftDown A) (-i - 1 + 1)
-              = tateCohomology (shiftDown A) (-(i - 1) - 1) by congr 1; ring)) := by
-    rw [hdominv, dualityShiftPlainIso_inv]
-    simp only [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]
-    rfl
-  rw [hfull]
-  -- The step lemma's target `eqToHom` and its reverse.
-  have heqA : tateCohomology (QZMod (G := G)) (((i - 1) + 1) + (-i - 1))
-      = tateCohomology (QZMod (G := G)) ((i - 1) + ((-i - 1) + 1)) := by
-    congr 1; ring
-  have hrev : tateCohomology (QZMod (G := G)) ((i - 1) + ((-i - 1) + 1))
-      = tateCohomology (QZMod (G := G)) (((i - 1) + 1) + (-i - 1)) := heqA.symm
-  -- Tensor-interchange helpers.
-  have heleft : (δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1))
-      = (δdIso.inv ⊗ₘ 𝟙 (tateCohomology
-            (Foundations.shiftDownShortComplex A).X₃ (-i - 1)))
-        ≫ (𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-            (QZMod (G := G))).X₃ (i - 1)) ⊗ₘ TateCohomology.δ hSA (-i - 1)) := by
-    rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]
-  have heright : (δdIso.inv ⊗ₘ 𝟙 (tateCohomology
-          (Foundations.shiftDownShortComplex A).X₃ (-i - 1)))
-        ≫ (TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 (tateCohomology
-            (Foundations.shiftDownShortComplex A).X₃ (-i - 1)))
-      = 𝟙 _ := by
-    rw [MonoidalCategory.tensorHom_comp_tensorHom, hih, Category.comp_id,
-      MonoidalCategory.id_tensorHom_id]
-  -- The sign `ε = (-1)^i.natAbs` is carried as a scalar throughout (`Linear.comp_smul`/
-  -- `Linear.smul_comp`), so no parity case split is needed.
-  have hε' : ((-1 : ℤ) ^ ((i - 1) + 1).natAbs) = (-1 : ℤ) ^ i.natAbs := by
-    rw [show ((i - 1) + 1 : ℤ) = i by ring]
-  rw [hε'] at hstep
-  -- Restate `hstep` with the `ℤ`-action on morphisms that the goal uses.
-  replace hstep :
-      (TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 (tateCohomology
-            (Foundations.shiftDownShortComplex A).X₃ (-i - 1))) ≫ cup1 ≫ eqToHom heqA
-        = ((-1 : ℤ) ^ i.natAbs) •
-          ((𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftDownShortComplex A)
-            (QZMod (G := G))).X₃ (i - 1)) ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2) := by
-    rw [hstep]
-    ext x
-    exact int_smul_eq_zsmul _ _ _
-  have hcup1 : cup1 ≫ eqToHom heqA
-      = ((-1 : ℤ) ^ i.natAbs) • ((δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2) := by
-    calc cup1 ≫ eqToHom heqA
-        = ((δdIso.inv ⊗ₘ 𝟙 _) ≫ (TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 _))
-              ≫ cup1 ≫ eqToHom heqA := by rw [heright, Category.id_comp]
-      _ = (δdIso.inv ⊗ₘ 𝟙 _)
-              ≫ ((TateCohomology.δ hSD (i - 1) ⊗ₘ 𝟙 _) ≫ cup1 ≫ eqToHom heqA) := by
-            rw [Category.assoc]
-      _ = ((-1 : ℤ) ^ i.natAbs) • ((δdIso.inv ⊗ₘ 𝟙 _)
-              ≫ ((𝟙 _ ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2)) := by
-            rw [hstep, Linear.comp_smul]
-      _ = ((-1 : ℤ) ^ i.natAbs) • ((δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2) := by
-            rw [← Category.assoc, ← heleft]
-  have hB : cup1 = ((-1 : ℤ) ^ i.natAbs) •
-      ((δdIso.inv ⊗ₘ TateCohomology.δ hSA (-i - 1)) ≫ cup2 ≫ eqToHom hrev) := by
-    have h2 := congrArg (· ≫ eqToHom hrev) hcup1
-    simp only [Linear.smul_comp, Category.assoc, eqToHom_trans, eqToHom_refl,
-      Category.comp_id] at h2
-    rw [← h2]
-  rw [hB]
-  -- erw (rw/simp fail): `hB` is typed with `dualSC` object spellings, the goal's composite
-  -- with `Rep.ihom` spellings, so `smul_comp`'s pattern only unifies at default transparency.
-  erw [Linear.smul_comp, Linear.comp_smul]
-  congr 1
-  -- Residual pure categorical-coherence identity: both sides are
-  -- `(e ⊗ₘ 𝟙) ≫ (δdIso.inv ⊗ₘ TateCohomology.δ hSA) ≫ cup2 ≫ (eqToHom)`, differing only by a
-  -- collapsing `eqToHom` collar `(𝟙 ⊗ₘ e_pl) ≫ (𝟙 ⊗ₘ e_R) = 𝟙` on the plain factor
-  -- and by defeq-but-non-syntactic `dualSC.X₃` vs `Rep.ihom` object spellings.
-  simp only [MonoidalCategory.id_tensorHom, MonoidalCategory.tensorHom_id,
-    MonoidalCategory.whiskerLeft_eqToHom, MonoidalCategory.eqToHom_whiskerRight,
-    Cup.dualSC_X₃, Cup.dualSC_X₁]
-  -- erw (rw fails: no `(?f ≫ ?g) ≫ ?h` match): the composites' implicit objects mix
-  -- `dualSC` and `Rep.ihom` spellings, which only unify at default transparency.
-  erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, Category.assoc,
-    Category.assoc]
-  simp only [eqToHom_trans]
-  -- erw (rw fails): the two `eqToHom`s straddle a `dualSC.X₃`/`Rep.ihom` object spelling.
-  erw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rfl
+  have hS := tateCup_delta_both_eval_step_shiftDown A i
+  rw [dualityPairingQZ, dualityPairingQZ, dualityShiftPlainIso_inv,
+    tateCup_deg_congr_left (evalPairing A (QZMod (G := G)))
+      (show (i : ℤ) = (i - 1) + 1 by ring),
+    tateCup_deg_congr_right (evalPairing (shiftDown A) (QZMod (G := G)))
+      (show (-(i - 1) - 1 : ℤ) = (-i - 1) + 1 by ring)]
+  simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id,
+    eqToHom_trans, eqToHom_refl]
+  rw [show ((dualityShiftDomIso A i).hom ⊗ₘ
+        TateCohomology.δ (Foundations.shiftDownShortComplex_shortExact A) (-i - 1))
+      = ((dualityShiftDomIso A i).hom ⊗ₘ 𝟙 (tateCohomology A (-i - 1))) ≫ (𝟙 _ ⊗ₘ
+        TateCohomology.δ (Foundations.shiftDownShortComplex_shortExact A) (-i - 1)) by
+      rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp],
+    Category.assoc, ← Category.assoc (𝟙 _ ⊗ₘ _), ← Linear.comp_smul, ← Linear.smul_comp, ← hS]
+  simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc, Iso.hom_inv_id_assoc,
+    Category.comp_id, eqToHom_trans]
 
 /-! ### The coupled dimension-shift step, UP direction (`tn:duality-QZ`, "General i") -/
 
@@ -3390,13 +3274,39 @@ theorem dualityShiftDomIsoUp_hom_eq_tateδ_dualSC (A : Rep ℤ G) (i : ℤ)
   rw [dualityShiftDomIsoUp, Iso.trans_hom, CFT.Foundations.tateShiftDownStepIso'_hom]
   exact hgoal
 
--- Length (rule 6): necessary? yes — > 100 lines, justified: mirror of
--- `dualityAdjointQZ_shift_step` in the up direction; same structure (pairing engine extracted,
--- δ-bridges `dualityShiftDomIsoUp_hom_eq_tateδ_dualSC` / `dualityShiftPlainIsoUp_hom`
--- extracted and now used rather than inlined). The sign is carried as a scalar (`ε * ε = 1`),
--- no parity case split (review round 1: 172 → ~135 lines). The remainder is the plain-factor
--- δ-iso packaging and degree collars specific to this step.
 set_option backward.isDefEq.respectTransparency.types false in
+/-- **Restated source of the coupled up-shift step** (`cup:delta-both-tate`(b) at
+`SA := shiftUpShortComplex A`, `C := QZMod`, `p = i`, `q = -(i+1)-1`), in this file's spelling:
+`Rep.ihom` objects, this file's `evalPairing`, the dual connecting map replaced by
+`(dualityShiftDomIsoUp A i).hom` (`dualityShiftDomIsoUp_hom_eq_tateδ_dualSC`) and the sign read
+through the goal's `ℤ`-action (`int_smul_eq_zsmul`). The `dualSC`/`ihom` → `Rep.ihom` crossing of
+`CFT.Cup.tateCup_delta_both_eval_step` happens here and nowhere else. -/
+-- blueprint.tex cup:delta-both-tate (Prop. 2.20)(b); tn:duality-QZ ("General i")
+private theorem tateCup_delta_both_eval_step_shiftUp (A : Rep ℤ G) (i : ℤ) :
+    ((dualityShiftDomIsoUp A i).hom ⊗ₘ 𝟙 (tateCohomology (shiftUp A) (-(i + 1) - 1))) ≫
+        CFT.Cup.tateCup ((Rep.ihom (shiftUp A)).obj (QZMod (G := G))) (shiftUp A)
+          (QZMod (G := G)) (evalPairing (shiftUp A) (QZMod (G := G))) (i + 1) (-(i + 1) - 1) ≫
+        eqToHom (show tateCohomology (QZMod (G := G)) ((i + 1) + (-(i + 1) - 1))
+          = tateCohomology (QZMod (G := G)) (i + ((-(i + 1) - 1) + 1)) by congr 1; ring)
+      = ((-1 : ℤ) ^ (i + 1).natAbs) •
+        ((𝟙 (tateCohomology ((Rep.ihom A).obj (QZMod (G := G))) i) ⊗ₘ
+            TateCohomology.δ (Foundations.shiftUpShortComplex_shortExact A) (-(i + 1) - 1)) ≫
+          CFT.Cup.tateCup ((Rep.ihom A).obj (QZMod (G := G))) A (QZMod (G := G))
+            (evalPairing A (QZMod (G := G))) i ((-(i + 1) - 1) + 1)) := by
+  have hSD : (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
+      (QZMod (G := G))).ShortExact :=
+    ShortComplex.shortExact_of_iso (CFT.Cup.dualShiftBridgeIsoUp A).symm
+      (Foundations.shiftDownShortComplex_shortExact ((Rep.ihom A).obj (QZMod (G := G))))
+  have h := CFT.Cup.tateCup_delta_both_eval_step
+    (Foundations.shiftUpShortComplex_shortExact A) (QZMod (G := G)) hSD i (-(i + 1) - 1)
+  rw [dualityShiftDomIsoUp_hom_eq_tateδ_dualSC A i hSD] at h
+  refine h.trans ?_
+  ext x
+  exact int_smul_eq_zsmul _ _ _
+
+-- Length: ~30 lines after the coupled Cup step was restated once in file spelling
+-- (`tateCup_delta_both_eval_step_shiftUp`): collar bookkeeping plus the plain-factor δ-iso
+-- packaging (`dualityShiftPlainIsoUp_hom`); the sign is a scalar, no parity case split.
 /-- **Single coupled dimension-shift commuting square for `dualityAdjointQZ`,
 UP direction** (`tn:duality-QZ`, "General i", ~L3535-3661): the mirror of
 `dualityAdjointQZ_shift_step` that INCREASES `i`, needed to drive the `i ≤ 0`
@@ -3430,140 +3340,40 @@ theorem dualityAdjointQZ_shift_step_up (A : Rep ℤ G) (i : ℤ) :
                       ((i + 1) + (-(i + 1) - 1))
                     = tateCohomology (QZMod (G := G)) (i + (-i - 1)) by
                   congr 1; omega))) := by
-  -- Reduce, via the proven curry/braiding transport engine
-  -- (`dualityAdjointQZ_of_pairing_step`), to the *pairing-level* coupled
-  -- δ-identity `hpair`.  The engine discharges all of the `curry`/braiding/`pre`
-  -- transport; the residual `hpair` is assembled from
-  -- `CFT.Cup.tateCup_delta_both_eval_step` (at `SA := shiftUpShortComplex A`,
-  -- `C := QZMod`, `p = i`, `q = -(i+1)-1`) together with the landed shift-iso ↔
-  -- `TateCohomology.δ` bridges `dualityShiftDomIsoUp_hom_eq_tateδ_dualSC` and
-  -- `dualityShiftPlainIsoUp_hom`.  It is the deferred child task
-  -- `tate-nakayama-1-1-2-2-1-1-4`; see the task notes for the full recipe
-  -- (including the `ℤ`-linear `smul`-instance parity workaround).
   refine dualityAdjointQZ_of_pairing_step A (shiftUp A) i (i + 1)
     (dualityShiftDomIsoUp A i) (dualityShiftPlainIsoUp A i)
     ((-1 : ℤ) ^ (i + 1).natAbs) ?_
-  -- === Pairing-level coupled δ-identity `hpair`. ===
   have hSA := Foundations.shiftUpShortComplex_shortExact A
-  have hSD : (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
-      (QZMod (G := G))).ShortExact :=
-    ShortComplex.shortExact_of_iso (CFT.Cup.dualShiftBridgeIsoUp A).symm
-      (Foundations.shiftDownShortComplex_shortExact ((Rep.ihom A).obj (QZMod (G := G))))
-  -- Dual-factor δ-bridge.
-  have hδd := dualityShiftDomIsoUp_hom_eq_tateδ_dualSC A i hSD
-  -- Package the plain δ as an isomorphism (Tate-acyclic induced middle term).
-  set δpIso : tateCohomology (Foundations.shiftUpShortComplex A).X₃ (-(i + 1) - 1)
-      ≅ tateCohomology A ((-(i + 1) - 1) + 1) :=
-    CFT.Cup.tateδIsoOfAcyclicMiddle hSA
-      (fun n => Foundations.isZero_tateCohomology_ind_full A n) (-(i + 1) - 1) with hδpiso
-  have hδph : TateCohomology.δ hSA (-(i + 1) - 1) = δpIso.hom := by rw [hδpiso]; rfl
-  -- Plain-factor δ / shift-iso compatibility: `plainIsoUp.hom ≫ es = TateCohomology.δ hSA q`.
   have hpl :
       (dualityShiftPlainIsoUp A i).hom ≫
           eqToHom (show tateCohomology A (-i - 1)
             = tateCohomology A ((-(i + 1) - 1) + 1) by congr 1; omega)
         = TateCohomology.δ hSA (-(i + 1) - 1) := by
-    have hdc : TateCohomology.δ hSA (-i - 1 - 1)
-        = eqToHom (show tateCohomology (shiftUp A) (-i - 1 - 1)
-            = tateCohomology (shiftUp A) (-(i + 1) - 1) by congr 1; omega) ≫
-          TateCohomology.δ hSA (-(i + 1) - 1) ≫
-          eqToHom (show tateCohomology A (-(i + 1) - 1 + 1)
-            = tateCohomology A (-i - 1 - 1 + 1) by congr 1; omega) := by
-      exact tateδ_deg_congr hSA (show (-i - 1 - 1 : ℤ) = -(i + 1) - 1 by omega)
-    rw [dualityShiftPlainIsoUp_hom, hdc]
+    rw [dualityShiftPlainIsoUp_hom,
+      tateδ_deg_congr hSA (show (-i - 1 - 1 : ℤ) = -(i + 1) - 1 by omega)]
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
       Category.id_comp, Category.comp_id]
-  -- `plainIsoUp.inv = es ≫ δpIso.inv`.
-  have hpinv :
-      (dualityShiftPlainIsoUp A i).inv
-        = eqToHom (show tateCohomology A (-i - 1)
-            = tateCohomology A ((-(i + 1) - 1) + 1) by congr 1; omega) ≫ δpIso.inv := by
-    have h2 := congrArg (· ≫ δpIso.inv) hpl
-    rw [Category.assoc, hδph] at h2
-    have h3 := h2.trans δpIso.hom_inv_id
-    exact ((CategoryTheory.Iso.hom_comp_eq_id (dualityShiftPlainIsoUp A i)).mp h3).symm
-  -- The per-step two-sided evaluation δ-identity (raw `CFT.Cup` form): the
-  -- remaining work is to transport `hstep` (whose `X₁/X₃` and `evalPairing` are
-  -- `CFT.Cup`-spelled, and whose `ε •` uses the `CFT.Cup` `SMul` instance) onto
-  -- the goal's file-spelled, file-`SMul` pairing identity, using `hδd`, `hpinv`,
-  -- `hδph`, the degree-congruences, and the `smul`-diamond bridge described in
-  -- the task notes.
-  have hstep := CFT.Cup.tateCup_delta_both_eval_step hSA (QZMod (G := G)) hSD i (-(i + 1) - 1)
-  clear_value δpIso
-  have hih : δpIso.inv ≫ TateCohomology.δ hSA (-(i + 1) - 1) = 𝟙 _ := by
-    rw [hδph]; exact δpIso.inv_hom_id
-  set cup1 := CFT.Cup.tateCup (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
-      (QZMod (G := G))).X₁ (Foundations.shiftUpShortComplex A).X₃ (QZMod (G := G))
-      (CFT.Cup.evalPairing (Foundations.shiftUpShortComplex A).X₃ (QZMod (G := G)))
-      (i + 1) (-(i + 1) - 1) with hcup1def
-  set cup2 := CFT.Cup.tateCup (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
-      (QZMod (G := G))).X₃ (Foundations.shiftUpShortComplex A).X₁ (QZMod (G := G))
-      (CFT.Cup.evalPairing (Foundations.shiftUpShortComplex A).X₁ (QZMod (G := G)))
-      i (-(i + 1) - 1 + 1) with hcup2def
-  have hP1 : dualityPairingQZ (shiftUp A) (i + 1) = cup1 := rfl
-  have hbridge : CFT.Cup.tateCup ((Rep.ihom A).obj (QZMod (G := G))) A (QZMod (G := G))
-      (evalPairing A (QZMod (G := G))) i (-(i + 1) - 1 + 1) = cup2 := rfl
-  rw [show dualityPairingQZ A i
-        = CFT.Cup.tateCup ((Rep.ihom A).obj (QZMod (G := G))) A (QZMod (G := G))
-            (evalPairing A (QZMod (G := G))) i (-i - 1) from rfl,
-      tateCup_deg_congr_right (evalPairing A (QZMod (G := G)))
-        (show (-i - 1 : ℤ) = -(i + 1) - 1 + 1 by omega),
-      hbridge]
-  have hfull : ((dualityShiftDomIsoUp A i).hom ⊗ₘ (dualityShiftPlainIsoUp A i).inv)
-      = (𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
-            (QZMod (G := G))).X₃ i)
-          ⊗ₘ eqToHom (show tateCohomology A (-i - 1)
-            = tateCohomology A ((-(i + 1) - 1) + 1) by congr 1; omega))
-          ≫ (TateCohomology.δ hSD i ⊗ₘ δpIso.inv) := by
-    rw [← hδd, hpinv, MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp]
-    rfl
-  rw [hfull, hP1]
-  have heleft : (TateCohomology.δ hSD i ⊗ₘ δpIso.inv)
-      = (𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
-            (QZMod (G := G))).X₃ i) ⊗ₘ δpIso.inv)
-        ≫ (TateCohomology.δ hSD i ⊗ₘ 𝟙 (tateCohomology
-            (Foundations.shiftUpShortComplex A).X₃ (-(i + 1) - 1))) := by
-    exact (MonoidalCategory.id_tensor_comp_tensor_id δpIso.inv (TateCohomology.δ hSD i)).symm
-  have heright : (𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
-            (QZMod (G := G))).X₃ i) ⊗ₘ δpIso.inv)
-        ≫ (𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
-            (QZMod (G := G))).X₃ i) ⊗ₘ TateCohomology.δ hSA (-(i + 1) - 1))
-      = 𝟙 _ := by
-    rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp, hih]
-    exact MonoidalCategory.id_tensorHom_id _ _
-  -- The sign `ε = (-1)^(i+1).natAbs` is carried as a scalar (`Linear.comp_smul`,
-  -- `ε * ε = 1`), so no parity case split is needed. Restate `hstep` with the `ℤ`-action
-  -- on morphisms that the goal uses.
-  replace hstep :
-      (TateCohomology.δ hSD i ⊗ₘ 𝟙 (tateCohomology
-            (Foundations.shiftUpShortComplex A).X₃ (-(i + 1) - 1)))
-          ≫ cup1 ≫ eqToHom (show tateCohomology (QZMod (G := G))
-              ((i + 1) + (-(i + 1) - 1))
-              = tateCohomology (QZMod (G := G)) (i + ((-(i + 1) - 1) + 1)) by
-            congr 1; omega)
-        = ((-1 : ℤ) ^ (i + 1).natAbs) •
-          ((𝟙 (tateCohomology (CFT.Cup.dualSC (Foundations.shiftUpShortComplex A)
-            (QZMod (G := G))).X₃ i) ⊗ₘ TateCohomology.δ hSA (-(i + 1) - 1)) ≫ cup2) := by
-    rw [hstep]
-    ext x
-    exact int_smul_eq_zsmul _ _ _
-  have hu : ((-1 : ℤ) ^ (i + 1).natAbs) * ((-1 : ℤ) ^ (i + 1).natAbs) = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul]; simp
-  have hB : cup2 = ((-1 : ℤ) ^ (i + 1).natAbs) • ((TateCohomology.δ hSD i ⊗ₘ δpIso.inv) ≫ cup1
-      ≫ eqToHom (show tateCohomology (QZMod (G := G)) ((i + 1) + (-(i + 1) - 1))
-          = tateCohomology (QZMod (G := G)) (i + ((-(i + 1) - 1) + 1)) by
-        congr 1; omega)) := by
-    rw [heleft, Category.assoc, hstep, Linear.comp_smul, smul_smul, hu, one_smul,
-      ← Category.assoc, heright]
-    exact (Category.id_comp cup2).symm
-  rw [hB]
-  -- erw (rw fails): `hB` is typed with `dualSC` object spellings, the goal's composite
-  -- with `Rep.ihom` spellings, so `smul_comp`'s pattern only unifies at default transparency.
-  erw [Linear.smul_comp, Linear.comp_smul]
-  congr 1
-  -- erw (rw fails: no `(?f ≫ ?g) ≫ ?h` match): mixed `dualSC`/`Rep.ihom` object spellings.
-  erw [Category.assoc, Category.assoc, Category.assoc, eqToHom_trans]
-  rfl
+  have hεε : ((-1 : ℤ) ^ (i + 1).natAbs) * (-1 : ℤ) ^ (i + 1).natAbs = 1 := by
+    rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
+  rw [dualityPairingQZ, dualityPairingQZ,
+    show ((dualityShiftDomIsoUp A i).hom ⊗ₘ (dualityShiftPlainIsoUp A i).inv)
+      = (𝟙 _ ⊗ₘ (dualityShiftPlainIsoUp A i).inv) ≫
+        ((dualityShiftDomIsoUp A i).hom ⊗ₘ 𝟙 (tateCohomology (shiftUp A) (-(i + 1) - 1))) by
+      rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp],
+    show eqToHom (show tateCohomology (QZMod (G := G)) ((i + 1) + (-(i + 1) - 1))
+          = tateCohomology (QZMod (G := G)) (i + (-i - 1)) by congr 1; omega)
+      = eqToHom (show tateCohomology (QZMod (G := G)) ((i + 1) + (-(i + 1) - 1))
+          = tateCohomology (QZMod (G := G)) (i + ((-(i + 1) - 1) + 1)) by congr 1; ring) ≫
+        eqToHom (show tateCohomology (QZMod (G := G)) (i + ((-(i + 1) - 1) + 1))
+          = tateCohomology (QZMod (G := G)) (i + (-i - 1)) by congr 1; ring) by
+      rw [eqToHom_trans]]
+  simp only [Category.assoc]
+  rw [reassoc_of% tateCup_delta_both_eval_step_shiftUp A i, Linear.smul_comp, Linear.comp_smul,
+    smul_smul, hεε, one_smul]
+  simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id]
+  rw [← hpl, Iso.inv_hom_id_assoc,
+    tateCup_deg_congr_right (evalPairing A (QZMod (G := G)))
+      (show (-i - 1 : ℤ) = (-(i + 1) - 1) + 1 by ring)]
 
 /-! ### General-`i` assembly of `tn:duality-QZ` (this task, tate-nakayama-1-1-2-2) -/
 
@@ -3822,7 +3632,6 @@ private lemma tateδ_congr_deg {S : ShortComplex (Rep ℤ G)} (hS : S.ShortExact
       TateCohomology.δ hS p := by
   subst h; simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 private lemma dualityPairingZ_shift_step_aux (A : Rep ℤ G) [Module.Free ℤ A] (i : ℤ) :
     dualityPairingZ A (i + 1) =
       MonoidalCategory.tensorHom (dualityZDomIso A i).hom (dualityZPlainIso A i).hom ≫

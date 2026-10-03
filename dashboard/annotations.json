@@ -8644,5 +8644,128 @@
   "note": "Measured in task port-debt-profinitecohomology-homologyrestrictionshapirodesc-1 (seamcheck on the built module, .lake/debt-seams-after.json, row FAIL at `.implicit`, `captured: true`; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). The closer `exact indHom_coinvTensorMap_gen …` crosses `P.complex.X i` (P = `(resFunctor S.subtype).mapProjectiveResolution (barResolution k G)`) vs `res S.subtype ((barComplex k G).X i)`. Removing the marker would at best turn the declared row hidden (task rule, consequence 1): kept.",
   "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
   "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::evalPairingShiftDown_iota_hom_tmul": {
+  "cause": "upstream",
+  "needs": [],
+  "note": "Elaboration-only marker: captured row, default-ok, `needs_ours = []`, load-bearing set `Rep.ihom`, `CategoryTheory.ihom`, `Rep.mkIso`, `Representation.IntertwiningMap.comp`, `LinearMap.compLeft`, `LinearMap.intertwiningMap_of_isIntertwiningMap` (all convention). The terminal `rfl` that unfolded `CFT.Foundations.indTensorRightIso` is gone: the proof now rewrites with its API `indTensorRightIso_hom_tmul` and Mathlib's `Rep.ihom_ev_app_hom` (verdict `dashboard/definitions/CFT.Foundations.indTensorRightIso.json`, api-lemma); `evalPairingShiftDown` is untagged and reached through `evalPairingShiftDown_comm` (verdict api-lemma). Removing the marker breaks elaboration (`rw [evalPairing, ← Category.assoc, SymmetricCategory.symmetry]` in `hg` and `IntertwiningMap.tensor_apply` find no instance: the goal mixes `ihom A` and `Rep.ihom A` objects). `Rep.ihom` (Mathlib Rep/Basic.lean:759, plain `@[simps] protected def`) is `CategoryTheory.ihom` only through the `MonoidalClosed (Rep k G)` instance (:794); Mathlib itself needs `respectTransparency false` on `Rep.tensorHomEquiv` (:777). TechDebt M10/M11.",
+  "evidence": "PROBE_TAG=iota2 BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.TateNakayama.Duality CFT.TateNakayama.evalPairingShiftDown_iota_hom_tmul → BLOCKOURS-DEFAULT … OK (before the repoint: FAIL `ARG Eq.refl … indTensorRightIso …`); gate seamcheck .lake/port-seams.json row: captured, default-ok, needs_ours []",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::evalPairing_map": {
+  "cause": "upstream",
+  "needs": [],
+  "note": "Elaboration-only marker: seamcheck row is captured and its load-bearing set is `CategoryTheory.ihom` only (convention). The statement composes `β_` at `(Rep.ihom A).obj Y` with `(ihom.ev A).app Y`, typed at `(ihom A ⋙ tensorLeft A).obj Y` (seamcheck: ARG mismatch at that application). `Rep.ihom` (Mathlib Rep/Basic.lean:759, plain `@[simps] protected def`) is `CategoryTheory.ihom` only through the `MonoidalClosed (Rep k G)` instance (:794); Mathlib itself needs `respectTransparency false` on `Rep.tensorHomEquiv` (:777). TechDebt M10/M11; accepted end state as on `CFT.Cup.evalPairing_hom_tmul`. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::exists_norm_preimage_of_kills_kerNorm": {
+  "cause": "upstream",
+  "needs": [],
+  "note": "Elaboration-only marker: captured row, load-bearing set `Rep.ihom`, `LinearMap.range`, `Submodule.subtype`, `Set.range`, `Submodule.copy` (convention). `∃ g : ((Rep.ihom A).obj Q).V` is witnessed by a `LinearMap` from `Module.Baer.extension_property` (seamcheck: LET `↑f : ↑(A.ihom.obj Q) ≠ ↑A →ₗ[k] ↑Q`). Verdict `CFT.TateNakayama.phi0Descend.json` cited. `Rep.ihom` (Mathlib Rep/Basic.lean:759, plain `@[simps] protected def`) is `CategoryTheory.ihom` only through the `MonoidalClosed (Rep k G)` instance (:794); Mathlib itself needs `respectTransparency false` on `Rep.tensorHomEquiv` (:777). TechDebt M10/M11; accepted end state as on `CFT.Cup.evalPairing_hom_tmul`. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::ihom_norm_eq": {
+  "cause": "upstream",
+  "needs": [],
+  "note": "Elaboration-only marker: captured row, load-bearing set `Rep.ihom`, `Representation.linHom`, `Representation.norm`, `Equiv.inv`, `Function.Involutive.toPerm` (all convention). The ascription `(… ρ.norm φ : A.V →ₗ[k] Q.V)` reads the `Rep.ihom` carrier as a `LinearMap` (seamcheck: `φ : ↑A →ₗ[k] ↑Q ≠ ↑(A.ihom.obj Q)`). `Rep.ihom` (Mathlib Rep/Basic.lean:759, plain `@[simps] protected def`) is `CategoryTheory.ihom` only through the `MonoidalClosed (Rep k G)` instance (:794); Mathlib itself needs `respectTransparency false` on `Rep.tensorHomEquiv` (:777). TechDebt M10/M11; accepted end state as on `CFT.Cup.evalPairing_hom_tmul`. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::phi0Descend": {
+  "cause": "upstream",
+  "needs": [],
+  "note": "Def-level marker on a definition (no seamcheck row): `f.val : ((Rep.ihom A).obj Q).V` is read as a `LinearMap` into `Coinvariants.lift`/`mem_invariants_iff_comm`. Verdict `dashboard/definitions/CFT.TateNakayama.phi0Descend.json` (api-lemma: consumers go through `phi0Descend_comp_mk`/`phi0Descend_apply_mk`) rules the marker load-bearing for elaboration of the `k = ℤ`/`Rep.ihom` carrier. `Rep.ihom` (Mathlib Rep/Basic.lean:759, plain `@[simps] protected def`) is `CategoryTheory.ihom` only through the `MonoidalClosed (Rep k G)` instance (:794); Mathlib itself needs `respectTransparency false` on `Rep.tensorHomEquiv` (:777). TechDebt M10/M11; accepted end state as on `CFT.Cup.evalPairing_hom_tmul`.",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::phi0KerCompare_hom_negOneClass": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexConnectData"
+  ],
+  "note": "Captured row; the load-bearing set minus convention is Mathlib's `tateCohomologyFunctor`/`tateComplexConnectData` (TateCohomology/Basic.lean:90,140, plain defs): the statement spells the degree-(−1) class inside `((tateComplex A).sc' (-2) (-1) 0)` and seamcheck reports `(groupHomology.chainsIso₀ A).inv a : (inhomogeneousChains A).X 0 ≠ (tateComplex A).sc' … `. No CFT constant. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::phi0Pairing_comp_norm": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.lcomp"
+  ],
+  "note": "Captured row; load-bearing set minus convention is `LinearMap.lcomp` (Mathlib), from the `phi0Pairing` curried form read on the `Rep.ihom` carrier. Same ruling as the verdict `dashboard/definitions/CFT.TateNakayama.phi0Descend.json` (cited, not re-spent). `Rep.ihom` (Mathlib Rep/Basic.lean:759, plain `@[simps] protected def`) is `CategoryTheory.ihom` only through the `MonoidalClosed (Rep k G)` instance (:794); Mathlib itself needs `respectTransparency false` on `Rep.tensorHomEquiv` (:777). TechDebt M10/M11; accepted end state as on `CFT.Cup.evalPairing_hom_tmul`. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::tateCup_delta_both_eval_step_shiftDown": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Restated-source lemma (TechDebt §F40 accepted form): the one place where `CFT.Cup.tateCup_delta_both_eval_step` (stated at `(dualSC SA C).X₁/X₃ = (ihom _).obj C`, `CFT.Cup.dualSC` tagged) is read in this file's `Rep.ihom` spelling, plus the sign bridge `int_smul_eq_zsmul` (`AddCommGroup.toIntModule`/`SubNegMonoid.zsmul` vs the `Linear ℤ` action). Relocated here from `dualityAdjointQZ_shift_step` (its `.types` flag, `maxHeartbeats 400000` and 11 erw are gone). Uncaptured row (`.default` recording timed out at 400000); the unminimised set names `CFT.Cup.tateCup` (verdict difficult, cited). `Rep.ihom` (Mathlib Rep/Basic.lean:759, plain `@[simps] protected def`) is `CategoryTheory.ihom` only through the `MonoidalClosed (Rep k G)` instance (:794); Mathlib itself needs `respectTransparency false` on `Rep.tensorHomEquiv` (:777). TechDebt M10/M11; accepted end state as on `CFT.Cup.evalPairing_hom_tmul`.",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::tateCup_delta_both_eval_step_shiftUp": {
+  "cause": "upstream",
+  "needs": [],
+  "note": "Restated-source lemma (TechDebt §F40 accepted form), mirror of `tateCup_delta_both_eval_step_shiftDown`: captured row, load-bearing set `CategoryTheory.ihom` only (convention) — the `dualSC`/`ihom` → `Rep.ihom` crossing at `(dualityShiftDomIsoUp A i).hom` (precedent: the module's flag-free `dualityShiftDomIsoUp_hom_eq_tateδ_dualSC`). Relocated here from `dualityAdjointQZ_shift_step_up` (6 erw gone). `Rep.ihom` (Mathlib Rep/Basic.lean:759, plain `@[simps] protected def`) is `CategoryTheory.ihom` only through the `MonoidalClosed (Rep k G)` instance (:794); Mathlib itself needs `respectTransparency false` on `Rep.tensorHomEquiv` (:777). TechDebt M10/M11; accepted end state as on `CFT.Cup.evalPairing_hom_tmul`.",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency.types=false::tateCup_evalPairing_zero_negOne_seam": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.homologyIsoCokernelLift",
+   "tateCohomologyFunctor",
+   "tateComplexConnectData"
+  ],
+  "note": "Uncaptured row, no CFT constant in the unminimised set (`.default` recording timed out at 400000; set: `tateCohomologyFunctor`, `tateComplexConnectData`, `ShortComplex.homologyIsoCokernelLift`, Int `HAdd`/`Neg`/`OfNat`). Mechanism: degree collar — Foundations' `tateNegOneIso_tateδ_shiftDown` composes `δ (-1)` (codomain degree `-1+1`) with a map out of degree `0`, so `htate` identifies the Int literals `-1+1`/`0` through Mathlib's `tateCohomologyFunctor`. Plan G3 of this task (one collared restatement) is open. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::phi0GeneralTransportedQZ_apply_tmul_eq": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.invariantsCup",
+   "CFT.TateNakayama.phi0Descend"
+  ],
+  "note": "Uncaptured row (`.default` replay hits maxRecDepth); the unminimised set names `CFT.Cup.invariantsCup` and `CFT.TateNakayama.phi0Descend`, both with api-lemma verdicts (cited). The proof unfolds `phi0GeneralTransported` by its equation lemma and `erw [TensorProduct.lift.tmul]`s the unfolded `TensorProduct.lift (compl₂ …)`: its `⊗ₜ` instance arguments match only at default transparency (`k = ℤ` diamond, `AddCommGroup.toIntModule` vs `ModuleCat.isModule`). Plan G2 (a general-`k` `phi0GeneralTransported_apply_tmul`) is open in this task.",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::tateCup_evalPairing_zero_negOne_invariantsCup": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.homologyIsoCokernelLift",
+   "tateCohomologyFunctor",
+   "tateComplexConnectData"
+  ],
+  "note": "Uncaptured row, no CFT constant in the unminimised set (same set as `tateCup_evalPairing_zero_negOne_seam`). `tateCup_congr_q … (show (-1+1:ℤ) = 0 by omega)` followed by `simp only […, eqToHom_refl]` needs `tateCohomology A (-1+1) ≡ tateCohomology A 0` through Mathlib's `tateCohomologyFunctor`/`tateComplexConnectData`. Plan G3 of this task is open. Kept by this task's flag-removal sweep (commit 4b1b283e4 dropped the 9 flags the build did not need; this one is load-bearing for elaboration).",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::maxRecDepth=10000::phi0GeneralTransportedQZ_apply_tmul_eq": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Recursion budget for the whnf of the unfolded `TensorProduct.lift (compl₂ …)` and the `refine (?_ : …)` restatement; seamcheck's `.default` replay of the stored term reports `maximum recursion depth has been reached`. Expected to fall with plan G2 (open).",
+  "evidence": "seamcheck .lake/seams-duality-after.json row phi0GeneralTransportedQZ_apply_tmul_eq: DEFAULT-FAIL `maximum recursion depth has been reached`",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.TateNakayama.Duality::upstream::dualityAdjointQZ_shift_step_up": {
+  "cause": "upstream",
+  "needs": [
+   "AddCommGroup.toIntModule",
+   "SubNegMonoid.zsmul",
+   "int_smul_eq_zsmul"
+  ],
+  "note": "Hidden uncaptured row (its `.default` recording times out at 400000 in the `ℤ`-smul/`(-1)^n` sign handling); the unminimised set names `CFT.Cup.tateCup` and `CFT.TateNakayama.dualityShiftPlainIsoUp`, but the ours-blocked `.default` check passes: no CFT definition is load-bearing. What remains is Mathlib's `k = ℤ` scalar diamond in the sign handling: the `(-1)^n • ` of the `Linear ℤ` hom action vs `SubNegMonoid.zsmul` under `AddCommGroup.toIntModule`, bridged by `int_smul_eq_zsmul`. The step's former `.types` flag and 6 erw were relocated into `tateCup_delta_both_eval_step_shiftUp` (see its annotation).",
+  "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.TateNakayama.Duality CFT.TateNakayama.dualityAdjointQZ_shift_step_up → `BLOCKOURS-DEFAULT … OK` (600 s)",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-03"
  }
 }

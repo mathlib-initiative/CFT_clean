@@ -1207,7 +1207,6 @@ by the cofinality isomorphisms `Functor.Initial.limitIso` (from
 those subcategory limits with the full-poset limits `unSnakeSourceLimit` /
 `unSnakeTargetLimit`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_U δ_U` of the terminal snake connecting maps)
-@[implicit_reducible]
 noncomputable def unSnakeδLimit (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1257,17 +1256,7 @@ theorem unSnakeδLimit_comp_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'
     rw [IsIso.inv_comp_eq]
     exact (limit.pre_π (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)
       (unNormImageSurjProperty A A'' j).ι V).symm
-  -- Unfold `unSnakeδLimit` (and the `unSnake{Source,Target}Limit := limit …` wrappers,
-  -- defeq) via `show`, keeping the parenthesization so no reassociation is needed here.
-  change ((Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-          (unSnakeSourceDiagram A'')).inv
-        ≫ limMap (unSnakeδNatTrans A' A A'' i j hij hexact hmono)
-        ≫ (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-            (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)).hom)
-        ≫ limit.π (unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U
-      = limit.π (unSnakeSourceDiagram A'') U
-        ≫ unSnakeδ_U A' A A'' i j hij hexact hmono U hsurjU
-  rw [Category.assoc, Category.assoc, hhom]
+  rw [unSnakeδLimit, Category.assoc, Category.assoc, hhom]
   rw [limMap_π (unSnakeδNatTrans A' A A'' i j hij hexact hmono) V, ← Category.assoc,
     Functor.Initial.limitIso_inv, limit.pre_π]
   rfl
@@ -1879,7 +1868,6 @@ the cofinality isomorphisms `Functor.Initial.limitIso` (from
 those subcategory limits with the full-poset limits `unSnakeSourceLimit A` /
 `unSnakeSourceLimit A''`.  Mirrors `unSnakeδLimit`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_U N_U(j)|_{ker N}`, honest source `j`-map)
-@[implicit_reducible]
 noncomputable def unSnakeSourceGMapLimit (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

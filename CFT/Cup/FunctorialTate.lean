@@ -140,9 +140,8 @@ private theorem tateZeroPi_tateCup_zero_zero (A B C : Rep k G) (phi : A ⊗ B �
   have hdz := (tateCup_isTateCup (k := k) (G := G)).degree_zero A B C phi
   have key := congr($hdz ((groupCohomology.H0Iso A).inv.hom a ⊗ₜ[k]
       (groupCohomology.H0Iso B).inv.hom b))
-  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-    invariantsCup,
-    Iso.inv_hom_id_apply] at key
+  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at key
+  rw [invariantsCup_apply, Iso.inv_hom_id_apply, Iso.inv_hom_id_apply] at key
   exact key
 
 -- blueprint.tex cup:res-cor-inf (iv) -- invariants-level Tate norm identity (base case)

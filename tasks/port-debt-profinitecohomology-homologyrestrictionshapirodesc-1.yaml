@@ -301,4 +301,5 @@ notes: |
   Lessons:
   - Next time a (T) erw rewrites a lift-descent lemma (`…Underlying_mk`) inside a bar differential, state the twin at the consumer's spelling in BOTH directions (`coinvBarD_mk_tprod` for the tprod-indexed generator, `…_mk_tensorObj` with a type ascription `(… : ((barComplex k S).coinvariantsTensorObj A).X i)`): a term proof `:= original_lemma …` crosses the diamond once in the typing and the row stays OK at `.implicit`.
   - Watch for `pkill -f "lake build"`: the worker agents' own command lines contain that string (the prompt), so it kills the agent process and interrupts the session; use `pgrep -x lake` / kill by PID.
+  - Session 1's block lesson also covers INSERTIONS: a new lemma placed directly after the inherited hidden row `barCoinvψUnderlying_mk` made the gate treat that row as changed (rule 2 FAIL); put new lemmas after the next DECL_START (here below `coinvBarD_mk`).
   - A `set_option … true in` re-test wrapper must be dropped after the test (it is a set_option line the gate counts); record the evidence in the annotation note instead.

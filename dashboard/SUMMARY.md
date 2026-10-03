@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-03** at `850db9452` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-03** at `5b9ee1a5a` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -8,18 +8,18 @@ Generated **2026-10-03** at `850db9452` · interactive dashboard: `dashboard/ind
 
 | class | open | files |
 |---|---:|---:|
-| change *(soft)* | 1376 | 322 |
-| respectTransparency | 703 | 214 |
-| erw | 510 | 89 |
+| change *(soft)* | 1389 | 327 |
+| respectTransparency | 703 | 215 |
+| erw | 508 | 90 |
 | linter | 101 | 38 |
 | maxHeartbeats | 63 | 32 |
 | maxRecDepth | 29 | 20 |
 | other | 3 | 3 |
+| synth maxHeartbeats | 2 | 2 |
 | defeqAttrib | 2 | 1 |
-| synth maxHeartbeats | 1 | 1 |
-| **total (strict)** | **1412** | **268** |
+| **total (strict)** | **1411** | **270** |
 
-Severity: 576 medium · 836 low · 1376 soft
+Severity: 575 medium · 836 low · 1389 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 
@@ -69,12 +69,12 @@ A *seam* is a proof step that typechecks only because a `CFT.*` definition unfol
 
 | verdict | definitions |
 |---|---:|
-| tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 1349 |
-| api-lemma — a read-off lemma replaces the unfolding | 312 |
+| tagged `@[implicit_reducible]` — a transparent wrapper, seam removed at the definition | 1369 |
+| api-lemma — a read-off lemma replaces the unfolding | 315 |
 | restructured — the definition itself was reshaped | 17 |
 | deferred — fix verified, lands in a named task | 0 |
 | **difficult — intrinsic: the construction roadmap** | **21** |
-| **total** | **1699** |
+| **total** | **1722** |
 
 Inherited hidden `ours` seams in pre-existing modules: **141** remaining of 372 when the baseline was created (2026-09-29), in 84 baselined modules (36 now clear). The baseline only shrinks; the gate does not charge these seams to a PR.
 
@@ -141,44 +141,44 @@ Level 0 imports no debt-carrying file; fix those first (blast = transitive impor
 
 | L | module | open | blast | after |
 |---:|---|---:|---:|---|
-| 0 | `Foundations.Tate` | 51 | 654 | — |
-| 0 | `Foundations.StandardResolution` | 7 | 650 | — |
-| 0 | `Foundations.IhomShortExact` | 10 | 631 | — |
-| 0 | `Foundations.ExtResolutionComparison` | 3 | 588 | — |
-| 0 | `Foundations.CorestrictionBar` | 6 | 578 | — |
-| 0 | `Foundations.CorestrictionTransfer` | 12 | 578 | — |
-| 0 | `Foundations.DoubleCoset` | 6 | 570 | — |
-| 0 | `ForMathlib.Algebra.Homology.ShortComplex.ModuleCat` | 2 | 565 | — |
-| 0 | `Foundations.CompleteResolutionComparison` | 15 | 564 | — |
-| 0 | `Foundations.DiagonalHomEquivComp` | 6 | 559 | — |
-| 0 | `ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex` | 1 | 506 | — |
-| 0 | `Foundations.HomologyGroupIso` | 2 | 492 | — |
-| 0 | `ProfiniteCohomology.HomologyColimit` | 4 | 487 | — |
-| 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 209 | — |
-| 0 | `Foundations.ShapiroGlueHomology` | 4 | 203 | — |
-| 0 | `Foundations.ShapiroIndIsoFold` | 1 | 194 | — |
-| 0 | `Foundations.StandardComplexGroupIso` | 13 | 189 | — |
-| 0 | `Foundations.TotalComplexAssembly` | 52 | 168 | — |
-| 0 | `Foundations.InvariantsIhom` | 1 | 163 | — |
-| 0 | `ProfiniteCohomology.BilinearColimitDescent` | 1 | 59 | — |
+| 0 | `Foundations.Tate` | 51 | 671 | — |
+| 0 | `Foundations.StandardResolution` | 7 | 667 | — |
+| 0 | `Foundations.IhomShortExact` | 10 | 648 | — |
+| 0 | `Foundations.ExtResolutionComparison` | 3 | 605 | — |
+| 0 | `Foundations.CorestrictionBar` | 6 | 595 | — |
+| 0 | `Foundations.CorestrictionTransfer` | 12 | 595 | — |
+| 0 | `Foundations.DoubleCoset` | 6 | 587 | — |
+| 0 | `ForMathlib.Algebra.Homology.ShortComplex.ModuleCat` | 2 | 582 | — |
+| 0 | `Foundations.CompleteResolutionComparison` | 15 | 581 | — |
+| 0 | `Foundations.DiagonalHomEquivComp` | 6 | 576 | — |
+| 0 | `ForMathlib.Algebra.Homology.ShortComplex.HomologicalComplex` | 1 | 523 | — |
+| 0 | `Foundations.HomologyGroupIso` | 2 | 509 | — |
+| 0 | `ProfiniteCohomology.HomologyColimit` | 4 | 504 | — |
+| 0 | `Foundations.GroupHomologyIsoComparison` | 1 | 226 | — |
+| 0 | `Foundations.ShapiroGlueHomology` | 4 | 220 | — |
+| 0 | `Foundations.ShapiroIndIsoFold` | 1 | 211 | — |
+| 0 | `Foundations.StandardComplexGroupIso` | 13 | 206 | — |
+| 0 | `Foundations.TotalComplexAssembly` | 52 | 185 | — |
+| 0 | `Foundations.InvariantsIhom` | 1 | 180 | — |
+| 0 | `ProfiniteCohomology.BilinearColimitDescent` | 1 | 71 | — |
 | 0 | `ProfiniteCohomology.HomologyBarResolutionBridge` | 15 | 36 | — |
 | 0 | `ProfiniteCup.HomLayerFinGenRep` | 7 | 8 | — |
 | 0 | `Duality.TateNegHomologyIsoSc` | 2 | 6 | — |
-| 1 | `Foundations.Induced` | 23 | 631 | Tate |
-| 1 | `Foundations.CompleteResolutionSeam` | 5 | 588 | StandardResolution |
+| 1 | `Foundations.Induced` | 23 | 648 | Tate |
+| 1 | `Foundations.CompleteResolutionSeam` | 5 | 605 | StandardResolution |
 
-…and 389 more modules (see the dashboard).
+…and 394 more modules (see the dashboard).
 
 `–` = no dependency level: the module carries no core `set_option` flag (its debt is `erw`, `change` or linter suppressions only), which does not propagate through imports.
 
-## erw defeq bridges — 510 sites in 89 files
+## erw defeq bridges — 508 sites in 90 files
 
 Each `erw` marks statements that differ up to defeq; removal recipe in [`TechDebt.md`](../TechDebt.md) §10. Densest files:
 
 | module | erw rewrites |
 |---|---:|
-| `ProfiniteCohomology.HomologyRestrictionShapiroDesc` | 38 |
 | `Foundations.Tate` | 33 |
+| `ProfiniteCohomology.HomologyRestrictionShapiroDesc` | 32 |
 | `Foundations.TateCorHomComplexRelabel` | 22 |
 | `Foundations.Transfer` | 22 |
 | `TateNakayama.Duality` | 19 |

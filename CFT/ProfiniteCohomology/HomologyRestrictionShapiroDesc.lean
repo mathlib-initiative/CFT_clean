@@ -288,8 +288,6 @@ attribute [implicit_reducible] freeMapφ
   simp [freeMapφ, mapRange.linearMap_apply, mapRange_single,
     MonoidAlgebra.mapDomainLinearMap_single, lmapDomain_apply, mapDomain_single]
 
--- The change-of-group `Coinvariants.lift` descent is heartbeat-heavy.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Underlying `k`-linear map of the degreewise cross-group res-based normal-form
 chain map `D`.**
 
@@ -1443,9 +1441,6 @@ lemma freeMapφ_comm_barD (j : ℕ) (x : Fin (j + 1) → S₁) (g : S₁) (r : k
           (freeMapφ (k := k) ψ (j + 1) (single x (MonoidAlgebra.single g r))) :=
   freeMapφ_comm_single (k := k) ψ j x g r
 
-set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
--- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
-set_option backward.isDefEq.respectTransparency false in
 /-- **The cross-group bar-resolution chain map `barMapψ`.**
 The `S`-level analogue of `freeMapφ`: a genuine chain map from the bar resolution of `S₁`
 to the `ψ`-restriction of the bar resolution of `S₂`, degreewise `freeMapφ ψ i`.  The
@@ -1548,9 +1543,6 @@ lemma coinvBarD_mk {G : Type u} [Group G] {A : Rep.{u} k G} (i : ℕ)
   rw [← barComplex.d_def]
   exact coinvTensorObj_map_mk (k := k) (S := G) (A := A) ((barComplex k G).d (i + 1) i) a b
 
-set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
--- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Single-generator differential-compatibility for `barCoinvψ`.** -/
 lemma barCoinvψ_comm_single (j : ℕ) (a : A₁) (x : Fin (j + 1) → S₁) (g : S₁) (r : k) :
     ModuleCat.Hom.hom
@@ -1577,8 +1569,6 @@ lemma barCoinvψ_comm_single (j : ℕ) (a : A₁) (x : Fin (j + 1) → S₁) (g 
     rw [Fin.comp_contractNth (· * ·) (· * ·) (f := ⇑ψ) ψ.map_mul]
     rfl
 
--- Coinvariants.lift / bar-differential generator computation is heartbeat-heavy.
-set_option backward.isDefEq.respectTransparency false in
 /-- **The coinvariants-tensor image of `(coeff, barMapψ)`.**
 The middle factor of the change-of-group normal-form witness at the bar resolutions of the
 subgroups `S₁, S₂`: a chain map of the `coinvariantsTensorObj` complexes, degreewise
@@ -1748,7 +1738,6 @@ lemma coinvChangeMap_comm_key
     Functor.mapHomologicalComplex_obj_d] at hMc
   exact hMc
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **DELIVERABLE 1: the generic change-of-group coinvariants-tensor chain map.**
 
 For chain complexes `C₁` of `S₁`-reps and `C₂` of `S₂`-reps and a `Rep` chain map
@@ -1897,7 +1886,6 @@ lemma coinvChangeHom_prevD
   rw [prevD_chain_nat, prevD_chain_nat]
   exact coinvChangeHom_map_comp ψ coeff (H i (i + 1)) (C₂.d (i + 1) i)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **DELIVERABLE 2: `coinvChangeMap` transports a `Rep`-level homotopy.**
 
 Given two `Rep` chain maps `M N : C₁ ⟶ (resFunctor ψ).mapHomologicalComplex.obj C₂` and a

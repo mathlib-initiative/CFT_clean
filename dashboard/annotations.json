@@ -5558,6 +5558,15 @@
   "task": "port-slab-02-fix-1",
   "date": "2026-09-30"
  },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::upstream::torIso_barResolution_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution"
+  ],
+  "note": "Measured in task port-debt-profinitecohomology-homologyrestrictionshapirodesc-1 (seamcheck on the built module, .lake/debt-seams-after.json, row FAIL at `.implicit`, `captured: true`; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). New lemma extracted (this task) from the `e2` step of `indIso_homologyIsoNaturality`, whose inline proof ended in the same `rfl`. The terminal `rfl` identifies `(barResolution k S).complex` with `barComplex k S` under `homologyMap`; `rw [Rep.barResolution_complex]` instead fails (`motive is not type correct`: `torIso`'s codomain is the homology of `(barResolution k S).complex`, scratch .lake/scratch/T2.lean:994). Intrinsic to Mathlib's plain def `Rep.barResolution`; no marker is needed for the build, so the row is hidden and recorded here.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
+  "date": "2026-10-03"
+ },
  "CFT.ProfiniteCohomology.ModifiedHomologyZero::backward.isDefEq.respectTransparency=false::homologyMap_normShortComplex_comp_presentation": {
   "cause": "upstream",
   "needs": [],
@@ -6607,6 +6616,26 @@
   "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
  },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::barMapφ": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution"
+  ],
+  "note": "Marker on a `def`, so seamcheck does not measure it. The def compiles with it blanked (.lake/scratch/HRSDdefs.lean), but it is kept by the absorber test (TechDebt §8/§C18, 'closer needs default anyway'): with it blanked, the `comm'` closer `with_implicit exact (freeMapφ_comm φ j).symm` fails (.lake/scratch/HRSDabs.lean:623, type mismatch: `freeMapφ_comm` is typed on `Rep.free k G₁ (Fin (j+1) → G₁) →ₗ[k] …`, the goal on `((resFunctor S₁.subtype).mapProjectiveResolution (barResolution k G₁)).complex.X (j+1)`), i.e. the free bar modules are reached only by unfolding Mathlib's `Functor.mapProjectiveResolution` / `Rep.barResolution` (same set as the sibling `barFreeMapφ`). CFT constants involved (`barFreeMapφ`, `freeMapφ`) have verdicts (tagged).",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::barMapψ_chainNaturality": {
+  "cause": "upstream",
+  "needs": [
+   "Finsupp.lsingle",
+   "HomologicalComplex.comp"
+  ],
+  "note": "Measured in task port-debt-profinitecohomology-homologyrestrictionshapirodesc-1 (seamcheck on the built module, .lake/debt-seams-after.json, row FAIL at `.implicit`, `captured: true`; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). The row's load-bearing set is Mathlib-only and entirely in dashboard/convention.json (`Finsupp.singleAddHom`, `HomologicalComplex.comp`, `Finsupp.lsingle`: the `lsingle`/`single` and `comp_f` spellings left by `ModuleCat.hom_ext`); `needs` lists them for the record. The closer `erw [barCoinvψ_f_mk]` is a (T) tensor-diamond site; kept (removing the marker would only turn the declared row hidden).",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
+  "date": "2026-10-03"
+ },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::barPi_f0_muStep": {
   "cause": "upstream",
   "needs": [
@@ -6616,6 +6645,15 @@
   "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hygiene-seams2.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (line 2132).",
   "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::changeOfGroupNormalFormWitness": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution"
+  ],
+  "note": "Marker on a `def`, so seamcheck does not measure it. The def compiles with it blanked (.lake/scratch/HRSDdefs.lean), but it is kept by the absorber test (TechDebt §8/§C18): wrapping the body in `with_implicit exact (…)` fails (.lake/scratch/HRSDabs3.lean:1155, application type mismatch: `ProjectiveResolution.lift (𝟙 (Rep.trivial k G₂ k)) (barResolution k G₂) P₂` has type `(barResolution k G₂).complex ⟶ P₂.complex`, expected `barComplex k G₂ ⟶ P₂.complex`): the composite is typed through `barComplex` and only Mathlib's plain def `Rep.barResolution` identifies its `.complex` with it. No CFT constant is load-bearing.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
+  "date": "2026-10-03"
  },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::changeOfGroupNormalFormWitness_naturality": {
   "cause": "upstream",
@@ -7444,6 +7482,39 @@
   "evidence": "All four bumps removed and rebuilt: `HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid.lean:96:12: (deterministic) timeout at whnf, maximum number of heartbeats (200000)` for this theorem only; the bump restored on it alone, module green.",
   "task": "port-profinitecohomology-l12-1",
   "date": "2026-10-02"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency.types=false::barPi_f0_single": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "Rep.barComplex.isoStandardComplex",
+   "Rep.standardComplex.ε",
+   "TypeCat.endEquiv"
+  ],
+  "note": "Measured in task port-debt-profinitecohomology-homologyrestrictionshapirodesc-1 (seamcheck on the built module, .lake/debt-seams-after.json, row FAIL at `.implicit`, `captured: true`; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). `(barResolution k G).π.f 0` is `(isoStandardComplex k G).hom ≫ standardComplex.εToSingle₀ k G` (Mathlib plain defs); the generator value is read off by unfolding them. The `change` in the proof stays.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency.types=false::barPi_f0_tensorStep": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.linearizeOfMulActionIso",
+   "Representation.linearizeTrivialIso",
+   "TypeCat.endEquiv"
+  ],
+  "note": "Measured in task port-debt-profinitecohomology-homologyrestrictionshapirodesc-1 (seamcheck on the built module, .lake/debt-seams-after.json, row FAIL at `.implicit`, `captured: true`; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Same set as the annotated sibling `barPi_f0_muStep`: Mathlib's linearization isos of `Rep.diagonalSuccIsoTensorTrivial` unfold to identify the tensor step on generators.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency.types=false::indIso_chainNaturality": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution"
+  ],
+  "note": "Measured in task port-debt-profinitecohomology-homologyrestrictionshapirodesc-1 (seamcheck on the built module, .lake/debt-seams-after.json, row FAIL at `.implicit`, `captured: true`; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). The closer `exact indHom_coinvTensorMap_gen …` crosses `P.complex.X i` (P = `(resFunctor S.subtype).mapProjectiveResolution (barResolution k G)`) vs `res S.subtype ((barComplex k G).X i)`. Removing the marker would at best turn the declared row hidden (task rule, consequence 1): kept.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
+  "date": "2026-10-03"
  },
  "CFT.ClassFormations.DeflationLayerNegLift::backward.isDefEq.respectTransparency.types=false::deflationTateNegLift_cycles": {
   "cause": "upstream",

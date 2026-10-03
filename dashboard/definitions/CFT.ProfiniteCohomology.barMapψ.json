@@ -6,6 +6,13 @@
    "fix": "`attribute [implicit_reducible] barMapψ` right after its definition in CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean (transparent wrapper), then rebuild every dependent",
    "outcome": "tag landed, full `lake build` green. barCoinvψ_eq_coinvChangeMap (needs = [barMapψ]) now passes the .implicit re-check, so its `set_option backward.isDefEq.respectTransparency false in` was removed (and the trailing `rfl` after `erw [barFreeMapψ_hom_single]`, which now closes the goal). stepC_barMapψ_covers_aug no longer needs barMapψ; its remaining trace is Mathlib-only (Rep.barResolution, HomologicalComplex.single/comp, Function.Injective, IntertwiningMap.comp/id, LinearMap.ofClass), so its declared marker stays as a non-budgeted upstream/convention seam",
    "evidence": "python3 scripts/seamprobe.py CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc stepC_barMapψ_covers_aug barCoinvψ_eq_coinvChangeMap — before: both FAIL with CFT.ProfiniteCohomology.barMapψ in the minimised set; after the tag: barCoinvψ_eq_coinvChangeMap OK, stepC_barMapψ_covers_aug FAIL with no CFT.* constant"
+  },
+  {
+   "fix": "new `@[simp] lemma barMapψ_f_single` (twin of `barMapφ_f_single`, term proof `freeMapφ_single_single`) stated at the `(barComplex k S₁).X i` spelling; repointed barCoinvψ_eq_coinvChangeMap and stepC_barMapψ_covers_aug from `erw [barFreeMapψ_hom_single]` to `rw [barMapψ_f_single]`; dropped the def's two compile-dead markers (instanceSearchTypes + respectTransparency)",
+   "outcome": "both demotions compile as plain `rw` (the stepC one also under `set_option backward.isDefEq.respectTransparency true in`); the def compiles without its markers and every closer of its `comm'` block passes `with_implicit` (absorber test)",
+   "evidence": ".lake/scratch/HRSDabs2.lean (markers blanked, refine/apply/intro/exact wrapped in with_implicit): no errors",
+   "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
+   "date": "2026-10-04"
   }
  ],
  "reason": "Transparent wrapper — the `HomologicalComplex.Hom` literal with components `barFreeMapψ ψ i` (plus the `comm'` proof), the same shape as `barMapφ` (tagged, this task) and built on `barFreeMapψ` (tagged, port-profinitecohomology-l02-3).",

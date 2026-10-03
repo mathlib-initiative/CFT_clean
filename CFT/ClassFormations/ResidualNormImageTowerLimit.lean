@@ -65,6 +65,10 @@ Functoriality is the identity/composition laws
 `normImageTowerDiagram`; needs no compactness hypotheses. -/
 -- blueprint.tex cf:universal-norms-lc (residual coefficient varprojlim tower)
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
+-- `@[implicit_reducible]`: a transparent wrapper — a `Functor` literal whose `obj`/`map` are
+-- known terms (`residualNormImageRep`, `residualNormImageTowerIncl`) and whose laws are Prop
+-- fields (as `normImageTowerDiagram`).
+@[implicit_reducible]
 noncomputable def residualNormImageTowerDiagram (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) :
     normImageHomIndex U ⥤ Rep k (G ⧸ U.toSubgroup) where
@@ -178,6 +182,9 @@ noncomputable def residualNormImageTowerConeIsLimit (F : FlexibleFamily A)
 composite `residualNormImageTowerDiagram F U ⋙ forget₂ (Rep k (G ⧸ U)) (ModuleCat k)`.
 Residual analogue of `coeffModuleDiagram`. -/
 -- blueprint.tex cf:universal-norms-lc (residual coefficient varprojlim tower, ModuleCat)
+-- `@[implicit_reducible]`: a transparent wrapper — the functor composite
+-- `residualNormImageTowerDiagram F U ⋙ forget₂ _ _` (as `coeffModuleDiagram`).
+@[implicit_reducible]
 noncomputable def residualCoeffModuleDiagram (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) :
     normImageHomIndex U ⥤ ModuleCat.{u} k :=

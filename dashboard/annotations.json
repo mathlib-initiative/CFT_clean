@@ -8565,13 +8565,5 @@
    "HomologicalComplex.HomologySequence.snakeInput"
   ],
   "note": "With cokerSnakeInput/δ_coker tagged the morphism of snake inputs `f₁ := 𝟙 _` needs `(cokerSnakeInput m).L₁ ≡ lib.L₁`, i.e. projections of Mathlib's untagged `@[simps]` `HomologySequence.snakeInput`. Without the flag the `simp [cokerSnakeInput]` comm goals stay open (`… ≫ lib.v₀₁ = … ≫ lib.v₀₁` with mismatched implicit objects). seamcheck .lake/seams7.json."
- },
- "CFT.Foundations.AcyclicResolution::backward.isDefEq.respectTransparency=false::π_seamCorestriction_comp_δ_coker": {
-  "cause": "upstream",
-  "needs": [
-   "HomologicalComplex.HomologySequence.snakeInput",
-   "CategoryTheory.ShortComplex.isoMk"
-  ],
-  "note": "seamZigZag is restructured (descent lemma seamZZSnd_comp_seamZigZag) and cokerSnakeInput/δ_coker are tagged; what remains is the `hconj` morphism of snake inputs through Mathlib's `snakeInput` projections and `ShortComplex.isoMk` (cokerHomologyRowIso). Without the flag: `comm₀₁ … rw [hv]; simp` leaves `(cokerHomologyRowIso m).hom ≫ (cokerHomologyRowIso m).inv ≫ lib.v₀₁ = lib.v₀₁` open. seamcheck .lake/seams7.json."
  }
 }

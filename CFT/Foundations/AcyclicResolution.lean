@@ -2682,6 +2682,9 @@ lemma seamZZ_δ_residual_signed (n : ℕ) :
         ≫ groupCohomology.δ (S.seamShortComplex_shortExact n) 0 1 rfl
       = -(S.seamZZToSeam n ≫ (groupCohomology.H0Iso (S.R₁.seam (n + 1))).inv
           ≫ groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact n) 0 1 rfl) := by
+  -- Length (rule 7, ~42 lines): necessary. One `δ₀_apply` per side, the two cocycles, and the
+  -- `H1π_eq_iff` coboundary step; this lemma *is* the extraction of the residual core that
+  -- both seam-degree crux lemmas used to inline. Not circular.
   -- Evaluate both connecting maps on `p : P` via `δ₀_apply`, then compare the two
   -- resulting `H¹`-classes with `H1π_eq_iff`, whose coboundary obligation `x_L + x_R ∈ B¹`
   -- is `x_L_add_x_R_eq_d₀₁_coordWitness`.
@@ -3243,8 +3246,9 @@ section `pOne` (`H¹((Y•₃)ᴳ)`) and the target degree-2 identification
 `fixedPointsHomologyCokerIso 0` (`H²((Y•₁)ᴳ) ≅ coker(F seamCorestriction₁ 0)`), the
 snake map `δ_fp 1 2` agrees with `seamZigZagOne`.
 
-Proof: reconstruct the pullback zig-zag `(fst, snd, h, toSeam, φ)` of `seamZigZagOne`
-(its defining descent gives `snd ≫ seamZigZagOne = φ`).  Since `pOne` is an
+Proof: on the shared pullback zig-zag `seamZZFst/Snd/H/ToSeam 0` of `seamZigZagOne`
+(its defining descent `seamZZSnd_comp_seamZigZagOne` gives
+`snd ≫ seamZigZagOne = φ`).  Since `pOne` is an
 isomorphism, cancel the epi `snd ≫ pOne⁻¹`; on it the RHS is `φ` and the LHS is
 computed by `HomologySequence.δ_eq` applied to the explicit zig-zag
 `x₃ = snd ≫ ι₃`, `x₂ = fst`, `x₁ = h` (exactly the pullback data), followed by the
@@ -3255,6 +3259,11 @@ lemma pOne_seamZigZagOne :
     S.R₃.fixedPoints.homologyπ 1 ≫ S.δ_fp 1 2 rfl
         ≫ (S.R₁.fixedPointsHomologyCokerIso 0).hom
       = S.R₃.pOne ≫ S.seamZigZagOne := by
+  -- Length (rule 7, ~50 lines): necessary. The zig-zag itself is the shared seamZZ* (n = 0)
+  -- data; what remains is the snake `δ_eq` restated in `Rᵢ.fixedPoints` form, the source
+  -- section `pOne` and the target `fixedPointsHomologyCokerIso 0` read-off, each a few
+  -- explicit lines. No further general lemma: the source/target identifications differ from
+  -- the degree-0 twin `pZero_seamZigZagZero` (iso `pOne` vs composite `p0`). Not circular.
   let F := Rep.invariantsFunctor k G
   -- the shared pullback zig-zag data at `n = 0`: `x₃ = snd ≫ ι₃`, `x₂ = fst`, `x₁ = h`
   have hcocyc : S.seamZZH 0 ≫ F.map (S.R₁.Y.d 2 3) = 0 := by
@@ -3545,17 +3554,16 @@ any dimension shift (in degree 0, `groupCohomology.δ S.hX 0 1` already lands di
 `H¹(G,X₁)`).
 
 Proof route (mirror of the crux `seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne`):
-reconstruct the augmentation pullback `P` underlying `seamZigZagZero`, whose second
-projection `snd : P ⟶ F(X₃)` is epi, so it suffices to check the identity after
+use the shared augmentation pullback `augZZPullback` underlying `seamZigZagZero`, whose
+second projection `snd := augZZSnd : P ⟶ F(X₃)` is epi, so it suffices to check the identity after
 precomposition with `snd`.  Its defining descent `snd ≫ inducedZeroMap = φ =
-toSeam ≫ cokernel.π (F augCorestriction₁)` (`hdesc`, via `augZZSnd_comp_seamZigZagZero`) and
+toSeam ≫ cokernel.π (F augCorestriction₁)` (`augZZSnd_comp_seamZigZagZero`) and
 the target-side inverse-form identification `cokernelπ_comp_h1CokerIso_inv` of the
 `R₁` augmentation-seam SES reduce the goal to the irreducible residual δ-vs-δ core
-`hres`, a pure connecting-map identity at the underlying (invariants) level between
-`groupCohomology.δ S.hX 0 1` (coefficient SES) and `groupCohomology.δ (augSeam R₁) 0 1`
-(augmentation SES)
-evaluated on the shared pullback data.  That element-level residual is deferred to
-its own proof task. -/
+`augZZ_les_δ_zero_residual_signed`, a pure connecting-map identity at the underlying
+(invariants) level between `groupCohomology.δ S.hX 0 1` (coefficient SES) and
+`groupCohomology.δ (augSeam R₁) 0 1` (augmentation SES) evaluated on the shared pullback
+data. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-square: degree-0 group-cohomology side)
 theorem les_δ_zero_comp_augH1CokerIso :
     (groupCohomology.H0Iso S.X.X₃).inv ≫ groupCohomology.δ S.hX 0 1 rfl
@@ -3597,8 +3605,9 @@ Degree-0 mirror of `pOne_seamZigZagOne`.  The source cycle-section role played i
 degree 1 by the iso `pOne` is here played by `p0 := homologyπ 0 ≫
 fixedPointsHomologyZeroIso.hom` (an iso: mono via `homologyπ_fixedPointsHomologyZeroIso_hom_aug`
 since `iCycles 0` factors through it, and epi as a composite of an epi and an iso).
-Reconstruct the pullback zig-zag `(fst, snd, h, toSeam, φ)` of `seamZigZagZero`
-(defining descent gives `snd ≫ seamZigZagZero = φ`); cancel the epi `snd ≫ inv p0`;
+On the shared pullback zig-zag `augZZFst/Snd/H/ToSeam` of `seamZigZagZero`
+(defining descent `augZZSnd_comp_seamZigZagZero` gives
+`snd ≫ seamZigZagZero = φ`): cancel the epi `snd ≫ inv p0`;
 the LHS is computed by `ShortExact.δ_eq` on the explicit zig-zag `x₃ = snd ≫ ι₃`,
 `x₂ = fst`, `x₁ = h`, followed by the degree-1 identification
 `homologyπ_comp_fixedPointsHomologyOneIso_hom` (recovering `toSeam ≫ cokernel.π = φ`). -/
@@ -3608,6 +3617,9 @@ lemma pZero_seamZigZagZero :
         ≫ S.R₁.fixedPointsHomologyOneIso.hom
       = (S.R₃.fixedPoints.homologyπ 0 ≫ S.R₃.fixedPointsHomologyZeroIso.hom)
           ≫ S.seamZigZagZero := by
+  -- Length (rule 7, ~45 lines): necessary. Degree-0 twin of `pOne_seamZigZagOne` on the shared
+  -- augZZ* data; the length is the explicit `δ_eq` restatement and the iso `p0` (built here,
+  -- as it has no other consumer). No further extraction. Not circular.
   let F := Rep.invariantsFunctor k G
   -- the shared augmentation zig-zag data: `x₃ = snd ≫ F(aug₃)`, `x₂ = fst`, `x₁ = h`
   have hcocyc : S.augZZH ≫ F.map (S.R₁.Y.d 1 2) = 0 := by
@@ -3780,7 +3792,7 @@ precomposed with `H0Iso (seam₃ 0)`.  This is the irreducible snake-lemma
 comparison between the LES connecting map of the horizontal seam SES and the
 explicit pullback zig-zag; its proof (a `HomologySequence.δ_eq`-style computation
 on the group-cohomology LES, matching the invariants-level zig-zag of
-`seamZigZagOne`) is deferred to its own task. -/
+`seamZigZagOne`) is the residual core `seamZZ_δ_residual_signed 0`. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-square n=1: crux cokernel identification)
 lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
     groupCohomology.δ (S.seamShortComplex_shortExact 0) 0 1 rfl
@@ -4692,6 +4704,11 @@ the outer row isos `cokerHomologyRowIso m`/`(m+1)`).  This is the interior analo
 lemma π_seamCorestriction_comp_δ_coker (m : ℕ) :
     cokernel.π ((Rep.invariantsFunctor k G).map (S.R₃.seamCorestriction m)) ≫ S.δ_coker m
       = S.seamZigZag m := by
+  -- Length (rule 7, ~85 lines): necessary. The zig-zag is the shared seamZZ* (n = m + 1) data
+  -- and the snake-input conjugation is `δ_naturality_succ_succ_fixedPointsCoker`; what
+  -- remains is the source read-off through `fixedPointsHomologyCokerIso m` (`hsndπ`), the
+  -- `δ_eq` restatement and the target read-off — the interior snake identification itself.
+  -- The explicit `m + 2`/`m + 3` index spelling, not the strategy, is the bulk. Not circular.
   let F := Rep.invariantsFunctor k G
   -- the shared pullback zig-zag data at `n = m + 1`: `x₃ = snd ≫ ι₃`, `x₂ = fst`, `x₁ = h`
   have hcocyc : S.seamZZH (m + 1) ≫ F.map (S.R₁.Y.d (m + 3) (m + 4)) = 0 := by
@@ -4866,7 +4883,7 @@ comparison between the LES connecting map of the horizontal seam SES and the
 explicit pullback zig-zag `seamZigZag m`; it is the interior analog of the
 degree-1 `seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne`, and its proof (a
 `δ_eq`-style computation on cocycle representatives matching the invariants-level
-zig-zag of `seamZigZag m`) is deferred to its own task. -/
+zig-zag of `seamZigZag m`) is the residual core `seamZZ_δ_residual_signed (m + 1)`. -/
 -- blueprint.tex foundations:acyclic-resolution (interior δ-square: crux cokernel identification)
 lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
     groupCohomology.δ (S.seamShortComplex_shortExact (m + 1)) 0 1 rfl

@@ -5074,6 +5074,10 @@ noncomputable def modifiedHomologyZeroToHomologyZero (A : Rep k G) :
       (Submodule.mapQ _ (Representation.Coinvariants.ker A.ρ) (normKer A).subtype le_rfl)
     ≫ (groupHomology.H0Iso A).inv
 
+-- A transparent composite of named maps (`ofHom (mapQ …) ≫ H0Iso.inv`): exposed at `.implicit` so
+-- its element-level API lemma below re-checks without unfolding a plain `def` of ours.
+attribute [implicit_reducible] modifiedHomologyZeroToHomologyZero
+
 /-- Value of the natural mono `modifiedHomologyZeroToHomologyZero` on a
 norm-kernel class `mk c`: it is the class `H0π A (c : A.V)` of the underlying
 vector in `H₀(G, A)` under Mathlib's quotient map `groupHomology.H0π`.  (Here

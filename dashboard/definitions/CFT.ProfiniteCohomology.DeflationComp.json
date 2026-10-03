@@ -4,8 +4,8 @@
  "tried": [
   {
    "fix": "`attribute [implicit_reducible] DeflationComp` right after the definition in CFT/ProfiniteCohomology/Deflation.lean, with a comment saying why it is a wrapper",
-   "outcome": "PENDING",
-   "evidence": "PENDING"
+   "outcome": "removed: full build green; `CFT.ProfiniteCohomology.DeflationComp` no longer appears in the seamcheck `needs` of any row of the module",
+   "evidence": "seamcheck .lake/seams-deflation-before.json (port/cft) listed it in the needs of deflation_comp_deflation, deflation_comp_deflation_zero, deflation_comp_deflation_neg, deflation_comp_deflation_negOne; after the tag (.lake/port-seams.json, gate run 2026-10-03) it is in the needs of no row"
   }
  ],
  "reason": "transparent wrapper: a `Prop` abbreviation for one commuting square (deflation-transitivity: two deflations threaded through `deflationTransportIso` equal the composite deflation); it hides no choice, limit or proof-relevant construction (precedent: CFT.ProfiniteCohomology.TateδDeflationSquare).",

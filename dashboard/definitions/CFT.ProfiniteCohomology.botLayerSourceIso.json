@@ -4,8 +4,8 @@
  "tried": [
   {
    "fix": "`attribute [implicit_reducible] botLayerSourceIso` right after the definition in CFT/ProfiniteCohomology/Deflation.lean, with a comment saying why it is a wrapper",
-   "outcome": "PENDING",
-   "evidence": "PENDING"
+   "outcome": "removed: full build green; `CFT.ProfiniteCohomology.botLayerSourceIso` no longer appears in the seamcheck `needs` of any row of the module",
+   "evidence": "seamcheck .lake/seams-deflation-before.json (port/cft) listed it in the needs of deflation_bot_layer_zero, deflation_bot_layer_neg, deflation_bot_layer_negOne; after the tag (.lake/port-seams.json, gate run 2026-10-03) it is in the needs of no row"
   }
  ],
  "reason": "transparent wrapper: an iso relabel: `tateCohomologyIsoOfCompatiblePair (QuotientGroup.quotientBot).symm (botLayerSourceCoeffIso A) i`, the same shape as the tagged `deflationTransportIso`; it hides no choice, limit or proof-relevant construction (precedent: CFT.ProfiniteCohomology.deflationTransportIso).",

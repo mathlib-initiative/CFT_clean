@@ -138,3 +138,45 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 26, "respectTransparency": 23, "heartbeats_or_recdepth": 3, "erw": 18, "change": 41}.
+
+  Session 1 (2026-10-03, worktree_000354) — partial: G1 + part of G2 landed; task stays open for G3–G6.
+  Counts port/cft → HEAD (Deflation.lean): respectTransparency 23 → 19; maxHeartbeats 3 → 3; erw 18 (5 calls) → 0;
+  `change` −1 (the one inside truncHomComplex's d²=0 field); implicit_reducible tags 14 → 20; lines 6861 → 6869.
+  seamcheck before (.lake/seams-deflation-before.json, port/cft): 160 checked, 96 FAIL, 21 declared, 75 hidden
+  (31 naming ours, 44 upstream-only).
+
+  Per site (port/cft line | decl | outcome):
+  - 997 truncHomComplex: flag removed, d²=0 extracted as `truncHomD_comp_truncHomD` (plain rw chain; seamcheck OK). REDUCED.
+  - 1671 deflationTateNegOne_conj: flag removed, `unfold`→`rw [deflationTateNegOne]`, erw×2→rw; seamcheck OK. REDUCED.
+  - 6675 tateCohomologyNegOneIsoKerNorm_hom_ker_ι: flag dead, removed; seamcheck OK. REDUCED.
+  - 5077 modifiedHomologyZeroToHomologyZero_mono: ascribed `have h2 := hxy` → `rw [ModuleCat.ofHom_apply ×2, mapQ_apply ×2,
+    Quotient.eq] at hxy`, last leg `inferInstanceAs (Mono (groupHomology.H0Iso A).inv)`; flag removed but `.implicit` still
+    fails on Mathlib-only `Representation.Coinvariants` aux instances → RELOCATED (`…Deflation::upstream::modifiedHomologyZeroToHomologyZero_mono`).
+  - 2632 / 3354 / 3981 / 4539 (the four deg −1 telescopes): all erw → plain rw (build green). The flags were first removed too,
+    but seamprobe showed the `.implicit` re-check still unfolds `compatibleNormKerMap`/`coeffNormNormKer` (+ `botLayerSourceCoeffIso`/
+    `…LinearEquiv` at 3354, `deflationTateNegOne` at 2632) — removing the marker would have made them hidden ours. Markers restored,
+    annotated `construction` (all needs carry `api-lemma` verdicts). erw reduced, flags kept.
+  - Tags (transparent wrappers, verdict files written): Prop squares `DeflationComp`, `DeflationNaturalitySquare`, `BotLayerDeflation`,
+    `ThirdIsoNat`, `ThirdIsoNatProfinite`; `botLayerSourceIso` (relabel of `tateCohomologyIsoOfCompatiblePair`). `DeflationComp`,
+    `BotLayerDeflation`, `botLayerSourceIso` left the needs of 2632/3354.
+  - Legacy `occurrences` rows: deleted for the 4 fallen markers, rewritten for the 4 kept telescopes; the other 18 legacy rows are untouched.
+
+  G1 mechanism as diagnosed: there is no Fintype-instance diamond at the M(·) junctions — plain `rw [Iso.hom_inv_id(_assoc)]` and
+  `rw [reassoc_of% conj]` fire once the def is unfolded with `rw [deflationTateNegOne]`; the `erw`s were leftovers of the
+  file-level flag era. The residual seams of these theorems are in the element-level tails (carrier `change`/`congr 1`/`Subtype.ext`
+  through `compatibleNormKerMap`/`coeffNormNormKer`), not at the junctions.
+
+  Remaining (next session): G1 tails (repoint the 2632/3354/3981/4539 carrier `change`s onto `compatibleNormKerMap_coe`/
+  `coeffNormNormKer_coe`, then strip the four flags; hbprof the 400000/600000 budgets, possibly dead now that erw is gone);
+  G2 5222 `modifiedHomologyZeroIsoTateNegOne_hom/_inv` rfl lemmas, `unfold BotLayerDeflation` for the 3 `change`s; G3 (tag
+  `CFT.Foundations.infCoinvCoeffIso` + carrier lemmas, 5 fold lemmas); G4; G5/G6 top-level `upstream` annotations for the 11
+  untouched flagged theorems and rewrite of their 18 legacy `occurrences` rows.
+
+  Lessons:
+  - Next time, after removing a `respectTransparency` marker because the build stays green, seamprobe the theorem before
+    committing: elaboration not needing the flag says nothing about the `.implicit` re-check, and an unmarked failing row
+    naming a CFT def is a hidden-ours gate failure (`python3 scripts/seamprobe.py <Module> <decl>…`, ~5 min on Deflation).
+  - Watch for `erw` justified by an "instance diamond" comment in a module that once had a file-level flag: try plain `rw`
+    first — all 18 in Deflation were dead (the flag era let `rw` fail for other reasons that have since been fixed).
+  - Next time, separate the junction (morphism-level `rw`) from the element-level tail when diagnosing a telescope seam:
+    seamcheck's `needs` for these rows named only the coefficient maps of the tail, never `modifiedHomologyZeroIsoTateNegOne`.

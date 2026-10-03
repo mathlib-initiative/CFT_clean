@@ -676,6 +676,16 @@
   "task": "port-debt-profinitecohomology-deflation-1",
   "date": "2026-10-03"
  },
+ "CFT.ProfiniteCohomology.Deflation::upstream::modifiedHomologyZeroToHomologyZero_mk": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.Coinvariants.mk",
+   "Submodule.mapQ"
+  ],
+  "note": "No marker ever (never flagged). After tagging `modifiedHomologyZeroToHomologyZero` (verdict file) the `.implicit` re-check names Mathlib constants only: the closing `groupHomology.coinvariantsMk_comp_H0Iso_inv_apply` meets `Submodule.mapQ … (Submodule.Quotient.mk c)` where it expects `Representation.Coinvariants.mk`, across Mathlib's `(Rep.coinvariantsFunctor k G).obj A` vs `ModuleCat.of k (A ⧸ Coinvariants.ker)` spelling.",
+  "task": "port-debt-profinitecohomology-deflation-1",
+  "date": "2026-10-04"
+ },
  "CFT.ProfiniteCohomology.Deflation::upstream::modifiedHomologyZeroToHomologyZero_mono": {
   "cause": "upstream",
   "needs": [

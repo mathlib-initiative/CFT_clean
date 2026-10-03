@@ -208,3 +208,34 @@ description: |
   with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons).
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 39, "erw": 38, "change": 6, "respectTransparency": 38, "heartbeats_or_recdepth": 1}.
+
+  ## Session 1 (2026-10-03) — partial: G1, G2 (minus maxHeartbeats), G3, G7 def markers, G8 annotations. Task stays OPEN.
+
+  Counts (grep on the file): `set_option … in` 39 → **30**; `erw` lemma sites 38 → **32**; `change` 6 → 6; `maxHeartbeats` 1 → 1.
+
+  Removed `set_option` sites (9):
+  - `freeMapφ_comm_barD` (RT): proof is now the term `freeMapφ_comm_single (k := k) ψ j x g r` (same statement).
+  - Def markers that compile blanked AND whose closers pass `with_implicit` with the flag gone (absorber test, .lake/scratch/HRSDabs2.lean, no errors): `DfUnderlying` (RT), `barMapψ` (IST + RT), `barCoinvψ` (RT), `coinvChangeMap` (RT), `coinvChangeHomotopy` (RT). Recorded as `tried` entries in the verdict files of DfUnderlying, barMapψ, barCoinvψ, coinvChangeMap (verdicts unchanged).
+  - `barCoinvψ_comm_single` (IST + RT): its seamcheck row is OK at `.implicit` (.lake/debt-seams-after.json) and the module compiles without the markers. Its three (T) `erw`s do not demote to `rw` (scratch .lake/scratch/T1.lean: `rewrite` finds no `curriedTensor`-indexed `Coinvariants.mk`).
+  - NOT removed after all: `coinvBarD_mk` (dead, row OK). Removing its two lines changes the gate's source block (decl text up to the next DECL_START line, `port_gate_check.py decl_blocks`) of the preceding lemma `barCoinvψUnderlying_mk`, an inherited hidden row whose ours-blocked check FAILs; the gate then no longer sees it as inherited and fails rule 2. Restored verbatim. It goes once barCoinvψUnderlying_mk is fixed (see "remaining").
+  - Kept by the absorber test (compile-dead but a closer needs default): `barMapφ` (HRSDabs.lean:623, `exact (freeMapφ_comm φ j).symm` across mapProjectiveResolution/barResolution `.X` carriers), `changeOfGroupNormalFormWitness` (HRSDabs3.lean:1155, `ProjectiveResolution.lift … (barResolution k G₂) P₂` typed at `(barResolution k G₂).complex`, expected `barComplex k G₂`). Both annotated upstream.
+  - `maxHeartbeats 250000` on indIso_homologyIsoNaturality stays: with chainNat/e2 extracted it still overruns 200000 (the comment above it says where).
+
+  Removed `erw` sites (6): `indHom_coinvTensorMap_gen` (H) → `rw [coinvariantsTensor_map_app_mk]`; chainNat's three (H) (`chainsMap_f_single`, `finsuppToCoinvariantsTensorFree_single` ×2 + `hmap`) → extracted lemma `inhomogeneousChainsIso_naturality_chainsMap_id` (plain `rw`); `barCoinvψ_eq_coinvChangeMap` (B) → `rw [barMapψ_f_single]`; `stepC_barMapψ_covers_aug` `barFreeMapψ_hom_single` (B) → `rw [barMapψ_f_single]` (passes with `set_option backward.isDefEq.respectTransparency true in` in front). Kept there: `erw [barPi_f0_single, barPi_f0_single]` (goal not type-correct at `.implicit` after the `singleMapHC_down_hom_app_f0` simp).
+
+  New lemmas: `coinvariantsTensor_map_app_mk` (private, `:= rfl`, rfl-api); `barMapψ_f_single` (@[simp], term proof, row OK); `inhomogeneousChainsIso_naturality_chainsMap_id` (hidden row, needs only convention constants Finsupp.singleAddHom/HomologicalComplex.comp/Finsupp.lsingle: nothing to do); `torIso_barResolution_naturality` (hidden upstream row, terminal `rfl` across `(barResolution k S).complex` = `barComplex k S`; `rw [Rep.barResolution_complex]` is `motive is not type correct` (T2.lean:994) → annotated `upstream::torIso_barResolution_naturality`).
+
+  Annotations added (dashboard/annotations.json, upstream): barMapφ, changeOfGroupNormalFormWitness, indIso_chainNaturality (.types), barMapψ_chainNaturality, barPi_f0_tensorStep (.types), barPi_f0_single (.types), upstream::torIso_barResolution_naturality. Every surviving marker of the module now has an entry (the 14-declaration gap is closed: 7 annotated, 7 removed).
+
+  Seamcheck after (.lake/debt-seams-after.json, before the last marker removals): 73 checked, 43 FAIL, 22 declared, 21 hidden, hidden-with-ours 2 = the inherited rows DfUnderlying_mk / barCoinvψUnderlying_mk (uncaptured, ours-blocked FAIL; text unchanged since the merge base).
+
+  ### Remaining (next session)
+  - G4 (T) family, 16+ erw: the `coinvariantsTensorMk` generator API (coinvChangeHom/coinvChangeMap first, then barCoinvψ, then Df/D) — not started.
+  - G5 (C) composites (indIso_homologyIsoNaturality star/assembly, groupHomology.indIso_naturality L~1294), G6 (L) stepCLhsComm descent — not started.
+  - The inherited hidden-ours rows DfUnderlying_mk / barCoinvψUnderlying_mk: the defs' bodies type `TensorProduct.map coeff.hom.toLinearMap (freeMapφ ψ i)` on the Finsupp carrier and compose with `Coinvariants.mk (A.ρ.tprod (free …).ρ)`. Tried: body via `(barFreeMapψ ψ i).hom.toLinearMap` — the well-definedness proof and `_mk` then fail because `barFreeMapψ_hom_single` does not fire on `(Hom.hom (barFreeMapψ ψ i)) (single x …)` after `Representation.free_single_single` (carrier/FunLike mismatch; reverted). Next try: re-express both bodies through `coinvChangeHom` (plan G7) or a `freeMapφ` junction stated on `Rep.free` carriers. Once barCoinvψUnderlying_mk is fixed, drop coinvBarD_mk's dead marker.
+  - maxHeartbeats on indIso_homologyIsoNaturality (needs G5's rewrites to get cheaper).
+
+  Lessons:
+  - Next time, before deleting a dead marker or comment, check the declaration just above it: the gate's `inherited_theorem` compares the whole source block up to the next DECL_START line (`set_option` counts, a `--` comment does not), so deleting `-- …\nset_option … in` after an inherited hidden-`ours` lemma makes that lemma "changed" and fails rule 2 (`scripts/port_gate_check.py` decl_blocks/inherited_theorem).
+  - Def-level markers are not measured by seamcheck; the cheap decisive test is one scratch copy with every def marker blanked AND `with_implicit` prepended to each `refine`/`exact`/`rfl`/`change` of the def's proof fields: here 6 of 8 compile-dead def markers passed and were removed, 2 failed and stay (TechDebt §C18).
+  - A seamcheck row that is OK at `.implicit` while the declaration carries a marker (barCoinvψ_comm_single) means the marker is dead in the honest sense: remove it after a compile; grep the seamcheck JSON `fails` list for declared names that are absent.

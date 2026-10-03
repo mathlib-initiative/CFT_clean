@@ -1,6 +1,6 @@
 # Technical debt — live summary
 
-Generated **2026-10-03** at `5b9ee1a5a` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
+Generated **2026-10-03** at `723d08fd0` · interactive dashboard: `dashboard/index.html` in your checkout (self-contained — just open it in a browser) · playbook, ledger & log: [`TechDebt.md`](../TechDebt.md)
 
 > This file is regenerated together with the dashboard (`python3 dashboard/generate.py`); GitHub renders it for everyone with read access.
 
@@ -9,7 +9,7 @@ Generated **2026-10-03** at `5b9ee1a5a` · interactive dashboard: `dashboard/ind
 | class | open | files |
 |---|---:|---:|
 | change *(soft)* | 1389 | 327 |
-| respectTransparency | 703 | 215 |
+| respectTransparency | 696 | 215 |
 | erw | 508 | 90 |
 | linter | 101 | 38 |
 | maxHeartbeats | 63 | 32 |
@@ -17,9 +17,9 @@ Generated **2026-10-03** at `5b9ee1a5a` · interactive dashboard: `dashboard/ind
 | other | 3 | 3 |
 | synth maxHeartbeats | 2 | 2 |
 | defeqAttrib | 2 | 1 |
-| **total (strict)** | **1411** | **270** |
+| **total (strict)** | **1404** | **270** |
 
-Severity: 575 medium · 836 low · 1389 soft
+Severity: 570 medium · 834 low · 1389 soft
 
 *soft = recommended cleanup, not strict debt (`change` restates a goal up to defeq); excluded from the strict total.*
 

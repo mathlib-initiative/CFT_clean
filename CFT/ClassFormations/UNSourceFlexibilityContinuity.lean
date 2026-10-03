@@ -75,6 +75,54 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G] [TopologicalSpace G]
   [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
 
+/-- **Continuity of the inverse source flexibility identification** (degree `-1`).
+`flexibility(-1).inv : flexLimit → Ĥ⁻¹(G,A)` is continuous from the inverse-limit
+flexibility-limit topology into `tateProfiniteTopologyLC`, layerwise via
+`continuous_into_tateProfiniteLC`: `tateProfiniteπ U ∘ I.inv = map (inclusion U) ∘
+flexibilityLimitπ U` (`flexibilityLimitπ_comp_inclusion`, through `flexibility_inv`), a
+composite of the continuous flexibility-limit projection (into the *intrinsic*
+`unLayerLayerTopology`) with the continuous UN→whole layerwise inclusion
+(`unLayer_continuous_inclusionLayerMap`, into the *coarser* whole layer — this direction
+needs NO injectivity). -/
+-- blueprint.tex cf:tate-les-lc(i) (source flexibility iso inverse continuous, deg -1)
+theorem unUnivNormSourceFlexibility_inv_continuous_negOne
+    {A : Rep k G} (hlc : IsLevelCompact A) :
+    @Continuous _ _
+      (unUnivNormFlexibilityLimitTopology hlc (-1) (le_refl (-1)))
+      (tateProfiniteTopologyLC A hlc (-1) (by norm_num))
+      ⇑(flexibility hlc (univNormFamily A)
+          (fun V => layerUniversalNorms_isClosed hlc V) (le_refl (-1))).inv := by
+  let t1 : TopologicalSpace ((univNormFamily A).flexibilityLimit (-1) (le_refl (-1))) :=
+    unUnivNormFlexibilityLimitTopology hlc (-1) (le_refl (-1))
+  set I := flexibility hlc (univNormFamily A)
+    (fun V => layerUniversalNorms_isClosed hlc V) (le_refl (-1)) with hIdef
+  refine continuous_into_tateProfiniteLC A hlc (-1) (by norm_num) ⇑I.inv ?_
+  intro U
+  have hπcont : @Continuous _ _ t1 (unLayerLayerTopology hlc U (-1))
+      ⇑((unUnivNormFamily A).flexibilityLimitπ (-1) (le_refl (-1)) U).hom :=
+    unUnivNormFamily_flexibilityLimitπ_continuous hlc (-1) (le_refl (-1)) U
+  have hinclcont : @Continuous _ _ (unLayerLayerTopology hlc U (-1))
+      (wholeLayerLayerTopology hlc U (-1))
+      ⇑((tateCohomologyFunctor (-1)).map
+          ((univNormFamily A).inclusion U)).hom :=
+    unLayer_continuous_inclusionLayerMap hlc U (-1)
+  have hcont : @Continuous _ _ t1 (wholeLayerLayerTopology hlc U (-1))
+      ⇑((univNormFamily A).flexibilityLimitπ (-1) (le_refl (-1)) U
+          ≫ (tateCohomologyFunctor (-1)).map
+              ((univNormFamily A).inclusion U)).hom := by
+    rw [ModuleCat.hom_comp, LinearMap.coe_comp]
+    exact @Continuous.comp _ _ _ t1 (unLayerLayerTopology hlc U (-1))
+      (wholeLayerLayerTopology hlc U (-1)) _ _ hinclcont hπcont
+  have hmor : I.inv ≫ tateProfiniteπ A (-1) (by norm_num) U
+      = (univNormFamily A).flexibilityLimitπ (-1) (le_refl (-1)) U
+          ≫ (tateCohomologyFunctor (-1)).map
+              ((univNormFamily A).inclusion U) := by
+    rw [hIdef, flexibility_inv]
+    exact ((univNormFamily A).flexibilityLimitπ_comp_inclusion (-1) (le_refl (-1)) U).symm
+  refine @Continuous.congr _ _ t1 (wholeLayerLayerTopology hlc U (-1)) _ _ hcont
+    (fun x => ?_)
+  rw [← hmor, ModuleCat.comp_apply]
+
 /-- **Per-layer continuity of the source flexibility identification** (leg `L1`,
 degree `-1`, single layer `U`).  For level-compact `A`, the composite of the
 degree-`(-1)` flexibility identification iso `flexibility(-1).hom` with the
@@ -149,40 +197,7 @@ theorem unUnivNormSourceFlexibilityLayerπ_continuous_negOne
           rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
         right_inv := fun x => by
           rw [← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply] }
-    -- `e = I.inv` is continuous `t1 → tsrc`: layerwise via `continuous_into_tateProfiniteLC`,
-    -- `tateProfiniteπ U ∘ I.inv = map (inclusion U) ∘ flexibilityLimitπ U`
-    -- (`flexibilityLimitπ_comp_inclusion`), a composite of the continuous flexibility-limit
-    -- projection (into the *intrinsic* `unLayerLayerTopology`) with the continuous UN→whole
-    -- layerwise inclusion (`unLayer_continuous_inclusionLayerMap`, into the *coarser* whole
-    -- layer — this direction needs NO injectivity).
-    have hce : @Continuous _ _ t1 tsrc ⇑e := by
-      change @Continuous _ _ t1 tsrc ⇑I.inv
-      refine continuous_into_tateProfiniteLC A hlc (-1) (by norm_num) ⇑I.inv ?_
-      intro U
-      have hπcont : @Continuous _ _ t1 (unLayerLayerTopology hlc U (-1))
-          ⇑((unUnivNormFamily A).flexibilityLimitπ (-1) (le_refl (-1)) U).hom :=
-        unUnivNormFamily_flexibilityLimitπ_continuous hlc (-1) (le_refl (-1)) U
-      have hinclcont : @Continuous _ _ (unLayerLayerTopology hlc U (-1))
-          (wholeLayerLayerTopology hlc U (-1))
-          ⇑((tateCohomologyFunctor (-1)).map
-              ((univNormFamily A).inclusion U)).hom :=
-        unLayer_continuous_inclusionLayerMap hlc U (-1)
-      have hcont : @Continuous _ _ t1 (wholeLayerLayerTopology hlc U (-1))
-          ⇑((univNormFamily A).flexibilityLimitπ (-1) (le_refl (-1)) U
-              ≫ (tateCohomologyFunctor (-1)).map
-                  ((univNormFamily A).inclusion U)).hom := by
-        rw [ModuleCat.hom_comp, LinearMap.coe_comp]
-        exact @Continuous.comp _ _ _ t1 (unLayerLayerTopology hlc U (-1))
-          (wholeLayerLayerTopology hlc U (-1)) _ _ hinclcont hπcont
-      have hmor : I.inv ≫ tateProfiniteπ A (-1) (by norm_num) U
-          = (univNormFamily A).flexibilityLimitπ (-1) (le_refl (-1)) U
-              ≫ (tateCohomologyFunctor (-1)).map
-                  ((univNormFamily A).inclusion U) := by
-        rw [hIdef, flexibility_inv]
-        exact ((univNormFamily A).flexibilityLimitπ_comp_inclusion (-1) (le_refl (-1)) U).symm
-      refine @Continuous.congr _ _ t1 (wholeLayerLayerTopology hlc U (-1)) _ _ hcont
-        (fun x => ?_)
-      rw [← hmor, ModuleCat.comp_apply]
+    have hce : @Continuous _ _ t1 tsrc ⇑e := unUnivNormSourceFlexibility_inv_continuous_negOne hlc
     -- A continuous bijection compact → Hausdorff is a homeomorphism; its inverse
     -- `e.symm = I.hom` is therefore continuous.
     exact hce.continuous_symm_of_equiv_compact_to_t2

@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l47-4
 title: "Port 6 ClassFormations module(s), import level 47, slab 17: HomReductionIso, HomStationaryLeg, RelativeTNFgDualBase, TateDeltaZeroConcrete, TateLESExactA', TateLESExactAPos"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l07-1, port-classformations-l13-2, port-classformations-l14-4, port-classformations-l33-2, port-classformations-l42-2, port-classformations-l46-3, port-profinitecohomology-l01-5, port-profinitecohomology-l04-1, port-profinitecohomology-l05-2, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-profinitecohomology-l24-1, port-profinitecohomology-l27-1, port-profinitecohomology-l30-1, port-profinitecohomology-l32-1]
 summary: "Port 6 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

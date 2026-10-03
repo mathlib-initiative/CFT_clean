@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecup-l43-1
 title: "Port 1 ProfiniteCup module(s), import level 43, slab 16: LayerColumnDelta"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l16-3, port-classformations-l42-2]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
 description: |

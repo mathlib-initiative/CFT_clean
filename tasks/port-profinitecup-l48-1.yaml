@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecup-l48-1
 title: "Port 3 ProfiniteCup module(s), import level 48, slab 17: CompatDeflLayerBothProfiniteApply, CompatDeltaFstLC, CompatEvalDeltaDivisiblePosLC"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l40-1, port-classformations-l43-1, port-classformations-l44-1, port-classformations-l45-1, port-cup-l10-1, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-profinitecup-l27-1, port-profinitecup-l29-1, port-profinitecup-l30-1, port-profinitecup-l46-1, port-profinitecup-l47-1, port-profinitecup-l47-2]
 summary: "Port 3 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

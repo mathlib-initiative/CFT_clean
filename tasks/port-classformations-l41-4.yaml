@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l41-4
 title: "Port 3 ClassFormations module(s), import level 41, slab 16: TateLESUNNormQuotZeroLimitExact, UNRelSourceZeroFibreSystem, UNSourceFlexibilityContinuity"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l02-2, port-classformations-l05-1, port-classformations-l06-1, port-classformations-l11-2, port-classformations-l15-2, port-classformations-l17-1, port-classformations-l19-2, port-classformations-l20-2, port-classformations-l21-1, port-classformations-l28-2, port-classformations-l29-2, port-classformations-l33-2, port-classformations-l40-1, port-classformations-l40-2]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
 description: |

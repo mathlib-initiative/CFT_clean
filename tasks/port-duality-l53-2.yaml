@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-duality-l53-2
 title: "Port 2 Duality module(s), import level 53, slab 18: FiniteLayerDegOneCharCoord, TopologicalDual"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l47-3, port-classformations-l49-2, port-duality-l45-1, port-duality-l46-1, port-duality-l47-2, port-duality-l48-4, port-duality-l50-3, port-duality-l52-1, port-profinitecup-l46-1]
 summary: "Port 2 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
 description: |

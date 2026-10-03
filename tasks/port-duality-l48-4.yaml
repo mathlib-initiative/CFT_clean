@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-duality-l48-4
 title: "Port 3 Duality module(s), import level 48, slab 17: FiniteLayerCupNegContinuity, FiniteLayerCupTNAgreement, HomRepLayerPPartIso"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l47-3, port-cup-l22-1, port-duality-l02-1, port-duality-l45-1, port-duality-l47-2, port-tatenakayama-l21-1]
 summary: "Port 3 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

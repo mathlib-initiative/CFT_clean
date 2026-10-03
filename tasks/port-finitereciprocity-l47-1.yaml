@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-finitereciprocity-l47-1
 title: "Port 2 FiniteReciprocity module(s), import level 47, slab 17: Explicit, Reciprocity"
 status: open
-priority: default
+priority: high
 depends_on: [port-cup-l22-1, port-finitereciprocity-l46-1, port-tatenakayama-l22-1, port-tatenakayama-l43-1, port-tatenakayama-l44-1, port-triviality-l02-1]
 summary: "Port 2 module(s) of CFT.FiniteReciprocity from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l44-3
 title: "Port 3 ClassFormations module(s), import level 44, slab 17: FiniteNakayamaTateCupIso, InvMap, RelativeTateNakayama"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l03-2, port-classformations-l22-1, port-profinitecohomology-l01-1, port-profinitecohomology-l02-1, port-profinitecohomology-l04-1, port-tatenakayama-l43-1, port-ruling-contcohom-toprep]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

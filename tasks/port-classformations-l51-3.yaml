@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l51-3
 title: "Port 3 ClassFormations module(s), import level 51, slab 18: SeamPSylowAssemblyGen, TateDeltaZeroPSylow, TateLESStatementTwoSided"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l02-1, port-classformations-l19-2, port-classformations-l46-3, port-classformations-l47-4, port-classformations-l48-1, port-classformations-l48-3, port-classformations-l49-3, port-classformations-l50-2, port-classformations-l50-3]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 18; per-definition attempt budget: 25 tool calls)."
 description: |

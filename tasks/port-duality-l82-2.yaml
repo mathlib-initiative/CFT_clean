@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-duality-l82-2
 title: "Port 1 Duality module(s), import level 82, slab 20: SeamZeroPSylowComapRange"
 status: open
-priority: default
+priority: high
 depends_on: [port-duality-l54-2, port-duality-l80-2, port-duality-l81-2, port-profinitecohomology-l33-1]
 summary: "Port 1 module(s) of CFT.Duality from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 20; per-definition attempt budget: 25 tool calls)."
 description: |

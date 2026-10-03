@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-slab-13-followup-1
 title: 'Restructure the UN boundary-leg continuity so tateLESA''LimitExact needs no seam on layerNormTransition (CFT.ClassFormations.TateLESExactA''Limit); decide unTateMiddleContα'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: The declared seam on `tateLESA'LimitExact` (CFT/ClassFormations/TateLESExactA'Limit.lean) cites a `difficult` verdict
@@ -46,3 +46,34 @@ description: |
 notes: |
   Filed 2026-10-03 by port-slab-13-finalize; non-blocking (precedent: port-slab-09-followup-1). The chunk's notes
   (tasks/port-classformations-l33-2.yaml, "Declared seam") record the measurement.
+
+  Outcome (2026-10-07, port-slab-13-followup-1):
+  - Steps 1-4: `unSurjColumnδFlex'_continuous` added next to `unSurjColumnδFlex_continuous`
+    (UNSurjectivityColumnBoundaryConeContinuity.lean) at the family spelling; `tateLESA'LimitExact` and
+    `unSurjColumnδCone_π_app_continuous` repointed. Bisection with `with_implicit` showed the carriers already
+    identify at `.implicit`; the real load-bearing definition was `unTateδLeg` (`NatTrans` literal over the tagged
+    `unSurjColumnδFlex'`), tagged post hoc (`attribute [implicit_reducible]`, header unchanged). Marker on
+    `tateLESA'LimitExact` and its annotation deleted. Verdicts: `unTateδLeg` tagged (new),
+    `layerNormTransition` rewritten difficult -> restructured.
+  - Step 5: `unTateMiddleContα` decided. `with_implicit` per step: the `rw`, `hiso` and the final
+    `Continuous.comp` pass at `.implicit`; the only failing steps were the in-proof `hincl` (Mathlib `Rep.subtype`)
+    and `hf` (Mathlib `HomologicalComplex.shortComplexFunctor`, argument `τ₂` vs `(tateComplex.map f).f n`).
+    Compiling the original proof with `attribute [local irreducible] unNormImageMap layerNormTransition` succeeds,
+    so the recorded `ours` were never load-bearing. `hincl` was a duplicate of the existing
+    `unResidualIncl_continuous` (UNResidualTermCompact.lean); `hf` extracted as the new lemma
+    `unSurjColumn_f_tateMap_continuous` (same module). Re-measured: `unTateMiddleContα` OK; the new lemma FAILs
+    captured, default-ok, needs only `HomologicalComplex.shortComplexFunctor(')` (Mathlib convention, nothing
+    to annotate); not captured 0, hidden ours 0. The old row was uncaptured because the `.default` re-check of the
+    whole term hit 400000 heartbeats at `whnf` (DEFAULT-FAIL), not because of a CFT definition.
+
+  Lessons:
+  - Next time an uncaptured DEFAULT-FAIL row names `ours`, first compile the proof in a probe with
+    `attribute [local irreducible] <the ours>`: a 3 s `lake env lean` decides what the 6M-unit block-ours probe
+    (> 70 min) could not.
+  - Next time a large proof term will not re-check at `.default`, extract the one Mathlib-convention step into its
+    own lemma: the small row is captured and the parent passes at `.implicit` (here 41 s DEFAULT-FAIL -> 0.4 s).
+  - Watch for recorded `needs` of uncaptured rows: they are what the default unifier explored, not what is
+    load-bearing; the real culprit here (`unTateδLeg`, an untagged `NatTrans` literal) was absent from the list.
+  - `pkill -f <pattern>` in the bash tool kills the tool's own shell when the pattern occurs in the command line
+    (exit -15); kill by PID.
+

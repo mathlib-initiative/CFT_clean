@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l34-1
 title: "Port 2 ClassFormations module(s), import level 34, slab 14: AStationaryLeg, ResidualGeneralDegreeHomologyDescent"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l03-1, port-classformations-l29-1, port-classformations-l30-1, port-classformations-l30-2, port-classformations-l31-2, port-classformations-l33-1, port-classformations-l33-2, port-profinitecohomology-l04-1, port-profinitecohomology-l05-2, port-profinitecohomology-l07-2, port-profinitecohomology-l22-1, port-profinitecohomology-l24-1, port-profinitecohomology-l32-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,26 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteNakayamaTatePontryaginNatDeflGenuine.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 55. Moved to `port-classformations-l55-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/DualFreeBiproductIso.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 48. Moved to `port-classformations-l48-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 34).
+  2026-10-03 (worker, port-classformations-l34-1): both modules ported, full build green, GATE PASS.
+  AStationaryLeg: the only retired name was `fixedRep` in the `open CFT.ProfiniteCohomology (...)` list (unused; dropped —
+  one unknown name in an `open (...)` list makes every other name in it unknown, so the 11 errors were one).
+  `aSideColimitLegIso` (85-line hand-built initial-object cocone over the cofinal `layerInfResMid` subdiagram, with a
+  file-level-free `respectTransparency.types` marker) replaced by Mathlib `Functor.IsEventuallyConstantFrom.isIso_ι_of_isColimit`
+  on the full filtered index `(OpenNormalSubgroup G)ᵒᵖ` (4 lines, marker gone; new import
+  `Mathlib.CategoryTheory.Limits.Constructions.EventuallyConstant`). Its one hidden seam unfolds only
+  `Functor.IsEventuallyConstantFrom` (Mathlib, upstream). `omit [T2Space G] [TotallyDisconnectedSpace G] in` on the two theorems.
+  ResidualGeneralDegreeHomologyDescent: `haveI : Fintype (G ⧸ U)` lines were dead (deleted); `hπ` was an unused `have`
+  (deleted — it was the only consumer of the Fintype instance); the `respectTransparency false` marker on
+  `residualUniversalNormsToLimit_surjective` was not load-bearing (removed; remaining hidden seams are upstream-only:
+  `limit.lift`, `groupHomology`/`Set.Iic`). `[TotallyDisconnectedSpace G]` was unused by all three theorems, so it was
+  dropped from the `variable` line (TechDebt.md §12 `unusedSectionVars` row); sigdiff accepted it.
+  No definitions tagged, no seams declared, no map entries added, no erw.
+  Lessons:
+  - Next time, before porting a hand-built "colimit leg at a stationary object is iso" proof, use Mathlib's
+    `Functor.IsEventuallyConstantFrom` (`Limits/Constructions/EventuallyConstant.lean`): on a filtered index it gives
+    `isIso_ι_of_isColimit` directly, no cofinal subdiagram needed (85 → 4 lines in AStationaryLeg).
+  - Next time a port file has a dozen "Unknown identifier" errors, check the `open Ns (a b c)` list first: one retired
+    name there (`fixedRep`) poisons the whole list.
+  - Next time, check whether a `haveI : Fintype …` / `have hπ …` in a ported proof is actually consumed before porting
+    it: dead `have`s keep instance binders alive and trigger misleading `haveILetI`/instance failures.
+

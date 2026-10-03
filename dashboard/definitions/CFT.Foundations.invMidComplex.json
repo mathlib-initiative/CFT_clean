@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.invMidComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` in CFT/Foundations/InflationRestriction.lean (transparent wrapper: `ShortComplex` structure literal of the named maps `(shiftUpInvariantsShortComplex A H).g` and `invConnecting A H` (objects `.X₂`, `.X₃`, `Rep.of …`; `zero` is a Prop))",
+   "outcome": "tag landed; module and full tree build green; the seams that needed this definition are gone",
+   "evidence": ".lake/seams-ir-before.json vs .lake/seams-ir-after2.json (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out <f> CFT.Foundations.InflationRestriction`): module fail 74 -> 72, declared 8 -> 5, hidden `ours` 25 -> 17; `invSESb_shortExact` loses its `respectTransparency` marker (the `inferInstanceAs (Epi (factorThruImage _))` for `φ.τ₁` failed with `failed to synthesize HasImage (shiftUpInvariantsShortComplex A H).g` without it) and its seamcheck row is now OK (was declared, needs [CFT.Foundations.invMidComplex]); inherited `invMidComplex_exact` no longer lists the definition in `needs`."
+  }
+ ],
+ "reason": "Transparent wrapper (`ShortComplex` structure literal of the named maps `(shiftUpInvariantsShortComplex A H).g` and `invConnecting A H` (objects `.X₂`, `.X₃`, `Rep.of …`; `zero` is a Prop)); PORT_STANDARD §5 licenses `@[implicit_reducible]` for this shape and the seamcheck delta shows it was load-bearing.",
+ "wrapper": "`ShortComplex` structure literal of the named maps `(shiftUpInvariantsShortComplex A H).g` and `invConnecting A H` (objects `.X₂`, `.X₃`, `Rep.of …`; `zero` is a Prop)",
+ "task": "port-debt-foundations-inflationrestriction-1",
+ "date": "2026-10-03"
+}

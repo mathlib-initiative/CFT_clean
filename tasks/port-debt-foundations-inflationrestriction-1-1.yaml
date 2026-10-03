@@ -1,0 +1,46 @@
+schema_version: '1'
+id: port-debt-foundations-inflationrestriction-1-1
+title: 'Debt reduction (continued): CFT.Foundations.InflationRestriction — transgressionHigher _apply_val route (G5) and the erw sites (G3)'
+status: open
+priority: default
+depends_on: []
+summary: 'Remaining sites of port-debt-foundations-inflationrestriction-1 on CFT/Foundations/InflationRestriction.lean: the G5 `_apply_val`
+  route for `transgressionHigher_resToInvariantsHigher` (and the inherited hidden row `conjInvariantsDimShiftEquiv_resToInvariantsHigher`),
+  and the G3 `erw` sites in `resH0NatIso_hom_conjEndo_comm` and `kerInflationShiftIso_hom_comp_ι_δ` (sweep_erw + strict re-test).'
+description: |
+  Continuation of `tasks/port-debt-foundations-inflationrestriction-1.yaml` (read its description: inventory table rows
+  2290, 3180, 4740–4743, groups G3/G5, the no-hiding test, the verdict/annotation rules). That task landed G1, G2, G4 (kept),
+  G6 (tags + upstream annotations) and found erw 1560 intrinsic; what is left:
+
+  1. **G5 — `transgressionHigher_resToInvariantsHigher`** (flag still present, top-level annotation
+     `CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::transgressionHigher_resToInvariantsHigher`, `upstream`).
+     seamcheck already passes its stored term (the row is OK while declared), so the flag is elaboration-only. Add, right after the
+     `def`s (never directly after an inherited row): `@[simp] lemma resToInvariantsHigher_apply_val (x) : (resToInvariantsHigher A H n x).val
+     = (res A H n).hom x := rfl` and `lemma conjInvariantsDimShiftEquiv_apply_val (n hn ξ) : (conjInvariantsDimShiftEquiv A H n hn ξ).val =
+     (haveI := shiftUp_δ_iso A H n hn; inv (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) n (n + 1) rfl)).hom ξ.val := rfl`;
+     move `resToInvariantsHigher_one` above `conjInvariantsDimShiftEquiv_resToInvariantsHigher`; rewrite case 1 as
+     `rw [transgressionHigher_one, resToInvariantsHigher_one]; exact transgression_resToInvariants A H x` and `hkey` via the two
+     `_apply_val` rewrites (`with_implicit exact hval` must pass). `invariantsLinearEquivOfEquivariant` is already tagged (verdict file).
+     Strip the flag and re-measure: Mathlib-only residue `Rep.quotientToInvariantsFunctor` → turn the flag annotation into a relocation key
+     `CFT.Foundations.InflationRestriction::upstream::transgressionHigher_resToInvariantsHigher`. Do NOT tag `conjInvariantsDimShiftEquiv`
+     (tactic-built) or `shiftUpInvariants_δ`.
+  2. **G3 — erw at `resH0NatIso_hom_conjEndo_comm` (`erw [hmap]`)**: go elementwise (`ModuleCat.hom_ext`, `LinearMap.ext`,
+     `groupCohomology.map_H0Iso_hom_f_apply`, `conjCoeff_hom_apply`), never `simp only [conjCoeff]` (TechDebt §C9). Refresh the
+     existing `…::upstream::resH0NatIso_hom_conjEndo_comm` row's `needs`.
+  3. **G3 — the four `erw` lines in `kerInflationShiftIso_hom_comp_ι_δ`**: `python3 dashboard/tools/sweep_erw.py run --files
+     CFT/Foundations/InflationRestriction.lean`, then re-test every proposed demotion inside the still-flagged declaration with
+     `set_option backward.isDefEq.respectTransparency true in with_implicit rw [...]`; demote only what passes; split
+     `erw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]` per lemma.
+
+  **Already measured, do not retry**: erw in `resH0NatIso` (the naturality field) — junction lemma
+  `(Rep.quotientToInvariantsFunctor k H ⋙ forget₂ _ _).map φ = (Rep.invariantsFunctor k H).map ((Rep.resFunctor H.subtype).map φ) := rfl`
+  + `rw [Functor.comp_map, groupCohomology.functor_map, groupCohomology.map_id_comp_H0Iso_hom, …]` fails: after `functor_map` the
+  goal is not type-correct at `.implicit` (`map (MonoidHom.id H) ((Rep.resFunctor H.subtype).map φ) 0` typed
+  `groupCohomology ((resFunctor _).obj X) 0 ⟶ …` against `(Rep.resFunctor H.subtype ⋙ functor k H 0).obj X`): the
+  `groupCohomology.functor` obj seam is intrinsic; the `erw` stays.
+
+  Exit: `lake build` green, `bash scripts/port-gate.sh` GATE PASS, `python3 scripts/port_gate_check.py sigdiff port/cft
+  CFT/Foundations/InflationRestriction.lean` → rule 5 OK, seamcheck hidden `ours` not above 17 on the module, per-site table and
+  `Lessons:` in notes.
+notes: |
+  Filed 2026-10-03 by port-debt-foundations-inflationrestriction-1 for the sites it did not reach.

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-inflationrestriction-1
 title: 'Debt reduction: CFT.Foundations.InflationRestriction — 21 set_option, 8 erw: tag invMidComplex/kernel functors, split
   transgression, annotate upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/InflationRestriction.lean (5409 lines, port/cft) carries 21 scoped core flags (20 `respectTransparency
@@ -125,3 +125,45 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 21, "respectTransparency": 20, "heartbeats_or_recdepth": 1, "erw": 8, "change": 29}.
+
+  ## Session 1 (2026-10-03) — outcome
+  Counts (raw grep on the file, port/cft → branch): scoped `set_option` 21 → 16 (respectTransparency 20 → 16, maxHeartbeats 1 → 0);
+  `erw` lines 6 → 6 (rewrites 8 → 8); `change` 29 → 27. seamcheck on the module (.lake/seams-ir-before.json → .lake/seams-ir-after2.json):
+  checked 162 → 167, fail 74 → 72, declared 8 → 5, hidden 66 → 67 (+1 = the relocation `inf_invSESa_δ`), hidden `ours` 25 → 17, no new
+  hidden `ours` row. sigdiff rule 5 OK.
+
+  | port/cft line | decl | kind | outcome | calls |
+  |---|---|---|---|---|
+  | 72 | res_eq_top_comp | flag | kept-upstream: the statement itself is ill-typed at `.implicit` (`𝟙 (Rep.res H.subtype A)` out of `Rep.res (inclusion) (Rep.res ⊤.subtype A)`, `MonoidHom.comp`); the `map_congr` closer never runs because the preceding `rw [← map_comp]` already fails | 2 |
+  | 990 | transgression | maxHeartbeats | REDUCED: `definingRelation_add`, `rawTransgression_add_of_datum`, `rawTransgression_smul_of_datum` (+ private `cocycles₁_add_apply`) extracted; fields are `obtain` + one `exact`; the def compiles under `maxHeartbeats 150000` (scratch .lake/scratch/IRhb.lean); `with_implicit refine`/`rw` on both fields pass; legacy `perf-timeout` row deleted | 4 |
+  | 2290 | transgressionHigher_resToInvariantsHigher | flag | kept-upstream (row OK while declared → elaboration-only); G5 `_apply_val` route deferred to -1-1 | 0 |
+  | 2542 | transgressionHigher_succ | flag | kept-upstream, needs [Rep.quotientToInvariantsFunctor] | 0 |
+  | 3069 | inf_invSESa_δ | flag | RELOCATED (dead flag removed; hidden row on `Rep.quotientToInvariantsFunctor` → `…::upstream::inf_invSESa_δ`) | 1 |
+  | 3276 | invSESb | flag (def) | kept-upstream (`groupCohomology.functor` obj vs `groupCohomology _ 0` in the `zero` field); `hFinv` ladder replaced by `invConnecting_forget₂_moduleCat_map` (`set_option … true in with_implicit exact` passes) | 3 |
+  | 3400 | invSESb_shortExact | flag | REDUCED by tagging `invMidComplex`; row OK | 2 |
+  | 3706, 4664, 4938, 4976, 5012 | kernel functors | flag (def) | kept-upstream after tagging; tried `simp only [Category.assoc, kernel.lift_ι, Functor.map_comp]` + `rw [← Category.assoc (kernel.map …), kernel.lift_ι]` on `kerInflationFunctor.map_comp`: goal ill-typed at `.implicit` across `(Q ⋙ functor).obj A` vs `groupCohomology (A.quotientToInvariants H) n` | 3 |
+  | 3988, 4414, 4711 | (annotated) | flag | kept, annotations kept (`kerInfShiftKey_natTrans` needs refreshed) | 0 |
+  | 4117 | invSESaFunctor | flag (def) | REDUCED: flag was dead; both `change` → `rw [invSESaHom_τ₃, …]`; the seven trailing default `rfl`s (which FAILED `with_implicit`) replaced by `ShortComplex.id_τᵢ`/`comp_τᵢ`/`Arrow.id_left/right` rewrites + `with_implicit rfl` | 3 |
+  | 4176 | invSESaδNatTrans | flag (def) | kept-upstream (convention-class `functor`/π₁/π₃); `invSESaδTargetFunctor` tagged | 0 |
+  | 4538 | invConnectingNaturality | flag | REDUCED: `hcA/hcA'` → new API lemma, `hcj` → `rw [Rep.forget₂_moduleCat_map, conjQuotientHom_hom, Functor.comp_map, groupCohomology.functor_map, ModuleCat.ofHom_hom]`; row now hidden on [groupCohomology.functor, Function.Injective] = convention only, no annotation needed | 3 |
+  | 5049, 5069, 5369 | NatTrans defs | flag (def) | kept-upstream after functor tags; legacy `port-defeq-debt` row replaced | 0 |
+  | 1560 | resH0NatIso | erw | kept: junction lemma + plain `rw` fails, goal ill-typed at `.implicit` after `functor_map` (recorded in -1-1) | 2 |
+  | 3180, 4740–4743 | erw | not attempted → -1-1 | 0 |
+
+  Tags (verdict files `dashboard/definitions/CFT.Foundations.<name>.json`, each with its seamcheck delta): `invMidComplex`, `kerInflationFunctor`,
+  `kerInfShiftCompFunctor`, `kerInfShiftKerPcatFunctor`, `kerInfShiftKerCompFunctor`, `kerInfShiftKerQFunctor`, `conjQuotientFunctor`,
+  `invSESaHom`, `invSESaδTargetFunctor`, `invariantsLinearEquivOfEquivariant`. Tried and REVERTED (no seam removed): `invSESaArrow`,
+  `kerInfShiftCompNatTrans`. `invConnecting` verdict `tried` extended. Ledger: all 21 legacy `occurrences` rows of this module deleted;
+  top-level annotation for each of the 16 surviving flags + relocation `…::upstream::inf_invSESa_δ`. Part IV candidate (not landed, junction
+  fails here): `quotientToInvariantsFunctor_comp_forget₂_map`. Remaining sites filed as port-debt-foundations-inflationrestriction-1-1.
+
+  Lessons:
+  - Next time, run ONE strip-all scratch build (`grep -v '<flag line>' F > .lake/scratch/X.lean; lake env lean …`) before planning: here
+    3 of 20 flags were dead outright and 13 survived every tag — the plan's per-site predictions were wrong in both directions.
+  - Next time, absorber-test closers even under a flag you are removing as "dead": `invSESaFunctor`'s trailing `rfl`s compiled without the
+    flag yet all seven failed `with_implicit rfl`; `ShortComplex.id_τᵢ`/`comp_τᵢ` + `Arrow.id_left/right` rewrites fixed them.
+  - Watch for `with_implicit exact f …` followed by an `(by …)` argument on the next line: the multi-line argument does not parse under `with_implicit`; test with
+    `with_implicit refine f … ?_` then `with_implicit rw […]`.
+  - Kernel-functor `map_comp` seams through `(F ⋙ groupCohomology.functor _ _ n).obj A` are ill-typed at `.implicit` after any rewrite
+    (Mathlib's `functor_obj` is not reducible): tagging our functor clears the `ours` part downstream but never the def-level flag.
+  - `python3 dashboard/generate.py --help` regenerates the dashboard (no argparse) — it is not a dry run.

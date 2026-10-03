@@ -6,9 +6,14 @@
    "fix": "API lemma `invConnecting_forget₂_map : (forget₂ _ (ModuleCat k)).map (invConnecting B H) = (resH0NatIso H).inv.app _ ≫ groupCohomology.δ _ 0 1 rfl := rfl` (in CFT/ProfiniteCohomology/ContinuousInfResDimShiftSES.lean, its only consumer here), and `layerInfResSESbGApp_eq` repointed from `simp only [invConnecting]; rfl` to `exact invConnecting_forget₂_map _ _`",
    "outcome": "seam removed in `layerInfResSESbGApp_eq`",
    "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResDimShiftSES: `layerInfResSESbGApp_eq` needs `[HomologicalComplex.homologyFunctor, Rep.quotientToInvariantsFunctor, groupCohomology.functor, CFT.Foundations.invConnecting]` in .lake/seams_all.json, no CFT constant in .lake/seams_all2.json; build green."
+  },
+  {
+   "fix": "Foundations copy of the API lemma: `invConnecting_forget₂_moduleCat_map (A H) : (forget₂ (Rep k (G ⧸ H)) (ModuleCat k)).map (invConnecting A H) = (resH0NatIso H).inv.app ((shiftUpShortComplex A).X₃) ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) 0 1 rfl := rfl` right after the def (distinct name: several Deflation files open both CFT.Foundations and CFT.ProfiniteCohomology); `invSESb`'s `hFinv` and `invConnectingNaturality`'s `hcA`/`hcA'` repointed from `simp only [Rep.forget₂_moduleCat_map, invConnecting]; rfl` to it",
+   "outcome": "`invConnectingNaturality` loses its `respectTransparency` marker and no longer needs `CFT.Foundations.invConnecting` (residual needs `groupCohomology.functor`, `Function.Injective`: convention). `invSESb` keeps its marker for an unrelated `groupCohomology.functor` spelling (see its annotation). The ProfiniteCohomology lemma stays.",
+   "evidence": ".lake/seams-ir-before.json: invConnectingNaturality declared, needs ⊇ [CFT.Foundations.invConnecting, CFT.Foundations.conjQuotientHom]; .lake/seams-ir-after2.json: hidden, needs [groupCohomology.functor, Function.Injective]."
   }
  ],
  "reason": "`invConnecting` is `Rep.ofHom` of a bundled intertwining map whose `isIntertwining'` field is a ~40-line tactic proof in CFT/Foundations/InflationRestriction.lean; it could also be tagged, but that re-elaborates every downstream module of InflationRestriction for one consumer seam, so the consumer-facing API lemma was given instead (the lemma could move to InflationRestriction.lean in a later Foundations pass).",
- "task": "port-profinitecohomology-l02-1",
- "date": "2026-09-30"
+ "task": "port-profinitecohomology-l02-1, port-debt-foundations-inflationrestriction-1",
+ "date": "2026-10-03"
 }

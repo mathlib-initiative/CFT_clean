@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l39-1
 title: "Port 1 ProfiniteCup module(s), import level 39, slab 15: CompatDeltaBothPosDiscStage2NegOne"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecup-l34-1, port-profinitecup-l37-1, port-profinitecup-l38-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,24 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 39).
+  2026-10-03 (port-profinitecup-l39-1): ported `CFT/ProfiniteCup/CompatDeltaBothPosDiscStage2NegOne.lean`.
+  Renames (map rows only; no map entries added): `fixedRep X W` -> `Rep.quotientToInvariants X W` (also in the
+  module docstring), `CFT.Foundations.tateCohomology` -> `tateCohomology`.
+  Tagged `Stage2OutputNegOne` `@[implicit_reducible]` (data-free `∃ … ∧ …` Prop bundle, twin of `Stage2Output`;
+  verdict dashboard/definitions/CFT.ProfiniteCup.Stage2OutputNegOne.json); unused `φ`/`hmn` kept via `let _ :=`.
+  The source passed the stage-2a `hbf` (composition form `b_conn ≫ f^W = ∂ ≫ b_lift`) straight to
+  `negConn_eq_tateProfiniteπ_tateProfiniteδ_negOne`, whose `hbf` is in `homCochainComplexMap`/`.d.hom` form: a hidden
+  ours seam on `CFT.Cup.homCochainComplexMap` (verdict api-lemma, port-cup-l08-1). Fixed with a private
+  `homCochainComplexMap_f_hom_eq_d_hom` (generic `H`, proved by `homCochainComplexMap_f_hom_apply` + local copy
+  `homCochainComplex_d_hom₅`). Both helpers are hidden Mathlib-only seams (linearYonedaObj carrier). Main theorem:
+  uncaptured (minimisation heartbeat timeout), ours-blocked check OK. No declared seams, no erw, no long proofs. GATE PASS.
+  Lessons:
+  - next time a consumer lemma takes a cochain identity in `homCochainComplexMap`/`homCochainComplex.d` form and the
+    producer gives `b ≫ f = ∂ ≫ b'`, state the conversion as a lemma over a generic finite `H` and apply it with `_`s:
+    at `G ⧸ W` both `rw [homCochainComplexMap_f_hom_apply]` and the explicit term fail (`?g`/argument type mismatch between
+    `(completeStandardComplex ℤ (G ⧸ W)).X i ⟶ A` and `↑((homCochainComplex A).X i)`), only `erw` fires there.
+  - watch for `ours-blocked FAIL` rows whose `err` starts `ARG <hyp>`: the named hypothesis is passed to a lemma stating it
+    in a different spelling — convert it with the wrapper's API lemma rather than chasing the unminimised `needs_ours`.
+  - next time, ~8 private copies of `homCochainComplex_d_hom` exist (CompatDeltaBothPosDisc*, Cup/TateConnectingCochain,
+    Cup/HomComplexConnecting): a public `CFT.Cup.homCochainComplex_d_hom_apply` next to `homCochainComplexMap_f_hom_apply`
+    in CochainDescent.lean would retire them.

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l31-2
 title: "Port 3 ClassFormations module(s), import level 31, slab 13: ResidualNormImageChainsTermLimit, TateProfiniteZeroPadicBridge, UNSurjectivityColumnLayerIsoContinuity"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l01-2, port-classformations-l03-1, port-classformations-l12-3, port-classformations-l15-3, port-classformations-l16-1, port-classformations-l16-2, port-classformations-l29-1, port-classformations-l30-2, port-classformations-l30-3, port-profinitecohomology-l06-2, port-profinitecohomology-l30-1]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 13; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,37 @@ description: |
 notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/RelativeHomTNPontryagin.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 54. Moved to `port-classformations-l54-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 31).
+  2026-10-03 (port-classformations-l31-2, worker): all three modules ported, green, warning-free, gate run below.
+  - ResidualNormImageChainsTermLimit: file-level `attribute [local instance] Fintype.ofFinite` replaced by a named
+    `noncomputable local instance` (NormImageChainsTermLimit idiom); `.types` knob on `residualChainsTermConeIsLimit`
+    dropped (not needed). Tagged `residualChainsTermDiagram`, `residualChainsTermCone` (Functor/Cone literals) here
+    and `residualNormImageTowerDiagram`, `residualCoeffModuleDiagram` in ResidualNormImageTowerLimit (Functor literal,
+    functor composite). Remaining hidden seam `residualChainsTermDiagram_map_comp_lapply` needs only `Set.Iic`:
+    annotated upstream.
+  - UNSurjectivityColumnLayerIsoContinuity: `fixedRep` -> `Rep.quotientToInvariants`, `CFT.Foundations.tateCohomology`
+    -> `tateCohomology` (both in the map); `letI`/`haveI` -> `let`/`have` (topologies stay as `let`); the two
+    deprecated, unused `simp only [coe_eq_toLinearMap]` lines deleted. Seams: convention only.
+  - TateProfiniteZeroPadicBridge: `fixedRep` -> `Rep.quotientToInvariants`; `TensorProduct.induction_on` ->
+    `inductionOn` (no `zero` case: one `erw` disappeared with it); 14 heartbeat options -> 5, each re-measured
+    (removed ones compile under 150000/15000); 13 wrappers + `padicZeroTensorBridge` tagged `@[implicit_reducible]`;
+    `invLimPrimary_equiv_invLim_ker_apply_coe` (rfl API lemma) replaces a `have := rfl; rw` ladder; extracted
+    `bTrans_eq_of_nsmul_eq`, `finite_invariants_quot_normFiltration`, `moduleFinite_invariants_toIntModule`,
+    `tateProfinite_zero_addEquiv_invLim_coe_apply` (duplicated sub-proofs). One declared `ours` seam left:
+    `tateProfiniteZero_padic_addEquiv_naturality` (needs `normPadicCofinalEquiv`, `tateProfiniteZero_padic_addEquiv`,
+    verdict difficult, restructure filed as port-classformations-l31-2-1). `erw` kept: three `map_add` rewrites in
+    `padicZeroTensorBridge_naturality` (each fails as `rw`, tested one at a time); `hx`, `hz` demoted to `rw`.
+  Lessons:
+  - Next time, a `set_option maxHeartbeats … in` is a declaration marker for seamcheck: a theorem that keeps a heartbeat
+    bump and needs a `CFT` definition is a *declared* `ours` seam and needs an annotation + verdict, so check the
+    seams of every bumped theorem, not only the hidden ones.
+  - Next time, re-measure inherited heartbeat bumps in one scratch compile: strip them all
+    (`sed '/^set_option (synthInstance\.)?maxHeartbeats [0-9]+ in$/d'` into `.lake/scratch/X.lean`, `lake env lean`),
+    keep only those that fail, then add file-level `maxHeartbeats 150000`/`synthInstance.maxHeartbeats 15000` to the
+    scratch copy for the headroom check (here 14 -> 5 in four compiles, ~25 s each).
+  - Watch for `rw [lemma _ _ x]` lines whose `_` proofs occur only on the right-hand side: they stay goals until a later
+    tactic assigns them, and the multigoal linter fires on every tactic in between; chaining the rewrites in one
+    `rw [a, b, c]` silences it without restating the proofs.
+  - Watch for `pkill -f <pattern>`: it matches the bash tool's own command line and kills the call (exit -15); find the
+    PID with `ps aux | grep "[p]attern"` instead.
+  - seamcheck on a 1400-line module with ~45 theorems took ~11 min (`--jobs 4`): run it under `nohup … &` and poll,
+    never inside a 600 s tool call, and do not rebuild the module while it runs.

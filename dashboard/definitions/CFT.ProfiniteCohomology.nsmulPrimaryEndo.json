@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.nsmulPrimaryEndo",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `nsmulPrimaryEndo` in CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean, with a comment saying why it is a wrapper",
+   "outcome": "worked: module builds green and warning-free; the seams it caused are gone",
+   "evidence": "before: seamcheck named `nsmulPrimaryEndo` in the load-bearing set of nsmulPrimaryEndo_bijective, invLimPrimary_coe_mem_pSylow (.lake/seams3.json); after tagging the 13 wrappers of the module: python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.ClassFormations.TateProfiniteZeroPadicBridge -> no hidden `ours` row with a captured load-bearing set; the module has no importer in this repository yet."
+  }
+ ],
+ "reason": "Transparent wrapper: the `codRestrict` of the composite `nsmulAddMonoidHom m ∘ subtype`.",
+ "task": "port-classformations-l31-2",
+ "date": "2026-10-03"
+}

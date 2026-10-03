@@ -1,0 +1,44 @@
+schema_version: "1"
+id: port-classformations-l31-2-1
+title: "Restructure normPadicCofinalEquiv / tateProfiniteZero_padic_addEquiv into composites of named terms (declared seam in TateProfiniteZeroPadicBridge)"
+status: open
+priority: default
+depends_on: []
+summary: "`tateProfiniteZero_padic_addEquiv_naturality` (CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean) must `unfold tateProfiniteZero_padic_addEquiv normPadicCofinalEquiv`, because both definitions are tactic-built equivalences whose final `exact` composite depends on proofs proved inside the tactic block. Extract those proofs as top-level lemmas so each definition becomes a composite of named terms (a transparent wrapper, taggable `@[implicit_reducible]`) or gets an `_eq`/`_apply` API lemma."
+description: |
+  Filed by `port-classformations-l31-2` (port of TateProfiniteZeroPadicBridge). Nothing in that
+  contribution is blocked; the seam is declared (`set_option maxHeartbeats 400000 in`, a core
+  option, counts as the marker) and annotated
+  `CFT.ClassFormations.TateProfiniteZeroPadicBridge::maxHeartbeats=400000::tateProfiniteZero_padic_addEquiv_naturality`.
+  Verdicts: dashboard/definitions/CFT.ProfiniteCohomology.normPadicCofinalEquiv.json and
+  dashboard/definitions/CFT.ProfiniteCohomology.tateProfiniteZero_padic_addEquiv.json (`deferred` to this task).
+
+  ## The seam
+  seamcheck on CFT.ClassFormations.TateProfiniteZeroPadicBridge: `tateProfiniteZero_padic_addEquiv_naturality`
+  needs `CFT.ProfiniteCohomology.tateProfiniteZero_padic_addEquiv` (CFT/ProfiniteCohomology/TateProfiniteNormMult.lean:408)
+  and `CFT.ProfiniteCohomology.normPadicCofinalEquiv` (CFT/ProfiniteCohomology/UniversalNorms.lean:1417).
+  The what-if run `seamcheck.py --assume <both>` (task l31-2) did NOT remove the row: the `Module ℤ` diamond
+  transport (`AddEquiv.toIntLinearEquiv`, `AddEquiv.toLinearEquiv`, Mathlib) is load-bearing too. So the realistic
+  goal is to take the two CFT definitions out of `needs` (leaving an `upstream` seam), not a Mathlib-grade proof.
+
+  ## Why it was not done in l31-2
+  `normPadicCofinalEquiv` ends with
+  `exact (invLimPrimary_equiv_invLim_ker B_ p hdir).trans ((invLimEquivOfCofinal (kerPrimary B_ p) Q hdirK hdirQ claimA claimB).trans (tensorPadic_equiv_invLim_padic' p).symm)`
+  where `hdirQ`, `hdirK`, `claimA`, `claimB` are local `have`s (claimB ~25 lines). An equation lemma cannot be stated
+  without naming them, and tagging a tactic-built definition is not a wrapper tag. Both definitions live in landed
+  modules with many importers (UniversalNorms is imported across ProfiniteCohomology/ClassFormations), so the
+  rebuild is large.
+
+  ## How to do it
+  1. In UniversalNorms.lean extract `padicFiltration_directed'` (hdirQ), reuse `kerPrimary_directed` (hdirK), and
+     extract `claimA`/`claimB` as top-level theorems over the same section variables (statements are already
+     written as the `have` types). Then `normPadicCofinalEquiv` is the displayed composite of named terms: tag it
+     `@[implicit_reducible]` with a wrapper comment (keep its signature byte-identical; the gate's sigdiff checks it).
+  2. Same for `tateProfiniteZero_padic_addEquiv` (TateProfiniteNormMult.lean): its hypotheses `hfin`/`hdir`/`hcof`
+     are short, `hcof` is already `exists_normFiltration_le_pow`; the `Module ℤ` bridge at the end is
+     `TensorProduct.congr` of an identity `toIntLinearEquiv`. Extract and tag.
+  3. Rebuild the importers (`lake build`), re-run
+     `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateProfiniteZeroPadicBridge`
+     (~10 min) and drop the annotation if the row is gone; set both verdict files to `restructured`.
+notes: |
+  Filed 2026-10-03 by port-classformations-l31-2.

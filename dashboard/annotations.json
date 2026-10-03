@@ -20,6 +20,25 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-classformations-l12-1). `TateCohomology.δ hSfix` is typed on `(S.map (Rep.quotientToInvariantsFunctor ℤ N)).Xᵢ`, the compatible-pair isos on `Sᵢ.quotientToInvariants N`; composing them unfolds Mathlib's `Rep.quotientToInvariantsFunctor`. Without the flag the `calc`/`rw [reassoc_of% key]` steps fail (`Did not find an occurrence of the pattern ((…).hom ≫ TateCohomology.δ hSfix m) ≫ ?h`). Fix upstream: a `quotientToInvariantsFunctor_obj` that is reducible, or state the δ-naturality on the functor-image spelling."
  },
+ "CFT.ClassFormations.ResidualNormImageChainsTermLimit::upstream::residualChainsTermDiagram_map_comp_lapply": {
+  "cause": "upstream",
+  "needs": [
+   "Set.Iic"
+  ],
+  "note": "Hidden seam with no `CFT` constant left after tagging `residualNormImageTowerDiagram`, `residualCoeffModuleDiagram` (ResidualNormImageTowerLimit) and `residualChainsTermDiagram`. `Set.Iic` unfolds because the index category `normImageHomIndex U = ↥(Set.Iic U)` is read as a subtype (`V.property : ↑V ∈ Set.Iic U` against the `≤` on `toOpenSubgroup`); Mathlib-design, roadmap only (same as the FlexibilityFibreSystem rows).",
+  "task": "port-classformations-l31-2",
+  "date": "2026-10-03"
+ },
+ "CFT.ClassFormations.TateProfiniteZeroPadicBridge::maxHeartbeats=400000::tateProfiniteZero_padic_addEquiv_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateProfiniteZero_padic_addEquiv",
+   "CFT.ProfiniteCohomology.normPadicCofinalEquiv"
+  ],
+  "note": "Declared by its `set_option maxHeartbeats 400000 in` (load-bearing: times out at the default budget). The proof `unfold`s the two tactic-built equivalences to rewrite with the three factor squares; neither is a wrapper and no equation lemma can be stated without the proofs local to `normPadicCofinalEquiv`'s tactic body; seamcheck `--assume` both still fails (the `Module ℤ` diamond transport `AddEquiv.toIntLinearEquiv` is load-bearing too). Verdicts: difficult (dashboard/definitions/); restructure filed as port-classformations-l31-2-1.",
+  "task": "port-classformations-l31-2",
+  "date": "2026-10-03"
+ },
  "CFT.ClassFormations.TateSnakeRepr::backward.isDefEq.respectTransparency.types=false::tateδ_scHomologyEquiv_symm_mk": {
   "cause": "upstream",
   "needs": [

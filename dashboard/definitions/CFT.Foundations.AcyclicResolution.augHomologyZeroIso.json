@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolution.augHomologyZeroIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; homologyπ_augHomologyZeroIso_hom_aug's ours set becomes [] (only Mathlib `HomologicalComplex.shortComplexFunctor'` remains: upstream)",
+   "evidence": "seamcheck .lake/seams5.json (needs [augKernelIso, augHomologyZeroIso]) vs .lake/seams6.json ([])"
+  }
+ ],
+ "reason": "Iso composite `homologyIsoSc' ≪≫ (asIsoHomologyπ hf).symm ≪≫ cyclesIsoKernel ≪≫ augKernelIso` of Mathlib isos; the `have`s are Prop arguments.",
+ "wrapper": "`R.Y.homologyIsoSc' 0 0 1 _ _ ≪≫ ((R.Y.sc' 0 0 1).asIsoHomologyπ _).symm ≪≫ (R.Y.sc' 0 0 1).cyclesIsoKernel ≪≫ R.augKernelIso`",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

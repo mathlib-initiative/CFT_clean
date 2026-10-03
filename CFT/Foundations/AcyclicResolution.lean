@@ -3197,6 +3197,12 @@ lemma pOne_seamZigZagOne :
     S.R₃.fixedPoints.homologyπ 1 ≫ S.δ_fp 1 2 rfl
         ≫ (S.R₁.fixedPointsHomologyCokerIso 0).hom
       = S.R₃.pOne ≫ S.seamZigZagOne := by
+  -- Length (rule 7): not intrinsic. About 50 of these lines rebuild the pullback zig-zag
+  -- locally (`ι₃`, `P`, `fst`, `snd`, `q`, `h`, `toSeam`),
+  -- duplicating the shared seamZZ* (n = 0) data.
+  -- Extracted so far: the descent step (`*ToSeam_eq_of` + the `*Snd_comp_seamZigZag*` lemma).
+  -- Remaining extraction: state the zig-zag steps directly on that data; task
+  -- port-debt-foundations-acyclicresolution-1-1.
   let F := Rep.invariantsFunctor k G
   have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
   have hT2 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 2) (S.R₁.acyclic 2 0)
@@ -3320,6 +3326,12 @@ zero. -/
 -- blueprint.tex foundations:acyclic-resolution (δ-square: source well-definedness n=1)
 lemma augCorestriction_comp_seamZigZagOne :
     (Rep.invariantsFunctor k G).map S.R₃.augCorestriction ≫ S.seamZigZagOne = 0 := by
+  -- Length (rule 7): not intrinsic. About 50 of these lines rebuild the pullback zig-zag
+  -- locally (`ι₃`, `P`, `fst`, `snd`, `q`, `h`, `toSeam`),
+  -- duplicating the shared seamZZ* (n = 0) data.
+  -- Extracted so far: the descent step (`*ToSeam_eq_of` + the `*Snd_comp_seamZigZag*` lemma).
+  -- Remaining extraction: state the zig-zag steps directly on that data; task
+  -- port-debt-foundations-acyclicresolution-1-1.
   let F := Rep.invariantsFunctor k G
   -- termwise invariants short exact sequences at levels 1, 2, 3
   have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
@@ -3619,6 +3631,12 @@ theorem les_δ_zero_comp_augH1CokerIso :
     (groupCohomology.H0Iso S.X.X₃).inv ≫ groupCohomology.δ S.hX 0 1 rfl
         ≫ S.R₁.augH1CokerIso.hom
       = -S.inducedZeroMap := by
+  -- Length (rule 7): not intrinsic. About 50 of these lines rebuild the pullback zig-zag
+  -- locally (`ι₃`, `P`, `fst`, `snd`, `q`, `h`, `toSeam`),
+  -- duplicating the shared augZZ* data.
+  -- Extracted so far: the descent step (`*ToSeam_eq_of` + the `*Snd_comp_seamZigZag*` lemma).
+  -- Remaining extraction: state the zig-zag steps directly on that data; task
+  -- port-debt-foundations-acyclicresolution-1-1.
   let F := Rep.invariantsFunctor k G
   -- termwise invariants short exact sequences at levels 0, 1, 2
   have hT0 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 0) (S.R₁.acyclic 0 0)
@@ -3744,6 +3762,12 @@ lemma pZero_seamZigZagZero :
         ≫ S.R₁.fixedPointsHomologyOneIso.hom
       = (S.R₃.fixedPoints.homologyπ 0 ≫ S.R₃.fixedPointsHomologyZeroIso.hom)
           ≫ S.seamZigZagZero := by
+  -- Length (rule 7): not intrinsic. About 50 of these lines rebuild the pullback zig-zag
+  -- locally (`ι₃`, `P`, `fst`, `snd`, `q`, `h`, `toSeam`),
+  -- duplicating the shared augZZ* data.
+  -- Extracted so far: the descent step (`*ToSeam_eq_of` + the `*Snd_comp_seamZigZag*` lemma).
+  -- Remaining extraction: state the zig-zag steps directly on that data; task
+  -- port-debt-foundations-acyclicresolution-1-1.
   let F := Rep.invariantsFunctor k G
   have hT0 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 0) (S.R₁.acyclic 0 0)
   have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
@@ -3988,6 +4012,12 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
     groupCohomology.δ (S.seamShortComplex_shortExact 0) 0 1 rfl
         ≫ (S.R₁.interiorH1CokerIso 0).hom
       = -((groupCohomology.H0Iso (S.R₃.seam 0)).hom ≫ S.seamZigZagOne) := by
+  -- Length (rule 7): not intrinsic. About 50 of these lines rebuild the pullback zig-zag
+  -- locally (`ι₃`, `P`, `fst`, `snd`, `q`, `h`, `toSeam`),
+  -- duplicating the shared seamZZ* (n = 0) data.
+  -- Extracted so far: the descent step (`*ToSeam_eq_of` + the `*Snd_comp_seamZigZag*` lemma).
+  -- Remaining extraction: state the zig-zag steps directly on that data; task
+  -- port-debt-foundations-acyclicresolution-1-1.
   let F := Rep.invariantsFunctor k G
   have hT1 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 1) (S.R₁.acyclic 1 0)
   have hT2 := invariantsShortExact_of_h1_isZero (S.termwise_shortExact 2) (S.R₁.acyclic 2 0)
@@ -4970,6 +5000,12 @@ the outer row isos `cokerHomologyRowIso m`/`(m+1)`).  This is the interior analo
 lemma π_seamCorestriction_comp_δ_coker (m : ℕ) :
     cokernel.π ((Rep.invariantsFunctor k G).map (S.R₃.seamCorestriction m)) ≫ S.δ_coker m
       = S.seamZigZag m := by
+  -- Length (rule 7): not intrinsic. About 50 of these lines rebuild the pullback zig-zag
+  -- locally (`ι₃`, `P`, `fst`, `snd`, `q`, `h`, `toSeam`),
+  -- duplicating the shared seamZZ* (n = m + 1) data.
+  -- Extracted so far: the descent step (`*ToSeam_eq_of` + the `*Snd_comp_seamZigZag*` lemma).
+  -- Remaining extraction: state the zig-zag steps directly on that data; task
+  -- port-debt-foundations-acyclicresolution-1-1.
   set F := Rep.invariantsFunctor k G with hF
   -- BLOCKMARKER: pullback zig-zag reconstruction (identical to `seamZigZag m`'s def)
   -- termwise invariants short exact sequences at levels m+2, m+3, m+4
@@ -5226,6 +5262,12 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
     groupCohomology.δ (S.seamShortComplex_shortExact (m + 1)) 0 1 rfl
         ≫ (S.R₁.interiorH1CokerIso (m + 1)).hom
       = -((groupCohomology.H0Iso (S.R₃.seam (m + 1))).hom ≫ S.seamZigZag m) := by
+  -- Length (rule 7): not intrinsic. About 50 of these lines rebuild the pullback zig-zag
+  -- locally (`ι₃`, `P`, `fst`, `snd`, `q`, `h`, `toSeam`),
+  -- duplicating the shared seamZZ* (n = m + 1) data.
+  -- Extracted so far: the descent step (`*ToSeam_eq_of` + the `*Snd_comp_seamZigZag*` lemma).
+  -- Remaining extraction: state the zig-zag steps directly on that data; task
+  -- port-debt-foundations-acyclicresolution-1-1.
   let F := Rep.invariantsFunctor k G
   have hT1 := invariantsShortExact_of_h1_isZero
     (S.termwise_shortExact (m + 2)) (S.R₁.acyclic (m + 2) 0)

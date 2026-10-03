@@ -1,0 +1,20 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolutionSES.cokerSnakeInput",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; δ_naturality_succ_succ_fixedPointsCoker and π_seamCorestriction_comp_δ_coker no longer need it (their declared rows now name only Mathlib `HomologicalComplex.HomologySequence.snakeInput`, cause upstream)",
+   "evidence": "seamcheck .lake/seams5.json vs .lake/seams6.json"
+  },
+  {
+   "fix": "also removing the def-level flag and the flags of the two consumers",
+   "outcome": "failed: the def's `w₀₂`/`w₁₃` `rw [Category.assoc]` find no pattern, and the consumers' `simp [cokerSnakeInput]` comm goals stay open (`(S.cokerHomologyRowIso m).hom ≫ (S.cokerHomologyRowIso m).inv ≫ lib.v₀₁ = lib.v₀₁` unsolved) because `lib.L₀`/`lib.v₀₁` are projections of Mathlib's untagged `@[simps]` `HomologySequence.snakeInput`",
+   "evidence": "lake build CFT.Foundations.AcyclicResolution, errors at the w₀₂/w₁₃ fields and the comm₀₁/comm₂₃ fields; flags restored"
+  }
+ ],
+ "reason": "Structure literal over the fields of Mathlib's `HomologySequence.snakeInput` with the outer rows replaced by `invariantsCokerShortComplex` through `cokerHomologyRowIso`: a transparent wrapper. The residual seam is Mathlib's `snakeInput` (upstream, in convention.json).",
+ "wrapper": "`{ L₀ := invariantsCokerShortComplex m, L₁ := lib.L₁, …, v₀₁ := (cokerHomologyRowIso m).inv ≫ lib.v₀₁, … }`",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

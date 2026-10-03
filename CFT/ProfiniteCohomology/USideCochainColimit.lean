@@ -229,6 +229,17 @@ noncomputable def uSideCochainBridgeNatIso (n : ℕ) :
       rw [uSideInflationMap, Iso.inv_hom_id_assoc]
       rfl)
 
+omit [TotallyDisconnectedSpace G] in
+/-- The degree-`U` component of the inverse of `uSideCochainBridgeNatIso` is the layer
+`finiteGroupCohomologyIso`.  Consumers rewrite with this instead of unfolding the
+`NatIso.ofComponents` construction. -/
+theorem uSideCochainBridgeNatIso_inv_app (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵖ) :
+    (uSideCochainBridgeNatIso A H n).inv.app U =
+      (finiteGroupCohomologyIso
+        (Rep.res ((layerHom H U.unop).range).subtype
+          (Rep.quotientToInvariants A (U.unop : Subgroup G))) n).hom :=
+  rfl
+
 end USideCochain
 
 end CFT.ProfiniteCohomology

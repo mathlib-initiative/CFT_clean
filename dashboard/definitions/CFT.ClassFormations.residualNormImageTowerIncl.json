@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualNormImageTowerIncl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/FlexibilityResidualNormImageFibreSystem.lean",
+   "outcome": "seam removed in residualNormImageTowerIncl_self, residualNormImageTowerIncl_comp",
+   "evidence": "seamcheck on CFT.ClassFormations.FlexibilityResidualNormImageFibreSystem: before the tag (.lake/seams.json) these theorems were hidden `ours` with this definition in `needs`; after (.lake/seams2.json) no CFT definition in any `needs`; module build green."
+  }
+ ],
+ "reason": "Transparent wrapper: one application `Rep.ofHom ⟨Submodule.inclusion (residualNormImage_tower_le F hWV hVU), fun _ => rfl⟩` (residual analogue of `layerNormImageTowerIncl`, tagged in port-classformations-l14-2). Residual needs after the tag are Mathlib-only (Submodule.inclusion/subtype, LinearMap.codRestrict, IntertwiningMap.comp/id).",
+ "task": "port-classformations-l28-1",
+ "date": "2026-10-02"
+}

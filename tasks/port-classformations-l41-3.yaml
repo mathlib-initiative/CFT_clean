@@ -59,3 +59,11 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 41).
+  Pointer from port-classformations-l29-2 (reviewer request): `unSnakeTargetLimitTopology_compactSpace`
+  (TateLESBoundaryZeroSnakeTargetTopology.lean, ~90-line closed-embedding proof at port-source) must be ported as an
+  instance of the diagram-level `ModuleCat.limit_compactSpace_iInf_induced`
+  (`CFT/ForMathlib/Algebra/Category/ModuleCat/Topology/Limits.lean`): for `D : J ⥤ ModuleCat k` with compact
+  Hausdorff `t j` and continuous `D.map f`, `⨅ j, induced (limit.π D j).hom (t j)` on `limit D` is compact.
+  Precedent: `unUnivNormFlexibilityLimitTopology_compactSpace` (UNFlexibilityLimitTopology.lean) is now that
+  one-liner. If `unSnakeTargetLimit`/its topology are plain defs over `limit (unSnakeTargetDiagram …)`, they are
+  transparent wrappers (tag `@[implicit_reducible]`) so the lemma applies without a seam.

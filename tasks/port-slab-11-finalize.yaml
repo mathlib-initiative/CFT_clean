@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-11-finalize
 title: 'Slab 11 finalize: verify the 31 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l24-1
@@ -65,3 +65,22 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.FiniteNakayamaTateCupIso, ClassFormations.FlexibilityResidualTransitionFunctoriality, ClassFormations.InvMap, ClassFormations.NormSystemMittagLeffler, ClassFormations.ReciprocityInflationBridge, ClassFormations.RelativeTateNakayama, ClassFormations.ResidualHomologyCompact, ClassFormations.TransitionNormColumnDelta, Cup.TateNegCupClass, Duality.FiniteLayerHomologyTransitionContinuous, ProfiniteCohomology.ContinuousInfResMidColimit, ProfiniteCohomology.CupProfinite, ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull, ProfiniteCohomology.LayerTransportNaturality, ProfiniteCohomology.TateRestrictionLimitPi, ProfiniteCup.DeflationTateNeg, ProfiniteCup.DeflationTateNegOne, TateNakayama.FiniteCoeffFiniteness, TateNakayama.SplittingModuleGroupIso, TateNakayama.TensorSes, ClassFormations.ReciprocityLayerData, ClassFormations.RelativeNakayamaTatePontryaginFaithful, C
+  2026-10-02 (finalize, worktree_000284, one session): 31 of the 50 listed modules landed (19 re-levelled to 44-52). Full build
+  green (4609 jobs); tracked sorries []; gate PASS. Slab seamcheck: 235 theorems, hidden ours 0, declared ours 1, hb-timeout 8 on both
+  bases (port/cft, 092770054); the PR's 15 other Lean files: 106 theorems, hidden ours 0, declared ours 0. The 8 hb-timeout rows
+  (seamcheck keeps only their count) were named by a strict-only re-run and re-checked at 40M: 6 pass, 2 were hidden ours seams, both
+  fixed: TateCorestrictionNaturality.tateLayerCor_naturality_atoms_zero (closing rfl -> conv rw with the legs' _coe lemmas, 838df9bfb)
+  and MixedTargetColimitIso.mixedTargetComparison_forget_eq_layerTransport (tagged mixedTargetForgetUSideIso, hSideWhiskerForgetIso;
+  verdicts tagged; 35952bf2b); both re-checked OK at 40M. 3 hidden uncaptured rows probed upstream-only OK. Def-level marker on
+  transitionColumnNegOneSystem annotated upstream (Rep.subrepresentation). Every declared ours row cites verdicts (2 difficult:
+  corLayerBridgeCoeffLinInv, normKerTowerFunctor). Report tasks/sources/slab-11-report.md, dashboard/slabs/slab-11.json. TechDebt:
+  §P11 + Part II §8/§10/§20/§21 sharpened; 10 tasks marked harvested. Filed non-blocking tool task port-slab-11-finalize-1
+  (seamcheck to record and re-check HB-TIMEOUT rows).
+  Lessons:
+  - Next time, treat `hb-timeout N` in a finalize as unmeasured rows, not noise: name them (strict-only re-render, ~20 s/module) and
+    re-check at 40M before the report — here 2 of 8 were hidden ours seams (TechDebt §20, stored-term probe bullet; §P11).
+  - Next time, run the 40M strict check (`continue` after the first `.implicit` check) before the two-run probe: it settles a clean row
+    in 24-510 s, while probe7d's default pass at 40M took 10-25 min per module.
+  - Watch for two probe7d runs on the same module: the script and `.rows` file are named per module, so the second clobbers the first;
+    give the copy a suffix (`probe7d_b.py`).
+  - Watch for `time` in the bash tool: `/bin/sh` has no `time` keyword (like brace expansion, Part I §3 rule 6); bracket with `date`.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualUNsubrepUDIncl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/FlexibilityUNCarrierBridge.lean",
+   "outcome": "seam removed in residual_un_inclusion_transport_naturality, residual_un_inclusion_deflationHomology_naturality",
+   "evidence": "seamcheck on CFT.ClassFormations.FlexibilityUNCarrierBridge: before the tags hidden `ours` = 7 theorems (needs listed this definition); after (.lake/seams.json) no CFT definition in any `needs` (8 hidden failures, all Mathlib-only); module build green, full `lake build` green."
+  }
+ ],
+ "reason": "Transparent wrapper: one application `Rep.ofHom ⟨Submodule.inclusion (Submodule.comap_mono _), fun _ => rfl⟩` (same shape as `layerNormImageTowerIncl`, tagged).",
+ "task": "port-classformations-l27-1",
+ "date": "2026-10-01"
+}

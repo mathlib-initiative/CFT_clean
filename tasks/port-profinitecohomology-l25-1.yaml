@@ -1,9 +1,9 @@
 schema_version: "1"
 id: port-profinitecohomology-l25-1
 title: "Port 5 ProfiniteCohomology module(s), import level 25, slab 11: ContinuousLayerTransportRes, LayerTransportCochainId, LayerTransportTermKernel, MixedTargetColimitIso, TateCorestrictionNaturality"
-status: open
+status: complete
 priority: default
-depends_on: [port-profinitecohomology-l01-3, port-profinitecohomology-l04-1, port-profinitecohomology-l07-1, port-profinitecohomology-l08-1, port-profinitecohomology-l08-2, port-profinitecohomology-l09-2, port-profinitecohomology-l11-2, port-profinitecohomology-l23-1, port-profinitecohomology-l24-1, port-ruling-contcohom-toprep]
+depends_on: [port-profinitecohomology-l25-1-1, port-profinitecohomology-l01-3, port-profinitecohomology-l04-1, port-profinitecohomology-l07-1, port-profinitecohomology-l08-1, port-profinitecohomology-l08-2, port-profinitecohomology-l09-2, port-profinitecohomology-l11-2, port-profinitecohomology-l23-1, port-profinitecohomology-l24-1, port-ruling-contcohom-toprep]
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 11 · chunk `port-profinitecohomology-l25-1` · import level 25 (all imports are already in this repository or in chunks this task depends on).
@@ -60,3 +60,68 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 25).
+  2026-10-02 session 1 (worktree_000275): FOUR of five modules landed, green, warning-free, gate-clean:
+  ContinuousLayerTransportRes, LayerTransportCochainId, LayerTransportTermKernel, TateCorestrictionNaturality.
+  MixedTargetColimitIso (reshaped, 633 lines) split into child `port-profinitecohomology-l25-1-1`
+  (this task now depends on it; when the child completes, this task only needs `status: complete`).
+  * Retired names repointed (applied mechanically with sigdiff's own regex): fixedRep /
+    CFT.ProfiniteCohomology.fixedRep → Rep.quotientToInvariants; infTransEquiv →
+    QuotientGroup.quotientQuotientEquivQuotient; in-proof `homology (…)` → `groupHomology (…)`
+    (TateCorestrictionNaturality, two `have` binders; port-source's `ProfiniteCohomology.homology` alias);
+    `CFT.Foundations.isIso_groupCohomology_map_of_mulEquiv` (not in this repo) → Mathlib
+    `(groupCohomology.mapIso e.symm (LinearEquiv.refl k _) _ j).isIso_hom` with `A`/`B` given explicitly
+    (without them: whnf timeout).
+  * Reshape: ContinuousLayerTransportRes uses port-source's defeq fixedRepTop = discreteModel ∘ fixedRep;
+    recorded in reshaped_modules.json (fgc_full applied to y → contLayerIso A W₀ n; continuousInf (res A) →
+    continuousInf (discreteModel (res A))). LayerTransportTermKernel adapted to the landed
+    layerTransportNatTrans whose component carries the extra `hSideCoeffIso` factor (e₃ := hSideCoeffIso.symm ≪≫ fgc).
+  * Tagged @[implicit_reducible] (verdict files dashboard/definitions/CFT.ProfiniteCohomology.<name>.json):
+    coeffCokerSystem, coeffCokerProj, coeffShortComplex, layerCoeffShortComplex, cokerLayerShortComplex,
+    transportBridge, coeffCokerδLevel, coeffCokerδNatTrans, layerTransportTermShortComplex (TermKernel);
+    uSideOrdinarySystem, hSideOrdinarySystem, ordinaryLayerTransportNatTrans, uSideBridgeNatIso,
+    hSideBridgeNatIso (CochainId); coeffComparisonModuleNatTrans (CoeffColimitIso); coeffCokerLayerSystem
+    (LayerTransportCokerCoeff); hSideCoeffIso, layerTransportNatTrans (LayerTransportNaturality, + app lemma
+    `layerTransportNatTrans_app`); layerTransportMap (LayerTransport). Hidden ours 12 → 0.
+  * Declared seams (annotated): LayerTransportTermKernel::layerTransportTermShortComplex_exact_levelwise (.types),
+    TateCorestrictionNaturality::tateLayerCor_naturality_atoms_neg, ::tateLayerCor_naturality_atoms_negOne_elem;
+    all their CFT needs carry api-lemma verdicts. Removed markers: coeffCokerδLevel_naturality (flag),
+    atoms_zero (flag), two private coset-sum lemmas (maxHeartbeats).
+  * `erw`: the two in LayerTransportTermKernel became `rw` (after the API lemmas `layerTransportTermShortComplex_f/_g`).
+  * `linter.unusedVariables false in` on three TateCorestrictionNaturality theorems whose port-source
+    statement has `fun x hx => …` with `x` unused (renaming changes the textual signature) — listed for Edison.
+  Session 1 gate: `bash scripts/port-gate.sh` → GATE PASS (hidden ours 0; hb-timeout 5 rows, not failing).
+  2026-10-03 session 2 (review round 1 fixes):
+  * tateLayerCor_naturality_atoms_neg: the eight inline generic `have`s became private top-level lemmas
+    (tateCompatPair_hom_eq_negHomology, tateCor_eq_negHomology, tateNegIsoHomology_eqToHom_conj,
+    eq_inv_comp_comp_hom_of_conj, tateCompatPair_negOne_hom_eq, tateCor_negOne_eq_mapQ,
+    deflationTateNegOne_eq_mapQ, modifiedHomologyZeroIso_eqToHom_conj); proof 224 → 95 lines (76 non-comment),
+    length comment rewritten. The `i ≤ -2` and `i = -1` versions of convCor/hEqConj cannot share a statement
+    (tateNegIsoHomology/groupHomology vs modifiedHomologyZeroIsoTateNegOne/Ĥ₀ mapQ). None of the extracted
+    lemmas needs the transparency marker.
+  * tateLayerCorNatTrans.naturality: the `have hsrc/htgt := rfl; rw` ladder replaced by `rw [corLayerSourceDiagram_map,
+    corLayerTargetDiagram_map]`; both diagrams (functor composites) tagged @[implicit_reducible] in
+    TateCorestrictionLimit.lean with rfl `_map` API lemmas; verdict files written.
+  * Simp-pruning debris and the two broken docstrings re-joined.
+  Gate (session 2): `bash scripts/port-gate.sh` → GATE PASS (full build green; 0 warnings; statements preserved; 80 theorems in 9 modules, hidden ours 0; hb-timeout 5, not failing). Task stays `open` behind child l25-1-1.
+  Lessons:
+  - Next time a chunk has one reshaped module of > 500 lines next to plain ones, split it off at the start:
+    the plain modules took the whole session (build + 2 seamcheck rounds ≈ 6 min each, warning pass ×4).
+  - Next time a port-source proof closes a NatTrans/NatIso component goal by `rfl`/`show`, add `_app` rfl lemmas
+    and tag the NatTrans/ShortComplex literal: `rw [NatIso.ofComponents_hom_app]` re-runs the `naturality`
+    auto-param (aesop) and fails; an `X_hom_app := rfl` lemma avoids it.
+  - Watch for landed components gaining a coefficient factor in the reshape (`layerTransportNatTrans` now ends in
+    `hSideCoeffIso.hom`): port-source `show … = continuousLayerTransportMap …` steps fail; cancel with
+    `hSideCoeffIso_hom_comp_contLayerIso_hom` or by unfolding `hSideCoeffIso`/`contLayerIso` with `rw`.
+  - Watch for instance drift when hoisting a `have` out of a `respectTransparency false` proof: inside the file the
+    `Fintype ↥K` for a subgroup resolves to `CFT.Foundations.instFintypeSubgroup`, the Foundations lemma carries
+    `Fintype.ofFinite`, and `simp`'s `Iso.hom_inv_id_assoc` no longer matches; restate the proof as
+    `rw [← Iso.inv_comp_eq, Iso.eq_comp_inv, Category.assoc]; exact <lemma>` (defeq at instance transparency).
+  - Watch for sigdiff's 40-line signature window (scripts/port_gate_check.py `sig_items`): wrapping long lines inside
+    a > 40-line statement shifts the cut and fails rule 5 although no token changed; re-merge short lines inside
+    the window until the first 40 lines carry port-source's tokens (`tateLayerCor_naturality_atoms_negOne_elem`).
+  2026-10-04 session 3 (worktree_000281): child port-profinitecohomology-l25-1-1 is complete
+  (MixedTargetColimitIso landed on port/cft); all five modules present on port/cft, sorry-free.
+  Full `lake build` green (4601 jobs), `bash scripts/port-gate.sh` re-run; status set to complete.
+  No Lean change in this session.
+  Lessons: none — this session only closed the parent after its child landed; the session-2 block above carries the lessons.
+  harvested: port-slab-11-finalize

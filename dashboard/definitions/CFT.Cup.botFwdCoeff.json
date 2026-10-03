@@ -1,0 +1,14 @@
+{
+  "definition": "CFT.Cup.botFwdCoeff",
+  "verdict": "tagged",
+  "tried": [
+    {
+      "fix": "@[implicit_reducible] on botFwdCoeff (a `≫` composite of `relabelIso.hom.f n`, `(res e).map a`, `botLayerCoeffFwdIso.hom`)",
+      "outcome": "botFwdCoeff_d_comp's goal-swapping `show` replaced by `rw [botFwdCoeff, botFwdCoeff, Functor.map_comp, Category.assoc, reassoc_of% key]`; botFwdCoeff_comp likewise rewritten through botLayerCoeffFwdIso_hom_naturality",
+      "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams5.json CFT.ProfiniteCup.CompatDeflLayerBotRelabel: hidden_needs_ours 0 (was 8 before the tags)"
+    }
+  ],
+  "reason": "Transparent wrapper: a composite of named morphisms.",
+  "task": "port-profinitecup-l28-1",
+  "date": "2026-10-02"
+}

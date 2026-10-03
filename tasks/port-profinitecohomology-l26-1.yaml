@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l26-1
 title: "Port 4 ProfiniteCohomology module(s), import level 26, slab 11: LayerTransportCokerCochainColim, LayerTransportColimHomologyU, LayerTransportHSideOrdinaryColim, TateCorestrictionLimitAssembly"
-status: open
+status: complete
 priority: default
 depends_on: [port-profinitecohomology-l07-1, port-profinitecohomology-l11-2, port-profinitecohomology-l11-3, port-profinitecohomology-l12-1, port-profinitecohomology-l13-1, port-profinitecohomology-l23-1, port-profinitecohomology-l25-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 11; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,27 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 26).
+  Session 1 (2026-10-05): all four modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS.
+  No retired names hit; no map entries; statements unchanged (sigdiff OK).
+  - LayerTransportCokerCochainColim: tagged `@[implicit_reducible]` cokerCochainMap, cokerCochainSystem,
+    cokerCochainCocone (mirrors of the tagged uSide* wrappers) and cokerCoeffModuleSystem (Functor.mk of
+    `ModuleCat.of`/`ofHom cokerCoeffMap`); the last tag is what let port-source's declaration-level
+    `respectTransparency.types false` on colim_cokerCochain_degree_isZero go (its `rw [ModuleCat.comp_apply]`
+    then matches). Unused `n` in cokerCochainSystem silenced with the `have _ := n;` idiom of uSideCochainSystem.
+    colim_cokerCochain_degree_isZero (~43 lines) carries the three-questions comment.
+  - LayerTransportColimHomologyU: tagged uSideInhomogContMap; uSideContCoeff seams cured with its existing
+    API lemma `uSideContCoeff_hom_toLinearMap` (verdict api-lemma, task l12-1).
+  - LayerTransportHSideOrdinaryColim: copied verbatim, clean.
+  - TateCorestrictionLimitAssembly: removed `attribute [local instance] Fintype.ofFinite` (unneeded), the
+    `respectTransparency.types false` on corestrictionCone (unneeded) and turned its `erw [← nat]` into `rw`;
+    tateProfiniteCor_of_nonpos/_of_pos use `rw [tateProfiniteCor]` + `simp only [hi, ↓reduceDIte]`
+    (verdict api-lemma; also clears the deprecated dif_pos/dif_neg).
+  Lessons:
+  - Next time a port-source declaration carries `respectTransparency.types false` and the build then fails on a
+    `rw [ModuleCat.comp_apply]` over `C.obj U` of a local `Functor.mk` system, tag that system
+    `@[implicit_reducible]` before reaching for `simp`/`change`: the tag alone restored the original `rw` chain.
+  - Next time a consumer closes `f x = if h : c then a else b`-style lemmas with `simp only [f, dif_pos h]`, use
+    `rw [f]` (equation lemma) then `simp only [h, ↓reduceDIte]`: the simp delta step is an `ours` seam on `f`.
+  - Watch for port-source `attribute [local instance] Fintype.ofFinite` lines that are dead: delete-and-build
+    first (here nothing needed it) before introducing a named private local instance (TateCorestrictionLimit).
+  harvested: port-slab-11-finalize

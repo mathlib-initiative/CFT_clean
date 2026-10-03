@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unFlexLayerTermIncl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/ResidualUNInclusionLayerCompact.lean",
+   "outcome": "works: the definition left the load-bearing sets of its consumers (unFlexLayer_homologyEquiv_descent, unFlexLayerTermIncl_mapsTo_cycles)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json <the five l29-2 modules> CFT.ClassFormations.UNCarrierHomologyCompact: hidden_needs_ours 6 -> 0 after the three tags and the repoint of residualHomologyCarrierEquiv consumers to its `_apply` API lemma; lake build of the modules green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: a projection `(unFlexScMap F U i).τ₂.hom` of the short-complex map (same shape as the tagged `unWholeLayerTermIncl`)",
+ "task": "port-classformations-l29-2",
+ "date": "2026-10-04"
+}

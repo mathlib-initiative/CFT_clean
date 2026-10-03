@@ -367,6 +367,12 @@
    "commit": "49aeac6c8",
    "date": "2026-10-02",
    "note": "59 modules; clean at slab level (430 theorems, hidden 0, declared 4); the PR carried Cup.TateExplicit (slab 10, landed early), whose 2 hidden ours seams were found by the stored-term probe and fixed before the merge (port-slab-10-fix-2); TechDebt §P9 + the slab-9 harvest"
+  },
+  {
+   "label": "Port slab 10 (PR #30)",
+   "commit": "092770054",
+   "date": "2026-10-02",
+   "note": "57 modules; clean at slab level (945 theorems, hidden 0, declared 9, 89 tags); one proof-only fix by the finalize (finiteLayerCompatSquare_negOne); the PR carried the 3 lessons the harvest budget had dropped (§F38 coverage check)"
   }
  ]
 }

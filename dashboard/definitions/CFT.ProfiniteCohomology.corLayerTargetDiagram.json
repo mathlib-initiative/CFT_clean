@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.corLayerTargetDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/TateCorestrictionLimit.lean: it is a transparent wrapper — the functor composite `corIndexIncl H ⋙ tateProfiniteDiagram A i hi` — plus the rfl API lemma `corLayerTargetDiagram_map` (its transition maps are `tateProfiniteTransition …`).",
+   "outcome": "WORKS: `tateLayerCorNatTrans.naturality` (TateCorestrictionNaturality) now rewrites with `corLayerSourceDiagram_map`/`corLayerTargetDiagram_map` instead of the `have hsrc … := rfl` / `rw` ladder (reviewer §C18); the `_map` lemmas typecheck by `rfl`.",
+   "evidence": "lake build CFT.ProfiniteCohomology.TateCorestrictionNaturality green, warning-free; seamcheck on CFT.ProfiniteCohomology.{TateCorestrictionLimit,TateCorestrictionNaturality} (.lake/seams3.json)."
+  }
+ ],
+ "reason": "Transparent wrapper (the functor composite `corIndexIncl H ⋙ tateProfiniteDiagram A i hi`); tagged in its defining module per PORT_STANDARD §5, with the `_map` API lemma consumers rewrite with.",
+ "task": "port-profinitecohomology-l25-1",
+ "date": "2026-10-03"
+}

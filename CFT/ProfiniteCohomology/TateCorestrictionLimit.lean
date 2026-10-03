@@ -1174,6 +1174,9 @@ sub-poset `{U ⊴ G : U ⊆ H}`: `U ↦ Ĥⁱ(H/(U∩H), (A↓H)^{U∩H})` with 
 transitions of `tateProfiniteDiagram (Rep.res H.subtype A) i hi`. This is the
 source inverse system of the Tate corestriction natural transformation. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (H-side deflation system reindexed by `U ↦ H∩U`)
+-- Transparent wrapper: a functor composite of known functors.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def corLayerSourceDiagram (i : ℤ) (hi : i ≤ 0) :
     CorIndex H ⥤ ModuleCat.{u} k :=
   corIndexIncl H ⋙ (restrictionONS_mono H).functor ⋙
@@ -1184,9 +1187,31 @@ noncomputable def corLayerSourceDiagram (i : ℤ) (hi : i ≤ 0) :
 `tateProfiniteDiagram A i hi`. This is the target inverse system of the Tate
 corestriction natural transformation. -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (G-side deflation system on `{U ⊆ H}`)
+-- Transparent wrapper: a functor composite of known functors.
+-- Declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def corLayerTargetDiagram (i : ℤ) (hi : i ≤ 0) :
     CorIndex H ⥤ ModuleCat.{u} k :=
   corIndexIncl H ⋙ tateProfiniteDiagram A i hi
+
+omit [CompactSpace G] [TotallyDisconnectedSpace G] [Finite (G ⧸ H)]
+    [TotallyDisconnectedSpace ↥H] in
+/-- The transition maps of `corLayerSourceDiagram`: the H-side deflation transitions. -/
+theorem corLayerSourceDiagram_map (i : ℤ) (hi : i ≤ 0) {V U : CorIndex H} (φ : V ⟶ U) :
+    (corLayerSourceDiagram A H i hi).map φ
+      = tateProfiniteTransition (Rep.res H.subtype A)
+          (V := restrictionONS H V.val) (U := restrictionONS H U.val)
+          (fun _ hx => Subgroup.mem_subgroupOf.mpr
+            (leOfHom φ (Subgroup.mem_subgroupOf.mp hx))) i hi :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] [Finite (G ⧸ H)] [CompactSpace ↥H]
+    [TotallyDisconnectedSpace ↥H] in
+/-- The transition maps of `corLayerTargetDiagram`: the G-side deflation transitions. -/
+theorem corLayerTargetDiagram_map (i : ℤ) (hi : i ≤ 0) {V U : CorIndex H} (φ : V ⟶ U) :
+    (corLayerTargetDiagram A H i hi).map φ
+      = tateProfiniteTransition A (V := V.val) (U := U.val) (leOfHom φ) i hi :=
+  rfl
 
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] [Finite (G ⧸ H)]
     [CompactSpace ↥H] [TotallyDisconnectedSpace ↥H] in

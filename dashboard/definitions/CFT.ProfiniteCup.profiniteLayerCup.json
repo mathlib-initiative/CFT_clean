@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.profiniteLayerCup",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: `(𝟙 ⊗ (iso.inv ≫ eqToHom)) ≫ tateCup … (tensorCoeff ≫ fixedRepMap φ) ≫ (iso).hom ≫ eqToHom` — a composite of known maps)",
+   "outcome": "works: the definition no longer appears in any `needs` of CFT.ProfiniteCup.Basic",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --upstream superset --out .lake/seams-basic.json CFT.ProfiniteCup.Basic (after tagging): the definition is in no theorem's `needs`; previously in the unfolded set of exists_profiniteCupPairing, exists_profiniteCupPairingPos, profiniteLayerCupPos_apply; lake build CFT.ProfiniteCup.Basic CFT.ProfiniteCup.CompatLeibnizCore green"
+  }
+ ],
+ "reason": "transparent wrapper: `(𝟙 ⊗ (iso.inv ≫ eqToHom)) ≫ tateCup … (tensorCoeff ≫ fixedRepMap φ) ≫ (iso).hom ≫ eqToHom` — a composite of known maps",
+ "task": "port-profinitecup-l26-1",
+ "date": "2026-10-02"
+}

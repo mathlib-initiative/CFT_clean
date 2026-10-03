@@ -105,8 +105,12 @@ of the ordinary-cohomology `layerTransportMap` across those two identifications.
 
 **This is the coefficient MAP of the two `U`-indexed direct systems, NOT a
 term-wise iso** (module docstring): `A^U ⊊ (res A)^{H∩U}` in general, so it becomes
-an isomorphism only after the colimit over `U` (`triviality-2-3-2-2`). -/
+an isomorphism only after the colimit over `U` (`triviality-2-3-2-2`).
+
+`@[implicit_reducible]`: a transparent wrapper — the composite of `layerTransportMap` with the
+two known isos `finiteGroupCohomologyIso` (as `uSideInflationMap`). -/
 -- blueprint.tex triviality:sylow (2) (continuous lift of the layer transport MAP)
+@[implicit_reducible]
 noncomputable def continuousLayerTransportMap (n : ℕ) :
     haveI : (U : Subgroup G).Normal := U.isNormal'
     haveI : ((U : Subgroup G).subgroupOf H).Normal := U.isNormal'.subgroupOf H

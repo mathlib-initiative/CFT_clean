@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l28-1
 title: "Port 2 ClassFormations module(s), import level 28, slab 12: FlexibilityResidualNormImageFactor, FlexibilityResidualNormImageFibreSystem"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l03-1, port-classformations-l07-1, port-classformations-l08-1, port-classformations-l08-2, port-classformations-l11-1, port-classformations-l14-2, port-classformations-l20-1, port-classformations-l24-1, port-classformations-l26-1, port-classformations-l27-1, port-classformations-l27-2, port-tatenakayama-l23-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,16 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteLayerDegOneTNPontryagin.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 48. Moved to `port-classformations-l48-2`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteLayerDegOneTNCharApply.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 49. Moved to `port-classformations-l49-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 28).
+  2026-10-02 (port-classformations-l28-1, complete): both modules ported, full build green, GATE PASS.
+  - FlexibilityResidualNormImageFibreSystem: `CFT.ProfiniteCohomology.homology` (deleted abbrev) -> `groupHomology` in the
+    `obj` field of `residualNormImageHomologyDiagram` and its module docstring (existing map row, TechDebt §C4 alias table).
+  - Tagged `@[implicit_reducible]`: `unNormImageInclusion` (Factor) and `residualNormImageTowerIncl` (FibreSystem), both one
+    `Rep.ofHom ⟨_, fun _ => rfl⟩` application; verdict files under dashboard/definitions/. Remaining hidden seams (5) are Mathlib-only.
+  - `omit [TotallyDisconnectedSpace G] in` on 6 theorems (unusedSectionVars); sigdiff does not flag omit lines. No seams declared, no erw,
+    no long proofs, no map entries added.
+  Lessons:
+  - next time, for `Rep.ofHom ⟨Submodule.inclusion/codRestrict …, fun _ => rfl⟩` wrappers, tag `@[implicit_reducible]` at once: it clears the
+    `_self`/`_comp`/factorisation `rfl`-by-`ext` seams with no proof edits (same outcome as layerNormImageTowerIncl, unInclusion).
+  - next time, add the `omit [TotallyDisconnectedSpace G] in` to every theorem of the ClassFormations flexibility files in one pass: the
+    linter reports them a few per rebuild (TechDebt.md Part I warnings table, `unusedSectionVars` row).
+  harvested: port-slab-11-finalize

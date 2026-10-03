@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unLayerHomologyEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in  `(ShortComplex.moduleCatHomologyIso (unLayerSc A U i)).toLinearEquiv.toAddEquiv` (same shape as the tagged `flexLayerHomologyEquiv`/`wholeLayerHomologyEquiv`)",
+   "outcome": "works: the definition left the load-bearing sets of its consumers (CFT/ClassFormations/UNCarrierHomologyCompact.lean:unSurjColumnδ_continuous (UNSurjectivityColumnBoundaryContinuity))",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json <the five l29-2 modules> CFT.ClassFormations.UNCarrierHomologyCompact: hidden_needs_ours 6 -> 0 after the three tags and the repoint of residualHomologyCarrierEquiv consumers to its `_apply` API lemma; lake build of the modules green, 0 warnings"
+  }
+ ],
+ "reason": "transparent wrapper: an iso relabel",
+ "task": "port-classformations-l29-2",
+ "date": "2026-10-04"
+}

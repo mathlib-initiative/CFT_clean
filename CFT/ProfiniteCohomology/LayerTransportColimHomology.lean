@@ -111,6 +111,24 @@ noncomputable def hSideLayerColimHomologyIso (hHc : IsClosed (H : Set G))
   -- Compare with the tautological colimit cocone of `hSideLayerSystem`.
   exact (colimit.isColimit (hSideLayerSystem A H hHc n)).coconePointUniqueUpToIso hwhisk
 
+omit [T2Space G] in
+set_option backward.isDefEq.respectTransparency false in
+/-- Layer component of `hSideLayerColimHomologyIso`: the colimit insertion at `j`
+followed by the comparison iso is the finite-layer bridge followed by `Hⁿ` of the
+finite-layer cocone leg at `H ∩ j`.  Consumers rewrite with this instead of unfolding
+the `coconePointUniqueUpToIso` construction. -/
+theorem ι_hSideLayerColimHomologyIso_hom (hHc : IsClosed (H : Set G)) (hA : IsDiscrete A)
+    (n : ℕ) (j : (OpenNormalSubgroup G)ᵒᵖ) :
+    haveI : CompactSpace ↥H := isCompact_iff_compactSpace.mp hHc.isCompact
+    colimit.ι (hSideLayerSystem A H hHc n) j ≫ (hSideLayerColimHomologyIso A H hHc hA n).hom
+      = (finiteLayerBridgeNatIso (Rep.res H.subtype A) n).hom.app
+            ((restrictionIndexFunctor H).obj j)
+          ≫ (homologyFunctorN (k := k) n).map
+              ((finiteLayerCochainCocone (Rep.res H.subtype A)).ι.app
+                ((restrictionIndexFunctor H).obj j)) := by
+  simp only [hSideLayerColimHomologyIso]
+  exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ j
+
 end HSide
 
 section USide
@@ -156,6 +174,19 @@ noncomputable def uSideLayerColimHomologyIso (n : ℕ) :
     (IsColimit.precomposeInvEquiv (uSideCochainBridgeNatIso A H n) _).symm hcoch
   -- Compare with the tautological colimit cocone of `uSideLayerSystem`.
   exact (colimit.isColimit (uSideLayerSystem A H n)).coconePointUniqueUpToIso hpre
+
+omit [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
+/-- Layer component of `uSideLayerColimHomologyIso`: the colimit insertion at `U`
+followed by the comparison iso is the inverse bridge followed by `Hⁿ` of the colimit
+insertion of the cochain system.  Consumers rewrite with this instead of unfolding the
+`coconePointUniqueUpToIso` construction. -/
+theorem ι_uSideLayerColimHomologyIso_hom (n : ℕ) (U : (OpenNormalSubgroup G)ᵒᵖ) :
+    colimit.ι (uSideLayerSystem A H n) U ≫ (uSideLayerColimHomologyIso A H n).hom
+      = (uSideCochainBridgeNatIso A H n).inv.app U
+        ≫ (homologyFunctorN (k := k) n).map (colimit.ι (uSideCochainSystem A H n) U) := by
+  simp only [uSideLayerColimHomologyIso]
+  exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ U
 
 end USide
 

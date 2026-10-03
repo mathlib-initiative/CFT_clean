@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l28-1
 title: "Port 4 ProfiniteCup module(s), import level 28, slab 12: CompatDeflLayerBotRelabel, CompatNegDiscReprBridge, LayerEvalPairingBridgeSwappedAlphaSeam, LayerEvalPairingBridgeTorsion"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l12-3, port-classformations-l16-3, port-cup-l07-1, port-profinitecohomology-l05-2, port-profinitecup-l17-1, port-profinitecup-l26-1, port-profinitecup-l27-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,40 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 28).
+
+  2026-10-02 (session 1): all four modules ported, full build green, GATE PASS.
+  - Retired names: `fixedRep X U` -> `Rep.quotientToInvariants X U` (map row, §C4); dropped `fixedRep` from the
+    `open CFT.ProfiniteCohomology (...)` lists; `(CFT.)Foundations.tateCohomology(Functor)` -> Mathlib root
+    `tateCohomology(Functor)` (map rows). No map entry added.
+  - File-level `attribute [local instance] Fintype.ofFinite` (CompatDeflLayerBotRelabel, CompatNegDiscReprBridge) ->
+    named private local instances; `Rep.hV2` local-instance lines deleted (dead, §C17); `Submodule.module` priority
+    100001 kept as a named private local instance in LayerEvalPairingBridgeTorsion only (needed by
+    `toLinearMap_injective`; SwappedAlphaSeam builds without it).
+  - Tagged `@[implicit_reducible]` (verdict files written): `Cup.resTensorIso` (Iso.refl relabel), `Cup.relabelφ`,
+    `Cup.botFwdCoeff` (composites), `Cup.DiagonalApprox.relabel` (structure literal), `Cup.botLayerCoeffFwdIso`
+    (mkIso of a named equiv), `ProfiniteCup.residualBridge` (composite), `ProfiniteCup.cruxHom` (ShortComplex.Hom
+    literal, in LayerDualColumnDeltaNaturality). `botLayerSourceCoeffLinearEquiv` (Deflation, 444 dependents): api-lemma
+    verdict, consumers repointed through `botLayerCoeffFwdIso_hom_hom_apply`. New API `layerHomFixedRepIso_inv_hom_apply`
+    (HomLayerFinGenRep, rfl) under layerHomLinearEquiv's existing api-lemma verdict.
+  - Golf: with relabelφ/resTensorIso tagged, the ~200-line term-mode calc proofs of `relabelφ_chain_termL/R` and the
+    `chain`/`aug` fields of `DiagonalApprox.relabel` became `rw` chains (file 1124 -> ~745 lines). Two `erw` became `rw`
+    (under the existing `.types false` markers, which stay load-bearing: annotated `upstream`).
+  - Torsion: step 1 of `profiniteLayerCup_evalPairing_bridge_torsion` extracted as `residualBridge_tensorCoeff_compat`
+    (declared, construction: tensorCoeff/unSurjColumnResidualLayerRepIso verdicts cited); the main theorem builds
+    without its marker but its term still fails .implicit (DEFAULT-FAIL at 400k), so it stays declared (tateCup/tensorCoeff
+    verdicts cited). 2 `erw` kept (IntertwiningMap.tensor_apply, Cup.evalPairing_hom_tmul: rw finds no occurrence).
+  - Linter: `omit [...] in` for unused section instances (precedent l27-1), long lines wrapped, `haveI` -> `have`,
+    goal-changing `show` -> `rw`/`change`, unused simp args dropped (removed a `linter.unusedSimpArgs false in`).
+  - Long proofs: Length comments on DiagonalApprox.relabel (~95, two fields), residualBridge_apply_eq_tau1 (~70),
+    profiniteLayerCup_evalPairing_bridge_torsion (~85); all necessary, nothing further to extract.
+  Lessons:
+  - Next time a port-source proof is a long term-mode `congrArg`/`Category.assoc` calc "to avoid rw across a junction",
+    tag the composite defs it unfolds `@[implicit_reducible]` first and retry a plain `rw` chain: here 2×200-line
+    calcs collapsed to 3 lines each (`rw [Functor.map_comp, …, hsub, reassoc_of% heq, relabelφ]; simp only [Category.assoc]`).
+  - Watch for `simp only [f, Functor.map_comp]` on a tagged def: simp's projection reduction turns
+    `(Rep.resFunctor e).map x` into `Rep.resMap e x`, after which `.map`-stated lemmas no longer match; use `rw [f]`.
+  - Next time a declared theorem's marker is only needed by one sub-`have`, extract that `have` as a lemma carrying the
+    marker: the parent then builds without it (check the parent still passes .implicit before dropping the declaration).
+  - Watch for `erw` in comments: seamcheck's `weak_markers` greps the proof text, so a comment saying "port-source used
+    `erw`" reports an erw that is not there.
+

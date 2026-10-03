@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.coeffComparisonModuleNatTrans",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/CoeffColimitIso.lean: it is a transparent wrapper — a `NatTrans` literal with `app U := ModuleCat.ofHom (Submodule.inclusion _)`.",
+   "outcome": "WORKS: the consumers that had to unfold it (coeffShortComplex_shortExact (LayerTransportTermKernel)) no longer list it in their seamcheck load-bearing set.",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.{LayerTransportTermKernel,LayerTransportCochainId,TateCorestrictionNaturality,ContinuousLayerTransportRes} before (.lake/seams.json: hidden ours 12) and after the tags (.lake/seams2.json: hidden ours 0); targeted lake build green, full lake build green."
+  }
+ ],
+ "reason": "Transparent wrapper (a `NatTrans` literal with `app U := ModuleCat.ofHom (Submodule.inclusion _)`); tagged in its defining module per PORT_STANDARD §5.",
+ "task": "port-profinitecohomology-l25-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerTransportTermShortComplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportTermKernel.lean: it is a transparent wrapper — `ShortComplex.mk (coeffCokerδNatTrans …) (layerTransportNatTrans …) _` (API lemmas `layerTransportTermShortComplex_f`/`_g`).",
+   "outcome": "WORKS: the consumers that had to unfold it (layerTransportTermShortComplex_exact_levelwise) no longer list it in their seamcheck load-bearing set.",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.{LayerTransportTermKernel,LayerTransportCochainId,TateCorestrictionNaturality,ContinuousLayerTransportRes} before (.lake/seams.json: hidden ours 12) and after the tags (.lake/seams2.json: hidden ours 0); targeted lake build green, full lake build green."
+  }
+ ],
+ "reason": "Transparent wrapper (`ShortComplex.mk (coeffCokerδNatTrans …) (layerTransportNatTrans …) _` (API lemmas `layerTransportTermShortComplex_f`/`_g`)); tagged in its defining module per PORT_STANDARD §5.",
+ "task": "port-profinitecohomology-l25-1",
+ "date": "2026-10-02"
+}

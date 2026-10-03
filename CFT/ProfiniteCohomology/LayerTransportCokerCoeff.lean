@@ -301,6 +301,7 @@ The functor `U ↦ Hⁿ_cont(HU/U, coker_U)` on the poset of open normal subgrou
 `uSideLayerSystem` / `hSideLayerSystem`, so its colimit can be identified via
 `homologyFunctor_preservesFilteredColimits` / `homologyColimitIso`. -/
 -- blueprint.tex triviality:sylow (2), prop:colim-finite (coker-side direct system over U)
+@[implicit_reducible]
 noncomputable def coeffCokerLayerSystem (n : ℕ) :
     (OpenNormalSubgroup G)ᵒᵖ ⥤ ModuleCat.{u} k where
   obj U :=

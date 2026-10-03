@@ -202,6 +202,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/ContinuousLayerTransportRes.lean": {
+   "reason": "uses port-source's defeq fixedRepTop A U = discreteModel (fixedRep A U) (TechDebt.md §21): the class y lives in (finiteLayerSystemCont A n).obj W₀ = continuousCohomology n ((relInvariantsFunctor k W₀).obj (discreteModel A)), so finiteGroupCohomologyIso (fixedRep A W₀) n applied to y becomes the layer identification contLayerIso A W₀ n (port-source's own contLayerIso, statement unchanged there; = the relabelling iso relInvariantsDiscreteModelIso on cohomology, then finiteGroupCohomologyIso), and the H-side cocone leg continuousInf (Rep.res H.subtype A) becomes continuousInf (discreteModel (Rep.res H.subtype A)); names, hypotheses and content preserved; added by port-profinitecohomology-l25-1",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/ContinuousRestriction.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
@@ -211,6 +218,13 @@
   },
   "CFT/ProfiniteCohomology/CupColimitCont.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/CupProfinite.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): profiniteCup's type uses the functor-level (continuousCohomology k G p).obj (discreteModel A), and profiniteCup_continuousInf the Rep-valued continuousInf A p U.unop; reshaped to continuousCohomology p (discreteModel A) and continuousInf (discreteModel A) p (U.unop : Subgroup G). Added by port-profinitecohomology-l24-1 (not on the original list).",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},
@@ -281,6 +295,13 @@
   },
   "CFT/ProfiniteCohomology/LayerTransportCont.lean": {
    "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep): the type of continuousLayerTransportMap is `(forgetTopModuleCat k).obj ((continuousCohomology k X n).obj (discreteModel M))` on both sides, now the object-level `continuousCohomology n (discreteModel M)` (the source type of the landed finiteGroupCohomologyIso it composes with); added by port-profinitecohomology-l09-2 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/LayerTransportNaturality.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): at port-source the H-side layer coefficient fixedRepTop (res A) (H∩U) of hSideLayerSystem was definitionally discreteModel (fixedRep (res A) (H∩U)), the codomain of continuousLayerTransportMap; on TopRep the two are only isomorphic ((relInvariantsFunctor k _).obj (discreteModel _) vs discreteModel (Rep.quotientToInvariants _ _), relInvariantsDiscreteModelIso). continuousLayerTransportMap_naturality and the components of layerTransportNatTrans therefore compose the transport with the new coefficient identification hSideCoeffIso (+ API lemma hSideCoeffIso_hom_comp_contLayerIso_hom); names, hypotheses and the natural-transformation type are unchanged. Added by port-profinitecohomology-l24-1 (not on the original list).",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},

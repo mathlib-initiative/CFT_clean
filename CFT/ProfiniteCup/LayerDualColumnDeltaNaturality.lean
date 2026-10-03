@@ -223,6 +223,7 @@ theorem cruxRight_shortExact
 legs `τ₂`, `τ₃` are the inverted carrier bridges; its torsion leg `τ₁` is the
 unique lift of `cruxLeft.f ≫ τ₂` through the mono `cruxRight.f` (short-exactness
 of the right column), requiring no freeness on `A'' = SA.X₃`. -/
+@[implicit_reducible]
 noncomputable def cruxHom
     (hSA_V : (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
       (V.toSubgroup : Subgroup G))).ShortExact)

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uContHomColimIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] uContHomColimIso hContHomColimIso` after the definitions (LayerTransportColimitHomologyIdentify)",
+   "outcome": "no longer load-bearing: `colimMap_ordinaryLayerTransportNatTrans_eq` needed {hContHomColimIso, uContHomColimIso} and now passes the strict check; module stays green",
+   "evidence": ".lake/seams1.json (before) vs .lake/seams3.json (after): seamcheck CFT.ProfiniteCohomology.LayerTransportColimitHomologyIdentify"
+  }
+ ],
+ "reason": "Transparent wrapper: `preservesColimitIso (homologyFunctorN n) (uSideContCochainSystem A H)` under a `haveI` of the `preservesColimitsOfShape` instance — a Mathlib iso relabelled.",
+ "task": "port-profinitecohomology-l28-1",
+ "date": "2026-10-06"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unNormImageInclusion",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/FlexibilityResidualNormImageFactor.lean",
+   "outcome": "seam removed in unInclusion_eq_unNormImageInclusion_comp",
+   "evidence": "seamcheck on CFT.ClassFormations.FlexibilityResidualNormImageFactor: before the tag (.lake/seams.json) these theorems were hidden `ours` with this definition in `needs`; after (.lake/seams2.json) no CFT definition in any `needs`; module build green."
+  }
+ ],
+ "reason": "Transparent wrapper: one application `Rep.ofHom ⟨LinearMap.codRestrict (range (F.residualNormTransitionMap hVU)) (Submodule.inclusion (F.layerUniversalNorms_le U)) _, fun _ => rfl⟩` (corestriction of the tagged `unInclusion`). Residual needs after the tag are Mathlib-only (IntertwiningMap.comp, Rep.subtype, Submodule.subtype, LinearMap.codRestrict).",
+ "task": "port-classformations-l28-1",
+ "date": "2026-10-02"
+}

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l27-1
 title: "Port 1 ClassFormations module(s), import level 27, slab 12: FlexibilityUNCarrierBridge"
-status: open
+status: complete
 priority: default
 depends_on: [port-classformations-l11-1, port-classformations-l22-1, port-classformations-l23-1, port-classformations-l24-1, port-classformations-l24-2, port-classformations-l25-1, port-classformations-l26-1, port-finitereciprocity-l01-1, port-profinitecohomology-l01-6, port-profinitecohomology-l02-1, port-profinitecohomology-l07-2, port-profinitecohomology-l20-1, port-profinitecup-l26-1]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 12; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,27 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerNakayamaTatePontryagin.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 49. Moved to `port-classformations-l49-2`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonposResidualPrimalMatchMid.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 47. Moved to `port-classformations-l47-3`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 27).
+  2026-10-01 (worker, session 1): `FlexibilityUNCarrierBridge` ported, green, GATE PASS.
+  Retired names: `groupHomology_map_hom_congr ?_ _ _ ?_ n` → `groupHomology.map_congr ?_ ?_ n` (TechDebt.md Part III §C8);
+  `infTransEquiv` → `QuotientGroup.quotientQuotientEquivQuotient`; `CFT.ProfiniteCohomology.homology` → `groupHomology`;
+  `fixedRep A U` → `Rep.quotientToInvariants A U`; deprecations `Set.mem_setOf_eq` → `Set.mem_ofPred_eq`,
+  `Rep.res_map_hom_toLinearMap` → `Rep.resMap_hom_toLinearMap`. No map entries added.
+  The four source `set_option backward.isDefEq.respectTransparency.types false in` (BUMP knob) were not load-bearing: removed.
+  Tagged `@[implicit_reducible]`: unInclusion, residualUNsubrepUDIncl, residualHomologyFibreObj, residualHomologyFibreFunctor,
+  residualNormImageRep, residualNormImageSubtype (this module) and layerUniversalNormsTransitionHomology
+  (GeneralDegreeNormKernelDescent; UN twin of the tagged flexibilityResidualTransitionHomology). Verdicts under dashboard/definitions/.
+  Seams on restrictedCoeffNormLE/Pre and residualHomologyFibreSet (api-lemma verdicts) removed by using
+  restrictedCoeffNormLE_coe, restrictedInfTransCoeffLinearEquiv_restrictedCoeffNormLE and mem_residualHomologyFibreSet.
+  Remaining 8 hidden seams are Mathlib-only (IntertwiningMap.comp, Submodule.inclusion, Set.singleton, …). 0 declared seams.
+  Long proofs: compactSpace / exists_residualNormImage_coeff_factor / range_…_le_residualNormImage carry the three-questions
+  comment; the last was shortened ~100 → ~55 lines by folding the restated `h1` into `key` (unfold + rw chain).
+  Lessons:
+  - next time, delete BUMP-era `respectTransparency.types false in` knobs first and rebuild: on this module all four were dead
+    (the rc3 fixes landed upstream of it), so the module needed no markers at all.
+  - next time, for a residual/UN twin of an already-ported definition, look up the twin's verdict under dashboard/definitions/
+    (e.g. homologyFibreObj, layerNormImageRep, layerNormImageTowerIncl) and apply the same verdict: 7 tags cost one rebuild.
+  - next time, when a proof needs an `api-lemma`-verdict definition (restrictedCoeffNormLE), feed the `_coe` lemma all explicit
+    arguments in an `Eq.trans` chain; with `_` placeholders elaboration fails to synthesize the compatibility hypotheses.
+  - next time, unused-section-variable warnings from port-source (`[TotallyDisconnectedSpace G]`) are fixed with `omit … in`
+    above the docstring; sigdiff reads only the declaration header, so it is not a statement change.
+  harvested: port-slab-11-finalize

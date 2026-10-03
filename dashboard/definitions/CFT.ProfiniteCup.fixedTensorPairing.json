@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.fixedTensorPairing",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the def (CFT/ProfiniteCup/CompatLeibnizCore.lean): its body is the composite `tensorCoeff A B W ≫ fixedRepMap (A ⊗ B) C φ W` of two existing maps, a transparent wrapper",
+   "outcome": "WORKS: before, `fixedTensorPairing_sq_left` and `fixedTensorPairing_sq_right` were hidden FAIL rows needing only this def; after the tag both pass the strict check; module builds without warnings",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 2 --cache none --upstream superset --out .lake/seams-compat.json CFT.ProfiniteCup.CompatLeibnizCore (only remaining FAIL: deflLayer_chainLeibniz_left, upstream-only Rep.quotientToInvariantsFunctor)"
+  }
+ ],
+ "reason": "Composite of two known morphisms; tagging is the standard fix for a transparent wrapper.",
+ "task": "port-profinitecup-l26-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+  "definition": "CFT.ProfiniteCohomology.corestrictionπApp",
+  "verdict": "tagged",
+  "tried": [
+    {
+      "fix": "@[implicit_reducible] on corestrictionπApp (`haveI` Normal instance; `tateProfiniteπ (Rep.res H.subtype A) i hi (restrictionONS H W.obj) ≫ tateLayerCor A H W.obj W.property i`)",
+      "outcome": "the `IsLimit.fac` leg in CorestrictionNaturality.tateProfiniteCorNonpos_comp_tateProfiniteπ and the `change` in corestrictionCone's naturality proof check at `.implicit`; TateCorestrictionLimitAssembly 0 seamcheck failures",
+      "evidence": "seamcheck CFT.ProfiniteCohomology.TateCorestrictionLimitAssembly CFT.ProfiniteCup.CorestrictionNaturality: no `ours` in any residual"
+    }
+  ],
+  "reason": "Transparent wrapper: the composite of two named morphisms.",
+  "task": "port-profinitecup-l27-1",
+  "date": "2026-10-02"
+}

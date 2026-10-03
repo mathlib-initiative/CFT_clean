@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.hSideWhiskerForgetIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/MixedTargetColimitIso.lean (both definitions tagged together)",
+   "outcome": "`mixedTargetComparison_forget_eq_layerTransport` (MixedTargetColimitIso), before: hb-timeout row at the default 400k units (seamcheck stores only the count; named by a strict-only re-run); stored-term probe at 40M: upstream-only-allowed FAIL (ARG Eq.mpr (id (congrArg … (forgetTopModuleCat k).mapIso (mixedTargetForgetUSideObjIso …)).inv … mixedTargetComparison_forget_eq_layerTransport_app …))), all-s0-allowed OK; s0's ours = mixedTargetForgetUSideIso, hSideWhiskerForgetIso, continuousCohomologyCochainsTransport, mixedTargetForgetUSideObjIso. The proof unfolds both isos with `simp only [mixedTargetForgetUSideIso, hSideWhiskerForgetIso, …]`. After tagging both: strict `.implicit` check OK at 40M units with nothing allowed (133 s). Module builds; no dependents.",
+   "evidence": "PROBE_ROOT=$PWD python3 .lake/probe7d_b.py CFT.ProfiniteCohomology.MixedTargetColimitIso 40000000 … (before); python3 .lake/strict40.py CFT.ProfiniteCohomology.MixedTargetColimitIso 40000000 CFT.ProfiniteCohomology.mixedTargetComparison_forget_eq_layerTransport -> STRICT OK (after)"
+  }
+ ],
+ "reason": "Transparent wrapper: `Iso.refl _` between two spellings of the same functor (its docstring: the identification is definitional), the shape TechDebt §8 tags at sight.",
+ "task": "port-slab-11-finalize",
+ "date": "2026-10-02"
+}

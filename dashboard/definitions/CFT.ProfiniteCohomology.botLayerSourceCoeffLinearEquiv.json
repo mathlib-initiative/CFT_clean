@@ -1,0 +1,14 @@
+{
+  "definition": "CFT.ProfiniteCohomology.botLayerSourceCoeffLinearEquiv",
+  "verdict": "api-lemma",
+  "tried": [
+    {
+      "fix": "Repointed botLayerCoeffFwdIso_hom_naturality (CompatDeflLayerBotRelabel) through the rfl carrier API botLayerCoeffFwdIso_hom_hom_apply (`rw`, never `simp`) plus a local value formula for fixedRepMap, instead of `Rep.hom_ext; rfl`; botFwdCoeff_comp now rewrites with that naturality lemma.",
+      "outcome": "botLayerSourceCoeffLinearEquiv no longer in any needs set of CompatDeflLayerBotRelabel; residual needs Mathlib-only (Rep.quotientToInvariantsFunctor, Submodule.subtype, LinearMap.codRestrict).",
+      "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --out .lake/seams5.json CFT.ProfiniteCup.CompatDeflLayerBotRelabel: hidden_needs_ours 0 (was 8 before the tags)"
+    }
+  ],
+  "reason": "A LinearEquiv `where`-structure in CFT.ProfiniteCohomology.Deflation (444 dependent modules); tagging it would force a rebuild of half the tree for two consumers, while the iso it feeds already has rfl carrier lemmas (botLayerCoeffFwdIso_hom_hom_apply / _inv_hom_apply) that consumers rewrite with.",
+  "task": "port-profinitecup-l28-1",
+  "date": "2026-10-02"
+}

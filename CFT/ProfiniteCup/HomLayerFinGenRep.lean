@@ -105,6 +105,8 @@ noncomputable def layerHomApplyMV
 compose `Φ` with the inclusion `M ↪ M^V` (source) and the value inclusions
 `N_V C ↪ C^V ↪ C` (target).  Its values land in `N_V C ⊆ C`. -/
 -- blueprint.tex rem:profinite-cup-fingen (image hom `M → N_V C ⊆ C`)
+-- `@[implicit_reducible]`: a transparent wrapper (a `∘ₗ` composite of named linear maps).
+@[implicit_reducible]
 noncomputable def layerHomFwd
     (Φ : ↑(homRep (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V))) :
     ↑(homRep M C) :=
@@ -409,6 +411,13 @@ forward direction of `layerHomFixedRepIso` is the packaged forward image
 @[simp] theorem layerHomFixedRepIso_hom_hom_apply [Module.Finite ℤ M] [Module.Free ℤ M]
     (φ : ↑(homRep (Rep.quotientToInvariants M V.toSubgroup) (layerUniversalNormsRep C V))) :
     (layerHomFixedRepIso M C V hVfix).hom.hom φ = layerHomFwdRep M C V hVfix φ := rfl
+
+/-- **Underlying-hom value of the inverse iso.**  On the underlying carriers, the
+inverse direction of `layerHomFixedRepIso` is `layerHomInv` (so consumers never unfold
+`layerHomLinearEquiv`). -/
+@[simp] theorem layerHomFixedRepIso_inv_hom_apply [Module.Finite ℤ M] [Module.Free ℤ M]
+    (Ψ : ↑(layerUniversalNormsRep (homRep M C) V)) :
+    (layerHomFixedRepIso M C V hVfix).inv.hom Ψ = layerHomInv M C V hVfix Ψ := rfl
 
 -- Declared upstream seam: `Rep.subtype` carries its sub-`ℤ`-module through
 -- `Submodule.module` while the target carries `Rep.hV2`; at `.implicit` the unfolded

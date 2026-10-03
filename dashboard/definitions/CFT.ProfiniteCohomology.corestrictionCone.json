@@ -1,0 +1,14 @@
+{
+  "definition": "CFT.ProfiniteCohomology.corestrictionCone",
+  "verdict": "tagged",
+  "tried": [
+    {
+      "fix": "@[implicit_reducible] on corestrictionCone (`Cone.mk` of the named apex `tateProfinite (Rep.res H.subtype A) i` and legs `corestrictionπApp`, plus the naturality proof — the `ShortComplex.mk`-of-known-maps shape) + `@[simp] corestrictionCone_π_app : (corestrictionCone A H i hi).π.app W = corestrictionπApp A H i hi W := rfl`",
+      "outcome": "CorestrictionNaturality.tateProfiniteCorNonpos_comp_tateProfiniteπ no longer needs `set_option backward.isDefEq.respectTransparency.types false in` (its `simp only [Category.assoc, eqToHom_trans_assoc]` failed with 'simp made no progress … target expression is not type-correct under the implicit transparency', because `tateProfiniteCorNonpos`'s body types `IsLimit.lift (corestrictionCone …)` at `(corestrictionCone …).pt`); seamcheck: no `ours` in the residual (Eq.mpr/eqToHom only)",
+      "evidence": "lake build CFT.ProfiniteCup.CorestrictionNaturality green without the marker; seamcheck on CFT.ProfiniteCohomology.TateCorestrictionLimitAssembly: 3 ok / 0 fail"
+    }
+  ],
+  "reason": "Transparent wrapper: a cone literal whose data fields are named definitions; the naturality field is a proof.",
+  "task": "port-profinitecup-l27-1",
+  "date": "2026-10-02"
+}

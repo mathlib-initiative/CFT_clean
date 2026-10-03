@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.cokerCochainMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/LayerTransportCokerCochainColim.lean (ported in this task)",
+   "outcome": "colim_cokerCochain_degree_isZero needed cokerCochainMap (with cokerCochainSystem) to read `(F.map m).hom a` as the cochain pushforward; hidden `ours` on it 1 -> 0 after the tag",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.LayerTransportCokerCochainColim: needs_ours lists it before the tag, not after; lake build CFT.ProfiniteCohomology.LayerTransportCokerCochainColim green, no warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: one `cochainsMap (layerRangeMap H h) (cokerCoeffMap A H h)` of known maps (mirror of the tagged `uSideCochainMap`).",
+ "task": "port-profinitecohomology-l26-1",
+ "date": "2026-10-05"
+}

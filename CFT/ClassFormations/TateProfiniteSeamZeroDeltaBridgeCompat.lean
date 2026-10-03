@@ -102,9 +102,10 @@ theorem padicTensorBridgeGen_naturality (A : Rep ℤ G)
       = LinearMap.rTensor ℤ_[p] φ.hom (padicZeroTensorBridge A p y) := by
   induction y using TensorProduct.inductionOn with
   | add x z hx hz =>
-    erw [map_add ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map φ).hom,
-      map_add (padicTensorBridgeGen M p),
-      map_add (padicZeroTensorBridge A p) x z, hx, hz]
+    erw [map_add ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map φ).hom]
+    rw [map_add (padicTensorBridgeGen M p)]
+    erw [map_add (padicZeroTensorBridge A p) x z]
+    rw [hx, hz]
     exact (map_add (LinearMap.rTensor ℤ_[p] φ.hom)
       (padicZeroTensorBridge A p x) (padicZeroTensorBridge A p z)).symm
   | tmul s a =>
@@ -520,9 +521,9 @@ theorem tateProfiniteSeamZeroDelta_bridge_square (S : ShortComplex (Rep ℤ G))
               ≫ tateProfiniteδPSeamFixedLayer S hS U₀ h₁ h₂ h₃) := by
     rw [tateProfiniteδPSeamZero, Functor.map_comp]
   rw [hmap]
-  erw [ModuleCat.comp_apply,
-    tateProfiniteSeamZeroDelta_bridge_sourceSquare S U₀ p hd₃ hp y,
-    ModuleCat.ExtendScalars.map_tmul, ModuleCat.comp_apply, Iso.hom_inv_id_apply]
+  rw [ModuleCat.comp_apply, tateProfiniteSeamZeroDelta_bridge_sourceSquare S U₀ p hd₃ hp y]
+  erw [ModuleCat.ExtendScalars.map_tmul]
+  rw [ModuleCat.comp_apply, Iso.hom_inv_id_apply]
   rw [tateProfiniteSeamZeroDelta_apply]
   rfl
 

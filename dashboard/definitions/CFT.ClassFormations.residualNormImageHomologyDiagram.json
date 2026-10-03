@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualNormImageHomologyDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/FlexibilityResidualNormImageFibreSystem.lean, with a comment saying why it is a wrapper",
+   "outcome": "seam removed in residualUniversalNormsToLimit_π",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.{FlexibilityResidualLimitComparison,NegOneUNBridgeRepresentative,FlexibilityResidualNormImageFibreSystem}: before the tag (.lake/seams.json) residualUniversalNormsToLimit_π was a hidden `ours` seam with this definition in `needs`; after (.lake/seams2.json) hidden `ours` = 0 in all three modules, residual needs Mathlib-only; module builds green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: functor structure literal (`obj V := groupHomology (residualNormImageRep F V.2) n`, `map f := groupHomology.map (MonoidHom.id _) (residualNormImageTowerIncl …) n`; laws are proofs) — residual analogue of `normImageHomologyDiagram`, tagged in port-classformations-l18-1. Residual need after the tag: `Set.Iic` (Mathlib).",
+ "task": "port-classformations-l29-1",
+ "date": "2026-10-02"
+}

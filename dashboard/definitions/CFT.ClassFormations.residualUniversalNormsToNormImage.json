@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualUniversalNormsToNormImage",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/FlexibilityResidualLimitComparison.lean, with a comment saying why it is a wrapper",
+   "outcome": "seam removed in residualUniversalNormsToNormImage_comp_towerIncl",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.{FlexibilityResidualLimitComparison,NegOneUNBridgeRepresentative,FlexibilityResidualNormImageFibreSystem}: before the tag (.lake/seams.json) residualUniversalNormsToNormImage_comp_towerIncl was a hidden `ours` seam with this definition in `needs`; after (.lake/seams2.json) hidden `ours` = 0 in all three modules, residual needs Mathlib-only; module builds green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: one application `Rep.ofHom ⟨LinearMap.codRestrict _ (unInclusion F U).hom.toLinearMap _, proof⟩` (residual analogue of `layerUniversalNormsToNormImage`, tagged in port-classformations-l14-2). Residual needs after the tag are Mathlib-only (IntertwiningMap.comp, Submodule.inclusion/subtype, LinearMap.codRestrict).",
+ "task": "port-classformations-l29-1",
+ "date": "2026-10-02"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.residualUniversalNormsCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/FlexibilityResidualLimitComparison.lean, with a comment saying why it is a wrapper",
+   "outcome": "seam removed in residualUniversalNormsToLimit_π",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.{FlexibilityResidualLimitComparison,NegOneUNBridgeRepresentative,FlexibilityResidualNormImageFibreSystem}: before the tag (.lake/seams.json) residualUniversalNormsToLimit_π was a hidden `ours` seam with this definition in `needs`; after (.lake/seams2.json) hidden `ours` = 0 in all three modules, residual needs Mathlib-only; module builds green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: cone structure literal (`pt := groupHomology (layerUniversalNormsRep A U) n`, legs `groupHomology.map (MonoidHom.id _) (residualUniversalNormsToNormImage F hlc V.2) n`; naturality is a proof) — residual analogue of `layerUniversalNormsCone`, tagged in port-classformations-l18-1.",
+ "task": "port-classformations-l29-1",
+ "date": "2026-10-02"
+}

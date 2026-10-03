@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unLayerNegOneCocycle",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ClassFormations/NegOneUNBridgeRepresentative.lean, with a comment saying why it is a wrapper",
+   "outcome": "seam removed in unLayerHomologyEquiv_symm_tateNegOneClass",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.{FlexibilityResidualLimitComparison,NegOneUNBridgeRepresentative,FlexibilityResidualNormImageFibreSystem}: before the tag (.lake/seams.json) unLayerHomologyEquiv_symm_tateNegOneClass was a hidden `ours` seam with this definition in `needs`; after (.lake/seams2.json) hidden `ours` = 0 in all three modules, residual needs Mathlib-only; module builds green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: one application `(unLayerSc A U (-1)).moduleCatCyclesIso.hom.hom (CFT.Cup.tateNegOneTateCycle (unLayerRep A U) t ht)`. Residual needs after the tag are Mathlib-only (homologyπ, tateComplexFunctor, moduleCatLeftHomologyData, Submodule.mkQ …).",
+ "task": "port-classformations-l29-1",
+ "date": "2026-10-02"
+}

@@ -132,6 +132,9 @@ morphism `V ⟶ W` (`V ≤ W`) to the induced homology map of the residual norm-
 tower inclusion.  Residual analogue of `normImageHomologyDiagram`. -/
 -- blueprint.tex cf:flexibility (varprojlim exactness on compact groups, i ≤ -2)
 -- blueprint.tex cf:universal-norms-lc
+-- Transparent wrapper (functor structure literal): `implicit_reducible`
+-- (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+@[implicit_reducible]
 noncomputable def residualNormImageHomologyDiagram (F : FlexibleFamily A)
     (U : OpenNormalSubgroup G) (n : ℕ) [NeZero n] :
     normImageHomIndex U ⥤ ModuleCat.{u} k where

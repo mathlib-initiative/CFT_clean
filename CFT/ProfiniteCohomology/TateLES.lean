@@ -75,6 +75,18 @@ theorem initialLimitIso_hom_comp_limMap {J K C : Type*} [Category* J] [Category*
       = limMap (Functor.whiskerLeft F η) ≫ (Functor.Initial.limitIso F D').hom := by
   rw [← Iso.comp_inv_eq, Category.assoc, limMap_comp_initialLimitIso_inv, Iso.hom_inv_id_assoc]
 
+/-- **Naturality of the cofinal-restriction iso `Functor.Final.colimitIso` in the diagram.**
+For a final `F : K ⥤ J` and `η : D ⟶ D'`, restricting along `F` commutes with `colimMap`:
+Mathlib's `colimit.pre_map` read through `colimitIso` (the colimit-side twin of
+`initialLimitIso_hom_comp_limMap`). -/
+theorem finalColimitIso_hom_comp_colimMap {J K C : Type*} [Category* J] [Category* K]
+    [Category* C] (F : K ⥤ J) [F.Final] {D D' : J ⥤ C} [HasColimit D] [HasColimit D']
+    (η : D ⟶ D') :
+    (Functor.Final.colimitIso F D).hom ≫ colimMap η
+      = colimMap (Functor.whiskerLeft F η) ≫ (Functor.Final.colimitIso F D').hom := by
+  apply colimit.hom_ext; intro k
+  simp
+
 section LES
 
 variable {G : Type}
@@ -207,12 +219,13 @@ theorem tateProfiniteLES_exact₂_all (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
         -- Composite-zero via coefficient-functoriality and `S.zero`, all `i`.
         rw [← tateProfiniteMap_comp, S.zero, tateProfiniteMap_zero_all]
         )).Exact := by
-  -- Length review (rule 7, ~60 lines). Necessary: the `i ≤ 0` branch is one line
+  -- Length review (rule 7, ~50 lines). Necessary: the `i ≤ 0` branch is one line
   -- (`tateProfiniteLES_exact₂`); the `i > 0` branch transports the filtered-colimit exactness
   -- `colim_finiteLayerMiddleShortComplex₂_exact` along the finality iso and the colimit model, and
   -- the two commuting squares are the bulk. The trivializing step is extracted
-  -- (`exists_trivializingSubgroup_int`); the squares are specific to the two maps. Strategy is the
-  -- direct one (exactness of filtered colimits), not circular.
+  -- (`exists_trivializingSubgroup_int`), and so is the finality-naturality square
+  -- (`finalColimitIso_hom_comp_colimMap`); what is left of each square is the model rewrite.
+  -- Strategy is the direct one (exactness of filtered colimits), not circular.
   by_cases hi : i ≤ 0
   · -- Reuse the `i ≤ 0` result; the two `ShortComplex.mk`s share underlying maps
     -- (the composite-zero proof field is irrelevant by proof irrelevance).
@@ -221,29 +234,13 @@ theorem tateProfiniteLES_exact₂_all (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
     -- ordinary group cohomologies `Hⁱ(G/V, -^V)`; middle exactness holds at each
     -- finite layer (`groupCohomology.mapShortComplex₂_exact`) and is preserved by
     -- the filtered colimit (`colim_finiteLayerMiddleShortComplex₂_exact`). Transport
-    -- that exactness to the goal along the finality iso `colimit.pre` and the
+    -- that exactness to the goal along the finality iso `colimitIso` and the
     -- positive-degree colimit model `tateProfinite_of_pos`.
     -- Trivializing open normal `U₀` fixing all three modules (needs discreteness).
     obtain ⟨U₀, h₁, h₂, h₃⟩ := exists_trivializingSubgroup_int S hd₁ hd₂ hd₃
     set n : ℕ := i.toNat with hn
     have hcolex := colim_finiteLayerMiddleShortComplex₂_exact S hS U₀ h₁ h₂ h₃ n
     set L := (trivializingIncl U₀).op with hL
-    -- `colimit.pre` is the finality identification `colimit(restricted) ≅ colimit(full)`.
-    have hpre : ∀ (A : Rep ℤ G),
-        (Functor.Final.colimitIso L (finiteLayerSystem A n)).hom
-          = colimit.pre (finiteLayerSystem A n) L := fun _ => rfl
-    -- The commuting square relating the two colimit models (naturality of `colimit.pre`).
-    have sq : ∀ (A B : Rep ℤ G) (f : A ⟶ B),
-        (Functor.Final.colimitIso L (finiteLayerSystem A n)).hom
-            ≫ colimMap (finiteLayerSystemNatTrans A B f n)
-          = colimMap (Functor.whiskerLeft L (finiteLayerSystemNatTrans A B f n))
-              ≫ (Functor.Final.colimitIso L (finiteLayerSystem B n)).hom := by
-      intro A B f
-      rw [hpre A, hpre B]
-      refine colimit.hom_ext (fun V => ?_)
-      simp only [colimit.ι_pre_assoc, ι_colimMap_assoc, colimit.ι_pre,
-        Functor.whiskerLeft_app]
-      exact ι_colimMap _ (L.obj V)
     -- Spot isomorphisms `colimit(restricted A) ≅ tateProfinite A i`.
     let φ := fun (A : Rep ℤ G) =>
       (Functor.Final.colimitIso L (finiteLayerSystem A n)) ≪≫
@@ -264,13 +261,17 @@ theorem tateProfiniteLES_exact₂_all (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
       simp only [Iso.trans_hom, eqToIso.hom, Category.assoc]
       rw [tateProfiniteMap_of_pos S.X₁ S.X₂ S.f i hi]
       simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-      rw [← Category.assoc, sq S.X₁ S.X₂ S.f, Category.assoc]
+      rw [← Category.assoc,
+        finalColimitIso_hom_comp_colimMap L (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f n),
+        Category.assoc]
     · -- `φ_B ≫ Ĥⁱ(G,g) = colimMap(whisker g) ≫ φ_C`.
       dsimp only [φ]
       simp only [Iso.trans_hom, eqToIso.hom, Category.assoc]
       rw [tateProfiniteMap_of_pos S.X₂ S.X₃ S.g i hi]
       simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-      rw [← Category.assoc, sq S.X₂ S.X₃ S.g, Category.assoc]
+      rw [← Category.assoc,
+        finalColimitIso_hom_comp_colimMap L (finiteLayerSystemNatTrans S.X₂ S.X₃ S.g n),
+        Category.assoc]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Layerwise `g ≫ δ = 0`** over the trivializing subsystem `{V ≤ U₀}`: the restricted
@@ -430,7 +431,7 @@ theorem tateProfiniteLES_exact₁ (S : ShortComplex (Rep ℤ G)) (hS : S.ShortEx
     (ShortComplex.mk (tateProfiniteδNeg S hS U₀ h₁ h₂ h₃ i hi)
       (tateProfiniteMap S.X₁ S.X₂ S.f (i + 1))
       (tateProfiniteLES_exact₁_w_neg S hS U₀ h₁ h₂ h₃ i hi)).Exact := by
-  -- Length review (rule 7, ~50 lines). The mirror of `tateProfiniteLES_exact₃` at the
+  -- Length review (rule 7, ~60 lines). The mirror of `tateProfiniteLES_exact₃` at the
   -- `Ĥⁱ⁺¹(G, A')` spot (layerwise `TateCohomology.exact₁`, cofiltered-limit exactness, transport
   -- along the cofinal reindexing). The reusable pieces are extracted
   -- (`tateProfiniteConnectingNatTrans_comp_whiskerLeft_f`, `initialLimitIso_hom_comp_limMap`);
@@ -847,7 +848,8 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
   -- Length review (rule 7, ~85 lines). Necessary: the composite `g(p) ≫ δ_p` is
   -- unfolded into the integral colimit ingredients (coefficient map, finite-layer connecting
   -- maps, two finality isos) and shown zero layerwise; the length is the bookkeeping of the
-  -- `eqToHom` / `colimitIso` wrappers around `tateProfiniteδPPos`. A general lemma would be a
+  -- `eqToHom` / `colimitIso` wrappers around `tateProfiniteδPPos`. The finality-naturality
+  -- square is extracted (`finalColimitIso_hom_comp_colimMap`). A further general lemma would be a
   -- `colimMap`-composite-zero criterion, but the layerwise zero is already
   -- `finiteLayerConnectingNatTrans` naturality; not circular.
   rw [tateProfiniteδP_pos S hS U₀ h₁ h₂ h₃ p hp i hi]
@@ -859,16 +861,6 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
   -- `cn`  = the finite-layer ordinary connecting maps on the trivializing subsystem;
   -- the `colimitIso`s identify `colimit (restricted …)` with the full inflation
   -- colimit `colimit (finiteLayerSystem …)`.
-  -- Naturality of the finality colimit iso against `nt` (hom form).
-  have hsq : colimMap (Functor.whiskerLeft (trivializingIncl U₀).op
-          (finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat))
-        ≫ (Functor.Final.colimitIso (trivializingIncl U₀).op
-            (finiteLayerSystem S.X₃ i.toNat)).hom
-      = (Functor.Final.colimitIso (trivializingIncl U₀).op
-            (finiteLayerSystem S.X₂ i.toNat)).hom
-        ≫ colimMap (finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat) := by
-    exact (colimit.pre_map (C := ModuleCat ℤ) (trivializingIncl U₀).op
-      (α := finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat)).symm
   -- The whiskered coefficient map, followed by the connecting maps, vanishes as a
   -- natural transformation of the restricted inflation systems: on each layer it is
   -- the ordinary group-cohomology `g ≫ δ`, zero by the group-cohomology LES.
@@ -881,7 +873,8 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
       finiteLayerSystemNatTrans_app]
     exact (groupCohomology.mapShortComplex₃
       (layerShortExact S hS U₀ h₁ h₂ h₃ V.unop.1 V.unop.2) (by omega)).zero
-  -- Push `colimMap nt` through `colimitIso.inv` using the naturality square.
+  -- Push `colimMap nt` through `colimitIso.inv` using finality naturality
+  -- (`finalColimitIso_hom_comp_colimMap`).
   have hni : colimMap (finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat)
         ≫ (Functor.Final.colimitIso (trivializingIncl U₀).op
             (finiteLayerSystem S.X₃ i.toNat)).inv
@@ -889,8 +882,8 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
             (finiteLayerSystem S.X₂ i.toNat)).inv
         ≫ colimMap (Functor.whiskerLeft (trivializingIncl U₀).op
             (finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat)) := by
-    rw [Iso.eq_inv_comp, ← Category.assoc, ← hsq, Category.assoc, Iso.hom_inv_id,
-      Category.comp_id]
+    rw [Iso.eq_inv_comp, ← Category.assoc, finalColimitIso_hom_comp_colimMap, Category.assoc,
+      Iso.hom_inv_id, Category.comp_id]
   -- The integral colimit composite is zero.
   have hcore : colimMap (finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat)
         ≫ (Functor.Final.colimitIso (trivializingIncl U₀).op
@@ -933,8 +926,7 @@ theorem tateProfinitePadicLES_comp_zero₃_pos (S : ShortComplex (Rep ℤ G)) (h
       = tateProfiniteδPPos S hS U₀ h₁ h₂ h₃ p i hi := by
     rw [tateProfiniteδPPos, Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
   -- Assemble: `g(p) ≫ δ_p = ⊗ ℤ_p (integral composite) = ⊗ ℤ_p 0 = 0`.
-  change (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap S.X₂ S.X₃ S.g i)
-      ≫ tateProfiniteδPPos S hS U₀ h₁ h₂ h₃ p i hi = 0
+  rw [tateProfinitePadicMap]
   have key := congrArg (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map hB
   rw [Functor.map_zero, Functor.map_comp, hA] at key
   exact key
@@ -991,10 +983,7 @@ theorem tateProfinitePadicLES_comp_zero₃ (S : ShortComplex (Rep ℤ G)) (hS : 
           tateProfiniteδNeg_comp_π S hS U₀ h₁ h₂ h₃ i hi ⟨W, hWU₀⟩]
         exact hfrontW
       rw [hinner, Limits.zero_comp]
-    change (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap S.X₂ S.X₃ S.g i)
-        ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map
-            (tateProfiniteδNeg S hS U₀ h₁ h₂ h₃ i hi) = 0
-    rw [← Functor.map_comp, hzero, Functor.map_zero]
+    rw [tateProfinitePadicMap, tateProfiniteδPNeg, ← Functor.map_comp, hzero, Functor.map_zero]
   · subst h0
     rw [tateProfiniteδP_seam S hS U₀ h₁ h₂ h₃ p hp]
     have hfront : tateProfiniteMap S.X₂ S.X₃ S.g 0
@@ -1015,9 +1004,7 @@ theorem tateProfinitePadicLES_comp_zero₃ (S : ShortComplex (Rep ℤ G)) (hS : 
           ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm) = 0 := by
       slice_lhs 1 3 => rw [hfront]
       simp only [Limits.zero_comp]
-    change (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map (tateProfiniteMap S.X₂ S.X₃ S.g 0)
-        ≫ (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map _ = 0
-    rw [← Functor.map_comp, hz, Functor.map_zero]
+    rw [tateProfinitePadicMap, tateProfiniteδPSeam, ← Functor.map_comp, hz, Functor.map_zero]
   · exact tateProfinitePadicLES_comp_zero₃_pos S hS U₀ h₁ h₂ h₃ p hp i (by omega)
 
 omit [TotallyDisconnectedSpace G] in
@@ -1346,7 +1333,8 @@ theorem tateProfinitePadicLES_exact₃_pos (S : ShortComplex (Rep ℤ G)) (hS : 
   -- identified with the `extendScalars` image of the exact integral colimit short complex, and
   -- the two commuting squares of `ShortComplex.isoMk` (coefficient map, connecting map) each
   -- unfold the finality isos and `eqToHom` models; that bookkeeping is the length. The flat
-  -- base-change step is already a lemma (`extendScalarsPadic_map_exact`). Not circular.
+  -- base-change step (`extendScalarsPadic_map_exact`) and the finality-naturality square
+  -- (`finalColimitIso_hom_comp_colimMap`) are extracted lemmas. Not circular.
   -- Setup: the positive branch, and the exact integral colimit short complex.
   have hpos : ¬ (i ≤ 0) := by omega
   have hpos1 : ¬ (i + 1 ≤ 0) := by omega
@@ -1371,7 +1359,7 @@ theorem tateProfinitePadicLES_exact₃_pos (S : ShortComplex (Rep ℤ G)) (hS : 
         (Functor.Final.colimitIso (trivializingIncl U₀).op (finiteLayerSystem S.X₁ (i + 1).toNat)
         ≪≫ eqToIso (tateProfinite_of_pos S.X₁ (i + 1) hpos1).symm))
     ?_ ?_) hE
-  · -- Square at the middle spot: colimitIso naturality (`colimit.pre_map`).
+  · -- Square at the middle spot: colimitIso naturality (`finalColimitIso_hom_comp_colimMap`).
     have key : (Functor.Final.colimitIso (trivializingIncl U₀).op
             (finiteLayerSystem S.X₂ i.toNat)).hom
           ≫ eqToHom (tateProfinite_of_pos S.X₂ i hpos).symm
@@ -1383,18 +1371,8 @@ theorem tateProfinitePadicLES_exact₃_pos (S : ShortComplex (Rep ℤ G)) (hS : 
           ≫ eqToHom (tateProfinite_of_pos S.X₃ i hpos).symm := by
       rw [tateProfiniteMap_of_pos S.X₂ S.X₃ S.g i hpos]
       simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-      have hcore :
-          (Functor.Final.colimitIso (trivializingIncl U₀).op
-                (finiteLayerSystem S.X₂ i.toNat)).hom
-              ≫ colimMap (finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat)
-            = colimMap (Functor.whiskerLeft (trivializingIncl U₀).op
-                (finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat))
-              ≫ (Functor.Final.colimitIso (trivializingIncl U₀).op
-                  (finiteLayerSystem S.X₃ i.toNat)).hom :=
-        colimit.pre_map (F := finiteLayerSystem S.X₃ i.toNat)
-          (G := finiteLayerSystem S.X₂ i.toNat)
-          (α := finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat) (trivializingIncl U₀).op
-      rw [reassoc_of% hcore]
+      rw [reassoc_of% (finalColimitIso_hom_comp_colimMap (trivializingIncl U₀).op
+        (finiteLayerSystemNatTrans S.X₂ S.X₃ S.g i.toNat))]
     -- Transport through `extendScalars` and match objects/maps.
     change ((ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).mapIso
             (Functor.Final.colimitIso (trivializingIncl U₀).op (finiteLayerSystem S.X₂ i.toNat)
@@ -1598,7 +1576,8 @@ theorem tateProfinitePadicLES_exact₁_w_pos (S : ShortComplex (Rep ℤ G)) (hS 
         ≫ tateProfinitePadicMap S.X₁ S.X₂ S.f p (i + 1) = 0 := by
   -- Length review (rule 7, ~50 lines). Necessary: composite zero is proved
   -- layerwise (ordinary group-cohomology LES), passed through `colimMap` and `extendScalars`; the
-  -- length is the `colimit.pre` / `eqToHom` bookkeeping. No general lemma beyond the layerwise
+  -- length is the `colimitIso` / `eqToHom` bookkeeping (finality naturality is the extracted
+  -- `finalColimitIso_hom_comp_colimMap`). No general lemma beyond the layerwise
   -- fact; strategy direct, not circular.
   -- `δ_p` in positive degree is `⊗ ℤ_p` of a filtered-colimit of the finite-layer
   -- *ordinary* group-cohomology connecting maps; `f(p)` is `⊗ ℤ_p` of the induced
@@ -1630,12 +1609,10 @@ theorem tateProfinitePadicLES_exact₁_w_pos (S : ShortComplex (Rep ℤ G)) (hS 
       funext j
       simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Limits.zero_app]
       exact hlayer j
-    have hiso : (Functor.Final.colimitIso (trivializingIncl U₀).op
-          (finiteLayerSystem S.X₁ (i + 1).toNat)).hom
-        = colimit.pre (finiteLayerSystem S.X₁ (i + 1).toNat) (trivializingIncl U₀).op := rfl
-    simp only [colimMap_eq, hiso]
-    rw [colimit.pre_map, ← Category.assoc, ← Functor.map_comp, hnt, Functor.map_zero,
-      zero_comp]
+    rw [finalColimitIso_hom_comp_colimMap (trivializingIncl U₀).op
+      (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f (i + 1).toNat)]
+    simp only [colimMap_eq]
+    rw [← Category.assoc, ← Functor.map_comp, hnt, Functor.map_zero, zero_comp]
   -- (3) Tensor the base composite with `ℤ_[p]` (apply `⊗ ℤ_p` and split).
   have hFcolim := congrArg
     (fun m => (ModuleCat.extendScalars (Int.castRingHom ℤ_[p])).map m) hcolim
@@ -1905,7 +1882,8 @@ of the `tateProfiniteLES_exact₁_pos` short complex. The integral colimit of th
 finite-layer connecting maps composed with the (whiskered) coefficient maps
 vanishes because each layer is `groupCohomology.mapShortComplex₁.zero`
 (`tateConnectingLayerShortComplex.zero`); the full-index coefficient colimMap is
-matched to the whiskered one by finality naturality (`colimit.pre_map`). -/
+matched to the whiskered one by finality naturality
+(`finalColimitIso_hom_comp_colimMap`). -/
 theorem tateProfiniteLES_exact₁_w_pos (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
     (U₀ : OpenNormalSubgroup G)
@@ -1914,17 +1892,9 @@ theorem tateProfiniteLES_exact₁_w_pos (S : ShortComplex (Rep ℤ G)) (hS : S.S
     tateProfiniteδPos S hS U₀ h₁ h₂ h₃ i hi
         ≫ tateProfiniteMap S.X₁ S.X₂ S.f (i + 1) = 0 := by
   have hpos1 : ¬ (i + 1 ≤ 0) := by omega
-  -- Finality naturality of the coefficient map (`colimit.pre_map`).
-  have hnat : (Functor.Final.colimitIso (trivializingIncl U₀).op
-          (finiteLayerSystem S.X₁ (i + 1).toNat)).hom
-        ≫ colimMap (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f (i + 1).toNat)
-      = colimMap (Functor.whiskerLeft (trivializingIncl U₀).op
-          (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f (i + 1).toNat))
-        ≫ (Functor.Final.colimitIso (trivializingIncl U₀).op
-            (finiteLayerSystem S.X₂ (i + 1).toNat)).hom :=
-    colimit.pre_map (F := finiteLayerSystem S.X₂ (i + 1).toNat)
-      (G := finiteLayerSystem S.X₁ (i + 1).toNat)
-      (α := finiteLayerSystemNatTrans S.X₁ S.X₂ S.f (i + 1).toNat) (trivializingIncl U₀).op
+  -- Finality naturality of the coefficient map.
+  have hnat := finalColimitIso_hom_comp_colimMap (trivializingIncl U₀).op
+    (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f (i + 1).toNat)
   -- The colimit composite `connecting ≫ (whiskered) coefficient` is zero: it is
   -- `colim.map` of the nat-trans composite, which is the `zero` field of the
   -- diagram short complex `tateConnectingLayerShortComplex`.
@@ -1955,26 +1925,17 @@ theorem tateProfiniteLES_exact₁_pos (S : ShortComplex (Rep ℤ G)) (hS : S.Sho
     (ShortComplex.mk (tateProfiniteδPos S hS U₀ h₁ h₂ h₃ i hi)
       (tateProfiniteMap S.X₁ S.X₂ S.f (i + 1))
       (tateProfiniteLES_exact₁_w_pos S hS U₀ h₁ h₂ h₃ i hi)).Exact := by
-  -- Length review (rule 7, ~50 lines). Necessary: transport of the integral
+  -- Length review (rule 7, ~45 lines). Necessary: transport of the integral
   -- filtered-colimit exactness at the connecting spot onto the target via `ShortComplex.isoMk`,
   -- with the connecting-spot and coefficient-spot squares; each square is a few rewrites through
-  -- `colimit.pre_map`. Strategy direct, not circular.
+  -- `finalColimitIso_hom_comp_colimMap`. Strategy direct, not circular.
   have hpos : ¬ (i ≤ 0) := by omega
   have hpos1 : ¬ (i + 1 ≤ 0) := by omega
   -- The integral filtered-colimit connecting-spot short complex is exact.
   have hCexact := colim_tateConnectingLayerShortComplex_exact S hS U₀ h₁ h₂ h₃ i hi
-  -- Coefficient-map finality naturality (`colimit.pre_map`), pre-normalised to
-  -- `colim.map` form so the coefficient square closes cleanly.
-  have hnat : (Functor.Final.colimitIso (trivializingIncl U₀).op
-          (finiteLayerSystem S.X₁ (i + 1).toNat)).hom
-        ≫ colimMap (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f (i + 1).toNat)
-      = colimMap (Functor.whiskerLeft (trivializingIncl U₀).op
-          (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f (i + 1).toNat))
-        ≫ (Functor.Final.colimitIso (trivializingIncl U₀).op
-            (finiteLayerSystem S.X₂ (i + 1).toNat)).hom :=
-    colimit.pre_map (F := finiteLayerSystem S.X₂ (i + 1).toNat)
-      (G := finiteLayerSystem S.X₁ (i + 1).toNat)
-      (α := finiteLayerSystemNatTrans S.X₁ S.X₂ S.f (i + 1).toNat) (trivializingIncl U₀).op
+  -- Coefficient-map finality naturality.
+  have hnat := finalColimitIso_hom_comp_colimMap (trivializingIncl U₀).op
+    (finiteLayerSystemNatTrans S.X₁ S.X₂ S.f (i + 1).toNat)
   -- The connecting-spot square (stated in reduced form; the `colim.map (…).f/.g`
   -- projections of `S₁` are coerced by defeq into `ShortComplex.isoMk`).
   have comm₁₂ : colim.map (finiteLayerConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi)

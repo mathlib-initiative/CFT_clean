@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSurjColumnδCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unSurjColumnδCone` in its defining module `CFT/ClassFormations/UNSurjectivityColumnBoundaryCone.lean`, then rebuild dependents and re-run seamcheck on the two consumers ported here.",
+   "outcome": "Without the tag: 3 hidden `ours` seams naming `unSurjColumnδCone` (`tateδLESNeg_continuous`, `tateδLESNeg_leg2_continuous` (uncaptured, blockours FAIL), `tateδLESNeg_comp_π`). With the tag: 0 FAIL in both modules.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --upstream superset --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 CFT.ClassFormations.TateLESBoundaryNegContinuity CFT.ClassFormations.TateLESBoundaryPeel: untagged FAIL=2+1 hidden; tagged FAIL=0+0. Full `lake build` green with the tag."
+  }
+ ],
+ "reason": "Transparent wrapper: a `Cone` literal of known data (`pt := (unUnivNormFamily A'').flexibilityLimit n hn`, legs `flexibilityLimitπ ≫ unSurjColumnδFlex'`; the naturality field is a proof). Consumers need `(unSurjColumnδCone …).pt` and its `π.app` to reduce at `.implicit` for `limit.lift _ (unSurjColumnδCone …)` to typecheck against the flexibility limit.",
+ "task": "port-classformations-l43-1",
+ "date": "2026-10-06"
+}

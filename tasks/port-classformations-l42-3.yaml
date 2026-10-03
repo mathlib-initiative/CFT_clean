@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l42-3
 title: "Port 4 ClassFormations module(s), import level 42, slab 16: TateLESBoundaryZeroSnakeMixedCore, TateLESUNResidualIntersection, TateProfiniteZeroSnakeTargetProjection, UNNormZeroLiftFibreSystem"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l02-2, port-classformations-l09-2, port-classformations-l10-1, port-classformations-l11-2, port-classformations-l12-2, port-classformations-l13-3, port-classformations-l13-4, port-classformations-l40-2, port-classformations-l41-3, port-classformations-l41-4]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,25 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 42).
+  Session 2026-10-03 (worker): all four modules ported, full build green, `bash scripts/port-gate.sh` GATE PASS.
+  - UNNormZeroLiftFibreSystem: retired `fixedRep A V.toSubgroup` -> `Rep.quotientToInvariants A V.toSubgroup` (map);
+    `Set.mem_setOf_eq` -> `Set.mem_ofPred_eq` (deprecation). Seams on `normZeroLiftFibreSet` removed with new API
+    lemmas `mem_normZeroLiftFibreSet` (Iff.rfl) / `normZeroLiftFibreSet_eq_inter` (rfl); verdict file api-lemma.
+  - TateProfiniteZeroSnakeTargetProjection: seam on `projA_U_quot` removed by new `projA_U_quot_mk` (rfl) in
+    TateProfiniteZeroLayerProjection.lean (verdict api-lemma). `snakeTargetInducedMap_layerQuotMap_mk` stays declared
+    (`.types` marker), cites the existing `coeffInvariantsMapG` verdict; annotated `cause: construction`.
+  - TateLESBoundaryZeroSnakeMixedCore: `unSnakePresIso` (iso composite) and `unSnakeAug` (`Submodule.map` along a
+    named equiv) tagged `@[implicit_reducible]` in TateLESBoundaryZeroSnakePresentation.lean; `unMixedSnakeSrcReconcile`
+    becomes upstream-only (annotated `cause: upstream`), `unMixedSnakeTgtReconcile` convention-only. Marker on
+    `unSnakeδFactored_U_eq_normSESδ` removed (not load-bearing). `unMixedSnakeTgtReconcile` golfed (its epi argument
+    re-proved `hRHS`). Extracting `hMι` as `unMixedSnakeL₀X₃Iso_hom_ι` into MixedHom tried and reverted: it needs the
+    same respectTransparency marker (new declared seam for two consumers).
+  - All `maxHeartbeats 400000` flags (3 in MixedCore, 1 in TargetProjection) dropped: everything compiles at 150000.
+  Lessons:
+  - Next time, test every ported `maxHeartbeats` flag by sed-ing it to 150000 and building once before scoping it:
+    all four here were obsolete (TechDebt.md §12 "unscoped maxHeartbeats").
+  - Next time, when an `rfl` API lemma (`projA_U_quot_mk`) does not fire under `simp only`, try `rw [lemma]` after the
+    simp before concluding it is mis-stated: here simp silently skipped it and `rw` closed the step.
+  - Next time, for a declared seam whose `needs` lists many Mathlib constants plus one or two of ours, tag our
+    iso-composite / `Submodule.map` wrappers first: the theorem then drops to `upstream` (no verdict debt) in one
+    rebuild (`seamcheck ... TateLESBoundaryZeroSnakeMixedCore`, needs_ours 2 -> 0).

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.tateδZeroSnakeTargetIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateδZeroSnakeTargetIso`",
+   "outcome": "no failing theorem names it",
+   "evidence": ".lake/seams2.json: `tateδZeroSnakeTargetIso_hom_layer_eq` no longer lists it"
+  }
+ ],
+ "reason": "Transparent wrapper (`Iso.trans` of `unSnakeTargetReconcileIso` and `(tateProfiniteZeroIsoQuot A' hA').symm`).",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

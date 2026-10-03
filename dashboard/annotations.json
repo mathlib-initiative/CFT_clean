@@ -8765,5 +8765,23 @@
    "ChainComplex.linearYonedaObj"
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l37-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source and verified load-bearing (deleting it: `Tactic rewrite failed: Did not find an occurrence of the pattern` at `rw [hCid, homCochainComplex_X_eqToHom_apply' hdeg]` inside `htrans` (line 164): the helper's LHS is stated on the `homCochainComplex` object, the goal's term on the unfolded `linearYonedaObj` carrier, and the pattern only matches when those types unify at default transparency). Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`."
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology::backward.isDefEq.respectTransparency=false::unLayerHomologyEquiv_unSnakeQ": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.unSnakeCycleLift",
+   "CFT.ClassFormations.unSnakeNormKer",
+   "CFT.ClassFormations.unSnakeScNegOneMor",
+   "CFT.ClassFormations.kerUnLayerNormToTate"
+  ],
+  "note": "Reconciles the two degree-(-1) presentations; the subtype literals' values are read off at default transparency. With all four CFT definitions assumed implicit_reducible the theorem still fails on Mathlib's isoSc'/shortComplexFunctor'/moduleCatLeftHomologyData/Quotient internals (verdicts in dashboard/definitions/, task port-classformations-l41-3)."
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology::backward.isDefEq.respectTransparency=false::unSnakeCycleLift_continuous": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ClassFormations.unSnakeCycleLift",
+   "CFT.ClassFormations.unSnakeScNegOneMor"
+  ],
+  "note": "Coordinatewise continuity into the degree-(-1) term topology: identifies (tateComplex M).X (-1) (a CochainComplex.ConnectData object, Finsupp.addEquivFunOnFinite) with the cycle-lift value. Residual with both definitions assumed implicit_reducible is Mathlib-only (isoSc', ConnectData, chainsIso₀); verdict `difficult`."
  }
 }

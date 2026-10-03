@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetLimitSubEval",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "rounds 1-3: rfl API lemma `unSnakeTargetLimitSubEval_apply` in both consumers",
+   "outcome": "still in the load-bearing set of `unSnakeTargetReconcileIso_hom_comp_layerQuotMap`",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection unSnakeTargetReconcileIso_hom_comp_layerQuotMap -> needs_ours [unSnakeTargetLimitSubEval]"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the def (TateLESBoundaryZeroSnake.lean): it is `(LinearMap.proj U).comp (unSnakeTargetLimitSub …).subtype`, a composite of two known Mathlib maps, i.e. a transparent wrapper",
+   "outcome": "leaves the load-bearing set of both consumers; full build green",
+   "evidence": "seamprobe on unSnakeTargetReconcileIso_hom_comp_layerQuotMap -> FAIL needs [LinearMap.proj, Submodule.subtype, Function.Surjective], needs_ours [] (witness NOT-A-PI `Function.Surjective ⇑(unSnakeTargetDiagLinear …)`, Mathlib); tateδZeroSnakeTargetIso_hom_layer_eq -> needs_ours []"
+  }
+ ],
+ "reason": "Transparent wrapper (LinearMap composite of known maps); tagged.",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-07"
+}

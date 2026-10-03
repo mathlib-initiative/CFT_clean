@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeScNegOneMor",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "what-if: implicit_reducible (it is an iso-inverse composite)",
+   "outcome": "consumers still FAIL; the residual is Mathlib's `HomologicalComplex.natIsoSc'`/`shortComplexFunctor'`/`ShortComplex.isoMk` and `ConnectData`",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology unSnakeCycleLift_continuous unLayerHomologyEquiv_unSnakeQ --assume CFT.ClassFormations.unSnakeCycleLift,CFT.ClassFormations.unSnakeScNegOneMor,CFT.ClassFormations.unSnakeNormKer,CFT.ClassFormations.kerUnLayerNormToTate -> both still FAIL; residual load-bearing set holds Mathlib's HomologicalComplex.shortComplexFunctor'/natIsoSc', CochainComplex.ConnectData.X/d/cochainComplex, Finsupp.addEquivFunOnFinite, groupHomology.chainsIso₀, ShortComplex.isoMk/homMk/moduleCatLeftHomologyData, Quotient.liftOn'/AddCon.lift"
+  }
+ ],
+ "reason": "Composite of `tateComplexScNegOneIso.inv` and `isoSc'.inv`; tagging it does not remove the seam (it is in Mathlib's `isoSc'` unfolding), so no tag was added.",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

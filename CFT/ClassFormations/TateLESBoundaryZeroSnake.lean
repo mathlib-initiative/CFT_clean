@@ -283,6 +283,9 @@ theorem mem_unSnakeTargetLimitSub (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶
   Iff.rfl
 
 /-- Evaluation-at-`U` `k`-linear map on `↥(unSnakeTargetLimitSub …)`. -/
+-- `@[implicit_reducible]`: a transparent wrapper (the composite `proj U ∘ₗ subtype` of two
+-- known Mathlib maps).
+@[implicit_reducible]
 noncomputable def unSnakeTargetLimitSubEval (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -317,6 +320,11 @@ noncomputable def unSnakeTargetLimitCone (A' A A'' : Rep k G) (i : A' ⟶ A) (j 
         apply LinearMap.ext
         intro x
         exact (x.2 V U (leOfHom φ)).symm }
+
+-- `@[implicit_reducible]`: a transparent wrapper (`Cone.mk` of the known point
+-- `ModuleCat.of k ↥(unSnakeTargetLimitSub …)` and evaluation legs, like a `ShortComplex.mk` of
+-- known maps), so its point and legs are visible at `.implicit` transparency.
+attribute [implicit_reducible] unSnakeTargetLimitCone
 
 /-- The cone `unSnakeTargetLimitCone` is a limit cone. -/
 -- blueprint.tex cf:tate-les-lc(i) (limit-cone universality of the snake target)
@@ -359,6 +367,44 @@ noncomputable def unSnakeTargetInvLimIso (A' A A'' : Rep k G) (i : A' ⟶ A) (j 
   limit.isoLimitCone
     ⟨unSnakeTargetLimitCone A' A A'' i j hij hexact hmono,
       unSnakeTargetLimitConeIsLimit A' A A'' i j hij hexact hmono⟩
+
+-- `@[implicit_reducible]`: a transparent wrapper (`limit.isoLimitCone` of the explicit limit
+-- cone), so Mathlib's `limit.isoLimitCone_hom_π`/`_inv_π` apply to it at `.implicit`
+-- transparency (separate `attribute` command: the signature text stays as at `port-source`).
+attribute [implicit_reducible] unSnakeTargetInvLimIso
+
+theorem unSnakeTargetLimitCone_π_app (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
+    (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap) (U : OpenNormalSubgroup G) :
+    (unSnakeTargetLimitCone A' A A'' i j hij hexact hmono).π.app U
+      = ModuleCat.ofHom (unSnakeTargetLimitSubEval A' A A'' i j hij hexact hmono U) := rfl
+
+/-- The cone-leg law of `unSnakeTargetInvLimIso`: its `hom` followed by evaluation at `U`
+is the limit projection at `U`. -/
+@[reassoc]
+theorem unSnakeTargetInvLimIso_hom_eval (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
+    (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap) (U : OpenNormalSubgroup G) :
+    (unSnakeTargetInvLimIso A' A A'' i j hij hexact hmono).hom
+        ≫ ModuleCat.ofHom (unSnakeTargetLimitSubEval A' A A'' i j hij hexact hmono U)
+      = limit.π (unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U := by
+  rw [← unSnakeTargetLimitCone_π_app]
+  exact limit.isoLimitCone_hom_π _ U
+
+/-- The cone-leg law of `unSnakeTargetInvLimIso`: its `inv` followed by the limit
+projection at `U` is evaluation at `U`. -/
+@[reassoc]
+theorem unSnakeTargetInvLimIso_inv_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
+    (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap) (U : OpenNormalSubgroup G) :
+    (unSnakeTargetInvLimIso A' A A'' i j hij hexact hmono).inv
+        ≫ limit.π (unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U
+      = ModuleCat.ofHom (unSnakeTargetLimitSubEval A' A A'' i j hij hexact hmono U) := by
+  rw [← unSnakeTargetLimitCone_π_app]
+  exact limit.isoLimitCone_inv_π _ U
 
 /-! ## The `k`-linear diagonal of invariants into the snake-target limit
 
@@ -1050,6 +1096,26 @@ noncomputable def unSnakeTargetLinearQuotEquiv (A' A A'' : Rep k G) (i : A' ⟶ 
     (Submodule.quotEquivOfEq _ _
       (unSnakeTargetDiagLinear_ker A' A A'' i j hij hexact hmono hlc)))
 
+/-- **`unSnakeTargetLinearQuotEquiv` on the diagonal.**  The diagonal family of an
+invariant `c` is sent to its class `[c]`; the API lemma consumers use instead of unfolding
+the `LinearEquiv.trans` (mirror of `tateZeroLinearQuotEquiv_diag`). -/
+theorem unSnakeTargetLinearQuotEquiv_diag (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
+    (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap) (hlc : IsLevelCompact A')
+    (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
+    (hi : IsContinuousFixedMap hlc hA i) (hj : IsContinuousFixedMap hA hA'' j)
+    (c : invariants A'.ρ) :
+    unSnakeTargetLinearQuotEquiv A' A A'' i j hij hexact hmono hlc hA hA'' hi hj
+        (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c)
+      = Submodule.Quotient.mk c := by
+  rw [unSnakeTargetLinearQuotEquiv, LinearEquiv.trans_apply,
+    show ((unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono).quotKerEquivOfSurjective
+        (unSnakeTargetDiagLinear_surjective A' A A'' i j hij hexact hmono hlc hA hA'' hi hj)).symm
+        (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c) = Submodule.Quotient.mk c by
+      rw [LinearEquiv.symm_apply_eq, LinearMap.quotKerEquivOfSurjective_apply_mk],
+    Submodule.quotEquivOfEq_mk]
+
 /-! ## Source identification of the terminal snake at `i = -1` (δ-kills-Y passage)
 
 The `varprojlim` source of the assembled terminal deg-`0` snake connecting map is
@@ -1156,6 +1222,9 @@ noncomputable def unSnakeTargetReconcileIso (A' A A'' : Rep k G) (i : A' ⟶ A) 
     (unSnakeTargetLinearQuotEquiv A' A A'' i j hij hexact hmono hA'
       hA hA'' hi hj).toModuleIso
 
+-- `@[implicit_reducible]`: a transparent wrapper (an `Iso.trans` composite of two known isos).
+attribute [implicit_reducible] unSnakeTargetReconcileIso
+
 /-- **Target identification of the terminal deg-`0` snake.**
 `unSnakeTargetLimit … = varprojlim_U ((A')^G/N_{G/U}A'(U)) ≅ tateProfinite A' 0`,
 as the composite of the reconciling iso `unSnakeTargetReconcileIso` with the
@@ -1173,6 +1242,9 @@ noncomputable def tateδZeroSnakeTargetIso (A' A A'' : Rep k G) (i : A' ⟶ A) (
     unSnakeTargetLimit A' A A'' i j hij hexact hmono ≅ tateProfinite A' 0 :=
   unSnakeTargetReconcileIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj ≪≫
     (tateProfiniteZeroIsoQuot A' hA').symm
+
+-- `@[implicit_reducible]`: a transparent wrapper (an `Iso.trans` composite of two known isos).
+attribute [implicit_reducible] tateδZeroSnakeTargetIso
 
 /-! ## The natural transformation of terminal snake connecting maps and its limit
 

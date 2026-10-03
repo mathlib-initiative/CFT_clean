@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetLimitCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] unSnakeTargetLimitCone` + rfl lemma `unSnakeTargetLimitCone_π_app`",
+   "outcome": "without the tag the cone-leg lemmas FAIL (`(unSnakeTargetLimitCone …).π.app U : (const.obj cone.pt).obj U ⟶ _` needs the point); with it they are OK",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnake unSnakeTargetInvLimIso_hom_eval unSnakeTargetInvLimIso_inv_π: FAIL [unSnakeTargetLimitCone] before the tag, OK after"
+  }
+ ],
+ "reason": "`Cone.mk` of the known point `ModuleCat.of k ↥(unSnakeTargetLimitSub …)` and evaluation legs `ofHom (unSnakeTargetLimitSubEval … U)` (the only non-data field is the naturality proof), the `Cone` analogue of a `ShortComplex.mk` of known maps. Reviewer: confirm this counts as a wrapper (cf. the rejected tag on the structure-built LinearMap `unSnakeTargetDiagLinear`).",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

@@ -275,3 +275,31 @@ notes: |
   - Watch for `with_implicit simp only [...]` passing while seamcheck still FAILs: simp's closing `eq_self` can cross a FunLike instance (`LinearMap.ofClass` here); prefer a `rw` with a `:= rfl` API lemma (resFunctor_map_hom_apply) and re-run seamcheck (~13 min for this 2400-line module, `--jobs 6`).
   - Watch for "pattern not found" with an identically printed pattern when a composite's intermediate objects are `(barResolution k S).complex.X i` and the lemma's `(barComplex k S).X i`: that is the statement's object seam, not a spelling to fix — stop there and keep the erw.
   - `lake build` of this module alone is ~23 s, so iterate on the module file directly rather than in scratch copies; but do not rebuild while a seamcheck run is in flight.
+
+  ## Session 3 (2026-10-03) — G4 for barCoinvψ (4 (T) erw removed), Df/D and G5 measured. Task stays OPEN.
+
+  Counts (regex `erw [..]` lemma count / grep on the file): `set_option … in` 28 → **28**; `erw` lemma sites 28 → **24** (regex count; the session-2 figure 27 used a different counter, the delta −4 is exact); `change` unchanged; `maxHeartbeats` 1 → 1.
+
+  New API lemmas (rows OK at `.implicit`, .lake/seams-s3.json and .lake/seams-s3final.json):
+  - `barCoinvψUnderlying_mk_tensorObj` — `barCoinvψUnderlying_mk` with the generator typed through `((barComplex k S₁).coinvariantsTensorObj A₁).X i` (the form `coinvBarD_mk` produces); term proof.
+  - `coinvBarD_mk_tprod` — `coinvBarD_mk` on the `A.ρ.tprod (free …).ρ`-indexed generator that the `Coinvariants.lift` descents produce; term proof.
+  - `barCoinvψ_f_chainsIso_single` — `barCoinvψ` on a `chainsIso_hom_f_single'` generator, stated with the element as that lemma elaborates it.
+
+  Sites removed:
+  - `barCoinvψ_comm_single`: 3 (T) erw → `rw [barCoinvψUnderlying_mk, coinvBarD_mk_tprod]`, `rw [barCoinvψUnderlying_mk_tensorObj]` ×2; trailing `rfl` gone. The declaration has no marker since session 1; its row stays OK.
+  - `barMapψ_chainNaturality`: 1 (T) erw (`barCoinvψ_f_mk`) + `rw [map_one]` → `rw [barCoinvψ_f_chainsIso_single, groupHomology.chainsMap_f_single, chainsIso_hom_f_single']`; re-tested with `set_option backward.isDefEq.respectTransparency true in` in front (passes; the wrapper was then dropped). Marker blanked once: compiles, but the row FAILs with the convention-only set (Finsupp.singleAddHom, HomologicalComplex.comp, Finsupp.lsingle) → absorber test, marker kept; annotation note updated.
+
+  Tried and reverted (sites stay):
+  - `Df_comm_single` (3 (T) erw): twins `coinvResBarD_mk_coeff` / `Df_mk_free` rewrite only under the declaration's flag; with `respectTransparency true` the `rw` fails with an identically printed pattern (carrier implicit arguments of the tensor). Would be an erw→flag swap. Recorded in CFT.ProfiniteCohomology.Df.json.
+  - G5 (C) composites (indIso_homologyIsoNaturality star/assembly, groupHomology.indIso_naturality): after unfolding Mathlib's `groupHomologyIsoTor`/`groupHomology.map` the goal itself is not type-correct at `.implicit` (`(barResolution k S).complex` vs `barComplex k S`; `groupHomology A n` vs the homology object), so `rw` cannot match. Stay; recorded in the module docstring.
+
+  ### Remaining (next session)
+  - Df/D (T) family (Df_comm_single ×3, crossIndHom_Df_gen ×1): needs plan G7's re-expression of `DfUnderlying`'s body through `coinvChangeHom` (and a `resFreeMapφ` tagged wrapper) so the generator lemmas are stated on the `.X i` carrier; this also fixes the inherited hidden-ours rows DfUnderlying_mk / barCoinvψUnderlying_mk. Then drop coinvBarD_mk's dead marker (see session 1).
+  - stepCLhsComm (L) ×6, changeOfGroupNormalFormWitness_eq_coinvChangeMap ×3, barPi_f0_single ×2 in stepC_barMapψ_covers_aug, (C) composites: measured intrinsic (object seams in the statements); expected to stay.
+  - maxHeartbeats on indIso_homologyIsoNaturality.
+
+  Lessons:
+  - Next time a (T) erw rewrites a lift-descent lemma (`…Underlying_mk`) inside a bar differential, state the twin at the consumer's spelling in BOTH directions (`coinvBarD_mk_tprod` for the tprod-indexed generator, `…_mk_tensorObj` with a type ascription `(… : ((barComplex k S).coinvariantsTensorObj A).X i)`): a term proof `:= original_lemma …` crosses the diamond once in the typing and the row stays OK at `.implicit`.
+  - Watch for `pkill -f "lake build"`: the worker agents' own command lines contain that string (the prompt), so it kills the agent process and interrupts the session; use `pgrep -x lake` / kill by PID.
+  - Session 1's block lesson also covers INSERTIONS: a new lemma placed directly after the inherited hidden row `barCoinvψUnderlying_mk` made the gate treat that row as changed (rule 2 FAIL); put new lemmas after the next DECL_START (here below `coinvBarD_mk`).
+  - A `set_option … true in` re-test wrapper must be dropped after the test (it is a set_option line the gate counts); record the evidence in the annotation note instead.

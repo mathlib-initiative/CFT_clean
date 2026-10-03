@@ -13,9 +13,14 @@
    "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc CFT.ProfiniteCohomology.barCoinvψUnderlying_mk: before `FAIL: ARG …`, after `SEAMCHECK barCoinvψUnderlying_mk thm OK`; seamcheck .lake/seams.json: hidden ours 0, hidden 19 (all upstream-only)",
    "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-2",
    "date": "2026-10-04"
+  },
+  {
+   "fix": "API lemma at the consumer's spelling: `barCoinvψUnderlying_mk_tensorObj` (generator spelled through `((barComplex k S₁).coinvariantsTensorObj A₁).X i`, the form `coinvBarD_mk` produces) plus `coinvBarD_mk_tprod` (the bar differential on the `tprod`-indexed generator the lift produces); session 3 of the debt task",
+   "outcome": "barCoinvψ_comm_single's three (T) sites became plain `rw` (the declaration carries no marker); the new lemmas' seamcheck rows are OK at `.implicit`; the inherited hidden row barCoinvψUnderlying_mk is unchanged (same uncaptured ours-blocked FAIL)",
+   "evidence": ".lake/seams-s3.json (79 checked; barCoinvψ_comm_single, coinvBarD_mk_tprod, barCoinvψUnderlying_mk_tensorObj absent from `fails`)"
   }
  ],
- "reason": "Not a transparent wrapper: a `Representation.Coinvariants.lift` carrying a well-definedness proof (S₁-invariance), so tagging is not licensed. Its API is the generator formula `barCoinvψUnderlying_mk`, now proved by a recorded `rw` chain through the equation lemma + `Coinvariants.lift_mk` (seam-free at `.implicit`); every consumer uses it instead of unfolding. The earlier classification of `barCoinvψUnderlying_mk` as an upstream seam (port-slab-02-fix-1) was wrong: the ours-blocked probe showed the definition was load-bearing through simp's dsimp steps.",
- "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-2",
+ "reason": "Not a transparent wrapper: a `Representation.Coinvariants.lift` carrying a well-definedness proof (S₁-invariance), so tagging is not licensed. Its API is the generator formula `barCoinvψUnderlying_mk`, now proved by a recorded `rw` chain through the equation lemma + `Coinvariants.lift_mk` (seam-free at `.implicit`); every consumer uses it instead of unfolding. The earlier classification of `barCoinvψUnderlying_mk` as an upstream seam (port-slab-02-fix-1) was wrong: the ours-blocked probe showed the definition was load-bearing through simp's dsimp steps. | Not a transparent wrapper: a `Representation.Coinvariants.lift` carrying a well-definedness proof (S₁-invariance), so tagging is not licensed. Its API is the generator formula `barCoinvψUnderlying_mk (and barCoinvψ_f_mk)` (proved from the equation lemma + `Coinvariants.lift_mk`), which every consumer uses instead of unfolding. The recorded rows that mention it are Mathlib-side seams (see the per-theorem annotations in dashboard/annotations.json).",
+ "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-2, port-slab-02-fix-1",
  "date": "2026-10-04"
 }

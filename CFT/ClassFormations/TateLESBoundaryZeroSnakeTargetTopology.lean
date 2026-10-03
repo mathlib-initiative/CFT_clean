@@ -40,9 +40,7 @@ This module owns the **intermediate-topology design** for the snake target and t
 3. `tateδZeroSnakeTargetIso_hom_continuous` — the Leg-B continuity theorem: the
    degree-`0` target identification `(tateδZeroSnakeTargetIso …).hom` is continuous
    from `t_tgt` into the transported profinite topology
-   `tateProfiniteTopologyLC A' hA' 0`.  Statement committed; its proof is the one
-   remaining obligation of this task (`sorry -- proof:
-   class-formations-6-5-5-5-3-4-3-2-3-1`), building on the infrastructure of (1)–(2).
+   `tateProfiniteTopologyLC A' hA' 0`, proved on the infrastructure of (1)–(2).
 
 ## Reuse
 
@@ -390,61 +388,16 @@ theorem continuous_invariantsInclToFixed_base (A' : Rep k G) (hA' : IsLevelCompa
 omit [TotallyDisconnectedSpace G] in
 /-- **The deg-`0` norm-presentation quotient of `(A')^U` is Hausdorff.**  The quotient of
 the compact-Hausdorff topological additive group of `G/U`-invariants of `B = (A')^U` by the
-closed submodule `normSubmodule B` (closedness transported from the closed denominator
-`N_{G/U}(A')^U ∩ (A')^G`, `tateZeroDenom_isClosed`, across the `invariantsOfInvariantsEquiv`
-homeomorphism).  Mirrors `interLayerInvariantsQuot_t2Space` (`DeflationTermCompact.lean`). -/
+closed submodule `normSubmodule B`: the profinite-base instance of
+`normSubmoduleQuot_t2Space_of_continuous` (`DeflationTermCompact.lean`, shared with
+`interLayerInvariantsQuot_t2Space`), the coefficient-identity continuity being
+`continuous_invariantsInclToFixed_base`. -/
 theorem layerNormQuot_t2Space (A' : Rep k G) (hA' : IsLevelCompact A')
     (U : OpenNormalSubgroup G) :
     @T2Space _ (TopologicalSpace.coinduced
       ⇑(normSubmodule (Rep.quotientToInvariants A' U.toSubgroup)).mkQ
-      (invariantsTopology (interLevelCompact A' U hA'))) := by
-  set B := Rep.quotientToInvariants A' U.toSubgroup with hB
-  set hlcB := interLevelCompact A' U hA' with hhlcB
-  let tI : TopologicalSpace (invariants A'.ρ) := invariantsTopology hA'
-  let tB : TopologicalSpace (invariants B.ρ) := invariantsTopology hlcB
-  have hAGB : @IsTopologicalAddGroup _ tB _ := invariants_topologicalAddGroup hlcB
-  have : U.toSubgroup.Normal := U.isNormal'
-  have hcompA' : @CompactSpace _ tI := invariants_compactSpace hA'
-  have hT2B : @T2Space _ tB := invariants_t2Space hlcB
-  have hincl : @Continuous _ _ tI tB
-      ⇑(invariantsOfInvariantsEquiv A' U.toSubgroup).symm :=
-    continuous_invariantsInclToFixed_base A' hA' U
-  let e : invariants A'.ρ ≃ invariants B.ρ :=
-    (invariantsOfInvariantsEquiv A' U.toSubgroup).symm.toEquiv
-  have hcont_e : @Continuous _ _ tI tB ⇑e := hincl
-  let homeo : @Homeomorph _ _ tI tB := hcont_e.homeoOfEquivCompactToT2
-  have hE : @Continuous _ _ tB tI
-      ⇑(invariantsOfInvariantsEquiv A' U.toSubgroup) := homeo.symm.continuous
-  have hRHSclosed : @IsClosed _ tI
-      (SetLike.coe ((normImage A' U).comap (invariants A'.ρ).subtype)) :=
-    tateZeroDenom_isClosed hA' U
-  have hpre : SetLike.coe (normSubmodule B)
-      = ⇑(invariantsOfInvariantsEquiv A' U.toSubgroup) ⁻¹'
-          (SetLike.coe ((normImage A' U).comap (invariants A'.ρ).subtype)) := by
-    ext x
-    simp only [Set.mem_preimage, SetLike.mem_coe]
-    constructor
-    · intro hx
-      have hmap : (invariantsOfInvariantsEquiv A' U.toSubgroup) x
-          ∈ (normSubmodule B).map
-              (invariantsOfInvariantsEquiv A' U.toSubgroup).toLinearMap :=
-        Submodule.mem_map_of_mem hx
-      rw [normSubmodule_map_eq] at hmap
-      exact hmap
-    · intro hx
-      have hmem : (invariantsOfInvariantsEquiv A' U.toSubgroup) x
-          ∈ (normSubmodule B).map
-              (invariantsOfInvariantsEquiv A' U.toSubgroup).toLinearMap := by
-        rw [normSubmodule_map_eq]; exact hx
-      obtain ⟨y, hy, hyx⟩ := hmem
-      have hxy : x = y :=
-        (invariantsOfInvariantsEquiv A' U.toSubgroup).injective hyx.symm
-      rwa [hxy]
-  have hclosed : @IsClosed _ tB (SetLike.coe (normSubmodule B)) := by
-    rw [hpre]; exact hRHSclosed.preimage hE
-  have h3 := @Submodule.t3_quotient_of_isClosed k (invariants B.ρ) _ _ _ tB
-      (normSubmodule B) _ hclosed
-  exact @T25Space.t2Space _ _ (@T3Space.t25Space _ _ h3)
+      (invariantsTopology (interLevelCompact A' U hA'))) :=
+  normSubmoduleQuot_t2Space_of_continuous A' hA' U (continuous_invariantsInclToFixed_base A' hA' U)
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Layer-morphism continuity (child `…-3-1-1-2`).**  The fixed layer morphism
@@ -474,8 +427,8 @@ theorem unSnakeTargetLayerToTateZero_continuous (A' A A'' : Rep k G) (i : A' ⟶
   -- Length: the Hausdorff property of the norm-presentation quotient was extracted as
   -- `layerNormQuot_t2Space` (it was ~45 of the 106 lines).  What remains is necessary: the
   -- compact→T2 inversion of the presentation iso (`continuous_symm_of_equiv_compact_to_t2`
-  -- needs the explicit `Equiv` `epres`), the source composite `ψ`, and the reconciliation of
-  -- `profiniteLayerTateZeroIso.inv` with it.  Not circular.
+  -- on `epres = (tateCohomologyZeroIso B).toLinearEquiv`), the source composite `ψ`, and the
+  -- reconciliation of `profiniteLayerTateZeroIso.inv` with it.  Not circular.
   -- `B = (A')^U` (the deg-`0` layer coefficient) with its transferred level-compact
   -- structure; `tI`/`tB` are the invariants topologies, `tNorm` the universal-norm
   -- presentation quotient, `twhole` the target compact-Hausdorff whole-layer topology.
@@ -498,12 +451,7 @@ theorem unSnakeTargetLayerToTateZero_continuous (A' A A'' : Rep k G) (i : A' ⟶
   have hhom : @Continuous _ _ twhole tNorm ⇑(tateCohomologyZeroIso B).hom :=
     continuous_tateCohomologyZeroIso_hom_wholeLayer (A := A') (V := U) hA' U
   let epres : ((_root_.tateCohomologyFunctor 0).obj B) ≃ (invariants B.ρ ⧸ normSubmodule B) :=
-    { toFun := ⇑(tateCohomologyZeroIso B).hom
-      invFun := ⇑(tateCohomologyZeroIso B).inv
-      left_inv := fun x => by
-        rw [← ModuleCat.comp_apply, Iso.hom_inv_id, ModuleCat.id_apply]
-      right_inv := fun x => by
-        rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply] }
+    (tateCohomologyZeroIso B).toLinearEquiv.toEquiv
   have hinvcont : @Continuous _ _ tNorm twhole ⇑(tateCohomologyZeroIso B).inv :=
     @Continuous.continuous_symm_of_equiv_compact_to_t2 _ _ twhole tNorm hcompact hT2
       epres hhom
@@ -585,10 +533,7 @@ theorem tateδZeroSnakeTargetIso_hom_layer_eq (A' A A'' : Rep k G) (i : A' ⟶ A
     simp only [tateδZeroSnakeTargetIso, unSnakeTargetReconcileIso, tateProfiniteZeroIsoQuot,
       Iso.trans_hom, Iso.symm_hom, Iso.trans_inv, Category.assoc]
   -- Cone-leg law for the snake-target inverse-limit iso.
-  have hleg : (unSnakeTargetInvLimIso A' A A'' i j hij hexact hmono).inv
-        ≫ limit.π (unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U
-      = ModuleCat.ofHom (unSnakeTargetLimitSubEval A' A A'' i j hij hexact hmono U) := by
-    exact unSnakeTargetInvLimIso_inv_π A' A A'' i j hij hexact hmono U
+  have hleg := unSnakeTargetInvLimIso_inv_π A' A A'' i j hij hexact hmono U
   -- Cone-leg law for the degree-`0` profinite Tate inverse-limit iso (with the
   -- degree-`0` identification eqToHom cancellation).
   have hleg2 : (tateProfiniteZeroInvLimIso A').inv
@@ -621,9 +566,8 @@ theorem tateδZeroSnakeTargetIso_hom_layer_eq (A' A A'' : Rep k G) (i : A' ⟶ A
           (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c))
       = tateZeroDiagLinear A' c := by
     intro c
-    apply (tateZeroLinearQuotEquiv A' hA').injective
-    rw [LinearEquiv.apply_symm_apply]
-    simp only [unSnakeTargetLinearQuotEquiv, tateZeroLinearQuotEquiv, LinearEquiv.trans_apply,
+    rw [unSnakeTargetLinearQuotEquiv_diag, LinearEquiv.symm_apply_eq]
+    simp only [tateZeroLinearQuotEquiv, LinearEquiv.trans_apply,
       LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.quotEquivOfEq_mk]
   -- The constant diagonal families are constant (definitional).
   have htzd : ∀ (d : invariants A'.ρ) (V : (OpenNormalSubgroup G)ᵒᵈ),

@@ -218,9 +218,7 @@ theorem unSnakeTargetReconcileIso_hom_comp_layerQuotMap
   -- `quotEquiv x = [c]` in `(A')^G ⧸ (N_G A' ∩ (A')^G)`.
   have hqe : (unSnakeTargetLinearQuotEquiv A' A A'' i j hij hexact hmono hA' hA hA'' hi hj) x
       = Submodule.Quotient.mk c := by
-    rw [← hc]
-    simp only [unSnakeTargetLinearQuotEquiv, LinearEquiv.trans_apply,
-      LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.quotEquivOfEq_mk]
+    rw [← hc, unSnakeTargetLinearQuotEquiv_diag]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearEquiv.toModuleIso_hom,
     ModuleCat.hom_ofHom, LinearEquiv.coe_coe, hqe, unSnakeTargetLimitSubEval_apply]
   -- Both sides are the layer class `[c]_U`.

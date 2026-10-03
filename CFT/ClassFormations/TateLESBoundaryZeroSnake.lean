@@ -1093,6 +1093,22 @@ noncomputable def unSnakeTargetLinearQuotEquiv (A' A A'' : Rep k G) (i : A' ⟶ 
     (Submodule.quotEquivOfEq _ _
       (unSnakeTargetDiagLinear_ker A' A A'' i j hij hexact hmono hlc)))
 
+/-- **`unSnakeTargetLinearQuotEquiv` on the diagonal.**  The diagonal family of an
+invariant `c` is sent to its class `[c]`; the API lemma consumers use instead of unfolding
+the `LinearEquiv.trans` (mirror of `tateZeroLinearQuotEquiv_diag`). -/
+theorem unSnakeTargetLinearQuotEquiv_diag (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
+    (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap) (hlc : IsLevelCompact A')
+    (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
+    (hi : IsContinuousFixedMap hlc hA i) (hj : IsContinuousFixedMap hA hA'' j)
+    (c : invariants A'.ρ) :
+    unSnakeTargetLinearQuotEquiv A' A A'' i j hij hexact hmono hlc hA hA'' hi hj
+        (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c)
+      = Submodule.Quotient.mk c := by
+  simp only [unSnakeTargetLinearQuotEquiv, LinearEquiv.trans_apply,
+    LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.quotEquivOfEq_mk]
+
 /-! ## Source identification of the terminal snake at `i = -1` (δ-kills-Y passage)
 
 The `varprojlim` source of the assembled terminal deg-`0` snake connecting map is

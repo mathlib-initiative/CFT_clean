@@ -942,6 +942,44 @@ theorem continuous_tateCohomologyZeroIso_hom_interLayer (hlc : IsLevelCompact A)
     (A := Rep.quotientToInvariants A V.toSubgroup) (V := quotOfQuotONS V U)
     (interLevelCompact A V hlc) (quotOfQuotONS V U)
 
+/-- **The deg-`0` norm-presentation quotient of a layer is Hausdorff, given the coefficient
+identity is continuous.**  For a level-compact `A'` and an open normal `U`, write
+`B = (A')^U` with the transferred level-compact structure `interLevelCompact A' U hA'`.  If
+the coefficient identity `(invariantsOfInvariantsEquiv A' U).symm : (A')^G → B^{G/U}` is
+continuous, it is a homeomorphism (compact → T2), so `normSubmodule B` — the preimage of the
+closed denominator `N_{G/U}(A')^U ∩ (A')^G` (`tateZeroDenom_isClosed`,
+`normSubmodule_map_eq`) — is closed, and the quotient of the compact-Hausdorff topological
+add group `B^{G/U}` by it is T2.  Shared by `interLayerInvariantsQuot_t2Space` (finite
+intermediate group, continuity from `continuous_invariantsInclToFixed`) and
+`layerNormQuot_t2Space` (`TateLESBoundaryZeroSnakeTargetTopology.lean`, profinite base). -/
+theorem normSubmoduleQuot_t2Space_of_continuous (A' : Rep k G) (hA' : IsLevelCompact A')
+    (U : OpenNormalSubgroup G)
+    (hincl : @Continuous _ _ (invariantsTopology hA')
+      (invariantsTopology (interLevelCompact A' U hA'))
+      ⇑(invariantsOfInvariantsEquiv A' U.toSubgroup).symm) :
+    @T2Space _ (TopologicalSpace.coinduced
+      ⇑(normSubmodule (Rep.quotientToInvariants A' U.toSubgroup)).mkQ
+      (invariantsTopology (interLevelCompact A' U hA'))) := by
+  let tI : TopologicalSpace (invariants A'.ρ) := invariantsTopology hA'
+  let tB := invariantsTopology (interLevelCompact A' U hA')
+  have : @IsTopologicalAddGroup _ tB _ := invariants_topologicalAddGroup _
+  have : U.toSubgroup.Normal := U.isNormal'
+  have : @CompactSpace _ tI := invariants_compactSpace hA'
+  have : @T2Space _ tB := invariants_t2Space _
+  have he : @Continuous _ _ tI tB ⇑(invariantsOfInvariantsEquiv A' U.toSubgroup).symm.toEquiv :=
+    hincl
+  let homeo : @Homeomorph _ _ tI tB := he.homeoOfEquivCompactToT2
+  have hpre : SetLike.coe (normSubmodule (Rep.quotientToInvariants A' U.toSubgroup))
+      = ⇑(invariantsOfInvariantsEquiv A' U.toSubgroup) ⁻¹'
+          (SetLike.coe ((normImage A' U).comap (invariants A'.ρ).subtype)) := by
+    rw [← normSubmodule_map_eq, ← LinearEquiv.coe_coe, ← Submodule.comap_coe,
+      Submodule.comap_map_eq_of_injective (invariantsOfInvariantsEquiv A' U.toSubgroup).injective]
+  have hclosed : @IsClosed _ tB
+      (SetLike.coe (normSubmodule (Rep.quotientToInvariants A' U.toSubgroup))) := by
+    rw [hpre]; exact (tateZeroDenom_isClosed hA' U).preimage homeo.symm.continuous
+  have h3 := @Submodule.t3_quotient_of_isClosed k (invariants _) _ _ _ tB _ _ hclosed
+  exact @T25Space.t2Space _ _ (@T3Space.t25Space _ _ h3)
+
 /-- **Hausdorffness of the intermediate invariants-quotient presentation
 topology** (`cf:universal-norms-lc`, deg `0`). The quotient topology on the
 universal-norm presentation `B-invariants / N` (coinduced from the
@@ -961,70 +999,17 @@ theorem interLayerInvariantsQuot_t2Space (hlc : IsLevelCompact A)
           (quotOfQuotONS V U).toSubgroup)).mkQ
         (invariantsTopology (interLevelCompact (Rep.quotientToInvariants A V.toSubgroup)
           (quotOfQuotONS V U) (interLevelCompact A V hlc)))) := by
-  -- Length (~65 lines): necessary — compact→T2 inversion of the coefficient identity,
-  -- then closedness of `normSubmodule B` as a preimage, then the closed-quotient T2
-  -- criterion, each on local non-instance topologies. The preimage identity `hpre` is
-  -- the generic Mathlib route (`normSubmodule_map_eq` + `Submodule.comap_coe` +
-  -- `Submodule.comap_map_eq_of_injective`); the rest is this module's specific
-  -- transport. Strategy direct, not circular.
-  -- Abbreviations: `A'` the `G⧸V`-layer coefficient, `P = U/V`, `hlcB` the
-  -- transferred level-compact structure on `B = (A')^P`.
-  set A' : Rep k (G ⧸ V.toSubgroup) := Rep.quotientToInvariants A V.toSubgroup with hA'
-  set hlc' : IsLevelCompact A' := interLevelCompact A V hlc with hhlc'
-  set P : OpenNormalSubgroup (G ⧸ V.toSubgroup) := quotOfQuotONS V U with hP
-  set hlcB : IsLevelCompact (Rep.quotientToInvariants A' P.toSubgroup) :=
-    interLevelCompact A' P hlc'
-    with hhlcB
-  let tA' : TopologicalSpace (invariants A'.ρ) := invariantsTopology hlc'
-  let tB : TopologicalSpace (invariants (Rep.quotientToInvariants A' P.toSubgroup).ρ) :=
-    invariantsTopology hlcB
-  have hcompA' : @CompactSpace _ tA' := invariants_compactSpace hlc'
-  have hT2B : @T2Space _ tB := invariants_t2Space hlcB
-  have hAGB : @IsTopologicalAddGroup _ tB _ := invariants_topologicalAddGroup hlcB
-  have : P.toSubgroup.Normal := P.isNormal'
-  -- Continuity of the coefficient identity `A'^{G/V} → (A'^P)^{(G/V)/P}`.
-  have hincl : @Continuous _ _ tA' tB ⇑(invariantsInclToFixed A' P.toSubgroup) :=
-    continuous_invariantsInclToFixed hlc' P
-  -- The identity inclusion is the underlying equivalence of
-  -- `invariantsOfInvariantsEquiv`, so it is a continuous bijection from the
-  -- compact `A'^{G/V}` to the Hausdorff `(A'^P)^{(G/V)/P}`, hence a homeomorphism.
-  let e : invariants A'.ρ ≃ invariants (Rep.quotientToInvariants A' P.toSubgroup).ρ :=
-    (invariantsOfInvariantsEquiv A' P.toSubgroup).symm.toEquiv
-  have hfun : ⇑e = ⇑(invariantsInclToFixed A' P.toSubgroup) := by
-    funext x
-    simp only [e, LinearEquiv.coe_toEquiv]
-    rw [LinearEquiv.symm_apply_eq]
-    apply Subtype.ext
-    rw [invariantsOfInvariantsEquiv_apply_coe]
-    rfl
-  have hcont_e : @Continuous _ _ tA' tB ⇑e :=
-    hincl.congr (fun x => (congrFun hfun x).symm)
-  let homeo : @Homeomorph _ _ tA' tB := hcont_e.homeoOfEquivCompactToT2
-  -- The inverse `invariantsOfInvariantsEquiv : B-invariants → A'-invariants` is
-  -- therefore continuous.
-  have hE : @Continuous _ _ tB tA'
-      ⇑(invariantsOfInvariantsEquiv A' P.toSubgroup) := homeo.symm.continuous
-  -- The denominator `N_{(G/V)/P}(A')^P ∩ (A')^{G/V}` is closed in `A'^{G/V}`.
-  have hRHSclosed : @IsClosed _ tA'
-      (SetLike.coe ((normImage A' P).comap (invariants A'.ρ).subtype)) :=
-    tateZeroDenom_isClosed hlc' P
-  -- `normSubmodule B` is the `E`-preimage of that closed denominator
-  -- (`normSubmodule_map_eq`, with `E = invariantsOfInvariantsEquiv` a bijection),
-  -- hence closed in `B`-invariants by continuity of `E`.
-  have hpre : SetLike.coe (normSubmodule (Rep.quotientToInvariants A' P.toSubgroup))
-      = ⇑(invariantsOfInvariantsEquiv A' P.toSubgroup) ⁻¹'
-          (SetLike.coe ((normImage A' P).comap (invariants A'.ρ).subtype)) := by
-    rw [← normSubmodule_map_eq, ← LinearEquiv.coe_coe, ← Submodule.comap_coe,
-      Submodule.comap_map_eq_of_injective (invariantsOfInvariantsEquiv A' P.toSubgroup).injective]
-  have hclosed : @IsClosed _ tB
-      (SetLike.coe (normSubmodule (Rep.quotientToInvariants A' P.toSubgroup))) := by
-    rw [hpre]; exact hRHSclosed.preimage hE
-  -- Quotient of the compact-Hausdorff topological add group by the closed
-  -- submodule `normSubmodule B` is `T3`, hence `T2`.
-  have h3 := @Submodule.t3_quotient_of_isClosed k
-      (invariants (Rep.quotientToInvariants A' P.toSubgroup).ρ) _ _ _ tB
-      (normSubmodule (Rep.quotientToInvariants A' P.toSubgroup)) _ hclosed
-  exact @T25Space.t2Space _ _ (@T3Space.t25Space _ _ h3)
+  -- Instance of `normSubmoduleQuot_t2Space_of_continuous` at the finite group `G ⧸ V`; the
+  -- coefficient-identity continuity is `continuous_invariantsInclToFixed`.
+  refine normSubmoduleQuot_t2Space_of_continuous (Rep.quotientToInvariants A V.toSubgroup)
+    (interLevelCompact A V hlc) (quotOfQuotONS V U) ?_
+  refine @Continuous.congr _ _ (invariantsTopology _) (invariantsTopology _) _ _
+    (continuous_invariantsInclToFixed (interLevelCompact A V hlc) (quotOfQuotONS V U))
+    fun x => ?_
+  rw [LinearEquiv.eq_symm_apply]
+  apply Subtype.ext
+  rw [invariantsOfInvariantsEquiv_apply_coe]
+  rfl
 
 /-- **Degree-`0` presentation continuity, target side** (`cf:universal-norms-lc`,
 deg `0`). The inverse presentation iso

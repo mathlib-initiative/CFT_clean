@@ -373,6 +373,23 @@ private lemma coinvTensorObj_map_mk {S : Type u} [Group S] {A X Y : Rep.{u} k S}
   simp only [Rep.coinvariantsTensor]
   rfl
 
+/-- **Second-argument functoriality on a generator, at Mathlib's `coinvariantsTensorMk`
+spelling** (precedent `CFT/Foundations/TateNegModel.lean`).  Stated with
+`coinvariantsTensorMk A B a b`, which pins the coinvariants index through `B`, so it rewrites by
+plain `rw` wherever the object is `B` (no `tprod`/`tensorObj` crossing at the consumer). -/
+lemma coinvTensorObj_map_coinvariantsTensorMk {S : Type u} [Group S] {A X Y : Rep.{u} k S}
+    (η : X ⟶ Y) (a : A) (b : X) :
+    (((coinvariantsTensor k S).obj A).map η).hom (coinvariantsTensorMk A X a b)
+      = coinvariantsTensorMk A Y a (η.hom b) := rfl
+
+/-- **Generator formula for the differential of `C.coinvariantsTensorObj A`, at the
+`coinvariantsTensorMk` spelling.** -/
+@[simp] lemma coinvariantsTensorObj_d_coinvariantsTensorMk {S : Type u} [Group S]
+    {A : Rep.{u} k S} (C : ChainComplex (Rep.{u} k S) ℕ) (i j : ℕ) (a : A) (b : C.X i) :
+    ((C.coinvariantsTensorObj A).d i j).hom (coinvariantsTensorMk A (C.X i) a b)
+      = coinvariantsTensorMk A (C.X j) a ((C.d i j).hom b) :=
+  coinvTensorObj_map_coinvariantsTensorMk (C.d i j) a b
+
 /-- **Generator formula for the bar-resolution differential** on `single x (single g r)`.
 Extends `barComplex.d_single` (which handles the `single 1 1` coefficient) to a general
 inner `single g r`, using the `k[G]`-equivariance of `barComplex.d`. -/
@@ -1689,6 +1706,15 @@ noncomputable def coinvChangeHom {X : Rep.{u} k S₁} {Y : Rep.{u} k S₂}
   simp only [coinvChangeHom, Coinvariants.lift_mk, LinearMap.coe_comp, Function.comp_apply,
     TensorProduct.map_tmul, Representation.IntertwiningMap.coe_toLinearMap]
 
+/-- **Generator formula for `coinvChangeHom` at Mathlib's `coinvariantsTensorMk` spelling.**
+This is the one place the `Rep` tensor diamond is crossed for `coinvChangeHom`: its type is
+indexed through `A.ρ.tprod X.ρ`, `coinvariantsTensorMk`'s codomain through the functor object
+`((coinvariantsTensor k S).obj A).obj X`; consumers then rewrite by plain `rw`. -/
+lemma coinvChangeHom_coinvariantsTensorMk {X : Rep.{u} k S₁} {Y : Rep.{u} k S₂}
+    (η : X ⟶ Rep.res ψ Y) (a : A₁) (b : X) :
+    coinvChangeHom ψ coeff η (coinvariantsTensorMk A₁ X a b)
+      = coinvariantsTensorMk A₂ Y (coeff.hom a) (η.hom b) := rfl
+
 /-- **Additivity of `coinvChangeHom` in the `Rep` morphism.** -/
 lemma coinvChangeHom_add {X : Rep.{u} k S₁} {Y : Rep.{u} k S₂}
     (η₁ η₂ : X ⟶ Rep.res ψ Y) :
@@ -1756,20 +1782,14 @@ noncomputable def coinvChangeMap
   f i := ModuleCat.ofHom (coinvChangeHom ψ coeff (M.f i))
   comm' i j hij := by
     obtain rfl : j + 1 = i := hij
-    refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
-    induction z using Representation.Coinvariants.induction_on with
-    | h t =>
-      induction t using TensorProduct.inductionOn with
-      | add p q hp hq => simp only [map_add, hp, hq]
-      | tmul a b =>
-        simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
-        -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-        erw [coinvChange_d_mk (S := S₂) (A := A₂) (C := C₂) j (coeff.hom a) ((M.f (j + 1)).hom b)]
-        rw [coinvChange_d_mk (S := S₁) (A := A₁) (C := C₁) j a b]
-        -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-        erw [coinvChangeHom_mk]
-        rw [coinvChangeMap_comm_key ψ M j b]
-        rfl
+    refine coinvariantsTensor_hom_ext (LinearMap.ext fun a => LinearMap.ext fun b => ?_)
+    rw [LinearMap.compr₂_apply (coinvariantsTensorMk A₁ (C₁.X (j + 1))),
+      LinearMap.compr₂_apply (coinvariantsTensorMk A₁ (C₁.X (j + 1))), ModuleCat.hom_comp,
+      ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+      ModuleCat.hom_ofHom]
+    rw [coinvariantsTensorObj_d_coinvariantsTensorMk, coinvChangeHom_coinvariantsTensorMk,
+      coinvChangeHom_coinvariantsTensorMk, coinvariantsTensorObj_d_coinvariantsTensorMk,
+      coinvChangeMap_comm_key ψ M j b]
 
 -- Transparent wrapper: a `HomologicalComplex.Hom` literal with components
 -- `ModuleCat.ofHom (coinvChangeHom ψ coeff (M.f i))` (plus the `comm'` proof), as `barMapψ`.
@@ -1824,7 +1844,6 @@ lemma coinvChange_d_mk' {S : Type u} [Group S] {A : Rep.{u} k S}
       = Coinvariants.mk _ (a ⊗ₜ[k] (C.d i j).hom b) :=
   coinvTensorObj_map_mk (k := k) (S := S) (A := A) (C.d i j) a b
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **`coinvChangeHom` transports `dNext`.**
 The degreewise transport `p q ↦ coinvChangeHom coeff (H p q)` of a homotopy family `H`
 commutes with `dNext`: pre-composition with the source differential `C₁.d i (i-1)` (an
@@ -1836,16 +1855,12 @@ lemma coinvChangeHom_dNext
         (fun p q => ModuleCat.ofHom (coinvChangeHom ψ coeff (H p q)))
       = ModuleCat.ofHom (coinvChangeHom ψ coeff (dNext i H)) := by
   rw [dNext_nat, dNext_nat]
-  refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
-  induction z using Representation.Coinvariants.induction_on with
-  | h t =>
-    induction t using TensorProduct.inductionOn with
-    | add p q hp hq => simp only [map_add, hp, hq]
-    | tmul a b =>
-      rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
-      rw [coinvChange_d_mk' (C := C₁) i (i - 1) a b]
-      -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-      erw [coinvChangeHom_mk, coinvChangeHom_mk]
+  refine coinvariantsTensor_hom_ext (LinearMap.ext fun a => LinearMap.ext fun b => ?_)
+  rw [LinearMap.compr₂_apply (coinvariantsTensorMk A₁ (C₁.X i)),
+    LinearMap.compr₂_apply (coinvariantsTensorMk A₁ (C₁.X i)), ModuleCat.hom_comp,
+    LinearMap.comp_apply, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+    coinvariantsTensorObj_d_coinvariantsTensorMk, coinvChangeHom_coinvariantsTensorMk,
+    coinvChangeHom_coinvariantsTensorMk, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
 
 /-- `prevD` on a `ChainComplex _ ℕ` (down shape) in the explicit composition form, with a
 generic family so it rewrites cheaply (analogue of `dNext_nat`). -/
@@ -1855,25 +1870,29 @@ lemma prevD_chain_nat {V : Type*} [CategoryTheory.Category V]
     prevD i f = f i (i + 1) ≫ D.d (i + 1) i :=
   prevD_eq f (ComplexShape.down_mk (i + 1) i rfl)
 
-set_option backward.isDefEq.respectTransparency false in
+/-- Underlying-map transparency of the restriction functor: `(resFunctor φ).map p` acts on a
+vector exactly as `p` does (restriction changes only the action, not the module or map). -/
+@[simp] lemma resFunctor_map_hom_apply {G H : Type u} [Monoid G] [Monoid H] (φ : G →* H)
+    {A B : Rep.{u} k H} (p : A ⟶ B) (v : A) :
+    ((Rep.resFunctor φ).map p).hom v = p.hom v := rfl
+
 /-- **Post-composition naturality of `coinvChangeHom`.**
 Composing on generators with the `coinvariantsTensor`-image of an `S₂`-morphism `θ` equals
 `coinvChangeHom` of the post-composite `η ≫ (resFunctor ψ).map θ`.  Proved on single
-coinvariants generators, bridging the `tprod`/`curriedTensor` representation diamond with
-`erw`.  This is the engine for the `prevD` transport. -/
+coinvariants generators at Mathlib's `coinvariantsTensorMk` spelling (the diamond is crossed
+once, in `coinvChangeHom_coinvariantsTensorMk`).  This is the engine for the `prevD`
+transport. -/
 lemma coinvChangeHom_map_comp {X : Rep.{u} k S₁} {Y Y' : Rep.{u} k S₂}
     (η : X ⟶ Rep.res ψ Y) (θ : Y ⟶ Y') :
     ModuleCat.ofHom (coinvChangeHom ψ coeff η) ≫ ((coinvariantsTensor k S₂).obj A₂).map θ
       = ModuleCat.ofHom (coinvChangeHom ψ coeff (η ≫ (Rep.resFunctor ψ).map θ)) := by
-  refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
-  induction z using Representation.Coinvariants.induction_on with
-  | h t =>
-    induction t using TensorProduct.inductionOn with
-    | add p q hp hq => simp only [map_add, hp, hq]
-    | tmul a b =>
-      rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom, coinvChangeHom_mk]
-      -- erw kept (T): the `curriedTensor`/`tprod` index of `Coinvariants.mk` differs
-      erw [coinvTensorObj_map_mk (k := k) (S := S₂) (A := A₂) θ (coeff.hom a) (η.hom b)]
+  refine coinvariantsTensor_hom_ext (LinearMap.ext fun a => LinearMap.ext fun b => ?_)
+  rw [LinearMap.compr₂_apply (coinvariantsTensorMk A₁ X),
+    LinearMap.compr₂_apply (coinvariantsTensorMk A₁ X), ModuleCat.hom_comp,
+    LinearMap.comp_apply, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+    coinvChangeHom_coinvariantsTensorMk, coinvChangeHom_coinvariantsTensorMk,
+    coinvTensorObj_map_coinvariantsTensorMk, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply, resFunctor_map_hom_apply]
 
 /-- **`coinvChangeHom` transports `prevD`.**
 The degreewise transport of a homotopy family `H` commutes with `prevD`.  The composition
@@ -2075,12 +2094,6 @@ lemma singleMapHC_down_hom_app_f0_hom_apply {W₁ : Type*} [CategoryTheory.Categ
       = v := by
   rw [singleMapHC_down_hom_app_f0]
   rfl
-
-/-- Underlying-map transparency of the restriction functor: `(resFunctor φ).map p` acts on a
-vector exactly as `p` does (restriction changes only the action, not the module or map). -/
-@[simp] lemma resFunctor_map_hom_apply {G H : Type u} [Monoid G] [Monoid H] (φ : G →* H)
-    {A B : Rep.{u} k H} (p : A ⟶ B) (v : A) :
-    ((Rep.resFunctor φ).map p).hom v = p.hom v := rfl
 
 /-- **STEP C.2 DELIVERABLE 1: the trivial-rep `ψ`-relabel map `f`.**
 

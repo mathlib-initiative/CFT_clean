@@ -239,3 +239,39 @@ notes: |
   - Next time, before deleting a dead marker or comment, check the declaration just above it: the gate's `inherited_theorem` compares the whole source block up to the next DECL_START line (`set_option` counts, a `--` comment does not), so deleting `-- …\nset_option … in` after an inherited hidden-`ours` lemma makes that lemma "changed" and fails rule 2 (`scripts/port_gate_check.py` decl_blocks/inherited_theorem).
   - Def-level markers are not measured by seamcheck; the cheap decisive test is one scratch copy with every def marker blanked AND `with_implicit` prepended to each `refine`/`exact`/`rfl`/`change` of the def's proof fields: here 6 of 8 compile-dead def markers passed and were removed, 2 failed and stay (TechDebt §C18).
   - A seamcheck row that is OK at `.implicit` while the declaration carries a marker (barCoinvψ_comm_single) means the marker is dead in the honest sense: remove it after a compile; grep the seamcheck JSON `fails` list for declared names that are absent.
+
+  ## Session 2 (2026-10-03) — G4 for the coinvChangeHom/coinvChangeMap family, G6 measured. Task stays OPEN.
+
+  Counts (grep on the file): `set_option … in` 30 → **28**; `erw` lemma sites 32 → **27**; `change` 6 → 6; `maxHeartbeats` 1 → 1.
+
+  New API lemmas (all at Mathlib's `coinvariantsTensorMk` spelling; seamcheck rows OK, .lake/debt-seams-s2b.json):
+  - `coinvTensorObj_map_coinvariantsTensorMk` (second-argument map on a generator, `:= rfl`), next to `coinvTensorObj_map_mk`;
+  - `@[simp] coinvariantsTensorObj_d_coinvariantsTensorMk` (differential of `C.coinvariantsTensorObj A`, term proof);
+  - `coinvChangeHom_coinvariantsTensorMk` (`:= rfl`; the one place the tprod/functor-object diamond is crossed for coinvChangeHom).
+  - `resFunctor_map_hom_apply` MOVED up (from section StepCPsiRelabel to just above `coinvChangeHom_map_comp`), text unchanged.
+
+  Sites removed:
+  - `coinvChangeMap.comm'`: 2 (T) erw → `refine coinvariantsTensor_hom_ext (LinearMap.ext fun a => LinearMap.ext fun b => ?_)` + plain `rw` (`LinearMap.compr₂_apply (coinvariantsTensorMk A₁ (C₁.X (j + 1)))` twice — the explicit first argument is needed: an unpinned second `compr₂_apply` rewrites INSIDE the `coinvariantsTensorMk` abbrev).
+  - `coinvChangeHom_dNext`: marker + 2 erw → same idiom; row OK at `.implicit`.
+  - `coinvChangeHom_map_comp`: marker + 1 erw → same idiom, closed by `rw [resFunctor_map_hom_apply]`; row OK. (A first version closed by `simp only [Rep.resMap_hom_apply]`: passes `with_implicit` but seamcheck reported a hidden FAIL needing `LinearMap.ofClass` at the simp's `of_eq_true (eq_self …)`; replaced.)
+  - The two annotations `…::backward.isDefEq.respectTransparency=false::coinvChangeHom_dNext` / `…::coinvChangeHom_map_comp` deleted (rule 6: rows OK). The `refine coinvariantsTensor_hom_ext …` steps were checked with `with_implicit` (scratch build, passes).
+
+  Tried and reverted (sites stay):
+  - `changeOfGroupNormalFormWitness_eq_coinvChangeMap` (3 (T) erw): same idiom plus a `coinvChangeMap_f_coinvariantsTensorMk` twin. Needs the `set F₁/F₂` lines inlined (a `rw [hF₁]` is `motive is not type correct`: the `Additive` instance depends on F₁). Then `rw [coinvTensorObj_map_coinvariantsTensorMk (cmp₁.f i) a b]` finds no instance although the printed pattern is identical: the composite `c₁.f i ≫ (coinvChangeMap ψ coeff (barMapψ ψ)).f i ≫ c₂.f i` carries intermediate objects at `(barResolution k S).complex.X i` while coinvChangeMap's lemmas are at `(barComplex k S).X i` (Rep.barResolution is a plain Mathlib def). Intrinsic to the statement; reverted, erw stay, annotation (upstream) unchanged.
+  - `barMapψ_chainNaturality` (1 (T) erw `barCoinvψ_f_mk`): `rw` fails with an identically-printed pattern (implicit-argument mismatch of the tensor/element carrier, not diagnosed with pp.explicit). Next: `set_option pp.explicit true` at the site, then a twin of `barCoinvψ_f_mk` at the goal's spelling.
+  - G6 `stepCLhsComm` (6 (L) sites): sibling closers (`simp` / `simp only [map_add] at hp hq ⊢`) make no progress; `Finsupp.lhom_ext' … MonoidAlgebra.lhom_ext' … LinearMap.ext_ring` elaborates only by crossing the mapProjectiveResolution carrier (leaf goal "not type-correct under the implicit transparency level"). Sites stay; evidence appended to the stepCLhsComm annotation note.
+
+  Verdict files updated (tried entries, verdicts unchanged): CFT.ProfiniteCohomology.coinvChangeHom.json, CFT.ProfiniteCohomology.coinvChangeMap.json.
+
+  Validation: `lake build` full green (4698 jobs); `bash scripts/port-gate.sh` GATE PASS (76 theorems, hidden ours 0; the 2 uncaptured ours-blocked rows are the inherited DfUnderlying_mk / barCoinvψUnderlying_mk, untouched); sigdiff rule 5 OK.
+
+  ### Remaining (next session)
+  - G4 for barCoinvψ (barCoinvψ_comm_single ×3, barMapψ_chainNaturality ×1) and Df/D (Df_comm_single ×3, crossIndHom_Df_gen ×1): these lemmas' statements/inputs are at the `Rep.free`/tprod carrier through `barCoinvψUnderlying`/`DfUnderlying`; the honest route is plan G7's re-expression of those two bodies through `coinvChangeHom` (then `coinvChangeHom_coinvariantsTensorMk` serves them) — also fixes the inherited hidden-ours rows.
+  - G5 composites (indIso_homologyIsoNaturality star/assembly, groupHomology.indIso_naturality), maxHeartbeats.
+  - changeOfGroupNormalFormWitness_eq_coinvChangeMap: stays unless barResolution's complex is spelled as barComplex in the statement's lifts (statement fixed) — expected to stay.
+
+  Lessons:
+  - Next time a comm'/hom_ext proof over `coinvariantsTensorObj` carries (T) erws, use `refine coinvariantsTensor_hom_ext (LinearMap.ext fun a => LinearMap.ext fun b => ?_)` and pin `LinearMap.compr₂_apply (coinvariantsTensorMk A _)`: plain `simp only [LinearMap.compr₂_apply]` or an unpinned second `rw` unfolds the `coinvariantsTensorMk` abbrev itself and the generator lemmas no longer match.
+  - Watch for `with_implicit simp only [...]` passing while seamcheck still FAILs: simp's closing `eq_self` can cross a FunLike instance (`LinearMap.ofClass` here); prefer a `rw` with a `:= rfl` API lemma (resFunctor_map_hom_apply) and re-run seamcheck (~13 min for this 2400-line module, `--jobs 6`).
+  - Watch for "pattern not found" with an identically printed pattern when a composite's intermediate objects are `(barResolution k S).complex.X i` and the lemma's `(barComplex k S).X i`: that is the statement's object seam, not a spelling to fix — stop there and keep the erw.
+  - `lake build` of this module alone is ~23 s, so iterate on the module file directly rather than in scratch copies; but do not rebuild while a seamcheck run is in flight.

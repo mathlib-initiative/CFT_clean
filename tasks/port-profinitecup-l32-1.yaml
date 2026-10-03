@@ -80,10 +80,29 @@ notes: |
     `[IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]`; seven ClassBuilder /
     DescentGlue lemmas omit `[DecidableEq H]`. `Stage2aOutput`'s unused `φ` kept by name and used via
     `let _ := φ` (TechDebt §C binder-name rule).
+  Session 2 (2026-10-03, review round 1): two declared seams cleared, markers + annotations removed.
+  - `botRelabelNegCochain_dsx_inv_single`: dropped `private` from `botLayerSourceCoeffIso_hom_apply`
+    (CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean, second consumer); the `have hcoe := rfl` /
+    `rw [hcoe]` ladder became `rw [botLayerSourceCoeffIso_hom_apply, deflFiberSumFun_apply]` (no
+    `Rep.hom_apply` bridge needed). `.types` marker + annotation removed; row is now hidden Mathlib-only
+    (QuotientGroup.quotientBot, MonoidHom.mker, ...; needs_ours []). Tried entry added to the
+    botLayerSourceCoeffIso verdict.
+  - `botRelabelNegCochain_eq_componentNegEquiv_reduce`: `hval` is now
+    `rw [dualStandardComplexValueEquiv_apply_coe, Linear.homCongr_apply, Iso.refl_hom,
+    Category.comp_id, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]`; the post-`funext`
+    `change` was simply unnecessary (deleted); `y.2 (u 0) …` -> `Rep.EquivariantValueFun.apply_smul`.
+    `.types` marker + annotation removed; residual row needs only `Function.Injective` (Mathlib
+    convention, from `apply e.injective`).
+  - seamcheck source-scanner trap: a docstring line starting with `class is …` (homologyπ_cyclesMk_…)
+    was parsed by DECL_RE as a `class` declaration, so the NEXT declaration's marker was attributed to
+    the body of the one before (botRelabelNegCochain_eq_… showed `declared: true` with no marker).
+    Reflowed the docstring. Evidence: .lake/seams-r2.json, hidden_needs_ours 0 in both modules.
   Lessons:
   - Next time a port-source lemma peels a composite with `change` + `erw`, try `rw [<def>]` (equation
     lemma) + `Rep.hom_comp` + `Representation.IntertwiningMap.comp_apply` first: here it removed the
     `change` and both `erw`s in three lines and dropped three CFT defs from the load-bearing set.
+    Likewise, when a named definition already has an `api-lemma` verdict, rewrite with that lemma
+    before declaring (it cleared both remaining construction seams in review round 1).
   - Watch for `set_option backward.isDefEq.respectTransparency false in` breaking a `rw` that works
     without it (`Did not find an occurrence` on a `ConcreteCategory.hom` vs `Rep.Hom.hom` pattern); the
     `.types` variant declares the seam just as well and keeps the proof working.
@@ -92,3 +111,6 @@ notes: |
     one positional application, and syntactic matching for the later `rw [hbd]` survived unchanged.
   - Before declaring a seam on a private local copy, grep for a public twin of the helper
     (`iCycles_cyclesCup_cochainCup` in TateNegCupCochainICycles was one).
+  - Watch for docstring lines that begin with a declaration keyword (`class`, `instance`, `def`, ...):
+    seamcheck's source scanner (DECL_RE in dashboard/tools/seamcheck.py) reads them as declarations and
+    misattributes the following `set_option … in` marker; check with `seamcheck.source_markers`.

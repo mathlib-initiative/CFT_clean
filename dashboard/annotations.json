@@ -334,23 +334,6 @@
   "date": "2026-10-02",
   "evidence": ".lake/seams_new.json"
  },
- "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::botRelabelNegCochain_dsx_inv_single": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.botLayerSourceCoeffIso",
-   "CFT.ProfiniteCohomology.botLayerSourceCoeffLinearEquiv"
-  ],
-  "note": "The carrier step `hcoe` reads `botLayerSourceCoeffIso A` as the identity on underlying vectors; its API lemma `botLayerSourceCoeffIso_hom_apply` is private to CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean. Both definitions have `api-lemma` verdicts (dashboard/definitions/, tasks port-profinitecup-l28-1/-l29-1). Task port-profinitecup-l32-1 removed the other load-bearing definitions of port-source's proof (`botRelabelNegCochain`, `deflNegCochain`, `relabelPi`: equation lemmas / `relabelPi_symm_apply` instead of `change`, and both `erw`s became `rw`). `.types` variant because the full flag breaks the `resDualDiagCongr_inv_dsx_single'` rewrite (`Did not find an occurrence of the pattern`). Fix: make `botLayerSourceCoeffIso_hom_apply` public in its defining module."
- },
- "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::botRelabelNegCochain_eq_componentNegEquiv_reduce": {
-  "cause": "construction",
-  "needs": [
-   "CFT.Foundations.dualStandardComplexValueEquiv",
-   "Rep.EquivariantValueFun",
-   "Rep.ofMulActionValueEquiv"
-  ],
-  "note": "Marker inherited from port-source. The `change`/`show` steps that pin the domain to `dualStandardComplex.X N` and read value functions through `Linear.homCongr` unfold `dualStandardComplexValueEquiv`, `ofMulActionValueEquiv` and the `EquivariantValueFun` carrier; all three have `api-lemma` verdicts (dashboard/definitions/, task port-slab-02-fix-3-1-1), cited here without a second attempt (task port-profinitecup-l32-1)."
- },
  "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass::backward.isDefEq.respectTransparency.types=false::cyclesCup_two_term_eq_toCycles": {
   "cause": "upstream",
   "needs": [

@@ -421,10 +421,6 @@ private lemma dualValueEquiv_symm_dsx_inv_single {G : Type} [Group G] [Finite G]
       rw [← ConcreteCategory.comp_apply, Iso.inv_hom_id, ConcreteCategory.id_apply]]
   exact Rep.ofMulActionValueEquiv_symm_hom_single B (Fin (n + 1) → G) w tbar
 
--- Declared seam: `botLayerSourceCoeffIso` is read as the identity on carriers (`hcoe`); its
--- `_hom_apply` API is private to `CompatDeflLayerBothProfinite` (`dashboard/annotations.json`).
--- (The `.types` variant: the full flag breaks the `resDualDiagCongr_inv_dsx_single'` rewrite.)
-set_option backward.isDefEq.respectTransparency.types false in
 open CFT.Foundations CFT.ProfiniteCohomology CFT.ProfiniteCup in
 /-- **Native-basis value of the reconciled `⊥`-layer negative cochain.**  On the
 permutation generator `dualStandardComplex_xIso.inv (single u 1)`, the cochain
@@ -448,15 +444,7 @@ private lemma botRelabelNegCochain_dsx_inv_single (A : Rep ℤ H) (N : ℕ) [NeZ
   set tbar : Fin (N + 1) → H ⧸ (⊥ : Subgroup H) :=
     (relabelPi (botQuotientEquiv (H := H)).symm (N + 1)).symm u with htbar
   -- `botLayerSourceCoeffIso` is the identity on carriers; expose the fibre sum.
-  have hcoe : (botLayerSourceCoeffIso A).hom
-        ((deflFiberSumFun A (⊥ : Subgroup H) N y :
-            (Fin (N + 1) → H ⧸ (⊥ : Subgroup H)) →
-              Rep.quotientToInvariants A (⊥ : Subgroup H)) tbar)
-      = (((deflFiberSumFun A (⊥ : Subgroup H) N y :
-            (Fin (N + 1) → H ⧸ (⊥ : Subgroup H)) →
-              Rep.quotientToInvariants A (⊥ : Subgroup H)) tbar :
-            Rep.quotientToInvariants A (⊥ : Subgroup H)) : A) := rfl
-  rw [hcoe, deflFiberSumFun_apply]
+  rw [botLayerSourceCoeffIso_hom_apply, deflFiberSumFun_apply]
   -- The ⊥-transversal fibre above `tbar` is the singleton `{u}`.
   have hu : (fun i => QuotientGroup.mk' (⊥ : Subgroup H) (u i)) = tbar := by
     funext i; rw [htbar, relabelPi_symm_apply]; rfl
@@ -472,8 +460,6 @@ private lemma botRelabelNegCochain_dsx_inv_single (A : Rep ℤ H) (N : ℕ) [NeZ
   rw [Fintype.sum_subsingleton _ (⟨u, hu⟩ : {τ : Fin (N + 1) → H //
     (fun i => QuotientGroup.mk' (⊥ : Subgroup H) (τ i)) = tbar})]
 
--- BUMP: A.1 `linearYonedaObj` carrier seam (see `homCochainComplex_X_eqToHom_apply'`).
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Underlying-cochain reconciliation of the `⊥`-layer negative cochain.**  As
 morphisms `(completeStandardComplex ℤ H).X (Int.negSucc N) ⟶ A` (equivalently
 elements of `(homCochainComplex A).X (Int.negSucc N)`), the reconciled `⊥`-layer
@@ -495,7 +481,7 @@ theorem botRelabelNegCochain_eq_componentNegEquiv_reduce (A : Rep ℤ H) (N : �
     (y : Rep.EquivariantValueFun A (Fin (N + 1) → H)) :
     (botRelabelNegCochain A N y : (homCochainComplex A).X (Int.negSucc N))
       = tateComplexIsoLinearYoneda.componentNegEquiv A N (CFT.Foundations.reduce A N y) := by
-  -- Length (≈ 45 tactic lines): necessary — after the value-function injectivity reduction the
+  -- Length (≈ 35 tactic lines): necessary — after the value-function injectivity reduction the
   -- residue is the equivariance computation `u = u 0 • partialProd (…)` (`key`, `hsmul`, `hy`),
   -- which no imported lemma states for `EquivariantValueFun`; the two native-basis value
   -- lemmas it splices are already extracted above (`botRelabelNegCochain_dsx_inv_single`,
@@ -517,19 +503,11 @@ theorem botRelabelNegCochain_eq_componentNegEquiv_reduce (A : Rep ℤ H) (N : �
         = (Rep.Hom.hom F) ((Rep.Hom.hom (dualStandardComplex_xIso ℤ H N).inv)
             (MonoidAlgebra.single u (1 : ℤ))) := by
     intro F u
-    change (Linear.homCongr ℤ (dualStandardComplex_xIso ℤ H N) (Iso.refl A) F).hom
-        (MonoidAlgebra.single u (1 : ℤ)) = _
-    rw [Linear.homCongr_apply]
-    simp only [Iso.refl_hom, Category.comp_id]
-    rfl
+    rw [dualStandardComplexValueEquiv_apply_coe, Linear.homCongr_apply, Iso.refl_hom,
+      Category.comp_id, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
   apply (dualStandardComplexValueEquiv A N).injective
   apply Subtype.ext
   funext u
-  change (dualStandardComplexValueEquiv A N (botRelabelNegCochain A N y)
-        : (Fin (N + 1) → H) → A) u
-      = (dualStandardComplexValueEquiv A N
-          (tateComplexIsoLinearYoneda.componentNegEquiv A N (CFT.Foundations.reduce A N y))
-        : (Fin (N + 1) → H) → A) u
   rw [hval, hval]
   -- Residue: the equivariance of `y`, since `u = (u 0) • partialProd(…)`.
   have key : ∀ j : Fin (N + 1),
@@ -547,7 +525,8 @@ theorem botRelabelNegCochain_eq_componentNegEquiv_reduce (A : Rep ℤ H) (N : �
       = A.ρ (u 0) ((y : (Fin (N + 1) → H) → A)
           (Fin.partialProd (fun i : Fin N => (u i.castSucc)⁻¹ * u i.succ))) := by
     conv_lhs => rw [← hsmul]
-    exact y.2 (u 0) (Fin.partialProd (fun i : Fin N => (u i.castSucc)⁻¹ * u i.succ))
+    exact Rep.EquivariantValueFun.apply_smul y (u 0)
+      (Fin.partialProd (fun i : Fin N => (u i.castSucc)⁻¹ * u i.succ))
   -- Splice in the two native-basis value lemmas.  The `botRelabelNegCochain` lemma carries
   -- the section `[DecidableEq H]`; the `componentNegEquiv` lemma carries `Classical.decEq H`
   -- (baked into `componentNegEquiv`/`reduce`).  All residual differences are therefore
@@ -566,8 +545,8 @@ represents the negative Tate class `tateNegClass A N y hy`.**  Its class in
 cocycle and transporting along the comparison bridge) is exactly
 `tateNegClass A N y hy`.  This is the class-level correctness statement of the
 bot-relabel construction; the proof reconciles the two chain representatives
-(`botRelabelNegCochain` vs. the canonical `tateNegClassHomCochainCycle`, whose
-class is `tateNegClass` via `tateCohomologyIsoLinearYonedaHomology_hom_tateNegClass`),
+(`botRelabelNegCochain` vs. the canonical `tateNegClassHomCochainCycle`, whose class
+is `tateNegClass` via `tateCohomologyIsoLinearYonedaHomology_hom_tateNegClass`),
 which are cohomologous. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) / cup:tate (Prop. 2.13)
 theorem homologyπ_cyclesMk_botRelabelNegCochain (A : Rep ℤ H) (N : ℕ) [NeZero N]

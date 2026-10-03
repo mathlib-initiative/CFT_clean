@@ -197,7 +197,7 @@ omit [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H] [TotallyDiscon
 /-- `botLayerSourceCoeffIso` is the identity on underlying vectors of `A` (carrier API, the
 `res quotientBot.symm` counterpart of `botLayerCoeffFwdIso_hom_hom_apply`). -/
 -- blueprint.tex profinite-cohom:def-comp-def (⊥-layer coefficient Rep iso)
-private lemma botLayerSourceCoeffIso_hom_apply (A : Rep k H)
+lemma botLayerSourceCoeffIso_hom_apply (A : Rep k H)
     (v : (Rep.quotientToInvariants A (⊥ : Subgroup H)).V) :
     (botLayerSourceCoeffIso A).hom.hom v = (v : A.V) := rfl
 

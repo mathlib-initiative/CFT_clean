@@ -6,9 +6,14 @@
    "fix": "Added the private carrier lemma `botLayerSourceCoeffIso_hom_apply` (`rfl`, the `res quotientBot.symm` counterpart of `botLayerCoeffFwdIso_hom_hom_apply`) in CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean, its only value-level consumer; `botFwdCoeff_botBwdCoeff` / `botBwdCoeff_botFwdCoeff` rewrite with it instead of restating the goal with `change` and closing by `rfl`.",
    "outcome": "Both round-trip lemmas are now captured rows with needs [LinearMap.ofClass, Representation.IntertwiningMap.comp] (Mathlib only); before they were uncaptured with botLayerSourceCoeffIso, botLayerSourceCoeffLinearEquiv, completeStandardComplexRelabelIso, relabelCompleteStandardComplexHom in the raw set.",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/seams-r1.json CFT.ProfiniteCup.CompatDeflLayerBothProfinite: not_captured 0, hidden_needs_ours 0"
+  },
+  {
+   "fix": "Second consumer (task port-profinitecup-l32-1): made `botLayerSourceCoeffIso_hom_apply` public in CFT/ProfiniteCup/CompatDeflLayerBothProfinite.lean (it stays there: CompatDeltaBothPosDiscStage2Pass imports it through CompatDeltaBothPosDiscStage1, and moving it to Deflation.lean would rebuild 444 modules for no gain); `botRelabelNegCochain_dsx_inv_single` in CFT/ProfiniteCup/CompatDeltaBothPosDiscStage2Pass.lean rewrites with it instead of the `have hcoe := rfl` / `rw [hcoe]` ladder.",
+   "outcome": "The rewrite applies directly (no `Rep.hom_apply` bridge needed); the `.types` marker and its annotation were removed. The row is now a hidden Mathlib-only seam (needs MonoidHom.mker, QuotientGroup.quotientBot, QuotientGroup.quotientKerEquivOfRightInverse, Representation.IntertwiningMap.comp, …; needs_ours []).",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache none --out .lake/seams-r2.json CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2Pass CFT.ProfiniteCup.CompatDeflLayerBothProfinite: hidden_needs_ours 0 in both modules"
   }
  ],
- "reason": "An `Rep.mkIso` of `botLayerSourceCoeffLinearEquiv` in CFT/ProfiniteCohomology/Deflation.lean (444 dependent modules; see the botLayerSourceCoeffLinearEquiv verdict): a carrier lemma at the consumer is enough. If a second module needs it, move the lemma next to the definition.",
+ "reason": "An `Rep.mkIso` of `botLayerSourceCoeffLinearEquiv` in CFT/ProfiniteCohomology/Deflation.lean (444 dependent modules; see the botLayerSourceCoeffLinearEquiv verdict): a carrier lemma at the consumer is enough. The lemma is public (second consumer: CompatDeltaBothPosDiscStage2Pass); it stays at its first consumer, which every consumer so far imports.",
  "task": "port-profinitecup-l29-1",
  "date": "2026-10-03"
 }

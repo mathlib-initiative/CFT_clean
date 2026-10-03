@@ -96,7 +96,8 @@ theorem tateCup_evalPairing_bridge_torsion
     MonoidalCategory.tensorHom
           ((tateCohomologyFunctor i).map (residualBridge SA C V hSD))
           (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₃ V.toSubgroup) m)) ≫
-        Cup.tateCup (Rep.quotientToInvariants (homRep SA.X₃ C) V.toSubgroup) (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
+        Cup.tateCup (Rep.quotientToInvariants (homRep SA.X₃ C) V.toSubgroup)
+            (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
             (Rep.quotientToInvariants C V.toSubgroup)
             (tensorCoeff (homRep SA.X₃ C) SA.X₃ V.toSubgroup ≫
               fixedRepMap ((homRep SA.X₃ C) ⊗ SA.X₃) C (Cup.evalPairing SA.X₃ C)
@@ -107,7 +108,8 @@ theorem tateCup_evalPairing_bridge_torsion
             (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₃ V.toSubgroup) m)) ≫
           Cup.tateCup (cruxRight SA C V).X₁ (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
               (Rep.quotientToInvariants C V.toSubgroup)
-              (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (layerUniversalNormsRep C V) ≫
+              (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
+                  (layerUniversalNormsRep C V) ≫
                 layerUniversalNormsSubtype C V) i m := by
   -- **Value-level compat square** (torsion analogue of the free-side value square);
   -- routes through `residualBridge_apply_eq_tau1`, no carrier iso, no freeness on `SA.X₃`.
@@ -131,7 +133,8 @@ theorem tateCup_evalPairing_bridge_torsion
       (𝟙 (Rep.quotientToInvariants C V.toSubgroup))
       (MonoidalCategory.tensorHom (cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₁
           (𝟙 (Rep.quotientToInvariants SA.X₃ V.toSubgroup)) ≫
-        (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (layerUniversalNormsRep C V) ≫
+        (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
+            (layerUniversalNormsRep C V) ≫
           layerUniversalNormsSubtype C V))
       (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (layerUniversalNormsRep C V) ≫
         layerUniversalNormsSubtype C V)
@@ -186,7 +189,8 @@ theorem tateCup_evalPairing_bridge_torsion_delta
                     (Cup.dualSC SA C).zero (hSD.exact)
                     ((Rep.mono_iff_injective _).1 hSD.mono_f)).inclusion V))
           (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₃ V.toSubgroup) m)) ≫
-        Cup.tateCup (Rep.quotientToInvariants (homRep SA.X₃ C) V.toSubgroup) (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
+        Cup.tateCup (Rep.quotientToInvariants (homRep SA.X₃ C) V.toSubgroup)
+            (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
             (Rep.quotientToInvariants C V.toSubgroup)
             (tensorCoeff (homRep SA.X₃ C) SA.X₃ V.toSubgroup ≫
               fixedRepMap ((homRep SA.X₃ C) ⊗ SA.X₃) C (Cup.evalPairing SA.X₃ C)
@@ -198,7 +202,8 @@ theorem tateCup_evalPairing_bridge_torsion_delta
             (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₃ V.toSubgroup) m)) ≫
           Cup.tateCup (cruxRight SA C V).X₁ (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
               (Rep.quotientToInvariants C V.toSubgroup)
-              (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (layerUniversalNormsRep C V) ≫
+              (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
+                  (layerUniversalNormsRep C V) ≫
                 layerUniversalNormsSubtype C V) (n + 1) m := by
   -- (1) Rewrite the LHS first factor into `TateCohomology.δ (cruxLeft) n ≫ map (residualBridge …)`.
   have hrw :

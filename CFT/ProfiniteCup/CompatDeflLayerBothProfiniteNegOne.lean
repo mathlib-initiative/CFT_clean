@@ -194,6 +194,8 @@ variable {G : Type u}
   (W : Subgroup G) [W.Normal] [DecidablePred (· ∈ W)] [Finite W]
   [DecidableEq (G ⧸ W)] [Finite (G ⧸ W)]
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
+  [Finite G] [DecidableEq G] [DecidablePred (· ∈ W)] [Finite W] [DecidableEq (G ⧸ W)] in
 /-- **Level-`W` two-sided chain δ-Leibniz heart at Tate degree `-1`** (the `N = 0`
 analog of `deflLayer_chainLeibniz_both`, `CompatPosDiscBothHeart.lean`).
 
@@ -232,8 +234,10 @@ theorem deflLayer_chainLeibniz_both_negOne
     (hga : a_lift ≫ fixedRepMap S.X₂ S.X₃ S.g W = a'')
     (hfa : a_conn ≫ fixedRepMap S.X₁ S.X₂ S.f W
         = (completeStandardComplex k (G ⧸ W)).d (m + 1) m ≫ a_lift) :
-    ∃ (b_lift : (completeStandardComplex k (G ⧸ W)).X (Int.negSucc 0) ⟶ Rep.quotientToInvariants T.X₂ W)
-      (b_conn : (completeStandardComplex k (G ⧸ W)).X (Int.negSucc 0 + 1) ⟶ Rep.quotientToInvariants T.X₁ W),
+    ∃ (b_lift : (completeStandardComplex k (G ⧸ W)).X (Int.negSucc 0) ⟶
+          Rep.quotientToInvariants T.X₂ W)
+      (b_conn : (completeStandardComplex k (G ⧸ W)).X (Int.negSucc 0 + 1) ⟶
+          Rep.quotientToInvariants T.X₁ W),
       b_lift ≫ fixedRepMap T.X₂ T.X₃ T.g W = bneg ∧
       b_conn ≫ fixedRepMap T.X₁ T.X₂ T.f W
           = (completeStandardComplex k (G ⧸ W)).d (Int.negSucc 0 + 1) (Int.negSucc 0) ≫ b_lift ∧
@@ -273,6 +277,7 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Profinite-ambient reconciliation of the degree-`-1` norm-kernel level-`W`
 two-sided chain δ-Leibniz heart** (the `N = 0` analog of
 `deflLayer_chainLeibniz_both_profinite`, `CompatDeflLayerBothProfinite.lean`).
@@ -349,7 +354,8 @@ theorem deflLayer_chainLeibniz_both_profinite_negOne
               (fixedTensorPairing S.X₂ T.X₂ C φ (W : Subgroup G))
               m (Int.negSucc 0) a_lift b_lift := by
   -- The `⊥`-layer negative cochain is the forward transport of the LANDED cochain.
-  set bneg := botFwdCoeff (nkNegOneCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a) with hbneg_def
+  set bneg := botFwdCoeff
+      (nkNegOneCochain (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a) with hbneg_def
   -- It is a cocycle: `botFwdCoeff` commutes with `∂`, and `nkNegOneCochain` is a
   -- seam-cocycle (`nkNegOneCochain_comp_d`).
   have hbneg : (completeStandardComplex ℤ ((G ⧸ (W : Subgroup G)) ⧸

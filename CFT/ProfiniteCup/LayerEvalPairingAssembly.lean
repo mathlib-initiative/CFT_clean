@@ -106,6 +106,7 @@ variable {SA : ShortComplex (Rep ℤ G)} {C : Rep ℤ G} {V : OpenNormalSubgroup
 -- unify across the `tateCohomologyFunctor.obj ≡ tateCohomology` / degree-`eqToHom` seams
 -- (BUMP.md A.1, translation 5).
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Assembly of the two `profiniteLayerCup` finite evaluation terms**
 (`profinite-cup-10-5-3-3-3`, the deliverable of `profinite-cup-10-5-3-3`).
 
@@ -137,7 +138,8 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
     (ahat : tateCohomology
       ((unUnivNormFamily (Cup.dualSC SA C).X₃).residualRep V) m)
     (α_V : groupCohomology (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (q - 1).toNat) :
-    (eqToHom (show groupCohomology (Rep.quotientToInvariants C V.toSubgroup) ((m + 1) + (q - 1)).toNat
+    (eqToHom (show groupCohomology (Rep.quotientToInvariants C V.toSubgroup)
+        ((m + 1) + (q - 1)).toNat
           = groupCohomology (Rep.quotientToInvariants C V.toSubgroup) (m + q).toNat from by
           rw [show (m + 1) + (q - 1) = m + q from by ring]))
         ((profiniteLayerCup (Cup.dualSC SA C).X₁ SA.X₃ C (Cup.evalPairing SA.X₃ C)
@@ -162,10 +164,10 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
                     (cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₃) ahat)
               ⊗ₜ[ℤ] (groupCohomology.δ hSA_V (q - 1).toNat q.toNat (by omega)) α_V)
       = 0 := by
-  haveI : NeZero (q - 1).toNat := ⟨by omega⟩
-  haveI : NeZero q.toNat := ⟨by omega⟩
-  haveI : NeZero (m + q).toNat := ⟨by omega⟩
-  haveI : NeZero ((m + 1) + (q - 1)).toNat := ⟨by omega⟩
+  have : NeZero (q - 1).toNat := ⟨by omega⟩
+  have : NeZero q.toNat := ⟨by omega⟩
+  have : NeZero (m + q).toNat := ⟨by omega⟩
+  have : NeZero ((m + 1) + (q - 1)).toNat := ⟨by omega⟩
   -- Translate term1 (torsion end) to block-10-5-2's first summand via the
   -- torsion-side bridge (`profinite-cup-10-5-3-3-3-1-2`), at `n := m`, `m := q - 1`.
   have hb1 := profiniteLayerCup_evalPairing_bridge_torsion_delta hVfix1 hVfix2 hSD hV hSA_V hdiv
@@ -223,8 +225,7 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
         = tateCohomology (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (q - 1) from by
         rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ q - 1)]))) α_V with hαV'
   have hsum := ConcreteCategory.congr_hom hpush (y0 ⊗ₜ[ℤ] αV')
-  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-    ModuleCat.id_apply, ModuleCat.hom_add, ModuleCat.hom_smul, LinearMap.add_apply,
+  simp only [ModuleCat.comp_apply, ModuleCat.hom_add, ModuleCat.hom_smul, LinearMap.add_apply,
     LinearMap.smul_apply, ModuleCat.hom_zero, LinearMap.zero_apply] at hsum
   -- Post-compose with the degree-fold + isoGC comparison `Φ`.
   have hed : (m + (q - 1 + 1) : ℤ) = ((m + q).toNat : ℤ) := by
@@ -272,7 +273,8 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
             = groupCohomology (Rep.quotientToInvariants C V.toSubgroup) b)
         (eT : tateCohomology (Rep.quotientToInvariants C V.toSubgroup) (a : ℤ)
             = tateCohomology (Rep.quotientToInvariants C V.toSubgroup) (b : ℤ)),
-        (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C V.toSubgroup) a).hom
+        (CFT.Foundations.tateCohomologyIsoGroupCohomology
+            (Rep.quotientToInvariants C V.toSubgroup) a).hom
               ≫ eqToHom eG
           = eqToHom eT
               ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology
@@ -297,7 +299,8 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
                     (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (q - 1).toNat).inv ≫ eqToHom hE1)
             ≫ Cup.tateCup (cruxRight SA C V).X₁ (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
                   (Rep.quotientToInvariants C V.toSubgroup)
-                  (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (layerUniversalNormsRep C V)
+                  (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
+                      (layerUniversalNormsRep C V)
                     ≫ layerUniversalNormsSubtype C V) (m + 1) (q - 1)
               ≫ eqToHom hE2
                 ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology
@@ -313,7 +316,8 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
                 (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (q - 1)))
               ≫ Cup.tateCup (cruxRight SA C V).X₁ (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
                     (Rep.quotientToInvariants C V.toSubgroup)
-                    (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (layerUniversalNormsRep C V)
+                    (Cup.evalPairing (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
+                        (layerUniversalNormsRep C V)
                       ≫ layerUniversalNormsSubtype C V) (m + 1) (q - 1)
                 ≫ eqToHom hE4 ≫ Φ := by
       rw [hsplit ((tateCohomologyFunctor m).map
@@ -333,7 +337,8 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
                 ((tateCohomologyFunctor m).map
                   (cruxHom hVfix1 hVfix2 hSA_V hdiv).τ₃)
                 ((CFT.Foundations.tateCohomologyIsoGroupCohomology
-                      (Rep.quotientToInvariants SA.X₃ V.toSubgroup) (q - 1).toNat).inv ≫ eqToHom hE1)))
+                      (Rep.quotientToInvariants SA.X₃ V.toSubgroup)
+                          (q - 1).toNat).inv ≫ eqToHom hE1)))
               (ahat ⊗ₜ[ℤ] α_V)
         from by rw [hy0, hαV', ← ModuleCat.MonoidalCategory.tensorHom_tmul]]
     exact ConcreteCategory.congr_hom hmor (ahat ⊗ₜ[ℤ] α_V)
@@ -394,11 +399,9 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
       simp only [Category.assoc]
       rw [reassoc_of% (CFT.Foundations.tateδ_comp_isoGroupCohomology hSA_V (q - 1).toNat)]
       rw [reassoc_of% (isoGC_cast' _ hj)]
-      simp only [Category.assoc, Iso.hom_inv_id, Iso.hom_inv_id_assoc, eqToHom_trans,
-        eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Category.comp_id]
+      simp only [Iso.hom_inv_id_assoc, eqToHom_trans, eqToHom_refl, Category.id_comp]
       rw [reassoc_of% (tateδ_cast' hSA_V hnn)]
-      simp only [Cup.tateDegCast, Category.assoc, eqToHom_trans, eqToHom_trans_assoc,
-        eqToHom_refl, Category.id_comp, Category.comp_id]
+      simp only [Cup.tateDegCast, eqToHom_trans]
     -- Tail: the `(q-1)+1 = q` degree cast crosses the free cup's second slot and fuses
     -- with the trailing degree casts to reproduce `Φ`.
     have htail :
@@ -419,7 +422,8 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
                   (V.toSubgroup : Subgroup G))).X₁ (layerUniversalNormsRep C V) ≫
                 layerUniversalNormsSubtype C V) m q ≫
             eqToHom hcast2 ≫
-              (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C V.toSubgroup)
+              (CFT.Foundations.tateCohomologyIsoGroupCohomology
+                  (Rep.quotientToInvariants C V.toSubgroup)
                 (m + q).toNat).hom
           = Cup.tateCup
               (Cup.dualSC (SA.map (Rep.quotientToInvariantsFunctor (k := ℤ)
@@ -441,8 +445,7 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
               (V.toSubgroup : Subgroup G))).X₁ (layerUniversalNormsRep C V) ≫
             layerUniversalNormsSubtype C V) m he]
       rw [hΦ]
-      simp only [Cup.tateDegCast, Category.assoc, eqToHom_trans, eqToHom_trans_assoc,
-        eqToHom_refl, Category.id_comp, Category.comp_id]
+      simp only [Cup.tateDegCast, Category.assoc, eqToHom_trans_assoc]
     -- Assemble the full free-slot morphism identity `hfin` (both sides wholly in
     -- the `(SA.map quot)`/`dualSC` object presentation, keeping every junction
     -- syntactic), then apply once at `y0 ⊗ α_V`.  The final `exact` bridges the
@@ -468,7 +471,8 @@ theorem profiniteLayerCup_evalDelta_two_term_sum_eq_zero
                     (V.toSubgroup : Subgroup G))).X₁ (layerUniversalNormsRep C V) ≫
                   layerUniversalNormsSubtype C V) m q
               ≫ eqToHom hcast2
-                ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C V.toSubgroup)
+                ≫ (CFT.Foundations.tateCohomologyIsoGroupCohomology
+                    (Rep.quotientToInvariants C V.toSubgroup)
                     (m + q).toNat).hom
         = MonoidalCategory.tensorHom (𝟙 _)
               ((CFT.Foundations.tateCohomologyIsoGroupCohomology

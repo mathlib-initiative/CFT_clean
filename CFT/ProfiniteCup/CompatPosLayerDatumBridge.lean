@@ -75,6 +75,7 @@ noncomputable def descendContCochainValueFn (A : Rep ℤ G) (W : OpenNormalSubgr
   fun c => ⟨h.val (fun i => Quotient.out (c i)),
     fun g => hfix (fun i => Quotient.out (c i)) (g : G) g.2⟩
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Value-function characterization**: on the image of a genuine tuple `σ` the
 descended value function returns `h.val σ`.  This is the well-definedness
 statement — the `Quotient.out` lift may differ from `σ`, but coset-constancy
@@ -111,11 +112,13 @@ noncomputable def descendContCochainMorphism (A : Rep ℤ G) (W : OpenNormalSubg
     (h : contCochainSubmodule A n)
     (_hconst : ∀ (σ u : Fin n → G), (∀ i, u i ∈ W) → h.val (σ * u) = h.val σ)
     (hfix : ∀ (σ : Fin n → G) (g : G), g ∈ W → A.ρ g (h.val σ) = h.val σ) :
-    (Rep.standardComplex ℤ (G ⧸ (W : Subgroup G))).X n ⟶ Rep.quotientToInvariants A (W : Subgroup G) :=
+    (Rep.standardComplex ℤ (G ⧸ (W : Subgroup G))).X n ⟶
+      Rep.quotientToInvariants A (W : Subgroup G) :=
   (Rep.barComplex.isoStandardComplex ℤ (G ⧸ (W : Subgroup G))).inv.f n ≫
     (Rep.freeLiftLEquiv ℤ (G ⧸ (W : Subgroup G)) (Fin n → G ⧸ (W : Subgroup G))
       (Rep.quotientToInvariants A (W : Subgroup G))).symm (descendContCochainValueFn A W n h hfix)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- Unfolding of the descent primitive as the bar↔standard transport of the
 free-module lift of the descended value function. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta
@@ -126,9 +129,11 @@ theorem descendContCochainMorphism_eq (A : Rep ℤ G) (W : OpenNormalSubgroup G)
     descendContCochainMorphism A W n h hconst hfix
       = (Rep.barComplex.isoStandardComplex ℤ (G ⧸ (W : Subgroup G))).inv.f n ≫
         (Rep.freeLiftLEquiv ℤ (G ⧸ (W : Subgroup G)) (Fin n → G ⧸ (W : Subgroup G))
-          (Rep.quotientToInvariants A (W : Subgroup G))).symm (descendContCochainValueFn A W n h hfix) :=
+          (Rep.quotientToInvariants A (W : Subgroup G))).symm
+          (descendContCochainValueFn A W n h hfix) :=
   rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Coefficient naturality** of the descent primitive: for `ψ : A ⟶ B` of
 discrete `G`-modules, descending `h` and postcomposing with the layer
 coefficient map `fixedRepMap ψ W` equals descending the postcomposed cochain
@@ -155,15 +160,18 @@ theorem descendContCochainMorphism_naturality (A B : Rep ℤ G) (ψ : A ⟶ B)
     ← CFT.Foundations.freeLiftLEquiv_symm_naturality (fixedRepMap A B ψ (W : Subgroup G))
       (descendContCochainValueFn A W n h hfix), hval]
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- Evaluation of the canonical inflation leg (`contCochainInflation`) on a value
 function: the underlying continuous cochain at `σ` reads the value function at the
 coset tuple `⟦σ⟧`. -/
 -- blueprint.tex profinite-cohom:colim (pullback of a finite-layer cochain)
 theorem contCochainInflation_f_val_apply (A : Rep ℤ G) (W : OpenNormalSubgroup G) (n : ℕ)
-    (c : (Fin n → G ⧸ (W : Subgroup G)) → Rep.quotientToInvariants A (W : Subgroup G)) (σ : Fin n → G) :
+    (c : (Fin n → G ⧸ (W : Subgroup G)) → Rep.quotientToInvariants A (W : Subgroup G))
+    (σ : Fin n → G) :
     (((CFT.ProfiniteCohomology.contCochainInflation (M := A) W).f n).hom c).val σ
       = (c (fun i => QuotientGroup.mk (σ i))).val := rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The canonical inflation leg is injective in each degree (a coset tuple is the
 image of any set-theoretic lift under `⟦·⟧`, and the `M^W ↪ M` coefficient map is
 injective). -/
@@ -184,6 +192,7 @@ theorem contCochainInflation_f_ext (A : Rep ℤ G) (W : OpenNormalSubgroup G) (n
   rw [contCochainInflation_f_val_apply, contCochainInflation_f_val_apply, hout] at hval
   exact hval
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The canonical inflation leg sends the descent of a `W`-continuous cochain back
 to that cochain (well-definedness via `descendContCochainValueFn_mk`). -/
 -- blueprint.tex profinite-cohom:colim (leg ∘ descent = id)
@@ -198,6 +207,7 @@ theorem contCochainInflation_f_descend (A : Rep ℤ G) (W : OpenNormalSubgroup G
   rw [contCochainInflation_f_val_apply]
   exact descendContCochainValueFn_mk A W n h hconst hfix σ
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Descent commutes with the coboundary.**  The group-cohomology inhomogeneous
 coboundary (over `H = G ⧸ W`) of the descent of a `W`-continuous cochain `z`
 equals the descent of the continuous coboundary `∂z` (given as any cochain `dz`
@@ -212,7 +222,8 @@ theorem descendContCochainValueFn_coboundary (A : Rep ℤ G) (W : OpenNormalSubg
     (hcd1 : ∀ (σ u : Fin (n + 1) → G), (∀ i, u i ∈ W) → dz.val (σ * u) = dz.val σ)
     (hcd2 : ∀ (σ : Fin (n + 1) → G) (g : G), g ∈ W → A.ρ g (dz.val σ) = dz.val σ)
     (hdz : dz.val = (((contCochainComplex A).d n (n + 1)).hom z).val) :
-    ((groupCohomology.inhomogeneousCochains (Rep.quotientToInvariants A (W : Subgroup G))).d n (n + 1)).hom
+    ((groupCohomology.inhomogeneousCochains
+        (Rep.quotientToInvariants A (W : Subgroup G))).d n (n + 1)).hom
         (descendContCochainValueFn A W n z hcz2)
       = descendContCochainValueFn A W (n + 1) dz hcd2 := by
   apply contCochainInflation_f_ext A W (n + 1)
@@ -224,6 +235,7 @@ theorem descendContCochainValueFn_coboundary (A : Rep ℤ G) (W : OpenNormalSubg
   apply Subtype.ext
   exact hdz.symm
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Descent commutes with the standard-resolution differential.**  Composing the
 positive `standardComplex` differential with the descent of `z` equals the descent
 of the continuous coboundary `∂z` (as `dz`, `dz.val = ∂z.val`).  This is the
@@ -255,6 +267,7 @@ theorem descendContCochainMorphism_comp_d (A : Rep ℤ G) (W : OpenNormalSubgrou
 
 end Descent
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Datum-model bridge** (`prop:profinite-cup-compat` (v'-β) /
 `profinite-cup:cts-delta`).
 
@@ -300,6 +313,8 @@ theorem exists_posLayerDatum_bridge_nat
       a_lift ≫ fixedRepMap S.X₂ S.X₃ S.g (W : Subgroup G) = a'' ∧
       a_conn ≫ fixedRepMap S.X₁ S.X₂ S.f (W : Subgroup G)
         = (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d ((n : ℤ) + 1) (n : ℤ) ≫ a_lift := by
+  -- `hcdz` is part of `port-source`'s statement but not needed by the proof.
+  have _ := hcdz
   refine ⟨descendContCochainMorphism S.X₂ W n z hcz.1 hcz.2,
     descendContCochainMorphism S.X₁ W (n + 1) x hcx.1 hcx.2,
     descendContCochainMorphism S.X₂ W n z hcz.1 hcz.2
@@ -321,7 +336,7 @@ theorem exists_posLayerDatum_bridge_nat
       _ = (contCochainPost S.f (n + 1) x).val σ := (hval2 σ).symm
   have hdz : (contCochainPost S.f (n + 1) x).val
       = (((contCochainComplex S.X₂).d n (n + 1)).hom z).val := funext hval
-  show descendContCochainMorphism S.X₁ W (n + 1) x hcx.1 hcx.2
+  change descendContCochainMorphism S.X₁ W (n + 1) x hcx.1 hcx.2
         ≫ fixedRepMap S.X₁ S.X₂ S.f (W : Subgroup G)
       = (Rep.standardComplex ℤ (G ⧸ (W : Subgroup G))).d (n + 1) n
         ≫ descendContCochainMorphism S.X₂ W n z hcz.1 hcz.2
@@ -329,6 +344,7 @@ theorem exists_posLayerDatum_bridge_nat
     descendContCochainMorphism_comp_d S.X₂ W n z hcz.1 hcz.2
       (contCochainPost S.f (n + 1) x) hc' hf' hdz]
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 -- blueprint.tex prop:profinite-cup-compat (v'-β) / profinite-cup:cts-delta (datum-model bridge)
 theorem exists_posLayerDatum_bridge
     (S : ShortComplex (Rep ℤ G)) (m : ℤ)
@@ -363,6 +379,7 @@ theorem exists_posLayerDatum_bridge
     exact exists_posLayerDatum_bridge_nat S n W z x _hx _hcz _hcdz _hcx
   · exact ⟨0, 0, 0, by simp, by simp⟩
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Datum-model bridge, descend-explicit `ℕ`-degree form.**
 Same as `exists_posLayerDatum_bridge_nat`, but additionally returns the two
 *descend identities* exposing the exact witnesses used in the construction
@@ -396,6 +413,8 @@ theorem exists_posLayerDatum_bridge_nat_descend
         = (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d ((n : ℤ) + 1) (n : ℤ) ≫ a_lift ∧
       a_lift = descendContCochainMorphism S.X₂ W n z hcz.1 hcz.2 ∧
       a_conn = descendContCochainMorphism S.X₁ W (n + 1) x hcx.1 hcx.2 := by
+  -- `hcdz` is part of `port-source`'s statement but not needed by the proof.
+  have _ := hcdz
   refine ⟨descendContCochainMorphism S.X₂ W n z hcz.1 hcz.2,
     descendContCochainMorphism S.X₁ W (n + 1) x hcx.1 hcx.2,
     descendContCochainMorphism S.X₂ W n z hcz.1 hcz.2
@@ -416,7 +435,7 @@ theorem exists_posLayerDatum_bridge_nat_descend
       _ = (contCochainPost S.f (n + 1) x).val σ := (hval2 σ).symm
   have hdz : (contCochainPost S.f (n + 1) x).val
       = (((contCochainComplex S.X₂).d n (n + 1)).hom z).val := funext hval
-  show descendContCochainMorphism S.X₁ W (n + 1) x hcx.1 hcx.2
+  change descendContCochainMorphism S.X₁ W (n + 1) x hcx.1 hcx.2
         ≫ fixedRepMap S.X₁ S.X₂ S.f (W : Subgroup G)
       = (Rep.standardComplex ℤ (G ⧸ (W : Subgroup G))).d (n + 1) n
         ≫ descendContCochainMorphism S.X₂ W n z hcz.1 hcz.2
@@ -424,6 +443,7 @@ theorem exists_posLayerDatum_bridge_nat_descend
     descendContCochainMorphism_comp_d S.X₂ W n z hcz.1 hcz.2
       (contCochainPost S.f (n + 1) x) hc' hf' hdz]
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 open scoped Classical in
 /-- **Datum-model bridge, descend-explicit `ℤ`-degree form.**
 For `0 ≤ m`, the same conclusion as `exists_posLayerDatum_bridge`, strengthened

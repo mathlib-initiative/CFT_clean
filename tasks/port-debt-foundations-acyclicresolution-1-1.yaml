@@ -35,11 +35,12 @@ notes: |
   Filed 2026-10-03 by port-debt-foundations-acyclicresolution-1.
   Session 1 (2026-10-03): done. All seven proofs now run on the shared data; no local
   `set ι₃ … set P … set toSeam` block remains, no flag/`change`/hidden `ours` row was added.
-  Line counts (statement + proof) before → after: pOne_seamZigZagOne 114 → 53,
-  augCorestriction_comp_seamZigZagOne 103 → 36, seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne
-  ~150 → 27, les_δ_zero_comp_augH1CokerIso ~110 → 27, pZero_seamZigZagZero ~120 → 49,
-  π_seamCorestriction_comp_δ_coker ~165 → 86, interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag
-  ~160 → 28 (file 6041 → ~5450 lines).
+  Line counts (statement + proof, incl. rule-7 comments) before → after: pOne_seamZigZagOne
+  114 → 58, augCorestriction_comp_seamZigZagOne 103 → 36,
+  seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne 136 → 27, les_δ_zero_comp_augH1CokerIso
+  111 → 27, pZero_seamZigZagZero 121 → 52, π_seamCorestriction_comp_δ_coker 168 → 91,
+  interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag 148 → 28 (file 6041 → 5520 lines).
+  Gate: GATE PASS (149 theorems, hidden ours 0, declared ours 2).
   - Extracted `seamZZ_δ_residual_signed (n)` (after `residualLifts`): the element-level δ-vs-δ
     core both seam-degree crux lemmas inlined (n = 0 and n = m + 1); twin of the existing
     `augZZ_les_δ_zero_residual_signed`. `residualLifts`/`residualLiftsAt` are port-source

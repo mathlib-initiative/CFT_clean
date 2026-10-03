@@ -8736,5 +8736,34 @@
    "Submodule.copy"
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, port-slab-13-finalize; chunk port-profinitecohomology-l32-1): the seam-case exactness at `i = 0`: the `TateCohomology.δ` of `S.map (Rep.quotientToInvariantsFunctor ℤ U)` is typed at the functor's `.X₃` object while the layer maps are stated at `Rep.quotientToInvariants`; the composite typechecks only after unfolding Mathlib's `Rep.quotientToInvariantsFunctor`."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass::backward.isDefEq.respectTransparency.types=false::exists_seamStage2aPass": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj",
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l37-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source and verified load-bearing (deleting it: `unsolved goals` in the helper, `Tactic rewrite failed: Did not find an occurrence of the pattern` in the main theorems). Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`. `SeamStage2aPassOutput` tagged `@[implicit_reducible]` and the `decide` on `Int.negOnePow 1` replaced by `Int.negOnePow_one` in the same task, which removed every CFT constant from the load-bearing set."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aPass::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply₃": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l37-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source and verified load-bearing (deleting it: `unsolved goals` in the helper, `Tactic rewrite failed: Did not find an occurrence of the pattern` in the main theorems). Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PosConn::backward.isDefEq.respectTransparency.types=false::homCochainComplex_X_eqToHom_apply'": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l37-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source and verified load-bearing (deleting it: `unsolved goals` at the closing `subst h; simp` (line 60): without the flag `simp` cannot see `(homCochainComplex M).X a` as the `Hom` carrier `(completeStandardComplex ℤ H).X a ⟶ M` and so cannot close the reflexive `eqToHom` goal). Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`."
+ },
+ "CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2PosConn::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_deflLayerClass_a_conn_eq_tateProfiniteδPosDisc": {
+  "cause": "upstream",
+  "needs": [
+   "ChainComplex.linearYonedaObj"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l37-1; needs_ours = []): Mathlib's `ChainComplex.linearYonedaObj` carrier — `(homCochainComplex M).X n` is `(completeStandardComplex ℤ H).X n ⟶ M` only after unfolding `linearYonedaObj`/`linearYoneda`/`HomologicalComplex.unop` (BUMP.md A.1 translation 5). Marker inherited from port-source and verified load-bearing (deleting it: `Tactic rewrite failed: Did not find an occurrence of the pattern` at `rw [hCid, homCochainComplex_X_eqToHom_apply' hdeg]` inside `htrans` (line 164): the helper's LHS is stated on the `homCochainComplex` object, the goal's term on the unfolded `linearYonedaObj` carrier, and the pattern only matches when those types unify at default transparency). Upstream fix: an `implicit_reducible` carrier identification or `_X`/`_d` API lemmas for `ChainComplex.linearYonedaObj`."
  }
 }

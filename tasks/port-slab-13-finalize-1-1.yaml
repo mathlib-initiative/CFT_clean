@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-13-finalize-1-1
 title: 'seamcheck: keep a single-slice module with several ours-blocked check rows under the gate''s 3600 s module timeout'
 status: complete
-priority: default
+priority: high
 depends_on: []
 summary: Since port-slab-13-finalize-1 the in-run ours-blocked `.default` check also runs on uncaptured heartbeat-DEFAULT-FAIL
   rows. On `CFT.ProfiniteCohomology.TateLES` (46 theorems, under the 60-theorem slice threshold, so ONE Lean process) its three

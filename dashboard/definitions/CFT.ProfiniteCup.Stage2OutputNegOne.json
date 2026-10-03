@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.Stage2OutputNegOne",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (a named `Prop`: an `∃ … ∧ …` bundle with no data of its own, the degree `-1` twin of the tagged `Stage2Output` / `Stage2aOutputNegOne`; its body opens with two `let _ :=` uses of `φ`/`hmn`, zeta-reducible)",
+   "outcome": "works: `profiniteCup_delta_both_posDisc_neg_stage2_negOne`'s `refine ⟨W, …⟩` into the bundle needs no transparency seam; module green, 0 linter warnings",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --cache none --upstream superset --uncaptured-ours-check-units 1000000 --out .lake/seams.json CFT.ProfiniteCup.CompatDeltaBothPosDiscStage2NegOne -> stage2_negOne row uncaptured (minimisation heartbeat timeout), blockours OK (with every CFT definition blocked the proof still checks)"
+  }
+ ],
+ "reason": "Transparent Prop wrapper introduced only to keep `W` out from under an existential during statement elaboration; unfolding it is the intended use.",
+ "task": "port-profinitecup-l39-1",
+ "date": "2026-10-03"
+}

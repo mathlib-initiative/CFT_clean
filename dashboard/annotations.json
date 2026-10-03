@@ -1,4 +1,13 @@
 {
+ "CFT.ClassFormations.FlexibilityUNCarrierDescent::upstream::iInf_range_residualNormImage_le_range_unInclusion": {
+  "cause": "upstream",
+  "needs": [
+   "Set.Iic"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck needs: LinearMap.range, Set.Iic, Set.range, Function.Surjective, Submodule.copy; only `Set.Iic` is outside the convention set). The auxiliary proof `residualNormImageHomologyDiagram._proof_1 U V` (the diagram's `obj V := groupHomology (residualNormImageRep F V.2) n`) has type `↑V ∈ Set.Iic U` and is used where `residualNormImageRep` expects `V ≤ U`: the index category `normImageHomIndex U = ↥(Set.Iic U)` is read as a subtype and `Set.Iic` is a plain Mathlib def. Same Mathlib-design seam as the `FlexibilityFibreSystem::upstream::fibreFunctor_obj_*` entries; roadmap only.",
+  "task": "port-classformations-l35-2",
+  "date": "2026-10-03"
+ },
  "CFT.ClassFormations.GeneralDegreeInclusionSquare::backward.isDefEq.respectTransparency.types=false::iInf_tateProfiniteTransition_range_le_inclusion": {
   "cause": "upstream",
   "needs": [

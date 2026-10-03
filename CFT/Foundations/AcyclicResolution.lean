@@ -1391,6 +1391,7 @@ lemma homologyπ_comp_fixedPointsHomologyCokerIso_hom (m : ℕ) :
 left-exactness of invariants applied to `0 → A → Y⁰ → Y¹`, the cycles in degree `0`
 are `F(ker d⁰) = F(A) = (A)ᴳ` and there is no incoming differential. -/
 -- blueprint.tex foundations:acyclic-resolution (proof, degree-0 base case Aᴳ)
+@[implicit_reducible]
 noncomputable def fixedPointsHomologyZeroIso :
     R.fixedPoints.homology 0 ≅ (Rep.invariantsFunctor k G).obj A := by
   set F := Rep.invariantsFunctor k G with hF

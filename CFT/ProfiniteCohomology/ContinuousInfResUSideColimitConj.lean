@@ -452,7 +452,7 @@ omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 -- blueprint.tex triviality:sylow (2) — the layer index is a preorder
 theorem LayerInfResIndexCat.hom_ext {P Q : LayerInfResIndexCat U} (f g : P ⟶ Q) : f = g := by
   apply ObjectProperty.hom_ext
-  exact Quiver.Hom.unop_inj
+  exact Quiver.Hom.unop_inj.eq_iff.1
     ((homOfLE_leOfHom f.hom.unop).symm.trans (homOfLE_leOfHom g.hom.unop))
 
 /-- **Filteredness of the layer index category** `LayerInfResIndexCat U`.  The

@@ -737,7 +737,7 @@ lemma homologyπ_augHomologyZeroIso_hom_aug :
   have h2 : (R.Y.sc' 0 0 1).cyclesIsoKernel.hom ≫ R.augKernelIso.hom ≫ R.aug
       = (R.Y.sc' 0 0 1).iCycles := by
     rw [(R.Y.sc' 0 0 1).cyclesIsoKernel_hom]
-    erw [haug]
+    rw [haug]
     exact kernel.lift_ι _ _ _
   rw [h2]
   exact HomologicalComplex.cyclesIsoSc'_hom_iCycles _ _ _ _ _ _
@@ -1439,7 +1439,7 @@ lemma homologyπ_fixedPointsHomologyZeroIso_hom_aug :
   rw [HomologicalComplex.π_homologyIsoSc'_hom_assoc,
     ShortComplex.homologyπ_comp_asIsoHomologyπ_inv_assoc]
   rw [← Functor.map_comp, haug]
-  erw [PreservesKernel.iso_inv_ι]
+  rw [PreservesKernel.iso_inv_ι]
   have h2 : (R.fixedPoints.sc' 0 0 1).cyclesIsoKernel.hom ≫
       kernel.ι ((Rep.invariantsFunctor k G).map (R.Y.d 0 1))
       = (R.fixedPoints.sc' 0 0 1).iCycles := by

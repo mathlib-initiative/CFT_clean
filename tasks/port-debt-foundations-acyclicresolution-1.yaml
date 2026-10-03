@@ -118,9 +118,9 @@ notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 35, "respectTransparency": 35, "heartbeats_or_recdepth": 0, "erw": 9, "change": 33}.
 
   ## Outcome (2026-10-03, sessions 1-2, branch commits 786627627..HEAD)
-  Counts before → after: respectTransparency flags 35 → 14; `erw` 9 rewrites (10 lines) → 4 rewrites (7 lines);
+  Counts before → after: respectTransparency flags 35 → 14; `erw` 9 rewrites → 2 (the `erw [← NatTrans.comp_app]` in the def bodies of cochainsToTotal/cochainsRow, under their def-level flags; `erw [haug]`/`erw [PreservesKernel.iso_inv_ι]` demoted to `rw` after the iso tags);
   `change` 33 → 32; `with_unfolding_all` 7 → 0; seamcheck hidden `ours` (changed theorems) 0 → 0; declared rows with an
-  `ours` need 14 → 2 (both `api-lemma` choice defs). Tags: 35 `@[implicit_reducible]` definitions, each with a
+  `ours` need 14 → 2 (both `api-lemma` choice defs). Tags: 34 `@[implicit_reducible]` definitions, each with a
   `dashboard/definitions/<FQN>.json` verdict (plus `api-lemma` verdicts for x_R, x_R0, seamZZH, seamZZToSeam, augZZH,
   augZZToSeam and `restructured` for the three zig-zags). The 35 stale legacy `occurrences` annotations of this module are
   deleted; the 14 remaining flag sites have top-level annotations (`…::backward.isDefEq.respectTransparency=false::<decl>`).

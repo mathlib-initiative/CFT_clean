@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-debt-foundations-acyclicresolution-2
 title: 'Debt follow-up: AcyclicResolution — API lemma for invariantToTrivialHom, untag the three borderline @[implicit_reducible] (cokerSnakeInput, pOne, invariantToTrivialHom) where consumers do not need them'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Operator follow-up (2026-10-03) to port-debt-foundations-acyclicresolution-1, after the independent audit of its 34 new
@@ -50,3 +50,24 @@ description: |
   (the next finalize harvests your lessons).
 notes: |
   Filed 2026-10-03 by the operator after the independent audit of port-debt-foundations-acyclicresolution-1 (TechDebt §F40).
+
+  Outcome (2026-10-03, worker):
+  - invariantToTrivialHom: tag REMOVED. Added `@[simp] invariantToTrivialHom_hom_apply : Rep.Hom.hom (R.invariantToTrivialHom q w) r = r • w.1 := rfl`;
+    fixedPointsToRow (map_add'/map_smul'), fixedPointsToTotal (hcore) and fixedPointsToRow_comp_inhomIso repointed to it with `simp only`/`rw`
+    (no unfolding of the def, the toSpanSingleton `change` is gone; line-initial `change` 22 -> 21). Verdict file -> api-lemma.
+  - pOne: tag REMOVED (dead weight). Module, importers and full build green; seamcheck rows unchanged (pZero_seamZigZagZero: convention-only
+    ComplexShape.up/up'). Verdict -> api-lemma (existing API pOne_comp / pOne_isIso).
+  - cokerSnakeInput: tag KEPT (load-bearing). Untagged, the declared row δ_naturality_succ_succ_fixedPointsCoker names
+    CFT.Foundations.AcyclicResolutionSES.cokerSnakeInput in `needs`, which falsifies its `cause: upstream` annotation. Measurement added to the verdict.
+  - fixedPointsToRow_comp_inhomIso became non-inherited (text edited) and surfaced its pre-existing hidden `ours` need on fixedPointsToRow
+    (`have hrow := rfl`): fixed with the API lemma `fixedPointsToRow_hom_apply` (new verdict file, api-lemma). hidden_needs_ours 18 -> 17.
+  - Relocated rows: row-by-row needs diff vs the pre-change seamcheck shows no other change; gate rules 2-4 OK, hidden ours 0; sigdiff rule 5 OK.
+
+  Lessons:
+  - Next time, write an evaluation lemma for a `Rep` hom as `Rep.Hom.hom f r`, not `(f).hom r`: the dot form elaborates to `ConcreteCategory.hom`
+    and simp/rw never match it (`#discr_tree_simp_key` shows the key). Check the key before debugging unification.
+  - Watch for API lemmas over `(Rep.invariantsFunctor k G).obj X` arguments: when the goal's argument is typed `↥X.ρ.invariants` (e.g. after
+    `invariantsFunctor_map_hom` or inside a `LinearMap` literal), simp/rw only fire with the argument given explicitly (`lemma R q w`).
+  - Next time you edit a theorem in an already-landed module, expect the gate to judge it fresh (it is no longer "inherited"): run seamcheck on it
+    and fix any pre-existing hidden `ours` row it carried (here a `have h := rfl` unfolding a def) with an API lemma.
+

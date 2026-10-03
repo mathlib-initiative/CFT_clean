@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l41-4
 title: "Port 3 ClassFormations module(s), import level 41, slab 16: TateLESUNNormQuotZeroLimitExact, UNRelSourceZeroFibreSystem, UNSourceFlexibilityContinuity"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l02-2, port-classformations-l05-1, port-classformations-l06-1, port-classformations-l11-2, port-classformations-l15-2, port-classformations-l17-1, port-classformations-l19-2, port-classformations-l20-2, port-classformations-l21-1, port-classformations-l28-2, port-classformations-l29-2, port-classformations-l33-2, port-classformations-l40-1, port-classformations-l40-2]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
@@ -56,3 +56,31 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 41).
+  2026-10-03 (worker, port-classformations-l41-4): all three modules ported, green, GATE PASS.
+  - Retired names: `fixedRep A' V.toSubgroup` → `Rep.quotientToInvariants A' V.toSubgroup` (UNRelSourceZeroFibreSystem,
+    proof-local `let`s only); `CFT.Foundations.tateCohomologyFunctor` → Mathlib `tateCohomologyFunctor` (UNSourceFlexibilityContinuity,
+    proof only). Deprecated `Set.mem_setOf_eq` → `Set.mem_ofPred_eq`.
+  - Warnings: 33 `haveILetI` sites converted by script from the build log; four `omit [TotallyDisconnectedSpace G] in` added in
+    TateLESUNNormQuotZeroLimitExact (the cascade reaches `unNormQuotZeroLimitExact`); five >100-char lines rewrapped.
+  - Seams (all `ours` removed, none declared): `sourceZeroFibreSet` → new `mem_sourceZeroFibreSet` (Iff.rfl, verdict file written);
+    `coeffInvariantsMapG`/`invariantsCoeffMap` → existing `_coe` rfl lemmas (verdict written for coeffInvariantsMapG, cited the
+    existing one for invariantsCoeffMap); `flexibility` → existing `flexibility_inv` (cited verdict from l40-1).
+    Remaining fails are Mathlib-only (`continuous_unLayerTransition`: LinearMap.domRestrict/Submodule.subtype;
+    `sourceZeroFibreSet_isClosed`: Set.Subsingleton).
+  - Long proof: `unUnivNormSourceFlexibilityLayerπ_continuous_negOne` (66 lines) — the continuity of `flexibility(-1).inv` was a
+    separable lemma; extracted as `unUnivNormSourceFlexibility_inv_continuous_negOne` (new declaration), the theorem is now 36 lines.
+  - Revision 1 (reviewer, §C18): the two inherited goal-restating `change`s in TateLESUNNormQuotZeroLimitExact
+    (`unNormQuotResidualTransition_continuous`, `unNormQuotαApp_continuous`) replaced by `rw [Function.comp_apply(×1/×2),
+    ModuleCat.ofHom_apply]`; in UNSourceFlexibilityContinuity the `hce` type ascription (absorbing `⇑e = ⇑I.inv`) is now an explicit
+    `simp only [e, Equiv.coe_fn_mk]` step.
+  Lessons:
+  - Next time, sweep inherited `change`s too: `(⇑(ModuleCat.ofHom f) ∘ ⇑g) x` restated as `f (g x)` is
+    `rw [Function.comp_apply, ModuleCat.ofHom_apply]`, and `⇑e` for a local `let e : _ ≃ _ := { toFun := f, … }` is
+    `simp only [e, Equiv.coe_fn_mk]` — a reviewer rejects the `change` even when it was in port-source.
+  - Next time, before declaring a seam on a `CFT.*` def, grep its module for `theorem <def>_coe`/`_inv`/`mem_<def>`: all four seams
+    here had (or needed only) an rfl API lemma, and a closing `Subtype.ext; rfl` is exactly the hidden seam that `rw [<def>_coe]` removes.
+  - Next time a set-builder `def` is unfolded by `simp only [<def>, Set.mem_setOf_eq]`, add `mem_<def> : _ ↔ _ := Iff.rfl` next to it and
+    `rw` with it; `Set.mem_setOf_eq` is also deprecated on this Mathlib (`Set.mem_ofPred_eq`), a rule-5 warning port-source never showed.
+  - Next time a proof manipulates a `set I := <iso> with hI`, `rw [hI, <iso>_inv]` reaches the iso's API lemma without unfolding it.
+  - The haveILetI → unusedSectionVars cascade of TechDebt.md §12 hit again (one extra round to reach the final theorem); budget two
+    targeted rebuilds (~5 s each).

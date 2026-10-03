@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.coeffInvariantsMapG",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "use the existing `@[simp]` rfl lemma `coeffInvariantsMapG_coe` (with `invariantsCoeffMap_coe`) in `unNormQuotαApp_continuous` (TateLESUNNormQuotZeroLimitExact.lean) instead of closing the `Subtype.ext` goal by `rfl`.",
+   "outcome": "worked: seam removed, build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 3 --out .lake/seams.json CFT.ClassFormations.TateLESUNNormQuotZeroLimitExact: before, `unNormQuotαApp_continuous` FAIL hidden, needs_ours [coeffInvariantsMapG, invariantsCoeffMap]; after, 0 fails in the module."
+  }
+ ],
+ "reason": "`((Rep.invariantsFunctor k G).map f).hom`; its `_coe` lemma is the API consumers should rewrite with.",
+ "task": "port-classformations-l41-4",
+ "date": "2026-10-03"
+}

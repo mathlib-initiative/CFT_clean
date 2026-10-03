@@ -113,18 +113,18 @@ theorem tateProfiniteι_deflLayerClass_a''_eq_ahat
       (contCochainPost S.g ((p : ℤ)).toNat z).val (σ * u)
         = (contCochainPost S.g ((p : ℤ)).toNat z).val σ := by
     intro σ u hu
-    change S.g.hom (z.val (σ * u)) = S.g.hom (z.val σ)
-    rw [hcz.1 σ u hu]
+    rw [contCochainPost_val, Function.comp_apply, Function.comp_apply, hcz.1 σ u hu]
   have hfix' : ∀ (σ : Fin ((p : ℤ)).toNat → G) (g : G), g ∈ W →
       S.X₃.ρ g ((contCochainPost S.g ((p : ℤ)).toNat z).val σ)
         = (contCochainPost S.g ((p : ℤ)).toNat z).val σ := by
     intro σ g hg
-    change S.X₃.ρ g (S.g.hom (z.val σ)) = S.g.hom (z.val σ)
-    rw [← Rep.hom_comm_apply S.g g (z.val σ), hcz.2 σ g hg]
+    rw [contCochainPost_val, Function.comp_apply, ← Rep.hom_comm_apply S.g g (z.val σ),
+      hcz.2 σ g hg]
   -- Reconciliation: the postcomposed cochain is `z''` (values equal by `hlift`).
   have heqz : contCochainPost S.g ((p : ℤ)).toNat z = z'' := by
     apply Subtype.ext
     funext σ
+    rw [contCochainPost_val, Function.comp_apply]
     exact hlift σ
   -- Eliminate `z''` in favour of `contCochainPost S.g (↑p).toNat z`.
   subst heqz

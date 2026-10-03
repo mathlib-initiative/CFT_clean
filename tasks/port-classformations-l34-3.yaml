@@ -63,7 +63,7 @@ notes: |
   both tagged `@[implicit_reducible]` in their defining modules (TateLESLimitExactInput, UNFlexibilityLimitCoeffMap) —
   whiskerLeft of a known nat-trans, and a NatTrans literal of given legs. Seam gone; verdicts in dashboard/definitions/.
   Lessons:
-  - Next time, when an engine hypothesis is stated on `α.app V` and the supplied lemma on the layer map, check the seamcheck
-    `needs` for the nat-trans wrapper chain and tag every link (here two: the whiskering and the `NatTrans` literal) — tagging
-    only the outer one leaves the seam.
+  - Next time an engine hypothesis is stated on `α.app V` while the supplied lemma is about the layer map, expect a seam on
+    every nat-trans wrapper between them: seamcheck's `needs_ours` listed both links (the whiskering and the `NatTrans`
+    literal); tag them all in one rebuild rather than one per round.
   - Tagging a wrapper whose dependents are few is cheap: rebuilding the 4 dependents took 15 s (`lake build <dependents>`).

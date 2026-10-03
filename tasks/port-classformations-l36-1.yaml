@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l36-1
 title: "Port 1 ClassFormations module(s), import level 36, slab 15: FlexibilityUNCarrierSection"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l28-2, port-classformations-l29-2, port-classformations-l30-1, port-classformations-l32-1, port-classformations-l33-1, port-classformations-l35-1, port-classformations-l35-2]
 summary: "Port 1 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,10 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonpos.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 59. Moved to `port-classformations-l59-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalHomLayerReductionEquivNat.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 59. Moved to `port-classformations-l59-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 36).
+  2026-10-03 (worker, port-classformations-l36-1): CFT/ClassFormations/FlexibilityUNCarrierSection.lean ported; module build, full `lake build` and `bash scripts/port-gate.sh` (GATE PASS) green.
+  Retired names repointed (all existing map rows): `CFT.ProfiniteCohomology.homology` → `groupHomology`; `CFT.Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`; `fixedRep A U.toSubgroup` → `Rep.quotientToInvariants A U.toSubgroup`.
+  Tagged `@[implicit_reducible]`: `unSectionFibreObj` (TopCat.of of a subspace of the UN homology carrier) and `unSectionFibreFunctor` (functor literal over it) — same idiom as the already-tagged `unFibreObj`/`unFibreFunctor`/`residualHomologyFibreObj`; verdict files under dashboard/definitions/. Hidden ours 0; remaining two hidden failures need only Mathlib (`Set`; `Set.Nonempty`, `Functor.sections`).
+  Warnings: 7 `letI`/`haveI` on Prop goals → `let`/`have`; `[TotallyDisconnectedSpace G]` was unused by every theorem (and the two defs prune it), so it was dropped from the section `variable` line rather than 6 `omit … in` lines (theorems lose an unused instance hypothesis; sigdiff OK). No erw, no file-level options, no proof > 40 lines, no sorry.
+  Lessons:
+  - Next time, when the `unusedSectionVars` cascade hits theorem after theorem on the same instance, drop it from the `variable` line at once and rebuild (TechDebt.md §12 row `unusedSectionVars`): here it took 3 omit rounds before that was obvious, the variable-line edit then built clean in one go.
+  - Next time, for a König fibre `TopCat.of`/functor-literal pair, tag both `@[implicit_reducible]` before running seamcheck: the `*FibreObj`/`*FibreFunctor` verdicts under dashboard/definitions/ are uniformly `tagged`, and the coherent-section theorem needs both.

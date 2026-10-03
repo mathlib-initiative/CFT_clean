@@ -2667,6 +2667,64 @@ lemma residualLifts (p : S.seamZZPullback 0) :
   ⟨S.seamMapG_y_L 0 p, S.seamCorestriction_y_R 0 p, S.seamMapF_x_L 0 p,
     S.interiorSeamMapF_x_R 0 p, fun s => S.x_L_add_x_R_eq_d₀₁_coordWitness 0 p s⟩
 
+/-- **Signed residual δ-vs-δ core of the seam-degree-`n` zig-zag.** On the shared
+pullback data, the seam-SES connecting map `δ (seamShortComplex n) 0 1` evaluated on
+`seamZZSnd n` and the interior-seam connecting map `δ (interiorSeamShortComplex₁ n) 0 1`
+evaluated on the lifted cocycle `seamZZToSeam n` are anticommutative.  Element-level:
+both are computed by `δ₀_apply` on the coordinated lifts `y_L`/`x_L` and `y_R`/`x_R`,
+and their sum is the coboundary of `coordWitness` (`x_L_add_x_R_eq_d₀₁_coordWitness`).
+Seam-degree analogue of `augZZ_les_δ_zero_residual_signed`; consumed at `n = 0` by
+`seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne` and at `n = m + 1` by
+`interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag`. -/
+-- blueprint.tex foundations:acyclic-resolution (δ-square: residual δ-vs-δ core, seam degree n)
+lemma seamZZ_δ_residual_signed (n : ℕ) :
+    (S.seamZZSnd n ≫ (groupCohomology.H0Iso (S.R₃.seam n)).inv)
+        ≫ groupCohomology.δ (S.seamShortComplex_shortExact n) 0 1 rfl
+      = -(S.seamZZToSeam n ≫ (groupCohomology.H0Iso (S.R₁.seam (n + 1))).inv
+          ≫ groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact n) 0 1 rfl) := by
+  -- Evaluate both connecting maps on `p : P` via `δ₀_apply`, then compare the two
+  -- resulting `H¹`-classes with `H1π_eq_iff`, whose coboundary obligation `x_L + x_R ∈ B¹`
+  -- is `x_L_add_x_R_eq_d₀₁_coordWitness`.
+  refine ModuleCat.hom_ext (LinearMap.ext fun p => ?_)
+  change groupCohomology.δ (S.seamShortComplex_shortExact n) 0 1 rfl
+        ((groupCohomology.H0Iso (S.R₃.seam n)).inv (S.seamZZSnd n p))
+      = -(groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact n) 0 1 rfl
+          ((groupCohomology.H0Iso (S.R₁.seam (n + 1))).inv (S.seamZZToSeam n p)))
+  have hfL := S.seamMapF_x_L n p
+  have hfR := S.interiorSeamMapF_x_R n p
+  -- The two 1-cocycles produced by the lifts.
+  set cL : groupCohomology.cocycles₁ (S.R₁.seam n) :=
+    ⟨S.x_L n p, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁
+      (S.seamShortComplex_shortExact n) hfL⟩ with hcL
+  set cR : groupCohomology.cocycles₁ (S.R₁.seam n) :=
+    ⟨S.x_R n p, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁
+      (S.R₁.interiorSeamShortComplex_shortExact n) hfR⟩ with hcR
+  -- LHS connecting map via `δ₀_apply` on the seam SES.
+  have eL : groupCohomology.δ (S.seamShortComplex_shortExact n) 0 1 rfl
+        ((groupCohomology.H0Iso (S.R₃.seam n)).inv (S.seamZZSnd n p))
+      = groupCohomology.H1π (S.R₁.seam n) cL :=
+    groupCohomology.δ₀_apply (S.seamShortComplex_shortExact n) (S.seamZZSnd n p) (S.y_L n p)
+      (S.seamMapG_y_L n p) (S.x_L n p) hfL
+  -- RHS connecting map via `δ₀_apply` on the interior seam SES.
+  have eR : groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact n) 0 1 rfl
+        ((groupCohomology.H0Iso (S.R₁.seam (n + 1))).inv (S.seamZZToSeam n p))
+      = groupCohomology.H1π (S.R₁.seam n) cR :=
+    groupCohomology.δ₀_apply (S.R₁.interiorSeamShortComplex_shortExact n) (S.seamZZToSeam n p)
+      (S.y_R n p) (S.seamCorestriction_y_R n p) (S.x_R n p) hfR
+  -- Fold the leading minus into the cocycle argument (`map_neg`), then reduce to a
+  -- coboundary membership via `H1π_eq_iff`.
+  have hR : -(groupCohomology.H1π (S.R₁.seam n) cR)
+      = groupCohomology.H1π (S.R₁.seam n) (-cR) := by
+    rw [map_neg]
+  rw [eL, eR, hR, groupCohomology.H1π_eq_iff]
+  -- Remaining goal: `x_L + x_R ∈ coboundaries₁ (seam₁ n)`, witnessed by `coordWitness n p`.
+  refine ⟨S.coordWitness n p, ?_⟩
+  funext s
+  simp only [Pi.sub_apply]
+  rw [show cL s = S.x_L n p s from rfl, show (-cR) s = -(S.x_R n p s) from rfl,
+    sub_neg_eq_add]
+  exact (S.x_L_add_x_R_eq_d₀₁_coordWitness n p s).symm
+
 /-! ### Degree-0 augmentation pullback zig-zag data and coordinated lifts
 
 The DEGREE-0 / AUGMENTATION analogs of the interior pullback zig-zag data
@@ -3742,48 +3800,8 @@ lemma seamδ_comp_interiorH1CokerIso_eq_seamZigZagOne :
   have hres : (S.seamZZSnd 0 ≫ (groupCohomology.H0Iso (S.R₃.seam 0)).inv)
         ≫ groupCohomology.δ (S.seamShortComplex_shortExact 0) 0 1 rfl
       = -(S.seamZZToSeam 0 ≫ (groupCohomology.H0Iso (S.R₁.seam 1)).inv
-          ≫ groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl) := by
-    -- Element-level glue: evaluate both connecting maps on `p : P` via `δ₀_apply`,
-    -- then compare the two resulting `H¹`-classes with `H1π_eq_iff`, whose
-    -- coboundary obligation `x_L + x_R ∈ B¹` is exactly the `residualLifts` output.
-    refine ModuleCat.hom_ext (LinearMap.ext fun p => ?_)
-    change groupCohomology.δ (S.seamShortComplex_shortExact 0) 0 1 rfl
-          ((groupCohomology.H0Iso (S.R₃.seam 0)).inv (S.seamZZSnd 0 p))
-        = -(groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl
-            ((groupCohomology.H0Iso (S.R₁.seam 1)).inv (S.seamZZToSeam 0 p)))
-    obtain ⟨hgL, hcorR, hfL, hfR, hcob⟩ := S.residualLifts p
-    -- The two 1-cocycles produced by the lifts.
-    set cL : groupCohomology.cocycles₁ (S.R₁.seam 0) :=
-      ⟨S.x_L 0 p, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁
-        (S.seamShortComplex_shortExact 0) hfL⟩ with hcL
-    set cR : groupCohomology.cocycles₁ (S.R₁.seam 0) :=
-      ⟨S.x_R 0 p, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁
-        (S.R₁.interiorSeamShortComplex_shortExact 0) hfR⟩ with hcR
-    -- LHS connecting map via `δ₀_apply` on the seam SES.
-    have eL : groupCohomology.δ (S.seamShortComplex_shortExact 0) 0 1 rfl
-          ((groupCohomology.H0Iso (S.R₃.seam 0)).inv (S.seamZZSnd 0 p))
-        = groupCohomology.H1π (S.R₁.seam 0) cL :=
-      groupCohomology.δ₀_apply (S.seamShortComplex_shortExact 0) (S.seamZZSnd 0 p) (S.y_L 0 p) hgL
-        (S.x_L 0 p) hfL
-    -- RHS connecting map via `δ₀_apply` on the interior seam SES (`groupCohomology.δ = δ`).
-    have eR : groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl
-          ((groupCohomology.H0Iso (S.R₁.seam 1)).inv (S.seamZZToSeam 0 p))
-        = groupCohomology.H1π (S.R₁.seam 0) cR :=
-      groupCohomology.δ₀_apply (S.R₁.interiorSeamShortComplex_shortExact 0) (S.seamZZToSeam 0 p)
-        (S.y_R 0 p) hcorR (S.x_R 0 p) hfR
-    -- Fold the leading minus into the cocycle argument (`map_neg`), then reduce to a
-    -- coboundary membership via `H1π_eq_iff`.
-    have hR : -(groupCohomology.H1π (S.R₁.seam 0) cR)
-        = groupCohomology.H1π (S.R₁.seam 0) (-cR) := by
-      rw [map_neg]
-    rw [eL, eR, hR, groupCohomology.H1π_eq_iff]
-    -- Remaining goal: `x_L + x_R ∈ coboundaries₁ (seam₁ 0)`, witnessed by `coordWitness p`.
-    refine ⟨S.coordWitness 0 p, ?_⟩
-    funext s
-    simp only [Pi.sub_apply]
-    rw [show cL s = S.x_L 0 p s from rfl, show (-cR) s = -(S.x_R 0 p s) from rfl,
-      sub_neg_eq_add]
-    exact (hcob s).symm
+          ≫ groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact 0) 0 1 rfl) :=
+    S.seamZZ_δ_residual_signed 0
   rw [← Iso.eq_comp_inv (S.R₁.interiorH1CokerIso 0),
       ← cancel_epi (S.seamZZSnd 0 ≫ (groupCohomology.H0Iso (S.R₃.seam 0)).inv), hres]
   simp only [Preadditive.neg_comp, Preadditive.comp_neg]
@@ -4634,6 +4652,33 @@ lemma seamZZSnd_comp_seamZigZag (m : ℕ) :
   rw [seamZigZag, Abelian.comp_epiDesc]
 
 set_option backward.isDefEq.respectTransparency false in
+/-- **Factor-naturality helper 3 (fixed-point cokernel).** The cokernel connecting
+map `δ_coker m`, followed by the inverse identification
+`(fixedPointsHomologyCokerIso R₁ (m+1)).symm : coker ≅ Hᵐ⁺³((Y•₁)ᴳ)`, equals the
+inverse identification `(fixedPointsHomologyCokerIso R₃ m).symm` followed by the
+fixed-point connecting map `δ_fp (m+2) (m+3)`.  This is the third of the three
+pasted squares, matching `δ_coker` against `δ_fp`. -/
+-- blueprint.tex foundations:acyclic-resolution (δ-naturality: fixedPointsCoker factor square)
+theorem δ_naturality_succ_succ_fixedPointsCoker (m : ℕ) :
+    S.δ_coker m ≫ (S.R₁.fixedPointsHomologyCokerIso (m + 1)).symm.hom
+      = (S.R₃.fixedPointsHomologyCokerIso m).symm.hom ≫ S.δ_fp (m + 2) (m + 3) rfl := by
+  -- The cokernel snake `cokerSnakeInput m` and the library snake `lib` share the
+  -- middle rows `L₁`/`L₂` and only differ in their outer rows, which are related by
+  -- the row isos `cokerHomologyRowIso`.  The map of snake inputs `f` (identity on
+  -- the middle, `cokerHomologyRowIso.inv` on the outer rows) then gives the
+  -- naturality square for `δ` via `ShortComplex.SnakeInput.naturality_δ`, and its
+  -- outer components are exactly the `(fixedPointsHomologyCokerIso _).symm.hom` maps.
+  let f : S.cokerSnakeInput m ⟶ HomologicalComplex.HomologySequence.snakeInput
+      S.fixedPointsShortComplex_shortExact (m + 2) (m + 3) rfl :=
+    { f₀ := (S.cokerHomologyRowIso m).inv
+      f₁ := 𝟙 _
+      f₂ := 𝟙 _
+      f₃ := (S.cokerHomologyRowIso (m + 1)).inv
+      comm₀₁ := by simp [cokerSnakeInput]
+      comm₁₂ := by simp [cokerSnakeInput]
+      comm₂₃ := by simp [cokerSnakeInput] }
+  exact ShortComplex.SnakeInput.naturality_δ f
+
 /-- **Snake characterization of `seamZigZag m`, interior degree `m+2 → m+3`.** The
 concrete section-free zig-zag `seamZigZag m` realises the cokernel snake connecting
 map `δ_coker m` on the cokernel presentation: precomposing `δ_coker m` with the
@@ -4685,26 +4730,11 @@ lemma π_seamCorestriction_comp_δ_coker (m : ℕ) :
   have hconj : (S.R₃.fixedPointsHomologyCokerIso m).hom ≫ S.δ_coker m
       = S.fixedPointsShortComplex_shortExact.δ (m + 2) (m + 3) rfl
         ≫ (S.R₁.fixedPointsHomologyCokerIso (m + 1)).hom := by
-    let lib := HomologicalComplex.HomologySequence.snakeInput
-        S.fixedPointsShortComplex_shortExact (m + 2) (m + 3) rfl
-    let hmor : lib ⟶ S.cokerSnakeInput m :=
-      { f₀ := (S.cokerHomologyRowIso m).hom
-        f₁ := 𝟙 _
-        f₂ := 𝟙 _
-        f₃ := (S.cokerHomologyRowIso (m + 1)).hom
-        comm₀₁ := by
-          have hv : (S.cokerSnakeInput m).v₀₁
-              = (S.cokerHomologyRowIso m).inv ≫ lib.v₀₁ := rfl
-          rw [hv]; simp
-        comm₁₂ := by
-          have hv : (S.cokerSnakeInput m).v₁₂ = lib.v₁₂ := rfl
-          rw [hv]; simp
-        comm₂₃ := by
-          have hv : (S.cokerSnakeInput m).v₂₃
-              = lib.v₂₃ ≫ (S.cokerHomologyRowIso (m + 1)).hom := rfl
-          rw [hv]; simp }
-    have hnat := ShortComplex.SnakeInput.naturality_δ hmor
-    exact hnat.symm
+    have hsq := S.δ_naturality_succ_succ_fixedPointsCoker m
+    rw [Iso.symm_hom, Iso.symm_hom] at hsq
+    unfold AcyclicResolutionSES.δ_fp at hsq
+    rw [← Iso.eq_inv_comp, ← Category.assoc, ← Iso.comp_inv_eq]
+    exact hsq
   -- chain-level snake `δ_eq` on the shared zig-zag, restated in `Rᵢ.fixedPoints` form
   have hδeq : S.R₃.fixedPoints.liftCycles
           (S.seamZZSnd (m + 1) ≫ F.map (kernel.ι (S.R₃.Y.d (m + 2) (m + 3)))) (m + 3)
@@ -4856,49 +4886,8 @@ lemma interiorSeamδ_comp_interiorH1CokerIso_eq_seamZigZag (m : ℕ) :
   have hres : (S.seamZZSnd (m + 1) ≫ (groupCohomology.H0Iso (S.R₃.seam (m + 1))).inv)
         ≫ groupCohomology.δ (S.seamShortComplex_shortExact (m + 1)) 0 1 rfl
       = -(S.seamZZToSeam (m + 1) ≫ (groupCohomology.H0Iso (S.R₁.seam (m + 2))).inv
-          ≫ groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl) := by
-    -- Element-level glue (interior analog of the degree-1 `hres`): evaluate both
-    -- connecting maps on `p : P` via `δ₀_apply`, then compare the two resulting
-    -- `H¹`-classes with `H1π_eq_iff`, whose coboundary obligation `xL + xR ∈ B¹`
-    -- is exactly the `residualLiftsAt (m+1)` output.
-    refine ModuleCat.hom_ext (LinearMap.ext fun p => ?_)
-    change groupCohomology.δ (S.seamShortComplex_shortExact (m + 1)) 0 1 rfl
-          ((groupCohomology.H0Iso (S.R₃.seam (m + 1))).inv (S.seamZZSnd (m + 1) p))
-        = -(groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl
-            ((groupCohomology.H0Iso (S.R₁.seam (m + 2))).inv (S.seamZZToSeam (m + 1) p)))
-    obtain ⟨yL, yR, xL, xR, c, hgL, hcorR, hfL, hfR, hcob⟩ := S.residualLiftsAt (m + 1) p
-    set cL : groupCohomology.cocycles₁ (S.R₁.seam (m + 1)) :=
-      ⟨xL, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁
-        (S.seamShortComplex_shortExact (m + 1)) hfL⟩ with hcL
-    set cR : groupCohomology.cocycles₁ (S.R₁.seam (m + 1)) :=
-      ⟨xR, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁
-        (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) hfR⟩ with hcR
-    -- LHS connecting map via `δ₀_apply` on the seam SES.
-    have eL : groupCohomology.δ (S.seamShortComplex_shortExact (m + 1)) 0 1 rfl
-          ((groupCohomology.H0Iso (S.R₃.seam (m + 1))).inv (S.seamZZSnd (m + 1) p))
-        = groupCohomology.H1π (S.R₁.seam (m + 1)) cL :=
-      groupCohomology.δ₀_apply (S.seamShortComplex_shortExact (m + 1)) (S.seamZZSnd (m + 1) p)
-        yL hgL xL hfL
-    -- RHS connecting map via `δ₀_apply` on the interior seam SES (`groupCohomology.δ = δ`).
-    have eR : groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl
-          ((groupCohomology.H0Iso (S.R₁.seam (m + 2))).inv (S.seamZZToSeam (m + 1) p))
-        = groupCohomology.H1π (S.R₁.seam (m + 1)) cR :=
-      groupCohomology.δ₀_apply (S.R₁.interiorSeamShortComplex_shortExact (m + 1))
-        (S.seamZZToSeam (m + 1) p)
-        yR hcorR xR hfR
-    -- Fold the leading minus into the cocycle argument (`map_neg`), then reduce to
-    -- a coboundary membership via `H1π_eq_iff`.
-    have hR : -(groupCohomology.H1π (S.R₁.seam (m + 1)) cR)
-        = groupCohomology.H1π (S.R₁.seam (m + 1)) (-cR) := by
-      rw [map_neg]
-    rw [eL, eR, hR, groupCohomology.H1π_eq_iff]
-    -- Remaining goal: `xL + xR ∈ coboundaries₁ (seam₁ (m+1))`, witnessed by `c`.
-    refine ⟨c, ?_⟩
-    funext s
-    simp only [Pi.sub_apply]
-    rw [show cL s = xL s from rfl, show (-cR) s = -(xR s) from rfl,
-      sub_neg_eq_add]
-    exact (hcob s).symm
+          ≫ groupCohomology.δ (S.R₁.interiorSeamShortComplex_shortExact (m + 1)) 0 1 rfl) :=
+    S.seamZZ_δ_residual_signed (m + 1)
   rw [← Iso.eq_comp_inv (S.R₁.interiorH1CokerIso (m + 1)),
       ← cancel_epi (S.seamZZSnd (m + 1) ≫ (groupCohomology.H0Iso (S.R₃.seam (m + 1))).inv),
       hres]
@@ -4955,34 +4944,6 @@ theorem δ_naturality_succ_succ_interiorH1Coker (m : ℕ) :
       (S.R₃.interiorSeamShortComplex_shortExact m) (S.R₃.acyclic (m + 1) 0)
   conv_rhs => rw [reassoc_of% hles, S.π_seamCorestriction_comp_δ_coker m]
   exact S.forwardInteriorSnakeIdentity m
-
-set_option backward.isDefEq.respectTransparency false in
-/-- **Factor-naturality helper 3 (fixed-point cokernel).** The cokernel connecting
-map `δ_coker m`, followed by the inverse identification
-`(fixedPointsHomologyCokerIso R₁ (m+1)).symm : coker ≅ Hᵐ⁺³((Y•₁)ᴳ)`, equals the
-inverse identification `(fixedPointsHomologyCokerIso R₃ m).symm` followed by the
-fixed-point connecting map `δ_fp (m+2) (m+3)`.  This is the third of the three
-pasted squares, matching `δ_coker` against `δ_fp`. -/
--- blueprint.tex foundations:acyclic-resolution (δ-naturality: fixedPointsCoker factor square)
-theorem δ_naturality_succ_succ_fixedPointsCoker (m : ℕ) :
-    S.δ_coker m ≫ (S.R₁.fixedPointsHomologyCokerIso (m + 1)).symm.hom
-      = (S.R₃.fixedPointsHomologyCokerIso m).symm.hom ≫ S.δ_fp (m + 2) (m + 3) rfl := by
-  -- The cokernel snake `cokerSnakeInput m` and the library snake `lib` share the
-  -- middle rows `L₁`/`L₂` and only differ in their outer rows, which are related by
-  -- the row isos `cokerHomologyRowIso`.  The map of snake inputs `f` (identity on
-  -- the middle, `cokerHomologyRowIso.inv` on the outer rows) then gives the
-  -- naturality square for `δ` via `ShortComplex.SnakeInput.naturality_δ`, and its
-  -- outer components are exactly the `(fixedPointsHomologyCokerIso _).symm.hom` maps.
-  let f : S.cokerSnakeInput m ⟶ HomologicalComplex.HomologySequence.snakeInput
-      S.fixedPointsShortComplex_shortExact (m + 2) (m + 3) rfl :=
-    { f₀ := (S.cokerHomologyRowIso m).inv
-      f₁ := 𝟙 _
-      f₂ := 𝟙 _
-      f₃ := (S.cokerHomologyRowIso (m + 1)).inv
-      comm₀₁ := by simp [cokerSnakeInput]
-      comm₁₂ := by simp [cokerSnakeInput]
-      comm₂₃ := by simp [cokerSnakeInput] }
-  exact ShortComplex.SnakeInput.naturality_δ f
 
 -- blueprint.tex foundations:acyclic-resolution (δ-naturality: degree m+2 branch)
 /-- **Untwisted degree-`m+2` δ-square.** The naturality square against the *untwisted*

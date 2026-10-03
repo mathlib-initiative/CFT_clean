@@ -181,6 +181,466 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelTateH0NormTrivialIsoZMod_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.cokernelTateH0NormTrivialIsoZMod"
+  ],
+  "note": "The API lemma of the `api-lemma` definition `CFT.Foundations.cokernelTateH0NormTrivialIsoZMod` (verdict file `dashboard/definitions/CFT.Foundations.cokernelTateH0NormTrivialIsoZMod.json`): `hcomp` unfolds the definition through its `set`/`Eq.mpr` casts, and the closing steps identify `groupHomology.H0Iso`/`ModuleCat.cokernelIsoRangeQuotient`/`Int.quotientSpanNatEquivZMod` components (Mathlib residue). Consumers use this lemma instead of unfolding the definition; the term-mode `≪≫` rewrite of the body was not attempted in this task (budget went to the Tate↔(co)chains junctions).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::homologyπ_H0Iso_tateKer0Iso_inv_kernelι": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "groupCohomology.shortComplexH0"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::homologyπ_homologyIsoKernelDesc_hom_ι": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.rightHomologyIsoKernelDesc",
+   "CategoryTheory.ShortComplex.homologyIsoKernelDesc"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). `h.ι`/`h.p` of `RightHomologyData.ofHasCokernelOfHasKernel S` are identified with `kernel.ι _`/`cokernel.π _` and `homologyIsoKernelDesc` is unfolded; checked: without the flag `rw [Iso.trans_hom, Iso.symm_hom, Category.assoc, …]` after `unfold homologyIsoKernelDesc` hits an ill-typed target, and `simpa only [ofHasCokernelOfHasKernel_ι, _p] using E` leaves `h.Q` vs `cokernel S.f`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::kernelLift_tateSC0_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::moduleCatHomologyIso_inv_mk": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "Submodule.mkQ"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). the statement types `Submodule.Quotient.mk x` at Mathlib's `moduleCatLeftHomologyData` quotient while `moduleCatHomologyIso.inv` is typed at `S.homology`; the target expression is ill-typed at `.implicit` (checked: `rw [moduleCatCyclesIso_inv_π_apply, moduleCatLeftHomologyData_π_hom, Submodule.mkQ_apply]` without the flag fails with `not type-correct under the implicit transparency`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::pOpcycles_tateOpcyclesIsoNegOne": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::pOpcycles_tateOpcyclesIsoZero": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::pOpcycles_tateSnakeSeamOpcycles": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateComplexFunctor",
+   "groupCohomology.cochainsFunctor",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; functor-object phrasing `((tateComplexFunctor k G).obj A)` / `((groupCohomology.cochainsFunctor k G).obj A)` read as `tateComplex A` / `inhomogeneousCochains A`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCohomologyIsoNormQuotient_hom_liftCycles": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCohomologyIsoNormQuotient_hom_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCoker0Iso_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.map",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `(tateComplex.map φ).f n` is `CochainComplex.ConnectData.map`'s `match` on `.ofNat`/`.negSucc`, identified with `(chainsMap/cochainsMap _ φ).f m`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCoker0Iso_pi": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.Coinvariants.instAddCommGroup._aux_14",
+   "Representation.Coinvariants.instAddCommGroup._aux_16",
+   "Representation.Coinvariants.instAddCommGroup._aux_12"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1): only `Representation.Coinvariants.instAddCommGroup._aux_*` (the `AddCommGroup` structure fields of `A.ρ.Coinvariants`) must unfold. The closing `change`/`congrArg` identifies the target of `(Submodule.quotEquivOfEq _ _ (range_d₁₀_eq_coinvariantsKer A)).toModuleIso` (a `ModuleCat.of k (_ ⧸ Coinvariants.ker)`) with `(Rep.coinvariantsFunctor k G).obj A = ModuleCat.of k A.ρ.Coinvariants`, whose `AddCommGroup` instance Mathlib defines as a plain instance built from the quotient's; the two instance terms agree only after unfolding those `_aux` fields, which are not reducible at `.implicit`. Upstream: make `Representation.Coinvariants.instAddCommGroup` reducible (an `abbrev`/`inferInstanceAs` of the quotient instance) or give `Representation.Coinvariants` a `ModuleCat` bridge lemma stated at the quotient spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoNegOne_hom_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "tateComplexConnectData"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the differential `(tateComplex A).d i j` is identified with `Rep.tateNorm`/`d₁₀`/`d₀₁` through Mathlib's `ConnectData.d` and `tateComplexConnectData`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoNegOne_hom_ι": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoPosOne_inv_iCycles": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.leftHomologyData",
+   "Quiver.Hom",
+   "HomologicalComplex.cyclesMapIso",
+   "NatCast.natCast",
+   "HAdd.hAdd",
+   "CategoryTheory.CategoryStruct.comp",
+   "CochainComplex.ConnectData.restrictionGEIso",
+   "OfNat.ofNat"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; functor-object phrasing `((tateComplexFunctor k G).obj A)` / `((groupCohomology.cochainsFunctor k G).obj A)` read as `tateComplex A` / `inhomogeneousCochains A`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26); the positive-degree identification goes through Mathlib's `ConnectData.restrictionGEIso` / `HomologicalComplex.restrictionXIso` (Mathlib itself flags `restrictionGEIso`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoPosOne_inv_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.leftHomologyData",
+   "Quiver.Hom",
+   "HomologicalComplex.cyclesMapIso",
+   "NatCast.natCast",
+   "HAdd.hAdd",
+   "CategoryTheory.ConcreteCategory.ofHom",
+   "CategoryTheory.CategoryStruct.comp",
+   "CochainComplex.ConnectData.restrictionGEIso",
+   "OfNat.ofNat",
+   "DFunLike.coe"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); `(tateComplex.map φ).f n` is `CochainComplex.ConnectData.map`'s `match` on `.ofNat`/`.negSucc`, identified with `(chainsMap/cochainsMap _ φ).f m`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26); the positive-degree identification goes through Mathlib's `ConnectData.restrictionGEIso` / `HomologicalComplex.restrictionXIso` (Mathlib itself flags `restrictionGEIso`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoZero_hom_subtype": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoZero_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "CochainComplex.ConnectData.map",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Submodule.subtype",
+   "LinearMap.codRestrict",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); `(tateComplex.map φ).f n` is `CochainComplex.ConnectData.map`'s `match` on `.ofNat`/`.negSucc`, identified with `(chainsMap/cochainsMap _ φ).f m`; invariants are read through `LinearMap.codRestrict` / `Submodule.subtype` (`Rep.invariantsFunctor` object vs `ModuleCat.of k A.ρ.invariants`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_homologyι": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; functor-object phrasing `((tateComplexFunctor k G).obj A)` / `((groupCohomology.cochainsFunctor k G).obj A)` read as `tateComplex A` / `inhomogeneousCochains A`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateKer0Iso_hom_subtype": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "LinearEquiv.toModuleIso",
+   "Equiv.subtypeEquiv",
+   "LinearEquiv.ofEq",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Equiv.subtypeEquivProp",
+   "Submodule.subtype",
+   "CochainComplex.ConnectData.X",
+   "Equiv.refl",
+   "Set.equivOfEq"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; invariants are read through `LinearMap.codRestrict` / `Submodule.subtype` (`Rep.invariantsFunctor` object vs `ModuleCat.of k A.ρ.invariants`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateKer0Iso_inv_kernelι": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateKer0Iso_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.map",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Submodule.subtype",
+   "LinearMap.codRestrict",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `(tateComplex.map φ).f n` is `CochainComplex.ConnectData.map`'s `match` on `.ofNat`/`.negSucc`, identified with `(chainsMap/cochainsMap _ φ).f m`; invariants are read through `LinearMap.codRestrict` / `Submodule.subtype` (`Rep.invariantsFunctor` object vs `ModuleCat.of k A.ρ.invariants`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateNegOneToH0_H0Iso_hom": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateNegOneToH0_eq": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateNegOneToH0_moduleCatHomologyClass": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexConnectData"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; the differential `(tateComplex A).d i j` is identified with `Rep.tateNorm`/`d₁₀`/`d₀₁` through Mathlib's `ConnectData.d` and `tateComplexConnectData`; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; the statement types `Submodule.Quotient.mk x` at Mathlib's `moduleCatLeftHomologyData` quotient while `moduleCatHomologyIso.inv` is typed at `S.homology`; the target expression is ill-typed at `.implicit` (checked: `rw [moduleCatCyclesIso_inv_π_apply, moduleCatLeftHomologyData_π_hom, Submodule.mkQ_apply]` without the flag fails with `not type-correct under the implicit transparency`); invariants are read through `LinearMap.codRestrict` / `Submodule.subtype` (`Rep.invariantsFunctor` object vs `ModuleCat.of k A.ρ.invariants`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateNegOneToH0_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateOpcyclesIsoNegOne_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.map",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `(tateComplex.map φ).f n` is `CochainComplex.ConnectData.map`'s `match` on `.ofNat`/`.negSucc`, identified with `(chainsMap/cochainsMap _ φ).f m`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateOpcyclesIsoZero_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "tateComplexConnectData"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the differential `(tateComplex A).d i j` is identified with `Rep.tateNorm`/`d₁₀`/`d₀₁` through Mathlib's `ConnectData.d` and `tateComplexConnectData`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateSnakeSeamOpcycles": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "tateComplexFunctor",
+   "groupCohomology.cochainsFunctor"
+  ],
+  "note": "Flag on a `def` (written by hand: seamcheck checks Prop-typed constants only). The body passes `((tateComplexFunctor k G).obj A).pOpcycles 0` where `HomologicalComplex.descOpcycles` expects a morphism out of `((groupCohomology.cochainsFunctor k G).obj A).X 0`; these agree only through Mathlib's `tateComplexFunctor_obj`/`cochainsFunctor_obj` and the plain `ConnectData.cochainComplex`/`ConnectData.X`. The definition is tagged `implicit_reducible` (verdict `CFT.Foundations.tateSnakeSeamOpcycles.json`); the restructure via `restrictionGEIso`/`restrictionXIso` was not attempted in this task. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": false
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateSnakeSeam_opcyclesToCycles": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateComplexFunctor",
+   "groupCohomology.cochainsFunctor",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; functor-object phrasing `((tateComplexFunctor k G).obj A)` / `((groupCohomology.cochainsFunctor k G).obj A)` read as `tateComplex A` / `inhomogeneousCochains A`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateSnakeSeam_opcyclesToCycles_negOne": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateW0": {
+  "cause": "upstream",
+  "needs": [
+   "tateComplexConnectData"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; the differential `(tateComplex A).d i j` is identified with `Rep.tateNorm`/`d₁₀`/`d₀₁` through Mathlib's `ConnectData.d` and `tateComplexConnectData`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::upstream::tateSC0_f": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Relocated, not reduced: the flag fell in this task (proof is now literal `rw [HomologicalComplex.shortComplexFunctor'_obj_f/_g, tateComplex_d_neg_one / ConnectData.cochainComplex_d, ConnectData.d_zero_one / d_sub_two_sub_one]`), but the statement itself composes `(tateSCᵢ A).f/g` with the (co)chain differentials, so the seam is statement-level. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::upstream::tateSC0_g": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Relocated, not reduced: the flag fell in this task (proof is now literal `rw [HomologicalComplex.shortComplexFunctor'_obj_f/_g, tateComplex_d_neg_one / ConnectData.cochainComplex_d, ConnectData.d_zero_one / d_sub_two_sub_one]`), but the statement itself composes `(tateSCᵢ A).f/g` with the (co)chain differentials, so the seam is statement-level. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::upstream::tateSC1_f": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Relocated, not reduced: the flag fell in this task (proof is now literal `rw [HomologicalComplex.shortComplexFunctor'_obj_f/_g, tateComplex_d_neg_one / ConnectData.cochainComplex_d, ConnectData.d_zero_one / d_sub_two_sub_one]`), but the statement itself composes `(tateSCᵢ A).f/g` with the (co)chain differentials, so the seam is statement-level. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
+ "CFT.Foundations.Tate::upstream::tateSC1_g": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Relocated, not reduced: the flag fell in this task (proof is now literal `rw [HomologicalComplex.shortComplexFunctor'_obj_f/_g, tateComplex_d_neg_one / ConnectData.cochainComplex_d, ConnectData.d_zero_one / d_sub_two_sub_one]`), but the statement itself composes `(tateSCᵢ A).f/g` with the (co)chain differentials, so the seam is statement-level. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tate-1",
+  "date": "2026-10-03",
+  "minimised": true
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [
@@ -1072,146 +1532,209 @@
    "depends_on": []
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
-   "cause": "port-defeq-debt",
-   "reason": "The statement itself mixes two spellings of the same degree-0 chain-map components: `(tateSC0Map φ).τ₁` against `kernel.map … ((tateComplex.map φ).f 0) ((tateComplex.map φ).f 1)`. These agree only after unfolding the semireducible sc'/shortComplexFunctor' layer, and the closing `reassoc_of% (tateKer0Iso_naturality φ)` rewrite must fire across that mismatch after the cokernel simp set has partially normalised the goal — the classic lax-transparency shape from the port. Shadowed today by the file-level flag.",
-   "fix": "Pick one canonical spelling: add small @[simp] bridge lemmas identifying `(tateSC0Map φ).τᵢ` with `(tateComplex.map φ).f (-1)/0/1` (proved once, by rfl under a temporary local flag or via HomologicalComplex.shortComplexFunctor' unfolding lemmas), restate/renormalise the goal with them, then drop the option.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.shortComplexFunctor'",
+    "CochainComplex.ConnectData.cochainComplex",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCohomologyIsoNormQuotient_hom_naturality": {
-   "cause": "port-defeq-debt",
-   "reason": "This lemma chains all five factor-naturality squares of the degree-0 identification, and the proof needs two `erw`s (for the cokernel.mapIso and cokernelEpiComp factors) and closes with a bare `rfl` after rw [htail]. Both erw steps and the terminal rfl bridge cokernel.map spellings that differ only by sc'/instance-path unfolding — exactly the defeq-but-not-syntactic mismatches strict transparency rejects. This is genuine load-bearing port debt, currently doubled by the file-level flag.",
-   "fix": "Replace the two erw steps and the closing rfl with `show`-installed spellings (the ledger's 'show beats rw' recipe): state the intermediate composite in the form the next factor lemma expects, rw, repeat. Once every factor transition is a plain rw, drop the option.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "tateCohomologyFunctor"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_naturality": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-bump scoped debt on the tying surjection H⁰ ↠ Ĥ⁰. The proof is pure Iso algebra (Iso.inv_comp_eq / eq_comp_inv) around tateCohomologyIsoNormQuotient_hom_naturality plus the term `cokernel.π_desc _ _ _` proving an equation stated with cokernel.map — the only step needing any unfolding, and cokernel.map → desc is a semireducible unfold that even strict isDefEq performs at default transparency. Shadowed by the file-level flag, so inert today.",
-   "fix": "Leave in place until the file-level flag is removed; then batch-test under strict mode (pure Iso algebra plus cokernel.π_desc, expected strict-safe) and delete in that pass. It consumes tateCohomologyIsoNormQuotient_hom_naturality, which stays flagged — this decl's own strictness is independent.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "critic_note": "Harmonized with the Tate::file attribution plan."
+   "cause": "upstream",
+   "needs": [
+    "tateCohomologyFunctor"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoPosOne_inv_naturality": {
-   "cause": "port-defeq-debt",
-   "reason": "The degree-1 cycles iso is built through ConnectData's restrictionCyclesIso and restrictionGEIso, whose components are eqToIso-based; the proof cancel_monos against (tateComplex Y).iCycles 1 and then simps across those restriction isos, closing with a bare `simp`. The cycles of the ≥0-restriction agree with the Tate complex's cycles only after unfolding tateComplexConnectData's Int-indexed glued complex, which strict keyed matching refuses — the terminal simp is absorbing that defeq residue.",
-   "fix": "Prove one explicit compatibility lemma (restrictionCyclesIso_hom composed with cyclesMap at the concrete indices 1/2, stated in tateComplex spellings) and finish with exact/show instead of the terminal simp; then drop the option here and in the sibling tateCyclesIsoPosOne lemmas together.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "CategoryTheory.ShortComplex.leftHomologyData",
+    "Quiver.Hom",
+    "HomologicalComplex.cyclesMapIso",
+    "NatCast.natCast",
+    "HAdd.hAdd",
+    "CategoryTheory.ConcreteCategory.ofHom",
+    "CategoryTheory.CategoryStruct.comp",
+    "CochainComplex.ConnectData.restrictionGEIso",
+    "OfNat.ofNat",
+    "DFunLike.coe"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); `(tateComplex.map φ).f n` is `CochainComplex.ConnectData.map`'s `match` on `.ofNat`/`.negSucc`, identified with `(chainsMap/cochainsMap _ φ).f m`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26); the positive-degree identification goes through Mathlib's `ConnectData.restrictionGEIso` / `HomologicalComplex.restrictionXIso` (Mathlib itself flags `restrictionGEIso`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoPosOne_inv_iCycles": {
-   "cause": "port-defeq-debt",
-   "reason": "The statement is phrased on `((tateComplexFunctor k G).obj A).iCycles 1` / `((cochainsFunctor k G).obj A).iCycles 1` to match the snakeInput columns, and the proof's first step is a `change` to the direct `tateComplex A`/`inhomogeneousCochains A` spellings — a functor-obj ↔ complex defeq crossing — followed by the same restriction-iso simp chain as the naturality lemma. The change plus the eqToIso-laden simp normalisation are what needed lax transparency in the port.",
-   "fix": "Eliminate the crossing: either state the auxiliary lemma directly in tateComplex terms and provide a one-line functor-obj wrapper, or prove the wrapper equality `((tateComplexFunctor k G).obj A).iCycles n = (tateComplex A).iCycles n` once as a named rfl-lemma so `rw` replaces `change`. Then apply the same restriction-iso fix as tateCyclesIsoPosOne_inv_naturality and drop both options together.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "CategoryTheory.ShortComplex.leftHomologyData",
+    "Quiver.Hom",
+    "HomologicalComplex.cyclesMapIso",
+    "NatCast.natCast",
+    "HAdd.hAdd",
+    "CategoryTheory.CategoryStruct.comp",
+    "CochainComplex.ConnectData.restrictionGEIso",
+    "OfNat.ofNat"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; functor-object phrasing `((tateComplexFunctor k G).obj A)` / `((groupCohomology.cochainsFunctor k G).obj A)` read as `tateComplex A` / `inhomogeneousCochains A`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26); the positive-degree identification goes through Mathlib's `ConnectData.restrictionGEIso` / `HomologicalComplex.restrictionXIso` (Mathlib itself flags `restrictionGEIso`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateSnakeSeam_opcyclesToCycles": {
-   "cause": "port-defeq-debt",
-   "reason": "The comm₁₂ seam square's proof ends with `exact tateComplex_d_ofNat A 0` on a goal produced by toCycles_i rewrites — bridging the Tate and cochains degree-0→1 differentials up to defeq (the two complexes agree in degrees ≥ 0 only definitionally, through the ConnectData gluing), with functor-obj phrasing on both sides. `exact` crosses that gap only under lax transparency.",
-   "fix": "Install the reduced form with `show` (or Eq.trans) so tateComplex_d_ofNat can be applied by rw on a syntactically matching goal instead of exact-bridged; combined with the tateCyclesIsoPosOne fixes this decl's option then falls.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "CochainComplex.ConnectData.cochainComplex",
+    "tateComplexFunctor",
+    "groupCohomology.cochainsFunctor",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; functor-object phrasing `((tateComplexFunctor k G).obj A)` / `((groupCohomology.cochainsFunctor k G).obj A)` read as `tateComplex A` / `inhomogeneousCochains A`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateKer0Iso_inv_kernelι": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-bump scoped debt on the transpose of tateKer0Iso_hom_subtype. The proof is a pure Iso-algebra rewrite chain (Iso.inv_comp_eq, tateKer0Iso_hom_subtype, hom_inv_id) with no visible defeq bridge; the flag likely predates the current proof. Shadowed by the file-level flag at line 16, so currently inert.",
-   "fix": "Leave in place until the file-level flag is removed; then batch-test under strict mode (pure Iso-algebra rewrite chain, likely stale) and delete in that pass.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "critic_note": "Harmonized with the Tate::file attribution plan."
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.shortComplexFunctor'",
+    "CochainComplex.ConnectData.cochainComplex",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::homologyπ_H0Iso_tateKer0Iso_inv_kernelι": {
-   "cause": "port-defeq-debt",
-   "reason": "The factor identity crosses the groupCohomology low-degree API (H0Iso, cocyclesIso₀, shortComplexH0) with complex-level iCycles: the rewrite `← groupCohomology.shortComplexH0_f` must recognise `ModuleCat.ofHom A.ρ.invariants.subtype` as `(shortComplexH0 A).f` in the goal, and `cocyclesIso₀_hom_comp_f` then has to fire across the H0Iso composite. Those low-degree identifications only line up after unfolding the semireducible H0Iso layering, which is why the port scoped the flag here.",
-   "fix": "Test-remove with the file-level flag (the chain is rw-only, so it may now be stale after Mathlib's low-degree API restatements); if a rewrite fails to find its pattern, `show` the goal into shortComplexH0 spellings first — no restructuring needed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "groupCohomology",
+    "HomologicalComplex.shortComplexFunctor'",
+    "CochainComplex.ConnectData.cochainComplex",
+    "CochainComplex.ConnectData.X",
+    "groupCohomology.shortComplexH0"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_homologyι": {
-   "cause": "port-defeq-debt",
-   "reason": "The per-object comm₀₁ seam square unwinds all five factors of tateCohomologyIsoNormQuotient against homologyι. The proof contains two inline `(by rfl : … pOpcycles … = … pOpcycles …)` bridges between functor-obj and direct-complex spellings, and leans on homologyIsoCokernelLift_inv_comp_homologyι, whose own proof (line 1594-1599) exploits the defeq homologyIso ≡ homologyIsoCokernelLift of ofHasKernelOfHasCokernel. Multiple lax-defeq dependencies, so this is genuinely load-bearing port debt.",
-   "fix": "Promote the two `by rfl` functor-obj bridges into named lemmas stated once (so the dependence is localised and provable under a single local flag or by restating the seam defs uniformly in functor-obj form), and give homologyIsoCokernelLift_inv_comp_homologyι a strict proof via LeftHomologyData.π_comp_homologyIso_inv without the terminal defeq cast; then remove this scoped flag.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "tateCohomologyFunctor"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; functor-object phrasing `((tateComplexFunctor k G).obj A)` / `((groupCohomology.cochainsFunctor k G).obj A)` read as `tateComplex A` / `inhomogeneousCochains A`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoNegOne_hom_ι": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-bump scoped debt on the degree-(-1) cycles-inclusion compatibility. The statement is honestly typed (the iso's target really is kernel (Rep.tateNorm A), reached via kernelIsoOfEq (tateSC1_g A)), and the proof is a plain rw chain over stated lemmas (kernelIsoOfEq_hom_comp_ι, cyclesIsoKernel_hom, kernel.lift_ι, cyclesIsoSc'_hom_iCycles) with no defeq bridge. Shadowed by the file-level flag, so currently inert; likely stale.",
-   "fix": "Leave in place until the file-level flag is removed; then batch-test under strict mode (honestly-typed statement, plain rw chain over stated lemmas). Its d-form sibling tateCyclesIsoNegOne_hom_ι_d stays out of the batch — that one is a genuine statement-level defeq cast.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "critic_note": "Harmonized with the Tate::file attribution plan."
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.shortComplexFunctor'",
+    "CochainComplex.ConnectData.cochainComplex",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoNegOne_hom_naturality": {
-   "cause": "port-defeq-debt",
-   "reason": "Same statement-level defeq cast as its helper: the RHS composes `(tateCyclesIsoNegOne A).hom` (target kernel (Rep.tateNorm A)) with `kernel.map ((tateComplex A).d (-1) 0) …` (source kernel ((tateComplex A).d (-1) 0)), typechecking only through the d(-1)0 ≡ tateNorm defeq; the proof then cancel_monos against kernel.ι of the d-form and rewrites tateCyclesIsoNegOne_hom_ι_d twice. Strict mode rejects the statement's elaboration, not just the proof.",
-   "fix": "Restate through the kernelIsoOfEq (tateComplex_d_neg_one) conjugation introduced when fixing tateCyclesIsoNegOne_hom_ι_d (or change tateCyclesIsoNegOne's target to kernel ((tateComplex A).d (-1) 0) and expose the tateNorm form as a separate composed iso); mechanical once the seam is in place.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "tateComplexConnectData"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the differential `(tateComplex A).d i j` is identified with `Rep.tateNorm`/`d₁₀`/`d₀₁` through Mathlib's `ConnectData.d` and `tateComplexConnectData`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::pOpcycles_tateOpcyclesIsoZero": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-bump scoped debt on the degree-0 opcycles-projection compatibility. Statement is honestly typed (cokernelIsoOfEq (tateSC0_f A) does the norm identification propositionally) and the proof is a plain rw chain over stated lemmas (pOpcycles_opcyclesIsoSc'_hom_assoc, opcyclesIsoCokernel_hom, p_descOpcycles_assoc, π_comp_cokernelIsoOfEq_hom). No visible defeq bridge; shadowed by the file-level flag, so inert and likely stale.",
-   "fix": "Leave in place until the file-level flag is removed; then batch-test under strict mode (cokernelIsoOfEq does the norm identification propositionally; plain rw chain) and delete in that pass.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "critic_note": "Harmonized with the Tate::file attribution plan."
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.shortComplexFunctor'",
+    "CochainComplex.ConnectData.cochainComplex",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateOpcyclesIsoZero_naturality": {
-   "cause": "port-defeq-debt",
-   "reason": "Statement-level defeq cast, cokernel version of tateCyclesIsoNegOne_hom_naturality: `(tateOpcyclesIsoZero A).hom` lands in cokernel (Rep.tateNorm A) but is postcomposed with `cokernel.map ((tateComplex A).d (-1) 0) …`, typechecking only via the d(-1)0 ≡ tateNorm defeq; the closing `exact (cokernel.π_desc ((tateComplex A).d (-1) 0) _ _).symm` bridges the same gap. Load-bearing port debt.",
-   "fix": "Restate with `cokernelIsoOfEq (tateComplex_d_neg_one _)` mediating between cokernel d(-1)0 and cokernel tateNorm (mirror of the kernel-side fix), or phrase the naturality entirely at cokernel (Rep.tateNorm) using cokernel.map of tateNorm and Rep-level naturality; then drop the option.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "tateComplexConnectData"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the differential `(tateComplex A).d i j` is identified with `Rep.tateNorm`/`d₁₀`/`d₀₁` through Mathlib's `ConnectData.d` and `tateComplexConnectData`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::pOpcycles_tateOpcyclesIsoNegOne": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-bump scoped debt on the degree-(-1) opcycles-projection compatibility. Statement is stated in cokernel.π (tateSC1 A).f / tateCoker0Iso terms matching the iso's own factors, and the proof is one rw plus a simp only over stated lemmas (opcyclesIsoCokernel_hom, pOpcycles_opcyclesIsoSc'_hom_assoc, p_descOpcycles_assoc). No visible defeq bridge; shadowed by the file-level flag and likely stale.",
-   "fix": "Leave in place until the file-level flag is removed; then batch-test under strict mode and delete in that pass (one rw plus simp only over stated lemmas, no visible defeq bridge).",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "critic_note": "Harmonized with the Tate::file attribution plan."
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.shortComplexFunctor'"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateNegOneToH0_H0Iso_hom": {
-   "cause": "port-defeq-debt",
-   "reason": "The per-object comm₀₁ square at the (-1,0) window is a long cancel_mono/cancel_epi reduction through homologyπ_homologyIsoKernelDesc_hom_ι, cyclesIsoSc'_hom_iCycles, homology_π_ι and pOpcycles_opcyclesIsoSc'_hom. The port scoped the flag because those generic sc'-slice lemmas must fire on the (private) tateSC1 presentation where the kernel-desc homology data and the sliced short complex agree only through semireducible unfolding. The chain is rw/simp-only however, so post-bump Mathlib may have closed the gap.",
-   "fix": "Test-remove alongside the file-level flag; if a step fails, `show` the goal into the sc'-slice spelling before the failing rewrite (same recipe as DimensionShift in the ledger). No restructuring expected.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "tateCohomologyFunctor"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoZero_hom_subtype": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-bump scoped debt on the degree-0 cycles/invariants compatibility. Proof is one rw plus a simp only over stated lemmas (tateKer0Iso_hom_subtype, cyclesIsoKernel_hom, kernel.lift_ι_assoc, cyclesIsoSc'_hom_iCycles_assoc); the lax need was matching the cyclesIsoKernel data against the tateSC0 slice, but no explicit defeq bridge remains in the proof. Shadowed by the file-level flag, so inert and plausibly stale.",
-   "fix": "Leave in place until the file-level flag is removed; then batch-test under strict mode and delete in that pass (one rw plus simp only over stated lemmas).",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "critic_note": "Harmonized with the Tate::file attribution plan; completes the inert-shadowed Tate family so all ten now carry a consistent keep-then-batch-test disposition."
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.shortComplexFunctor'",
+    "CochainComplex.ConnectData.cochainComplex",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateSnakeSeam_opcyclesToCycles_negOne": {
-   "cause": "port-defeq-debt",
-   "reason": "The v₁₂ seam-square at the (-1,0) window rewrites `HomologicalComplex.p_fromOpcycles` and then identifies the differential via tateComplex_d_neg_one and tateNorm_cochains before normMk_subtype closes it. The fromOpcycles/opcyclesToCycles factorisation must be matched on the Tate complex where d (-1) 0 is only definitionally the norm, and the invariants-subtype cancel_mono has to unify across the cochainsIso₀ bridge — the port needed lax transparency at both points.",
-   "fix": "After the kernel/cokernel-side casts (occurrences 16-19) are made propositional, re-derive this square from tateSnakeSeam_opcyclesToCycles's pattern with the d-identification done by rw [tateComplex_d_neg_one] on a show-installed goal; then drop the option.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.shortComplexFunctor'",
+    "CochainComplex.ConnectData.cochainComplex",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.TateGroupHomologyDelta::backward.isDefEq.respectTransparency=false::tateNegOneRestrictionIncl_comp_restrictionLEIso": {
    "cause": "port-defeq-debt",
@@ -3405,212 +3928,212 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateSC0_f": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateSC0_f` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateSC0_g": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateSC0_g` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateKer0Iso_hom_subtype": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateKer0Iso_hom_subtype` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.shortComplexFunctor'",
+    "LinearEquiv.toModuleIso",
+    "Equiv.subtypeEquiv",
+    "LinearEquiv.ofEq",
+    "CochainComplex.ConnectData.cochainComplex",
+    "Equiv.subtypeEquivProp",
+    "Submodule.subtype",
+    "CochainComplex.ConnectData.X",
+    "Equiv.refl",
+    "Set.equivOfEq"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; invariants are read through `LinearMap.codRestrict` / `Submodule.subtype` (`Rep.invariantsFunctor` object vs `ModuleCat.of k A.ρ.invariants`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateW0": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateW0` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateSC1_f": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateSC1_f` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateSC1_g": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateSC1_g` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "tateComplexConnectData"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; the differential `(tateComplex A).d i j` is identified with `Rep.tateNorm`/`d₁₀`/`d₀₁` through Mathlib's `ConnectData.d` and `tateComplexConnectData`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCoker0Iso_pi": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCoker0Iso_pi` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "Representation.Coinvariants.instAddCommGroup._aux_14",
+    "Representation.Coinvariants.instAddCommGroup._aux_16",
+    "Representation.Coinvariants.instAddCommGroup._aux_12"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1): only `Representation.Coinvariants.instAddCommGroup._aux_*` (the `AddCommGroup` structure fields of `A.ρ.Coinvariants`) must unfold. The closing `change`/`congrArg` identifies the target of `(Submodule.quotEquivOfEq _ _ (range_d₁₀_eq_coinvariantsKer A)).toModuleIso` (a `ModuleCat.of k (_ ⧸ Coinvariants.ker)`) with `(Rep.coinvariantsFunctor k G).obj A = ModuleCat.of k A.ρ.Coinvariants`, whose `AddCommGroup` instance Mathlib defines as a plain instance built from the quotient's; the two instance terms agree only after unfolding those `_aux` fields, which are not reducible at `.implicit`.",
+   "fix": "Upstream: make `Representation.Coinvariants.instAddCommGroup` reducible (an `abbrev`/`inferInstanceAs` of the quotient instance) or give `Representation.Coinvariants` a `ModuleCat` bridge lemma stated at the quotient spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateKer0Iso_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateKer0Iso_naturality` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "LinearMap.ofClass",
+    "HomologicalComplex.shortComplexFunctor'",
+    "CochainComplex.ConnectData.map",
+    "CochainComplex.ConnectData.cochainComplex",
+    "Submodule.subtype",
+    "LinearMap.codRestrict",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `(tateComplex.map φ).f n` is `CochainComplex.ConnectData.map`'s `match` on `.ofNat`/`.negSucc`, identified with `(chainsMap/cochainsMap _ φ).f m`; invariants are read through `LinearMap.codRestrict` / `Submodule.subtype` (`Rep.invariantsFunctor` object vs `ModuleCat.of k A.ρ.invariants`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::kernelLift_tateSC0_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `kernelLift_tateSC0_naturality` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::π_comp_cokernelTateToNorm0_hom": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `π_comp_cokernelTateToNorm0_hom` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.shortComplexFunctor'"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::homologyπ_homologyIsoKernelDesc_hom_ι": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `homologyπ_homologyIsoKernelDesc_hom_ι` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "CategoryTheory.ShortComplex.rightHomologyIsoKernelDesc",
+    "CategoryTheory.ShortComplex.homologyIsoKernelDesc"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). `h.ι`/`h.p` of `RightHomologyData.ofHasCokernelOfHasKernel S` are identified with `kernel.ι _`/`cokernel.π _` and `homologyIsoKernelDesc` is unfolded; checked: without the flag `rw [Iso.trans_hom, Iso.symm_hom, Category.assoc, …]` after `unfold homologyIsoKernelDesc` hits an ill-typed target, and `simpa only [ofHasCokernelOfHasKernel_ι, _p] using E` leaves `h.Q` vs `cokernel S.f`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::moduleCatHomologyIso_inv_mk": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `moduleCatHomologyIso_inv_mk` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+    "Submodule.mkQ"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). the statement types `Submodule.Quotient.mk x` at Mathlib's `moduleCatLeftHomologyData` quotient while `moduleCatHomologyIso.inv` is typed at `S.homology`; the target expression is ill-typed at `.implicit` (checked: `rw [moduleCatCyclesIso_inv_π_apply, moduleCatLeftHomologyData_π_hom, Submodule.mkQ_apply]` without the flag fails with `not type-correct under the implicit transparency`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateNegOneToH0_moduleCatHomologyClass": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateNegOneToH0_moduleCatHomologyClass` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "tateCohomologyFunctor",
+    "tateComplexConnectData"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; the differential `(tateComplex A).d i j` is identified with `Rep.tateNorm`/`d₁₀`/`d₀₁` through Mathlib's `ConnectData.d` and `tateComplexConnectData`; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; the statement types `Submodule.Quotient.mk x` at Mathlib's `moduleCatLeftHomologyData` quotient while `moduleCatHomologyIso.inv` is typed at `S.homology`; the target expression is ill-typed at `.implicit` (checked: `rw [moduleCatCyclesIso_inv_π_apply, moduleCatLeftHomologyData_π_hom, Submodule.mkQ_apply]` without the flag fails with `not type-correct under the implicit transparency`); invariants are read through `LinearMap.codRestrict` / `Submodule.subtype` (`Rep.invariantsFunctor` object vs `ModuleCat.of k A.ρ.invariants`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCoker0Iso_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCoker0Iso_naturality` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.shortComplexFunctor'",
+    "CochainComplex.ConnectData.map",
+    "CochainComplex.ConnectData.cochainComplex",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `(tateComplex.map φ).f n` is `CochainComplex.ConnectData.map`'s `match` on `.ofNat`/`.negSucc`, identified with `(chainsMap/cochainsMap _ φ).f m`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateNegOneToH0_eq": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateNegOneToH0_eq` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "tateCohomologyFunctor"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateNegOneToH0_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateNegOneToH0_naturality` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "tateCohomologyFunctor"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCohomologyIsoNormQuotient_hom_liftCycles": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCohomologyIsoNormQuotient_hom_liftCycles` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "tateCohomologyFunctor"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateSnakeSeamOpcycles": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateSnakeSeamOpcycles` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "CochainComplex.ConnectData.cochainComplex",
+    "CochainComplex.ConnectData.X",
+    "tateComplexFunctor",
+    "groupCohomology.cochainsFunctor"
+   ],
+   "reason": "Flag on a `def` (written by hand: seamcheck checks Prop-typed constants only). The body passes `((tateComplexFunctor k G).obj A).pOpcycles 0` where `HomologicalComplex.descOpcycles` expects a morphism out of `((groupCohomology.cochainsFunctor k G).obj A).X 0`; these agree only through Mathlib's `tateComplexFunctor_obj`/`cochainsFunctor_obj` and the plain `ConnectData.cochainComplex`/`ConnectData.X`. The definition is tagged `implicit_reducible` (verdict `CFT.Foundations.tateSnakeSeamOpcycles.json`); the restructure via `restrictionGEIso`/`restrictionXIso` was not attempted in this task. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::pOpcycles_tateSnakeSeamOpcycles": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `pOpcycles_tateSnakeSeamOpcycles` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "CochainComplex.ConnectData.cochainComplex",
+    "tateComplexFunctor",
+    "groupCohomology.cochainsFunctor",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); `tateCohomologyFunctor n := tateComplexFunctor ⋙ homologyFunctor _ _ n` is a plain Mathlib def with no simps lemma, read as `homologyMap (tateComplex.map φ) n` / `(tateComplex A).homology n`; functor-object phrasing `((tateComplexFunctor k G).obj A)` / `((groupCohomology.cochainsFunctor k G).obj A)` read as `tateComplex A` / `inhomogeneousCochains A`; `groupCohomology.H0 A` is an abbrev of `groupCohomology A 0`, a plain Mathlib def (TechDebt M26). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelTateH0NormTrivialIsoZMod_apply": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `cokernelTateH0NormTrivialIsoZMod_apply` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "construction",
+   "needs": [
+    "CFT.Foundations.cokernelTateH0NormTrivialIsoZMod"
+   ],
+   "reason": "The API lemma of the `api-lemma` definition `CFT.Foundations.cokernelTateH0NormTrivialIsoZMod` (verdict file `dashboard/definitions/CFT.Foundations.cokernelTateH0NormTrivialIsoZMod.json`): `hcomp` unfolds the definition through its `set`/`Eq.mpr` casts, and the closing steps identify `groupHomology.H0Iso`/`ModuleCat.cokernelIsoRangeQuotient`/`Int.quotientSpanNatEquivZMod` components (Mathlib residue). Consumers use this lemma instead of unfolding the definition; the term-mode `≪≫` rewrite of the body was not attempted in this task (budget went to the Tate↔(co)chains junctions).",
+   "fix": "Rewrite the definition body as a term-mode `≪≫` chain so it becomes taggable (see the verdict file).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateOpcyclesIsoNegOne_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateOpcyclesIsoNegOne_naturality` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.shortComplexFunctor'",
+    "CochainComplex.ConnectData.map",
+    "CochainComplex.ConnectData.cochainComplex",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); the `tateSC0`/`tateSC1` objects and maps are `HomologicalComplex.shortComplexFunctor'` (`sc'`) images; `dsimp only [shortComplexFunctor'_obj_X₂, …]` cannot respell the implicit objects of `≫` (they are fixed by the morphism types in simp's congruence lemmas), so the `rw`s cross the plain def; `(tateComplex.map φ).f n` is `CochainComplex.ConnectData.map`'s `match` on `.ofNat`/`.negSucc`, identified with `(chainsMap/cochainsMap _ φ).f m`. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::tateCyclesIsoZero_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCyclesIsoZero_naturality` needs it. Bump-added blanket flag (line 16), blast radius 83. Grep verifies zero MonoidAlgebra/Finsupp/linearCombination tokens in Tate.lean both now AND at the baseline bc6ec4e — the refactored boundary never ran through this file, so despite the round-2 ledger table listing it as 'migrated', the breakage the flag cleared was generic post-bump defeq/instance-path drift in the ConnectData gluing and homology API, not a MonoidAlgebra mismatch. Caveat unchanged: the flag currently also covers unflagged defeq-reliant proofs (kernelLift_tateSC0_naturality's bare rfl at line 517; homologyIsoCokernelLift_inv_comp_homologyι's `exact key` at line 1599) plus 22 shadowed scoped copies of the same option.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Ledger round-2 procedure: delete line 16, rm -rf .lake/build, lake build CFT.Foundations.Tate. The 22 scoped false copies remain and will re-cover their own declarations, so failures attribute to unflagged decls. If specific declarations fail (watch kernelLift_tateSC0_naturality and homologyIsoCokernelLift_inv_comp_homologyι), add scoped flags on exactly ALL failing decls (the Induced.lean narrowing trap: verify with a cold module rebuild, not a partial one) rather than restoring the file-level flag.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "LinearMap.ofClass",
+    "CochainComplex.ConnectData.map",
+    "CochainComplex.ConnectData.cochainComplex",
+    "Submodule.subtype",
+    "LinearMap.codRestrict",
+    "CochainComplex.ConnectData.X"
+   ],
+   "reason": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-tate-1). morphisms typed at `(tateComplex A).X n` / `(tateSCᵢ A).Xⱼ` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`); `(tateComplex.map φ).f n` is `CochainComplex.ConnectData.map`'s `match` on `.ofNat`/`.negSucc`, identified with `(chainsMap/cochainsMap _ φ).f m`; invariants are read through `LinearMap.codRestrict` / `Submodule.subtype` (`Rep.invariantsFunctor` object vs `ModuleCat.of k A.ρ.invariants`). Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "fix": "Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+   "task": "port-debt-foundations-tate-1",
+   "date": "2026-10-03"
   },
   "CFT.Foundations.TateChangeOfGroup::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_hom_factors": {
    "cause": "transparency-drift",

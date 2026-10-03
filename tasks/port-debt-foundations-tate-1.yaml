@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-tate-1
 title: 'Debt reduction: CFT.Foundations.Tate — 39 set_option, 33 erw: junction lemmas for the Tate↔(co)chains spellings, then
   annotate the ConnectData.X residue upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/Tate.lean (port/cft, 2247 lines) carries 39 scoped `backward.isDefEq.respectTransparency false`
@@ -143,3 +143,54 @@ description: |
   with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons).
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 39, "erw": 33, "change": 12, "respectTransparency": 39, "heartbeats_or_recdepth": 0}.
+  Session 2026-10-03 (worker, port-debt-foundations-tate-1). Outcome: GATE PASS, full `lake build` green (4697 jobs), sigdiff rule 5 OK, 0 warnings in Tate.lean.
+  (i) Counts (after revision 2): set_option 39 -> 34; erw rewrites 33 -> 22 (12 tactic lines, each with an at-site `-- erw:` comment); change 12 -> 12; Tate.lean 2273 -> 2248 lines.
+  seamcheck (.lake/seams-tate-before.json -> .lake/seams-tate-after.json -> .lake/seams-tate-rev2.json): checked 81/81, hidden ours 0 -> 0, declared 37 -> 33,
+  hidden `::upstream::`-class rows 22 -> 26 (the 4 extra are the RELOCATED tateSC0_f/g, tateSC1_f/g, not reductions). Revision 2 changed no row's needs (diffed rev2 vs after).
+  (ii) Per-site table. Line = current Tate.lean line of the declaration; kind = what the marker carries; calls = tool calls spent on that site (`bulk` = covered only by the one shared strip-all-flags build + seamcheck, no individual attempt).
+  line | decl | kind | outcome | calls
+  269/273/380/384 (port/cft) | tateSC0_f, tateSC0_g, tateSC1_f, tateSC1_g | flag | fell (rw with `shortComplexFunctor'_obj_f/_g`, `tateComplex_d_neg_one`, `ConnectData.cochainComplex_d`, `d_zero_one`/`d_sub_two_sub_one`); seamcheck still FAILs Mathlib-only -> RELOCATED, keys `CFT.Foundations.Tate::upstream::<name>` | ~4
+  693 (port/cft) | π_comp_cokernelTateToNorm0_hom | flag | dead (no FAIL row before/after) -> REDUCED | bulk
+  289 | tateKer0Iso_hom_subtype | flag | kept, upstream | bulk
+  338 | tateW0 | flag | kept, upstream | bulk
+  414 | tateCoker0Iso_pi | flag | kept, upstream (needs only `Representation.Coinvariants.instAddCommGroup._aux_*`; note trimmed in rev 2) | bulk
+  466 | tateKer0Iso_naturality | flag + 2 erw lines | `Category.assoc` passenger split off (rewrites demoted, strict re-test); `erw [Category.assoc]`, `erw [hstep]` kept with comment; upstream | ~3
+  528 | kernelLift_tateSC0_naturality | flag | kept, upstream | bulk
+  562 | cokernelMapIso_tateSC0_naturality | flag | kept, upstream | bulk
+  851 | homologyπ_homologyIsoKernelDesc_hom_ι | flag | simps rewrites flag-free fail: target ill-typed at `.implicit` (`h.Q` vs `cokernel S.f`) -> kept, upstream | ~2
+  876 | moduleCatHomologyIso_inv_mk | flag | same: `Submodule.Quotient.mk x` typed at the moduleCatLeftHomologyData quotient -> kept, upstream | ~1
+  890 | tateNegOneToH0_eq | flag + 1 erw line (hk3/hk2, 2 rewrites) | `rw [kernelIsIsoComp_hom, kernel.lift_ι_assoc, reassoc_of% (kernelIsoOfEq_hom_comp_ι (tateDescEq A))]` under strict re-test: pattern `kernel.lift … ≫ kernel.ι …` not found (implicit kernel object `(tateSC1 A).X₃` vs `(inhomogeneousCochains A).X 0`) -> erw kept; rev 2: moved above its consumer (sigdiff compares sets) | ~3
+  947 | tateNegOneToH0_moduleCatHomologyClass | flag + 1 erw line (hval0) | rev 2 (G2): the duplicated hmono1/hmono2/hk5–hk2/hmor2 block (copy of tateNegOneToH0_eq's body, incl. `erw [reassoc_of% hk3, reassoc_of% hk2]`) replaced by `have hmor2 : … := tateNegOneToH0_eq A`; absorber test `set_option backward.isDefEq.respectTransparency true in with_implicit exact tateNegOneToH0_eq A` elaborates (the `set hs` zeta is free); −2 erw rewrites, −25 lines, seamcheck needs unchanged. Flag-strip retried after the dedup: fails at `rw [… ShortComplex.moduleCatCyclesIso_inv_iCycles_apply]` (`ConcreteCategory.hom (iCycles ?S)` vs `ModuleCat.Hom.hom (tateSC1 A).iCycles`, Mathlib instance spelling) -> flag kept, upstream | 6
+  1028 | tateCoker0Iso_naturality | flag + 1 erw line | `chainsMap_f_0_comp_chainsIso₀_assoc`: `rw [shortComplexFunctor'_map_τ₂, tateComplex_map_f_negOne]` + `dsimp only [tateSC1, shortComplexFunctor'_obj_X₂/_X₃, cochainComplex_X, X_negOne, X_zero]` fails strict re-test (dsimp does not respell implicit `≫` objects) -> reverted, junction lemma not added, erw kept | ~2
+  1062 | tateNegOneToH0_naturality | flag | kept, upstream | bulk
+  1130 | tateCohomologyIsoNormQuotient_hom_liftCycles | flag + 4 erw lines | `ofHasKernelOfHasCokernel_i`/`hx` and `Iso.inv_hom_id_assoc` passengers demoted (strict re-test); 4 erw lines kept with comments; upstream | ~3
+  1204 | tateCohomologyIsoNormQuotient_hom_naturality | flag + 1 erw line | erw kept with comment (object respelling); upstream | bulk
+  1244 | tateH0ToTateZero_naturality | flag | kept, upstream | bulk
+  1364 | tateCyclesIsoPosOne_inv_naturality | flag | kept, upstream | bulk
+  1381 | tateCyclesIsoPosOne_inv_iCycles | flag | kept, upstream | bulk
+  1428 | tateSnakeSeamOpcycles | def-level flag | kept, upstream row by hand | bulk
+  1440 | pOpcycles_tateSnakeSeamOpcycles | flag | kept, upstream | bulk
+  1450 | tateSnakeSeam_opcyclesToCycles | flag | kept, upstream | bulk
+  1628 | tateKer0Iso_inv_kernelι | flag | kept, upstream | bulk
+  1642 | homologyπ_H0Iso_tateKer0Iso_inv_kernelι | flag | kept, upstream | bulk
+  1660 | tateH0ToTateZero_comp_homologyι | flag | kept, upstream | bulk
+  1872 | cokernelTateH0NormTrivialIsoZMod_apply | flag | kept, construction (needs CFT.Foundations.cokernelTateH0NormTrivialIsoZMod, existing api-lemma verdict) | bulk
+  1983 | tateCyclesIsoNegOne_hom_ι | flag | kept after G4 tag, upstream (residue ConnectData/sc') | bulk
+  2002 | tateCyclesIsoNegOne_hom_naturality | flag | kept after G4 tag, upstream | bulk
+  2033 | pOpcycles_tateOpcyclesIsoZero | flag | kept after G4 tag, upstream | bulk
+  2045 | tateOpcyclesIsoZero_naturality | flag | kept after G4 tag, upstream | bulk
+  2086 | pOpcycles_tateOpcyclesIsoNegOne | flag | kept after G4 tag, upstream | bulk
+  2123 | tateNegOneToH0_H0Iso_hom | flag | kept, upstream | bulk
+  2153 | tateCyclesIsoZero_hom_subtype | flag | kept after G4 tag, upstream | bulk
+  2168 | tateSnakeSeam_opcyclesToCycles_negOne | flag | kept, upstream | bulk
+  2202 | tateOpcyclesIsoNegOne_naturality | flag + 1 erw line (`Category.assoc` passenger residue) | rewrites demoted by split (strict re-test), residual erw kept with comment; upstream | ~2
+  2223 | tateCyclesIsoZero_naturality | flag + 1 erw line | `chainsMap_f_0_comp_chainsIso₀_assoc`, same failure as 1028 -> erw kept | ~2
+  G4 tags (defs) | tateCyclesIsoNegOne, tateOpcyclesIsoZero, tateOpcyclesIsoNegOne, tateCyclesIsoZero | def tag | tagged (`cyclesIsoSc'`/`opcyclesIsoSc'` ≪≫ `cyclesIsoKernel`/`opcyclesIsoCokernel` ≪≫ iso relabel); no consumer flag fell; verdict files record it | ~4
+  Not attempted: the 1433/1877 (port/cft) restructures, the `change` deletions (count unchanged).
+  (iii) New files: dashboard/definitions/CFT.Foundations.{tateCyclesIsoNegOne,tateOpcyclesIsoZero,tateOpcyclesIsoNegOne,tateCyclesIsoZero}.json. annotations.json: 34 gate keys `CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::<decl>` + 4 `CFT.Foundations.Tate::upstream::tateSC{0,1}_{f,g}`; the 34 matching `occurrences` rows rewritten (cause/needs/reason/fix, the `show` recipes dropped); 6 stale rows deleted (the 5 fallen flags + cokernelTateH0NormTrivialIsoZMod_hom_π_H0Iso_inv_one).
+  Lessons:
+  - Next time, do the strict re-test (`set_option backward.isDefEq.respectTransparency true in with_implicit rw […]`) before writing a demotion into a still-flagged declaration: two plausible `dsimp only [shortComplexFunctor'_obj_X₂, ConnectData.X_negOne]` + `rw` demotions compiled only because the surrounding flag absorbed the object clash.
+  - Watch for: `dsimp only` with Mathlib's `shortComplexFunctor'_obj_*`/`ConnectData.X_*` rfl lemmas does not respell the implicit objects of `≫` (simp's congruence lemma fixes them through the morphism types), so route (a) of this task's §3.2 does not work for `(tateSCᵢ A).Xⱼ` vs `(inhomogeneous(Co)chains A).X n`; the honest fix is upstream (reducible `ConnectData.X`/`cochainComplex`).
+  - Watch for: a flag that falls on a statement-level seam (tateSC0_f etc.) reappears as a hidden Mathlib-only seamcheck row; diff `fail_declared`/`fail_hidden` of the before/after seamcheck JSON to separate reductions from relocations.
+  - Next time, when a long flagged proof inlines a copy of a sibling lemma's body (here hk5–hk2/hmor2 = `tateNegOneToH0_eq`), replace it by a call to the lemma first (move the lemma up; sigdiff compares sets) — the dedup is independent of whether the copied ladder can be made flag-free, and removes the copy's erw for free; absorber-test the `have … := lemma` with `set_option backward.isDefEq.respectTransparency true in with_implicit exact …`.
+  - Next time, regenerate annotations from the seamcheck JSON with a script (load, insert keys at sorted position, `json.dumps(indent=1, ensure_ascii=False)+"\n"` round-trips annotations.json byte-exactly).

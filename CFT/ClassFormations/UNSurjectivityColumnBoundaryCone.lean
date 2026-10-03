@@ -140,10 +140,6 @@ theorem unSurjColumnδFlex'_naturality (A' A A'' : Rep k G) (i : A' ⟶ A) (j : 
   unSurjColumnδFlex_naturality A' A A'' i j hij hexact hmono h hV hU n hn hn1
 
 -- blueprint.tex cf:tate-les-lc(i) (the faithful `δⁿ` boundary cone feeding `limit.lift`)
--- `@[implicit_reducible]`: a `Cone` literal of known data (`pt` the source flexibility limit,
--- legs `flexibilityLimitπ ≫ unSurjColumnδFlex'`), so `(unSurjColumnδCone …).pt` must reduce
--- for `limit.lift _ (unSurjColumnδCone …)` to typecheck against its source at `.implicit`.
-@[implicit_reducible]
 noncomputable def unSurjColumnδCone (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

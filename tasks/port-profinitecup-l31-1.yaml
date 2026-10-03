@@ -70,7 +70,16 @@ notes: |
     removed by `rw [contClass, ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass]` instead of `change`.
   - Declared seam kept: `bridgeG_continuousInf_descendLayerClass` (`.types false`), needs Mathlib-only (convention set), annotated
     `cause: upstream`. No erw, no long proofs (> 40 lines).
+  Session 2 (review round 1): `descendContCochainValueFn_cocycle` now opens with `rw [ModuleCat.forget₂_map,
+    AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass] at hxv ⊢` (no defeq `have hdx`, no terminal `exact hz`); `hdz` fed
+    as `(congrArg Subtype.val hxv).symm`; final Zero `rfl` replaced by `ZeroMemClass.coe_zero`/`Pi.zero_apply` rewrites.
+    seamcheck: forget₂/LinearMap.toAddMonoidHom needs gone; still hidden upstream-only with needs [Zero.zero] (convention set):
+    the `0` of `hxv`'s statement lives in the `forget₂ … .obj` carrier and differs from the Submodule zero only by instance
+    unfolding — statement-intrinsic. Trailing whitespace in the four Stage1 docstring lines stripped. Gate re-run: see final report.
   Lessons:
+  - Next time a hypothesis is stated as `(forget₂ …).map f x = 0`, `rw [… at h ⊢]` the forget₂ bridge first and use
+    `congrArg Subtype.val h` instead of restating `0`'s coercion: a hand-written `↑0 = 0` picks a different `Zero` instance
+    path and re-introduces a `Zero.zero` seam (seamcheck err `ARG congrArg … coe_zero`).
   - Next time a proof `change`s a goal to unfold a `toAb`/`forget₂`-valued class def (e.g. `contClass`), rewrite with the def's
     equation lemma plus `ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass` (CompatPosDiscRepr's idiom):
     it drops the CFT def from the load-bearing set.

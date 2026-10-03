@@ -79,7 +79,7 @@ negative factor cochain the **landed** `nkNegOneCochain (Rep.quotientToInvariant
 `b_conn : X_0 ⟶ Rep.quotientToInvariants T.X₁ W` at `Int.negSucc 0 + 1 = 0`.
 
 It is exactly the conclusion of `deflLayer_chainLeibniz_both_profinite_negOne`
-(task `dual-5-2-2-4-3-compat-lc-3-3-1-4-3-2-1-1-1-1`). 
+(task `dual-5-2-2-4-3-compat-lc-3-3-1-4-3-2-1-1-1-1`).
 
 `@[implicit_reducible]`: a transparent wrapper — a named `Prop` (an `∃ … ∧ …` with no data of
 its own), so the producer's anonymous-constructor proof and the consumers' `obtain` see through
@@ -134,7 +134,7 @@ level-`W` connecting datum `(a_lift, a_conn, a'', hga, hfa)`, the negative
 identity `DeflLayerBothChainIdentityNegOne`.
 
 `W` is an explicit parameter to keep the deflLayer identity out from under an
-existential during statement elaboration. 
+existential during statement elaboration.
 
 `@[implicit_reducible]`: a transparent wrapper — a named `Prop` (an `∃ … ∧ …` with no data of
 its own), so the producer's anonymous-constructor proof and the consumers' `obtain` see through

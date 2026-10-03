@@ -81,7 +81,7 @@ parameter (so it never appears under an existential during statement elaboration
 
 This is exactly the conclusion of `deflLayer_chainLeibniz_both_profinite` for the
 concrete `S,T,C`, the fixed pairings, the diagonal approximation `D`, the negative
-deflation cochain `y`, and the positive connecting datum `(a_lift, a_conn, a'')`. 
+deflation cochain `y`, and the positive connecting datum `(a_lift, a_conn, a'')`.
 
 `@[implicit_reducible]`: a transparent wrapper — a named `Prop` (an `∃ … ∧ …` with no data of
 its own), so the producer's anonymous-constructor proof and the consumers' `obtain` see through
@@ -137,7 +137,7 @@ identity `DeflLayerBothChainIdentity`.  Stage 2
 
 `W` is an explicit parameter to keep the deflLayer identity out from under an
 existential during statement elaboration; the conclusion of the stage-1 theorem is
-`∃ W (hWU : W ≤ UT), Stage1Output … W`. 
+`∃ W (hWU : W ≤ UT), Stage1Output … W`.
 
 `@[implicit_reducible]`: a transparent wrapper — a named `Prop` (an `∃ … ∧ …` with no data of
 its own), so the producer's anonymous-constructor proof and the consumers' `obtain` see through

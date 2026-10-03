@@ -69,21 +69,16 @@ theorem descendContCochainValueFn_cocycle (A : Rep ℤ G) (W : OpenNormalSubgrou
         ((groupCohomology.inhomogeneousCochains
           (Rep.quotientToInvariants A (W : Subgroup G))).d n (n + 1))
         (descendContCochainValueFn A W n x hfix) = 0 := by
-  -- `∂x = 0` at the level of the underlying cochain values (`hxv` is defeq to this).
-  have hdx : ((contCochainComplex A).d n (n + 1)).hom x = 0 := hxv
-  have hval0 : (((contCochainComplex A).d n (n + 1)).hom x).val = 0 := by
-    rw [hdx]; rfl
-  -- Use `dz = 0`: its value is `∂x`'s value (both `0`), and its descent is `0`.
+  rw [ModuleCat.forget₂_map, AddCommGrpCat.ofHom_apply, AddMonoidHom.coe_ofClass] at hxv ⊢
+  -- Use `dz = 0`: its value is `∂x`'s value (`congrArg Subtype.val hxv`), and its descent is `0`.
   have hcob := descendContCochainValueFn_coboundary A W n x hconst hfix
     (0 : contCochainSubmodule A (n + 1))
-    (by intro σ u _; rfl) (by intro σ g _; simp) hval0.symm
-  have hz : ((groupCohomology.inhomogeneousCochains
-      (Rep.quotientToInvariants A (W : Subgroup G))).d n (n + 1)).hom
-      (descendContCochainValueFn A W n x hfix) = 0 := by
-    rw [hcob]
-    -- `descendContCochainValueFn A W (n+1) 0 _ = 0`.
-    funext c; apply Subtype.ext; rw [descendContCochainValueFn_val]; rfl
-  exact hz
+    (by intro σ u _; rfl) (by intro σ g _; simp) (congrArg Subtype.val hxv).symm
+  rw [hcob]
+  -- `descendContCochainValueFn A W (n+1) 0 _ = 0`.
+  funext c; apply Subtype.ext
+  rw [descendContCochainValueFn_val, ZeroMemClass.coe_zero, Pi.zero_apply, Pi.zero_apply,
+    ZeroMemClass.coe_zero]
 
 -- `simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ` does not fire across the
 -- `homologyFunctor.obj` / `HomologicalComplex.homology` carrier seam of the leg square

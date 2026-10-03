@@ -107,7 +107,13 @@ notes: |
     inside the `ShortComplex.mk` proof field of PadicLES_exact₂'s statement was left alone (statement text).
   - Gate (round 1): GATE PASS (163 theorems in 8 modules; hidden ours 0; declared ours 1).
 
+  Round 4 (pre-merge gate failure: `mem_invLimPrimary_iff` declared twice): l34's TateProfiniteSeamZeroDeltaBridgeCompat
+  added the same API lemma (spelled with `QuotientAddGroup.map` instead of `qm`) while this task added it to
+  UniversalNorms. Merged port/cft and deleted the BridgeCompat copy; its one use site compiles against the UniversalNorms
+  version (qm is implicit_reducible). Full build green.
   Lessons:
+  - Next time you add an API lemma to an already-landed shared module (UniversalNorms), `git grep` the name on port/cft
+    right before reporting: a parallel slab can add the same lemma downstream and the merge fails with `already declared`.
   - Next time a reshaped statement times out at `whnf` while elaborating (not in the proof), check the `open` line first:
     the landed modules `open … TopRep`, and without it `continuousInf (discreteModel A) n U ξ` spins for 200000 heartbeats.
   - Next time, test every `set_option … in` and `erw` of a module in two scratch copies at once (all options removed /

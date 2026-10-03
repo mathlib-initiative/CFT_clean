@@ -63,4 +63,15 @@ noncomputable def flexibility (hlc : IsLevelCompact A) (F : FlexibleFamily A)
     · exact F.flexibilityComparison_isIso_le_negTwo hlc hcl hi (by omega)
   (asIso (F.flexibilityComparison i hi)).symm
 
+/-- API for `flexibility`: its inverse is the comparison map
+`FlexibleFamily.flexibilityComparison` (the intended unfolding point of the
+definition; consumers rewrite with this instead of unfolding `flexibility`). -/
+@[simp]
+theorem flexibility_inv (hlc : IsLevelCompact A) (F : FlexibleFamily A)
+    (hcl : ∀ V : OpenNormalSubgroup G,
+      @IsClosed _ (hlc.topology V.toOpenSubgroup) (SetLike.coe (F.sub V)))
+    {i : ℤ} (hi : i ≤ -1) :
+    (flexibility hlc F hcl hi).inv = F.flexibilityComparison i hi :=
+  rfl
+
 end CFT.ClassFormations

@@ -283,6 +283,9 @@ theorem mem_unSnakeTargetLimitSub (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶
   Iff.rfl
 
 /-- Evaluation-at-`U` `k`-linear map on `↥(unSnakeTargetLimitSub …)`. -/
+-- `@[implicit_reducible]`: a transparent wrapper (the composite `proj U ∘ₗ subtype` of two
+-- known Mathlib maps).
+@[implicit_reducible]
 noncomputable def unSnakeTargetLimitSubEval (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

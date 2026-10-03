@@ -98,10 +98,25 @@ notes: |
     `unSnakeTargetInvLimIso_inv_π` directly; TargetTopology module docstring no longer claims a `sorry`.
   - API lemma `unSnakeTargetLinearQuotEquiv_diag` (TateLESBoundaryZeroSnake) replaces the inline unfolds in
     `hqe` (TargetProjection) and `hdiag` (TargetTopology); recorded in that definition's verdict `tried`.
+  Session 3 (2026-10-07, review round 4 — criterion 2 on hollow `difficult` verdicts):
+  - `tateδZeroSnakeTargetIso_hom_layer_eq` (TargetTopology) imports TateProfiniteZeroIsoQuotNaturality and goes
+    through `tateProfiniteπ_invLimIso_inv` (degree-0 leg), `tateZeroLinearQuotEquiv_diag`,
+    `tateProfiniteZeroIsoQuot_hom_apply`; `hΦ`, `hleg2`, `hdiag`, `htzd` deleted; final `simp only` -> rw chain +
+    `rfl` (OrderDual index). Body ~83 -> ~45 lines. seamprobe: needs_ours [] (residual OrderDual/Equiv.refl/
+    Function.Surjective, all in dashboard/convention.json).
+  - `unSnakeTargetLimitSubEval` tagged `@[implicit_reducible]` (`proj U ∘ₗ subtype`, wrapper):
+    `unSnakeTargetReconcileIso_hom_comp_layerQuotMap` needs_ours [] (residual Function.Surjective/proj/subtype).
+  - Both theorems now compile WITHOUT `respectTransparency false`, so the markers and their two annotations are
+    removed (residual seams are Mathlib-convention, not budgeted by the gate) instead of re-annotated `upstream`.
+  - Verdicts rewritten: tateZeroLinearQuotEquiv, tateZeroLimitSubEval -> api-lemma; unSnakeTargetLimitSubEval -> tagged.
   Lessons:
-  - Next time, test a candidate tag with `scripts/seamprobe.py <Module> <decl> --assume <defs>` before
-    editing anything: when the theorem still FAILs with all `ours` assumed, the residual is upstream and the
-    honest outcome is declare + `difficult`, not more API lemmas (~10 tool calls saved per definition).
+  - Next time, when a theorem still FAILs with every `ours` definition assumed (`seamprobe --assume`), that only
+    says the residual is Mathlib's — keep repointing the proof through existing/new API lemmas or wrapper tags until
+    no `CFT.*` name is left in `needs`, then annotate `upstream` (or drop the marker if it is not load-bearing, as
+    here); and grep the importable/sibling modules for an existing `<def>_diag` / cone-leg lemma before writing a
+    verdict (`grep -n "theorem .*<def>" CFT/<Part>/*.lean`).
+  - Watch for an unused definitional `have h : … := fun _ _ => rfl`: it stays in the proof term and keeps its
+    definition in the load-bearing set (here `tateZeroDiagLinear`); delete dead `have`s before probing.
   - Next time, read the full SEAMCHECK row with `lake env lean .lake/seamprobe.lean | grep SEAMCHECK | cut -f9-`:
     seamprobe.py truncates rows at 400 chars, which hides the failing sub-term (the `ARG`/`NOT-A-PI` witness).
   - Watch for `have h : X.τᵢ = ofHom … := rfl; rw [h]` component ladders on `S.mapNatTrans`-style defs: rfl

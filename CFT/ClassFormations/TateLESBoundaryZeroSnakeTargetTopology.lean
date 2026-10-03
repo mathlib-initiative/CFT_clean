@@ -8,6 +8,7 @@ import CFT.ClassFormations.InvariantsCompact
 import CFT.ClassFormations.TateProfiniteTopologyLC
 import CFT.ClassFormations.DeflationTermCompact
 import CFT.ClassFormations.LayerTateZeroIso
+import CFT.ClassFormations.TateProfiniteZeroIsoQuotNaturality
 import CFT.ForMathlib.Algebra.Category.ModuleCat.Topology.Limits
 
 /-!
@@ -487,7 +488,6 @@ theorem unSnakeTargetLayerToTateZero_continuous (A' A A'' : Rep k G) (i : A' ⟶
   rfl
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Leg-B target morphism identity (child `…-3-1-1-1`).**  For every element `x`
 of the snake-target limit, the deg-`0` layer projection of the target
 identification factors through the comparison quotient `q_U` and the deg-`0` layer
@@ -498,9 +498,10 @@ iso:
 This is the algebraic (topology-free) morphism identity of the roadmap: precompose
 both sides with the surjection `unSnakeTargetInvLimIso.inv ∘ ofHom
 unSnakeTargetDiagLinear` (`unSnakeTargetDiagLinear_surjective`) and check on
-invariants `c` via the cone-leg law `limit.isoLimitCone_inv_π` and the diagonal
-compatibilities `unSnakeTargetDiagLinear_apply`, `unSnakeTargetLayerToTateZero_cokernelπ`,
-`tateZeroDiagLinear`. -/
+invariants `c` via the cone-leg laws `unSnakeTargetInvLimIso_inv_π`,
+`tateProfiniteπ_invLimIso_inv` and the diagonal compatibilities
+`unSnakeTargetLinearQuotEquiv_diag`, `tateZeroLinearQuotEquiv_diag`,
+`unSnakeTargetDiagLinear_apply`, `unSnakeTargetLayerToTateZero_cokernelπ`. -/
 -- blueprint.tex cf:tate-les-lc(i) (Leg-B target morphism identity)
 theorem tateδZeroSnakeTargetIso_hom_layer_eq (A' A A'' : Rep k G) (i : A' ⟶ A)
     (j : A ⟶ A'') (hij : i ≫ j = 0)
@@ -515,35 +516,17 @@ theorem tateδZeroSnakeTargetIso_hom_layer_eq (A' A A'' : Rep k G) (i : A' ⟶ A
       = (profiniteLayerTateZeroIso A' U).inv
           ((unSnakeTargetLayerToTateZero A' A A'' i j hij hexact hmono U)
             ((limit.π (unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U).hom x)) := by
-  -- Length (~80 lines): necessary — `Φ` is a four-iso composite (two inverse-limit
-  -- presentations, two quotient equivalences), and each leg needs its own cone-leg law
-  -- (`hleg`, `hleg2`) or diagonal compatibility (`hdiag`), then a diagonal-surjectivity reduction.
-  -- The cone-leg law of the snake target is now the module-level API lemma
-  -- `unSnakeTargetInvLimIso_inv_π`; the degree-`0` one (`hleg2`) involves `eqToHom` casts that
-  -- belong to `TateProfiniteZeroInvLim.lean`.  The remaining default-transparency steps unfold
-  -- Mathlib's `Submodule.Quotient`/`Quot.map` internals (see the annotation).  Not circular.
-  -- Unfold `Φ := (tateδZeroSnakeTargetIso …).hom` as the composite of the
-  -- reconciling iso with `(tateProfiniteZeroIsoQuot A' hA').symm`.
-  have hΦ : (tateδZeroSnakeTargetIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj).hom
-      = (unSnakeTargetInvLimIso A' A A'' i j hij hexact hmono).hom
-        ≫ (unSnakeTargetLinearQuotEquiv A' A A'' i j hij hexact hmono hA'
-              hA hA'' hi hj).toModuleIso.hom
-        ≫ (tateZeroLinearQuotEquiv A' hA').toModuleIso.inv
-        ≫ (tateProfiniteZeroInvLimIso A').inv := by
-    simp only [tateδZeroSnakeTargetIso, unSnakeTargetReconcileIso, tateProfiniteZeroIsoQuot,
-      Iso.trans_hom, Iso.symm_hom, Iso.trans_inv, Category.assoc]
+  -- Length (~45 lines): necessary — `Φ` is a four-iso composite (two inverse-limit
+  -- presentations, two quotient equivalences) checked on diagonal classes.  Lemmas to extract:
+  -- already extracted and used — the cone-leg laws `unSnakeTargetInvLimIso_inv_π` and
+  -- `tateProfiniteπ_invLimIso_inv` (TateProfiniteZeroIsoQuotNaturality), the diagonal evaluations
+  -- `unSnakeTargetLinearQuotEquiv_diag` / `tateZeroLinearQuotEquiv_diag`, and the iso evaluation
+  -- `tateProfiniteZeroIsoQuot_hom_apply`; what remains is the diagonal-surjectivity reduction.
+  -- Construction right, strategy not circular.  The residual seam is Mathlib's convention
+  -- `OrderDual.ofDual (OrderDual.toDual U) = U` (the closing `rfl`) and `Function.Surjective`.
   -- Cone-leg law for the snake-target inverse-limit iso.
   have hleg := unSnakeTargetInvLimIso_inv_π A' A A'' i j hij hexact hmono U
-  -- Cone-leg law for the degree-`0` profinite Tate inverse-limit iso (with the
-  -- degree-`0` identification eqToHom cancellation).
-  have hleg2 : (tateProfiniteZeroInvLimIso A').inv
-        ≫ tateProfiniteπ A' 0 (le_refl (0 : ℤ)) U
-      = ModuleCat.ofHom (tateZeroLimitSubEval A' (OrderDual.toDual U))
-          ≫ (profiniteLayerTateZeroIso A' U).inv := by
-    simp only [tateProfiniteZeroInvLimIso, tateProfiniteπ, Iso.trans_inv, eqToIso.inv,
-      Category.assoc]
-    exact limit.isoLimitCone_inv_π _ U
-  -- Element-form of the two cone-leg laws.
+  -- Element-form of the snake-target cone-leg law.
   have hlegE : ∀ z, (limit.π (unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U).hom
         ((unSnakeTargetInvLimIso A' A A'' i j hij hexact hmono).inv.hom z)
       = unSnakeTargetLimitSubEval A' A A'' i j hij hexact hmono U z := by
@@ -551,27 +534,8 @@ theorem tateδZeroSnakeTargetIso_hom_layer_eq (A' A A'' : Rep k G) (i : A' ⟶ A
     have h := congrArg (fun m => ModuleCat.Hom.hom m z) hleg
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
     exact h
-  have hleg2E : ∀ z, (tateProfiniteπ A' 0 (le_refl (0 : ℤ)) U).hom
-        ((tateProfiniteZeroInvLimIso A').inv.hom z)
-      = (profiniteLayerTateZeroIso A' U).inv.hom
-          (tateZeroLimitSubEval A' (OrderDual.toDual U) z) := by
-    intro z
-    have h := congrArg (fun m => ModuleCat.Hom.hom m z) hleg2
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
-    exact h
-  -- Diagonal compatibility: both quotient equivalences send `c ↦ [c]`.
-  have hdiag : ∀ c : invariants A'.ρ,
-      (tateZeroLinearQuotEquiv A' hA').symm
-        (unSnakeTargetLinearQuotEquiv A' A A'' i j hij hexact hmono hA' hA hA'' hi hj
-          (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c))
-      = tateZeroDiagLinear A' c := by
-    intro c
-    rw [unSnakeTargetLinearQuotEquiv_diag, LinearEquiv.symm_apply_eq]
-    simp only [tateZeroLinearQuotEquiv, LinearEquiv.trans_apply,
-      LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.quotEquivOfEq_mk]
-  -- The constant diagonal families are constant (definitional).
-  have htzd : ∀ (d : invariants A'.ρ) (V : (OpenNormalSubgroup G)ᵒᵈ),
-      (tateZeroDiagLinear A' d).1 V = Submodule.Quotient.mk d := fun _ _ => rfl
+  -- Element-form of the degree-`0` cone-leg law (`TateProfiniteZeroIsoQuotNaturality`).
+  have hleg2E := tateProfiniteπ_invLimIso_inv A' U
   -- `q_U` sends the residual cokernel class of `d` to `[d]` (coercion form).
   have hqU : ∀ d : invariants A'.ρ,
       (unSnakeTargetLayerToTateZero A' A A'' i j hij hexact hmono U)
@@ -585,18 +549,21 @@ theorem tateδZeroSnakeTargetIso_hom_layer_eq (A' A A'' : Rep k G) (i : A' ⟶ A
   have hx : (unSnakeTargetInvLimIso A' A A'' i j hij hexact hmono).inv
         (unSnakeTargetDiagLinear A' A A'' i j hij hexact hmono c) = x := by
     rw [hc]; exact ModuleCat.inv_hom_apply _ x
-  -- Element-form of `Φ.hom x` (breaking the composite by hand to dodge the
-  -- `unSnakeTargetLimit`/`limit` transparency gap that stalls `simp`'s `comp_apply`).
+  -- Element-form of `Φ.hom x`: both quotient equivalences send the diagonal of `c` to `[c]`
+  -- (`unSnakeTargetLinearQuotEquiv_diag`, `tateZeroLinearQuotEquiv_diag`).
   have hΦx : (tateδZeroSnakeTargetIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj).hom x
       = (tateProfiniteZeroInvLimIso A').inv (tateZeroDiagLinear A' c) := by
-    rw [hΦ, ← hx, ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
-      ModuleCat.hom_inv_apply]
-    congr 1
-    simp only [LinearEquiv.toModuleIso]
-    exact hdiag c
-  rw [hΦx, ← hx]
-  simp only [hleg2E, hlegE, tateZeroLimitSubEval_apply, unSnakeTargetLimitSubEval_apply,
-    unSnakeTargetDiagLinear_apply, hqU, htzd]
+    conv_rhs => rw [← ModuleCat.inv_hom_apply (tateProfiniteZeroIsoQuot A' hA')
+      ((tateProfiniteZeroInvLimIso A').inv (tateZeroDiagLinear A' c)),
+      tateProfiniteZeroIsoQuot_hom_apply, ModuleCat.hom_inv_apply, tateZeroLinearQuotEquiv_diag]
+    rw [tateδZeroSnakeTargetIso, Iso.trans_hom, Iso.symm_hom, ModuleCat.comp_apply,
+      unSnakeTargetReconcileIso, Iso.trans_hom, ModuleCat.comp_apply, ← hx,
+      ModuleCat.hom_inv_apply, LinearEquiv.toModuleIso_hom, ModuleCat.ofHom_apply,
+      LinearEquiv.coe_coe, unSnakeTargetLinearQuotEquiv_diag]
+  rw [hΦx, ← hx, hleg2E, hlegE, tateZeroLimitSubEval_apply, tateZeroDiagLinear_val_apply,
+    unSnakeTargetLimitSubEval_apply, unSnakeTargetDiagLinear_apply, hqU]
+  -- the two sides differ only in the layer index `OrderDual.ofDual (OrderDual.toDual U)` vs `U`
+  rfl
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Per-`U` layerwise continuity of the Leg-B target identification** (blueprint

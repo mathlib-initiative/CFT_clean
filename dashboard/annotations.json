@@ -47,25 +47,6 @@
   ],
   "note": "Coordinatewise continuity into the degree-(-1) term topology: identifies (tateComplex M).X (-1) (a CochainComplex.ConnectData object, Finsupp.addEquivFunOnFinite) with the cycle-lift value. Residual with both definitions assumed implicit_reducible is Mathlib-only (isoSc', ConnectData, chainsIso₀); verdict `difficult`."
  },
- "CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection::backward.isDefEq.respectTransparency=false::unSnakeTargetReconcileIso_hom_comp_layerQuotMap": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.unSnakeTargetLimitSubEval"
-  ],
-  "note": "After the l41-3 tags/API lemmas (unSnakeTargetInvLimIso_hom_eval, unSnakeTargetReconcileIso tag, unSnakeTargetLinearQuotEquiv_diag) the residual witness is NOT-A-PI `Function.Surjective` (applying the diagonal surjectivity in the `obtain`); it persists with unSnakeTargetLimitSubEval assumed implicit_reducible (seamprobe --assume)."
- },
- "CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology::backward.isDefEq.respectTransparency=false::tateδZeroSnakeTargetIso_hom_layer_eq": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ClassFormations.tateProfiniteZeroIsoQuot",
-   "CFT.ClassFormations.tateZeroDiagLinear",
-   "CFT.ClassFormations.tateZeroLimitSubEval",
-   "CFT.ClassFormations.unSnakeTargetLimitSubEval",
-   "CFT.ClassFormations.tateZeroLinearQuotEquiv",
-   "CFT.ClassFormations.unSnakeTargetDiagLinear"
-  ],
-  "note": "Four-iso composite checked on diagonal classes; the iso composites are now tagged and the snake-target cone leg is the API lemma unSnakeTargetInvLimIso_inv_π. The residual (quotient-equivalence evaluation, eqToHom casts of the degree-0 inverse-limit leg) persists with every CFT definition assumed implicit_reducible."
- },
  "CFT.ClassFormations.TateLESExactA'Limit::backward.isDefEq.respectTransparency=false::tateLESA'LimitExact": {
   "cause": "construction",
   "needs": [

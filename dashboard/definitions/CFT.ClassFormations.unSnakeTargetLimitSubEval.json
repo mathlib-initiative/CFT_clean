@@ -1,14 +1,19 @@
 {
  "definition": "CFT.ClassFormations.unSnakeTargetLimitSubEval",
- "verdict": "difficult",
+ "verdict": "tagged",
  "tried": [
   {
-   "fix": "existing rfl `@[simp]` API lemma `unSnakeTargetLimitSubEval_apply`, used by both consumers",
-   "outcome": "still in the load-bearing set; a what-if with it (and all other CFT definitions) implicit_reducible still FAILs",
-   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology tateδZeroSnakeTargetIso_hom_layer_eq (and CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection unSnakeTargetReconcileIso_hom_comp_layerQuotMap) --assume <all 11 CFT definitions of the two load-bearing sets> -> both still FAIL; residual: Submodule.Quotient.mk, Quot.map, Quotient.congr, Quot.congr, Submodule.quotEquivOfEq, LinearEquiv.trans, LinearMap.proj, Equiv.refl, eqToHom/eqToIso, LinearEquiv.toModuleIso"
+   "fix": "rounds 1-3: rfl API lemma `unSnakeTargetLimitSubEval_apply` in both consumers",
+   "outcome": "still in the load-bearing set of `unSnakeTargetReconcileIso_hom_comp_layerQuotMap`",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetProjection unSnakeTargetReconcileIso_hom_comp_layerQuotMap -> needs_ours [unSnakeTargetLimitSubEval]"
+  },
+  {
+   "fix": "`@[implicit_reducible]` on the def (TateLESBoundaryZeroSnake.lean): it is `(LinearMap.proj U).comp (unSnakeTargetLimitSub …).subtype`, a composite of two known Mathlib maps, i.e. a transparent wrapper",
+   "outcome": "leaves the load-bearing set of both consumers; full build green",
+   "evidence": "seamprobe on unSnakeTargetReconcileIso_hom_comp_layerQuotMap -> FAIL needs [LinearMap.proj, Submodule.subtype, Function.Surjective], needs_ours [] (witness NOT-A-PI `Function.Surjective ⇑(unSnakeTargetDiagLinear …)`, Mathlib); tateδZeroSnakeTargetIso_hom_layer_eq -> needs_ours []"
   }
  ],
- "reason": "`(LinearMap.proj U).comp subtype`; its `_apply` lemma is the API, the residual seam is Mathlib's (LinearMap.proj, Submodule.subtype, quotient internals).",
+ "reason": "Transparent wrapper (LinearMap composite of known maps); tagged.",
  "task": "port-classformations-l41-3",
- "date": "2026-10-03"
+ "date": "2026-10-07"
 }

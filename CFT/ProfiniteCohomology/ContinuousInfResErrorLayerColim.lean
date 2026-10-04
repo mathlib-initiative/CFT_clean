@@ -434,7 +434,7 @@ theorem forget₂_errorLayerColimRepDesc :
   have hleg : colimit.ι (errorLayer A U n) V ≫ errorLayerColimRepDesc A U n
       = errorLayerColimRepLeg A U n V := colimit.ι_desc _ _
   rw [ι_preservesColimitIso_inv_assoc]
-  erw [← Functor.map_comp]
+  rw [← Functor.map_comp]
   rw [hleg, errorLayerColimRepLeg_forget₂, errorLayerColimModuleIso,
     HasColimit.ι_isoOfNatIso_hom]
   simp only [errorLayerModuleDiagramIso, NatIso.ofComponents_hom_app]

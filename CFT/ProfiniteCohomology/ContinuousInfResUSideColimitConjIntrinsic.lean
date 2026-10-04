@@ -458,6 +458,52 @@ theorem uSideLayerQuotConj_inflation_push :
 
 end Descended
 
+/-! ### Composition helpers for `uSideLayerQuotConj_ordinary`
+
+Generic statements, kept out of the consumer proofs: at concrete coefficients, elaborating the
+`MonoidHom.id`/`ContinuousMonoidHom.id` instances of `map_comp` costs a heartbeat-budget `whnf`
+(measured: `(deterministic) timeout at whnf` inline), while over free variables it is immediate. -/
+
+omit [TopologicalSpace k] [DiscreteTopology k] in
+/-- A coefficient map followed by a group-pullback, on ordinary group cohomology, is one
+group-pullback: `functor.map a ≫ map g b = map g (res g a ≫ b)`. -/
+-- blueprint.tex foundations:conj (Prop. 1.18) — composing coefficient and group legs
+private theorem groupCohomology_functor_map_comp_map {Q : Type u} [Group Q]
+    {M N C : Rep.{u, u, u} k Q} (g : Q →* Q) (a : M ⟶ N) (b : Rep.res g N ⟶ C) (n : ℕ) :
+    (groupCohomology.functor k Q n).map a ≫ groupCohomology.map g b n
+      = groupCohomology.map g ((Rep.resFunctor g).map a ≫ b) n :=
+  (groupCohomology.map_comp (A := M) (MonoidHom.id Q) g a b n).symm.trans
+    (groupCohomology.map_congr (MonoidHom.id_comp g) rfl n)
+
+omit [DiscreteTopology k] in
+/-- Two coefficient maps around a group-pullback, on continuous cohomology, are one
+group-pullback. -/
+-- blueprint.tex sec:profinite-cohom — composing coefficient and group legs (continuous)
+private theorem continuousCohomology_map_id_comp_map_comp_map_id {Q : Type u} [Group Q]
+    [TopologicalSpace Q] [IsTopologicalGroup Q] {X Y Z W : TopRep.{u} k Q} (ψ : Q →ₜ* Q)
+    (a : X ⟶ Y) (b : TopRep.res ψ Y ⟶ Z) (c : Z ⟶ W) (n : ℕ) :
+    ContinuousCohomology.map (ContinuousMonoidHom.id Q) a n
+        ≫ ContinuousCohomology.map ψ b n
+        ≫ ContinuousCohomology.map (ContinuousMonoidHom.id Q) c n
+      = ContinuousCohomology.map ψ ((TopRep.resFunctor (ψ : Q →* Q)).map a ≫ b ≫ c) n := by
+  rw [← ContinuousCohomology.map_comp (X := Y) ψ (ContinuousMonoidHom.id Q) b c n,
+    ← ContinuousCohomology.map_comp (X := X) (ContinuousMonoidHom.id Q) _ a _ n]
+  exact ContinuousCohomology.map_congr (ContinuousMonoidHom.ext fun _ => rfl) rfl n
+
+omit [DiscreteTopology k] in
+/-- The transport along `ψ` is the single group-pullback along `ψ.symm` with coefficient
+`res ψ.symm e ≫ roundTrip` (the defining unfolding of `continuousCohomologyTransport`). -/
+-- blueprint.tex sec:profinite-cohom (transport of Hⁿ_cont along a group + coefficient iso)
+private theorem continuousCohomologyTransport_hom_eq_map {R : Type u} [Group R]
+    [TopologicalSpace R] [IsTopologicalGroup R] (ψ : R ≃ₜ* R) (n : ℕ)
+    {A' B' : TopRep.{u} k R} (e' : A' ≅ TopRep.res ((contHom ψ : R →ₜ* R) : R →* R) B') :
+    (continuousCohomologyTransport ψ n e').hom =
+      ContinuousCohomology.map (contHom ψ.symm)
+        ((TopRep.resFunctor ((contHom ψ.symm : R →ₜ* R) : R →* R)).map e'.hom ≫
+          (continuousCohomologyResRoundTrip ψ B').hom) n := by
+  rw [continuousCohomologyTransport, Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map,
+    continuousCohomologyCochainsTransport]
+
 section FiniteQuotientMatch
 
 variable (σ : G) (V : LayerInfResIndexCat U)
@@ -547,12 +593,6 @@ theorem uSideLayerQuotConj_ordinary :
               (restrictionONS (↑U : Subgroup G) V.obj.unop :
                 Subgroup ↥(↑U : Subgroup G))))).inv := by
   -- The ordinary avatar as a single `groupCohomology.map` along `φ̄.symm`.
-  have hmap {Q : Type u} [Group Q] {M N C : Rep.{u, u, u} k Q} (g : Q →* Q) (a : M ⟶ N)
-      (b : Rep.res g N ⟶ C) :
-      (groupCohomology.functor k Q n).map a ≫ groupCohomology.map g b n
-        = groupCohomology.map g ((Rep.resFunctor g).map a ≫ b) n :=
-    (groupCohomology.map_comp (A := M) (MonoidHom.id Q) g a b n).symm.trans
-      (groupCohomology.map_congr (MonoidHom.id_comp g) rfl n)
   have hOrd : uSideLayerQuotConjOrd A U n σ V
       = groupCohomology.map (uSideQuotConjContinuousMulEquiv U σ V).toMulEquiv.symm.toMonoidHom
           ((Rep.resFunctor
@@ -561,7 +601,7 @@ theorem uSideLayerQuotConj_ordinary :
             ≫ continuousCohomologyResRoundTripRep (uSideQuotConjContinuousMulEquiv U σ V)
                 (descFixedRep A U V)) n := by
     rw [uSideLayerQuotConjOrd]
-    exact hmap _ _ _
+    exact groupCohomology_functor_map_comp_map _ _ _ _
   -- The finite comparison iso intertwines it with the continuous group-pullback.
   have hnat := finiteGroupCohomologyIso_groupHom_naturality (descFixedRep A U V)
     (descFixedRep A U V) (uSideQuotConjContinuousMulEquiv U σ V).toMulEquiv.symm.toMonoidHom
@@ -577,42 +617,14 @@ theorem uSideLayerQuotConj_ordinary :
         (ordEbar A U σ V)
       ≫ continuousCohomologyResRoundTripRep (uSideQuotConjContinuousMulEquiv U σ V)
           (descFixedRep A U V)) (fun _ => rfl) n
-  -- The transport is a single group-pullback along `φ̄.symm`.
-  have ht {R : Type u} [Group R] [TopologicalSpace R] [IsTopologicalGroup R] (ψ : R ≃ₜ* R)
-      {A' B' : TopRep.{u} k R} (e' : A' ≅ TopRep.res ((contHom ψ : R →ₜ* R) : R →* R) B') :
-      (continuousCohomologyTransport ψ n e').hom =
-        ContinuousCohomology.map (contHom ψ.symm)
-          ((TopRep.resFunctor ((contHom ψ.symm : R →ₜ* R) : R →* R)).map e'.hom ≫
-            (continuousCohomologyResRoundTrip ψ B').hom) n := by
-    rw [continuousCohomologyTransport, Functor.mapIso_hom, HomologicalComplex.homologyFunctor_map,
-      continuousCohomologyCochainsTransport]
-  -- Three continuous coefficient/group pullbacks compose to one.
-  have hcmap {Q : Type u} [Group Q] [TopologicalSpace Q] [IsTopologicalGroup Q]
-      {X Y Z W : TopRep.{u} k Q} (ψ : Q →ₜ* Q) (a : X ⟶ Y) (b : TopRep.res ψ Y ⟶ Z)
-      (c : Z ⟶ W) :
-      ContinuousCohomology.map (ContinuousMonoidHom.id Q) a n
-          ≫ ContinuousCohomology.map ψ b n
-          ≫ ContinuousCohomology.map (ContinuousMonoidHom.id Q) c n
-        = ContinuousCohomology.map ψ ((TopRep.resFunctor (ψ : Q →* Q)).map a ≫ b ≫ c) n := by
-    rw [← ContinuousCohomology.map_comp (X := Y) ψ (ContinuousMonoidHom.id Q) b c n,
-      ← ContinuousCohomology.map_comp (X := X) (ContinuousMonoidHom.id Q) _ a _ n]
-    exact ContinuousCohomology.map_congr (ContinuousMonoidHom.ext fun _ => rfl) rfl n
   rw [hOrd, ← reassoc_of% hnat, Iso.hom_inv_id_assoc, Functor.mapIso_hom,
     Functor.mapIso_inv, Functor.mapIso_hom, Functor.mapIso_inv, ContinuousCohomology.functor_map,
-    ContinuousCohomology.functor_map, ← Functor.map_comp, ← Functor.map_comp, hcmap,
-    uSideLayerQuotConj, ht]
+    ContinuousCohomology.functor_map, ← Functor.map_comp, ← Functor.map_comp,
+    continuousCohomology_map_id_comp_map_comp_map_id, uSideLayerQuotConj,
+    continuousCohomologyTransport_hom_eq_map]
   exact congrArg _ (ContinuousCohomology.map_congr (ContinuousMonoidHom.ext fun _ => rfl)
     (by ext x; rfl) n)
 
--- Override justification (>400000): this square folds two ordinary
--- `groupCohomology.map` composites through `groupCohomology.congr hHom` and then
--- discharges a coefficient-morphism equality by transporting along the group-hom
--- identity `hHom` (`res_transport`) and cancelling the resulting `eqToHom`s on
--- the fixed submodule `A^{V∩U}` by hand.  The `eqToHom`-cancellation lemmas fire
--- through `erw`, whose `whnf` under `backward.isDefEq.respectTransparency false`
--- is not covered by the transport API (`TRANSPORT-API.md`), which handles
--- same-group `res` transport but not this two-`eqToHom` layer-quotient identity.
-set_option backward.isDefEq.respectTransparency false in
 omit [TopologicalSpace k] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **The ordinary-cohomology finite-quotient square** (`triviality-…-1-1-1-1-3-1`):
 the ordinary layer transport `layerTransportMap` intertwines the ordinary
@@ -644,8 +656,8 @@ theorem uSideLayerQuotConj_ordinary_square :
           ((Rep.resFunctor f_b).map (ordEbar A U σ V)
             ≫ continuousCohomologyResRoundTripRep (uSideQuotConjContinuousMulEquiv U σ V)
                 (descFixedRep A U V)) n := by
-    rw [uSideLayerQuotConjOrd, groupCohomology.functor_map, ← groupCohomology.map_comp]
-    rfl
+    rw [uSideLayerQuotConjOrd]
+    exact groupCohomology_functor_map_comp_map _ _ _ _
   -- Step 2: the layer iso intertwines the descended conjugation `f_b` with
   -- conjugation by `⟦σ⟧` on the layer subgroup `K`.
   have hHom : f_L.comp f_b
@@ -697,11 +709,11 @@ theorem uSideLayerQuotConj_ordinary_square :
     continuousCohomologyResRoundTripRep, uSideQuotConjCoeffLinearEquiv,
     LinearMap.intertwiningMap_of_isIntertwiningMap, Rep.hom_comp, Rep.hom_ofHom,
     Representation.IntertwiningMap.comp_toLinearMap, LinearMap.coe_comp, Function.comp_apply,
-    LinearMap.id_coe, id_eq, Representation.IntertwiningMap.coe_toLinearMap]
+    Representation.IntertwiningMap.coe_toLinearMap]
   -- Both `eqToHom`s act as the identity on carriers; the remaining underlying maps
   -- (`transportCoeff` = fixed-submodule inclusion, `ordEbar`/`conjCoeff` = `a ↦ σ·a`,
   -- round-trip = `id`) then agree definitionally on the fixed vector `a`.
-  erw [CFT.Foundations.hom_eqToHom_res_apply]
+  rw [CFT.Foundations.hom_eqToHom_res_apply]
   erw [Representation.IntertwiningMap.comp_apply]
 
 omit [CompactSpace G] [TotallyDisconnectedSpace G] in

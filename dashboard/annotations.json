@@ -9152,5 +9152,39 @@
   "note": "Marker inherited from port-source (BUMP A.1); closed as a ledger gap by task port-debt-cup-cochaindescent-1. seamcheck (.lake/seams3.json) lists no CFT definition in `needs` (first failing step: ARG `x : ↑((homCochainComplex A).X p)` vs `X.X p ⟶ A`). Removal test on a copy without the marker: in the chain-level step `hmap`, `rw [cochainCupMap_tmul]` fails on `(cochainCupMap D φ' p q).hom ((x ≫ fA) ⊗ₜ (y ≫ fB))` (`Did not find an occurrence of the pattern (ModuleCat.Hom.hom (cochainCupMap ?D ?φ ?p ?q)) (?f ⊗ₜ ?g)`): `homCochainComplexMap_f_hom_apply` returns `x ≫ fA` at the `Hom` type while the tensor lives on the `linearYonedaObj` carrier. The CFT definitions on the path (`cochainCupMap`, `homCochainComplexMap`, `cyclesCup`, `linearYonedaCupHomology`) all carry api-lemma verdicts and none is in the minimal `needs`.",
   "task": "port-debt-cup-cochaindescent-1",
   "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCup.SeamCtsEngineInputT::backward.isDefEq.respectTransparency=false::seamCtsEngineInputT": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "HomologicalComplex.unop"
+  ],
+  "note": "seamcheck (task port-profinitecup-l47-2) names only Mathlib definitions (needs_ours = []). The witnesses `b_lift`/`b_conn` are built against `fixedRepMap` / `layerShortExact` (objects `(T.map (quotientToInvariantsFunctor W)).Xᵢ`) and fed to cochains typed over `Rep.quotientToInvariants T.Xᵢ W`; the `homCochainComplex` differential is `linearYoneda` precomposition. Both junctions are Mathlib definitions."
+ },
+ "CFT.ProfiniteCup.SeamCtsEngineInputT::backward.isDefEq.respectTransparency=false::seamCtsEngineInputT_connCast": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "seamcheck (task port-profinitecup-l47-2, .lake/seams.json) names only Mathlib definitions (needs_ours = []). The marker is load-bearing as at port-source: `finiteLayerConnectingNatTrans.app` is Mathlib's `groupCohomology.δ` of the layer SES, whose (co)domain is over `(T.map (Rep.quotientToInvariantsFunctor W)).Xᵢ`, while the comparison isos `tateCohomologyIsoGroupCohomology` and the `eqToHom` degree casts are over `Rep.quotientToInvariants T.Xᵢ W`; the `rw [Iso.eq_inv_comp, ← brT]`/`simp only` cancellations cross Mathlib's plain `quotientToInvariantsFunctor` (no `_obj` lemma, not implicit_reducible)."
+ },
+ "CFT.ProfiniteCup.TatePosDeltaReconcile::backward.isDefEq.respectTransparency=false::tateProfiniteδPosDisc_red": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.ShortComplex.map"
+  ],
+  "note": "Private reduced per-layer identity extracted from the two colimit peels (task port-profinitecup-l47-2). seamcheck: declared, needs_ours = [] (row not captured: the default re-check times out at 400000 heartbeats; `needs` is the unminimised 61-constant superset, no CFT constant). The marker is load-bearing: `groupCohomology.δ hSQ` lives over `(S.map (quotientToInvariantsFunctor V)).Xᵢ` and `layerContAgreementIso`/`forgottenContCohomologyObjIso` over `Rep.quotientToInvariants S.Xᵢ V`; even after `dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_obj']` the inferred type of `groupCohomology.δ hSQ` keeps the functor form, so without the option `simp only [Category.assoc]` cannot reassociate and the proof times out at whnf (measured, 200000)."
+ },
+ "CFT.ProfiniteCup.TatePosDeltaReconcile::backward.isDefEq.respectTransparency=false::tateProfiniteι_comp_δPosDisc_layer": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "seamcheck (task port-profinitecup-l47-2): captured, needs = [Rep.quotientToInvariantsFunctor, SetLike.coe], needs_ours = []. The statement itself (port-source's) composes `groupCohomology.δ hSQ` (codomain over `(S.map (quotientToInvariantsFunctor V)).X₁`) with `tateProfiniteι S.X₁ _ _ V` (domain over `Rep.quotientToInvariants S.X₁ V`): type-correct only by unfolding Mathlib's functor. Measured without the marker: `rw [← cancel_mono …]` fails with 'Application type mismatch … groupCohomology (S.map …).X₁ … expected groupCohomology (S.X₁.quotientToInvariants …)'. The sibling `tateProfiniteι_comp_δPosDisc` is now its corollary and carries no marker."
  }
 }

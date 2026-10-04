@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l47-2
 title: "Port 2 ProfiniteCup module(s), import level 47, slab 17: SeamCtsEngineInputT, TatePosDeltaReconcile"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-profinitecohomology-l09-1, port-profinitecup-l27-2, port-profinitecup-l34-1, port-profinitecup-l46-1]
 summary: "Port 2 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -55,3 +55,40 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 47).
+
+  Session 1 (2026-10-03, worker_000381): both modules ported, green, gate-clean.
+  - Retired names repointed (map rows, no additions): `fixedRep` -> `Rep.quotientToInvariants`
+    (same argument order), `CFT.Foundations.tateCohomology` -> Mathlib `tateCohomology`,
+    `CFT.Foundations.tateδ` -> `TateCohomology.δ`.
+  - TatePosDeltaReconcile follows the reshaped TopRep API of its imports (not itself in
+    reshaped_modules.json; its statements are unchanged): `continuousInf A n U` is now
+    `continuousInf (discreteModel A) n (U : Subgroup G)` inside proofs, and the upstream
+    `continuousInf_comm_δ_gen` / `layerContAgreementIso_groupCohomologyδ_eq_contδ_gen` carry
+    extra `relInvariantsDiscreteModelIso` conjugations, so the shared `red` step was rewritten
+    and extracted once as the private `tateProfiniteδPosDisc_red` (generic in `p j hpj`, so the
+    assembly needs no `obtain ⟨p, rfl⟩`/`change` through `Int.toNat`). `tateProfiniteι_comp_δPosDisc`
+    is now the term-mode corollary of `_layer` at `hSQ := layerShortExact …` (seam-free: the
+    tagged `finiteLayerConnectingNatTrans` reduces at .implicit). Both `maxHeartbeats 800000`
+    options are gone.
+  - SeamCtsEngineInputT: the cocycle-representative block extracted as private
+    `exists_deflLayerClass_eq` (+ `homCochainComplex_iCycles_cyclesMk`, `_d_hom_apply`), which
+    also replaced four goal-restating `show`s; `haveI` -> `have`, `show` -> `change`.
+  - Declared seams (4, all `cause: upstream`, needs_ours = [] per seamcheck): annotation keys
+    `CFT.ProfiniteCup.SeamCtsEngineInputT::backward.isDefEq.respectTransparency=false::{seamCtsEngineInputT_connCast,seamCtsEngineInputT}`,
+    `CFT.ProfiniteCup.TatePosDeltaReconcile::backward.isDefEq.respectTransparency=false::{tateProfiniteι_comp_δPosDisc_layer,tateProfiniteδPosDisc_red}`.
+    All four cross Mathlib's `Rep.quotientToInvariantsFunctor` (`(S.map F).Xᵢ` vs
+    `Rep.quotientToInvariants S.Xᵢ V`). No CFT definition needed a verdict; none tagged.
+  Lessons:
+  - Next time a proof composes `groupCohomology.δ hSQ` (hSQ over `S.map (quotientToInvariantsFunctor V)`)
+    with CFT isos stated over `Rep.quotientToInvariants S.Xᵢ V`: `dsimp only [ShortComplex.map_X₁, …]`
+    plus a local `quotientToInvariantsFunctor_obj` rfl lemma fixes the displayed terms but NOT the type
+    `inferType` recomputes for the δ, so `simp only [Category.assoc]` still stalls at .implicit; the seam is
+    Mathlib's (no `_obj` simp lemma upstream). Budget it as `upstream`, do not spend the attempt on it.
+  - Next time a lemma is proved twice "verbatim" for a global-`U₀` and a layer-`hSQ` variant, prove the
+    layer variant and derive the other in term mode — here it removed one declared seam and an 800000
+    heartbeat bump.
+  - Next time an `obtain ⟨p, rfl⟩ : ∃ p : ℕ, n = p` is used only to make `(n+1).toNat` defeq to `p+1`,
+    generalise the helper to `(p j : ℕ) (hpj : p + 1 = j)` and `subst` inside it instead: the caller then
+    needs no `change` through `Int.toNat` and seamcheck's default re-check of the caller is captured.
+  - The gate's seamcheck on two ~350-line ProfiniteCup modules exceeds one 600 s tool call; run
+    `nohup bash scripts/port-gate.sh > .lake/gate.log 2>&1 &` and poll.

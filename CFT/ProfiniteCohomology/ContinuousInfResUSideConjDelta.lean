@@ -254,8 +254,11 @@ forgotten continuous cohomology objects — definitionally the `coefIso.hom` of
 `continuousInfResShiftStepRightApexIso`.  Packaging it as a def with `forgetTop`
 endpoints keeps the deliverable's statement cheap to elaborate (the expensive
 `X.Xᵢ ≡ res …` defeqs on the large forgotten cohomology objects are resolved once,
-here). -/
+here).
+
+`@[implicit_reducible]`: a transparent wrapper — a composite of three known maps. -/
 -- blueprint.tex foundations:change-compat (Prop. 1.20) — transported connecting map
+@[implicit_reducible]
 noncomputable def uSideForgottenδConj (A : Rep.{u, u, u} k G) (hA : IsDiscrete A) (m : ℕ) :
     (forgetTopModuleCat k).obj (continuousCohomology m
         (discreteModel (Rep.res (U : Subgroup G).subtype (contShiftUp A)))) ⟶

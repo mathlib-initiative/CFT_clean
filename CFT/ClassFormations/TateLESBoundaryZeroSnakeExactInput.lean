@@ -203,13 +203,6 @@ theorem snakeTargetInducedMapA_layerQuotMap_mk
   snakeTargetInducedMap_layerQuotMap_mk A' A A'' i j hij hexact hmono hA' U hsurj c'
 
 omit [TotallyDisconnectedSpace G] in
--- 400000 heartbeats: the elementwise diagram chase composes the residual/layer
--- `cokernel.map` transitions with `snakeTargetInducedMap` over the heavy `invariants`
--- carriers; the layer-class `rw` chain stays type-correct but the two `cokernel.π`
--- surjectivity + layer-quotient reductions exceed the 200000 default at `whnf`.  No
--- transport-API case applies (this is a bespoke snake-target cokernel reconcile, not a
--- shift/seam transport); mirrors the 400000 override on the sibling
--- `tateδZeroSnakeTargetIso_hom_comp_tateProfiniteMap_comp_projA_U`.
 /-- **Transition-naturality of the F₃-ascribed `i`-induced snake-target cokernel-row
 map.**  For `V ≤ U` (both in the `\UN`-surjectivity index), `snakeTargetInducedMapA`
 commutes with the residual (`unResidualNorm`) level transition on the source

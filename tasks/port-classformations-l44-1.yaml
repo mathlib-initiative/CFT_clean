@@ -80,6 +80,8 @@ notes: |
   layerTateZeroCoeffMap]` reaches the `mapQ` goal, but `rw [Submodule.mapQ_apply]` then reports "did not find an
   occurrence" because `Quotient.mk c` still has the `ModuleCat` carrier type. Gate re-run: GATE PASS (hidden ours 0,
   declared ours 1).
+  Round 3 (reviewer): deleted the stale 7-line `400000 heartbeats` comment above `snakeTargetInducedMapA_naturality`
+  (TateLESBoundaryZeroSnakeExactInput) left behind when the dead `maxHeartbeats` override was removed; rebuilt, GATE PASS.
   Lessons:
   - Next time, test whether a `set_option backward.isDefEq.respectTransparency.types false in` or `maxHeartbeats`
     override inherited from the source is still load-bearing by deleting it and building: two of three here were dead

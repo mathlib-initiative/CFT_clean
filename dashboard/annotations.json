@@ -1119,6 +1119,14 @@
    "test_now": false,
    "depends_on": []
   },
+  "CFT.ProfiniteCup.DeflationTateNegBridge::erw=::homNormTruncClass_groupHomology::2": {
+   "cause": "upstream",
+   "reason": "`erw [ModuleCat.hom_comp, LinearMap.comp_apply, hEq2]` (final step, line ~320): after `rw [e1, hEq1]` the `ModuleCat.Hom.hom` application keeps the codomain `groupHomology A (m+2)` (of `truncHomHomologyToHomology`) while the composite `w ≫ (inhomogeneousChains A).homologyπ (m+2)` lands in `(inhomogeneousChains A).homology (m+2)`; matching `ModuleCat.hom_comp` needs Mathlib's plain `def groupHomology` unfolded. Absorber test (reviewer, port-debt-profinitecup-deflationtatenegbridge-1 round 2): restating `hEq1` with `groupHomology.π A (m+2)` lets `rw` fire but `with_implicit exact homologyπ_truncHomHomologyToHomology A m` then fails with `Type mismatch ... HomologicalComplex.homologyπ (groupHomology.inhomogeneousChains A) (m + 2) but is expected to have type ... groupHomology.π A (m + 2)`, so that restatement only moves the unfolding. Mathlib-only: `groupHomology`.",
+   "fix": "Upstream: make Mathlib's `groupHomology A n` reducible to `(inhomogeneousChains A).homology n`; then this `erw` becomes `rw`.",
+   "difficulty": "L",
+   "test_now": false,
+   "depends_on": []
+  },
   "CFT.ProfiniteCup.DeflationTateNegBridge::erw=::homologyπ_truncHomHomologyToHomology": {
    "cause": "upstream",
    "reason": "`erw [HomologicalComplex.homologyπ_naturality_assoc]` (line ~218) sits under the declaration's `respectTransparency.types` flag and bridges the same object typing: the goal's `homologyMap` is reached through `homologyFunctor.map` with objects `(homologyFunctor ..).obj X`. Absorber re-test with the flag off fails at the preceding `simp only` (see the set_option entry), so a plain-`rw` demotion under the flag would be an erw↔flag swap. Mathlib-only: `HomologicalComplex.homologyFunctor`, `groupHomology`.",

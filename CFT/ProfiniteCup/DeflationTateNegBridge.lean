@@ -262,9 +262,9 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
             (ChainComplex.prev ℕ (m + 2)) (ChainComplex.next_nat_succ (m + 1))).inv
     with hw
   -- **Eq1 (morphism level):** transport of `homologyπ` through the composite iso is
-  -- `w` followed by `groupHomology.π` (= `M.homologyπ`) — pure naturality of `homologyπ`.
+  -- `w` followed by `M.homologyπ` — pure naturality of `homologyπ`.
   have hEq1 : (truncHomComplex A).homologyπ (m + 1) ≫ (truncHomHomologyToHomology A m).hom
-      = w ≫ groupHomology.π A (m + 2) := by
+      = w ≫ (groupHomology.inhomogeneousChains A).homologyπ (m + 2) := by
     rw [hw, hφ]
     exact homologyπ_truncHomHomologyToHomology A m
   -- **Eq2 (element level):** `w c` is the `reduceCycle` cycle. Prove via the mono
@@ -308,10 +308,14 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
       = ((truncHomComplex A).homologyπ (m + 1)
           ≫ (truncHomHomologyToHomology A m).hom).hom c := by
     rw [ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- `hEq1` is stated with `groupHomology.π` (codomain `groupHomology A (m+2)`, the codomain
-  -- of `truncHomHomologyToHomology`), so the rewritten composite keeps a consistent
-  -- `ModuleCat.Hom.hom` codomain and plain `rw [ModuleCat.hom_comp]` fires.
-  rw [e1, hEq1, ModuleCat.hom_comp, LinearMap.comp_apply, hEq2]
+  rw [e1, hEq1]
+  -- `erw` (upstream): after `rw [hEq1]` the `ModuleCat.Hom.hom` application still has the
+  -- codomain `groupHomology A (m+2)` (of `truncHomHomologyToHomology`), while the composite
+  -- `w ≫ M.homologyπ (m+2)` lands in `(inhomogeneousChains A).homology (m+2)`; matching
+  -- `ModuleCat.hom_comp` needs Mathlib's plain `def groupHomology` unfolded. Restating
+  -- `hEq1` with `groupHomology.π` only moves that unfolding into its `exact` (fails
+  -- `with_implicit`).
+  erw [ModuleCat.hom_comp, LinearMap.comp_apply, hEq2]
 
 /-- **The bridge lemma** (`profinite-cup-1-1-1-4-1`), `n = m + 2 ≥ 2`.  The
 `tateNegClass` of the norm-representative value function `x_z` equals the class

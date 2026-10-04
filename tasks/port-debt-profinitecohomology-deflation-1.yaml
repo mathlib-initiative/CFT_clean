@@ -206,8 +206,9 @@ notes: |
   | tateNegTwo_tateδ_conj_eq_homologyδ | [] | upstream [homologyMapIso, tateCohomologyFunctor, ConnectData.homologyIsoNeg, TateCohomology.isoGroupHomology] |
   | tateδ_comp_deflation_negTwo | [] | upstream [Rep.quotientToInvariantsFunctor] + perf |
   | modHomIso_tateNegOneToH0_H0Iso_mk | [] | upstream [tateCohomologyFunctor, tateComplexConnectData, …] |
-  hbprof: deflation_thirdIso_naturality_negOne 226852 hb (> 200000: the 400000 budget stays; perf annotation). The other two
-  budgets: see the perf annotations (hbprof totals recorded there when measured; else unchanged legacy rows).
+  hbprof (units of 1000): deflation_thirdIso_naturality_negOne 226852 (budget 400000), deflation_thirdIso_naturality_profinite_negOne
+  435928 (budget 600000), tateδ_comp_deflation_negTwo 291705 (budget 400000): all above the default 200000, so all three
+  budgets stay, each with a top-level `perf` annotation carrying the total.
   All 22 remaining legacy `occurrences` rows of the module are rewritten (cause/needs/reason/fix/task/date); 20 top-level keys.
   G3 diagnosis (scratch .lake/scratch/S1–S4.lean, `lake env lean`, 2.5 s per try): flag-off, `rw [← groupHomology.map_comp]`
   fails because the folded goal is not type-correct at `.implicit` — Mathlib's `A.toCoinvariantsMkQ W : A ⟶ A.toCoinvariants W`

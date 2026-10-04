@@ -1114,7 +1114,7 @@
   "CFT.ProfiniteCohomology.Deflation::maxHeartbeats=400000::deflation_thirdIso_naturality_negOne": {
    "cause": "perf",
    "needs": [],
-   "reason": "Kept budget: hbprof measures 226852 heartbeats (units of 1000; `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/Deflation.lean deflation_thirdIso_naturality_negOne`, task port-debt-profinitecohomology-deflation-1, after the session-1 erw→rw rewrite), above the default 200000 and far above the 150000 headroom compile, so the budget cannot be dropped. The cost is the element-level tail's `DFunLike.coe`/`Con.lift` unfolding through the coinvariant/invariant carriers (hbprof diagnostics), not the M(·) junctions.",
+   "reason": "Kept budget: hbprof measures 226852 heartbeats (units of 1000; `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/Deflation.lean deflation_thirdIso_naturality_negOne`, task port-debt-profinitecohomology-deflation-1, after the session-1 erw→rw rewrite), above the default 200000 and far above the 150000 headroom compile, so the budget cannot be dropped. The cost is the element-level tail's `DFunLike.coe` (40135 unfoldings) / `Con.lift` (9498) through the coinvariant/invariant carriers (hbprof diagnostics), not the M(·) junctions.",
    "fix": "Repoint the element-level tail onto carrier API lemmas (`compatibleNormKerMap_coe`, `coeffNormNormKer_coe`, `normToInvariants_coe`) and re-measure with hbprof.",
    "task": "port-debt-profinitecohomology-deflation-1",
    "date": "2026-10-04"
@@ -1128,14 +1128,12 @@
    "date": "2026-10-04"
   },
   "CFT.ProfiniteCohomology.Deflation::maxHeartbeats=600000::deflation_thirdIso_naturality_profinite_negOne": {
-   "cause": "perf-timeout",
-   "reason": "The profinite variant conjugates four tateCohomologyIsoOfCompatiblePair_negOne_conj rewrites and then telescopes M(·).hom ≫ M(·).inv pairs with erw across five layer objects, each carrying a different Fintype.ofFinite instance diamond (comments at 4470-4484), so whnf defeq checking dominates. The cost is measured per-module: times out at both 200000 and 400000, passes at 600000 (~42s), and the comment explicitly rules out the transport API as an alternative.",
-   "fix": "Genuine for now. The lever is the instance diamonds: derive the quotient-finiteness Fintype instances once per layer as local instances (so all five modifiedHomologyZeroIsoTateNegOne junctions share syntactically identical instances) and restate the conj lemmas at the fixedRep spelling; that converts the four erw+congrArg peels into rw/simp and should collapse the heartbeat need. Requires touching the presentation-iso statements, likely in ModifiedHomologyZero too.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TateGroupIso"
-   ]
+   "cause": "perf",
+   "needs": [],
+   "reason": "Kept budget: hbprof measures 435928 heartbeats (units of 1000; `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/Deflation.lean deflation_thirdIso_naturality_profinite_negOne`, task port-debt-profinitecohomology-deflation-1, after the session-1 erw→rw rewrite), above the default 200000 and far above the 150000 headroom compile, so the budget cannot be dropped.",
+   "fix": "Repoint the element-level tail onto carrier API lemmas (`compatibleNormKerMap_coe`, `coeffNormNormKer_coe`, `normToInvariants_coe`) and re-measure with hbprof.",
+   "task": "port-debt-profinitecohomology-deflation-1",
+   "date": "2026-10-04"
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::tateHomologySeamTarget_comp_restrictionLEIso": {
    "cause": "upstream",
@@ -4361,12 +4359,12 @@
    "note": "derived-from-file-level"
   },
   "CFT.ProfiniteCohomology.Deflation::maxHeartbeats=400000::tateδ_comp_deflation_negTwo": {
-   "cause": "perf-timeout",
-   "reason": "Scoped heartbeat budget on the degree -2 Tate-δ/deflation compatibility, whose proof stitches the seam transport across the up-ℤ/(down ℤ).symm boundary; pre-existing, surfaced by the 2026-08-17 scanner fix.",
-   "fix": "Re-measure after the seam-transport respelling lands; likely droppable once the reshape junctions are aligned.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "perf",
+   "needs": [],
+   "reason": "Kept budget: hbprof measures 291705 heartbeats (units of 1000; `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/Deflation.lean tateδ_comp_deflation_negTwo`, task port-debt-profinitecohomology-deflation-1, after the session-1 erw→rw rewrite), above the default 200000 and far above the 150000 headroom compile, so the budget cannot be dropped.",
+   "fix": "Repoint the element-level tail onto carrier API lemmas (`compatibleNormKerMap_coe`, `coeffNormNormKer_coe`, `normToInvariants_coe`) and re-measure with hbprof.",
+   "task": "port-debt-profinitecohomology-deflation-1",
+   "date": "2026-10-04"
   },
   "CFT.ProfiniteCohomology.TateCohomologyZero::backward.isDefEq.respectTransparency=false::tateCohomologyZeroIso": {
    "cause": "port-defeq-debt",
@@ -8776,6 +8774,16 @@
  "CFT.ProfiniteCohomology.Deflation::maxHeartbeats=400000::deflation_thirdIso_naturality_negOne": {
   "cause": "perf",
   "needs": [],
-  "note": "Kept budget: hbprof measures 226852 heartbeats (units of 1000; `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/Deflation.lean deflation_thirdIso_naturality_negOne`, task port-debt-profinitecohomology-deflation-1, after the session-1 erw→rw rewrite), above the default 200000 and far above the 150000 headroom compile, so the budget cannot be dropped. The cost is the element-level tail's `DFunLike.coe`/`Con.lift` unfolding through the coinvariant/invariant carriers (hbprof diagnostics), not the M(·) junctions."
+  "note": "Kept budget: hbprof measures 226852 heartbeats (units of 1000; `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/Deflation.lean deflation_thirdIso_naturality_negOne`, task port-debt-profinitecohomology-deflation-1, after the session-1 erw→rw rewrite), above the default 200000 and far above the 150000 headroom compile, so the budget cannot be dropped. The cost is the element-level tail's `DFunLike.coe` (40135 unfoldings) / `Con.lift` (9498) through the coinvariant/invariant carriers (hbprof diagnostics), not the M(·) junctions."
+ },
+ "CFT.ProfiniteCohomology.Deflation::maxHeartbeats=400000::tateδ_comp_deflation_negTwo": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Kept budget: hbprof measures 291705 heartbeats (units of 1000; `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/Deflation.lean tateδ_comp_deflation_negTwo`, task port-debt-profinitecohomology-deflation-1, after the session-1 erw→rw rewrite), above the default 200000 and far above the 150000 headroom compile, so the budget cannot be dropped."
+ },
+ "CFT.ProfiniteCohomology.Deflation::maxHeartbeats=600000::deflation_thirdIso_naturality_profinite_negOne": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Kept budget: hbprof measures 435928 heartbeats (units of 1000; `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/Deflation.lean deflation_thirdIso_naturality_profinite_negOne`, task port-debt-profinitecohomology-deflation-1, after the session-1 erw→rw rewrite), above the default 200000 and far above the 150000 headroom compile, so the budget cannot be dropped."
  }
 }

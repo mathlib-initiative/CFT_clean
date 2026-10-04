@@ -9266,7 +9266,7 @@
   "needs": [
    "CFT.ProfiniteCohomology.tensorCoeff"
   ],
-  "note": "The `.delta_left` assembly over the `\\UN` column crosses the finite-layer defeq boundary (`Rep.quotientToInvariants` vs layer-SES objects, `toNat` degree casts of `profiniteLayerCup`); the build needs the marker (removing it breaks the `rw` chain at the `isoGroupCohomology_hom_eqToHom_congr` step). The checker's only `ours` need is `tensorCoeff` (api-lemma verdict); the cast cost is filed as port-profinitecup-l47-1-2.",
+  "note": "Repointed to the profiniteLayerCup degree-cast API (port-profinitecup-l47-1-2): the toNat casts are gone, but the target layer SES lives on `(SC.map (quotientToInvariantsFunctor V)).Xⱼ` while the cups are typed on `Rep.quotientToInvariants SC.Xⱼ V`; removing the marker was tried and `simp only [tateDegCast_trans]` / the `tateIsoGroupCohomologyOfPos_hom_eqToHom` rewrite fail on that Mathlib (`ShortComplex.map`) boundary. The checker's only `ours` need is `tensorCoeff` (api-lemma verdict).",
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
  },
@@ -9275,7 +9275,7 @@
   "needs": [
    "CFT.ProfiniteCohomology.tensorCoeff"
   ],
-  "note": "Swapped finite two-sided δ-Leibniz plus object bridges across the layer defeq boundary; the build needs the marker (the bridge `rw`s fail without it). Seamcheck row captured=false (the `.default` minimisation does not converge), so `needs` is the unminimised `ours` part: `tensorCoeff` only (api-lemma verdict).",
+  "note": "Swapped finite two-sided δ-Leibniz conjugated by the degree-cast API (port-profinitecup-l47-1-2; object bridges removed); the final `congrArg₂ … |>.trans keyPC` crosses the layer-SES vs `Rep.quotientToInvariants` object boundary (Mathlib `ShortComplex.map`) once, which needs the marker. Seamcheck row captured=false (the `.default` minimisation does not converge), so `needs` is the unminimised `ours` part: `tensorCoeff` only (api-lemma verdict).",
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
  },
@@ -9285,7 +9285,7 @@
    "CFT.Cup.tateCup",
    "CFT.ProfiniteCohomology.tensorCoeff"
   ],
-  "note": "Finite two-sided δ-Leibniz plus object bridges across the layer defeq boundary; the build needs the marker (the bridge `rw`s fail without it). Seamcheck row captured=false, so `needs` is the unminimised `ours` part: `tateCup` (difficult verdict, `Exists.choose`) and `tensorCoeff` (api-lemma verdict).",
+  "note": "Finite two-sided δ-Leibniz conjugated by the degree-cast API (port-profinitecup-l47-1-2; object bridges removed); `hB` and the final `congrArg₂ … |>.trans keyPC` cross the layer-SES vs `Rep.quotientToInvariants` object boundary (Mathlib `ShortComplex.map`), which needs the marker. Seamcheck row captured=false, so `needs` is the unminimised `ours` part: `tateCup` (difficult verdict, `Exists.choose`) and `tensorCoeff` (api-lemma verdict).",
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
  },

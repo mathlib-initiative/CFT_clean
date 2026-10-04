@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-tatenakayama-duality-1
 title: 'Debt reduction: CFT.TateNakayama.Duality — 24 set_option, 19 erw: one-spelling shift steps, phi0GeneralTransported
   API, collar lemmas'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/TateNakayama/Duality.lean (3950 lines, port/cft) carries 24 scoped core flags (16 `.types false`, 5 `respectTransparency
@@ -381,3 +381,50 @@ notes: |
     HB-TIMEOUT ours-blocked check (1M units, ~17 min) is the usual critical path; splitting the expensive conjunct of an
     `∃ …, P ∧ Q` proof into a helper lemma (main term = anonymous constructor) captured the row and cut the gate from
     ~35 to ~14 min.
+
+  ## Session 7 (2026-10-04) — G2(d) done (`dualityAdjointQZ_zero_factorization_pairing`); G6 bonus not attempted
+
+  Deltas (HEAD~1 → HEAD, `CFT/TateNakayama/Duality.lean`): `set_option` core 12 → 12 (`maxRecDepth 10000` on
+  `dualityAdjointQZ_zero_factorization_pairing` REMOVED; one `respectTransparency false` RELOCATED onto the new
+  restated-source lemma `phi0GeneralTransportedQZ_apply_tmul`); `erw` 0 → 0; `change` 11 → 11; no new `show … from` /
+  `refine (?_ : …)`; lines 3830 → 3912 (4 API lemmas + 1 restated lemma).
+
+  | decl | kind | outcome | calls |
+  |---|---|---|---|
+  | dualityAdjointQZ_zero_factorization_pairing | RD | reduced: elaborates without `maxRecDepth`; `hkey`'s Int-literal `rfl` replaced by `rw [dualityPairingQZ, tateCup_congr_q _ 0 (-0-1 = -1)]` + collar `hq1`; `hΦ`'s `exact cokernel.π_desc` → `rw [Φ₀, phi0General_π]`; `hsym := rfl` → `homSideDomEquiv_symm_apply`; terminal `rfl` → `homSideCodEquiv_apply`, `phi0GeneralTransportedQZ_apply_tmul`, `qzKerNormEquiv_apply_coe`, `qzTorsionArrowEquiv_symm_apply_coe` under `congrArg … (Subtype.ext ?_)` + `conv_rhs`. Row: hidden, uncaptured (default-ok), ours-blocked OK (14 s); was declared with ours-blocked FAIL on 10 CFT defs. Annotated `…::upstream::dualityAdjointQZ_zero_factorization_pairing` | ~45 |
+  | phi0GeneralTransportedQZ_apply_tmul (NEW) | R | relocated (declared, `construction`, kept undecided): ℤ-elaborated restatement of the general-`k` value lemma, proof `rw [phi0GeneralTransportedQZ, phi0GeneralTransported_apply_tmul]`; `.default` replay and ours-blocked (1M) both stop at maxRecDepth 512 on `CommRing.toCommSemiring.toSemiring` vs `Int.instSemiring` (firstDiff probe) | 4 |
+  | homSideCodEquiv_apply (NEW API) | – | hidden, captured, needs_ours []; annotated `…::upstream::homSideCodEquiv_apply` | 4 |
+  | homSideDomEquiv_symm_apply (NEW API) | – | OK at `.implicit` | 2 |
+  | qzTorsionArrowEquiv_symm_apply_coe (NEW API) | – | hidden, captured, convention-only (no annotation) | 2 |
+
+  New verdict files (all api-lemma): `CFT.TateNakayama.{homSideDomEquiv, homSideCodEquiv, qzTorsionIso, qzNegOneKerIso,
+  qzTorsionArrowEquiv, qzKerNormEquiv, homSideIsoQZ, homSideHomEquiv}`. No definition tagged: `qzNegOneKerIso`'s iso chain is
+  not `.implicit`-type-correct (it mixes `Int.instRing`-elaborated `LinearEquiv.toModuleIso` objects with the general-`k`
+  `tateCohomologyNegOneIsoKerNorm`), so a tag would not make consumers honest. Annotation keys written:
+  `…::backward.isDefEq.respectTransparency=false::phi0GeneralTransportedQZ_apply_tmul`, `…::upstream::homSideCodEquiv_apply`,
+  `…::upstream::dualityAdjointQZ_zero_factorization_pairing`.
+
+  Session 7 close: full `lake build` green (4737 jobs); `bash scripts/port-gate.sh` (nohup, ~17 min) → GATE PASS
+  (99 theorems, hidden ours 0, declared ours 0, uncaptured ours-blocked OK 3). Status set complete: G1–G5 and G2(d)
+  done or measured-and-annotated; G6 is the optional bonus.
+
+  Open for a later session (not blocking): `phi0GeneralTransportedQZ_apply_tmul_eq` and the new
+  `phi0GeneralTransportedQZ_apply_tmul` both carry the ℤ-instance-path crossing; one could likely be stated via the other
+  (the `_eq` lemma's scalar collapse rewrites under the subtype literal — see session-4/5 lessons), leaving one declared
+  marker instead of two. G6 bonus untouched.
+
+  Lessons:
+  - Next time an `Int`-literal degree collar (`-0 - 1` / `0 - 1` / `-1`, `0 + -1`) blocks a proof, remember they ARE
+    `.implicit`-defeq (`withTransparency .implicit (isDefEq …)` is true, `.instances` is false): a collar-crossing
+    statement is fine, but `rw [eqToHom_refl]` then matches EVERY such collar — pass the object explicitly
+    (`eqToHom_refl (tateCohomology A (-1))`) or it rewrites the wrong `eqToHom`.
+  - Next time seamcheck reports `DEFAULT-FAIL`/`NOT-CAPTURED`, reproduce in 3 s with a scratch copy of seamcheck's
+    `strict` checker run on the olean value at `.default`, wrapping `isDefEq` in `tryCatchRuntimeEx` and printing a
+    structural first difference (with `whnfR` on head mismatch): here it located the recursion at a closing `Eq.refl`
+    comparing `CommRing.toCommSemiring.toSemiring` (general-`k` API at `k = ℤ`) with `Int.instSemiring`.
+  - Next time a general-`k` value lemma feeds a `ℤ`-elaborated consumer, add ONE ℤ-elaborated restatement
+    (`rw [..._apply_tmul]` closes it) and use it in the consumer: the crossing (and its marker) stays in that one lemma
+    and the consumer's ours-blocked check becomes OK.
+  - Watch for: `obtain ⟨y, rfl⟩ := (ModuleCat.epi_iff_surjective _).mp …` substitutes a `ConcreteCategory.hom f y`
+    spelling that `ModuleCat.hom_comp`/`LinearMap.comp_apply` do not match; restate it as `have hy' : f.hom y = z := hy;
+    subst hy'` first.

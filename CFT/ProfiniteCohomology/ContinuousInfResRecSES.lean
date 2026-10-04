@@ -96,6 +96,7 @@ This is exactly the object consumed by `isZero_colimit_kernel_layerInfResInf`
 (`ContinuousInfResExact.lean`); it is a functor for free (kernel in the functor
 category), needing no group-functoriality. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — layer middle term ker(inf ·,m+2)
+@[implicit_reducible]
 noncomputable def layerKerInfMid : LayerInfResIndexCat U ⥤ ModuleCat.{u} k :=
   kernel (layerInfResInf A (m + 2) U)
 
@@ -111,6 +112,7 @@ cancelling the (iso) left leg with `kernelIsIsoComp` lands on
 `kernel (inf (A^V) (U⧸V) (m+2))`, which is `(kerInflationFunctor (U⧸V) (m+2)).obj
 (A^V)` by `kerInflationFunctor_obj`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — middle term per-layer identification
+@[implicit_reducible]
 noncomputable def layerKerInfMidObjIso (V : LayerInfResIndexCat U) :
     haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
     (layerKerInfMid A m U).obj V ≅
@@ -164,6 +166,7 @@ theorem layerImgQuot_le_comap {V' V : Subgroup G} [V.Normal] [V'.Normal] (h : V'
 `(kerInfShiftKerPcatFunctor (U⧸V) m).obj (A^V) = kernel (kerInfShiftPcat (A^V) (U⧸V) m)`,
 the per-layer inflation-shift-kernel of the abstract recursion SES. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — LEFT term per-layer value
+@[implicit_reducible]
 noncomputable def layerKerInfLeftObj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -190,6 +193,7 @@ change-of-group map `kerInfShiftKerPcatFunctorChange` along the quotient surject
 functoriality of `kerInfShiftKerPcatFunctor (U⧸V') m` on the whole-quotient
 inclusion `A^V ↪ A^{V'}` (`fixedIncl`).  Mirrors `layerInfResShiftMidMap`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — LEFT term transition map
+@[implicit_reducible]
 noncomputable def layerKerInfLeftMap {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     layerKerInfLeftObj A m U V ⟶ layerKerInfLeftObj A m U V' :=
@@ -379,6 +383,7 @@ theorem layerKerInfLeftMap_comp {V V' W : LayerInfResIndexCat U}
 change-of-group + coefficient-inclusion transition maps.  Mirrors
 `layerInfResShiftMid` (RIGHT/MIDDLE analog) and `layerKerInfMid`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — LEFT term functor of the recursion SES
+@[implicit_reducible]
 noncomputable def layerKerInfLeft : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerKerInfLeftObj A m U V
   map {P Q} f := layerKerInfLeftMap A m U
@@ -432,6 +437,7 @@ per-layer shifted degree-`(m+1)` inflation kernel
 source/target of the abstract change map `kerInflationShiftFunctorChange` used
 for the transition maps. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RIGHT term ker(inf (shiftUp A^V), m+1)
+@[implicit_reducible]
 noncomputable def layerKerInfRightObj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   (shiftUpFunctor ⋙
@@ -447,6 +453,7 @@ inclusion `A^V ↪ A^{V'}` (`fixedIncl h`).  The `q`-compatibility hypothesis
 `U⧸V' ≤ (U⧸V).comap q` holds because `q` carries the image of `U` in `G⧸V'` to
 the image of `U` in `G⧸V`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RIGHT term transition (per-layer shift)
+@[implicit_reducible]
 noncomputable def layerKerInfRightMap {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     (shiftUpFunctor ⋙ kerInflationFunctor (layerImgQuot U V) (m + 1)).obj
@@ -629,6 +636,7 @@ transition maps.  Mirrors the sibling `layerInfResShiftMid`
 SES `kerInflationRecShortComplexFunctor (U⧸V) m` transported to the profinite
 layer diagram. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RIGHT term functor (per-layer shifted ker(inf))
+@[implicit_reducible]
 noncomputable def layerKerInfRight : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerKerInfRightObj A m U V
   map {P Q} f :=
@@ -690,6 +698,7 @@ recursion mono `(kerInflationRecMonoNatTrans (U⧸V) m).app (A^V)`
 (`InflationRestriction.lean`), transported across the per-layer identification
 `layerKerInfMidObjIso` of the middle term. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — LEFT↪MIDDLE mono component at layer V
+@[implicit_reducible]
 noncomputable def layerKerInfMonoApp (V : LayerInfResIndexCat U) :
     (layerKerInfLeft A m U).obj V ⟶ (layerKerInfMid A m U).obj V :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -706,6 +715,7 @@ whose codomain `(kerInfShiftKerQFunctor (U⧸V) m).obj (A^V)` is definitionally 
 per-layer shifted inflation kernel `(shiftUpFunctor ⋙ kerInflationFunctor (U⧸V)
 (m+1)).obj (A^V) = (layerKerInfRight A m U).obj V` (`kerInfShiftKerQFunctor_eq`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — MIDDLE↠RIGHT projection component at layer V
+@[implicit_reducible]
 noncomputable def layerKerInfπApp (V : LayerInfResIndexCat U) :
     (layerKerInfMid A m U).obj V ⟶ (layerKerInfRight A m U).obj V :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -715,7 +725,6 @@ noncomputable def layerKerInfπApp (V : LayerInfResIndexCat U) :
         (layerImgQuot U (V.obj.unop : Subgroup G)) m).app
       (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Kernel-inclusion decomposition of the middle-term identification.**
 Composing the per-layer identification `layerKerInfMidObjIso` with the kernel
 inclusion `kernel.ι (inf (A^V) (U⧸V) (m+2))` of the abstract inflation kernel
@@ -891,7 +900,6 @@ theorem layerKerInfMidObjIso_naturality {V V' : LayerInfResIndexCat U} (f : V �
   rw [layerInfResLeftIso_inv_change A m U f]
   simp only [Category.assoc]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Naturality in `V` of the LEFT↪MIDDLE mono.**  For `V' ≤ V` in
 `LayerInfResIndexCat U` (with `q = G⧸V' ↠ G⧸V`), the square combining the LEFT
 transition `layerKerInfLeftMap` and the MIDDLE transition (kernel functoriality)
@@ -965,7 +973,6 @@ theorem layerKerInfMono_naturality {V V' : LayerInfResIndexCat U} (f : V ⟶ V')
 -- and the RIGHT term's `shiftUpFunctor ⋙ kerInflationFunctor (m+1)` are equal only by
 -- `kerInfShiftKerQFunctor_eq` (rfl), which `rw` does not see at `instances` transparency;
 -- same option guarding the consumed `kerInflationRecπ_change_square`.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality in `V` of the MIDDLE↠RIGHT projection.**  For `V' ≤ V` in
 `LayerInfResIndexCat U` (with `q = G⧸V' ↠ G⧸V`), the square combining the MIDDLE
 transition (kernel functoriality) and the RIGHT transition `layerKerInfRightMap`
@@ -1008,6 +1015,7 @@ inflation-kernel SES over `LayerInfResIndexCat U`.  Per layer `V ≤ U` its
 component is the transported abstract recursion mono
 `(kerInflationRecMonoNatTrans (U⧸V) m).app (A^V)`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — LEFT↪MIDDLE mono natural transformation
+@[implicit_reducible]
 noncomputable def layerKerInfMono : layerKerInfLeft A m U ⟶ layerKerInfMid A m U where
   app V := layerKerInfMonoApp A m U V
   naturality _ _ f := layerKerInfMono_naturality A m U f
@@ -1017,6 +1025,7 @@ inflation-kernel SES over `LayerInfResIndexCat U`.  Per layer `V ≤ U` its
 component is the transported abstract recursion projection
 `(kerInflationRecπNatTrans (U⧸V) m).app (A^V)`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — MIDDLE↠RIGHT projection natural transformation
+@[implicit_reducible]
 noncomputable def layerKerInfπ : layerKerInfMid A m U ⟶ layerKerInfRight A m U where
   app V := layerKerInfπApp A m U V
   naturality _ _ f := layerKerInfπ_naturality A m U f
@@ -1048,7 +1057,6 @@ instance layerKerInfMono_app_mono (V : LayerInfResIndexCat U) :
         (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)))
     inferInstance
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The zero-composite condition** of the layer recursive inflation-kernel SES:
 `layerKerInfMono ≫ layerKerInfπ = 0`.  Per layer `V ≤ U` the middle identification
 `layerKerInfMidObjIso` cancels (`Iso.inv_hom_id`), reducing to the abstract
@@ -1083,6 +1091,7 @@ of the parent task `triviality-2-3-1-1-1-3-1-1-1-3-2-2-2-1`: the profinite/layer
 realisation of the abstract recursion SES `kerInflationRecShortComplexFunctor`
 (`InflationRestriction.lean`) transported to the finite-layer index category. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — layer recursive inflation-kernel SES
+@[implicit_reducible]
 noncomputable def layerKerInfRecShortComplex :
     ShortComplex (LayerInfResIndexCat U ⥤ ModuleCat.{u} k) :=
   ShortComplex.mk (layerKerInfMono A m U) (layerKerInfπ A m U)
@@ -1098,7 +1107,6 @@ theorem layerKerInfRecShortComplex_g :
     (layerKerInfRecShortComplex A m U).g = layerKerInfπ A m U :=
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Objectwise (per layer `V`) exactness** of the layer recursive
 inflation-kernel short complex.  Transported per layer, across the per-layer
 middle-term identification `layerKerInfMidObjIso` (an iso on the middle term;

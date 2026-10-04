@@ -3045,6 +3045,7 @@ at each degree `n`. Unlike `shiftUpInvariants_δ` this carries **no** vanishing
 hypothesis on `H¹(H, A)`: `(a)` is short exact by construction of `B` as the
 image of `Iᴴ → A₁ᴴ`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — connecting map of SES (a)
+@[implicit_reducible]
 noncomputable def invSESa_δ (A : Rep k G) (H : Subgroup G) [H.Normal] (n : ℕ) :
     groupCohomology (invSESa A H).X₃ n ⟶
       groupCohomology (invSESa A H).X₁ (n + 1) :=
@@ -4865,6 +4866,7 @@ Naturality is `kerInflationShiftNatIso_naturality`.  The components are exactly
 the categorical isos of the pointwise iso — no bare bijection, no lost
 naturality.  No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — dim-shift kernel iso, natural in A
+@[implicit_reducible]
 noncomputable def kerInflationShiftNatIso (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInflationFunctor (k := k) H (m + 2) ≅ kerInfShiftCompFunctor (k := k) H m :=
   NatIso.ofComponents (fun A => kerInflationShiftIso A H m)
@@ -5081,6 +5083,7 @@ set_option backward.isDefEq.respectTransparency false in
 `kernel.map` functoriality (both sides equalize `kernel.ι (Pcat A) ≫ (source map)`).
 No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — kerInfShiftKerCompMono natural in A
+@[implicit_reducible]
 noncomputable def kerInfShiftKerCompMonoNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInfShiftKerPcatFunctor (k := k) H m ⟶ kerInfShiftKerCompFunctor (k := k) H m where
   app A := kerInfShiftKerCompMono A H m
@@ -5103,6 +5106,7 @@ via `kerInfShiftKerQFunctor_eq`).  Naturality reduces, via `kernel.map`
 functoriality, to the naturality square of `kerInfShiftPcatNatTrans`.  No
 `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — kerInfShiftKerCompπ natural in A
+@[implicit_reducible]
 noncomputable def kerInfShiftKerCompπNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInfShiftKerCompFunctor (k := k) H m ⟶ kerInfShiftKerQFunctor (k := k) H m where
   app A := kerInfShiftKerCompπ A H m
@@ -5218,6 +5222,7 @@ and `map` differing only by a proof-irrelevant `kernel.map` argument); the
 `eqToIso` bridge makes the identification syntactic so the splice below typechecks
 under the file's reduced-transparency setting. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
+@[implicit_reducible]
 noncomputable def kerInflationRecMiddleIso (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInflationFunctor (k := k) H (m + 2) ≅ kerInfShiftKerCompFunctor (k := k) H m :=
   kerInflationShiftNatIso (k := k) H m ≪≫
@@ -5229,6 +5234,7 @@ postcomposed with the inverse of the dimension-shift natural iso
 `kerInflationRecMiddleIso H m`.  Objectwise a monomorphism
 (`kerInflationRecMonoNatTrans_app_mono`).  No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — recursion mono ker Pcat ↪ ker(inf n), natural
+@[implicit_reducible]
 noncomputable def kerInflationRecMonoNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInfShiftKerPcatFunctor (k := k) H m ⟶ kerInflationFunctor (k := k) H (m + 2) :=
   kerInfShiftKerCompMonoNatTrans (k := k) H m ≫ (kerInflationRecMiddleIso (k := k) H m).inv
@@ -5240,6 +5246,7 @@ codomain `kerInfShiftKerQFunctor H m` is definitionally
 `shiftUpFunctor ⋙ kerInflationFunctor H (m+1)` (`kerInfShiftKerQFunctor_eq`).  No
 `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — recursion projection natural in A
+@[implicit_reducible]
 noncomputable def kerInflationRecπNatTrans (H : Subgroup G) [H.Normal] (m : ℕ) :
     kerInflationFunctor (k := k) H (m + 2) ⟶ kerInfShiftKerQFunctor (k := k) H m :=
   (kerInflationRecMiddleIso (k := k) H m).hom ≫ kerInfShiftKerCompπNatTrans (k := k) H m
@@ -5264,6 +5271,7 @@ short complex, hence objectwise exact
 (`kerInflationRecShortComplexFunctor_eval_exact`) with objectwise-mono left map.
 No `[Finite G]`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — recursive inflation-kernel SES natural in A
+@[implicit_reducible]
 noncomputable def kerInflationRecShortComplexFunctor (H : Subgroup G) [H.Normal] (m : ℕ) :
     ShortComplex (Rep k G ⥤ ModuleCat k) :=
   ShortComplex.mk (kerInflationRecMonoNatTrans (k := k) H m)

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.snakeTargetInducedMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] snakeTargetInducedMap` after the def in the already-landed CFT/ClassFormations/TateProfiniteZeroSnakeTargetProjection.lean (signature text untouched); full `lake build` green.",
+   "outcome": "`snakeTargetInducedMap` leaves the load-bearing set of unSnakeZeroResExactRaw (TateLESBoundaryZeroSnakeExactInput); the residual is Mathlib's `ShortComplex.SnakeInput.L₂'` (upstream), annotated.",
+   "evidence": "seamcheck on CFT.ClassFormations.TateLESBoundaryZeroSnakeExactInput: unSnakeZeroResExactRaw needs_ours [snakeTargetInducedMap] -> []; full lake build: Build completed successfully."
+  }
+ ],
+ "reason": "Transparent composite of known maps: `(unSnakeL₃X₁Iso …).inv ≫ (normSnakeInputUN …).L₃.f ≫ (snakeTargetπ₂Iso …).hom` (iso relabels around `L₃.f`).",
+ "task": "port-classformations-l44-1",
+ "date": "2026-10-05"
+}

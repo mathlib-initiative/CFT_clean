@@ -8943,5 +8943,12 @@
    "QuotientGroup.quotientQuotientEquivQuotient"
   ],
   "note": "Map-fold lemma (`coinflationHomology_eq`, `← groupHomology.map_comp`, `map_congr`) over three coinvariant layers. Coefficient leg repointed onto the API chain (`Rep.resMap_hom_toLinearMap`, `infCoinvCoeffIso_inv_hom_apply` ×4, `toCoinvariantsMkQ_hom_apply`, `infCoinvInverse_mk_mk` ×4) instead of the terminal `rfl`: no CFT constant is load-bearing. Residual: the same `toCoinvariantsMkQ : A ⟶ A.toCoinvariants S` vs `A ⟶ Rep.res (mk' S) (A.quotientToCoinvariants S)` mismatch of Mathlib's `groupHomology.coinfNatTrans`, plus `QuotientGroup.quotientQuotientEquivQuotient` inside the `Rep.res e.toMonoidHom` objects and its `DFunLike.coe` in the group leg. Evidence: `python3 scripts/seamprobe.py CFT.ProfiniteCohomology.Deflation coinflationHomology_comp coinflationHomology_thirdIso_naturality infCoinvCoeffIso_inv_hom_apply toCoinvariantsMkQ_hom_apply` then `lake env lean .lake/seamprobe.lean` (raw rows, .lake/probe3.log): needs_ours [] (before: infCoinvCoeffIso, infCoinvCoeffLinearEquiv, infCoinvInverse, infCoinvWLift), needs minus dashboard/convention.json; the two new API lemmas re-check OK. Task port-debt-profinitecohomology-deflation-1 (session 3)."
+ },
+ "CFT.ClassFormations.TateLESBoundaryZeroSnakeExactInput::backward.isDefEq.respectTransparency.types=false::unSnakeZeroResExactRaw": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.SnakeInput.L₂'"
+  ],
+  "note": "The short-complex morphism `φ : S.L₂' ⟶ mk δ̄_V β_V` has components typed against `S.L₂'.X₁/X₂/X₃`; the `Epi`/`IsIso`/`Mono` instances for them (`unSnakeL₀X₃Iso.hom ≫ unSnakeQ`, `unSnakeL₃X₁Iso.hom`, `snakeTargetπ₂Iso.hom`) are only found when Mathlib's plain def `ShortComplex.SnakeInput.L₂'` (`mk S.δ S.L₃.f`) unfolds in instance types. Removing the marker: `failed to synthesize instance of type class Epi ((unSnakeL₀X₃Iso …).hom ≫ unSnakeQ A'' U)` (and `IsIso`, `Mono`). The CFT definition the proof needed (`snakeTargetInducedMap`) is now `@[implicit_reducible]` (dashboard/definitions/CFT.ClassFormations.snakeTargetInducedMap.json); seamcheck needs_ours = []."
  }
 }

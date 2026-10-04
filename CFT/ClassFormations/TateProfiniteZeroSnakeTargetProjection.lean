@@ -99,6 +99,10 @@ noncomputable def snakeTargetInducedMap (A' A A'' : Rep k G) (i : A' ⟶ A) (j :
     ≫ (normSnakeInputUN A' A A'' i j hij hexact hmono U hsurj).L₃.f
     ≫ (snakeTargetπ₂Iso A' A A'' i j hij hexact hmono U hsurj).hom
 
+-- A transparent composite of known maps (iso relabels around `L₃.f`): consumers may see
+-- through it at `.implicit` transparency.
+attribute [implicit_reducible] snakeTargetInducedMap
+
 /- **Characterisation of the shared `i`-induced snake-target cokernel-row map**
 (element form, on layer classes) — docstring for `snakeTargetInducedMap_layerQuotMap_mk`
 below; kept as a block comment because the two projection helper lemmas intervene.

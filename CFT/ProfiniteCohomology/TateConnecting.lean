@@ -692,6 +692,7 @@ composite tensored with `ℤ_p`. The `H¹` target is unchanged
 (`tateProfinitePadic S.X₁ p 1`, a colimit where `⊗ ℤ_p` is faithful). -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: `δ_p` re-homed out of `A''^G ⊗ ℤ_p`)
 -- blueprint.tex profinite-cohom:topology (ii)
+@[implicit_reducible]
 noncomputable def tateProfiniteδPSeamZero (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     (U₀ : OpenNormalSubgroup G)
     (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))

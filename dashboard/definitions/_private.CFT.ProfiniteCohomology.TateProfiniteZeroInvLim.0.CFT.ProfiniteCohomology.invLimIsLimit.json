@@ -1,0 +1,14 @@
+{
+ "definition": "_private.CFT.ProfiniteCohomology.TateProfiniteZeroInvLim.0.CFT.ProfiniteCohomology.invLimIsLimit",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in its defining module CFT/ProfiniteCohomology/TateProfiniteZeroInvLim.lean",
+   "outcome": "works: the definition no longer appears in needs_ours of the SeamPSylowForward consumers",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/spf.json CFT.ProfiniteCohomology.SeamPSylowForward: needs_ours of tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow / _of_pDivisible shrank to ['CFT.ProfiniteCohomology.tateProfinite'] (before the tag the gate listed _private.CFT.ProfiniteCohomology.TateProfiniteZeroInvLim.0.CFT.ProfiniteCohomology.invLimIsLimit as missing a verdict); lake build CFT.ProfiniteCohomology.SeamPSylowForward green, full lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: an `IsLimit` structure whose only data field `lift` is `ModuleCat.ofHom` of the bundled `invLimLiftHom` (fac/uniq are proofs); exposing it lets the already-tagged `tateProfinite_zero_addEquiv_invLim` / `invLimCone` chain reduce at .implicit",
+ "task": "port-profinitecohomology-l35-1",
+ "date": "2026-10-04"
+}

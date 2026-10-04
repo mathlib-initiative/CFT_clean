@@ -5926,6 +5926,15 @@
   "task": "port-profinitecohomology-l08-2",
   "date": "2026-10-02"
  },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::upstream::coinflation_slide_compat_seam_shapiro": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology.functor"
+  ],
+  "note": "RELOCATED, not reduced: the dead `set_option maxHeartbeats 800000 in` flag was removed (with both cores sealed the proof fits the default heartbeat budget; full build green), but the `.implicit` re-check still fails on a Mathlib constant only: the `(groupHomology.functor k (G ⧸ U) n).map (quotientToCoinvariantsIndCorLayerShapiroIsoSealed A U K).hom` argument seam, where the functor-image morphism is matched against the `groupHomology.map` spelling. No `CFT` constant is load-bearing (seamcheck `needs_ours` = []). Same precedent as `Deflation::upstream::modifiedHomologyZeroToHomologyZero_mono`.",
+  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "date": "2026-10-04"
+ },
  "CFT.ClassFormations.RestrictedDeflationNeg::backward.isDefEq.respectTransparency.types=false::moduleCatHomologyIso_hom_mkQ_of_π": {
   "cause": "upstream",
   "needs": [

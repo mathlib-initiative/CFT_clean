@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.homRelabelEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`relabelStandardHomComplexIso_hom_f_apply` closes with `exact homRelabelEquiv_apply …` (the existing rfl-api lemma) instead of a bare `rfl`, which seamcheck had flagged as a hidden `ours` seam on `homRelabelEquiv`.",
+   "outcome": "The definition is in no `needs` set of CFT.Foundations.TateCorHomComplexRelabel; module green, full `lake build` green.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams1.json CFT.Foundations.TateCorHomComplexRelabel: before 3 declared (needs_ours incl. this definition) / hidden ours 0; after 0 declared, hidden ours 0, every remaining failing row's needs ⊆ dashboard/convention.json (linearYoneda, HomologicalComplex.op/opFunctor, Linear.leftComp, LinearEquiv.toModuleIso, Representation.trivial)."
+  }
+ ],
+ "reason": "Already has the rfl-api `homRelabelEquiv_apply`; consumers should use it.",
+ "task": "port-debt-foundations-tatecorhomcomplexrelabel-1",
+ "date": "2026-10-04"
+}

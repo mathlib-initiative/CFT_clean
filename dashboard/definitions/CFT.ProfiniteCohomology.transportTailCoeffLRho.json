@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.transportTailCoeffLRho",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "attribute [implicit_reducible] transportTailCoeffLRho (transparent wrapper: the composite `transportTailCoeffLSigma A U K ≫ (indEquivRes e D₀).inv` of two existing morphisms, no new data, no choice); standalone attribute line after the def so the recorded signature stays byte-identical to port-source",
+   "outcome": "seam removed from the load-bearing set: the declared row transportTailCoeffL_hom_mk (CorLayerCoeffTransportRep) had needs_ours {transportTailCoeffLRho, transportTailCoeffLSigma, indEquivResLinearEquiv}; with the tag it has needs_ours {} (its remaining needs are Mathlib-only, annotated `upstream`). transportTailCoeffLSigma and indEquivResLinearEquiv only appeared because Rho's body was unfolded, so they leave the set too. Full lake build green (4771 jobs).",
+   "evidence": "dashboard/tools/seamcheck.py --assume CFT.ProfiniteCohomology.transportTailCoeffLRho,CFT.ProfiniteCohomology.homologyRes on CorLayerCoeffTransportRep + HomologyRestrictionDelta (.lake/whatif1.json): transportTailCoeffL_hom_mk needs_ours [] ; gate run .lake/port-seams.json confirms"
+  }
+ ],
+ "reason": "Transparent composite wrapper, tagged in its defining module.",
+ "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
+ "date": "2026-10-04"
+}

@@ -276,6 +276,13 @@ noncomputable def transportTailCoeffLRho :
     ≫ (indEquivRes (corLayerEquiv K U)
         (quotientToCoinvariants (Rep.res K.subtype A) (U.subgroupOf K))).inv
 
+-- A transparent composite of known maps (`σ ≫ (indEquivRes e D₀).inv`, no new data): tagged so
+-- `transportTailCoeffL_hom_mk`'s `Rep.indMap_mk` step does not need it unfolded at `.implicit`
+-- (seamcheck `--assume` what-if, `.lake/whatif1.json`: that row's `needs_ours` goes from
+-- {transportTailCoeffLRho, transportTailCoeffLSigma, indEquivResLinearEquiv} to {}).  Standalone
+-- `attribute` line so the `def`'s recorded signature stays byte-identical to the port source.
+attribute [implicit_reducible] transportTailCoeffLRho
+
 /-- **A candidate LHS coefficient morphism** `Φ_L : A_U ⟶ transportTailCoeffShared`
 in `Rep (G ⧸ U)`, built as
 

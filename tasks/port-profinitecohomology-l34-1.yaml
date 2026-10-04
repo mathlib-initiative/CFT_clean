@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l34-1
 title: "Port 5 ProfiniteCohomology module(s), import level 34, slab 14: ContinuousInfResErrorLayerColim, ContinuousInfResRecSES, ContinuousInfResUSideColimitConjIntrinsic, SeamStabBridgeDelta, TateSeamH1TargetBridge"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l34-1-1, port-classformations-l33-2, port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l03-1, port-profinitecohomology-l04-1, port-profinitecohomology-l08-2, port-profinitecohomology-l32-1, port-profinitecohomology-l33-1, port-ruling-contcohom-toprep]
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
@@ -57,6 +57,16 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-07 session 2 (worker): ContinuousInfResRecSES landed here (the child port-profinitecohomology-l34-1-1, filed
+  in session 1, never reached port/cft; its work is done in this contribution and it is marked complete). All 5
+  modules present, green, 0 warnings. RecSES: 13 local `layerKerInf*` wrappers and 17 Foundations change-map wrappers
+  tagged `@[implicit_reducible]` (list and evidence: the child's notes and dashboard/definitions/<name>.json);
+  markers 8 -> 3, the 3 kept upstream-only and annotated; no RecSES seamcheck row names a CFT constant.
+  Lessons:
+  - Next time a module needs a child task for its seam work, keep the child's work inside the parent's contribution
+    if it fits: session 1's `blocked` contribution (4 modules + a staged draft + the child) was absent from port/cft at
+    session 2, so the child never became dispatchable and the parent was re-dispatched behind it.
+  - See the child's notes for the batch-tag and dead-marker lessons (not repeated here).
   2026-10-06 session 1 (worker): 4 of 5 modules landed, green, 0 warnings, marker-free; ContinuousInfResRecSES split
   to child task port-profinitecohomology-l34-1-1 (staged, fully ported and warning-free, at
   tasks/sources/drafts/ContinuousInfResRecSES.lean; it needs ~28 per-definition verdicts — a session of its own).

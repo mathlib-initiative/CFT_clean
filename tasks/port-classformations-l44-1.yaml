@@ -68,6 +68,18 @@ notes: |
   `snakeTargetInducedMapA_naturality` (not needed). Leg-3 calc golfed; three-question comments on the 3 proofs > 40 lines.
   Unused hypotheses of `unSnakeδFactoredLimit_leg1/2_continuous` silenced with `have _ := h` (TechDebt §C binder-names
   rule): `hij hexact hmono` (leg1) and `h` (leg2) are unused in the source statements — listed for Edison.
+  Review round 1 (§C18 sweep): in `unSnakeZeroResExactRaw` the `have hraw := rfl; rw [hraw]` bridge and the two
+  `change` restatements of `comm₁₂`/`comm₂₃` are gone: now `rw [SnakeInput.L₂'_f, Category.assoc,
+  unSnakeδFactored_q_comp, unSnakeδ_U, unSnakeδRaw]; exact Iso.hom_inv_id_assoc _ _` (resp. `rw [L₂'_g]; simp only
+  [snakeTargetInducedMap]; exact Iso.hom_inv_id_assoc _ _`). The `exact` is needed: `simp only`/`rw
+  [Iso.hom_inv_id_assoc]` fail because the goal objects stay `S.L₂'.X₁`, not `S.L₀.X₃` ("not type-correct under
+  implicit"), and `dsimp only [L₂'_X₁, L₂'_X₂, L₂'_f]` makes no change on them; that is the Mathlib `L₂'` seam the
+  annotation already records. Seamcheck afterwards: `needs = [SnakeInput.L₂']`, `needs_ours = []`, so the annotation
+  is unchanged. FactoredLimitContinuity: `change` → `rw [unSnakeδFactoredLimit]` (works despite the `haveI`).
+  CoeffCompZero:125 `change` kept, with a comment: `simp only [layerTateZeroCoeffNatTrans, ModuleCat.hom_ofHom,
+  layerTateZeroCoeffMap]` reaches the `mapQ` goal, but `rw [Submodule.mapQ_apply]` then reports "did not find an
+  occurrence" because `Quotient.mk c` still has the `ModuleCat` carrier type. Gate re-run: GATE PASS (hidden ours 0,
+  declared ours 1).
   Lessons:
   - Next time, test whether a `set_option backward.isDefEq.respectTransparency.types false in` or `maxHeartbeats`
     override inherited from the source is still load-bearing by deleting it and building: two of three here were dead
@@ -77,6 +89,9 @@ notes: |
     (here a `change`), which `rw [<def>_val_apply]` then fixes.
   - Watch for `dashboard/annotations.json` not being globally sorted: insert at the first larger key, never re-sort
     (re-sorting rewrote 14k lines).
+  - Next time, when `rw [Iso.hom_inv_id_assoc]` misses after `rw [SnakeInput.L₂'_f]`, the cause is that the implicit
+    objects are still `S.L₂'.X₁`. Close with `exact Iso.hom_inv_id_assoc _ _` rather than a `change` restating the
+    goal.
   2026-09-29 (operator re-level): `CFT/ClassFormations/NakayamaTatePosColimitLeg.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 67. Moved to `port-classformations-l67-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonposRelativeNTNatural.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 67. Moved to `port-classformations-l67-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 44).

@@ -6826,10 +6826,10 @@ private lemma modHomIso_tateNegOneToH0_H0Iso_mk (A : Rep k G) [Finite G]
           = Submodule.Quotient.mk (⟨a, hcyc⟩ : LinearMap.ker (normShortComplex A).g.hom)
         from rfl,
       hBrel, ShortComplex.homologyMapIso_inv, hnat, hcyceq, hDrel]
-    -- the two sides differ only in the `homologyIsoSc'` degree witnesses
-    -- (`modifiedHomologyZeroIsoTateNegOne._proof_4/5` vs this statement's `by simp`), which
-    -- `rw`'s closing reducible `rfl` does not identify; the `.implicit` re-check names no CFT
-    -- constant (scripts/seamprobe.py)
+    -- the two sides are typed in `(tateCohomologyFunctor (-1)).obj A` resp.
+    -- `(tateComplex A).homology (-1)` (plain Mathlib def, the upstream seam of this lemma);
+    -- `rw`'s reducible `rfl` does not unfold it, `with_implicit rfl` does (the `.implicit`
+    -- re-check names no CFT constant, scripts/seamprobe.py)
     rfl
   have hkey : (tateNegOneToH0 A).hom
       (((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom

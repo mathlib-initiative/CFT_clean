@@ -314,9 +314,10 @@ notes: |
   - `hARG`'s opening `change`: DONE, though not by the table's route. The `_hom` rfl lemma is ruled out by the session-5
     5222 finding (ill-typed at `.implicit`). Instead `rw [modifiedHomologyZeroIsoTateNegOne, Iso.trans_hom ×3,
     Iso.symm_hom ×3, ModuleCat.hom_comp ×3, LinearMap.comp_apply ×3, …]` (the def is tagged `implicit_reducible`),
-    plus a closing `rfl`: the two sides differ only in the `homologyIsoSc'` degree witnesses
-    (`modifiedHomologyZeroIsoTateNegOne._proof_4/5` vs the statement's `by simp`), which `rw`'s reducible `rfl` leaves
-    open. `change` count 64 → 62 (non-comment lines).
+    plus a closing `rfl`: the two sides are typed in `(tateCohomologyFunctor (-1)).obj A` resp.
+    `(tateComplex A).homology (-1)` (plain Mathlib def, the upstream seam of this lemma), which `rw`'s reducible `rfl`
+    does not unfold; `with_implicit rfl` closes it (session 7 correction, per review round 2: the earlier claim that the
+    `homologyIsoSc'` degree witnesses blocked it was wrong — proof irrelevance identifies them even at reducible). `change` count 64 → 62 (non-comment lines).
   - Flag retest: `python3 scripts/seamprobe.py CFT.ProfiniteCohomology.Deflation modHomIso_tateNegOneToH0_H0Iso_mk` →
     FAIL, needs_ours [] (minimal needs: tateCohomologyFunctor, tateComplexFunctor, ConnectData.cochainComplex,
     shortComplexFunctor', Submodule.quotEquivOfEq, Quot.congr, …; all Mathlib). The flag-free build fails in 5 places
@@ -333,6 +334,8 @@ notes: |
   - Watch for statements that cross spellings (`(tateCohomologyFunctor n).obj A` vs `(tateComplex A).homology n`,
     `(qtiF U).obj A` vs `A.quotientToInvariants U`): an `_inv`/`_hom` rfl lemma across them builds marker-free but is
     ill-typed at `.implicit` and relocates nothing — check the consumer's own statement first; such flags are upstream.
+    The same spelling is what blocks a terminal `rfl` after an `rw` chain: run `with_reducible rfl` there and read the
+    failure before writing the reason (proof witnesses never block it — proof irrelevance holds at reducible).
   - Watch for the gate's "inherited" exemption being text identity with the merge base (keyword to next top-level command):
     any edit inside an unflagged theorem, or removing a `set_option … in` line directly below one, surfaces its old hidden
     `ours` row; seamprobe before committing a removed marker (raw rows: `lake env lean .lake/seamprobe.lean`; col 10 is

@@ -101,8 +101,6 @@ notes: |
   - `omit` lines added only where the unused-section-variable linter fired (instances genuinely unused).
 
   Lessons:
-  - Next time, when an `open X (a b c)` line names one retired constant, expect *every* name in it to
-    report "Unknown identifier": fix the open line first, the other errors are cascades.
   - Next time, run the marker-removal probe (delete every `set_option … in`, rebuild once, restore the
     ones whose declarations error) after tagging the module's wrappers: here it dropped 3 of 4 markers in
     ShiftLayerLeft in one build.
@@ -117,4 +115,5 @@ notes: |
     seamcheck `needs_ours` for that theorem (not a standalone run on a stale build): tagging an upstream
     wrapper chain (here tateProfinite_zero_addEquiv_invLim) exposes the next private definition in it.
   - Watch for `omit … in` placement: it must precede the docstring (above any `-- blueprint` line that
-    follows the docstring), else "unexpected token 'omit'; expected 'lemma'".
+    follows the docstring), else "unexpected token 'omit'; expected 'lemma'". Likewise an `open X (a b c)`
+    line naming one retired constant makes *every* name in it "Unknown identifier": fix that line first.

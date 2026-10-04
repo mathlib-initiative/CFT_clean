@@ -8777,5 +8777,139 @@
   "cause": "perf",
   "needs": [],
   "note": "Kept budget: hbprof measures 435928 heartbeats (units of 1000; `python3 dashboard/tools/hbprof.py CFT/ProfiniteCohomology/Deflation.lean deflation_thirdIso_naturality_profinite_negOne`, task port-debt-profinitecohomology-deflation-1, after the session-1 erw→rw rewrite), above the default 200000 and far above the 150000 headroom compile, so the budget cannot be dropped."
+ },
+ "CFT.ProfiniteCohomology.SeamStabBridge::backward.isDefEq.respectTransparency=false::tateProfiniteZeroPSylow_stab_bridge_factor12": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateProfinite"
+  ],
+  "note": "The seam sits in port-source's statement, not in the proof: `(tateProfiniteMap S.X₂ S.X₃ S.g 0).hom (w : ↥(tateProfinite S.X₂ 0))` elaborates the coercion through the degree-0 unfolding of `tateProfinite` (seamcheck: ARG `(eqToHom ⋯).hom' ↑w` : `↑(limit (tateProfiniteDiagram S.X₂ 0 ⋯))` ≠ `↑(tateProfinite S.X₂ 0)`). `tateProfinite` has an api-lemma verdict (dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json, task port-profinitecohomology-l32-1); the statement is fixed by the port, so the seam cannot be removed here. Also carries `maxHeartbeats 400000` (the closing `exact hF2` unifies through the nested primary-component carriers; measured: fails at the 200k default). Task port-profinitecohomology-l33-1.",
+  "task": "port-profinitecohomology-l33-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.SeamStabBridge::backward.isDefEq.respectTransparency=false::tateProfiniteZeroPSylow_stab_bridge_map_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateProfinite"
+  ],
+  "note": "Same statement-level seam as `tateProfiniteZeroPSylow_stab_bridge_factor12`: port-source's statement applies `(tateProfiniteMap S.X₂ S.X₃ S.g 0).hom` to `(w : ↥(tateProfinite S.X₂ 0))`, which elaborates through the degree-0 unfolding of `tateProfinite` (api-lemma verdict, task port-profinitecohomology-l32-1). The proof's own `rfl` ladder (`hbA`/`hbB`) was removed by tagging the carrier `tateProfiniteZeroPSylow_stab_bridge` `@[implicit_reducible]` and unfolding it with `simp only`; the statement seam remains. Task port-profinitecohomology-l33-1.",
+  "task": "port-profinitecohomology-l33-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.TateSeamH1System::backward.isDefEq.respectTransparency.types=false::seamConnectingNatTrans_comp_seamRightNatTrans_app": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "inhomogeneousCochains.d",
+   "LinearMap.ofClass",
+   "Representation.ofQuotient",
+   "groupCohomology",
+   "HomologicalComplex.shortComplexFunctor'",
+   "Quiver.Hom",
+   "Rep.quotientToInvariantsFunctor",
+   "Zero.zero",
+   "CategoryTheory.ConcreteCategory.hom",
+   "Subgroup.subtype",
+   "CochainComplex.of.d",
+   "groupHomology.inhomogeneousChains.d",
+   "Quotient.map₂",
+   "Representation.invariants",
+   "Add.add",
+   "HomologicalComplex.shortComplexFunctor",
+   "NatCast.natCast",
+   "groupCohomology.functor",
+   "groupCohomology.cochainsMap",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Quotient.mk",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.homology",
+   "HasQuotient.Quotient",
+   "SetLike.coe",
+   "Quotient",
+   "HAdd.hAdd",
+   "CategoryTheory.ConcreteCategory.ofHom",
+   "Representation.subrepresentation",
+   "QuotientGroup.Quotient.group._aux_4",
+   "tateComplexConnectData",
+   "CategoryTheory.CategoryStruct.comp",
+   "Submodule.subtype",
+   "ChainComplex.of.d",
+   "HomologicalComplex.homologyMap",
+   "LinearMap.codRestrict",
+   "OfNat.ofNat",
+   "HomologicalComplex.homology",
+   "DFunLike.coe",
+   "CategoryTheory.ShortComplex.homologyData",
+   "Set"
+  ],
+  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: the `calc` fails (\"failed to synthesize `Trans` instance Trans Eq Eq\" at l.278) and `rw` of `Category.assoc` finds no `(?f ≫ ?g) ≫ ?h` (l.279): the steps relate morphisms between `(S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).X₁`-spelled and `Rep.quotientToInvariants`-spelled `tateCohomology`/`groupCohomology` objects, which only agree after unfolding `Rep.quotientToInvariantsFunctor`, `tateCohomologyFunctor`/`groupCohomology` and the homology API listed in `needs`.",
+  "task": "port-profinitecohomology-l33-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.TateSeamH1System::backward.isDefEq.respectTransparency.types=false::tateCohFunctor_one_map_eq": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "groupCohomology",
+   "HomologicalComplex.shortComplexFunctor'",
+   "Quiver.Hom",
+   "TateCohomology.isoGroupCohomology",
+   "HomologicalComplex.homologyMapIso",
+   "CochainComplex.ConnectData.homologyIsoPos",
+   "HomologicalComplex.shortComplexFunctor",
+   "NatCast.natCast",
+   "groupCohomology.functor",
+   "HomologicalComplex.restriction",
+   "CochainComplex.ConnectData.cochainComplex",
+   "tateComplexFunctor",
+   "HomologicalComplex.restrictionHomologyIso",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.homology",
+   "HomologicalComplex.natIsoSc'",
+   "HomologicalComplex.homologyIsoSc'",
+   "tateComplexConnectData",
+   "CategoryTheory.CategoryStruct.comp",
+   "HomologicalComplex.restriction.sc'Iso",
+   "CochainComplex.ConnectData.restrictionGEIso",
+   "HomologicalComplex.homologyMap",
+   "OfNat.ofNat",
+   "HomologicalComplex.homology",
+   "DFunLike.coe",
+   "CategoryTheory.ShortComplex.homologyMap",
+   "CochainComplex.ConnectData.d",
+   "CategoryTheory.ShortComplex.homologyData",
+   "CategoryTheory.ShortComplex.homologyMapIso"
+  ],
+  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: the `rw` to `?g = ?f ≫ Iso.inv ?α` (l.1012) finds no occurrence: `(TateCohomology.isoGroupCohomology 1).app A` has type `(tateCohomologyFunctor ↑1).obj A ≅ (groupCohomology.functor ℤ H 1).obj A`, which matches `tateCohomology A ↑1 ≅ groupCohomology A 1` only after unfolding Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor`/`groupCohomology.functor` and the `ConnectData` homology isos in `needs`.",
+  "task": "port-profinitecohomology-l33-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.TateSeamH1System::backward.isDefEq.respectTransparency.types=false::tateδ_tateInflationMapH1_range_eq_layerδ": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: `simp` makes no progress (l.491; \"target expression is not type-correct under the `implicit` transparency level\"): `tateInflationMapH1 hVU₀` has source `tateCohomology (S.X₁.quotientToInvariants U₀) 1`, the layer `δ` has target `tateCohomology (S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).X₁ 1` (seamcheck ARG mismatch on `tateInflationMapH1`).",
+  "task": "port-profinitecohomology-l33-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.TateSeamH1System::backward.isDefEq.respectTransparency=false::seamConnectingNatTrans": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Marker on the def (its `naturality` field); seamcheck does not list defs, so `needs` is read off the measured failure: without the marker `rw [Category.assoc, Category.assoc, h]` fails with \"Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h ... The target expression is not type-correct under the `implicit` transparency level\" (line 194, measured 2026-10-04). The component `TateCohomology.δ (layerShortExact …) 0 ≫ (Ĥ¹ ≅ H¹).hom ≫ inflationMap` lives between objects spelled `(S.map (Rep.quotientToInvariantsFunctor ℤ U₀)).Xᵢ` (from the SES) and `Rep.quotientToInvariants S.Xᵢ U₀` (from the comparison iso / `finiteLayerSystem`), identified only by unfolding Mathlib's `Rep.quotientToInvariantsFunctor` — the same need seamcheck reports for `seamConnectingNatTrans_app_range_eq_layerδ`. The CFT wrappers on the path (`seamSourceConst`, `restrictedFiniteLayerSystem` abbrevs, `finiteLayerSystem` implicit_reducible) are already transparent; also tried a `simp only [Functor.const_obj_map, Category.id_comp, Category.assoc, h]` proof: `Category.id_comp`/`assoc` do not fire for the same object mismatch.",
+  "task": "port-profinitecohomology-l33-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.TateSeamH1System::backward.isDefEq.respectTransparency=false::seamConnectingNatTrans_app_range_eq_layerδ": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "seamcheck (.lake/port-seams.json): declared, needs_ours = [] — only Mathlib definitions unfold. Measured 2026-10-04 by deleting the marker: `rw [Category.assoc …]` finds no `(?f ≫ ?g) ≫ ?h` (l.521): same `Rep.quotientToInvariantsFunctor` object mismatch between the layer `δ` and `tateInflationMapH1 hVU₀` as `tateδ_tateInflationMapH1_range_eq_layerδ`.",
+  "task": "port-profinitecohomology-l33-1",
+  "date": "2026-10-04"
  }
 }

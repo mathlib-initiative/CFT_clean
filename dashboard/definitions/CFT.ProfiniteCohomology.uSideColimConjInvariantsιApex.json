@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideColimConjInvariantsιApex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConj.lean (signature untouched); rebuilt the dependents (`lake build CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConj` green, 0 warnings) and re-ran seamcheck.",
+   "outcome": "seam removed: no failing theorem of CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConj has the definition in needs_ours any more",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConj: before the tag the definition was in the recorded set of failing rows (e.g. uSideLayerInvariantsColimForward_ι / _comp_incl / uSideColimConjNatTrans_one / uSideLayerInvariantsToDiagram_app_mono); after the tag (.lake/s6.json) it is in no row's needs_ours (uSideLayerInvariantsColimForward_ι now needs only Mathlib's LinearMap.codRestrict)."
+  }
+ ],
+ "reason": "Transparent wrapper: `ModuleCat.ofHom` of the invariants `Submodule.subtype` of `uSideColimConjRepresentation`.",
+ "task": "port-profinitecohomology-l33-1",
+ "date": "2026-10-03"
+}

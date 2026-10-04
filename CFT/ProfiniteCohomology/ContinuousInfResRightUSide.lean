@@ -202,6 +202,19 @@ noncomputable def uSideLayerInvariantsRightMap {V V' : LayerInfResIndexCat U}
 
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
     [TotallyDisconnectedSpace G] in
+/-- The RHS transition map on an invariant class is `layerRangeInflMap` on its underlying
+class. -/
+-- blueprint.tex triviality:sylow (2)
+theorem uSideLayerInvariantsRightMap_apply_coe {V V' : LayerInfResIndexCat U}
+    (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G))
+    (x : uSideLayerInvariantsObj A U n V) :
+    ((uSideLayerInvariantsRightMap A U n h) x).1
+      = (layerRangeInflMap A (↑U : Subgroup G) h n).hom x.1 := by
+  simp only [uSideLayerInvariantsRightMap, ModuleCat.hom_ofHom]
+  exact LinearMap.coe_restrict_apply _ x
+
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+    [TotallyDisconnectedSpace G] in
 /-- Identity law for the RHS transition map. -/
 -- blueprint.tex triviality:sylow (2)
 theorem uSideLayerInvariantsRightMap_refl {V : LayerInfResIndexCat U} :
@@ -243,6 +256,9 @@ maps.  This is the target of the parent task's term-wise natural iso; it mirrors
 the abstract `layerInfResRight` with the `(layerHom ↑U V).range` encoding of the
 layer subgroup `U/V`. -/
 -- blueprint.tex triviality:sylow (2) — the ↥U-side invariants RHS functor
+-- `@[implicit_reducible]`: a transparent wrapper — a `Functor` literal with `obj` the known
+-- `uSideLayerInvariantsObj` and `map` the known `uSideLayerInvariantsRightMap` (laws are proofs).
+@[implicit_reducible]
 noncomputable def uSideLayerInvariantsSystem : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := uSideLayerInvariantsObj A U n V
   map {P Q} f := uSideLayerInvariantsRightMap A U n
@@ -256,6 +272,16 @@ omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSp
 @[simp]
 theorem uSideLayerInvariantsSystem_obj (V : LayerInfResIndexCat U) :
     (uSideLayerInvariantsSystem A U n).obj V = uSideLayerInvariantsObj A U n V :=
+  rfl
+
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+    [TotallyDisconnectedSpace G] in
+/-- The transition map of `uSideLayerInvariantsSystem` is `uSideLayerInvariantsRightMap`. -/
+-- blueprint.tex triviality:sylow (2)
+theorem uSideLayerInvariantsSystem_map {P Q : LayerInfResIndexCat U} (f : P ⟶ Q) :
+    (uSideLayerInvariantsSystem A U n).map f = uSideLayerInvariantsRightMap A U n
+      (show (Q.obj.unop : Subgroup G) ≤ P.obj.unop from
+        fun _ hx => (leOfHom ((layerInfResIndex U).ι.map f).unop) hx) :=
   rfl
 
 /-! ### Per-layer object isomorphism `layerInfResRightObj ≅ uSideLayerInvariantsObj`

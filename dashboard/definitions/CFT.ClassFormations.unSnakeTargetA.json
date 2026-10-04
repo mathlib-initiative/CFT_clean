@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetA",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnakeExactInput.lean (new module this task), rebuild, re-run seamcheck.",
+   "outcome": "seams removed in unSnakeTargetATransition_self / _comp / _cokernelπ (hidden ours) and snakeTargetInducedMapA_naturality (its `respectTransparency.types` marker is no longer needed and was dropped).",
+   "evidence": "seamcheck .lake/seams.json -> .lake/seams2.json on CFT.ClassFormations.TateLESBoundaryZeroSnakeExactInput: hidden_needs_ours 3 -> 0; module builds without warnings."
+  }
+ ],
+ "reason": "Transparent carrier wrapper: `cokernel (ModuleCat.ofHom (unLayerNorm A U))`, the codomain alias of `snakeTargetInducedMap`; statements compose `cokernel.π (ofHom (unLayerNorm A V))` with maps out of `unSnakeTargetA A V`, which only typechecks through the unfolding. No perf regression measured (module builds in ~5 s).",
+ "task": "port-classformations-l44-1",
+ "date": "2026-10-05"
+}

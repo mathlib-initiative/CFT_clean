@@ -130,8 +130,12 @@ noncomputable def fixedRepCoeffSystem (A : Rep.{u, u, u} k G) :
 
 /-- **The per-layer short complex object** at a layer `V ≤ U`: the abstract
 recursion SES `kerInflationRecShortComplexFunctor (U⧸V) m` evaluated at the
-coefficient `Φ V`. -/
+coefficient `Φ V`.
+
+`@[implicit_reducible]`: a transparent wrapper — a functor image —
+`(kerInflationRecShortComplexFunctor (U⧸V) m).map` of the evaluation at `Φ V`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — layer SC object at coefficient Φ V
+@[implicit_reducible]
 noncomputable def layerKerInfSCObjΦ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
     (V : LayerInfResIndexCat U) :
     ShortComplex (ModuleCat.{u} k) :=
@@ -144,8 +148,12 @@ noncomputable def layerKerInfSCObjΦ (sys : LayerKerInfCoeffSystem (k := k) U) (
 /-- **The transition short-complex morphism** for `V' ≤ V`: the abstract
 change-of-group SES morphism `kerInflationRecShortComplexChange` along
 `q = G⧸V' ↠ G⧸V` at coefficient `Φ V`, post-composed with the coefficient-change
-functoriality of `kerInflationRecShortComplexFunctor (U⧸V') m` on `ι h`. -/
+functoriality of `kerInflationRecShortComplexFunctor (U⧸V') m` on `ι h`.
+
+`@[implicit_reducible]`: a transparent wrapper — a composite of two known maps — the change
+morphism `kerInflationRecShortComplexChange` and a functor image of `ι h`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — layer SC transition at coefficient Φ
+@[implicit_reducible]
 noncomputable def layerKerInfSCMapΦ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
     {V' V : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
@@ -211,9 +219,12 @@ theorem layerKerInfSCMapΦ_id (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ
               (layerImgQuot U (V.obj.unop : Subgroup G)) hc (sys.Φ V) m
           = 𝟙 _ := by
       apply CategoryTheory.ShortComplex.hom_ext
-      · exact CFT.Foundations.kerInfShiftKerPcatFunctorChange_change_id _ hc _ m
-      · exact CFT.Foundations.kerInflationFunctorChange_change_id _ hc _ (m + 2)
-      · exact CFT.Foundations.kerInflationShiftFunctorChange_change_id _ hc _ m
+      · rw [CFT.Foundations.kerInflationRecShortComplexChange_τ₁, ShortComplex.id_τ₁]
+        exact CFT.Foundations.kerInfShiftKerPcatFunctorChange_change_id _ hc _ m
+      · rw [CFT.Foundations.kerInflationRecShortComplexChange_τ₂, ShortComplex.id_τ₂]
+        exact CFT.Foundations.kerInflationFunctorChange_change_id _ hc _ (m + 2)
+      · rw [CFT.Foundations.kerInflationRecShortComplexChange_τ₃, ShortComplex.id_τ₃]
+        exact CFT.Foundations.kerInflationShiftFunctorChange_change_id _ hc _ m
     rw [hchange, Category.id_comp]
     -- The coefficient change is the identity (underlying linear map `id`).
     have hψid : ψ = 𝟙 (sys.Φ V) :=
@@ -250,12 +261,186 @@ theorem kerInflationFunctorChange_hom_congr {G₂ G₁ : Type u} [Group G₂] [G
   obtain rfl : ψ = ψ' := Rep.hom_ext (Representation.IntertwiningMap.ext hψ)
   rfl
 
+/-- The LEFT leg (`τ₁`) of the layer SC transition map: the change map
+`kerInfShiftKerPcatFunctorChange` along `q = G⧸V' ↠ G⧸V` at `Φ V`, then the
+coefficient change `ι h`. The API through which consumers read `layerKerInfSCMapΦ` componentwise. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — layer SC transition, LEFT leg
+theorem layerKerInfSCMapΦ_τ₁ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
+    {V' V : LayerInfResIndexCat U}
+    (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
+    haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+    (layerKerInfSCMapΦ U sys m h).τ₁
+      = CFT.Foundations.kerInfShiftKerPcatFunctorChange
+          (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
+            (MonoidHom.id G) (by simpa using h))
+          (layerImgQuot U (V'.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
+          (layerImgQuot_le_comap U h) (sys.Φ V) m
+        ≫ (CFT.Foundations.kerInfShiftKerPcatFunctor
+            (layerImgQuot U (V'.obj.unop : Subgroup G)) m).map (sys.ι h) :=
+  rfl
+
+/-- The MIDDLE leg (`τ₂`) of the layer SC transition map: the change map
+`kerInflationFunctorChange` along `q = G⧸V' ↠ G⧸V` at `Φ V`, then the coefficient change `ι h`.
+The API through which consumers read `layerKerInfSCMapΦ` componentwise. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — layer SC transition, MIDDLE leg
+theorem layerKerInfSCMapΦ_τ₂ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
+    {V' V : LayerInfResIndexCat U}
+    (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
+    haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+    (layerKerInfSCMapΦ U sys m h).τ₂
+      = CFT.Foundations.kerInflationFunctorChange
+          (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
+            (MonoidHom.id G) (by simpa using h))
+          (layerImgQuot U (V'.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
+          (layerImgQuot_le_comap U h) (sys.Φ V) (m + 2)
+        ≫ (CFT.Foundations.kerInflationFunctor
+            (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 2)).map (sys.ι h) :=
+  rfl
+
+/-- The RIGHT leg (`τ₃`) of the layer SC transition map: the change map
+`kerInflationShiftFunctorChange` along `q = G⧸V' ↠ G⧸V` at `Φ V`, then the coefficient change `ι h`.
+The API through which consumers read `layerKerInfSCMapΦ` componentwise. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — layer SC transition, RIGHT leg
+theorem layerKerInfSCMapΦ_τ₃ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
+    {V' V : LayerInfResIndexCat U}
+    (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
+    haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+    (layerKerInfSCMapΦ U sys m h).τ₃
+      = CFT.Foundations.kerInflationShiftFunctorChange
+          (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
+            (MonoidHom.id G) (by simpa using h))
+          (layerImgQuot U (V'.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
+          (layerImgQuot_le_comap U h) (sys.Φ V) m
+        ≫ (CFT.Foundations.shiftUpFunctor ⋙ CFT.Foundations.kerInflationFunctor
+            (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 1)).map (sys.ι h) :=
+  rfl
+
+/-- Composition law of the LEFT leg (`τ₁`) of the layer SC transition map, for
+`W ≤ V' ≤ V`; mirrors `layerKerInfLeftMap_comp`.  The coefficient change is moved past the second
+change map by its naturality, the two change maps compose group-functorially
+(`kerInfShiftKerPcatFunctorChange_change_comp`), and the result is matched by
+`kerInfShiftKerPcatFunctorChange_hom_congr` (the quotient maps agree pointwise, the coefficient
+changes by
+`ι_comp`). -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — layer SC transition composition, LEFT leg
+theorem layerKerInfSCMapΦ_τ₁_comp (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
+    {W V' V : LayerInfResIndexCat U}
+    (h₁ : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G))
+    (h₂ : (W.obj.unop : Subgroup G) ≤ (V'.obj.unop : Subgroup G)) :
+    (layerKerInfSCMapΦ U sys m h₁).τ₁ ≫ (layerKerInfSCMapΦ U sys m h₂).τ₁
+      = (layerKerInfSCMapΦ U sys m (h₂.trans h₁)).τ₁ := by
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+  have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
+  rw [layerKerInfSCMapΦ_τ₁, layerKerInfSCMapΦ_τ₁, layerKerInfSCMapΦ_τ₁]
+  slice_lhs 2 3 =>
+    rw [kerInfShiftKerPcatFunctorChange_naturality
+      (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
+        (MonoidHom.id G) (by simpa using h₂))
+      (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
+      (layerImgQuot_le_comap U h₂) (sys.ι h₁) m]
+  simp only [Category.assoc]
+  have hcc := CFT.Foundations.kerInfShiftKerPcatFunctorChange_change_comp
+      (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
+        (MonoidHom.id G) (by simpa using h₁))
+      (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
+        (MonoidHom.id G) (by simpa using h₂))
+      (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
+      (layerImgQuot U (V.obj.unop : Subgroup G))
+      (layerImgQuot_le_comap U h₁) (layerImgQuot_le_comap U h₂)
+      (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩) (sys.Φ V) m
+  slice_lhs 1 2 => rw [← hcc]
+  slice_lhs 2 3 => rw [← Functor.map_comp]
+  refine kerInfShiftKerPcatFunctorChange_hom_congr ?_ _ _ _
+    (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) m _ _ ?_
+  · ext g; rfl
+  · exact sys.ι_comp h₁ h₂
+/-- Composition law of the MIDDLE leg (`τ₂`) of the layer SC transition map, for
+`W ≤ V' ≤ V`; mirrors the degree-`m + 2` `kerInflationFunctor` leg.  The coefficient change is
+moved past the second
+change map by its naturality, the two change maps compose group-functorially
+(`kerInflationFunctorChange_change_comp`), and the result is matched by
+`kerInflationFunctorChange_hom_congr` (the quotient maps agree pointwise, the coefficient changes by
+`ι_comp`). -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — layer SC transition composition, MIDDLE leg
+theorem layerKerInfSCMapΦ_τ₂_comp (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
+    {W V' V : LayerInfResIndexCat U}
+    (h₁ : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G))
+    (h₂ : (W.obj.unop : Subgroup G) ≤ (V'.obj.unop : Subgroup G)) :
+    (layerKerInfSCMapΦ U sys m h₁).τ₂ ≫ (layerKerInfSCMapΦ U sys m h₂).τ₂
+      = (layerKerInfSCMapΦ U sys m (h₂.trans h₁)).τ₂ := by
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+  have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
+  rw [layerKerInfSCMapΦ_τ₂, layerKerInfSCMapΦ_τ₂, layerKerInfSCMapΦ_τ₂]
+  slice_lhs 2 3 =>
+    rw [CFT.Foundations.kerInflationFunctorChange_naturality
+      (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
+        (MonoidHom.id G) (by simpa using h₂))
+      (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
+      (layerImgQuot_le_comap U h₂) (sys.ι h₁) (m + 2)]
+  simp only [Category.assoc]
+  have hcc := CFT.Foundations.kerInflationFunctorChange_change_comp
+      (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
+        (MonoidHom.id G) (by simpa using h₁))
+      (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
+        (MonoidHom.id G) (by simpa using h₂))
+      (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
+      (layerImgQuot U (V.obj.unop : Subgroup G))
+      (layerImgQuot_le_comap U h₁) (layerImgQuot_le_comap U h₂)
+      (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩) (sys.Φ V) (m + 2)
+  slice_lhs 1 2 => rw [← hcc]
+  slice_lhs 2 3 => rw [← Functor.map_comp]
+  refine kerInflationFunctorChange_hom_congr ?_ _ _ _
+    (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) (m + 2) _ _ ?_
+  · ext g; rfl
+  · exact sys.ι_comp h₁ h₂
+/-- Composition law of the RIGHT leg (`τ₃`) of the layer SC transition map, for
+`W ≤ V' ≤ V`; mirrors `layerKerInfRightMap_comp`.  The coefficient change is moved past the second
+change map by its naturality, the two change maps compose group-functorially
+(`kerInflationShiftFunctorChange_change_comp`), and the result is matched by
+`kerInflationShiftFunctorChange_hom_congr` (the quotient maps agree pointwise, the coefficient
+changes by
+`ι_comp`). -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — layer SC transition composition, RIGHT leg
+theorem layerKerInfSCMapΦ_τ₃_comp (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
+    {W V' V : LayerInfResIndexCat U}
+    (h₁ : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G))
+    (h₂ : (W.obj.unop : Subgroup G) ≤ (V'.obj.unop : Subgroup G)) :
+    (layerKerInfSCMapΦ U sys m h₁).τ₃ ≫ (layerKerInfSCMapΦ U sys m h₂).τ₃
+      = (layerKerInfSCMapΦ U sys m (h₂.trans h₁)).τ₃ := by
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+  have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
+  rw [layerKerInfSCMapΦ_τ₃, layerKerInfSCMapΦ_τ₃, layerKerInfSCMapΦ_τ₃]
+  slice_lhs 2 3 =>
+    rw [kerInflationShiftFunctorChange_naturality
+      (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
+        (MonoidHom.id G) (by simpa using h₂))
+      (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
+      (layerImgQuot_le_comap U h₂) (sys.ι h₁) m]
+  simp only [Category.assoc]
+  have hcc := CFT.Foundations.kerInflationShiftFunctorChange_change_comp
+      (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
+        (MonoidHom.id G) (by simpa using h₁))
+      (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
+        (MonoidHom.id G) (by simpa using h₂))
+      (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
+      (layerImgQuot U (V.obj.unop : Subgroup G))
+      (layerImgQuot_le_comap U h₁) (layerImgQuot_le_comap U h₂)
+      (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩) (sys.Φ V) m
+  slice_lhs 1 2 => rw [← hcc]
+  slice_lhs 2 3 => rw [← Functor.map_comp]
+  refine kerInflationShiftFunctorChange_hom_congr ?_ _ _ _
+    (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) m _ _ ?_
+  · ext g; rfl
+  · exact sys.ι_comp h₁ h₂
 /-- Composition law of the layer SC transition map (transitivity for
-`W ≤ V' ≤ V`): the change maps compose group-functorially and the coefficient
-changes compose (`ι_comp`), interleaved by the change map's coefficient
-naturality; mirrors the `A`-instance
-`layerKerInfRightMap_comp`/`layerKerInfLeftMap_comp` at the assembled
-`ShortComplex`-morphism level via `ShortComplex.hom_ext`. -/
+`W ≤ V' ≤ V`): componentwise (`ShortComplex.hom_ext`) the three leg laws
+`layerKerInfSCMapΦ_τ₁_comp`, `layerKerInfSCMapΦ_τ₂_comp`, `layerKerInfSCMapΦ_τ₃_comp`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — layer SC transition composition law
 theorem layerKerInfSCMapΦ_comp (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
     {W V' V : LayerInfResIndexCat U}
@@ -263,238 +448,20 @@ theorem layerKerInfSCMapΦ_comp (sys : LayerKerInfCoeffSystem (k := k) U) (m : �
     (h₂ : (W.obj.unop : Subgroup G) ≤ (V'.obj.unop : Subgroup G)) :
     layerKerInfSCMapΦ U sys m h₁ ≫ layerKerInfSCMapΦ U sys m h₂
       = layerKerInfSCMapΦ U sys m (h₂.trans h₁) := by
-  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
-  have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
   refine ShortComplex.hom_ext _ _ ?_ ?_ ?_
-  · -- LEFT term (τ₁): mirror `layerKerInfLeftMap_comp`
-    have e1 : (layerKerInfSCMapΦ U sys m h₁).τ₁
-        = CFT.Foundations.kerInfShiftKerPcatFunctorChange
-            (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₁))
-            (layerImgQuot U (V'.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U h₁) (sys.Φ V) m
-          ≫ (CFT.Foundations.kerInfShiftKerPcatFunctor
-              (layerImgQuot U (V'.obj.unop : Subgroup G)) m).map (sys.ι h₁) := rfl
-    have e2 : (layerKerInfSCMapΦ U sys m h₂).τ₁
-        = CFT.Foundations.kerInfShiftKerPcatFunctorChange
-            (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₂))
-            (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U h₂) (sys.Φ V') m
-          ≫ (CFT.Foundations.kerInfShiftKerPcatFunctor
-              (layerImgQuot U (W.obj.unop : Subgroup G)) m).map (sys.ι h₂) := rfl
-    have e3 : (layerKerInfSCMapΦ U sys m (h₂.trans h₁)).τ₁
-        = CFT.Foundations.kerInfShiftKerPcatFunctorChange
-            (QuotientGroup.map (W.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₂.trans h₁))
-            (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) m
-          ≫ (CFT.Foundations.kerInfShiftKerPcatFunctor
-              (layerImgQuot U (W.obj.unop : Subgroup G)) m).map (sys.ι (h₂.trans h₁)) := rfl
-    have key :
-        (CFT.Foundations.kerInfShiftKerPcatFunctorChange
-              (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-                (MonoidHom.id G) (by simpa using h₁))
-              (layerImgQuot U (V'.obj.unop : Subgroup G))
-              (layerImgQuot U (V.obj.unop : Subgroup G))
-              (layerImgQuot_le_comap U h₁) (sys.Φ V) m
-            ≫ (CFT.Foundations.kerInfShiftKerPcatFunctor
-                (layerImgQuot U (V'.obj.unop : Subgroup G)) m).map (sys.ι h₁))
-          ≫ (CFT.Foundations.kerInfShiftKerPcatFunctorChange
-              (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-                (MonoidHom.id G) (by simpa using h₂))
-              (layerImgQuot U (W.obj.unop : Subgroup G))
-              (layerImgQuot U (V'.obj.unop : Subgroup G))
-              (layerImgQuot_le_comap U h₂) (sys.Φ V') m
-            ≫ (CFT.Foundations.kerInfShiftKerPcatFunctor
-                (layerImgQuot U (W.obj.unop : Subgroup G)) m).map (sys.ι h₂))
-        = CFT.Foundations.kerInfShiftKerPcatFunctorChange
-            (QuotientGroup.map (W.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₂.trans h₁))
-            (layerImgQuot U (W.obj.unop : Subgroup G))
-            (layerImgQuot U (V.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) m
-          ≫ (CFT.Foundations.kerInfShiftKerPcatFunctor
-              (layerImgQuot U (W.obj.unop : Subgroup G)) m).map (sys.ι (h₂.trans h₁)) := by
-      slice_lhs 2 3 =>
-        rw [kerInfShiftKerPcatFunctorChange_naturality
-          (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-            (MonoidHom.id G) (by simpa using h₂))
-          (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
-          (layerImgQuot_le_comap U h₂) (sys.ι h₁) m]
-      simp only [Category.assoc]
-      have hcc := CFT.Foundations.kerInfShiftKerPcatFunctorChange_change_comp
-          (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-            (MonoidHom.id G) (by simpa using h₁))
-          (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-            (MonoidHom.id G) (by simpa using h₂))
-          (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
-          (layerImgQuot U (V.obj.unop : Subgroup G))
-          (layerImgQuot_le_comap U h₁) (layerImgQuot_le_comap U h₂)
-          (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩) (sys.Φ V) m
-      slice_lhs 1 2 => rw [← hcc]
-      slice_lhs 2 3 => rw [← Functor.map_comp]
-      refine kerInfShiftKerPcatFunctorChange_hom_congr ?_ _ _ _
-        (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) m _ _ ?_
-      · ext g; rfl
-      · exact sys.ι_comp h₁ h₂
-    rw [ShortComplex.comp_τ₁, e1, e2, e3]
-    exact key
-  · -- MIDDLE term (τ₂): degree `m + 2`, coefficient inclusion via `kerInflationFunctor`
-    have e1 : (layerKerInfSCMapΦ U sys m h₁).τ₂
-        = CFT.Foundations.kerInflationFunctorChange
-            (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₁))
-            (layerImgQuot U (V'.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U h₁) (sys.Φ V) (m + 2)
-          ≫ (CFT.Foundations.kerInflationFunctor
-              (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 2)).map (sys.ι h₁) := rfl
-    have e2 : (layerKerInfSCMapΦ U sys m h₂).τ₂
-        = CFT.Foundations.kerInflationFunctorChange
-            (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₂))
-            (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U h₂) (sys.Φ V') (m + 2)
-          ≫ (CFT.Foundations.kerInflationFunctor
-              (layerImgQuot U (W.obj.unop : Subgroup G)) (m + 2)).map (sys.ι h₂) := rfl
-    have e3 : (layerKerInfSCMapΦ U sys m (h₂.trans h₁)).τ₂
-        = CFT.Foundations.kerInflationFunctorChange
-            (QuotientGroup.map (W.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₂.trans h₁))
-            (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) (m + 2)
-          ≫ (CFT.Foundations.kerInflationFunctor
-              (layerImgQuot U (W.obj.unop : Subgroup G)) (m + 2)).map (sys.ι (h₂.trans h₁)) := rfl
-    have key :
-        (CFT.Foundations.kerInflationFunctorChange
-              (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-                (MonoidHom.id G) (by simpa using h₁))
-              (layerImgQuot U (V'.obj.unop : Subgroup G))
-              (layerImgQuot U (V.obj.unop : Subgroup G))
-              (layerImgQuot_le_comap U h₁) (sys.Φ V) (m + 2)
-            ≫ (CFT.Foundations.kerInflationFunctor
-                (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 2)).map (sys.ι h₁))
-          ≫ (CFT.Foundations.kerInflationFunctorChange
-              (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-                (MonoidHom.id G) (by simpa using h₂))
-              (layerImgQuot U (W.obj.unop : Subgroup G))
-              (layerImgQuot U (V'.obj.unop : Subgroup G))
-              (layerImgQuot_le_comap U h₂) (sys.Φ V') (m + 2)
-            ≫ (CFT.Foundations.kerInflationFunctor
-                (layerImgQuot U (W.obj.unop : Subgroup G)) (m + 2)).map (sys.ι h₂))
-        = CFT.Foundations.kerInflationFunctorChange
-            (QuotientGroup.map (W.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₂.trans h₁))
-            (layerImgQuot U (W.obj.unop : Subgroup G))
-            (layerImgQuot U (V.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) (m + 2)
-          ≫ (CFT.Foundations.kerInflationFunctor
-              (layerImgQuot U (W.obj.unop : Subgroup G)) (m + 2)).map (sys.ι (h₂.trans h₁)) := by
-      slice_lhs 2 3 =>
-        rw [CFT.Foundations.kerInflationFunctorChange_naturality
-          (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-            (MonoidHom.id G) (by simpa using h₂))
-          (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
-          (layerImgQuot_le_comap U h₂) (sys.ι h₁) (m + 2)]
-      simp only [Category.assoc]
-      have hcc := CFT.Foundations.kerInflationFunctorChange_change_comp
-          (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-            (MonoidHom.id G) (by simpa using h₁))
-          (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-            (MonoidHom.id G) (by simpa using h₂))
-          (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
-          (layerImgQuot U (V.obj.unop : Subgroup G))
-          (layerImgQuot_le_comap U h₁) (layerImgQuot_le_comap U h₂)
-          (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩) (sys.Φ V) (m + 2)
-      slice_lhs 1 2 => rw [← hcc]
-      slice_lhs 2 3 => rw [← Functor.map_comp]
-      refine kerInflationFunctorChange_hom_congr ?_ _ _ _
-        (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) (m + 2) _ _ ?_
-      · ext g; rfl
-      · exact sys.ι_comp h₁ h₂
-    rw [ShortComplex.comp_τ₂, e1, e2, e3]
-    exact key
-  · -- RIGHT term (τ₃): mirror `layerKerInfRightMap_comp`
-    have e1 : (layerKerInfSCMapΦ U sys m h₁).τ₃
-        = CFT.Foundations.kerInflationShiftFunctorChange
-            (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₁))
-            (layerImgQuot U (V'.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U h₁) (sys.Φ V) m
-          ≫ (CFT.Foundations.shiftUpFunctor ⋙ CFT.Foundations.kerInflationFunctor
-              (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 1)).map (sys.ι h₁) := rfl
-    have e2 : (layerKerInfSCMapΦ U sys m h₂).τ₃
-        = CFT.Foundations.kerInflationShiftFunctorChange
-            (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₂))
-            (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U h₂) (sys.Φ V') m
-          ≫ (CFT.Foundations.shiftUpFunctor ⋙ CFT.Foundations.kerInflationFunctor
-              (layerImgQuot U (W.obj.unop : Subgroup G)) (m + 1)).map (sys.ι h₂) := rfl
-    have e3 : (layerKerInfSCMapΦ U sys m (h₂.trans h₁)).τ₃
-        = CFT.Foundations.kerInflationShiftFunctorChange
-            (QuotientGroup.map (W.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₂.trans h₁))
-            (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) m
-          ≫ (CFT.Foundations.shiftUpFunctor ⋙ CFT.Foundations.kerInflationFunctor
-              (layerImgQuot U (W.obj.unop : Subgroup G)) (m + 1)).map (sys.ι (h₂.trans h₁)) := rfl
-    have key :
-        (CFT.Foundations.kerInflationShiftFunctorChange
-              (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-                (MonoidHom.id G) (by simpa using h₁))
-              (layerImgQuot U (V'.obj.unop : Subgroup G))
-              (layerImgQuot U (V.obj.unop : Subgroup G))
-              (layerImgQuot_le_comap U h₁) (sys.Φ V) m
-            ≫ (CFT.Foundations.shiftUpFunctor ⋙ CFT.Foundations.kerInflationFunctor
-                (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 1)).map (sys.ι h₁))
-          ≫ (CFT.Foundations.kerInflationShiftFunctorChange
-              (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-                (MonoidHom.id G) (by simpa using h₂))
-              (layerImgQuot U (W.obj.unop : Subgroup G))
-              (layerImgQuot U (V'.obj.unop : Subgroup G))
-              (layerImgQuot_le_comap U h₂) (sys.Φ V') m
-            ≫ (CFT.Foundations.shiftUpFunctor ⋙ CFT.Foundations.kerInflationFunctor
-                (layerImgQuot U (W.obj.unop : Subgroup G)) (m + 1)).map (sys.ι h₂))
-        = CFT.Foundations.kerInflationShiftFunctorChange
-            (QuotientGroup.map (W.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h₂.trans h₁))
-            (layerImgQuot U (W.obj.unop : Subgroup G))
-            (layerImgQuot U (V.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) m
-          ≫ (CFT.Foundations.shiftUpFunctor ⋙ CFT.Foundations.kerInflationFunctor
-              (layerImgQuot U (W.obj.unop : Subgroup G)) (m + 1)).map (sys.ι (h₂.trans h₁)) := by
-      slice_lhs 2 3 =>
-        rw [kerInflationShiftFunctorChange_naturality
-          (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-            (MonoidHom.id G) (by simpa using h₂))
-          (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
-          (layerImgQuot_le_comap U h₂) (sys.ι h₁) m]
-      simp only [Category.assoc]
-      have hcc := CFT.Foundations.kerInflationShiftFunctorChange_change_comp
-          (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-            (MonoidHom.id G) (by simpa using h₁))
-          (QuotientGroup.map (W.obj.unop : Subgroup G) (V'.obj.unop : Subgroup G)
-            (MonoidHom.id G) (by simpa using h₂))
-          (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
-          (layerImgQuot U (V.obj.unop : Subgroup G))
-          (layerImgQuot_le_comap U h₁) (layerImgQuot_le_comap U h₂)
-          (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩) (sys.Φ V) m
-      slice_lhs 1 2 => rw [← hcc]
-      slice_lhs 2 3 => rw [← Functor.map_comp]
-      refine kerInflationShiftFunctorChange_hom_congr ?_ _ _ _
-        (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) m _ _ ?_
-      · ext g; rfl
-      · exact sys.ι_comp h₁ h₂
-    rw [ShortComplex.comp_τ₃, e1, e2, e3]
-    exact key
+  · rw [ShortComplex.comp_τ₁]; exact layerKerInfSCMapΦ_τ₁_comp U sys m h₁ h₂
+  · rw [ShortComplex.comp_τ₂]; exact layerKerInfSCMapΦ_τ₂_comp U sys m h₁ h₂
+  · rw [ShortComplex.comp_τ₃]; exact layerKerInfSCMapΦ_τ₃_comp U sys m h₁ h₂
 
 /-- **The layer diagram as a functor to `ShortComplex (ModuleCat k)`**, at the
 per-layer coefficient system `Φ`: `V ↦ kerInflationRecShortComplexFunctor (U⧸V) m`
 evaluated at `Φ V`, with the change-of-group + coefficient-change transition
-maps.  The coefficient-generic engine underlying the whole assembly. -/
+maps.  The coefficient-generic engine underlying the whole assembly.
+
+`@[implicit_reducible]`: a transparent wrapper — `Functor.mk` of `layerKerInfSCObjΦ` /
+`layerKerInfSCMapΦ`, the laws being `Prop`s. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — layer diagram to ShortComplex, generic in Φ
+@[implicit_reducible]
 noncomputable def layerKerInfRecSCFunctorΦ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ) :
     LayerInfResIndexCat U ⥤ ShortComplex (ModuleCat.{u} k) where
   obj V := layerKerInfSCObjΦ U sys m V
@@ -509,29 +476,45 @@ noncomputable def layerKerInfRecSCFunctorΦ (sys : LayerKerInfCoeffSystem (k := 
 /-- **The coefficient-generic layer recursive inflation-kernel short complex** over
 `LayerInfResIndexCat U`, `ShortComplex (LayerInfResIndexCat U ⥤ ModuleCat k)`,
 assembled from `layerKerInfRecSCFunctorΦ` via `ShortComplex.functorEquivalence`.
-The `Φ := fixedRep A ·` instance is the generalisation of `layerKerInfRecShortComplex A m U`. -/
+The `Φ := fixedRep A ·` instance is the generalisation of `layerKerInfRecShortComplex A m U`.
+
+`@[implicit_reducible]`: a transparent wrapper — the object image of `layerKerInfRecSCFunctorΦ`
+under `ShortComplex.functorEquivalence.inverse`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — coefficient-generic layer recursion SES
+@[implicit_reducible]
 noncomputable def layerKerInfRecShortComplexΦ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ) :
     ShortComplex (LayerInfResIndexCat U ⥤ ModuleCat.{u} k) :=
   (CategoryTheory.ShortComplex.functorEquivalence
       (LayerInfResIndexCat U) (ModuleCat.{u} k)).inverse.obj
     (layerKerInfRecSCFunctorΦ U sys m)
 
-/-- **The LEFT term functor** (per-layer `V ↦ (kerInfShiftKerPcatFunctor (U⧸V) m).obj (Φ V)`). -/
+/-- **The LEFT term functor** (per-layer `V ↦ (kerInfShiftKerPcatFunctor (U⧸V) m).obj (Φ V)`).
+
+`@[implicit_reducible]`: a transparent wrapper — the projection `.X₁` of
+`layerKerInfRecShortComplexΦ`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — LEFT term functor, generic in Φ
+@[implicit_reducible]
 noncomputable def layerKerInfLeftΦ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ) :
     LayerInfResIndexCat U ⥤ ModuleCat.{u} k :=
   (layerKerInfRecShortComplexΦ U sys m).X₁
 
-/-- **The MIDDLE term functor** (per-layer `V ↦ (kerInflationFunctor (U⧸V) (m+2)).obj (Φ V)`). -/
+/-- **The MIDDLE term functor** (per-layer `V ↦ (kerInflationFunctor (U⧸V) (m+2)).obj (Φ V)`).
+
+`@[implicit_reducible]`: a transparent wrapper — the projection `.X₂` of
+`layerKerInfRecShortComplexΦ`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — MIDDLE term functor, generic in Φ
+@[implicit_reducible]
 noncomputable def layerKerInfMidΦ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ) :
     LayerInfResIndexCat U ⥤ ModuleCat.{u} k :=
   (layerKerInfRecShortComplexΦ U sys m).X₂
 
 /-- **The RIGHT term functor**
-(per-layer `V ↦ (kerInflationFunctor (U⧸V) (m+1)).obj (shiftUp (Φ V))`). -/
+(per-layer `V ↦ (kerInflationFunctor (U⧸V) (m+1)).obj (shiftUp (Φ V))`).
+
+`@[implicit_reducible]`: a transparent wrapper — the projection `.X₃` of
+`layerKerInfRecShortComplexΦ`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RIGHT term functor, generic in Φ
+@[implicit_reducible]
 noncomputable def layerKerInfRightΦ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ) :
     LayerInfResIndexCat U ⥤ ModuleCat.{u} k :=
   (layerKerInfRecShortComplexΦ U sys m).X₃

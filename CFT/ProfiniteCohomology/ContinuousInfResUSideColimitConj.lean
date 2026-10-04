@@ -640,102 +640,122 @@ theorem uSideColimDiagram_ι_eq_iff (V : LayerInfResIndexCat U)
 
 /-! ### Surjectivity (epi) of the forward comparison map -- the descent crux -/
 
+/-- The finite-group comparison iso `finiteGroupCohomologyIso` at the layer `W`, with its source
+written as the diagram value `(uSideColimDiagram A U n).obj W` (definitionally the continuous layer
+value).  Stating the descent lemmas through this relabel keeps every composite and application
+typed by the diagram's own objects. -/
+-- blueprint.tex triviality:sylow (2)
+-- `@[implicit_reducible]`: a transparent wrapper — `finiteGroupCohomologyIso` itself, relabelled
+-- on its source (the `haveI` only supplies a `Normal` instance).
+@[implicit_reducible]
+noncomputable def uSideColimLayerIso (W : LayerInfResIndexCat U) :
+    haveI : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
+    (uSideColimDiagram A U n).obj W ≅ groupCohomology (Rep.res
+      ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
+      (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n :=
+  haveI : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
+  finiteGroupCohomologyIso (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
+    (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n
+
 omit [TotallyDisconnectedSpace G] in
-/-- A layer class fixed by `uSideLayerConjEndo` at one representative of each coset of `G ⧸ U`
-is fixed by every `uSideLayerConjEndo σ` (the endomorphisms are multiplicative in `σ` and trivial
+/-- The component of the conjugation transformation at `W` is `conjEndo` conjugated by the layer
+iso `uSideColimLayerIso`. -/
+-- blueprint.tex triviality:sylow (2)
+theorem uSideColimConjNatTrans_app_eq (σ : G) (W : LayerInfResIndexCat U) :
+    haveI : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
+    haveI := layerHom_range_normal U W.obj.unop
+    (uSideColimConjNatTrans A U n σ).app W = (uSideColimLayerIso A U n W).hom ≫
+      CFT.Foundations.conjEndo (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))
+        ((layerHom (↑U : Subgroup G) W.obj.unop).range) (σ : G ⧸ (W.obj.unop : Subgroup G)) n ≫
+      (uSideColimLayerIso A U n W).inv :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
+/-- `uSideLayerInvariantsToApex_apply`, read through the layer iso `uSideColimLayerIso`. -/
+-- blueprint.tex triviality:sylow (2)
+theorem uSideLayerInvariantsToApex_apply_layerIso (W : LayerInfResIndexCat U)
+    (x : uSideLayerInvariantsObj A U n W) :
+    (uSideLayerInvariantsToApex A U n W) x
+      = colimit.ι (uSideColimDiagram A U n) W ((uSideColimLayerIso A U n W).inv x.1) :=
+  uSideLayerInvariantsToApex_apply A U n W x
+
+omit [TotallyDisconnectedSpace G] in
+/-- The conjugation component at `W` is the identity for `u ∈ U`
+(`uSideLayerConjEndo_eq_id_of_mem`). -/
+-- blueprint.tex triviality:sylow (2)
+theorem uSideColimConjNatTrans_app_eq_id_of_mem (u : G) (hu : u ∈ (↑U : Subgroup G))
+    (W : LayerInfResIndexCat U) :
+    (uSideColimConjNatTrans A U n u).app W = 𝟙 _ :=
+  uSideLayerConjEndo_eq_id_of_mem A U n u hu W.obj.unop
+
+omit [TotallyDisconnectedSpace G] in
+/-- A layer class fixed by the conjugation component at one representative of each coset of
+`G ⧸ U` is fixed by every component (the transformations are multiplicative in `σ` and trivial
 on `U`). -/
 -- blueprint.tex triviality:sylow (2)
-theorem uSideLayerConjEndo_fixed_of_fixed_reps (V : OpenNormalSubgroup G)
-    (x : (uSideLayerSystem A (↑U : Subgroup G) n).obj (Opposite.op V))
+theorem uSideColimConjNatTrans_app_fixed_of_fixed_reps (W : LayerInfResIndexCat U)
+    (x : (uSideColimDiagram A U n).obj W)
     (σrep : G ⧸ (↑U : Subgroup G) → G)
     (hσrep : ∀ g, ((σrep g : G) : G ⧸ (↑U : Subgroup G)) = g)
-    (hrep : ∀ g, (uSideLayerConjEndo A U n (σrep g) V) x = x) (σ : G) :
-    (uSideLayerConjEndo A U n σ V) x = x := by
+    (hrep : ∀ g, (uSideColimConjNatTrans A U n (σrep g)).app W x = x) (σ : G) :
+    (uSideColimConjNatTrans A U n σ).app W x = x := by
   set g := (σ : G ⧸ (↑U : Subgroup G)) with hg
   have hu : (σrep g)⁻¹ * σ ∈ (↑U : Subgroup G) := by
     rw [← QuotientGroup.eq, hσrep g, hg]
-  calc (uSideLayerConjEndo A U n σ V) x
-      = (uSideLayerConjEndo A U n (σrep g * ((σrep g)⁻¹ * σ)) V) x := by
-          rw [mul_inv_cancel_left]
-    _ = (uSideLayerConjEndo A U n (σrep g) V)
-          ((uSideLayerConjEndo A U n ((σrep g)⁻¹ * σ) V) x) := by
-          rw [uSideLayerConjEndo_mul, ModuleCat.comp_apply]
-    _ = x := by
-          rw [uSideLayerConjEndo_eq_id_of_mem A U n _ hu V, ModuleCat.id_apply, hrep g]
+  rw [← mul_inv_cancel_left (σrep g) σ, uSideColimConjNatTrans_mul, NatTrans.comp_app,
+    ModuleCat.comp_apply, uSideColimConjNatTrans_app_eq_id_of_mem A U n _ hu W,
+    ModuleCat.id_apply, hrep g]
 
 omit [TotallyDisconnectedSpace G] in
-/-- A layer class fixed by every per-layer conjugation endomorphism `uSideLayerConjEndo σ`
-lands, under `finiteGroupCohomologyIso`, in the `(G/V)/(U/V)`-conjugation invariants of
-the finite layer.  The invariance half of `uSideLayerInvariantsColimForward_surjective`. -/
+/-- **Finite common refinement in the layer diagram**: finitely many pairs of layer classes, each
+identified after some transition, are all identified after one transition (the index is filtered
+and thin). -/
 -- blueprint.tex triviality:sylow (2)
-theorem uSideLayerConjEndo_fixed_hom_mem_invariants (W : LayerInfResIndexCat U)
+theorem uSideColimDiagram_exists_common_refinement {ι : Type*} [Finite ι]
+    (V : LayerInfResIndexCat U) (a b : ι → (uSideColimDiagram A U n).obj V)
+    (h : ∀ i, ∃ (W' : LayerInfResIndexCat U) (φ : V ⟶ W'),
+      (uSideColimDiagram A U n).map φ (a i) = (uSideColimDiagram A U n).map φ (b i)) :
+    ∃ (W : LayerInfResIndexCat U) (ψ : V ⟶ W),
+      ∀ i, (uSideColimDiagram A U n).map ψ (a i) = (uSideColimDiagram A U n).map ψ (b i) := by
+  classical
+  have := Fintype.ofFinite ι
+  -- `Classical.skolem`, not `choose`: the `choose` term costs ~110 s in the `.implicit` re-check
+  obtain ⟨Wf, hWf'⟩ := Classical.skolem.mp h
+  obtain ⟨φf, hWf⟩ := Classical.skolem.mp hWf'
+  let O : Finset (LayerInfResIndexCat U) := insert V (Finset.univ.image Wf)
+  refine ⟨IsFiltered.sup O ∅, IsFiltered.toSup O ∅ (Finset.mem_insert_self V _), fun i => ?_⟩
+  rw [LayerInfResIndexCat.hom_ext U (IsFiltered.toSup O ∅ (Finset.mem_insert_self V _))
+    (φf i ≫ IsFiltered.toSup O ∅ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem Wf
+      (Finset.mem_univ i)))), Functor.map_comp, ModuleCat.comp_apply, ModuleCat.comp_apply, hWf i]
+
+omit [TotallyDisconnectedSpace G] in
+/-- **The invariant lift**: a layer class fixed by every conjugation component is the image of the
+forward comparison map, on the colimit leg of its `(G/V)/(U/V)`-invariant image
+`uSideColimLayerIso.hom x`. -/
+-- blueprint.tex triviality:sylow (2)
+theorem uSideLayerInvariantsColimForward_exists_of_fixed (W : LayerInfResIndexCat U)
     (x : (uSideColimDiagram A U n).obj W)
-    (hfix : ∀ σ : G, (uSideLayerConjEndo A U n σ W.obj.unop) x = x) :
-    haveI : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
-    haveI := layerHom_range_normal U W.obj.unop
-    (finiteGroupCohomologyIso
-        (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-          (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom x
-      ∈ (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A
-          (W.obj.unop : Subgroup G))
-          ((layerHom (↑U : Subgroup G) W.obj.unop).range) n).invariants := by
+    (hfix : ∀ σ : G, (uSideColimConjNatTrans A U n σ).app W x = x) :
+    ∃ z, ((uSideLayerInvariantsColimForward A U n) z).1
+      = colimit.ι (uSideColimDiagram A U n) W x := by
   have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
   have := layerHom_range_normal U W.obj.unop
-  rw [Representation.mem_invariants]
-  intro c
-  induction c using QuotientGroup.induction_on with | H t => ?_
-  induction t using QuotientGroup.induction_on with | H σ => ?_
-  rw [CFT.Foundations.conjQuotientRepresentation_mk]
-  -- apply `E.hom` to `hfix σ : E.inv (conjEndo (E.hom x)) = x` and cancel `E.hom ∘ E.inv`
-  have h := congrArg (finiteGroupCohomologyIso
-      (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-        (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom (hfix σ)
-  rw [uSideLayerConjEndo, ModuleCat.comp_apply, ModuleCat.comp_apply,
-    Iso.inv_hom_id_apply] at h
-  exact h
-
-omit [TotallyDisconnectedSpace G] in
-/-- A conjugation-fixedness equality witnessed after a transition `φ : V ⟶ W'` is inherited by the
-image of the class under any transition `ψ : V ⟶ W` factoring through `W'` (the index is thin):
-the descent step of `uSideLayerInvariantsColimForward_surjective`. -/
--- blueprint.tex triviality:sylow (2)
-theorem uSideLayerConjEndo_map_fixed {V W' W : LayerInfResIndexCat U} (φ : V ⟶ W') (χ : W' ⟶ W)
-    (ψ : V ⟶ W) (hWV : (W.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) (σ : G)
-    (x₀ : (uSideColimDiagram A U n).obj V)
-    (h : (uSideColimDiagram A U n).map φ ((uSideLayerConjEndo A U n σ V.obj.unop) x₀)
-      = (uSideColimDiagram A U n).map φ x₀) :
-    (uSideLayerConjEndo A U n σ W.obj.unop) ((uSideColimDiagram A U n).map ψ x₀)
-      = (uSideColimDiagram A U n).map ψ x₀ := by
-  have hcompat : (uSideColimDiagram A U n).map ψ ≫ uSideLayerConjEndo A U n σ W.obj.unop
-      = uSideLayerConjEndo A U n σ V.obj.unop ≫ (uSideColimDiagram A U n).map ψ := by
-    rw [Functor.comp_map, uSideLayerSystem_map]
-    exact uSideInflationMap_layerConjEndo A U n σ hWV
-  refine (ModuleCat.comp_apply _ _ _).symm.trans ?_
-  rw [hcompat, ModuleCat.comp_apply, LayerInfResIndexCat.hom_ext U ψ (φ ≫ χ), Functor.map_comp]
-  simp only [ModuleCat.comp_apply]
-  rw [h]
-
-omit [TotallyDisconnectedSpace G] in
-/-- The forward comparison map on the colimit leg of an invariant class `E.hom x` is the colimit
-leg of the layer class `x`. -/
--- blueprint.tex triviality:sylow (2)
-theorem uSideLayerInvariantsColimForward_ι_val (W : LayerInfResIndexCat U)
-    (x : (uSideColimDiagram A U n).obj W)
-    (hx : haveI : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
-      haveI := layerHom_range_normal U W.obj.unop
-      (finiteGroupCohomologyIso
-          (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-            (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom x
-        ∈ (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A
-            (W.obj.unop : Subgroup G))
-            ((layerHom (↑U : Subgroup G) W.obj.unop).range) n).invariants) :
-    ((uSideLayerInvariantsColimForward A U n)
-        (colimit.ι (uSideLayerInvariantsSystem A U n) W
-          (⟨_, hx⟩ : uSideLayerInvariantsObj A U n W))).1
-      = colimit.ι (uSideColimDiagram A U n) W x := by
+  have hinv : (uSideColimLayerIso A U n W).hom x ∈ (CFT.Foundations.conjQuotientRepresentation
+      (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))
+      ((layerHom (↑U : Subgroup G) W.obj.unop).range) n).invariants := by
+    rw [Representation.mem_invariants]
+    intro c
+    induction c using QuotientGroup.induction_on with | H t => ?_
+    induction t using QuotientGroup.induction_on with | H σ => ?_
+    rw [CFT.Foundations.conjQuotientRepresentation_mk]
+    -- apply the iso to `hfix σ : iso.inv (conjEndo (iso.hom x)) = x` and cancel
+    have h := congrArg (uSideColimLayerIso A U n W).hom (hfix σ)
+    rwa [uSideColimConjNatTrans_app_eq, ModuleCat.comp_apply, ModuleCat.comp_apply,
+      Iso.inv_hom_id_apply] at h
+  refine ⟨colimit.ι (uSideLayerInvariantsSystem A U n) W ⟨_, hinv⟩, ?_⟩
   rw [uSideLayerInvariantsColimForward_ι]
   dsimp only
-  rw [uSideLayerInvariantsToApex_apply, Iso.hom_inv_id_apply]
+  rw [uSideLayerInvariantsToApex_apply_layerIso, Iso.hom_inv_id_apply]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Surjectivity of the forward comparison map** (deliverable of this node):
@@ -744,70 +764,26 @@ injectivity (`uSideLayerInvariantsColimForward_injective`), this makes the
 forward map of the finite-group-invariants / filtered-colimit exchange an
 isomorphism. -/
 -- blueprint.tex triviality:sylow (2) -- forward map is surjective (descent crux)
--- Length (~55 lines): necessary — it is the finite-descent argument (one witness layer per coset
--- of the finite `G ⧸ U`, their common refinement, transport of the fixed-point equalities to it,
--- then the invariant lift).  Extracted: the thinness of the index (`LayerInfResIndexCat.hom_ext`,
--- shared with `uSideColimDiagram_ι_eq_iff` and the filteredness instance), the per-coset descent
--- step (`uSideLayerConjEndo_map_fixed`), the coset-to-all fixed-point step
--- (`uSideLayerConjEndo_fixed_of_fixed_reps`), the invariance step
--- (`uSideLayerConjEndo_fixed_hom_mem_invariants`) and the lift's value
--- (`uSideLayerInvariantsColimForward_ι_val`); the transition map is read through
--- `uSideLayerSystem_map`.  The remaining steps share the local refinement `W`, `ψ`, `χ` and do not
--- stand alone.  Strategy is direct (not circular): only the cocone/`ι` API lemmas above.
 theorem uSideLayerInvariantsColimForward_surjective :
     Function.Surjective (uSideLayerInvariantsColimForward A U n).hom := by
-  classical
   have : (↑U : Subgroup G).Normal := U.isNormal'
-  have : Finite (G ⧸ (↑U : Subgroup G)) := inferInstance
-  have : Fintype (G ⧸ (↑U : Subgroup G)) := Fintype.ofFinite _
-  have : Nonempty (G ⧸ (↑U : Subgroup G)) := ⟨1⟩
   intro y
   obtain ⟨V, x₀, hx₀⟩ := uSideColimDiagram_ι_jointly_surjective A U n y.1
   choose σrep hσrep using
     (fun g : G ⧸ (↑U : Subgroup G) => QuotientGroup.mk_surjective g)
-  have key : ∀ g : G ⧸ (↑U : Subgroup G),
-      ∃ (W' : LayerInfResIndexCat U) (φ : V ⟶ W'),
-        (uSideColimDiagram A U n).map φ
-            ((uSideLayerConjEndo A U n (σrep g) V.obj.unop) x₀)
-          = (uSideColimDiagram A U n).map φ x₀ := by
-    intro g
-    apply (uSideColimDiagram_ι_eq_iff A U n V _ _).mp
-    have hinv := (Representation.mem_invariants _ y.1).1 y.2
-      (σrep g : G ⧸ (↑U : Subgroup G))
-    rw [uSideColimConjRepresentation_mk, ← hx₀, ← ModuleCat.comp_apply, ι_colimMap,
-      ModuleCat.comp_apply, uSideColimConjNatTrans_app] at hinv
-    exact hinv
-  choose Wf φf hWf using key
-  let Wobj : OpenNormalSubgroup G :=
-    (Finset.univ.inf' Finset.univ_nonempty (fun g => (Wf g).obj.unop)) ⊓ V.obj.unop
-  have hWV : Wobj ≤ V.obj.unop := inf_le_right
-  have hWWg : ∀ g, Wobj ≤ (Wf g).obj.unop := fun g =>
-    le_trans inf_le_left
-      (Finset.inf'_le (f := fun g => (Wf g).obj.unop) (Finset.mem_univ g))
-  have hWVsub : (Wobj : Subgroup G) ≤ (V.obj.unop : Subgroup G) := by exact_mod_cast hWV
-  have hWU : (layerInfResIndex U) (Opposite.op Wobj) := by
-    change (Wobj : Subgroup G) ≤ (↑U : Subgroup G)
-    exact le_trans hWVsub V.property
-  let W : LayerInfResIndexCat U := ⟨Opposite.op Wobj, hWU⟩
-  let ψ : V ⟶ W := ObjectProperty.homMk (Quiver.Hom.op (homOfLE hWV))
-  let χ : ∀ g, Wf g ⟶ W := fun g =>
-    ObjectProperty.homMk (Quiver.Hom.op (homOfLE (hWWg g)))
-  set x_W := (uSideColimDiagram A U n).map ψ x₀ with hxW
-  have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
-  have := layerHom_range_normal U W.obj.unop
-  have hrep : ∀ g : G ⧸ (↑U : Subgroup G),
-      (uSideLayerConjEndo A U n (σrep g) W.obj.unop) x_W = x_W := fun g => by
-    rw [hxW]
-    exact uSideLayerConjEndo_map_fixed A U n (φf g) (χ g) ψ hWVsub (σrep g) x₀ (hWf g)
-  have hfix := uSideLayerConjEndo_fixed_of_fixed_reps A U n W.obj.unop x_W σrep hσrep hrep
-  have hinvariance := uSideLayerConjEndo_fixed_hom_mem_invariants A U n W x_W hfix
-  let xbarW : uSideLayerInvariantsObj A U n W :=
-    ⟨(finiteGroupCohomologyIso
-        (Rep.res ((layerHom (↑U : Subgroup G) W.obj.unop).range).subtype
-          (Rep.quotientToInvariants A (W.obj.unop : Subgroup G))) n).hom x_W, hinvariance⟩
-  refine ⟨colimit.ι (uSideLayerInvariantsSystem A U n) W xbarW, Subtype.ext
-    ((uSideLayerInvariantsColimForward_ι_val A U n W x_W hinvariance).trans ?_)⟩
-  rw [hxW, ← ModuleCat.comp_apply, colimit.w]
+  -- one witness layer per coset representative, refined to a common layer `W`
+  obtain ⟨W, ψ, hψ⟩ := uSideColimDiagram_exists_common_refinement A U n V
+    (fun g => (uSideColimConjNatTrans A U n (σrep g)).app V x₀) (fun _ => x₀) fun g => by
+      apply (uSideColimDiagram_ι_eq_iff A U n V _ _).mp
+      have hinv := (Representation.mem_invariants _ y.1).1 y.2 (σrep g : G ⧸ (↑U : Subgroup G))
+      rwa [uSideColimConjRepresentation_mk, ← hx₀, ← ModuleCat.comp_apply, ι_colimMap,
+        ModuleCat.comp_apply] at hinv
+  obtain ⟨z, hz⟩ := uSideLayerInvariantsColimForward_exists_of_fixed A U n W _
+    (uSideColimConjNatTrans_app_fixed_of_fixed_reps A U n W _ σrep hσrep fun g => by
+      rw [← ModuleCat.comp_apply, NatTrans.naturality, ModuleCat.comp_apply]
+      exact hψ g)
+  refine ⟨z, Subtype.ext (hz.trans ?_)⟩
+  rw [← ModuleCat.comp_apply, colimit.w]
   exact hx₀
 
 omit [TotallyDisconnectedSpace G] in

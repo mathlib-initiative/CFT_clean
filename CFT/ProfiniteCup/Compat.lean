@@ -203,6 +203,77 @@ theorem id_tensorHom_comp_tensorHom_id {X Y Z W : ModuleCat.{u} k}
       = MonoidalCategory.tensorHom f (𝟙 Z) ≫ MonoidalCategory.tensorHom (𝟙 Y) g := by
   rw [MonoidalCategory.tensorHom_comp_tensorHom, MonoidalCategory.tensorHom_comp_tensorHom,
     Category.id_comp, Category.comp_id, Category.id_comp, Category.comp_id]
+-- `respectTransparency.types false`: Mathlib's `(groupCohomology.functor k Q n).obj Y` and
+-- `groupCohomology Y n` are the same object only up to unfolding `groupCohomology.functor`, and
+-- the `reassoc_of%`/`Category.assoc` rewrites must identify them (as in the source proofs).
+set_option backward.isDefEq.respectTransparency.types false in
+/-- **Comparison-iso naturality with the positive degree cast, `H → Ĥ` direction.** For a
+map `f : X ⟶ Y` of representations of a finite group and a positive degree `n`, the
+ordinary cohomology map followed by the comparison iso `Hⁿ ≅ Ĥⁿ` and the degree cast
+`↑n.toNat = n` equals the same comparison followed by the Tate cohomology map. -/
+theorem groupCohomology_map_comp_tateCast {Q : Type u} [Group Q] [Finite Q] {X Y : Rep k Q}
+    (f : X ⟶ Y) (n : ℤ) (hn : 1 ≤ n) [NeZero n.toNat] :
+    (groupCohomology.functor k Q n.toNat).map f ≫
+        ((tateCohomologyIsoGroupCohomology Y n.toNat).inv ≫
+          eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)]))
+      = ((tateCohomologyIsoGroupCohomology X n.toNat).inv ≫
+          eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)])) ≫
+        (tateCohomologyFunctor n).map f := by
+  have hn' : ((n.toNat : ℤ)) = n := Int.toNat_of_nonneg (by omega)
+  have hnat :
+      (groupCohomology.functor k Q n.toNat).map f ≫
+          (tateCohomologyIsoGroupCohomology Y n.toNat).inv
+        = (tateCohomologyIsoGroupCohomology X n.toNat).inv ≫
+          (tateCohomologyFunctor ((n.toNat : ℤ))).map f := by
+    have h := (TateCohomology.isoGroupCohomology (R := k) (G := Q) n.toNat).inv.naturality f
+    simp only [groupCohomology.functor_map] at h
+    simp only [tateCohomologyIsoGroupCohomology, Iso.app_inv]
+    exact h
+  have heq :
+      (tateCohomologyFunctor ((n.toNat : ℤ))).map f ≫
+          eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)] :
+            tateCohomology Y (n.toNat : ℤ) = tateCohomology Y n)
+        = eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)] :
+            tateCohomology X (n.toNat : ℤ) = tateCohomology X n) ≫
+          (tateCohomologyFunctor n).map f := by
+    rw [Functor.congr_hom (congrArg (tateCohomologyFunctor (R := k) (G := Q)) hn') f]
+    simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+  rw [reassoc_of% hnat]
+  erw [Category.assoc]
+  rw [heq]
+  exact (Category.assoc _ _ _).symm
+
+-- `respectTransparency.types false`: Mathlib's `(groupCohomology.functor k Q n).obj Y` and
+-- `groupCohomology Y n` are the same object only up to unfolding `groupCohomology.functor`, and
+-- the `reassoc_of%`/`Category.assoc` rewrites must identify them (as in the source proofs).
+set_option backward.isDefEq.respectTransparency.types false in
+/-- **Comparison-iso naturality with the positive degree cast, `Ĥ → H` direction.** For a
+map `f : X ⟶ Y` of representations of a finite group and a positive degree `n`, the Tate
+cohomology map followed by the degree cast `n = ↑n.toNat` and the comparison iso
+`Ĥⁿ ≅ Hⁿ` equals the same comparison followed by the ordinary cohomology map. -/
+theorem tateCast_comp_groupCohomology_map {Q : Type u} [Group Q] [Finite Q] {X Y : Rep k Q}
+    (f : X ⟶ Y) (n : ℤ) (hn : 1 ≤ n) [NeZero n.toNat] :
+    (tateCohomologyFunctor n).map f ≫
+        eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)]) ≫
+          (tateCohomologyIsoGroupCohomology Y n.toNat).hom
+      = eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)]) ≫
+        (tateCohomologyIsoGroupCohomology X n.toNat).hom ≫
+          (groupCohomology.functor k Q n.toNat).map f := by
+  have hn' : ((n.toNat : ℤ)) = n := Int.toNat_of_nonneg (by omega)
+  have hnat := tateCohomologyFunctor_map_comp_isoGroupCohomology f n.toNat
+  have heq :
+      (tateCohomologyFunctor n).map f ≫
+          eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)] :
+            tateCohomology Y n = tateCohomology Y (n.toNat : ℤ))
+        = eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)] :
+            tateCohomology X n = tateCohomology X (n.toNat : ℤ)) ≫
+          (tateCohomologyFunctor ((n.toNat : ℤ))).map f := by
+    rw [Functor.congr_hom (congrArg (tateCohomologyFunctor (R := k) (G := Q)) hn'.symm) f]
+    simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+  rw [reassoc_of% heq]
+  rw [hnat]
+  rfl
+
 
 omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -276,89 +347,11 @@ theorem profiniteLayerCup_coeff_naturality
   -- Bridge on the positive factor `B`: the `groupCohomology`-level coefficient map,
   -- threaded through `Ĥ = H` (`isoGroupCohomology`) and the degree bridge `↑m.toNat = m`,
   -- equals the Tate-level coefficient map. Inv-naturality of the comparison iso.
-  have hbrB :
-      (groupCohomology.functor k (G ⧸ (U : Subgroup G)) m.toNat).map
-            (fixedRepMap B B' fB (U : Subgroup G)) ≫
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B' (U : Subgroup G))
-              m.toNat).inv ≫
-            eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)]))
-        = ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (U : Subgroup G))
-            m.toNat).inv ≫
-            eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
-          (tateCohomologyFunctor m).map (fixedRepMap B B' fB (U : Subgroup G)) := by
-    have hnat :
-        (groupCohomology.functor k (G ⧸ (U : Subgroup G)) m.toNat).map
-              (fixedRepMap B B' fB (U : Subgroup G)) ≫
-            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B' (U : Subgroup G))
-                m.toNat).inv
-          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (U : Subgroup G))
-              m.toNat).inv ≫
-            (tateCohomologyFunctor ((m.toNat : ℤ))).map
-              (fixedRepMap B B' fB (U : Subgroup G)) := by
-      have h := (TateCohomology.isoGroupCohomology (R := k) (G := G ⧸ (U : Subgroup G))
-        m.toNat).inv.naturality (fixedRepMap B B' fB (U : Subgroup G))
-      simp only [groupCohomology.functor_map] at h
-      simp only [tateCohomologyIsoGroupCohomology, Iso.app_inv]
-      exact h
-    -- Degree-bridge naturality `↑m.toNat ⤳ m` of the Tate coefficient map (eqToHom is natural).
-    have heq :
-        (tateCohomologyFunctor ((m.toNat : ℤ))).map
-              (fixedRepMap B B' fB (U : Subgroup G)) ≫
-            eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)] :
-              tateCohomology (Rep.quotientToInvariants B' (U : Subgroup G)) (m.toNat : ℤ)
-                = tateCohomology (Rep.quotientToInvariants B' (U : Subgroup G)) m)
-          = eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)] :
-              tateCohomology (Rep.quotientToInvariants B (U : Subgroup G)) (m.toNat : ℤ)
-                = tateCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m) ≫
-            (tateCohomologyFunctor m).map (fixedRepMap B B' fB (U : Subgroup G)) := by
-      rw [Functor.congr_hom (congrArg (tateCohomologyFunctor (R := k)
-        (G := G ⧸ (U : Subgroup G))) hm') (fixedRepMap B B' fB (U : Subgroup G))]
-      simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-    rw [reassoc_of% hnat]
-    erw [Category.assoc]
-    rw [heq]
-    exact (Category.assoc _ _ _).symm
+  have hbrB := groupCohomology_map_comp_tateCast (fixedRepMap B B' fB (U : Subgroup G)) m hm
   -- Bridge on the target `C`: transports the Tate-level target coefficient map to the
   -- `groupCohomology`-level target map, through the same comparison iso and degree bridge.
-  have hbrC :
-      (tateCohomologyFunctor (i + m)).map (fixedRepMap C C' fC (U : Subgroup G)) ≫
-          eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i + m)]) ≫
-            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C' (U : Subgroup G))
-                (i + m).toNat).hom
-        = eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i + m)]) ≫
-          (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
-              (i + m).toNat).hom ≫
-            (groupCohomology.functor k (G ⧸ (U : Subgroup G)) (i + m).toNat).map
-              (fixedRepMap C C' fC (U : Subgroup G)) := by
-    have hnat :
-        (tateCohomologyFunctor ((i + m).toNat : ℤ)).map
-              (fixedRepMap C C' fC (U : Subgroup G)) ≫
-            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C' (U : Subgroup G))
-                (i + m).toNat).hom
-          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
-              (i + m).toNat).hom ≫
-            (groupCohomology.functor k (G ⧸ (U : Subgroup G)) (i + m).toNat).map
-              (fixedRepMap C C' fC (U : Subgroup G)) :=
-      tateCohomologyFunctor_map_comp_isoGroupCohomology
-        (fixedRepMap C C' fC (U : Subgroup G)) (i + m).toNat
-    -- Degree-bridge naturality `(i+m) ⤳ ↑(i+m).toNat` of the Tate coefficient map.
-    have heq :
-        (tateCohomologyFunctor (i + m)).map (fixedRepMap C C' fC (U : Subgroup G)) ≫
-            eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i + m)] :
-              tateCohomology (Rep.quotientToInvariants C' (U : Subgroup G)) (i + m)
-                = tateCohomology (Rep.quotientToInvariants C' (U : Subgroup G)) ((i + m).toNat : ℤ))
-          = eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i + m)] :
-              tateCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (i + m)
-                = tateCohomology (Rep.quotientToInvariants C (U : Subgroup G))
-                    ((i + m).toNat : ℤ)) ≫
-            (tateCohomologyFunctor ((i + m).toNat : ℤ)).map
-              (fixedRepMap C C' fC (U : Subgroup G)) := by
-      rw [Functor.congr_hom (congrArg (tateCohomologyFunctor (R := k)
-        (G := G ⧸ (U : Subgroup G))) hq'.symm) (fixedRepMap C C' fC (U : Subgroup G))]
-      simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-    rw [reassoc_of% heq]
-    rw [hnat]
-    rfl
+  have hbrC := tateCast_comp_groupCohomology_map (fixedRepMap C C' fC (U : Subgroup G))
+    (i + m) hq
   -- Leading-tensor interchange: move the coefficient maps across the level-`U` prefix,
   -- combining the positive-factor bridge `hbrB` with the monoidal interchange.
   have hlead :
@@ -427,47 +420,7 @@ theorem profiniteLayerCupPos_coeff_naturality
   -- coefficient map, threaded through `Ĥ = H` (`isoGroupCohomology`) and the
   -- degree bridge `↑p.toNat = p`, equals the Tate-level coefficient map. This is
   -- the `hbrB` bridge of `profiniteLayerCup_coeff_naturality` applied to `A`.
-  have hbrA :
-      (groupCohomology.functor k (G ⧸ (U : Subgroup G)) p.toNat).map
-            (fixedRepMap A A' fA (U : Subgroup G)) ≫
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (U : Subgroup G))
-              p.toNat).inv ≫
-            eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ p)]))
-        = ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G))
-            p.toNat).inv ≫
-            eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ p)])) ≫
-          (tateCohomologyFunctor p).map (fixedRepMap A A' fA (U : Subgroup G)) := by
-    have hnat :
-        (groupCohomology.functor k (G ⧸ (U : Subgroup G)) p.toNat).map
-              (fixedRepMap A A' fA (U : Subgroup G)) ≫
-            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (U : Subgroup G))
-                p.toNat).inv
-          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G))
-              p.toNat).inv ≫
-            (tateCohomologyFunctor ((p.toNat : ℤ))).map
-              (fixedRepMap A A' fA (U : Subgroup G)) := by
-      have h := (TateCohomology.isoGroupCohomology (R := k) (G := G ⧸ (U : Subgroup G))
-        p.toNat).inv.naturality (fixedRepMap A A' fA (U : Subgroup G))
-      simp only [groupCohomology.functor_map] at h
-      simp only [tateCohomologyIsoGroupCohomology, Iso.app_inv]
-      exact h
-    have heq :
-        (tateCohomologyFunctor ((p.toNat : ℤ))).map
-              (fixedRepMap A A' fA (U : Subgroup G)) ≫
-            eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ p)] :
-              tateCohomology (Rep.quotientToInvariants A' (U : Subgroup G)) (p.toNat : ℤ)
-                = tateCohomology (Rep.quotientToInvariants A' (U : Subgroup G)) p)
-          = eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ p)] :
-              tateCohomology (Rep.quotientToInvariants A (U : Subgroup G)) (p.toNat : ℤ)
-                = tateCohomology (Rep.quotientToInvariants A (U : Subgroup G)) p) ≫
-            (tateCohomologyFunctor p).map (fixedRepMap A A' fA (U : Subgroup G)) := by
-      rw [Functor.congr_hom (congrArg (tateCohomologyFunctor (R := k)
-        (G := G ⧸ (U : Subgroup G))) hp') (fixedRepMap A A' fA (U : Subgroup G))]
-      simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-    rw [reassoc_of% hnat]
-    erw [Category.assoc]
-    rw [heq]
-    exact (Category.assoc _ _ _).symm
+  have hbrA := groupCohomology_map_comp_tateCast (fixedRepMap A A' fA (U : Subgroup G)) p hp
   -- The negative-first (single positive-factor) coefficient naturality, with the
   -- Tate first factor at degree `p` and the positive second factor at degree `q`.
   have hcoeff := profiniteLayerCup_coeff_naturality A B C A' B' C' φ φ' fA fB fC hcompat p q hq

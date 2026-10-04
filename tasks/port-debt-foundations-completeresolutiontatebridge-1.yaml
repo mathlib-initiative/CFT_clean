@@ -100,6 +100,10 @@ description: |
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 10, "erw": 4, "change": 7, "respectTransparency": 9, "heartbeats_or_recdepth": 1}.
 
+  Revision 3 (reviewer request_changes on site 12 only): `tateComplexStandardHomIso_naturality` now states the comp_f step as
+  `refine (HomologicalComplex.comp_f _ _ i).trans (Eq.trans ?_ (HomologicalComplex.comp_f _ _ i).symm)` before the `match`
+  (no flag); `upstream::` annotation note updated; diagonalSuccIsoFree_hom_single note says `Rep.diagonalSuccIsoFree` is context.
+
   Session 2026-10-04 (worker), revision 2 after reviewer request_changes — COMPLETE. GATE PASS (`bash scripts/port-gate.sh`,
   full build green, 0 warnings); `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft
   CFT/Foundations/CompleteResolutionTateBridge.lean` → rule 5 OK.
@@ -124,7 +128,7 @@ notes: |
   | 9 | tateComplexStandardXIso_comm_seam (maxRecDepth 8000) | KEPT; culprit is the LHS `change`, NOT the hneg/hpos rfl's |
   | 10 | tateComplexStandardHomIso_naturality_f_ofNat | KEPT (flag + `change` restored). Not intrinsic: an API route via `tateComplexFunctor` simps lemmas, `linearYoneda_map_app`, `Linear.rightComp_apply` and a stated `tateComplexStandardHomIso.hom.f` ℕ-degree component lemma should remove it — not attempted here. |
   | 11 | tateComplexStandardHomIso_naturality_f_negSucc | KEPT (flag + `change` restored); same API route as 10. |
-  | 12 | tateComplexStandardHomIso_naturality | RELOCATED (flag and no-op `simp only [comp_f]`); residual is the statement-level Mathlib defeq (`tateComplexFunctor` obj, `(down ℤ).symm = up ℤ`), `upstream::` annotation |
+  | 12 | tateComplexStandardHomIso_naturality | RELOCATED (flag removed; the flagged `simp only [comp_f]` was NOT a no-op — without the flag it makes no progress — so the comp_f step is now the explicit term `refine (HomologicalComplex.comp_f _ _ i).trans (Eq.trans ?_ (HomologicalComplex.comp_f _ _ i).symm)` before the `match`); residual is the statement-level Mathlib defeq (`tateComplexFunctor` obj, `(down ℤ).symm = up ℤ`), `upstream::` annotation |
   | 13-14 | tateComplexStandardHomIso_homologyMap_naturality hL/hR | RELOCATED both inline flags: hL/hR are `(homologyMap_comp _ _ n).symm` terms, close by `hL.trans (… .trans hR.symm)`; the only defeq is the one the statement forces; `upstream::` annotation |
   No definition tagged, no new API lemma, so no new dashboard/definitions/ verdict; no retirement-map entry.
   Dead end for sites 8/9 (do not repeat): a clean-typed degree-0 core lemma `(dualHomChainsXIso B 0).symm.hom ≫
@@ -148,5 +152,7 @@ notes: |
     4-lemma `erw` with plain `rw`.
   - Watch for: removing a flag can leave `simp only` args silently unused because a later `change` absorbs their work — run
     the absorber test (`with_implicit (change …)`, continuation lines re-indented past the `change` column) before pruning.
+    Likewise a flagged `simp only [comp_f]` that "makes no progress" once the flag is gone was doing the rewrite under the
+    flag; replace it by the explicit lemma term (`refine (HomologicalComplex.comp_f _ _ i).trans …`), never by deletion.
   - Measured: stripping all 9 respectTransparency flags at once and rebuilding the module (~5 s per build,
     `lake build CFT.Foundations.CompleteResolutionTateBridge`) gives the full per-site error list in one pass; do that first.

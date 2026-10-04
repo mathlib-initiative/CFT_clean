@@ -945,6 +945,8 @@ theorem tateComplexStandardHomIso_naturality {B C : Rep k H} (f : B ⟶ C) :
           ((completeStandardResolution k H).complex.op) := by
   apply HomologicalComplex.hom_ext
   intro i
+  refine (HomologicalComplex.comp_f _ _ i).trans
+    (Eq.trans ?_ (HomologicalComplex.comp_f _ _ i).symm)
   match i with
   | (n : ℕ) => exact tateComplexStandardHomIso_naturality_f_ofNat f n
   | Int.negSucc n => exact tateComplexStandardHomIso_naturality_f_negSucc f n

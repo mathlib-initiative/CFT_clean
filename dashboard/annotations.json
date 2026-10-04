@@ -9554,5 +9554,29 @@
   "evidence": "Flag removed: `error: Tactic rewrite failed: Did not find an occurrence of the pattern ModuleCat.Hom.hom (?f ≫ ?g)` (… `has type HomologicalComplex … (ComplexShape.down ℤ).symm but is expected to have type HomologicalComplex … (ComplexShape.up ℤ)`); flag restored. seamcheck .lake/seams2.json: row declared, needs_ours = [] (before this task: shEval1Underlying, barCmpLift, barCmpFamily, barCmp).",
   "task": "port-debt-profinitecohomology-tatecohomologyzerocoind-1",
   "date": "2026-10-04"
+ },
+ "CFT.Cup.DiagonalComposite::backward.isDefEq.respectTransparency=false::phiPosNeg_comp_dcomp_negInt_single": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.phiPosNeg",
+   "CFT.Cup.termEntries",
+   "CFT.Cup.termIso",
+   "Rep.ofMulActionDualIso"
+  ],
+  "note": "Surviving `erw` (1 site; the module went from 10 to 2). Plain `rw` FAILS on the text as written: after `subst` to `i = Int.negSucc (n+1)` the goal carries `(-i).toNat`, `i + 1` and the bridging `eqToHom` at spellings the ℕ-frame kernel does not carry, and the kernel itself composes the domain of `phiPosNeg P (n+2)` (`-↑(…)`) with `X.d _ (Int.negSucc …)`, equal only by unfolding `Int.neg` (sweep evidence: port-cup-l05-1/-l07-1 `sweep_erw.py run` left it as a survivor). A plain-`rw` proof is VERIFIED (obtain `i = -↑(…)`, revert the instance, `generalize_proofs`, `rw` the degree literals, then `rw` by a `-↑`-spelled restatement of the kernel; scratch-compiled with `with_implicit` on every closer) and recorded in task port-debt-cup-diagonalcomposite-1-1. It is not landed because this theorem's seamcheck row is undecidable: the `.default` re-check and the ours-blocked check both stop at `maximum recursion depth` (before and after the edit), the unminimised trace names `Rep.ofMulActionDualIso`, and the gate charges any edited, undecided row naming an `ours` constant as a hidden seam (rule 2), while the unchanged text is inherited. All definitions named have verdicts.",
+  "task": "port-debt-cup-diagonalcomposite-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Cup.DiagonalComposite::backward.isDefEq.respectTransparency=false::φneg_comp_dcomp_negInt_single": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.termEntries",
+   "CFT.Cup.termIso",
+   "CFT.Cup.φneg",
+   "Rep.ofMulActionDualIso"
+  ],
+  "note": "Surviving `erw` (1 site; the module went from 10 to 2). Plain `rw` FAILS on the text as written: after `subst` to `i = -↑(a+b+2)` the goal carries `i + 1`, `termEntries (i + 1)` and the bridging `eqToHom` at spellings the ℕ-frame kernel does not carry, and the kernel itself composes the domain of `φneg a b` (`-↑(…)`) with `X.d _ (Int.negSucc …)`, equal only by unfolding `Int.neg` (sweep evidence: port-cup-l05-1/-l07-1 `sweep_erw.py run` left it as a survivor). A plain-`rw` proof is VERIFIED (obtain `i = -↑(…)`, revert the instance, `generalize_proofs`, `rw` the degree literals, then `rw` by a `-↑`-spelled restatement of the kernel; scratch-compiled with `with_implicit` on every closer) and recorded in task port-debt-cup-diagonalcomposite-1-1. It is not landed because this theorem's seamcheck row is undecidable: the `.default` re-check and the ours-blocked check both stop at `maximum recursion depth` (before and after the edit), the unminimised trace names `Rep.ofMulActionDualIso`, and the gate charges any edited, undecided row naming an `ours` constant as a hidden seam (rule 2), while the unchanged text is inherited. All definitions named have verdicts.",
+  "task": "port-debt-cup-diagonalcomposite-1",
+  "date": "2026-10-04"
  }
 }

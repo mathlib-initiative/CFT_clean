@@ -204,6 +204,7 @@ theorem id_tensorHom_comp_tensorHom_id {X Y Z W : ModuleCat.{u} k}
   rw [MonoidalCategory.tensorHom_comp_tensorHom, MonoidalCategory.tensorHom_comp_tensorHom,
     Category.id_comp, Category.comp_id, Category.id_comp, Category.comp_id]
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Positive-degree `ι`-compatibility of `tateProfiniteMap`** (`n ≥ 1`).
 
@@ -225,6 +226,7 @@ theorem tateProfiniteMap_comp_ι (A B : Rep k G) (f : A ⟶ B) (n : ℤ) (hn : �
   rw [finiteLayerSystemNatTrans_app]
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Finite-layer coefficient naturality of `profiniteLayerCup`** (`cup:tate`(i)
 functoriality at a finite layer `G/U`).
@@ -389,6 +391,7 @@ theorem profiniteLayerCup_coeff_naturality
   simp only [Category.assoc]
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Finite-layer coefficient naturality of `profiniteLayerCupPos`**
 (`prop:profinite-cup-compat` (ii) at a finite layer `G/U`, both-positive range).
@@ -500,6 +503,7 @@ theorem profiniteLayerCupPos_coeff_naturality
   erw [reassoc_of% hlead, Category.assoc]
   erw [hcoeff, ← Category.assoc]
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Layer transport of a pairing-compatibility square.** Given a square
 `tensorHom (𝟙 A) fX ≫ φ = ψ ≫ fC` of `G`-module pairings, the induced
 finite-layer coefficient pairings `tensorCoeff ≫ fixedRepMap φ` satisfy the
@@ -606,6 +610,7 @@ theorem profiniteCup_compat_naturality (C A' B' C' : Rep k G)
   erw [reassoc_of% hcoeff]
   erw [Category.assoc]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **`prop:profinite-cup-compat` (ii), both-positive range** — functoriality /
 naturality in `A, B, C` for the ordinary both-positive profinite cup (`1 ≤ p`,
 `1 ≤ q`).
@@ -687,6 +692,7 @@ variable [TopologicalSpace k] [DiscreteTopology k]
 -- `Compat → ResCupCompat → Compat`.
 -- blueprint.tex prop:profinite-cup-compat (iii) (res is a cup homomorphism; q = i+m ≥ 1)
 
+omit [TopologicalSpace k] [DiscreteTopology k] in
 /-- **`prop:profinite-cup-compat` (iii), projection formula** — for an OPEN
 subgroup `H ≤ G`, `cor(ξ̄ ∪ res ȳ) = cor ξ̄ ∪ ȳ` for `ξ̄ ∈ Ĥⁱ(H, A)`,
 `ȳ ∈ Hᵐ(G, B)` (`q = i + m ≥ 1`).
@@ -890,6 +896,7 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Colimit-peel of the positive-degree profinite connecting map.** For an open
 normal `U ≤ U₀` (with `U₀` a trivializing subgroup of the SES `S`), the level-`U`
@@ -972,6 +979,7 @@ lemma tateProfiniteι_comp_δPos
   refine ((reassoc_of% hmid) _).trans ?_
   rw [hend]
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Seam L1 peel of the integral seam connecting map** `tateProfiniteδSeam`
 (`Ĥ⁰ → H¹`, `TateLES.lean`). Although `tateProfiniteδSeam S hS U₀ …` is *defined*
@@ -1077,6 +1085,7 @@ lemma tateδ_eqToHom_congr {H : Type} [Group H] [Finite H]
   subst hab
   simp
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Seam micro-bridge: target-layer descent of `tateProfiniteδSeam` (Ĥ⁰→H¹).**
 For an open normal `W ≤ US` (with `US` a trivializing subgroup of the SES `S`),
 the integral seam boundary `tateProfiniteδSeam S hS US … : Ĥ⁰(G,A'') ⟶ H¹(G,A')`
@@ -1145,6 +1154,7 @@ lemma isoGroupCohomology_hom_eqToHom_congr {H : Type} [Group H] [Finite H]
   subst hab
   simp
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Positive-degree bridge for the finite-layer connecting map.** At an open
 normal `W ≤ U₀`, the `W`-component of `finiteLayerConnectingNatTrans`
 (definitionally `groupCohomology.δ` of the genuinely exact layer SES
@@ -1181,7 +1191,7 @@ lemma finiteLayerConnecting_isoGroupCohomology
   -- Restate the goal in the canonical layer-SES (`SW`) form (definitionally equal): the
   -- `finiteLayerConnectingNatTrans` component is the ordinary layer connecting map, and the
   -- comparison isos are on `SW.Xⱼ` (`= Rep.quotientToInvariants S.Xⱼ W`).
-  show eqToHom (by rw [Int.toNat_of_nonneg (show (0 : ℤ) ≤ n by omega)] :
+  change eqToHom (by rw [Int.toNat_of_nonneg (show (0 : ℤ) ≤ n by omega)] :
         tateCohomology SW.X₃ n =
           tateCohomology SW.X₃ (n.toNat : ℤ)) ≫
       (CFT.Foundations.tateCohomologyIsoGroupCohomology SW.X₃ n.toNat).hom ≫
@@ -1209,6 +1219,7 @@ lemma finiteLayerConnecting_isoGroupCohomology
 -- syntactically—equal, and the `tateδ`/`isoGC` bridge straddles that boundary; the higher
 -- defeq transparency (as in Mathlib's `quotientToInvariantsFunctor`) lets `rw`/`simp` see
 -- through it.
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Single-layer finite second-variable Tate δ-Leibniz for `profiniteLayerCup`**
 (`prop:profinite-cup-compat` (iv), second variable, at one trivializing layer `W`).
@@ -1250,6 +1261,9 @@ private lemma profiniteLayerCup_delta_snd
           ((finiteLayerConnectingNatTrans SB hSB UB hB₁ hB₂ hB₃ m hm).app
             (Opposite.op ⟨W, hWB⟩)) ≫
         profiniteLayerCup A SB.X₁ SC.X₁ φ' i (m + 1) (by omega) (by omega) W := by
+  -- Standing hypotheses of the port-source statement that this proof does not use;
+  -- binder names are statement text, so they are kept and marked used here.
+  have _ := hi
   have : NeZero m.toNat := ⟨by omega⟩
   have : NeZero (i + m).toNat := ⟨by omega⟩
   have : NeZero (m + 1).toNat := ⟨by omega⟩
@@ -1403,6 +1417,7 @@ private lemma profiniteLayerCup_delta_snd
   simp only [Category.assoc, eqToHom_trans_assoc] at keyZ2
   exact keyZ2
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Degree-cast naturality of the inflation coprojection `tateProfiniteι`.** For
 `a = b` (both positive), the coprojection at degree `a` postcomposed with the
 target degree `eqToHom` on `tateProfinite` equals the source degree `eqToHom` on
@@ -1563,6 +1578,7 @@ theorem profiniteCup_compat_delta_snd
   simp only [Category.assoc]
   rw [core W hWUB hWUC]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Degree-cast naturality of the limit projection `tateProfiniteπ`.** For `a = b`
 (both nonpositive), the source degree `eqToHom` on `tateProfinite X` postcomposed
 with the projection at degree `b` equals the projection at degree `a` postcomposed
@@ -1582,6 +1598,7 @@ private lemma tateProfiniteπ_deg_cast (X : Rep ℤ G) {a b : ℤ} (hab : a = b)
   subst hab
   simp
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Single-layer finite first-variable Tate δ-Leibniz for `profiniteLayerCup`**
 (`prop:profinite-cup-compat` (iv), first variable, at one trivializing layer `W`).
@@ -1634,6 +1651,9 @@ private lemma profiniteLayerCup_delta_fst
                 rw [show (i - 1) + 1 = i from by ring]))
           (𝟙 (groupCohomology (Rep.quotientToInvariants B (W : Subgroup G)) m.toNat)) ≫
         profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) W := by
+  -- Standing hypotheses of the port-source statement that this proof does not use;
+  -- binder names are statement text, so they are kept and marked used here.
+  have _ := hi
   have : NeZero m.toNat := ⟨by omega⟩
   have : NeZero ((i - 1) + m).toNat := ⟨by omega⟩
   have : NeZero (i + m).toNat := ⟨by omega⟩
@@ -1802,6 +1822,7 @@ set_option maxHeartbeats 800000 in
 -- `isDefEq` on the giant `Rep.quotientToInvariants`/layer-SES morphism types exceeds the default.
 -- No transport-API route applies (the bridge straddles the finite-layer defeq
 -- boundary, as in `profiniteLayerCup_delta_snd`/`_fst`).
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Single-layer finite two-sided Tate δ-Leibniz for `profiniteLayerCup`**
 (`cup:delta-both-tate`(a), neg/pos regime `m ≤ 0`, at one trivializing layer `W`).
@@ -2135,6 +2156,7 @@ set_option maxHeartbeats 400000 in
 -- (the `Ĥ = H` comparison-iso cancellation on the seam `S` factor) exceeds the default
 -- `isDefEq` budget on the giant `Rep.quotientToInvariants`/layer-SES morphism types, exactly as in
 -- the template it reduces to.  No transport-API route applies (finite-layer defeq boundary).
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Single-layer finite two-sided Tate δ-Leibniz for `profiniteLayerCup`, seam/pos
 regime** (`cup:delta-both-tate`(a), `Ĥ⁰ → H¹` seam, `m = 0`, so `q = 2`), at one
@@ -2230,6 +2252,7 @@ set_option maxHeartbeats 800000 in
 -- the finite-layer-connecting defeq bridge, and the braiding-naturality steps for the
 -- swapped pairings), whose per-step `isDefEq` exceeds the default budget; no transport-API
 -- route applies (the bridge straddles the finite-layer defeq boundary).
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Single-layer finite two-sided Tate δ-Leibniz for `profiniteLayerCup`, pos/neg
 regime** (`cup:delta-both-tate`(a), `2 ≤ m`, so `q = 2 - m ≤ 0`, `q - 1 = 1 - m ≤ -1`),
@@ -2553,6 +2576,7 @@ set_option maxHeartbeats 400000 in
 -- `Rep.quotientToInvariants`/layer-SES morphism types, exactly as in the mirror
 -- `profiniteLayerCup_delta_both_seam_pos`. No transport-API route applies (finite-layer defeq
 -- boundary).
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Single-layer finite two-sided Tate δ-Leibniz for `profiniteLayerCup`, pos/seam
 regime** (`cup:delta-both-tate`(a), `Ĥ⁰ → H¹` seam on the `T` factor, `m = 1`, so `q = 1`),
@@ -3680,13 +3704,12 @@ theorem profiniteCup_delta_both_pos_seam
     ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
     ModuleCat.MonoidalCategory.braiding_hom_apply, ModuleCat.id_apply, ModuleCat.hom_zero,
     LinearMap.zero_apply] at hGel ⊢
-  convert hGel using 2 <;>
-    first
-    | (rw [LinearMap.map_smul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans]
-       congr! <;> first | rfl | exact Subsingleton.elim _ _)
-    | (congr! <;> first | rfl | exact Subsingleton.elim _ _)
-    | rfl
-    | norm_num
+  convert hGel using 2
+  · rw [LinearMap.map_smul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans]
+    congr!
+    first | rfl | exact Subsingleton.elim _ _
+  · congr!
+    first | rfl | exact Subsingleton.elim _ _
 
 set_option maxHeartbeats 800000 in
 -- `respectTransparency false`: the negative L1 peel of `bswL` composes `tateProfiniteπ`
@@ -4046,8 +4069,10 @@ theorem profiniteCup_delta_both_pos_neg
     LinearMap.zero_apply] at hGel ⊢
   convert hGel using 2
   · rw [LinearMap.map_smul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans]
-    congr! <;> first | rfl | exact Subsingleton.elim _ _
-  · congr! <;> first | rfl | exact Subsingleton.elim _ _
+    congr!
+    first | rfl | exact Subsingleton.elim _ _
+  · congr!
+    first | rfl | exact Subsingleton.elim _ _
 
 /-- **General two-sided profinite δ-compatibility combinator** (fixed target
 degree `m + q = 2`). This is the profinite element-level analog of the finite
@@ -4203,6 +4228,14 @@ theorem profiniteCup_compat_evalDelta
               (eqToHom (show tateProfinite SA.X₁ ((q - 1) + 1) = tateProfinite SA.X₁ q from by
                     rw [show (q - 1) + 1 = q from by ring])).hom
                 ((tateProfiniteδ SA hSA UA hA₁ hA₂ hA₃ (q - 1)).hom α)) = 0 := by
+  -- Standing hypotheses of the port-source statement that this proof does not use;
+  -- binder names are statement text, so they are kept and marked used here.
+  have _ := hX₁free
+  have _ := hX₁fin
+  have _ := hX₂free
+  have _ := hX₂fin
+  have _ := hX₃free
+  have _ := hX₃fin
   -- Specialization of the general two-sided combinator `profiniteCup_delta_both`
   -- to `S := dualSC SA C`, `T := SA`, and the evaluation pairings; the three
   -- commuting-square hypotheses are discharged from `evalPairing_pre` and the
@@ -4614,6 +4647,7 @@ private lemma cupAlpha_layer_peel
     ModuleCat.id_apply] at hp
   exact hp
 
+omit [TotallyDisconnectedSpace G] in
 open CFT.ClassFormations in
 /-- **Common-layer refinement + colimit-representation of `α`** for the
 divisible-neg final assembly `profiniteCup_compat_evalDelta_divisible_neg`
@@ -4714,6 +4748,7 @@ private lemma exists_common_layer_repr_divisible_neg
       _ = (tateProfiniteι SA.X₃ (q - 1) (by omega) V).hom
             (((finiteLayerSystem SA.X₃ (q - 1).toNat).map φ).hom α_W) := rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Second-factor δ reconciliation (R2)** for the mixed-regime layer→profinite
 final assembly (`profinite-cup-10-5-3-4-3`, STEP (3) pull-out of the LAYER route
 for `prop:profinite-cup-compat-divisible-neg`).
@@ -4751,6 +4786,9 @@ private lemma finiteLayerConnectingNatTrans_app_eq_groupCohomologyδ
         ((finiteLayerConnectingNatTrans SA hSA UA hA₁ hA₂ hA₃ (q - 1) (by omega)).app
           (Opposite.op ⟨V, hV⟩) α_V)
       = (groupCohomology.δ hSA_V (q - 1).toNat q.toNat (by omega)) α_V := by
+  -- Standing hypotheses of the port-source statement that this proof does not use;
+  -- binder names are statement text, so they are kept and marked used here.
+  have _ := hmq
   -- The nat-transformation component is definitionally the ordinary layer
   -- connecting map `groupCohomology.δ` of `SA_V` at target degree `((q-1)+1).toNat`
   -- (`layerShortExact …` and `hSA_V` agree by proof irrelevance of `ShortExact`).
@@ -4776,6 +4814,7 @@ private lemma finiteLayerConnectingNatTrans_app_eq_groupCohomologyδ
 -- `cokernel (ofHom (unResidualNorm … U))`, but the two are not syntactically equal, so
 -- the `cokernelIsoRangeQuotient` rewrite (whose iso is typed on `cokernel f`) needs the
 -- higher defeq transparency to see through that boundary.
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 open CFT.ClassFormations in
 /-- **Target-map reconciliation** for the endpoint (`m = -1`) first factor.
@@ -4989,6 +5028,9 @@ theorem profiniteCup_compat_evalDelta_divisible_neg
               (eqToHom (show tateProfinite SA.X₁ ((q - 1) + 1) = tateProfinite SA.X₁ q from by
                     rw [show (q - 1) + 1 = q from by ring])).hom
                 ((tateProfiniteδ SA hSA UA hA₁ hA₂ hA₃ (q - 1)).hom α)) = 0 := by
+  -- Standing hypotheses of the port-source statement that this proof does not use;
+  -- binder names are statement text, so they are kept and marked used here.
+  have _ := hCLC
   -- Decomposed (profinite-cup-10) into the layer/universal-norm-column route
   -- profinite-cup-10-1..10-5; the final assembly (profinite-cup-10-5-3-4) consumes
   -- the common-layer refinement (4-1), the two reconciliations (4-2 R1, 4-3 R2),
@@ -5211,6 +5253,17 @@ theorem profiniteCup_compat_evalDelta_divisiblePos
               (eqToHom (show tateProfinite SA.X₁ ((q - 1) + 1) = tateProfinite SA.X₁ q from by
                     rw [show (q - 1) + 1 = q from by ring])).hom
                 ((tateProfiniteδ SA hSA UA hA₁ hA₂ hA₃ (q - 1)).hom α)) = 0 := by
+  -- Standing hypotheses of the port-source statement that this proof does not use;
+  -- binder names are statement text, so they are kept and marked used here.
+  have _ := hX₁free
+  have _ := hX₁fin
+  have _ := hX₂free
+  have _ := hX₂fin
+  have _ := hX₃fin
+  have _ := hClc
+  have _ := hDiv
+  have _ := hExt
+  have _ := hm
   -- Seam + positive regime (`0 ≤ m`, i.e. `m + 1 ≥ 1`): with the GLOBAL dual
   -- sequence short-exact (`hSD`, the concrete content of `Ext¹_ℤ(A'',C)=0` supplied
   -- by the `p`-divisibility hypothesis `hExt`), the first-factor connecting map is the

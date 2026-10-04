@@ -571,18 +571,19 @@ theorem indPairing_assoc_mid_square (A B C : Rep k G) :
     simp only [TensorProduct.add_tmul, map_add, hu, hv]
   | tmul a x =>
     funext τ
-    have hR : (α_ A (ind B) C).hom.hom ((a ⊗ₜ[k] x) ⊗ₜ[k] c) = a ⊗ₜ[k] (x ⊗ₜ[k] c) := rfl
     simp only [indPairingRight, indPairingLeft, Rep.hom_comp, Rep.hom_whiskerRight,
-      Rep.hom_whiskerLeft, Rep.hom_id, Representation.IntertwiningMap.coe_toLinearMap,
-      Representation.IntertwiningMap.comp_apply, Representation.IntertwiningMap.id_apply,
-      indMap_hom_apply, hR]
+      Rep.hom_whiskerLeft, Rep.hom_hom_associator, Rep.hom_id,
+      Representation.IntertwiningMap.coe_toLinearMap, Representation.IntertwiningMap.comp_apply,
+      Representation.IntertwiningMap.id_apply, indMap_hom_apply,
+      Representation.Equiv.coe_toIntertwiningMap]
+    rw [Representation.TensorProduct.assoc_apply]
     rw [Representation.IntertwiningMap.rTensor_apply,
       Representation.IntertwiningMap.lTensor_apply]
     simp only [Representation.IntertwiningMap.comp_apply]
     rw [indTensorSecondIso_hom_apply, indTensorFirstIso_hom_apply]
     simp only [indMap_hom_apply, Rep.hom_id, Representation.IntertwiningMap.id_apply]
     rw [indTensorSecondIso_hom_apply, indTensorFirstIso_hom_apply]
-    rfl
+    rw [Representation.TensorProduct.assoc_apply]
 
 /-! #### Braiding-compatibility of the first- and second-slot shifted pairings
 
@@ -882,12 +883,15 @@ theorem indTensorSecondIso_assoc_right (A B C : Rep k G) :
   | add w1 w2 h1 h2 => rw [TensorProduct.add_tmul, map_add, map_add, h1, h2]
   | tmul a b =>
     funext τ
-    have hα : (α_ A B (ind C)).hom.hom ((a ⊗ₜ[k] b) ⊗ₜ[k] x) = a ⊗ₜ[k] (b ⊗ₜ[k] x) := rfl
-    simp only [Rep.hom_comp, Rep.hom_whiskerLeft, Representation.IntertwiningMap.coe_toLinearMap,
-      Representation.IntertwiningMap.comp_apply, indMap_hom_apply, hα]
+    simp only [Rep.hom_comp, Rep.hom_whiskerLeft, Rep.hom_hom_associator,
+      Representation.IntertwiningMap.coe_toLinearMap, Representation.IntertwiningMap.comp_apply,
+      indMap_hom_apply, Representation.Equiv.coe_toIntertwiningMap]
+    rw [Representation.TensorProduct.assoc_apply]
     rw [Representation.IntertwiningMap.lTensor_apply, indTensorSecondIso_hom_apply,
       indTensorSecondIso_hom_apply, indTensorSecondIso_hom_apply]
-    rfl
+    rw [Rep.hom_inv_associator, Representation.Equiv.coe_toIntertwiningMap,
+      ← Representation.TensorProduct.assoc_apply (ρ := A.ρ) (σ := B.ρ) (τ := C.ρ),
+      Representation.Equiv.symm_apply_apply]
 
 /-- **Ind-level associativity of the second-slot induced pairing.** The outer
 induced pairing on the composite target `(A ⊗ B) ⊗ C` (identity pairing) equals
@@ -1056,17 +1060,17 @@ theorem indPairingLeft_assoc (A B C : Rep k G) :
     simp only [TensorProduct.add_tmul, map_add, hu, hv]
   | tmul x b =>
     funext τ
-    have hR : (α_ (ind A) B C).hom.hom ((x ⊗ₜ[k] b) ⊗ₜ[k] c) = x ⊗ₜ[k] (b ⊗ₜ[k] c) := rfl
-    simp only [indPairingLeft, Rep.hom_comp, Rep.hom_whiskerRight,
+    simp only [indPairingLeft, Rep.hom_comp, Rep.hom_whiskerRight, Rep.hom_hom_associator,
       Rep.hom_id, Representation.IntertwiningMap.coe_toLinearMap,
       Representation.IntertwiningMap.comp_apply, Representation.IntertwiningMap.id_apply,
-      indMap_hom_apply, hR]
+      indMap_hom_apply, Representation.Equiv.coe_toIntertwiningMap]
+    rw [Representation.TensorProduct.assoc_apply]
     rw [Representation.IntertwiningMap.rTensor_apply]
     simp only [Representation.IntertwiningMap.comp_apply]
     rw [indTensorFirstIso_hom_apply]
     simp only [indMap_hom_apply, Rep.hom_id, Representation.IntertwiningMap.id_apply]
     rw [indTensorFirstIso_hom_apply, indTensorFirstIso_hom_apply]
-    rfl
+    rw [Representation.TensorProduct.assoc_apply]
 
 section ShiftUpAssocLeft
 -- As in `ShiftUpAssocMid`, make `shiftUp` locally reducible so the cokernel
@@ -1243,12 +1247,15 @@ theorem indTensorFirstIso_assoc_left (A B C : Rep k G) :
   | add w1 w2 h1 h2 => rw [TensorProduct.add_tmul, map_add, map_add, h1, h2]
   | tmul x b =>
     funext τ
-    have hα : (α_ (ind A) B C).hom.hom ((x ⊗ₜ[k] b) ⊗ₜ[k] c) = x ⊗ₜ[k] (b ⊗ₜ[k] c) := rfl
-    simp only [Rep.hom_comp, Rep.hom_whiskerRight, Representation.IntertwiningMap.coe_toLinearMap,
-      Representation.IntertwiningMap.comp_apply, indMap_hom_apply, hα]
+    simp only [Rep.hom_comp, Rep.hom_whiskerRight, Rep.hom_hom_associator,
+      Representation.IntertwiningMap.coe_toLinearMap, Representation.IntertwiningMap.comp_apply,
+      indMap_hom_apply, Representation.Equiv.coe_toIntertwiningMap]
+    rw [Representation.TensorProduct.assoc_apply]
     rw [Representation.IntertwiningMap.rTensor_apply, indTensorFirstIso_hom_apply,
       indTensorFirstIso_hom_apply, indTensorFirstIso_hom_apply]
-    rfl
+    rw [Rep.hom_inv_associator, Representation.Equiv.coe_toIntertwiningMap,
+      ← Representation.TensorProduct.assoc_apply (ρ := A.ρ) (σ := B.ρ) (τ := C.ρ),
+      Representation.Equiv.symm_apply_apply]
 
 /-- **Associator naturality of the slot-C shift-down pairing** (`cup-12-5-4-2-1`).
 The shift-DOWN analogue of `shiftUp_assoc_mid_square`, at the slot-C target shift,

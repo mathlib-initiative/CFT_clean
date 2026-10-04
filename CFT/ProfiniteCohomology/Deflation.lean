@@ -3342,21 +3342,12 @@ attribute [implicit_reducible] BotLayerDeflation
 theorem deflation_bot_layer_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
     BotLayerDeflation A X i hi := by
   subst h0
-  change deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
-    (⊥ : Subgroup G) X) 0 hi
-        ≫ (deflationTransportIso A (⊥ : Subgroup G) X bot_le 0).hom
-      = (botLayerSourceIso A 0).hom ≫ deflation A X 0 hi
+  unfold BotLayerDeflation
   -- Abbreviations for the compatible pairs.
   set e := (QuotientGroup.quotientQuotientEquivQuotient (⊥ : Subgroup G) X bot_le).symm with he
   set φ := infTransCoeffIso A (⊥ : Subgroup G) X bot_le with hφ
   set e' := (QuotientGroup.quotientBot (G := G)).symm with he'
   set φ' := botLayerSourceCoeffIso A with hφ'
-  -- `deflation` at degree `0` is `deflationTateZero`.
-  have hd1 :
-    deflation (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot (⊥ : Subgroup G) X) 0 hi
-      = deflationTateZero (Rep.quotientToInvariants A (⊥ : Subgroup G)) (quotOfQuot
-        (⊥ : Subgroup G) X) := rfl
-  have hd2 : deflation A X 0 hi = deflationTateZero A X := rfl
   -- Conjugate the two transport isos into `Submodule.mapQ` form.
   have htr : (deflationTransportIso A (⊥ : Subgroup G) X bot_le 0).hom
       = (tateCohomologyZeroIso
@@ -3382,7 +3373,8 @@ theorem deflation_bot_layer_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
     rw [Iso.inv_comp_eq] at h
     rw [← Category.assoc]
     exact (Iso.eq_comp_inv _).2 h
-  rw [hd1, hd2, deflationTateZero_eq, deflationTateZero_eq, htr, hsrc]
+  rw [deflation_apply_zero, deflation_apply_zero, deflationTateZero_eq, deflationTateZero_eq, htr,
+    hsrc]
   -- Cancel the presentation isos; the equation collapses to a `mapQ` identity.
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   -- Cancel the leading presentation iso.
@@ -3398,7 +3390,10 @@ theorem deflation_bot_layer_zero (i : ℤ) (hi : i ≤ 0) (h0 : i = 0) :
   simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply,
     Submodule.mapQ_apply]
   -- The underlying linear maps agree: both are the identity on underlying `A.V` vectors.
-  congr 1
+  refine congrArg Submodule.Quotient.mk (Subtype.ext (Subtype.ext ?_))
+  rw [compatibleInvariantsMap_coe, hφ, infTransCoeffIso_hom_hom_apply_coe]
+  simp only [invariantsInclToFixed, LinearMap.coe_mk, AddHom.coe_mk]
+  rw [compatibleInvariantsMap_coe, hφ', botLayerSourceCoeffIso_hom_hom_apply_val]
 
 /-- **Degree `-1` clause** of the ⊥-layer collapse. -/
 -- blueprint.tex profinite-cohom:def-comp-def (⊥-layer collapse, degree -1 clause)

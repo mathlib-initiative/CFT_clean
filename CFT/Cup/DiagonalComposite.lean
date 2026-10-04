@@ -138,16 +138,14 @@ theorem φneg_hom_termIso_hom_single (a b : ℕ) (σ : Fin (a + b + 2) → H) :
             (MonoidAlgebra.single (negSplitFun a b σ).2 (1 : k))) := by
   simp only [φneg, Rep.hom_comp,
     Representation.IntertwiningMap.comp_apply]
-  rw [Rep.hom_inv_apply]
-  -- BUMP (A.1): `freeHom_hom_single` / `Rep.hom_comp` unify only at `default` across the
-  -- `termEntries` carrier; one lemma per `erw`.
-  rw [freeHom_hom_single]
-  rw [one_smul]
-  erw [Rep.hom_comp]
-  rw [Representation.IntertwiningMap.comp_apply]
-  erw [ofMulActionTensorIso_inv_single]
-  erw [Representation.IntertwiningMap.tensor_apply]
-  rfl
+  rw [Rep.hom_inv_apply, freeHom_hom_single, one_smul]
+  -- Name the front/back split as a literal pair, so the tensor identification
+  -- `ofMulActionTensorIso_inv_single` (stated on `single (s, t) 1`) matches syntactically,
+  -- and read the factor-wise `tensorIso` inverse through `tensorIso_inv`/`hom_tensorHom`.
+  generalize negSplitFun a b σ = p
+  obtain ⟨x, y⟩ := p
+  rw [ofMulActionTensorIso_inv_single, MonoidalCategory.tensorIso_inv, Rep.hom_tensorHom,
+    Representation.IntertwiningMap.tensor_apply]
 
 /-- **General-scalar form of `φneg_hom_termIso_hom_single`.**  The same
 basis-tuple expansion of `φneg a b`, but with an arbitrary scalar `r` on the
@@ -505,6 +503,25 @@ theorem phiPosNeg_comp_dcomp_negSucc_single (p n : ℕ) (σ : Fin (n + 1) → H)
   rw [hsingle, map_smul, map_smul,
     phiPosNeg_hom_mixedDomainIso_inv_single k p (n + 2) (Fin.insertNth pos τ σ), Finset.smul_sum]
 
+/-- `phiPosNeg_comp_dcomp_negSucc_single` with the differential's target degree spelled
+`-↑(n+2)`, the domain degree of `phiPosNeg p (n+2)`, instead of `Int.negSucc (n+1)`.  The two
+are equal only by unfolding `Int.neg`, so this spelling keeps the integer-frame kernel
+`phiPosNeg_comp_dcomp_negInt_single` a plain `rw` (the `Fin (termEntries ↑p)` restatement
+recipe of `phiMinusPlus_hom_termIso_inv_single'`). -/
+theorem phiPosNeg_comp_dcomp_negSucc_single' (p n : ℕ) (σ : Fin (n + 1) → H) :
+    (phiPosNeg k H p (n + 2)).hom
+        (((X).d (Int.negSucc n) (-(↑(n + 2) : ℤ))).hom
+          ((termIso k H (Int.negSucc n)).inv.hom (MonoidAlgebra.single σ (1 : k))))
+      = ∑ pos : Fin (n + 2), ∑ τ : H, ∑ t : Fin p → H,
+          (-1 : k) ^ (pos : ℕ) •
+            (((mixedPosIso k H p).inv.hom
+                (MonoidAlgebra.single
+                  (Fin.cons ((Fin.insertNth pos τ σ : Fin (n + 2) → H) 0) t) (1 : k)))
+              ⊗ₜ[k] ((mixedNegIso k H p (n + 2)).inv.hom
+                (MonoidAlgebra.single
+                  (Fin.append (fun j => t j.rev) (Fin.insertNth pos τ σ)) (1 : k)))) :=
+  phiPosNeg_comp_dcomp_negSucc_single k p n σ
+
 /-- **LHS composite `X.d 0 (-1) ≫ φ_{p,-p-1}` — seam regime `q = 1`.**
 
 Pre-composing `phiPosNeg p 1` with the norm-seam differential `X.d 0 (-1)` on its
@@ -780,6 +797,29 @@ theorem φneg_comp_dTensorOne_termIso_inv_single (a' b : ℕ)
   rw [Rep.inv_hom_apply] at h2
   exact h2
 
+
+/-- `φneg_comp_dTensorOne_termIso_inv_single` at the spelling its `reindexDiag` consumer
+carries after `subst`: domain tuple typed `Fin (termEntries (-↑(a'+b+2)))`, differential
+`X.d (-↑(a'+1)) (-↑(a'+2)) ⊗ 𝟙 X_{-(b+1)}` (the `Int.neg` spellings of `φneg`'s
+codomain degrees).  Lets `reindexDiag_φneg_comp_dTensorOne_termIso_inv_single` rewrite with
+plain `rw`. -/
+theorem φneg_comp_dTensorOne_termIso_inv_single_of_termEntries (a' b : ℕ)
+    (σ : Fin (termEntries (-(↑(a' + b + 2) : ℤ))) → H) :
+    (MonoidalCategory.tensorHom ((X).d (-(↑(a' + 1) : ℤ)) (-(↑(a' + 2) : ℤ)))
+        (𝟙 ((X).X (-(↑(b + 1) : ℤ))))).hom
+      ((φneg k H a' b).hom
+        ((termIso k H (-(↑(a' + b + 2) : ℤ))).inv.hom (MonoidAlgebra.single σ (1 : k))))
+      = ((termIso k H (Int.negSucc (a' + 1))).inv.hom
+            (∑ pos : Fin (a' + 2), ∑ τ : H,
+              MonoidAlgebra.single
+                (Fin.insertNth pos τ
+                  (negSplitFun a' b (fun i => σ (finCongr
+                    (termEntries_neg (a' + b + 2)).symm i))).1)
+                ((1 : k) * (-1 : k) ^ (pos : ℕ))))
+        ⊗ₜ[k] ((termIso k H (Int.negSucc b)).inv.hom
+            (MonoidAlgebra.single (negSplitFun a' b (fun i => σ (finCongr
+              (termEntries_neg (a' + b + 2)).symm i))).2 (1 : k))) :=
+  φneg_comp_dTensorOne_termIso_inv_single k a' b σ
 /-- **Composite `φ_{-(a+1),-(b'+1)} ≫ (𝟙 ⊗ X.d)` on a domain basis single**
 (interior neg regime, back factor).
 
@@ -829,6 +869,28 @@ theorem φneg_comp_oneTensorD_termIso_inv_single (a b' : ℕ)
   rw [Rep.inv_hom_apply] at h2
   exact h2
 
+
+/-- `φneg_comp_oneTensorD_termIso_inv_single` at the spelling its `reindexDiag` consumer
+carries after `subst`: domain tuple typed `Fin (termEntries (-↑(a+b+2)))`, factors at the
+`Int.neg` spellings `X_{-(a+1)}`, `X.d (-↑(b+1)) (-↑(b+2))` of `φneg`'s codomain degrees.
+Lets `reindexDiag_φneg_comp_oneTensorD_termIso_inv_single` rewrite with plain `rw`. -/
+theorem φneg_comp_oneTensorD_termIso_inv_single_of_termEntries (a b : ℕ)
+    (σ : Fin (termEntries (-(↑(a + b + 2) : ℤ))) → H) :
+    (MonoidalCategory.tensorHom (𝟙 ((X).X (-(↑(a + 1) : ℤ))))
+        ((X).d (-(↑(b + 1) : ℤ)) (-(↑(b + 2) : ℤ)))).hom
+      ((φneg k H a b).hom
+        ((termIso k H (-(↑(a + b + 2) : ℤ))).inv.hom (MonoidAlgebra.single σ (1 : k))))
+      = ((termIso k H (Int.negSucc a)).inv.hom
+            (MonoidAlgebra.single (negSplitFun a b (fun i => σ (finCongr
+              (termEntries_neg (a + b + 2)).symm i))).1 (1 : k)))
+        ⊗ₜ[k] ((termIso k H (Int.negSucc (b + 1))).inv.hom
+            (∑ pos : Fin (b + 2), ∑ τ : H,
+              MonoidAlgebra.single
+                (Fin.insertNth pos τ
+                  (negSplitFun a b (fun i => σ (finCongr
+                    (termEntries_neg (a + b + 2)).symm i))).2)
+                ((1 : k) * (-1 : k) ^ (pos : ℕ)))) :=
+  φneg_comp_oneTensorD_termIso_inv_single k a b σ
 /-- **LHS composite `X.d (-(a+b+1)) (-(a+b+2)) ≫ φneg a b` on a basis single.**
 
 Pre-composing the negative diagonal family `φneg a b` (`= φ_{-(a+1),-(b+1)}`)
@@ -878,6 +940,22 @@ theorem φneg_comp_dcomp_negSucc_single (a b : ℕ) (τ : Fin (a + b + 1) → H)
   rw [one_mul]
   exact φneg_hom_termIso_hom_single' k a b (Fin.insertNth pos t τ) _
 
+
+/-- `φneg_comp_dcomp_negSucc_single` with the differential's target degree spelled
+`-↑(a+b+2)`, the domain degree of `φneg a b`, instead of `Int.negSucc (a+b+1)`: the two are
+equal only by unfolding `Int.neg`, so this spelling lets the integer-frame kernel
+`φneg_comp_dcomp_negInt_single` rewrite with plain `rw`. -/
+theorem φneg_comp_dcomp_negSucc_single' (a b : ℕ) (τ : Fin (a + b + 1) → H) :
+    (φneg k H a b).hom
+        (((X).d (Int.negSucc (a + b)) (-(↑(a + b + 2) : ℤ))).hom
+          ((termIso k H (Int.negSucc (a + b))).inv.hom (MonoidAlgebra.single τ (1 : k))))
+      = ∑ pos : Fin (a + b + 2), ∑ t : H,
+          (-1 : k) ^ (pos : ℕ) •
+            (((termIso k H (-(↑(a + 1) : ℤ))).inv.hom
+                (MonoidAlgebra.single (negSplitFun a b (Fin.insertNth pos t τ)).1 (1 : k)))
+              ⊗ₜ[k] ((termIso k H (-(↑(b + 1) : ℤ))).inv.hom
+                (MonoidAlgebra.single (negSplitFun a b (Fin.insertNth pos t τ)).2 (1 : k)))) :=
+  φneg_comp_dcomp_negSucc_single k a b τ
 /-- **Degree bookkeeping** `termEntries (i+1) + 1 = (-i).toNat` for `i ≤ -2`. -/
 lemma termEntries_add_one_eq (i : ℤ) (hi : i ≤ -2) :
     termEntries (i + 1) + 1 = (-i).toNat := by
@@ -923,12 +1001,19 @@ theorem phiPosNeg_comp_dcomp_negInt_single (P : ℕ) (i : ℤ) (hi : i ≤ -2)
                       (Fin.insertNth pos τ c : Fin (termEntries (i + 1) + 1) → H)
                       (finCongr (by rw [termEntries_add_one_eq i hi]) x))
                     (1 : k)))) := by
-  obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = Int.negSucc (n + 1) := ⟨(-i).toNat - 2, by omega⟩
-  -- `i = Int.negSucc (n+1)`: every degree now reduces definitionally (in particular
-  -- `(-i).toNat = n+2` and `finCongr (…) = Equiv.refl`), and the bridging `eqToHom`
-  -- is between definitionally-equal objects, so `erw` unifies the goal with
-  -- `phiPosNeg_comp_dcomp_negSucc_single` up to that defeq.
-  erw [phiPosNeg_comp_dcomp_negSucc_single k P n c]
+  obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = -(↑(n + 2) : ℤ) := ⟨(-i).toNat - 2, by omega⟩
+  -- Normalize the degree spellings to the kernel's literals (`-↑(n+2) + 1 = negSucc n`,
+  -- `(-(-↑(n+2))).toNat = n+2`).  The instance and the cast proofs mentioning them are
+  -- generalized and reverted first, so that `rw`'s motive stays type-correct; the
+  -- bridging `eqToHom` then becomes `eqToHom rfl`.
+  revert ‹NeZero (-(-(↑(n + 2) : ℤ))).toNat›
+  generalize_proofs h₁ h₂ h₃ h₄
+  revert h₁ h₂ h₃ h₄ c
+  rw [show -(↑(n + 2) : ℤ) + 1 = Int.negSucc n by omega, neg_neg, Int.toNat_natCast]
+  intro c _ _ _ _ _
+  simp only [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply,
+    finCongr_refl, Equiv.refl_apply]
+  rw [phiPosNeg_comp_dcomp_negSucc_single' k P n c]
   rfl
 
 /-- **Interior `posNeg` LHS on a single basis tuple (case D transport bridge).**
@@ -986,10 +1071,14 @@ theorem diagonalφ_posNeg_lhs_single (p q : ℤ) (hp : 0 ≤ p) (hs2 : p + q ≤
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
     Rep.hom_tensorHom]
   -- The inner `phiPosNeg ∘ eqToHom ∘ X.d ∘ termIso.inv` on the single is exactly the
-  -- integer-frame kernel; the trailing tensor transports then coincide on both
-  -- sides (proof-irrelevant `eqToHom`s between the same objects).
-  erw [phiPosNeg_comp_dcomp_negInt_single k P ((P : ℤ) + q) (by omega) c]
-  rfl
+  -- integer-frame kernel once `(↑P).toNat` is normalized to `P` (cast proofs generalized
+  -- first, so `rw`'s motive stays type-correct); the trailing tensor transports then
+  -- coincide on both sides (proof-irrelevant `eqToHom`s between the same objects).
+  generalize_proofs h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈
+  revert h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈
+  rw [Int.toNat_natCast]
+  intro _ _ _ _ _ _ _ _
+  rw [phiPosNeg_comp_dcomp_negInt_single k P ((P : ℤ) + q) (by omega) c]
 
 /-- **Seam `posNeg` LHS on a single basis tuple (case B transport bridge).**
 
@@ -1039,8 +1128,20 @@ theorem phiPosNeg_comp_dcomp_seamInt_single (P : ℕ) (i : ℤ) (hi : i = -1)
                     (finCongr (show P + 1 = P + (-i).toNat by omega).symm x))
                   (1 : k)))) := by
   subst hi
-  erw [phiPosNeg_comp_dcomp_seam_single k P c]
-  rfl
+  -- Normalize `-1 + 1` and `(-(-1)).toNat` to the seam kernel's literals `0`, `1`; the
+  -- instance and the cast proofs mentioning them are generalized and reverted first, so
+  -- that `rw`'s motive stays type-correct.
+  revert c
+  rw [show (-1 : ℤ) + 1 = 0 by norm_num]
+  intro c
+  revert ‹NeZero (-(-1 : ℤ)).toNat›
+  generalize_proofs h₁ h₂ h₃ h₄
+  revert h₁ h₂ h₃ h₄
+  rw [show (-(-1 : ℤ)).toNat = 1 by norm_num]
+  intro _ _ _ _ _
+  simp only [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply,
+    finCongr_refl, Equiv.refl_apply]
+  rw [phiPosNeg_comp_dcomp_seam_single k P c]
 
 /-- **Seam `posNeg` LHS on a single basis tuple (case B transport bridge).**
 
@@ -1092,9 +1193,13 @@ theorem diagonalφ_posNeg_lhs_seam_single (p q : ℤ) (hp : 0 ≤ p) (hc : p + q
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
     Rep.hom_tensorHom]
   -- The inner `phiPosNeg ∘ eqToHom ∘ X.d ∘ termIso.inv` on the single is exactly
-  -- the integer-frame seam kernel; the trailing tensor transports then coincide.
-  erw [phiPosNeg_comp_dcomp_seamInt_single k P ((P : ℤ) + q) (by omega) c]
-  rfl
+  -- the integer-frame seam kernel once `(↑P).toNat` is normalized to `P` (cast proofs
+  -- generalized first); the trailing tensor transports then coincide.
+  generalize_proofs h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈
+  revert h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈
+  rw [Int.toNat_natCast]
+  intro _ _ _ _ _ _ _ _
+  rw [phiPosNeg_comp_dcomp_seamInt_single k P ((P : ℤ) + q) (by omega) c]
 
 omit [Finite H] [DecidableEq H] in
 /-- Transport of a basis `single` along an `eqToHom` between permutation modules
@@ -1162,8 +1267,8 @@ evaluated on a domain basis single (`c : Fin (termEntries A') → H`, transporte
 through `termIso`), expands into the explicit tensor-single co-face insertion
 `pos`/`τ`-sum produced by `φneg_comp_dTensorOne_termIso_inv_single` (front block),
 transported through the two codomain factor `eqToHom`s.  `subst`s the four
-reindexing equalities, collapses via `reindexDiag_rfl`, then `erw`s the `ℕ`-frame
-composite.
+reindexing equalities, collapses via `reindexDiag_rfl`, then rewrites by the `ℕ`-frame
+composite at its `termEntries` spelling.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, interior RHS front). -/
 lemma reindexDiag_φneg_comp_dTensorOne_termIso_inv_single (a' b : ℕ)
@@ -1191,11 +1296,9 @@ lemma reindexDiag_φneg_comp_dTensorOne_termIso_inv_single (a' b : ℕ)
                   (1 : k)))) := by
   subst hA hB hBd hC
   rw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, reindexDiag_rfl]
-  simp only [eqToHom_refl, MonoidalCategory.tensorHom_id,
-    MonoidalCategory.id_whiskerRight, Rep.hom_id,
+  simp only [eqToHom_refl, MonoidalCategory.id_tensorHom_id, Rep.hom_id,
     Representation.IntertwiningMap.id_apply]
-  erw [φneg_comp_dTensorOne_termIso_inv_single k a' b]
-  rfl
+  rw [φneg_comp_dTensorOne_termIso_inv_single_of_termEntries k a' b]
 
 /-- **Integer-frame RHS front-leg bridge for the fully-negative interior case.**
 
@@ -1380,7 +1483,8 @@ evaluated on a domain basis single (`c : Fin (termEntries A') → H`, transporte
 through `termIso`), expands into the explicit tensor-single `τ`-sum produced by
 `φneg_comp_oneTensorD_termIso_inv_single`, transported through the two codomain
 factor `eqToHom`s.  `subst`s the four reindexing equalities, collapses via
-`reindexDiag_rfl`, then `erw`s the `ℕ`-frame composite; the ℕ-frame analogue of
+`reindexDiag_rfl`, then rewrites by the `ℕ`-frame composite (at its `termEntries`
+spelling); the ℕ-frame analogue of
 `reindexDiag_phiNegPos_comp_oneTensorD_termIso_inv_single`.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, interior RHS back). -/
@@ -1412,8 +1516,7 @@ lemma reindexDiag_φneg_comp_oneTensorD_termIso_inv_single (a b : ℕ)
   simp only [eqToHom_refl, MonoidalCategory.tensorHom_id,
     MonoidalCategory.id_whiskerRight, Rep.hom_id,
     Representation.IntertwiningMap.id_apply]
-  erw [φneg_comp_oneTensorD_termIso_inv_single k a b]
-  rfl
+  rw [φneg_comp_oneTensorD_termIso_inv_single_of_termEntries k a b]
 
 /-- **Interior `φneg` RHS back-leg bridge (case D, `1 ⊗ ∂`).**
 
@@ -1437,7 +1540,7 @@ degree position — the `φneg` indices, the differential frames, the `eqToHom`
 degree-casts, and the `reindexDiag` transports — reduces to its `negSucc`/`ℕ`
 form definitionally), push the morphism-level `Int.negOnePow p •` onto the
 argument (`Action.zsmul_hom` + `Representation.IntertwiningMap.smul_apply`),
-collapse `reindexDiag`, `erw` the `ℕ`-frame composite, and `rfl`.
+collapse `reindexDiag`, rewrite by the `ℕ`-frame composite, and `rfl`.
 
 blueprint.tex `cup:tate` (proof, negative degree formula, interior RHS back). -/
 theorem diagonalφ_neg_rhs_back_single (p q : ℤ) (hp : p ≤ -2) (hq : q ≤ -2)
@@ -1540,12 +1643,16 @@ theorem φneg_comp_dcomp_negInt_single (a b : ℕ) (i : ℤ)
                           rw [termEntries_add_one_eq i (by omega)]; omega).symm x))).2
                     (1 : k)))) := by
   subst hi
-  -- `i = -(a+b+2)`: every degree now reduces definitionally (in particular the
-  -- differential frame becomes `negSucc (a+b) → negSucc (a+b+1)` and the
-  -- `finCongr`s collapse to the identity), and the bridging `eqToHom` is between
-  -- definitionally-equal objects, so `erw` unifies the goal with
-  -- `φneg_comp_dcomp_negSucc_single` up to that defeq.
-  erw [φneg_comp_dcomp_negSucc_single k a b c]
+  -- `i = -(a+b+2)`: the bridging `eqToHom` is `eqToHom rfl`; normalize the source degree
+  -- `-↑(a+b+2) + 1` to `negSucc (a+b)` (cast proofs generalized and reverted first, so that
+  -- `rw`'s motive stays type-correct), then rewrite by the `-↑(a+b+2)`-spelled kernel.
+  simp only [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply]
+  generalize_proofs h₁ h₂
+  revert h₁ h₂ c
+  rw [show -(↑(a + b + 2) : ℤ) + 1 = Int.negSucc (a + b) by omega]
+  intro c _ _
+  rw [φneg_comp_dcomp_negSucc_single' k a b c]
+  simp only [finCongr_refl, Equiv.refl_apply]
   rfl
 
 /-- **Interior `neg` LHS on a single basis tuple.**

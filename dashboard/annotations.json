@@ -192,6 +192,45 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel::backward.isDefEq.respectTransparency=false::relabelStandardHomComplexXIso_comm": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.op",
+   "CategoryTheory.linearYoneda"
+  ],
+  "note": "Mathlib object spelling: elements of `(completeStandardHomComplex B).X i` are used as morphisms `(completeStandardComplex k H).X i ⟶ B`, which typechecks only after unfolding `Functor.mapHomologicalComplex`, `HomologicalComplex.op` and `linearYoneda` (the `completeStandardHomComplex` reshape wrapper itself is tagged). Seamcheck after this task: needs only HomologicalComplex.op, CategoryTheory.linearYoneda (relabelResX dropped out once tagged). Flag-removal probe: without the flag the second `completeStandardHomComplex_d_apply` rewrite fails with `Application type mismatch: f has type ↑((completeStandardHomComplex B).X i) but is expected to have type (completeStandardComplex k H₂).X i ⟶ B in (resFunctor e.toMonoidHom).map f` — also with a goal-spelling `_d_apply'` variant (tried). The 4 erw were replaced by the API lemma `relabelStandardHomComplexXIso_hom_apply`.",
+  "task": "port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_compatiblePair_square": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.down",
+   "ComplexShape.up",
+   "ComplexShape.symm"
+  ],
+  "note": "Statement-forced: the statement composes `(tateComplexStandardHomIso B).hom : tateComplex B ⟶ completeStandardHomComplex B` (a `CochainComplex`, shape `up ℤ`) with `NatTrans.mapHomologicalComplex … (ComplexShape.down ℤ).symm` (shape `(down ℤ).symm`); the two category instances agree only after unfolding the Mathlib defs `ComplexShape.symm`/`down`/`up`. Without the flag the first `rw [tateComplexIsoOfCompatiblePair, Iso.trans_hom, …]` fails: `Application type mismatch … has type HomologicalComplex (ModuleCat k) (ComplexShape.down ℤ).symm but is expected to have type CochainComplex (ModuleCat k) ℤ`. Seamcheck needs: Mathlib only (ComplexShape.down', up', tateComplexFunctor, HomologicalComplex.comp).",
+  "task": "port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_relabel_square_neg": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.relabelPi"
+  ],
+  "note": "Mathlib object spelling: elements of `(completeStandardHomComplex B).X i` are used as morphisms `(completeStandardComplex k H).X i ⟶ B`, which typechecks only after unfolding `Functor.mapHomologicalComplex`, `HomologicalComplex.op` and `linearYoneda` (the `completeStandardHomComplex` reshape wrapper itself is tagged). Also `(tateComplex B).X (negSucc n)` read as `(Fin n → H) →₀ B`. Without the flag the proof fails at the first rewrite after the `hL`/`hR` installs (same object-spelling mismatch). The only `ours` constant left is `relabelPi` (verdict api-lemma, cited); `relabelStandardHomComplexXIso` dropped out via `relabelStandardHomComplexXIso_negSucc_hom`. The 3 erw lemma-sites became plain `rw` after adding `MonoidAlgebra.lsingle_apply`, `Rep.resMap_hom_toLinearMap`, `IntertwiningMap.toLinearMap_apply` to the preceding `simp only`.",
+  "task": "port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_relabel_square_nonneg": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.relabelPi"
+  ],
+  "note": "Mathlib object spelling: elements of `(completeStandardHomComplex B).X i` are used as morphisms `(completeStandardComplex k H).X i ⟶ B`, which typechecks only after unfolding `Functor.mapHomologicalComplex`, `HomologicalComplex.op` and `linearYoneda` (the `completeStandardHomComplex` reshape wrapper itself is tagged). Also `(tateComplex B).X n` read as `(Fin n → H) → B` (Mathlib `tateComplex`/`CochainComplex.ConnectData`). Without the flag the first `tateComplexStandardXIso_hom_ofNat_apply` rewrite fails: `h has type (Fin n → H₂) → ↑B but is expected to have type ↑((tateComplex B).X (Int.ofNat n))`. The only `ours` constant left is `relabelPi` (verdict api-lemma, dashboard/definitions/CFT.Foundations.relabelPi.json — cited, not re-spent); `relabelStandardHomComplexXIso` dropped out via the new API lemma `relabelStandardHomComplexXIso_hom_ofNat_apply`. The 10 erw lemma-sites were replaced by goal-spelling apply lemmas (`tateComplexStandardXIso_hom_ofNat_apply`, `relabelTate_f_ofNat_apply`, `freeLiftLEquiv_symm_hom_single`) and `Rep.hom_comp_toLinearMap`/`MonoidAlgebra.lsingle_apply` normalisation.",
+  "task": "port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1",
+  "date": "2026-10-03"
+ },
  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
   "cause": "upstream",
   "needs": [
@@ -2206,52 +2245,67 @@
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel::backward.isDefEq.respectTransparency=false::relabelStandardHomComplexXIso_comm": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `relabelStandardHomComplexXIso_comm` needs it. The two bridge squares tateComplexStandardHomIso_relabel_square_nonneg/_neg and diagonalSuccIsoFree_hom_single_gen reduce chain-level identities to MonoidAlgebra.single generators via long change/erw chains that cross the MonoidAlgebra k (Fin (n+1) -> H) vs (Fin n -> H) ->0 k[H] boundary (diagonalSuccIsoFree, Finsupp.mapDomain, freeLiftLEquiv, resDiagCongr_inv_single). After the refactor these unifications fail at strict transparency, so the bump sweep added the file-level flag. The file is already migrated to the new API (MonoidAlgebra.lhom_ext', MonoidAlgebra.single, coeff_ofMulAction-era spellings), so the flag may now be masking a fixed mismatch.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (rm -rf .lake/build; lake build CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel). If errors return they will localize in the two square lemmas and diagonalSuccIsoFree_hom_single_gen: replace the erw steps there with show-installed spellings plus @[simp] single-computation lemmas (per the ledger's 'name the composite, prove one _coeff := rfl' recipe), then delete the flag.",
+   "cause": "upstream",
+   "reason": "Re-caused by task port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1 (2026-10-03): flag-removal probe confirms it is load-bearing; the resolved cause is recorded at the top-level key of the same name. Mathlib object spelling: elements of `(completeStandardHomComplex B).X i` are used as morphisms `(completeStandardComplex k H).X i ⟶ B`, which typechecks only after unfolding `Functor.mapHomologicalComplex`, `HomologicalComplex.op` and `linearYoneda` (the `completeStandardHomComplex` reshape wrapper itself is tagged). Seamcheck after this task: needs only HomologicalComplex.op, CategoryTheory.linearYoneda (relabelResX dropped out once tagged). Flag-removal probe: without the flag the second `completeStandardHomComplex_d_apply` rewrite fails with `Application type mismatch: f has type ↑((completeStandardHomComplex B).X i) but is expected to have type (completeStandardComplex k H₂).X i ⟶ B in (resFunctor e.toMonoidHom).map f` — also with a goal-spelling `_d_apply'` variant (tried). The 4 erw were replaced by the API lemma `relabelStandardHomComplexXIso_hom_apply`.",
+   "fix": "No removal at this layer: the remaining mismatch is the Mathlib object spelling named in `needs`; removal requires an explicit object identification (a named iso/equiv for `(completeStandardHomComplex B).X i ≃ (… ⟶ B)`) used throughout the Hom-complex API.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.TateGroupIso",
     "CFT.Foundations.StandardComplexGroupIso"
    ],
-   "note": "derived-from-file-level"
+   "note": "resolved",
+   "needs": [
+    "HomologicalComplex.op",
+    "CategoryTheory.linearYoneda"
+   ]
   },
   "CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_relabel_square_nonneg": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateComplexStandardHomIso_relabel_square_nonneg` needs it. The two bridge squares tateComplexStandardHomIso_relabel_square_nonneg/_neg and diagonalSuccIsoFree_hom_single_gen reduce chain-level identities to MonoidAlgebra.single generators via long change/erw chains that cross the MonoidAlgebra k (Fin (n+1) -> H) vs (Fin n -> H) ->0 k[H] boundary (diagonalSuccIsoFree, Finsupp.mapDomain, freeLiftLEquiv, resDiagCongr_inv_single). After the refactor these unifications fail at strict transparency, so the bump sweep added the file-level flag. The file is already migrated to the new API (MonoidAlgebra.lhom_ext', MonoidAlgebra.single, coeff_ofMulAction-era spellings), so the flag may now be masking a fixed mismatch.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (rm -rf .lake/build; lake build CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel). If errors return they will localize in the two square lemmas and diagonalSuccIsoFree_hom_single_gen: replace the erw steps there with show-installed spellings plus @[simp] single-computation lemmas (per the ledger's 'name the composite, prove one _coeff := rfl' recipe), then delete the flag.",
+   "cause": "construction",
+   "reason": "Re-caused by task port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1 (2026-10-03): flag-removal probe confirms it is load-bearing; the resolved cause is recorded at the top-level key of the same name. Mathlib object spelling: elements of `(completeStandardHomComplex B).X i` are used as morphisms `(completeStandardComplex k H).X i ⟶ B`, which typechecks only after unfolding `Functor.mapHomologicalComplex`, `HomologicalComplex.op` and `linearYoneda` (the `completeStandardHomComplex` reshape wrapper itself is tagged). Also `(tateComplex B).X n` read as `(Fin n → H) → B` (Mathlib `tateComplex`/`CochainComplex.ConnectData`). Without the flag the first `tateComplexStandardXIso_hom_ofNat_apply` rewrite fails: `h has type (Fin n → H₂) → ↑B but is expected to have type ↑((tateComplex B).X (Int.ofNat n))`. The only `ours` constant left is `relabelPi` (verdict api-lemma, dashboard/definitions/CFT.Foundations.relabelPi.json — cited, not re-spent); `relabelStandardHomComplexXIso` dropped out via the new API lemma `relabelStandardHomComplexXIso_hom_ofNat_apply`. The 10 erw lemma-sites were replaced by goal-spelling apply lemmas (`tateComplexStandardXIso_hom_ofNat_apply`, `relabelTate_f_ofNat_apply`, `freeLiftLEquiv_symm_hom_single`) and `Rep.hom_comp_toLinearMap`/`MonoidAlgebra.lsingle_apply` normalisation.",
+   "fix": "No removal at this layer: the remaining mismatch is the Mathlib object spelling named in `needs`; removal requires an explicit object identification (a named iso/equiv for `(completeStandardHomComplex B).X i ≃ (… ⟶ B)`) used throughout the Hom-complex API.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.TateGroupIso",
     "CFT.Foundations.StandardComplexGroupIso"
    ],
-   "note": "derived-from-file-level"
+   "note": "resolved",
+   "needs": [
+    "CFT.Foundations.relabelPi"
+   ]
   },
   "CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_relabel_square_neg": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateComplexStandardHomIso_relabel_square_neg` needs it. The two bridge squares tateComplexStandardHomIso_relabel_square_nonneg/_neg and diagonalSuccIsoFree_hom_single_gen reduce chain-level identities to MonoidAlgebra.single generators via long change/erw chains that cross the MonoidAlgebra k (Fin (n+1) -> H) vs (Fin n -> H) ->0 k[H] boundary (diagonalSuccIsoFree, Finsupp.mapDomain, freeLiftLEquiv, resDiagCongr_inv_single). After the refactor these unifications fail at strict transparency, so the bump sweep added the file-level flag. The file is already migrated to the new API (MonoidAlgebra.lhom_ext', MonoidAlgebra.single, coeff_ofMulAction-era spellings), so the flag may now be masking a fixed mismatch.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (rm -rf .lake/build; lake build CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel). If errors return they will localize in the two square lemmas and diagonalSuccIsoFree_hom_single_gen: replace the erw steps there with show-installed spellings plus @[simp] single-computation lemmas (per the ledger's 'name the composite, prove one _coeff := rfl' recipe), then delete the flag.",
+   "cause": "construction",
+   "reason": "Re-caused by task port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1 (2026-10-03): flag-removal probe confirms it is load-bearing; the resolved cause is recorded at the top-level key of the same name. Mathlib object spelling: elements of `(completeStandardHomComplex B).X i` are used as morphisms `(completeStandardComplex k H).X i ⟶ B`, which typechecks only after unfolding `Functor.mapHomologicalComplex`, `HomologicalComplex.op` and `linearYoneda` (the `completeStandardHomComplex` reshape wrapper itself is tagged). Also `(tateComplex B).X (negSucc n)` read as `(Fin n → H) →₀ B`. Without the flag the proof fails at the first rewrite after the `hL`/`hR` installs (same object-spelling mismatch). The only `ours` constant left is `relabelPi` (verdict api-lemma, cited); `relabelStandardHomComplexXIso` dropped out via `relabelStandardHomComplexXIso_negSucc_hom`. The 3 erw lemma-sites became plain `rw` after adding `MonoidAlgebra.lsingle_apply`, `Rep.resMap_hom_toLinearMap`, `IntertwiningMap.toLinearMap_apply` to the preceding `simp only`.",
+   "fix": "No removal at this layer: the remaining mismatch is the Mathlib object spelling named in `needs`; removal requires an explicit object identification (a named iso/equiv for `(completeStandardHomComplex B).X i ≃ (… ⟶ B)`) used throughout the Hom-complex API.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.TateGroupIso",
     "CFT.Foundations.StandardComplexGroupIso"
    ],
-   "note": "derived-from-file-level"
+   "note": "resolved",
+   "needs": [
+    "CFT.Foundations.relabelPi"
+   ]
   },
   "CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_compatiblePair_square": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateComplexStandardHomIso_compatiblePair_square` needs it. The two bridge squares tateComplexStandardHomIso_relabel_square_nonneg/_neg and diagonalSuccIsoFree_hom_single_gen reduce chain-level identities to MonoidAlgebra.single generators via long change/erw chains that cross the MonoidAlgebra k (Fin (n+1) -> H) vs (Fin n -> H) ->0 k[H] boundary (diagonalSuccIsoFree, Finsupp.mapDomain, freeLiftLEquiv, resDiagCongr_inv_single). After the refactor these unifications fail at strict transparency, so the bump sweep added the file-level flag. The file is already migrated to the new API (MonoidAlgebra.lhom_ext', MonoidAlgebra.single, coeff_ofMulAction-era spellings), so the flag may now be masking a fixed mismatch.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test plain removal (rm -rf .lake/build; lake build CFT.Foundations.CompleteResolutionTateBridgeGroupIsoRelabel). If errors return they will localize in the two square lemmas and diagonalSuccIsoFree_hom_single_gen: replace the erw steps there with show-installed spellings plus @[simp] single-computation lemmas (per the ledger's 'name the composite, prove one _coeff := rfl' recipe), then delete the flag.",
+   "cause": "upstream",
+   "reason": "Re-caused by task port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1 (2026-10-03): flag-removal probe confirms it is load-bearing; the resolved cause is recorded at the top-level key of the same name. Statement-forced: the statement composes `(tateComplexStandardHomIso B).hom : tateComplex B ⟶ completeStandardHomComplex B` (a `CochainComplex`, shape `up ℤ`) with `NatTrans.mapHomologicalComplex … (ComplexShape.down ℤ).symm` (shape `(down ℤ).symm`); the two category instances agree only after unfolding the Mathlib defs `ComplexShape.symm`/`down`/`up`. Without the flag the first `rw [tateComplexIsoOfCompatiblePair, Iso.trans_hom, …]` fails: `Application type mismatch … has type HomologicalComplex (ModuleCat k) (ComplexShape.down ℤ).symm but is expected to have type CochainComplex (ModuleCat k) ℤ`. Seamcheck needs: Mathlib only (ComplexShape.down', up', tateComplexFunctor, HomologicalComplex.comp).",
+   "fix": "No removal at this layer: the remaining mismatch is the Mathlib object spelling named in `needs`; removal requires an explicit object identification (a named iso/equiv for `(completeStandardHomComplex B).X i ≃ (… ⟶ B)`) used throughout the Hom-complex API.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.TateGroupIso",
     "CFT.Foundations.StandardComplexGroupIso"
    ],
-   "note": "derived-from-file-level"
+   "note": "resolved",
+   "needs": [
+    "ComplexShape.down",
+    "ComplexShape.up",
+    "ComplexShape.symm"
+   ]
   },
   "CFT.Foundations.CompleteResolutionTateBridgeNegOne::backward.isDefEq.respectTransparency=false::standardHomEvalNegOneEquiv_symm_apply": {
    "cause": "transparency-drift",

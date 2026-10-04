@@ -157,6 +157,15 @@ def internalName (env : Environment) (n : Name) : Bool :=
 
 LEAN_TEMPLATE = r'''import @@MODULE@@
 set_option maxHeartbeats 0
+-- Recursion depth of every check (`run`, `blockOurs`; task port-debt-cup-diagonalcomposite-1-1, 2026-10-04): the
+-- `run_cmd` below takes its `Core.Context.maxRecDepth` from this option, and Lean's default 512 stopped the `.default`
+-- recording and the ours-blocked check of five `CFT.Cup.DiagonalComposite` theorems (`phiPosNeg_`/`φneg_` +
+-- `comp_dcomp_negSucc_single` and `comp_dcomp_negInt_single`, `φneg_zero_comp_d_negSucc_single`) with `maximum recursion depth has been reached` -- an undecidable row (uncaptured,
+-- `blockours=FAIL` on a recursion error, not on an `ours` unfolding) that rule 2 charged as a hidden seam as soon as the
+-- text changed.  At 1024 all five decide (`.default` OK, `blockours=OK`); 2048 leaves headroom (8192 measured safe, no
+-- stack overflow).  Sound: a deeper search can only complete a check that the cap aborted -- a pass is still a genuine
+-- `.implicit` (or ours-blocked) re-check, and a truncated `.default` recording (a prefix, like `default-hb`) now converges.
+set_option maxRecDepth 2048
 open Lean Meta Elab Command
 
 namespace SeamCheck

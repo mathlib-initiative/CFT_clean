@@ -295,7 +295,6 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   [CompactSpace G] [TotallyDisconnectedSpace G]
   (A : Rep.{u, u, u} k G) (U : OpenNormalSubgroup G) (n : ℕ)
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Levelwise equivariance square** (element form) of the error-layer colimit
 identification: the termwise underlying-module iso `errorLayerModuleIsoObj`
@@ -343,7 +342,6 @@ theorem errorLayerModuleIsoObj_hom_conjEndo (V : LayerInfResIndexCat U) (σ : G)
       = fgc.inv.hom (cjR.hom (fgc.hom.hom (fgc.inv.hom (eqh.hom x))))
   rw [htr', hcancel]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **The per-layer equivariant leg** `errorLayerObj A U n V ⟶
 Rep.of (uSideColimConjRepresentation A U n)` of the error-layer colimit cocone in
 `Rep k (G ⧸ U)`: the underlying module map is the termwise iso

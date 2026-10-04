@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-deflationtatenegbridge-1
 title: 'Debt reduction: ProfiniteCup.DeflationTateNegBridge — 1 set_option, 8 erw: restate hom/forget2 spellings, keep homologyFunctor
   seam upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ProfiniteCup/DeflationTateNegBridge.lean carries 1 scoped core set_option (backward.isDefEq.respectTransparency.types=false
@@ -79,3 +79,45 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 8, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-04) outcome. Counts (dashboard/generate.py scan_files, this module only):
+  before set_option_core 1 / erw 8 items (6 calls) / change 0; after (round 2) set_option_core 1 /
+  erw 7 items (5 calls) / change 0. seamcheck before and after: checked 11, fail 4, declared 1, hidden 3,
+  hidden_needs_ours 0 (hidden rows tateNeg_recon, homNormTruncClass_groupHomology,
+  tateNegClass_eq_homNormTruncClassOne are Mathlib-only: Eq.mpr/eqToHom/groupHomology/Function.Injective).
+  sigdiff vs port/cft: rule 5 OK.
+
+  | line | decl | site | outcome |
+  |---|---|---|---|
+  | 196 | homologyπ_truncHomHomologyToHomology | respectTransparency.types flag | KEPT, upstream (groupHomology); mirrored into annotations.json["occurrences"], top-level note extended with the re-measure |
+  | 218 | homologyπ_truncHomHomologyToHomology | erw homologyπ_naturality_assoc | KEPT, upstream; occurrences key `...::erw=::homologyπ_truncHomHomologyToHomology` |
+  | 222 | homologyπ_truncHomHomologyToHomology | erw π_homologyIsoSc'_inv | KEPT, upstream; key `...::erw=::homologyπ_truncHomHomologyToHomology::1` |
+  | 283→285 | homNormTruncClass_groupHomology (hiC) | erw ShortComplex.cyclesMap_i | KEPT, upstream (HomologicalComplex.sc' X₂ vs K.X j); key `...::erw=::homNormTruncClass_groupHomology` |
+  | 284→286 | homNormTruncClass_groupHomology (hiC) | erw cyclesIsoSc'_hom_iCycles | KEPT, upstream; key `...::erw=::homNormTruncClass_groupHomology::1` |
+  | 301 | homNormTruncClass_groupHomology (hEq2) | erw truncHomTermIso_hom_apply | REMOVED: plain `rw` fires as-is (truncHomTermIso is now @[implicit_reducible]; the erw was stale) |
+  | 314 | homNormTruncClass_groupHomology (final, 3 items) | erw hom_comp, comp_apply, hEq2 | KEPT, upstream (groupHomology); key `...::erw=::homNormTruncClass_groupHomology::2`. Real mismatch is the `ModuleCat.Hom.hom` codomain `groupHomology A (m+2)` vs `(inhomogeneousChains A).homology (m+2)`, not forget₂. Round-1 "removal" (restating the local hEq1 RHS with `groupHomology.π`) was rejected by review because it moved the unfolding into hEq1's `exact` and fails `with_implicit`; reverted in round 2 (site is `rw [e1, hEq1]` + `erw [ModuleCat.hom_comp, LinearMap.comp_apply, hEq2]`). |
+
+  Round 2 (review request_changes): site 314 restored to `rw [e1, hEq1]` + `erw [ModuleCat.hom_comp,
+  LinearMap.comp_apply, hEq2]` with hEq1's original RHS; comment corrected; upstream occurrence
+  annotation `CFT.ProfiniteCup.DeflationTateNegBridge::erw=::homNormTruncClass_groupHomology::2` added
+  citing the reviewer's `with_implicit` result. Net reduction: 1 erw item (site 301).
+
+  Group 4 attempt (reverted): restated `truncHomHomologyToHomology` body as
+  `HomologicalComplex.homologyMapIso (truncHomComplexIso A) (n+1) ≪≫ shiftedHomologyIso A n`. With the flag
+  off, the first naturality step became plain `rw`, but unfolding `shiftedHomologyIso` exposes
+  `homologyMapIso ψ ≪≫ (homologyIsoSc' ..).symm` typed into `groupHomology A (n+2)`; `rw [Iso.trans_hom]`
+  fails ("Did not find an occurrence of the pattern (?α ≪≫ ?β).hom", target not type-correct at implicit).
+  Intrinsic to Mathlib's `groupHomology` being a plain def, so the def change bought nothing removable and
+  was reverted (no other module touched). Group 3: `rw` and a `simp only` with the same lemmas both stop
+  at `Application type mismatch ... (M.sc' ..).iCycles ... expected ... (inhomogeneousChains A).X (m + 2)`.
+
+  Lessons:
+  - Next time, before restating a lemma for an `erw`, try plain `rw` first: an erw written before its
+    definition got `@[implicit_reducible]` may already be stale (site 301 needed no change at all).
+  - Watch for: the 314 mismatch is the `Hom.hom` codomain `groupHomology A n` vs
+    `(inhomogeneousChains A).homology n`. Restating a local `have` with `groupHomology.π` makes `rw`
+    fire but moves the unfolding into the `have`'s `exact` (fails `with_implicit`). Next time, run the
+    absorber test (`with_implicit`) on the `have`'s closer too, not just on the rewritten line.
+  - Watch for: unfolding any CFT iso whose declared codomain is `groupHomology A n` but whose body ends in
+    `homologyIsoSc'`/`.homology n` exposes an ill-typed-at-implicit `≪≫`; no in-repo restatement removes
+    that flag (upstream `groupHomology` reducibility).

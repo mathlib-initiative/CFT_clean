@@ -470,7 +470,34 @@ theorem completeStandardHomScZeroIso_inv_τ₂ :
 
 end ScZeroTauTwo
 
+omit [Finite G] in
+/-- **Pointwise `Res ⊣ Coind` inverse.**  The inverse of Mathlib's `Rep.resCoindHomEquiv`
+sends `v : P ⟶ Coind B` to the `H`-morphism `p ↦ (v p) 1` (evaluation at `1` of the
+coinduced function).  Stated at the `Hom.hom`-application spelling consumers meet, so that
+plain `rw` fires on it. -/
+-- blueprint.tex foundations:shapiro (Prop. 1.13) — `Res ⊣ Coind` inverse is evaluation at `1`
+theorem resCoindHomEquiv_symm_hom_apply {H : Subgroup G} (P : Rep.{u, u, u} k G)
+    (B : Rep.{u, u, u} k H) (v : P ⟶ Rep.coind.{u, u, u, u} H.subtype B) (p : P) :
+    ((Rep.resCoindHomEquiv.{u, u, u, u} H.subtype P B).symm v).hom p
+      = ((v.hom p : Rep.coind.{u, u, u, u} H.subtype B) : G → B.V) 1 := rfl
+
+/-- **Degree-`0` evaluation iso on the standard generator.**  `standardHomEvalZeroIso C`
+evaluates a degree-`0` cochain `φ : X₀ ⟶ C` at the unique standard generator
+`single (Fin.partialProd default) 1`.  Stated with `φ` out of `(Rep.standardComplex k H').X 0`
+(the spelling `barCmpComponent` produces), so that `Rep.hom_comp` then rewrites the
+application by plain `rw`. -/
+-- blueprint.tex foundations:tate-def (Def. 1.11) — degree-0 evaluation iso on the generator
+theorem standardHomEvalZeroIso_hom_apply_single {H' : Type u} [Group H'] (C : Rep k H')
+    (φ : (Rep.standardComplex k H').X 0 ⟶ C) :
+    (ModuleCat.Hom.hom (standardHomEvalZeroIso C).hom) φ
+      = φ.hom (MonoidAlgebra.single (Fin.partialProd (default : Fin 0 → H')) 1) :=
+  CFT.Foundations.diagonalHomEquiv_apply 0 φ default
+
 omit [Finite ↥H] in
+-- Statement-level seam (Mathlib): the statement composes `resCoindHomIso B`, whose codomain
+-- has shape `(ComplexShape.down ℤ).symm`, in the category of `ComplexShape.up ℤ` complexes; the
+-- two shapes agree only at `default` (`ComplexShape.symm`/`down`/`up`).  The proof itself needs
+-- no `CFT.*` definition to unfold (annotation `…::standardHomEval_transported_zero_eq_…`).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Evaluation-at-`1` identity for the transported comparison lift (degree-`0`).**
 The transported comparison lift `Ξ = (resCoindHomIso B).hom ≫ barCmpTransported`,
@@ -481,14 +508,6 @@ component of `resCoindHomIso` (evaluation at `1`) composed with the
 identity-covering `barCmpComponent` (`single c r ↦ single (H.subtype ∘ c) r`),
 read off at degree `0`, is exactly `f ↦ (f : G → B) 1`. -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19)
--- Length (64 lines, PORT_STANDARD rule 7).  Necessary? Yes: this is the one element-level
--- computation of the file — the composite is evaluated on a general `b` at the unique degree-`0`
--- bar generator, through the `Res ⊣ Coind` adjunction and the bar comparison, and each rewrite
--- consumes one of those layers.  A general lemma to extract?  No new one: the layers already have
--- their API lemmas (`standardHomEvalZeroIso_inv_apply`, `barCmpComponent_hom_single`,
--- `diagonalHomEquiv_apply`/`_symm_apply`); what remains is the specific evaluation.  Strategy?
--- Direct and non-circular; the two `erw`s are documented at their sites (`rw` cannot see through
--- the `resCoindHomEquiv` instance spelling).
 theorem standardHomEval_transported_zero_eq_shEval1Underlying :
     (standardHomEvalZeroIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).inv
         ≫ (((resCoindHomIso B).hom
@@ -501,57 +520,41 @@ theorem standardHomEval_transported_zero_eq_shEval1Underlying :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro b
-  -- Break the composite into element-level application.
   rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply,
-    standardHomEvalZeroIso_inv_apply]
-  -- Abbreviate the degree-0 point `φ ∈ Hom_G(X₀^G, coind B)` obtained from `b`.
+    ModuleCat.hom_ofHom, shEval1Underlying_apply]
   set φ : (completeStandardComplex k G).X 0 ⟶ (Rep.coind H.subtype B : Rep.{u, u, u} k G) :=
-    (Rep.diagonalHomEquiv k G 0 (Rep.coind H.subtype B : Rep.{u, u, u} k G)).symm
-      (fun _ : Fin 0 → G => b) with hφ
-  -- The `resCoindHomIso` degree-0 component is the `Res ⊣ Coind` adjunction inverse
-  -- (definitional), and the transported degree-0 component is precomposition by
-  -- `barCmpComponent H 0` (definitional).  So the middle map applied to `φ` is defeq to the
-  -- precomposition below; likewise the target `ofHom (shEval1Underlying H B) b` is defeq to
-  -- evaluation-at-`1`.
-  -- BUMP (A.1): one `show` of the whole composite now overflows `maxRecDepth`; each factor is
-  -- still `rfl`, so the defeq is threaded factor by factor.
+    (ModuleCat.Hom.hom (standardHomEvalZeroIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).inv) b
   set bt := (((linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex _).map
       ((HomologicalComplex.opFunctor (Rep k ↥H) (ComplexShape.down ℤ)).map
-        (barCmpLift H).op) with hbt
+        (barCmpLift H).op)
   have h1 : (ModuleCat.Hom.hom ((resCoindHomIso B).hom.f 0)) φ
       = (Rep.resCoindHomEquiv.{u, u, u, u} H.subtype
             ((completeStandardResolution k G).complex.X 0) B).symm φ := rfl
   have h2 : ∀ ψ : (completeStandardResolutionRestricted (k := k) H).complex.X 0 ⟶ B,
-      (ModuleCat.Hom.hom (bt.f 0)) ψ = barCmpComponent H 0 ≫ ψ := fun _ => rfl
-  have h3 : (ModuleCat.Hom.hom (ModuleCat.ofHom (shEval1Underlying H B))) b
-      = (b : G → B.V) 1 := rfl
+      (ModuleCat.Hom.hom (bt.f 0)) ψ = barCmpComponent H 0 ≫ ψ := fun ψ =>
+    congrArg (· ≫ ψ) (barCmpLift_f_zero H)
   have h4 : (ModuleCat.Hom.hom (((resCoindHomIso B).hom ≫ bt).f 0)) φ
       = (ModuleCat.Hom.hom (bt.f 0)) ((ModuleCat.Hom.hom ((resCoindHomIso B).hom.f 0)) φ) := rfl
+  -- The middle map on `φ`: `resCoindHomIso` in degree `0` is the `Res ⊣ Coind` inverse (`h1`),
+  -- the transported lift in degree `0` is precomposition by `barCmpComponent H 0` (`h2`, through
+  -- `barCmpLift_f_zero`), and `h4` splits the composite chain map.
   refine Eq.trans (congrArg (ModuleCat.Hom.hom (standardHomEvalZeroIso B).hom)
-    (h4.trans ((h2 _).trans (congrArg (fun ψ => barCmpComponent H 0 ≫ ψ) h1))))
-    (Eq.trans ?_ h3.symm)
-  rw [standardHomEvalZeroIso_hom_apply]
-  -- Evaluate `diagonalHomEquiv` at the unique degree-0 generator.
-  rw [CFT.Foundations.diagonalHomEquiv_apply]
-  -- Push through the composite / the bar comparison / the adjunction inverse.
-  -- `rw` fails here: `Rep.hom_comp`'s LHS `(f ≫ g).hom` is present only up to the
-  -- `resCoindHomEquiv` instance spelling ("did not find an occurrence of `Hom.hom (?f ≫ ?g)`"),
-  -- so the rewrite needs `erw`'s defeq matching (TechDebt Part I §10).
-  erw [Rep.hom_comp, Representation.IntertwiningMap.comp_apply, barCmpComponent_hom_single]
-  -- `resCoindHomEquiv.symm` is evaluation-at-`1` of the underlying coinduced hom.
-  change (((φ.hom (MonoidAlgebra.single (H.subtype ∘ Fin.partialProd (default : Fin 0 → ↥H)) 1) :
-            Rep.coind H.subtype B) : G → B.V) 1) = (b : G → B.V) 1
-  -- Compute `φ.hom` at the generator via the diagonal adjunction inverse formula.
-  -- `rw` fails here too: the goal shows `φ` (a `resCoindHomEquiv.symm` value) whose
-  -- `diagonalHomEquiv.symm` form is only definitional, so the pattern is not found
-  -- syntactically; `erw` is required (TechDebt Part I §10).
-  erw [CFT.Foundations.diagonalHomEquiv_symm_apply]
-  -- The leading group element is `H.subtype (partialProd default 0) = 1`, so `ρ` is the identity.
-  have hone : (H.subtype ∘ Fin.partialProd (default : Fin 0 → ↥H)) 0 = (1 : G) := by
-    simp [Fin.partialProd_zero]
-  rw [Function.comp_apply] at hone ⊢
-  rw [hone, map_one]
-  rfl
+    (h4.trans ((h2 _).trans (congrArg (fun ψ => barCmpComponent H 0 ≫ ψ) h1)))) ?_
+  -- Evaluate at the degree-`0` generator, push it through `barCmpComponent`, and read the
+  -- `Res ⊣ Coind` inverse as evaluation at `1`.
+  rw [standardHomEvalZeroIso_hom_apply_single, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply, barCmpComponent_hom_single,
+    resCoindHomEquiv_symm_hom_apply]
+  have hsub : (H.subtype ∘ Fin.partialProd (default : Fin 0 → ↥H))
+      = Fin.partialProd (default : Fin 0 → G) := by
+    funext i
+    obtain rfl : i = 0 := Fin.fin_one_eq_zero i
+    rw [Function.comp_apply, Fin.partialProd_zero, Fin.partialProd_zero, map_one]
+  -- At the generator `φ` evaluates back to `b` (`standardHomEvalZeroIso` is an iso).
+  rw [hsub]
+  exact congrArg (fun x : Rep.coind H.subtype B => (x : G → B.V) 1)
+    ((standardHomEvalZeroIso_hom_apply_single _ φ).symm.trans
+      (Iso.inv_hom_id_apply (standardHomEvalZeroIso _) b))
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Degree-0 short-complex crux (`τ₂` form).**  The transported comparison lift

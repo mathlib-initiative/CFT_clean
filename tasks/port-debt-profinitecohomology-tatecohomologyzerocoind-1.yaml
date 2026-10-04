@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatecohomologyzerocoind-1
 title: 'Debt reduction: ProfiniteCohomology.TateCohomologyZeroCoind — 7 set_option, 4 erw: restate resCoindHomEquiv eval-at-1;
   confirm upstream Tate seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Landed module carries 7 scoped core set_option markers (all backward.isDefEq.respectTransparency[.types]=false)
@@ -105,3 +105,49 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 7, "erw": 4, "change": 2, "respectTransparency": 7, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-04 (worker). Counts before -> after: set_option core 7 -> 7, erw 4 -> 0, change 2 -> 1,
+  hidden `ours` 0 -> 0; declared rows with a CFT definition in needs_ours 1 -> 0 (seamcheck .lake/seams0.json
+  -> .lake/seams2.json). Every remaining set_option site now holds a `cause: upstream` annotation.
+
+  Per-site outcome (line numbers as at filing):
+  - L421 completeStandardHomScZeroIso_hom_τ₂ (.types): unchanged + annotated-upstream (refreshed). Flag removed:
+    `hτ` simp and the `standardHomEvalZeroIso_hom_apply` rw fail on `(completeStandardHomComplex C).X 0` vs
+    `((linearYoneda k _).obj C).obj (op …)` (Mathlib object reading); needs_ours = [].
+  - L474 standardHomEval_transported_zero_eq_shEval1Underlying (.types): proof rewritten; flag stays, now
+    annotated-upstream (new key). The flag is statement-level: the statement composes a `(down ℤ).symm`-shaped
+    chain map in the `up ℤ` category, so the first `rw [ModuleCat.hom_comp]` fails without it. needs_ours went
+    from {shEval1Underlying, barCmpLift, barCmpFamily, barCmp} to [].
+  - L540 erw Rep.hom_comp / IntertwiningMap.comp_apply / barCmpComponent_hom_single: removed (plain rw).
+  - L548 erw diagonalHomEquiv_symm_apply: removed (the proof no longer touches diagonalHomEquiv.symm).
+  - L542 change: removed.
+  - L556 barCmpLift_scZero_τ₂_eq_shEval1Underlying (.types): unchanged + annotated-upstream (new key); same
+    statement-level shape seam (`(?φ₁₂ ≫ ?φ₂₃).τ₂` rw fails without it).
+  - L609, L804, L939, L1033: unchanged + annotated-upstream (re-confirmed: marker removed, module re-elaborated,
+    `rw` fails at `(?f ≫ ?g) ≫ ?h` / `homologyMap (?φ ≫ ?ψ) ?i`; evidence and date refreshed in the annotations).
+    G3's object-frame lemma was not attempted beyond the diagnosis: the mismatch is in the *types* of the composed
+    morphisms (`tateCohomology X n` vs `(tateComplex X).homology n`), which no morphism-level `rw` lemma can change.
+
+  New API lemmas (CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean, just above the eval-at-1 theorem; kept in
+  this module rather than Shapiro.lean / CompleteResolutionTateBridge.lean to avoid rebuilding their large
+  dependent cones — they can migrate later): `resCoindHomEquiv_symm_hom_apply` (pointwise inverse of Mathlib's
+  `Rep.resCoindHomEquiv`, rfl; `Shapiro.lean`'s local `hsymm` could reuse it) and
+  `standardHomEvalZeroIso_hom_apply_single` (generator reading of the degree-0 eval iso at the
+  `Rep.standardComplex` spelling; a hidden Mathlib-only row in seamcheck — `Rep.standardComplex.X 0` vs
+  `Rep.diagonal` — i.e. Mathlib convention, nothing to do). Verdict files written:
+  `CFT.Foundations.standardHomEvalZeroIso` (api-lemma), `CFT.ProfiniteCohomology.shEval1Underlying` (api-lemma).
+  `barCmpLift` (existing verdict difficult) is now read through `barCmpLift_f_zero` and left the load-bearing set.
+
+  Lessons:
+  - Next time an `erw` fails on `Hom.hom (?f ≫ ?g)`, read the `Full error:` block first: here the cause was not an
+    instance spelling but the *object* in `Hom.hom`'s implicit argument (`Rep.diagonal` from `diagonalHomEquiv_apply`
+    vs `Rep.standardComplex.X 0` from `barCmpComponent`); restating the evaluation lemma at the consumer's object
+    spelling made every later `rw` fire.
+  - Next time a proof `set`s a point as the unfolded value of an iso's inverse (`diagonalHomEquiv.symm …`), keep it
+    as `e.inv b` and close with `Iso.inv_hom_id_apply`: unfolding the iso puts the CFT definition in needs_ours.
+  - Next time a `rfl` step reads off a chain-map component, replace it by `congrArg (· ≫ ψ) (X_f_zero …)` with the
+    component's API lemma: the defeq left over is then Mathlib-only bookkeeping.
+  - Watch for statement-level `(ComplexShape.down ℤ).symm` vs `ComplexShape.up ℤ` seams: no proof change removes
+    the flag; measure needs_ours and annotate upstream. seamcheck of this module costs ~7.5 min
+    (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 … CFT.ProfiniteCohomology.TateCohomologyZeroCoind`);
+    iterate on a truncated scratch copy under `.lake/` with `lake env lean` (~4 s) instead.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.shEval1Underlying",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Repointed `standardHomEval_transported_zero_eq_shEval1Underlying` to the existing API lemma `shEval1Underlying_apply` (`rw [ModuleCat.hom_ofHom, shEval1Underlying_apply]`) instead of the `rfl` ladder step `h3` that unfolded the definition.",
+   "outcome": "`shEval1Underlying` left the theorem's load-bearing set.",
+   "evidence": "seamcheck .lake/seams1.json/.lake/seams2.json vs .lake/seams0.json: needs_ours of `standardHomEval_transported_zero_eq_shEval1Underlying` no longer contains it."
+  }
+ ],
+ "reason": "`LinearMap.proj 1 ∘ₗ subtype` on the coinduced module; its `_apply` lemma is what consumers use.",
+ "task": "port-debt-profinitecohomology-tatecohomologyzerocoind-1",
+ "date": "2026-10-04"
+}

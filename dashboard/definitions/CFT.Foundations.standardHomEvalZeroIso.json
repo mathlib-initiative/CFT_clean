@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.standardHomEvalZeroIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `CFT.ProfiniteCohomology.standardHomEvalZeroIso_hom_apply_single` (CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean): `(standardHomEvalZeroIso C).hom` evaluates `φ : (Rep.standardComplex k H').X 0 ⟶ C` at `single (Fin.partialProd default) 1`, at the `Rep.standardComplex` spelling `barCmpComponent` produces; the consumer `standardHomEval_transported_zero_eq_shEval1Underlying` keeps its degree-0 point as `(standardHomEvalZeroIso _).inv b` and closes with `Iso.inv_hom_id_apply` instead of unfolding the iso to `diagonalHomEquiv.symm`.",
+   "outcome": "The consumer no longer unfolds `standardHomEvalZeroIso`/`standardHomEvalZeroEquiv` (an intermediate version that built the point as `diagonalHomEquiv.symm (fun _ => b)` had both in needs_ours, .lake/seams1.json); plain `rw [standardHomEvalZeroIso_hom_apply_single, Rep.hom_comp, …]` fires and replaces the old `erw`s.",
+   "evidence": "seamcheck .lake/seams2.json: `standardHomEval_transported_zero_eq_shEval1Underlying` needs_ours = []; module hidden_needs_ours = 0."
+  }
+ ],
+ "reason": "A `LinearEquiv.toModuleIso` of a composite equivalence (`standardHomEvalZeroEquiv`) — consumers should use its `_hom_apply`/`_inv_apply` lemmas and the iso laws; the new `_hom_apply_single` gives the generator reading at the bar-complex spelling. Not tagged: no consumer needs it to unfold once the API is used.",
+ "task": "port-debt-profinitecohomology-tatecohomologyzerocoind-1",
+ "date": "2026-10-04"
+}

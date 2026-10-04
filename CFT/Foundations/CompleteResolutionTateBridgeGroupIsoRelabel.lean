@@ -155,7 +155,12 @@ uniform component `res((completeStandardComplex k H₂).X i) ≅
 (completeStandardComplex k H₁).X i` underlying every degree of the Hom-complex
 relabel; on `Int.ofNat n` it is `resDiagCongr e (n+1)` and on `Int.negSucc n` it
 is `resDualDiagCongr e n`.
--- blueprint.tex foundations:tate-def (Def. 1.11); tate-cor-res (Prop. 1.20) -/
+-- blueprint.tex foundations:tate-def (Def. 1.11); tate-cor-res (Prop. 1.20)
+
+Tagged `implicit_reducible`: a transparent wrapper (the degree-`i` evaluation functor applied
+to the known iso `relabelCompleteStandardComplex e`), so proofs that see through it are not seams
+on our definition (`dashboard/definitions/CFT.Foundations.relabelResX.json`). -/
+@[implicit_reducible]
 noncomputable def relabelResX (e : H₁ ≃* H₂) (i : ℤ) :
     Rep.res e.toMonoidHom ((completeStandardComplex k H₂).X i)
       ≅ (completeStandardComplex k H₁).X i :=
@@ -179,6 +184,25 @@ lemma relabelStandardHomComplexXIso_eq (e : H₁ ≃* H₂) (B : Rep k H₂) (i 
   | ofNat n => rw [relabelResX_ofNat]; rfl
   | negSucc n => rw [relabelResX_negSucc]; rfl
 
+/-- **Elementwise form of the degreewise relabel component**, stated in the spelling the
+Hom-complex goals carry (`ModuleCat.Hom.hom` applied to an element of
+`(completeStandardHomComplex B).X i`): `f ↦ (relabelResX e i).inv ≫ (resFunctor e).map f`.
+This is the API consumers rewrite with instead of unfolding `relabelStandardHomComplexXIso`. -/
+lemma relabelStandardHomComplexXIso_hom_apply (e : H₁ ≃* H₂) (B : Rep k H₂) (i : ℤ)
+    (f : (completeStandardHomComplex B).X i) :
+    (ModuleCat.Hom.hom (relabelStandardHomComplexXIso e B i).hom) f
+      = ((relabelResX e i).inv ≫ (Rep.resFunctor e.toMonoidHom).map
+          (f : (completeStandardComplex k H₂).X i ⟶ B) :
+          (completeStandardComplex k H₁).X i ⟶ Rep.res e.toMonoidHom B) := by
+  rw [relabelStandardHomComplexXIso_eq]
+  exact homRelabelEquiv_apply e (relabelResX e i) B f
+
+/-- The strictly-negative component of `relabelStandardHomComplexXIso`, as an equation of
+morphisms (the API the negative bridge square rewrites with). -/
+lemma relabelStandardHomComplexXIso_negSucc_hom (e : H₁ ≃* H₂) (B : Rep k H₂) (n : ℕ) :
+    (relabelStandardHomComplexXIso e B (Int.negSucc n)).hom
+      = (homRelabelEquiv e (resDualDiagCongr e n) B).toModuleIso.hom := rfl
+
 set_option backward.isDefEq.respectTransparency false in
 /-- **Uniform differential-commutation square** for the Hom-complex relabel.  For
 any degrees `i j : ℤ`, the degreewise relabel component isos intertwine the Hom
@@ -191,19 +215,14 @@ theorem relabelStandardHomComplexXIso_comm (e : H₁ ≃* H₂) (B : Rep k H₂)
         ≫ (completeStandardHomComplex (Rep.res e.toMonoidHom B)).d i j
       = (completeStandardHomComplex B).d i j
         ≫ (relabelStandardHomComplexXIso e B j).hom := by
-  rw [relabelStandardHomComplexXIso_eq e B i, relabelStandardHomComplexXIso_eq e B j]
-  set φi := relabelResX (k := k) e i with hφi
-  set φj := relabelResX (k := k) e j with hφj
-  have h : (Rep.resFunctor e.toMonoidHom).map ((completeStandardComplex k H₂).d j i) ≫ φi.hom
-      = φj.hom ≫ (completeStandardComplex k H₁).d j i :=
-    ((relabelCompleteStandardComplex (k := k) e).hom.comm j i).symm
-  have key : (completeStandardComplex k H₁).d j i ≫ φi.inv
-      = φj.inv ≫ (Rep.resFunctor e.toMonoidHom).map ((completeStandardComplex k H₂).d j i) := by
+  have key : (completeStandardComplex k H₁).d j i ≫ (relabelResX (k := k) e i).inv
+      = (relabelResX e j).inv
+        ≫ (Rep.resFunctor e.toMonoidHom).map ((completeStandardComplex k H₂).d j i) := by
     rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq]
-    exact h.symm
+    exact (relabelCompleteStandardComplex (k := k) e).hom.comm j i
   refine ModuleCat.hom_ext (LinearMap.ext fun f => ?_)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearEquiv.toModuleIso_hom]
-  erw [homRelabelEquiv_apply, homRelabelEquiv_apply,
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  rw [relabelStandardHomComplexXIso_hom_apply, relabelStandardHomComplexXIso_hom_apply,
     completeStandardHomComplex_d_apply, completeStandardHomComplex_d_apply]
   rw [Functor.map_comp, ← Category.assoc, key, Category.assoc]
 
@@ -330,6 +349,38 @@ is transparent on underlying maps, `Rep.res_map_hom_toLinearMap`). -/
 lemma resFunctor_map_concrete {X Y : Rep k H₂} (e : H₁ ≃* H₂) (p : X ⟶ Y) (v : X) :
     (ConcreteCategory.hom ((resFunctor e.toMonoidHom).map p)) v = (ConcreteCategory.hom p) v := rfl
 
+/-- `tateComplexStandardXIso` in non-negative degrees, elementwise and in the spelling the
+bridge goals carry: a cochain `h` goes to `diagonalSuccIsoFree ≫ freeLift.symm h`. -/
+lemma tateComplexStandardXIso_hom_ofNat_apply {H : Type u} [Group H] [Finite H] [DecidableEq H]
+    (B : Rep k H) (n : ℕ) (h : (Fin n → H) → B) :
+    (ModuleCat.Hom.hom (tateComplexStandardXIso B (Int.ofNat n)).hom) h
+      = (Rep.diagonalSuccIsoFree k H n).hom ≫ (Rep.freeLiftLEquiv k H (Fin n → H) B).symm h :=
+  rfl
+
+/-- `relabelStandardHomComplexXIso` in non-negative degrees, elementwise, on a morphism out of
+`Rep.diagonal k H₂ (n + 1)` (the spelling `tateComplexStandardXIso_hom_ofNat_apply` produces):
+`f ↦ (resDiagCongr e (n + 1)).inv ≫ (resFunctor e).map f`. -/
+lemma relabelStandardHomComplexXIso_hom_ofNat_apply (e : H₁ ≃* H₂) (B : Rep k H₂) (n : ℕ)
+    (f : Rep.diagonal k H₂ (n + 1) ⟶ B) :
+    (ModuleCat.Hom.hom (relabelStandardHomComplexXIso e B (Int.ofNat n)).hom) f
+      = (resDiagCongr e (n + 1)).inv ≫ (Rep.resFunctor e.toMonoidHom).map f := rfl
+
+omit [DecidableEq H₁] [DecidableEq H₂] in
+/-- `relabelTate` in non-negative degrees, elementwise and in the spelling the bridge goals
+carry: `h ↦ (d ↦ h (e ∘ d))` (`relabelCochains_f_hom_apply` through `relabelTate`). -/
+lemma relabelTate_f_ofNat_apply (e : H₁ ≃* H₂) (B : Rep k H₂) (n : ℕ)
+    (h : (Fin n → H₂) → B) :
+    (ModuleCat.Hom.hom ((relabelTate e B).f (Int.ofNat n))) h
+      = fun d : Fin n → H₁ => h (fun i => e (d i)) := rfl
+
+/-- `freeLiftLEquiv_symm_apply_single` with the `Rep.Hom.hom` coercion the generator goals
+carry (after `Rep.hom_comp_toLinearMap`). -/
+lemma freeLiftLEquiv_symm_hom_single {G : Type u} [Group G] {α : Type u} (A : Rep k G)
+    (x : α → A) (i : α) (g : G) (r : k) :
+    (Rep.Hom.hom ((Rep.freeLiftLEquiv k G α A).symm x))
+        (Finsupp.single i (MonoidAlgebra.single g r)) = r • A.ρ g (x i) :=
+  freeLiftLEquiv_symm_apply_single A x i g r
+
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise compatibility square, non-negative degrees.**  In degree
 `(n : ℤ)` the Tate/complete-standard bridge `tateComplexStandardXIso` intertwines
@@ -346,26 +397,18 @@ theorem tateComplexStandardHomIso_relabel_square_nonneg (e : H₁ ≃* H₂) (B 
         ≫ (tateComplexStandardXIso (Rep.res e.toMonoidHom B) (Int.ofNat n)).hom := by
   refine ModuleCat.hom_ext (LinearMap.ext fun (h : (Fin n → H₂) → B) => ?_)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  rw [tateComplexStandardXIso_hom_ofNat_apply, relabelStandardHomComplexXIso_hom_ofNat_apply,
+    relabelTate_f_ofNat_apply, tateComplexStandardXIso_hom_ofNat_apply]
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
   refine MonoidAlgebra.lhom_ext' fun (c : Fin (n + 1) → H₁) => LinearMap.ext_ring ?_
-  rw [show (tateComplexStandardXIso B (Int.ofNat n)).hom
-        = (inhomogeneousCochainsStandardHomIso B).hom.f n from rfl,
-     show (tateComplexStandardXIso (Rep.res e.toMonoidHom B) (Int.ofNat n)).hom
-        = (inhomogeneousCochainsStandardHomIso (Rep.res e.toMonoidHom B)).hom.f n from rfl,
-     show (relabelStandardHomComplexXIso e B (Int.ofNat n)).hom
-        = (homRelabelEquiv e (resDiagCongr e (n + 1)) B).toModuleIso.hom from rfl,
-     show (relabelTate e B).f (Int.ofNat n) = (relabelCochains e B).f n from rfl]
-  simp only [LinearMap.comp_apply, LinearEquiv.toModuleIso_hom]
-  erw [homRelabelEquiv_apply, inhomogeneousCochainsStandardHomIso_hom_f,
-    inhomogeneousCochainsStandardHomIso_hom_f]
-  rw [barIsoStd_inv_f, barIsoStd_inv_f]
-  erw [relabelCochains_f_hom_apply, Rep.comp_apply, Rep.comp_apply]
-  rw [resFunctor_map_concrete]
-  erw [resDiagCongr_inv_single, Rep.comp_apply,
-    diagonalSuccIsoFree_hom_single_gen, diagonalSuccIsoFree_hom_single_gen]
+  simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, MonoidAlgebra.lsingle_apply,
+    Rep.resMap_hom_toLinearMap,
+    Representation.IntertwiningMap.toLinearMap_apply]
+  rw [resDiagCongr_inv_single, diagonalSuccIsoFree_hom_single_gen,
+    diagonalSuccIsoFree_hom_single_gen]
   simp only [relabelPi_symm_apply]
-  rw [freeLiftLEquiv_symm_apply_single, freeLiftLEquiv_symm_apply_single, one_smul, one_smul]
+  rw [freeLiftLEquiv_symm_hom_single, freeLiftLEquiv_symm_hom_single, one_smul, one_smul]
   rw [coe_res_obj_ρ', MulEquiv.coe_toMonoidHom]
   simp only [map_mul, map_inv]
 
@@ -389,10 +432,8 @@ theorem tateComplexStandardHomIso_relabel_square_neg (e : H₁ ≃* H₂) (B : R
       = (dualHomChainsXIso B n).symm.hom := rfl
   have hR : (tateComplexStandardXIso (Rep.res e.toMonoidHom B) (Int.negSucc n)).hom
       = (dualHomChainsXIso (Rep.res e.toMonoidHom B) n).symm.hom := rfl
-  have hrel : (relabelStandardHomComplexXIso e B (Int.negSucc n)).hom
-      = (homRelabelEquiv e (resDualDiagCongr e n) B).toModuleIso.hom := rfl
   have htate : (relabelTate e B).f (Int.negSucc n) = (relabelChains e B).f n := rfl
-  rw [hL, hR, hrel, htate]
+  rw [hL, hR, relabelStandardHomComplexXIso_negSucc_hom, htate]
   refine ModuleCat.hom_ext (LinearMap.ext fun F => ?_)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, LinearEquiv.toModuleIso_hom]
   change homRelabelEquiv e (resDualDiagCongr e n) B ((dualHomChainsXEquiv B n).symm F)
@@ -416,9 +457,9 @@ theorem tateComplexStandardHomIso_relabel_square_neg (e : H₁ ≃* H₂) (B : R
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.toLinearMap_injective
   refine MonoidAlgebra.lhom_ext' fun (d : Fin (n + 1) → H₂) => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, 
-    Rep.hom_comp_toLinearMap]
-  erw [resDiagCongr_hom_single, diagonalHomEquiv_symm_apply, diagonalHomEquiv_symm_apply]
+  simp only [LinearMap.comp_apply, Rep.hom_comp_toLinearMap, MonoidAlgebra.lsingle_apply,
+    Rep.resMap_hom_toLinearMap, Representation.IntertwiningMap.toLinearMap_apply]
+  rw [resDiagCongr_hom_single, diagonalHomEquiv_symm_apply, diagonalHomEquiv_symm_apply]
   simp only [relabelPi_apply]
   have harg : (fun i => (e.symm (d i.castSucc))⁻¹ * e.symm (d i.succ))
       = relabelPi e n (fun i => (d i.castSucc)⁻¹ * d i.succ) := by

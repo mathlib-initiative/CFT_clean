@@ -1,0 +1,126 @@
+schema_version: '1'
+id: port-debt-foundations-totalcomplexassembly-1
+title: 'port-debt-foundations-totalcomplexassembly-1 (re-draft): resolve/annotate the 12 respectTransparency flags (+1 linter)
+  in CFT/Foundations/TotalComplexAssembly.lean — honestly, not by hiding'
+status: open
+priority: default
+depends_on: []
+summary: 'Debt-reduction task for the landed module CFT/Foundations/TotalComplexAssembly.lean (2877 lines): 12 scoped `set_option
+  backward.isDefEq.respectTransparency false in` core flags + 1 `set_option linter.unusedSimpArgs false in`, 0 `erw`, 40 soft
+  `change`. This re-draft fixes the three verifier objections: (1) the module is NOT a zero-annotation gap — annotations.json
+  already carries all 13 occurrence entries with `fix` fields; the real gap is the empty top-level upstream/construction resolution
+  ledger and zero verdict files, so the task READS the existing fixes first and RESOLVES keys by flag removal (generate.py
+  auto-resolves) or UPGRADES staying sites to `upstream`/`construction`; (2) site-2567''s diagnosis is corrected to the aux''s
+  real proof (homologyπ_naturality + the sealed `totalHomologyObj`/`(D.total).homology` gap, fixed via the owned `totalHomologyObj_eq`
+  bridge), not the sibling''s tactics; (3) the Group-A Mono block is at 2313 and 2419 ONLY (2458 is a cancel_mono-iCycles
+  / isoExtend site). Sites are grouped into 6 themes ordered by yield with a per-group seam plan, a procedure, and exit criteria.'
+description: |
+  # port-debt-foundations-totalcomplexassembly-1 (re-draft, verified) — CFT/Foundations/TotalComplexAssembly.lean
+
+  **Module:** `CFT/Foundations/TotalComplexAssembly.lean` (landed; 2877 lines; module key `CFT.Foundations.TotalComplexAssembly`, file namespace `CFT.TotalComplexAssembly`).
+  **Repo:** `/home/edison/workspace/CFT_clean`, integration branch `port/cft`. Read through git only.
+
+  ## Counts before (re-verified on port/cft)
+
+  | pattern | count |
+  |---|---|
+  | scoped **core** `set_option … in` (respectTransparency, NOT linter.*) | **12** |
+  | of which `respectTransparency=false` | 12 |
+  | `maxHeartbeats` / `maxRecDepth` | 0 |
+  | `erw` (per lemma) | **0** |
+  | `change` (soft; before-number) | **40** |
+  | non-core scoped `set_option linter.unusedSimpArgs false in` | 1 (site 1649) |
+
+  The 12 core flags sit at lines 906, 1181, 1238, 1298, 1650, 2288, 2313, 2382, 2419, 2458, 2567, 2833. `grep -cE 'set_option backward|set_option maxHeartbeats|set_option maxRecDepth'` = 12; `grep -cE '\berw \['` = 0; `grep -cE '(^|[[:space:]·;])change[[:space:]]'` = 40. No file-level `set_option` anywhere (every one is scoped with `in`; header lines 1-55 carry none).
+
+  ## Edison's principle (2026-10-03, TechDebt §F40)
+
+  Porting is the priority; idle agents do debt reduction on `set_option`s and `erw`s in landed modules. **Reduction is NOT hide the debt.** A `set_option … in` / `erw` is reduced only when the line is gone AND the proof is honest at standard transparency: a fix at a transparent-wrapper `def` (with a `dashboard/definitions/` verdict), an API lemma at the goal's spelling used by plain `rw`/`simp`, a `@[simp]` junction lemma, a §13 restructure, or a genuinely cheaper proof for heartbeats.
+
+  ## The no-hiding test (a staying flag must pass, a removed one must not have smuggled)
+
+  - **No `change`/`show`-only bridge.** The dashboard counts `change` as soft debt; its count (40 here) must **not rise**.
+  - **No flag ↔ `erw` swap** (either direction).
+  - **No marker moved onto a content-bearing `def`** (def-level markers are §P3 debt; the `@[irreducible]` defs here — `augmentedTotalSES_X₁_extendComponentIso` (1620), `augmentedTotalSES_X₁_isoExtend` (1915) — must get read-off lemmas, not markers).
+  - **No `simp`/`unfold` of our own `def`** that seamcheck flags as a hidden `ours` seam; no file-level option; no `sorry`.
+  - **No statement/hypothesis change** — `scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`.
+
+  ## Annotation reframing (objection 1 — this is NOT a zero-annotation module)
+
+  `dashboard/annotations.json` on port/cft **already carries all 13 curated occurrence entries** for this module, inside its `occurrences` object: all 12 `CFT.Foundations.TotalComplexAssembly::backward.isDefEq.respectTransparency=false::<decl>` sites PLUS `…::linter.unusedSimpArgs=false::augmentedTotalSES_X₁_extendComponent_comm`, with causes `port-defeq-debt` (8) / `transparency-drift` (4) / `linter-suppression` (1) and detailed `reason`/`fix` fields that already pre-figure the plan. **READ those `fix` fields first** — this task executes them, it does not invent a plan.
+
+  What **is** genuinely zero for this module: the **resolution ledger** (0 `CFT.Foundations.TotalComplexAssembly::upstream::<decl>` keys; 0 `::construction::`) and **verdict files** in `dashboard/definitions/` (0 for this module). Several existing entries still say "shadowed by the file-level flag at line 20 / `test_now:false`" — that note is **stale**: there is no file-level flag now (scoped away 2026-08-17), so every scoped flag is individually testable today.
+
+  **Mechanics (confirmed in `dashboard/generate.py`):** `occurrence_key = module::option=value::decl` (`occurrence_key`, line 413); the resolver reads `ann_map = annotations.get("occurrences", {})` (line 769) and computes `resolved = sorted(set(ann_map) - matched)` (line 778). So **removing a flag auto-resolves its occurrence key** — the live scan no longer emits that key, so it drops out of `matched` into `resolved`; no manual deletion of annotations.json is needed.
+
+  **For any site that STAYS:** edit its **existing `occurrences` entry in place** — leave the key `…::backward.isDefEq.respectTransparency=false::<decl>` unchanged and change its `cause` field from the debt cause to `upstream` (add a `needs: [<Mathlib decl>]`) or `construction` (our defs, each with a `dashboard/definitions/` verdict). This is the established convention: 81 occurrences already keep a `respectTransparency=false` flag while carrying `cause:upstream` + `needs`, and 8 carry `cause:construction`. This is NOT "closing a zero-annotation gap" and does NOT mean adding a new root-level key — it is upgrading curated debt entries and filling the empty resolution/verdict ledgers.
+
+  ## Site inventory (13 scoped set_options; 12 core + 1 linter)
+
+  | line | decl | cause | shared seam / fix handle |
+  |---|---|---|---|
+  | 906 | `augmentedRow_exactAt_zero` | transparency-drift (derived-from-file-level) | retest; `augmentedRow_d_succ` @[simp] or upstream |
+  | 1181 | `augmentedTotalXIsoSucc` (def) | transparency-drift (dff) | augmentedBicomplex `.X` reshape @[simp]; verdict if stays |
+  | 1238 | `augmentedTotalXIsoZero` (def) | transparency-drift (dff) | same reshape @[simp]; verdict if stays |
+  | 1298 | `augmentedTotalπK` (def) | port-defeq-debt | `augmentedBicomplex_d_f`, `ε₁_upNat`, `ε₂_upNat` @[simp] |
+  | 1649 | `augmentedTotalSES_X₁_extendComponent_comm` | linter-suppression (NOT core) | depends on 1650; prune args after rebuild |
+  | 1650 | `augmentedTotalSES_X₁_extendComponent_comm` | port-defeq-debt | natShiftEmbedding_f + extendComponentIso read-off @[simp] |
+  | 2288 | `augmentedEdgeBoundaryLift_comp_f` | port-defeq-debt | `kernel_ι_f_eq_eval_map` @[simp] |
+  | 2313 | `augmentedTotalSES_homologyπ_comp_δ` | port-defeq-debt | **`augmentedTotalSES_f_f` @[simp] + `mono_…` instance (Mono block #1)** |
+  | 2382 | `augmentedTotalSES_X₁_extendComponentIso_succ_comp_extendXIso` | port-defeq-debt | kernelComparison_comp_ι + natShiftEmbedding_f @[simp] |
+  | 2419 | `augmentedEdgeBoundaryLift_comp_d` | port-defeq-debt | **same f_f + Mono instance (Mono block #2)** |
+  | 2458 | `augmentedTotalSES_cycleRep_matching` | port-defeq-debt | `augmentedTotalSES_X₁_isoExtend_hom_f` read-off @[simp] (NOT the Mono block) |
+  | 2567 | `augmentedTotalSES_δ_eq_homologyMap_e_aux` | port-defeq-debt | **`totalHomologyObj_eq` bridge (CORRECTED)** |
+  | 2833 | `quasiIso_of_columnwise_quasiIso` | transparency-drift (dff) | `σ_upNat_zero` @[simp]; retest or upstream |
+
+  ### Objection 2 — corrected diagnosis of site 2567
+
+  The flag at **2567** sits on `augmentedTotalSES_δ_eq_homologyMap_e_aux` (decl at **2581**). Its real proof (2600-2620) is: `h1 := HomologicalComplex.homologyπ_naturality e n` (2606); `h2` via `rw [augmentedTotalSES_homologyπ_comp_δ, augmentedTotalSES_cycleRep_comp_suspensionIso …]` (2617); then the load-bearing final whole-goal `rw [← cancel_epi (K.homologyπ n), h1, Linear.comp_units_smul, ← Category.assoc, h2, smul_smul, Int.units_mul_self, one_smul]` (2619-2620). The flag is needed for that final `rw` because the goal's codomain is the sealed `totalHomologyObj D n` while h1/h2 are typed at `(D.total).homology n` — the sealed-type gap, confirmed by the in-proof comment just above `h1`. The tactics `simp only [totalHomologyObj]` (2550) and `rw […suspensionIso]; rfl` (2558) are **NOT** in this aux — they live in the **UNFLAGGED** sibling `augmentedTotalSES_cycleRep_comp_suspensionIso` (2521-2565), which compiles flag-free. **Honest fix:** route the goal through the already-owned public bridge `totalHomologyObj_eq` (1955-1959, `totalHomologyObj D n = (D.total (up ℕ)).homology n := rfl`) up front — `rw [totalHomologyObj_eq]`, or state h1/h2 at the `totalHomologyObj` spelling — so the final `rw` needs no transparency relaxation. Prefer the equation lemma over `simp only [totalHomologyObj]` (hidden-ours). No statement change, no new `change`. The sibling at 2521 proves the bridge pattern works at standard transparency.
+
+  ### Objection 3 — corrected Group-A Mono-block count
+
+  The `(augmentedTotalSES).f.f (n+2) = PreservesKernel.iso.hom ≫ kernel.ι` Mono-synthesis block occurs **only twice**: 2336-2346 (site 2313) and 2438-2448 (site 2419). Site **2458** (`augmentedTotalSES_cycleRep_matching`) does **not** contain it — it uses `cancel_mono ((D.total (up ℕ)).iCycles n)` (2489) and the `augmentedTotalSES_X₁_isoExtend` rfl-bridge (2496-2498), a Group-3 site. The factored `augmentedTotalSES_f_f` + `mono_augmentedTotalSES_f_f` is reused at **2313 and 2419 only**.
+
+  ## Grouped plan (6 themes, ordered by yield)
+
+  1. **totalHomologyObj seam** → site 2567. Owned bridge `totalHomologyObj_eq` already in file; sibling demonstrates it flag-free. 1 flag, cleanest — do first.
+  2. **`augmentedTotalSES_f_f` @[simp] + `mono_…` instance** → sites 2313, 2419 (Mono block, both sites). 2 flags from one lemma+instance; also lowers soft `change`.
+  3. **kernel/eval presentation seam bundle** → sites 1650, 2288, 2382, 2458. 4 flags via `kernel_ι_f_eq_eval_map` / `kernelComparison_comp_ι`, `natShiftEmbedding_f`, and read-off @[simp] lemmas for the two @[irreducible] isos (`augmentedTotalSES_X₁_extendComponentIso` successor degree, `augmentedTotalSES_X₁_isoExtend_hom_f`). Read-off only — never `unfold`/mark the irreducible defs.
+  4. **linter.unusedSimpArgs** → site 1649. After 1650, delete and prune exactly the reported args (§12). Must follow 1650.
+  5. **augmentedBicomplex component + sign @[simp] lemmas** → sites 1298, 1181, 1238. `augmentedBicomplex_d_f`, `ε₁_upNat`/`ε₂_upNat`, `.X` reshape lemmas. 1181/1238 are defs → `construction` cause-upgrade + verdict file for any staying seam.
+  6. **transparency-drift retest-or-upstream** → sites 906, 2833. Retest removal (no file-level shadow now); else small seam (`augmentedRow_d_succ` @[simp]; `σ_upNat_zero` @[simp]); else upgrade `cause` to `upstream` naming the Mathlib decl in `needs`.
+
+  ## Procedure
+
+  1. Read TechDebt.md Part II §8 (defeq & transparency), §10 (erw recipe), §13 (proof golf), and Part III §F40 (policy). Read the 13 existing annotation `fix` fields. Note: 0 verdict files for this module today.
+  2. Work **group by group**, in the yield order above. After each group: `lake build CFT.Foundations.TotalComplexAssembly`, then `python3 dashboard/tools/seamcheck.py` on the module and **read hidden `ours` and declared counts** (hidden `ours` must stay 0; declared count should fall by the markers removed).
+  3. For every `def` you touch that stays behind a seam, write its `dashboard/definitions/CFT.Foundations.TotalComplexAssembly.<decl>.json` **verdict file**.
+  4. Use the §8 absorber test (`with_implicit` / flag-on-for-one-tactic) before trusting any removal inside a once-flagged declaration.
+  5. There are **no `erw`** here, so `dashboard/tools/sweep_erw.py` is not applicable.
+  6. For any STAYING site: edit its existing `occurrences` entry in place — upgrade `cause` to `upstream` (Mathlib decl in `needs`) or `construction` (our defs with verdicts); do NOT add a new root-level key and do NOT hand-edit resolved keys. Removed flags auto-resolve via generate.py.
+  7. Re-run `python3 dashboard/generate.py` and confirm before/after set_option/erw/change counts.
+
+  ## Exit criteria
+
+  - Module green: `lake build CFT.Foundations.TotalComplexAssembly` passes.
+  - `GATE PASS` (`scripts/port_gate_check.py` on the module); `sigdiff port/cft` prints `rule 5 OK`.
+  - `seamcheck.py`: hidden `ours` = 0 (before and after); declared count down by the markers removed.
+  - **core `set_option` + `erw` strictly lower** OR **every staying site annotated `upstream`/`construction`** (with verdicts for construction defs).
+  - `change` count **not higher** than 40.
+  - Notes record: before/after set_option/erw/change counts, seamcheck before/after, `GATE PASS`, and **per-site outcome** (resolved-by-removal / upgraded-upstream / upgraded-construction).
+  - **Lessons: 1-5 bullets** in the task `notes:` for the next finalize to harvest.
+
+  ## Out-of-session handling
+
+  One module per task, disjoint file. `priority: default`. If a group cannot be reduced honestly (genuine Mathlib defeq drift, or a construction seam with no cheaper proof), **stop at annotate**: upgrade the occurrence to `upstream`/`construction` with a verdict and record it — closing the annotation/verdict gap counts even where nothing can be removed (§F40). Do not touch `debt/reduction` side-branch modules. If the build or gate cannot be run to completion in-session, leave the tree clean (read-only until a green local build), record progress in notes, and hand back.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/TotalComplexAssembly.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 12, "erw": 0, "change": 40, "heartbeats_or_recdepth": 0, "respectTransparency": 12}.

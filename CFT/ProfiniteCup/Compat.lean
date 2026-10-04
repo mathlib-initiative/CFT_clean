@@ -3240,6 +3240,85 @@ theorem profiniteCup_delta_both_seam_pos
     ModuleCat.id_apply, ModuleCat.hom_zero, LinearMap.zero_apply] at happ
   exact happ
 
+omit [TotallyDisconnectedSpace G] in
+-- `respectTransparency false`: as in the enclosing seam/positive combinator, the seam peel
+-- `tateProfiniteδSeam_peel` and the `comp_tensorHom_id_fst` splits cross the finite-layer
+-- `Rep.quotientToInvariants` / layer-SES defeq boundary.
+set_option backward.isDefEq.respectTransparency false in
+/-- **L1 seam peel of the braided left cup over the `S` factor** (step `hE2` of
+`profiniteCup_delta_both_pos_seam`, `m = q = 1`). At a layer `W ≤ UT`, precomposing the
+seam-`δ_T`-peeled braided both-positive cup `bswL` with the coprojection on the `S.X₃`
+factor equals the finite-layer seam connecting map (read through the comparison iso
+`Ĥ¹ = H¹`) followed by the finite-layer both-positive cup `profiniteLayerCupPos`: the seam
+peel `tateProfiniteδSeam_peel` followed by the characterization `hbswL` of `bswL`. -/
+private lemma bswL_seam_peel
+    (S T : ShortComplex (Rep ℤ G)) (hT : T.ShortExact) (C : Rep ℤ G)
+    (φ_left : S.X₃ ⊗ T.X₁ ⟶ C) (UT : OpenNormalSubgroup G)
+    (hT₁ : IsFixedBy T.X₁ (UT : Subgroup G)) (hT₂ : IsFixedBy T.X₂ (UT : Subgroup G))
+    (hT₃ : IsFixedBy T.X₃ (UT : Subgroup G)) (hn_s : ¬ (1 : ℤ) ≤ 0)
+    (bswL : tateProfinite T.X₁ 1 ⊗ tateProfinite S.X₃ 1 ⟶ tateProfinite C (1 + 1))
+    (hbswL : ∀ U : OpenNormalSubgroup G,
+      MonoidalCategory.tensorHom (tateProfiniteι T.X₁ 1 (by norm_num) U)
+          (tateProfiniteι S.X₃ 1 (by norm_num) U) ≫ bswL =
+        profiniteLayerCupPos T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left) 1 1
+            (by norm_num) (by norm_num) U ≫
+          tateProfiniteι C (1 + 1) (by norm_num) U)
+    (W : OpenNormalSubgroup G) (hWT : W ≤ UT) [NeZero (((1 : ℤ) - 1) + 1).toNat] :
+    MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (1 - 1)))
+        (tateProfiniteι S.X₃ 1 hn_s W) ≫
+      (((-1 : ℤ) ^ (1 : ℤ).natAbs) • ((-1 : ℤ) ^ ((1 * 1 : ℤ).natAbs)) •
+        (MonoidalCategory.tensorHom
+            (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ (1 - 1) ≫
+              eqToHom (congrArg (tateProfinite T.X₁) (show (1 - 1) + 1 = 1 from by ring)))
+            (𝟙 (tateProfinite S.X₃ 1)) ≫
+          bswL ≫ eqToHom (congrArg (tateProfinite C)
+            (show 1 + 1 = 1 + 1 from by ring))))
+    = ((-1 : ℤ) ^ (1 : ℤ).natAbs) • ((-1 : ℤ) ^ ((1 * 1 : ℤ).natAbs)) •
+        (MonoidalCategory.tensorHom (tateProfiniteπ T.X₃ (1 - 1) (by norm_num) W)
+            (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+                (1 : ℤ).toNat)) ≫
+          (MonoidalCategory.tensorHom
+              (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT) (1 - 1) ≫
+                eqToHom (congrArg
+                  (tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
+                  (show (((1 : ℤ) - 1) + 1) = (((((1 : ℤ) - 1) + 1).toNat) : ℤ) by
+                    rw [Int.toNat_of_nonneg (by norm_num : (0 : ℤ) ≤ ((1 : ℤ) - 1) + 1)])) ≫
+                (CFT.Foundations.tateCohomologyIsoGroupCohomology
+                  (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                      (((1 : ℤ) - 1) + 1).toNat).hom)
+              (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+                  (1 : ℤ).toNat)) ≫
+            profiniteLayerCupPos T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left)
+                ((1 - 1) + 1) 1 (by norm_num) (by norm_num) W ≫
+              eqToHom (congrArg
+                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                    d.toNat)
+                (show ((1 - 1) + 1) + 1 = 1 + 1 from by ring))) ≫
+            tateProfiniteι C (1 + 1) (by norm_num) W) := by
+  rw [Preadditive.comp_zsmul, Preadditive.comp_zsmul]
+  congr 1
+  congr 1
+  rw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (1 - 1)))
+        (tateProfiniteι S.X₃ 1 hn_s W)),
+    MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]
+  simp only [Int.reduceSub]
+  rw [tateProfiniteδ_seam T hT UT hT₁ hT₂ hT₃,
+    tateProfiniteδSeam_peel T hT UT hT₁ hT₂ hT₃ W hWT,
+    show colimit.ι (finiteLayerSystem T.X₁ 1) (Opposite.op W) ≫
+        eqToHom (tateProfinite_of_pos T.X₁ 1 (by norm_num)).symm
+        = tateProfiniteι T.X₁ 1 (by norm_num) W from rfl]
+  simp only [Int.reduceAdd, Int.toNat_one, eqToHom_refl, Category.comp_id, Category.id_comp]
+  rw [comp_tensorHom_id_fst (tateProfiniteπ T.X₃ 0 (by norm_num) W) _
+      (tateProfiniteι S.X₃ 1 hn_s W),
+    comp_tensorHom_id_fst
+      (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT) 0) _ _,
+    comp_tensorHom_id_fst
+      (CFT.Foundations.tateCohomologyIsoGroupCohomology
+        (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) 1).hom _ _,
+    Category.assoc, Category.assoc, Category.assoc, hbswL W]
+  simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
+    Category.comp_id, Int.reduceAdd, Int.toNat_one]
+
 set_option maxHeartbeats 800000 in
 -- `maxHeartbeats 800000` + `respectTransparency false`: mirrors the neg/pos template.
 -- The two-slot braided descent (`hkey`/`core`) plus the per-layer peel/expand/close assembly
@@ -3410,61 +3489,7 @@ theorem profiniteCup_delta_both_pos_seam
       -- **L1 seam peel** of the left (braided) cup `bswL` over the `S.X₃` factor,
       -- feeding the seam `δ_T` through `tateProfiniteδSeam_peel` and reconciling the
       -- comparison-iso/degree casts of `hL2`'s A summand.
-      have hE2 :
-          MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (1 - 1)))
-              (tateProfiniteι S.X₃ 1 hn_s W) ≫
-            (((-1 : ℤ) ^ (1 : ℤ).natAbs) • ((-1 : ℤ) ^ ((1 * 1 : ℤ).natAbs)) •
-              (MonoidalCategory.tensorHom
-                  (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ (1 - 1) ≫
-                    eqToHom (congrArg (tateProfinite T.X₁) (show (1 - 1) + 1 = 1 from by ring)))
-                  (𝟙 (tateProfinite S.X₃ 1)) ≫
-                bswL ≫ eqToHom (congrArg (tateProfinite C)
-                  (show 1 + 1 = 1 + 1 from by ring))))
-          = ((-1 : ℤ) ^ (1 : ℤ).natAbs) • ((-1 : ℤ) ^ ((1 * 1 : ℤ).natAbs)) •
-              (MonoidalCategory.tensorHom (tateProfiniteπ T.X₃ (1 - 1) (by norm_num) W)
-                  (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-                      (1 : ℤ).toNat)) ≫
-                (MonoidalCategory.tensorHom
-                    (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT) (1 - 1) ≫
-                      eqToHom (congrArg
-                        (tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
-                        (show (((1 : ℤ) - 1) + 1) = (((((1 : ℤ) - 1) + 1).toNat) : ℤ) by
-                          rw [Int.toNat_of_nonneg (by norm_num : (0 : ℤ) ≤ ((1 : ℤ) - 1) + 1)])) ≫
-                      (CFT.Foundations.tateCohomologyIsoGroupCohomology
-                        (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-                            (((1 : ℤ) - 1) + 1).toNat).hom)
-                    (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-                        (1 : ℤ).toNat)) ≫
-                  profiniteLayerCupPos T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left)
-                      ((1 - 1) + 1) 1 (by norm_num) (by norm_num) W ≫
-                    eqToHom (congrArg
-                      (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
-                          d.toNat)
-                      (show ((1 - 1) + 1) + 1 = 1 + 1 from by ring))) ≫
-                  tateProfiniteι C (1 + 1) (by norm_num) W) := by
-        rw [Preadditive.comp_zsmul, Preadditive.comp_zsmul]
-        congr 1
-        congr 1
-        rw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (1 - 1)))
-              (tateProfiniteι S.X₃ 1 hn_s W)),
-          MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]
-        simp only [Int.reduceSub]
-        rw [tateProfiniteδ_seam T hT UT hT₁ hT₂ hT₃,
-          tateProfiniteδSeam_peel T hT UT hT₁ hT₂ hT₃ W hWT,
-          show colimit.ι (finiteLayerSystem T.X₁ 1) (Opposite.op W) ≫
-              eqToHom (tateProfinite_of_pos T.X₁ 1 (by norm_num)).symm
-              = tateProfiniteι T.X₁ 1 (by norm_num) W from rfl]
-        simp only [Int.reduceAdd, Int.toNat_one, eqToHom_refl, Category.comp_id, Category.id_comp]
-        rw [comp_tensorHom_id_fst (tateProfiniteπ T.X₃ 0 (by norm_num) W) _
-            (tateProfiniteι S.X₃ 1 hn_s W),
-          comp_tensorHom_id_fst
-            (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT) 0) _ _,
-          comp_tensorHom_id_fst
-            (CFT.Foundations.tateCohomologyIsoGroupCohomology
-              (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) 1).hom _ _,
-          Category.assoc, Category.assoc, Category.assoc, hbswL W]
-        simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
-          Category.comp_id, Int.reduceAdd, Int.toNat_one]
+      have hE2 := bswL_seam_peel S T hT C φ_left UT hT₁ hT₂ hT₃ hn_s bswL hbswL W hWT
       rw [Preadditive.comp_add, hE1, hE2]
       -- Sandwich the finite L2 identity by the shared `(π_{T.X₃} ⊗ 𝟙)` prefix and `ι_C`
       -- suffix, then close by the sign algebra `hsign`.

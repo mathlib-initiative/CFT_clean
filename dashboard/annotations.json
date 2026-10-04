@@ -6384,6 +6384,28 @@
   "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::upstream::transportTailPrefix_eq_functor_map": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor",
+   "groupHomology.functor"
+  ],
+  "note": "RELOCATED, not reduced: the port-source `maxHeartbeats 800000` bump is gone (its cost was the spare-universe trap, fixed by pinning `indUnitCoeff`/`corLayerCoinvIndShortComplex` to `Rep.{u}`, TechDebt §8), but the row still fails the `.implicit` re-check on Mathlib-only constants: .lake/port-seams.json line 256, declared=false, captured=true, default-ok, needs_ours [], err `ARG` mismatch between `(Rep.ind K.subtype (Rep.res K.subtype A)).quotientToCoinvariants U` and `(Rep.quotientToCoinvariantsFunctor k U).obj …` (domain of `(quotientToCoinvariantsIndCorLayerIso A U K).hom`). The `Functor.map_comp` collapse crosses that spelling gap; `Rep.quotientToCoinvariantsFunctor` is a plain Mathlib `def` (`simps obj_V` only), so no CFT tag or API lemma bridges it. Upstream fix: `@[implicit_reducible]`/`simps obj` on `Rep.quotientToCoinvariantsFunctor`. Replaces the deleted `maxHeartbeats=800000::transportTailPrefix_eq_functor_map` entry (review round 2).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::upstream::transportTailPrefix_δ_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor",
+   "Representation.ind",
+   "Representation.Coinvariants.map",
+   "groupHomology.functor"
+  ],
+  "note": "RELOCATED, not reduced: the port-source `maxHeartbeats 800000` bump is gone (spare-universe pin of `indUnitCoeff`/`corLayerCoinvIndShortComplex`, TechDebt §8; the proof now elaborates at the default budget), but the row still fails the `.implicit` re-check: .lake/port-seams.json line 417, declared=false, captured=false, DEFAULT-FAIL (`timeout at whnf`, 400000 heartbeats), needs_ours [], blockours HB-TIMEOUT (819 s, listed under blockours_deferred). The raw needs are Mathlib-only; the `groupHomology_map_id_δ_naturality` assembly over the induced/coinvariants coefficient objects crosses the Mathlib `(Rep.quotientToCoinvariantsFunctor k U).obj` / `quotientToCoinvariants` gap (plain Mathlib `def`, `simps obj_V` only). The CFT wrappers on the path (`corLayerShapiroCoeff`, `corLayerCoinvShortComplex`, `corLayerCoinvIndShortComplex`) already have verdict `tagged`. Upstream fix: `@[implicit_reducible]`/`simps obj` on `Rep.quotientToCoinvariantsFunctor`. Replaces the deleted `maxHeartbeats=800000::transportTailPrefix_δ_naturality` entry (review round 2).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
+ },
  "CFT.ProfiniteCohomology.HomologyRestrictionDelta::backward.isDefEq.respectTransparency=false::homologyMackeyInvariantsSide_δ_naturality_tail_residual": {
   "cause": "construction",
   "needs": [

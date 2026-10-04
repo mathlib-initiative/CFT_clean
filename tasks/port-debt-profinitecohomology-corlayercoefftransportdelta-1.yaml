@@ -134,7 +134,10 @@ notes: |
   (sigdiff rule 5 OK); the only consumers are at `Rep.{u}` (full build green, no downstream edit needed). Module
   compile time ~68 s -> ~15 s.
 
-  Counts (core set_option / erw / change): before 7 / 3 / 1, after 3 / 3 / 1.
+  Counts (core set_option / erw / change): before 7 / 3 / 1, after 3 / 3 / 1. Of the 4 removed set_option
+  lines, 1 is a genuine reduction (site 174, its row is declared via the 184 flag) and 3 are RELOCATED, not
+  reduced (sites 248, 407, 454: the line is gone but the `.implicit` seam remains on Mathlib-only constants and
+  now carries an `upstream::<decl>` annotation).
 
   Per-site outcome:
   | site | decl | before | outcome |
@@ -144,8 +147,8 @@ notes: |
   | 135 | same | change | kept (count unchanged 1); NEW annotation `change::…` |
   | 174 | transportTailPrefix_coeff_naturality | maxHeartbeats 800000 | REMOVED (universe pin) |
   | 184 | same | respectTransparency.types false | kept: statement composite ill-typed at .implicit (Mathlib `quotientToCoinvariantsFunctor.obj`); annotation refreshed |
-  | 248 | transportTailPrefix_eq_functor_map | maxHeartbeats 800000 | REMOVED (universe pin); annotation deleted |
-  | 407 | transportTailPrefix_δ_naturality | maxHeartbeats 800000 | REMOVED (universe pin); annotation deleted |
+  | 248 | transportTailPrefix_eq_functor_map | maxHeartbeats 800000 | heartbeat REMOVED (universe pin); seam RELOCATED to `upstream::transportTailPrefix_eq_functor_map` annotation (row still fails .implicit, Mathlib-only) |
+  | 407 | transportTailPrefix_δ_naturality | maxHeartbeats 800000 | heartbeat REMOVED (universe pin); seam RELOCATED to `upstream::transportTailPrefix_δ_naturality` annotation (row still fails .implicit, Mathlib-only) |
   | 454 | homologyMackeyCoinvariantsSide_δ_naturality_tail | respectTransparency.types false | flag REMOVED but RELOCATED (row still fails .implicit on Mathlib-only `ShortComplex.map`): `upstream::…` annotation |
   Seamcheck (.lake/seams.json, 3 modules): hidden ours 0; CorLayerCoeffTransportDelta 10 checked, 2 ok, 8 fail
   (2 declared, 6 hidden, all hidden upstream-only).
@@ -165,6 +168,16 @@ notes: |
   no Lean change. Follow-up filed: port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 (re-measure
   bumps in the other indUnitCoeff / corLayerCoinvIndShortComplex consumers after the universe pin).
 
+  2026-10-04 review round 2 (request_changes, criterion 2). The deletion of the annotations
+  `maxHeartbeats=800000::transportTailPrefix_eq_functor_map` / `…::transportTailPrefix_δ_naturality` violated
+  PORT_STANDARD §3 rule 6: .lake/port-seams.json still finds both seams (line 256: hidden, captured, default-ok,
+  needs_ours [], ARG mismatch `(ind …).quotientToCoinvariants U` vs `(quotientToCoinvariantsFunctor k U).obj …`;
+  line 417: hidden, DEFAULT-FAIL, needs_ours [], blockours HB-TIMEOUT). Added
+  `upstream::transportTailPrefix_eq_functor_map` (needs Rep.quotientToCoinvariantsFunctor, groupHomology.functor)
+  and `upstream::transportTailPrefix_δ_naturality` (needs Rep.quotientToCoinvariantsFunctor, Representation.ind,
+  Representation.Coinvariants.map, groupHomology.functor); per-site table now reports 248/407 as RELOCATED.
+  JSON and notes only, no Lean change.
+
   Lessons:
   - Next time a statement (not a proof) needs a heartbeat bump, run `#check @<each CFT def in it>` under
     `set_option pp.universes true` first: a `Rep.{max u_2 u_1}` binder is the spare-universe trap of
@@ -176,5 +189,7 @@ notes: |
     (`omit A K [Finite K] in variable (A …) (K …) in`).
   - Next time, re-measure the remaining bumps after any universe/definition fix before spending the budget on
     proof restructures: here the maxRecDepth/heartbeat bounds fell 4–7× from the pin alone.
-  - Next time, take an annotation's `cause` from seamcheck's needs_ours for the row, not from where the obstruction
-    sits: a marker whose row needs any CFT definition is `construction` even when the blocker is a Mathlib def.
+  - Next time, drive every annotation decision from the row in .lake/port-seams.json: `cause` comes from the row's
+    needs_ours (any CFT definition -> `construction`, even when the blocker is a Mathlib def), and a removed marker
+    whose row still fails (any status, incl. DEFAULT-FAIL / blockours HB-TIMEOUT) keeps an annotation, re-keyed
+    `<Module>::upstream::<decl>` and reported RELOCATED (PORT_STANDARD §3 rule 6) — never deleted.

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.restrRelabelHomComplexXIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New rfl-api lemma `restrRelabelHomComplexXIso_hom_apply : (restrRelabelHomComplexXIso e H₂ B i).hom f = (restrRelabelResX e H₂ i).inv ≫ (resFunctor e').map f`; `restrRelabelHomComplexXIso_comm` and `relabelTransportLift_homSquare` rewrite with it (explicitly instantiated, since `f` is typed at the Hom-complex object) instead of `simp only [restrRelabelHomComplexXIso, …]` + `erw [homRelabelEquiv_apply …]`.",
+   "outcome": "The definition is in no `needs` set of CFT.Foundations.TateCorHomComplexRelabel; module green, full `lake build` green.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams1.json CFT.Foundations.TateCorHomComplexRelabel: before 3 declared (needs_ours incl. this definition) / hidden ours 0; after 0 declared, hidden ours 0, every remaining failing row's needs ⊆ dashboard/convention.json (linearYoneda, HomologicalComplex.op/opFunctor, Linear.leftComp, LinearEquiv.toModuleIso, Representation.trivial)."
+  }
+ ],
+ "reason": "Its codomain is spelled as a `mapHomologicalComplex` object, so the elementwise `_hom_apply` lemma is the honest interface; a tag would not remove the Mathlib-level object mismatch.",
+ "task": "port-debt-foundations-tatecorhomcomplexrelabel-1",
+ "date": "2026-10-04"
+}

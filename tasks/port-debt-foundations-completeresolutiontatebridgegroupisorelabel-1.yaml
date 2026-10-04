@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1
 title: 'Debt reduction: CompleteResolutionTateBridgeGroupIsoRelabel — 4 set_option, 17 erw: drop respectTransparency flags
   (tags landed), restate single/apply lemmas at goal coercion spelling'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Landed Foundations module with 4 scoped `backward.isDefEq.respectTransparency false` flags and 17 erw lemma-sites
@@ -113,3 +113,43 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 17, "change": 7, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03), worker on worktree_000383 — outcome.
+  Counts (grep on the module): before set_option core 4 / erw 17 lemma-sites (5 tactics) / change 7;
+  after set_option core 4 / erw 0 / change 7 (the linter option on `completeStandardHomComplex_d_apply` untouched).
+  Flag-removal bellwether (step 2): deleting all four flags (and each alone) fails — none was masking a fixed
+  mismatch. The `completeStandardHomComplex`/`reshape` tags do clear the reshape boundary; what remains is the Mathlib
+  object spelling: elements of `(completeStandardHomComplex B).X i` used as morphisms `X ⟶ B` (needs
+  `Functor.mapHomologicalComplex`/`HomologicalComplex.op`/`linearYoneda`), `(tateComplex B).X n` used as cochains, and
+  (compatiblePair) the statement mixing shapes `up ℤ` and `(down ℤ).symm` (`ComplexShape.symm/down/up`).
+  Per-site table:
+  | site | decl | outcome |
+  | 182 flag | relabelStandardHomComplexXIso_comm | kept; re-caused upstream (op, linearYoneda) |
+  | 206 erw×4 | _comm | removed: API lemma `relabelStandardHomComplexXIso_hom_apply` + plain rw |
+  | 333 flag | relabel_square_nonneg | kept; construction (relabelPi, api-lemma verdict cited) + Mathlib spelling |
+  | 360/363/365 erw×10 | _nonneg | removed: rfl apply lemmas `tateComplexStandardXIso_hom_ofNat_apply`, `relabelStandardHomComplexXIso_hom_ofNat_apply`, `relabelTate_f_ofNat_apply`, `freeLiftLEquiv_symm_hom_single` + `Rep.hom_comp_toLinearMap`/`lsingle_apply` normalisation; the 4 `show … from rfl` installs are gone too |
+  | 374 flag | relabel_square_neg | kept; construction (relabelPi) |
+  | 421 erw×3 | _neg | removed: `simp only` gains `MonoidAlgebra.lsingle_apply, Rep.resMap_hom_toLinearMap, IntertwiningMap.toLinearMap_apply`; `hrel := rfl` replaced by `relabelStandardHomComplexXIso_negSucc_hom` |
+  | 459 flag | compatiblePair_square | kept; re-caused upstream (statement-forced ComplexShape spelling) |
+  The erw removals are under flags that stay, so by the absorber rule they are coercion fixes, not seam reductions.
+  Seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json <module>`): before 19 checked,
+  11 fail (4 declared, 7 hidden, hidden ours 4 = the seam-baseline rows), 443 s; after 25 checked, 15 fail (4 declared,
+  11 hidden: the 6 new apply lemmas/olds are upstream-only), hidden ours 4 (same baseline rows), 99 s. Declared rows' ours
+  needs: _comm none (was relabelResX), _nonneg/_neg relabelPi only (was + relabelStandardHomComplexXIso), compatiblePair none.
+  Tagged `relabelResX` @[implicit_reducible] (wrapper: eval functor `.mapIso` of the tagged `relabelCompleteStandardComplex`);
+  verdict files: CFT.Foundations.relabelResX.json (tagged), CFT.Foundations.relabelStandardHomComplexXIso.json (api-lemma).
+  Cited: relabelPi (api-lemma), completeStandardHomComplex (tagged), resDiagCongr (tagged; no new lemma needed — the
+  existing `resDiagCongr_inv_single`/`_hom_single` fire by plain rw once the coercion is normalised).
+  Annotations: 4 new top-level `<Module>::backward.isDefEq.respectTransparency=false::<decl>` entries (upstream ×2,
+  construction ×2); the 4 `occurrences` entries re-caused from `monoidalgebra-refactor` to the same causes (note `resolved`).
+  Remaining (not this task's): baseline hidden ours rows relabelResX_ofNat/_negSucc (need relabelCompleteStandardComplexHom,
+  relabelDualStandardComplexHom: no `_f` API in StandardComplexGroupIso/DualStandardComplexGroupIso),
+  relabelStandardHomComplexXIso_eq, tateComplexStandardHomIso_relabel_square (needs relabelStandardHomComplexIso, a
+  `isoOfComponents` wrapper — a tag candidate). Real flag removal needs a named object equivalence
+  `(completeStandardHomComplex B).X i ≃ₗ ((completeStandardComplex k H).X i ⟶ B)` used across the Hom-complex API.
+  Lessons:
+  - next time, replace an `erw` that bridges `↑((K).X i)` vs a concrete type by an `_apply` lemma whose bound variable has the type the goal's *argument* already has (e.g. `f : Rep.diagonal k H (n+1) ⟶ B`, `h : (Fin n → H) → B`); ascribing the RHS to the goal's object (`(completeStandardComplex k H).X n ⟶ B`) just moves the mismatch to the next rewrite.
+  - next time, when `simp only [lemma]` "made no progress" on a visibly matching `Rep.Hom.hom` application, try `rw [lemma]` — here `resDiagCongr_inv_single` fired by rw but not by simp.
+  - next time, normalise `(f ≫ g).hom.toLinearMap x` with `Rep.hom_comp_toLinearMap, LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Rep.resMap_hom_toLinearMap, IntertwiningMap.toLinearMap_apply` instead of `Rep.comp_apply` (ConcreteCategory spelling) — that alone turned the generator-level erws into rw.
+  - watch for: a flag whose theorem *statement* mixes `CochainComplex … ℤ` with `HomologicalComplex … (ComplexShape.down ℤ).symm` (compatiblePair_square) cannot go at the proof level at all; record it upstream and do not spend the probe budget twice.
+  - measured: removing the `show … from rfl` installs cut seamcheck on this module from 443 s to 99 s (min_ms of the nonneg row).

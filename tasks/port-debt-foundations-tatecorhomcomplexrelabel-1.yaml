@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-tatecorhomcomplexrelabel-1
 title: 'Debt reduction: CFT.Foundations.TateCorHomComplexRelabel — 3 set_option, 22 erw: restate d_apply/transportLift_f lemmas,
   drop respectTransparency'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries 3 scoped `backward.isDefEq.respectTransparency false in` flags (on restrRelabelHomComplexXIso_comm,
@@ -108,3 +108,76 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 22, "change": 2, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  2026-10-04 (worker): DONE. Counts before → after: set_option 3 → 0, erw 22 (5 lines) → 0, change 2 → 1
+  (the line-300 `change` is gone; the line-54 one is in the untouched `completeStandardHomComplexRestricted_d_apply`).
+  seamcheck before: 5 checked, 3 declared (needs_ours: restrRelabelResX, restrRelabelHomComplexXIso,
+  relabelTransportLift, completeStandardComplexRelabelIso, homRelabelEquiv, relabelResX,
+  relabelStandardHomComplexIso, relabelStandardHomComplexRestrictedIso), hidden ours 0.
+  After: 15 checked (10 new helper lemmas), 0 declared, hidden ours 0; the 8 failing rows all have
+  needs ⊆ dashboard/convention.json (linearYoneda, HomologicalComplex.op/opFunctor, Linear.leftComp,
+  LinearEquiv.toModuleIso, Representation.trivial) — the convention bucket, so no upstream annotation is needed.
+  The three ex-flag rows count as RELOCATED to convention, not as seam-free: their statements already compose
+  maps whose objects agree only after unfolding Mathlib's `linearYoneda`/`opFunctor`/`Representation.trivial`.
+  GATE PASS (bash scripts/port-gate.sh); sigdiff vs port/cft: rule 5 OK.
+
+  Per-site outcome:
+  | site | outcome |
+  |---|---|
+  | flag@95 restrRelabelHomComplexXIso_comm | removed (rfl-api restrRelabelResX_hom + restrRelabelHomComplexXIso_hom_apply) |
+  | erw@130 (4) | removed: plain rw with explicitly instantiated lemmas |
+  | flag@175 relabelTransportLift_covers | removed (relabelTransportLift_f, relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f) |
+  | erw@217 (5), erw@225 (5) | removed: `Iso.inv_comp_eq` / `Iso.comp_inv_eq` applied to the given `.inv` covering lemma |
+  | erw@256 (4), erw@262 (4) | removed: seam equations assembled as congrArg/trans terms, then rw [relabelTransportLift_f] |
+  | flag@265 relabelTransportLift_homSquare | removed: Eq.trans chain through new component lemmas; hlift-rfl and change@300 gone |
+
+  New lemmas (all new names; existing statements unchanged): restrRelabelResX_hom, restrRelabelResX_inv,
+  restrRelabelHomComplexXIso_hom_apply, relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f,
+  relabelTransportLift_f, linearYonedaHomComplexMap_f_apply, relabelStandardHomComplexRestrictedIso_hom_f,
+  relabelStandardHomComplexIso_hom_f, relabelStandardHomComplexIso_hom_f_apply,
+  relabelTransportLift_f_comp_restrRelabelResX_inv. Verdicts (api-lemma) written for relabelTransportLift,
+  restrRelabelResX, restrRelabelHomComplexXIso, relabelStandardHomComplexRestrictedIso,
+  relabelStandardHomComplexIso, relabelResX, homRelabelEquiv. No tags added. The mirror
+  `relabelStandardHomComplexXIso_comm` (CompleteResolutionTateBridgeGroupIsoRelabel.lean:189) can be cleaned
+  with the same idiom (its d_apply is at `completeStandardHomComplex`, so no explicit-arg dance on the Hom-complex X).
+
+  2026-10-04 (worker, review round 1 → revision): C4 long proof fixed. `relabelTransportLift_covers` had grown to
+  ~85 tactic lines with no three-questions comment. Extracted the four `g`-independent covering squares as named lemmas:
+  `relabelResX_inv_zero_comp_augmentation`, `coaugmentation_comp_relabelResX_inv_negOne` (stated for a general
+  `e : H₁ ≃* H₂`, next to `relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f`; the mirror module can reuse them),
+  `restrRelabelResX_hom_zero_comp_augmentation`, `coaugmentation_comp_restrRelabelResX_hom_negOne` (next to
+  `restrRelabelResX_inv`). The proof is now ~27 tactic lines plus the three-questions comment. Tried
+  `hgAugRes`/`hgCoaugRes`/the seam squares as `rw [← Functor.map_comp F (g.f 0) aug, hg0, …]` (after
+  `dsimp only [completeStandardResolutionRestricted, completeStandardResolution]` on the goal), with explicit
+  arguments too: "did not find an occurrence of the pattern". `g.f i` is typed on `(completeStandardResolution…).complex.X i`
+  while the covering lemmas live on `(completeStandardComplex…).X i`, and kabstract does not unify the two object
+  spellings. So the composites stay terms, and the comment says so.
+  Seam measurement: all "needs ⊆ convention" claims come from the MINIMISED run (default `--upstream min`), not
+  from the gate's `--upstream superset` run (its unminimised row for `restrRelabelHomComplexXIso_comm` lists
+  non-convention constants, upstream_superset: true). Re-measured after the extraction:
+  `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream min --out .lake/seams2.json CFT.Foundations.TateCorHomComplexRelabel`
+  → 19 checked, 12 fail, 0 declared, hidden_needs_ours 0. Every fail row has `needs_ours` = [] and needs ⊆
+  dashboard/convention.json (Representation.trivial for the five covering rows; linearYoneda / HomologicalComplex.op /
+  opFunctor / Linear.leftComp / LinearEquiv.toModuleIso for the rest). The earlier figure (15 checked, 8 fail) was
+  `.lake/seams1.json`, also `min`.
+
+  Lessons:
+  - Next time a rewrite fails with "target is not type-correct under the implicit transparency" on a
+    Hom-complex goal, pass the lemma's arguments explicitly (`rw [foo e H₂ B i f]`): the failure is the `?f`
+    metavariable's type check (`X ⟶ B` vs `↑((F.mapHomologicalComplex _).obj K.op).X i`), and a closed pattern
+    skips that check. Mvar lemmas (`Functor.map_comp`, `Category.assoc`, `LinearMap.comp_apply`) fail the same way,
+    so instantiate them too.
+  - Watch for statements whose two sides are spelled `(opFunctor _ _).obj (op K)` vs `K.op` (or
+    `res.obj (trivial)` vs `trivial`): even a fully explicit closed pattern then fails kabstract on the implicit
+    objects of `≫`, and `dsimp only [opFunctor_obj]` makes no progress. Building that equality as an
+    `Eq.trans`/`congrArg` term (or `exact`) from well-typed helper lemmas is acceptable ONLY when the minimised
+    seamcheck residue of the theorem is convention-only with no `CFT.*` constant — check with
+    `python3 dashboard/tools/seamcheck.py --repo . --upstream min --out .lake/s.json <Module>` that the row's
+    `needs_ours` is empty and every `needs` entry is in `dashboard/convention.json` (the gate's `--upstream superset`
+    run is not enough: its unminimised `needs` over-report). Otherwise the default-elaborated term is the §C18
+    absorber pattern hiding one of our definitions.
+  - Next time, prove a degreewise identity that mixes an iso's `.hom`/`.inv` with a statement-level object
+    mismatch with `(Iso.inv_comp_eq _).mp L` / `(Iso.comp_inv_eq _).mp L` on the given lemma, not with
+    `rw [← L, ← comp_f, Iso.hom_inv_id]` (that was 10 of the 22 erw).
+  - A closing bare `rfl` after rewriting to an engine like `homRelabelEquiv` gets flagged as a hidden `ours` seam;
+    close with `exact <engine>_apply …` (the rfl-api lemma) instead.

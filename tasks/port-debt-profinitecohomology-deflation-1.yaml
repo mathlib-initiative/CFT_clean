@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-deflation-1
 title: 'Debt reduction: CFT.ProfiniteCohomology.Deflation — 26 set_option, 18 erw: fix the deg -1 M(·) junction once, API-chain
   the map folds, annotate rest'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ProfiniteCohomology/Deflation.lean (port/cft, 6861 lines) carries 26 scoped core flags (23 `backward.isDefEq.respectTransparency
@@ -275,21 +275,79 @@ notes: |
   only), G4 experiment (expected fallback, already annotated upstream+perf), `deflation_naturality_negOne`, and the
   four-transport residue of the two `thirdIso_naturality(_profinite)_negOne` flags (bisect the `mapQ`-composite).
 
+
+  Session 5 (2026-10-05): G4 landed (reduction), 5222 closed as intrinsic; task closed.
+  Lean edit (Deflation.lean only, −3 lines): in `tateδ_comp_deflation_negTwo` the opening `change` (normalising
+  `-2 + 1` to `-1` by `whnf` inside `deflation T.X₁ P (-2+1) _` and the δ's target object) → `unfold TateδDeflationSquare;
+  simp only [Int.reduceAdd]` (the simproc rewrites the degree everywhere, dependent objects included, and the following
+  `rw [deflation_apply_negOne …]` fires); the `set_option maxHeartbeats 400000 in` and its comment are deleted.
+  hbprof (units of 1000): 291705 → 171524; the text compiles under `set_option maxHeartbeats 150000 in` (in-file test build;
+  the old `change` text times out at 150000 in scratch .lake/scratch/G4f.lean), so the budget was dead weight of the `change`.
+  The respectTransparency flag stays (flag-free, .lake/scratch/G4a.lean: `rw [← cancel_mono (M(X₁^P).inv ≫ …)]` fails —
+  statement-level `tateCohomology T.X₃ (-2) ⟶ (tateCohomologyFunctor (-1)).obj (X₁^P)` spelling; B1c/B2c also inherit the
+  upstream row of `tateNegTwo_tateδ_conj_eq_homologyδ`): its two annotation rows got the session-5 addendum; the top-level
+  key and the `occurrences` row `…::maxHeartbeats=400000::tateδ_comp_deflation_negTwo` are deleted.
+  5222 (`modifiedHomologyZeroIsoTateNegOne_inv_comp_modifiedHomologyZeroToHomologyZero`): the proposed rfl lemma
+  `(modifiedHomologyZeroIsoTateNegOne A).inv = (homologyIsoSc' …).hom ≫ (homologyMapIso …).hom ≫ moduleCatHomologyIso.hom ≫
+  (modifiedHomologyZeroIsoNormShortComplexH A).inv` elaborates by `rfl` with no marker (scratch .lake/scratch/M5.lean), but its
+  own statement is ill-typed at `.implicit` (LHS source `(tateCohomologyFunctor (-1)).obj A`, RHS source
+  `(tateComplex A).homology (-1)`), so `rw [it]` in the consumer leaves a goal on which `simp only [Category.assoc]` / `rw
+  [Category.assoc]` fail ("target expression is not type-correct under implicit"). The consumer's statement has the same
+  cross-spelling; the flag is intrinsic (upstream `tateCohomologyFunctor`, already annotated). Nothing added to
+  ModifiedHomologyZero.lean.
+  Counts port/cft@session-start → HEAD: respectTransparency 17 → 17, maxHeartbeats 3 → 2, erw 0 → 0, `change` −1, lines 6911 → 6908.
+  Whole task, port/cft@filing → HEAD: core `set_option … in` 26 → 19 (respectTransparency 23 → 17, maxHeartbeats 3 → 2), erw
+  18 → 0, every survivor has a top-level key + rewritten `occurrences` row.
+  Not done (annotated survivors, optional future debt work, no task filed): the two `deflation_thirdIso_naturality(_profinite)_negOne`
+  flags (`.implicit` re-check still names compatibleNormKerMap/coeffNormNormKer, `construction` with api-lemma verdicts; their
+  226852/435928 budgets stay `perf`), `deflation_naturality_negOne` (statement-level `Rep.quotientToInvariantsFunctor` seam;
+  its two `show … from rfl` respellings stay because `tateNegOne_coeffMap_conj ((qtiF U).map f)` needs the functor-object spelling).
+
+  Session 6 (2026-10-06, review round 1): the G6 "tidy of the table" in 6701 (`modHomIso_tateNegOneToH0_H0Iso_mk`), per site:
+  - `hARG`'s `show (ShortComplex.homologyMapIso (tateComplexScNegOneIso A)).inv = ShortComplex.homologyMap … from rfl`:
+    DONE → `ShortComplex.homologyMapIso_inv` in the `rw` list (`from rfl` count 23 → 22).
+  - `hmemsc`'s opening `change (Rep.tateNorm A).hom … = 0`: DONE → `rw [LinearMap.mem_ker,
+    HomologicalComplex.shortComplexFunctor'_obj_g, tateComplex_d_neg_one, tateNorm_eq', …]`. Trap: after the `rw`s the
+    goal carries `ModuleCat.Hom.hom`, so `ModuleCat.hom_inv_apply` (stated with `ConcreteCategory.hom`) no longer matches,
+    under `rw` or `simp only`; replaced by `← LinearMap.comp_apply (ModuleCat.Hom.hom (chainsIso₀ A).hom),
+    ← ModuleCat.hom_comp, Iso.inv_hom_id, ModuleCat.hom_id, LinearMap.id_apply`.
+  - `hARG`'s opening `change`: DONE, though not by the table's route. The `_hom` rfl lemma is ruled out by the session-5
+    5222 finding (ill-typed at `.implicit`). Instead `rw [modifiedHomologyZeroIsoTateNegOne, Iso.trans_hom ×3,
+    Iso.symm_hom ×3, ModuleCat.hom_comp ×3, LinearMap.comp_apply ×3, …]` (the def is tagged `implicit_reducible`),
+    plus a closing `rfl`: the two sides are typed in `(tateCohomologyFunctor (-1)).obj A` resp.
+    `(tateComplex A).homology (-1)` (plain Mathlib def, the upstream seam of this lemma), which `rw`'s reducible `rfl`
+    does not unfold; `with_implicit rfl` closes it (session 7 correction, per review round 2: the earlier claim that the
+    `homologyIsoSc'` degree witnesses blocked it was wrong — proof irrelevance identifies them even at reducible). `change` count 64 → 62 (non-comment lines).
+  - Flag retest: `python3 scripts/seamprobe.py CFT.ProfiniteCohomology.Deflation modHomIso_tateNegOneToH0_H0Iso_mk` →
+    FAIL, needs_ours [] (minimal needs: tateCohomologyFunctor, tateComplexFunctor, ConnectData.cochainComplex,
+    shortComplexFunctor', Submodule.quotEquivOfEq, Quot.congr, …; all Mathlib). The flag-free build fails in 5 places
+    (`hmemsc`'s `LinearMap.mem_ker` motive, `hcyceq`/`hBrel`/`hDrel` `rw`s, `hARG`'s `Iso.trans_hom`): rw motives across
+    `(inhomogeneousChains A).X 0` vs `(tateComplex A).X (-2)` and `(tateCohomologyFunctor (-1)).obj A` vs `homology (-1)`.
+    So the flag stays `upstream`, and both annotation rows got a session-6 addendum.
+  Fold-ins: the `tateδ_comp_deflation_negTwo` comment now says ~120000 heartbeats (hbprof 291705 → 171524), and it has a
+  three-questions length comment (glue of four extracted lemmas, nothing further to extract, the term-mode tail is forced
+  by the upstream spelling).
   Lessons:
+  - Next time a `change` only normalises an integer degree (`-2 + 1` to `-1`) inside dependent objects, use `simp only
+    [Int.reduceAdd]` (it rewrites the objects too, no cast) and hbprof after: here that `change`'s `whnf` was the whole
+    reason for a 400000 budget (291705 → 171524, then compiles under 150000).
+  - Watch for statements that cross spellings (`(tateCohomologyFunctor n).obj A` vs `(tateComplex A).homology n`,
+    `(qtiF U).obj A` vs `A.quotientToInvariants U`): an `_inv`/`_hom` rfl lemma across them builds marker-free but is
+    ill-typed at `.implicit` and relocates nothing — check the consumer's own statement first; such flags are upstream.
+    The same spelling is what blocks a terminal `rfl` after an `rw` chain: run `with_reducible rfl` there and read the
+    failure before writing the reason (proof witnesses never block it — proof irrelevance holds at reducible).
   - Watch for the gate's "inherited" exemption being text identity with the merge base (keyword to next top-level command):
     any edit inside an unflagged theorem, or removing a `set_option … in` line directly below one, surfaces its old hidden
-    `ours` row; and seamprobe a theorem before committing a removed marker (the build not needing the flag says nothing
-    about the `.implicit` re-check) — read raw rows from `lake env lean .lake/seamprobe.lean` (scripts/seamprobe.py cuts
-    rows at 400 chars; col 10 is needs_ours).
-  - Watch for `erw`s "for an instance diamond" in a module that once had a file-level flag: all 18 in Deflation were dead;
-    the real residual of those telescopes is the element-level tail (carrier maps), not the M(·) junction.
-  - Next time, iterate in a scratch MODULE instead of the 6900-line file: `lake env lean -o .lake/scratch/build/M.olean
-    .lake/scratch/M.lean` (import Deflation, `attribute [local instance] instFintypeOfFiniteLocal`, re-declare the
-    section's `Fintype` instances), then render seamcheck's template for `M` (seamcheck.render_template + seamprobe's anchor
-    filter) and run it with `LEAN_PATH=$LEAN_PATH:.lake/scratch/build` — ~5 min per `.implicit` verdict, no 444-module rebuild.
-  - Watch for dashboard/annotations.json not being globally sorted: re-sorting rewrites hundreds of foreign lines; update
-    existing keys in place and insert new ones next to the module's existing keys (json.dumps(indent=1) round-trips it).
+    `ours` row; seamprobe before committing a removed marker (raw rows: `lake env lean .lake/seamprobe.lean`; col 10 is
+    needs_ours) — the build not needing the flag says nothing about the `.implicit` re-check.
+  - Next time, iterate in a scratch file importing the module (`attribute [local instance] instFintypeOfFiniteLocal`, the
+    section's variables and `Fintype` instances re-declared, private helpers restated with `sorry`): ~3–10 s per try
+    instead of a 444-module rebuild; `erw`s "for an instance diamond" in a once-file-flagged module were all dead (18/18).
   - Next time a carrier `change`/terminal `rfl` crosses `Rep.mkIso`/`codRestrict` composites, add one `rw` value lemma per
-    layer in the consumer module (`_apply_val` into `A^U`, not only the two-level `_coe` into `A.V`; `Representation.Equiv.mk`
-    via `← toLinearEquiv_toLinearMap`, `toLinearEquiv_mk'`, `LinearEquiv.coe_coe`): needs_ours goes to [] and, where the goal
-    is not ill-typed at `.implicit`, the leftover `congr 1`/`mapQ_apply` residue is convention-only and the flag falls.
+    layer in the consumer module (`_apply_val` into `A^U`; `Representation.Equiv.mk` via `← toLinearEquiv_toLinearMap`,
+    `toLinearEquiv_mk'`, `LinearEquiv.coe_coe`); keep dashboard/annotations.json edits in place (json.dumps(indent=1)
+    round-trips it; re-sorting rewrites foreign lines).
+  - Watch for API rewrites that change the coercion head: after `rw [HomologicalComplex.shortComplexFunctor'_obj_g, …]`
+    the goal has `ModuleCat.Hom.hom f x`, and `ModuleCat.hom_inv_apply`/`inv_hom_apply` (stated with `ConcreteCategory.hom`)
+    stop matching under both `rw` and `simp`. Next time, go through `← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+    Iso.inv_hom_id, ModuleCat.hom_id, LinearMap.id_apply`.

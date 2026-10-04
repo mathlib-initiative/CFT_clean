@@ -714,6 +714,23 @@
   ],
   "note": "Seamcheck (task port-profinitecohomology-l24-1): the coefficient leg `hcoeff` of the four-fold groupHomology.map fusion is closed on underlying A-vectors (`exact normEndo_corLayerEquiv_reindex …`), which identifies the fused coefficient composite resSymmResHom ≫ resMap(toCoinvariantsMkQ ≫ resMap coeffNorm) ≫ resMap(infTransBridgeCoeff ≫ corLayerBridgeCoeffIso.inv) with the corestriction-side composite only after unfolding each identity-on-vectors coefficient iso. Verdicts: corLayerBridgeCoeffIso difficult (l23-1), corLayerBridgeCoeffLinInv difficult (this task), corLayerCoeffIso / fixedRepCompatIso / fixedRepCompatLinearEquiv / infTransBridgeCoeff api-lemma. Removing it needs a vector-level API for coeffNorm ∘ toCoinvariantsMkQ (= normEndo) and resMap of composites, then a coefficient-level lemma for the whole composite — the same restructure the corLayerBridgeCoeffIso verdict describes."
  },
+ "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::barCmpLift_scZero_τ₂_eq_shEval1Underlying": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.symm",
+   "ComplexShape.down",
+   "ComplexShape.up",
+   "ComplexShape.down'",
+   "ComplexShape.up'",
+   "HomologicalComplex.op",
+   "HomologicalComplex.opFunctor",
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "Statement-level seam (Mathlib), the same `(ComplexShape.down ℤ).symm` vs `ComplexShape.up ℤ` identification as `standardHomEval_transported_zero_eq_shEval1Underlying`: the statement applies `HomologicalComplex.shortComplexFunctor' (ModuleCat k) (ComplexShape.up ℤ) (-1) 0 1` to the composite `(resCoindHomIso B).hom ≫ bt` whose codomain has shape `(ComplexShape.down ℤ).symm`. No `CFT.*` definition is load-bearing.",
+  "evidence": "Flag removed: `error: Tactic rewrite failed: Did not find an occurrence of the pattern (?φ₁₂ ≫ ?φ₂₃).τ₂` (… `has type HomologicalComplex … (ComplexShape.down ℤ).symm but is expected to have type … (ComplexShape.up ℤ)`); flag restored. seamcheck .lake/seams2.json: declared, needs_ours = [].",
+  "task": "port-debt-profinitecohomology-tatecohomologyzerocoind-1",
+  "date": "2026-10-04"
+ },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",
   "needs": [
@@ -724,18 +741,38 @@
    "Representation.ofMulAction",
    "groupCohomology.cochainsIso₀"
   ],
-  "note": "Re-measured in task port-profinitecohomology-l01-6-1 after `CFT.Foundations.tateComplexStandardXIso` / `tateComplexStandardHomIso` were tagged `implicit_reducible` at their definition sites (verdicts `tagged`, dashboard/definitions/): the load-bearing set of this proof no longer contains any `CFT.*` definition. What still has to unfold is Mathlib's Hom-complex bookkeeping (`HomologicalComplex.reshape`/`op`/`shortComplexFunctor'`, `ChainComplex.linearYonedaObj`, `Rep.standardComplex`), i.e. the middle-component reading of a degree-0 short complex of a reshaped opposite Hom-complex. Cause reclassified `construction` -> `upstream`. Re-examined in task port-slab-02-fix-3-1 (2026-09-30): `HomologicalComplex.reshape` is NOT Mathlib's -- it is declared in CFT.Foundations.CompleteResolutionTateBridge (namespace `HomologicalComplex`), which the old `CFT.`-prefix classifier missed. It is a transparent wrapper and is now tagged `implicit_reducible` (verdict `tagged`, dashboard/definitions/HomologicalComplex.reshape.json); re-measured with the module classifier it no longer appears in this proof's load-bearing set, so it is removed from `needs` above and the residual is Mathlib-only: `cause: upstream` now holds (.lake/tmp/rs-tag.json).",
+  "note": "Re-measured in task port-profinitecohomology-l01-6-1 after `CFT.Foundations.tateComplexStandardXIso` / `tateComplexStandardHomIso` were tagged `implicit_reducible` at their definition sites (verdicts `tagged`, dashboard/definitions/): the load-bearing set of this proof no longer contains any `CFT.*` definition. What still has to unfold is Mathlib's Hom-complex bookkeeping (`HomologicalComplex.reshape`/`op`/`shortComplexFunctor'`, `ChainComplex.linearYonedaObj`, `Rep.standardComplex`), i.e. the middle-component reading of a degree-0 short complex of a reshaped opposite Hom-complex. Cause reclassified `construction` -> `upstream`. Re-examined in task port-slab-02-fix-3-1 (2026-09-30): `HomologicalComplex.reshape` is NOT Mathlib's -- it is declared in CFT.Foundations.CompleteResolutionTateBridge (namespace `HomologicalComplex`), which the old `CFT.`-prefix classifier missed. It is a transparent wrapper and is now tagged `implicit_reducible` (verdict `tagged`, dashboard/definitions/HomologicalComplex.reshape.json); re-measured with the module classifier it no longer appears in this proof's load-bearing set, so it is removed from `needs` above and the residual is Mathlib-only: `cause: upstream` now holds (.lake/tmp/rs-tag.json). Re-confirmed in task port-debt-profinitecohomology-tatecohomologyzerocoind-1 (2026-10-04): with the flag removed the `hτ` simp of `tateComplexScZeroIso`'s τ₂ and the `standardHomEvalZeroIso_hom_apply` rewrite fail (`(ModuleCat.Hom.hom ((tateComplexStandardHomIso C).hom.f 0)) φ` has type `(completeStandardHomComplex C).X 0` but is expected at `((linearYoneda k _).obj C).obj (op ((completeStandardComplex k H').X 0))`, a Mathlib `mapHomologicalComplex`/`op` object reading); seamcheck .lake/seams2.json needs_ours = [].",
   "task": "port-profinitecohomology-l01-6-1",
-  "date": "2026-09-30",
+  "date": "2026-10-04",
   "evidence": ".lake/seams1.json (CFT.ProfiniteCohomology.TateCohomologyZeroCoind: 11 FAIL, hidden_needs_ours = 0; this theorem's `needs` are Mathlib-only)"
+ },
+ "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::standardHomEval_transported_zero_eq_shEval1Underlying": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.symm",
+   "ComplexShape.down",
+   "ComplexShape.up",
+   "ComplexShape.down'",
+   "ComplexShape.up'",
+   "HomologicalComplex.comp",
+   "CategoryTheory.Functor.mapHomologicalComplex",
+   "CategoryTheory.NatIso.mapHomologicalComplex",
+   "HomologicalComplex.opFunctor",
+   "CategoryTheory.linearYoneda",
+   "Rep.standardComplex"
+  ],
+  "note": "Statement-level seam (Mathlib): the statement composes `(resCoindHomIso B).hom` (codomain of shape `(ComplexShape.down ℤ).symm`) with the transported lift inside the category of `ComplexShape.up ℤ` complexes, which typechecks only when `(ComplexShape.down ℤ).symm` and `ComplexShape.up ℤ` are unified at `default`; with the flag removed the first `rw [ModuleCat.hom_comp]` already fails on the ill-typed-at-implicit statement. The proof was rewritten in this task to need no `CFT.*` definition: `barCmpLift` is read through its API lemma `barCmpLift_f_zero`, `shEval1Underlying` through `shEval1Underlying_apply`, the degree-0 evaluation through the new API lemma `standardHomEvalZeroIso_hom_apply_single`, the `Res ⊣ Coind` inverse through the new `resCoindHomEquiv_symm_hom_apply`, and the final step through `Iso.inv_hom_id_apply` on `standardHomEvalZeroIso`; the four `erw`s and the `change` of the old proof are gone.",
+  "evidence": "Flag removed: `error: Tactic rewrite failed: Did not find an occurrence of the pattern ModuleCat.Hom.hom (?f ≫ ?g)` (… `has type HomologicalComplex … (ComplexShape.down ℤ).symm but is expected to have type HomologicalComplex … (ComplexShape.up ℤ)`); flag restored. seamcheck .lake/seams2.json: row declared, needs_ours = [] (before this task: shEval1Underlying, barCmpLift, barCmpFamily, barCmp).",
+  "task": "port-debt-profinitecohomology-tatecohomologyzerocoind-1",
+  "date": "2026-10-04"
  },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency=false::barCmpLift_transported_zero_eq_shEval1": {
   "cause": "upstream",
   "needs": [],
-  "note": "Elaboration-only marker. seamcheck re-typechecks the finished proof term of `barCmpLift_transported_zero_eq_shEval1` at `.implicit` transparency and reports NO seam (the theorem is absent from the module's `fails`, .lake/rev-seams.json, task port-profinitecohomology-l01-6-1 revision 2), so no definition — ours or Mathlib's — is load-bearing in the proof term and `needs` is empty. The marker is nevertheless required by the tactic elaboration: with it removed, `rw` can no longer match Mathlib's composition lemmas against the Mathlib homology API terms in the goal (`ShortComplex.homologyMap_comp` against `ShortComplex.homologyMap ((HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).map F) ≫ ShortComplex.homologyMap (HomologicalComplex.isoSc' …).hom`, `Category.assoc`, `HomologicalComplex.homologyMap_comp`), i.e. the rewrite-motive unification unfolds Mathlib's `HomologicalComplex.shortComplexFunctor`/`isoSc'`/`homologyIsoSc'` bookkeeping. No `CFT.*` definition is involved.",
+  "note": "Elaboration-only marker. seamcheck re-typechecks the finished proof term of `barCmpLift_transported_zero_eq_shEval1` at `.implicit` transparency and reports NO seam (the theorem is absent from the module's `fails`, .lake/rev-seams.json, task port-profinitecohomology-l01-6-1 revision 2), so no definition — ours or Mathlib's — is load-bearing in the proof term and `needs` is empty. The marker is nevertheless required by the tactic elaboration: with it removed, `rw` can no longer match Mathlib's composition lemmas against the Mathlib homology API terms in the goal (`ShortComplex.homologyMap_comp` against `ShortComplex.homologyMap ((HomologicalComplex.shortComplexFunctor (ModuleCat k) (ComplexShape.up ℤ) 0).map F) ≫ ShortComplex.homologyMap (HomologicalComplex.isoSc' …).hom`, `Category.assoc`, `HomologicalComplex.homologyMap_comp`), i.e. the rewrite-motive unification unfolds Mathlib's `HomologicalComplex.shortComplexFunctor`/`isoSc'`/`homologyIsoSc'` bookkeeping. No `CFT.*` definition is involved. Re-confirmed in task port-debt-profinitecohomology-tatecohomologyzerocoind-1 (2026-10-04): marker removed and the module re-elaborated: `rw` fails at `(?f ≫ ?g) ≫ ?h` and `HomologicalComplex.homologyMap (?φ ≫ ?ψ) ?i`; marker restored. An object-frame rewrite lemma cannot help here: the mismatch sits in the types of the morphisms being composed (the `tateCohomology X n` vs `(tateComplex X).homology n` objects), which a `rw` on morphisms cannot change. seamcheck .lake/seams2.json: needs_ours = [].",
   "evidence": "Marker removed and rebuilt (`lake build CFT.ProfiniteCohomology.TateCohomologyZeroCoind`): `error: CFT/ProfiniteCohomology/TateCohomologyZeroCoind.lean:789:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern ShortComplex.homologyMap ?φ₁ ≫ ShortComplex.homologyMap ?φ₂`, plus the same failure for `(?f ≫ ?g) ≫ ?h` at :838 and `HomologicalComplex.homologyMap (?φ ≫ ?ψ) ?i` at :854; marker restored.",
   "task": "port-profinitecohomology-l01-6-1",
-  "date": "2026-09-30"
+  "date": "2026-10-04"
  },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency=false::homologyIsoOp_zero_intertwines_homZeroπ": {
   "cause": "upstream",
@@ -747,9 +784,9 @@
    "ComplexShape.down'",
    "ComplexShape.up'"
   ],
-  "note": "Re-measured in task port-profinitecohomology-l01-6-1 after `CFT.Foundations.tateCohomologyCoindIso` (and the four restricted-complex wrappers) were tagged `implicit_reducible` at their definition sites: no `CFT.*` definition is load-bearing any more. The residual seam is Mathlib's Tate bookkeeping (`tateComplexFunctor` and `tateCohomologyFunctor`, plain `def`s in Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:132 and :140; `tateCohomology` is an `abbrev` of the latter) together with Mathlib's `HomologicalComplex.homologyFunctor`/`reshape` and the `(ComplexShape.down ℤ).symm` vs `ComplexShape.up ℤ` shape identification: the proof's `Category.assoc` rewrites need `(tateCohomologyFunctor n).obj X` and `(tateComplex X).homology n` to be interchangeable. Marker verified load-bearing: removing it breaks the build (the rewrite `(?f ≫ ?g) ≫ ?h` no longer matches). Re-examined in task port-slab-02-fix-3-1 (2026-09-30): `HomologicalComplex.reshape` is NOT Mathlib's -- it is declared in CFT.Foundations.CompleteResolutionTateBridge (namespace `HomologicalComplex`), which the old `CFT.`-prefix classifier missed. It is a transparent wrapper and is now tagged `implicit_reducible` (verdict `tagged`, dashboard/definitions/HomologicalComplex.reshape.json); re-measured with the module classifier it no longer appears in this proof's load-bearing set, so it is removed from `needs` above and the residual is Mathlib-only: `cause: upstream` now holds (.lake/tmp/rs-tag.json).",
+  "note": "Re-measured in task port-profinitecohomology-l01-6-1 after `CFT.Foundations.tateCohomologyCoindIso` (and the four restricted-complex wrappers) were tagged `implicit_reducible` at their definition sites: no `CFT.*` definition is load-bearing any more. The residual seam is Mathlib's Tate bookkeeping (`tateComplexFunctor` and `tateCohomologyFunctor`, plain `def`s in Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:132 and :140; `tateCohomology` is an `abbrev` of the latter) together with Mathlib's `HomologicalComplex.homologyFunctor`/`reshape` and the `(ComplexShape.down ℤ).symm` vs `ComplexShape.up ℤ` shape identification: the proof's `Category.assoc` rewrites need `(tateCohomologyFunctor n).obj X` and `(tateComplex X).homology n` to be interchangeable. Marker verified load-bearing: removing it breaks the build (the rewrite `(?f ≫ ?g) ≫ ?h` no longer matches). Re-examined in task port-slab-02-fix-3-1 (2026-09-30): `HomologicalComplex.reshape` is NOT Mathlib's -- it is declared in CFT.Foundations.CompleteResolutionTateBridge (namespace `HomologicalComplex`), which the old `CFT.`-prefix classifier missed. It is a transparent wrapper and is now tagged `implicit_reducible` (verdict `tagged`, dashboard/definitions/HomologicalComplex.reshape.json); re-measured with the module classifier it no longer appears in this proof's load-bearing set, so it is removed from `needs` above and the residual is Mathlib-only: `cause: upstream` now holds (.lake/tmp/rs-tag.json). Re-confirmed in task port-debt-profinitecohomology-tatecohomologyzerocoind-1 (2026-10-04): marker removed and the module re-elaborated: `rw` fails twice at `(?f ≫ ?g) ≫ ?h`; marker restored. An object-frame rewrite lemma cannot help here: the mismatch sits in the types of the morphisms being composed (the `tateCohomology X n` vs `(tateComplex X).homology n` objects), which a `rw` on morphisms cannot change. seamcheck .lake/seams2.json: needs_ours = [].",
   "task": "port-profinitecohomology-l01-6-1",
-  "date": "2026-09-30",
+  "date": "2026-10-04",
   "evidence": ".lake/seams1.json; the build error when the marker is removed is recorded in tasks/port-profinitecohomology-l01-6-1.yaml notes"
  },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency=false::restrictedTateZeroπ_comp_restrictedTateComplexHomologyIso": {
@@ -759,9 +796,9 @@
    "tateComplexFunctor",
    "HomologicalComplex.homologyFunctor"
   ],
-  "note": "Re-measured in task port-profinitecohomology-l01-6-1: `CFT.Foundations.restrictedTateComplex` and `restrictedTateComplexHomologyIso` are now tagged `implicit_reducible` at their definition site, so they no longer appear in the load-bearing set. What remains is Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` (plain `def`s, Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140 and :132) vs `HomologicalComplex.homology` identification, which the `Category.assoc`/`IsIso.inv_hom_id` rewrites need. Marker verified load-bearing: removing it breaks the build.",
+  "note": "Re-measured in task port-profinitecohomology-l01-6-1: `CFT.Foundations.restrictedTateComplex` and `restrictedTateComplexHomologyIso` are now tagged `implicit_reducible` at their definition site, so they no longer appear in the load-bearing set. What remains is Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` (plain `def`s, Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140 and :132) vs `HomologicalComplex.homology` identification, which the `Category.assoc`/`IsIso.inv_hom_id` rewrites need. Marker verified load-bearing: removing it breaks the build. Re-confirmed in task port-debt-profinitecohomology-tatecohomologyzerocoind-1 (2026-10-04): marker removed and the module re-elaborated: `rw` fails at `(?f ≫ ?g) ≫ ?h`; marker restored. An object-frame rewrite lemma cannot help here: the mismatch sits in the types of the morphisms being composed (the `tateCohomology X n` vs `(tateComplex X).homology n` objects), which a `rw` on morphisms cannot change. seamcheck .lake/seams2.json: needs_ours = [].",
   "task": "port-profinitecohomology-l01-6-1",
-  "date": "2026-09-30",
+  "date": "2026-10-04",
   "evidence": ".lake/seams1.json"
  },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency=false::tateZeroπ_comp_tateCor_zero_aux": {
@@ -771,9 +808,9 @@
    "tateComplexFunctor",
    "HomologicalComplex.homologyFunctor"
   ],
-  "note": "Re-measured in task port-profinitecohomology-l01-6-1: `CFT.Foundations.tateCor`, `restrictedCor` and `restrictedTateComplex` are now tagged `implicit_reducible` at their definition site and are no longer load-bearing. The residual seam is again Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` (plain `def`s, Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140 and :132) vs `HomologicalComplex.homology` identification. Marker verified load-bearing: removing it breaks the build.",
+  "note": "Re-measured in task port-profinitecohomology-l01-6-1: `CFT.Foundations.tateCor`, `restrictedCor` and `restrictedTateComplex` are now tagged `implicit_reducible` at their definition site and are no longer load-bearing. The residual seam is again Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor` (plain `def`s, Mathlib/RepresentationTheory/Homological/TateCohomology/Basic.lean:140 and :132) vs `HomologicalComplex.homology` identification. Marker verified load-bearing: removing it breaks the build. Re-confirmed in task port-debt-profinitecohomology-tatecohomologyzerocoind-1 (2026-10-04): marker removed and the module re-elaborated: `rw [htateCor, Iso.hom_inv_id_assoc]` fails: `(restrictedTateComplexHomologyIso A H 0).inv ≫ homologyMap (restrictedCor A H) 0` has codomain `HomologicalComplex.homology (tateComplex A) 0` but is expected at `tateCohomology A 0` (Mathlib `tateCohomologyFunctor` object frame), then `(?f ≫ ?g) ≫ ?h`; marker restored. An object-frame rewrite lemma cannot help here: the mismatch sits in the types of the morphisms being composed (the `tateCohomology X n` vs `(tateComplex X).homology n` objects), which a `rw` on morphisms cannot change. seamcheck .lake/seams2.json: needs_ours = [].",
   "task": "port-profinitecohomology-l01-6-1",
-  "date": "2026-09-30",
+  "date": "2026-10-04",
   "evidence": ".lake/seams1.json"
  },
  "CFT.ProfiniteCohomology.TateConnecting::backward.isDefEq.respectTransparency.types=false::tateProfiniteConnectingNatTrans": {

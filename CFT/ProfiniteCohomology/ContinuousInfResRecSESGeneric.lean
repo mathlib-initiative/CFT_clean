@@ -325,6 +325,7 @@ theorem layerKerInfSCMapΦ_τ₃ (sys : LayerKerInfCoeffSystem (k := k) U) (m : 
             (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 1)).map (sys.ι h) :=
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Composition law of the LEFT leg (`τ₁`) of the layer SC transition map, for
 `W ≤ V' ≤ V`; mirrors `layerKerInfLeftMap_comp`.  The coefficient change is moved past the second
 change map by its naturality, the two change maps compose group-functorially
@@ -365,6 +366,7 @@ theorem layerKerInfSCMapΦ_τ₁_comp (sys : LayerKerInfCoeffSystem (k := k) U) 
     (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) m _ _ ?_
   · ext g; rfl
   · exact sys.ι_comp h₁ h₂
+set_option backward.isDefEq.respectTransparency false in
 /-- Composition law of the MIDDLE leg (`τ₂`) of the layer SC transition map, for
 `W ≤ V' ≤ V`; mirrors the degree-`m + 2` `kerInflationFunctor` leg.  The coefficient change is
 moved past the second
@@ -405,6 +407,7 @@ theorem layerKerInfSCMapΦ_τ₂_comp (sys : LayerKerInfCoeffSystem (k := k) U) 
     (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) (m + 2) _ _ ?_
   · ext g; rfl
   · exact sys.ι_comp h₁ h₂
+set_option backward.isDefEq.respectTransparency false in
 /-- Composition law of the RIGHT leg (`τ₃`) of the layer SC transition map, for
 `W ≤ V' ≤ V`; mirrors `layerKerInfRightMap_comp`.  The coefficient change is moved past the second
 change map by its naturality, the two change maps compose group-functorially

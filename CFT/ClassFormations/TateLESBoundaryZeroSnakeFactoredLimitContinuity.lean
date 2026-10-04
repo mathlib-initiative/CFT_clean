@@ -394,13 +394,7 @@ theorem unSnakeδFactoredLimit_continuous (A' A A'' : Rep k G) (i : A' ⟶ A) (j
       ⇑(unSnakeδFactoredLimit A' A A'' i j hij hexact hmono h) := by
   have := unNormImageSurjProperty_ι_initial A A'' j h
   -- `unSnakeδFactoredLimit` is the composite of the three legs; expose it.
-  change @Continuous _ _ (unUnivNormFlexibilityLimitTopology hA'' (-1) (le_refl (-1 : ℤ)))
-      (unSnakeTargetLimitTopology A' A A'' i j hij hexact hmono hA')
-      ⇑((Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-            ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1 : ℤ)))).inv
-        ≫ limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono)
-        ≫ (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-            (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)).hom)
+  rw [unSnakeδFactoredLimit]
   exact @Continuous.comp _ _ _
     (unUnivNormFlexibilityLimitTopology hA'' (-1) (le_refl (-1 : ℤ)))
     (unSnakeTgtRestrLimitTopology A' A A'' i j hij hexact hmono hA')

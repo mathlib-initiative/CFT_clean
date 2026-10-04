@@ -334,22 +334,13 @@ theorem unSnakeZeroResExactRaw (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'
       τ₂ := (unSnakeL₃X₁Iso A' A A'' i j hij hexact hmono U hU).hom
       τ₃ := (snakeTargetπ₂Iso A' A A'' i j hij hexact hmono U hU).hom
       comm₁₂ := by
-        change ((unSnakeL₀X₃Iso A' A A'' i j hij hexact hmono U hU).hom
-                ≫ unSnakeQ A'' U)
-              ≫ unSnakeδFactored_U A' A A'' i j hij hexact hmono U hU
-            = (normSnakeInputUN A' A A'' i j hij hexact hmono U hU).δ
-              ≫ (unSnakeL₃X₁Iso A' A A'' i j hij hexact hmono U hU).hom
-        have hraw : (normSnakeInputUN A' A A'' i j hij hexact hmono U hU).δ
-            = unSnakeδRaw A' A A'' i j hij hexact hmono U hU := rfl
-        rw [Category.assoc,
-          unSnakeδFactored_q_comp A' A A'' i j hij hexact hmono U hU, hraw]
-        simp only [unSnakeδ_U, Iso.hom_inv_id_assoc]
+        rw [ShortComplex.SnakeInput.L₂'_f, Category.assoc,
+          unSnakeδFactored_q_comp A' A A'' i j hij hexact hmono U hU, unSnakeδ_U, unSnakeδRaw]
+        exact Iso.hom_inv_id_assoc _ _
       comm₂₃ := by
-        change (unSnakeL₃X₁Iso A' A A'' i j hij hexact hmono U hU).hom
-              ≫ snakeTargetInducedMap A' A A'' i j hij hexact hmono U hU
-            = (normSnakeInputUN A' A A'' i j hij hexact hmono U hU).L₃.f
-              ≫ (snakeTargetπ₂Iso A' A A'' i j hij hexact hmono U hU).hom
-        simp only [snakeTargetInducedMap, Iso.hom_inv_id_assoc] }
+        rw [ShortComplex.SnakeInput.L₂'_g]
+        simp only [snakeTargetInducedMap]
+        exact Iso.hom_inv_id_assoc _ _ }
   have : Epi φ.τ₁ := by dsimp only [φ]; infer_instance
   have : IsIso φ.τ₂ := by dsimp only [φ]; infer_instance
   have : Mono φ.τ₃ := by dsimp only [φ]; infer_instance

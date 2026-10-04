@@ -122,6 +122,9 @@ theorem layerTateZeroLimitQuotIso_naturality (hA' : IsLevelCompact A') (hA : IsL
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hlim
     rw [hu2, hlim, hu1, layerTateZeroFullLimitIso_inv_π A' U (tateZeroDiagLinear A' c),
       tateZeroDiagLinear_val_apply]
+    -- `change` (not `simp only [layerTateZeroCoeffNatTrans, ModuleCat.hom_ofHom]`) also
+    -- retypes `Submodule.Quotient.mk c` from the `ModuleCat` carrier to the quotient, without
+    -- which `rw [Submodule.mapQ_apply]` reports "did not find an occurrence" (tried).
     change layerTateZeroCoeffMap A' A i U (Submodule.Quotient.mk c)
       = Submodule.Quotient.mk (coeffInvariantsMapG A' A i c)
     rw [layerTateZeroCoeffMap, Submodule.mapQ_apply]

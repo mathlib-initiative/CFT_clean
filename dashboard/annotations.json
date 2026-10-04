@@ -702,14 +702,15 @@
   "task": "port-debt-foundations-totalcomplexquasiiso-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric::backward.isDefEq.respectTransparency=false::layerKerInfSCMapΦ_comp": {
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric::backward.isDefEq.respectTransparency.types=false::layerKerInfSCMapΦ_id": {
   "cause": "upstream",
   "needs": [
-   "QuotientGroup.map",
-   "groupCohomology.functor",
-   "HomologicalComplex.homologyFunctor"
+   "Rep.res_id",
+   "Rep.resFunctor",
+   "Rep.of",
+   "CategoryTheory.ShortComplex.functorEquivalence"
   ],
-  "note": "Strict .implicit check fails in the LEFT leg (first `ShortComplex.hom_ext` argument); the load-bearing set is not captured (.default recording runs out of heartbeats) and its recorded unfoldings are Mathlib's only: QuotientGroup.map / QuotientGroup.lift on the sub-quotient projection tower closed by `ext g; rfl`, `Rep.res q₂ (Rep.res q₁ B)` vs `Rep.res (q₁.comp q₂) B` in the `*_hom_congr` match, groupCohomology.functor / HomologicalComplex.homologyFunctor inside the Foundations change maps; needs_ours = []. Kept as ONE theorem: split into per-leg laws, the RIGHT leg's strict check runs out of budget and its 40M re-check pushed the module past the gate's 3600 s seamcheck budget (port-gate 2026-10-04, module unmeasured)."
+  "note": "port-source `.types` marker, load-bearing (without it `rw [hchange]` / `Category.id_comp` cannot see `Rep.res (MonoidHom.id _) (Φ V)` as `Φ V`: `Tactic rewrite failed: Did not find an occurrence of the pattern 𝟙 ?m ≫ ?f`). The defeq is Mathlib's `Rep.res_id` (`res (MonoidHom.id G) M = M := rfl`, structure eta through `Rep.of`/`resFunctor`) and the `ShortComplex.functorEquivalence` object form. Row is `captured: false` (default-hb: truncated trace), so it was decided by elaboration with every `ours` definition blocked: the theorem with its marker and `attribute [local irreducible]` on all 17 semireducible CFT definitions in the transitive CFT closure of its statement and proof (kerInflationRecShortComplexChange, kerInflationRecShortComplexFunctorChange, indChange, shiftUpι, shiftUpMap, kerInflationChangeNatTrans, groupCohomologyChangeNatTrans, invConnecting, conjQuotientRepresentation, conjRepresentation, kerInfShiftCompNatTrans, invSESaArrow, invSESbChangeτ₁NatTrans, invSESbChangeτ₁, invSESbChangeτ₁ImageMap, invSESbChangeτ₁Arrow, invSESbChangeτ₂NatTrans; every other CFT constant there is implicit_reducible/reducible) elaborates (`lake env lean .lake/scratch/IR1.lean`, exit 0, task port-profinitecohomology-l35-1); control without the marker fails (IR0); the attribute is effective under the marker (an `rfl` through kerInflationRecShortComplexChange fails, NEG). So no `ours` definition is load-bearing."
  },
  "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::backward.isDefEq.respectTransparency=false::layerInfResShiftLeftInflMap_comp": {
   "cause": "construction",
@@ -740,16 +741,20 @@
  "CFT.ProfiniteCohomology.SeamPSylowForward::backward.isDefEq.respectTransparency.types=false::tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow": {
   "cause": "construction",
   "needs": [
-   "CFT.ProfiniteCohomology.tateProfinite"
+   "CFT.ProfiniteCohomology.tateProfinite",
+   "CFT.ProfiniteCohomology.tateProfiniteMap",
+   "CFT.ProfiniteCohomology.tateProfiniteδSeam"
   ],
-  "note": "port-source marker, load-bearing (removing it breaks the `rw` chain and the 400000-heartbeat elaboration). The chase moves elements of the degree-0 `tateProfinite` through the stabilising-layer bridge; the `dite` must reduce. Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json (api-lemma; not a wrapper)."
+  "note": "port-source marker, load-bearing (removing it breaks the `rw` chain and the 400000-heartbeat elaboration). The chase moves elements of the degree-0 `tateProfinite` through the stabilising-layer bridge; the `dite` must reduce. Seamcheck `min` mode names only tateProfinite; the gate's superset-ours run also lists tateProfiniteMap and tateProfiniteδSeam. Verdicts cited: dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json (api-lemma; not a wrapper), CFT.ProfiniteCohomology.tateProfiniteMap.json (api-lemma, port-profinitecohomology-l06-2), CFT.ProfiniteCohomology.tateProfiniteδSeam.json (api-lemma, port-profinitecup-l46-1)."
  },
  "CFT.ProfiniteCohomology.SeamPSylowForward::backward.isDefEq.respectTransparency=false::tateProfiniteδSeam_pSylow_ker_le_range_of_pDivisible": {
   "cause": "construction",
   "needs": [
-   "CFT.ProfiniteCohomology.tateProfinite"
+   "CFT.ProfiniteCohomology.tateProfinite",
+   "CFT.ProfiniteCohomology.tateProfiniteMap",
+   "CFT.ProfiniteCohomology.tateProfiniteδSeam"
   ],
-  "note": "Elements of `tateProfinite S.X₃ 0` (the degree-0 `dite` case) are moved through the padic bridge and `Subtype.val`; the cancellation needs the `tateProfinite` case split to reduce. Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json (api-lemma; not a wrapper)."
+  "note": "Elements of `tateProfinite S.X₃ 0` (the degree-0 `dite` case) are moved through the padic bridge and `Subtype.val`; the cancellation needs the `tateProfinite` case split to reduce. Seamcheck `min` mode names only tateProfinite; the gate's superset-ours run also lists tateProfiniteMap and tateProfiniteδSeam. Verdicts cited: dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json (api-lemma; not a wrapper), CFT.ProfiniteCohomology.tateProfiniteMap.json (api-lemma, port-profinitecohomology-l06-2), CFT.ProfiniteCohomology.tateProfiniteδSeam.json (api-lemma, port-profinitecup-l46-1)."
  },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",

@@ -325,7 +325,29 @@ theorem layerKerInfSCMapΦ_τ₃ (sys : LayerKerInfCoeffSystem (k := k) U) (m : 
             (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 1)).map (sys.ι h) :=
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
+omit [TopologicalSpace G] in
+/-- The layer quotient tower composes: `G⧸W ↠ G⧸V' ↠ G⧸V` is `G⧸W ↠ G⧸V`.  The quotient-map
+step shared by the three legs of `layerKerInfSCMapΦ_comp`. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — layer quotient tower composition
+theorem layerQuotMap_comp {W V' V : Subgroup G} [W.Normal] [V'.Normal] [V.Normal]
+    (h₁ : V' ≤ V) (h₂ : W ≤ V') :
+    (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h₁)).comp
+        (QuotientGroup.map W V' (MonoidHom.id G) (by simpa using h₂))
+      = QuotientGroup.map W V (MonoidHom.id G) (by simpa using h₂.trans h₁) := by
+  ext g
+  simp
+
+/-- The layer image subgroups are compatible with the composite quotient map `G⧸W ↠ G⧸V`;
+the `comap` hypothesis of the three `*_change_comp` laws in `layerKerInfSCMapΦ_comp`. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — layer image compatibility, composite
+theorem layerImgQuot_le_comap_comp {W V' V : Subgroup G} [W.Normal] [V'.Normal] [V.Normal]
+    (h₁ : V' ≤ V) (h₂ : W ≤ V') :
+    layerImgQuot U W ≤ (layerImgQuot U V).comap
+      ((QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h₁)).comp
+        (QuotientGroup.map W V' (MonoidHom.id G) (by simpa using h₂))) := by
+  rw [layerQuotMap_comp h₁ h₂]
+  exact layerImgQuot_le_comap U (h₂.trans h₁)
+
 /-- Composition law of the layer SC transition map (transitivity for
 `W ≤ V' ≤ V`): componentwise (`ShortComplex.hom_ext`), each leg read through its API lemma
 `layerKerInfSCMapΦ_τᵢ`.  In each leg the coefficient change is moved past the second change map
@@ -335,13 +357,12 @@ by `ι_comp`).  Mirrors `layerKerInfLeftMap_comp` / `layerKerInfRightMap_comp`. 
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — layer SC transition composition law
 -- Length (~75 lines; port-source: 226). Is it necessary? Yes: three legs of one shape (a
 -- naturality slide, a change-of-group composition, a `hom_congr` match), each ~22 lines.
--- General lemma? The one that would remove the triplication is a `*_change_comp`-with-coefficient
--- law for each Foundations change map (one per leg, in Foundations). Extraction into three
--- per-leg theorems was tried and reverted: as separate declarations the RIGHT leg's strict
--- `.implicit` re-check (through `shiftUp = cokernel …`) runs out of the 400000-unit budget and
--- its 40M re-check exceeds the gate's 3600 s per-module seamcheck budget (module unmeasured),
--- whereas here the check stops at the LEFT leg's (upstream-only) seam. Strategy: not circular,
--- the same as port-source's, minus its `have e := rfl` ladders.
+-- General lemma? The quotient-tower step shared by the legs is extracted (`layerQuotMap_comp`,
+-- `layerImgQuot_le_comap_comp`); what would remove the triplication is a
+-- `*_change_comp`-with-coefficient law for each Foundations change map (one per leg, in
+-- Foundations). With the quotient step stated as a lemma (instead of port-source's closing
+-- `ext g; rfl`) every leg passes the `with_implicit` oracle: no transparency marker.
+-- Strategy: not circular, the same as port-source's, minus its `have e := rfl` ladders.
 theorem layerKerInfSCMapΦ_comp (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
     {W V' V : LayerInfResIndexCat U}
     (h₁ : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G))
@@ -369,12 +390,12 @@ theorem layerKerInfSCMapΦ_comp (sys : LayerKerInfCoeffSystem (k := k) U) (m : �
         (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
         (layerImgQuot U (V.obj.unop : Subgroup G))
         (layerImgQuot_le_comap U h₁) (layerImgQuot_le_comap U h₂)
-        (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩) (sys.Φ V) m
+        (layerImgQuot_le_comap_comp U h₁ h₂) (sys.Φ V) m
     slice_lhs 1 2 => rw [← hcc]
     slice_lhs 2 3 => rw [← Functor.map_comp]
     refine kerInfShiftKerPcatFunctorChange_hom_congr ?_ _ _ _
       (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) m _ _ ?_
-    · ext g; rfl
+    · exact layerQuotMap_comp h₁ h₂
     · exact sys.ι_comp h₁ h₂
   · -- MIDDLE leg (τ₂): degree `m + 2`, `kerInflationFunctorChange`
     rw [ShortComplex.comp_τ₂, layerKerInfSCMapΦ_τ₂, layerKerInfSCMapΦ_τ₂, layerKerInfSCMapΦ_τ₂]
@@ -393,12 +414,12 @@ theorem layerKerInfSCMapΦ_comp (sys : LayerKerInfCoeffSystem (k := k) U) (m : �
         (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
         (layerImgQuot U (V.obj.unop : Subgroup G))
         (layerImgQuot_le_comap U h₁) (layerImgQuot_le_comap U h₂)
-        (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩) (sys.Φ V) (m + 2)
+        (layerImgQuot_le_comap_comp U h₁ h₂) (sys.Φ V) (m + 2)
     slice_lhs 1 2 => rw [← hcc]
     slice_lhs 2 3 => rw [← Functor.map_comp]
     refine kerInflationFunctorChange_hom_congr ?_ _ _ _
       (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) (m + 2) _ _ ?_
-    · ext g; rfl
+    · exact layerQuotMap_comp h₁ h₂
     · exact sys.ι_comp h₁ h₂
   · -- RIGHT leg (τ₃): mirrors `layerKerInfRightMap_comp`
     rw [ShortComplex.comp_τ₃, layerKerInfSCMapΦ_τ₃, layerKerInfSCMapΦ_τ₃, layerKerInfSCMapΦ_τ₃]
@@ -417,12 +438,12 @@ theorem layerKerInfSCMapΦ_comp (sys : LayerKerInfCoeffSystem (k := k) U) (m : �
         (layerImgQuot U (W.obj.unop : Subgroup G)) (layerImgQuot U (V'.obj.unop : Subgroup G))
         (layerImgQuot U (V.obj.unop : Subgroup G))
         (layerImgQuot_le_comap U h₁) (layerImgQuot_le_comap U h₂)
-        (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩) (sys.Φ V) m
+        (layerImgQuot_le_comap_comp U h₁ h₂) (sys.Φ V) m
     slice_lhs 1 2 => rw [← hcc]
     slice_lhs 2 3 => rw [← Functor.map_comp]
     refine kerInflationShiftFunctorChange_hom_congr ?_ _ _ _
       (layerImgQuot_le_comap U (h₂.trans h₁)) (sys.Φ V) m _ _ ?_
-    · ext g; rfl
+    · exact layerQuotMap_comp h₁ h₂
     · exact sys.ι_comp h₁ h₂
 
 /-- **The layer diagram as a functor to `ShortComplex (ModuleCat k)`**, at the

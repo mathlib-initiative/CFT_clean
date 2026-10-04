@@ -1236,6 +1236,109 @@ lemma finiteLayerConnecting_isoGroupCohomology
   simp only [eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]
 
+/-! ### Degree-cast API for `profiniteLayerCup`
+
+`profiniteLayerCup` reads its positive slots in `groupCohomology (·) n.toNat`, so every
+δ-Leibniz bridge built on it used to move `toNat` casts past connecting maps and the `Ĥ ≅ H`
+isos by hand.  The API below packages the casts once: `tateIsoGroupCohomologyOfPos` is the
+comparison iso indexed by an integer degree, `profiniteLayerCup_eq_tateCup` states the layer cup
+as a Tate cup conjugated by it, and the companion lemmas move the iso past degree equations
+(`_hom_eqToHom`, by `subst`) and the finite-layer connecting map
+(`tateIsoGroupCohomologyOfPos_hom_finiteLayerConnecting`).  A consumer rewrites with these and is
+left with a pure Tate-degree identity (`tateCup_delta_left_seam`, `tateCup_degCast_left`,
+`tateCup_map_left`). -/
+
+section LayerCupDegreeCastAPI
+
+variable {k : Type} [CommRing k]
+
+/-- The comparison isomorphism `Ĥⁿ ≅ Hⁿ` of a finite group in a positive **integer** degree
+`n`, with the degree cast `n = ↑n.toNat` built in: `eqToIso ≪≫ tateCohomologyIsoGroupCohomology`.
+This is the shape in which `profiniteLayerCup` reads its positive slots. -/
+-- PORT (PORT_STANDARD.md rule 3 / §5): `@[implicit_reducible]` — transparent wrapper, the
+-- composite of a degree `eqToIso` and the Foundations comparison iso, no data of its own.
+@[implicit_reducible]
+noncomputable def tateIsoGroupCohomologyOfPos {Q : Type} [Group Q] [Finite Q] (X : Rep k Q)
+    (n : ℤ) (hn : 1 ≤ n) : tateCohomology X n ≅ groupCohomology X n.toNat :=
+  haveI : NeZero n.toNat := ⟨by omega⟩
+  eqToIso (congrArg (tateCohomology X) (Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)).symm) ≪≫
+    tateCohomologyIsoGroupCohomology X n.toNat
+
+theorem tateIsoGroupCohomologyOfPos_hom {Q : Type} [Group Q] [Finite Q] (X : Rep k Q)
+    (n : ℤ) (hn : 1 ≤ n) [NeZero n.toNat] :
+    (tateIsoGroupCohomologyOfPos X n hn).hom =
+      eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)]) ≫
+        (tateCohomologyIsoGroupCohomology X n.toNat).hom := rfl
+
+theorem tateIsoGroupCohomologyOfPos_inv {Q : Type} [Group Q] [Finite Q] (X : Rep k Q)
+    (n : ℤ) (hn : 1 ≤ n) [NeZero n.toNat] :
+    (tateIsoGroupCohomologyOfPos X n hn).inv =
+      (tateCohomologyIsoGroupCohomology X n.toNat).inv ≫
+        eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)]) := rfl
+
+/-- Transport of `tateIsoGroupCohomologyOfPos` along a degree equation `n = n'`. -/
+theorem tateIsoGroupCohomologyOfPos_hom_eqToHom {Q : Type} [Group Q] [Finite Q] (X : Rep k Q)
+    {n n' : ℤ} (h : n = n') (hn : 1 ≤ n) (hn' : 1 ≤ n') :
+    (tateIsoGroupCohomologyOfPos X n hn).hom ≫
+        eqToHom (congrArg (fun d : ℤ => groupCohomology X d.toNat) h) =
+      tateDegCast X h ≫ (tateIsoGroupCohomologyOfPos X n' hn').hom := by
+  subst h
+  simp
+
+/-- Source naturality of `tateCup` in the first slot only (`tateCup_map_comp` with `fB = 𝟙`). -/
+theorem tateCup_map_left {Q : Type} [Group Q] [Finite Q] (A A' B C : Rep k Q) (fA : A ⟶ A')
+    (φ' : A' ⊗ B ⟶ C) (p q : ℤ) :
+    ((tateCohomologyFunctor p).map fA ⊗ₘ 𝟙 (tateCohomology B q)) ≫ tateCup A' B C φ' p q
+      = tateCup A B C ((fA ⊗ₘ 𝟙 B) ≫ φ') p q := by
+  have h := tateCup_map_comp A A' B B C fA (𝟙 B) φ' p q
+  rwa [CategoryTheory.Functor.map_id] at h
+
+/-- Interchange of a left-whiskered and a right-whiskered `tensorHom`, with a tail. -/
+theorem tensorHom_id_comp_id_tensorHom_assoc {C : Type*} [Category C] [MonoidalCategory C]
+    {P Q H H' Z : C} (f : P ⟶ Q) (e : H' ⟶ H) (T : Q ⊗ H ⟶ Z) :
+    (f ⊗ₘ 𝟙 H') ≫ (𝟙 Q ⊗ₘ e) ≫ T = (𝟙 P ⊗ₘ e) ≫ (f ⊗ₘ 𝟙 H) ≫ T := by
+  rw [← Category.assoc, ← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
+    MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id,
+    Category.id_comp, Category.comp_id]
+
+end LayerCupDegreeCastAPI
+
+omit [TotallyDisconnectedSpace G] in
+/-- **`profiniteLayerCup` in Tate degrees**: the finite-layer pairing is the Tate cup `tateCup`
+conjugated by the packaged comparison isos `tateIsoGroupCohomologyOfPos` on its positive slots. -/
+theorem profiniteLayerCup_eq_tateCup {k : Type} [CommRing k] (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (i m : ℤ) (hm : 1 ≤ m) (hq : 1 ≤ i + m) (U : OpenNormalSubgroup G) :
+    haveI : (U : Subgroup G).Normal := U.isNormal'
+    profiniteLayerCup A B C φ i m hm hq U =
+      (𝟙 _ ⊗ₘ (tateIsoGroupCohomologyOfPos (Rep.quotientToInvariants B (U : Subgroup G)) m hm).inv) ≫
+        tateCup (Rep.quotientToInvariants A (U : Subgroup G))
+          (Rep.quotientToInvariants B (U : Subgroup G))
+          (Rep.quotientToInvariants C (U : Subgroup G))
+          (tensorCoeff A B (U : Subgroup G) ≫ fixedRepMap (A ⊗ B) C φ (U : Subgroup G)) i m ≫
+        (tateIsoGroupCohomologyOfPos (Rep.quotientToInvariants C (U : Subgroup G)) (i + m) hq).hom :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
+/-- The finite-layer connecting map read through `tateIsoGroupCohomologyOfPos`:
+`finiteLayerConnecting_isoGroupCohomology` with the degree casts packaged. -/
+theorem tateIsoGroupCohomologyOfPos_hom_finiteLayerConnecting
+    (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (U₀ : OpenNormalSubgroup G)
+    (h₁ : IsFixedBy S.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy S.X₂ (U₀ : Subgroup G))
+    (h₃ : IsFixedBy S.X₃ (U₀ : Subgroup G))
+    (n : ℤ) (hn : 1 ≤ n) (W : OpenNormalSubgroup G) (hW : W ≤ U₀) :
+    haveI : (W : Subgroup G).Normal := W.isNormal'
+    (tateIsoGroupCohomologyOfPos (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) n hn).hom ≫
+        (finiteLayerConnectingNatTrans S hS U₀ h₁ h₂ h₃ n hn).app (Opposite.op ⟨W, hW⟩) =
+      TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ W hW) n ≫
+        (tateIsoGroupCohomologyOfPos (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (n + 1)
+          (by omega)).hom := by
+  haveI : NeZero n.toNat := ⟨by omega⟩
+  haveI : NeZero (n + 1).toNat := ⟨by omega⟩
+  haveI : (W : Subgroup G).Normal := W.isNormal'
+  rw [tateIsoGroupCohomologyOfPos_hom, tateIsoGroupCohomologyOfPos_hom, Category.assoc]
+  exact finiteLayerConnecting_isoGroupCohomology S hS U₀ h₁ h₂ h₃ n hn W hW
+
+
 -- `respectTransparency false`: the finite-layer objects `Rep.quotientToInvariants S.Xⱼ W` and the
 -- layer-SES objects `(S.map (quotientToInvariantsFunctor W)).Xⱼ` are definitionally—but not
 -- syntactically—equal, and the `tateδ`/`isoGC` bridge straddles that boundary; the higher

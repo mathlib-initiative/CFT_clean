@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecup-l48-1-1
 title: "Plain-level corollaries of the ClassFormations LES peel lemmas, to shorten CFT.ProfiniteCup.CompatDeltaFstLC: profiniteCup_hπR_core"
 status: open
-priority: default
+priority: high
 depends_on: []
 summary: "State plain-`V` forms of `tateδLESNeg_comp_π` / `tateδLESZero_comp_π` (and the zero bridge) so that `profiniteCup_hπR_core` in `CFT/ProfiniteCup/CompatDeltaFstLC.lean` (~120-line proof) can drop its long restating `have` ascriptions."
 description: |

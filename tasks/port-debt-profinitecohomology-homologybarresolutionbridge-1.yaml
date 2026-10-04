@@ -1,0 +1,112 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologybarresolutionbridge-1
+title: 'Debt reduction: ProfiniteCohomology.HomologyBarResolutionBridge — 11 set_option, 2 erw: delete the dead L490 flag,
+  restate barAug_mu/refl_apply to demote the two erw, tag aug₀_bar, and annotate the 4 '
+status: open
+priority: default
+depends_on: []
+summary: 'The module carries 11 scoped core set_options (9 `backward.isDefEq.respectTransparency false` + 2 `backward.defeqAttrib.useBackward
+  true`), 2 `erw`, and 4 `change` (soft). port-ledger-hygiene-1 already annotated 7 respectTransparency sites `upstream` and
+  tagged `barOpcyclesIso₀`/`coinvTensorTrivialIso` — but 4 markers have NO cause in the ledger (L173 H0Iso_hom_eq, L377 aug₀_bar_hval,
+  L335 unif_hint, L338 diagonalSuccIsoFree_inv_hval) and L490''s annotation records the flag as NOT load-bearing (a confirmed
+  dead-flag removal, guaranteed −1). The real wins are: delete L490; restate our own `barAug_mu` + add a `linearizeTrivialIso`
+  simp lemma to demote the two erw honestly; tag `aug₀_bar`; close the 4 ledger gaps. The torIso/isoLeftDerivedObj and diagonalSuccIsoFree
+  flags are genuine upstream Mathlib seams — kept with causes, not hidden. Honest-fix only: no change/show bridges (change
+  count must not rise), no flag↔erw swaps, no def-level markers, sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/HomologyBarResolutionBridge.lean`
+
+  **Task id:** `port-debt-profinitecohomology-homologybarresolutionbridge-1`
+  **Module:** `CFT.ProfiniteCohomology.HomologyBarResolutionBridge` (533 lines, landed; only dependent: `CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants`)
+
+  ## Counts before
+  - **set_option (scoped core, NOT linter.*): 11** = 9 × `backward.isDefEq.respectTransparency false` + 2 × `backward.defeqAttrib.useBackward true`
+  - **erw: 2** (both inside `diagonalSuccIsoFree_inv_hval`: `erw [LinearEquiv.refl_apply …]`, `erw [barAug_mu]`)
+  - **change: 4** (all inside `aug₀_barResolution_eq_aug₀_bar`; soft debt — *before-number only*)
+  - maxHeartbeats / maxRecDepth / respectTransparency.types: 0
+
+  ## Edison's principle (2026-10-03, TechDebt §F40)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the line is gone *and* the proof is honest at the standard transparency.
+
+  ## The no-hiding test (a change is rejected if it does any of these)
+  - Swaps a flag/`erw` for a `change`/`show`-only bridge — the dashboard counts `change` as soft debt and **that number must not rise**.
+  - Swaps `erw`↔flag (either direction).
+  - Moves a marker onto the definition (def-level markers are §P3 debt), or `simp`/`unfold`s our own `def` so seamcheck reports a hidden `ours` seam.
+  - A file-level option, a `sorry`, or any statement/hypothesis change (`scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`).
+  - **Restating / editing an EXISTING declaration's statement is a statement change — including a `private` helper.** `sigdiff` tracks every `theorem`/`lemma`/`def`/… (private ones too); mutating a landed declaration's signature in place puts its old signature in `gone` and fails rule 5. The private-helper exemption fires only when the lemma MOVED to another module and is declared publicly there — never for an in-place restatement. When §10 says "restate the source lemma at the goal spelling", that means **add a NEW lemma**, not edit the landed one.
+
+  ## Ledger state going in (read before you start)
+  port-ledger-hygiene-1 (2026-10-01) already did partial work:
+  - **7 of 9** `respectTransparency` sites carry an `upstream` annotation in `dashboard/annotations.json` (key `CFT.ProfiniteCohomology.HomologyBarResolutionBridge::backward.isDefEq.respectTransparency=false::<decl>`), each with a deadtest line number.
+  - `barOpcyclesIso₀` and `coinvTensorTrivialIso` are tagged `@[implicit_reducible]` with verdicts in `dashboard/definitions/`.
+  - **Gate gaps you must close:** `H0Iso_hom_eq` (L173) and `aug₀_bar_hval` (L377) have **no** respectTransparency annotation; the two `defeqAttrib.useBackward` markers (L335 unif_hint, L338) have **no** cause of any kind.
+  - **Confirmed dead flag:** `H0Iso_hom_eq_aug₀` (L490) — its annotation says "Marker NOT load-bearing … the module compiles with it removed … a sweep candidate (§14)". Delete it.
+  - This module is **absent** from `dashboard/seam-baseline.json` (unmeasured there, but measured in the hygiene task). Treat its hidden-`ours` count as 0-or-unknown and re-measure.
+
+  ## Inventory
+
+  | line | decl | kind | ledger | note |
+  |---|---|---|---|---|
+  | 55 | groupHomologyIso_barResolution_hom | respectTransparency | upstream✓ | residual rfl: `(HomotopyEquiv.ofIso f).hom` vs `f.hom` |
+  | 76 | groupHomologyIso_barResolution_inv | respectTransparency | upstream✓ | reuses L55; same ofIso defeq |
+  | 173 | H0Iso_hom_eq | respectTransparency | **NONE** | unfolds our aug₀_bar/barOpcyclesIso₀; closing rfl |
+  | 192 | H0Iso_hom_eq_groupHomologyIso | respectTransparency | upstream✓ | rw-only; flag guards closer |
+  | 280 | groupHomologyIso_hom_comp_aug₀ | respectTransparency | upstream✓ | isoLeftDerivedObj / torIso cancellation |
+  | 335 | unif_hint `Action.V (Action.trivial G X) ≟ X` | other (defeqAttrib.useBackward) | **NONE** | transparent-unfold hint |
+  | 338 | diagonalSuccIsoFree_inv_hval | other (defeqAttrib.useBackward) | **NONE** | stacked with L339 |
+  | 339 | diagonalSuccIsoFree_inv_hval | respectTransparency | upstream✓ | 5-layer Action/Rep diamond |
+  | 368 | diagonalSuccIsoFree_inv_hval | **erw** `[LinearEquiv.refl_apply …]` | — | `(Action.ofMulAction G G).V` k-module instance-path mismatch |
+  | 369 | diagonalSuccIsoFree_inv_hval | **erw** `[barAug_mu]` | — | 2nd tensor factor spelled `(linearizeTrivialIso …).symm (single …)` |
+  | 377 | aug₀_bar_hval | respectTransparency | **NONE** | standardComplex.ε / linearCombination eval |
+  | 392 | aug₀_barResolution_eq_aug₀_bar | respectTransparency | upstream✓ | 73-line coincidence; holds the 4 `change` |
+  | 490 | H0Iso_hom_eq_aug₀ | respectTransparency | upstream✓ (DEAD) | **delete** — confirmed not load-bearing |
+
+  `change` sites (soft, before-count only): L424, L443, L457, L469 — all in `aug₀_barResolution_eq_aug₀_bar`.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **G1 — torIso / isoLeftDerivedObj cancellation (L490, 55, 76, 192, 280).** Delete the dead L490 marker first (guaranteed −1). Then try adding a Mathlib simp lemma that rewrites the residual `(HomotopyEquiv.ofIso f).hom` to `f.hom` into L55's `simp only`, so the closing rfl demotes to reducible; if it lands, re-deadtest L76/L192. NOTE: no `HomotopyEquiv.ofIso_hom`/`_f` simp lemma was found in the current Mathlib checkout — if none exists, either add it as a NEW api-lemma (with a `dashboard/definitions/` verdict) and `rw`/`simp` with it, or keep the flag with its existing `upstream` annotation. Do NOT swap the flag for a `change`/`show` of the ofIso term, and do NOT tag a Mathlib definition. L280 is a Mathlib isoLeftDerivedObj seam — keep with its annotation unless an explicit `fromLeftDerivedZero_eq`/`isoOfQuasiIsoAt_hom` rewrite makes the cancellation syntactic.
+
+  **G2 — diagonalSuccIsoFree computation (L369, 368, 339, 338).** Highest raw yield (2 erw + up to 2 flags), hardest. Demote L369 `erw [barAug_mu]` by **adding a NEW local lemma** `@[simp] linearizeTrivialIso_symm_apply_single : (linearizeTrivialIso k G ι).symm (single i r) = single i r` and `rw` it first to normalize the second tensor factor, then plain `rw [barAug_mu]`. **Do NOT edit the landed `private lemma barAug_mu` itself** — changing its signature is a statement change that fails `sigdiff port/cft` rule 5 (private lemmas are tracked). Demote L368 `erw [LinearEquiv.refl_apply …]` by normalizing the `(Action.ofMulAction G G).V` k-module instance path (a proof-body change: `Subsingleton.elim` over the two k-module instances per §8, or `simp [-offending_lemma]` on the preceding `simp only`). `sweep_erw.py run` to confirm (only after the new lemma lands). Then deadtest L339 (respectTransparency) and L338 (defeqAttrib.useBackward); keep survivors with the existing / a newly-added upstream cause. Each demoted rw must pass the §8 absorber test.
+
+  **G3 — bar opcycles ↔ H0Iso (L173).** Deadtest; if load-bearing, tag `aug₀_bar` `@[implicit_reducible]` (wrapper `isoHomologyι₀.hom ≫ barOpcyclesIso₀.hom`, taggable per the §8 wrapper licence, like its sibling `barOpcyclesIso₀`) + write a verdict; seam-probe (§C20) the residual rfl for the NEEDS constant and add its API lemma; **add the missing `upstream` annotation** if it stays. Re-seamcheck the dependent `HomologyIndIsoBaseCoinvariants` after the tag (tags propagate downstream) and confirm hidden `ours` stays 0.
+
+  **G4 — bar augmentation scalar (L377).** Deadtest; if load-bearing, drive the proof of `aug₀_bar_hval` with Mathlib's `standardComplex.ε` (= `Finsupp.linearCombination` of the augmentation) API at the goal spelling and close by plain simp/rw (do NOT change `aug₀_bar_hval`'s own statement); **add the missing `upstream` annotation** if it stays.
+
+  **G5 — coincidence proof soft change (L392).** Flag stays (load-bearing, deadtest-confirmed). Optional honest win: add a local `@[simp]`/rfl junction lemma `coinvariantsTensorObj_map_mk : ((coinvariantsTensor k G).obj A).map φ (Coinvariants.mk _ x) = Coinvariants.mk _ (φ x)` and convert the two `Coinvariants.mk` `change` (L457, L469) to `rw`. This lowers soft `change` debt; the `change` count must NOT rise, and the flag must NOT be deleted and hidden behind more `change`. Leave the two structural `change` (L424, L443) if no API fits.
+
+  **G6 — unif_hint (L335).** Drop the hint if the `@[implicit_reducible]` tags make `Action.V (Action.trivial G X) = X` reducible-reachable (e.g. via `Action.trivial_V`) — deleting a `unif_hint` is rule-5-safe (it is not a tracked declaration). Otherwise record an `other`-kind cause for both the hint flag and L338. Do NOT convert to a file-level option; do NOT leave it undocumented in the ledger if it stays.
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (Defeq & transparency — the flag mechanism, the wrapper licence "Which definitions may be tagged", "Where a tag can live", the absorber test §C18, the seam probe §C20), **§10** (erw removal recipe, order of preference, the compile-only-is-not-enough warning), and **§13** (proof golf — `simp [-lemma]`, restate at goal spelling) before touching anything. Read §F40 (the policy you implement).
+  2. Work **group by group** in the order above. Convert at most one erw per proof per compile (§10).
+  3. After each group: `lake build CFT.ProfiniteCohomology.HomologyBarResolutionBridge` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyBarResolutionBridge` and read the hidden/declared rows. When you tag a def, also build + seamcheck the dependent `CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants` (tags propagate downstream).
+  4. Write **one verdict file per tagged / api-lemma definition** under `dashboard/definitions/CFT.ProfiniteCohomology.<name>.json` with `"task": "port-debt-profinitecohomology-homologybarresolutionbridge-1"`, following the shape of the existing `barOpcyclesIso₀`/`coinvTensorTrivialIso` verdicts (definition, verdict, tried[], reason, task, date).
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/HomologyBarResolutionBridge.lean` is allowed **only AFTER** the new restatement/API lemmas land, to demote what they freed; `apply` only on a clean tree. Each demoted rw inside a flagged decl must pass the §8 absorber test (wrap the remaining tactics of the block in `with_implicit` on the flag-removed text; it must still elaborate).
+  6. For every marker that **stays**, ensure the ledger holds a cause: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts. Add the four currently-uncovered ones (L173, L377, L335, L338).
+
+  ## Exit criteria
+  - Module green: `lake build CFT.ProfiniteCohomology.HomologyBarResolutionBridge` (and the dependent) clean.
+  - **GATE PASS** (`scripts/port_gate_check.py` / the staging merge gate on the module).
+  - **hidden `ours` = 0** in seamcheck (before and after).
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site annotated with a cause the ledger can hold.
+  - `change` count **not higher** than 4.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+  - Notes record: before/after `set_option`/`erw`/`change` counts, seamcheck hidden/declared before and after, a **per-site outcome table** (reduced / kept+annotated / tagged), `GATE PASS`, and a **Lessons:** block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (branch off `port/cft`; do not push unless asked), leave the task status **open**, and write `notes:` recording exactly which sites were reduced, which remain and why, the current before/after counts, and the next group to attack. Partial honest reduction with the ledger consistent beats a half-finished sweep.
+
+  ---
+  *Attribution for any commit/PR: end commit messages with `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`; end PR descriptions with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.*
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/HomologyBarResolutionBridge.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 11, "erw": 2, "change": 4, "respectTransparency": 9, "heartbeats_or_recdepth": 0}.

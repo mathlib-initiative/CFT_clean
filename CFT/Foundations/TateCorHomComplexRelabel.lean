@@ -92,7 +92,34 @@ noncomputable def restrRelabelHomComplexXIso (e : G₁ ≃* G₂) (H₂ : Subgro
   letI : Fintype ↥(H₂.comap e.toMonoidHom) := Fintype.ofFinite _
   (homRelabelEquiv (compatiblePairSubEquiv e H₂) (restrRelabelResX e H₂ i) B).toModuleIso
 
-set_option backward.isDefEq.respectTransparency false in
+/-- **The restricted resolution relabel component, forward map.**  The forward map of
+`restrRelabelResX e H₂ i` is the degree-`i` component of the chain-level relabel iso
+`completeStandardComplexRestrictedRelabelIso e H₂`; this is the interface consumers use
+instead of unfolding `restrRelabelResX`.
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma restrRelabelResX_hom (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) (i : ℤ) :
+    (restrRelabelResX (k := k) e H₂ i).hom
+      = (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).hom.f i := rfl
+
+/-- **The restricted resolution relabel component, inverse map.**  The inverse of
+`restrRelabelResX e H₂ i` is the degree-`i` component of the inverse of the chain-level
+relabel iso `completeStandardComplexRestrictedRelabelIso e H₂`.
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma restrRelabelResX_inv (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) (i : ℤ) :
+    (restrRelabelResX (k := k) e H₂ i).inv
+      = (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).inv.f i := rfl
+
+/-- **The restricted Hom-complex relabel component, evaluated on an element.**  The
+degree-`i` component `restrRelabelHomComplexXIso e H₂ B i` sends `f` to
+`(restrRelabelResX e H₂ i).inv ≫ (resFunctor e').map f` (the `homRelabelEquiv` engine);
+consumers rewrite with this instead of unfolding `restrRelabelHomComplexXIso`.
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma restrRelabelHomComplexXIso_hom_apply (e : G₁ ≃* G₂) (H₂ : Subgroup G₂)
+    (B : Rep k ↥H₂) (i : ℤ) (f : (completeStandardComplexRestricted (k := k) H₂).X i ⟶ B) :
+    ModuleCat.Hom.hom (restrRelabelHomComplexXIso e H₂ B i).hom f
+      = (restrRelabelResX e H₂ i).inv
+        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map f := rfl
+
 /-- **Uniform differential-commutation square** for the restricted Hom-complex
 relabel.  For any degrees `i j : ℤ`, the degreewise relabel component isos
 intertwine the Hom differentials of the restricted `Hom_{↥H₂}(-, B)` complex (over
@@ -111,26 +138,30 @@ theorem restrRelabelHomComplexXIso_comm (e : G₁ ≃* G₂) (H₂ : Subgroup G�
       = ((((linearYoneda k (Rep k ↥H₂)).obj B).mapHomologicalComplex _).obj
             ((completeStandardResolutionRestricted (k := k) H₂).complex.op)).d i j
         ≫ (restrRelabelHomComplexXIso e H₂ B j).hom := by
-  let : Fintype ↥H₂ := Fintype.ofFinite _
-  let : Fintype ↥(H₂.comap e.toMonoidHom) := Fintype.ofFinite _
-  set φi := restrRelabelResX (k := k) e H₂ i with hφi
-  set φj := restrRelabelResX (k := k) e H₂ j with hφj
   have h : (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
-        ((completeStandardComplexRestricted (k := k) H₂).d j i) ≫ φi.hom
-      = φj.hom ≫ (completeStandardComplexRestricted (k := k) (H₂.comap e.toMonoidHom)).d j i :=
-    ((completeStandardComplexRestrictedRelabelIso (k := k) e H₂).hom.comm j i).symm
-  have key : (completeStandardComplexRestricted (k := k) (H₂.comap e.toMonoidHom)).d j i ≫ φi.inv
-      = φj.inv ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
+        ((completeStandardComplexRestricted (k := k) H₂).d j i) ≫ (restrRelabelResX e H₂ i).hom
+      = (restrRelabelResX e H₂ j).hom
+        ≫ (completeStandardComplexRestricted (k := k) (H₂.comap e.toMonoidHom)).d j i := by
+    have hc := (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).hom.comm j i
+    rw [Functor.mapHomologicalComplex_obj_d] at hc
+    rw [restrRelabelResX_hom, restrRelabelResX_hom]
+    exact hc.symm
+  have key : (completeStandardComplexRestricted (k := k) (H₂.comap e.toMonoidHom)).d j i
+        ≫ (restrRelabelResX e H₂ i).inv
+      = (restrRelabelResX e H₂ j).inv
+        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
           ((completeStandardComplexRestricted (k := k) H₂).d j i) := by
     rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq]
     exact h.symm
   refine ModuleCat.hom_ext (LinearMap.ext fun f => ?_)
-  simp only [restrRelabelHomComplexXIso, ModuleCat.hom_comp, LinearMap.comp_apply,
-    LinearEquiv.toModuleIso_hom]
-  erw [homRelabelEquiv_apply, homRelabelEquiv_apply,
-    completeStandardHomComplexRestricted_d_apply,
-    completeStandardHomComplexRestricted_d_apply]
-  rw [Functor.map_comp, ← Category.assoc, key, Category.assoc]
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+    restrRelabelHomComplexXIso_hom_apply e H₂ B i f,
+    completeStandardHomComplexRestricted_d_apply H₂ B i j f,
+    restrRelabelHomComplexXIso_hom_apply e H₂ B j _,
+    completeStandardHomComplexRestricted_d_apply (H₂.comap e.toMonoidHom) _ i j _,
+    Functor.map_comp (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom)
+      ((completeStandardComplexRestricted (k := k) H₂).d j i) f,
+    ← Category.assoc, key, Category.assoc]
 
 /-- **Restricted-level group-relabel isomorphism of the complete-standard Hom
 complex** (mirror of `relabelStandardHomComplexIso`).  For `e : G₁ ≃* G₂`,
@@ -172,7 +203,29 @@ noncomputable def relabelTransportLift (e : G₁ ≃* G₂) (H₂ : Subgroup G�
         (ComplexShape.down ℤ)).map g
     ≫ (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).hom
 
-set_option backward.isDefEq.respectTransparency false in
+/-- **The standard resolution relabel component, inverse map.**  The inverse of
+`relabelResX e' i` is the degree-`i` component of the forward map of
+`completeStandardComplexRelabelIso e'` (which is `(relabelCompleteStandardComplex e').symm`).
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f {H₁ H₂ : Type u} [Group H₁]
+    [Group H₂] [Finite H₁] [Finite H₂] [DecidableEq H₁] [DecidableEq H₂] (e : H₁ ≃* H₂) (i : ℤ) :
+    (relabelResX (k := k) e i).inv = (completeStandardComplexRelabelIso (k := k) e).hom.f i := rfl
+
+/-- **Degreewise components of the relabel-transported lift.**  In degree `i`, the
+transported lift `relabelTransportLift e H₂ g` is the conjugate
+`(relabelResX e' i).inv ≫ (resFunctor e').map (g.f i) ≫ (restrRelabelResX e H₂ i).hom`
+of the `e'`-transport of `g.f i` by the two degreewise resolution relabel isos.
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma relabelTransportLift_f (e : G₁ ≃* G₂) (H₂ : Subgroup G₂)
+    [Finite ↥H₂] [Finite ↥(H₂.comap e.toMonoidHom)]
+    [DecidableEq ↥H₂] [DecidableEq ↥(H₂.comap e.toMonoidHom)]
+    (g : (completeStandardResolution k ↥H₂).complex ⟶
+      (completeStandardResolutionRestricted (k := k) H₂).complex) (i : ℤ) :
+    (relabelTransportLift e H₂ g).f i
+      = (relabelResX (compatiblePairSubEquiv e H₂) i).inv
+        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f i)
+        ≫ (restrRelabelResX e H₂ i).hom := rfl
+
 /-- **The transported lift covers the identity augmentation.**  Obligation split
 to child `profinite-cohom-18-5-2-1-2-2-1-2-1-1-2-4`.  Route: `Covers` is a pair of
 seam squares at degrees `0` and `-1`; on each the transported lift factors through
@@ -194,36 +247,38 @@ theorem relabelTransportLift_covers (e : G₁ ≃* G₂) (H₂ : Subgroup G₂)
       (𝟙 (Rep.trivial k ↥(H₂.comap e.toMonoidHom) k))
       (relabelTransportLift e H₂ g) := by
   -- The standard-end covering squares (`relabelCompleteStandardComplex` at ↥H-level),
-  -- restated on the `.inv` direction used by `relabelTransportLift`.
-  have hStdAug : (relabelCompleteStandardComplex (k := k) (compatiblePairSubEquiv e H₂)).inv.f 0
+  -- restated on the degreewise components `relabelResX` used by `relabelTransportLift_f`.
+  have hStdAug : (relabelResX (k := k) (compatiblePairSubEquiv e H₂) 0).inv
         ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
             (completeStandardComplex.augmentation k ↥H₂)
-      = completeStandardComplex.augmentation k ↥(H₂.comap e.toMonoidHom) :=
-    completeStandardComplexRelabelIso_hom_f_zero_comp_augmentation (k := k)
+      = completeStandardComplex.augmentation k ↥(H₂.comap e.toMonoidHom) := by
+    rw [relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f]
+    exact completeStandardComplexRelabelIso_hom_f_zero_comp_augmentation (k := k)
       (compatiblePairSubEquiv e H₂)
   have hStdCoaug : completeStandardComplex.coaugmentation k ↥(H₂.comap e.toMonoidHom)
-        ≫ (relabelCompleteStandardComplex (k := k) (compatiblePairSubEquiv e H₂)).inv.f (-1)
+        ≫ (relabelResX (k := k) (compatiblePairSubEquiv e H₂) (-1)).inv
       = (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
-          (completeStandardComplex.coaugmentation k ↥H₂) :=
-    completeStandardComplexRelabelIso_coaugmentation_comp_hom_f_negOne (k := k)
+          (completeStandardComplex.coaugmentation k ↥H₂) := by
+    rw [relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f]
+    exact completeStandardComplexRelabelIso_coaugmentation_comp_hom_f_negOne (k := k)
       (compatiblePairSubEquiv e H₂)
   -- The restricted-end covering squares, restated on the `.hom` direction used by
   -- `relabelTransportLift` (the given lemmas are on `.inv`; conjugate by the iso).
-  have hRestrAug : (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).hom.f 0
+  have hRestrAug : (restrRelabelResX (k := k) e H₂ 0).hom
         ≫ completeStandardComplexRestricted.augmentation (H₂.comap e.toMonoidHom)
       = (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
           (completeStandardComplexRestricted.augmentation H₂) := by
-    rw [← completeStandardComplexRestrictedRelabelIso_inv_f_zero_comp_augmentation (k := k) e H₂]
-    erw [← Category.assoc, ← HomologicalComplex.comp_f, Iso.hom_inv_id, HomologicalComplex.id_f,
-      Category.id_comp]
+    have L := completeStandardComplexRestrictedRelabelIso_inv_f_zero_comp_augmentation (k := k) e H₂
+    rw [← restrRelabelResX_inv] at L
+    exact ((Iso.inv_comp_eq _).mp L).symm
   have hRestrCoaug : (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
           (completeStandardComplexRestricted.coaugmentation H₂)
-        ≫ (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).hom.f (-1)
+        ≫ (restrRelabelResX (k := k) e H₂ (-1)).hom
       = completeStandardComplexRestricted.coaugmentation (H₂.comap e.toMonoidHom) := by
-    rw [← completeStandardComplexRestrictedRelabelIso_coaugmentation_comp_inv_f_negOne
-      (k := k) e H₂]
-    erw [Category.assoc, ← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f,
-      Category.comp_id]
+    have L := completeStandardComplexRestrictedRelabelIso_coaugmentation_comp_inv_f_negOne
+      (k := k) e H₂
+    rw [← restrRelabelResX_inv] at L
+    exact ((Iso.comp_inv_eq _).mp L).symm
   -- The transported covering squares of `g`, unfolded to the complex-level names.
   have hg0 : g.f 0 ≫ completeStandardComplexRestricted.augmentation H₂
       = completeStandardComplex.augmentation k ↥H₂ := by
@@ -248,21 +303,91 @@ theorem relabelTransportLift_covers (e : G₁ ≃* G₂) (H₂ : Subgroup G₂)
           (completeStandardComplexRestricted.coaugmentation H₂) :=
     ((Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map_comp _ _).symm.trans
       (congrArg (fun t => (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map t) hgN1)
+  -- The two seam squares of the transported lift, on its degreewise components.
+  have hAug : (relabelResX (k := k) (compatiblePairSubEquiv e H₂) 0).inv
+        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f 0)
+        ≫ (restrRelabelResX (k := k) e H₂ 0).hom
+        ≫ completeStandardComplexRestricted.augmentation (H₂.comap e.toMonoidHom)
+      = completeStandardComplex.augmentation k ↥(H₂.comap e.toMonoidHom) :=
+    (congrArg (fun t => (relabelResX (k := k) (compatiblePairSubEquiv e H₂) 0).inv
+        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f 0) ≫ t)
+        hRestrAug).trans
+      ((congrArg (fun t => (relabelResX (k := k) (compatiblePairSubEquiv e H₂) 0).inv ≫ t)
+        hgAugRes).trans hStdAug)
+  have hCoaug : completeStandardComplex.coaugmentation k ↥(H₂.comap e.toMonoidHom)
+        ≫ (relabelResX (k := k) (compatiblePairSubEquiv e H₂) (-1)).inv
+        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f (-1))
+        ≫ (restrRelabelResX (k := k) e H₂ (-1)).hom
+      = completeStandardComplexRestricted.coaugmentation (H₂.comap e.toMonoidHom) := by
+    rw [← Category.assoc, ← Category.assoc]
+    exact (congrArg (fun t => (t ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
+        (g.f (-1))) ≫ (restrRelabelResX (k := k) e H₂ (-1)).hom) hStdCoaug).trans
+      ((congrArg (fun t => t ≫ (restrRelabelResX (k := k) e H₂ (-1)).hom) hgCoaugRes).trans
+        hRestrCoaug)
   refine ⟨?_, ?_⟩
   · -- augmentation seam
-    simp only [relabelTransportLift, HomologicalComplex.comp_f,
-      Functor.mapHomologicalComplex_map_f,
-      completeStandardResolutionRestricted, completeStandardResolution, Category.comp_id]
-    erw [Category.assoc, Category.assoc, hRestrAug, hgAugRes]
-    exact hStdAug
+    rw [relabelTransportLift_f, Category.comp_id, Category.assoc, Category.assoc]
+    exact hAug
   · -- coaugmentation seam
-    simp only [relabelTransportLift, HomologicalComplex.comp_f,
-      Functor.mapHomologicalComplex_map_f,
-      completeStandardResolutionRestricted, completeStandardResolution, Category.id_comp]
-    erw [← Category.assoc, hStdCoaug, ← Category.assoc, hgCoaugRes]
-    exact hRestrCoaug
+    rw [relabelTransportLift_f, Category.id_comp]
+    exact hCoaug
 
-set_option backward.isDefEq.respectTransparency false in
+/-- **The `Hom(-, B)` image of a chain map, evaluated on an element.**  For a chain map
+`φ : K ⟶ L` of `ℤ`-graded complexes of `Rep k H`, the degree-`i` component of
+`Hom_H(φ, B)` sends `f : L.X i ⟶ B` to the precomposition `φ.f i ≫ f`.
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma linearYonedaHomComplexMap_f_apply {H : Type u} [Group H]
+    {K L : ChainComplex (Rep k H) ℤ} (φ : K ⟶ L) (B : Rep k H) (i : ℤ) (f : L.X i ⟶ B) :
+    ModuleCat.Hom.hom (((((linearYoneda k (Rep k H)).obj B).mapHomologicalComplex
+        (ComplexShape.down ℤ).symm).map
+          ((HomologicalComplex.opFunctor (Rep k H) (ComplexShape.down ℤ)).map φ.op)).f i) f
+      = φ.f i ≫ f := rfl
+
+/-- **Degreewise components of the restricted Hom-complex relabel iso.**
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma relabelStandardHomComplexRestrictedIso_hom_f (e : G₁ ≃* G₂) (H₂ : Subgroup G₂)
+    (B : Rep k ↥H₂) (i : ℤ) :
+    (relabelStandardHomComplexRestrictedIso e H₂ B).hom.f i
+      = (restrRelabelHomComplexXIso e H₂ B i).hom := rfl
+
+/-- **Degreewise components of the standard Hom-complex relabel iso** (the mirror
+`relabelStandardHomComplexIso`), in the uniform spelling `relabelStandardHomComplexXIso`.
+-- blueprint.tex foundations:tate-def (Def. 1.11) -/
+lemma relabelStandardHomComplexIso_hom_f {H₁ H₂ : Type u} [Group H₁] [Group H₂] [Finite H₁]
+    [Finite H₂] [DecidableEq H₁] [DecidableEq H₂] (e : H₁ ≃* H₂) (B : Rep k H₂) (i : ℤ) :
+    (relabelStandardHomComplexIso e B).hom.f i = (relabelStandardHomComplexXIso e B i).hom := rfl
+
+/-- **The standard Hom-complex relabel component, evaluated on an element.**  The
+degree-`i` component of `relabelStandardHomComplexIso e B` sends `f` to
+`(relabelResX e i).inv ≫ (resFunctor e).map f`.
+-- blueprint.tex foundations:tate-def (Def. 1.11) -/
+lemma relabelStandardHomComplexIso_hom_f_apply {H₁ H₂ : Type u} [Group H₁] [Group H₂]
+    [Finite H₁] [Finite H₂] [DecidableEq H₁] [DecidableEq H₂] (e : H₁ ≃* H₂) (B : Rep k H₂)
+    (i : ℤ) (f : (completeStandardComplex k H₂).X i ⟶ B) :
+    ModuleCat.Hom.hom ((relabelStandardHomComplexIso e B).hom.f i) f
+      = (relabelResX e i).inv ≫ (Rep.resFunctor e.toMonoidHom).map f := by
+  rw [relabelStandardHomComplexIso_hom_f, relabelStandardHomComplexXIso_eq]
+  exact homRelabelEquiv_apply e (relabelResX e i) B f
+
+/-- **The degreewise relabel square of the transported lift.**  For
+`f : (completeStandardResolutionRestricted H₂).complex.X i ⟶ B`, transporting
+`g.f i ≫ f` along `relabelResX e' i` agrees with precomposing the
+`restrRelabelResX e H₂ i`-transport of `f` by the transported lift: the
+`restrRelabelResX` factors of `relabelTransportLift_f` cancel.
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma relabelTransportLift_f_comp_restrRelabelResX_inv (e : G₁ ≃* G₂) (H₂ : Subgroup G₂)
+    [Finite ↥H₂] [Finite ↥(H₂.comap e.toMonoidHom)]
+    [DecidableEq ↥H₂] [DecidableEq ↥(H₂.comap e.toMonoidHom)]
+    (g : (completeStandardResolution k ↥H₂).complex ⟶
+      (completeStandardResolutionRestricted (k := k) H₂).complex) (i : ℤ) {B : Rep k ↥H₂}
+    (f : (completeStandardComplexRestricted (k := k) H₂).X i ⟶ B) :
+    (relabelResX (compatiblePairSubEquiv e H₂) i).inv
+        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f i ≫ f)
+      = (relabelTransportLift e H₂ g).f i ≫ (restrRelabelResX e H₂ i).inv
+        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map f := by
+  rw [relabelTransportLift_f, Functor.map_comp, Category.assoc, Category.assoc,
+    Iso.hom_inv_id_assoc]
+
 /-- **The relabel Hom-complex square for the transported lift.**  Obligation split
 to child `profinite-cohom-18-5-2-1-2-2-1-2-1-1-2-5`.  Both Hom-complex relabel isos
 are built via the same engine `homRelabelEquiv e'` (`.hom f = φ.inv ≫
@@ -285,35 +410,18 @@ theorem relabelTransportLift_homSquare (e : G₁ ≃* G₂) (H₂ : Subgroup G�
               (ComplexShape.down ℤ).symm).map
             ((HomologicalComplex.opFunctor (Rep k ↥(H₂.comap e.toMonoidHom))
                 (ComplexShape.down ℤ)).map (relabelTransportLift e H₂ g).op) := by
-  refine HomologicalComplex.hom_ext _ _ (fun i => ?_)
-  -- Reduce to the resolution-level identity `(*)` at degree `i`.
-  -- Unfold both Hom-complex relabel isos into their engine `homRelabelEquiv` components.
-  simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
-    HomologicalComplex.opFunctor_map_f, Quiver.Hom.unop_op,
-    relabelStandardHomComplexIso, relabelStandardHomComplexRestrictedIso,
-    HomologicalComplex.Hom.isoOfComponents_hom_f, restrRelabelHomComplexXIso,
-    LinearEquiv.toModuleIso_hom]
-  rw [relabelStandardHomComplexXIso_eq]
-  refine ModuleCat.hom_ext (LinearMap.ext fun f => ?_)
-  -- Both `linearYoneda` factors are precomposition; `homRelabelEquiv` unfolds to `φ.inv ≫ res.map`.
-  -- All reductions here are definitional (up to instance transparency).
-  change (relabelResX (compatiblePairSubEquiv e H₂) i).inv
-      ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f i ≫ f)
-    = (relabelTransportLift e H₂ g).f i
-      ≫ (restrRelabelResX e H₂ i).inv
-        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map f
-  -- `relabelTransportLift.f i` is the conjugate
-  -- `relabelResX.inv ≫ res(g.f i) ≫ restrRelabelResX.hom`
-  -- (degreewise, all three factors are `eval`-images of the chain-level relabel isos).
-  have hlift : (relabelTransportLift e H₂ g).f i
-      = (relabelResX (compatiblePairSubEquiv e H₂) i).inv
-        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f i)
-        ≫ (restrRelabelResX e H₂ i).hom := rfl
-  rw [hlift, Functor.map_comp]
-  -- Align the `.complex`-projection aliases so the associativity/cancellation fire,
-  -- then cancel `restrRelabelResX.hom ≫ restrRelabelResX.inv = 𝟙`.
-  dsimp only [completeStandardResolution, completeStandardResolutionRestricted]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  refine HomologicalComplex.hom_ext _ _ (fun i => ModuleCat.hom_ext (LinearMap.ext fun f => ?_))
+  refine (Eq.trans ?_ (relabelTransportLift_f_comp_restrRelabelResX_inv e H₂ g i f)).trans ?_
+  · exact (congrArg (fun φ => ModuleCat.Hom.hom φ f) (HomologicalComplex.comp_f _ _ i)).trans
+      ((ModuleCat.comp_apply _ _ f).trans
+        ((congrArg (ModuleCat.Hom.hom _) (linearYonedaHomComplexMap_f_apply g B i f)).trans
+          (relabelStandardHomComplexIso_hom_f_apply _ B i (g.f i ≫ f))))
+  · exact (linearYonedaHomComplexMap_f_apply (relabelTransportLift e H₂ g) _ i _).symm.trans
+      ((congrArg (ModuleCat.Hom.hom _) ((restrRelabelHomComplexXIso_hom_apply e H₂ B i f).symm.trans
+          (congrArg (fun φ => ModuleCat.Hom.hom φ f)
+            (relabelStandardHomComplexRestrictedIso_hom_f e H₂ B i).symm))).trans
+        ((ModuleCat.comp_apply _ _ f).symm.trans
+          (congrArg (fun φ => ModuleCat.Hom.hom φ f) (HomologicalComplex.comp_f _ _ i).symm)))
 
 /-- **Group-relabel compatibility of the middle transport factor
 `CompleteResolution.homologyIsoOp` of `tateCohomologyCoindIso`.**

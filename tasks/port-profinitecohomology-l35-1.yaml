@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l35-1
 title: "Port 4 ProfiniteCohomology module(s), import level 35, slab 14: ContinuousInfResRecSESGeneric, ContinuousInfResShiftLayerLeft, ContinuousInfResUSideConjDelta, SeamPSylowForward"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l33-2, port-profinitecohomology-l01-4, port-profinitecohomology-l07-1, port-profinitecohomology-l31-1, port-profinitecohomology-l32-1, port-profinitecohomology-l34-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,46 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 35).
+
+  Session 1 (2026-10-03): all four modules ported, green, 0 warnings.
+  - ContinuousInfResRecSESGeneric: `fixedRep A` -> `Rep.quotientToInvariants A` (map row; declaration
+    names such as `fixedRepCoeffSystem` kept). Tagged `@[implicit_reducible]` (wrappers: functor
+    image / composite / Functor.mk / functorEquivalence image / `.X₁ .X₂ .X₃` projections):
+    layerKerInfSCObjΦ, layerKerInfSCMapΦ, layerKerInfRecSCFunctorΦ, layerKerInfRecShortComplexΦ,
+    layerKerInfLeftΦ/MidΦ/RightΦ. The 233-line `layerKerInfSCMapΦ_comp` (rule 7 > 200) was split into
+    rfl API lemmas `layerKerInfSCMapΦ_τ₁/τ₂/τ₃`, three leg laws `layerKerInfSCMapΦ_τᵢ_comp` (~30 lines
+    each) and a 4-line `ShortComplex.hom_ext` assembly; the `have e1 := rfl` ladders are gone.
+    `layerKerInfSCMapΦ_id` now reads the change morphism through `kerInflationRecShortComplexChange_τᵢ`
+    (needs_ours empty); its `.types` marker stays (the `Rep.res id` motive).
+  - ContinuousInfResShiftLayerLeft: `map_hom_congr` -> `groupCohomology.map_congr` (map row; binder
+    order per TechDebt §C8 — passed positionally, no named φ/ψ); `fixedRep B` -> `Rep.quotientToInvariants B`;
+    `rw [kerInflationShiftFunctorChange]` -> `rw [kerInflationShiftFunctorChange_eq]` (it is now an
+    abbrev over a NatTrans component). Tagged: layerInfResShiftLeftCoeffMap, layerInfResShiftLeftInflMap,
+    layerInfResShiftLeftObj, layerInfResShiftLeftMap, layerInfResShiftLeft, layerInfResShiftInfApp,
+    layerInfResShiftInf, layerKerInfRightKernelObjIso. Three port-source markers dropped (not
+    load-bearing after the tags); `layerKerInfRightMap_comp_ι` keeps its marker. One of two `erw` -> `rw`
+    (via `← evaluation_obj_map`); the other kept (comment in the proof). Declared + annotated:
+    layerInfResShiftLeftInflMap_refl/_comp (layerInfResShiftCoeffIncl, verdict cited).
+    `shiftUpChange_comp_fixedIncl_eq` rewritten pointwise through `indChange_hom_apply` /
+    `indMap_hom_apply` (verdict CFT.Foundations.indChange: api-lemma).
+  - ContinuousInfResUSideConjDelta: added to tasks/sources/reshaped_modules.json (CONTCOHOM_TOPREP §2):
+    homogeneousCochains functor -> `TopRep.homogeneousCochains` + `homogeneousCochainsFunctor`,
+    `continuousCohomology k ↥U m).obj` -> `continuousCohomology m`, `Action.res c_σ` ->
+    `TopRep.resFunctor (contHom c_σ)`; `uSideConjForgottenNatTrans` built componentwise. Names, hypotheses
+    kept, nothing dropped. The port-source `maxHeartbeats 400000` is no longer needed (removed).
+    Tagged uSideForgottenδConj (composite of three maps).
+  - SeamPSylowForward: `CFT.Foundations.tateδ` -> `TateCohomology.δ` (map row); `Set.mem_setOf_eq` ->
+    `Set.mem_ofPred_eq`. Both branch theorems declared + annotated citing the tateProfinite verdict.
+  - `omit` lines added only where the unused-section-variable linter fired (instances genuinely unused).
+
+  Lessons:
+  - Next time, when an `open X (a b c)` line names one retired constant, expect *every* name in it to
+    report "Unknown identifier": fix the open line first, the other errors are cascades.
+  - Next time, run the marker-removal probe (delete every `set_option … in`, rebuild once, restore the
+    ones whose declarations error) after tagging the module's wrappers: here it dropped 3 of 4 markers in
+    ShiftLayerLeft in one build.
+  - Next time a > 200-line proof is three copies of one leg pattern over `ShortComplex.hom_ext`, extract
+    per-leg `_τᵢ` rfl API lemmas plus per-leg `_τᵢ_comp` laws: mechanical, and it also removes the
+    `have e := rfl` ladders the checker flags.
+  - Watch for `omit … in` placement: it must precede the docstring (above any `-- blueprint` line that
+    follows the docstring), else "unexpected token 'omit'; expected 'lemma'".

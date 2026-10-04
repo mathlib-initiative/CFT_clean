@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-normsnakeseammorphism-1
 title: 'Debt reduction: CFT/ProfiniteCohomology/NormSnakeSeamMorphism.lean — 3 set_option, 10 erw: upstream cokernel-iso naturality
   + homMk restructure'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'NormSnakeSeamMorphism.lean (211 lines, landed) carries 3 scoped core set_options (all backward.isDefEq.respectTransparency.types=false)
@@ -86,3 +86,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 10, "change": 0, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Completed 2026-10-03 (worker session 1).
+  Counts: before 3 set_option (respectTransparency.types) / 10 erw rewrites (6 `erw` lines incl. comments, 4 erw tactic
+  lines; `git show port/cft:<file> | grep -c erw`) / 0 change. After: 0 set_option / 0 erw (rewrites and lines) / 0 change
+  (`grep -nE "erw|set_option|^ *change" CFT/ProfiniteCohomology/NormSnakeSeamMorphism.lean` matches only prose
+  "change-of-group"). seamcheck: 8 checked, 8 ok, hidden ours 0, declared 0. sigdiff vs port/cft: rule 5 OK.
+  Per-site outcome (all fixed, none annotated):
+    102 `_f` flag            fixed — proof restated, cancels the epi `(normSnakeInput hT).v₂₃.τ₁` instead of
+                                     `π₁.map (cokernel.π (normVert T))`, so no πᵢ.map/normCoinvariantsToInvariants clash
+    115/116 `_f` erw ×4      fixed — plain `rw [reassoc_of% normSnakeL₃X₁Iso_τ_π, cokMapN, cokernel.π_desc,
+                                     ← assoc, v₂₃.comm₁₂, assoc, normSnakeL₃X₂Iso_τ_π]; rfl` (rfl passes .implicit)
+    120 `_g` flag            fixed — twin (v₂₃.τ₂, v₂₃.comm₂₃, normSnakeL₃X₃Iso_τ_π)
+    130/131 `_g` erw ×4      fixed — twin
+    138 def flag             fixed — squares extracted to `snakeInputHomNegOneL₃_comm₁₂/₂₃` (sibling idiom);
+                                     verdict dashboard/definitions/CFT.ProfiniteCohomology.snakeInputHomNegOneL₃.json
+                                     (restructured); leave-out rebuild green
+    176/195 def erw ×2       fixed — gone with the e1/e2/hf ladders
+  API added (new declarations, no port-source statement touched): `normSnakeL₃X₂Iso_τ_π`, `normSnakeL₃X₃Iso_τ_π`
+  (twins of NormSnake's `normSnakeL₃X₁Iso_τ_π`; term proofs `PreservesCokernel.π_iso_hom πᵢ (normVert T)` pass
+  .implicit), `snakeInputHomNegOneL₃_comm₁₂`, `snakeInputHomNegOneL₃_comm₂₃`. normSnakeL₃X₂Iso/X₃Iso verdicts
+  (tagged, port-profinitecohomology-l02-4) cited, not rewritten. The planned upstream
+  `preserves_cokernel_iso_comp_cokernel_map` route and `πᵢ_map_normVert` junctions were not needed.
+  Lessons:
+  - Next time a `PreservesCokernel.iso G f` proof needs `erw [π_iso_hom]`, cancel the epi in its snake-input
+    spelling (`S.v₂₃.τᵢ`) and use a `S.v₂₃.τᵢ ≫ iso.hom = cokernel.π _` lemma plus `S.v₂₃.comm₁₂/₂₃`: the
+    `πᵢ.map (normVert T)` vs `N_{Xᵢ}` cokernel-type clash never appears, so neither the flag nor `erw` is needed.
+  - Next time a `homMk` square inside a def needs a flag / `erw`, read the `rw` error's "not type-correct under
+    `implicit`" note before blaming instances: here the motive was ill-typed (a component typed at
+    `(tateCohomologyFunctor 0).obj` composed against `snakeInput … .L₃.X₁`), not a Fintype clash. Stating the
+    square as a lemma in the component spelling and passing it as the `comm` argument removes both.
+

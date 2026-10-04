@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.snakeInputHomNegOneL₃",
+ "verdict": "restructured",
+ "tried": [
+  {
+   "fix": "extracted the two `ShortComplex.homMk` squares into the Prop lemmas `snakeInputHomNegOneL₃_comm₁₂` / `snakeInputHomNegOneL₃_comm₂₃`, stated with the Tate row map spelled `(tateCohomologyFunctor 0).map T.f/g` (so they are well-typed at `.implicit`), proved by plain `rw` from `tateZeroCokernelIso_naturality` and `normSnakeL₃X₁Iso_hom_cokernelMap_f` / `normSnakeL₃X₂Iso_hom_cokernelMap_g`; the def passes them as its `comm₁₂`/`comm₂₃` arguments, exactly as the sibling `tateNormSnakeHomF₁` passes `tateOpcyclesIsoNegOne_naturality`",
+   "outcome": "worked: the def-level `set_option backward.isDefEq.respectTransparency.types false in` and both in-body `erw [e2]` (with their e1/e2/hf `rfl` ladders) are gone; the old in-body failure was `rw [Category.assoc]` on a motive ill-typed at `.implicit` (`(tateZeroCokernelIso T.X₁).inv : (tateCohomologyFunctor 0).obj T.X₁ ⟶ _` composed where `(snakeInput …).L₃.X₁` was expected), not the Fintype instance the old comment suspected",
+   "evidence": "leave-out rebuild: `lake build CFT.ProfiniteCohomology.NormSnakeSeamMorphism` green with no flag on the def; seamcheck on the module: 8 checked, 8 ok, hidden ours 0 (.lake/seams.json); full `lake build` green"
+  }
+ ],
+ "reason": "The only remaining identification is the statement-level one of `ShortComplex.homMk` (snake-input `L₃.f` vs `(tateCohomologyFunctor 0).map T.f`, Mathlib's `snakeInput`/`homologyFunctor` presentation), taken by elaboration exactly as in `tateNormSnakeHomF₁`; no proof step of ours unfolds anything.",
+ "task": "port-debt-profinitecohomology-normsnakeseammorphism-1",
+ "date": "2026-10-03"
+}

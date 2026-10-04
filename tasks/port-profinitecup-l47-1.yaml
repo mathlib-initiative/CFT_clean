@@ -59,3 +59,46 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 47).
+  2026-10-04 (worker, port-profinitecup-l47-1): all six modules ported, green, 0 warnings (the licensed
+  `OPERATOR-ACCEPTED` sorry of `profiniteLayerCup_layerRes_compat_id` kept verbatim, comment wrapped).
+  Retired names repointed (map rows, no map entry added): `fixedRep`/`CFT.ProfiniteCohomology.fixedRep` →
+  `Rep.quotientToInvariants`; `(CFT.)Foundations.tateCohomology(Functor)` → `tateCohomology(Functor)`;
+  `(CFT.)(Foundations.)tateδ` → `TateCohomology.δ`; `map_hom_congr hf _ _ hφ n` → `groupCohomology.map_congr hf hφ n`.
+  Repointing made four rewrites of `ResCupCompat` redundant (`fixedRep` was an abbrev, so `simp` now merges the
+  tensor slot and clears the `eqToHom`s itself): the dropped steps were an `erw [tensorHom_comp_tensorHom_assoc]`,
+  two no-progress `simp only`/`dsimp only` and an `erw [Category.comp_id]`, all inside the sorry'd proof's prefix.
+  File-level `attribute [local instance] Fintype.ofFinite` (ResCupCompat) → private named local instance.
+  All maxHeartbeats flags obsolete (removed); two `respectTransparency.types` markers in CompatDeltaFstLCCore were
+  unneeded (removed); every other marker is load-bearing (removing it breaks the build).
+  erw: `sweep_erw.py run --files ProfiniteCup/ResCupCompat` demoted 7 of 8; the survivor `erw [Category.comp_id]`
+  in `profiniteCup_compat_res` is commented.
+  API repoints: `unSurjColumn_f_comp_layerUniversalNormsSubtype` closes with
+  `unSurjColumnResidualLayerRepIso_hom_coe` (verdict restructured); new rfl API
+  `tateProfiniteResNatTrans_app` (TateRestrictionLimitAssembly) replaces the `have hcoeff' : … := hcoeff`
+  defeq restatement in `profiniteCup_compat_res` (verdict api-lemma).
+  Verdicts written: resResSymmIso, resLayerCoeffK (difficult: element API does not fire on the
+  `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers; evidence `.lake/scratch/T2.lean`),
+  tateProfiniteResNatTrans (api-lemma). Declared + annotated (cause construction): CompatDeltaFstLCCore
+  `profiniteLayerCup_delta_fst_lc_core`; CompatLayerDeltaBothPosLC `profiniteLayerCup_delta_both_pos_neg_ses`;
+  CompatLayerDeltaBothSeamPosLC `profiniteLayerCup_delta_both_ses`; ResCupCompat `res_relabel_fixedInclRes_eq_layerRes`,
+  `tateLayerRelabel_fixedInclRes_commute`, `cupCoeff_resResSymmIso_tensorCoeff_id`,
+  `cupCoeff_tateLayerRelabelIso_tensorCoeff_id`, `tensorCoeff_fixedInclRes_naturality`,
+  `resLayerCoeffK_tensorCoeff_naturality`, `resCup_fixedInclRes_fold`, `resLayerCoeffK_cup_fold`.
+  Long proofs: extracted `unLayerTensorPairing_sq_left` (CompatDeltaFstLCCore), `braided_pairing_squares`
+  (CompatLayerDeltaBothPosLC), reused `layer_pairing_squares` (Compat), four `have ePLC : profiniteLayerCup … := rfl`
+  restatements → `rw [profiniteLayerCup]`; the sorry'd res-cup core's RUN diary (650 comment lines) condensed to a
+  pointer to port-source. Every proof > 40 lines carries the three-questions comment. Still > 200 (parked,
+  needs_review): `profiniteCup_delta_both_posDisc_neg_m2` (~330) and `profiniteCup_delta_both_posDisc_neg` (~610)
+  in CompatDeltaBothPosDisc — follow-up `port-profinitecup-l47-1-1` (extract the shared hE1/hE2 connection).
+  Lessons:
+  - Next time a lint-fix script both deletes text (unused simp args spanning newlines) and inserts lines (`omit … in`),
+    compute insertion indices AFTER the deletions: here one `omit` landed inside a docstring.
+  - Next time an uncaptured hidden row's ours-blocked check runs > 10 min (here `resCup_fixedInclRes_fold`), declare
+    and annotate it instead of waiting: declared uncaptured rows are not re-judged by the gate, and the annotation
+    records the unminimised `ours` part honestly.
+  - Watch for `rw [foo]` with an explicit Prop argument that only appears inside `eqToHom h`: the side goal is
+    closed by unification at the next `exact`, so the multiGoal linter fires; pass the argument (`foo … (by congr 1)`).
+  - Next time a port repoints an `abbrev` alias (`fixedRep`), expect later `erw`/`simp` steps to become no-ops
+    (the alias was what kept the two spellings apart): delete the dead step, do not re-tune it.
+  - Statement-level named `haveI h : P := …` binders trip `linter.unusedVariables`; renaming changes the textual
+    sigdiff, so use `set_option linter.unusedVariables false in` with a comment (precedent: TateCorestrictionNaturality).

@@ -4745,9 +4745,9 @@
    "HomologicalComplex.HomologySequence.snakeInput",
    "groupCohomology.cochainsFunctor"
   ],
-  "note": "Kernel-comparison identity for the inflation-kernel shift iso. The `ours` part of this seam is gone: `CFT.Foundations.shiftUpShortComplex`, `CFT.Foundations.shiftUpFunctor` and `CFT.Foundations.conjEndo` are now all `@[implicit_reducible]` (dashboard/definitions/CFT.Foundations.{shiftUpShortComplex,shiftUpFunctor,conjEndo}.json, verdict `tagged`), and seamcheck's minimised load-bearing set for this theorem contains only Mathlib constants (.lake/seams-a.json, task port-profinitecohomology-l01-2-2-1). The marker is KEPT because the proof does not elaborate without it: removing it makes the closing `erw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]` step report `simp made no progress`; the `slice_lhs`/`kernel.lift_ι` peeling is elaborated against Mathlib's `kernel`, `SnakeInput.L₂'` and `groupCohomology` spellings. The three `erw`s are pre-existing (documented in the proof's own comment: the `hasKernel_iso_comp` instance blocks whole-chain `rw`/`simp`).",
-  "task": "port-profinitecohomology-l01-2-2-1",
-  "date": "2026-09-30"
+  "note": "Kernel-comparison identity for the inflation-kernel shift iso; seamcheck needs Mathlib constants only (.lake/seams.json, task port-debt-foundations-inflationrestriction-1-1). The marker is KEPT: without it the `simp only [Iso.trans_hom, …, kernelIsIsoComp_inv, Category.assoc]` after `unfold kerInflationShiftIso` reports `simp made no progress` (target not type-correct at `.implicit`). The six `erw` rewrites (three under `slice_lhs`, then `Category.assoc`, `IsIso.inv_hom_id`, `Category.comp_id`, split one per line) are KEPT: each also compiles as plain `rw` under the flag, but each fails the strict re-test `set_option backward.isDefEq.respectTransparency true in with_implicit rw [_]` (for the `slice_lhs` ones: the whole `slice_lhs … => rw [_]` wrapped), e.g. `Did not find an occurrence of the pattern ?f ≫ 𝟙 ?m` against `kernel.ι (inf A H (m + 1 + 1)) ≫ 𝟙 (groupCohomology (invSESa A H).X₁ (m + 1 + 1))` — the `(Rep.quotientToInvariantsFunctor k H).obj A` object label (Mathlib, not reducible) behind the tagged `invSESa`/`shiftUpInvariantsShortComplex`.",
+  "task": "port-debt-foundations-inflationrestriction-1-1",
+  "date": "2026-10-04"
  },
  "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::kerInfShiftKerComp_comp_zero": {
   "cause": "upstream",
@@ -4804,22 +4804,25 @@
  "CFT.Foundations.InflationRestriction::upstream::resH0NatIso_hom_conjEndo_comm": {
   "cause": "upstream",
   "needs": [
+   "Eq.mpr",
    "Representation.ofQuotient",
    "Quotient.liftOn'",
    "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.eqToHom",
    "LinearMap.restrict",
+   "groupCohomology.functor",
+   "Quotient.mk",
    "LinearMap.domRestrict",
-   "LinearMap.codRestrict",
    "Con.liftOn",
+   "Submodule.subtype",
+   "LinearMap.codRestrict",
    "Con.lift",
    "groupCohomology.shortComplexH0",
-   "groupCohomology.functor",
-   "LinearMap.intertwiningMap_of_isIntertwiningMap",
-   "Submodule.subtype"
+   "LinearMap.intertwiningMap_of_isIntertwiningMap"
   ],
-  "note": "Degree-0 `G/H`-equivariance of `H⁰(H, -) ≅ (-)ᴴ`. The `ours` part of this seam is gone: `CFT.Foundations.shiftUpShortComplex`, `CFT.Foundations.shiftUpFunctor` and `CFT.Foundations.conjEndo` are now all `@[implicit_reducible]` (dashboard/definitions/CFT.Foundations.{shiftUpShortComplex,shiftUpFunctor,conjEndo}.json, verdict `tagged`), and seamcheck's minimised load-bearing set for this theorem contains only Mathlib constants (.lake/seams-a.json, task port-profinitecohomology-l01-2-2-1). Its marker was DELETED in that task (the proof elaborates without it) — tagging `CFT.Foundations.conjEndo` `@[implicit_reducible]` was exactly the fix. The residual constants are Mathlib's residual-action plumbing (`Representation.ofQuotient` through `Con.lift`/`Quotient.liftOn'`, `LinearMap.restrict`-family, `groupCohomology.shortComplexH0`). Nothing for us to fix at a definition.",
-  "task": "port-profinitecohomology-l01-2-2-1",
-  "date": "2026-09-30"
+  "note": "Degree-0 `G/H`-equivariance of `H⁰(H, -) ≅ (-)ᴴ`. Hidden seam with Mathlib-only needs (seamcheck .lake/seams.json, task port-debt-foundations-inflationrestriction-1-1): Mathlib's residual-action plumbing (`Representation.ofQuotient` through `Con.lift`/`Quotient.liftOn'`, the `LinearMap.restrict` family, `groupCohomology.shortComplexH0`, the `groupCohomology.functor`/`Rep.quotientToInvariantsFunctor` object labels, the `eqToHom` transport). The former `erw [hmap]` is gone: the step now goes elementwise (`ModuleCat.hom_ext`, `LinearMap.ext`, `refine (groupCohomology.map_H0Iso_hom_f_apply (conjHom H σ) (conjCoeff X H σ) x).trans ?_`), and `simp only [conjCoeff, …]` was dropped (TechDebt §C9). `rw [hmap]` failed because the goal spells the middle object `groupCohomology.H0 _` where `map_H0Iso_hom_f` has `groupCohomology _ 0`, and the monoid instance path differs (`SubmonoidClass.toMonoid` vs `Subgroup.toGroup`). No CFT constant is load-bearing (`conjEndo`, `conjCoeff` are `@[implicit_reducible]`).",
+  "task": "port-debt-foundations-inflationrestriction-1-1",
+  "date": "2026-10-04"
  },
  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda": {
   "cause": "upstream",
@@ -8592,15 +8595,6 @@
    "Representation.IntertwiningMap.id"
   ],
   "note": "The STATEMENT is not type-correct at `.implicit`: its second factor `groupCohomology.map (Subgroup.inclusion le_top) (𝟙 (Rep.res H.subtype A))` uses `𝟙 (Rep.res H.subtype A)` as a morphism out of `Rep.res (Subgroup.inclusion le_top) (Rep.res ⊤.subtype A)`, which is the same object only after unfolding `MonoidHom.comp`/`Rep.res` (statement fixed by port-source). Flag-off: `rw [← groupCohomology.map_comp]` → `Did not find an occurrence of the pattern map ?f ?φ ?n ≫ map ?g ?ψ ?n … The target expression is not type-correct under the implicit transparency level` (`Application type mismatch: 𝟙 (Rep.res H.subtype A) … expected … Rep.res (Subgroup.inclusion ⋯) (Rep.res ⊤.subtype A)`). Tried the prescribed `exact groupCohomology.map_congr (Subgroup.subtype_comp_inclusion le_top).symm (by rw [Functor.map_id, Category.comp_id]) n` closer: the preceding `rw` already fails identically. seamcheck needs (minimised): LinearMap.ofClass, MonoidHom.mk', Subgroup.subtype, Representation.IntertwiningMap.comp, Subgroup.inclusion, Representation.IntertwiningMap.id.",
-  "task": "port-debt-foundations-inflationrestriction-1",
-  "date": "2026-10-03"
- },
- "CFT.Foundations.InflationRestriction::backward.isDefEq.respectTransparency=false::transgressionHigher_resToInvariantsHigher": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.quotientToInvariantsFunctor"
-  ],
-  "note": "seamcheck: the stored proof term passes the `.implicit` re-check (row OK while declared), so the marker is elaboration-only. Flag-off: case m+2 `simp` → `simp made no progress … target not type-correct under implicit`: `ModuleCat.Hom.hom (shiftUpInvariants_δ A H ⋯ (m + 2))` typed at `groupCohomology (shiftUpInvariantsShortComplex A H).X₃ (m + 2)` vs the `(shiftUp A).quotientToInvariants H` spelling of the composite (`Rep.quotientToInvariantsFunctor`, not convention). The `_apply_val` API route of the task plan was not attempted this session.",
   "task": "port-debt-foundations-inflationrestriction-1",
   "date": "2026-10-03"
  },

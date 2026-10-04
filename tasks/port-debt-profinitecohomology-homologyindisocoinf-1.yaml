@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologyindisocoinf-1
 title: 'Debt reduction: CFT/ProfiniteCohomology/HomologyIndIsoCoinf — 14 set_option, 0 erw: barComplex/coinvariants junction
   lemmas, else record causes'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'HomologyIndIsoCoinf carries 14 dashboard-counted core set_option markers (4 respectTransparency, 4 maxRecDepth,
@@ -105,3 +105,48 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 14, "erw": 0, "change": 2, "respectTransparency": 4, "heartbeats_or_recdepth": 10}.
+  
+  Outcome (2026-10-04, worker session). Counts before -> after: core set_option 14 -> 11
+  (respectTransparency 4 -> 4, maxRecDepth 4 -> 2, maxHeartbeats 6 -> 5); erw 0 -> 0 (one comment token);
+  change 2 -> 2. Seamcheck (.lake/seams-before.json, before): 11 FAIL, 7 declared, 4 hidden, hidden ours 0
+  (the 4 hidden rows need only convention-set Mathlib constants: groupHomology.functor, Representation.trivial).
+  After (.lake/port-seams.json): 11 FAIL, declared 7 -> 6, hidden 4 -> 5, hidden ours 0. The extra hidden row is
+  the RELOCATED `coinflation_slide_compat_seam_shapiro` (its dead maxHeartbeats marker was what declared it; it
+  still FAILs on `groupHomology.functor` only), annotated `…::upstream::coinflation_slide_compat_seam_shapiro` —
+  not a reduction. The eq_D/compat maxRecDepth removals do not move rows: their declared status is carried by
+  their respectTransparency marker (gate confirms). sigdiff `rule 5 OK` (1 file). Full lake build green; GATE result in summary.
+  Per-site table (port/cft line numbers):
+  | 105 autoImplicit coinflationRelabelMap | kept (uncounted, signature guard) |
+  | 158 maxRecDepth toCoinvariantsMkQ_..._eq_indChangeOfGroupMap | kept, annotated-construction (pre-existing); re-measured: max recursion at the `change` |
+  | 324 RT coinflationIndBaseChange_normalForm_mediation | kept, annotated-upstream (pre-existing) |
+  | 424 RT eq_comp | kept, annotated-construction (pre-existing); removal fails at `rw [chainsMap_f_single]` (def-body composite `toCoinvariantsMkQ ≫ (resFunctor (mk' U)).map _` ill-typed at .implicit: `toCoinvariants · U` vs `res (mk' U) (quotientToCoinvariants · U)`) |
+  | 425 maxRecDepth eq_comp | kept, annotated-construction (new key); without it: max recursion at the `key` change |
+  | 484 maxRecDepth eq_D | REMOVED (dead; lake build green) |
+  | 485 RT eq_D | kept, annotated-construction (note updated); without it `rw [Iso.inv_comp_eq]` fails: `inhomogeneousChainsIso.inv` over `barComplex k G` vs `(barResolution k G).complex` |
+  | 663 maxHeartbeats compat | kept, annotated-upstream (new key); without it isDefEq timeout at 200000 |
+  | 665 maxRecDepth compat | REMOVED (dead) |
+  | 666 RT compat | kept, annotated-upstream (pre-existing) |
+  | 755 maxHeartbeats 400000 _sealed | kept, annotated-construction (new key, corLayerIndCoeff); without it whnf timeout |
+  | 791 maxHeartbeats _functorForm_sealed | kept, annotated-construction (pre-existing) |
+  | 872 maxHeartbeats _sealed2 | kept, annotated-construction (new key: corLayerShapiroCoeff, indIsoShapiroSealed); isDefEq timeout without it |
+  | 899 maxHeartbeats _sealed3 | kept, annotated-construction (new key: indIsoKSealed, corLayerIndCoeff); isDefEq timeout without it |
+  | 955 maxHeartbeats coinflation_slide_compat_seam_shapiro | RELOCATED (dead flag removed; hidden row on `groupHomology.functor` → `…::upstream::coinflation_slide_compat_seam_shapiro`) |
+  Group 1 junction lemma not attempted beyond diagnosis: both RT seams are Mathlib-presentation (Rep.barResolution
+  is a plain def with `complex := barComplex k G`; Rep.toCoinvariants vs Rep.ofQuotient) and live in the def bodies of
+  coinflationRelabelNormalFormChainMap / coinflationIndBaseChangeNormalFormChainMap; an object-equality `rw` junction
+  would introduce eqToHom/motive problems, and restructuring the body (insert Rep.resOfQuotientIso.inv, an abbrev
+  Iso.refl) changes the composite named in a statement. Next step if someone resumes: restate the def body via
+  `Rep.resOfQuotientIso` and add a bridging lemma so the theorem statement is untouched.
+  Lessons:
+  - Next time, test marker removal by re-compiling with ALL candidate flags removed in one scratch file
+    (`lake env lean -DmaxSynthPendingDepth=3 <scratch>`; ~95 s here) — per-decl errors are independent, so one run
+    measures every flag; then confirm with `lake build`. Three "load-bearing after both sweeps" flags were dead.
+  - Next time, watch for "Unknown identifier" in a scratch run: it means an upstream declaration's *statement*
+    failed (heartbeat timeout), not that the consumer needs its flag — rerun with the upstream flag kept.
+  - Next time, run seamcheck in the background (`nohup … &`): on this 1000-line module it took ~16 min (> the 600 s
+    bash cap).
+  - Next time, before reporting a removed marker as a reduction, check whether it was the row's ONLY declaration
+    (seamcheck `declared` before/after): if the row still FAILs on Mathlib-only constants it is RELOCATED and needs a
+    `<Module>::upstream::<decl>` annotation (PORT_STANDARD rule 6; precedent Deflation::upstream::…_mono).
+  - Next time, watch for a paired maxRecDepth on a respectTransparency theorem: the flags are independent; the depth
+    one was dead in 2 of 3 pairs here.

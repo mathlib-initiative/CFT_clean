@@ -481,7 +481,6 @@ theorem coinflationRelabelNormalFormChainMap_eq_comp :
   rw [coinflationRelabelNormalFormChainMap, coinflationIndBaseChangeNormalFormChainMap, key]
   simp only [Category.assoc]
 
-set_option maxRecDepth 8000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Collapse of the K-side mediating chain map `Φ_K` to the cross-group res-based
 normal-form chain map `D`.**
@@ -662,7 +661,6 @@ theorem coinflationRelabel_normalForm_mediation :
 -- guidance and to keep margin as the `simp`/Shapiro API evolves.
 set_option maxHeartbeats 800000 in
 -- Heartbeat budget: measured cost and reason in the comment block above.
-set_option maxRecDepth 8000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Cross-quotient compatibility of Shapiro's `groupHomology.indIso` with
 coinflation across `QuotientGroup.mk' U : G → G ⧸ U`.**
@@ -952,9 +950,9 @@ theorem coinflation_functorMap_indIsoShapiro_assoc :
           ≫ (indIsoShapiroSealed A U K n).hom :=
   Category.assoc _ _ _
 
-set_option maxHeartbeats 800000 in
 -- Forming the left-grouped LHS on the sealed carriers (see the comment block above
--- `coinflation_functorMap_indIsoShapiro_assoc`) still elaborates every `≫` seam once.
+-- `coinflation_functorMap_indIsoShapiro_assoc`) elaborates every `≫` seam once; with both
+-- cores sealed this fits the default heartbeat budget.
 attribute [local irreducible] corLayerShapiroCoeff corLayerIndCoeff in
 /-- **Both-cores-sealed slide/compat seam lemma.**  With BOTH cores
 `corLayerShapiroCoeff` and `corLayerIndCoeff` sealed `local irreducible`, every carrier

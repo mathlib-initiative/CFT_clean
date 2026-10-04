@@ -5783,7 +5783,7 @@
    "CFT.ProfiniteCohomology.indChangeOfGroupMap",
    "CFT.ProfiniteCohomology.Df"
   ],
-  "note": "Marker inherited from port-source (with maxRecDepth 8000; both needed: the all-options-removed scratch compile fails at the first `rw`). The proof consumes the generator formulas `indChangeOfGroupMap_hom_mk` and `indChangeOfGroup_chainNaturality_gen`; the residual unfolding is of the cross-group normal-form map `D`'s components. What-if with every CFT definition of the module allowed to unfold: still FAIL on Mathlib constants (the `barComplex`/`(barResolution k G).complex` object seam documented in the proof). Verdicts: DfUnderlying and indBaseChangeUnderlying api-lemma (port-slab-02-fix-1), indChangeOfGroupMap and Df api-lemma (this task).",
+  "note": "Marker inherited from port-source (the paired `maxRecDepth 8000` proved dead and was removed by task port-debt-profinitecohomology-homologyindisocoinf-1; without this marker the scratch compile fails at `rw [Iso.inv_comp_eq]`: `(inhomogeneousChainsIso ·).inv` over `barComplex k G` is not type-correct at `.implicit` against `(barResolution k G).complex`). The proof consumes the generator formulas `indChangeOfGroupMap_hom_mk` and `indChangeOfGroup_chainNaturality_gen`; the residual unfolding is of the cross-group normal-form map `D`'s components. What-if with every CFT definition of the module allowed to unfold: still FAIL on Mathlib constants (the `barComplex`/`(barResolution k G).complex` object seam documented in the proof). Verdicts: DfUnderlying and indBaseChangeUnderlying api-lemma (port-slab-02-fix-1), indChangeOfGroupMap and Df api-lemma (this task).",
   "task": "port-profinitecohomology-l08-2",
   "date": "2026-10-02"
  },
@@ -8969,5 +8969,70 @@
   "note": "Crosses `groupCohomology X n` vs `(groupCohomology.functor k G n).obj X` and `tateCohomology` vs `(tateCohomologyFunctor n).obj` (Mathlib functor-object spellings); without the flag the assembly fails ('unsolved goals' at the `hiso` step, then 'did not find an occurrence').",
   "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = HomologicalComplex.homologyFunctor, inhomogeneousCochains.d, Inhabited.default, HMul.hMul, groupCohomology, groupCohomology.functor, tateComplexFunctor, tateCohomologyFunctor. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
   "task": "port-debt-foundations-taterescorbridge-1"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=400000::indIso_coinflation_corLayer_compat_sealed": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerIndCoeff"
+  ],
+  "note": "Statement-elaboration heartbeat marker (inherited, measured 311277 hb by `#count_heartbeats`; re-measured this task: removing it fails with `(deterministic) timeout at whnf, maximum number of heartbeats (200000)` at the closing `exact`, scratch compile .lake/scratch/HIIC4.lean). The proof is a single `exact indIso_coinflation_corLayer_compat`, reconciling the sealed-carrier statement (`coinflationHomology (corLayerIndCoeff A K) U n`, `quotientToCoinvariantsIndCorLayerIsoSealed`) with the raw `Rep.ind K.subtype …` one by one delta of the deliberate seal `corLayerIndCoeff`. Sealing it `local irreducible` here breaks that delta bridge; tagging it defeats the seal. Verdict api-lemma (dashboard/definitions/CFT.ProfiniteCohomology.corLayerIndCoeff.json).",
+  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=800000::indIso_coinflation_corLayer_compat": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomologyIso",
+   "groupHomology.indIso",
+   "groupHomologyIsoTor",
+   "Rep.barResolution",
+   "Representation.ind",
+   "CategoryTheory.Functor.leftDerived",
+   "CategoryTheory.ProjectiveResolution.isoLeftDerivedObj"
+  ],
+  "note": "Heartbeat marker paired with the theorem's `respectTransparency` marker (same upstream cause, same `needs`: the bar-resolution / `Tor` presentation of `groupHomology` and `groupHomology.indIso`). Measured 424323 hb (stable across budgets: statement/defeq size over the `Ind`/coinvariants objects, not a loop); re-measured this task: removing it fails with `(deterministic) timeout at isDefEq` (200000), scratch .lake/scratch/HIIC4.lean. The paired `maxRecDepth 8000` was dead and is removed (lake build green without it).",
+  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=800000::indIso_coinflation_corLayer_compat_functorForm_sealed2": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.corLayerShapiroCoeff",
+   "CFT.ProfiniteCohomology.indIsoShapiroSealed"
+  ],
+  "note": "Statement-elaboration heartbeat marker: the proof is `exact indIso_coinflation_corLayer_compat_functorForm_sealed`, but elaborating the Shapiro-carrier statement (`(functor).map (quotientToCoinvariantsIndCorLayerShapiroIsoSealed …).hom ≫ (indIsoShapiroSealed …).hom`) reconciles `(functor).obj (corLayerShapiroCoeff …)` with the raw Shapiro domain through one delta of the seal `corLayerShapiroCoeff`. Removing the marker: `(deterministic) timeout at isDefEq` (200000) in the statement, scratch .lake/scratch/HIIC2.lean. Sealing the core `local irreducible` here breaks the cross-version `exact` bridge (it must unfold once); verdicts: corLayerShapiroCoeff tagged, indIsoShapiroSealed tagged (dashboard/definitions/).",
+  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=800000::indIso_coinflation_corLayer_compat_functorForm_sealed3": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.indIsoKSealed",
+   "CFT.ProfiniteCohomology.corLayerIndCoeff"
+  ],
+  "note": "Statement-elaboration heartbeat marker: the proof is `exact …_functorForm_sealed2`, and the two statements differ only by the RHS's leading `(indIsoKSealed A K n).hom` vs raw `(groupHomology.indIso K …).hom`, reconciled by one delta of the still-reducible seal `corLayerIndCoeff` (domain of `indIsoKSealed`). Removing the marker: `(deterministic) timeout at isDefEq` (200000), scratch .lake/scratch/HIIC2.lean. The delta must be available (stated before the `local irreducible` seal), so no seal-based removal; verdicts: indIsoKSealed tagged, corLayerIndCoeff api-lemma (dashboard/definitions/).",
+  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxRecDepth=8000::coinflationRelabelNormalFormChainMap_eq_comp": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
+  ],
+  "note": "Paired with the theorem's `respectTransparency` marker (same `needs`, all with verdicts). Re-measured this task: without it `maximum recursion depth has been reached` at the `change` of the `key` generator step (scratch .lake/scratch/HIIC2.lean). Without the `respectTransparency` marker instead, `rw [groupHomology.chainsMap_f_single]` fails because the def body's composite `toCoinvariantsMkQ · U ≫ (resFunctor (mk' U)).map (quotientToCoinvariantsIndCorLayerIso A U K).hom` is not type-correct at `.implicit` (`Rep.toCoinvariants · U` vs `res (mk' U) (quotientToCoinvariants · U)`, Mathlib `Representation.ofQuotient`), scratch .lake/scratch/HIIC1.lean; removing it needs a restructure of `coinflationRelabelNormalFormChainMap`'s body (insert `Rep.resOfQuotientIso`), which changes the composite named in the statement of `toCoinvariantsMkQ_quotientToCoinvariantsIndCorLayerIso_eq_indChangeOfGroupMap`.",
+  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::upstream::coinflation_slide_compat_seam_shapiro": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology.functor"
+  ],
+  "note": "RELOCATED, not reduced: the dead `set_option maxHeartbeats 800000 in` flag was removed (with both cores sealed the proof fits the default heartbeat budget; full build green), but the `.implicit` re-check still fails on a Mathlib constant only: the `(groupHomology.functor k (G ⧸ U) n).map (quotientToCoinvariantsIndCorLayerShapiroIsoSealed A U K).hom` argument seam, where the functor-image morphism is matched against the `groupHomology.map` spelling. No `CFT` constant is load-bearing (seamcheck `needs_ours` = []). Same precedent as `Deflation::upstream::modifiedHomologyZeroToHomologyZero_mono`.",
+  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "date": "2026-10-04"
  }
 }

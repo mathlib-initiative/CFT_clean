@@ -94,6 +94,14 @@ noncomputable def homologyRes :
       ((Rep.resCoindAdjunction k K.subtype).unit.app A) n ≫
     (homologyCoindIso A K n).hom
 
+-- A transparent composite of known maps
+-- (`groupHomology.map id η_A n ≫ (homologyCoindIso A K n).hom`, no new data): tagged so
+-- consumers' δ-squares do not need it unfolded at `.implicit` (seamcheck
+-- `--assume` what-if on HomologyRestrictionDelta, `.lake/whatif1.json`: the `needs_ours` of
+-- `homologyMackeyInvariantsSide_δ_naturality_tail_residual` loses `homologyRes`).  Standalone
+-- `attribute` line so the `def`'s recorded signature stays byte-identical to the port source.
+attribute [implicit_reducible] homologyRes
+
 open Classical in
 -- BUMP: Lean v4.35 flipped `backward.isDefEq.respectTransparency.types` to `true`; this proof
 -- only unifies under the v4.31 default (see tasks/sources/bump-notes/bump-recon-homology-api.md).

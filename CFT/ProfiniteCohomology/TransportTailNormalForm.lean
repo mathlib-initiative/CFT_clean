@@ -133,9 +133,6 @@ noncomputable def corLayerCoeffHomologyTransport (n : ℕ) :
     ≫ (groupHomology.functor k (K ⧸ U.subgroupOf K) n).map
         (coeffNorm (Rep.res K.subtype A) (U.subgroupOf K))
 
-set_option maxHeartbeats 400000 in
--- The `Iso.trans`-composite `quotientToCoinvariantsIndCorLayerIso.hom` over the induced
--- module is expensive to elaborate (measured: times out at the default 200000).
 /-- **Shared coinvariants-side prefix** of the transport-tail normal form: the
 two leading corestriction factors — the coinvariants image of the adjunction
 unit `indUnitCoeff A K` followed by the cross-quotient base change
@@ -160,8 +157,9 @@ overrides.
 
 MEASURED (hygiene-heartbeats-9): elaborating the `Iso.trans`-composite
 `quotientToCoinvariantsIndCorLayerIso.hom` and its type over the induced module
-is the residual cost — green at 400000 heartbeats (down from the previous
-6400000 inline overrides), paid **once** here.  It is a `Rep`-level base-change
+was the residual cost — green at 400000 heartbeats (down from the previous
+6400000 inline overrides), paid **once** here; since the `Rep.{u}` pin of `indUnitCoeff`
+it elaborates within the default budget (no override).  It is a `Rep`-level base-change
 iso, not a degree-cast/shift junction, so the transport API does not package
 it. -/
 -- blueprint.tex profinite-cohom:functor-limit (b) (shared coinvariants-side prefix)
@@ -186,7 +184,8 @@ noncomputable def transportTailPrefix (n : ℕ) :
 
 set_option maxHeartbeats 400000 in
 -- The Shapiro `indIso` composite over the induced/coinvariants objects is expensive to
--- elaborate (measured: times out at the default 200000).
+-- elaborate (measured after the `Rep.{u}` pin of `indUnitCoeff`: fails at 250000,
+-- passes at 300000).
 /-- **Common `K`-level Shapiro normal form** for the transport-tail residual
 (coinvariants side), target of `corLayerCoeff_transport_tail_rhs_eq_normalForm`
 and its invariants-side sibling.

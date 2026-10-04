@@ -180,12 +180,6 @@ theorem tateCorLayerCoeffTransport_conj (n : ℕ) [NeZero n] (m : ℤ)
   rw [← Category.assoc (tateNegIsoHomology (corLayerCoinvCoeff A U K) m n hmn).hom,
     ← hrel, Category.assoc, Iso.hom_inv_id_assoc]
 
-set_option maxHeartbeats 400000 in
--- The (co)domain elaboration over the large induced/coinvariants objects is
--- expensive: the `quotientToCoinvariantsIndCorLayerIso.hom` codomain must be
--- `whnf`'d through the Tate complex of the induced module.  This is the ℤ-Tate
--- mirror of the ℕ `transportTailPrefix` (which itself carries a 400000 override);
--- the transport API does not package this `Rep`-level base-change seam.
 /-- **The ℤ-Tate mirror of the shared coinvariants-side transport-tail prefix**
 `transportTailPrefix`.  At negative Tate degree `m = -(n+1)` (`n ≥ 1`), the two
 leading corestriction factors — the `U`-coinvariants image of the adjunction unit
@@ -207,13 +201,12 @@ noncomputable def tateTransportTailPrefix (m : ℤ) [Finite (G ⧸ U)] :
       ((Rep.quotientToCoinvariantsFunctor (k := k) U).map (indUnitCoeff A K)
         ≫ (quotientToCoinvariantsIndCorLayerShapiroIsoSealed A U K).hom)
 
-set_option maxHeartbeats 800000 in
--- The `htp` step (term-mode `Functor.map_comp` collapsing the ℕ prefix) forces a
--- `whnf` of the composite coefficient morphism's (co)domain over the large
--- induced/coinvariants objects — the same `Rep`-level base-change seam that costs
--- the def its 400000 override, paid again here on top of the two conj/naturality
--- rewrites.  The transport API does not package this base-change seam; measured
--- green at 800000 (400000 is insufficient: `whnf` timeout at the `map_comp` step).
+-- Declared seam (dashboard/annotations.json): the `htp` step (term-mode `Functor.map_comp`
+-- collapsing the ℕ prefix) checks only by one delta of the seal `corLayerIndCoeff` (verdict
+-- api-lemma) across the Mathlib `groupHomology.functor` / `quotientToCoinvariantsFunctor`
+-- middle object.  Its former `maxHeartbeats 800000` bump is no longer needed (green at the
+-- default since the `Rep.{u}` pin of `indUnitCoeff`); this marker keeps the seam declared.
+set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] [Finite ↥U] [DecidableEq (G ⧸ U)] [Finite ↥K] in
 /-- **ℕ↔ℤ conjugation identity for the transport-tail prefix.**  The ℤ-Tate
 prefix `tateTransportTailPrefix` is the conjugate, by the degree-alignment

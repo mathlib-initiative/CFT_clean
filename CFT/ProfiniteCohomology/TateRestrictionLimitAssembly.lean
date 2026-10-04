@@ -103,6 +103,17 @@ noncomputable def tateProfiniteResNatTrans (i : ℤ) (hi : i ≤ 0) :
     intro V U φ
     exact tateProfiniteTransition_comp_tateLayerRes A H (leOfHom φ) i hi
 
+omit [TotallyDisconnectedSpace G] in
+/-- Component API of `tateProfiniteResNatTrans` (its intended unfolding point): at `U` it is the
+per-layer restriction `tateLayerRes` followed by the `Fintype`-instance relabel `eqToHom`. -/
+theorem tateProfiniteResNatTrans_app (i : ℤ) (hi : i ≤ 0) (U : OpenNormalSubgroup G)
+    (h : (_root_.tateCohomologyFunctor i).obj
+            (Rep.quotientToInvariants (Rep.res H.subtype A) ((U : Subgroup G).subgroupOf H))
+          = (_root_.tateCohomologyFunctor i).obj
+              (Rep.quotientToInvariants (Rep.res H.subtype A) (restrictionONS H U : Subgroup H))) :
+    (tateProfiniteResNatTrans A H i hi).app U = tateLayerRes A H U i hi ≫ eqToHom h :=
+  rfl
+
 /-- **Profinite restriction morphism, deflation-limit regime** (`i ≤ 0`).
 For an open (hence closed, hence compact `[CompactSpace H]`) subgroup `H ≤ G` of a
 profinite group `G` and `i ≤ 0`, the profinite restriction

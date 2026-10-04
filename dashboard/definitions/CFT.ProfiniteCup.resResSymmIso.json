@@ -1,0 +1,24 @@
+{
+ "definition": "CFT.ProfiniteCup.resResSymmIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `resResSymmIso_hom_hom_apply : (resResSymmIso e M).hom.hom v = v := rfl` and repoint the consumer `tateLayerRelabel_fixedInclRes_commute` (final `rfl` after `Rep.hom_ext`/`IntertwiningMap.ext`/`LinearMap.ext`) to `apply Subtype.ext; simp only [Rep.hom_comp, IntertwiningMap.toLinearMap_apply, IntertwiningMap.comp_apply, tateLayerRelabelIso_hom_hom_apply, resResSymmIso_hom_hom_apply]`",
+   "outcome": "fails: neither element API lemma fires (simp reports both unused; `rw [tateLayerRelabelIso_hom_hom_apply]` reports no pattern)",
+   "evidence": "lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/T2.lean: `This simp argument is unused: resResSymmIso_hom_hom_apply'`; earlier `rw` attempt: `Did not find an occurrence of the pattern (Rep.Hom.hom (tateLayerRelabelIso ?A ?K).hom) ?v` although the goal visibly is `↑((resResSymmIso …).hom.hom ((Rep.resMap e (resLayerCoeffK A H U)).hom y)) = ↑(fixedInclRes.hom ((tateLayerRelabelIso A H).hom.hom y))` — `y` lives in `(Rep.resFunctor e).obj (Rep.res K.subtype A^U)`, not in the carrier the lemma is stated on"
+  },
+  {
+   "fix": "morphism-level API `resResSymmIso_resFunctor_map_comp_hom_toLinearMap : ((Rep.resFunctor e).map f ≫ (resResSymmIso e M).hom).hom.toLinearMap = f.hom.toLinearMap` for `f : X ⟶ Rep.res e.symm M` (ResCupCompat, proved by `rw [resResSymmIso]; rfl`), consumer `tateLayerRelabel_fixedInclRes_commute` repointed: `Rep.hom_ext; IntertwiningMap.ext; rw [resResSymmIso_resFunctor_map_comp_hom_toLinearMap, resLayerCoeffK_hom_toLinearMap]` then `LinearMap.ext` + `rfl`",
+   "outcome": "works: the rewrite fires (stated on the composite, it avoids the `(Rep.resFunctor e).obj _` element carrier); the consumer's seam no longer needs `resResSymmIso`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache auto --upstream min --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/seams_rcc.json CFT.ProfiniteCup.ResCupCompat: row tateLayerRelabel_fixedInclRes_commute (declared, captured) needs_ours [resResSymmIso, tateLayerRelabelIso, resLayerCoeffK] -> [tateLayerRelabelIso]; port_gate_check seams: hidden ours 0"
+  },
+  {
+   "fix": "the same API (and a variant `resResSymmIso_resFunctor_map_map_comp_hom_toLinearMap` for `f` of the form `(Rep.resFunctor e.symm).map g`, plus `(resResSymmIso e M).hom.hom.toLinearMap = LinearMap.id`) for the other consumer `cupCoeff_resResSymmIso_tensorCoeff_id`, after `Rep.hom_ext; IntertwiningMap.ext; rw [Rep.hom_comp_toLinearMap]`",
+   "outcome": "fails: `Tactic rewrite failed: Did not find an occurrence of the pattern (Rep.Hom.hom ((Rep.resFunctor (MulEquiv.toMonoidHom ?e)).map ((Rep.resFunctor (MulEquiv.symm ?e).toMonoidHom).map ?f) ≫ (resResSymmIso ?e ?M).hom)).toLinearMap` although the right-hand side visibly has that shape — the port-source statement composes the two maps through `(resFunctor e).obj ((resFunctor e.symm).obj _)`, which matches `Rep.res e (Rep.res e.symm _)` only after unfolding `Rep.resFunctor`; the variant was not landed",
+   "evidence": "lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/T8.lean and .lake/scratch/T9.lean (worktree_000380)"
+  }
+ ],
+ "reason": "`Rep.mkIso` of `Representation.Equiv.mk (LinearEquiv.refl …)` with an intertwining proof: a construction, not a transparent wrapper. Its interface is now the morphism-level lemma `resResSymmIso_resFunctor_map_comp_hom_toLinearMap`, which cleared it from `tateLayerRelabel_fixedInclRes_commute`. It stays in the unminimised `ours` part of the declared `cupCoeff_resResSymmIso_tensorCoeff_id`, whose port-source statement spells the middle object through `Rep.resFunctor.obj` so no rewrite at the defining type applies; removing that needs the statement restated over `Rep.res` (a statement change, outside a port).",
+ "task": "port-profinitecup-l47-1",
+ "date": "2026-10-04"
+}

@@ -1,0 +1,41 @@
+schema_version: "1"
+id: port-profinitecup-l47-1-2
+title: "Degree-cast API for CFT.ProfiniteCup.profiniteLayerCup (construction problem behind the 120-200-line finite-layer δ-Leibniz bridges)"
+status: open
+priority: default
+depends_on: []
+summary: "PORT_STANDARD rule 7 follow-up of port-profinitecup-l46-1 / port-profinitecup-l47-1: `profiniteLayerCup` (CFT/ProfiniteCup/Basic.lean) is typed with `groupCohomology … m.toNat` / `(i + m).toNat` slots, so every finite-layer δ-Leibniz bridge that consumes it spends most of its length on `toNat` degree casts. Give it a degree-cast API and shorten the consumers."
+description: |
+  The construction: `profiniteLayerCup A B C φ i m hm hq U` (CFT/ProfiniteCup/Basic.lean, ~L1272) is
+  `𝟙 ⊗ ((tateCohomologyIsoGroupCohomology _ m.toNat).inv ≫ eqToHom _) ≫ tateCup … i m ≫ eqToHom _ ≫
+  (tateCohomologyIsoGroupCohomology _ (i + m).toNat).hom`, i.e. a Tate cup conjugated into
+  `groupCohomology (·) m.toNat ⊗ … ⟶ groupCohomology (·) (i + m).toNat`. Every consumer that relates it to a
+  δ-Leibniz identity (stated in Tate degrees `i`, `m`, `i + m + 1`, …) has to move the `toNat` casts past
+  connecting maps, `groupCohomology.map`s and the `Ĥ ≅ H` isos by hand.
+
+  Consumers whose remaining length (100-200 lines, each with a three-questions comment naming this cost) is
+  put on it:
+    - CFT/ProfiniteCup/CompatDeltaFstLCCore.lean: `profiniteLayerCup_delta_fst_lc_core` (~170 lines)
+    - CFT/ProfiniteCup/CompatLayerDeltaBothPosLC.lean: `profiniteLayerCup_delta_both_pos_neg_ses` (~150)
+    - CFT/ProfiniteCup/CompatLayerDeltaBothSeamPosLC.lean: `profiniteLayerCup_delta_both_ses` (~195)
+    - CFT/ProfiniteCup/Compat.lean (port-profinitecup-l46-1): `profiniteLayerCup_delta_fst` (~135),
+      `profiniteLayerCup_delta_both` (~200), `profiniteLayerCup_delta_both_pos_neg` (~165),
+      `profiniteCup_compat_delta_snd` (~125).
+
+  How to do it:
+    1. Read the four `Compat.lean` lemmas and the three l47 lemmas and list the cast steps they share (the
+       recurring ones are `isoGroupCohomology_hom_eqToHom_congr`, the `Int.toNat_of_nonneg` eqToHom fusions and
+       the `groupCohomology_map_comp_tateCast` / `tateCast_comp_groupCohomology_map` pair extracted by l46-1).
+    2. State a Tate-degree form of the layer cup, e.g. `profiniteLayerCup_eq_tateCup` (`profiniteLayerCup … =
+       (𝟙 ⊗ isoInv') ≫ tateCup … i m ≫ isoHom'` with the casts packaged in two named isos indexed by `n : ℤ`,
+       `hn : 0 < n`, generalising `CFT.ProfiniteCup.profiniteLayerCup_eq_tateCupOfDiagonal` in
+       CompatDeltaBothPosDisc.lean), plus the naturality of those isos in the coefficient and along a degree
+       equation `n = n'` (prove the degree-equation lemmas by `subst`, as `tateProfiniteι_iso_eqToHom` in
+       CompatDeltaBothPosDisc.lean does).
+    3. Repoint the seven consumers to rewrite with that API before the δ-Leibniz step; target: each < 100 lines.
+       Statements stay as they are (`port-source`'s); new lemmas only.
+  Build with `lake build CFT.ProfiniteCup.<Module>` per module (timeout 600) and run
+  `bash scripts/port-gate.sh` before reporting.
+notes: |
+  Filed 2026-10-04 by port-profinitecup-l47-1 (review round 1, criterion 4: a suspected construction problem
+  becomes a filed task). Cited in the three-questions comments of the three l47 consumers.

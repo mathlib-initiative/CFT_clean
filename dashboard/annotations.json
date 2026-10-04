@@ -9260,5 +9260,120 @@
   "note": "Mathlib object spelling: elements of `(completeStandardHomComplex B).X i` are used as morphisms `(completeStandardComplex k H).X i ⟶ B`, which typechecks only after unfolding `Functor.mapHomologicalComplex`, `HomologicalComplex.op` and `linearYoneda` (the `completeStandardHomComplex` reshape wrapper itself is tagged). Also `(tateComplex B).X n` read as `(Fin n → H) → B` (Mathlib `tateComplex`/`CochainComplex.ConnectData`). Without the flag the first `tateComplexStandardXIso_hom_ofNat_apply` rewrite fails: `h has type (Fin n → H₂) → ↑B but is expected to have type ↑((tateComplex B).X (Int.ofNat n))`. The only `ours` constant left is `relabelPi` (verdict api-lemma, dashboard/definitions/CFT.Foundations.relabelPi.json — cited, not re-spent); `relabelStandardHomComplexXIso` dropped out via the new API lemma `relabelStandardHomComplexXIso_hom_ofNat_apply`. The 10 erw lemma-sites were replaced by goal-spelling apply lemmas (`tateComplexStandardXIso_hom_ofNat_apply`, `relabelTate_f_ofNat_apply`, `freeLiftLEquiv_symm_hom_single`) and `Rep.hom_comp_toLinearMap`/`MonoidAlgebra.lsingle_apply` normalisation.",
   "task": "port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1",
   "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCup.CompatDeltaFstLCCore::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_fst_lc_core": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "The `.delta_left` assembly over the `\\UN` column crosses the finite-layer defeq boundary (`Rep.quotientToInvariants` vs layer-SES objects, `toNat` degree casts of `profiniteLayerCup`); the build needs the marker (removing it breaks the `rw` chain at the `isoGroupCohomology_hom_eqToHom_congr` step). The checker's only `ours` need is `tensorCoeff` (api-lemma verdict); the cast cost is filed as port-profinitecup-l47-1-2.",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.CompatLayerDeltaBothPosLC::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_both_pos_neg_ses": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Swapped finite two-sided δ-Leibniz plus object bridges across the layer defeq boundary; the build needs the marker (the bridge `rw`s fail without it). Seamcheck row captured=false (the `.default` minimisation does not converge), so `needs` is the unminimised `ours` part: `tensorCoeff` only (api-lemma verdict).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosLC::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_both_ses": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup",
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Finite two-sided δ-Leibniz plus object bridges across the layer defeq boundary; the build needs the marker (the bridge `rw`s fail without it). Seamcheck row captured=false, so `needs` is the unminimised `ours` part: `tateCup` (difficult verdict, `Exists.choose`) and `tensorCoeff` (api-lemma verdict).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::cupCoeff_resResSymmIso_tensorCoeff_id": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.ProfiniteCup.resResSymmIso",
+   "CFT.Cup.cupCoeff"
+  ],
+  "note": "Identity-on-vectors coefficient identity closed by `TensorProduct.ext'` + `rfl`. The port-source statement's right-hand composite `(resFunctor e).map ((resFunctor e.symm).map tensorCoeff) ≫ (resResSymmIso e _).hom` meets in `(resFunctor e).obj ((resFunctor e.symm).obj _)`, not in the `Rep.res e (Rep.res e.symm _)` that `resResSymmIso` is typed with: `rw` with the morphism-level API (`resResSymmIso_resFunctor_map_comp_hom_toLinearMap` and a `(resFunctor e.symm).map f` variant) finds no instance (verdict record). Seamcheck row captured=false; `needs` is the unminimised `ours` part (tensorCoeff / cupCoeff / resResSymmIso, all api-lemma).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::cupCoeff_tateLayerRelabelIso_tensorCoeff_id": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso",
+   "CFT.Cup.cupCoeff"
+  ],
+  "note": "Identity-on-vectors coefficient identity closed by `TensorProduct.ext'` + `rfl` through the relabel `tateLayerRelabelIso` (difficult verdict: same consumer shape). Seamcheck row captured=false; `needs` is the unminimised `ours` part (tensorCoeff / cupCoeff api-lemma).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::profiniteCup_compat_res": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateLayerRes"
+  ],
+  "note": "The final `exact (reassoc_of% hcoeff) …` crosses the `restrictionONS H U` vs `U.subgroupOf H` layer-object defeq inside `tateLayerRes` (its codomain carries the competing `Fintype (H ⧸ …)` instance). `tateLayerRes` has an api-lemma verdict (its equation lemma); the `tateProfiniteResNatTrans` unfolding this proof used to need was removed by the new `tateProfiniteResNatTrans_app` (this task), leaving only this one.",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::resCup_fixedInclRes_fold": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Folds the coefficient inclusion into the `tateCup` coefficient across `restrictionQuotientMap` relabels. Seamcheck row captured=false; `needs` is the unminimised `ours` part: `tateCup` (difficult verdict) and `tensorCoeff` (api-lemma verdict).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::resLayerCoeffK_cup_fold": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Folds the K-side coefficient inclusion into the `tateCup` coefficient; the build needs the `.types` marker. Seamcheck row captured=false; `needs` is the unminimised `ours` part: `tateCup` only (difficult verdict).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::resLayerCoeffK_tensorCoeff_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.ProfiniteCup.resLayerCoeffK"
+  ],
+  "note": "K-side naturality of `tensorCoeff`, closed elementwise by `rfl`. The port-source statement composes `resLayerCoeffK A ⊗ₘ resLayerCoeffK B` (into `Rep.res e.symm X ⊗ Rep.res e.symm Y`) with `(resFunctor e.symm).map (tensorCoeff …)` (out of `(resFunctor e.symm).obj (X ⊗ Y)`): type-correct only at default transparency (`rw [Rep.hom_comp_toLinearMap]` reports exactly that), so the new `resLayerCoeffK_hom_toLinearMap` cannot rewrite inside it. Seamcheck row captured=false; `needs` is the unminimised `ours` part (tensorCoeff api-lemma, resLayerCoeffK api-lemma).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::res_relabel_fixedInclRes_eq_layerRes": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+  ],
+  "note": "The coefficient congruence closes by `ext; rfl` through the identity-on-vectors relabel `tateLayerRelabelIso` on `Rep.res` carriers (`tateLayerRelabelIso_hom_hom_apply` does not match there: the consumer shape of its difficult verdict).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::tateLayerRelabel_fixedInclRes_commute": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+  ],
+  "note": "The compatibility square of `tateCohomologyIsoOfCompatiblePair_naturality` (both legs the inclusion `A^U ↪ A^{H∩U}`). Its `resResSymmIso` / `resLayerCoeffK` legs now rewrite by their morphism-level API (`resResSymmIso_resFunctor_map_comp_hom_toLinearMap`, `resLayerCoeffK_hom_toLinearMap`); the residual `rfl` unfolds only `tateLayerRelabelIso`, whose element API does not match on the `invariants (A.ρ.comp U.subtype)` carrier the goal's vectors live in (difficult verdict, same consumer shape).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::tensorCoeff_fixedInclRes_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Naturality of `tensorCoeff` in the coefficient inclusion, closed elementwise by `rfl`. Seamcheck row captured=false; `needs` is the unminimised `ours` part: `tensorCoeff` only (api-lemma verdict).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
  }
 }

@@ -1285,6 +1285,34 @@ theorem tateIsoGroupCohomologyOfPos_hom_eqToHom {Q : Type} [Group Q] [Finite Q] 
   subst h
   simp
 
+/-- `tateIsoGroupCohomologyOfPos` intertwines the Tate and the ordinary connecting maps of a
+short exact sequence of a finite group (`tateδ_comp_isoGroupCohomology` with the degree casts
+packaged). -/
+theorem tateIsoGroupCohomologyOfPos_hom_δ {Q : Type} [Group Q] [Finite Q]
+    {S : ShortComplex (Rep ℤ Q)} (hS : S.ShortExact) (n : ℤ) (hn : 1 ≤ n) :
+    (tateIsoGroupCohomologyOfPos S.X₃ n hn).hom ≫
+        groupCohomology.δ hS n.toNat (n + 1).toNat (by omega) =
+      TateCohomology.δ hS n ≫ (tateIsoGroupCohomologyOfPos S.X₁ (n + 1) (by omega)).hom := by
+  have : NeZero n.toNat := ⟨by omega⟩
+  have : NeZero (n + 1).toNat := ⟨by omega⟩
+  have hj : n.toNat + 1 = (n + 1).toNat := by omega
+  have hnn : ((n.toNat : ℤ)) = n := Int.toNat_of_nonneg (by omega)
+  rw [tateIsoGroupCohomologyOfPos_hom, tateIsoGroupCohomologyOfPos_hom, Category.assoc,
+    groupCohomologyδ_index_transport hS n.toNat (n + 1).toNat hj,
+    reassoc_of% (CFT.Foundations.tateδ_comp_isoGroupCohomology hS n.toNat),
+    reassoc_of% (tateδ_eqToHom_congr hS hnn.symm), isoGroupCohomology_hom_eqToHom_congr S.X₁ hj]
+  simp only [eqToHom_trans_assoc]
+
+/-- The inverse form of `tateIsoGroupCohomologyOfPos_hom_δ`: the ordinary connecting map read
+back in Tate degrees. -/
+theorem groupCohomology_δ_tateIsoGroupCohomologyOfPos_inv {Q : Type} [Group Q] [Finite Q]
+    {S : ShortComplex (Rep ℤ Q)} (hS : S.ShortExact) (n : ℤ) (hn : 1 ≤ n) :
+    groupCohomology.δ hS n.toNat (n + 1).toNat (by omega) ≫
+        (tateIsoGroupCohomologyOfPos S.X₁ (n + 1) (by omega)).inv =
+      (tateIsoGroupCohomologyOfPos S.X₃ n hn).inv ≫ TateCohomology.δ hS n := by
+  rw [Iso.comp_inv_eq, Category.assoc, ← tateIsoGroupCohomologyOfPos_hom_δ hS n hn,
+    Iso.inv_hom_id_assoc]
+
 /-- Source naturality of `tateCup` in the first slot only (`tateCup_map_comp` with `fB = 𝟙`). -/
 theorem tateCup_map_left {Q : Type} [Group Q] [Finite Q] (A A' B C : Rep k Q) (fA : A ⟶ A')
     (φ' : A' ⊗ B ⟶ C) (p q : ℤ) :
@@ -1292,6 +1320,14 @@ theorem tateCup_map_left {Q : Type} [Group Q] [Finite Q] (A A' B C : Rep k Q) (f
       = tateCup A B C ((fA ⊗ₘ 𝟙 B) ≫ φ') p q := by
   have h := tateCup_map_comp A A' B B C fA (𝟙 B) φ' p q
   rwa [CategoryTheory.Functor.map_id] at h
+
+/-- Pull a scalar of the `k`-module structure on `ModuleCat k` morphisms out of a composite,
+stated at a generic ring so that it still matches after specialising `k := ℤ` (where instance
+search for `Linear ℤ` picks the preadditive `ℤ`-structure and `Linear.comp_smul` no longer
+rewrites the generic Tate-cup identities such as `tateCup_delta_both`). -/
+theorem moduleCat_comp_smul_comp {k : Type} [CommRing k] {X Y Z W : ModuleCat k} (f : X ⟶ Y)
+    (r : k) (g : Y ⟶ Z) (h : Z ⟶ W) : f ≫ (r • g) ≫ h = r • (f ≫ g ≫ h) := by
+  rw [Linear.smul_comp, Linear.comp_smul]
 
 /-- Interchange of a left-whiskered and a right-whiskered `tensorHom`, with a tail. -/
 theorem tensorHom_id_comp_id_tensorHom_assoc {C : Type*} [Category C] [MonoidalCategory C]
@@ -1310,12 +1346,14 @@ theorem profiniteLayerCup_eq_tateCup {k : Type} [CommRing k] (A B C : Rep k G) (
     (i m : ℤ) (hm : 1 ≤ m) (hq : 1 ≤ i + m) (U : OpenNormalSubgroup G) :
     haveI : (U : Subgroup G).Normal := U.isNormal'
     profiniteLayerCup A B C φ i m hm hq U =
-      (𝟙 _ ⊗ₘ (tateIsoGroupCohomologyOfPos (Rep.quotientToInvariants B (U : Subgroup G)) m hm).inv) ≫
+      (𝟙 _ ⊗ₘ
+          (tateIsoGroupCohomologyOfPos (Rep.quotientToInvariants B (U : Subgroup G)) m hm).inv) ≫
         tateCup (Rep.quotientToInvariants A (U : Subgroup G))
           (Rep.quotientToInvariants B (U : Subgroup G))
           (Rep.quotientToInvariants C (U : Subgroup G))
           (tensorCoeff A B (U : Subgroup G) ≫ fixedRepMap (A ⊗ B) C φ (U : Subgroup G)) i m ≫
-        (tateIsoGroupCohomologyOfPos (Rep.quotientToInvariants C (U : Subgroup G)) (i + m) hq).hom :=
+        (tateIsoGroupCohomologyOfPos (Rep.quotientToInvariants C (U : Subgroup G))
+          (i + m) hq).hom :=
   rfl
 
 omit [TotallyDisconnectedSpace G] in
@@ -1332,9 +1370,9 @@ theorem tateIsoGroupCohomologyOfPos_hom_finiteLayerConnecting
       TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ W hW) n ≫
         (tateIsoGroupCohomologyOfPos (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (n + 1)
           (by omega)).hom := by
-  haveI : NeZero n.toNat := ⟨by omega⟩
-  haveI : NeZero (n + 1).toNat := ⟨by omega⟩
-  haveI : (W : Subgroup G).Normal := W.isNormal'
+  have : NeZero n.toNat := ⟨by omega⟩
+  have : NeZero (n + 1).toNat := ⟨by omega⟩
+  have : (W : Subgroup G).Normal := W.isNormal'
   rw [tateIsoGroupCohomologyOfPos_hom, tateIsoGroupCohomologyOfPos_hom, Category.assoc]
   exact finiteLayerConnecting_isoGroupCohomology S hS U₀ h₁ h₂ h₃ n hn W hW
 

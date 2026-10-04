@@ -170,7 +170,6 @@ theorem homologyMap_comp_isoHomologyι₀_hom
   rw [← cancel_epi K.isoHomologyι₀.inv, ChainComplex.isoHomologyι₀_inv_naturality_assoc,
     Iso.inv_hom_id, Category.comp_id, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Item (A): the degree-`0` bar-side bridge to `H0Iso`.**
 
 The coinvariants presentation `(H0Iso A).hom` equals the bar-side homology
@@ -332,10 +331,7 @@ private lemma barAug_linearizeMap (m : ℕ) (g : G) (f : Fin m → G) (r : k) :
     = MonoidAlgebra.single ((Action.diagonalSuccIsoTensorTrivial G m).inv.hom (g, f)) r :=
   Representation.linearizeMap_single (Action.diagonalSuccIsoTensorTrivial G m).inv (g, f) r
 
-set_option backward.defeqAttrib.useBackward true in
-unif_hint (X : Type u) where ⊢ Action.V (Action.trivial G X) ≟ X
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] in
 /-- **Inverse value of `diagonalSuccIsoFree` on a degree-`0` generator.**  The
@@ -355,18 +351,20 @@ private theorem diagonalSuccIsoFree_inv_hval (idx : Fin 0 → G) :
   -- diamond-sensitive rewrites are then applied explicitly.
   simp only [Rep.μ_def, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm,
     LinearEquiv.refl_symm, mkIso_inv,
-    ConcreteCategory.hom_ofHom, Action.tensorObj_V, Action.trivial_V, Functor.mapIso_inv,
+    ConcreteCategory.hom_ofHom, Action.tensorObj_V, Functor.mapIso_inv,
     tensor_V, tensor_ρ, Functor.Monoidal.μIso_hom, tensorIso_inv, hom_tensorHom,
     Equiv.coe_toIntertwiningMap, leftRegularTensorTrivialIsoFree_symm_apply_single_single,
     IntertwiningMap.tensor_apply, Representation.Equiv.mk_apply, LinearEquiv.refl_apply]
-  -- `erw` on the first two steps only (the third demotes to `rw`, verified by build):
-  -- `rw [LinearEquiv.refl_apply …]` fails with "did not find an occurrence" although the
-  -- pattern prints identically — the carrier `(Action.ofMulAction G G).V` reaches its
-  -- `k`-module structure by another path — and `rw [barAug_mu]` fails because the second
-  -- tensor factor is still spelled `(linearizeTrivialIso k G (Fin 0 → G)).symm (single idx 1)`,
-  -- which is `single idx 1` only up to unfolding (PORT_STANDARD.md rule 5, TechDebt I §10).
+  -- `erw` on the first step only: `rw`/`simp only`/`dsimp only [LinearEquiv.refl_apply …]` all
+  -- fail ("did not find an occurrence" / "no progress") although the pattern prints identically —
+  -- the goal left by the `simp only` above is not type-correct at `.implicit` (the carrier
+  -- `(Action.ofMulAction G G).V` reaches its `k`-module structure through
+  -- `(of (linearize k G (leftRegular G ⊗ trivial G _))).hV1`), an upstream `Action`/`Rep` diamond
+  -- (PORT_STANDARD.md rule 5, TechDebt I §10). The second tensor factor is normalised by
+  -- Mathlib's rfl-lemma `linearizeTrivialIso_symm_apply`, after which `barAug_mu` is a plain `rw`.
   erw [LinearEquiv.refl_apply (R := k) (M := MonoidAlgebra k (Action.ofMulAction G G).V)]
-  erw [barAug_mu]
+  rw [Representation.linearizeTrivialIso_symm_apply]
+  rw [barAug_mu]
   rw [barAug_linearizeMap]
   rw [mul_one]
   -- Both sides are `single _ 1`; the two index functions `Fin 1 → G` agree definitionally
@@ -374,7 +372,6 @@ private theorem diagonalSuccIsoFree_inv_hval (idx : Fin 0 → G) :
   congr 1
 
 omit [DecidableEq G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Value of the bar augmentation on a degree-`0` generator.**  The composite
 `(diagonalSuccIsoFree k G 0).inv ≫ standardComplex.ε k G` (which is
 `(barResolution k G).π.f 0` after the standard-complex identification) sends the
@@ -387,7 +384,10 @@ theorem aug₀_bar_hval (idx : Fin 0 → G) :
     ((diagonalSuccIsoFree k G 0).inv ≫ standardComplex.ε k G).hom
       (Finsupp.single idx (MonoidAlgebra.single (1 : G) (1 : k))) = (1 : k) := by
   rw [Rep.comp_apply, diagonalSuccIsoFree_inv_hval, standardComplex.ε]
-  simp [Finsupp.linearCombination_single]
+  simp only [ConcreteCategory.hom_ofHom, IntertwiningMap.coe_mk, LinearMap.coe_comp,
+    LinearEquiv.coe_coe, Function.comp_apply]
+  rw [MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single,
+    Finsupp.linearCombination_single, smul_eq_mul, mul_one]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Bar-case coincidence of the two genuine augmentations.**  For
@@ -487,7 +487,6 @@ theorem aug₀_barResolution_eq_aug₀_bar :
   rw [aug₀, aug₀_bar, key]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Item (B): the degree-`0` bridge to `H0Iso` for an arbitrary resolution.**
 
 For any `P : ProjectiveResolution (Rep.trivial k G k)`, the coinvariants

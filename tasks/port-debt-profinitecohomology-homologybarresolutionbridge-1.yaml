@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologybarresolutionbridge-1
 title: 'Debt reduction: ProfiniteCohomology.HomologyBarResolutionBridge — 11 set_option, 2 erw: delete the dead L490 flag,
   restate barAug_mu/refl_apply to demote the two erw, tag aug₀_bar, and annotate the 4 '
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module carries 11 scoped core set_options (9 `backward.isDefEq.respectTransparency false` + 2 `backward.defeqAttrib.useBackward
@@ -110,3 +110,41 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 11, "erw": 2, "change": 4, "respectTransparency": 9, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-04 (worker, task port-debt-profinitecohomology-homologybarresolutionbridge-1). GATE PASS
+  (`bash scripts/port-gate.sh`, full build green, rule 5 OK, sigdiff `rule 5 OK`).
+  Counts before → after: set_option (scoped core) 11 → 6; erw 2 → 1; change 4 → 4; unif_hint 1 → 0.
+  seamcheck before (.lake/seams-before.json): 20 checked, 13 FAIL = 10 declared + 3 hidden, hidden `ours` 0.
+  seamcheck after (.lake/seams-after2.json): 20 checked, 12 FAIL = 6 declared + 6 hidden, hidden `ours` 0,
+  every FAIL row `needs_ours` = [].
+  Deadtest (.lake/dt/deadtest.py: blank one marker, `lake env lean` the copy, ~4 s each): dead = L173, L335, L338,
+  L377, L490; load-bearing = L55, L76, L192, L280, L339, L392.
+
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | L55 flag | groupHomologyIso_barResolution_hom | kept + annotated (upstream✓). Without it the `simp only` cannot fire `Iso.symm_hom`/`inv_hom_id` (torIso instance args at .implicit), so an `ofIso_hom` API lemma for the closing rfl would not remove the flag. |
+  | L76 flag | groupHomologyIso_barResolution_inv | kept + annotated (upstream✓) |
+  | L173 flag | H0Iso_hom_eq | dead, removed → RELOCATED: new `::upstream::H0Iso_hom_eq` (needs groupHomology, groupHomology.H0Iso; Mathlib's H0Iso body is itself ill-typed at .implicit, `rw [H0Iso, Iso.trans_hom]` fails) |
+  | L192 flag | H0Iso_hom_eq_groupHomologyIso | kept + annotated (upstream✓) |
+  | L280 flag | groupHomologyIso_hom_comp_aug₀ | kept + annotated (upstream✓) |
+  | L335 useBackward + the unif_hint | — | dead: hint and its flag deleted (module compiles without; `Action.trivial_V` then becomes an unused simp arg and was dropped) |
+  | L338 useBackward | diagonalSuccIsoFree_inv_hval | dead, removed (row stays declared by the L339 flag) — REDUCED |
+  | L339 flag | diagonalSuccIsoFree_inv_hval | kept + annotated (upstream✓, note extended) — load-bearing for the remaining erw |
+  | L368 erw refl_apply | diagonalSuccIsoFree_inv_hval | kept: rw / simp only / dsimp only [LinearEquiv.refl_apply] all fail — the goal after the big `simp only` is not type-correct at .implicit (`(of (linearize k G (leftRegular G ⊗ trivial G _))).hV1` vs the MonoidAlgebra instance), Mathlib diamond |
+  | L369 erw barAug_mu | diagonalSuccIsoFree_inv_hval | REDUCED: `rw [Representation.linearizeTrivialIso_symm_apply]` (existing Mathlib rfl-lemma, no new lemma needed) then plain `rw [barAug_mu]`; barAug_mu unchanged |
+  | L377 flag | aug₀_bar_hval | REDUCED honestly: flag removed and the terminal `simp [...]` replaced by `simp only [hom_ofHom, coe_mk, coe_comp, coe_coe, comp_apply]` + `rw [coeffLinearEquiv_apply, coeff_single, linearCombination_single, smul_eq_mul, mul_one]`; seamcheck row now OK (the old `simp` proof term failed on `MonoidAlgebra.single`) |
+  | L392 flag | aug₀_barResolution_eq_aug₀_bar | kept + annotated (upstream✓); G5 (`Coinvariants.mk` junction lemma) not attempted — its `rfl` proof would itself be an upstream seam, i.e. relocation only |
+  | L490 flag | H0Iso_hom_eq_aug₀ | dead, removed → RELOCATED: annotation re-keyed `::upstream::H0Iso_hom_eq_aug₀` (needs Rep.barResolution: `aug₀ A (barResolution k G)` vs `aug₀_bar A` domains) |
+  Also annotated: `::upstream::barAug_linearizeMap` (row was attributed to the deleted unif_hint block, now hidden; Mathlib-only).
+  Not tagged: `aug₀_bar` (G3) — no seamcheck row names it (needs_ours = [] everywhere, before and after), and a tag is
+  only licensed where it removes a seam. Pre-existing hidden Mathlib-only rows left unannotated, as before:
+  barAug_mu (Action.ofMulAction), pOpcycles_comp_aug₀'_assoc (HomologicalComplex.single),
+  groupHomologyIso_hom_comp_aug₀_indep (Rep.Tor).
+
+  Lessons:
+  - Next time, deadtest a whole module's markers in parallel with a blank-one-line copy + `lake env lean` (here ~4 s per copy, 11 markers in 12 s) before planning: 5 of 11 markers were dead, more than the ledger recorded (1).
+  - Next time, before writing a new `_symm_apply_single`-style normaliser for a Mathlib iso, grep Mathlib for an existing rfl-lemma: `Representation.linearizeTrivialIso_symm_apply` already demoted `erw [barAug_mu]` to `rw`.
+  - Next time a dead flag's row is Mathlib-only and turns hidden, replace a terminal `simp [...]` by `simp only` + explicit `rw` of the `simp?` lemmas and re-seamcheck: the `rw` proof term passed `.implicit` where `simp`'s did not (aug₀_bar_hval), a real reduction instead of a relocation.
+  - Watch for: a `set_option … in unif_hint` block makes seamcheck attribute the marker to the *preceding* declaration (barAug_linearizeMap was "declared" only through it); deleting the block turns that row hidden and it needs its own `::upstream::` entry.
+

@@ -6341,10 +6341,6 @@ def TateδDeflationSquare (i : ℤ) (hi : i ≤ -1) : Prop :=
       = deflation T.X₃ P i (by omega) ≫ TateCohomology.δ hT' i
 
 set_option backward.isDefEq.respectTransparency false in
-set_option maxHeartbeats 400000 in
--- The homology-duality identity plus coinflation/coefficient-norm δ-compatibility
--- rewrites make defeq checking heavy; measured need is between 200000 and 400000
--- heartbeats (times out at 200000, passes at 400000).
 /-- **Degree `-2` clause** of Tate-δ deflation naturality: source deflation is
 the homology-duality deflation `deflationTateNeg` and target deflation is the
 coefficient norm `deflationTateNegOne`. Combine the homology-duality identity
@@ -6353,12 +6349,13 @@ coefficient norm `deflationTateNegOne`. Combine the homology-duality identity
 theorem tateδ_comp_deflation_negTwo (i : ℤ) (hi : i ≤ -1) (h2 : i = -2) :
     TateδDeflationSquare hT P hT' i hi := by
   subst h2
-  -- Normalise the target degree `-2 + 1` to `-1` (definitionally equal) and
+  -- Normalise the target degree `-2 + 1` to `-1` propositionally (the `Int.reduceAdd`
+  -- simproc; a `change` here did the arithmetic by `whnf` and cost ~150000 heartbeats) and
   -- resolve each deflation to its degree-specific form: the source (degree `-2`)
   -- is the homology-duality `deflationTateNeg` (n = 1); the target (degree `-1`)
   -- is the coefficient-norm `deflationTateNegOne`.
-  change TateCohomology.δ hT (-2) ≫ deflation T.X₁ P (-1) (by norm_num)
-      = deflation T.X₃ P (-2) (by norm_num) ≫ TateCohomology.δ hT' (-2)
+  unfold TateδDeflationSquare
+  simp only [Int.reduceAdd]
   rw [deflation_apply_negOne T.X₁ P (by norm_num),
       deflation_apply_neg T.X₃ P (-2) (by norm_num) 1 (by norm_num)]
   -- Homology-level δ-compatibility in the degree pair `(1, 0)`, obtained (as in

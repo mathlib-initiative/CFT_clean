@@ -412,8 +412,11 @@ theorem tateComplexStandardHomIso_relabel_square_nonneg (e : H₁ ≃* H₂) (B 
   rw [coe_res_obj_ρ', MulEquiv.coe_toMonoidHom]
   simp only [map_mul, map_inv]
 
--- The elementwise reduction unfolds `resDualDiagCongr`, `resDiagCongr`, and
--- `Rep.diagonalHomEquiv` on `Finsupp` generators, which needs extra heartbeats.
+-- Length (~42 lines): necessary as written — it reduces the square to `Finsupp`/`single`
+-- generators through three spellings (`dualHomChainsXEquiv`, `relabelChains`, `resDualDiagCongr`).
+-- Extractable: the `hGF` identification of `relabelChains` with `Finsupp.mapDomain (relabelPi e n)`
+-- is a natural `relabelChains_f_apply` lemma for `TateGroupIso` (not done here: it would edit a
+-- landed module for one consumer). Strategy is not circular; no earlier construction is wrong.
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise compatibility square, strictly-negative degrees.**  In degree
 `Int.negSucc n` the Tate/complete-standard bridge `tateComplexStandardXIso`

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.relabelResX",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `relabelResX` in CFT/Foundations/CompleteResolutionTateBridgeGroupIsoRelabel.lean",
+   "outcome": "Seam on our definition removed: `relabelStandardHomComplexXIso_comm` no longer needs it, nor do the baseline rows `relabelResX_ofNat`/`relabelResX_negSucc` (now only `relabelCompleteStandardComplexHom`/`relabelDualStandardComplexHom`). Dependents TateCorGroupIso, TateCorHomComplexRelabel rebuild green.",
+   "evidence": "seamcheck before (.lake/seams-before.json): relabelStandardHomComplexXIso_comm needs_ours [CFT.Foundations.relabelResX], relabelResX_ofNat needs_ours [relabelResX, relabelCompleteStandardComplexHom]; after (.lake/seams.json): relabelStandardHomComplexXIso_comm needs [HomologicalComplex.op, CategoryTheory.linearYoneda], relabelResX absent from every row; `lake build CFT.Foundations.TateCorGroupIso CFT.Foundations.TateCorHomComplexRelabel` → Build completed successfully."
+  }
+ ],
+ "reason": "Transparent wrapper: `(HomologicalComplex.eval (Rep k H₁) (ComplexShape.down ℤ) i).mapIso (relabelCompleteStandardComplex e)` — a functor applied to a known (tagged) iso.",
+ "task": "port-debt-foundations-completeresolutiontatebridgegroupisorelabel-1",
+ "date": "2026-10-03"
+}

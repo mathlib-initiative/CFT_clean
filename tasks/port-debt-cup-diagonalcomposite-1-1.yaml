@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-debt-cup-diagonalcomposite-1-1
 title: 'Debt reduction: CFT/Cup/DiagonalComposite.lean — land the two verified plain-rw proofs (erw 2 -> 0) once their seamcheck rows are decidable'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Two erw survive in CFT/Cup/DiagonalComposite.lean (phiPosNeg_comp_dcomp_negInt_single, φneg_comp_dcomp_negInt_single).
@@ -85,3 +85,17 @@ description: |
   `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalComposite.lean` (rule 5 OK).
 notes: |
   Filed 2026-10-04 by port-debt-cup-diagonalcomposite-1.
+  2026-10-04 (this session): option 1 worked. The undecidable rows were Lean's default `maxRecDepth` 512 inside
+  seamcheck's `run_cmd` (the `.default` recording and `SeamCheck.blockOurs` both stop at the cap). `LEAN_TEMPLATE` now
+  sets `set_option maxRecDepth 2048` (measured: 1024 already decides all five rows, `.default` OK and `blockours=OK`;
+  8192 runs without stack overflow). Then landed both verified proofs as written (plus the two `'` kernels, inserted
+  before the consumers' docstrings), removed the two Debt notes and the two `respectTransparency` annotations.
+  `CFT/Cup/DiagonalComposite.lean`: erw 2 -> 0. seamcheck (--cache none, --upstream min, gate budgets): 50 checked,
+  34 FAIL all hidden_needs_ours 0, not_captured 0 (before: 5 uncaptured rows). Full `lake build` green.
+  Lessons:
+  - next time a seamcheck row fails with `maximum recursion depth has been reached`, re-probe at a raised depth before
+    calling it undecidable: it is the checker's `run_cmd` cap (an option in `LEAN_TEMPLATE`), not a property of the
+    statement; now 2048.
+  - next time you need a quick per-declaration verdict, render the template with `sc.render_template` and filter by
+    name (as `seam_blockours_probe.py` does), emitting `.implicit`, `.default`+recorded ours, and `blockOurs` side by
+    side: 5-40 s instead of a 5-minute module run.

@@ -230,13 +230,92 @@ private theorem legTargetZero {C : Type*} [Category C] [Limits.HasZeroMorphisms 
 
 /-! ## Goal 1: `tateLESMapj ≫ tateδLES = 0` -/
 
+/-- **Restricted-limit leg vanishing at `n = -1`** (source `j`-side): the map into the
+*restricted* target limit `limit (ι ⋙ tgt)` (before the trailing cofinality/target isos)
+vanishes, layer by layer over the cofinal `UN`-surjectivity subcategory.  Each layer is
+discharged by the abstract `legCompZero` (instantiated once, ELABORATION technique 5),
+consuming the source `j`-side bridge `tateProfiniteMap_comp_flexibilityLimitπ_bridge` and
+the finite-layer snake fact `gmap_comp_unSnakeδFactored` (`class-formations-6-1-4-1`).
+Extracted from `tateLESMapj_comp_tateδLES` (PORT_STANDARD.md §3 rule 6). -/
+-- Long proof (≈52 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Necessary?  Mostly statement bulk: one `limit.hom_ext`, then the two term-mode
+--   associativity transports `hlp`/`step` that restate the leg with the full
+--   `Functor.Initial.limitIso`/`limMap` terms, then one `legCompZero` instance.
+-- * Lemma to extract / construction to fix?  The layer content is already extracted
+--   (`legCompZero`, `gmap_comp_unSnakeδFactored`, the `j`-side bridge); what is left is
+--   the restatement of long categorical terms, which `simp`/`rw` re-`whnf` badly here.
+-- * Suboptimal or circular?  No; a direct `simp [limMap_π]` was the diverging alternative.
+private theorem tateProfiniteMap_comp_limMap_unSnakeδFactored_zero (hA : IsLevelCompact A)
+    [(unNormImageSurjProperty A A'' j).ι.Initial] :
+  (tateProfiniteMap A A'' j (-1) ≫ (tateδZeroSnakeSourceIso A'' hA'').hom)
+        ≫ (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+            ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
+          ≫ limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono) = 0 := by
+  apply limit.hom_ext
+  intro U
+  rw [zero_comp]
+  have hmm := limMap_π (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono) U
+  have hpre : (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+          ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
+        ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
+            (univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1))) U
+      = (univNormFamily A'').flexibilityLimitπ (-1) (le_refl (-1)) U.obj :=
+    limit.pre_π ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))
+      (unNormImageSurjProperty A A'' j).ι U
+  have hlp :=
+    (Category.assoc
+        (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+          ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
+        (limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono))
+        (limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
+          unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U)).trans
+      ((congrArg (fun m =>
+          (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+            ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv ≫ m) hmm).trans
+        (((Category.assoc
+            (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+              ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
+            (limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
+              (univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1))) U)
+            ((unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono).app U)).symm).trans
+          (congrArg (fun m =>
+            m ≫ (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono).app U) hpre)))
+  have hleg := legCompZero
+    (tateProfiniteMap A A'' j (-1))
+    (flexibility hA'' (univNormFamily A'')
+      (fun V => layerUniversalNorms_isClosed hA'' V) (le_refl (-1))).hom
+    ((unUnivNormFamily A'').flexibilityLimitπ (-1) (le_refl (-1)) U.obj)
+    (unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.2)
+    (flexibility hA (univNormFamily A)
+      (fun V => layerUniversalNorms_isClosed hA V) (le_refl (-1))).hom
+    ((unUnivNormFamily A).flexibilityLimitπ (-1) (le_refl (-1)) U.obj)
+    ((tateCohomologyFunctor (-1)).map (unSurjColumn A A'' j U.obj).g)
+    (tateProfiniteMap_comp_flexibilityLimitπ_bridge A A'' j hA hA'' (-1) (le_refl (-1)) U.obj)
+    (gmap_comp_unSnakeδFactored i j hij hexact hmono U.obj U.2)
+  have step := (Category.assoc
+      (tateProfiniteMap A A'' j (-1) ≫ (tateδZeroSnakeSourceIso A'' hA'').hom)
+      ((Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+          ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
+        ≫ limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono))
+      (limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
+          unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U)).trans
+    (congrArg (fun m =>
+        (tateProfiniteMap A A'' j (-1) ≫ (tateδZeroSnakeSourceIso A'' hA'').hom) ≫ m) hlp)
+  exact step.trans hleg
+
 -- blueprint.tex cf:tate-les-lc(i) (composite-zero at the node Θⁿ(G,A''), n ≤ -1)
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Composite-zero at `Θⁿ(G,A'')`** (`cf:tate-les-lc`(i)): the same-degree map
 `Θⁿ(G,A) →ʲ Θⁿ(G,A'')` followed by the connecting map `δⁿ` composes to zero
 (`n ≤ -1`).  In the negative range `n ≤ -2` this reduces layer-by-layer to the
 finite-layer fact `N_U(j) ≫ δⁿ_U = 0`; at `n = -1` it is the snake terminal fact
 (`class-formations-6-1-4`). -/
+-- Long proof (≈74 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Necessary?  It is a two-case split (`n = -1` snake branch, `n ≤ -2` flexibility branch)
+--   whose leg facts are extracted (`tateProfiniteMap_comp_limMap_unSnakeδFactored_zero`,
+--   `legCompZero`); each branch only unfolds `tateδLES` and peels the trailing isos.
+-- * Lemma to extract?  The `n ≤ -2` leg (`key`) is ~30 lines of term-mode transports of the
+--   same shape as the extracted `n = -1` leg; extracting it would only move the statement.
+-- * Suboptimal or circular?  No.
 theorem tateLESMapj_comp_tateδLES (n : ℤ) (hn : n ≤ -1) :
     tateLESMapj A A'' j n
         ≫ tateδLES A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h n hn = 0 := by
@@ -244,67 +323,7 @@ theorem tateLESMapj_comp_tateδLES (n : ℤ) (hn : n ≤ -1) :
   · subst hne
     have := unNormImageSurjProperty_ι_initial A A'' j h
     rw [tateδLES_neg_one]
-    -- `key0`: the map into the *restricted* target limit `limit (ι ⋙ tgt)` (before the
-    -- trailing cofinality/target isos) vanishes, layer by layer over the cofinal `UN`-
-    -- surjectivity subcategory.  Each layer is discharged by the abstract `legCompZero`
-    -- (instantiated once, ELABORATION technique 5), consuming the source `j`-side bridge
-    -- `tateProfiniteMap_comp_flexibilityLimitπ_bridge` and the finite-layer snake fact
-    -- `gmap_comp_unSnakeδFactored` (`class-formations-6-1-4-1`).
-    have key0 : (tateProfiniteMap A A'' j (-1) ≫ (tateδZeroSnakeSourceIso A'' hA'').hom)
-          ≫ (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-              ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
-            ≫ limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono) = 0 := by
-      apply limit.hom_ext
-      intro U
-      rw [zero_comp]
-      have hmm := limMap_π (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono) U
-      have hpre : (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-              ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
-            ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-                (univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1))) U
-          = (univNormFamily A'').flexibilityLimitπ (-1) (le_refl (-1)) U.obj :=
-        limit.pre_π ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))
-          (unNormImageSurjProperty A A'' j).ι U
-      have hlp :=
-        (Category.assoc
-            (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-              ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
-            (limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono))
-            (limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-              unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U)).trans
-          ((congrArg (fun m =>
-              (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-                ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv ≫ m) hmm).trans
-            (((Category.assoc
-                (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-                  ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
-                (limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-                  (univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1))) U)
-                ((unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono).app U)).symm).trans
-              (congrArg (fun m =>
-                m ≫ (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono).app U) hpre)))
-      have hleg := legCompZero
-        (tateProfiniteMap A A'' j (-1))
-        (flexibility hA'' (univNormFamily A'')
-          (fun V => layerUniversalNorms_isClosed hA'' V) (le_refl (-1))).hom
-        ((unUnivNormFamily A'').flexibilityLimitπ (-1) (le_refl (-1)) U.obj)
-        (unSnakeδFactored_U A' A A'' i j hij hexact hmono U.obj U.2)
-        (flexibility hA (univNormFamily A)
-          (fun V => layerUniversalNorms_isClosed hA V) (le_refl (-1))).hom
-        ((unUnivNormFamily A).flexibilityLimitπ (-1) (le_refl (-1)) U.obj)
-        ((tateCohomologyFunctor (-1)).map (unSurjColumn A A'' j U.obj).g)
-        (tateProfiniteMap_comp_flexibilityLimitπ_bridge A A'' j hA hA'' (-1) (le_refl (-1)) U.obj)
-        (gmap_comp_unSnakeδFactored i j hij hexact hmono U.obj U.2)
-      have step := (Category.assoc
-          (tateProfiniteMap A A'' j (-1) ≫ (tateδZeroSnakeSourceIso A'' hA'').hom)
-          ((Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-              ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
-            ≫ limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono))
-          (limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-              unSnakeTargetDiagram A' A A'' i j hij hexact hmono) U)).trans
-        (congrArg (fun m =>
-            (tateProfiniteMap A A'' j (-1) ≫ (tateδZeroSnakeSourceIso A'' hA'').hom) ≫ m) hlp)
-      exact step.trans hleg
+    have key0 := tateProfiniteMap_comp_limMap_unSnakeδFactored_zero i j hij hexact hmono hA'' hA
     -- Peel the trailing cofinality/target iso `limIso.hom` off `unSnakeδFactoredLimit`
     -- through the abstract `peelLastZero` (whose associativity normalisation is done on
     -- abstract morphisms, avoiding the cross-family flexibility-limit defeq trap).
@@ -376,120 +395,227 @@ theorem tateLESMapj_comp_tateδLES (n : ℤ) (hn : n ≤ -1) :
 
 /-! ## Goal 2: `tateδLES ≫ tateLESMapι = 0` -/
 
+omit [TotallyDisconnectedSpace G] in
+/-- **Joint monicity of the `A`-side layer projections** over the cofinal
+`UNNormImageSurjAt` family.  Via the universal-norm presentation
+`tateProfiniteZeroIsoQuot A hA : Θ⁰(G,A) ≅ A^G/N_G A`, a map into `Θ⁰(G,A)` vanishes iff
+every representative lands in `N_G A = ⋂_U N_{G/U}A(U)`; the cofinal subfamily suffices
+because `N_G A = ⨅ normImage` and (by `normImage_mono` + cofinality of `UNSurjHyp`) the
+intersection over the cofinal layers equals the full intersection.  Each cofinal
+projection detects `c ∈ range (unLayerNorm A V) ⊆ normImage A V ⊆ normImage A U`.
+Extracted from `tateδLES_comp_tateLESMapι` (PORT_STANDARD.md §3 rule 6). -/
+private theorem tateProfinite_zero_eq_zero_of_projA_U (j : A ⟶ A'') (hA : IsLevelCompact A)
+    (h : UNSurjHyp A A'' j) {Z : ModuleCat.{u} k} (fmap : Z ⟶ tateProfinite A 0)
+    (hfm : ∀ (U : OpenNormalSubgroup G), UNNormImageSurjAt A A'' j U →
+      fmap ≫ projA_U A hA U = 0) : fmap = 0 := by
+  have key : fmap ≫ (tateProfiniteZeroIsoQuot A hA).hom = 0 → fmap = 0 := by
+    intro hk
+    have hrw : fmap = (fmap ≫ (tateProfiniteZeroIsoQuot A hA).hom)
+        ≫ (tateProfiniteZeroIsoQuot A hA).inv := by
+      rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    rw [hrw, hk, zero_comp]
+  apply key
+  refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
+    LinearMap.zero_apply]
+  obtain ⟨S, hcof, hSsurj⟩ := h
+  set w := (tateProfiniteZeroIsoQuot A hA).hom.hom (fmap.hom z) with hw
+  obtain ⟨c, hc⟩ := Submodule.Quotient.mk_surjective
+    ((universalNorms A).comap (invariants A.ρ).subtype) w
+  rw [← hc, Submodule.Quotient.mk_eq_zero, Submodule.mem_comap, mem_universalNorms]
+  intro U
+  obtain ⟨V, hVS, hVU⟩ := hcof U
+  have hg : (fmap ≫ (tateProfiniteZeroIsoQuot A hA).hom)
+      ≫ ModuleCat.ofHom (projA_U_quot A hA V) = 0 := by
+    have h0 := hfm V (hSsurj V hVS)
+    rw [projA_U] at h0
+    have h0' := congrArg
+      (· ≫ (ModuleCat.cokernelIsoRangeQuotient (ModuleCat.ofHom (unLayerNorm A V))).hom) h0
+    simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id, zero_comp] using h0'
+  have hgz := congrArg (fun m : Z ⟶ _ => m.hom z) hg
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+    ModuleCat.hom_zero, LinearMap.zero_apply] at hgz
+  rw [← hw, ← hc, projA_U_quot, Submodule.mapQ_apply, LinearMap.id_apply,
+    Submodule.Quotient.mk_eq_zero] at hgz
+  obtain ⟨y, hy⟩ := hgz
+  refine normImage_mono hVU ?_
+  rw [normImage, Submodule.mem_map]
+  refine ⟨layerNorm A V ((layerUniversalNorms A V).subtype y),
+    LinearMap.mem_range_self _ _, ?_⟩
+  rw [← hy]
+  rfl
+
+/-- **Terminal-snake core composite-zero** `tateδZero ≫ Θ⁰(i) = 0` (residual `i`-side):
+the limit connecting map vanishes after every cofinal snake-target projection
+(`unSnakeδFactored_U_comp_snakeTargetInducedMap`), and the `A`-side layer projections are
+jointly monic (`tateProfinite_zero_eq_zero_of_projA_U`).  Extracted from
+`tateδLES_comp_tateLESMapι` (PORT_STANDARD.md §3 rule 6). -/
+-- Long proof (≈52 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Necessary?  Two steps: the per-layer vanishing `hzero` (one `limMap_π` rewrite and the
+--   abstract `legTargetZero`, whose argument list is the bulk) and the joint-monicity
+--   reduction through `tateProfinite_zero_eq_zero_of_projA_U` (already extracted).
+-- * Lemma to extract / construction to fix?  No further general lemma: `legTargetZero` is
+--   the abstract core; the remaining text names the limit isos explicitly.
+-- * Suboptimal or circular?  No.
+private theorem tateδZero_comp_tateProfiniteMap_zero :
+    tateδZero A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h
+        ≫ tateProfiniteMap A' A i 0 = 0 := by
+  have := unNormImageSurjProperty_ι_initial A A'' j h
+  -- **Per-layer vanishing** of the limit connecting map into the snake target,
+  -- post-composed with the shared `i`-induced cokernel-row map.  The limit-level `δ̄`
+  -- projects (`limMap_π`) to the per-layer factored `δ̄_U` (`unSnakeδFactoredNatTrans`),
+  -- whose composite with `snakeTargetInducedMap` vanishes
+  -- (`unSnakeδFactored_U_comp_snakeTargetInducedMap`); the leading cofinality iso and
+  -- source projection are carried through by `comp_zero`.
+  have hzero : ∀ (U : OpenNormalSubgroup G) (hU : UNNormImageSurjAt A A'' j U),
+      unSnakeδFactoredLimit A' A A'' i j hij hexact hmono h
+          ≫ unSnakeTargetProj A' A A'' i j hij hexact hmono h ⟨U, hU⟩
+          ≫ snakeTargetInducedMap A' A A'' i j hij hexact hmono U hU = 0 := by
+    intro U hU
+    have hleg' : (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono).app ⟨U, hU⟩
+        ≫ snakeTargetInducedMap A' A A'' i j hij hexact hmono U hU = 0 :=
+      unSnakeδFactored_U_comp_snakeTargetInducedMap i j hij hexact hmono U hU
+    -- per-layer vanishing of `limMap δ̄ ≫ π ⚫ ≫ s` (no `unSnakeδFactoredLimit` unfolding)
+    have hpi : limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono)
+        ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
+            unSnakeTargetDiagram A' A A'' i j hij hexact hmono) ⟨U, hU⟩
+        ≫ snakeTargetInducedMap A' A A'' i j hij hexact hmono U hU = 0 := by
+      rw [← Category.assoc, limMap_π, Category.assoc, hleg', comp_zero]
+    -- assemble via the abstract leg combinator; the conclusion defeq-matches
+    -- `unSnakeδFactoredLimit ≫ unSnakeTargetProj ⟨U,hU⟩ ≫ snakeTargetInducedMap`.
+    exact legTargetZero
+      (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+          ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
+      (limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono))
+      (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+          (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)).hom
+      (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+          (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)).inv
+      (limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
+          unSnakeTargetDiagram A' A A'' i j hij hexact hmono) ⟨U, hU⟩)
+      (snakeTargetInducedMap A' A A'' i j hij hexact hmono U hU)
+      hpi (Iso.hom_inv_id _)
+  have hz : tateδZero A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h
+      = (tateδZeroSnakeSourceIso A'' hA'').hom
+        ≫ unSnakeδFactoredLimit A' A A'' i j hij hexact hmono h
+        ≫ (tateδZeroSnakeTargetIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj).hom :=
+    rfl
+  have hmid : unSnakeδFactoredLimit A' A A'' i j hij hexact hmono h
+      ≫ (tateδZeroSnakeTargetIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj).hom
+        ≫ tateProfiniteMap A' A i 0 = 0 := by
+    refine tateProfinite_zero_eq_zero_of_projA_U j hA h _ (fun U hU => ?_)
+    have hbridge := tateδZeroSnakeTargetIso_hom_comp_tateProfiniteMap_comp_projA_U
+      A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h ⟨U, hU⟩
+    rw [Category.assoc, Category.assoc, hbridge]
+    exact hzero U hU
+  rw [hz]
+  simp only [Category.assoc]
+  rw [hmid, comp_zero]
+
+/-- **Residual leg vanishing for `n ≤ -2`** (`i`-side): the residual composite out of the
+boundary cone `unSurjColumnδCone` vanishes; checked on the cofinal `A`-side projections
+through `eqZero_of_postcomp` and the abstract `legCompZero2`.  Extracted from
+`tateδLES_comp_tateLESMapι` (PORT_STANDARD.md §3 rule 6). -/
+-- Long proof (≈63 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Necessary?  Statement bulk: `eqZero_of_postcomp` and `legCompZero2` are the abstract
+--   cores and take 6 resp. 17 explicit morphisms/facts; `hpreA`/`hpreRes` are the two
+--   cofinality projection laws (`limit.pre_π`).
+-- * Lemma to extract?  The two `limit.pre_π` laws are instances of one Mathlib lemma; a
+--   wrapper would not shorten the call.  Construction: none of ours is unfolded.
+-- * Suboptimal or circular?  No.
+private theorem unSurjColumnδCone_lift_comp_tateProfiniteMap_zero (n : ℤ) (hn : n ≤ -1)
+    (hn1 : n + 1 ≤ -1) [(unNormImageSurjProperty A A'' j).ι.Initial] :
+    limit.lift
+        ((unNormImageSurjProperty A A'' j).ι ⋙
+          (unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)
+        (unSurjColumnδCone A' A A'' i j hij hexact hmono n hn hn1)
+      ≫ (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+          ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)).hom
+        ≫ (flexibility hA' (flexibleFamilyResidual A' A A'' i j hij hexact hmono)
+            (flexibleFamilyResidual_isClosed hij hexact hmono hA' hA hA'' hi hj) hn1).inv
+        ≫ tateProfiniteMap A' A i (n + 1) = 0 := by
+  set LL := limit.lift
+    ((unNormImageSurjProperty A A'' j).ι ⋙
+      (unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)
+    (unSurjColumnδCone A' A A'' i j hij hexact hmono n hn hn1) with hLL
+  set lir := Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+    ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) with hlir
+  refine eqZero_of_postcomp _
+    (flexibility hA (univNormFamily A)
+      (fun V => layerUniversalNorms_isClosed hA V) hn1).hom
+    (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+      ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)).inv
+    (flexibility hA (univNormFamily A)
+      (fun V => layerUniversalNorms_isClosed hA V) hn1).inv
+    (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+      ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)).hom
+    (Iso.hom_inv_id _) (Iso.inv_hom_id _) ?_
+  apply limit.hom_ext
+  intro U
+  rw [zero_comp]
+  have hpreA : (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+        ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)).inv
+        ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
+          (unUnivNormFamily A).flexibilityDiagram (n + 1) hn1) U
+      = (unUnivNormFamily A).flexibilityLimitπ (n + 1) hn1 U.obj :=
+    limit.pre_π ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)
+      (unNormImageSurjProperty A A'' j).ι U
+  have hpreRes : lir.hom
+        ≫ (unResidualFamily A' A A'' i j hij).flexibilityLimitπ (n + 1) hn1 U.obj
+      = limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
+          (unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) U := by
+    have hpre : lir.inv
+          ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
+            (unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) U
+        = (unResidualFamily A' A A'' i j hij).flexibilityLimitπ (n + 1) hn1 U.obj := by
+      rw [hlir]
+      exact limit.pre_π ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)
+        (unNormImageSurjProperty A A'' j).ι U
+    exact (Iso.eq_inv_comp _).mp hpre.symm
+  exact legCompZero2 LL lir.hom
+    (flexibility hA' (flexibleFamilyResidual A' A A'' i j hij hexact hmono)
+      (flexibleFamilyResidual_isClosed hij hexact hmono hA' hA hA'' hi hj) hn1).inv
+    (tateProfiniteMap A' A i (n + 1))
+    (flexibility hA (univNormFamily A)
+      (fun V => layerUniversalNorms_isClosed hA V) hn1).hom
+    (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+      ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)).inv
+    (limit.π _ U)
+    ((unUnivNormFamily A).flexibilityLimitπ (n + 1) hn1 U.obj)
+    (flexibility hA' (flexibleFamilyResidual A' A A'' i j hij hexact hmono)
+      (flexibleFamilyResidual_isClosed hij hexact hmono hA' hA hA'' hi hj) hn1).hom
+    ((unResidualFamily A' A A'' i j hij).flexibilityLimitπ (n + 1) hn1 U.obj)
+    (unSurjColumnResidualCoeff A' A A'' i j hij hexact hmono U.obj (n + 1))
+    (limit.π _ U)
+    ((unUnivNormFamily A'').flexibilityLimitπ n hn U.obj)
+    (unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n)
+    hpreA
+    (tateProfiniteMap_comp_flexibilityLimitπ_bridgeResidual A' A A'' i j hij hexact hmono
+      hA' hA (flexibleFamilyResidual_isClosed hij hexact hmono hA' hA hA'' hi hj) (n + 1) hn1
+      U.obj)
+    (Iso.inv_hom_id _) hpreRes
+    (limit.lift_π (unSurjColumnδCone A' A A'' i j hij hexact hmono n hn hn1) U)
+    (unSurjColumnδFlex'_comp_fmap A' A A'' i j hij hexact hmono U.obj U.2 n)
+
 -- blueprint.tex cf:tate-les-lc(i) (composite-zero at the node Θⁿ⁺¹(G,A'), n ≤ -1)
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Composite-zero at `Θⁿ⁺¹(G,A')`** (`cf:tate-les-lc`(i)): the connecting map
 `δⁿ` followed by the same-degree map `Θⁿ⁺¹(G,A') →ⁱ Θⁿ⁺¹(G,A)` composes to zero
 (`n ≤ -1`).  In the negative range `n ≤ -2` this reduces layer-by-layer to the
 finite-layer fact `δⁿ_U ≫ (A'(U) ↪ UN_U(A)) = 0`; at `n = -1` it is the snake
 terminal fact (`class-formations-6-1-5`). -/
+-- Long proof (≈56 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Necessary?  After extracting the joint monicity, the core composite-zero and the
+--   `n ≤ -2` residual leg into the private lemmas above, what remains is the case split, the
+--   `eqToHom` degree transport `(-1) + 1 = 0` and the trailing-iso `calc`.
+-- * Lemma to extract?  No: the `suffices` degree transport is specific to `tateLESMapι`.
+-- * Suboptimal or circular?  No.
 theorem tateδLES_comp_tateLESMapι (n : ℤ) (hn : n ≤ -1) :
     tateδLES A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h n hn
         ≫ tateLESMapι A' A i (n + 1) = 0 := by
   by_cases hne : n = -1
   · subst hne
     have := unNormImageSurjProperty_ι_initial A A'' j h
-    -- **Joint monicity of the A-side layer projections** over the cofinal
-    -- `UNNormImageSurjAt` family.  Via the universal-norm presentation
-    -- `tateProfiniteZeroIsoQuot A hA : Θ⁰(G,A) ≅ A^G/N_G A`, a map into `Θ⁰(G,A)`
-    -- vanishes iff every representative lands in `N_G A = ⋂_U N_{G/U}A(U)`; the
-    -- cofinal subfamily suffices because `N_G A = ⨅ normImage` and (by
-    -- `normImage_mono` + cofinality of `UNSurjHyp`) the intersection over the cofinal
-    -- layers equals the full intersection.  Each cofinal projection detects
-    -- `c ∈ range (unLayerNorm A V) ⊆ normImage A V ⊆ normImage A U`.
-    have jointMono : ∀ {Z : ModuleCat.{u} k} (fmap : Z ⟶ tateProfinite A 0),
-        (∀ (U : OpenNormalSubgroup G), UNNormImageSurjAt A A'' j U →
-            fmap ≫ projA_U A hA U = 0) → fmap = 0 := by
-      intro Z fmap hfm
-      have key : fmap ≫ (tateProfiniteZeroIsoQuot A hA).hom = 0 → fmap = 0 := by
-        intro hk
-        have hrw : fmap = (fmap ≫ (tateProfiniteZeroIsoQuot A hA).hom)
-            ≫ (tateProfiniteZeroIsoQuot A hA).inv := by
-          rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-        rw [hrw, hk, zero_comp]
-      apply key
-      refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
-        LinearMap.zero_apply]
-      obtain ⟨S, hcof, hSsurj⟩ := h
-      set w := (tateProfiniteZeroIsoQuot A hA).hom.hom (fmap.hom z) with hw
-      obtain ⟨c, hc⟩ := Submodule.Quotient.mk_surjective
-        ((universalNorms A).comap (invariants A.ρ).subtype) w
-      rw [← hc, Submodule.Quotient.mk_eq_zero, Submodule.mem_comap, mem_universalNorms]
-      intro U
-      obtain ⟨V, hVS, hVU⟩ := hcof U
-      have hg : (fmap ≫ (tateProfiniteZeroIsoQuot A hA).hom)
-          ≫ ModuleCat.ofHom (projA_U_quot A hA V) = 0 := by
-        have h0 := hfm V (hSsurj V hVS)
-        rw [projA_U] at h0
-        have h0' := congrArg
-          (· ≫ (ModuleCat.cokernelIsoRangeQuotient (ModuleCat.ofHom (unLayerNorm A V))).hom) h0
-        simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id, zero_comp] using h0'
-      have hgz := congrArg (fun m : Z ⟶ _ => m.hom z) hg
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
-        ModuleCat.hom_zero, LinearMap.zero_apply] at hgz
-      rw [← hw, ← hc, projA_U_quot, Submodule.mapQ_apply, LinearMap.id_apply,
-        Submodule.Quotient.mk_eq_zero] at hgz
-      obtain ⟨y, hy⟩ := hgz
-      refine normImage_mono hVU ?_
-      rw [normImage, Submodule.mem_map]
-      refine ⟨layerNorm A V ((layerUniversalNorms A V).subtype y),
-        LinearMap.mem_range_self _ _, ?_⟩
-      rw [← hy]
-      rfl
-    -- **Per-layer vanishing** of the limit connecting map into the snake target,
-    -- post-composed with the shared `i`-induced cokernel-row map.  The limit-level `δ̄`
-    -- projects (`limMap_π`) to the per-layer factored `δ̄_U` (`unSnakeδFactoredNatTrans`),
-    -- whose composite with `snakeTargetInducedMap` vanishes
-    -- (`unSnakeδFactored_U_comp_snakeTargetInducedMap`); the leading cofinality iso and
-    -- source projection are carried through by `comp_zero`.
-    have hzero : ∀ (U : OpenNormalSubgroup G) (hU : UNNormImageSurjAt A A'' j U),
-        unSnakeδFactoredLimit A' A A'' i j hij hexact hmono h
-            ≫ unSnakeTargetProj A' A A'' i j hij hexact hmono h ⟨U, hU⟩
-            ≫ snakeTargetInducedMap A' A A'' i j hij hexact hmono U hU = 0 := by
-      intro U hU
-      have hleg' : (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono).app ⟨U, hU⟩
-          ≫ snakeTargetInducedMap A' A A'' i j hij hexact hmono U hU = 0 :=
-        unSnakeδFactored_U_comp_snakeTargetInducedMap i j hij hexact hmono U hU
-      -- per-layer vanishing of `limMap δ̄ ≫ π ⚫ ≫ s` (no `unSnakeδFactoredLimit` unfolding)
-      have hpi : limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono)
-          ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-              unSnakeTargetDiagram A' A A'' i j hij hexact hmono) ⟨U, hU⟩
-          ≫ snakeTargetInducedMap A' A A'' i j hij hexact hmono U hU = 0 := by
-        rw [← Category.assoc, limMap_π, Category.assoc, hleg', comp_zero]
-      -- assemble via the abstract leg combinator; the conclusion defeq-matches
-      -- `unSnakeδFactoredLimit ≫ unSnakeTargetProj ⟨U,hU⟩ ≫ snakeTargetInducedMap`.
-      exact legTargetZero
-        (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-            ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
-        (limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono))
-        (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-            (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)).hom
-        (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-            (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)).inv
-        (limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-            unSnakeTargetDiagram A' A A'' i j hij hexact hmono) ⟨U, hU⟩)
-        (snakeTargetInducedMap A' A A'' i j hij hexact hmono U hU)
-        hpi (Iso.hom_inv_id _)
-    -- **Terminal-snake core composite-zero** `tateδZero ≫ Θ⁰(i) = 0` (residual `i`-side).
-    have core : tateδZero A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h
-        ≫ tateProfiniteMap A' A i 0 = 0 := by
-      have hz : tateδZero A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h
-          = (tateδZeroSnakeSourceIso A'' hA'').hom
-            ≫ unSnakeδFactoredLimit A' A A'' i j hij hexact hmono h
-            ≫ (tateδZeroSnakeTargetIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj).hom :=
-        rfl
-      have hmid : unSnakeδFactoredLimit A' A A'' i j hij hexact hmono h
-          ≫ (tateδZeroSnakeTargetIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj).hom
-            ≫ tateProfiniteMap A' A i 0 = 0 := by
-        refine jointMono _ (fun U hU => ?_)
-        have hbridge := tateδZeroSnakeTargetIso_hom_comp_tateProfiniteMap_comp_projA_U
-          A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h ⟨U, hU⟩
-        rw [Category.assoc, Category.assoc, hbridge]
-        exact hzero U hU
-      rw [hz]
-      simp only [Category.assoc]
-      rw [hmid, comp_zero]
+    have core := tateδZero_comp_tateProfiniteMap_zero i j hij hexact hmono hA' hA hA'' hi hj h
     -- Transport `core` across the `eqToHom` degree identifications `(-1)+1 = 0`.
     rw [tateδLES_neg_one]
     simp only [tateLESMapι]
@@ -517,68 +643,12 @@ theorem tateδLES_comp_tateLESMapι (n : ℤ) (hn : n ≤ -1) :
       (unSurjColumnδCone A' A A'' i j hij hexact hmono n hn hn1) with hLL
     set lir := Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
       ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) with hlir
-    -- `Mkey`: the residual composite out of the boundary cone vanishes.  The
-    -- trailing `flexA''.hom` (an iso) then carries the zero through.
     have Mkey : LL ≫ lir.hom
           ≫ (flexibility hA' (flexibleFamilyResidual A' A A'' i j hij hexact hmono)
               (flexibleFamilyResidual_isClosed hij hexact hmono hA' hA hA'' hi hj) hn1).inv
-          ≫ tateProfiniteMap A' A i (n + 1) = 0 := by
-      refine eqZero_of_postcomp _
-        (flexibility hA (univNormFamily A)
-          (fun V => layerUniversalNorms_isClosed hA V) hn1).hom
-        (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-          ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)).inv
-        (flexibility hA (univNormFamily A)
-          (fun V => layerUniversalNorms_isClosed hA V) hn1).inv
-        (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-          ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)).hom
-        (Iso.hom_inv_id _) (Iso.inv_hom_id _) ?_
-      apply limit.hom_ext
-      intro U
-      rw [zero_comp]
-      have hpreA : (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-            ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)).inv
-            ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-              (unUnivNormFamily A).flexibilityDiagram (n + 1) hn1) U
-          = (unUnivNormFamily A).flexibilityLimitπ (n + 1) hn1 U.obj :=
-        limit.pre_π ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)
-          (unNormImageSurjProperty A A'' j).ι U
-      have hpreRes : lir.hom
-            ≫ (unResidualFamily A' A A'' i j hij).flexibilityLimitπ (n + 1) hn1 U.obj
-          = limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-              (unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) U := by
-        have hpre : lir.inv
-              ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-                (unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) U
-            = (unResidualFamily A' A A'' i j hij).flexibilityLimitπ (n + 1) hn1 U.obj := by
-          rw [hlir]
-          exact limit.pre_π ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)
-            (unNormImageSurjProperty A A'' j).ι U
-        exact (Iso.eq_inv_comp _).mp hpre.symm
-      exact legCompZero2 LL lir.hom
-        (flexibility hA' (flexibleFamilyResidual A' A A'' i j hij hexact hmono)
-          (flexibleFamilyResidual_isClosed hij hexact hmono hA' hA hA'' hi hj) hn1).inv
-        (tateProfiniteMap A' A i (n + 1))
-        (flexibility hA (univNormFamily A)
-          (fun V => layerUniversalNorms_isClosed hA V) hn1).hom
-        (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-          ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)).inv
-        (limit.π _ U)
-        ((unUnivNormFamily A).flexibilityLimitπ (n + 1) hn1 U.obj)
-        (flexibility hA' (flexibleFamilyResidual A' A A'' i j hij hexact hmono)
-          (flexibleFamilyResidual_isClosed hij hexact hmono hA' hA hA'' hi hj) hn1).hom
-        ((unResidualFamily A' A A'' i j hij).flexibilityLimitπ (n + 1) hn1 U.obj)
-        (unSurjColumnResidualCoeff A' A A'' i j hij hexact hmono U.obj (n + 1))
-        (limit.π _ U)
-        ((unUnivNormFamily A'').flexibilityLimitπ n hn U.obj)
-        (unSurjColumnδFlex' A' A A'' i j hij hexact hmono U.obj U.2 n)
-        hpreA
-        (tateProfiniteMap_comp_flexibilityLimitπ_bridgeResidual A' A A'' i j hij hexact hmono
-          hA' hA (flexibleFamilyResidual_isClosed hij hexact hmono hA' hA hA'' hi hj) (n + 1) hn1
-          U.obj)
-        (Iso.inv_hom_id _) hpreRes
-        (limit.lift_π (unSurjColumnδCone A' A A'' i j hij hexact hmono n hn hn1) U)
-        (unSurjColumnδFlex'_comp_fmap A' A A'' i j hij hexact hmono U.obj U.2 n)
+          ≫ tateProfiniteMap A' A i (n + 1) = 0 :=
+      unSurjColumnδCone_lift_comp_tateProfiniteMap_zero i j hij hexact hmono hA' hA hA'' hi hj
+        n hn hn1
     -- Collapse the trailing iso `flexA''.hom` against `Mkey`.
     calc ((flexibility hA'' (univNormFamily A'')
             (fun V => layerUniversalNorms_isClosed hA'' V) hn).hom

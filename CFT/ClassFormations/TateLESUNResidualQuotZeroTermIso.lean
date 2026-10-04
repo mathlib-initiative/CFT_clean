@@ -92,6 +92,10 @@ the coherent-family additive subgroup of the product of the residual layer quoti
 `unResidualTateZero … V = A'^G/N_{G/V}A'(V)`, along the identity-numerator residual
 transitions `unResidualTateTransition`.  Untwisted analogue of `unNormQuotLimit`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_V (A'^G/N_{G/V}A'(V))`)
+-- `@[implicit_reducible]`: a transparent wrapper — `AddInvLim` of the named transitions
+-- `unResidualTateTransition`, so `mem_AddInvLim` applies to its members at `.implicit`
+-- (same as the tagged twin `unNormQuotLimit`).
+@[implicit_reducible]
 noncomputable def unResidualQuotLimit :
     AddSubgroup (∀ V : (OpenNormalSubgroup G)ᵒᵈ,
       unResidualTateZero A' A A'' i j hij hexact hmono (OrderDual.ofDual V)) :=
@@ -139,6 +143,11 @@ theorem unResidualQuotLimitSubEval_apply (V : (OpenNormalSubgroup G)ᵒᵈ)
 `OpenNormalSubgroup G`, with vertex `unResidualQuotLimitSub …` and legs the
 coherent-family evaluations.  Untwisted analogue of `unNormQuotLimitCone`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_V (A'^G/N_{G/V}A'(V))` cone)
+-- `@[implicit_reducible]`: a transparent wrapper — a `Cone` literal whose point is
+-- `ModuleCat.of k ↥(unResidualQuotLimitSub …)` and whose legs are `ModuleCat.ofHom` of the
+-- named evaluations (the naturality field is a proof); same as the tagged twin
+-- `unNormQuotLimitCone`.
+@[implicit_reducible]
 noncomputable def unResidualQuotLimitCone :
     Cone (unResidualQuotDiagram A' A A'' i j hij hexact hmono) where
   pt := ModuleCat.of k ↥(unResidualQuotLimitSub A' A A'' i j hij hexact hmono)
@@ -156,7 +165,6 @@ noncomputable def unResidualQuotLimitCone :
           ModuleCat.hom_comp, ModuleCat.hom_ofHom]
         exact hcoh.symm }
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The direct limit cone `unResidualQuotLimitCone` is a limit cone. -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_V (A'^G/N_{G/V}A'(V))` is a limit)
 noncomputable def unResidualQuotLimitConeIsLimit :
@@ -255,16 +263,13 @@ theorem unResidualQuotDiagLinear_ker :
   constructor
   · intro h V
     have hval := congrFun (congrArg Subtype.val h) (OrderDual.toDual V)
-    simp only [unResidualQuotDiagLinear, LinearMap.coe_mk, AddHom.coe_mk, ZeroMemClass.coe_zero,
-      Pi.zero_apply] at hval
+    rw [unResidualQuotDiagLinear_apply, ZeroMemClass.coe_zero, Pi.zero_apply] at hval
     exact (Submodule.Quotient.mk_eq_zero _).mp hval
   · intro h
     apply Subtype.ext; funext V
-    simp only [unResidualQuotDiagLinear, LinearMap.coe_mk, AddHom.coe_mk, ZeroMemClass.coe_zero,
-      Pi.zero_apply]
+    rw [unResidualQuotDiagLinear_apply, ZeroMemClass.coe_zero, Pi.zero_apply]
     exact (Submodule.Quotient.mk_eq_zero _).mpr (h (OrderDual.ofDual V))
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Surjectivity of the residual diagonal** (Cantor nested-closed-set argument).
 For level-compact `A'` (with the ambient compactness of `A, A''` and continuity of
@@ -280,69 +285,27 @@ theorem unResidualQuotDiag_surjective (hlc : IsLevelCompact A')
     (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
     (hi : IsContinuousFixedMap hlc hA i) (hj : IsContinuousFixedMap hA hA'' j) :
     Function.Surjective (unResidualQuotDiagLinear A' A A'' i j hij hexact hmono) := by
+  -- Cantor's nested-closed-set intersection (`exists_forall_mk_eq_of_isClosed`) in the
+  -- compact topology on `(A')^G`, the residual denominators being closed
+  -- (`unResidualNorm_range_isClosed`); the transitions are identity-numerator quotient maps,
+  -- so coherence of `y` is exactly antitonicity of the fibres.
   let := invariantsTopology hlc
   have := invariants_compactSpace hlc
-  have := invariants_t2Space hlc
   have := invariants_topologicalAddGroup hlc
   have : Nonempty (OpenNormalSubgroup G) := ⟨topOpenNormal⟩
   intro y
-  -- the fibre of the diagonal over `y.1 (toDual U)`, a subset of `(A')^G`
-  set S : OpenNormalSubgroup G → Set (invariants A'.ρ) :=
-    fun U => {c | (Submodule.Quotient.mk c :
-        unResidualTateZero A' A A'' i j hij hexact hmono U) = y.1 (OrderDual.toDual U)}
-      with hS
-  -- antitone in `U`: coherence of `y` + identity-numerator transitions give `S V ⊆ S U`
-  have hanti : ∀ {V U : OpenNormalSubgroup G}, V ≤ U → S V ⊆ S U := by
-    intro V U h c hc
-    simp only [hS, Set.mem_ofPred_eq] at hc ⊢
-    have hcoh := (mem_AddInvLim.mp y.2)
-      (OrderDual.toDual_le_toDual.mpr h)
-    rw [LinearMap.toAddMonoidHom_coe] at hcoh
-    calc (Submodule.Quotient.mk c :
-            unResidualTateZero A' A A'' i j hij hexact hmono U)
-        = unResidualTateTransition A' A A'' i j hij hexact hmono h
-            (Submodule.Quotient.mk c) :=
-          (unResidualTateTransition_mk A' A A'' i j hij hexact hmono h c).symm
-      _ = unResidualTateTransition A' A A'' i j hij hexact hmono h
-            (y.1 (OrderDual.toDual V)) := by rw [hc]
-      _ = y.1 (OrderDual.toDual U) := hcoh
-  -- the family is downward directed via the cofiltered meet `U₁ ⊓ U₂`
-  have hdir : Directed (· ⊇ ·) S :=
-    fun U₁ U₂ => ⟨U₁ ⊓ U₂, hanti inf_le_left, hanti inf_le_right⟩
-  -- each fibre is nonempty: `Submodule.Quotient.mk` is onto the layer
-  have hne : ∀ U, (S U).Nonempty := by
-    intro U
-    obtain ⟨c, hc⟩ := Submodule.Quotient.mk_surjective
-      (unResidualDenom A' A A'' i j hij hexact hmono U) (y.1 (OrderDual.toDual U))
-    exact ⟨c, hc⟩
-  -- each fibre is a coset of the closed residual denominator `range (unResidualNorm … U)`
-  have hcl : ∀ U, IsClosed (S U) := by
-    intro U
-    obtain ⟨c₀, hc₀⟩ := Submodule.Quotient.mk_surjective
-      (unResidualDenom A' A A'' i j hij hexact hmono U) (y.1 (OrderDual.toDual U))
-    have hSeq : S U =
-        (· + c₀) '' (SetLike.coe (unResidualDenom A' A A'' i j hij hexact hmono U)) := by
-      ext c
-      simp only [hS, Set.mem_ofPred_eq, Set.mem_image, SetLike.mem_coe]
-      rw [← hc₀]
-      constructor
-      · intro h
-        refine ⟨c - c₀, ?_, by abel⟩
-        exact (Submodule.Quotient.eq _).mp h
-      · rintro ⟨z, hz, rfl⟩
-        exact (Submodule.Quotient.eq _).mpr (by simpa using hz)
-    rw [hSeq]
-    exact isClosedMap_add_right c₀ _
-      (unResidualNorm_range_isClosed A' A A'' i j hij hexact hmono hlc hA hA'' hi hj U)
-  -- Cantor's intersection theorem: a common point exists
-  obtain ⟨c, hc⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
-    S hdir hne (fun U => (hcl U).isCompact) hcl
-  refine ⟨c, ?_⟩
-  apply Subtype.ext
-  funext W
+  obtain ⟨c, hc⟩ := exists_forall_mk_eq_of_isClosed
+    (unResidualDenom A' A A'' i j hij hexact hmono)
+    (unResidualNorm_range_isClosed A' A A'' i j hij hexact hmono hlc hA hA'' hi hj)
+    (fun U => y.1 (OrderDual.toDual U)) fun {V U} h c hc => by
+      have hcoh := (mem_AddInvLim.mp
+        ((mem_unResidualQuotLimitSub A' A A'' i j hij hexact hmono).mp y.2))
+        (OrderDual.toDual_le_toDual.mpr h)
+      rw [← hc, LinearMap.toAddMonoidHom_coe] at hcoh
+      exact (unResidualTateTransition_mk A' A A'' i j hij hexact hmono h c).symm.trans hcoh
+  refine ⟨c, Subtype.ext (funext fun W => ?_)⟩
   rw [unResidualQuotDiagLinear_apply]
-  have := Set.mem_iInter.mp hc (OrderDual.ofDual W)
-  simpa only [hS, Set.mem_ofPred_eq, OrderDual.toDual_ofDual] using this
+  exact hc (OrderDual.ofDual W)
 
 /-- **`cf:universal-norms-lc`, residual `k`-linear form.**  For level-compact `A'`,
 the concrete degree-`0` residual-quotient inverse limit is `(A')^G / N_G A'`,
@@ -394,6 +357,10 @@ variable (h : UNSurjHyp A A'' j)
 concrete limit iso `unResidualQuotFullLimitIso` and the `k`-linear identification
 `unResidualQuotLinearQuotEquiv`.  Residual/left analogue of `unNormQuotZeroTermIso`. -/
 -- blueprint.tex cf:universal-norms-lc (`Θ⁰(G,A') ≅ (A')^G / N_G A'`, residual, restricted to J)
+-- `@[implicit_reducible]`: a transparent wrapper — an iso composite of named isos
+-- (`Functor.Initial.limitIso`, `unResidualQuotFullLimitIso`, `unResidualQuotLinearQuotEquiv`);
+-- same as the tagged twin `unNormQuotZeroTermIso`.
+@[implicit_reducible]
 noncomputable def unResidualQuotZeroTermIso (hlc : IsLevelCompact A')
     (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
     (hi : IsContinuousFixedMap hlc hA i) (hj : IsContinuousFixedMap hA hA'' j) :
@@ -447,8 +414,9 @@ theorem unResidualQuotZeroTermIso_inv_π (hlc : IsLevelCompact A')
       ((unResidualQuotFullLimitIso A' A A'' i j hij hexact hmono).inv.hom
         (unResidualQuotDiagLinear A' A A'' i j hij hexact hmono c))) hpre
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at e1
-  exact e1.trans (unResidualQuotFullLimitIso_inv_π A' A A'' i j hij hexact hmono V.obj
-    (unResidualQuotDiagLinear A' A A'' i j hij hexact hmono c))
+  exact (e1.trans (unResidualQuotFullLimitIso_inv_π A' A A'' i j hij hexact hmono V.obj
+    (unResidualQuotDiagLinear A' A A'' i j hij hexact hmono c))).trans
+    (unResidualQuotDiagLinear_apply A' A A'' i j hij hexact hmono c _)
 
 omit [TotallyDisconnectedSpace G] in
 /-- **The LEFT-square (`α`) map-matching lemma.**  Under the residual/left term iso
@@ -458,6 +426,12 @@ universal-norm quotient map `Submodule.mapQ (coeffInvariantsMapG A' A i)` on
 `A'^G/N_G A' → A^G/N_G A`.  Residual/left (`α`) analogue of
 `unNormQuotZeroTermIso_naturality` (the RIGHT square `β`). -/
 -- blueprint.tex cf:tate-les-lc(i) (LEFT square `α`: degree-`0` residual coeff naturality, J-limit)
+-- Long proof (≈41 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Necessary?  Barely over the limit: per-layer value of `limMap α` (`hu2π`), joint
+--   monicity of the `J`-limit projections (`key`), then the term iso law; mirrors the
+--   tagged-twin proof `unNormQuotZeroTermIso_naturality`.
+-- * Lemma to extract?  No new general lemma; `Limits.Concrete.limit_ext` is the generic step.
+-- * Suboptimal or circular?  No.
 theorem unResidualQuotZeroTermIso_naturality (hlc : IsLevelCompact A')
     (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
     (hi : IsContinuousFixedMap hlc hA i) (hj : IsContinuousFixedMap hA hA'' j) :

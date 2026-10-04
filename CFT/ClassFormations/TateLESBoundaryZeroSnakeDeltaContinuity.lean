@@ -140,20 +140,14 @@ theorem kernelι_continuous_coeff (A'' : Rep k G) (hA'' : IsLevelCompact A'')
   refine (@continuous_induced_dom _ _ (unSnakeSourceToFixed A'' U)
     (hA''.topology U.toOpenSubgroup)).congr ?_
   intro z
-  have h := ModuleCat.kernelIsoKer_hom_ker_subtype_apply
-    (ModuleCat.ofHom (unLayerNorm A'' U)) z
-  -- `h : (ker …).subtype (isoKer.hom z) = (kernel.ι …).hom z`
-  exact congrArg (fun w : ↥(layerUniversalNorms A'' U) =>
-    (w : Rep.quotientToInvariants A'' U.toSubgroup)) h
+  rw [unSnakeSourceToFixed_apply, Function.comp_apply, unSnakeSourceIsoKer_hom_apply_coe]
 
 /-! ## Final assembly -/
 
-set_option maxHeartbeats 800000 in
 -- The instantiation forces the (expensive but bounded) defeq between the six
 -- `normSnakeInputUN` projections and their concrete presentation carriers only through
 -- the presentation-iso `.hom` domains; no `set`/`let` of `D`/isos (which triggers the
--- pathological whnf), all plain terms.  Budget documented in the module header.
-set_option backward.isDefEq.respectTransparency.types false in
+-- pathological whnf), all plain terms; this keeps it within the default heartbeat budget.
 omit [TotallyDisconnectedSpace G] in
 /-- **Continuity of the terminal deg-0 snake connecting map `δ_U`.**  From the
 honest-source topology `unSnakeSourceTopology` on `X(A'',U)` into the snake-target layer
@@ -162,6 +156,15 @@ topology `unSnakeTargetLayerTopology` on `(A')^G/N_{G/U}A'(U)`, the underlying f
 at `D := normSnakeInputUN …`, transporting the six term topologies through the presentation
 isos and composing the engine output with the source/target presentation homeomorphisms. -/
 -- blueprint.tex cf:tate-les-lc(i) (terminal deg-0 snake δ_U continuous, ~7455–7470)
+-- Long proof (≈125 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Necessary?  Yes: it instantiates the 13-hypothesis engine
+--   `moduleCat_snakeInput_δ_continuous` (6 compact/T2 facts, 5 continuity squares, one
+--   surjectivity, one injectivity), after installing the six induced engine topologies and
+--   ten concrete-side topology `let`s that `Continuous.comp` must find by instance search.
+-- * Lemma to extract?  The transport steps are already extracted (`isoInducedHomeomorph`,
+--   `isoInduced_compactSpace`, `isoInduced_t2Space`, `induced_map_continuous`); each bullet
+--   is one call of them.  Bundling the six topologies into a structure would only rename them.
+-- * Suboptimal or circular?  No; the length is the engine's hypothesis count.
 theorem unSnakeδ_U_continuous (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -246,10 +249,11 @@ theorem unSnakeδ_U_continuous (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'
           ≫ (normSnakeInputUN A' A A'' i j hij hexact hmono U hsurj).L₁.g
           ≫ (normSnakeInputUN_L₁X₃Iso A' A A'' i j hij hexact hmono U hsurj).hom)
         (((unNormImageRepHom_continuous_coeff hA hA'' hj U)).congr
-          (fun _ => by rw [normSnakeInputUN_L₁_g]; rfl)) ?_
+          (fun _ => by rw [normSnakeInputUN_L₁_g, unNormImageRepHom_hom_apply]; rfl)) ?_
       simp only [Iso.hom_inv_id_assoc]
     · -- L₁.g surjective
-      rw [normSnakeInputUN_L₁_g]
+      rw [normSnakeInputUN_L₁_g, ModuleCat.hom_ofHom]
+      rw [UNNormImageSurjAt] at hsurj
       exact hsurj
     · -- v₁₂.τ₂ continuous: `r = isoL₁X₂.inv ≫ D.v₁₂.τ₂ ≫ isoL₂X₂.hom`.
       refine induced_map_continuous _ _ _ _ _

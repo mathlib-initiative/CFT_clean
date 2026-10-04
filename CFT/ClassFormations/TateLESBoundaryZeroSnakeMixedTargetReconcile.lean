@@ -84,6 +84,13 @@ both send a residual class `c` to the `i`-preimage `unResidualPreimage` of its a
 value.  Isolated as the last purely-coefficient obligation of the target reconciliation
 (the `-2-1`-style coefficient bridge). -/
 -- blueprint.tex cf:tate-les-lc(i) (coefficient numerator identity)
+-- Long proof (≈61 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Necessary?  Three element-level identities (`hkey` on the underlying `A'`-vector,
+--   `hcoef` in the invariants, `hq` in the quotient) and the final `change` to the common
+--   `tateCohomologyZeroIso.inv` form; `hkey` carries the `i`-injectivity argument.
+-- * Lemma to extract?  `hw` is `Iso.inv_hom_id` at an element (`ConcreteCategory.congr_hom`);
+--   the rest is specific to the residual iso `unSurjColumnResidualLayerRepIso`.
+-- * Suboptimal or circular?  No.
 theorem targetNumeratorReconcile (hV : UNNormImageSurjAt A A'' j V) :
     ModuleCat.ofHom (unResidualInvariantsIncl A' A A'' i j hexact hmono V)
         ≫ ModuleCat.ofHom ((normImage A' V).comap (invariants A'.ρ).subtype).mkQ
@@ -125,21 +132,24 @@ theorem targetNumeratorReconcile (hV : UNNormImageSurjAt A A'' j V) :
         (c : (unResidualRep A A'' j V).V))
     rw [hw] at hcoe
     have hA := congrArg (fun z : Rep.quotientToInvariants A V.toSubgroup => (z : A)) hcoe
-    -- `hA : (c's ambient A-value) = i.hom (φ's A'-value)`.  `erw` bridges the
-    -- `unResidualRep`/`unResidualA'` carrier seam that blocks a plain `rw`.
-    erw [unResidualPreimage_spec, unResidualToA_apply]
+    -- `hA : (c's ambient A-value) = i.hom (φ's A'-value)`.  The goal applies
+    -- `i.hom.toLinearMap`; `toLinearMap_apply` exposes the intertwining-map application
+    -- that `unResidualPreimage_spec` is stated with.
+    rw [Representation.IntertwiningMap.toLinearMap_apply,
+      Representation.IntertwiningMap.toLinearMap_apply, unResidualPreimage_spec,
+      unResidualToA_apply]
     exact hA.symm
   -- The quotient identity in `(A')^V^{G/V}/N = (fixedRep A' V).invariants / normSubmodule`.
   have hcoef : unResidualInvariantsIncl A' A A'' i j hexact hmono V c
       = invariantsOfInvariantsEquiv A' V.toSubgroup (coeffInvariantsMap φ c) := by
     apply Subtype.ext
-    erw [unResidualInvariantsIncl_coe]
+    rw [unResidualInvariantsIncl_coe, invariantsOfInvariantsEquiv_apply_coe]
     exact hkey.symm
   have hq : (layerTateZeroQuotEquiv A' V).symm
         (Submodule.Quotient.mk (unResidualInvariantsIncl A' A A'' i j hexact hmono V c))
       = Submodule.Quotient.mk (coeffInvariantsMap φ c) := by
     refine (LinearEquiv.symm_apply_eq _).2 ?_
-    simp only [layerTateZeroQuotEquiv, Submodule.Quotient.equiv_apply, Submodule.mapQ_apply]
+    rw [layerTateZeroQuotEquiv_mk]
     exact congrArg Submodule.Quotient.mk hcoef
   -- Both composites collapse (definitionally) to `tateCohomologyZeroIso.inv` of a class;
   -- close via the quotient identity `hq`.
@@ -150,13 +160,6 @@ theorem targetNumeratorReconcile (hV : UNNormImageSurjAt A A'' j V) :
           (Submodule.Quotient.mk (coeffInvariantsMap φ c))
   rw [hq]
 
-set_option maxHeartbeats 800000 in
--- MEASURED: retained at the 800000 ceiling.  The `erw [reassoc_of% hq]` seam (below)
--- unifies through the opaque `unSnakeTarget` `HasCokernel`-instance carrier; that `isDefEq`
--- whnf search FAILS with an "Application type mismatch" (not a heartbeat error) at both
--- the default 200000 and 400000, succeeding only at 800000.  The transport API
--- (TRANSPORT-API.md) does not cover this opaque-carrier cokernel seam.
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Target/coefficient reconciliation** (`-4-2`).  The concrete target bracket
 `unSnakeTargetPres` (from `-4-1`) composed with the comparison quotient
@@ -198,8 +201,8 @@ theorem unSnakeTargetPres_reconcile (hV : UNNormImageSurjAt A A'' j V) :
   -- `HasCokernel` instance is untouched).  RHS: `π ≫ tateZeroCokernelIso.hom = tateZeroπ` and
   -- degree-`0` coefficient naturality.  The residual identity is `targetNumeratorReconcile`
   -- (closed by `exact`, whose full-transparency defeq bridges the `cokernel.π` instance seam).
-  simp only [unSnakeTargetPres, Category.assoc, cokernel.π_desc_assoc,
-    reassoc_of% cokernelπ_comp_tateZeroCokernelIso_hom,
+  rw [reassoc_of% (cokernelπ_unSnakeTargetPres A' A A'' i j hij hexact hmono V hV)]
+  simp only [reassoc_of% cokernelπ_comp_tateZeroCokernelIso_hom,
     tateZeroπ_comp_tateCohomologyFunctor_map]
   -- Collapse `cokernel.π unResidualNorm ≫ q_U = mkQ`.  The categorical `rw` is blocked by the
   -- `HasCokernel` instance seam of the opaque `unSnakeTarget` carrier, so we descend to the
@@ -214,7 +217,7 @@ theorem unSnakeTargetPres_reconcile (hV : UNNormImageSurjAt A A'' j V) :
     refine LinearMap.ext fun c => ?_
     simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_apply]
     exact unSnakeTargetLayerToTateZero_cokernelπ A' A A'' i j hij hexact hmono V _
-  erw [reassoc_of% hq]
+  rw [reassoc_of% hq]
   rw [hφ]
   exact targetNumeratorReconcile A' A A'' i j hij hexact hmono V hV
 

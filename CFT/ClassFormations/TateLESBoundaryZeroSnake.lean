@@ -1161,6 +1161,10 @@ sibling target-reconciliation child `…-4-3-1-2-4`; NO degree-`0` flexibility
 limit is introduced here). -/
 -- blueprint.tex cf:tate-les-lc(i) (source segment: δ-kills-Y quotient, ~7455–7466)
 -- blueprint.tex cf:flexibility (flexibility lemma at i = -1, source identification)
+-- `@[implicit_reducible]`: a transparent wrapper — the flexibility iso
+-- `flexibility hA'' (univNormFamily A'') …` at `-1`
+-- (an iso relabel).
+@[implicit_reducible]
 noncomputable def tateδZeroSnakeSourceIso [TotallyDisconnectedSpace G]
     (A'' : Rep k G) (hA'' : IsLevelCompact A'') :
     tateProfinite A'' (-1)
@@ -1753,6 +1757,9 @@ the component at `U` is the factored connecting map
 `ι ⋙ unSnakeTargetDiagram …`, with naturality the descended square
 `unSnakeδFactored_naturality`. -/
 -- blueprint.tex cf:tate-les-lc(i) (natural transformation of the FACTORED δ̄_U)
+-- `@[implicit_reducible]`: a transparent wrapper — a `NatTrans` record whose `app U` is the named
+-- `unSnakeδFactored_U …` (naturality is a proof); same as the tagged `unNormQuotCoeffNatTrans`.
+@[implicit_reducible]
 noncomputable def unSnakeδFactoredNatTrans (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1779,6 +1786,10 @@ those subcategory limits with the full-poset limits
 `(univNormFamily A'').flexibilityLimit (-1) …` (source) and `unSnakeTargetLimit …`
 (target). -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_U δ̄_U`, FACTORED connecting map at the limit)
+-- `@[implicit_reducible]`: a transparent wrapper — the composite
+-- `limitIso.inv ≫ limMap unSnakeδFactoredNatTrans ≫
+-- limitIso.hom` of named maps.
+@[implicit_reducible]
 noncomputable def unSnakeδFactoredLimit (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -1820,6 +1831,10 @@ hypothesis is strengthened and no degree-`0` flexibility-limit identification of
 branch of `tateδLES` and consumed by the rewire child `…-4-3-2`. -/
 -- blueprint.tex cf:tate-les-lc(i)
 -- (terminal deg-0 connecting map Θ⁻¹(A'') ⟶ Θ⁰(A'), ~7455–7470)
+-- `@[implicit_reducible]`: a transparent wrapper — the iso composite
+-- `tateδZeroSnakeSourceIso.hom ≫ unSnakeδFactoredLimit ≫
+-- tateδZeroSnakeTargetIso.hom` of named maps.
+@[implicit_reducible]
 noncomputable def tateδZeroSnake (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

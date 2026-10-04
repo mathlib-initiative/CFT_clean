@@ -968,11 +968,38 @@ theorem layerKerInfMono_naturality {V V' : LayerInfResIndexCat U} (f : V ⟶ V')
   simp only [Category.assoc] at core'
   exact core'
 
+/-- The naturality square of `kerInflationRecπNatTrans` with its codomain spelled
+`shiftUpFunctor ⋙ kerInflationFunctor H (m+1)` (definitionally `kerInfShiftKerQFunctor H m`,
+`kerInfShiftKerQFunctor_eq`).  Stated over free variables so that the respelling is checked once,
+cheaply, instead of at the concrete layer coefficients of `layerKerInfπ_naturality`. -/
+private theorem kerInflationRecπNatTrans_naturality_shift {Q : Type u} [Group Q] (H : Subgroup Q)
+    [H.Normal] (m : ℕ) {M N : Rep.{u, u, u} k Q} (φ : M ⟶ N) :
+    (kerInflationFunctor H (m + 2)).map φ ≫ (CFT.Foundations.kerInflationRecπNatTrans H m).app N
+      = (CFT.Foundations.kerInflationRecπNatTrans H m).app M
+        ≫ (shiftUpFunctor ⋙ kerInflationFunctor H (m + 1)).map φ :=
+  (CFT.Foundations.kerInflationRecπNatTrans H m).naturality φ
+
+/-- The change-of-group square of the recursion projection folded with its coefficient
+naturality, over free variables (the residual of `layerKerInfπ_naturality` once the middle iso
+is cancelled): checked once here instead of at the concrete layer coefficients. -/
+private theorem kerInflationRecπ_change_square_comp {G₂ G₁ : Type u} [Group G₂] [Group G₁]
+    (q : G₂ →* G₁) (H₂ : Subgroup G₂) (H₁ : Subgroup G₁) [H₂.Normal] [H₁.Normal]
+    (h : H₂ ≤ H₁.comap q) (B : Rep.{u, u, u} k G₁) (m : ℕ) {N : Rep.{u, u, u} k G₂}
+    (ψ : Rep.res q B ⟶ N) :
+    CFT.Foundations.kerInflationFunctorChange q H₂ H₁ h B (m + 2)
+        ≫ (kerInflationFunctor H₂ (m + 2)).map ψ
+        ≫ (CFT.Foundations.kerInflationRecπNatTrans H₂ m).app N
+      = (CFT.Foundations.kerInflationRecπNatTrans H₁ m).app B
+        ≫ kerInflationShiftFunctorChange q H₂ H₁ h B m
+        ≫ (shiftUpFunctor ⋙ kerInflationFunctor H₂ (m + 1)).map ψ := by
+  rw [kerInflationRecπNatTrans_naturality_shift, ← Category.assoc,
+    CFT.Foundations.kerInflationRecπ_change_square, Category.assoc]
+
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — naturality in V of the MIDDLE↠RIGHT projection
--- `respectTransparency false`: the recursion-projection codomain `kerInfShiftKerQFunctor`
--- and the RIGHT term's `shiftUpFunctor ⋙ kerInflationFunctor (m+1)` are equal only by
--- `kerInfShiftKerQFunctor_eq` (rfl), which `rw` does not see at `instances` transparency;
--- same option guarding the consumed `kerInflationRecπ_change_square`.
+-- The respelling `kerInfShiftKerQFunctor` = `shiftUpFunctor ⋙ kerInflationFunctor (m+1)` is
+-- checked once over free variables (`kerInflationRecπ_change_square_comp`), not at the concrete
+-- layer coefficients: the strict re-check of this proof drops from a failing 30-min minimisation
+-- to an `.implicit` pass.
 /-- **Naturality in `V` of the MIDDLE↠RIGHT projection.**  For `V' ≤ V` in
 `LayerInfResIndexCat U` (with `q = G⧸V' ↠ G⧸V`), the square combining the MIDDLE
 transition (kernel functoriality) and the RIGHT transition `layerKerInfRightMap`
@@ -995,20 +1022,10 @@ theorem layerKerInfπ_naturality {V V' : LayerInfResIndexCat U} (f : V ⟶ V') :
     layerKerInfMidObjIso_naturality A m U f]
   simp only [Category.assoc]
   -- Drop the common leading iso `(layerKerInfMidObjIso A m U V).hom`.
-  congr 1
-  -- Fold the abstract change-of-group square through the recursion projection.
-  conv_rhs => rw [← Category.assoc]
-  rw [← CFT.Foundations.kerInflationRecπ_change_square
-      (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-        (MonoidHom.id G) (by simpa using h))
-      (layerImgQuot U (V'.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
-      (layerImgQuot_le_comap U h) (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) m]
-  simp only [Category.assoc]
-  -- Drop the common leading MIDDLE change map.
-  congr 1
-  -- Coefficient-inclusion naturality of the recursion projection at `fixedIncl h`.
-  exact (CFT.Foundations.kerInflationRecπNatTrans
-    (layerImgQuot U (V'.obj.unop : Subgroup G)) m).naturality (fixedIncl (A := A) h)
+  refine congrArg ((layerKerInfMidObjIso A m U V).hom ≫ ·) ?_
+  -- The abstract change-of-group square folded with the coefficient naturality at `fixedIncl h`.
+  exact kerInflationRecπ_change_square_comp _ _ _ (layerImgQuot_le_comap U h) _ m
+    (fixedIncl (A := A) h)
 
 /-- **The LEFT↪MIDDLE mono natural transformation** of the layer recursive
 inflation-kernel SES over `LayerInfResIndexCat U`.  Per layer `V ≤ U` its

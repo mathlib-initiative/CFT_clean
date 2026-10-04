@@ -317,31 +317,18 @@ theorem errorLayerModuleIsoObj_hom_conjEndo (V : LayerInfResIndexCat U) (σ : G)
           ((errorLayerModuleIsoObj A U n V).hom.hom x) := by
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have := layerHom_range_normal U V.obj.unop
-  rw [errorLayerObj_ρ_apply]
-  -- Abbreviations for the four building-block morphisms.
-  set eqh := eqToHom (grpCohRes_of_eq (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-    (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n) with heqh
-  set fgc := finiteGroupCohomologyIso
-    (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
-      (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n with hfgc
-  set cjL := CFT.Foundations.conjEndo (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-    (layerImgQuot U (V.obj.unop : Subgroup G)) (σ : G ⧸ (V.obj.unop : Subgroup G)) n with hcjL
-  set cjR := CFT.Foundations.conjEndo (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-    ((layerHom (↑U : Subgroup G) V.obj.unop).range) (σ : G ⧸ (V.obj.unop : Subgroup G)) n with hcjR
+  rw [errorLayerObj_ρ_apply, errorLayerModuleIsoObj_hom, uSideLayerConjEndo]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  -- Cancel `finiteGroupCohomologyIso.hom ∘ finiteGroupCohomologyIso.inv` on the right.
+  rw [← ModuleCat.comp_apply (f := (finiteGroupCohomologyIso _ n).inv)
+    (g := (finiteGroupCohomologyIso _ n).hom), Iso.inv_hom_id, ModuleCat.id_apply]
+  congr 1
   -- Transport (`conjEndo` along the subgroup equality), applied at `x`.
-  have htr' : eqh.hom (cjL.hom x) = cjR.hom (eqh.hom x) :=
-    DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
+  exact DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
       (conjEndo_grpCohRes_transport (n := n)
         (B := Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
         (h := (layerHom_range_eq_layerImgQuot U V.obj.unop).symm)
         (σ := (σ : G ⧸ (V.obj.unop : Subgroup G))))) x
-  -- Cancellation of the finite-group comparison iso.
-  have hcancel : ∀ w, fgc.hom.hom (fgc.inv.hom w) = w := fun w =>
-    DFunLike.congr_fun (congrArg ModuleCat.Hom.hom fgc.inv_hom_id) w
-  -- Both sides reduce definitionally to `fgc.inv`/`eqh`/`conjEndo` composites.
-  change fgc.inv.hom (eqh.hom (cjL.hom x))
-      = fgc.inv.hom (cjR.hom (fgc.hom.hom (fgc.inv.hom (eqh.hom x))))
-  rw [htr', hcancel]
 
 /-- **The per-layer equivariant leg** `errorLayerObj A U n V ⟶
 Rep.of (uSideColimConjRepresentation A U n)` of the error-layer colimit cocone in

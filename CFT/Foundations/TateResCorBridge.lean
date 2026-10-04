@@ -216,6 +216,8 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
     simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.id_apply] using this
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply] at *
   rw [hpos]
+  -- `erw`: `rw [hcan]` finds no occurrence (the goal's argument carries the
+  -- `inhomogeneousCochainsStandardHomIso` carrier, not `hcan`'s).
   erw [hcan]
   -- Read off the two remaining degree-`0` legs (both definitional).
   rw [show ModuleCat.Hom.hom ((barCmpLiftHomComplexMapUp H B).f 0)
@@ -224,6 +226,7 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
           ((completeStandardResolution k G).complex.X 0) B).symm
           ((tateComplexStandardHomIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).hom.f 0 φ)
       from rfl]
+  -- `erw`: `rw` finds no occurrence of these LHSs (`Rep.Hom`/`IntertwiningMap` coercions).
   erw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, barCmpLift_f_zero,
     Representation.IntertwiningMap.toLinearMap_apply, barCmpComponent_hom_single]
   -- `resCoindHomEquiv.symm` is evaluation of the coinduced function at `1`.
@@ -234,6 +237,7 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
   have hval := inhomogeneousCochainsStandardHomIso_hom_f_zero_single
     (Rep.coind H.subtype B : Rep.{u, u, u} k G) φ (⇑H.subtype ∘ g) a
   simp only [Function.comp_apply] at hval
+  -- `erw`: `rw [hval]` finds no occurrence (`hval`'s LHS is the `toLinearMap` spelling).
   erw [hval]
   simp [Representation.coind]
 
@@ -615,7 +619,7 @@ theorem tateCoindStd_barShapiro_opcyclesSeam [DecidableEq G] {H : Subgroup G}
   rw [pOpcycles_tateSnakeSeamOpcycles_assoc, HomologicalComplex.p_opcyclesMap_assoc]
   -- The seam lemma is stated in the `cochainsFunctor.obj`/`tateComplexFunctor.obj`
   -- spellings whereas `coindBarShapiroCochainMap` uses `inhomogeneousCochains`;
-  -- these are defeq, so `erw` bridges the spelling gap.
+  -- these are defeq, but `rw` finds no occurrence (hidden object arguments), hence `erw`.
   erw [pOpcycles_tateSnakeSeamOpcycles]
   rw [HomologicalComplex.p_opcyclesMap]
   -- Remaining pure degree-`0` chain-map component identity mod `tateNorm`:

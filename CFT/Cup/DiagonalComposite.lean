@@ -503,25 +503,6 @@ theorem phiPosNeg_comp_dcomp_negSucc_single (p n : ℕ) (σ : Fin (n + 1) → H)
   rw [hsingle, map_smul, map_smul,
     phiPosNeg_hom_mixedDomainIso_inv_single k p (n + 2) (Fin.insertNth pos τ σ), Finset.smul_sum]
 
-/-- `phiPosNeg_comp_dcomp_negSucc_single` with the differential's target degree spelled
-`-↑(n+2)`, the domain degree of `phiPosNeg p (n+2)`, instead of `Int.negSucc (n+1)`.  The two
-are equal only by unfolding `Int.neg`, so this spelling keeps the integer-frame kernel
-`phiPosNeg_comp_dcomp_negInt_single` a plain `rw` (the `Fin (termEntries ↑p)` restatement
-recipe of `phiMinusPlus_hom_termIso_inv_single'`). -/
-theorem phiPosNeg_comp_dcomp_negSucc_single' (p n : ℕ) (σ : Fin (n + 1) → H) :
-    (phiPosNeg k H p (n + 2)).hom
-        (((X).d (Int.negSucc n) (-(↑(n + 2) : ℤ))).hom
-          ((termIso k H (Int.negSucc n)).inv.hom (MonoidAlgebra.single σ (1 : k))))
-      = ∑ pos : Fin (n + 2), ∑ τ : H, ∑ t : Fin p → H,
-          (-1 : k) ^ (pos : ℕ) •
-            (((mixedPosIso k H p).inv.hom
-                (MonoidAlgebra.single
-                  (Fin.cons ((Fin.insertNth pos τ σ : Fin (n + 2) → H) 0) t) (1 : k)))
-              ⊗ₜ[k] ((mixedNegIso k H p (n + 2)).inv.hom
-                (MonoidAlgebra.single
-                  (Fin.append (fun j => t j.rev) (Fin.insertNth pos τ σ)) (1 : k)))) :=
-  phiPosNeg_comp_dcomp_negSucc_single k p n σ
-
 /-- **LHS composite `X.d 0 (-1) ≫ φ_{p,-p-1}` — seam regime `q = 1`.**
 
 Pre-composing `phiPosNeg p 1` with the norm-seam differential `X.d 0 (-1)` on its
@@ -941,27 +922,16 @@ theorem φneg_comp_dcomp_negSucc_single (a b : ℕ) (τ : Fin (a + b + 1) → H)
   exact φneg_hom_termIso_hom_single' k a b (Fin.insertNth pos t τ) _
 
 
-/-- `φneg_comp_dcomp_negSucc_single` with the differential's target degree spelled
-`-↑(a+b+2)`, the domain degree of `φneg a b`, instead of `Int.negSucc (a+b+1)`: the two are
-equal only by unfolding `Int.neg`, so this spelling lets the integer-frame kernel
-`φneg_comp_dcomp_negInt_single` rewrite with plain `rw`. -/
-theorem φneg_comp_dcomp_negSucc_single' (a b : ℕ) (τ : Fin (a + b + 1) → H) :
-    (φneg k H a b).hom
-        (((X).d (Int.negSucc (a + b)) (-(↑(a + b + 2) : ℤ))).hom
-          ((termIso k H (Int.negSucc (a + b))).inv.hom (MonoidAlgebra.single τ (1 : k))))
-      = ∑ pos : Fin (a + b + 2), ∑ t : H,
-          (-1 : k) ^ (pos : ℕ) •
-            (((termIso k H (-(↑(a + 1) : ℤ))).inv.hom
-                (MonoidAlgebra.single (negSplitFun a b (Fin.insertNth pos t τ)).1 (1 : k)))
-              ⊗ₜ[k] ((termIso k H (-(↑(b + 1) : ℤ))).inv.hom
-                (MonoidAlgebra.single (negSplitFun a b (Fin.insertNth pos t τ)).2 (1 : k)))) :=
-  φneg_comp_dcomp_negSucc_single k a b τ
 /-- **Degree bookkeeping** `termEntries (i+1) + 1 = (-i).toNat` for `i ≤ -2`. -/
 lemma termEntries_add_one_eq (i : ℤ) (hi : i ≤ -2) :
     termEntries (i + 1) + 1 = (-i).toNat := by
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, i = Int.negSucc (m + 1) := ⟨(-i).toNat - 2, by omega⟩
   rfl
 
+-- Debt note (port-debt-cup-diagonalcomposite-1): the default-transparency rewrite in the next
+-- theorem's proof has a verified plain-`rw` replacement (task port-debt-cup-diagonalcomposite-1-1);
+-- it is not landed here because seamcheck cannot decide this theorem's row (`maxRecDepth` at
+-- `.default`, unchanged by the edit), so any edit charges the inherited row to gate rule 2.
 /-- **Integer-frame LHS composite `X.d (i+1) i ≫ φ_{P,-P+i}` on a basis single.**
 
 For a degree `i ≤ -2` (so `i + 1 ≤ -1` is still strict-negative), pre-composing
@@ -1001,19 +971,12 @@ theorem phiPosNeg_comp_dcomp_negInt_single (P : ℕ) (i : ℤ) (hi : i ≤ -2)
                       (Fin.insertNth pos τ c : Fin (termEntries (i + 1) + 1) → H)
                       (finCongr (by rw [termEntries_add_one_eq i hi]) x))
                     (1 : k)))) := by
-  obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = -(↑(n + 2) : ℤ) := ⟨(-i).toNat - 2, by omega⟩
-  -- Normalize the degree spellings to the kernel's literals (`-↑(n+2) + 1 = negSucc n`,
-  -- `(-(-↑(n+2))).toNat = n+2`).  The instance and the cast proofs mentioning them are
-  -- generalized and reverted first, so that `rw`'s motive stays type-correct; the
-  -- bridging `eqToHom` then becomes `eqToHom rfl`.
-  revert ‹NeZero (-(-(↑(n + 2) : ℤ))).toNat›
-  generalize_proofs h₁ h₂ h₃ h₄
-  revert h₁ h₂ h₃ h₄ c
-  rw [show -(↑(n + 2) : ℤ) + 1 = Int.negSucc n by omega, neg_neg, Int.toNat_natCast]
-  intro c _ _ _ _ _
-  simp only [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply,
-    finCongr_refl, Equiv.refl_apply]
-  rw [phiPosNeg_comp_dcomp_negSucc_single' k P n c]
+  obtain ⟨n, rfl⟩ : ∃ n : ℕ, i = Int.negSucc (n + 1) := ⟨(-i).toNat - 2, by omega⟩
+  -- `i = Int.negSucc (n+1)`: every degree now reduces definitionally (in particular
+  -- `(-i).toNat = n+2` and `finCongr (…) = Equiv.refl`), and the bridging `eqToHom`
+  -- is between definitionally-equal objects, so `erw` unifies the goal with
+  -- `phiPosNeg_comp_dcomp_negSucc_single` up to that defeq.
+  erw [phiPosNeg_comp_dcomp_negSucc_single k P n c]
   rfl
 
 /-- **Interior `posNeg` LHS on a single basis tuple (case D transport bridge).**
@@ -1601,6 +1564,10 @@ theorem diagonalφ_neg_rhs_back_single (p q : ℤ) (hp : p ≤ -2) (hq : q ≤ -
     ((congrArg (fun mor => (Rep.Hom.hom mor)
         ((termIso k H (p + q + 1)).inv.hom (MonoidAlgebra.single c (1 : k)))) hmor).trans key)
 
+-- Debt note (port-debt-cup-diagonalcomposite-1): the default-transparency rewrite in the next
+-- theorem's proof has a verified plain-`rw` replacement (task port-debt-cup-diagonalcomposite-1-1);
+-- it is not landed here because seamcheck cannot decide this theorem's row (`maxRecDepth` at
+-- `.default`, unchanged by the edit), so any edit charges the inherited row to gate rule 2.
 /-- **Integer-frame LHS composite `X.d (i+1) i ≫ φneg a b` on a basis single.**
 
 The fully-negative interior analogue of `phiPosNeg_comp_dcomp_negInt_single`.
@@ -1643,16 +1610,12 @@ theorem φneg_comp_dcomp_negInt_single (a b : ℕ) (i : ℤ)
                           rw [termEntries_add_one_eq i (by omega)]; omega).symm x))).2
                     (1 : k)))) := by
   subst hi
-  -- `i = -(a+b+2)`: the bridging `eqToHom` is `eqToHom rfl`; normalize the source degree
-  -- `-↑(a+b+2) + 1` to `negSucc (a+b)` (cast proofs generalized and reverted first, so that
-  -- `rw`'s motive stays type-correct), then rewrite by the `-↑(a+b+2)`-spelled kernel.
-  simp only [eqToHom_refl, Rep.hom_id, Representation.IntertwiningMap.id_apply]
-  generalize_proofs h₁ h₂
-  revert h₁ h₂ c
-  rw [show -(↑(a + b + 2) : ℤ) + 1 = Int.negSucc (a + b) by omega]
-  intro c _ _
-  rw [φneg_comp_dcomp_negSucc_single' k a b c]
-  simp only [finCongr_refl, Equiv.refl_apply]
+  -- `i = -(a+b+2)`: every degree now reduces definitionally (in particular the
+  -- differential frame becomes `negSucc (a+b) → negSucc (a+b+1)` and the
+  -- `finCongr`s collapse to the identity), and the bridging `eqToHom` is between
+  -- definitionally-equal objects, so `erw` unifies the goal with
+  -- `φneg_comp_dcomp_negSucc_single` up to that defeq.
+  erw [φneg_comp_dcomp_negSucc_single k a b c]
   rfl
 
 /-- **Interior `neg` LHS on a single basis tuple.**

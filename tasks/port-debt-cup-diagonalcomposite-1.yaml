@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-diagonalcomposite-1
 title: 'Debt reduction: CFT/Cup/DiagonalComposite.lean — 0 set_option, 10 erw: normalize termEntries/toNat carriers to plain
   rw, annotate load-bearing survivors'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Cup/DiagonalComposite.lean (1732 lines) carries 0 scoped core set_option, 10 erw lemma-sites, and 1 change (soft).
@@ -101,3 +101,45 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 10, "change": 1, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-04, worker port-debt-cup-diagonalcomposite-1). Counts (grep of the three patterns in
+  CFT/Cup/DiagonalComposite.lean): before set_option 0 / erw 10 / change 1; after set_option 0 / erw 2 / change 1.
+  seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-*.json CFT.Cup.DiagonalComposite`):
+  before checked 46, FAIL 34 (hidden 34, declared 0; 6 rows name `Rep.ofMulActionDualIso`, all uncaptured
+  DEFAULT-FAIL `maximum recursion depth`, 28 Mathlib-only); after the identical FAIL row set, declared 0, the two added
+  `_of_termEntries` lemmas OK. The gate's rule 2 treats the 6 `Rep.ofMulActionDualIso` rows as inherited only while
+  their text (keyword line to next top-level command) equals the merge base.
+  No statement changed (gate rule 5), no tag, no marker, no flag, no new change/show.
+  Per-site outcome (each closer re-tested under `with_implicit` in scratch copies, .lake/scratch/S*.lean):
+  | 1-3 | φneg_hom_termIso_hom_single | DEMOTED: `generalize negSplitFun a b σ = p; obtain ⟨x, y⟩ := p`, then plain
+    `rw [ofMulActionTensorIso_inv_single, MonoidalCategory.tensorIso_inv, Rep.hom_tensorHom, tensor_apply]` (the erw were
+    matching `single (negSplitFun …) 1` against `single (s, t) 1` and unfolding `tensorIso.inv`) |
+  | 5, 7 | diagonalφ_posNeg_lhs_single / _seam_single | DEMOTED: residue was `(↑P).toNat` vs `P`: `generalize_proofs` (8)
+    + revert + `rw [Int.toNat_natCast]`, then plain rw by the integer kernel; trailing rfl gone |
+  | 6 | phiPosNeg_comp_dcomp_seamInt_single | DEMOTED: `rw [(-1)+1 = 0]` on reverted `c`, revert the NeZero instance,
+    generalize_proofs + `rw [(-(-1)).toNat = 1]`, eqToHom_refl/finCongr_refl simp, plain rw |
+  | 8, 9 | reindexDiag_φneg_comp_{dTensorOne,oneTensorD}_termIso_inv_single | DEMOTED via NEW restatements
+    `φneg_comp_{dTensorOne,oneTensorD}_termIso_inv_single_of_termEntries` (tuple `Fin (termEntries (-↑(a+b+2)))`, factors
+    at the `-↑` spellings, cast `(termEntries_neg _).symm`; term-mode proofs, seamcheck OK); site 8's simp set uses
+    `id_tensorHom_id` instead of `tensorHom_id`/`id_whiskerRight` so the goal keeps the `f ⊗ₘ 𝟙` shape |
+  | 4, 10 | phiPosNeg_comp_dcomp_negInt_single / φneg_comp_dcomp_negInt_single | SURVIVOR (annotated, construction):
+    plain-rw proofs written and compiled (restate the ℕ-frame kernel with target degree `-↑(…)`, obtain `i = -↑(…)`,
+    generalize_proofs, rw), but landing them made the gate FAIL rule 2: these rows are undecidable (maxRecDepth in the
+    `.default` and ours-blocked checks, before and after) and an edited undecided row naming `Rep.ofMulActionDualIso` is
+    charged as hidden ours. Reverted to the merge-base text; proofs recorded in follow-up port-debt-cup-diagonalcomposite-1-1;
+    a "Debt note" comment sits above each docstring (outside the theorem's gate block). |
+  No dashboard/definitions verdict file added: no definition was tagged or given an API lemma — the additions are
+  restatements of theorems; every CFT definition involved (φneg, phiPosNeg, termIso, termEntries, Rep.ofMulActionDualIso)
+  already has a verdict.
+  Lessons:
+  - Next time a `rw` fails with "motive is not type correct" on a degree literal (`(-i).toNat`, `i + 1`) that also
+    occurs in a `NeZero` instance and in `omega`/`finCongr` cast proofs: `revert` the instance, `generalize_proofs h₁ …`,
+    `revert` those and the dependent tuple, then `rw` — the motive is type-correct and plain `rw` replaces the erw.
+  - Next time an `erw` applies a lemma stated on `single (s, t) 1` to `single (f x) 1` with `f x` pair-valued:
+    `generalize f x = p; obtain ⟨s, t⟩ := p` first, and plain `rw` matches (3 erw in one proof here).
+  - Watch for seamcheck rows that are `captured: false` / `DEFAULT-FAIL` with `maximum recursion depth` and name an
+    `ours` constant: they are inherited only while the theorem text is unchanged, so editing such a proof (even to remove
+    an erw) fails gate rule 2. Check `.lake/seams.json` for this before spending effort on the proof; the gate's block
+    also extends to the next top-level command, so insert new lemmas before a consumer's docstring, not after such a row.
+  - `simp only [tensorHom_id, id_whiskerRight]` turns `f ⊗ₘ 𝟙` into `f ▷ _`; use `id_tensorHom_id` when only `𝟙 ⊗ₘ 𝟙`
+    must collapse, so a source lemma stated with `⊗ₘ 𝟙` still matches.

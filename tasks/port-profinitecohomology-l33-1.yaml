@@ -114,6 +114,18 @@ notes: |
     Iso.hom_inv_id_apply]` — a single `rw` chain fails with "motive is not type correct" on the subtype
     proof); the `hcancel` ladder in `uSideLayerConjEndo_fixes_invariants` -> `rw [Iso.inv_hom_id_apply]`;
     `LayerInfResIndexCat.hom_ext` proved by `Injective.eq_iff`.  No annotation/verdict changes.
+  2026-10-04 (worker, review round 2 follow-up): the S-typed descent helpers of round 2
+    (uSideLayerConjEndo_fixed_hom_mem_invariants, uSideLayerConjEndo_map_fixed,
+    uSideLayerInvariantsColimForward_ι_val, uSideLayerConjEndo_fixed_of_fixed_reps; none is a port-source
+    declaration) HB-timed out in the gate's 40M recheck (307 s / 935 s / 78 s), because an element of
+    `(uSideColimDiagram A U n).obj W` was fed to `finiteGroupCohomologyIso.hom`.  Replaced by diagram-typed
+    lemmas: `uSideColimLayerIso` (new `@[implicit_reducible]` relabel of finiteGroupCohomologyIso onto the
+    diagram object; verdict file `tagged`), `uSideColimConjNatTrans_app_eq`, `_app_eq_id_of_mem`,
+    `_app_fixed_of_fixed_reps`, `uSideLayerInvariantsToApex_apply_layerIso`,
+    `uSideColimDiagram_exists_common_refinement` (finite common refinement, `Classical.skolem`) and
+    `uSideLayerInvariantsColimForward_exists_of_fixed`.  uSideLayerInvariantsColimForward_surjective is
+    now 23 lines (no long-proof comment needed).  Its only FAIL row is NOT-A-PI `Function.Surjective`
+    (Mathlib convention, from `choose … mk_surjective`); hidden ours in Conj: 0 (comp_incl blockours OK).
   Lessons:
   - Next time, `rw [Functor.comp_map, <F>_map]` with a `<F>_map := rfl` lemma next to every Functor-literal
     def replaces both the `have hmap : F.map φ = … := rfl` bridge and the following goal-restating `change`

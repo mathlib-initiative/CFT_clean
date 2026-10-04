@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-shapiroglue-1
 title: 'Debt reduction: CFT.Foundations.ShapiroGlue — 10 set_option, 6 erw: retest tagged-wrapper flags, API-lemma the rest,
   upstream-annotate Ext seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT.Foundations.ShapiroGlue carries 10 scoped core set_option sites (all backward.isDefEq.respectTransparency false
@@ -99,3 +99,34 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 10, "erw": 6, "change": 14, "respectTransparency": 10, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03, worker). Counts before → after (grep on CFT/Foundations/ShapiroGlue.lean):
+  set_option (scoped, all respectTransparency) 10 → 7; erw 6 → 6 (3 lines; all measured load-bearing, annotated);
+  change unchanged (`grep -cE "(^|\s)change\b"` 23 → 23 incl. prose; no new change/show bridge). Seamcheck:
+  fail 28 → 27, declared 8 → 7, hidden ours 2 → 2 (both baseline: barChangeOfGroupComp_gen, isoExt_inv_extδ),
+  hidden upstream-only 18 → 18 (two rows relocated in, shRes_homologyπ… moved out to OK).
+
+  Per-site outcome:
+  | site | decl | outcome |
+  |---|---|---|
+  | 190 | groupCohomologyIso_barResolution_hom | kept, annotated upstream (groupCohomology def; Rep.barResolution.extIso) |
+  | 358 | groupCohomologyIsoExt_inv_naturality' | kept, annotated upstream (groupCohomology, isoOfQuasiIsoAt, HomotopyEquiv.ofIso) |
+  | 416 | groupCohomologyIso_inv_naturality_general | kept, annotated upstream (groupCohomology) |
+  | 436 | map_eq_groupCohomologyIso | kept, annotated upstream (groupCohomology; groupCohomology.map is an abbrev but typed at the def) |
+  | 566 | barChangeOfGroupComp_comm | kept, annotated upstream — statement-level (mapProjectiveResolution, Rep.barResolution); resFunctor/res are Mathlib abbrevs, so a resFunctor_map_hom_apply lemma is moot |
+  | 643 | diagonalSuccIsoFree_inv_single_gen | flag REMOVED; RELOCATED (row still fails on the Mathlib linearize blob) → `::upstream::` annotation; 15 dead simp args pruned |
+  | 688 | barResolution_augmentation_single | kept, annotated upstream (no Mathlib barResolution.π API) |
+  | 716 | barChangeOfGroupChainMap_lifts_id | flag REMOVED; RELOCATED (mapProjectiveResolution, singleObjXSelf) → `::upstream::` annotation; 4 dead simp args pruned |
+  | 911 | barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso | kept, annotated upstream (groupCohomology, Rep.barResolution) |
+  | 1078 | shRes_homologyπ_comp_groupCohomologyIso_inv_H0Iso | flag REMOVED, row now OK at .implicit (genuine reduction): closing `simp` replaced by `congr_hom (lift_commutes …) 0` + `rwa [Functor.map_id, comp_id, comp_f]` (`lift_commutes_zero` itself is typed through `HomologicalComplex.single`) |
+  | 704, 710 | barResolution_augmentation_single erw | kept (rw fails: (standardComplex).X 0 vs diagonal / of (ofMulAction) mismatch; simp [coeffLinearEquiv_apply, coeff_single] stalls) — in the 688 annotation |
+  | 841×4 | cochainsMap_subtype_chainId erw | kept (rw [comp_f, …] fails: statement types resHomChainMap at (barResolution).complex vs barComplex) — `::upstream::cochainsMap_subtype_chainId` annotation |
+
+  No CFT definition needed a new verdict (every load-bearing set is Mathlib-only). occurrences ledger: 11 stale
+  ShapiroGlue entries dropped (flags gone), 7 survivors refreshed to cause upstream pointing at the top-level keys.
+
+  Lessons:
+  - Next time, run the all-flags-off build first (`sed -i '/^set_option backward.isDefEq.respectTransparency false in$/d'` + `lake env lean <file>`, ~16 s here): each decl elaborates independently, so one run sorts every flag into dead/load-bearing at once (it found 643 dead, which the inventory had down as "upstream, keep").
+  - Watch for flags whose only effect is letting `simp only` args fire: with the flag off the build stays green but the linter reports the args unused — prune them, the row is RELOCATED, not reduced.
+  - A `rw`/`simp` failure "not type-correct under implicit" whose mismatch is `groupCohomology A n` vs `(inhomogeneousCochains A).homology n` is Mathlib's plain `def groupCohomology`; no CFT lemma removes it (every G-side flag in this file is that one seam).
+  - Next time, prefer `HomologicalComplex.congr_hom (lift_commutes …) n` over `lift_commutes_zero`: the latter's statement is itself typed through `HomologicalComplex.single`, the former stays clean at .implicit.

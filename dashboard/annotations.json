@@ -9591,5 +9591,66 @@
   "note": "Repointed to the profiniteLayerCup degree-cast API (port-profinitecup-l47-1-2-1; 125→50 proof lines, `appB_eq`/`keyZ2` bridges gone). `keyZ` restates `tateCup_delta_right_seam` on the `Rep.quotientToInvariants` objects while the layer SESs live on `(S.map (quotientToInvariantsFunctor W)).Xⱼ`; removing the marker was tried and the `rw` chain (`tateIsoGroupCohomologyOfPos_hom_finiteLayerConnecting`, `← reassoc_of% keyZ`) fails on that Mathlib (`ShortComplex.map`) object boundary. Seamcheck row captured=false (the `.default` minimisation does not converge), so `needs` is the unminimised `ours` part. `tateCup` only (difficult verdict, `Exists.choose`).",
   "task": "port-profinitecup-l47-1-2-1",
   "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResErrorLayerColim::backward.isDefEq.respectTransparency=false::errorLayerModuleIsoObj_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.finiteGroupCohomologyIso"
+  ],
+  "note": "Uncaptured row: the only `ours` constant left in its (unminimised) trace after tagging errorLayer / layerInfResRawInfl / errorLayerModuleIsoObj is finiteGroupCohomologyIso (verdict api-lemma, task port-profinitecohomology-l24-1). Declared rather than hidden because the gate's ours-blocked check of the hidden row ran out of budget (1 082 s, HB-TIMEOUT) and left the module UNMEASURED; the proof's `hL`/`hR` `rfl` steps identify the forgotten error-layer transition with `layerInfResRawInfl` and the u-side transition with `uSideInflationMap` (port-source's proof). Task port-profinitecohomology-l34-1."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic::backward.isDefEq.respectTransparency=false::uSideConj_rho_mem_relInvariants": {
+  "cause": "construction",
+  "needs": [
+   "ContRepresentation.relInvariants"
+  ],
+  "note": "Membership in `(discreteModel (res A)).ρ.relInvariants W` is read as membership in `Representation.invariants` of `res A` restricted to `W` (both `∀ w ∈ W, w • a = a`); relInvariants has an api-lemma verdict (mem_relInvariants, task port-slab-02-fix-3-1-1), but `rw [mem_relInvariants]` cannot be used here: the statement's `a : A.V` makes the rewrite elaborate the carrier as `↑A` without the discrete topology (failed to synthesize TopologicalSpace ↑A). Task port-profinitecohomology-l34-1."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic::backward.isDefEq.respectTransparency=false::uSideLayerQuotConj_ordinary_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.layerGroupEquiv"
+  ],
+  "note": "port-source's ordinary-cohomology square; the group identity `hHom` reads `layerGroupEquiv ⟦u⟧` as `⟦u⟧` through two `show … from rfl` steps (layerGroupEquiv: verdict api-lemma, `layerGroupEquiv_mk`, task port-profinitecohomology-l07-2; repointing those steps is left to the dashboard's restructure pass). The marker also covers the final `erw [Representation.IntertwiningMap.comp_apply]` (sweep_erw: `rw` fails). Task port-profinitecohomology-l34-1."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSES::backward.isDefEq.respectTransparency=false::kerInfShiftKerPcatFunctorChange_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "groupCohomology",
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.HomologySequence.snakeInput",
+   "CategoryTheory.ShortComplex.SnakeInput.L₂'",
+   "CategoryTheory.ShortComplex.π₃",
+   "groupCohomology.cochainsFunctor",
+   "LinearMap.ofClass"
+  ],
+  "note": "Only Mathlib definitions are load-bearing (seamcheck after tagging the Foundations wrappers, task port-profinitecohomology-l34-1): the `rw [kerInfShiftKerPcatFunctorChange_comp_ι …]` motive identifies `(invSESbX₁Functor H ⋙ groupCohomology.functor k _ (m+1)).obj M` with `groupCohomology (invSESb M H).X₁ (m+1)` and `Rep.res q M` with `(Rep.resFunctor q).obj M`, i.e. unfolds Mathlib's `groupCohomology.functor` (an `@[simps]`-free functor whose `obj` is not reducible). Without the option the rewrite fails ('did not find an occurrence of ?f ≫ ?g ≫ ?h': the `kernel.ι` source is `(groupCohomology.mapShortComplex₁ …).X₂`)."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSES::backward.isDefEq.respectTransparency=false::layerInfResLeftIso_inv_change": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "Rep.quotientToInvariantsFunctor",
+   "QuotientGroup.map",
+   "QuotientGroup.lift",
+   "Submodule.inclusion",
+   "LinearMap.codRestrict",
+   "Representation.IntertwiningMap.comp"
+  ],
+  "note": "Only Mathlib definitions are load-bearing after tagging `quotInvariantsChangeNatTrans` (task port-profinitecohomology-l34-1): `rw [Iso.eq_inv_comp]` must see the codomain `(Rep.quotientToInvariantsFunctor k _ ⋙ groupCohomology.functor k _ (m+2)).obj (A^{V'})` as `groupCohomology ((A^{V'})^{U/V'}) (m+2)`, which unfolds Mathlib's `groupCohomology.functor` and `Rep.quotientToInvariantsFunctor`; the final `ext x; rfl` unfolds Mathlib's quotient-map and inclusion definitions. Without the option: 'Tactic rewrite failed: did not find an occurrence of ?g = Iso.inv ?α ≫ ?f'."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSES::backward.isDefEq.respectTransparency=false::layerKerInfMidObjIso_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "Rep.quotientToInvariantsFunctor",
+   "groupCohomology",
+   "groupCohomology.cochainsMap",
+   "HomologicalComplex.homologyMap",
+   "CategoryTheory.Limits.limit.cone",
+   "QuotientGroup.map"
+  ],
+  "note": "Only Mathlib definitions are load-bearing after tagging layerKerInfMid / layerKerInfMidObjIso and the Foundations change maps (task port-profinitecohomology-l34-1): the residual `rw [layerInfResLeftIso_inv_change …]` and the `kerInflationFunctorChange_comp_ι` rewrite match through the composite functor `Rep.quotientToInvariantsFunctor ⋙ groupCohomology.functor`, whose `obj` is Mathlib's non-reducible functor application. Without the option: 'did not find an occurrence of kerInflationFunctorChange ?q … ≫ ?g ≫ ?h'."
  }
 }

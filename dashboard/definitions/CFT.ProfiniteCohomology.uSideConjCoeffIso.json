@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideConjCoeffIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConjIntrinsic.lean",
+   "outcome": "WORKS: no consumer needs it unfolded any more",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic: before the tag (.lake/seams_ContinuousInfResUSideColimitConjIntrinsic.json) uSideQuotConj_coeff named it in `needs`; after the tags the gate's seamcheck (.lake/port-seams.json) lists no row needing it; targeted and full `lake build` green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso relabel: both components `ConcreteCategory.ofHom` of the known maps `a ↦ σ · a`, `a ↦ σ⁻¹ · a`; tagged in its defining module per PORT_STANDARD §5.",
+ "task": "port-profinitecohomology-l34-1",
+ "date": "2026-10-06"
+}

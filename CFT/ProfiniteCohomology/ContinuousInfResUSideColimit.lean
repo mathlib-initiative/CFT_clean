@@ -70,9 +70,13 @@ Assembled as `Functor.Final.colimitIso` (cofinality of the `V ≤ U` inclusion,
 iso `uSideLayerColimitIso` (`ClosedSubgroupColimit.lean`) for `H := (U : Subgroup
 G)` (closed as an open subgroup).  This is the `↥U`-side building block for the
 short-complex colimit iso of `layerInfResDiagram A n U`; it is independent of the
-invariants term. -/
+invariants term.
+
+`@[implicit_reducible]`: an iso relabel — the composite of the known isos
+`Functor.Final.colimitIso` and `uSideLayerColimitIso`. -/
 -- blueprint.tex triviality:sylow (2) / profinite-cohom:colim
 -- (reindexed apex iso: colim of the restricted ↥U-side system ≅ Hⁿ_cont(↥U, res A))
+@[implicit_reducible]
 noncomputable def uSideLayerInfResColimIso (hA : IsDiscrete A) :
     colimit ((layerInfResIndex U).ι ⋙ uSideLayerSystem A (U : Subgroup G) n) ≅
       (forgetTopModuleCat k).obj

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.errorLayer",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResErrorLayer.lean",
+   "outcome": "WORKS: seam removed in its consumers",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.{SeamStabBridgeDelta,ContinuousInfResErrorLayerColim}: before the tags (.lake/seams_*.json) errorLayerModuleIsoObj_hom_conjEndo (ContinuousInfResErrorLayerColim) listed it in `needs`; after (.lake/seams2_*.json) no row names it (ErrorLayerColim hidden ours 6 -> 1 uncaptured row naming only finiteGroupCohomologyIso, SeamStabBridgeDelta 1 -> 0), and both `set_option backward.isDefEq.respectTransparency.types false in` of ContinuousInfResErrorLayerColim became removable; full `lake build` green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: a `Functor.mk` of the known `errorLayerObj` / `errorLayerMap` (both already tagged), the functor laws being `Prop` fields; tagged in its defining module per PORT_STANDARD §5.",
+ "task": "port-profinitecohomology-l34-1",
+ "date": "2026-10-06"
+}

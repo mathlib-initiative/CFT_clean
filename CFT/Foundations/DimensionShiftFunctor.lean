@@ -62,6 +62,7 @@ variable (F : C ⥤ D) [F.PreservesZeroMorphisms] [PreservesColimitsOfShape Walk
 
 /-- The component of `cokerFunctorChange` at `X`: the preservation iso
 `F (coker αX) ≅ coker (F αX)` followed by `cokernel.map` along `(𝟙, θ.app X)`. -/
+@[implicit_reducible]
 noncomputable def cokerFunctorChangeApp (X : C) :
     F.obj (cokernel (α.app X)) ⟶ cokernel (β.app (F.obj X)) :=
   (PreservesCokernel.iso F (α.app X)).hom ≫
@@ -79,6 +80,7 @@ lemma map_cokernelπ_cokerFunctorChangeApp (X : C) :
 /-- **Base change of cokernel functors.**  For a cokernel-preserving `F : C ⥤ D` and
 `θ : I ⋙ F ⟶ F ⋙ J` compatible with the units, the induced natural transformation
 `cokerFunctor α ⋙ F ⟶ F ⋙ cokerFunctor β`. -/
+@[implicit_reducible]
 noncomputable def cokerFunctorChange : cokerFunctor α ⋙ F ⟶ F ⋙ cokerFunctor β where
   app X := cokerFunctorChangeApp F α β θ hθ X
   naturality X Y f := by

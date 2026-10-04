@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.invSESa_δ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/Foundations/InflationRestriction.lean",
+   "outcome": "WORKS: seam removed in its consumers",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache auto ... CFT.ProfiniteCohomology.ContinuousInfResRecSES (.lake/port-seams-pre.json): before the tags (task port-profinitecohomology-l34-1-1, seamcheck of 2026-10-06) layerKerInfMono_naturality, layerKerInfMono_app_mono, layerKerInfRecShortComplex_eval_exact named it in `needs`; after, no row of the module names any CFT constant (5 hidden ours rows -> 0; 5 of 8 `respectTransparency` markers dead: layerKerInfMidObjIso_hom_comp_ι, layerKerInfMono_naturality, layerKerInfπ_naturality, layerKerInfMono_comp_π, layerKerInfRecShortComplex_eval_exact; the 3 kept are upstream-only); full `lake build` green (4751 jobs), 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `groupCohomology.δ (invSESa_shortExact A H) n (n+1) rfl` (Mathlib's connecting map at a known short exact sequence); tagged in its defining module per PORT_STANDARD §5.",
+ "task": "port-profinitecohomology-l34-1",
+ "date": "2026-10-07"
+}

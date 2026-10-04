@@ -157,6 +157,14 @@ notes: |
   Next step if anyone returns: the remaining seams all need Mathlib `Rep.quotientToCoinvariantsFunctor` to be
   `@[implicit_reducible]` (or `simps obj`) — an upstream change, not a CFT one.
 
+  2026-10-04 review round 1 (request_changes, criterion 2). The three NEW annotations `change::`, `erw::`,
+  `maxRecDepth=1000::quotientToCoinvariantsIndCorLayerIso_naturality` were relabelled `upstream` -> `construction`
+  with needs = the row's needs_ours (quotientToCoinvariantsIndCorLayerIso, quotientToCoinvariantsIndIso,
+  Rep.indComp, Rep.indFunctorCompIso; all four have `api-lemma` verdicts, cited not re-spent). The Mathlib
+  `quotientToCoinvariantsFunctor` gap stays in the notes as why those API lemmas cannot close the seam. JSON only,
+  no Lean change. Follow-up filed: port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 (re-measure
+  bumps in the other indUnitCoeff / corLayerCoinvIndShortComplex consumers after the universe pin).
+
   Lessons:
   - Next time a statement (not a proof) needs a heartbeat bump, run `#check @<each CFT def in it>` under
     `set_option pp.universes true` first: a `Rep.{max u_2 u_1}` binder is the spare-universe trap of
@@ -168,3 +176,5 @@ notes: |
     (`omit A K [Finite K] in variable (A …) (K …) in`).
   - Next time, re-measure the remaining bumps after any universe/definition fix before spending the budget on
     proof restructures: here the maxRecDepth/heartbeat bounds fell 4–7× from the pin alone.
+  - Next time, take an annotation's `cause` from seamcheck's needs_ours for the row, not from where the obstruction
+    sits: a marker whose row needs any CFT definition is `construction` even when the blocker is a Mathlib def.

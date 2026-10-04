@@ -1,0 +1,29 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-corlayercoefftransportdelta-1-1
+title: 'Debt reduction: re-measure resource bumps in consumers of indUnitCoeff / corLayerCoinvIndShortComplex after their
+  universe pin'
+status: open
+priority: default
+depends_on: []
+summary: 'port-debt-profinitecohomology-corlayercoefftransportdelta-1 pinned the spare universes of `indUnitCoeff` and `corLayerCoinvIndShortComplex`
+  to a single `Rep.{u}` (TechDebt §8 spare-universe trap). In CorLayerCoeffTransportDelta that let 3 maxHeartbeats bumps drop
+  and the remaining ones fall from 800000/4000 to 300000/1000. Other consumers were not re-measured and may now carry surplus
+  bumps.'
+description: |
+  Consumers of `CFT.ProfiniteCohomology.indUnitCoeff` / `corLayerCoinvIndShortComplex` holding `maxHeartbeats`/`maxRecDepth`
+  bumps (count at the time of filing, `grep -c 'maxHeartbeats\|maxRecDepth'`):
+    - CFT/ProfiniteCohomology/HomologyIndIsoCoinf.lean (7)
+    - CFT/ProfiniteCohomology/HomologyMackeyCoinvariantsBridge.lean (4)
+    - CFT/ProfiniteCohomology/TransportTailNormalForm.lean (2)
+    - CFT/ProfiniteCohomology/TateCorLayerCoeffTransport.lean (2)
+    - CFT/ProfiniteCohomology/HomologyRestrictionDelta.lean (2)
+    - CFT/ProfiniteCohomology/CorLayerCoeffTransportRep.lean (2)
+  For each bump: delete it and rebuild the module (`lake build CFT.ProfiniteCohomology.<Module>`); if it fails, bisect the
+  smallest passing value and set a round bound above it (as done in CorLayerCoeffTransportDelta: 220000 passes → 300000).
+  Some of these files may not use the pinned definitions in the bumped declaration at all; then the bump is unaffected
+  and stays. Update the matching `dashboard/annotations.json` entries (keys contain the bound value; renaming a key means
+  removing the old entry and inserting the new one in sorted order). No statement changes; JSON + option edits only.
+  Run `bash scripts/port-gate.sh` before reporting.
+notes: |
+  Filed on review feedback of port-debt-profinitecohomology-corlayercoefftransportdelta-1 (reviewer asked that the follow-up
+  be filed as a debt task rather than left as a sentence in the discussion).

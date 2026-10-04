@@ -6326,21 +6326,26 @@
   "date": "2026-10-04"
  },
  "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::change::quotientToCoinvariantsIndCorLayerIso_naturality": {
-  "cause": "upstream",
+  "cause": "construction",
   "needs": [
-   "Rep.quotientToCoinvariantsFunctor"
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
   ],
-  "note": "The `change` after the `Rep.hom_ext`/`Coinvariants.hom_ext`/`IndV.hom_ext` descent splits both composites on the generator `⟦single h ⊗ a⟧`. The statement's composites are ill-typed at instances/.implicit transparency (middle object `(quotientToCoinvariantsFunctor k U).obj (ind …)` vs `(ind …).quotientToCoinvariants U`, Mathlib `def` with `simps obj_V` only), so no `Rep.hom_comp`/`comp_apply` rewrite can split them (tried this task: `rw [Rep.hom_comp]` and `dsimp only [Rep.hom_comp_toLinearMap]` make no progress; a pointwise ext lemma `J0` stated at the `.obj` spelling works, but the follow-up `rw` of a composite junction lemma `(F.map ψ ≫ θ).hom (mk x) = θ.hom (mk (ψ.hom x))` still finds no occurrence, because the goal's middle object is `(indFunctor).obj ((resFunctor).obj Y)`, not unfoldable at instances transparency). Upstream fix: `@[implicit_reducible]`/`simps obj` on `Rep.quotientToCoinvariantsFunctor`.",
+  "note": "The `change` after the `Rep.hom_ext`/`Coinvariants.hom_ext`/`IndV.hom_ext` descent splits both composites on the generator `⟦single h ⊗ a⟧`. The statement's composites are ill-typed at instances/.implicit transparency (middle object `(quotientToCoinvariantsFunctor k U).obj (ind …)` vs `(ind …).quotientToCoinvariants U`, Mathlib `def` with `simps obj_V` only), so no `Rep.hom_comp`/`comp_apply` rewrite can split them (tried this task: `rw [Rep.hom_comp]` and `dsimp only [Rep.hom_comp_toLinearMap]` make no progress; a pointwise ext lemma `J0` stated at the `.obj` spelling works, but the follow-up `rw` of a composite junction lemma `(F.map ψ ≫ θ).hom (mk x) = θ.hom (mk (ψ.hom x))` still finds no occurrence, because the goal's middle object is `(indFunctor).obj ((resFunctor).obj Y)`, not unfoldable at instances transparency). Upstream fix: `@[implicit_reducible]`/`simps obj` on `Rep.quotientToCoinvariantsFunctor`. Cause is `construction`: seamcheck's needs_ours for this declaration (.lake/port-seams.json) is these four CFT definitions, which all have `api-lemma` verdicts under dashboard/definitions/; the Mathlib `Rep.quotientToCoinvariantsFunctor` gap (Mathlib `def`, `simps obj_V` only) is why those API lemmas cannot close the seam here. (Review round 1: relabelled from `upstream`.)",
   "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
   "date": "2026-10-04"
  },
  "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::erw::quotientToCoinvariantsIndCorLayerIso_naturality": {
-  "cause": "upstream",
+  "cause": "construction",
   "needs": [
-   "Rep.quotientToCoinvariantsFunctor",
-   "Rep.indFunctor"
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
   ],
-  "note": "Three `erw` (quotientToCoinvariantsFunctor_hom_mk, quotientToCoinvariantsIndCorLayerIso_hom_mk, Rep.indMap_mk) in the same element descent. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/CorLayerCoeffTransportDelta.lean` (this task, after the universe pins): 0/3 rewrites demotable. Each matches only across the Mathlib `quotientToCoinvariantsFunctor.obj` / `quotientToCoinvariants` spelling (for the third, inside `corLayerCoinvCoeff X U K = Rep.res e.symm (quotientToCoinvariants …)` vs `(resFunctor e).obj ((quotientToCoinvariantsFunctor _).obj …)`); restating the generator lemmas at the goal's `.obj` spelling would make their own statements ill-typed at .implicit in the same way, i.e. relocate the seam rather than remove it.",
+  "note": "Three `erw` (quotientToCoinvariantsFunctor_hom_mk, quotientToCoinvariantsIndCorLayerIso_hom_mk, Rep.indMap_mk) in the same element descent. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/CorLayerCoeffTransportDelta.lean` (this task, after the universe pins): 0/3 rewrites demotable. Each matches only across the Mathlib `quotientToCoinvariantsFunctor.obj` / `quotientToCoinvariants` spelling (for the third, inside `corLayerCoinvCoeff X U K = Rep.res e.symm (quotientToCoinvariants …)` vs `(resFunctor e).obj ((quotientToCoinvariantsFunctor _).obj …)`); restating the generator lemmas at the goal's `.obj` spelling would make their own statements ill-typed at .implicit in the same way, i.e. relocate the seam rather than remove it. Cause is `construction`: seamcheck's needs_ours for this declaration (.lake/port-seams.json) is these four CFT definitions, which all have `api-lemma` verdicts under dashboard/definitions/; the Mathlib `Rep.quotientToCoinvariantsFunctor` gap (Mathlib `def`, `simps obj_V` only) is why those API lemmas cannot close the seam here. (Review round 1: relabelled from `upstream`.)",
   "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
   "date": "2026-10-04"
  },
@@ -6357,11 +6362,14 @@
   "date": "2026-10-04"
  },
  "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::maxRecDepth=1000::quotientToCoinvariantsIndCorLayerIso_naturality": {
-  "cause": "upstream",
+  "cause": "construction",
   "needs": [
-   "Rep.quotientToCoinvariantsFunctor"
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
   ],
-  "note": "The `change` exposing `(quotientToCoinvariantsIndCorLayerIso Y U K).hom.hom (… .hom (Coinvariants.mk … (IndV.mk … h a)))` must cross the Mathlib `quotientToCoinvariantsFunctor.obj` / `Coinvariants` carrier gap (no `.implicit` route: Mathlib `def`, `simps obj_V` only); the defeq recursion exceeds the default 512. Measured this task: fails at 512 (`maximum recursion depth has been reached`), passes at 600 (was 4000); set to 1000.",
+  "note": "The `change` exposing `(quotientToCoinvariantsIndCorLayerIso Y U K).hom.hom (… .hom (Coinvariants.mk … (IndV.mk … h a)))` must cross the Mathlib `quotientToCoinvariantsFunctor.obj` / `Coinvariants` carrier gap (no `.implicit` route: Mathlib `def`, `simps obj_V` only); the defeq recursion exceeds the default 512. Measured this task: fails at 512 (`maximum recursion depth has been reached`), passes at 600 (was 4000); set to 1000. Cause is `construction`: seamcheck's needs_ours for this declaration (.lake/port-seams.json) is these four CFT definitions, which all have `api-lemma` verdicts under dashboard/definitions/; the Mathlib `Rep.quotientToCoinvariantsFunctor` gap (Mathlib `def`, `simps obj_V` only) is why those API lemmas cannot close the seam here. (Review round 1: relabelled from `upstream`.)",
   "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
   "date": "2026-10-04"
  },

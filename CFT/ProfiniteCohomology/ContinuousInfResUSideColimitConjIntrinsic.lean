@@ -60,7 +60,7 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 module of a representation `A`, with inverse `a ↦ σ⁻¹ · a` (`= A.ρ σ⁻¹`). -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — coefficient automorphism a ↦ σ·a
 noncomputable def repRhoLinearEquiv (σ : G) : A.V ≃ₗ[k] A.V :=
-  LinearEquiv.ofLinear (A.ρ σ) (A.ρ σ⁻¹)
+  LinearEquiv.ofLinearMap (A.ρ σ) (A.ρ σ⁻¹)
     (by ext v
         change A.ρ σ (A.ρ σ⁻¹ v) = v
         rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply])
@@ -181,8 +181,8 @@ theorem uSideConj_map_restrictionONS :
     Subgroup.map (uSideConjContinuousMulEquiv U σ).toMulEquiv.toMonoidHom
         (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G))
       = (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G)) := by
-  haveI hV : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI hU : (U : Subgroup G).Normal := U.isNormal'
+  have hV : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have hU : (U : Subgroup G).Normal := U.isNormal'
   apply le_antisymm
   · rintro z ⟨y, hy, rfl⟩
     simp only [restrictionONS_toSubgroup, Subgroup.mem_subgroupOf] at hy ⊢
@@ -254,8 +254,8 @@ omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSp
 -- blueprint.tex triviality:sylow (2) — a ↦ σ·a maps A^W into A^W
 theorem uSideConj_rho_mem_invariants (τ : G) {a : A.V} (ha : a ∈ descInvSub A U V) :
     A.ρ τ a ∈ descInvSub A U V := by
-  haveI hV : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI hU : (U : Subgroup G).Normal := U.isNormal'
+  have hV : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have hU : (U : Subgroup G).Normal := U.isNormal'
   rw [descInvSub, Representation.mem_invariants] at ha ⊢
   intro g
   set w : G := ((g : ↥(U : Subgroup G)) : G) with hw
@@ -281,7 +281,7 @@ theorem uSideConj_rho_mem_invariants (τ : G) {a : A.V} (ha : a ∈ descInvSub A
 -- blueprint.tex triviality:sylow (2) — coefficient leg of the descended conjugation
 noncomputable def uSideQuotConjCoeffLinearEquiv :
     ↥(descInvSub A U V) ≃ₗ[k] ↥(descInvSub A U V) :=
-  LinearEquiv.ofLinear
+  LinearEquiv.ofLinearMap
     ((A.ρ σ).restrict (fun _ ha => uSideConj_rho_mem_invariants A U V σ ha))
     ((A.ρ σ⁻¹).restrict (fun _ ha => uSideConj_rho_mem_invariants A U V σ⁻¹ ha))
     (by
@@ -310,7 +310,8 @@ points, induced by `a ↦ σ · a` (`uSideQuotConjCoeffLinearEquiv`).  Equivaria
 `σ · (⟦u⟧ · a) = ⟦σuσ⁻¹⟧ · (σ · a)` for `⟦u⟧ : ↥U ⧸ W`.
 
 (Reshaped, `tasks/sources/CONTCOHOM_TOPREP.md` §2: `fixedRepTop (res A) W` →
-`(TopRep.relInvariantsFunctor k W).obj (discreteModel (res A))`, `Action.res φ̄` → `TopRep.res` along
+`(TopRep.relInvariantsFunctor k W).obj (discreteModel (res A))`,
+`Action.res φ̄` → `TopRep.res` along
 `contHom φ̄`; the carrier is the relative-invariants submodule, so the two components are
 `a ↦ σ · a` and `a ↦ σ⁻¹ · a` restricted to it, built with `ConcreteCategory.ofHom`.) -/
 -- blueprint.tex triviality:sylow (2) — descended coefficient leg on A^W
@@ -518,6 +519,7 @@ noncomputable def uSideLayerQuotConjOrd :
       (continuousCohomologyResRoundTripRep (uSideQuotConjContinuousMulEquiv U σ V)
         (descFixedRep A U V)) n
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The descended transport is the `finiteGroupCohomologyIso`-conjugate of its
 ordinary avatar** `uSideLayerQuotConjOrd`, read through the coefficient identification
 `relInvariantsDiscreteModelIso` of the finite layer `A^{V∩U}` with the discrete model of
@@ -602,7 +604,6 @@ theorem uSideLayerQuotConj_ordinary :
   exact congrArg _ (ContinuousCohomology.map_congr (ContinuousMonoidHom.ext fun _ => rfl)
     (by ext x; rfl) n)
 
-set_option maxHeartbeats 500000 in
 -- Override justification (>400000): this square folds two ordinary
 -- `groupCohomology.map` composites through `groupCohomology.congr hHom` and then
 -- discharges a coefficient-morphism equality by transporting along the group-hom
@@ -612,6 +613,7 @@ set_option maxHeartbeats 500000 in
 -- is not covered by the transport API (`TRANSPORT-API.md`), which handles
 -- same-group `res` transport but not this two-`eqToHom` layer-quotient identity.
 set_option backward.isDefEq.respectTransparency false in
+omit [TopologicalSpace k] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **The ordinary-cohomology finite-quotient square** (`triviality-…-1-1-1-1-3-1`):
 the ordinary layer transport `layerTransportMap` intertwines the ordinary
 descended σ-conjugation `uSideLayerQuotConjOrd` on `↥U/(V∩U)` with the per-layer
@@ -629,8 +631,8 @@ theorem uSideLayerQuotConj_ordinary_square :
           ((layerHom (↑U : Subgroup G) V.obj.unop).range)
           (σ : G ⧸ (V.obj.unop : Subgroup G)) n
         ≫ layerTransportMap A (↑U : Subgroup G) V.obj.unop n := by
-  haveI hVnorm : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI hKnorm := layerHom_range_normal U V.obj.unop
+  have hVnorm : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have hKnorm := layerHom_range_normal U V.obj.unop
   -- Abbreviations reused below.
   set K := (layerHom (↑U : Subgroup G) V.obj.unop).range with hKdef
   set sbar : G ⧸ (V.obj.unop : Subgroup G) := (σ : G ⧸ (V.obj.unop : Subgroup G)) with hsbardef
@@ -655,7 +657,7 @@ theorem uSideLayerQuotConj_ordinary_square :
     -- via `Subtype.ext`, so everything lives in `G ⧸ V` where the coercion path
     -- is uniform (resolving the `restrictionONS`/`subgroupOf` transparency
     -- mismatch); both coerced sides reduce to `⟦σ⁻¹ (u:G) σ⟧`.
-    haveI : (V.obj.unop : Subgroup G).Normal := hVnorm
+    have : (V.obj.unop : Subgroup G).Normal := hVnorm
     refine MonoidHom.ext fun x => ?_
     induction x using QuotientGroup.induction_on with
     | _ u =>
@@ -702,6 +704,7 @@ theorem uSideLayerQuotConj_ordinary_square :
   erw [CFT.Foundations.hom_eqToHom_res_apply]
   erw [Representation.IntertwiningMap.comp_apply]
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The H-side coefficient identification `hSideCoeffIso` at the layer `V` of the `↥U`-side
 system is the inverse of the coefficient identification of `uSideLayerQuotConj_ordinary`
 (both are `relInvariantsDiscreteModelIso` at the layer `V ∩ U`, through continuous cohomology
@@ -715,6 +718,7 @@ theorem hSideCoeffIso_uSideLayer :
                 Subgroup ↥(↑U : Subgroup G))))).symm :=
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The finite-quotient match** (deliverable of
 `triviality-…-1-1-1-1-3`): at the finite quotient `↥U/(V∩U)` the continuous layer
 transport `L = continuousLayerTransportMap A ↑U V n ≫ hSideCoeffIso …`

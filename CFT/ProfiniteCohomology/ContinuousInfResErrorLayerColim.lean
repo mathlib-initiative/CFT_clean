@@ -67,6 +67,7 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   [CompactSpace G] [TotallyDisconnectedSpace G]
   (A : Rep.{u, u, u} k G) (U : OpenNormalSubgroup G) (n : ℕ)
 
+omit [TopologicalSpace k] in
 /-- **Transport of the conjugation endomorphism along an equality of subgroups**
 (the crux of the `G/U`-equivariance of the error-layer colimit identification).
 For equal normal subgroups `S = S'` of an ambient group `W` and a conjugating
@@ -101,6 +102,7 @@ noncomputable def errorLayerModuleIsoObj (V : LayerInfResIndexCat U) :
         (Rep.res ((layerHom (↑U : Subgroup G) V.obj.unop).range).subtype
           (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).symm
 
+omit [TotallyDisconnectedSpace G] in
 /-- Explicit form of `(errorLayerModuleIsoObj A U n V).hom` as `eqToHom` of the
 subgroup-encoding equality followed by `finiteGroupCohomologyIso⁻¹`, with the
 *explicit* transport proof `grpCohRes_of_eq …` (so it matches the raw commuting
@@ -133,6 +135,7 @@ private theorem errorLayerNaturalityCancel {C : Type*} [Category C]
     rw [Category.assoc, ← Category.assoc fPinv, hid, Category.id_comp]
   rw [hR, ← Category.assoc, hsq, Category.assoc]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Naturality of the termwise iso** `errorLayerModuleIsoObj`: the error-layer
 inflation `layerInfResRawInfl` (underlying `errorLayer.map`) and the `↥U`-side
 inflation `uSideInflationMap` (`uSideColimDiagram.map`) are intertwined by the
@@ -153,10 +156,10 @@ theorem errorLayerModuleIsoObj_naturality {P Q : LayerInfResIndexCat U} (f : P �
       = (errorLayerModuleIsoObj A U n P).hom ≫ (uSideColimDiagram A U n).map f := by
   have h : (Q.obj.unop : Subgroup G) ≤ P.obj.unop :=
     fun _ hx => (leOfHom ((layerInfResIndex U).ι.map f).unop) hx
-  haveI : (P.obj.unop : Subgroup G).Normal := P.obj.unop.isNormal'
-  haveI : (Q.obj.unop : Subgroup G).Normal := Q.obj.unop.isNormal'
-  haveI := layerHom_range_normal U P.obj.unop
-  haveI := layerHom_range_normal U Q.obj.unop
+  have : (P.obj.unop : Subgroup G).Normal := P.obj.unop.isNormal'
+  have : (Q.obj.unop : Subgroup G).Normal := Q.obj.unop.isNormal'
+  have := layerHom_range_normal U P.obj.unop
+  have := layerHom_range_normal U Q.obj.unop
   have hL : (errorLayer A U n ⋙
       forget₂ (Rep.{u, u, u} k (G ⧸ (↑U : Subgroup G))) (ModuleCat.{u} k)).map f
       = layerInfResRawInfl A U h n := rfl
@@ -264,9 +267,9 @@ theorem errorH1Layer_groupCohomology_colim_isZero (hA : IsDiscrete A) (p : ℕ)
       (continuousCohomology 1 (discreteModel (Rep.res (U : Subgroup G).subtype A)))) :
     IsZero (colimit (errorH1Layer A U ⋙
       groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) p)) := by
-  haveI : Finite (G ⧸ (↑U : Subgroup G)) := inferInstance
-  haveI : Fintype (G ⧸ (↑U : Subgroup G)) := Fintype.ofFinite _
-  haveI := preservesColimitsOfShape_groupCohomologyFunctor (k := k)
+  have : Finite (G ⧸ (↑U : Subgroup G)) := inferInstance
+  have : Fintype (G ⧸ (↑U : Subgroup G)) := Fintype.ofFinite _
+  have := preservesColimitsOfShape_groupCohomologyFunctor (k := k)
     (G ⧸ (↑U : Subgroup G)) (J := LayerInfResIndexCat U) p
   refine IsZero.of_iso ?_
     (preservesColimitIso (groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) p)
@@ -285,6 +288,7 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   (A : Rep.{u, u, u} k G) (U : OpenNormalSubgroup G) (n : ℕ)
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Levelwise equivariance square** (element form) of the error-layer colimit
 identification: the termwise underlying-module iso `errorLayerModuleIsoObj`
 intertwines the residual `G/U`-conjugation action `errorLayerObj.ρ ⟦σ⟧`
@@ -303,8 +307,8 @@ theorem errorLayerModuleIsoObj_hom_conjEndo (V : LayerInfResIndexCat U) (σ : G)
         ((errorLayerObj A U n V).ρ (σ : G ⧸ (↑U : Subgroup G)) x)
       = (uSideLayerConjEndo A U n σ V.obj.unop).hom
           ((errorLayerModuleIsoObj A U n V).hom.hom x) := by
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI := layerHom_range_normal U V.obj.unop
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have := layerHom_range_normal U V.obj.unop
   rw [errorLayerObj_ρ_apply]
   -- Abbreviations for the four building-block morphisms.
   set eqh := eqToHom (grpCohRes_of_eq (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
@@ -319,7 +323,8 @@ theorem errorLayerModuleIsoObj_hom_conjEndo (V : LayerInfResIndexCat U) (σ : G)
   -- Transport (`conjEndo` along the subgroup equality), applied at `x`.
   have htr' : eqh.hom (cjL.hom x) = cjR.hom (eqh.hom x) :=
     DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
-      (conjEndo_grpCohRes_transport (n := n) (B := Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+      (conjEndo_grpCohRes_transport (n := n)
+        (B := Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
         (h := (layerHom_range_eq_layerImgQuot U V.obj.unop).symm)
         (σ := (σ : G ⧸ (V.obj.unop : Subgroup G))))) x
   -- Cancellation of the finite-group comparison iso.
@@ -365,6 +370,7 @@ noncomputable def errorLayerColimRepLeg (V : LayerInfResIndexCat U) :
         rw [errorLayerModuleIsoObj_hom_conjEndo, uSideColimConjRepresentation_mk]
         exact hic.symm))
 
+omit [TotallyDisconnectedSpace G] in
 /-- The underlying `ModuleCat` map of the per-layer leg is the termwise iso
 followed by the coprojection `colimit.ι (uSideColimDiagram A U n) V`. -/
 @[simp]
@@ -374,6 +380,7 @@ theorem errorLayerColimRepLeg_forget₂ (V : LayerInfResIndexCat U) :
       = (errorLayerModuleIsoObj A U n V).hom ≫ colimit.ι (uSideColimDiagram A U n) V := by
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- Cocone compatibility of the per-layer legs: for `f : P ⟶ Q`,
 `errorLayer.map f ≫ leg Q = leg P`.  Checked on underlying modules (`forget₂`
 faithful) via the naturality of the termwise iso
@@ -411,6 +418,7 @@ noncomputable def errorLayerColimRepDesc :
     colimit (errorLayer A U n) ⟶ Rep.of (uSideColimConjRepresentation A U n) :=
   colimit.desc (errorLayer A U n) (errorLayerColimRepCocone A U n)
 
+omit [TotallyDisconnectedSpace G] in
 /-- The underlying `ModuleCat` map of `errorLayerColimRepDesc` is the composite of
 the colimit-preservation iso of `forget₂` with the underlying-module colimit iso
 `errorLayerColimModuleIso` — a composite of isomorphisms.  Checked on the
@@ -428,7 +436,7 @@ theorem forget₂_errorLayerColimRepDesc :
   rw [ι_preservesColimitIso_inv_assoc]
   erw [← Functor.map_comp]
   rw [hleg, errorLayerColimRepLeg_forget₂, errorLayerColimModuleIso,
-    HasColimit.isoOfNatIso_ι_hom]
+    HasColimit.ι_isoOfNatIso_hom]
   simp only [errorLayerModuleDiagramIso, NatIso.ofComponents_hom_app]
 
 /-- **The `Rep k (G ⧸ U)` colimit identification of the error-layer functor**

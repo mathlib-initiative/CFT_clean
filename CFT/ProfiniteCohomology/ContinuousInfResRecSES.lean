@@ -178,7 +178,8 @@ theorem layerKerInfLeftObj_eq (V : LayerInfResIndexCat U) :
     layerKerInfLeftObj A m U V
       = haveI : (U : Subgroup G).Normal := U.isNormal'
         haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-        kernel (CFT.Foundations.kerInfShiftPcat (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+        kernel (CFT.Foundations.kerInfShiftPcat
+          (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
           (layerImgQuot U (V.obj.unop : Subgroup G)) m) :=
   rfl
 
@@ -210,8 +211,8 @@ surjection is the identity, the change map collapses to `𝟙` by
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — LEFT term transition identity law
 theorem layerKerInfLeftMap_refl {V : LayerInfResIndexCat U} :
     layerKerInfLeftMap A m U (le_refl (V.obj.unop : Subgroup G)) = 𝟙 _ := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   -- Generalize the quotient projection `q = QuotientGroup.map V V id` so that the
   -- identity law `kerInfShiftKerPcatFunctorChange_change_id` (stated for the *literal*
   -- `MonoidHom.id`) applies after `subst`.  Mirrors `layerKerInfRightMap_refl`.
@@ -340,10 +341,10 @@ theorem layerKerInfLeftMap_comp {V V' W : LayerInfResIndexCat U}
     (h₂ : (W.obj.unop : Subgroup G) ≤ (V'.obj.unop : Subgroup G)) :
     layerKerInfLeftMap A m U h₁ ≫ layerKerInfLeftMap A m U h₂
       = layerKerInfLeftMap A m U (h₂.trans h₁) := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
-  haveI : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+  have : (W.obj.unop : Subgroup G).Normal := W.obj.unop.isNormal'
   simp only [layerKerInfLeftMap, layerKerInfLeftObj, Category.assoc]
   -- interchange the inner coefficient inclusion past the second change factor
   slice_lhs 2 3 =>
@@ -368,7 +369,8 @@ theorem layerKerInfLeftMap_comp {V V' W : LayerInfResIndexCat U}
   slice_lhs 2 3 => rw [← Functor.map_comp]
   -- assemble against the direct transition map along the composed quotient surjection
   refine kerInfShiftKerPcatFunctorChange_hom_congr ?_ _ _ _
-    (layerImgQuot_le_comap U (h₂.trans h₁)) (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) m _ _ ?_
+    (layerImgQuot_le_comap U (h₂.trans h₁))
+    (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) m _ _ ?_
   · ext g; rfl
   · ext x; rfl
 
@@ -447,8 +449,10 @@ the image of `U` in `G⧸V`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RIGHT term transition (per-layer shift)
 noncomputable def layerKerInfRightMap {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
-    (shiftUpFunctor ⋙ kerInflationFunctor (layerImgQuot U V) (m + 1)).obj (Rep.quotientToInvariants A V) ⟶
-      (shiftUpFunctor ⋙ kerInflationFunctor (layerImgQuot U V') (m + 1)).obj (Rep.quotientToInvariants A V') :=
+    (shiftUpFunctor ⋙ kerInflationFunctor (layerImgQuot U V) (m + 1)).obj
+      (Rep.quotientToInvariants A V) ⟶
+      (shiftUpFunctor ⋙ kerInflationFunctor (layerImgQuot U V') (m + 1)).obj
+        (Rep.quotientToInvariants A V') :=
   kerInflationShiftFunctorChange (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
       (layerImgQuot U V') (layerImgQuot U V)
       (by rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩)
@@ -463,7 +467,7 @@ identity coefficient morphism, whose functor image is `𝟙`.  Mirrors
 -- blueprint.tex foundations:inf-res (Prop. 1.29)
 theorem layerKerInfRightMap_refl {V : Subgroup G} [V.Normal] :
     layerKerInfRightMap A m U (le_refl V) = 𝟙 _ := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
   -- Generalize the quotient projection `q = QuotientGroup.map V V id` so that the
   -- identity law `kerInflationShiftFunctorChange_change_id` (which is stated for the
   -- *literal* `MonoidHom.id`) applies after `subst`.  This is the `kerInflationShift`
@@ -491,7 +495,6 @@ theorem layerKerInfRightMap_refl {V : Subgroup G} [V.Normal] :
 section ShiftChangeNaturality
 variable {G₂ G₁ : Type u} [Group G₂] [Group G₁]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Coefficient-naturality of the shifted (right-leg) inflation-kernel change
 map.**  For `q : G₂ →* G₁` carrying `H₂ ≤ H₁` and a coefficient morphism
 `φ : M ⟶ N` over `G₁`, the change map `kerInflationShiftFunctorChange q H₂ H₁ h`
@@ -573,7 +576,8 @@ theorem layerKerInfRightMap_compAssemble {W V' V : Subgroup G}
               (fixedIncl (A := A) h₁) ≫ fixedIncl (A := A) h₂)
       = layerKerInfRightMap A m U (h₂.trans h₁) := by
   rw [layerKerInfRightMap]
-  refine kerInflationShiftFunctorChange_hom_congr ?_ _ _ hc₁₃ _ (Rep.quotientToInvariants A V) m _ _ ?_
+  refine kerInflationShiftFunctorChange_hom_congr ?_ _ _ hc₁₃ _
+    (Rep.quotientToInvariants A V) m _ _ ?_
   · ext g; rfl
   · ext x; rfl
 
@@ -634,12 +638,12 @@ noncomputable def layerKerInfRight : LayerInfResIndexCat U ⥤ ModuleCat.{u} k w
       (show (Q.obj.unop : Subgroup G) ≤ P.obj.unop from
         fun _ hx => (leOfHom ((layerInfResIndex U).ι.map f).unop) hx)
   map_id V := by
-    haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
     exact layerKerInfRightMap_refl A m U
   map_comp {P Q R} f g := by
-    haveI : (P.obj.unop : Subgroup G).Normal := P.obj.unop.isNormal'
-    haveI : (Q.obj.unop : Subgroup G).Normal := Q.obj.unop.isNormal'
-    haveI : (R.obj.unop : Subgroup G).Normal := R.obj.unop.isNormal'
+    have : (P.obj.unop : Subgroup G).Normal := P.obj.unop.isNormal'
+    have : (Q.obj.unop : Subgroup G).Normal := Q.obj.unop.isNormal'
+    have : (R.obj.unop : Subgroup G).Normal := R.obj.unop.isNormal'
     exact (layerKerInfRightMap_comp A m U _ _).symm
 
 /-- **Per-layer identification of the RIGHT term** (spec deliverable): at a layer
@@ -731,8 +735,8 @@ theorem layerKerInfMidObjIso_hom_comp_ι (V : LayerInfResIndexCat U) :
       = (kernel.ι (layerInfResInf A (m + 2) U)).app V
         ≫ (layerInfResLeftIso (A := A) (V := (V.obj.unop : Subgroup G))
             (U := (U : Subgroup G)) V.property (m + 2)).inv := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   rw [layerKerInfMidObjIso, Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc,
     kernelIsIsoComp_hom, kernel.lift_ι, ← Category.assoc (kernelIsoOfEq _).hom]
   erw [kernelIsoOfEq_hom_comp_ι]
@@ -790,9 +794,9 @@ theorem layerInfResLeftIso_inv_change {V V' : LayerInfResIndexCat U} (f : V ⟶ 
                 (m + 2)).map
             (fixedIncl (A := A) (show (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)
               from fun _ hx => (leOfHom ((layerInfResIndex U).ι.map f).unop) hx)) := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   have h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G) :=
     fun _ hx => (leOfHom ((layerInfResIndex U).ι.map f).unop) hx
   -- Cancel the SOURCE iso on the left (`Iso.eq_inv_comp`): the goal becomes
@@ -857,9 +861,9 @@ theorem layerKerInfMidObjIso_naturality {V V' : LayerInfResIndexCat U} (f : V �
           ≫ (kerInflationFunctor (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 2)).map
               (fixedIncl (A := A) (show (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)
                 from fun _ hx => (leOfHom ((layerInfResIndex U).ι.map f).unop) hx)) := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   have h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G) :=
     fun _ hx => (leOfHom ((layerInfResIndex U).ι.map f).unop) hx
   -- MACHINE-CHECKED REDUCTION.  Cancel the codomain kernel inclusion
@@ -869,7 +873,8 @@ theorem layerKerInfMidObjIso_naturality {V V' : LayerInfResIndexCat U} (f : V �
   -- functor-category kernel inclusion `kernel.ι (layerInfResInf …)` (a `NatTrans`),
   -- and the constant left functor.  The residual is the underlying-cohomology
   -- change-of-group compatibility `layerInfResLeftIso_inv_change`.
-  refine (cancel_mono (kernel.ι (CFT.Foundations.inf (Rep.quotientToInvariants A (V'.obj.unop : Subgroup G))
+  refine (cancel_mono (kernel.ι (CFT.Foundations.inf
+    (Rep.quotientToInvariants A (V'.obj.unop : Subgroup G))
       (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 2)))).1 ?_
   -- LHS: peel the `V'` middle iso, then apply `kernel.ι`-naturality + constant functor.
   rw [Category.assoc, layerKerInfMidObjIso_hom_comp_ι A m U V',
@@ -903,9 +908,9 @@ child `…-3-1-1`). -/
 theorem layerKerInfMono_naturality {V V' : LayerInfResIndexCat U} (f : V ⟶ V') :
     (layerKerInfLeft A m U).map f ≫ layerKerInfMonoApp A m U V'
       = layerKerInfMonoApp A m U V ≫ (layerKerInfMid A m U).map f := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   have h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G) :=
     fun _ hx => (leOfHom ((layerInfResIndex U).ι.map f).unop) hx
   -- `core`: the abstract (iso-free) LEFT↪MIDDLE naturality square, obtained by folding
@@ -929,7 +934,8 @@ theorem layerKerInfMono_naturality {V V' : LayerInfResIndexCat U} (f : V ⟶ V')
             (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
               (MonoidHom.id G) (by simpa using h))
             (layerImgQuot U (V'.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
-            (layerImgQuot_le_comap U h) (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) (m + 2)
+            (layerImgQuot_le_comap U h)
+            (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)) (m + 2)
         ≫ (kerInflationFunctor (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 2)).map
             (fixedIncl (A := A) h) := by
     rw [(CFT.Foundations.kerInflationRecMonoNatTrans
@@ -965,9 +971,9 @@ transported across `layerKerInfMidObjIso`. -/
 theorem layerKerInfπ_naturality {V V' : LayerInfResIndexCat U} (f : V ⟶ V') :
     (layerKerInfMid A m U).map f ≫ layerKerInfπApp A m U V'
       = layerKerInfπApp A m U V ≫ (layerKerInfRight A m U).map f := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
   -- The subgroup inequality `h : V'.unop ≤ V.unop` induced by `f`.
   set h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G) :=
     (fun _ hx => (leOfHom ((layerInfResIndex U).ι.map f).unop) hx) with hh
@@ -1027,13 +1033,14 @@ with the iso `layerKerInfMidObjIso.inv`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — objectwise mono of the LEFT leg
 instance layerKerInfMono_app_mono (V : LayerInfResIndexCat U) :
     Mono ((layerKerInfMono A m U).app V) := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
-  haveI : (layerImgQuot U (V.obj.unop : Subgroup G)).Normal := inferInstance
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (layerImgQuot U (V.obj.unop : Subgroup G)).Normal := inferInstance
   rw [layerKerInfMono_app, layerKerInfMonoApp]
   exact mono_comp'
     (CFT.Foundations.kerInflationRecMonoNatTrans_app_mono
-      (layerImgQuot U (V.obj.unop : Subgroup G)) m (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)))
+      (layerImgQuot U (V.obj.unop : Subgroup G)) m
+        (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)))
     inferInstance
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -1045,8 +1052,8 @@ zero-composite `kerInflationRec_comp_zero (U⧸V) m`. -/
 theorem layerKerInfMono_comp_π :
     layerKerInfMono A m U ≫ layerKerInfπ A m U = 0 := by
   refine NatTrans.ext (funext fun V => ?_)
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   rw [NatTrans.comp_app, CategoryTheory.Limits.zero_app, layerKerInfMono_app,
     layerKerInfπ_app, layerKerInfMonoApp, layerKerInfπApp, Category.assoc,
     ← Category.assoc (layerKerInfMidObjIso A m U V).inv, Iso.inv_hom_id, Category.id_comp]
@@ -1098,8 +1105,8 @@ lemma layerKerInfRecShortComplex_eval_exact (V : LayerInfResIndexCat U) :
     ((layerKerInfRecShortComplex A m U).map
         ((CategoryTheory.evaluation (LayerInfResIndexCat U)
           (ModuleCat.{u} k)).obj V)).Exact := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   -- The layer SES evaluated at `V` is isomorphic to the abstract recursion SES
   -- evaluated at `(U⧸V, A^V)`, via `layerKerInfMidObjIso` on the middle term and
   -- the identity on the two outer terms; transport exactness across that iso.

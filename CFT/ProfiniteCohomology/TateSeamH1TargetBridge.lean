@@ -86,6 +86,7 @@ noncomputable def layerTargetBridgeH1 {V : Subgroup G} [V.Normal] [Finite (G ⧸
         (Rep.res (layerQuot h) (Rep.quotientToInvariants S.X₁ (U₀ : Subgroup G))) :=
   (_root_.tateCohomologyFunctor (1 : ℤ)).mapIso (fixedInflIso S.X₁ h h₁)
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- `β₁.hom = Ĥ¹(Φ.τ₁)`: the forward direction of the degree-1 target bridge iso is
 `tateCohomologyFunctor 1` applied to the `τ₁`-leg of the change-of-group morphism
 `layerCogSESHom` (definitionally, since `(layerCogSESHom …).τ₁ = fixedInflHom =
@@ -99,6 +100,7 @@ theorem layerTargetBridgeH1_hom {V : Subgroup G} [V.Normal] [Finite (G ⧸ V)]
         (layerCogSESHom S U₀ h₁ h₂ h₃ h).τ₁ :=
   rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- `β₁.hom = Ĥ¹(fixedInflHom)`: the forward direction of `β₁` unfolds to the Tate
 functor map of the fixed-point identification (definitional). -/
 theorem layerTargetBridgeH1_hom_eq {V : Subgroup G} [V.Normal] [Finite (G ⧸ V)]
@@ -107,6 +109,7 @@ theorem layerTargetBridgeH1_hom_eq {V : Subgroup G} [V.Normal] [Finite (G ⧸ V)
       (_root_.tateCohomologyFunctor (1 : ℤ)).map (fixedInflHom S.X₁ h h₁) :=
   rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- `inflationMap h 1` is, definitionally, the change-of-group map
 `groupCohomology.map (layerQuot h) (fixedIncl h) 1` (the same `QuotientGroup.map`
 and the coefficient inclusion `A'^{U₀} ↪ A'^V`). -/
@@ -116,6 +119,7 @@ theorem inflationMap_eq_map_layerQuot {V : Subgroup G} [V.Normal]
     inflationMap (A := S.X₁) h 1 = groupCohomology.map (layerQuot h) (fixedIncl h) 1 :=
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The Tate inflation `tateInflationMapH1` factors through the degree-1 target
 bridge `β₁`.** Composing the Tate inflation `Ĥ¹(A'^{U₀}) ⟶ Ĥ¹(A'^V)` with `β₁.hom`
 decomposes, after conjugating by the `Ĥ¹ ≅ H¹` comparison isos, into the ordinary

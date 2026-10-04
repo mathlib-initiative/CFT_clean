@@ -72,6 +72,7 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Source-side identification of the finite-Sylow carrier at layer `L`.**  The
 underlying value in `S.X₃^G / B_L` of the stabilisation transport carrier
 `tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p L hL' y` equals
@@ -102,6 +103,7 @@ theorem tateProfiniteZeroPSylow_stab_bridge_layerZeroIso_inv
   rw [hval, ← tateProfiniteπ_layerZeroIso_hom_apply,
     (tateProfiniteLayerZeroIso S.X₃ L).hom_inv_id_apply]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The finite-regime δSeam-transport square** (`profinite-cohom:tate-les`,
 seam `i = 0`, finite pro-`p`-Sylow regime).  Through the stabilisation transport
 carrier `tateProfiniteZeroPSylow_stab_bridge` at the *deeper* stabilised layer `L`
@@ -151,6 +153,7 @@ theorem tateProfiniteSeamZeroDelta_stab_bridge_square
   rw [tateProfiniteSeamZeroDelta_apply]
   rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Downstream-usable corollary (implication form).**  If the integral degree-`0`
 seam value `tateProfiniteSeamZeroDelta … y` vanishes, then the finite-layer
 `p`-primary boundary value at the stabilised layer `L` on the carrier value

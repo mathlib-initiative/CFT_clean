@@ -123,6 +123,13 @@ noncomputable def corLayerCoinvShortComplex : ShortComplex (Rep k (corLayerSubgr
     Rep.quotientToCoinvariantsFunctor (k := k) (V.subgroupOf L) ⋙
     Rep.resFunctor (corLayerEquiv L V).symm.toMonoidHom)
 
+-- Universe pin (TechDebt.md Part I §8, "A spare universe switches off the defeq cache"): the
+-- section's `T` elaborates here at `Rep.{max u_2 u}` (the `Rep.indFunctor` source), so every
+-- consumer at `T : ShortComplex (Rep.{u} k G)` left `max u ?v =?= u` postponed and paid
+-- > 200000 heartbeats elaborating `(corLayerCoinvIndShortComplex T U K).ShortExact`.  Every use
+-- is at `Rep.{u}`; the statement text is unchanged.
+omit T V [V.Normal] L in
+variable (T : ShortComplex (Rep.{u} k G)) (V : Subgroup G) [V.Normal] (L : Subgroup G) in
 /-- **The induced short complex over `G ⧸ V`.** Objects
 `Rep.ind (corLayerSubgroup L V).subtype (corLayerCoinvCoeff T.Xᵢ V L)`; the image of
 `corLayerCoinvShortComplex` under `Rep.ind` along `(corLayerSubgroup L V).subtype`.

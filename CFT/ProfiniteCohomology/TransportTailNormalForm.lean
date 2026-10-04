@@ -82,6 +82,13 @@ theorem indIso_hom_relabel {H : Type u} [Group H] [DecidableEq H]
   rw [← Category.assoc, hnat, Category.assoc, ← groupHomology.map_id_comp,
       Iso.hom_inv_id, groupHomology.map_id, Category.comp_id]
 
+-- Universe pin (TechDebt.md Part I §8, "A spare universe switches off the defeq cache"): the
+-- section's `(A : Rep k G)` elaborates here at `Rep.{max u_2 u}` (the `Rep.ind` codomain), so every
+-- consumer at `A : Rep.{u}` left `max u ?v =?= u` postponed and paid > 200000 heartbeats just to
+-- elaborate `coinv(indUnitCoeff A K) ≫ quotientToCoinvariantsIndCorLayerIso A U K`.  Every use is
+-- at `Rep.{u}`; the statement text is unchanged.
+omit A K [Finite K] in
+variable (A : Rep.{u} k G) (K : Subgroup G) in
 /-- The **adjunction-unit coefficient map** `uA' : A ⟶ Rep.ind K.subtype C`
 (`C := Rep.res K.subtype A`): the unit of the `Res ⊣ Coind` adjunction followed
 by the (finite-index) `indCoindIso`.  This is exactly the coefficient morphism

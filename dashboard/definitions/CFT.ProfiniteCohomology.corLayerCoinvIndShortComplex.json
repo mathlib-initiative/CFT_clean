@@ -6,6 +6,11 @@
    "fix": "`@[implicit_reducible]` at the definition (CFT/ProfiniteCohomology/CorLayerCoinvShortComplex.lean)",
    "outcome": "works; full build green; dependents (CorLayerCoeffTransportDelta, HomologyMackeySides) rebuild without change",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 1 --timeout 3000 --out .lake/seams_cor3.json CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta"
+  },
+  {
+   "fix": "Universe pin (TechDebt Part I §8, spare universe): `omit T V [V.Normal] L in variable (T : ShortComplex (Rep.{u} k G)) … in` above the definition; it had elaborated at `T : ShortComplex (Rep.{max u_1 u_2} k G)`. Statement text unchanged.",
+   "outcome": "works; verdict unchanged (tagged); the pin removes the postponed level constraint that disabled the isDefEq cache in every consumer at Rep.{u} (task port-debt-profinitecohomology-corlayercoefftransportdelta-1, 2026-10-04)",
+   "evidence": "Before: `transportTailPrefix_δ_naturality` (CorLayerCoeffTransportDelta) timed out at 200000 at its `hInd : (corLayerCoinvIndShortComplex T U K).ShortExact` binder. After the pin its maxHeartbeats 800000 bump is removed and `homologyMackeyCoinvariantsSide_δ_naturality_tail` elaborates without `respectTransparency.types false`; module compiles in ~15 s (was ~68 s); full `lake build` green."
   }
  ],
  "reason": "Transparent wrapper: `(corLayerCoinvShortComplex T V L).map (Rep.indFunctor k _)` — `ShortComplex.map` of a tagged wrapper along a Mathlib functor.",

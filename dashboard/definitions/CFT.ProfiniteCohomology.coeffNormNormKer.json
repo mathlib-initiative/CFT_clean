@@ -6,9 +6,14 @@
    "fix": "repoint the consumer (tateProfiniteTransition_self_negOne, its `hid` step: `ext x; rfl` / `ext x; change …`) to the existing rfl API lemma `coeffNormNormKer_coe` via `rw`",
    "outcome": "seam removed: the consumer passes the strict check",
    "evidence": "before: allow-set probe (dashboard/tools/seam_allow_probe.py) with this definition among 8 allowed candidates still FAILED on the `hid` `Eq.refl`/`change` step (the step unfolds it together with Mathlib `Subtype`/`Rep` structure); after the repoint `seamcheck.py --cache none CFT.ProfiniteCohomology.Tate` reports tateProfiniteTransition_self_negOne OK"
+  },
+  {
+   "fix": "Added the one-level carrier lemma `coeffNormNormKer_apply_val : (coeffNormNormKer A U x : (Rep.quotientToInvariants A U).V) = normToInvariants A U x` (`rfl`) beside `coeffNormNormKer_coe` in Deflation.lean; the degree -1 telescopes rewrite with it (with `compatibleNormKerMap_coe` and the new `infTransCoeffIso_hom_hom_apply`) instead of a carrier `change` (task port-debt-profinitecohomology-deflation-1, session 4).",
+   "outcome": "The lemma re-checks OK at `.implicit`; `deflation_comp_deflation_negOne` and `deflation_bot_layer_negOne` lost their respectTransparency marker and re-check with convention-only needs (needs_ours []).",
+   "evidence": "python3 scripts/seamprobe.py CFT.ProfiniteCohomology.Deflation deflation_comp_deflation_negOne deflation_bot_layer_negOne coeffNormNormKer_apply_val (raw rows .lake/probe5raw.log)"
   }
  ],
- "reason": "Not a pure wrapper (a `codRestrict`/`Rep.mkIso` with a proof obligation); its underlying-vector value is exposed by the rfl lemma `coeffNormNormKer_coe`, which consumers should use instead of unfolding.",
+ "reason": "Not a pure wrapper (a `codRestrict`/`Rep.mkIso` with a proof obligation); its underlying-vector value is exposed by the rfl lemma `coeffNormNormKer_coe`, which consumers should use instead of unfolding. One-level API: `coeffNormNormKer_apply_val` (value in `A^U` = `normToInvariants`).",
  "task": "port-profinitecohomology-l05-2-1",
  "date": "2026-09-30"
 }

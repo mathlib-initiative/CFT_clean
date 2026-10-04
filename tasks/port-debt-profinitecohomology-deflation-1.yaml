@@ -256,20 +256,39 @@ notes: |
   `(quotientToInvariantsFunctor U).obj` so `tateNegOne_coeffMap_conj ((qtiF U).map f)` matches; `rw [deflationTateNegOne]`
   alone would not — needs the restated-source lemma of the G5 row, flag-free or not at all).
 
+  Session 4 (2026-10-05): G1 tails (carrier API lemmas) — two more markers fall.
+  Lean edits (Deflation.lean, +8 lines net): three rfl/rw value lemmas — `infTransCoeffIso_hom_hom_apply`
+  (before `section CoeffNorm`, own binders: `(infTransCoeffIso A H F h).hom.hom x = infTransCoeffLinearEquiv A H F h x`,
+  by `rw [infTransCoeffIso, Rep.mkIso_hom_hom_apply, ← toLinearEquiv_toLinearMap, toLinearEquiv_mk', LinearEquiv.coe_coe]`),
+  `coeffNormNormKer_apply_val` (after `coeffNormNormKer_coe`: value in `A^U` is `normToInvariants A U x`; `rfl`) and
+  `botLayerSourceCoeffIso_hom_hom_apply_val` (after the def; `rfl`; the `_val` suffix avoids an overload clash with
+  `CFT.ProfiniteCup.botLayerSourceCoeffIso_hom_hom_apply`). All three re-check OK.
+  Counts port/cft@session-start → HEAD: respectTransparency 19 → 17, maxHeartbeats 3 → 3, erw 0 → 0, `change` −3, lines 6908 → 6916.
+  | decl | edit | outcome |
+  | deflation_comp_deflation_negOne | `dsimp only [deflationTateNegOne]` → `rw [deflationTateNegOne ×3]`; `simp only [infTransCoeffIso]` + carrier `change` → `rw [compatibleNormKerMap_coe, coeffNormNormKer_apply_val, infTransCoeffIso_hom_hom_apply, …]`; flag removed | REDUCED: needs_ours [], needs convention-only (mapQ/mkQ/liftQ/Quotient.mk…); top-level key + occurrences row deleted |
+  | deflation_bot_layer_negOne | `hkey`'s `change` → `rw [compatibleNormKerMap_coe, hφ, infTransCoeffIso_hom_hom_apply_coe, coeffNormNormKer_apply_val ×2, compatibleNormKerMap_coe, hφ', botLayerSourceCoeffIso_hom_hom_apply_val]`; flag removed | REDUCED: needs_ours [] (was compatibleNormKerMap, botLayerSourceCoeff{Iso,LinearEquiv}, coeffNormNormKer), convention-only; key + row deleted |
+  | deflation_thirdIso_naturality_negOne | same tail rewrite (−1 change) | flag KEPT: flag-free copy compiles, but its `.implicit` re-check times out and the minimised set keeps compatibleNormKerMap/coeffNormNormKer (scratch probe .lake/scratch/pc40.log, also at --hb-recheck 40M) → annotation note/fix rewritten |
+  | deflation_thirdIso_naturality_profinite_negOne | tail rewrite tried in scratch only (compiles) | not landed: same re-check result as its finite twin (needs_ours unchanged), so no gain |
+  Verdict files: `tried` entries appended to coeffNormNormKer.json and botLayerSourceCoeffIso.json (both stay api-lemma).
+  Still open: 5222 `modifiedHomologyZeroIsoTateNegOne_hom/_inv` rfl lemmas (ModifiedHomologyZero.lean; expected relocation
+  only), G4 experiment (expected fallback, already annotated upstream+perf), `deflation_naturality_negOne`, and the
+  four-transport residue of the two `thirdIso_naturality(_profinite)_negOne` flags (bisect the `mapQ`-composite).
+
   Lessons:
   - Watch for the gate's "inherited" exemption being text identity with the merge base (keyword to next top-level command):
     any edit inside an unflagged theorem, or removing a `set_option … in` line directly below one, surfaces its old hidden
     `ours` row; and seamprobe a theorem before committing a removed marker (the build not needing the flag says nothing
     about the `.implicit` re-check) — read raw rows from `lake env lean .lake/seamprobe.lean` (scripts/seamprobe.py cuts
-    rows at 400 chars; col 9 is needs_ours).
+    rows at 400 chars; col 10 is needs_ours).
   - Watch for `erw`s "for an instance diamond" in a module that once had a file-level flag: all 18 in Deflation were dead;
     the real residual of those telescopes is the element-level tail (carrier maps), not the M(·) junction.
-  - Next time, iterate proof experiments in a scratch file importing the built module (`lake env lean .lake/scratch/S.lean`,
-    2.5–5 s for Deflation) instead of editing the 6900-line file; copy the file-local `instFintypeOfFiniteLocal` into the
-    scratch, or nothing mentioning `normKer` elaborates.
+  - Next time, iterate in a scratch MODULE instead of the 6900-line file: `lake env lean -o .lake/scratch/build/M.olean
+    .lake/scratch/M.lean` (import Deflation, `attribute [local instance] instFintypeOfFiniteLocal`, re-declare the
+    section's `Fintype` instances), then render seamcheck's template for `M` (seamcheck.render_template + seamprobe's anchor
+    filter) and run it with `LEAN_PATH=$LEAN_PATH:.lake/scratch/build` — ~5 min per `.implicit` verdict, no 444-module rebuild.
   - Watch for dashboard/annotations.json not being globally sorted: re-sorting rewrites hundreds of foreign lines; update
-    existing keys in place and insert new ones next to the module's existing keys.
-  - Next time a leg crosses a goal that is ill-typed at `.implicit`, keep the marker but still repoint the leg onto rfl
-    lemmas proved by `rw [ourDef, Mathlib _apply lemmas]` in the consumer module (needs_ours → [], row becomes `upstream`,
-    no far-upstream tag or Foundations rebuild); `Representation.Equiv.mk` is a Mathlib def, reach `e` through
-    `Equiv.mk_symm`, `← toLinearEquiv_toLinearMap`, `toLinearEquiv_mk'`, `LinearEquiv.coe_coe`, not a bare `rfl`.
+    existing keys in place and insert new ones next to the module's existing keys (json.dumps(indent=1) round-trips it).
+  - Next time a carrier `change`/terminal `rfl` crosses `Rep.mkIso`/`codRestrict` composites, add one `rw` value lemma per
+    layer in the consumer module (`_apply_val` into `A^U`, not only the two-level `_coe` into `A.V`; `Representation.Equiv.mk`
+    via `← toLinearEquiv_toLinearMap`, `toLinearEquiv_mk'`, `LinearEquiv.coe_coe`): needs_ours goes to [] and, where the goal
+    is not ill-typed at `.implicit`, the leftover `congr 1`/`mapQ_apply` residue is convention-only and the flag falls.

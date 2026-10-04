@@ -435,7 +435,7 @@ inflation-source transition `layerInfResShiftLeftInflMap` on the invariants
 cohomology.  This is the layer form of the `kernel.ι` compatibility lemma the
 abstract engine leaves open for `kerInflationShiftFunctorChange`.
 
-**Proof route (deferred to child `-1`).**  Peel the two coefficient-functoriality
+**Proof route.**  Peel the two coefficient-functoriality
 factors (`kerInflationFunctor_map_comp_ι`, after fusing them via `Functor.map_comp`
 and rewriting the fused coefficient morphism `shiftUpChange q (B^V) ≫ shiftUpMap
 (fixedIncl h)` to `layerInfResShiftCoeffIncl B h` — a cokernel-descent identity via
@@ -530,8 +530,9 @@ the hand-built RIGHT transition maps `layerKerInfRightMap` (the abstract shifted
 change maps `kerInflationShiftFunctorChange` ∘ coefficient functoriality) agree,
 under the per-layer kernel identifications, with `kernel.map` of the
 `layerInfResShiftInf` naturality squares — is the residual analytic content,
-deferred to child `-1-1` (it is the layer form of the `kernel.ι` compatibility
-lemma the abstract engine leaves open for `kerInflationShiftFunctorChange`). -/
+proved below from `layerKerInfRightMap_comp_ι` (the layer form of the `kernel.ι`
+compatibility lemma the abstract engine leaves open for
+`kerInflationShiftFunctorChange`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RIGHT term ≅ kernel(shifted layer inflation)
 noncomputable def layerKerInfRightKernelIso (m : ℕ) :
     layerKerInfRight B (m + 1) U ≅ kernel (layerInfResShiftInf B (m + 2) U) :=

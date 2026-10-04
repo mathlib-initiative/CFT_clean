@@ -250,12 +250,6 @@ private theorem invLimLayerMap_normFiltration_apply
           (((_root_.tateCohomologyFunctor 0).map
               (fixedRepMap S.X₂ S.X₃ S.g (L : Subgroup G))).hom
             ((tateProfiniteLayerZeroIso S.X₂ L).inv.hom c)) := by
-  -- Round-trip cancellation `li₃.hom ∘ li₃.inv = id`.
-  have hround3 : ∀ z, (tateProfiniteLayerZeroIso S.X₃ L).hom.hom
-      ((tateProfiniteLayerZeroIso S.X₃ L).inv.hom z) = z := by
-    intro z
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.inv_hom_id,
-      ModuleCat.hom_id, LinearMap.id_apply]
   induction c using QuotientAddGroup.induction_on with
   | H b =>
     -- The layer-identification naturality applied at the representative `b`.
@@ -280,7 +274,7 @@ private theorem invLimLayerMap_normFiltration_apply
                 (fixedRepMap S.X₂ S.X₃ S.g (L : Subgroup G))).hom
               ((tateProfiniteLayerZeroIso S.X₂ L).inv.hom
                 ((tateProfiniteZeroLayerProj S.X₂ L).hom b)))
-    rw [← key, hround3]
+    rw [← key, (tateProfiniteLayerZeroIso S.X₃ L).inv_hom_id_apply]
     rfl
 
 -- Measured budget: the default 200000 times out (deterministic `whnf` timeout)
@@ -303,10 +297,11 @@ the `g`-transport square carries the lift back to a `p`-Sylow preimage of `x`. -
 -- `p`-primary exactness, transport back along the `g`-square), each step a call to an
 -- already-extracted lemma; what remains is coordinate glue between the `invLimLayerMap` and
 -- `tateProfiniteLayerZeroIso` presentations. Extractable: the step-A seam identification is
--- shared with the `p`-divisible branch, and the two `hround` round-trips are generic `Iso`
--- facts; neither shortens the chase materially. Construction: the glue exists because the
--- inverse-limit layer maps are built on `A.ρ.invariants` while the layer isos use
--- `(invariantsFunctor).obj A` (see `invLimLayerMap_normFiltration_apply`). Not circular.
+-- shared with the `p`-divisible branch (the layer-iso round trips are Mathlib's
+-- `Iso.hom_inv_id_apply`/`inv_hom_id_apply`); it does not shorten the chase materially.
+-- Construction: the glue exists because the inverse-limit layer maps are built on
+-- `A.ρ.invariants` while the layer isos use `(invariantsFunctor).obj A` (see
+-- `invLimLayerMap_normFiltration_apply`). Not circular.
 theorem tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow
     (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
@@ -366,17 +361,6 @@ theorem tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow
     with hb'def
   set w := (tateProfiniteZeroPSylow_stab_bridge S.X₂ hd₂ p L hLstab).symm b' with hwdef
   refine ⟨(w : ↥(tateProfinite S.X₂ 0)), w.2, ?_⟩
-  -- Round-trip cancellations for `li₂`, `li₃`.
-  have hround2 : ∀ z, (tateProfiniteLayerZeroIso S.X₂ L).inv.hom
-      ((tateProfiniteLayerZeroIso S.X₂ L).hom.hom z) = z := by
-    intro z
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.hom_inv_id,
-      ModuleCat.hom_id, LinearMap.id_apply]
-  have hround3 : ∀ z, (tateProfiniteLayerZeroIso S.X₃ L).hom.hom
-      ((tateProfiniteLayerZeroIso S.X₃ L).inv.hom z) = z := by
-    intro z
-    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, Iso.inv_hom_id,
-      ModuleCat.hom_id, LinearMap.id_apply]
   -- `g`-transport square at `w`.
   have hgsq := tateProfiniteZeroPSylow_stab_bridge_map_naturality S hd₂ hd₃ p L hLstab w
   have hb2 : tateProfiniteZeroPSylow_stab_bridge S.X₂ hd₂ p L hLstab w = b' :=
@@ -393,14 +377,14 @@ theorem tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow
         (fun V => normFiltration_map_le S.X₂ S.X₃ S.g V) L
         ((tateProfiniteLayerZeroIso S.X₂ L).hom.hom b.1)
       = (↑(tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p L hLstab y) : _)
-    rw [invLimLayerMap_normFiltration_apply, hround2]
+    rw [invLimLayerMap_normFiltration_apply, (tateProfiniteLayerZeroIso S.X₂ L).hom_inv_id_apply]
     -- `mapf (↑b) = li₃.inv (↑stab₃ y)` by the exactness lift `hb`.
     have hbval : ((_root_.tateCohomologyFunctor 0).map
         (fixedRepMap S.X₂ S.X₃ S.g (L : Subgroup G))).hom b.1
         = (tateProfiniteLayerZeroIso S.X₃ L).inv.hom
             (↑(tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p L hLstab y)) :=
       congrArg Subtype.val hb
-    rw [hbval, hround3]
+    rw [hbval, (tateProfiniteLayerZeroIso S.X₃ L).inv_hom_id_apply]
   -- Conclude: `stab₃ ⟨g(↑w),_⟩ = stab₃ y`, cancel the injective bridge.
   have hyeq := (tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p L hLstab).injective
     (hclaim.symm.trans hgsq)

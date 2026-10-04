@@ -274,8 +274,8 @@ noncomputable def uSideForgottenδConj (A : Rep.{u, u, u} k G) (hA : IsDiscrete 
 -- matches its `objIso.inv ≫ δ ≫ objIso.hom` endpoints against the abstract
 -- combine-lemma conclusion, crossing the forgotten↔continuous cohomology junction
 -- once (the same genuine defeq cost as `uSideForgottenδConj`'s own def and the
--- neighbouring shift-step iso defs in `ContinuousInfResExact.lean`, documented at
--- 400000).  Passes at 400000; not a loop.
+-- neighbouring shift-step iso defs in `ContinuousInfResExact.lean`).  It now passes
+-- within the default heartbeat budget (no `maxHeartbeats` option); not a loop.
 /-- **The deliverable.** The intrinsic continuous σ-conjugation commutes with the
 transported connecting map `uSideForgottenδConj` (definitionally the `coefIso.hom`
 of `continuousInfResShiftStepRightApexIso`):

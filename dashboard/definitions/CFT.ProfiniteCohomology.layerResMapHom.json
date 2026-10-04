@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerResMapHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl API lemma `layerResMapHom_apply_coe : ((layerResMapHom x : U.map (mk' V)) : G ⧸ V) = mk' V x.1`; `layerResMapHom_surjective` closes with `Subtype.ext (layerResMapHom_apply_coe _)` instead of a terminal `rfl`, `layerResMapHom_ker` rewrites with it instead of `congrArg Subtype.val` / `change`",
+   "outcome": "WORKS: neither theorem needs layerResMapHom any more",
+   "evidence": "lake build CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeftComponent green, 0 warnings; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeftComponent: before (.lake/seams.json) hidden `ours` 3 (layerResMapHom_surjective, layerResMapHom_ker, layerResMapEquiv_mk); after (.lake/seams2.json) 0 — the one remaining failure (layerResMapEquiv_mk) needs only Mathlib's QuotientGroup.quotientKerEquivOfSurjective / quotientKerEquivOfRightInverse"
+  }
+ ],
+ "reason": "A `MonoidHom` structure literal (`toFun x := ⟨mk' V x, _⟩` with proof fields) — a construction, not a wrapper of a named map; `layerResMapHom_apply_coe` is the API consumers use.",
+ "task": "port-profinitecohomology-l36-1",
+ "date": "2026-10-05"
+}

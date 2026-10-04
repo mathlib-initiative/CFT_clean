@@ -195,6 +195,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/ContinuousInfResErrorLayerColimGeneric.lean": {
+   "reason": "stated against the retired functor-level continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): the body type of uSideLayerValueΦ is (forgetTopModuleCat k).obj ((continuousCohomology k (layerHom ↑U V).range n).obj (discreteModel …)), now (forgetTopModuleCat k).obj (continuousCohomology n (discreteModel …)); every other statement of the module is port-source's modulo the retirement map (map_hom_congr → groupCohomology.map_congr, proofs only); added by port-profinitecohomology-l36-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConjIntrinsic.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

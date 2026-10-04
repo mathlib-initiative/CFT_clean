@@ -322,6 +322,78 @@ noncomputable def layerResMapFixedRepIso {V U : Subgroup G} [V.Normal] [U.Normal
   groupCohomologyIsoOfCompatiblePair (layerResMapEquiv (V := V) (U := U)).symm
     (layerResFixedRepIso B h) n
 
+-- Long proof (≈50 lines, two thirds comments; ≈28 code lines). Three questions (PORT_STANDARD
+-- rule 7): the length is necessary — four genuinely different inputs are chained (compactness of
+-- `↥U`, the inflation mono `mono_continuousInf_of_transition_mono`, the discrete-quotient
+-- comparison `isZero_continuousCohomology_discreteModel_iff_groupCohomology` across
+-- `relInvariantsDiscreteModelIso`, the group/coefficient transfer `layerResMapFixedRepIso`), each
+-- once. It is itself the lemma extracted from `shiftLeftMoveBLHSStepSES` (whose proof it was, 79
+-- lines); no construction is at fault. Not circular: it uses only upstream modules' API.
+/-- **Finite-layer `H¹` vanishing from continuous `H¹` vanishing.**  For a layer `V ≤ U` of
+normal subgroups of the profinite group `G` (`V` open, `U` closed) and a discrete `G`-module `B`,
+if `H¹_cont(↥U, res_U B) = 0` then the finite `H¹(U⧸V, (B^V)|_{U⧸V}) = 0`: the continuous inflation
+from the finite quotient layer `↥U ⧸ (V ∩ U)` is a monomorphism into a zero object, the layer is
+discrete so its continuous cohomology is ordinary group cohomology, and the result is transferred
+along `layerResMapFixedRepIso`.  Extracted from `shiftLeftMoveBLHSStepSES` (PORT_STANDARD rule 7);
+the whole-`↥U` variant in `ContinuousInfResShiftLayerLeftMatchWholeU` repeats the same argument. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — finite-layer H¹ vanishing from H¹_cont(U) = 0
+theorem isZero_groupCohomology_one_layerRes_of_isZero {V U : Subgroup G} [V.Normal] [U.Normal]
+    (h : V ≤ U) (hVopen : IsOpen (V : Set G)) (hUc : IsClosed (U : Set G)) (hB : IsDiscrete B)
+    (h1U : IsZero (continuousCohomology 1
+      (discreteModel (Rep.res.{u} U.subtype B)))) :
+    IsZero (groupCohomology
+      (Rep.res (U.map (QuotientGroup.mk' V)).subtype (Rep.quotientToInvariants B V)) 1) := by
+  -- The profinite group `↥U` is compact (`U` closed in compact `G`).
+  have : CompactSpace ↥(U : Subgroup G) :=
+    isCompact_iff_compactSpace.mp hUc.isCompact
+  -- `V`, packaged as an open normal subgroup of `G` (so `V ∩ U = restrictionONS U V`
+  -- is an open normal subgroup of `↥U`).
+  let Vons : OpenNormalSubgroup G :=
+    { toSubgroup := V, isOpen' := hVopen, isNormal' := inferInstance }
+  -- The continuous inflation of the discrete module `res_U B` from the finite
+  -- quotient layer `↥U ⧸ (V ∩ U)` into `H¹_cont(↥U, res_U B)` is a
+  -- monomorphism: `mono_continuousInf_of_transition_mono` at `n = 1`, whose
+  -- per-layer transition monos `mono_continuousInflationMap` are unconditional at
+  -- `n = 1` (their intermediate-vanishing hypothesis `1 ≤ i ≤ 0` is vacuous).
+  -- (We use the UPSTREAM `mono_continuousInf_of_transition_mono`
+  -- (`ContinuousInflationRestriction.lean`) rather than the downstream public API
+  -- `mono_continuousInf` (`ContinuousInfResExact.lean`), so that this module stays
+  -- upstream of `ContinuousInfResRecColim.lean` and the whole-`↥U` source δ-bridge
+  -- natural iso can be assembled there — see `ContinuousInfResShiftLayerLeftMatchWholeU`.)
+  have hmono : Mono (continuousInf (discreteModel (Rep.res (U : Subgroup G).subtype B)) 1
+      (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))) :=
+    mono_continuousInf_of_transition_mono (Rep.res (U : Subgroup G).subtype B)
+      (restrictionONS (U : Subgroup G) Vons) 1
+      (isDiscrete_res (A := B) (H := (U : Subgroup G)) hB)
+      (fun _ hW => mono_continuousInflationMap (Rep.res (U : Subgroup G).subtype B) 1
+        le_rfl hW (fun i hi hle => (by omega : False).elim))
+  -- Its target `H¹_cont(↥U, res_U B)` is zero (`h1U`), so its source
+  -- `H¹_cont(↥U ⧸ (V ∩ U), (res_U B)^{V∩U})` is zero (mono into a zero object).
+  have hsrc : IsZero (continuousCohomology 1
+        ((TopRep.relInvariantsFunctor k
+          (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))).obj
+          (discreteModel (Rep.res (U : Subgroup G).subtype B)))) :=
+    IsZero.of_mono (continuousInf (discreteModel (Rep.res (U : Subgroup G).subtype B)) 1
+      (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))) h1U
+  -- The quotient `↥U ⧸ (V ∩ U)` is discrete (`V ∩ U` open), so continuous
+  -- cohomology of the discrete model agrees with ordinary group cohomology.
+  have : DiscreteTopology (↥(U : Subgroup G) ⧸
+      (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))) :=
+    QuotientGroup.discreteTopology_iff.mpr
+      (restrictionONS (U : Subgroup G) Vons).isOpen'
+  have hfin : IsZero (groupCohomology
+      (Rep.quotientToInvariants (Rep.res (U : Subgroup G).subtype B)
+        (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))) 1) :=
+    (isZero_continuousCohomology_discreteModel_iff_groupCohomology k _
+      (Rep.quotientToInvariants (Rep.res (U : Subgroup G).subtype B)
+        (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))) 1).mp
+      (hsrc.of_iso ((ContinuousCohomology.functor k _ 1).mapIso
+        (relInvariantsDiscreteModelIso (Rep.res (U : Subgroup G).subtype B)
+          (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G)))).symm)
+  -- Transfer along the group iso `↥(U.map (mk' V)) ≅ ↥U ⧸ (V ∩ U)` and the
+  -- restriction↔fixed-point coefficient commutation.
+  exact hfin.of_iso (layerResMapFixedRepIso B h 1)
+
 /- **Leg (II), step (b): the finite shiftUp dimension-shift δ-iso over the
 sub-quotient `(G⧸V)/(U⧸V)`.**  For a layer `V ≤ U` (open normal) and degree `m`,
 the finite full-function shift `shiftUp (B^V)` of the layer coefficient
@@ -378,60 +450,9 @@ theorem shiftLeftMoveBLHSStepSES {V U : Subgroup G} [V.Normal] [U.Normal]
   -- finite `H¹(U⧸V, res A')` (`quotientToInvariantsFunctor` is only LEFT exact).
   -- This finite vanishing follows from `h1U` (continuous `H¹_cont(U, res B) = 0`)
   -- because `U⧸V = U/V` is a finite quotient layer of `U` and inflation from a
-  -- finite quotient into continuous cohomology is injective; it is the isolated
-  -- cohomological input, deferred to the child proof task.
-  have h1UV : IsZero (groupCohomology
-      (Rep.res (U.map (QuotientGroup.mk' V)).subtype (Rep.quotientToInvariants B V)) 1) := by
-    -- The profinite group `↥U` is compact (`U` closed in compact `G`).
-    have : CompactSpace ↥(U : Subgroup G) :=
-      isCompact_iff_compactSpace.mp hUc.isCompact
-    -- `V`, packaged as an open normal subgroup of `G` (so `V ∩ U = restrictionONS U V`
-    -- is an open normal subgroup of `↥U`).
-    let Vons : OpenNormalSubgroup G :=
-      { toSubgroup := V, isOpen' := hVopen, isNormal' := inferInstance }
-    -- The continuous inflation of the discrete module `res_U B` from the finite
-    -- quotient layer `↥U ⧸ (V ∩ U)` into `H¹_cont(↥U, res_U B)` is a
-    -- monomorphism: `mono_continuousInf_of_transition_mono` at `n = 1`, whose
-    -- per-layer transition monos `mono_continuousInflationMap` are unconditional at
-    -- `n = 1` (their intermediate-vanishing hypothesis `1 ≤ i ≤ 0` is vacuous).
-    -- (We use the UPSTREAM `mono_continuousInf_of_transition_mono`
-    -- (`ContinuousInflationRestriction.lean`) rather than the downstream public API
-    -- `mono_continuousInf` (`ContinuousInfResExact.lean`), so that this module stays
-    -- upstream of `ContinuousInfResRecColim.lean` and the whole-`↥U` source δ-bridge
-    -- natural iso can be assembled there — see `ContinuousInfResShiftLayerLeftMatchWholeU`.)
-    have hmono : Mono (continuousInf (discreteModel (Rep.res (U : Subgroup G).subtype B)) 1
-        (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))) :=
-      mono_continuousInf_of_transition_mono (Rep.res (U : Subgroup G).subtype B)
-        (restrictionONS (U : Subgroup G) Vons) 1
-        (isDiscrete_res (A := B) (H := (U : Subgroup G)) hB)
-        (fun _ hW => mono_continuousInflationMap (Rep.res (U : Subgroup G).subtype B) 1
-          le_rfl hW (fun i hi hle => (by omega : False).elim))
-    -- Its target `H¹_cont(↥U, res_U B)` is zero (`h1U`), so its source
-    -- `H¹_cont(↥U ⧸ (V ∩ U), (res_U B)^{V∩U})` is zero (mono into a zero object).
-    have hsrc : IsZero (continuousCohomology 1
-          ((TopRep.relInvariantsFunctor k
-            (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))).obj
-            (discreteModel (Rep.res (U : Subgroup G).subtype B)))) :=
-      IsZero.of_mono (continuousInf (discreteModel (Rep.res (U : Subgroup G).subtype B)) 1
-        (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))) h1U
-    -- The quotient `↥U ⧸ (V ∩ U)` is discrete (`V ∩ U` open), so continuous
-    -- cohomology of the discrete model agrees with ordinary group cohomology.
-    have : DiscreteTopology (↥(U : Subgroup G) ⧸
-        (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))) :=
-      QuotientGroup.discreteTopology_iff.mpr
-        (restrictionONS (U : Subgroup G) Vons).isOpen'
-    have hfin : IsZero (groupCohomology
-        (Rep.quotientToInvariants (Rep.res (U : Subgroup G).subtype B)
-          (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))) 1) :=
-      (isZero_continuousCohomology_discreteModel_iff_groupCohomology k _
-        (Rep.quotientToInvariants (Rep.res (U : Subgroup G).subtype B)
-          (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G))) 1).mp
-        (hsrc.of_iso ((ContinuousCohomology.functor k _ 1).mapIso
-          (relInvariantsDiscreteModelIso (Rep.res (U : Subgroup G).subtype B)
-            (restrictionONS (U : Subgroup G) Vons : Subgroup ↥(U : Subgroup G)))).symm)
-    -- Transfer along the group iso `↥(U.map (mk' V)) ≅ ↥U ⧸ (V ∩ U)` and the
-    -- restriction↔fixed-point coefficient commutation.
-    exact hfin.of_iso (layerResMapFixedRepIso B h 1)
+  -- finite quotient into continuous cohomology is injective
+  -- (`isZero_groupCohomology_one_layerRes_of_isZero`).
+  have h1UV := isZero_groupCohomology_one_layerRes_of_isZero B h hVopen hUc hB h1U
   -- The `U⧸V`-invariants short exact sequence over the sub-quotient
   -- `(G⧸V)/(U⧸V)`:  `0 → (A')^{U⧸V} → (Ind_{G⧸V}(A'))^{U⧸V} → (shiftUp A')^{U⧸V} → 0`.
   -- `mono_f` / `exact` are the automatic left-exactness of `· ↦ ·^{U⧸V}`

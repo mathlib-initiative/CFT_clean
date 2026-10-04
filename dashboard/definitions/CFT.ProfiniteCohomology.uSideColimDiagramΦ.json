@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideColimDiagramΦ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResErrorLayerColimGeneric.lean (its defining module, ported in this task)",
+   "outcome": "WORKS: seam removed in its consumers (errorLayerModuleIsoObjΦ_naturality no longer name it)",
+   "evidence": "lake build CFT.ProfiniteCohomology.ContinuousInfResErrorLayerColimGeneric green, 0 warnings; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResErrorLayerColimGeneric: before the tags (.lake/seams.json) hidden `ours` 7 + 3 declared (the three `respectTransparency.types false` markers); after (.lake/seams2.json) hidden `ours` 0, no row names uSideColimDiagramΦ, and all three `.types` markers became removable (deleted)"
+  }
+ ],
+ "reason": "Transparent wrapper: `Functor.mk` of the known `uSideLayerValueΦ` / `uSideInflationMapΦ`, the functor laws `Prop` fields.",
+ "task": "port-profinitecohomology-l36-1",
+ "date": "2026-10-05"
+}

@@ -702,6 +702,15 @@
   "task": "port-debt-foundations-totalcomplexquasiiso-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCohomology.ContinuousInfResErrorLayerColimGeneric::backward.isDefEq.respectTransparency=false::errorLayerModuleIsoObjΦ_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.finiteGroupCohomologyIso",
+   "CFT.ProfiniteCohomology.finiteContCochainComplexIso",
+   "CFT.ProfiniteCohomology.homogInhomogCochainIso"
+  ],
+  "note": "Uncaptured row (unminimised trace): after tagging errorLayerΦ / layerInfResRawInflΦ / layerRangeInflMapΦ / uSideInflationMapΦ / uSideLayerValueΦ / uSideColimDiagramΦ the only `ours` constants left are finiteGroupCohomologyIso, finiteContCochainComplexIso and homogInhomogCochainIso, all with verdict api-lemma (dashboard/definitions/). Exact mirror of the declared ContinuousInfResErrorLayerColim::errorLayerModuleIsoObj_naturality: the proof's `hL`/`hR` `rfl` steps identify the forgotten error-layer transition with layerInfResRawInflΦ and the u-side transition with uSideInflationMapΦ (port-source's proof). Task port-profinitecohomology-l36-1."
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [

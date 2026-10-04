@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.errorLayerModuleIsoObjΦ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResErrorLayerColimGeneric.lean (its defining module, ported in this task)",
+   "outcome": "WORKS: seam removed in its consumers",
+   "evidence": "lake build CFT.ProfiniteCohomology.ContinuousInfResErrorLayerColimGeneric green, 0 warnings; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResErrorLayerColimGeneric: before the tags (.lake/seams.json) hidden `ours` 7 + 3 declared (the three `respectTransparency.types false` markers); after (.lake/seams2.json) hidden `ours` 0, no row names errorLayerModuleIsoObjΦ, and all three `.types` markers became removable (deleted)"
+  }
+ ],
+ "reason": "Iso relabel: `eqToIso` of the subgroup-encoding equality composed with the inverse of the known `finiteGroupCohomologyIso` (generic analogue of the tagged `errorLayerModuleIsoObj`); tagged pre-emptively with its siblings, not named in a `needs` set of this module.",
+ "task": "port-profinitecohomology-l36-1",
+ "date": "2026-10-05"
+}

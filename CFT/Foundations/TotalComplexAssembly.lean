@@ -1233,6 +1233,20 @@ noncomputable def augmentedTotalXIsoSucc [D.HasTotal (ComplexShape.up ℕ)]
         HomologicalComplex₂.ι_totalDesc_assoc, HomologicalComplex₂.ι_totalDesc,
         Category.comp_id, eqToHom_refl, Category.id_comp]
 
+/-- Read-off of the `D`-summand inclusion of `augmentedTotalXIsoSucc`: the composite
+`biprod.inr ≫ inv` is the `totalDesc` of the `i = q + 1` slot inclusions. -/
+lemma augmentedTotalXIsoSucc_inr_inv [D.HasTotal (ComplexShape.up ℕ)]
+    (hcoh : ∀ p, νp p ≫ D.d p (p + 1) =
+      (HomologicalComplex.single (ModuleCat k) (ComplexShape.up ℕ) 0).map (K.d p (p + 1)) ≫
+        νp (p + 1))
+    (m : ℕ) :
+    Limits.biprod.inr ≫ (augmentedTotalXIsoSucc D K νp hcoh m).inv =
+      D.totalDesc (i₁₂ := m) (fun p q (hpq : p + q = m) =>
+        eqToHom (show (D.X p).X q = ((augmentedBicomplex D K νp hcoh).X p).X (q + 1) from rfl) ≫
+        (augmentedBicomplex D K νp hcoh).ιTotal (ComplexShape.up ℕ) p (q + 1) (m + 1)
+          (show p + (q + 1) = m + 1 by omega)) :=
+  Limits.biprod.inr_desc _ _
+
 /-- **Degreewise summand iso for the augmented total, boundary degree `0`.**
 In total degree `0` only the `i = 0`, `p = 0` slot survives, so the augmented
 total complex is just the augmentation object `K.X 0`. -/
@@ -1301,7 +1315,7 @@ component of the total differential that leaves the `K`-slots (the augmentation
 `νp`) lands in the `D`-part, which the projection kills. -/
 -- blueprint.tex foundations (augmented-row resolution, endgame of
 -- `quasiIso_of_rowwise_quasiIso`); quotient edge map of `D⁺.total`
-noncomputable def augmentedTotalπK [D.HasTotal (ComplexShape.up ℕ)]
+@[implicit_reducible] noncomputable def augmentedTotalπK [D.HasTotal (ComplexShape.up ℕ)]
     (hcoh : ∀ p, νp p ≫ D.d p (p + 1) =
       (HomologicalComplex.single (ModuleCat k) (ComplexShape.up ℕ) 0).map (K.d p (p + 1)) ≫
         νp (p + 1)) :
@@ -1642,7 +1656,6 @@ kernel of `πK.f (m+1) = augmentedTotalXIsoSucc ≫ biprod.fst`, i.e. the
 -- (codomain `kernel ((eval _ _ (m+1)).map πK)`) with `kernelIsIsoComp` (domain
 -- `kernel (augmentedTotalXIsoSucc.hom ≫ biprod.fst)`), which agree only after unfolding the
 -- match in `augmentedTotalπK`'s `f` and Mathlib's `eval`; unfolding the iso here inherits it.
-set_option backward.isDefEq.respectTransparency false in
 /-- **Differential compatibility** of the degreewise identification
 `augmentedTotalSES_X₁_extendComponentIso`: the `i ≥ 1` summands of `D⁺.total` are
 closed under the total differential (vertical `(D.X p).d` and horizontal
@@ -1785,7 +1798,7 @@ private lemma augmentedTotalSES_X₁_extendComponent_comm
           simp only [augmentedBicomplex_X, augmentedRow_d_succ]
           rfl
         -- Unfold the two `i ≥ 1` section inclusions `jm(n) = biprod.inr ≫ (isoSucc n).inv`.
-        simp only [augmentedTotalXIsoSucc, Limits.biprod.inr_desc]
+        simp only [augmentedTotalXIsoSucc_inr_inv]
         apply HomologicalComplex₂.total.hom_ext
         intro p q hpq
         have hpq' : p + q = m := hpq
@@ -2251,7 +2264,7 @@ is `kernel.lift` of the boundary followed by `PreservesKernel.iso.inv`.  This is
 the `x₁` witness fed to `ShortComplex.ShortExact.δ_eq` in the snake proof. -/
 -- blueprint.tex foundations (augmented-row resolution, endgame of
 -- `quasiIso_of_rowwise_quasiIso`); boundary lift for the snake `δ_eq`
-noncomputable def augmentedEdgeBoundaryLift
+@[implicit_reducible] noncomputable def augmentedEdgeBoundaryLift
     (D : HomologicalComplex₂ (ModuleCat.{v} k) (ComplexShape.up ℕ) (ComplexShape.up ℕ))
     [D.HasTotal (ComplexShape.up ℕ)]
     (K : CochainComplex (ModuleCat.{v} k) ℕ)
@@ -2372,7 +2385,6 @@ lemma augmentedTotalSES_homologyπ_comp_δ
   simp only [heq] at hδ
   exact hδ
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **D-component of the suspension component iso.**  Composing the degree-`n+1`
 component iso `augmentedTotalSES_X₁_extendComponentIso` with the extension summand
 iso `extendXIso` (which identifies `((D.total).extend natShiftEmbedding).X (n+1)`

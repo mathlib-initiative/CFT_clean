@@ -125,27 +125,16 @@ theorem tateProfiniteπ_cast (A : Rep ℤ G) {a b : ℤ} (hab : a = b)
 -- `\UN`-column bridged to the fixed-point layer) and the `SA.X₁`-transition `V → U`,
 -- recovers the goal's peeled negative side `tateδLES ≫ e ≫ π_{SA.X₁ i} U`.
 --
--- The proof branches on `i` (both `set` sides written out explicitly here so the
--- result can be applied by `exact` against the `set` abbreviations of the caller):
+-- The proof peels the transition `V → U` off both sides and branches on `i`:
 -- * `i ≤ -1` (`n = i-1 ≤ -2`): `tateδLES_of_lt` then the negative peel
---   `tateδLESNeg_comp_π`, folded through the `-2-1` finite-layer bridge
+--   `tateδLESNeg_comp_π_of_surjAt`, folded through the `-2-1` finite-layer bridge
 --   `unSurjColumnδFlex'_comp_inclusion_eq_tateδ'` and the `tateProfiniteπ_cast`
---   degree-cast coherence into `negRep`;
--- * `i = 0` (`n = -1`): the terminal peel `tateδLESZero_comp_π`, folded through the
---   `-2-4` zero bridge `unSnakeδFactored_zero_bridge_eq_tateδ` into the SAME `negRep`.
--- Both branches use that `(univNormFamily A).flexibilityLimitπ` is defeq
--- `(unUnivNormFamily A).flexibilityLimitπ`, and that the cofinal-subcategory object
--- `⟨V, hVsurj⟩` deflates to `V`.
+--   degree-cast coherence;
+-- * `i = 0` (`n = -1`): the terminal peel `tateδLESZero_comp_π_of_surjAt`, folded through the
+--   `-2-4` zero bridge `unSnakeδFactored_zero_bridge_eq_tateδ`.
+-- The `_of_surjAt` peels are the plain-level-`V` (`univNormFamily`) forms of
+-- `tateδLESNeg_comp_π` / `tateδLESZero_comp_π`, so the `rw`s match the goal syntactically.
 -- blueprint.tex cf:tate-les-lc(i) (level-U peel of the connecting map δⁱ⁻¹, RHS descent core)
--- Length (~120 lines): intrinsic -- two branches (`i < 0`, `i = 0`), each one cited peel lemma
--- (`tateδLESNeg_comp_π` / `tateδLESZero_comp_π`) and one cited finite-layer bridge
--- (`unSurjColumnδFlex'_comp_inclusion_eq_tateδ'` / `unSnakeδFactored_zero_bridge_eq_tateδ`).
--- Most of the length is the explicit types of `hpeel'`, `hpeelZ`, `hbridgeZ`: they restate the
--- cited lemmas at the plain level `V`, where the lemmas are stated at the cofinal object
--- `(unNormImageSurjProperty …).ι.obj ⟨V, hVsurj⟩` over `unUnivNormFamily`; dropping the ascriptions
--- breaks the next `rw` ("did not find an occurrence of the pattern", checked). Extraction: the
--- fix is plain-`V` corollaries of those ClassFormations lemmas (task `port-profinitecup-l48-1-1`),
--- not a lemma local to this proof. Strategy direct, not circular.
 theorem profiniteCup_hπR_core
     (SA : ShortComplex (Rep ℤ G)) (hSA : SA.ShortExact)
     (hA' : CFT.ClassFormations.IsLevelCompact SA.X₁)
@@ -182,125 +171,37 @@ theorem profiniteCup_hπR_core
             hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega)
           ≫ eqToHom (by rw [show (i - 1) + 1 = i from by ring])
           ≫ tateProfiniteπ SA.X₁ i hi U := by
-  set descentNeg :
-      tateProfinite SA.X₃ (i - 1) ⟶
-        (tateCohomologyFunctor (i - 1)).obj
-          (CFT.ClassFormations.layerUniversalNormsRep SA.X₃ V) :=
-    (CFT.ClassFormations.flexibility hA'' (CFT.ClassFormations.univNormFamily SA.X₃)
-          (fun W => CFT.ClassFormations.layerUniversalNorms_isClosed hA'' W)
-          (show (i - 1) ≤ -1 by omega)).hom
-      ≫ (CFT.ClassFormations.univNormFamily SA.X₃).flexibilityLimitπ (i - 1) (by omega) V
-    with hdN
-  set negRep :
-      (tateCohomologyFunctor (i - 1)).obj
-          (CFT.ClassFormations.layerUniversalNormsRep SA.X₃ V) ⟶
-        tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i :=
-    TateCohomology.δ
-          (CFT.ClassFormations.unSurjColumn_shortExact SA.X₂ SA.X₃ SA.g V hVsurj) (i - 1)
-        ≫ (tateCohomologyFunctor ((i - 1) + 1)).map
-            ((CFT.ClassFormations.unSurjColumnResidualLayerRepIso SA.X₁ SA.X₂ SA.X₃
-                SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-                ((Rep.mono_iff_injective _).1 hSA.mono_f) V).inv
-              ≫ (CFT.ClassFormations.flexibleFamilyResidual SA.X₁ SA.X₂ SA.X₃ SA.f SA.g
-                  SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-                  ((Rep.mono_iff_injective _).1 hSA.mono_f)).inclusion V)
-        ≫ eqToHom (show
-            tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) ((i - 1) + 1)
-              = tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i by
-            rw [show (i - 1) + 1 = i from by ring]) with hnR
-  -- Core (level-V) identity, then post-compose the transition V → U.
-  have hcore :
-      descentNeg ≫ negRep
-        = CFT.ClassFormations.tateδLES SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-              (CFT.Foundations.shortExact_function_exact hSA)
-              ((Rep.mono_iff_injective SA.f).1 hSA.mono_f)
-              hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega)
-            ≫ eqToHom (by rw [show (i - 1) + 1 = i from by ring])
-            ≫ tateProfiniteπ SA.X₁ i hi V := by
-    rcases lt_or_eq_of_le hi with hlt | rfl
-    · -- Negative branch: i < 0, so i - 1 ≤ -2.
-      have hpeel' :
-          CFT.ClassFormations.tateδLESNeg SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-                (CFT.Foundations.shortExact_function_exact hSA)
-                ((Rep.mono_iff_injective _).1 hSA.mono_f)
-                hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega) (by omega)
-              ≫ tateProfiniteπ SA.X₁ ((i - 1) + 1) (by omega) V
-            = (CFT.ClassFormations.flexibility hA'' (CFT.ClassFormations.univNormFamily SA.X₃)
-                  (fun W => CFT.ClassFormations.layerUniversalNorms_isClosed hA'' W)
-                  (show (i - 1) ≤ -1 by omega)).hom
-              ≫ (CFT.ClassFormations.univNormFamily SA.X₃).flexibilityLimitπ (i - 1) (by omega) V
-              ≫ CFT.ClassFormations.unSurjColumnδFlex' SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-                  (CFT.Foundations.shortExact_function_exact hSA)
-                  ((Rep.mono_iff_injective _).1 hSA.mono_f) V hVsurj (i - 1)
-              ≫ (tateCohomologyFunctor ((i - 1) + 1)).map
-                  ((CFT.ClassFormations.flexibleFamilyResidual SA.X₁ SA.X₂ SA.X₃ SA.f SA.g
-                      SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-                      ((Rep.mono_iff_injective _).1 hSA.mono_f)).inclusion V) :=
-        CFT.ClassFormations.tateδLESNeg_comp_π SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-          (CFT.Foundations.shortExact_function_exact hSA)
-          ((Rep.mono_iff_injective _).1 hSA.mono_f)
-          hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega) (by omega) ⟨V, hVsurj⟩
-      have hcoh :=
-        tateProfiniteπ_cast SA.X₁ (show (i - 1) + 1 = i from by ring) (by omega) hi V
-      rw [hdN, hnR,
-        CFT.ClassFormations.tateδLES_of_lt SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-          (CFT.Foundations.shortExact_function_exact hSA)
-          ((Rep.mono_iff_injective _).1 hSA.mono_f) hA' hAmid hA'' hcf hcg hLC (i - 1)
-          (by omega) (by omega)]
-      simp only [Category.assoc]
-      rw [← reassoc_of% (CFT.ClassFormations.unSurjColumnδFlex'_comp_inclusion_eq_tateδ'
-          SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-          ((Rep.mono_iff_injective _).1 hSA.mono_f) V hVsurj (i - 1)),
-        ← reassoc_of% hpeel', hcoh]
-    · -- Zero branch: i = 0.
-      have hpeelZ :
-          CFT.ClassFormations.tateδLES SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-                (CFT.Foundations.shortExact_function_exact hSA)
-                ((Rep.mono_iff_injective SA.f).1 hSA.mono_f)
-                hA' hAmid hA'' hcf hcg hLC (0 - 1) (by omega)
-              ≫ eqToHom (by rw [show (0 - 1 : ℤ) + 1 = 0 from by ring])
-              ≫ tateProfiniteπ SA.X₁ 0 hi V
-            = (CFT.ClassFormations.flexibility hA'' (CFT.ClassFormations.univNormFamily SA.X₃)
-                  (fun W => CFT.ClassFormations.layerUniversalNorms_isClosed hA'' W)
-                  (show (0 - 1 : ℤ) ≤ -1 by omega)).hom
-              ≫ (CFT.ClassFormations.univNormFamily SA.X₃).flexibilityLimitπ (0 - 1) (by omega) V
-              ≫ CFT.ClassFormations.unSnakeδFactored_U SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-                  (CFT.Foundations.shortExact_function_exact hSA)
-                  ((Rep.mono_iff_injective SA.f).1 hSA.mono_f) V hVsurj
-              ≫ CFT.ClassFormations.unSnakeTargetLayerToTateZero SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-                  (CFT.Foundations.shortExact_function_exact hSA)
-                  ((Rep.mono_iff_injective SA.f).1 hSA.mono_f) V
-              ≫ (CFT.ClassFormations.profiniteLayerTateZeroIso SA.X₁ V).inv :=
-        CFT.ClassFormations.tateδLESZero_comp_π SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-          (CFT.Foundations.shortExact_function_exact hSA)
-          ((Rep.mono_iff_injective SA.f).1 hSA.mono_f)
-          hA' hAmid hA'' hcf hcg hLC (by norm_num) ⟨V, hVsurj⟩
-      have hbridgeZ :
-          CFT.ClassFormations.unSnakeδFactored_U SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-                (CFT.Foundations.shortExact_function_exact hSA)
-                ((Rep.mono_iff_injective SA.f).1 hSA.mono_f) V hVsurj
-              ≫ CFT.ClassFormations.unSnakeTargetLayerToTateZero SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-                  (CFT.Foundations.shortExact_function_exact hSA)
-                  ((Rep.mono_iff_injective SA.f).1 hSA.mono_f) V
-              ≫ (CFT.ClassFormations.profiniteLayerTateZeroIso SA.X₁ V).inv
-            = TateCohomology.δ
-                  (CFT.ClassFormations.unSurjColumn_shortExact SA.X₂ SA.X₃ SA.g V hVsurj) (0 - 1)
-              ≫ (tateCohomologyFunctor ((0 - 1) + 1)).map
-                  ((CFT.ClassFormations.unSurjColumnResidualLayerRepIso SA.X₁ SA.X₂ SA.X₃
-                      SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-                      ((Rep.mono_iff_injective SA.f).1 hSA.mono_f) V).inv
-                    ≫ (CFT.ClassFormations.flexibleFamilyResidual SA.X₁ SA.X₂ SA.X₃ SA.f SA.g
-                        SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-                        ((Rep.mono_iff_injective SA.f).1 hSA.mono_f)).inclusion V) :=
-        CFT.ClassFormations.unSnakeδFactored_zero_bridge_eq_tateδ SA.X₁ SA.X₂ SA.X₃ SA.f SA.g
-          SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-          ((Rep.mono_iff_injective SA.f).1 hSA.mono_f) V hVsurj
-      rw [hdN, hnR]
-      simp only [Category.assoc]
-      rw [← reassoc_of% hbridgeZ, ← reassoc_of% hpeelZ]
-      -- Remaining: π 0 V ≫ (degree-cast eqToHom) = π 0 V (eqToHom over defeq objects).
-      simp
-  rw [← tateProfiniteπ_comp_transition SA.X₁ i hi hVUsub, reassoc_of% hcore]
+  -- Peel the transition `V → U` off both sides, then prove the level-`V` core identity.
+  rw [← tateProfiniteπ_comp_transition SA.X₁ i hi hVUsub]
+  simp only [← Category.assoc]
+  refine congrArg (· ≫ tateProfiniteTransition SA.X₁ hVUsub i hi) ?_
+  simp only [Category.assoc]
+  rcases lt_or_eq_of_le hi with hlt | rfl
+  · -- Negative branch: i < 0, so i - 1 ≤ -2.
+    rw [CFT.ClassFormations.tateδLES_of_lt SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
+        (CFT.Foundations.shortExact_function_exact hSA)
+        ((Rep.mono_iff_injective _).1 hSA.mono_f) hA' hAmid hA'' hcf hcg hLC (i - 1)
+        (by omega) (by omega),
+      ← reassoc_of% (CFT.ClassFormations.unSurjColumnδFlex'_comp_inclusion_eq_tateδ'
+        SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
+        ((Rep.mono_iff_injective _).1 hSA.mono_f) V hVsurj (i - 1)),
+      ← reassoc_of% (CFT.ClassFormations.tateδLESNeg_comp_π_of_surjAt SA.X₁ SA.X₂ SA.X₃
+        SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
+        ((Rep.mono_iff_injective _).1 hSA.mono_f)
+        hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega) (by omega) V hVsurj),
+      tateProfiniteπ_cast SA.X₁ (show (i - 1) + 1 = i from by ring) (by omega) hi V]
+  · -- Zero branch: i = 0.  Normalise the degree `0 - 1` to `-1` (a `dsimproc`, so it also
+    -- rewrites the dependent degree arguments), then peel and bridge.
+    dsimp only [Int.reduceSub]
+    rw [← reassoc_of% (CFT.ClassFormations.unSnakeδFactored_zero_bridge_eq_tateδ SA.X₁ SA.X₂
+        SA.X₃ SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
+        ((Rep.mono_iff_injective SA.f).1 hSA.mono_f) V hVsurj),
+      ← reassoc_of% (CFT.ClassFormations.tateδLESZero_comp_π_of_surjAt SA.X₁ SA.X₂ SA.X₃
+        SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
+        ((Rep.mono_iff_injective SA.f).1 hSA.mono_f)
+        hA' hAmid hA'' hcf hcg hLC (by norm_num) V hVsurj)]
+    -- Remaining: π 0 V ≫ (degree-cast eqToHom) = π 0 V (eqToHom over defeq objects).
+    simp
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Coprojection collapse along an inflation** (the colimit cocone law for the

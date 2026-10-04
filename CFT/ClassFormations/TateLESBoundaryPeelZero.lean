@@ -193,4 +193,29 @@ theorem tateδLESZero_comp_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A''
   -- Remaining goal is `tateδZero … ≫ π = RHS`; `tateδZero` is defeq `tateδZeroSnake`.
   exact hsnake
 
+/-- `tateδLESZero_comp_π` restated at a plain open normal subgroup `V` with
+`UNNormImageSurjAt A A'' j V` (rather than at an object of the cofinal full subcategory
+`unNormImageSurjProperty A A'' j`), with the source iso spelled as the flexibility iso
+`flexibility hA'' (univNormFamily A'') … (-1)` (`tateδZeroSnakeSourceIso` is that wrapper):
+the form in which the level-`V` consumers (`profiniteCup_hπR_core`) meet the peel. -/
+-- blueprint.tex cf:tate-les-lc(i) (level-U peel of δ⁻¹ at a plain layer, terminal branch n = -1)
+theorem tateδLESZero_comp_π_of_surjAt (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
+    (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap)
+    (hA' : IsLevelCompact A') (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
+    (hi : IsContinuousFixedMap hA' hA i) (hj : IsContinuousFixedMap hA hA'' j)
+    (h : UNSurjHyp A A'' j) (hn : (-1 : ℤ) ≤ -1)
+    (V : OpenNormalSubgroup G) (hV : UNNormImageSurjAt A A'' j V) :
+    tateδLES A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h (-1) hn
+        ≫ eqToHom (congrArg (fun d => tateProfinite A' d) (neg_add_cancel (1 : ℤ)))
+        ≫ tateProfiniteπ A' 0 (le_refl (0 : ℤ)) V
+      = (flexibility hA'' (univNormFamily A'')
+            (fun W => layerUniversalNorms_isClosed hA'' W) hn).hom
+        ≫ (univNormFamily A'').flexibilityLimitπ (-1) hn V
+        ≫ unSnakeδFactored_U A' A A'' i j hij hexact hmono V hV
+        ≫ unSnakeTargetLayerToTateZero A' A A'' i j hij hexact hmono V
+        ≫ (profiniteLayerTateZeroIso A' V).inv :=
+  tateδLESZero_comp_π A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h hn ⟨V, hV⟩
+
 end CFT.ClassFormations

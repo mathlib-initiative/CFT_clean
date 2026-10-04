@@ -187,4 +187,27 @@ theorem tateδLESNeg_comp_π (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (fun V => layerUniversalNorms_isClosed hA'' V) hn).hom ≫ m) key
   exact (Category.assoc _ _ _).trans hcomb
 
+/-- `tateδLESNeg_comp_π` restated at a plain open normal subgroup `V` with
+`UNNormImageSurjAt A A'' j V` (rather than at an object of the cofinal full subcategory
+`unNormImageSurjProperty A A'' j`), and with the source family spelled `univNormFamily A''`:
+the form in which the level-`V` consumers (`profiniteCup_hπR_core`) meet the peel. -/
+-- blueprint.tex cf:tate-les-lc(i) (level-U peel of δⁿ at a plain layer, negative range n ≤ -2)
+theorem tateδLESNeg_comp_π_of_surjAt (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
+    (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap)
+    (hA' : IsLevelCompact A') (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
+    (hi : IsContinuousFixedMap hA' hA i) (hj : IsContinuousFixedMap hA hA'' j)
+    (h : UNSurjHyp A A'' j) (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1)
+    (V : OpenNormalSubgroup G) (hV : UNNormImageSurjAt A A'' j V) :
+    tateδLESNeg A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h n hn hn1
+        ≫ tateProfiniteπ A' (n + 1) (by omega) V
+      = (flexibility hA'' (univNormFamily A'')
+            (fun W => layerUniversalNorms_isClosed hA'' W) hn).hom
+        ≫ (univNormFamily A'').flexibilityLimitπ n hn V
+        ≫ unSurjColumnδFlex' A' A A'' i j hij hexact hmono V hV n
+        ≫ (tateCohomologyFunctor (n + 1)).map
+            ((flexibleFamilyResidual A' A A'' i j hij hexact hmono).inclusion V) :=
+  tateδLESNeg_comp_π A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h n hn hn1 ⟨V, hV⟩
+
 end CFT.ClassFormations

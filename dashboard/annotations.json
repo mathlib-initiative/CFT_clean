@@ -3863,13 +3863,13 @@
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.TotalComplexAssembly::backward.isDefEq.respectTransparency=false::quasiIso_of_columnwise_quasiIso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `quasiIso_of_columnwise_quasiIso` needs it. The file is pure homological algebra over ModuleCat (zero MonoidAlgebra/Finsupp mentions) but leans pervasively on defeq: `show ... from rfl`/`change` bookkeeping on `ComplexShape.π`/`ε` of the file's own local `TensorSigns (up ℕ)` instance, `Hom.f`-vs-`eval.map` crossings, and kernel-presentation unfoldings. Nine declarations already carried scoped flags before the bump; the Mathlib defeq drift broadened breakage to further declarations, so the round-N sweep added this blanket file-level flag after the imports.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete the file-level flag and rebuild only this module (level 0, independent per the ledger). The nine pre-existing scoped flags still cover the historically hard declarations, so any new failures attribute exactly to bump-drifted decls — add `set_option ... in` to just those (above their docstrings), not a restored blanket. This also un-shadows the scoped occurrences so they become individually testable.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex₂.flip"
+   ],
+   "note": "Retested 2026-10-04 with every wrapper in the module tagged: removal fails at `rw [Category.assoc, Category.assoc, ← key]` (`did not find (?f ≫ ?g) ≫ ?h`): the statement's `ν q : … ⟶ D.flip.X q` composes with `D.ιTotal … 0 q q` out of `(D.X 0).X q`, so the composite `(ν p).f 0 ≫ D.ιTotal …` is only well-typed after unfolding Mathlib's `HomologicalComplex₂.flip` (`(D.flip.X p).X 0 = (D.X 0).X p`). seamcheck .lake/seams4.json: load-bearing set {HomologicalComplex₂.flip, Int.negOnePow}, no CFT constant. The seam is in the statement's own typing (hedge mixes D and D.flip), so no proof change removes it.",
+   "task": "port-debt-foundations-totalcomplexassembly-1",
+   "date": "2026-10-04"
   },
   "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::stupidTrunc_d_eq": {
    "cause": "upstream",
@@ -9375,5 +9375,99 @@
   "note": "Naturality of `tensorCoeff` in the coefficient inclusion, closed elementwise by `rfl`. Seamcheck row captured=false; `needs` is the unminimised `ours` part: `tensorCoeff` only (api-lemma verdict).",
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedRow_exactAt_zero": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`HomologicalComplex.shortComplexFunctor'`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedTotalSES_X₁_extendComponentIso_succ_comp_extendXIso": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.Embedding.mk'",
+   "ComplexShape.embeddingUp'Add"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`ComplexShape.Embedding.mk'`, `ComplexShape.embeddingUp'Add`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedTotalSES_X₁_extendComponent_comm": {
+  "cause": "upstream",
+  "needs": [
+   "Eq.mpr",
+   "CategoryTheory.eqToHom",
+   "ComplexShape.Embedding.mk'",
+   "ComplexShape.up'",
+   "ComplexShape.embeddingUp'Add",
+   "ComplexShape.up"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`Eq.mpr`, `CategoryTheory.eqToHom`, `ComplexShape.Embedding.mk'`, `ComplexShape.up'`, `ComplexShape.embeddingUp'Add`, `ComplexShape.up`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedTotalSES_cycleRep_matching": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.Embedding.mk'",
+   "ComplexShape.embeddingUp'Add"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`ComplexShape.Embedding.mk'`, `ComplexShape.embeddingUp'Add`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedTotalSES_homologyπ_comp_δ": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.up'",
+   "ComplexShape.up"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`ComplexShape.up'`, `ComplexShape.up`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedTotalSES_δ_eq_homologyMap_e_aux": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.up'",
+   "ComplexShape.up"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`ComplexShape.up'`, `ComplexShape.up`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.StandardResolution::backward.isDefEq.respectTransparency=false::standardAug_comp_d": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.standardCochain"
+  ],
+  "note": "Declared seam (task port-debt-foundations-standardresolution-1, 2026-10-04). The proof no longer unfolds `standardCochain` (it reads the differential through the rfl junction lemma `standardCochain_d`) and has 0 `erw` (4 removed). The flag stays because `rw [standardAug]` exposes the composite `(unitIsoSelf A).inv ≫ (ihomInto A).map ε.op ≫ (pre (d 1 0)).app A` whose middle object is `(standardCochain A).X 0`, which is not type-correct at `.implicit`: Mathlib's `HomologicalComplex.op` lands in the shape `c.symm`, and `(ComplexShape.down ℕ).symm` is equal to `ComplexShape.up ℕ` only by unfolding the plain Mathlib defs `ComplexShape.symm`/`ComplexShape.down`/`ComplexShape.up`; `standardCochain := ((ihomInto A).mapHomologicalComplex (ComplexShape.up ℕ)).obj (Rep.standardComplex k G).op` feeds a `(down ℕ).symm`-shaped complex to the `up ℕ`-shaped functor, so its body is type-correct only at default transparency. Without the flag `rw [Category.assoc]` fails with `The target expression is not type-correct under the implicit transparency level … HomologicalComplex.op (Rep.standardComplex k G) has type … (ComplexShape.down ℕ).symm but is expected … (ComplexShape.up ℕ)`; a local `implicit_reducible` on `standardCochain` gives the same error (the residual seam is the Mathlib shape defeq).",
+  "task": "port-debt-foundations-standardresolution-1",
+  "date": "2026-10-04",
+  "reason": "Intrinsic to the construction `standardCochain` (verdict `difficult`, dashboard/definitions/CFT.Foundations.standardCochain.json): the `up ℕ` vs `(down ℕ).symm` shape seam is in its body; removing it needs a restructure of `standardCochain` (e.g. an explicit shape transport), which changes the defeq every consumer's `standardCochain_X := rfl` relies on."
+ },
+ "CFT.Foundations.StandardResolution::backward.isDefEq.respectTransparency=false::standardCochainInvariantsIso": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.standardCochain",
+   "CFT.Foundations.standardCochainInvariantsTermIso"
+  ],
+  "note": "Declared seam on a `def` (seamcheck does not measure def bodies) (task port-debt-foundations-standardresolution-1, 2026-10-04). The differential square now reads `standardCochainInvariantsTermIso` through the rfl API lemma `standardCochainInvariantsTermIso_hom_apply` and the differential through `standardCochain_d`; `erw` count 6 -> 2, no `simp only [standardCochainInvariantsTermIso]`, no `hd := rfl`. The flag stays: after the API lemma the goal holds `invariantsEquivRepHom _ A v` with `v : ((invariantsFunctor.mapHomologicalComplex _).obj (standardCochain A)).X i`, which is type-correct only by unfolding `standardCochain` (and Mathlib's `mapHomologicalComplex`/`Rep.ihom`/`invariantsFunctor`), so without the flag the next `rw [ChainComplex.linearYonedaObj_d, …]` fails with `The target expression is not type-correct under the implicit transparency level … the argument v has type ↑(((Rep.invariantsFunctor k G).mapHomologicalComplex (ComplexShape.up ℕ)).obj (standardCochain A)).X i) but is expected to have type ↥(((Rep.standardComplex k G).X i).ρ.linHom A.ρ).invariants`. The two remaining `erw`: `Linear.leftComp_apply` (the §C23 `Linear k (Rep k G)` instance-path seam from `linearYonedaObj_d`; `rw`/`simp only [Linear.leftComp_apply _]`/`with_reducible rfl` fail), and one applying `invariantsEquivRepHom_naturality` (stated over `(Rep.ihom X).obj A`) to the goal's `invariantsFunctor.map` whose implicit objects are `(standardCochain A).X i`/`.X j`; `rw` and `simp only` both fail to match it, even under the flag.",
+  "task": "port-debt-foundations-standardresolution-1",
+  "date": "2026-10-04",
+  "reason": "The termwise iso's type is stated over `standardCochain`'s terms, so every element-level step crosses the `standardCochain` X-spelling seam; verdicts: standardCochain `difficult`, standardCochainInvariantsTermIso `api-lemma`."
+ },
+ "CFT.Foundations.StandardResolution::backward.isDefEq.respectTransparency=false::standardCochain_forget₂_homotopyEquiv_inv_f_zero": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.standardCochain"
+  ],
+  "note": "Declared seam (task port-debt-foundations-standardresolution-1, 2026-10-04); 0 `erw`. Plain removal of the flag fails at the first `simp only [standardCochain_forget₂_homotopyEquiv, HomotopyEquiv.trans, …]` with `simp made no progress … The target expression is not type-correct under the implicit transparency level … ((homInto A).mapHomologicalComplex (ComplexShape.down ℕ).symm).obj (HomologicalComplex.op …) has type HomologicalComplex … (ComplexShape.down ℕ).symm but is expected to have type HomologicalComplex … (ComplexShape.up ℕ)`. The statements of `standardCochain_forget₂_homotopyEquivRaw`/`transportedSingleIso` are themselves typed across this shape defeq (a `HomotopyEquiv` between an `up ℕ` and a `(down ℕ).symm` complex), so no component lemma can be stated at `.implicit`-correct types. Mathlib's `HomologicalComplex.op` lands in the shape `c.symm`, and `(ComplexShape.down ℕ).symm` is equal to `ComplexShape.up ℕ` only by unfolding the plain Mathlib defs `ComplexShape.symm`/`ComplexShape.down`/`ComplexShape.up`; `standardCochain := ((ihomInto A).mapHomologicalComplex (ComplexShape.up ℕ)).obj (Rep.standardComplex k G).op` feeds a `(down ℕ).symm`-shaped complex to the `up ℕ`-shaped functor, so its body is type-correct only at default transparency.",
+  "task": "port-debt-foundations-standardresolution-1",
+  "date": "2026-10-04",
+  "reason": "Same shape seam as `standardAug_comp_d`, intrinsic to `standardCochain` (verdict `difficult`) and to the `(down ℕ).symm`-shaped transport statements; the fix is a shape-transport restructure of the construction, out of scope for a debt-reduction pass (statements are frozen)."
  }
 }

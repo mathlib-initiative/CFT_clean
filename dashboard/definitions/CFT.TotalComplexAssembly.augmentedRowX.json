@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.TotalComplexAssembly.augmentedRowX",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `augmentedRowX` in CFT/Foundations/TotalComplexAssembly.lean",
+   "outcome": "with augmentedRow/augmentedRowd/augmentedBicomplex* removed the flags on augmentedRow_exactAt_zero, augmentedTotalXIsoSucc, augmentedTotalXIsoZero, augmentedTotalπK (all `((augmentedBicomplex …).X p).X i = …` eqToHom/rfl crossings)",
+   "evidence": "seamcheck .lake/seams.json (before): fail 34, declared 9, hidden 25, hidden_needs_ours 22; seamcheck .lake/seams4.json (after all tags + read-off lemma): fail 29, declared 1 (quasiIso_of_columnwise_quasiIso, Mathlib-only needs), hidden_needs_ours 12 (all in theorems whose text is unchanged; none names this definition); `lake build CFT.Foundations.TotalComplexQuasiIso CFT.Foundations.AcyclicResolution` green; full `lake build` + `bash scripts/port-gate.sh` (see task notes)"
+  }
+ ],
+ "reason": "Transparent wrapper: degreewise case split `| 0 => K.X p | q+1 => (D.X p).X q` of known objects.",
+ "wrapper": "degreewise case split `| 0 => K.X p | q+1 => (D.X p).X q` of known objects.",
+ "task": "port-debt-foundations-totalcomplexassembly-1",
+ "date": "2026-10-04"
+}

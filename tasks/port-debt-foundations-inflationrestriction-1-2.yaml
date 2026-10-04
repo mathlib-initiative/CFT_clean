@@ -1,0 +1,49 @@
+schema_version: "1"
+id: port-debt-foundations-inflationrestriction-1-2
+title: "Debt reduction (no-hiding follow-up): CFT.Foundations.InflationRestriction — remove the one `change` added by -1-1 in transgressionHigher_resToInvariantsHigher (m+2 case)"
+status: open
+priority: default
+depends_on: []
+summary: "port-debt-foundations-inflationrestriction-1-1 (merged) raised the module `change` count by +1 (31->32) at the m+2 case of transgressionHigher_resToInvariantsHigher: `change (shiftUpInvariants_delta A H (hvanish 1 ...) (m + 2)).hom ...`. Per TechDebt §F40 (reduction is not a sideways move) eliminate this lone `change` so the module change count is strictly non-increasing. It is seam-free (gate passes, hidden-ours went down), so this is metric hygiene, not a seam removal — low priority."
+description: |
+  ## What to undo
+  `port-debt-foundations-inflationrestriction-1-1` (merged, worktree_000356, commits 201cd7597..eefcbcdee) was a clean seam
+  reduction (-1 flag on transgressionHigher_resToInvariantsHigher, -1 hidden-ours, `erw [hmap]` eliminated, one combined
+  `erw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]` split per-lemma) BUT it added exactly one `change` tactic in the
+  m+2 case of `transgressionHigher_resToInvariantsHigher` in CFT/Foundations/InflationRestriction.lean:
+      change (shiftUpInvariants_delta A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom ...
+  so the module `change` count went 31 -> 32. TechDebt §F40 (Edison 2026-10-03): debt reduction must not move debt sideways;
+  every tracked metric (set_option / erw / change) must be non-increasing on a debt task's own diff. Remove this one `change`.
+
+  ## Why it resisted (measured by -1-1; do NOT re-measure these dead ends)
+  - `rw [transgressionHigher, LinearMap.comp_apply, ...]` fails: "Did not find an occurrence of the pattern (?f comp g) x" —
+    the composite's middle object is `(shiftUpInvariantsShortComplex A H).X3` vs `(shiftUp A).quotientToInvariants H`.
+  - `transgressionHigher_succ` (the natural rewrite for the m+2 step) is declared LATER in the file than this proof.
+
+  ## Approach
+  1. Read the -1-1 notes (tasks/port-debt-foundations-inflationrestriction-1-1.yaml) and the m+2 case of
+     `transgressionHigher_resToInvariantsHigher`.
+  2. Preferred: make `transgressionHigher_succ` (or just the equation it supplies) available BEFORE this proof — move its
+     declaration above `transgressionHigher_resToInvariantsHigher`, or extract that one equation as a small private lemma
+     declared earlier — then rewrite the m+2 case with `rw`/`exact` instead of `change`. If moving the declaration forces an
+     ordering cascade, take the extracted-lemma route.
+  3. Alternative: give `shiftUpInvariants_delta ... (m+2)` an explicit `_apply_val`-style bridge lemma (`:= rfl` or a
+     `congrArg ... .hom` step) so the goal reaches the needed form by `rw` with a named lemma, not `change`.
+  4. If after a genuine attempt (<=25 tool calls on the site) the `change` is provably irreducible without re-introducing a
+     flag, an erw, or a new seam, adjudicate it: record the exact errors in this task's notes and mark it a documented-intrinsic
+     `change`, so the ledger shows it was judged, not ignored. Do NOT trade it back for a flag/erw/show.
+
+  ## No-hiding test (binding — this task must not itself move debt sideways)
+  On your diff for CFT/Foundations/InflationRestriction.lean vs port/cft: `change` must go DOWN by 1 (32 -> 31); set_option /
+  erw / file-level-option counts must NOT rise; no new `show`; seamcheck hidden-ours must not rise (currently 16, budget 17);
+  `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/InflationRestriction.lean` rule 5 OK.
+
+  ## Exit
+  `lake build` green, `bash scripts/port-gate.sh` GATE PASS, the `change` gone (or adjudicated intrinsic in notes with the
+  errors), per-site before/after counts in notes, and a `Lessons:` block.
+notes: |
+  Filed 2026-10-04 by the debt-batch watcher (TechDebt §F40 step 4) after harvesting -1-1: that task was a clean seam
+  reduction but raised the module `change` count by +1 at the m+2 case of transgressionHigher_resToInvariantsHigher. The
+  `change` is seam-free (gate passed on -1-1's merge, hidden-ours -1), so this is metric hygiene, not a seam fix — low
+  priority. If the `change` is genuinely irreducible without re-adding a flag/erw/seam, adjudicate it in notes rather than
+  forcing a worse construction.

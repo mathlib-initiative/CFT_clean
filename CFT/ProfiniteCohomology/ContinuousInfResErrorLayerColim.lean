@@ -88,8 +88,12 @@ identification at a layer `V ≤ U`: the error-term value
 (underlying `errorLayerObj A U n V`) is isomorphic to the plain `↥U`-side layer
 value `uSideColimDiagram.obj V`, by reconciling the two encodings of `U/V ⊴ G ⧸ V`
 (`layerHom_range_eq_layerImgQuot`, an `eqToIso`) and transporting through the
-finite-group comparison iso `finiteGroupCohomologyIso`. -/
+finite-group comparison iso `finiteGroupCohomologyIso`.
+
+`@[implicit_reducible]`: an iso relabel — `eqToIso` of the subgroup-encoding equality composed
+with the inverse of the known `finiteGroupCohomologyIso`. -/
 -- blueprint.tex triviality:sylow (2) — termwise iso error value ≅ ↥U-side value
+@[implicit_reducible]
 noncomputable def errorLayerModuleIsoObj (V : LayerInfResIndexCat U) :
     (errorLayer A U n ⋙
         forget₂ (Rep.{u, u, u} k (G ⧸ (↑U : Subgroup G))) (ModuleCat.{u} k)).obj V
@@ -170,8 +174,12 @@ theorem errorLayerModuleIsoObj_naturality {P Q : LayerInfResIndexCat U} (f : P �
 
 /-- **The natural iso of underlying-module diagrams**
 `errorLayer A U n ⋙ forget₂ ≅ uSideColimDiagram A U n`, assembled from the
-termwise isos `errorLayerModuleIsoObj` via `NatIso.ofComponents`. -/
+termwise isos `errorLayerModuleIsoObj` via `NatIso.ofComponents`.
+
+`@[implicit_reducible]`: a transparent wrapper — `NatIso.ofComponents` of the known
+`errorLayerModuleIsoObj`, the naturality being a `Prop` field. -/
 -- blueprint.tex triviality:sylow (2) — natural iso of underlying-module diagrams
+@[implicit_reducible]
 noncomputable def errorLayerModuleDiagramIso :
     errorLayer A U n ⋙
         forget₂ (Rep.{u, u, u} k (G ⧸ (↑U : Subgroup G))) (ModuleCat.{u} k)
@@ -402,8 +410,12 @@ theorem errorLayerColimRepLeg_naturality {P Q : LayerInfResIndexCat U} (f : P �
 
 /-- **The error-layer colimit cocone in `Rep k (G ⧸ U)`** with apex the residual
 representation `Rep.of (uSideColimConjRepresentation A U n)` and per-layer legs
-`errorLayerColimRepLeg`. -/
+`errorLayerColimRepLeg`.
+
+`@[implicit_reducible]`: a transparent wrapper — the cocone of the known legs
+`errorLayerColimRepLeg`, the naturality being a `Prop` field. -/
 -- blueprint.tex triviality:sylow (2) — the equivariant error-layer colimit cocone
+@[implicit_reducible]
 noncomputable def errorLayerColimRepCocone : Cocone (errorLayer A U n) where
   pt := Rep.of (uSideColimConjRepresentation A U n)
   ι :=
@@ -413,7 +425,11 @@ noncomputable def errorLayerColimRepCocone : Cocone (errorLayer A U n) where
         exact errorLayerColimRepLeg_naturality A U n f }
 
 /-- The forward `Rep k (G ⧸ U)` morphism `colimit (errorLayer A U n) ⟶
-Rep.of (uSideColimConjRepresentation A U n)` induced by the equivariant cocone. -/
+Rep.of (uSideColimConjRepresentation A U n)` induced by the equivariant cocone.
+
+`@[implicit_reducible]`: a transparent wrapper — `colimit.desc` of the known cocone
+`errorLayerColimRepCocone`. -/
+@[implicit_reducible]
 noncomputable def errorLayerColimRepDesc :
     colimit (errorLayer A U n) ⟶ Rep.of (uSideColimConjRepresentation A U n) :=
   colimit.desc (errorLayer A U n) (errorLayerColimRepCocone A U n)

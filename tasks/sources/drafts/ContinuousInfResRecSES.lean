@@ -905,6 +905,11 @@ coefficient-naturality + iso-cancellation argument; the one remaining obligation
 is the MIDDLE-iso naturality bridge `layerKerInfMidObjIso_naturality` (its own
 child `…-3-1-1`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — naturality in V of the LEFT↪MIDDLE mono
+-- Length (46 lines): necessary in this form — 24 of them spell the type of `core`, the abstract
+-- square at the coefficient inclusion `fixedIncl h`; the argument itself is 3 rewrites plus the
+-- iso cancellation.  No general lemma to extract: `core` is the instance at `fixedIncl h` of the
+-- two Foundations lemmas it cites, and as a separate declaration its statement would be as long.
+-- Not circular: `layerKerInfMidObjIso_naturality` is proved independently above.
 theorem layerKerInfMono_naturality {V V' : LayerInfResIndexCat U} (f : V ⟶ V') :
     (layerKerInfLeft A m U).map f ≫ layerKerInfMonoApp A m U V'
       = layerKerInfMonoApp A m U V ≫ (layerKerInfMid A m U).map f := by

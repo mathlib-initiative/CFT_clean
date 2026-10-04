@@ -231,8 +231,12 @@ noncomputable def layerInfResCoeffIncl {V' V : Subgroup G} [V.Normal] [V'.Normal
 `Hⁿ(U/V, A^V) ⟶ Hⁿ(U/V', A^{V'})` for `V' ≤ V`, via `groupCohomology.map`
 applied to the layer-group tower map `layerInfResRangeMap U h` and the
 coefficient inclusion `layerInfResCoeffIncl A U h`.  This is the abstract layer
-inflation whose restriction to the invariants term is `layerInfResRightMap`. -/
+inflation whose restriction to the invariants term is `layerInfResRightMap`.
+
+`@[implicit_reducible]`: a transparent wrapper — `groupCohomology.map` of the known tower map
+and coefficient inclusion. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — raw layer inflation on Hⁿ(U/V,A^V)
+@[implicit_reducible]
 noncomputable def layerInfResRawInfl {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) (n : ℕ) :
     groupCohomology (Rep.res (layerImgQuot U V).subtype (Rep.quotientToInvariants A V)) n ⟶

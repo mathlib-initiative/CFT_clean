@@ -99,8 +99,8 @@ theorem tateProfiniteZeroPSylow_stab_bridge_layerZeroIso_inv
   -- invLim image of `y`, i.e. `invLimEval S.X₃ L (tateProfinite_zero_addEquiv_invLim S.X₃ y)`.
   have hval : (↑(tateProfiniteZeroPSylow_stab_bridge S.X₃ hd₃ p L hL' y)
         : (↥((Rep.invariantsFunctor ℤ G).obj S.X₃) ⧸ normFiltration S.X₃ L))
-      = invLimEval S.X₃ L (tateProfinite_zero_addEquiv_invLim S.X₃ (y : _)) := rfl
-  rw [hval, ← tateProfiniteπ_layerZeroIso_hom_apply,
+      = (tateProfinite_zero_addEquiv_invLim S.X₃ (y : _)).1 L := rfl
+  rw [hval, ← invLimEval_apply, ← tateProfiniteπ_layerZeroIso_hom_apply,
     (tateProfiniteLayerZeroIso S.X₃ L).hom_inv_id_apply]
 
 omit [TotallyDisconnectedSpace G] in

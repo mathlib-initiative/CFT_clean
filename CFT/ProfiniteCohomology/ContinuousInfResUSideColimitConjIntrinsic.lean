@@ -57,8 +57,12 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   (A : Rep.{u, u, u} k G) (U : OpenNormalSubgroup G) (n : ℕ)
 
 /-- The σ-conjugation `k`-linear automorphism `a ↦ σ · a` of the underlying
-module of a representation `A`, with inverse `a ↦ σ⁻¹ · a` (`= A.ρ σ⁻¹`). -/
+module of a representation `A`, with inverse `a ↦ σ⁻¹ · a` (`= A.ρ σ⁻¹`).
+
+`@[implicit_reducible]`: a transparent wrapper — `LinearEquiv.ofLinearMap` of the known maps
+`A.ρ σ`, `A.ρ σ⁻¹`, the inverse laws being `Prop` arguments. -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — coefficient automorphism a ↦ σ·a
+@[implicit_reducible]
 noncomputable def repRhoLinearEquiv (σ : G) : A.V ≃ₗ[k] A.V :=
   LinearEquiv.ofLinearMap (A.ρ σ) (A.ρ σ⁻¹)
     (by ext v
@@ -71,8 +75,12 @@ noncomputable def repRhoLinearEquiv (σ : G) : A.V ≃ₗ[k] A.V :=
 /-- The **σ-conjugation homeomorphism** `↥U ≃ₜ* ↥U`, `u ↦ σ u σ⁻¹`.  This is a
 group automorphism of `↥U` because `U ⊴ G` (`Normal.conj_mem`), and it is a
 homeomorphism because conjugation `x ↦ σ x σ⁻¹` is continuous on `G`
-(composition of `mulLeft`/`mulRight`) and `↥U` carries the subspace topology. -/
+(composition of `mulLeft`/`mulRight`) and `↥U` carries the subspace topology.
+
+`@[implicit_reducible]`: a transparent wrapper — the bundle of the explicit maps
+`u ↦ σuσ⁻¹`, `u ↦ σ⁻¹uσ`, every other field a `Prop`; consumers then read `c_σ u` as `σuσ⁻¹`. -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — inner automorphism of ↥U by σ
+@[implicit_reducible]
 noncomputable def uSideConjContinuousMulEquiv (σ : G) :
     ↥(U : Subgroup G) ≃ₜ* ↥(U : Subgroup G) :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
@@ -111,8 +119,12 @@ for the conjugation homeomorphism `c_σ` above, with underlying `k`-linear map `
 (Reshaped, `tasks/sources/CONTCOHOM_TOPREP.md` §2: `Action (TopModuleCat k) _` → `TopRep k _`,
 `Action.res c_σ` → `TopRep.res` along the bundled `contHom c_σ` that
 `continuousCohomologyTransport` takes; the iso is assembled from two `ConcreteCategory.ofHom`s
-instead of `Action.mkIso`.) -/
+instead of `Action.mkIso`.)
+
+`@[implicit_reducible]`: an iso relabel — both components are `ConcreteCategory.ofHom` of the
+known maps `a ↦ σ · a`, `a ↦ σ⁻¹ · a`, the other fields `Prop`s. -/
 -- blueprint.tex foundations:conj (Prop. 1.18) — coefficient leg of the conjugation pair
+@[implicit_reducible]
 noncomputable def uSideConjCoeffIso (σ : G) :
     discreteModel (Rep.res (U : Subgroup G).subtype A) ≅
       TopRep.res ((contHom (uSideConjContinuousMulEquiv U σ) :
@@ -207,8 +219,12 @@ theorem uSideConj_map_restrictionONS :
 the descent of `φ = uSideConjContinuousMulEquiv U σ` to the finite quotient
 `↥U/(V∩U)` (conjugation by `⟦σ⟧`).  It descends because `φ` preserves
 `W = V ∩ U` (`uSideConj_map_restrictionONS`); it is continuous because the
-quotient is finite discrete (`W` open in `↥U`). -/
+quotient is finite discrete (`W` open in `↥U`).
+
+`@[implicit_reducible]`: a transparent wrapper — `QuotientGroup.congr` of the known `c_σ` with
+the two continuity `Prop` fields. -/
 -- blueprint.tex triviality:sylow (2) — descended conjugation on the layer `↥U/(V∩U)`
+@[implicit_reducible]
 noncomputable def uSideQuotConjContinuousMulEquiv :
     (↥(U : Subgroup G) ⧸
         (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G))) ≃ₜ*
@@ -277,8 +293,12 @@ theorem uSideConj_rho_mem_invariants (τ : G) {a : A.V} (ha : a ∈ descInvSub A
   rw [hstep, key]
 
 /-- The `k`-linear automorphism `a ↦ σ · a` of the `W`-fixed submodule `A^W`
-(the restriction of `repRhoLinearEquiv A σ` to `A^W`). -/
+(the restriction of `repRhoLinearEquiv A σ` to `A^W`).
+
+`@[implicit_reducible]`: a transparent wrapper — `LinearEquiv.ofLinearMap` of the restrictions of
+`A.ρ σ`, `A.ρ σ⁻¹`, the inverse laws being `Prop` arguments. -/
 -- blueprint.tex triviality:sylow (2) — coefficient leg of the descended conjugation
+@[implicit_reducible]
 noncomputable def uSideQuotConjCoeffLinearEquiv :
     ↥(descInvSub A U V) ≃ₗ[k] ↥(descInvSub A U V) :=
   LinearEquiv.ofLinearMap
@@ -313,8 +333,12 @@ points, induced by `a ↦ σ · a` (`uSideQuotConjCoeffLinearEquiv`).  Equivaria
 `(TopRep.relInvariantsFunctor k W).obj (discreteModel (res A))`,
 `Action.res φ̄` → `TopRep.res` along
 `contHom φ̄`; the carrier is the relative-invariants submodule, so the two components are
-`a ↦ σ · a` and `a ↦ σ⁻¹ · a` restricted to it, built with `ConcreteCategory.ofHom`.) -/
+`a ↦ σ · a` and `a ↦ σ⁻¹ · a` restricted to it, built with `ConcreteCategory.ofHom`.)
+
+`@[implicit_reducible]`: an iso relabel — both components are `ConcreteCategory.ofHom` of the
+known restricted maps `a ↦ σ · a`, `a ↦ σ⁻¹ · a`, the other fields `Prop`s. -/
 -- blueprint.tex triviality:sylow (2) — descended coefficient leg on A^W
+@[implicit_reducible]
 noncomputable def uSideQuotConjCoeffIso :
     (TopRep.relInvariantsFunctor k
         (restrictionONS (↑U : Subgroup G) V.obj.unop : Subgroup ↥(U : Subgroup G))).obj
@@ -534,8 +558,12 @@ noncomputable abbrev descFixedRep : Rep k (↥(↑U : Subgroup G) ⧸
 descended coefficient iso `uSideQuotConjCoeffIso`.  Its `discreteModel` is that
 iso's forward map (`rfl`), which is what lets the group-cohomology group-hom
 naturality `finiteGroupCohomologyNatIso` reduce the transport's coefficient leg
-to an ordinary `groupCohomology`-functor map. -/
+to an ordinary `groupCohomology`-functor map.
+
+`@[implicit_reducible]`: a transparent wrapper — `Rep.ofHom` of the known linear map
+`uSideQuotConjCoeffLinearEquiv`, the intertwining being a `Prop`. -/
 -- blueprint.tex triviality:sylow (2) — ordinary descended coefficient leg on A^{V∩U}
+@[implicit_reducible]
 noncomputable def ordEbar :
     descFixedRep A U V ⟶
       Rep.res (uSideQuotConjContinuousMulEquiv U σ V).toMulEquiv.toMonoidHom
@@ -635,6 +663,11 @@ ordinary-group-cohomology heart of the finite-quotient match, obtained after the
 continuous↔ordinary reduction `uSideLayerQuotConj_ordinary`; it is a naturality
 square of `groupCohomology.map` under the layer identification. -/
 -- blueprint.tex triviality:sylow (2) — layerTransportMap intertwines the ordinary conjugations
+-- Length (72 lines, half of them comments): necessary — three independent steps (fold the
+-- ordinary avatar into one `groupCohomology.map`, the group-theoretic conjugation identity
+-- `hHom`, the coefficient comparison).  Step 1 is the extracted
+-- `groupCohomology_functor_map_comp_map`; `hHom` is a single-use identity about this layer's
+-- quotient maps, not a general lemma.  Not circular: it uses only Foundations' `conj` API.
 theorem uSideLayerQuotConj_ordinary_square :
     haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
     haveI := layerHom_range_normal U V.obj.unop

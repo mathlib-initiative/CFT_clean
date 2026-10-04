@@ -173,8 +173,12 @@ theorem errorLayerMap_comp {V V' W : LayerInfResIndexCat U}
 /-- **The error-term layer functor** `V ↦ Hⁿ(U/V, A^V)` valued in residual
 `G/U`-representations, with the `G/U`-equivariant abstract layer inflations
 `errorLayerMap` as transition maps.  This is the full-representation analogue of
-`layerInfResRight` (which records only the invariants term). -/
+`layerInfResRight` (which records only the invariants term).
+
+`@[implicit_reducible]`: a transparent wrapper — a `Functor.mk` of the known `errorLayerObj` /
+`errorLayerMap`, the functor laws being `Prop` fields. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — error-term layer functor
+@[implicit_reducible]
 noncomputable def errorLayer :
     LayerInfResIndexCat U ⥤ Rep.{u, u, u} k (G ⧸ (U : Subgroup G)) where
   obj V := errorLayerObj A U n V

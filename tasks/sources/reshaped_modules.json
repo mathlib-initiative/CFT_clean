@@ -188,6 +188,13 @@
    "dropped": {},
    "dropped_prefixes": []
   },
+  "CFT/ProfiniteCohomology/ContinuousInfResErrorLayerColim.lean": {
+   "reason": "stated against the retired functor-level continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): the hypothesis hvanish1 of isZero_forget₂_colimit_errorH1Layer, isZero_colimit_errorH1Layer and errorH1Layer_groupCohomology_colim_isZero is IsZero ((continuousCohomology k ↥U 1).obj (discreteModel (res A))), now IsZero (continuousCohomology 1 (discreteModel (res A))); added by port-profinitecohomology-l34-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
+  },
   "CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConjIntrinsic.lean": {
    "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",

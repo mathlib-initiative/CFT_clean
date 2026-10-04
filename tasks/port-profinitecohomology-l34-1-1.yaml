@@ -1,0 +1,63 @@
+schema_version: "1"
+id: port-profinitecohomology-l34-1-1
+title: "Port CFT/ProfiniteCohomology/ContinuousInfResRecSES.lean (split from port-profinitecohomology-l34-1): clear its seams"
+status: open
+priority: high
+depends_on: []
+summary: "Land the already-ported, green, warning-free `CFT/ProfiniteCohomology/ContinuousInfResRecSES.lean` (staged at `tasks/sources/drafts/ContinuousInfResRecSES.lean`) by clearing its 5 hidden `ours` seams and giving its 8 declared seams annotations and per-definition verdicts (~28 CFT definitions without a verdict)."
+description: |
+  Split from `port-profinitecohomology-l34-1` (slab 14, level 34) because the seam work on this module alone
+  exceeds a session: the other four modules of that chunk landed there.
+
+  ## Starting point
+  `tasks/sources/drafts/ContinuousInfResRecSES.lean` is `port-source`'s module with every port fix already applied and
+  verified (green targeted build, 0 warnings, 2026-10-06):
+    - `CFT.Foundations.map_hom_congr ?_ _ _ ?_ n` → `groupCohomology.map_congr ?_ ?_ n` (two sites; RETIREMENT_MAP, §C8);
+    - `fixedRep` → `Rep.quotientToInvariants` (map);
+    - `kerInflationShiftFunctorChange_naturality` (local) is now a one-line delegate to
+      `CFT.Foundations.kerInflationShiftFunctorChange_naturality` (Foundations' version is the natural-transformation
+      naturality; the old body no longer typechecks because the change map is now `(…NatTrans).app`);
+    - `erw` demoted by `dashboard/tools/sweep_erw.py` (2 of 3; `erw [kernelIsoOfEq_hom_comp_ι]` stays: `rw` fails);
+    - haveI → have, `omit … in` for unused section variables, long lines, a 3-question comment on
+      `layerKerInfMono_naturality` (46 lines);
+    - `set_option backward.isDefEq.respectTransparency … in` removed from `kerInflationShiftFunctorChange_naturality`;
+      the other 8 are load-bearing (each removal breaks a `rw`).
+  `git mv tasks/sources/drafts/ContinuousInfResRecSES.lean CFT/ProfiniteCohomology/` and `lake build
+  CFT.ProfiniteCohomology.ContinuousInfResRecSES` to start.
+
+  ## What remains (seamcheck, `.lake/seams.json`, 2026-10-06)
+  Rows of `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResRecSES`
+  (takes ~25 min: the uncaptured rows are slow to minimise) — name (state): CFT definitions in `needs`:
+      - `layerKerInfLeftMap_comp` (HIDDEN, uncaptured): kerInfShiftKerPcatChangeNatTrans, layerKerInfLeftObj, layerKerInfLeftMap, kerFunctorChange
+      - `layerKerInfMidObjIso_hom_comp_ι` (declared, uncaptured): groupCohomologyIsoOfCompatiblePair, layerKerInfMid, cochainsIsoOfCompatiblePair
+      - `layerKerInfRecShortComplex_f_app_mono` (HIDDEN): layerKerInfRecShortComplex
+      - `kerInfShiftKerPcatFunctorChange_naturality` (declared): invSESbChange
+      - `layerKerInfπ_naturality` (declared, uncaptured): layerKerInfRightObj, shiftUpMap, layerKerInfRight, layerKerInfRightMap
+      - `layerKerInfMono_naturality` (declared, uncaptured): kerInflationRecMiddleIso, invSESa_δ, kerInflationShiftNatIso, kerInfShiftKerCompMonoNatTrans, kerInflationRecMonoNatTrans
+      - `layerKerInfRecShortComplex_eval_exact` (declared, uncaptured): layerKerInfMidObjIso, kerInflationRecShortComplexFunctor, layerKerInfRightObj, layerKerInfRecShortComplex, layerKerInfLeftObj, kerInflationRecMiddleIso, layerKerInfMono, layerKerInfRight, invSESa_δ, kerInflationShiftNatIso, layerKerInfMid, layerKerInfLeft, kerInflationRecMonoNatTrans
+      - `layerKerInfMono_comp_π` (declared, uncaptured): layerKerInfMidObjIso, layerKerInfRightObj, kerInflationRecπNatTrans, layerKerInfLeftObj, kerInflationRecMiddleIso, layerKerInfRight, kerInflationShiftNatIso, layerKerInfLeft, kerInfShiftKerCompπNatTrans
+      - `layerKerInfMidObjIso_naturality` (declared): layerKerInfMid
+      - `layerKerInfRightMap_comp` (HIDDEN, uncaptured): cokerFunctorChange, kerInflationShiftChangeNatTrans, cokerFunctorChangeApp, layerKerInfRightMap, indChangeNatTrans, shiftUpChangeNatTrans
+      - `layerKerInfMono_app_mono` (HIDDEN, uncaptured): layerKerInfLeftObj, kerInflationRecMiddleIso, invSESa_δ, kerInflationShiftNatIso, layerKerInfLeft, kerInflationRecMonoNatTrans
+      - `layerImgQuot_le_comap` (HIDDEN): Mathlib only
+      - `layerKerInfLeftMap_refl` (HIDDEN, uncaptured): kerInfShiftKerPcatChangeNatTrans, layerKerInfLeftObj, kerFunctorChange
+      - `layerInfResLeftIso_inv_change` (declared): quotInvariantsChangeNatTrans
+      - `layerKerInfRightMap_compAssemble` (HIDDEN): Mathlib only
+  plus one hb-timeout row (`layerKerInfRightMap_refl`).
+
+  ## How
+  1. The module's own `layerKerInf*` definitions (`layerKerInfLeft`, `…LeftObj`, `…LeftMap`, `…Mid`, `…MidObjIso`,
+     `…Right`, `…RightObj`, `…RightMap`, `…Mono`, `…RecShortComplex`) are functor / iso / short-complex composites of
+     Foundations maps: check each is a transparent wrapper and tag it `@[implicit_reducible]` (rebuild, re-run
+     seamcheck — most uncaptured rows should then become captured or pass).
+  2. For the Foundations definitions that remain (`kerFunctorChange`, `kerInfShiftKerPcatChangeNatTrans`,
+     `kerInflationRecMiddleIso`, `kerInflationShiftNatIso`, `kerInflationRecMonoNatTrans`, `kerInflationRecπNatTrans`,
+     `invSESa_δ`, `invSESbChange`, `quotInvariantsChangeNatTrans`, `shiftUpChangeNatTrans`, `indChangeNatTrans`,
+     `cokerFunctorChange(App)`, `kerInflationShiftChangeNatTrans`, `kerInflationRecShortComplexFunctor`,
+     `kerInfShiftKerComp{Mono,π}NatTrans`): tag the wrappers in `CFT/Foundations/InflationRestrictionGroupChange.lean`
+     (or their defining module), else API lemma, else declare + `difficult` verdict, one
+     `dashboard/definitions/<name>.json` each (`cochainsIsoOfCompatiblePair`/`groupCohomologyIsoOfCompatiblePair`
+     already have `restructured` verdicts, `shiftUpMap` `api-lemma`: cite them).
+  3. Annotate the declared seams in `dashboard/annotations.json`, full build, `bash scripts/port-gate.sh`.
+notes: |
+  Filed 2026-10-06 by port-profinitecohomology-l34-1 (session 1).

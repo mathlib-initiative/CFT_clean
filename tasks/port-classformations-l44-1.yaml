@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l44-1
 title: "Port 4 ClassFormations module(s), import level 44, slab 17: TateLESBoundaryPeelZero, TateLESBoundaryZeroSnakeCoeffCompZero, TateLESBoundaryZeroSnakeExactInput, TateLESBoundaryZeroSnakeFactoredLimitContinuity"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l08-1, port-classformations-l09-2, port-classformations-l16-3, port-classformations-l17-1, port-classformations-l29-2, port-classformations-l32-1, port-classformations-l34-1, port-classformations-l35-1, port-classformations-l36-2, port-classformations-l41-1, port-classformations-l41-2, port-classformations-l41-3, port-classformations-l42-1, port-classformations-l42-2, port-classformations-l42-3, port-classformations-l43-1, port-classformations-l43-2]
 summary: "Port 4 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -56,6 +56,27 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-05 (port-classformations-l44-1, worker): all four modules ported, full build green, GATE PASS.
+  No retired names in these modules. Tagged `@[implicit_reducible]`: `unSnakeTargetA` (cokernel carrier alias) and
+  `unSnakeTargetATransition` (`cokernel.map` of known maps) in TateLESBoundaryZeroSnakeExactInput (cleared 3 hidden ours and
+  let `snakeTargetInducedMapA_naturality` drop its `respectTransparency.types` marker); `snakeTargetInducedMap` (iso-relabel
+  composite around `L₃.f`) via a separate `attribute [implicit_reducible]` line in the landed
+  TateProfiniteZeroSnakeTargetProjection. Cited the existing `tateZeroDiagLinear` api-lemma verdict: repointed
+  `layerTateZeroLimitQuotIso_naturality` through `tateZeroDiagLinear_val_apply` (hidden ours -> none). Declared seam kept:
+  `unSnakeZeroResExactRaw` (`.types` marker; upstream `ShortComplex.SnakeInput.L₂'`, annotated). Dropped the `.types`
+  marker of `tateδLESZero_comp_π` (residual is convention) and the `maxHeartbeats 400000` override of
+  `snakeTargetInducedMapA_naturality` (not needed). Leg-3 calc golfed; three-question comments on the 3 proofs > 40 lines.
+  Unused hypotheses of `unSnakeδFactoredLimit_leg1/2_continuous` silenced with `have _ := h` (TechDebt §C binder-names
+  rule): `hij hexact hmono` (leg1) and `h` (leg2) are unused in the source statements — listed for Edison.
+  Lessons:
+  - Next time, test whether a `set_option backward.isDefEq.respectTransparency.types false in` or `maxHeartbeats`
+    override inherited from the source is still load-bearing by deleting it and building: two of three here were dead
+    once the carrier wrappers were tagged (build ~5 s per module).
+  - Next time, to locate where a proof unfolds a CFT definition that seamcheck names, put
+    `attribute [local irreducible] <def>` above the theorem temporarily: the build error points at the exact step
+    (here a `change`), which `rw [<def>_val_apply]` then fixes.
+  - Watch for `dashboard/annotations.json` not being globally sorted: insert at the first larger key, never re-sort
+    (re-sorting rewrote 14k lines).
   2026-09-29 (operator re-level): `CFT/ClassFormations/NakayamaTatePosColimitLeg.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 67. Moved to `port-classformations-l67-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonposRelativeNTNatural.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 67. Moved to `port-classformations-l67-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 44).

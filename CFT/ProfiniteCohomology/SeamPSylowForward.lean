@@ -59,6 +59,7 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **A module fixed by an open (normal) subgroup is discrete.** If the open
 normal subgroup `U₀` acts trivially on `A`, then for every `a` the stabiliser
 `{g | ρ g a = a}` contains the open subgroup `U₀` (being a union of its left
@@ -66,7 +67,6 @@ cosets), hence is open.  Upstream mirror of `CFT.Duality.isDiscrete_of_isFixedBy
 (the `Duality` copy is downstream of `ProfiniteCohomology`, so cannot be imported
 here). -/
 -- blueprint.tex sec:profinite-cohom (discrete modules); profinite-cohom:tate-les
-omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 theorem isDiscrete_of_isFixedBy_openNormal {A : Rep ℤ G} (U₀ : OpenNormalSubgroup G)
     (h : IsFixedBy A (U₀ : Subgroup G)) : IsDiscrete A := by
   intro a
@@ -188,6 +188,7 @@ theorem tateProfiniteδSeam_pSylow_ker_le_range_of_pDivisible
   have := congrArg Subtype.val hyeq
   exact this.symm
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Stabilising layer below the trivialising subgroup.** In the finite
 pro-`p`-Sylow regime there is a stabilising open normal `L ≤ U₀` (`p ∤ [L : V]`
 for every open normal `V ≤ L`).  Intersect the stabilising layer `U₁` supplied by
@@ -195,7 +196,6 @@ for every open normal `V ≤ L`).  Intersect the stabilising layer `U₁` suppli
 multiplicativity `[V : U₁] = [V : L] · [L : U₁]` and `p ∤ [V : U₁]` force
 `p ∤ [V : L]`. -/
 -- blueprint.tex profinite-cohom:topology (ii) (stabilising layer below U₀)
-omit [TotallyDisconnectedSpace G] in
 private theorem exists_stabilising_openNormal_le (p : ℕ) [Fact p.Prime]
     (U₀ : OpenNormalSubgroup G)
     (hG : ¬ ∀ n : ℕ, ∃ V : OpenNormalSubgroup G,
@@ -214,6 +214,7 @@ private theorem exists_stabilising_openNormal_le (p : ℕ) [Fact p.Prime]
   exact hU₁ V hVU₁ (hmul ▸ hdvd.mul_right _)
 
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Coordinate bridge for the finite-layer `g`-map.** The abstract layer map
 `invLimLayerMap (normFiltration S.X₂) (normFiltration S.X₃) g^G` on
 `A₂^G/B_L → A₃^G/B_L` is the `tateProfiniteLayerZeroIso`-conjugate of the
@@ -232,7 +233,6 @@ remaining friction is purely the `↥((invariantsFunctor).obj A)` vs `↥A.ρ.in
 (built from `normFiltration`, over `A.ρ.invariants`) and the layer-iso
 coordinates (over `(invariantsFunctor).obj A`). -/
 -- blueprint.tex profinite-cohom:topology (ii) (layer g-map coordinate reconciliation)
-omit [TotallyDisconnectedSpace G] in
 private theorem invLimLayerMap_normFiltration_apply
     (S : ShortComplex (Rep ℤ G)) (L : OpenNormalSubgroup G)
     (c : ↥(tateProfiniteZeroLayer S.X₂ L)) :
@@ -282,7 +282,9 @@ private theorem invLimLayerMap_normFiltration_apply
 -- on the deeply nested `abelianProfinitePSylow`/`invLim`/`invLimPrimary`/
 -- `primaryComponent` carriers of the stabilising-layer transport squares; 400000
 -- is the smallest 100k-step budget that compiles this chase.
+set_option maxHeartbeats 400000 in -- the nested Sylow/inverse-limit carriers (comment above)
 set_option backward.isDefEq.respectTransparency.types false in
+omit [TotallyDisconnectedSpace G] in
 /-- **The finite pro-`p`-Sylow branch.** When `hG` fails (the pro-`p`-Sylow of
 `G` is finite), the `p`-part of `#(G/V)` is bounded, so the `p`-primary inverse
 system `invLimPrimary(normFiltration)` stabilises at a finite layer `L ≤ U₀`

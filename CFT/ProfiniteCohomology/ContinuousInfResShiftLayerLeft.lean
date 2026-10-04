@@ -347,6 +347,7 @@ theorem layerKerInfRightKernelObjIso_hom_comp_ι (m : ℕ) (V : LayerInfResIndex
   simp
 
 set_option backward.isDefEq.respectTransparency false in
+omit [TopologicalSpace G] in
 /-- **Fused shifted coefficient morphism = descended coefficient inclusion.**
 The shifted change-of-group map `shiftUpChange q (B^V)` (with `q = G⧸V' ↠ G⧸V`)
 composed with the `shiftUp`-functoriality of the whole-quotient coefficient
@@ -359,7 +360,6 @@ the characterising square `layerInfResSESbX2RawFull_fac` of
 Proved by cancelling the cokernel epi and applying the cokernel-projection ladders
 `cokernelπ_shiftUpChange` / `cokernelπ_shiftUpMap` (cf. `shiftUpChange_naturality`). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — fused shifted coefficient morphism = coeff incl
-omit [TopologicalSpace G] in
 theorem shiftUpChange_comp_fixedIncl_eq {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     shiftUpChange (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))

@@ -4801,6 +4801,15 @@
   "task": "port-profinitecohomology-l01-2-2-1",
   "date": "2026-09-30"
  },
+ "CFT.Foundations.InflationRestriction::upstream::transgressionHigher_succ_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "Pointwise form of `transgressionHigher_succ`, extracted (task port-debt-foundations-inflationrestriction-1-2) to replace the `change` in the m+2 case of `transgressionHigher_resToInvariantsHigher`. Proof is `rw [transgressionHigher_succ]; rfl`, no marker. The statement itself is the seam: the inner `transgressionHigher (shiftUp A) H (m + 1) _ _ (…)` lands in `groupCohomology ((shiftUp A).quotientToInvariants H) (m + 2)` while `(shiftUpInvariants_δ A H _ (m + 2)).hom` expects `groupCohomology (shiftUpInvariantsShortComplex A H).X₃ (m + 2)` (tagged, reducing to `(Rep.quotientToInvariantsFunctor k H).obj (shiftUp A)`); matching the two needs Mathlib's untagged `Rep.quotientToInvariantsFunctor` (seamcheck .lake/seams.json: hidden, needs [Rep.quotientToInvariantsFunctor], needs_ours []). The same mismatch was previously hidden inside the `change` target (a `change` leaves no trace in the proof term); stating it as a named lemma makes it visible and lets consumers `rw` instead of `change`. Same upstream constant as `transgressionHigher_succ` / `transgressionHigher_dimShift_square`.",
+  "task": "port-debt-foundations-inflationrestriction-1-2",
+  "date": "2026-10-04"
+ },
  "CFT.Foundations.InflationRestriction::upstream::resH0NatIso_hom_conjEndo_comm": {
   "cause": "upstream",
   "needs": [

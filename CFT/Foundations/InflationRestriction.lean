@@ -2296,6 +2296,66 @@ theorem conjInvariantsDimShiftEquiv_resToInvariantsHigher (n : ℕ) (hn : 0 < n)
     resToInvariantsHigher_apply_val]
   with_implicit exact hval
 
+set_option backward.isDefEq.respectTransparency false in
+/-- **Recursion equation for `transgressionHigher` at `n = m + 2`.**
+Unfolds the `noncomputable def CFT.Foundations.transgressionHigher` on its
+`m + 2` branch, exposing the degree-`(m+2)` transgression for `A` as the
+dimension-shift composite: the `G/H`-connecting iso
+`shiftUpInvariants_δ` (in degree `m + 2`), the degree-`(m+1)` transgression for
+the shifted module `shiftUp A`, and the `H`-level dimension-shift equivalence
+`conjInvariantsDimShiftEquiv`.
+
+The vanishing hypotheses on the right are pinned down EXACTLY as the definition
+derives them: `hvanish 1 _ _` for the base vanishing `H¹(H, A) = 0` feeding
+`shiftUpInvariants_δ`, and the shifted hypothesis `Hⁱ(H, shiftUp A) = 0`
+(`1 ≤ i ≤ m`) obtained from `hvanish (i+1)` via the `H`-level dimension-shift iso
+`shiftUp_δ_iso` (`shiftUpShortComplex_res_shortExact`), matching the internal
+`hvanish'`. The assembly task can `rw` with this to turn the degree-`(m+2)`
+complexes for `A` into the degree-`(m+1)` complexes for `shiftUp A` composed with
+the connecting isomorphisms. -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — tgₙ recursion, n = m+2
+theorem transgressionHigher_succ (m : ℕ) (hn : 1 ≤ m + 2)
+    (hvanish : ∀ i, 1 ≤ i → i ≤ (m + 2) - 1 →
+      CategoryTheory.Limits.IsZero (groupCohomology (Rep.res H.subtype A) i)) :
+    transgressionHigher A H (m + 2) hn hvanish
+      = (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
+          ∘ₗ (transgressionHigher (shiftUp A) H (m + 1) (by omega)
+              (fun i hi1 hi2 => by
+                have hiso : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
+                    i (i + 1) rfl) := shiftUp_δ_iso A H i (by omega)
+                exact (hvanish (i + 1) (by omega) (by omega)).of_iso
+                  (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
+                    i (i + 1) rfl) hiso)) ∘ₗ
+            (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).toLinearMap) := by
+  rw [transgressionHigher]
+
+/-- **Pointwise recursion equation for `transgressionHigher` at `n = m + 2`.**
+The elementwise form of `transgressionHigher_succ`: the degree-`(m+2)`
+transgression of `x` is `shiftUpInvariants_δ` applied to the degree-`(m+1)`
+transgression (for `shiftUp A`) of the dimension shift
+`conjInvariantsDimShiftEquiv x`. Consumers `rw` with this instead of unfolding
+the `∘ₗ` composite, whose middle object is spelled
+`(shiftUpInvariantsShortComplex A H).X₃` on one side and
+`(shiftUp A).quotientToInvariants H` on the other (so `LinearMap.comp_apply`
+does not fire). -/
+-- blueprint.tex foundations:inf-res (Prop. 1.29) — tgₙ recursion, n = m+2, pointwise
+theorem transgressionHigher_succ_apply (m : ℕ) (hn : 1 ≤ m + 2)
+    (hvanish : ∀ i, 1 ≤ i → i ≤ (m + 2) - 1 →
+      CategoryTheory.Limits.IsZero (groupCohomology (Rep.res H.subtype A) i))
+    (x : (conjQuotientRepresentation A H (m + 2)).invariants) :
+    transgressionHigher A H (m + 2) hn hvanish x
+      = (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
+          (transgressionHigher (shiftUp A) H (m + 1) (by omega)
+            (fun i hi1 hi2 => by
+              have hiso : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
+                  i (i + 1) rfl) := shiftUp_δ_iso A H i (by omega)
+              exact (hvanish (i + 1) (by omega) (by omega)).of_iso
+                (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
+                  i (i + 1) rfl) hiso))
+            (conjInvariantsDimShiftEquiv A H (m + 1) (by omega) x)) := by
+  rw [transgressionHigher_succ]
+  rfl
+
 /-- **The easy inclusion `im(resⁿ) ⊆ ker(tgⁿ)`** (blueprint.tex
 `\label{foundations:inf-res}`, Prop. 1.29): for every class `x : Hⁿ(G, A)`, the
 degree-`n` transgression of its corestricted restriction vanishes,
@@ -2326,11 +2386,7 @@ theorem transgressionHigher_resToInvariantsHigher (H : Subgroup G) [H.Normal] :
       rw [transgressionHigher_one, resToInvariantsHigher_one]
       exact transgression_resToInvariants A H x
   | A, (m + 2), hn, hvanish, x => by
-      rw [transgressionHigher]
-      change (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
-        (transgressionHigher (shiftUp A) H (m + 1) (by omega) _
-          (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)
-            (resToInvariantsHigher A H (m + 2) x))) = 0
+      rw [transgressionHigher_succ_apply]
       -- Write `x = δ_G y` (`δ_G` is an iso, `shiftUp_δ_G_iso`); the dimension-shift square
       -- `conjInvariantsDimShiftEquiv_resToInvariantsHigher` then turns the inner argument into
       -- `res_{m+1}(A₁) y`, which the induction hypothesis kills.
@@ -2518,39 +2574,6 @@ theorem infResComplexHigher_exact_one (hn : 1 ≤ 1)
   rw [ShortComplex.moduleCat_exact_iff] at hE
   obtain ⟨x₁, hx₁⟩ := hE x₂ hres
   exact ⟨x₁, hx₁⟩
-
-set_option backward.isDefEq.respectTransparency false in
-/-- **Recursion equation for `transgressionHigher` at `n = m + 2`.**
-Unfolds the `noncomputable def CFT.Foundations.transgressionHigher` on its
-`m + 2` branch, exposing the degree-`(m+2)` transgression for `A` as the
-dimension-shift composite: the `G/H`-connecting iso
-`shiftUpInvariants_δ` (in degree `m + 2`), the degree-`(m+1)` transgression for
-the shifted module `shiftUp A`, and the `H`-level dimension-shift equivalence
-`conjInvariantsDimShiftEquiv`.
-
-The vanishing hypotheses on the right are pinned down EXACTLY as the definition
-derives them: `hvanish 1 _ _` for the base vanishing `H¹(H, A) = 0` feeding
-`shiftUpInvariants_δ`, and the shifted hypothesis `Hⁱ(H, shiftUp A) = 0`
-(`1 ≤ i ≤ m`) obtained from `hvanish (i+1)` via the `H`-level dimension-shift iso
-`shiftUp_δ_iso` (`shiftUpShortComplex_res_shortExact`), matching the internal
-`hvanish'`. The assembly task can `rw` with this to turn the degree-`(m+2)`
-complexes for `A` into the degree-`(m+1)` complexes for `shiftUp A` composed with
-the connecting isomorphisms. -/
--- blueprint.tex foundations:inf-res (Prop. 1.29) — tgₙ recursion, n = m+2
-theorem transgressionHigher_succ (m : ℕ) (hn : 1 ≤ m + 2)
-    (hvanish : ∀ i, 1 ≤ i → i ≤ (m + 2) - 1 →
-      CategoryTheory.Limits.IsZero (groupCohomology (Rep.res H.subtype A) i)) :
-    transgressionHigher A H (m + 2) hn hvanish
-      = (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom
-          ∘ₗ (transgressionHigher (shiftUp A) H (m + 1) (by omega)
-              (fun i hi1 hi2 => by
-                have hiso : IsIso (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
-                    i (i + 1) rfl) := shiftUp_δ_iso A H i (by omega)
-                exact (hvanish (i + 1) (by omega) (by omega)).of_iso
-                  (@asIso _ _ _ _ (groupCohomology.δ (shiftUpShortComplex_res_shortExact A H)
-                    i (i + 1) rfl) hiso)) ∘ₗ
-            (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)).toLinearMap) := by
-  rw [transgressionHigher]
 
 /-- **Base case `n = 1`: exactness at `H¹(H, A)^{G/H}`, i.e.
 `im(res) = ker(tg)`.** The Higher complex at `n = 1` equals the degree-1

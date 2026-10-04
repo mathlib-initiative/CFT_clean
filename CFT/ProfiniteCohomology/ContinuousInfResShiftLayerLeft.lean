@@ -349,7 +349,6 @@ noncomputable def layerKerInfRightKernelObjIso (m : ℕ) (V : LayerInfResIndexCa
     (PreservesKernel.iso ((evaluation (LayerInfResIndexCat U) (ModuleCat.{u} k)).obj V)
       (layerInfResShiftInf B (m + 2) U)).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Kernel-inclusion decomposition of the RIGHT-term identification.**  Composing
 the per-layer identification `layerKerInfRightKernelObjIso` with the pointwise
 functor-category kernel inclusion `(kernel.ι (layerInfResShiftInf B (m+2) U)).app V`
@@ -380,7 +379,6 @@ theorem layerKerInfRightKernelObjIso_hom_comp_ι (m : ℕ) (V : LayerInfResIndex
   rw [eqToHom_comp_iff (by rw [layerKerInfRight_obj, CFT.Foundations.kerInflationFunctor_obj])]
   simp
 
-set_option backward.isDefEq.respectTransparency false in
 omit [TopologicalSpace G] in
 /-- **Fused shifted coefficient morphism = descended coefficient inclusion.**
 The shifted change-of-group map `shiftUpChange q (B^V)` (with `q = G⧸V' ↠ G⧸V`)
@@ -495,7 +493,6 @@ theorem layerKerInfRightMap_comp_ι {V' V : Subgroup G} [V.Normal] [V'.Normal]
     · ext x; rfl
   rw [tail]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The RIGHT term as a categorical kernel of the shifted layer inflation.**
 The RIGHT-term functor `layerKerInfRight B (m+1) U` (per layer the degree-`(m+2)`
 per-layer shifted inflation kernel) is isomorphic, as a functor on

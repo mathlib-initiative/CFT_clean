@@ -64,8 +64,15 @@ SEAM_CACHE="${PORT_GATE_SEAM_CACHE:-}"; if [[ -z "$SEAM_CACHE" ]]; then if [[ -n
 # recorded set holds no `ours` constant need not be minimised (`--upstream superset`: same `needs_ours`, same
 # `captured`, by construction; measured identical on the 14-module equivalence sample). Superset runs are never
 # cached, so a run that may use the cache (worker session) keeps the cacheable full minimisation.
-# PORT_GATE_SEAM_UPSTREAM overrides (`min` or `superset`).
-SEAM_UPSTREAM="${PORT_GATE_SEAM_UPSTREAM:-}"; if [[ -z "$SEAM_UPSTREAM" ]]; then if [[ "$SEAM_CACHE" == none ]]; then SEAM_UPSTREAM=superset; else SEAM_UPSTREAM=min; fi; fi
+# PORT_GATE_SEAM_UPSTREAM overrides (`min`, `superset`, or `superset-ours`).
+# Gate-speed #2 (2026-10-04): the cache=none path (orchestrator / pre-merge / staging — the serialization
+# bottleneck) defaults to `superset-ours`, which replaces each ours-bearing row's leave-one-out gallop with one
+# block-all-ours-opaque check. Safe by construction: block-all-ours passing IS "no ours def is load-bearing", and
+# if `min` finds def D load-bearing then all-ours-opaque (⊇ {D}) also fails — so `superset-ours` FAILs whenever
+# `min` FAILs and can never hide a seam `min` catches (worst case: a stricter, loud spurious FAIL). Timeout counts
+# as fail. Workers (cache=auto) stay on `min` to keep the cacheable full minimisation. Revert: set this line back
+# to `superset`, or pin `PORT_GATE_SEAM_UPSTREAM=superset`.
+SEAM_UPSTREAM="${PORT_GATE_SEAM_UPSTREAM:-}"; if [[ -z "$SEAM_UPSTREAM" ]]; then if [[ "$SEAM_CACHE" == none ]]; then SEAM_UPSTREAM=superset-ours; else SEAM_UPSTREAM=min; fi; fi
 # HB re-check (task port-slab-11-finalize-1): a theorem whose strict check runs out of the 400000-unit budget is an
 # `hb-timeout` row -- neither a pass nor a seam; 2 of slab 11's 8 were hidden `ours` seams. The gate re-checks each once at
 # 40M units: a pass is OK, a failure is an ordinary FAIL row (judged by rule 2), a second timeout is listed by name. Measured

@@ -979,6 +979,15 @@
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::profiniteCup_compat_res": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateLayerRes"
+  ],
+  "note": "The final `exact (reassoc_of% hcoeff) …` crosses the `restrictionONS H U` vs `U.subgroupOf H` layer-object defeq inside `tateLayerRes` (its codomain carries the competing `Fintype (H ⧸ …)` instance). `tateLayerRes` has an api-lemma verdict (its equation lemma); the `tateProfiniteResNatTrans` unfolding this proof used to need was removed by the new `tateProfiniteResNatTrans_app` (this task), leaving only this one.",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
  "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::resCup_fixedInclRes_fold": {
   "cause": "construction",
   "needs": [

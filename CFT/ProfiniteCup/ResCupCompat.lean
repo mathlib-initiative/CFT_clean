@@ -1279,6 +1279,7 @@ theorem profiniteLayerCup_layerRes_compat (C : Rep k G) (φ : A ⊗ B ⟶ C)
   simp only [Category.assoc, eqToHom_refl, Category.comp_id, restrictionONS_toSubgroup]
   exact congrArg (profiniteLayerCup A B (A ⊗ B) (𝟙 (A ⊗ B)) i m hm hq U ≫ ·) hcoeff
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`prop:profinite-cup-compat` (iii), restriction part** — for an OPEN subgroup
 `H ≤ G`, restriction is a homomorphism for the cup product:
 `res(x̄ ∪ ȳ) = res x̄ ∪ res ȳ` (`q = i + m ≥ 1`).

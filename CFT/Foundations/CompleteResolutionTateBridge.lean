@@ -268,6 +268,7 @@ section Negative
 
 variable {H : Type u} [Group H] [Fintype H]
 
+set_option backward.isDefEq.respectTransparency false in
 -- maxHeartbeats override retired (hygiene-heartbeats-27-3): the former
 -- `set_option maxHeartbeats 800000` was unnecessary -- this degree-0 `single`
 -- computation builds green at the 200000 default (measured by full-module
@@ -288,7 +289,9 @@ lemma diagonalSuccIsoFree_hom_single (g : Fin 1 → H) (a : k) :
         = a • MonoidAlgebra.single g (1 : k) by simp]
   rw [Rep.diagonalSuccIsoFree]
   simp only [Iso.trans_hom, Rep.hom_comp, Representation.IntertwiningMap.comp_apply,
-    Rep.mkIso_hom_hom, map_smul]
+    Rep.mkIso_hom_hom, Functor.mapIso_hom, Iso.symm_hom, Functor.Monoidal.μIso_inv,
+    Rep.δ_def, MonoidalCategory.tensorIso_hom, Rep.hom_ofHom, Rep.hom_tensorHom,
+    map_smul]
   change a • (Representation.leftRegularTensorTrivialIsoFree (Fin 0 → H))
       (((Representation.linearizeOfMulActionIso k H H).toIntertwiningMap.tensor
           (Representation.linearizeTrivialIso k H (Fin 0 → H)).toIntertwiningMap)
@@ -703,6 +706,7 @@ lemma tateComplexStandardXIso_comm_neg [DecidableEq H] (B : Rep k H) (n : ℕ) :
         (tateComplexStandardXIso B (Int.negSucc n)).hom := by
   exact (inhomogeneousChainsDualHomIso B).hom.comm (n + 1) n
 
+set_option backward.isDefEq.respectTransparency false in
 omit [Fintype H] in
 /-- Degree-0 evaluation of the positive bridge on a `single`.  For a 0-cochain
 `φ : (Fin 0 → H) → B` and basis vector `single g a ∈ X₀`, the transported map
@@ -718,20 +722,26 @@ lemma inhomogeneousCochainsStandardHomIso_hom_f_zero_single (B : Rep k H)
         (MonoidAlgebra.single g a) = a • B.ρ (g 0) (φ (default : Fin 0 → H)) := by
   -- Reduce the positive bridge to `isoStandardComplex.inv.f 0 ≫ freeLiftLEquiv.symm φ` by its
   -- stated component lemma, then evaluate on `single g a`.
-  rw [inhomogeneousCochainsStandardHomIso_hom_f]
+  rw [inhomogeneousCochainsStandardHomIso_hom_f, Rep.hom_comp,
+    Representation.IntertwiningMap.toLinearMap_apply, Representation.IntertwiningMap.comp_apply]
   have hs : (Rep.Hom.hom ((Rep.barComplex.isoStandardComplex k H).inv.f 0)) (MonoidAlgebra.single g
     a)
       = Finsupp.single (default : Fin 0 → H) (MonoidAlgebra.single (g 0) a) := by
     have hinv : (Rep.barComplex.isoStandardComplex k H).inv.f 0
-        = (Rep.diagonalSuccIsoFree k H 0).hom := rfl
+        = (Rep.diagonalSuccIsoFree k H 0).hom := by
+      simp [Rep.barComplex.isoStandardComplex]
     rw [hinv]
     exact diagonalSuccIsoFree_hom_single g a
-  -- `(Rep.freeLiftLEquiv …).symm φ` is `Rep.freeLift φ`, so after `hs` this is
-  -- `Representation.freeLift_single_single`.
-  exact (congrArg (Rep.Hom.hom ((Rep.freeLiftLEquiv k H (Fin 0 → H) B).symm φ)) hs).trans
-    (Representation.freeLift_single_single B.ρ (default : Fin 0 → H) (g 0) a
-      (fun j : Fin 0 → H => φ j))
+  rw [hs]
+  -- `(Rep.freeLiftLEquiv …).symm φ` is definitionally `Rep.freeLift φ`, so this is
+  -- `Representation.freeLift_single_single` up to defeq.  The flag stays: the statement
+  -- evaluates at `single g a` with `g : Fin 1 → H`, which is `(standardComplex k H).X 0` only
+  -- through Mathlib's `classifyingSpaceUniversalCover`, so the goal is not type-correct at
+  -- `.implicit` (measured: an API-lemma closer fails `rw` with exactly that diagnosis).
+  exact Representation.freeLift_single_single B.ρ (default : Fin 0 → H) (g 0) a
+    (fun j : Fin 0 → H => φ j)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Degree-0 evaluation of the negative bridge composed with the norm seam on a
 `single`.  For `F : (Fin 0 → H) →₀ B` (a group-homology 0-chain) and basis vector
 `single g a ∈ X₀`, precomposing the transported map `(dualHomChainsXIso B 0).symm F`
@@ -750,7 +760,10 @@ lemma dualHomChainsXIso_symm_hom_seam_single [DecidableEq H] (B : Rep k H) (F : 
         (MonoidAlgebra.single g a) = a • B.ρ.norm (F default) := by
   rw [dualHomChainsXIso_symm_hom_apply, dualHomChainsXEquiv_symm_apply,
     ← Category.assoc, completeSeam_comp_dualXIso_eq_norm k H,
-    Rep.hom_comp, Rep.hom_comp]
+    Rep.hom_comp, Rep.hom_comp,
+    Representation.IntertwiningMap.toLinearMap_apply,
+    Representation.IntertwiningMap.comp_apply,
+    Representation.IntertwiningMap.comp_apply]
   have hD : ∀ z : Fin 1 → H,
       (Rep.Hom.hom ((Rep.diagonalHomEquiv k H 0 B).symm (fun j : Fin 0 → H => F j)))
         (MonoidAlgebra.single z a) = a • B.ρ (z 0) (F default) := by
@@ -761,17 +774,14 @@ lemma dualHomChainsXIso_symm_hom_seam_single [DecidableEq H] (B : Rep k H) (F : 
     have harg : (fun i : Fin 0 => (z i.castSucc)⁻¹ * z i.succ) = (default : Fin 0 → H) :=
       funext (fun i => i.elim0)
     rw [harg]
-  -- `(Rep.standardComplex.xIso k H 0).hom` is the identity on `k[H¹]`, so the goal is `key`.
-  have key : (Rep.Hom.hom ((Rep.diagonalHomEquiv k H 0 B).symm (fun j : Fin 0 → H => F j)))
-      ((Rep.Hom.hom (Rep.norm (Rep.ofMulAction k H (Fin 1 → H)))) (MonoidAlgebra.single g a))
-      = a • B.ρ.norm (F default) := by
-    rw [Rep.norm_apply, Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum]
-    simp only [Representation.ofMulAction_single, hD]
-    rw [← Finset.smul_sum]
-    congr 1
-    rw [Representation.norm, LinearMap.coe_sum, Finset.sum_apply]
-    exact Equiv.sum_comp (Equiv.mulRight (g 0)) (fun t : H => B.ρ t (F default))
-  exact key
+  rw [show (Rep.Hom.hom (Rep.standardComplex.xIso k H 0).hom) (MonoidAlgebra.single g a)
+      = MonoidAlgebra.single g a from rfl, Rep.norm_apply, Representation.norm,
+    LinearMap.coe_sum, Finset.sum_apply, map_sum]
+  simp only [Representation.ofMulAction_single, hD]
+  rw [← Finset.smul_sum]
+  congr 1
+  rw [Representation.norm, LinearMap.coe_sum, Finset.sum_apply]
+  exact Equiv.sum_comp (Equiv.mulRight (g 0)) (fun t : H => B.ρ t (F default))
 
 set_option backward.isDefEq.respectTransparency false in
 set_option maxRecDepth 8000 in
@@ -856,6 +866,7 @@ example [DecidableEq H] (B : Rep k H) (n : ℤ) :
 
 variable [DecidableEq H]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise naturality square (non-negative degrees).**  The naturality of
 `tateComplexStandardHomIso` in the coefficient `H`-module at degree `n : ℕ`.
 Here both `tateComplex` and the Hom-complex over the complete standard resolution
@@ -875,13 +886,13 @@ lemma tateComplexStandardHomIso_naturality_f_ofNat {B C : Rep k H} (f : B ⟶ C)
   -- values by `f`), `(tateComplexStandardHomIso _).hom.f (n:ℤ) =`
   -- `(inhomogeneousCochainsStandardHomIso _).hom.f n`, and the RHS map component
   -- is postcomposition by `f`.
-  have key : ∀ h : (Fin n → H) → B,
-      ((inhomogeneousCochainsStandardHomIso C).hom.f n).hom (fun x => f.hom (h x))
-        = ((inhomogeneousCochainsStandardHomIso B).hom.f n).hom h ≫ f := fun h => by
-    rw [inhomogeneousCochainsStandardHomIso_hom_f, inhomogeneousCochainsStandardHomIso_hom_f,
-      freeLiftLEquiv_symm_naturality', Category.assoc]
-  exact ModuleCat.hom_ext (LinearMap.ext fun g => key g)
+  refine ModuleCat.hom_ext (LinearMap.ext fun g => ?_)
+  change ((inhomogeneousCochainsStandardHomIso C).hom.f n).hom (fun x => f.hom (g x))
+      = ((inhomogeneousCochainsStandardHomIso B).hom.f n).hom g ≫ f
+  rw [inhomogeneousCochainsStandardHomIso_hom_f, inhomogeneousCochainsStandardHomIso_hom_f,
+    freeLiftLEquiv_symm_naturality', Category.assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise naturality square (strictly-negative degrees).**  The naturality
 of `tateComplexStandardHomIso` in the coefficient `H`-module at degree
 `Int.negSucc n = -1-n`, where both complexes are defeq to the negative
@@ -906,19 +917,19 @@ lemma tateComplexStandardHomIso_naturality_f_negSucc {B C : Rep k H} (f : B ⟶ 
   have hf : ((tateComplexFunctor k H).map f).f (Int.negSucc n)
       = (groupHomology.chainsMap (MonoidHom.id H) f).f n := rfl
   rw [hB, hC, hf]
-  -- Reduce to the degreewise coefficient-naturality of the negative bridge; the right-hand
-  -- `Hom`-complex map is postcomposition by `f`.
-  have key : ∀ x : (groupHomology.inhomogeneousChains B).X n,
-      (dualHomChainsXEquiv C n).symm (((groupHomology.chainsMap (MonoidHom.id H) f).f n).hom x)
-        = (dualHomChainsXEquiv B n).symm x ≫ f := fun x => by
-    rw [dualHomChainsXEquiv_symm_apply, dualHomChainsXEquiv_symm_apply, Category.assoc]
-    congr 1
-    refine (Rep.diagonalHomEquiv k H n C).injective ?_
-    rw [LinearEquiv.apply_symm_apply]
-    funext i
-    rw [diagonalHomEquiv_comp_apply, LinearEquiv.apply_symm_apply]
-    simp [groupHomology.chainsMap_id_f_hom_eq_mapRange]
-  exact ModuleCat.hom_ext (LinearMap.ext fun x => key x)
+  -- Reduce to the degreewise coefficient-naturality of the negative bridge.
+  refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+  -- The right-hand `Hom`-complex map is postcomposition by `f`.
+  change (dualHomChainsXEquiv C n).symm
+        (((groupHomology.chainsMap (MonoidHom.id H) f).f n).hom x)
+      = (dualHomChainsXEquiv B n).symm x ≫ f
+  rw [dualHomChainsXEquiv_symm_apply, dualHomChainsXEquiv_symm_apply, Category.assoc]
+  congr 1
+  refine (Rep.diagonalHomEquiv k H n C).injective ?_
+  rw [LinearEquiv.apply_symm_apply]
+  funext i
+  rw [diagonalHomEquiv_comp_apply, LinearEquiv.apply_symm_apply]
+  simp [groupHomology.chainsMap_id_f_hom_eq_mapRange]
 
 /-- **Naturality of `tateComplexStandardHomIso` in the coefficient module.**
 Packages the Tate/complete-standard chain isomorphism as natural in the

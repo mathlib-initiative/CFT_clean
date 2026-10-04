@@ -100,26 +100,33 @@ description: |
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 10, "erw": 4, "change": 7, "respectTransparency": 9, "heartbeats_or_recdepth": 1}.
 
-  Session 2026-10-04 (worker) — COMPLETE. GATE PASS (`bash scripts/port-gate.sh`, full build 4762 jobs green, 0 warnings);
-  `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteResolutionTateBridge.lean` → rule 5 OK.
-  Counts before → after: set_option core 10 → 2 (respectTransparency 9 → 1, maxRecDepth 1 → 1); erw 4 → 0; change 7 → 5.
-  seamcheck (.lake/seams0.json → .lake/seams1.json): declared 8 → 1, hidden 10 → 17 (the 7 new hidden rows all have
-  `needs_ours = []`), hidden ours 1 → 1 (the pre-existing, inherited `dualHomChainsXIso_symm_comm` row, text unchanged).
-  The "annotation gap" in the description was already closed at filing time (occurrences ledger had entries for L271,
-  L790, rw, rw::1); the stale ones were deleted together with their markers.
+  Session 2026-10-04 (worker), revision 2 after reviewer request_changes — COMPLETE. GATE PASS (`bash scripts/port-gate.sh`,
+  full build green, 0 warnings); `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft
+  CFT/Foundations/CompleteResolutionTateBridge.lean` → rule 5 OK.
+  The first round's flag removals at sites 1, 7, 10, 11 (and the closer of 2) were repairs, not removals (TechDebt §8 absorber
+  test, §C18; PORT_STANDARD §4): the deleted `change` reappeared as a `have key` closed by a default-transparency terminal
+  `exact`, or the deleted `rw [show … from rfl]` became `exact key`. They are reverted; the flags are declared again with
+  refreshed occurrence reasons and top-level declared annotations (cause `upstream`, `ours = []`).
+  Counts before → after (honest): set_option core 10 → 7 (respectTransparency 9 → 6, maxRecDepth 1 → 1); erw 4 → 0;
+  change (tactic) 7 → 7. Reduction: the 4-lemma erw (sites 3-6). The 3 removed flags (sites 12, 13, 14) are RELOCATED
+  (PORT_STANDARD rule 6): their rows still fail `.implicit` on Mathlib-only constants and carry `<Module>::upstream::<decl>`.
+  seamcheck (.lake/crtb2.json, `--upstream superset`): declared 6, hidden 12 (11 with `needs_ours = []`; the 12th is the
+  pre-existing, inherited NOT-CAPTURED `dualHomChainsXIso_symm_comm` row naming `Rep.ofMulActionDualIso`, text unchanged,
+  cleared by the gate's uncaptured-ours check).
 
   Per-site outcome:
   | # | decl | outcome |
-  | 1 | diagonalSuccIsoFree_hom_single | flag removed → RELOCATED `upstream` (Mathlib has no single-generator `_apply` for `Rep.diagonalSuccIsoFree`; proof elaborates without flag, 7 now-unused simp args pruned) |
-  | 2-6 | inhomogeneousCochainsStandardHomIso_hom_f_zero_single | flag + all 4 erw removed → RELOCATED `upstream` (rewrite with the existing rfl lemma `inhomogeneousCochainsStandardHomIso_hom_f` instead of unfolding Mathlib's `inhomogeneousCochainsIso`; `hinv` by `rfl`; close by a `congrArg … |>.trans freeLift_single_single` term) |
-  | 7 | dualHomChainsXIso_symm_hom_seam_single | flag removed → RELOCATED `upstream` (`Rep.standardComplex.xIso`): computation stated as `key` on `Rep.ofMulAction`, closed by `exact key` |
-  | 8 | tateComplexStandardXIso_comm_seam (respectTransparency) | kept, annotation `construction` refreshed (residual CFT const `Rep.ofMulActionDualIso`, verdict api-lemma); removal attempt recorded in the annotation |
-  | 9 | tateComplexStandardXIso_comm_seam (maxRecDepth 8000) | kept, occurrence note refreshed: the culprit is the LHS `change`, NOT the hneg/hpos rfl's (they pass at default depth) |
-  | 10 | tateComplexStandardHomIso_naturality_f_ofNat | flag + 1 change removed → RELOCATED `upstream` (`Linear.rightComp`) |
-  | 11 | tateComplexStandardHomIso_naturality_f_negSucc | flag + 1 change removed → RELOCATED `upstream` (`Linear.rightComp`) |
-  | 12 | tateComplexStandardHomIso_naturality | flag removed (and the no-op `simp only [comp_f]`) → RELOCATED `upstream` (`tateComplexFunctor`, `(down ℤ).symm = up ℤ`; statement-level) |
-  | 13-14 | tateComplexStandardHomIso_homologyMap_naturality hL/hR | both inline flags removed → RELOCATED `upstream`; hL/hR are `(homologyMap_comp _ _ n).symm` terms (internal statements byte-identical) — the completeStandardHomComplexMap re-route was not needed |
-  No definition tagged, no new API lemma kept, so no new dashboard/definitions/ verdict; no retirement-map entry.
+  | 1 | diagonalSuccIsoFree_hom_single | KEPT (flag + the 7 simp args restored). Absorber test: `with_implicit (change …)` re-inserted at the first `change` FAILS ("'change' tactic failed … is not definitionally equal to target"), so the flagless version made the `change` absorb the simp work. Needs a Mathlib `diagonalSuccIsoFree_hom_single` apply lemma. |
+  | 2 | inhomogeneousCochainsStandardHomIso_hom_f_zero_single | KEPT flag (statement-level: `g : Fin 1 → H` is `(standardComplex).X 0` only through `classifyingSpaceUniversalCover`; measured: a flagless API-lemma closer via `Representation.freeLiftLEquiv_symm_apply` fails `rw` with "not type-correct under the `implicit` transparency level"). `hinv` by `simp [isoStandardComplex]` and the `rw [hs]; exact freeLift_single_single` closer restored. |
+  | 3-6 | ↑ erw [hom_ofHom, leftComp_apply, hom_comp, comp_apply] | REMOVED: `simp only [inhomogeneousCochainsStandardHomIso, …, inhomogeneousCochainsIso, …]` + erw replaced by `rw [inhomogeneousCochainsStandardHomIso_hom_f, Rep.hom_comp, IntertwiningMap.toLinearMap_apply, IntertwiningMap.comp_apply]` (stated rfl component lemma, plain rw) |
+  | 7 | dualHomChainsXIso_symm_hom_seam_single | KEPT (flagged `rw [show (standardComplex.xIso k H 0).hom … = … from rfl]` restored; needs a Mathlib `standardComplex.xIso` evaluation lemma) |
+  | 8 | tateComplexStandardXIso_comm_seam (respectTransparency) | KEPT, `construction` annotation refreshed (residual `Rep.ofMulActionDualIso`, verdict api-lemma) |
+  | 9 | tateComplexStandardXIso_comm_seam (maxRecDepth 8000) | KEPT; culprit is the LHS `change`, NOT the hneg/hpos rfl's |
+  | 10 | tateComplexStandardHomIso_naturality_f_ofNat | KEPT (flag + `change` restored). Not intrinsic: an API route via `tateComplexFunctor` simps lemmas, `linearYoneda_map_app`, `Linear.rightComp_apply` and a stated `tateComplexStandardHomIso.hom.f` ℕ-degree component lemma should remove it — not attempted here. |
+  | 11 | tateComplexStandardHomIso_naturality_f_negSucc | KEPT (flag + `change` restored); same API route as 10. |
+  | 12 | tateComplexStandardHomIso_naturality | RELOCATED (flag and no-op `simp only [comp_f]`); residual is the statement-level Mathlib defeq (`tateComplexFunctor` obj, `(down ℤ).symm = up ℤ`), `upstream::` annotation |
+  | 13-14 | tateComplexStandardHomIso_homologyMap_naturality hL/hR | RELOCATED both inline flags: hL/hR are `(homologyMap_comp _ _ n).symm` terms, close by `hL.trans (… .trans hR.symm)`; the only defeq is the one the statement forces; `upstream::` annotation |
+  No definition tagged, no new API lemma, so no new dashboard/definitions/ verdict; no retirement-map entry.
   Dead end for sites 8/9 (do not repeat): a clean-typed degree-0 core lemma `(dualHomChainsXIso B 0).symm.hom ≫
   (completeStandardHomComplex B).d (-1) 0 = B.tateNorm ≫ (inhomogeneousCochainsStandardHomIso B).hom.f 0` plus an rfl
   lemma `((completeStandardHomComplex B).d i j).hom ψ = (completeStandardComplex k H).d j i ≫ ψ` (both elaborate) makes
@@ -129,15 +136,17 @@ notes: |
   upstream basis-ext / evaluation lemma for `Rep.standardComplex.X 0` at `k[H¹]` types.
 
   Lessons:
-  - Next time, when a flag-only `rw`/`simp` step fails with "target expression is not type-correct under the `implicit`
-    transparency level" and the offending defeq is Mathlib's (here `(tateComplexFunctor k H).obj C` vs `tateComplex C`,
-    `standardComplex.X 0` vs `k[H¹]`), replace the step by a term (`(homologyMap_comp _ _ n).symm`, `h1.trans h2`) or by a
-    `key` lemma quantified over a clean-typed variable and closed with `exact … key x`: it drops the flag and the
-    `change`, and seamcheck then reports the row with `needs_ours = []` (annotate `<Module>::upstream::<decl>`).
+  - Next time, do not "remove" a flag by restating the flagged `change`/`rw [show … from rfl]` goal as a `have key` and closing
+    with a terminal `exact`: that is the §C18 repair pattern (seamcheck turns the declared row hidden; reviewers reject it).
+    Either rewrite to the key shape with stated lemmas and check the closer with
+    `set_option backward.isDefEq.respectTransparency true in with_implicit …`, or keep the flag declared.
+  - Watch for: `rw` failing with "motive/target is not type-correct at implicit" when the statement itself mixes
+    `(tateComplexFunctor k H).obj C` with `tateComplex C` (or `standardComplex.X 0` with `k[H¹]`); a term-mode Mathlib lemma
+    (`(homologyMap_comp _ _ n).symm`, `h₁.trans h₂`) is fine there only because that defeq is already forced by the statement.
   - Next time, before rewriting an iso component by unfolding a Mathlib construction (`groupCohomology.inhomogeneousCochainsIso`),
-    look for the project's own rfl component lemma (`inhomogeneousCochainsStandardHomIso_hom_f`): rewriting with it removed the
-    flag and a 4-lemma `erw` in one step.
-  - Watch for: removing a flag can leave `simp only` args silently unused (the later `change` does the work) — the
-    unusedSimpArgs linter fires and rule 5 fails until they are pruned.
+    look for the project's own rfl component lemma (`inhomogeneousCochainsStandardHomIso_hom_f`): rewriting with it removed a
+    4-lemma `erw` with plain `rw`.
+  - Watch for: removing a flag can leave `simp only` args silently unused because a later `change` absorbs their work — run
+    the absorber test (`with_implicit (change …)`, continuation lines re-indented past the `change` column) before pruning.
   - Measured: stripping all 9 respectTransparency flags at once and rebuilding the module (~5 s per build,
     `lake build CFT.Foundations.CompleteResolutionTateBridge`) gives the full per-site error list in one pass; do that first.

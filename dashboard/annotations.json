@@ -971,6 +971,14 @@
     "CFT.Foundations.ChangeOfGroup"
    ]
   },
+  "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_single": {
+   "cause": "port-defeq-debt",
+   "reason": "Load-bearing (re-measured in port-debt-foundations-completeresolutiontatebridge-1, revision 2): without the flag the proof still compiles, but only because the first `change` (through `Rep.diagonalSuccIsoFree` → `leftRegularTensorTrivialIsoFree` / `linearizeMap` / `LinearizeMonoidal.δ` / `Action.diagonalSuccIsoTensorTrivial`) then does the work of seven pruned simp arguments; the absorber test `with_implicit (change …)` at that site FAILS ('change tactic failed … is not definitionally equal to target'), so the deletion was a repair, not a removal. Flag and simp arguments restored. Mathlib has no `_apply` lemma for this iso on single generators.",
+   "fix": "Upstream: a Mathlib `Rep.diagonalSuccIsoFree_hom_single` simp lemma (the inverse formula exists in Mathlib's Resolution.lean under the same flag); then both `change`s become `rw`s and the flag deletes.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": []
+  },
   "CFT.Foundations.CompleteResolutionTateBridge::maxRecDepth=8000::tateComplexStandardXIso_comm_seam": {
    "cause": "elab-depth",
    "reason": "Load-bearing (re-measured in port-debt-foundations-completeresolutiontatebridge-1): without it the LHS `change` of the norm-seam square (unfolding `(completeStandardHomComplex B).d (-1) 0` to precomposition with `completeSeam` at a basis vector typed through `classifyingSpaceUniversalCover`) reaches maximum recursion depth; the hneg/hpos `rfl`s are NOT the cause (they elaborate at the default depth). Same removal attempt and residual as the companion respectTransparency entry.",
@@ -2065,6 +2073,30 @@
    ],
    "note": "derived-from-file-level"
   },
+  "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsStandardHomIso_hom_f_zero_single": {
+   "cause": "upstream",
+   "reason": "Load-bearing, statement-level: the statement evaluates a map out of `(Rep.standardComplex k H).X 0` at `MonoidAlgebra.single g a` with `g : Fin 1 → H`, which has that type only through Mathlib's `classifyingSpaceUniversalCover`; measured in port-debt-foundations-completeresolutiontatebridge-1 (revision 2): without the flag an API-lemma closer (`LinearEquiv.trans_symm`, `Representation.freeLiftLEquiv_symm_apply`, `Rep.homEquiv`) fails `rw` with 'The target expression is not type-correct under the `implicit` transparency level … argument g has type Fin 1 → H but is expected to have type ((classifyingSpaceUniversalCover H).obj (op { len := 0 })).V'. The 4-lemma `erw` and the unfolding of `groupCohomology.inhomogeneousCochainsIso` are gone (the proof now rewrites with the stated component lemma `inhomogeneousCochainsStandardHomIso_hom_f`).",
+   "fix": "Upstream: Mathlib evaluation / basis-extensionality lemmas for `Rep.standardComplex.X 0` typed at `k[H¹]`, and an `isoStandardComplex_inv_f` component lemma; then the closer can use `Representation.freeLiftLEquiv_symm_apply` + `freeLift_single_single` by `rw`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [
+    "CFT.Foundations.DiagonalHomEquivComp",
+    "CFT.Foundations.CompleteResolutionSeam",
+    "CFT.Foundations.CompleteResolutionSeamNorm"
+   ]
+  },
+  "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::dualHomChainsXIso_symm_hom_seam_single": {
+   "cause": "upstream",
+   "reason": "Load-bearing: the step `rw [show (Rep.Hom.hom (Rep.standardComplex.xIso k H 0).hom) (single g a) = single g a from rfl]` is Mathlib's `Rep.standardComplex.xIso k H 0` being the identity on `k[H¹]` only definitionally (no stated evaluation lemma). A have-and-`exact` restatement drops the flag but is a default-transparency terminal `exact` (rejected in review of port-debt-foundations-completeresolutiontatebridge-1), so the flagged form is kept.",
+   "fix": "Upstream: a Mathlib `Rep.standardComplex.xIso_hom_apply` (or `_hom_hom_single`) evaluation lemma; then `rw` with it and delete the flag.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [
+    "CFT.Foundations.DiagonalHomEquivComp",
+    "CFT.Foundations.CompleteResolutionSeam",
+    "CFT.Foundations.CompleteResolutionSeamNorm"
+   ]
+  },
   "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardXIso_comm_seam": {
    "cause": "construction",
    "reason": "Declared seam (flag + `maxRecDepth 8000`) kept after re-measurement in task port-debt-foundations-completeresolutiontatebridge-1: the only CFT-module constant in the (NOT-CAPTURED, superset) row is `Rep.ofMulActionDualIso` (namespace `Rep`, CFT.Foundations.DualStandardComplex; verdict api-lemma, dashboard/definitions/Rep.ofMulActionDualIso.json); every `CFT.Foundations.*` wrapper that used to appear (completeStandardComplex, completeStandardHomComplex, tateComplexStandardXIso, linYonedaObjMapIso, ...) is tagged and no longer named. Removal attempt (this task): flag and maxRecDepth both stripped, the two `change`s replaced by a clean-typed degree-0 core lemma (`(dualHomChainsXIso B 0).symm.hom ≫ (completeStandardHomComplex B).d (-1) 0 = B.tateNorm ≫ (inhomogeneousCochainsStandardHomIso B).hom.f 0`) plus a rfl evaluation lemma for the Hom-complex differential; the RHS branch and the term-mode outer proof elaborate, but the LHS closing step (unifying `(d (-1) 0 ∘ (dualHomChainsXIso B 0).symm) x` at a basis vector with `completeSeam ≫ …`) hits `maximum recursion depth` at default and a 200000-heartbeat `whnf` timeout even with the flag on, because the basis vector `g` from `MonoidAlgebra.lhom_ext'` is typed through Mathlib's `classifyingSpaceUniversalCover` (statement-level Mathlib defeq `Rep.standardComplex.X 0 = k[H¹]`), so neither `rw` nor `simp` can normalise the goal. Reverted; the residual is Mathlib's `standardComplex`/`ConnectData` defeq plus the api-lemma'd `Rep.ofMulActionDualIso`.",
@@ -2077,6 +2109,30 @@
     "CFT.Foundations.CompleteResolutionSeamNorm"
    ],
    "note": "derived-from-file-level"
+  },
+  "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_naturality_f_ofNat": {
+   "cause": "upstream",
+   "reason": "Load-bearing: after `ModuleCat.hom_ext`/`LinearMap.ext` the `change` reads the degree-`n` components of `(tateComplexFunctor k H).map f`, `tateComplexStandardHomIso` and the `NatTrans.mapHomologicalComplex (linearYoneda.map f)` app as the positive-bridge components, i.e. unfolds Mathlib's `tateComplexFunctor` / `linearYoneda` / `Linear.rightComp` at default. Not intrinsic: an API route through `tateComplexFunctor`'s simps lemmas, `linearYoneda_map_app`, `Linear.rightComp_apply`, `ModuleCat.hom_ofHom` and stated component lemmas of `tateComplexStandardHomIso.hom.f` at ℕ degrees should remove it; not done in port-debt-foundations-completeresolutiontatebridge-1 (a `have key` + terminal `exact` restatement was rejected in review as a repair).",
+   "fix": "Rewrite the goal with the Mathlib simps/API lemmas named in the reason plus a stated `tateComplexStandardHomIso_hom_f_ofNat` component lemma, so the closer matches syntactically; check with `set_option backward.isDefEq.respectTransparency true in with_implicit`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [
+    "CFT.Foundations.DiagonalHomEquivComp",
+    "CFT.Foundations.CompleteResolutionSeam",
+    "CFT.Foundations.CompleteResolutionSeamNorm"
+   ]
+  },
+  "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_naturality_f_negSucc": {
+   "cause": "upstream",
+   "reason": "Load-bearing: as for `_f_ofNat` at degree `Int.negSucc n`; the `change` reads the `linearYoneda`/`Linear.rightComp` component of the Hom-complex map as postcomposition by `f`. Not intrinsic (API route via `linearYoneda_map_app`, `Linear.rightComp_apply`); not done in port-debt-foundations-completeresolutiontatebridge-1 (a `have key` + terminal `exact` restatement was rejected in review as a repair). The `hB/hC/hf := rfl` ladder is pre-existing.",
+   "fix": "As for `_f_ofNat`: stated component lemmas for `tateComplexStandardHomIso.hom.f (Int.negSucc n)` and `(tateComplexFunctor k H).map f).f (Int.negSucc n)`, plus `linearYoneda_map_app` / `Linear.rightComp_apply`, then delete the flag and the `change`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [
+    "CFT.Foundations.DiagonalHomEquivComp",
+    "CFT.Foundations.CompleteResolutionSeam",
+    "CFT.Foundations.CompleteResolutionSeamNorm"
+   ]
   },
   "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateComplexCoindHomIso_naturality": {
    "cause": "transparency-drift",
@@ -4335,6 +4391,56 @@
   "task": "port-foundations-l04-1",
   "date": "2026-09-30"
  },
+ "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_single": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.diagonalSuccIsoFree",
+   "Representation.leftRegularTensorTrivialIsoFree",
+   "Action.diagonalSuccIsoTensorTrivial",
+   "Representation.LinearizeMonoidal.δ",
+   "Representation.linearizeMap"
+  ],
+  "note": "Declared seam (flag kept / restored in port-debt-foundations-completeresolutiontatebridge-1 revision 2), `ours = []`: Load-bearing (re-measured in port-debt-foundations-completeresolutiontatebridge-1, revision 2): without the flag the proof still compiles, but only because the first `change` (through `Rep.diagonalSuccIsoFree` → `leftRegularTensorTrivialIsoFree` / `linearizeMap` / `LinearizeMonoidal.δ` / `Action.diagonalSuccIsoTensorTrivial`) then does the work of seven pruned simp arguments; the absorber test `with_implicit (change …)` at that site FAILS ('change tactic failed … is not definitionally equal to target'), so the deletion was a repair, not a removal. Flag and simp arguments restored. Mathlib has no `_apply` lemma for this iso on single generators.",
+  "task": "port-debt-foundations-completeresolutiontatebridge-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::dualHomChainsXIso_symm_hom_seam_single": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.standardComplex.xIso"
+  ],
+  "note": "Declared seam (flag kept / restored in port-debt-foundations-completeresolutiontatebridge-1 revision 2), `ours = []`: Load-bearing: the step `rw [show (Rep.Hom.hom (Rep.standardComplex.xIso k H 0).hom) (single g a) = single g a from rfl]` is Mathlib's `Rep.standardComplex.xIso k H 0` being the identity on `k[H¹]` only definitionally (no stated evaluation lemma). A have-and-`exact` restatement drops the flag but is a default-transparency terminal `exact` (rejected in review of port-debt-foundations-completeresolutiontatebridge-1), so the flagged form is kept.",
+  "task": "port-debt-foundations-completeresolutiontatebridge-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsStandardHomIso_hom_f_zero_single": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barComplex.isoStandardComplex",
+   "TypeCat.endEquiv"
+  ],
+  "note": "Declared seam (flag kept / restored in port-debt-foundations-completeresolutiontatebridge-1 revision 2), `ours = []`: Load-bearing, statement-level: the statement evaluates a map out of `(Rep.standardComplex k H).X 0` at `MonoidAlgebra.single g a` with `g : Fin 1 → H`, which has that type only through Mathlib's `classifyingSpaceUniversalCover`; measured in port-debt-foundations-completeresolutiontatebridge-1 (revision 2): without the flag an API-lemma closer (`LinearEquiv.trans_symm`, `Representation.freeLiftLEquiv_symm_apply`, `Rep.homEquiv`) fails `rw` with 'The target expression is not type-correct under the `implicit` transparency level … argument g has type Fin 1 → H but is expected to have type ((classifyingSpaceUniversalCover H).obj (op { len := 0 })).V'. The 4-lemma `erw` and the unfolding of `groupCohomology.inhomogeneousCochainsIso` are gone (the proof now rewrites with the stated component lemma `inhomogeneousCochainsStandardHomIso_hom_f`).",
+  "task": "port-debt-foundations-completeresolutiontatebridge-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_naturality_f_negSucc": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Linear.rightComp"
+  ],
+  "note": "Declared seam (flag kept / restored in port-debt-foundations-completeresolutiontatebridge-1 revision 2), `ours = []`: Load-bearing: as for `_f_ofNat` at degree `Int.negSucc n`; the `change` reads the `linearYoneda`/`Linear.rightComp` component of the Hom-complex map as postcomposition by `f`. Not intrinsic (API route via `linearYoneda_map_app`, `Linear.rightComp_apply`); not done in port-debt-foundations-completeresolutiontatebridge-1 (a `have key` + terminal `exact` restatement was rejected in review as a repair). The `hB/hC/hf := rfl` ladder is pre-existing.",
+  "task": "port-debt-foundations-completeresolutiontatebridge-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardHomIso_naturality_f_ofNat": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Linear.rightComp"
+  ],
+  "note": "Declared seam (flag kept / restored in port-debt-foundations-completeresolutiontatebridge-1 revision 2), `ours = []`: Load-bearing: after `ModuleCat.hom_ext`/`LinearMap.ext` the `change` reads the degree-`n` components of `(tateComplexFunctor k H).map f`, `tateComplexStandardHomIso` and the `NatTrans.mapHomologicalComplex (linearYoneda.map f)` app as the positive-bridge components, i.e. unfolds Mathlib's `tateComplexFunctor` / `linearYoneda` / `Linear.rightComp` at default. Not intrinsic: an API route through `tateComplexFunctor`'s simps lemmas, `linearYoneda_map_app`, `Linear.rightComp_apply`, `ModuleCat.hom_ofHom` and stated component lemmas of `tateComplexStandardHomIso.hom.f` at ℕ degrees should remove it; not done in port-debt-foundations-completeresolutiontatebridge-1 (a `have key` + terminal `exact` restatement was rejected in review as a repair).",
+  "task": "port-debt-foundations-completeresolutiontatebridge-1",
+  "date": "2026-10-04"
+ },
  "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::tateComplexStandardXIso_comm_seam": {
   "cause": "construction",
   "needs": [
@@ -4358,38 +4464,6 @@
   ],
   "note": "Pre-existing declared seam of an already-landed module: the Hom-complex differential is read off the `rightOp.mapHomologicalComplex … .unop` composite. The definition is now tagged `@[implicit_reducible]` (verdict `tagged`)."
  },
- "CFT.Foundations.CompleteResolutionTateBridge::upstream::diagonalSuccIsoFree_hom_single": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.diagonalSuccIsoFree",
-   "Representation.leftRegularTensorTrivialIsoFree",
-   "Action.diagonalSuccIsoTensorTrivial",
-   "Representation.LinearizeMonoidal.δ",
-   "Representation.linearizeMap"
-  ],
-  "note": "Flag removed in port-debt-foundations-completeresolutiontatebridge-1 (RELOCATED, not reduced): the proof elaborates at default transparency with no flag (unused simp arguments pruned); the row still fails the `.implicit` re-check on Mathlib constants only (NOT-CAPTURED, superset of 80 non-convention constants, `ours = []`). Mathlib has no `_apply` lemma for `Rep.diagonalSuccIsoFree` on single generators, so the pre-existing `change`s step through `leftRegularTensorTrivialIsoFree` / `linearizeMap` / `LinearizeMonoidal.δ` / `Action.diagonalSuccIsoTensorTrivial` (Mathlib's own proof of the inverse formula in Resolution.lean uses the same flag). Upstream fix: a Mathlib `diagonalSuccIsoFree_hom_single` simp lemma.",
-  "task": "port-debt-foundations-completeresolutiontatebridge-1",
-  "date": "2026-10-04"
- },
- "CFT.Foundations.CompleteResolutionTateBridge::upstream::dualHomChainsXIso_symm_hom_seam_single": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.standardComplex.xIso"
-  ],
-  "note": "Flag removed in port-debt-foundations-completeresolutiontatebridge-1 (RELOCATED): the `rw [show … from rfl]` through `Rep.standardComplex.xIso` is gone; the computation is stated as `key` on `Rep.ofMulAction k H (Fin 1 → H)` and closes the goal by `exact`. Residual (captured): Mathlib's `Rep.standardComplex.xIso k H 0` is the identity on `k[H¹]` only definitionally; Mathlib states no evaluation lemma for it.",
-  "task": "port-debt-foundations-completeresolutiontatebridge-1",
-  "date": "2026-10-04"
- },
- "CFT.Foundations.CompleteResolutionTateBridge::upstream::inhomogeneousCochainsStandardHomIso_hom_f_zero_single": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.barComplex.isoStandardComplex",
-   "TypeCat.endEquiv"
-  ],
-  "note": "Flag and the 4-lemma `erw` removed in port-debt-foundations-completeresolutiontatebridge-1 (RELOCATED): the proof now rewrites with the stated rfl component lemma `inhomogeneousCochainsStandardHomIso_hom_f` instead of unfolding Mathlib's `groupCohomology.inhomogeneousCochainsIso`, and closes by a term. The row still fails `.implicit` on Mathlib constants only: the statement evaluates a map out of `(Rep.standardComplex k H).X 0` at `MonoidAlgebra.single g a` (`g : Fin 1 → H`), which is `k[H¹]` only through Mathlib's `classifyingSpaceUniversalCover`, and `Rep.barComplex.isoStandardComplex` is itself ill-typed at `.implicit` (its components `(diagonalSuccIsoFree k H i).symm` are typed at `free`/`diagonal`, not at `barComplex.X i`/`standardComplex.X i`).",
-  "task": "port-debt-foundations-completeresolutiontatebridge-1",
-  "date": "2026-10-04"
- },
  "CFT.Foundations.CompleteResolutionTateBridge::upstream::tateComplexStandardHomIso_homologyMap_naturality": {
   "cause": "upstream",
   "needs": [
@@ -4409,24 +4483,6 @@
    "ComplexShape.down"
   ],
   "note": "Flag removed in port-debt-foundations-completeresolutiontatebridge-1 (RELOCATED): the `simp only [HomologicalComplex.comp_f]` is gone, the degreewise lemmas close each component by `exact`. Residual (captured, `ours = []`): the port-source statement composes `(tateComplexFunctor k H).map f` (target `(tateComplexFunctor k H).obj C`) with `(tateComplexStandardHomIso C).hom` (source `tateComplex C`), and the un-reshaped `(down ℤ).symm` Hom-complex map with the `up ℤ` iso; both are Mathlib-definitional (`tateComplexFunctor` is `@[simps]`, not reducible; `(ComplexShape.down ℤ).symm = up ℤ` by rfl). Statement-level, cannot change.",
-  "task": "port-debt-foundations-completeresolutiontatebridge-1",
-  "date": "2026-10-04"
- },
- "CFT.Foundations.CompleteResolutionTateBridge::upstream::tateComplexStandardHomIso_naturality_f_negSucc": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.Linear.rightComp"
-  ],
-  "note": "Flag and one `change` removed in port-debt-foundations-completeresolutiontatebridge-1 (RELOCATED): proved as `key` over `x : (groupHomology.inhomogeneousChains B).X n` and closed by `ModuleCat.hom_ext`. Residual (captured): Mathlib's `Linear.rightComp` (the `linearYoneda` map) read at the `tateComplexFunctor` source; no CFT constant.",
-  "task": "port-debt-foundations-completeresolutiontatebridge-1",
-  "date": "2026-10-04"
- },
- "CFT.Foundations.CompleteResolutionTateBridge::upstream::tateComplexStandardHomIso_naturality_f_ofNat": {
-  "cause": "upstream",
-  "needs": [
-   "CategoryTheory.Linear.rightComp"
-  ],
-  "note": "Flag and one `change` removed in port-debt-foundations-completeresolutiontatebridge-1 (RELOCATED): the degreewise square is proved as `key` over clean-typed cochains `h : (Fin n → H) → B` with the stated component lemma `inhomogeneousCochainsStandardHomIso_hom_f` and closed by `ModuleCat.hom_ext`. Residual (captured): the statement types the RHS map as Mathlib's `linearYoneda` `Linear.rightComp` on `(standardComplex).linearYonedaObj`, read at the `tateComplexFunctor` source; no CFT constant.",
   "task": "port-debt-foundations-completeresolutiontatebridge-1",
   "date": "2026-10-04"
  },

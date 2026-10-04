@@ -316,7 +316,7 @@ def gallop (e : Expr) (n : IO.Ref Nat) (cur : NameSet) (cands : List Name) (unit
   every `ours` constant of `s0` (a superset of the load-bearing ones: it over-reports, never hides).
   Returned with the `superset` flag (row marker `hb-superset`). -/
 def minimise (env : Environment) (e : Expr) (s0 : NameSet) (n : IO.Ref Nat) (upstream : Bool := true)
-    (units : Nat := 400000) (hb : Bool := false) : MetaM (Option (List Name) × Option String × Bool) := do
+    (units : Nat := 400000) (hb : Bool := false) (overOurs : Bool := false) : MetaM (Option (List Name) × Option String × Bool) := do
   n.modify (· + 1)
   let sup ← run e .implicit none s0 (units := units)
   unless sup.isNone do return (none, sup, false)
@@ -327,6 +327,19 @@ def minimise (env : Environment) (e : Expr) (s0 : NameSet) (n : IO.Ref Nat) (ups
     if ours.isEmpty then return (some all, none, true)
     let up := ours.foldl (fun t x => t.erase x) s0
     if ← passes e n up units then return (some up.toList, none, true)
+    return (some all, none, true)
+  -- `--upstream superset-ours` (task gate-probe #2, default OFF): generalise the over-report of the `hb`
+  -- branch to EVERY ours-bearing captured row.  ONE block-all-ours check at the minimisation budget (200000,
+  -- as `gallop`'s leave-one-out) decides: it passes -> no `ours` is load-bearing (`needs_ours` empty, a
+  -- genuine elaboration with every `ours` def opaque was found); it fails or times out -> `s0` is returned,
+  -- so `needs_ours` is EVERY `ours` of `s0` (a superset of the load-bearing ones -- over-reports, never hides).
+  -- block-all-ours IS the definition of "this proof needs an `ours` def unfolded", so the gate verdict can
+  -- only shed `min`'s budget-induced false positives, never a real seam (a timeout counts as a fail).
+  if overOurs && !upstream then
+    let ours := all.filter (fun c => oursModule (declModule env c))
+    if ours.isEmpty then return (some all, none, true)
+    let up := ours.foldl (fun t x => t.erase x) s0
+    if ← passes e n up then return (some up.toList, none, true)
     return (some all, none, true)
   let s ← gallop e n s0 all
   return (some s.toList, none, false)
@@ -480,7 +493,7 @@ run_cmd Lean.Elab.Command.liftTermElabM do
         let dflt ← SeamCheck.run v .default (some ref) (units := budget)
         let s0 ← ref.get
         let nchk ← IO.mkRef 0
-        let (min?, supErr, superset) ← SeamCheck.minimise env v s0 nchk @@UPSTREAM@@ (units := budget) (hb := decide (rc > 0))
+        let (min?, supErr, superset) ← SeamCheck.minimise env v s0 nchk @@UPSTREAM@@ (units := budget) (hb := decide (rc > 0)) (overOurs := @@OVEROURS@@)
         let t2 ← IO.monoMsNow
         let nChecks ← nchk.get
         -- Ours-blocked `.default` check (`--uncaptured-ours-check-units`; @@BLOCKOURS@@ here, 0 = off; task
@@ -548,7 +561,8 @@ def render_template(module: str, assume: str, slice_: int = 0, nslices: int = 1,
     return (LEAN_TEMPLATE.replace("@@INTERNAL_NAME@@", INTERNAL_NAME_LEAN)
             .replace("@@MODULE@@", module).replace("@@ASSUME@@", assume)
             .replace("@@SLICE@@", str(slice_)).replace("@@NSLICES@@", str(nslices))
-            .replace("@@UPSTREAM@@", "false" if upstream == "superset" else "true")
+            .replace("@@UPSTREAM@@", "false" if upstream in ("superset", "superset-ours") else "true")
+            .replace("@@OVEROURS@@", "true" if upstream == "superset-ours" else "false")
             .replace("@@HB_RECHECK@@", str(max(0, int(hb_recheck))))
             .replace("@@BLOCKOURS@@", str(max(0, int(blockours))))
             .replace("@@MARKERS@@", mk).replace("@@FILECORE@@", "true" if file_core else "false"))
@@ -1239,9 +1253,12 @@ def main() -> None:
     ap.add_argument("--slice-threshold", type=int, default=SLICE_THRESHOLD,
                     help="split a module with more Prop declarations than this across Lean processes")
     ap.add_argument("--slice-size", type=int, default=SLICE_SIZE, help="target Prop declarations per slice")
-    ap.add_argument("--upstream", choices=("min", "superset"), default="min",
-                    help="minimise every FAIL row's load-bearing set (min, default), or leave a row whose recorded set "
-                         "has no `ours` constant unminimised (superset: faster; `needs_ours`, all the gate reads, is the same)")
+    ap.add_argument("--upstream", choices=("min", "superset", "superset-ours"), default="min",
+                    help="minimise every FAIL row's load-bearing set (min, default); or leave a row whose recorded set "
+                         "has no `ours` constant unminimised (superset: faster; `needs_ours`, all the gate reads, is the same); "
+                         "or also replace per-row minimisation of ours-bearing rows with ONE block-all-ours check "
+                         "(superset-ours: fastest; `needs_ours` empty iff the proof elaborates with every `ours` def opaque, "
+                         "else every `ours` of the recorded set -- over-reports, never hides; task gate-probe #2, default off)")
     ap.add_argument("--hb-recheck-units", type=int, default=0,
                     help="re-run the strict check of every HB-TIMEOUT row once at this budget (maxHeartbeats units, "
                          "e.g. 40000000); 0 (default) = off. The default 400000-unit budget is unchanged")

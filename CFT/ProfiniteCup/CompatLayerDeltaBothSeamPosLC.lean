@@ -60,7 +60,6 @@ variable {G : Type}
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
 -- PORT_DELTA_BOTH_HERE
-set_option maxHeartbeats 800000 in
 -- `maxHeartbeats`: the two-sided assembly composes the `profiniteLayerCup` unfolds,
 -- the finite-layer-connecting↔`TateCohomology.δ` bridge and the finite two-sided
 -- `CFT.Cup.tateCup_delta_both` under `respectTransparency false`; the per-step
@@ -378,7 +377,6 @@ lemma profiniteLayerCup_delta_both_ses
     exact (int_smul_eq_zsmul _ _ _).symm
 
 -- PORT_SEAM_POS_HERE
-set_option maxHeartbeats 400000 in
 -- `respectTransparency false`: the finite-layer defeq bridge to `profiniteLayerCup_delta_both`
 -- (the `Ĥ = H` comparison-iso cancellation on the seam `S` factor) exceeds the default
 -- `isDefEq` budget on the giant `Rep.quotientToInvariants`/layer-SES morphism types, exactly as in the

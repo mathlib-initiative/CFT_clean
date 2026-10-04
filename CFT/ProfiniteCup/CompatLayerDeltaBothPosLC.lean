@@ -105,7 +105,6 @@ lemma finiteLayerConnecting_isoGroupCohomology_ses
   rw [isoGroupCohomology_hom_eqToHom_congr SW.X₁ hj]
   simp only [eqToHom_trans_assoc]
 
-set_option maxHeartbeats 800000 in
 -- `maxHeartbeats 800000` + `respectTransparency false`: mirrors the neg/pos template
 -- `profiniteLayerCup_delta_both`.  The eventual proof composes `reassoc_of%` rewrites
 -- over the giant `Rep.quotientToInvariants`/layer-SES morphism types (comparison-iso `Ĥ = H` casts,
@@ -418,7 +417,6 @@ lemma profiniteLayerCup_delta_both_pos_neg_ses
     simp only [ModuleCat.hom_comp, ModuleCat.hom_smul, LinearMap.comp_apply, LinearMap.smul_apply]
     congr 1
     exact (int_smul_eq_zsmul _ _ _).symm
-set_option maxHeartbeats 400000 in
 -- `respectTransparency false`: the finite-layer defeq bridge to
 -- `profiniteLayerCup_delta_both_pos_neg` (the `Ĥ = H` comparison-iso cancellation on the
 -- seam `T` factor) exceeds the default `isDefEq` budget on the giant `Rep.quotientToInvariants`/layer-SES

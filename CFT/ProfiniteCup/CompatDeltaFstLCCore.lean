@@ -77,7 +77,6 @@ theorem unNormImageRepHom_comp_layerUniversalNormsSubtype (A A'' : Rep ℤ G)
     unNormImageRepHom A A'' g V ≫ layerUniversalNormsSubtype A'' V
       = layerUniversalNormsSubtype A V ≫ fixedRepMap A A'' g (V : Subgroup G) := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Mixed source-`\UN` right pairing square** (`.delta_left` right datum,
 `\UN`-column analogue of `fixedTensorPairing_sq_right`).  The middle mixed pairing
 `(jA ⊗ 𝟙) ≫ fixedTensorPairing φ_mid` postcomposed with the target fixed-layer map
@@ -113,7 +112,6 @@ theorem unLayerTensorPairing_sq_right (B : Rep ℤ G) {SC : ShortComplex (Rep �
   rw [Category.assoc, hsq, ← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
     ← hnat]
   rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc]
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Residual-inclusion naturality for the `\UN`-column left leg** (companion of
 `unNormImageRepHom_comp_layerUniversalNormsSubtype`).  The column inclusion
 `(unSurjColumn A A'' j V).f : A'(V) ↪ \UN_V(A)` followed by the universal-norm
@@ -146,7 +144,6 @@ theorem unSurjColumn_f_comp_layerUniversalNormsSubtype {k : Type} [CommRing k]
 -- `tateCup` across the `unLayerRep`/`layerUniversalNormsRep` and `S.map QTI`/`Rep.quotientToInvariants`
 -- defeq boundaries; the per-step `isDefEq` on the giant morphism types exceeds the default,
 -- and no transport-API route covers the layer-defeq straddle (as in `_delta_fst`/`_snd`).
-set_option maxHeartbeats 800000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Per-cofinal-`V` universal-norm-column first-variable δ-Leibniz core**
 (`prop:profinite-cup-compat` (iv), level-compact branch; `cf:tate-les-lc`(i)).

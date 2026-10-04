@@ -33,9 +33,12 @@ universe u
 
 section ResCupCompat
 
--- FACT-1 (finite-refactor): single canonical enumeration for every Fintype
--- demand in this file; statement binders generalized [Finite X] -> [Finite X].
-attribute [local instance] Fintype.ofFinite
+-- Single canonical enumeration for every `Fintype` demand in this file. The source carried a
+-- file-level `attribute [local instance] Fintype.ofFinite`, which the port standard (rule 1)
+-- forbids; a named `local instance` is `instanceReducible`, so it unfolds at `.implicit`
+-- transparency (same idiom as `CFT/ProfiniteCup/Compat.lean`).
+private noncomputable local instance instFintypeOfFiniteLocal (α : Type*) [Finite α] : Fintype α :=
+  Fintype.ofFinite α
 
 variable {k G : Type u} [CommRing k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -1840,7 +1843,6 @@ variable [TopologicalSpace k] [DiscreteTopology k]
 -- `erw` tensor-bifunctoriality rewrites over the giant profinite Tate limit/colimit
 -- objects (same template as the proved clause-(ii) `profiniteCup_compat_naturality`);
 -- genuine elaboration cost, not a loop — passes well under the 800000 policy cap.
-set_option maxHeartbeats 400000 in
 /-- **`prop:profinite-cup-compat` (iii), restriction part** — for an OPEN subgroup
 `H ≤ G`, restriction is a homomorphism for the cup product:
 `res(x̄ ∪ ȳ) = res x̄ ∪ res ȳ` (`q = i + m ≥ 1`).

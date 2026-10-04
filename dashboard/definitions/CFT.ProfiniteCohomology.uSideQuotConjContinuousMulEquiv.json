@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.uSideQuotConjContinuousMulEquiv",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResUSideColimitConjIntrinsic.lean",
+   "outcome": "WORKS: no consumer needs it unfolded any more",
+   "evidence": "seamcheck on CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic: before the tag (.lake/seams_ContinuousInfResUSideColimitConjIntrinsic.json) uSideQuotConj_desc, uSideQuotConj_contDesc, uSideLayerQuotConj_ordinary_square named it in `needs`; after the tags the gate's seamcheck (.lake/port-seams.json) lists no row needing it; targeted and full `lake build` green, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `QuotientGroup.congr` of the known conjugation with two continuity `Prop` fields; tagged in its defining module per PORT_STANDARD §5.",
+ "task": "port-profinitecohomology-l34-1",
+ "date": "2026-10-06"
+}

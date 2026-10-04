@@ -652,6 +652,27 @@
   "date": "2026-10-03",
   "minimised": true
  },
+ "CFT.ProfiniteCohomology.ContinuousInfResErrorLayerColim::backward.isDefEq.respectTransparency=false::errorLayerModuleIsoObj_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.finiteGroupCohomologyIso"
+  ],
+  "note": "Uncaptured row: the only `ours` constant left in its (unminimised) trace after tagging errorLayer / layerInfResRawInfl / errorLayerModuleIsoObj is finiteGroupCohomologyIso (verdict api-lemma, task port-profinitecohomology-l24-1). Declared rather than hidden because the gate's ours-blocked check of the hidden row ran out of budget (1 082 s, HB-TIMEOUT) and left the module UNMEASURED; the proof's `hL`/`hR` `rfl` steps identify the forgotten error-layer transition with `layerInfResRawInfl` and the u-side transition with `uSideInflationMap` (port-source's proof). Task port-profinitecohomology-l34-1."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic::backward.isDefEq.respectTransparency=false::uSideConj_rho_mem_relInvariants": {
+  "cause": "construction",
+  "needs": [
+   "ContRepresentation.relInvariants"
+  ],
+  "note": "Membership in `(discreteModel (res A)).ρ.relInvariants W` is read as membership in `Representation.invariants` of `res A` restricted to `W` (both `∀ w ∈ W, w • a = a`); relInvariants has an api-lemma verdict (mem_relInvariants, task port-slab-02-fix-3-1-1), but `rw [mem_relInvariants]` cannot be used here: the statement's `a : A.V` makes the rewrite elaborate the carrier as `↑A` without the discrete topology (failed to synthesize TopologicalSpace ↑A). Task port-profinitecohomology-l34-1."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResUSideColimitConjIntrinsic::backward.isDefEq.respectTransparency=false::uSideLayerQuotConj_ordinary_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.layerGroupEquiv"
+  ],
+  "note": "port-source's ordinary-cohomology square; the group identity `hHom` reads `layerGroupEquiv ⟦u⟧` as `⟦u⟧` through two `show … from rfl` steps (layerGroupEquiv: verdict api-lemma, `layerGroupEquiv_mk`, task port-profinitecohomology-l07-2; repointing those steps is left to the dashboard's restructure pass). The marker also covers the final `erw [Representation.IntertwiningMap.comp_apply]` (sweep_erw: `rw` fails). Task port-profinitecohomology-l34-1."
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [

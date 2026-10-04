@@ -139,6 +139,7 @@ private theorem errorLayerNaturalityCancel {C : Type*} [Category C]
     rw [Category.assoc, ← Category.assoc fPinv, hid, Category.id_comp]
   rw [hR, ← Category.assoc, hsq, Category.assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Naturality of the termwise iso** `errorLayerModuleIsoObj`: the error-layer
 inflation `layerInfResRawInfl` (underlying `errorLayer.map`) and the `↥U`-side

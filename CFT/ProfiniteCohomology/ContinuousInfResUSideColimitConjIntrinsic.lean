@@ -313,6 +313,7 @@ noncomputable def uSideQuotConjCoeffLinearEquiv :
       simp only [LinearMap.comp_apply, LinearMap.coe_restrict_apply, LinearMap.id_coe, id_eq]
       rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply])
 
+set_option backward.isDefEq.respectTransparency false in
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- σ-conjugation `a ↦ τ · a` preserves the relative invariants `A^W` of the discrete model
 (the carrier of `(TopRep.relInvariantsFunctor k W).obj (discreteModel (res A))`); the
@@ -653,6 +654,7 @@ theorem uSideLayerQuotConj_ordinary :
   exact congrArg _ (ContinuousCohomology.map_congr (ContinuousMonoidHom.ext fun _ => rfl)
     (by ext x; rfl) n)
 
+set_option backward.isDefEq.respectTransparency false in
 omit [TopologicalSpace k] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **The ordinary-cohomology finite-quotient square** (`triviality-…-1-1-1-1-3-1`):
 the ordinary layer transport `layerTransportMap` intertwines the ordinary

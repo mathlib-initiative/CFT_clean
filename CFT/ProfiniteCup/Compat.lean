@@ -76,6 +76,9 @@ limit projection `tateProfiniteπ` on the Tate factor and postcomposed with the
 level-`U` coprojection into the target (the profinite reflection of
 `x ∪ y = inf(x_U ∪ y_U)`). -/
 -- blueprint.tex prop:profinite-cup-compat (i) (finite-layer characterization of the profinite cup)
+-- `@[implicit_reducible]`: a transparent predicate abbreviation (a `∀ U, _ = _`); consumers
+-- apply it to a layer `U`, which must unfold it.
+@[implicit_reducible]
 def IsProfiniteCupPairing {k G : Type u} [CommRing k]
     [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [TotallyDisconnectedSpace G]
@@ -110,6 +113,9 @@ The both-negative regime (`p ≤ 0`, `q ≤ 0`) cannot occur at target degree
 `p + q = 2`, so no clause is needed for it. -/
 -- blueprint.tex prop:profinite-cup-compat (v)/(v′)
 -- (general-degree finite-layer characterization of the evaluation cup, m+q=2)
+-- `@[implicit_reducible]`: a transparent predicate abbreviation (a conjunction of
+-- layer clauses); consumers project and apply its clauses, which must unfold it.
+@[implicit_reducible]
 def IsProfiniteEvalCupPairing {k G : Type u} [CommRing k]
     [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [TotallyDisconnectedSpace G]
@@ -675,6 +681,9 @@ theorem profiniteCup_compat_naturalityPos (C A' B' C' : Rep k G)
 `(res A) ⊗ (res B) ⟶ res C` of `H`-modules underlying `φ` (restriction is
 monoidal, so it carries the same underlying `k`-linear map). -/
 -- blueprint.tex prop:profinite-cup-compat (iii) (restriction of the pairing to H)
+-- `@[implicit_reducible]`: a transparent wrapper — `Rep.ofHom` of the known underlying
+-- linear map of `φ`.
+@[implicit_reducible]
 noncomputable def resCupPairing (H : Subgroup G) (C : Rep k G) (φ : A ⊗ B ⟶ C) :
     Rep.res H.subtype A ⊗ Rep.res H.subtype B ⟶ Rep.res H.subtype C :=
   Rep.ofHom ⟨φ.hom.toLinearMap, fun h => φ.hom.2 (H.subtype h)⟩

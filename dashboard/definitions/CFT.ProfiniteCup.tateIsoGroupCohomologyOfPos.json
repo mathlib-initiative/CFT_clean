@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.tateIsoGroupCohomologyOfPos",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "new definition (task port-profinitecup-l47-1-2), declared `@[implicit_reducible]` with the rfl API lemmas `tateIsoGroupCohomologyOfPos_hom` / `_inv`; consumers rewrite with `profiniteLayerCup_eq_tateCup`, `_hom_eqToHom`, `_hom_δ`, `_hom_finiteLayerConnecting` instead of unfolding it.",
+   "outcome": "the three repointed consumers (CompatDeltaFstLCCore, CompatLayerDeltaBothPosLC, CompatLayerDeltaBothSeamPosLC) build; seamcheck does not list it in any load-bearing set",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.CompatDeltaFstLCCore (needs_ours of the lc_core row: tensorCoeff only)"
+  }
+ ],
+ "reason": "Transparent wrapper: `eqToIso (congrArg (tateCohomology X) (Int.toNat_of_nonneg _).symm) ≪≫ tateCohomologyIsoGroupCohomology X n.toNat` — an iso composite of a degree eqToIso and the (already tagged) Foundations comparison iso, no data of its own.",
+ "task": "port-profinitecup-l47-1-2",
+ "date": "2026-10-04"
+}

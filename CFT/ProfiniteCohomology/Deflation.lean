@@ -5191,6 +5191,10 @@ noncomputable def normShortComplexHomologyToHomologyZero (A : Rep k G) :
     ≫ (modifiedHomologyZeroIsoNormShortComplexH A).inv
     ≫ modifiedHomologyZeroToHomologyZero A
 
+-- A composite of three named maps: a transparent wrapper, declared `implicit_reducible`
+-- (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+attribute [implicit_reducible] normShortComplexHomologyToHomologyZero
+
 /-- **Element characterization of the seam refinement map.**
 
 The seam map `normShortComplexHomologyToHomologyZero` sends the homology class
@@ -5739,6 +5743,11 @@ noncomputable def tateSnakeHomF₀ {T : ShortComplex (Rep k G)} (hT : T.ShortExa
     (by decide) (by decide) (by decide)
     ((ComplexShape.up ℤ).prev_eq' (by decide)) ((ComplexShape.up ℤ).next_eq' (by decide))
 
+-- A `ShortComplex.Hom` literal of three named isos (the comm fields are proofs): a transparent
+-- wrapper, declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in
+-- `dashboard/definitions/`).
+attribute [implicit_reducible] tateSnakeHomF₀
+
 /-- **`f₁`: the source-opcycles (degree `-2`, in range) row** of the negative-seam
 `SnakeInput.Hom` as a `ShortComplex.Hom`, each `τᵢ` the in-range
 `tateInRangeOpcyclesIso` `.inv` and comm squares from
@@ -5846,6 +5855,10 @@ noncomputable def tateSnakeHom {T : ShortComplex (Rep k G)} (hT : T.ShortExact) 
   comm₂₃ := by
     refine ShortComplex.hom_ext _ _ ?_ ?_ ?_ <;>
       exact tateSnakeComm₂₃Component _
+
+-- A `SnakeInput.Hom` literal of named rows (the comm fields are proofs): a transparent wrapper,
+-- declared `implicit_reducible` (PORT_STANDARD.md §3 rule 3; verdict in `dashboard/definitions/`).
+attribute [implicit_reducible] tateSnakeHom
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Seam δ transport equation** (deliverable of task

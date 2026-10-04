@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l44-1
 title: "Port 1 ProfiniteCup module(s), import level 44, slab 17: LayerColumnDeltaProfinitePi"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l15-3, port-classformations-l17-1, port-classformations-l38-1, port-classformations-l41-3, port-classformations-l42-3, port-profinitecup-l43-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -54,3 +54,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 44).
+  Session 1 (2026-10-04): ported CFT/ProfiniteCup/LayerColumnDeltaProfinitePi.lean; GATE PASS,
+  0 seams of ours (hidden or declared), 0 erw, no map entries.
+  - Retired name: `CFT.Foundations.tateCohomologyFunctor` -> Mathlib `tateCohomologyFunctor` (map row).
+  - Seams removed, not declared: `flexibility_hom_comp_flexibilityLimitπ_inclusion` (`have := rfl` on
+    `flexibility.inv` -> existing `flexibility_inv`); `tateδZero_comp_tateProfiniteπ` (`show … from rfl`
+    -> `rw [tateδZero, tateδZeroSnake]`); `unSnakeδFactoredLimit_comp_unSnakeTargetProj` (defeq match
+    through `legTargetEq` + `rfl` -> `rw [unSnakeδFactoredLimit, unSnakeTargetProj]`,
+    `Iso.hom_inv_id_assoc`, `limMap_π`, `rw [unSnakeδFactoredNatTrans]`; `hsrc` now via Mathlib's
+    `Functor.Initial.limitIso_inv` + `limit.pre_π`); `tateδZeroSnakeTargetIso_hom_comp_tateProfiniteπ_zero`
+    (unfolding `projA_U_quot`/`deflationLayerFurtherQuot` in simp -> `projA_U_quot_mk` + new API lemma
+    `deflationLayerFurtherQuot_mk` in TateProfiniteZeroDeflationProjBridge.lean; verdict file written).
+    Its file-level `respectTransparency` marker dropped (not needed), heartbeats 800000 -> 400000
+    (measured: 200000 times out), and its `erw` became `rw` once the API rewrites ran first.
+  - `legTargetEq` (private, port-source) kept although no longer used (no deletions).
+  - `residualToLayerTate` keeps its unused `hA'` binder (statement) under a decl-level
+    `set_option linter.unusedVariables false in`.
+  Lessons:
+  - Next time, before keeping an `erw`, first replace any `simp only [<our def>]` unfolding upstream of it
+    by the def's `_mk`/`_apply` API lemma: here the `erw` (rw "pattern not found" on
+    `cokernel_π_cokernelIsoRangeQuotient_hom_apply`) became a plain `rw` once `projA_U_quot`/
+    `deflationLayerFurtherQuot` stopped being unfolded, and the heartbeat ceiling halved.
+  - Next time, replace a `show X = <body> from rfl` / `exact`-through-combinator defeq match of a
+    composite def with `rw [<def>]` (its equation lemma): seam-free and shorter; for a `where`-built
+    `NatTrans`, `rw [<def>]` after `limMap_π` exposes `.app` by projection reduction.
+  - Watch for `Functor.Initial.limitIso`: Mathlib has `@[simps!]` `Functor.Initial.limitIso_inv`
+    (= `limit.pre`), so `rw [Functor.Initial.limitIso_inv, limit.pre_π]` replaces an `exact limit.pre_π`
+    that only typechecked by unfolding `limitIso` (seamcheck reported DEFAULT-FAIL/uncaptured on it).

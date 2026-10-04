@@ -250,9 +250,9 @@ theorem profiniteLayerCup_coeff_naturality
       profiniteLayerCup A B C φ i m hm hq U ≫
         (groupCohomology.functor k (G ⧸ (U : Subgroup G)) (i + m).toNat).map
           (fixedRepMap C C' fC (U : Subgroup G)) := by
-  haveI hUn : (U : Subgroup G).Normal := U.isNormal'
-  haveI : NeZero m.toNat := ⟨by omega⟩
-  haveI : NeZero (i + m).toNat := ⟨by omega⟩
+  have hUn : (U : Subgroup G).Normal := U.isNormal'
+  have : NeZero m.toNat := ⟨by omega⟩
+  have : NeZero (i + m).toNat := ⟨by omega⟩
   have hm' : ((m.toNat : ℤ)) = m := Int.toNat_of_nonneg (by omega)
   have hq' : (((i + m).toNat : ℤ)) = i + m := Int.toNat_of_nonneg (by omega)
   -- The layer coefficient pairings on `Rep k (G/U)`.
@@ -277,16 +277,20 @@ theorem profiniteLayerCup_coeff_naturality
   have hbrB :
       (groupCohomology.functor k (G ⧸ (U : Subgroup G)) m.toNat).map
             (fixedRepMap B B' fB (U : Subgroup G)) ≫
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B' (U : Subgroup G)) m.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B' (U : Subgroup G))
+              m.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)]))
-        = ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat).inv ≫
+        = ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (U : Subgroup G))
+            m.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
           (tateCohomologyFunctor m).map (fixedRepMap B B' fB (U : Subgroup G)) := by
     have hnat :
         (groupCohomology.functor k (G ⧸ (U : Subgroup G)) m.toNat).map
               (fixedRepMap B B' fB (U : Subgroup G)) ≫
-            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B' (U : Subgroup G)) m.toNat).inv
-          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat).inv ≫
+            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B' (U : Subgroup G))
+                m.toNat).inv
+          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (U : Subgroup G))
+              m.toNat).inv ≫
             (tateCohomologyFunctor ((m.toNat : ℤ))).map
               (fixedRepMap B B' fB (U : Subgroup G)) := by
       have h := (TateCohomology.isoGroupCohomology (R := k) (G := G ⧸ (U : Subgroup G))
@@ -317,16 +321,20 @@ theorem profiniteLayerCup_coeff_naturality
   have hbrC :
       (tateCohomologyFunctor (i + m)).map (fixedRepMap C C' fC (U : Subgroup G)) ≫
           eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i + m)]) ≫
-            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C' (U : Subgroup G)) (i + m).toNat).hom
+            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C' (U : Subgroup G))
+                (i + m).toNat).hom
         = eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i + m)]) ≫
-          (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (i + m).toNat).hom ≫
+          (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
+              (i + m).toNat).hom ≫
             (groupCohomology.functor k (G ⧸ (U : Subgroup G)) (i + m).toNat).map
               (fixedRepMap C C' fC (U : Subgroup G)) := by
     have hnat :
         (tateCohomologyFunctor ((i + m).toNat : ℤ)).map
               (fixedRepMap C C' fC (U : Subgroup G)) ≫
-            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C' (U : Subgroup G)) (i + m).toNat).hom
-          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (i + m).toNat).hom ≫
+            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C' (U : Subgroup G))
+                (i + m).toNat).hom
+          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
+              (i + m).toNat).hom ≫
             (groupCohomology.functor k (G ⧸ (U : Subgroup G)) (i + m).toNat).map
               (fixedRepMap C C' fC (U : Subgroup G)) :=
       tateCohomologyFunctor_map_comp_isoGroupCohomology
@@ -339,7 +347,8 @@ theorem profiniteLayerCup_coeff_naturality
                 = tateCohomology (Rep.quotientToInvariants C' (U : Subgroup G)) ((i + m).toNat : ℤ))
           = eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i + m)] :
               tateCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (i + m)
-                = tateCohomology (Rep.quotientToInvariants C (U : Subgroup G)) ((i + m).toNat : ℤ)) ≫
+                = tateCohomology (Rep.quotientToInvariants C (U : Subgroup G))
+                    ((i + m).toNat : ℤ)) ≫
             (tateCohomologyFunctor ((i + m).toNat : ℤ)).map
               (fixedRepMap C C' fC (U : Subgroup G)) := by
       rw [Functor.congr_hom (congrArg (tateCohomologyFunctor (R := k)
@@ -357,11 +366,13 @@ theorem profiniteLayerCup_coeff_naturality
             (fixedRepMap B B' fB (U : Subgroup G))) ≫
         MonoidalCategory.tensorHom
           (𝟙 (tateCohomology (Rep.quotientToInvariants A' (U : Subgroup G)) i))
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B' (U : Subgroup G)) m.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B' (U : Subgroup G))
+              m.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)]))
       = MonoidalCategory.tensorHom
           (𝟙 (tateCohomology (Rep.quotientToInvariants A (U : Subgroup G)) i))
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (U : Subgroup G))
+              m.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
         MonoidalCategory.tensorHom
           ((tateCohomologyFunctor i).map (fixedRepMap A A' fA (U : Subgroup G)))
@@ -407,7 +418,7 @@ theorem profiniteLayerCupPos_coeff_naturality
       profiniteLayerCupPos A B C φ p q hp hq U ≫
         (groupCohomology.functor k (G ⧸ (U : Subgroup G)) (p + q).toNat).map
           (fixedRepMap C C' fC (U : Subgroup G)) := by
-  haveI : NeZero p.toNat := ⟨by omega⟩
+  have : NeZero p.toNat := ⟨by omega⟩
   have hp' : ((p.toNat : ℤ)) = p := Int.toNat_of_nonneg (by omega)
   -- Bridge on the *first* positive factor `A`: the `groupCohomology`-level
   -- coefficient map, threaded through `Ĥ = H` (`isoGroupCohomology`) and the
@@ -416,16 +427,20 @@ theorem profiniteLayerCupPos_coeff_naturality
   have hbrA :
       (groupCohomology.functor k (G ⧸ (U : Subgroup G)) p.toNat).map
             (fixedRepMap A A' fA (U : Subgroup G)) ≫
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (U : Subgroup G)) p.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (U : Subgroup G))
+              p.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ p)]))
-        = ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) p.toNat).inv ≫
+        = ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G))
+            p.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ p)])) ≫
           (tateCohomologyFunctor p).map (fixedRepMap A A' fA (U : Subgroup G)) := by
     have hnat :
         (groupCohomology.functor k (G ⧸ (U : Subgroup G)) p.toNat).map
               (fixedRepMap A A' fA (U : Subgroup G)) ≫
-            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (U : Subgroup G)) p.toNat).inv
-          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) p.toNat).inv ≫
+            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (U : Subgroup G))
+                p.toNat).inv
+          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G))
+              p.toNat).inv ≫
             (tateCohomologyFunctor ((p.toNat : ℤ))).map
               (fixedRepMap A A' fA (U : Subgroup G)) := by
       have h := (TateCohomology.isoGroupCohomology (R := k) (G := G ⧸ (U : Subgroup G))
@@ -464,11 +479,13 @@ theorem profiniteLayerCupPos_coeff_naturality
           ((groupCohomology.functor k (G ⧸ (U : Subgroup G)) q.toNat).map
             (fixedRepMap B B' fB (U : Subgroup G))) ≫
         MonoidalCategory.tensorHom
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (U : Subgroup G)) p.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (U : Subgroup G))
+              p.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ p)]))
           (𝟙 (groupCohomology (Rep.quotientToInvariants B' (U : Subgroup G)) q.toNat))
       = MonoidalCategory.tensorHom
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) p.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G))
+              p.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ p)]))
           (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) q.toNat)) ≫
         MonoidalCategory.tensorHom
@@ -495,7 +512,8 @@ theorem tensorCoeff_pairing_compat {A X Y C₁ C₂ : Rep k G}
     MonoidalCategory.tensorHom (𝟙 (Rep.quotientToInvariants A U)) (fixedRepMap X Y fX U) ≫
         (tensorCoeff A Y U ≫ fixedRepMap (A ⊗ Y) C₂ φ U) =
       (tensorCoeff A X U ≫ fixedRepMap (A ⊗ X) C₁ ψ U) ≫ fixedRepMap C₁ C₂ fC U := by
-  have hid : (𝟙 (Rep.quotientToInvariants A U)) = fixedRepMap A A (𝟙 A) U := (fixedRepMap_id A U).symm
+  have hid : (𝟙 (Rep.quotientToInvariants A U)) = fixedRepMap A A (𝟙 A) U :=
+      (fixedRepMap_id A U).symm
   rw [hid, ← Category.assoc, tensorCoeff_naturality A X A Y (𝟙 A) fX, Category.assoc,
     ← fixedRepMap_comp, h, fixedRepMap_comp, ← Category.assoc]
 
@@ -699,8 +717,8 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
         = MonoidalCategory.tensorHom f (𝟙 Z) ≫ MonoidalCategory.tensorHom (𝟙 Y) g := by
     intro X Y Z W f g
     rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]
-  haveI : IsTopologicalGroup H := inferInstance
-  haveI : TotallyDisconnectedSpace H := inferInstance
+  have : IsTopologicalGroup H := inferInstance
+  have : TotallyDisconnectedSpace H := inferInstance
   have hm' : ¬ m ≤ 0 := by omega
   have hq' : ¬ (i + m) ≤ 0 := by omega
   -- **Per-layer core** (valid for open normal `U ⊆ H`): the projection-formula
@@ -715,7 +733,7 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
           (MonoidalCategory.tensorHom (tateProfiniteCor A H hH i)
               (𝟙 (tateProfinite B m)) ≫ pairing) := by
     intro U hUH
-    haveI : (U : Subgroup G).Normal := U.isNormal'
+    have : (U : Subgroup G).Normal := U.isNormal'
     set V : OpenNormalSubgroup H := restrictionONS H U with hVdef
     -- Pin the `H ⧸ U.subgroupOf H` finite-quotient instance to the SAME one the
     -- goal carries (via `tateProfiniteπ (res A) i hi V`'s codomain), namely
@@ -816,8 +834,8 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
   have hWH : (W : Subgroup G) ≤ H :=
     le_trans (by exact_mod_cast hWW₀) hW₀le
   have hWUsub : (W : Subgroup G) ≤ (U : Subgroup G) := by exact_mod_cast hWU
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (W : Subgroup G).Normal := W.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (W : Subgroup G).Normal := W.isNormal'
   -- Factor the level-`U` coprojection through the level-`W` one via the
   -- `groupCohomology`-typed inflation transition `inflationMap` (definitionally the
   -- `finiteLayerSystem` transition, but with a matching domain type).
@@ -996,8 +1014,8 @@ lemma tateProfiniteδSeam_peel
             (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) 1).hom
         ≫ colimit.ι (finiteLayerSystem S.X₁ 1) (Opposite.op W)
         ≫ eqToHom (tateProfinite_of_pos S.X₁ 1 (by norm_num)).symm := by
-  haveI : (U₀ : Subgroup G).Normal := U₀.isNormal'
-  haveI : (W : Subgroup G).Normal := W.isNormal'
+  have : (U₀ : Subgroup G).Normal := U₀.isNormal'
+  have : (W : Subgroup G).Normal := W.isNormal'
   -- Finite deflate–boundary–inflate square at layer `W`:
   --   `tateδ_W = layerDeflationTateZero ≫ (tateδ_{U₀} ≫ tateInflationMapH1)`.
   have hmor := layerδ_eq_deflation_comp S hS U₀ h₁ h₂ h₃ (Opposite.op ⟨W, hW⟩) hW
@@ -1145,7 +1163,8 @@ lemma finiteLayerConnecting_isoGroupCohomology
     eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ n)] :
           tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) n =
             tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) (n.toNat : ℤ)) ≫
-        (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+        (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₃
+            (W : Subgroup G))
             n.toNat).hom ≫
           (finiteLayerConnectingNatTrans S hS U₀ h₁ h₂ h₃ n hn).app (Opposite.op ⟨W, hW⟩) =
       TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ W hW) n ≫
@@ -1153,7 +1172,8 @@ lemma finiteLayerConnecting_isoGroupCohomology
             tateCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (n + 1) =
               tateCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
                 ((n + 1).toNat : ℤ)) ≫
-          (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
+          (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
+              (W : Subgroup G))
             (n + 1).toNat).hom := by
   have hj : n.toNat + 1 = (n + 1).toNat := by omega
   have hnn : ((n.toNat : ℤ)) = n := Int.toNat_of_nonneg (by omega)
@@ -1181,11 +1201,11 @@ lemma finiteLayerConnecting_isoGroupCohomology
   rw [reassoc_of% (tateδ_eqToHom_congr (layerShortExact S hS U₀ h₁ h₂ h₃ W hW) hnn.symm)]
   -- Reconcile the `n.toNat + 1` / `(n+1).toNat` index casts on the comparison iso.
   rw [isoGroupCohomology_hom_eqToHom_congr SW.X₁ hj]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
+  simp only [eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]
 
--- `respectTransparency false`: the finite-layer objects `Rep.quotientToInvariants S.Xⱼ W` and the layer-SES
--- objects `(S.map (quotientToInvariantsFunctor W)).Xⱼ` are definitionally—but not
+-- `respectTransparency false`: the finite-layer objects `Rep.quotientToInvariants S.Xⱼ W` and the
+-- layer-SES objects `(S.map (quotientToInvariantsFunctor W)).Xⱼ` are definitionally—but not
 -- syntactically—equal, and the `tateδ`/`isoGC` bridge straddles that boundary; the higher
 -- defeq transparency (as in Mathlib's `quotientToInvariantsFunctor`) lets `rw`/`simp` see
 -- through it.
@@ -1220,20 +1240,22 @@ private lemma profiniteLayerCup_delta_snd
         (profiniteLayerCup A SB.X₃ SC.X₃ φ'' i m hm hq W ≫
           (finiteLayerConnectingNatTrans SC hSC UC hC₁ hC₂ hC₃ (i + m) hq).app
               (Opposite.op ⟨W, hWC⟩) ≫
-            eqToHom (show groupCohomology (Rep.quotientToInvariants SC.X₁ (W : Subgroup G)) ((i + m) + 1).toNat =
-                groupCohomology (Rep.quotientToInvariants SC.X₁ (W : Subgroup G)) (i + (m + 1)).toNat by
+            eqToHom (show groupCohomology (Rep.quotientToInvariants SC.X₁ (W : Subgroup G))
+                ((i + m) + 1).toNat =
+                groupCohomology (Rep.quotientToInvariants SC.X₁ (W : Subgroup G))
+                    (i + (m + 1)).toNat by
               rw [show ((i + m) + 1).toNat = (i + (m + 1)).toNat by omega])) =
       MonoidalCategory.tensorHom
           (𝟙 (tateCohomology (Rep.quotientToInvariants A (W : Subgroup G)) i))
           ((finiteLayerConnectingNatTrans SB hSB UB hB₁ hB₂ hB₃ m hm).app
             (Opposite.op ⟨W, hWB⟩)) ≫
         profiniteLayerCup A SB.X₁ SC.X₁ φ' i (m + 1) (by omega) (by omega) W := by
-  haveI : NeZero m.toNat := ⟨by omega⟩
-  haveI : NeZero (i + m).toNat := ⟨by omega⟩
-  haveI : NeZero (m + 1).toNat := ⟨by omega⟩
-  haveI : NeZero (i + (m + 1)).toNat := ⟨by omega⟩
-  haveI : NeZero ((i + m) + 1).toNat := ⟨by omega⟩
-  haveI : (W : Subgroup G).Normal := W.isNormal'
+  have : NeZero m.toNat := ⟨by omega⟩
+  have : NeZero (i + m).toNat := ⟨by omega⟩
+  have : NeZero (m + 1).toNat := ⟨by omega⟩
+  have : NeZero (i + (m + 1)).toNat := ⟨by omega⟩
+  have : NeZero ((i + m) + 1).toNat := ⟨by omega⟩
+  have : (W : Subgroup G).Normal := W.isNormal'
   -- Layer short exact sequences (genuinely exact: `W ≤ U₀` fixes all three modules).
   have hSBWe := layerShortExact SB hSB UB hB₁ hB₂ hB₃ W hWB
   have hSCWe := layerShortExact SC hSC UC hC₁ hC₂ hC₃ W hWC
@@ -1250,9 +1272,11 @@ private lemma profiniteLayerCup_delta_snd
   have ePLC'' : profiniteLayerCup A SB.X₃ SC.X₃ φ'' i m hm hq W =
       MonoidalCategory.tensorHom
           (𝟙 (tateCohomology (Rep.quotientToInvariants A (W : Subgroup G)) i))
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants SB.X₃ (W : Subgroup G)) m.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants SB.X₃ (W : Subgroup G))
+              m.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
-        tateCup (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants SB.X₃ (W : Subgroup G))
+        tateCup (Rep.quotientToInvariants A (W : Subgroup G))
+            (Rep.quotientToInvariants SB.X₃ (W : Subgroup G))
             (Rep.quotientToInvariants SC.X₃ (W : Subgroup G))
             (tensorCoeff A SB.X₃ (W : Subgroup G) ≫
               fixedRepMap (A ⊗ SB.X₃) SC.X₃ φ'' (W : Subgroup G)) i m ≫
@@ -1263,9 +1287,11 @@ private lemma profiniteLayerCup_delta_snd
   have ePLC' : profiniteLayerCup A SB.X₁ SC.X₁ φ' i (m + 1) (by omega) (by omega) W =
       MonoidalCategory.tensorHom
           (𝟙 (tateCohomology (Rep.quotientToInvariants A (W : Subgroup G)) i))
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants SB.X₁ (W : Subgroup G)) (m + 1).toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants SB.X₁ (W : Subgroup G))
+              (m + 1).toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m + 1)])) ≫
-        tateCup (Rep.quotientToInvariants A (W : Subgroup G)) (Rep.quotientToInvariants SB.X₁ (W : Subgroup G))
+        tateCup (Rep.quotientToInvariants A (W : Subgroup G))
+            (Rep.quotientToInvariants SB.X₁ (W : Subgroup G))
             (Rep.quotientToInvariants SC.X₁ (W : Subgroup G))
             (tensorCoeff A SB.X₁ (W : Subgroup G) ≫
               fixedRepMap (A ⊗ SB.X₁) SC.X₁ φ' (W : Subgroup G)) i (m + 1) ≫
@@ -1279,20 +1305,23 @@ private lemma profiniteLayerCup_delta_snd
   -- Solve the SB-layer bridge `brB` for the connecting map `appB` in terms of `tateδ`.
   have appB_eq :
       (finiteLayerConnectingNatTrans SB hSB UB hB₁ hB₂ hB₃ m hm).app (Opposite.op ⟨W, hWB⟩)
-        = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants SB.X₃ (W : Subgroup G)) m.toNat).inv ≫
+        = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants SB.X₃ (W : Subgroup G))
+            m.toNat).inv ≫
             eqToHom (show tateCohomology (Rep.quotientToInvariants SB.X₃ (W : Subgroup G))
                   ((m.toNat : ℤ))
                 = tateCohomology (Rep.quotientToInvariants SB.X₃ (W : Subgroup G)) m by
                 rw [Int.toNat_of_nonneg (show (0:ℤ) ≤ m by omega)]) ≫
               TateCohomology.δ hSBWe m ≫
-                eqToHom (show tateCohomology (Rep.quotientToInvariants SB.X₁ (W : Subgroup G)) (m + 1)
+                eqToHom (show tateCohomology (Rep.quotientToInvariants SB.X₁ (W : Subgroup G))
+                    (m + 1)
                     = tateCohomology (Rep.quotientToInvariants SB.X₁ (W : Subgroup G))
                         (((m + 1).toNat : ℤ)) by
                   rw [Int.toNat_of_nonneg (show (0:ℤ) ≤ m + 1 by omega)]) ≫
-                  (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants SB.X₁ (W : Subgroup G))
+                  (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants SB.X₁
+                      (W : Subgroup G))
                     (m + 1).toNat).hom := by
     rw [Iso.eq_inv_comp, ← brB]
-    simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
+    simp only [eqToHom_trans_assoc, eqToHom_refl,
       Category.id_comp]
   -- Reduce the goal to the finite-group Tate δ-Leibniz square (`key`) via the
   -- `profiniteLayerCup` unfolds (`ePLC''`/`ePLC'`), the connecting-map ↔ Tate-δ bridges
@@ -1305,8 +1334,7 @@ private lemma profiniteLayerCup_delta_snd
   rw [isoGroupCohomology_hom_eqToHom_congr (Rep.quotientToInvariants SC.X₁ (W : Subgroup G))
       (show (i + m + 1).toNat = (i + (m + 1)).toNat by omega)]
   rw [appB_eq]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, Iso.hom_inv_id, Iso.hom_inv_id_assoc]
+  simp only [eqToHom_trans_assoc]
   rw [← Preadditive.comp_zsmul]
   -- Combine the two whiskered SB-side factors on the RHS, cancel the `iso1B`
   -- round-trip and the `(m+1)`-degree `eqToHom`s, then peel the common leading
@@ -1315,8 +1343,8 @@ private lemma profiniteLayerCup_delta_snd
   -- degree-cast + comparison iso.
   simp only [MonoidalCategory.id_tensorHom]
   rw [← MonoidalCategory.whiskerLeft_comp_assoc]
-  simp only [Iso.hom_inv_id, Iso.hom_inv_id_assoc, eqToHom_trans,
-    eqToHom_trans_assoc, eqToHom_refl, Category.comp_id, Category.id_comp,
+  simp only [Iso.hom_inv_id_assoc, eqToHom_trans,
+    eqToHom_refl, Category.comp_id,
     MonoidalCategory.whiskerLeft_comp, Category.assoc]
   congr 1
   congr 1
@@ -1327,8 +1355,8 @@ private lemma profiniteLayerCup_delta_snd
   -- zsmul of the goal are propositionally—but not definitionally—equal; bridge them
   -- at the underlying `LinearMap` level via `ModuleCat.hom_smul`/`hom_zsmul`.
   -- State `keyZ` with `key`'s exact object forms (the layer-SES `S.map QTI` objects,
-  -- which are definitionally the `Rep.quotientToInvariants` objects); then the underlying `LinearMap`
-  -- sides are literally identical and only the scalar instance is bridged.
+  -- which are definitionally the `Rep.quotientToInvariants` objects); then the underlying
+  -- `LinearMap` sides are literally identical and only the scalar instance is bridged.
   have keyZ :
       ((-1 : ℤ) ^ i.natAbs) •
           (tateCup (Rep.quotientToInvariants A (W : Subgroup G))
@@ -1353,7 +1381,7 @@ private lemma profiniteLayerCup_delta_snd
               fixedRepMap (A ⊗ SB.X₁) SC.X₁ φ' (W : Subgroup G)) i (m + 1) := by
     refine Eq.trans ?_ key
     apply ModuleCat.hom_ext
-    simp only [ModuleCat.hom_smul, ModuleCat.hom_zsmul]
+    simp only [ModuleCat.hom_smul]
     -- Reduce to the underlying `ℤ`-action on the target module, where the generic
     -- `Module ℤ`-smul and the canonical `zsmul` coincide (`int_smul_eq_zsmul`).
     ext v
@@ -1372,7 +1400,7 @@ private lemma profiniteLayerCup_delta_snd
         (SC.map (Rep.quotientToInvariantsFunctor ℤ (W : Subgroup G))).X₁
         (i + (m + 1)).toNat).hom) keyZ
   rw [Preadditive.zsmul_comp] at keyZ2
-  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc] at keyZ2
+  simp only [Category.assoc, eqToHom_trans_assoc] at keyZ2
   exact keyZ2
 
 /-- **Degree-cast naturality of the inflation coprojection `tateProfiniteι`.** For
@@ -1387,7 +1415,8 @@ private lemma tateProfiniteι_deg_cast (X : Rep ℤ G) {a b : ℤ} (hab : a = b)
     (ha : ¬ a ≤ 0) (hb : ¬ b ≤ 0) (W : OpenNormalSubgroup G) :
     tateProfiniteι X a ha W ≫ eqToHom (congrArg (tateProfinite X) hab)
       = eqToHom (congrArg
-            (fun d : ℤ => groupCohomology (Rep.quotientToInvariants X (W : Subgroup G)) d.toNat) hab)
+            (fun d : ℤ => groupCohomology (Rep.quotientToInvariants X (W : Subgroup G)) d.toNat)
+                hab)
           ≫ tateProfiniteι X b hb W := by
   subst hab
   simp
@@ -1462,7 +1491,7 @@ theorem profiniteCup_compat_delta_snd
           (MonoidalCategory.tensorHom (𝟙 (tateProfinite A i))
               (tateProfiniteδPos SB hSB UB hB₁ hB₂ hB₃ m hm) ≫ pairing') := by
     intro W hWB hWC
-    haveI : (W : Subgroup G).Normal := W.isNormal'
+    have : (W : Subgroup G).Normal := W.isNormal'
     -- === LHS ===: pull the scalar out, apply the `φ''` pairing characterization,
     -- then peel the target connecting map `tateProfiniteδPos SC` with L1.
     rw [Preadditive.comp_zsmul, reassoc_of% (hpairing'' W),
@@ -1520,8 +1549,8 @@ theorem profiniteCup_compat_delta_snd
   have hWUB : W ≤ UB := le_trans inf_le_left inf_le_left
   have hWUC : W ≤ UC := le_trans inf_le_left inf_le_right
   have hWUsub : (W : Subgroup G) ≤ (U : Subgroup G) := by exact_mod_cast hWU
-  haveI : (U : Subgroup G).Normal := U.isNormal'
-  haveI : (W : Subgroup G).Normal := W.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have : (W : Subgroup G).Normal := W.isNormal'
   have hfact : tateProfiniteι SB.X₃ m hm' U
       = inflationMap (A := SB.X₃) hWUsub m.toNat ≫ tateProfiniteι SB.X₃ m hm' W := by
     rw [show inflationMap (A := SB.X₃) hWUsub m.toNat
@@ -1547,7 +1576,8 @@ private lemma tateProfiniteπ_deg_cast (X : Rep ℤ G) {a b : ℤ} (hab : a = b)
     eqToHom (congrArg (tateProfinite X) hab) ≫ tateProfiniteπ X b hb W
       = tateProfiniteπ X a ha W ≫
         eqToHom (congrArg
-          (fun d : ℤ => (_root_.tateCohomologyFunctor d).obj (Rep.quotientToInvariants X (W : Subgroup G)))
+          (fun d : ℤ => (_root_.tateCohomologyFunctor d).obj
+              (Rep.quotientToInvariants X (W : Subgroup G)))
           hab) := by
   subst hab
   simp
@@ -1604,11 +1634,11 @@ private lemma profiniteLayerCup_delta_fst
                 rw [show (i - 1) + 1 = i from by ring]))
           (𝟙 (groupCohomology (Rep.quotientToInvariants B (W : Subgroup G)) m.toNat)) ≫
         profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) W := by
-  haveI : NeZero m.toNat := ⟨by omega⟩
-  haveI : NeZero ((i - 1) + m).toNat := ⟨by omega⟩
-  haveI : NeZero (i + m).toNat := ⟨by omega⟩
-  haveI : NeZero (((i - 1) + m) + 1).toNat := ⟨by omega⟩
-  haveI : (W : Subgroup G).Normal := W.isNormal'
+  have : NeZero m.toNat := ⟨by omega⟩
+  have : NeZero ((i - 1) + m).toNat := ⟨by omega⟩
+  have : NeZero (i + m).toNat := ⟨by omega⟩
+  have : NeZero (((i - 1) + m) + 1).toNat := ⟨by omega⟩
+  have : (W : Subgroup G).Normal := W.isNormal'
   -- Layer short exact sequences (genuinely exact: `W ≤ U₀` fixes all three modules).
   have hSAWe := layerShortExact SA hSA UA hA₁ hA₂ hA₃ W hWA
   have hSCWe := layerShortExact SC hSC UC hC₁ hC₂ hC₃ W hWC
@@ -1644,9 +1674,11 @@ private lemma profiniteLayerCup_delta_fst
   have ePLC₃ : profiniteLayerCup SA.X₃ B SC.X₃ φ'' (i - 1) m hm hq W =
       MonoidalCategory.tensorHom
           (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₃ (W : Subgroup G)) (i - 1)))
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (W : Subgroup G)) m.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (W : Subgroup G))
+              m.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
-        tateCup (Rep.quotientToInvariants SA.X₃ (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
+        tateCup (Rep.quotientToInvariants SA.X₃ (W : Subgroup G))
+            (Rep.quotientToInvariants B (W : Subgroup G))
             (Rep.quotientToInvariants SC.X₃ (W : Subgroup G))
             (tensorCoeff SA.X₃ B (W : Subgroup G) ≫
               fixedRepMap (SA.X₃ ⊗ B) SC.X₃ φ'' (W : Subgroup G)) (i - 1) m ≫
@@ -1657,9 +1689,11 @@ private lemma profiniteLayerCup_delta_fst
   have ePLC₁ : profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) W =
       MonoidalCategory.tensorHom
           (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₁ (W : Subgroup G)) i))
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (W : Subgroup G)) m.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (W : Subgroup G))
+              m.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
-        tateCup (Rep.quotientToInvariants SA.X₁ (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
+        tateCup (Rep.quotientToInvariants SA.X₁ (W : Subgroup G))
+            (Rep.quotientToInvariants B (W : Subgroup G))
             (Rep.quotientToInvariants SC.X₁ (W : Subgroup G))
             (tensorCoeff SA.X₁ B (W : Subgroup G) ≫
               fixedRepMap (SA.X₁ ⊗ B) SC.X₁ φ' (W : Subgroup G)) i m ≫
@@ -1689,11 +1723,13 @@ private lemma profiniteLayerCup_delta_fst
                 tateCohomology (Rep.quotientToInvariants SA.X₁ (W : Subgroup G)) ((i - 1) + 1)
                   = tateCohomology (Rep.quotientToInvariants SA.X₁ (W : Subgroup G)) i by
                 rw [show (i - 1) + 1 = i from by ring]))
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (W : Subgroup G)) m.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (W : Subgroup G))
+              m.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)]))
       = MonoidalCategory.tensorHom
             (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₃ (W : Subgroup G)) (i - 1)))
-            ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (W : Subgroup G)) m.toNat).inv ≫
+            ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (W : Subgroup G))
+                m.toNat).inv ≫
               eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
           MonoidalCategory.tensorHom
             (TateCohomology.δ hSAWe (i - 1) ≫
@@ -1725,20 +1761,24 @@ private lemma profiniteLayerCup_delta_fst
   rw [hcast]
   simp only [Category.assoc]
   rw [reassoc_of% (tateCup_degCast_left (Rep.quotientToInvariants SA.X₁ (W : Subgroup G))
-      (Rep.quotientToInvariants B (W : Subgroup G)) (Rep.quotientToInvariants SC.X₁ (W : Subgroup G))
+      (Rep.quotientToInvariants B (W : Subgroup G))
+          (Rep.quotientToInvariants SC.X₁ (W : Subgroup G))
       (tensorCoeff SA.X₁ B (W : Subgroup G) ≫ fixedRepMap (SA.X₁ ⊗ B) SC.X₁ φ' (W : Subgroup G))
       (show (i - 1) + 1 = i from by ring) m)]
   -- Now fold in `key` (which lives at first-slot degree `(i-1)+1`) on the RHS.  Restate it in
-  -- the `Rep.quotientToInvariants`-object form produced by the `profiniteLayerCup` unfolds (definitionally
-  -- equal to `key`'s `S.map QTI` objects; bridged under `respectTransparency false`).
+  -- the `Rep.quotientToInvariants`-object form produced by the `profiniteLayerCup` unfolds
+  -- (definitionally equal to `key`'s `S.map QTI` objects; bridged under `respectTransparency
+  -- false`).
   have keyF :
       MonoidalCategory.tensorHom (TateCohomology.δ hSAWe (i - 1))
           (𝟙 (tateCohomology (Rep.quotientToInvariants B (W : Subgroup G)) m)) ≫
-        tateCup (Rep.quotientToInvariants SA.X₁ (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
+        tateCup (Rep.quotientToInvariants SA.X₁ (W : Subgroup G))
+            (Rep.quotientToInvariants B (W : Subgroup G))
             (Rep.quotientToInvariants SC.X₁ (W : Subgroup G))
             (tensorCoeff SA.X₁ B (W : Subgroup G) ≫
               fixedRepMap (SA.X₁ ⊗ B) SC.X₁ φ' (W : Subgroup G)) ((i - 1) + 1) m
-      = tateCup (Rep.quotientToInvariants SA.X₃ (W : Subgroup G)) (Rep.quotientToInvariants B (W : Subgroup G))
+      = tateCup (Rep.quotientToInvariants SA.X₃ (W : Subgroup G))
+          (Rep.quotientToInvariants B (W : Subgroup G))
             (Rep.quotientToInvariants SC.X₃ (W : Subgroup G))
             (tensorCoeff SA.X₃ B (W : Subgroup G) ≫
               fixedRepMap (SA.X₃ ⊗ B) SC.X₃ φ'' (W : Subgroup G)) (i - 1) m ≫
@@ -1751,7 +1791,8 @@ private lemma profiniteLayerCup_delta_fst
     key
   rw [reassoc_of% keyF]
   -- Both sides are now `tensorHom (𝟙 A₃) bridge ≫ tateCup₃ ≫ tateδ_SC ≫ (eqToHom)`; the
-  -- residual differs only by a composite of degree-cast `eqToHom`s on `Rep.quotientToInvariants SC.X₁ W`.
+  -- residual differs only by a composite of degree-cast `eqToHom`s on `Rep.quotientToInvariants
+  -- SC.X₁ W`.
   simp only [tateDegCast, eqToHom_trans_assoc]
 
 set_option maxHeartbeats 800000 in
@@ -1817,19 +1858,20 @@ private lemma profiniteLayerCup_delta_both
               ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
                   (Opposite.op ⟨W, hWT⟩) ≫
                 eqToHom (congrArg
-                  (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
+                  (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                      d.toNat)
                   (show (q - 1) + 1 = q by ring))) ≫
             profiniteLayerCup S.X₃ T.X₁ C φ_left m q (by omega) (by omega) W :
         tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m ⊗
             groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1).toNat ⟶
           groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (m + q).toNat)
       = 0 := by
-  haveI : NeZero (q - 1).toNat := ⟨by omega⟩
-  haveI : NeZero q.toNat := ⟨by omega⟩
-  haveI : NeZero (m + q).toNat := ⟨by omega⟩
-  haveI : NeZero ((m + 1) + (q - 1)).toNat := ⟨by omega⟩
-  haveI : NeZero ((q - 1) + 1).toNat := ⟨by omega⟩
-  haveI : (W : Subgroup G).Normal := W.isNormal'
+  have : NeZero (q - 1).toNat := ⟨by omega⟩
+  have : NeZero q.toNat := ⟨by omega⟩
+  have : NeZero (m + q).toNat := ⟨by omega⟩
+  have : NeZero ((m + 1) + (q - 1)).toNat := ⟨by omega⟩
+  have : NeZero ((q - 1) + 1).toNat := ⟨by omega⟩
+  have : (W : Subgroup G).Normal := W.isNormal'
   have hSWe := layerShortExact S hS US hS₁ hS₂ hS₃ W hWS
   have hTWe := layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT
   -- Finite-layer coefficient pairing squares for the two-sided finite δ-Leibniz.
@@ -1881,14 +1923,16 @@ private lemma profiniteLayerCup_delta_both
   -- `postC` converts the `C` output factor `Ĥ → H` and reconciles the degree cast.
   set preT := MonoidalCategory.tensorHom
       (𝟙 (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m))
-      ((CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+      ((CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₃
+          (W : Subgroup G))
             (q - 1).toNat).inv ≫
         eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)))
           (Int.toNat_of_nonneg (show (0 : ℤ) ≤ q - 1 by omega)))) with hpreT
   set postC := eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
         (show m + ((q - 1) + 1) = ((m + q).toNat : ℤ) by
           rw [Int.toNat_of_nonneg (show (0 : ℤ) ≤ m + q by omega)]; ring)) ≫
-      (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+      (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C
+          (W : Subgroup G))
         (m + q).toNat).hom with hpostC
   have hgoal1 :
       MonoidalCategory.tensorHom
@@ -1901,7 +1945,8 @@ private lemma profiniteLayerCup_delta_both
       = preT ≫
           (MonoidalCategory.tensorHom (TateCohomology.δ hSWe m)
               (𝟙 (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1))) ≫
-            tateCup (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+            tateCup (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
+                (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
                 (Rep.quotientToInvariants C (W : Subgroup G))
                 (tensorCoeff S.X₁ T.X₃ (W : Subgroup G) ≫
                   fixedRepMap (S.X₁ ⊗ T.X₃) C φ_right (W : Subgroup G)) (m + 1) (q - 1) ≫
@@ -1918,7 +1963,8 @@ private lemma profiniteLayerCup_delta_both
             ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
                 (q - 1).toNat).inv ≫
               eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ q - 1)])) ≫
-          tateCup (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+          tateCup (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
+              (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
               (Rep.quotientToInvariants C (W : Subgroup G))
               (tensorCoeff S.X₁ T.X₃ (W : Subgroup G) ≫
                 fixedRepMap (S.X₁ ⊗ T.X₃) C φ_right (W : Subgroup G)) (m + 1) (q - 1) ≫
@@ -1944,22 +1990,23 @@ private lemma profiniteLayerCup_delta_both
               (show ((m + 1) + (q - 1)).toNat = (m + q).toNat by omega)) from rfl,
       isoGroupCohomology_hom_eqToHom_congr (Rep.quotientToInvariants C (W : Subgroup G))
         (show ((m + 1) + (q - 1)).toNat = (m + q).toNat by omega)]
-    simp only [eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-      Category.comp_id, Category.assoc]
+    simp only [eqToHom_trans_assoc]
   have hgoal2 :
       MonoidalCategory.tensorHom
           (𝟙 (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m))
           ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
               (Opposite.op ⟨W, hWT⟩) ≫
             eqToHom (congrArg
-              (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
+              (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                  d.toNat)
               (show (q - 1) + 1 = q by ring))) ≫
           profiniteLayerCup S.X₃ T.X₁ C φ_left m q (by omega) (by omega) W
       = preT ≫
           (MonoidalCategory.tensorHom
               (𝟙 (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m))
               (TateCohomology.δ hTWe (q - 1)) ≫
-            tateCup (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+            tateCup (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+                (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
                 (Rep.quotientToInvariants C (W : Subgroup G))
                 (tensorCoeff S.X₃ T.X₁ (W : Subgroup G) ≫
                   fixedRepMap (S.X₃ ⊗ T.X₁) C φ_left (W : Subgroup G)) m ((q - 1) + 1)) ≫
@@ -1970,14 +2017,17 @@ private lemma profiniteLayerCup_delta_both
     have ePLC : profiniteLayerCup S.X₃ T.X₁ C φ_left m q (by omega) (by omega) W =
         MonoidalCategory.tensorHom
             (𝟙 (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m))
-            ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) q.toNat).inv ≫
+            ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                q.toNat).inv ≫
               eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ q)])) ≫
-          tateCup (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+          tateCup (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+              (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
               (Rep.quotientToInvariants C (W : Subgroup G))
               (tensorCoeff S.X₃ T.X₁ (W : Subgroup G) ≫
                 fixedRepMap (S.X₃ ⊗ T.X₁) C φ_left (W : Subgroup G)) m q ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m + q)]) ≫
-              (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (m + q).toNat).hom :=
+              (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                  (m + q).toNat).hom :=
       rfl
     -- Connecting-map ↔ Tate-δ bridge on the (positive) `T` factor, solved for the
     -- layer connecting map.
@@ -1985,7 +2035,8 @@ private lemma profiniteLayerCup_delta_both
     have appT_eq :
         (finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
               (Opposite.op ⟨W, hWT⟩)
-          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1).toNat).inv ≫
+          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+              (q - 1).toNat).inv ≫
               eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)))
                 (Int.toNat_of_nonneg (show (0 : ℤ) ≤ q - 1 by omega))) ≫
                 TateCohomology.δ hTWe (q - 1) ≫
@@ -1994,24 +2045,26 @@ private lemma profiniteLayerCup_delta_both
                       = tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
                           ((((q - 1) + 1).toNat : ℤ)) by
                     rw [Int.toNat_of_nonneg (show (0 : ℤ) ≤ (q - 1) + 1 by omega)]) ≫
-                    (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                    (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁
+                        (W : Subgroup G))
                       ((q - 1) + 1).toNat).hom := by
       rw [Iso.eq_inv_comp, ← brT]
-      simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
+      simp only [eqToHom_trans_assoc, eqToHom_refl,
         Category.id_comp]
     rw [ePLC, hpreT, hpostC, appT_eq]
     simp only [MonoidalCategory.id_tensorHom]
-    simp only [← MonoidalCategory.whiskerLeft_comp_assoc, ← MonoidalCategory.whiskerLeft_comp,
+    simp only [← MonoidalCategory.whiskerLeft_comp_assoc,
       Category.assoc]
     rw [show (eqToHom (congrArg
-              (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
+              (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                  d.toNat)
               (show (q - 1) + 1 = q by ring)))
           = eqToHom (congrArg (groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
               (show ((q - 1) + 1).toNat = q.toNat by omega)) from rfl]
-    rw [reassoc_of% (isoGroupCohomology_hom_eqToHom_congr (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+    rw [reassoc_of%
+        (isoGroupCohomology_hom_eqToHom_congr (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
         (show ((q - 1) + 1).toNat = q.toNat by omega))]
-    simp only [Category.assoc, Iso.hom_inv_id, Iso.hom_inv_id_assoc, eqToHom_trans,
-      eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Category.comp_id]
+    simp only [Iso.hom_inv_id_assoc, eqToHom_trans]
     -- Residual: the shared `iso₃T.inv ≫ eqToHom ≫ tateδ` prefix, then the second-slot
     -- degree cast `(q-1)+1 = q` pushed across `tateCup` (`tateCup_degCast_right`) and
     -- absorbed into the `C`-side degree cast.
@@ -2023,7 +2076,8 @@ private lemma profiniteLayerCup_delta_both
     have hfin :
         (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m) ◁
               tateDegCast (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) he ≫
-            tateCup (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+            tateCup (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+                (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
                 (Rep.quotientToInvariants C (W : Subgroup G))
                 (tensorCoeff S.X₃ T.X₁ (W : Subgroup G) ≫
                   fixedRepMap (S.X₃ ⊗ T.X₁) C φ_left (W : Subgroup G)) m q ≫
@@ -2031,8 +2085,10 @@ private lemma profiniteLayerCup_delta_both
                   = tateCohomology (Rep.quotientToInvariants C (W : Subgroup G))
                       ((m + q).toNat : ℤ) by
                 rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m + q)]) ≫
-                (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (m + q).toNat).hom
-          = tateCup (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                    (m + q).toNat).hom
+          = tateCup (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+              (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
                 (Rep.quotientToInvariants C (W : Subgroup G))
                 (tensorCoeff S.X₃ T.X₁ (W : Subgroup G) ≫
                   fixedRepMap (S.X₃ ⊗ T.X₁) C φ_left (W : Subgroup G)) m ((q - 1) + 1) ≫
@@ -2042,9 +2098,10 @@ private lemma profiniteLayerCup_delta_both
                       ((m + q).toNat : ℤ) by
                   rw [show m + ((q - 1) + 1) = m + q by ring,
                     Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m + q)]) ≫
-                (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (m + q).toNat).hom := by
+                (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                    (m + q).toNat).hom := by
       rw [← MonoidalCategory.id_tensorHom, reassoc_of% hmove]
-      simp only [tateDegCast, Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
+      simp only [tateDegCast, eqToHom_trans_assoc]
     simp only [MonoidalCategory.whiskerLeft_comp, Category.assoc]
     exact congrArg (fun z => _ ≫ z) (congrArg (fun z => _ ≫ z)
       (congrArg (fun z => _ ≫ z) hfin))
@@ -2059,9 +2116,11 @@ private lemma profiniteLayerCup_delta_both
   rw [← Linear.comp_smul, ← Linear.smul_comp]
   -- The only residual gap is the placement-matched scalar action: the goal's `Linear ℤ`
   -- action vs. the `ModuleCat.instSMulHom` action of `key`.  Both are the canonical
-  -- ℤ-module action (`int_smul_eq_zsmul`); objects match up to the `Rep.quotientToInvariants`/layer defeq.
+  -- ℤ-module action (`int_smul_eq_zsmul`); objects match up to the
+  -- `Rep.quotientToInvariants`/layer defeq.
   convert keyPC using 2
-  · -- First summand: endpoints agree up to reassociation and the `Rep.quotientToInvariants`/layer defeq.
+  · -- First summand: endpoints agree up to reassociation and the
+    -- `Rep.quotientToInvariants`/layer defeq.
     refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
     rfl
@@ -2074,8 +2133,8 @@ private lemma profiniteLayerCup_delta_both
 set_option maxHeartbeats 400000 in
 -- `respectTransparency false`: the finite-layer defeq bridge to `profiniteLayerCup_delta_both`
 -- (the `Ĥ = H` comparison-iso cancellation on the seam `S` factor) exceeds the default
--- `isDefEq` budget on the giant `Rep.quotientToInvariants`/layer-SES morphism types, exactly as in the
--- template it reduces to.  No transport-API route applies (finite-layer defeq boundary).
+-- `isDefEq` budget on the giant `Rep.quotientToInvariants`/layer-SES morphism types, exactly as in
+-- the template it reduces to.  No transport-API route applies (finite-layer defeq boundary).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Single-layer finite two-sided Tate δ-Leibniz for `profiniteLayerCup`, seam/pos
 regime** (`cup:delta-both-tate`(a), `Ĥ⁰ → H¹` seam, `m = 0`, so `q = 2`), at one
@@ -2123,7 +2182,8 @@ private lemma profiniteLayerCup_delta_both_seam_pos
             eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G)))
               (show (m + 1) = ((m + 1).toNat : ℤ) by
                 rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m + 1)])) ≫
-            (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
+            (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
+                (W : Subgroup G))
               (m + 1).toNat).hom)
           (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1).toNat)) ≫
         profiniteLayerCupPos S.X₁ T.X₃ C φ_right (m + 1) (q - 1) (by omega) (by omega) W ≫
@@ -2139,14 +2199,15 @@ private lemma profiniteLayerCup_delta_both_seam_pos
               ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
                   (Opposite.op ⟨W, hWT⟩) ≫
                 eqToHom (congrArg
-                  (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
+                  (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                      d.toNat)
                   (show (q - 1) + 1 = q by ring))) ≫
             profiniteLayerCup S.X₃ T.X₁ C φ_left m q (by omega) (by omega) W :
         tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m ⊗
             groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1).toNat ⟶
           groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (m + q).toNat)
       = 0 := by
-  haveI : NeZero (m + 1).toNat := ⟨by omega⟩
+  have : NeZero (m + 1).toNat := ⟨by omega⟩
   -- The seam factor's trailing `(Ĥ¹ ≅ H¹).hom` cancels the `(Ĥ¹ ≅ H¹).inv` inside
   -- `profiniteLayerCupPos`, collapsing the right cup to the neg/pos template shape.
   have key := profiniteLayerCup_delta_both S T hS hT C φ φ_right φ_left hann hleft hright
@@ -2158,9 +2219,9 @@ private lemma profiniteLayerCup_delta_both_seam_pos
   -- cancel the comparison-iso round trip and its degree casts on the seam `S` factor.
   simp only [profiniteLayerCupPos]
   simp only [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
-    Category.id_comp, Category.comp_id]
-  simp only [Category.assoc, Iso.hom_inv_id, Iso.hom_inv_id_assoc, eqToHom_trans,
-    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Category.comp_id]
+    Category.comp_id]
+  simp only [Category.assoc, Iso.hom_inv_id, eqToHom_trans,
+    eqToHom_refl, Category.comp_id]
 
 set_option maxHeartbeats 800000 in
 -- `maxHeartbeats 800000` + `respectTransparency false`: mirrors the neg/pos template
@@ -2249,12 +2310,12 @@ private lemma profiniteLayerCup_delta_both_pos_neg
             groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat ⟶
           groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (m + q).toNat)
       = 0 := by
-  haveI : NeZero m.toNat := ⟨by omega⟩
-  haveI : NeZero (m + 1).toNat := ⟨by omega⟩
-  haveI : NeZero (m + q).toNat := ⟨by omega⟩
-  haveI : NeZero (((q - 1) + 1) + m).toNat := ⟨by omega⟩
-  haveI : NeZero ((q - 1) + (m + 1)).toNat := ⟨by omega⟩
-  haveI : (W : Subgroup G).Normal := W.isNormal'
+  have : NeZero m.toNat := ⟨by omega⟩
+  have : NeZero (m + 1).toNat := ⟨by omega⟩
+  have : NeZero (m + q).toNat := ⟨by omega⟩
+  have : NeZero (((q - 1) + 1) + m).toNat := ⟨by omega⟩
+  have : NeZero ((q - 1) + (m + 1)).toNat := ⟨by omega⟩
+  have : (W : Subgroup G).Normal := W.isNormal'
   have hSWe := layerShortExact S hS US hS₁ hS₂ hS₃ W hWS
   have hTWe := layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT
   -- The finite-layer coefficient pairings for the SWAPPED driver (`SA := T`, `SB := S`),
@@ -2330,14 +2391,16 @@ private lemma profiniteLayerCup_delta_both_pos_neg
   -- converts the `C` output factor and reconciles the degree cast.
   set preS := MonoidalCategory.tensorHom
       (𝟙 (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1)))
-      ((CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+      ((CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₃
+          (W : Subgroup G))
             m.toNat).inv ≫
         eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)))
           (Int.toNat_of_nonneg (show (0 : ℤ) ≤ m by omega)))) with hpreS
   set postC := eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
         (show (q - 1) + (m + 1) = ((m + q).toNat : ℤ) by
           rw [Int.toNat_of_nonneg (show (0 : ℤ) ≤ m + q by omega)]; ring)) ≫
-      (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+      (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C
+          (W : Subgroup G))
         (m + q).toNat).hom with hpostC
   have hgoal1 :
       MonoidalCategory.tensorHom
@@ -2352,7 +2415,8 @@ private lemma profiniteLayerCup_delta_both_pos_neg
           (MonoidalCategory.tensorHom
               (TateCohomology.δ hTWe (q - 1))
               (𝟙 (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m)) ≫
-            tateCup (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+            tateCup (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
                 (Rep.quotientToInvariants C (W : Subgroup G))
                 (tensorCoeff T.X₁ S.X₃ (W : Subgroup G) ≫
                   fixedRepMap (T.X₁ ⊗ S.X₃) C ((β_ T.X₁ S.X₃).hom ≫ φ_left) (W : Subgroup G))
@@ -2368,7 +2432,8 @@ private lemma profiniteLayerCup_delta_both_pos_neg
             ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
                 m.toNat).inv ≫
               eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
-          tateCup (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+          tateCup (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+              (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
               (Rep.quotientToInvariants C (W : Subgroup G))
               (tensorCoeff T.X₁ S.X₃ (W : Subgroup G) ≫
                 fixedRepMap (T.X₁ ⊗ S.X₃) C ((β_ T.X₁ S.X₃).hom ≫ φ_left) (W : Subgroup G))
@@ -2390,8 +2455,7 @@ private lemma profiniteLayerCup_delta_both_pos_neg
               (show (((q - 1) + 1) + m).toNat = (m + q).toNat by omega)) from rfl,
       isoGroupCohomology_hom_eqToHom_congr (Rep.quotientToInvariants C (W : Subgroup G))
         (show (((q - 1) + 1) + m).toNat = (m + q).toNat by omega)]
-    simp only [eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-      Category.comp_id, Category.assoc]
+    simp only [eqToHom_trans_assoc]
   have hgoal2 :
       MonoidalCategory.tensorHom
           (𝟙 (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1)))
@@ -2406,7 +2470,8 @@ private lemma profiniteLayerCup_delta_both_pos_neg
           (MonoidalCategory.tensorHom
               (𝟙 (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1)))
               (TateCohomology.δ hSWe m) ≫
-            tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
+            tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+                (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
                 (Rep.quotientToInvariants C (W : Subgroup G))
                 (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
                   fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G))
@@ -2420,7 +2485,8 @@ private lemma profiniteLayerCup_delta_both_pos_neg
             ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
                 (m + 1).toNat).inv ≫
               eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m + 1)])) ≫
-          tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
+          tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+              (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
               (Rep.quotientToInvariants C (W : Subgroup G))
               (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
                 fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G))
@@ -2434,7 +2500,8 @@ private lemma profiniteLayerCup_delta_both_pos_neg
     have appS_eq :
         (finiteLayerConnectingNatTrans S hS US hS₁ hS₂ hS₃ m (by omega)).app
               (Opposite.op ⟨W, hWS⟩)
-          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat).inv ≫
+          = (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+              m.toNat).inv ≫
               eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)))
                 (Int.toNat_of_nonneg (show (0 : ℤ) ≤ m by omega))) ≫
                 TateCohomology.δ hSWe m ≫
@@ -2443,17 +2510,18 @@ private lemma profiniteLayerCup_delta_both_pos_neg
                       = tateCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
                           (((m + 1).toNat : ℤ)) by
                     rw [Int.toNat_of_nonneg (show (0 : ℤ) ≤ m + 1 by omega)]) ≫
-                    (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
+                    (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants S.X₁
+                        (W : Subgroup G))
                       (m + 1).toNat).hom := by
       rw [Iso.eq_inv_comp, ← brS]
-      simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl,
+      simp only [eqToHom_trans_assoc, eqToHom_refl,
         Category.id_comp]
     rw [ePLC, hpreS, hpostC, appS_eq]
     simp only [MonoidalCategory.id_tensorHom]
-    simp only [← MonoidalCategory.whiskerLeft_comp_assoc, ← MonoidalCategory.whiskerLeft_comp,
+    simp only [← MonoidalCategory.whiskerLeft_comp_assoc,
       Category.assoc]
-    simp only [Iso.hom_inv_id, Iso.hom_inv_id_assoc, eqToHom_trans, eqToHom_trans_assoc,
-      eqToHom_refl, Category.id_comp, Category.comp_id]
+    simp only [Iso.hom_inv_id_assoc, eqToHom_trans,
+      eqToHom_refl, Category.comp_id]
     -- Reconcile the `C`-side comparison iso label `((q-1)+(m+1)).toNat` vs `(m+q).toNat`.
     rw [show eqToHom (congrArg
               (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) d.toNat)
@@ -2462,8 +2530,7 @@ private lemma profiniteLayerCup_delta_both_pos_neg
               (show ((q - 1) + (m + 1)).toNat = (m + q).toNat by omega)) from rfl,
       isoGroupCohomology_hom_eqToHom_congr (Rep.quotientToInvariants C (W : Subgroup G))
         (show ((q - 1) + (m + 1)).toNat = (m + q).toNat by omega)]
-    simp only [eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-      Category.comp_id, Category.assoc]
+    simp only [eqToHom_trans_assoc]
   -- Transport `key` through the pre/post-composition and assemble.
   have keyPC := congrArg (fun f => preS ≫ f ≫ postC) key
   simp only [Preadditive.comp_add, Preadditive.add_comp, Category.assoc,
@@ -2482,9 +2549,10 @@ private lemma profiniteLayerCup_delta_both_pos_neg
 set_option maxHeartbeats 400000 in
 -- `respectTransparency false`: the finite-layer defeq bridge to
 -- `profiniteLayerCup_delta_both_pos_neg` (the `Ĥ = H` comparison-iso cancellation on the
--- seam `T` factor) exceeds the default `isDefEq` budget on the giant `Rep.quotientToInvariants`/layer-SES
--- morphism types, exactly as in the mirror `profiniteLayerCup_delta_both_seam_pos`.
--- No transport-API route applies (finite-layer defeq boundary).
+-- seam `T` factor) exceeds the default `isDefEq` budget on the giant
+-- `Rep.quotientToInvariants`/layer-SES morphism types, exactly as in the mirror
+-- `profiniteLayerCup_delta_both_seam_pos`. No transport-API route applies (finite-layer defeq
+-- boundary).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Single-layer finite two-sided Tate δ-Leibniz for `profiniteLayerCup`, pos/seam
 regime** (`cup:delta-both-tate`(a), `Ĥ⁰ → H¹` seam on the `T` factor, `m = 1`, so `q = 1`),
@@ -2538,7 +2606,8 @@ private lemma profiniteLayerCup_delta_both_pos_seam
             eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
               (show ((q - 1) + 1) = ((((q - 1) + 1).toNat) : ℤ) by
                 rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ (q - 1) + 1)])) ≫
-            (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+            (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁
+                (W : Subgroup G))
               ((q - 1) + 1).toNat).hom)
           (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)) ≫
         profiniteLayerCupPos T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left)
@@ -2563,7 +2632,7 @@ private lemma profiniteLayerCup_delta_both_pos_seam
             groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat ⟶
           groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (m + q).toNat)
       = 0 := by
-  haveI : NeZero ((q - 1) + 1).toNat := ⟨by omega⟩
+  have : NeZero ((q - 1) + 1).toNat := ⟨by omega⟩
   -- The seam factor's trailing `(Ĥ¹ ≅ H¹).hom` cancels the `(Ĥ¹ ≅ H¹).inv` inside
   -- `profiniteLayerCupPos`, collapsing the left cup to the pos/neg template shape.
   have key := profiniteLayerCup_delta_both_pos_neg S T hS hT C φ φ_right φ_left hann hleft hright
@@ -2575,9 +2644,9 @@ private lemma profiniteLayerCup_delta_both_pos_seam
   -- cancel the comparison-iso round trip and its degree casts on the seam `T` factor.
   simp only [profiniteLayerCupPos]
   simp only [← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
-    Category.id_comp, Category.comp_id]
-  simp only [Category.assoc, Iso.hom_inv_id, Iso.hom_inv_id_assoc, eqToHom_trans,
-    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Category.comp_id]
+    Category.comp_id]
+  simp only [Category.assoc, Iso.hom_inv_id, eqToHom_trans,
+    eqToHom_refl, Category.comp_id]
 
 set_option maxHeartbeats 400000 in
 -- `maxHeartbeats 400000`: the assembly composes several `reassoc_of%` rewrites over the
@@ -2661,7 +2730,7 @@ theorem profiniteCup_compat_delta_fst_fg_perU_fine
               ≫ eqToHom (by rw [show (i - 1) + 1 = i from by ring]))
             (𝟙 (tateProfinite B m)) ≫ pairing') := by
   have hm' : ¬ m ≤ 0 := by omega
-  haveI : (U : Subgroup G).Normal := U.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
   -- === LHS ===: apply the `φ''` pairing characterization at `U`, then peel the
   -- target connecting map `tateProfiniteδPos SC` with the positive colimit-peel L1
   -- (`tateProfiniteι_comp_δPos`, needs `U ≤ UC` = `hUC`).
@@ -2932,7 +3001,7 @@ theorem profiniteCup_delta_both_neg_pos
                         (show (q - 1) + 1 = q from by ring))) ≫
                   cupLeft)) = 0 := by
       intro W hWS hWT
-      haveI : (W : Subgroup G).Normal := W.isNormal'
+      have : (W : Subgroup G).Normal := W.isNormal'
       -- **L1 negative peel** on the right cup (S factor), then the `φ_right`
       -- characterization, giving the finite `tateδ_S` shape.
       have hS1eq :
@@ -2944,13 +3013,16 @@ theorem profiniteCup_delta_both_neg_pos
                 eqToHom (congrArg (tateProfinite C)
                   (show (m + 1) + (q - 1) = m + q from by ring)))
           = MonoidalCategory.tensorHom (tateProfiniteπ S.X₃ m hp_left W)
-                (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1).toNat)) ≫
+                (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+                    (q - 1).toNat)) ≫
               (MonoidalCategory.tensorHom
                   (TateCohomology.δ (layerShortExact S hS US hS₁ hS₂ hS₃ W hWS) m)
-                  (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1).toNat)) ≫
+                  (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+                      (q - 1).toNat)) ≫
                 profiniteLayerCup S.X₁ T.X₃ C φ_right (m + 1) (q - 1) (by omega) (by omega) W ≫
                   eqToHom (congrArg
-                    (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) d.toNat)
+                    (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                        d.toNat)
                     (show (m + 1) + (q - 1) = m + q from by ring)))
               ≫ tateProfiniteι C (m + q) (by omega) W := by
         rw [reassoc_of% (id_tensorHom_comp_tensorHom_id
@@ -2981,13 +3053,15 @@ theorem profiniteCup_delta_both_neg_pos
                 cupLeft))
           = ((-1 : ℤ) ^ m.natAbs) •
               (MonoidalCategory.tensorHom (tateProfiniteπ S.X₃ m hp_left W)
-                  (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1).toNat)) ≫
+                  (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+                      (q - 1).toNat)) ≫
                 (MonoidalCategory.tensorHom
                     (𝟙 (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m))
                     ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
                         (Opposite.op ⟨W, hWT⟩) ≫
                       eqToHom (congrArg
-                        (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
+                        (fun d : ℤ => groupCohomology
+                            (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
                         (show (q - 1) + 1 = q from by ring))) ≫
                   profiniteLayerCup S.X₃ T.X₁ C φ_left m q (by omega) (by omega) W)
                 ≫ tateProfiniteι C (m + q) (by omega) W) := by
@@ -3007,7 +3081,8 @@ theorem profiniteCup_delta_both_neg_pos
             ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
                 (Opposite.op ⟨W, hWT⟩) ≫
               eqToHom (congrArg
-                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
+                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                    d.toNat)
                 (show (q - 1) + 1 = q from by ring)))
             (tateProfiniteι T.X₁ q (by omega) W),
           Category.assoc,
@@ -3017,7 +3092,8 @@ theorem profiniteCup_delta_both_neg_pos
             ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
                 (Opposite.op ⟨W, hWT⟩) ≫
               eqToHom (congrArg
-                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
+                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                    d.toNat)
                 (show (q - 1) + 1 = q from by ring))))]
         simp only [Category.assoc]
         rfl
@@ -3041,8 +3117,8 @@ theorem profiniteCup_delta_both_neg_pos
     have hWUS : W ≤ US := le_trans inf_le_left inf_le_left
     have hWUT : W ≤ UT := le_trans inf_le_left inf_le_right
     have hWUsub : (W : Subgroup G) ≤ (U : Subgroup G) := by exact_mod_cast hWU
-    haveI : (U : Subgroup G).Normal := U.isNormal'
-    haveI : (W : Subgroup G).Normal := W.isNormal'
+    have : (U : Subgroup G).Normal := U.isNormal'
+    have : (W : Subgroup G).Normal := W.isNormal'
     have hfact : tateProfiniteι T.X₃ (q - 1) hn₃ U
         = inflationMap (A := T.X₃) hWUsub (q - 1).toNat ≫ tateProfiniteι T.X₃ (q - 1) hn₃ W := by
       rw [show inflationMap (A := T.X₃) hWUsub (q - 1).toNat
@@ -3112,7 +3188,7 @@ theorem profiniteCup_delta_both_seam_pos
   -- the `δ_S` factor (degree `m = 0`, seam) stays abstract and is resolved inside
   -- the L1 seam peel `hS1eq`.
   rw [tateProfiniteδ_pos T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)]
-  haveI : NeZero (m + 1).toNat := ⟨by omega⟩
+  have : NeZero (m + 1).toNat := ⟨by omega⟩
   have hp_right : (1 : ℤ) ≤ m + 1 := by omega
   have hq_right : (1 : ℤ) ≤ q - 1 := by omega
   have hp_left : m ≤ 0 := by omega
@@ -3151,7 +3227,7 @@ theorem profiniteCup_delta_both_seam_pos
                         (show (q - 1) + 1 = q from by ring))) ≫
                   cupLeft)) = 0 := by
       intro W hWS hWT
-      haveI : (W : Subgroup G).Normal := W.isNormal'
+      have : (W : Subgroup G).Normal := W.isNormal'
       -- **L1 seam peel** on the right cup (S factor): concretize `δ_S` to the seam
       -- (`tateProfiniteδ_seam`, `m = 0`), descend to layer `W` via
       -- `tateProfiniteδSeam_peel`, then apply the both-positive `φ_right`
@@ -3165,7 +3241,8 @@ theorem profiniteCup_delta_both_seam_pos
                 eqToHom (congrArg (tateProfinite C)
                   (show (m + 1) + (q - 1) = m + q from by ring)))
           = MonoidalCategory.tensorHom (tateProfiniteπ S.X₃ m hp_left W)
-                (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1).toNat)) ≫
+                (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+                    (q - 1).toNat)) ≫
               (MonoidalCategory.tensorHom
                   (TateCohomology.δ (layerShortExact S hS US hS₁ hS₂ hS₃ W hWS) m ≫
                     eqToHom (congrArg (tateCohomology
@@ -3174,11 +3251,13 @@ theorem profiniteCup_delta_both_seam_pos
                         rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m + 1)])) ≫
                     (CFT.Foundations.tateCohomologyIsoGroupCohomology
                       (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1).toNat).hom)
-                  (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1).toNat)) ≫
+                  (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+                      (q - 1).toNat)) ≫
                 profiniteLayerCupPos S.X₁ T.X₃ C φ_right (m + 1) (q - 1)
                     (by omega) (by omega) W ≫
                   eqToHom (congrArg
-                    (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) d.toNat)
+                    (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                        d.toNat)
                     (show (m + 1) + (q - 1) = m + q from by ring)))
               ≫ tateProfiniteι C (m + q) (by omega) W := by
         subst hmreg
@@ -3213,7 +3292,8 @@ theorem profiniteCup_delta_both_seam_pos
         simp only [Category.assoc]
         -- Interchange to fold the two coprojections into `ι S.X₁ ⊗ ι T.X₃`, then apply
         -- the both-positive `φ_right` characterization (clause 3).
-        rw [← Category.assoc (MonoidalCategory.tensorHom (tateProfiniteι S.X₁ (0 + 1) (by norm_num) W)
+        rw [← Category.assoc
+            (MonoidalCategory.tensorHom (tateProfiniteι S.X₁ (0 + 1) (by norm_num) W)
               (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1).toNat))),
           MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp,
           reassoc_of% ((hcupRight.2.2 (by norm_num) hq_right W))]
@@ -3241,13 +3321,15 @@ theorem profiniteCup_delta_both_seam_pos
                 cupLeft))
           = ((-1 : ℤ) ^ m.natAbs) •
               (MonoidalCategory.tensorHom (tateProfiniteπ S.X₃ m hp_left W)
-                  (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1).toNat)) ≫
+                  (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+                      (q - 1).toNat)) ≫
                 (MonoidalCategory.tensorHom
                     (𝟙 (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m))
                     ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
                         (Opposite.op ⟨W, hWT⟩) ≫
                       eqToHom (congrArg
-                        (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
+                        (fun d : ℤ => groupCohomology
+                            (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
                         (show (q - 1) + 1 = q from by ring))) ≫
                   profiniteLayerCup S.X₃ T.X₁ C φ_left m q (by omega) (by omega) W)
                 ≫ tateProfiniteι C (m + q) (by omega) W) := by
@@ -3267,7 +3349,8 @@ theorem profiniteCup_delta_both_seam_pos
             ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
                 (Opposite.op ⟨W, hWT⟩) ≫
               eqToHom (congrArg
-                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
+                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                    d.toNat)
                 (show (q - 1) + 1 = q from by ring)))
             (tateProfiniteι T.X₁ q (by omega) W),
           Category.assoc,
@@ -3277,7 +3360,8 @@ theorem profiniteCup_delta_both_seam_pos
             ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
                 (Opposite.op ⟨W, hWT⟩) ≫
               eqToHom (congrArg
-                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
+                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                    d.toNat)
                 (show (q - 1) + 1 = q from by ring))))]
         simp only [Category.assoc]
         rfl
@@ -3301,8 +3385,8 @@ theorem profiniteCup_delta_both_seam_pos
     have hWUS : W ≤ US := le_trans inf_le_left inf_le_left
     have hWUT : W ≤ UT := le_trans inf_le_left inf_le_right
     have hWUsub : (W : Subgroup G) ≤ (U : Subgroup G) := by exact_mod_cast hWU
-    haveI : (U : Subgroup G).Normal := U.isNormal'
-    haveI : (W : Subgroup G).Normal := W.isNormal'
+    have : (U : Subgroup G).Normal := U.isNormal'
+    have : (W : Subgroup G).Normal := W.isNormal'
     have hfact : tateProfiniteι T.X₃ (q - 1) hn₃ U
         = inflationMap (A := T.X₃) hWUsub (q - 1).toNat ≫ tateProfiniteι T.X₃ (q - 1) hn₃ W := by
       rw [show inflationMap (A := T.X₃) hWUsub (q - 1).toNat
@@ -3328,9 +3412,10 @@ set_option maxHeartbeats 800000 in
 -- The two-slot braided descent (`hkey`/`core`) plus the per-layer peel/expand/close assembly
 -- (`hE1`/`hE2`) is a long single-tactic elaboration; and the L1 peels compose the finite-layer
 -- connecting map `finiteLayerConnectingNatTrans` (codomain `restrictedFiniteLayerSystem.obj`)
--- with `tateProfiniteι` (domain `groupCohomology (Rep.quotientToInvariants …)`), which are definitionally but
--- not syntactically equal, so the higher defeq transparency lets the peel `rw`s see through
--- that boundary (as in `profiniteLayerCup_delta_both_pos_seam` and the sibling combinators).
+-- with `tateProfiniteι` (domain `groupCohomology (Rep.quotientToInvariants …)`), which are
+-- definitionally but not syntactically equal, so the higher defeq transparency lets the peel `rw`s
+-- see through that boundary (as in `profiniteLayerCup_delta_both_pos_seam` and the sibling
+-- combinators).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Two-sided δ-cup combinator, `δ_S`-positive / `δ_T`-seam regime**
 (`m = 1`, so `q - 1 = 0`).  This is the `m = 1` branch of the machine-checked
@@ -3445,9 +3530,9 @@ theorem profiniteCup_delta_both_pos_seam
               bswL ≫ eqToHom (congrArg (tateProfinite C)
                 (show 1 + 1 = 1 + 1 from by ring)))) = 0 := by
       intro W hWS hWT
-      haveI : (W : Subgroup G).Normal := W.isNormal'
+      have : (W : Subgroup G).Normal := W.isNormal'
       -- Finite L2 two-sided δ-Leibniz at level `W` (m = 1 seam regime).
-      haveI : NeZero (((1 : ℤ) - 1) + 1).toNat := ⟨by norm_num⟩
+      have : NeZero (((1 : ℤ) - 1) + 1).toNat := ⟨by norm_num⟩
       have hL2 := profiniteLayerCup_delta_both_pos_seam S T hS hT C φ φ_right φ_left
         hann hleft hright US UT hS₁ hS₂ hS₃ hT₁ hT₂ hT₃ 1 1 (by norm_num) (by norm_num) W hWS hWT
       -- **L1 positive peel** of the right (braided) cup `bswR` over the `S.X₃` factor
@@ -3462,7 +3547,8 @@ theorem profiniteCup_delta_both_pos_seam
                   (show (1 - 1) + (1 + 1) = 1 + 1 from by ring))))
           = ((-1 : ℤ) ^ (((1 + 1 : ℤ) * (1 - 1)).natAbs)) •
               (MonoidalCategory.tensorHom (tateProfiniteπ T.X₃ (1 - 1) (by norm_num) W)
-                  (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) (1 : ℤ).toNat)) ≫
+                  (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+                      (1 : ℤ).toNat)) ≫
                 (MonoidalCategory.tensorHom
                     (𝟙 (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (1 - 1)))
                     ((finiteLayerConnectingNatTrans S hS US hS₁ hS₂ hS₃ 1 (by norm_num)).app
@@ -3470,7 +3556,8 @@ theorem profiniteCup_delta_both_pos_seam
                   profiniteLayerCup T.X₃ S.X₁ C ((β_ T.X₃ S.X₁).hom ≫ φ_right)
                       (1 - 1) (1 + 1) (by norm_num) (by norm_num) W ≫
                     eqToHom (congrArg
-                      (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) d.toNat)
+                      (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                          d.toNat)
                       (show (1 - 1) + (1 + 1) = 1 + 1 from by ring))) ≫
                   tateProfiniteι C (1 + 1) (by norm_num) W) := by
         rw [Preadditive.comp_zsmul]
@@ -3502,7 +3589,8 @@ theorem profiniteCup_delta_both_pos_seam
                   (show 1 + 1 = 1 + 1 from by ring))))
           = ((-1 : ℤ) ^ (1 : ℤ).natAbs) • ((-1 : ℤ) ^ ((1 * 1 : ℤ).natAbs)) •
               (MonoidalCategory.tensorHom (tateProfiniteπ T.X₃ (1 - 1) (by norm_num) W)
-                  (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) (1 : ℤ).toNat)) ≫
+                  (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+                      (1 : ℤ).toNat)) ≫
                 (MonoidalCategory.tensorHom
                     (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT) (1 - 1) ≫
                       eqToHom (congrArg
@@ -3510,12 +3598,15 @@ theorem profiniteCup_delta_both_pos_seam
                         (show (((1 : ℤ) - 1) + 1) = (((((1 : ℤ) - 1) + 1).toNat) : ℤ) by
                           rw [Int.toNat_of_nonneg (by norm_num : (0 : ℤ) ≤ ((1 : ℤ) - 1) + 1)])) ≫
                       (CFT.Foundations.tateCohomologyIsoGroupCohomology
-                        (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) (((1 : ℤ) - 1) + 1).toNat).hom)
-                    (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) (1 : ℤ).toNat)) ≫
+                        (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                            (((1 : ℤ) - 1) + 1).toNat).hom)
+                    (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+                        (1 : ℤ).toNat)) ≫
                   profiniteLayerCupPos T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left)
                       ((1 - 1) + 1) 1 (by norm_num) (by norm_num) W ≫
                     eqToHom (congrArg
-                      (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) d.toNat)
+                      (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                          d.toNat)
                       (show ((1 - 1) + 1) + 1 = 1 + 1 from by ring))) ≫
                   tateProfiniteι C (1 + 1) (by norm_num) W) := by
         rw [Preadditive.comp_zsmul, Preadditive.comp_zsmul]
@@ -3565,8 +3656,8 @@ theorem profiniteCup_delta_both_pos_seam
     have hWUS : W ≤ US := le_trans inf_le_left inf_le_left
     have hWUT : W ≤ UT := le_trans inf_le_left inf_le_right
     have hWUsub : (W : Subgroup G) ≤ (U : Subgroup G) := by exact_mod_cast hWU
-    haveI : (U : Subgroup G).Normal := U.isNormal'
-    haveI : (W : Subgroup G).Normal := W.isNormal'
+    have : (U : Subgroup G).Normal := U.isNormal'
+    have : (W : Subgroup G).Normal := W.isNormal'
     have hfact : tateProfiniteι S.X₃ 1 hn_s U
         = inflationMap (A := S.X₃) hWUsub (1 : ℤ).toNat ≫ tateProfiniteι S.X₃ 1 hn_s W := by
       rw [show inflationMap (A := S.X₃) hWUsub (1 : ℤ).toNat
@@ -3599,8 +3690,8 @@ theorem profiniteCup_delta_both_pos_seam
 
 set_option maxHeartbeats 800000 in
 -- `respectTransparency false`: the negative L1 peel of `bswL` composes `tateProfiniteπ`
--- with the finite-layer `tateδ` across the `Ĥ = H` / `Rep.quotientToInvariants` vs `(T.map …)` defeq
--- boundary (same as the sibling `profiniteCup_delta_both_neg_pos`); the higher defeq
+-- with the finite-layer `tateδ` across the `Ĥ = H` / `Rep.quotientToInvariants` vs `(T.map …)`
+-- defeq boundary (same as the sibling `profiniteCup_delta_both_neg_pos`); the higher defeq
 -- transparency lets the `comp_tensorHom_id_fst`/`hcupL_cast` rewrites see through it.
 set_option backward.isDefEq.respectTransparency false in
 -- `maxHeartbeats 800000`: mirrors the sibling regime combinators (see the measured
@@ -3608,8 +3699,8 @@ set_option backward.isDefEq.respectTransparency false in
 -- element-level goal to the morphism-level identity `hG` by unfolding BOTH swapped-clause
 -- cups via `profiniteCupSwapped_graded_comm` and reconciling the coupled braiding signs;
 -- that graded-commutativity/element↔morphism reduction elaborates `isDefEq` over the giant
--- `tateProfinite`/`Rep.quotientToInvariants` layer-SES morphism types (comparison-iso `Ĥ = H` degree casts
--- straddling the finite-layer defeq boundary), whose per-step unification exceeds the
+-- `tateProfinite`/`Rep.quotientToInvariants` layer-SES morphism types (comparison-iso `Ĥ = H`
+-- degree casts straddling the finite-layer defeq boundary), whose per-step unification exceeds the
 -- default budget.  No transport-API route applies: TRANSPORT-API.md is scoped to
 -- `CFT/Cup/*` `tateCohomology` casts, whereas the casts here are `tateProfinite` eqToHom.
 /-- **Two-sided δ-cup combinator, `δ_S`-positive / `δ_T`-negative regime**
@@ -3734,7 +3825,7 @@ theorem profiniteCup_delta_both_pos_neg
               bswL ≫ eqToHom (congrArg (tateProfinite C)
                 (show q + m = m + q from by ring)))) = 0 := by
       intro W hWS hWT
-      haveI : (W : Subgroup G).Normal := W.isNormal'
+      have : (W : Subgroup G).Normal := W.isNormal'
       -- Finite L2 two-sided δ-Leibniz at level `W` (pos/neg regime).
       have hL2 := profiniteLayerCup_delta_both_pos_neg S T hS hT C φ φ_right φ_left
         hann hleft hright US UT hS₁ hS₂ hS₃ hT₁ hT₂ hT₃ m q hmq (by omega) W hWS hWT
@@ -3757,15 +3848,16 @@ theorem profiniteCup_delta_both_pos_neg
                   profiniteLayerCup T.X₃ S.X₁ C ((β_ T.X₃ S.X₁).hom ≫ φ_right)
                       (q - 1) (m + 1) (by omega) (by omega) W ≫
                     eqToHom (congrArg
-                      (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) d.toNat)
+                      (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                          d.toNat)
                       (show (q - 1) + (m + 1) = m + q from by ring))) ≫
                   tateProfiniteι C (m + q) (by omega) W) := by
-        -- L1 positive peel `ι_{S.X₃} ≫ δPos_S = .app ≫ ι_{S.X₁ (m+1)}` (`tateProfiniteι_comp_δPos`),
-        -- then split off the `.app` factor. The bare composite `.app ≫ ι_{S.X₁}` carries the
-        -- intermediate object `(restrictedFiniteLayerSystem …).obj …`, defeq but NOT
-        -- syntactically the `groupCohomology (Rep.quotientToInvariants S.X₁ W) (m+1).toNat` domain of the
-        -- fresh `ι_{S.X₁}`, so a plain `rw`-split cannot match it and an `erw` defeq-split
-        -- `whnf`-loops over the giant profinite objects.  We insert the genuine
+        -- L1 positive peel `ι_{S.X₃} ≫ δPos_S = .app ≫ ι_{S.X₁ (m+1)}`
+        -- (`tateProfiniteι_comp_δPos`), then split off the `.app` factor. The bare composite `.app
+        -- ≫ ι_{S.X₁}` carries the intermediate object `(restrictedFiniteLayerSystem …).obj …`,
+        -- defeq but NOT syntactically the `groupCohomology (Rep.quotientToInvariants S.X₁ W)
+        -- (m+1).toNat` domain of the fresh `ι_{S.X₁}`, so a plain `rw`-split cannot match it and an
+        -- `erw` defeq-split `whnf`-loops over the giant profinite objects.  We insert the genuine
         -- (defeq) equality `hbridgeEq` between the `.app` codomain and the `ι_{S.X₁}` domain
         -- as an `eqToHom` bridge: `.app ≫ eqToHom hbridgeEq` has codomain SYNTACTICALLY equal
         -- to `ι_{S.X₁}`'s domain, so the `tensorHom_comp_id_snd` / `id_tensorHom_comp_tensorHom_id`
@@ -3773,7 +3865,8 @@ theorem profiniteCup_delta_both_pos_neg
         -- the final `rfl` reconciles the `.app ≫ eqToHom` forms with the committed bare-`.app` RHS.
         have hbridgeEq :
             (restrictedFiniteLayerSystem S.X₁ US (m + 1).toNat).obj (Opposite.op ⟨W, hWS⟩)
-              = groupCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1).toNat := rfl
+              = groupCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1).toNat :=
+                  rfl
         -- Companion domain-side bridge (`.app`'s domain vs the `ι_{S.X₃}` domain), so `hpeel`
         -- is an equation between morphisms with the SAME (syntactic) domain and codomain,
         -- keeping the ambient `tensorHom` well-keyed for the `rw`-split.
@@ -3829,7 +3922,8 @@ theorem profiniteCup_delta_both_pos_neg
                   profiniteLayerCup T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left)
                       ((q - 1) + 1) m (by omega) (by omega) W ≫
                     eqToHom (congrArg
-                      (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) d.toNat)
+                      (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                          d.toNat)
                       (show ((q - 1) + 1) + m = m + q from by ring))) ≫
                   tateProfiniteι C (m + q) (by omega) W) := by
         -- Peel the two graded-comm scalars `cm`, `cL`.
@@ -3867,10 +3961,12 @@ theorem profiniteCup_delta_both_pos_neg
         rw [comp_tensorHom_id_fst (tateProfiniteπ T.X₃ (q - 1) (by omega) W)
             (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT) (q - 1) ≫
               eqToHom (congrArg (fun d : ℤ =>
-                (_root_.tateCohomologyFunctor d).obj (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
+                (_root_.tateCohomologyFunctor d).obj
+                    (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
                 (show (q - 1) + 1 = q from by ring)))
             (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)),
-          comp_tensorHom_id_fst (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT) (q - 1))
+          comp_tensorHom_id_fst (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT)
+              (q - 1))
             (eqToHom (congrArg (fun d : ℤ =>
               (_root_.tateCohomologyFunctor d).obj (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
               (show (q - 1) + 1 = q from by ring)))
@@ -3880,7 +3976,8 @@ theorem profiniteCup_delta_both_pos_neg
         have hcupL_cast : ∀ (a : ℤ) (hae : (q - 1) + 1 = a) (hqa : 1 ≤ a + m),
             MonoidalCategory.tensorHom
                 (eqToHom (congrArg (fun d : ℤ =>
-                  (_root_.tateCohomologyFunctor d).obj (Rep.quotientToInvariants T.X₁ (W : Subgroup G))) hae))
+                  (_root_.tateCohomologyFunctor d).obj
+                      (Rep.quotientToInvariants T.X₁ (W : Subgroup G))) hae))
                 (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)) ≫
               profiniteLayerCup T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left) a m (by omega) hqa W
             = profiniteLayerCup T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left) ((q - 1) + 1) m
@@ -3896,7 +3993,7 @@ theorem profiniteCup_delta_both_pos_neg
         -- Collapse the trailing target degree casts through `ι_C`.
         rw [tateProfiniteι_deg_cast C (show q + m = m + q from by ring)
             (by omega) (by omega) W]
-        simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
+        simp only [eqToHom_trans_assoc]
       rw [Preadditive.comp_add, hE1, hE2]
       -- Sandwich the finite L2 identity by the shared `(π_{T.X₃} ⊗ 𝟙)` prefix and `ι_C`
       -- suffix, then close by the sign algebra `hsign`.
@@ -3921,8 +4018,8 @@ theorem profiniteCup_delta_both_pos_neg
     have hWUS : W ≤ US := le_trans inf_le_left inf_le_left
     have hWUT : W ≤ UT := le_trans inf_le_left inf_le_right
     have hWUsub : (W : Subgroup G) ≤ (U : Subgroup G) := by exact_mod_cast hWU
-    haveI : (U : Subgroup G).Normal := U.isNormal'
-    haveI : (W : Subgroup G).Normal := W.isNormal'
+    have : (U : Subgroup G).Normal := U.isNormal'
+    have : (W : Subgroup G).Normal := W.isNormal'
     have hfact : tateProfiniteι S.X₃ m hn_s U
         = inflationMap (A := S.X₃) hWUsub m.toNat ≫ tateProfiniteι S.X₃ m hn_s W := by
       rw [show inflationMap (A := S.X₃) hWUsub m.toNat
@@ -4039,7 +4136,8 @@ theorem profiniteCup_delta_both
         rw [tateProfiniteδ_pos S hS US hS₁ hS₂ hS₃ m (by omega),
           tateProfiniteδ_neg T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)]
         exact profiniteCup_delta_both_pos_neg S T hS hT C φ φ_right φ_left hann hleft hright
-          US hS₁ hS₂ hS₃ UT hT₁ hT₂ hT₃ m q hmq (by omega) cupRight cupLeft hcupRight hcupLeft ahat α
+          US hS₁ hS₂ hS₃ UT hT₁ hT₂ hT₃ m q hmq (by omega) cupRight cupLeft hcupRight hcupLeft ahat
+              α
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **`prop:profinite-cup-compat` (v)** — two-sided δ-compatibility for the
@@ -4466,8 +4564,10 @@ private lemma cupAlpha_layer_peel
               m q (by omega) (by omega) V).hom
             ((tateProfiniteπ (Cup.dualSC SA C).X₃ m (by omega) V).hom ahat ⊗ₜ[ℤ]
               (eqToHom (show
-                    groupCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) ((q - 1) + 1).toNat
-                      = groupCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) q.toNat from by
+                    groupCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G))
+                        ((q - 1) + 1).toNat
+                      = groupCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) q.toNat
+                          from by
                   rw [show ((q - 1) + 1).toNat = q.toNat from by omega])).hom
                 ((finiteLayerConnectingNatTrans SA hSA UA hA₁ hA₂ hA₃ (q - 1) (by omega)).app
                   (Opposite.op ⟨V, hV⟩) α_V))) := by
@@ -4570,7 +4670,7 @@ private lemma exists_common_layer_repr_divisible_neg
         (V.toSubgroup : Subgroup G))).ShortExact ∧
       α = (tateProfiniteι SA.X₃ (q - 1) (by omega) V).hom α_V := by
   classical
-  haveI : PreservesColimitsOfShape (OpenNormalSubgroup G)ᵒᵖ (forget (ModuleCat ℤ)) :=
+  have : PreservesColimitsOfShape (OpenNormalSubgroup G)ᵒᵖ (forget (ModuleCat ℤ)) :=
     inferInstance
   have hpos : ¬ (q - 1) ≤ 0 := by omega
   -- COLIMIT-REPRESENT `α`: transport across `tateProfinite_of_pos` and split.
@@ -4688,7 +4788,8 @@ maps out of `unSnakeTarget … U = cokernel(unResidualNorm … U)` that send
 This is exactly the target reconciliation needed to feed the peel's degree-`0`
 snake target into the zero-branch bridge `unSnakeδFactored_zero_bridge_eq_tateδ`
 (which is stated through `unSnakeTargetLayerToTateZero`). -/
--- blueprint.tex cf:tate-les-lc (i) (`coker(unResidualNorm) → layerTateZero`, two presentations agree)
+-- blueprint.tex cf:tate-les-lc (i) (`coker(unResidualNorm) → layerTateZero`, two presentations
+-- agree)
 private lemma residualToLayerTate_eq_unSnakeTargetLayerToTateZero
     {k : Type} [CommRing k] (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
@@ -4895,11 +4996,11 @@ theorem profiniteCup_compat_evalDelta_divisible_neg
   classical
   -- Instances: X₁, X₂ are finitely generated free; X₃ is a quotient of the finite
   -- X₂ (surjection `SA.g`), hence finitely generated (needed by the finite identity).
-  haveI : Module.Free ℤ SA.X₁ := hX₁free
-  haveI : Module.Finite ℤ SA.X₁ := hX₁fin
-  haveI : Module.Free ℤ SA.X₂ := hX₂free
-  haveI : Module.Finite ℤ SA.X₂ := hX₂fin
-  haveI : Module.Finite ℤ SA.X₃ :=
+  have : Module.Free ℤ SA.X₁ := hX₁free
+  have : Module.Finite ℤ SA.X₁ := hX₁fin
+  have : Module.Free ℤ SA.X₂ := hX₂free
+  have : Module.Finite ℤ SA.X₂ := hX₂fin
+  have : Module.Finite ℤ SA.X₃ :=
     Module.Finite.of_surjective (hM := hX₂fin) SA.g.hom.toLinearMap
       ((Rep.epi_iff_surjective SA.g).1 hSA.epi_g)
   -- STEP (1): common layer `V`, representative `α_V`, and the full hypothesis bundle.
@@ -4909,7 +5010,8 @@ theorem profiniteCup_compat_evalDelta_divisible_neg
   have hgc : groupCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) ((q - 1) + 1).toNat
       = groupCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) q.toNat := by
     rw [show ((q - 1) + 1).toNat = q.toNat from by omega]
-  have hgcC : groupCohomology (Rep.quotientToInvariants C (V : Subgroup G)) ((m + 1) + (q - 1)).toNat
+  have hgcC : groupCohomology (Rep.quotientToInvariants C (V : Subgroup G))
+      ((m + 1) + (q - 1)).toNat
       = groupCohomology (Rep.quotientToInvariants C (V : Subgroup G)) (m + q).toNat := by
     rw [show (m + 1) + (q - 1) = m + q from by ring]
   -- STEP (4): the finite per-layer two-cup identity, at the SHARED residual first
@@ -4920,7 +5022,8 @@ theorem profiniteCup_compat_evalDelta_divisible_neg
           (fun W => layerUniversalNorms_isClosed hLCd₃ W) hm).hom
         ≫ (unUnivNormFamily (Cup.dualSC SA C).X₃).flexibilityLimitπ m hm V) ahat) α_V
   -- Degree-cast coherence: pull `ι_C^{m+q}(V)` out of the degree-`(m+1)+(q-1)` term.
-  have hcast : ∀ (x : groupCohomology (Rep.quotientToInvariants C (V : Subgroup G)) ((m + 1) + (q - 1)).toNat),
+  have hcast : ∀
+      (x : groupCohomology (Rep.quotientToInvariants C (V : Subgroup G)) ((m + 1) + (q - 1)).toNat),
       (eqToHom (show tateProfinite C ((m + 1) + (q - 1)) = tateProfinite C (m + q) from by
             rw [show (m + 1) + (q - 1) = m + q from by ring])).hom
           ((tateProfiniteι C ((m + 1) + (q - 1)) (by omega) V).hom x)
@@ -4970,7 +5073,8 @@ theorem profiniteCup_compat_evalDelta_divisible_neg
     rw [cupHat_endpoint_first_factor_reconcile SA C hSD hLCd₁ hLCd₃ ⟨V, hVsurj⟩ ahat]
     -- Now identical to the strict branch: fold the sign scalar into `ι` and apply
     -- the finite two-cup identity `hfin` pushed through `ι_C^{-1+q}(V)`.
-    have hsm : ∀ (y : groupCohomology (Rep.quotientToInvariants C (V : Subgroup G)) ((-1 : ℤ) + q).toNat),
+    have hsm : ∀
+        (y : groupCohomology (Rep.quotientToInvariants C (V : Subgroup G)) ((-1 : ℤ) + q).toNat),
         (-1 : ℤ) ^ ((-1 : ℤ)).natAbs • (tateProfiniteι C ((-1 : ℤ) + q) (by omega) V).hom y
           = (tateProfiniteι C ((-1 : ℤ) + q) (by omega) V).hom
               ((-1 : ℤ) ^ ((-1 : ℤ)).natAbs • y) :=

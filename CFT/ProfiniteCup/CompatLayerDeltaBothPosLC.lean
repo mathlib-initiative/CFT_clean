@@ -178,11 +178,12 @@ graded-commutativity signs it introduces via `profiniteCupSwapped_graded_comm`. 
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a) (finite-layer two-sided δ-Leibniz, m ≥ 2)
 -- UD-free port: the `S`-side layer SES `hSWe` is taken directly (no global `US`); the
 -- `S`-side positive layer connecting factor is `groupCohomology.δ hSWe m.toNat (m+1).toNat`.
--- Length (~150 lines): finite two-sided δ-Leibniz with the SES roles swapped, then two object
--- bridges `hgoal1`/`hgoal2`. Extracted: `braided_pairing_squares` (+ `layer_pairing_squares`
--- from `Compat.lean`), and the two `profiniteLayerCup` restatements became `rw`. The bridges
--- are degree-cast bookkeeping forced by `profiniteLayerCup`'s `toNat` casts (construction;
--- filed as task `port-profinitecup-l47-1-2`). Not circular.
+-- Length (~60 lines, down from ~150): necessary — the `tateCup_delta_both` instance spells three
+-- braided pairings. The two object bridges are gone: `key` is conjugated by the packaged isos
+-- (`tateIsoGroupCohomologyOfPos`, `groupCohomology_δ_tateIsoGroupCohomologyOfPos_inv`) and the goal
+-- is put in the same form by `profiniteLayerCup_eq_tateCup` and
+-- `tateIsoGroupCohomologyOfPos_hom_eqToHom` (degree-cast API, `Compat.lean`); the last three lines
+-- reconcile the generic-`k` scalar of `tateCup_delta_both` with `ℤ`'s `zsmul`. Not circular.
 lemma profiniteLayerCup_delta_both_pos_neg_ses
     (S T : ShortComplex (Rep ℤ G)) (hT : T.ShortExact)
     (C : Rep ℤ G)

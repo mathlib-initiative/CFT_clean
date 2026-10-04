@@ -198,13 +198,12 @@ theorem unLayerTensorPairing_sq_left (B : Rep ℤ G) {SA SC : ShortComplex (Rep 
       from by rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id],
     Category.assoc, hsqL, ← Category.assoc]
 
--- `respectTransparency false`: like `profiniteLayerCup_delta_fst`, the
--- assembly composes the `profiniteLayerCup` unfolds, the `-2-2` source-`\UN` bridge, the
--- finite-layer-connecting↔`TateCohomology.δ` bridge and the finite `.delta_left`/functoriality of
--- `tateCup` across the `unLayerRep`/`layerUniversalNormsRep` and `S.map
--- QTI`/`Rep.quotientToInvariants`
--- defeq boundaries; no transport-API route covers the layer-defeq straddle (as in
--- `_delta_fst`/`_snd`).
+-- `respectTransparency false`: the target layer SES `layerShortExact SC …` lives on
+-- `(SC.map (Rep.quotientToInvariantsFunctor V)).Xⱼ` while `profiniteLayerCup` is typed on
+-- `Rep.quotientToInvariants SC.Xⱼ V`; composing `TateCohomology.δ` of the former with the cups of
+-- the latter is only type-correct after unfolding Mathlib's `ShortComplex.map` /
+-- `quotientToInvariantsFunctor` (without the flag `simp only [tateDegCast_trans]` in `keyT` and
+-- the `tateIsoGroupCohomologyOfPos_hom_eqToHom` rewrite fail on that boundary).
 set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Per-cofinal-`V` universal-norm-column first-variable δ-Leibniz core**
@@ -238,13 +237,12 @@ Proof deferred to `profinite-cup-8-6-1-1-2-3-1` (assembly): mirror
 source-δ and `A''`-cup steps. -/
 -- blueprint.tex prop:profinite-cup-compat (iv) / cf:tate-les-lc(i)
 --   (per-cofinal-V universal-norm-column first-variable δ-Leibniz core)
--- Length (~170 lines): mirror of `profiniteLayerCup_delta_fst` over the `\UN` column.
--- Extracted here: the left pairing square `unLayerTensorPairing_sq_left` (the right one already
--- was); the `profiniteLayerCup` restatement became `rw [profiniteLayerCup]`. What remains is
--- the `.delta_left` application and its degree-cast bookkeeping (`hδ`, `hcast`), whose cost
--- is `profiniteLayerCup`'s `toNat`-cast type (construction; same diagnosis as `Compat.lean`;
--- filed as task `port-profinitecup-l47-1-2`, a degree-cast API for `profiniteLayerCup`).
--- Not circular.
+-- Length (~85 lines, down from ~170): necessary — the `.delta_left` instance alone spells three
+-- mixed pairings, and `keyT` restates it on the layer objects. The `toNat` bookkeeping is gone:
+-- `profiniteLayerCup_eq_tateCup` + `tateIsoGroupCohomologyOfPos_hom_finiteLayerConnecting` +
+-- `tateIsoGroupCohomologyOfPos_hom_eqToHom` (the degree-cast API, `Compat.lean`) reduce the
+-- claim to the Tate-degree identity `keyT`, closed by `tateCup_degCast_left`/`tateCup_map_left`.
+-- Strategy is the direct one; not circular.
 lemma profiniteLayerCup_delta_fst_lc_core
     (B : Rep ℤ G) {SA SC : ShortComplex (Rep ℤ G)}
     (hSA : SA.ShortExact) (hSC : SC.ShortExact)

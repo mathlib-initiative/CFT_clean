@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-tatebase-1
 title: 'Debt reduction: CFT/Cup/TateBase.lean — 0 set_option, 12 erw: demote projection-formula coercion seams via Rep-level
   apply-lemmas, not flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Cup/TateBase.lean (landed `cup:tate`) has 0 scoped core `set_option`, 12 `erw` rewrites (8 tactic calls) and
@@ -108,3 +108,42 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 12, "change": 11, "heartbeats_or_recdepth": 0, "respectTransparency": 0}.
+
+  ## Outcome (port-debt-cup-tatebase-1, session 1)
+
+  Counts before → after: set_option_core 0 → 0; erw 12 (8 tactic lines) → 0; change 11 → 11.
+  seamcheck (CFT.Cup.TateBase, `--uncaptured-ours-check-units 1000000` as the gate runs it) after:
+  17 FAIL rows, 0 declared, 13 captured upstream-only (Mathlib `IntertwiningMap.comp`, `Rep.mkIso`,
+  `Cofork.π`, ...), 4 uncaptured rows (indPairing_assoc_mid_square, indPairingLeft_assoc,
+  indTensorSecondIso_assoc_right, indTensorFirstIso_assoc_left) all `blockours: OK` → hidden ours 0.
+  No definition tagged, no verdict file needed, no annotation added. sigdiff: rule 5 OK.
+
+  | # | decl | outcome | how |
+  |---|------|---------|-----|
+  | 1 | indTensorFirstIso_hom_apply | demoted | `rw [LinearEquiv.coe_coe, LinearEquiv.trans_apply]` (coe_coe DOES fire here) |
+  | 2 | indTensorSecondIso_hom_apply | demoted | compute the braidings first: `simp only [Rep.hom_braiding, Equiv.coe_toIntertwiningMap]` then `rw [comm_apply, indTensorFirstIso_hom_apply, comm_apply]` |
+  | 3-5 | indTensorSecondIso_normHom | demoted | sibling template: `simp only [Rep.hom_comp, Rep.hom_whiskerLeft, coe_toLinearMap, comp_apply]`; `rw [normHom_hom_apply, IntertwiningMap.lTensor_apply, normHom_hom_apply]` |
+  | 6-8 | indTensorFirstIso_normHom | demoted | same with `rTensor_apply` |
+  | 9-10 | indPairing_assoc_mid_square | demoted | the inner occurrences were hidden behind `indMap (𝟙 _)`: after the outer `rw`, `simp only [indMap_hom_apply, Rep.hom_id, IntertwiningMap.id_apply]`, then plain `rw [indTensorSecondIso_hom_apply, indTensorFirstIso_hom_apply]`; closing `rfl` is the Mathlib associator only |
+  | 11-12 | indPairingLeft_assoc | demoted | same `indMap (𝟙 _)` clean-up; the associator on the triple tmul is computed through Mathlib API: `Rep.hom_hom_associator` + `Representation.Equiv.coe_toIntertwiningMap` in the `simp only`, then plain `rw [Representation.TensorProduct.assoc_apply]` (before `rTensor_apply`, and again as the closer — no `have := rfl`, no closing `rfl`) |
+
+  ## Revision (session 2, reviewer round 1)
+
+  The round-1 `have hR : (α_ (ind A) B C).hom.hom (…) = … := rfl` bridge in `indPairingLeft_assoc` was replaced by
+  the API path above. The same treatment was applied to the three inherited `hR`/`hα` rfl bridges and their closing
+  default-transparency `rfl`s: `indPairing_assoc_mid_square` (hom associator; closer `rw [assoc_apply]`),
+  `indTensorSecondIso_assoc_right` and `indTensorFirstIso_assoc_left` (hom associator via `assoc_apply`; the
+  `indMap (α_ A B C).inv` closer via `rw [Rep.hom_inv_associator, Equiv.coe_toIntertwiningMap,
+  ← TensorProduct.assoc_apply (ρ := A.ρ) (σ := B.ρ) (τ := C.ρ), Equiv.symm_apply_apply]` — Mathlib has no
+  `assoc_symm_apply`). File now has no `have … := rfl` associator bridge. seamcheck after: 17 FAIL rows, all
+  upstream-only (`IntertwiningMap.comp`/`id`, `LinearMap.compLeft`, `Rep.mkIso`, `Cofork.π`, …), hidden ours 0;
+  the associator no longer appears in any row's `needs`. Counts unchanged: erw 0, change 11, set_option 0.
+
+  The stale line-296 survivor comment was deleted (no `erw` left in the section).
+
+  Lessons:
+  - Next time an `erw [L]` "fails as rw" on a nested occurrence, print the goal: here the nested `_hom_apply` targets were wrapped in an un-simplified `(indMap (𝟙 _)).hom … τ` layer (left by the outer rewrite), not a coercion clash — `simp only [indMap_hom_apply, Rep.hom_id, IntertwiningMap.id_apply]` then plain `rw` freed them.
+  - Next time, watch for `simp only [L]` "fixing" an `erw` by leaving the inner occurrence for a closing `rfl`: it compiled, but seamcheck then listed `indTensorFirstIso` in the row's unminimised `needs` — always re-run seamcheck (with `--uncaptured-ours-check-units 1000000`, as the gate does) after collapsing `rw; erw; rfl`.
+  - Next time a `simp only [Representation.TensorProduct.comm_apply]` is reported unused on a Rep whose carrier is `↑(ind B)` vs `G → B`, use `rw` instead: keyed `rw` unifies the carrier at instance transparency where `simp` does not.
+  - Next time you reach for a `have … := rfl` on `(α_ X Y Z).hom.hom ((x ⊗ₜ y) ⊗ₜ z)`, use `Rep.hom_hom_associator` + `Representation.Equiv.coe_toIntertwiningMap` + `rw [Representation.TensorProduct.assoc_apply]` instead (plain `rw`, because simp misses it on an `↑(ind A)` carrier); for `(α_ X Y Z).inv` (no `assoc_symm_apply` in Mathlib 8de4fb72) use `rw [Rep.hom_inv_associator, Equiv.coe_toIntertwiningMap, ← assoc_apply (ρ := X.ρ) (σ := Y.ρ) (τ := Z.ρ), Equiv.symm_apply_apply]`. Grep `.lake/packages/mathlib` for the `_apply` lemma before claiming it is missing.
+

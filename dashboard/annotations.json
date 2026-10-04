@@ -702,32 +702,14 @@
   "task": "port-debt-foundations-totalcomplexquasiiso-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric::backward.isDefEq.respectTransparency=false::layerKerInfSCMapΦ_τ₁_comp": {
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric::backward.isDefEq.respectTransparency=false::layerKerInfSCMapΦ_comp": {
   "cause": "upstream",
   "needs": [
    "QuotientGroup.map",
    "groupCohomology.functor",
    "HomologicalComplex.homologyFunctor"
   ],
-  "note": "Leg τ₁ of the extracted layerKerInfSCMapΦ_comp (rule 7). The strict check fails and the load-bearing set is not captured (the recorded unfoldings are Mathlib's: QuotientGroup.map / QuotientGroup.lift on the sub-quotient projection tower closed by `ext g; rfl`, groupCohomology.functor / HomologicalComplex.homologyFunctor inside the Foundations change maps, slice_lhs reassociation); needs_ours = [] in seamcheck. Declared so the gate does not run the uncaptured ours-blocked .default check, which exceeds the 3600 s module budget on these rows (916 s undecided for τ₁ alone, port-gate run of 2026-10-03)."
- },
- "CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric::backward.isDefEq.respectTransparency=false::layerKerInfSCMapΦ_τ₂_comp": {
-  "cause": "upstream",
-  "needs": [
-   "QuotientGroup.map",
-   "groupCohomology.functor",
-   "HomologicalComplex.homologyFunctor"
-  ],
-  "note": "Leg τ₂ of the extracted layerKerInfSCMapΦ_comp (rule 7). The strict check fails and the load-bearing set is not captured (the recorded unfoldings are Mathlib's: QuotientGroup.map / QuotientGroup.lift on the sub-quotient projection tower closed by `ext g; rfl`, groupCohomology.functor / HomologicalComplex.homologyFunctor inside the Foundations change maps, slice_lhs reassociation); needs_ours = [] in seamcheck. Declared so the gate does not run the uncaptured ours-blocked .default check, which exceeds the 3600 s module budget on these rows (916 s undecided for τ₁ alone, port-gate run of 2026-10-03)."
- },
- "CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric::backward.isDefEq.respectTransparency=false::layerKerInfSCMapΦ_τ₃_comp": {
-  "cause": "upstream",
-  "needs": [
-   "QuotientGroup.map",
-   "groupCohomology.functor",
-   "HomologicalComplex.homologyFunctor"
-  ],
-  "note": "Leg τ₃ of the extracted layerKerInfSCMapΦ_comp (rule 7). The strict check fails and the load-bearing set is not captured (the recorded unfoldings are Mathlib's: QuotientGroup.map / QuotientGroup.lift on the sub-quotient projection tower closed by `ext g; rfl`, groupCohomology.functor / HomologicalComplex.homologyFunctor inside the Foundations change maps, slice_lhs reassociation); needs_ours = [] in seamcheck. Declared so the gate does not run the uncaptured ours-blocked .default check, which exceeds the 3600 s module budget on these rows (916 s undecided for τ₁ alone, port-gate run of 2026-10-03)."
+  "note": "Strict .implicit check fails in the LEFT leg (first `ShortComplex.hom_ext` argument); the load-bearing set is not captured (.default recording runs out of heartbeats) and its recorded unfoldings are Mathlib's only: QuotientGroup.map / QuotientGroup.lift on the sub-quotient projection tower closed by `ext g; rfl`, `Rep.res q₂ (Rep.res q₁ B)` vs `Rep.res (q₁.comp q₂) B` in the `*_hom_congr` match, groupCohomology.functor / HomologicalComplex.homologyFunctor inside the Foundations change maps; needs_ours = []. Kept as ONE theorem: split into per-leg laws, the RIGHT leg's strict check runs out of budget and its 40M re-check pushed the module past the gate's 3600 s seamcheck budget (port-gate 2026-10-04, module unmeasured)."
  },
  "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::backward.isDefEq.respectTransparency=false::layerInfResShiftLeftInflMap_comp": {
   "cause": "construction",

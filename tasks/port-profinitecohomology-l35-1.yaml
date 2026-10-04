@@ -63,9 +63,15 @@ notes: |
     names such as `fixedRepCoeffSystem` kept). Tagged `@[implicit_reducible]` (wrappers: functor
     image / composite / Functor.mk / functorEquivalence image / `.X₁ .X₂ .X₃` projections):
     layerKerInfSCObjΦ, layerKerInfSCMapΦ, layerKerInfRecSCFunctorΦ, layerKerInfRecShortComplexΦ,
-    layerKerInfLeftΦ/MidΦ/RightΦ. The 233-line `layerKerInfSCMapΦ_comp` (rule 7 > 200) was split into
-    rfl API lemmas `layerKerInfSCMapΦ_τ₁/τ₂/τ₃`, three leg laws `layerKerInfSCMapΦ_τᵢ_comp` (~30 lines
-    each) and a 4-line `ShortComplex.hom_ext` assembly; the `have e1 := rfl` ladders are gone.
+    layerKerInfLeftΦ/MidΦ/RightΦ. The 233-line `layerKerInfSCMapΦ_comp` (rule 7 > 200) was reduced to
+    ~75 lines: rfl API lemmas `layerKerInfSCMapΦ_τ₁/τ₂/τ₃` read each leg, the `have e1 := rfl` ladders
+    are gone, and the three legs are bullets of one `ShortComplex.hom_ext` (three-questions comment on
+    the proof). Session 2: per-leg theorems `layerKerInfSCMapΦ_τᵢ_comp` were tried and folded back —
+    as separate declarations the τ₃ leg's strict check ran out of the 400000 budget and the 40M
+    re-check made the module unmeasurable in the gate's 3600 s; merged, the check stops at τ₁ and the
+    module measures in ~2 min (orchestrator settings: --cache none --upstream superset-ours).
+    Declared + annotated `layerKerInfSCMapΦ_comp` (cause upstream, needs_ours = []).
+    `layerKerInfRightΦ_obj` is a hidden Mathlib-only FAIL (needs_ours = []; convention).
     `layerKerInfSCMapΦ_id` now reads the change morphism through `kerInflationRecShortComplexChange_τᵢ`
     (needs_ours empty); its `.types` marker stays (the `Rep.res id` motive).
   - ContinuousInfResShiftLayerLeft: `map_hom_congr` -> `groupCohomology.map_congr` (map row; binder
@@ -96,7 +102,11 @@ notes: |
     ones whose declarations error) after tagging the module's wrappers: here it dropped 3 of 4 markers in
     ShiftLayerLeft in one build.
   - Next time a > 200-line proof is three copies of one leg pattern over `ShortComplex.hom_ext`, extract
-    per-leg `_τᵢ` rfl API lemmas plus per-leg `_τᵢ_comp` laws: mechanical, and it also removes the
-    `have e := rfl` ladders the checker flags.
+    per-leg `_τᵢ` rfl API lemmas and rewrite each bullet through them: mechanical, it removes the
+    `have e := rfl` ladders the checker flags, and it cut 233 lines to ~75 without separate leg theorems.
+  - Next time the gate reports a module UNMEASURED, rerun seamcheck on it alone in the background
+    with the orchestrator's flags (`--cache none --upstream superset-ours`) and read the `.rows` file
+    under `.lake/seamcheck/` to find the row that eats the budget; a declared per-leg extraction can be
+    what costs it (one HB-timeout row triggers a 40M re-check, a 40M `.default` run and a 40M superset check).
   - Watch for `omit … in` placement: it must precede the docstring (above any `-- blueprint` line that
     follows the docstring), else "unexpected token 'omit'; expected 'lemma'".

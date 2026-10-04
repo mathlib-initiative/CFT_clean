@@ -133,6 +133,7 @@ noncomputable def layerInfResShiftLeftInflMap {V' V : Subgroup G} [V.Normal] [V'
       (layerImgQuot U V') (layerImgQuot U V) (layerImgQuot_le_comap U h))
     (layerInfResShiftLeftCoeffMap B U h) n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Identity law of the shifted inflation-source transition: for `V' = V` the
 induced sub-quotient projection is the identity and the coefficient morphism
 reduces to `𝟙` (`layerInfResSESbX2RawFull_refl`), so `groupCohomology.map_id`
@@ -154,6 +155,7 @@ theorem layerInfResShiftLeftInflMap_refl {V : Subgroup G} [V.Normal] (n : ℕ) :
   rw [layerInfResSESbX2RawFull_refl]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Composition law of the shifted inflation-source transition (transitivity for
 `W ≤ V' ≤ V`): `groupCohomology.map_comp` collapses the composite, whose group hom
 composition is the sub-quotient projection-tower identity and whose coefficient
@@ -448,6 +450,12 @@ defeq-well-typed, so `rw`/`simp` produce goals that are not type-correct under
 compatibility lemma the abstract engine leaves open for `kerInflationShiftFunctorChange`
 (cf. `InflationRestrictionGroupChange.lean`), now at the layer form. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RIGHT-term transition vs. kernel.ι (layer form)
+-- Length (~50 lines). Necessary: peel two coefficient-functoriality factors and one change
+-- factor off a kernel inclusion, then identify the residual `groupCohomology.map` composite;
+-- the `hcoeff`/`tail` statements are long only because they spell out the produced objects so
+-- the change map's codomain stays syntactically equal to the next domain. General lemma: the
+-- missing one is the `kernel.ι` compatibility of `kerInflationShiftFunctorChange` in
+-- `Foundations` (see the docstring); with it this proof is a two-line corollary. Not circular.
 theorem layerKerInfRightMap_comp_ι {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     layerKerInfRightMap B (m + 1) U h

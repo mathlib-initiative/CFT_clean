@@ -134,6 +134,10 @@ exactness `tateProfinitePadicLES_exact₃_seam` transported through the profinit
 `p`-Sylow ↔ `⊗ ℤ_p` bridge `tateProfiniteZeroPSylow_padic_bridge` (both of which
 consume exactly this `hG`). -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: p-primary exactness, p-divisible branch)
+-- Length (~40 lines). Necessary: a four-step chase (seam value vanishes, bridge carries it to
+-- the `⊗ ℤ_p` seam, padic exactness lifts, transport back), each step one extracted lemma.
+-- No general lemma beyond the step-A identification shared with the finite-Sylow branch; the
+-- strategy is direct, not circular.
 theorem tateProfiniteδSeam_pSylow_ker_le_range_of_pDivisible
     (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]
@@ -294,6 +298,15 @@ system `invLimPrimary(normFiltration)` stabilises at a finite layer `L ≤ U₀`
 `seamLayerTate_primaryComponent_exact₃` lifts the transported class along `g`, and
 the `g`-transport square carries the lift back to a `p`-Sylow preimage of `x`. -/
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: p-primary exactness, finite-Sylow branch)
+-- Length (~85 lines). Necessary: it is a five-step diagram chase (seam value vanishes, finite
+-- layer boundary vanishes, strip the injective `H¹` factor, lift by the finite-layer
+-- `p`-primary exactness, transport back along the `g`-square), each step a call to an
+-- already-extracted lemma; what remains is coordinate glue between the `invLimLayerMap` and
+-- `tateProfiniteLayerZeroIso` presentations. Extractable: the step-A seam identification is
+-- shared with the `p`-divisible branch, and the two `hround` round-trips are generic `Iso`
+-- facts; neither shortens the chase materially. Construction: the glue exists because the
+-- inverse-limit layer maps are built on `A.ρ.invariants` while the layer isos use
+-- `(invariantsFunctor).obj A` (see `invLimLayerMap_normFiltration_apply`). Not circular.
 theorem tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow
     (S : ShortComplex (Rep ℤ G)) (hS : S.ShortExact)
     [Module.Finite ℤ S.X₁] [Module.Finite ℤ S.X₂] [Module.Finite ℤ S.X₃]

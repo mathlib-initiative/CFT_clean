@@ -702,6 +702,20 @@
   "task": "port-debt-foundations-totalcomplexquasiiso-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::backward.isDefEq.respectTransparency=false::layerInfResShiftLeftInflMap_comp": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl"
+  ],
+  "note": "Same coefficient goal as `layerInfResShiftLeftInflMap_refl` (composition form, `layerInfResSESbX2RawFull_comp` on invariant vectors via `change`). Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl.json (api-lemma)."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::backward.isDefEq.respectTransparency=false::layerInfResShiftLeftInflMap_refl": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl"
+  ],
+  "note": "The coefficient goal of `groupCohomology.map_congr` compares `layerInfResShiftLeftCoeffMap` (tagged) with `𝟙` on invariant vectors; reading the inner `layerInfResShiftCoeffIncl` through its API lemma `layerInfResShiftCoeffIncl_hom_toLinearMap` fails here because the domain is the `Rep.res quotMap` form and `Rep.hom_id`/`_val` do not fire syntactically. Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl.json (api-lemma)."
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [
@@ -713,6 +727,20 @@
    "CFT.ProfiniteCohomology.infTransBridgeCoeff"
   ],
   "note": "Seamcheck (task port-profinitecohomology-l24-1): the coefficient leg `hcoeff` of the four-fold groupHomology.map fusion is closed on underlying A-vectors (`exact normEndo_corLayerEquiv_reindex …`), which identifies the fused coefficient composite resSymmResHom ≫ resMap(toCoinvariantsMkQ ≫ resMap coeffNorm) ≫ resMap(infTransBridgeCoeff ≫ corLayerBridgeCoeffIso.inv) with the corestriction-side composite only after unfolding each identity-on-vectors coefficient iso. Verdicts: corLayerBridgeCoeffIso difficult (l23-1), corLayerBridgeCoeffLinInv difficult (this task), corLayerCoeffIso / fixedRepCompatIso / fixedRepCompatLinearEquiv / infTransBridgeCoeff api-lemma. Removing it needs a vector-level API for coeffNorm ∘ toCoinvariantsMkQ (= normEndo) and resMap of composites, then a coefficient-level lemma for the whole composite — the same restructure the corLayerBridgeCoeffIso verdict describes."
+ },
+ "CFT.ProfiniteCohomology.SeamPSylowForward::backward.isDefEq.respectTransparency.types=false::tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateProfinite"
+  ],
+  "note": "port-source marker, load-bearing (removing it breaks the `rw` chain and the 400000-heartbeat elaboration). The chase moves elements of the degree-0 `tateProfinite` through the stabilising-layer bridge; the `dite` must reduce. Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json (api-lemma; not a wrapper)."
+ },
+ "CFT.ProfiniteCohomology.SeamPSylowForward::backward.isDefEq.respectTransparency=false::tateProfiniteδSeam_pSylow_ker_le_range_of_pDivisible": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateProfinite"
+  ],
+  "note": "Elements of `tateProfinite S.X₃ 0` (the degree-0 `dite` case) are moved through the padic bridge and `Subtype.val`; the cancellation needs the `tateProfinite` case split to reduce. Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json (api-lemma; not a wrapper)."
  },
  "CFT.ProfiniteCohomology.TateCohomologyZeroCoind::backward.isDefEq.respectTransparency.types=false::completeStandardHomScZeroIso_hom_τ₂": {
   "cause": "upstream",

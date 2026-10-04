@@ -186,6 +186,13 @@ has underlying identity linear map (`sys.ι_id`), so `ψ = 𝟙` (via `Rep.hom_e
 short-complex functoriality image is `𝟙` (`Functor.map_id`).  The remaining change
 morphism at `𝟙` is discharged componentwise via `ShortComplex.hom_ext`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — layer SC transition identity law
+-- Length (~45 lines). Necessary: the identity laws of the three change maps are stated for
+-- the literal `MonoidHom.id`, so `q = QuotientGroup.map V V id` must be generalised and
+-- `subst`ed (`key`), then the change morphism and the coefficient change collapsed separately.
+-- General lemma: `key` is the `MonoidHom.id` form of the identity law and could live next to
+-- `kerInflationRecShortComplexChange` in `Foundations`; not extracted here (one consumer).
+-- Construction: the `Rep.res (MonoidHom.id) X ≡ X` defeq forces the ordering and the declared
+-- `.types` marker. Not circular.
 theorem layerKerInfSCMapΦ_id (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
     (V : LayerInfResIndexCat U) :
     layerKerInfSCMapΦ U sys m (le_refl (V.obj.unop : Subgroup G)) = 𝟙 _ := by

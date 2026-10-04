@@ -483,6 +483,13 @@
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},
    "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResUSideConjDelta.lean": {
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep): the functor-level homogeneousCochains k ↥U / continuousCohomology k ↥U m and the natural iso continuousCohomologyHomogeneousCochainsPull are object-level upstream (TopRep.homogeneousCochains X, continuousCohomology m X), and Action.res c_σ is TopRep.resFunctor along contHom c_σ; uSideConjForgottenNatTrans is assembled componentwise (naturality = continuousCohomologyHomogeneousCochainsPull_naturality) instead of by whiskering; added by port-profinitecohomology-l35-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
   }
  },
  "new_modules": {}

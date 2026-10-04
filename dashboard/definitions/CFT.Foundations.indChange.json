@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.indChange",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "In ContinuousInfResShiftLayerLeft.shiftUpChange_comp_fixedIncl_eq, replace the terminal `exact (layerInfResSESbX2RawFull_fac B h x).symm` (which matched `indChange ≫ indMap (fixedIncl h)` against `layerInfResSESaX2Raw` by unfolding `indChange`) by a pointwise `funext τ; rw [indMap_hom_apply, indChange_hom_apply, layerInfResSESaX2Raw_apply]` step, then `simp only [toLinearMap_apply, Rep.hom_comp, comp_apply]`, `rw [hx]`, and the fac lemma rewritten with `layerInfResShiftCoeffIncl_hom_toLinearMap`",
+   "outcome": "seam removed: the theorem no longer needs a marker and its needs are Mathlib-only (LinearMap.ofClass, Representation.IntertwiningMap.comp)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft: shiftUpChange_comp_fixedIncl_eq needs_ours = [] (before: ['CFT.Foundations.indChange', 'CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl'])"
+  },
+  {
+   "fix": "@[implicit_reducible] on indChange (Foundations/InflationRestrictionGroupChange.lean)",
+   "outcome": "not applied: `indChange` is `Rep.ofHom` of `LinearMap.funLeft` with an equivariance proof, arguably a wrapper, but tagging a Foundations definition re-elaborates most of the tree; the API lemma `indChange_hom_apply` (rfl) already serves consumers",
+   "evidence": "CFT/Foundations/InflationRestrictionGroupChange.lean:409 `@[simp] lemma indChange_hom_apply ... (indChange q A).hom x τ = x (q τ) := rfl`"
+  }
+ ],
+ "reason": "Consumers that need the underlying function of `indChange` should go pointwise through `indChange_hom_apply` (and `indMap_hom_apply` for the coefficient factor) instead of unfolding the definition.",
+ "task": "port-profinitecohomology-l35-1",
+ "date": "2026-10-03"
+}

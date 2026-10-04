@@ -293,7 +293,7 @@ theorem tateProfiniteMap_comp_ι (A B : Rep k G) (f : A ⟶ B) (n : ℤ) (hn : �
           (fixedRepMap A B f (U : Subgroup G)) ≫ tateProfiniteι B n hn U := by
   rw [tateProfiniteMap_of_pos A B f n hn, tateProfiniteι, tateProfiniteι]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  erw [ι_colimMap_assoc]
+  rw [ι_colimMap_assoc]
   rw [finiteLayerSystemNatTrans_app]
   rfl
 
@@ -379,8 +379,8 @@ theorem profiniteLayerCup_coeff_naturality
   rw [profiniteLayerCup, profiniteLayerCup]
   erw [reassoc_of% hlead]
   erw [Category.assoc]
-  erw [reassoc_of% hfun]
-  erw [hbrC]
+  rw [reassoc_of% hfun]
+  rw [hbrC]
   simp only [Category.assoc]
   rfl
 
@@ -448,8 +448,9 @@ theorem profiniteLayerCupPos_coeff_naturality
           ((tateCohomologyFunctor p).map (fixedRepMap A A' fA (U : Subgroup G)))
           ((groupCohomology.functor k (G ⧸ (U : Subgroup G)) q.toNat).map
             (fixedRepMap B B' fB (U : Subgroup G))) := by
-    erw [MonoidalCategory.tensorHom_comp_tensorHom, MonoidalCategory.tensorHom_comp_tensorHom,
-      Category.comp_id, hbrA]
+    rw [MonoidalCategory.tensorHom_comp_tensorHom, MonoidalCategory.tensorHom_comp_tensorHom]
+    erw [Category.comp_id]
+    rw [hbrA]
     rfl
   -- Expand `profiniteLayerCupPos` on both sides and reduce to `hcoeff` via `hlead`.
   simp only [profiniteLayerCupPos]
@@ -596,8 +597,8 @@ theorem profiniteCup_compat_naturality (C A' B' C' : Rep k G)
   -- Combine `(mapA ⊗ layerB) ≫ (πA' ⊗ 𝟙)` into `(mapA ≫ πA') ⊗ layerB`, push `mapA`
   -- past `πA'` with `hπA`, re-split off `πA ⊗ 𝟙`, then finish with the finite-layer
   -- coefficient naturality `hcoeff`.
-  erw [MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id, hπA,
-    comp_tensorHom_id_fst]
+  erw [MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id]
+  rw [hπA, comp_tensorHom_id_fst]
   rw [Category.assoc]
   erw [reassoc_of% hcoeff]
   erw [Category.assoc]
@@ -758,9 +759,9 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
         (layerRes B H (U : Subgroup G) m.toNat)
         (tateProfiniteι (Rep.res H.subtype B) m hm' V),
       Category.assoc]
-    erw [reassoc_of% hpH]
+    rw [reassoc_of% hpH]
     rw [tateProfiniteCor_of_pos C H hH (i + m) hq']
-    erw [tateProfiniteι_comp_tateProfiniteCorPos C H (i + m) hq' hH U hUH]
+    rw [tateProfiniteι_comp_tateProfiniteCorPos C H (i + m) hq' hH U hUH]
     -- Normalise the H-side per-layer cup to `resLayerCup` (same `U ∩ H` indexing
     -- as `layerCor`), removing the `V`-vs-`U.subgroupOf H` defeq junction.
     rw [hcup]
@@ -791,12 +792,12 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
           (tateProfiniteι B m hm' U)),
       MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id,
       split1 (tateProfiniteCor A H hH i) (tateProfiniteι B m hm' U), Category.assoc]
-    erw [hpG]
+    rw [hpG]
     rw [← Category.assoc (MonoidalCategory.tensorHom (tateProfiniteCor A H hH i)
           (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat))),
       MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id,
       tateProfiniteCor_of_nonpos A H hH i hi]
-    erw [tateProfiniteCorNonpos_comp_tateProfiniteπ A H hH i hi U hUH]
+    rw [tateProfiniteCorNonpos_comp_tateProfiniteπ A H hH i hi U hUH]
     rw [comp_tensorHom_id_fst (tateProfiniteπ (Rep.res H.subtype A) i hi V)
         (tateLayerCor A H (U : Subgroup G) hUH i)
         (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat)), Category.assoc]

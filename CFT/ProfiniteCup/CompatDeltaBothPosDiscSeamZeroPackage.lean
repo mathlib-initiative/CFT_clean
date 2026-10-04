@@ -64,6 +64,7 @@ variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
 open scoped Classical in
+omit [TotallyDisconnectedSpace G] in
 /-- **Level-`W` `Ĥ⁰` seam representative package (seam route-(1) assembly).**
 
 For `T : ShortComplex (Rep ℤ G)` short exact with trivializing `UT` and
@@ -93,13 +94,15 @@ theorem exists_seamZeroRepr_package
       (b'' : (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).X 0
           ⟶ Rep.quotientToInvariants T.X₃ (W : Subgroup G))
       (hcb'' : (forget₂ (ModuleCat ℤ) Ab).map
-          ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).d 0 (0 + 1)) b'' = 0)
+          ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants T.X₃ (W : Subgroup G))).d 0 (0 + 1))
+              b'' = 0)
       (b_lift : (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).X 0
           ⟶ Rep.quotientToInvariants T.X₂ (W : Subgroup G))
       (b_conn : (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).X 1
           ⟶ Rep.quotientToInvariants T.X₁ (W : Subgroup G))
       (hcb : (forget₂ (ModuleCat ℤ) Ab).map
-          ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants T.X₁ (W : Subgroup G))).d 1 (1 + 1)) b_conn = 0),
+          ((CFT.Cup.homCochainComplex (Rep.quotientToInvariants T.X₁ (W : Subgroup G))).d 1 (1 + 1))
+              b_conn = 0),
       b_lift ≫ fixedRepMap T.X₂ T.X₃ T.g (W : Subgroup G) = b'' ∧
       b_conn ≫ fixedRepMap T.X₁ T.X₂ T.f (W : Subgroup G)
           = (completeStandardComplex ℤ (G ⧸ (W : Subgroup G))).d 1 0 ≫ b_lift ∧

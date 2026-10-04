@@ -24,7 +24,8 @@ IsFixedBy SC.Xᵢ UC`), so its finite-layer connecting map is the ordinary
 fixed-point `finiteLayerConnectingNatTrans SC … V` at `V ≤ UC` — exactly as in
 `profiniteLayerCup_delta_fst`; there is *no* universal-norm column of `SC`.  The
 `.delta_left` pairing legs are therefore **mixed**:
-`unLayerRep A_i V ⊗ Rep.quotientToInvariants B V ⟶ Rep.quotientToInvariants SC.X_i V`, the fixed-layer legs of
+`unLayerRep A_i V ⊗ Rep.quotientToInvariants B V ⟶ Rep.quotientToInvariants SC.X_i V`, the
+fixed-layer legs of
 `profiniteLayerCup_delta_fst` precomposed with the source universal-norm inclusion
 `layerUniversalNormsSubtype A_i V` (source side only; the target is full fixed
 points, so no universal-norm preservation of `φ` is needed).
@@ -65,6 +66,7 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Naturality of the universal-norm inclusion under the column norm map.**  The
 column map `N_V(g) = unNormImageRepHom A A'' g V : \UN_V(A) ⟶ \UN_V(A'')`,
 followed by the universal-norm inclusion `\UN_V(A'') ↪ (A'')^V`, equals the
@@ -77,6 +79,7 @@ theorem unNormImageRepHom_comp_layerUniversalNormsSubtype (A A'' : Rep ℤ G)
     unNormImageRepHom A A'' g V ≫ layerUniversalNormsSubtype A'' V
       = layerUniversalNormsSubtype A V ≫ fixedRepMap A A'' g (V : Subgroup G) := rfl
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Mixed source-`\UN` right pairing square** (`.delta_left` right datum,
 `\UN`-column analogue of `fixedTensorPairing_sq_right`).  The middle mixed pairing
 `(jA ⊗ 𝟙) ≫ fixedTensorPairing φ_mid` postcomposed with the target fixed-layer map
@@ -103,7 +106,7 @@ theorem unLayerTensorPairing_sq_right (B : Rep ℤ G) {SC : ShortComplex (Rep �
           (MonoidalCategory.tensorHom (layerUniversalNormsSubtype A'' V)
               (𝟙 (Rep.quotientToInvariants B (V : Subgroup G))) ≫
             fixedTensorPairing A'' B SC.X₃ φ'' (V : Subgroup G)) := by
-  haveI : (V : Subgroup G).Normal := V.isNormal'
+  have : (V : Subgroup G).Normal := V.isNormal'
   have hsq := fixedTensorPairing_sq_right
     (SA := ShortComplex.mk (0 : A ⟶ A) g (by simp)) (SC := SC) B φ_mid φ'' hφ''
     (V : Subgroup G)
@@ -112,6 +115,7 @@ theorem unLayerTensorPairing_sq_right (B : Rep ℤ G) {SC : ShortComplex (Rep �
   rw [Category.assoc, hsq, ← Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
     ← hnat]
   rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc]
+omit [TotallyDisconnectedSpace G] in
 /-- **Residual-inclusion naturality for the `\UN`-column left leg** (companion of
 `unNormImageRepHom_comp_layerUniversalNormsSubtype`).  The column inclusion
 `(unSurjColumn A A'' j V).f : A'(V) ↪ \UN_V(A)` followed by the universal-norm
@@ -138,13 +142,70 @@ theorem unSurjColumn_f_comp_layerUniversalNormsSubtype {k : Type} [CommRing k]
   intro w
   rfl
 
--- `maxHeartbeats`/`respectTransparency false`: like `profiniteLayerCup_delta_fst`, the
+omit [TotallyDisconnectedSpace G] in
+/-- **Mixed source-`\UN` left pairing square** (`.delta_left` left datum, companion of
+`unLayerTensorPairing_sq_right`).  The column inclusion `(unSurjColumn A A'' g V).f`
+followed by the middle mixed pairing equals the residual coefficient inclusion
+`resIncl = (unSurjColumnResidualLayerRepIso …).inv ≫ (flexibleFamilyResidual …).inclusion V`
+followed by the `A'` mixed pairing and the target fixed-layer map `fixedRepMap SC.f`.
+Combines `fixedTensorPairing_sq_left` with
+`unSurjColumn_f_comp_layerUniversalNormsSubtype`. -/
+-- blueprint.tex prop:profinite-cup-compat (iv) (source-`\UN` left SES pairing square)
+theorem unLayerTensorPairing_sq_left (B : Rep ℤ G) {SA SC : ShortComplex (Rep ℤ G)}
+    (hSA : SA.ShortExact) (φ_mid : SA.X₂ ⊗ B ⟶ SC.X₂) (φ' : SA.X₁ ⊗ B ⟶ SC.X₁)
+    (hφ' : MonoidalCategory.tensorHom SA.f (𝟙 B) ≫ φ_mid = φ' ≫ SC.f)
+    (V : OpenNormalSubgroup G) :
+    MonoidalCategory.tensorHom (unSurjColumn SA.X₂ SA.X₃ SA.g V).f
+          (𝟙 (Rep.quotientToInvariants B (V : Subgroup G))) ≫
+        (MonoidalCategory.tensorHom (layerUniversalNormsSubtype SA.X₂ V)
+            (𝟙 (Rep.quotientToInvariants B (V : Subgroup G))) ≫
+          (tensorCoeff SA.X₂ B (V : Subgroup G) ≫
+            fixedRepMap (SA.X₂ ⊗ B) SC.X₂ φ_mid (V : Subgroup G)))
+      = (MonoidalCategory.tensorHom
+            ((unSurjColumnResidualLayerRepIso SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
+                (CFT.Foundations.shortExact_function_exact hSA)
+                ((Rep.mono_iff_injective _).1 hSA.mono_f) V).inv ≫
+              (flexibleFamilyResidual SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
+                (CFT.Foundations.shortExact_function_exact hSA)
+                ((Rep.mono_iff_injective _).1 hSA.mono_f)).inclusion V)
+            (𝟙 (Rep.quotientToInvariants B (V : Subgroup G))) ≫
+          (tensorCoeff SA.X₁ B (V : Subgroup G) ≫
+            fixedRepMap (SA.X₁ ⊗ B) SC.X₁ φ' (V : Subgroup G))) ≫
+        fixedRepMap SC.X₁ SC.X₂ SC.f (V : Subgroup G) := by
+  have : (V : Subgroup G).Normal := V.isNormal'
+  set resIncl :=
+    (unSurjColumnResidualLayerRepIso SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
+        (CFT.Foundations.shortExact_function_exact hSA)
+        ((Rep.mono_iff_injective _).1 hSA.mono_f) V).inv ≫
+      (flexibleFamilyResidual SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
+        (CFT.Foundations.shortExact_function_exact hSA)
+        ((Rep.mono_iff_injective _).1 hSA.mono_f)).inclusion V with hresIncl
+  have hcomp := unSurjColumn_f_comp_layerUniversalNormsSubtype SA.X₁ SA.X₂ SA.X₃
+    SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
+    ((Rep.mono_iff_injective _).1 hSA.mono_f) V
+  rw [← hresIncl] at hcomp
+  have hsqL := fixedTensorPairing_sq_left (SA := SA) (SC := SC) B φ_mid φ' hφ'
+    (V : Subgroup G)
+  simp only [fixedTensorPairing] at hsqL
+  rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id, hcomp,
+    show MonoidalCategory.tensorHom
+          (resIncl ≫ fixedRepMap SA.X₁ SA.X₂ SA.f (V : Subgroup G))
+          (𝟙 (Rep.quotientToInvariants B (V : Subgroup G)))
+        = MonoidalCategory.tensorHom resIncl (𝟙 (Rep.quotientToInvariants B (V : Subgroup G))) ≫
+          MonoidalCategory.tensorHom (fixedRepMap SA.X₁ SA.X₂ SA.f (V : Subgroup G))
+            (𝟙 (Rep.quotientToInvariants B (V : Subgroup G)))
+      from by rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id],
+    Category.assoc, hsqL, ← Category.assoc]
+
+-- `respectTransparency false`: like `profiniteLayerCup_delta_fst`, the
 -- assembly composes the `profiniteLayerCup` unfolds, the `-2-2` source-`\UN` bridge, the
 -- finite-layer-connecting↔`TateCohomology.δ` bridge and the finite `.delta_left`/functoriality of
--- `tateCup` across the `unLayerRep`/`layerUniversalNormsRep` and `S.map QTI`/`Rep.quotientToInvariants`
--- defeq boundaries; the per-step `isDefEq` on the giant morphism types exceeds the default,
--- and no transport-API route covers the layer-defeq straddle (as in `_delta_fst`/`_snd`).
+-- `tateCup` across the `unLayerRep`/`layerUniversalNormsRep` and `S.map
+-- QTI`/`Rep.quotientToInvariants`
+-- defeq boundaries; no transport-API route covers the layer-defeq straddle (as in
+-- `_delta_fst`/`_snd`).
 set_option backward.isDefEq.respectTransparency false in
+omit [TotallyDisconnectedSpace G] in
 /-- **Per-cofinal-`V` universal-norm-column first-variable δ-Leibniz core**
 (`prop:profinite-cup-compat` (iv), level-compact branch; `cf:tate-les-lc`(i)).
 
@@ -176,6 +237,12 @@ Proof deferred to `profinite-cup-8-6-1-1-2-3-1` (assembly): mirror
 source-δ and `A''`-cup steps. -/
 -- blueprint.tex prop:profinite-cup-compat (iv) / cf:tate-les-lc(i)
 --   (per-cofinal-V universal-norm-column first-variable δ-Leibniz core)
+-- Length (~170 lines): mirror of `profiniteLayerCup_delta_fst` over the `\UN` column.
+-- Extracted here: the left pairing square `unLayerTensorPairing_sq_left` (the right one already
+-- was); the `profiniteLayerCup` restatement became `rw [profiniteLayerCup]`. What remains is
+-- the `.delta_left` application and its degree-cast bookkeeping (`hδ`, `hcast`), whose cost
+-- is `profiniteLayerCup`'s `toNat`-cast type (construction; same diagnosis as `Compat.lean`).
+-- Not circular.
 lemma profiniteLayerCup_delta_fst_lc_core
     (B : Rep ℤ G) {SA SC : ShortComplex (Rep ℤ G)}
     (hSA : SA.ShortExact) (hSC : SC.ShortExact)
@@ -213,11 +280,14 @@ lemma profiniteLayerCup_delta_fst_lc_core
                 rw [show (i - 1) + 1 = i from by ring]))
           (𝟙 (groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat)) ≫
         profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) V := by
-  haveI : NeZero m.toNat := ⟨by omega⟩
-  haveI : NeZero ((i - 1) + m).toNat := ⟨by omega⟩
-  haveI : NeZero (i + m).toNat := ⟨by omega⟩
-  haveI : NeZero (((i - 1) + m) + 1).toNat := ⟨by omega⟩
-  haveI : (V : Subgroup G).Normal := V.isNormal'
+  -- `hi` is part of the `port-source` statement but unused by this proof (TechDebt Part II
+  -- §21: an unused hypothesis is silenced by a use, not renamed).
+  have _ := hi
+  have : NeZero m.toNat := ⟨by omega⟩
+  have : NeZero ((i - 1) + m).toNat := ⟨by omega⟩
+  have : NeZero (i + m).toNat := ⟨by omega⟩
+  have : NeZero (((i - 1) + m) + 1).toNat := ⟨by omega⟩
+  have : (V : Subgroup G).Normal := V.isNormal'
   -- The residual coefficient inclusion `A'(V) ⊆ (A')^V` (bridge `-2-1`).
   set resIncl :=
     (unSurjColumnResidualLayerRepIso SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
@@ -229,35 +299,8 @@ lemma profiniteLayerCup_delta_fst_lc_core
   -- Source SES: the genuinely-exact universal-norm column; target SES: the finite layer.
   have hSAWe := unSurjColumn_shortExact SA.X₂ SA.X₃ SA.g V hV
   have hSCWe := layerShortExact SC hSC UC hC₁ hC₂ hC₃ V hVC
-  -- Residual-inclusion naturality (companion left square), folded to `resIncl`.
-  have hcomp := unSurjColumn_f_comp_layerUniversalNormsSubtype SA.X₁ SA.X₂ SA.X₃
-    SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-    ((Rep.mono_iff_injective _).1 hSA.mono_f) V
-  rw [← hresIncl] at hcomp
   -- LEFT pairing square for `.delta_left` over the `\UN` column (mixed source legs).
-  have hφ'L :
-      MonoidalCategory.tensorHom (unSurjColumn SA.X₂ SA.X₃ SA.g V).f
-            (𝟙 (Rep.quotientToInvariants B (V : Subgroup G))) ≫
-          (MonoidalCategory.tensorHom (layerUniversalNormsSubtype SA.X₂ V)
-              (𝟙 (Rep.quotientToInvariants B (V : Subgroup G))) ≫
-            (tensorCoeff SA.X₂ B (V : Subgroup G) ≫
-              fixedRepMap (SA.X₂ ⊗ B) SC.X₂ φ_mid (V : Subgroup G)))
-        = (MonoidalCategory.tensorHom resIncl (𝟙 (Rep.quotientToInvariants B (V : Subgroup G))) ≫
-            (tensorCoeff SA.X₁ B (V : Subgroup G) ≫
-              fixedRepMap (SA.X₁ ⊗ B) SC.X₁ φ' (V : Subgroup G))) ≫
-          fixedRepMap SC.X₁ SC.X₂ SC.f (V : Subgroup G) := by
-    have hsqL := fixedTensorPairing_sq_left (SA := SA) (SC := SC) B φ_mid φ' hφ'
-      (V : Subgroup G)
-    simp only [fixedTensorPairing] at hsqL
-    rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id, hcomp,
-      show MonoidalCategory.tensorHom
-            (resIncl ≫ fixedRepMap SA.X₁ SA.X₂ SA.f (V : Subgroup G))
-            (𝟙 (Rep.quotientToInvariants B (V : Subgroup G)))
-          = MonoidalCategory.tensorHom resIncl (𝟙 (Rep.quotientToInvariants B (V : Subgroup G))) ≫
-            MonoidalCategory.tensorHom (fixedRepMap SA.X₁ SA.X₂ SA.f (V : Subgroup G))
-              (𝟙 (Rep.quotientToInvariants B (V : Subgroup G)))
-        from by rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id],
-      Category.assoc, hsqL, ← Category.assoc]
+  have hφ'L := unLayerTensorPairing_sq_left B hSA φ_mid φ' hφ' V
   -- RIGHT pairing square for `.delta_left`: the landed mixed source-`\UN` right square.
   have hφ''L := unLayerTensorPairing_sq_right B SA.X₂ SA.X₃ SA.g φ_mid φ'' hφ'' V
   -- Finite-group first-variable Tate δ-Leibniz over the `\UN` column at `G/V`.
@@ -281,7 +324,8 @@ lemma profiniteLayerCup_delta_fst_lc_core
       MonoidalCategory.tensorHom
           ((tateCohomologyFunctor ((i - 1) + 1)).map resIncl)
           (𝟙 (tateCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m)) ≫
-        tateCup (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) (Rep.quotientToInvariants B (V : Subgroup G))
+        tateCup (Rep.quotientToInvariants SA.X₁ (V : Subgroup G))
+            (Rep.quotientToInvariants B (V : Subgroup G))
             (Rep.quotientToInvariants SC.X₁ (V : Subgroup G))
             (tensorCoeff SA.X₁ B (V : Subgroup G) ≫
               fixedRepMap (SA.X₁ ⊗ B) SC.X₁ φ' (V : Subgroup G)) ((i - 1) + 1) m
@@ -291,20 +335,24 @@ lemma profiniteLayerCup_delta_fst_lc_core
               (tensorCoeff SA.X₁ B (V : Subgroup G) ≫
                 fixedRepMap (SA.X₁ ⊗ B) SC.X₁ φ' (V : Subgroup G))) ((i - 1) + 1) m := by
     have h := tateCup_map_comp ((unSurjColumn SA.X₂ SA.X₃ SA.g V).X₁)
-      (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) (Rep.quotientToInvariants B (V : Subgroup G))
-      (Rep.quotientToInvariants B (V : Subgroup G)) (Rep.quotientToInvariants SC.X₁ (V : Subgroup G)) resIncl
+      (Rep.quotientToInvariants SA.X₁ (V : Subgroup G))
+          (Rep.quotientToInvariants B (V : Subgroup G))
+      (Rep.quotientToInvariants B (V : Subgroup G))
+          (Rep.quotientToInvariants SC.X₁ (V : Subgroup G)) resIncl
       (𝟙 (Rep.quotientToInvariants B (V : Subgroup G)))
       (tensorCoeff SA.X₁ B (V : Subgroup G) ≫
         fixedRepMap (SA.X₁ ⊗ B) SC.X₁ φ' (V : Subgroup G)) ((i - 1) + 1) m
     rw [CategoryTheory.Functor.map_id] at h
     exact h
-  -- Fold `hfunc` and `key` into the `Rep.quotientToInvariants`-object first-variable δ-Leibniz `keyF'`.
+  -- Fold `hfunc` and `key` into the `Rep.quotientToInvariants`-object first-variable δ-Leibniz
+  -- `keyF'`.
   have keyF' :
       MonoidalCategory.tensorHom
           (TateCohomology.δ hSAWe (i - 1) ≫
             (tateCohomologyFunctor ((i - 1) + 1)).map resIncl)
           (𝟙 (tateCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m)) ≫
-        tateCup (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) (Rep.quotientToInvariants B (V : Subgroup G))
+        tateCup (Rep.quotientToInvariants SA.X₁ (V : Subgroup G))
+            (Rep.quotientToInvariants B (V : Subgroup G))
             (Rep.quotientToInvariants SC.X₁ (V : Subgroup G))
             (tensorCoeff SA.X₁ B (V : Subgroup G) ≫
               fixedRepMap (SA.X₁ ⊗ B) SC.X₁ φ' (V : Subgroup G)) ((i - 1) + 1) m
@@ -333,27 +381,13 @@ lemma profiniteLayerCup_delta_fst_lc_core
         from by rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id],
       Category.assoc, hfunc]
     exact key
-  -- Unfold the fixed-point source cup on `SA.X₁`.
-  have ePLC₁ : profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) V =
-      MonoidalCategory.tensorHom
-          (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i))
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat).inv ≫
-            eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
-        tateCup (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) (Rep.quotientToInvariants B (V : Subgroup G))
-            (Rep.quotientToInvariants SC.X₁ (V : Subgroup G))
-            (tensorCoeff SA.X₁ B (V : Subgroup G) ≫
-              fixedRepMap (SA.X₁ ⊗ B) SC.X₁ φ' (V : Subgroup G)) i m ≫
-          eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ i + m)]) ≫
-            (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants SC.X₁ (V : Subgroup G))
-              (i + m).toNat).hom :=
-    rfl
   -- Connecting-map ↔ Tate-δ bridge on the target (`SC`) factor.
   have brC := finiteLayerConnecting_isoGroupCohomology SC hSC UC hC₁ hC₂ hC₃
     ((i - 1) + m) hq V hVC
-  -- Rewrite the LHS source-`A₃` cup via the `-2-2` bridge and the RHS via `ePLC₁`.
+  -- Rewrite the LHS source-`A₃` cup via the `-2-2` bridge and unfold the RHS cup.
   rw [reassoc_of%
       (profiniteLayerCup_unLayer_source_inclusion SA.X₃ B SC.X₃ φ'' (i - 1) m hm hq V),
-    ePLC₁]
+    profiniteLayerCup]
   rw [reassoc_of% brC]
   rw [isoGroupCohomology_hom_eqToHom_congr (Rep.quotientToInvariants SC.X₁ (V : Subgroup G))
       (show ((((i - 1) + m) + 1).toNat) = (i + m).toNat by omega)]
@@ -368,11 +402,13 @@ lemma profiniteLayerCup_delta_fst_lc_core
                 tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) ((i - 1) + 1)
                   = tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i by
                 rw [show (i - 1) + 1 = i from by ring]))
-          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat).inv ≫
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (V : Subgroup G))
+              m.toNat).inv ≫
             eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)]))
       = MonoidalCategory.tensorHom
             (𝟙 (tateCohomology (layerUniversalNormsRep SA.X₃ V) (i - 1)))
-            ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat).inv ≫
+            ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants B (V : Subgroup G))
+                m.toNat).inv ≫
               eqToHom (by rw [Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)])) ≫
           MonoidalCategory.tensorHom
             (TateCohomology.δ hSAWe (i - 1) ≫
@@ -407,7 +443,8 @@ lemma profiniteLayerCup_delta_fst_lc_core
   rw [hcast]
   simp only [Category.assoc]
   rw [reassoc_of% (tateCup_degCast_left (Rep.quotientToInvariants SA.X₁ (V : Subgroup G))
-      (Rep.quotientToInvariants B (V : Subgroup G)) (Rep.quotientToInvariants SC.X₁ (V : Subgroup G))
+      (Rep.quotientToInvariants B (V : Subgroup G))
+          (Rep.quotientToInvariants SC.X₁ (V : Subgroup G))
       (tensorCoeff SA.X₁ B (V : Subgroup G) ≫
         fixedRepMap (SA.X₁ ⊗ B) SC.X₁ φ' (V : Subgroup G))
       (show (i - 1) + 1 = i from by ring) m)]

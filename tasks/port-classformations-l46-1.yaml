@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-classformations-l46-1
 title: "Port 2 ClassFormations module(s), import level 46, slab 17: TateLESBoundaryContinuity, TateLESBoundaryZeroSnakeExactCoeffSquare"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l08-2, port-classformations-l10-1, port-classformations-l12-2, port-classformations-l41-3, port-classformations-l43-1, port-classformations-l44-1, port-classformations-l45-1, port-profinitecohomology-l08-1]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -59,3 +59,25 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/NakayamaTateNonposLimitLegConeLeg.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 69. Moved to `port-classformations-l69-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/LayerShortExactLC.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 48. Moved to `port-classformations-l48-3`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 46).
+  2026-10-04 (worker, port-classformations-l46-1): both modules ported, green, GATE PASS.
+  - TateLESBoundaryContinuity: no retired names; only `omit [TotallyDisconnectedSpace G] in` on
+    `continuous_tateProfinite_eqToHom` (unusedSectionVars). No seams.
+  - TateLESBoundaryZeroSnakeExactCoeffSquare: two homonym collisions with API lemmas that ee617ea9c /
+    0ffd94e58 had landed in the earlier TateLESBoundaryZeroSnake.lean:
+    `unSnakeTargetLinearQuotEquiv_diag` is byte-identical there (deleted here; sigdiff's verbatim-move
+    exemption fires); `unSnakeTargetInvLimIso_inv_π` there is the MORPHISM form, port-source's here is
+    the element form -> kept verbatim as `unSnakeTargetInvLimIso_inv_π_apply`, retirement-map entry
+    added (homonym-collision precedent rows `deflCoeffNeg_hom_coe` / `tateZeroTransition_mk`).
+    Dropped `[TotallyDisconnectedSpace G]` from the section `variable` (no theorem used it). Dropped the
+    non-load-bearing `respectTransparency.types false` on `unSnakeZeroCoeffLimMap_comm`. Both `erw`
+    became `rw` (the second one's `hom_comp, comp_apply` were no-ops: `rw [← hc, …]`).
+  - Tags (in landed modules, wrappers, mirrors of the tagged A'-side defs): `unSnakeTargetADiagram`,
+    `unSnakeZeroCoeffNatTrans` (TateLESBoundaryZeroSnakeExactInput), `unSnakeTargetALimitCone`,
+    `unSnakeTargetAInvLimIso` (TateLESBoundaryZeroSnakeExactATargetLimit). API-lemma repoints:
+    `unSnakeTargetADiagLinear_apply`, `unSnakeTargetDiagLinear_apply`, `unSnakeTargetLayerQuotMap_mk`.
+    Hidden ours 4 -> 0; no declared seams. Verdicts in dashboard/definitions/.
+  - Long proof `unSnakeZeroCoeffLimMap_comm`: extracted `unSnakeZeroCoeffLimMap_reconcile_inv`; ~60 lines left, three-questions comment above it.
+  Lessons:
+  - Next time, before porting a module, `git grep -n "theorem <name>" port-source` vs the repo for every declaration it states: earlier rule-3 API-lemma work may have landed a homonym in a predecessor module (here twice); identical -> just delete (verbatim-move exemption), different statement -> keep port-source's under a suffixed name plus a retirement-map row.
+  - Next time, when a whole module's theorems all trigger `unusedSectionVars` for the same instance, drop it from the `variable` line instead of one `omit … in` per theorem (and `omit` must sit above the docstring, else `unexpected token 'omit'`).
+  - Next time, when a ported A-side mirror fails seamcheck on diagram/cone/limit-iso defs, check the A'-side verdict files first: the same `@[implicit_reducible]` tags transferred one-for-one and cleared every `ours` row in one rebuild.

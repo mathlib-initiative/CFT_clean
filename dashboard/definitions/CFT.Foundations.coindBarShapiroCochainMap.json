@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.coindBarShapiroCochainMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/TateResCorBridge.lean): it is the plain composite `shPhi H B ≫ linYonedaPrecomp … (barChangeOfGroupChainMap H) B ≫ (inhomogeneousCochainsIso B).inv` of known chain maps — a transparent wrapper",
+   "outcome": "WORKS: `coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap` no longer has this definition in its load-bearing set (needs now `groupCohomology`, `Rep.barResolution`, `HomologicalComplex.homologyMapIso` — Mathlib only); its scoped flag stays for that Mathlib residue (the `homologyMap_comp` split of `hsplit` fails without it: 'unsolved goals' at the inner `linYonedaPrecomp ≫ inhomogeneousCochainsIso.inv` composite)",
+   "evidence": "before: .lake/seams.json listed CFT.Foundations.coindBarShapiroCochainMap in `needs` of coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap; after: seamcheck after the change (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Foundations.TateResCorBridge`): checked 28, fail 16, hidden_needs_ours 0; full `lake build` green (4755 jobs)"
+  }
+ ],
+ "reason": "Transparent composite of three known chain maps; tagging makes it unfold at `.implicit`, removing it from every consumer's load-bearing set.",
+ "task": "port-debt-foundations-taterescorbridge-1",
+ "date": "2026-10-03"
+}

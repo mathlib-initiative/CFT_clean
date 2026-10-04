@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.completeStandardHomComplexRestrictedUp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition site (CFT/Foundations/ShapiroHomologyIsoOpCancelUp.lean): `HomologicalComplex.reshape rfl` of the `linearYoneda`-`mapHomologicalComplex` image of the restricted complete-standard op-complex — a relabel of a functor-object composite",
+   "outcome": "WORKS: no longer in any TateResCorBridge load-bearing set; the dependents (Shapiro, ShapiroResidual, ShapiroRestrictedHomConnectData, ShapiroThetaStdPresentation, HomologyIsoOpRestrictedStandardSeam, TateResCorBridge) rebuild unchanged and the full `lake build` is green (4755 jobs)",
+   "evidence": "before: .lake/seams.json listed it in `needs` of tateH0ToTateZero_comp_tateCohomologyCoindIso_zero; after: seamcheck after the change (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Foundations.TateResCorBridge`): checked 28, fail 16, hidden_needs_ours 0; that theorem's needs are Mathlib-only (homologyFunctor, groupCohomology, ComplexShape.up/down, tateComplexFunctor, tateCohomologyFunctor, cochainsFunctor)"
+  }
+ ],
+ "reason": "Transparent relabel wrapper (no proof content beyond `rfl`/inherited fields).",
+ "task": "port-debt-foundations-taterescorbridge-1",
+ "date": "2026-10-03"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.barCmpComponent",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Not tagged (a `Rep.ofHom`/structure literal whose fields carry tactic proofs, not a relabel). The API lemmas consumers use already exist in CFT/Foundations/SubtypeBarComparison.lean: `barCmpComponent_hom_single` (@[simp], value on `single c r`).",
+   "outcome": "The only row naming this definition is tateCoindStd_transport_hom_f_zero_single, which is DEFAULT-FAIL / not captured (seamcheck could not re-check it even at `.default`: 'maximum recursion depth has been reached'), so its 191-entry `needs` is an unminimised upper bound, not a load-bearing set; the proof itself uses the API lemmas (`barCmpLift_f_zero`, `barCmpComponent_hom_single`) rather than unfolding",
+   "evidence": "after: .lake/seams2.json row tateCoindStd_transport_hom_f_zero_single: captured=false, default=DEFAULT-FAIL, s0_size 191"
+  }
+ ],
+ "reason": "Tactic-carrying hom; its value API exists and is what consumers use.",
+ "task": "port-debt-foundations-taterescorbridge-1",
+ "date": "2026-10-03"
+}

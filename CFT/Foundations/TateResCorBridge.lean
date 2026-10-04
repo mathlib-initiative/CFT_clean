@@ -91,6 +91,7 @@ than the opaque `ProjectiveResolution.lift` keeps the degree-`0` value on the ba
 generator computable; the homology map is unchanged by
 `groupCohomologyIso_comparison_eq_homologyMap`.) -/
 -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:tate-cor-res (Prop. 1.20)
+@[implicit_reducible]
 noncomputable def coindBarShapiroCochainMap {H : Subgroup G} [Finite ↥H]
     (B : Rep k ↥H) :
     groupCohomology.inhomogeneousCochains (Rep.coind H.subtype B : Rep.{u, u, u} k G) ⟶
@@ -215,6 +216,8 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
     simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.id_apply] using this
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply] at *
   rw [hpos]
+  -- `erw`: `rw [hcan]` finds no occurrence (the goal's argument carries the
+  -- `inhomogeneousCochainsStandardHomIso` carrier, not `hcan`'s).
   erw [hcan]
   -- Read off the two remaining degree-`0` legs (both definitional).
   rw [show ModuleCat.Hom.hom ((barCmpLiftHomComplexMapUp H B).f 0)
@@ -223,6 +226,7 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
           ((completeStandardResolution k G).complex.X 0) B).symm
           ((tateComplexStandardHomIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).hom.f 0 φ)
       from rfl]
+  -- `erw`: `rw` finds no occurrence of these LHSs (`Rep.Hom`/`IntertwiningMap` coercions).
   erw [Rep.hom_comp_toLinearMap, LinearMap.comp_apply, barCmpLift_f_zero,
     Representation.IntertwiningMap.toLinearMap_apply, barCmpComponent_hom_single]
   -- `resCoindHomEquiv.symm` is evaluation of the coinduced function at `1`.
@@ -233,6 +237,7 @@ theorem tateCoindStd_transport_hom_f_zero_single [DecidableEq G] {H : Subgroup G
   have hval := inhomogeneousCochainsStandardHomIso_hom_f_zero_single
     (Rep.coind H.subtype B : Rep.{u, u, u} k G) φ (⇑H.subtype ∘ g) a
   simp only [Function.comp_apply] at hval
+  -- `erw`: `rw [hval]` finds no occurrence (`hval`'s LHS is the `toLinearMap` spelling).
   erw [hval]
   simp [Representation.coind]
 
@@ -485,7 +490,6 @@ theorem coindBarShapiroCochainMap_f_zero_default_sub_mem {H : Subgroup G} [Finit
   exact ⟨0, map_zero B.ρ.norm⟩
 
 set_option backward.isDefEq.respectTransparency false in
-set_option maxRecDepth 4000 in
 /-- **Degree-`0` chain-map component identity of the two Shapiro transports (mod
 the Tate norm image)** (`foundations:tate-cor-res`, Prop. 1.20; degree-`0` seam
 residual).  This is the pure mathematical content extracted from
@@ -544,7 +548,10 @@ theorem tateCoindStd_barShapiro_opcyclesSeam_component [DecidableEq G]
   set q := (groupCohomology.cochainsIso₀ B).inv ≫ p with hq
   -- The two degree-`0` values, now compared inside `↥B`.
   have hu : (groupCohomology.cochainsIso₀ B).hom.hom ((κ.f 0).hom φ)
-      = ((φ (default : Fin 0 → G)).val) (1 : G) := tateCoindStd_transport_f_zero_default B φ
+      = ((φ (default : Fin 0 → G)).val) (1 : G) := by
+    simpa only [groupCohomology.cochainsIso₀, LinearEquiv.toModuleIso_hom, ModuleCat.hom_ofHom,
+      LinearEquiv.coe_coe, LinearEquiv.funUnique_apply, Function.eval] using
+      tateCoindStd_transport_f_zero_default B φ
   have hvmem : (groupCohomology.cochainsIso₀ B).hom.hom ((g.f 0).hom φ)
         - ((φ (default : Fin 0 → G)).val) (1 : G) ∈ Set.range B.ρ.norm :=
     coindBarShapiroCochainMap_f_zero_default_sub_mem B φ
@@ -612,7 +619,7 @@ theorem tateCoindStd_barShapiro_opcyclesSeam [DecidableEq G] {H : Subgroup G}
   rw [pOpcycles_tateSnakeSeamOpcycles_assoc, HomologicalComplex.p_opcyclesMap_assoc]
   -- The seam lemma is stated in the `cochainsFunctor.obj`/`tateComplexFunctor.obj`
   -- spellings whereas `coindBarShapiroCochainMap` uses `inhomogeneousCochains`;
-  -- these are defeq, so `erw` bridges the spelling gap.
+  -- these are defeq, but `rw` finds no occurrence (hidden object arguments), hence `erw`.
   erw [pOpcycles_tateSnakeSeamOpcycles]
   rw [HomologicalComplex.p_opcyclesMap]
   -- Remaining pure degree-`0` chain-map component identity mod `tateNorm`:
@@ -811,7 +818,9 @@ theorem tateRes_comp_iso_hom (A : Rep k G) (H : Subgroup G) [Finite ↥H]
 -- The comparison isomorphisms `Ĥⁿ ≅ Hⁿ` and `Coind`-Shapiro live over the defeq
 -- boundaries `homology (restrictedTateComplex) ↔ tateCohomology (Coind (Res A))` and
 -- `groupCohomology X n ↔ (groupCohomology.functor k G n).obj X`, which make the final
--- assembly `isDefEq` checks expensive; raise the heartbeat budget accordingly.
+-- assembly `rw`/`exact` steps cross Mathlib functor-object spellings
+-- (`tateCohomologyFunctor`, `tateComplexFunctor`, `groupCohomology.functor`); the scoped
+-- transparency flag below is that upstream seam (annotated `cause: upstream`).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Chain-level corestriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  This is the reusable naturality statement that discharges
@@ -988,6 +997,14 @@ noncomputable def tateResCorComp (A : Rep.{u} k G) (H : Subgroup G) [Finite ↥H
     tateCohomology (Rep.res H.subtype A) n ⟶ tateCohomology (Rep.res H.subtype A) n :=
   tateCor A H n ≫ tateRes A H n
 
+/-- The defining equation of `tateResCorComp`: its value is `tateCor A H n ≫
+tateRes A H n`.  This is the intended unfolding point; consumers rewrite with it
+instead of unfolding the (deliberately non-reducible) definition. -/
+-- blueprint.tex foundations:tate-cor-res (Prop. 1.20) — value of res∘cor
+theorem tateResCorComp_eq (A : Rep.{u} k G) (H : Subgroup G) [Finite ↥H] (n : ℤ) :
+    tateResCorComp A H n = tateCor A H n ≫ tateRes A H n :=
+  rfl
+
 /-- **One-step negative dimension-shift naturality of the composite
 `cor^H_G ∘ res^G_H`** (`foundations:tate-cor-res`, Prop. 1.20; `foundations:dim-shift`).
 
@@ -1007,13 +1024,13 @@ theorem tateResCorComp_tateShiftDownStep_naturality (A : Rep.{u} k G) (H : Subgr
     [Finite ↥H] (n : ℤ) :
     tateResCorComp A H n ≫ (tateShiftDownStepIso A H n).hom
       = (tateShiftDownStepIso A H n).hom ≫ tateResCorComp (shiftDown A) H (n + 1) := by
-  simp only [tateResCorComp]
-  -- The step iso's forward map is the restricted-SES δ over `H` (defeq via
-  -- proof-irrelevance of `ShortComplex.ShortExact`).
+  rw [tateResCorComp_eq, tateResCorComp_eq]
+  -- The step iso's forward map is the restricted-SES δ over `H`, for any
+  -- short-exactness witness (the API lemma `tateShiftDownStepIso_hom_eq`).
   have hbridge : (tateShiftDownStepIso A H n).hom
       = TateCohomology.δ
           ((Rep.shortExact_res H.subtype).2 (shiftDownShortComplex_shortExact A)) n :=
-    rfl
+    tateShiftDownStepIso_hom_eq A H n _
   -- Specialise the generic composite δ-commutation to the shift SES, then rewrite
   -- the `S.X₃`/`S.X₁` projections to `A`/`shiftDown A` STRUCTURALLY with the `rfl`
   -- projection lemmas (`simp only`, motive-safe) rather than by a global `isDefEq`.
@@ -1134,7 +1151,7 @@ theorem tateRes_comp_tateCor_normal (A : Rep k G) (H : Subgroup G) [Finite ↥H]
     -- `max ?a ?b = u` universe metavariable — ELABORATION.md technique 6).
     have base : tateResCorComp (shiftDownIter A p) H (n + p)
         = tateNormGH (shiftDownIter A p) H (n + p) := by
-      rw [tateResCorComp, ← hmcast]
+      rw [tateResCorComp_eq, ← hmcast]
       exact tateRes_comp_tateCor_normal_pos (shiftDownIter A p) H m
     -- Iterated shift naturality of both sides.
     have hf := tateResCorComp_tateShiftDownIso_naturality A H n p
@@ -1142,7 +1159,7 @@ theorem tateRes_comp_tateCor_normal (A : Rep k G) (H : Subgroup G) [Finite ↥H]
     rw [base, ← hg] at hf
     -- Cancel the iso on the right; `tateResCorComp A H n` is defeq to `cor ≫ res`.
     have := (Iso.cancel_iso_hom_right _ _ (tateShiftDownIso A H n p)).1 hf
-    rwa [tateResCorComp] at this
+    rwa [tateResCorComp_eq] at this
 
 /-- **Mackey hinge: the `G/H`-norm fixes the restriction image up to the index**
 (`foundations:tate-cor-res`, Prop. 1.20).  Post-composing the Tate restriction

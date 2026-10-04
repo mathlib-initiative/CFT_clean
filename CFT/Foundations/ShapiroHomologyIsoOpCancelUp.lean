@@ -116,6 +116,7 @@ is type-correct at `instances`. -/
 -- the downstream `TateCohomologyZeroCoind` module (which `open`s `CFT.Foundations`
 -- and refers to the raw def unqualified).
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-def (Def. 1.11)
+@[implicit_reducible]
 noncomputable def completeStandardHomComplexRestrictedUp (B : Rep k ↥H) :
     CochainComplex (ModuleCat k) ℤ :=
   HomologicalComplex.reshape (rfl : (ComplexShape.down ℤ).symm = ComplexShape.up ℤ)
@@ -134,6 +135,7 @@ named `completeStandardHomComplexRestrictedUp H B`.  The defining term is
 degreewise components are unchanged and the shape is merely relabelled from
 `(down ℤ).symm` to the definitionally-equal `up ℤ`. -/
 -- blueprint.tex foundations:restr-complete (Lemma 1.19), foundations:tate-def (Def. 1.11)
+@[implicit_reducible]
 noncomputable def barCmpLiftHomComplexMapUp (B : Rep k ↥H) :
     completeStandardHomComplexRestrictedUp H B ⟶
       completeStandardHomComplex B :=
@@ -186,6 +188,7 @@ endpoints of the resulting map are genuinely over `up ℤ`, so it is a bona fide
 morphism at every transparency level — the codomain analogue of the std leg's
 `reshapeMap rfl` transport. -/
 -- blueprint.tex foundations:tate-def (Def. 1.11), foundations:restr-complete (Lemma 1.19)
+@[implicit_reducible]
 noncomputable def tateComplexCoindHomComplexMapUp (B : Rep k ↥H) :
     tateComplex (Rep.coind H.subtype B : Rep.{u, u, u} k G) ⟶
       completeStandardHomComplexRestrictedUp H B where

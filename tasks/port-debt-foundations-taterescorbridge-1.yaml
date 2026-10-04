@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-taterescorbridge-1
 title: 'Debt reduction: CFT.Foundations.TateResCorBridge — 12 set_option, 8 erw: restate Shapiro-transport spellings, annotate
   the Mathlib functor-object seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/TateResCorBridge.lean (1184 lines, landed, Prop. 1.20 res/cor bridges) carries 12 scoped core set_option
@@ -121,3 +121,45 @@ description: |2
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 12, "erw": 8, "change": 3, "respectTransparency": 11, "heartbeats_or_recdepth": 1}.
+
+  Session 1 (2026-10-03, worker): DONE — GATE PASS.
+  Counts before → after (grep on CFT/Foundations/TateResCorBridge.lean): set_option (core, scoped) 12 → 11
+  (respectTransparency 11 → 11, maxRecDepth 1 → 0); erw 8 → 8 (4 lines, each now with a rw-failure site comment);
+  change 3 → 3. seamcheck (`.lake/seams.json` before / `.lake/seams2.json` after): checked 27 → 28, fail 17 → 16,
+  declared 11 → 11, hidden 6 → 5, hidden ours 1 (baselined tateResCorComp_tateShiftDownStep_naturality) → 0;
+  declared rows naming a CFT def 3 → 1 (only the uncaptured DEFAULT-FAIL tateCoindStd_transport_hom_f_zero_single).
+  Per site:
+  - maxRecDepth (component): REMOVED — `hu` now `simpa only [groupCohomology.cochainsIso₀, …] using
+    tateCoindStd_transport_f_zero_default B φ` instead of one deep defeq check.
+  - G5: added rfl API lemma `tateResCorComp_eq`; repointed `simp only [tateResCorComp]` and the two
+    `rw [tateResCorComp]` in the Mackey proof; `hbridge := rfl` → `tateShiftDownStepIso_hom_eq A H n _`.
+    The baselined hidden-ours row now passes `.implicit`; removed from dashboard/seam-baseline.json.
+  - Tagged `@[implicit_reducible]`: coindBarShapiroCochainMap (composite shPhi ≫ linYonedaPrecomp ≫ iso.inv),
+    and in ShapiroHomologyIsoOpCancelUp.lean completeStandardHomComplexRestrictedUp (reshape rfl of a functor
+    object), barCmpLiftHomComplexMapUp (reshapeMap rfl of a functor map), tateComplexCoindHomComplexMapUp
+    (component-wise relabel of (tateComplexCoindHomIso B).hom). Effect: coindIso_zero_eq_…, tateH0ToTateZero_…
+    moved from `ours` to upstream-only needs. Full build green.
+  - All 11 respectTransparency flags RELOCATED to cause `upstream` (10, Mathlib functor-object / ConnectData /
+    bar Hom-complex spellings, decls listed under `mathlib`) or `construction` (tateCoindStd_transport_hom_f_zero_single:
+    barCmpLift [difficult], barCmpComponent/barCmp [api-lemma, new], barCmpFamily [existing]) as TOP-LEVEL keys
+    of dashboard/annotations.json; the matching `occurrences` entries carry the same cause. Removal test: deleting
+    all 11 flags and rebuilding fails in all 11 declarations (also after the tags).
+  - erw: each tried as `rw` — all fail ('did not find an occurrence'); kept with site comments.
+  - G3 dead end: a twin `inhomogeneousCochains_pOpcycles_tateSnakeSeamOpcycles` (at inhomogeneousCochains /
+    tateComplex spelling) elaborates, but `rw` with it still misses: the goal composite's hidden object argument
+    is `((cochainsFunctor k G).obj _).opcycles 0` (from tateSnakeSeamOpcycles' type), so no plain-rw route
+    exists without restating tateSnakeSeamOpcycles itself at the object spelling (Tate.lean, many consumers).
+  Verdicts written: coindBarShapiroCochainMap, completeStandardHomComplexRestrictedUp, barCmpLiftHomComplexMapUp,
+  tateComplexCoindHomComplexMapUp (tagged); tateResCorComp, barCmpComponent, barCmp (api-lemma).
+  Lessons:
+  - Next time, before restating a lemma "at the goal's spelling", check the hidden object arguments of the
+    composite in the goal (`set_option pp.explicit true`): a morphism whose *type* is stated over
+    `cochainsFunctor.obj` keeps that spelling in every `≫` it sits in, so a twin lemma over
+    `inhomogeneousCochains` cannot match by `rw` — the fix must be at the morphism's own type.
+  - Next time, try deleting a `maxRecDepth` first and, if it still trips, replace the deep `exact h` defeq by
+    `simpa only [<the Mathlib iso def>, …] using h`; that removed this module's maxRecDepth in one build.
+  - Next time, watch for module-local keys living only under `annotations["occurrences"]` (indent 2): the gate
+    reads top-level keys (indent 1); `json.dumps(a, indent=1, ensure_ascii=False) + "\n"` round-trips the file
+    byte-exactly, so scripted insertion is safe.
+  - Measured: seamcheck on this 1185-line module costs ~240 s (`--jobs 4`); full `lake build` after touching a
+    Foundations module ~5 min here — budget them, they are the session's main cost.

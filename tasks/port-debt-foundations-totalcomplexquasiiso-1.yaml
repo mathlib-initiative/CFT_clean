@@ -1,0 +1,110 @@
+schema_version: '1'
+id: port-debt-foundations-totalcomplexquasiiso-1
+title: 'Debt reduction: CFT.Foundations.TotalComplexQuasiIso — 18 set_option, 5 erw: tag helpers + Mathlib-API/junction lemmas,
+  annotate the rest'
+status: open
+priority: default
+depends_on: []
+summary: 'The landed module has 18 `backward.isDefEq.respectTransparency false` flags (no `.types`/heartbeat variants), 5
+  single-lemma `erw` sites, and 31 `change` tactics; all 25 defs are already `@[implicit_reducible]`-tagged (hidden/declared
+  ours = 0) and the module has no annotations yet. Remaining flags are Mathlib-def seams (stupidTrunc/stupidTruncXIso/restriction/extend;
+  totalDesc/ι_totalDesc/extendXIso/singleObjXSelf/eqToHom; cyclesMap/liftCycles) plus four untagged helper defs (singleColumnKerIncl,
+  truncStepBidegreeSplitting, outerTrunc1Incl, outerBidegreeSplitting). The plan is six groups ordered by yield: G1 stupidTrunc
+  API (dsimp of Mathlib defs), G2 tag the untagged helpers + `_f` API lemmas, G3 `@[simp] ιTotal_<def>` junction lemmas for
+  the three total-comparison builders, G4 the δ theorem and its 5 erws (depends on G3), G5 embLE instance, G6 augColColumn
+  exactness. Honest fixes only — no change-only bridges, no own-def unfolds, soft `change` count must not rise, sigdiff rule
+  5 OK; sites that must stay get upstream/construction annotations with verdicts.'
+description: |
+  # Debt reduction — `CFT/Foundations/TotalComplexQuasiIso.lean` (task `port-debt-foundations-totalcomplexquasiiso-1`)
+
+  **Module:** `CFT.Foundations.TotalComplexQuasiIso` (landed, inherited Foundations module).
+  **Counts before** (measure authoritatively with `python3 dashboard/generate.py`; raw greps given):
+  - `set_option backward.isDefEq.respectTransparency false in`: **18** (all the same kind; **no** `.types`, **no** `maxHeartbeats`/`maxRecDepth`). Verified: the 18 are at lines 234, 546, 766, 827, 932, 1072, 1190, 1234, 1448, 1648, 1698, 1734, 1777, 1947, 2012, 2079, 2208, 2302, and these are the only non-`linter` `set_option`s in the file.
+  - `erw`: **5** sites (each a single lemma — `grep -oE '\berw \['`): 2424 `liftCycles_i`, 2470 `cyclesMap_i`, 2474 `ι_totalDesc`, 2482 `ιTotal_comp_total_d` (our local lemma), 2512 `ι_totalDesc`. All five are inside the theorem `outerTruncStepTotalSES_δ_eq_homologyMap_φ`.
+  - `change` tactics: **31** (grep `-c '\bchange\b'` returns 32; line 685 is docstring prose). This is the soft-debt before-number — **it must not rise.**
+
+  **Definition tags.** The module has **50 `def`s; 25 are `@[implicit_reducible]`-tagged**, each with a verdict under `dashboard/definitions/CFT.Foundations.TotalComplexQuasiIso.*.json` (25 verdict files). **FOUR of the helper defs this task targets are UNTAGGED and have no verdict today** — `singleColumnKerIncl` (1072), `truncStepBidegreeSplitting` (1234), `outerTrunc1Incl` (1698), `outerBidegreeSplitting` (1777); G2 tags them, each with a new verdict file. (`innerTruncProjMap`, line 951, is also an untagged local helper referenced by site 1190's fix.) Run `python3 dashboard/tools/seamcheck.py ...` at the start to record the real hidden/declared numbers; the inherited analysis claims **hidden ours 0** — confirm it and keep it at 0.
+
+  **The module is ALREADY annotated — do NOT treat the slate as empty.** `dashboard/annotations.json` on `port/cft` contains **18 entries for this module today, one per flag site**, keyed `CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::<decl>`. Thirteen carry `cause: "port-defeq-debt"` (the detailed prior-analysis entries with `reason`/`fix`/`difficulty`/`depends_on` fields); five carry `cause: "transparency-drift"` with `note: "derived-from-file-level"`. The line-234 instance is anonymous, so **its key is the literal string `<anonymous instance>`**. These are debt-tracking causes, **not** the terminal `upstream`/`construction` the ledger wants for a site that stays. So the annotation half of this task is to **UPDATE each existing entry in place (same key)** — convert the `cause` to `upstream` (naming the Mathlib declaration) or `construction` (`needs` = defs that have verdicts) for a site whose flag you keep, and **DELETE the entry** for a site whose flag you remove — not to append fresh keys. **Read each existing `reason`/`fix` before acting**: several (notably `singleColumnKerIncl`, `truncStepBidegreeSplitting`, `outerBidegreeSplitting`) propose an API-lemma/seam fix (`singleColumnKer_d`, `truncLE_d`, `truncStepBidegreeSC_f/_g`, `outerTrunc1_d`) rather than tagging the def; reconcile that with the tag-the-def approach below and pick whichever genuinely drops the flag at standard transparency.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a flag/erw counts as reduced only when the line is gone **and** the proof is honest at standard transparency.
+
+  **The no-hiding test (§F40) — a change is rejected if it:**
+  1. replaces the flag/erw with a `change`/`show`-only bridge (soft `change` count must not rise);
+  2. swaps `erw`↔flag (either direction), or moves a marker onto the definition without a verdict (def-level markers are §P3 debt);
+  3. `simp`/`unfold`s one of OUR tagged defs so seamcheck then flags a hidden `ours` seam (unfolding a **Mathlib** def is fine);
+  4. uses a file-level option or a `sorry`;
+  5. changes any statement/hypothesis (`python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`).
+
+  The two mechanical sweeps (TechDebt §C6 `sweep_set_options.py`, §C19) already removed every flag the compiler did not insist on, so **every remaining site is load-bearing** — this is proof/definition work under PORT_STANDARD §3's budget (≤ 25 tool calls per definition), not a sweep. For a genuinely load-bearing **Mathlib** seam the honest terminal is either (a) keep the flag + an `upstream` annotation naming the Mathlib decl, or (b) replace the flag with `attribute [local implicit_reducible] <Mathlib def>` + the same `upstream` annotation (TechDebt §8 sanctions the local tag as the imported-def fallback). Both reduce honestly; neither is hiding.
+
+  ## Inventory (18 set_option + 5 erw; `change` counted for the before-number only)
+
+  | line | decl | kind | why the proof needs it (defs crossed) | honest approach |
+  |---|---|---|---|---|
+  | 234 | `instance (embLE N).IsRelIff` (anon; ann. key `<anonymous instance>`) | respectTransparency | instance synth through Mathlib `ComplexShape.Embedding.mk'`/`IsRelIff` | delete flag or `exact ⟨fun _ _ => Iff.rfl⟩` / `inferInstanceAs` |
+  | 546 | `augColColumn_exactAt_zero` | respectTransparency | terminal `rfl` + mono-chain assoc through `cyclesMap`/`singleObjCyclesSelfIso` | named rewrite instead of `rfl`; explicit `Category.assoc` |
+  | 766 | `singleColumnTotalHom` (def, tagged) | respectTransparency | `totalDesc`/`XIsoOfEq`/`extendXIso`/`eqToHom` in hom-literal `comm'` | `@[simp] ιTotal_singleColumnTotalHom` junction |
+  | 827 | `isIso_singleColumnTotalHom_f` | respectTransparency | `ι_totalDesc`/`extendXIso` round-trips | reuse 766 junction; Mathlib total API |
+  | 932 | `stupidTrunc_d_eq` | respectTransparency | Mathlib `stupidTrunc`/`stupidTruncXIso`/`restriction`/`extend` | dsimp Mathlib defs (see 1448) / reuse Mathlib API |
+  | 1072 | `singleColumnKerIncl` (def, **untagged**) | respectTransparency | `mkHomFromSingle`/`stupidTruncXIso` + ours `singleColumnKer`/`truncLE` | tag def+verdict and/or `singleColumnKer_d`/`truncLE_d` `_f` API (see existing annotation) |
+  | 1190 | `singleColumnKerIncl_comp_truncLEProj` | respectTransparency | `rw [innerTruncProjMap]; dsimp` (own-def unfold) + single API | `innerTruncProjMap_f` lemma; retest after 1072 |
+  | 1234 | `truncStepBidegreeSplitting` (def, **untagged**) | respectTransparency | `ShortComplex.Splitting` fields vs `truncStepBidegreeSC` + `stupidTruncXIso` | tag def+verdict and/or `truncStepBidegreeSC_f/_g` SC identities |
+  | 1448 | `stupidTruncXIso_hom_d` | respectTransparency | Mathlib `stupidTrunc`/`stupidTruncXIso`/`extend`/`restriction` | delete flag (dsimp already of Mathlib defs) |
+  | 1648 | `stupidTruncXIso_hom_d_gen` (private) | respectTransparency | base-category twin of 1448 | same fix as 1448 |
+  | 1698 | `outerTrunc1Incl` (def, **untagged**) | respectTransparency | `comm'` via `stupidTruncXIso_hom_d_gen`; `stupidTruncXIso` + ours augBicplx/outerTrunc1 | tag def+verdict; or `outerTrunc1_d` seam |
+  | 1734 | `outerTrunc1Incl_comp_outerProj` | respectTransparency | `rw [outerTrunc1Incl]; dsimp` (own-def unfold) + zero-object API | `outerTrunc1Incl_f` lemma; retest after 1698 |
+  | 1777 | `outerBidegreeSplitting` (def, **untagged**) | respectTransparency | outer bidegree `Splitting` fields + `stupidTruncXIso` | tag def+verdict and/or `outerBidegreeSC_f/_g` identities |
+  | 1947 | `singleOuterTotalHom` (def, tagged) | respectTransparency | `totalDesc`/`singleObjXSelf`/`ι_totalDesc` | `@[simp] ιTotal_singleOuterTotalHom` junction |
+  | 2012 | `isIso_singleOuterTotalHom_f` | respectTransparency | `ι_totalDesc`/`singleObjXSelf` round-trips + own-def unfold in simp | reuse 1947 junction |
+  | 2079 | `outerTrunc1TotalHom` (def, tagged) | respectTransparency | `totalDesc`/`extendXIso`/`stupidTruncXIso`/`eqToHom`/`ε` Koszul legs | `@[simp] ιTotal_outerTrunc1TotalHom` junction (incl. sign leg) |
+  | 2208 | `isIso_outerTrunc1TotalHom_f` | respectTransparency | block-diagonal inverse: `ι_totalDesc`/`extendXIso`/`eqToHom`/`ε` | reuse 2079 junction |
+  | 2302 | `outerTruncStepTotalSES_δ_eq_homologyMap_φ` (thm) | respectTransparency | ~130-line `δ_eq` proof; cycles/total defeq through tagged defs | fix LAST, after G3+erws; `construction` annotation if needed |
+  | 2424 | ↑ `hcyc` block | erw | `liftCycles_i` LHS vs goal through tagged total + eqToHom | junction/`_apply` lemma → plain rw |
+  | 2470 | ↑ `hx2i` block | erw | `cyclesMap_i` vs singleOuter/total spelling | 1947/2012 junction → plain rw |
+  | 2474 | ↑ `hx2i` block | erw | `ι_totalDesc` leg vs tagged defs + eqToHom | G3 junction → plain rw/simp |
+  | 2482 | ↑ `hy1` block | erw | OUR `ιTotal_comp_total_d` (line 1482) LHS vs goal through tagged augBicplx | restate the local lemma at consumer spelling |
+  | 2512 | ↑ `hx1val` block | erw | second `ι_totalDesc` leg (same as 2474) | G3 junction → plain rw/simp |
+
+  ## Grouped plan (ordered by yield)
+
+  - **G1 stupidTrunc differential API** — sites 932, 1448, 1648. Smallest, foundational, lowest-risk; stabilises G2. The fix is dsimp/reuse of **Mathlib** stupidTrunc API (not ours); if a flag survives, `attribute [local implicit_reducible] HomologicalComplex.stupidTrunc HomologicalComplex.stupidTruncXIso` + an `upstream` annotation naming them (or keep the flag + the same annotation).
+  - **G2 truncation-step inclusions & splittings** — 1072, 1190, 1234, 1698, 1734, 1777. Tag the four untagged transparent-wrapper defs WITH verdicts; replace `rw [<ourDef>]; dsimp` by `_f` API lemmas (these own-def unfolds are the hidden-ours risk); companion-lemma flags often fall out (tags come in families). Cross-check each def against its existing `port-defeq-debt` annotation `fix` — where that proposes a named `_f`/`_d`/SC-component lemma instead of (or alongside) a tag, prefer whichever actually frees the flag at standard transparency. Residual Mathlib `stupidTruncXIso`/`mkHomFromSingle` seams get `upstream` annotations.
+  - **G3 total-complex comparison builders** — 766, 827, 1947, 2012, 2079, 2208. Add one `@[simp] ιTotal_<def>` junction lemma per builder; close `comm'`/isIso via Mathlib `ι_totalDesc(_assoc)`/`extendXIso`/`singleObjXSelf`/`total.hom_ext` at the goal spelling. Feeds G4. The sign twist stays (statement unchanged).
+  - **G4 connecting-map theorem + 5 erws** — 2302, 2424, 2470, 2474, 2482, 2512. Depends on G3. Demote `ι_totalDesc` erws, bring `liftCycles_i`/`cyclesMap_i` to Mathlib LHS spelling, restate `ιTotal_comp_total_d`; then retest the one flag.
+  - **G5 embLE IsRelIff** — 234. Likely a clean delete / explicit instance term. Its annotation key is `<anonymous instance>`.
+  - **G6 augColColumn exactAt 0** — 546. Named rewrite in place of `rfl` + explicit assoc.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — esp. "What a `respectTransparency` flag marks", `attribute [local implicit_reducible]` on an imported def as the Mathlib-seam fallback, the absorber test §C18, the seam probe §C20, "In a flagged declaration state lemmas in the goal's spelling"), §10 (`erw` removal recipe + sweep_erw semantics), §13 (proof golf), §F40 (the policy). Read the module from `git show port/cft:CFT/Foundations/TotalComplexQuasiIso.lean` (read-only via git for *inputs*; you DO edit the real file to land fixes). Read the 18 existing annotations (`git show port/cft:dashboard/annotations.json`) for this module before editing them.
+  2. **Diagnose precisely per site** with the seam probe: paste `dashboard/tools/seamprobe.lean` after the imports of a scratch copy and put `seam_change`/`seam_exact`/`seam_rfl` before the suspect tactic to get the `NEEDS [c₁,…]` set — that names exactly which Mathlib (or ours) constant the flag unfolds. For erws, use the §8 absorber test (`set_option backward.isDefEq.respectTransparency true in with_implicit <tac>` and the flag-on/off × erw/rw 2×2) before trusting a demotion.
+  3. **Work group by group** in the order above. After each group:
+     - `lake build CFT.Foundations.TotalComplexQuasiIso` (iterate cheaply on a scratch file with `lake env lean .lake/scratch/X.lean`);
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.TotalComplexQuasiIso` and read hidden/declared — **hidden ours must stay 0**, declared must not rise (drop by any markers you removed).
+     - Write one `dashboard/definitions/CFT.Foundations.TotalComplexQuasiIso.<def>.json` verdict per def you tag or per API/junction lemma you add, with `"task": "port-debt-foundations-totalcomplexquasiiso-1"`.
+  4. **`sweep_erw.py run --files CFT/Foundations/TotalComplexQuasiIso.lean`** is allowed **only AFTER** the tags/junction/API lemmas are in, to demote the erws they freed; read its per-site verdict (all 5 erws are in a theorem, so none are def-body gated). Use `apply` only on a clean tree.
+  5. **Annotate every site that stays by UPDATING its existing entry in place** in `dashboard/annotations.json`, keyed `CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::<decl>` (the 234 key is `<anonymous instance>`). Set `cause` = `upstream` (naming the Mathlib declaration, e.g. `HomologicalComplex.stupidTrunc`, `HomologicalComplex₂.totalDesc`) or `construction` (with `needs` naming defs that HAVE verdicts), replacing the current `port-defeq-debt`/`transparency-drift` cause. **DELETE the entry for any site whose flag you removed.** Do not leave a stale `port-defeq-debt` entry behind for a resolved or still-open site — the ledger wants a terminal cause on every remaining flag.
+
+  ## Exit criteria
+  - module green (`lake build CFT.Foundations.TotalComplexQuasiIso`) and whole tree green;
+  - `bash scripts/port-gate.sh` → **GATE PASS**;
+  - seamcheck: **hidden ours 0** (both before and after);
+  - `set_option` and `erw` counts strictly lower **OR** every remaining site annotated with a cause the ledger can hold (`upstream` Mathlib decl, or `construction` with verdict-backed defs) — and no site left on a `port-defeq-debt`/`transparency-drift` cause;
+  - `change` count **not higher** than 31;
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module → **`rule 5 OK`**;
+  - notes record before/after `set_option`/`erw`/`change` counts, seamcheck hidden/declared before/after, and a per-site outcome table (removed | annotated-upstream | annotated-construction), plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+  Commit the green work only (never a broken build): land the groups that compiled + GATE PASS, leave the task status **open**, and write `notes:` with (a) which groups/sites are done vs remaining, (b) the seam-probe `NEEDS` set for each unfinished site, (c) before/after counts so far, (d) any dead-end `tried` entries so the next session does not repeat them. Partial verdict files and in-place annotation updates for finished sites are fine to commit.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/TotalComplexQuasiIso.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 18, "erw": 5, "change": 31, "respectTransparency": 18, "heartbeats_or_recdepth": 0}.

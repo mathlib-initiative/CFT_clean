@@ -1,0 +1,123 @@
+schema_version: '1'
+id: port-debt-foundations-taterescorbridge-1
+title: 'Debt reduction: CFT.Foundations.TateResCorBridge — 12 set_option, 8 erw: restate Shapiro-transport spellings, annotate
+  the Mathlib functor-object seams'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/TateResCorBridge.lean (1184 lines, landed, Prop. 1.20 res/cor bridges) carries 12 scoped core set_option
+  markers (11 backward.isDefEq.respectTransparency=false + 1 maxRecDepth 4000), 8 erw sites, and 3 change tactics. Every flag
+  sits on a cross-module defeq seam between a CFT Shapiro-transport spelling and a Mathlib group-cohomology object (groupCohomology.functor
+  / tateCohomologyFunctor / TateCohomology.isoGroupCohomology / groupCohomology.coindIso / inhomogeneousCochainsIso); most
+  CFT wrappers are already tagged, so these are genuinely load-bearing — work is API-lemma restatement + honest annotation,
+  not a sweep. The module is in the seam baseline with one grandfathered hidden-ours row (tateResCorComp_tateShiftDownStep_naturality)
+  and its two local defs (coindBarShapiroCochainMap, tateResCorComp) have no verdict; F40 requires closing that gap even where
+  nothing is removed. Highest yield: the degree-0 element read-offs (7 erw + 2 flags) via barCmpLift_f_zero/barCmpComponent_hom_single
+  restatement + sweep_erw, then the four n≥1 bridges sharing one Mathlib boundary.'
+description: |2
+
+  # Debt reduction — `CFT/Foundations/TateResCorBridge.lean`
+
+  **Module:** `CFT.Foundations.TateResCorBridge` (landed; Prop. 1.20 Tate↔ordinary res/cor bridges, Lemma 1.19, Prop. 1.13). 1184 lines, on `port/cft`.
+  **Task id:** `port-debt-foundations-taterescorbridge-1`
+
+  ## Counts before (verify with `grep` / `python3 dashboard/generate.py`)
+  - **set_option (scoped core, NOT `linter.*`): 12** — 11 × `backward.isDefEq.respectTransparency false` (L103, 162, 276, 487, 576, 625, 671, 718, 785, 815, 893) + 1 × `maxRecDepth 4000` (L488). There are **no** `linter.*` set_options, so all 12 scoped options are core.
+  - **erw: 8** (counted per lemma, as the dashboard does: `erw [a, b]` is one site per lemma) across 4 physical `erw` lines: L218 (1), L226 (5), L236 (1), L616 (1).
+  - **change: 3** (soft debt; before-number only; **must not rise**) — L229, L529, L773. (A fourth "change" token at L682 is prose inside a docstring — "change-of-group seam"; `generate.py` masks comments, so the dashboard baseline is 3.)
+
+  ## Edison's principle (2026-10-03)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on **landed** modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the marker line is gone *and* the proof is honest at the standard transparency.
+
+  ## The no-hiding test (a change is rejected if it does any of these)
+  - Replaces a flag/`erw` with a `change`/`show`-only bridge (dashboard counts `change` as soft debt — that number must not rise).
+  - Swaps `erw` ↔ a transparency flag in either direction.
+  - Moves a marker onto a definition (def-level markers are §P3 debt), or `simp`/`unfold`s one of our own `def`s so seamcheck reports a hidden `ours` seam.
+  - Uses a file-level option, a `sorry`, or any statement/hypothesis change (`port_gate_check.py sigdiff port/cft <file>` on the module must print `rule 5 OK`).
+  - Leaves a surviving site with no recorded cause (a top-level `upstream` annotation naming the Mathlib decl, or a top-level `construction` annotation whose definitions have verdicts). A "named rfl equation lemma" is honest ONLY if it itself typechecks at standard transparency; a lemma that needs the flag to prove merely relocates the debt.
+
+  Both mechanical sweeps (TechDebt §C6, §C19) already removed every flag the compiler did not insist on. **Every remaining site is load-bearing.** This is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ## Why these flags exist (read before touching anything)
+  Every `respectTransparency false` here sits on a **cross-module defeq seam** between a CFT Shapiro-transport spelling and a Mathlib group-cohomology object. The relevant CFT wrappers are **already tagged** (`tateComplexStandardHomIso`, `inhomogeneousCochainsStandardHomIso`, `tateComplexCoindHomIso`, `tateCohomologyCoindIso`, `tateCohomologyIsoGroupCohomology`, `restrictedRes`, `restrictedCor`, `tateRes`, `tateCor`, `shPhi`, `shRes`, `barChangeOfGroupChainMap`, `tateSnakeSeamOpcycles` — each has a `dashboard/definitions/CFT.Foundations.<name>.json` with verdict `tagged`), so the flags are **not** a missing tag. They bridge Mathlib plain-def boundaries: `groupCohomology.functor`, `tateCohomologyFunctor`, `tateComplexFunctor` (all confirmed Mathlib plain defs — not CFT), `TateCohomology.isoGroupCohomology`, `groupCohomology.coindIso`, `groupCohomologyIso`, `groupCohomology.inhomogeneousCochainsIso`, `HomologicalComplex.homologyι/pOpcycles`.
+
+  **Three module-local maps that are NOT yet tagged** and are load-bearing for the fixes below:
+  - **`coindBarShapiroCochainMap` (L94)** — transparent composite `shPhi ≫ linYonedaPrecomp … ≫ (inhomogeneousCochainsIso B).inv`; **no verdict**.
+  - **`barCmpLiftHomComplexMapUp`** and **`tateComplexCoindHomComplexMapUp`** — BOTH defined in `CFT/Foundations/ShapiroHomologyIsoOpCancelUp.lean` (NOT SubtypeBarComparison), BOTH currently **untagged (no verdict file)**. G2's honest fix requires actually tagging them at their def site (or routing residue to upstream), not merely confirming a tag.
+
+  `tateResCorComp` (L986) is a plain `noncomputable def` (not `@[irreducible]`) kept intentionally opaque per its docstring; it has **no verdict**. The module has one **grandfathered hidden-`ours` baseline row** (`tateResCorComp_tateShiftDownStep_naturality`).
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Why (spelling clash) | Honest approach |
+  |---|---|---|---|---|
+  | 103 | `coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap` | respectTransparency | `hbar`/`hsplit` `rfl`s cross Mathlib `groupCohomologyIso`/`coindIso`/`inhomogeneousCochainsIso` and our `coindBarShapiroCochainMap`/`shPhi` | tag+verdict `coindBarShapiroCochainMap`; restate `groupCohomologyIso_barResolution_hom` (ShapiroGlue.lean) at goal spelling; residue → upstream |
+  | 162 | `tateCoindStd_transport_hom_f_zero_single` | respectTransparency | element eval; props `erw [hcan]`, `erw [5]`, `erw [hval]` across `barCmpLiftHomComplexMapUp`/`tateComplexCoindHomComplexMapUp`/`resCoindHomEquiv` (NOTE: this decl does not involve `coindBarShapiroCochainMap`) | G2: tag `barCmpLiftHomComplexMapUp`/`tateComplexCoindHomComplexMapUp` (ShapiroHomologyIsoOpCancelUp.lean, untagged) + verdicts; restate `barCmpLift_f_zero`/`barCmpComponent_hom_single` at goal carrier; sweep_erw; residue → upstream |
+  | 276 | `inhomogeneousCochainsIso_hom_f_zero_coindBarShapiroCochainMap` | respectTransparency | bar-side eval; `rfl`s across `coindBarShapiroCochainMap`/`shPhi`/`linYonedaPrecomp`/`freeLiftLEquiv` | G2: tag+verdict `coindBarShapiroCochainMap`; restate `linYonedaPrecomp_f_hom_apply` (ShapiroGlue.lean), add `shPhi_f_zero` |
+  | 487 | `tateCoindStd_barShapiro_opcyclesSeam_component` | respectTransparency | element chase through `cochainsIso₀`/`tateNorm`/`chainsIso₀`/`pOpcycles` | restate the `cochainsIso₀`/`tateNorm` (`hpre`) bridge as a named lemma at goal spelling; replace L529 `change` with named rfl seam |
+  | 488 | `tateCoindStd_barShapiro_opcyclesSeam_component` | maxRecDepth 4000 | deep isDefEq on `tateComplex`/`pOpcycles`/`descOpcycles` | §F40: cheaper proof only. The existing ledger note calls it "bump-added scaffolding" — **try plain removal + single-module rebuild FIRST**; if still needed, factor out the deep `hpre` step; else keep and annotate `maxRecDepth=4000` cause `perf`/`upstream` naming the Mathlib recursion |
+  | 576 | `tateCoindStd_barShapiro_opcyclesSeam` | respectTransparency | `cochainsFunctor.obj`/`tateComplexFunctor.obj` vs `inhomogeneousCochains`/`tateComplex` (also the L616 `erw`) | G3: add twin seam lemma at `inhomogeneousCochains` spelling; `cochainsFunctor`/`tateComplexFunctor` are Mathlib → residue upstream; sweep_erw |
+  | 625 | `tateCohomologyCoindIso_zero_opcyclesSeam` | respectTransparency | Mathlib `groupCohomology.coindIso`/`inhomogeneousCochains`/`homologyι` | after L103 honest → upstream annotation |
+  | 671 | `tateH0ToTateZero_comp_tateCohomologyCoindIso_zero` | respectTransparency | three-factor `up ℤ` decomposition; `show … from rfl` across `tateComplexCoindHomIso` and `homologyIsoOp` (difficult) | confirm `homologyIsoOp_restricted_std_hom_eq_homologyMap_up` (ShapiroHomologyIsoOpCancelUp.lean) fires flagless; replace the inline rfl with a named rfl lemma that proves at standard transparency; residue → construction (`CompleteResolution.homologyIsoOp` [difficult] + `tateComplexCoindHomIso` [tagged]) / upstream |
+  | 718 | `tateRes_iso_bridge` | respectTransparency | `groupCohomology X n` vs `(groupCohomology.functor k G n).obj X`; `tateCohomology` vs `tateCohomologyFunctor.obj`; `TateCohomology.isoGroupCohomology` (also L773 `change`) | G1: restate `tateCohomologyFunctor_map_comp_isoGroupCohomology` (TateGroupIso.lean) / add naturality lemma at `tateCohomology X n` spelling so the L773 `change` is unnecessary |
+  | 785 | `tateRes_comp_iso_hom` | respectTransparency | one-liner; `exact` across the Mathlib functor-object boundary | G1: drop after bridge respelled; residue → upstream |
+  | 815 | `tateCor_iso_bridge` | respectTransparency | mirror of L718 via `coindResTrace` (preceded by a STALE comment at L809-812 mentioning "heartbeat budget" — correct it in the same pass) | G1 |
+  | 893 | `tateCor_comp_iso_hom` | respectTransparency | one-liner mirror of L785 | G1 |
+  | 218 | `tateCoindStd_transport_hom_f_zero_single` | erw `[hcan]` | Iso round-trip; argument spelling differs from `hcan`'s `y` | restate round-trip as named `@[simp]`/`dsimp` then plain rw; sweep_erw |
+  | 226 | `tateCoindStd_transport_hom_f_zero_single` | erw `[Rep.hom_comp_toLinearMap, LinearMap.comp_apply, barCmpLift_f_zero, Representation.IntertwiningMap.toLinearMap_apply, barCmpComponent_hom_single]` (5) | per-lemma carrier/coercion clashes (`barCmpLift_f_zero`/`barCmpComponent_hom_single` are already `@[simp]` but fail to fire by carrier mismatch) | restate `barCmpLift_f_zero`/`barCmpComponent_hom_single` at goal carrier; `sweep_erw.py run` |
+  | 236 | `tateCoindStd_transport_hom_f_zero_single` | erw `[hval]` | coind-value coercion differs from `hval` LHS | dsimp/restate to `hval` spelling; fold into trailing `simp [Representation.coind]` |
+  | 616 | `tateCoindStd_barShapiro_opcyclesSeam` | erw `[pOpcycles_tateSnakeSeamOpcycles]` | `cochainsFunctor.obj`/`tateComplexFunctor.obj` vs `inhomogeneousCochains` (comment L613-615) | twin seam lemma (of `pOpcycles_tateSnakeSeamOpcycles`, Tate.lean) at `inhomogeneousCochains` spelling; sweep_erw. **On demotion, delete the stale L615 "`erw` bridges the spelling gap" comment** so seamcheck's `marker_erw` clears for this decl |
+
+  `change` sites (soft, before-number only; must not rise): **L229** (`tateCoindStd_transport_hom_f_zero_single`), **L529** (`tateCoindStd_barShapiro_opcyclesSeam_component`), **L773** (`tateRes_iso_bridge`).
+
+  **Dashboard state checked — TWO annotation namespaces (important):**
+  - **GATE namespace (what `port_gate_check.py seams` reads):** the TOP-LEVEL keys of `dashboard/annotations.json` (cmd_seams: `keys=[k for k in ann if k.startswith(module+"::") …]`, accepting `cause` in `construction`/`upstream`/`perf`). This module has **0 top-level keys**, so any site you touch and leave with a *declared `ours`* seam needs a **new top-level annotation** with one of those causes. The gate SKIPS theorems whose text is unchanged since the merge base (inherited) and the `seam-baseline.json` row, so untouched sites pass without a top-level annotation — but F40 asks for a recorded cause on **every** staying marker, so annotate them anyway.
+  - **DASHBOARD namespace (what `generate.py` reads):** `annotations["occurrences"]` — and it **already holds 12 entries for this module**, one per set_option site, with provisional causes (6 × `monoidalgebra-refactor`, 5 × `port-defeq-debt`, 1 × `elab-depth`). None of these is a gate-accepted `upstream`/`construction`/`perf`. When a site is **removed**, its `occurrences` key becomes "resolved" automatically (generate.py reports keys with no matching occurrence as resolved); when a site **stays**, upgrade/reconcile its `occurrences` entry so the dashboard matches the top-level cause you record for the gate. Do NOT assume the store is empty.
+  - `dashboard/definitions/` has verdicts (`CFT.Foundations.<name>.json`) for the 13 inherited wrappers listed above (all `tagged`; `CompleteResolution.homologyIsoOp` is `difficult`) but **none** for `coindBarShapiroCochainMap`, `tateResCorComp`, `barCmpLiftHomComplexMapUp`, `tateComplexCoindHomComplexMapUp`.
+  - `dashboard/seam-baseline.json` lists this module with one grandfathered hidden-`ours` row: `tateResCorComp_tateShiftDownStep_naturality` (baseline is shrink-only).
+
+  ## Grouped plan (ordered by expected yield)
+
+  **G2 (highest yield — 7 erw + 2 flags + 1 change): degree-0 element read-offs.** Sites 103, 162, 276, 218, 226, 236 (change 229). (1) Tag `coindBarShapiroCochainMap` (L94) + verdict (needed by 103/276, not 162). (2) Tag `barCmpLiftHomComplexMapUp` AND `tateComplexCoindHomComplexMapUp` — both in `CFT/Foundations/ShapiroHomologyIsoOpCancelUp.lean`, both currently untagged — at their def site with `@[implicit_reducible]` + verdicts (or, if a def is not a transparent wrapper, route its residue to upstream); these two are the real levers for 162/226. (3) Restate `barCmpLift_f_zero`/`barCmpComponent_hom_single`/a `shPhi_f_zero` rfl lemma and a `tateComplexStandardHomIso` round-trip `@[simp]` lemma at the goal's carrier spelling so `hcan`/`hval`/the show-from-rfl steps become plain rw. (4) Run `sweep_erw.py run --files CFT/Foundations/TateResCorBridge.lean` and apply only the verified splits. Residue → upstream annotations / `rw`-failure site comments.
+
+  **G1 (4 flags on one Mathlib boundary): n≥1 res/cor bridges.** Sites 718, 785, 815, 893 (change 773). One restated `tateCohomologyIsoGroupCohomology`-naturality / `tateCohomologyFunctor_map_comp_isoGroupCohomology` (TateGroupIso.lean) lemma at the `tateCohomology X n` spelling (not the functor.obj spelling) can clear the two bridge `change`/`hnat` steps and let the two tagged one-liners drop their flags. Residual Mathlib boundary (`groupCohomology.functor`, `tateCohomologyFunctor`, `TateCohomology.isoGroupCohomology`, `groupCohomology.coindIso` — all Mathlib plain defs) → upstream. Fix the stale "heartbeat budget" comment above L815 in the same pass.
+
+  **G3 (2 flags + maxRecDepth + 1 erw + 1 change): opcycles-seam assembly.** Sites 487, 488, 576, 616 (change 529). Twin `pOpcycles_tateSnakeSeamOpcycles` at `inhomogeneousCochains`/`tateComplex` spelling so both the L616 erw and the L576 flagged rw become plain rw (`cochainsFunctor`/`tateComplexFunctor` are Mathlib → residue upstream); named rfl seam for L529; for maxRecDepth L488 try plain removal first (ledger says it is bump-added scaffolding), else factor the deep `hpre` step and retime. Delete the stale L615 "erw bridges" comment once L616 is demoted.
+
+  **G4 (2 flags, inherit G2/G3): degree-0 bridge glue.** Sites 625, 671. Mostly `upstream`/`construction` annotations once the downstream lemmas are honest; `homologyIsoOp` is already `difficult` (its verdict is gate-complete).
+
+  **G5 (F40 gap closure — no removal, mandatory): verdicts + baseline.** Defs 94, 986; seam theorem 1006. Verdict `coindBarShapiroCochainMap` (tag) and `tateResCorComp` (plain `noncomputable def`, intentionally opaque → construction/deferred verdict documenting the opacity, NOT a tag); clear or honestly hold the baselined `tateResCorComp_tateShiftDownStep_naturality` row by replacing `simp only [tateResCorComp]` (L1007) with `rw` of a stated rfl equation lemma `tateResCorComp_eq : tateResCorComp A H n = tateCor A H n ≫ tateRes A H n` (this is the §F41-sanctioned fix, and `tateResCorComp` is not `@[irreducible]` so the rfl lemma typechecks). Shrink the baseline entry only if seamcheck confirms the hidden-`ours` seam is gone.
+
+  ## Procedure (follow exactly)
+  1. **Read first:** TechDebt Part I §8 (Defeq & transparency — the flag mechanism, "Where a tag can live", "State lemmas in the goal's spelling", the absorber test §C18, the seam probe §C20), §10 (`erw` removal recipe + counted-per-rewrite + `sweep_erw`), §13 (proof golf), and Part III §F40 (the policy you implement) and §F41 (the `simp only [<our def>]` trap).
+  2. **Baseline the module:** `lake build CFT.Foundations.TateResCorBridge` green, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.TateResCorBridge` and read `hidden`/`declared`. Record the before counts (`grep -c` the three patterns; `python3 dashboard/generate.py` for the dashboard view) and the before seam numbers.
+  3. **Work group by group** in the yield order above (G2 → G1 → G3 → G4 → G5). Diagnose each flag's cause **on its own** (§8) with `seamprobe.lean` (§C20) — do not assume look-alikes share a cause. For each candidate honest fix, use the absorber test (`set_option backward.isDefEq.respectTransparency true in with_implicit <tac>`) to confirm the flag is truly gone, not just absorbed into a later tactic — and that any new named rfl/equation lemma proves at standard transparency, not with the flag relocated inside it.
+  4. **After each group:** `lake build CFT.Foundations.TateResCorBridge` + `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.TateResCorBridge`; read `hidden`/`declared`. **`hidden ours` must stay 0** (among non-baselined rows). `sweep_erw.py run --files CFT/Foundations/TateResCorBridge.lean` is allowed **only AFTER** tags/API lemmas are in, to demote what they freed; `apply` only the verified splits.
+  5. **Verdicts and annotations (TWO stores):**
+     - one `dashboard/definitions/CFT.Foundations.<Definition>.json` per tagged/api-lemma/construction definition you touch (`coindBarShapiroCochainMap`, `barCmpLiftHomComplexMapUp`, `tateComplexCoindHomComplexMapUp`, `tateResCorComp`, …), with `task: port-debt-foundations-taterescorbridge-1`.
+     - For every `set_option` that STAYS, write a **TOP-LEVEL** key in `dashboard/annotations.json` keyed `CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::<decl>` (or `::maxRecDepth=4000::tateCoindStd_barShapiro_opcyclesSeam_component`), `cause` `upstream` (with `needs` naming the Mathlib decls) or `construction` (with `needs` naming our defs that now have verdicts) or `perf` (for a kept maxRecDepth), plus a `note` — this is the key the GATE reads.
+     - **Also reconcile `annotations["occurrences"]`:** this module already has 12 provisional-cause entries there (the dashboard store). A removed site's occurrences key auto-resolves; for a staying site, update its occurrences entry so the dashboard cause matches the top-level cause you recorded.
+     - Surviving `erw` gets a `rw`-failure site comment (or one comment naming the `sweep_erw` run); removed `erw` must leave no stale "erw" comment in the decl body (seamcheck's `marker_erw` greps the whole body, comments included — informational only, but keep it clean).
+
+  ## Exit criteria
+  - Module green (`lake build`).
+  - `GATE PASS` (`port_gate_check.py seams`, slab-level against `git merge-base main HEAD`).
+  - `hidden ours 0` (seamcheck, before and after).
+  - `set_option` **and** `erw` counts strictly lower, **OR** every remaining site carries a cause the ledger can hold (a TOP-LEVEL `upstream` annotation naming the Mathlib decl, or a TOP-LEVEL `construction` annotation whose definitions have verdicts; `perf`/`upstream` for a kept maxRecDepth).
+  - `change` count **not higher** than 3.
+  - `port_gate_check.py sigdiff port/cft <file>` on the module prints `rule 5 OK`.
+  - **Notes** record before/after `set_option`/`erw`/`change` counts, before/after seamcheck `hidden`/`declared`, `GATE PASS`, and a per-site outcome table (removed-how / annotated-why). Include a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (module must build), leave the task `status: open`, and write the notes: which groups/sites landed, the current counts, which diagnoses remain, and any dead ends as `tried` entries so the next session does not repeat them.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/TateResCorBridge.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 12, "erw": 8, "change": 3, "respectTransparency": 11, "heartbeats_or_recdepth": 1}.

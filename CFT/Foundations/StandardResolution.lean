@@ -161,6 +161,14 @@ theorem standardCochain_X (A : Rep k G) (n : ℕ) :
     (standardCochain A).X n = (Rep.ihom ((Rep.standardComplex k G).X n)).obj A :=
   rfl
 
+/-- The coboundary `d i j : X^i ⟶ X^j` of `X^•(G, A)` is precomposition with the bar
+differential `d j i : k[G^{j+1}] ⟶ k[G^{i+1}]`: the internal-hom `pre` of
+`(Rep.standardComplex k G).d j i` at `A`. The junction lemma through which proofs read the
+differential of `standardCochain` instead of unfolding it. -/
+theorem standardCochain_d (A : Rep k G) (i j : ℕ) :
+    (standardCochain A).d i j = (MonoidalClosed.pre ((Rep.standardComplex k G).d j i)).app A :=
+  rfl
+
 /-- The augmentation `A ⟶ X^0(G, A)`, the "constant map" `a ↦ (τ₀ ↦ a)`.
 
 It is the transpose of the bar resolution's augmentation
@@ -181,13 +189,12 @@ contravariant internal-hom functor.
 -- blueprint.tex foundations:cor ("Build" remark) -/
 theorem standardAug_comp_d (A : Rep k G) :
     standardAug A ≫ (standardCochain A).d 0 1 = 0 := by
-  rw [standardAug]
-  simp only [Category.assoc, standardCochain, Functor.mapHomologicalComplex_obj_d,
-    HomologicalComplex.op_d]
-  erw [← Functor.map_comp, ← op_comp, Rep.standardComplex.d_comp_ε]
-  rw [Limits.op_zero]
-  erw [(ihomInto A).map_zero]
-  exact Limits.comp_zero
+  rw [standardCochain_d, standardAug, Category.assoc]
+  have h : (MonoidalClosed.pre ((Rep.standardComplex k G).d 1 0)).app A =
+      (ihomInto A).map ((Rep.standardComplex k G).d 1 0).op := by
+    rw [Functor.flip_obj_map, MonoidalClosed.internalHom_map, Quiver.Hom.unop_op]
+  rw [h, ← Functor.map_comp, ← op_comp, Rep.standardComplex.d_comp_ε, op_zero, Functor.map_zero,
+    comp_zero]
 
 /-- The augmented short complex `A ⟶ X^0 ⟶ X^1` at the base of the augmented
 standard resolution `0 → A → X^0 → X^1 → ⋯`. -/
@@ -215,6 +222,17 @@ noncomputable def standardCochainInvariantsTermIso (A : Rep k G) (n : ℕ) :
       (((HomologicalComplex.eval (Rep k G) _ n).mapIso
         (Rep.barComplex.isoStandardComplex k G)).symm) (Iso.refl A)).toModuleIso
 
+open Representation.linHom in
+/-- Application form of `standardCochainInvariantsTermIso`: an invariant `v` of
+`Map(G^{n+1}, A)`, read as the equivariant map `invariantsEquivRepHom _ A v`, is sent to its
+precomposition with the bar↔standard comparison
+`(Rep.barComplex.isoStandardComplex k G).hom.f n`. -/
+theorem standardCochainInvariantsTermIso_hom_apply (A : Rep k G) (n : ℕ)
+    (v : (((Rep.invariantsFunctor k G).mapHomologicalComplex _).obj (standardCochain A)).X n) :
+    (standardCochainInvariantsTermIso A n).hom.hom v =
+      (Rep.barComplex.isoStandardComplex k G).hom.f n ≫ invariantsEquivRepHom _ A v :=
+  rfl
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The load-bearing fixed-point identification: the `G`-invariants of the standard resolution
 `X^•(G, A)` form the inhomogeneous cochain complex computing group cohomology,
@@ -232,20 +250,16 @@ noncomputable def standardCochainInvariantsIso (A : Rep k G) :
   HomologicalComplex.Hom.isoOfComponents (standardCochainInvariantsTermIso A)
     (fun i j _ => by
       refine ModuleCat.hom_ext (LinearMap.ext fun v => ?_)
-      have hd : (standardCochain A).d i j
-          = (MonoidalClosed.pre ((Rep.standardComplex k G).d j i)).app A := rfl
       have comm := (Rep.barComplex.isoStandardComplex k G).hom.comm j i
-      simp only [standardCochainInvariantsTermIso, ChainComplex.linearYonedaObj_d,
-        Functor.mapHomologicalComplex_obj_d, hd, Iso.trans_hom, LinearEquiv.toModuleIso_hom,
-        ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom, LinearEquiv.coe_coe]
-      erw [Linear.leftComp_apply]
-      have key := invariantsEquivRepHom_naturality ((Rep.standardComplex k G).d j i) A v
-      erw [key, LinearEquiv.coe_coe, LinearEquiv.coe_coe, Linear.homCongr_apply,
-        Linear.homCongr_apply]
-      simp only [Iso.refl_hom, Category.comp_id, Iso.symm_inv, Functor.mapIso_hom,
-        HomologicalComplex.eval_map]
-      conv_rhs => rw [← Category.assoc, comm]
-      rw [Category.assoc]
+      simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+      rw [standardCochainInvariantsTermIso_hom_apply, standardCochainInvariantsTermIso_hom_apply,
+        ChainComplex.linearYonedaObj_d, ModuleCat.hom_ofHom, Functor.mapHomologicalComplex_obj_d,
+        standardCochain_d]
+      -- `erw`: `invariantsEquivRepHom_naturality` is stated over `(Rep.ihom X).obj A`, the goal's
+      -- `invariantsFunctor.map` over `(standardCochain A).X i` (equal only by unfolding
+      -- `standardCochain`, a type-level seam `rw` cannot cross).
+      erw [invariantsEquivRepHom_naturality ((Rep.standardComplex k G).d j i) A v]
+      rw [reassoc_of% comm]
       rfl) ≪≫
     (groupCohomology.inhomogeneousCochainsIso A).symm
 

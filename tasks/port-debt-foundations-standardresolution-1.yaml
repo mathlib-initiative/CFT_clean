@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-standardresolution-1
 title: 'Debt reduction: Foundations.StandardResolution — 3 set_option, 10 erw: standardCochain_d junction lemma + invariants-iso
   API lemmas + term-mode d_comp_ε'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/StandardResolution.lean carries 3 scoped `backward.isDefEq.respectTransparency false` flags and
@@ -106,3 +106,42 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 10, "change": 4, "heartbeats_or_recdepth": 0, "respectTransparency": 3}.
+
+  Session 1 (2026-10-04), task closed. Counts before -> after (grep on CFT/Foundations/StandardResolution.lean):
+  set_option (respectTransparency) 3 -> 3, erw 10 -> 1, change 4 -> 4. seamcheck (.lake/seams0.json -> .lake/seams1.json):
+  checked 14 -> 16 (two new rfl API lemmas, both OK), declared 2 -> 2, hidden ours 1 -> 1 (the pre-existing, unchanged
+  `standardAugShortComplex_forget₂_exact` heartbeat DEFAULT-FAIL row, inherited).
+  Added (no statement change, sigdiff rule 5 OK): `standardCochain_d` (rfl junction lemma; NOT @[simp], to avoid changing
+  downstream `simp` normal forms) and `standardCochainInvariantsTermIso_hom_apply` (rfl application lemma).
+
+  Per-site outcome:
+  | site | outcome |
+  |---|---|
+  | standardAug_comp_d flag | stays; NEW top-level `construction` annotation (needs standardCochain) |
+  | standardAug_comp_d erw ×4 | removed (plain `rw`, via `standardCochain_d` + an explicit `pre = (ihomInto A).map _.op` step); `simp only [standardCochain]` gone |
+  | standardCochainInvariantsIso flag | stays; NEW top-level `construction` annotation (needs standardCochain, standardCochainInvariantsTermIso) |
+  | standardCochainInvariantsIso erw leftComp_apply, coe_coe×2, homCongr_apply×2 | removed (API lemma `_hom_apply` + `rw`) |
+  | standardCochainInvariantsIso erw key | stays (commented): naturality lemma's implicit `Functor.map` objects are `(Rep.ihom X).obj A`, the goal's `(standardCochain A).X i` |
+  | standardCochain_forget₂_homotopyEquiv_inv_f_zero flag | stays; NEW top-level `construction` annotation |
+  Verdicts: dashboard/definitions/CFT.Foundations.standardCochain.json (`difficult`), CFT.Foundations.standardCochainInvariantsTermIso.json (`api-lemma`).
+
+  Root cause of all three flags (measured, not guessed): `standardCochain`'s BODY applies the `up ℕ`-shaped
+  `mapHomologicalComplex` to `HomologicalComplex.op`, which is `(down ℕ).symm`-shaped; the two shapes agree only by
+  unfolding Mathlib's plain `ComplexShape.symm/down/up`. A local `implicit_reducible` on `standardCochain` does NOT help
+  (same "not type-correct under the implicit transparency level … (ComplexShape.down ℕ).symm … (ComplexShape.up ℕ)" error).
+  Next step if anyone retries: restructure `standardCochain` with an explicit shape transport (or build it as
+  `HomologicalComplex.reshape`-style with a `@[simp]` X/d API), then repoint every `standardCochain_X := rfl` consumer —
+  a multi-module change, not a debt pass.
+
+  Lessons:
+  - Next time, before planning flag removal on a `mapHomologicalComplex`-of-`.op` construction, check the shape: a
+    `(ComplexShape.down ℕ).symm` complex fed to an `up ℕ` functor makes the def's body ill-typed at `.implicit`, and no
+    tag on the CFT def fixes it (`lake env lean` scratch with `attribute [local implicit_reducible] <def> in` decides it in one call).
+  - Next time, read the rw error's "not type-correct under the implicit transparency level … Full error" tail: it names
+    the exact argument/expected-type pair that is the seam, which is faster than seamcheck for locating it.
+  - seamcheck strict-checks only the proof term, not proof-vs-statement: a `theorem … := rfl` API lemma whose statement
+    is only default-defeq is OK for the tool, so rfl junction lemmas (`standardCochain_d`, `_hom_apply`) are the cheap way to
+    kill `simp only [ourDef]` unfolds and `erw` chains even when the flag must stay.
+  - Next time, apply a naturality lemma with explicit arguments (`erw [lemma f A v]`) when its implicit `Functor.map`
+    objects differ from the goal's by a CFT def; `rw`/`simp only` with the `have key` form cannot match it even under the flag.
+

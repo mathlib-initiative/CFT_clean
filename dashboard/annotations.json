@@ -8614,6 +8614,46 @@
   "task": "port-debt-foundations-inflationrestriction-1",
   "date": "2026-10-03"
  },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSES::backward.isDefEq.respectTransparency=false::kerInfShiftKerPcatFunctorChange_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "groupCohomology",
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.HomologySequence.snakeInput",
+   "CategoryTheory.ShortComplex.SnakeInput.L₂'",
+   "CategoryTheory.ShortComplex.π₃",
+   "groupCohomology.cochainsFunctor",
+   "LinearMap.ofClass"
+  ],
+  "note": "Only Mathlib definitions are load-bearing (seamcheck after tagging the Foundations wrappers, task port-profinitecohomology-l34-1): the `rw [kerInfShiftKerPcatFunctorChange_comp_ι …]` motive identifies `(invSESbX₁Functor H ⋙ groupCohomology.functor k _ (m+1)).obj M` with `groupCohomology (invSESb M H).X₁ (m+1)` and `Rep.res q M` with `(Rep.resFunctor q).obj M`, i.e. unfolds Mathlib's `groupCohomology.functor` (an `@[simps]`-free functor whose `obj` is not reducible). Without the option the rewrite fails ('did not find an occurrence of ?f ≫ ?g ≫ ?h': the `kernel.ι` source is `(groupCohomology.mapShortComplex₁ …).X₂`)."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSES::backward.isDefEq.respectTransparency=false::layerInfResLeftIso_inv_change": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "Rep.quotientToInvariantsFunctor",
+   "QuotientGroup.map",
+   "QuotientGroup.lift",
+   "Submodule.inclusion",
+   "LinearMap.codRestrict",
+   "Representation.IntertwiningMap.comp"
+  ],
+  "note": "Only Mathlib definitions are load-bearing after tagging `quotInvariantsChangeNatTrans` (task port-profinitecohomology-l34-1): `rw [Iso.eq_inv_comp]` must see the codomain `(Rep.quotientToInvariantsFunctor k _ ⋙ groupCohomology.functor k _ (m+2)).obj (A^{V'})` as `groupCohomology ((A^{V'})^{U/V'}) (m+2)`, which unfolds Mathlib's `groupCohomology.functor` and `Rep.quotientToInvariantsFunctor`; the final `ext x; rfl` unfolds Mathlib's quotient-map and inclusion definitions. Without the option: 'Tactic rewrite failed: did not find an occurrence of ?g = Iso.inv ?α ≫ ?f'."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSES::backward.isDefEq.respectTransparency=false::layerKerInfMidObjIso_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor",
+   "Rep.quotientToInvariantsFunctor",
+   "groupCohomology",
+   "groupCohomology.cochainsMap",
+   "HomologicalComplex.homologyMap",
+   "CategoryTheory.Limits.limit.cone",
+   "QuotientGroup.map"
+  ],
+  "note": "Only Mathlib definitions are load-bearing after tagging layerKerInfMid / layerKerInfMidObjIso and the Foundations change maps (task port-profinitecohomology-l34-1): the residual `rw [layerInfResLeftIso_inv_change …]` and the `kerInflationFunctorChange_comp_ι` rewrite match through the composite functor `Rep.quotientToInvariantsFunctor ⋙ groupCohomology.functor`, whose `obj` is Mathlib's non-reducible functor application. Without the option: 'did not find an occurrence of kerInflationFunctorChange ?q … ≫ ?g ≫ ?h'."
+ },
  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_bot_layer_negOne": {
   "cause": "construction",
   "needs": [

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l34-1-1
 title: "Port CFT/ProfiniteCohomology/ContinuousInfResRecSES.lean (split from port-profinitecohomology-l34-1): clear its seams"
-status: open
+status: complete
 priority: high
 depends_on: []
 summary: "Land the already-ported, green, warning-free `CFT/ProfiniteCohomology/ContinuousInfResRecSES.lean` (staged at `tasks/sources/drafts/ContinuousInfResRecSES.lean`) by clearing its 5 hidden `ours` seams and giving its 8 declared seams annotations and per-definition verdicts (~28 CFT definitions without a verdict)."
@@ -61,3 +61,22 @@ description: |
   3. Annotate the declared seams in `dashboard/annotations.json`, full build, `bash scripts/port-gate.sh`.
 notes: |
   Filed 2026-10-06 by port-profinitecohomology-l34-1 (session 1).
+  2026-10-07 (port-profinitecohomology-l34-1, session 2): done inside the parent's session (this task never reached
+  port/cft): `git mv` of the draft into CFT/ProfiniteCohomology/, then `@[implicit_reducible]` on the 13 module-local
+  `layerKerInf*` wrappers and on 17 Foundations wrappers (InflationRestrictionGroupChange: kerFunctorChange,
+  quotInvariantsChangeNatTrans, indChangeNatTrans, shiftUpChangeNatTrans, invSESbChange,
+  kerInflationShiftChangeNatTrans, kerInfShiftKerPcatChangeNatTrans; InflationRestriction: invSESa_δ,
+  kerInflationShiftNatIso, kerInfShiftKerCompMonoNatTrans, kerInfShiftKerCompπNatTrans, kerInflationRecMiddleIso,
+  kerInflationRecMonoNatTrans, kerInflationRecπNatTrans, kerInflationRecShortComplexFunctor; DimensionShiftFunctor:
+  cokerFunctorChangeApp, cokerFunctorChange). Full build green with no other change (4751 jobs, ~7 min). 5 of the 8
+  markers became dead; the 3 kept (kerInfShiftKerPcatFunctorChange_naturality, layerInfResLeftIso_inv_change,
+  layerKerInfMidObjIso_naturality) need only Mathlib definitions (groupCohomology.functor, quotientToInvariantsFunctor)
+  and are annotated `upstream`. No RecSES row names a CFT constant any more. One verdict file per tagged definition.
+  Lessons:
+  - Next time a split-off "clear the seams" task lists ~20 Foundations change maps, tag all the composite/`NatTrans`
+    wrappers in one batch and rebuild once: the 17 tags cost one ~7 min full build and broke nothing downstream (234
+    dependent modules), cheaper than measuring them one at a time.
+  - Next time, after a tag batch, blank every `respectTransparency` marker in a scratch copy and compile it once
+    (`lake env lean -DmaxSynthPendingDepth=3`, 7 s here): 5 of 8 were dead (TechDebt.md §20 recipe).
+  - Watch for a detached `nohup … &` seamcheck dying silently after ~70 min without writing its JSON (rows complete,
+    no traceback): read the streamed `.lake/seamcheck/<Module>.<pid>.rows` instead of waiting for `--out`.

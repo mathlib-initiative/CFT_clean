@@ -445,14 +445,22 @@ and `A`/`hA` enter the construction, since the A-side reconcile depends only on 
 A-diagram. -/
 -- blueprint.tex cf:tate-les-lc(i) (A-side snake-target `J`-limit reconcile τ₃, ~7466)
 noncomputable def unSnakeTargetALimitReconcileIso (A' A A'' : Rep k G) (i : A' ⟶ A)
-    (j : A ⟶ A'') (_hij : i ≫ j = 0)
-    (_hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
-    (_hmono : Function.Injective i.hom.toLinearMap)
+    (j : A ⟶ A'') (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap)
     (hA' : IsLevelCompact A') (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
-    (_hi : IsContinuousFixedMap hA' hA i) (_hj : IsContinuousFixedMap hA hA'' j)
+    (hi : IsContinuousFixedMap hA' hA i) (hj : IsContinuousFixedMap hA hA'' j)
     (h : UNSurjHyp A A'' j) :
     limit ((unNormImageSurjProperty A A'' j).ι ⋙ unSnakeTargetADiagram A)
       ≅ limit (layerTateZeroDiagram A) :=
+  -- The LES standing hypotheses are part of the port-source signature but unused by the
+  -- construction (see the docstring); binder names are statement text, so they are kept and
+  -- marked used here rather than renamed `_h` (TechDebt.md §21).
+  have _ := hij
+  have _ := hexact
+  have _ := hmono
+  have _ := hi
+  have _ := hj
   haveI := unNormImageSurjProperty_ι_initial A A'' j h
   Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι (unSnakeTargetADiagram A)
     ≪≫ unSnakeTargetAReconcileIso A hA

@@ -185,16 +185,54 @@ notes: |
   `deflation`) — fixing that row is a proof-level job for the next session (its `congr 1` tail). Still open: G1 element tails (2632/3354/3981/4539 flags), 5222 rfl lemmas in
   ModifiedHomologyZero.lean, G3 (infCoinvCoeffIso tag + 5 fold lemmas), G4, G5/G6 annotations + the 18 legacy rows.
 
+  Session 2 (2026-10-04): G5/G6 annotations + three wrapper tags; G3 diagnosed (not landed). Lean edit: three
+  `attribute [implicit_reducible]` lines in Deflation.lean (no proof touched, no marker added or removed).
+  Counts port/cft@session-start → HEAD: respectTransparency 19 → 19, maxHeartbeats 3 → 3, erw 0 → 0, `change` unchanged,
+  implicit_reducible tags 20 → 23 (`tateSnakeHomF₀`, `tateSnakeHom`, `normShortComplexHomologyToHomologyZero`; verdict files
+  written, each a structure literal / composite of named maps). Lines 6867 → 6880.
+  seamprobe of the 15 still-flagged, un-annotated theorems (.lake/probe2.log; needs minus convention):
+  | decl | needs_ours before → after | outcome |
+  | coinflationHomology_naturality_functor | [] | annotated upstream, needs [] (convention only) |
+  | coinflationHomology_comp | infCoinv{CoeffIso,CoeffLinearEquiv,Inverse,WLift} | NOT top-level annotated (no verdicts; G3); occurrences row rewritten |
+  | deflation_naturality_zero | [] | upstream [Rep.quotientToInvariantsFunctor] |
+  | deflation_naturality_negOne | [deflationTateNegOne] | construction (api-lemma verdict) + Rep.quotientToInvariantsFunctor |
+  | coinflationHomology_thirdIso_naturality | infCoinv* (4) | as coinflationHomology_comp (G3) |
+  | deflationHomology_thirdIso_naturality(_profinite) | [] | upstream [QuotientGroup.quotientQuotientEquivQuotient] |
+  | deflationHomology_quotOfQuot_self_transport | [] | upstream, needs [] |
+  | modifiedHomologyZeroIsoTateNegOne_inv_comp_… | [] | upstream [tateCohomologyFunctor] |
+  | tateCyclesSeamTarget_target_pres | [] | upstream, needs [] |
+  | tateHomologySeamTarget_comp_restrictionLEIso | [normShortComplexHomologyToHomologyZero] → [] | tag; upstream (moduleCatCyclesIso/HomologyIso, …) |
+  | tateSnake_seam_δ_transport | [tateSnakeHom, tateSnakeHomF₀] → [] | tags; upstream [ShortComplex.ShortExact.δ] |
+  | tateNegTwo_tateδ_conj_eq_homologyδ | [] | upstream [homologyMapIso, tateCohomologyFunctor, ConnectData.homologyIsoNeg, TateCohomology.isoGroupHomology] |
+  | tateδ_comp_deflation_negTwo | [] | upstream [Rep.quotientToInvariantsFunctor] + perf |
+  | modHomIso_tateNegOneToH0_H0Iso_mk | [] | upstream [tateCohomologyFunctor, tateComplexConnectData, …] |
+  hbprof: deflation_thirdIso_naturality_negOne 226852 hb (> 200000: the 400000 budget stays; perf annotation). The other two
+  budgets: see the perf annotations (hbprof totals recorded there when measured; else unchanged legacy rows).
+  All 22 remaining legacy `occurrences` rows of the module are rewritten (cause/needs/reason/fix/task/date); 20 top-level keys.
+  G3 diagnosis (scratch .lake/scratch/S1–S4.lean, `lake env lean`, 2.5 s per try): flag-off, `rw [← groupHomology.map_comp]`
+  fails because the folded goal is not type-correct at `.implicit` — Mathlib's `A.toCoinvariantsMkQ W : A ⟶ A.toCoinvariants W`
+  sits where `groupHomology.map (mk' W)` wants `A ⟶ Rep.res (mk' W) (A.quotientToCoinvariants W)`. So coinflationHomology_comp /
+  _thirdIso_naturality keep the flag for an upstream reason whatever happens to the leg. The leg can be pushed through
+  `Rep.hom_comp_toLinearMap`, `Rep.resMap_hom_toLinearMap`, `rw [infCoinvCoeffIso]`, `Rep.mkIso_inv_hom_toLinearMap`, reaching
+  `(Representation.Equiv.mk (infCoinvCoeffLinearEquiv …) _).toLinearEquiv.symm (…)`, where no rewrite fires (structure eta
+  `(Equiv.mk e _).toLinearEquiv = e` needs a lemma: add `infCoinvCoeffIso_inv_hom_apply` (`:= rfl`) in ChangeOfGroup.lean
+  instead). Remaining G3 work: in ChangeOfGroup.lean tag `infCoinvCoeffIso`, add `infCoinvWLift_mk` and
+  `infCoinvCoeffIso_inv_hom_apply` rfl lemmas (one batch: it rebuilds the Foundations cone), repoint both legs onto them +
+  `infCoinvInverse_mk_mk`, write the four verdict files (`infCoinvCoeffLinearEquiv`/`infCoinvInverse` already have their API
+  lemmas → `api-lemma`), then add the two top-level `upstream` keys.
+  Still open after session 2: G3 (above), G1 element tails (2632/3354/3981/4539), 5222 rfl lemmas, G4 experiment, the
+  `deflation_naturality_negOne` `show … from rfl` → equation-lemma rewrite.
+
   Lessons:
-  - Watch for a cosmetic edit inside an unflagged theorem: the gate's "inherited" exemption is text-identity with the merge
-    base, so any edit (even `change` → `unfold` of a tagged wrapper) surfaces its old hidden `ours` row (cost one gate run on
-    `deflation_bot_layer_zero`); seamprobe the theorem first, or edit only flagged/clean ones.
-  - Watch for removing a `set_option … in` line directly below an untouched theorem: the gate's inherited-theorem check
-    slices the text up to the next declaration, so the untouched neighbour counts as changed and its old hidden seam surfaces.
-  - Next time, after removing a `respectTransparency` marker because the build stays green, seamprobe the theorem before
-    committing: elaboration not needing the flag says nothing about the `.implicit` re-check, and an unmarked failing row
-    naming a CFT def is a hidden-ours gate failure (`python3 scripts/seamprobe.py <Module> <decl>…`, ~5 min on Deflation).
-  - Watch for `erw` justified by an "instance diamond" comment in a module that once had a file-level flag: try plain `rw`
-    first — all 18 in Deflation were dead (the flag era let `rw` fail for other reasons that have since been fixed).
-  - Next time, separate the junction (morphism-level `rw`) from the element-level tail when diagnosing a telescope seam:
-    seamcheck's `needs` for these rows named only the coefficient maps of the tail, never `modifiedHomologyZeroIsoTateNegOne`.
+  - Watch for the gate's "inherited" exemption being text identity with the merge base (keyword to next top-level command):
+    any edit inside an unflagged theorem, or removing a `set_option … in` line directly below one, surfaces its old hidden
+    `ours` row (cost a gate run on `deflation_bot_layer_zero` and on `modifiedHomologyZeroToHomologyZero_mk`).
+  - Next time, seamprobe a theorem before committing a removed `respectTransparency` marker (the build not needing the flag
+    says nothing about the `.implicit` re-check), and read the raw rows: scripts/seamprobe.py cuts each row at 400 chars, so
+    run `lake env lean .lake/seamprobe.lean` and split the tab-separated row (col 6 needs, col 10 needs_ours).
+  - Watch for `erw`s "for an instance diamond" in a module that once had a file-level flag: all 18 in Deflation were dead;
+    the real residual of those telescopes is the element-level tail (carrier maps), not the M(·) junction.
+  - Next time, iterate proof experiments in a scratch file importing the built module (`lake env lean .lake/scratch/S.lean`,
+    2.5 s for Deflation) instead of editing the 6900-line file (41 s module rebuild + full-cone rebuild per try).
+  - Watch for dashboard/annotations.json not being globally sorted: re-sorting rewrites hundreds of foreign lines; update
+    existing keys in place and insert new ones next to the module's existing keys.

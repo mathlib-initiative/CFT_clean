@@ -652,6 +652,69 @@
   "date": "2026-10-03",
   "minimised": true
  },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedRow_exactAt_zero": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`HomologicalComplex.shortComplexFunctor'`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedTotalSES_X₁_extendComponentIso_succ_comp_extendXIso": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.Embedding.mk'",
+   "ComplexShape.embeddingUp'Add"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`ComplexShape.Embedding.mk'`, `ComplexShape.embeddingUp'Add`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedTotalSES_X₁_extendComponent_comm": {
+  "cause": "upstream",
+  "needs": [
+   "Eq.mpr",
+   "CategoryTheory.eqToHom",
+   "ComplexShape.Embedding.mk'",
+   "ComplexShape.up'",
+   "ComplexShape.embeddingUp'Add",
+   "ComplexShape.up"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`Eq.mpr`, `CategoryTheory.eqToHom`, `ComplexShape.Embedding.mk'`, `ComplexShape.up'`, `ComplexShape.embeddingUp'Add`, `ComplexShape.up`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedTotalSES_cycleRep_matching": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.Embedding.mk'",
+   "ComplexShape.embeddingUp'Add"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`ComplexShape.Embedding.mk'`, `ComplexShape.embeddingUp'Add`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedTotalSES_homologyπ_comp_δ": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.up'",
+   "ComplexShape.up"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`ComplexShape.up'`, `ComplexShape.up`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexAssembly::upstream::augmentedTotalSES_δ_eq_homologyMap_e_aux": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.up'",
+   "ComplexShape.up"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants [`ComplexShape.up'`, `ComplexShape.up`] (convention set; .lake/seams4.json, needs_ours = []): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexassembly-1",
+  "date": "2026-10-04"
+ },
  "CFT.Foundations.TotalComplexQuasiIso::upstream::augColColumn_exactAt_zero": {
   "cause": "upstream",
   "needs": [

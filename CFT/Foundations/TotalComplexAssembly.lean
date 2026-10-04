@@ -1651,11 +1651,13 @@ kernel of `πK.f (m+1) = augmentedTotalXIsoSucc ≫ biprod.fst`, i.e. the
         ((D.total (ComplexShape.up ℕ)).extendXIso natShiftEmbedding
           (show natShiftEmbedding.f m = m + 1 from rfl)).symm
 
--- Declared seam (`dashboard/annotations.json`, cause `construction`): the body of the
--- irreducible `augmentedTotalSES_X₁_extendComponentIso` composes `PreservesKernel.iso`
--- (codomain `kernel ((eval _ _ (m+1)).map πK)`) with `kernelIsIsoComp` (domain
--- `kernel (augmentedTotalXIsoSucc.hom ≫ biprod.fst)`), which agree only after unfolding the
--- match in `augmentedTotalπK`'s `f` and Mathlib's `eval`; unfolding the iso here inherits it.
+-- Mechanism note: the body of the irreducible `augmentedTotalSES_X₁_extendComponentIso`
+-- composes `PreservesKernel.iso` (codomain `kernel ((eval _ _ (m+1)).map πK)`) with
+-- `kernelIsIsoComp` (domain `kernel (augmentedTotalXIsoSucc.hom ≫ biprod.fst)`), which agree
+-- only after unfolding the match in `augmentedTotalπK`'s `f`. That defeq is now cleared by the
+-- `@[implicit_reducible]` tag on `augmentedTotalπK` plus the read-off lemma
+-- `augmentedTotalXIsoSucc_inr_inv`; the proof carries no transparency flag and its remaining
+-- `.implicit` residue is Mathlib-only (see the `::upstream::` key in `dashboard/annotations.json`).
 /-- **Differential compatibility** of the degreewise identification
 `augmentedTotalSES_X₁_extendComponentIso`: the `i ≥ 1` summands of `D⁺.total` are
 closed under the total differential (vertical `(D.X p).d` and horizontal

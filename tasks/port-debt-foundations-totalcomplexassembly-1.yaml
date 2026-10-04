@@ -126,10 +126,15 @@ notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 12, "erw": 0, "change": 40, "heartbeats_or_recdepth": 0, "respectTransparency": 12}.
 
   Session 2026-10-04 (worker): DONE.
-  Counts before -> after: core respectTransparency flags 12 -> 1; linter flags 1 -> 0; erw 0 -> 0; change 40 -> 40.
-  seamcheck (module, 78/79 theorems): fail 34 -> 29; declared 9 -> 1; hidden_needs_ours 22 -> 12 (the 12 left are all
+  Counts: 12 core respectTransparency flags -> 1 remaining: 5 REDUCED (the defs augmentedTotalXIsoSucc, augmentedTotalXIsoZero,
+  augmentedTotalπK, and the theorems augmentedEdgeBoundaryLift_comp_f, augmentedEdgeBoundaryLift_comp_d), 6 RELOCATED (flag
+  removed, row still fails `.implicit` on a Mathlib-only set -> top-level `CFT.Foundations.TotalComplexAssembly::upstream::<decl>`
+  keys), 1 kept and upgraded to cause upstream (quasiIso_of_columnwise_quasiIso). Linter flag (unusedSimpArgs) 1 -> 0. erw 0 -> 0;
+  change 40 -> 40.
+  seamcheck (module, 78/79 theorems, .lake/seams4.json): fail 34 -> 29; declared 9 -> 1; hidden 25 -> 28 (the +3 are flag removals
+  whose rows still fail on Mathlib-only constants — relocations, not reductions); hidden_needs_ours 22 -> 12 (the 12 left are all
   in theorems whose text is unchanged — colTrunc*, augmentedTotalπKSection_* — inherited baseline). Gate: GATE PASS
-  (hidden ours 0, declared ours 0 on the changed file); sigdiff port/cft: rule 5 OK; full lake build green (4762 jobs).
+  (hidden ours 0, declared ours 0 on the changed file); sigdiff port/cft: rule 5 OK; full lake build green.
   Tags (`@[implicit_reducible]`, each a transparent wrapper, verdict files dashboard/definitions/CFT.TotalComplexAssembly.<d>.json):
   augmentedTotalSES (ShortComplex.mk of kernel.ι/πK), natShiftEmbedding (alias of embeddingUp'Add 1 1), totalHomologyObj
   (alias of (D.total).homology n), augmentedRowX/augmentedRowd/augmentedBicomplexf (degree case splits of known objects/maps),
@@ -140,21 +145,26 @@ notes: |
   The planned augmentedTotalSES_f_f/Mono instance, kernel_ι_f_eq_eval_map, isoExtend_hom_f lemmas were not needed:
   the tags made the existing proofs typecheck at standard transparency.
   Per-site outcome:
-    906  augmentedRow_exactAt_zero — resolved by removal (augmentedRow*/augmentedBicomplex tags); residual Mathlib-convention (shortComplexFunctor')
-    1181 augmentedTotalXIsoSucc — resolved by removal (same tags)
-    1238 augmentedTotalXIsoZero — resolved by removal (same tags)
-    1298 augmentedTotalπK — resolved by removal (same tags)
-    1649 linter.unusedSimpArgs — resolved by removal; pruned exactly the two reported args (ι_totalDesc, Category.comp_id)
-    1650 augmentedTotalSES_X₁_extendComponent_comm — resolved by removal (πK tag + augmentedTotalXIsoSucc_inr_inv); residual convention
-    2288 augmentedEdgeBoundaryLift_comp_f — resolved by removal (SES + augmentedEdgeBoundaryLift tags)
-    2313 augmentedTotalSES_homologyπ_comp_δ — resolved by removal (SES tag); residual convention (ComplexShape.up)
-    2382 …extendComponentIso_succ_comp_extendXIso — resolved by removal (πK + natShiftEmbedding tags); residual convention
-    2419 augmentedEdgeBoundaryLift_comp_d — resolved by removal (SES tag)
-    2458 augmentedTotalSES_cycleRep_matching — resolved by removal (SES tag); residual convention (Embedding.mk', embeddingUp'Add)
-    2567 augmentedTotalSES_δ_eq_homologyMap_e_aux — resolved by removal (totalHomologyObj tag); residual convention
+    906  augmentedRow_exactAt_zero — RELOCATED (augmentedRow*/augmentedBicomplex tags); still fails .implicit on [shortComplexFunctor']
+    1181 augmentedTotalXIsoSucc — REDUCED (same tags)
+    1238 augmentedTotalXIsoZero — REDUCED (same tags)
+    1298 augmentedTotalπK — REDUCED (same tags)
+    1649 linter.unusedSimpArgs — removed; pruned exactly the two reported args (ι_totalDesc, Category.comp_id)
+    1650 augmentedTotalSES_X₁_extendComponent_comm — RELOCATED (πK tag + augmentedTotalXIsoSucc_inr_inv); still fails on
+         [Eq.mpr, eqToHom, Embedding.mk', up', embeddingUp'Add, up]
+    2288 augmentedEdgeBoundaryLift_comp_f — REDUCED (SES + augmentedEdgeBoundaryLift tags)
+    2313 augmentedTotalSES_homologyπ_comp_δ — RELOCATED (SES tag); still fails on [up', up]
+    2382 …extendComponentIso_succ_comp_extendXIso — RELOCATED (πK + natShiftEmbedding tags); still fails on [Embedding.mk', embeddingUp'Add]
+    2419 augmentedEdgeBoundaryLift_comp_d — REDUCED (SES tag)
+    2458 augmentedTotalSES_cycleRep_matching — RELOCATED (SES tag); still fails on [Embedding.mk', embeddingUp'Add]
+    2567 augmentedTotalSES_δ_eq_homologyMap_e_aux — RELOCATED (totalHomologyObj tag); still fails on [up', up]
     2833 quasiIso_of_columnwise_quasiIso — STAYS, annotation upgraded in place to cause upstream, needs [HomologicalComplex₂.flip]
          (statement's hedge composes `(ν p).f 0` into `D.flip.X p` with `D.ιTotal` out of `(D.X 0).X p`).
-  No removed-flag theorem's residual load-bearing set leaves dashboard/convention.json, so no RELOCATED `::upstream::` keys were needed.
+  Round 2 (reviewer feedback): added the six RELOCATED `::upstream::` keys (needs = the minimised sets above, from
+  .lake/seams4.json); replaced the false "Declared seam (cause construction)" comment above extendComponent_comm's docstring
+  with a mechanism note (no flag, cleared by the πK tag + augmentedTotalXIsoSucc_inr_inv, residue Mathlib-only).
+  Candidate follow-up (parked for Edison, rule 7: > 200 lines): augmentedTotalSES_X₁_extendComponent_comm is a pre-existing
+  ~230-line proof with no three-questions comment; this task touched three of its lines only.
   Lessons:
   - Next time, before writing any per-site API lemma, tag the module's transparent wrappers (CochainComplex.of/ofHom shells,
     ShortComplex.mk, case-split X/d defs, aliases) and recompile with ALL scoped flags deleted: here 11 tags cleared 11 of 12
@@ -163,5 +173,8 @@ notes: |
     `simp only [Category.assoc]` calc steps broke until augmentedTotalπK was tagged too — iterate on the whole flag set, not site by site.
   - Next time, after removing a flag, re-run seamcheck before reporting: a removed flag whose decl text changed loses the
     unchanged-text exemption, so a residual `ours` need (here augmentedEdgeBoundaryLift, augmentedTotalXIsoSucc) becomes a gate failure.
+  - Next time, every flag you remove whose row still fails seamcheck on Mathlib-only constants (even a pure convention set) gets
+    a top-level `<Module>::upstream::<decl>` key and is counted RELOCATED, and hidden counts are reported next to declared ones —
+    "residual inside convention.json" is not an exemption (model: TotalComplexQuasiIso::upstream::augColColumn_exactAt_zero).
   - `lake env lean CFT/Foundations/TotalComplexAssembly.lean` (~10 s, no olean write) is the cheap oracle for flag experiments;
     `lake build` is only needed before seamcheck (~60-90 s per run on this 2.9k-line module).

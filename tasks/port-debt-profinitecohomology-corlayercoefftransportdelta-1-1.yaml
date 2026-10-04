@@ -51,7 +51,18 @@ notes: |
     - homologyRes (`groupHomology.map id η n ≫ (homologyCoindIso A K n).hom`) tagged in HomologyRestriction.lean:
       ..._δ_naturality_tail_residual needs_ours -> {tateLayerRelabelIso} (existing `difficult` verdict, cited).
     Verdicts: dashboard/definitions/CFT.ProfiniteCohomology.{transportTailCoeffLRho,homologyRes}.json. Full build green.
+  Revision 2 (orchestrator gate, rule 3): the orchestrator runs seamcheck with `--cache none`, hence `--upstream superset-ours`;
+    there transportTailCoeffL_hom_mk's single block-all-ours check fails at its 200000-unit budget and the row reports every
+    `ours` of its unminimised 78-constant set: {transportTailCoeffLSigma, indEquivResLinearEquiv} (exposed by the LRho tag). Under
+    `--upstream min` (worker mode) the row's needs_ours is []. Neither is a wrapper (an intertwiner with its own equivariance proof;
+    a LinearEquiv structure), and neither is load-bearing: the theorem compiles with both `attribute [local irreducible] … in`
+    (bite-checked). Recorded `difficult` (not load-bearing; precedent CFT.Cup.shiftDownPairingLeft.json) in
+    dashboard/definitions/CFT.ProfiniteCohomology.{transportTailCoeffLSigma,indEquivResLinearEquiv}.json. Tried and reverted:
+    `generalize transportTailCoeffLRho A U K = ρ` before the terminal `exact` (no change in superset-ours).
   Lessons:
+    - Next time, run the gate as the orchestrator does (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`, which selects
+      `--upstream superset-ours`) before reporting: the worker default (`min`) can return needs_ours [] on a row where the
+      orchestrator's block-all-ours check over-reports every `ours` of the unminimised set; `--assume` is no what-if in that mode.
     - Next time, use `seamcheck.py --assume <c1>,<c2>` (what-if implicit_reducible) to test a wrapper tag before editing:
       one run on the two modules (~7 min) showed exactly which needs_ours the tags clear.
     - Next time, watch for any edit to a module (even a heartbeat bump) re-exposing its *old* declared seams to rule 3: the

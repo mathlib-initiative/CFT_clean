@@ -192,6 +192,121 @@
   "date": "2026-09-30",
   "reason": "Not fixable inside this contribution without the `completeStandardHomComplex` tag, which is the body of the open follow-up task port-profinitecohomology-l01-6-1; the definition has a complete `deferred` verdict with the attempt record."
  },
+ "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barChangeOfGroupComp_comm": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution",
+   "LinearMap.ofClass"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-shapiroglue-1). The statement itself composes `barChangeOfGroupComp H (j+1) : … ⟶ Rep.res H.subtype (free k G _)` with `(shRes H).complex.d (j+1) j`, whose source `(shRes H).complex.X (j+1)` reaches `Rep.res H.subtype (free k G _)` only by unfolding Mathlib's plain defs `Functor.mapProjectiveResolution` and `Rep.barResolution` (`shRes` itself is `@[implicit_reducible]`, verdict tagged; `resFunctor`/`res` are Mathlib abbrevs, so no `resFunctor_map_hom_apply` lemma is needed or helps). Measured: with the flag off, `rw [Rep.hom_comp]` after `rw [hs]` fails ('Application type mismatch … (resFunctor H.subtype).map (barComplex.d k G j) … expected … (shRes H).complex.X j'). Statement-level seam. Upstream: `@[simps]`/reducible `Functor.mapProjectiveResolution` and a `Rep.barResolution_complex` rfl lemma; roadmap L (#32840), M1 (#44272).",
+  "task": "port-debt-foundations-shapiroglue-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_augmentation_single": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "Rep.barComplex.isoStandardComplex",
+   "Rep.standardComplex.εToSingle₀",
+   "MonoidAlgebra.coeffLinearEquiv"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-shapiroglue-1). Mathlib gives `Rep.barResolution` (π := isoStandardComplex.hom ≫ εToSingle₀) no `π` API lemma, so the opening `show (barResolution k G').π.f 0 = … from rfl` crosses the plain def (flag off: 'rewrite failed … not type-correct under implicit'). The two `erw` are kept because `rw` fails (measured, flag on): `erw [diagonalSuccIsoFree_inv_single_gen]` — `isoOfComponents` leaves `(diagonalSuccIsoFree k G' 0).inv` typed at `(standardComplex k G').X 0` rather than `diagonal k G' (0+1)` ('Application type mismatch'); `erw [Finsupp.linearCombination_single]` — `standardComplex.ε` is `ofHom` of `linearCombination ∘ₗ coeffLinearEquiv` typed at `of (ofMulAction …)` vs `(standardComplex k G').X 0`, and `simp [MonoidAlgebra.coeffLinearEquiv_apply, MonoidAlgebra.coeff_single]` stalls on that ill-typed-at-implicit term. Restating `diagonalSuccIsoFree_inv_single_gen` is a statement change (forbidden); a helper at the component spelling would only move the crossing into an `exact`. Upstream: `Rep.barResolution_π_f_zero`/`standardComplex.ε_single` API lemmas, `@[simps]` on `isoStandardComplex`; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapiroglue-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "Rep.barResolution"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-shapiroglue-1). The proof `unfold`s Mathlib's `groupCohomology` and `Rep.barResolution` and `change`s across the comparison iso; flag off: `rw` fails 'not type-correct under implicit'. `groupCohomology A n` is Mathlib's plain `def` for `(inhomogeneousCochains A).homology n`; Mathlib's own `groupCohomologyIsoExt` (unfolded once here as `groupCohomologyIsoExt_eq_trans`) composes `isoOfQuasiIsoAt (HomotopyEquiv.ofIso (inhomogeneousCochainsIso A)).hom n : (inhomogeneousCochains A).homology n ≅ _` where `groupCohomology A n ≅ _` is expected, so every `rw`/`simp` that touches the unfolded comparison iso reports 'target not type-correct under implicit'. Upstream: make `groupCohomology` reducible / `@[implicit_reducible]`, or state `groupCohomologyIsoExt`'s defining lemma at the `groupCohomology` spelling; roadmap L (#32840 retires this comparison API and deletes `barResolution.extIso`), M1 (#44272). Nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-shapiroglue-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIsoExt_inv_naturality'": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "isoOfQuasiIsoAt",
+   "HomotopyEquiv.ofIso"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-shapiroglue-1). Flag off: the `simp` normalising `qA ≪≫ …`/`qB ≪≫ …` makes no progress ('Application type mismatch: qA has type … (inhomogeneousCochains A).homology n … expected … groupCohomology A n'). `groupCohomology A n` is Mathlib's plain `def` for `(inhomogeneousCochains A).homology n`; Mathlib's own `groupCohomologyIsoExt` (unfolded once here as `groupCohomologyIsoExt_eq_trans`) composes `isoOfQuasiIsoAt (HomotopyEquiv.ofIso (inhomogeneousCochainsIso A)).hom n : (inhomogeneousCochains A).homology n ≅ _` where `groupCohomology A n ≅ _` is expected, so every `rw`/`simp` that touches the unfolded comparison iso reports 'target not type-correct under implicit'. Upstream: make `groupCohomology` reducible / `@[implicit_reducible]`, or state `groupCohomologyIsoExt`'s defining lemma at the `groupCohomology` spelling; roadmap L (#32840 retires this comparison API and deletes `barResolution.extIso`), M1 (#44272). Nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-shapiroglue-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIso_barResolution_hom": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology",
+   "Rep.barResolution",
+   "HomotopyEquiv.ofIso",
+   "Rep.barResolution.extIso"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-shapiroglue-1). Flag off: `rw [Iso.inv_hom_id]` after `simp only [Rep.barResolution.extIso, …]` fails ('Application type mismatch: isoOfQuasiIsoAt … has type … (inhomogeneousCochains B).homology n … expected … groupCohomology B n'); `Rep.barResolution.extIso` vs `ProjectiveResolution.isoExt` is rfl only through the Mathlib def. `groupCohomology A n` is Mathlib's plain `def` for `(inhomogeneousCochains A).homology n`; Mathlib's own `groupCohomologyIsoExt` (unfolded once here as `groupCohomologyIsoExt_eq_trans`) composes `isoOfQuasiIsoAt (HomotopyEquiv.ofIso (inhomogeneousCochainsIso A)).hom n : (inhomogeneousCochains A).homology n ≅ _` where `groupCohomology A n ≅ _` is expected, so every `rw`/`simp` that touches the unfolded comparison iso reports 'target not type-correct under implicit'. Upstream: make `groupCohomology` reducible / `@[implicit_reducible]`, or state `groupCohomologyIsoExt`'s defining lemma at the `groupCohomology` spelling; roadmap L (#32840 retires this comparison API and deletes `barResolution.extIso`), M1 (#44272). Nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-shapiroglue-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIso_inv_naturality_general": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-shapiroglue-1). Flag off: `simp [groupCohomologyIso_eq_trans, …]` leaves unsolved goals (the normalised comparison iso is ill-typed at implicit). `groupCohomology A n` is Mathlib's plain `def` for `(inhomogeneousCochains A).homology n`; Mathlib's own `groupCohomologyIsoExt` (unfolded once here as `groupCohomologyIsoExt_eq_trans`) composes `isoOfQuasiIsoAt (HomotopyEquiv.ofIso (inhomogeneousCochainsIso A)).hom n : (inhomogeneousCochains A).homology n ≅ _` where `groupCohomology A n ≅ _` is expected, so every `rw`/`simp` that touches the unfolded comparison iso reports 'target not type-correct under implicit'. Upstream: make `groupCohomology` reducible / `@[implicit_reducible]`, or state `groupCohomologyIsoExt`'s defining lemma at the `groupCohomology` spelling; roadmap L (#32840 retires this comparison API and deletes `barResolution.extIso`), M1 (#44272). Nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-shapiroglue-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::map_eq_groupCohomologyIso": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-shapiroglue-1). `groupCohomology.map (id) f n` is Mathlib's abbrev for `homologyMap (cochainsMap (id) f) n` but typed `groupCohomology A n ⟶ groupCohomology B n`; the closing `rw [← Iso.inv_comp_eq, h]` matches the two only through the plain def (flag off: unsolved goals). `groupCohomology A n` is Mathlib's plain `def` for `(inhomogeneousCochains A).homology n`; Mathlib's own `groupCohomologyIsoExt` (unfolded once here as `groupCohomologyIsoExt_eq_trans`) composes `isoOfQuasiIsoAt (HomotopyEquiv.ofIso (inhomogeneousCochainsIso A)).hom n : (inhomogeneousCochains A).homology n ≅ _` where `groupCohomology A n ≅ _` is expected, so every `rw`/`simp` that touches the unfolded comparison iso reports 'target not type-correct under implicit'. Upstream: make `groupCohomology` reducible / `@[implicit_reducible]`, or state `groupCohomologyIsoExt`'s defining lemma at the `groupCohomology` spelling; roadmap L (#32840 retires this comparison API and deletes `barResolution.extIso`), M1 (#44272). Nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-shapiroglue-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlue::upstream::barChangeOfGroupChainMap_lifts_id": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "Rep.barResolution",
+   "HomologicalComplex.singleObjXSelf",
+   "HomologicalComplex.single",
+   "HomologicalComplex.singleObjXIsoOfEq"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-shapiroglue-1): the flag fell (proof now: the two pre-existing `change`s, `simp only` without the `Rep.hom_comp`/`comp_apply` arguments the flag-off simp could not use, then `rw [barResolution_augmentation_single]` twice; change count unchanged). The row still fails the `.implicit` re-check on Mathlib-only constants: `(shRes H).π.f 0` reaches `(barResolution k G).π.f 0` through `Functor.mapProjectiveResolution`, and the `(single …).obj (trivial k H k)).X 0` target through `HomologicalComplex.singleObjXSelf`/`single` (Mathlib plain defs; `shRes`/`barChangeOfGroupChainMap` are tagged, verdicts exist). Upstream: reducible `mapProjectiveResolution`, `singleObjXSelf`-free `π.f 0` lemmas; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapiroglue-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlue::upstream::cochainsMap_subtype_chainId": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "CategoryTheory.Functor.mapProjectiveResolution",
+   "groupCohomology.inhomogeneousCochainsIso",
+   "ChainComplex.linearYonedaObj",
+   "HomologicalComplex.comp"
+  ],
+  "note": "Not flagged; annotated for its kept `erw [linYonedaPrecomp_f_hom_apply, Rep.comp_apply, barChangeOfGroupChainMap_gen, evalG]` (task port-debt-foundations-shapiroglue-1). The statement composes `inhomogeneousCochainsIso B : … ≅ (barComplex k G).linearYonedaObj k B` with `resHomChainMap H B`, typed at `(barResolution k G).complex.linearYonedaObj k B`: Mathlib's plain `Rep.barResolution` sits between them, so `simp only [HomologicalComplex.comp_f]` cannot split the RHS composite and `rw [HomologicalComplex.comp_f, …, linYonedaPrecomp_f_hom_apply]` fails (measured: 'Application type mismatch: resHomChainMap H B … expected … (barComplex k G).linearYonedaObj k B'). `resHomChainMap`/`barChangeOfGroupChainMap`/`shRes` are tagged (verdicts exist). Statement-level, upstream: a `Rep.barResolution_complex : (barResolution k G).complex = barComplex k G` rfl lemma usable at implicit, or reducible `barResolution`; roadmap L (#32840).",
+  "task": "port-debt-foundations-shapiroglue-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.ShapiroGlue::upstream::diagonalSuccIsoFree_inv_single_gen": {
+  "cause": "upstream",
+  "needs": [
+   "Action.diagonalSuccIsoTensorTrivial",
+   "Representation.linearizeOfMulActionIso",
+   "Representation.linearizeMap",
+   "CategoryTheory.Functor.LaxMonoidal.μ",
+   "Representation.Equiv.mk",
+   "LinearEquiv.refl",
+   "Rep.mkIso"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-shapiroglue-1): the flag fell (with it off, 15 of the 18 arguments of the post-`step1` `simp only` cannot fire, so the list is cut to `[Action.tensorObj_V, tensor_V, tensor_ρ]` and the closing `exact` of Mathlib's own `linearizeMap_single`/`μ_apply_single_single`/`diagonalSuccIsoTensorTrivial_inv_hom_apply` chain absorbs the rest by default-transparency unfolding). The row still fails the `.implicit` re-check on the Mathlib monoidal linearization blob only (unminimised set; model `CFT.ProfiniteCohomology.TateCorestrictionLimit::…::corLayerCoinvShapiro_coeffNorm_recon`). Upstream: a Mathlib `Rep.diagonalSuccIsoFree_inv_hom_single` lemma (Mathlib runs this argument inline as the local `have H` in `Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq`).",
+  "task": "port-debt-foundations-shapiroglue-1",
+  "date": "2026-10-03"
+ },
  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
   "cause": "upstream",
   "needs": [
@@ -1296,36 +1411,12 @@
    "depends_on": []
   },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barChangeOfGroupComp_comm": {
-   "cause": "port-defeq-debt",
-   "reason": "The commutativity proof crosses several definitional seams: hbarG/hbarH use `change` to identify (barResolution k G).complex.d with barComplex.d, hs closes with `rw [← hbarG]; rfl` to see the shRes differential as (resFunctor H.subtype).map of the bar differential, and a later `change` (line 544) uses that ((resFunctor H.subtype).map d).hom is definitionally d.hom. Each crossing unfolds semireducible resFunctor/mapProjectiveResolution/barResolution definitions, which strict transparency refuses.",
-   "fix": "Install the seams as named lemmas: a shRes_complex_d simp lemma ((shRes H).complex.d (j+1) j = (resFunctor H.subtype).map (barComplex.d k G j)) and a resFunctor_map_hom application lemma; with those, the changes become rw/simp steps and the scoped flag can go once the file-level one is removed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_inv_single_gen": {
-   "cause": "port-defeq-debt",
-   "reason": "The lemma unfolds the monoidal linearization blob behind diagonalSuccIsoFree — linearizeOfMulActionIso, linearizeMap, Action.diagonalSuccIsoTensorTrivial, LaxMonoidal.μ — evaluating (diagonalSuccIsoFree k G' 0).inv on `single c (MonoidAlgebra.single 1 1)`. The in-proof comment records the pathology: at Action carriers only locally re-elaborated statements key-match, i.e. the step1/key₁/key₂ haves and the closing congrArg/trans chain only unify with the goal across Action-vs-Rep instance-path defeqs at lax transparency. Mathlib proves the same generator formula only inline (inside Rep.barComplex.d_comp_diagonalSuccIsoFree_inv_eq), so there is no upstream lemma to reuse.",
-   "fix": "Upstream or locally restate the generator formula: check whether current Mathlib master now exposes a diagonalSuccIsoFree inv-on-single lemma (the refactor touched this area); if not, PR one extracted from d_comp_diagonalSuccIsoFree_inv_eq's inline `have`, then replace this whole proof with that lemma. That removes the Action-carrier defeq crossings and the scoped flag with them.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapiroglue-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barChangeOfGroupComp_comm` for the seam and the upstream fix."
   },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_augmentation_single": {
-   "cause": "port-defeq-debt",
-   "reason": "The proof opens with `show (barResolution k G').π.f 0 = (isoStandardComplex).hom.f 0 ≫ (εToSingle₀).f 0 from rfl`, a rfl through the semireducible barResolution definition, then `erw [diagonalSuccIsoFree_inv_single_gen]` and `erw [Finsupp.linearCombination_single]` across carrier mismatches. The in-proof comment marks the post-refactor twist: standardComplex.ε now factors through MonoidAlgebra.coeffLinearEquiv, so linearCombination_single only fires after coeff_single — the erw is bridging exactly that Finsupp/MonoidAlgebra boundary by defeq.",
-   "fix": "Prove a named computation lemma `barResolution_π_f_zero_single` (or an ε_single simp lemma following the ledger recipe: name the coeffLinearEquiv-sandwiched composite and prove one @[simp] _coeff rfl lemma) so downstream evaluation goes through coefficients with simp instead of erw-over-defeq; then drop the scoped flag after the file-level one.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barChangeOfGroupChainMap_lifts_id": {
-   "cause": "port-defeq-debt",
-   "reason": "After Rep.free_ext, the proof uses two `change` steps: the first restates the goal through (barChangeOfGroupComp H 0).hom, and the second (line 687, flagged by the comment 'the resFunctor/singleObjXSelf wrappers are identities up to defeq') strips the (resFunctor H.subtype).map and singleMapHomologicalComplex wrappers from ((shRes H).π.f 0).hom to reach ((barResolution k G).π.f 0).hom. Both changes are isDefEq crossings through semireducible mapProjectiveResolution/singleObjXSelf plumbing that strict transparency rejects.",
-   "fix": "State the augmentation seam as a lemma ((shRes H).π.f 0).hom x = ((barResolution k G).π.f 0).hom x for x in the restricted carrier (or a shRes_π_f_zero simp lemma) so the wrappers are removed by rewriting rather than by change; then the proof is barChangeOfGroupComp_gen plus barResolution_augmentation_single and the flag can go after the file-level one.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapiroglue-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_augmentation_single` for the seam and the upstream fix."
   },
   "CFT.Foundations.ShapiroUnitBridge::backward.isDefEq.respectTransparency=false::cochainsMap_unit_comp_shPhi": {
    "cause": "port-defeq-debt",
@@ -2998,158 +3089,24 @@
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIso_barResolution_hom": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupCohomologyIso_barResolution_hom` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::cochainsMap_comp_inhomogeneousCochainsIso_hom": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `cochainsMap_comp_inhomogeneousCochainsIso_hom` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapiroglue-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIso_barResolution_hom` for the seam and the upstream fix."
   },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIsoExt_inv_naturality'": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupCohomologyIsoExt_inv_naturality'` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapiroglue-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIsoExt_inv_naturality'` for the seam and the upstream fix."
   },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIso_inv_naturality_general": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `groupCohomologyIso_inv_naturality_general` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapiroglue-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::groupCohomologyIso_inv_naturality_general` for the seam and the upstream fix."
   },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::map_eq_groupCohomologyIso": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `map_eq_groupCohomologyIso` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::shResLinYonedaFunctor": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shResLinYonedaFunctor` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::shResLinYonedaFunctor_additive": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shResLinYonedaFunctor_additive` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::shRes_linearYonedaObj_map_shortExact": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shRes_linearYonedaObj_map_shortExact` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapiroglue-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::map_eq_groupCohomologyIso` for the seam and the upstream fix."
   },
   "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::resLinYonedaFunctor": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `resLinYonedaFunctor` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::resLinYonedaFunctor_additive": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `resLinYonedaFunctor_additive` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::resLinYonedaFunctor_map_shortExact": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `resLinYonedaFunctor_map_shortExact` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::shResToBarLinYonedaNatTrans": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shResToBarLinYonedaNatTrans` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::shRes_homologyπ_comp_groupCohomologyIso_inv_H0Iso": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `shRes_homologyπ_comp_groupCohomologyIso_inv_H0Iso` needs it. ShapiroGlue computes on bar-resolution generators everywhere (45 boundary-token hits): Finsupp.single g (MonoidAlgebra.single 1 1) generators, freeLiftLEquiv, and standardComplex.ε which now factors through MonoidAlgebra.coeffLinearEquiv (noted at line 655). The refactor changed the Rep.free carrier spelling, breaking reducible-transparency unification in the decls outside the 12 pre-existing scoped flags, so the bump added this file-level blanket on top. The file's proofs show migrated spellings (MonoidAlgebra.smul_single, MonoidAlgebra.single generators), i.e. the MonoidAlgebra migration here is done.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Remove the file-level flag while keeping the 12 pre-existing scoped ones, and rebuild this module: this is exactly the narrowing file-level-to-scoped move, and since the migration is complete the un-scoped declarations have a good chance of building clean. Any residual failures get individual `set_option ... in` flags (unwound later as port debt) rather than a restored file-level blanket. Mind the ledger trap: the pre-bump Induced narrowing failure shows this can surface ~10 errors at once, but failures here attribute cleanly to this one module.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ExtResolutionComparison"
-   ],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "reason": "Refreshed 2026-10-03 (task port-debt-foundations-shapiroglue-1): flag measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.ShapiroGlue::backward.isDefEq.respectTransparency=false::barResolution_homologyπ_comp_groupCohomologyIso_inv_H0Iso` for the seam and the upstream fix."
   },
   "CFT.Foundations.ShapiroGlueHomology::backward.isDefEq.respectTransparency=false::groupHomologyIso_barResolution_hom": {
    "cause": "transparency-drift",

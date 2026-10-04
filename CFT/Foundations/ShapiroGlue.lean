@@ -640,7 +640,6 @@ section Augmentation
 variable {G' : Type u} [Group G']
 
 open Finsupp in
-set_option backward.isDefEq.respectTransparency false in
 /-- Evaluation of the isomorphism `(diagonalSuccIsoFree k G' 0).inv` on the
 degree-0 bar generator: it sends `single c (single 1 1)` to the diagonal
 generator `single (fun _ => 1) 1`. This unfolds the monoidal linearization blob
@@ -665,12 +664,7 @@ theorem diagonalSuccIsoFree_inv_single_gen (c : Fin 0 → G') :
         = MonoidAlgebra.single (1 : G') (1 : k) ⊗ₜ[k] MonoidAlgebra.single c (1 : k) :=
       Representation.leftRegularTensorTrivialIsoFree_symm_apply_single_single c 1 1
     rw [step1]
-    simp only [mkIso_inv, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm,
-      LinearEquiv.refl_symm, ConcreteCategory.hom_ofHom, Action.tensorObj_V,
-      Functor.mapIso_inv, tensor_V, tensor_ρ, Iso.symm_inv, Functor.Monoidal.μIso_hom, μ_hom,
-      MonoidalCategory.tensorIso_inv, Representation.linearizeTrivialIso, hom_tensorHom,
-      Representation.IntertwiningMap.tensor_apply, Representation.Equiv.coe_toIntertwiningMap,
-      Representation.Equiv.mk_apply, LinearEquiv.refl_apply]
+    simp only [Action.tensorObj_V, tensor_V, tensor_ρ]
     have key₁ := Representation.linearizeMap_single (k := k)
       (Action.diagonalSuccIsoTensorTrivial G' 0).inv ((1 : G'), c) ((1 : k) * 1)
     have key₂ := Representation.LinearizeMonoidal.μ_apply_single_single (k := k)
@@ -713,7 +707,6 @@ theorem barResolution_augmentation_single (c : Fin 0 → G') :
 end Augmentation
 
 open Finsupp in
-set_option backward.isDefEq.respectTransparency false in
 /-- **The change-of-group chain map lifts the identity.** In degree 0 the
 augmentations are compatible: `(barChangeOfGroupChainMap H).f 0 ≫ (shRes H).π.f 0
 = (barResolution k ↥H).π.f 0`. Both sides send the bar generator to the
@@ -731,10 +724,8 @@ theorem barChangeOfGroupChainMap_lifts_id (H : Subgroup G) :
       = ((Rep.barResolution k ↥H).π.f 0).hom (single x (MonoidAlgebra.single 1 1))
   rw [barChangeOfGroupComp_gen]
   simp only [shRes, Functor.mapProjectiveResolution_π, HomologicalComplex.comp_f,
-    Functor.mapHomologicalComplex_map_f, Rep.hom_comp,
-    Representation.IntertwiningMap.comp_apply]
-  simp only [HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
-    Rep.hom_comp, Representation.IntertwiningMap.comp_apply]
+    Functor.mapHomologicalComplex_map_f]
+  simp only [HomologicalComplex.singleMapHomologicalComplex_hom_app_self]
   -- the `resFunctor`/`singleObjXSelf` wrappers are identities up to defeq
   change ((Rep.barResolution k G).π.f 0).hom
         (single (⇑H.subtype ∘ x) (MonoidAlgebra.single 1 1))
@@ -1075,7 +1066,6 @@ noncomputable def shResToBarLinYonedaNatTrans (H : Subgroup G) :
       = ((barChangeOfGroupChainMap H).f i ≫ g) ≫ f
     rw [Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **H-side degree-0 Shapiro glue (restricted bar resolution).** Specialization
 of the general degree-0 comparison lemma
 `homologyπ_comp_groupCohomologyIso_inv_H0Iso` at the *restricted* bar resolution
@@ -1108,6 +1098,8 @@ theorem shRes_homologyπ_comp_groupCohomologyIso_inv_H0Iso (H : Subgroup G)
   refine homologyπ_comp_groupCohomologyIso_inv_H0Iso A (shRes H)
     (ProjectiveResolution.lift (𝟙 (Rep.trivial k ↥H k))
       (Rep.barResolution k ↥H) (shRes H)) ?_
-  simp
+  have h := HomologicalComplex.congr_hom (ProjectiveResolution.lift_commutes
+    (𝟙 (Rep.trivial k ↥H k)) (Rep.barResolution k ↥H) (shRes H)) 0
+  rwa [CategoryTheory.Functor.map_id, Category.comp_id, HomologicalComplex.comp_f] at h
 
 end CFT.Foundations

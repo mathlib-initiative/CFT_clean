@@ -105,6 +105,7 @@ theorem unSnakeTargetALimitSubEval_apply (A : Rep k G) (U : OpenNormalSubgroup G
 /-- The explicit cone over `unSnakeTargetADiagram A` with cone point
 `ModuleCat.of k ↥(unSnakeTargetALimitSub A)`; the leg at `U` is evaluation at `U`. -/
 -- blueprint.tex cf:tate-les-lc(i) (limit cone of the A-side snake-target inverse system)
+@[implicit_reducible]
 noncomputable def unSnakeTargetALimitCone (A : Rep k G) :
     Cone (unSnakeTargetADiagram A) where
   pt := ModuleCat.of k ↥(unSnakeTargetALimitSub A)
@@ -146,6 +147,7 @@ is the concrete `k`-module inverse limit `↥(unSnakeTargetALimitSub A)`.  Purel
 formal — no `IsLevelCompact` hypothesis is required. -/
 -- blueprint.tex cf:tate-les-lc(i) (`varprojlim_U (A^G/N_{G/U}(\UN_U A))` inverse-limit
 -- presentation)
+@[implicit_reducible]
 noncomputable def unSnakeTargetAInvLimIso (A : Rep k G) :
     limit (unSnakeTargetADiagram A) ≅ ModuleCat.of k ↥(unSnakeTargetALimitSub A) :=
   limit.isoLimitCone ⟨unSnakeTargetALimitCone A, unSnakeTargetALimitConeIsLimit A⟩

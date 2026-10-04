@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetALimitCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnakeExactATargetLimit.lean (landed module), rebuild, re-run seamcheck.",
+   "outcome": "unSnakeTargetAInvLimIso_inv_π (FAIL `z : ↥(unSnakeTargetALimitSub A) ≠ ↑{cone := unSnakeTargetALimitCone A, …}.cone.pt`) is now seam-free.",
+   "evidence": "seamcheck .lake/seams.json -> .lake/seams2.json/.lake/seams3.json on CFT.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare: hidden_needs_ours 4 -> 0 (the only remaining FAIL, unSnakeZeroCoeffLimMap_comm, is convention: Function.Surjective / Submodule.Quotient.mk); the landed modules TateLESBoundaryZeroSnakeExactInput / ExactATargetLimit gained no `ours` seam (all their FAIL rows have needs_ours = []); `lake build CFT.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare` green, no warnings."
+  }
+ ],
+ "reason": "`Cone.mk` of the known point `ModuleCat.of k ↥(unSnakeTargetALimitSub A)` and evaluation legs `ofHom (unSnakeTargetALimitSubEval A U)` (only non-data field: naturality proof); A-side mirror of the tagged `unSnakeTargetLimitCone` (port-classformations-l41-3). Reviewer: same wrapper question as that verdict.",
+ "task": "port-classformations-l46-1",
+ "date": "2026-10-04"
+}

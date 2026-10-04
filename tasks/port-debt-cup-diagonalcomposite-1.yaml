@@ -1,0 +1,103 @@
+schema_version: '1'
+id: port-debt-cup-diagonalcomposite-1
+title: 'Debt reduction: CFT/Cup/DiagonalComposite.lean — 0 set_option, 10 erw: normalize termEntries/toNat carriers to plain
+  rw, annotate load-bearing survivors'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Cup/DiagonalComposite.lean (1732 lines) carries 0 scoped core set_option, 10 erw lemma-sites, and 1 change (soft).
+  All ten erw share one root cause: a degree/arity spelling clash where a tuple carrier `Fin (termEntries D)` / `Fin (-i).toNat`
+  / `Fin (termEntries (-(↑n)))` is defeq-but-not-`instances`-reducible to the literal ℕ arity (`Fin (a+b+2)` etc.) the clean
+  source lemma carries, so `rw`/kabstract at instances transparency fails and `erw`''s default-transparency match is needed.
+  The easy wins (tags on phiPosNeg/φneg/termIso/… + sweep_erw) already landed 13 of the original 23; these ten are the hard
+  survivors. Honest reductions: mirror the proven `phiMinusPlus_hom_termIso_inv_single''` template (restate at the literal
+  arity) and force `toNat`/`finCongr`/`termEntries` reductions with genuine rfl/simp lemmas before plain rw; the transport
+  residues absorb via the existing `eqToHom_termIso_inv_single''` / `dTensorOne_eqToHom_tensor_comp`. Survivors that resist
+  within the per-definition budget get a `construction` ledger reason naming defs that all already have verdicts, plus a sweep_erw
+  `run` site comment. No set_option or change may be introduced; change count must not rise; sigdiff must stay rule 5 OK.'
+description: |
+  # Debt reduction — CFT/Cup/DiagonalComposite.lean (task port-debt-cup-diagonalcomposite-1)
+
+  **Module:** `CFT/Cup/DiagonalComposite.lean` (Lean name `CFT.Cup.DiagonalComposite`), 1732 lines, landed on `port/cft`.
+
+  **Counts before (measured):** scoped core `set_option … in` = **0**; `erw` lemma-sites = **10**; `change` = **1** (soft). No `respectTransparency`/`maxHeartbeats`/`maxRecDepth` scoped options exist here. The only file-level options are `attribute [local irreducible] CFT.Foundations.dualStandardComplex_xIso` and the `local instance`/`local notation` at the top — none are debt and none are in scope.
+
+  **Edison's principle (2026-10-03, §F40):** porting is the priority; idle slots reduce `set_option`/`erw` on landed modules, and *reduction is not hiding the debt* — a site is reduced only when the line is gone **and** the proof is honest at the standard transparency.
+
+  **The no-hiding test (a reduction must pass all five):**
+  - The `erw` line is gone and replaced by plain `rw`/`simp` that matches at `instances` transparency (or by an honest API/`@[simp]`/restated-source lemma, a tag with a verdict, or genuine proof restructuring) — verified by the §8 **absorber test** (`with_implicit` on the closers) and by `sweep_erw.py run` recompiling with an identical warning multiset.
+  - No `change`/`show`-only bridge is introduced, and the module's `change` count does **not** rise above 1. No `erw`↔flag swap.
+  - No marker is moved onto a definition; no `simp`/`unfold` of one of our own defs that `seamcheck` then reports as a hidden `ours` seam; no file-level option; no `sorry`.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Every site that *stays* ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` reason whose definitions all have `dashboard/definitions/` verdicts, plus a one-line site comment naming the `sweep_erw.py run` that proved plain `rw` fails.
+
+  ## Why these ten erw exist (one root cause)
+
+  The two mechanical sweeps already removed every flag the compiler did not insist on, and the `phi*`/`mixed*Iso`/`termIso`/`termEntries`/`φneg` tags + a prior `sweep_erw` demoted **13 of the original 23** erw in this module (port-cup-l05-1, -l07-1). The **ten survivors are load-bearing**, and all share one pathology: a **degree/arity spelling clash**. A tuple carrier written `Fin (termEntries D)`, `Fin (-i).toNat`, or `Fin (termEntries (-(↑n)))` is *definitionally equal* to the literal ℕ arity the clean source lemma carries (`Fin (a+b+2)`, `Fin (n+1)`, `Fin 1`, …) — e.g. `-(↑(a+b+2)) = Int.negSucc (a+b+1)` and `termEntries (negSucc m) = m+1` are both `rfl` — **but the reductions require unfolding `termEntries` / `Int.neg` / `Int.toNat` / `Nat.cast` / `finCongr`, which are `default`-transparency defs.** `rw`/`kabstract` runs at `instances` transparency and cannot do it; `erw`'s `default`-transparency `kabstract` can. So every `erw` here marks a carrier that is one default-level reduction away from matching plain `rw`.
+
+  The proven honest fixes (templates live in this repo):
+  - `CFT/Cup/Diagonal.lean : phiMinusPlus_hom_termIso_inv_single'` — restates a lemma at the **literal arity** `Fin (p+1)` instead of `Fin (termEntries ↑p)`, "which keeps the later `rw`/`conv` rewrites type-correct under `instances` transparency"; its consumer at Diagonal.lean:706 then uses plain `rw`. This is the §10 port-cup-l08-2 recipe.
+  - This file already uses the `_of_termEntries` convention: `φneg_hom_termIso_inv_single_of_termEntries` (line 181) restates `φneg_hom_termIso_hom_single'` with the domain typed `Fin (termEntries …)`, and `DiagonalNegEdgeBridge.lean` consumes it by plain `rw` (lines 142, 287).
+  - Transport-residue absorbers already present: `tensorHom_eqToHom_eqToHom` (this file, line 242), `eqToHom_termIso_inv_single'` and `dTensorOne_eqToHom_tensor_comp` (Diagonal.lean, lines 397 / 416).
+
+  ## Inventory
+
+  | # | line | declaration | kind | text | root clash |
+  |---|------|-------------|------|------|-----------|
+  | 1 | 146 | `φneg_hom_termIso_hom_single` | erw | `erw [Rep.hom_comp]` | raw `termIso (-(↑(a+b+2)))` domain carrier vs `Fin (a+b+2)` (freeHom step) |
+  | 2 | 148 | `φneg_hom_termIso_hom_single` | erw | `erw [ofMulActionTensorIso_inv_single]` | same carrier, tensor-identification step |
+  | 3 | 149 | `φneg_hom_termIso_hom_single` | erw | `erw [Representation.IntertwiningMap.tensor_apply]` | same carrier, final `tensor_apply` |
+  | 4 | 931 | `phiPosNeg_comp_dcomp_negInt_single` | erw | `erw [phiPosNeg_comp_dcomp_negSucc_single k P n c]` | after subst `i=negSucc(n+1)`: `(-i).toNat`/`finCongr` vs literal `n+2` |
+  | 5 | 991 | `diagonalφ_posNeg_lhs_single` | erw | `erw [phiPosNeg_comp_dcomp_negInt_single k P ((P:ℤ)+q) (by omega) c]` | residual `tensorHom (eqToHom) (eqToHom)` codomain transports vs kernel |
+  | 6 | 1042 | `phiPosNeg_comp_dcomp_seamInt_single` | erw | `erw [phiPosNeg_comp_dcomp_seam_single k P c]` | after subst `i=-1`: `(-i).toNat`=1/`finCongr` vs literal q=1 |
+  | 7 | 1096 | `diagonalφ_posNeg_lhs_seam_single` | erw | `erw [phiPosNeg_comp_dcomp_seamInt_single k P ((P:ℤ)+q) (by omega) c]` | residual eqToHom tensor transports vs seam kernel |
+  | 8 | 1197 | `reindexDiag_φneg_comp_dTensorOne_termIso_inv_single` | erw | `erw [φneg_comp_dTensorOne_termIso_inv_single k a' b]` | `Fin (termEntries (-(↑(a'+b+2))))` vs `Fin (a'+b+2)` |
+  | 9 | 1415 | `reindexDiag_φneg_comp_oneTensorD_termIso_inv_single` | erw | `erw [φneg_comp_oneTensorD_termIso_inv_single k a b]` | same carrier (back factor) |
+  | 10 | 1548 | `φneg_comp_dcomp_negInt_single` | erw | `erw [φneg_comp_dcomp_negSucc_single k a b c]` | after subst `i=-(↑(a+b+2))`: `termEntries(i+1)`/`finCongr` vs literal `a+b+1` |
+  | — | 573 | `phiPosNeg_comp_dTensorOne_seam_single` | change | `change … = (termIso k H (-1)).inv.hom (seamNorm k H)` | **soft, before-count only; must not rise** |
+
+  **Dashboard state checked:** `dashboard/annotations.json` has **0** entries for this module (it must gain reasons for any survivor). **Every definition you will name already has a `dashboard/definitions/` verdict, including `φneg`:** `CFT.Cup.{φneg, phiPosNeg, termIso, termEntries, mixedNegIso, mixedPosIso, mixedDomainIso, negSplitFun, reindexDiag, ofMulActionTensorIso, freeHom}` — all `verdict: tagged` `@[implicit_reducible]`. In particular `dashboard/definitions/CFT.Cup.φneg.json` **already exists on `port/cft`** (the filename's phi is U+03C6; `verdict: tagged`, `@[implicit_reducible]` at DiagonalBasis.lean:428, task `port-cup-l07-1`, date 2026-09-30). **Do not recreate or overwrite `φneg`'s verdict file, and do not re-tag `φneg` or move any marker onto it** — the definition is already tagged, and re-tagging/marker-moving is forbidden by the no-hiding test and would trip sigdiff. You only ADD a new `dashboard/definitions/<Def>.json` verdict file (task `port-debt-cup-diagonalcomposite-1`) for any NEW restatement/API lemma or newly-tagged definition that you introduce in this task.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — integer-degree kernels (sites 4, 6, 10).** Highest yield: self-contained `theorem`s, so sweep verdicts are ungated and demotion is compile-verifiable. For each, after the existing `obtain`/`subst`, insert a `simp only` of genuine rfl/API lemmas (`Int.toNat` on `-(negSucc _)`, `finCongr_refl`, `termEntries_negSucc`, `termEntries_add_one_eq`) to normalize the arity to the literal, then replace `erw [clean_sibling]` with plain `rw [clean_sibling]`. Keep the trailing `rfl`.
+
+  **Group B — top-level chain-LHS bridges (sites 5, 7).** Do after Group A. After `obtain ⟨P, rfl⟩` + `reindexDiag` unfold + `simp only`, the only gap to the now-clean kernel is the trailing `tensorHom (eqToHom h1) (eqToHom h2)` codomain transports. Pre-absorb with `tensorHom_eqToHom_eqToHom` (this file) + eqToHom-id simp, or `dTensorOne_eqToHom_tensor_comp` / `eqToHom_termIso_inv_single'` (Diagonal.lean), then plain `rw [kernel …]`.
+
+  **Group C — reindexDiag transport bridges (sites 8, 9).** Mirror `phiMinusPlus_hom_termIso_inv_single'` and this file's `_of_termEntries` convention: add one shared restatement of each clean sibling (`φneg_comp_dTensorOne_…`, `φneg_comp_oneTensorD_…`) typed at `Fin (termEntries A')`, used here by plain `rw`; or normalize the carrier in place with `rw [show (-(↑(a+b+2)):ℤ)=Int.negSucc (a+b+1) from rfl]; simp only [termEntries_negSucc]`. Any new restatement/tag gets its own verdict file.
+
+  **Group D — φneg core transport (sites 1, 2, 3).** Hardest; three erw in one proof (`φneg_hom_termIso_hom_single`) with the raw-termIso carrier that the clean `phiPosNeg_hom_mixedDomainIso_inv_single` avoids via its `mixedDomainIso` eqToIso wrapper. Attempt the up-front carrier normalization or a `@[simp]` junction lemma for the freeHom-at-φneg-domain step; drop any rw a preceding `simp` already performed. If not cleared within budget, annotate as a construction survivor (the defs it rides — φneg / termIso / termEntries / ofMulActionTensorIso / freeHom / negSplitFun — all already have verdicts) + sweep_erw site comment. **Do not change φneg's type/statement, and do not add or move a marker onto φneg (its verdict already exists).**
+
+  ## Procedure
+
+  1. Read `TechDebt.md` Part I §8 (defeq/transparency, the tag ladder, and the §C18 **absorber test**), §10 (erw removal recipe and `sweep_erw.py` semantics), and §13 (proof golf: `simp [-lemma]`, `lake env lean` scratch iteration). Read Part III §F40 (this policy).
+  2. Work group by group in the order A → B → C → D. Within a group, obey PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition); if a definition exceeds it, stop and annotate.
+  3. After each group: `lake build CFT.Cup.DiagonalComposite`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.DiagonalComposite` and read the hidden/declared lines (hidden `ours` must stay **0**). Use `python3 dashboard/tools/sweep_erw.py run --files CFT/Cup/DiagonalComposite.lean` to *prove* each demotion (identical warning multiset) and to generate the "rw was tried and failed" evidence for any survivor.
+  4. `sweep_erw.py run --files CFT/Cup/DiagonalComposite.lean` is allowed only **after** your tags/API/restatement lemmas are in place, to demote whatever they freed — not as a first move.
+  5. Write one `dashboard/definitions/<Def>.json` verdict file (task `port-debt-cup-diagonalcomposite-1`) per definition you tag or per restated/added API lemma, following the shape of existing verdict files (`definition`, `verdict`, `tried[]`, `reason`, `wrapper`, `task`, `date`). You do **not** write one for `φneg` — it already exists (`port-cup-l07-1`); leave it untouched.
+  6. For every erw that stays, add a one-line comment at the site naming the sweep_erw `run`, and record the construction cause in `dashboard/annotations.json` (the CFT defs it rides, all verdict-backed), keyed `CFT.Cup.DiagonalComposite::backward.isDefEq.respectTransparency=false::<decl>` with `"cause": "construction"` (see the 593 existing `respectTransparency=false` entries for the shape; use `"cause": "upstream"` with a `needs[]` Mathlib decl only if the clash is a pure Mathlib-design seam). Never write the bare word "erw" in a justification comment that is not on an `erw` line — `seamcheck`'s `weak_markers` greps proof text.
+
+  ## Exit criteria
+
+  - `lake build CFT.Cup.DiagonalComposite` green; full `lake build` green.
+  - `python3 scripts/port_gate_check.py` → **GATE PASS**; `sigdiff port/cft` on the module → `rule 5 OK`.
+  - `seamcheck` hidden `ours` = 0 (before and after); declared count down by exactly the markers removed.
+  - `erw` count strictly lower than 10 **OR** every remaining erw annotated with a ledger-holdable cause (upstream decl, or construction with verdict-backed defs + sweep_erw site comment).
+  - `change` count not higher than 1; no `set_option` introduced.
+  - Notes record before/after `set_option`/`erw`/`change` counts (`python3 dashboard/generate.py` or `grep -c` of the three patterns), the seamcheck before/after, GATE PASS, and a per-site outcome table (demoted / annotated-survivor, with the cause).
+  - A `Lessons:` block of 1–5 bullets for the next finalize to harvest.
+
+  ## If a session runs out
+
+  Commit the green work (module must build), leave the task status open, and write `notes:` capturing: which sites were demoted vs still erw, the exact `sweep_erw run` verdict per remaining site, any restatement/verdict files added, and the next concrete step (which group, which lemma). Never leave the module red or sigdiff-dirty on exit.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalComposite.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 10, "change": 1, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.

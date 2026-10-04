@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.relabelResX",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New rfl-api lemma `relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f : (relabelResX e i).inv = (completeStandardComplexRelabelIso e).hom.f i`, used for the standard-end covering squares in `relabelTransportLift_covers` (this also removes `completeStandardComplexRelabelIso` from that theorem's needs).",
+   "outcome": "The definition is in no `needs` set of CFT.Foundations.TateCorHomComplexRelabel; module green, full `lake build` green.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams1.json CFT.Foundations.TateCorHomComplexRelabel: before 3 declared (needs_ours incl. this definition) / hidden ours 0; after 0 declared, hidden ours 0, every remaining failing row's needs ⊆ dashboard/convention.json (linearYoneda, HomologicalComplex.op/opFunctor, Linear.leftComp, LinearEquiv.toModuleIso, Representation.trivial)."
+  }
+ ],
+ "reason": "`(eval i).mapIso (relabelCompleteStandardComplex e)` — component lemma is the interface.",
+ "task": "port-debt-foundations-tatecorhomcomplexrelabel-1",
+ "date": "2026-10-04"
+}

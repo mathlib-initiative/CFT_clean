@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.relabelStandardHomComplexIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New lemmas in CFT/Foundations/TateCorHomComplexRelabel.lean (defining module left untouched per the task scope): rfl-api `relabelStandardHomComplexIso_hom_f` (= `(relabelStandardHomComplexXIso e B i).hom`) and `relabelStandardHomComplexIso_hom_f_apply` (elementwise, via `relabelStandardHomComplexXIso_eq` + `homRelabelEquiv_apply`); `relabelTransportLift_homSquare` uses them instead of unfolding the def and the instance-sensitive `rw [relabelStandardHomComplexXIso_eq]` under the eta-contracted `isoOfComponents`.",
+   "outcome": "The definition is in no `needs` set of CFT.Foundations.TateCorHomComplexRelabel; module green, full `lake build` green.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams1.json CFT.Foundations.TateCorHomComplexRelabel: before 3 declared (needs_ours incl. this definition) / hidden ours 0; after 0 declared, hidden ours 0, every remaining failing row's needs ⊆ dashboard/convention.json (linearYoneda, HomologicalComplex.op/opFunctor, Linear.leftComp, LinearEquiv.toModuleIso, Representation.trivial)."
+  }
+ ],
+ "reason": "`isoOfComponents` wrapper; the `_hom_f`/`_hom_f_apply` lemmas are the interface. They could later move next to the definition in CompleteResolutionTateBridgeGroupIsoRelabel.lean (whose `relabelStandardHomComplexXIso_comm` still carries the identical flag + erw).",
+ "task": "port-debt-foundations-tatecorhomcomplexrelabel-1",
+ "date": "2026-10-04"
+}

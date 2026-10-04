@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.restrRelabelResX",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "New rfl-api lemmas `restrRelabelResX_hom` / `restrRelabelResX_inv` (= `(completeStandardComplexRestrictedRelabelIso e H₂).hom.f i` / `.inv.f i`); the comm square and the covering squares rewrite with them instead of relying on the `eval`-`mapIso` defeq.",
+   "outcome": "The definition is in no `needs` set of CFT.Foundations.TateCorHomComplexRelabel; module green, full `lake build` green.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams1.json CFT.Foundations.TateCorHomComplexRelabel: before 3 declared (needs_ours incl. this definition) / hidden ours 0; after 0 declared, hidden ours 0, every remaining failing row's needs ⊆ dashboard/convention.json (linearYoneda, HomologicalComplex.op/opFunctor, Linear.leftComp, LinearEquiv.toModuleIso, Representation.trivial)."
+  }
+ ],
+ "reason": "`(eval i).mapIso iso` — the component lemmas are the natural interface; no tag needed once consumers use them.",
+ "task": "port-debt-foundations-tatecorhomcomplexrelabel-1",
+ "date": "2026-10-04"
+}

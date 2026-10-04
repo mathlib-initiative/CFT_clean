@@ -1783,13 +1783,11 @@ private lemma profiniteLayerCup_delta_fst
   -- SC.X₁ W`.
   simp only [tateDegCast, eqToHom_trans_assoc]
 
-set_option maxHeartbeats 800000 in
--- `maxHeartbeats`: the two-sided assembly composes the `profiniteLayerCup` unfolds,
+-- `respectTransparency false`: the two-sided assembly composes the `profiniteLayerCup` unfolds,
 -- the finite-layer-connecting↔`tateδ` bridge and the finite two-sided
--- `CFT.Cup.tateCup_delta_both` under `respectTransparency false`; the per-step
--- `isDefEq` on the giant `Rep.quotientToInvariants`/layer-SES morphism types exceeds the default.
--- No transport-API route applies (the bridge straddles the finite-layer defeq
--- boundary, as in `profiniteLayerCup_delta_snd`/`_fst`).
+-- `CFT.Cup.tateCup_delta_both` across the finite-layer defeq boundary
+-- (`Rep.quotientToInvariants S.Xⱼ W` vs `(S.map (quotientToInvariantsFunctor W)).Xⱼ`, as in
+-- `profiniteLayerCup_delta_snd`/`_fst`).
 omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Single-layer finite two-sided Tate δ-Leibniz for `profiniteLayerCup`**
@@ -2063,7 +2061,6 @@ private lemma profiniteLayerCup_delta_both
     congr 1
     exact (int_smul_eq_zsmul _ _ _).symm
 
-set_option maxHeartbeats 400000 in
 -- `respectTransparency false`: the finite-layer defeq bridge to `profiniteLayerCup_delta_both`
 -- (the `Ĥ = H` comparison-iso cancellation on the seam `S` factor) exceeds the default
 -- `isDefEq` budget on the giant `Rep.quotientToInvariants`/layer-SES morphism types, exactly as in
@@ -2157,13 +2154,11 @@ private lemma profiniteLayerCup_delta_both_seam_pos
   simp only [Category.assoc, Iso.hom_inv_id, eqToHom_trans,
     eqToHom_refl, Category.comp_id]
 
-set_option maxHeartbeats 800000 in
--- `maxHeartbeats 800000` + `respectTransparency false`: mirrors the neg/pos template
--- `profiniteLayerCup_delta_both`.  The eventual proof composes `reassoc_of%` rewrites
--- over the giant `Rep.quotientToInvariants`/layer-SES morphism types (comparison-iso `Ĥ = H` casts,
--- the finite-layer-connecting defeq bridge, and the braiding-naturality steps for the
--- swapped pairings), whose per-step `isDefEq` exceeds the default budget; no transport-API
--- route applies (the bridge straddles the finite-layer defeq boundary).
+-- `respectTransparency false`: mirrors the neg/pos template `profiniteLayerCup_delta_both`.
+-- The proof composes `reassoc_of%` rewrites over the `Rep.quotientToInvariants`/layer-SES
+-- morphism types (comparison-iso `Ĥ = H` casts, the finite-layer-connecting defeq bridge, and
+-- the braiding-naturality steps for the swapped pairings), which straddle the finite-layer
+-- defeq boundary.
 omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Single-layer finite two-sided Tate δ-Leibniz for `profiniteLayerCup`, pos/neg
@@ -2414,7 +2409,6 @@ private lemma profiniteLayerCup_delta_both_pos_neg
     congr 1
     exact (int_smul_eq_zsmul _ _ _).symm
 
-set_option maxHeartbeats 400000 in
 -- `respectTransparency false`: the finite-layer defeq bridge to
 -- `profiniteLayerCup_delta_both_pos_neg` (the `Ĥ = H` comparison-iso cancellation on the
 -- seam `T` factor) exceeds the default `isDefEq` budget on the giant
@@ -2517,12 +2511,8 @@ private lemma profiniteLayerCup_delta_both_pos_seam
   simp only [Category.assoc, Iso.hom_inv_id, eqToHom_trans,
     eqToHom_refl, Category.comp_id]
 
-set_option maxHeartbeats 400000 in
--- `maxHeartbeats 400000`: the assembly composes several `reassoc_of%` rewrites over the
--- giant profinite Tate morphism types under `respectTransparency false` (needed for the
--- L1 colimit-peel and finite-layer-connecting defeq bridges); the per-step `isDefEq`
--- on these objects exceeds the default budget.  No transport-API route applies (the
--- peels straddle the colimit/limit ↔ finite-layer defeq boundary).
+-- `respectTransparency false`: the L1 colimit-peel and finite-layer-connecting bridges
+-- straddle the colimit/limit ↔ finite-layer defeq boundary.
 set_option backward.isDefEq.respectTransparency false in
 /-- **`prop:profinite-cup-compat` (iv), first-variable SES — f.g. branch**
 (`q = i + m + 1 ≥ 2`).
@@ -3331,10 +3321,7 @@ private lemma bswL_seam_peel
   simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
     Category.comp_id, Int.reduceAdd, Int.toNat_one]
 
-set_option maxHeartbeats 800000 in
--- `maxHeartbeats 800000` + `respectTransparency false`: mirrors the neg/pos template.
--- The two-slot braided descent (`hkey`/`core`) plus the per-layer peel/expand/close assembly
--- (`hE1`/`hE2`) is a long single-tactic elaboration; and the L1 peels compose the finite-layer
+-- `respectTransparency false`: mirrors the neg/pos template. The L1 peels compose the finite-layer
 -- connecting map `finiteLayerConnectingNatTrans` (codomain `restrictedFiniteLayerSystem.obj`)
 -- with `tateProfiniteι` (domain `groupCohomology (Rep.quotientToInvariants …)`), which are
 -- definitionally but not syntactically equal, so the higher defeq transparency lets the peel `rw`s
@@ -3783,21 +3770,11 @@ private lemma bswL_neg_peel
       (by omega) (by omega) W]
   simp only [eqToHom_trans_assoc]
 
-set_option maxHeartbeats 800000 in
 -- `respectTransparency false`: the negative L1 peel of `bswL` composes `tateProfiniteπ`
 -- with the finite-layer `tateδ` across the `Ĥ = H` / `Rep.quotientToInvariants` vs `(T.map …)`
 -- defeq boundary (same as the sibling `profiniteCup_delta_both_neg_pos`); the higher defeq
 -- transparency lets the `comp_tensorHom_id_fst`/`hcupL_cast` rewrites see through it.
 set_option backward.isDefEq.respectTransparency false in
--- `maxHeartbeats 800000`: mirrors the sibling regime combinators (see the measured
--- justification at `profiniteLayerCup_delta_both`).  The committed body reduces the
--- element-level goal to the morphism-level identity `hG` by unfolding BOTH swapped-clause
--- cups via `profiniteCupSwapped_graded_comm` and reconciling the coupled braiding signs;
--- that graded-commutativity/element↔morphism reduction elaborates `isDefEq` over the giant
--- `tateProfinite`/`Rep.quotientToInvariants` layer-SES morphism types (comparison-iso `Ĥ = H`
--- degree casts straddling the finite-layer defeq boundary), whose per-step unification exceeds the
--- default budget.  No transport-API route applies: TRANSPORT-API.md is scoped to
--- `CFT/Cup/*` `tateCohomology` casts, whereas the casts here are `tateProfinite` eqToHom.
 /-- **Two-sided δ-cup combinator, `δ_S`-positive / `δ_T`-negative regime**
 (`m ≥ 2`, so `q - 1 = 1 - m ≤ -1`).  This is the `m ≥ 2` branch of the machine-
 checked regime case split inside `profiniteCup_delta_both`: `tateProfiniteδ S … m`

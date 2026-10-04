@@ -361,3 +361,23 @@ notes: |
     uncaptured row from maxRecDepth to an HB-timeout at whnf (`scripts/seamprobe.py`, 45 s); it does not capture it.
   - Next time, run `bash scripts/port-gate.sh` under `nohup … &` from the start: its seamcheck step on this module
     alone exceeds the 600 s tool cap.
+
+  ## Session 6 (2026-10-04) — revision after the orchestrator's gate run was killed (exit -15)
+
+  Cause: SIGTERM on the harness wall clock during rules 2-4, not a gate failure. The seam stage's critical path was the
+  deferred ours-blocked check of the uncaptured `default-hb` row `invariantsCup_evalPairingShiftDown_eq_phi0Pairing`
+  (1039 s, HB-TIMEOUT). Fix: its `phi0Pairing` conjunct moved verbatim into the new private helper
+  `invariantsCup_evalPairingShiftDown_phi0Pairing_of_mk` (hypothesis `hmk`; closer `rw [hcup, phi0Descend_apply_mk]`
+  instead of `rw [hcup]; rfl`); the theorem is now `obtain …; exact ⟨a, ha, hδ, helper …⟩`. seamprobe: theorem OK
+  (251 ms), helper FAIL captured default-ok min needs [Rep.ihom] (convention.json, no annotation). Statement unchanged.
+  Deltas: `set_option` core 12 → 12, `erw` 0 → 0, `change` unchanged, no new marker.
+  Gate (nohup, warm): `bash scripts/port-gate.sh` → GATE PASS, 824 s end to end (was ~35 min): 95 theorems, hidden
+  ours 0, declared ours 0, uncaptured ours-blocked OK 2 (`tateNakayama_A_seam_family` 778 s, `dualityAdjointQZ_shift_step_up`
+  562 s — both inherited, text untouched; now the critical path).
+  Remaining unchanged: G2(d) `dualityAdjointQZ_zero_factorization_pairing`, G6 bonus.
+
+  Lessons:
+  - Next time a gate run on a module returns exit -15, read `blockours_rows[].ms` in `.lake/port-seams.json`: an
+    HB-TIMEOUT ours-blocked check (1M units, ~17 min) is the usual critical path; splitting the expensive conjunct of an
+    `∃ …, P ∧ Q` proof into a helper lemma (main term = anonymous constructor) captured the row and cut the gate from
+    ~35 to ~14 min.

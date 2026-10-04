@@ -133,6 +133,7 @@ coefficient nat-trans `β` (whiskered to the cofinal index `J`).  Functoriality
 holds because the target leg of each `cokernel.map` is the identity on the
 level-independent invariants `A^G`. -/
 -- blueprint.tex cf:tate-les-lc(i) (A-side snake-target inverse system `A^G/N_{G/·}A(·)`)
+@[implicit_reducible]
 noncomputable def unSnakeTargetADiagram (A : Rep k G) :
     OpenNormalSubgroup G ⥤ ModuleCat.{u} k where
   obj U := unSnakeTargetA A U
@@ -267,6 +268,7 @@ diagram `F₃ = unSnakeTargetADiagram A` (whiskered by `ι`).  Naturality is
 compact cofiltered-limit engine consumes alongside the δ-leg
 `unSnakeδFactoredNatTrans` (α); it carries NO continuity obligation. -/
 -- blueprint.tex cf:tate-les-lc(i) (J-level degree-0 snake-target coefficient nat-trans β)
+@[implicit_reducible]
 noncomputable def unSnakeZeroCoeffNatTrans (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

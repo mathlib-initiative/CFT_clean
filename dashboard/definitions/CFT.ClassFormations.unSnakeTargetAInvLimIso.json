@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetAInvLimIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnakeExactATargetLimit.lean, together with unSnakeTargetALimitCone.",
+   "outcome": "the inverse-limit leg law and its consumer unSnakeTargetAReconcile_cof_inv_π check at `.implicit`.",
+   "evidence": "seamcheck .lake/seams.json -> .lake/seams2.json/.lake/seams3.json on CFT.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare: hidden_needs_ours 4 -> 0 (the only remaining FAIL, unSnakeZeroCoeffLimMap_comm, is convention: Function.Surjective / Submodule.Quotient.mk); the landed modules TateLESBoundaryZeroSnakeExactInput / ExactATargetLimit gained no `ours` seam (all their FAIL rows have needs_ours = []); `lake build CFT.ClassFormations.TateLESBoundaryZeroSnakeExactCoeffSquare` green, no warnings."
+  }
+ ],
+ "reason": "Transparent wrapper: `limit.isoLimitCone ⟨unSnakeTargetALimitCone A, unSnakeTargetALimitConeIsLimit A⟩`; mirror of the tagged `unSnakeTargetInvLimIso` (port-classformations-l41-3).",
+ "task": "port-classformations-l46-1",
+ "date": "2026-10-04"
+}

@@ -6010,15 +6010,6 @@
   "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
  },
- "CFT.ProfiniteCohomology.HomologyBarResolutionBridge::backward.isDefEq.respectTransparency=false::H0Iso_hom_eq_aug₀": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.barResolution"
-  ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hbrb-tag.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker NOT load-bearing for elaboration: the module compiles with it removed (scratch copy, `lake env lean`, exit 0) -- a sweep candidate (TechDebt Part I §14); kept here because this task only edits the ledger.",
-  "task": "port-ledger-hygiene-1",
-  "date": "2026-10-01"
- },
  "CFT.ProfiniteCohomology.HomologyBarResolutionBridge::backward.isDefEq.respectTransparency=false::H0Iso_hom_eq_groupHomologyIso": {
   "cause": "upstream",
   "needs": [
@@ -6184,7 +6175,7 @@
    "TypeCat.endEquiv",
    "TensorProduct.AlgebraTensorModule.lift"
   ],
-  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hbrb-tag.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). seamcheck could not minimise the set (captured=false), so the list is a superset of what is load-bearing. Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (line 368). The proof is a computation through Mathlib's `Rep.diagonalSuccIsoFree` / `Action.diagonalSuccIsoTensorTrivial` / `Representation.linearize` carriers.",
+  "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hbrb-tag.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). seamcheck could not minimise the set (captured=false), so the list is a superset of what is load-bearing. Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (line 368). The proof is a computation through Mathlib's `Rep.diagonalSuccIsoFree` / `Action.diagonalSuccIsoTensorTrivial` / `Representation.linearize` carriers. Re-measured by port-debt-profinitecohomology-homologybarresolutionbridge-1 (2026-10-04): still load-bearing (deadtest: removing it fails the `erw [LinearEquiv.refl_apply …]` at the start of the computation); the stacked `backward.defeqAttrib.useBackward` marker and the `unif_hint` were dead and deleted, and the second `erw [barAug_mu]` is now `rw [Representation.linearizeTrivialIso_symm_apply]; rw [barAug_mu]`. The remaining `erw` is kept: `rw`/`simp only`/`dsimp only [LinearEquiv.refl_apply]` find no occurrence because the goal left by the preceding `simp only` is not type-correct at `.implicit` (`(of (linearize k G (leftRegular G ⊗ trivial G _))).hV1` vs the `MonoidAlgebra` instance).",
   "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
  },
@@ -6216,6 +6207,34 @@
   "note": "Measured in task port-ledger-hygiene-1 (seamcheck on the built module, .lake/hbrb-tag.json; `needs` = the row's load-bearing set minus dashboard/convention.json, no `CFT.*` constant). Marker load-bearing for elaboration: a copy of the module with the module's unannotated markers blanked (`lake env lean`, .lake/deadtest.py) errors inside this declaration (line 294).",
   "task": "port-ledger-hygiene-1",
   "date": "2026-10-01"
+ },
+ "CFT.ProfiniteCohomology.HomologyBarResolutionBridge::upstream::H0Iso_hom_eq": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology",
+   "groupHomology.H0Iso"
+  ],
+  "note": "RELOCATED, not reduced: the dead `set_option backward.isDefEq.respectTransparency false in` marker (deadtest: module compiles without it, `lake env lean` exit 0) was removed; the `.implicit` re-check still fails on Mathlib constants only. The closing `rfl` identifies `(H0Iso A).hom` with `isoHomologyι₀.hom ≫ opcyclesIso₀.hom`; Mathlib's `def groupHomology.H0Iso` has no `_hom` equation lemma, and its own body is ill-typed at `.implicit` (`rw [H0Iso, Iso.trans_hom]` fails: `(inhomogeneousChains A).isoHomologyι₀ : homology … 0 ≅ _` expected at `H0 A ≅ _`, i.e. `groupHomology` must unfold). No `CFT` constant is load-bearing (`needs_ours` = [], .lake/seams-after2.json); the `aug₀_bar`/`barOpcyclesIso₀` unfoldings are by their equation lemmas.",
+  "task": "port-debt-profinitecohomology-homologybarresolutionbridge-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.HomologyBarResolutionBridge::upstream::H0Iso_hom_eq_aug₀": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution"
+  ],
+  "note": "RELOCATED, not reduced: the dead `set_option backward.isDefEq.respectTransparency false in` marker was removed (it was recorded NOT load-bearing by port-ledger-hygiene-1; module and full build green without it), but the `.implicit` re-check still fails on a Mathlib constant only: the rewrite by `aug₀_barResolution_eq_aug₀_bar` matches `aug₀ A (barResolution k G)` (domain `(barResolution k G).complex.coinvariantsTensorObj A`) against `aug₀_bar A` (domain `(barComplex k G).coinvariantsTensorObj A`), equal only by unfolding Mathlib's plain `def Rep.barResolution`. seamcheck `needs_ours` = [] (.lake/seams-after2.json). Formerly the annotation `…::backward.isDefEq.respectTransparency=false::H0Iso_hom_eq_aug₀`.",
+  "task": "port-debt-profinitecohomology-homologybarresolutionbridge-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.HomologyBarResolutionBridge::upstream::barAug_linearizeMap": {
+  "cause": "upstream",
+  "needs": [
+   "Action.ofMulAction"
+  ],
+  "note": "Hidden row with no `CFT` constant in the load-bearing set (`needs_ours` = []); previously attributed to the `set_option backward.defeqAttrib.useBackward true in unif_hint …` block that followed it, which this task deleted (dead: module compiles without the hint and both `useBackward` flags). The term is Mathlib's `Representation.linearizeMap_single` at `(Action.diagonalSuccIsoTensorTrivial G m).inv`, whose carrier `(Action.leftRegular G).V ⊗ (Fin m → G)` reaches `Action.ofMulAction`'s `V` only by unfolding that plain Mathlib `def` (the local restatement exists precisely to state Mathlib's private helper at this spelling).",
+  "task": "port-debt-profinitecohomology-homologybarresolutionbridge-1",
+  "date": "2026-10-04"
  },
  "CFT.ProfiniteCohomology.HomologyIndIsoBaseCoinvariants::backward.isDefEq.respectTransparency=false::H0π_comp_indIso_zero_hom_comp_H0Iso_hom": {
   "cause": "upstream",

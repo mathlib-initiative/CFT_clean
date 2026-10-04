@@ -418,7 +418,7 @@ private theorem tateProfinite_zero_eq_zero_of_projA_U (j : A ⟶ A'') (hA : IsLe
   refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
     LinearMap.zero_apply]
-  obtain ⟨S, hcof, hSsurj⟩ := h
+  obtain ⟨S, hcof, hSsurj⟩ := exists_cofinal_unNormImageSurj A A'' j h
   set w := (tateProfiniteZeroIsoQuot A hA).hom.hom (fmap.hom z) with hw
   obtain ⟨c, hc⟩ := Submodule.Quotient.mk_surjective
     ((universalNorms A).comap (invariants A.ρ).subtype) w
@@ -443,17 +443,19 @@ private theorem tateProfinite_zero_eq_zero_of_projA_U (j : A ⟶ A'') (hA : IsLe
   refine ⟨layerNorm A V ((layerUniversalNorms A V).subtype y),
     LinearMap.mem_range_self _ _, ?_⟩
   rw [← hy]
-  rfl
+  simp only [Submodule.subtype_apply]
+  exact (unLayerNorm_coe A V y).symm
 
 /-- **Terminal-snake core composite-zero** `tateδZero ≫ Θ⁰(i) = 0` (residual `i`-side):
 the limit connecting map vanishes after every cofinal snake-target projection
 (`unSnakeδFactored_U_comp_snakeTargetInducedMap`), and the `A`-side layer projections are
 jointly monic (`tateProfinite_zero_eq_zero_of_projA_U`).  Extracted from
 `tateδLES_comp_tateLESMapι` (PORT_STANDARD.md §3 rule 6). -/
--- Long proof (≈52 lines); three questions (PORT_STANDARD.md §3 rule 6):
--- * Necessary?  Two steps: the per-layer vanishing `hzero` (one `limMap_π` rewrite and the
---   abstract `legTargetZero`, whose argument list is the bulk) and the joint-monicity
---   reduction through `tateProfinite_zero_eq_zero_of_projA_U` (already extracted).
+-- Long proof (≈42 lines); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Necessary?  Two steps: the per-layer vanishing `hzero` (one `limMap_π` rewrite, the
+--   equation lemmas of `unSnakeδFactoredLimit`/`unSnakeTargetProj`, and the abstract
+--   `legTargetZero`) and the joint-monicity reduction through
+--   `tateProfinite_zero_eq_zero_of_projA_U` (already extracted).
 -- * Lemma to extract / construction to fix?  No further general lemma: `legTargetZero` is
 --   the abstract core; the remaining text names the limit isos explicitly.
 -- * Suboptimal or circular?  No.
@@ -481,20 +483,10 @@ private theorem tateδZero_comp_tateProfiniteMap_zero :
             unSnakeTargetDiagram A' A A'' i j hij hexact hmono) ⟨U, hU⟩
         ≫ snakeTargetInducedMap A' A A'' i j hij hexact hmono U hU = 0 := by
       rw [← Category.assoc, limMap_π, Category.assoc, hleg', comp_zero]
-    -- assemble via the abstract leg combinator; the conclusion defeq-matches
-    -- `unSnakeδFactoredLimit ≫ unSnakeTargetProj ⟨U,hU⟩ ≫ snakeTargetInducedMap`.
-    exact legTargetZero
-      (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-          ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
-      (limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono))
-      (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-          (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)).hom
-      (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
-          (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)).inv
-      (limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-          unSnakeTargetDiagram A' A A'' i j hij hexact hmono) ⟨U, hU⟩)
-      (snakeTargetInducedMap A' A A'' i j hij hexact hmono U hU)
-      hpi (Iso.hom_inv_id _)
+    -- assemble via the abstract leg combinator, after exposing
+    -- `unSnakeδFactoredLimit` and `unSnakeTargetProj` through their equation lemmas.
+    rw [unSnakeδFactoredLimit, unSnakeTargetProj]
+    exact legTargetZero _ _ _ _ _ _ hpi (Iso.hom_inv_id _)
   have hz : tateδZero A' A A'' i j hij hexact hmono hA' hA hA'' hi hj h
       = (tateδZeroSnakeSourceIso A'' hA'').hom
         ≫ unSnakeδFactoredLimit A' A A'' i j hij hexact hmono h
@@ -595,7 +587,8 @@ private theorem unSurjColumnδCone_lift_comp_tateProfiniteMap_zero (n : ℤ) (hn
       U.obj)
     (Iso.inv_hom_id _) hpreRes
     (limit.lift_π (unSurjColumnδCone A' A A'' i j hij hexact hmono n hn hn1) U)
-    (unSurjColumnδFlex'_comp_fmap A' A A'' i j hij hexact hmono U.obj U.2 n)
+    (by rw [unSurjColumnResidualCoeff]
+        exact unSurjColumnδFlex'_comp_fmap A' A A'' i j hij hexact hmono U.obj U.2 n)
 
 -- blueprint.tex cf:tate-les-lc(i) (composite-zero at the node Θⁿ⁺¹(G,A'), n ≤ -1)
 /-- **Composite-zero at `Θⁿ⁺¹(G,A')`** (`cf:tate-les-lc`(i)): the connecting map

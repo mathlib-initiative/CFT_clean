@@ -407,7 +407,20 @@ theorem shiftUpChange_comp_fixedIncl_eq {V' V : Subgroup G} [V.Normal] [V'.Norma
     ((Rep.resFunctor q).map (cokernel.π (shiftUpHom (Rep.quotientToInvariants B V))))).1 ?_
   rw [← Category.assoc, cokernelπ_shiftUpChange, Category.assoc, cokernelπ_shiftUpMap]
   refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun x => ?_))
-  exact (layerInfResSESbX2RawFull_fac B h x).symm
+  -- Pointwise, through the API lemmas `indChange_hom_apply` / `indMap_hom_apply`: the
+  -- induced change map followed by `indMap (fixedIncl h)` is `layerInfResSESaX2Raw`.
+  have hx : (CFT.Foundations.indMap (fixedIncl (A := B) h)).hom
+      ((indChange q (Rep.quotientToInvariants B V)).hom x) = layerInfResSESaX2Raw B h x := by
+    funext τ
+    rw [CFT.Foundations.indMap_hom_apply, CFT.Foundations.indChange_hom_apply,
+      layerInfResSESaX2Raw_apply]
+    rfl
+  simp only [Representation.IntertwiningMap.toLinearMap_apply, Rep.hom_comp,
+    Representation.IntertwiningMap.comp_apply]
+  rw [hx]
+  have hf := layerInfResSESbX2RawFull_fac B h x
+  rw [← layerInfResShiftCoeffIncl_hom_toLinearMap] at hf
+  exact hf.symm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **RIGHT-term transition vs. kernel inclusion (layer form).**  The hand-built

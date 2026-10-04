@@ -126,6 +126,7 @@ theorem tateProfiniteZeroPSylow_padic_bridge_map_naturality
     ZeroHom.coe_mk] at h
   exact h.symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The `p`-divisible (infinite pro-`p`-Sylow) branch.** When
 `hG : ∀ n, ∃ V, p^n ∣ #(G/V)` holds (equivalently the pro-`p`-Sylow of `G` is
 infinite), the seam forward inclusion follows from the `⊗ ℤ_p` padic seam

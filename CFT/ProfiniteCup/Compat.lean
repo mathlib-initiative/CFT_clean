@@ -3520,6 +3520,220 @@ theorem profiniteCup_delta_both_pos_seam
   · congr!
     first | rfl | exact Subsingleton.elim _ _
 
+omit [TotallyDisconnectedSpace G] in
+/-- **L1 positive peel of the braided right cup over the `S` factor** (step `hE1` of
+`profiniteCup_delta_both_pos_neg`). At a layer `W ≤ US`, precomposing the
+`δPos_S`-peeled braided cup `bswR` with the coprojection on the `S.X₃` factor equals the
+finite-layer connecting map followed by the braided finite-layer cup, read on the `T.X₃`
+factor through `tateProfiniteπ`: the colimit peel `tateProfiniteι_comp_δPos` followed by
+the finite-layer characterization `hbswR` of `bswR`. -/
+private lemma bswR_pos_peel
+    (S T : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (C : Rep ℤ G)
+    (φ_right : S.X₁ ⊗ T.X₃ ⟶ C) (US : OpenNormalSubgroup G)
+    (hS₁ : IsFixedBy S.X₁ (US : Subgroup G)) (hS₂ : IsFixedBy S.X₂ (US : Subgroup G))
+    (hS₃ : IsFixedBy S.X₃ (US : Subgroup G))
+    (m q : ℤ) (hmq : m + q = 2) (hmreg : 2 ≤ m) (hn_s : ¬ m ≤ 0)
+    (bswR : tateProfinite T.X₃ (q - 1) ⊗ tateProfinite S.X₁ (m + 1) ⟶
+        tateProfinite C ((q - 1) + (m + 1)))
+    (hbswR : ∀ U : OpenNormalSubgroup G,
+      MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (q - 1)))
+          (tateProfiniteι S.X₁ (m + 1) (by omega) U) ≫ bswR =
+        MonoidalCategory.tensorHom (tateProfiniteπ T.X₃ (q - 1) (by omega) U)
+            (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₁ (U : Subgroup G)) (m + 1).toNat)) ≫
+          profiniteLayerCup T.X₃ S.X₁ C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (q - 1) (m + 1)
+              (by omega) (by omega) U ≫
+            tateProfiniteι C ((q - 1) + (m + 1)) (by omega) U)
+    (W : OpenNormalSubgroup G) (hWS : W ≤ US) :
+    MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (q - 1)))
+        (tateProfiniteι S.X₃ m hn_s W) ≫
+      (((-1 : ℤ) ^ ((m + 1) * (q - 1)).natAbs) •
+        (MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (q - 1)))
+            (tateProfiniteδPos S hS US hS₁ hS₂ hS₃ m (by omega)) ≫
+          bswR ≫ eqToHom (congrArg (tateProfinite C)
+            (show (q - 1) + (m + 1) = m + q from by ring))))
+    = ((-1 : ℤ) ^ ((m + 1) * (q - 1)).natAbs) •
+        (MonoidalCategory.tensorHom (tateProfiniteπ T.X₃ (q - 1) (by omega) W)
+            (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)) ≫
+          (MonoidalCategory.tensorHom
+              (𝟙 (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1)))
+              ((finiteLayerConnectingNatTrans S hS US hS₁ hS₂ hS₃ m (by omega)).app
+                  (Opposite.op ⟨W, hWS⟩)) ≫
+            profiniteLayerCup T.X₃ S.X₁ C ((β_ T.X₃ S.X₁).hom ≫ φ_right)
+                (q - 1) (m + 1) (by omega) (by omega) W ≫
+              eqToHom (congrArg
+                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                    d.toNat)
+                (show (q - 1) + (m + 1) = m + q from by ring))) ≫
+            tateProfiniteι C (m + q) (by omega) W) := by
+  -- L1 positive peel `ι_{S.X₃} ≫ δPos_S = .app ≫ ι_{S.X₁ (m+1)}`
+  -- (`tateProfiniteι_comp_δPos`), then split off the `.app` factor. The bare composite `.app
+  -- ≫ ι_{S.X₁}` carries the intermediate object `(restrictedFiniteLayerSystem …).obj …`,
+  -- defeq but NOT syntactically the `groupCohomology (Rep.quotientToInvariants S.X₁ W)
+  -- (m+1).toNat` domain of the fresh `ι_{S.X₁}`, so a plain `rw`-split cannot match it and an
+  -- `erw` defeq-split `whnf`-loops over the giant profinite objects.  We insert the genuine
+  -- (defeq) equality `hbridgeEq` between the `.app` codomain and the `ι_{S.X₁}` domain
+  -- as an `eqToHom` bridge: `.app ≫ eqToHom hbridgeEq` has codomain SYNTACTICALLY equal
+  -- to `ι_{S.X₁}`'s domain, so the `tensorHom_comp_id_snd` / `id_tensorHom_comp_tensorHom_id`
+  -- `rw`-splits match by cheap syntactic keying.  `eqToHom hbridgeEq` is a defeq cast, so
+  -- the final `rfl` reconciles the `.app ≫ eqToHom` forms with the committed bare-`.app` RHS.
+  have hbridgeEq :
+      (restrictedFiniteLayerSystem S.X₁ US (m + 1).toNat).obj (Opposite.op ⟨W, hWS⟩)
+        = groupCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1).toNat :=
+            rfl
+  -- Companion domain-side bridge (`.app`'s domain vs the `ι_{S.X₃}` domain), so `hpeel`
+  -- is an equation between morphisms with the SAME (syntactic) domain and codomain,
+  -- keeping the ambient `tensorHom` well-keyed for the `rw`-split.
+  have hbridgeEqDom :
+      groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat
+        = (restrictedFiniteLayerSystem S.X₃ US m.toNat).obj (Opposite.op ⟨W, hWS⟩) := rfl
+  have hpeel : tateProfiniteι S.X₃ m hn_s W ≫
+        tateProfiniteδPos S hS US hS₁ hS₂ hS₃ m (by omega)
+      = (eqToHom hbridgeEqDom ≫
+          (finiteLayerConnectingNatTrans S hS US hS₁ hS₂ hS₃ m (by omega)).app
+            (Opposite.op ⟨W, hWS⟩) ≫ eqToHom hbridgeEq) ≫
+          tateProfiniteι S.X₁ (m + 1) (by omega) W := by
+    rw [tateProfiniteι_comp_δPos S hS US hS₁ hS₂ hS₃ m (by omega) W hWS]
+    rfl
+  rw [Preadditive.comp_zsmul]
+  congr 1
+  rw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (q - 1)))
+        (tateProfiniteι S.X₃ m hn_s W)),
+    MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp, hpeel,
+    tensorHom_comp_id_snd (𝟙 (tateProfinite T.X₃ (q - 1)))
+      (eqToHom hbridgeEqDom ≫
+        (finiteLayerConnectingNatTrans S hS US hS₁ hS₂ hS₃ m (by omega)).app
+          (Opposite.op ⟨W, hWS⟩) ≫ eqToHom hbridgeEq)
+      (tateProfiniteι S.X₁ (m + 1) (by omega) W)]
+  simp only [Category.assoc]
+  rw [reassoc_of% (hbswR W)]
+  rw [tateProfiniteι_deg_cast C (show (q - 1) + (m + 1) = m + q from by ring)
+    (by omega) (by omega) W]
+  rw [reassoc_of% (id_tensorHom_comp_tensorHom_id
+    (tateProfiniteπ T.X₃ (q - 1) (by omega) W)
+    (eqToHom hbridgeEqDom ≫
+      (finiteLayerConnectingNatTrans S hS US hS₁ hS₂ hS₃ m (by omega)).app
+        (Opposite.op ⟨W, hWS⟩) ≫ eqToHom hbridgeEq))]
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
+-- `respectTransparency false`: the peel composes `tateProfiniteπ` with the finite-layer Tate
+-- connecting map across the `(tateCohomologyFunctor _).obj (Rep.quotientToInvariants _ W)` vs
+-- `tateCohomology (T.map (quotientToInvariantsFunctor W)).Xⱼ` boundary, which the
+-- `comp_tensorHom_id_fst` rewrites only match at default transparency.
+set_option backward.isDefEq.respectTransparency false in
+/-- **L1 negative peel of the braided left cup over the `T` factor** (step `hE2` of
+`profiniteCup_delta_both_pos_neg`). At a layer `W ≤ UT`, precomposing the
+`δNeg_T`-peeled braided cup `bswL` with the coprojection on the `S.X₃` factor equals the
+finite-layer Tate connecting map followed by the braided finite-layer cup, read on the
+`T.X₃` factor through `tateProfiniteπ`: the finite-layer characterization `hbswL`, the
+limit peel `tateProfiniteδNeg_comp_π` and the degree-cast reconciliation of the cup. -/
+private lemma bswL_neg_peel
+    (S T : ShortComplex (Rep ℤ G)) (hT : T.ShortExact) (C : Rep ℤ G)
+    (φ_left : S.X₃ ⊗ T.X₁ ⟶ C) (UT : OpenNormalSubgroup G)
+    (hT₁ : IsFixedBy T.X₁ (UT : Subgroup G)) (hT₂ : IsFixedBy T.X₂ (UT : Subgroup G))
+    (hT₃ : IsFixedBy T.X₃ (UT : Subgroup G))
+    (m q : ℤ) (hmq : m + q = 2) (hmreg : 2 ≤ m) (hn_s : ¬ m ≤ 0)
+    (bswL : tateProfinite T.X₁ q ⊗ tateProfinite S.X₃ m ⟶ tateProfinite C (q + m))
+    (hbswL : ∀ U : OpenNormalSubgroup G,
+      MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₁ q))
+          (tateProfiniteι S.X₃ m (by omega) U) ≫ bswL =
+        MonoidalCategory.tensorHom (tateProfiniteπ T.X₁ q (by omega) U)
+            (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (U : Subgroup G)) m.toNat)) ≫
+          profiniteLayerCup T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left) q m
+              (by omega) (by omega) U ≫
+            tateProfiniteι C (q + m) (by omega) U)
+    (W : OpenNormalSubgroup G) (hWT : W ≤ UT) :
+    MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (q - 1)))
+        (tateProfiniteι S.X₃ m hn_s W) ≫
+      (((-1 : ℤ) ^ m.natAbs) • ((-1 : ℤ) ^ (m * q).natAbs) •
+        (MonoidalCategory.tensorHom
+            (tateProfiniteδNeg T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) ≫
+              eqToHom (congrArg (tateProfinite T.X₁) (show (q - 1) + 1 = q from by ring)))
+            (𝟙 (tateProfinite S.X₃ m)) ≫
+          bswL ≫ eqToHom (congrArg (tateProfinite C)
+            (show q + m = m + q from by ring))))
+    = ((-1 : ℤ) ^ m.natAbs) • ((-1 : ℤ) ^ (m * q).natAbs) •
+        (MonoidalCategory.tensorHom (tateProfiniteπ T.X₃ (q - 1) (by omega) W)
+            (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)) ≫
+          (MonoidalCategory.tensorHom
+              (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT) (q - 1))
+              (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)) ≫
+            profiniteLayerCup T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left)
+                ((q - 1) + 1) m (by omega) (by omega) W ≫
+              eqToHom (congrArg
+                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                    d.toNat)
+                (show ((q - 1) + 1) + m = m + q from by ring))) ≫
+            tateProfiniteι C (m + q) (by omega) W) := by
+  -- Peel the two graded-comm scalars `cm`, `cL`.
+  rw [Preadditive.comp_zsmul, Preadditive.comp_zsmul]
+  congr 2
+  -- L1 interchange: move the coprojection `ι S.X₃` (second slot) past the
+  -- first-slot `δNeg_T ≫ e_T`, so `(𝟙 ⊗ ι) ≫ ((δNeg ≫ e_T) ⊗ 𝟙)` becomes
+  -- `((δNeg ≫ e_T) ⊗ 𝟙) ≫ (𝟙 ⊗ ι)`.
+  rw [reassoc_of% (id_tensorHom_comp_tensorHom_id
+      (tateProfiniteδNeg T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) ≫
+        eqToHom (congrArg (tateProfinite T.X₁) (show (q - 1) + 1 = q from by ring)))
+      (tateProfiniteι S.X₃ m hn_s W))]
+  -- Apply the braided cup L1 characterization `hbswL W` (Tate factor `T.X₁`
+  -- first, positive factor `S.X₃` second).
+  rw [reassoc_of% (hbswL W)]
+  -- Fuse `((δNeg ≫ e_T) ⊗ 𝟙) ≫ (π_{T.X₁} ⊗ 𝟙)` into a single first-slot map.
+  rw [← Category.assoc (MonoidalCategory.tensorHom
+        (tateProfiniteδNeg T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) ≫
+          eqToHom (congrArg (tateProfinite T.X₁) (show (q - 1) + 1 = q from by ring)))
+        (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat))),
+    MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id]
+  -- Move `e_T` past the limit projection `π_{T.X₁}` (`tateProfiniteπ_deg_cast`):
+  -- `e_T ≫ π_{T.X₁ q}` becomes `π_{T.X₁ ((q-1)+1)} ≫ e'`.
+  rw [Category.assoc (tateProfiniteδNeg T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega))
+        (eqToHom (congrArg (tateProfinite T.X₁) (show (q - 1) + 1 = q from by ring)))
+        (tateProfiniteπ T.X₁ q (by omega) W),
+    tateProfiniteπ_deg_cast T.X₁ (show (q - 1) + 1 = q from by ring)
+      (by omega) (by omega) W]
+  -- Peel `δNeg_T` against the projection: `δNeg_T ≫ π_{T.X₁ ((q-1)+1)}` becomes
+  -- `π_{T.X₃ (q-1)} ≫ tateδ_T (q-1)` (`tateProfiniteδNeg_comp_π`).
+  rw [reassoc_of% (tateProfiniteδNeg_comp_π T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)
+      ⟨W, hWT⟩)]
+  -- `reassoc_of%` leaves the first slot left-associated as `(π_{T.X₃} ≫ tateδ_T) ≫ e'`;
+  -- split off the trailing `e'` first, then split `π_{T.X₃} ≫ tateδ_T`.
+  rw [comp_tensorHom_id_fst (tateProfiniteπ T.X₃ (q - 1) (by omega) W)
+      (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT) (q - 1) ≫
+        eqToHom (congrArg (fun d : ℤ =>
+          (_root_.tateCohomologyFunctor d).obj
+              (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
+          (show (q - 1) + 1 = q from by ring)))
+      (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)),
+    comp_tensorHom_id_fst (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT)
+        (q - 1))
+      (eqToHom (congrArg (fun d : ℤ =>
+        (_root_.tateCohomologyFunctor d).obj (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
+        (show (q - 1) + 1 = q from by ring)))
+      (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat))]
+  -- Reconcile the braided cup degree `q` with the committed RHS degree
+  -- `(q-1)+1`: absorb the residual `e'` degree cast into the cup.
+  have hcupL_cast : ∀ (a : ℤ) (hae : (q - 1) + 1 = a) (hqa : 1 ≤ a + m),
+      MonoidalCategory.tensorHom
+          (eqToHom (congrArg (fun d : ℤ =>
+            (_root_.tateCohomologyFunctor d).obj
+                (Rep.quotientToInvariants T.X₁ (W : Subgroup G))) hae))
+          (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)) ≫
+        profiniteLayerCup T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left) a m (by omega) hqa W
+      = profiniteLayerCup T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left) ((q - 1) + 1) m
+            (by omega) (by omega) W ≫
+          eqToHom (congrArg (fun d : ℤ =>
+              groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) d.toNat)
+            (show ((q - 1) + 1) + m = a + m from by rw [hae])) := by
+    intro a hae hqa
+    subst hae
+    simp
+  simp only [Category.assoc]
+  rw [reassoc_of% (hcupL_cast q (show (q - 1) + 1 = q from by ring) (by omega))]
+  -- Collapse the trailing target degree casts through `ι_C`.
+  rw [tateProfiniteι_deg_cast C (show q + m = m + q from by ring)
+      (by omega) (by omega) W]
+  simp only [eqToHom_trans_assoc]
+
 set_option maxHeartbeats 800000 in
 -- `respectTransparency false`: the negative L1 peel of `bswL` composes `tateProfiniteπ`
 -- with the finite-layer `tateδ` across the `Ĥ = H` / `Rep.quotientToInvariants` vs `(T.map …)`
@@ -3662,170 +3876,12 @@ theorem profiniteCup_delta_both_pos_neg
       have hL2 := profiniteLayerCup_delta_both_pos_neg S T hS hT C φ φ_right φ_left
         hann hleft hright US UT hS₁ hS₂ hS₃ hT₁ hT₂ hT₃ m q hmq (by omega) W hWS hWT
       -- **L1 positive peel** of the right (braided) cup `bswR` over the `S.X₁` factor.
-      have hE1 :
-          MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (q - 1)))
-              (tateProfiniteι S.X₃ m hn_s W) ≫
-            (((-1 : ℤ) ^ ((m + 1) * (q - 1)).natAbs) •
-              (MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (q - 1)))
-                  (tateProfiniteδPos S hS US hS₁ hS₂ hS₃ m (by omega)) ≫
-                bswR ≫ eqToHom (congrArg (tateProfinite C)
-                  (show (q - 1) + (m + 1) = m + q from by ring))))
-          = ((-1 : ℤ) ^ ((m + 1) * (q - 1)).natAbs) •
-              (MonoidalCategory.tensorHom (tateProfiniteπ T.X₃ (q - 1) (by omega) W)
-                  (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)) ≫
-                (MonoidalCategory.tensorHom
-                    (𝟙 (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) (q - 1)))
-                    ((finiteLayerConnectingNatTrans S hS US hS₁ hS₂ hS₃ m (by omega)).app
-                        (Opposite.op ⟨W, hWS⟩)) ≫
-                  profiniteLayerCup T.X₃ S.X₁ C ((β_ T.X₃ S.X₁).hom ≫ φ_right)
-                      (q - 1) (m + 1) (by omega) (by omega) W ≫
-                    eqToHom (congrArg
-                      (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
-                          d.toNat)
-                      (show (q - 1) + (m + 1) = m + q from by ring))) ≫
-                  tateProfiniteι C (m + q) (by omega) W) := by
-        -- L1 positive peel `ι_{S.X₃} ≫ δPos_S = .app ≫ ι_{S.X₁ (m+1)}`
-        -- (`tateProfiniteι_comp_δPos`), then split off the `.app` factor. The bare composite `.app
-        -- ≫ ι_{S.X₁}` carries the intermediate object `(restrictedFiniteLayerSystem …).obj …`,
-        -- defeq but NOT syntactically the `groupCohomology (Rep.quotientToInvariants S.X₁ W)
-        -- (m+1).toNat` domain of the fresh `ι_{S.X₁}`, so a plain `rw`-split cannot match it and an
-        -- `erw` defeq-split `whnf`-loops over the giant profinite objects.  We insert the genuine
-        -- (defeq) equality `hbridgeEq` between the `.app` codomain and the `ι_{S.X₁}` domain
-        -- as an `eqToHom` bridge: `.app ≫ eqToHom hbridgeEq` has codomain SYNTACTICALLY equal
-        -- to `ι_{S.X₁}`'s domain, so the `tensorHom_comp_id_snd` / `id_tensorHom_comp_tensorHom_id`
-        -- `rw`-splits match by cheap syntactic keying.  `eqToHom hbridgeEq` is a defeq cast, so
-        -- the final `rfl` reconciles the `.app ≫ eqToHom` forms with the committed bare-`.app` RHS.
-        have hbridgeEq :
-            (restrictedFiniteLayerSystem S.X₁ US (m + 1).toNat).obj (Opposite.op ⟨W, hWS⟩)
-              = groupCohomology (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1).toNat :=
-                  rfl
-        -- Companion domain-side bridge (`.app`'s domain vs the `ι_{S.X₃}` domain), so `hpeel`
-        -- is an equation between morphisms with the SAME (syntactic) domain and codomain,
-        -- keeping the ambient `tensorHom` well-keyed for the `rw`-split.
-        have hbridgeEqDom :
-            groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat
-              = (restrictedFiniteLayerSystem S.X₃ US m.toNat).obj (Opposite.op ⟨W, hWS⟩) := rfl
-        have hpeel : tateProfiniteι S.X₃ m hn_s W ≫
-              tateProfiniteδPos S hS US hS₁ hS₂ hS₃ m (by omega)
-            = (eqToHom hbridgeEqDom ≫
-                (finiteLayerConnectingNatTrans S hS US hS₁ hS₂ hS₃ m (by omega)).app
-                  (Opposite.op ⟨W, hWS⟩) ≫ eqToHom hbridgeEq) ≫
-                tateProfiniteι S.X₁ (m + 1) (by omega) W := by
-          rw [tateProfiniteι_comp_δPos S hS US hS₁ hS₂ hS₃ m (by omega) W hWS]
-          rfl
-        rw [Preadditive.comp_zsmul]
-        congr 1
-        rw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (q - 1)))
-              (tateProfiniteι S.X₃ m hn_s W)),
-          MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp, hpeel,
-          tensorHom_comp_id_snd (𝟙 (tateProfinite T.X₃ (q - 1)))
-            (eqToHom hbridgeEqDom ≫
-              (finiteLayerConnectingNatTrans S hS US hS₁ hS₂ hS₃ m (by omega)).app
-                (Opposite.op ⟨W, hWS⟩) ≫ eqToHom hbridgeEq)
-            (tateProfiniteι S.X₁ (m + 1) (by omega) W)]
-        simp only [Category.assoc]
-        rw [reassoc_of% (hbswR W)]
-        rw [tateProfiniteι_deg_cast C (show (q - 1) + (m + 1) = m + q from by ring)
-          (by omega) (by omega) W]
-        rw [reassoc_of% (id_tensorHom_comp_tensorHom_id
-          (tateProfiniteπ T.X₃ (q - 1) (by omega) W)
-          (eqToHom hbridgeEqDom ≫
-            (finiteLayerConnectingNatTrans S hS US hS₁ hS₂ hS₃ m (by omega)).app
-              (Opposite.op ⟨W, hWS⟩) ≫ eqToHom hbridgeEq))]
-        rfl
+      have hE1 := bswR_pos_peel S T hS C φ_right US hS₁ hS₂ hS₃ m q hmq hmreg hn_s bswR hbswR
+        W hWS
       -- **L1 negative peel** of the left (braided) cup `bswL` over the `T.X₃` factor,
       -- reconciling the `(q-1)+1` vs `q` degree cast between `δNeg_T` and `bswL`.
-      have hE2 :
-          MonoidalCategory.tensorHom (𝟙 (tateProfinite T.X₃ (q - 1)))
-              (tateProfiniteι S.X₃ m hn_s W) ≫
-            (((-1 : ℤ) ^ m.natAbs) • ((-1 : ℤ) ^ (m * q).natAbs) •
-              (MonoidalCategory.tensorHom
-                  (tateProfiniteδNeg T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) ≫
-                    eqToHom (congrArg (tateProfinite T.X₁) (show (q - 1) + 1 = q from by ring)))
-                  (𝟙 (tateProfinite S.X₃ m)) ≫
-                bswL ≫ eqToHom (congrArg (tateProfinite C)
-                  (show q + m = m + q from by ring))))
-          = ((-1 : ℤ) ^ m.natAbs) • ((-1 : ℤ) ^ (m * q).natAbs) •
-              (MonoidalCategory.tensorHom (tateProfiniteπ T.X₃ (q - 1) (by omega) W)
-                  (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)) ≫
-                (MonoidalCategory.tensorHom
-                    (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT) (q - 1))
-                    (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)) ≫
-                  profiniteLayerCup T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left)
-                      ((q - 1) + 1) m (by omega) (by omega) W ≫
-                    eqToHom (congrArg
-                      (fun d : ℤ => groupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
-                          d.toNat)
-                      (show ((q - 1) + 1) + m = m + q from by ring))) ≫
-                  tateProfiniteι C (m + q) (by omega) W) := by
-        -- Peel the two graded-comm scalars `cm`, `cL`.
-        rw [Preadditive.comp_zsmul, Preadditive.comp_zsmul]
-        congr 2
-        -- L1 interchange: move the coprojection `ι S.X₃` (second slot) past the
-        -- first-slot `δNeg_T ≫ e_T`, so `(𝟙 ⊗ ι) ≫ ((δNeg ≫ e_T) ⊗ 𝟙)` becomes
-        -- `((δNeg ≫ e_T) ⊗ 𝟙) ≫ (𝟙 ⊗ ι)`.
-        rw [reassoc_of% (id_tensorHom_comp_tensorHom_id
-            (tateProfiniteδNeg T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) ≫
-              eqToHom (congrArg (tateProfinite T.X₁) (show (q - 1) + 1 = q from by ring)))
-            (tateProfiniteι S.X₃ m hn_s W))]
-        -- Apply the braided cup L1 characterization `hbswL W` (Tate factor `T.X₁`
-        -- first, positive factor `S.X₃` second).
-        rw [reassoc_of% (hbswL W)]
-        -- Fuse `((δNeg ≫ e_T) ⊗ 𝟙) ≫ (π_{T.X₁} ⊗ 𝟙)` into a single first-slot map.
-        rw [← Category.assoc (MonoidalCategory.tensorHom
-              (tateProfiniteδNeg T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) ≫
-                eqToHom (congrArg (tateProfinite T.X₁) (show (q - 1) + 1 = q from by ring)))
-              (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat))),
-          MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id]
-        -- Move `e_T` past the limit projection `π_{T.X₁}` (`tateProfiniteπ_deg_cast`):
-        -- `e_T ≫ π_{T.X₁ q}` becomes `π_{T.X₁ ((q-1)+1)} ≫ e'`.
-        rw [Category.assoc (tateProfiniteδNeg T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega))
-              (eqToHom (congrArg (tateProfinite T.X₁) (show (q - 1) + 1 = q from by ring)))
-              (tateProfiniteπ T.X₁ q (by omega) W),
-          tateProfiniteπ_deg_cast T.X₁ (show (q - 1) + 1 = q from by ring)
-            (by omega) (by omega) W]
-        -- Peel `δNeg_T` against the projection: `δNeg_T ≫ π_{T.X₁ ((q-1)+1)}` becomes
-        -- `π_{T.X₃ (q-1)} ≫ tateδ_T (q-1)` (`tateProfiniteδNeg_comp_π`).
-        rw [reassoc_of% (tateProfiniteδNeg_comp_π T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)
-            ⟨W, hWT⟩)]
-        -- `reassoc_of%` leaves the first slot left-associated as `(π_{T.X₃} ≫ tateδ_T) ≫ e'`;
-        -- split off the trailing `e'` first, then split `π_{T.X₃} ≫ tateδ_T`.
-        rw [comp_tensorHom_id_fst (tateProfiniteπ T.X₃ (q - 1) (by omega) W)
-            (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT) (q - 1) ≫
-              eqToHom (congrArg (fun d : ℤ =>
-                (_root_.tateCohomologyFunctor d).obj
-                    (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
-                (show (q - 1) + 1 = q from by ring)))
-            (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)),
-          comp_tensorHom_id_fst (TateCohomology.δ (layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT)
-              (q - 1))
-            (eqToHom (congrArg (fun d : ℤ =>
-              (_root_.tateCohomologyFunctor d).obj (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
-              (show (q - 1) + 1 = q from by ring)))
-            (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat))]
-        -- Reconcile the braided cup degree `q` with the committed RHS degree
-        -- `(q-1)+1`: absorb the residual `e'` degree cast into the cup.
-        have hcupL_cast : ∀ (a : ℤ) (hae : (q - 1) + 1 = a) (hqa : 1 ≤ a + m),
-            MonoidalCategory.tensorHom
-                (eqToHom (congrArg (fun d : ℤ =>
-                  (_root_.tateCohomologyFunctor d).obj
-                      (Rep.quotientToInvariants T.X₁ (W : Subgroup G))) hae))
-                (𝟙 (groupCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m.toNat)) ≫
-              profiniteLayerCup T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left) a m (by omega) hqa W
-            = profiniteLayerCup T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left) ((q - 1) + 1) m
-                  (by omega) (by omega) W ≫
-                eqToHom (congrArg (fun d : ℤ =>
-                    groupCohomology (Rep.quotientToInvariants C (W : Subgroup G)) d.toNat)
-                  (show ((q - 1) + 1) + m = a + m from by rw [hae])) := by
-          intro a hae hqa
-          subst hae
-          simp
-        simp only [Category.assoc]
-        rw [reassoc_of% (hcupL_cast q (show (q - 1) + 1 = q from by ring) (by omega))]
-        -- Collapse the trailing target degree casts through `ι_C`.
-        rw [tateProfiniteι_deg_cast C (show q + m = m + q from by ring)
-            (by omega) (by omega) W]
-        simp only [eqToHom_trans_assoc]
+      have hE2 := bswL_neg_peel S T hT C φ_left UT hT₁ hT₂ hT₃ m q hmq hmreg hn_s bswL hbswL
+        W hWT
       rw [Preadditive.comp_add, hE1, hE2]
       -- Sandwich the finite L2 identity by the shared `(π_{T.X₃} ⊗ 𝟙)` prefix and `ι_C`
       -- suffix, then close by the sign algebra `hsign`.

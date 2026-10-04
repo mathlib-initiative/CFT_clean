@@ -3,7 +3,7 @@ id: port-profinitecohomology-l34-1
 title: "Port 5 ProfiniteCohomology module(s), import level 34, slab 14: ContinuousInfResErrorLayerColim, ContinuousInfResRecSES, ContinuousInfResUSideColimitConjIntrinsic, SeamStabBridgeDelta, TateSeamH1TargetBridge"
 status: open
 priority: high
-depends_on: [port-classformations-l33-2, port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l03-1, port-profinitecohomology-l04-1, port-profinitecohomology-l08-2, port-profinitecohomology-l32-1, port-profinitecohomology-l33-1, port-ruling-contcohom-toprep]
+depends_on: [port-profinitecohomology-l34-1-1, port-classformations-l33-2, port-profinitecohomology-l01-2, port-profinitecohomology-l02-1, port-profinitecohomology-l02-2, port-profinitecohomology-l03-1, port-profinitecohomology-l04-1, port-profinitecohomology-l08-2, port-profinitecohomology-l32-1, port-profinitecohomology-l33-1, port-ruling-contcohom-toprep]
 summary: "Port 5 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
 description: |
   Slab 14 · chunk `port-profinitecohomology-l34-1` · import level 34 (all imports are already in this repository or in chunks this task depends on).
@@ -57,6 +57,33 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-06 session 1 (worker): 4 of 5 modules landed, green, 0 warnings, marker-free; ContinuousInfResRecSES split
+  to child task port-profinitecohomology-l34-1-1 (staged, fully ported and warning-free, at
+  tasks/sources/drafts/ContinuousInfResRecSES.lean; it needs ~28 per-definition verdicts — a session of its own).
+  This task closes once the child lands the module (nothing else remains here).
+  - Retired names: `fixedRep` → `Rep.quotientToInvariants` (ErrorLayerColim, RecSES, ConjIntrinsic, TateSeamH1TargetBridge);
+    `CFT.Foundations.map_hom_congr ?_ _ _ ?_ n` → `groupCohomology.map_congr ?_ ?_ n` (RecSES).
+  - Reshaped (CONTCOHOM_TOPREP §2): ConjIntrinsic (listed) and ErrorLayerColim (added to reshaped_modules.json: three
+    `hvanish1` hypotheses `(continuousCohomology k ↥U 1).obj X` → `continuousCohomology 1 X`). In ConjIntrinsic the
+    coefficient isos are built with `ConcreteCategory.ofHom` (TopRep), `fixedRepTop` → `relInvariantsFunctor`, the
+    `eqToHom` of `uSideQuotConj_coeff` → `resSquareCoeff` (as TransportInf's `hcoeff`), and the identification
+    `relInvariantsDiscreteModelIso` / `hSideCoeffIso` enters `uSideLayerQuotConj_ordinary` / `_layerTransport_match`
+    (it was the identity at port-source). New helper declarations: `uSideConj_rho_mem_relInvariants`,
+    `uSideQuotConj_contDesc`, `hSideCoeffIso_uSideLayer`, three private composition lemmas.
+  - Tagged `@[implicit_reducible]` (wrappers, verdict files written): errorLayer, layerInfResRawInfl,
+    invLimPrimaryStabEquiv, errorLayerModuleIsoObj, errorLayerModuleDiagramIso, errorLayerColimRepCocone,
+    errorLayerColimRepDesc, repRhoLinearEquiv, uSideConjContinuousMulEquiv, uSideConjCoeffIso,
+    uSideQuotConjContinuousMulEquiv, uSideQuotConjCoeffLinearEquiv, uSideQuotConjCoeffIso, ordEbar.
+  - erw kept: ConjIntrinsic `erw [Representation.IntertwiningMap.comp_apply]` (sweep_erw: rw fails).
+  Lessons:
+  - Next time, in a `where`-built iso whose `hom` has a `by` intertwining proof, never prove `hom_inv_id` with `ext`:
+    its unifier assigns the still-pending proof mvar of `hom` by proof irrelevance, and `hom`'s own tactic block then
+    fails with "No goals"; use `refine TopRep.hom_ext (ContIntertwiningMap.ext (ContinuousLinearMap.ext fun x => ?_))`.
+  - Next time a `map_comp`/`map_congr` step with `MonoidHom.id`/`ContinuousMonoidHom.id` times out (`whnf`) or fails
+    to `rw` at concrete coefficients (`res id X` vs `X`), state it once over free variables as a private lemma
+    and instantiate it: immediate there, and it removed a `respectTransparency false` marker downstream.
+  - Watch for seamcheck wall time on reshaped modules: 25 min for RecSES and ConjIntrinsic each (minimisation of
+    uncaptured rows, `min_ms_total` 836 s); run it per module in the background (`nohup … &`) while doing other work.
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 34).

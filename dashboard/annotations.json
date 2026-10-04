@@ -5707,16 +5707,16 @@
   "task": "port-profinitecohomology-l08-2",
   "date": "2026-10-02"
  },
- "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=800000::indIso_coinflation_corLayer_compat_functorForm_sealed": {
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=600000::indIso_coinflation_corLayer_compat_functorForm_sealed": {
   "cause": "construction",
   "needs": [
    "CFT.ProfiniteCohomology.corLayerIndCoeff"
   ],
-  "note": "Declared by its (inherited, measured 620961 hb) heartbeat marker; the scratch compile without it times out at `isDefEq`. The proof is `rw [groupHomology.functor_map]; exact …_sealed`, and the `exact` reconciles the functor-form and map-form carriers through one delta of the sealed core `corLayerIndCoeff` plus Mathlib's `groupHomology.functor`. `corLayerIndCoeff` is a deliberate seal (made `local irreducible` downstream), so tagging it is ruled out; verdict api-lemma (`corLayerIndCoeff_def`).",
-  "task": "port-profinitecohomology-l08-2",
-  "date": "2026-10-02"
+  "note": "Declared by its (inherited, measured 620961 hb) heartbeat marker; the scratch compile without it times out at `isDefEq`. The proof is `rw [groupHomology.functor_map]; exact …_sealed`, and the `exact` reconciles the functor-form and map-form carriers through one delta of the sealed core `corLayerIndCoeff` plus Mathlib's `groupHomology.functor`. `corLayerIndCoeff` is a deliberate seal (made `local irreducible` downstream), so tagging it is ruled out; verdict api-lemma (`corLayerIndCoeff_def`). Re-measured in task port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 after the `Rep.{u}` pin of `indUnitCoeff` / `corLayerCoinvIndShortComplex` (scratch copies .lake/scratch/HomologyIndIsoCoinf_*.lean, lakefile options passed): fails at 400000, passes at 500000 (`#count_heartbeats` 444668); bound 600000 (was 800000).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
+  "date": "2026-10-04"
  },
- "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxRecDepth=8000::toCoinvariantsMkQ_quotientToCoinvariantsIndCorLayerIso_eq_indChangeOfGroupMap": {
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxRecDepth=1000::toCoinvariantsMkQ_quotientToCoinvariantsIndCorLayerIso_eq_indChangeOfGroupMap": {
   "cause": "construction",
   "needs": [
    "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
@@ -5724,9 +5724,9 @@
    "Rep.indComp",
    "Rep.indFunctorCompIso"
   ],
-  "note": "Declared by its inherited `maxRecDepth 8000` marker (removing it: `maximum recursion depth has been reached` at the `change`, scratch compile). The proof closes by the generator formulas `quotientToCoinvariantsIndCorLayerIso_hom_mk`, `indBaseChangeUnderlying_indVmk`, `coinflationRelabelCoeff_hom_apply`; the `change` to the generator form unfolds the base-change composite. What-if with all CFT definitions allowed to unfold: still FAIL (Mathlib `Representation.Coinvariants`/`IndV` instances). Verdicts: api-lemma for all four.",
-  "task": "port-profinitecohomology-l08-2",
-  "date": "2026-10-02"
+  "note": "Declared by its inherited `maxRecDepth 8000` marker (removing it: `maximum recursion depth has been reached` at the `change`, scratch compile). The proof closes by the generator formulas `quotientToCoinvariantsIndCorLayerIso_hom_mk`, `indBaseChangeUnderlying_indVmk`, `coinflationRelabelCoeff_hom_apply`; the `change` to the generator form unfolds the base-change composite. What-if with all CFT definitions allowed to unfold: still FAIL (Mathlib `Representation.Coinvariants`/`IndV` instances). Verdicts: api-lemma for all four. Re-measured in task port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 after the `Rep.{u}` pin of `indUnitCoeff` / `corLayerCoinvIndShortComplex` (scratch copies .lake/scratch/HomologyIndIsoCoinf_*.lean, lakefile options passed): fails at the default 512, passes at 600; bound 1000 (was 8000).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
+  "date": "2026-10-04"
  },
  "CFT.ClassFormations.RestrictedDeflationNeg::backward.isDefEq.respectTransparency.types=false::moduleCatHomologyIso_hom_mkQ_of_π": {
   "cause": "upstream",
@@ -7222,11 +7222,6 @@
   ],
   "note": "Load-bearing set Mathlib-only after tagging transportTailNormalForm / transportTailCoeffR / transportTailTailShared / transportTailCoeffShared implicit_reducible (seamcheck before: those four ours + these two; after: these two). The folded `groupHomology.map_id_comp` chain mixes `(groupHomology.functor k _ n).map` with `groupHomology.map`, and `(quotientToCoinvariantsFunctor U).obj A` with `quotientToCoinvariants A U`. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
  },
- "CFT.ProfiniteCohomology.CorLayerCoeffTransportRep::maxHeartbeats=400000::transportTailCoeffR": {
-  "cause": "perf",
-  "needs": [],
-  "note": "Def-level heartbeat marker (invisible to seamcheck, annotated by hand per TechDebt §20): without it elaboration of the three-factor composite times out at `whnf` (200000) over the induced/coinvariants (co)domains; the six other heartbeat markers of the module were dead and removed (task port-profinitecohomology-l13-1)."
- },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::backward.isDefEq.respectTransparency.types=false::groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel": {
   "cause": "upstream",
   "needs": [
@@ -7554,14 +7549,16 @@
   ],
   "note": "Only Mathlib definitions load-bear (seamcheck: needs_ours = [], needs = [tateComplexFunctor, tateCohomologyFunctor]). The proof is the image of `tateCorLayerBridge_relabel_chain` under `HomologicalComplex.homologyFunctor`; the resulting equation is typed at `homologyFunctor.obj (tateComplex _)` while the statement is typed at `tateCohomology _ i`, a Mathlib abbrev for `(tateCohomologyFunctor i).obj _` with `tateCohomologyFunctor` a plain def. Fix upstream: a reducible identification of `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n`. Port task port-profinitecohomology-l23-1 (review round 2)."
  },
- "CFT.ProfiniteCohomology.TateCorLayerCoeffTransport::maxHeartbeats=800000::tateTransportTailPrefix_conj": {
+ "CFT.ProfiniteCohomology.TateCorLayerCoeffTransport::backward.isDefEq.respectTransparency=false::tateTransportTailPrefix_conj": {
   "cause": "construction",
   "needs": [
    "CFT.ProfiniteCohomology.corLayerIndCoeff",
    "groupHomology.functor",
    "Rep.quotientToCoinvariantsFunctor"
   ],
-  "note": "Declared by its (inherited, measured: 400000 whnf-times-out at the `map_comp` step) heartbeat marker. The `htp` step unseals the base-change iso through its rfl API lemmas (`quotientToCoinvariantsIndCorLayerShapiroIsoSealed_eq`, `quotientToCoinvariantsIndCorLayerIsoSealed_eq`) and closes with term-mode `Functor.map_comp`; the residual is one delta of the deliberate seal `corLayerIndCoeff` (verdict api-lemma, port-profinitecohomology-l08-2: the seal is the point, its rfl lemmas are already used here) plus the Mathlib `groupHomology.functor`/`quotientToCoinvariantsFunctor` middle object, which no CFT tag can remove (same mechanism as HomologyIndIsoCoinf::indIso_coinflation_corLayer_compat_functorForm_sealed). Task port-profinitecohomology-l21-1."
+  "note": "Declared by `set_option backward.isDefEq.respectTransparency false in` (replacing the inherited `maxHeartbeats 800000` marker, which re-measurement in task port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 showed dead after the `Rep.{u}` pin of `indUnitCoeff`: scratch compile without it green at the default 200000). Dropping the marker altogether left the theorem a hidden `ours` seam (seamcheck row: declared false, needs_ours [corLayerIndCoeff], .lake/port-seams.json), so the seam is re-declared, not hidden. Mechanism unchanged: the `htp` step unseals the base-change iso through its rfl API lemmas (`quotientToCoinvariantsIndCorLayerShapiroIsoSealed_eq`, `quotientToCoinvariantsIndCorLayerIsoSealed_eq`) and closes with term-mode `Functor.map_comp`; the residual is one delta of the deliberate seal `corLayerIndCoeff` (verdict api-lemma, port-profinitecohomology-l08-2: the seal is the point, its rfl lemmas are already used here) plus the Mathlib `groupHomology.functor`/`quotientToCoinvariantsFunctor` middle object, which no CFT tag can remove (same mechanism as HomologyIndIsoCoinf::indIso_coinflation_corLayer_compat_functorForm_sealed). Originally task port-profinitecohomology-l21-1.",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
+  "date": "2026-10-04"
  },
  "CFT.ProfiniteCohomology.TateCorestrictionNaturality::backward.isDefEq.respectTransparency=false::tateLayerCor_naturality_atoms_neg": {
   "cause": "construction",
@@ -8819,16 +8816,16 @@
   "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = HomologicalComplex.homologyFunctor, inhomogeneousCochains.d, Inhabited.default, HMul.hMul, groupCohomology, groupCohomology.functor, tateComplexFunctor, tateCohomologyFunctor. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
   "task": "port-debt-foundations-taterescorbridge-1"
  },
- "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=400000::indIso_coinflation_corLayer_compat_sealed": {
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=300000::indIso_coinflation_corLayer_compat_sealed": {
   "cause": "construction",
   "needs": [
    "CFT.ProfiniteCohomology.corLayerIndCoeff"
   ],
-  "note": "Statement-elaboration heartbeat marker (inherited, measured 311277 hb by `#count_heartbeats`; re-measured this task: removing it fails with `(deterministic) timeout at whnf, maximum number of heartbeats (200000)` at the closing `exact`, scratch compile .lake/scratch/HIIC4.lean). The proof is a single `exact indIso_coinflation_corLayer_compat`, reconciling the sealed-carrier statement (`coinflationHomology (corLayerIndCoeff A K) U n`, `quotientToCoinvariantsIndCorLayerIsoSealed`) with the raw `Rep.ind K.subtype …` one by one delta of the deliberate seal `corLayerIndCoeff`. Sealing it `local irreducible` here breaks that delta bridge; tagging it defeats the seal. Verdict api-lemma (dashboard/definitions/CFT.ProfiniteCohomology.corLayerIndCoeff.json).",
-  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "note": "Statement-elaboration heartbeat marker (inherited, measured 311277 hb by `#count_heartbeats`; re-measured this task: removing it fails with `(deterministic) timeout at whnf, maximum number of heartbeats (200000)` at the closing `exact`, scratch compile .lake/scratch/HIIC4.lean). The proof is a single `exact indIso_coinflation_corLayer_compat`, reconciling the sealed-carrier statement (`coinflationHomology (corLayerIndCoeff A K) U n`, `quotientToCoinvariantsIndCorLayerIsoSealed`) with the raw `Rep.ind K.subtype …` one by one delta of the deliberate seal `corLayerIndCoeff`. Sealing it `local irreducible` here breaks that delta bridge; tagging it defeats the seal. Verdict api-lemma (dashboard/definitions/CFT.ProfiniteCohomology.corLayerIndCoeff.json). Re-measured in task port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 after the `Rep.{u}` pin of `indUnitCoeff` / `corLayerCoinvIndShortComplex` (scratch copies .lake/scratch/HomologyIndIsoCoinf_*.lean, lakefile options passed): fails at 210000, passes at 250000 (`#count_heartbeats` 218473); bound 300000 (was 400000).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=800000::indIso_coinflation_corLayer_compat": {
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=400000::indIso_coinflation_corLayer_compat": {
   "cause": "upstream",
   "needs": [
    "groupHomologyIso",
@@ -8839,31 +8836,31 @@
    "CategoryTheory.Functor.leftDerived",
    "CategoryTheory.ProjectiveResolution.isoLeftDerivedObj"
   ],
-  "note": "Heartbeat marker paired with the theorem's `respectTransparency` marker (same upstream cause, same `needs`: the bar-resolution / `Tor` presentation of `groupHomology` and `groupHomology.indIso`). Measured 424323 hb (stable across budgets: statement/defeq size over the `Ind`/coinvariants objects, not a loop); re-measured this task: removing it fails with `(deterministic) timeout at isDefEq` (200000), scratch .lake/scratch/HIIC4.lean. The paired `maxRecDepth 8000` was dead and is removed (lake build green without it).",
-  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "note": "Heartbeat marker paired with the theorem's `respectTransparency` marker (same upstream cause, same `needs`: the bar-resolution / `Tor` presentation of `groupHomology` and `groupHomology.indIso`). Measured 424323 hb (stable across budgets: statement/defeq size over the `Ind`/coinvariants objects, not a loop); re-measured this task: removing it fails with `(deterministic) timeout at isDefEq` (200000), scratch .lake/scratch/HIIC4.lean. The paired `maxRecDepth 8000` was dead and is removed (lake build green without it). Re-measured in task port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 after the `Rep.{u}` pin of `indUnitCoeff` / `corLayerCoinvIndShortComplex` (scratch copies .lake/scratch/HomologyIndIsoCoinf_*.lean, lakefile options passed): fails at 300000, passes at 350000 (`#count_heartbeats` 333641); bound 400000 (was 800000).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=800000::indIso_coinflation_corLayer_compat_functorForm_sealed2": {
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=600000::indIso_coinflation_corLayer_compat_functorForm_sealed2": {
   "cause": "construction",
   "needs": [
    "CFT.ProfiniteCohomology.corLayerShapiroCoeff",
    "CFT.ProfiniteCohomology.indIsoShapiroSealed"
   ],
-  "note": "Statement-elaboration heartbeat marker: the proof is `exact indIso_coinflation_corLayer_compat_functorForm_sealed`, but elaborating the Shapiro-carrier statement (`(functor).map (quotientToCoinvariantsIndCorLayerShapiroIsoSealed …).hom ≫ (indIsoShapiroSealed …).hom`) reconciles `(functor).obj (corLayerShapiroCoeff …)` with the raw Shapiro domain through one delta of the seal `corLayerShapiroCoeff`. Removing the marker: `(deterministic) timeout at isDefEq` (200000) in the statement, scratch .lake/scratch/HIIC2.lean. Sealing the core `local irreducible` here breaks the cross-version `exact` bridge (it must unfold once); verdicts: corLayerShapiroCoeff tagged, indIsoShapiroSealed tagged (dashboard/definitions/).",
-  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "note": "Statement-elaboration heartbeat marker: the proof is `exact indIso_coinflation_corLayer_compat_functorForm_sealed`, but elaborating the Shapiro-carrier statement (`(functor).map (quotientToCoinvariantsIndCorLayerShapiroIsoSealed …).hom ≫ (indIsoShapiroSealed …).hom`) reconciles `(functor).obj (corLayerShapiroCoeff …)` with the raw Shapiro domain through one delta of the seal `corLayerShapiroCoeff`. Removing the marker: `(deterministic) timeout at isDefEq` (200000) in the statement, scratch .lake/scratch/HIIC2.lean. Sealing the core `local irreducible` here breaks the cross-version `exact` bridge (it must unfold once); verdicts: corLayerShapiroCoeff tagged, indIsoShapiroSealed tagged (dashboard/definitions/). Re-measured in task port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 after the `Rep.{u}` pin of `indUnitCoeff` / `corLayerCoinvIndShortComplex` (scratch copies .lake/scratch/HomologyIndIsoCoinf_*.lean, lakefile options passed): fails at 400000, passes at 500000 (`#count_heartbeats` 438915); bound 600000 (was 800000).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=800000::indIso_coinflation_corLayer_compat_functorForm_sealed3": {
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxHeartbeats=600000::indIso_coinflation_corLayer_compat_functorForm_sealed3": {
   "cause": "construction",
   "needs": [
    "CFT.ProfiniteCohomology.indIsoKSealed",
    "CFT.ProfiniteCohomology.corLayerIndCoeff"
   ],
-  "note": "Statement-elaboration heartbeat marker: the proof is `exact …_functorForm_sealed2`, and the two statements differ only by the RHS's leading `(indIsoKSealed A K n).hom` vs raw `(groupHomology.indIso K …).hom`, reconciled by one delta of the still-reducible seal `corLayerIndCoeff` (domain of `indIsoKSealed`). Removing the marker: `(deterministic) timeout at isDefEq` (200000), scratch .lake/scratch/HIIC2.lean. The delta must be available (stated before the `local irreducible` seal), so no seal-based removal; verdicts: indIsoKSealed tagged, corLayerIndCoeff api-lemma (dashboard/definitions/).",
-  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "note": "Statement-elaboration heartbeat marker: the proof is `exact …_functorForm_sealed2`, and the two statements differ only by the RHS's leading `(indIsoKSealed A K n).hom` vs raw `(groupHomology.indIso K …).hom`, reconciled by one delta of the still-reducible seal `corLayerIndCoeff` (domain of `indIsoKSealed`). Removing the marker: `(deterministic) timeout at isDefEq` (200000), scratch .lake/scratch/HIIC2.lean. The delta must be available (stated before the `local irreducible` seal), so no seal-based removal; verdicts: indIsoKSealed tagged, corLayerIndCoeff api-lemma (dashboard/definitions/). Re-measured in task port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 after the `Rep.{u}` pin of `indUnitCoeff` / `corLayerCoinvIndShortComplex` (scratch copies .lake/scratch/HomologyIndIsoCoinf_*.lean, lakefile options passed): fails at 400000, passes at 500000 (`#count_heartbeats` 435940); bound 600000 (was 800000).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxRecDepth=8000::coinflationRelabelNormalFormChainMap_eq_comp": {
+ "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::maxRecDepth=1000::coinflationRelabelNormalFormChainMap_eq_comp": {
   "cause": "construction",
   "needs": [
    "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
@@ -8871,8 +8868,8 @@
    "Rep.indComp",
    "Rep.indFunctorCompIso"
   ],
-  "note": "Paired with the theorem's `respectTransparency` marker (same `needs`, all with verdicts). Re-measured this task: without it `maximum recursion depth has been reached` at the `change` of the `key` generator step (scratch .lake/scratch/HIIC2.lean). Without the `respectTransparency` marker instead, `rw [groupHomology.chainsMap_f_single]` fails because the def body's composite `toCoinvariantsMkQ · U ≫ (resFunctor (mk' U)).map (quotientToCoinvariantsIndCorLayerIso A U K).hom` is not type-correct at `.implicit` (`Rep.toCoinvariants · U` vs `res (mk' U) (quotientToCoinvariants · U)`, Mathlib `Representation.ofQuotient`), scratch .lake/scratch/HIIC1.lean; removing it needs a restructure of `coinflationRelabelNormalFormChainMap`'s body (insert `Rep.resOfQuotientIso`), which changes the composite named in the statement of `toCoinvariantsMkQ_quotientToCoinvariantsIndCorLayerIso_eq_indChangeOfGroupMap`.",
-  "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
+  "note": "Paired with the theorem's `respectTransparency` marker (same `needs`, all with verdicts). Re-measured this task: without it `maximum recursion depth has been reached` at the `change` of the `key` generator step (scratch .lake/scratch/HIIC2.lean). Without the `respectTransparency` marker instead, `rw [groupHomology.chainsMap_f_single]` fails because the def body's composite `toCoinvariantsMkQ · U ≫ (resFunctor (mk' U)).map (quotientToCoinvariantsIndCorLayerIso A U K).hom` is not type-correct at `.implicit` (`Rep.toCoinvariants · U` vs `res (mk' U) (quotientToCoinvariants · U)`, Mathlib `Representation.ofQuotient`), scratch .lake/scratch/HIIC1.lean; removing it needs a restructure of `coinflationRelabelNormalFormChainMap`'s body (insert `Rep.resOfQuotientIso`), which changes the composite named in the statement of `toCoinvariantsMkQ_quotientToCoinvariantsIndCorLayerIso_eq_indChangeOfGroupMap`. Re-measured in task port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 after the `Rep.{u}` pin of `indUnitCoeff` / `corLayerCoinvIndShortComplex` (scratch copies .lake/scratch/HomologyIndIsoCoinf_*.lean, lakefile options passed): fails at the default 512, passes at 600; bound 1000 (was 8000).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
   "date": "2026-10-04"
  },
  "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::upstream::coinflation_slide_compat_seam_shapiro": {

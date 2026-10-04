@@ -201,6 +201,12 @@ noncomputable def tateTransportTailPrefix (m : ℤ) [Finite (G ⧸ U)] :
       ((Rep.quotientToCoinvariantsFunctor (k := k) U).map (indUnitCoeff A K)
         ≫ (quotientToCoinvariantsIndCorLayerShapiroIsoSealed A U K).hom)
 
+-- Declared seam (dashboard/annotations.json): the `htp` step (term-mode `Functor.map_comp`
+-- collapsing the ℕ prefix) checks only by one delta of the seal `corLayerIndCoeff` (verdict
+-- api-lemma) across the Mathlib `groupHomology.functor` / `quotientToCoinvariantsFunctor`
+-- middle object.  Its former `maxHeartbeats 800000` bump is no longer needed (green at the
+-- default since the `Rep.{u}` pin of `indUnitCoeff`); this marker keeps the seam declared.
+set_option backward.isDefEq.respectTransparency false in
 omit [DecidableEq G] [Finite ↥U] [DecidableEq (G ⧸ U)] [Finite ↥K] in
 /-- **ℕ↔ℤ conjugation identity for the transport-tail prefix.**  The ℤ-Tate
 prefix `tateTransportTailPrefix` is the conjugate, by the degree-alignment

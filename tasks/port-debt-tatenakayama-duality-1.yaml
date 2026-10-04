@@ -344,6 +344,10 @@ notes: |
   | tateδ_shiftDown_negOne_collared (NEW private) | R | relocated (declared, `cause: upstream`, key `…::backward.isDefEq.respectTransparency=false::tateδ_shiftDown_negOne_collared`; the old `_seam`/`_invariantsCup` keys removed). Row uncaptured (`.default` replay HB-timeout 400000), no CFT constant in the unminimised set; ours-blocked at 1M units UNDECIDED (whnf timeout, 1071 s, `.lake/s5-blockours.log`). Marker not needed for elaboration; it declares the Int-literal `-1+1 ≡ 0` identification forced by the uncollared Foundations statement `tateNegOneIso_tateδ_shiftDown` | ~8 |
   | phi0GeneralTransportedQZ_apply_tmul_eq | R | kept. Tried `refine (congrArg _ ?_).trans (phi0GeneralTransportedQZ_scalar_eq …); rfl` without the marker: builds, but the row stays uncaptured (`.default` replay: HB-timeout at whnf, 400000; unminimised set now CFT-free, was [phi0Descend]) → undecided, reverted to the session-4 form | 4 |
 
+  Session 5 close: full `lake build` green (4732 jobs); `bash scripts/port-gate.sh` (nohup, ~35 min) → GATE PASS
+  (94 theorems, hidden ours 0, declared ours 0; uncaptured ours-blocked OK 2, HB-TIMEOUT 1 =
+  `invariantsCup_evalPairingShiftDown_eq_phi0Pairing`, text unchanged this session, undecided at 1M units).
+
   Remaining (in order): G2(d) `dualityAdjointQZ_zero_factorization_pairing` (inherited `maxRecDepth 10000`;
   ours-blocked FAIL at `Φ₀`/`phi0General` `cokernel.π_desc`, then the unminimised `homSide*`/`qz*` list; plan in the
   session-3 notes); G6 bonus. TechDebt §F40 ledger entry is the finalize's job.

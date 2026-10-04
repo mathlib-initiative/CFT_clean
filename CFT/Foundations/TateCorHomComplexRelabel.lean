@@ -109,6 +109,35 @@ lemma restrRelabelResX_inv (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) (i : ℤ)
     (restrRelabelResX (k := k) e H₂ i).inv
       = (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).inv.f i := rfl
 
+/-- **Restricted-end augmentation covering square, on the degreewise forward component.**
+The degree-`0` forward component of `restrRelabelResX e H₂` intertwines the two restricted
+augmentations: the `.hom`-direction restatement of
+`completeStandardComplexRestrictedRelabelIso_inv_f_zero_comp_augmentation`.
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma restrRelabelResX_hom_zero_comp_augmentation (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) :
+    (restrRelabelResX (k := k) e H₂ 0).hom
+        ≫ completeStandardComplexRestricted.augmentation (H₂.comap e.toMonoidHom)
+      = (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
+          (completeStandardComplexRestricted.augmentation H₂) := by
+  have L := completeStandardComplexRestrictedRelabelIso_inv_f_zero_comp_augmentation (k := k) e H₂
+  rw [← restrRelabelResX_inv] at L
+  exact ((Iso.inv_comp_eq _).mp L).symm
+
+/-- **Restricted-end coaugmentation covering square, on the degreewise forward component.**
+The degree-`-1` forward component of `restrRelabelResX e H₂` intertwines the two restricted
+coaugmentations: the `.hom`-direction restatement of
+`completeStandardComplexRestrictedRelabelIso_coaugmentation_comp_inv_f_negOne`.
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma coaugmentation_comp_restrRelabelResX_hom_negOne (e : G₁ ≃* G₂) (H₂ : Subgroup G₂) :
+    (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
+          (completeStandardComplexRestricted.coaugmentation H₂)
+        ≫ (restrRelabelResX (k := k) e H₂ (-1)).hom
+      = completeStandardComplexRestricted.coaugmentation (H₂.comap e.toMonoidHom) := by
+  have L := completeStandardComplexRestrictedRelabelIso_coaugmentation_comp_inv_f_negOne
+    (k := k) e H₂
+  rw [← restrRelabelResX_inv] at L
+  exact ((Iso.comp_inv_eq _).mp L).symm
+
 /-- **The restricted Hom-complex relabel component, evaluated on an element.**  The
 degree-`i` component `restrRelabelHomComplexXIso e H₂ B i` sends `f` to
 `(restrRelabelResX e H₂ i).inv ≫ (resFunctor e').map f` (the `homRelabelEquiv` engine);
@@ -211,6 +240,31 @@ lemma relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f {H₁ H₂ : Ty
     [Group H₂] [Finite H₁] [Finite H₂] [DecidableEq H₁] [DecidableEq H₂] (e : H₁ ≃* H₂) (i : ℤ) :
     (relabelResX (k := k) e i).inv = (completeStandardComplexRelabelIso (k := k) e).hom.f i := rfl
 
+/-- **Standard-end augmentation covering square, on the degreewise inverse component.**
+The degree-`0` inverse component of `relabelResX e` intertwines the two standard
+augmentations: `completeStandardComplexRelabelIso_hom_f_zero_comp_augmentation` restated on
+`relabelResX`.
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma relabelResX_inv_zero_comp_augmentation {H₁ H₂ : Type u} [Group H₁] [Group H₂]
+    [Finite H₁] [Finite H₂] [DecidableEq H₁] [DecidableEq H₂] (e : H₁ ≃* H₂) :
+    (relabelResX (k := k) e 0).inv
+        ≫ (Rep.resFunctor e.toMonoidHom).map (completeStandardComplex.augmentation k H₂)
+      = completeStandardComplex.augmentation k H₁ := by
+  rw [relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f]
+  exact completeStandardComplexRelabelIso_hom_f_zero_comp_augmentation (k := k) e
+
+/-- **Standard-end coaugmentation covering square, on the degreewise inverse component.**
+The degree-`-1` inverse component of `relabelResX e` intertwines the two standard
+coaugmentations: `completeStandardComplexRelabelIso_coaugmentation_comp_hom_f_negOne`
+restated on `relabelResX`.
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+lemma coaugmentation_comp_relabelResX_inv_negOne {H₁ H₂ : Type u} [Group H₁] [Group H₂]
+    [Finite H₁] [Finite H₂] [DecidableEq H₁] [DecidableEq H₂] (e : H₁ ≃* H₂) :
+    completeStandardComplex.coaugmentation k H₁ ≫ (relabelResX (k := k) e (-1)).inv
+      = (Rep.resFunctor e.toMonoidHom).map (completeStandardComplex.coaugmentation k H₂) := by
+  rw [relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f]
+  exact completeStandardComplexRelabelIso_coaugmentation_comp_hom_f_negOne (k := k) e
+
 /-- **Degreewise components of the relabel-transported lift.**  In degree `i`, the
 transported lift `relabelTransportLift e H₂ g` is the conjugate
 `(relabelResX e' i).inv ≫ (resFunctor e').map (g.f i) ≫ (restrRelabelResX e H₂ i).hom`
@@ -246,91 +300,45 @@ theorem relabelTransportLift_covers (e : G₁ ≃* G₂) (H₂ : Subgroup G₂)
       (completeStandardResolutionRestricted (k := k) (H₂.comap e.toMonoidHom))
       (𝟙 (Rep.trivial k ↥(H₂.comap e.toMonoidHom) k))
       (relabelTransportLift e H₂ g) := by
-  -- The standard-end covering squares (`relabelCompleteStandardComplex` at ↥H-level),
-  -- restated on the degreewise components `relabelResX` used by `relabelTransportLift_f`.
-  have hStdAug : (relabelResX (k := k) (compatiblePairSubEquiv e H₂) 0).inv
-        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
-            (completeStandardComplex.augmentation k ↥H₂)
-      = completeStandardComplex.augmentation k ↥(H₂.comap e.toMonoidHom) := by
-    rw [relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f]
-    exact completeStandardComplexRelabelIso_hom_f_zero_comp_augmentation (k := k)
-      (compatiblePairSubEquiv e H₂)
-  have hStdCoaug : completeStandardComplex.coaugmentation k ↥(H₂.comap e.toMonoidHom)
-        ≫ (relabelResX (k := k) (compatiblePairSubEquiv e H₂) (-1)).inv
-      = (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
-          (completeStandardComplex.coaugmentation k ↥H₂) := by
-    rw [relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f]
-    exact completeStandardComplexRelabelIso_coaugmentation_comp_hom_f_negOne (k := k)
-      (compatiblePairSubEquiv e H₂)
-  -- The restricted-end covering squares, restated on the `.hom` direction used by
-  -- `relabelTransportLift` (the given lemmas are on `.inv`; conjugate by the iso).
-  have hRestrAug : (restrRelabelResX (k := k) e H₂ 0).hom
-        ≫ completeStandardComplexRestricted.augmentation (H₂.comap e.toMonoidHom)
-      = (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
-          (completeStandardComplexRestricted.augmentation H₂) := by
-    have L := completeStandardComplexRestrictedRelabelIso_inv_f_zero_comp_augmentation (k := k) e H₂
-    rw [← restrRelabelResX_inv] at L
-    exact ((Iso.inv_comp_eq _).mp L).symm
-  have hRestrCoaug : (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
-          (completeStandardComplexRestricted.coaugmentation H₂)
-        ≫ (restrRelabelResX (k := k) e H₂ (-1)).hom
-      = completeStandardComplexRestricted.coaugmentation (H₂.comap e.toMonoidHom) := by
-    have L := completeStandardComplexRestrictedRelabelIso_coaugmentation_comp_inv_f_negOne
-      (k := k) e H₂
-    rw [← restrRelabelResX_inv] at L
-    exact ((Iso.comp_inv_eq _).mp L).symm
-  -- The transported covering squares of `g`, unfolded to the complex-level names.
+  -- Three questions (PORT_STANDARD §3 rule 7).  Length: ~27 tactic lines, kept only because of
+  -- the spelling gap below.  Extraction: done — the four `g`-independent covering squares of
+  -- the degreewise relabel isos are the lemmas `relabelResX_inv_zero_comp_augmentation`,
+  -- `coaugmentation_comp_relabelResX_inv_negOne`, `restrRelabelResX_hom_zero_comp_augmentation`,
+  -- `coaugmentation_comp_restrRelabelResX_hom_negOne`.  Strategy: not circular; what remains is
+  -- the `resFunctor e'`-image of `hg` and one composite per seam square.  `g.f i` is typed on
+  -- `(completeStandardResolution…).complex.X i` while the covering lemmas are on
+  -- `(completeStandardComplex…).X i`, so `rw [← Functor.map_comp …, hg0]` and
+  -- `rw [← Category.assoc …]` fail to find the pattern even with explicit arguments (kabstract
+  -- does not unify the two object spellings); the composites are therefore built as terms.
+  -- The minimised seamcheck residue of this theorem is convention-only (no `CFT.*` constant).
   have hg0 : g.f 0 ≫ completeStandardComplexRestricted.augmentation H₂
       = completeStandardComplex.augmentation k ↥H₂ := by
-    have := hg.1
-    simpa [completeStandardResolutionRestricted, completeStandardResolution] using this
+    simpa [completeStandardResolutionRestricted, completeStandardResolution] using hg.1
   have hgN1 : completeStandardComplex.coaugmentation k ↥H₂ ≫ g.f (-1)
       = completeStandardComplexRestricted.coaugmentation H₂ := by
-    have := hg.2
-    simpa [completeStandardResolutionRestricted, completeStandardResolution] using this
-  -- The `resFunctor e'`-images of the covering squares of `g`.
-  have hgAugRes : (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f 0)
-        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
-            (completeStandardComplexRestricted.augmentation H₂)
-      = (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
-          (completeStandardComplex.augmentation k ↥H₂) :=
+    simpa [completeStandardResolutionRestricted, completeStandardResolution] using hg.2
+  -- Writing `F := Rep.resFunctor e'.toMonoidHom`, the `F`-images of the covering squares of `g`.
+  have hgAugRes :=
     ((Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map_comp _ _).symm.trans
-      (congrArg (fun t => (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map t) hg0)
-  have hgCoaugRes : (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
-          (completeStandardComplex.coaugmentation k ↥H₂)
-        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f (-1))
-      = (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
-          (completeStandardComplexRestricted.coaugmentation H₂) :=
+      (congrArg (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map hg0)
+  have hgCoaugRes :=
     ((Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map_comp _ _).symm.trans
-      (congrArg (fun t => (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map t) hgN1)
-  -- The two seam squares of the transported lift, on its degreewise components.
-  have hAug : (relabelResX (k := k) (compatiblePairSubEquiv e H₂) 0).inv
-        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f 0)
-        ≫ (restrRelabelResX (k := k) e H₂ 0).hom
-        ≫ completeStandardComplexRestricted.augmentation (H₂.comap e.toMonoidHom)
-      = completeStandardComplex.augmentation k ↥(H₂.comap e.toMonoidHom) :=
-    (congrArg (fun t => (relabelResX (k := k) (compatiblePairSubEquiv e H₂) 0).inv
-        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f 0) ≫ t)
-        hRestrAug).trans
-      ((congrArg (fun t => (relabelResX (k := k) (compatiblePairSubEquiv e H₂) 0).inv ≫ t)
-        hgAugRes).trans hStdAug)
-  have hCoaug : completeStandardComplex.coaugmentation k ↥(H₂.comap e.toMonoidHom)
-        ≫ (relabelResX (k := k) (compatiblePairSubEquiv e H₂) (-1)).inv
-        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f (-1))
-        ≫ (restrRelabelResX (k := k) e H₂ (-1)).hom
-      = completeStandardComplexRestricted.coaugmentation (H₂.comap e.toMonoidHom) := by
-    rw [← Category.assoc, ← Category.assoc]
-    exact (congrArg (fun t => (t ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
-        (g.f (-1))) ≫ (restrRelabelResX (k := k) e H₂ (-1)).hom) hStdCoaug).trans
-      ((congrArg (fun t => t ≫ (restrRelabelResX (k := k) e H₂ (-1)).hom) hgCoaugRes).trans
-        hRestrCoaug)
+      (congrArg (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map hgN1)
   refine ⟨?_, ?_⟩
   · -- augmentation seam
     rw [relabelTransportLift_f, Category.comp_id, Category.assoc, Category.assoc]
-    exact hAug
+    exact (congrArg (fun t => (relabelResX (k := k) (compatiblePairSubEquiv e H₂) 0).inv
+        ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map (g.f 0) ≫ t)
+        (restrRelabelResX_hom_zero_comp_augmentation e H₂)).trans
+      ((congrArg (fun t => (relabelResX (k := k) (compatiblePairSubEquiv e H₂) 0).inv ≫ t)
+        hgAugRes).trans (relabelResX_inv_zero_comp_augmentation _))
   · -- coaugmentation seam
-    rw [relabelTransportLift_f, Category.id_comp]
-    exact hCoaug
+    rw [relabelTransportLift_f, Category.id_comp, ← Category.assoc, ← Category.assoc]
+    exact (congrArg (fun t => (t ≫ (Rep.resFunctor (compatiblePairSubEquiv e H₂).toMonoidHom).map
+        (g.f (-1))) ≫ (restrRelabelResX (k := k) e H₂ (-1)).hom)
+        (coaugmentation_comp_relabelResX_inv_negOne _)).trans
+      ((congrArg (fun t => t ≫ (restrRelabelResX (k := k) e H₂ (-1)).hom) hgCoaugRes).trans
+        (coaugmentation_comp_restrRelabelResX_hom_negOne e H₂))
 
 /-- **The `Hom(-, B)` image of a chain map, evaluated on an element.**  For a chain map
 `φ : K ⟶ L` of `ℤ`-graded complexes of `Rep k H`, the degree-`i` component of

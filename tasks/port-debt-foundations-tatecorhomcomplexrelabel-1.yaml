@@ -141,6 +141,26 @@ notes: |
   `relabelStandardHomComplexXIso_comm` (CompleteResolutionTateBridgeGroupIsoRelabel.lean:189) can be cleaned
   with the same idiom (its d_apply is at `completeStandardHomComplex`, so no explicit-arg dance on the Hom-complex X).
 
+  2026-10-04 (worker, review round 1 → revision): C4 long proof fixed. `relabelTransportLift_covers` had grown to
+  ~85 tactic lines with no three-questions comment. Extracted the four `g`-independent covering squares as named lemmas:
+  `relabelResX_inv_zero_comp_augmentation`, `coaugmentation_comp_relabelResX_inv_negOne` (stated for a general
+  `e : H₁ ≃* H₂`, next to `relabelResX_inv_eq_completeStandardComplexRelabelIso_hom_f`; the mirror module can reuse them),
+  `restrRelabelResX_hom_zero_comp_augmentation`, `coaugmentation_comp_restrRelabelResX_hom_negOne` (next to
+  `restrRelabelResX_inv`). The proof is now ~27 tactic lines plus the three-questions comment. Tried
+  `hgAugRes`/`hgCoaugRes`/the seam squares as `rw [← Functor.map_comp F (g.f 0) aug, hg0, …]` (after
+  `dsimp only [completeStandardResolutionRestricted, completeStandardResolution]` on the goal), with explicit
+  arguments too: "did not find an occurrence of the pattern". `g.f i` is typed on `(completeStandardResolution…).complex.X i`
+  while the covering lemmas live on `(completeStandardComplex…).X i`, and kabstract does not unify the two object
+  spellings. So the composites stay terms, and the comment says so.
+  Seam measurement: all "needs ⊆ convention" claims come from the MINIMISED run (default `--upstream min`), not
+  from the gate's `--upstream superset` run (its unminimised row for `restrRelabelHomComplexXIso_comm` lists
+  non-convention constants, upstream_superset: true). Re-measured after the extraction:
+  `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --upstream min --out .lake/seams2.json CFT.Foundations.TateCorHomComplexRelabel`
+  → 19 checked, 12 fail, 0 declared, hidden_needs_ours 0. Every fail row has `needs_ours` = [] and needs ⊆
+  dashboard/convention.json (Representation.trivial for the five covering rows; linearYoneda / HomologicalComplex.op /
+  opFunctor / Linear.leftComp / LinearEquiv.toModuleIso for the rest). The earlier figure (15 checked, 8 fail) was
+  `.lake/seams1.json`, also `min`.
+
   Lessons:
   - Next time a rewrite fails with "target is not type-correct under the implicit transparency" on a
     Hom-complex goal, pass the lemma's arguments explicitly (`rw [foo e H₂ B i f]`): the failure is the `?f`
@@ -149,8 +169,13 @@ notes: |
     so instantiate them too.
   - Watch for statements whose two sides are spelled `(opFunctor _ _).obj (op K)` vs `K.op` (or
     `res.obj (trivial)` vs `trivial`): even a fully explicit closed pattern then fails kabstract on the implicit
-    objects of `≫`, and `dsimp only [opFunctor_obj]` makes no progress. Build that equality as an
-    `Eq.trans`/`congrArg` term (or `exact`) from well-typed helper lemmas instead — elaboration unifies at default.
+    objects of `≫`, and `dsimp only [opFunctor_obj]` makes no progress. Building that equality as an
+    `Eq.trans`/`congrArg` term (or `exact`) from well-typed helper lemmas is acceptable ONLY when the minimised
+    seamcheck residue of the theorem is convention-only with no `CFT.*` constant — check with
+    `python3 dashboard/tools/seamcheck.py --repo . --upstream min --out .lake/s.json <Module>` that the row's
+    `needs_ours` is empty and every `needs` entry is in `dashboard/convention.json` (the gate's `--upstream superset`
+    run is not enough: its unminimised `needs` over-report). Otherwise the default-elaborated term is the §C18
+    absorber pattern hiding one of our definitions.
   - Next time, prove a degreewise identity that mixes an iso's `.hom`/`.inv` with a statement-level object
     mismatch with `(Iso.inv_comp_eq _).mp L` / `(Iso.comp_inv_eq _).mp L` on the given lemma, not with
     `rw [← L, ← comp_f, Iso.hom_inv_id]` (that was 10 of the 22 erw).

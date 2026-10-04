@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l47-1-2-1
 title: "Repoint the four Compat.lean finite-layer δ-Leibniz bridges to the profiniteLayerCup degree-cast API"
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: "Follow-up of port-profinitecup-l47-1-2: the degree-cast API for `profiniteLayerCup` now exists in CFT/ProfiniteCup/Compat.lean (section `LayerCupDegreeCastAPI` and the lemmas after it) and three l47 consumers were shortened with it (170→85, 150→60, 195→80 lines). Repoint the four remaining consumers in CFT/ProfiniteCup/Compat.lean the same way; target each < 100 lines."
@@ -45,3 +45,35 @@ description: |
   Build with `lake build CFT.ProfiniteCup.Compat` (≈15 s for the module) and run `bash scripts/port-gate.sh`.
 notes: |
   Filed 2026-10-04 by port-profinitecup-l47-1-2.
+  2026-10-04 (port-profinitecup-l47-1-2-1, done): all four consumers repointed, statements untouched.
+    - `profiniteLayerCup_delta_fst`: 135 → 60 proof lines. `key` = `tateCup_delta_left_seam` with a
+      type ascription on the `Rep.quotientToInvariants` objects, `keyT` the Tate-degree claim, goal closed by
+      `profiniteLayerCup_eq_tateCup` + `..._hom_finiteLayerConnecting` + `..._hom_eqToHom` +
+      `tensorHom_id_comp_id_tensorHom_assoc` + `reassoc_of% keyT`, `rfl`. Marker kept.
+    - `profiniteLayerCup_delta_snd` (finite core of `profiniteCup_compat_delta_snd`): 125 → 50. `keyZ` =
+      `tateCup_delta_right_seam` with the `Linear ℤ` scalar converted to `zsmul` (`ModuleCat.hom_ext`,
+      `int_smul_eq_zsmul`); `hB := (Iso.eq_inv_comp _).2 (…_hom_finiteLayerConnecting SB …)`. Marker kept.
+    - `profiniteCup_compat_delta_snd`: 125 → 65. `hinter` replaced by `id_tensorHom_comp_tensorHom_id` (with the
+      target object pinned by `(W := groupCohomology …)`), `hfact` by Basic's `tateProfiniteι_factor`. Its
+      `respectTransparency false` marker is GONE: the theorem now passes seamcheck at `.implicit`; its annotation
+      was deleted.
+    - `profiniteLayerCup_delta_both`: 200 → 80 — literally the proof of `profiniteLayerCup_delta_both_ses`
+      (CompatLayerDeltaBothSeamPosLC) at `hSWe := layerShortExact S hS US …`. Marker kept.
+    - `profiniteLayerCup_delta_both_pos_neg`: 165 → 85 — the proof of `profiniteLayerCup_delta_both_pos_neg_ses`
+      with `hconn` from `…_hom_finiteLayerConnecting S …` (instead of `groupCohomology_δ_…_inv`); the braided
+      `harg*` squares stay inline (`braided_pairing_squares` lives downstream). Marker kept.
+    Removing the four kept markers was tried (all at once): each lemma fails on a `rw` at the layer-SES vs
+    `Rep.quotientToInvariants` object boundary. Annotations updated (`needs` from seamcheck `needs_ours`:
+    tateCup difficult, tensorCoeff api-lemma); new annotation for `profiniteLayerCup_delta_snd` (it had none).
+    Possible follow-up (not filed): the downstream `_ses` lemmas duplicate the Compat proofs; a Compat lemma taking
+    `hSWe` would let both be one-liners.
+  Lessons:
+    - Next time, before rewriting a `*_ses`-style consumer, check whether an already-repointed sibling in a
+      downstream module has the same statement modulo one hypothesis: copying its proof and supplying that
+      hypothesis by `have` (here `hSWe := layerShortExact …`) took one build each.
+    - Next time, give a mixed-object interchange lemma (`id_tensorHom_comp_tensorHom_id`) its target object as a
+      named argument `(W := …)`: the bare `rw [reassoc_of% …]` does not match when one morphism's codomain is a
+      definitionally-equal different spelling (`restrictedFiniteLayerSystem … .obj` vs `groupCohomology …`), and
+      with the pin the theorem no longer needs `respectTransparency false` at all.
+    - Watch for Python splices keyed on `str.index` of a line that recurs in the file (`have hWUsub …` occurs 7
+      times in Compat.lean): it cut 700 lines in one go. Anchor on the declaration first, then search after it.

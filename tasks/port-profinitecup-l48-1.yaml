@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l48-1
 title: "Port 3 ProfiniteCup module(s), import level 48, slab 17: CompatDeflLayerBothProfiniteApply, CompatDeltaFstLC, CompatEvalDeltaDivisiblePosLC"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l40-1, port-classformations-l43-1, port-classformations-l44-1, port-classformations-l45-1, port-cup-l10-1, port-profinitecohomology-l07-2, port-profinitecohomology-l07-3, port-profinitecup-l27-1, port-profinitecup-l29-1, port-profinitecup-l30-1, port-profinitecup-l46-1, port-profinitecup-l47-1, port-profinitecup-l47-2]
 summary: "Port 3 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -55,5 +55,26 @@ description: |
   `final_result`: per module — retired names repointed, definitions tagged `@[implicit_reducible]` (with why they are wrappers), declared seams
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
+  2026-10-04 (worker, session 1): all three modules ported, green, warning-free.
+  Retired names repointed (map rows exist): `fixedRep X U` -> `Rep.quotientToInvariants X U`; `CFT.Foundations.tateCohomologyFunctor` ->
+  `tateCohomologyFunctor`; `CFT.Foundations.tateCohomology` -> `tateCohomology`; `CFT.Foundations.tateδ` -> `TateCohomology.δ`. No map entries added.
+  Options: all five `backward.isDefEq.respectTransparency[.types] false in` markers (FstLC `profiniteCup_hπR_core`, `…_perU_fine`; EvalDelta
+  `profiniteLayerCup_evalDelta_two_term_sum_eq_zero_divisiblePos_lc`, `cupAlpha_layer_peel_seam`, `profiniteCup_compat_evalDelta_divisiblePos_lc`)
+  were unnecessary and are removed (their stale comments too); the three `maxHeartbeats 400000` compile at 150000 and are removed.
+  Seams (seamcheck with `--uncaptured-ours-check-units 1000000`): no `ours` seam; every uncaptured row is `blockours: OK`; captured rows need only
+  `Eq.mpr`/`eqToHom`/`Rep.quotientToInvariantsFunctor` (convention). No tags, no annotations, no definition verdicts needed.
+  Long proofs: `profiniteCup_compat_delta_fst_lc_perU_fine` was 336 lines -> extracted `…_descentL` (109), `…_descentR` (92) and
+  `inflationMap_comp_tateProfiniteι` (also reused for `hfact` in `_lc_perU`); main proof now 69. `profiniteCup_hπR_core` (~120) justified in a
+  comment; its API gap (plain-`V` forms of the ClassFormations peel lemmas) is task `port-profinitecup-l48-1-1`.
+  Warnings fixed: `omit [TotallyDisconnectedSpace G] in` x5, `haveI` -> `have` x4, long lines rewrapped, 10 unused statement hypotheses of
+  `profiniteCup_compat_evalDelta_divisiblePos_lc` marked used with `have _ := h` (TechDebt.md §21; listed for Edison), 2 simp args dropped.
+  Lessons:
+  - Next time, delete every `respectTransparency` marker of a freshly ported module first and rebuild once: here all five were dead weight
+    (the gate skips uncaptured declared rows, so they would have passed unexamined) and removing them cost one ~8 s targeted build.
+  - Next time, extract a > 200-line proof along its own `have hL`/`have hR` blocks: state each as a lemma with the proof's `set` locals
+    expanded in the statement and re-`set` at the head of the lemma proof; the bodies then compile verbatim (336 -> 69 + 109 + 92, first try).
+  - Watch for typed `have h : T := lemma …` that restate a lemma at a defeq-but-different spelling (cofinal `ι.obj ⟨V, _⟩` vs `V`): they are
+    load-bearing for the next `rw`, so `have h := …` golf breaks it; check each with a build before dropping the type.
+  - A seamcheck of two ~800-line ProfiniteCup modules with the ours-blocked check took ~20 min: launch it with `setsid nohup` at once.
   2026-09-29 (operator re-level): `CFT/ProfiniteCup/CompatLayerDeltaBothSeamPosCts.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 49. Moved to `port-profinitecup-l49-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 48).

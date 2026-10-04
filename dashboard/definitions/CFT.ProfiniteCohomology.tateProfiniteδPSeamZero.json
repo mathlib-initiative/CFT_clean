@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteδPSeamZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition in its defining module CFT/ProfiniteCohomology/TateConnecting.lean",
+   "outcome": "works: the definition no longer appears in needs_ours of the SeamPSylowForward consumers",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --out .lake/spf.json CFT.ProfiniteCohomology.SeamPSylowForward: needs_ours of tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow / _of_pDivisible shrank to ['CFT.ProfiniteCohomology.tateProfinite'] (before the tag the gate listed CFT.ProfiniteCohomology.tateProfiniteδPSeamZero as missing a verdict); lake build CFT.ProfiniteCohomology.SeamPSylowForward green, full lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: `(extendScalars (Int.castRingHom ℤ_[p])).map` of the composite of known maps `tateProfiniteZeroLayerProj ≫ (tateProfiniteLayerZeroIso _ U₀).inv ≫ tateProfiniteδPSeamFixedLayer` — same shape as the tagged tateProfiniteδPSeam",
+ "task": "port-profinitecohomology-l35-1",
+ "date": "2026-10-04"
+}

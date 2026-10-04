@@ -9649,5 +9649,47 @@
   "note": "Paired with the theorem's `respectTransparency` marker (same `needs`, all with verdicts). Re-measured this task: without it `maximum recursion depth has been reached` at the `change` of the `key` generator step (scratch .lake/scratch/HIIC2.lean). Without the `respectTransparency` marker instead, `rw [groupHomology.chainsMap_f_single]` fails because the def body's composite `toCoinvariantsMkQ · U ≫ (resFunctor (mk' U)).map (quotientToCoinvariantsIndCorLayerIso A U K).hom` is not type-correct at `.implicit` (`Rep.toCoinvariants · U` vs `res (mk' U) (quotientToCoinvariants · U)`, Mathlib `Representation.ofQuotient`), scratch .lake/scratch/HIIC1.lean; removing it needs a restructure of `coinflationRelabelNormalFormChainMap`'s body (insert `Rep.resOfQuotientIso`), which changes the composite named in the statement of `toCoinvariantsMkQ_quotientToCoinvariantsIndCorLayerIso_eq_indChangeOfGroupMap`. Re-measured in task port-debt-profinitecohomology-corlayercoefftransportdelta-1-1 after the `Rep.{u}` pin of `indUnitCoeff` / `corLayerCoinvIndShortComplex` (scratch copies .lake/scratch/HomologyIndIsoCoinf_*.lean, lakefile options passed): fails at the default 512, passes at 600; bound 1000 (was 8000).",
   "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1-1",
   "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecSESGeneric::backward.isDefEq.respectTransparency.types=false::layerKerInfSCMapΦ_id": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.res_id",
+   "Rep.resFunctor",
+   "Rep.of",
+   "CategoryTheory.ShortComplex.functorEquivalence"
+  ],
+  "note": "port-source `.types` marker, load-bearing (without it `rw [hchange]` / `Category.id_comp` cannot see `Rep.res (MonoidHom.id _) (Φ V)` as `Φ V`: `Tactic rewrite failed: Did not find an occurrence of the pattern 𝟙 ?m ≫ ?f`). The defeq is Mathlib's `Rep.res_id` (`res (MonoidHom.id G) M = M := rfl`, structure eta through `Rep.of`/`resFunctor`) and the `ShortComplex.functorEquivalence` object form. Row is `captured: false` (default-hb: truncated trace), so it was decided by elaboration with every `ours` definition blocked: the theorem with its marker and `attribute [local irreducible]` on all 17 semireducible CFT definitions in the transitive CFT closure of its statement and proof (kerInflationRecShortComplexChange, kerInflationRecShortComplexFunctorChange, indChange, shiftUpι, shiftUpMap, kerInflationChangeNatTrans, groupCohomologyChangeNatTrans, invConnecting, conjQuotientRepresentation, conjRepresentation, kerInfShiftCompNatTrans, invSESaArrow, invSESbChangeτ₁NatTrans, invSESbChangeτ₁, invSESbChangeτ₁ImageMap, invSESbChangeτ₁Arrow, invSESbChangeτ₂NatTrans; every other CFT constant there is implicit_reducible/reducible) elaborates (`lake env lean .lake/scratch/IR1.lean`, exit 0, task port-profinitecohomology-l35-1); control without the marker fails (IR0); the attribute is effective under the marker (an `rfl` through kerInflationRecShortComplexChange fails, NEG). So no `ours` definition is load-bearing."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::backward.isDefEq.respectTransparency=false::layerInfResShiftLeftInflMap_comp": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl"
+  ],
+  "note": "Same coefficient goal as `layerInfResShiftLeftInflMap_refl` (composition form, `layerInfResSESbX2RawFull_comp` on invariant vectors via `change`). Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl.json (api-lemma)."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeft::backward.isDefEq.respectTransparency=false::layerInfResShiftLeftInflMap_refl": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl"
+  ],
+  "note": "The coefficient goal of `groupCohomology.map_congr` compares `layerInfResShiftLeftCoeffMap` (tagged) with `𝟙` on invariant vectors; reading the inner `layerInfResShiftCoeffIncl` through its API lemma `layerInfResShiftCoeffIncl_hom_toLinearMap` fails here because the domain is the `Rep.res quotMap` form and `Rep.hom_id`/`_val` do not fire syntactically. Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl.json (api-lemma)."
+ },
+ "CFT.ProfiniteCohomology.SeamPSylowForward::backward.isDefEq.respectTransparency.types=false::tateProfiniteδSeam_pSylow_ker_le_range_of_finiteSylow": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateProfinite",
+   "CFT.ProfiniteCohomology.tateProfiniteMap",
+   "CFT.ProfiniteCohomology.tateProfiniteδSeam"
+  ],
+  "note": "port-source marker, load-bearing (removing it breaks the `rw` chain and the 400000-heartbeat elaboration). The chase moves elements of the degree-0 `tateProfinite` through the stabilising-layer bridge; the `dite` must reduce. Seamcheck `min` mode names only tateProfinite; the gate's superset-ours run also lists tateProfiniteMap and tateProfiniteδSeam. Verdicts cited: dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json (api-lemma; not a wrapper), CFT.ProfiniteCohomology.tateProfiniteMap.json (api-lemma, port-profinitecohomology-l06-2), CFT.ProfiniteCohomology.tateProfiniteδSeam.json (api-lemma, port-profinitecup-l46-1)."
+ },
+ "CFT.ProfiniteCohomology.SeamPSylowForward::backward.isDefEq.respectTransparency=false::tateProfiniteδSeam_pSylow_ker_le_range_of_pDivisible": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateProfinite",
+   "CFT.ProfiniteCohomology.tateProfiniteMap",
+   "CFT.ProfiniteCohomology.tateProfiniteδSeam"
+  ],
+  "note": "Elements of `tateProfinite S.X₃ 0` (the degree-0 `dite` case) are moved through the padic bridge and `Subtype.val`; the cancellation needs the `tateProfinite` case split to reduce. Seamcheck `min` mode names only tateProfinite; the gate's superset-ours run also lists tateProfiniteMap and tateProfiniteδSeam. Verdicts cited: dashboard/definitions/CFT.ProfiniteCohomology.tateProfinite.json (api-lemma; not a wrapper), CFT.ProfiniteCohomology.tateProfiniteMap.json (api-lemma, port-profinitecohomology-l06-2), CFT.ProfiniteCohomology.tateProfiniteδSeam.json (api-lemma, port-profinitecup-l46-1)."
  }
 }

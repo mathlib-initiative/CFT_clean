@@ -8925,15 +8925,6 @@
   "task": "port-profinitecup-l46-1",
   "date": "2026-10-04"
  },
- "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteCup_compat_delta_snd": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.tateProfinite"
-  ],
-  "note": "Declared seam (seamcheck row captured=false). The proof crosses the finite-layer defeq boundary (`Rep.quotientToInvariants X W` vs the layer-SES objects `(S.map (quotientToInvariantsFunctor W)).Xⱼ`, `tateProfinite` vs its colimit/limit presentations, comparison isos `Ĥ = H` with `toNat` degree casts). The `CFT` definitions it names all carry verdicts: `tateProfinite` api-lemma (port-profinitecohomology-l32-1). The wrappers this port could tag (`IsProfiniteCupPairing`, `IsProfiniteEvalCupPairing`, `resCupPairing`, `resLayerCup`, `tateInflationMapH1`, `tateProfiniteδNeg`) were tagged and left every `needs` set; what remains is not a wrapper (`tateCup` is an `Exists.choose`, `tensorCoeff`/`resLayerPairing` are tactic-bodied composites with carrier API, `tateProfinite`/`tateProfiniteδ` are branch definitions with branch API), so the marker stays.",
-  "task": "port-profinitecup-l46-1",
-  "date": "2026-10-04"
- },
  "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteCup_delta_both_neg_pos": {
   "cause": "construction",
   "needs": [
@@ -8982,8 +8973,8 @@
   "needs": [
    "CFT.ProfiniteCohomology.tensorCoeff"
   ],
-  "note": "Declared seam (seamcheck row captured=false). The proof crosses the finite-layer defeq boundary (`Rep.quotientToInvariants X W` vs the layer-SES objects `(S.map (quotientToInvariantsFunctor W)).Xⱼ`, `tateProfinite` vs its colimit/limit presentations, comparison isos `Ĥ = H` with `toNat` degree casts). The `CFT` definitions it names all carry verdicts: `tensorCoeff` api-lemma (port-profinitecohomology-l22-1). The wrappers this port could tag (`IsProfiniteCupPairing`, `IsProfiniteEvalCupPairing`, `resCupPairing`, `resLayerCup`, `tateInflationMapH1`, `tateProfiniteδNeg`) were tagged and left every `needs` set; what remains is not a wrapper (`tateCup` is an `Exists.choose`, `tensorCoeff`/`resLayerPairing` are tactic-bodied composites with carrier API, `tateProfinite`/`tateProfiniteδ` are branch definitions with branch API), so the marker stays.",
-  "task": "port-profinitecup-l46-1",
+  "note": "Finite two-sided δ-Leibniz conjugated by the degree-cast API (port-profinitecup-l47-1-2-1; 200→80 proof lines, the object bridges `hgoal1`/`hgoal2` are gone; same proof as `profiniteLayerCup_delta_both_ses`). `hB` and the final `congrArg₂ … |>.trans keyPC` cross the layer-SES vs `Rep.quotientToInvariants` object boundary (Mathlib `ShortComplex.map`); removing the marker was tried and the `keyPC` rewrites fail there. Seamcheck row captured=false (the `.default` minimisation does not converge), so `needs` is the unminimised `ours` part. `tensorCoeff` only (api-lemma verdict).",
+  "task": "port-profinitecup-l47-1-2-1",
   "date": "2026-10-04"
  },
  "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_both_pos_neg": {
@@ -8991,17 +8982,18 @@
   "needs": [
    "CFT.ProfiniteCohomology.tensorCoeff"
   ],
-  "note": "Declared seam (seamcheck row captured=false). The proof crosses the finite-layer defeq boundary (`Rep.quotientToInvariants X W` vs the layer-SES objects `(S.map (quotientToInvariantsFunctor W)).Xⱼ`, `tateProfinite` vs its colimit/limit presentations, comparison isos `Ĥ = H` with `toNat` degree casts). The `CFT` definitions it names all carry verdicts: `tensorCoeff` api-lemma (port-profinitecohomology-l22-1). The wrappers this port could tag (`IsProfiniteCupPairing`, `IsProfiniteEvalCupPairing`, `resCupPairing`, `resLayerCup`, `tateInflationMapH1`, `tateProfiniteδNeg`) were tagged and left every `needs` set; what remains is not a wrapper (`tateCup` is an `Exists.choose`, `tensorCoeff`/`resLayerPairing` are tactic-bodied composites with carrier API, `tateProfinite`/`tateProfiniteδ` are branch definitions with branch API), so the marker stays.",
-  "task": "port-profinitecup-l46-1",
+  "note": "Swapped finite two-sided δ-Leibniz conjugated by the degree-cast API (port-profinitecup-l47-1-2-1; 165→85 proof lines, object bridges gone; same proof as `profiniteLayerCup_delta_both_pos_neg_ses`). `hB` (via `hconn`, `tateIsoGroupCohomologyOfPos_hom_finiteLayerConnecting`) and the final `congrArg₂ … |>.trans keyPC` cross the layer-SES vs `Rep.quotientToInvariants` object boundary (Mathlib `ShortComplex.map`); removing the marker was tried and the `keyPC` rewrites fail there. Seamcheck row captured=false (the `.default` minimisation does not converge), so `needs` is the unminimised `ours` part. `tensorCoeff` only (api-lemma verdict).",
+  "task": "port-profinitecup-l47-1-2-1",
   "date": "2026-10-04"
  },
  "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_fst": {
   "cause": "construction",
   "needs": [
+   "CFT.Cup.tateCup",
    "CFT.ProfiniteCohomology.tensorCoeff"
   ],
-  "note": "Declared seam (seamcheck row captured=false). The proof crosses the finite-layer defeq boundary (`Rep.quotientToInvariants X W` vs the layer-SES objects `(S.map (quotientToInvariantsFunctor W)).Xⱼ`, `tateProfinite` vs its colimit/limit presentations, comparison isos `Ĥ = H` with `toNat` degree casts). The `CFT` definitions it names all carry verdicts: `tensorCoeff` api-lemma (port-profinitecohomology-l22-1). The wrappers this port could tag (`IsProfiniteCupPairing`, `IsProfiniteEvalCupPairing`, `resCupPairing`, `resLayerCup`, `tateInflationMapH1`, `tateProfiniteδNeg`) were tagged and left every `needs` set; what remains is not a wrapper (`tateCup` is an `Exists.choose`, `tensorCoeff`/`resLayerPairing` are tactic-bodied composites with carrier API, `tateProfinite`/`tateProfiniteδ` are branch definitions with branch API), so the marker stays.",
-  "task": "port-profinitecup-l46-1",
+  "note": "Repointed to the profiniteLayerCup degree-cast API (port-profinitecup-l47-1-2-1; 135→60 proof lines, the `toNat` bridges `hδ`/`hcast`/`keyF` are gone). The finite-layer target SES `layerShortExact SC …` lives on `(SC.map (quotientToInvariantsFunctor W)).Xⱼ` while `key`/`keyT` and the cups are typed on `Rep.quotientToInvariants SC.Xⱼ W`; removing the marker was tried and the `reassoc_of% key` / `tateIsoGroupCohomologyOfPos_hom_eqToHom` rewrites fail on that Mathlib (`ShortComplex.map`) object boundary. Seamcheck row captured=false (the `.default` minimisation does not converge), so `needs` is the unminimised `ours` part. `tateCup` (difficult verdict, `Exists.choose`), `tensorCoeff` (api-lemma verdict).",
+  "task": "port-profinitecup-l47-1-2-1",
   "date": "2026-10-04"
  },
  "CFT.ProfiniteCohomology.HomologyBarResolutionBridge::upstream::H0Iso_hom_eq": {
@@ -9589,6 +9581,15 @@
   ],
   "note": "RELOCATED, not reduced: the port-source `maxHeartbeats 800000` bump is gone (spare-universe pin of `indUnitCoeff`/`corLayerCoinvIndShortComplex`, TechDebt §8; the proof now elaborates at the default budget), but the row still fails the `.implicit` re-check: .lake/port-seams.json line 417, declared=false, captured=false, DEFAULT-FAIL (`timeout at whnf`, 400000 heartbeats), needs_ours [], blockours HB-TIMEOUT (819 s, listed under blockours_deferred). The raw needs are Mathlib-only; the `groupHomology_map_id_δ_naturality` assembly over the induced/coinvariants coefficient objects crosses the Mathlib `(Rep.quotientToCoinvariantsFunctor k U).obj` / `quotientToCoinvariants` gap (plain Mathlib `def`, `simps obj_V` only). The CFT wrappers on the path (`corLayerShapiroCoeff`, `corLayerCoinvShortComplex`, `corLayerCoinvIndShortComplex`) already have verdict `tagged`. Upstream fix: `@[implicit_reducible]`/`simps obj` on `Rep.quotientToCoinvariantsFunctor`. Replaces the deleted `maxHeartbeats=800000::transportTailPrefix_δ_naturality` entry (review round 2).",
   "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_snd": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Repointed to the profiniteLayerCup degree-cast API (port-profinitecup-l47-1-2-1; 125→50 proof lines, `appB_eq`/`keyZ2` bridges gone). `keyZ` restates `tateCup_delta_right_seam` on the `Rep.quotientToInvariants` objects while the layer SESs live on `(S.map (quotientToInvariantsFunctor W)).Xⱼ`; removing the marker was tried and the `rw` chain (`tateIsoGroupCohomologyOfPos_hom_finiteLayerConnecting`, `← reassoc_of% keyZ`) fails on that Mathlib (`ShortComplex.map`) object boundary. Seamcheck row captured=false (the `.default` minimisation does not converge), so `needs` is the unminimised `ours` part. `tateCup` only (difficult verdict, `Exists.choose`).",
+  "task": "port-profinitecup-l47-1-2-1",
   "date": "2026-10-04"
  }
 }

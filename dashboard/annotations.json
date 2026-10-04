@@ -4122,31 +4122,6 @@
    "task": "port-debt-profinitecohomology-deflation-1",
    "date": "2026-10-05"
   },
-  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_comp_deflation_negOne": {
-   "cause": "construction",
-   "needs": [
-    "CFT.ProfiniteCohomology.compatibleNormKerMap",
-    "CFT.ProfiniteCohomology.coeffNormNormKer",
-    "CFT.ProfiniteCohomology.deflationTateNegOne"
-   ],
-   "reason": "Degree -1 transitivity. The 3 `erw` of the M(.)-junction telescope are now plain `rw` (the Fintype-instance diamond the old comment blamed does not exist: the conj lemmas fire syntactically). The flag is kept because the `.implicit` re-check of the proof term still unfolds the coefficient maps `compatibleNormKerMap`/`coeffNormNormKer` (`Submodule.mapQ`/`codRestrict` bodies carrying proofs) and `deflationTateNegOne` at the `mapQ`-composite step closed by `normToInvariants_layer_mul`. All three have `api-lemma` verdicts (dashboard/definitions/); repointing the element-level tail onto `compatibleNormKerMap_coe`/`coeffNormNormKer_coe` is the remaining work (the `change` at the tail). `DeflationComp` was tagged in this task and dropped out of the load-bearing set.",
-   "fix": "Repoint the element-level tail onto the carrier API lemmas of the named definitions (`compatibleNormKerMap_coe`, `coeffNormNormKer_coe`, …) instead of `change`/`congr`/`Subtype.ext` at default, then strip the flag and re-run seamcheck.",
-   "task": "port-debt-profinitecohomology-deflation-1",
-   "date": "2026-10-03"
-  },
-  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_bot_layer_negOne": {
-   "cause": "construction",
-   "needs": [
-    "CFT.ProfiniteCohomology.compatibleNormKerMap",
-    "CFT.ProfiniteCohomology.botLayerSourceCoeffLinearEquiv",
-    "CFT.ProfiniteCohomology.botLayerSourceCoeffIso",
-    "CFT.ProfiniteCohomology.coeffNormNormKer"
-   ],
-   "reason": "Degree -1 bottom-layer collapse. The 4 `erw [Iso.hom_inv_id_assoc]` are now plain `rw`. Flag kept: the `.implicit` re-check still unfolds the coefficient isos `botLayerSourceCoeffIso`/`botLayerSourceCoeffLinearEquiv` and the norm-kernel maps `compatibleNormKerMap`/`coeffNormNormKer` in `hkey`'s carrier `change` and the term-mode closer; all have `api-lemma` verdicts. `botLayerSourceIso` and `BotLayerDeflation` were tagged in this task (transparent wrappers) and left the load-bearing set.",
-   "fix": "Repoint the element-level tail onto the carrier API lemmas of the named definitions (`compatibleNormKerMap_coe`, `coeffNormNormKer_coe`, …) instead of `change`/`congr`/`Subtype.ext` at default, then strip the flag and re-run seamcheck.",
-   "task": "port-debt-profinitecohomology-deflation-1",
-   "date": "2026-10-03"
-  },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::coinflationHomology_thirdIso_naturality": {
    "cause": "upstream",
    "needs": [
@@ -4174,10 +4149,10 @@
     "CFT.ProfiniteCohomology.compatibleNormKerMap",
     "CFT.ProfiniteCohomology.coeffNormNormKer"
    ],
-   "reason": "Degree -1 third-isomorphism naturality. The 5 `erw` of the four-transport telescope are now plain `rw`. Flag kept: the `.implicit` re-check of the `mapQ`-composite tail (`congr 1`, `Subtype.ext`, the carrier `change`, `normToInvariants_thirdIso_single`) unfolds `compatibleNormKerMap`/`coeffNormNormKer` (both `api-lemma` verdicts). The `.default` recording does not converge (uncaptured row); heartbeat budget 400000 kept, unmeasured since the erw removal.",
-   "fix": "Repoint the element-level tail onto the carrier API lemmas of the named definitions (`compatibleNormKerMap_coe`, `coeffNormNormKer_coe`, …) instead of `change`/`congr`/`Subtype.ext` at default, then strip the flag and re-run seamcheck.",
+   "reason": "Degree -1 third-isomorphism naturality. The 5 `erw` of the four-transport telescope are plain `rw`; since session 4 the carrier `change` of the tail is gone too (rewritten with `compatibleNormKerMap_coe`, `coeffNormNormKer_apply_val`, `infTransCoeffIso_hom_hom_apply`, then `normToInvariants_thirdIso_single`). Flag kept: with it removed the proof still elaborates, but the `.implicit` re-check of the whole term runs out of heartbeats and the minimised load-bearing set keeps `compatibleNormKerMap`/`coeffNormNormKer` (both `api-lemma` verdicts; scripts/seamprobe.py on a flag-free copy, task port-debt-profinitecohomology-deflation-1 session 4) -- removing it would be a hidden `ours` row. The 3-transport twin `deflation_comp_deflation_negOne` with the same tail is flag-free, so the residue sits in the four-transport `mapQ` composite (nested `quotientToInvariants` objects), not in the carrier step.",
+   "fix": "Find which subterm of the four-transport composite times out at `.implicit` (bisect by extracting the `mapQ`-composite equality as a lemma stated with `compatibleNormKerMap`/`coeffNormNormKer` factors, proved by the current tail), then strip the flag and re-run seamcheck.",
    "task": "port-debt-profinitecohomology-deflation-1",
-   "date": "2026-10-03"
+   "date": "2026-10-05"
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_thirdIso_naturality_profinite_negOne": {
    "cause": "construction",
@@ -8543,38 +8518,15 @@
   "task": "port-debt-foundations-inflationrestriction-1",
   "date": "2026-10-03"
  },
- "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_bot_layer_negOne": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.compatibleNormKerMap",
-   "CFT.ProfiniteCohomology.botLayerSourceCoeffLinearEquiv",
-   "CFT.ProfiniteCohomology.botLayerSourceCoeffIso",
-   "CFT.ProfiniteCohomology.coeffNormNormKer"
-  ],
-  "note": "Degree -1 bottom-layer collapse. The 4 `erw [Iso.hom_inv_id_assoc]` are now plain `rw`. Flag kept: the `.implicit` re-check still unfolds the coefficient isos `botLayerSourceCoeffIso`/`botLayerSourceCoeffLinearEquiv` and the norm-kernel maps `compatibleNormKerMap`/`coeffNormNormKer` in `hkey`'s carrier `change` and the term-mode closer; all have `api-lemma` verdicts. `botLayerSourceIso` and `BotLayerDeflation` were tagged in this task (transparent wrappers) and left the load-bearing set.",
-  "task": "port-debt-profinitecohomology-deflation-1",
-  "date": "2026-10-03"
- },
- "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_comp_deflation_negOne": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.compatibleNormKerMap",
-   "CFT.ProfiniteCohomology.coeffNormNormKer",
-   "CFT.ProfiniteCohomology.deflationTateNegOne"
-  ],
-  "note": "Degree -1 transitivity. The 3 `erw` of the M(.)-junction telescope are now plain `rw` (the Fintype-instance diamond the old comment blamed does not exist: the conj lemmas fire syntactically). The flag is kept because the `.implicit` re-check of the proof term still unfolds the coefficient maps `compatibleNormKerMap`/`coeffNormNormKer` (`Submodule.mapQ`/`codRestrict` bodies carrying proofs) and `deflationTateNegOne` at the `mapQ`-composite step closed by `normToInvariants_layer_mul`. All three have `api-lemma` verdicts (dashboard/definitions/); repointing the element-level tail onto `compatibleNormKerMap_coe`/`coeffNormNormKer_coe` is the remaining work (the `change` at the tail). `DeflationComp` was tagged in this task and dropped out of the load-bearing set.",
-  "task": "port-debt-profinitecohomology-deflation-1",
-  "date": "2026-10-03"
- },
  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_thirdIso_naturality_negOne": {
   "cause": "construction",
   "needs": [
    "CFT.ProfiniteCohomology.compatibleNormKerMap",
    "CFT.ProfiniteCohomology.coeffNormNormKer"
   ],
-  "note": "Degree -1 third-isomorphism naturality. The 5 `erw` of the four-transport telescope are now plain `rw`. Flag kept: the `.implicit` re-check of the `mapQ`-composite tail (`congr 1`, `Subtype.ext`, the carrier `change`, `normToInvariants_thirdIso_single`) unfolds `compatibleNormKerMap`/`coeffNormNormKer` (both `api-lemma` verdicts). The `.default` recording does not converge (uncaptured row); heartbeat budget 400000 kept, unmeasured since the erw removal.",
+  "note": "Degree -1 third-isomorphism naturality. The 5 `erw` of the four-transport telescope are plain `rw`; since session 4 the carrier `change` of the tail is gone too (rewritten with `compatibleNormKerMap_coe`, `coeffNormNormKer_apply_val`, `infTransCoeffIso_hom_hom_apply`, then `normToInvariants_thirdIso_single`). Flag kept: with it removed the proof still elaborates, but the `.implicit` re-check of the whole term runs out of heartbeats and the minimised load-bearing set keeps `compatibleNormKerMap`/`coeffNormNormKer` (both `api-lemma` verdicts; scripts/seamprobe.py on a flag-free copy, task port-debt-profinitecohomology-deflation-1 session 4) -- removing it would be a hidden `ours` row. The 3-transport twin `deflation_comp_deflation_negOne` with the same tail is flag-free, so the residue sits in the four-transport `mapQ` composite (nested `quotientToInvariants` objects), not in the carrier step.",
   "task": "port-debt-profinitecohomology-deflation-1",
-  "date": "2026-10-03"
+  "date": "2026-10-05"
  },
  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_thirdIso_naturality_profinite_negOne": {
   "cause": "construction",

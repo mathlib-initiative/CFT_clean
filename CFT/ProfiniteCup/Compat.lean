@@ -309,6 +309,10 @@ ordinary cohomology map `Hᵐ(G/U, fB^U)` on the positive factor, and
 `H^{i+m}(G/U, fC^U)` on the target. This is `IsTateCup.functorial` for the finite
 group `G/U`, threaded through the comparison isos `Ĥ = H` in positive degrees. -/
 -- blueprint.tex prop:profinite-cup-compat (ii) (finite-layer coefficient naturality)
+-- Length (~60 lines): `IsTateCup.functorial` on `G/U` between the comparison-iso bridges;
+-- the two bridges are extracted (`groupCohomology_map_comp_tateCast`,
+-- `tateCast_comp_groupCohomology_map`, shared with `profiniteLayerCupPos_coeff_naturality`).
+-- What remains is the leading tensor interchange `hlead` and the assembly. Not circular.
 theorem profiniteLayerCup_coeff_naturality
     (A B C A' B' C' : Rep k G) (φ : A ⊗ B ⟶ C) (φ' : A' ⊗ B' ⟶ C')
     (fA : A ⟶ A') (fB : B ⟶ B') (fC : C ⟶ C')
@@ -400,6 +404,8 @@ finite-layer `IsTateCup.functorial` input) by threading the *first* positive
 factor through the comparison iso `Ĥᵖ = Hᵖ` (`tateCohomologyIsoGroupCohomology`),
 via the same coefficient-bridge used there for the second positive factor. -/
 -- blueprint.tex prop:profinite-cup-compat (ii) (finite-layer coefficient naturality, both-positive)
+-- Length (~42 lines): `IsTateCup.functorial` on `G/U` between the comparison-iso bridges
+-- (`groupCohomology_map_comp_tateCast` on both factors). Necessary; not circular.
 theorem profiniteLayerCupPos_coeff_naturality
     (A B C A' B' C' : Rep k G) (φ : A ⊗ B ⟶ C) (φ' : A' ⊗ B' ⟶ C')
     (fA : A ⟶ A') (fB : B ⟶ B') (fC : C ⟶ C')
@@ -697,6 +703,13 @@ apply the restricted pairing `pairingH`, then corestrict to `G`
 corestriction `tateProfiniteCor` is taken over the cofinal system of open normal
 `U ◁ G` with `U ⊆ H`. -/
 -- blueprint.tex prop:profinite-cup-compat (iii) (projection formula for cor; q = i+m ≥ 1)
+-- Length (~140 lines): the projection formula is checked after precomposing with every
+-- level-`U` coprojection (`core`, ~100 lines), then descended. `core` threads the corestriction
+-- peels (`tateProfiniteι_comp_tateProfiniteCorPos`, `tateProfiniteCorNonpos_comp_tateProfiniteπ`)
+-- through both pairing characterizations and the finite-layer projection formula; each step is one
+-- rewrite with its object bookkeeping, so the length is intrinsic to the two-sided peel. The
+-- construction cost is `tateProfiniteCor`'s two-branch definition (nonpositive / positive), which
+-- forces separate peels on each factor. Not circular.
 theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
     (H : Subgroup G) [CompactSpace H] [Finite (G ⧸ H)] (hH : IsOpen (H : Set G))
     (i m : ℤ) (hi : i ≤ 0) (hm : 1 ≤ m) (hq : 1 ≤ i + m)
@@ -905,6 +918,8 @@ direct consequence of `colimit.ι_pre` (peeling the finality iso, using
 colimit map). This is the profinite bookkeeping step (L1) of the second-variable
 δ-compatibility proof of `prop:profinite-cup-compat` (iv). -/
 -- blueprint.tex profinite-cohom:tate-les (i ≥ 1) (colimit peel of `tateProfiniteδPos`)
+-- Length (~60 lines): the colimit-map peel through `colimit.ι_map` and the `tateProfinite_of_pos`
+-- casts; one step per cast. Necessary; not circular.
 lemma tateProfiniteι_comp_δPos
     (SB : ShortComplex (Rep ℤ G)) (hSB : SB.ShortExact) (U₀ : OpenNormalSubgroup G)
     (h₁ : IsFixedBy SB.X₁ (U₀ : Subgroup G)) (h₂ : IsFixedBy SB.X₂ (U₀ : Subgroup G))
@@ -1227,6 +1242,8 @@ bridging the ordinary and Tate connecting maps through
 `finiteLayerConnecting_isoGroupCohomology`. -/
 -- blueprint.tex prop:profinite-cup-compat (iv) (finite-layer second-variable δ-Leibniz)
 -- blueprint.tex rem:profinite-cup-delta-boundary (`1 ≤ i+m` degree bookkeeping)
+-- Length (~125 lines): mirror of `profiniteLayerCup_delta_fst` on the second factor
+-- (`delta_right`, bridges `appB_eq`, `keyZ`); same answers.
 private lemma profiniteLayerCup_delta_snd
     (A : Rep ℤ G) {SB SC : ShortComplex (Rep ℤ G)}
     (hSB : SB.ShortExact) (hSC : SC.ShortExact)
@@ -1422,6 +1439,9 @@ profinite pairings (for `(A, B'', C'', φ'')` at degrees `(i, m)` and for
 `(A, B', C', φ')` at degrees `(i, m+1)`) with the connecting maps. -/
 -- blueprint.tex prop:profinite-cup-compat (iv) (second-variable δ-compatibility; q = i+m+1 ≥ 2)
 -- blueprint.tex rem:profinite-cup-delta-boundary (the `q ≥ 2` / `q ≠ 1` bookkeeping = `1 ≤ i+m`)
+-- Length (~90 lines): layer representation of the positive factor, the colimit peel
+-- `tateProfiniteι_comp_δPos`, the finite-layer bridge `profiniteLayerCup_delta_snd`, descent.
+-- Each step is one lemma application with its object bookkeeping; necessary; not circular.
 theorem profiniteCup_compat_delta_snd
     (A : Rep ℤ G) (SB SC : ShortComplex (Rep ℤ G))
     (hSB : SB.ShortExact) (hSC : SC.ShortExact)
@@ -1586,6 +1606,12 @@ cleaner, equivalent substitute for the cochain-level `deflLayer_chainLeibniz_lef
 named in the parent task's ROUTE — `IsTateCup.delta_left` already packages the
 finite-group first-variable δ-Leibniz at all integer degrees.) -/
 -- blueprint.tex prop:profinite-cup-compat (iv) (finite-layer first-variable δ-Leibniz)
+-- Length (~135 lines): one application of the finite one-sided δ-Leibniz `delta_left` on
+-- `G/W`, between the comparison-iso / degree-cast bridges (`hδ`, `hcast`, `keyF`) that move it to
+-- the `profiniteLayerCup` shape. Same construction issue as `profiniteLayerCup_delta_both`
+-- (`toNat` casts baked into `profiniteLayerCup`'s type); the bridges differ from the `_snd`
+-- variant in which factor carries the connecting map, so they do not factor through one lemma
+-- without a degree-cast API. Not circular.
 private lemma profiniteLayerCup_delta_fst
     (B : Rep ℤ G) {SA SC : ShortComplex (Rep ℤ G)}
     (hSA : SA.ShortExact) (hSC : SC.ShortExact)
@@ -1778,6 +1804,15 @@ layer sequences `S.map (quotientToInvariantsFunctor W)` / `T.map …` on `G/W`,
 unfolding both `profiniteLayerCup`s and bridging the positive `T` connecting map
 to `tateδ` through `finiteLayerConnecting_isoGroupCohomology`. -/
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a) (finite-layer two-sided δ-Leibniz, m ≤ -1)
+-- Length (~200 lines; Edison's three questions). Necessary: the finite two-sided δ-Leibniz
+-- `CFT.Cup.tateCup_delta_both` lives on the Tate cohomology of the layer sequences, this statement
+-- on the profinite-layer shapes (`profiniteLayerCup`, `finiteLayerConnectingNatTrans`,
+-- `groupCohomology` with `toNat` degrees), so the proof is one application of `key` between two
+-- object bridges (`hgoal1`, `hgoal2`). Extracted: the three pairing squares
+-- (`layer_pairing_squares`, shared with `profiniteLayerCup_delta_both_pos_neg`); the
+-- `profiniteLayerCup` unfolds are `rw`s. What remains is degree-cast bookkeeping: the construction
+-- to fix is `profiniteLayerCup`, whose type bakes in `toNat` casts; a degree-cast naturality API
+-- for it would shorten `hgoal2`. Not circular.
 private lemma profiniteLayerCup_delta_both
     (S T : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (hT : T.ShortExact)
     (C : Rep ℤ G)
@@ -2154,6 +2189,10 @@ the native driver sign `(-1)^{|q-1|} = (-1)^{m-1}`; the descent `profinite-cup-9
 reconciles this against its coupled `(-1)^{|m|}` using the two swapped-cup
 graded-commutativity signs it introduces via `profiniteCupSwapped_graded_comm`. -/
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a) (finite-layer two-sided δ-Leibniz, m ≥ 2)
+-- Length (~165 lines): the mirror of `profiniteLayerCup_delta_both` with the SES roles swapped
+-- (braided pairings); same answers. Extracted: `layer_pairing_squares` (the braided hypotheses are
+-- the three short `harg*` steps); remaining length is the two object bridges `hgoal1`/`hgoal2`
+-- (comparison isos and `toNat` degree casts of `profiniteLayerCup`). Not circular.
 private lemma profiniteLayerCup_delta_both_pos_neg
     (S T : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (hT : T.ShortExact)
     (C : Rep ℤ G)
@@ -2514,6 +2553,8 @@ and the first-variable connecting map is `tateProfiniteδNeg` of `SA`. -/
 -- The general per-`U` form (`profiniteCup_compat_delta_fst_fg_perU`) is reduced
 -- to this one below by refining `U` to `W = U ⊓ UA ⊓ UC` and factoring the
 -- level-`U` coprojection `ι_B U` through `ι_B W` via the inflation transition.
+-- Length (~60 lines): the negative peel `tateProfiniteδNeg_comp_π`, the finite-layer bridge
+-- `profiniteLayerCup_delta_fst` and the degree casts; one rewrite per factor. Necessary.
 theorem profiniteCup_compat_delta_fst_fg_perU_fine
     (B : Rep ℤ G) (SA SC : ShortComplex (Rep ℤ G))
     (hSA : SA.ShortExact) (hSC : SC.ShortExact)
@@ -2821,6 +2862,10 @@ peel/expand/close assembly: peel `δNeg` with `tateProfiniteδNeg_comp_π`, peel
 `IsProfiniteEvalCupPairing` characterization, and close on each finite layer with
 the sorry-free finite `CFT.Cup.tateCup_delta_both_eval`. -/
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a) (regime δ_S neg / δ_T pos, m ≤ -1)
+-- Length (~125 lines): L1 peels at a layer `W`, the finite L2 bridge
+-- `profiniteLayerCup_delta_both`, joint-epi descent. Extracted: the positive `T`-factor peel
+-- `cupLeft_pos_peel` (shared with `profiniteCup_delta_both_seam_pos`). The negative `S`-factor
+-- peel is specific to this regime. Not circular.
 theorem profiniteCup_delta_both_neg_pos
     (S T : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (hT : T.ShortExact) (C : Rep ℤ G)
     (φ : S.X₂ ⊗ T.X₂ ⟶ C)
@@ -2990,6 +3035,10 @@ the seam `Ĥ⁰(S.X₃) ⟶ H¹(S.X₁)` (`tateProfiniteδSeam`, reached by
 positive factor peels with `tateProfiniteι_comp_δPos`; close on each layer with
 the finite `CFT.Cup.tateCup_delta_both_eval` in the `Ĥ⁰ → H¹` seam. -/
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a) (regime δ_S seam / δ_T pos, m = 0; Ĥ⁰→H¹)
+-- Length (~170 lines): same shape as the sibling combinators (L1 peels at a layer `W`, then
+-- the finite L2 seam bridge, then joint-epi descent). Extracted: the `T`-factor positive peel
+-- `cupLeft_pos_peel` (shared with `profiniteCup_delta_both_neg_pos`). The remaining seam peel
+-- of `cupRight` is specific to the seam degree. Not circular.
 theorem profiniteCup_delta_both_seam_pos
     (S T : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (hT : T.ShortExact) (C : Rep ℤ G)
     (φ : S.X₂ ⊗ T.X₂ ⟶ C)
@@ -3293,6 +3342,12 @@ positive (`tateProfiniteδPos`) and `δ_T` at degree `q - 1 = 0` is the seam
 micro-bridge, and close with the finite `CFT.Cup.tateCup_delta_both_eval`. -/
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a)
 -- (regime δ_S pos / δ_T seam, m = 1; parent i=2 seam)
+-- Length (~170 lines): graded commutativity of both cups, then the braided morphism identity
+-- `hG` by joint-epi descent (`tensor_tateProfiniteι_hom_ext`) to a per-layer `core`, closed by the
+-- finite L2 bridge `profiniteLayerCup_delta_both_pos_seam`. Extracted: the seam peel of `bswL`
+-- (`bswL_seam_peel`). The remaining per-layer peel of `bswR` and the sign algebra are specific to
+-- the `m = q = 1` literals. The descent tail repeats in the sibling combinators; a generic descent
+-- lemma would need the whole morphism as a parameter and buys little. Not circular.
 theorem profiniteCup_delta_both_pos_seam
     (S T : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (hT : T.ShortExact) (C : Rep ℤ G)
     (φ : S.X₂ ⊗ T.X₂ ⟶ C)
@@ -3506,6 +3561,8 @@ omit [TotallyDisconnectedSpace G] in
 finite-layer connecting map followed by the braided finite-layer cup, read on the `T.X₃`
 factor through `tateProfiniteπ`: the colimit peel `tateProfiniteι_comp_δPos` followed by
 the finite-layer characterization `hbswR` of `bswR`. -/
+-- Length (~50 lines): one peel; the `hbridgeEq`/`hbridgeEqDom` casts are the
+-- `restrictedFiniteLayerSystem` object boundary documented below. Necessary; not circular.
 private lemma bswR_pos_peel
     (S T : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (C : Rep ℤ G)
     (φ_right : S.X₁ ⊗ T.X₃ ⟶ C) (US : OpenNormalSubgroup G)
@@ -3606,6 +3663,10 @@ set_option backward.isDefEq.respectTransparency false in
 finite-layer Tate connecting map followed by the braided finite-layer cup, read on the
 `T.X₃` factor through `tateProfiniteπ`: the finite-layer characterization `hbswL`, the
 limit peel `tateProfiniteδNeg_comp_π` and the degree-cast reconciliation of the cup. -/
+-- Length (~70 lines): a single peel, each rewrite moving one factor (`hbswL`, the degree cast
+-- `tateProfiniteπ_deg_cast`, `tateProfiniteδNeg_comp_π`, the cup degree cast `hcupL_cast`);
+-- necessary. The degree cast of `profiniteLayerCup` (`hcupL_cast`) is the API gap noted at
+-- `profiniteLayerCup_delta_both`. Not circular.
 private lemma bswL_neg_peel
     (S T : ShortComplex (Rep ℤ G)) (hT : T.ShortExact) (C : Rep ℤ G)
     (φ_left : S.X₃ ⊗ T.X₁ ⟶ C) (UT : OpenNormalSubgroup G)
@@ -3738,6 +3799,10 @@ with `tateProfiniteδNeg_comp_π`, expand both cups by their
 `IsProfiniteEvalCupPairing` characterization, and close on each finite layer with
 the sorry-free finite `CFT.Cup.tateCup_delta_both_eval`. -/
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a) (regime δ_S pos / δ_T neg, m ≥ 2)
+-- Length (~145 lines): graded commutativity of both swapped cups, the sign reconciliation
+-- `hsign`, and the braided identity `hG` by joint-epi descent to a per-layer `core`. Extracted:
+-- both L1 peels (`bswR_pos_peel`, `bswL_neg_peel`). What remains is the assembly of the finite L2
+-- bridge with the two peels and the descent; necessary. Not circular.
 theorem profiniteCup_delta_both_pos_neg
     (S T : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (hT : T.ShortExact) (C : Rep ℤ G)
     (φ : S.X₂ ⊗ T.X₂ ⟶ C)
@@ -4416,6 +4481,8 @@ degree `eqToHom`. -/
 -- blueprint.tex prop:profinite-cup-compat-divisible-neg (STEP (2), LAYER route)
 -- blueprint.tex foundations:les (positive-degree connecting map `tateProfiniteδPos`)
 -- blueprint.tex cor:profinite-cup-pairing (finite-layer characterization of the cup)
+-- Length (~42 lines): the layer peel of `cupAlpha` through its characterization and the
+-- connecting-map peel; one rewrite per factor. Necessary; not circular.
 private lemma cupAlpha_layer_peel
     (SA : ShortComplex (Rep ℤ G)) (hSA : SA.ShortExact) (C : Rep ℤ G)
     (UA : OpenNormalSubgroup G)
@@ -4530,6 +4597,8 @@ H^{q-1}(G⧸V, X₃^V)`); the identity `ι V₀ = (map φ) ≫ ι V` is `colimit
 -- blueprint.tex profinite-cohom:colim (positive-degree Tate = inflation colimit)
 -- blueprint.tex rem:profinite-cup-fingen (colimit representative on a finite layer)
 -- blueprint.tex cf:tate-les-lc-surj (cofinal `UNNormImageSurjAt` index for the peels)
+-- Length (~45 lines): colimit representation, cofinal refinement, then the four layer facts;
+-- each is one lemma. Necessary; not circular.
 private lemma exists_common_layer_repr_divisible_neg
     (SA : ShortComplex (Rep ℤ G)) (hSA : SA.ShortExact) (C : Rep ℤ G)
     (UA : OpenNormalSubgroup G)
@@ -4714,6 +4783,8 @@ cup terms so the endpoint branch can close exactly as the strict branch
 (`m ≤ -2`).  Proved in `profinite-cup-10-5-3-4-5-1`. -/
 -- blueprint.tex prop:profinite-cup-compat-divisible-neg (STEP (3), LAYER route, endpoint m = -1)
 -- blueprint.tex cf:tate-les-lc (i) (degree-0 snake vs abstract `tateδ` first-factor reconcile)
+-- Length (~45 lines): degree-cast reconciliation at the endpoint `m = -1`; one rewrite per
+-- cast. Necessary; not circular.
 private lemma cupHat_endpoint_first_factor_reconcile
     (SA : ShortComplex (Rep ℤ G)) (C : Rep ℤ G)
     (hSD : Cup.DualLeftExact SA C)
@@ -4819,6 +4890,10 @@ factor). The degree bridge `(m+1)+(q-1) = m+q` on the first cup is carried by
 -- blueprint.tex prop:profinite-cup-compat-divisible-neg (v′-α)
 -- (two-sided δ-compatibility, evaluation pairing, free-resolution branch; m ≤ -1, m+q=2)
 -- blueprint.tex cf:tate-les-lc (i) (universal-norm snake map for the Hom(-,C)-side δ)
+-- Length (~95 lines): common-layer representation, the finite two-term identity
+-- `profiniteLayerCup_evalDelta_two_term_sum_eq_zero`, then the two branches (`m ≤ -2` and the
+-- endpoint `m = -1`), each closing with its own peel lemma; the peels are already extracted
+-- (`cupAlpha_layer_peel`, `cupHat_endpoint_first_factor_reconcile`). Necessary; not circular.
 theorem profiniteCup_compat_evalDelta_divisible_neg
     (SA : ShortComplex (Rep ℤ G)) (hSA : SA.ShortExact) (C : Rep ℤ G)
     -- dual SES exactness (needed to derive the tateδLES left-exactness data)
@@ -5045,6 +5120,8 @@ The degree bridge `(m+1)+(q-1) = m+q` on the first cup is carried by `eqToHom`. 
 -- blueprint.tex cf:tate-les-lc (ii)/(iii) (ordinary connecting maps of the globally
 --  short-exact dual sequence across the seam and in positive degree)
 -- blueprint.tex rem:profinite-cup-formalization (how the consumer discharges Ext¹=0)
+-- Length (~50 lines): dispatch to the seam/positive regime lemmas plus the hypothesis
+-- bookkeeping; necessary.
 theorem profiniteCup_compat_evalDelta_divisiblePos
     (SA : ShortComplex (Rep ℤ G)) (hSA : SA.ShortExact) (C : Rep ℤ G)
     -- global dual SES exactness (seam+pos branch: the concrete content of

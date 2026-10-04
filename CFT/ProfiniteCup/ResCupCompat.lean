@@ -82,6 +82,7 @@ theorem profiniteLayerCup_eq_id_comp_map (C : Rep k G) (φ : A ⊗ B ⟶ C)
       groupCohomology.functor_map]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Ordinary-cohomology form of the res-side layer composite** (mirror of the
 inflation twin `map_infTransCoeffIso_comp_inflationMap`, Basic.lean). For a
@@ -235,6 +236,7 @@ theorem tateCup_res_bottomBridge
             (tensorCoeff A B (U : Subgroup G))) i m := by
   rw [tateCup_comp_map, Category.id_comp]
 
+set_option backward.isDefEq.respectTransparency false in
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Res-side coefficient-compatibility for the identity-pairing res–cup square.**
 The restriction analogue of the landed inflation helper
@@ -587,6 +589,7 @@ theorem eqToHom_groupCohomology_restrictionONS_seam_eq_id (M : Rep k G) (H : Sub
     eqToHom h = 𝟙 _ :=
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Coefficient-inclusion naturality of `tensorCoeff`** (res-side coefficient
 fold for `profinite-cup-8-2-3-1`). The canonical coefficient map `tensorCoeff`
@@ -727,6 +730,7 @@ theorem tateComposite_eq_isoGC_layerRes_restrictionONS (M : Rep k G) (H : Subgro
   -- the `eqToHom` seam is defeq to `𝟙`; close by `rfl` with explicit expected type.
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 -- The statement's named `haveI` instance binder is unused by name; renaming it changes the
 -- `port-source` signature (rule 5, textual sigdiff), so the linter is silenced here.
 set_option linter.unusedVariables false in
@@ -853,6 +857,7 @@ noncomputable def resLayerCoeffK (H : Subgroup G) (U : OpenNormalSubgroup G) :
     corLayerEquiv_coe, restrictionQuotientMap]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 -- The statement's named `haveI` instance binder is unused by name; renaming it changes the
 -- `port-source` signature (rule 5, textual sigdiff), so the linter is silenced here.
 set_option linter.unusedVariables false in
@@ -894,6 +899,7 @@ theorem tateLayerRelabel_fixedInclRes_commute (H : Subgroup G) [CompactSpace H]
   refine LinearMap.ext fun y => ?_
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 -- The statement's named `haveI` instance binder is unused by name; renaming it changes the
 -- `port-source` signature (rule 5, textual sigdiff), so the linter is silenced here.
 set_option linter.unusedVariables false in
@@ -944,6 +950,7 @@ theorem cupCoeff_resResSymmIso_tensorCoeff_id
   refine TensorProduct.ext' fun a b => ?_
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 -- The statement's named `haveI` instance binder is unused by name; renaming it changes the
 -- `port-source` signature (rule 5, textual sigdiff), so the linter is silenced here.
 set_option linter.unusedVariables false in
@@ -1102,7 +1109,7 @@ theorem profiniteLayerCup_layerRes_compat_id
   rw [hLayerB]
   simp only [tensorHom_comp_tensorHom_assoc, Category.comp_id,
     Category.assoc, eqToHom_refl]
-  erw [Iso.hom_inv_id_assoc]
+  rw [Iso.hom_inv_id_assoc]
   simp only [fixedRep_restrictionONS_rep_seam, tensorCoeff_restrictionONS_seam]
   have hdeg : (i + m) = ((i + m).toNat : ℤ) := (Int.toNat_of_nonneg (by omega)).symm
   have key := congrArg
@@ -1155,7 +1162,7 @@ theorem profiniteLayerCup_layerRes_compat_id
       (tensorCoeff (Rep.res H.subtype A) (Rep.res H.subtype B) ((U : Subgroup G).subgroupOf H)))
     (tensorCoeff (Rep.res H.subtype A) (Rep.res H.subtype B) ((U : Subgroup G).subgroupOf H))
     (cupCoeff_resResSymmIso_tensorCoeff_id A B H U) i m
-  erw [hcp]
+  rw [hcp]
   simp only [Category.assoc]
   simp only [Category.assoc, MonoidalCategory.tensorHom_def,
     MonoidalCategory.whiskerLeft_comp, MonoidalCategory.comp_whiskerRight]
@@ -1329,15 +1336,18 @@ theorem profiniteCup_compat_res (C : Rep k G) (φ : A ⊗ B ⟶ C)
   rw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 (tateProfinite A i))
         (tateProfiniteι B m (by omega) U)),
     MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp, hιB]
-  erw [tensorHom_comp_id_snd]
+  rw [tensorHom_comp_id_snd]
   rw [Category.assoc]
-  erw [hpairingH (restrictionONS H U)]
+  rw [hpairingH (restrictionONS H U)]
   -- Combine `(resA ⊗ layerRes B) ≫ (π(res A) ⊗ 𝟙)` into `(resA ≫ π(res A)) ⊗ layerRes B`,
   -- push `resA` past `π(res A)` with `hπA` (π-res naturality), then re-split off the
-  -- shared layer-projection prefix `(πA ⊗ 𝟙)` (same tensor-bifunctoriality `erw`
-  -- template as the proved clause-(ii) `profiniteCup_compat_naturality`).
-  erw [MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id, hπA,
-    comp_tensorHom_id_fst]
+  -- shared layer-projection prefix `(πA ⊗ 𝟙)` (same tensor-bifunctoriality template as the
+  -- proved clause-(ii) `profiniteCup_compat_naturality`). `erw [Category.comp_id]`: the plain
+  -- `rw` fails on the `𝟙` of the layer object (`sweep_erw.py run`, the other 7 rewrites of
+  -- this file were demoted to `rw`).
+  rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc]
+  erw [Category.comp_id]
+  rw [hπA, comp_tensorHom_id_fst]
   rw [Category.assoc]
   -- Both sides now share the layer-projection prefix `(πA ⊗ 𝟙)`; peel it and close by
   -- the finite-layer res–cup square `hcoeff` postcomposed with `ι(res C) (H∩U)`. Reshape
@@ -1346,14 +1356,9 @@ theorem profiniteCup_compat_res (C : Rep k G) (φ : A ⊗ B ⟶ C)
   -- eqToHom rfl`), then finish with `exact` (crossing the residual `restrictionONS H U`
   -- vs `U ∩ H` object defeq that `rw`/`erw` cannot).
   congr 1
-  have hcoeff' :
-      MonoidalCategory.tensorHom ((tateProfiniteResNatTrans A H i hi).app U)
-          (layerRes B H (U : Subgroup G) m.toNat)
-        ≫ profiniteLayerCup (Rep.res H.subtype A) (Rep.res H.subtype B)
-            (Rep.res H.subtype C) (resCupPairing A B H C φ) i m hm hq (restrictionONS H U)
-      = profiniteLayerCup A B C φ i m hm hq U
-        ≫ layerRes C H (U : Subgroup G) (i + m).toNat := hcoeff
-  exact (reassoc_of% hcoeff')
+  rw [tateProfiniteResNatTrans_app A H i hi U (by congr 1)]
+  simp only [eqToHom_refl, Category.comp_id] at hcoeff
+  exact (reassoc_of% hcoeff)
     (tateProfiniteι (Rep.res H.subtype C) (i + m) (by omega) (restrictionONS H U))
 
 end ResCupCompat

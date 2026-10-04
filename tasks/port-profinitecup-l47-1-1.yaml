@@ -1,0 +1,38 @@
+schema_version: "1"
+id: port-profinitecup-l47-1-1
+title: "Extract the shared abstract-cup connection lemma from CFT/ProfiniteCup/CompatDeltaBothPosDisc.lean (two proofs > 200 lines)"
+status: open
+priority: default
+depends_on: []
+summary: "PORT_STANDARD rule 7 follow-up of port-profinitecup-l47-1: `profiniteCup_delta_both_posDisc_neg_m2` (~330 lines) and `profiniteCup_delta_both_posDisc_neg` (~610 lines) in CFT.ProfiniteCup.CompatDeltaBothPosDisc are parked as > 200-line proofs; extract the connection argument they repeat."
+description: |
+  Module: `CFT/ProfiniteCup/CompatDeltaBothPosDisc.lean` (ported, green, lint- and gate-clean in
+  port-profinitecup-l47-1; statements are port-source's and must stay so).
+
+  The two long proofs are the same assembly three times:
+    - `profiniteCup_delta_both_posDisc_neg_m2` (degree-(-1) model, `q - 1 = Int.negSucc 0`);
+    - `profiniteCup_delta_both_posDisc_neg`, branch `m = 1` (seam model, `exists_seamStage2aPass`)
+      and branch `m ≥ 3` (`Int.negSucc N`, `[NeZero N]`, stage-2 package); the `m = 2` branch already
+      calls `_m2`.
+  Each branch: obtain the stage-2 package at an existential level `W`, cast `α` to the package's
+  degree, build the level-`W` → whole-module lift `Ψ = eqToHom ≫ (isoGC).hom ≫ tateProfiniteι`,
+  prove the two abstract-cup connections `hE1` (cupRight, ~120 lines) and `hE2` (cupLeft, ~170
+  lines), and close with `rw [hE1, hE2, ← map_zsmul, ← map_add, hzero, map_zero]`.
+
+  How to do it:
+    1. Diff the three `hE1` blocks (and the three `hE2` blocks) with difflib over the same-named
+       inner `have`s (`key`, `hpair`, `hee`, `hπnat`, `htcast`, `hδcast`): they differ in the degree
+       of the negative factor and the stage-2 class witness only.
+    2. State `hE1` once as a lemma over the data the packages provide (the level `W`, the diagonal
+       `D`, the lift/connection classes and their `IsCocycle`/class equations, `hcupRight`), with the
+       negative degree as a parameter `d : ℤ` and the cast hypotheses as arguments; same for `hE2`.
+       `hee`/`hπnat`/`htcast` are generic `eqToHom`/`tateProfiniteπ` degree-cast facts: extract them
+       first as standalone lemmas (they are proved by `subst; rfl`-style arguments and do not depend
+       on the package).
+    3. Repoint the three branches; target: every proof < 200 lines, ideally < 100.
+  Watch: the file's proofs are fragile under `simp only` set changes (unused-argument linter);
+  rebuild with `lake build CFT.ProfiniteCup.CompatDeltaBothPosDisc` (25 s) after each step, and run
+  `bash scripts/port-gate.sh` before reporting (sigdiff must stay green: new lemmas only).
+notes: |
+  Filed 2026-10-04 by port-profinitecup-l47-1 (rule 7: > 200 lines parked; extraction is the
+  identified fix, not attempted there for budget).

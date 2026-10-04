@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.resResSymmIso",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "API lemma `resResSymmIso_hom_hom_apply : (resResSymmIso e M).hom.hom v = v := rfl` and repoint the consumer `tateLayerRelabel_fixedInclRes_commute` (final `rfl` after `Rep.hom_ext`/`IntertwiningMap.ext`/`LinearMap.ext`) to `apply Subtype.ext; simp only [Rep.hom_comp, IntertwiningMap.toLinearMap_apply, IntertwiningMap.comp_apply, tateLayerRelabelIso_hom_hom_apply, resResSymmIso_hom_hom_apply]`",
+   "outcome": "fails: neither element API lemma fires (simp reports both unused; `rw [tateLayerRelabelIso_hom_hom_apply]` reports no pattern)",
+   "evidence": "lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/T2.lean: `This simp argument is unused: resResSymmIso_hom_hom_apply'`; earlier `rw` attempt: `Did not find an occurrence of the pattern (Rep.Hom.hom (tateLayerRelabelIso ?A ?K).hom) ?v` although the goal visibly is `↑((resResSymmIso …).hom.hom ((Rep.resMap e (resLayerCoeffK A H U)).hom y)) = ↑(fixedInclRes.hom ((tateLayerRelabelIso A H).hom.hom y))` — `y` lives in `(Rep.resFunctor e).obj (Rep.res K.subtype A^U)`, not in the carrier the lemma is stated on"
+  }
+ ],
+ "reason": "`Rep.mkIso` of `Representation.Equiv.mk (LinearEquiv.refl …)` with an intertwining proof: a construction, not a transparent wrapper (same judgement as `fixedRepCompatIso` / `tateLayerRelabelIso`). Its consumers state compatibility squares between `Rep.res e (Rep.res e.symm M)` and `(Rep.resFunctor e).obj …` objects whose carriers agree only by unfolding, so the element API cannot rewrite inside them and the square closes only by `rfl` — the seam of `tateLayerRelabelIso`'s verdict, on the same consumer shape.",
+ "task": "port-profinitecup-l47-1",
+ "date": "2026-10-04"
+}

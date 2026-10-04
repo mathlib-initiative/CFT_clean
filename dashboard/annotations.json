@@ -930,6 +930,113 @@
   ],
   "note": "Unfolding `tateCupOfDiagonal` (simp) and applying `linearYonedaCupHomology_homologyπ_tmul` needs `linearYonedaCupHomology` and `cyclesCup` to unfold against Mathlib's monoidal-ModuleCat tensor carrier (seamcheck row not captured; needs_ours from the default-transparency recording). Both definitions already have `api-lemma` verdicts (dashboard/definitions/CFT.Cup.cyclesCup.json, CFT.Cup.linearYonedaCupHomology.json, task port-cup-l08-1): the descent lemma is the interface and the residual seam is the tensor carrier. The bridge-level helper that removed the seam upstream (`tateCupOfDiagonal_tmul_of_bridge`, CFT/Cup/TateConnectingCochain.lean) is private, so it cannot be reused here; marker added in task port-profinitecup-l32-1."
  },
+ "CFT.ProfiniteCup.CompatDeltaFstLCCore::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_fst_lc_core": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "The `.delta_left` assembly over the `\\UN` column crosses the finite-layer defeq boundary (`Rep.quotientToInvariants` vs layer-SES objects, `toNat` degree casts of `profiniteLayerCup`); the build needs the marker (removing it breaks the `rw` chain at the `isoGroupCohomology_hom_eqToHom_congr` step). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.CompatLayerDeltaBothPosLC::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_both_pos_neg_ses": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Swapped finite two-sided δ-Leibniz plus object bridges across the layer defeq boundary; the build needs the marker (the bridge `rw`s fail without it). Declared seam (seamcheck row captured=false: the `.default` minimisation does not converge on these tensor/relabel composites, `needs` is the unminimised `ours` part). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.CompatLayerDeltaBothSeamPosLC::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_both_ses": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Finite two-sided δ-Leibniz plus object bridges across the layer defeq boundary; the build needs the marker (the bridge `rw`s fail without it). Declared seam (seamcheck row captured=false: the `.default` minimisation does not converge on these tensor/relabel composites, `needs` is the unminimised `ours` part). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::cupCoeff_resResSymmIso_tensorCoeff_id": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.ProfiniteCup.resResSymmIso",
+   "CFT.Cup.cupCoeff"
+  ],
+  "note": "Identity-on-vectors coefficient identity closed by `TensorProduct.ext'` + `rfl`. Declared seam (seamcheck row captured=false: the `.default` minimisation does not converge on these tensor/relabel composites, `needs` is the unminimised `ours` part). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::cupCoeff_tateLayerRelabelIso_tensorCoeff_id": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso",
+   "CFT.Cup.cupCoeff"
+  ],
+  "note": "Identity-on-vectors coefficient identity closed by `TensorProduct.ext'` + `rfl`. Declared seam (seamcheck row captured=false: the `.default` minimisation does not converge on these tensor/relabel composites, `needs` is the unminimised `ours` part). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::resCup_fixedInclRes_fold": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Folds the coefficient inclusion into the `tateCup` coefficient across `restrictionQuotientMap` relabels. Declared seam (seamcheck row captured=false: the `.default` minimisation does not converge on these tensor/relabel composites, `needs` is the unminimised `ours` part). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::resLayerCoeffK_cup_fold": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Folds the K-side coefficient inclusion into the `tateCup` coefficient; the build needs the `.types` marker. Declared seam (seamcheck row captured=false: the `.default` minimisation does not converge on these tensor/relabel composites, `needs` is the unminimised `ours` part). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::resLayerCoeffK_tensorCoeff_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff",
+   "CFT.ProfiniteCup.resLayerCoeffK"
+  ],
+  "note": "K-side naturality of `tensorCoeff`, closed elementwise by `rfl`. Declared seam (seamcheck row captured=false: the `.default` minimisation does not converge on these tensor/relabel composites, `needs` is the unminimised `ours` part). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::res_relabel_fixedInclRes_eq_layerRes": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+  ],
+  "note": "The coefficient congruence closes by `ext; rfl` through the identity-on-vectors relabel `tateLayerRelabelIso` on `Rep.res` carriers (`tateLayerRelabelIso_hom_hom_apply` does not match there, same consumer shape as its verdict). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::tateLayerRelabel_fixedInclRes_commute": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCup.resResSymmIso",
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso",
+   "CFT.ProfiniteCup.resLayerCoeffK"
+  ],
+  "note": "The compatibility square of `tateCohomologyIsoOfCompatiblePair_naturality` closes only by `rfl` (both legs are the underlying inclusion `A^U ↪ A^{H∩U}`); the element APIs were tried and do not fire (see the resResSymmIso verdict). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::tensorCoeff_fixedInclRes_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tensorCoeff"
+  ],
+  "note": "Naturality of `tensorCoeff` in the coefficient inclusion, closed elementwise by `rfl`. Declared seam (seamcheck row captured=false: the `.default` minimisation does not converge on these tensor/relabel composites, `needs` is the unminimised `ours` part). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "task": "port-profinitecup-l47-1",
+  "date": "2026-10-04"
+ },
  "CFT.ProfiniteCup.TatePosLayerCoproj::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_forgottenContIso": {
   "cause": "upstream",
   "needs": [

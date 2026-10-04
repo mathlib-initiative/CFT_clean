@@ -140,7 +140,8 @@ theorem unSurjColumn_f_comp_layerUniversalNormsSubtype {k : Type} [CommRing k]
   apply Representation.IntertwiningMap.ext
   apply LinearMap.ext
   intro w
-  rfl
+  -- the underlying-value API of the layer iso (verdict `restructured`), not its unfolding
+  exact unSurjColumnResidualLayerRepIso_hom_coe A' A A'' i j hij hexact hmono V w
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Mixed source-`\UN` left pairing square** (`.delta_left` left datum, companion of

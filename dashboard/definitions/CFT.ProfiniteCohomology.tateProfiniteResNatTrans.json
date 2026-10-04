@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteResNatTrans",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "component API `tateProfiniteResNatTrans_app : (tateProfiniteResNatTrans A H i hi).app U = tateLayerRes A H U i hi ≫ eqToHom h := rfl` (TateRestrictionLimitAssembly), consumer `profiniteCup_compat_res` repointed from the defeq restatement `have hcoeff' : … := hcoeff` to `rw [tateProfiniteResNatTrans_app]` + `simp only [eqToHom_refl, Category.comp_id] at hcoeff`",
+   "outcome": "see the final seamcheck of the task (gate run)",
+   "evidence": "bash scripts/port-gate.sh (task port-profinitecup-l47-1)"
+  }
+ ],
+ "reason": "A `NatTrans` built with `where`: its `app` field is the intended unfolding point, so consumers use the `_app` equation instead of unfolding the structure.",
+ "task": "port-profinitecup-l47-1",
+ "date": "2026-10-04"
+}

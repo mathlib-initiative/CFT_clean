@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.resLayerCoeffK",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "element API (`((resLayerCoeffK A H U).hom v : A.V) = v`, rfl) for the consumer `tateLayerRelabel_fixedInclRes_commute`, rewritten together with `resResSymmIso_hom_hom_apply` / `tateLayerRelabelIso_hom_hom_apply` after `Subtype.ext`",
+   "outcome": "fails for the same reason as `resResSymmIso`: in the consumer the map occurs as `Rep.resMap e (resLayerCoeffK A H U)` applied to an element of `(Rep.resFunctor e).obj …`, which no carrier-level lemma matches",
+   "evidence": "lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/T2.lean: goal after the simp set `↑((resResSymmIso …).hom.hom ((Rep.resMap (corLayerEquiv H ↑U).toMonoidHom (resLayerCoeffK A H U)).hom y)) = ↑(fixedInclRes.hom ((tateLayerRelabelIso A H).hom.hom y))`, every API lemma reported unused"
+  }
+ ],
+ "reason": "Tactic-built `Rep.ofHom ⟨Submodule.inclusion invariants_le_res, proof⟩` landing in a `Rep.res e.symm` object: not a transparent wrapper (the codomain is a relabelled representation, the intertwining proof is a quotient induction). The load-bearing unfolding is the identity-on-vectors of the `res`/`resFunctor` relabel, which is intrinsic to the consumer's statement of the compatibility square.",
+ "task": "port-profinitecup-l47-1",
+ "date": "2026-10-04"
+}

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completeresolutiontatebridge-1
 title: 'Debt reduction: CompleteResolutionTateBridge — 10 set_option, 4 erw: single-generator _apply lemmas + completeStandardHomComplexMap
   reshape re-route, drop flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/CompleteResolutionTateBridge.lean (landed, 1252 lines) carries 10 scoped core set_option … in (9
@@ -99,3 +99,45 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 10, "erw": 4, "change": 7, "respectTransparency": 9, "heartbeats_or_recdepth": 1}.
+
+  Session 2026-10-04 (worker) — COMPLETE. GATE PASS (`bash scripts/port-gate.sh`, full build 4762 jobs green, 0 warnings);
+  `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteResolutionTateBridge.lean` → rule 5 OK.
+  Counts before → after: set_option core 10 → 2 (respectTransparency 9 → 1, maxRecDepth 1 → 1); erw 4 → 0; change 7 → 5.
+  seamcheck (.lake/seams0.json → .lake/seams1.json): declared 8 → 1, hidden 10 → 17 (the 7 new hidden rows all have
+  `needs_ours = []`), hidden ours 1 → 1 (the pre-existing, inherited `dualHomChainsXIso_symm_comm` row, text unchanged).
+  The "annotation gap" in the description was already closed at filing time (occurrences ledger had entries for L271,
+  L790, rw, rw::1); the stale ones were deleted together with their markers.
+
+  Per-site outcome:
+  | # | decl | outcome |
+  | 1 | diagonalSuccIsoFree_hom_single | flag removed → RELOCATED `upstream` (Mathlib has no single-generator `_apply` for `Rep.diagonalSuccIsoFree`; proof elaborates without flag, 7 now-unused simp args pruned) |
+  | 2-6 | inhomogeneousCochainsStandardHomIso_hom_f_zero_single | flag + all 4 erw removed → RELOCATED `upstream` (rewrite with the existing rfl lemma `inhomogeneousCochainsStandardHomIso_hom_f` instead of unfolding Mathlib's `inhomogeneousCochainsIso`; `hinv` by `rfl`; close by a `congrArg … |>.trans freeLift_single_single` term) |
+  | 7 | dualHomChainsXIso_symm_hom_seam_single | flag removed → RELOCATED `upstream` (`Rep.standardComplex.xIso`): computation stated as `key` on `Rep.ofMulAction`, closed by `exact key` |
+  | 8 | tateComplexStandardXIso_comm_seam (respectTransparency) | kept, annotation `construction` refreshed (residual CFT const `Rep.ofMulActionDualIso`, verdict api-lemma); removal attempt recorded in the annotation |
+  | 9 | tateComplexStandardXIso_comm_seam (maxRecDepth 8000) | kept, occurrence note refreshed: the culprit is the LHS `change`, NOT the hneg/hpos rfl's (they pass at default depth) |
+  | 10 | tateComplexStandardHomIso_naturality_f_ofNat | flag + 1 change removed → RELOCATED `upstream` (`Linear.rightComp`) |
+  | 11 | tateComplexStandardHomIso_naturality_f_negSucc | flag + 1 change removed → RELOCATED `upstream` (`Linear.rightComp`) |
+  | 12 | tateComplexStandardHomIso_naturality | flag removed (and the no-op `simp only [comp_f]`) → RELOCATED `upstream` (`tateComplexFunctor`, `(down ℤ).symm = up ℤ`; statement-level) |
+  | 13-14 | tateComplexStandardHomIso_homologyMap_naturality hL/hR | both inline flags removed → RELOCATED `upstream`; hL/hR are `(homologyMap_comp _ _ n).symm` terms (internal statements byte-identical) — the completeStandardHomComplexMap re-route was not needed |
+  No definition tagged, no new API lemma kept, so no new dashboard/definitions/ verdict; no retirement-map entry.
+  Dead end for sites 8/9 (do not repeat): a clean-typed degree-0 core lemma `(dualHomChainsXIso B 0).symm.hom ≫
+  (completeStandardHomComplex B).d (-1) 0 = B.tateNorm ≫ (inhomogeneousCochainsStandardHomIso B).hom.f 0` plus an rfl
+  lemma `((completeStandardHomComplex B).d i j).hom ψ = (completeStandardComplex k H).d j i ≫ ψ` (both elaborate) makes
+  the outer square a one-term proof and the RHS branch flag-free, but the LHS closing unification still hits max recursion
+  depth (no flag) / a 200000-heartbeat whnf timeout (even with the flag): the basis vector from `MonoidAlgebra.lhom_ext'`
+  is typed `((classifyingSpaceUniversalCover H).obj _).V`, so `rw`/`simp only` cannot normalise the goal. Needs an
+  upstream basis-ext / evaluation lemma for `Rep.standardComplex.X 0` at `k[H¹]` types.
+
+  Lessons:
+  - Next time, when a flag-only `rw`/`simp` step fails with "target expression is not type-correct under the `implicit`
+    transparency level" and the offending defeq is Mathlib's (here `(tateComplexFunctor k H).obj C` vs `tateComplex C`,
+    `standardComplex.X 0` vs `k[H¹]`), replace the step by a term (`(homologyMap_comp _ _ n).symm`, `h1.trans h2`) or by a
+    `key` lemma quantified over a clean-typed variable and closed with `exact … key x`: it drops the flag and the
+    `change`, and seamcheck then reports the row with `needs_ours = []` (annotate `<Module>::upstream::<decl>`).
+  - Next time, before rewriting an iso component by unfolding a Mathlib construction (`groupCohomology.inhomogeneousCochainsIso`),
+    look for the project's own rfl component lemma (`inhomogeneousCochainsStandardHomIso_hom_f`): rewriting with it removed the
+    flag and a 4-lemma `erw` in one step.
+  - Watch for: removing a flag can leave `simp only` args silently unused (the later `change` does the work) — the
+    unusedSimpArgs linter fires and rule 5 fails until they are pruned.
+  - Measured: stripping all 9 respectTransparency flags at once and rebuilding the module (~5 s per build,
+    `lake build CFT.Foundations.CompleteResolutionTateBridge`) gives the full per-site error list in one pass; do that first.

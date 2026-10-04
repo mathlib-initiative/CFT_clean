@@ -195,6 +195,52 @@ theorem unSnakeTargetAReconcile_cof_inv_π (A A'' : Rep k G) (j : A ⟶ A'')
   exact (e1.trans (unSnakeTargetAInvLimIso_inv_π A V.obj (unSnakeTargetADiagLinear A d))).trans
     (unSnakeTargetADiagLinear_apply A d V.obj)
 
+/-- **The coefficient `limMap β` on pulled-back classes.**  Over the cofinal index `J`,
+`limMap β` sends the A'-side pull-back of the class `[c]` (through the A'-side reconcile
+`unSnakeTargetReconcileIso` and the cofinality iso) to the A-side pull-back of
+`[coeffInvariantsMapG A' A i c]`.  Proved by joint monicity of the `J`-limit projections
+(`Concrete.limit_ext`) from the two reconcile inv-leg laws and the sealed layer element
+lemma `snakeTargetInducedMapA_layerQuotMap_mk`; extracted from `unSnakeZeroCoeffLimMap_comm`. -/
+-- blueprint.tex cf:tate-les-lc(i) (degree-0 coefficient `β` on constant layer classes)
+theorem unSnakeZeroCoeffLimMap_reconcile_inv (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
+    (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap)
+    (hA' : IsLevelCompact A') (hA : IsLevelCompact A) (hA'' : IsLevelCompact A'')
+    (hi : IsContinuousFixedMap hA' hA i) (hj : IsContinuousFixedMap hA hA'' j)
+    [(unNormImageSurjProperty A A'' j).ι.Initial] (c : invariants A'.ρ) :
+    (limMap (unSnakeZeroCoeffNatTrans A' A A'' i j hij hexact hmono hA')).hom
+        ((Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+            (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)).inv.hom
+          ((unSnakeTargetReconcileIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj).inv.hom
+            (Submodule.Quotient.mk c)))
+      = (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+            (unSnakeTargetADiagram A)).inv.hom
+          ((unSnakeTargetAReconcileIso A hA).inv.hom
+            (Submodule.Quotient.mk (coeffInvariantsMapG A' A i c))) := by
+  apply Limits.Concrete.limit_ext
+    ((unNormImageSurjProperty A A'' j).ι ⋙ unSnakeTargetADiagram A)
+  intro V
+  have hlim := congrArg (fun m => ModuleCat.Hom.hom m
+      ((Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
+          (unSnakeTargetDiagram A' A A'' i j hij hexact hmono)).inv.hom
+        ((unSnakeTargetReconcileIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj).inv.hom
+          (Submodule.Quotient.mk c))))
+    (limMap_π (unSnakeZeroCoeffNatTrans A' A A'' i j hij hexact hmono hA') V)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hlim
+  -- `β.app V` on the layer class `[c]_V`: present it through the layer projection
+  -- (`unSnakeTargetLayerQuotMap_mk`) and apply the sealed element lemma.
+  have hbeta : (ModuleCat.Hom.hom
+        ((unSnakeZeroCoeffNatTrans A' A A'' i j hij hexact hmono hA').app V))
+        ((cokernel.π (ModuleCat.ofHom
+          (unResidualNorm A' A A'' i j hij hexact hmono V.obj))).hom c)
+      = (cokernel.π (ModuleCat.ofHom (unLayerNorm A V.obj))).hom
+          (coeffInvariantsMapG A' A i c) := by
+    rw [← unSnakeTargetLayerQuotMap_mk A' A A'' i j hij hexact hmono hA' V.obj c]
+    exact snakeTargetInducedMapA_layerQuotMap_mk A' A A'' i j hij hexact hmono hA' V.obj V.2 c
+  rw [hlim, unSnakeTargetReconcile_cof_inv_π A' A A'' i j hij hexact hmono hA' hA hA'' hi hj V c,
+    hbeta, unSnakeTargetAReconcile_cof_inv_π A A'' j hA V (coeffInvariantsMapG A' A i c)]
+
 /-! ## The terminal degree-`0` snake ι-square commutation (`comm₂₃`) -/
 
 /-- **The terminal degree-`0` snake ι-square commutation (`comm₂₃`).**  Identifies
@@ -204,6 +250,13 @@ iso.  Both realise `i` on the whole-group invariants `(A')^G → A^G` descending
 the degree-`0` quotients.  Consumed by `class-formations-6-2-4-3-2-3-3` as `comm₂₃`
 of the final ShortComplex iso. -/
 -- blueprint.tex cf:tate-les-lc(i) (terminal deg-0 snake ι-square commutation, `comm₂₃`, ~7466)
+-- Long proof (≈60 lines incl. comments); three questions (PORT_STANDARD.md §3 rule 6):
+-- * Is the length necessary?  Mostly: two iso-cancellation identities (`hiota`, `htau`), the
+--   element chase through `cancel_mono`, and recovering `z` as the pull-back of a class `[c]`.
+-- * General lemma to extract, or a construction to fix?  Extracted: the per-layer chase of
+--   `limMap β` on pulled-back classes is `unSnakeZeroCoeffLimMap_reconcile_inv` (was ≈25 lines
+--   inline).  The constructions are fine (all wrappers involved are tagged).
+-- * Strategy suboptimal or circular?  Neither: it is the route of the module docstring.
 theorem unSnakeZeroCoeffLimMap_comm (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -267,40 +320,14 @@ theorem unSnakeZeroCoeffLimMap_comm (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A �
       ((unSnakeTargetReconcileIso A' A A'' i j hij hexact hmono hA' hA hA'' hi hj).inv.hom
         (Submodule.Quotient.mk c)) = z := by
     rw [hc, ModuleCat.inv_hom_apply, ModuleCat.inv_hom_apply]
-  -- Per-`J`-layer value of `z`.
-  have hzπ : ∀ V : (unNormImageSurjProperty A A'' j).FullSubcategory,
-      (limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
-          unSnakeTargetDiagram A' A A'' i j hij hexact hmono) V).hom z
-        = (cokernel.π (ModuleCat.ofHom
-            (unResidualNorm A' A A'' i j hij hexact hmono V.obj))).hom c := by
-    intro V
-    rw [← hz_eq]
-    exact unSnakeTargetReconcile_cof_inv_π A' A A'' i j hij hexact hmono
-      hA' hA hA'' hi hj V c
   -- `limMap β z` is the A-side pull-back of `[coeffInvariantsMapG A' A i c]`.
   have key : (limMap (unSnakeZeroCoeffNatTrans A' A A'' i j hij hexact hmono hA')).hom z
       = (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
             (unSnakeTargetADiagram A)).inv.hom
           ((unSnakeTargetAReconcileIso A hA).inv.hom
             (Submodule.Quotient.mk (coeffInvariantsMapG A' A i c))) := by
-    apply Limits.Concrete.limit_ext
-      ((unNormImageSurjProperty A A'' j).ι ⋙ unSnakeTargetADiagram A)
-    intro V
-    have hlim := congrArg (fun m => ModuleCat.Hom.hom m z)
-      (limMap_π (unSnakeZeroCoeffNatTrans A' A A'' i j hij hexact hmono hA') V)
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hlim
-    -- `β.app V` on the layer class `[c]`: present `[c]_V` through the layer projection
-    -- (`unSnakeTargetLayerQuotMap_mk`) and apply the sealed element lemma.
-    have hbeta : (ModuleCat.Hom.hom
-          ((unSnakeZeroCoeffNatTrans A' A A'' i j hij hexact hmono hA').app V))
-          ((cokernel.π (ModuleCat.ofHom
-            (unResidualNorm A' A A'' i j hij hexact hmono V.obj))).hom c)
-        = (cokernel.π (ModuleCat.ofHom (unLayerNorm A V.obj))).hom
-            (coeffInvariantsMapG A' A i c) := by
-      rw [← unSnakeTargetLayerQuotMap_mk A' A A'' i j hij hexact hmono hA' V.obj c]
-      exact snakeTargetInducedMapA_layerQuotMap_mk A' A A'' i j hij hexact hmono hA' V.obj V.2 c
-    rw [hlim, hzπ V, hbeta,
-      unSnakeTargetAReconcile_cof_inv_π A A'' j hA V (coeffInvariantsMapG A' A i c)]
+    rw [← hz_eq]
+    exact unSnakeZeroCoeffLimMap_reconcile_inv A' A A'' i j hij hexact hmono hA' hA hA'' hi hj c
   -- Assemble: both sides equal `[coeffInvariantsMapG A' A i c]`.
   rw [key, ModuleCat.hom_inv_apply, ModuleCat.hom_inv_apply]
   rw [← hc, ModuleCat.hom_ofHom, Submodule.mapQ_apply]

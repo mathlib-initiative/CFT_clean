@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetADiagLinear",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "no tag: structure-built LinearMap with its own toFun/map_add'/map_smul' is not a wrapper (same ruling as the B-side mirror, dashboard/definitions/CFT.ClassFormations.unSnakeTargetDiagLinear.json, review round 1 of port-classformations-l40-2); consumers repointed through `unSnakeTargetADiagLinear_apply` (rfl, simp): `unSnakeTargetADiag_component_eq_iff` opens with `rw [unSnakeTargetADiagLinear_apply, unSnakeTargetADiagLinear_apply, …]` instead of a `change`; `unSnakeTargetADiagLinear_ker` builds `hzero` by `rw [hker, …]` then `rw [unSnakeTargetADiagLinear_apply] at hzero` (the port-source `simp only … at hzero` retyped it by bare defeq) and uses `LinearMap.mem_range.1` before `obtain`",
+   "outcome": "no hidden `ours` seam on unSnakeTargetADiagLinear",
+   "evidence": "seamcheck CFT.ClassFormations.TateLESBoundaryZeroSnakeExactATargetLimit: .lake/seams.json needs_ours [unSnakeTargetADiagLinear] on _ker and _component_eq_iff -> .lake/seams2.json hidden_needs_ours 0"
+  }
+ ],
+ "reason": "Structure-built LinearMap (not a wrapper); its component lemma `unSnakeTargetADiagLinear_apply` is the intended unfolding point.",
+ "task": "port-classformations-l45-1",
+ "date": "2026-10-04"
+}

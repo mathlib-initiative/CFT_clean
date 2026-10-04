@@ -93,6 +93,11 @@ notes: |
     Tagged uSideForgottenδConj (composite of three maps).
   - SeamPSylowForward: `CFT.Foundations.tateδ` -> `TateCohomology.δ` (map row); `Set.mem_setOf_eq` ->
     `Set.mem_ofPred_eq`. Both branch theorems declared + annotated citing the tateProfinite verdict.
+    Revision (gate rule 3): the gate's seamcheck also named invLimIsLimit / invLimLiftHom (private,
+    TateProfiniteZeroInvLim) and tateProfiniteδPSeamZero (TateConnecting) without verdicts; all three
+    tagged @[implicit_reducible] in their defining modules (bundling of the tagged invLimSectionFun /
+    IsLimit packaging of it / extendScalars.map of a known composite); after the tags both branch
+    theorems need only CFT.ProfiniteCohomology.tateProfinite (verdict files under dashboard/definitions/).
   - `omit` lines added only where the unused-section-variable linter fired (instances genuinely unused).
 
   Lessons:
@@ -108,5 +113,8 @@ notes: |
     with the orchestrator's flags (`--cache none --upstream superset-ours`) and read the `.rows` file
     under `.lake/seamcheck/` to find the row that eats the budget; a declared per-leg extraction can be
     what costs it (one HB-timeout row triggers a 40M re-check, a 40M `.default` run and a 40M superset check).
+  - Next time, before reporting, compare each declared seam's annotation `needs` against the gate's
+    seamcheck `needs_ours` for that theorem (not a standalone run on a stale build): tagging an upstream
+    wrapper chain (here tateProfinite_zero_addEquiv_invLim) exposes the next private definition in it.
   - Watch for `omit … in` placement: it must precede the docstring (above any `-- blueprint` line that
     follows the docstring), else "unexpected token 'omit'; expected 'lemma'".

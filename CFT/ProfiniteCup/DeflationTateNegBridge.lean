@@ -213,8 +213,8 @@ private lemma homologyπ_truncHomHomologyToHomology (m : ℕ) :
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
     ShortComplex.homologyMapIso_hom, HomologicalComplex.homologyFunctor_map]
   -- `erw`: the `rw` form fails (`Did not find an occurrence of the pattern`): the goal's
-  -- `homologyπ ≫ homologyMap` sits behind the `homologyFunctor`/`sc'` presentation and only
-  -- matches up to instance-transparency unfolding.
+  -- `homologyπ ≫ homologyMap` sits behind the `homologyFunctor`/`sc'` presentation: its objects
+  -- (`homologyFunctor.obj`, `groupHomology`) only match after unfolding those Mathlib defs.
   erw [HomologicalComplex.homologyπ_naturality_assoc]
   rw [HomologicalComplex.π_homologyIsoSc'_hom_assoc]
   rw [ShortComplex.homologyπ_naturality_assoc]
@@ -242,7 +242,7 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
       = (groupHomology.π A (m + 2)).hom
           (reduceCycle A (m + 2) (xOfZ A (m + 2) z)
             (isCompleteResolutionCocycle_xOfZ A m z hz)) := by
-  -- Length (rule 6, ~55 lines): necessary — two independent chases (morphism-level
+  -- Length (rule 6, ~80 lines): necessary — two independent chases (morphism-level
   -- `hEq1`, element-level `hEq2` through four iso factors).  The morphism-level half is
   -- extracted (`homologyπ_truncHomHomologyToHomology`); the element-level half is
   -- specific to the `homNormCycle` representative, so no further general lemma.  The

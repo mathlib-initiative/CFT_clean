@@ -521,6 +521,45 @@ theorem tensorCoeff_pairing_compat {A X Y C₁ C₂ : Rep k G}
   rw [hid, ← Category.assoc, tensorCoeff_naturality A X A Y (𝟙 A) fX, Category.assoc,
     ← fixedRepMap_comp, h, fixedRepMap_comp, ← Category.assoc]
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- **Layer transport of the three two-sided pairing squares.** The three
+compatibility squares of a two-sided pairing `φ : S.X₂ ⊗ T.X₂ ⟶ C` (annihilation of
+`S.f ⊗ T.f`, and the left/right squares through `φ_left`, `φ_right`) induce the
+corresponding squares of the finite-layer coefficient pairings
+`tensorCoeff ≫ fixedRepMap φ` on the `U`-invariants: the hypotheses of the finite
+two-sided δ-Leibniz `CFT.Cup.tateCup_delta_both` on a layer. -/
+theorem layer_pairing_squares {S T : ShortComplex (Rep k G)} {C : Rep k G}
+    {φ : S.X₂ ⊗ T.X₂ ⟶ C} {φ_right : S.X₁ ⊗ T.X₃ ⟶ C} {φ_left : S.X₃ ⊗ T.X₁ ⟶ C}
+    (hann : MonoidalCategory.tensorHom S.f T.f ≫ φ = 0)
+    (hleft : MonoidalCategory.tensorHom (𝟙 S.X₂) T.f ≫ φ =
+      MonoidalCategory.tensorHom S.g (𝟙 T.X₁) ≫ φ_left)
+    (hright : MonoidalCategory.tensorHom S.f (𝟙 T.X₂) ≫ φ =
+      MonoidalCategory.tensorHom (𝟙 S.X₁) T.g ≫ φ_right)
+    (U : Subgroup G) [U.Normal] :
+    MonoidalCategory.tensorHom (fixedRepMap S.X₁ S.X₂ S.f U) (fixedRepMap T.X₁ T.X₂ T.f U) ≫
+        (tensorCoeff S.X₂ T.X₂ U ≫ fixedRepMap (S.X₂ ⊗ T.X₂) C φ U) = 0 ∧
+    MonoidalCategory.tensorHom (𝟙 (Rep.quotientToInvariants S.X₂ U))
+          (fixedRepMap T.X₁ T.X₂ T.f U) ≫
+        (tensorCoeff S.X₂ T.X₂ U ≫ fixedRepMap (S.X₂ ⊗ T.X₂) C φ U)
+      = MonoidalCategory.tensorHom (fixedRepMap S.X₂ S.X₃ S.g U)
+          (𝟙 (Rep.quotientToInvariants T.X₁ U)) ≫
+        (tensorCoeff S.X₃ T.X₁ U ≫ fixedRepMap (S.X₃ ⊗ T.X₁) C φ_left U) ∧
+    MonoidalCategory.tensorHom (fixedRepMap S.X₁ S.X₂ S.f U)
+          (𝟙 (Rep.quotientToInvariants T.X₂ U)) ≫
+        (tensorCoeff S.X₂ T.X₂ U ≫ fixedRepMap (S.X₂ ⊗ T.X₂) C φ U)
+      = MonoidalCategory.tensorHom (𝟙 (Rep.quotientToInvariants S.X₁ U))
+          (fixedRepMap T.X₂ T.X₃ T.g U) ≫
+        (tensorCoeff S.X₁ T.X₃ U ≫ fixedRepMap (S.X₁ ⊗ T.X₃) C φ_right U) := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [← Category.assoc, tensorCoeff_naturality, Category.assoc, ← fixedRepMap_comp,
+      hann, fixedRepMap_zero, Limits.comp_zero]
+  · rw [← fixedRepMap_id S.X₂ U, ← Category.assoc, tensorCoeff_naturality, Category.assoc,
+      ← fixedRepMap_comp, hleft, ← fixedRepMap_id T.X₁ U, fixedRepMap_comp, ← Category.assoc,
+      ← tensorCoeff_naturality, Category.assoc]
+  · rw [← fixedRepMap_id T.X₂ U, ← Category.assoc, tensorCoeff_naturality, Category.assoc,
+      ← fixedRepMap_comp, hright, ← fixedRepMap_id S.X₁ U, fixedRepMap_comp, ← Category.assoc,
+      ← tensorCoeff_naturality, Category.assoc]
+
 end CompatAux
 
 section Compat
@@ -1896,43 +1935,8 @@ private lemma profiniteLayerCup_delta_both
   have hSWe := layerShortExact S hS US hS₁ hS₂ hS₃ W hWS
   have hTWe := layerShortExact T hT UT hT₁ hT₂ hT₃ W hWT
   -- Finite-layer coefficient pairing squares for the two-sided finite δ-Leibniz.
-  have hann_fin :
-      MonoidalCategory.tensorHom (fixedRepMap S.X₁ S.X₂ S.f (W : Subgroup G))
-          (fixedRepMap T.X₁ T.X₂ T.f (W : Subgroup G)) ≫
-        (tensorCoeff S.X₂ T.X₂ (W : Subgroup G) ≫
-          fixedRepMap (S.X₂ ⊗ T.X₂) C φ (W : Subgroup G)) = 0 := by
-    rw [← Category.assoc, tensorCoeff_naturality, Category.assoc, ← fixedRepMap_comp,
-      hann, fixedRepMap_zero, Limits.comp_zero]
-  have hleft_fin :
-      MonoidalCategory.tensorHom (𝟙 (Rep.quotientToInvariants S.X₂ (W : Subgroup G)))
-          (fixedRepMap T.X₁ T.X₂ T.f (W : Subgroup G)) ≫
-        (tensorCoeff S.X₂ T.X₂ (W : Subgroup G) ≫
-          fixedRepMap (S.X₂ ⊗ T.X₂) C φ (W : Subgroup G))
-      = MonoidalCategory.tensorHom (fixedRepMap S.X₂ S.X₃ S.g (W : Subgroup G))
-          (𝟙 (Rep.quotientToInvariants T.X₁ (W : Subgroup G))) ≫
-        (tensorCoeff S.X₃ T.X₁ (W : Subgroup G) ≫
-          fixedRepMap (S.X₃ ⊗ T.X₁) C φ_left (W : Subgroup G)) := by
-    rw [show (𝟙 (Rep.quotientToInvariants S.X₂ (W : Subgroup G)))
-          = fixedRepMap S.X₂ S.X₂ (𝟙 S.X₂) (W : Subgroup G) from (fixedRepMap_id _ _).symm,
-      ← Category.assoc, tensorCoeff_naturality, Category.assoc, ← fixedRepMap_comp, hleft,
-      show (𝟙 (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
-          = fixedRepMap T.X₁ T.X₁ (𝟙 T.X₁) (W : Subgroup G) from (fixedRepMap_id _ _).symm,
-      fixedRepMap_comp, ← Category.assoc, ← tensorCoeff_naturality, Category.assoc]
-  have hright_fin :
-      MonoidalCategory.tensorHom (fixedRepMap S.X₁ S.X₂ S.f (W : Subgroup G))
-          (𝟙 (Rep.quotientToInvariants T.X₂ (W : Subgroup G))) ≫
-        (tensorCoeff S.X₂ T.X₂ (W : Subgroup G) ≫
-          fixedRepMap (S.X₂ ⊗ T.X₂) C φ (W : Subgroup G))
-      = MonoidalCategory.tensorHom (𝟙 (Rep.quotientToInvariants S.X₁ (W : Subgroup G)))
-          (fixedRepMap T.X₂ T.X₃ T.g (W : Subgroup G)) ≫
-        (tensorCoeff S.X₁ T.X₃ (W : Subgroup G) ≫
-          fixedRepMap (S.X₁ ⊗ T.X₃) C φ_right (W : Subgroup G)) := by
-    rw [show (𝟙 (Rep.quotientToInvariants T.X₂ (W : Subgroup G)))
-          = fixedRepMap T.X₂ T.X₂ (𝟙 T.X₂) (W : Subgroup G) from (fixedRepMap_id _ _).symm,
-      ← Category.assoc, tensorCoeff_naturality, Category.assoc, ← fixedRepMap_comp, hright,
-      show (𝟙 (Rep.quotientToInvariants S.X₁ (W : Subgroup G)))
-          = fixedRepMap S.X₁ S.X₁ (𝟙 S.X₁) (W : Subgroup G) from (fixedRepMap_id _ _).symm,
-      fixedRepMap_comp, ← Category.assoc, ← tensorCoeff_naturality, Category.assoc]
+  obtain ⟨hann_fin, hleft_fin, hright_fin⟩ :=
+    layer_pairing_squares hann hleft hright (W : Subgroup G)
   -- The sorry-free finite two-sided δ-Leibniz on `G/W` (`CFT.Cup.tateCup_delta_both`).
   have key := CFT.Cup.tateCup_delta_both hSWe hTWe (Rep.quotientToInvariants C (W : Subgroup G))
     (tensorCoeff S.X₂ T.X₂ (W : Subgroup G) ≫ fixedRepMap (S.X₂ ⊗ T.X₂) C φ (W : Subgroup G))
@@ -2345,59 +2349,24 @@ private lemma profiniteLayerCup_delta_both_pos_neg
   -- braided so the profinite descent's swapped cups appear in Tate-first form.
   -- Each square threads `braiding_naturality` to move the braid past the `S`/`T` maps so
   -- the original (unbraided) hypotheses `hann`/`hleft`/`hright` apply.
-  have hann_fin :
-      MonoidalCategory.tensorHom (fixedRepMap T.X₁ T.X₂ T.f (W : Subgroup G))
-          (fixedRepMap S.X₁ S.X₂ S.f (W : Subgroup G)) ≫
-        (tensorCoeff T.X₂ S.X₂ (W : Subgroup G) ≫
-          fixedRepMap (T.X₂ ⊗ S.X₂) C ((β_ T.X₂ S.X₂).hom ≫ φ) (W : Subgroup G)) = 0 := by
-    have hargann' :
-        MonoidalCategory.tensorHom T.f S.f ≫ ((β_ T.X₂ S.X₂).hom ≫ φ) = 0 := by
-      rw [← Category.assoc, BraidedCategory.braiding_naturality, Category.assoc, hann,
-        Limits.comp_zero]
-    rw [← Category.assoc, tensorCoeff_naturality, Category.assoc, ← fixedRepMap_comp,
-      hargann', fixedRepMap_zero, Limits.comp_zero]
-  have hleft_fin :
-      MonoidalCategory.tensorHom (𝟙 (Rep.quotientToInvariants T.X₂ (W : Subgroup G)))
-          (fixedRepMap S.X₁ S.X₂ S.f (W : Subgroup G)) ≫
-        (tensorCoeff T.X₂ S.X₂ (W : Subgroup G) ≫
-          fixedRepMap (T.X₂ ⊗ S.X₂) C ((β_ T.X₂ S.X₂).hom ≫ φ) (W : Subgroup G))
-      = MonoidalCategory.tensorHom (fixedRepMap T.X₂ T.X₃ T.g (W : Subgroup G))
-          (𝟙 (Rep.quotientToInvariants S.X₁ (W : Subgroup G))) ≫
-        (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
-          fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G)) := by
-    have hargleft :
-        MonoidalCategory.tensorHom (𝟙 T.X₂) S.f ≫ ((β_ T.X₂ S.X₂).hom ≫ φ)
-          = MonoidalCategory.tensorHom T.g (𝟙 S.X₁) ≫ ((β_ T.X₃ S.X₁).hom ≫ φ_right) := by
-      rw [← Category.assoc, BraidedCategory.braiding_naturality, Category.assoc, hright,
-        ← Category.assoc (MonoidalCategory.tensorHom T.g (𝟙 S.X₁)),
-        BraidedCategory.braiding_naturality, Category.assoc]
-    rw [show (𝟙 (Rep.quotientToInvariants T.X₂ (W : Subgroup G)))
-          = fixedRepMap T.X₂ T.X₂ (𝟙 T.X₂) (W : Subgroup G) from (fixedRepMap_id _ _).symm,
-      ← Category.assoc, tensorCoeff_naturality, Category.assoc, ← fixedRepMap_comp, hargleft,
-      show (𝟙 (Rep.quotientToInvariants S.X₁ (W : Subgroup G)))
-          = fixedRepMap S.X₁ S.X₁ (𝟙 S.X₁) (W : Subgroup G) from (fixedRepMap_id _ _).symm,
-      fixedRepMap_comp, ← Category.assoc, ← tensorCoeff_naturality, Category.assoc]
-  have hright_fin :
-      MonoidalCategory.tensorHom (fixedRepMap T.X₁ T.X₂ T.f (W : Subgroup G))
-          (𝟙 (Rep.quotientToInvariants S.X₂ (W : Subgroup G))) ≫
-        (tensorCoeff T.X₂ S.X₂ (W : Subgroup G) ≫
-          fixedRepMap (T.X₂ ⊗ S.X₂) C ((β_ T.X₂ S.X₂).hom ≫ φ) (W : Subgroup G))
-      = MonoidalCategory.tensorHom (𝟙 (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
-          (fixedRepMap S.X₂ S.X₃ S.g (W : Subgroup G)) ≫
-        (tensorCoeff T.X₁ S.X₃ (W : Subgroup G) ≫
-          fixedRepMap (T.X₁ ⊗ S.X₃) C ((β_ T.X₁ S.X₃).hom ≫ φ_left) (W : Subgroup G)) := by
-    have hargright :
-        MonoidalCategory.tensorHom T.f (𝟙 S.X₂) ≫ ((β_ T.X₂ S.X₂).hom ≫ φ)
-          = MonoidalCategory.tensorHom (𝟙 T.X₁) S.g ≫ ((β_ T.X₁ S.X₃).hom ≫ φ_left) := by
-      rw [← Category.assoc, BraidedCategory.braiding_naturality, Category.assoc, hleft,
-        ← Category.assoc (MonoidalCategory.tensorHom (𝟙 T.X₁) S.g),
-        BraidedCategory.braiding_naturality, Category.assoc]
-    rw [show (𝟙 (Rep.quotientToInvariants S.X₂ (W : Subgroup G)))
-          = fixedRepMap S.X₂ S.X₂ (𝟙 S.X₂) (W : Subgroup G) from (fixedRepMap_id _ _).symm,
-      ← Category.assoc, tensorCoeff_naturality, Category.assoc, ← fixedRepMap_comp, hargright,
-      show (𝟙 (Rep.quotientToInvariants T.X₁ (W : Subgroup G)))
-          = fixedRepMap T.X₁ T.X₁ (𝟙 T.X₁) (W : Subgroup G) from (fixedRepMap_id _ _).symm,
-      fixedRepMap_comp, ← Category.assoc, ← tensorCoeff_naturality, Category.assoc]
+  have hargann' :
+      MonoidalCategory.tensorHom T.f S.f ≫ ((β_ T.X₂ S.X₂).hom ≫ φ) = 0 := by
+    rw [← Category.assoc, BraidedCategory.braiding_naturality, Category.assoc, hann,
+      Limits.comp_zero]
+  have hargleft :
+      MonoidalCategory.tensorHom (𝟙 T.X₂) S.f ≫ ((β_ T.X₂ S.X₂).hom ≫ φ)
+        = MonoidalCategory.tensorHom T.g (𝟙 S.X₁) ≫ ((β_ T.X₃ S.X₁).hom ≫ φ_right) := by
+    rw [← Category.assoc, BraidedCategory.braiding_naturality, Category.assoc, hright,
+      ← Category.assoc (MonoidalCategory.tensorHom T.g (𝟙 S.X₁)),
+      BraidedCategory.braiding_naturality, Category.assoc]
+  have hargright :
+      MonoidalCategory.tensorHom T.f (𝟙 S.X₂) ≫ ((β_ T.X₂ S.X₂).hom ≫ φ)
+        = MonoidalCategory.tensorHom (𝟙 T.X₁) S.g ≫ ((β_ T.X₁ S.X₃).hom ≫ φ_left) := by
+    rw [← Category.assoc, BraidedCategory.braiding_naturality, Category.assoc, hleft,
+      ← Category.assoc (MonoidalCategory.tensorHom (𝟙 T.X₁) S.g),
+      BraidedCategory.braiding_naturality, Category.assoc]
+  obtain ⟨hann_fin, hleft_fin, hright_fin⟩ :=
+    layer_pairing_squares hargann' hargleft hargright (W : Subgroup G)
   -- The sorry-free finite two-sided δ-Leibniz on `G/W`, driven with the SES roles
   -- SWAPPED (`SA := T`-layer carrying the negative factors, `SB := S`-layer;
   -- `p := q - 1`, `q_param := m`), yielding the braided Tate-first cups automatically.

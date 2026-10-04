@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.TotalComplexAssembly.augmentedTotalπK",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `augmentedTotalπK` in CFT/Foundations/TotalComplexAssembly.lean",
+   "outcome": "removed the flag on augmentedTotalSES_X₁_extendComponentIso_succ_comp_extendXIso and (with the augmentedTotalXIsoSucc_inr_inv read-off) on augmentedTotalSES_X₁_extendComponent_comm: the irreducible extendComponentIso body composes `PreservesKernel.iso` (codomain `kernel ((eval).map πK)`) with `kernelIsIsoComp` (domain `kernel (isoSucc.hom ≫ fst)`), which agree only once `πK.f (m+1)` reduces",
+   "evidence": "seamcheck .lake/seams.json (before): fail 34, declared 9, hidden 25, hidden_needs_ours 22; seamcheck .lake/seams4.json (after all tags + read-off lemma): fail 29, declared 1 (quasiIso_of_columnwise_quasiIso, Mathlib-only needs), hidden_needs_ours 12 (all in theorems whose text is unchanged; none names this definition); `lake build CFT.Foundations.TotalComplexQuasiIso CFT.Foundations.AcyclicResolution` green; full `lake build` + `bash scripts/port-gate.sh` (see task notes)"
+  }
+ ],
+ "reason": "Transparent wrapper: `HomologicalComplex.Hom.mk` whose components are a degree case split of known maps (`augmentedTotalXIsoZero.hom` | `augmentedTotalXIsoSucc.hom ≫ biprod.fst`); `comm'` is a proof. Analogue of a ShortComplex.mk of known maps.",
+ "wrapper": "`HomologicalComplex.Hom.mk` whose components are a degree case split of known maps (`augmentedTotalXIsoZero.hom` | `augmentedTotalXIsoSucc.hom ≫ biprod.fst`); `comm'` is a proof. Analogue of a ShortComplex.mk of known maps.",
+ "task": "port-debt-foundations-totalcomplexassembly-1",
+ "date": "2026-10-04"
+}

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.TotalComplexAssembly.augmentedTotalXIsoSucc",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on augmentedTotalXIsoSucc (experiment only)",
+   "outcome": "compiles flag-free, but NOT landed: the definition is an `Iso` literal whose `hom` is a `totalDesc` over a match with `eqToHom`s — a construction, not a transparent wrapper",
+   "evidence": ".lake/tca9.log (no errors with the tag)"
+  },
+  {
+   "fix": "read-off lemma `augmentedTotalXIsoSucc_inr_inv : biprod.inr ≫ (augmentedTotalXIsoSucc …).inv = D.totalDesc (fun p q _ => eqToHom rfl ≫ ιTotal …)` (proof `biprod.inr_desc _ _`), and `simp only [augmentedTotalXIsoSucc, biprod.inr_desc]` in augmentedTotalSES_X₁_extendComponent_comm repointed to `simp only [augmentedTotalXIsoSucc_inr_inv]`",
+   "outcome": "landed; augmentedTotalSES_X₁_extendComponent_comm compiles with neither the respectTransparency nor the unusedSimpArgs flag and no longer fails on an ours definition",
+   "evidence": ".lake/seams3.json (tag-free, before the lemma): extendComponent_comm hidden with needs_ours [augmentedTotalXIsoSucc]; .lake/seams4.json (with the lemma): not in the ours bucket"
+  }
+ ],
+ "reason": "Not a wrapper; the consumer that unfolded it via `simp only [augmentedTotalXIsoSucc]` now uses the read-off lemma. Pre-existing unchanged theorem augmentedTotalπKSection_comp_total_d_snd still unfolds it (baseline debt; same read-off route applies).",
+ "task": "port-debt-foundations-totalcomplexassembly-1",
+ "date": "2026-10-04"
+}

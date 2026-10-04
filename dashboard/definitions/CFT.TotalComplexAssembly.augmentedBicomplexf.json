@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.TotalComplexAssembly.augmentedBicomplexf",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `augmentedBicomplexf` in CFT/Foundations/TotalComplexAssembly.lean",
+   "outcome": "removes the seam of augmentedBicomplex_dcomp / augmentedBicomplexf_comm",
+   "evidence": "seamcheck .lake/seams.json (before): fail 34, declared 9, hidden 25, hidden_needs_ours 22; seamcheck .lake/seams4.json (after all tags + read-off lemma): fail 29, declared 1 (quasiIso_of_columnwise_quasiIso, Mathlib-only needs), hidden_needs_ours 12 (all in theorems whose text is unchanged; none names this definition); `lake build CFT.Foundations.TotalComplexQuasiIso CFT.Foundations.AcyclicResolution` green; full `lake build` + `bash scripts/port-gate.sh` (see task notes)"
+  }
+ ],
+ "reason": "Transparent wrapper: degreewise case split of known maps (`K.d p (p+1)` | `(D.d p (p+1)).f q`).",
+ "wrapper": "degreewise case split of known maps (`K.d p (p+1)` | `(D.d p (p+1)).f q`).",
+ "task": "port-debt-foundations-totalcomplexassembly-1",
+ "date": "2026-10-04"
+}

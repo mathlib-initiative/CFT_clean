@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.TotalComplexAssembly.augmentedBicomplex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `augmentedBicomplex` in CFT/Foundations/TotalComplexAssembly.lean",
+   "outcome": "see augmentedRowX; the `attribute [local irreducible] augmentedRowX augmentedRow augmentedBicomplex` section seal still overrides the tag where the ∃-pairing needs it (module compiles in ~10 s as before)",
+   "evidence": "seamcheck .lake/seams.json (before): fail 34, declared 9, hidden 25, hidden_needs_ours 22; seamcheck .lake/seams4.json (after all tags + read-off lemma): fail 29, declared 1 (quasiIso_of_columnwise_quasiIso, Mathlib-only needs), hidden_needs_ours 12 (all in theorems whose text is unchanged; none names this definition); `lake build CFT.Foundations.TotalComplexQuasiIso CFT.Foundations.AcyclicResolution` green; full `lake build` + `bash scripts/port-gate.sh` (see task notes)"
+  }
+ ],
+ "reason": "Transparent wrapper: `CochainComplex.of (fun p => augmentedRow …) (fun p => augmentedBicomplexHom …) _` (Mathlib abbrev) — wrapper.",
+ "wrapper": "`CochainComplex.of (fun p => augmentedRow …) (fun p => augmentedBicomplexHom …) _` (Mathlib abbrev) — wrapper.",
+ "task": "port-debt-foundations-totalcomplexassembly-1",
+ "date": "2026-10-04"
+}

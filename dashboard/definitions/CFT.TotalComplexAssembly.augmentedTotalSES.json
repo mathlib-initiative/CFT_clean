@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.TotalComplexAssembly.augmentedTotalSES",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `augmentedTotalSES` in CFT/Foundations/TotalComplexAssembly.lean",
+   "outcome": "removed the flags on augmentedEdgeBoundaryLift_comp_f, augmentedTotalSES_homologyπ_comp_δ, augmentedEdgeBoundaryLift_comp_d, augmentedTotalSES_cycleRep_matching (all four compile flag-free once `.X₁`/`.f` of the SES reduce at .implicit)",
+   "evidence": "seamcheck .lake/seams.json (before): fail 34, declared 9, hidden 25, hidden_needs_ours 22; seamcheck .lake/seams4.json (after all tags + read-off lemma): fail 29, declared 1 (quasiIso_of_columnwise_quasiIso, Mathlib-only needs), hidden_needs_ours 12 (all in theorems whose text is unchanged; none names this definition); `lake build CFT.Foundations.TotalComplexQuasiIso CFT.Foundations.AcyclicResolution` green; full `lake build` + `bash scripts/port-gate.sh` (see task notes)"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (kernel.ι (augmentedTotalπK …)) (augmentedTotalπK …) (kernel.condition _)` — a ShortComplex.mk of known maps.",
+ "wrapper": "`ShortComplex.mk (kernel.ι (augmentedTotalπK …)) (augmentedTotalπK …) (kernel.condition _)` — a ShortComplex.mk of known maps.",
+ "task": "port-debt-foundations-totalcomplexassembly-1",
+ "date": "2026-10-04"
+}

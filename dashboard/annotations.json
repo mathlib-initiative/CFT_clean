@@ -3863,13 +3863,13 @@
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.TotalComplexAssembly::backward.isDefEq.respectTransparency=false::quasiIso_of_columnwise_quasiIso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `quasiIso_of_columnwise_quasiIso` needs it. The file is pure homological algebra over ModuleCat (zero MonoidAlgebra/Finsupp mentions) but leans pervasively on defeq: `show ... from rfl`/`change` bookkeeping on `ComplexShape.π`/`ε` of the file's own local `TensorSigns (up ℕ)` instance, `Hom.f`-vs-`eval.map` crossings, and kernel-presentation unfoldings. Nine declarations already carried scoped flags before the bump; the Mathlib defeq drift broadened breakage to further declarations, so the round-N sweep added this blanket file-level flag after the imports.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete the file-level flag and rebuild only this module (level 0, independent per the ledger). The nine pre-existing scoped flags still cover the historically hard declarations, so any new failures attribute exactly to bump-drifted decls — add `set_option ... in` to just those (above their docstrings), not a restored blanket. This also un-shadows the scoped occurrences so they become individually testable.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex₂.flip"
+   ],
+   "note": "Retested 2026-10-04 with every wrapper in the module tagged: removal fails at `rw [Category.assoc, Category.assoc, ← key]` (`did not find (?f ≫ ?g) ≫ ?h`): the statement's `ν q : … ⟶ D.flip.X q` composes with `D.ιTotal … 0 q q` out of `(D.X 0).X q`, so the composite `(ν p).f 0 ≫ D.ιTotal …` is only well-typed after unfolding Mathlib's `HomologicalComplex₂.flip` (`(D.flip.X p).X 0 = (D.X 0).X p`). seamcheck .lake/seams4.json: load-bearing set {HomologicalComplex₂.flip, Int.negOnePow}, no CFT constant. The seam is in the statement's own typing (hedge mixes D and D.flip), so no proof change removes it.",
+   "task": "port-debt-foundations-totalcomplexassembly-1",
+   "date": "2026-10-04"
   },
   "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::stupidTrunc_d_eq": {
    "cause": "upstream",

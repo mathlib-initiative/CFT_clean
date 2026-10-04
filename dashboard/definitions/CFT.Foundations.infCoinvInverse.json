@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.infCoinvInverse",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers rewrite with the existing rfl lemma `infCoinvInverse_mk_mk` (after `Coinvariants.induction_on` twice in the three-layer twin) instead of unfolding the `Coinvariants.lift` in a terminal `rfl`",
+   "outcome": "seam removed from the consumers: needs_ours [] for both (they keep their markers for an upstream reason, now annotated `cause: upstream`)",
+   "evidence": "scripts/seamprobe.py CFT.ProfiniteCohomology.Deflation coinflationHomology_comp coinflationHomology_thirdIso_naturality infCoinvCoeffIso_inv_hom_apply toCoinvariantsMkQ_hom_apply + raw rows `lake env lean .lake/seamprobe.lean` (.lake/probe3.log): both consumers needs_ours [] (session-2 probe .lake/probe2.log: [infCoinvCoeffIso, infCoinvCoeffLinearEquiv, infCoinvInverse, infCoinvWLift]); infCoinvCoeffIso_inv_hom_apply and toCoinvariantsMkQ_hom_apply OK; `lake build CFT.ProfiniteCohomology.Deflation` green"
+  }
+ ],
+ "reason": "A `Representation.Coinvariants.lift` of `infCoinvWLift` with a well-definedness proof: not a wrapper (no tag); `infCoinvInverse_mk_mk` is the API.",
+ "task": "port-debt-profinitecohomology-deflation-1",
+ "date": "2026-10-05"
+}

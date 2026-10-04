@@ -224,16 +224,52 @@ notes: |
   Still open after session 2: G3 (above), G1 element tails (2632/3354/3981/4539), 5222 rfl lemmas, G4 experiment, the
   `deflation_naturality_negOne` `show … from rfl` → equation-lemma rewrite.
 
+  Session 3 (2026-10-05): G3 landed (no ChangeOfGroup.lean edit, so no Foundations-cone rebuild).
+  Lean edits (Deflation.lean only, +30 lines): two API lemmas in section CoinflationComposition (after the `variable`
+  line, not after a baseline row) — `infCoinvCoeffIso_inv_hom_apply : (infCoinvCoeffIso A W V h).inv.hom.toLinearMap y
+  = infCoinvInverse A W V h y` (by `rw [infCoinvCoeffIso, Rep.mkIso_inv_hom_toLinearMap, Representation.Equiv.mk_symm,
+  ← Representation.Equiv.toLinearEquiv_toLinearMap, Representation.Equiv.toLinearEquiv_mk', LinearEquiv.coe_coe,
+  infCoinvCoeffLinearEquiv_symm_apply]`) and `toCoinvariantsMkQ_hom_apply` (Mathlib's `A.toCoinvariantsMkQ S` on
+  vectors, `rfl`); both re-check OK. The coefficient legs of `coinflationHomology_comp` and
+  `coinflationHomology_thirdIso_naturality` now run `simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply]` +
+  `rw [Rep.resMap_hom_toLinearMap, …, infCoinvCoeffIso_inv_hom_apply, toCoinvariantsMkQ_hom_apply, infCoinvInverse_mk_mk]`
+  instead of a terminal `rfl`. needs_ours of both: [infCoinvCoeffIso, infCoinvCoeffLinearEquiv, infCoinvInverse,
+  infCoinvWLift] → [] (raw rows .lake/probe3.log). Both keep their marker (the folded goal is ill-typed at `.implicit`:
+  `toCoinvariantsMkQ : A ⟶ A.toCoinvariants S` where `Rep.res (mk' S) (A.quotientToCoinvariants S)` is expected) →
+  ANNOTATED: new top-level `upstream` keys `…Deflation::backward.isDefEq.respectTransparency=false::coinflationHomology_comp`
+  (needs []) and `…::coinflationHomology_thirdIso_naturality` (needs groupHomology.coinfNatTrans,
+  QuotientGroup.quotientQuotientEquivQuotient); their `occurrences` rows rewritten. Verdict files (api-lemma):
+  CFT.Foundations.infCoinvCoeffIso / infCoinvCoeffLinearEquiv / infCoinvInverse / infCoinvWLift. Counts: markers 19 → 19,
+  erw 0 → 0, `change` unchanged. Gate: GATE PASS (163 theorems, hidden ours 0, declared ours 3).
+  G1 tail dead end (scratch .lake/scratch/G1a.lean, `deflation_comp_deflation_negOne`): with the flag removed the proof
+  prefix up to the carrier `change` still elaborates; the `change` can be replaced by `rw [compatibleNormKerMap_coe,
+  infTransCoeffIso_hom_hom_apply' (new: `rw [infTransCoeffIso, Rep.mkIso_hom_hom_apply, ← toLinearEquiv_toLinearMap,
+  toLinearEquiv_mk', LinearEquiv.coe_coe]`), coeffNormNormKer_apply' …]` only if a lemma `(coeffNormNormKer B S x :
+  (B.quotientToInvariants S).V) = normToInvariants B S x` exists — and that statement is itself not type-correct at
+  `.implicit` (rw after `rw [coeffNormNormKer]` fails with "target expression is not type-correct under implicit"). Next
+  try: state the carrier lemma at the `A.V` level (`Subtype.ext` twice, `coeffNormNormKer_coe`,
+  `infTransCoeffIso_hom_hom_apply_coe`) and close with `congrArg Subtype.val (normToInvariants_layer_mul …)` after
+  rewriting its sides to `normEndo` form; note a scratch file importing Deflation needs a copy of the file-local
+  `instFintypeOfFiniteLocal` instance to state anything about `normKer`.
+  Still open: G1 element tails (2632/3354/3981/4539), 5222 `modifiedHomologyZeroIsoTateNegOne_hom/_inv` rfl lemmas, G4
+  experiment, `deflation_naturality_negOne` (its `show … from rfl` respells `Rep.quotientToInvariants` as
+  `(quotientToInvariantsFunctor U).obj` so `tateNegOne_coeffMap_conj ((qtiF U).map f)` matches; `rw [deflationTateNegOne]`
+  alone would not — needs the restated-source lemma of the G5 row, flag-free or not at all).
+
   Lessons:
   - Watch for the gate's "inherited" exemption being text identity with the merge base (keyword to next top-level command):
     any edit inside an unflagged theorem, or removing a `set_option … in` line directly below one, surfaces its old hidden
-    `ours` row (cost a gate run on `deflation_bot_layer_zero` and on `modifiedHomologyZeroToHomologyZero_mk`).
-  - Next time, seamprobe a theorem before committing a removed `respectTransparency` marker (the build not needing the flag
-    says nothing about the `.implicit` re-check), and read the raw rows: scripts/seamprobe.py cuts each row at 400 chars, so
-    run `lake env lean .lake/seamprobe.lean` and split the tab-separated row (col 6 needs, col 10 needs_ours).
+    `ours` row; and seamprobe a theorem before committing a removed marker (the build not needing the flag says nothing
+    about the `.implicit` re-check) — read raw rows from `lake env lean .lake/seamprobe.lean` (scripts/seamprobe.py cuts
+    rows at 400 chars; col 9 is needs_ours).
   - Watch for `erw`s "for an instance diamond" in a module that once had a file-level flag: all 18 in Deflation were dead;
     the real residual of those telescopes is the element-level tail (carrier maps), not the M(·) junction.
   - Next time, iterate proof experiments in a scratch file importing the built module (`lake env lean .lake/scratch/S.lean`,
-    2.5 s for Deflation) instead of editing the 6900-line file (41 s module rebuild + full-cone rebuild per try).
+    2.5–5 s for Deflation) instead of editing the 6900-line file; copy the file-local `instFintypeOfFiniteLocal` into the
+    scratch, or nothing mentioning `normKer` elaborates.
   - Watch for dashboard/annotations.json not being globally sorted: re-sorting rewrites hundreds of foreign lines; update
     existing keys in place and insert new ones next to the module's existing keys.
+  - Next time a leg crosses a goal that is ill-typed at `.implicit`, keep the marker but still repoint the leg onto rfl
+    lemmas proved by `rw [ourDef, Mathlib _apply lemmas]` in the consumer module (needs_ours → [], row becomes `upstream`,
+    no far-upstream tag or Foundations rebuild); `Representation.Equiv.mk` is a Mathlib def, reach `e` through
+    `Equiv.mk_symm`, `← toLinearEquiv_toLinearMap`, `toLinearEquiv_mk'`, `LinearEquiv.coe_coe`, not a bare `rfl`.

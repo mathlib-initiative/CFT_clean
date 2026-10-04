@@ -296,6 +296,24 @@ open CFT.Foundations
 variable {k G : Type u} [CommRing k] [Group G] (A : Rep k G)
   (W V : Subgroup G) [W.Normal] [V.Normal] (h : W ≤ V) (n : ℕ)
 
+/-- **Underlying-vector action of `(infCoinvCoeffIso A W V h).inv`**: it is the inverse
+coefficient map `infCoinvInverse` (`mk_{V/W} (mk_W x) ↦ mk_V x`, `infCoinvInverse_mk_mk`).
+API lemma for the coefficient legs of the coinflation folds below, so that they do not
+unfold `infCoinvCoeffIso`/`infCoinvCoeffLinearEquiv`/`infCoinvInverse`/`infCoinvWLift`. -/
+lemma infCoinvCoeffIso_inv_hom_apply
+    (y : ((A.quotientToCoinvariants W).quotientToCoinvariants (quotOfQuot W V)).V) :
+    (infCoinvCoeffIso A W V h).inv.hom.toLinearMap y = infCoinvInverse A W V h y := by
+  rw [infCoinvCoeffIso, Rep.mkIso_inv_hom_toLinearMap, Representation.Equiv.mk_symm,
+    ← Representation.Equiv.toLinearEquiv_toLinearMap, Representation.Equiv.toLinearEquiv_mk',
+    LinearEquiv.coe_coe, infCoinvCoeffLinearEquiv_symm_apply]
+
+omit [W.Normal] [V.Normal] in
+/-- **Underlying-vector action of Mathlib's coinvariant projection** `A ⟶ A.toCoinvariants S`:
+`x ↦ mk_S x`. -/
+lemma toCoinvariantsMkQ_hom_apply (S : Subgroup G) [S.Normal] (x : A.V) :
+    (A.toCoinvariantsMkQ S).hom.toLinearMap x = Coinvariants.mk (A.ρ.comp S.subtype) x :=
+  rfl
+
 set_option backward.isDefEq.respectTransparency false in
 /-- **Two-step composition of coinflation on homology across a nested normal
 chain `W ≤ V`.** The two successive layer coinflations
@@ -334,7 +352,10 @@ theorem coinflationHomology_comp :
   · rw [MonoidHom.comp_assoc]
     exact infTransEquiv_comp_mk'_mk' W V h
   · refine LinearMap.ext fun x => ?_
-    rfl
+    simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply]
+    rw [Rep.resMap_hom_toLinearMap, Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
+      Rep.resMap_hom_toLinearMap, infCoinvCoeffIso_inv_hom_apply, toCoinvariantsMkQ_hom_apply,
+      toCoinvariantsMkQ_hom_apply, toCoinvariantsMkQ_hom_apply, infCoinvInverse_mk_mk]
 
 end CoinflationComposition
 
@@ -3736,10 +3757,17 @@ theorem coinflationHomology_thirdIso_naturality (n : ℕ) :
   · -- Coefficient compatibility: both composites are the coinvariant projection
     -- to `A_W` on underlying vectors.
     refine LinearMap.ext fun z => ?_
+    simp only [Rep.hom_comp_toLinearMap, LinearMap.comp_apply]
+    rw [Rep.resMap_hom_toLinearMap, Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
+      Rep.resMap_hom_toLinearMap, infCoinvCoeffIso_inv_hom_apply, infCoinvCoeffIso_inv_hom_apply,
+      Rep.resMap_hom_toLinearMap, Rep.hom_comp_toLinearMap, LinearMap.comp_apply,
+      Rep.resMap_hom_toLinearMap, infCoinvCoeffIso_inv_hom_apply, infCoinvCoeffIso_inv_hom_apply]
     induction z using Coinvariants.induction_on with
     | h x =>
       induction x using Coinvariants.induction_on with
-      | h a => rfl
+      | h a =>
+        rw [infCoinvInverse_mk_mk, toCoinvariantsMkQ_hom_apply, toCoinvariantsMkQ_hom_apply,
+          infCoinvInverse_mk_mk, infCoinvInverse_mk_mk, infCoinvInverse_mk_mk]
 
 /-- **Coefficient-norm third-isomorphism transport multiplicativity**
 (building block for `deflationHomology_thirdIso_naturality`,

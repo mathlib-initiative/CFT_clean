@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.infCoinvCoeffIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `infCoinvCoeffIso_inv_hom_apply : (infCoinvCoeffIso A W V h).inv.hom.toLinearMap y = infCoinvInverse A W V h y` (Deflation.lean, section CoinflationComposition; proved by `rw [infCoinvCoeffIso, Rep.mkIso_inv_hom_toLinearMap, Representation.Equiv.mk_symm, ← toLinearEquiv_toLinearMap, toLinearEquiv_mk', LinearEquiv.coe_coe, infCoinvCoeffLinearEquiv_symm_apply]`, re-checks OK); the coefficient legs of `coinflationHomology_comp` and `coinflationHomology_thirdIso_naturality` (CFT/ProfiniteCohomology/Deflation.lean) rewrite with it instead of a terminal `rfl`",
+   "outcome": "seam removed from the consumers: needs_ours [] for both (they keep their markers for an upstream reason, now annotated `cause: upstream`)",
+   "evidence": "scripts/seamprobe.py CFT.ProfiniteCohomology.Deflation coinflationHomology_comp coinflationHomology_thirdIso_naturality infCoinvCoeffIso_inv_hom_apply toCoinvariantsMkQ_hom_apply + raw rows `lake env lean .lake/seamprobe.lean` (.lake/probe3.log): both consumers needs_ours [] (session-2 probe .lake/probe2.log: [infCoinvCoeffIso, infCoinvCoeffLinearEquiv, infCoinvInverse, infCoinvWLift]); infCoinvCoeffIso_inv_hom_apply and toCoinvariantsMkQ_hom_apply OK; `lake build CFT.ProfiniteCohomology.Deflation` green"
+  }
+ ],
+ "reason": "`Rep.mkIso (Representation.Equiv.mk infCoinvCoeffLinearEquiv _)` would also qualify as a transparent wrapper (same shape as the tagged `infTransCoeffIso`), but a tag in CFT/Foundations/ChangeOfGroup.lean rebuilds the whole Foundations cone and the API lemma already removes the definition from every needs set; the lemma lives in Deflation.lean beside its only consumers. A tag remains an option if a third consumer appears.",
+ "task": "port-debt-profinitecohomology-deflation-1",
+ "date": "2026-10-05"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.infCoinvWLift",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "eliminated from the consumers' needs by rewriting the enclosing `infCoinvInverse` with `infCoinvInverse_mk_mk` (whose rfl proof absorbs `infCoinvWLift`/`Coinvariants.lift_mk` inside ChangeOfGroup.lean)",
+   "outcome": "seam removed from the consumers: needs_ours [] for both (they keep their markers for an upstream reason, now annotated `cause: upstream`)",
+   "evidence": "scripts/seamprobe.py CFT.ProfiniteCohomology.Deflation coinflationHomology_comp coinflationHomology_thirdIso_naturality infCoinvCoeffIso_inv_hom_apply toCoinvariantsMkQ_hom_apply + raw rows `lake env lean .lake/seamprobe.lean` (.lake/probe3.log): both consumers needs_ours [] (session-2 probe .lake/probe2.log: [infCoinvCoeffIso, infCoinvCoeffLinearEquiv, infCoinvInverse, infCoinvWLift]); infCoinvCoeffIso_inv_hom_apply and toCoinvariantsMkQ_hom_apply OK; `lake build CFT.ProfiniteCohomology.Deflation` green"
+  }
+ ],
+ "reason": "A `Representation.Coinvariants.lift` (not a wrapper); only ever reached through `infCoinvInverse`, whose `_mk_mk` lemma is the API, so no separate lemma is needed.",
+ "task": "port-debt-profinitecohomology-deflation-1",
+ "date": "2026-10-05"
+}

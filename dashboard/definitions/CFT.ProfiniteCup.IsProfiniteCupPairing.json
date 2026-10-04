@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.IsProfiniteCupPairing",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: a Prop-valued predicate abbreviation `∀ U, (𝟙 ⊗ ι_U) ≫ pairing = (π_U ⊗ 𝟙) ≫ profiniteLayerCup … ≫ ι_U`; consumers apply it to a layer)",
+   "outcome": "works: removed from every `needs` of CFT.ProfiniteCup.Compat (before: profiniteCup_compat_cor, _naturality, _delta_snd, _delta_fst_fg_perU_fine, exists_isProfiniteEvalCupPairing, profiniteCup_delta_both_neg_pos/_seam_pos, cupHat_layer_peel_divisible_neg); full `lake build` green",
+   "evidence": "lake build (Build completed successfully, 4755 jobs); python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --cache auto --out .lake/seams.json CFT.ProfiniteCup.Compat … before (stale run on 650a29da8) and after the tag"
+  }
+ ],
+ "reason": "transparent wrapper: a Prop-valued predicate abbreviation `∀ U, (𝟙 ⊗ ι_U) ≫ pairing = (π_U ⊗ 𝟙) ≫ profiniteLayerCup … ≫ ι_U`; consumers apply it to a layer",
+ "task": "port-profinitecup-l46-1",
+ "date": "2026-10-04"
+}

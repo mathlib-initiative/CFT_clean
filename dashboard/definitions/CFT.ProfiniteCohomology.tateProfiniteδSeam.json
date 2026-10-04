@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteδSeam",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers rewrite with the existing API lemmas instead of unfolding the definition",
+   "outcome": "consumers go through `tateProfiniteδSeam_peel`; the one row naming it (profiniteCup_delta_both_pos_seam) is declared and uncaptured, so the name comes from an unminimised prefix",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --cache auto --out .lake/seams.json CFT.ProfiniteCup.Compat …: profiniteCup_delta_both_pos_seam captured=false, needs_ours prefix lists tateProfiniteδSeam; grep -n 'tateProfiniteδSeam_peel' CFT/ProfiniteCup/Compat.lean"
+  }
+ ],
+ "reason": "The seam branch composite `π ≫ TateCohomology.δ ≫ iso.hom ≫ colimit.ι ≫ eqToHom`; its consumer interface is the peel lemma `tateProfiniteδSeam_peel` (CFT/ProfiniteCup/Compat.lean), which the only consumers (`bswL_seam_peel`, `profiniteCup_delta_both_seam_pos`) rewrite with. A tag in CFT/ProfiniteCohomology/TateLES.lean is also possible (it is a composite of known maps) but would put TateLES (a ~50-minute seamcheck module) in this chunk's gate for a name seen only in an unminimised prefix.",
+ "task": "port-profinitecup-l46-1",
+ "date": "2026-10-04"
+}

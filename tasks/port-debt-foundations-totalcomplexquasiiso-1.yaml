@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-totalcomplexquasiiso-1
 title: 'Debt reduction: CFT.Foundations.TotalComplexQuasiIso — 18 set_option, 5 erw: tag helpers + Mathlib-API/junction lemmas,
   annotate the rest'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed module has 18 `backward.isDefEq.respectTransparency false` flags (no `.types`/heartbeat variants), 5
@@ -108,3 +108,64 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 18, "erw": 5, "change": 31, "respectTransparency": 18, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-04 (worker): DONE. Counts before -> after: respectTransparency set_option 18 -> 7; erw 5 -> 5;
+  `change` 31 -> 31 (grep -c 32 -> 32, the extra is docstring prose). seamcheck (`.lake/seams_before.json` ->
+  `.lake/seams3.json`): checked 56 -> 57 (new `embLE_f`), fail 28 -> 26 (`truncLEXIso_hom_d`, `truncLEd_f_comm` now
+  pass), declared 9 -> 5, hidden 19 -> 21 (relocated rows, below), hidden ours 0 -> 0, declared ours 1 -> 0 (the δ
+  theorem needed 5 untagged CFT defs; now Mathlib-only). sigdiff: rule 5 OK.
+
+  What changed:
+  - 9 flags simply compiled without the flag (the earlier sweeps predate the 25 tags): augColColumn_exactAt_zero,
+    singleColumnTotalHom, isIso_singleColumnTotalHom_f, outerTrunc1Incl, outerTrunc1Incl_comp_outerProj,
+    singleOuterTotalHom, isIso_singleOuterTotalHom_f, outerTrunc1TotalHom, isIso_outerTrunc1TotalHom_f.
+  - <anonymous instance> (embLE IsRelIff): rebuilt as `rel' i j h := by simpa [embLE, finShapeLE, Embedding.mk'] using h`.
+  - Tagged `@[implicit_reducible]` (verdict files written): outerBidegreeSC (ShortComplex.mk of known maps — also freed
+    the flag on outerBidegreeSplitting), outerBidegR (projection relabel), outerTotalStepSC_splitting (structure
+    literal of totalDescs), singleOuterTotalIso / outerTrunc1TotalIso (isoOfComponents relabels). These were exactly the
+    `ours` part of the δ theorem's load-bearing set.
+  - New API lemma `embLE_f : (embLE N).f i = i := rfl`; every `stupidTruncXIso (embLE _) … rfl` proof argument now
+    passes `(embLE_f _ _)` (the `rfl` was typed through Mathlib's `Embedding.mk'`), which removed `mk'` from two rows.
+  - Not tagged (no seam names them; tactic-built / dite homs, not wrappers): singleColumnKerIncl,
+    truncStepBidegreeSplitting, outerTrunc1Incl, outerBidegreeSplitting, innerTruncProjMap, outerBidegS,
+    truncStepBidegreeSC (tagging the last two was tried and removed nothing).
+
+  Per-site outcome (old line numbers):
+  | 234 anon instance | removed (relocated: top-level `::upstream::instIsRelIffFinHAddNatOfNatEmbLE`, needs Embedding.mk') |
+  | 546 augColColumn_exactAt_zero | removed (relocated: `::upstream::`, shortComplexFunctor') |
+  | 766 singleColumnTotalHom | removed (def body; not a seamcheck row) |
+  | 827 isIso_singleColumnTotalHom_f | removed (relocated: `::upstream::`, eqToHom/eqToIso/XIsoOfEq) |
+  | 932 stupidTrunc_d_eq | annotated-upstream (stupidTrunc, stupidTruncXIso, restrictionXIso) |
+  | 1072 singleColumnKerIncl | annotated-upstream (stupidTruncXIso, Functor.mapHomologicalComplex, stupidTruncFunctor) |
+  | 1190 singleColumnKerIncl_comp_truncLEProj | annotated-upstream (NatTrans.mapHomologicalComplex, stupidTruncFunctor) |
+  | 1234 truncStepBidegreeSplitting | annotated-upstream (Functor.mapHomologicalComplex, stupidTrunc) |
+  | 1448 stupidTruncXIso_hom_d | annotated-upstream (stupidTrunc, stupidTruncXIso, restriction) |
+  | 1648 stupidTruncXIso_hom_d_gen | annotated-upstream (same) |
+  | 1698 outerTrunc1Incl | removed |
+  | 1734 outerTrunc1Incl_comp_outerProj | removed (row passes .implicit) |
+  | 1777 outerBidegreeSplitting | removed (after tagging outerBidegreeSC) |
+  | 1947 singleOuterTotalHom | removed |
+  | 2012 isIso_singleOuterTotalHom_f | removed (relocated: `::upstream::`, id/eqToHom/eqToIso/XIsoOfEq) |
+  | 2079 outerTrunc1TotalHom | removed |
+  | 2208 isIso_outerTrunc1TotalHom_f | removed (relocated: `::upstream::`, eqToHom) |
+  | 2302 δ theorem | annotated-upstream (totalFunctor, eqToHom, eqToIso, XIsoOfEq) after the 5 tags |
+  | 5 erws in the δ theorem | kept: each still fails as `rw` (tested one by one); noted in the δ annotation |
+  The `occurrences` entries of removed sites were deleted; the 7 kept ones were updated in place to cause `upstream`.
+
+  Remaining (not filed as a task; default-priority follow-up if wanted): (a) the δ erws — restate `hinv`/`hspl` at
+  the `outerTruncBicplxSES … .X₃` spelling so `ι_totalDesc` fires as `rw` (the goal mixes `(singleOuter E).ιTotal` with
+  `(outerTruncBicplxSES …).X₃.totalDesc`); (b) truncStepBidegreeSplitting: replace the two `infer_instance`s by
+  `Iso.isIso_hom (iso₁ ≪≫ iso₂.symm)` and state `hf`/`hg` at the `(column …).X p`/`(truncLE …).X p` spelling;
+  (c) the three stupidTrunc lemmas need an upstream `stupidTrunc_d` (Mathlib flags its own twin).
+
+  Lessons:
+  - Next time, before believing "every remaining flag is load-bearing", re-run the one-flag-at-a-time removal loop
+    (`sed "${l}d"` + `lake env lean` on a scratch copy, ~9 s per try on this 2.6k-line file): 9 of 18 flags here had
+    become removable since the sweep, because later `implicit_reducible` tags absorbed them.
+  - Next time a declared theorem's seamcheck `needs_ours` lists untagged CFT defs, tag those first: here five wrapper
+    tags turned the δ theorem's seam Mathlib-only and freed an unrelated flag (outerBidegreeSplitting) for free.
+  - Watch for `rfl` proofs of `e.f i = i'` passed to `stupidTruncXIso`/`extendXIso`: they are typed through Mathlib's
+    `Embedding.mk'` and leak into every consumer; a one-line `@[simp] embLE_f … := rfl` API lemma fixes them.
+  - `dashboard/annotations.json` has two layers: the gate reads only top-level keys; the debt-ledger entries are under
+    `occurrences` (read by dashboard/generate.py). Round-trip it with `json.dumps(indent=1, ensure_ascii=False)+"\n"`
+    (byte-identical).

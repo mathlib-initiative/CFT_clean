@@ -154,8 +154,8 @@ private theorem tateProfiniteι_iso_eqToHom (C : Rep ℤ G) (W : OpenNormalSubgr
 
 /-- **Abstract `cupRight` connection** (`hE1` of every regime of
 `profiniteCup_delta_both_posDisc_neg`).  For an evaluation cup `cup` in degrees `(p, d)`,
-`1 ≤ p`, `d ≤ 0`, `1 ≤ p + d`, the abstract cup of a level-`W` positive class `ι_W P` with a Tate class `α`
-is the `ι_C` image of the level-`W` concrete cup `tateCupOfDiagonal D (P ⊗ π_W α)`.  The
+`1 ≤ p`, `d ≤ 0`, `1 ≤ p + d`, the abstract cup of a level-`W` positive class `ι_W P` with a
+Tate class `α` is the `ι_C` image of the level-`W` concrete cup `tateCupOfDiagonal D (P ⊗ π_W α)`.  The
 degrees `d' = d`, `e = p + d'`, `s = p + d` are free variables tied by equations so that each
 caller can keep its own spelling of them. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) proof body (continuous-cochain route)

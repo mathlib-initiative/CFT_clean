@@ -55,9 +55,6 @@ open CategoryTheory Rep Representation CFT.Foundations
 
 namespace CFT.ProfiniteCohomology
 
--- Finite refactor (p15-finite-refactor-1-1-1, FACT-1): uniform Fintype.ofFinite
-attribute [local instance] Fintype.ofFinite
-
 section
 
 variable {G : Type}

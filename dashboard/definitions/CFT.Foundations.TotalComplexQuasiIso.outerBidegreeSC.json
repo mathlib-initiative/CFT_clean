@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.TotalComplexQuasiIso.outerBidegreeSC",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] outerBidegreeSC` on its own line right after the definition in CFT/Foundations/TotalComplexQuasiIso.lean (declaration text unchanged)",
+   "outcome": "landed; the definition no longer appears in any load-bearing set of this module Also freed the `respectTransparency` flag on `outerBidegreeSplitting` (its `infer_instance` IsIso goals now see the SC legs).",
+   "evidence": "seamcheck of CFT.Foundations.TotalComplexQuasiIso before (.lake/seams1.json, after removing the 9 non-load-bearing flags): the declared theorem `outerTruncStepTotalSES_δ_eq_homologyMap_φ` had load-bearing set {Eq.mpr, totalFunctor, eqToHom, eqToIso, XIsoOfEq, singleOuterTotalIso, outerTrunc1TotalIso, outerBidegR, outerTotalStepSC_splitting, outerBidegreeSC}. After tagging these five (.lake/seams3.json): its set is Mathlib-only {Eq.mpr, totalFunctor, eqToHom, eqToIso, XIsoOfEq}; module hidden `ours` 0, declared `ours` 0; fail 28 -> 26. `lake build CFT.Foundations.TotalComplexQuasiIso` green."
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §5): `ShortComplex.mk` of two known maps (`((outerTrunc1Incl …).f p).f q`, `((outerProj …).f p).f q`) and the zero proof — the sanctioned wrapper shape (PORT_STANDARD §5).",
+ "wrapper": "`ShortComplex.mk` of two known maps (`((outerTrunc1Incl …).f p).f q`, `((outerProj …).f p).f q`) and the zero proof — the sanctioned wrapper shape (PORT_STANDARD §5).",
+ "task": "port-debt-foundations-totalcomplexquasiiso-1",
+ "date": "2026-10-04"
+}

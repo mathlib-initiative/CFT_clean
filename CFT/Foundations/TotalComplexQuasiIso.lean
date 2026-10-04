@@ -231,9 +231,11 @@ def embLE (N : ℕ) : (finShapeLE N).Embedding (ComplexShape.up ℕ) :=
 
 attribute [implicit_reducible] embLE
 
-set_option backward.isDefEq.respectTransparency false in
-instance (N : ℕ) : (embLE N).IsRelIff := by
-  dsimp only [embLE]; infer_instance
+instance (N : ℕ) : (embLE N).IsRelIff where
+  rel' i j h := by simpa [embLE, finShapeLE, ComplexShape.Embedding.mk'] using h
+
+/-- The underlying index map of `embLE N` is `Fin.val`. -/
+@[simp] lemma embLE_f (N : ℕ) (i : Fin (N + 1)) : (embLE N).f i = i := rfl
 
 /-- The inner stupid-truncation functor keeping degrees `≤ N`, packaged as the
 composition of `restrictionFunctor` and `extendFunctor` (each `Additive`, hence
@@ -271,7 +273,7 @@ noncomputable def truncLEXIso
     (D : HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ))
     {N q : ℕ} (hq : q ≤ N) (p : ℕ) :
     ((truncLE D N).X p).X q ≅ (D.X p).X q :=
-  (D.X p).stupidTruncXIso (embLE N) (i := ⟨q, by omega⟩) (i' := q) rfl
+  (D.X p).stupidTruncXIso (embLE N) (i := ⟨q, by omega⟩) (i' := q) (embLE_f _ _)
 
 /-- For `q > N`, the inner degree-`q` object of `truncLE D N` vanishes. -/
 lemma isZero_truncLE_X
@@ -294,7 +296,7 @@ noncomputable def columnTruncLEIso
   HomologicalComplex.Hom.isoOfComponents (fun p => truncLEXIso D hq p) (by
     intro p p' _
     exact (HomologicalComplex.stupidTruncMap_stupidTruncXIso_hom
-      (D.d p p') (embLE N) (i := ⟨q, by omega⟩) (i' := q) rfl).symm)
+      (D.d p p') (embLE N) (i := ⟨q, by omega⟩) (i' := q) (embLE_f _ _)).symm)
 
 /-- For `q > N` the `q`-th column of `truncLE D N` is the zero complex. -/
 lemma isZero_columnTruncLE
@@ -543,7 +545,6 @@ feeding column-acyclicity of `augBicplx` below. -/
 
 omit [D.HasTotal (ComplexShape.up ℕ)] in
 -- blueprint.tex foundations:acyclic-resolution (augmented column exact at degree 0)
-set_option backward.isDefEq.respectTransparency false in
 /-- Degree-`0` exactness of the augmented column: the augmentation is a
 monomorphism onto cycles (`H⁰ = 0`), from `augCol q` being a quasi-iso. -/
 lemma augColColumn_exactAt_zero (q : ℕ) [QuasiIso (augCol q)] :
@@ -763,7 +764,6 @@ compatibility of differentials and signs) is deferred to a follow-up proof
 child. -/
 -- blueprint.tex foundations:acyclic-resolution (base case: single-column total = shifted column)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The degreewise comparison map from the total complex of a single-column
 bicomplex to the shifted column.  In total degree `n`, it sends the summand
 `(S.X i₁).X i₂` to the extended column: on the surviving summand `i₂ = q₀`
@@ -824,7 +824,6 @@ noncomputable def singleColumnTotalHom
 
 attribute [implicit_reducible] singleColumnTotalHom
 
-set_option backward.isDefEq.respectTransparency false in
 lemma isIso_singleColumnTotalHom_f
     (S : HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ))
     [S.HasTotal (ComplexShape.up ℕ)] (q₀ : ℕ)
@@ -952,8 +951,8 @@ noncomputable def innerTruncProjMap (K : HomologicalComplex C (ComplexShape.up �
     K.stupidTrunc (embLE (N + 1)) ⟶ K.stupidTrunc (embLE N) where
   f q :=
     if hq : q ≤ N then
-      (K.stupidTruncXIso (embLE (N + 1)) (i := ⟨q, by omega⟩) (i' := q) rfl).hom ≫
-        (K.stupidTruncXIso (embLE N) (i := ⟨q, by omega⟩) (i' := q) rfl).inv
+      (K.stupidTruncXIso (embLE (N + 1)) (i := ⟨q, by omega⟩) (i' := q) (embLE_f _ _)).hom ≫
+        (K.stupidTruncXIso (embLE N) (i := ⟨q, by omega⟩) (i' := q) (embLE_f _ _)).inv
     else 0
   comm' q q' hqq' := by
     have hq' : q + 1 = q' := hqq'
@@ -990,9 +989,9 @@ noncomputable def innerTruncProj (N : ℕ) :
       = (innerTruncProjMap K N).f q ≫ (HomologicalComplex.stupidTruncMap φ (embLE N)).f q
     by_cases hq : q ≤ N
     · have keyN1 := HomologicalComplex.stupidTruncMap_stupidTruncXIso_hom φ (embLE (N + 1))
-          (i := ⟨q, by omega⟩) (i' := q) rfl
+          (i := ⟨q, by omega⟩) (i' := q) (embLE_f _ _)
       have keyN := HomologicalComplex.stupidTruncMap_stupidTruncXIso_hom φ (embLE N)
-          (i := ⟨q, by omega⟩) (i' := q) rfl
+          (i := ⟨q, by omega⟩) (i' := q) (embLE_f _ _)
       simp only [innerTruncProjMap, dite_eq_left hq]
       rw [← Category.assoc, keyN1, Category.assoc, Category.assoc]
       congr 1
@@ -1081,7 +1080,7 @@ noncomputable def singleColumnKerIncl
     singleColumnKer D (N + 1) ⟶ truncLE D (N + 1) where
   f p := HomologicalComplex.mkHomFromSingle
       (((D.X p).stupidTruncXIso (embLE (N + 1))
-        (i := ⟨N + 1, by omega⟩) (i' := N + 1) rfl).inv)
+        (i := ⟨N + 1, by omega⟩) (i' := N + 1) (embLE_f _ _)).inv)
       (by
         intro k hk
         exact (isZero_truncLE_X D (by
@@ -1114,15 +1113,15 @@ noncomputable def singleColumnKerIncl
     -- `inv_comp_eq_comp_inv_of_naturality` so no `rw`/`simp` ever touches the
     -- landmine-prone concrete `stupidTruncXIso` terms.
     have key := HomologicalComplex.stupidTruncMap_stupidTruncXIso_hom
-      (D.d p p') (embLE (N + 1)) (i := ⟨N + 1, by omega⟩) (i' := N + 1) rfl
+      (D.d p p') (embLE (N + 1)) (i := ⟨N + 1, by omega⟩) (i' := N + 1) (embLE_f _ _)
     exact congrArg (fun t =>
         (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (N + 1)
           ((column D (N + 1)).X p)).hom ≫ t)
       (inv_comp_eq_comp_inv_of_naturality
         ((D.X p).stupidTruncXIso (embLE (N + 1))
-          (i := ⟨N + 1, by omega⟩) (i' := N + 1) rfl)
+          (i := ⟨N + 1, by omega⟩) (i' := N + 1) (embLE_f _ _))
         ((D.X p').stupidTruncXIso (embLE (N + 1))
-          (i := ⟨N + 1, by omega⟩) (i' := N + 1) rfl)
+          (i := ⟨N + 1, by omega⟩) (i' := N + 1) (embLE_f _ _))
         _ _ key)
 
 /-! ## Truncation short exact sequence and long exact homology sequence
@@ -1251,9 +1250,9 @@ noncomputable def truncStepBidegreeSplitting
     -- of `stupidTruncXIso` isomorphisms (`dif_pos`), hence an isomorphism.
     have hg : (truncStepBidegreeSC D N p q).g
         = ((D.X p).stupidTruncXIso (embLE (N + 1))
-            (i := ⟨q, by omega⟩) (i' := q) rfl).hom ≫
+            (i := ⟨q, by omega⟩) (i' := q) (embLE_f _ _)).hom ≫
           ((D.X p).stupidTruncXIso (embLE N)
-            (i := ⟨q, by omega⟩) (i' := q) rfl).inv := by
+            (i := ⟨q, by omega⟩) (i' := q) (embLE_f _ _)).inv := by
       change (innerTruncProjMap (D.X p) N).f q = _
       rw [innerTruncProjMap]
       dsimp only
@@ -1271,7 +1270,7 @@ noncomputable def truncStepBidegreeSplitting
         = (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (N + 1)
             ((column D (N + 1)).X p)).hom ≫
           ((D.X p).stupidTruncXIso (embLE (N + 1))
-            (i := ⟨N + 1, by omega⟩) (i' := N + 1) rfl).inv := by
+            (i := ⟨N + 1, by omega⟩) (i' := N + 1) (embLE_f _ _)).inv := by
       dsimp only [truncStepBidegreeSC, singleColumnKerIncl]
       rw [HomologicalComplex.mkHomFromSingle_f]
     rw [hf]
@@ -1466,7 +1465,8 @@ lemma truncLEXIso_hom_d
     (truncLEXIso D hq p).hom ≫ (D.X p).d q (q + 1) =
       ((truncLE D N).X p).d q (q + 1) ≫ (truncLEXIso D hq1 p).hom :=
   stupidTruncXIso_hom_d (D.X p) (embLE N)
-    (i := ⟨q, by omega⟩) (i' := q) rfl (j := ⟨q + 1, by omega⟩) (j' := q + 1) rfl
+    (i := ⟨q, by omega⟩) (i' := q) (embLE_f _ _) (j := ⟨q + 1, by omega⟩) (j' := q + 1)
+    (embLE_f _ _)
 
 /-- Compatibility of `truncLEXIso` with the outer (bicomplex) differential. -/
 lemma truncLEd_f_comm
@@ -1475,7 +1475,7 @@ lemma truncLEd_f_comm
     (truncLEXIso D hq p).hom ≫ (D.d p p').f q =
       ((truncLE D N).d p p').f q ≫ (truncLEXIso D hq p').hom :=
   (HomologicalComplex.stupidTruncMap_stupidTruncXIso_hom (D.d p p') (embLE N)
-    (i := ⟨q, by omega⟩) (i' := q) rfl).symm
+    (i := ⟨q, by omega⟩) (i' := q) (embLE_f _ _)).symm
 
 /-- The composite of a total-complex summand inclusion with the total differential
 splits as `d₁ + d₂`. -/
@@ -1695,7 +1695,6 @@ lemma isZero_outerTrunc1_X_zero :
   (augBicplx D E e φ hφ augCol haug).isZero_stupidTrunc_X (shiftEmb 1) 0
     (fun i hi => by rw [shiftEmb_f] at hi; omega)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Outer subcomplex inclusion** `σ_{≥1}(augBicplx) ⟶ augBicplx`.  In each
 outer degree `n ≥ 1` it is the identity via `stupidTruncXIso`; in outer degree
 `0` it is the (unique) map out of the zero object.  The differential square is
@@ -1731,7 +1730,6 @@ noncomputable def outerProj :
   HomologicalComplex.mkHomToSingle (𝟙 _)
     (fun i hi => by simp only [ComplexShape.up_Rel] at hi; exact absurd hi (by omega))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- `outerTrunc1Incl ≫ outerProj = 0`: at outer degree `0` the inclusion is `0`
 (zero object), and at every outer degree `n ≥ 1` the target `(single 0).obj E`
 is a zero object. -/
@@ -1774,7 +1772,10 @@ noncomputable def outerBidegreeSC (p q : ℕ) : ShortComplex C :=
         outerTrunc1Incl_comp_outerProj, HomologicalComplex.zero_f,
         HomologicalComplex.zero_f])
 
-set_option backward.isDefEq.respectTransparency false in
+-- Transparent wrapper (`ShortComplex.mk` of known maps):
+-- tagged so consumers are seam-free (verdict file under `dashboard/definitions/`).
+attribute [implicit_reducible] outerBidegreeSC
+
 -- blueprint.tex foundations:acyclic-resolution (bidegreewise splitting of the outer truncation SES)
 /-- **Bidegreewise splitting of the outer truncation-step SES.**  In each
 bidegree `(p, q)` the sequence
@@ -1825,6 +1826,10 @@ noncomputable def outerBidegR (p q : ℕ) :
     (((outerTruncBicplxSES D E e φ hφ augCol haug).X₂).X p).X q ⟶
       (((outerTruncBicplxSES D E e φ hφ augCol haug).X₁).X p).X q :=
   (outerBidegreeSplitting D E e φ hφ augCol haug p q).r
+
+-- Transparent wrapper (a projection relabel of `outerBidegreeSplitting`):
+-- tagged so consumers are seam-free (verdict file under `dashboard/definitions/`).
+attribute [implicit_reducible] outerBidegR
 
 /-- Outer bidegree section, concrete-typed (see `outerBidegR`). -/
 noncomputable def outerBidegS (p q : ℕ) :
@@ -1917,6 +1922,10 @@ noncomputable def outerTotalStepSC_splitting (n : ℕ) :
       ← Category.assoc, ← Category.assoc, ← Preadditive.add_comp, outerBideg_id,
       Category.id_comp]
 
+-- Transparent wrapper (a structure literal of `totalDesc`s of known maps):
+-- tagged so consumers are seam-free (verdict file under `dashboard/definitions/`).
+attribute [implicit_reducible] outerTotalStepSC_splitting
+
 -- blueprint.tex foundations:acyclic-resolution
 -- (outer truncation-step SES of total complexes is short exact)
 /-- **The outer truncation-step total SES is short exact.**  It is short exact in
@@ -1944,7 +1953,6 @@ attribute [implicit_reducible] singleOuter
 
 -- blueprint.tex foundations:acyclic-resolution
 -- (right-term identification of the outer truncation SES: single outer column = E, no shift)
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise comparison `(singleOuter E).total (up ℕ) ⟶ E`.**  The
 bicomplex `singleOuter E = (single 0).obj E` is concentrated in OUTER degree `0`
 with inner complex `E`, so in total degree `n` the unique nonzero summand is the
@@ -2009,7 +2017,6 @@ noncomputable def singleOuterTotalHom :
 
 attribute [implicit_reducible] singleOuterTotalHom
 
-set_option backward.isDefEq.respectTransparency false in
 lemma isIso_singleOuterTotalHom_f (n : ℕ) :
     IsIso ((singleOuterTotalHom E).f n) := by
   refine ⟨(HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 E).inv.f n ≫
@@ -2048,6 +2055,10 @@ noncomputable def singleOuterTotalIso :
     (fun n => asIso ((singleOuterTotalHom E).f n))
     (fun i j _ => (singleOuterTotalHom E).comm i j)
 
+-- Transparent wrapper (an iso relabel (`isoOfComponents`)):
+-- tagged so consumers are seam-free (verdict file under `dashboard/definitions/`).
+attribute [implicit_reducible] singleOuterTotalIso
+
 -- blueprint.tex foundations:acyclic-resolution
 -- (left/sub term: outerTrunc1.total ≅ D.total shifted p↦p+1)
 /- **Left-term identification of the outer truncation-step total SES.**
@@ -2076,7 +2087,6 @@ The construction of the degreewise comparison map, its componentwise
 invertibility, and the differential/sign compatibility are deferred to the
 follow-up proof child.  This iso is the second of the two outer-term
 identifications requested by the parent and is consumed downstream by …-3-2/…-3-3. -/
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degreewise comparison map** `outerTrunc1.total ⟶ (D.total).extend (shiftEmb 1)`.
 
 In total degree `n`, the summand `(i₁, i₂)` (with `i₁ + i₂ = n`) is sent, when
@@ -2205,7 +2215,6 @@ noncomputable def outerTrunc1TotalHom :
 
 attribute [implicit_reducible] outerTrunc1TotalHom
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Each component `(outerTrunc1TotalHom …).f n` is an isomorphism (mirror of
 `isIso_singleColumnTotalHom_f`, outer direction): for `n ≥ 1` the surviving
 summand `(n - i₂ … )` provides the inverse; for `n = 0` both objects are zero. -/
@@ -2296,6 +2305,10 @@ noncomputable def outerTrunc1TotalIso :
   HomologicalComplex.Hom.isoOfComponents
     (fun n => asIso ((outerTrunc1TotalHom D E e φ hφ augCol haug).f n))
     (fun i j _ => (outerTrunc1TotalHom D E e φ hφ augCol haug).comm i j)
+
+-- Transparent wrapper (an iso relabel (`isoOfComponents`)):
+-- tagged so consumers are seam-free (verdict file under `dashboard/definitions/`).
+attribute [implicit_reducible] outerTrunc1TotalIso
 
 -- blueprint.tex foundations:acyclic-resolution
 -- (outer SES connecting homology map = homologyMap φ, up to the two outer-term isos)

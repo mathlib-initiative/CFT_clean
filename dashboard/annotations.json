@@ -652,6 +652,56 @@
   "date": "2026-10-03",
   "minimised": true
  },
+ "CFT.Foundations.TotalComplexQuasiIso::upstream::augColColumn_exactAt_zero": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.shortComplexFunctor'"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib's `HomologicalComplex.shortComplexFunctor'` only (convention set): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexquasiiso-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexQuasiIso::upstream::instIsRelIffFinHAddNatOfNatEmbLE": {
+  "cause": "upstream",
+  "needs": [
+   "ComplexShape.Embedding.mk'"
+  ],
+  "note": "Flag removed this task (instance now built by `rel' i j h := by simpa [embLE, finShapeLE, ComplexShape.Embedding.mk'] using h`; the old `dsimp; infer_instance` could not reuse Mathlib's `(mk' …).IsRelIff` instance at instances transparency). Row still fails the `.implicit` re-check on Mathlib's plain `ComplexShape.Embedding.mk'` only (convention set): RELOCATED, not reduced. Mathlib's own `embeddingUp'Add` IsRelIff instance carries the flag for the same reason.",
+  "task": "port-debt-foundations-totalcomplexquasiiso-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexQuasiIso::upstream::isIso_outerTrunc1TotalHom_f": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants (Eq.mpr, eqToHom; convention set): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexquasiiso-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexQuasiIso::upstream::isIso_singleColumnTotalHom_f": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.eqToHom",
+   "CategoryTheory.eqToIso",
+   "HomologicalComplex.XIsoOfEq"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants (Eq.mpr, eqToHom, eqToIso, XIsoOfEq; convention set): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexquasiiso-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TotalComplexQuasiIso::upstream::isIso_singleOuterTotalHom_f": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.id",
+   "CategoryTheory.eqToHom",
+   "CategoryTheory.eqToIso",
+   "HomologicalComplex.XIsoOfEq"
+  ],
+  "note": "Flag removed this task (compiles without it). Row still fails the `.implicit` re-check on Mathlib-only constants (Eq.mpr, HomologicalComplex.id, eqToHom, eqToIso, XIsoOfEq; convention set): RELOCATED, not reduced.",
+  "task": "port-debt-foundations-totalcomplexquasiiso-1",
+  "date": "2026-10-04"
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [
@@ -1774,117 +1824,60 @@
    "test_now": false,
    "depends_on": []
   },
-  "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::singleColumnTotalHom": {
-   "cause": "port-defeq-debt",
-   "reason": "The `comm'` field proves the chain-map square for a `totalDesc`-of-`dite` map by rewriting with `extend_d_eq`, `d₁_eq`/`d₂_eq`, `simp [ComplexShape.ε₁]` (which unfolds TotalComplexAssembly's TensorSigns instance to evaluate the sign), `erw [ι_D₁, ι_D₂]`, and closes with a bare `rfl` equating an `extendXIso`/`XIsoOfEq` composite — a defeq that unfolds the file's semireducible `shiftEmb`, `column`, and Mathlib's `extend`. Strict transparency kills both the ε₁ evaluation and the terminal `rfl`.",
-   "fix": "Install spellings the proof controls: the ε simp lemmas in TotalComplexAssembly (shared with edge_comm), plus replace the terminal `rfl` with explicit `extendXIso` component lemmas (or a `show` of the reduced form per the ledger's show-beats-rw recipe). Then drop the flag once the file-level one is gone.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TotalComplexAssembly"
-   ]
-  },
-  "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::isIso_singleColumnTotalHom_f": {
-   "cause": "port-defeq-debt",
-   "reason": "Builds the explicit componentwise inverse and verifies both triangle identities with `simp only [singleColumnTotalHom, ι_totalDesc(_assoc), dite_eq_left, ...]`: the simp set must unfold the `where`-structure field `(singleColumnTotalHom S q₀ hS).f n` down to its `totalDesc` body and then match `ιTotal`/`extendXIso` composites whose types agree only after crossing the semireducible `column`/`extend`/`HasTotal` plumbing — reducible-transparency matching fails there without the flag.",
-   "fix": "Add a `@[simp]` component seam `singleColumnTotalHom_f` (proved by `rfl` once, under whatever transparency it needs) and rewrite the isIso proof through it instead of unfolding the definition inside `simp only`. Test flag removal only after the file-level flag is deleted.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
   "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::singleColumnKerIncl": {
-   "cause": "port-defeq-debt",
-   "reason": "The in-file comments document the mechanism precisely: the `comm'` square's simp-normalisation 'hits the stupidTruncXIso/instances-transparency landmine', so the proof was rebuilt rw/conv-only around the abstract-iso helper `inv_comp_eq_comp_inv_of_naturality`, with the concrete instance supplied by `exact`/`congrArg` (full-transparency unification). The remaining lax-defeq need is the two `rw [show (singleColumnKer D (N+1)).d p p' = (single ...).map ... from rfl]`-style bridges and the `mkHomFromSingle_f` rewrites, whose motives cross `stupidTrunc = (restriction).extend` instance paths.",
-   "fix": "Promote the two inline `show ... from rfl` identities into named `@[simp]` lemmas (`singleColumnKer_d`, `truncLE_d`) so the rewrites match named equations rather than relying on defeq at rw-time; the abstract-helper pattern is already in place, so afterwards the flag should be droppable (test after the file-level flag is removed).",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.stupidTruncXIso",
+    "CategoryTheory.Functor.mapHomologicalComplex",
+    "ComplexShape.Embedding.stupidTruncFunctor"
+   ],
+   "reason": "Definition body (the `comm'` square). The two `show … from rfl` respellings of `(singleColumnKer D (N+1)).d` / `(truncLE D (N+1)).d` cross Mathlib's `Functor.mapHomologicalComplex` / `stupidTruncFunctor` (our `singleColumnKer`, `truncLE`, `innerTruncFunctor` are already `implicit_reducible`); without the flag the subsequent `rw` finds no occurrence (tested this task, after adding the `embLE_f` API lemma that repaired the `rfl : (embLE _).f i = i` proofs). Only Mathlib definitions remain load-bearing.",
+   "task": "port-debt-foundations-totalcomplexquasiiso-1",
+   "date": "2026-10-04"
   },
   "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::truncStepBidegreeSplitting": {
-   "cause": "port-defeq-debt",
-   "reason": "The splitting proof identifies the abstract legs `(truncStepBidegreeSC D N p q).g/.f` with the concrete `innerTruncProjMap`/`mkHomFromSingle` components via `change`/`dsimp only`, crossing `ShortComplex.mk` projections and the `NatTrans.mapHomologicalComplex` plumbing behind `truncLEProj`; it then closes with `infer_instance` for `IsIso` of `stupidTruncXIso` conjugates, whose instance-search unification runs at instances-transparency. The neighbouring `bidegR`/`bidegS` docstrings name this exact 'ShortComplex.X₂-vs-concrete-object transparency landmine'.",
-   "fix": "Add rfl-proved component lemmas `truncStepBidegreeSC_f`/`truncStepBidegreeSC_g` as seams and rewrite with them instead of `change`; replace the two `infer_instance`s with explicit `IsIso.comp_isIso` term-mode instances on the named iso composites. Do together with the mirror `outerBidegreeSplitting`. Test after the file-level flag is removed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "CategoryTheory.Functor.mapHomologicalComplex",
+    "HomologicalComplex.stupidTrunc"
+   ],
+   "reason": "Definition body (tactic-built splitting). Without the flag (tested this task, with `embLE_f` in place and with `truncStepBidegreeSC` tagged as an experiment): `infer_instance` cannot find `IsIso (stupidTruncXIso.hom ≫ stupidTruncXIso.inv)` and `rw [mkHomFromSingle_f]` fails because `((D.X p).stupidTruncXIso _ _).inv : (D.X p).X (N+1) ⟶ ((D.X p).stupidTrunc _).X (N+1)` is expected at `(column D (N+1)).X p ⟶ ((truncLE D (N+1)).X p).X (N+1)` — the objects agree only through Mathlib's `Functor.mapHomologicalComplex` (behind our tagged `column`/`truncLE`) and `stupidTrunc`. No CFT definition is load-bearing.",
+   "task": "port-debt-foundations-totalcomplexquasiiso-1",
+   "date": "2026-10-04"
   },
   "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::stupidTruncXIso_hom_d": {
-   "cause": "port-defeq-debt",
-   "reason": "A small general lemma about Mathlib's `stupidTrunc`: after `subst`, the proof does `dsimp only [stupidTrunc, stupidTruncXIso]`, `rw [extend_d_eq]`, `simp [restriction_d]`. The rewrite and the closing simp must match `((K.restriction e).extend e).d` and the `restrictionXIso`/`extendXIso` eqToIso plumbing in a goal produced by dsimp-unfolding, where instance paths (HasZeroMorphisms derived from `Abelian C`) can differ from those in the lemma statements — the classic pattern-prints-identically mismatch.",
-   "fix": "First candidate for plain removal once the file-level flag is gone: the subst+dsimp+rw shape is the most robust in this batch, and 1406 Mathlib commits may have added an equivalent `stupidTrunc` differential lemma on master — check and, if present, delete this lemma (and its `_gen` twin) outright in favour of the Mathlib one.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.stupidTrunc",
+    "HomologicalComplex.stupidTruncXIso",
+    "HomologicalComplex.restriction"
+   ],
+   "reason": "Same Mathlib seam as `stupidTrunc_d_eq`: the `extendXIso`/`eqToHom` composite is typed at `(K.restriction e).X i` vs `K.X (e.f i)`, defeq only through Mathlib's plain `HomologicalComplex.restriction`; flag removal leaves `eqToHom _ ≫ K.d (e.f i) (e.f j) = (K.d ≫ extendXIso.inv) ≫ extendXIso.hom ≫ eqToHom _` unsolved (tested this task, also with `restriction_X`/`restriction_d_eq` in the simp set). seamcheck needs: Eq.mpr, stupidTrunc, eqToHom, eqToIso, restriction, stupidTruncXIso (Mathlib only). Mirrors Mathlib's flagged `stupidTruncMap_stupidTruncXIso_hom`.",
+   "task": "port-debt-foundations-totalcomplexquasiiso-1",
+   "date": "2026-10-04"
   },
   "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::stupidTruncXIso_hom_d_gen": {
-   "cause": "port-defeq-debt",
-   "reason": "Category-polymorphic twin of `stupidTruncXIso_hom_d` (stated over any `A` with zero morphisms/object so it applies one category up, at `A = CochainComplex C ℕ`, for the outer truncation). Identical mechanism: `dsimp only [stupidTrunc, stupidTruncXIso]` then `rw [extend_d_eq]`/`simp [restriction_d]`, whose matching crosses the restriction/extend eqToIso plumbing and differing zero-morphism instance paths at the outer category level.",
-   "fix": "Same as `stupidTruncXIso_hom_d`: after the file-level flag is removed, try plain deletion of the scoped flag first; if Mathlib master now provides a `stupidTrunc` differential lemma, replace both file-local copies with it and delete flag and lemmas together.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::outerTrunc1Incl": {
-   "cause": "port-defeq-debt",
-   "reason": "The inclusion is a `dite` of the outer `stupidTruncXIso.hom` over `augBicplx`; its `comm'` square closes by `exact stupidTruncXIso_hom_d_gen ...` — `exact` chosen because full-transparency unification is required to bridge `(outerTrunc1 ...).d` (semireducible file-local def wrapping `stupidTrunc (shiftEmb 1)`) with the lemma's `(K.stupidTrunc ee).d` form; the `dite_eq_left`/`eq_of_src` rewrites in the zero-degree branch have the same unfolding need through `shiftEmb`.",
-   "fix": "Give `outerTrunc1` a differential seam: an `@[simp]` lemma `outerTrunc1_d : (outerTrunc1 ...).d n n' = ((augBicplx ...).stupidTrunc (shiftEmb 1)).d n n'` proved by `rfl` once (or make `outerTrunc1` an abbrev), so the `comm'` endpoints are already in `stupidTrunc` form and the `exact` becomes a plain application. Then test dropping the flag after the file-level one is gone.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::outerBidegreeSplitting": {
-   "cause": "port-defeq-debt",
-   "reason": "Mirror of `truncStepBidegreeSplitting` one level out: `change ((outerProj ...).f 0).f q = _` and `change ((outerTrunc1Incl ...).f (m+1)).f q = _` cross the `ShortComplex.mk` projections of `outerBidegreeSC`; `rw [outerProj, mkHomToSingle_f]` / `rw [outerTrunc1Incl]; dsimp only; rw [dite_eq_left ...]` unfold the dite bodies; and the closing `infer_instance` must synthesize `IsIso` for `stupidTruncXIso.hom.f q` and `singleObjXSelf.inv.f q` through eval-functor and stupidTrunc plumbing at instances transparency.",
-   "fix": "Same recipe as the inner mirror: rfl-proved seams `outerBidegreeSC_f`/`outerBidegreeSC_g`, rewrite via them, and give the two `IsIso` facts as explicit instances/haveI on the named composites. Fix both splittings in one pass, then test the flags after the file-level one is removed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::singleOuterTotalHom": {
-   "cause": "port-defeq-debt",
-   "reason": "The `comm'` proof computes `hd₂` with `simp [ComplexShape.ε₂]`, which evaluates `ε₂ (0, i₂) = ε 0 = 1` by unfolding the `TensorSigns (up ℕ)` instance from TotalComplexAssembly; it also needs `erw [ι_D₁, ι_D₂]` (rw cannot cross the `total` spelling) and closes with `exact (singleObjXSelf ...).hom.comm i₂ (i₂+1)` where the goal matches the lemma only after unfolding the file-local `singleOuter` wrapper. All three steps require lax defeq under strict transparency.",
-   "fix": "Use the shared ε simp lemmas added in TotalComplexAssembly for the sign evaluation, and add a `@[simp]` seam `singleOuter_X : (singleOuter E).X 0 = E` / component lemma `singleOuterTotalHom_f` so the naturality step is an application, not a defeq bridge. Test after the file-level flag is removed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TotalComplexAssembly"
-   ]
-  },
-  "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::isIso_singleOuterTotalHom_f": {
-   "cause": "port-defeq-debt",
-   "reason": "Verifies the two triangle identities for the explicit inverse by `simp only [singleOuterTotalHom, singleOuter, ι_totalDesc(_assoc), ...]`: the simp set unfolds both file-local defs to fire `ι_totalDesc`, then cancels `singleObjXSelf` legs via `← HomologicalComplex.comp_f, Iso.hom_inv_id`, all of which require the summand-inclusion types on both sides to unify across the semireducible `single`/`singleOuter`/`HasTotal` plumbing. No sign computation is involved.",
-   "fix": "Same seam as the inner mirror: state `@[simp] singleOuterTotalHom_f` once by `rfl` and drive the proof through it instead of def-unfolding `simp only`; the cancellation steps then match syntactically. Test flag removal after the file-level flag is gone.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
-  "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::outerTrunc1TotalHom": {
-   "cause": "port-defeq-debt",
-   "reason": "The Koszul-twisted comparison map carries the heaviest sign algebra in the file: `hε2/hε2' : ε₂ ... = ε m := rfl` unfold TotalComplexAssembly's TensorSigns instance definitionally, `hsign` juggles `ε_succ`, and the summand identification uses `eqToHom (by ... rfl)` equating `(augBicplx.X (m+1)).X i₂` with `(D.X m).X i₂` through the file-local `augBicplxX` match-def; two closing `rfl`s equate stupidTruncXIso-conjugated composites. Strict transparency breaks the ε₂-`rfl`s, the eqToHom defeq, and the smul-heavy simp closure.",
-   "fix": "Three seams: the ε₁/ε₂ simp lemmas in TotalComplexAssembly; a named `@[simp]` lemma `augBicplx_X_succ : (augBicplx ...).X (n+1) = D.X n` used via eqToHom instead of inline `rfl`; and replace the two terminal `rfl`s with `show`-installed spellings per the ledger recipe. The largest single-declaration surgery in this batch short of the δ theorem.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TotalComplexAssembly"
-   ]
-  },
-  "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::isIso_outerTrunc1TotalHom_f": {
-   "cause": "port-defeq-debt",
-   "reason": "Builds the block-diagonal inverse with `eqToHom (show (D.X j₁).X i₂ = ((augBicplx ...).X (j₁+1)).X i₂ from rfl)` (defeq through the file-local `augBicplxX` match-def) and verifies the identities via `simp only [outerTrunc1TotalHom]` unfolding plus `smul_smul, Int.units_mul_self, one_smul` sign cancellation: the sign algebra stays in the units group (no ε unfolding), but the simp closure must unify summand inclusions across the `outerTrunc1`/`stupidTrunc`/`extendXIso` spellings, which fails at reducible transparency.",
-   "fix": "Reuse the `augBicplx_X_succ` eqToHom seam and a `@[simp]` `outerTrunc1TotalHom_f` component lemma (shared with the outerTrunc1TotalHom fix) so the triangle-identity proofs match named equations; then test the flag after the file-level one is removed.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.stupidTrunc",
+    "HomologicalComplex.stupidTruncXIso",
+    "HomologicalComplex.restriction"
+   ],
+   "reason": "Category-polymorphic twin of `stupidTruncXIso_hom_d`; identical Mathlib seam through `HomologicalComplex.restriction`/`stupidTrunc` (flag removal: unsolved `eqToHom` goal, tested this task). seamcheck needs Mathlib constants only.",
+   "task": "port-debt-foundations-totalcomplexquasiiso-1",
+   "date": "2026-10-04"
   },
   "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::outerTruncStepTotalSES_δ_eq_homologyMap_φ": {
-   "cause": "port-defeq-debt",
-   "reason": "The ~350-line δ-identification leans pervasively on definitional identification: `hgf/hff : (outerTotalStepSC ... m).g = S.g.f m := fun _ => rfl` cross `ShortComplex.map`/`mk` projections (the 'ShortComplex.X₂-vs-concrete' landmine — `outerTotalStepSC` was marked `@[reducible]` precisely for this), several `change`s restate homology goals in `S.X₃` form, `erw` bridges (`cyclesMap_i`, `ι_totalDesc`, `liftCycles_i`) cross the totalFunctor-vs-total spelling where `rw` cannot, and `hε1`/`hε2` evaluate signs by `simp [ComplexShape.ε₁]`/`rfl`, unfolding TotalComplexAssembly's TensorSigns instance. Strict transparency breaks the projection unifications and sign evaluations wholesale.",
-   "fix": "Hardest site in the batch: convert the definitional bridges into stated rfl-lemmas (`outerTotalStepSC_f_eq/_g_eq`, splitting-component lemmas for `outerBidegR/S` at the two used bidegrees), replace each `erw` with an `exact`/`Eq.trans` bridge per the ledger's show-beats-rw recipe, and take the ε seams from TotalComplexAssembly. Attempt only after every other flag in the file is cleared, since its helpers' seams (outerTrunc1TotalHom, singleOuterTotalHom, outerBidegreeSplitting) feed directly into this proof.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TotalComplexAssembly"
-   ]
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex₂.totalFunctor",
+    "CategoryTheory.eqToHom",
+    "CategoryTheory.eqToIso",
+    "HomologicalComplex.XIsoOfEq"
+   ],
+   "reason": "This task tagged the five CFT wrappers seamcheck named (`outerBidegreeSC`, `outerBidegR`, `outerTotalStepSC_splitting`, `singleOuterTotalIso`, `outerTrunc1TotalIso`; verdict files under dashboard/definitions/), so the load-bearing set is now Mathlib-only: Eq.mpr, HomologicalComplex₂.totalFunctor, eqToHom, eqToIso, XIsoOfEq. The flag is still load-bearing (removal: 5 `rw` failures at the `outerTruncStepTotalSES`-vs-`total` spelling, where `(totalFunctor …).obj K` meets `K.total`). The 5 `erw`s (liftCycles_i, cyclesMap_i, ι_totalDesc ×2, ιTotal_comp_total_d) all still fail as `rw` (tested this task): the goals mix `(outerTruncBicplxSES …).X₃.totalDesc` with `(singleOuter E).ιTotal` and `ShortComplex` projections of `totalFunctor` images, which `rw`'s instances-transparency keyed matching does not see through. Next step: restate `hinv`/`hspl` at the `outerTruncBicplxSES` spelling so `ι_totalDesc` fires as plain `rw`.",
+   "task": "port-debt-foundations-totalcomplexquasiiso-1",
+   "date": "2026-10-04"
   },
   "CFT.Foundations.ChangeCompat::backward.isDefEq.respectTransparency=false::inf_naturality": {
    "cause": "transparency-drift",
@@ -4038,60 +4031,26 @@
    "depends_on": [],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::<anonymous instance>": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `<anonymous instance>` needs it. Bump-sweep flag on a file that is pure abstract homological algebra (stupid truncations, total complexes over an abelian C) with zero MonoidAlgebra/Finsupp involvement, so the failures it papered over were general defeq drift in Mathlib's HomologicalComplex/stupidTrunc/extend API. Unusually, this file already carried 15 pre-existing scoped `false` flags on its historically fragile declarations, so the bump-added file-level flag can only be load-bearing for the OTHER declarations (isoOfComponents wrappers, SES plumbing, totalDesc helpers) — or for none at all, since the sweep added it to every failing module without minimization.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal test: delete line 17, `rm -rf .lake/build`, `lake build CFT.Foundations.TotalComplexQuasiIso`. The 15 scoped flags stay in place during the test, so any failure attributes precisely to a currently-unscoped declaration; if a few fail, narrow to `set_option ... in` on exactly those (above the docstring) instead of restoring the file-level flag. No `respectTransparency true` opt-ins exist in this file, so the ledger's shadowing trap does not apply here.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TotalComplexAssembly"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::augColColumn_exactAt_zero": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `augColColumn_exactAt_zero` needs it. Bump-sweep flag on a file that is pure abstract homological algebra (stupid truncations, total complexes over an abelian C) with zero MonoidAlgebra/Finsupp involvement, so the failures it papered over were general defeq drift in Mathlib's HomologicalComplex/stupidTrunc/extend API. Unusually, this file already carried 15 pre-existing scoped `false` flags on its historically fragile declarations, so the bump-added file-level flag can only be load-bearing for the OTHER declarations (isoOfComponents wrappers, SES plumbing, totalDesc helpers) — or for none at all, since the sweep added it to every failing module without minimization.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal test: delete line 17, `rm -rf .lake/build`, `lake build CFT.Foundations.TotalComplexQuasiIso`. The 15 scoped flags stay in place during the test, so any failure attributes precisely to a currently-unscoped declaration; if a few fail, narrow to `set_option ... in` on exactly those (above the docstring) instead of restoring the file-level flag. No `respectTransparency true` opt-ins exist in this file, so the ledger's shadowing trap does not apply here.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TotalComplexAssembly"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::stupidTrunc_d_eq": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `stupidTrunc_d_eq` needs it. Bump-sweep flag on a file that is pure abstract homological algebra (stupid truncations, total complexes over an abelian C) with zero MonoidAlgebra/Finsupp involvement, so the failures it papered over were general defeq drift in Mathlib's HomologicalComplex/stupidTrunc/extend API. Unusually, this file already carried 15 pre-existing scoped `false` flags on its historically fragile declarations, so the bump-added file-level flag can only be load-bearing for the OTHER declarations (isoOfComponents wrappers, SES plumbing, totalDesc helpers) — or for none at all, since the sweep added it to every failing module without minimization.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal test: delete line 17, `rm -rf .lake/build`, `lake build CFT.Foundations.TotalComplexQuasiIso`. The 15 scoped flags stay in place during the test, so any failure attributes precisely to a currently-unscoped declaration; if a few fail, narrow to `set_option ... in` on exactly those (above the docstring) instead of restoring the file-level flag. No `respectTransparency true` opt-ins exist in this file, so the ledger's shadowing trap does not apply here.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TotalComplexAssembly"
+   "cause": "upstream",
+   "needs": [
+    "HomologicalComplex.stupidTrunc",
+    "HomologicalComplex.stupidTruncXIso",
+    "HomologicalComplex.restrictionXIso"
    ],
-   "note": "derived-from-file-level"
+   "reason": "General lemma about Mathlib's `stupidTrunc` differential (no CFT definition involved). After `subst`, the goal's morphisms are typed at `((K.restriction e).extend e).X` / `(K.restriction e).X i`, which agree with `K.X (e.f i)` only by unfolding Mathlib's plain `HomologicalComplex.stupidTrunc`/`restriction`/`restrictionXIso`; without the flag the closing `simp` leaves `eqToHom _ ≫ K.d = (K.d ≫ extendXIso.inv) ≫ extendXIso.hom ≫ eqToHom _` (even `Category.assoc` cannot fire across the mistyped composite). Mathlib's own `HomologicalComplex.stupidTruncMap_stupidTruncXIso_hom` carries the same flag. seamcheck needs: stupidTrunc, stupidTruncXIso, restrictionXIso (all Mathlib). Fix belongs upstream (a Mathlib `stupidTrunc_d` lemma / `implicit_reducible` on `restriction`).",
+   "task": "port-debt-foundations-totalcomplexquasiiso-1",
+   "date": "2026-10-04"
   },
   "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::singleColumnKerIncl_comp_truncLEProj": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `singleColumnKerIncl_comp_truncLEProj` needs it. Bump-sweep flag on a file that is pure abstract homological algebra (stupid truncations, total complexes over an abelian C) with zero MonoidAlgebra/Finsupp involvement, so the failures it papered over were general defeq drift in Mathlib's HomologicalComplex/stupidTrunc/extend API. Unusually, this file already carried 15 pre-existing scoped `false` flags on its historically fragile declarations, so the bump-added file-level flag can only be load-bearing for the OTHER declarations (isoOfComponents wrappers, SES plumbing, totalDesc helpers) — or for none at all, since the sweep added it to every failing module without minimization.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal test: delete line 17, `rm -rf .lake/build`, `lake build CFT.Foundations.TotalComplexQuasiIso`. The 15 scoped flags stay in place during the test, so any failure attributes precisely to a currently-unscoped declaration; if a few fail, narrow to `set_option ... in` on exactly those (above the docstring) instead of restoring the file-level flag. No `respectTransparency true` opt-ins exist in this file, so the ledger's shadowing trap does not apply here.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TotalComplexAssembly"
+   "cause": "upstream",
+   "needs": [
+    "CategoryTheory.NatTrans.mapHomologicalComplex",
+    "ComplexShape.Embedding.stupidTruncFunctor"
    ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TotalComplexQuasiIso::backward.isDefEq.respectTransparency=false::outerTrunc1Incl_comp_outerProj": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `outerTrunc1Incl_comp_outerProj` needs it. Bump-sweep flag on a file that is pure abstract homological algebra (stupid truncations, total complexes over an abelian C) with zero MonoidAlgebra/Finsupp involvement, so the failures it papered over were general defeq drift in Mathlib's HomologicalComplex/stupidTrunc/extend API. Unusually, this file already carried 15 pre-existing scoped `false` flags on its historically fragile declarations, so the bump-added file-level flag can only be load-bearing for the OTHER declarations (isoOfComponents wrappers, SES plumbing, totalDesc helpers) — or for none at all, since the sweep added it to every failing module without minimization.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal test: delete line 17, `rm -rf .lake/build`, `lake build CFT.Foundations.TotalComplexQuasiIso`. The 15 scoped flags stay in place during the test, so any failure attributes precisely to a currently-unscoped declaration; if a few fail, narrow to `set_option ... in` on exactly those (above the docstring) instead of restoring the file-level flag. No `respectTransparency true` opt-ins exist in this file, so the ledger's shadowing trap does not apply here.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.TotalComplexAssembly"
-   ],
-   "note": "derived-from-file-level"
+   "reason": "seamcheck needs (after this task's `embLE_f` API lemma removed `ComplexShape.Embedding.mk'` from the set): NatTrans.mapHomologicalComplex, Embedding.stupidTruncFunctor — Mathlib only. `(truncLEProj D N).f p` is `((innerTruncProj N).app (D.X p))` through Mathlib's `NatTrans.mapHomologicalComplex`; without the flag `rw [HomologicalComplex.comp_f, HomologicalComplex.zero_f]` after `from_single_hom_ext` finds no occurrence (tested this task).",
+   "task": "port-debt-foundations-totalcomplexquasiiso-1",
+   "date": "2026-10-04"
   },
   "CFT.Foundations.Transfer::backward.isDefEq.respectTransparency=false::cor_dual_delta_descent": {
    "cause": "transparency-drift",

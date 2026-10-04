@@ -1095,6 +1095,46 @@
     "CFT.Foundations.GroupHomologyIsoComparison"
    ]
   },
+  "CFT.ProfiniteCup.DeflationTateNegBridge::backward.isDefEq.respectTransparency.types=false::homologyπ_truncHomHomologyToHomology": {
+   "cause": "upstream",
+   "reason": "Mirror of the gate-layer entry (same key at top level). `truncHomHomologyToHomology` chains `homologyFunctor.mapIso` with `shiftedHomologyIso` (codomain `groupHomology A (n+2)`, body landing in `(inhomogeneousChains A).homology (n+2)`); the `Iso.trans` terms are well-typed only after unfolding Mathlib's `HomologicalComplex.homologyFunctor` and `groupHomology`. Re-measured in port-debt-profinitecup-deflationtatenegbridge-1: restating `truncHomHomologyToHomology` with Mathlib's `HomologicalComplex.homologyMapIso` instead of `homologyFunctor.mapIso` removes the `homologyFunctor.obj` half (the first `homologyπ_naturality_assoc` then fires by plain `rw` with the flag off), but the `groupHomology` half stays: unfolding `shiftedHomologyIso` exposes `homologyMapIso ψ ≪≫ (homologyIsoSc' ..).symm` whose `≪≫` codomain is `groupHomology A (m+2)` while the factor lands in `(inhomogeneousChains A).homology (m+2)`; `rw [Iso.trans_hom]` then reports `Did not find an occurrence of the pattern (?α ≪≫ ?β).hom` / target not type-correct under `implicit`. The def restatement was reverted (no flag removable).",
+   "fix": "Upstream: make Mathlib's `groupHomology A n` reducible to `(inhomogeneousChains A).homology n` (and `homologyFunctor.obj` to `HomologicalComplex.homology`); then flag and both `erw`s delete.",
+   "difficulty": "L",
+   "test_now": false,
+   "depends_on": []
+  },
+  "CFT.ProfiniteCup.DeflationTateNegBridge::erw=::homNormTruncClass_groupHomology": {
+   "cause": "upstream",
+   "reason": "`slice_lhs 3 4 => erw [ShortComplex.cyclesMap_i]` in `have hiC` (line ~285): after Mathlib's `HomologicalComplex.cyclesIsoSc'_inv_iCycles` the factor `(M.sc' (m+3) (m+2) (m+1)).iCycles : _ ⟶ (M.sc' ..).X₂` sits in a composite whose target is `M.X (m+2)` (Mathlib's own lemma statement carries this mismatch); `rw` reports `Did not find an occurrence` with `Application type mismatch ... expected ... ((groupHomology.inhomogeneousChains A).X (m + 2))`. A `simp only` with the same lemmas also stops there (re-measured in port-debt-profinitecup-deflationtatenegbridge-1). Mathlib-only: `HomologicalComplex.sc'` / `HomologicalComplex.shortComplexFunctor'`.",
+   "fix": "Upstream: state `HomologicalComplex.cyclesIsoSc'_inv_iCycles`/`cyclesIsoSc'_hom_iCycles` with the `X₂` objects spelled `K.X j` (or make `sc'` reducible), then both hiC `erw`s become `rw`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": []
+  },
+  "CFT.ProfiniteCup.DeflationTateNegBridge::erw=::homNormTruncClass_groupHomology::1": {
+   "cause": "upstream",
+   "reason": "`slice_lhs 2 3 => erw [HomologicalComplex.cyclesIsoSc'_hom_iCycles]` in `have hiC` (line ~286): same `(M.sc' ..).X₂` vs `K.X j` object mismatch as the preceding site (Mathlib proves `cyclesIsoSc'_hom_iCycles` itself under `respectTransparency false`); `rw` finds no occurrence (re-measured in port-debt-profinitecup-deflationtatenegbridge-1). Mathlib-only: `HomologicalComplex.sc'`.",
+   "fix": "Upstream: as the preceding site.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": []
+  },
+  "CFT.ProfiniteCup.DeflationTateNegBridge::erw=::homologyπ_truncHomHomologyToHomology": {
+   "cause": "upstream",
+   "reason": "`erw [HomologicalComplex.homologyπ_naturality_assoc]` (line ~218) sits under the declaration's `respectTransparency.types` flag and bridges the same object typing: the goal's `homologyMap` is reached through `homologyFunctor.map` with objects `(homologyFunctor ..).obj X`. Absorber re-test with the flag off fails at the preceding `simp only` (see the set_option entry), so a plain-`rw` demotion under the flag would be an erw↔flag swap. Mathlib-only: `HomologicalComplex.homologyFunctor`, `groupHomology`.",
+   "fix": "Upstream: make Mathlib's `groupHomology A n` reducible to `(inhomogeneousChains A).homology n` (and `homologyFunctor.obj` to `HomologicalComplex.homology`); then flag and both `erw`s delete.",
+   "difficulty": "L",
+   "test_now": false,
+   "depends_on": []
+  },
+  "CFT.ProfiniteCup.DeflationTateNegBridge::erw=::homologyπ_truncHomHomologyToHomology::1": {
+   "cause": "upstream",
+   "reason": "`erw [HomologicalComplex.π_homologyIsoSc'_inv]` (line ~222): the composite's codomain is `groupHomology A (m+2)` (from `shiftedHomologyIso`'s type) while the lemma's pattern `_ ≫ (K.homologyIsoSc' ..).inv` composes into `K.homology (m+2)`; `rw` finds no occurrence. Mathlib-only: `groupHomology` is a plain `def` over `(inhomogeneousChains A).homology`.",
+   "fix": "Upstream: make Mathlib's `groupHomology A n` reducible to `(inhomogeneousChains A).homology n` (and `homologyFunctor.obj` to `HomologicalComplex.homology`); then flag and both `erw`s delete.",
+   "difficulty": "L",
+   "test_now": false,
+   "depends_on": []
+  },
   "sorry::CFT.Foundations.CompleteStandardHomIntertwiner::completeStandardHomComplexIsoGroupHomology_intertwines_resCoindYoneda_residual": {
    "cause": "deliberate-sorry",
    "reason": "One of the repo's two deliberate sorries (the --wfail blockers). The missing content is the pure degree-1 Hom ↔ tensor-coinvariants generator duality (task p15-degree-one-anchor-1-4-1-4-1): after 16 sessions of machine-checked reduction the goal is `homologyMap φ_L 1 = homologyMap φ_R 1`, where φ_L is the ind/tensor-coinvariants Shapiro transport (chainsDualHomIso.inv ≫ chainsMap indCoindIso.inv ≫ inhomogeneousChainsIso ≫ coinvariantsTensorResProjectiveResolutionIso.inv ≫ map(resolutionToBar) ≫ inhomogeneousChainsIso.inv) and φ_R is the crossConnectFK coind-Hom-duality transport. The S14 refutation proved the equality holds only at homology level: the projective-resolution lift inside φ_L is choice-dependent on cycles, so no chain-level `.f 1` read-off can work.",
@@ -7457,7 +7497,7 @@
    "HomologicalComplex.homologyFunctor",
    "groupHomology"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l23-1). `truncHomHomologyToHomology` is a composite of `(homologyFunctor _ _ _).mapIso` with `homologyIsoSc'`/`homologyMapIso`; after `simp only [Functor.mapIso_hom]` the `homologyFunctor.map` and `groupHomology` objects match `homologyMap`/`inhomogeneousChains.homology` only by unfolding Mathlib's `HomologicalComplex.homologyFunctor`/`groupHomology`. The `homologyFunctor.map` → `homologyMap` step now uses Mathlib's `HomologicalComplex.homologyFunctor_map` (review round 1); what stays load-bearing is the *object* typing: the composite `truncHomHomologyToHomology` chains `(homologyFunctor _ _ (m+1)).mapIso _` (objects `(homologyFunctor _ _ _).obj X`) with `homologyIsoSc'`/`groupHomology` isos (objects `X.homology n`, `groupHomology A n`), so the `≪≫` term is only well-typed after unfolding Mathlib's `HomologicalComplex.homologyFunctor` (`.obj`) and `groupHomology`; `homologyFunctor_obj` cannot rewrite inside the types of an `Iso.trans`. Without the flag (re-measured): `simp made no progress` at `simp only [Iso.trans_hom, Functor.mapIso_hom, ...]` with `Application type mismatch: The argument (homologyFunctor (ModuleCat k) (ComplexShape.down ℕ) (m + 1)).mapIso (truncHomComplexIso A) has type Iso ((homologyFunctor ..).obj (truncHomComplex A)) ..`. Fix upstream: `groupHomology` / `homologyFunctor.obj` reducible to `HomologicalComplex.homology`."
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l23-1). `truncHomHomologyToHomology` is a composite of `(homologyFunctor _ _ _).mapIso` with `homologyIsoSc'`/`homologyMapIso`; after `simp only [Functor.mapIso_hom]` the `homologyFunctor.map` and `groupHomology` objects match `homologyMap`/`inhomogeneousChains.homology` only by unfolding Mathlib's `HomologicalComplex.homologyFunctor`/`groupHomology`. The `homologyFunctor.map` → `homologyMap` step now uses Mathlib's `HomologicalComplex.homologyFunctor_map` (review round 1); what stays load-bearing is the *object* typing: the composite `truncHomHomologyToHomology` chains `(homologyFunctor _ _ (m+1)).mapIso _` (objects `(homologyFunctor _ _ _).obj X`) with `homologyIsoSc'`/`groupHomology` isos (objects `X.homology n`, `groupHomology A n`), so the `≪≫` term is only well-typed after unfolding Mathlib's `HomologicalComplex.homologyFunctor` (`.obj`) and `groupHomology`; `homologyFunctor_obj` cannot rewrite inside the types of an `Iso.trans`. Without the flag (re-measured): `simp made no progress` at `simp only [Iso.trans_hom, Functor.mapIso_hom, ...]` with `Application type mismatch: The argument (homologyFunctor (ModuleCat k) (ComplexShape.down ℕ) (m + 1)).mapIso (truncHomComplexIso A) has type Iso ((homologyFunctor ..).obj (truncHomComplex A)) ..`. Fix upstream: `groupHomology` / `homologyFunctor.obj` reducible to `HomologicalComplex.homology`. Re-measured in port-debt-profinitecup-deflationtatenegbridge-1: restating `truncHomHomologyToHomology` with Mathlib's `HomologicalComplex.homologyMapIso` instead of `homologyFunctor.mapIso` removes the `homologyFunctor.obj` half (the first `homologyπ_naturality_assoc` then fires by plain `rw` with the flag off), but the `groupHomology` half stays: unfolding `shiftedHomologyIso` exposes `homologyMapIso ψ ≪≫ (homologyIsoSc' ..).symm` whose `≪≫` codomain is `groupHomology A (m+2)` while the factor lands in `(inhomogeneousChains A).homology (m+2)`; `rw [Iso.trans_hom]` then reports `Did not find an occurrence of the pattern (?α ≪≫ ?β).hom` / target not type-correct under `implicit`. The def restatement was reverted (no flag removable)."
  },
  "CFT.ProfiniteCup.TateNegOnePresentation::backward.isDefEq.respectTransparency.types=false::modifiedHomologyZeroIsoTateNegOne_hom_mk": {
   "cause": "upstream",

@@ -262,9 +262,9 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
             (ChainComplex.prev ℕ (m + 2)) (ChainComplex.next_nat_succ (m + 1))).inv
     with hw
   -- **Eq1 (morphism level):** transport of `homologyπ` through the composite iso is
-  -- `w` followed by `M.homologyπ` — pure naturality of `homologyπ`.
+  -- `w` followed by `groupHomology.π` (= `M.homologyπ`) — pure naturality of `homologyπ`.
   have hEq1 : (truncHomComplex A).homologyπ (m + 1) ≫ (truncHomHomologyToHomology A m).hom
-      = w ≫ (groupHomology.inhomogeneousChains A).homologyπ (m + 2) := by
+      = w ≫ groupHomology.π A (m + 2) := by
     rw [hw, hφ]
     exact homologyπ_truncHomHomologyToHomology A m
   -- **Eq2 (element level):** `w c` is the `reduceCycle` cycle. Prove via the mono
@@ -278,8 +278,10 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
         = (truncHomComplex A).iCycles (m + 1) ≫ φ.f (m + 1) := by
       rw [hw]
       slice_lhs 4 5 => rw [HomologicalComplex.cyclesIsoSc'_inv_iCycles]
-      -- `erw` (both): `rw` finds no occurrence — the `sc'`-cycles objects of the
-      -- two factors agree with the lemmas' only up to instance-transparency unfolding.
+      -- `erw` (both, upstream): `rw` finds no occurrence — Mathlib's
+      -- `cyclesIsoSc'_inv_iCycles` leaves `(M.sc' _ _ _).iCycles` composed into the target
+      -- `M.X (m+2)` rather than `(M.sc' _ _ _).X₂`, a mismatch only unfolding Mathlib's
+      -- `HomologicalComplex.sc'` (`shortComplexFunctor'`) resolves.
       slice_lhs 3 4 => erw [ShortComplex.cyclesMap_i]
       slice_lhs 2 3 => erw [HomologicalComplex.cyclesIsoSc'_hom_iCycles]
       slice_lhs 1 2 => rw [HomologicalComplex.cyclesMap_i]
@@ -296,9 +298,7 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
     rw [show (HomologicalComplex.iCycles (truncHomComplex A) (m + 1)).hom
           (homNormCycle A m z hz) = homNorm (negTerm k G (m + 1 + 2)) A z from
         (truncHomComplex A).i_cyclesMk _ _ _ _]
-    -- `erw`: `truncHomTermIso_hom_apply` is stated with `ConcreteCategory.hom`, the goal has
-    -- `ModuleCat.Hom.hom`; `rw` finds no occurrence.
-    erw [truncHomTermIso_hom_apply]
+    rw [truncHomTermIso_hom_apply]
     rw [← reduce_xOfZ]
   -- Assemble: strip the forget₂ to Ab on the LHS class, fold into the composite
   -- `homologyπ ≫ T`, rewrite by `hEq1`, then split off `homologyπ` and apply `hEq2`.
@@ -308,10 +308,10 @@ theorem homNormTruncClass_groupHomology (m : ℕ) [DecidableEq G]
       = ((truncHomComplex A).homologyπ (m + 1)
           ≫ (truncHomHomologyToHomology A m).hom).hom c := by
     rw [ModuleCat.hom_comp, LinearMap.comp_apply]
-  rw [e1, hEq1]
-  -- `erw`: `c` is typed at `(forget₂ _ Ab).obj _`, so `rw [ModuleCat.hom_comp]` finds no
-  -- occurrence of `ModuleCat.Hom.hom (_ ≫ _)` in the applied form.
-  erw [ModuleCat.hom_comp, LinearMap.comp_apply, hEq2]
+  -- `hEq1` is stated with `groupHomology.π` (codomain `groupHomology A (m+2)`, the codomain
+  -- of `truncHomHomologyToHomology`), so the rewritten composite keeps a consistent
+  -- `ModuleCat.Hom.hom` codomain and plain `rw [ModuleCat.hom_comp]` fires.
+  rw [e1, hEq1, ModuleCat.hom_comp, LinearMap.comp_apply, hEq2]
 
 /-- **The bridge lemma** (`profinite-cup-1-1-1-4-1`), `n = m + 2 ≥ 2`.  The
 `tateNegClass` of the norm-representative value function `x_z` equals the class

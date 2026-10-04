@@ -2331,38 +2331,15 @@ theorem transgressionHigher_resToInvariantsHigher (H : Subgroup G) [H.Normal] :
         (transgressionHigher (shiftUp A) H (m + 1) (by omega) _
           (conjInvariantsDimShiftEquiv A H (m + 1) (by omega)
             (resToInvariantsHigher A H (m + 2) x))) = 0
-      -- Single-step dimension-shift connecting maps are isos; register the
-      -- `IsIso` witnesses on the *inlined* `groupCohomology.δ` terms so that instance search
-      -- on `inv (groupCohomology.δ …)` succeeds by exact match (no `let`/`have` indirection).
-      -- Single-step dimension-shift connecting maps as clean-typed `let`s (as in
-      -- `conjInvariantsDimShiftEquiv`), so that `inv d` / `inv dG` resolve their
-      -- `IsIso` witnesses reliably.
-      let d : groupCohomology (Rep.res H.subtype (shiftUp A)) (m + 1)
-            ⟶ groupCohomology (Rep.res H.subtype A) (m + 2) :=
-        groupCohomology.δ (shiftUpShortComplex_res_shortExact A H) (m + 1) (m + 2) rfl
-      let dG : groupCohomology (shiftUp A) (m + 1) ⟶ groupCohomology A (m + 2) :=
-        groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 2) rfl
-      have hd : IsIso d := shiftUp_δ_iso A H (m + 1) (by omega)
-      have hdG : IsIso dG := shiftUp_δ_G_iso A (m + 1) (by omega)
-      -- `res ∘ δ = δ ∘ res` (unconditional group-changing δ-naturality).
-      have square : res (shiftUp A) H (m + 1) ≫ d = dG ≫ res A H (m + 2) :=
-        res_comm_δ (shiftUpShortComplex_shortExact A) H (m + 1) (m + 2) rfl
-      -- Invert to move both connecting maps to the source side.
-      have key : res A H (m + 2) ≫ inv d = inv dG ≫ res (shiftUp A) H (m + 1) := by
-        rw [IsIso.comp_inv_eq, Category.assoc, square, ← Category.assoc,
-          IsIso.inv_hom_id, Category.id_comp]
-      -- The invariants-level dimension shift of `resⁿ x` is `res_{m+1}(A₁)` of
-      -- the `G`-level dimension shift of `x`.
-      have hkey : (conjInvariantsDimShiftEquiv A H (m + 1) (by omega))
-            (resToInvariantsHigher A H (m + 2) x)
-          = resToInvariantsHigher (shiftUp A) H (m + 1) ((inv dG).hom x) := by
-        apply Subtype.ext
-        have hval := congrArg (fun φ => φ.hom x) key
-        simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hval
-        rw [conjInvariantsDimShiftEquiv_apply_val, resToInvariantsHigher_apply_val,
-          resToInvariantsHigher_apply_val]
-        with_implicit exact hval
-      rw [hkey]
+      -- Write `x = δ_G y` (`δ_G` is an iso, `shiftUp_δ_G_iso`); the dimension-shift square
+      -- `conjInvariantsDimShiftEquiv_resToInvariantsHigher` then turns the inner argument into
+      -- `res_{m+1}(A₁) y`, which the induction hypothesis kills.
+      have := shiftUp_δ_G_iso A (m + 1) (by omega)
+      obtain ⟨y, rfl⟩ : ∃ y, (groupCohomology.δ (shiftUpShortComplex_shortExact A)
+          (m + 1) (m + 1 + 1) rfl).hom y = x :=
+        ⟨(inv (groupCohomology.δ (shiftUpShortComplex_shortExact A) (m + 1) (m + 1 + 1) rfl)).hom x,
+          by simp⟩
+      rw [conjInvariantsDimShiftEquiv_resToInvariantsHigher]
       refine Eq.trans (congrArg
         (fun t => (shiftUpInvariants_δ A H (hvanish 1 (by omega) (by omega)) (m + 2)).hom t)
         ?_) (map_zero _)
@@ -3178,7 +3155,7 @@ theorem resH0NatIso_hom_conjEndo_comm (X : Rep k G) (H : Subgroup G) [H.Normal]
   -- `conj = groupCohomology.map`; reduce it via `map_H0Iso_hom_f_apply`.
   rw [show conj X H σ 0 = groupCohomology.map (conjHom H σ) (conjCoeff X H σ) 0 from rfl]
   -- Go elementwise: `map_H0Iso_hom_f` and the goal agree only up to Mathlib's `H0` vs
-  -- `groupCohomology _ 0` object labels, which `rw` cannot see through (the old `erw`);
+  -- `groupCohomology _ 0` object labels, which plain `rw` cannot see through;
   -- on elements both are the same function.
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun x => ?_

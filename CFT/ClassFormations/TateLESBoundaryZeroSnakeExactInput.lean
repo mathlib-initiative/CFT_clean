@@ -174,6 +174,7 @@ but essential: it makes each `β`-component's codomain match the target-diagram
 object *syntactically*, so composites `β.app V ≫ (F₃).map φ` split under
 `ModuleCat.hom_comp` without forcing the `unSnakeTargetA ≟ cokernel (…)` defeq. -/
 -- blueprint.tex cf:tate-les-lc(i) (i-induced cokernel-row map, F₃-ascribed β component)
+@[implicit_reducible]
 noncomputable def snakeTargetInducedMapA (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

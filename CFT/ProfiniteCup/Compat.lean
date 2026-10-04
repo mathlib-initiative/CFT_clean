@@ -2782,6 +2782,78 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+/-- **L1 positive peel of the left cup over the `T` factor** (shared by the
+`δ_T`-positive combinators `profiniteCup_delta_both_neg_pos` and
+`profiniteCup_delta_both_seam_pos`). At a layer `W ≤ UT`, precomposing the
+`T`-factor-peeled left cup with the coprojection `tateProfiniteι` on the `T.X₃` factor
+equals the finite-layer connecting map followed by the finite-layer cup
+`profiniteLayerCup`, read on the `S.X₃` factor through `tateProfiniteπ`: the colimit peel
+`tateProfiniteι_comp_δPos` followed by the `φ_left` characterization `hcupLeft`. -/
+private lemma cupLeft_pos_peel
+    (S T : ShortComplex (Rep ℤ G)) (hT : T.ShortExact) (C : Rep ℤ G)
+    (φ_left : S.X₃ ⊗ T.X₁ ⟶ C) (UT : OpenNormalSubgroup G)
+    (hT₁ : IsFixedBy T.X₁ (UT : Subgroup G)) (hT₂ : IsFixedBy T.X₂ (UT : Subgroup G))
+    (hT₃ : IsFixedBy T.X₃ (UT : Subgroup G))
+    (m q : ℤ) (hn₃ : ¬ (q - 1) ≤ 0) (hp_left : m ≤ 0) (hq_left : (1 : ℤ) ≤ q)
+    (hpq_left : (1 : ℤ) ≤ m + q)
+    (cupLeft : tateProfinite S.X₃ m ⊗ tateProfinite T.X₁ q ⟶ tateProfinite C (m + q))
+    (hcupLeft : IsProfiniteEvalCupPairing S.X₃ T.X₁ C φ_left m q cupLeft)
+    (W : OpenNormalSubgroup G) (hWT : W ≤ UT) :
+    MonoidalCategory.tensorHom (𝟙 (tateProfinite S.X₃ m))
+        (tateProfiniteι T.X₃ (q - 1) hn₃ W) ≫
+      (((-1 : ℤ) ^ m.natAbs) •
+        (MonoidalCategory.tensorHom (𝟙 (tateProfinite S.X₃ m))
+            (tateProfiniteδPos T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) ≫
+              eqToHom (congrArg (tateProfinite T.X₁)
+                (show (q - 1) + 1 = q from by ring))) ≫
+          cupLeft))
+    = ((-1 : ℤ) ^ m.natAbs) •
+        (MonoidalCategory.tensorHom (tateProfiniteπ S.X₃ m hp_left W)
+            (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+                (q - 1).toNat)) ≫
+          (MonoidalCategory.tensorHom
+              (𝟙 (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m))
+              ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
+                  (Opposite.op ⟨W, hWT⟩) ≫
+                eqToHom (congrArg
+                  (fun d : ℤ => groupCohomology
+                      (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
+                  (show (q - 1) + 1 = q from by ring))) ≫
+            profiniteLayerCup S.X₃ T.X₁ C φ_left m q (by omega) (by omega) W)
+          ≫ tateProfiniteι C (m + q) (by omega) W) := by
+  rw [Preadditive.comp_zsmul]
+  congr 1
+  rw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 (tateProfinite S.X₃ m))
+        (tateProfiniteι T.X₃ (q - 1) hn₃ W)),
+    MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp,
+    ← Category.assoc (tateProfiniteι T.X₃ (q - 1) hn₃ W),
+    tateProfiniteι_comp_δPos T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) W hWT,
+    Category.assoc,
+    tateProfiniteι_deg_cast T.X₁ (show (q - 1) + 1 = q from by ring)
+      (by omega) (by omega) W,
+    ← Category.assoc ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1)
+        (by omega)).app (Opposite.op ⟨W, hWT⟩)),
+    tensorHom_comp_id_snd (𝟙 (tateProfinite S.X₃ m))
+      ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
+          (Opposite.op ⟨W, hWT⟩) ≫
+        eqToHom (congrArg
+          (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+              d.toNat)
+          (show (q - 1) + 1 = q from by ring)))
+      (tateProfiniteι T.X₁ q (by omega) W),
+    Category.assoc,
+    (hcupLeft.1 hp_left hq_left hpq_left) W]
+  rw [reassoc_of% (id_tensorHom_comp_tensorHom_id
+      (tateProfiniteπ S.X₃ m hp_left W)
+      ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
+          (Opposite.op ⟨W, hWT⟩) ≫
+        eqToHom (congrArg
+          (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+              d.toNat)
+          (show (q - 1) + 1 = q from by ring))))]
+  simp only [Category.assoc]
+  rfl
+
 set_option backward.isDefEq.respectTransparency false in
 /-- **Two-sided δ-cup combinator, `δ_S`-negative / `δ_T`-positive regime**
 (`m ≤ -1`, so `q - 1 = 1 - m ≥ 2`).  This is the `m ≤ -1` branch of the machine-
@@ -2909,61 +2981,8 @@ theorem profiniteCup_delta_both_neg_pos
         simp only [Category.assoc]
       -- **L1 positive peel** on the left cup (T factor), then the `φ_left`
       -- characterization, giving the finite layer connecting map shape.
-      have hS2eq :
-          MonoidalCategory.tensorHom (𝟙 (tateProfinite S.X₃ m))
-              (tateProfiniteι T.X₃ (q - 1) hn₃ W) ≫
-            (((-1 : ℤ) ^ m.natAbs) •
-              (MonoidalCategory.tensorHom (𝟙 (tateProfinite S.X₃ m))
-                  (tateProfiniteδPos T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) ≫
-                    eqToHom (congrArg (tateProfinite T.X₁)
-                      (show (q - 1) + 1 = q from by ring))) ≫
-                cupLeft))
-          = ((-1 : ℤ) ^ m.natAbs) •
-              (MonoidalCategory.tensorHom (tateProfiniteπ S.X₃ m hp_left W)
-                  (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                      (q - 1).toNat)) ≫
-                (MonoidalCategory.tensorHom
-                    (𝟙 (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m))
-                    ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
-                        (Opposite.op ⟨W, hWT⟩) ≫
-                      eqToHom (congrArg
-                        (fun d : ℤ => groupCohomology
-                            (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
-                        (show (q - 1) + 1 = q from by ring))) ≫
-                  profiniteLayerCup S.X₃ T.X₁ C φ_left m q (by omega) (by omega) W)
-                ≫ tateProfiniteι C (m + q) (by omega) W) := by
-        rw [Preadditive.comp_zsmul]
-        congr 1
-        rw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 (tateProfinite S.X₃ m))
-              (tateProfiniteι T.X₃ (q - 1) hn₃ W)),
-          MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp,
-          ← Category.assoc (tateProfiniteι T.X₃ (q - 1) hn₃ W),
-          tateProfiniteι_comp_δPos T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) W hWT,
-          Category.assoc,
-          tateProfiniteι_deg_cast T.X₁ (show (q - 1) + 1 = q from by ring)
-            (by omega) (by omega) W,
-          ← Category.assoc ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1)
-              (by omega)).app (Opposite.op ⟨W, hWT⟩)),
-          tensorHom_comp_id_snd (𝟙 (tateProfinite S.X₃ m))
-            ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
-                (Opposite.op ⟨W, hWT⟩) ≫
-              eqToHom (congrArg
-                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-                    d.toNat)
-                (show (q - 1) + 1 = q from by ring)))
-            (tateProfiniteι T.X₁ q (by omega) W),
-          Category.assoc,
-          (hcupLeft.1 hp_left hq_left hpq_left) W]
-        rw [reassoc_of% (id_tensorHom_comp_tensorHom_id
-            (tateProfiniteπ S.X₃ m hp_left W)
-            ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
-                (Opposite.op ⟨W, hWT⟩) ≫
-              eqToHom (congrArg
-                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-                    d.toNat)
-                (show (q - 1) + 1 = q from by ring))))]
-        simp only [Category.assoc]
-        rfl
+      have hS2eq := cupLeft_pos_peel S T hT C φ_left UT hT₁ hT₂ hT₃ m q hn₃ hp_left hq_left
+        hpq_left cupLeft hcupLeft W hWT
       -- **Close** by factoring the shared `(π_{S.X₃} ⊗ 𝟙)` prefix and `ι_C` suffix,
       -- then applying the sorry-free finite L2 two-sided δ-Leibniz.
       rw [Preadditive.comp_add, hS1eq, hS2eq]
@@ -3177,61 +3196,8 @@ theorem profiniteCup_delta_both_seam_pos
         rfl
       -- **L1 positive peel** on the left cup (T factor), then the `φ_left`
       -- characterization, giving the finite layer connecting map shape.
-      have hS2eq :
-          MonoidalCategory.tensorHom (𝟙 (tateProfinite S.X₃ m))
-              (tateProfiniteι T.X₃ (q - 1) hn₃ W) ≫
-            (((-1 : ℤ) ^ m.natAbs) •
-              (MonoidalCategory.tensorHom (𝟙 (tateProfinite S.X₃ m))
-                  (tateProfiniteδPos T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) ≫
-                    eqToHom (congrArg (tateProfinite T.X₁)
-                      (show (q - 1) + 1 = q from by ring))) ≫
-                cupLeft))
-          = ((-1 : ℤ) ^ m.natAbs) •
-              (MonoidalCategory.tensorHom (tateProfiniteπ S.X₃ m hp_left W)
-                  (𝟙 (groupCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                      (q - 1).toNat)) ≫
-                (MonoidalCategory.tensorHom
-                    (𝟙 (tateCohomology (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m))
-                    ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
-                        (Opposite.op ⟨W, hWT⟩) ≫
-                      eqToHom (congrArg
-                        (fun d : ℤ => groupCohomology
-                            (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) d.toNat)
-                        (show (q - 1) + 1 = q from by ring))) ≫
-                  profiniteLayerCup S.X₃ T.X₁ C φ_left m q (by omega) (by omega) W)
-                ≫ tateProfiniteι C (m + q) (by omega) W) := by
-        rw [Preadditive.comp_zsmul]
-        congr 1
-        rw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 (tateProfinite S.X₃ m))
-              (tateProfiniteι T.X₃ (q - 1) hn₃ W)),
-          MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp,
-          ← Category.assoc (tateProfiniteι T.X₃ (q - 1) hn₃ W),
-          tateProfiniteι_comp_δPos T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega) W hWT,
-          Category.assoc,
-          tateProfiniteι_deg_cast T.X₁ (show (q - 1) + 1 = q from by ring)
-            (by omega) (by omega) W,
-          ← Category.assoc ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1)
-              (by omega)).app (Opposite.op ⟨W, hWT⟩)),
-          tensorHom_comp_id_snd (𝟙 (tateProfinite S.X₃ m))
-            ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
-                (Opposite.op ⟨W, hWT⟩) ≫
-              eqToHom (congrArg
-                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-                    d.toNat)
-                (show (q - 1) + 1 = q from by ring)))
-            (tateProfiniteι T.X₁ q (by omega) W),
-          Category.assoc,
-          (hcupLeft.1 hp_left hq_left hpq_left) W]
-        rw [reassoc_of% (id_tensorHom_comp_tensorHom_id
-            (tateProfiniteπ S.X₃ m hp_left W)
-            ((finiteLayerConnectingNatTrans T hT UT hT₁ hT₂ hT₃ (q - 1) (by omega)).app
-                (Opposite.op ⟨W, hWT⟩) ≫
-              eqToHom (congrArg
-                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-                    d.toNat)
-                (show (q - 1) + 1 = q from by ring))))]
-        simp only [Category.assoc]
-        rfl
+      have hS2eq := cupLeft_pos_peel S T hT C φ_left UT hT₁ hT₂ hT₃ m q hn₃ hp_left hq_left
+        hpq_left cupLeft hcupLeft W hWT
       -- **Close** by factoring the shared `(π_{S.X₃} ⊗ 𝟙)` prefix and `ι_C` suffix,
       -- then applying the sorry-free finite L2 seam/pos two-sided δ-Leibniz.
       rw [Preadditive.comp_add, hS1eq, hS2eq]

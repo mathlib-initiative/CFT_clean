@@ -5126,6 +5126,38 @@
   "note": "After tagging `CFT.ProfiniteCohomology.modifiedHomologyZeroIsoTateNegOne` @[implicit_reducible] (dashboard/definitions/), the load-bearing set is Mathlib-only (seamcheck .lake/seams3.json: homologyIsoSc'/natIsoSc'/shortComplexFunctor' index bookkeeping of `sc (-1)` vs `sc' (-2) (-1) 0`, moduleCatLeftHomologyData, quotEquivOfEq, Tate functors). Removing the marker breaks the `ModuleCat.comp_apply` rewrite in `hchain` (`Did not find (ConcreteCategory.hom ?g) ((ConcreteCategory.hom ?f) ?x)`, line 145), task port-duality-l06-1.",
   "task": "port-duality-l06-1"
  },
+ "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency.types=false::homologyπ_cyclesCup_boundary_left": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unop",
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "CategoryTheory.Linear.leftComp",
+   "HomologicalComplex.XIsoOfEq",
+   "CategoryTheory.eqToIso",
+   "Function.Injective"
+  ],
+  "note": "Marker inherited from port-source (BUMP A.1); closed as a ledger gap by task port-debt-cup-cochaindescent-1. seamcheck (.lake/seams3.json) lists no CFT definition in `needs` (first failing step: LET `iCycles q zb : ↑((homCochainComplex B).X q)` vs `X.X q ⟶ B`). Removal test (`lake env lean` on a copy without the marker): a cochain-level `rw` fails, `Did not find an occurrence of the pattern cochainCup ?D ?φ ?p ?q ?f 0` — the cochain arguments are elements of the carrier `↑((homCochainComplex A).X p)` of Mathlib's `ChainComplex.linearYonedaObj` (`HomologicalComplex.unop` of the `linearYoneda` complex), only default-defeq to the `Hom` type `X.X p ⟶ A` on which `cochainCup`/`cochainCup_leibniz`/`cochainCupMap_tmul` are stated. Same residual as the annotated siblings `cyclesCup` and `invariantsToHomCochainCyclesH0_i`; the route out is an upstream (or ForMathlib) `linearYonedaObj_X` carrier API, not a CFT definition.",
+  "task": "port-debt-cup-cochaindescent-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency.types=false::homologyπ_cyclesCup_boundary_right_aux": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.unop",
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "CategoryTheory.Linear.leftComp",
+   "HomologicalComplex.XIsoOfEq",
+   "CategoryTheory.eqToIso",
+   "CategoryTheory.eqToHom",
+   "Eq.mpr",
+   "Function.Injective"
+  ],
+  "note": "Private mirror of `homologyπ_cyclesCup_boundary_left` in the other degree frame. Marker inherited from port-source (BUMP A.1); closed as a ledger gap by task port-debt-cup-cochaindescent-1. seamcheck (.lake/seams3.json) lists no CFT definition in `needs` (first failing step: LET `iCycles p za : ↑((homCochainComplex A).X p)` vs `X.X p ⟶ A`). Removal test on a copy without the marker: the proof leaves unsolved goals at the cochain-level Leibniz step — the cochain arguments are elements of the carrier `↑((homCochainComplex A).X p)` of Mathlib's `ChainComplex.linearYonedaObj` (`HomologicalComplex.unop` of the `linearYoneda` complex), only default-defeq to the `Hom` type `X.X p ⟶ A` on which `cochainCup`/`cochainCup_leibniz`/`cochainCupMap_tmul` are stated.",
+  "task": "port-debt-cup-cochaindescent-1",
+  "date": "2026-10-03"
+ },
  "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency.types=false::iCycles_comp_tateComplexIsoLinearYoneda_hom_f_zero": {
   "cause": "upstream",
   "needs": [
@@ -5148,14 +5180,17 @@
   "task": "port-cup-l08-1",
   "date": "2026-09-30"
  },
- "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency=false::linearYonedaCupHomology_homologyπ_tmul": {
-  "cause": "construction",
+ "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency.types=false::linearYonedaCupHomology_naturality": {
+  "cause": "upstream",
   "needs": [
-   "CFT.Cup.linearYonedaCupHomology"
+   "HomologicalComplex.unop",
+   "ChainComplex.linearYonedaObj",
+   "CategoryTheory.linearYoneda",
+   "Function.Surjective"
   ],
-  "note": "This theorem IS the characterization (API) lemma of `linearYonedaCupHomology`, a quotient-lift (`Submodule.liftQ` through `quotKerEquivOfSurjective`) built in tactic mode; every consumer uses this lemma, and its own proof is the intended unfolding point (`unfold linearYonedaCupHomology`). The residual seam is Mathlib's: the argument lives in the monoidal `ModuleCat` tensor of the homology objects, only default-defeq to the `TensorProduct` that `LinearMap.quotKerEquivOfSurjective_symm_apply` / `LinearMap.comp_apply` are stated on (`erw` kept for those two; `rw` fails, sweep_erw verdict). Marker added by this task (the source had none; the seam was hidden). Verdict: dashboard/definitions/CFT.Cup.linearYonedaCupHomology.json (api-lemma).",
-  "task": "port-cup-l08-1",
-  "date": "2026-09-30"
+  "note": "Marker inherited from port-source (BUMP A.1); closed as a ledger gap by task port-debt-cup-cochaindescent-1. seamcheck (.lake/seams3.json) lists no CFT definition in `needs` (first failing step: ARG `x : ↑((homCochainComplex A).X p)` vs `X.X p ⟶ A`). Removal test on a copy without the marker: in the chain-level step `hmap`, `rw [cochainCupMap_tmul]` fails on `(cochainCupMap D φ' p q).hom ((x ≫ fA) ⊗ₜ (y ≫ fB))` (`Did not find an occurrence of the pattern (ModuleCat.Hom.hom (cochainCupMap ?D ?φ ?p ?q)) (?f ⊗ₜ ?g)`): `homCochainComplexMap_f_hom_apply` returns `x ≫ fA` at the `Hom` type while the tensor lives on the `linearYonedaObj` carrier. The CFT definitions on the path (`cochainCupMap`, `homCochainComplexMap`, `cyclesCup`, `linearYonedaCupHomology`) all carry api-lemma verdicts and none is in the minimal `needs`.",
+  "task": "port-debt-cup-cochaindescent-1",
+  "date": "2026-10-03"
  },
  "CFT.Cup.CochainDescent::backward.isDefEq.respectTransparency=false::tateComplexIsoLinearYoneda_naturality": {
   "cause": "construction",

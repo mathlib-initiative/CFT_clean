@@ -1397,7 +1397,7 @@ bridging the ordinary and Tate connecting maps through
 `finiteLayerConnecting_isoGroupCohomology`. -/
 -- blueprint.tex prop:profinite-cup-compat (iv) (finite-layer second-variable δ-Leibniz)
 -- blueprint.tex rem:profinite-cup-delta-boundary (`1 ≤ i+m` degree bookkeeping)
--- Length (~60 lines, down from ~125): necessary — `keyZ` restates `tateCup_delta_right_seam` on
+-- Length (~50 lines, down from ~125): necessary — `keyZ` restates `tateCup_delta_right_seam` on
 -- the `Rep.quotientToInvariants` objects with its `Linear ℤ` scalar converted to `zsmul`; the
 -- rest is the degree-cast API (`profiniteLayerCup_eq_tateCup`,
 -- `tateIsoGroupCohomologyOfPos_hom_finiteLayerConnecting`, `_hom_eqToHom`) and one whiskered
@@ -1500,12 +1500,6 @@ private lemma tateProfiniteι_deg_cast (X : Rep ℤ G) {a b : ℤ} (hab : a = b)
   subst hab
   simp
 
--- `respectTransparency false`: the L1 colimit-peel introduces `tateProfiniteι` whose
--- finite-layer domain `groupCohomology (Rep.quotientToInvariants …)` and the connecting map's
--- codomain `(restrictedFiniteLayerSystem …).obj` are definitionally—but not
--- syntactically—equal; the higher defeq transparency lets the subsequent `rw`s see
--- through that boundary (as in `profiniteLayerCup_delta_snd`).
-set_option backward.isDefEq.respectTransparency false in
 /-- **`prop:profinite-cup-compat` (iv), second-variable SES** — compatibility with
 the connecting map in the second factor (`q = i + m + 1 ≥ 2`).
 
@@ -1523,7 +1517,7 @@ profinite pairings (for `(A, B'', C'', φ'')` at degrees `(i, m)` and for
 `(A, B', C', φ')` at degrees `(i, m+1)`) with the connecting maps. -/
 -- blueprint.tex prop:profinite-cup-compat (iv) (second-variable δ-compatibility; q = i+m+1 ≥ 2)
 -- blueprint.tex rem:profinite-cup-delta-boundary (the `q ≥ 2` / `q ≠ 1` bookkeeping = `1 ≤ i+m`)
--- Length (~90 lines): layer representation of the positive factor, the colimit peel
+-- Length (~65 lines): layer representation of the positive factor, the colimit peel
 -- `tateProfiniteι_comp_δPos`, the finite-layer bridge `profiniteLayerCup_delta_snd`, descent.
 -- Each step is one lemma application with its object bookkeeping; necessary; not circular.
 theorem profiniteCup_compat_delta_snd
@@ -2051,7 +2045,7 @@ the native driver sign `(-1)^{|q-1|} = (-1)^{m-1}`; the descent `profinite-cup-9
 reconciles this against its coupled `(-1)^{|m|}` using the two swapped-cup
 graded-commutativity signs it introduces via `profiniteCupSwapped_graded_comm`. -/
 -- blueprint.tex cup:delta-both-tate (Prop. 2.20)(a) (finite-layer two-sided δ-Leibniz, m ≥ 2)
--- Length (~75 lines, down from ~165): the mirror of `profiniteLayerCup_delta_both` with the SES
+-- Length (~85 lines, down from ~165): the mirror of `profiniteLayerCup_delta_both` with the SES
 -- roles swapped (braided pairings `harg*`); necessary — the `tateCup_delta_both` instance, the
 -- `S`-side connecting map in Tate degrees (`hconn`) and its whiskered form `hB`. The object
 -- bridges are gone (degree-cast API above, as in `profiniteLayerCup_delta_both`). The proof is

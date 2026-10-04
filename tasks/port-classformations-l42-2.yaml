@@ -1,8 +1,8 @@
 schema_version: "1"
 id: port-classformations-l42-2
 title: "Port 2 ClassFormations module(s), import level 42, slab 16: FlexibilityConeLegProjection, TateLESBoundary"
-status: open
-priority: default
+status: complete
+priority: high
 depends_on: [port-classformations-l15-4, port-classformations-l16-3, port-classformations-l25-1, port-classformations-l33-1, port-classformations-l34-1, port-classformations-l35-1, port-classformations-l35-3, port-classformations-l37-1, port-classformations-l38-1, port-classformations-l40-1, port-classformations-l41-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
 description: |
@@ -59,3 +59,10 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/NakayamaTateNonposGenuineASideClause.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 65. Moved to `port-classformations-l65-2`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/FiniteNakayamaTatePontryaginNatDeflGenuineNat.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 63. Moved to `port-classformations-l63-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 42).
+  2026-10-01 (worker, port-classformations-l42-2): both modules ported, green, GATE PASS.
+  FlexibilityConeLegProjection: `CFT.Foundations.tateCohomologyFunctor` -> Mathlib `tateCohomologyFunctor` (existing map row). TateLESBoundary:
+  deprecated `dif_pos`/`dif_neg` -> `dite_eq_left`/`dite_eq_right` (rc3 deprecations, proof-only). seamcheck: 6 theorems, 0 fail; nothing tagged,
+  no seams declared, no erw, no long proofs, no map entries added.
+  Lessons:
+  - Next time, watch for rc3 deprecation warnings on `dif_pos`/`dif_neg` in `rw` lists: `dite_eq_left h`/`dite_eq_right h` are drop-in
+    replacements (already used in CFT/TateNakayama/SplittingModule.lean); they are linter warnings, so rule 5 fails without the swap.

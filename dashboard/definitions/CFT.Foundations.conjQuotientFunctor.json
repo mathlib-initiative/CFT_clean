@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.conjQuotientFunctor",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the `def` in CFT/Foundations/InflationRestriction.lean (transparent wrapper: `Functor` literal: `obj A := Rep.of (conjQuotientRepresentation A H n)`, `map φ := conjQuotientHom φ H n`; laws are Props)",
+   "outcome": "tag landed; module and full tree build green; the seams that needed this definition are gone",
+   "evidence": ".lake/seams-ir-before.json vs .lake/seams-ir-after2.json (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out <f> CFT.Foundations.InflationRestriction`): module fail 74 -> 72, declared 8 -> 5, hidden `ours` 25 -> 17; `kerInfShiftLeftEpiNatTrans_app_epi` is now OK (was hidden, needs [kerInfShiftKerPcatFunctor, conjQuotientFunctor])."
+  }
+ ],
+ "reason": "Transparent wrapper (`Functor` literal: `obj A := Rep.of (conjQuotientRepresentation A H n)`, `map φ := conjQuotientHom φ H n`; laws are Props); PORT_STANDARD §5 licenses `@[implicit_reducible]` for this shape and the seamcheck delta shows it was load-bearing.",
+ "wrapper": "`Functor` literal: `obj A := Rep.of (conjQuotientRepresentation A H n)`, `map φ := conjQuotientHom φ H n`; laws are Props",
+ "task": "port-debt-foundations-inflationrestriction-1",
+ "date": "2026-10-03"
+}

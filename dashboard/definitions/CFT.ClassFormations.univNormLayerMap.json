@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.univNormLayerMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (it is `unNormImageRepHom A A'' j U` retyped into `(univNormFamily A).residualRep U` coordinates, a pure relabel)",
+   "outcome": "worked: `univNormCoeffMap_π` and `univNormCoeffMap_comp_flexibilityComparison` no longer need it; build green",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityCoeffNaturality: before, univNormCoeffMap_π FAIL hidden needs [CFT.ClassFormations.univNormLayerMap]; after, OK"
+  },
+  {
+   "fix": "API lemma `univNormLayerMap_hom_coe` (`:= rfl`, the unfolding point on A^U-values) and repointed `univNormLayerMap_comp_inclusion` (was `ext v; rfl`) through it plus a private `Rep.subtype` toLinearMap lemma",
+   "outcome": "worked: residual needs = [Representation.IntertwiningMap.comp] (Mathlib convention)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.FlexibilityCoeffNaturality: univNormLayerMap_comp_inclusion needs went from [unNormImageRepHom, unNormImageMap, univNormLayerMap, Rep.subtype, ...] to [Representation.IntertwiningMap.comp]"
+  }
+ ],
+ "reason": "transparent retyping wrapper of `unNormImageRepHom`; tagged, with an rfl value lemma for element-level consumers",
+ "task": "port-classformations-l41-2",
+ "date": "2026-10-04"
+}

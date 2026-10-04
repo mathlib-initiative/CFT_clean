@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecohomology-l33-1
 title: "Port 4 ProfiniteCohomology module(s), import level 33, slab 14: ContinuousInfResUSideColimitConj, SeamStabBridge, SylowVanish, TateSeamH1System"
 status: complete
-priority: default
+priority: high
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-3, port-profinitecohomology-l06-1, port-profinitecohomology-l06-2, port-profinitecohomology-l06-3, port-profinitecohomology-l08-2, port-profinitecohomology-l09-2, port-profinitecohomology-l11-1, port-profinitecohomology-l28-1, port-profinitecohomology-l29-1, port-profinitecohomology-l30-1, port-profinitecohomology-l31-1, port-profinitecohomology-l32-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
 description: |

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolutionSES.seamZZToSeam",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "uniqueness lemma `seamZZToSeam_eq_of` added next to the defining lemma `seamZZToSeam_ι`; consumers that rebuild the zig-zag locally now prove `toSeam = S.seamZZToSeam …` with it instead of relying on defeq",
+   "outcome": "landed; the residual-crux lemmas and les_δ_zero_comp_augH1CokerIso no longer unfold it",
+   "evidence": "seamcheck .lake/seams4.json: three rows hidden needing seamZZH/seamZZToSeam (resp. augZZH/augZZToSeam); .lake/seams5.json: hidden ours 0"
+  }
+ ],
+ "reason": "`kernel.lift … ≫ (PreservesKernel.iso …).inv` with a proof obligation; its API is `seamZZToSeam_ι` (defining equation) and `seamZZToSeam_eq_of` (uniqueness). The defining lemma `seamZZToSeam_ι` unfolds it once (inherited row).",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

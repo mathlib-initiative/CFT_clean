@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeCycleLift",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "what-if: treat it (and unSnakeScNegOneMor, unSnakeNormKer, kerUnLayerNormToTate) as implicit_reducible",
+   "outcome": "both consumers still FAIL at `.implicit`",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeSourceTopology unSnakeCycleLift_continuous unLayerHomologyEquiv_unSnakeQ --assume CFT.ClassFormations.unSnakeCycleLift,CFT.ClassFormations.unSnakeScNegOneMor,CFT.ClassFormations.unSnakeNormKer,CFT.ClassFormations.kerUnLayerNormToTate -> both still FAIL; residual load-bearing set holds Mathlib's HomologicalComplex.shortComplexFunctor'/natIsoSc', CochainComplex.ConnectData.X/d/cochainComplex, Finsupp.addEquivFunOnFinite, groupHomology.chainsIso₀, ShortComplex.isoMk/homMk/moduleCatLeftHomologyData, Quotient.liftOn'/AddCon.lift"
+  },
+  {
+   "fix": "API lemmas `unSnakeCycleLift_val` (rfl) + `unSnakeScNegOneMor_τ₂_apply` (= `chainsIso₀.inv`) considered",
+   "outcome": "not landed: the τ₂ value lemma can only be proved by the same `simp only [unSnakeScNegOneMor, …, tateComplexScNegOneIso]; rfl` step that unfolds Mathlib's `isoSc'`/`ConnectData` term, so it relocates the seam instead of removing it",
+   "evidence": "the residual set of the what-if above"
+  }
+ ],
+ "reason": "Subtype literal into the degree-`(-1)` cycles of `tateComplex`; the default-transparency step is the identification of `(tateComplex M).X (-1)` (a `CochainComplex.ConnectData` object) with the term-topology carrier and the `isoSc'` middle component — intrinsic to Mathlib's construction, not to ours.",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

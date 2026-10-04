@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.deflationLayerFurtherQuot",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `deflationLayerFurtherQuot_mk : deflationLayerFurtherQuot A U (Submodule.Quotient.mk x) = Submodule.Quotient.mk x := rfl` in TateProfiniteZeroDeflationProjBridge.lean; the consumer `tateδZeroSnakeTargetIso_hom_comp_tateProfiniteπ_zero` (LayerColumnDeltaProfinitePi) rewrites with it (and `projA_U_quot_mk`) instead of unfolding `deflationLayerFurtherQuot`/`projA_U_quot` in `simp only`.",
+   "outcome": "worked: seam removed (needs_ours empty), build green; the consumer's heartbeat ceiling fell from 800000 to 400000 and its `erw` became `rw`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.LayerColumnDeltaProfinitePi: before, `tateδZeroSnakeTargetIso_hom_comp_tateProfiniteπ_zero` FAIL needs_ours [projA_U_quot, deflationLayerFurtherQuot]; after, needs_ours [] (only Mathlib quotient constants: convention/upstream)."
+  }
+ ],
+ "reason": "Not tagged: `Submodule.mapQ … LinearMap.id` with a well-definedness proof, not a relabel; the `_mk` lemma is the API consumers should rewrite with (same idiom as `projA_U_quot_mk`).",
+ "task": "port-profinitecup-l44-1",
+ "date": "2026-10-04"
+}

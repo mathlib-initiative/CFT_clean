@@ -102,6 +102,12 @@ theorem invariantsOfInvariantsEquiv_apply_coe
     ((invariantsOfInvariantsEquiv A V y : A.ρ.invariants) : A.V) = (y.1 : A.V) :=
   rfl
 
+@[simp]
+theorem invariantsOfInvariantsEquiv_symm_apply_coe (x : A.ρ.invariants) :
+    ((((invariantsOfInvariantsEquiv A V).symm x : (Rep.quotientToInvariants A V).ρ.invariants)
+      : Rep.quotientToInvariants A V) : A.V) = (x : A.V) := by
+  rw [← invariantsOfInvariantsEquiv_apply_coe, LinearEquiv.apply_symm_apply]
+
 /-- The underlying-vector inclusion `(A^V)^{G/V} ↪ A^G` as an additive-group
 homomorphism (the `AddMonoidHom` shadow of `invariantsOfInvariantsEquiv`, used to
 transport additive subgroups without invoking the `k`-module structure). -/

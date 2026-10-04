@@ -113,6 +113,28 @@ theorem unSurjColumnδFlex_continuous (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A
     (unResidualLayerTopology hlcA j U (n + 1))
     (unResidualFaithfulLayerTopology hlcA' hij U (n + 1)) _ _ hiso hδ
 
+/-- **Continuity of the retyped boundary leg `unSurjColumnδFlex'`** (blueprint
+`\label{cf:tate-les-lc}`(i)), stated at the family spelling: the source is
+`Θⁿ((unUnivNormFamily A'').residualRep U)` and the target
+`Θⁿ⁺¹((unResidualFamily …).residualRep U)`, the objects of the flexibility diagrams
+that `unSurjColumnδCone` and `unTateδLeg` are built over.  It carries the
+identification of the two spellings of `unSurjColumnδFlex` once, so consumers of the
+family-level leg (`unSurjColumnδCone_π_app_continuous`, the `cont_α` input of
+`tateLESA'LimitExact`) need not re-identify the carriers. -/
+-- blueprint.tex cf:tate-les-lc(i) (continuity of the retyped `\UN` boundary leg)
+theorem unSurjColumnδFlex'_continuous (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
+    (hij : i ≫ j = 0)
+    (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
+    (hmono : Function.Injective i.hom.toLinearMap)
+    (hlcA' : IsLevelCompact A') (hlcA : IsLevelCompact A) (hlcA'' : IsLevelCompact A'')
+    (hi : IsContinuousFixedMap hlcA' hlcA i) (hj : IsContinuousFixedMap hlcA hlcA'' j)
+    (U : OpenNormalSubgroup G) (h : UNNormImageSurjAt A A'' j U) (n : ℤ) :
+    @Continuous _ _
+      (unLayerLayerTopology hlcA'' U n)
+      (unResidualFaithfulLayerTopology hlcA' hij U (n + 1))
+      ⇑(unSurjColumnδFlex' A' A A'' i j hij hexact hmono U h n).hom :=
+  unSurjColumnδFlex_continuous A' A A'' i j hij hexact hmono hlcA' hlcA hlcA'' hi hj U h n
+
 /-- **Continuity of each leg of the faithful `\UN` `δⁿ` boundary cone**
 `unSurjColumnδCone` (blueprint `\label{cf:tate-les-lc}`(i), `n ≤ -2` range).  For
 every object `U` of the cofinal `UNNormImageSurjAt` full subcategory, the cone leg
@@ -122,8 +144,8 @@ continuous from the flexibility-limit vertex topology
 residual-flexibility layer topology `unResidualFaithfulLayerTopology hlcA' hij
 U.obj (n+1)` on the diagram object at `U`.
 
-Continuity is `unSurjColumnδFlex_continuous` (which is `unSurjColumnδFlex'` by
-`rfl`) composed with the source flexibility-limit projection continuity
+Continuity is `unSurjColumnδFlex'_continuous` composed with the source
+flexibility-limit projection continuity
 `unUnivNormFamily_flexibilityLimitπ_continuous` (`-3-1-3-2`).  This is exactly the
 per-leg analytic datum that the `tateδLESNeg` branch continuity
 (`class-formations-6-5-5-5-3-4-3-3`) consumes on its
@@ -142,7 +164,7 @@ theorem unSurjColumnδCone_π_app_continuous (A' A A'' : Rep k G) (i : A' ⟶ A)
       (unResidualFaithfulLayerTopology hlcA' hij U.obj (n + 1))
       ⇑((unSurjColumnδCone A' A A'' i j hij hexact hmono n hn hn1).π.app U).hom := by
   have hπ := unUnivNormFamily_flexibilityLimitπ_continuous hlcA'' n hn U.obj
-  have hflex := unSurjColumnδFlex_continuous A' A A'' i j hij hexact hmono
+  have hflex := unSurjColumnδFlex'_continuous A' A A'' i j hij hexact hmono
     hlcA' hlcA hlcA'' hi hj U.obj U.2 n
   -- `(cone).π.app U = flexibilityLimitπ_U ≫ unSurjColumnδFlex'_U` definitionally, and
   -- ModuleCat composition `(f ≫ g).hom = g.hom.comp f.hom` unfolds to the function

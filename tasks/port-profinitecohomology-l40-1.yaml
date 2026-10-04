@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecohomology-l40-1
 title: "Port 2 ProfiniteCohomology module(s), import level 40, slab 15: ContinuousInfResExact, ContinuousInfResRecColimGeneric"
 status: open
-priority: default
+priority: high
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-3, port-profinitecohomology-l02-1, port-profinitecohomology-l03-1, port-profinitecohomology-l03-2, port-profinitecohomology-l06-1, port-profinitecohomology-l07-1, port-profinitecohomology-l07-2, port-profinitecohomology-l08-1, port-profinitecohomology-l09-1, port-profinitecohomology-l10-1, port-profinitecohomology-l24-1, port-profinitecohomology-l25-1, port-profinitecohomology-l31-1, port-profinitecohomology-l32-1, port-profinitecohomology-l33-1, port-profinitecohomology-l35-1, port-profinitecohomology-l36-1, port-profinitecohomology-l39-1, port-ruling-contcohom-toprep]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
 description: |

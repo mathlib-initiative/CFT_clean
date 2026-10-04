@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolution.pOne",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; seamcheck-load-bearing",
+   "evidence": "seamcheck with this tag (and the other elaboration-dead tags) removed (.lake/seams3.json) names it in the load-bearing set of 1 theorem(s): pZero_seamZigZagZero; with the tag (.lake/port-seams.json, final gate run) it no longer appears."
+  },
+  {
+   "fix": "remove the `@[implicit_reducible]` tag (consumers go through the existing API `pOne_comp`, `pOne_isIso`)",
+   "outcome": "tag was dead weight: module and importers (CorestrictionResolution, HomologyDuality, full `lake build`) green; seamcheck rows identical to the tagged run apart from the unrelated cokerSnakeInput/fixedPointsToRow rows; pZero_seamZigZagZero's row names only ComplexShape.up/up' (convention); hidden `ours` 0",
+   "evidence": "seamcheck .lake/seams.json and .lake/seams2.json vs .lake/seams-base.json (row-by-row needs diff); PORT_GATE_BASE=port/cft port_gate_check.py seams -> rules 2-4 OK"
+  }
+ ],
+ "reason": "Not a wrapper needing transparency: a named canonical map with its own API (`pOne_comp`, `pOne_isIso`). Untagged; no consumer needs it to unfold.",
+ "task": "port-debt-foundations-acyclicresolution-2",
+ "date": "2026-10-03"
+}

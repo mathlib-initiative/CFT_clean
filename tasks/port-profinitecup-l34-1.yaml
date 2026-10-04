@@ -1,8 +1,8 @@
 schema_version: "1"
 id: port-profinitecup-l34-1
 title: "Port 4 ProfiniteCup module(s), import level 34, slab 14: CompatDeltaBothPosDiscSeamZeroRepr, CompatDeltaBothPosDiscStage2NegFactorNegOne, CompatDeltaBothPosDiscStage2PassNegOne, CompatPosLayerModelBridgeComp"
-status: open
-priority: default
+status: complete
+priority: high
 depends_on: [port-profinitecup-l31-1, port-profinitecup-l33-1]
 summary: "Port 4 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
 description: |
@@ -57,3 +57,27 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 34).
+  Session 1 (2026-10-02, worktree_000337): all four modules ported, green, warning-free, GATE PASS.
+  - Repointed: `CFT.Foundations.tateCohomology` -> `tateCohomology`, `CFT.Foundations.tateδ` -> `TateCohomology.δ`,
+    `fixedRep` -> `Rep.quotientToInvariants` (map rows). Section-level `attribute [local instance] Fintype.ofFinite`
+    -> named `private noncomputable local instance instFintypeOfFinite<abbrev>` (DeflationFiberSum idiom).
+  - CompatPosLayerModelBridgeComparison: `continuousInf A n W` -> `continuousInf (discreteModel A) n (W : Subgroup G)`
+    (forced by the reshaped Inflation / CompatPosLayerModelBridgeInf); module added to tasks/sources/reshaped_modules.json.
+  - Tagged `@[implicit_reducible]` on `Stage2aOutputNegOne` (named Prop bundle, twin of tagged `Stage2aOutput`;
+    verdict dashboard/definitions/CFT.ProfiniteCup.Stage2aOutputNegOne.json). Its unused binder `φ` is kept with
+    `let _ := φ` (Stage2aOutput precedent). No declared `ours` seams; the remaining `.types false` markers are the
+    BUMP A.1 `linearYonedaObj` carrier seam (Mathlib-only needs), each checked load-bearing by deletion.
+  - Long proofs: `exists_seamZeroRepr_layerDescent` 138 -> 89 lines (extracted generic private
+    `deflLayerClass_one_eq_tateδ_zero`; the main theorem then no longer needs its `.types false` marker);
+    `profiniteCup_delta_both_posDisc_neg_stage2a_negOne` 145 -> 80 (private local copy
+    `cyclesCup_two_term_eq_toCycles₃` of Stage2Pass's helper + extracted `tateNegOneClass_eq_bridgeInv_homologyπ`).
+    Three-questions comments above both.
+  Lessons:
+  - Next time, before writing a long inline `have` in a `…NegOne`/`…Seam` twin, grep the `N ≥ 1` twin for the helper it
+    already extracted (`cyclesCup_two_term_eq_toCycles`): instantiating it at `Int.negSucc 0` replaced 55 lines unchanged.
+  - Watch for: un-`private`-ing a helper in a landed module fails rule 5 (`private lemma X` -> `lemma X` is a "changed
+    signature" vs the merge base); copy it as a private `…₃` local helper instead (or add a new public name).
+  - Next time, re-test each `set_option backward.isDefEq.respectTransparency.types false in` after an extraction: the
+    seam often moves into the extracted lemma and the parent theorem no longer needs the marker.
+  - Next time, a module that only *consumes* a reshaped continuous-cohomology module (here via `continuousInf`) also needs
+    its own `reshaped_modules.json` entry; the build error (`Rep` vs `TopRep` argument) is the signal.

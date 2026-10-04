@@ -1,0 +1,13 @@
+{
+ "slab": 13,
+ "date": "2026-10-03",
+ "modules": 33,
+ "modules_measured": 33,
+ "theorems_checked": 280,
+ "hidden_ours_charged": 0,
+ "declared_ours": 0,
+ "tags_landed": 57,
+ "report": "tasks/sources/slab-13-report.md",
+ "source": "tasks/sources/slab-13-report.md §1, §4, §5 and §8 (port-slab-13-finalize, worktree_000312, base 5ef279081): `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 12 --timeout 3600 --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/slab-13-seams.json <the 33 present slab modules>` (2026-10-03 14:31-15:03 CEST, script_errors 0, timed_out 0, hb_timeout 0), then `PORT_GATE_BASE` = port/cft, 493183ecb (= git merge-base main HEAD) and github/port/slab-12 `python3 scripts/port_gate_check.py seams .lake/slab-13-seams.json` -> all three `280 theorems in 33 module(s); hidden ours 0; declared ours 0; mode attempt`. The in-run ours-blocked check skips heartbeat-DEFAULT-FAIL rows whose trace names no ours constant: dashboard/tools/seam_blockours_probe.py at 6M units found 1 hidden ours seam (ProfiniteCohomology.TateLES.tateProfiniteLES_exact₁, on tateProfiniteδNeg), fixed proof-only in f367ec199 and re-probed OK, so hidden_ours_charged is 0 after the fix; TateLESAMiddleLimitCompact.unTateMiddleContα stays undecided (probe timeouts), carried by port-slab-13-followup-1. tags_landed 57 = verdict files with verdict `tagged` whose task is a slab-13 chunk (the window's later-slab chunks add 8 more). The task's generated list holds 61 modules; 28 were re-levelled (report header).",
+ "pr": 33
+}

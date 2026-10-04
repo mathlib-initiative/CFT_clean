@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-classformations-l45-1
 title: "Port 3 ClassFormations module(s), import level 45, slab 17: TateLESBoundaryZeroSnakeContinuity, TateLESBoundaryZeroSnakeExactATargetLimit, TateLESBoundaryZeroSnakeTargetIotaVanish"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l01-2, port-classformations-l07-1, port-classformations-l08-1, port-classformations-l13-2, port-classformations-l14-4, port-classformations-l32-1, port-classformations-l36-1, port-classformations-l40-1, port-classformations-l40-2, port-classformations-l41-2, port-classformations-l41-3, port-classformations-l41-4, port-classformations-l44-1, port-classformations-l44-2, port-profinitecohomology-l05-2, port-profinitecohomology-l07-2, port-profinitecohomology-l27-1, port-profinitecohomology-l30-1]
 summary: "Port 3 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

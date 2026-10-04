@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.unMixedCoinvProj",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl component lemmas `unMixedCoinvProj_τ₁/τ₂/τ₃` (= `(Rep.coinvariantsMk k _).app (unSurjColumn …).Xᵢ`) and the middle-square proof `unMixedCoinvProj_comp_unMixedVert` rewritten as a `rw` chain (`comp_τᵢ`, `unMixedCoinvProj_τᵢ`, `normVert_τᵢ`, `unInvariantsInclVert_τᵢ`, `ModuleCat.ofHom_comp`, `← Rep.coinvariantsMk_app_hom`) instead of three `have … := rfl; rw` ladders",
+   "outcome": "seam-free",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedU unMixedCoinvProj_comp_unMixedVert -> OK"
+  },
+  {
+   "fix": "`attribute [implicit_reducible] unMixedCoinvProj` (it is `S.mapNatTrans π`) with `simp only [ShortComplex.mapNatTrans_τᵢ]`",
+   "outcome": "simp did not fire through the tag (unsolved goals); dropped in favour of the component lemmas",
+   "evidence": "lake build CFT.ClassFormations.TateLESBoundaryZeroSnakeMixedU: unsolved goals at the three components"
+  }
+ ],
+ "reason": "`S.mapNatTrans π`; its rfl component lemmas are the API.",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

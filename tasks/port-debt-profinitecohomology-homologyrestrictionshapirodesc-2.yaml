@@ -1,0 +1,69 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-homologyrestrictionshapirodesc-2
+title: 'Flag or fix two hidden `ours` seams in HomologyRestrictionShapiroDesc: `DfUnderlying_mk` and `barCoinvψUnderlying_mk` (uncaptured rows; ours-blocked check FAIL on main)'
+status: complete
+priority: default
+depends_on: []
+summary: 'Operator finding during the PR #33 checks (2026-10-03): the two inherited uncaptured rows `DfUnderlying_mk` and
+  `barCoinvψUnderlying_mk` of `CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` FAIL the ours-blocked `.default` check
+  (`seam_blockours_probe.py`, 1M units) on `main` and on `port/cft`: their proofs need `CFT.ProfiniteCohomology.DfUnderlying` resp.
+  `barCoinvψUnderlying` to unfold (`ARG congrArg (⇑(Representation.Coinvariants.mk …)) …`). The gate never judged them (uncaptured, text
+  unchanged since the module landed). Edison: a clearly flagged seam beats a hidden one — declare them (marker + `construction`
+  annotation + verdicts for the two definitions) or fix them at the definition, and record the outcome.'
+description: |
+  Module `CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` on `port/cft`. Rows: `@[simp] lemma DfUnderlying_mk` (≈L331,
+  proof `simp only [DfUnderlying, Coinvariants.lift_mk, LinearMap.coe_comp, Function.comp_apply, …]`) and `@[simp] lemma
+  barCoinvψUnderlying_mk` (≈L1526, same shape over `barCoinvψUnderlying`). Both are the evaluation lemmas of a `noncomputable def`
+  built with `Coinvariants.lift` over `TensorProduct.map coeff.hom.toLinearMap (freeMapφ ψ i)` on the `Finsupp` carrier.
+
+  Evidence (operator, 2026-10-03, archives of `main` = `493183ecb` and of the PR #33 head): `BLOCK_UNITS=1000000 python3
+  dashboard/tools/seam_blockours_probe.py CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc CFT.ProfiniteCohomology.DfUnderlying_mk
+  CFT.ProfiniteCohomology.barCoinvψUnderlying_mk` → both `FAIL: ARG congrArg (⇑(Representation.Coinvariants.mk (A₂.ρ.tprod …))) (congrArg …`
+  — the kernel-application rule at `.default` needs `DfUnderlying` / `barCoinvψUnderlying` to unfold. seamcheck's two-run stored-term probe
+  gives identical error texts with and without `ours` blocked (both runs fail on the `Finsupp`/`Coinvariants` machinery), which is exactly
+  the undecided case the ours-blocked check was written for (TechDebt §P12, §F41): its FAIL is the verdict. The rows are `captured: false`
+  (the `.default` recording times out), so the gate has never budgeted them; `port-debt-profinitecohomology-homologyrestrictionshapirodesc-1`
+  saw them (notes: "inherited hidden-ours rows") and left them.
+
+  ## What to do (TechDebt §F40: flag or fix, never hide)
+  1. Try the fix at the definition within the per-definition budget (PORT_STANDARD §3, ≤ 25 tool calls each): the honest form of an
+     evaluation lemma is `rfl`-bodied or a `rw`-chain through Mathlib's `Coinvariants.lift_mk`/`TensorProduct.map_tmul`/`Finsupp.lmapDomain_apply`
+     stated at the goal's spelling; if `DfUnderlying`'s body can be restated so that `DfUnderlying_mk` closes by `rw [DfUnderlying, Coinvariants.lift_mk,
+     TensorProduct.map_tmul, …]` with the closer passing `with_implicit` (TechDebt §8 absorber test), do that. Do NOT tag `DfUnderlying`/
+     `barCoinvψUnderlying` `@[implicit_reducible]` (they are `Coinvariants.lift` constructions, not transparent wrappers). No `change`/`show` bridges.
+  2. Otherwise declare: `set_option backward.isDefEq.respectTransparency false in` above each lemma's docstring, plus the gate-layer annotation
+     `CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc::backward.isDefEq.respectTransparency=false::DfUnderlying_mk` (and `::barCoinvψUnderlying_mk`)
+     with `cause: construction`, `needs: [CFT.ProfiniteCohomology.DfUnderlying]` (resp. `barCoinvψUnderlying`), a `note` quoting the ours-blocked
+     error, `task`, `date`; and one verdict file per definition under `dashboard/definitions/` recording the attempt (`tried`, `evidence`, `reason`;
+     `difficult` only if the fix genuinely fails). The gate's mode is `attempt`: a `construction` row needs an attempt record for each CFT definition.
+  3. Re-run `python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --out .lake/seams.json CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc`
+     and the ours-blocked probe on both rows; `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py seams .lake/seams.json
+     CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean` → hidden ours 0; `sigdiff port/cft` → rule 5 OK; `bash scripts/port-gate.sh` → GATE PASS.
+  4. `notes:` with the per-row outcome (fixed how / declared with which verdicts), the before/after counts, and a `Lessons:` block. Do not edit
+     TechDebt.md (the next finalize harvests your lessons). Coordinate with the running `…-homologyrestrictionshapirodesc-1` session by merging
+     `port/cft` before you start if it has landed more rounds.
+notes: |
+  Filed 2026-10-03 by the operator from the PR #33 checks (TechDebt §F40, §F41). The seam predates the port's debt work: it is on `main` at
+  `493183ecb`. It does not block PR #33 (not introduced there) but must not stay hidden.
+
+  Outcome 2026-10-04 (this task): both rows FIXED, not declared. Cause: `simp only [DfUnderlying, Coinvariants.lift_mk, …]` applied the
+  rfl-lemmas `DfUnderlying.eq_1` and `Coinvariants.lift_mk` (Mathlib proves it `:= rfl`) as dsimp steps, so the stored proof was a bare
+  `congrArg (Coinvariants.mk _) (congrArg (tmul k (coeff.hom a)) (freeMapφ_single_single …))` whose type equals the statement only after
+  unfolding `DfUnderlying` (resp. `barCoinvψUnderlying`). Fix: proofs restated as
+  `rw [DfUnderlying, Coinvariants.lift_mk, LinearMap.comp_apply, TensorProduct.map_tmul, Representation.IntertwiningMap.coe_toLinearMap,
+  freeMapφ_single_single]` (same for `barCoinvψUnderlying`): every equation is a recorded `Eq.mpr`. No tag (they are `Coinvariants.lift`
+  constructions), no marker, statements untouched.
+  Before/after: ours-blocked probe (BLOCK_UNITS=1000000) `FAIL: ARG congrArg (⇑(Representation.Coinvariants.mk …))` on both → both rows
+  `SEAMCHECK … thm OK` (pass the `.implicit` strict check outright, no seam at all). seamcheck on the module: hidden 19 (all upstream-only),
+  hidden ours 0, declared ours 0; port_gate_check seams: rules 2-4 OK.
+  Records: verdict files dashboard/definitions/CFT.ProfiniteCohomology.{DfUnderlying,barCoinvψUnderlying}.json keep `api-lemma` with the new
+  `tried` entry and corrected reason; the two stale annotations `…::upstream::DfUnderlying_mk` / `…::upstream::barCoinvψUnderlying_mk`
+  (which wrongly called the rows Mathlib-side) are removed from dashboard/annotations.json.
+  Not done (out of scope): the three `erw [barCoinvψUnderlying_mk]` / `erw [coinvBarD_mk]` in `barCoinvψ_comm_single` (marked "erw kept (T)").
+  Lessons:
+  - Next time a `simp only [f, X.lift_mk, …]` evaluation lemma shows up as a hidden-ours row, check whether the simp set holds rfl-lemmas
+    (`lift_mk`, a def's `eq_1`): simp applies them as dsimp steps that leave no trace in the term, so the definition must unfold at the
+    type check. Replacing `simp only` by the same list as `rw [...]` records each step and was the whole fix (2 lines each).
+  - Watch for "allowing the definition to unfold changes nothing" probes (the `.implicit` two-run test): they cannot decide when both runs
+    fail on Mathlib machinery; the ours-blocked `.default` probe (`dashboard/tools/seam_blockours_probe.py`, 3–6 s per row here) is the decider
+    — run it before writing an `upstream` annotation on an uncaptured row.

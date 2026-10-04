@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolution.invariantToTrivialHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; seamcheck-load-bearing",
+   "evidence": "seamcheck with this tag (and the other elaboration-dead tags) removed (.lake/seams3.json) names it in the load-bearing set of 1 theorem(s): fixedPointsToRow_comp_inhomIso; with the tag (.lake/port-seams.json, final gate run) it no longer appears."
+  },
+  {
+   "fix": "replace the `@[implicit_reducible]` tag by the evaluation lemma `invariantToTrivialHom_hom_apply : Rep.Hom.hom (R.invariantToTrivialHom q w) r = r • w.1 := rfl`; repoint fixedPointsToRow (map_add'/map_smul'), fixedPointsToTotal (hcore) and fixedPointsToRow_comp_inhomIso to it; drop the tag",
+   "outcome": "landed; module and importers green, seamcheck hidden `ours` 0 (gate rules 2-4 OK), no row names invariantToTrivialHom; the one `change` to the toSpanSingleton spelling is gone (line-initial `change` 22 -> 21)",
+   "evidence": "lake build CFT.Foundations.AcyclicResolution; seamcheck .lake/seams2.json vs .lake/seams-base.json; PORT_GATE_BASE=port/cft port_gate_check.py seams"
+  }
+ ],
+ "reason": "Removed the tag: the evaluation lemma is the API consumers use. Caveat: it must be written with `Rep.Hom.hom f r` (the `(f).hom r` dot-spelling elaborates to `ConcreteCategory.hom` and is never matched), and simp/rw only fire on it with `w` supplied explicitly (`invariantToTrivialHom_hom_apply R q w`) when the goal's `w` is typed as `↥(Y^q).ρ.invariants` rather than `(invariantsFunctor).obj (Y^q)`.",
+ "task": "port-debt-foundations-acyclicresolution-2",
+ "date": "2026-10-03"
+}

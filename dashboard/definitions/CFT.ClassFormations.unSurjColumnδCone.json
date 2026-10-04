@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSurjColumnδCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] unSurjColumnδCone` after the definition in UNSurjectivityColumnBoundaryCone.lean (already-landed module)",
+   "outcome": "works: tateδLESNeg_comp_flexibilityLimitπ (CFT.ProfiniteCup.LayerColumnDelta) passes at .implicit; no other theorem changes",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.LayerColumnDelta CFT.ClassFormations.UNSurjectivityColumnBoundaryCone -> 0 fails (was 1 hidden ours needing unSurjColumnδCone); full lake build green"
+  }
+ ],
+ "reason": "transparent wrapper: a `Cone.mk` whose `pt` is `(unUnivNormFamily A'').flexibilityLimit n hn` and whose legs are `flexibilityLimitπ n hn U.obj ≫ unSurjColumnδFlex' … U.obj U.2 n` (both named), plus a naturality proof — the Cone analogue of `ShortComplex.mk` of known maps",
+ "task": "port-profinitecup-l43-1",
+ "date": "2026-10-03"
+}

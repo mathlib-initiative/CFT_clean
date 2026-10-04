@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ProfiniteCohomology.ThirdIsoNatProfinite",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] ThirdIsoNatProfinite` right after the definition in CFT/ProfiniteCohomology/Deflation.lean, with a comment saying why it is a wrapper",
+   "outcome": "removed: full build green; `CFT.ProfiniteCohomology.ThirdIsoNatProfinite` no longer appears in the seamcheck `needs` of any row of the module",
+   "evidence": "seamcheck .lake/seams-deflation-before.json (port/cft) listed it in the needs of deflation_thirdIso_naturality_profinite, deflation_thirdIso_naturality_profinite_zero, deflation_thirdIso_naturality_profinite_neg; after the tag (.lake/port-seams.json, gate run 2026-10-03) it is in the needs of no row"
+  }
+ ],
+ "reason": "transparent wrapper: a `Prop` abbreviation for one commuting square (profinite third-isomorphism naturality of deflation); it hides no choice, limit or proof-relevant construction (precedent: CFT.ProfiniteCohomology.TateδDeflationSquare).",
+ "task": "port-debt-profinitecohomology-deflation-1",
+ "date": "2026-10-03",
+ "rows": [
+  "deflation_thirdIso_naturality_profinite (baseline hidden row)",
+  "deflation_thirdIso_naturality_profinite_zero",
+  "deflation_thirdIso_naturality_profinite_neg"
+ ]
+}

@@ -1,8 +1,8 @@
 schema_version: "1"
 id: port-profinitecup-l37-1
 title: "Port 3 ProfiniteCup module(s), import level 37, slab 15: CompatDeltaBothPosDiscSeamStage2aPass, CompatDeltaBothPosDiscStage2AhatConn, CompatDeltaBothPosDiscStage2PosConn"
-status: open
-priority: default
+status: complete
+priority: high
 depends_on: [port-profinitecup-l32-1, port-profinitecup-l36-1]
 summary: "Port 3 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
 description: |
@@ -56,3 +56,46 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 37).
+  2026-10-03 (worker, port-profinitecup-l37-1): all three modules ported, green, GATE PASS.
+  Renames (map rows only; no map entries added): `fixedRep X U` -> `Rep.quotientToInvariants X U`,
+  `CFT.Foundations.tateδ` -> `TateCohomology.δ`, `CFT.Foundations.tateCohomology` -> `tateCohomology`.
+  - SeamStage2aPass: section-level `attribute [local instance] Fintype.ofFinite` -> private named local
+    instance `instFintypeOfFiniteCDBPSS2aP`; `SeamStage2aPassOutput` tagged `@[implicit_reducible]` (data-free
+    `∃ … ∧ …` Prop bundle; verdict dashboard/definitions/CFT.ProfiniteCup.SeamStage2aPassOutput.json) and its
+    unused `φ` kept via `let _ := φ`; `iCycles_cyclesCup₃` now proved by public `iCycles_cyclesCup_cochainCup`
+    (was a hidden `ours` seam on cyclesCup/cochainCupMap/cochainCupBilin); `decide` on `-1 = Int.negOnePow 1`
+    -> `rw [Int.negOnePow_one, Units.val_neg, Units.val_one]` (the `decide` was what dragged contClass,
+    descendContCochainMorphism, tensorCoeff, tateProfinite, linearYonedaCupHomology into the uncaptured row);
+    the 25-line `have hbd : <restated goal argument>` replaced by a 7-line `hzero : ∀ y, y = toCycles c →
+    homologyπ y = 0` + `refine hzero _ ?_` (main proof 105 -> 87 lines, three-questions comment added);
+    `omit [DecidableEq H] in` on five helpers.
+  - Stage2AhatConn: `.types` marker not load-bearing (deleted, still green); three-questions comment (45 lines).
+  - Stage2PosConn: same Fintype idiom (`instFintypeOfFiniteCDBPS2PC`); multiGoal warning fixed by
+    `homCochainComplex_X_eqToHom_apply' hdeg` (explicit `h` instead of a leftover side goal).
+  - Kept `.types` markers (verified load-bearing by deletion) annotated `upstream` (linearYonedaObj carrier):
+    SeamStage2aPass homCochainComplex_X_eqToHom_apply₃, exists_seamStage2aPass; Stage2PosConn
+    homCochainComplex_X_eqToHom_apply', tateProfiniteι_deflLayerClass_a_conn_eq_tateProfiniteδPosDisc.
+    Hidden seams left are Mathlib-only. No erw, no sorry.
+  2026-10-03 (revision, reviewer round 1, §C18): Stage2AhatConn `tateProfiniteι_deflLayerClass_a''_eq_ahat` —
+    the inherited goal-restating `change S.g.hom (z.val …) = …` (hconst', hfix') and the terminal `exact hlift σ`
+    (heqz) replaced by `rw [contCochainPost_val, Function.comp_apply, …]` (the documented rfl API lemma,
+    ContinuousCochain.lean). seamcheck (.lake/ahat-seams.json) now: needs = [Eq.mpr, HomologicalComplex.unop,
+    eqToHom, Representation.IntertwiningMap.comp/id, ChainComplex.linearYonedaObj, linearYoneda], needs_ours = []
+    — the LinearMap.restrict/domRestrict/codRestrict/compLeft/Submodule.subtype family is gone; the remainder is
+    Mathlib's linearYonedaObj carrier (hidden, Mathlib-convention, left unannotated).
+    Stage2PosConn annotation notes reworded to the actual deletion failures (re-measured: helper -> `unsolved
+    goals` at `subst h; simp` l.60; main theorem -> `rewrite failed` at `rw [hCid, homCochainComplex_X_eqToHom_apply'
+    hdeg]` l.164). Parser artefact: seamcheck reports `deflLayerClass_eqToHom_transport` (Stage2PosConn l.70) as
+    `declared` because its source span runs into the next theorem's marker; it has NO marker — it is a hidden seam
+    with Mathlib-only needs, acceptable as is.
+  Lessons:
+  - next time an uncaptured seamcheck row lists many unrelated `CFT.*` needs, read its `err` first: here it was
+    one `by decide` on `Int.negOnePow 1`; replacing it by `Int.negOnePow_one` emptied `needs_ours`.
+  - next time a long proof does `have hbd : <restated goal subterm> := …; rw [hbd]` only to feed a lemma that
+    kills the subterm, state the killing lemma as `∀ y, y = t → f y = 0` and `refine it _ ?_`: the goal's own
+    subterm is reused and the restatement (25 lines here) disappears.
+  - watch for a `rw [lemma]` whose explicit `h : a = b` argument is left to unification: it leaves `a = b`
+    as a second goal and trips the multiGoal linter; pass `h` explicitly.
+  - next time a ported proof keeps an inherited `change`/terminal `exact` about a wrapper's values, grep the
+    wrapper's module for its `_val`/`_apply` rfl lemma and `rw` with it (TechDebt l.1648 sweep rule); a
+    `with_implicit change` test tells you in one call whether the restatement is a seam.

@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.TateNakayama.phi0GeneralTransported",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `phi0GeneralTransported_apply_tmul` (general `k`): the pure-tensor value `classDeg ⟨mk (phi0Pairing A Q (H0Iso x) (s2 y)), _⟩`, proved by `rw [phi0GeneralTransported, ModuleCat.hom_ofHom, TensorProduct.lift.tmul, LinearMap.compl₂_apply, …]` + `Subtype.ext` through `LinearMap.codRestrict_apply`",
+   "outcome": "first failed: `rw [ModuleCat.hom_ofHom]` / `rw [TensorProduct.lift.tmul]` found no instance (and `erw` hit maxRecDepth). isDefEq trace: elaborating the body `ModuleCat.ofHom (TensorProduct.lift bil2)` against the declared codomain `tateCohomology Q (0 + -1)` had unfolded `tateCohomology`/`tateCohomologyFunctor` to the homology-data carrier `(HomologicalComplex.sc …).homologyData.left.2` and stored ITS `Module` instance in the `ofHom` term, so the lemma's `ModuleCat.isModule (tateCohomology Q (0 + -1))` never matched syntactically",
+   "evidence": "set_option trace.Meta.isDefEq true on the rw in a prefix scratch of Duality.lean: `❌ Module k ↑(tateCohomology Q (0 + -1)) =?= Module k ↑(HomologicalComplex.sc ((tateComplexFunctor k G).obj Q) (0 + -1)).homologyData.left.2`"
+  },
+  {
+   "fix": "restructure of the body only (type unchanged): codomain ascription `(ModuleCat.ofHom (TensorProduct.lift bil2) : ModuleCat.of k _ ⟶ ModuleCat.of k (tateCohomology Q (0 + -1)))`, so the stored instance is the synthesised `ModuleCat.isModule`; then the API lemma above by plain `rw`",
+   "outcome": "lake build CFT.TateNakayama.Duality green; `phi0GeneralTransported_apply_tmul` row captured, default-ok, needs_ours = [] (upstream only: `LinearMap.codRestrict`, `Representation.Coinvariants.mk`); the consumer `phi0GeneralTransportedQZ_apply_tmul_eq` lost its `erw [TensorProduct.lift.tmul]`, its `refine (?_ : …)` bridge and its `respectTransparency false` flag; `invariantsCup_evalPairingShiftDown_eq_phi0General` lost its `erw`",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-s3.json CFT.TateNakayama.Duality (row phi0GeneralTransported_apply_tmul: captured, default-ok, needs_ours [])"
+  }
+ ],
+ "reason": "A `TensorProduct.lift` of a `LinearMap.mk₂` bilinear with `let`-bound pieces — not a transparent wrapper (not tagged). Its interface is the pure-tensor value lemma `phi0GeneralTransported_apply_tmul`; consumers rewrite with it and never unfold the definition.",
+ "task": "port-debt-tatenakayama-duality-1",
+ "date": "2026-10-03"
+}

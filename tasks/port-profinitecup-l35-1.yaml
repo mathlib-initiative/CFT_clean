@@ -1,8 +1,8 @@
 schema_version: "1"
 id: port-profinitecup-l35-1
 title: "Port 2 ProfiniteCup module(s), import level 35, slab 14: CompatDeltaBothPosDiscSeamZeroReprAt, CompatPosLayerModelBridge"
-status: open
-priority: default
+status: complete
+priority: high
 depends_on: [port-profinitecup-l08-1, port-profinitecup-l27-2, port-profinitecup-l30-1, port-profinitecup-l32-1, port-profinitecup-l34-1]
 summary: "Port 2 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 14; per-definition attempt budget: 25 tool calls)."
 description: |
@@ -55,3 +55,27 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 35).
+  2026-10-03 (session 2): both modules ported, green, GATE PASS.
+  - Retired names: `fixedRep` → `Rep.quotientToInvariants`, `CFT.Foundations.tateδ` → `TateCohomology.δ` (map rows).
+    Proof-internal reshape in CompatPosLayerModelBridge: `continuousInf A n W` → `continuousInf (discreteModel A) n
+    (W : Subgroup G)` (CONTCOHOM_TOPREP.md §2 `discreteModel` row; the theorem's statement does not mention it, so the
+    module is not added to reshaped_modules.json).
+  - CompatDeltaBothPosDiscSeamZeroRepr (already landed) gains `exists_deflLayerClass_snakeZero` (the layer-independent
+    degree-0 snake data, generic finite `H`, `SA`); `exists_seamZeroRepr_layerDescent` and the new
+    `exists_seamZeroRepr_layerDescent_at` are both one-line instances (the port-source At proof was a ~120-line
+    verbatim copy). Dropped the At module's file-free `set_option …types false in` (not load-bearing).
+  - CompatPosLayerModelBridge: the `change`/`rfl` ladders replaced by `congrArg (fun φ => φ.hom y) hstar` +
+    `simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Int.toNat_natCast, layerContAgreementIso]` and
+    `ModuleCat.inv_hom_apply`. seamcheck row is uncaptured (DEFAULT-FAIL, heartbeat timeout) with needs_ours
+    [bridgeG, tateProfinite] (both have api-lemma verdicts); the gate's ours-blocked `.default` check is OK, so it is
+    not an `ours` seam. No tags, no declared seams, no erw, no map entries.
+  Lessons:
+  - Next time, run `git status` before `git show port-source:… > file`: a killed earlier session can leave uncommitted
+    work (here a refactor of the predecessor plus both ported files) in the same worktree, and the copy overwrites it.
+  - Next time, keep port-source's private helpers even when the new proof no longer uses them: deleting one fails rule 5
+    sigdiff ("signature changed or removed"), private or not.
+  - Next time an uncaptured FAIL row names `ours` constants, measure before declaring: `seamcheck.py --cache none
+    --upstream superset --uncaptured-ours-check-units 1000000 <Module>` gives `blockours: OK` when they are not
+    load-bearing (84 s here); `--assume <const>` what-ifs on such a row just time out again and tell you nothing.
+  - Next time a port-source module is a verbatim copy of a landed proof with one parameter generalized, extract the
+    generic core into the landed module and make both one-liners (here −120 lines).

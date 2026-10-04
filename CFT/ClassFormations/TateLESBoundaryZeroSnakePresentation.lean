@@ -190,13 +190,22 @@ private noncomputable def kerNormQuotIso :
 /-- The `ModuleCat` iso `unSnakeSource A'' U ≅ ModuleCat.of k (ker(unLayerNorm A'' U))`
 provided by `ModuleCat.kernelIsoKer` (recall `unSnakeSource A'' U` is by definition the
 categorical kernel of `ModuleCat.ofHom (unLayerNorm A'' U)`). -/
+@[implicit_reducible]
 noncomputable def unSnakeSourceIsoKer :
     unSnakeSource A'' U ≅ ModuleCat.of k (LinearMap.ker (unLayerNorm A'' U)) :=
   ModuleCat.kernelIsoKer (ModuleCat.ofHom (unLayerNorm A'' U))
 
+/-- The underlying element of `unSnakeSourceIsoKer.hom z` is the categorical kernel inclusion
+of `z` (`ModuleCat.kernelIsoKer_hom_ker_subtype`, elementwise). -/
+theorem unSnakeSourceIsoKer_hom_apply_coe (z : unSnakeSource A'' U) :
+    ((unSnakeSourceIsoKer A'' U).hom z).1
+      = (kernel.ι (ModuleCat.ofHom (unLayerNorm A'' U))).hom z :=
+  ModuleCat.kernelIsoKer_hom_ker_subtype_apply (ModuleCat.ofHom (unLayerNorm A'' U)) z
+
 /-- The augmentation submodule `Y(A'',U) = I_{G/U}·\UN_U(A'')`, transported onto the
 honest snake source `unSnakeSource A'' U`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`Y(A'',U) = I_{G/U}·\UN_U(A'')`)
+@[implicit_reducible]
 noncomputable def unSnakeAug : Submodule k ↥(unSnakeSource A'' U) :=
   (unSnakeAugKer A'' U).map
     ((unSnakeSourceIsoKer A'' U).toLinearEquiv.symm : _ →ₗ[k] _)
@@ -234,6 +243,7 @@ noncomputable def unSnakePresQuotIso :
 augmentation inclusion `Y ↪ unSnakeSource A'' U`, hence carries the universal property
 needed to descend maps OUT of the Tate group.  Blueprint `cf:tate-les-lc`(i). -/
 -- blueprint.tex cf:tate-les-lc(i) (`Θ⁻¹` as cokernel of the augmentation `Y ↪ X`)
+@[implicit_reducible]
 noncomputable def unSnakePresIso :
     (tateCohomologyFunctor (-1)).obj ((univNormFamily A'').residualRep U)
       ≅ cokernel (ModuleCat.ofHom (unSnakeAug A'' U).subtype) :=

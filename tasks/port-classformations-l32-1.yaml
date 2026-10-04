@@ -67,3 +67,4 @@ notes: |
     - Next time, before re-creating a source's `attribute [local instance] Fintype.ofFinite`, just delete it and build: in ResidualNormImageCyclesLimit it was dead (only the sibling ChainsTermLimit needed the named local-instance idiom).
     - Next time, add `omit [TotallyDisconnectedSpace G] in` to every theorem of a CFT.ClassFormations section-variable block in one pass: the linter reported them 2–3 per rebuild here (TechDebt.md §7 item 13 states the same for alias fallout).
     - Next time, run `seam_blockours_probe.py` (BLOCK_UNITS=4000000) on every `captured: False` row naming a CFT constant before reporting (TechDebt Part II §20 / §F34): here it cost 255–802 s for one row and found a hidden ours seam (`unSurjColumnResidualCoeff` unfolded by a terminal `exact`) behind a DEFAULT-FAIL row; launch it with nohup and poll, since one bash call caps at 600 s.
+  harvested: port-slab-13-finalize

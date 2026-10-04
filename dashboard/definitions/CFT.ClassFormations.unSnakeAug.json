@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeAug",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `unSnakeAug` (TateLESBoundaryZeroSnakePresentation.lean), a transparent wrapper: a single `Submodule.map` of `unSnakeAugKer` along the named equivalence `(unSnakeSourceIsoKer A'' U).toLinearEquiv.symm`.",
+   "outcome": "tagged as a transparent wrapper; downstream full `lake build` green. Not shown load-bearing for `unMixedSnakeSrcReconcile`: the earlier 'needs_ours [unSnakePresIso, unSnakeAug] -> []' reading came from heartbeat-truncated `.default` recordings (`captured: false`, `default_hb: true`) and proves nothing. The theorem's real `ours` dependencies were `unSnakeSourceIsoKer`, `kerUnLayerNormToTate`, `unMixedSnakeHomU` (closing `rfl`), now opened by API lemmas; the proof re-elaborates with this definition and every other plain CFT definition of its closure `attribute [local irreducible]`.",
+   "evidence": "`.lake/scratch/P8.lean` (the unchanged proof of `unMixedSnakeSrcReconcile` with `unSnakePresIso`, `unSnakeAug` and all 12 plain CFT definitions of its mechanically enumerated constant closure `attribute [local irreducible]`) elaborates with no error; full `lake build` green. Ours-blocked probe (`seam_blockours_probe.py`, BLOCK_UNITS 1M and 3M): heartbeat timeout both times (874 s / 2523 s, at `isDefEq`), i.e. undecided; it does not show this definition load-bearing or not."
+  }
+ ],
+ "reason": "Transport of a submodule along a named linear equivalence; no data of its own.",
+ "task": "port-classformations-l42-3",
+ "date": "2026-10-03"
+}

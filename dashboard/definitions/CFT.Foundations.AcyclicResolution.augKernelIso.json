@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.AcyclicResolution.augKernelIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "landed; it leaves the load-bearing sets of homologyπ_augHomologyZeroIso_hom_aug and homologyπ_fixedPointsHomologyZeroIso_hom_aug",
+   "evidence": "seamcheck .lake/seams5.json (both rows need augKernelIso) vs .lake/seams6.json (neither does)"
+  }
+ ],
+ "reason": "Iso relabel: `IsLimit.conePointUniqueUpToIso (kernelIsKernel _) R.exact_zero.fIsKernel` (the `haveI` is a Prop instance).",
+ "wrapper": "`IsLimit.conePointUniqueUpToIso (kernelIsKernel (R.Y.d 0 1)) R.exact_zero.fIsKernel`",
+ "task": "port-debt-foundations-acyclicresolution-1",
+ "date": "2026-10-03"
+}

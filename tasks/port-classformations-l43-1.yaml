@@ -1,8 +1,8 @@
 schema_version: "1"
 id: port-classformations-l43-1
 title: "Port 2 ClassFormations module(s), import level 43, slab 16: TateLESBoundaryNegContinuity, TateLESBoundaryPeel"
-status: open
-priority: default
+status: complete
+priority: high
 depends_on: [port-classformations-l08-1, port-classformations-l11-1, port-classformations-l12-4, port-classformations-l16-2, port-classformations-l19-2, port-classformations-l29-2, port-classformations-l32-1, port-classformations-l32-2, port-classformations-l35-1, port-classformations-l35-3, port-classformations-l36-1, port-classformations-l38-2, port-classformations-l40-1, port-classformations-l41-1, port-classformations-l42-1, port-classformations-l42-2]
 summary: "Port 2 module(s) of CFT.ClassFormations from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
 description: |
@@ -59,3 +59,23 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonposCoeffClause.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 66. Moved to `port-classformations-l66-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonposASideTransportRecon.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 66. Moved to `port-classformations-l66-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 43).
+  2026-10-03 (port-classformations-l40-1): `CFT.ClassFormations.flexibility_inv` (with its docstring) was moved verbatim, byte-identical signature, from `CFT/ClassFormations/TateLESBoundaryPeel.lean` to `CFT/ClassFormations/TateLES.lean` by port-classformations-l40-1 (FlexibilityProjectionNaturality needs it). When porting TateLESBoundaryPeel.lean, DELETE that declaration and its docstring from the copied file (otherwise: `flexibility_inv has already been declared`); the gate excuses the verbatim move (`verbatim_home` in scripts/port_gate_check.py), and `rw [flexibility_inv …]` at the source's line ~133 keeps working.
+  2026-10-06 (port-classformations-l43-1, worker): both modules ported, green, GATE PASS.
+  TateLESBoundaryPeel: `flexibility_inv` deleted (moved verbatim to TateLES, as noted above); `CFT.Foundations.tateCohomologyFunctor` → `tateCohomologyFunctor`;
+  the file-level-free `set_option backward.isDefEq.respectTransparency.types false in` on `tateδLESNeg_comp_π` dropped (not needed); `haveI` → `have`.
+  TateLESBoundaryNegContinuity: same `tateCohomologyFunctor` repoint; `omit [TotallyDisconnectedSpace G] in` and `have _ := h` for port-source binders unused by
+  the proofs (linter); leg1 `I.inv` identified with the comparison through `flexibility_inv` (was a defeq `exact`). Leg 3 (`tateδLESNeg_leg3_continuous`) was an
+  uncaptured hidden-`ours` row (heartbeat timeout naming `restrictedDeflationTransition`, `unNormImageMap`, `layerNormTransition`, `UNNormImageSurjAt`); extracting the
+  generic cofinality identity `initialLimitIso_hom_π_map` (limitIso.hom ≫ limit.π H d = limit.π (F ⋙ H) j ≫ H.map f) out of its 45-line `hpre`/`hcompat`/`hmor`
+  ladder removed the row entirely (seamcheck FAIL 1 → 0), so no verdict was needed for `restrictedDeflationTransition`.
+  `unSurjColumnδCone` must be `[implicit_reducible]` (without it 3 hidden seams: leg2, `tateδLESNeg_continuous`, `tateδLESNeg_comp_π`). The tag
+  landed concurrently on port/cft via port-profinitecup-l43-1 (`attribute [implicit_reducible]` after the def); this contribution cites that
+  verdict (`dashboard/definitions/CFT.ClassFormations.unSurjColumnδCone.json`) and adds no tag of its own. No seams declared.
+  Lessons:
+  - Next time an uncaptured hidden row times out at `.implicit` inside a long `have … := …; calc …` morphism ladder, extract the ladder as a generic lemma over abstract
+    functors first: the generic statement typechecks instantly and the instantiation unifies syntactically, which removed the seam here without touching any definition.
+  - Next time, before writing a `difficult` verdict for an uncaptured row's `needs_ours`, remember that the list is the unminimised superset: here none of the four
+    named definitions was load-bearing.
+  - Next time, before reporting, `git merge port/cft` and re-check every tag you added: a concurrent task tagging the same definition makes the merged file
+    tag it twice, and Lean rejects a second `implicit_reducible` ("is not currently `[semireducible]`") — the gate bounced this task for that.
+  - Next time, run `seam_blockours_probe.py` at ≥ 3M units with `nohup … &` and poll: at 6M it outlives a 600 s tool call (the previous session lost its run to that).

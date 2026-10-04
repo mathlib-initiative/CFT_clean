@@ -99,3 +99,4 @@ notes: |
   - Next time seamcheck reports an uncaptured row with `blockours: None`, re-run with
     `--uncaptured-ours-check-units 1000000` (the gate's setting) before judging it; a gate HB-TIMEOUT row is decided
     by `BLOCK_UNITS=6000000 seam_blockours_probe.py` in the background (`nohup`, ~23 min here) — it was a FAIL.
+  harvested: port-slab-13-finalize

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unTateδLeg",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] unTateδLeg` after the definition in CFT/ClassFormations/TateLESLimitExactInputDelta.lean (post hoc, header unchanged), plus the family-spelling continuity lemma `unSurjColumnδFlex'_continuous` (UNSurjectivityColumnBoundaryConeContinuity.lean) repointed into the engine's `cont_α`",
+   "outcome": "works: `tateLESA'LimitExact` passes the strict check without its marker; no new fails in TateLESLimitExactInputDelta, TateLESExactA''Limit, UNSurjectivityColumnBoundaryConeContinuity",
+   "evidence": "with_implicit rfl on `(unTateδLeg …).app V = unSurjColumnδFlex' … V.obj V.2 n` failed before the tag; `with_implicit exact unSurjColumnδFlex_continuous …` against the `unSurjColumnδFlex'` spelling passed (so the carriers were never the problem). python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 4 --uncaptured-ours-check-units 1000000 --out .lake/fu.json CFT.ClassFormations.TateLESExactA'Limit CFT.ClassFormations.UNSurjectivityColumnBoundaryConeContinuity CFT.ClassFormations.TateLESLimitExactInputDelta CFT.ClassFormations.TateLESExactA''Limit -> fails 0/0/0/1 (the one is unSurjColumnδFlex_continuous, Mathlib-only needs), hidden ours 0, not captured 0"
+  }
+ ],
+ "reason": "transparent wrapper: a `NatTrans` literal whose `app V` is the (tagged) retyped boundary leg `unSurjColumnδFlex' … V.obj V.2 n`; naturality is a proof, no new data. It was the real load-bearing definition of the uncaptured `tateLESA'LimitExact` row (whose recorded set guessed `unNormImageMap`/`layerNormTransition`).",
+ "task": "port-slab-13-followup-1",
+ "date": "2026-10-07"
+}

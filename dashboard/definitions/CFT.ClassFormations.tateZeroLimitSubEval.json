@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.tateZeroLimitSubEval",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "round 1-3: hand-proved degree-0 cone leg `hleg2` (`simp only [tateProfiniteZeroInvLimIso, tateProfiniteπ, …]; exact limit.isoLimitCone_inv_π _ U`) and its element form by `congrArg`",
+   "outcome": "rejected in review: the leg lemma already existed",
+   "evidence": "reviewer round 4 of port-classformations-l41-3"
+  },
+  {
+   "fix": "`hleg2` deleted; `hleg2E := tateProfiniteπ_invLimIso_inv A' U` (existing seam-free lemma of TateProfiniteZeroIsoQuotNaturality, verdict l09-2); the final `simp only […]` replaced by the rw chain `hleg2E, hlegE, tateZeroLimitSubEval_apply, tateZeroDiagLinear_val_apply, unSnakeTargetLimitSubEval_apply, unSnakeTargetDiagLinear_apply, hqU`; the unused definitional `htzd` (`fun _ _ => rfl` on tateZeroDiagLinear) deleted",
+   "outcome": "tateZeroLimitSubEval (and tateZeroDiagLinear) leave the load-bearing set",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology tateδZeroSnakeTargetIso_hom_layer_eq -> FAIL needs_ours []; witness ARG `tateZeroLimitSubEval A' (toDual U) z : layerTateZero A' (ofDual (toDual U)) ≠ layerTateZero A' U` — the Mathlib OrderDual identity `ofDual (toDual U) = U` (Equiv.refl)"
+  }
+ ],
+ "reason": "Evaluation map of the degree-0 inverse-limit presentation; `tateZeroLimitSubEval_apply` and the cone-leg lemma `tateProfiniteπ_invLimIso_inv` are the API. The remaining seam is Mathlib's OrderDual convention.",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-07"
+}

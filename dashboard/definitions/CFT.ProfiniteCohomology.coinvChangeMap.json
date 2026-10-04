@@ -6,9 +6,21 @@
    "fix": "`attribute [implicit_reducible] coinvChangeMap` right after its definition in CFT/ProfiniteCohomology/HomologyRestrictionShapiroDesc.lean (transparent wrapper), then rebuild every dependent",
    "outcome": "tag landed, full `lake build` green (all dependents of HomologyRestrictionShapiroDesc rebuilt, no new errors or warnings). coinvChangeMap drops out of the default-transparency trace of changeOfGroupNormalFormWitness_eq_coinvChangeMap (trace before: [coinvChangeMap, coinvChangeHom]; after: [coinvChangeHom]). The theorem's first .implicit failure was unchanged by the tag, and it was Mathlib-only: `ProjectiveResolution ((Rep.resFunctor S₁.subtype).obj (Rep.trivial k G₁ k))` vs `ProjectiveResolution (Rep.trivial k ↥S₁ k)`. The next failure is the (T) curriedTensor/tprod diamond at the coinvTensorObj_map_mk step. So its declared marker stays, annotated `upstream`",
    "evidence": "scratch probe .lake/probe/Probe2.lean (seamcheck.py's `strict` checker on the stored proof term, allow-lists [none] / [coinvChangeMap] / [coinvChangeMap, coinvChangeHom] / [whole trace]): .lake/probe/probe2.rows. Before and after the tag, the first three give the identical ARG failure on the mapProjectiveResolution argument; [trace] fails at coinvTensorObj_map_mk"
+  },
+  {
+   "fix": "dropped the def's compile-dead `respectTransparency false` marker (and the dead marker of coinvChangeHomotopy, whose `change`/`rfl` closers are about this map)",
+   "outcome": "compiles; refine/erw/rfl of `comm'` and the `change`/`rfl` of coinvChangeHomotopy.comm pass `with_implicit` (absorber test); the two (T) `erw`s stay",
+   "evidence": ".lake/scratch/HRSDabs2.lean: no errors",
+   "task": "port-debt-profinitecohomology-homologyrestrictionshapirodesc-1",
+   "date": "2026-10-04"
+  },
+  {
+   "fix": "comm' re-proved by `coinvariantsTensor_hom_ext` + plain `rw` with `coinvariantsTensorObj_d_coinvariantsTensorMk` and `coinvChangeHom_coinvariantsTensorMk`",
+   "outcome": "compiles without marker and without its two (T) erw; verdict unchanged (tagged)",
+   "evidence": "lake build CFT.ProfiniteCohomology.HomologyRestrictionShapiroDesc; `with_implicit refine coinvariantsTensor_hom_ext …` scratch build passes"
   }
  ],
  "reason": "Transparent wrapper: a `HomologicalComplex.Hom` literal with components `ModuleCat.ofHom (coinvChangeHom ψ coeff (M.f i))` (plus the `comm'` proof), the same shape as barMapφ/barMapψ (tagged, this task). Its generator formula coinvChangeMap_f_mk stays the API consumers use.",
  "task": "port-slab-02-fix-1",
- "date": "2026-09-30"
+ "date": "2026-10-03"
 }

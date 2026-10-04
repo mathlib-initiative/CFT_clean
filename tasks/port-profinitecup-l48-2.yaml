@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecup-l48-2
 title: "Port 1 ProfiniteCup module(s), import level 48, slab 17: SeamCtsEngineInputS"
 status: open
-priority: default
+priority: high
 depends_on: [port-classformations-l47-4, port-cup-l10-1, port-profinitecup-l32-1]
 summary: "Port 1 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
 description: |

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeTargetLayerToTateZero",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] unSnakeTargetLayerToTateZero` (a `cokernel.desc` of the known `mkQ`)",
+   "outcome": "`unSnakeTargetLayerToTateZero_cokernelπ` seam-free",
+   "evidence": "python3 scripts/seamprobe.py CFT.ClassFormations.TateLESBoundaryZeroSnakeTargetTopology unSnakeTargetLayerToTateZero_cokernelπ -> OK"
+  }
+ ],
+ "reason": "Transparent wrapper over `cokernel.desc`.",
+ "task": "port-classformations-l41-3",
+ "date": "2026-10-03"
+}

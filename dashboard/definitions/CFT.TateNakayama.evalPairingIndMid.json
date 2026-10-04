@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.evalPairingIndMid",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def (PORT_STANDARD rule 3, transparent wrapper: composite of known maps: braiding, `indTensorRightIso`, `indMap` of the braided evaluation)",
+   "outcome": "full build green; consumers in CFT.TateNakayama.Duality unfold it at `.implicit`, so it leaves the load-bearing sets",
+   "evidence": "commit 2c201a3c6; lake build CFT.TateNakayama.Duality green; seamcheck .lake/seams-duality-after.json"
+  }
+ ],
+ "reason": "transparent wrapper: composite of known maps: braiding, `indTensorRightIso`, `indMap` of the braided evaluation",
+ "task": "port-debt-tatenakayama-duality-1",
+ "date": "2026-10-03"
+}

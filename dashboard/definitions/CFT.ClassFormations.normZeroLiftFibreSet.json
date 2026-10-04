@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.normZeroLiftFibreSet",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added `mem_normZeroLiftFibreSet` (Iff.rfl) and `normZeroLiftFibreSet_eq_inter` (rfl) in UNNormZeroLiftFibreSystem.lean; repointed `normZeroLiftFibreMap_mem` (`rw [mem_normZeroLiftFibreSet] at hc ⊢` instead of `simp only [normZeroLiftFibreSet, …]`) and `normZeroLiftFibreSet_isClosed` (`rw [normZeroLiftFibreSet_eq_inter]` instead of a `have hEq := rfl; rw [hEq]` ladder).",
+   "outcome": "worked: both theorems lose `normZeroLiftFibreSet` from needs; `normZeroLiftFibreMap_mem` passes, `normZeroLiftFibreSet_isClosed` keeps a Mathlib-only (convention) residual.",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.ClassFormations.UNNormZeroLiftFibreSystem: before 2 hidden ours [normZeroLiftFibreSet], after 0."
+  }
+ ],
+ "reason": "Set-builder definition; membership/intersection lemmas are its API.",
+ "task": "port-classformations-l42-3",
+ "date": "2026-10-03"
+}

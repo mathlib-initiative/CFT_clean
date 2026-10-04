@@ -237,10 +237,13 @@ theorem unSnakeTargetADiagLinear_ker (A : Rep k G) (hA : IsLevelCompact A) :
     mem_universalNorms]
   constructor
   · intro hker U
-    have hzero := congrArg (fun z => z.1 U) hker
-    simp only [unSnakeTargetADiagLinear_apply, ZeroMemClass.coe_zero, Pi.zero_apply] at hzero
-    obtain ⟨x, hx⟩ := (cokernelπ_hom_apply_eq_zero_iff
-      (ModuleCat.ofHom (unLayerNorm A U)) c).mp hzero
+    -- `rw`, not `simp only … at`: `unSnakeTargetADiagLinear_apply` is `rfl`, and `simp … at`
+    -- would change `hzero`'s type by a bare defeq (a seam on `unSnakeTargetADiagLinear`).
+    have hzero : (unSnakeTargetADiagLinear A c).1 U = 0 := by
+      rw [hker, ZeroMemClass.coe_zero, Pi.zero_apply]
+    rw [unSnakeTargetADiagLinear_apply] at hzero
+    obtain ⟨x, hx⟩ := LinearMap.mem_range.1 ((cokernelπ_hom_apply_eq_zero_iff
+      (ModuleCat.ofHom (unLayerNorm A U)) c).mp hzero)
     rw [ModuleCat.hom_ofHom] at hx
     have hmem := unLayerNorm_mem_normImage A U x
     rwa [hx] at hmem
@@ -270,57 +273,19 @@ theorem unLayerNorm_range_isClosed (A : Rep k G) (hlc : IsLevelCompact A)
       (SetLike.coe (LinearMap.range (unLayerNorm A U))) := by
   let := invariantsTopology hlc
   let tU := hlc.topology U.toOpenSubgroup
-  let tT := hlc.topology (⊤ : OpenSubgroup G)
+  let := hlc.topology (⊤ : OpenSubgroup G)
   have := invariants_t2Space hlc
   have := hlc.compactSpace U.toOpenSubgroup
-  have := hlc.compactSpace (⊤ : OpenSubgroup G)
-  have := hlc.t2Space U.toOpenSubgroup
-  -- the inclusion `A^⊤ → A^U` (action of `1`), a continuous embedding
-  have hincl : ∀ v : G, v ∈ U.toOpenSubgroup →
-      (1 : G)⁻¹ * v * 1 ∈ (⊤ : OpenSubgroup G) := fun v _ => Subgroup.mem_top _
-  set incl : invSub A (⊤ : OpenSubgroup G) →ₗ[k] invSub A U.toOpenSubgroup :=
-    sigmaMap A (1 : G) hincl with hincl_def
-  have hincl_cont : @Continuous _ _ tT tU incl :=
-    hlc.continuous_sigmaMap (⊤ : OpenSubgroup G) U.toOpenSubgroup (1 : G) hincl
-  have hincl_inj : Function.Injective incl := by
-    intro a b hab
-    apply Subtype.ext
-    have := congrArg (Subtype.val) hab
-    simpa [hincl_def, sigmaMap_apply] using this
-  have hincl_emb : @Topology.IsEmbedding _ _ tT tU incl :=
-    (hincl_cont.isClosedEmbedding hincl_inj).isEmbedding
-  -- the norm as a map `A^U → A^⊤`
-  have hmem_top : ∀ a : Rep.quotientToInvariants A U.toSubgroup,
-      ((layerNorm A U a : A)) ∈ invSub A (⊤ : OpenSubgroup G) := by
-    intro a u
-    have h := congrArg (Subtype.val)
-      (Representation.self_norm_apply (Rep.quotientToInvariants A U.toSubgroup).ρ (u : G) a)
-    exact h
-  set normToTop :
-      Rep.quotientToInvariants A U.toSubgroup →ₗ[k] invSub A (⊤ : OpenSubgroup G) :=
-    { toFun := fun a => ⟨(layerNorm A U a : A), hmem_top a⟩
-      map_add' := fun a b => by apply Subtype.ext; simp
-      map_smul' := fun m a => by apply Subtype.ext; simp } with hnormToTop_def
-  have hcomp : (incl : invSub A (⊤ : OpenSubgroup G) → invSub A U.toOpenSubgroup) ∘ normToTop
-      = ⇑(layerNorm A U) := by
-    funext a
-    apply Subtype.ext
-    simp [hincl_def, hnormToTop_def, sigmaMap_apply]
-  have hnorm_cont : @Continuous _ _ tU tT normToTop := by
-    rw [hincl_emb.continuous_iff, hcomp]
-    exact layerNorm_continuous hlc U
-  -- transport into `A^G` along the homeomorphism
+  -- the norm `N_{G/U} : A^U → A^⊤` (`layerNormToTop`, continuous by
+  -- `layerNormToTop_continuous`), transported into `A^G` along the homeomorphism
   set Φ : Rep.quotientToInvariants A U.toSubgroup → invariants A.ρ :=
-    fun a => (invariantsEquivTop A).symm (normToTop a) with hΦ_def
-  have hΦ_cont : @Continuous _ _ tU (invariantsTopology hlc) Φ := by
-    have hsymm := (invariantsHomeomorph hlc).symm.continuous
-    exact hsymm.comp hnorm_cont
+    fun a => (invariantsEquivTop A).symm (layerNormToTop U a) with hΦ_def
+  have hΦ_cont : @Continuous _ _ tU (invariantsTopology hlc) Φ :=
+    (invariantsHomeomorph hlc).symm.continuous.comp (layerNormToTop_continuous hlc U)
   have hΦ_val : ∀ a, ((Φ a : invariants A.ρ) : A) = ((layerNorm A U a : A)) := by
     intro a
-    rw [hΦ_def]
-    change ((invariantsEquivTop A).symm (normToTop a) : A) = _
-    rw [invariantsEquivTop, LinearEquiv.ofEq_symm, LinearEquiv.coe_ofEq_apply]
-    rfl
+    simp only [hΦ_def, invariantsEquivTop, LinearEquiv.ofEq_symm, LinearEquiv.coe_ofEq_apply]
+    exact layerNormToTop_coe U a
   -- `range(unLayerNorm A U) = Φ '' (\UN_U A)`
   have hrange : SetLike.coe (LinearMap.range (unLayerNorm A U))
       = Φ '' (SetLike.coe (layerUniversalNorms A U)) := by
@@ -367,10 +332,8 @@ theorem unSnakeTargetADiag_component_eq_iff (A : Rep k G) (U : OpenNormalSubgrou
     (c c' : invariants A.ρ) :
     (unSnakeTargetADiagLinear A c).1 U = (unSnakeTargetADiagLinear A c').1 U
       ↔ c - c' ∈ LinearMap.range (unLayerNorm A U) := by
-  change (cokernel.π (ModuleCat.ofHom (unLayerNorm A U))).hom c
-      = (cokernel.π (ModuleCat.ofHom (unLayerNorm A U))).hom c'
-    ↔ c - c' ∈ LinearMap.range (unLayerNorm A U)
-  rw [← sub_eq_zero, ← map_sub, cokernelπ_hom_apply_eq_zero_iff, ModuleCat.hom_ofHom]
+  rw [unSnakeTargetADiagLinear_apply, unSnakeTargetADiagLinear_apply, ← sub_eq_zero, ← map_sub,
+    cokernelπ_hom_apply_eq_zero_iff, ModuleCat.hom_ofHom]
 
 omit [TotallyDisconnectedSpace G] in
 /-- **Surjectivity of the A-side snake-target diagonal.**  For level-compact `A`,
@@ -381,6 +344,13 @@ nested-closed-set intersection over `OpenNormalSubgroup G` on the compact Hausdo
 component is onto, and antitone in `U` by coherence.  A-side mirror of
 `unSnakeTargetDiagLinear_surjective`, needing only `IsLevelCompact A`. -/
 -- blueprint.tex cf:tate-les-lc(i) (`A^G → varprojlim_U (A^G/N_{G/U}(\UN_U A))` onto)
+-- Proof length (~42 lines). Necessary: Cantor's intersection on the compact `A^G` with fibres
+-- that are cosets of the closed denominators `range(unLayerNorm A U)`; the closedness and
+-- nonemptiness inputs are already extracted (`unLayerNorm_range_isClosed`,
+-- `unSnakeTargetADiag_component_surjective`). What remains is the directedness / coherence
+-- bookkeeping shared with `unSnakeTargetDiagLinear_surjective` and `tateZeroDiag_surjective`; a
+-- generic "coherent diagonal with closed-coset fibres is onto" lemma would serve all three, but
+-- they live in three landed modules, so it is not extracted here. Not circular.
 theorem unSnakeTargetADiagLinear_surjective (A : Rep k G) (hlc : IsLevelCompact A) :
     Function.Surjective (unSnakeTargetADiagLinear A) := by
   let := invariantsTopology hlc
@@ -394,7 +364,8 @@ theorem unSnakeTargetADiagLinear_surjective (A : Rep k G) (hlc : IsLevelCompact 
   have hanti : ∀ {V U : OpenNormalSubgroup G}, V ≤ U → S V ⊆ S U := by
     intro V U h c hc
     simp only [hS, Set.mem_ofPred_eq] at hc ⊢
-    rw [← (unSnakeTargetADiagLinear A c).2 V U h, hc, y.2 V U h]
+    rw [← (mem_unSnakeTargetALimitSub A).1 (unSnakeTargetADiagLinear A c).2 V U h, hc,
+      (mem_unSnakeTargetALimitSub A).1 y.2 V U h]
   have hdir : Directed (· ⊇ ·) S :=
     fun U₁ U₂ => ⟨U₁ ⊓ U₂, hanti inf_le_left, hanti inf_le_right⟩
   have hne : ∀ U, (S U).Nonempty := by

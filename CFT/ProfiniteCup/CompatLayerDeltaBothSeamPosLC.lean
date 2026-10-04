@@ -93,7 +93,7 @@ to `TateCohomology.δ` through `finiteLayerConnecting_isoGroupCohomology`. -/
 -- `layer_pairing_squares`), then two object bridges `hgoal1`/`hgoal2`. The `profiniteLayerCup`
 -- restatements became `rw`. The bridges are degree-cast bookkeeping forced by
 -- `profiniteLayerCup`'s `toNat` casts (construction; a degree-cast API for it would shorten
--- them, as noted for `Compat.lean`). Not circular.
+-- them, as noted for `Compat.lean`; filed as task `port-profinitecup-l47-1-2`). Not circular.
 lemma profiniteLayerCup_delta_both_ses
     (S T : ShortComplex (Rep ℤ G)) (hT : T.ShortExact)
     (C : Rep ℤ G)

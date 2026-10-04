@@ -857,6 +857,26 @@ noncomputable def resLayerCoeffK (H : Subgroup G) (U : OpenNormalSubgroup G) :
     corLayerEquiv_coe, restrictionQuotientMap]
   rfl
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- **`resResSymmIso` cancels a pulled-back morphism** (API of `resResSymmIso`, the point at which
+its consumers rewrite instead of unfolding it): for `f : X ⟶ Res_{e.symm} M`, the composite
+`Res_e f ≫ (resResSymmIso e M).hom` has the underlying linear map of `f`. Stated at the morphism
+level, because the compatibility squares that consume it live on `(Rep.resFunctor e).obj _`
+carriers where the element form does not match. -/
+theorem resResSymmIso_resFunctor_map_comp_hom_toLinearMap {H₁ H₂ : Type u} [Group H₁]
+    [Group H₂] (e : H₁ ≃* H₂) (M : Rep k H₁) {X : Rep k H₂}
+    (f : X ⟶ Rep.res e.symm.toMonoidHom M) :
+    ((Rep.resFunctor e.toMonoidHom).map f ≫ (resResSymmIso e M).hom).hom.toLinearMap =
+      f.hom.toLinearMap := by
+  rw [resResSymmIso]; rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- The underlying linear map of `resLayerCoeffK` is the inclusion `A^U ↪ A^{H∩U}` (API of
+`resLayerCoeffK`). -/
+theorem resLayerCoeffK_hom_toLinearMap (H : Subgroup G) (U : OpenNormalSubgroup G) :
+    (resLayerCoeffK A H U).hom.toLinearMap = Submodule.inclusion invariants_le_res := by
+  rw [resLayerCoeffK]; rfl
+
 set_option backward.isDefEq.respectTransparency false in
 -- The statement's named `haveI` instance binder is unused by name; renaming it changes the
 -- `port-source` signature (rule 5, textual sigdiff), so the linter is silenced here.
@@ -893,9 +913,12 @@ theorem tateLayerRelabel_fixedInclRes_commute (H : Subgroup G) [CompactSpace H]
     (resResSymmIso (corLayerEquiv H (U : Subgroup G))
       (Rep.quotientToInvariants (Rep.res H.subtype A) ((U : Subgroup G).subgroupOf H)))
     (resLayerCoeffK A H U) fixedInclRes ?_ i).symm
-  -- Compatibility square: both legs are the underlying `A^U ↪ A^{H∩U}` inclusion.
+  -- Compatibility square: both legs are the underlying `A^U ↪ A^{H∩U}` inclusion. The
+  -- `resResSymmIso` / `resLayerCoeffK` legs rewrite by their API lemmas; the residual `rfl`
+  -- unfolds only `tateLayerRelabelIso` (its element API does not match on this carrier).
   apply Rep.hom_ext
   apply Representation.IntertwiningMap.ext
+  rw [resResSymmIso_resFunctor_map_comp_hom_toLinearMap, resLayerCoeffK_hom_toLinearMap]
   refine LinearMap.ext fun y => ?_
   rfl
 

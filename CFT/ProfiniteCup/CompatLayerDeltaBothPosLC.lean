@@ -181,8 +181,8 @@ graded-commutativity signs it introduces via `profiniteCupSwapped_graded_comm`. 
 -- Length (~150 lines): finite two-sided δ-Leibniz with the SES roles swapped, then two object
 -- bridges `hgoal1`/`hgoal2`. Extracted: `braided_pairing_squares` (+ `layer_pairing_squares`
 -- from `Compat.lean`), and the two `profiniteLayerCup` restatements became `rw`. The bridges
--- are degree-cast bookkeeping forced by `profiniteLayerCup`'s `toNat` casts (construction).
--- Not circular.
+-- are degree-cast bookkeeping forced by `profiniteLayerCup`'s `toNat` casts (construction;
+-- filed as task `port-profinitecup-l47-1-2`). Not circular.
 lemma profiniteLayerCup_delta_both_pos_neg_ses
     (S T : ShortComplex (Rep ℤ G)) (hT : T.ShortExact)
     (C : Rep ℤ G)

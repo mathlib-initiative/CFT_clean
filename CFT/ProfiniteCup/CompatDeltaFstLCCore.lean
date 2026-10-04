@@ -242,7 +242,8 @@ source-δ and `A''`-cup steps. -/
 -- Extracted here: the left pairing square `unLayerTensorPairing_sq_left` (the right one already
 -- was); the `profiniteLayerCup` restatement became `rw [profiniteLayerCup]`. What remains is
 -- the `.delta_left` application and its degree-cast bookkeeping (`hδ`, `hcast`), whose cost
--- is `profiniteLayerCup`'s `toNat`-cast type (construction; same diagnosis as `Compat.lean`).
+-- is `profiniteLayerCup`'s `toNat`-cast type (construction; same diagnosis as `Compat.lean`;
+-- filed as task `port-profinitecup-l47-1-2`, a degree-cast API for `profiniteLayerCup`).
 -- Not circular.
 lemma profiniteLayerCup_delta_fst_lc_core
     (B : Rep ℤ G) {SA SC : ShortComplex (Rep ℤ G)}

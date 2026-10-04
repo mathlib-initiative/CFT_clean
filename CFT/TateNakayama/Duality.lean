@@ -2036,6 +2036,36 @@ theorem phi0KerCompare_seam_cup_bridge {k : Type} [CommRing k] [DecidableEq G]
       (CFT.Foundations.tateCohomologyIsoNormQuotient (shiftDownShortComplex A).X₁).hom,
     tateH0ToTateZero_comp_normQuotient_hom_gen]
 
+set_option linter.unusedDecidableInType false in
+/-- The `phi0Pairing` half of `invariantsCup_evalPairingShiftDown_eq_phi0Pairing`, for a given
+seam lift `a` with `[a] = [ι(ā)(1)]`. Stated separately so that the existential's proof term is a
+plain anonymous constructor: inlined, its `.default` replay ran out of heartbeats (seamcheck
+`default-hb`, an undecided ours-blocked row). -/
+private theorem invariantsCup_evalPairingShiftDown_phi0Pairing_of_mk [DecidableEq G] (A : Rep ℤ G)
+    (F : ↥(((Rep.ihom A).obj (QZMod (G := G))).ρ.invariants))
+    (ā : @Representation.invariants ℤ G (shiftDownShortComplex A).X₁.V _ _ _
+        (shiftDownShortComplex A).X₁.hV2 (shiftDownShortComplex A).X₁.ρ)
+    (a : A.V) (ha : @Representation.norm ℤ G A.V _ _ _ _ A.hV2 A.ρ a = 0)
+    (hmk : Representation.Coinvariants.mk A.ρ a
+        = Representation.Coinvariants.mk A.ρ
+            ((Limits.kernel.ι (normHom A)).hom ā.1 1)) :
+      phi0Pairing A (QZMod (G := G)) F
+          ((CFT.Foundations.tateCohomologyNegOneIso A).hom.hom
+            (CFT.Foundations.tateNegOneClass A a ha))
+        = (Limits.kernel.ι (normHom (QZMod (G := G)))).hom
+            (((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom
+              (CFT.Cup.invariantsCup ((Rep.ihom A).obj QZMod) (shiftDownShortComplex A).X₁
+                (shiftDownShortComplex (QZMod (G := G))).X₁ (evalPairingShiftDown A)
+                ((groupCohomology.H0Iso ((Rep.ihom A).obj (QZMod (G := G)))).inv ⟨F.1, F.2⟩
+                  ⊗ₜ[ℤ]
+                  (groupCohomology.H0Iso (shiftDownShortComplex A).X₁).inv ā)) :
+                @Representation.invariants ℤ G (shiftDownShortComplex (QZMod (G := G))).X₁.V _ _ _
+                  (shiftDownShortComplex (QZMod (G := G))).X₁.hV2
+                  (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).1) 1 := by
+  rw [phi0Pairing_seam_value A (QZMod (G := G)) F a ha, hmk]
+  have hcup := congrFun (invariantsCup_evalPairingShiftDown_H0Iso_iota A F.1 F.2 ā) 1
+  rw [hcup, phi0Descend_apply_mk]
+
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
 -- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
@@ -2083,11 +2113,7 @@ theorem invariantsCup_evalPairingShiftDown_eq_phi0Pairing [DecidableEq G] (A : R
                   (shiftDownShortComplex (QZMod (G := G))).X₁.hV2
                   (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).1) 1 := by
   obtain ⟨a, ha, hδ, hmk⟩ := phi0KerCompare_seam_cup_bridge A ā
-  refine ⟨a, ha, hδ, ?_⟩
-  rw [phi0Pairing_seam_value A (QZMod (G := G)) F a ha, hmk]
-  have hcup := congrFun (invariantsCup_evalPairingShiftDown_H0Iso_iota A F.1 F.2 ā) 1
-  rw [hcup]
-  rfl
+  exact ⟨a, ha, hδ, invariantsCup_evalPairingShiftDown_phi0Pairing_of_mk A F ā a ha hmk⟩
 
 /-- **Norm-quotient-input `degree_zero` for the shifted `(0,0)` cup**
 (`tate-nakayama-1-1-1-1-1-2-3-2-1`; blueprint.tex `tn:duality-QZ`, "Case i = 0",

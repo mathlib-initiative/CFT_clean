@@ -441,7 +441,6 @@ private lemma profiniteLayerCup_fst_degree_reshape
   simp
 
 omit [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **UD-free positive-lc finite per-layer two-cup identity** (the named deliverable of
 `dual-5-2-2-4-3-compat-lc-3-1`; analog of
 `CFT.ProfiniteCup.profiniteLayerCup_evalDelta_two_term_sum_eq_zero`).
@@ -540,8 +539,7 @@ lemma profiniteLayerCup_evalDelta_two_term_sum_eq_zero_divisiblePos_lc
     hann hleft hright UA hA₁ hA₂ hA₃ m q hmq hm V hV hSD_V
   have kel := ConcreteCategory.congr_hom key (αV ⊗ₜ[ℤ] ahat_V)
   simp only [ModuleCat.hom_add, ModuleCat.hom_smul, LinearMap.add_apply, LinearMap.smul_apply,
-    ModuleCat.hom_zero, LinearMap.zero_apply, ModuleCat.comp_apply,
-    ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at kel
+    ModuleCat.hom_zero, LinearMap.zero_apply, ModuleCat.comp_apply] at kel
   -- Reshape the cupAlpha (first) summand's first-factor index `q → (q-1)+1`, matching
   -- the combinator's `((q-1)+1)`-indexed cup, then the goal is literally `kel`.
   rw [← profiniteLayerCup_fst_degree_reshape SA.X₁ (Cup.dualSC SA C).X₃ C
@@ -552,13 +550,6 @@ lemma profiniteLayerCup_evalDelta_two_term_sum_eq_zero_divisiblePos_lc
       ahat_V]
   exact kel
 
--- `respectTransparency false`: the seam peel composes the limit projection
--- `tateProfiniteπ SA.X₃ 0 … V` (codomain `tateCohomology (Rep.quotientToInvariants SA.X₃ V) 0`)
--- with the finite seam boundary `tateδ (layerShortExact …) 0` (domain
--- `tateCohomology (SA.map (quotientToInvariantsFunctor V)).X₃ 0`); the two layer objects
--- are definitionally equal but not syntactically, so the composition in the arrow
--- identity `harrow` needs the higher defeq transparency (mirroring `tateProfiniteδSeam_peel`).
-set_option backward.isDefEq.respectTransparency false in
 /-- **Second-cup layer peel (`cupAlpha`), SEAM branch (`m = 1`, both factors positive).**
 
 The `m = 1` leaf of the positive-lc `cupAlpha` peel (child
@@ -584,6 +575,9 @@ chain them. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) (second-cup layer peel, SEAM m=1, both positive)
 -- blueprint.tex cup:delta-both-tate (a) (seam connecting map δSeam, degree 0→1)
 -- blueprint.tex profinite-cohom:tate-les (seam i = 0: L1 peel of `tateProfiniteδSeam`)
+-- Length (~50 lines): necessary -- the seam-branch cup peel: the swapped-cup characterization,
+-- the seam connecting-map peel and the degree reshape are cited lemmas; the remaining lines are
+-- the explicit arrow identity `harrow` the `simp`/`rw` chain needs. No reusable lemma; direct.
 private lemma cupAlpha_layer_peel_seam
     (SA : ShortComplex (Rep ℤ G)) (hSA : SA.ShortExact) (C : Rep ℤ G)
     (UA : OpenNormalSubgroup G)
@@ -675,7 +669,6 @@ private lemma cupAlpha_layer_peel_seam
   exact hp
 
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`prop:profinite-cup-compat` (v'-β), UD-free level-compact form** — two-sided
 δ-compatibility for the evaluation pairing, free-resolution / torsion-`A''`
 branch, POSITIVE regime `1 ≤ m`, with the dual-side connecting map stated
@@ -708,6 +701,9 @@ The degree bridge `(m+1)+(q-1) = m+q` on the first cup is carried by `eqToHom`. 
 -- blueprint.tex cf:tate-les-lc (ii)/(iii) / profinite-cohom:tate-les (i ≥ 1)
 --  (UD-free discrete positive connecting map of the level-compact dual sequence)
 -- blueprint.tex dual:abstract (ii) Step 3 (pos δ-rung coupled cup identity)
+-- Length (~47 lines, 33 of code): one `refine` of `profiniteCup_delta_both_posDisc_neg` and the
+-- three commuting squares from `evalPairing_pre`, as in `Compat.lean`'s Z-free sibling; the
+-- unused port-source hypotheses are marked used. Necessary; not circular.
 theorem profiniteCup_compat_evalDelta_divisiblePos_lc
     (SA : ShortComplex (Rep ℤ G)) (hSA : SA.ShortExact) (C : Rep ℤ G)
     -- global dual SES exactness (concrete content of `Ext¹_ℤ(A'',C)=0`; the consumer

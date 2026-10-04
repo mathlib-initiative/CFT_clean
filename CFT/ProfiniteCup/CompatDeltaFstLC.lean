@@ -137,7 +137,15 @@ theorem tateProfiniteπ_cast (A : Rep ℤ G) {a b : ℤ} (hab : a = b)
 -- `(unUnivNormFamily A).flexibilityLimitπ`, and that the cofinal-subcategory object
 -- `⟨V, hVsurj⟩` deflates to `V`.
 -- blueprint.tex cf:tate-les-lc(i) (level-U peel of the connecting map δⁱ⁻¹, RHS descent core)
-set_option backward.isDefEq.respectTransparency false in
+-- Length (~120 lines): intrinsic -- two branches (`i < 0`, `i = 0`), each one cited peel lemma
+-- (`tateδLESNeg_comp_π` / `tateδLESZero_comp_π`) and one cited finite-layer bridge
+-- (`unSurjColumnδFlex'_comp_inclusion_eq_tateδ'` / `unSnakeδFactored_zero_bridge_eq_tateδ`).
+-- Most of the length is the explicit types of `hpeel'`, `hpeelZ`, `hbridgeZ`: they restate the
+-- cited lemmas at the plain level `V`, where the lemmas are stated at the cofinal object
+-- `(unNormImageSurjProperty …).ι.obj ⟨V, hVsurj⟩` over `unUnivNormFamily`; dropping the ascriptions
+-- breaks the next `rw` ("did not find an occurrence of the pattern", checked). Extraction: the
+-- fix is plain-`V` corollaries of those ClassFormations lemmas (task `port-profinitecup-l48-1-1`),
+-- not a lemma local to this proof. Strategy direct, not circular.
 theorem profiniteCup_hπR_core
     (SA : ShortComplex (Rep ℤ G)) (hSA : SA.ShortExact)
     (hA' : CFT.ClassFormations.IsLevelCompact SA.X₁)
@@ -232,14 +240,7 @@ theorem profiniteCup_hπR_core
           (CFT.Foundations.shortExact_function_exact hSA)
           ((Rep.mono_iff_injective _).1 hSA.mono_f)
           hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega) (by omega) ⟨V, hVsurj⟩
-      have hcoh :
-          tateProfiniteπ SA.X₁ ((i - 1) + 1) (by omega) V
-              ≫ eqToHom (show
-                  tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) ((i - 1) + 1)
-                    = tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i by
-                  rw [show (i - 1) + 1 = i from by ring])
-            = eqToHom (by rw [show (i - 1) + 1 = i from by ring])
-              ≫ tateProfiniteπ SA.X₁ i hi V :=
+      have hcoh :=
         tateProfiniteπ_cast SA.X₁ (show (i - 1) + 1 = i from by ring) (by omega) hi V
       rw [hdN, hnR,
         CFT.ClassFormations.tateδLES_of_lt SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
@@ -301,6 +302,328 @@ theorem profiniteCup_hπR_core
       simp
   rw [← tateProfiniteπ_comp_transition SA.X₁ i hi hVUsub, reassoc_of% hcore]
 
+omit [TotallyDisconnectedSpace G] in
+/-- **Coprojection collapse along an inflation** (the colimit cocone law for the
+positive-degree coprojections): for `V ≤ U`, the finite-layer inflation `U → V` followed by the
+level-`V` coprojection `tateProfiniteι X n hn V` is the level-`U` coprojection. -/
+-- blueprint.tex profinite-cohom:colim (cocone law of the inflation direct system)
+private lemma inflationMap_comp_tateProfiniteι (X : Rep ℤ G) (n : ℤ) (hn : ¬ n ≤ 0)
+    {V U : OpenNormalSubgroup G} (hVU : V ≤ U) (hVUsub : (V : Subgroup G) ≤ (U : Subgroup G)) :
+    inflationMap (A := X) hVUsub n.toNat ≫ tateProfiniteι X n hn V = tateProfiniteι X n hn U := by
+  rw [show inflationMap (A := X) hVUsub n.toNat
+        = (finiteLayerSystem X n.toNat).map (homOfLE hVU).op from rfl,
+    tateProfiniteι, tateProfiniteι]
+  exact colimit.w_assoc (finiteLayerSystem X n.toNat) (homOfLE hVU).op _
+
+/-- **LHS one-sided descent** of `profiniteCup_compat_delta_fst_lc_perU_fine` (extracted
+from its proof): the goal's LHS descends through the prefix
+`descentNeg ⊗ inflationMap` to the core's LHS composite at the cofinal level `V`,
+post-composed with the target coprojection `tateProfiniteι SC.X₁ (i+m) V`.  Content:
+flexibility-projection factorization of `tateProfiniteπ SA.X₃ (i-1) U`, the cup-`U→V`
+deflation square on `φ''`, `finiteLayerConnectingNatTrans` `U↔V` naturality, and the
+`inflationMap ≫ ι_U = ι_V` colimit collapse. -/
+-- blueprint.tex prop:profinite-cup-compat (iv) (LHS cofinal descent, level-compact branch)
+-- Length (~110 lines, 85 of code): extracted, with `…_descentR`, from the 336-line proof of
+-- `profiniteCup_compat_delta_fst_lc_perU_fine`; the shared coprojection collapse became
+-- `inflationMap_comp_tateProfiniteι`. What remains is four route steps (flexibility
+-- factorization `hπ`, deflation square `hdefl`, connecting-map naturality `hconn`, target tail
+-- `htail`), each a cited lemma plus the explicit intermediate equality the next `rw` needs; none
+-- recurs elsewhere. Not circular (the core `profiniteLayerCup_delta_fst_lc_core` is not used here).
+private lemma profiniteCup_compat_delta_fst_lc_perU_fine_descentL
+    (B : Rep ℤ G) (SA SC : ShortComplex (Rep ℤ G)) (hSC : SC.ShortExact)
+    (φ'' : SA.X₃ ⊗ B ⟶ SC.X₃) (hA'' : CFT.ClassFormations.IsLevelCompact SA.X₃)
+    (UC : OpenNormalSubgroup G)
+    (hC₁ : IsFixedBy SC.X₁ (UC : Subgroup G)) (hC₂ : IsFixedBy SC.X₂ (UC : Subgroup G))
+    (hC₃ : IsFixedBy SC.X₃ (UC : Subgroup G))
+    (i m : ℤ) (hi : i ≤ 0) (hm : 1 ≤ m) (hq : 1 ≤ (i - 1) + m)
+    (U V : OpenNormalSubgroup G) (hUC : U ≤ UC) (hVU : V ≤ U) (hVC : V ≤ UC)
+    (hVUsub : (V : Subgroup G) ≤ (U : Subgroup G)) :
+    MonoidalCategory.tensorHom (tateProfiniteπ SA.X₃ (i - 1) (by omega) U)
+          (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat)) ≫
+        profiniteLayerCup SA.X₃ B SC.X₃ φ'' (i - 1) m hm hq U ≫
+          ((finiteLayerConnectingNatTrans SC hSC UC hC₁ hC₂ hC₃ ((i - 1) + m) hq).app
+                (Opposite.op ⟨U, hUC⟩) ≫
+              tateProfiniteι SC.X₁ ((i - 1) + m + 1) (by omega) U) ≫
+            eqToHom (by rw [show ((i - 1) + m) + 1 = i + m from by ring])
+      = (MonoidalCategory.tensorHom
+            ((CFT.ClassFormations.flexibility hA'' (CFT.ClassFormations.univNormFamily SA.X₃)
+                  (fun W => CFT.ClassFormations.layerUniversalNorms_isClosed hA'' W)
+                  (show (i - 1) ≤ -1 by omega)).hom
+              ≫ (CFT.ClassFormations.univNormFamily SA.X₃).flexibilityLimitπ (i - 1) (by omega) V)
+            (inflationMap (A := B) hVUsub m.toNat)) ≫
+          (MonoidalCategory.tensorHom
+              ((tateCohomologyFunctor (i - 1)).map
+                (CFT.ClassFormations.layerUniversalNormsSubtype SA.X₃ V))
+              (𝟙 (groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat)) ≫
+            profiniteLayerCup SA.X₃ B SC.X₃ φ'' (i - 1) m hm hq V ≫
+              (finiteLayerConnectingNatTrans SC hSC UC hC₁ hC₂ hC₃ ((i - 1) + m) hq).app
+                  (Opposite.op ⟨V, hVC⟩) ≫
+                eqToHom (congrArg
+                  (fun d : ℤ => groupCohomology (Rep.quotientToInvariants SC.X₁ (V : Subgroup G))
+                      d.toNat)
+                  (show ((i - 1) + m) + 1 = i + m by ring))) ≫
+            tateProfiniteι SC.X₁ (i + m) (by omega) V := by
+  set descentNeg :
+      tateProfinite SA.X₃ (i - 1) ⟶
+        (tateCohomologyFunctor (i - 1)).obj
+          (CFT.ClassFormations.layerUniversalNormsRep SA.X₃ V) :=
+    (CFT.ClassFormations.flexibility hA'' (CFT.ClassFormations.univNormFamily SA.X₃)
+          (fun W => CFT.ClassFormations.layerUniversalNorms_isClosed hA'' W)
+          (show (i - 1) ≤ -1 by omega)).hom
+      ≫ (CFT.ClassFormations.univNormFamily SA.X₃).flexibilityLimitπ (i - 1)
+          (by omega) V with hdescentNeg
+  set pref :
+      tateProfinite SA.X₃ (i - 1) ⊗
+          groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat ⟶
+        (tateCohomologyFunctor (i - 1)).obj
+            (CFT.ClassFormations.layerUniversalNormsRep SA.X₃ V) ⊗
+          groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat :=
+    MonoidalCategory.tensorHom descentNeg (inflationMap (A := B) hVUsub m.toNat)
+    with hpref
+  -- ROUTE step 1 (negative-source flexibility factorization): the session-10
+  -- in-file helper `tateProfiniteπ_eq_flexibility_univNormLayer_transition`
+  -- recovers `tateProfiniteπ SA.X₃ (i-1) U` from `descentNeg`, the layer
+  -- inclusion `map(subtype)` and the `SA.X₃`-transition `V → U`.
+  have hπ :
+      (descentNeg ≫ (tateCohomologyFunctor (i - 1)).map
+            (CFT.ClassFormations.layerUniversalNormsSubtype SA.X₃ V)) ≫
+          tateProfiniteTransition SA.X₃ hVUsub (i - 1) (by omega)
+        = tateProfiniteπ SA.X₃ (i - 1) (by omega) U := by
+    have h := tateProfiniteπ_eq_flexibility_univNormLayer_transition SA.X₃ hA'' (i - 1)
+      (by omega) hVUsub
+    simp only [Category.assoc] at h
+    rw [hdescentNeg]
+    simp only [Category.assoc]
+    exact h
+  -- ROUTE step 2 (cup `U→V` deflation on `φ''`): the finite-layer deflation–cup
+  -- square relates `(𝟙 ⊗ inflationMap) ≫ cup'' V` and
+  -- `(transition ⊗ 𝟙) ≫ cup'' U ≫ inflationMap`.
+  have hdefl := profiniteLayerCup_deflation_square (A := SA.X₃) (B := B) SC.X₃ φ''
+    (i - 1) m (by omega) hm hq hVUsub
+  -- Coefficient-side descent (steps 1+2 combined): the negative-source prefix
+  -- `pref` post-composed with `(map(subtype) ⊗ 𝟙) ≫ cup'' V` descends to the
+  -- level-`U` composite `(π ⊗ 𝟙) ≫ cup'' U ≫ inflationMap(SC.X₃)`.
+  have hstep :
+      MonoidalCategory.tensorHom descentNeg (inflationMap (A := B) hVUsub m.toNat) ≫
+          MonoidalCategory.tensorHom
+            ((tateCohomologyFunctor (i - 1)).map
+              (CFT.ClassFormations.layerUniversalNormsSubtype SA.X₃ V))
+            (𝟙 (groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat)) ≫
+          profiniteLayerCup SA.X₃ B SC.X₃ φ'' (i - 1) m hm hq V
+        = MonoidalCategory.tensorHom (tateProfiniteπ SA.X₃ (i - 1) (by omega) U)
+            (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat)) ≫
+          profiniteLayerCup SA.X₃ B SC.X₃ φ'' (i - 1) m hm hq U ≫
+            inflationMap (A := SC.X₃) hVUsub ((i - 1) + m).toNat := by
+    rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id]
+    rw [show MonoidalCategory.tensorHom
+            (descentNeg ≫ (tateCohomologyFunctor (i - 1)).map
+              (CFT.ClassFormations.layerUniversalNormsSubtype SA.X₃ V))
+            (inflationMap (A := B) hVUsub m.toNat)
+          = MonoidalCategory.tensorHom
+              (descentNeg ≫ (tateCohomologyFunctor (i - 1)).map
+                (CFT.ClassFormations.layerUniversalNormsSubtype SA.X₃ V))
+              (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat))
+            ≫ MonoidalCategory.tensorHom
+                (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₃ (V : Subgroup G)) (i - 1)))
+                (inflationMap (A := B) hVUsub m.toNat) from by
+        rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]]
+    rw [Category.assoc, hdefl, ← Category.assoc,
+      MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, hπ]
+  -- ROUTE step 3 (target `finiteLayerConnectingNatTrans` `U ↔ V` naturality):
+  -- the connecting nat. transf. commutes with the `SC.X₃`/`SC.X₁` inflations.
+  have hconn :
+      inflationMap (A := SC.X₃) hVUsub ((i - 1) + m).toNat ≫
+          (finiteLayerConnectingNatTrans SC hSC UC hC₁ hC₂ hC₃ ((i - 1) + m) hq).app
+            (Opposite.op ⟨V, hVC⟩)
+        = (finiteLayerConnectingNatTrans SC hSC UC hC₁ hC₂ hC₃ ((i - 1) + m) hq).app
+            (Opposite.op ⟨U, hUC⟩) ≫
+          inflationMap (A := SC.X₁) hVUsub ((i - 1) + m + 1).toNat := by
+    exact (finiteLayerConnectingNatTrans SC hSC UC hC₁ hC₂ hC₃ ((i - 1) + m) hq).naturality
+      (homOfLE (show (⟨V, hVC⟩ : {W : OpenNormalSubgroup G // W ≤ UC}) ≤ ⟨U, hUC⟩
+        from hVU)).op
+  -- ROUTE step 4 (target coprojection collapse): `inflationMap ≫ ι_V = ι_U`
+  -- (colimit cocone law), `inflationMap_comp_tateProfiniteι`.
+  have hιcollapse :=
+    inflationMap_comp_tateProfiniteι SC.X₁ ((i - 1) + m + 1) (by omega) hVU hVUsub
+  -- Target-tail identity (canonical `congrArg`-form `eqToHom`s so that the
+  -- coprojection degree cast matches the `by rw` casts in the goal, as in the
+  -- f.g. mirror): expand the `U`-coprojection through the inflation (`← hιcollapse`),
+  -- reassociate, and slide the `((i-1)+m)+1 = i+m` degree cast past the
+  -- `V`-coprojection (`tateProfiniteι_deg_cast`, forward).
+  have htail :
+      tateProfiniteι SC.X₁ ((i - 1) + m + 1) (by omega) U ≫
+          eqToHom (congrArg (tateProfinite SC.X₁)
+            (show ((i - 1) + m) + 1 = i + m by ring))
+        = inflationMap (A := SC.X₁) hVUsub ((i - 1) + m + 1).toNat ≫
+            eqToHom (congrArg
+              (fun d : ℤ => groupCohomology (Rep.quotientToInvariants SC.X₁ (V : Subgroup G))
+                  d.toNat)
+              (show ((i - 1) + m) + 1 = i + m by ring)) ≫
+            tateProfiniteι SC.X₁ (i + m) (by omega) V := by
+    rw [← hιcollapse, Category.assoc,
+      tateProfiniteι_deg_cast SC.X₁ (show ((i - 1) + m) + 1 = i + m from by ring)
+        (by omega) (by omega) V]
+  -- Assemble: unfold `pref`, descend the coefficient side (`hstep`), commute the
+  -- target connecting map (`hconn`), and close with the target-tail identity.
+  rw [hpref]
+  simp only [Category.assoc]
+  rw [reassoc_of% hstep, reassoc_of% hconn]
+  -- Reassociate the `(conn_U ≫ inflationMap) ≫ …` seam produced by `reassoc_of%`
+  -- through the `restrictedFiniteLayerSystem`–`groupCohomology` object defeq, then
+  -- rewrite the target tail (`← htail`); the residual `eqToHom` recast closes by proof irrelevance.
+  rw [← htail]
+
+/-- **RHS one-sided descent** of `profiniteCup_compat_delta_fst_lc_perU_fine` (extracted
+from its proof): the goal's RHS descends through the same prefix
+`descentNeg ⊗ inflationMap` to the core's RHS composite at `V`, post-composed with
+`tateProfiniteι SC.X₁ (i+m) V`.  Content: the negative peel of
+`tateδLES ≫ tateProfiniteπ SA.X₁ i U` to the cofinal `V` (`profiniteCup_hπR_core`) and
+the cup-`U→V` deflation square on `φ'`. -/
+-- blueprint.tex prop:profinite-cup-compat (iv) (RHS cofinal descent, level-compact branch)
+-- Length (~90 lines): extracted from `profiniteCup_compat_delta_fst_lc_perU_fine` (see
+-- `…_descentL`); the peel/bridge core is `profiniteCup_hπR_core`, the rest is the deflation
+-- square on `φ'` and the coprojection collapse, each cited. Necessary; not circular.
+private lemma profiniteCup_compat_delta_fst_lc_perU_fine_descentR
+    (B : Rep ℤ G) (SA SC : ShortComplex (Rep ℤ G)) (hSA : SA.ShortExact)
+    (φ' : SA.X₁ ⊗ B ⟶ SC.X₁)
+    (hA' : CFT.ClassFormations.IsLevelCompact SA.X₁)
+    (hAmid : CFT.ClassFormations.IsLevelCompact SA.X₂)
+    (hA'' : CFT.ClassFormations.IsLevelCompact SA.X₃)
+    (hcf : CFT.ClassFormations.IsContinuousFixedMap hA' hAmid SA.f)
+    (hcg : CFT.ClassFormations.IsContinuousFixedMap hAmid hA'' SA.g)
+    (hLC : CFT.ClassFormations.UNSurjHyp SA.X₂ SA.X₃ SA.g)
+    (i m : ℤ) (hi : i ≤ 0) (hm : 1 ≤ m) (hq : 1 ≤ (i - 1) + m)
+    (U V : OpenNormalSubgroup G) (hVU : V ≤ U)
+    (hVsurj : CFT.ClassFormations.UNNormImageSurjAt SA.X₂ SA.X₃ SA.g V)
+    (hVUsub : (V : Subgroup G) ≤ (U : Subgroup G)) :
+    MonoidalCategory.tensorHom
+          (CFT.ClassFormations.tateδLES SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
+              (CFT.Foundations.shortExact_function_exact hSA)
+              ((Rep.mono_iff_injective SA.f).1 hSA.mono_f)
+              hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega) ≫
+            eqToHom (by rw [show (i - 1) + 1 = i from by ring]) ≫
+              tateProfiniteπ SA.X₁ i hi U)
+          (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat)) ≫
+        profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) U ≫
+          tateProfiniteι SC.X₁ (i + m) (by omega) U
+      = (MonoidalCategory.tensorHom
+            ((CFT.ClassFormations.flexibility hA'' (CFT.ClassFormations.univNormFamily SA.X₃)
+                  (fun W => CFT.ClassFormations.layerUniversalNorms_isClosed hA'' W)
+                  (show (i - 1) ≤ -1 by omega)).hom
+              ≫ (CFT.ClassFormations.univNormFamily SA.X₃).flexibilityLimitπ (i - 1) (by omega) V)
+            (inflationMap (A := B) hVUsub m.toNat)) ≫
+          (MonoidalCategory.tensorHom
+              (TateCohomology.δ
+                    (CFT.ClassFormations.unSurjColumn_shortExact SA.X₂ SA.X₃ SA.g V hVsurj)
+                    (i - 1) ≫
+                  (tateCohomologyFunctor ((i - 1) + 1)).map
+                    ((CFT.ClassFormations.unSurjColumnResidualLayerRepIso SA.X₁ SA.X₂ SA.X₃
+                        SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
+                        ((Rep.mono_iff_injective _).1 hSA.mono_f) V).inv ≫
+                      (CFT.ClassFormations.flexibleFamilyResidual SA.X₁ SA.X₂ SA.X₃ SA.f SA.g
+                        SA.zero (CFT.Foundations.shortExact_function_exact hSA)
+                        ((Rep.mono_iff_injective _).1 hSA.mono_f)).inclusion V) ≫
+                  eqToHom (show
+                      tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G))
+                          ((i - 1) + 1)
+                        = tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i by
+                      rw [show (i - 1) + 1 = i from by ring]))
+              (𝟙 (groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat)) ≫
+            profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) V) ≫
+            tateProfiniteι SC.X₁ (i + m) (by omega) V := by
+  set descentNeg :
+      tateProfinite SA.X₃ (i - 1) ⟶
+        (tateCohomologyFunctor (i - 1)).obj
+          (CFT.ClassFormations.layerUniversalNormsRep SA.X₃ V) :=
+    (CFT.ClassFormations.flexibility hA'' (CFT.ClassFormations.univNormFamily SA.X₃)
+          (fun W => CFT.ClassFormations.layerUniversalNorms_isClosed hA'' W)
+          (show (i - 1) ≤ -1 by omega)).hom
+      ≫ (CFT.ClassFormations.univNormFamily SA.X₃).flexibilityLimitπ (i - 1)
+          (by omega) V with hdescentNeg
+  set pref :
+      tateProfinite SA.X₃ (i - 1) ⊗
+          groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat ⟶
+        (tateCohomologyFunctor (i - 1)).obj
+            (CFT.ClassFormations.layerUniversalNormsRep SA.X₃ V) ⊗
+          groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat :=
+    MonoidalCategory.tensorHom descentNeg (inflationMap (A := B) hVUsub m.toNat)
+    with hpref
+  -- Fold the RHS negative-connecting-map representative at `V` (the core's neg rep).
+  set negRep :
+      (tateCohomologyFunctor (i - 1)).obj
+          (CFT.ClassFormations.layerUniversalNormsRep SA.X₃ V) ⟶
+        tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i :=
+    TateCohomology.δ
+          (CFT.ClassFormations.unSurjColumn_shortExact SA.X₂ SA.X₃ SA.g V hVsurj)
+          (i - 1) ≫
+        (tateCohomologyFunctor ((i - 1) + 1)).map
+          ((CFT.ClassFormations.unSurjColumnResidualLayerRepIso SA.X₁ SA.X₂ SA.X₃
+              SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
+              ((Rep.mono_iff_injective _).1 hSA.mono_f) V).inv ≫
+            (CFT.ClassFormations.flexibleFamilyResidual SA.X₁ SA.X₂ SA.X₃ SA.f SA.g
+              SA.zero (CFT.Foundations.shortExact_function_exact hSA)
+              ((Rep.mono_iff_injective _).1 hSA.mono_f)).inclusion V) ≫
+        eqToHom (show
+            tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G))
+                ((i - 1) + 1)
+              = tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i by
+            rw [show (i - 1) + 1 = i from by ring]) with hnegRep
+  -- ROUTE steps 1–3 (connecting-map peel + finite-layer bridge + descentNeg
+  -- reconciliation) — deferred to the child `-2-6-1`.  The negative descent
+  -- prefix `descentNeg`, post-composed with the core neg representative `negRep`
+  -- and the `SA.X₁`-transition `V → U`, recovers the goal's peeled negative side
+  -- `tateδLES ≫ e ≫ π_{SA.X₁ i} U`.  This is the genuine peel/bridge core: on
+  -- `i ≤ -1` via `tateδLESNeg_comp_π` + the `-2-1` bridge, on `i = 0` via
+  -- `tateδLESZero_comp_π` + the `-2-4` bridge; both fold into the SAME `negRep`.
+  have hπR :
+      descentNeg ≫ negRep ≫ tateProfiniteTransition SA.X₁ hVUsub i hi
+        = CFT.ClassFormations.tateδLES SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
+              (CFT.Foundations.shortExact_function_exact hSA)
+              ((Rep.mono_iff_injective SA.f).1 hSA.mono_f)
+              hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega) ≫
+            eqToHom (by rw [show (i - 1) + 1 = i from by ring]) ≫
+              tateProfiniteπ SA.X₁ i hi U := by
+    exact profiniteCup_hπR_core SA hSA hA' hAmid hA'' hcf hcg hLC i hi V U hVsurj hVUsub
+  -- ROUTE step 4 (cup `U→V` deflation square on `φ'`).
+  have hdefl := profiniteLayerCup_deflation_square (A := SA.X₁) (B := B) SC.X₁ φ'
+    i m hi hm (by omega) hVUsub
+  -- Coefficient descent (steps 1–4 combined): `pref ≫ (negRep ⊗ 𝟙_V) ≫ cup' V`
+  -- descends to the level-`U` composite
+  -- `((tateδLES ≫ e ≫ π_U) ⊗ 𝟙_U) ≫ cup' U ≫ inflationMap(SC.X₁)`.
+  have hstep :
+      pref ≫
+          MonoidalCategory.tensorHom negRep
+            (𝟙 (groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat)) ≫
+          profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) V
+        = MonoidalCategory.tensorHom
+            (CFT.ClassFormations.tateδLES SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
+                (CFT.Foundations.shortExact_function_exact hSA)
+                ((Rep.mono_iff_injective SA.f).1 hSA.mono_f)
+                hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega) ≫
+              eqToHom (by rw [show (i - 1) + 1 = i from by ring]) ≫
+                tateProfiniteπ SA.X₁ i hi U)
+            (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat)) ≫
+          profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) U ≫
+            inflationMap (A := SC.X₁) hVUsub (i + m).toNat := by
+    rw [hpref, MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id]
+    rw [show MonoidalCategory.tensorHom (descentNeg ≫ negRep)
+            (inflationMap (A := B) hVUsub m.toNat)
+          = MonoidalCategory.tensorHom (descentNeg ≫ negRep)
+              (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat))
+            ≫ MonoidalCategory.tensorHom
+                (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i))
+                (inflationMap (A := B) hVUsub m.toNat) from by
+        rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]]
+    rw [Category.assoc, hdefl, ← Category.assoc,
+      MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.assoc, hπR]
+  -- ROUTE step 4 (target coprojection collapse): `inflationMap ≫ ι_V = ι_U`
+  -- (colimit cocone law), as in `…_descentL`.
+  have hιcollapse := inflationMap_comp_tateProfiniteι SC.X₁ (i + m) (by omega) hVU hVUsub
+  -- Assemble: descend the coefficient side (`hstep`), then collapse the target
+  -- inflation against the `SC.X₁` coprojection (`hιcollapse`).
+  simp only [Category.assoc]
+  rw [reassoc_of% hstep, hιcollapse]
+
 -- blueprint.tex prop:profinite-cup-compat (iv)
 -- (first-variable δ-compatibility, level-compact LES; q ≥ 2)
 -- **Per-layer kernel** of `profiniteCup_compat_delta_fst_lc`: the same identity
@@ -330,12 +653,9 @@ theorem profiniteCup_hπR_core
 -- (there is no `UA` here: the negative side is the level-compact universal-norm
 -- sequence, whose finite-layer representative is threaded internally by the
 -- fine-level proof rather than read off at a fixed trivializing level).
--- `respectTransparency false`: in the `hL` target-tail assembly the
--- `finiteLayerConnectingNatTrans` component's codomain `(restrictedFiniteLayerSystem
--- …).obj` and the coprojection domain `groupCohomology (Rep.quotientToInvariants SC.X₁ …)` are
--- definitionally—but not syntactically—equal; the higher defeq transparency lets the
--- reassociating `simp`/`rw` see through that seam (as in `Compat.lean`).
-set_option backward.isDefEq.respectTransparency false in
+-- Length (~70 lines, 33 of code): the pairing/δ peels on both sides, the choice of the cofinal
+-- `V`, then the two extracted one-sided descents and the core. Was 336 lines; the descents
+-- (`…_descentL`, `…_descentR`) and `inflationMap_comp_tateProfiniteι` were extracted. Necessary.
 theorem profiniteCup_compat_delta_fst_lc_perU_fine
     (B : Rep ℤ G) (SA SC : ShortComplex (Rep ℤ G))
     (hSA : SA.ShortExact) (hSC : SC.ShortExact)
@@ -440,281 +760,13 @@ theorem profiniteCup_compat_delta_fst_lc_perU_fine
   have hVUsub : (V : Subgroup G) ≤ (U : Subgroup G) := by exact_mod_cast hVU
   have hVC : V ≤ UC := le_trans hVU hUC
   have : (V : Subgroup G).Normal := V.isNormal'
-  -- The common negative-source descent map `tateProfinite SA.X₃ (i-1) ⟶ Ĥ^{i-1}(\UN_V(SA.X₃))`:
-  -- flexibility iso followed by the universal-norm flexibility-limit projection at `V`.
-  -- This is the coefficient prefix that lands the goal's negative-limit factor on the
-  -- core's `\UN`-layer domain (session-10 helper
-  -- `tateProfiniteπ_eq_flexibility_univNormLayer_transition` is `descentNeg ≫ map(subtype) ≫
-  -- transition = tateProfiniteπ`); tensored with the `B`-inflation `V ← U` on the
-  -- positive factor, it is the exact domain-reconciling prefix that makes both goal
-  -- sides post-composable with the core (resolving the session-9 domain mismatch:
-  -- the two one-sided descents below carry this prefix, so they are type-correct).
-  set descentNeg :
-      tateProfinite SA.X₃ (i - 1) ⟶
-        (tateCohomologyFunctor (i - 1)).obj
-          (CFT.ClassFormations.layerUniversalNormsRep SA.X₃ V) :=
-    (CFT.ClassFormations.flexibility hA'' (CFT.ClassFormations.univNormFamily SA.X₃)
-          (fun W => CFT.ClassFormations.layerUniversalNorms_isClosed hA'' W)
-          (show (i - 1) ≤ -1 by omega)).hom
-      ≫ (CFT.ClassFormations.univNormFamily SA.X₃).flexibilityLimitπ (i - 1)
-          (by omega) V with hdescentNeg
-  set pref :
-      tateProfinite SA.X₃ (i - 1) ⊗
-          groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat ⟶
-        (tateCohomologyFunctor (i - 1)).obj
-            (CFT.ClassFormations.layerUniversalNormsRep SA.X₃ V) ⊗
-          groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat :=
-    MonoidalCategory.tensorHom descentNeg (inflationMap (A := B) hVUsub m.toNat)
-    with hpref
-  -- **LHS one-sided descent** (proof: `profinite-cup-8-6-1-1-2-5`): the goal's LHS
-  -- descends through the `pref` prefix to the core's LHS composite at `V`,
-  -- post-composed with the target coprojection `tateProfiniteι SC.X₁ (i+m) V`.
-  -- Content: flexibility-projection factorization of `tateProfiniteπ SA.X₃ (i-1) U`
-  -- (session-10 helper), cup-`U→V` deflation square on `φ''`, `finiteLayerConnectingNatTrans`
-  -- `U↔V` naturality, and the `inflationMap ≫ ι_U = ι_V` colimit collapse.
-  have hL :
-      MonoidalCategory.tensorHom (tateProfiniteπ SA.X₃ (i - 1) (by omega) U)
-            (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat)) ≫
-          profiniteLayerCup SA.X₃ B SC.X₃ φ'' (i - 1) m hm hq U ≫
-            ((finiteLayerConnectingNatTrans SC hSC UC hC₁ hC₂ hC₃ ((i - 1) + m) hq).app
-                  (Opposite.op ⟨U, hUC⟩) ≫
-                tateProfiniteι SC.X₁ ((i - 1) + m + 1) (by omega) U) ≫
-              eqToHom (by rw [show ((i - 1) + m) + 1 = i + m from by ring])
-        = pref ≫
-            (MonoidalCategory.tensorHom
-                ((tateCohomologyFunctor (i - 1)).map
-                  (CFT.ClassFormations.layerUniversalNormsSubtype SA.X₃ V))
-                (𝟙 (groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat)) ≫
-              profiniteLayerCup SA.X₃ B SC.X₃ φ'' (i - 1) m hm hq V ≫
-                (finiteLayerConnectingNatTrans SC hSC UC hC₁ hC₂ hC₃ ((i - 1) + m) hq).app
-                    (Opposite.op ⟨V, hVC⟩) ≫
-                  eqToHom (congrArg
-                    (fun d : ℤ => groupCohomology (Rep.quotientToInvariants SC.X₁ (V : Subgroup G))
-                        d.toNat)
-                    (show ((i - 1) + m) + 1 = i + m by ring))) ≫
-              tateProfiniteι SC.X₁ (i + m) (by omega) V := by
-    -- ROUTE step 1 (negative-source flexibility factorization): the session-10
-    -- in-file helper `tateProfiniteπ_eq_flexibility_univNormLayer_transition`
-    -- recovers `tateProfiniteπ SA.X₃ (i-1) U` from `descentNeg`, the layer
-    -- inclusion `map(subtype)` and the `SA.X₃`-transition `V → U`.
-    have hπ :
-        (descentNeg ≫ (tateCohomologyFunctor (i - 1)).map
-              (CFT.ClassFormations.layerUniversalNormsSubtype SA.X₃ V)) ≫
-            tateProfiniteTransition SA.X₃ hVUsub (i - 1) (by omega)
-          = tateProfiniteπ SA.X₃ (i - 1) (by omega) U := by
-      have h := tateProfiniteπ_eq_flexibility_univNormLayer_transition SA.X₃ hA'' (i - 1)
-        (by omega) hVUsub
-      simp only [Category.assoc] at h
-      rw [hdescentNeg]
-      simp only [Category.assoc]
-      exact h
-    -- ROUTE step 2 (cup `U→V` deflation on `φ''`): the finite-layer deflation–cup
-    -- square relates `(𝟙 ⊗ inflationMap) ≫ cup'' V` and
-    -- `(transition ⊗ 𝟙) ≫ cup'' U ≫ inflationMap`.
-    have hdefl := profiniteLayerCup_deflation_square (A := SA.X₃) (B := B) SC.X₃ φ''
-      (i - 1) m (by omega) hm hq hVUsub
-    -- Coefficient-side descent (steps 1+2 combined): the negative-source prefix
-    -- `pref` post-composed with `(map(subtype) ⊗ 𝟙) ≫ cup'' V` descends to the
-    -- level-`U` composite `(π ⊗ 𝟙) ≫ cup'' U ≫ inflationMap(SC.X₃)`.
-    have hstep :
-        MonoidalCategory.tensorHom descentNeg (inflationMap (A := B) hVUsub m.toNat) ≫
-            MonoidalCategory.tensorHom
-              ((tateCohomologyFunctor (i - 1)).map
-                (CFT.ClassFormations.layerUniversalNormsSubtype SA.X₃ V))
-              (𝟙 (groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat)) ≫
-            profiniteLayerCup SA.X₃ B SC.X₃ φ'' (i - 1) m hm hq V
-          = MonoidalCategory.tensorHom (tateProfiniteπ SA.X₃ (i - 1) (by omega) U)
-              (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat)) ≫
-            profiniteLayerCup SA.X₃ B SC.X₃ φ'' (i - 1) m hm hq U ≫
-              inflationMap (A := SC.X₃) hVUsub ((i - 1) + m).toNat := by
-      rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id]
-      rw [show MonoidalCategory.tensorHom
-              (descentNeg ≫ (tateCohomologyFunctor (i - 1)).map
-                (CFT.ClassFormations.layerUniversalNormsSubtype SA.X₃ V))
-              (inflationMap (A := B) hVUsub m.toNat)
-            = MonoidalCategory.tensorHom
-                (descentNeg ≫ (tateCohomologyFunctor (i - 1)).map
-                  (CFT.ClassFormations.layerUniversalNormsSubtype SA.X₃ V))
-                (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat))
-              ≫ MonoidalCategory.tensorHom
-                  (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₃ (V : Subgroup G)) (i - 1)))
-                  (inflationMap (A := B) hVUsub m.toNat) from by
-          rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]]
-      rw [Category.assoc, hdefl, ← Category.assoc,
-        MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, hπ]
-    -- ROUTE step 3 (target `finiteLayerConnectingNatTrans` `U ↔ V` naturality):
-    -- the connecting nat. transf. commutes with the `SC.X₃`/`SC.X₁` inflations.
-    have hconn :
-        inflationMap (A := SC.X₃) hVUsub ((i - 1) + m).toNat ≫
-            (finiteLayerConnectingNatTrans SC hSC UC hC₁ hC₂ hC₃ ((i - 1) + m) hq).app
-              (Opposite.op ⟨V, hVC⟩)
-          = (finiteLayerConnectingNatTrans SC hSC UC hC₁ hC₂ hC₃ ((i - 1) + m) hq).app
-              (Opposite.op ⟨U, hUC⟩) ≫
-            inflationMap (A := SC.X₁) hVUsub ((i - 1) + m + 1).toNat := by
-      exact (finiteLayerConnectingNatTrans SC hSC UC hC₁ hC₂ hC₃ ((i - 1) + m) hq).naturality
-        (homOfLE (show (⟨V, hVC⟩ : {W : OpenNormalSubgroup G // W ≤ UC}) ≤ ⟨U, hUC⟩
-          from hVU)).op
-    -- ROUTE step 4 (target coprojection collapse): `inflationMap ≫ ι_V = ι_U`
-    -- (colimit cocone law), the `SC.X₁` mirror of `hfact` in `_lc_perU`.
-    have hιcollapse :
-        inflationMap (A := SC.X₁) hVUsub ((i - 1) + m + 1).toNat ≫
-            tateProfiniteι SC.X₁ ((i - 1) + m + 1) (by omega) V
-          = tateProfiniteι SC.X₁ ((i - 1) + m + 1) (by omega) U := by
-      rw [show inflationMap (A := SC.X₁) hVUsub ((i - 1) + m + 1).toNat
-            = (finiteLayerSystem SC.X₁ ((i - 1) + m + 1).toNat).map (homOfLE hVU).op from rfl,
-        tateProfiniteι, tateProfiniteι]
-      exact colimit.w_assoc (finiteLayerSystem SC.X₁ ((i - 1) + m + 1).toNat) (homOfLE hVU).op _
-    -- Target-tail identity (canonical `congrArg`-form `eqToHom`s so that the
-    -- coprojection degree cast matches the `by rw` casts in the goal, as in the
-    -- f.g. mirror): expand the `U`-coprojection through the inflation (`← hιcollapse`),
-    -- reassociate, and slide the `((i-1)+m)+1 = i+m` degree cast past the
-    -- `V`-coprojection (`tateProfiniteι_deg_cast`, forward).
-    have htail :
-        tateProfiniteι SC.X₁ ((i - 1) + m + 1) (by omega) U ≫
-            eqToHom (congrArg (tateProfinite SC.X₁)
-              (show ((i - 1) + m) + 1 = i + m by ring))
-          = inflationMap (A := SC.X₁) hVUsub ((i - 1) + m + 1).toNat ≫
-              eqToHom (congrArg
-                (fun d : ℤ => groupCohomology (Rep.quotientToInvariants SC.X₁ (V : Subgroup G))
-                    d.toNat)
-                (show ((i - 1) + m) + 1 = i + m by ring)) ≫
-              tateProfiniteι SC.X₁ (i + m) (by omega) V := by
-      rw [← hιcollapse, Category.assoc,
-        tateProfiniteι_deg_cast SC.X₁ (show ((i - 1) + m) + 1 = i + m from by ring)
-          (by omega) (by omega) V]
-    -- Assemble: unfold `pref`, descend the coefficient side (`hstep`), commute the
-    -- target connecting map (`hconn`), and close with the target-tail identity.
-    rw [hpref]
-    simp only [Category.assoc]
-    rw [reassoc_of% hstep, reassoc_of% hconn]
-    -- Reassociate the `(conn_U ≫ inflationMap) ≫ …` seam produced by `reassoc_of%`
-    -- through the `restrictedFiniteLayerSystem`–`groupCohomology` object defeq (enabled
-    -- by the module-level `respectTransparency false`), then rewrite the target tail
-    -- (`← htail`); the residual `eqToHom` recast closes by proof irrelevance.
-    rw [← htail]
-  -- **RHS one-sided descent** (proof: `profinite-cup-8-6-1-1-2-6`): the goal's RHS
-  -- descends through the same `pref` prefix to the core's RHS composite at `V`,
-  -- post-composed with `tateProfiniteι SC.X₁ (i+m) V`.  Content: the negative-peel
-  -- of `tateδLES ≫ tateProfiniteπ SA.X₁ i U` to cofinal `V` via
-  -- `tateProfiniteπ_comp_transition` then `tateδLESNeg_comp_π` (i-1 ≤ -2) /
-  -- `tateδLESZero_comp_π` (i-1 = -1) with the `-2-1`/`-2-4` finite-layer bridges,
-  -- and the cup-`U→V` deflation square on `φ'`.
-  have hR :
-      MonoidalCategory.tensorHom
-            (CFT.ClassFormations.tateδLES SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-                (CFT.Foundations.shortExact_function_exact hSA)
-                ((Rep.mono_iff_injective SA.f).1 hSA.mono_f)
-                hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega) ≫
-              eqToHom (by rw [show (i - 1) + 1 = i from by ring]) ≫
-                tateProfiniteπ SA.X₁ i hi U)
-            (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat)) ≫
-          profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) U ≫
-            tateProfiniteι SC.X₁ (i + m) (by omega) U
-        = pref ≫
-            (MonoidalCategory.tensorHom
-                (TateCohomology.δ
-                      (CFT.ClassFormations.unSurjColumn_shortExact SA.X₂ SA.X₃ SA.g V hVsurj)
-                      (i - 1) ≫
-                    (tateCohomologyFunctor ((i - 1) + 1)).map
-                      ((CFT.ClassFormations.unSurjColumnResidualLayerRepIso SA.X₁ SA.X₂ SA.X₃
-                          SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-                          ((Rep.mono_iff_injective _).1 hSA.mono_f) V).inv ≫
-                        (CFT.ClassFormations.flexibleFamilyResidual SA.X₁ SA.X₂ SA.X₃ SA.f SA.g
-                          SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-                          ((Rep.mono_iff_injective _).1 hSA.mono_f)).inclusion V) ≫
-                    eqToHom (show
-                        tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G))
-                            ((i - 1) + 1)
-                          = tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i by
-                        rw [show (i - 1) + 1 = i from by ring]))
-                (𝟙 (groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat)) ≫
-              profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) V) ≫
-              tateProfiniteι SC.X₁ (i + m) (by omega) V := by
-    -- Fold the RHS negative-connecting-map representative at `V` (the core's neg rep).
-    set negRep :
-        (tateCohomologyFunctor (i - 1)).obj
-            (CFT.ClassFormations.layerUniversalNormsRep SA.X₃ V) ⟶
-          tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i :=
-      TateCohomology.δ
-            (CFT.ClassFormations.unSurjColumn_shortExact SA.X₂ SA.X₃ SA.g V hVsurj)
-            (i - 1) ≫
-          (tateCohomologyFunctor ((i - 1) + 1)).map
-            ((CFT.ClassFormations.unSurjColumnResidualLayerRepIso SA.X₁ SA.X₂ SA.X₃
-                SA.f SA.g SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-                ((Rep.mono_iff_injective _).1 hSA.mono_f) V).inv ≫
-              (CFT.ClassFormations.flexibleFamilyResidual SA.X₁ SA.X₂ SA.X₃ SA.f SA.g
-                SA.zero (CFT.Foundations.shortExact_function_exact hSA)
-                ((Rep.mono_iff_injective _).1 hSA.mono_f)).inclusion V) ≫
-          eqToHom (show
-              tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G))
-                  ((i - 1) + 1)
-                = tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i by
-              rw [show (i - 1) + 1 = i from by ring]) with hnegRep
-    -- ROUTE steps 1–3 (connecting-map peel + finite-layer bridge + descentNeg
-    -- reconciliation) — deferred to the child `-2-6-1`.  The negative descent
-    -- prefix `descentNeg`, post-composed with the core neg representative `negRep`
-    -- and the `SA.X₁`-transition `V → U`, recovers the goal's peeled negative side
-    -- `tateδLES ≫ e ≫ π_{SA.X₁ i} U`.  This is the genuine peel/bridge core: on
-    -- `i ≤ -1` via `tateδLESNeg_comp_π` + the `-2-1` bridge, on `i = 0` via
-    -- `tateδLESZero_comp_π` + the `-2-4` bridge; both fold into the SAME `negRep`.
-    have hπR :
-        descentNeg ≫ negRep ≫ tateProfiniteTransition SA.X₁ hVUsub i hi
-          = CFT.ClassFormations.tateδLES SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-                (CFT.Foundations.shortExact_function_exact hSA)
-                ((Rep.mono_iff_injective SA.f).1 hSA.mono_f)
-                hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega) ≫
-              eqToHom (by rw [show (i - 1) + 1 = i from by ring]) ≫
-                tateProfiniteπ SA.X₁ i hi U := by
-      exact profiniteCup_hπR_core SA hSA hA' hAmid hA'' hcf hcg hLC i hi V U hVsurj hVUsub
-    -- ROUTE step 4 (cup `U→V` deflation square on `φ'`).
-    have hdefl := profiniteLayerCup_deflation_square (A := SA.X₁) (B := B) SC.X₁ φ'
-      i m hi hm (by omega) hVUsub
-    -- Coefficient descent (steps 1–4 combined): `pref ≫ (negRep ⊗ 𝟙_V) ≫ cup' V`
-    -- descends to the level-`U` composite
-    -- `((tateδLES ≫ e ≫ π_U) ⊗ 𝟙_U) ≫ cup' U ≫ inflationMap(SC.X₁)`.
-    have hstep :
-        pref ≫
-            MonoidalCategory.tensorHom negRep
-              (𝟙 (groupCohomology (Rep.quotientToInvariants B (V : Subgroup G)) m.toNat)) ≫
-            profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) V
-          = MonoidalCategory.tensorHom
-              (CFT.ClassFormations.tateδLES SA.X₁ SA.X₂ SA.X₃ SA.f SA.g SA.zero
-                  (CFT.Foundations.shortExact_function_exact hSA)
-                  ((Rep.mono_iff_injective SA.f).1 hSA.mono_f)
-                  hA' hAmid hA'' hcf hcg hLC (i - 1) (by omega) ≫
-                eqToHom (by rw [show (i - 1) + 1 = i from by ring]) ≫
-                  tateProfiniteπ SA.X₁ i hi U)
-              (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat)) ≫
-            profiniteLayerCup SA.X₁ B SC.X₁ φ' i m hm (by omega) U ≫
-              inflationMap (A := SC.X₁) hVUsub (i + m).toNat := by
-      rw [hpref, MonoidalCategory.tensorHom_comp_tensorHom_assoc, Category.comp_id]
-      rw [show MonoidalCategory.tensorHom (descentNeg ≫ negRep)
-              (inflationMap (A := B) hVUsub m.toNat)
-            = MonoidalCategory.tensorHom (descentNeg ≫ negRep)
-                (𝟙 (groupCohomology (Rep.quotientToInvariants B (U : Subgroup G)) m.toNat))
-              ≫ MonoidalCategory.tensorHom
-                  (𝟙 (tateCohomology (Rep.quotientToInvariants SA.X₁ (V : Subgroup G)) i))
-                  (inflationMap (A := B) hVUsub m.toNat) from by
-          rw [MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.id_comp]]
-      rw [Category.assoc, hdefl, ← Category.assoc,
-        MonoidalCategory.tensorHom_comp_tensorHom, Category.comp_id, Category.assoc, hπR]
-    -- ROUTE step 4 (target coprojection collapse): `inflationMap ≫ ι_V = ι_U`
-    -- (colimit cocone law), the `SC.X₁` mirror of `hιcollapse` in `hL`.
-    have hιcollapse :
-        inflationMap (A := SC.X₁) hVUsub (i + m).toNat ≫
-            tateProfiniteι SC.X₁ (i + m) (by omega) V
-          = tateProfiniteι SC.X₁ (i + m) (by omega) U := by
-      rw [show inflationMap (A := SC.X₁) hVUsub (i + m).toNat
-            = (finiteLayerSystem SC.X₁ (i + m).toNat).map (homOfLE hVU).op from rfl,
-        tateProfiniteι, tateProfiniteι]
-      exact colimit.w_assoc (finiteLayerSystem SC.X₁ (i + m).toNat) (homOfLE hVU).op _
-    -- Assemble: descend the coefficient side (`hstep`), then collapse the target
-    -- inflation against the `SC.X₁` coprojection (`hιcollapse`).
-    simp only [Category.assoc]
-    rw [reassoc_of% hstep, hιcollapse]
-  -- Combine: rewrite both sides through the descent, then close with the finite-group
-  -- first-variable δ-Leibniz core at `V` (post-composed with `ι_{SC.X₁} (i+m) V`).
-  refine hL.trans (Eq.trans ?_ hR.symm)
+  -- One-sided descents through the common prefix `descentNeg ⊗ inflationMap`
+  -- (`…_descentL`, `…_descentR`), then the finite-group first-variable δ-Leibniz core at
+  -- `V` (post-composed with `ι_{SC.X₁} (i+m) V`).
+  refine (profiniteCup_compat_delta_fst_lc_perU_fine_descentL B SA SC hSC φ'' hA'' UC
+      hC₁ hC₂ hC₃ i m hi hm hq U V hUC hVU hVC hVUsub).trans
+    (Eq.trans ?_ (profiniteCup_compat_delta_fst_lc_perU_fine_descentR B SA SC hSA φ' hA'
+      hAmid hA'' hcf hcg hLC i m hi hm hq U V hVU hVsurj hVUsub).symm)
   rw [profiniteLayerCup_delta_fst_lc_core B hSA hSC φ_mid φ' φ'' hφ' hφ'' UC hC₁ hC₂ hC₃
     i m hi hm hq V hVC hVsurj]
 
@@ -770,12 +822,7 @@ theorem profiniteCup_compat_delta_fst_lc_perU
   have hWUsub : (W : Subgroup G) ≤ (U : Subgroup G) := by exact_mod_cast hWU
   -- Factor `ι_B U` through `ι_B W` via the `groupCohomology`-typed inflation
   -- transition (definitionally the `finiteLayerSystem` transition map).
-  have hfact : tateProfiniteι B m (by omega) U
-      = inflationMap (A := B) hWUsub m.toNat ≫ tateProfiniteι B m (by omega) W := by
-    rw [show inflationMap (A := B) hWUsub m.toNat
-          = (finiteLayerSystem B m.toNat).map (homOfLE hWU).op from rfl,
-      tateProfiniteι, tateProfiniteι]
-    exact (colimit.w_assoc (finiteLayerSystem B m.toNat) (homOfLE hWU).op _).symm
+  have hfact := (inflationMap_comp_tateProfiniteι B m (by omega) hWU hWUsub).symm
   rw [hfact,
     tensorHom_comp_id_snd (𝟙 (tateProfinite SA.X₃ (i - 1)))
       (inflationMap (A := B) hWUsub m.toNat) (tateProfiniteι B m (by omega) W)]

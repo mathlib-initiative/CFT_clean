@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.TotalComplexAssembly.totalHomologyObj",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on `totalHomologyObj` in CFT/Foundations/TotalComplexAssembly.lean",
+   "outcome": "removed the flag on augmentedTotalSES_δ_eq_homologyMap_e_aux (the sealed/raw homology type gap of h1/h2 vs the goal)",
+   "evidence": "seamcheck .lake/seams.json (before): fail 34, declared 9, hidden 25, hidden_needs_ours 22; seamcheck .lake/seams4.json (after all tags + read-off lemma): fail 29, declared 1 (quasiIso_of_columnwise_quasiIso, Mathlib-only needs), hidden_needs_ours 12 (all in theorems whose text is unchanged; none names this definition); `lake build CFT.Foundations.TotalComplexQuasiIso CFT.Foundations.AcyclicResolution` green; full `lake build` + `bash scripts/port-gate.sh` (see task notes)"
+  }
+ ],
+ "reason": "Transparent wrapper: `(D.total (up ℕ)).homology n` — a pure alias (perf seal against whnf of two copies; the tag only adds .implicit unfolding, default-transparency behaviour unchanged, module compile time unchanged ~10 s).",
+ "wrapper": "`(D.total (up ℕ)).homology n` — a pure alias (perf seal against whnf of two copies; the tag only adds .implicit unfolding, default-transparency behaviour unchanged, module compile time unchanged ~10 s).",
+ "task": "port-debt-foundations-totalcomplexassembly-1",
+ "date": "2026-10-04"
+}

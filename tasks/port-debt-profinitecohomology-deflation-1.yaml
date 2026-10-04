@@ -303,6 +303,29 @@ notes: |
   226852/435928 budgets stay `perf`), `deflation_naturality_negOne` (statement-level `Rep.quotientToInvariantsFunctor` seam;
   its two `show … from rfl` respellings stay because `tateNegOne_coeffMap_conj ((qtiF U).map f)` needs the functor-object spelling).
 
+  Session 6 (2026-10-06, review round 1): the G6 "tidy of the table" in 6701 (`modHomIso_tateNegOneToH0_H0Iso_mk`), per site:
+  - `hARG`'s `show (ShortComplex.homologyMapIso (tateComplexScNegOneIso A)).inv = ShortComplex.homologyMap … from rfl`:
+    DONE → `ShortComplex.homologyMapIso_inv` in the `rw` list (`from rfl` count 23 → 22).
+  - `hmemsc`'s opening `change (Rep.tateNorm A).hom … = 0`: DONE → `rw [LinearMap.mem_ker,
+    HomologicalComplex.shortComplexFunctor'_obj_g, tateComplex_d_neg_one, tateNorm_eq', …]`. Trap: after the `rw`s the
+    goal carries `ModuleCat.Hom.hom`, so `ModuleCat.hom_inv_apply` (stated with `ConcreteCategory.hom`) no longer matches,
+    under `rw` or `simp only`; replaced by `← LinearMap.comp_apply (ModuleCat.Hom.hom (chainsIso₀ A).hom),
+    ← ModuleCat.hom_comp, Iso.inv_hom_id, ModuleCat.hom_id, LinearMap.id_apply`.
+  - `hARG`'s opening `change`: DONE, though not by the table's route. The `_hom` rfl lemma is ruled out by the session-5
+    5222 finding (ill-typed at `.implicit`). Instead `rw [modifiedHomologyZeroIsoTateNegOne, Iso.trans_hom ×3,
+    Iso.symm_hom ×3, ModuleCat.hom_comp ×3, LinearMap.comp_apply ×3, …]` (the def is tagged `implicit_reducible`),
+    plus a closing `rfl`: the two sides differ only in the `homologyIsoSc'` degree witnesses
+    (`modifiedHomologyZeroIsoTateNegOne._proof_4/5` vs the statement's `by simp`), which `rw`'s reducible `rfl` leaves
+    open. `change` count 64 → 62 (non-comment lines).
+  - Flag retest: `python3 scripts/seamprobe.py CFT.ProfiniteCohomology.Deflation modHomIso_tateNegOneToH0_H0Iso_mk` →
+    FAIL, needs_ours [] (minimal needs: tateCohomologyFunctor, tateComplexFunctor, ConnectData.cochainComplex,
+    shortComplexFunctor', Submodule.quotEquivOfEq, Quot.congr, …; all Mathlib). The flag-free build fails in 5 places
+    (`hmemsc`'s `LinearMap.mem_ker` motive, `hcyceq`/`hBrel`/`hDrel` `rw`s, `hARG`'s `Iso.trans_hom`): rw motives across
+    `(inhomogeneousChains A).X 0` vs `(tateComplex A).X (-2)` and `(tateCohomologyFunctor (-1)).obj A` vs `homology (-1)`.
+    So the flag stays `upstream`, and both annotation rows got a session-6 addendum.
+  Fold-ins: the `tateδ_comp_deflation_negTwo` comment now says ~120000 heartbeats (hbprof 291705 → 171524), and it has a
+  three-questions length comment (glue of four extracted lemmas, nothing further to extract, the term-mode tail is forced
+  by the upstream spelling).
   Lessons:
   - Next time a `change` only normalises an integer degree (`-2 + 1` to `-1`) inside dependent objects, use `simp only
     [Int.reduceAdd]` (it rewrites the objects too, no cast) and hbprof after: here that `change`'s `whnf` was the whole
@@ -321,3 +344,7 @@ notes: |
     layer in the consumer module (`_apply_val` into `A^U`; `Representation.Equiv.mk` via `← toLinearEquiv_toLinearMap`,
     `toLinearEquiv_mk'`, `LinearEquiv.coe_coe`); keep dashboard/annotations.json edits in place (json.dumps(indent=1)
     round-trips it; re-sorting rewrites foreign lines).
+  - Watch for API rewrites that change the coercion head: after `rw [HomologicalComplex.shortComplexFunctor'_obj_g, …]`
+    the goal has `ModuleCat.Hom.hom f x`, and `ModuleCat.hom_inv_apply`/`inv_hom_apply` (stated with `ConcreteCategory.hom`)
+    stop matching under both `rw` and `simp`. Next time, go through `← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+    Iso.inv_hom_id, ModuleCat.hom_id, LinearMap.id_apply`.

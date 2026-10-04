@@ -6346,11 +6346,18 @@ the homology-duality deflation `deflationTateNeg` and target deflation is the
 coefficient norm `deflationTateNegOne`. Combine the homology-duality identity
 `tateNegIsoHomology` with the coinflation/coefficient-norm δ-compatibilities. -/
 -- blueprint.tex profinite-cohom:tate-les (δ vs deflation, degree -2 clause)
+-- Length (~85 lines): necessary as a single argument — it glues four already-extracted
+-- lemmas (`groupHomology_map_δ_naturality`, `tateNegTwo_tateδ_conj_eq_homologyδ` twice,
+-- `deflationTateNegOne_conj`, `modifiedHomologyZeroToHomologyZero_comp_deflationHomology`)
+-- through one monic postcomposition; most lines are the `have` statements of the legs. No
+-- further general lemma is visible (the legs are specific to degree `-2`); the strategy is
+-- not circular; the term-mode tail is forced by the statement-level
+-- `tateCohomology`/`tateCohomologyFunctor.obj` spelling (upstream annotation).
 theorem tateδ_comp_deflation_negTwo (i : ℤ) (hi : i ≤ -1) (h2 : i = -2) :
     TateδDeflationSquare hT P hT' i hi := by
   subst h2
   -- Normalise the target degree `-2 + 1` to `-1` propositionally (the `Int.reduceAdd`
-  -- simproc; a `change` here did the arithmetic by `whnf` and cost ~150000 heartbeats) and
+  -- simproc; a `change` here did the arithmetic by `whnf` and cost ~120000 heartbeats) and
   -- resolve each deflation to its degree-specific form: the source (degree `-2`)
   -- is the homology-duality `deflationTateNeg` (n = 1); the target (degree `-1`)
   -- is the coefficient-norm `deflationTateNegOne`.
@@ -6769,10 +6776,11 @@ private lemma modHomIso_tateNegOneToH0_H0Iso_mk (A : Rep k G) [Finite G]
         (cochainsIso₀ A).inv := rfl
   have hmemsc : (chainsIso₀ A).inv.hom a ∈
       LinearMap.ker ((tateComplex A).sc' (-2) (-1) 0).g.hom := by
-    change (Rep.tateNorm A).hom ((chainsIso₀ A).inv.hom a) = 0
-    rw [tateNorm_eq', ModuleCat.hom_comp, ModuleCat.hom_comp,
+    rw [LinearMap.mem_ker, HomologicalComplex.shortComplexFunctor'_obj_g, tateComplex_d_neg_one,
+      tateNorm_eq', ModuleCat.hom_comp, ModuleCat.hom_comp,
       ModuleCat.hom_ofHom, LinearMap.comp_apply, LinearMap.comp_apply,
-      ModuleCat.hom_inv_apply, hnorm, map_zero]
+      ← LinearMap.comp_apply (ModuleCat.Hom.hom (chainsIso₀ A).hom), ← ModuleCat.hom_comp,
+      Iso.inv_hom_id, ModuleCat.hom_id, LinearMap.id_apply, hnorm, map_zero]
   have hcyceq :
       (ShortComplex.cyclesMap (tateComplexScNegOneIso A).inv).hom
           ((normShortComplex A).moduleCatCyclesIso.inv.hom ⟨a, hcyc⟩)
@@ -6811,19 +6819,18 @@ private lemma modHomIso_tateNegOneToH0_H0Iso_mk (A : Rep k G) [Finite G]
       = ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
           (((tateComplex A).sc' (-2) (-1) 0).moduleCatHomologyIso.inv.hom
             (Submodule.Quotient.mk ⟨(chainsIso₀ A).inv.hom a, hmemsc⟩)) := by
-    change ((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
-      ((ShortComplex.homologyMapIso (tateComplexScNegOneIso A)).inv.hom
-        ((normShortComplex A).moduleCatHomologyIso.inv.hom
-          ((modifiedHomologyZeroIsoNormShortComplexH A).hom.hom
-            (Submodule.Quotient.mk c))))
-      = _
-    rw [show (modifiedHomologyZeroIsoNormShortComplexH A).hom.hom (Submodule.Quotient.mk c)
+    rw [modifiedHomologyZeroIsoTateNegOne, Iso.trans_hom, Iso.trans_hom, Iso.trans_hom,
+      Iso.symm_hom, Iso.symm_hom, Iso.symm_hom, ModuleCat.hom_comp, ModuleCat.hom_comp,
+      ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+      show (modifiedHomologyZeroIsoNormShortComplexH A).hom.hom (Submodule.Quotient.mk c)
           = Submodule.Quotient.mk (⟨a, hcyc⟩ : LinearMap.ker (normShortComplex A).g.hom)
         from rfl,
-      hBrel,
-      show (ShortComplex.homologyMapIso (tateComplexScNegOneIso A)).inv
-            = ShortComplex.homologyMap (tateComplexScNegOneIso A).inv from rfl,
-      hnat, hcyceq, hDrel]
+      hBrel, ShortComplex.homologyMapIso_inv, hnat, hcyceq, hDrel]
+    -- the two sides differ only in the `homologyIsoSc'` degree witnesses
+    -- (`modifiedHomologyZeroIsoTateNegOne._proof_4/5` vs this statement's `by simp`), which
+    -- `rw`'s closing reducible `rfl` does not identify; the `.implicit` re-check names no CFT
+    -- constant (scripts/seamprobe.py)
+    rfl
   have hkey : (tateNegOneToH0 A).hom
       (((tateComplex A).homologyIsoSc' (-2) (-1) 0 (by simp) (by simp)).inv.hom
         (((tateComplex A).sc' (-2) (-1) 0).moduleCatHomologyIso.inv.hom

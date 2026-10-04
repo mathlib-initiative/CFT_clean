@@ -1030,11 +1030,9 @@
  "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::tateLayerRelabel_fixedInclRes_commute": {
   "cause": "construction",
   "needs": [
-   "CFT.ProfiniteCup.resResSymmIso",
-   "CFT.ProfiniteCohomology.tateLayerRelabelIso",
-   "CFT.ProfiniteCup.resLayerCoeffK"
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
   ],
-  "note": "The compatibility square of `tateCohomologyIsoOfCompatiblePair_naturality` closes only by `rfl` (both legs are the underlying inclusion `A^U ↪ A^{H∩U}`); the element APIs were tried and do not fire (see the resResSymmIso verdict). Every `CFT` definition named carries a verdict: tensorCoeff / cupCoeff api-lemma, tateCup / tateLayerRelabelIso difficult, resResSymmIso / resLayerCoeffK difficult (this task: the element API does not fire on the `Rep.res e (Rep.res e.symm _)` vs `(resFunctor e).obj _` carriers of the compatibility squares).",
+  "note": "The compatibility square of `tateCohomologyIsoOfCompatiblePair_naturality` (both legs the inclusion `A^U ↪ A^{H∩U}`). Its `resResSymmIso` / `resLayerCoeffK` legs now rewrite by their morphism-level API (`resResSymmIso_resFunctor_map_comp_hom_toLinearMap`, `resLayerCoeffK_hom_toLinearMap`); the residual `rfl` unfolds only `tateLayerRelabelIso`, whose element API does not match on the `invariants (A.ρ.comp U.subtype)` carrier the goal's vectors live in (difficult verdict, same consumer shape).",
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
  },

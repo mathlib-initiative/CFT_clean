@@ -1,14 +1,24 @@
 {
  "definition": "CFT.ProfiniteCup.resLayerCoeffK",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
    "fix": "element API (`((resLayerCoeffK A H U).hom v : A.V) = v`, rfl) for the consumer `tateLayerRelabel_fixedInclRes_commute`, rewritten together with `resResSymmIso_hom_hom_apply` / `tateLayerRelabelIso_hom_hom_apply` after `Subtype.ext`",
    "outcome": "fails for the same reason as `resResSymmIso`: in the consumer the map occurs as `Rep.resMap e (resLayerCoeffK A H U)` applied to an element of `(Rep.resFunctor e).obj …`, which no carrier-level lemma matches",
    "evidence": "lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/T2.lean: goal after the simp set `↑((resResSymmIso …).hom.hom ((Rep.resMap (corLayerEquiv H ↑U).toMonoidHom (resLayerCoeffK A H U)).hom y)) = ↑(fixedInclRes.hom ((tateLayerRelabelIso A H).hom.hom y))`, every API lemma reported unused"
+  },
+  {
+   "fix": "linear-map API `resLayerCoeffK_hom_toLinearMap : (resLayerCoeffK A H U).hom.toLinearMap = Submodule.inclusion invariants_le_res` (ResCupCompat, `rw [resLayerCoeffK]; rfl`), used together with `resResSymmIso_resFunctor_map_comp_hom_toLinearMap` in `tateLayerRelabel_fixedInclRes_commute`",
+   "outcome": "works: the consumer's seam no longer needs `resLayerCoeffK`",
+   "evidence": ".lake/seams_rcc.json (seamcheck of CFT.ProfiniteCup.ResCupCompat at the gate's settings): row tateLayerRelabel_fixedInclRes_commute needs_ours [resResSymmIso, tateLayerRelabelIso, resLayerCoeffK] -> [tateLayerRelabelIso]"
+  },
+  {
+   "fix": "the same API for `resLayerCoeffK_tensorCoeff_naturality`: `Rep.hom_ext; IntertwiningMap.ext; rw [Rep.hom_comp_toLinearMap, …, Rep.hom_tensorHom]`, then `resLayerCoeffK_hom_toLinearMap`",
+   "outcome": "fails at the first rewrite: `Did not find an occurrence of the pattern (Rep.Hom.hom (?f ≫ ?g)).toLinearMap` with the note `The target expression is not type-correct under the implicit transparency level` (`Application type mismatch`: `(Rep.resFunctor e.symm).map (tensorCoeff …)` has source `(Rep.resFunctor e.symm).obj (X ⊗ Y)`, the composite expects `Rep.res e.symm X ⊗ Rep.res e.symm Y`)",
+   "evidence": "lake env lean -DmaxSynthPendingDepth=3 .lake/scratch/T6.lean (worktree_000380)"
   }
  ],
- "reason": "Tactic-built `Rep.ofHom ⟨Submodule.inclusion invariants_le_res, proof⟩` landing in a `Rep.res e.symm` object: not a transparent wrapper (the codomain is a relabelled representation, the intertwining proof is a quotient induction). The load-bearing unfolding is the identity-on-vectors of the `res`/`resFunctor` relabel, which is intrinsic to the consumer's statement of the compatibility square.",
+ "reason": "Tactic-built `Rep.ofHom ⟨Submodule.inclusion invariants_le_res, proof⟩` into a `Rep.res e.symm` object: not a transparent wrapper. Its interface is now `resLayerCoeffK_hom_toLinearMap`, which cleared it from `tateLayerRelabel_fixedInclRes_commute`. It stays in the unminimised `ours` part of the declared `resLayerCoeffK_tensorCoeff_naturality`, whose port-source statement is type-correct only at default transparency (the `res`-of-tensor vs tensor-of-`res` identification), so no lemma can be rewritten inside it.",
  "task": "port-profinitecup-l47-1",
  "date": "2026-10-04"
 }

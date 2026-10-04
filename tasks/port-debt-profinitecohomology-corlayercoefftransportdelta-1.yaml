@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-corlayercoefftransportdelta-1
 title: 'Debt reduction: ProfiniteCohomology.CorLayerCoeffTransportDelta — 7 set_option, 3 erw: restate generator lemmas at
   the .obj spelling, bridge the .obj/coinvariants middle-object seam'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CorLayerCoeffTransportDelta carries 7 core set_option (4 maxHeartbeats 800000, 1 maxRecDepth 4000, 2 respectTransparency.types=false)
@@ -121,3 +121,50 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 7, "erw": 3, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 5}.
+
+  2026-10-04 (worker, this task). Root cause found for 5 of the 7 core options: the spare-universe trap
+  (TechDebt.md Part I §8). `indUnitCoeff` elaborated as `indUnitCoeff.{u_1,u_2} : (A : Rep.{max u_2 u_1} k G) → …`
+  and `corLayerCoinvIndShortComplex` at `T : ShortComplex (Rep.{max u_1 u_2} k G)`, so every statement here at
+  `Rep.{u}` left `max u ?v =?= u` postponed (isDefEq cache off): the bare statements of
+  `transportTailPrefix_eq_functor_map` / `_coeff_naturality` / `_δ_naturality` timed out at 200000 before any
+  proof ran (diagnostics: `Rep.res`/`resFunctor`/`hV1` unfolded ~1e5 times; `indUnitCoeff.{u,u}` made the
+  composite elaborate under 30000). Fix at the definitions, per declaration (`omit A K [Finite K] in variable
+  (A : Rep.{u} k G) (K : Subgroup G) in` in TransportTailNormalForm.lean; `omit T V [V.Normal] L in variable
+  (T : ShortComplex (Rep.{u} k G)) … in` in CorLayerCoinvShortComplex.lean). Statement text unchanged
+  (sigdiff rule 5 OK); the only consumers are at `Rep.{u}` (full build green, no downstream edit needed). Module
+  compile time ~68 s -> ~15 s.
+
+  Counts (core set_option / erw / change): before 7 / 3 / 1, after 3 / 3 / 1.
+
+  Per-site outcome:
+  | site | decl | before | outcome |
+  | 95  | quotientToCoinvariantsIndCorLayerIso_naturality | maxHeartbeats 800000 | reduced to 300000 (measured: fails 200000, passes 220000); annotation re-keyed `maxHeartbeats=300000::…`, refreshed |
+  | 100 | same | maxRecDepth 4000 | reduced to 1000 (measured: fails 512, passes 600); NEW annotation `maxRecDepth=1000::…` |
+  | 153/158/165 | same | erw ×3 | kept: sweep_erw.py 0/3 demotable; NEW annotation `erw::…` |
+  | 135 | same | change | kept (count unchanged 1); NEW annotation `change::…` |
+  | 174 | transportTailPrefix_coeff_naturality | maxHeartbeats 800000 | REMOVED (universe pin) |
+  | 184 | same | respectTransparency.types false | kept: statement composite ill-typed at .implicit (Mathlib `quotientToCoinvariantsFunctor.obj`); annotation refreshed |
+  | 248 | transportTailPrefix_eq_functor_map | maxHeartbeats 800000 | REMOVED (universe pin); annotation deleted |
+  | 407 | transportTailPrefix_δ_naturality | maxHeartbeats 800000 | REMOVED (universe pin); annotation deleted |
+  | 454 | homologyMackeyCoinvariantsSide_δ_naturality_tail | respectTransparency.types false | flag REMOVED but RELOCATED (row still fails .implicit on Mathlib-only `ShortComplex.map`): `upstream::…` annotation |
+  Seamcheck (.lake/seams.json, 3 modules): hidden ours 0; CorLayerCoeffTransportDelta 10 checked, 2 ok, 8 fail
+  (2 declared, 6 hidden, all hidden upstream-only).
+  Dead ends: (a) Group A junction lemmas — a pointwise ext lemma stated at the `.obj` spelling works, but
+  `rw` of a composite generator lemma `(F.map ψ ≫ θ).hom (mk x) = θ.hom (mk (ψ.hom x))` finds no occurrence
+  (goal middle object `(indFunctor).obj ((resFunctor).obj Y)`, not unfolded at instances transparency); the
+  statement composites are themselves ill-typed at .implicit, so every such lemma relocates rather than removes
+  the seam. (b) Group C `rw [reassoc_of% sqTP]` now fires, the next rewrite still fails (`ShortComplex.map`).
+  Next step if anyone returns: the remaining seams all need Mathlib `Rep.quotientToCoinvariantsFunctor` to be
+  `@[implicit_reducible]` (or `simps obj`) — an upstream change, not a CFT one.
+
+  Lessons:
+  - Next time a statement (not a proof) needs a heartbeat bump, run `#check @<each CFT def in it>` under
+    `set_option pp.universes true` first: a `Rep.{max u_2 u_1}` binder is the spare-universe trap of
+    TechDebt.md Part I §8, and pinning it at the definition removed three 800000 bumps here at once.
+  - Next time, isolate statement cost with a `noncomputable def D := <the composite>` under a low
+    `maxHeartbeats` (30000) and retry with `name.{u,u}` pins — a pass with the pin proves the cause in 2 compiles.
+  - Watch for `omit A in variable (A : Rep.{u} k G) in` reordering the explicit arguments (A moves after later
+    section variables): omit and re-declare every variable from A through the last one the def uses
+    (`omit A K [Finite K] in variable (A …) (K …) in`).
+  - Next time, re-measure the remaining bumps after any universe/definition fix before spending the budget on
+    proof restructures: here the maxRecDepth/heartbeat bounds fell 4–7× from the pin alone.

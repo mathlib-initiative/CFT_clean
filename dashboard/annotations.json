@@ -6325,6 +6325,25 @@
   "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::change::quotientToCoinvariantsIndCorLayerIso_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor"
+  ],
+  "note": "The `change` after the `Rep.hom_ext`/`Coinvariants.hom_ext`/`IndV.hom_ext` descent splits both composites on the generator `⟦single h ⊗ a⟧`. The statement's composites are ill-typed at instances/.implicit transparency (middle object `(quotientToCoinvariantsFunctor k U).obj (ind …)` vs `(ind …).quotientToCoinvariants U`, Mathlib `def` with `simps obj_V` only), so no `Rep.hom_comp`/`comp_apply` rewrite can split them (tried this task: `rw [Rep.hom_comp]` and `dsimp only [Rep.hom_comp_toLinearMap]` make no progress; a pointwise ext lemma `J0` stated at the `.obj` spelling works, but the follow-up `rw` of a composite junction lemma `(F.map ψ ≫ θ).hom (mk x) = θ.hom (mk (ψ.hom x))` still finds no occurrence, because the goal's middle object is `(indFunctor).obj ((resFunctor).obj Y)`, not unfoldable at instances transparency). Upstream fix: `@[implicit_reducible]`/`simps obj` on `Rep.quotientToCoinvariantsFunctor`.",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::erw::quotientToCoinvariantsIndCorLayerIso_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor",
+   "Rep.indFunctor"
+  ],
+  "note": "Three `erw` (quotientToCoinvariantsFunctor_hom_mk, quotientToCoinvariantsIndCorLayerIso_hom_mk, Rep.indMap_mk) in the same element descent. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/CorLayerCoeffTransportDelta.lean` (this task, after the universe pins): 0/3 rewrites demotable. Each matches only across the Mathlib `quotientToCoinvariantsFunctor.obj` / `quotientToCoinvariants` spelling (for the third, inside `corLayerCoinvCoeff X U K = Rep.res e.symm (quotientToCoinvariants …)` vs `(resFunctor e).obj ((quotientToCoinvariantsFunctor _).obj …)`); restating the generator lemmas at the goal's `.obj` spelling would make their own statements ill-typed at .implicit in the same way, i.e. relocate the seam rather than remove it.",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
+ },
  "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::maxHeartbeats=300000::quotientToCoinvariantsIndCorLayerIso_naturality": {
   "cause": "construction",
   "needs": [

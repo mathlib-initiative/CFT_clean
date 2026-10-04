@@ -190,11 +190,19 @@ def layerResMapHom {V U : Subgroup G} [V.Normal] :
   map_mul' x y := by ext; simp
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- The underlying coset of `layerResMapHom x` is `mk' V x` — the API through which consumers
+read `layerResMapHom` (instead of unfolding its structure literal). -/
+theorem layerResMapHom_apply_coe {V U : Subgroup G} [V.Normal] (x : (U : Subgroup G)) :
+    ((layerResMapHom (V := V) (U := U) x : U.map (QuotientGroup.mk' V)) : G ⧸ V)
+      = QuotientGroup.mk' V x.1 :=
+  rfl
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 theorem layerResMapHom_surjective {V U : Subgroup G} [V.Normal] :
     Function.Surjective (layerResMapHom (G := G) (V := V) (U := U)) := by
   rintro ⟨y, hy⟩
   obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.1 hy
-  exact ⟨⟨u, hu⟩, rfl⟩
+  exact ⟨⟨u, hu⟩, Subtype.ext (layerResMapHom_apply_coe ⟨u, hu⟩)⟩
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 theorem layerResMapHom_ker {V U : Subgroup G} [V.Normal] :
@@ -203,12 +211,14 @@ theorem layerResMapHom_ker {V U : Subgroup G} [V.Normal] :
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
   constructor
   · intro hx
-    have hx' : QuotientGroup.mk' V x.1 = 1 := congrArg Subtype.val hx
+    have hx' : QuotientGroup.mk' V x.1 = 1 :=
+      (layerResMapHom_apply_coe x).symm.trans (congrArg Subtype.val hx)
     rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hx'
   · intro hx
     apply Subtype.ext
-    change QuotientGroup.mk' V x.1 = 1
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]; exact hx
+    rw [layerResMapHom_apply_coe, OneMemClass.coe_one, QuotientGroup.mk'_apply,
+      QuotientGroup.eq_one_iff]
+    exact hx
 
 /-- **The layer group isomorphism** `↥U ⧸ (V.subgroupOf U) ≃* ↥(U.map (mk' V))`,
 via the first isomorphism theorem applied to the surjection `layerResMapHom`
@@ -230,7 +240,7 @@ theorem layerResMapEquiv_mk {V U : Subgroup G} [V.Normal] (s : (U : Subgroup G))
     apply (QuotientGroup.quotientMulEquivOfEq
       (layerResMapHom_ker (G := G) (V := V) (U := U))).injective
     rw [MulEquiv.apply_symm_apply, QuotientGroup.quotientMulEquivOfEq_mk]
-  simp only [layerResMapEquiv, MulEquiv.trans_apply, hsymm]
+  rw [layerResMapEquiv, MulEquiv.trans_apply, hsymm]
   exact QuotientGroup.kerLift_mk (layerResMapHom (G := G) (V := V) (U := U)) s
 
 open Representation in

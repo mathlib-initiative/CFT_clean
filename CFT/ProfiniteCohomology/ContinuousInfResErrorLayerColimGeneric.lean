@@ -63,6 +63,7 @@ system `sys`.  Built from `sys.ι h` by restricting along the subtype inclusion
 holds definitionally (from `MonoidHom.codRestrict`), so the two `Rep.res`
 objects agree and no transport is needed. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — generic coefficient inclusion
+@[implicit_reducible]
 noncomputable def coeffInclΦ (sys : LayerKerInfCoeffSystem (k := k) U)
     {V' V : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
@@ -87,6 +88,7 @@ theorem coeffInclΦ_hom_toLinearMap (sys : LayerKerInfCoeffSystem (k := k) U)
 to `layerInfResRangeMap U h` and the generic coefficient inclusion `coeffInclΦ`.
 Analogue of `layerInfResRawInfl`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — generic raw layer inflation
+@[implicit_reducible]
 noncomputable def layerInfResRawInflΦ (sys : LayerKerInfCoeffSystem (k := k) U)
     {V' V : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) (n : ℕ) :
@@ -191,6 +193,7 @@ theorem layerInfResRawInflΦ_conjEndo_naturality (sys : LayerKerInfCoeffSystem (
 The generic analogue of `errorLayerObj`, with `sys.Φ V` in place of
 `fixedRep A V`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) / foundations:conj (Prop. 1.18)
+@[implicit_reducible]
 noncomputable def errorLayerObjΦ (sys : LayerKerInfCoeffSystem (k := k) U)
     (V : LayerInfResIndexCat U) :
     Rep.{u, u, u} k (G ⧸ (U : Subgroup G)) :=
@@ -228,7 +231,6 @@ theorem errorLayerObjΦ_ρ_apply (sys : LayerKerInfCoeffSystem (k := k) U)
       (U : Subgroup G) h σ).symm
   rw [hsymm, CFT.Foundations.conjQuotientRepresentation_mk]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The generic raw layer inflation intertwines the residual `G/U`-conjugation
 actions of `errorLayerObjΦ`.  Mirror of `errorLayer_isIntertwining`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — generic inflation is G/U-equivariant
@@ -255,6 +257,7 @@ theorem errorLayerΦ_isIntertwining (sys : LayerKerInfCoeffSystem (k := k) U)
 /-- **The transition morphism of the generic error-term functor**:
 `Hⁿ(U/V, Φ V) ⟶ Hⁿ(U/V', Φ V')` for `V' ≤ V ≤ U`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — generic error-term transition map
+@[implicit_reducible]
 noncomputable def errorLayerMapΦ (sys : LayerKerInfCoeffSystem (k := k) U)
     {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
@@ -300,6 +303,7 @@ theorem errorLayerMapΦ_comp (sys : LayerKerInfCoeffSystem (k := k) U)
 /-- **The generic error-term layer functor** `V ↦ Hⁿ(U/V, Φ V)` valued in
 residual `G/U`-representations.  Analogue of `errorLayer`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — generic error-term layer functor
+@[implicit_reducible]
 noncomputable def errorLayerΦ (sys : LayerKerInfCoeffSystem (k := k) U) :
     LayerInfResIndexCat U ⥤ Rep.{u, u, u} k (G ⧸ (U : Subgroup G)) where
   obj V := errorLayerObjΦ U n sys V
@@ -362,6 +366,7 @@ cohomology `Hⁿ_cont((layerHom ↑U V).range, res (Φ V))` (through
 `uSideLayerSystem` with the ambient fixed submodule `A^V` replaced by the generic
 coefficient `sys.Φ V`.  RHS of the generic termwise iso `errorLayerModuleIsoObjΦ`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — generic ↥U-side layer value
+@[implicit_reducible]
 noncomputable def uSideLayerValueΦ (sys : LayerKerInfCoeffSystem (k := k) U)
     (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -379,6 +384,7 @@ colimit identification at a layer `V ≤ U`: the generic error value
 (`layerHom_range_eq_layerImgQuot`, an `eqToIso`) and transporting through
 `finiteGroupCohomologyIso`.  Generic analogue of `errorLayerModuleIsoObj`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — generic termwise error-layer iso
+@[implicit_reducible]
 noncomputable def errorLayerModuleIsoObjΦ (sys : LayerKerInfCoeffSystem (k := k) U)
     (V : LayerInfResIndexCat U) :
     (errorLayerΦ U n sys ⋙
@@ -426,6 +432,7 @@ inclusion `((layerHom ↑U V').range).subtype`.  The domain reconciliation
 (both `layerRangeMap` and `layerInfResRangeMap` share the underlying
 `quotQuotMap ∘ subtype`), so no transport is needed. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — generic ↥U-side coefficient inclusion
+@[implicit_reducible]
 noncomputable def domCoeffInclΦ (sys : LayerKerInfCoeffSystem (k := k) U)
     {V' V : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
@@ -452,6 +459,7 @@ theorem domCoeffInclΦ_hom_toLinearMap (sys : LayerKerInfCoeffSystem (k := k) U)
 via `groupCohomology.map` on the layer-group tower map `layerRangeMap ↑U h` and the
 generic coefficient inclusion `domCoeffInclΦ`.  Analogue of `layerRangeInflMap`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — generic ordinary ↥U-side inflation
+@[implicit_reducible]
 noncomputable def layerRangeInflMapΦ (sys : LayerKerInfCoeffSystem (k := k) U)
     {V' V : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
@@ -509,6 +517,7 @@ uSideLayerValueΦ V'`, the ordinary inflation `layerRangeInflMapΦ` transported
 through `finiteGroupCohomologyIso` (both layer groups being finite).  Genuine
 coefficient-generic analogue of `uSideInflationMap`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — generic continuous ↥U-side inflation
+@[implicit_reducible]
 noncomputable def uSideInflationMapΦ (sys : LayerKerInfCoeffSystem (k := k) U)
     {V' V : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
@@ -521,14 +530,12 @@ noncomputable def uSideInflationMapΦ (sys : LayerKerInfCoeffSystem (k := k) U)
     (finiteGroupCohomologyIso
       (Rep.res ((layerHom (↑U : Subgroup G) V'.obj.unop).range).subtype (sys.Φ V')) n).inv
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 theorem uSideInflationMapΦ_refl (sys : LayerKerInfCoeffSystem (k := k) U)
     {V : LayerInfResIndexCat U} :
     uSideInflationMapΦ U n sys (le_refl (V.obj.unop : Subgroup G)) = 𝟙 _ := by
   rw [uSideInflationMapΦ, layerRangeInflMapΦ_refl, Category.id_comp, Iso.hom_inv_id]
 
-set_option backward.isDefEq.respectTransparency.types false in
 omit [TotallyDisconnectedSpace G] in
 theorem uSideInflationMapΦ_comp (sys : LayerKerInfCoeffSystem (k := k) U)
     {W V' V : LayerInfResIndexCat U}
@@ -545,6 +552,7 @@ uSideLayerValueΦ`, with transition maps the genuine generic continuous inflatio
 of the error-layer diagram).  This is the faithful generic analogue of
 `uSideColimDiagram A U n = (layerInfResIndex U).ι ⋙ uSideLayerSystem`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — genuine generic ↥U-side layer diagram
+@[implicit_reducible]
 noncomputable def uSideColimDiagramΦ (sys : LayerKerInfCoeffSystem (k := k) U) :
     LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := uSideLayerValueΦ U n sys V
@@ -637,6 +645,7 @@ private theorem errorLayerNaturalityCancelΦ {C : Type*} [Category C]
     rw [Category.assoc, ← Category.assoc fPinv, hid, Category.id_comp]
   rw [hR, ← Category.assoc, hsq, Category.assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 omit [TotallyDisconnectedSpace G] in
 /-- **Naturality of the termwise iso** `errorLayerModuleIsoObjΦ`: the generic
 error-layer inflation `errorLayerΦ.map` (underlying `layerInfResRawInflΦ`) and the

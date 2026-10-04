@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateInflationMapH1",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: the iso relabel `iso.hom ≫ inflationMap h 1 ≫ iso.inv`)",
+   "outcome": "works: removed from the `needs` of tateProfiniteδSeam_peel (CFT.ProfiniteCup.Compat); full `lake build` green",
+   "evidence": "lake build (Build completed successfully, 4755 jobs); python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --cache auto --out .lake/seams.json CFT.ProfiniteCup.Compat … before (stale run on 650a29da8) and after the tag"
+  }
+ ],
+ "reason": "transparent wrapper: the iso relabel `iso.hom ≫ inflationMap h 1 ≫ iso.inv`",
+ "task": "port-profinitecup-l46-1",
+ "date": "2026-10-04"
+}

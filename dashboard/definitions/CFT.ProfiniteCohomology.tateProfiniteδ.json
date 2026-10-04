@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.tateProfiniteδ",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers rewrite with the existing API lemmas instead of unfolding the definition",
+   "outcome": "the consumers already use the branch API; the three rows naming it (profiniteCup_delta_both_seam_pos, _pos_seam, cupAlpha_layer_peel) are declared and uncaptured (`.default` recording did not converge), so the name comes from an unminimised prefix, not a minimised load-bearing set",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --cache auto --upstream min --hb-recheck-units 40000000 --uncaptured-ours-check-units 1000000 --out .lake/seams.json CFT.ProfiniteCup.Compat …: rows captured=false; grep -n 'tateProfiniteδ_seam\\|tateProfiniteδ_pos' CFT/ProfiniteCup/Compat.lean"
+  }
+ ],
+ "reason": "Not a wrapper: a three-branch `dite` (`i ≤ -1` → `tateProfiniteδNeg`, `1 ≤ i` → `tateProfiniteδPos`, else `subst`; `tateProfiniteδSeam`), so tagging would expose the `dite`/`subst` cast. Its interface is the branch API `tateProfiniteδ_neg`/`_pos`/`_seam` (CFT/ProfiniteCohomology/TateLES.lean), which every consumer in CFT.ProfiniteCup.Compat already rewrites with (`rw [tateProfiniteδ_pos …]`, `rw [tateProfiniteδ_seam …, tateProfiniteδSeam_peel …]`).",
+ "task": "port-profinitecup-l46-1",
+ "date": "2026-10-04"
+}

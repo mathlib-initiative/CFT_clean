@@ -295,6 +295,9 @@ comparison isomorphism `H-hat = H` (`tateCohomologyIsoGroupCohomology`).  This i
 the cup `xi ∪ res y` on the H-side appearing in the projection formula
 `prop:profinite-cup-compat` (iii). -/
 -- blueprint.tex prop:profinite-cup-compat (iii) (H-side finite-layer cup)
+-- `@[implicit_reducible]`: a transparent wrapper — the composite of known maps
+-- (comparison isos, degree casts, `tateCup`), exactly as `profiniteLayerCup`.
+@[implicit_reducible]
 noncomputable def resLayerCup (A B C : Rep k G) (phi : A ⊗ B ⟶ C)
     (H U : Subgroup G) [U.Normal] [Finite (H ⧸ U.subgroupOf H)]
     (i m : ℤ) (hm : 1 ≤ m) (hq : 1 ≤ i + m) :

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCup.IsProfiniteEvalCupPairing",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (transparent wrapper: a Prop-valued predicate abbreviation (conjunction of the per-regime layer clauses); consumers project and apply its clauses)",
+   "outcome": "works: removed from every `needs` of CFT.ProfiniteCup.Compat (before: profiniteCup_delta_both_pos_neg/_neg_pos/_pos_seam/_seam_pos, exists_isProfiniteEvalCupPairing, cupHat_layer_peel_divisible_neg); full `lake build` green",
+   "evidence": "lake build (Build completed successfully, 4755 jobs); python3 dashboard/tools/seamcheck.py --repo . --jobs 8 --cache auto --out .lake/seams.json CFT.ProfiniteCup.Compat … before (stale run on 650a29da8) and after the tag"
+  }
+ ],
+ "reason": "transparent wrapper: a Prop-valued predicate abbreviation (conjunction of the per-regime layer clauses); consumers project and apply its clauses",
+ "task": "port-profinitecup-l46-1",
+ "date": "2026-10-04"
+}

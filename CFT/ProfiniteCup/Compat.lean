@@ -4863,11 +4863,7 @@ private lemma cupHat_endpoint_first_factor_reconcile
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h ⊢
   exact h
 
--- The `Rep.hV2` priority boost matches `LayerEvalPairingAssembly.lean` /
--- `LayerTerm2FirstFactor.lean` so the ℤ-module instances on the layer classes line
--- up with the finite identity/reconciliation lemmas consumed by the assembly below.
 open CFT.ClassFormations in
-attribute [local instance 100002] Rep.hV2 in
 /-- **`prop:profinite-cup-compat` (v′-α)** — two-sided δ-compatibility for the
 evaluation pairing, free-resolution / torsion-`A''` branch, NEGATIVE regime
 (`m ≤ -1`, target degree `m + q = 2`).

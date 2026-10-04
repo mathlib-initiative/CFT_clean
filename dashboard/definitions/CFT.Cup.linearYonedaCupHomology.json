@@ -1,14 +1,19 @@
 {
  "definition": "CFT.Cup.linearYonedaCupHomology",
- "verdict": "api-lemma",
+ "verdict": "restructured",
  "tried": [
   {
    "fix": "characterization lemma `linearYonedaCupHomology_homologyπ_tmul` is the interface; every consumer uses it. Tried rewriting its proof with `rw [linearYonedaCupHomology, ModuleCat.hom_ofHom, …]` instead of `unfold` + `erw`",
    "outcome": "`rw [ModuleCat.hom_ofHom]` fails after `rw [linearYonedaCupHomology]` (motive/carrier mismatch); with `unfold` it works but `LinearMap.quotKerEquivOfSurjective_symm_apply` and the last `LinearMap.comp_apply` still need `erw`. The lemma is declared (marker + annotation)",
    "evidence": "lake build CFT.Cup.CochainDescent: `error: Tactic rewrite failed: Did not find an occurrence of the pattern ModuleCat.Hom.hom (ModuleCat.ofHom ?f)`; sweep_erw.py run --files CFT/Cup/CochainDescent.lean keeps those two rewrites as erw"
+  },
+  {
+   "fix": "Ascribe the final `ModuleCat.ofHom` of the body at `ModuleCat.of k (H^p ⊗[k] H^q) ⟶ ModuleCat.of k H^{p+q}` (task port-debt-cup-cochaindescent-1). Left to unification against the declared type, `ofHom` was elaborated with target carrier/instances `((homCochainComplex C).sc (p+q)).homologyData.left.2` (unfolded `ShortComplex.homology`), which is what forced the transparency flag and the two `erw` in the API lemma",
+   "outcome": "API lemma `linearYonedaCupHomology_homologyπ_tmul` now proved by one plain `rw [← map_tmul, linearYonedaCupHomology, ModuleCat.hom_ofHom, LinearMap.comp_apply, LinearEquiv.coe_coe, quotKerEquivOfSurjective_symm_apply, liftQ_apply, ModuleCat.hom_comp, LinearMap.comp_apply]` with no `set_option` and no `erw`; seamcheck reports it OK at `.implicit`",
+   "evidence": "lake build CFT.Cup.CochainDescent green; python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams3.json CFT.Cup.CochainDescent: ok 16→17, declared 8→7, hidden ours 0 (row `linearYonedaCupHomology_homologyπ_tmul` gone). With `unfold` instead of `rw [linearYonedaCupHomology]` the row stayed hidden-ours (needs `CFT.Cup.linearYonedaCupHomology`, .lake/seams2.json)"
   }
  ],
- "reason": "A quotient lift (`Submodule.liftQ` through `quotKerEquivOfSurjective`) built in tactic mode — not a wrapper. The descent lemma is its API and is the only place that unfolds it; the residual seam is Mathlib's monoidal-`ModuleCat` tensor carrier vs `TensorProduct`.",
- "task": "port-cup-l08-1",
- "date": "2026-09-30"
+ "reason": "A quotient lift (`Submodule.liftQ` through `quotKerEquivOfSurjective`) built in tactic mode — not a wrapper, so no tag. Its characterization lemma `linearYonedaCupHomology_homologyπ_tmul` remains the consumer interface; after the body restructure (explicit `ofHom` carriers) that lemma is seam-free.",
+ "task": "port-debt-cup-cochaindescent-1",
+ "date": "2026-10-03"
 }

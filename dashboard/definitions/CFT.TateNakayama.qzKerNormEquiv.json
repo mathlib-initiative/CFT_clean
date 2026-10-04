@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.qzKerNormEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "existing API lemma `qzKerNormEquiv_apply_coe` (rfl, inherited) used by `dualityAdjointQZ_zero_factorization_pairing` instead of the former terminal `rfl`",
+   "outcome": "consumer no longer unfolds the definition (ours-blocked check OK)",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.TateNakayama.Duality CFT.TateNakayama.dualityAdjointQZ_zero_factorization_pairing → OK"
+  }
+ ],
+ "reason": "A structure literal (`toFun`/`invFun` with proofs), not a wrapper; interface `qzKerNormEquiv_apply_coe`.",
+ "task": "port-debt-tatenakayama-duality-1",
+ "date": "2026-10-04"
+}

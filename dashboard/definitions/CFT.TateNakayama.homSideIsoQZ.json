@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.homSideIsoQZ",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "existing API lemma `homSideIsoQZ_hom_apply` (inherited `rfl`, text unchanged) — the consumer `dualityAdjointQZ_zero_factorization_pairing` rewrites with it",
+   "outcome": "consumer's ours-blocked check OK (no unfolding of the definition in the consumer)",
+   "evidence": "BLOCK_UNITS=1000000 python3 dashboard/tools/seam_blockours_probe.py CFT.TateNakayama.Duality CFT.TateNakayama.dualityAdjointQZ_zero_factorization_pairing → OK"
+  }
+ ],
+ "reason": "`homSideHomEquiv` chains `ModuleCat.homLinearEquiv`, `arrowCongr` and `qzTorsionArrowEquiv`; `homSideIsoQZ` is its `toModuleIso.symm ≪≫ ihom.mapIso`. Interface: `homSideIsoQZ_hom_apply`.",
+ "task": "port-debt-tatenakayama-duality-1",
+ "date": "2026-10-04"
+}

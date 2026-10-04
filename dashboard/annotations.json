@@ -8362,6 +8362,16 @@
   "task": "port-debt-tatenakayama-duality-1",
   "date": "2026-10-03"
  },
+ "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::phi0GeneralTransportedQZ_apply_tmul": {
+  "cause": "construction",
+  "needs": [
+   "CFT.TateNakayama.phi0GeneralTransported",
+   "CFT.TateNakayama.phi0Descend"
+  ],
+  "note": "Kept (undecided) — a relocation: the restated-source lemma (F40 form) that isolates, once, the meeting of the general-`k` value lemma `phi0GeneralTransported_apply_tmul` with a `ℤ`-elaborated statement; its consumer `dualityAdjointQZ_zero_factorization_pairing` lost its `maxRecDepth 10000` marker and is now an ours-blocked-OK hidden row. Proof `rw [phi0GeneralTransportedQZ, phi0GeneralTransported_apply_tmul]` (elaborates without the marker). Row uncaptured: the `.default` replay of the closing `Eq.refl` exceeds maxRecDepth 512 and so does the ours-blocked check (1M units, `.lake/s7-blockours-b.log`); unminimised needs_ours [phi0GeneralTransported, phi0Descend] (api-lemma verdicts). Measured first difference (scratch strict-check + firstDiff on the stored term): `CommRing.toCommSemiring.toSemiring` (general-`k` lemma at `k = ℤ`) vs `Int.instSemiring` (ℤ statement) — the same Mathlib `ℤ` instance-path mismatch as `…::phi0GeneralTransportedQZ_apply_tmul_eq`.",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-04"
+ },
  "CFT.TateNakayama.Duality::backward.isDefEq.respectTransparency=false::phi0GeneralTransportedQZ_apply_tmul_eq": {
   "cause": "construction",
   "needs": [
@@ -8664,6 +8674,24 @@
    "tateComplexConnectData"
   ],
   "note": "Relocated here (G3) from `tateCup_evalPairing_zero_negOne_seam` (`.types` marker) and `tateCup_evalPairing_zero_negOne_invariantsCup` (`respectTransparency false` marker), both now flag-free: `_seam` row OK, `_invariantsCup` row captured, default-ok, min needs [Eq.mpr, CategoryTheory.eqToHom] (convention.json). Mechanism: Foundations' `tateNegOneIso_tateδ_shiftDown` (TateConnectingReprNegSeam.lean:100, port-source statement) composes `δ (-1)` (codomain degree `-1 + 1`) with `(tateCohomologyIsoNormQuotient _).hom` (domain degree `0`), so any term using it identifies `tateCohomology X (-1 + 1)` with `tateCohomology X 0`, i.e. the core Int literals `-1 + 1 ≡ 0` (`HAdd.hAdd`/`Neg.neg`/`OfNat.ofNat` on `ℤ`), through Mathlib's `tateCohomologyFunctor`/`tateComplexConnectData`; this lemma solves it once with an explicit `eqToHom` collar. Evidence: `python3 scripts/seamprobe.py CFT.TateNakayama.Duality tateδ_shiftDown_negOne_collared` → FAIL, NOT-CAPTURED (`.default` recording timed out at 400000 heartbeats), unminimised set has no CFT constant (needs above + Int `HAdd`/`Neg`/`OfNat`/`Sub`); the recording is a truncated prefix, and the ours-blocked check is UNDECIDED at 1000000 units (`BLOCK_UNITS=1000000 PROBE_TAG=s5col python3 dashboard/tools/seam_blockours_probe.py CFT.TateNakayama.Duality CFT.TateNakayama.tateδ_shiftDown_negOne_collared` → `timeout at whnf … (1000000)`, 1071 s). The marker is not needed for elaboration; it declares the seam the statement forces.",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-04"
+ },
+ "CFT.TateNakayama.Duality::upstream::dualityAdjointQZ_zero_factorization_pairing": {
+  "cause": "upstream",
+  "needs": [],
+  "note": "Hidden, uncaptured row (the `.default` recording does not converge on this long term), ours-blocked check OK in 14 s (`BLOCK_UNITS=1000000 seam_blockours_probe.py`, `.lake/s7-blockours.log`): no CFT definition is load-bearing. The former `hkey`/`hsym`/terminal `rfl`s (which unfolded `phi0GeneralTransported`, `homSideDomEquiv`, `homSideCodEquiv`, `qzTorsionIso`, `qzNegOneKerIso`, `qzKerNormEquiv`, `qzTorsionArrowEquiv`, `phi0General`) are now API rewrites, and its `maxRecDepth 10000` is gone. First `.implicit` failure (scratch strict check): `ModuleCat.monoidalClosed_uncurry` reads the internal hom `(CategoryTheory.ihom X).obj Y` as `X ⟶ Y` — Mathlib's ModuleCat monoidal-closed structure (convention: `CategoryTheory.ihom`), present since the proof's first step and inherited from the statement.",
+  "task": "port-debt-tatenakayama-duality-1",
+  "date": "2026-10-04"
+ },
+ "CFT.TateNakayama.Duality::upstream::homSideCodEquiv_apply": {
+  "cause": "upstream",
+  "needs": [
+   "ZSMul.zsmul",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "Representation.Coinvariants.instAddCommGroup._aux_16"
+  ],
+  "note": "API lemma of `homSideCodEquiv` (verdict api-lemma). After `rw [homSideCodEquiv, qzTorsionIso, qzNegOneKerIso]` the closing `rfl` reads Mathlib's `Iso.toLinearEquiv`/`LinearEquiv.toModuleIso` on the iso chain; a `rw` through `Iso.trans_hom` is refused at `.implicit` (motive not type correct: the chain mixes the `Int.instRing`-elaborated `ModuleCat.of ℤ` objects of `LinearEquiv.toModuleIso` with the general-`k` `tateCohomologyNegOneIsoKerNorm`). Row captured, default-ok, needs_ours [].",
   "task": "port-debt-tatenakayama-duality-1",
   "date": "2026-10-04"
  }

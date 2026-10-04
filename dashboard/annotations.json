@@ -6361,17 +6361,6 @@
   "task": "port-profinitecohomology-l10-1",
   "date": "2026-10-03"
  },
- "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::backward.isDefEq.respectTransparency.types=false::homologyMackeyCoinvariantsSide_δ_naturality_tail": {
-  "cause": "upstream",
-  "needs": [
-   "groupHomologyIso",
-   "groupHomology.indIso",
-   "CategoryTheory.ShortComplex.map"
-  ],
-  "note": "The tiling of the three child δ-squares is ill-typed at `.implicit`: `groupHomology.δ hInd` lives on the Mathlib projection `(corLayerCoinvIndShortComplex T U K).X₃` (`ShortComplex.map`), `transportTailPrefix` on `corLayerShapiroCoeff`; a `rw` pasting was tried and fails (`simp made no progress`, target not type-correct at implicit). After tagging `corLayerShapiroCoeff`/`corLayerCoinv*ShortComplex` the measured needs are Mathlib-only (.lake/seams_cor4.json).",
-  "task": "port-profinitecohomology-l10-1",
-  "date": "2026-10-03"
- },
  "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::backward.isDefEq.respectTransparency.types=false::transportTailPrefix_coeff_naturality": {
   "cause": "upstream",
   "needs": [
@@ -6380,43 +6369,9 @@
    "Rep.quotientToCoinvariantsFunctor",
    "Rep.indMap"
   ],
-  "note": "The middle object is `(quotientToCoinvariantsFunctor k U).obj (ind …)` while `quotientToCoinvariantsIndCorLayerIso` is typed at `(ind …).quotientToCoinvariants U`; the `rw [Category.assoc]` motive is type-correct only at default transparency (port-source BUMP A.1). After tagging `indUnitCoeff` no CFT definition remains in the measured needs (seamcheck .lake/seams_cor4.json).",
-  "task": "port-profinitecohomology-l10-1",
-  "date": "2026-10-03"
- },
- "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::maxHeartbeats=800000::quotientToCoinvariantsIndCorLayerIso_naturality": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
-   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
-   "Rep.indComp",
-   "Rep.indFunctorCompIso"
-  ],
-  "note": "Element descent through the 8-fold `Iso.trans` base-change iso `quotientToCoinvariantsIndCorLayerIso`; the generator formulas (`quotientToCoinvariantsIndCorLayerIso_hom_mk`, `Rep.indMap_mk`) are applied with `erw` across the `(quotientToCoinvariantsFunctor U).obj` / `Coinvariants` motive gap, and the proof fails even at default transparency without the port-source bump (seamcheck DEFAULT-FAIL). All four CFT definitions already have verdicts `api-lemma` (dashboard/definitions/, tasks port-profinitecohomology-l08-2 and earlier) — cited, budget not re-spent. Slab-6 ledger check (port-slab-06-finalize, 2026-10-01): the row is captured:false (DEFAULT-FAIL), so these needs are the raw trace, and the module compiles with all four constants `attribute [local irreducible]` after its imports (`set_option allowUnsafeReducibility true`; .lake/scratch/irr/CLC.lean, exit 0): none of them is load-bearing; the remaining markers (`maxHeartbeats 800000`, `maxRecDepth 4000`) are resource bounds. Kept as filed; the reviewer may downgrade the cause.",
-  "task": "port-profinitecohomology-l10-1",
-  "date": "2026-10-03"
- },
- "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::maxHeartbeats=800000::transportTailPrefix_eq_functor_map": {
-  "cause": "upstream",
-  "needs": [
-   "groupHomology.functor",
-   "Rep.quotientToCoinvariantsFunctor"
-  ],
-  "note": "`Functor.map_comp` collapse across `(quotientToCoinvariantsFunctor U).obj (ind …)` vs `quotientToCoinvariants (ind …) U`; after tagging `corLayerShapiroCoeff` (verdict tagged) the load-bearing set is Mathlib-only (.lake/seams_cor4.json). Heartbeat bump measured necessary (fails at 200000).",
-  "task": "port-profinitecohomology-l10-1",
-  "date": "2026-10-03"
- },
- "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::maxHeartbeats=800000::transportTailPrefix_δ_naturality": {
-  "cause": "upstream",
-  "needs": [
-   "Representation.ind",
-   "Representation.Coinvariants.map",
-   "Rep.quotientToCoinvariantsFunctor",
-   "groupHomology.functor"
-  ],
-  "note": "`groupHomology_map_id_δ_naturality` assembly over the induced/coinvariants coefficient objects; after tagging `corLayerShapiroCoeff`, `corLayerCoinvShortComplex`, `corLayerCoinvIndShortComplex` (verdicts tagged) no CFT definition remains in the needs (.lake/seams_cor4.json). Heartbeat bump measured necessary (fails at 200000).",
-  "task": "port-profinitecohomology-l10-1",
-  "date": "2026-10-03"
+  "note": "The statement itself is ill-typed at `.implicit`: the middle object of `coinv(indUnitCoeff Y K) ≫ (quotientToCoinvariantsIndCorLayerIso Y U K).hom` is `(quotientToCoinvariantsFunctor k U).obj (ind …)` on the left and `(ind …).quotientToCoinvariants U` on the right, so every `rw` in the proof (`rw [← Category.assoc, …]`) fails without the flag (re-measured this task: `Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h`, target not type-correct at implicit). `Rep.quotientToCoinvariantsFunctor` is a plain Mathlib `def` (Coinvariants.lean:442, `simps obj_V` only), so no CFT tag or API lemma can bridge the object; fresh seamcheck .lake/seams.json: needs Mathlib-only, hidden ours 0. Its former `maxHeartbeats 800000` bump is removed (cost was the spare-universe trap, fixed by pinning `indUnitCoeff`).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
  },
  "CFT.ProfiniteCohomology.HomologyRestrictionDelta::backward.isDefEq.respectTransparency=false::homologyMackeyInvariantsSide_δ_naturality_tail_residual": {
   "cause": "construction",
@@ -9577,6 +9532,87 @@
   ],
   "note": "Surviving `erw` (1 site; the module went from 10 to 2). Plain `rw` FAILS on the text as written: after `subst` to `i = -↑(a+b+2)` the goal carries `i + 1`, `termEntries (i + 1)` and the bridging `eqToHom` at spellings the ℕ-frame kernel does not carry, and the kernel itself composes the domain of `φneg a b` (`-↑(…)`) with `X.d _ (Int.negSucc …)`, equal only by unfolding `Int.neg` (sweep evidence: port-cup-l05-1/-l07-1 `sweep_erw.py run` left it as a survivor). A plain-`rw` proof is VERIFIED (obtain `i = -↑(…)`, revert the instance, `generalize_proofs`, `rw` the degree literals, then `rw` by a `-↑`-spelled restatement of the kernel; scratch-compiled with `with_implicit` on every closer) and recorded in task port-debt-cup-diagonalcomposite-1-1. It is not landed because this theorem's seamcheck row is undecidable: the `.default` re-check and the ours-blocked check both stop at `maximum recursion depth` (before and after the edit), the unminimised trace names `Rep.ofMulActionDualIso`, and the gate charges any edited, undecided row naming an `ours` constant as a hidden seam (rule 2), while the unchanged text is inherited. All definitions named have verdicts.",
   "task": "port-debt-cup-diagonalcomposite-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::change::quotientToCoinvariantsIndCorLayerIso_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
+  ],
+  "note": "The `change` after the `Rep.hom_ext`/`Coinvariants.hom_ext`/`IndV.hom_ext` descent splits both composites on the generator `⟦single h ⊗ a⟧`. The statement's composites are ill-typed at instances/.implicit transparency (middle object `(quotientToCoinvariantsFunctor k U).obj (ind …)` vs `(ind …).quotientToCoinvariants U`, Mathlib `def` with `simps obj_V` only), so no `Rep.hom_comp`/`comp_apply` rewrite can split them (tried this task: `rw [Rep.hom_comp]` and `dsimp only [Rep.hom_comp_toLinearMap]` make no progress; a pointwise ext lemma `J0` stated at the `.obj` spelling works, but the follow-up `rw` of a composite junction lemma `(F.map ψ ≫ θ).hom (mk x) = θ.hom (mk (ψ.hom x))` still finds no occurrence, because the goal's middle object is `(indFunctor).obj ((resFunctor).obj Y)`, not unfoldable at instances transparency). Upstream fix: `@[implicit_reducible]`/`simps obj` on `Rep.quotientToCoinvariantsFunctor`. Cause is `construction`: seamcheck's needs_ours for this declaration (.lake/port-seams.json) is these four CFT definitions, which all have `api-lemma` verdicts under dashboard/definitions/; the Mathlib `Rep.quotientToCoinvariantsFunctor` gap (Mathlib `def`, `simps obj_V` only) is why those API lemmas cannot close the seam here. (Review round 1: relabelled from `upstream`.)",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::erw::quotientToCoinvariantsIndCorLayerIso_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
+  ],
+  "note": "Three `erw` (quotientToCoinvariantsFunctor_hom_mk, quotientToCoinvariantsIndCorLayerIso_hom_mk, Rep.indMap_mk) in the same element descent. `python3 dashboard/tools/sweep_erw.py run --files CFT/ProfiniteCohomology/CorLayerCoeffTransportDelta.lean` (this task, after the universe pins): 0/3 rewrites demotable. Each matches only across the Mathlib `quotientToCoinvariantsFunctor.obj` / `quotientToCoinvariants` spelling (for the third, inside `corLayerCoinvCoeff X U K = Rep.res e.symm (quotientToCoinvariants …)` vs `(resFunctor e).obj ((quotientToCoinvariantsFunctor _).obj …)`); restating the generator lemmas at the goal's `.obj` spelling would make their own statements ill-typed at .implicit in the same way, i.e. relocate the seam rather than remove it. Cause is `construction`: seamcheck's needs_ours for this declaration (.lake/port-seams.json) is these four CFT definitions, which all have `api-lemma` verdicts under dashboard/definitions/; the Mathlib `Rep.quotientToCoinvariantsFunctor` gap (Mathlib `def`, `simps obj_V` only) is why those API lemmas cannot close the seam here. (Review round 1: relabelled from `upstream`.)",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::maxHeartbeats=300000::quotientToCoinvariantsIndCorLayerIso_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
+  ],
+  "note": "Resource bound on the element descent through the 8-fold `Iso.trans` base-change iso: the `change` exposing both composites on `⟦single h ⊗ a⟧` and the three `erw` (across the Mathlib `(quotientToCoinvariantsFunctor U).obj` / `Coinvariants` gap) unfold `Rep.ind`/`IndV` carriers at default transparency. Re-measured this task after pinning `indUnitCoeff`/`corLayerCoinvIndShortComplex` to `Rep.{u}` (spare universe, TechDebt §8): fails at 200000, passes at 220000 (was 800000); set to 300000. The four CFT definitions have `api-lemma` verdicts (cited, budget not re-spent); the earlier slab-6 check showed none is load-bearing (compiles with all four `local irreducible`), so this is a pure resource bound. Rewriting the descent with pointwise ext/composite junction lemmas was tried: `rw` cannot match `F.map ψ ≫ θ` because the statement's composite is itself ill-typed at instances transparency (middle object `F.obj` vs `quotientToCoinvariants`).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::maxRecDepth=1000::quotientToCoinvariantsIndCorLayerIso_naturality": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndCorLayerIso",
+   "CFT.ProfiniteCohomology.quotientToCoinvariantsIndIso",
+   "Rep.indComp",
+   "Rep.indFunctorCompIso"
+  ],
+  "note": "The `change` exposing `(quotientToCoinvariantsIndCorLayerIso Y U K).hom.hom (… .hom (Coinvariants.mk … (IndV.mk … h a)))` must cross the Mathlib `quotientToCoinvariantsFunctor.obj` / `Coinvariants` carrier gap (no `.implicit` route: Mathlib `def`, `simps obj_V` only); the defeq recursion exceeds the default 512. Measured this task: fails at 512 (`maximum recursion depth has been reached`), passes at 600 (was 4000); set to 1000. Cause is `construction`: seamcheck's needs_ours for this declaration (.lake/port-seams.json) is these four CFT definitions, which all have `api-lemma` verdicts under dashboard/definitions/; the Mathlib `Rep.quotientToCoinvariantsFunctor` gap (Mathlib `def`, `simps obj_V` only) is why those API lemmas cannot close the seam here. (Review round 1: relabelled from `upstream`.)",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::upstream::homologyMackeyCoinvariantsSide_δ_naturality_tail": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.map",
+   "groupHomology.indIso",
+   "groupHomologyIso"
+  ],
+  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency.types false` flag is gone (after the `corLayerCoinvIndShortComplex`/`indUnitCoeff` universe pins the term-mode tiling elaborates without it), but the row still fails the `.implicit` re-check on Mathlib-only constants (fresh seamcheck .lake/seams.json: hidden, needs Mathlib only, hidden ours 0). The seam: `groupHomology.δ hInd` lives on the Mathlib projection `(corLayerCoinvIndShortComplex T U K).X₃` (`ShortComplex.map`), `transportTailPrefix` on `corLayerShapiroCoeff`. Re-tried the `rw [reassoc_of% sqTP]; rw [reassoc_of% sqIndIso', sqCT]` pasting: the first rewrite now fires, the second fails (`Did not find an occurrence`, target not type-correct at implicit: `transportTailPrefix T.X₃ U K i ≫ groupHomology.δ hInd i j hij`). Upstream fix: a reducible `ShortComplex.map` projection.",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::upstream::transportTailPrefix_eq_functor_map": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor",
+   "groupHomology.functor"
+  ],
+  "note": "RELOCATED, not reduced: the port-source `maxHeartbeats 800000` bump is gone (its cost was the spare-universe trap, fixed by pinning `indUnitCoeff`/`corLayerCoinvIndShortComplex` to `Rep.{u}`, TechDebt §8), but the row still fails the `.implicit` re-check on Mathlib-only constants: .lake/port-seams.json line 256, declared=false, captured=true, default-ok, needs_ours [], err `ARG` mismatch between `(Rep.ind K.subtype (Rep.res K.subtype A)).quotientToCoinvariants U` and `(Rep.quotientToCoinvariantsFunctor k U).obj …` (domain of `(quotientToCoinvariantsIndCorLayerIso A U K).hom`). The `Functor.map_comp` collapse crosses that spelling gap; `Rep.quotientToCoinvariantsFunctor` is a plain Mathlib `def` (`simps obj_V` only), so no CFT tag or API lemma bridges it. Upstream fix: `@[implicit_reducible]`/`simps obj` on `Rep.quotientToCoinvariantsFunctor`. Replaces the deleted `maxHeartbeats=800000::transportTailPrefix_eq_functor_map` entry (review round 2).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::upstream::transportTailPrefix_δ_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToCoinvariantsFunctor",
+   "Representation.ind",
+   "Representation.Coinvariants.map",
+   "groupHomology.functor"
+  ],
+  "note": "RELOCATED, not reduced: the port-source `maxHeartbeats 800000` bump is gone (spare-universe pin of `indUnitCoeff`/`corLayerCoinvIndShortComplex`, TechDebt §8; the proof now elaborates at the default budget), but the row still fails the `.implicit` re-check: .lake/port-seams.json line 417, declared=false, captured=false, DEFAULT-FAIL (`timeout at whnf`, 400000 heartbeats), needs_ours [], blockours HB-TIMEOUT (819 s, listed under blockours_deferred). The raw needs are Mathlib-only; the `groupHomology_map_id_δ_naturality` assembly over the induced/coinvariants coefficient objects crosses the Mathlib `(Rep.quotientToCoinvariantsFunctor k U).obj` / `quotientToCoinvariants` gap (plain Mathlib `def`, `simps obj_V` only). The CFT wrappers on the path (`corLayerShapiroCoeff`, `corLayerCoinvShortComplex`, `corLayerCoinvIndShortComplex`) already have verdict `tagged`. Upstream fix: `@[implicit_reducible]`/`simps obj` on `Rep.quotientToCoinvariantsFunctor`. Replaces the deleted `maxHeartbeats=800000::transportTailPrefix_δ_naturality` entry (review round 2).",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
   "date": "2026-10-04"
  }
 }

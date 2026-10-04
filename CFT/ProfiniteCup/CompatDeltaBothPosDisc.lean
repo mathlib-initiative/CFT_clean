@@ -118,6 +118,392 @@ theorem profiniteLayerCup_eq_tateCupOfDiagonal
   rw [profiniteLayerCup, CFT.Cup.tateCup_eq_tateCupOfDiagonal D]
   rfl
 
+/-! ### The abstract-cup connections `hE1` / `hE2`, stated once
+
+The three regimes `m = 1`, `m = 2`, `m ≥ 3` of `profiniteCup_delta_both_posDisc_neg` connect the
+two abstract evaluation cups to the stage-2 `tateCupOfDiagonal` terms by one argument (swap the
+cup into the Tate-first orientation, peel the finite layer at `W`, bridge `profiniteLayerCup` to
+`tateCupOfDiagonal` by graded commutativity); they differ only in how the degrees are spelled
+(`(2 - m) - 1`, `Int.negSucc N`, `-1`, `0`, …).  The lemmas below state the argument once over
+free degree variables tied by equations, so that every degree cast becomes `subst`-able; each
+regime instantiates them. -/
+
+/-- Two applied `eqToHom`s in `ModuleCat ℤ` fuse into one. -/
+private theorem eqToHom_hom_eqToHom_hom {X Y Z : ModuleCat.{0} ℤ} (h1 : X = Y) (h2 : Y = Z)
+    (x : X) :
+    (eqToHom h2).hom ((eqToHom h1).hom x) = (eqToHom (h1.trans h2)).hom x := by
+  subst h1; subst h2; simp
+
+omit [TotallyDisconnectedSpace G] in
+/-- Transport of the `Ĥ ≅ H` / `ι_C` coprojection envelope at level `W` along a degree
+equation `p = q`. -/
+private theorem tateProfiniteι_iso_eqToHom (C : Rep ℤ G) (W : OpenNormalSubgroup G) {p q : ℤ}
+    (hpq : p = q) (hp : ¬ p ≤ 0) (hq : ¬ q ≤ 0) [NeZero p.toNat] [NeZero q.toNat]
+    (F : tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)) p.toNat) :
+    (eqToHom (congrArg (tateProfinite C) hpq)).hom
+        ((tateProfiniteι C p hp W).hom
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+              p.toNat).hom.hom F))
+      = (tateProfiniteι C q hq W).hom
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+              q.toNat).hom.hom
+            ((eqToHom (congrArg
+                (fun d : ℤ => tateCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+                  d.toNat) hpq)).hom F)) := by
+  subst hpq; simp
+
+/-- **Abstract `cupRight` connection** (`hE1` of every regime of
+`profiniteCup_delta_both_posDisc_neg`).  For an evaluation cup `cup` in degrees `(p, d)`,
+`1 ≤ p`, `d ≤ 0`, `1 ≤ p + d`, the abstract cup of a level-`W` positive class `ι_W P` with a Tate class `α`
+is the `ι_C` image of the level-`W` concrete cup `tateCupOfDiagonal D (P ⊗ π_W α)`.  The
+degrees `d' = d`, `e = p + d'`, `s = p + d` are free variables tied by equations so that each
+caller can keep its own spelling of them. -/
+-- blueprint.tex prop:profinite-cup-compat (v'-β) proof body (continuous-cochain route)
+-- Length (~40 lines): necessary — clause (2) swap, the finite-layer peel and the
+-- `tateCup_graded_comm` bridge are one step each; the degree casts are `subst`ed away first.
+-- Not circular (consumes `IsProfiniteEvalCupPairing` and Basic's pairing lemmas only).
+theorem cupRight_eq_tateCupOfDiagonal_layer
+    (A B C : Rep ℤ G) (ψ : A ⊗ B ⟶ C) (p d d' e s : ℤ)
+    (hp : 1 ≤ p) (hd : d ≤ 0) (hd' : d' ≤ 0) (hpd : 1 ≤ p + d)
+    (hdd' : d = d') (hs : p + d = s) (he : p + d' = e) (hcast : e = (s.toNat : ℤ))
+    (hspos : ¬ s ≤ 0) [NeZero p.toNat] [NeZero s.toNat]
+    (cup : tateProfinite A p ⊗ tateProfinite B d ⟶ tateProfinite C (p + d))
+    (hcup : IsProfiniteEvalCupPairing A B C ψ p d cup)
+    (W : OpenNormalSubgroup G) (D : CFT.Cup.DiagonalApprox ℤ (G ⧸ (W : Subgroup G)))
+    (P : tateCohomology (Rep.quotientToInvariants A (W : Subgroup G)) p)
+    (α : tateProfinite B d) :
+    (eqToHom (congrArg (tateProfinite C) hs)).hom
+        (cup.hom ((tateProfiniteι A p (by omega) W).hom
+            ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (W : Subgroup G))
+                p.toNat).hom.hom
+              ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants A (W : Subgroup G)))
+                  (Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ p)).symm)).hom P)) ⊗ₜ[ℤ] α))
+      = (eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G))) hcast)
+          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+              s.toNat).hom ≫ tateProfiniteι C s hspos W).hom
+          ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
+              he)).hom
+            ((CFT.Cup.tateCupOfDiagonal D (Rep.quotientToInvariants A (W : Subgroup G))
+                (Rep.quotientToInvariants B (W : Subgroup G))
+                (Rep.quotientToInvariants C (W : Subgroup G))
+                (fixedTensorPairing A B C ψ (W : Subgroup G)) p d').hom
+              (P ⊗ₜ[ℤ] (tateProfiniteπ B d' hd' W).hom
+                ((eqToHom (congrArg (tateProfinite B) hdd')).hom α)))) := by
+  subst hdd' he hs
+  obtain ⟨bsw, hbsw⟩ := exists_profiniteCupPairing B A C ((β_ B A).hom ≫ ψ) d p hd hp
+    (by omega)
+  rw [hcup.2.1 hp hd hpd, profiniteCupSwapped_graded_comm A B C ψ p d hp hd hpd bsw hbsw]
+  have key : ∀ x, bsw.hom (α ⊗ₜ[ℤ] (tateProfiniteι A p (by omega) W).hom x)
+      = (tateProfiniteι C (d + p) (by omega) W).hom
+          ((profiniteLayerCup B A C ((β_ B A).hom ≫ ψ) d p hp (by omega) W).hom
+            ((tateProfiniteπ B d hd W).hom α ⊗ₜ[ℤ] x)) := by
+    intro x
+    have h := congrArg (fun f => ModuleCat.Hom.hom f (α ⊗ₜ[ℤ] x)) (hbsw W)
+    simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
+      ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] using h
+  simp only [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_comp,
+    LinearMap.comp_apply, ModuleCat.MonoidalCategory.braiding_hom_apply]
+  rw [key]
+  have hpair : (β_ (Rep.quotientToInvariants B (W : Subgroup G))
+        (Rep.quotientToInvariants A (W : Subgroup G))).hom ≫
+        fixedTensorPairing A B C ψ (W : Subgroup G)
+      = fixedTensorPairing B A C ((β_ B A).hom ≫ ψ) (W : Subgroup G) := by
+    rw [fixedTensorPairing, fixedTensorPairing]
+    exact tensorCoeff_braiding_fixedRepMap A B C ψ (W : Subgroup G)
+  rw [profiniteLayerCup, ← CFT.Cup.tateCup_eq_tateCupOfDiagonal D,
+    CFT.Cup.tateCup_graded_comm (Rep.quotientToInvariants A (W : Subgroup G))
+      (Rep.quotientToInvariants B (W : Subgroup G)) (Rep.quotientToInvariants C (W : Subgroup G))
+      (fixedTensorPairing A B C ψ (W : Subgroup G)) p d, hpair]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_smul,
+    LinearMap.smul_apply, ModuleCat.MonoidalCategory.braiding_hom_apply,
+    ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply,
+    ModuleCat.inv_hom_apply, eqToHom_hom_eqToHom_hom, eqToHom_refl]
+  rw [fixedTensorPairing]
+  have : NeZero (d + p).toNat := ⟨by omega⟩
+  simp only [LinearMap.map_smul]
+  congr 1
+  simp only [eqToHom_hom_eqToHom_hom]
+  rw [tateProfiniteι_iso_eqToHom C W (show d + p = p + d by ring) (by omega) hspos]
+  simp only [eqToHom_hom_eqToHom_hom]
+
+/-- **Abstract `cupLeft` connection** (`hE2` of the regimes `m = 2` and `m ≥ 3` of
+`profiniteCup_delta_both_posDisc_neg`).  For an evaluation cup `cup` in degrees `(m, q)`,
+`1 ≤ m`, `q ≤ 0`, `1 ≤ m + q`, the abstract cup of a level-`W` positive class `ι_W P` with the
+recast connecting class `δ_T α` (`α` in degree `c = q - 1`) is the `ι_C` image of the level-`W`
+concrete cup `tateCupOfDiagonal D (P ⊗ π_W (δ_T α))`.  The degrees `d' = c`, `e = m + (d' + 1)`
+are free variables tied by equations, as in `cupRight_eq_tateCupOfDiagonal_layer`. -/
+-- blueprint.tex prop:profinite-cup-compat (v'-β) proof body (continuous-cochain route)
+-- Length (~50 lines): necessary, the same three steps as `cupRight_eq_tateCupOfDiagonal_layer`
+-- in the other orientation; the degree casts are `subst`ed away first. Not circular.
+theorem cupLeft_eq_tateCupOfDiagonal_layer
+    (T : ShortComplex (Rep ℤ G)) (hT : T.ShortExact) (UT : OpenNormalSubgroup G)
+    (hT₁ : IsFixedBy T.X₁ (UT : Subgroup G)) (hT₂ : IsFixedBy T.X₂ (UT : Subgroup G))
+    (hT₃ : IsFixedBy T.X₃ (UT : Subgroup G))
+    (A C : Rep ℤ G) (ψ : A ⊗ T.X₁ ⟶ C) (m q c d' e : ℤ)
+    (hm : 1 ≤ m) (hq : q ≤ 0) (hmq : 1 ≤ m + q) (hd' : d' + 1 ≤ 0)
+    (hc : c + 1 = q) (hcd' : c = d') (he : m + (d' + 1) = e)
+    (hcast : e = ((m + q).toNat : ℤ))
+    (hspos : ¬ m + q ≤ 0) [NeZero m.toNat] [NeZero (m + q).toNat]
+    (cup : tateProfinite A m ⊗ tateProfinite T.X₁ q ⟶ tateProfinite C (m + q))
+    (hcup : IsProfiniteEvalCupPairing A T.X₁ C ψ m q cup)
+    (W : OpenNormalSubgroup G) (D : CFT.Cup.DiagonalApprox ℤ (G ⧸ (W : Subgroup G)))
+    (P : tateCohomology (Rep.quotientToInvariants A (W : Subgroup G)) m)
+    (α : tateProfinite T.X₃ c) :
+    cup.hom ((tateProfiniteι A m (by omega) W).hom
+          ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (W : Subgroup G))
+              m.toNat).hom.hom
+            ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants A (W : Subgroup G)))
+                (Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ m)).symm)).hom P)) ⊗ₜ[ℤ]
+        (eqToHom (congrArg (tateProfinite T.X₁) hc)).hom
+          ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ c).hom α))
+      = (eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G))) hcast)
+          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+              (m + q).toNat).hom ≫ tateProfiniteι C (m + q) hspos W).hom
+          ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
+              he)).hom
+            ((CFT.Cup.tateCupOfDiagonal D (Rep.quotientToInvariants A (W : Subgroup G))
+                (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                (Rep.quotientToInvariants C (W : Subgroup G))
+                (fixedTensorPairing A T.X₁ C ψ (W : Subgroup G)) m (d' + 1)).hom
+              (P ⊗ₜ[ℤ] (tateProfiniteπ T.X₁ (d' + 1) hd' W).hom
+                ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ d').hom
+                  ((eqToHom (congrArg (tateProfinite T.X₃) hcd')).hom α))))) := by
+  subst hcd' hc he
+  obtain ⟨bsw, hbsw⟩ := exists_profiniteCupPairing T.X₁ A C ((β_ T.X₁ A).hom ≫ ψ) (c + 1) m
+    hq hm (by omega)
+  rw [hcup.2.1 hm hq hmq,
+    profiniteCupSwapped_graded_comm A T.X₁ C ψ m (c + 1) hm hq hmq bsw hbsw]
+  simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_apply]
+  have key : ∀ x, bsw.hom ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ c).hom α ⊗ₜ[ℤ]
+        (tateProfiniteι A m (by omega) W).hom x)
+      = (tateProfiniteι C ((c + 1) + m) (by omega) W).hom
+          ((profiniteLayerCup T.X₁ A C ((β_ T.X₁ A).hom ≫ ψ) (c + 1) m hm (by omega) W).hom
+            ((tateProfiniteπ T.X₁ (c + 1) hq W).hom
+              ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ c).hom α) ⊗ₜ[ℤ] x)) := by
+    intro x
+    have h := congrArg (fun f => ModuleCat.Hom.hom f
+      ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ c).hom α ⊗ₜ[ℤ] x)) (hbsw W)
+    simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
+      ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] using h
+  simp only [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_comp,
+    LinearMap.comp_apply, ModuleCat.MonoidalCategory.braiding_hom_apply]
+  rw [key]
+  have : (W : Subgroup G).Normal := W.isNormal'
+  have : NeZero ((c + 1) + m).toNat := ⟨by omega⟩
+  have hpair : (β_ (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+        (Rep.quotientToInvariants A (W : Subgroup G))).hom ≫
+        fixedTensorPairing A T.X₁ C ψ (W : Subgroup G)
+      = fixedTensorPairing T.X₁ A C ((β_ T.X₁ A).hom ≫ ψ) (W : Subgroup G) := by
+    rw [fixedTensorPairing, fixedTensorPairing]
+    exact tensorCoeff_braiding_fixedRepMap A T.X₁ C ψ (W : Subgroup G)
+  rw [profiniteLayerCup, ← CFT.Cup.tateCup_eq_tateCupOfDiagonal D,
+    CFT.Cup.tateCup_graded_comm (Rep.quotientToInvariants A (W : Subgroup G))
+      (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+      (Rep.quotientToInvariants C (W : Subgroup G))
+      (fixedTensorPairing A T.X₁ C ψ (W : Subgroup G)) m (c + 1), hpair]
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_smul,
+    LinearMap.smul_apply, ModuleCat.MonoidalCategory.braiding_hom_apply,
+    ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply,
+    ModuleCat.inv_hom_apply, eqToHom_hom_eqToHom_hom, eqToHom_refl]
+  rw [fixedTensorPairing]
+  simp only [LinearMap.map_smul]
+  congr 1
+  simp only [eqToHom_hom_eqToHom_hom]
+  rw [tateProfiniteι_iso_eqToHom C W (show (c + 1) + m = m + (c + 1) by ring) (by omega) hspos]
+  simp only [eqToHom_hom_eqToHom_hom]
+
+/-- **`m = 1` (`q - 1 = 0`, seam) branch of `profiniteCup_delta_both_posDisc_neg`.**
+
+Seam twin of the `m ≥ 3` assembly, extracted to its own declaration (as
+`profiniteCup_delta_both_posDisc_neg_m2`): the negative factor sits at the seam degree
+`q - 1 = 0`, which has no `Int.negSucc` representation, so the glue consumes the seam stage-2a
+package `exists_seamStage2aPass` instead of the stage-2 producer. -/
+-- blueprint.tex prop:profinite-cup-compat (v'-β) proof body (continuous-cochain route, L6380–L6500)
+-- Length (~110 lines; > 100): seam package + level-`W` lift `Ψ` + `hE1` (discharged by the
+-- shared `cupRight_eq_tateCupOfDiagonal_layer`) + the seam `hE2` (~60 lines). Extraction done:
+-- `hE1` and the branch itself. The seam `hE2` is specific to `m = 1` (both factors positive, it
+-- uses clause (3) of `IsProfiniteEvalCupPairing` and the seam identities `hbconnclass` /
+-- `tateProfiniteδSeam_peel`, not the swap of `cupLeft_eq_tateCupOfDiagonal_layer`) and has no
+-- second consumer, so a lemma would only move it; its closing `rfl`s rely on the literal degrees
+-- `1`, `2 - 1`. Necessary; not circular (stage-2a producers only).
+theorem profiniteCup_delta_both_posDisc_neg_m1
+    (S T : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (hT : T.ShortExact) (C : Rep ℤ G)
+    (φ : S.X₂ ⊗ T.X₂ ⟶ C) (φ_left : S.X₃ ⊗ T.X₁ ⟶ C) (φ_right : S.X₁ ⊗ T.X₃ ⟶ C)
+    (hleft : MonoidalCategory.tensorHom (𝟙 S.X₂) T.f ≫ φ =
+      MonoidalCategory.tensorHom S.g (𝟙 T.X₁) ≫ φ_left)
+    (hright : MonoidalCategory.tensorHom S.f (𝟙 T.X₂) ≫ φ =
+      MonoidalCategory.tensorHom (𝟙 S.X₁) T.g ≫ φ_right)
+    (hd₁ : ProfiniteCohomology.IsDiscrete S.X₁) (hd₂ : ProfiniteCohomology.IsDiscrete S.X₂)
+    (hd₃ : ProfiniteCohomology.IsDiscrete S.X₃)
+    (UT : OpenNormalSubgroup G)
+    (hT₁ : IsFixedBy T.X₁ (UT : Subgroup G)) (hT₂ : IsFixedBy T.X₂ (UT : Subgroup G))
+    (hT₃ : IsFixedBy T.X₃ (UT : Subgroup G))
+    (cupRight : tateProfinite S.X₁ (1 + 1) ⊗ tateProfinite T.X₃ ((2 - 1) - 1) ⟶
+        tateProfinite C ((1 + 1) + ((2 - 1) - 1)))
+    (cupLeft : tateProfinite S.X₃ 1 ⊗ tateProfinite T.X₁ (2 - 1) ⟶ tateProfinite C (1 + (2 - 1)))
+    (hcupRight : IsProfiniteEvalCupPairing S.X₁ T.X₃ C φ_right (1 + 1) ((2 - 1) - 1) cupRight)
+    (hcupLeft : IsProfiniteEvalCupPairing S.X₃ T.X₁ C φ_left 1 (2 - 1) cupLeft)
+    (ahat : tateProfinite S.X₃ 1)
+    (α : tateProfinite T.X₃ ((2 - 1) - 1)) (hm : (1 : ℤ) ≤ 1) :
+    (eqToHom (congrArg (tateProfinite C)
+          (show (1 + 1) + ((2 - 1) - 1) = 1 + (2 - 1) from by ring))).hom
+        (cupRight.hom
+          (((tateProfiniteδPosDisc S hS hd₁ hd₂ hd₃ 1 hm).hom ahat) ⊗ₜ[ℤ] α))
+      + ((-1 : ℤ) ^ (1 : ℤ).natAbs) •
+          cupLeft.hom
+            (ahat ⊗ₜ[ℤ]
+              (eqToHom (congrArg (tateProfinite T.X₁)
+                    (show ((2 - 1) - 1) + 1 = 2 - 1 from by ring))).hom
+                ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ ((2 - 1) - 1)).hom α)) = 0 := by
+  -- **Machine-checked reduction** (`dual-5-2-2-4-3-compat-lc-3-3-1-4-3-1-3`): seam
+  -- analog of the m ≥ 3 assembly.  The glue below obtains the stage-2a *seam*
+  -- package at the existential level `W` (`exists_seamStage2aPass`, …-4-3-1-2-2),
+  -- casts `α` to the seam degree `0`, builds the level-`W` → whole-module lift `Ψ`,
+  -- and reduces the two-term goal to the two abstract-cup **connection lemmas** `hE1`
+  -- (cupRight) and `hE2` (cupLeft), each deferred to its own child task.  Given those
+  -- two connections the goal is closed by `Ψ.hom`-additivity (`map_add`/`map_zsmul`)
+  -- applied to the seam stage-2a two-term `= 0` class identity `hzero`.
+  -- blueprint.tex prop:profinite-cup-compat (v'-β) proof body (continuous-cochain route)
+  classical
+  -- cast `α` to the seam degree `0` used by the pass package.
+  set α₀ : tateProfinite T.X₃ 0 :=
+    (eqToHom (congrArg (tateProfinite T.X₃)
+      (show ((2 : ℤ) - 1) - 1 = 0 by norm_num))).hom α with hα₀
+  -- **Obtain the seam stage-2a package** at the existential level `W`.
+  obtain ⟨W, hWU, hpass⟩ := exists_seamStage2aPass S T hS hT C φ φ_left φ_right
+    hleft hright hd₁ hd₂ hd₃ UT hT₁ hT₂ hT₃ ahat α₀
+  obtain ⟨D, z'', hz'', z, x, hlift, hx, hxv, hcz, hcx, a_lift, a_conn, a'', hga, hfa,
+    hLid, hCid, b'', hcb'', b_lift, b_conn, hcb, hgb, hfb, hb''class, hbconnclass, hca, haa,
+    hahat, hzero⟩ := hpass
+  -- degree bookkeeping for the whole-module lift.
+  have hpos : ¬ ((1 + (2 - 1) : ℤ) ≤ 0) := by norm_num
+  have : NeZero (1 + (2 - 1) : ℤ).toNat := ⟨by decide⟩
+  have hcast : (1 + 0 + 1 : ℤ) = ((1 + (2 - 1) : ℤ).toNat : ℤ) := by decide
+  -- **Combined layer → whole lift** `Ψ` at level `W` and degree `m + q = 2`.
+  set Ψ :
+      tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (1 + 0 + 1)
+        ⟶ tateProfinite C (1 + (2 - 1)) :=
+    eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G))) hcast)
+      ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
+            (1 + (2 - 1) : ℤ).toNat).hom
+      ≫ tateProfiniteι C (1 + (2 - 1)) hpos W with hΨ
+  -- **(E1) cupRight connection** — abstract `cupRight.hom (δ⁺ᴰ_S ahat ⊗ α)` is the `ι_C`
+  -- image of the stage-2a seam RIGHT `tateCupOfDiagonal` term (positive factor via the
+  -- m-generic stage-2b/2d lemmas at `m = 1`; negative factor `deflLayerClass b'' = π_W α`
+  -- via `hb''class`, child `…-4-3-1-3-1`).
+  have hE1 :
+      (eqToHom (congrArg (tateProfinite C)
+          (by norm_num : ((1 : ℤ) + 1) + ((2 - 1) - 1) = 1 + (2 - 1)))).hom
+          (cupRight.hom
+            (((tateProfiniteδPosDisc S hS hd₁ hd₂ hd₃ 1 hm).hom ahat) ⊗ₜ[ℤ] α))
+        = Ψ.hom
+            ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
+                  (show ((2 : ℤ) + 0) = 1 + 0 + 1 by ring))).hom
+              ((CFT.Cup.tateCupOfDiagonal D (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
+                  (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
+                      (Rep.quotientToInvariants C (W : Subgroup G))
+                  (fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G)) 2 0).hom
+                (deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) 2 a_conn hca
+                    ⊗ₜ[ℤ]
+                  deflLayerClass (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 0 b''
+                      hcb''))) := by
+    -- Seam analog of the m ≥ 3 `hE1`, at degrees `(m+1, q-1) = (2, 0)`.
+    -- Local degree bookkeeping (`Int.negSucc N ↝ 0`, `m ↝ 1`).
+    have hq0 : ((2 : ℤ) - 1) - 1 = 0 := by norm_num
+    have hmn : (1 : ℤ).toNat + 1 = ((1 : ℤ) + 1).toNat := by decide
+    have : NeZero ((1 : ℤ) + 1).toNat := ⟨by decide⟩
+    -- Negative RHS slot `deflLayerClass 0 b''` is `π_W α₀` (seam stage-2a `hb''class`).
+    rw [hb''class]
+    -- Positive whole-group identification `ι(POS) = δ⁺ᴰ ahat` (stage 2d-i at m = 1),
+    -- derived HERE from the descend cocycle witness (`descend_forget₂_cocycle_of_a_conn`).
+    have hcaD := descend_forget₂_cocycle_of_a_conn S.X₁ 1 hm W x hcx.1 hcx.2 a_conn hca hCid
+    have hPOS := tateProfiniteι_deflLayerClass_a_conn_eq_tateProfiniteδPosDisc
+      S hS hd₁ hd₂ hd₃ 1 hm hmn (show ¬ ((1 + 1 : ℤ) ≤ 0) by norm_num) W
+      z'' hz'' z hlift x hcx.1 hcx.2 hx hxv hcaD a_conn hca hCid ahat hahat
+    rw [hΨ, ← hPOS]
+    exact cupRight_eq_tateCupOfDiagonal_layer S.X₁ T.X₃ C φ_right (1 + 1) ((2 - 1) - 1) 0
+      (1 + 0 + 1) (1 + (2 - 1)) (by omega) (by omega) le_rfl (by omega) hq0 (by norm_num)
+      (by norm_num) hcast hpos cupRight hcupRight W D _ α
+  -- **(E2) cupLeft connection** — abstract `cupLeft.hom (ahat ⊗ δ_T α)` is the `ι_C`
+  -- image of the stage-2a seam LEFT `tateCupOfDiagonal` term (positive factor via the
+  -- m-generic stage-2b/2d lemmas at `m = 1`; negative factor at the SEAM degree `1` is
+  -- the whole-group H¹ identification `ι_W(class b_conn) = δSeam α` of `…-4-3-1-1-3`, via
+  -- `tateProfiniteδ_seam`, child `…-4-3-1-3-2`).
+  have hE2 :
+      cupLeft.hom
+          (ahat ⊗ₜ[ℤ]
+            (eqToHom (congrArg (tateProfinite T.X₁)
+                (by norm_num : (((2 : ℤ) - 1) - 1) + 1 = 2 - 1))).hom
+              ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ ((2 - 1) - 1)).hom α))
+        = Ψ.hom
+            ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
+                  (show ((1 : ℤ) + 1) = 1 + 0 + 1 by ring))).hom
+              ((CFT.Cup.tateCupOfDiagonal D (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
+                  (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                      (Rep.quotientToInvariants C (W : Subgroup G))
+                  (fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G)) 1 1).hom
+                (deflLayerClass (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) 1 a'' haa ⊗ₜ[ℤ]
+                  deflLayerClass (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) 1 b_conn
+                      hcb))) := by
+    have hpos_S : ¬ ((1 : ℤ) ≤ 0) := by norm_num
+    have hpos_T : ¬ ((1 : ℤ) ≤ 0) := by norm_num
+    have hmn1 : (1 : ℤ).toNat + 1 = ((1 : ℤ) + 1).toNat := by decide
+    have : NeZero (1 : ℤ).toNat := ⟨by decide⟩
+    have : NeZero ((2 - 1 : ℤ)).toNat := ⟨by decide⟩
+    have : NeZero ((1 + (2 - 1) : ℤ)).toNat := ⟨by decide⟩
+    have : (W : Subgroup G).Normal := W.isNormal'
+    -- Positive factor: `ι_{S.X₃}(iso.hom (eqToHom (deflClass a''))) = ahat`.
+    have hahat_conn := tateProfiniteι_deflLayerClass_a''_eq_ahat S hS hd₁ hd₂ hd₃ 1 hm hmn1
+      hpos_S W z'' hz'' z hcz hlift a_lift a'' hga hLid haa ahat hahat
+    -- Negative (seam) factor: whole-group `H¹` identity
+    -- `ι_{T.X₁}(iso.hom (deflClass b_conn)) = δSeam α₀`.
+    have hb_conn_id :
+        (tateProfiniteι T.X₁ (2 - 1) (show ¬ ((2 : ℤ) - 1 ≤ 0) by norm_num) W).hom
+            ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
+                (2 - 1 : ℤ).toNat).hom.hom
+              (deflLayerClass (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) 1 b_conn hcb))
+          = (tateProfiniteδSeam T hT UT hT₁ hT₂ hT₃).hom α₀ := by
+      rw [tateProfiniteι, hbconnclass, hb''class,
+        tateProfiniteδSeam_peel T hT UT hT₁ hT₂ hT₃ W hWU]
+      simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+      rfl
+    -- Fold the T-slot `bW` (recast `δ_T α`) to the seam connecting map `δSeam α₀`.
+    have hbW :
+        (eqToHom (congrArg (tateProfinite T.X₁)
+            (by norm_num : (((2 : ℤ) - 1) - 1) + 1 = 2 - 1))).hom
+            ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ ((2 - 1) - 1)).hom α)
+          = (tateProfiniteδSeam T hT UT hT₁ hT₂ hT₃).hom α₀ := by
+      rw [hα₀, ← tateProfiniteδ_seam T hT UT hT₁ hT₂ hT₃]
+      have key : ∀ {a : ℤ} (hab : a = 0) (h1 : a + 1 = 2 - 1)
+          (w : tateProfinite T.X₃ a),
+          (eqToHom (congrArg (tateProfinite T.X₁) h1)).hom
+              ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ a).hom w)
+            = (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ 0).hom
+                ((eqToHom (congrArg (tateProfinite T.X₃) hab)).hom w) := by
+        intro a hab h1 w; subst hab; rfl
+      exact key (by norm_num) (by norm_num) α
+    -- Reduce both cup factors to layer coprojections.
+    rw [hbW, ← hb_conn_id, ← hahat_conn]
+    -- Layer-descent clause (v'-β): `(ι ⊗ ι) ∷ cupLeft = profiniteLayerCupPos ∷ ι_C`.
+    have hstep := hcupLeft.2.2 (le_refl (1 : ℤ)) (show (1 : ℤ) ≤ 2 - 1 by norm_num) W
+    conv_lhs => rw [← TensorProduct.map_tmul, ← ModuleCat.hom_tensorHom,
+      ← ModuleCat.comp_apply, hstep, ModuleCat.comp_apply]
+    -- Unfold `profiniteLayerCupPos` into the descended `tateCupOfDiagonal`.
+    rw [hΨ, profiniteLayerCupPos,
+      profiniteLayerCup_eq_tateCupOfDiagonal S.X₃ T.X₁ C φ_left 1 (2 - 1)
+        (by norm_num) (by norm_num) W D]
+    -- All residual transports are `eqToHom`/iso conjugations between defeq degrees;
+    -- collapse them.
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
+      ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.hom_id, LinearMap.id_apply,
+      eqToHom_refl, Iso.hom_inv_id_apply]
+    rfl
+  -- **Glue**: normalize the sign `(-1)^|1| = -1`, rewrite both abstract summands by the
+  -- connections, push `Ψ.hom` through the sum, and discharge with the seam stage-2a
+  -- `= 0` class identity `hzero`.
+  rw [show ((-1 : ℤ) ^ (1 : ℤ).natAbs) = (-1 : ℤ) from by decide]
+  rw [hE1, hE2, ← map_zsmul, ← map_add, hzero, map_zero]
+
 /-- **`m = 2` (`q - 1 = -1`) branch of `profiniteCup_delta_both_posDisc_neg`.**
 
 Degree-(-1) twin of the `m ≥ 3` assembly, extracted to its own declaration for the
@@ -127,12 +513,11 @@ degree `q - 1 = -1 = Int.negSucc 0`, no `[NeZero N]`); the connection +
 colimit-descent glue mirrors the `m ≥ 3` sibling verbatim, only the negative
 factor switches to the degree-(-1) model. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) proof body (continuous-cochain route, L6380–L6500)
--- Length (~330 lines; > 200, parked for review): stage-2 package + level-`W` lift `Ψ` + the two
--- abstract-cup connections `hE1` (~120 lines) and `hE2` (~170 lines). Necessary content, but
--- `hE1`/`hE2` are the same connection argument as the `m = 1` and `m ≥ 3` branches of
--- `profiniteCup_delta_both_posDisc_neg` up to the degree model of the negative factor: the
--- general lemma to extract is that connection, stated over the stage-2 package data
--- (follow-up filed in the task notes). Strategy not circular (stage-2 producers only).
+-- Length (~65 lines): necessary — degree-(-1) package + level-`W` lift `Ψ` + the two
+-- connection statements, each discharged by the shared `cupRight_eq_tateCupOfDiagonal_layer` /
+-- `cupLeft_eq_tateCupOfDiagonal_layer` (extracted from the three regimes' copies). The remaining
+-- lines are the statements of `hE1`/`hE2`, which must spell the package's degrees exactly for
+-- the closing `rw [hzero]`. Not circular (stage-2 producers only).
 theorem profiniteCup_delta_both_posDisc_neg_m2
     (S T : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (hT : T.ShortExact) (C : Rep ℤ G)
     (φ : S.X₂ ⊗ T.X₂ ⟶ C) (φ_left : S.X₃ ⊗ T.X₁ ⟶ C) (φ_right : S.X₁ ⊗ T.X₃ ⟶ C)
@@ -206,112 +591,10 @@ theorem profiniteCup_delta_both_posDisc_neg_m2
                 (deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (2 + 1) a_conn hca
                     ⊗ₜ[ℤ]
                   (tateProfiniteπ T.X₃ (-1) hi W).hom α'))) := by
-    -- Degree-(-1) twin of the m ≥ 3 sibling `hE1`.  The negative Tate factor at
-    -- `q - 1 = (2 - 2) - 1` is written three ways that must be reconciled:
-    --   `(2 - 2) - 1` (profinite/goal side), `-1` (π/α' cast, via `hα1`),
-    --   and `Int.negSucc 0` (the `tateCupOfDiagonal` sign, via `hqN0`);
-    -- `(-1 : ℤ) = Int.negSucc 0` holds by `rfl`.
-    have hqN0 : (2 - 2) - 1 = Int.negSucc 0 := by decide
-    obtain ⟨bswR, hbswR⟩ := exists_profiniteCupPairing T.X₃ S.X₁ C
-      ((β_ T.X₃ S.X₁).hom ≫ φ_right) ((2 - 2) - 1) (2 + 1)
-      (by omega) (by omega) (by omega)
-    rw [hcupRight.2.1 (by omega) (by omega) (by omega)]
-    rw [profiniteCupSwapped_graded_comm S.X₁ T.X₃ C φ_right (2 + 1) ((2 - 2) - 1)
-      (by omega) (by omega) (by omega) bswR hbswR]
-    -- STEP 3: braiding swap + `hbswR` finite-layer peel at `W`, positive slot via `hPOS`.
-    have key : ∀ p, (ModuleCat.Hom.hom bswR)
-          (α ⊗ₜ[ℤ] (ModuleCat.Hom.hom (tateProfiniteι S.X₁ (2 + 1) (by omega) W)) p)
-        = (ModuleCat.Hom.hom (tateProfiniteι C (((2 - 2) - 1) + (2 + 1)) (by omega) W))
-            ((ModuleCat.Hom.hom (profiniteLayerCup T.X₃ S.X₁ C
-                  ((β_ T.X₃ S.X₁).hom ≫ φ_right) ((2 - 2) - 1) (2 + 1)
-                  (by omega) (by omega) W))
-              ((ModuleCat.Hom.hom (tateProfiniteπ T.X₃ ((2 - 2) - 1) (by omega) W)) α ⊗ₜ[ℤ]
-                p)) := by
-      intro p
-      have h := congrArg (fun f => ModuleCat.Hom.hom f (α ⊗ₜ[ℤ] p)) (hbswR W)
-      simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] using h
-    rw [← hPOS]
-    simp only [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_comp,
-      LinearMap.comp_apply, ModuleCat.MonoidalCategory.braiding_hom_apply]
-    rw [key]
-    -- STEP 4-6 (residual, finite-layer): `profiniteLayerCup → tateCupOfDiagonal`
-    -- graded-comm bridge into `Ψ`.
-    have hpair :
-        (β_ (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-            (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).hom ≫
-            fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G)
-          = fixedTensorPairing T.X₃ S.X₁ C ((β_ T.X₃ S.X₁).hom ≫ φ_right)
-              (W : Subgroup G) := by
-      rw [fixedTensorPairing, fixedTensorPairing]
-      exact tensorCoeff_braiding_fixedRepMap S.X₁ T.X₃ C φ_right (W : Subgroup G)
-    rw [profiniteLayerCup, hΨ, ← CFT.Cup.tateCup_eq_tateCupOfDiagonal D,
-      CFT.Cup.tateCup_graded_comm (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-        (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-            (Rep.quotientToInvariants C (W : Subgroup G))
-        (fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G)) (2 + 1) (Int.negSucc 0),
-      hpair]
-    have hee : ∀ {X Y Z : ModuleCat.{0} ℤ} (h1 : X = Y) (h2 : Y = Z) (x : X),
-        (ModuleCat.Hom.hom (eqToHom h2)) ((ModuleCat.Hom.hom (eqToHom h1)) x)
-          = (ModuleCat.Hom.hom (eqToHom (h1.trans h2))) x := by
-      intro X Y Z h1 h2 x; subst h1; subst h2; simp
-    have hπnat : ∀ {a b : ℤ} (h : a = b) (ha : a ≤ 0) (hb : b ≤ 0)
-        (w : tateProfinite T.X₃ a),
-        (ModuleCat.Hom.hom (tateProfiniteπ T.X₃ b hb W))
-            ((ModuleCat.Hom.hom (eqToHom (congrArg (tateProfinite T.X₃) h))) w)
-          = (ModuleCat.Hom.hom (eqToHom (congrArg
-              (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))) h)))
-              ((ModuleCat.Hom.hom (tateProfiniteπ T.X₃ a ha W)) w) := by
-      intro a b h ha hb w; subst h; simp
-    -- Degree-transport bridge: the negative degree is written two ways — `Int.negSucc 0`
-    -- (the `tateCup` index, from graded-comm) and `-1` (the π/α' eqToHom target).  Both
-    -- equal `(2 - 2) - 1` and are defeq, so the whole identity holds by `rfl`.
-    have htcast :
-        (ModuleCat.Hom.hom (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-            (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-                (Rep.quotientToInvariants C (W : Subgroup G))
-            (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
-              fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G))
-            (Int.negSucc 0) (2 + 1)))
-            ((ModuleCat.Hom.hom (eqToHom (congrArg
-                (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))) hα1)))
-                ((ModuleCat.Hom.hom (tateProfiniteπ T.X₃ (2 - 2 - 1) (by omega) W)) α) ⊗ₜ[ℤ]
-              deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (2 + 1) a_conn hca)
-          = (ModuleCat.Hom.hom (eqToHom (congrArg
-              (fun d : ℤ => tateCohomology (Rep.quotientToInvariants C (W : Subgroup G))
-                  (d + (2 + 1))) hqN0)))
-              ((ModuleCat.Hom.hom (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                  (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-                      (Rep.quotientToInvariants C (W : Subgroup G))
-                  (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
-                    fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G))
-                  (2 - 2 - 1) (2 + 1)))
-                ((ModuleCat.Hom.hom (tateProfiniteπ T.X₃ (2 - 2 - 1) (by omega) W)) α ⊗ₜ[ℤ]
-                  deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (2 + 1) a_conn
-                      hca)) := by
-      rfl
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_smul,
-      LinearMap.smul_apply, ModuleCat.MonoidalCategory.braiding_hom_apply,
-      ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply,
-      ModuleCat.inv_hom_apply, eqToHom_refl]
-    rw [fixedTensorPairing, hα'def, hπnat hα1 (by omega) hi α, htcast]
-    -- Both sides now share the identical finite-layer tateCup value `E`.
-    set E := (ModuleCat.Hom.hom (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-        (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-            (Rep.quotientToInvariants C (W : Subgroup G))
-        (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
-          fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G))
-        (2 - 2 - 1) (2 + 1)))
-        ((ModuleCat.Hom.hom (tateProfiniteπ T.X₃ (2 - 2 - 1) (by omega) W)) α ⊗ₜ[ℤ]
-          deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (2 + 1) a_conn hca) with
-              hEdef
-    -- Equate the two graded-comm signs `(2+1)(2-2-1) = (2+1)(negSucc 0)`.
-    rw [show ((2 + 1 : ℤ) * (2 - 2 - 1)).natAbs = ((2 + 1 : ℤ) * Int.negSucc 0).natAbs from by
-        decide]
-    simp only [LinearMap.map_smul]
-    -- At `m = 2` all residual degree transports (`hcombo` envelope + `hee` fusions)
-    -- collapse definitionally, so the sign-matched cup values are closed by `congr 1`.
-    congr 1
+    rw [hΨ, ← hPOS]
+    exact cupRight_eq_tateCupOfDiagonal_layer S.X₁ T.X₃ C φ_right (2 + 1) ((2 - 2) - 1) (-1)
+      (2 + Int.negSucc 0 + 1) (2 + (2 - 2)) (by omega) (by omega) hi (by omega) hα1 (by ring)
+      (by decide) hcast hpos cupRight hcupRight W D _ α
   -- **(E2) cupLeft connection** — abstract `cupLeft.hom (ahat ⊗ δ_T α)` is the `ι_C`
   -- image of the degree-(-1) stage-2 LEFT `tateCupOfDiagonal` term (child `…-4-3-2-3`).
   have hE2 :
@@ -331,161 +614,10 @@ theorem profiniteCup_delta_both_posDisc_neg_m2
                 (deflLayerClass (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) 2 a'' haa ⊗ₜ[ℤ]
                   (tateProfiniteπ T.X₁ (-1 + 1) hi' W).hom
                     ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ (-1)).hom α')))) := by
-    -- Degree-(-1) twin of the m ≥ 3 inline `hE2`.  Same route: swap the abstract
-    -- cup into `T.X₁`-first orientation (`hcupLeft.2.1` + `profiniteCupSwapped_graded_comm`),
-    -- peel the finite layer at `W` (`hbswL`/`key`, using `hAHAT` for the positive slot,
-    -- NO layer SES for `S`), bridge `profiniteLayerCup → tateCupOfDiagonal` into `Ψ`
-    -- (`tateCup_graded_comm`), and reconcile the three spellings of the negative Tate
-    -- degree: `(2-2)-1` (goal/π/δ, via `hα1 : (2-2)-1 = -1`), `-1`/`-1+1` (producer
-    -- δ/π), and `Int.negSucc 0`/`Int.negSucc 0 + 1` (tateCup); `(-1:ℤ) = Int.negSucc 0`
-    -- is `rfl`.
-    -- The tateCupOfDiagonal side is spelled `Int.negSucc 0 + 1` while the δ/π slots use
-    -- `-1`/`-1 + 1`.  `(-1:ℤ) = Int.negSucc 0` is `rfl`, but `rw` will not bridge the two
-    -- spellings on function arguments, so the RHS tateCup transport uses the bespoke
-    -- `htcastR` below (tateCup pinned at `Int.negSucc 0 + 1`, cast argument at `-1 + 1`).
-    obtain ⟨bswL, hbswL⟩ := exists_profiniteCupPairing T.X₁ S.X₃ C
-      ((β_ T.X₁ S.X₃).hom ≫ φ_left) (2 - 2) 2
-      (by omega) (by omega) (by omega)
-    rw [hcupLeft.2.1 (by omega) (by omega) (by omega)]
-    rw [profiniteCupSwapped_graded_comm S.X₃ T.X₁ C φ_left 2 (2 - 2)
-      (by omega) (by omega) (by omega) bswL hbswL]
-    -- Fold the Tate second slot `δ_T α` (recast to degree `2 - 2`) as `bW`.
-    set bW : tateProfinite T.X₁ (2 - 2) :=
-      (eqToHom (congrArg (tateProfinite T.X₁)
-            (show ((2 - 2) - 1) + 1 = 2 - 2 from by ring))).hom
-        ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ ((2 - 2) - 1)).hom α) with hbW
-    -- STEP 3: braiding swap + `hbswL` finite-layer peel at `W`, using `hAHAT` for the
-    -- positive slot (NO S layer SES).
-    have key : ∀ p, (ModuleCat.Hom.hom bswL)
-          (bW ⊗ₜ[ℤ] (ModuleCat.Hom.hom (tateProfiniteι S.X₃ 2 (by omega) W)) p)
-        = (ModuleCat.Hom.hom (tateProfiniteι C ((2 - 2) + 2) (by omega) W))
-            ((ModuleCat.Hom.hom (profiniteLayerCup T.X₁ S.X₃ C
-                  ((β_ T.X₁ S.X₃).hom ≫ φ_left) (2 - 2) 2
-                  (by omega) (by omega) W))
-              ((ModuleCat.Hom.hom (tateProfiniteπ T.X₁ (2 - 2) (by omega) W)) bW ⊗ₜ[ℤ]
-                p)) := by
-      intro p
-      have h := congrArg (fun f => ModuleCat.Hom.hom f (bW ⊗ₜ[ℤ] p)) (hbswL W)
-      simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] using h
-    rw [← hAHAT]
-    simp only [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_comp,
-      LinearMap.comp_apply, ModuleCat.MonoidalCategory.braiding_hom_apply]
-    rw [key]
-    have : (W : Subgroup G).Normal := W.isNormal'
-    have : NeZero (((2 : ℤ) - 2) + 2).toNat := ⟨by omega⟩
-    -- STEP 4: swap BOTH cups into the SAME (T.X₁-first) orientation with the IDENTICAL
-    -- sign, then cancel by `congr 1` (mirror `hE1`), reconciling the swapped braided
-    -- pairing via `hpair`.
-    have hpair :
-        (β_ (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-            (Rep.quotientToInvariants S.X₃ (W : Subgroup G))).hom ≫
-            fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G)
-          = fixedTensorPairing T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left)
-              (W : Subgroup G) := by
-      rw [fixedTensorPairing, fixedTensorPairing]
-      exact tensorCoeff_braiding_fixedRepMap S.X₃ T.X₁ C φ_left (W : Subgroup G)
-    rw [profiniteLayerCup, hΨ, ← CFT.Cup.tateCup_eq_tateCupOfDiagonal D,
-      CFT.Cup.tateCup_graded_comm (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-        (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-            (Rep.quotientToInvariants C (W : Subgroup G))
-        (fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G)) 2 (Int.negSucc 0 + 1),
-      hpair]
-    have hee : ∀ {X Y Z : ModuleCat.{0} ℤ} (h1 : X = Y) (h2 : Y = Z) (x : X),
-        (ModuleCat.Hom.hom (eqToHom h2)) ((ModuleCat.Hom.hom (eqToHom h1)) x)
-          = (ModuleCat.Hom.hom (eqToHom (h1.trans h2))) x := by
-      intro X Y Z h1 h2 x; subst h1; subst h2; simp
-    have hδcast : ∀ {a b : ℤ} (h : a = b) (w : tateProfinite T.X₃ a),
-        (ModuleCat.Hom.hom (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ b))
-            ((ModuleCat.Hom.hom (eqToHom (congrArg (tateProfinite T.X₃) h))) w)
-          = (ModuleCat.Hom.hom (eqToHom (congrArg (tateProfinite T.X₁)
-              (show a + 1 = b + 1 by rw [h]))))
-              ((ModuleCat.Hom.hom (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ a)) w) := by
-      intro a b h w; subst h; simp
-    have hπnat : ∀ {a b : ℤ} (h : a = b) (ha : a ≤ 0) (hb : b ≤ 0)
-        (w : tateProfinite T.X₁ a),
-        (ModuleCat.Hom.hom (tateProfiniteπ T.X₁ b hb W))
-            ((ModuleCat.Hom.hom (eqToHom (congrArg (tateProfinite T.X₁) h))) w)
-          = (ModuleCat.Hom.hom (eqToHom (congrArg
-              (tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))) h)))
-              ((ModuleCat.Hom.hom (tateProfiniteπ T.X₁ a ha W)) w) := by
-      intro a b h ha hb w; subst h; simp
-    have htcast : ∀ {a b : ℤ} (h : a = b)
-        (w : tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) a),
-        (ModuleCat.Hom.hom (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-            (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-                (Rep.quotientToInvariants C (W : Subgroup G))
-            (tensorCoeff T.X₁ S.X₃ (W : Subgroup G) ≫
-              fixedRepMap (T.X₁ ⊗ S.X₃) C ((β_ T.X₁ S.X₃).hom ≫ φ_left) (W : Subgroup G)) b 2))
-            ((ModuleCat.Hom.hom (eqToHom (congrArg
-                (tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))) h))) w ⊗ₜ[ℤ]
-              deflLayerClass (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) 2 a'' haa)
-          = (ModuleCat.Hom.hom (eqToHom (congrArg
-              (fun d : ℤ => tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (d + 2))
-                  h)))
-              ((ModuleCat.Hom.hom (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-                  (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-                      (Rep.quotientToInvariants C (W : Subgroup G))
-                  (tensorCoeff T.X₁ S.X₃ (W : Subgroup G) ≫
-                    fixedRepMap (T.X₁ ⊗ S.X₃) C ((β_ T.X₁ S.X₃).hom ≫ φ_left) (W : Subgroup G))
-                  a 2))
-                (w ⊗ₜ[ℤ] deflLayerClass (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) 2 a''
-                    haa)) := by
-      intro a b h w; subst h; simp
-    -- Decoupled twin of `htcast` for the RHS: the tateCup degree is pinned to the goal's
-    -- `Int.negSucc 0 + 1` spelling, while the cast argument `h` targets the `-1 + 1`
-    -- spelling produced by `hπnat`; the two are defeq (`(-1:ℤ) = Int.negSucc 0` is `rfl`),
-    -- which `subst h; simp` discharges after reducing the residual `eqToHom`s.
-    have htcastR : ∀ {a : ℤ} (h : a = -1 + 1)
-        (w : tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) a),
-        (ModuleCat.Hom.hom (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-            (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-                (Rep.quotientToInvariants C (W : Subgroup G))
-            (tensorCoeff T.X₁ S.X₃ (W : Subgroup G) ≫
-              fixedRepMap (T.X₁ ⊗ S.X₃) C ((β_ T.X₁ S.X₃).hom ≫ φ_left) (W : Subgroup G))
-            (Int.negSucc 0 + 1) 2))
-            ((ModuleCat.Hom.hom (eqToHom (congrArg
-                (tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))) h))) w ⊗ₜ[ℤ]
-              deflLayerClass (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) 2 a'' haa)
-          = (ModuleCat.Hom.hom (eqToHom (congrArg
-              (fun d : ℤ => tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (d + 2))
-                  h)))
-              ((ModuleCat.Hom.hom (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-                  (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-                      (Rep.quotientToInvariants C (W : Subgroup G))
-                  (tensorCoeff T.X₁ S.X₃ (W : Subgroup G) ≫
-                    fixedRepMap (T.X₁ ⊗ S.X₃) C ((β_ T.X₁ S.X₃).hom ≫ φ_left) (W : Subgroup G))
-                  a 2))
-                (w ⊗ₜ[ℤ] deflLayerClass (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) 2 a''
-                    haa)) := by
-      intro a h w; subst h
-      simp only [eqToHom_refl, ModuleCat.hom_id, LinearMap.id_coe, id_eq]
-      rfl
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_smul,
-      LinearMap.smul_apply, ModuleCat.MonoidalCategory.braiding_hom_apply,
-      ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply,
-      ModuleCat.inv_hom_apply, eqToHom_refl]
-    -- Unfold `bW`/`α'`, reconcile the negative slot: both `π bW` (LHS) and
-    -- `π (δ_T α')` (RHS) reduce to `π ((2-2-1)+1) (δ_T (2-2-1) α)` up to degree casts;
-    -- the tateCup casts land on the `Int.negSucc 0 + 1` (RHS) / `2 - 2` (LHS) spellings.
-    rw [fixedTensorPairing, hbW, hα'def, hδcast hα1 α,
-      hπnat (show (2 - 2 - 1) + 1 = -1 + 1 by norm_num) (by omega) hi'
-        ((ModuleCat.Hom.hom (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ (2 - 2 - 1))) α),
-      hπnat (show (2 - 2 - 1) + 1 = 2 - 2 by ring) (by omega) (by omega)
-        ((ModuleCat.Hom.hom (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ (2 - 2 - 1))) α),
-      htcast (show (2 - 2 - 1) + 1 = 2 - 2 by ring),
-      htcastR (show (2 - 2 - 1) + 1 = -1 + 1 by norm_num)
-        ((ModuleCat.Hom.hom (tateProfiniteπ T.X₁ (2 - 2 - 1 + 1) (by omega) W))
-          ((ModuleCat.Hom.hom (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ (2 - 2 - 1))) α))]
-    -- Equate the two graded-comm signs `2·(2-2) = 2·(negSucc 0 + 1)` (both `0`).
-    rw [show (2 * (Int.negSucc 0 + 1)).natAbs = ((2 : ℤ) * (2 - 2)).natAbs from by decide]
-    -- Pull the shared sign out through the linear layers on each side and cancel it with
-    -- `congr 1`.  Unlike the m ≥ 3 sibling, at `m = 2` the target degrees collapse to `0`
-    -- (`2 - 2 + 2 = 2 + (2 - 2)`), so the coprojection-envelope transport closes by defeq
-    -- and no `hcombo` degree-transport step is needed.
-    have : NeZero ((2 - 2 + 2 : ℤ)).toNat := ⟨by omega⟩
-    simp only [LinearMap.map_smul]
-    congr 1
+    rw [hΨ, ← hAHAT]
+    exact cupLeft_eq_tateCupOfDiagonal_layer T hT UT hT₁ hT₂ hT₃ S.X₃ C φ_left 2 (2 - 2)
+      ((2 - 2) - 1) (-1) (2 + Int.negSucc 0 + 1) hm (by omega) (by omega) hi' (by ring) hα1
+      (by decide) hcast hpos cupLeft hcupLeft W D _ α
   -- **Glue**: rewrite both abstract summands by the connections, then push `Ψ.hom`
   -- through the sum and discharge with the stage-2 `= 0` class identity `hzero`.
   rw [hE1, hE2, ← map_zsmul, ← map_add, hzero, map_zero]
@@ -512,10 +644,9 @@ is essential for the torsion dual instance `S := Cup.dualSC SA C`. -/
 -- blueprint.tex prop:profinite-cup-compat (v'-β) proof body (continuous-cochain route, L6380–L6500)
 -- blueprint.tex profinite-cup:cts-delta / cup:delta-both-tate (b)
 -- blueprint.tex cf:tate-les-lc (ii)/(iii) (positive range = ordinary LES, Θⁿ = Hⁿ, n ≥ 1)
--- Length (~610 lines; > 200, parked for review): regime split `m = 1` (seam, ~240 lines),
--- `m = 2` (the extracted `_m2` twin), `m ≥ 3` (~275 lines). Each long branch is the same
--- stage-2 / lift `Ψ` / connections `hE1`,`hE2` assembly as `_m2`; extracting the shared
--- connection lemma (see `_m2`) would shrink all three. Not circular.
+-- Length (~80 lines): the regime split; `m = 1` and `m = 2` are the extracted
+-- `_m1`/`_m2` twins, the `m ≥ 3` branch is package + `Ψ` + the two connection statements
+-- discharged by the shared `cup{Right,Left}_eq_tateCupOfDiagonal_layer`. Not circular.
 theorem profiniteCup_delta_both_posDisc_neg
     (S T : ShortComplex (Rep ℤ G)) (hS : S.ShortExact) (hT : T.ShortExact) (C : Rep ℤ G)
     (φ : S.X₂ ⊗ T.X₂ ⟶ C)
@@ -569,246 +700,11 @@ theorem profiniteCup_delta_both_posDisc_neg
   obtain rfl : q = 2 - m := by omega
   by_cases hle : m ≤ 2
   · interval_cases m
-    · -- m = 1 (seam sub-case): q - 1 = 0, no `Int.negSucc` representation.
-      -- **Machine-checked reduction** (`dual-5-2-2-4-3-compat-lc-3-3-1-4-3-1-3`): seam
-      -- analog of the m ≥ 3 assembly.  The glue below obtains the stage-2a *seam*
-      -- package at the existential level `W` (`exists_seamStage2aPass`, …-4-3-1-2-2),
-      -- casts `α` to the seam degree `0`, builds the level-`W` → whole-module lift `Ψ`,
-      -- and reduces the two-term goal to the two abstract-cup **connection lemmas** `hE1`
-      -- (cupRight) and `hE2` (cupLeft), each deferred to its own child task.  Given those
-      -- two connections the goal is closed by `Ψ.hom`-additivity (`map_add`/`map_zsmul`)
-      -- applied to the seam stage-2a two-term `= 0` class identity `hzero`.
-      -- blueprint.tex prop:profinite-cup-compat (v'-β) proof body (continuous-cochain route)
-      classical
-      -- cast `α` to the seam degree `0` used by the pass package.
-      set α₀ : tateProfinite T.X₃ 0 :=
-        (eqToHom (congrArg (tateProfinite T.X₃)
-          (show ((2 : ℤ) - 1) - 1 = 0 by norm_num))).hom α with hα₀
-      -- **Obtain the seam stage-2a package** at the existential level `W`.
-      obtain ⟨W, hWU, hpass⟩ := exists_seamStage2aPass S T hS hT C φ φ_left φ_right
-        hleft hright hd₁ hd₂ hd₃ UT hT₁ hT₂ hT₃ ahat α₀
-      obtain ⟨D, z'', hz'', z, x, hlift, hx, hxv, hcz, hcx, a_lift, a_conn, a'', hga, hfa,
-        hLid, hCid, b'', hcb'', b_lift, b_conn, hcb, hgb, hfb, hb''class, hbconnclass, hca, haa,
-        hahat, hzero⟩ := hpass
-      -- degree bookkeeping for the whole-module lift.
-      have hpos : ¬ ((1 + (2 - 1) : ℤ) ≤ 0) := by norm_num
-      have : NeZero (1 + (2 - 1) : ℤ).toNat := ⟨by decide⟩
-      have hcast : (1 + 0 + 1 : ℤ) = ((1 + (2 - 1) : ℤ).toNat : ℤ) := by decide
-      -- **Combined layer → whole lift** `Ψ` at level `W` and degree `m + q = 2`.
-      set Ψ :
-          tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (1 + 0 + 1)
-            ⟶ tateProfinite C (1 + (2 - 1)) :=
-        eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G))) hcast)
-          ≫ (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (W : Subgroup G))
-                (1 + (2 - 1) : ℤ).toNat).hom
-          ≫ tateProfiniteι C (1 + (2 - 1)) hpos W with hΨ
-      -- **(E1) cupRight connection** — abstract `cupRight.hom (δ⁺ᴰ_S ahat ⊗ α)` is the `ι_C`
-      -- image of the stage-2a seam RIGHT `tateCupOfDiagonal` term (positive factor via the
-      -- m-generic stage-2b/2d lemmas at `m = 1`; negative factor `deflLayerClass b'' = π_W α`
-      -- via `hb''class`, child `…-4-3-1-3-1`).
-      have hE1 :
-          (eqToHom (congrArg (tateProfinite C)
-              (by norm_num : ((1 : ℤ) + 1) + ((2 - 1) - 1) = 1 + (2 - 1)))).hom
-              (cupRight.hom
-                (((tateProfiniteδPosDisc S hS hd₁ hd₂ hd₃ 1 hm).hom ahat) ⊗ₜ[ℤ] α))
-            = Ψ.hom
-                ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
-                      (show ((2 : ℤ) + 0) = 1 + 0 + 1 by ring))).hom
-                  ((CFT.Cup.tateCupOfDiagonal D (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-                      (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                          (Rep.quotientToInvariants C (W : Subgroup G))
-                      (fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G)) 2 0).hom
-                    (deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) 2 a_conn hca
-                        ⊗ₜ[ℤ]
-                      deflLayerClass (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) 0 b''
-                          hcb''))) := by
-        -- Seam analog of the m ≥ 3 `hE1`, at degrees `(m+1, q-1) = (2, 0)`.
-        -- Local degree bookkeeping (`Int.negSucc N ↝ 0`, `m ↝ 1`).
-        have hq0 : ((2 : ℤ) - 1) - 1 = 0 := by norm_num
-        have hmn : (1 : ℤ).toNat + 1 = ((1 : ℤ) + 1).toNat := by decide
-        have : NeZero ((1 : ℤ) + 1).toNat := ⟨by decide⟩
-        -- Negative RHS slot `deflLayerClass 0 b''` is `π_W α₀` (seam stage-2a `hb''class`).
-        rw [hb''class]
-        -- Positive whole-group identification `ι(POS) = δ⁺ᴰ ahat` (stage 2d-i at m = 1),
-        -- derived HERE from the descend cocycle witness (`descend_forget₂_cocycle_of_a_conn`).
-        have hcaD := descend_forget₂_cocycle_of_a_conn S.X₁ 1 hm W x hcx.1 hcx.2 a_conn hca hCid
-        have hPOS := tateProfiniteι_deflLayerClass_a_conn_eq_tateProfiniteδPosDisc
-          S hS hd₁ hd₂ hd₃ 1 hm hmn (show ¬ ((1 + 1 : ℤ) ≤ 0) by norm_num) W
-          z'' hz'' z hlift x hcx.1 hcx.2 hx hxv hcaD a_conn hca hCid ahat hahat
-        obtain ⟨bswR, hbswR⟩ := exists_profiniteCupPairing T.X₃ S.X₁ C
-          ((β_ T.X₃ S.X₁).hom ≫ φ_right) ((2 - 1) - 1) (1 + 1)
-          (by omega) (by omega) (by omega)
-        rw [hcupRight.2.1 (by omega) (by omega) (by omega)]
-        rw [profiniteCupSwapped_graded_comm S.X₁ T.X₃ C φ_right (1 + 1) ((2 - 1) - 1)
-          (by omega) (by omega) (by omega) bswR hbswR]
-        -- STEP 3: braiding swap + `hbswR` finite-layer peel at `W`, positive slot via `hPOS`.
-        have key : ∀ p, (ModuleCat.Hom.hom bswR)
-              (α ⊗ₜ[ℤ] (ModuleCat.Hom.hom (tateProfiniteι S.X₁ (1 + 1) (by omega) W)) p)
-            = (ModuleCat.Hom.hom (tateProfiniteι C (((2 - 1) - 1) + (1 + 1)) (by omega) W))
-                ((ModuleCat.Hom.hom (profiniteLayerCup T.X₃ S.X₁ C
-                      ((β_ T.X₃ S.X₁).hom ≫ φ_right) ((2 - 1) - 1) (1 + 1)
-                      (by omega) (by omega) W))
-                  ((ModuleCat.Hom.hom (tateProfiniteπ T.X₃ ((2 - 1) - 1) (by omega) W)) α ⊗ₜ[ℤ]
-                    p)) := by
-          intro p
-          have h := congrArg (fun f => ModuleCat.Hom.hom f (α ⊗ₜ[ℤ] p)) (hbswR W)
-          simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
-            ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] using h
-        rw [← hPOS]
-        simp only [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_comp,
-          LinearMap.comp_apply, ModuleCat.MonoidalCategory.braiding_hom_apply]
-        rw [key]
-        -- STEP 4-6: `profiniteLayerCup → tateCupOfDiagonal` graded-comm bridge into `Ψ`.
-        have hpair :
-            (β_ (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).hom ≫
-                fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G)
-              = fixedTensorPairing T.X₃ S.X₁ C ((β_ T.X₃ S.X₁).hom ≫ φ_right)
-                  (W : Subgroup G) := by
-          rw [fixedTensorPairing, fixedTensorPairing]
-          exact tensorCoeff_braiding_fixedRepMap S.X₁ T.X₃ C φ_right (W : Subgroup G)
-        rw [profiniteLayerCup, hΨ, ← CFT.Cup.tateCup_eq_tateCupOfDiagonal D,
-          CFT.Cup.tateCup_graded_comm (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-            (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                (Rep.quotientToInvariants C (W : Subgroup G))
-            (fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G)) 2 0,
-          hpair]
-        have hee : ∀ {X Y Z : ModuleCat.{0} ℤ} (h1 : X = Y) (h2 : Y = Z) (x : X),
-            (ModuleCat.Hom.hom (eqToHom h2)) ((ModuleCat.Hom.hom (eqToHom h1)) x)
-              = (ModuleCat.Hom.hom (eqToHom (h1.trans h2))) x := by
-          intro X Y Z h1 h2 x; subst h1; subst h2; simp
-        have hπnat : ∀ {a b : ℤ} (h : a = b) (ha : a ≤ 0) (hb : b ≤ 0)
-            (w : tateProfinite T.X₃ a),
-            (ModuleCat.Hom.hom (tateProfiniteπ T.X₃ b hb W))
-                ((ModuleCat.Hom.hom (eqToHom (congrArg (tateProfinite T.X₃) h))) w)
-              = (ModuleCat.Hom.hom (eqToHom (congrArg
-                  (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))) h)))
-                  ((ModuleCat.Hom.hom (tateProfiniteπ T.X₃ a ha W)) w) := by
-          intro a b h ha hb w; subst h; simp
-        have htcast : ∀ {a b : ℤ} (h : a = b)
-            (w : tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a),
-            (ModuleCat.Hom.hom (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-                    (Rep.quotientToInvariants C (W : Subgroup G))
-                (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
-                  fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G)) b 2))
-                ((ModuleCat.Hom.hom (eqToHom (congrArg
-                    (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))) h))) w ⊗ₜ[ℤ]
-                  deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) 2 a_conn hca)
-              = (ModuleCat.Hom.hom (eqToHom (congrArg
-                  (fun d : ℤ => tateCohomology (Rep.quotientToInvariants C (W : Subgroup G))
-                      (d + 2)) h)))
-                  ((ModuleCat.Hom.hom
-                      (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                      (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-                          (Rep.quotientToInvariants C (W : Subgroup G))
-                      (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
-                        fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G))
-                      a 2))
-                    (w ⊗ₜ[ℤ] deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) 2
-                        a_conn hca)) := by
-          intro a b h w; subst h; simp
-        simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_smul,
-          LinearMap.smul_apply, ModuleCat.MonoidalCategory.braiding_hom_apply,
-          ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply,
-          ModuleCat.inv_hom_apply, eqToHom_refl]
-        rw [fixedTensorPairing, hα₀, hπnat hq0 (by omega) le_rfl α, htcast hq0]
-        -- Both sides now share the identical finite-layer tateCup value `E`.
-        set E := (ModuleCat.Hom.hom
-            (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-            (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-                (Rep.quotientToInvariants C (W : Subgroup G))
-            (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
-              fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G))
-            (2 - 1 - 1) 2))
-            ((ModuleCat.Hom.hom (tateProfiniteπ T.X₃ (2 - 1 - 1) (by omega) W)) α ⊗ₜ[ℤ]
-              deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) 2 a_conn hca) with
-                  hEdef
-        -- Equate the two graded-comm signs `(1+1)(2-1-1) = 2·0`.
-        rw [show ((1 + 1 : ℤ) * (2 - 1 - 1)).natAbs = ((2 : ℤ) * 0).natAbs from by norm_num]
-        -- Pull the shared sign out; the `Ĥ≅H` iso / `ι_C` coprojection envelope and the target
-        -- degree cast `(2-1-1)+(1+1) = 1+(2-1)` collapse definitionally at `m = 1`.
-        simp only [LinearMap.map_smul]
-        congr 1
-      -- **(E2) cupLeft connection** — abstract `cupLeft.hom (ahat ⊗ δ_T α)` is the `ι_C`
-      -- image of the stage-2a seam LEFT `tateCupOfDiagonal` term (positive factor via the
-      -- m-generic stage-2b/2d lemmas at `m = 1`; negative factor at the SEAM degree `1` is
-      -- the whole-group H¹ identification `ι_W(class b_conn) = δSeam α` of `…-4-3-1-1-3`, via
-      -- `tateProfiniteδ_seam`, child `…-4-3-1-3-2`).
-      have hE2 :
-          cupLeft.hom
-              (ahat ⊗ₜ[ℤ]
-                (eqToHom (congrArg (tateProfinite T.X₁)
-                    (by norm_num : (((2 : ℤ) - 1) - 1) + 1 = 2 - 1))).hom
-                  ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ ((2 - 1) - 1)).hom α))
-            = Ψ.hom
-                ((eqToHom (congrArg (tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)))
-                      (show ((1 : ℤ) + 1) = 1 + 0 + 1 by ring))).hom
-                  ((CFT.Cup.tateCupOfDiagonal D (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-                      (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-                          (Rep.quotientToInvariants C (W : Subgroup G))
-                      (fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G)) 1 1).hom
-                    (deflLayerClass (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) 1 a'' haa ⊗ₜ[ℤ]
-                      deflLayerClass (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) 1 b_conn
-                          hcb))) := by
-        have hpos_S : ¬ ((1 : ℤ) ≤ 0) := by norm_num
-        have hpos_T : ¬ ((1 : ℤ) ≤ 0) := by norm_num
-        have hmn1 : (1 : ℤ).toNat + 1 = ((1 : ℤ) + 1).toNat := by decide
-        have : NeZero (1 : ℤ).toNat := ⟨by decide⟩
-        have : NeZero ((2 - 1 : ℤ)).toNat := ⟨by decide⟩
-        have : NeZero ((1 + (2 - 1) : ℤ)).toNat := ⟨by decide⟩
-        have : (W : Subgroup G).Normal := W.isNormal'
-        -- Positive factor: `ι_{S.X₃}(iso.hom (eqToHom (deflClass a''))) = ahat`.
-        have hahat_conn := tateProfiniteι_deflLayerClass_a''_eq_ahat S hS hd₁ hd₂ hd₃ 1 hm hmn1
-          hpos_S W z'' hz'' z hcz hlift a_lift a'' hga hLid haa ahat hahat
-        -- Negative (seam) factor: whole-group `H¹` identity
-        -- `ι_{T.X₁}(iso.hom (deflClass b_conn)) = δSeam α₀`.
-        have hb_conn_id :
-            (tateProfiniteι T.X₁ (2 - 1) (show ¬ ((2 : ℤ) - 1 ≤ 0) by norm_num) W).hom
-                ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-                    (2 - 1 : ℤ).toNat).hom.hom
-                  (deflLayerClass (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) 1 b_conn hcb))
-              = (tateProfiniteδSeam T hT UT hT₁ hT₂ hT₃).hom α₀ := by
-          rw [tateProfiniteι, hbconnclass, hb''class,
-            tateProfiniteδSeam_peel T hT UT hT₁ hT₂ hT₃ W hWU]
-          simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-          rfl
-        -- Fold the T-slot `bW` (recast `δ_T α`) to the seam connecting map `δSeam α₀`.
-        have hbW :
-            (eqToHom (congrArg (tateProfinite T.X₁)
-                (by norm_num : (((2 : ℤ) - 1) - 1) + 1 = 2 - 1))).hom
-                ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ ((2 - 1) - 1)).hom α)
-              = (tateProfiniteδSeam T hT UT hT₁ hT₂ hT₃).hom α₀ := by
-          rw [hα₀, ← tateProfiniteδ_seam T hT UT hT₁ hT₂ hT₃]
-          have key : ∀ {a : ℤ} (hab : a = 0) (h1 : a + 1 = 2 - 1)
-              (w : tateProfinite T.X₃ a),
-              (eqToHom (congrArg (tateProfinite T.X₁) h1)).hom
-                  ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ a).hom w)
-                = (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ 0).hom
-                    ((eqToHom (congrArg (tateProfinite T.X₃) hab)).hom w) := by
-            intro a hab h1 w; subst hab; rfl
-          exact key (by norm_num) (by norm_num) α
-        -- Reduce both cup factors to layer coprojections.
-        rw [hbW, ← hb_conn_id, ← hahat_conn]
-        -- Layer-descent clause (v'-β): `(ι ⊗ ι) ∷ cupLeft = profiniteLayerCupPos ∷ ι_C`.
-        have hstep := hcupLeft.2.2 (le_refl (1 : ℤ)) (show (1 : ℤ) ≤ 2 - 1 by norm_num) W
-        conv_lhs => rw [← TensorProduct.map_tmul, ← ModuleCat.hom_tensorHom,
-          ← ModuleCat.comp_apply, hstep, ModuleCat.comp_apply]
-        -- Unfold `profiniteLayerCupPos` into the descended `tateCupOfDiagonal`.
-        rw [hΨ, profiniteLayerCupPos,
-          profiniteLayerCup_eq_tateCupOfDiagonal S.X₃ T.X₁ C φ_left 1 (2 - 1)
-            (by norm_num) (by norm_num) W D]
-        -- All residual transports are `eqToHom`/iso conjugations between defeq degrees;
-        -- collapse them.
-        simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
-          ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.hom_id, LinearMap.id_apply,
-          eqToHom_refl, Iso.hom_inv_id_apply]
-        rfl
-      -- **Glue**: normalize the sign `(-1)^|1| = -1`, rewrite both abstract summands by the
-      -- connections, push `Ψ.hom` through the sum, and discharge with the seam stage-2a
-      -- `= 0` class identity `hzero`.
-      rw [show ((-1 : ℤ) ^ (1 : ℤ).natAbs) = (-1 : ℤ) from by decide]
-      rw [hE1, hE2, ← map_zsmul, ← map_add, hzero, map_zero]
+    · -- m = 1 (seam sub-case): q - 1 = 0, no `Int.negSucc` representation. Discharged by
+      -- the standalone seam twin `profiniteCup_delta_both_posDisc_neg_m1`
+      -- (`dual-5-2-2-4-3-compat-lc-3-3-1-4-3-1-3`).
+      exact profiniteCup_delta_both_posDisc_neg_m1 S T hS hT C φ φ_left φ_right hleft hright
+        hd₁ hd₂ hd₃ UT hT₁ hT₂ hT₃ cupRight cupLeft hcupRight hcupLeft ahat α hm
     · -- m = 2 sub-case: q - 1 = -1 = negSucc 0, excluded by the stage `[NeZero N]`.
       -- Discharged by the standalone degree-(-1) twin `profiniteCup_delta_both_posDisc_neg_m2`
       -- (`dual-5-2-2-4-3-compat-lc-3-3-1-4-3-2`), extracted to its own declaration for the
@@ -875,128 +771,10 @@ theorem profiniteCup_delta_both_posDisc_neg
                   (deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1) a_conn
                       hca ⊗ₜ[ℤ]
                     (tateProfiniteπ T.X₃ (Int.negSucc N) hi W).hom α'))) := by
-      obtain ⟨bswR, hbswR⟩ := exists_profiniteCupPairing T.X₃ S.X₁ C
-        ((β_ T.X₃ S.X₁).hom ≫ φ_right) ((2 - m) - 1) (m + 1)
-        (by omega) (by omega) (by omega)
-      rw [hcupRight.2.1 (by omega) (by omega) (by omega)]
-      rw [profiniteCupSwapped_graded_comm S.X₁ T.X₃ C φ_right (m + 1) ((2 - m) - 1)
-        (by omega) (by omega) (by omega) bswR hbswR]
-      -- STEP 3: braiding swap + `hbswR` finite-layer peel at `W` (mirror
-      -- `cupHat_layer_peel_divisiblePos_lc`), using `hPOS` for the positive slot.
-      have key : ∀ p, (ModuleCat.Hom.hom bswR)
-            (α ⊗ₜ[ℤ] (ModuleCat.Hom.hom (tateProfiniteι S.X₁ (m + 1) (by omega) W)) p)
-          = (ModuleCat.Hom.hom (tateProfiniteι C (((2 - m) - 1) + (m + 1)) (by omega) W))
-              ((ModuleCat.Hom.hom (profiniteLayerCup T.X₃ S.X₁ C
-                    ((β_ T.X₃ S.X₁).hom ≫ φ_right) ((2 - m) - 1) (m + 1)
-                    (by omega) (by omega) W))
-                ((ModuleCat.Hom.hom (tateProfiniteπ T.X₃ ((2 - m) - 1) (by omega) W)) α ⊗ₜ[ℤ]
-                  p)) := by
-        intro p
-        have h := congrArg (fun f => ModuleCat.Hom.hom f (α ⊗ₜ[ℤ] p)) (hbswR W)
-        simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
-          ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] using h
-      rw [← hPOS]
-      simp only [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_comp,
-        LinearMap.comp_apply, ModuleCat.MonoidalCategory.braiding_hom_apply]
-      rw [key]
-      -- STEP 4-6 (residual, finite-layer): `profiniteLayerCup → tateCupOfDiagonal`
-      -- graded-comm bridge into `Ψ`.  Profinite descent above
-      -- (clause 2 + graded_comm + braiding + `hbswR` peel) is complete.
-      -- Braiding-pairing bridge (`tensorCoeff_braiding_fixedRepMap`): the swapped
-      -- pairing of the RHS graded-comm equals the braided pairing of the LHS layer cup.
-      have hpair :
-          (β_ (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-              (Rep.quotientToInvariants S.X₁ (W : Subgroup G))).hom ≫
-              fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G)
-            = fixedTensorPairing T.X₃ S.X₁ C ((β_ T.X₃ S.X₁).hom ≫ φ_right)
-                (W : Subgroup G) := by
-        rw [fixedTensorPairing, fixedTensorPairing]
-        exact tensorCoeff_braiding_fixedRepMap S.X₁ T.X₃ C φ_right (W : Subgroup G)
-      rw [profiniteLayerCup, hΨ, ← CFT.Cup.tateCup_eq_tateCupOfDiagonal D,
-        CFT.Cup.tateCup_graded_comm (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-          (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-              (Rep.quotientToInvariants C (W : Subgroup G))
-          (fixedTensorPairing S.X₁ T.X₃ C φ_right (W : Subgroup G)) (m + 1) (Int.negSucc N),
-        hpair]
-      -- Fuse two applied degree `eqToHom`s (the `Ĥ≅H` positive-slot envelope collapsed
-      -- to identity), and reconcile degree/π/α' transports on the negative factor.
-      have hee : ∀ {X Y Z : ModuleCat.{0} ℤ} (h1 : X = Y) (h2 : Y = Z) (x : X),
-          (ModuleCat.Hom.hom (eqToHom h2)) ((ModuleCat.Hom.hom (eqToHom h1)) x)
-            = (ModuleCat.Hom.hom (eqToHom (h1.trans h2))) x := by
-        intro X Y Z h1 h2 x; subst h1; subst h2; simp
-      have hπnat : ∀ {a b : ℤ} (h : a = b) (ha : a ≤ 0) (hb : b ≤ 0)
-          (w : tateProfinite T.X₃ a),
-          (ModuleCat.Hom.hom (tateProfiniteπ T.X₃ b hb W))
-              ((ModuleCat.Hom.hom (eqToHom (congrArg (tateProfinite T.X₃) h))) w)
-            = (ModuleCat.Hom.hom (eqToHom (congrArg
-                (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))) h)))
-                ((ModuleCat.Hom.hom (tateProfiniteπ T.X₃ a ha W)) w) := by
-        intro a b h ha hb w; subst h; simp
-      have htcast : ∀ {a b : ℤ} (h : a = b)
-          (w : tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G)) a),
-          (ModuleCat.Hom.hom (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-              (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-                  (Rep.quotientToInvariants C (W : Subgroup G))
-              (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
-                fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G)) b
-                    (m + 1)))
-              ((ModuleCat.Hom.hom (eqToHom (congrArg
-                  (tateCohomology (Rep.quotientToInvariants T.X₃ (W : Subgroup G))) h))) w ⊗ₜ[ℤ]
-                deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1) a_conn hca)
-            = (ModuleCat.Hom.hom (eqToHom (congrArg
-                (fun d : ℤ => tateCohomology (Rep.quotientToInvariants C (W : Subgroup G))
-                    (d + (m + 1))) h)))
-                ((ModuleCat.Hom.hom
-                    (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-                    (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-                        (Rep.quotientToInvariants C (W : Subgroup G))
-                    (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
-                      fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G))
-                    a (m + 1)))
-                  (w ⊗ₜ[ℤ] deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1)
-                      a_conn hca)) := by
-        intro a b h w; subst h; simp
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_smul,
-        LinearMap.smul_apply, ModuleCat.MonoidalCategory.braiding_hom_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply,
-        ModuleCat.inv_hom_apply, hee, eqToHom_refl]
-      rw [fixedTensorPairing, hα'def, hπnat hqN (by omega) hi α, htcast hqN]
-      -- Both sides now share the identical finite-layer tateCup value `E`.
-      set E := (ModuleCat.Hom.hom (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₃ (W : Subgroup G))
-          (Rep.quotientToInvariants S.X₁ (W : Subgroup G))
-              (Rep.quotientToInvariants C (W : Subgroup G))
-          (tensorCoeff T.X₃ S.X₁ (W : Subgroup G) ≫
-            fixedRepMap (T.X₃ ⊗ S.X₁) C ((β_ T.X₃ S.X₁).hom ≫ φ_right) (W : Subgroup G))
-          (2 - m - 1) (m + 1)))
-          ((ModuleCat.Hom.hom (tateProfiniteπ T.X₃ (2 - m - 1) (by omega) W)) α ⊗ₜ[ℤ]
-            deflLayerClass (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) (m + 1) a_conn hca) with
-                hEdef
-      -- Equate the two graded-comm signs `(m+1)(2-m-1) = (m+1)(negSucc N)`.
-      rw [show ((m + 1) * (2 - m - 1)).natAbs = ((m + 1) * Int.negSucc N).natAbs from by rw [hqN]]
-      -- Degree-transport of the `Ĥ≅H` iso / `ι_C` coprojection envelope past the target
-      -- degree cast `(2-m-1)+(m+1) = m+(2-m)`.
-      have hcombo : ∀ {p q : ℤ} (hpq : p = q) (hp : ¬ p ≤ 0) (hq : ¬ q ≤ 0)
-          [NeZero p.toNat] [NeZero q.toNat]
-          (F : tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)) p.toNat),
-          (ModuleCat.Hom.hom (eqToHom (congrArg (tateProfinite C) hpq)))
-              ((ModuleCat.Hom.hom (tateProfiniteι C p hp W))
-                ((ModuleCat.Hom.hom (tateCohomologyIsoGroupCohomology
-                    (Rep.quotientToInvariants C (W : Subgroup G)) p.toNat).hom) F))
-            = (ModuleCat.Hom.hom (tateProfiniteι C q hq W))
-                ((ModuleCat.Hom.hom (tateCohomologyIsoGroupCohomology
-                    (Rep.quotientToInvariants C (W : Subgroup G)) q.toNat).hom)
-                  ((ModuleCat.Hom.hom (eqToHom (congrArg
-                      (fun d : ℤ => tateCohomology (Rep.quotientToInvariants C (W : Subgroup G))
-                          d.toNat)
-                      hpq))) F)) := by
-        intro p q hpq hp hq _ _ F; subst hpq; simp
-      -- Pull the shared sign out and cancel it, then transport the coprojection envelope.
-      have : NeZero (2 - m - 1 + (m + 1)).toNat := ⟨by omega⟩
-      rw [LinearMap.map_smul, LinearMap.map_smul, LinearMap.map_smul, LinearMap.map_smul]
-      congr 1
-      simp only [hee]
-      rw [hcombo (show (2 - m - 1 + (m + 1) : ℤ) = m + (2 - m) by ring) (by omega) hpos]
-      simp only [hee]
+      rw [hΨ, ← hPOS]
+      exact cupRight_eq_tateCupOfDiagonal_layer S.X₁ T.X₃ C φ_right (m + 1) ((2 - m) - 1)
+        (Int.negSucc N) (m + Int.negSucc N + 1) (m + (2 - m)) (by omega) (by omega) hi
+        (by omega) hqN (by ring) (by ring) hcast hpos cupRight hcupRight W D _ α
     -- **(E2) cupLeft connection** — abstract `cupLeft.hom (ahat ⊗ δ_T α)` is the `ι_C`
     -- image of the stage-2 LEFT `tateCupOfDiagonal` term (child `…-4-3-3-2`).
     have hE2 :
@@ -1016,144 +794,10 @@ theorem profiniteCup_delta_both_posDisc_neg
                   (deflLayerClass (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m a'' haa ⊗ₜ[ℤ]
                     (tateProfiniteπ T.X₁ (Int.negSucc N + 1) hi' W).hom
                       ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ (Int.negSucc N)).hom α')))) := by
-      obtain ⟨bswL, hbswL⟩ := exists_profiniteCupPairing T.X₁ S.X₃ C
-        ((β_ T.X₁ S.X₃).hom ≫ φ_left) (2 - m) m
-        (by omega) (by omega) (by omega)
-      rw [hcupLeft.2.1 (by omega) (by omega) (by omega)]
-      rw [profiniteCupSwapped_graded_comm S.X₃ T.X₁ C φ_left m (2 - m)
-        (by omega) (by omega) (by omega) bswL hbswL]
-      -- Fold the Tate second slot `δ_T α` (recast to degree `2 - m`) as `bW`.
-      set bW : tateProfinite T.X₁ (2 - m) :=
-        (eqToHom (show tateProfinite T.X₁ (((2 - m) - 1) + 1) = tateProfinite T.X₁ (2 - m)
-              from by rw [show ((2 - m) - 1) + 1 = 2 - m from by ring])).hom
-          ((tateProfiniteδ T hT UT hT₁ hT₂ hT₃ ((2 - m) - 1)).hom α) with hbW
-      -- STEP 3: braiding swap + `hbswL` finite-layer peel at `W` (mirror the
-      -- sibling cupRight `key`), using `hAHAT` for the positive slot (NO S layer SES).
-      have key : ∀ p, (ModuleCat.Hom.hom bswL)
-            (bW ⊗ₜ[ℤ] (ModuleCat.Hom.hom (tateProfiniteι S.X₃ m (by omega) W)) p)
-          = (ModuleCat.Hom.hom (tateProfiniteι C ((2 - m) + m) (by omega) W))
-              ((ModuleCat.Hom.hom (profiniteLayerCup T.X₁ S.X₃ C
-                    ((β_ T.X₁ S.X₃).hom ≫ φ_left) (2 - m) m
-                    (by omega) (by omega) W))
-                ((ModuleCat.Hom.hom (tateProfiniteπ T.X₁ (2 - m) (by omega) W)) bW ⊗ₜ[ℤ]
-                  p)) := by
-        intro p
-        have h := congrArg (fun f => ModuleCat.Hom.hom f (bW ⊗ₜ[ℤ] p)) (hbswL W)
-        simpa only [ModuleCat.hom_comp, LinearMap.comp_apply,
-          ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] using h
-      rw [← hAHAT]
-      simp only [ModuleCat.hom_smul, LinearMap.smul_apply, ModuleCat.hom_comp,
-        LinearMap.comp_apply, ModuleCat.MonoidalCategory.braiding_hom_apply]
-      rw [key]
-      have : (W : Subgroup G).Normal := W.isNormal'
-      have : NeZero ((2 - m) + m).toNat := ⟨by omega⟩
-      -- STEP 4 (rework, mirror `hE1`): swap BOTH cups into the SAME (T.X₁-first)
-      -- orientation, each carrying the IDENTICAL sign `(-1)^(m·(2-m))`, so the final
-      -- cancellation is a `congr 1` matching a bit-identical sign on both sides —
-      -- sidestepping the ℤ-module `smul` diamond (Session 3 root cause).
-      -- LHS: unfold `profiniteLayerCup` → `tateCup T.X₁ S.X₃`.  RHS: unfold `Ψ`,
-      -- convert the stage-2 `tateCupOfDiagonal D` (S.X₃-first) → `tateCup` and
-      -- graded-comm it into T.X₁-first (matching sign), reconciling the swapped
-      -- braided pairing with `hpair`.
-      have hpair :
-          (β_ (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-              (Rep.quotientToInvariants S.X₃ (W : Subgroup G))).hom ≫
-              fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G)
-            = fixedTensorPairing T.X₁ S.X₃ C ((β_ T.X₁ S.X₃).hom ≫ φ_left)
-                (W : Subgroup G) := by
-        rw [fixedTensorPairing, fixedTensorPairing]
-        exact tensorCoeff_braiding_fixedRepMap S.X₃ T.X₁ C φ_left (W : Subgroup G)
-      rw [profiniteLayerCup, hΨ, ← CFT.Cup.tateCup_eq_tateCupOfDiagonal D,
-        CFT.Cup.tateCup_graded_comm (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-          (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-              (Rep.quotientToInvariants C (W : Subgroup G))
-          (fixedTensorPairing S.X₃ T.X₁ C φ_left (W : Subgroup G)) m (Int.negSucc N + 1),
-        hpair]
-      have hee : ∀ {X Y Z : ModuleCat.{0} ℤ} (h1 : X = Y) (h2 : Y = Z) (x : X),
-          (ModuleCat.Hom.hom (eqToHom h2)) ((ModuleCat.Hom.hom (eqToHom h1)) x)
-            = (ModuleCat.Hom.hom (eqToHom (h1.trans h2))) x := by
-        intro X Y Z h1 h2 x; subst h1; subst h2; simp
-      have hδcast : ∀ {a b : ℤ} (h : a = b) (w : tateProfinite T.X₃ a),
-          (ModuleCat.Hom.hom (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ b))
-              ((ModuleCat.Hom.hom (eqToHom (congrArg (tateProfinite T.X₃) h))) w)
-            = (ModuleCat.Hom.hom (eqToHom (congrArg (tateProfinite T.X₁)
-                (show a + 1 = b + 1 by rw [h]))))
-                ((ModuleCat.Hom.hom (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ a)) w) := by
-        intro a b h w; subst h; simp
-      have hπnat : ∀ {a b : ℤ} (h : a = b) (ha : a ≤ 0) (hb : b ≤ 0)
-          (w : tateProfinite T.X₁ a),
-          (ModuleCat.Hom.hom (tateProfiniteπ T.X₁ b hb W))
-              ((ModuleCat.Hom.hom (eqToHom (congrArg (tateProfinite T.X₁) h))) w)
-            = (ModuleCat.Hom.hom (eqToHom (congrArg
-                (tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))) h)))
-                ((ModuleCat.Hom.hom (tateProfiniteπ T.X₁ a ha W)) w) := by
-        intro a b h ha hb w; subst h; simp
-      have htcast : ∀ {a b : ℤ} (h : a = b)
-          (w : tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G)) a),
-          (ModuleCat.Hom.hom (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-              (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-                  (Rep.quotientToInvariants C (W : Subgroup G))
-              (tensorCoeff T.X₁ S.X₃ (W : Subgroup G) ≫
-                fixedRepMap (T.X₁ ⊗ S.X₃) C ((β_ T.X₁ S.X₃).hom ≫ φ_left) (W : Subgroup G)) b m))
-              ((ModuleCat.Hom.hom (eqToHom (congrArg
-                  (tateCohomology (Rep.quotientToInvariants T.X₁ (W : Subgroup G))) h))) w ⊗ₜ[ℤ]
-                deflLayerClass (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m a'' haa)
-            = (ModuleCat.Hom.hom (eqToHom (congrArg
-                (fun d : ℤ => tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)) (d + m))
-                    h)))
-                ((ModuleCat.Hom.hom
-                    (CFT.Cup.tateCup (Rep.quotientToInvariants T.X₁ (W : Subgroup G))
-                    (Rep.quotientToInvariants S.X₃ (W : Subgroup G))
-                        (Rep.quotientToInvariants C (W : Subgroup G))
-                    (tensorCoeff T.X₁ S.X₃ (W : Subgroup G) ≫
-                      fixedRepMap (T.X₁ ⊗ S.X₃) C ((β_ T.X₁ S.X₃).hom ≫ φ_left) (W : Subgroup G))
-                    a m))
-                  (w ⊗ₜ[ℤ] deflLayerClass (Rep.quotientToInvariants S.X₃ (W : Subgroup G)) m a''
-                      haa)) := by
-        intro a b h w; subst h; simp
-      simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_smul,
-        LinearMap.smul_apply, ModuleCat.MonoidalCategory.braiding_hom_apply,
-        ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply,
-        ModuleCat.inv_hom_apply, hee, eqToHom_refl]
-      -- Unfold the RHS braided pairing to the LHS `tensorCoeff ≫ fixedRepMap` form,
-      -- unfold `bW`/`α'`, and reconcile the negative slot: both `π bW` (LHS) and
-      -- `π (δ_T α')` (RHS) reduce to `π ((2-m-1)+1) (δ_T (2-m-1) α)` up to degree casts.
-      rw [fixedTensorPairing, hbW, hα'def, hδcast hqN α,
-        hπnat (show (2 - m - 1) + 1 = Int.negSucc N + 1 by rw [hqN]) (by omega) hi'
-          ((ModuleCat.Hom.hom (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ (2 - m - 1))) α),
-        hπnat (show (2 - m - 1) + 1 = 2 - m by ring) (by omega) (by omega)
-          ((ModuleCat.Hom.hom (tateProfiniteδ T hT UT hT₁ hT₂ hT₃ (2 - m - 1))) α),
-        htcast (show (2 - m - 1) + 1 = 2 - m by ring),
-        htcast (show (2 - m - 1) + 1 = Int.negSucc N + 1 by rw [hqN])]
-      -- Equate the two graded-comm signs `m·(2-m) = m·(negSucc N + 1)`.
-      rw [show (m * (Int.negSucc N + 1)).natAbs = (m * (2 - m)).natAbs from by
-        rw [show (Int.negSucc N + 1 : ℤ) = 2 - m from by rw [← hqN]; ring]]
-      -- Degree-transport of the `Ĥ≅H` iso / `ι_C` coprojection envelope past the
-      -- target degree cast `(2-m)+m = m+(2-m)` (mirror `hE1`).
-      have hcombo : ∀ {p q : ℤ} (hpq : p = q) (hp : ¬ p ≤ 0) (hq : ¬ q ≤ 0)
-          [NeZero p.toNat] [NeZero q.toNat]
-          (F : tateCohomology (Rep.quotientToInvariants C (W : Subgroup G)) p.toNat),
-          (ModuleCat.Hom.hom (eqToHom (congrArg (tateProfinite C) hpq)))
-              ((ModuleCat.Hom.hom (tateProfiniteι C p hp W))
-                ((ModuleCat.Hom.hom (tateCohomologyIsoGroupCohomology
-                    (Rep.quotientToInvariants C (W : Subgroup G)) p.toNat).hom) F))
-            = (ModuleCat.Hom.hom (tateProfiniteι C q hq W))
-                ((ModuleCat.Hom.hom (tateCohomologyIsoGroupCohomology
-                    (Rep.quotientToInvariants C (W : Subgroup G)) q.toNat).hom)
-                  ((ModuleCat.Hom.hom (eqToHom (congrArg
-                      (fun d : ℤ => tateCohomology (Rep.quotientToInvariants C (W : Subgroup G))
-                          d.toNat)
-                      hpq))) F)) := by
-        intro p q hpq hp hq _ _ F; subst hpq; simp
-      have : NeZero (2 - m + m).toNat := ⟨by omega⟩
-      -- Pull the shared sign out through the four linear layers on each side and
-      -- cancel it with `congr 1` (bit-identical sign, no `smul` combine), then
-      -- transport the coprojection envelope with `hcombo`.
-      rw [LinearMap.map_smul, LinearMap.map_smul, LinearMap.map_smul]
-      congr 1
-      simp only [hee]
-      rw [hcombo (show (2 - m + m : ℤ) = m + (2 - m) by ring) (by omega) hpos]
-      simp only [hee]
+      rw [hΨ, ← hAHAT]
+      exact cupLeft_eq_tateCupOfDiagonal_layer T hT UT hT₁ hT₂ hT₃ S.X₃ C φ_left m (2 - m)
+        ((2 - m) - 1) (Int.negSucc N) (m + Int.negSucc N + 1) hm (by omega) (by omega) hi'
+        (by ring) hqN (by ring) hcast hpos cupLeft hcupLeft W D _ α
     -- **Glue**: rewrite both abstract summands by the connections, then push `Ψ.hom`
     -- through the sum and discharge with the stage-2 `= 0` class identity `hzero`.
     rw [hE1, hE2, ← map_zsmul, ← map_add, hzero, map_zero]

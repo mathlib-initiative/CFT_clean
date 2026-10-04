@@ -79,8 +79,12 @@ surjection `q = QuotientGroup.map V' V id : G⧸V' ↠ G⧸V`) followed by the
 `quotientToInvariants`-functoriality of the descended shifted coefficient
 inclusion `layerInfResShiftCoeffIncl B h : Rep.res q (shiftUp (B^V)) ⟶
 shiftUp (B^{V'})`.  Underlying map: the shifted change-of-group map
-`layerInfResSESbX2RawFull` restricted to the invariants. -/
+`layerInfResSESbX2RawFull` restricted to the invariants.
+
+`@[implicit_reducible]`: a transparent wrapper — a composite of two known maps —
+`quotInvariantsChange` and a functor image of `layerInfResShiftCoeffIncl`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — shifted inflation-source coefficient morphism
+@[implicit_reducible]
 noncomputable def layerInfResShiftLeftCoeffMap {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) :
     Rep.res (quotMap (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h))
@@ -114,8 +118,12 @@ theorem layerInfResShiftLeftCoeffMap_val {V' V : Subgroup G} [V.Normal] [V'.Norm
  Hⁿ((G⧸V')/(U⧸V'), (shiftUp (B^{V'}))^{U⧸V'})`, the `groupCohomology.map` of the
 induced sub-quotient projection `q̄ = quotMap q (U⧸V') (U⧸V)` and the coefficient
 morphism `layerInfResShiftLeftCoeffMap`.  These are the transition maps of the
-LEFT (inflation-source) functor `layerInfResShiftLeft`. -/
+LEFT (inflation-source) functor `layerInfResShiftLeft`.
+
+`@[implicit_reducible]`: a transparent wrapper — `groupCohomology.map` of the known group hom and
+`layerInfResShiftLeftCoeffMap`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — shifted inflation-source transition
+@[implicit_reducible]
 noncomputable def layerInfResShiftLeftInflMap {V' V : Subgroup G} [V.Normal] [V'.Normal]
     (h : V' ≤ V) (n : ℕ) :
     groupCohomology ((layerInfResShiftFixed B V).quotientToInvariants (layerImgQuot U V)) n ⟶
@@ -183,8 +191,11 @@ theorem layerInfResShiftLeftInflMap_comp {W V' V : Subgroup G}
 
 /-- The **object value** of the LEFT (inflation-source) functor at a layer
 `V ≤ U`: `Hⁿ((G⧸V)/(U⧸V), (shiftUp (B^V))^{U⧸V})`, the source of the abstract
-inflation `inf (shiftUp (B^V)) (U⧸V) n`. -/
+inflation `inf (shiftUp (B^V)) (U⧸V) n`.
+
+`@[implicit_reducible]`: a transparent wrapper — `groupCohomology` of a known coefficient. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — shifted inflation-source layer object
+@[implicit_reducible]
 noncomputable def layerInfResShiftLeftObj (V : LayerInfResIndexCat U) : ModuleCat.{u} k :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   groupCohomology
@@ -192,8 +203,11 @@ noncomputable def layerInfResShiftLeftObj (V : LayerInfResIndexCat U) : ModuleCa
       (layerImgQuot U (V.obj.unop : Subgroup G))) n
 
 /-- The **transition map** of the LEFT (inflation-source) functor for
-`V' ≤ V ≤ U`: the shifted inflation-source transition `layerInfResShiftLeftInflMap`. -/
+`V' ≤ V ≤ U`: the shifted inflation-source transition `layerInfResShiftLeftInflMap`.
+
+`@[implicit_reducible]`: a transparent wrapper — a relabel of `layerInfResShiftLeftInflMap`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — shifted inflation-source layer transition
+@[implicit_reducible]
 noncomputable def layerInfResShiftLeftMap {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
     layerInfResShiftLeftObj B n U V ⟶ layerInfResShiftLeftObj B n U V' :=
@@ -221,8 +235,12 @@ over `LayerInfResIndexCat U`, with the shifted inflation-source transition maps.
 This is the source functor of the shifted layer inflation natural transformation
 `layerInfResShiftInf`.  It is the honest, non-constant source term (mirroring
 `layerInfResSESaX1Coh`, but with the *shifted* coefficient and honest
-change-of-group transitions rather than the constant-value identification). -/
+change-of-group transitions rather than the constant-value identification).
+
+`@[implicit_reducible]`: a transparent wrapper — `Functor.mk` of `layerInfResShiftLeftObj` /
+`layerInfResShiftLeftMap`, the laws being `Prop`s. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — shifted inflation-source functor
+@[implicit_reducible]
 noncomputable def layerInfResShiftLeft : LayerInfResIndexCat U ⥤ ModuleCat.{u} k where
   obj V := layerInfResShiftLeftObj B n U V
   map {P Q} f := layerInfResShiftLeftMap B n U
@@ -242,8 +260,11 @@ theorem layerInfResShiftLeft_obj (V : LayerInfResIndexCat U) :
 `V ≤ U`: the abstract inflation `inf (shiftUp (B^V)) (U⧸V) n`, whose source is
 *exactly* the LEFT term `Hⁿ((G⧸V)/(U⧸V), (shiftUp (B^V))^{U⧸V})` (so — unlike
 `layerInfResInf`, whose constant left term needs `layerInfResLeftIso` — no source
-left iso is required). -/
+left iso is required).
+
+`@[implicit_reducible]`: a transparent wrapper — the inflation `inf` at a known coefficient. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — shifted inflation component at layer V
+@[implicit_reducible]
 noncomputable def layerInfResShiftInfApp (V : LayerInfResIndexCat U) :
     (layerInfResShiftLeft B n U).obj V ⟶ (layerInfResShiftMid B n U).obj V :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -276,8 +297,12 @@ theorem layerInfResShiftInf_naturality_aux {V' V : Subgroup G} [V.Normal] [V'.No
 inflation `inf (shiftUp (B^V)) (U⧸V) n` (`layerInfResShiftInfApp`).  Naturality is
 the shifted inflation-commutes-with-inflation square
 `layerInfResShiftInf_naturality_aux`.  Mirrors `layerInfResInf` (whose left term
-is constant) and `layerInfResShiftMidMap_comp`. -/
+is constant) and `layerInfResShiftMidMap_comp`.
+
+`@[implicit_reducible]`: a transparent wrapper — `NatTrans.mk` of `layerInfResShiftInfApp`,
+naturality a `Prop`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — shifted inflation natural transformation
+@[implicit_reducible]
 noncomputable def layerInfResShiftInf :
     layerInfResShiftLeft B n U ⟶ layerInfResShiftMid B n U where
   app V := layerInfResShiftInfApp B n U V
@@ -305,8 +330,12 @@ Since `(layerInfResShiftInf B (m+2) U).app V` is *definitionally*
 LEFT term is the honest inflation source), the iso is the composite of the
 kernel-congruence bridging the two syntactic forms of the inflation with the
 evaluation-preserves-kernel iso `PreservesKernel.iso` (as in `layerKerInfMidObjIso`,
-without the `kernelIsIsoComp` left-leg cancellation). -/
+without the `kernelIsIsoComp` left-leg cancellation).
+
+`@[implicit_reducible]`: a transparent wrapper — an iso composite of `eqToIso`, `kernelIsoOfEq`
+and `PreservesKernel.iso`. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — RIGHT term per-layer kernel identification
+@[implicit_reducible]
 noncomputable def layerKerInfRightKernelObjIso (m : ℕ) (V : LayerInfResIndexCat U) :
     (layerKerInfRight B (m + 1) U).obj V ≅
       (kernel (layerInfResShiftInf B (m + 2) U)).obj V :=
@@ -340,7 +369,12 @@ theorem layerKerInfRightKernelObjIso_hom_comp_ι (m : ℕ) (V : LayerInfResIndex
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   rw [layerKerInfRightKernelObjIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, eqToIso.hom,
     Category.assoc, Category.assoc]
-  erw [PreservesKernel.iso_inv_ι]
+  rw [← evaluation_obj_map (LayerInfResIndexCat U) (ModuleCat.{u} k) V
+      (kernel.ι (layerInfResShiftInf B (m + 2) U)), PreservesKernel.iso_inv_ι]
+  -- `erw`: the kernel object is `kernel (((evaluation _ _).obj V).map _)` while
+  -- `kernelIsoOfEq_hom_comp_ι` is keyed on `kernel.ι ((layerInfResShiftInf _ _ _).app V)`; the
+  -- two agree only by unfolding Mathlib's `evaluation`, and rewriting `evaluation_obj_map` first
+  -- makes the motive ill-typed (the `HasKernel` instance argument mentions the old form).
   erw [kernelIsoOfEq_hom_comp_ι]
   -- Residual: `eqToHom (object bridge) ≫ kernel.ι = kernel.ι`, the bridge being defeq to `𝟙`.
   rw [eqToHom_comp_iff (by rw [layerKerInfRight_obj, CFT.Foundations.kerInflationFunctor_obj])]

@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecup-l47-1
 title: "Port 6 ProfiniteCup module(s), import level 47, slab 17: CompatDeltaBothPosDisc, CompatDeltaBothPosDiscSeamZeroPackage, CompatDeltaFstLCCore, CompatLayerDeltaBothPosLC, CompatLayerDeltaBothSeamPosLC, ResCupC"
-status: open
+status: complete
 priority: high
 depends_on: [port-classformations-l16-3, port-cup-l22-1, port-cup-l28-1, port-profinitecohomology-l05-1, port-profinitecohomology-l05-2, port-profinitecohomology-l07-3, port-profinitecohomology-l07-4, port-profinitecohomology-l24-1, port-profinitecup-l27-2, port-profinitecup-l34-1, port-profinitecup-l37-1, port-profinitecup-l38-1, port-profinitecup-l39-1, port-profinitecup-l46-1]
 summary: "Port 6 module(s) of CFT.ProfiniteCup from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 17; per-definition attempt budget: 25 tool calls)."
@@ -83,7 +83,8 @@ notes: |
   CompatLayerDeltaBothSeamPosLC `profiniteLayerCup_delta_both_ses`; ResCupCompat `res_relabel_fixedInclRes_eq_layerRes`,
   `tateLayerRelabel_fixedInclRes_commute`, `cupCoeff_resResSymmIso_tensorCoeff_id`,
   `cupCoeff_tateLayerRelabelIso_tensorCoeff_id`, `tensorCoeff_fixedInclRes_naturality`,
-  `resLayerCoeffK_tensorCoeff_naturality`, `resCup_fixedInclRes_fold`, `resLayerCoeffK_cup_fold`.
+  `resLayerCoeffK_tensorCoeff_naturality`, `resCup_fixedInclRes_fold`, `resLayerCoeffK_cup_fold`,
+  `profiniteCup_compat_res` (after the `_app` repoint its only `ours` need is `tateLayerRes`, api-lemma verdict).
   Long proofs: extracted `unLayerTensorPairing_sq_left` (CompatDeltaFstLCCore), `braided_pairing_squares`
   (CompatLayerDeltaBothPosLC), reused `layer_pairing_squares` (Compat), four `have ePLC : profiniteLayerCup … := rfl`
   restatements → `rw [profiniteLayerCup]`; the sorry'd res-cup core's RUN diary (650 comment lines) condensed to a

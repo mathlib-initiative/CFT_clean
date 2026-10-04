@@ -549,8 +549,9 @@ private theorem unSurjColumnδCone_lift_comp_tateProfiniteMap_zero (n : ℤ) (hn
         ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)).inv
         ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
           (unUnivNormFamily A).flexibilityDiagram (n + 1) hn1) U
-      = (unUnivNormFamily A).flexibilityLimitπ (n + 1) hn1 U.obj :=
-    limit.pre_π ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)
+      = (unUnivNormFamily A).flexibilityLimitπ (n + 1) hn1 U.obj := by
+    rw [Functor.Initial.limitIso_inv]
+    exact limit.pre_π ((unUnivNormFamily A).flexibilityDiagram (n + 1) hn1)
       (unNormImageSurjProperty A A'' j).ι U
   have hpreRes : lir.hom
         ≫ (unResidualFamily A' A A'' i j hij).flexibilityLimitπ (n + 1) hn1 U.obj
@@ -560,7 +561,7 @@ private theorem unSurjColumnδCone_lift_comp_tateProfiniteMap_zero (n : ℤ) (hn
           ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙
             (unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1) U
         = (unResidualFamily A' A A'' i j hij).flexibilityLimitπ (n + 1) hn1 U.obj := by
-      rw [hlir]
+      rw [hlir, Functor.Initial.limitIso_inv]
       exact limit.pre_π ((unResidualFamily A' A A'' i j hij).flexibilityDiagram (n + 1) hn1)
         (unNormImageSurjProperty A A'' j).ι U
     exact (Iso.eq_inv_comp _).mp hpre.symm

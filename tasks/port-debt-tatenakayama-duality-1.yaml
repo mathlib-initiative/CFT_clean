@@ -331,3 +331,53 @@ notes: |
     that `Meta.check`s fine. Test with a scratch `#eval` of `withTransparency .default <| Meta.check thm.value` (3 s).
   - Next time, run `seam_blockours_probe.py` with `nohup … &` and never rebuild the module while it runs (it reads the
     olean); a 1M-unit probe on a pure-tensor `k = ℤ` lemma here took ~22 min and ended HB-TIMEOUT.
+
+  ## Session 5 (2026-10-04) — G3 done; QZ-lemma marker retest; G2(d), G6 open
+
+  Deltas (port/cft f21507305 → HEAD, `CFT/TateNakayama/Duality.lean`): `set_option` core 13 → 12; `erw` 0 → 0;
+  `change` unchanged (no new `change`/`show … from`/`refine (?_ : …)`).
+
+  | port/cft decl | kind | outcome | calls |
+  |---|---|---|---|
+  | tateCup_evalPairing_zero_negOne_seam | T | reduced: `htate` (re-derived collared δ by `rw [← h]; simp`) replaced by `rw [tateδ_shiftDown_negOne_collared A]`; seamprobe row OK | – |
+  | tateCup_evalPairing_zero_negOne_invariantsCup | R | reduced: `hhom` = `rw [tateδIsoOfAcyclicMiddle_hom, tateδ_shiftDown_negOne_collared A]`; row hidden, captured, default-ok, min needs [Eq.mpr, CategoryTheory.eqToHom] — both in convention.json, no annotation | – |
+  | tateδ_shiftDown_negOne_collared (NEW private) | R | relocated (declared, `cause: upstream`, key `…::backward.isDefEq.respectTransparency=false::tateδ_shiftDown_negOne_collared`; the old `_seam`/`_invariantsCup` keys removed). Row uncaptured (`.default` replay HB-timeout 400000), no CFT constant in the unminimised set; ours-blocked at 1M units UNDECIDED (whnf timeout, 1071 s, `.lake/s5-blockours.log`). Marker not needed for elaboration; it declares the Int-literal `-1+1 ≡ 0` identification forced by the uncollared Foundations statement `tateNegOneIso_tateδ_shiftDown` | ~8 |
+  | phi0GeneralTransportedQZ_apply_tmul_eq | R | kept. Tried `refine (congrArg _ ?_).trans (phi0GeneralTransportedQZ_scalar_eq …); rfl` without the marker: builds, but the row stays uncaptured (`.default` replay: HB-timeout at whnf, 400000; unminimised set now CFT-free, was [phi0Descend]) → undecided, reverted to the session-4 form | 4 |
+
+  Session 5 close: full `lake build` green (4732 jobs); `bash scripts/port-gate.sh` (nohup, ~35 min) → GATE PASS
+  (94 theorems, hidden ours 0, declared ours 0; uncaptured ours-blocked OK 2, HB-TIMEOUT 1 =
+  `invariantsCup_evalPairingShiftDown_eq_phi0Pairing`, text unchanged this session, undecided at 1M units).
+
+  Remaining (in order): G2(d) `dualityAdjointQZ_zero_factorization_pairing` (inherited `maxRecDepth 10000`;
+  ours-blocked FAIL at `Φ₀`/`phi0General` `cokernel.π_desc`, then the unminimised `homSide*`/`qz*` list; plan in the
+  session-3 notes); G6 bonus. TechDebt §F40 ledger entry is the finalize's job.
+
+  Lessons:
+  - Next time a consumer re-derives a collared form of an uncollared Foundations equation (degree `-1+1` vs `0`),
+    put the collared restatement in ONE private lemma and declare it there: the consumers' rows became OK /
+    convention-only (`Eq.mpr`, `eqToHom`) while the lemma's own row stays uncaptured — the crossing sits in the
+    Foundations statement, so no proof of the restatement avoids it.
+  - Watch for: swapping a `rw` closer for `congrArg … |>.trans …; rfl` under a dependent-subtype literal only moves an
+    uncaptured row from maxRecDepth to an HB-timeout at whnf (`scripts/seamprobe.py`, 45 s); it does not capture it.
+  - Next time, run `bash scripts/port-gate.sh` under `nohup … &` from the start: its seamcheck step on this module
+    alone exceeds the 600 s tool cap.
+
+  ## Session 6 (2026-10-04) — revision after the orchestrator's gate run was killed (exit -15)
+
+  Cause: SIGTERM on the harness wall clock during rules 2-4, not a gate failure. The seam stage's critical path was the
+  deferred ours-blocked check of the uncaptured `default-hb` row `invariantsCup_evalPairingShiftDown_eq_phi0Pairing`
+  (1039 s, HB-TIMEOUT). Fix: its `phi0Pairing` conjunct moved verbatim into the new private helper
+  `invariantsCup_evalPairingShiftDown_phi0Pairing_of_mk` (hypothesis `hmk`; closer `rw [hcup, phi0Descend_apply_mk]`
+  instead of `rw [hcup]; rfl`); the theorem is now `obtain …; exact ⟨a, ha, hδ, helper …⟩`. seamprobe: theorem OK
+  (251 ms), helper FAIL captured default-ok min needs [Rep.ihom] (convention.json, no annotation). Statement unchanged.
+  Deltas: `set_option` core 12 → 12, `erw` 0 → 0, `change` unchanged, no new marker.
+  Gate (nohup, warm): `bash scripts/port-gate.sh` → GATE PASS, 824 s end to end (was ~35 min): 95 theorems, hidden
+  ours 0, declared ours 0, uncaptured ours-blocked OK 2 (`tateNakayama_A_seam_family` 778 s, `dualityAdjointQZ_shift_step_up`
+  562 s — both inherited, text untouched; now the critical path).
+  Remaining unchanged: G2(d) `dualityAdjointQZ_zero_factorization_pairing`, G6 bonus.
+
+  Lessons:
+  - Next time a gate run on a module returns exit -15, read `blockours_rows[].ms` in `.lake/port-seams.json`: an
+    HB-TIMEOUT ours-blocked check (1M units, ~17 min) is the usual critical path; splitting the expensive conjunct of an
+    `∃ …, P ∧ Q` proof into a helper lemma (main term = anonymous constructor) captured the row and cut the gate from
+    ~35 to ~14 min.

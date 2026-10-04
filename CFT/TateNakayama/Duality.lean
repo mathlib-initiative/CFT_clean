@@ -2036,6 +2036,36 @@ theorem phi0KerCompare_seam_cup_bridge {k : Type} [CommRing k] [DecidableEq G]
       (CFT.Foundations.tateCohomologyIsoNormQuotient (shiftDownShortComplex A).X₁).hom,
     tateH0ToTateZero_comp_normQuotient_hom_gen]
 
+set_option linter.unusedDecidableInType false in
+/-- The `phi0Pairing` half of `invariantsCup_evalPairingShiftDown_eq_phi0Pairing`, for a given
+seam lift `a` with `[a] = [ι(ā)(1)]`. Stated separately so that the existential's proof term is a
+plain anonymous constructor: inlined, its `.default` replay ran out of heartbeats (seamcheck
+`default-hb`, an undecided ours-blocked row). -/
+private theorem invariantsCup_evalPairingShiftDown_phi0Pairing_of_mk [DecidableEq G] (A : Rep ℤ G)
+    (F : ↥(((Rep.ihom A).obj (QZMod (G := G))).ρ.invariants))
+    (ā : @Representation.invariants ℤ G (shiftDownShortComplex A).X₁.V _ _ _
+        (shiftDownShortComplex A).X₁.hV2 (shiftDownShortComplex A).X₁.ρ)
+    (a : A.V) (ha : @Representation.norm ℤ G A.V _ _ _ _ A.hV2 A.ρ a = 0)
+    (hmk : Representation.Coinvariants.mk A.ρ a
+        = Representation.Coinvariants.mk A.ρ
+            ((Limits.kernel.ι (normHom A)).hom ā.1 1)) :
+      phi0Pairing A (QZMod (G := G)) F
+          ((CFT.Foundations.tateCohomologyNegOneIso A).hom.hom
+            (CFT.Foundations.tateNegOneClass A a ha))
+        = (Limits.kernel.ι (normHom (QZMod (G := G)))).hom
+            (((groupCohomology.H0Iso (shiftDownShortComplex (QZMod (G := G))).X₁).hom
+              (CFT.Cup.invariantsCup ((Rep.ihom A).obj QZMod) (shiftDownShortComplex A).X₁
+                (shiftDownShortComplex (QZMod (G := G))).X₁ (evalPairingShiftDown A)
+                ((groupCohomology.H0Iso ((Rep.ihom A).obj (QZMod (G := G)))).inv ⟨F.1, F.2⟩
+                  ⊗ₜ[ℤ]
+                  (groupCohomology.H0Iso (shiftDownShortComplex A).X₁).inv ā)) :
+                @Representation.invariants ℤ G (shiftDownShortComplex (QZMod (G := G))).X₁.V _ _ _
+                  (shiftDownShortComplex (QZMod (G := G))).X₁.hV2
+                  (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).1) 1 := by
+  rw [phi0Pairing_seam_value A (QZMod (G := G)) F a ha, hmk]
+  have hcup := congrFun (invariantsCup_evalPairingShiftDown_H0Iso_iota A F.1 F.2 ā) 1
+  rw [hcup, phi0Descend_apply_mk]
+
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
 -- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
@@ -2083,11 +2113,7 @@ theorem invariantsCup_evalPairingShiftDown_eq_phi0Pairing [DecidableEq G] (A : R
                   (shiftDownShortComplex (QZMod (G := G))).X₁.hV2
                   (shiftDownShortComplex (QZMod (G := G))).X₁.ρ).1) 1 := by
   obtain ⟨a, ha, hδ, hmk⟩ := phi0KerCompare_seam_cup_bridge A ā
-  refine ⟨a, ha, hδ, ?_⟩
-  rw [phi0Pairing_seam_value A (QZMod (G := G)) F a ha, hmk]
-  have hcup := congrFun (invariantsCup_evalPairingShiftDown_H0Iso_iota A F.1 F.2 ā) 1
-  rw [hcup]
-  rfl
+  exact ⟨a, ha, hδ, invariantsCup_evalPairingShiftDown_phi0Pairing_of_mk A F ā a ha hmk⟩
 
 /-- **Norm-quotient-input `degree_zero` for the shifted `(0,0)` cup**
 (`tate-nakayama-1-1-1-1-1-2-3-2-1`; blueprint.tex `tn:duality-QZ`, "Case i = 0",
@@ -2137,7 +2163,28 @@ lemma tateCup_evalPairingShiftDown_degree_zero_normQuotient (A : Rep ℤ G) :
 
 -- (maxHeartbeats override retired 2026-07: builds green at the 200000 default;
 -- hygiene-heartbeats-27-5.)
-set_option backward.isDefEq.respectTransparency.types false in
+-- Declared (see the annotation): the one place in this file where the Int literals `-1 + 1` and
+-- `0` are identified (inherited from the uncollared Foundations statement); the consumers
+-- `tateCup_evalPairing_zero_negOne_seam`/`_invariantsCup` rewrite with it and carry no marker.
+set_option backward.isDefEq.respectTransparency false in
+/-- **Collared seam transport of the second-slot connecting map**: the Foundations identity
+`CFT.Foundations.tateNegOneIso_tateδ_shiftDown`, solved for `TateCohomology.δ (…) (-1)`, with
+the codomain degree `-1 + 1` of `δ` reached from the degree `0` of
+`tateCohomologyIsoNormQuotient` by an explicit `eqToHom` collar. The only place in this file
+where the degrees `0` and `-1 + 1` of `Ĥ(A₋₁)` are identified; consumers rewrite with it. -/
+private lemma tateδ_shiftDown_negOne_collared (A : Rep ℤ G) :
+    TateCohomology.δ (shiftDownShortComplex_shortExact A) (-1)
+      = (CFT.Foundations.tateCohomologyNegOneIso (shiftDownShortComplex A).X₃).hom ≫
+          CFT.Foundations.tateNegSeamBottom (shiftDownShortComplex_shortExact A) ≫
+          (CFT.Foundations.tateCohomologyIsoNormQuotient
+            (shiftDownShortComplex A).X₁).inv ≫
+          eqToHom (show tateCohomology (shiftDownShortComplex A).X₁ 0
+              = tateCohomology (shiftDownShortComplex A).X₁ (-1 + 1) by
+            rw [show ((-1 : ℤ) + 1) = 0 from by norm_num]) := by
+  rw [← CFT.Foundations.tateNegOneIso_tateδ_shiftDown A]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  exact (Category.comp_id _).symm
+
 /-- **Seam-transported `(0,-1)` evaluation-cup identity** (`tate-nakayama-1-1-1-1-1-2-3-2`;
 blueprint.tex `tn:duality-QZ`, "Case i = 0", ~L3494–3533). Specialising the abstract
 shift identity `tateCup_evalPairing_zero_negOne_shift` at the concrete compatible
@@ -2175,25 +2222,12 @@ lemma tateCup_evalPairing_zero_negOne_seam (A : Rep ℤ G) :
                 (shiftDownShortComplex (QZMod (G := G))).X₁ ((0 + -1) + 1)
               = tateCohomology (shiftDownShortComplex (QZMod (G := G))).X₁
                 (0 + (-1 + 1)) by congr 1))).inv := by
-  -- Degree bookkeeping: `Ĥ⁰(A₋₁)` is the same group whether indexed by `0` or `-1 + 1`.
-  have hdeg : tateCohomology (shiftDownShortComplex A).X₁ 0
-      = tateCohomology (shiftDownShortComplex A).X₁ (-1 + 1) := by
-    rw [show ((-1 : ℤ) + 1) = 0 from by norm_num]
-  -- Solve the seam transport for the abstract connecting map `TateCohomology.δ (…) (-1)`,
-  -- matching the codomain degree `(-1 + 1)` of `TateCohomology.δ` via `eqToHom hdeg`.
-  have htate : TateCohomology.δ (shiftDownShortComplex_shortExact A) (-1)
-      = (CFT.Foundations.tateCohomologyNegOneIso (shiftDownShortComplex A).X₃).hom ≫
-          CFT.Foundations.tateNegSeamBottom (shiftDownShortComplex_shortExact A) ≫
-          (CFT.Foundations.tateCohomologyIsoNormQuotient
-            (shiftDownShortComplex A).X₁).inv ≫ eqToHom hdeg := by
-    have h := CFT.Foundations.tateNegOneIso_tateδ_shiftDown A
-    rw [← h]
-    simp
   -- Instantiate the abstract shift identity at `φ = evalPairingIndMid`,
   -- `φ' = evalPairingShiftDown`, then substitute the seam description of the
   -- second-slot connecting map.
   rw [tateCup_evalPairing_zero_negOne_shift A (evalPairingIndMid A) (evalPairingShiftDown A)
-    (evalPairingShiftDown_comm A).symm (evalPairingIndMid_norm_comm A), htate]
+    (evalPairingShiftDown_comm A).symm (evalPairingIndMid_norm_comm A),
+    tateδ_shiftDown_negOne_collared A]
 
 /-- Degree transport for the Tate cup in its second slot: propositionally-equal
 second degrees are bridged by `eqToHom` on the second tensor factor and the
@@ -2206,7 +2240,6 @@ private lemma tateCup_congr_q {X A C : Rep ℤ G} (φ : X ⊗ A ⟶ C) (p : ℤ)
         CFT.Cup.tateCup X A C φ p q' ≫ eqToHom (by rw [h]) := by
   subst h; simp
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Final `invariantsCup` exposure of the `(0,-1)` evaluation cup**
 (`tate-nakayama-1-1-1-1-1-2-3-2-2`; blueprint.tex `tn:duality-QZ`, "Case i = 0",
 ~L3494–3533). Combines the seam form `tateCup_evalPairing_zero_negOne_seam` with the
@@ -2258,9 +2291,7 @@ lemma tateCup_evalPairing_zero_negOne_invariantsCup (A : Rep ℤ G) :
           CFT.Foundations.tateNegSeamBottom (shiftDownShortComplex_shortExact A) ≫
           (CFT.Foundations.tateCohomologyIsoNormQuotient
             (shiftDownShortComplex A).X₁).inv ≫ eqToHom hdeg := by
-    rw [CFT.Cup.tateδIsoOfAcyclicMiddle_hom]
-    have h := CFT.Foundations.tateNegOneIso_tateδ_shiftDown A
-    rw [← h]; simp
+    rw [CFT.Cup.tateδIsoOfAcyclicMiddle_hom, tateδ_shiftDown_negOne_collared A]
   -- Reduce the second slot: `S ≫ (seam factor) = tateH0ToTateZero A₋₁ ≫ eqToHom hdeg`,
   -- with `S ≫ (seam factor)` parenthesized exactly as `tensorHom_comp_tensorHom` produces it.
   have hslot :

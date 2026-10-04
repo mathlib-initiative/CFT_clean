@@ -814,7 +814,9 @@ theorem tateRes_comp_iso_hom (A : Rep k G) (H : Subgroup G) [Finite ↥H]
 -- The comparison isomorphisms `Ĥⁿ ≅ Hⁿ` and `Coind`-Shapiro live over the defeq
 -- boundaries `homology (restrictedTateComplex) ↔ tateCohomology (Coind (Res A))` and
 -- `groupCohomology X n ↔ (groupCohomology.functor k G n).obj X`, which make the final
--- assembly `isDefEq` checks expensive; raise the heartbeat budget accordingly.
+-- assembly `rw`/`exact` steps cross Mathlib functor-object spellings
+-- (`tateCohomologyFunctor`, `tateComplexFunctor`, `groupCohomology.functor`); the scoped
+-- transparency flag below is that upstream seam (annotated `cause: upstream`).
 set_option backward.isDefEq.respectTransparency false in
 /-- **Chain-level corestriction bridge / naturality lemma** (`foundations:tate-cor-res`,
 Prop. 1.20).  This is the reusable naturality statement that discharges

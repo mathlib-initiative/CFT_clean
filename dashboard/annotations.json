@@ -652,6 +652,98 @@
   "date": "2026-10-03",
   "minimised": true
  },
+ "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "groupCohomology / Rep.barResolution / HomologicalComplex.homologyMapIso",
+  "note": "`coindBarShapiroCochainMap` is now tagged, so no CFT definition is load-bearing. Without the flag the `hsplit` step's `homologyMap_comp` split fails ('unsolved goals') because `linYonedaPrecomp`'s codomain and `(inhomogeneousCochainsIso B).inv`'s domain are different Mathlib spellings of the bar Hom complex, and the final `rw [hinv, hbar, hsplit]` does not close.",
+  "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = groupCohomology, Rep.barResolution, HomologicalComplex.homologyMapIso. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
+  "task": "port-debt-foundations-taterescorbridge-1"
+ },
+ "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsIso_hom_f_zero_coindBarShapiroCochainMap": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "HomologicalComplex.unop / CategoryTheory.Functor.mapProjectiveResolution / Rep.barResolution / LinearEquiv.toModuleIso / ChainComplex.linearYonedaObj / groupCohomology.inhomogeneousCochainsIso / groupCohomology.linearYonedaObjResProjectiveResolutionIso / HomologicalComplex.comp / CategoryTheory.linearYoneda",
+  "note": "`coindBarShapiroCochainMap` tagged; residue is Mathlib's bar Hom-complex presentation (`linearYonedaObjResProjectiveResolutionIso`, `ChainComplex.linearYonedaObj`, `inhomogeneousCochainsIso`): without the flag the `rw [hround, linYonedaPrecomp_f_hom_apply]` step fails ('did not find an occurrence').",
+  "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = HomologicalComplex.unop, CategoryTheory.Functor.mapProjectiveResolution, Rep.barResolution, LinearEquiv.toModuleIso, ChainComplex.linearYonedaObj, groupCohomology.inhomogeneousCochainsIso, groupCohomology.linearYonedaObjResProjectiveResolutionIso, HomologicalComplex.comp, CategoryTheory.linearYoneda. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
+  "task": "port-debt-foundations-taterescorbridge-1"
+ },
+ "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_zero_opcyclesSeam": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "groupCohomology / tateComplexFunctor / groupCohomology.cochainsFunctor",
+  "note": "Splices the bar-side `homologyι` square (over `inhomogeneousCochains`) with the Tate-side one (over `cochainsFunctor.obj`/`tateComplexFunctor.obj`); without the flag the `rw [hseam, …]` step fails ('did not find an occurrence').",
+  "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = groupCohomology, tateComplexFunctor, groupCohomology.cochainsFunctor. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
+  "task": "port-debt-foundations-taterescorbridge-1"
+ },
+ "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCoindStd_barShapiro_opcyclesSeam": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "CochainComplex.ConnectData.cochainComplex / tateComplexFunctor / groupCohomology.cochainsFunctor / CochainComplex.ConnectData.X",
+  "note": "`pOpcycles_tateSnakeSeamOpcycles` (Tate.lean) is stated over `cochainsFunctor.obj`/`tateComplexFunctor.obj`. Tried a twin at the `inhomogeneousCochains`/`tateComplex` spelling with `cancel_epi` on `(inhomogeneousCochains _).pOpcycles 0`: the twin elaborates, but `rw` with it (also after `← Category.assoc` pinned to the explicit factors) finds no occurrence, because the goal composite's hidden object argument stays `((cochainsFunctor k G).obj _).opcycles 0`. The `erw [pOpcycles_tateSnakeSeamOpcycles]` is load-bearing for the same reason (`rw` fails: 'did not find … pOpcycles ((cochainsFunctor ?).obj ?A) 0 ≫ tateSnakeSeamOpcycles ?A').",
+  "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = CochainComplex.ConnectData.cochainComplex, tateComplexFunctor, groupCohomology.cochainsFunctor, CochainComplex.ConnectData.X. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
+  "task": "port-debt-foundations-taterescorbridge-1"
+ },
+ "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCoindStd_barShapiro_opcyclesSeam_component": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "LinearEquiv.funUnique / Rep.tateNorm / LinearEquiv.toModuleIso / groupCohomology.cochainsIso₀ / Rep.norm / CochainComplex.ConnectData.cochainComplex / Equiv.piUnique / Equiv.funUnique / Set.range / CochainComplex.ConnectData.X / AddEquiv.funUnique",
+  "note": "The companion `maxRecDepth 4000` was removed (the `hu` step now unfolds Mathlib's `cochainsIso₀` with `simpa only` instead of one deep defeq check). The flag stays: without it the `cochainsIso₀`/`chainsIso₀` round-trip `rw`s fail ('did not find an occurrence') across `(tateComplex B).X 0` (ConnectData) vs `(inhomogeneousCochains B).X 0`.",
+  "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = LinearEquiv.funUnique, Rep.tateNorm, LinearEquiv.toModuleIso, groupCohomology.cochainsIso₀, Rep.norm, CochainComplex.ConnectData.cochainComplex, Equiv.piUnique, Equiv.funUnique, Set.range, CochainComplex.ConnectData.X, AddEquiv.funUnique. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
+  "task": "port-debt-foundations-taterescorbridge-1"
+ },
+ "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCoindStd_transport_hom_f_zero_single": {
+  "cause": "construction",
+  "needs": [
+   "_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpFamily",
+   "CFT.Foundations.barCmpComponent",
+   "CFT.Foundations.barCmpLift",
+   "CFT.Foundations.barCmp"
+  ],
+  "note": "DEFAULT-FAIL row (seamcheck cannot re-check it at `.default`: max recursion), so `needs` is an unminimised upper bound; its CFT entries (barCmpLift [difficult], barCmpComponent/barCmp [api-lemma], barCmpFamily [verdict on file]) all have verdicts, and the ShapiroHomologyIsoOpCancelUp wrappers it used to name are now tagged. Without the flag the proof fails at the first read-off ('unsolved goals'). The three `erw` lines are load-bearing: `rw [hcan]` fails ('did not find … ConcreteCategory.hom ((tateComplexStandardHomIso B).hom.f 0) …' — the goal's carrier is the inhomogeneousCochainsStandardHomIso spelling), `rw [hval]` fails (the `(Hom.hom …).toLinearMap` spelling of `hval`'s LHS is not syntactically in the goal), the 5-lemma `erw` crosses Rep.Hom/IntertwiningMap coercions.",
+  "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = (unminimised DEFAULT-FAIL upper bound, 191 entries) incl. _private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpFamily, CFT.Foundations.barCmpComponent, CFT.Foundations.barCmpLift, CFT.Foundations.barCmp. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
+  "task": "port-debt-foundations-taterescorbridge-1"
+ },
+ "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCor_comp_iso_hom": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "HomologicalComplex.homologyFunctor / tateComplexFunctor / tateCohomologyFunctor",
+  "note": "Cor mirror of tateRes_comp_iso_hom, same Mathlib boundary ('did not find an occurrence' without the flag).",
+  "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = HomologicalComplex.homologyFunctor, tateComplexFunctor, tateCohomologyFunctor. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
+  "task": "port-debt-foundations-taterescorbridge-1"
+ },
+ "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCor_iso_bridge": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "HomologicalComplex.homologyFunctor / groupCohomology.functor / tateComplexFunctor / tateCohomologyFunctor",
+  "note": "Cor mirror of tateRes_iso_bridge, same Mathlib functor-object boundary (without the flag: 'unsolved goals', then '`simp` made no progress'); the stale 'heartbeat budget' comment above it was corrected.",
+  "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = HomologicalComplex.homologyFunctor, groupCohomology.functor, tateComplexFunctor, tateCohomologyFunctor. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
+  "task": "port-debt-foundations-taterescorbridge-1"
+ },
+ "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_tateCohomologyCoindIso_zero": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "HomologicalComplex.homologyFunctor / groupCohomology / ComplexShape.down' / tateComplexFunctor / tateCohomologyFunctor / groupCohomology.cochainsFunctor / ComplexShape.up' / ComplexShape.down / ComplexShape.up",
+  "note": "Tagging `tateComplexCoindHomComplexMapUp`/`completeStandardHomComplexRestrictedUp` (ShapiroHomologyIsoOpCancelUp) removed every CFT definition from the load-bearing set; residue is the `up ℤ`/`down ℤ` complex-shape and functor-object spellings (Mathlib): without the flag the three-factor `rw` fails ('did not find an occurrence').",
+  "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = HomologicalComplex.homologyFunctor, groupCohomology, ComplexShape.down', tateComplexFunctor, tateCohomologyFunctor, groupCohomology.cochainsFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
+  "task": "port-debt-foundations-taterescorbridge-1"
+ },
+ "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateRes_comp_iso_hom": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "HomologicalComplex.homologyFunctor / tateComplexFunctor / tateCohomologyFunctor",
+  "note": "One-liner `rw [tateRes, Category.assoc]; exact tateRes_iso_bridge`; the `rw` needs the flag to match across the `tateCohomologyFunctor`/`tateComplexFunctor`/`homologyFunctor` object spellings ('did not find an occurrence').",
+  "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = HomologicalComplex.homologyFunctor, tateComplexFunctor, tateCohomologyFunctor. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
+  "task": "port-debt-foundations-taterescorbridge-1"
+ },
+ "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateRes_iso_bridge": {
+  "cause": "upstream",
+  "needs": [],
+  "mathlib": "HomologicalComplex.homologyFunctor / inhomogeneousCochains.d / Inhabited.default / HMul.hMul / groupCohomology / groupCohomology.functor / tateComplexFunctor / tateCohomologyFunctor",
+  "note": "Crosses `groupCohomology X n` vs `(groupCohomology.functor k G n).obj X` and `tateCohomology` vs `(tateCohomologyFunctor n).obj` (Mathlib functor-object spellings); without the flag the assembly fails ('unsolved goals' at the `hiso` step, then 'did not find an occurrence').",
+  "evidence": "seamcheck .lake/seams2.json (task port-debt-foundations-taterescorbridge-1, after tagging coindBarShapiroCochainMap and the ShapiroHomologyIsoOpCancelUp wrappers): declared; `needs` = HomologicalComplex.homologyFunctor, inhomogeneousCochains.d, Inhabited.default, HMul.hMul, groupCohomology, groupCohomology.functor, tateComplexFunctor, tateCohomologyFunctor. Removal test: deleting every scoped flag of the module and rebuilding (`lake build CFT.Foundations.TateResCorBridge`) fails in all 11 declarations.",
+  "task": "port-debt-foundations-taterescorbridge-1"
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [
@@ -1615,37 +1707,43 @@
    "depends_on": []
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCoindStd_barShapiro_opcyclesSeam": {
-   "cause": "port-defeq-debt",
+   "cause": "upstream",
    "reason": "The proof documents its own dependence: pOpcycles_tateSnakeSeamOpcycles is stated in the cochainsFunctor.obj/tateComplexFunctor.obj spelling while the goal uses inhomogeneousCochains — 'these are defeq, so erw bridges the spelling gap' (lines 612-615). The cancel_epi/p_opcyclesMap reduction typechecks only when lax isDefEq identifies the two spellings of the same complex. Load-bearing pre-bump; shadowed by the file-level flag today.",
    "fix": "Install one spelling: restate pOpcycles_tateSnakeSeamOpcycles (in Tate.lean, or as a local wrapper) at the inhomogeneousCochains spelling so plain rw fires and the erw disappears; then remove the scoped flag together with the file-level one.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.Tate"
-   ]
+   ],
+   "note": "`pOpcycles_tateSnakeSeamOpcycles` (Tate.lean) is stated over `cochainsFunctor.obj`/`tateComplexFunctor.obj`. Tried a twin at the `inhomogeneousCochains`/`tateComplex` spelling with `cancel_epi` on `(inhomogeneousCochains _).pOpcycles 0`: the twin elaborates, but `rw` with it (also after `← Category.assoc` pinned to the explicit factors) finds no occurrence, because the goal composite's hidden object argument stays `((cochainsFunctor k G).obj _).opcycles 0`. The `erw [pOpcycles_tateSnakeSeamOpcycles]` is load-bearing for the same reason (`rw` fails: 'did not find … pOpcycles ((cochainsFunctor ?).obj ?A) 0 ≫ tateSnakeSeamOpcycles ?A').",
+   "task": "port-debt-foundations-taterescorbridge-1"
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_zero_opcyclesSeam": {
-   "cause": "port-defeq-debt",
+   "cause": "upstream",
    "reason": "The two-step proof (rw [hseam, reassoc_of% hnat]) splices homologyι/opcyclesMap squares whose endpoints are spelled over inhomogeneousCochains on one side (via coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap) and the Tate/cochainsFunctor objects on the other; composing them only typechecks under the lax identification of those objects with the tateSnakeSeamOpcycles endpoints. Pre-bump carrier, currently shadowed by the file-level flag.",
    "fix": "Falls out of the fix for tateCoindStd_barShapiro_opcyclesSeam: once the seam lemmas are respelled uniformly over inhomogeneousCochains, retest plain removal of this scoped flag immediately — no independent surgery expected.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.Tate"
-   ]
+   ],
+   "note": "Splices the bar-side `homologyι` square (over `inhomogeneousCochains`) with the Tate-side one (over `cochainsFunctor.obj`/`tateComplexFunctor.obj`); without the flag the `rw [hseam, …]` step fails ('did not find an occurrence').",
+   "task": "port-debt-foundations-taterescorbridge-1"
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_tateCohomologyCoindIso_zero": {
-   "cause": "port-defeq-debt",
+   "cause": "upstream",
    "reason": "The proof rewrites with 'show homologyMap (tateComplexCoindHomIso B).hom 0 = homologyMap (tateComplexCoindHomComplexMapUp H B) 0 from rfl' (lines 701-702) — an inline defeq claim reshaping the coind bridge across complex shapes — and then splices Tate's tateH0ToTateZero_comp_homologyι through the three-factor decomposition of tateCohomologyCoindIso. The inline rfl and the factor junctions are semireducible crossings the port always elaborated laxly.",
    "fix": "Name the inline rfl as an up-ℤ mirror lemma (the proof already uses homologyIsoOp_restricted_std_hom_eq_homologyMap_up for the middle factor — add the coind-factor analogue) and rw with it; with all three factors at one spelling the scoped flag should delete cleanly with the file-level one.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.Tate"
-   ]
+   ],
+   "note": "Tagging `tateComplexCoindHomComplexMapUp`/`completeStandardHomComplexRestrictedUp` (ShapiroHomologyIsoOpCancelUp) removed every CFT definition from the load-bearing set; residue is the `up ℤ`/`down ℤ` complex-shape and functor-object spellings (Mathlib): without the flag the three-factor `rw` fails ('did not find an occurrence').",
+   "task": "port-debt-foundations-taterescorbridge-1"
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateRes_iso_bridge": {
-   "cause": "port-defeq-debt",
+   "cause": "upstream",
    "reason": "Three defeq bridges carry the assembly: hiso ('(restrictedTateComplexHomologyIso A H n).hom = (tateCohomologyCoindIso (Res A) n).hom' := rfl), a change restating Coind (Res A) as (resFunctor ⋙ coindFunctor).obj A so the naturality square hnat matches syntactically, and the terminal rfl for '(𝟭 (Rep k G)).obj A = A'. The comments say term-mode steps are used precisely because rw/simp cannot cross the 'groupCohomology X n vs (functor).obj X' boundary — lax isDefEq is what lets change/exact do it. Ordinary res is ChangeOfGroup's; the comparison isos are Tate's.",
    "fix": "In TateChangeOfGroup, provide restrictedTateComplexHomologyIso_eq_tateCohomologyCoindIso as an equation lemma (or make one an abbrev of the other) and state the comparison-iso naturality at the object spelling used here; the change-steps then become show-steps against controlled lemmas and the scoped flag can go.",
    "difficulty": "M",
@@ -1653,17 +1751,21 @@
    "depends_on": [
     "CFT.Foundations.Tate",
     "CFT.Foundations.ChangeOfGroup"
-   ]
+   ],
+   "note": "Crosses `groupCohomology X n` vs `(groupCohomology.functor k G n).obj X` and `tateCohomology` vs `(tateCohomologyFunctor n).obj` (Mathlib functor-object spellings); without the flag the assembly fails ('unsolved goals' at the `hiso` step, then 'did not find an occurrence').",
+   "task": "port-debt-foundations-taterescorbridge-1"
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCor_iso_bridge": {
-   "cause": "port-defeq-debt",
+   "cause": "upstream",
    "reason": "Cor-side mirror of tateRes_iso_bridge with the same defeq bridges: hiso ('restrictedTateComplexHomologyIso.inv = tateCohomologyCoindIso.inv' := rfl), hmap folding restrictedCor into (tateCohomologyFunctor n).map (coindResTrace A H), and term-mode reassociation sidestepping the groupCohomology-vs-functor-object seam. Note the comment block above the option (lines 809-812) still speaks of raising 'the heartbeat budget' — a stale remnant suggesting a maxHeartbeats once sat here where the transparency flag now does.",
    "fix": "Same seam lemma as tateRes_iso_bridge (the restrictedTateComplexHomologyIso equation lemma) plus a stated restrictedCor homologyMap unfolding; delete the flag afterwards and correct the stale heartbeat comment in the same pass.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": [
     "CFT.Foundations.Tate"
-   ]
+   ],
+   "note": "Cor mirror of tateRes_iso_bridge, same Mathlib functor-object boundary (without the flag: 'unsolved goals', then '`simp` made no progress'); the stale 'heartbeat budget' comment above it was corrected.",
+   "task": "port-debt-foundations-taterescorbridge-1"
   },
   "CFT.Foundations.TateConnectingReprNegTwo::backward.isDefEq.respectTransparency=false::homologyπ_tateCohomologyIsoGroupHomology_negTwo": {
    "cause": "port-defeq-debt",
@@ -3931,7 +4033,7 @@
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap": {
-   "cause": "monoidalgebra-refactor",
+   "cause": "upstream",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `coindIso_zero_eq_homologyMap_coindBarShapiroCochainMap` needs it. The degree-0 seam section evaluates the coinduced Tate transport κ and the bar Shapiro transport on generators Finsupp.single x (MonoidAlgebra.single h a) (lines 200-237, 456-484) — nested Finsupp-over-MonoidAlgebra, squarely on the refactored structure boundary — via change/erw/rfl bridges ('hpos := rfl' at 204, the change at 229). The bump-added file-level flag is what lets those generator computations and cross-spelling erw steps unify post-refactor.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Apply the ledger recipe: name the composite κ = tateComplexCoindHomComplexMapUp ≫ barCmpLiftHomComplexMapUp ≫ (tateComplexStandardHomIso B).inv as a def with one @[simp] generator/coeff lemma (κ_f_zero_single), so degree-0 evaluations stop crossing the boundary inline; then delete line 10 and re-scope only onto declarations that still fail.",
    "difficulty": "M",
@@ -3940,10 +4042,11 @@
     "CFT.Foundations.Tate",
     "CFT.Foundations.ChangeOfGroup"
    ],
-   "note": "derived-from-file-level"
+   "note": "`coindBarShapiroCochainMap` is now tagged, so no CFT definition is load-bearing. Without the flag the `hsplit` step's `homologyMap_comp` split fails ('unsolved goals') because `linYonedaPrecomp`'s codomain and `(inhomogeneousCochainsIso B).inv`'s domain are different Mathlib spellings of the bar Hom complex, and the final `rw [hinv, hbar, hsplit]` does not close.",
+   "task": "port-debt-foundations-taterescorbridge-1"
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCoindStd_transport_hom_f_zero_single": {
-   "cause": "monoidalgebra-refactor",
+   "cause": "construction",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCoindStd_transport_hom_f_zero_single` needs it. The degree-0 seam section evaluates the coinduced Tate transport κ and the bar Shapiro transport on generators Finsupp.single x (MonoidAlgebra.single h a) (lines 200-237, 456-484) — nested Finsupp-over-MonoidAlgebra, squarely on the refactored structure boundary — via change/erw/rfl bridges ('hpos := rfl' at 204, the change at 229). The bump-added file-level flag is what lets those generator computations and cross-spelling erw steps unify post-refactor.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Apply the ledger recipe: name the composite κ = tateComplexCoindHomComplexMapUp ≫ barCmpLiftHomComplexMapUp ≫ (tateComplexStandardHomIso B).inv as a def with one @[simp] generator/coeff lemma (κ_f_zero_single), so degree-0 evaluations stop crossing the boundary inline; then delete line 10 and re-scope only onto declarations that still fail.",
    "difficulty": "M",
@@ -3952,10 +4055,11 @@
     "CFT.Foundations.Tate",
     "CFT.Foundations.ChangeOfGroup"
    ],
-   "note": "derived-from-file-level"
+   "note": "DEFAULT-FAIL row (seamcheck cannot re-check it at `.default`: max recursion), so `needs` is an unminimised upper bound; its CFT entries (barCmpLift [difficult], barCmpComponent/barCmp [api-lemma], barCmpFamily [verdict on file]) all have verdicts, and the ShapiroHomologyIsoOpCancelUp wrappers it used to name are now tagged. Without the flag the proof fails at the first read-off ('unsolved goals'). The three `erw` lines are load-bearing: `rw [hcan]` fails ('did not find … ConcreteCategory.hom ((tateComplexStandardHomIso B).hom.f 0) …' — the goal's carrier is the inhomogeneousCochainsStandardHomIso spelling), `rw [hval]` fails (the `(Hom.hom …).toLinearMap` spelling of `hval`'s LHS is not syntactically in the goal), the 5-lemma `erw` crosses Rep.Hom/IntertwiningMap coercions.",
+   "task": "port-debt-foundations-taterescorbridge-1"
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::inhomogeneousCochainsIso_hom_f_zero_coindBarShapiroCochainMap": {
-   "cause": "monoidalgebra-refactor",
+   "cause": "upstream",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `inhomogeneousCochainsIso_hom_f_zero_coindBarShapiroCochainMap` needs it. The degree-0 seam section evaluates the coinduced Tate transport κ and the bar Shapiro transport on generators Finsupp.single x (MonoidAlgebra.single h a) (lines 200-237, 456-484) — nested Finsupp-over-MonoidAlgebra, squarely on the refactored structure boundary — via change/erw/rfl bridges ('hpos := rfl' at 204, the change at 229). The bump-added file-level flag is what lets those generator computations and cross-spelling erw steps unify post-refactor.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Apply the ledger recipe: name the composite κ = tateComplexCoindHomComplexMapUp ≫ barCmpLiftHomComplexMapUp ≫ (tateComplexStandardHomIso B).inv as a def with one @[simp] generator/coeff lemma (κ_f_zero_single), so degree-0 evaluations stop crossing the boundary inline; then delete line 10 and re-scope only onto declarations that still fail.",
    "difficulty": "M",
@@ -3964,10 +4068,11 @@
     "CFT.Foundations.Tate",
     "CFT.Foundations.ChangeOfGroup"
    ],
-   "note": "derived-from-file-level"
+   "note": "`coindBarShapiroCochainMap` tagged; residue is Mathlib's bar Hom-complex presentation (`linearYonedaObjResProjectiveResolutionIso`, `ChainComplex.linearYonedaObj`, `inhomogeneousCochainsIso`): without the flag the `rw [hround, linYonedaPrecomp_f_hom_apply]` step fails ('did not find an occurrence').",
+   "task": "port-debt-foundations-taterescorbridge-1"
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCoindStd_barShapiro_opcyclesSeam_component": {
-   "cause": "monoidalgebra-refactor",
+   "cause": "upstream",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCoindStd_barShapiro_opcyclesSeam_component` needs it. The degree-0 seam section evaluates the coinduced Tate transport κ and the bar Shapiro transport on generators Finsupp.single x (MonoidAlgebra.single h a) (lines 200-237, 456-484) — nested Finsupp-over-MonoidAlgebra, squarely on the refactored structure boundary — via change/erw/rfl bridges ('hpos := rfl' at 204, the change at 229). The bump-added file-level flag is what lets those generator computations and cross-spelling erw steps unify post-refactor.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Apply the ledger recipe: name the composite κ = tateComplexCoindHomComplexMapUp ≫ barCmpLiftHomComplexMapUp ≫ (tateComplexStandardHomIso B).inv as a def with one @[simp] generator/coeff lemma (κ_f_zero_single), so degree-0 evaluations stop crossing the boundary inline; then delete line 10 and re-scope only onto declarations that still fail.",
    "difficulty": "M",
@@ -3976,10 +4081,11 @@
     "CFT.Foundations.Tate",
     "CFT.Foundations.ChangeOfGroup"
    ],
-   "note": "derived-from-file-level"
+   "note": "The companion `maxRecDepth 4000` was removed (the `hu` step now unfolds Mathlib's `cochainsIso₀` with `simpa only` instead of one deep defeq check). The flag stays: without it the `cochainsIso₀`/`chainsIso₀` round-trip `rw`s fail ('did not find an occurrence') across `(tateComplex B).X 0` (ConnectData) vs `(inhomogeneousCochains B).X 0`.",
+   "task": "port-debt-foundations-taterescorbridge-1"
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateRes_comp_iso_hom": {
-   "cause": "monoidalgebra-refactor",
+   "cause": "upstream",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateRes_comp_iso_hom` needs it. The degree-0 seam section evaluates the coinduced Tate transport κ and the bar Shapiro transport on generators Finsupp.single x (MonoidAlgebra.single h a) (lines 200-237, 456-484) — nested Finsupp-over-MonoidAlgebra, squarely on the refactored structure boundary — via change/erw/rfl bridges ('hpos := rfl' at 204, the change at 229). The bump-added file-level flag is what lets those generator computations and cross-spelling erw steps unify post-refactor.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Apply the ledger recipe: name the composite κ = tateComplexCoindHomComplexMapUp ≫ barCmpLiftHomComplexMapUp ≫ (tateComplexStandardHomIso B).inv as a def with one @[simp] generator/coeff lemma (κ_f_zero_single), so degree-0 evaluations stop crossing the boundary inline; then delete line 10 and re-scope only onto declarations that still fail.",
    "difficulty": "M",
@@ -3988,10 +4094,11 @@
     "CFT.Foundations.Tate",
     "CFT.Foundations.ChangeOfGroup"
    ],
-   "note": "derived-from-file-level"
+   "note": "One-liner `rw [tateRes, Category.assoc]; exact tateRes_iso_bridge`; the `rw` needs the flag to match across the `tateCohomologyFunctor`/`tateComplexFunctor`/`homologyFunctor` object spellings ('did not find an occurrence').",
+   "task": "port-debt-foundations-taterescorbridge-1"
   },
   "CFT.Foundations.TateResCorBridge::backward.isDefEq.respectTransparency=false::tateCor_comp_iso_hom": {
-   "cause": "monoidalgebra-refactor",
+   "cause": "upstream",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCor_comp_iso_hom` needs it. The degree-0 seam section evaluates the coinduced Tate transport κ and the bar Shapiro transport on generators Finsupp.single x (MonoidAlgebra.single h a) (lines 200-237, 456-484) — nested Finsupp-over-MonoidAlgebra, squarely on the refactored structure boundary — via change/erw/rfl bridges ('hpos := rfl' at 204, the change at 229). The bump-added file-level flag is what lets those generator computations and cross-spelling erw steps unify post-refactor.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Apply the ledger recipe: name the composite κ = tateComplexCoindHomComplexMapUp ≫ barCmpLiftHomComplexMapUp ≫ (tateComplexStandardHomIso B).inv as a def with one @[simp] generator/coeff lemma (κ_f_zero_single), so degree-0 evaluations stop crossing the boundary inline; then delete line 10 and re-scope only onto declarations that still fail.",
    "difficulty": "M",
@@ -4000,7 +4107,8 @@
     "CFT.Foundations.Tate",
     "CFT.Foundations.ChangeOfGroup"
    ],
-   "note": "derived-from-file-level"
+   "note": "Cor mirror of tateRes_comp_iso_hom, same Mathlib boundary ('did not find an occurrence' without the flag).",
+   "task": "port-debt-foundations-taterescorbridge-1"
   },
   "CFT.Foundations.TotalComplexAssembly::backward.isDefEq.respectTransparency=false::augmentedRow_exactAt_zero": {
    "cause": "transparency-drift",

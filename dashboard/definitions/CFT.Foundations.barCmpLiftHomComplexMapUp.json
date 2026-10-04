@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.barCmpLiftHomComplexMapUp",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` at the definition site (CFT/Foundations/ShapiroHomologyIsoOpCancelUp.lean): `HomologicalComplex.reshapeMap rfl` of the functor map `(G.mapHomologicalComplex _).map ((opFunctor _ _).map (barCmpLift H).op)` — a relabel of a functor-map composite",
+   "outcome": "WORKS: no longer in any TateResCorBridge load-bearing set; the dependents (Shapiro, ShapiroResidual, ShapiroRestrictedHomConnectData, ShapiroThetaStdPresentation, HomologyIsoOpRestrictedStandardSeam, TateResCorBridge) rebuild unchanged and the full `lake build` is green (4755 jobs)",
+   "evidence": "before: .lake/seams.json listed it in the (unminimised, DEFAULT-FAIL) `needs` of tateCoindStd_transport_hom_f_zero_single; after: seamcheck after the change (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.Foundations.TateResCorBridge`): checked 28, fail 16, hidden_needs_ours 0; no longer listed"
+  }
+ ],
+ "reason": "Transparent relabel wrapper (no proof content beyond `rfl`/inherited fields).",
+ "task": "port-debt-foundations-taterescorbridge-1",
+ "date": "2026-10-03"
+}

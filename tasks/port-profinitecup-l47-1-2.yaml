@@ -2,7 +2,7 @@ schema_version: "1"
 id: port-profinitecup-l47-1-2
 title: "Degree-cast API for CFT.ProfiniteCup.profiniteLayerCup (construction problem behind the 120-200-line finite-layer δ-Leibniz bridges)"
 status: open
-priority: default
+priority: high
 depends_on: []
 summary: "PORT_STANDARD rule 7 follow-up of port-profinitecup-l46-1 / port-profinitecup-l47-1: `profiniteLayerCup` (CFT/ProfiniteCup/Basic.lean) is typed with `groupCohomology … m.toNat` / `(i + m).toNat` slots, so every finite-layer δ-Leibniz bridge that consumes it spends most of its length on `toNat` degree casts. Give it a degree-cast API and shorten the consumers."
 description: |

@@ -964,6 +964,37 @@ noncomputable def phi0GeneralTransportedQZ :
       tateCohomology (QZMod (G := G)) (0 + -1) :=
   phi0GeneralTransported A (QZMod (G := G))
 
+-- Declared (see the annotation): the one place where the general-`k` value lemma meets the
+-- `ℤ`-elaborated statement (`CommRing.toCommSemiring.toSemiring` vs `Int.instSemiring`); `rw`
+-- identifies them, but the `.default` replay of the closing `Eq.refl` exceeds `maxRecDepth`.
+set_option backward.isDefEq.respectTransparency false in
+/-- **Pure-tensor value of `phi0GeneralTransportedQZ`**: `phi0GeneralTransported_apply_tmul`
+at `Q = QZMod`, with the statement elaborated at `k = ℤ` (its `Semiring ℤ` instances are
+`Int.instSemiring`, not the `CommRing.toCommSemiring` path of the general-`k` lemma), so that
+`ℤ`-elaborated consumers match it syntactically. -/
+lemma phi0GeneralTransportedQZ_apply_tmul
+    (x : groupCohomology.H0 ((Rep.ihom A).obj (QZMod (G := G))))
+    (y : groupCohomology.H0 (shiftDownShortComplex A).X₁) :
+    (phi0GeneralTransportedQZ A).hom (x ⊗ₜ[ℤ] y)
+      = (eqToHom (show tateCohomology (QZMod (G := G)) (-1)
+            = tateCohomology (QZMod (G := G)) (0 + -1) by norm_num)).hom
+          ((tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).inv.hom
+            ⟨Representation.Coinvariants.mk (QZMod (G := G)).ρ
+              (phi0Pairing A (QZMod (G := G))
+                ((groupCohomology.H0Iso ((Rep.ihom A).obj (QZMod (G := G)))).hom.hom x)
+                ((CFT.Foundations.tateH0ToTateZero (shiftDownShortComplex A).X₁ ≫
+                    eqToHom (show tateCohomology (shiftDownShortComplex A).X₁ 0
+                        = tateCohomology (shiftDownShortComplex A).X₁ (-1 + 1) by
+                      rw [show ((-1 : ℤ) + 1) = 0 from by norm_num]) ≫
+                    (CFT.Cup.tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact A)
+                      (fun n => isZero_tateCohomology_ind_full _ n) (-1)).inv ≫
+                    (tateCohomologyNegOneIso A).hom).hom y)),
+              LinearMap.mem_ker.2 (Subtype.ext (by
+                simp only [normCoinvariantsToInvariants, ModuleCat.hom_ofHom,
+                  ZeroMemClass.coe_zero]
+                exact phi0Pairing_norm_eq_zero A (QZMod (G := G)) _ _))⟩) := by
+  rw [phi0GeneralTransportedQZ, phi0GeneralTransported_apply_tmul]
+
 /-- **The explicit blueprint map `Φ₀`** (`tn:duality-QZ`, Case i = 0), specialised to
 `Q = QZMod = ℚ/ℤ`: the deliverable of `tate-nakayama-1-1-1-1-2-1`. -/
 -- blueprint.tex tn:duality-QZ (Case i = 0, ~L3494–3533)
@@ -1160,6 +1191,19 @@ noncomputable def qzTorsionArrowEquiv (X : Type) [AddCommGroup X] [Module ℤ X]
     (by ext h x; simp)
     (by ext f x; simp)
 
+omit [Finite G] in
+/-- **Value of the inverse torsion post-composition** `qzTorsionArrowEquiv.symm`: the
+corestricted map, read back in `ℚ/ℤ`, is the original map. API lemma for consumers (they never
+unfold `qzTorsionArrowEquiv`). -/
+lemma qzTorsionArrowEquiv_symm_apply_coe (X : Type) [AddCommGroup X] [Module ℤ X]
+    (hX : ∀ x : X, (Nat.card G : ℤ) • x = 0) (h : X →ₗ[ℤ] (QZMod (G := G)).V) (x : X) :
+    (((qzTorsionArrowEquiv X hX).symm h x :
+        ↥(Submodule.torsionBy ℤ (QZMod (G := G)).V (Nat.card G : ℤ))) : (QZMod (G := G)).V)
+      = h x := by
+  rw [qzTorsionArrowEquiv]
+  simp only [LinearEquiv.symm_ofLinearMap, LinearEquiv.coe_ofLinearMap, LinearMap.coe_mk,
+    AddHom.coe_mk, LinearMap.codRestrict_apply]
+
 /-- **Domain reindexing** for the Hom-side iso: `Ĥ⁻¹(G,A) = kernel (tateH0Norm A)`
 identified with `tateCohomology A (0-1)` via `tateCohomologyNegOneIso` (inverted)
 and the degree bookkeeping `-1 = 0-1`. -/
@@ -1170,6 +1214,15 @@ noncomputable def homSideDomEquiv (A : Rep ℤ G) :
   ((CFT.Foundations.tateCohomologyNegOneIso A).symm ≪≫
     eqToIso (congrArg (tateCohomology A)
       (by norm_num : (-1 : ℤ) = 0 - 1))).toLinearEquiv
+
+/-- **Inverse of the domain reindexing** `homSideDomEquiv`: it is `tateCohomologyNegOneIso A`
+(the degree collar `0 - 1 = -1` is an `Int`-literal identification). API lemma for consumers
+(they never unfold `homSideDomEquiv`). -/
+lemma homSideDomEquiv_symm_apply (A : Rep ℤ G) (x : tateCohomology A (0 - 1)) :
+    (homSideDomEquiv A).symm x = (CFT.Foundations.tateCohomologyNegOneIso A).hom.hom x := by
+  rw [homSideDomEquiv, Iso.toLinearEquiv_symm, Iso.toLinearEquiv_apply, Iso.symm_hom,
+    Iso.trans_inv, eqToIso.inv, Iso.symm_inv, ModuleCat.comp_apply, eqToHom_refl,
+    ModuleCat.id_apply]
 
 /-- **Codomain object iso** for the Hom-side iso: the *nice* `#G`-torsion module
 `(ℚ/ℤ)[#G] = torsionBy ℤ (ℚ/ℤ) #G` (as a `ModuleCat ℤ` object) identified with
@@ -1198,6 +1251,24 @@ noncomputable def homSideCodEquiv :
     ↥(Submodule.torsionBy ℤ (QZMod (G := G)).V (Nat.card G : ℤ))
       ≃ₗ[ℤ] tateCohomology (QZMod (G := G)) (0 + (-0 - 1)) :=
   (qzTorsionIso (G := G)).toLinearEquiv
+
+/-- **Value of the codomain reindexing** `homSideCodEquiv`: a torsion element `z` is sent, through
+`ker(QZMod.ρ.norm)` (`qzTorsionBy_eq_kerNorm`) and the coinvariant norm-kernel
+(`qzKerNormEquiv`), to its class under `(tateCohomologyNegOneIsoKerNorm QZMod).inv`, followed by
+the degree collar. API lemma for consumers (they never unfold `homSideCodEquiv`,
+`qzTorsionIso`, `qzNegOneKerIso`). -/
+lemma homSideCodEquiv_apply
+    (z : ↥(Submodule.torsionBy ℤ (QZMod (G := G)).V (Nat.card G : ℤ))) :
+    homSideCodEquiv (G := G) z
+      = (eqToHom (congrArg (tateCohomology (QZMod (G := G)))
+            (by norm_num : (-1 : ℤ) = 0 + (-0 - 1)))).hom
+          ((CFT.Foundations.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).inv.hom
+            (qzKerNormEquiv (LinearEquiv.ofEq _ _ (qzTorsionBy_eq_kerNorm (G := G)) z))) := by
+  rw [homSideCodEquiv, qzTorsionIso, qzNegOneKerIso]
+  -- The remaining step reads Mathlib's `Iso.toLinearEquiv`/`Iso.trans`/`LinearEquiv.toModuleIso`
+  -- on the iso chain; a `rw` through it is refused at `.implicit` (the chain mixes the
+  -- `Int.instRing`- and `CommRing.toRing`-elaborated `ModuleCat.of ℤ` objects).
+  rfl
 
 /-- **The Hom-side internal-hom linear equivalence** underlying `homSideIsoQZ`,
 over the *nice* torsion codomain `T = (ℚ/ℤ)[#G]`
@@ -2691,16 +2762,9 @@ theorem dualityAdjointQZ_of_pairing_step (A A' : Rep ℤ G) (i j : ℤ)
   simp only [Category.assoc]
   rw [← tensorHom_def'_assoc, BraidedCategory.braiding_naturality_assoc]
 
--- The two `rfl` steps discharge large definitional identities (the transported
--- explicit pairing `phi0GeneralTransportedQZ` and the Hom-side `classDeg` closed
--- form), which require the raised recursion budget (`maxRecDepth`) shared with the
--- neighbouring `-2-3-4-*` lemmas in this file; the transport API does not shortcut
--- the `TensorProduct.lift`/`compl₂` unfolding here. (The former `maxHeartbeats`
--- override was retired: measured usage is <50000, well under the default 200000.)
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
 -- change the signature (PORT_STANDARD rule 5).
 set_option linter.unusedDecidableInType false in
-set_option maxRecDepth 10000 in
 /-- **Pairing-level identity behind the degree-0 factorization square**
 (`tate-nakayama-1-1-1-1-2-2-2-1`; blueprint.tex `tn:duality-QZ`, "Case i = 0",
 ~L3494–3533). This is the element-level residual of
@@ -2719,13 +2783,15 @@ theorem dualityAdjointQZ_zero_factorization_pairing [DecidableEq G] (A : Rep ℤ
               ((Rep.ihom A).obj (QZMod (G := G)))).hom ≫ Φ₀ A ≫ (homSideIsoQZ A).hom)).hom
           (x ⊗ₜ[ℤ] α) := by
   -- Length (rule 6): necessary? yes — pairing-level factorization square at i = 0, assembled
-  -- from the landed value lemmas; strategy direct, no reusable lemma left.
+  -- from the landed value lemmas and the API lemmas of the Hom-side isos; strategy direct, no
+  -- reusable lemma left (the degree collars are `tateCup_congr_q` and `eqToHom_trans`).
   -- Step 1: reduce the RHS through the monoidal-closed uncurry and the concrete
   -- transposed-evaluation form of the Hom-side iso.
   rw [ModuleCat.monoidalClosed_uncurry]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [homSideIsoQZ_hom_apply]
-  -- Step 2: pick preimages of `α` and `x` under the surjective (epi) quotient maps.
+  -- Step 2: pick preimages of `α` and `x` under the surjective (epi) quotient maps; the
+  -- second one carries the degree collar `Ĥ⁻¹ = tateCohomology A (-0 - 1)` explicitly.
   have e1 : Epi (CFT.Foundations.tateH0ToTateZero ((Rep.ihom A).obj (QZMod (G := G)))) :=
     (CFT.Foundations.tateTyingExactRight _).2
   have e2 : Epi (CFT.Foundations.tateH0ToTateZero (shiftDownShortComplex A).X₁) :=
@@ -2737,24 +2803,43 @@ theorem dualityAdjointQZ_zero_factorization_pairing [DecidableEq G] (A : Rep ℤ
       (CFT.Cup.tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact A)
         (fun n => isZero_tateCohomology_ind_full (G := G) _ n) (-1)).inv) := by
     infer_instance
+  -- the degree collar `tateCohomology A (-1) = tateCohomology A (-0 - 1)` acts as the identity
+  have hq1 : ∀ z : tateCohomology A (-1),
+      (eqToHom (congrArg (tateCohomology A) (by norm_num : (-1 : ℤ) = -0 - 1))).hom z = z :=
+    fun z => by rw [eqToHom_refl (tateCohomology A (-1)), ModuleCat.id_apply]
   obtain ⟨F, hF⟩ := (ModuleCat.epi_iff_surjective _).mp e1 α
-  obtain ⟨y, hy⟩ := (ModuleCat.epi_iff_surjective _).mp ef2 x
-  rw [← hF, ← hy]
-  -- Step 3: LHS reduction: the bidegree-(0,-1) cup on the images of `F`, `y`
-  -- equals the transported explicit pairing `phi0GeneralTransportedQZ`.
+  obtain ⟨z, rfl⟩ : ∃ z : tateCohomology A (-1),
+      (eqToHom (congrArg (tateCohomology A) (by norm_num : (-1 : ℤ) = -0 - 1))).hom z = x :=
+    ⟨_, hq1 x⟩
+  obtain ⟨y, hy⟩ := (ModuleCat.epi_iff_surjective _).mp ef2 z
+  -- restate `hy` with `ModuleCat.Hom.hom` (the spelling of the API lemmas) before substituting
+  have hy' : (CFT.Foundations.tateH0ToTateZero (shiftDownShortComplex A).X₁ ≫
+      eqToHom (show tateCohomology (shiftDownShortComplex A).X₁ 0
+          = tateCohomology (shiftDownShortComplex A).X₁ (-1 + 1) by
+        rw [show ((-1 : ℤ) + 1) = 0 from by norm_num]) ≫
+      (CFT.Cup.tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact A)
+        (fun n => isZero_tateCohomology_ind_full (G := G) _ n) (-1)).inv).hom y = z := hy
+  subst hy'
+  rw [← hF]
+  -- Step 3: LHS reduction: the second-degree collar `-0 - 1 = -1` of the cup
+  -- (`tateCup_congr_q`) cancels against the one of `z`, and the bidegree-(0,-1) cup on the
+  -- images of `F`, `y` is the transported explicit pairing `phi0GeneralTransportedQZ`.
   have hkey : (dualityPairingQZ A 0).hom
         ((CFT.Foundations.tateH0ToTateZero ((Rep.ihom A).obj (QZMod (G := G)))).hom F ⊗ₜ[ℤ]
-          (CFT.Foundations.tateH0ToTateZero (shiftDownShortComplex A).X₁ ≫
-            eqToHom (show tateCohomology (shiftDownShortComplex A).X₁ 0
-                = tateCohomology (shiftDownShortComplex A).X₁ (-1 + 1) by
-              rw [show ((-1 : ℤ) + 1) = 0 from by norm_num]) ≫
-            (CFT.Cup.tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact A)
-              (fun n => isZero_tateCohomology_ind_full (G := G) _ n) (-1)).inv).hom y)
-      = (phi0GeneralTransportedQZ A).hom (F ⊗ₜ[ℤ] y) := by
-    rw [← tateCup_evalPairing_zero_negOne A]
+          (eqToHom (congrArg (tateCohomology A) (by norm_num : (-1 : ℤ) = -0 - 1))).hom
+            ((CFT.Foundations.tateH0ToTateZero (shiftDownShortComplex A).X₁ ≫
+              eqToHom (show tateCohomology (shiftDownShortComplex A).X₁ 0
+                  = tateCohomology (shiftDownShortComplex A).X₁ (-1 + 1) by
+                rw [show ((-1 : ℤ) + 1) = 0 from by norm_num]) ≫
+              (CFT.Cup.tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact A)
+                (fun n => isZero_tateCohomology_ind_full (G := G) _ n) (-1)).inv).hom y))
+      = (eqToHom (congrArg (tateCohomology (QZMod (G := G)))
+            (by norm_num : (0 + -1 : ℤ) = 0 + (-0 - 1)))).hom
+          ((phi0GeneralTransportedQZ A).hom (F ⊗ₜ[ℤ] y)) := by
+    rw [← tateCup_evalPairing_zero_negOne A, dualityPairingQZ,
+      tateCup_congr_q _ 0 (show (-0 - 1 : ℤ) = -1 by norm_num)]
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply,
-      ModuleCat.MonoidalCategory.tensorHom_tmul]
-    rfl
+      ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply, hq1]
   rw [hkey]
   -- Step 4: identify the RHS pairing scalar `Φ₀(iNQ(tateH0ToTateZero F))` with `phi0Pairing`.
   have hΦ : CFT.Foundations.tateH0ToTateZero ((Rep.ihom A).obj (QZMod (G := G))) ≫
@@ -2762,8 +2847,7 @@ theorem dualityAdjointQZ_zero_factorization_pairing [DecidableEq G] (A : Rep ℤ
           ((Rep.ihom A).obj (QZMod (G := G)))).hom ≫ Φ₀ A
       = (groupCohomology.H0Iso ((Rep.ihom A).obj (QZMod (G := G)))).hom ≫
           ModuleCat.ofHom (phi0Pairing A (QZMod (G := G))) := by
-    rw [← Category.assoc, tateH0ToTateZero_comp_normQuotient_hom]
-    exact CategoryTheory.Limits.cokernel.π_desc _ _ _
+    rw [← Category.assoc, tateH0ToTateZero_comp_normQuotient_hom, Φ₀, phi0General_π]
   have hφmap : (Φ₀ A).hom ((CFT.Foundations.tateCohomologyIsoNormQuotient
           ((Rep.ihom A).obj (QZMod (G := G)))).hom.hom
         ((CFT.Foundations.tateH0ToTateZero ((Rep.ihom A).obj (QZMod (G := G)))).hom F))
@@ -2775,24 +2859,22 @@ theorem dualityAdjointQZ_zero_factorization_pairing [DecidableEq G] (A : Rep ℤ
         = ((groupCohomology.H0Iso ((Rep.ihom A).obj (QZMod (G := G)))).hom ≫
             ModuleCat.ofHom (phi0Pairing A (QZMod (G := G)))).hom F := by rw [hΦ]
     simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom] using h
-  -- domain reindexing collapses to the `s2` transport
-  have hsym : (homSideDomEquiv A).symm
-        ((CFT.Foundations.tateH0ToTateZero (shiftDownShortComplex A).X₁ ≫
-            eqToHom (show tateCohomology (shiftDownShortComplex A).X₁ 0
-                = tateCohomology (shiftDownShortComplex A).X₁ (-1 + 1) by
-              rw [show ((-1 : ℤ) + 1) = 0 from by norm_num]) ≫
-            (CFT.Cup.tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact A)
-              (fun n => isZero_tateCohomology_ind_full (G := G) _ n) (-1)).inv).hom y)
-      = (CFT.Foundations.tateH0ToTateZero (shiftDownShortComplex A).X₁ ≫
-            eqToHom (show tateCohomology (shiftDownShortComplex A).X₁ 0
-                = tateCohomology (shiftDownShortComplex A).X₁ (-1 + 1) by
-              rw [show ((-1 : ℤ) + 1) = 0 from by norm_num]) ≫
-            (CFT.Cup.tateδIsoOfAcyclicMiddle (shiftDownShortComplex_shortExact A)
-              (fun n => isZero_tateCohomology_ind_full (G := G) _ n) (-1)).inv ≫
-            (CFT.Foundations.tateCohomologyNegOneIso A).hom).hom y := rfl
-  rw [hsym, hφmap]
-  -- Step 5: both sides are now the same `classDeg` closed form.
-  rfl
+  -- Step 5: both sides are the class of the same pairing value under
+  -- `(tateCohomologyNegOneIsoKerNorm QZMod).inv`, read through the API lemmas of
+  -- `phi0GeneralTransported`, `homSideDomEquiv`, `homSideCodEquiv`, `qzKerNormEquiv` and
+  -- `qzTorsionArrowEquiv`; the two degree collars of the LHS merge (`eqToHom_trans`).
+  rw [hφmap, homSideDomEquiv_symm_apply, hq1, homSideCodEquiv_apply,
+    phi0GeneralTransportedQZ_apply_tmul, ← ModuleCat.comp_apply, eqToHom_trans]
+  refine congrArg (fun t => (eqToHom (congrArg (tateCohomology (QZMod (G := G)))
+      (by norm_num : (-1 : ℤ) = 0 + (-0 - 1)))).hom
+      ((CFT.Foundations.tateCohomologyNegOneIsoKerNorm (QZMod (G := G))).inv.hom t))
+    (Subtype.ext ?_)
+  -- only the RHS is rewritten: the LHS is a dependent subtype literal, and the closing
+  -- `Eq.refl` must compare syntactically equal values (else its `.default` re-check recurses)
+  conv_rhs => rw [qzKerNormEquiv_apply_coe, LinearEquiv.coe_ofEq_apply,
+    qzTorsionArrowEquiv_symm_apply_coe,
+    ← LinearMap.comp_apply (CFT.Foundations.tateCohomologyNegOneIso A).hom.hom,
+    ← ModuleCat.hom_comp, Category.assoc, Category.assoc]
 
 -- Linter kept off: `[DecidableEq G]` is part of the port-source statement; dropping it would
 -- change the signature (PORT_STANDARD rule 5).

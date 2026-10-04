@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.homSideCodEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `homSideCodEquiv_apply` (value through `qzKerNormEquiv (LinearEquiv.ofEq _ _ qzTorsionBy_eq_kerNorm z)`, `(tateCohomologyNegOneIsoKerNorm QZMod).inv` and the degree collar), proved by `rw [homSideCodEquiv, qzTorsionIso, qzNegOneKerIso]; rfl`",
+   "outcome": "a plain `rw` chain through `Iso.toLinearEquiv_apply`/`Iso.trans_hom`/`LinearEquiv.toModuleIso_hom` is refused at `.implicit` (`motive is not type correct`: the chain mixes the `Int.instRing`-elaborated `LinearEquiv.toModuleIso` objects with the general-`k` `tateCohomologyNegOneIsoKerNorm`); the closing `rfl` unfolds Mathlib only. Row: hidden, captured, default-ok, needs_ours [] (upstream: ZSMul.zsmul, Iso.toLinearEquiv, Coinvariants.instAddCommGroup._aux_16 beyond convention)",
+   "evidence": "python3 scripts/seamprobe.py CFT.TateNakayama.Duality homSideCodEquiv_apply → FAIL min, needs [ZSMul.zsmul, LinearEquiv.toModuleIso, CategoryTheory.eqToIso, CategoryTheory.Iso.toLinearEquiv, Representation.Coinvariants.instModule._aux_1, LinearEquiv.ofLinearMap, Representation.Coinvariants.instAddCommGroup._aux_16], needs_ours []"
+  }
+ ],
+ "reason": "`(qzTorsionIso).toLinearEquiv`; the API lemma is the interface for it and for `qzTorsionIso`/`qzNegOneKerIso` (consumers never unfold any of the three).",
+ "task": "port-debt-tatenakayama-duality-1",
+ "date": "2026-10-04"
+}

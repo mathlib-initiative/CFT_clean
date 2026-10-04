@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.homSideDomEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `homSideDomEquiv_symm_apply : (homSideDomEquiv A).symm x = (tateCohomologyNegOneIso A).hom.hom x`, proved by `rw [homSideDomEquiv, Iso.toLinearEquiv_symm, Iso.toLinearEquiv_apply, Iso.symm_hom, Iso.trans_inv, eqToIso.inv, Iso.symm_inv, ModuleCat.comp_apply, eqToHom_refl, ModuleCat.id_apply]`",
+   "outcome": "row OK at `.implicit`; `dualityAdjointQZ_zero_factorization_pairing` uses it instead of the former `hsym … := rfl` (which unfolded the definition)",
+   "evidence": "python3 scripts/seamprobe.py CFT.TateNakayama.Duality homSideDomEquiv_symm_apply → OK"
+  }
+ ],
+ "reason": "`(Iso.symm ≪≫ eqToIso _).toLinearEquiv` — a wrapper, but its consumers need its inverse on elements, which the API lemma states; no tag needed.",
+ "task": "port-debt-tatenakayama-duality-1",
+ "date": "2026-10-04"
+}

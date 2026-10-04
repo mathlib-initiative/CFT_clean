@@ -1,0 +1,101 @@
+schema_version: '1'
+id: port-debt-foundations-completeresolutiontatebridge-1
+title: 'Debt reduction: CompleteResolutionTateBridge — 10 set_option, 4 erw: single-generator _apply lemmas + completeStandardHomComplexMap
+  reshape re-route, drop flags'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/CompleteResolutionTateBridge.lean (landed, 1252 lines) carries 10 scoped core set_option … in (9
+  backward.isDefEq.respectTransparency false + 1 maxRecDepth 8000), one erw of 4 lemmas (4 erw sites), and 7 change tactics.
+  Every CFT wrapper these seams load-bear on — completeStandardComplex, inhomogeneousCochainsStandardHomIso, dualHomChainsXIso,
+  tateComplexStandardXIso, completeStandardHomComplex, completeStandardHomComplexMap, dualStandardComplexHomComplex, linYonedaObjMapIso,
+  Rep.ofMulActionDualIso — is already tagged/api-lemma, and the construction annotations that cite them as "blocked" are stale
+  (the tags landed), so the first move is to re-measure: several flags may now be fully removable, the rest re-annotated upstream.
+  The honest levers are (A) missing single-generator @[simp]/_apply lemmas for the degree-0 evaluations, (B) stated degree-0
+  component lemmas for tateComplexStandardXIso, (C) routing the homologyMap naturality through the up-ℤ-typed completeStandardHomComplexMap,
+  (D) completeStandardComplex-tag re-measurement of the three degreewise naturality flags. No change may rise; no flag↔erw
+  swap; sigdiff rule 5 OK.'
+description: |
+  # Debt reduction — CFT.Foundations.CompleteResolutionTateBridge.lean
+
+  **Task id:** port-debt-foundations-completeresolutiontatebridge-1
+  **Module (landed, on `port/cft`):** `CFT.Foundations.CompleteResolutionTateBridge` — `CFT/Foundations/CompleteResolutionTateBridge.lean`, 1252 lines.
+  **Read everything through git only** (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`); never read the working tree, never change a statement or hypothesis.
+
+  ## Counts before
+  - **Scoped core `set_option … in`: 10** — 9 × `backward.isDefEq.respectTransparency false` (L271, 709, 747, 789, 872, 898, 937, 1121, 1133) + 1 × `maxRecDepth 8000` (L790). No `linter.*` scoped options, no file-level option (the mechanical sweeps already removed it; every remaining flag is load-bearing). (L273 is a *comment* mentioning a retired `maxHeartbeats`, not a live option.)
+  - **`erw`: 4** — one statement at L731-732, `erw [ModuleCat.hom_ofHom, Linear.leftComp_apply, Rep.hom_comp, Representation.IntertwiningMap.comp_apply]`, counted per lemma as the dashboard does.
+  - **`change` (soft debt, before-number only): 7** — L295, L307, L574, L813, L819, L893, L926. **This number must not rise.**
+
+  ## Edison's principle (2026-10-03, one sentence)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and reduction means the line is **gone and the proof is honest at standard transparency** — never hidden.
+
+  ## The no-hiding test (a change is NOT a reduction unless all five hold)
+  - The `set_option … in` line or the `erw` lemma is **gone** (not relabelled, not moved onto a definition, not turned into a file-level option).
+  - No `change`/`show`-only bridge replaces it and the module `change` count is **≤ 7** (not higher).
+  - No `erw`↔flag swap and no `simp`/`unfold` of one of our own defs that seamcheck then flags as a hidden `ours` seam.
+  - Every site that **stays** ends with a ledger-holdable reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have `dashboard/definitions/` verdicts.
+  - `scripts/port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`** (no statement/hypothesis change); no `sorry`.
+
+  ## Key opportunity — re-measure first
+  Every CFT wrapper these seams load-bear on is **already tagged/api-lemma** (verdicts confirmed in `dashboard/definitions/`): `completeStandardComplex` (tagged, port-cup-l01-1-1), `inhomogeneousCochainsStandardHomIso`, `dualHomChainsXIso`, `tateComplexStandardXIso`, `completeStandardHomComplex`, `completeStandardHomComplexMap` (all tagged), `dualStandardComplexHomComplex`, `linYonedaObjMapIso` (tagged), `Rep.ofMulActionDualIso` (api-lemma). The `construction` annotations in `dashboard/annotations.json` that cite several of these as "verified but blocked on port-cup-l01-1-1" are **stale** — those tags have since landed. So the first action on every flag is to strip it, `lake build`, and run seamcheck: with the wrappers reducible, some flags are likely **fully removable now**, not merely re-annotatable.
+
+  **Annotation gap today (verified against `dashboard/annotations.json`).** Only 4 of the set_option sites currently carry a declared-seam annotation: L709 (`inhomogeneousCochainsStandardHomIso_hom_f_zero_single`, needs `inhomogeneousCochainsStandardHomIso`), L789 (`tateComplexStandardXIso_comm_seam`, needs `Rep.ofMulActionDualIso`), L872 (`..._naturality_f_ofNat`, needs `completeStandardComplex`), L898 (`..._naturality_f_negSucc`, needs `completeStandardComplex`). The remaining sites have **no** declared-seam annotation at all today: L271 (`diagonalSuccIsoFree_hom_single`), L747 (`dualHomChainsXIso_symm_hom_seam_single`), L790 (the `maxRecDepth` on `tateComplexStandardXIso_comm_seam`), L937 (`tateComplexStandardHomIso_naturality`), and the two inline flags L1121/L1133 (`tateComplexStandardHomIso_homologyMap_naturality`, hL/hR). Any of these that is NOT removed must gain a verdict-backed `upstream`/`construction` annotation — closing that gap is part of the task even where nothing is removed.
+
+  ## Inventory (14 sites)
+  | # | Line | Decl | Kind | Why it is there (short) | Honest approach |
+  |---|------|------|------|-------------------------|-----------------|
+  | 1 | 271 | diagonalSuccIsoFree_hom_single | respectTransparency | two `change`s unfold linearizeMap/δ/leftRegularTensorTrivialIsoFree; no Mathlib `_apply` on single | add `@[simp] diagonalSuccIsoFree_hom_single` apply lemma (Group A) |
+  | 2 | 709 | inhomogeneousCochainsStandardHomIso_hom_f_zero_single | respectTransparency | `(standardComplex).X 0 ≅ diagonal (0+1)` instance-defeq; holds the erw | restate freeLift/isoStandardComplex single `_apply`; re-measure (iso tagged) |
+  | 3 | 731 | ↑ (same proof) | erw | ModuleCat.hom_ofHom (Mathlib) | sweep_erw demote after tag |
+  | 4 | 731 | ↑ | erw | Linear.leftComp_apply (Mathlib) | restate leftComp `_apply` / demote |
+  | 5 | 731 | ↑ | erw | Rep.hom_comp (CFT) | @[simp] junction at `Rep.Hom.hom (f≫g)` / demote |
+  | 6 | 732 | ↑ | erw | Representation.IntertwiningMap.comp_apply (CFT) | restate at composite spelling; keep only with sweep evidence |
+  | 7 | 747 | dualHomChainsXIso_symm_hom_seam_single | respectTransparency | MonoidAlgebra/Finsupp single identities + `standardComplex.xIso` rfl-rewrite | add `standardComplex.xIso_hom_single` @[simp]; re-measure (iso tagged) |
+  | 8 | 789 | tateComplexStandardXIso_comm_seam | respectTransparency | ConnectData seam-map defeq + `tateComplex_d_neg_one = tateNorm`; residual Rep.ofMulActionDualIso | stated degree-0 component lemmas + api-lemma at goal spelling (Group B) |
+  | 9 | 790 | tateComplexStandardXIso_comm_seam | maxRecDepth | hneg/hpos rfl whnf-recurse through reshape/ConnectData/dualHomChainsXIso | component lemmas → genuinely cheaper proof (Group B) |
+  | 10 | 872 | tateComplexStandardHomIso_naturality_f_ofNat | respectTransparency | up ℤ vs (down ℤ).symm reshape / completeStandardComplex (tagged) | re-measure; restate L893 change as component lemma (Group D) |
+  | 11 | 898 | tateComplexStandardHomIso_naturality_f_negSucc | respectTransparency | degree -[n+1] reads glued complex as dual via completeStandardComplex (tagged) | re-measure; restate L926 change (Group D) |
+  | 12 | 937 | tateComplexStandardHomIso_naturality | respectTransparency | assembly across reshape seam; **no declared-seam annotation today** | inherits; else construction annotation (completeStandardComplex) (Group D) |
+  | 13 | 1121 | tateComplexStandardHomIso_homologyMap_naturality (hL) | respectTransparency (inline) | `← homologyMap_comp` across reshape seam; **no declared-seam annotation today** | route through completeStandardHomComplexMap (Group C) |
+  | 14 | 1133 | ↑ (hR) | respectTransparency (inline) | same, hR composite; **no declared-seam annotation today** | same; delete both inline flags together (Group C) |
+
+  ## Grouped plan (ordered by yield)
+  **Group A — degree-0 single-generator `_apply` lemmas** (sites 1,2,3-6,7). Biggest lever: 3 flags + 4 erw. Add the missing `@[simp]`/`_apply` lemmas on single generators in the DEFINING modules (tags come in families): `Rep.diagonalSuccIsoFree_hom_single`; a single-generator apply for `Rep.standardComplex.xIso k H 0` and the `Rep.freeLift`/`isoStandardComplex.inv.f 0` steps. Those turn the `change`s in decl 1 and the `rw [show … from rfl]` in decl 7 into real rewrites, and let decl 2's flag drop. (Note: `diagonalSuccIsoFree_hom_single` already exists in THIS module as the L271 lemma; the honest lever for its OWN flag is apply lemmas / `@[implicit_reducible]` verdicts on `leftRegularTensorTrivialIsoFree` / `diagonalSuccIsoTensorTrivial` so its two `change`s become rw — NOT keeping the changes, NOT moving a marker onto `diagonalSuccIsoFree`.) For the erw, after the tags/API are live run `sweep_erw.py run --files CFT/Foundations/CompleteResolutionTateBridge.lean` to demote what they freed; absorber-test each demotion inside the flagged decl 2 (flag ON) before accepting.
+
+  **Group D — degreewise-naturality reshape flags** (sites 10,11,12). 3 flags; also closes the annotation gap (decl 12 has none). `completeStandardComplex` is tagged now — re-measure, restate the L893/L926 `change`s as component lemmas so they become `rw`, delete flags where seamcheck shows no CFT constant; otherwise re-annotate `upstream`/`construction` with the verdict cited.
+
+  **Group B — tateComplexStandardXIso degree-0 component lemmas** (sites 8,9). Prove `tateComplexStandardXIso_negOne`/`_zero` as stated component (rfl) lemmas immediately after the `tateComplexStandardXIso` definition (shallow defeq) and rewrite `hneg`/`hpos` with them: removes the two `change`s at L813/L819, makes the proof genuinely cheaper so `maxRecDepth 8000` drops (the only heartbeats/recdepth site), and leaves only the `Rep.ofMulActionDualIso` (api-lemma) seam used at the goal spelling. **The new component lemmas must themselves build at the default `maxRecDepth` — if one needs the bump, the debt was moved, not reduced (hiding); only a genuinely cheaper proof counts.**
+
+  **Group C — homologyMap-naturality re-route** (sites 13,14). Self-contained: the file already defines the up-ℤ-typed `completeStandardHomComplexMap` and proves its `homologyMap` equals the un-reshaped `NatTrans` app by `rfl` (`homologyMap_completeStandardHomComplexMap`, L1168 — NOT the circular `completeStandardHomComplexMap_homologyMap_naturality`, which itself consumes the target lemma). Rewrite `hL`/`hR` internally to route the composites through `completeStandardHomComplexMap` (the final statement's un-reshaped RHS stays byte-identical — sigdiff rule 5 OK); `← homologyMap_comp` then fires at instances transparency and both inline flags delete together. Good backstop if budget runs short.
+
+  ## Procedure
+  0. **Tool paths:** `scripts/port_gate_check.py` (gate + `sigdiff`), `dashboard/tools/seamcheck.py`, `dashboard/tools/sweep_erw.py`, `dashboard/generate.py`.
+  1. Read `TechDebt.md` on `port/cft` **first**: Part I §8 "Defeq & transparency" (show-beats-rw, `@[implicit_reducible]`, "tags come in families", the absorber test §C18), §10 "`erw`" (removal recipe order: restate source lemma → `show` → `@[simp]` junction → `@[implicit_reducible]` → only then a flag; `sweep_erw.py` counts per lemma and its verdict is compile-only, so re-test demotions inside a flagged decl with the flag on), §13 "Proof golf". Note §F40 (TechDebt §F40, ~L5778) is the policy you implement.
+  2. Work **group by group** in the order A → D → B → C. Respect PORT_STANDARD §3: ≤ 25 tool calls and ≤ 1 session per load-bearing definition; if a definition won't yield in budget, record a `difficult` verdict and move on.
+  3. After each group: `lake build CFT.Foundations.CompleteResolutionTateBridge`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CompleteResolutionTateBridge` and read the hidden/declared rows (hidden `ours` must be 0; declared count down by the markers removed).
+  4. For every definition you tag `@[implicit_reducible]` or give a new API lemma, write one `dashboard/definitions/<Definition>.json` verdict file with task `port-debt-foundations-completeresolutiontatebridge-1`.
+  5. `sweep_erw.py run --files CFT/Foundations/CompleteResolutionTateBridge.lean` is allowed **only AFTER** the tags/API lemmas are in, to demote what they freed; then `sweep_erw.py apply` on verified sites (refuses a dirty tree).
+  6. Any flag that must stay: add an `upstream` annotation (naming the Mathlib declaration) or a `construction` annotation (definitions with verdicts) to `dashboard/annotations.json`. Refresh the stale `construction` notes that still say "blocked on port-cup-l01-1-1" to reflect the landed `tagged` verdicts. The sites with **no declared-seam annotation today** are L271 (`diagonalSuccIsoFree_hom_single`), L747 (`dualHomChainsXIso_symm_hom_seam_single`), L790 (the `maxRecDepth` on `tateComplexStandardXIso_comm_seam`), L937 (`tateComplexStandardHomIso_naturality`), and L1121/L1133 (`tateComplexStandardHomIso_homologyMap_naturality`, hL/hR) — closing that gap for every one of them that is not removed is part of the task.
+
+  ## Exit criteria
+  - Module builds green; `scripts/port_gate_check.py` **GATE PASS**.
+  - seamcheck hidden `ours` **0**.
+  - `set_option` count **< 10** AND `erw` count **< 4** — OR every remaining site carries an `upstream`/`construction` annotation with a verdict-backed cause.
+  - `change` count **≤ 7** (not higher).
+  - `scripts/port_gate_check.py sigdiff port/cft` on the module prints **`rule 5 OK`**.
+  - Notes record before/after `set_option`/`erw`/`change` counts, seamcheck before/after (declared delta), GATE PASS, and a per-site outcome table (removed / re-annotated-upstream / re-annotated-construction / difficult). End with a `Lessons:` block of 1-5 bullets.
+
+  ## If a session runs out
+  Commit the green work (branch first if on a default branch), leave the task status **open**, and write `notes:` with the per-site state so far (counts, which groups landed, which definitions got verdicts, any `difficult` records) so the next session resumes without re-deriving the inventory. Never leave the tree red or a statement changed.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CompleteResolutionTateBridge.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 10, "erw": 4, "change": 7, "respectTransparency": 9, "heartbeats_or_recdepth": 1}.

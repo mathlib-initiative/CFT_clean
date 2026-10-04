@@ -4156,17 +4156,12 @@
    "date": "2026-10-04"
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::coinflationHomology_comp": {
-   "cause": "construction",
-   "needs": [
-    "CFT.Foundations.infCoinvCoeffIso",
-    "CFT.Foundations.infCoinvCoeffLinearEquiv",
-    "CFT.Foundations.infCoinvInverse",
-    "CFT.Foundations.infCoinvWLift"
-   ],
-   "reason": "Map-fold lemma: `rw [coinflationHomology_eq ×3, groupHomologyIsoOfCompatiblePair_hom, ← map_comp ×2]`, `map_congr`, coefficient leg closed by a terminal `rfl`. The terminal `rfl` unfolds the coinvariants third-iso coefficient maps of CFT/Foundations/ChangeOfGroup.lean (`infCoinvCoeffIso`, `infCoinvCoeffLinearEquiv`, `infCoinvInverse`, `infCoinvWLift`). Independently of them the folded goal is not type-correct at `.implicit` (Mathlib: `A.toCoinvariantsMkQ W : A ⟶ A.toCoinvariants W` where `groupHomology.map (mk' W)` expects `A ⟶ Rep.res (mk' W) (A.quotientToCoinvariants W)`; scratch .lake/scratch/S1.lean), so the flag stays in any case.",
-   "fix": "G3 of this task: tag `infCoinvCoeffIso` (`Rep.mkIso (Representation.Equiv.mk …)`, a wrapper), add `infCoinvWLift_mk` / `infCoinvCoeffIso_inv_hom_apply` rfl lemmas in ChangeOfGroup.lean, repoint the leg onto `infCoinvInverse_mk_mk`/`infCoinvCoeffLinearEquiv_symm_apply`; then the row is upstream-only and gets a top-level `upstream` key.",
+   "cause": "upstream",
+   "needs": [],
+   "reason": "Map-fold lemma: `rw [coinflationHomology_eq ×3, groupHomologyIsoOfCompatiblePair_hom, ← map_comp ×2]`, `map_congr`. The coefficient leg is now an API chain (`Rep.hom_comp_toLinearMap`, `Rep.resMap_hom_toLinearMap`, the new `infCoinvCoeffIso_inv_hom_apply` and `toCoinvariantsMkQ_hom_apply`, `infCoinvInverse_mk_mk`) instead of a terminal `rfl`, so no CFT constant is load-bearing any more. The marker stays because the folded goal itself is not type-correct at `.implicit`: Mathlib's `A.toCoinvariantsMkQ W : A ⟶ A.toCoinvariants W` sits where `groupHomology.map (QuotientGroup.mk' W)` expects `A ⟶ Rep.res (mk' W) (A.quotientToCoinvariants W)` (the `groupHomology.coinfNatTrans` spelling of `coinflationHomology`); the re-check unfolds only the `Representation.Coinvariants`/`ofQuotient`/`Con.lift`/`Quotient` internals, all convention or instance aux, so the needs are empty.",
+   "fix": "Upstream: Mathlib's `groupHomology.coinfNatTrans`/`Rep.toCoinvariantsMkQ` typed against `Rep.res (mk' S) (quotientToCoinvariants A S)` (or a reducible `Rep.toCoinvariants`), and a `@[simps]`/reducible `QuotientGroup.quotientQuotientEquivQuotient`.",
    "task": "port-debt-profinitecohomology-deflation-1",
-   "date": "2026-10-04"
+   "date": "2026-10-05"
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflation_comp_deflation_negOne": {
    "cause": "construction",
@@ -4194,19 +4189,15 @@
    "date": "2026-10-03"
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::coinflationHomology_thirdIso_naturality": {
-   "cause": "construction",
+   "cause": "upstream",
    "needs": [
-    "CFT.Foundations.infCoinvCoeffIso",
-    "CFT.Foundations.infCoinvCoeffLinearEquiv",
-    "CFT.Foundations.infCoinvInverse",
-    "CFT.Foundations.infCoinvWLift",
     "groupHomology.coinfNatTrans",
     "QuotientGroup.quotientQuotientEquivQuotient"
    ],
-   "reason": "Map-fold lemma: `simp only [coinflationHomology_eq, ← map_comp]`, `map_congr`, coefficient leg `induction … ; rfl` through `infCoinvCoeffIso.inv`. The terminal `rfl` unfolds the coinvariants third-iso coefficient maps of CFT/Foundations/ChangeOfGroup.lean (`infCoinvCoeffIso`, `infCoinvCoeffLinearEquiv`, `infCoinvInverse`, `infCoinvWLift`). Independently of them the folded goal is not type-correct at `.implicit` (Mathlib: `A.toCoinvariantsMkQ W : A ⟶ A.toCoinvariants W` where `groupHomology.map (mk' W)` expects `A ⟶ Rep.res (mk' W) (A.quotientToCoinvariants W)`; scratch .lake/scratch/S1.lean), so the flag stays in any case.",
-   "fix": "G3 of this task: tag `infCoinvCoeffIso` (`Rep.mkIso (Representation.Equiv.mk …)`, a wrapper), add `infCoinvWLift_mk` / `infCoinvCoeffIso_inv_hom_apply` rfl lemmas in ChangeOfGroup.lean, repoint the leg onto `infCoinvInverse_mk_mk`/`infCoinvCoeffLinearEquiv_symm_apply`; then the row is upstream-only and gets a top-level `upstream` key.",
+   "reason": "Map-fold lemma (`coinflationHomology_eq`, `← groupHomology.map_comp`, `map_congr`) over three coinvariant layers. Coefficient leg repointed onto the API chain (`Rep.resMap_hom_toLinearMap`, `infCoinvCoeffIso_inv_hom_apply` ×4, `toCoinvariantsMkQ_hom_apply`, `infCoinvInverse_mk_mk` ×4) instead of the terminal `rfl`: no CFT constant is load-bearing. Residual: the same `toCoinvariantsMkQ : A ⟶ A.toCoinvariants S` vs `A ⟶ Rep.res (mk' S) (A.quotientToCoinvariants S)` mismatch of Mathlib's `groupHomology.coinfNatTrans`, plus `QuotientGroup.quotientQuotientEquivQuotient` inside the `Rep.res e.toMonoidHom` objects and its `DFunLike.coe` in the group leg.",
+   "fix": "Upstream: Mathlib's `groupHomology.coinfNatTrans`/`Rep.toCoinvariantsMkQ` typed against `Rep.res (mk' S) (quotientToCoinvariants A S)` (or a reducible `Rep.toCoinvariants`), and a `@[simps]`/reducible `QuotientGroup.quotientQuotientEquivQuotient`.",
    "task": "port-debt-profinitecohomology-deflation-1",
-   "date": "2026-10-04"
+   "date": "2026-10-05"
   },
   "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflationHomology_thirdIso_naturality": {
    "cause": "upstream",
@@ -8666,10 +8657,23 @@
   "task": "port-debt-tatenakayama-duality-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::coinflationHomology_comp": {
+  "cause": "upstream",
+  "needs": [],
+  "note": "Map-fold lemma: `rw [coinflationHomology_eq ×3, groupHomologyIsoOfCompatiblePair_hom, ← map_comp ×2]`, `map_congr`. The coefficient leg is now an API chain (`Rep.hom_comp_toLinearMap`, `Rep.resMap_hom_toLinearMap`, the new `infCoinvCoeffIso_inv_hom_apply` and `toCoinvariantsMkQ_hom_apply`, `infCoinvInverse_mk_mk`) instead of a terminal `rfl`, so no CFT constant is load-bearing any more. The marker stays because the folded goal itself is not type-correct at `.implicit`: Mathlib's `A.toCoinvariantsMkQ W : A ⟶ A.toCoinvariants W` sits where `groupHomology.map (QuotientGroup.mk' W)` expects `A ⟶ Rep.res (mk' W) (A.quotientToCoinvariants W)` (the `groupHomology.coinfNatTrans` spelling of `coinflationHomology`); the re-check unfolds only the `Representation.Coinvariants`/`ofQuotient`/`Con.lift`/`Quotient` internals, all convention or instance aux, so the needs are empty. Evidence: `python3 scripts/seamprobe.py CFT.ProfiniteCohomology.Deflation coinflationHomology_comp coinflationHomology_thirdIso_naturality infCoinvCoeffIso_inv_hom_apply toCoinvariantsMkQ_hom_apply` then `lake env lean .lake/seamprobe.lean` (raw rows, .lake/probe3.log): needs_ours [] (before: infCoinvCoeffIso, infCoinvCoeffLinearEquiv, infCoinvInverse, infCoinvWLift), needs minus dashboard/convention.json; the two new API lemmas re-check OK. Task port-debt-profinitecohomology-deflation-1 (session 3)."
+ },
  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::coinflationHomology_naturality_functor": {
   "cause": "upstream",
   "needs": [],
   "note": "Elaboration-only, convention seam. The statement composes `coinflationHomology B U n` (codomain `groupHomology (B.quotientToCoinvariants U) n`) with `(groupHomology.functor k (G ⧸ U) n).map ((quotientToCoinvariantsFunctor k U).map f)` (domain `(groupHomology.functor …).obj ((quotientToCoinvariantsFunctor k U).obj B)`); the `.implicit` re-check unfolds only `groupHomology.functor` and `Rep.quotientToCoinvariantsFunctor`, both in dashboard/convention.json, so the load-bearing set minus convention is empty. Precedents: `GeneralDegreeInclusionSquare::…::iInf_tateProfiniteTransition_range_le_inclusion`. Evidence: probe: `lake env lean .lake/seamprobe.lean` (scripts/seamprobe.py template) on the current text, needs minus dashboard/convention.json (.lake/probe2.log, .lake/probe3full.log), task port-debt-profinitecohomology-deflation-1."
+ },
+ "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::coinflationHomology_thirdIso_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology.coinfNatTrans",
+   "QuotientGroup.quotientQuotientEquivQuotient"
+  ],
+  "note": "Map-fold lemma (`coinflationHomology_eq`, `← groupHomology.map_comp`, `map_congr`) over three coinvariant layers. Coefficient leg repointed onto the API chain (`Rep.resMap_hom_toLinearMap`, `infCoinvCoeffIso_inv_hom_apply` ×4, `toCoinvariantsMkQ_hom_apply`, `infCoinvInverse_mk_mk` ×4) instead of the terminal `rfl`: no CFT constant is load-bearing. Residual: the same `toCoinvariantsMkQ : A ⟶ A.toCoinvariants S` vs `A ⟶ Rep.res (mk' S) (A.quotientToCoinvariants S)` mismatch of Mathlib's `groupHomology.coinfNatTrans`, plus `QuotientGroup.quotientQuotientEquivQuotient` inside the `Rep.res e.toMonoidHom` objects and its `DFunLike.coe` in the group leg. Evidence: `python3 scripts/seamprobe.py CFT.ProfiniteCohomology.Deflation coinflationHomology_comp coinflationHomology_thirdIso_naturality infCoinvCoeffIso_inv_hom_apply toCoinvariantsMkQ_hom_apply` then `lake env lean .lake/seamprobe.lean` (raw rows, .lake/probe3.log): needs_ours [] (before: infCoinvCoeffIso, infCoinvCoeffLinearEquiv, infCoinvInverse, infCoinvWLift), needs minus dashboard/convention.json; the two new API lemmas re-check OK. Task port-debt-profinitecohomology-deflation-1 (session 3)."
  },
  "CFT.ProfiniteCohomology.Deflation::backward.isDefEq.respectTransparency=false::deflationHomology_quotOfQuot_self_transport": {
   "cause": "upstream",

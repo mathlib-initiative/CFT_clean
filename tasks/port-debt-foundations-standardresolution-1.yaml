@@ -1,0 +1,108 @@
+schema_version: '1'
+id: port-debt-foundations-standardresolution-1
+title: 'Debt reduction: Foundations.StandardResolution — 3 set_option, 10 erw: standardCochain_d junction lemma + invariants-iso
+  API lemmas + term-mode d_comp_ε'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/Foundations/StandardResolution.lean carries 3 scoped `backward.isDefEq.respectTransparency false` flags and
+  10 `erw` rewrites (and 4 soft `change`, before-number only), clustered on exactly three declarations: `standardCochainInvariantsIso`
+  (1 flag + 6 erw), `standardAug_comp_d` (1 flag + 4 erw), and `standardCochain_forget₂_homotopyEquiv_inv_f_zero` (1 flag,
+  0 erw). All three sit on the same seam family: the plain def `standardCochain = ((ihomInto A).mapHomologicalComplex _).obj
+  (standardComplex k G).op` whose component `(standardCochain A).d i j` is only defeq to `(pre (standardComplex.d j i)).app
+  A`, plus the `Linear k (Rep k G)` instance-path and `(ComplexShape.down ℕ).symm`/`op` reshape seams. The honest plan: a
+  shared `@[simp] standardCochain_d` rfl junction lemma, `_hom_apply` API lemmas for `standardCochainInvariantsTermIso`, term-mode
+  `congrArg Quiver.Hom.op (standardComplex.d_comp_ε)`, and the §C23 `simp [Linear.leftComp_apply _]` no-index/`rw! (castMode
+  := .all)` moves — no flag↔erw swaps, no `change` bridges, no tagging the content-bearing `standardCochain`. §C22 is a prior
+  StandardResolution experiment (reverted) with exact findings; §C23 solved the `Linear.leftComp_apply` seam. This module''s
+  three flags already have annotations; it has zero `dashboard/definitions` verdicts.'
+description: |
+  # Debt reduction task: `CFT/Foundations/StandardResolution.lean`
+
+  **Task id:** `port-debt-foundations-standardresolution-1`
+  **Module (landed):** `CFT/Foundations/StandardResolution.lean` (526 lines), read-only baseline `port/cft`. (Landed: imported by `CorestrictionResolution`, `DimensionShift`, `DualStandardComplex`, `CompleteStandardComplexContractible`, …. Not touched by the `debt/reduction` side-branch, so it is an eligible §F40 target.)
+  **Counts before** (dashboard method, `seamcount.py`/`generate.py`): **3** scoped core `set_option` (all `backward.isDefEq.respectTransparency false in`; 0 heartbeat/recdepth; `linter.*` excluded), **10** `erw` rewrites (each lemma inside an `erw [a, b]` counts once), **4** `change` (soft — before-number only). Zero `dashboard/definitions` verdicts exist for this module's defs today.
+
+  **Annotation status (verified 2026-10-04 against `dashboard/annotations.json@port/cft`).** The three flags DO have analysis entries, but they live ONLY in the `occurrences` sub-dict (legacy pre-port analysis), NOT as top-level active annotation keys. Their causes are `port-defeq-debt` (`standardCochainInvariantsIso`) and `transparency-drift` (`standardAug_comp_d`, `standardCochain_forget₂_homotopyEquiv_inv_f_zero`, both noted `derived-from-file-level`). **Neither cause satisfies F40's "recorded reason" for a site that STAYS** — that requires a NEW top-level `upstream` (naming a Mathlib decl) or `construction` (defs with verdicts) annotation. Use the `occurrences` entries as guidance (the `standardCochainInvariantsIso` entry's `fix` field prescribes the exact Group A plan below), not as a substitute for a staying-site annotation.
+
+  **Edison's principle (2026-10-03, TechDebt §F40).** Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (all five must hold):**
+  1. The `set_option … in` line or the `erw` lemma is gone AND the proof compiles with no flag, passing the `with_implicit` absorber test (§C18) on the tactics that follow.
+  2. No `change`/`show`-only bridge substituted: the module's `change` count stays **≤ 4** (must not rise).
+  3. No flag↔`erw` swap, no file-level option, no marker moved onto a `def`. In particular do **not** tag `standardCochain`, `standardCochainInvariantsTermIso`, `standardCochain_forget₂_iso` or `transportedSingleIso` `@[implicit_reducible]` — they carry data, they are not transparent wrappers.
+  4. No `simp`/`unfold` of our own `def` that seamcheck then reports as a hidden `ours` seam; **hidden `ours` must stay 0**. Verified mechanism (`dashboard/tools/seamcheck.py`): a hidden-`ours` seam is a FAIL declaration (one that needs lax transparency to re-check at `.implicit`) whose proof leans on unfolding one of our own defs; `erw`/`change` are `weak_markers` and do NOT by themselves declare a seam. The trap here is **keeping** `simp only [standardCochain]` (line 185) or `simp only [standardCochainInvariantsTermIso]` (line 238) as the seam-crossing step **inside the flag-dropped main proofs** (`standardAug_comp_d`, `standardCochainInvariantsIso`) — those stay FAIL rows leaning on an `ours` unfold → hidden `ours`. They must be replaced by API/junction lemmas. (NB: a *characterization* lemma such as `standardCochain_d` that unfolds `standardCochain` once in its own proof and compiles **with no flag** is honest — it is the same kind of unfold as the existing `standardCochain_X := rfl`, which keeps hidden `ours` at 0. The ban is on leaving the unfold as a transparency-bridging step in a flagged/formerly-flagged declaration, not on the junction lemma itself.)
+  5. No statement/hypothesis/`sorry` change: `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/StandardResolution.lean` prints `rule 5 OK`.
+
+  Every site that *stays* ends with a recorded reason the ledger can hold: a NEW top-level `upstream` annotation naming the Mathlib declaration, or a NEW top-level `construction` annotation whose definitions have `dashboard/definitions/` verdicts (the legacy `occurrences` entries do not count). Closing the annotation gap is part of the task even where nothing is removable.
+
+  ## Prior art you must read first
+  - **TechDebt §C22** (`StandardResolution`: the `Rep.ihomFunctor` experiment, reverted). Exact findings for THIS file: `preApp_apply` is `rfl` at default transparency (the `Rep` twin of `ModuleCat.monoidalClosed_pre_app`, already in the file); the three flags protect the `simp only` steps *before* the erws, at three transport seams — `HomologicalComplex.op`'s zero-morphism instance path, bundled `ModuleCat` homs vs linear maps, and `(ComplexShape.down ℕ).symm` vs `up ℕ`; `with_reducible rfl` fails on `standardCochain_X` (so `standardCochain` is genuinely a plain def with content). **Caveat you must heed:** §C22's only flag-free `standardAug_comp_d` proof derived the zero composite as a term `congrArg Quiver.Hom.op (Rep.standardComplex.d_comp_ε k G)` with the reassociation as an `rfl` equation, **but it relied on `attribute [local implicit_reducible] HomologicalComplex.op Rep.standardComplex classifyingSpaceUniversalCover standardCochain standardAug in`** — tagging the content-bearing `standardCochain`/`standardAug`, which F40 forbids — and §C22 explicitly says the proof "does not apply to HEAD as is". So the term route is the right *direction* for Group B, but it is not a guaranteed drop-in; budget accordingly and use the Group B fallback below.
+  - **TechDebt §C23** (two default-level seams in `ShapiroGlue`): the `Linear.leftComp_apply` seam at line 241 is the identical `linYonedaMap` seam — the landed fix is `simp [Linear.leftComp_apply _, Linear.rightComp_apply _]` (the `_` acts as per-lemma `no_index`), routed through `ModuleCat.ofHom (Linear.rightComp _ _ f)`, and the reshape/op seam is `rw! (castMode := .all)` (as in `homologyUnop_hom_naturality`).
+  - **TechDebt Part I §8** (defeq & transparency: a flag marks a plain `def` between two spellings; `show`/term-mode over `rw`; `@[implicit_reducible]` only on transparent wrappers), **§10** (`erw` removal recipe + `sweep_erw.py`), **§13** (proof golf).
+  - The three `occurrences` entries in `dashboard/annotations.json` (keys `CFT.Foundations.StandardResolution::backward.isDefEq.respectTransparency=false::{standardCochainInvariantsIso, standardAug_comp_d, standardCochain_forget₂_homotopyEquiv_inv_f_zero}`). The `standardCochainInvariantsIso` entry (`cause: port-defeq-debt`) `fix` reads: *"Promote `hd` to a named @[simp] lemma `standardCochain_d` proved by `Functor.mapHomologicalComplex_obj_d` + `HomologicalComplex.op_d` (no lax defeq needed), add an application lemma for `standardCochainInvariantsTermIso`'s hom, and replace the erw/rfl endgame with explicit rewrites; then drop the scoped flag. Self-contained — the file imports no debt module."*
+
+  ## Inventory
+
+  | line | declaration | kind | lemma / text | why it is load-bearing |
+  |---|---|---|---|---|
+  | 177 | `standardAug_comp_d` | respectTransparency | `set_option … false in` | `simp only [standardCochain,…]` (line 185) + erw cross `((ihomInto A).mapHomologicalComplex _).obj (standardComplex k G).op`.d vs `(pre …).app A` |
+  | 187 | `standardAug_comp_d` | erw | `← Functor.map_comp` | one object stored as `(Rep.ihom 𝟙_).obj A` (from `unitIsoSelf`), not literally `F.obj _` |
+  | 187 | `standardAug_comp_d` | erw | `← op_comp` | `.op`-of-composite spelling vs goal |
+  | 187 | `standardAug_comp_d` | erw | `Rep.standardComplex.d_comp_ε` | Mathlib source lemma at a different spelling than the `ihomInto`/`.op` goal |
+  | 189 | `standardAug_comp_d` | erw | `(ihomInto A).map_zero` | abbrev-object spelling vs `Limits.op_zero` result |
+  | 218 | `standardCochainInvariantsIso` | respectTransparency | `set_option … false in` | `hd := rfl` (line 235), `simp only [standardCochainInvariantsTermIso]` (line 238), erw endgame + closing `rfl` across `invariantsFunctor`/`homCongr`/`linearYoneda` spellings |
+  | 241 | `standardCochainInvariantsIso` | erw | `Linear.leftComp_apply` | `rfl`, but `Linear k (Rep k G)` instance path from `linearYonedaObj_d` differs (§C23 `linYonedaMap`) |
+  | 243 | `standardCochainInvariantsIso` | erw | `key` (`invariantsEquivRepHom_naturality …`) | naturality hyp applied across component spellings |
+  | 243 | `standardCochainInvariantsIso` | erw | `LinearEquiv.coe_coe` (×1) | coercion path through `.toModuleIso` wrapping |
+  | 243 | `standardCochainInvariantsIso` | erw | `LinearEquiv.coe_coe` (×1) | second `LinearEquiv` factor (`homCongr` leg) |
+  | 243 | `standardCochainInvariantsIso` | erw | `Linear.homCongr_apply` (×1) | `homCongr k e (Iso.refl A)` action vs goal spelling |
+  | 243 | `standardCochainInvariantsIso` | erw | `Linear.homCongr_apply` (×1) | second `homCongr` factor |
+  | 382 | `standardCochain_forget₂_homotopyEquiv_inv_f_zero` | respectTransparency | `set_option … false in` | long `simp only`/`rw`→`rfl` chain across `(down ℕ).symm`/`up ℕ` reshape + `op` zero-morphism + ModuleCat-hom/linear-map seams |
+
+  (10 erw + 3 set_option = 13 sites, on exactly 3 declarations. The 4 `change` sites — lines 112, 259 in the two `PreservesZeroMorphisms` instances, and 285, 292 in `internalHomFlip_additive` — are the before-number baseline; leave them at ≤ 4.)
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — `standardCochainInvariantsIso` (7 sites: lines 218, 241, 243×6).** Highest yield; do first because it builds the shared junction lemma.
+  1. Add the junction lemma `@[simp] theorem standardCochain_d (A) (i j) : (standardCochain A).d i j = (MonoidalClosed.pre ((Rep.standardComplex k G).d j i)).app A`. **It must compile with NO flag.** Prove it as `:= rfl` (the same honest unfold as the existing `standardCochain_X := rfl`, which keeps hidden `ours` = 0), or, if `rfl` is awkward, by `simp only [standardCochain, Functor.mapHomologicalComplex_obj_d, HomologicalComplex.op_d]`. This replaces the `hd := rfl` step at line 235. (Unfolding `standardCochain` inside *this characterization lemma* is honest; the ban in no-hiding test #4 is on keeping `simp only [standardCochain]` as a seam-crosser in the flag-dropped main proofs.)
+  2. Add `standardCochainInvariantsTermIso_hom_apply` stating `(standardCochainInvariantsTermIso A n).hom v = …` at the goal's spelling; use `simp only [standardCochainInvariantsTermIso_hom_apply]` instead of `simp only [standardCochainInvariantsTermIso]` (line 238).
+  3. Line 241: `simp [Linear.leftComp_apply _]` (§C23 no-index), or route the term-iso through `ModuleCat.ofHom (Linear.rightComp _ _ f)` with `simp [Linear.leftComp_apply _, Linear.rightComp_apply _]`.
+  4. Line 243: once the API lemma presents the `≫`-of-components form, `key`/`coe_coe`/`homCongr_apply` become plain `rw`/`simp`; close the `conv_rhs => rw [← Category.assoc, comm]; rw [Category.assoc]` tail (lines 247-248) with an honest `rfl`/explicit rewrite — not a flagged `rfl`. Drop the flag. Re-run `with_implicit` on the closing `rfl`.
+  5. Write `dashboard/definitions/CFT.Foundations.standardCochainInvariantsTermIso.json` (verdict `api-lemma`, task `port-debt-foundations-standardresolution-1`). Note `standardCochain_d` as the shared junction lemma.
+
+  **Group B — `standardAug_comp_d` (5 sites: lines 177, 187×3, 189).** Reuse `standardCochain_d`; drop `simp only [standardCochain]` (line 185). Rebuild per §C22's *direction*: derive the zero composite as the term `congrArg Quiver.Hom.op (Rep.standardComplex.d_comp_ε k G)`, state the reassociation as its own `rfl` equation, `rw` with syntactic-LHS equations, then `(ihomInto A).map_zero`/`Limits.comp_zero`. The erws should demote to plain `rw` once objects print as `(ihomInto A).obj _`. Drop the flag; certify demotions with `sweep_erw.py run --files CFT/Foundations/StandardResolution.lean` + the `with_implicit` absorber test. **Do NOT tag `standardCochain`/`standardAug` `@[implicit_reducible]`** (§C22's flag-free proof used `local implicit_reducible` on them, which is hiding under F40). **Fallback (per PORT_STANDARD §3 budget):** §C22 warns this proof "does not apply to HEAD as is", so if the honest term route resists within ≤ 25 tool calls, STOP and record a NEW top-level `upstream` annotation (naming the Mathlib decls behind the seam, e.g. `MonoidalClosed.pre`/`HomologicalComplex.opFunctor`) or a `construction` annotation with verdicts — do not leave the flag unannotated and do not fall back to a `change`/`show` bridge or a def tag. No new def tags are intended (`ihomInto` is an abbrev).
+
+  **Group C — `standardCochain_forget₂_homotopyEquiv_inv_f_zero` (1 site: line 382).** Last; lowest yield, hardest, most likely to stay. Add degree-0 component `*_inv_f`/`*_f` lemmas for `standardCochain_forget₂_iso`, `homIntoTrivialIso`, `transportedSingleIso` (via `HomologicalComplex.Hom.isoOfComponents_inv_f`); try `rw! (castMode := .all)` for the `(down ℕ).symm`/`up ℕ` reshape seam (§C23). Each tagged/api-lemma def gets a `dashboard/definitions/` verdict. If the op+reshape seam is irreducibly Mathlib's (`Mathlib/Algebra/Homology/Opposite.lean`, the §C23 open-PR territory), STOP at the budget and record a NEW top-level `upstream` annotation naming `HomologicalComplex.opFunctor`/`ComplexShape.symm`, **or** a `construction` annotation with verdicts on the transport defs. (The existing `transparency-drift` `occurrences` entry does NOT satisfy this — write the real annotation.) Do not tag the content-bearing transport isos, do not substitute a `change`.
+
+  ## Procedure
+  1. Read TechDebt Part I §8, §10, §13 and §C22, §C23, §F40 first.
+  2. Work **group by group** (A → B → C), honoring **PORT_STANDARD §3**: ≤ 25 tool calls per definition, ≤ 1 session per load-bearing definition; a definition that resists within budget is recorded (`difficult`/annotated with a NEW top-level `upstream`/`construction` entry) and you move on.
+  3. After each group: `lake build CFT.Foundations.StandardResolution`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.StandardResolution` and read the `hidden`/`declared` rows (hidden `ours` must be 0; declared count must fall by the markers you removed).
+  4. Iterate on a scratch file with `lake env lean .lake/scratch/X.lean` (~3–5 s) rather than full `lake build` while searching for a proof (§13).
+  5. One `dashboard/definitions/<Def>.json` verdict per tagged/api-lemma definition, task `port-debt-foundations-standardresolution-1` (format `{definition, verdict, tried:[{fix,outcome,evidence}], reason, wrapper?, task, date}` — see `dashboard/definitions/CFT.Foundations.standardHomEvalNegOneIso.json`).
+  6. `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/StandardResolution.lean` is allowed only **after** the tags/API lemmas land, to demote what they freed; verify each accepted split inside a (formerly) flagged declaration with `with_implicit` before trusting it (§10 absorber warning). `apply` only on a clean tree.
+  7. Regenerate counts with `python3 dashboard/generate.py` (or `grep -c` the three patterns) and record before/after.
+
+  ## Exit criteria
+  - Module green (`lake build CFT.Foundations.StandardResolution`).
+  - `GATE PASS`; `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/StandardResolution.lean` → `rule 5 OK`; 0 warnings.
+  - Hidden `ours` = 0 (seamcheck, before and after).
+  - `set_option` and `erw` counts strictly lower, **OR** every remaining site annotated with a NEW top-level cause the ledger can hold (`upstream` naming a Mathlib decl, or `construction` with definition verdicts — not a legacy `occurrences` entry).
+  - `change` count not higher than 4.
+  - A `dashboard/definitions` verdict for every def you tagged or gave an API lemma.
+  - Notes record the before/after `set_option`/`erw`/`change` counts and a per-site outcome table (removed / demoted / annotated-and-why), plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out
+  Commit the green work (whatever groups fully landed, their verdicts and annotations), leave the task **status: open**, and write notes: which group you were in, the exact failing goal (`trace_state`), what you tried, the current counts, and the next concrete step. Do not leave the tree red; do not leave a removed flag's proof under a `change`/`show` bridge. A flag you could not remove within the per-def budget must still get its NEW top-level `upstream`/`construction` annotation before you stop.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/StandardResolution.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 10, "change": 4, "heartbeats_or_recdepth": 0, "respectTransparency": 3}.

@@ -75,3 +75,7 @@ notes: |
     copies identically is the duplication a reviewer rejects (PORT_STANDARD §3.7).
   - Watch for: `with_implicit rw` strict re-test is the only honest test for an `erw` inside a still-flagged declaration —
     plain `rw` passing there proves nothing (TechDebt §10).
+  - Watch for: the orchestrator's gate run was killed (exit -15) inside rules 2-4 while seamcheck was re-measuring this
+    169-theorem module from a cold cache; with the cache warm the same commit passes in 23 s
+    (`bash scripts/port-gate.sh` → GATE PASS, hidden ours 0). Next time, run the full gate in the worktree on the final
+    commit before reporting so the seam cache is warm.

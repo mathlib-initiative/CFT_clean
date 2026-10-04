@@ -1,0 +1,19 @@
+{
+ "definition": "CFT.ClassFormations.negOneLimitSourceCone",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "rfl-API `negOneLimitSourceCone_π_app` plus `rw` through `limit.lift_π`",
+   "outcome": "insufficient: `ModuleCat.hom_comp` does not match because the cone point `(negOneLimitSourceCone A'').pt` must unfold to `ModuleCat.of k (negOneLimitSubmod A'')`",
+   "evidence": "error: Tactic `rewrite` failed: Did not find an occurrence of the pattern ModuleCat.Hom.hom (?f ≫ ?g)"
+  },
+  {
+   "fix": "@[implicit_reducible] on the definition (a `Cone.mk` of the named legs `negOneLimitSourceLeg`) + the `_π_app` rfl lemma",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateLESThreadSourceClass -> hidden_needs_ours 0 (before: 4 hidden ours)"
+  }
+ ],
+ "reason": "Transparent wrapper: a cone literal of named legs; the tag exposes its point.",
+ "task": "port-classformations-l46-2",
+ "date": "2026-10-05"
+}

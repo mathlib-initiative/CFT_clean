@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.negOneLimitSourceLeg",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "@[implicit_reducible] on the definition (a `kernel.lift` of the named map `ModuleCat.ofHom (negOneLimitSourceComp A'' U)` into the already-tagged carrier `unSnakeSource`, same shape as the tagged `unSnakeSourceTransition`)",
+   "outcome": "worked",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateLESThreadSourceClass -> hidden_needs_ours 0 (before: 4 hidden ours); negOneLimitSourceLeg_naturality needed ['OrderDual.toDual','OrderDual.ofDual','CFT.ClassFormations.negOneLimitSourceLeg','Equiv.refl'], now only convention constants"
+  }
+ ],
+ "reason": "Transparent wrapper around `kernel.lift`.",
+ "task": "port-classformations-l46-2",
+ "date": "2026-10-05"
+}

@@ -1,0 +1,47 @@
+schema_version: "1"
+id: port-profinitecup-l47-1-2-1
+title: "Repoint the four Compat.lean finite-layer δ-Leibniz bridges to the profiniteLayerCup degree-cast API"
+status: open
+priority: default
+depends_on: []
+summary: "Follow-up of port-profinitecup-l47-1-2: the degree-cast API for `profiniteLayerCup` now exists in CFT/ProfiniteCup/Compat.lean (section `LayerCupDegreeCastAPI` and the lemmas after it) and three l47 consumers were shortened with it (170→85, 150→60, 195→80 lines). Repoint the four remaining consumers in CFT/ProfiniteCup/Compat.lean the same way; target each < 100 lines."
+description: |
+  Consumers (all in CFT/ProfiniteCup/Compat.lean, statements unchanged — they are `port-source`'s):
+    - `profiniteLayerCup_delta_fst` (~135 lines)
+    - `profiniteLayerCup_delta_both` (~200 lines)
+    - `profiniteLayerCup_delta_both_pos_neg` (~165 lines)
+    - `profiniteCup_compat_delta_snd` (~125 lines; its finite core is `profiniteLayerCup_delta_snd`)
+
+  The API (Compat.lean, after `finiteLayerConnecting_isoGroupCohomology`):
+    - `tateIsoGroupCohomologyOfPos X n hn : tateCohomology X n ≅ groupCohomology X n.toNat`
+      (`@[implicit_reducible]`, verdict dashboard/definitions/CFT.ProfiniteCup.tateIsoGroupCohomologyOfPos.json),
+      rfl lemmas `_hom`, `_inv`;
+    - `tateIsoGroupCohomologyOfPos_hom_eqToHom` (move it past a `groupCohomology (·) d.toNat` degree eqToHom,
+      producing a `tateDegCast`);
+    - `tateIsoGroupCohomologyOfPos_hom_δ` / `groupCohomology_δ_tateIsoGroupCohomologyOfPos_inv` (ordinary vs
+      Tate connecting map of any short exact sequence of a finite group);
+    - `tateIsoGroupCohomologyOfPos_hom_finiteLayerConnecting` (the same for `finiteLayerConnectingNatTrans`);
+    - `profiniteLayerCup_eq_tateCup` (the layer cup is `(𝟙 ⊗ I.inv) ≫ tateCup … ≫ I.hom`, by `rfl`);
+    - helpers `tateCup_map_left`, `tensorHom_id_comp_id_tensorHom_assoc`, `moduleCat_comp_smul_comp`.
+
+  Recipe that worked on the three l47 consumers (see their proofs: CompatDeltaFstLCCore
+  `profiniteLayerCup_delta_fst_lc_core`, CompatLayerDeltaBothPosLC `profiniteLayerCup_delta_both_pos_neg_ses`,
+  CompatLayerDeltaBothSeamPosLC `profiniteLayerCup_delta_both_ses`):
+    1. Instantiate the finite δ-Leibniz (`tateCup_delta_left_seam` / `tateCup_delta_both` / `.delta_right`) as before.
+    2. Conjugate it: `congrArg (fun f => (𝟙 _ ⊗ₘ I.inv) ≫ f ≫ tateDegCast … ≫ I.hom) key`, with the isos spelled on
+       the **layer-SES objects** `(S.map (Rep.quotientToInvariantsFunctor W)).Xⱼ` (the spelling of `key`), so that
+       later `rw … at keyPC` steps match at instances transparency.
+    3. `simp only [Preadditive.comp_add, Preadditive.add_comp, Category.assoc, comp_zero, zero_comp] at keyPC`,
+       `rw [moduleCat_comp_smul_comp] at keyPC` (the generic-`k` scalar of `tateCup_delta_both` does not rewrite
+       with `Linear.comp_smul` once `k := ℤ`), then the interchange `← tensorHom_id_comp_id_tensorHom_assoc` and
+       any δ/cast reshuffle (`tateCup_degCast_right`, a local `hB` for a whiskered connecting map).
+    4. On the goal: `rw [profiniteLayerCup_eq_tateCup, …]`, `simp only [Category.assoc]`,
+       `rw [tateIsoGroupCohomologyOfPos_hom_eqToHom …]`, `simp only [tateDegCast_eq_eqToHom]`.
+    5. Close with `refine (congrArg₂ (· + ·) rfl ?_).trans keyPC` and the pointwise
+       `ModuleCat.hom_ext … int_smul_eq_zsmul` scalar reconciliation (or `exact` / `rfl` for one-term goals).
+  The consumers keep their `set_option backward.isDefEq.respectTransparency false in` marker where the layer-SES
+  vs `Rep.quotientToInvariants` object boundary (Mathlib `ShortComplex.map` / `quotientToInvariantsFunctor`) is
+  crossed; update their `dashboard/annotations.json` notes and their three-questions comments.
+  Build with `lake build CFT.ProfiniteCup.Compat` (≈15 s for the module) and run `bash scripts/port-gate.sh`.
+notes: |
+  Filed 2026-10-04 by port-profinitecup-l47-1-2.

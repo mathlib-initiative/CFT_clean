@@ -4,7 +4,7 @@
  "tried": [
   {
    "fix": "rfl junction lemma `standardCochain_d : (standardCochain A).d i j = (MonoidalClosed.pre ((Rep.standardComplex k G).d j i)).app A := rfl` (added), consumers repointed from `simp only [standardCochain, Functor.mapHomologicalComplex_obj_d, HomologicalComplex.op_d]` / `hd := rfl`",
-   "outcome": "landed: seamcheck OK on the lemma; `standardAug_comp_d` lost its `simp only [standardCochain]` unfold and all 4 `erw`, `standardCochainInvariantsIso` lost `hd := rfl` and 5 of 6 `erw`; but `standardAug_comp_d` and `standardCochain_forget₂_homotopyEquiv_inv_f_zero` still FAIL at .implicit with needs_ours = [CFT.Foundations.standardCochain] and still need the flag",
+   "outcome": "landed: seamcheck OK on the lemma; `standardAug_comp_d` lost its `simp only [standardCochain]` unfold and all 4 `erw`, `standardCochainInvariantsIso` lost `hd := rfl` and 4 of 6 `erw` (`Linear.leftComp_apply` remains); but `standardAug_comp_d` and `standardCochain_forget₂_homotopyEquiv_inv_f_zero` still FAIL at .implicit with needs_ours = [CFT.Foundations.standardCochain] and still need the flag",
    "evidence": ".lake/seams1.json (after) vs .lake/seams0.json (before): standardAug_comp_d declared, weak_markers ['erw'] -> [], needs_ours ['CFT.Foundations.standardCochain'] unchanged; without the flag `rw [standardCochain_d, standardAug, Category.assoc]` fails: `The target expression is not type-correct under the implicit transparency level … HomologicalComplex.op (Rep.standardComplex k G) has type @HomologicalComplex ℕ (Rep k G)ᵒᵖ … (ComplexShape.down ℕ).symm but is expected to have type … (ComplexShape.up ℕ) in the application (HomologicalComplex.op (Rep.standardComplex k G)).X`"
   },
   {

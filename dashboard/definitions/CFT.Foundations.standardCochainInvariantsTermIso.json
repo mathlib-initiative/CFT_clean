@@ -4,7 +4,7 @@
  "tried": [
   {
    "fix": "added `standardCochainInvariantsTermIso_hom_apply : (standardCochainInvariantsTermIso A n).hom.hom v = (Rep.barComplex.isoStandardComplex k G).hom.f n ≫ invariantsEquivRepHom _ A v := rfl`; `standardCochainInvariantsIso` rewrites with it instead of `simp only [standardCochainInvariantsTermIso, Iso.trans_hom, …]`",
-   "outcome": "the consumer's `LinearEquiv.coe_coe`×2 / `Linear.homCongr_apply`×2 / `Linear.leftComp_apply` erws are gone (6 erw -> 1); the API lemma is seamcheck OK; the consumer's flag stays because of the `standardCochain` X-spelling seam (see CFT.Foundations.standardCochain verdict)",
+   "outcome": "the consumer's `LinearEquiv.coe_coe`×2 / `Linear.homCongr_apply`×2 erws are gone (4 of 6 erw; 6 erw -> 2, `Linear.leftComp_apply` remains as the §C23 instance-path erw); the API lemma is seamcheck OK; the consumer's flag stays because of the `standardCochain` X-spelling seam (see CFT.Foundations.standardCochain verdict)",
    "evidence": ".lake/seams1.json: CFT.Foundations.standardCochainInvariantsTermIso_hom_apply not in fails (16 checked, 6 OK); lake build CFT.Foundations.StandardResolution green, 0 warnings"
   }
  ],

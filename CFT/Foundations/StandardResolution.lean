@@ -260,7 +260,9 @@ noncomputable def standardCochainInvariantsIso (A : Rep k G) :
       -- `standardCochain`, a type-level seam `rw` cannot cross).
       erw [invariantsEquivRepHom_naturality ((Rep.standardComplex k G).d j i) A v]
       rw [reassoc_of% comm]
-      rfl) ≪≫
+      -- `erw`: `Linear k (Rep k G)` instance path from `linearYonedaObj_d` (§C23);
+      -- `rw`/`simp only [Linear.leftComp_apply _]` cannot match.
+      erw [Linear.leftComp_apply]) ≪≫
     (groupCohomology.inhomogeneousCochainsIso A).symm
 
 section Exactness

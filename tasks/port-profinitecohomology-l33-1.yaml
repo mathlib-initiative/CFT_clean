@@ -126,6 +126,12 @@ notes: |
     `uSideLayerInvariantsColimForward_exists_of_fixed`.  uSideLayerInvariantsColimForward_surjective is
     now 23 lines (no long-proof comment needed).  Its only FAIL row is NOT-A-PI `Function.Surjective`
     (Mathlib convention, from `choose … mk_surjective`); hidden ours in Conj: 0 (comp_incl blockours OK).
+  2026-10-05 (worker, merge race): merged port/cft (conflict only in this file: kept status complete, took
+    priority high from f81bbcdf6).  Full lake build green; port-gate GATE PASS.  The gate lists three
+    uncaptured Conj rows (uSideLayerInvariantsToApex_mem_invariants, uSideInflationMap_layerConjEndo,
+    uSideLayerConjEndo_eq_id_of_mem) as undecided: their ours-blocked `.default` check ran out of the 1M
+    budget (~1000 s each); hidden ours 0, so they are not seams by the gate's count — a reviewer may probe
+    them with dashboard/tools/seam_blockours.
   Lessons:
   - Next time, `rw [Functor.comp_map, <F>_map]` with a `<F>_map := rfl` lemma next to every Functor-literal
     def replaces both the `have hmap : F.map φ = … := rfl` bridge and the following goal-restating `change`

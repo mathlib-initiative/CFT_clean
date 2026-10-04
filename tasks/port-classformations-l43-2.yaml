@@ -57,3 +57,30 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 43).
+  Sessions 2026-10-04 (port-classformations-l43-2):
+  - All four modules copied from port-source; statements unchanged (sigdiff OK, no map entries added).
+    Renames only via the existing map; warning pass done.
+  - Tagged `@[implicit_reducible]` (transparent wrappers; verdict files written under dashboard/definitions/):
+    `tateδZero` (alias of `tateδZeroSnake`, TateLESBoundaryZero.lean); `tateδZeroSnakeSourceIso` (iso relabel of
+    `flexibility … (univNormFamily A'')` at -1), `unSnakeδFactoredNatTrans` (NatTrans record of the named
+    `unSnakeδFactored_U`), `unSnakeδFactoredLimit` (limitIso.inv ≫ limMap ≫ limitIso.hom), `tateδZeroSnake`
+    (source iso ≫ limit map ≫ target iso) in TateLESBoundaryZeroSnake.lean; `normSnakeInputUN_L₁X₂Iso`,
+    `_L₁X₃Iso`, `_L₂X₁Iso`, `_L₂X₂Iso` (`eqToIso` relabels) in TateLESBoundaryZeroSnakePresentationMiddle.lean.
+  - TateLESCompositeZero API repoints (existing verdicts cited, budget not re-spent):
+    `UNSurjHyp` → `exists_cofinal_unNormImageSurj` (verdict api-lemma, l14-4/l13-3); `unLayerNorm` → `unLayerNorm_coe`
+    (api-lemma, l14-3); `unSurjColumnResidualCoeff` → its equation lemma (api-lemma, l17-2); `unSnakeTargetProj`
+    and `unSnakeδFactoredLimit` → equation lemmas before `legTargetZero` (was a default-transparency
+    "defeq-matches" exact); Mathlib `Functor.Initial.limitIso` → `Functor.Initial.limitIso_inv` (simps lemma) in
+    `unSurjColumnδCone_lift_comp_tateProfiniteMap_zero`, after which the whole proof elaborates under `with_implicit`.
+  - Long proofs carry the three-questions comment; `unSnakeδ_U_continuous` (≈125 lines) is justified in writing (its
+    length is the 13-hypothesis engine `moduleCat_snakeInput_δ_continuous`; transport steps already extracted).
+  - Remaining seamcheck FAIL rows in the four modules name only Mathlib constants (eqToHom/Eq.mpr, OrderDual,
+    Submodule quotient API, limitIso/homologyFunctor): convention/upstream, not budgeted. No declared seams.
+  Lessons:
+  - Next time, run the gate's seamcheck on a heavy module in the background (`nohup … &`, poll with `sleep`): the
+    ours-blocked check of an uncaptured row took 270–1200 s here and a foreground 600 s call loses the run.
+  - Next time an uncaptured row comes back `blockours: HB-TIMEOUT`, wrap the whole tactic proof in `with_implicit`
+    (TechDebt.md §8 oracle) and build (5 s): it names the exact failing steps; here only two `limit.pre_π`
+    steps needing Mathlib's `Functor.Initial.limitIso`, cured by its `@[simps]` lemma `limitIso_inv`.
+  - Watch for "the conclusion defeq-matches …" comments before an `exact` of an abstract combinator: they mark a
+    hidden seam; `rw [def₁, def₂]` with the equation lemmas, then `exact combinator _ _ … h` is seam-free.

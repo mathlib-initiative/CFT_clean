@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.unSnakeδFactoredLimit",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the def in CFT/ClassFormations/TateLESBoundaryZeroSnake.lean, rebuild dependents, re-run seamcheck on the four port-classformations-l43-2 modules.",
+   "outcome": "seams through this definition removed in TateLESBoundaryZeroSnakeDeltaContinuity / TateLESBoundaryZeroSnakeMixedTargetReconcile / TateLESCompositeZero / TateLESUNResidualQuotZeroTermIso (their remaining FAIL rows name only Mathlib constants or are fixed by API lemmas); full `lake build` green.",
+   "evidence": "seamcheck --cache none (.lake/seams.json, .lake/cz2.json): hidden_needs_ours 0 in the four modules; `lake build` Build completed successfully (4740 jobs)."
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `limitIso.inv ≫ limMap unSnakeδFactoredNatTrans ≫ limitIso.hom` of named maps.",
+ "task": "port-classformations-l43-2",
+ "date": "2026-10-04"
+}

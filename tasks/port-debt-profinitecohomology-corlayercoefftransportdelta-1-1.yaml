@@ -43,7 +43,19 @@ notes: |
       consumer of the pinned defs -- the old bound was simply loose).
     - CorLayerCoeffTransportRep: transportTailCoeffR bump dropped; its hand-written `perf` annotation removed.
   annotations.json: 8 HomologyIndIsoCoinf/TateCorLayerCoeffTransport keys renamed in place, 1 CorLayerCoeffTransportRep entry removed.
+  Revision (gate rule 3): touching CorLayerCoeffTransportRep / HomologyRestrictionDelta made the gate re-read their
+  pre-existing declared seams, whose fresh `needs_ours` named definitions without a verdict. Fixed at the definitions:
+    - transportTailCoeffLRho (`σ ≫ (indEquivRes e D₀).inv`) tagged `implicit_reducible` (standalone `attribute` line):
+      transportTailCoeffL_hom_mk needs_ours {LRho, LSigma, indEquivResLinearEquiv} -> {} (LSigma / indEquivResLinearEquiv were
+      only reached through LRho's body, so they need no verdict of their own).
+    - homologyRes (`groupHomology.map id η n ≫ (homologyCoindIso A K n).hom`) tagged in HomologyRestriction.lean:
+      ..._δ_naturality_tail_residual needs_ours -> {tateLayerRelabelIso} (existing `difficult` verdict, cited).
+    Verdicts: dashboard/definitions/CFT.ProfiniteCohomology.{transportTailCoeffLRho,homologyRes}.json. Full build green.
   Lessons:
+    - Next time, use `seamcheck.py --assume <c1>,<c2>` (what-if implicit_reducible) to test a wrapper tag before editing:
+      one run on the two modules (~7 min) showed exactly which needs_ours the tags clear.
+    - Next time, watch for any edit to a module (even a heartbeat bump) re-exposing its *old* declared seams to rule 3: the
+      gate re-measures them and a stale annotation `needs` (or a newly-visible CFT def) fails it; run seamcheck before reporting.
     - Next time, measure every bump of a file in one parallel batch: one scratch copy per candidate bound
       (`lake env lean` on `.lake/scratch/*_hbN.lean`, ~100 s wall for 34 copies) beats sequential delete-and-rebuild; pass the
       lakefile `leanOptions` as `-D` flags (`maxSynthPendingDepth=3`), `lake env lean` does not read them.

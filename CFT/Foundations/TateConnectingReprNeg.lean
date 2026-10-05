@@ -116,13 +116,15 @@ lemma negSeamNorm_g_eq_zero
     rw [← hmk] at h2
     exact h2
   -- The section lifts `x₃`, and `S.g` commutes with the norm.
-  have hg : S.g.hom (negSeamLift hS ā.1) = x₃ := negSeamSection_spec hS x₃
+  have hg : S.g.hom (negSeamLift hS ā.1) = x₃ := by
+    rw [negSeamLift]
+    exact negSeamSection_spec hS x₃
   have hnat : S.g.hom (S.X₂.ρ.norm (negSeamLift hS ā.1))
       = S.X₃.ρ.norm (S.g.hom (negSeamLift hS ā.1)) := by
     simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, map_sum]
     exact Finset.sum_congr rfl fun σ _ => Rep.hom_comm_apply S.g σ _
   calc S.g.hom (negSeamNorm hS ā.1)
-      = S.g.hom (S.X₂.ρ.norm (negSeamLift hS ā.1)) := rfl
+      = S.g.hom (S.X₂.ρ.norm (negSeamLift hS ā.1)) := by rw [negSeamNorm]
     _ = S.X₃.ρ.norm (S.g.hom (negSeamLift hS ā.1)) := hnat
     _ = S.X₃.ρ.norm x₃ := by rw [hg]
     _ = 0 := hzero
@@ -361,7 +363,6 @@ lemma tateCohomologyNegOneIso_trans_kernelTateToKerNorm (A : Rep k G) :
     (tateCohomologyNegOneIso A).hom ≫ (kernelTateToKerNorm A).hom
       = (tateCohomologyNegOneIsoKerNorm A).hom := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Concrete-kernel inclusion is the tying map.** Postcomposing
 `tateCohomologyNegOneIsoKerNorm A` with the concrete-kernel inclusion
 `ker (N_G : A_G → Aᴳ) ↪ A_G` recovers the tying map `tateNegOneToH0 A` followed by
@@ -486,7 +487,6 @@ theorem tateδ_negOne_δ_eq {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
   (TateCohomology.map_tateComplexFunctor_shortExact hS).δ_eq (-1) 0 (by rfl) x₃ hx₃ x₂ hx₂ x₁ hx₁ 1
     ((ComplexShape.up ℤ).next_eq' (by rfl))
 
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex thm:finrec-explicit (δ₃, deg -1 → 0): source value lemma, liftCycles form.
 /-- **Source value lemma, `liftCycles`/`homologyπ` representative form.**
 Repackages `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass` on the
@@ -524,14 +524,11 @@ lemma tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles (A : Rep k G)
             (((tateComplex A).sc' (-2) (-1) 0).moduleCatCyclesIso.inv.hom cyc) := by
     have hmono : Function.Injective ((tateComplex A).iCycles (-1)).hom :=
       (ModuleCat.mono_iff_injective _).1 inferInstance
-    have hR : ((tateComplex A).sc' (-2) (-1) 0).iCycles.hom
-        (((tateComplex A).sc' (-2) (-1) 0).moduleCatCyclesIso.inv.hom cyc) = cyc.1 := by
-      rw [← ModuleCat.comp_apply, ShortComplex.moduleCatCyclesIso_inv_iCycles]
-      rfl
     apply hmono
-    rw [← ModuleCat.comp_apply, HomologicalComplex.liftCycles_i, hxt,
-      ← ModuleCat.comp_apply, HomologicalComplex.cyclesIsoSc'_inv_iCycles]
-    erw [hR]
+    rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, HomologicalComplex.liftCycles_i, hxt,
+      ← LinearMap.comp_apply ((tateComplex A).iCycles (-1)).hom, ← ModuleCat.hom_comp,
+      HomologicalComplex.cyclesIsoSc'_inv_iCycles]
+    exact (ShortComplex.moduleCatCyclesIso_inv_iCycles_apply _ cyc).symm
   -- Rewrite the `liftCycles ≫ homologyπ` representative into the abstract class form.
   have hclass :
       ((tateComplex A).liftCycles x₃ 0 ((ComplexShape.up ℤ).next_eq' (by rfl)) hx₃

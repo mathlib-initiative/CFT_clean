@@ -372,7 +372,6 @@ theorem restrictedDeflationTateNegOne_self {U : OpenNormalSubgroup G}
   rw [restrictedDeflationTateNegOne, step, Iso.inv_hom_id]
 
 -- blueprint.tex cf:flexibility (restricted deflation, degrees ≤ -2, homology core)
-set_option backward.isDefEq.respectTransparency false in
 /-- **Homology core of the degree `≤ -2` trivial-layer identity.**  The restricted
 analogue of `deflationHomology_quotOfQuot_self_transport`: over the trivial layer
 `V = U`, `S_V = S_U`, the restricted homology deflation `restrictedDeflationHomologyLE`
@@ -408,8 +407,7 @@ theorem restrictedDeflationHomologyLE_self_transport {U : OpenNormalSubgroup G}
       = 𝟙 (groupHomology (Rep.subrepresentation
         (Rep.quotientToInvariants A U.toSubgroup) SU hU) n) := by
   simp only [MulEquiv.symm_symm]
-  rw [restrictedDeflationHomologyLE, coinflationHomology_eq, groupHomology.functor_map]
-  rw [← groupHomology.map_comp, ← groupHomology.map_comp]
+  rw [restrictedDeflationHomologyLE_as_map, ← groupHomology.map_comp]
   refine (groupHomology.map_congr
       (A := Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)
       (B := Rep.subrepresentation (Rep.quotientToInvariants A U.toSubgroup) SU hU)

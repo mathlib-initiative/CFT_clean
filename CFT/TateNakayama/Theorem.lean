@@ -380,68 +380,38 @@ theorem augRestrictedCocycle_mem (H : Subgroup G) [Finite ↥H] :
   push_cast
   abel
 
-omit [DecidableEq G] in
-/-- **`tn:cup-delta-gamma` (a), degree-0 seam base case for `δ₁`.**  The Tate
-connecting map `δ₁ = TateCohomology.δ (eq:tn-ses1)|_H : Ĥ⁰(H, ℤ) ⟶ Ĥ¹(H, I_G)` at degree `0`
-sends the generator `1̄ ∈ Ĥ⁰(H, ℤ) = ℤ/#Hℤ` (`tateH0Class` of the invariant
-`1 ∈ ℤ`) to the class of the inhomogeneous `1`-cocycle `σ ↦ σ − 1 ∈ I_G`
-(`augRestrictedCocycle`).
-
-Blueprint (`tn:cup-delta-gamma` (a), blueprint.tex ~L3835): the `0`-cocycle
-`1 ∈ Z⁰(H, ℤ)` lifts to `1 ∈ ℤ[G]` in `C⁰(H, ℤ[G])`, and `δ₁(1̄)` is represented by
-`(ℂ1)(σ) = σ·1 − 1 = σ − 1 ∈ I_G`.  This is the degree-0 half of
-`tate-nakayama-4-1-2-2-2` (`δ₁(1̄) = [σ ↦ σ-1]`). -/
--- blueprint.tex tn:cup-delta-gamma (a) (degree-0 seam `δ₁(1̄) = [σ↦σ-1]`)
-theorem splitDelta1_one_eq_augCocycle_class (H : Subgroup G) [Finite ↥H] :
-    (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) 0).hom
-      (CFT.Cup.tateH0Class (Rep.res H.subtype (Rep.trivial ℤ G ℤ))
-        ⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩)
-    = CFT.Cup.tateCocycleClass (Rep.res H.subtype (splitAugIdeal (G := G))) 1
-        (augRestrictedCocycle H) (augRestrictedCocycle_mem H) := by
-  -- Length (~85 lines): necessary.  The general steps are already lemmas (Mathlib's `δ₀_apply`,
-  -- the seam `cokernelπ_comp_tateδ_zero`); what remains is the instance-specific lift
-  -- `1̄ ↦ single 1 1` and the cochain identification.  The `⊤`/`G` twin
-  -- `splitDelta1_one_eq_augCocycle_class_top` repeats the computation for the unrestricted
-  -- SES: deriving it from this one would go through `tateCohomologyResTopIso`, which costs
-  -- more than the duplicated arithmetic.  Not circular.
-  -- Notation for the `H`-restricted SES `eq:tn-ses1` `0 → I_G → ℤ[G] → ℤ → 0`.
-  have hS : (restrictedShortComplex (splittingSes1 (G := G)) H).ShortExact :=
-    (Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))
-  set S := restrictedShortComplex (splittingSes1 (G := G)) H with hSdef
-  set z1 : S.X₃.ρ.invariants :=
-    ⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩ with hz1def
-  -- Lift `1̄` to `y = single 1 1 ∈ ℤ[G]` and the `1`-cochain `x = (s ↦ augElt s)`.
-  set y : S.X₂ := MonoidAlgebra.single (1 : G) (1 : ℤ) with hydef
-  set x : (↥H) → S.X₁ := fun s => augElt ((s : ↥H) : G) with hxdef
-  have hy : S.g.hom y = (z1 : S.X₃) := by
-    change (splittingAug (G := G)).hom (MonoidAlgebra.single (1 : G) (1 : ℤ)) = (1 : ℤ)
-    rw [splittingAug_hom_apply, MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
-    simp
-  have hx : ⇑S.f.hom ∘ x = groupCohomology.d₀₁ S.X₂ y := by
-    funext s
-    change (kernel.ι (splittingAug (G := G))).hom (augElt ((s : ↥H) : G))
-        = (Rep.leftRegular ℤ G).ρ ((s : ↥H) : G) (MonoidAlgebra.single (1 : G) (1 : ℤ))
-          - MonoidAlgebra.single (1 : G) (1 : ℤ)
-    rw [augElt_ι,
-      show (Rep.leftRegular ℤ G).ρ ((s : ↥H) : G)
-          = Representation.ofMulAction ℤ G G ((s : ↥H) : G) from rfl,
-      Representation.ofMulAction_single]
-    simp
-  -- Mathlib's ordinary degree-0 connecting map on `1̄`.
+/-- **Degree-0 seam for `TateCohomology.δ` on explicit representatives.**  For a short exact
+sequence `S` of `Rep ℤ K` (`K` finite), an invariant `z1 ∈ S.X₃ᴷ`, a lift `y ∈ S.X₂` of `z1`
+along `S.g` and a `1`-cochain `x : K → S.X₁` with `S.f ∘ x = ∂⁰y`, the Tate connecting map
+`TateCohomology.δ hS 0 : Ĥ⁰(K, S.X₃) ⟶ Ĥ¹(K, S.X₁)` sends `z̄1` to the class of the
+inhomogeneous `1`-cocycle `u = (σ ↦ x (σ 0))`.  This is the degree-`0` counterpart of
+`CFT.Cup.tateδ_tateCocycleClass` (which needs `q ≥ 1`): Mathlib's `groupCohomology.δ₀_apply`
+transported through the seam interface `CFT.Foundations.cokernelπ_comp_tateδ_zero`. -/
+-- blueprint.tex foundations:tate-les (deg 0→1 seam, explicit representatives)
+private theorem tateδ_zero_tateH0Class {K : Type} [Group K] [Finite K]
+    {S : ShortComplex (Rep ℤ K)} (hS : S.ShortExact) (z1 : S.X₃.ρ.invariants)
+    (y : S.X₂) (hy : S.g.hom y = (z1 : S.X₃))
+    (x : K → S.X₁) (hx : ⇑S.f.hom ∘ x = groupCohomology.d₀₁ S.X₂ y)
+    (u : (Fin 1 → K) → S.X₁) (hu : inhomogeneousCochains.d S.X₁ 1 u = 0)
+    (hux : ∀ σ, u σ = x (σ 0)) :
+    (TateCohomology.δ hS 0).hom (CFT.Cup.tateH0Class S.X₃ z1)
+      = CFT.Cup.tateCocycleClass S.X₁ 1 u hu := by
+  -- Length (~45 lines): necessary.  Three bookkeeping steps, each a single Mathlib/Foundations
+  -- lemma application: Mathlib's `δ₀_apply` in `H1π` form re-read as `π ∘ cocyclesMk`
+  -- (`key`), the seam `cokernelπ_comp_tateδ_zero` evaluated at `z̄1` (`happ`), and injectivity
+  -- of the comparison iso.  No further general lemma to extract; not circular.
+  -- Mathlib's ordinary degree-0 connecting map on `z̄1`.
   have hδ := groupCohomology.δ₀_apply hS z1 y hy x hx
-  -- The chosen `1`-cochain `x`, read through `cochainsIso₁`, is `augRestrictedCocycle`.
+  -- The chosen `1`-cochain `x`, read through `cochainsIso₁`, is `u`.
   have hfun : (cochainsIso₁ S.X₁).inv
       (⟨x, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁ hS hx⟩ :
-        groupCohomology.cocycles₁ S.X₁)
-      = augRestrictedCocycle H := by
+        groupCohomology.cocycles₁ S.X₁) = u := by
     funext σ
-    rfl
-  -- Ordinary degree-0 statement `δ₀(1̄) = [σ ↦ σ-1]`, in `cocyclesMk`/`π` form.
+    exact (hux σ).symm
+  -- Ordinary degree-0 statement `δ₀(z̄1) = [u]`, in `cocyclesMk`/`π` form.
   have key : (groupCohomology.δ hS 0 1 rfl).hom
         ((groupCohomology.H0Iso S.X₃).inv.hom z1)
-      = (groupCohomology.π S.X₁ 1).hom
-          (groupCohomology.cocyclesMk (augRestrictedCocycle H)
-            (augRestrictedCocycle_mem H)) := by
+      = (groupCohomology.π S.X₁ 1).hom (groupCohomology.cocyclesMk u hu) := by
     have hδ' : (groupCohomology.δ hS 0 1 rfl).hom
           ((groupCohomology.H0Iso S.X₃).inv.hom z1)
         = (groupCohomology.H1π S.X₁)
@@ -471,25 +441,65 @@ theorem splitDelta1_one_eq_augCocycle_class (H : Subgroup G) [Finite ↥H] :
             ((groupCohomology.H0Iso S.X₃).inv.hom z1)) := by
     simp only [CFT.Cup.tateH0Class, CFT.Foundations.tateH0ToTateZero,
       ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- Fold the seam equation into `iso.hom (TateCohomology.δ (1̄)) = [σ ↦ σ-1]`.
+  -- Fold the seam equation into `iso.hom (TateCohomology.δ (z̄1)) = [u]`.
   rw [← hclass, key] at happ
   -- Conclude via injectivity (monomorphism) of the comparison iso.
-  have hgoal : (TateCohomology.δ hS 0).hom (CFT.Cup.tateH0Class S.X₃ z1)
-      = CFT.Cup.tateCocycleClass S.X₁ 1 (augRestrictedCocycle H)
-          (augRestrictedCocycle_mem H) := by
-    have hinj : Function.Injective
-        ⇑(CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₁ 1).hom.hom :=
-      (ModuleCat.mono_iff_injective _).1 inferInstance
-    apply hinj
-    rw [show CFT.Cup.tateCocycleClass S.X₁ 1 (augRestrictedCocycle H)
-            (augRestrictedCocycle_mem H)
-          = (CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₁ 1).inv.hom
-              ((groupCohomology.π S.X₁ 1).hom
-                (groupCohomology.cocyclesMk (augRestrictedCocycle H)
-                  (augRestrictedCocycle_mem H))) from rfl,
-      ModuleCat.hom_inv_apply]
-    exact happ
-  exact hgoal
+  have hinj : Function.Injective
+      ⇑(CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₁ 1).hom.hom :=
+    (ModuleCat.mono_iff_injective _).1 inferInstance
+  apply hinj
+  rw [show CFT.Cup.tateCocycleClass S.X₁ 1 u hu
+        = (CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₁ 1).inv.hom
+            ((groupCohomology.π S.X₁ 1).hom (groupCohomology.cocyclesMk u hu)) from rfl,
+    ModuleCat.hom_inv_apply]
+  exact happ
+
+omit [DecidableEq G] in
+/-- **`tn:cup-delta-gamma` (a), degree-0 seam base case for `δ₁`.**  The Tate
+connecting map `δ₁ = TateCohomology.δ (eq:tn-ses1)|_H : Ĥ⁰(H, ℤ) ⟶ Ĥ¹(H, I_G)` at degree `0`
+sends the generator `1̄ ∈ Ĥ⁰(H, ℤ) = ℤ/#Hℤ` (`tateH0Class` of the invariant
+`1 ∈ ℤ`) to the class of the inhomogeneous `1`-cocycle `σ ↦ σ − 1 ∈ I_G`
+(`augRestrictedCocycle`).
+
+Blueprint (`tn:cup-delta-gamma` (a), blueprint.tex ~L3835): the `0`-cocycle
+`1 ∈ Z⁰(H, ℤ)` lifts to `1 ∈ ℤ[G]` in `C⁰(H, ℤ[G])`, and `δ₁(1̄)` is represented by
+`(ℂ1)(σ) = σ·1 − 1 = σ − 1 ∈ I_G`.  This is the degree-0 half of
+`tate-nakayama-4-1-2-2-2` (`δ₁(1̄) = [σ ↦ σ-1]`). -/
+-- blueprint.tex tn:cup-delta-gamma (a) (degree-0 seam `δ₁(1̄) = [σ↦σ-1]`)
+theorem splitDelta1_one_eq_augCocycle_class (H : Subgroup G) [Finite ↥H] :
+    (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) 0).hom
+      (CFT.Cup.tateH0Class (Rep.res H.subtype (Rep.trivial ℤ G ℤ))
+        ⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩)
+    = CFT.Cup.tateCocycleClass (Rep.res H.subtype (splitAugIdeal (G := G))) 1
+        (augRestrictedCocycle H) (augRestrictedCocycle_mem H) := by
+  -- Short (the generic degree-0 bookkeeping is `tateδ_zero_tateH0Class`): only the
+  -- instance-specific lift `1̄ ↦ single 1 1` and `σ ↦ σ − 1` remain.
+  -- Notation for the `H`-restricted SES `eq:tn-ses1` `0 → I_G → ℤ[G] → ℤ → 0`.
+  have hS : (restrictedShortComplex (splittingSes1 (G := G)) H).ShortExact :=
+    (Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))
+  set S := restrictedShortComplex (splittingSes1 (G := G)) H with hSdef
+  set z1 : S.X₃.ρ.invariants :=
+    ⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩ with hz1def
+  -- Lift `1̄` to `y = single 1 1 ∈ ℤ[G]` and the `1`-cochain `x = (s ↦ augElt s)`.
+  set y : S.X₂ := MonoidAlgebra.single (1 : G) (1 : ℤ) with hydef
+  set x : (↥H) → S.X₁ := fun s => augElt ((s : ↥H) : G) with hxdef
+  have hy : S.g.hom y = (z1 : S.X₃) := by
+    change (splittingAug (G := G)).hom (MonoidAlgebra.single (1 : G) (1 : ℤ)) = (1 : ℤ)
+    rw [splittingAug_hom_apply, MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
+    simp
+  have hx : ⇑S.f.hom ∘ x = groupCohomology.d₀₁ S.X₂ y := by
+    funext s
+    change (kernel.ι (splittingAug (G := G))).hom (augElt ((s : ↥H) : G))
+        = (Rep.leftRegular ℤ G).ρ ((s : ↥H) : G) (MonoidAlgebra.single (1 : G) (1 : ℤ))
+          - MonoidAlgebra.single (1 : G) (1 : ℤ)
+    rw [augElt_ι,
+      show (Rep.leftRegular ℤ G).ρ ((s : ↥H) : G)
+          = Representation.ofMulAction ℤ G G ((s : ↥H) : G) from rfl,
+      Representation.ofMulAction_single]
+    simp
+  -- The generic degree-0 seam computation, with `u = augRestrictedCocycle`.
+  exact tateδ_zero_tateH0Class hS z1 y hy x hx _ (augRestrictedCocycle_mem H)
+    (fun _ => rfl)
 
 omit [Finite G] in
 /-- **Cochain-level lift of `b_σ` along `φ`.**  The corestricted surjection
@@ -559,9 +569,8 @@ theorem splitDelta1_one_eq_augCocycle_class_top :
         ⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩)
     = CFT.Cup.tateCocycleClass (splitAugIdeal (G := G)) 1
         augCocycle augCocycle_mem := by
-  -- Length (~80 lines): necessary; the unrestricted twin of `splitDelta1_one_eq_augCocycle_class`
-  -- (see the comment there: the transport through `tateCohomologyResTopIso` would cost more than
-  -- the duplicated cochain arithmetic).  The general steps are Mathlib/Foundations lemmas.
+  -- Short (the generic degree-0 bookkeeping is `tateδ_zero_tateH0Class`): only the
+  -- instance-specific lift `1̄ ↦ single 1 1` and `σ ↦ σ − 1` remain.
   -- Notation for the untensored SES `eq:tn-ses1` `0 → I_G → ℤ[G] → ℤ → 0`.
   have hS : (splittingSes1 (G := G)).ShortExact := splittingSes1_shortExact
   set S := splittingSes1 (G := G) with hSdef
@@ -584,62 +593,8 @@ theorem splitDelta1_one_eq_augCocycle_class_top :
           = Representation.ofMulAction ℤ G G s from rfl,
       Representation.ofMulAction_single]
     simp
-  -- Mathlib's ordinary degree-0 connecting map on `1̄`.
-  have hδ := groupCohomology.δ₀_apply hS z1 y hy x hx
-  -- The chosen `1`-cochain `x`, read through `cochainsIso₁`, is `augCocycle`.
-  have hfun : (cochainsIso₁ S.X₁).inv
-      (⟨x, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁ hS hx⟩ :
-        groupCohomology.cocycles₁ S.X₁)
-      = augCocycle := by
-    funext σ
-    rfl
-  -- Ordinary degree-0 statement `δ₀(1̄) = [σ ↦ σ-1]`, in `cocyclesMk`/`π` form.
-  have key : (groupCohomology.δ hS 0 1 rfl).hom
-        ((groupCohomology.H0Iso S.X₃).inv.hom z1)
-      = (groupCohomology.π S.X₁ 1).hom
-          (groupCohomology.cocyclesMk augCocycle augCocycle_mem) := by
-    have hδ' : (groupCohomology.δ hS 0 1 rfl).hom
-          ((groupCohomology.H0Iso S.X₃).inv.hom z1)
-        = (groupCohomology.H1π S.X₁)
-            ⟨x, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁ hS hx⟩ := hδ
-    rw [hδ',
-      show groupCohomology.H1π S.X₁
-          = (groupCohomology.isoCocycles₁ S.X₁).inv ≫ groupCohomology.π S.X₁ 1 from rfl,
-      ModuleCat.comp_apply]
-    congr 1
-    rw [← groupCohomology.cocyclesMk₁_eq S.X₁
-      (⟨x, groupCohomology.mem_cocycles₁_of_comp_eq_d₀₁ hS hx⟩ :
-        groupCohomology.cocycles₁ S.X₁)]
-    have hi : Function.Injective ⇑(groupCohomology.iCocycles S.X₁ 1) :=
-      (ModuleCat.mono_iff_injective _).1 inferInstance
-    apply hi
-    rw [groupCohomology.iCocycles_mk, groupCohomology.iCocycles_mk]
-    exact hfun
-  -- Seam interface: transport `TateCohomology.δ` at degree 0 to the ordinary `δ₀`.
-  have seam := CFT.Foundations.cokernelπ_comp_tateδ_zero hS
-  have happ := congrArg
-    (fun m => m.hom ((groupCohomology.H0Iso S.X₃).inv.hom z1)) seam
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at happ
-  -- `tateH0Class` in explicit cokernel-representative form.
-  have hclass : CFT.Cup.tateH0Class S.X₃ z1
-      = (CFT.Foundations.tateCohomologyIsoNormQuotient S.X₃).inv.hom
-          ((cokernel.π (tateH0Norm S.X₃)).hom
-            ((groupCohomology.H0Iso S.X₃).inv.hom z1)) := by
-    simp only [CFT.Cup.tateH0Class, CFT.Foundations.tateH0ToTateZero,
-      ModuleCat.hom_comp, LinearMap.comp_apply]
-  -- Fold the seam equation into `iso.hom (TateCohomology.δ (1̄)) = [σ ↦ σ-1]`.
-  rw [← hclass, key] at happ
-  -- Conclude via injectivity (monomorphism) of the comparison iso.
-  have hinj : Function.Injective
-      ⇑(CFT.Foundations.tateCohomologyIsoGroupCohomology (splitAugIdeal (G := G)) 1).hom.hom :=
-    (ModuleCat.mono_iff_injective _).1 inferInstance
-  apply hinj
-  rw [show CFT.Cup.tateCocycleClass (splitAugIdeal (G := G)) 1 augCocycle augCocycle_mem
-        = (CFT.Foundations.tateCohomologyIsoGroupCohomology (splitAugIdeal (G := G)) 1).inv.hom
-            ((groupCohomology.π (splitAugIdeal (G := G)) 1).hom
-              (groupCohomology.cocyclesMk augCocycle augCocycle_mem)) from rfl,
-    ModuleCat.hom_inv_apply]
-  exact happ
+  -- The generic degree-0 seam computation, with `u = augCocycle`.
+  exact tateδ_zero_tateH0Class hS z1 y hy x hx _ augCocycle_mem (fun _ => rfl)
 
 /-- **`tn:cup-delta-gamma` (a), base case `n = 0`.**  The iterated connecting map
 `δ² : Ĥ⁰(H, ℤ) ⟶ Ĥ²(H, C)` sends the generator `1̄ ∈ Ĥ⁰(H, ℤ) = ℤ/#Hℤ`

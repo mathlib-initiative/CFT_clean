@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-layerevalpairingbridge-1
 title: 'Debt reduction: CFT/ProfiniteCup/LayerEvalPairingBridge.lean — 2 set_option, 3 erw: kill the quotientToInvariants
   Module-ℤ ⊗ₜ clash with applied-form rw, else annotate'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'LayerEvalPairingBridge holds 2 scoped `backward.isDefEq.respectTransparency false` markers and 3 `erw` lemma-sites
@@ -88,3 +88,35 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 3, "change": 1, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-04 (worker): DONE. Counts (grep of the module vs port/cft): set_option 2 -> 0, erw 3 lemma-sites
+  (2 lines) -> 0, change 1 -> 0. seamcheck before: 2 declared (markers), hidden ours 0; after: 0 declared, 3 hidden,
+  all upstream-only (hidden ours 0), each with a top-level `<Module>::upstream::<decl>` annotation (the two old
+  `respectTransparency=false` annotations replaced). GATE PASS (`PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`),
+  full `lake build` green, sigdiff `rule 5 OK`.
+  Root cause was NOT the `Module ℤ` carrier clash the filing assumed: the trace of the failing `rw` says "target
+  expression is not type-correct under the implicit transparency" because the *statement* passes
+  `Cup.evalPairing M C : (ihom M).obj C ⊗ M ⟶ C` where `homRep M C ⊗ M ⟶ C` is expected (and likewise the RHS
+  `evalPairing (M^V) (N_V C)` has source `(ihom _).obj _ ⊗ _` vs the LHS's `homRep _ _ ⊗ _`); these agree only after
+  unfolding Mathlib's `CategoryTheory.ihom`. Every `rw` motive containing that subterm fails at `.implicit`.
+  Fix: new theorem `layerEvalPairing_bridge_of_pairing` with abstract pairings `p : homRep M C ⊗ M ⟶ C`,
+  `q : homRep (M^V) (N_V C) ⊗ M^V ⟶ N_V C` and pure-tensor hypotheses `hp`/`hq`; its proof is all plain `rw`, no marker,
+  no `change`. `layerEvalPairing_bridge` is the term instantiation at the two `evalPairing`s with
+  `Cup.evalPairing_hom_tmul` (the ihom crossing now sits in one application: RELOCATED, annotated upstream).
+  Per site: (1) marker on layerEvalPairing_bridge -> removed, relocated to upstream hidden seam (ihom, Rep.ihom);
+  (2) erw tensor_apply -> plain rw in the aux; (3)/(4) erw evalPairing_hom_tmul x2 -> replaced by `hp`/`hq` rewrites,
+  evalPairing_hom_tmul used as a term at the instantiation; (5) marker on profiniteLayerCup_evalPairing_bridge ->
+  removed: only `simpa only [Category.comp_id] using h` needed it (simp's reducible closing check); `exact h` after the
+  existing `rw … at h` closes without the marker; relocated to upstream hidden seam (ihom). The soft `change` went with
+  the rewrite chain. The private `instSubmoduleModuleLEPB` local instance is still load-bearing (removing it: "synthesized
+  type class instance is not definitionally equal" at `TensorProduct.ext'`) -- kept.
+  Lessons:
+  - Next time a `rw` fails on a goal built from a statement that feeds `Cup.evalPairing A C` (typed at `(ihom A).obj C`)
+    into a slot typed at `homRep A C`, read the "not type-correct under the implicit transparency" note before blaming
+    instances: generalise the pairing into a hypothesis-carrying lemma (`p`, `hp : p.hom (f ⊗ₜ m) = …`) and instantiate;
+    the whole proof becomes plain `rw` and only the one-term instantiation crosses `ihom`.
+  - Watch for `simpa … using h` as the sole reason for a whole-theorem `respectTransparency` marker: simp's closing check is
+    reducible; when `h` already has the goal's shape, `exact h` (default defeq) needs no marker.
+  - The same idiom should free `LayerEvalPairingBridgeSwappedAlpha.layerEvalPairing_bridge_braided` (same annotation
+    note, same marker + two erw) and the evalPairing consumers in `LayerEvalPairingBridgeTorsion`; not done here (scope).
+

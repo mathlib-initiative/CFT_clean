@@ -1,0 +1,108 @@
+schema_version: '1'
+id: port-debt-foundations-tatecorgroupiso-1
+title: 'Debt reduction: CFT.Foundations.TateCorGroupIso — 7 set_option, 0 erw: tag 3 relabel wrappers, then drop-or-upstream-annotate
+  the cross-shape flags'
+status: open
+priority: default
+depends_on: []
+summary: 'Landed module carries 7 scoped core set_options (6 backward.isDefEq.respectTransparency=false + 1 maxHeartbeats=400000),
+  0 erw, 7 change. CORRECTED framing: none of these is a hidden-ours seam — every CFT def in the 937/984 simp-only lists (tateCor,
+  tateRes, restrictedTateComplex, restrictedTateComplexHomologyIso, tateCohomologyCoindIso) and in the 281 proof (restrictedCor,
+  relabelTate, coindResTrace) is ALREADY @[implicit_reducible]+tagged or verdicted; _root_.tateCohomology is Mathlib''s. Highest
+  honest yield (Group A) is tagging the three truly-untagged in-module transparent wrappers coindRelabelIso (178), coeffRelabelYonedaIso
+  (444), restrictedHomComplexRelabelIso (470), each @[implicit_reducible] + a dashboard/definitions verdict. Groups B/C then
+  attempt flag removal and, where the residual is the Mathlib up-ℤ/(down ℤ).symm homology-object reshape, keep the flag with
+  an upstream annotation. Guardrails: hidden ours stays 0, change count ≤ 7, sigdiff rule 5 OK, and the inherited file-level
+  Fintype.ofFinite (line 48) and section-local [instance 10000] (line 712) are not touched.'
+description: |
+  ## Debt reduction — `CFT/Foundations/TateCorGroupIso.lean` (landed; task `port-debt-foundations-tatecorgroupiso-1`)
+
+  Read every file through git on `port/cft` only (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`). Do not read the working tree and do not modify anything except as this task directs.
+
+  ### Counts BEFORE (measure again at the end)
+  - **set_option (scoped core, NOT linter.*): 7** — 6 × `backward.isDefEq.respectTransparency false` (lines 281, 541, 592, 713, 937, 984) + 1 × `maxHeartbeats 400000` (line 716). All 7 use `… in` (there is no file-level core `set_option`).
+  - **erw: 0.**
+  - **change: 7** (lines 172, 210, 218, 422, 426, 538, 746) — all honest value-level `change`s; this number must NOT rise.
+  - Inherited `attribute [local instance] Fintype.ofFinite` at **line 48** — inherited file-level debt (PORT_STANDARD §3 rule 1, 2026-09-30): **do NOT clear it.** Section-local `attribute [local instance 10000] Fintype.ofFinite` at **line 712** (inside the `section` opened at 711) — load-bearing (guards non-defeq Fintype data across the splice): **do NOT touch it.** **Add NO new file-level option / `attribute [local instance]`.**
+
+  ### Edison's principle (2026-10-03, TechDebt Part III §F40)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules — **and reduction is NOT hiding the debt.** A site counts as reduced only when the `set_option … in` line is *gone* AND the proof is honest at the standard transparency.
+
+  ### The no-hiding test (five bullets)
+  1. **Flag gone, proof honest.** A flag is reduced only when the `set_option … in` line is deleted and the build is green at standard transparency — never swapped for a `change`/`show`-only bridge.
+  2. **`change` must not rise.** The dashboard counts `change` as soft debt; before = 7, after ≤ 7.
+  3. **No swaps/relocations.** No flag↔`erw` swap, no marker moved onto a definition, no file-level option, no `sorry`.
+  4. **No self-unfold that leaves a hidden ours seam.** `hidden ours` stays 0 (it is already 0); never `simp`/`unfold` our own def so seamcheck reports a hidden `ours` row.
+  5. **No statement/hypothesis change.** `python3 scripts/port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`.
+
+  Every site that STAYS ends with a recorded reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts. §F40 is explicit that inherited `Foundations.*` modules carry hundreds of markers with no annotation, and closing that gap is part of the task even where nothing can be removed.
+
+  ### CORRECTED framing — read before touching anything
+  - **There is no hidden-ours seam in this module.** Every CFT def in the `simp only` lists at **937** (`tateCor` — tag at TateChangeOfGroup.lean:738, def :731; `restrictedTateComplex` tag :125; `restrictedTateComplexHomologyIso` tag :527; `tateCohomologyIsoOfCompatiblePair` tag TateGroupIso.lean:242) and **984** (`tateRes` tag :656; `tateCohomologyIsoOfCompatiblePair` tag :242) is ALREADY `@[implicit_reducible]` with a **'tagged'** verdict; `_root_.tateCohomology` is **Mathlib's** def (no `def tateCohomology` exists anywhere in the CFT tree, it is always written `_root_.tateCohomology`). By PORT_STANDARD §3 rule 2 a tagged def is no longer a seam, so those `simp only`s cannot produce or mask a hidden-ours seam. The `respectTransparency` flags at 937/984 are load-bearing for the Mathlib homology-object / `up ℤ`/`(down ℤ).symm` **reshape** defeq across the bridge — exactly like 713/716. (Note: `tateCohomologyCoindIso` — tag :436 — is used at 937 in the `refine congrArg … / calc` tail `(tateCohomologyCoindIso …).inv`, not in the literal `simp only` list; it is tagged, so the no-hidden-ours conclusion is unchanged.)
+  - **Site 281**: `restrictedCor` (tag TateChangeOfGroup.lean:276) and `relabelTate` (tag TateGroupIso.lean:131) are already `@[implicit_reducible]`+tagged; `relabelTateIso` (tag :182) and `tateComplexIsoOfCompatiblePair` (tag :200) are tagged; `coindResTrace` has verdict **'api-lemma'** and the proof already consumes it honestly via `hkey := coindResTrace_comp_coindRelabelIso e φ H₂` and `hmc := ((tateComplexFunctor k G₁).map_comp _ _).symm`. So `simp only [… restrictedCor]` is **not** a hidden-ours seam; if the flag does not drop, the residual is Mathlib's `tateComplexFunctor` / `HomologicalComplex.homologyMap_comp` / `CategoryTheory.Functor.map_comp` object identification → `upstream` annotation. A junction lemma is **unnecessary** — do not propose one as a hidden-seam fix.
+  - **Do NOT** assert "seamcheck `needs_ours` drops tateCor/tateRes/restrictedTateComplexHomologyIso". Already-`@[implicit_reducible]` defs never appear in `needs_ours`, so that check proves nothing. The real invariant to assert is: **hidden ours = 0** (already true) AND **the flag's residual load-bearing set is Mathlib-only** (which justifies the `upstream` annotation).
+  - **`compatiblePairSubCoeffIso`** (def 71) IS in this module and DOES have a verdict (**'difficult'** — a bundled `Iso` structure literal built through `Rep.homEquiv.symm`; a what-if tag rebuilds the tree for no cleared seam). Do not force-tag it; only record the attempt.
+
+  ### Which in-module defs may and may not be tagged (Group A boundary)
+  Six defs live in this module: `compatiblePairSubCoeffIso` (71, verdict difficult), `coindRelabelEquiv` (128), `coindRelabelIso` (178), `coeffRelabelHomEquiv` (389), `coeffRelabelYonedaIso` (444), `restrictedHomComplexRelabelIso` (470). Only **three** are truly-untagged **transparent wrappers** and are Group A:
+  - `coindRelabelIso` (178) = `Rep.mkIso (coindRelabelEquiv …)` — iso relabel wrapper;
+  - `coeffRelabelYonedaIso` (444) = `NatIso.ofComponents …` over `coeffRelabelHomEquiv` — natiso wrapper;
+  - `restrictedHomComplexRelabelIso` (470) = `… ≪≫ …` composite — iso composite wrapper.
+
+  **Do NOT tag `coindRelabelEquiv` (128) or `coeffRelabelHomEquiv` (389).** Both are bundled structure-literal equivs (`Representation.Equiv.mk {…}` / `≃ₗ[k]` with `toFun/invFun/map_add'/map_smul'/left_inv/right_inv` proof fields), exactly the non-wrapper shape that gave `coindResTrace` an 'api-lemma' verdict and `compatiblePairSubCoeffIso` a 'difficult' verdict — PORT_STANDARD §5 licenses `@[implicit_reducible]` for transparent wrappers only. **Caveat for Group B:** site 541 unfolds `coeffRelabelHomEquiv` (389) **directly** (its statement and proof use `coeffRelabelHomEquiv … .symm`), so tagging `coeffRelabelYonedaIso` (444) may not drop 541's flag. If 541's residual turns out to be `coeffRelabelHomEquiv` unfolding, the honest outcome is either an `upstream` annotation (Mathlib adjunction/linearYoneda residual) or an api-lemma verdict on `coeffRelabelHomEquiv` — never a force-tag.
+
+  ### Annotations to consult (`dashboard/annotations.json`)
+  - **0 ACTIVE top-level annotations** for this module (verified).
+  - The `occurrences` key carries **7 nested entries** for this module keyed `CFT.Foundations.TateCorGroupIso::<opt>::<decl>` — 6 `transparency-drift` (`note: derived-from-file-level`, `difficulty: L`, `test_now: false`) mapping to the 6 respectTransparency sites, and 1 `perf-timeout` (`maxHeartbeats=400000::tateCohomologyCoindIso_relabel_naturality`, `difficulty: M`). **Read the maxHeartbeats entry's analysis of the up-ℤ/(down ℤ).symm cross-shape cost.** These are analysis, not active annotations — the entries and the file's own comments (≈792 "rw/simp choke on the standard/functor complex seam; elaboration under respectTransparency absorbs it", 831-833 up-ℤ/(down ℤ).symm cross-shape seam) warn that a bare removal test on the L-difficulty sites fails; do not burn a build on one without the up-ℤ mirror-lemma restructuring.
+
+  ### Inventory (7 set_option sites)
+  | line | decl | kind | group |
+  |---|---|---|---|
+  | 281 | restrictedCor_comp_tateComplexIsoOfCompatiblePair | respectTransparency=false | B |
+  | 541 | resCoindYonedaIso_coindRelabelIso_relabelComponent | respectTransparency=false | B |
+  | 592 | tateComplexCoindHomIso_relabel_compat | respectTransparency=false | B |
+  | 713 | tateCohomologyCoindIso_relabel_naturality | respectTransparency=false | C |
+  | 716 | tateCohomologyCoindIso_relabel_naturality | maxHeartbeats 400000 | C |
+  | 937 | tateCor_comp_tateCohomologyIsoOfCompatiblePair | respectTransparency=false | C |
+  | 984 | tateRes_comp_tateCohomologyIsoOfCompatiblePair | respectTransparency=false | C |
+
+  ### Grouped plan (ordered by expected yield; A first — it both lands guaranteed value and may unlock B)
+  - **Group A (highest yield — definition fix, guaranteed value).** Tag the three truly-untagged in-module transparent wrappers; each has (or trivially gets) an `@[simp]` rfl spelling lemma and has NO verdict today:
+    - `coindRelabelIso` (def 178; spelling lemma `coindRelabelIso_hom_apply` at 185, `:= rfl`),
+    - `coeffRelabelYonedaIso` (def 444; components reduce via `coeffRelabelHomEquiv`; add a `@[simp]` rfl spelling lemma only if a consumer needs a syntactic form),
+    - `restrictedHomComplexRelabelIso` (def 470; spelling lemma `restrictedHomComplexRelabelIso_hom_f_apply` at 496, `:= rfl`).
+    For each: add `attribute [implicit_reducible] <def>` at its definition site **in this module** (a separate `attribute` command so the declaration header stays byte-identical for sigdiff) and write `dashboard/definitions/CFT.Foundations.<def>.json` (verdict `tagged`, `task: port-debt-foundations-tatecorgroupiso-1`, `date: 2026-10-05`, following the `CFT.Foundations.restrictedCor.json` shape: `definition`/`verdict`/`tried[]`/`reason`/`wrapper`). Record the `compatiblePairSubCoeffIso` (71) 'difficult' re-measure without tagging it. Do NOT tag `coindRelabelEquiv` (128) or `coeffRelabelHomEquiv` (389). `lake build CFT.Foundations.TateCorGroupIso` + seamcheck after; assert hidden ours = 0.
+  - **Group B (medium yield — real flag-drop chance).** 281/541/592 are single-theorem `respectTransparency` flags on chain-square lemmas that unfold the Group-A wrappers. After Group A, retest removal by deleting each `set_option … in` and running `lake build CFT.Foundations.TateCorGroupIso`. Drop what drops; for any that stays, the honest residual is Mathlib-only — keep the flag and add an `upstream` annotation (281: `CategoryTheory.Functor.map_comp` / `tateComplexFunctor` / `HomologicalComplex.homologyMap_comp`; 541: `CategoryTheory.Adjunction` / `linearYoneda` naturality via `resCoindYonedaIso.inv.naturality` / `Functor.map`; 592: `NatIso.mapHomologicalComplex` + the `(down ℤ).symm` reshape / `tateComplexStandardHomIso`). Keep 592's term-mode `Category.assoc _ _ _` splice as-is unless it compiles without the flag. Never a junction lemma presented as a hidden-seam fix. If 541 still needs `coeffRelabelHomEquiv` unfolding, prefer an api-lemma verdict or `upstream` annotation over any force-tag.
+  - **Group C (low yield — annotate-or-drop, like 713/716).** 713 (central five-factor term-mode set/calc splice) + its `maxHeartbeats` 716 sit on `tateCohomologyCoindIso_relabel_naturality`; 937/984 are the top-level `tateCor`/`tateRes` naturality lemmas. All four are load-bearing for the Mathlib homology-object `up ℤ`/`(down ℤ).symm` reshape; none is a hidden-ours seam. Attempt removal once Group A is in; expect them to stay (occurrences block + in-file comments). For each flag that stays, add an `upstream` annotation naming the `(down ℤ).symm` `mapHomologicalComplex` reshape + `HomologicalComplex.homologyMap_comp` / `tateComplexFunctor` / `CompleteResolution.homologyIsoOp` / `tateComplexStandardHomIso` object identification. For **716 (maxHeartbeats)** reduction means a genuinely cheaper proof (Part II §13 up-ℤ mirror lemmas, as `TateResCorBridge`'s `homologyIsoOp_restricted_std_hom_eq_homologyMap_up` does) — or keep with a `perf-timeout` annotation; re-measure after 713's `respectTransparency` flag is gone (strict transparency should cut, not raise, the unfolding cost). Do NOT merely trim/bump the number.
+
+  ### Procedure
+  1. **Read** TechDebt.md **Part II** §8 (Defeq & transparency, header @ line 933), §9 (set_option placement, @ 1611), §10 (erw, @ 1638), §13 (proof golf, @ 1851), §14 (sweeping scoped set_options, @ 2149); **Part III §F40** (@ 5826, the policy); and PORT_STANDARD.md §3 (@ 111; per-definition budget ≤ 25 tool calls per definition; rule 1 inherited file-level options; rule 2 a tagged def is not a seam; rule 6 delete a marker *with* its annotation) and §5 (@ ~196; `@[implicit_reducible]` allowed only for transparent wrappers).
+  2. **Read the dashboard data**: the 7 `occurrences` entries for this module (esp. the maxHeartbeats analysis) and the verdicts cited above (`compatiblePairSubCoeffIso` difficult; `coindResTrace` api-lemma; `restrictedCor`/`relabelTate`/`relabelTateIso`/`tateComplexIsoOfCompatiblePair`/`tateCohomologyIsoOfCompatiblePair`/`tateCor`/`tateRes`/`restrictedTateComplex`/`restrictedTateComplexHomologyIso`/`tateCohomologyCoindIso` tagged).
+  3. **Work group by group, Group A first.** Stay within the per-definition budget (≤ 25 tool calls per definition).
+  4. **After each group**: `lake build CFT.Foundations.TateCorGroupIso`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.TateCorGroupIso`; read `hidden`/`declared`. Assert **hidden ours = 0** and that each retained flag's residual load-bearing set is **Mathlib-only** (do NOT assert that already-tagged defs leave `needs_ours` — they never appear there).
+  5. **Verdicts**: one file per tagged def under `dashboard/definitions/`, `task: port-debt-foundations-tatecorgroupiso-1`, following `CFT.Foundations.restrictedCor.json`'s shape.
+  6. **`python3 dashboard/tools/sweep_erw.py`** only AFTER tags land (0 erw here, so a no-op — but keep the ordering rule).
+  7. **Before reporting**, run the gate as the orchestrator does — `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (TechDebt §F42) — and `python3 scripts/port_gate_check.py sigdiff port/cft` for `rule 5 OK`.
+
+  ### Exit criteria
+  - Module green (`lake build`); **GATE PASS** (cache=none gate).
+  - **hidden ours = 0.**
+  - **set_option/erw counts strictly lower OR** every remaining site carries a cause the ledger holds (`upstream` naming the Mathlib decl, or `construction` whose defs have verdicts).
+  - **`change` count not higher** (≤ 7).
+  - **`sigdiff` prints `rule 5 OK`.**
+  - Notes record before/after counts, a per-site outcome table (dropped / kept+annotated / untested), and a **Lessons** block.
+  - The inherited `Fintype.ofFinite` file-level instance (line 48) and the section-local `[instance 10000]` (line 712) are untouched; no new file-level option added.
+
+  ### If a session runs out
+  Commit Group A (wrapper tags + verdicts) — it lands independent value even if no downstream flag drops. Record each site's exact state in notes; leave the `occurrences` analysis intact; hand off the per-site outcome table so the next session resumes at the first untested site. **Never leave a site half-done** (flag removed but build red) — if the budget runs out mid-site, revert that site to flag + `upstream`/`perf-timeout` annotation so the module stays green and the ledger holds a reason.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/TateCorGroupIso.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 7, "erw": 0, "change": 7, "respectTransparency": 6, "heartbeats_or_recdepth": 1}.

@@ -7394,6 +7394,17 @@
   ],
   "note": "Declared by its (inherited, measured) heartbeat marker only; no transparency flag. seamcheck could not minimise this row (captured=false: its minimisation hits the harness's 400000-heartbeat limit at `isDefEq`), so the recorded set is an unminimised superset and the gate does not judge it. The degree-0 clause goes through `tateZeroπ` and the helper lemmas `tateZeroπ_eqToHom_fintype` / `tateZeroπ_comp_tateLayerResCast` (`tateLayerResCast` is `@[implicit_reducible]`). `layerBridgeTateHom` is now `@[implicit_reducible]` (verdict tagged, this task) and has left the recorded set (.lake/seams-r2-after.json). Verdicts: deflationTateZero, layerBridgeCoeffIncl, layerBridgeCoeffLin, layerBridgeEquiv api-lemma; tateLayerRelabelIso difficult (port-profinitecohomology-l09-1). Task port-profinitecohomology-l21-1."
  },
+ "CFT.ProfiniteCup.Basic::backward.isDefEq.respectTransparency.types=false::tateH0ToTateZero_comp_tateCohomologyZeroIso_hom": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck .lake/seams1.json, task port-debt-profinitecup-basic-1: declared, captured, needs_ours = []). First failing ARG: `HomologicalComplex.homologyIsoSc' (tateComplex A) (-1) 0 1` (type `(tateComplex A).homology 0 ≅ _`) where the unfolded `tateCohomologyIsoNormQuotient` / `tateCohomologyZeroIso` are declared on `tateCohomology A 0 = (tateCohomologyFunctor 0).obj A`; only unfolding Mathlib's plain `def tateCohomologyFunctor` relates them, and Mathlib has no `obj` API for it. Without the flag the first `simp only [Iso.trans_hom, Iso.trans_inv, ...]` fails (`Did not find an occurrence of the pattern Iso.hom ?f ≫ ?g = Iso.hom ?f ≫ ?g'`, target not type-correct at `.implicit`). The later chase crosses Mathlib's `ofHasKernelOfHasCokernel` (`.K`/`.H` vs `kernel _`/`cokernel _`, exposed by unfolding `homologyIsoCokernelLift`, which has no API lemmas upstream) and `moduleCatLeftHomologyData` (`.H` vs `of (ker ⧸ range)` in `π_moduleCatCyclesIso_hom`); the five `erw` lemma-sites that crossed them were removed by stating `hci`/`hπ` in the goal's spelling. Fix upstream: `@[simps obj]`/an `obj` iso for `tateCohomologyFunctor`, and `homologyπ_comp_homologyIsoCokernelLift_hom`-style API for `homologyIsoCokernelLift`.",
+  "task": "port-debt-profinitecup-basic-1",
+  "date": "2026-10-05"
+ },
  "CFT.ProfiniteCup.Basic::backward.isDefEq.respectTransparency=false::cupCoeff_infTransCoeffIso_tensorCoeff_id": {
   "cause": "construction",
   "needs": [

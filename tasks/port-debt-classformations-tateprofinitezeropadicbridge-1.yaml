@@ -1,0 +1,91 @@
+schema_version: '1'
+id: port-debt-classformations-tateprofinitezeropadicbridge-1
+title: 'Debt reduction: CFT.ClassFormations.TateProfiniteZeroPadicBridge — 5 set_option, 3 erw: cheaper heartbeat proofs +
+  kill the ℤ_p Add-diamond erw'
+status: open
+priority: default
+depends_on: []
+summary: 'Landed module has 5 scoped core set_options (4x maxHeartbeats 400000, 1x synthInstance.maxHeartbeats 80000) and
+  one erw line with 3 map_add lemmas (3 sites); change=2. Every CFT def on these paths is already tagged/api-lemma''d (task
+  port-classformations-l31-2), so hidden-ours is 0 and the flags are pure heartbeat/synthInstance cost — the only honest lever
+  is a genuinely cheaper proof (F40). Plan: restate the site-1 close syntactically, kill the ℤ_p Add-instance-diamond erw
+  by bundled-hom extensionality, localise the two rw-chain kabstracts, pin the synthInstance carrier instances, and either
+  cheapen or measure-and-annotate the deep assembly close. Any site that must stay keeps the flag only with a measured minimal
+  budget and an upstream/construction annotation.'
+description: |
+  # Debt-reduction task: `CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean`
+
+  **Task id:** `port-debt-classformations-tateprofinitezeropadicbridge-1`
+  **Module:** `CFT.ClassFormations.TateProfiniteZeroPadicBridge` (1520 lines, landed; integration branch `port/cft`)
+  **Read everything through git:** `git -C /home/edison/workspace/CFT_clean show port/cft:<path>` — never the working tree, never modify through it.
+
+  ## Counts before (verify with `grep -c`, ignore `linter.*`)
+  - **set_option core (non-linter): 5** — all heartbeat-family: `maxHeartbeats 400000` on lines **914, 1258, 1390, 1433**; `synthInstance.maxHeartbeats 80000` on line **1033**.
+  - **erw: 3** — one `erw [...]` on line **1375** with three `map_add` lemmas; the dashboard counts each lemma as one site.
+  - **change: 2** — lines **418, 458** (soft debt; this number must NOT rise).
+  - **respectTransparency / respectTransparency.types / maxRecDepth: 0.**
+
+  ## Edison's principle (2026-10-03, F40, one sentence)
+  Porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and a site is reduced only when the line is **gone and the proof is honest at the standard transparency** — reduction is **not** hide the debt.
+
+  ## The no-hiding test (five bullets — a "reduction" that does any of these is rejected)
+  1. No `change`/`show`-only bridge standing in for a flag (`change` is soft debt; the count must stay **2**).
+  2. No `erw`↔flag swap, and no `respectTransparency` flag substituted for a heartbeat/synthInstance flag.
+  3. No moving a marker onto a definition (def-level markers are §P3 debt) and no `simp`/`unfold` of our own `def` that seamcheck then reports as a hidden `ours` seam.
+  4. No file-level option, no `sorry`/`admit`/`axiom`.
+  5. No statement or hypothesis change — `scripts/port_gate_check.py sigdiff` (rule 5) on the module must print **`rule 5 OK`**.
+
+  For `maxHeartbeats`/`synthInstance.maxHeartbeats` the only honest lever is **a genuinely cheaper proof** (measured minimal budget). A site that cannot be cheapened within budget may **stay**, but only with a ledger reason: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions have verdicts — plus the measured minimal budget in the note.
+
+  ## Why this module is pure heartbeat/instance cost (important context)
+  Task `port-classformations-l31-2` (and earlier `-l01-7`, `-l30-1`, `-l01-2`) already **tagged every CFT definition** on these proof paths `@[implicit_reducible]` — `kerPrimaryQuotEquiv`, `invLimEquivOfCofinal`, `invLimPadicFiltMap`, `invLimPrimaryMap`, `invLimKerPrimaryMap`, `tateProfiniteMapPZero`, `padicZeroTensorBridge`, `tateProfiniteZeroPSylow_padic_bridge`, `tensorPadic_equiv_invLim_padic`, `abelianProfinitePSylow`, `primaryComponentMap` — or gave them api-lemma verdicts (`normPadicCofinalEquiv`, `tateProfiniteZero_padic_addEquiv`, `invLimPrimary`). So **hidden-ours is already 0** and there are **no `respectTransparency` flags**. The 5 remaining flags are not transparency seams; they are kabstract/isDefEq/instance-search cost over the nested `invLim`/`invLimPrimary`/`QuotientAddGroup`/`abelianProfinitePSylow`/tensor carriers. The module's one existing annotation (`…::upstream::tateProfiniteZero_padic_addEquiv_naturality`) is a Mathlib `Module ℤ` transport hidden seam, roadmap only — leave it.
+
+  ## Inventory (read the proof at each site before touching it)
+
+  | Line | Declaration | Kind | Why the flag is there | Honest approach | Avoid |
+  |---|---|---|---|---|---|
+  | 914 | `invLimPrimary_equiv_invLim_ker_naturality` | maxHeartbeats 400000 | Closing `exact kerPrimaryQuotEquiv_symm_naturality …` does an `isDefEq` unfolding `kerPrimaryQuotEquiv.symm` over the invLim/invLimPrimary carriers per layer `l`. Comment: passes at default 200000, fails at 150000 → §12 headroom bump. | Restate `kerPrimaryQuotEquiv_symm_naturality` / add a component apply-lemma at the exact post-`rw` spelling so the close is a plain `rw`/`exact` with a small local match; bisect budget; drop the flag only if the final text compiles at `maxHeartbeats 150000` (§12). **Highest yield.** | change/show bridge; respectTransparency swap; marker on the def |
+  | 1033 | `invLimEquivOfCofinal_naturality` | synthInstance.maxHeartbeats 80000 (`other`) | The term `invLimEquivOfCofinal_naturality_general …` triggers deep `AddCommGroup` synthesis over the nested invLim/QuotientAddGroup/kerPrimary/range carriers. | `haveI`/`letI` (or `@`) the expensive instances in a `have` before the term (body only, no signature change); bisect synthInstance budget; drop the flag only if it compiles at `synthInstance.maxHeartbeats 15000` (§12, 75% of the 20000 default). | `attribute [instance]`; file-level option; statement change |
+  | 1258 | `normPadicCofinalEquiv_normFiltration_naturality` | maxHeartbeats 400000 | Long `rw` chain (`normPadicCofinalEquiv_apply`×2 + three factor-square `_apply` lemmas); `kabstract` searches the invLim/invLimPrimary carriers; timed out at default even with the old `unfold`. | Localise each rewrite (`rw [show … from <apply lemma>]`/`conv`) or collapse into one composite apply-lemma at the goal spelling; bisect; drop the flag only if it compiles at `maxHeartbeats 150000` (§12), else annotate. | change/show; respectTransparency swap |
+  | 1390 | `tateProfinitePadicZero_invLimPrimary_addEquiv_naturality` | maxHeartbeats 400000 | `rw` chain through `…_eq`×2 + `AddEquiv.trans_apply`×2 + bridge/symm/apply lemmas unifies over the big `ℤ_[p] ⊗ A^G` / `A^G ⊗ ℤ_[p]` tensor carriers. | Localise tensor-carrier rewrites / one composed apply-lemma; bisect; drop the flag only if it compiles at `maxHeartbeats 150000` (§12), else annotate. | change/show; erw swap |
+  | 1433 | `tateProfiniteZeroPSylow_padic_bridge_naturality` | maxHeartbeats 400000 | Terminal `(congrArg … step12).trans ((AddEquiv.symm_apply_eq …).mpr h3.symm)` does isDefEq over deeply nested abelianProfinitePSylow/invLim/invLimPrimary carriers. ~55-line assembly. | Rebuild `step12`/`h3` so the terminal step is syntactic (`rw [AddEquiv.symm_apply_eq]`/`exact` matching their spelling); drop the flag only if it compiles at `maxHeartbeats 150000` (§12). **Lowest yield — attempt last; measure-and-annotate if intractable.** | change/show; respectTransparency swap |
+  | 1375 | `padicZeroTensorBridge_naturality` (add case) | erw ×3 (`map_add (tateProfiniteMapPZero …).hom`, `map_add (padicZeroTensorBridge B p)`, `map_add (padicZeroTensorBridge A p) x z`) | In `| add x z hx hz =>` the three `map_add`s bridge an Add-instance diamond on the `ℤ_[p]` factor (restrictScalars vs module Add); plain `rw` fails 'did not find pattern' and can't infer the map, so names pin the occurrence. | Remove the whole `add` branch via bundled-hom extensionality (`TensorProduct.ext'`/`LinearMap.ext`, content only in the `tmul` arm) so all three erw vanish; fallback: @[simp]/rfl junction lemma for the Add identification or map_add apply-lemmas at the goal spelling so plain `rw` matches. `sweep_erw.py` only AFTER. | change/show into reduced Add form; erw↔flag swap |
+
+  ## Grouped plan (ordered by expected yield)
+  - **Group A — line 914.** Syntactic site-1 close (highest yield; the flag is only headroom).
+  - **Group B — line 1375.** Kill the ℤ_[p] Add-diamond erw by bundled-hom extensionality (or an Add-junction lemma); then `sweep_erw.py run --files CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean` to demote what it freed, and read the verdict.
+  - **Group C — lines 1258 & 1390.** Shrink the two rw-chain kabstracts (localise targets / composite apply-lemma).
+  - **Group D — line 1033.** Pin the nested-carrier instances for the synthInstance budget.
+  - **Group E — line 1433.** Cheapen the deep assembly close, else measure-and-annotate.
+
+  ## Procedure
+  1. **Read first:** TechDebt.md Part I **§8** (defeq & transparency), **§10** (erw removal recipe + per-rewrite counting), **§13** (proof golf), and **§12/§15/§17** on heartbeat budgets (§12 holds the drop-only-with-headroom rule, §15 the bisection method, §17 the kernel-cost defeq case); **§C13/§C14** (the worked maxHeartbeats case: the cost is `isDefEq`/kabstract, cured by a term-mode proof on the source lemma's own statement, sometimes by pinning a spare universe); and **PORT_STANDARD.md §3** (≤ 25 tool calls per load-bearing definition; rules 5 and 6) and **F40**.
+  2. **Work group by group**, A→E. Iterate on a scratch file (`lake env lean .lake/scratch/X.lean` importing the built module, ~3–5 s) rather than full builds; bisect every heartbeat/synthInstance minimal budget with `set_option maxHeartbeats N` / `set_option synthInstance.maxHeartbeats N` and record the number. **§12's removal rule (measured, not a guess):** drop a `maxHeartbeats` flag only if the final text compiles under `set_option maxHeartbeats 150000 in` (150000 = 75% of the default 200000), and drop a `synthInstance.maxHeartbeats` flag only if it compiles under `set_option synthInstance.maxHeartbeats 15000 in` (15000 = 75% of the default 20000); check by compiling, not from a profile. A flag whose minimal budget stays above that mark **stays**, carrying the measured minimal budget in its note plus an `upstream`/`construction` annotation.
+  3. **After each group:** `lake build CFT.ClassFormations.TateProfiniteZeroPadicBridge`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ClassFormations.TateProfiniteZeroPadicBridge`; read the hidden and declared rows — **hidden `ours` must stay 0** and the declared count must not grow by a new undeclared seam.
+  4. **Verdict files:** one `dashboard/definitions/<Fully.Qualified.Name>.json` per definition you tag or give an API lemma, task `port-debt-classformations-tateprofinitezeropadicbridge-1`. Most relevant defs are **already tagged** — cite the existing verdict (don't re-spend the 25-call budget); only write/extend a verdict for a definition you actually add an API lemma to here.
+  5. **sweep_erw** (`python3 dashboard/tools/sweep_erw.py run --files CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean`) is allowed **only after** the tags/API/junction lemmas land, to demote what they freed; then `apply` on a clean tree. An erw still present after a sweep is "rw tried and failed" evidence **only if** the run verdict says so — read it.
+  6. **Gate as the orchestrator does** when ours-bearing FAIL rows appear: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (keep the seam cache `none` — do not disable it for speed).
+
+  ## Exit criteria
+  - Module green: `lake build CFT.ClassFormations.TateProfiniteZeroPadicBridge` with 0 errors and **0 warnings**.
+  - **GATE PASS** (orchestrator gate, `PORT_GATE_SEAM_CACHE=none`).
+  - **hidden `ours` = 0** (seamcheck, before and after).
+  - set_option-core count **and** erw count **strictly lower** than 5 / 3, **OR** every remaining site is annotated with a cause the ledger can hold (`upstream` naming the Mathlib declaration, or `construction` with definition verdicts) **and** carries the measured minimal budget in its note.
+  - `change` count **not higher than 2**.
+  - `sigdiff` vs `port/cft`: **`rule 5 OK`**.
+  - Notes record: before/after `set_option`/`erw`/`change` counts (`grep -c`), seamcheck before/after (hidden `ours` 0 both), a **per-site outcome table** (line → removed / kept-with-annotation + measured budget), and `GATE PASS`.
+  - A **Lessons:** block of 1–5 bullets (feed the next finalize).
+
+  ## If a session runs out
+  Commit the green work on the task branch (never on `port/cft` directly), leave the task status **open**, and write `notes:` with the before/after counts so far, the per-site outcome to date (which flags/erw removed, which measured-and-kept), the minimal budgets measured, and the next group to attempt. A half-done group must leave the module green and the gate passing — never commit a red tree.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ClassFormations/TateProfiniteZeroPadicBridge.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 3, "change": 2, "heartbeats_or_recdepth": 5, "respectTransparency": 0}.

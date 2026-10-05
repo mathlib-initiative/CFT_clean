@@ -184,6 +184,51 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-duality-l22-1): the closing `simp only [Iso.trans_hom, Iso.symm_hom]` makes no progress without the flag: the `≪≫` composite crosses the `tateComplex.sc'` ↔ `inhomogeneousChains.sc'` object boundary, which is only definitional through Mathlib's `CochainComplex.ConnectData.cochainComplex`/`X`/`d` and `HomologicalComplex.shortComplexFunctor'`. Fix upstream: API lemmas identifying `(tateCohomologyFunctor n).obj M` with `(tateComplex M).homology n` at reducible transparency."
  },
+ "CFT.Foundations.ChangeCompat::upstream::conj_res": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "MonoidHom.mk'",
+   "Subgroup.map",
+   "Subgroup.subtype",
+   "Representation.IntertwiningMap.comp",
+   "MulEquiv.subgroupMap",
+   "MulAut.conj",
+   "Subgroup.inclusion",
+   "MulEquiv.toMonoidHom",
+   "Equiv.image",
+   "MulEquiv.submonoidMap",
+   "MulEquiv.symm",
+   "Representation.IntertwiningMap.id",
+   "EquivLike.toEquiv",
+   "LinearMap.intertwiningMap_of_isIntertwiningMap"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-changecompat-1): the scoped `respectTransparency false` flag fell; the proof is now the term `(map_comp _ _ _ _ n).symm.trans ((map_congr (by ext τ'; simp [Subgroup.coe_inclusion]) (by ext x; rfl) n).trans (map_comp _ _ _ _ n))`, no `rw`/`change`/`erw`. seamcheck still fails the `.implicit` re-check on Mathlib-only constants (the `needs` list above): the STATEMENT passes `𝟙 (Rep.res (conjSubgroup V σ).subtype A)` where `groupCohomology.map (Subgroup.inclusion _)` expects a map out of `Rep.res (Subgroup.inclusion _) (Rep.res (conjSubgroup H σ).subtype A)`, i.e. it relies on `Rep.res g (Rep.res f A) ≡ Rep.res (f.comp g) A` definitionally, which needs the listed Mathlib group-hom chain (`Subgroup.inclusion`, `MulEquiv.subgroupMap`, `MulAut.conj`, …) and intertwining-map structure to unfold. Without the flag the old `rw [← groupCohomology.map_comp]` fails (`target expression is not type-correct under the implicit transparency level`). Upstream: reducible group-hom/intertwining-map plumbing behind `Rep.res` composition would remove it; nothing in CFT can (statement fixed by port-source).",
+  "task": "port-debt-foundations-changecompat-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.ChangeCompat::upstream::cor_comp_inf": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-changecompat-1): the scoped `respectTransparency false` flag (old cause `port-defeq-debt`) fell; after `rw [← homologyMap_corCochainMap' …]` the proof is the term `((congrArg (· ≫ _) (homologyMap_comp _ _ n).symm).trans (homologyMap_comp _ _ n).symm).trans ((congrArg (homologyMap · n) (infCorCochainMap_comp_inf …).symm).trans (homologyMap_comp _ _ n))` — no `unfold groupCohomology.map`, no `rw [← homologyMap_comp]`, no `change`. The residual `.implicit` failure has load-bearing set `[groupCohomology]` (Mathlib only): `homologyMap_corCochainMap'` equates a `homologyMap` (typed at `HomologicalComplex.homology (inhomogeneousCochains _) n`) with `cor` (typed at `groupCohomology _ n`), so rewriting `cor` into the goal composes `homologyMap`s at `groupCohomology` objects; Mathlib's plain `def groupCohomology A n := (inhomogeneousCochains A).homology n` must unfold. Upstream: `groupCohomology` as an `abbrev` (or `groupCohomology.map` stated at `homologyMap` level with a matching `groupCohomology.map_comp` for `homologyMap` composites).",
+  "task": "port-debt-foundations-changecompat-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.ChangeCompat::upstream::inf_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Rep.quotientToInvariantsFunctor",
+   "Representation.IntertwiningMap.comp",
+   "Submodule.subtype",
+   "LinearMap.codRestrict"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-changecompat-1): the scoped `respectTransparency false` flag fell; the proof is now the term `(map_comp _ _ _ _ n).symm.trans ((map_congr (by ext x; rfl) (by ext x; rfl) n).trans (map_comp _ _ _ _ n))`, no `rw`/`change`/`erw`. seamcheck still fails the `.implicit` re-check with a Mathlib-only load-bearing set: the STATEMENT applies `groupCohomology.map (MonoidHom.id (G ⧸ H))` to `(Rep.quotientToInvariantsFunctor k H).map φ : (quotientToInvariantsFunctor k H).obj A ⟶ _`, where a map out of `Rep.res (MonoidHom.id _) (A.quotientToInvariants H)` is expected; the two objects agree only after Mathlib's plain `Rep.quotientToInvariantsFunctor` (and the `Rep.res (MonoidHom.id _)` coercions) unfold. Without the flag the old `rw [← groupCohomology.map_comp]` fails (`target expression is not type-correct under the implicit transparency level`). Upstream: `@[simps]`/reducible `quotientToInvariantsFunctor` obj; nothing in CFT can (statement fixed by port-source).",
+  "task": "port-debt-foundations-changecompat-1",
+  "date": "2026-10-05"
+ },
  "CFT.Foundations.CompleteResolutionTateBridgeCoind::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_homologyMap_naturality": {
   "cause": "construction",
   "needs": [],
@@ -1208,16 +1253,6 @@
  "updated": "2026-08-25",
  "critic_notes": "Overall quality is high: reasons are specific and mechanism-level throughout (no boilerplate found worth rewriting — spot-checks of cited line numbers, measured-heartbeat comments, def sites (e.g. completeStandardHomComplex at CompleteResolutionTateBridge.lean:646 with no DecidableEq binder, ChangeOfGroup's resInfCoeffIso rfl at line 617, ChangeCompat's fails-at-200000/passes-at-300000 comment) all checked out), every sampled depends_on list is a subset of the module's recomputed upstream_debt, added_by_bump attribution matches the cause taxonomy in every sampled case, and the ledger's 'ExtResolutionComparison probably genuine' verdict is correctly respected. The two defects corrected: (1) mis-assigned monoidalgebra-refactor on Tate.lean and HomologyGroupIso.lean, which have zero MonoidAlgebra tokens at HEAD and at baseline bc6ec4e; (2) a systematic policy contradiction on scoped flags shadowed by a bump file-level flag — Tate/Deflation/DimensionShift/InflationRestriction scoped entries said 'delete now (no-op)' while their own file-level annotations rely on those scoped copies as the survivor/attribution map — harmonized to the dominant keep-the-narrowing policy (20 entries). RestrictedFree's fix referenced a sibling maxHeartbeats that no longer exists (the ledger's priority-1 droppable heartbeats in RestrictedFree and DiagonalHomEquivComp are already gone from the tree). No expected key is unannotated — the merged set covers all 309 scan keys — but the scanner itself misses 8 real occurrences, so 8 keys are missing from scan AND annotations: NegativeStandardComplex.lean:13 and TateCohomologyZero.lean:15 (both original-19 file-level respectTransparency flags, the latter blast 39; skipped because '/-' embedded in a '--' line comment ('-6-4/-10') permanently desyncs generate.py's block-comment counter), Deflation.lean:6164 maxHeartbeats=400000 on tateδ_comp_deflation_negTwo (same counter bug via '-2/-1'), Shapiro.lean:1134/1186/1327 maxHeartbeats=400000 on tateCor_tateSh_eq_succ_of / tateCor_tateSh_eq_pred_aux / sh_zero (SET_OPTION_RE rejects trailing '-- comment' after 'in'), and CompleteResolutionTateBridgeCoind.lean:389-390 tactic-level 'set_option ... in rw [...]' (regex rejects trailing tactic text; would be keys ::rw::2 and ::rw::3). generate.py's scanner needs those two parsing fixes before the dashboard can claim full coverage.",
  "occurrences": {
-  "CFT.Foundations.ChangeCompat::backward.isDefEq.respectTransparency=false::cor_comp_inf": {
-   "cause": "port-defeq-debt",
-   "reason": "cor_comp_inf unfolds groupCohomology.map and rewrites ← HomologicalComplex.homologyMap_comp three times; the homologyMap occurrences in the goal carry corCochainMap'/cochainsMap composites that are only reducibly-defeq to the spellings produced by homologyMap_corCochainMap', and the final congrArg on infCorCochainMap_comp_inf leans on the same lax defeq. Today this scoped flag is shadowed by the bump's file-level flag at line 16 — it is the already-narrowed residual site that becomes load-bearing once the file-level flag goes.",
-   "fix": "Do not delete now (a no-op that loses the narrowing). When unwinding the file-level flag, keep this scoped, then retire it by restating homologyMap_corCochainMap' at the exact folded-composite spelling this goal carries (or inserting a `show` of the reduced form before each rw), so the rewrites match syntactically.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup"
-   ]
-  },
   "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_single": {
    "cause": "port-defeq-debt",
    "reason": "Load-bearing (re-measured in port-debt-foundations-completeresolutiontatebridge-1, revision 2): without the flag the proof still compiles, but only because the first `change` (through `Rep.diagonalSuccIsoFree` → `leftRegularTensorTrivialIsoFree` / `linearizeMap` / `LinearizeMonoidal.δ` / `Action.diagonalSuccIsoTensorTrivial`) then does the work of seven pruned simp arguments; the absorber test `with_implicit (change …)` at that site FAILS ('change tactic failed … is not definitionally equal to target'), so the deletion was a repair, not a removal. Flag and simp arguments restored. Mathlib has no `_apply` lemma for this iso on single generators.",
@@ -2169,90 +2204,6 @@
    "reason": "This task tagged the five CFT wrappers seamcheck named (`outerBidegreeSC`, `outerBidegR`, `outerTotalStepSC_splitting`, `singleOuterTotalIso`, `outerTrunc1TotalIso`; verdict files under dashboard/definitions/), so the load-bearing set is now Mathlib-only: Eq.mpr, HomologicalComplex₂.totalFunctor, eqToHom, eqToIso, XIsoOfEq. The flag is still load-bearing (removal: 5 `rw` failures at the `outerTruncStepTotalSES`-vs-`total` spelling, where `(totalFunctor …).obj K` meets `K.total`). The 5 `erw`s (liftCycles_i, cyclesMap_i, ι_totalDesc ×2, ιTotal_comp_total_d) all still fail as `rw` (tested this task): the goals mix `(outerTruncBicplxSES …).X₃.totalDesc` with `(singleOuter E).ιTotal` and `ShortComplex` projections of `totalFunctor` images, which `rw`'s instances-transparency keyed matching does not see through. Next step: restate `hinv`/`hspl` at the `outerTruncBicplxSES` spelling so `ι_totalDesc` fires as plain `rw`.",
    "task": "port-debt-foundations-totalcomplexquasiiso-1",
    "date": "2026-10-04"
-  },
-  "CFT.Foundations.ChangeCompat::backward.isDefEq.respectTransparency=false::inf_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `inf_naturality` needs it. The file has zero MonoidAlgebra/Finsupp involvement; its 2371 lines are eqToHom-transport and term-mode congrArg chains (conj_shiftUpIter_δ_naturality, corRes/resCor families, dcTerm_self_normal) that repeatedly unify les_δ endpoints typed via ShortComplex.X₁/X₃ against conj/res/cor endpoints typed via Rep.res, plus resFunctor.obj-vs-Rep.res instance paths. Those unifications went through under reducible transparency on v4.31 but drifted after the 1406-commit Mathlib jump, so the bump sweep dropped the file-level flag in to clear the module wholesale.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after the level-0 upstream flags (ChangeOfGroup first): delete the file-level flag and cold-rebuild CFT.Foundations.ChangeCompat alone; expect failures concentrated in the congrArg-whiskering theorems, then narrow to scoped flags on the survivors and respell them with helper lemmas that restate les_δ at Rep.res-typed endpoints so rw/exact match syntactically.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.DoubleCoset"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChangeCompat::backward.isDefEq.respectTransparency=false::conj_res": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `conj_res` needs it. The file has zero MonoidAlgebra/Finsupp involvement; its 2371 lines are eqToHom-transport and term-mode congrArg chains (conj_shiftUpIter_δ_naturality, corRes/resCor families, dcTerm_self_normal) that repeatedly unify les_δ endpoints typed via ShortComplex.X₁/X₃ against conj/res/cor endpoints typed via Rep.res, plus resFunctor.obj-vs-Rep.res instance paths. Those unifications went through under reducible transparency on v4.31 but drifted after the 1406-commit Mathlib jump, so the bump sweep dropped the file-level flag in to clear the module wholesale.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after the level-0 upstream flags (ChangeOfGroup first): delete the file-level flag and cold-rebuild CFT.Foundations.ChangeCompat alone; expect failures concentrated in the congrArg-whiskering theorems, then narrow to scoped flags on the survivors and respell them with helper lemmas that restate les_δ at Rep.res-typed endpoints so rw/exact match syntactically.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.DoubleCoset"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChangeCompat::backward.isDefEq.respectTransparency=false::conj_shiftUpIter_δ_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `conj_shiftUpIter_δ_naturality` needs it. The file has zero MonoidAlgebra/Finsupp involvement; its 2371 lines are eqToHom-transport and term-mode congrArg chains (conj_shiftUpIter_δ_naturality, corRes/resCor families, dcTerm_self_normal) that repeatedly unify les_δ endpoints typed via ShortComplex.X₁/X₃ against conj/res/cor endpoints typed via Rep.res, plus resFunctor.obj-vs-Rep.res instance paths. Those unifications went through under reducible transparency on v4.31 but drifted after the 1406-commit Mathlib jump, so the bump sweep dropped the file-level flag in to clear the module wholesale.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after the level-0 upstream flags (ChangeOfGroup first): delete the file-level flag and cold-rebuild CFT.Foundations.ChangeCompat alone; expect failures concentrated in the congrArg-whiskering theorems, then narrow to scoped flags on the survivors and respell them with helper lemmas that restate les_δ at Rep.res-typed endpoints so rw/exact match syntactically.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.DoubleCoset"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChangeCompat::backward.isDefEq.respectTransparency=false::dcTerm_shiftUpIter_δ_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `dcTerm_shiftUpIter_δ_naturality` needs it. The file has zero MonoidAlgebra/Finsupp involvement; its 2371 lines are eqToHom-transport and term-mode congrArg chains (conj_shiftUpIter_δ_naturality, corRes/resCor families, dcTerm_self_normal) that repeatedly unify les_δ endpoints typed via ShortComplex.X₁/X₃ against conj/res/cor endpoints typed via Rep.res, plus resFunctor.obj-vs-Rep.res instance paths. Those unifications went through under reducible transparency on v4.31 but drifted after the 1406-commit Mathlib jump, so the bump sweep dropped the file-level flag in to clear the module wholesale.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after the level-0 upstream flags (ChangeOfGroup first): delete the file-level flag and cold-rebuild CFT.Foundations.ChangeCompat alone; expect failures concentrated in the congrArg-whiskering theorems, then narrow to scoped flags on the survivors and respell them with helper lemmas that restate les_δ at Rep.res-typed endpoints so rw/exact match syntactically.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.DoubleCoset"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChangeCompat::backward.isDefEq.respectTransparency=false::corRes_shiftUpIter_δ_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `corRes_shiftUpIter_δ_naturality` needs it. The file has zero MonoidAlgebra/Finsupp involvement; its 2371 lines are eqToHom-transport and term-mode congrArg chains (conj_shiftUpIter_δ_naturality, corRes/resCor families, dcTerm_self_normal) that repeatedly unify les_δ endpoints typed via ShortComplex.X₁/X₃ against conj/res/cor endpoints typed via Rep.res, plus resFunctor.obj-vs-Rep.res instance paths. Those unifications went through under reducible transparency on v4.31 but drifted after the 1406-commit Mathlib jump, so the bump sweep dropped the file-level flag in to clear the module wholesale.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after the level-0 upstream flags (ChangeOfGroup first): delete the file-level flag and cold-rebuild CFT.Foundations.ChangeCompat alone; expect failures concentrated in the congrArg-whiskering theorems, then narrow to scoped flags on the survivors and respell them with helper lemmas that restate les_δ at Rep.res-typed endpoints so rw/exact match syntactically.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.DoubleCoset"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.ChangeCompat::backward.isDefEq.respectTransparency=false::resCor_shiftUpIter_δ_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `resCor_shiftUpIter_δ_naturality` needs it. The file has zero MonoidAlgebra/Finsupp involvement; its 2371 lines are eqToHom-transport and term-mode congrArg chains (conj_shiftUpIter_δ_naturality, corRes/resCor families, dcTerm_self_normal) that repeatedly unify les_δ endpoints typed via ShortComplex.X₁/X₃ against conj/res/cor endpoints typed via Rep.res, plus resFunctor.obj-vs-Rep.res instance paths. Those unifications went through under reducible transparency on v4.31 but drifted after the 1406-commit Mathlib jump, so the bump sweep dropped the file-level flag in to clear the module wholesale.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind after the level-0 upstream flags (ChangeOfGroup first): delete the file-level flag and cold-rebuild CFT.Foundations.ChangeCompat alone; expect failures concentrated in the congrArg-whiskering theorems, then narrow to scoped flags on the survivors and respell them with helper lemmas that restate les_δ at Rep.res-typed endpoints so rw/exact match syntactically.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.ChangeOfGroup",
-    "CFT.Foundations.LongExactSequence",
-    "CFT.Foundations.DimensionShift",
-    "CFT.Foundations.DoubleCoset"
-   ],
-   "note": "derived-from-file-level"
   },
   "CFT.Foundations.CompleteResolutionComparison::backward.isDefEq.respectTransparency=false::CompleteResolution.liftStep": {
    "cause": "monoidalgebra-refactor",

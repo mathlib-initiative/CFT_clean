@@ -2215,6 +2215,22 @@ theorem cupHPairing_zero_zero_eq_invariantsCup (A B C : Rep k G) (φ : A ⊗ B �
   rw [invariantsBilin_coe, ← cup00_apply_coe]
   rfl
 
+/-- `CFT.Foundations.tateH0ToTateZero_comp_tateδ`, evaluated at a class `z`, with the Tate
+connecting map at the degree `0 + 0` instead of `0`. This is the spelling `p + q` (at
+`p = q = 0`) that `IsTateCup.delta_right` and `IsTateCup.degree_zero` leave in a goal: the
+`degree_zero` clause lands in `Ĥ⁰` while the `delta_right` connecting map starts at `Ĥ^(0+0)`, and
+the two degrees agree only after unfolding `Int.add`. Stating the seam at that spelling lets the
+consumer (`tateCup_explicit_zero_one`) rewrite with a plain `rw`. -/
+-- blueprint.tex foundations:tate-les (Thm. 1.12): seam of `δ` at `0 → 1`.
+theorem tateH0ToTateZero_tateδ_zero_add_apply {S : ShortComplex (Rep k G)} (hS : S.ShortExact)
+    (z : groupCohomology S.X₃ 0) :
+    (TateCohomology.δ hS (0 + 0)).hom ((CFT.Foundations.tateH0ToTateZero S.X₃).hom z) =
+      (CFT.Foundations.tateCohomologyIsoGroupCohomology S.X₁ 1).inv.hom
+        ((groupCohomology.δ hS 0 1 rfl).hom z) := by
+  have h := congr($(CFT.Foundations.tateH0ToTateZero_comp_tateδ hS).hom z)
+  simp only [ModuleCat.comp_apply] at h
+  exact h
+
 -- Long proof (87 lines), the three questions: (1) necessary? Yes: one second-slot dimension shift
 -- (`δ`-preimage `β''`, `tateH0ToTateZero` preimage `b''`), `delta_right` of `tateCup` against
 -- `degree_zero`, and the `0 → 1` comparison of the Tate and ordinary connecting maps. (2) lemma to
@@ -2306,9 +2322,9 @@ theorem tateCup_explicit_zero_one (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
     invariantsCup A (CFT.Foundations.shiftUpShortComplex B).X₃
       (CFT.Foundations.shiftUpShortComplex C).X₃ (shiftUpPairingRight A B C φ) (a ⊗ₜ[k] b'')
     with hz
-  -- Seam for `SC` (0→1): `TateCohomology.δ (tH0 z) = (Ψ_C 1).inv (grpδ z)`.
-  have hSCseam := congr($(CFT.Foundations.tateH0ToTateZero_comp_tateδ hSC).hom z)
-  simp only [ModuleCat.comp_apply] at hSCseam
+  -- Seam for `SC` (0→1): `TateCohomology.δ (tH0 z) = (Ψ_C 1).inv (grpδ z)`, at the degree
+  -- `0 + 0` that `delta_right`/`degree_zero` leave in the goal.
+  have hSCseam := tateH0ToTateZero_tateδ_zero_add_apply hSC z
   -- Seam for `SB` (0→1): `TateCohomology.δ (tH0 b'') = (Ψ_B 1).inv (grpδ b'')`.
   have hSBseam := congr($(CFT.Foundations.tateH0ToTateZero_comp_tateδ hSB).hom b'')
   simp only [ModuleCat.comp_apply] at hSBseam
@@ -2346,14 +2362,29 @@ theorem tateCup_explicit_zero_one (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
           ((CFT.Foundations.tateH0ToTateZero A).hom a ⊗ₜ[k] β)
         from rfl]
   rw [← hDRe, ← hb'', hdze]
-  -- `erw`: `rw [hSCseam]` fails ("did not find an occurrence of the pattern
-  -- `TateCohomology.δ hSC 0 (tateH0ToTateZero (shiftUpShortComplex C).X₃ z)`": the target holds it
-  -- only up to instance unfolding); re-tested by task port-cup-l22-1-1 and by `sweep_erw.py`.
-  erw [hSCseam]
+  rw [hSCseam]
   rw [hgrpC]
   -- Collapse the `eqToHom` degree casts.
   simp only [← ModuleCat.comp_apply]
   rfl
+
+/-- `tateCup_explicit_zero_one` restated at the integer-literal degrees `(0 : ℤ)`, `(1 : ℤ)` of
+the Tate cup (instead of the casts `((0 : ℕ) : ℤ)`, `((1 : ℕ) : ℤ)`). This is the spelling that
+`IsTateCup.delta_left` produces at `p = 0`, `q = 1`, so consumers (`tateCup_explicit_pos_base`)
+rewrite with this form by a plain `rw`; the two spellings agree only after unfolding `Nat.cast`. -/
+-- blueprint.tex cup:tate-explicit (Prop. 2.14): p > 0 branch, (0,1) mixed rung
+theorem tateCup_explicit_zero_one_intDeg (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
+    (a : groupCohomology.H0 A)
+    (β : tateCohomology B ((1 : ℕ) : ℤ)) :
+    (tateCup (k := k) (G := G) A B C φ (0 : ℤ) (1 : ℤ)).hom
+        ((CFT.Foundations.tateH0ToTateZero A).hom a ⊗ₜ[k] β) =
+      (eqToHom (congrArg (tateCohomology C)
+          (by norm_num : ((0 + 1 : ℕ) : ℤ) = ((0 : ℕ) : ℤ) + ((1 : ℕ) : ℤ)))).hom
+        ((CFT.Foundations.tateCohomologyIsoGroupCohomology C (0 + 1)).inv.hom
+          (((groupCohomology.functor k G (0 + 1)).map φ).hom
+            (cupH A B 0 1 a
+              ((CFT.Foundations.tateCohomologyIsoGroupCohomology B 1).hom.hom β)))) :=
+  tateCup_explicit_zero_one A B C φ a β
 
 -- Long proof (59 lines), the three questions: (1) necessary? Yes: it identifies the `q = 1`
 -- explicit class with the `(0, 1)` rung `tateCup_explicit_zero_one` through `H0Iso` and the
@@ -2615,10 +2646,9 @@ theorem tateCup_explicit_pos_base (A B C : Rep k G) (φ : A ⊗ B ⟶ C)
   rw [hα''] at hDLe
   -- The inner shifted `(0,1)` cup is the mixed-degree base rung (cup-13-1-2-1).
   rw [← ha''] at hDLe
-  -- `erw`: `rw` fails ("did not find an occurrence of the pattern" `tateCup … ↑0 ↑1` in
-  -- `hDLe`, which holds it only up to instance unfolding); re-tested by task port-cup-l22-1-1 and
-  -- by `sweep_erw.py`.
-  erw [tateCup_explicit_zero_one (CFT.Foundations.shiftUpShortComplex A).X₃ B
+  -- `delta_left` at `p = 0`, `q = 1` emits the integer-literal degrees `0`, `1`: use the twin
+  -- `tateCup_explicit_zero_one_intDeg` stated at that spelling.
+  rw [tateCup_explicit_zero_one_intDeg (CFT.Foundations.shiftUpShortComplex A).X₃ B
     (CFT.Foundations.shiftUpShortComplex C).X₃ (shiftUpPairingLeft A B C φ) a'' β] at hDLe
   rw [groupCohomology.functor_map] at hDLe
   -- Second-slot ordinary representative.

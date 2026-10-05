@@ -179,7 +179,6 @@ lemma resCoindYonedaIso_naturality {H : Subgroup G} {B C : Rep k ↥H} (f : B �
   -- Reduce to `homEquiv_naturality_right` of `resCoindAdjunction`.
   exact ((Rep.resCoindAdjunction k H.subtype).homEquiv_naturality_right φ f).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `tateComplexCoindHomIso` in the coefficient `H`-module.**
 Packages the coinduced Tate/restricted-Hom chain isomorphism as natural in the
 coefficient `H`-module `B`.  For `f : B ⟶ C` the chain-level square commutes.
@@ -209,8 +208,7 @@ theorem tateComplexCoindHomIso_naturality {H : Subgroup G} [Fintype ↥H]
   -- Degreewise naturality of the standard bridge at `coind f`.
   have stdi := congrArg (fun t => HomologicalComplex.Hom.f t i)
     (tateComplexStandardHomIso_naturality (Rep.coindFunctor k H.subtype |>.map f))
-  simp only [HomologicalComplex.comp_f, NatTrans.mapHomologicalComplex_app_f,
-    Rep.coindFunctor_map] at stdi
+  simp only [Rep.coindFunctor_map] at stdi
   -- Coefficient-naturality of `resCoindYonedaIso` at the degree-`i` object.
   have keyi := congrArg
     (fun t => NatTrans.app t ((completeStandardResolution k G).complex.op.X i))
@@ -230,9 +228,7 @@ theorem tateComplexCoindHomIso_naturality {H : Subgroup G} [Fintype ↥H]
     exact keyi.symm
   simp only [Iso.app_inv] at keyinv
   -- Reduce the degree-`i` goal to a `ModuleCat` identity.
-  simp only [tateComplexCoindHomIso, Iso.trans_hom, Iso.symm_hom,
-    HomologicalComplex.comp_f, Iso.app_inv, NatIso.mapHomologicalComplex_inv_app_f,
-    NatTrans.mapHomologicalComplex_app_f, Rep.coindFunctor_map]
+  simp only [tateComplexCoindHomIso, Rep.coindFunctor_map]
   -- Term-mode assembly: associativity + `stdi` + `keyinv` (final defeq absorbed).
   exact (Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ _) stdi).trans
@@ -262,7 +258,6 @@ noncomputable def restrictedHomZeroπ {H : Subgroup G} [Fintype ↥H] (B : Rep k
       ((tateComplexStandardHomIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).symm ≪≫
         tateComplexCoindHomIso B).hom
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` coinduced bridge compatibility.**  The Tate degree-`0` handle
 `tateZeroπ (coind B)`, pushed through the degree-`0` homology map of the coinduced
 chain isomorphism `tateComplexCoindHomIso B`, is exactly the restricted-Hom
@@ -300,8 +295,7 @@ theorem tateZeroπ_comp_homologyMap_tateComplexCoindHomIso {H : Subgroup G}
         (Iso.hom_inv_id_assoc _ _))
   rw [restrictedHomZeroπ,
     ← CFT.Foundations.tateZeroπ_comp_homologyMap_tateComplexStandardHomIso
-      (Rep.coind H.subtype B : Rep.{u, u, u} k G),
-    Iso.trans_hom, Iso.symm_hom]
+      (Rep.coind H.subtype B : Rep.{u, u, u} k G)]
   exact ((Category.assoc _ _ _).trans
     (congrArg
       (fun x => CFT.ProfiniteCohomology.tateZeroπ
@@ -333,9 +327,8 @@ theorem tateComplexCoindHomIso_homologyMap_naturality {H : Subgroup G} [Fintype 
         ≫ HomologicalComplex.homologyMap (tateComplexCoindHomIso C).hom n
       = HomologicalComplex.homologyMap
           ((tateComplexFunctor k G).map ((Rep.coindFunctor k H.subtype).map f)
-            ≫ (tateComplexCoindHomIso C).hom) n := by
-    set_option backward.isDefEq.respectTransparency false in
-    rw [← HomologicalComplex.homologyMap_comp]
+            ≫ (tateComplexCoindHomIso C).hom) n :=
+    (HomologicalComplex.homologyMap_comp _ _ n).symm
   have hR : HomologicalComplex.homologyMap (tateComplexCoindHomIso B).hom n
         ≫ HomologicalComplex.homologyMap
             ((NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k ↥H)).map f)
@@ -345,14 +338,12 @@ theorem tateComplexCoindHomIso_homologyMap_naturality {H : Subgroup G} [Fintype 
           ((tateComplexCoindHomIso B).hom ≫
             (NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k ↥H)).map f)
                 (ComplexShape.down ℤ).symm).app
-              ((completeStandardResolutionRestricted (k := k) H).complex.op)) n := by
-    set_option backward.isDefEq.respectTransparency false in
-    rw [← HomologicalComplex.homologyMap_comp]
+              ((completeStandardResolutionRestricted (k := k) H).complex.op)) n :=
+    (HomologicalComplex.homologyMap_comp _ _ n).symm
   rw [hL, hR]
   exact congrArg (fun m => HomologicalComplex.homologyMap m n)
     (tateComplexCoindHomIso_naturality f)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Fully-assembled homology-level naturality of the Tate-Shapiro bridge.**
 This is the homology-level naturality square of the three-factor composite that
 `tateCohomologyCoindIso` unfolds to (coinduced bridge `tateComplexCoindHomIso`,
@@ -399,90 +390,19 @@ theorem tateCohomologyCoindIso_homologyMap_naturality {H : Subgroup G} [Fintype 
         HomologicalComplex.homologyMap (tateComplexStandardHomIso C).inv n
       = HomologicalComplex.homologyMap (tateComplexStandardHomIso B).inv n ≫
         HomologicalComplex.homologyMap ((tateComplexFunctor k ↥H).map f) n := by
-    change _ ≫
+    exact (Iso.comp_inv_eq
         ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) n).mapIso
-          (tateComplexStandardHomIso C)).inv
-      = ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) n).mapIso
-          (tateComplexStandardHomIso B)).inv ≫ _
-    rw [Iso.comp_inv_eq]
-    set_option backward.isDefEq.respectTransparency false in rw [Category.assoc]
-    set_option backward.isDefEq.respectTransparency false in rw [Iso.eq_inv_comp]
-    exact sq3.symm
-  -- Fuse the middle transport square `sq2` with the conjugated standard square
-  -- `sq3inv`, working purely at the level of `ModuleCat`-homology morphisms
-  -- (term-mode `congrArg`/`Category.assoc`, so no seam-crossing `rw` motive).
-  have mid :
-      HomologicalComplex.homologyMap
-          ((NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k ↥H)).map f)
-              (ComplexShape.down ℤ).symm).app
-            ((completeStandardResolutionRestricted (k := k) H).complex.op)) n ≫
-        ((CompleteResolution.homologyIsoOp ((linearYoneda k (Rep k ↥H)).obj C)
-              (completeStandardResolutionRestricted (k := k) H)
-              (completeStandardResolution k ↥H) n).hom ≫
-          HomologicalComplex.homologyMap (tateComplexStandardHomIso C).inv n)
-      = (CompleteResolution.homologyIsoOp ((linearYoneda k (Rep k ↥H)).obj B)
-            (completeStandardResolutionRestricted (k := k) H)
-            (completeStandardResolution k ↥H) n).hom ≫
-          (HomologicalComplex.homologyMap (tateComplexStandardHomIso B).inv n ≫
-            HomologicalComplex.homologyMap ((tateComplexFunctor k ↥H).map f) n) :=
-    calc HomologicalComplex.homologyMap
-            ((NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k ↥H)).map f)
-                (ComplexShape.down ℤ).symm).app
-              ((completeStandardResolutionRestricted (k := k) H).complex.op)) n ≫
-          ((CompleteResolution.homologyIsoOp ((linearYoneda k (Rep k ↥H)).obj C)
-                (completeStandardResolutionRestricted (k := k) H)
-                (completeStandardResolution k ↥H) n).hom ≫
-            HomologicalComplex.homologyMap (tateComplexStandardHomIso C).inv n)
-          = (HomologicalComplex.homologyMap
-              ((NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k ↥H)).map f)
-                  (ComplexShape.down ℤ).symm).app
-                ((completeStandardResolutionRestricted (k := k) H).complex.op)) n ≫
-            (CompleteResolution.homologyIsoOp ((linearYoneda k (Rep k ↥H)).obj C)
-                (completeStandardResolutionRestricted (k := k) H)
-                (completeStandardResolution k ↥H) n).hom) ≫
-            HomologicalComplex.homologyMap (tateComplexStandardHomIso C).inv n :=
-          (Category.assoc _ _ _).symm
-      _ = ((CompleteResolution.homologyIsoOp ((linearYoneda k (Rep k ↥H)).obj B)
-                (completeStandardResolutionRestricted (k := k) H)
-                (completeStandardResolution k ↥H) n).hom ≫
-            HomologicalComplex.homologyMap
-              ((NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k ↥H)).map f)
-                  (ComplexShape.down ℤ).symm).app
-                ((completeStandardResolution k ↥H).complex.op)) n) ≫
-            HomologicalComplex.homologyMap (tateComplexStandardHomIso C).inv n :=
-          congrArg (· ≫ HomologicalComplex.homologyMap (tateComplexStandardHomIso C).inv n) sq2
-      _ = (CompleteResolution.homologyIsoOp ((linearYoneda k (Rep k ↥H)).obj B)
-              (completeStandardResolutionRestricted (k := k) H)
-              (completeStandardResolution k ↥H) n).hom ≫
-            (HomologicalComplex.homologyMap
-                ((NatTrans.mapHomologicalComplex ((linearYoneda k (Rep k ↥H)).map f)
-                    (ComplexShape.down ℤ).symm).app
-                  ((completeStandardResolution k ↥H).complex.op)) n ≫
-              HomologicalComplex.homologyMap (tateComplexStandardHomIso C).inv n) :=
-          Category.assoc _ _ _
-      _ = (CompleteResolution.homologyIsoOp ((linearYoneda k (Rep k ↥H)).obj B)
-              (completeStandardResolutionRestricted (k := k) H)
-              (completeStandardResolution k ↥H) n).hom ≫
-            (HomologicalComplex.homologyMap (tateComplexStandardHomIso B).inv n ≫
-              HomologicalComplex.homologyMap ((tateComplexFunctor k ↥H).map f) n) :=
-          congrArg ((CompleteResolution.homologyIsoOp ((linearYoneda k (Rep k ↥H)).obj B)
-              (completeStandardResolutionRestricted (k := k) H)
-              (completeStandardResolution k ↥H) n).hom ≫ ·) sq3inv
-  -- Glue `sq1` on the left of `mid`, entirely in term mode via `Eq.trans`/
-  -- `congrArg` (which elaborate at default transparency), so the `IC ≫ SCi` seam
-  -- junction that `rw` cannot re-check under `instances` transparency is never
-  -- rebuilt into a rewrite motive.
-  refine (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫
-        ((CompleteResolution.homologyIsoOp ((linearYoneda k (Rep k ↥H)).obj C)
-              (completeStandardResolutionRestricted (k := k) H)
-              (completeStandardResolution k ↥H) n).hom ≫
-          HomologicalComplex.homologyMap (tateComplexStandardHomIso C).inv n)) sq1).trans
-      ((Category.assoc _ _ _).trans
-        ((congrArg (fun x =>
-            HomologicalComplex.homologyMap (tateComplexCoindHomIso B).hom n ≫ x) mid).trans
-          ?_)))
-  rw [Category.assoc, Category.assoc]
+          (tateComplexStandardHomIso C))).mpr
+      (((Iso.eq_inv_comp
+          ((HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.up ℤ) n).mapIso
+            (tateComplexStandardHomIso B))).mpr sq3.symm).trans (Category.assoc _ _ _).symm)
+  -- Glue `sq1`, `sq2` and the conjugated `sq3inv` in term mode (`Eq.trans`/`congrArg`
+  -- elaborate at default transparency, so no seam-crossing `rw` motive is rebuilt).
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) sq1).trans
+    ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
+      ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) sq2).trans
+        ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) sq3inv))))).trans
+      ((congrArg (_ ≫ ·) (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm))))
 
 /-- **Caller-typed repackaging of the assembled Tate-Shapiro bridge naturality.**
 This is `tateCohomologyCoindIso_homologyMap_naturality` restated with the two

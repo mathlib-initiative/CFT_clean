@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completeresolutiontatebridgecoind-1
 title: 'Debt reduction: CompleteResolutionTateBridgeCoind — 7 set_option, 0 erw: term-mode the up-ℤ/(down-ℤ).symm homologyMap_comp/inv
   steps, retest 3 decl flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'All 7 core flags are `backward.isDefEq.respectTransparency false`; 0 erw; 1 `change`. Every flag compensates for
@@ -105,3 +105,37 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 7, "erw": 0, "change": 1, "respectTransparency": 7, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-05): DONE. Counts before -> after (grep -c on the module): set_option 7 -> 0, erw 0 -> 0, change 1 -> 0.
+  Per-site outcome (line numbers as at filing):
+  - 182 tateComplexCoindHomIso_naturality (decl flag): REMOVED on plain retest. Without the flag the two `simp only` calls
+    only fire `tateComplexCoindHomIso`/`Rep.coindFunctor_map` (the rest became unused-simp-arg warnings and were trimmed);
+    the closing term-mode `exact` absorbs `Iso.trans_hom`/`comp_f` at default transparency.
+  - 265 tateZeroπ_comp_homologyMap_tateComplexCoindHomIso (decl flag): REMOVED; dropped `Iso.trans_hom, Iso.symm_hom` from
+    the closing `rw` (`(_ ≪≫ _).hom` not found at instances transparency); the existing term-mode `exact` with `hbc` closes.
+  - 337 / 349 hL / hR: REMOVED; now `:= (HomologicalComplex.homologyMap_comp _ _ n).symm` (exactly as prescribed).
+  - 355 tateCohomologyCoindIso_homologyMap_naturality (decl flag): REMOVED; closing `rw [Category.assoc, Category.assoc]`
+    is a congrArg/assoc term; the `mid` calc (calc's `Trans Eq Eq` instance search fails across the shape seam at
+    instances transparency) collapsed into an inline `Eq.trans` chain with `_` placeholders — proof 100 -> 32 lines.
+  - 408 / 409 sq3inv: REMOVED together with the `change` at 402: `(Iso.comp_inv_eq (F.mapIso sC)).mpr
+    ((Iso.eq_inv_comp (F.mapIso sB)).mpr sq3.symm |>.trans (Category.assoc _ _ _).symm)` with the iso given explicitly.
+  Seams: seamcheck fail set unchanged (10 rows, hidden ours 0, declared 0). The 4 formerly-declared rows
+  (tateCohomologyCoindIso_homologyMap_naturality, tateComplexCoindHomIso_homologyMap_naturality,
+  tateComplexCoindHomIso_naturality, tateZeroπ_comp_homologyMap_tateComplexCoindHomIso) are RELOCATED (statement-level
+  `(down ℤ).symm` vs `up ℤ` seam, Mathlib-only needs incl. Mathlib's `tateComplexFunctor`), annotated
+  `CFT.Foundations.CompleteResolutionTateBridgeCoind::upstream::<decl>`; the stale live respectTransparency key and the 7
+  `occurrences` analyses for this module were retired. No new tags, no verdict files (none needed).
+  Validation: full lake build green; sigdiff rule 5 OK; PORT_GATE_SEAM_CACHE=none port-gate.sh GATE PASS.
+
+  Lessons:
+  - Next time, retest whole-theorem respectTransparency flags first: all three declaration flags here fell once the
+    inner rw steps were term-mode, and one fell with no change at all.
+  - Next time a `calc` fails with `failed to synthesize Trans Eq Eq` after removing a flag, replace the step by
+    `Eq.trans`: instance search runs at instances transparency and cannot unify Hom types across a defeq ComplexShape seam.
+  - Next time conjugating into an `.inv` slot across a shape seam, pass the iso explicitly to `Iso.comp_inv_eq` /
+    `Iso.eq_inv_comp` and use `.mpr` in term mode — this replaces both the `change` and the `rw` flags.
+  - Watch for: removing a flag can turn simp lemmas inert silently (unused-simp-arg warnings appear only then); trim them
+    or the gate's rule-5 warning check fails.
+  - `_`-placeholder `Eq.trans`/`congrArg` chains under a typed goal elaborate fine, so long restated calc steps are rarely
+    needed (−68 lines here).
+

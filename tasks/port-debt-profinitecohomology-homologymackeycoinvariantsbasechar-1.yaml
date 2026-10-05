@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologymackeycoinvariantsbasechar-1
 title: 'Debt reduction: HomologyMackeyCoinvariantsBaseChar — 3 set_option, 4 erw: junction @[simp] lemmas for the res-trivial
   & quotToCoinv seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed module CFT/ProfiniteCohomology/HomologyMackeyCoinvariantsBaseChar.lean carries 3 scoped core set_option
@@ -94,3 +94,31 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 4, "change": 4, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-04 (worker). Outcome: counts unchanged, all sites kept and re-annotated with fresh evidence — the
+  legitimate exit the description allows. No Lean change.
+  Counts before → after: set_option (core) 3 → 3; erw 4 → 4; change 4 → 4. seamcheck (.lake/seams.json) before = after:
+  9 FAIL / 10 checked, fail_declared 3, fail_hidden 6, hidden_needs_ours 0 (all 6 hidden rows Mathlib-only).
+  sigdiff vs port/cft untouched (no Lean edit).
+
+  | site | outcome | why |
+  |---|---|---|
+  | 104 push marker | kept + upstream (refreshed) | scratch copy without marker fails at the H0π_comp_map_assoc chain: the component `A.toCoinvariantsMkQ U` of Mathlib's `groupHomology.coinfNatTrans` is not type-correct at implicit against `(quotientToCoinvariantsFunctor k U).obj A` |
+  | 201 indTraceCoinv_mk_indVMk marker | kept + upstream (refreshed) | G1: the `Rep.res S.subtype (trivial k H k)` spelling is only in the *type* of `coinvariantsTensorIndHom …`, so the body of `indTraceCoinv` is ill-typed at implicit; a `res_trivial := rfl` lemma has nothing to rewrite (measured: .lake/scratch/G1.lean). Needs Mathlib `Representation.trivial` only |
+  | 228, 234 erws | kept | same junction as 201 |
+  | 306 restrictNormCoeffComposite_apply marker | kept + construction (refreshed; all 7 CFT needs have verdict files, re-checked) | G2: the junction sits in the dependent types of `≫` between factor 1 (Mathlib coinfNatTrans spelling, which the push theorem must match) and factor 2; Mathlib's `quotientToCoinvariantsFunctor` has only `obj_V` simps, no obj iso. Measured: .lake/scratch/G2.lean |
+  | 351 erws (×2) | kept | same junction as 306 |
+
+  Verdict files appended (tried entries, verdict unchanged `tagged`): CFT.ProfiniteCohomology.indTraceCoinv,
+  CFT.ProfiniteCohomology.restrictNormCoeffComposite. The only real lever left is upstream: a Mathlib
+  `Rep.resTrivialIso`/`res_trivial` and an `@[simps obj]`/reducible `Rep.quotientToCoinvariantsFunctor` (or coinfNatTrans
+  stated through `quotientToCoinvariants`), or a body restructure of `indTraceCoinv`/`restrictNormCoeffComposite` that
+  inserts explicit isos — which only relocates the same Mathlib unfolding into the iso, so it was not done.
+
+  Lessons:
+  - Next time, before proposing a `@[simp]` "junction lemma" for a Mathlib-def seam, read the no-marker error's `Note:
+    The target expression is not type-correct under the implicit transparency level`: if the mismatch is in the
+    dependent type of a `≫` inside a *definition body*, no rewrite lemma can reach it — only a body change (explicit
+    iso) or an upstream simps/reducibility change can.
+  - Next time, measure marker removal in a scratch copy (`.lake/scratch/X.lean` importing the built module, theorem
+    renamed) with `lake env lean` — 3 s per probe instead of a module rebuild, and no risk of leaving the file red.

@@ -95,6 +95,14 @@ noncomputable def fixedInvariantsEquiv (A : Rep k G) (U : Subgroup G) [U.Normal]
   left_inv _ := rfl
   right_inv _ := rfl
 
+/-- `fixedInvariantsEquiv` is the identity on underlying vectors (inverse direction): the
+unfolding point of `fixedInvariantsEquiv` for consumers. -/
+theorem fixedInvariantsEquiv_symm_apply_coe_coe (A : Rep k G) (U : Subgroup G) [U.Normal]
+    (x : A.ρ.invariants) :
+    ((((fixedInvariantsEquiv A U).symm x : (Rep.quotientToInvariants A U).ρ.invariants)
+      : Rep.quotientToInvariants A U) : A.V) = (x : A.V) :=
+  rfl
+
 /-- **The domain identification `H⁰(C^U) ≅ C^G`** (`cf:rec` prerequisite).  For a
 class formation on `A : Rep k G` and an open normal `U ◁ G`, the degree-`0`
 cohomology of the layer class module `Rep.quotientToInvariants A U` is naturally the module of

@@ -1,0 +1,242 @@
+/-
+Copyright (c) 2024 CFT contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: CFT contributors
+-/
+import CFT.ClassFormations.InvMap
+import CFT.ClassFormations.ReciprocityLayerData
+import CFT.ProfiniteCohomology.Tate
+
+/-!
+# Cofinal-layer finiteness of `Θⁱ(G/U, Hom(A,C)^U)` via finite Tate–Nakayama
+
+For a profinite group `G`, a finitely-generated ℤ-free discrete `G`-module `A`,
+and a formation module `C` (`FormationModule`), the finite layer
+`Θⁱ(G/U, Hom(A,C)^U)` is a **finite** group for every open normal `U` that acts
+*trivially* on `A` (equivalently `A^U = A`, i.e. `U ≤ homRepFix A`).
+
+This is the substantive finite Tate–Nakayama step behind
+`cf:nakayama-tate-profinite` at the cofinal (trivial-action) layers.  The route
+(blueprint `tn:nakayama-tate`, finite/Hom form, applied to the finite group
+`H = G/U`) is:
+
+1. **Coefficient identification** (`homFixedRepIso`): when `U` acts trivially on
+   `A`, `Hom_ℤ(A,C)^U = Hom_{ℤ[U]}(A,C)`; with `U` acting trivially on `A`,
+   `U`-equivariance forces the image into `C^U`, giving the `Rep ℤ (G ⧸ U)`-iso
+   `Hom(A,C)^U ≅ Hom(A^U, C^U)`.  This identification is **false** for general
+   `U`; it is exactly why this file is restricted to the cofinal trivial-action
+   `U` (the extension to all `U` is the sibling `class-formations-4-2-1-1-2`).
+2. **Class-module / fundamental-class inputs** for `G/U`:
+   `FormationModule.isClassModule_fixed` and `fundamentalClassLayer_isFundamental`
+   supply `IsClassModule (C^U)` and a fundamental class; every `Ĥ²` class is
+   represented by a `2`-cocycle (`groupCohomology.H2π` is surjective), which
+   matches the `tateClassOfCocycle`-phrased hypothesis of
+   `tn_nakayama_tate_finite`.
+3. `A^U = Rep.quotientToInvariants A U` is f.g. and ℤ-free (with `A^U = A` it is `A` itself).
+4. Apply `CFT.TateNakayama.tn_nakayama_tate_finite` to the finite group `G ⧸ U`,
+   module `A^U`, class module `C^U`; its first conjunct gives finiteness of
+   `Ĥⁱ(G/U, Hom(A^U, C^U))`, transported across the iso of step 1 to the layer
+   object.
+
+This module lives in the `ClassFormations` part and imports only
+`CFT.ClassFormations.InvMap` (which itself avoids `CFT/Duality/`), so it is
+importable without any dependency on the downstream `Duality` part — avoiding the
+import cycle that reusing `CFT/Duality/TopologicalPairing.lean` would create. We
+therefore do **not** reuse `homRep`/`homRepFix` from `Duality`; the trivial
+`U`-action hypothesis is stated pointwise and the coefficients are written
+directly as `(Rep.ihom A).obj C`.
+-/
+
+open CategoryTheory Rep CFT.Foundations CFT.TateNakayama
+
+namespace CFT.ClassFormations
+
+open CFT.ProfiniteCohomology (IsDiscrete)
+
+open Representation (invariants linHom)
+
+universe u
+
+variable {G : Type}
+  [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+  [CompactSpace G] [TotallyDisconnectedSpace G]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Coefficient identification at a trivial-action layer** (`tn:nakayama-tate`,
+finite/Hom form, coefficient step).  When the open normal `U` acts trivially on
+`A` (`htriv`, equivalently `A^U = A`), the internal-hom fixed points identify
+with the internal hom of the fixed points as `Rep ℤ (G ⧸ U)`:
+`Hom_ℤ(A,C)^U ≅ Hom_ℤ(A^U, C^U)`.
+
+Reason: `Hom_ℤ(A,C)^U = Hom_{ℤ[U]}(A,C)`; with `U` acting trivially on `A`,
+`U`-equivariance forces the image of any `U`-fixed homomorphism into `C^U`, so
+this is `Hom_ℤ(A^U, C^U)`.  **This identification is FALSE for general `U`** — it
+is precisely the trivial-`U`-action hypothesis that makes it hold. -/
+-- blueprint.tex tn:nakayama-tate (finite/Hom form; coefficient identification at a
+-- trivial-action layer). See also profinite-cohom:colim (the modules `A^U` over `G/U`).
+--
+-- Implementation note: the underlying ℤ-linear equivalence is constructed *inside*
+-- tactic mode against the expected type coming from `Rep.mkIso`, so that all
+-- `Module ℤ` instances on the fixed/internal-hom carriers are the ones the `Rep`
+-- objects carry (`Submodule.module`, `hV2`), avoiding the `AddCommGroup.toIntModule`
+-- vs. `Submodule.module` diamond that a standalone `≃ₗ[ℤ]`-typed definition triggers.
+noncomputable def homFixedRepIso {k : Type} [CommRing k] (A C : Rep k G)
+    (U : OpenNormalSubgroup G)
+    (htriv : ∀ (u : (U : Subgroup G)) (a : A), A.ρ (u : G) a = a) :
+    Rep.quotientToInvariants ((Rep.ihom A).obj C) (U : Subgroup G) ≅
+      (Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
+        (Rep.quotientToInvariants C (U : Subgroup G)) := by
+  refine Rep.mkIso (Representation.Equiv.mk ?_ ?_)
+  · -- underlying ℤ-linear equivalence `Hom(A,C)^U ≃ₗ Hom(A^U, C^U)`
+    exact
+      { toFun := fun x =>
+          LinearMap.codRestrict (invariants (C.ρ.comp (U : Subgroup G).subtype))
+            (x.1 ∘ₗ (invariants (A.ρ.comp (U : Subgroup G).subtype)).subtype)
+            (fun a s => by
+              -- forward: `f` maps `A^U` into `C^U` (holds for every `U`)
+              have ha : A.ρ ((s : G))⁻¹ a.1 = a.1 :=
+                a.2 ⟨(s : G)⁻¹, (U : Subgroup G).inv_mem s.2⟩
+              have hxlin :
+                  C.ρ (s : G) ∘ₗ (x.1 : ↑A.V →ₗ[k] ↑C.V) ∘ₗ A.ρ ((s : G))⁻¹ =
+                    (x.1 : ↑A.V →ₗ[k] ↑C.V) := x.2 s
+              have hxa := LinearMap.congr_fun hxlin a.1
+              rw [LinearMap.comp_apply, LinearMap.comp_apply, ha] at hxa
+              exact hxa)
+        map_add' := fun x y => by ext a; rfl
+        map_smul' := fun c x => by ext a; rfl
+        invFun := fun φ =>
+          ⟨(invariants (C.ρ.comp (U : Subgroup G).subtype)).subtype ∘ₗ φ ∘ₗ
+              LinearMap.id.codRestrict (invariants (A.ρ.comp (U : Subgroup G).subtype))
+                (fun a s => htriv s a),
+            fun s => by
+              -- backward: the extension of `φ` is `U`-fixed (uses `htriv`)
+              set F := (invariants (C.ρ.comp (U : Subgroup G).subtype)).subtype ∘ₗ φ ∘ₗ
+                LinearMap.id.codRestrict (invariants (A.ρ.comp (U : Subgroup G).subtype))
+                  (fun a s => htriv s a) with hF
+              refine LinearMap.ext fun a => ?_
+              have ha : A.ρ ((s : G))⁻¹ a = a :=
+                htriv ⟨(s : G)⁻¹, (U : Subgroup G).inv_mem s.2⟩ a
+              change C.ρ (s : G) (F (A.ρ ((s : G))⁻¹ a)) = F a
+              rw [ha]
+              exact (φ (LinearMap.id.codRestrict
+                (invariants (A.ρ.comp (U : Subgroup G).subtype))
+                (fun a s => htriv s a) a)).2 s⟩
+        left_inv := fun x => Subtype.ext (LinearMap.ext fun a => rfl)
+        right_inv := fun φ => LinearMap.ext fun a => rfl }
+  · -- `G ⧸ U`-equivariance of the identification
+    intro g
+    refine QuotientGroup.induction_on g fun a => ?_
+    refine LinearMap.ext fun x => LinearMap.ext fun b => ?_
+    simp only [LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk,
+            Representation.linHom_apply, Representation.ofQuotient_coe_apply,
+      Representation.subrepresentation_apply, LinearMap.coe_restrict_apply,
+      ← QuotientGroup.mk_inv]
+    rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- **Underlying-vector action of `homFixedRepIso` (forward).**  On the underlying
+`C^U` output, `homFixedRepIso` sends `x` (a `U`-fixed `Hom(A,C)`) applied at
+`a : A^U` to `x.1 a.1` (identity on vectors, corestricted). -/
+lemma homFixedRepIso_hom_hom_apply_coe {k : Type} [CommRing k] (A C : Rep k G)
+    (U : OpenNormalSubgroup G)
+    (htriv : ∀ (u : (U : Subgroup G)) (a : A), A.ρ (u : G) a = a)
+    (x : (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U : Subgroup G)).V)
+    (a : (Rep.quotientToInvariants A (U : Subgroup G)).V) :
+    ((show (Rep.quotientToInvariants A (U : Subgroup G)).V →ₗ[k]
+          (Rep.quotientToInvariants C (U : Subgroup G)).V from
+        (homFixedRepIso A C U htriv).hom.hom x) a).1
+      = (show A.V →ₗ[k] C.V from x.1) a.1 := rfl
+
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
+/-- **Underlying-vector action of `homFixedRepIso` (inverse).**  On the underlying
+`Hom(A,C)` output, `homFixedRepIso.inv` sends `φ` (a `Hom(A^U,C^U)`) to the map
+`b ↦ (φ ⟨b, _⟩).1` (extend by the trivial `U`-fixing witness). -/
+lemma homFixedRepIso_inv_hom_apply_coe {k : Type} [CommRing k] (A C : Rep k G)
+    (U : OpenNormalSubgroup G)
+    (htriv : ∀ (u : (U : Subgroup G)) (a : A), A.ρ (u : G) a = a)
+    (φ : ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
+      (Rep.quotientToInvariants C (U : Subgroup G))).V)
+    (b : A.V) :
+    (show A.V →ₗ[k] C.V from ((homFixedRepIso A C U htriv).inv.hom φ).1) b
+      = ((show (Rep.quotientToInvariants A (U : Subgroup G)).V →ₗ[k]
+            (Rep.quotientToInvariants C (U : Subgroup G)).V from φ)
+          (⟨b, fun s => htriv s b⟩ : (Rep.quotientToInvariants A (U : Subgroup G)).V)).1 := rfl
+
+omit [TotallyDisconnectedSpace G] in
+/-- **Cofinal-layer finiteness of `Θⁱ(G/U, Hom(A,C)^U)`** (`tn:nakayama-tate`,
+finite/Hom form, applied to `H = G/U`).  For a finitely-generated ℤ-free discrete
+`A`, a formation module `C`, and an open normal `U` acting trivially on `A`
+(`htriv`, equivalently `A^U = A`), the finite layer `Θⁱ(G/U, Hom(A,C)^U)` is a
+**finite** group.
+
+Proof route: identify the layer coefficients via `homFixedRepIso`
+(`Hom(A,C)^U ≅ Hom(A^U, C^U)`), then apply `tn_nakayama_tate_finite` to the
+finite group `G ⧸ U` with `A' = A^U` (f.g. ℤ-free, since `A^U = A`) and class
+module `C' = C^U` (`FormationModule.isClassModule_fixed`,
+`fundamentalClassLayer_isFundamental`, with the fundamental class represented by a
+`2`-cocycle via surjectivity of `groupCohomology.H2π`). -/
+-- blueprint.tex tn:nakayama-tate (finite/Hom form) applied at the cofinal
+-- trivial-action layers of cf:nakayama-tate-profinite.
+theorem finite_homFixedLayer (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]
+    (hA : IsDiscrete A) {C : Rep ℤ G} (fm : FormationModule C) (i : ℤ)
+    (U : OpenNormalSubgroup G)
+    (htriv : ∀ (u : (U : Subgroup G)) (a : A), A.ρ (u : G) a = a) :
+    Finite ((_root_.tateCohomologyFunctor i).obj
+      (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U : Subgroup G))) := by
+  have _ := hA
+  classical
+  have : (U : Subgroup G).Normal := U.isNormal'
+  -- `A^U = Rep.quotientToInvariants A U` is a submodule of the f.g. `ℤ`-module `A`, hence f.g.
+  -- over the Noetherian ring `ℤ` (same diamond bridge as `finite_tateProfiniteLayer`).
+  have hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
+    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2
+  have hFG := hAnoeth.noetherian
+    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp (U : Subgroup G).subtype))
+  have hfinA : Module.Finite ℤ (Rep.quotientToInvariants A (U : Subgroup G)) := by
+    convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
+      (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
+        (A.ρ.comp (U : Subgroup G).subtype))).mpr hFG using 2
+    first | rfl | exact Subsingleton.elim _ _
+  -- `A^U` is `ℤ`-free: a f.g. torsion-free module over the PID `ℤ`
+  -- (`Module.free_of_finite_type_torsion_free'`).  Torsion-freeness is inherited
+  -- from the free (hence torsion-free) `A` via the injective inclusion `A^U ↪ A`.
+  -- `IsAddTorsionFree A` (an additive-group property, diamond-free): from the
+  -- given `[Module.Free ℤ A]` via `Free → IsTorsionFree → IsAddTorsionFree`.
+  have hATF : IsAddTorsionFree ↑A :=
+    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2; exact Subsingleton.elim _ _)
+  -- Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance is over `AddCommGroup.toIntModule`;
+  -- we need
+  -- it over `A.hV2` (the default since Mathlib #44219), so state it directly from `hATF`.
+  have hTFA : Module.IsTorsionFree ℤ ↑A :=
+    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
+      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
+  -- `A^U` is the invariants submodule of `A`, hence torsion-free: scalar action is computed in `A`.
+  have hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
+    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
+      have h' := congrArg Subtype.val h
+      simp at h'
+      -- `simp` lands on the raw `ZSMul` action; `isSMulRegular` speaks the `Module ℤ` action
+      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
+  -- f.g. + torsion-free over the PID `ℤ` ⇒ free.
+  have hfreeA : Module.Free ℤ (Rep.quotientToInvariants A (U : Subgroup G)) :=
+    Module.free_of_finite_type_torsion_free'
+  -- Class-module / fundamental-class inputs for `G/U`.
+  have hC : CFT.TateNakayama.IsClassModule (Rep.quotientToInvariants C (U : Subgroup G)) :=
+    fm.isClassModule_fixed U.toOpenSubgroup
+  have hγ := fundamentalCocycleLayer_isFundamental fm U.toOpenSubgroup
+  -- Finite Tate–Nakayama on `H = G/U`: first conjunct gives finiteness of
+  -- `Ĥⁱ(G/U, Hom(A^U, C^U))`.
+  have hfin :=
+    (CFT.TateNakayama.tn_nakayama_tate_finite (Rep.quotientToInvariants C (U : Subgroup G))
+      (fundamentalCocycleLayer fm U.toOpenSubgroup) hC hγ
+      (Rep.quotientToInvariants A (U : Subgroup G)) i).1
+  -- Transport across the coefficient identification `Hom(A,C)^U ≅ Hom(A^U, C^U)`.
+  have : Finite ((_root_.tateCohomologyFunctor i).obj
+      ((Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
+        (Rep.quotientToInvariants C (U : Subgroup G)))) := hfin
+  exact Finite.of_equiv _
+    ((( _root_.tateCohomologyFunctor i).mapIso
+      (homFixedRepIso A C U htriv)).symm.toLinearEquiv.toEquiv)
+
+end CFT.ClassFormations

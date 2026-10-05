@@ -118,7 +118,8 @@ the two share the same inflation-colimit inclusion. -/
 noncomputable def layerInfl (A' : Rep k G) (U : OpenNormalSubgroup G) :
     (tateCohomologyFunctor (1 : ℤ)).obj (Rep.quotientToInvariants A' (U : Subgroup G)) ⟶
       tateProfinite A' 1 :=
-  (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (U : Subgroup G)) 1).hom
+  (CFT.Foundations.tateCohomologyIsoGroupCohomology
+    (Rep.quotientToInvariants A' (U : Subgroup G)) 1).hom
     ≫ colimit.ι (finiteLayerSystem A' 1) (Opposite.op U)
     ≫ eqToHom (tateProfinite_of_pos A' 1 (by norm_num)).symm
 
@@ -170,6 +171,7 @@ theorem seamLayerLift (i : A' ⟶ A) (j : A ⟶ A'') (hij : i ≫ j = 0)
   obtain ⟨U, hU⟩ := exists_openNormalSubgroup_mem_invariants hA m
   exact ⟨U, m, hm, hU⟩
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The difference `σ • m − m` lies in the image of `i` (equivalently, the kernel
 of `j`), whenever `j(m)` is `G`-fixed.  This is `j(σ • m − m) = σ • j(m) − j(m) =
 0` together with exactness `hexact`. -/
@@ -193,12 +195,14 @@ noncomputable def seamPre (i : A' ⟶ A) (j : A ⟶ A'')
     (m : A.V) (hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m) (g : G) : A'.V :=
   (seamPre_mem_range i j hexact m hfix g).choose
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 theorem seamPre_spec (i : A' ⟶ A) (j : A ⟶ A'')
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
     (m : A.V) (hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m) (g : G) :
     i.hom.toLinearMap (seamPre i j hexact m hfix g) = A.ρ g m - m :=
   (seamPre_mem_range i j hexact m hfix g).choose_spec
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Coset well-definedness** of the seam value: `σ ↦ σ • m − m` depends only on
 the coset `σU` when `m` is `U`-fixed, because `(gu) • m = g • m` for `u ∈ U`. -/
 -- blueprint.tex cf:tate-les-lc (well-defined on `G/U` since `m ∈ A^U`, ~7602)
@@ -215,6 +219,7 @@ theorem seamPre_coset (i : A' ⟶ A) (j : A ⟶ A'')
   have hum : A.ρ u m = m := hmU ⟨u, hu⟩
   rw [map_mul, Module.End.mul_apply, hum]
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **`U`-invariance** of the seam value: each `seamPre g` lies in `(A')ᵁ`.  Uses
 that `U` is normal (so `g⁻¹ u g ∈ U`) and `m ∈ A^U`. -/
 -- blueprint.tex cf:tate-les-lc (`σ • m − m` is `U`-invariant since `m ∈ A^U`, ~7602)
@@ -273,6 +278,7 @@ noncomputable def seamCocycleFun (i : A' ⟶ A) (j : A ⟶ A'')
       have : b = a * (a⁻¹ * b) := by group
       rw [this, seamPre_coset i j hexact hmono U m hmU hfix a (a⁻¹ * b) hmem])
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 @[simp]
 theorem seamCocycleFun_mk (i : A' ⟶ A) (j : A ⟶ A'')
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)
@@ -344,7 +350,8 @@ noncomputable def seamLayerClass (i : A' ⟶ A) (j : A ⟶ A'')
     (hmU : m ∈ invariants (A.ρ.comp (U : Subgroup G).subtype))
     (hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m) :
     (tateCohomologyFunctor (1 : ℤ)).obj (Rep.quotientToInvariants A' (U : Subgroup G)) :=
-  (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (U : Subgroup G)) 1).inv
+  (CFT.Foundations.tateCohomologyIsoGroupCohomology
+    (Rep.quotientToInvariants A' (U : Subgroup G)) 1).inv
     (groupCohomology.H1π (Rep.quotientToInvariants A' (U : Subgroup G))
       (seamLayerCocycle i j hexact hmono U m hmU hfix))
 
@@ -367,6 +374,7 @@ noncomputable def seamConnectingInvariant (j : A ⟶ A'') (V : OpenNormalSubgrou
       -- underlying: `A''.ρ g (j m) = j m` by `hfix`
       exact hfix g⟩
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Seam class = ordinary connecting map** (deepest sub-step of the finite-layer
 realisation of `δ_V`; blueprint `\label{cf:tate-les-lc}`(ii); child
 `class-formations-6-5-5-4-2-1-4-1-2-5-1-2-1-1`).
@@ -418,7 +426,7 @@ theorem seamLayerClass_eq_layerConnecting (i : A' ⟶ A) (j : A ⟶ A'')
     | H g =>
       apply Subtype.ext
       -- both underlying `A`-values are `A.ρ g m − m` (via `seamPre_spec`)
-      show i.hom.toLinearMap (seamPre i j hexact m hfix g) = A.ρ g m - m
+      change i.hom.toLinearMap (seamPre i j hexact m hfix g) = A.ρ g m - m
       exact seamPre_spec i j hexact m hfix g
   rw [seamLayerClass]
   congr 1
@@ -454,6 +462,7 @@ section SeamIndep
 
 variable {A' A A'' : Rep k G}
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Inflation of the seam class to a finer layer** (part (a) building block).
 For `V ≤ U` open normal and a lift `m ∈ A^U ⊆ A^V`, the finite-layer inflation
 map `inflationMap` sends the `U`-seam `H¹`-class to the `V`-seam `H¹`-class of the
@@ -485,6 +494,7 @@ theorem inflationMap_H1π_seamLayerCocycle (i : A' ⟶ A) (j : A ⟶ A'')
     -- both underlying `A'`-values are `seamPre … g`
     rfl
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Refinement independence** (part (a), step 1): computing the inflated seam
 class at a layer `U` or at any finer open normal layer `V ≤ U` (with the same
@@ -528,6 +538,7 @@ theorem layerInfl_seamLayerClass_refine (i : A' ⟶ A) (j : A ⟶ A'')
   rw [← key]
   rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Same-layer, same-image independence** (part (a), step 2): at a fixed layer
 `V`, two lifts `m₁, m₂ ∈ A^V` of the *same* `G`-fixed image `j(m₁) = j(m₂)` give
 the same inflated seam class.  Their layer cocycles `σ ↦ σ•mₐ − mₐ` differ by the
@@ -572,6 +583,7 @@ theorem seamLayerCocycle_sub_mem_coboundaries (i : A' ⟶ A) (j : A ⟶ A'')
         from Rep.hom_comm_apply i g a₀, ha₀, map_sub]
     abel
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Choice-independence of the inflated seam class over layer & lift**
 (part (a) of the well-definedness crux, blueprint.tex ~7590–7612,
 `\label{cf:tate-les-lc}`).  Any two lift data `(U₁,m₁)`, `(U₂,m₂)` of the same
@@ -629,6 +641,7 @@ the chosen layer and lift.  This mirrors
 (`CFT/ProfiniteCohomology/TateConnecting.lean`).
 -/
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Vanishing of the seam cocycle for a `G`-fixed lift** (part (b) core).
 If the lift `m` is `G`-invariant (`A.ρ g m = m` for all `g`), then the seam
 cocycle `σ ↦ σ•m − m` is identically zero: its `A'`-value `seamPre … g` maps
@@ -648,10 +661,12 @@ theorem seamLayerCocycle_eq_zero_of_isGInvariant (i : A' ⟶ A) (j : A ⟶ A'')
   | H g =>
     apply Subtype.ext
     -- underlying `A'`-value: `seamPre … g = 0`, since `i (seamPre g) = g•m − m = 0`
-    change (seamPre i j hexact m hfix g : A'.V) = ((0 : (Rep.quotientToInvariants A' (U : Subgroup G)).V) : A'.V)
+    change (seamPre i j hexact m hfix g : A'.V) =
+      ((0 : (Rep.quotientToInvariants A' (U : Subgroup G)).V) : A'.V)
     apply hmono
     rw [seamPre_spec, hG g, sub_self, ZeroMemClass.coe_zero, map_zero]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Vanishing of the seam class for a `G`-fixed lift** (part (b) core).
 Any `G`-invariant lift `m` produces the zero finite-layer seam class in
 `Ĥ¹(G/U, (A')ᵁ)`. -/
@@ -668,6 +683,7 @@ theorem seamLayerClass_eq_zero_of_isGInvariant (i : A' ⟶ A) (j : A ⟶ A'')
     seamLayerCocycle_eq_zero_of_isGInvariant i j hexact hmono U m hmU hfix hG,
     map_zero, map_zero]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Vanishing of the inflated seam class for a `G`-fixed lift** (part (b), the
 inflated form).  Immediate from `seamLayerClass_eq_zero_of_isGInvariant` since
 `layerInfl A' U` is a `k`-linear map. -/
@@ -682,6 +698,7 @@ theorem layerInfl_seamLayerClass_eq_zero_of_isGInvariant (i : A' ⟶ A) (j : A �
     (layerInfl A' U) (seamLayerClass i j hexact hmono U m hmU hfix) = 0 := by
   rw [seamLayerClass_eq_zero_of_isGInvariant i j hexact hmono U m hmU hfix hG, map_zero]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Representative independence via a `G`-fixed lift** (part (b), general form).
 If the `G`-fixed image `m'' = j(m)` of *some* lift datum `(U, m)` admits a
 `G`-fixed lift `(U₀, m₀)` — i.e. `m₀ ∈ A^{U₀}` with `A.ρ g m₀ = m₀` for all `g`
@@ -707,6 +724,7 @@ theorem layerInfl_seamLayerClass_eq_zero_of_exists_isGInvariant_lift
   exact layerInfl_seamLayerClass_eq_zero_of_isGInvariant i j hexact hmono U₀ m₀ hmU₀ hfix₀ hG₀
 
 open CFT.ProfiniteCohomology in
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **The inflated seam class kills the universal norms** (part (b), headline).
 At a layer `U₀` trivializing all three modules of the short exact sequence
@@ -745,7 +763,8 @@ theorem layerInfl_seamLayerClass_norm_eq_zero
       (((Rep.quotientToInvariantsFunctor (k := k) (U₀ : Subgroup G)).map j).hom v).val
         = j.hom v.val := fun _ => rfl
   -- the `G`-fixed norm lift `m₀ = N_{G/U₀} a`
-  set m₀ : A.V := ((Rep.norm (Rep.quotientToInvariants A (U₀ : Subgroup G))).hom ⟨a, haInv⟩).val with hm₀
+  set m₀ : A.V :=
+    ((Rep.norm (Rep.quotientToInvariants A (U₀ : Subgroup G))).hom ⟨a, haInv⟩).val with hm₀
   have hm₀Inv : m₀ ∈ invariants (A.ρ.comp (U₀ : Subgroup G).subtype) :=
     ((Rep.norm (Rep.quotientToInvariants A (U₀ : Subgroup G))).hom ⟨a, haInv⟩).2
   have hm₀G : ∀ g : G, A.ρ g m₀ = m₀ := fun g =>
@@ -795,6 +814,7 @@ section SeamGlobal
 
 variable {A' A A'' : Rep k G}
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Additivity of the seam value** `seamPre` in the lift `m`.  Since
 `i (seamPre (m₁+m₂) g) = (g•(m₁+m₂)) − (m₁+m₂)`, the injectivity of `i` forces
 `seamPre (m₁+m₂) g = seamPre m₁ g + seamPre m₂ g`. -/
@@ -812,6 +832,7 @@ theorem seamPre_add (i : A' ⟶ A) (j : A ⟶ A'')
   simp only [map_add, seamPre_spec]
   abel
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **`k`-scalar compatibility of the seam value** `seamPre` in the lift `m`. -/
 -- blueprint.tex cf:tate-les-lc (the seam cocycle `σ↦σ•m−m` is `k`-linear in `m`, ~7602)
 theorem seamPre_smul (i : A' ⟶ A) (j : A ⟶ A'')
@@ -824,6 +845,7 @@ theorem seamPre_smul (i : A' ⟶ A) (j : A ⟶ A'')
   apply hmono
   simp only [map_smul, seamPre_spec, smul_sub]
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **Additivity of the seam layer cocycle** in the lift `m` (at a fixed layer
 `V`).  Pointwise this is `seamPre_add`. -/
 -- blueprint.tex cf:tate-les-lc (additivity of the layer cocycle `Z¹(G/V,(A')ᵛ)`, ~7602)
@@ -850,6 +872,7 @@ theorem seamLayerCocycle_add (i : A' ⟶ A) (j : A ⟶ A'')
     rw [Submodule.coe_add]
     exact seamPre_add i j hexact hmono m₁ m₂ hfix₁ hfix₂ hfixs g
 
+omit [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **`k`-scalar compatibility of the seam layer cocycle** in the lift `m`. -/
 -- blueprint.tex cf:tate-les-lc (`k`-linearity of the layer cocycle in `m`, ~7602)
 theorem seamLayerCocycle_smul (i : A' ⟶ A) (j : A ⟶ A'')
@@ -872,6 +895,7 @@ theorem seamLayerCocycle_smul (i : A' ⟶ A) (j : A ⟶ A'')
     rw [SetLike.val_smul]
     exact seamPre_smul i j hexact hmono c m hfix hfixc g
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Additivity of the seam layer class** in the lift `m` (at a fixed layer). -/
 -- blueprint.tex cf:tate-les-lc (additivity of the layer class in `Ĥ¹(G/V,(A')ᵛ)`, ~7602)
 theorem seamLayerClass_add (i : A' ⟶ A) (j : A ⟶ A'')
@@ -891,6 +915,7 @@ theorem seamLayerClass_add (i : A' ⟶ A) (j : A ⟶ A'')
     seamLayerCocycle_add i j hexact hmono V m₁ m₂ hmV₁ hmV₂ hmVs hfix₁ hfix₂ hfixs,
     map_add, map_add]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **`k`-scalar compatibility of the seam layer class** in the lift `m`. -/
 -- blueprint.tex cf:tate-les-lc (`k`-linearity of the layer class in `m`, ~7602)
 theorem seamLayerClass_smul (i : A' ⟶ A) (j : A ⟶ A'')
@@ -1025,7 +1050,8 @@ theorem mem_universalNorms_isInvariant {A : Rep k G} {u : A.V}
   obtain ⟨w, hw⟩ := LinearMap.mem_range.mp hyr
   rw [← hyeq, ← hw]
   have hself := Representation.self_norm_apply
-    (Rep.quotientToInvariants A (topOpenNormal : OpenNormalSubgroup G).toSubgroup).ρ (QuotientGroup.mk g) w
+    (Rep.quotientToInvariants A (topOpenNormal : OpenNormalSubgroup G).toSubgroup).ρ
+    (QuotientGroup.mk g) w
   have hv := congrArg Subtype.val hself
   rw [fixedRep_ρ_mk_coe] at hv
   exact hv
@@ -1327,13 +1353,14 @@ theorem exists_tateδ0_eq_layerInfl_pSylow
         = layerInfl A' U c := by
   obtain ⟨U, c, hUc⟩ :=
     exists_tateδ0_eq_layerInfl i j hij hexact hmono hA hSE hlcA hlcA'' hf hsurj x
-  haveI : Finite (G ⧸ (U : Subgroup G)) := inferInstance
+  have : Finite (G ⧸ (U : Subgroup G)) := inferInstance
   set n := Nat.card (G ⧸ (U : Subgroup G)) with hn
   have hn0 : n ≠ 0 := Nat.card_ne_zero.mpr ⟨inferInstance, inferInstance⟩
   refine ⟨U, ordCompl[p] n, n.factorization p, c, Nat.not_dvd_ordCompl hp hn0, ?_, hUc⟩
   rw [mul_comm]
   exact (Nat.ordProj_mul_ordCompl_eq_self n p).symm
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-`0` naturality of the compact-invariants coset map under `j`**
 (child `class-formations-6-5-5-4-2-1-4-1-2-1`; blueprint.tex `\label{cf:tate-les-lc}`
@@ -1491,6 +1518,7 @@ theorem tateLESMapj_comp_tateδ0
   exact seamGlobal_eq_zero_of_exists_isGInvariant_lift i j hij hexact hmono hAdisc hSE
     ⟨j.hom (m : A), hinv⟩ (m : A) (fun g => m.2 g) rfl
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Finite-layer inflation naturality under `Θ¹(i)`** (helper for the degree-`0`
 composite-zero at `Θ¹(G,A')`).  Transporting a finite-layer class `c ∈
@@ -1540,6 +1568,7 @@ theorem layerInfl_naturality (i : A' ⟶ A) (U : OpenNormalSubgroup G)
   have hc := DFunLike.congr_fun (congrArg ModuleCat.Hom.hom hmor) c
   simpa only [ModuleCat.hom_comp, LinearMap.comp_apply] using hc
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The seam class dies under `Θ¹(i)`** (helper for the degree-`0` composite-zero
 at `Θ¹(G,A')`).  Pushing the finite-layer seam class `seamLayerClass … U m` through
 the coefficient-induced map `Θ¹(i)_U = (tateCohomologyFunctor 1).map (fixedRepMap A' A i U)`
@@ -1559,7 +1588,7 @@ theorem tateCohomologyFunctor_one_map_seamLayerClass_eq_zero (i : A' ⟶ A) (j :
     (tateCohomologyFunctor (1 : ℤ)).map
         (fixedRepMap A' A i (U : Subgroup G))
         (seamLayerClass i j hexact hmono U m hmU hfix) = 0 := by
-  haveI : NeZero (1 : ℕ) := ⟨one_ne_zero⟩
+  have : NeZero (1 : ℕ) := ⟨one_ne_zero⟩
   rw [seamLayerClass]
   set φ := fixedRepMap A' A i (U : Subgroup G) with hφ
   set c := seamLayerCocycle i j hexact hmono U m hmU hfix with hc
@@ -1634,6 +1663,7 @@ theorem tateδ0_comp_tateLESMapι
     tateCohomologyFunctor_one_map_seamLayerClass_eq_zero i j hexact hmono U m hmU hfix,
     map_zero]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Finite-layer coboundary extraction for the vanishing seam class**
 (residual descent core of `exists_isGInvariant_lift_of_seamGlobal_eq_zero`;
 blueprint `\label{cf:tate-les-lc}`(ii), degree-`0`; child
@@ -1668,7 +1698,7 @@ theorem exists_seamPre_eq_coboundary
     (h0 : layerInfl A' U (seamLayerClass i j hexact hmono U m hmU hfix) = 0) :
     ∃ a' : A'.V, ∀ g : G, seamPre i j hexact m hfix g = A'.ρ g a' - a' := by
   classical
-  haveI : NeZero (1 : ℕ) := ⟨one_ne_zero⟩
+  have : NeZero (1 : ℕ) := ⟨one_ne_zero⟩
   -- `eqToHom h a = 0 → a = 0` (the `eqToHom` is an isomorphism).
   have hkill : ∀ {M N : ModuleCat ℤ} (h : M = N) (a : M),
       (eqToHom h) a = 0 → a = 0 := by
@@ -1741,6 +1771,9 @@ theorem exists_isGInvariant_lift_of_seamGlobal_eq_zero
     (hsg : seamGlobal i j hij hexact hmono hAdisc hSE m'' = 0) :
     ∃ n : (A.ρ).invariants,
       (j.hom (n : A) - (m'' : A''.V)) ∈ universalNorms A'' := by
+  -- `hf`, `hsurj`: part of `port-source`'s statement, unused by this proof.
+  have _ := hf
+  have _ := hsurj
   -- Layer-lift datum `(U, m)` of `m''`: `m ∈ A^U`, `j(m) = m''`.
   obtain ⟨U, m, hjm, hmU⟩ := seamLayerLift i j hij hAdisc hSE m''.val
   have hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m := fun g => by rw [hjm]; exact m''.2 g
@@ -1767,7 +1800,7 @@ theorem exists_isGInvariant_lift_of_seamGlobal_eq_zero
   have hji : j.hom (i.hom.toLinearMap a') = 0 := hexact.apply_apply_eq_zero a'
   have hz : j.hom (m - i.hom.toLinearMap a') - (m'' : A''.V) = 0 := by
     rw [map_sub, hjm, hji, sub_zero, sub_self]
-  show j.hom (m - i.hom.toLinearMap a') - (m'' : A''.V) ∈ universalNorms A''
+  change j.hom (m - i.hom.toLinearMap a') - (m'' : A''.V) ∈ universalNorms A''
   rw [hz]
   exact Submodule.zero_mem _
 
@@ -1789,6 +1822,8 @@ theorem tateδ0_exact_at_A''
         (tateδ0 i j hij hexact hmono hAdisc hSE hlcA hlcA'' hf hsurj)
         (tateLESMapj_comp_tateδ0 i j hij hexact hmono hAdisc hSE
           hlcA hlcA'' hf hsurj)).Exact := by
+  -- `hi`: part of `port-source`'s statement, unused by this proof.
+  have _ := hi
   -- Reduce `ShortComplex.Exact` to the elementwise `ker ⊆ range` statement.
   rw [ShortComplex.moduleCat_exact_iff]
   intro x hx
@@ -1823,6 +1858,7 @@ private theorem eqToHom_symm_apply {M N : ModuleCat ℤ} (h : M = N) (a : M) :
     (eqToHom h.symm) ((eqToHom h) a) = a := by
   rw [← ModuleCat.comp_apply, eqToHom_trans, eqToHom_refl, ModuleCat.id_apply]
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Joint surjectivity of `layerInfl` onto `Θ¹(G,B)`** (helper for exactness at
 `Θ¹(G,A')`; blueprint `\label{cf:tate-les-lc}`(iii), the inflation colimit).
@@ -1851,6 +1887,7 @@ theorem exists_eq_layerInfl (B : Rep ℤ G) (y : ↥(tateProfinite B 1)) :
   rw [hbridge, hz]
   exact eqToHom_symm_apply (tateProfinite_of_pos B 1 (by norm_num)) y
 
+omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 /-- **Refinement step for the residual core** (blueprint `\label{cf:tate-les-lc}`(ii),
 degree-`0`; child `class-formations-6-5-5-4-2-1-4-1-2-5-1-1`).  The inflation
@@ -1882,7 +1919,7 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero
       (tateCohomologyFunctor (1 : ℤ)).map
           (fixedRepMap A' A i (V : Subgroup G)) cV = 0 := by
   classical
-  haveI : NeZero (1 : ℕ) := ⟨one_ne_zero⟩
+  have : NeZero (1 : ℕ) := ⟨one_ne_zero⟩
   have hpos : ¬ (1 : ℤ) ≤ 0 := by norm_num
   -- Generic unfolding of `layerInfl` to the `eqToHom`-composed colimit inclusion.
   have hunfold : ∀ (B : Rep ℤ G) (W : OpenNormalSubgroup G)
@@ -1907,7 +1944,8 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero
       (Rep.quotientToInvariants A' (U : Subgroup G)) 1).hom c with hzA'
   -- Coefficient naturality of the bridge: `(iso A U).hom (i_U c)` is the finite-layer
   -- natural-transformation image of `zA'`.
-  have hyeq : (CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) 1).hom
+  have hyeq : (CFT.Foundations.tateCohomologyIsoGroupCohomology
+        (Rep.quotientToInvariants A (U : Subgroup G)) 1).hom
         ((tateCohomologyFunctor (1 : ℤ)).map
           (fixedRepMap A' A i (U : Subgroup G)) c)
       = (finiteLayerSystemNatTrans A' A i 1).app (Opposite.op U) zA' := by
@@ -1931,7 +1969,8 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero
   obtain ⟨V, rfl⟩ : ∃ V, Opposite.op V = W := ⟨W.unop, rfl⟩
   -- The refined class `cV` is the `A'`-side inflation transition of `c`.
   refine ⟨V, (CFT.Foundations.tateCohomologyIsoGroupCohomology
-      (Rep.quotientToInvariants A' (V : Subgroup G)) 1).inv ((finiteLayerSystem A' 1).map f zA'), ?_, ?_⟩
+      (Rep.quotientToInvariants A' (V : Subgroup G)) 1).inv ((finiteLayerSystem A' 1).map f zA'),
+    ?_, ?_⟩
   · -- Same inflation: `colimit.w` (`ι_V ∘ map f = ι_U`) after cancelling the bridge.
     rw [hunfold A' V, hunfold A' U, CategoryTheory.Iso.inv_hom_id_apply, ← hzA']
     congr 1
@@ -1952,11 +1991,13 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero
     -- natural transformation `NT.app (op V)`, and apply its naturality against `hf0`.
     have hrhs0 : (groupCohomology.functor ℤ (G ⧸ (V : Subgroup G)) 1).map
           (fixedRepMap A' A i (V : Subgroup G))
-          ((CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (V : Subgroup G)) 1).hom
-            ((CFT.Foundations.tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants A' (V : Subgroup G)) 1).inv
+          ((CFT.Foundations.tateCohomologyIsoGroupCohomology
+              (Rep.quotientToInvariants A' (V : Subgroup G)) 1).hom
+            ((CFT.Foundations.tateCohomologyIsoGroupCohomology
+                (Rep.quotientToInvariants A' (V : Subgroup G)) 1).inv
               w)) = 0 := by
       rw [CategoryTheory.Iso.inv_hom_id_apply]
-      show (finiteLayerSystemNatTrans A' A i 1).app (Opposite.op V) w = 0
+      change (finiteLayerSystemNatTrans A' A i 1).app (Opposite.op V) w = 0
       rw [hw, NatTrans.naturality_apply]
       exact hf0
     have key := h2.trans hrhs0
@@ -1965,6 +2006,7 @@ theorem exists_refine_layerInfl_eq_of_coeff_layerInfl_eq_zero
     rw [CategoryTheory.Iso.hom_inv_id_apply, map_zero] at hfin
     exact hfin
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Finite-layer seam realisation of the connecting map** (residual core of
 `exists_tateδ0_eq_layerInfl_of_layer_coeff_eq_zero`; blueprint
 `\label{cf:tate-les-lc}`(ii), degree-`0`; child
@@ -1998,6 +2040,9 @@ theorem exists_layer_lift_seamLayerClass_eq_of_layer_coeff_eq_zero
     ∃ (m : A.V) (hmV : m ∈ invariants (A.ρ.comp (V : Subgroup G).subtype))
       (hfix : ∀ g : G, A''.ρ g (j.hom m) = j.hom m),
       seamLayerClass i j hexact hmono V m hmV hfix = cV := by
+  -- `hAdisc`, `hSE`: part of `port-source`'s statement, unused by this proof.
+  have _ := hAdisc
+  have _ := hSE
   classical
   -- Work in ordinary group cohomology `H¹(G/V, (A')ᵛ)` via the Tate comparison iso.
   -- Push the vanishing `i_V(cV)=0` across the naturality bridge, then read off a
@@ -2006,7 +2051,8 @@ theorem exists_layer_lift_seamLayerClass_eq_of_layer_coeff_eq_zero
   -- (This direct route realises `δ_V` at the layer without needing the layer SES to
   -- be short exact, so no trivializing-subgroup hypothesis on `V` is required.)
   -- Represent `iso.hom cV` by a 1-cocycle `x` (`H1π` is epi, hence surjective).
-  have hsurj : Function.Surjective (groupCohomology.H1π (Rep.quotientToInvariants A' (V : Subgroup G))) :=
+  have hsurj :
+      Function.Surjective (groupCohomology.H1π (Rep.quotientToInvariants A' (V : Subgroup G))) :=
     (ModuleCat.epi_iff_surjective _).1 inferInstance
   obtain ⟨x, hx⟩ := hsurj
     ((CFT.Foundations.tateCohomologyIsoGroupCohomology
@@ -2027,7 +2073,8 @@ theorem exists_layer_lift_seamLayerClass_eq_of_layer_coeff_eq_zero
       (fixedRepMap A' A i (V : Subgroup G)) 1
       ((CFT.Foundations.tateCohomologyIsoGroupCohomology
         (Rep.quotientToInvariants A' (V : Subgroup G)) 1).hom cV) = 0 := h2.symm
-  -- The pushed cocycle `φ ∘ x` is a coboundary `d₀₁ y`; `y ∈ (Rep.quotientToInvariants A V).V = A^V`.
+  -- The pushed cocycle `φ ∘ x` is a coboundary `d₀₁ y`;
+  -- `y ∈ (Rep.quotientToInvariants A V).V = A^V`.
   rw [← hx, groupCohomology.H1π_comp_map_apply, groupCohomology.H1π_eq_zero_iff] at hpush
   obtain ⟨y, hy⟩ := hpush
   -- Underlying `A`-values of the coboundary identity: `i(x[g]) = g • y.1 − y.1`.
@@ -2095,6 +2142,8 @@ theorem exists_tateδ0_eq_layerInfl_of_layer_coeff_eq_zero
     ∃ x : ↥(tateProfinite A'' 0),
       (tateδ0 i j hij hexact hmono hAdisc hSE hlcA hlcA'' hf hsurj).hom x
         = layerInfl A' V cV := by
+  -- `hi`: part of `port-source`'s statement, unused by this proof.
+  have _ := hi
   -- Finite-layer exactness + seam↔δ_V identification: a lift datum `(V, m)` whose
   -- finite-layer seam class is `cV` (deferred to the child).
   obtain ⟨m, hmV, hfix, hseam⟩ :=
@@ -2212,6 +2261,7 @@ noncomputable def layerProjZero (A'' : Rep k G) (U : OpenNormalSubgroup G) :
           (Rep.quotientToInvariants A'' (U : Subgroup G))) :=
   (tateProfiniteπ A'' 0 le_rfl U).hom.toAddMonoidHom
 
+omit [TotallyDisconnectedSpace G] in
 /-- `layerProjZero` is by definition the underlying additive map of the profinite
 Tate limit projection `tateProfiniteπ A'' 0 le_rfl U` (the U-component of the
 degree-`0` inverse limit). -/
@@ -2251,6 +2301,7 @@ section LayerProjectionInt
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
+omit [TotallyDisconnectedSpace G] in
 /-- **Layer projection of a compact-invariants class is its `H⁰`/invariants layer
 class.**  For a `G`-fixed representative `m''`, the degree-`0` layer projection
 `layerProjZero A'' U` of the compact-invariants coset class
@@ -2347,12 +2398,15 @@ noncomputable def layerTateConnecting (i : A' ⟶ A) (j : A ⟶ A'')
         (Rep.quotientToInvariants A'' (V : Subgroup G))) →+
       ((tateCohomologyFunctor (1 : ℤ)).obj
         (Rep.quotientToInvariants A' (V : Subgroup G))) :=
+  have _ := hexact
+  have _ := hmono
   -- `hexact`/`hmono` are kept in the signature so the map's data matches the
   -- consuming `seamLayerClass_eq_layerConnecting` (and the `seamLayerClass` call);
   -- the connecting map itself only needs the layer short-exactness.
   (TateCohomology.δ
       (layerShortExact (ShortComplex.mk i j hij) hSE U₀ h₁ h₂ h₃ V hV) 0).hom.toAddMonoidHom
 
+omit [TotallyDisconnectedSpace G] in
 /-- **The finite-layer seam class is the layer Tate connecting map applied to the
 layer projection** (deliverable 2 of `class-formations-6-5-5-4-2-1-3-1-3-1-4`).
 

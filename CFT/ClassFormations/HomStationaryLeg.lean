@@ -143,16 +143,16 @@ noncomputable def ihomTrivialFreeBiprodIso {k : Type} [CommRing k] [StrongRankCo
         intro j j'
         by_cases h : j = j'
         · subst h
-          rw [dif_pos rfl]
-          show s j ≫ p j = 𝟙 C'
+          rw [dite_eq_left rfl]
+          change s j ≫ p j = 𝟙 C'
           refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun c => ?_))
           have := hsp j j c
-          rw [b.coord_apply, b.repr_self_apply, if_pos rfl, one_smul] at this
+          rw [b.coord_apply, b.repr_self_apply, ite_eq_left rfl, one_smul] at this
           simpa using this
-        · rw [dif_neg h]
+        · rw [dite_eq_right h]
           refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun c => ?_))
           have := hsp j j' c
-          rw [b.coord_apply, b.repr_self_apply, if_neg (Ne.symm h), zero_smul] at this
+          rw [b.coord_apply, b.repr_self_apply, ite_eq_right (Ne.symm h), zero_smul] at this
           simpa using this }
   -- The `total = 𝟙` identity is the completeness of the basis expansion
   -- `φ x = ∑ j (b.coord j x) • φ (b j)`.
@@ -173,7 +173,7 @@ noncomputable def ihomTrivialFreeBiprodIso {k : Type} [CommRing k] [StrongRankCo
           simp only [b.coord_apply]
           exact b.sum_repr x
   have htotal : ∑ j, bic.π j ≫ bic.ι j = 𝟙 bic.pt := by
-    show ∑ j, p j ≫ s j = 𝟙 ((Rep.ihom A').obj C')
+    change ∑ j, p j ≫ s j = 𝟙 ((Rep.ihom A').obj C')
     refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun φ => ?_))
     -- Distribute the finite sum of morphisms, keeping everything at the carrier type.
     have hsum : (∑ j, p j ≫ s j).hom.toLinearMap φ = ∑ j, s j (p j φ) := by
@@ -203,7 +203,7 @@ theorem isZero_tateCohomology_ihom_trivialFree {H : Type} [Group H] [Finite H]
     IsZero (tateCohomology ((Rep.ihom A').obj C') 1) := by
   classical
   set F := tateCohomologyFunctor (R := ℤ) (G := H) 1 with hF
-  haveI hadd : F.Additive := by
+  have hadd : F.Additive := by
     rw [hF]
     unfold tateCohomologyFunctor
     infer_instance
@@ -213,9 +213,9 @@ theorem isZero_tateCohomology_ihom_trivialFree {H : Type} [Group H] [Finite H]
   -- synthesised by `inferInstance` land on the wrong side of the diamond.  Transport the
   -- instances onto `A'.hV2` before invoking the (ring-generic) biproduct decomposition.
   have e : A'.hV2 = AddCommGroup.toIntModule (↑A' : Type) := Subsingleton.elim _ _
-  haveI hfin : @Module.Finite ℤ (↑A') _ _ A'.hV2 :=
+  have hfin : @Module.Finite ℤ (↑A') _ _ A'.hV2 :=
     e.symm ▸ (inferInstance : Module.Finite ℤ (↑A' : Type))
-  haveI hfree : @Module.Free ℤ (↑A') _ _ A'.hV2 :=
+  have hfree : @Module.Free ℤ (↑A') _ _ A'.hV2 :=
     e.symm ▸ (inferInstance : Module.Free ℤ (↑A' : Type))
   -- Take the rank with respect to the representation's own module structure `A'.hV2`,
   -- matching the (ring-generic) biproduct decomposition.
@@ -231,6 +231,45 @@ theorem isZero_tateCohomology_ihom_trivialFree {H : Type} [Group H] [Finite H]
   rw [Category.comp_id, comp_zero]
   exact IsZero.eq_zero_of_src hC' _
 
+/-- The invariants `A^V` of a finitely generated `ℤ`-free representation are again finitely
+generated and `ℤ`-free: a submodule of a f.g. free module over the PID `ℤ`.  (Extracted from
+`homStationaryTransitionIso`, PORT_STANDARD rule 7.) -/
+private theorem finite_free_quotientToInvariants {Γ : Type} [Group Γ] (A : Rep ℤ Γ)
+    [Module.Finite ℤ A] [Module.Free ℤ A] (V : Subgroup Γ) [V.Normal] :
+    Module.Finite ℤ (Rep.quotientToInvariants A V) ∧
+      Module.Free ℤ (Rep.quotientToInvariants A V) := by
+  have hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
+    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2
+  have hFG := hAnoeth.noetherian
+    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp V.subtype))
+  have hfinA : Module.Finite ℤ (Rep.quotientToInvariants A V) := by
+    convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
+      (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
+        (A.ρ.comp V.subtype))).mpr hFG using 2
+    exact Subsingleton.elim _ _
+  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ`
+  -- instance are over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default
+  -- since Mathlib #44219).
+  have hATF : IsAddTorsionFree ↑A :=
+    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
+      (by
+        convert (inferInstance : Module.IsTorsionFree ℤ A) using 2
+        exact Subsingleton.elim _ _)
+  have hTFA : Module.IsTorsionFree ℤ ↑A :=
+    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
+      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
+  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
+  have hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A V) :=
+    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
+      have h' := congrArg Subtype.val h
+      simp at h'
+      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
+  -- f.g. + torsion-free over the PID `ℤ` ⇒ free
+  have hfreeA : Module.Free ℤ (Rep.quotientToInvariants A V) :=
+    Module.free_of_finite_type_torsion_free'
+  exact ⟨hfinA, hfreeA⟩
+
+omit [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **Stationarity of the inflation transitions out of a trivial-action layer**
 (`cf:nakayama-tate-profinite`, `i = 1`, leg (a), step 1).
 
@@ -252,9 +291,12 @@ theorem homStationaryTransitionIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module
     (htriv : ∀ (u : (U₀ : Subgroup G)) (a : A), A.ρ (u : G) a = a)
     {V : (OpenNormalSubgroup G)ᵒᵖ} (f : Opposite.op U₀ ⟶ V) :
     IsIso ((finiteLayerSystem ((Rep.ihom A).obj C) 1).map f) := by
+  -- `hA` (discreteness) is part of `port-source`'s statement but unused by this proof.
+  have _ := hA
   -- The transition map of the degree-`1` finite-layer system is the inflation
   -- `inflationMap (V.unop ≤ U₀) 1` (see `FiniteLayers.finiteLayerSystem`).
-  have hle : (V.unop : OpenNormalSubgroup G).toSubgroup ≤ (U₀ : OpenNormalSubgroup G).toSubgroup :=
+  have hle :
+      (V.unop : OpenNormalSubgroup G).toSubgroup ≤ (U₀ : OpenNormalSubgroup G).toSubgroup :=
     fun _ hx => (leOfHom f.unop) hx
   change IsIso (CFT.ProfiniteCohomology.inflationMap (A := (Rep.ihom A).obj C) hle 1)
   -- By inflation–restriction in degree `1` (`isIso_inflationMap_one`,
@@ -274,9 +316,9 @@ theorem homStationaryTransitionIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module
   set Vsub : Subgroup G := (V.unop : OpenNormalSubgroup G).toSubgroup with hVsub
   set H : Subgroup (G ⧸ Vsub) :=
     Subgroup.map (QuotientGroup.mk' Vsub) (U₀ : OpenNormalSubgroup G).toSubgroup with hH
-  haveI : Finite (G ⧸ Vsub) := inferInstance
-  haveI : Finite ↥H := inferInstance
-  letI : Fintype ↥H := Fintype.ofFinite _
+  have : Finite (G ⧸ Vsub) := inferInstance
+  have : Finite ↥H := inferInstance
+  let : Fintype ↥H := Fintype.ofFinite _
   -- `V ⊆ U₀` acts trivially on `A` (from `htriv`), so `A^V = A`.
   have hVtriv : ∀ (v : ((V.unop : OpenNormalSubgroup G) : Subgroup G)) (a : A),
       A.ρ (v : G) a = a := fun v a => htriv ⟨(v : G), hle v.2⟩ a
@@ -284,49 +326,30 @@ theorem homStationaryTransitionIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module
   -- restricted along `H = U₀/V ↪ G/V`.
   have coeffIso :
       Rep.res H.subtype (Rep.quotientToInvariants ((Rep.ihom A).obj C) Vsub) ≅
-        Rep.res H.subtype ((Rep.ihom (Rep.quotientToInvariants A Vsub)).obj (Rep.quotientToInvariants C Vsub)) :=
+        Rep.res H.subtype
+          ((Rep.ihom (Rep.quotientToInvariants A Vsub)).obj (Rep.quotientToInvariants C Vsub)) :=
     (Rep.resFunctor H.subtype).mapIso (homFixedRepIso A C (V.unop) hVtriv)
   -- Transport ordinary `H¹` across the coefficient iso, then bridge to Tate `Ĥ¹`
   -- (positive degree).  The remaining Tate vanishing is the child obligation.
   refine (?_ : IsZero (tateCohomology
-      (Rep.res H.subtype ((Rep.ihom (Rep.quotientToInvariants A Vsub)).obj (Rep.quotientToInvariants C Vsub))) 1)).of_iso
+      (Rep.res H.subtype
+        ((Rep.ihom (Rep.quotientToInvariants A Vsub)).obj (Rep.quotientToInvariants C Vsub)))
+      1)).of_iso
     (((groupCohomology.functor ℤ (↥H) 1).mapIso coeffIso) ≪≫
       (CFT.Foundations.tateCohomologyIsoGroupCohomology
-        (Rep.res H.subtype ((Rep.ihom (Rep.quotientToInvariants A Vsub)).obj (Rep.quotientToInvariants C Vsub))) 1).symm)
+        (Rep.res H.subtype
+          ((Rep.ihom (Rep.quotientToInvariants A Vsub)).obj (Rep.quotientToInvariants C Vsub)))
+        1).symm)
   -- Discharge the Tate `Ĥ¹`-vanishing residue `Ĥ¹(U₀/V, Hom(A^V, C^V)) = 0`
   -- (`class-formations-8-2-1-1-1-1`).  It is the Hom-vanishing core
   -- `isZero_tateCohomology_ihom_trivialFree` applied on the finite group `H = U₀/V`,
   -- to `A^V|_H` (trivial f.g. ℤ-free) and the class module `C^V|_H`.
-  haveI : Fintype (G ⧸ Vsub) := Fintype.ofFinite _
-  -- `A^V = Rep.quotientToInvariants A Vsub` is f.g. ℤ-free (a submodule of the f.g. free `A`).
-  haveI hAnoeth : @IsNoetherian ℤ ↑A _ _ A.hV2 := by
-    convert isNoetherian_of_isNoetherianRing_of_finite ℤ ↑A using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
-  have hFG := hAnoeth.noetherian
-    (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2 (A.ρ.comp Vsub.subtype))
-  haveI hfinA : Module.Finite ℤ (Rep.quotientToInvariants A Vsub) := by
-    convert (@Module.Finite.iff_fg ℤ ↑A _ _ A.hV2
-      (@Representation.invariants ℤ _ ↑A _ _ _ A.hV2
-        (A.ρ.comp Vsub.subtype))).mpr hFG using 2 <;>
-      try (first | rfl | exact Subsingleton.elim _ _)
-  -- `isTorsionFree_int_iff_isAddTorsionFree` and Mathlib's `IsAddTorsionFree → IsTorsionFree ℤ` instance are
-  -- over `AddCommGroup.toIntModule`; the hypotheses are over `A.hV2` (the default since Mathlib #44219).
-  haveI hATF : IsAddTorsionFree ↑A :=
-    Module.isTorsionFree_int_iff_isAddTorsionFree.mp
-      (by convert (inferInstance : Module.IsTorsionFree ℤ A) using 2 <;> exact Subsingleton.elim _ _)
-  haveI hTFA : Module.IsTorsionFree ℤ ↑A :=
-    ⟨fun r hr x y h => zsmul_right_injective (by simpa [isRegular_iff_ne_zero] using hr)
-      (by simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h)⟩
-  -- the invariants submodule inherits torsion-freeness (scalar action computed in `A`)
-  haveI hTF : Module.IsTorsionFree ℤ (Rep.quotientToInvariants A Vsub) :=
-    ⟨fun r hr x y h => Subtype.ext (hTFA.isSMulRegular hr (by
-      have h' := congrArg Subtype.val h
-      simp at h'
-      simpa only [← Int.cast_smul_eq_zsmul ℤ, Int.cast_id] using h'))⟩
-  -- f.g. + torsion-free over the PID `ℤ` ⇒ free
-  haveI hfreeA : Module.Free ℤ (Rep.quotientToInvariants A Vsub) := Module.free_of_finite_type_torsion_free'
-  haveI hfinResA : Module.Finite ℤ (Rep.res H.subtype (Rep.quotientToInvariants A Vsub)) := hfinA
-  haveI hfreeResA : Module.Free ℤ (Rep.res H.subtype (Rep.quotientToInvariants A Vsub)) := hfreeA
+  have : Fintype (G ⧸ Vsub) := Fintype.ofFinite _
+  -- `A^V = Rep.quotientToInvariants A Vsub` is f.g. ℤ-free (a submodule of the f.g. free
+  -- `A`).
+  obtain ⟨hfinA, hfreeA⟩ := finite_free_quotientToInvariants A Vsub
+  have hfinResA : Module.Finite ℤ (Rep.res H.subtype (Rep.quotientToInvariants A Vsub)) := hfinA
+  have hfreeResA : Module.Free ℤ (Rep.res H.subtype (Rep.quotientToInvariants A Vsub)) := hfreeA
   -- `H = U₀/V` acts trivially on `A^V|_H`: any `h ∈ H` is `mk' V u` for `u ∈ U₀`,
   -- and `u` acts trivially on `A` (`htriv`), hence on `A^V`.
   have htrivRes : ∀ (h : ↥H) (a : Rep.res H.subtype (Rep.quotientToInvariants A Vsub)),
@@ -335,10 +358,10 @@ theorem homStationaryTransitionIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module
     obtain ⟨u, hu, hval⟩ := Subgroup.mem_map.1 h.2
     apply Subtype.ext
     have hsub : (H.subtype h : G ⧸ Vsub) = QuotientGroup.mk' Vsub u := hval.symm
-    show ((Rep.quotientToInvariants A Vsub).ρ (H.subtype h) (a : Rep.quotientToInvariants A Vsub)).1
-        = (a : Rep.quotientToInvariants A Vsub).1
+    change ((Rep.quotientToInvariants A Vsub).ρ (H.subtype h)
+        (a : Rep.quotientToInvariants A Vsub)).1 = (a : Rep.quotientToInvariants A Vsub).1
     rw [hsub]
-    simpa [Rep.quotientToInvariants, Rep.quotientToInvariants, QuotientGroup.mk'_apply,
+    simpa [Rep.quotientToInvariants, QuotientGroup.mk'_apply,
       Representation.ofQuotient_coe_apply, Representation.subrepresentation_apply,
       LinearMap.coe_restrict_apply] using htriv ⟨u, hu⟩ (a : Rep.quotientToInvariants A Vsub).1
   -- `C^V|_H` is a class module (formation axiom (I)), so `Ĥ¹(H, C^V) = 0`.
@@ -348,9 +371,10 @@ theorem homStationaryTransitionIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module
       IsZero (tateCohomology (Rep.res H.subtype (Rep.quotientToInvariants C Vsub)) 1) :=
     (hcm H).1
   exact isZero_tateCohomology_ihom_trivialFree
-    (Rep.res H.subtype (Rep.quotientToInvariants A Vsub)) (Rep.res H.subtype (Rep.quotientToInvariants C Vsub))
-    htrivRes hC'zero
+    (Rep.res H.subtype (Rep.quotientToInvariants A Vsub))
+    (Rep.res H.subtype (Rep.quotientToInvariants C Vsub)) htrivRes hC'zero
 
+omit [T2Space G] [TotallyDisconnectedSpace G] in
 /-- **The colimit cocone leg at a trivial-action layer is an isomorphism**
 (`cf:nakayama-tate-profinite`, `i = 1`, leg (a), step 2).
 
@@ -394,10 +418,10 @@ theorem homColimitLegIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ 
       { app := fun Y => @inv _ _ _ _ (mid.map (hinit.to Y)) (hiso Y)
         naturality := by
           intro X Y g
-          haveI := hiso X; haveI := hiso Y
+          have := hiso X; have := hiso Y
           have key : mid.map (hinit.to X) ≫ mid.map g = mid.map (hinit.to Y) := by
             rw [← Functor.map_comp, hinit.hom_ext (hinit.to X ≫ g) (hinit.to Y)]
-          show mid.map g ≫ (@inv _ _ _ _ (mid.map (hinit.to Y)) (hiso Y))
+          change mid.map g ≫ (@inv _ _ _ _ (mid.map (hinit.to Y)) (hiso Y))
               = (@inv _ _ _ _ (mid.map (hinit.to X)) (hiso X)) ≫ 𝟙 _
           rw [Category.comp_id, IsIso.comp_inv_eq, IsIso.eq_inv_comp]
           exact key } }
@@ -405,17 +429,17 @@ theorem homColimitLegIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ 
     { desc := fun s => s.ι.app j₀
       fac := by
         intro s Y
-        haveI := hiso Y
+        have := hiso Y
         have hs : mid.map (hinit.to Y) ≫ s.ι.app Y = s.ι.app j₀ := by
           have hnat := s.ι.naturality (hinit.to Y)
-          simp only [Functor.const_obj_map, Category.comp_id] at hnat
+          simp only [Functor.const_obj_map] at hnat
           exact hnat
-        show (@inv _ _ _ _ (mid.map (hinit.to Y)) (hiso Y)) ≫ s.ι.app j₀ = s.ι.app Y
+        change (@inv _ _ _ _ (mid.map (hinit.to Y)) (hiso Y)) ≫ s.ι.app j₀ = s.ι.app Y
         rw [IsIso.inv_comp_eq]
         exact hs.symm
       uniq := by
         intro s m hm
-        haveI := hiso j₀
+        have := hiso j₀
         have hid : mid.map (hinit.to j₀) = 𝟙 _ := by
           rw [hinit.hom_ext (hinit.to j₀) (𝟙 j₀)]; exact mid.map_id j₀
         have hj : (@inv _ _ _ _ (mid.map (hinit.to j₀)) (hiso j₀)) ≫ m = s.ι.app j₀ := hm j₀
@@ -426,14 +450,14 @@ theorem homColimitLegIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ 
   have hEq : colimit.ι mid j₀ ≫
       (IsColimit.coconePointUniqueUpToIso (colimit.isColimit mid) hc).hom = c.ι.app j₀ :=
     IsColimit.comp_coconePointUniqueUpToIso_hom (colimit.isColimit mid) hc j₀
-  haveI := hiso j₀
-  haveI hcapp : IsIso (c.ι.app j₀) := by
-    show IsIso (@inv _ _ _ _ (mid.map (hinit.to j₀)) (hiso j₀))
+  have := hiso j₀
+  have hcapp : IsIso (c.ι.app j₀) := by
+    change IsIso (@inv _ _ _ _ (mid.map (hinit.to j₀)) (hiso j₀))
     infer_instance
-  haveI : IsIso (colimit.ι mid j₀ ≫
+  have : IsIso (colimit.ι mid j₀ ≫
       (IsColimit.coconePointUniqueUpToIso (colimit.isColimit mid) hc).hom) := by
     rw [hEq]; exact hcapp
-  haveI hmidleg : IsIso (colimit.ι mid j₀) :=
+  have hmidleg : IsIso (colimit.ι mid j₀) :=
     IsIso.of_isIso_comp_right (colimit.ι mid j₀)
       (IsColimit.coconePointUniqueUpToIso (colimit.isColimit mid) hc).hom
   -- Cofinality (`layerInfResIndex_ι_final`): the colimit leg over the full index

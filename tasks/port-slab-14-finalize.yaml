@@ -69,6 +69,10 @@ notes: |
   (6 slab + 2 CorLayerCoeffTransportDelta) probed at 6M: 4 OK, 4 undecided after 55-70 min -> port-slab-14-followup-1 (report §4); the extras' 5 ours-blocked FAILs and 8 other HB-TIMEOUTs are in
   theorems unchanged since main (inherited). Follow-ups (non-blocking, depends_on []): port-slab-14-followup-1 (the 4 undecided rows) and port-slab-14-finalize-1 (gate: removed
   marker above an unchanged theorem; superset-ours over-reports charged by rules 2-3).
+  Revision (review round 2, criterion 7b): removed the Part II §8 rfl-lemma-simp paragraph (duplicate of §20 "Iterate
+  fast"; its slab-14 citations moved there as one sentence), restored "Count actual `lean` processes" to the end of the
+  Part I §4 PID bullet (the `git stash` bullet had split it), dropped the wrong `#count_heartbeats` clause from §20 (the
+  file's rule is that it is not used). P14 "Where the lessons went"/"What the window taught" updated. Net TechDebt +100.
   Lessons:
   - Next time a PR-window seamcheck in `--upstream superset-ours` mode charges a row, re-run that module with `--upstream min`
     before acting: all three charged rows of the slab-14 window were over-reports (13 min for three modules; TechDebt §F42).
@@ -79,3 +83,6 @@ notes: |
     script truncates rows at 400 characters, which hides the witness (tab column 9) and `needs_ours` (column 10).
   - Next time the window holds debt tasks, extract `Lessons:` blocks from the `notes:` key only, last occurrence (their
     descriptions mention "Lessons:" too): a naive awk took the description text for 15 of the 30 debt tasks.
+  - Next time, before writing a new TechDebt bullet, grep its key terms (`rfl` lemma, `unfold … at h`, the tool name) across
+    *all* of Parts I-II, not just the target section: the §8 rfl-lemma-simp paragraph and a `#count_heartbeats` clause both
+    repeated §20 or contradicted §15 and cost a review round.

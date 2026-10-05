@@ -516,10 +516,10 @@ Earned the hard way (Part III §F1 — a transform that commented out ~7,300 lin
     killed a worker's own session and other worktrees' runs (`port-cup-l17-1`, `-classformations-l10-1-1`).
     Kill by PID after `readlink /proc/<pid>/cwd` names your worktree. `pgrep -f '^lake'`
     misses full-path binaries. `pgrep -x lake` also matches the owner's editor `lake serve`.
+    Count actual `lean` processes, not wrappers.
   - **`git stash` is shared by every worktree of a clone**: with only untracked changes it saves nothing and `git stash
     apply` applies another worktree's stash (`port-profinitecup-l41-1`); commit or copy under `.lake/` instead. Run `git
     status` before `git show port-source:… > file`: a killed session's uncommitted work is overwritten (`port-profinitecup-l35-1`).
-    Count actual `lean` processes, not wrappers.
   - **Destructive commands** take absolute paths and verify their own effect before anything
     claims a clean state (§F10). A relative `rm -rf` from the wrong directory deleted nothing
     and printed "wiped".
@@ -1389,11 +1389,6 @@ what counts as pure lives in `dashboard/roadmap.json`. The procedure:
   (ill-typed at `.implicit`, silently fails); compute each side in its own `have` and close with
   `Subtype.ext (hL.trans hR.symm)` (`port-profinitecup-l29-1`). A marker needed by one sub-`have` only: extract that `have`
   as the declared lemma and re-check the parent without it (`port-profinitecup-l28-1`).
-  The same holds for `simp only` with *`rfl` lemmas* (`X.lift_mk`, a def's `eq_1`, `AddEquiv.coe_toAddMonoidHom`) and for
-  `unfold D`: simp applies them as dsimp steps that leave no trace in the term (`simp … at h` retypes `h` by bare defeq).
-  Next time, replay the same list as `rw [...]` (or `have h : <new> := by rw […]`): that was the whole fix in
-  `HomologyRestrictionShapiroDesc` (2 lines per site), `port-classformations-l34-2`, `-l40-2`, `port-debt-cup-cochaindescent-1`.
-  Conversely `rw` fires where `simp` misses on an `↑(ind A)`/`Rep.Hom.hom` carrier (`port-debt-cup-tatebase-1`, `-l42-3`).
 - **A seam in the statement cannot be removed by the proof (slab-14 window, eight debt tasks).** Watch for statements
   crossing Mathlib spellings that agree only at `.default`: `(ComplexShape.down ℤ).symm` vs `up ℤ` (`TateCohomologyZeroCoind`,
   `compatiblePair_square`), `groupCohomology A n`/`groupHomology A n` vs `(inhomogeneous(Co)chains A).homology n` (every G-side
@@ -2791,8 +2786,7 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
     150000` and `set_option synthInstance.maxHeartbeats 15000` (75 % of the defaults, §12) at its top and compile once:
     every declaration whose bump was removed must pass, or its bump goes back (`port-classformations-l31-2`).
     Inherited bumps sed-ed to 150000 in one compile: 4/4 (`port-classformations-l42-3`) and 7/7 (`port-profinitecup-l46-1`)
-    obsolete. To lower a kept bound, compile one scratch copy per candidate bound in parallel (34 copies ~100 s);
-    `#count_heartbeats` under-reads (218473 counted, failed at 210000) — use it only to choose candidates. A bump on a
+    obsolete. To lower a kept bound, compile one scratch copy per candidate bound in parallel (34 copies ~100 s). A bump on a
     *statement*: `#check` its defs under `pp.universes` first — one spare-universe pin removed three 800000 bumps
     (`port-debt-profinitecohomology-corlayercoefftransportdelta-1`, `-1-1`).
     With `shiftUp`/`shiftDown` and their short complexes tagged, all 25 section seals and heartbeat options of a
@@ -3044,7 +3038,9 @@ theorems of `CFT_clean` depended on such unfolding and only 227 carried a marker
   consumers `simp only [f_apply]` with an `rfl` lemma, re-prove `f_apply` by `rw [f]` at the definition: simp then rewrites
   propositionally and every consumer is cured untouched (`tateNegCupCochain`, 8 rows → 0, `port-cup-l22-1-1-1`). Four chunks of the slab-7 window re-learned the `simp only [rfl
   lemma]` rule (`port-classformations-l13-5`, `-l14-3`, `-l15-2`, `port-tatenakayama-l22-1`); it holds for `simpa` too, and to
-  `rw` inside a `congrArg (fun z => …)` hypothesis `dsimp only at h` first (`port-classformations-l22-1`). An `rfl` API lemma does not help a
+  `rw` inside a `congrArg (fun z => …)` hypothesis `dsimp only at h` first (`port-classformations-l22-1`). Re-learned again in the slab-14 window (`port-classformations-l34-2`,
+  `-l40-2`, `port-debt-cup-cochaindescent-1`); `simp … at h` retypes `h` by bare defeq too; conversely `rw` fires where `simp`
+  misses on an `↑(ind A)`/`Rep.Hom.hom` carrier (`port-debt-cup-tatebase-1`, `-l42-3`). An `rfl` API lemma does not help a
   structure-literal functor: the lemma's own stored term is rechecked, so tag the functor
   (`limitFibreSystem`); for a functor with function-type objects add an `Equiv.refl` unfolding
   point instead (`powTypeFunctorObjEquiv`).
@@ -6441,13 +6437,13 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   seam this window (`.lake/fin/lostmarker.py`), tool task `port-slab-14-finalize-1`.
 - **What the window taught.** Debt reduction is mostly *re-testing*: the strip-all compile found dead flags in every module tried
   (Part II §20, now with the window's ratios); the honest residue is statement-level seams through Mathlib spellings, which only
-  Part IV removes (§8, new bullet); `simp only` with rfl lemmas is the same seam as simp's delta-unfold (§8); the inherited test is
+  Part IV removes (§8, new bullet); `simp only` with rfl lemmas is still re-learned every window (§20 "Iterate fast"); the inherited test is
   textual and moves with inserted lemmas (§20); the two seamcheck modes need the same evidence (§F42).
 - **Cost.** Slab seamcheck 40 min wall (`ContinuousInfResRecSES` last: three 1M ours-blocked checks of 650–780 s, then 40M rechecks);
   extras 32 min at `--jobs 24` in parallel; `min` re-run of three modules 13 min; 6M probes 18+ min per row, one process each.
 - **Where the lessons went.** §F42; Part I §3.10 (`annotations.json` layers), §4 (`git stash`, `git status` before `git show >`);
-  Part II §8 (rfl-lemma simp, statement-level seams, explicit `rw` arguments, degree dsimprocs), §13 (collapse copies over free
-  variables), §20 (inherited test, superset rows and `maxRecDepth`, heartbeat batch bounds), §21 (rc3 deprecations, `open` lists,
+  Part II §8 (statement-level seams, explicit `rw` arguments, degree dsimprocs), §13 (collapse copies over free
+  variables), §20 (rfl-lemma simp, inherited test, superset rows and `maxRecDepth`, heartbeat batch bounds), §21 (rc3 deprecations, `open` lists,
   Mathlib finds, private helpers). Sources: the `Lessons:` blocks of the 11 slab-14 chunks with lessons, of the window's later-slab
   chunks `port-classformations-l36-1` … `-l47-1` (20) and `port-profinitecup-l36-1` … `-l48-1-1` (14), of the 30 `port-debt-*`
   tasks, and of `port-slab-13-finalize`, `-finalize-1`, `-finalize-1-1`, `-followup-1` — 79 tasks, 213 bullets. About a third were

@@ -407,9 +407,9 @@ left factor with `γ = [c]`.  Its proof is deferred to `tate-nakayama-4-3-1-4-1`
 -- the two `delta_left` migrations onto the tensored sequences, the unit-slot cup, braiding
 -- functoriality), each with its own degree transport `eqToHom`, since `1 + n`, `n + 1`, `2 + n`,
 -- `n + 2` are not defeq in `ℤ`. Extracted: `tateCohomologyFunctor_map_eqToHom_apply` and
--- `tateCup_tateH0Class_one_left_apply`; the 2026-10 tags on `tnSes1Tensor`/`tnSes2Tensor` removed
--- three `default`-transparency `rfl` closers and all five `erw`. What remains is degree bookkeeping:
--- the construction fix is an `eqToHom` API for `Cup.tateCup` in `CFT.Cup` (upstream of this module).
+-- `tateCup_tateH0Class_one_left_apply`; the tags on `tnSes1Tensor`/`tnSes2Tensor` removed three
+-- `default`-transparency `rfl` closers and all five `erw`. What remains is degree bookkeeping: the
+-- construction fix is an `eqToHom` API for `Cup.tateCup` in `CFT.Cup` (upstream of this module).
 -- The strategy is direct (`IsTateCup.delta_left`), not circular.
 theorem gammaCupTensor_eq_deltaSqTensor
     (hSE1 : (tnSes1Tensor A).ShortExact)

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.inv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `inv_eq_comp_apply` (inv = additive form of `eqToIso _ ≪≫ (asIso δ²)⁻¹ ≪≫ tateCohomologyIsoNormQuotient ≪≫ cokernelTateH0NormTrivialIsoZMod`, any `IsIso` instance); `inv_tateRes_class` uses it instead of its `have hrw : … := rfl` bridge",
+   "outcome": "seam removed from inv_tateRes_class (needs_ours [inv] -> [])",
+   "evidence": "seamcheck CFT.TateNakayama.Theorem (.lake/seams.json): first run (port-source text, flags kept) hidden needs_ours listed CFT.TateNakayama.inv; after the fix `port_gate_check.py seams` reports hidden ours 0, declared ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "tactic-built `def` (an `AddEquiv` assembled from a `convert`-proved `IsIso` instance), not a transparent wrapper; its unfolding lemma is the interface",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

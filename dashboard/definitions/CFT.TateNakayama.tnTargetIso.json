@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.tnTargetIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `tnTargetIso_hom` (`hom = resTopIso⁻¹ ≫ δ²|_⊤ ≫ eqToHom _ ≫ resTopIso`); `tnTargetIso_hom_eq_tateδ_sq` rewrites with it instead of `simp only [tnTargetIso, …]`",
+   "outcome": "seam removed from tnTargetIso_hom_eq_tateδ_sq",
+   "evidence": "seamcheck CFT.TateNakayama.Theorem (.lake/seams.json): first run (port-source text, flags kept) hidden needs_ours listed CFT.TateNakayama.tnTargetIso; after the fix `port_gate_check.py seams` reports hidden ours 0, declared ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "tactic-built iso (a `have`-supplied `IsIso` instance inside), not a transparent wrapper; its `hom` lemma is the interface",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

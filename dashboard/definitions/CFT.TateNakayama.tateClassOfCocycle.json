@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.tateClassOfCocycle",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `(tateCohomologyIsoGroupCohomology C 2).inv.hom ((H2π C).hom c)` — an iso applied to a Mathlib class",
+   "outcome": "seam removed from splitDelta2_augClass_eq_class; module green, warning-free",
+   "evidence": "seamcheck CFT.TateNakayama.Theorem (.lake/seams.json): first run (port-source text, flags kept) hidden needs_ours listed CFT.TateNakayama.tateClassOfCocycle; after the fix `port_gate_check.py seams` reports hidden ours 0, declared ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "transparent wrapper: `(tateCohomologyIsoGroupCohomology C 2).inv.hom ((H2π C).hom c)` — an iso applied to a Mathlib class",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

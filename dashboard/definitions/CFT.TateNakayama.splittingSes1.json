@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.splittingSes1",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `ShortComplex.mk (kernel.ι ε) ε (kernel.condition _)` — a `ShortComplex.mk` of known maps",
+   "outcome": "seam removed from augElt_ι, augElt_mem_range, splitAugIdeal_res_tateCohomology_{zero,two}_isZero, splittingSes1_res_tateδ_zero_isIso, isIso_tateδ_homIhomSes1, splitDeltaSq_isIso_of_cohomologicallyTrivial; module green, warning-free",
+   "evidence": "seamcheck CFT.TateNakayama.Theorem (.lake/seams.json): first run (port-source text, flags kept) hidden needs_ours listed CFT.TateNakayama.splittingSes1; after the fix `port_gate_check.py seams` reports hidden ours 0, declared ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "transparent wrapper: `ShortComplex.mk (kernel.ι ε) ε (kernel.condition _)` — a `ShortComplex.mk` of known maps",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

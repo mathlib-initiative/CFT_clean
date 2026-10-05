@@ -16,9 +16,14 @@
    "fix": "rfl-API lemma `resInv_apply_coe : ↑(resInv X H x) = ↑x` (declared in CFT/Cup/Functorial.lean under `CFT.Foundations`, next to its only consumer, to avoid rebuilding the Foundations closure) together with the junction lemma `CFT.Cup.cup00_res_apply_coe`, which states `cup00_apply_coe` with the coercion spelled `@Subtype.val _ (· ∈ (Rep.res H.subtype (A ⊗ B)).ρ.invariants)` — exactly the spelling `corNorm (A ⊗ B) H` produces; `corNorm_cup00` now closes by `rw [corNorm_apply_coe (A ⊗ B) H (cup00 …), cup00_res_apply_coe, resInv_apply_coe, cup00_apply_coe, corNorm_apply_coe]` instead of its `change`",
    "outcome": "the closing `change` and the `.types` marker of `corNorm_cup00` are gone; the theorem's load-bearing set has no `CFT` constant left (Mathlib's `Rep.res`/tensor identification only, annotated `CFT.Cup.Functorial::upstream::corNorm_cup00`)",
    "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-after.json CFT.Cup.Functorial: corNorm_cup00 needs_ours = []"
+  },
+  {
+   "fix": "junction lemma `CFT.Cup.resInv_invariantsBilin_of_agree` (private, CFT/Cup/FunctorialTate.lean): `resInv C H (invariantsBilin A B C φ a b) = invariantsBilin (res A) (res B) (res C) ψ (resInv A H a) (resInv B H b)` for any `ψ` agreeing with `φ` on pure tensors, proved by `Subtype.ext` + `rw` with `resInv_apply_coe`/`invariantsBilin_apply_coe`; `invariantsCup_resH0`'s `key` now closes with ModuleCat `hom_comp`/`hom_tensorHom`/`hom_ofHom`/`lift.tmul` rewrites and `exact resInv_invariantsBilin_of_agree … _ (fun _ _ => rfl) a b` instead of `apply Subtype.ext; rfl`; in `corInvariants_invariantsBilin` the closing `change` became `rw [invariantsBilin_apply_coe A B C phi]` (explicit arguments make the coercion spelling match)",
+   "outcome": "both theorems' `respectTransparency` markers are gone; `CFT.Foundations.resInv`/`CFT.Cup.invariantsBilin` left both load-bearing sets; residual is the statements' Mathlib-only `Rep.res`-of-tensor seam (annotated `CFT.Cup.FunctorialTate::upstream::invariantsCup_resH0` / `::corInvariants_invariantsBilin`)",
+   "evidence": "python3 scripts/seamprobe.py CFT.Cup.FunctorialTate invariantsCup_resH0 resInv_invariantsBilin_of_agree corInvariants_invariantsBilin: invariantsCup_resH0 FAIL needs [LinearMap.ofClass, Representation.tprod] needs_ours []; corInvariants_invariantsBilin FAIL needs Mathlib-only, needs_ours []; resInv_invariantsBilin_of_agree OK"
   }
  ],
  "reason": "Structure-literal linear map (not a wrapper, so not tagged); consumers go through the rfl `_apply_coe` lemma. The earlier `difficult` record failed only for want of the `Rep.res`-of-tensor junction (`cup00_res_apply_coe`) that re-spells the coercion the consumer statement produces.",
- "task": "port-debt-cup-functorial-1",
+ "task": "port-debt-cup-functorialtate-1",
  "date": "2026-10-05"
 }

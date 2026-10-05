@@ -152,6 +152,24 @@ attribute [implicit_reducible] freeTensorHomDualityEquiv freeTensorHomDualityIso
 lemma freeTensorHomDualityIso_hom_apply (x : Representation.Coinvariants (C ⊗ Rep.free k G β).ρ) :
     (freeTensorHomDualityIso C β).hom x = freeTensorHomDualityEquiv C β x := rfl
 
+/-- `IntertwiningMap.comp_apply` for a precomposition with `freeDualIso.inv`, stated at the
+`Module.Dual k (β →₀ k[G])` spelling of the functional (the spelling the goals below carry), so
+that it rewrites with plain `rw`; Mathlib's `comp_apply` is stated at the
+`↥((ihom (free k G β)).obj (trivial k G k))` spelling, which differs from this one by unfolding
+Mathlib's `Rep.ihom` (upstream). -/
+lemma comp_freeDualIso_inv_hom_apply (f : Rep.free k G β ⟶ C)
+    (ψ : Module.Dual k (β →₀ MonoidAlgebra k G)) :
+    (f.hom.comp (freeDualIso (k := k) (G := G) β).inv.hom) ψ
+      = f.hom ((freeDualIso (k := k) (G := G) β).inv.hom ψ) := rfl
+
+omit [Finite G] [DecidableEq G] [Finite β] [DecidableEq β] in
+/-- `IntertwiningMap.toLinearMap_apply` for a `G`-map out of the dual of a free module, stated at
+the `Module.Dual k (β →₀ k[G])` spelling of the functional, so that it rewrites with plain `rw`
+(Mathlib's lemma carries the functional at the `Rep.ihom` carrier). -/
+lemma freeDual_hom_toLinearMap_apply (f : (ihom (Rep.free k G β)).obj (Rep.trivial k G k) ⟶ C)
+    (ψ : Module.Dual k (β →₀ MonoidAlgebra k G)) :
+    f.hom.toLinearMap ψ = f.hom ψ := rfl
+
 /-- Value of the duality on a coinvariants generator, evaluated on a dual-basis functional:
 `⟦c ⊗ single i (single g r)⟧ ↦ (e_{(i',g')}^* ↦ δ_{i i'} r • ρ(g') ρ(g⁻¹) c)`. -/
 lemma freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual
@@ -162,11 +180,7 @@ lemma freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual
       = if j.1 = i then r • C.ρ j.2 (C.ρ g⁻¹ c) else 0 := by
   simp only [freeTensorHomDualityEquiv, LinearEquiv.trans_apply, Linear.homCongr_apply,
     Iso.refl_hom, Category.comp_id, Rep.hom_comp]
-  -- `erw`: plain `rw` does not find `(IntertwiningMap.comp ?f ?g) ?v`, because the argument's type
-  -- is spelled `Module.Dual k (β →₀ k[G])` here and `↥((ihom (free k G β)).obj (trivial k G k))`
-  -- in the lemma; the two differ by Mathlib's `Rep.ihom`/`CategoryTheory.ihom` (upstream seam).
-  erw [Representation.IntertwiningMap.comp_apply]
-  rw [freeDualIso_inv_hom_apply,
+  rw [comp_freeDualIso_inv_hom_apply, freeDualIso_inv_hom_apply,
     ← Module.Basis.toDualEquiv_apply, LinearEquiv.symm_apply_apply, freeBasis_apply]
   simp [Rep.freeLiftLEquiv, Rep.homLinearEquiv, eq_comm]
   simp [Rep.homEquiv, Pi.single_apply]
@@ -186,6 +200,17 @@ lemma coinvariantsTensor_map_mk_tmul {X Y : Rep k G} (h : X ⟶ Y) (c : C) (v : 
     ((coinvariantsTensor k G).obj C).map h (Representation.Coinvariants.mk (C ⊗ X).ρ (c ⊗ₜ[k] v))
       = Representation.Coinvariants.mk (C ⊗ Y).ρ (c ⊗ₜ[k] h.hom v) := rfl
 
+omit [Finite G] [DecidableEq G] in
+/-- **The transpose acts by precomposition**, with the functional `φ` kept at the carrier of
+`(kLinearDualFunctor k G).obj (op Y)` (the type `LinearMap.ext` introduces it at), so that it
+rewrites with plain `rw`; `(φ : Y.V →ₗ[k] k)` reads it through Mathlib's `Rep.ihom` (upstream).
+(`FreeDualTranspose.kLinearDualFunctor_map_op_hom_apply` is the `Y.V →ₗ[k] k`-typed twin.) -/
+lemma kLinearDualFunctor_map_op_hom_toLinearMap_apply {X Y : Rep k G} (f : X ⟶ Y)
+    (φ : (kLinearDualFunctor k G).obj (Opposite.op Y)) :
+    ((kLinearDualFunctor k G).map f.op).hom.toLinearMap φ
+      = (φ : Y.V →ₗ[k] k) ∘ₗ f.hom.toLinearMap :=
+  ihomPrecomp_hom f (Rep.trivial k G k) φ
+
 /-- The `k`-linear transpose `h ↦ h^∨ = (kLinearDualFunctor k G).map h.op`, bundled as a
 `k`-linear map (the dual functor is `k`-linear on Hom-modules). -/
 noncomputable def kLinearDualMapLinear (X Y : Rep k G) :
@@ -194,28 +219,22 @@ noncomputable def kLinearDualMapLinear (X Y : Rep k G) :
   toFun h := (kLinearDualFunctor k G).map h.op
   map_add' h₁ h₂ := by
     refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun φ => ?_))
-    revert φ
-    change ∀ φ : Y.V →ₗ[k] k, _
-    intro φ
-    change ((pre (h₁ + h₂)).app (Rep.trivial k G k)).hom φ
-      = ((pre h₁).app (Rep.trivial k G k)).hom φ + ((pre h₂).app (Rep.trivial k G k)).hom φ
-    -- `erw`: `rw [pre_app_hom_apply']` fails — `φ` is typed `Y.V →ₗ[k] k` in the goal and
-    -- `↥((ihom Y).obj (trivial k G k))` in the lemma, a `Rep.ihom` unfolding (upstream seam).
-    erw [pre_app_hom_apply', pre_app_hom_apply', pre_app_hom_apply']
-    rw [show (h₁ + h₂).hom.toLinearMap = h₁.hom.toLinearMap + h₂.hom.toLinearMap from rfl,
-      LinearMap.comp_add]
-    rfl
+    rw [Rep.add_hom, Representation.IntertwiningMap.add_toLinearMap, LinearMap.add_apply,
+      kLinearDualFunctor_map_op_hom_toLinearMap_apply,
+      kLinearDualFunctor_map_op_hom_toLinearMap_apply,
+      kLinearDualFunctor_map_op_hom_toLinearMap_apply, Rep.add_hom,
+      Representation.IntertwiningMap.add_toLinearMap]
+    -- The functional `φ` lives in the `Rep.ihom` carrier and is composed as a `Y.V →ₗ[k] k`; the
+    -- two agree only by unfolding Mathlib's `Rep.ihom` (upstream seam, dashboard/annotations.json).
+    exact LinearMap.comp_add _ _ _
   map_smul' r h := by
     refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun φ => ?_))
-    revert φ
-    change ∀ φ : Y.V →ₗ[k] k, _
-    intro φ
-    change ((pre (r • h)).app (Rep.trivial k G k)).hom φ
-      = r • ((pre h).app (Rep.trivial k G k)).hom φ
-    -- `erw` for the same reason as in `map_add'` above (`Rep.ihom` spelling of `φ`'s type).
-    erw [pre_app_hom_apply', pre_app_hom_apply']
-    rw [show (r • h).hom.toLinearMap = r • h.hom.toLinearMap from rfl, LinearMap.comp_smul]
-    rfl
+    rw [Rep.smul_hom, Representation.IntertwiningMap.toLinearMap_smul, LinearMap.smul_apply,
+      kLinearDualFunctor_map_op_hom_toLinearMap_apply,
+      kLinearDualFunctor_map_op_hom_toLinearMap_apply, Rep.smul_hom,
+      Representation.IntertwiningMap.toLinearMap_smul, RingHom.id_apply]
+    -- Same `Rep.ihom` carrier crossing as in `map_add'` (upstream seam).
+    exact LinearMap.comp_smul _ _ _
 
 -- Transparent wrapper: bundles `h ↦ (kLinearDualFunctor k G).map h.op` as a `LinearMap`
 -- (the two fields are linearity proofs); tagged `implicit_reducible` like
@@ -365,10 +384,7 @@ theorem freeTensorHomDuality_naturality (h : Rep.free k G β ⟶ Rep.free k G γ
     obtain ⟨j', u⟩ := j'
     rw [toDual_comp_freeLiftLEquiv_symm_single, hx, coinvariantsTensor_map_mk_tmul, hh₀,
       freeLiftLEquiv_symm_single_apply]
-    -- `erw`: `rw` misses `(IntertwiningMap.toLinearMap ?f) ?v` because the functional's type is
-    -- carried as `Module.Dual k (γ →₀ k[G])` and the lemma states it through `Rep.ihom` (upstream).
-    erw [Representation.IntertwiningMap.toLinearMap_apply]
-    conv_rhs => erw [Representation.IntertwiningMap.toLinearMap_apply]
+    rw [freeDual_hom_toLinearMap_apply, freeDual_hom_toLinearMap_apply]
     by_cases hij : i = i'
     · subst hij
       rw [ite_eq_left rfl, freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual]

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-freetensorhomdualitynaturality-1
 title: 'Debt reduction: CFT/Foundations/FreeTensorHomDualityNaturality.lean — 0 set_option, 8 erw: restate ihom-functional
   apply lemmas at the Module.Dual spelling'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The module has no scoped core set_option and 8 erw sites (dashboard per-lemma count), all one root seam: functionals
@@ -100,3 +100,33 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 8, "change": 6, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Completed 2026-10-03 (worker session 1). Counts: erw 8 -> 0, change 6 -> 2, set_option 0 -> 0,
+  hidden ours 0 -> 0. seamcheck (.lake/seams0.json -> .lake/seams1.json): checked 11 -> 14, fail 5 -> 8,
+  all upstream-only (the +3 are the three new API lemmas, which now hold the Rep.ihom carrier crossing).
+  GATE PASS; sigdiff vs port/cft rule 5 OK.
+
+  Per-site outcome:
+  | # | decl | outcome |
+  | 1 | freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual | demoted to rw via new rfl API lemma `comp_freeDualIso_inv_hom_apply` (Module.Dual spelling) |
+  | 2-4 | kLinearDualMapLinear.map_add' | removed via restructure: no `revert/change ∀ φ : Y.V →ₗ[k] k`; rw with new `kLinearDualFunctor_map_op_hom_toLinearMap_apply` (φ at the kLinearDualFunctor-obj carrier); closing `exact LinearMap.comp_add` crosses Rep.ihom -> annotated-upstream (RELOCATED) |
+  | 5-6 | kLinearDualMapLinear.map_smul' | same as 2-4, closing `exact LinearMap.comp_smul` -> annotated-upstream (RELOCATED) |
+  | 7-8 | freeTensorHomDuality_naturality | demoted to rw via new rfl API lemma `freeDual_hom_toLinearMap_apply`; `conv_rhs` dropped (one `rw [l, l]`) |
+  change: the four in kLinearDualMapLinear (198/200/211/213) are gone; the ΦL/ΦR scaffold pair stays.
+  Annotations added (all `cause: upstream`, needs Rep.ihom): `CFT.Foundations.FreeTensorHomDualityNaturality::upstream::`
+  {comp_freeDualIso_inv_hom_apply, freeDual_hom_toLinearMap_apply, kLinearDualFunctor_map_op_hom_toLinearMap_apply,
+  kLinearDualMapLinear}. Verdict files kLinearDualMapLinear / freeTensorHomDualityEquiv: `tried` entry appended, verdicts
+  unchanged (tagged). Stretch B (Functor.Additive kLinearDualFunctor) not attempted: Mathlib has no additivity of `pre`/internalHom,
+  so it would be the same carrier-crossing proof.
+
+  Lessons:
+  - Next time an apply-lemma misses because a functional is typed at the `Rep.ihom` carrier, state the API lemma with the
+    variable typed at the carrier the goal *already has* (e.g. `φ : (kLinearDualFunctor k G).obj (op Y)` for what
+    `LinearMap.ext` introduces, `ψ : Module.Dual k (β →₀ k[G])` for a `toDual` term): `rw` then fires, because kabstract also
+    checks the type of the pattern's variable — a lemma with `φ : Y.V →ₗ[k] k` is not found on a carrier-typed `φ`.
+  - Watch for: `LinearMap.ext fun (φ : Y.V →ₗ[k] k) => _` (binder ascription instead of `change`) does not help — the
+    following `rw [LinearMap.add_apply]` then misses because `?x` cannot be assigned at the wrong type.
+  - Once the RHS is `(φ : Y.V →ₗ[k] k) ∘ₗ f` with `φ` still carrier-typed, `rw [LinearMap.comp_add]` is refused (term not
+    type-correct at .implicit); close with `exact LinearMap.comp_add _ _ _` and record it as an upstream RELOCATION, not a reduction.
+  - `dashboard/annotations.json` is NOT globally sorted: `json.dumps(sort_keys=True)` rewrites ~16k lines; insert new entries
+    textually next to the module's existing keys (measured: `git diff --stat` 16737 lines vs 41).

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1
 title: 'Debt reduction: HomologyRestrictionShapiroCoeffAlignmentDegOne — 4 set_option, 2 erw: fuse barResolution/barComplex
   fold, verdict Tate seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'The landed module has 4 core set_option (all backward.isDefEq.respectTransparency.types=false, lines 269/321/380/618),
@@ -88,3 +88,24 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 4, "erw": 2, "change": 1, "respectTransparency": 4, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-03 (worker). Counts before -> after (grep -c on the module):
+  core `set_option` 4 -> 2 (both remaining `respectTransparency.types=false`), `erw` 2 -> 2, `change` 1 -> 1.
+  seamcheck before (.lake/seams0.json): fail 11 = declared 4 + hidden 7, hidden ours 0.
+  seamcheck after (.lake/seams.json): fail 11 = declared 2 + hidden 9, hidden ours 0 (the two rows moved
+  declared -> hidden with identical Mathlib-only needs; reported as RELOCATED, not reduced).
+  Per-site outcome:
+  | 269 `negTateCyclesIso_hom_iCycles` flag | kept, `upstream` annotation refreshed (Mathlib `ConnectData.restrictionLEIso` components typed at `ConnectData.X (negSucc n)`; a plain-rw rewrite reaches `iCycles ≫ (restrictionXIso _).inv ≫ (restrictionXIso _).hom` and `Iso.inv_hom_id` cannot match) |
+  | 321 `groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel` flag | removed: it was load-bearing only for `commψ`'s `by simp` (comp_id across `single.obj … X 0`), now the term `.trans (Category.comp_id _)`; row RELOCATED to `…::upstream::groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel` |
+  | 376 erw (now 378) | kept: rw, rw with both factors explicit, and naturality on each side separately all fail; the theorem STATEMENT composes the barComplex and `(barResolution).complex` spellings, so a crossing is intrinsic; site comment updated |
+  | 380 `homologyMap_fused_eq_groupHomologyIso_pos` flag | removed (same `commψ` fix); RELOCATED to `…::upstream::homologyMap_fused_eq_groupHomologyIso_pos` |
+  | 417 erw (now 419) | kept, same junction as 378 |
+  | 618 `indCoind_coeff_alignment_pos_deg_one` flag (now 620) | kept, `upstream` refreshed (the `hmor` composite joins `homologyIsoOp`'s `(down ℤ).symm`-shaped homology with `completeStandardHomComplex` (already tagged); no CFT def left to tag) |
+  The Group-1 "barComplex-spelled companion" lemma was not added: it would only move the erw into
+  HomologyBarResolutionBridge (relocation), because the junction is in the consumers' own statements.
+  No definition was tagged or given an API lemma, so no verdict file was written.
+  Lessons:
+  - Next time, before attacking a load-bearing flag, find the exact tactic it carries (remove it and read the first error): here two of four "barResolution junction" flags were only carrying a `by simp` side goal, fixed by a one-term `.trans (Category.comp_id _)`.
+  - Next time, check whether the theorem STATEMENT itself composes two spellings (e.g. `(inhomogeneousChainsIso C).hom ≫ F.map (lift … (barResolution k K) pos)`): then no companion lemma can make the fold a plain `rw`; the crossing is intrinsic and the erw/flag is honest upstream debt.
+  - Watch for seamcheck cost on this module: ~520 s wall for 17 theorems (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 …`); run it in the background with nohup and poll, the bash tool caps at 600 s.
+

@@ -3590,15 +3590,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.TateCorGroupIso::backward.isDefEq.respectTransparency=false::restrictedCor_comp_tateComplexIsoOfCompatiblePair": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `restrictedCor_comp_tateComplexIsoOfCompatiblePair` needs it. The central assembly tateCohomologyCoindIso_relabel_naturality documents the reliance twice in-file: 'rw/simp choke on the standard/functor complex seam; elaboration under respectTransparency absorbs it' (line 792) and again at 831-833 for the up ℤ / (down ℤ).symm cross-shape seam — the term-mode set/calc splice of five factor compatibilities (hI/hE/factorII/hD/hIII) typechecks only because lax isDefEq identifies homology objects across differently-shaped Hom complexes (all defined in non-debt modules: homologyIsoOp, tateComplexStandardHomIso, the relabel isos). This file was also half of the strict-opt-in trap's final-9-errors incident.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Restructure before removal: state each factor compatibility as an up-ℤ-spelled mirror lemma the way TateResCorBridge does (homologyIsoOp_restricted_std_hom_eq_homologyMap_up), so the whole splice lives at one complex-shape spelling and plain rw works; only then delete line 15. A bare removal test will fail by the file's own comments — do not burn a build on it.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.TateCorGroupIso::backward.isDefEq.respectTransparency=false::resCoindYonedaIso_coindRelabelIso_relabelComponent": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `resCoindYonedaIso_coindRelabelIso_relabelComponent` needs it. The central assembly tateCohomologyCoindIso_relabel_naturality documents the reliance twice in-file: 'rw/simp choke on the standard/functor complex seam; elaboration under respectTransparency absorbs it' (line 792) and again at 831-833 for the up ℤ / (down ℤ).symm cross-shape seam — the term-mode set/calc splice of five factor compatibilities (hI/hE/factorII/hD/hIII) typechecks only because lax isDefEq identifies homology objects across differently-shaped Hom complexes (all defined in non-debt modules: homologyIsoOp, tateComplexStandardHomIso, the relabel isos). This file was also half of the strict-opt-in trap's final-9-errors incident.",
@@ -10748,6 +10739,74 @@
   "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency false` marker(s) on this theorem were removed in task port-debt-foundations-completeresolutiontatebridgecoind-1: the whole-theorem flag is gone: the `Iso.trans_hom, Iso.symm_hom` rewrites (which could not find `(_ ≪≫ _).hom` at instances transparency) were dropped and the closing term-mode `exact` (with the existing `hbc`) absorbs them at default transparency. The row stays a hidden seam. The STATEMENT composes morphisms of Hom-complexes typed over `(ComplexShape.down ℤ).symm` (`((linearYoneda k (Rep k ↥H)).obj B).mapHomologicalComplex (ComplexShape.down ℤ).symm` over `completeStandardResolutionRestricted`) with `HomologicalComplex.homologyMap`/`homologyFunctor`/`tateComplexFunctor` data at `ComplexShape.up ℤ`; the two shapes agree only by unfolding Mathlib's plain defs `ComplexShape.up`/`up'`/`down`/`down'`, so the stored proof term fails the `.implicit` re-check however the proof is phrased. No `CFT.*` constant in the load-bearing set (`resCoindYonedaIso`, `tateComplexCoindHomIso`, `completeStandardHomComplex`, `tateComplexStandardHomIso` are already `@[implicit_reducible]` with verdicts under dashboard/definitions/). Fix upstream: a reducible identification `(ComplexShape.down ℤ).symm = ComplexShape.up ℤ` (or Mathlib's `homologyIsoOp`/`linearYoneda` Hom-complex stated over `up ℤ`).",
   "evidence": "seamcheck .lake/seams.json after removal (2026-10-05): FAIL, declared false, needs HomologicalComplex.homologyFunctor, ComplexShape.down', tateComplexFunctor, tateCohomologyFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up, hidden_needs_ours 0; before removal (.lake/seams.orig.json, flag in place) the row was declared with needs HomologicalComplex.homologyFunctor, ComplexShape.down', tateComplexFunctor, tateCohomologyFunctor, ComplexShape.up', ComplexShape.down, ComplexShape.up — identical 7-entry set, nothing absorbed (module builds green with no set_option).",
   "task": "port-debt-foundations-completeresolutiontatebridgecoind-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.TateCorGroupIso::backward.isDefEq.respectTransparency=false::resCoindYonedaIso_coindRelabelIso_relabelComponent": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.linearYoneda",
+   "CategoryTheory.Linear.leftComp",
+   "CategoryTheory.ConcreteCategory.hom"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck .lake/seams1.json: needs_ours = []). The statement itself applies `((resCoindYonedaIso _).inv.app (op Q)).hom`, a linear map on the carrier of `((linearYoneda k _).obj X).obj (op Q)`, to a morphism `Q ⟶ coind …`; the two carriers agree only by unfolding Mathlib's plain `@[simps]` def `CategoryTheory.linearYoneda` (and its `map` = `Linear.leftComp`). Flag-removal test (task port-debt-foundations-tatecorgroupiso-1, probe .lake/probe/P5.lean): the round-trip `hround` goes through flag-free via `ModuleCat.hom_inv_apply ((resCoindYonedaIso _).app (op P)) fe`, but the naturality step cannot: `NatTrans.naturality_apply (resCoindYonedaIso _).inv resΦ.inv.op (…)` fails (`failed to synthesize ConcreteCategory (ModuleCat k) ?m` / argument `?m ⟶ ((linearYoneda k _).obj _).obj _` mismatch) and the original `rw [natβ]` fails with 'target expression is not type-correct under the implicit transparency level'. Kept; upstream fix: state the `linearYoneda` naturality at the `Q ⟶ X` spelling (an `@[elementwise]` form of `NatTrans.naturality` for `linearYoneda`-valued transformations).",
+  "task": "port-debt-foundations-tatecorgroupiso-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.TateCorGroupIso::backward.isDefEq.respectTransparency=false::tateCohomologyCoindIso_relabel_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "ComplexShape.up",
+   "ComplexShape.down"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck .lake/seams1.json: needs_ours = [], needs = homologyFunctor, tateComplexFunctor, tateCohomologyFunctor, ComplexShape.up/up'/down/down'). The five-factor splice (hI/hE/factorII/hD/hIII) composes homology maps of `up ℤ`-shaped Tate complexes with homology maps of `(down ℤ).symm`-shaped restricted-Hom complexes, and `_root_.tateCohomology X n` with `(tateComplex X).homology n`; both identifications unfold Mathlib defs (`ComplexShape.symm/down/up`, `tateCohomologyFunctor`/`tateComplexFunctor`). Flag-removal test (task port-debt-foundations-tatecorgroupiso-1, probe .lake/probe/P1.lean, after the three in-module wrapper tags): fails at the opening rewrite (`simp made no progress` / not type-correct at implicit). Kept; the restructure is the up-ℤ mirror-lemma route of TateResCorBridge (`homologyIsoOp_restricted_std_hom_eq_homologyMap_up`), recorded in the occurrences entry.",
+  "task": "port-debt-foundations-tatecorgroupiso-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.TateCorGroupIso::backward.isDefEq.respectTransparency=false::tateComplexCoindHomIso_relabel_compat": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.relabelStandardHomComplexXIso",
+   "CFT.Foundations.relabelStandardHomComplexIso"
+  ],
+  "note": "After this task tagged the in-module wrappers `restrictedHomComplexRelabelIso` and `coeffRelabelYonedaIso` (both dropped out of this row's needs_ours: .lake/seams0.json → .lake/seams1.json), the remaining `CFT.*` load-bearing definitions are `relabelStandardHomComplexXIso`/`relabelStandardHomComplexIso` (verdict api-lemma, dashboard/definitions/), unfolded by the degreewise `simp only [relabelStandardHomComplexIso, …XIso, …]` normalisation; the rest is Mathlib (`ComplexShape.up/down`, `NatIso.mapHomologicalComplex`, `linearYoneda`). Flag-removal test (probe .lake/probe/P2.lean): both degreewise `exact resCoindYonedaIso_coindRelabelIso_relabelComponent …` close with Type mismatch — without the flag the `simp only` no longer normalises `((NatIso.mapHomologicalComplex …).app _).symm.hom.f n` and `(isoOfComponents … ≫ NatTrans.mapHomologicalComplex …).f n`, because the statement composes `tateComplexCoindHomIso` (target shape `(down ℤ).symm`) with `tateComplexIsoOfCompatiblePair` (shape `up ℤ`). Kept.",
+  "task": "port-debt-foundations-tatecorgroupiso-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.TateCorGroupIso::backward.isDefEq.respectTransparency=false::tateCor_comp_tateCohomologyIsoOfCompatiblePair": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck .lake/seams1.json: needs = homologyFunctor, tateComplexFunctor, tateCohomologyFunctor). `tateCor A H n := (restrictedTateComplexHomologyIso A H n).inv ≫ homologyMap (restrictedCor A H) n` (tagged) is itself typed only modulo `_root_.tateCohomology A n = (tateComplex A).homology n`, i.e. unfolding Mathlib's `tateCohomologyFunctor`/`tateComplexFunctor`. Flag-removal test (task port-debt-foundations-tatecorgroupiso-1, probe .lake/probe/P6.lean): the API-lemma route `rw [tateCohomologyIsoOfCompatiblePair_bridge, tateCohomologyIsoOfCompatiblePair_hom, tateCor, tateCor]; simp only [Category.assoc]; rw [← HomologicalComplex.homologyMap_comp, …]` fails: 'target expression is not type-correct under the implicit transparency level' — `homologyMap (restrictedCor A H₁) i : _ ⟶ (tateComplex A).homology i` expected `_ ⟶ tateCohomology A i`. Kept; upstream fix: a reducible/`@[simps]` `tateCohomologyFunctor` or a Mathlib `tateCohomology` ↔ `(tateComplex _).homology` identification lemma.",
+  "task": "port-debt-foundations-tatecorgroupiso-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.TateCorGroupIso::backward.isDefEq.respectTransparency=false::tateRes_comp_tateCohomologyIsoOfCompatiblePair": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck .lake/seams1.json: needs_ours = []; the unminimised set contains tateComplexFunctor, tateCohomologyFunctor, homologyFunctor, ConnectData.*). Same mechanism as `tateCor_comp_tateCohomologyIsoOfCompatiblePair`: `tateRes A H n := homologyMap (restrictedRes A H) n ≫ (restrictedTateComplexHomologyIso A H n).hom` (tagged) is typed only modulo `_root_.tateCohomology A n = (tateComplex A).homology n`. Flag-removal test (probe .lake/probe/P6.lean): the API-lemma route `rw [tateCohomologyIsoOfCompatiblePair_bridge, tateCohomologyIsoOfCompatiblePair_hom, tateRes, tateRes]; simp only [Category.assoc, Iso.hom_inv_id_assoc]` fails ('simp made no progress', target not type-correct at implicit). Kept.",
+  "task": "port-debt-foundations-tatecorgroupiso-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.TateCorGroupIso::maxHeartbeats=400000::tateCohomologyCoindIso_relabel_naturality": {
+  "cause": "perf",
+  "needs": [
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "ComplexShape.up",
+   "ComplexShape.down"
+  ],
+  "note": "Re-measured (task port-debt-foundations-tatecorgroupiso-1, probe .lake/probe/P7.lean): with the respectTransparency flag kept and this option deleted the proof fails `(deterministic) timeout at whnf, maximum number of heartbeats (200000)` at the theorem header (717:0). Load-bearing; the cost is the cross-shape (`up ℤ`/`(down ℤ).symm`) defeq checks of the term-mode splice, which the up-ℤ mirror-lemma restructure (see the occurrences entry) would remove together with the transparency flag.",
+  "task": "port-debt-foundations-tatecorgroupiso-1",
   "date": "2026-10-05"
  }
 }

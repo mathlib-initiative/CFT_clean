@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.coindRelabelIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] coindRelabelIso` at the definition site (CFT/Foundations/TateCorGroupIso.lean)",
+   "outcome": "WORKS: `coindRelabelIso` leaves needs_ours of all three rows that had it — `unit_comp_coindRelabelIso` ([coindRelabelEquiv, coindRelabelIso] → [coindRelabelEquiv]), `coindResTrace_comp_coindRelabelIso` (→ [coindRelabelEquiv, coindResTrace]), `resCoindYonedaIso_coindRelabelIso_app` (→ [coindRelabelEquiv, coeffRelabelHomEquiv]). Those rows stay (inherited, baseline) on the bundled structure-literal `coindRelabelEquiv`, which is not a wrapper and was deliberately not tagged.",
+   "evidence": "`lake build CFT.Foundations.TateCorGroupIso` and full `lake build` green with the tag (.lake/worker-build.log); seamcheck `--upstream superset --cache none` before (.lake/seams0.json) / after (.lake/seams1.json)"
+  }
+ ],
+ "reason": "Transparent wrapper: an iso relabel: `Rep.mkIso (coindRelabelEquiv e φ H₂)` of one named equivalence; no data of its own. Tagged `implicit_reducible` at the definition site.",
+ "task": "port-debt-foundations-tatecorgroupiso-1",
+ "date": "2026-10-05",
+ "wrapper": "an iso relabel: `Rep.mkIso (coindRelabelEquiv e φ H₂)` of one named equivalence; no data of its own."
+}

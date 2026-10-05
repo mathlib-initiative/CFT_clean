@@ -1337,6 +1337,42 @@
    "test_now": false,
    "depends_on": []
   },
+  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroFBDelta::erw=::barCompChainMap_homologyMap": {
+   "cause": "upstream",
+   "reason": "`erw [HomologicalComplex.homologyMap_comp]` (assembly step): the composite `(F.mapHomologicalComplex (ComplexShape.down ℕ)).map lift ≫ (inhomogeneousChainsIso _).inv` (with `lift := ProjectiveResolution.lift (𝟙 _) P (barResolution k H)`, the body of `barCompChainMap`) is well-typed only after unfolding Mathlib's `def barResolution` (`(barResolution k H).complex` vs `barComplex k H`); with plain `rw` Lean reports `Did not find an occurrence of the pattern` and `The target expression is not type-correct under the implicit transparency level … Application type mismatch: (inhomogeneousChainsIso D).inv has type … coinvariantsTensorObj D (barComplex k H) … but is expected to have type … .obj (barResolution k H).complex` (re-measured 2026-10-05, port-debt-profinitecohomology-homologyrestrictionshapirofbdelta-1; `rw [reassoc_of% hnat]`, `rw [← Category.assoc (f := …)]`, `simp only [← Category.assoc, hnat]` all fail the same way). seamcheck: the row needs only Mathlib constants (`Rep.barResolution`), hidden ours = 0.",
+   "fix": "Upstream: make `Rep.barResolution` `@[implicit_reducible]` (or state `ProjectiveResolution.lift`-based lemmas at `barComplex k G`); then this `erw` becomes `rw`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [],
+   "needs": [
+    "Rep.barResolution",
+    "HomologicalComplex.homologyMap_comp"
+   ]
+  },
+  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroFBDelta::erw=::barCompChainMap_naturality": {
+   "cause": "upstream",
+   "reason": "`erw [reassoc_of% hnat, …]` (first lemma; replaces the former `erw [← Category.assoc]; rw [hnat]; erw [Category.assoc, Category.assoc]`, 3 → 2 lemma-sites): the composite `(F.mapHomologicalComplex (ComplexShape.down ℕ)).map lift ≫ (inhomogeneousChainsIso _).inv` (with `lift := ProjectiveResolution.lift (𝟙 _) P (barResolution k H)`, the body of `barCompChainMap`) is well-typed only after unfolding Mathlib's `def barResolution` (`(barResolution k H).complex` vs `barComplex k H`); with plain `rw` Lean reports `Did not find an occurrence of the pattern` and `The target expression is not type-correct under the implicit transparency level … Application type mismatch: (inhomogeneousChainsIso D).inv has type … coinvariantsTensorObj D (barComplex k H) … but is expected to have type … .obj (barResolution k H).complex` (re-measured 2026-10-05, port-debt-profinitecohomology-homologyrestrictionshapirofbdelta-1; `rw [reassoc_of% hnat]`, `rw [← Category.assoc (f := …)]`, `simp only [← Category.assoc, hnat]` all fail the same way). seamcheck: the row needs only Mathlib constants (`Rep.barResolution`), hidden ours = 0.",
+   "fix": "Upstream: make `Rep.barResolution` `@[implicit_reducible]` (or state `ProjectiveResolution.lift`-based lemmas at `barComplex k G`); then this `erw` becomes `rw`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [],
+   "needs": [
+    "Rep.barResolution",
+    "CategoryTheory.Functor.mapHomologicalComplex"
+   ]
+  },
+  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroFBDelta::erw=::barCompChainMap_naturality::1": {
+   "cause": "upstream",
+   "reason": "`erw […, Category.assoc]` (second lemma, reassociating the RHS `(c₁ ≫ (inhomogeneousChainsIso C).inv) ≫ chainsMap _ f`): same `barResolution` object seam as the first lemma; `rw [Category.assoc]` alone reports no occurrence of `(?f ≫ ?g) ≫ ?h`.",
+   "fix": "Upstream: make `Rep.barResolution` `@[implicit_reducible]` (or state `ProjectiveResolution.lift`-based lemmas at `barComplex k G`); then this `erw` becomes `rw`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": [],
+   "needs": [
+    "Rep.barResolution",
+    "CategoryTheory.Category.assoc"
+   ]
+  },
   "CFT.Foundations.DiagonalHomEquivComp::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_inv_hom_single": {
    "cause": "port-defeq-debt",
    "reason": "diagonalSuccIsoFree_inv_hom_single unfolds Mathlib's Rep.diagonalSuccIsoFree through a long simp only chain and three erw steps (LinearizeMonoidal.μ_apply_single_single, linearizeMap_single, Action.diagonalSuccIsoTensorTrivial_inv_hom_apply); the erws bridge instance-path and Finsupp-vs-MonoidAlgebra single mismatches that hold only definitionally through the Rep.tensor/Action monoidal layers. Predates the bump (the original port already leaned on lax defeq to evaluate this iso on generators); currently also shadowed by the file-level flag at line 8.",

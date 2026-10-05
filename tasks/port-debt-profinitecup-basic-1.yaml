@@ -102,7 +102,7 @@ notes: |
   | 7 | `respectTransparency` flag, `cupCoeff_infTransCoeffIso_tensorCoeff_id` | RETAINED, verified: existing `construction` annotation (needs `tensorCoeff`, `cupCoeff`, both verdict api-lemma) still matches the seamcheck row (declared, needs_ours = the same two). Blocked cross-module on a `cupCoeff` eval lemma on the `res e (X ⊗ Y)` carrier in CFT.Cup.ChangeOfGroup. |
   | 8 | `erw [hcol]`, `profiniteLayerCupPos_apply` | REMOVED (commit 90c8d99d3): `hcol`'s binder typed in the goal's spelling `(groupCohomology.functor k _ (m + n)).obj _`, proof `Iso.inv_hom_id_apply`, then plain `rw [hcol]`. Row is a hidden upstream-only seam (groupCohomology.functor etc.), as before. |
 
-  Validation: full `lake build` green (4786 jobs); `bash scripts/port-gate.sh` GATE PASS (hidden ours 0; the only uncaptured
+  Validation (r2, after merging port/cft 74f68d607): full `lake build` green (4786 jobs); `bash scripts/port-gate.sh` GATE PASS (.lake/gate-r2.log). Validation (r1): full `lake build` green (4786 jobs); `bash scripts/port-gate.sh` GATE PASS (hidden ours 0; the only uncaptured
   row is the pre-existing `profiniteLayerCup_deflation_square_id` HB-TIMEOUT, untouched here).
 
   No definitions tagged, no verdict files written (every CFT definition involved already had one; the residual needs are Mathlib-only).

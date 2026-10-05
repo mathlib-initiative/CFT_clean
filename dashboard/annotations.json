@@ -10010,5 +10010,26 @@
   "note": "RELOCATED, not reduced (task port-debt-profinitecohomology-tatecorestrictionlimit-1): the scoped `backward.isDefEq.respectTransparency.types false` flag fell (the proof compiles at the default), but the row still fails the `.implicit` re-check on Mathlib-only constants: the closing norm-kernel computation reads `Submodule.mapQ`/`Submodule.liftQ`/`Submodule.Quotient.mk` (`AddCon.lift`/`QuotientAddGroup.lift` bodies) through `Function.Surjective Submodule.Quotient.mk` (seamcheck .lake/seams.json, needs_ours = []). Fix upstream: `Submodule.mapQ_mk`-style lemmas usable at reducible transparency on the Tate presentation quotient.",
   "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
   "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCup.Basic::backward.isDefEq.respectTransparency.types=false::tateH0ToTateZero_comp_tateCohomologyZeroIso_hom": {
+  "cause": "upstream",
+  "needs": [
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck .lake/seams1.json, task port-debt-profinitecup-basic-1: declared, captured, needs_ours = []). First failing ARG: `HomologicalComplex.homologyIsoSc' (tateComplex A) (-1) 0 1` (type `(tateComplex A).homology 0 ≅ _`) where the unfolded `tateCohomologyIsoNormQuotient` / `tateCohomologyZeroIso` are declared on `tateCohomology A 0 = (tateCohomologyFunctor 0).obj A`; only unfolding Mathlib's plain `def tateCohomologyFunctor` relates them, and Mathlib has no `obj` API for it. Without the flag the first `simp only [Iso.trans_hom, Iso.trans_inv, ...]` fails (`Did not find an occurrence of the pattern Iso.hom ?f ≫ ?g = Iso.hom ?f ≫ ?g'`, target not type-correct at `.implicit`). The later chase crosses Mathlib's `ofHasKernelOfHasCokernel` (`.K`/`.H` vs `kernel _`/`cokernel _`, exposed by unfolding `homologyIsoCokernelLift`, which has no API lemmas upstream) and `moduleCatLeftHomologyData` (`.H` vs `of (ker ⧸ range)` in `π_moduleCatCyclesIso_hom`); four of the five `erw` lemma-sites that crossed them (sites 2–5: `hci`, `hπ`) were removed by stating the rewrite in the goal's spelling, each re-tested with `set_option backward.isDefEq.respectTransparency.types true in` on that one tactic; the sixth (`erw [reassoc_of% hP]`, after `π_moduleCatCyclesIso_hom_assoc`) is entangled with this flag (its strict form and every `rw`/`refine (h _).trans` replacement fail with the flag on) and is kept, see the `erw=` entry of this declaration. Fix upstream: `@[simps obj]`/an `obj` iso for `tateCohomologyFunctor`, and `homologyπ_comp_homologyIsoCokernelLift_hom`-style API for `homologyIsoCokernelLift`.",
+  "task": "port-debt-profinitecup-basic-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCup.Basic::erw=::tateH0ToTateZero_comp_tateCohomologyZeroIso_hom": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "CategoryTheory.ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel"
+  ],
+  "note": "`erw [reassoc_of% hP]` (after `rw [ShortComplex.homologyπ_naturality_assoc, ShortComplex.π_moduleCatCyclesIso_hom_assoc]`): Mathlib's `ShortComplex.π_moduleCatCyclesIso_hom` leaves `moduleCatLeftHomologyData.π` (codomain `.H`) composed with the quotient equivalence on `ker d₀₁ ⧸ range`, equal to `.H` only by unfolding Mathlib's `moduleCatLeftHomologyData`; the `hP` prefix junctions are likewise spelled two ways (`kernel _` vs `ofHasKernelOfHasCokernel`'s `.K`, `moduleCatLeftHomologyData.K` vs `↧ker`). Measured with `set_option backward.isDefEq.respectTransparency.types true in` on the one tactic (scratch copies under .lake/scratch, task port-debt-profinitecup-basic-1 r2): the strict `erw [reassoc_of% hP]` fails; `refine ((reassoc_of% hP) _).trans ?_` fails (`Type mismatch … ≫ ?m = ?m`); `simp only [← Category.assoc] at hP ⊢; rw [hP]` only partially reassociates and misses `hP`; closing the tail first (`have hq : π ≫ e = ModuleCat.ofHom (e.symm ∘ₗ mkQ) := rfl; rw [hq]`, which itself passes) and then `rw [← Category.assoc c d t, ← Category.assoc b (c ≫ d) t, …, hP]` with every argument written out fails at the second `← Category.assoc` (`Did not find an occurrence`, same printed pattern: the implicit objects differ). So the step is entangled with the declaration's `.types` flag and the `erw` is kept (TechDebt §8/§10). Mathlib-only.",
+  "task": "port-debt-profinitecup-basic-1",
+  "date": "2026-10-05"
  }
 }

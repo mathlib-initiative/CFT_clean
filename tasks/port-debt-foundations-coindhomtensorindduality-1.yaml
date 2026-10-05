@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-coindhomtensorindduality-1
 title: 'Debt reduction: Foundations.CoindHomTensorIndDuality — 0 set_option, 9 erw: restate Rep/IntertwiningMap .hom carrier
   lemmas to plain rw'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CoindHomTensorIndDuality.lean carries 0 scoped core set_option and 9 erw sites (4 change, untouched), all in two
@@ -99,3 +99,42 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 9, "change": 4, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  Done 2026-10-05. Counts before → after: set_option 0 → 0; erw 9 → 6; change 4 → 3; respectTransparency 0 → 0.
+  Two NEW API lemmas (additions only; every existing signature byte-identical):
+  - `coinvariantsTensorIndHom_mk_tmul_indVMk_apply` — Mathlib's `coinvariantsTensorIndHom_mk_tmul_indVMk` restated at the
+    `.hom` / `Coinvariants.mk (Ind A ⊗ B).ρ (IndV.mk … ⊗ₜ y)` spelling (proof: the Mathlib lemma, term mode).
+  - `coinvariantsTensorMk_compr₂_apply` — `(coinvariantsTensorMk A B).compr₂ f a b = f (Coinvariants.mk (A ⊗ B).ρ (a ⊗ₜ b))`
+    `:= rfl`, for any `k`-linear `f` (not only `.hom` of a ModuleCat map: the RHS of the main goal is a `∘ₗ` composite).
+  Per-site outcome (line numbers of port/cft at filing):
+  | # | line | site | outcome |
+  |---|------|------|---------|
+  | 1 | 204 | `erw [h1]` | demoted: `rw [coinvariantsTensorIndHom_mk_tmul_indVMk_apply, …]` (local `have h1` and the `coinvariantsTensorMk_apply` step deleted) |
+  | 2 | 206 | `erw [coinvariantsTensor_map_mk_tmul]` | demoted to plain `rw` (fires once the generator is at the `(C ⊗ X).ρ` spelling) |
+  | — | 207 | `change … Representation.free …` | removed: `simp only [Representation.free_single_single, mul_one]` then `rw [resFreeIso_hom_single]` |
+  | 3 | 251 | `erw [tensorIndChain_mk_tmul_single …]` | demoted: the simp set no longer contains `LinearMap.compr₂_apply` (it also unfolded the reducible `coinvariantsTensorMk`, leaving `TensorProduct.mk`/`tprod`); `rw [coinvariantsTensorMk_compr₂_apply, coinvariantsTensorMk_compr₂_apply]` between two `simp only`s instead |
+  | 4 | 266 | `erw [Rep.sum_hom]` | kept, annotated `…::erw=::coindHomDuality_eq_tensorIndTransport` (upstream: `linearYoneda`, `Rep.ihom`) |
+  | 5 | 270 | `erw [IntertwiningMap.sum_apply]` | kept, `…::1`; `rw [toLinearMap_sum]` works but `LinearMap.sum_apply` then fails (Module.Dual vs ihom carrier) |
+  | 6 | 281 | `erw [hL]` | kept, `…::2` |
+  | 7-8 | 300 | `erw [Rep.hom_comp, comp_apply]` | kept, `…::3`, `…::4` |
+  | 9 | 310 | `erw [Finset.sum_congr rfl (fun q _ => hR q)]` | kept, `…::5` |
+  Why sites 4-9 cannot be demoted here: from the `change` at (old) line 253 on, the goal is NOT type-correct at `.implicit`
+  (Lean's note on every `rw` failure): the summands compose an element of Mathlib's `linearYoneda` carrier with `≫`, and
+  the dual-basis ext feeds `Module.Dual` functionals to maps out of the `Rep.ihom` carrier. A `:= rfl` restatement
+  (Group 1/4 of the plan) does not help: `rw` fails on assigning the pattern metavariables in an ill-typed target, not on
+  the lemma spelling. The real fix is upstream (a `linearYoneda`-carrier equivalence / reducible `Rep.ihom`), or a
+  rewrite of the second half that never leaves Hom-module elements (no Mathlib ext lemma for `linearYoneda` carriers).
+  seamcheck: hidden `ours` 0 (as before). No definitions tagged, no verdict files needed (no `CFT.*` constant in any
+  `needs`). Note: seamcheck on this module reports `completed: false` after 6 declarations (also the case in
+  dashboard/seams-port-audit.json, "checked": 6) — one of the two big declarations runs > 10 CPU-min in the checker.
+
+  Lessons:
+  - Next time a `simp only [LinearMap.compr₂_apply, …]` follows `coinvariantsTensor_hom_ext`, watch for it unfolding the
+    reducible `coinvariantsTensorMk` too (the generator ends at `TensorProduct.mk`/`Representation.tprod`, no lemma
+    matches): drop `compr₂_apply` and `rw` with a `:= rfl` `coinvariantsTensorMk_compr₂_apply` stated for any linear `f`
+    (`simp` would not fire it; `rw` once per side does).
+  - Next time a residual `rw` failure carries Lean's "target expression is not type-correct under the `implicit`
+    transparency level" note, stop adding `:= rfl` restatements: the failure is in assigning the pattern's metavariables,
+    so only removing the ill-typed term (here a `change` composing `linearYoneda`-carrier elements with `≫`) helps.
+  - Next time you background seamcheck, start it with `(setsid nohup … &)`: a plain `nohup … &` dies with the bash call,
+    a `timeout` leaves its `lean` child orphaned, and `pkill -f <pattern>` kills your own shell (exit -15).

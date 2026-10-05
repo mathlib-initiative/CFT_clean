@@ -4496,6 +4496,92 @@
   "task": "port-foundations-l04-1",
   "date": "2026-09-30"
  },
+ "CFT.Foundations.CoindHomTensorIndDuality::erw=::coindHomDuality_eq_tensorIndTransport": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.linearYoneda",
+   "Rep.ihom"
+  ],
+  "reason": "`erw [Rep.sum_hom]` (rewrite 1/1 of its call): `rw [Rep.sum_hom]` fails `Did not find an occurrence of the pattern Hom.hom (∑ i ∈ ?s, ?f i)` with the note `target expression is not type-correct under the implicit transparency level` (`Application type mismatch: … freeTensorHomDualityEquiv C … ⟦…⟧ has type ↑(((linearYoneda k (Rep k K)).obj C).obj …)`). After the goal-restating `change` (the `K`-side sum written as `(kLinearDualFunctor k K).map (resFreeIso …).inv.op ≫ freeTensorHomDualityEquiv C _ ⟦…⟧`) the goal composes elements of Mathlib's `linearYoneda` carrier `((linearYoneda k (Rep k K)).obj C).obj (op X)` with `≫` as if they were morphisms `X ⟶ C`, and after the dual-basis `ext` it feeds `Module.Dual k (α →₀ k[G])` functionals to maps out of Mathlib's `Rep.ihom` carrier `(ihom (free k G α)).obj (trivial k G k)` (restricted along `K.subtype`). Both identifications hold only after unfolding Mathlib's plain defs `CategoryTheory.linearYoneda` / `Rep.ihom`; the target is not type-correct at `.implicit`, so `rw`'s keyed matching cannot assign the pattern's metavariables. ",
+  "fix": "Upstream: a `linearYoneda` carrier API in Mathlib (an `X ⟶ C`-valued `LinearEquiv`, or `linearYoneda` obj reducible) and an `ihom`-carrier `FunLike`/`LinearEquiv` API (or `Rep.ihom` reducible); with both the `change` and these rewrites become plain `rw`. Nothing in CFT can remove it: `freeTensorHomDualityEquiv`'s codomain and the statement of `coindHomDuality_eq_tensorIndTransport` are fixed by port-source.",
+  "difficulty": "L",
+  "test_now": false,
+  "depends_on": [],
+  "task": "port-debt-foundations-coindhomtensorindduality-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.CoindHomTensorIndDuality::erw=::coindHomDuality_eq_tensorIndTransport::1": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom",
+   "CategoryTheory.linearYoneda"
+  ],
+  "reason": "`erw [Representation.IntertwiningMap.sum_apply]`: plain `rw` fails (pattern `(∑ i ∈ ?s, ?f i) ?v` vs the goal's `(∑ …).toLinearMap (toDual …)`); the split `rw [IntertwiningMap.toLinearMap_sum, LinearMap.sum_apply]` gets through the first lemma but `LinearMap.sum_apply` fails on `?b := (freeBasis α).toDual …`, a `Module.Dual` term where the `Rep.ihom` carrier is expected (same rewrite count, so not applied). After the goal-restating `change` (the `K`-side sum written as `(kLinearDualFunctor k K).map (resFreeIso …).inv.op ≫ freeTensorHomDualityEquiv C _ ⟦…⟧`) the goal composes elements of Mathlib's `linearYoneda` carrier `((linearYoneda k (Rep k K)).obj C).obj (op X)` with `≫` as if they were morphisms `X ⟶ C`, and after the dual-basis `ext` it feeds `Module.Dual k (α →₀ k[G])` functionals to maps out of Mathlib's `Rep.ihom` carrier `(ihom (free k G α)).obj (trivial k G k)` (restricted along `K.subtype`). Both identifications hold only after unfolding Mathlib's plain defs `CategoryTheory.linearYoneda` / `Rep.ihom`; the target is not type-correct at `.implicit`, so `rw`'s keyed matching cannot assign the pattern's metavariables. ",
+  "fix": "Upstream: a `linearYoneda` carrier API in Mathlib (an `X ⟶ C`-valued `LinearEquiv`, or `linearYoneda` obj reducible) and an `ihom`-carrier `FunLike`/`LinearEquiv` API (or `Rep.ihom` reducible); with both the `change` and these rewrites become plain `rw`. Nothing in CFT can remove it: `freeTensorHomDualityEquiv`'s codomain and the statement of `coindHomDuality_eq_tensorIndTransport` are fixed by port-source.",
+  "difficulty": "L",
+  "test_now": false,
+  "depends_on": [],
+  "task": "port-debt-foundations-coindhomtensorindduality-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.CoindHomTensorIndDuality::erw=::coindHomDuality_eq_tensorIndTransport::2": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom"
+  ],
+  "reason": "`erw [hL]` (`hL` a local `:= rfl` evaluation of `resCoindHomEquiv.symm` at a dual-basis vector): `rw [hL]` fails `Did not find an occurrence of the pattern` although the pattern prints identically: the instance/carrier arguments of the `toLinearMap` coercion are elaborated at the `Module.Dual` spelling in `hL` and at the `Rep.ihom` carrier in the goal. After the goal-restating `change` (the `K`-side sum written as `(kLinearDualFunctor k K).map (resFreeIso …).inv.op ≫ freeTensorHomDualityEquiv C _ ⟦…⟧`) the goal composes elements of Mathlib's `linearYoneda` carrier `((linearYoneda k (Rep k K)).obj C).obj (op X)` with `≫` as if they were morphisms `X ⟶ C`, and after the dual-basis `ext` it feeds `Module.Dual k (α →₀ k[G])` functionals to maps out of Mathlib's `Rep.ihom` carrier `(ihom (free k G α)).obj (trivial k G k)` (restricted along `K.subtype`). Both identifications hold only after unfolding Mathlib's plain defs `CategoryTheory.linearYoneda` / `Rep.ihom`; the target is not type-correct at `.implicit`, so `rw`'s keyed matching cannot assign the pattern's metavariables. ",
+  "fix": "Upstream: a `linearYoneda` carrier API in Mathlib (an `X ⟶ C`-valued `LinearEquiv`, or `linearYoneda` obj reducible) and an `ihom`-carrier `FunLike`/`LinearEquiv` API (or `Rep.ihom` reducible); with both the `change` and these rewrites become plain `rw`. Nothing in CFT can remove it: `freeTensorHomDualityEquiv`'s codomain and the statement of `coindHomDuality_eq_tensorIndTransport` are fixed by port-source.",
+  "difficulty": "L",
+  "test_now": false,
+  "depends_on": [],
+  "task": "port-debt-foundations-coindhomtensorindduality-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.CoindHomTensorIndDuality::erw=::coindHomDuality_eq_tensorIndTransport::3": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.linearYoneda",
+   "Rep.ihom"
+  ],
+  "reason": "`erw [Rep.hom_comp, …]` (rewrite 1/2) inside `hR`: `rw [Rep.hom_comp]` fails `Did not find an occurrence of the pattern Hom.hom (?f ≫ ?g)`, note `not type-correct under the implicit transparency level` (`Application type mismatch: … freeTensorHomDualityEquiv C … ⟦…⟧`: a `linearYoneda`-carrier element used as the second factor of `≫`). After the goal-restating `change` (the `K`-side sum written as `(kLinearDualFunctor k K).map (resFreeIso …).inv.op ≫ freeTensorHomDualityEquiv C _ ⟦…⟧`) the goal composes elements of Mathlib's `linearYoneda` carrier `((linearYoneda k (Rep k K)).obj C).obj (op X)` with `≫` as if they were morphisms `X ⟶ C`, and after the dual-basis `ext` it feeds `Module.Dual k (α →₀ k[G])` functionals to maps out of Mathlib's `Rep.ihom` carrier `(ihom (free k G α)).obj (trivial k G k)` (restricted along `K.subtype`). Both identifications hold only after unfolding Mathlib's plain defs `CategoryTheory.linearYoneda` / `Rep.ihom`; the target is not type-correct at `.implicit`, so `rw`'s keyed matching cannot assign the pattern's metavariables. ",
+  "fix": "Upstream: a `linearYoneda` carrier API in Mathlib (an `X ⟶ C`-valued `LinearEquiv`, or `linearYoneda` obj reducible) and an `ihom`-carrier `FunLike`/`LinearEquiv` API (or `Rep.ihom` reducible); with both the `change` and these rewrites become plain `rw`. Nothing in CFT can remove it: `freeTensorHomDualityEquiv`'s codomain and the statement of `coindHomDuality_eq_tensorIndTransport` are fixed by port-source.",
+  "difficulty": "L",
+  "test_now": false,
+  "depends_on": [],
+  "task": "port-debt-foundations-coindhomtensorindduality-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.CoindHomTensorIndDuality::erw=::coindHomDuality_eq_tensorIndTransport::4": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom",
+   "CategoryTheory.linearYoneda"
+  ],
+  "reason": "`erw [… , Representation.IntertwiningMap.comp_apply]` (rewrite 2/2) inside `hR`: depends on rewrite 1/2 above and applies the composite to a `Module.Dual` functional at the `Rep.ihom` carrier; not testable as `rw` while 1/2 stays (`sweep_erw` split order). After the goal-restating `change` (the `K`-side sum written as `(kLinearDualFunctor k K).map (resFreeIso …).inv.op ≫ freeTensorHomDualityEquiv C _ ⟦…⟧`) the goal composes elements of Mathlib's `linearYoneda` carrier `((linearYoneda k (Rep k K)).obj C).obj (op X)` with `≫` as if they were morphisms `X ⟶ C`, and after the dual-basis `ext` it feeds `Module.Dual k (α →₀ k[G])` functionals to maps out of Mathlib's `Rep.ihom` carrier `(ihom (free k G α)).obj (trivial k G k)` (restricted along `K.subtype`). Both identifications hold only after unfolding Mathlib's plain defs `CategoryTheory.linearYoneda` / `Rep.ihom`; the target is not type-correct at `.implicit`, so `rw`'s keyed matching cannot assign the pattern's metavariables. ",
+  "fix": "Upstream: a `linearYoneda` carrier API in Mathlib (an `X ⟶ C`-valued `LinearEquiv`, or `linearYoneda` obj reducible) and an `ihom`-carrier `FunLike`/`LinearEquiv` API (or `Rep.ihom` reducible); with both the `change` and these rewrites become plain `rw`. Nothing in CFT can remove it: `freeTensorHomDualityEquiv`'s codomain and the statement of `coindHomDuality_eq_tensorIndTransport` are fixed by port-source.",
+  "difficulty": "L",
+  "test_now": false,
+  "depends_on": [],
+  "task": "port-debt-foundations-coindhomtensorindduality-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.CoindHomTensorIndDuality::erw=::coindHomDuality_eq_tensorIndTransport::5": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.linearYoneda",
+   "Rep.ihom"
+  ],
+  "reason": "`erw [Finset.sum_congr rfl (fun q _ => hR q)]`: `rw` fails `Did not find an occurrence of the pattern ∑ q ∈ ?m, …` with `Application type mismatch: (Rep.res K.subtype ((ihom (free k G α)).obj (Rep.trivial k G k))).ρ …` (the `Rep.res`-of-`Rep.ihom` carrier vs the `kLinearDualFunctor` carrier of the summands). After the goal-restating `change` (the `K`-side sum written as `(kLinearDualFunctor k K).map (resFreeIso …).inv.op ≫ freeTensorHomDualityEquiv C _ ⟦…⟧`) the goal composes elements of Mathlib's `linearYoneda` carrier `((linearYoneda k (Rep k K)).obj C).obj (op X)` with `≫` as if they were morphisms `X ⟶ C`, and after the dual-basis `ext` it feeds `Module.Dual k (α →₀ k[G])` functionals to maps out of Mathlib's `Rep.ihom` carrier `(ihom (free k G α)).obj (trivial k G k)` (restricted along `K.subtype`). Both identifications hold only after unfolding Mathlib's plain defs `CategoryTheory.linearYoneda` / `Rep.ihom`; the target is not type-correct at `.implicit`, so `rw`'s keyed matching cannot assign the pattern's metavariables. ",
+  "fix": "Upstream: a `linearYoneda` carrier API in Mathlib (an `X ⟶ C`-valued `LinearEquiv`, or `linearYoneda` obj reducible) and an `ihom`-carrier `FunLike`/`LinearEquiv` API (or `Rep.ihom` reducible); with both the `change` and these rewrites become plain `rw`. Nothing in CFT can remove it: `freeTensorHomDualityEquiv`'s codomain and the statement of `coindHomDuality_eq_tensorIndTransport` are fixed by port-source.",
+  "difficulty": "L",
+  "test_now": false,
+  "depends_on": [],
+  "task": "port-debt-foundations-coindhomtensorindduality-1",
+  "date": "2026-10-05"
+ },
  "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_single": {
   "cause": "upstream",
   "needs": [

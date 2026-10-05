@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-tatecorestrictionlimit-1
 title: 'Debt reduction: CFT/ProfiniteCohomology/TateCorestrictionLimit.lean — 6 set_option, 1 erw: drop the Category.assoc
   erw via reassoc_of%, ledger the 5 upstream/instance seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'TateCorestrictionLimit.lean (1345 lines) carries 6 core scoped set_options (3 maxHeartbeats: 547/679/792; 1 respectTransparency:
@@ -96,3 +96,37 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 6, "erw": 1, "change": 1, "heartbeats_or_recdepth": 3, "respectTransparency": 3}.
+
+  Session 2026-10-05 (worker, worktree_000418). Counts before -> after: set_option core 6 -> 4, erw 1 -> 0, change 1 -> 1.
+  Per-site outcome table:
+  - `erw [Category.assoc]` in `shapiroHomologyIsoNeg_deflationHomology_square`: REMOVED. `reassoc_of% deflationHomology_eq`
+    and `rw [Category.assoc]` both fail after the split: `deflationHomology_eq` composes through
+    `(groupHomology.functor _ _ n).obj X`, which agrees with `groupHomology X n` only by unfolding Mathlib's
+    `groupHomology.functor`. Replaced by a local `hdefl : ∀ {Z} (h : groupHomology (...) n ⟶ Z), deflationHomology .. ≫ h
+    = coinflationHomology .. ≫ groupHomology.map (id) (coeffNorm ..) n ≫ h` proved by `rw [deflationHomology_eq,
+    groupHomology.functor_map]; exact Category.assoc _ _ _`, then `rw [hdefl, ...]`. The three erw comment lines are gone.
+  - `maxHeartbeats 800000` (same decl): RETAINED + ledgered (perf; key `…::maxHeartbeats=800000::shapiroHomologyIsoNeg_deflationHomology_square`,
+    top-level and `occurrences`). Measured value: in-file record 376816 statement-only; hbprof re-measurement was started but did not
+    finish in 15 min under load (killed).
+  - `maxHeartbeats 600000` on `coindResTrace_comp_deflationHomology_layer`: RETAINED + ledgered (perf, 399857 in-file record).
+  - `maxHeartbeats 400000` on `shapiroTateNeg_deflationTateNeg_square`: REMOVED (module builds flag-off at the 200000 default;
+    a genuine reduction — heartbeats are not a seam).
+  - `.types` flag on `shapiroTateNeg_deflationTateNeg_square`: RETAINED + `upstream` annotation (needs `groupHomology.functor`,
+    `TateCohomology.isoGroupHomology`, `tateCohomologyFunctor`; seamcheck row needs_ours = [], DEFAULT-FAIL at the 400000 recheck
+    budget). Flag-off errors: unsolved goals at hShapRK/hShapD, rewrite failure at the closing rw chain.
+  - `.types` flag on `tateCor_comp_deflation_negOne`: REMOVED but RELOCATED (proof compiles flag-off; the row still fails
+    `.implicit` on Mathlib-only `Submodule.mapQ`/`liftQ`/`Quotient.mk`): top-level `…::upstream::tateCor_comp_deflation_negOne`.
+  - `respectTransparency` on `corLayerCoinvShapiro_coeffNorm_recon`: VERIFIED (seamcheck needs set identical to the existing
+    annotation, needs_ours = []); an `occurrences` entry added for the dashboard.
+  Seamcheck (`--upstream superset`): 13 FAIL, 4 declared, 9 hidden, hidden needs_ours 0. No new definition verdicts (no `ours` named).
+
+  Lessons:
+  - Next time, before writing a heartbeat/`.types` ledger entry, delete all candidate flags at once and build once: Lean keeps
+    elaborating after an error, so one 55 s build tells you which sites are really load-bearing (2 of 3 here were not).
+  - Next time, watch for `reassoc_of%`/`Category.assoc` failing after a `*_eq` lemma stated through `(F.functor ..).obj X`: the
+    middle object is the functor spelling, not `groupHomology X n`; a local `∀ {Z} (h : _ ⟶ Z)` split lemma stated at the
+    target spelling replaces the `erw` cleanly.
+  - Next time, do not run `hbprof.py` on a 1300-line module under load: two parallel runs did not finish in 15 min (a plain
+    module build is 53 s); use the in-file `#count_heartbeats` record or measure on an idle machine.
+  - Next time, never `pkill -f <pattern>` from the bash tool with a pattern that also matches the tool's own command line: it
+    kills the tool call (exit -15); kill by pid from `ps`.

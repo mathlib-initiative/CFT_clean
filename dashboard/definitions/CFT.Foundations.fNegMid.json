@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.fNegMid",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "added the element-form API lemma `fNegMid_hom_apply : (fNegMid H).hom x = fNegMidMap H x := rfl` right after `fNegMid_hom`; replaced the `change (fNegMidMap H (single c 1)).coeff e = _` steps in `fNegMid_hom_single_mem`/`fNegMid_hom_single_not_mem` by `rw [fNegMid_hom_apply, fNegMidMap_coeff]`, and the `change` in `fNegMid_norm` by `rw [fNegMid_hom, fNegMidMap_coeff]`; `fin_cases i` in `fNegMid_hom_single_mem` (List.ctorIdx noConfusion residue in the proof term, the uncaptured part of the row) replaced by `simp [ha, Subsingleton.elim i 0]`",
+   "outcome": "seam removed: the three rows now need only Mathlib constants (`Function.Injective`, `MonoidAlgebra.single`, `MonoidAlgebra.coeffEquiv`, `Representation.norm` — the `apply MonoidAlgebra.coeff_injective` convention); `fNegMid_hom_single_mem` is captured and its blockours FAIL is gone",
+   "evidence": "seamcheck --cache none --upstream min --uncaptured-ours-check-units 1000000 CFT.Foundations.CompleteResolutionComparisonExplicit, before (.lake/seams0.json) vs after (.lake/seams3.json): hidden needs_ours 11 -> 6, blockours FAIL row gone, not_captured 1 -> 0; `lake build CFT.Foundations.CompleteResolutionComparisonExplicit` green, no warnings"
+  }
+ ],
+ "reason": "`Rep.ofHom ⟨fNegMidMap H, proof⟩`: consumers only need its action on vectors, which the rfl API lemmas `fNegMid_hom` (linear-map level) and `fNegMid_hom_apply` (element level) expose; an API lemma is the Mathlib idiom and needs no transparency change. (`--assume CFT.Foundations.fNegMid` what-if alone did not clear the rows: they also crossed `fNegMidMap`.)",
+ "task": "port-slab-16-followup-1",
+ "date": "2026-10-06"
+}

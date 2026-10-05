@@ -106,7 +106,8 @@ dashboard/tools/seam_blockours_probe.py CFT.ProfiniteCohomology.ContinuousInfRes
 rebuild; they go to the non-blocking **`port-slab-15-followup-1`** (precedent `port-slab-14-followup-1`). The gate's own verdict on both is
 "listed, not judged".
 The declared uncaptured RecColim row of §3 was probed too (4M; FAIL before, OK after the fix), and its twin in `RecColimGeneric`
-(4M, after the fix): PROBE3.
+(4M, after the fix): **OK** (3254 s) — its `construction` annotation (`kerInflationRecShortComplexChange`, api-lemma) now
+overstates the row; it stays declared (port-source marker) and the gate is satisfied either way (reviewer item 2).
 
 ## 5. Per-module measurements
 

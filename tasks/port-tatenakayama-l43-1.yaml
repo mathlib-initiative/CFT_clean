@@ -91,7 +91,8 @@ notes: |
   Lessons:
   - Next time, remove every `set_option backward.isDefEq.respectTransparency.types false in` at once and rebuild: 11 of 12
     in this module were dead (one build, ~30 s); but re-run seamcheck afterwards, since the flag also counts as a
-    declaration marker and removing it can turn a seam hidden.
+    declaration marker and removing it can turn a seam hidden.  Likewise run `sweep_erw.py run --files <exact path>`
+    (~5 min) before keeping a `maxHeartbeats`: after the demotions both budgets here fell below the default.
   - Next time a tactic-built `def` (`inv`, `tnTargetIso`) is consumed through `have h : … := rfl; rw [h]` or
     `simp only [def]`, add one `:= rfl` unfolding lemma next to it (an `IsIso`/Prop instance argument is fine by proof
     irrelevance) — that is the whole fix (rfl-api bucket).
@@ -100,8 +101,6 @@ notes: |
   - Watch for `set_option … in` inside a tactic proof: unparenthesised it covers the REST of the block (it broke later
     `rw`s here), and seamcheck only reads a marker at line start (`^\s*set_option`), so `(set_option … in tac)` is
     invisible to it; `focus` + an indented `set_option … in` + one tactic is both scoped and seen as declared.
-  - Next time a `set_option maxHeartbeats` sits on a proof with `erw`s, run `sweep_erw.py run --files <exact path>`
-    (~5 min) first: after the demotions the budget dropped below the default here.
   - Next time two theorems differ only by the group/SES they instantiate (H vs ⊤), diff their bodies before writing the
     three-questions comment: the shared tail is a missing general lemma (here the degree-0 `δ` on representatives), not
     "already lemmas".

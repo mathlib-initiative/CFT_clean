@@ -839,6 +839,127 @@
   "task": "port-debt-foundations-totalcomplexquasiiso-1",
   "date": "2026-10-04"
  },
+ "CFT.Foundations.Transfer::backward.isDefEq.respectTransparency=false::cor_dual_eq_transfer": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "LinearMap.restrictScalars",
+   "Equiv.trans",
+   "Additive",
+   "Representation.trivial",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.ofLinearMap",
+   "Function.Injective",
+   "Abelianization",
+   "LinearEquiv.trans",
+   "CharacterModule"
+  ],
+  "note": "Main clause (task port-debt-foundations-transfer-1). Two Mathlib-level clashes, both in the statement: (R) the statement composes a map out of `groupCohomology (Rep.res H.subtype A) n` with one into `groupCohomology (A' : Rep ℤ H) n` (trivial `A`); the two objects agree only after Mathlib's plain `Representation.trivial` unfolds under `Rep.res`/`Action.res` (restriction of the trivial representation is the trivial representation), so the statement itself is not type-correct at `.implicit` (`(hTwoZDualIsoAbelianization H).toLinearEquiv` is composed with `corDual G H`, whose codomain is `CharacterModule (groupCohomology (Rep.res H.subtype (Rep.trivial ℤ G ℤ)) 2)`); (D) the `Module ℤ` diamond on `CharacterModule X` (`AddCommGroup.toIntModule` vs `CharacterModule.instModule`; `ModuleCat.of ℤ (CharacterModule _)` vs `CharacterModule.dual`) — the composite `LinearMap` is applied with mismatched module instances (seamcheck needs `CharacterModule.instAddCommGroup._aux_*`, `LinearMap.restrictScalars`). This task removed every `CFT.*` constant from the load-bearing set: `simp only [corDual]` → `rw [corDual_def]` (new rfl API lemma), and the duplicated local `hDG`/`hDH` (`hDsrc`/`hDtgt`) bridges are extracted as the shared API lemmas `hTwoZDualIsoAbelianization_symm_apply_eq`/`_apply_eq`, which rewrite with `hTwoZDualIsoAbelianization`'s equation lemma instead of unfolding it inside `simp only` (seamcheck needs_ours before: `[corDual, hTwoZDualIsoAbelianization]`, after: `[]`). The flag stays (removal: `rw [hcorN]`/`rw [hresN]` and later steps fail, goal not type-correct at `.implicit`). The `erw` items on lines 695/712/713/717 stay too — absorber test (TechDebt §8/§10): each line re-run as `set_option backward.isDefEq.respectTransparency true in rw […]` fails (`Did not find an occurrence`); the `hD*` and first `dual_apply` lines also fail as plain `rw` under the flag; the `comp_apply` and final-evaluation lines pass as plain `rw` only under the flag, so a demotion would move the `e` into the flag and was not made. Upstream: reducible `Rep.res` of `Rep.trivial`, and one `Module ℤ` instance on `CharacterModule` (Mathlib); nothing in CFT can remove it.",
+  "task": "port-debt-foundations-transfer-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.Transfer::backward.isDefEq.respectTransparency=false::cor_hOne_eq_precomp_ver": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "Representation.trivial",
+   "LinearMap.mk₂'ₛₗ",
+   "LinearMap.lcomp",
+   "LinearMap.flip",
+   "AddMonoidHom.toMultiplicativeRight",
+   "Function.Injective",
+   "Function.Surjective",
+   "LinearMap.lcompₛₗ"
+  ],
+  "note": "Statement-level seam (task port-debt-foundations-transfer-1): the statement composes `(hOneQModZIsoHom H).toLinearEquiv` (domain `groupCohomology (QZMod (G := H)) 1`) with `(cor (QZMod (G := G)) H 1).hom`'s source `groupCohomology (Rep.res H.subtype QZMod) 1`; the statement composes a map out of `groupCohomology (Rep.res H.subtype A) n` with one into `groupCohomology (A' : Rep ℤ H) n` (trivial `A`); the two objects agree only after Mathlib's plain `Representation.trivial` unfolds under `Rep.res`/`Action.res` (restriction of the trivial representation is the trivial representation), so the statement itself is not type-correct at `.implicit`. This task removed the `CFT.*` constant from the load-bearing set: the new rfl API lemma `verLinear_ofMul` replaces the second `change` (so `verLinear` no longer unfolds; seamcheck needs before: `[…, CFT.Foundations.verLinear, …]`, after: Mathlib only). Flag removal tested: without it `rw [hOneQModZIsoHom_apply]` on the H-side fails (`Did not find an occurrence … Application type mismatch: (H1π (Rep.res H.subtype QZMod)) f has type H1 (Rep.res H.subtype QZMod) but is expected to have type groupCohomology QZMod 1`). Upstream: `Rep.res` of `Rep.trivial` reducible to `Rep.trivial`; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-transfer-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.Transfer::backward.isDefEq.respectTransparency=false::res_dual_eq_pi": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "LinearMap.restrictScalars",
+   "Equiv.trans",
+   "Additive",
+   "Representation.trivial",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearMap.mk₂'ₛₗ",
+   "LinearMap.lcomp",
+   "LinearMap.flip",
+   "LinearEquiv.ofLinearMap",
+   "Function.Injective",
+   "Abelianization",
+   "LinearEquiv.trans",
+   "CharacterModule",
+   "LinearMap.lcompₛₗ"
+  ],
+  "note": "Main clause (task port-debt-foundations-transfer-1). Two Mathlib-level clashes, both in the statement: (R) the statement composes a map out of `groupCohomology (Rep.res H.subtype A) n` with one into `groupCohomology (A' : Rep ℤ H) n` (trivial `A`); the two objects agree only after Mathlib's plain `Representation.trivial` unfolds under `Rep.res`/`Action.res` (restriction of the trivial representation is the trivial representation), so the statement itself is not type-correct at `.implicit` (`(hTwoZDualIsoAbelianization H).toLinearEquiv` is composed with `resDual G H`, whose codomain is `CharacterModule (groupCohomology (Rep.res H.subtype (Rep.trivial ℤ G ℤ)) 2)`); (D) the `Module ℤ` diamond on `CharacterModule X` (`AddCommGroup.toIntModule` vs `CharacterModule.instModule`; `ModuleCat.of ℤ (CharacterModule _)` vs `CharacterModule.dual`) — the composite `LinearMap` is applied with mismatched module instances (seamcheck needs `CharacterModule.instAddCommGroup._aux_*`, `LinearMap.restrictScalars`). This task removed every `CFT.*` constant from the load-bearing set: `simp only [resDual]` → `rw [resDual_def]` (new rfl API lemma), and the duplicated local `hDG`/`hDH` (`hDsrc`/`hDtgt`) bridges are extracted as the shared API lemmas `hTwoZDualIsoAbelianization_symm_apply_eq`/`_apply_eq`, which rewrite with `hTwoZDualIsoAbelianization`'s equation lemma instead of unfolding it inside `simp only` (seamcheck needs_ours before: `[resDual, hTwoZDualIsoAbelianization]`, after: `[]`). The flag stays (removal: `rw [hcorN]`/`rw [hresN]` and later steps fail, goal not type-correct at `.implicit`). The `erw` items on lines 1014/1031/1032/1035 (pre-task numbering) stay too — absorber test (TechDebt §8/§10): each line re-run as `set_option backward.isDefEq.respectTransparency true in rw […]` fails (`Did not find an occurrence`); the `hD*` and first `dual_apply` lines also fail as plain `rw` under the flag; the `comp_apply` and final-evaluation lines pass as plain `rw` only under the flag, so a demotion would move the `e` into the flag and was not made. Upstream: reducible `Rep.res` of `Rep.trivial`, and one `Module ℤ` instance on `CharacterModule` (Mathlib); nothing in CFT can remove it.",
+  "task": "port-debt-foundations-transfer-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.Transfer::backward.isDefEq.respectTransparency=false::res_hOne_eq_precomp_incl": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "Representation.trivial",
+   "Function.Injective",
+   "Function.Surjective"
+  ],
+  "note": "Mirror of `cor_hOne_eq_precomp_ver` (task port-debt-foundations-transfer-1): statement-level `Rep.res`/`Representation.trivial` seam (the statement composes a map out of `groupCohomology (Rep.res H.subtype A) n` with one into `groupCohomology (A' : Rep ℤ H) n` (trivial `A`); the two objects agree only after Mathlib's plain `Representation.trivial` unfolds under `Rep.res`/`Action.res` (restriction of the trivial representation is the trivial representation), so the statement itself is not type-correct at `.implicit`). The new rfl API lemma `piLinear_ofMul` (+ Mathlib's `Abelianization.map_of`) replaces the second `change`, so `CFT.Foundations.piLinear` left the load-bearing set (seamcheck needs before: `[…, CFT.Foundations.piLinear, …]`, after: Mathlib only). Flag removal tested: without it the first `rw [hOneQModZIsoHom_apply, …, res_apply_H1IsoOfIsTrivial]` fails (`Did not find an occurrence`, goal not type-correct at `.implicit`). Upstream only.",
+  "task": "port-debt-foundations-transfer-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.Transfer::upstream::cor_dual_delta_descent": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.trivial"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-transfer-1): the scoped flag fell; the proof is now the term `(congrArg CharacterModule.dual (cor_hTwo_eq_conj_hOne G H)).trans ((dual_comp _ _).trans (congrArg (_ ∘ₗ ·) (dual_comp _ _)))`, no `rw`/`change`/`erw`. seamcheck still fails the `.implicit` re-check with load-bearing set `[Representation.trivial]` (Mathlib only): the statement composes a map out of `groupCohomology (Rep.res H.subtype A) n` with one into `groupCohomology (A' : Rep ℤ H) n` (trivial `A`); the two objects agree only after Mathlib's plain `Representation.trivial` unfolds under `Rep.res`/`Action.res` (restriction of the trivial representation is the trivial representation), so the statement itself is not type-correct at `.implicit` (`CharacterModule.dual (hTwoZIsoHOneQModZ H)…` is composed with `CharacterModule.dual (cor/res (QZMod) H 1).hom`). Without the flag the old `rw [← CharacterModule.dual_comp, …]` fails (`Did not find an occurrence … target expression is not type-correct under the implicit transparency level`). The `resQZMod : Rep.res H.subtype QZMod = QZMod := rfl` route does not apply: the mismatch sits in the types of `∘ₗ`'s implicit arguments, which an equation between objects cannot rewrite. Upstream: a reducible/`@[simps]` `Rep.res` of `Rep.trivial` (or `Rep.res_trivial` as a definitional `abbrev`) would remove it; nothing in CFT can.",
+  "task": "port-debt-foundations-transfer-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.Transfer::upstream::hTwoZDualIsoAbelianization_apply_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Additive",
+   "LinearEquiv.toModuleIso",
+   "CharacterModule.instAddCommGroup._aux_3",
+   "CharacterModule.instAddCommGroup._aux_16",
+   "CharacterModule.instAddCommGroup._aux_8",
+   "CharacterModule.instAddCommGroup._aux_1",
+   "Abelianization",
+   "CharacterModule"
+  ],
+  "note": "New API lemma (task port-debt-foundations-transfer-1), extracted from the duplicated local `hDG`/`hDsrc` resp. `hDH`/`hDtgt` bridges of `cor_dual_eq_transfer`/`res_dual_eq_pi`; it rewrites with `hTwoZDualIsoAbelianization`'s equation lemma (no `CFT.*` constant in the load-bearing set). Hidden `upstream` seam = Clash D: `(hTwoZDualIsoAbelianization G).toLinearEquiv y` lives on `ModuleCat.of ℤ (CharacterModule _)` while `CharacterModule.dual`/`CharacterModule.congr` carry `CharacterModule.instModule`; the `Module ℤ` structures (`AddCommGroup.toIntModule`-derived vs `CharacterModule.instModule`) are `Subsingleton`-equal but not reducibly defeq, so the `eqToIso` step (`hom_eqToIso_*_apply`) and the `CharacterModule.instAddCommGroup._aux_*` fields unfold. Upstream: one `Module ℤ` instance on Mathlib's `CharacterModule` (or `CharacterModule.instModule` for `ℤ` reducibly equal to `AddCommGroup.toIntModule`); nothing in CFT can remove it.",
+  "task": "port-debt-foundations-transfer-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.Transfer::upstream::hTwoZDualIsoAbelianization_symm_apply_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Additive",
+   "LinearEquiv.toModuleIso",
+   "CharacterModule.instAddCommGroup._aux_3",
+   "CharacterModule.instAddCommGroup._aux_16",
+   "CharacterModule.instAddCommGroup._aux_8",
+   "CharacterModule.instAddCommGroup._aux_1",
+   "Abelianization",
+   "CharacterModule"
+  ],
+  "note": "New API lemma (task port-debt-foundations-transfer-1), extracted from the duplicated local `hDG`/`hDsrc` resp. `hDH`/`hDtgt` bridges of `cor_dual_eq_transfer`/`res_dual_eq_pi`; it rewrites with `hTwoZDualIsoAbelianization`'s equation lemma (no `CFT.*` constant in the load-bearing set). Hidden `upstream` seam = Clash D: `(hTwoZDualIsoAbelianization G).toLinearEquiv.symm x` lives on `ModuleCat.of ℤ (CharacterModule _)` while `CharacterModule.dual`/`CharacterModule.congr` carry `CharacterModule.instModule`; the `Module ℤ` structures (`AddCommGroup.toIntModule`-derived vs `CharacterModule.instModule`) are `Subsingleton`-equal but not reducibly defeq, so the `eqToIso` step (`hom_eqToIso_*_apply`) and the `CharacterModule.instAddCommGroup._aux_*` fields unfold. Upstream: one `Module ℤ` instance on Mathlib's `CharacterModule` (or `CharacterModule.instModule` for `ℤ` reducibly equal to `AddCommGroup.toIntModule`); nothing in CFT can remove it.",
+  "task": "port-debt-foundations-transfer-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.Transfer::upstream::res_dual_delta_descent": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.trivial"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-transfer-1): the scoped flag fell; the proof is now the term `(congrArg CharacterModule.dual (res_hTwo_eq_conj_hOne G H)).trans ((dual_comp _ _).trans (congrArg (_ ∘ₗ ·) (dual_comp _ _)))`, no `rw`/`change`/`erw`. seamcheck still fails the `.implicit` re-check with load-bearing set `[Representation.trivial]` (Mathlib only): the statement composes a map out of `groupCohomology (Rep.res H.subtype A) n` with one into `groupCohomology (A' : Rep ℤ H) n` (trivial `A`); the two objects agree only after Mathlib's plain `Representation.trivial` unfolds under `Rep.res`/`Action.res` (restriction of the trivial representation is the trivial representation), so the statement itself is not type-correct at `.implicit` (`CharacterModule.dual (hTwoZIsoHOneQModZ H)…` is composed with `CharacterModule.dual (cor/res (QZMod) H 1).hom`). Without the flag the old `rw [← CharacterModule.dual_comp, …]` fails (`Did not find an occurrence … target expression is not type-correct under the implicit transparency level`). The `resQZMod : Rep.res H.subtype QZMod = QZMod := rfl` route does not apply: the mismatch sits in the types of `∘ₗ`'s implicit arguments, which an equation between objects cannot rewrite. Upstream: a reducible/`@[simps]` `Rep.res` of `Rep.trivial` (or `Rep.res_trivial` as a definitional `abbrev`) would remove it; nothing in CFT can.",
+  "task": "port-debt-foundations-transfer-1",
+  "date": "2026-10-05"
+ },
  "CFT.ProfiniteCohomology.ContinuousInfResErrorLayerColimGeneric::backward.isDefEq.respectTransparency=false::errorLayerModuleIsoObjΦ_naturality": {
   "cause": "construction",
   "needs": [

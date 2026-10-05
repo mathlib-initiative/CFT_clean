@@ -1,0 +1,14 @@
+{
+ "definition": "HomologicalComplex.cycles",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "Diagnostic probe only (removed): strip-all + leave-one-out `attribute [local implicit_reducible]` over `HomologicalComplex.cycles`, `HomologicalComplex.iCycles`, `HomologicalComplex.shortComplexFunctor`, `HomologicalComplex.shortComplexFunctor'` on the original flag-free proof of `CFT.ClassFormations.tateNegCyclesHom_iCycles` (scratch copy importing the module, `.lake/scratch/P*/Q*.lean`).",
+   "outcome": "All four tags: compiles flag-free. Each single tag alone: fails. Leave-one-out: dropping `iCycles` still compiles; dropping any of `cycles`, `shortComplexFunctor`, `shortComplexFunctor'` fails. Load-bearing set = {HomologicalComplex.cycles, HomologicalComplex.shortComplexFunctor, HomologicalComplex.shortComplexFunctor'}. The tag was removed: a file-local tag on an imported def does not apply when the gate re-checks the stored term (TechDebt Part II §8 'Where a tag can live').",
+   "evidence": "Flag-free, untagged: `error: Tactic rfl failed: The left-hand side is not definitionally equal to the right-hand side` on the closing `rfl`; the first `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_assoc]` reports 'The target expression is not type-correct under the implicit transparency level … Application type mismatch: The argument (restrictionCyclesIso …).inv ≫ cyclesMap … has type HomologicalComplex.cycles (tateComplex A) (Int.negSucc n) ⟶ … but is expected to have type (HomologicalComplex.sc (tateComplex A) (Int.negSucc n)).cycles ⟶ …' — i.e. the STATEMENT composes `(K.sc i).moduleCatCyclesIso.inv` (codomain `(K.sc i).cycles`) with `tateNegCyclesHom` (domain `K.cycles i`)."
+  }
+ ],
+ "reason": "Mathlib plain `noncomputable def cycles i := (K.sc i).cycles`. `tateNegCyclesHom_iCycles`/`tateNegCyclesInv_iCycles` (statements fixed by sigdiff) compose `(K.sc i).moduleCatCyclesIso.inv : _ ⟶ (K.sc i).cycles` with maps out of/into `K.cycles i`; Mathlib provides no iso `K.cycles i ≅ (K.sc i).cycles` other than this defeq, so the statement — and every proof term of it — needs the unfolding. Load-bearing set measured by leave-one-out: {cycles, shortComplexFunctor, shortComplexFunctor'}. Intrinsic Mathlib seam; upstream fix only.",
+ "task": "port-debt-classformations-restricteddeflationneg-1",
+ "date": "2026-10-06"
+}

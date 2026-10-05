@@ -1,0 +1,19 @@
+{
+ "definition": "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "API lemma at the goal spelling: the shared public pair `ShortComplex.moduleCatHomologyIso_hom_homologyMap_mkQ` (flagged) / `…_π` (flag-free twin) in `CFT/ForMathlib/Algebra/Homology/ShortComplex/ModuleCat.lean` (port-classformations-l17-2-1); considered a `π.hom` companion of `moduleCatHomologyIso_hom_mkQ_of_π` for sites `tateNegIsoHomology_hom_mkQ`/`_inv_mkQ`.",
+   "outcome": "Does not transfer: the consumers' own STATEMENTS feed `Submodule.Quotient.mk z : ker ⧸ range` to `moduleCatHomologyIso.inv` (domain `moduleCatLeftHomologyData.H`) and their proofs apply `ψ : K.cycles i ⟶ _` to `moduleCatCyclesIso.inv.hom z : (K.sc i).cycles` — statement-level carrier mismatches a companion lemma cannot remove (the statements are fixed by sigdiff); the ForMathlib `_π` twin is derived FROM the flagged `mkQ` base, so a `π` companion would relocate, not remove, the marker.",
+   "evidence": "Existing measured note on `CFT.ForMathlib.Algebra.Homology.ShortComplex.ModuleCat::…::moduleCatHomologyIso_hom_homologyMap_mkQ` (annotations.json): flag-free every rw fails ('Did not find an occurrence of the pattern … (moduleCatCyclesIso ?S).inv'); seamcheck on CFT.ClassFormations.RestrictedDeflationNeg (.lake/seams.json, 2026-10-06): `moduleCatHomologyIso_hom_mkQ_of_π` needs {moduleCatLeftHomologyData, Submodule.mkQ}, `tateNegIsoHomology_hom_mkQ`/`_inv_mkQ` need moduleCatLeftHomologyData + shortComplexFunctor + cycles + iCycles + isoGroupHomology — all Mathlib."
+  },
+  {
+   "fix": "Restructure of `tateNegTermHom_mem_ker` avoiding `moduleCatCyclesIso`/`ψ` altogether: write n = m+1, push `restrictionXIso.inv` and the chain map `restrictionLEIso.hom` through `HomologicalComplex.Hom.comm` + `HomologicalComplex.restriction_d_eq`, close by the cocycle condition `z.2` (no flag, no change/show).",
+   "outcome": "Fails at the first step: the statement itself is not type-correct at `.implicit`, so every rewrite/simp on it is refused.",
+   "evidence": "`rw [LinearMap.mem_ker]`: 'The target expression is not type-correct under the implicit transparency level … Application type mismatch: The argument SetLike.instMembership has type Membership ↑(HomologicalComplex.sc (inhomogeneousChains A) (m + 1)).X₂ … but is expected to have type Membership ↑((inhomogeneousChains A).X (m + 1)) …'. With `refine LinearMap.mem_ker.mpr ?_` + `simp only [HomologicalComplex.shortComplexFunctor_obj_g, …]`: 'failed to synthesize Module k ↑((inhomogeneousChains A).X (m + 1))' and the next `rw` reports 'Application type mismatch: (tateComplex A).d (Int.negSucc (m+1)) ((up ℤ).next _) has type (tateComplex A).X _ ⟶ … but is expected to have type (HomologicalComplex.sc (tateComplex A) _).X₂.Hom …'. Mathlib's own `HomologicalComplex.restriction_d_eq` carries `set_option backward.isDefEq.respectTransparency.types false in` for the same reason."
+  }
+ ],
+ "reason": "Mathlib plain `def` (Mathlib/Algebra/Homology/ShortComplex/ModuleCat.lean:102) whose fields `K := ↧ker S.g.hom`, `H := ↧(ker ⧸ range)` are the only bridge between the concrete `Z/B` spelling (`Submodule.Quotient.mk`, `LinearMap.ker`) and Mathlib's own `moduleCatCyclesIso`/`moduleCatHomologyIso` (typed through `moduleCatLeftHomologyData.K/H`). Statements of CFT.ClassFormations.RestrictedDeflationNeg (`moduleCatHomologyIso_hom_mkQ_of_π`, `tateNegIsoHomology_hom_mkQ`, `tateNegIsoHomology_inv_mkQ`) are themselves type-correct only after unfolding it, so the seam is intrinsic to Mathlib; the only fix is upstream (`@[implicit_reducible]`/`abbrev` on `moduleCatLeftHomologyData` in Mathlib). Not ours: no CFT verdict possible beyond this record; consuming sites keep their `cause: upstream` annotations.",
+ "task": "port-debt-classformations-restricteddeflationneg-1",
+ "date": "2026-10-06"
+}

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-restricteddeflationneg-1
 title: 'Debt reduction: RestrictedDeflationNeg — 7 set_option, 0 erw: local-tag the Mathlib moduleCatLeftHomologyData K≡ker
   seam + π-restate the bridge'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'All 7 core set_option sites are respectTransparency-family (6 plain + 1 .types), all in `section TateNegTerm`, and
@@ -101,3 +101,56 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 7, "erw": 0, "change": 4, "respectTransparency": 7, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-06 (worker, port-debt-classformations-restricteddeflationneg-1). Outcome: the legitimate floor —
+  no Lean change. Counts before → after: set_option_core 7 → 7, erw 0 → 0, change 4 → 4, sigdiff untouched (file not
+  edited). Exit criterion met by the OR branch: all 7 sites keep their `cause: upstream` annotations, and a `difficult`
+  per-definition verdict now exists for each Mathlib definition they need:
+  `dashboard/definitions/CategoryTheory.ShortComplex.moduleCatLeftHomologyData.json`,
+  `dashboard/definitions/HomologicalComplex.shortComplexFunctor.json`, `dashboard/definitions/HomologicalComplex.cycles.json`.
+
+  Finding: all seven STATEMENTS are ill-typed at `.implicit`, so no proof can be seam-free (seamcheck re-checks the stored
+  term, whose `Eq`/`Membership` type arguments come from the statement):
+  - sites 2/5 (`tateNegCyclesHom_iCycles`, `tateNegCyclesInv_iCycles`) compose `(K.sc i).moduleCatCyclesIso.inv`
+    (codomain `(K.sc i).cycles`) with `tateNegCyclesHom/Inv` (domain/codomain `K.cycles i`): needs Mathlib's plain
+    `HomologicalComplex.cycles` (no Mathlib iso `K.cycles i ≅ (K.sc i).cycles` exists beyond that defeq);
+  - sites 3/7 (`tateNegTermHom_mem_ker`, `tateNegTermInv_restrictionXIso_mem_cycles`) put an element of `K.X i` into
+    `LinearMap.ker (K.sc i).g.hom`: `(K.sc i).X₂ ≡ K.X i` only through Mathlib's plain `shortComplexFunctor`
+    (`sc` is an abbrev over it; Mathlib's own `restriction_d_eq` carries `respectTransparency.types false` for this);
+  - sites 1/4/6 (`moduleCatHomologyIso_hom_mkQ_of_π`, `tateNegIsoHomology_hom_mkQ/_inv_mkQ`) feed
+    `Submodule.Quotient.mk z` to `moduleCatHomologyIso.inv` (domain `moduleCatLeftHomologyData.H`): Mathlib's plain
+    `moduleCatLeftHomologyData` (same as the ForMathlib `moduleCatHomologyIso_hom_homologyMap_mkQ` note).
+
+  Per-site outcome table (line → decl → outcome):
+  | 1272 | moduleCatHomologyIso_hom_mkQ_of_π | kept-annotated (statement-level `moduleCatLeftHomologyData.H` vs `ker ⧸ range`) |
+  | 1318 | tateNegCyclesHom_iCycles | kept-annotated (statement-level `K.cycles i` vs `(K.sc i).cycles`; probe below) |
+  | 1333 | tateNegTermHom_mem_ker | kept-annotated (statement-level `sc.X₂` vs `K.X i`; chain-map restructure refused at step 1) |
+  | 1382 | tateNegIsoHomology_hom_mkQ | kept-annotated (statement like site 1; proof also needs `ψ (cyclesIso.inv z)`) |
+  | 1491 | tateNegCyclesInv_iCycles | kept-annotated (mirror of 1318) |
+  | 1507 | tateNegIsoHomology_inv_mkQ | kept-annotated (mirror of 1382) |
+  | 1596 | tateNegTermInv_restrictionXIso_mem_cycles | kept-annotated (mirror of 1333) |
+
+  Probes (scratch copies importing the module, `.lake/scratch/`, all removed): (a) site 2 original proof flag-free:
+  `rfl failed`; first rw reports 'Application type mismatch … has type HomologicalComplex.cycles (tateComplex A) _ ⟶ …
+  but is expected to have type (HomologicalComplex.sc (tateComplex A) _).cycles ⟶ …'. (b) strip-all + leave-one-out
+  `attribute [local implicit_reducible]` over {cycles, iCycles, shortComplexFunctor, shortComplexFunctor'}: all four →
+  compiles; any single one → fails; all-but-iCycles → compiles; all-but-any-other → fails. Load-bearing set =
+  {cycles, shortComplexFunctor, shortComplexFunctor'}. Not landed (a local tag is not seen by the gate's stored-term
+  re-check — the task's no-hiding test). (c) site 3 restructure through `HomologicalComplex.Hom.comm` +
+  `restriction_d_eq` + `z.2` (no ψ, no cyclesIso): `rw [LinearMap.mem_ker]` refused ('SetLike.instMembership has type
+  Membership ↑(sc …).X₂ … expected Membership ↑(X (m+1))'); via `refine LinearMap.mem_ker.mpr` + `simp only
+  [shortComplexFunctor_obj_g]`: 'failed to synthesize Module k ↑((inhomogeneousChains A).X (m + 1))'. Even if it
+  compiled, its row would still FAIL on {shortComplexFunctor, shortComplexFunctor'} → RELOCATED, not reduced (rule 6).
+  The `π.hom` companion for site 1 was not added: it would be derived from the flagged base (ForMathlib precedent) and
+  sites 4/6 need the flag for their own statements and `hψc` steps anyway — a lateral relocation.
+
+  Lessons:
+  - Next time, before spending budget on a Mathlib-only respectTransparency site, check whether the STATEMENT is
+    type-correct at `.implicit`: run the first `rw` of a flag-free copy — "The target expression is not type-correct
+    under the implicit transparency level" on the untouched goal means every proof term fails seamcheck, so the flag
+    can only be relocated, never reduced; record the `difficult` verdict on the Mathlib def and stop.
+  - Watch for `K.sc i` mixed with `K.X i` / `K.cycles i` / `K.iCycles i` in one statement: `sc` is an abbrev over
+    Mathlib's plain `shortComplexFunctor`, `cycles` a plain def over `(K.sc i).cycles`; these mixed-spelling statements
+    are intrinsic upstream seams (fix = Mathlib PR making `shortComplexFunctor`/`cycles` reducible).
+  - Next time, run leave-one-out local-tag probes as 2×N parallel scratch files (`P<j>` = only tag j, `Q<j>` = all
+    but j) importing the built module: ~3 s each with `lake env lean`, versus ~2.5 min for a seamcheck run.

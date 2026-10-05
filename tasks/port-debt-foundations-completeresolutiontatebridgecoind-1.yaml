@@ -152,3 +152,4 @@ notes: |
   - `_`-placeholder `Eq.trans`/`congrArg` chains under a typed goal elaborate fine, so long restated calc steps are rarely
     needed (−68 lines here).
 
+  harvested: port-slab-16-finalize

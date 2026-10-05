@@ -120,3 +120,4 @@ notes: |
   - The same idiom should free `LayerEvalPairingBridgeSwappedAlpha.layerEvalPairing_bridge_braided` (same annotation
     note, same marker + two erw) and the evalPairing consumers in `LayerEvalPairingBridgeTorsion`; not done here (scope).
 
+  harvested: port-slab-16-finalize

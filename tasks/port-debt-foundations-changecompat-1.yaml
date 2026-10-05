@@ -123,3 +123,4 @@ notes: |
     statement's and is `upstream` (record it as RELOCATED).
   - A per-declaration strict checker in a scratch file (copy `strict` from dashboard/tools/seamcheck.py into `.lake/scratch/T.lean`,
     `import` the built module, `#strict <decl>`) answers "does this proof pass `.implicit`?" in ~3 s vs ~55 s for a seamcheck run.
+  harvested: port-slab-16-finalize

@@ -154,3 +154,4 @@ notes: |
     are intrinsic upstream seams (fix = Mathlib PR making `shortComplexFunctor`/`cycles` reducible).
   - Next time, run leave-one-out local-tag probes as 2×N parallel scratch files (`P<j>` = only tag j, `Q<j>` = all
     but j) importing the built module: ~3 s each with `lake env lean`, versus ~2.5 min for a seamcheck run.
+  harvested: port-slab-16-finalize

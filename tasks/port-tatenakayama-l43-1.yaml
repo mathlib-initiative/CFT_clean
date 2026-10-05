@@ -104,3 +104,4 @@ notes: |
   - Next time two theorems differ only by the group/SES they instantiate (H vs ⊤), diff their bodies before writing the
     three-questions comment: the shared tail is a missing general lemma (here the degree-0 `δ` on representatives), not
     "already lemmas".
+  harvested: port-slab-16-finalize

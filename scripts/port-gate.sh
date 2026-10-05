@@ -25,6 +25,7 @@ python3 scripts/test_port_gate_classifier.py || exit 1
 python3 scripts/test_port_gate_sigitems.py || exit 1
 python3 scripts/test_port_gate_hbtimeout.py || exit 1
 python3 scripts/test_port_gate_blockours.py || exit 1
+python3 scripts/test_port_gate_superset.py || exit 1
 
 echo "== sorry census"
 python3 scripts/sorry_check.py --check || exit 1
@@ -79,7 +80,13 @@ SEAM_CACHE="${PORT_GATE_SEAM_CACHE:-}"; if [[ -z "$SEAM_CACHE" ]]; then if [[ -n
 # (undeclared and not inherited, or declared with an `ours` constant lacking a verdict), and judges the minimised
 # `needs_ours`; a re-measure that times out (PORT_GATE_SUPERSET_PROBE_TIMEOUT, default 3600 s) keeps the unminimised
 # charge, labelled. `min` mode is untouched. PORT_GATE_SUPERSET_REMEASURE=0 turns the re-measure off.
-# @@MEASURED@@
+# Measured 2026-10-05, gate settings (--jobs 6, --cache none, hb 40M, uncaptured 1M), the three slab-14 modules
+# (ClassFormations.{TateLESCompositeZero, TateLESBoundaryZeroSnakeFactoredLimitContinuity,
+# TateProfiniteZeroSnakeTargetProjection}), the two runs side by side: `superset-ours` 569 s wall, `min` 556 s (same 23
+# theorems; `min` -> rules 2-4 OK). On the superset JSON, base 0809f3009: re-measure off -> hidden ours 2 (leg1_continuous,
+# tateProfiniteMap_comp_limMap_unSnakeδFactored_zero, as in slab-14-report §3); base port/cft -> rule 3 (snakeTargetπ₂Iso);
+# re-measure on -> 3 rows re-measured, all cleared (min needs_ours [], [], [coeffInvariantsMapG]: has a verdict), rules
+# 2-4 OK, +140 s wall (three Lean processes in parallel, import-dominated). Paid only on a run that would otherwise fail.
 SEAM_UPSTREAM="${PORT_GATE_SEAM_UPSTREAM:-}"; if [[ -z "$SEAM_UPSTREAM" ]]; then if [[ "$SEAM_CACHE" == none ]]; then SEAM_UPSTREAM=superset-ours; else SEAM_UPSTREAM=min; fi; fi
 # HB re-check (task port-slab-11-finalize-1): a theorem whose strict check runs out of the 400000-unit budget is an
 # `hb-timeout` row -- neither a pass nor a seam; 2 of slab 11's 8 were hidden `ours` seams. The gate re-checks each once at

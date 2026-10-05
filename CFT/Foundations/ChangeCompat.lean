@@ -70,7 +70,6 @@ theorem res_naturality {A A' : Rep k G} (φ : A ⟶ A') (H : Subgroup G) (n : �
   rw [res, res, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
   exact groupCohomology.map_congr (by ext x; rfl) (by ext x; rfl) n
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of inflation in `A`.** A morphism `φ : A ⟶ A'` of `G`-modules
 induces a commuting square with `inf^{G/H}_G`, where the coefficient side uses the
 functor `quotientToInvariantsFunctor H : Rep k G ⥤ Rep k (G/H)` sending `φ` to the
@@ -82,9 +81,13 @@ theorem inf_naturality {A A' : Rep k G} (φ : A ⟶ A') (H : Subgroup G) [H.Norm
     (n : ℕ) :
     groupCohomology.map (MonoidHom.id (G ⧸ H))
         ((Rep.quotientToInvariantsFunctor (k := k) H).map φ) n ≫ inf A' H n =
-      inf A H n ≫ groupCohomology.map (MonoidHom.id G) φ n := by
-  rw [inf, inf, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  exact groupCohomology.map_congr (by ext x; rfl) (by ext x; rfl) n
+      inf A H n ≫ groupCohomology.map (MonoidHom.id G) φ n :=
+  -- Term mode: `rw [← groupCohomology.map_comp]` refuses this goal, whose
+  -- `groupCohomology.map (MonoidHom.id _) ((quotientToInvariantsFunctor H).map φ)` is
+  -- type-correct only after Mathlib's `quotientToInvariantsFunctor`/`Rep.res` unfold.
+  (groupCohomology.map_comp _ _ _ _ n).symm.trans
+    ((groupCohomology.map_congr (by ext x; rfl) (by ext x; rfl) n).trans
+      (groupCohomology.map_comp _ _ _ _ n))
 
 /-- **Naturality of conjugation in `A`.** A morphism `φ : A ⟶ A'` of `G`-modules
 induces a commuting square with `σ_* : Hⁿ(H, A|_H) → Hⁿ(σHσ⁻¹, A|_{σHσ⁻¹})`.
@@ -309,7 +312,6 @@ part of clause (5) needs a conjugation map on *quotient*-group cohomology — th
 subgroup-based `conj` cannot act on `Hⁿ(U/V, -)` — and is handled in the follow-up
 `foundations-9-1-1-2-1`; the `cor` part lives in `foundations-9-1-4`.) -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Conjugation commutes with restriction** (blueprint clause (5)).
 For subgroups `V ⊆ H ⊆ G` and `σ : G`, conjugation by `σ` sends the pair
 `V ⊆ H` to `σVσ⁻¹ ⊆ σHσ⁻¹`, and the induced square
@@ -332,12 +334,14 @@ theorem conj_res (A : Rep k G) {V H : Subgroup G} (hVH : V ≤ H) (σ : G) (n : 
         groupCohomology.map (Subgroup.inclusion (Subgroup.map_mono hVH))
           (𝟙 (Rep.res (conjSubgroup V σ).subtype A)) n =
       groupCohomology.map (Subgroup.inclusion hVH)
-          (𝟙 (Rep.res V.subtype A)) n ≫ conj A V σ n := by
-  rw [conj, conj, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  refine groupCohomology.map_congr ?_ ?_ n
-  · ext τ'
-    simp [Subgroup.coe_inclusion]
-  · ext x; rfl
+          (𝟙 (Rep.res V.subtype A)) n ≫ conj A V σ n :=
+  -- Term mode: `rw [← groupCohomology.map_comp]` refuses this goal, whose
+  -- `𝟙 (Rep.res (conjSubgroup V σ).subtype A)` is a map out of
+  -- `Rep.res (inclusion _) (Rep.res (conjSubgroup H σ).subtype A)` only after Mathlib's
+  -- `Rep.res` unfolds.
+  (groupCohomology.map_comp _ _ _ _ n).symm.trans
+    ((groupCohomology.map_congr (by ext τ'; simp [Subgroup.coe_inclusion]) (by ext x; rfl) n).trans
+      (groupCohomology.map_comp _ _ _ _ n))
 
 /-! ## `cor ∘ res = index` and `res ∘ cor = N_{G/H}` (`foundations:cor-res`)
 
@@ -1882,9 +1886,6 @@ theorem infCorCochainMap_comp_inf (rep : Quotient (QuotientGroup.rightRel U) →
   rw [hequiv, harg, hval]
 
 include hVU in
-set_option backward.isDefEq.respectTransparency false in
--- maxHeartbeats override retired (hygiene-heartbeats-27-3): builds green at the
--- 200000 default; only the transparency toggle (out of scope) is retained.
 /-- **Building block (2): coset-reindexing of `cor` under `mk' V` on cohomology.**
 The cohomology-level crux behind clause (4): the corestriction over `U` (with
 coefficients pushed along `mk' V`) agrees with the corestriction over
@@ -1904,12 +1905,15 @@ theorem cor_comp_inf (rep : Quotient (QuotientGroup.rightRel U) → G)
   rw [← homologyMap_corCochainMap' (A.quotientToInvariants V) (infCorRepBar V U hVU rep)
         (infCorHrepBar V U hVU rep hrep) n,
       ← homologyMap_corCochainMap' A rep hrep n]
-  rw [inf, inf]
-  unfold groupCohomology.map
-  rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
-      ← HomologicalComplex.homologyMap_comp]
-  exact congrArg (fun c => HomologicalComplex.homologyMap c n)
-    (infCorCochainMap_comp_inf A V U hVU rep hrep).symm
+  -- Term mode: after the two `cor`s become `homologyMap`s the goal composes
+  -- `homologyMap`s at `groupCohomology` objects, which `rw [← homologyMap_comp]` refuses
+  -- (Mathlib's `groupCohomology` must unfold to `homology`); `homologyMap_comp` is applied
+  -- through `congrArg`/`trans` instead.
+  exact ((congrArg (· ≫ _) (HomologicalComplex.homologyMap_comp _ _ n).symm).trans
+    (HomologicalComplex.homologyMap_comp _ _ n).symm).trans
+    ((congrArg (fun c => HomologicalComplex.homologyMap c n)
+      (infCorCochainMap_comp_inf A V U hVU rep hrep).symm).trans
+      (HomologicalComplex.homologyMap_comp _ _ n))
 
 /-! **Why there is no strict cochain-level clause (4).**
 

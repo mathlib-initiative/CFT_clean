@@ -1,0 +1,113 @@
+schema_version: '1'
+id: port-debt-foundations-tategroupiso-1
+title: 'Debt reduction: CFT.Foundations.TateGroupIso — 9 set_option, 8 erw: match goal spelling to drop flags/erws, annotate
+  the residual upstream'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT.Foundations.TateGroupIso has 9 scoped-core set_option (all backward.isDefEq.respectTransparency=false), 8 erw,
+  and 2 change. Its own wrapper defs and the Tate.lean comparison isos are already @[implicit_reducible] with landed verdicts,
+  so every remaining flag/erw is a load-bearing spelling clash between tateComplex / (tateComplexFunctor).obj, our comparison
+  isos vs Mathlib TateCohomology.isoGroupCohomology/Homology, and the cochains-vs-tate opcycles seam. The relabelTateIso verdict
+  already shows the two naturality theorems need only [tateComplexFunctor] (upstream). Plan: five groups — fix by matching
+  the rewrite lemma/goal spelling (drop tateComplexFunctor_map from simp; Iso.refl_hom before functor map_id; mirror Tate.lean''s
+  conv+_assoc opcycles pattern; Mathlib component lemmas for the _eq junctions), demote erws with sweep_erw.py only after
+  that, and record every surviving site as an upstream annotation (naming tateComplexFunctor / TateCohomology.isoGroupCohomology
+  / p_opcyclesMap) or a construction annotation with verdicts. The module today has zero annotations.'
+description: |
+  # Debt reduction — `CFT/Foundations/TateGroupIso.lean`
+
+  **Task id:** `port-debt-foundations-tategroupiso-1`
+  **Module:** `CFT.Foundations.TateGroupIso` (888 lines, landed). Read everything through git, never the worktree, and modify only this one file plus `dashboard/` ledger entries:
+  `git -C /home/edison/workspace/CFT_clean show port/cft:CFT/Foundations/TateGroupIso.lean`.
+
+  **Counts before (raw sites, dashboard counting rule — each lemma inside `erw [a, b]` is one site):**
+  - `set_option` (scoped core, `… in`): **9** — all `backward.isDefEq.respectTransparency false in`. 0 `.types`, 0 `maxHeartbeats`, 0 `maxRecDepth`.
+  - `erw`: **8** (on 6 physical lines: 674 has 2, 759 has 2).
+  - `change`: **2** (soft debt — lines 534, 651; this number must NOT rise).
+
+  Dashboard attributes roughly 5 of the 9 flags as **declared `ours`** seams and the rest as upstream-only (`dashboard/definitions/CFT.Foundations.relabelTateIso.json`, gate 2026-10-01: "declared ours 5"); the module currently has **zero** entries in `dashboard/annotations.json`. Re-measure with seamcheck at the start.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and *reduction is NOT hiding the debt* — a site counts only when the line is gone AND the proof is honest at the standard transparency.
+
+  **The no-hiding test (a site that fails any bullet is NOT reduced):**
+  - No `change`/`show`-only bridge standing in for a flag (the `change` count, now 2, must not rise).
+  - No `erw`↔flag swap in either direction; no marker moved onto a definition (def-level markers are their own debt).
+  - No `simp`/`unfold` of one of our own defs that seamcheck then reports as a **hidden ours** seam; no file-level option; no `sorry`.
+  - No statement/hypothesis change: `python3 scripts/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`.
+  - Every site that *stays* ends with a recorded cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions each carry a `dashboard/definitions/` verdict.
+
+  ## Context you inherit (do not redo)
+
+  The module's own wrapper defs are **already** `@[implicit_reducible]` with landed verdicts, and so are the Tate.lean comparison isos. So the remaining flags/erws are the load-bearing residue, not a sweep target:
+  - In this file: `relabelChains` (92), `relabelCochains` (103), `relabelTate` (131), `relabelTateIso` (182), `tateComplexIsoOfCompatiblePair` (200), `tateCohomologyIsoOfCompatiblePair` (219), `relabelH0` (716) — all tagged.
+  - In `CFT/Foundations/Tate.lean`: `tateCohomologyIsoGroupCohomology` (95) = `(TateCohomology.isoGroupCohomology n).app A`, `tateCohomologyIsoGroupHomology` (109) — both tagged.
+  - `tateComplex`, `tateComplexFunctor`, `tateComplexFunctor_map`, `TateCohomology.isoGroupCohomology/Homology`, `HomologicalComplex.p_opcyclesMap`, `CochainComplex.ConnectData.map`/`homologyIsoPos`/`homologyIsoNeg`, `groupCohomology/Homology.map`, `chainsMap`/`cochainsMap` are **Mathlib** declarations — a seam that bottoms out in one of these with no CFT constant in its load-bearing `needs` is `upstream`.
+
+  The `relabelTateIso` verdict already proves the two naturality theorems (283, 323) now `need = [tateComplexFunctor]` — upstream only.
+
+  ## Inventory (declaration → mechanism)
+
+  | line | kind | declaration | mechanism / spelling clash |
+  |---|---|---|---|
+  | 283 | set_option respT | `tateCohomologyIsoOfCompatiblePair_naturality` | `tateComplex.map` notation vs `(tateComplexFunctor k H₁).map`/`.obj` after `simp [… tateComplexFunctor_map]`; upstream `[tateComplexFunctor]` |
+  | 323 | set_option respT | `tateComplexIsoOfCompatiblePair_naturality` | chain-level twin of 283 |
+  | 427 | set_option respT | `tateCohomologyIsoGroupCohomology_eq` | `simp` unfolds Mathlib `TateCohomology.isoGroupCohomology` to `ConnectData.homologyIsoPos`; upstream |
+  | 458 | set_option respT | `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology` | `(f_comm := _)` defeq + `show groupCohomology.map … = homologyMap … from rfl`; mixed |
+  | 543 | set_option respT | `tateCohomologyIsoGroupHomology_eq` | homology analogue of 427; upstream |
+  | 552 | set_option respT | `tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupHomology` | negative-range analogue of 458; mixed |
+  | 659 | set_option respT | `tateCohomologyIsoOfCompatiblePair_refl` | `(Iso.refl B).hom`/functor-obj vs `𝟙`; drives erws 674/675; upstream |
+  | 678 | set_option respT | `tateCohomologyIsoOfCompatiblePair_refl_eq_mapIso` | `𝟙 _ ≫ …` object spelling; drives erw 698; upstream |
+  | 718 | set_option respT | `tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero` | degree-0 `rfl`s across `ConnectData.map` + opcycles seam; drives erws 757/759/760; mixed |
+  | 674 | erw ×2 | `…_refl` | `(tateComplexFunctor).map_id` needs `(Iso.refl B).hom ≡ 𝟙 B`; `Category.comp_id` |
+  | 675 | erw | `…_refl` | `hcomp` LHS syntactically off from post-simp goal |
+  | 698 | erw | `…_refl_eq_mapIso` | `Category.id_comp` on `tateComplex`-notation identity |
+  | 757 | erw | `…_zero` | `HomologicalComplex.p_opcyclesMap` at cochains-vs-tate opcycles seam |
+  | 759 | erw ×2 | `…_zero` | `p_opcyclesMap` again + `Category.assoc` |
+  | 760 | erw | `…_zero` | our `pOpcycles_tateSnakeSeamOpcycles` at the relabeled-complex seam |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **G1 — Naturality squares (283, 323).** Drop `tateComplexFunctor_map` from each `simp only`, keep the goal in `(tateComplexFunctor k H₁).map`, close with the functor's `map_comp`. If a flag survives, one `upstream` annotation `needs:[tateComplexFunctor]` per site. *Highest confidence (verdict-proven upstream); 2 flags.*
+
+  **G4 — Identity/refl collapse (659, 678 + erws 674×2, 675, 698).** `simp only [Iso.refl_hom]` first so `(Iso.refl _).hom → 𝟙 _`; then `(tateComplexFunctor).map_id`, `Category.comp_id`/`id_comp`, `hcomp` fire as plain `rw`, demoting all 4 erws. Retest both flags; survivor = `upstream` naming `tateComplexFunctor`. *2 flags + 4 erws, mechanical.*
+
+  **G5 — Degree-0 opcycles seam (718 + erws 757, 759×2, 760).** Mirror the two `conv` lines of `Tate.lean:1481-1491`: `conv_rhs => rw [HomologicalComplex.p_opcyclesMap_assoc, pOpcycles_tateSnakeSeamOpcycles]` and `conv_lhs => rw [pOpcycles_tateSnakeSeamOpcycles_assoc]` — the `_assoc` variants match the seam spelling as plain rw. **Copy ONLY the two `conv` lines, NOT the `change` that precedes them in Tate.lean** — the `hseam` `have` here is already stated in the `tateSnakeSeamOpcycles … ≫ opcyclesMap (relabelTate/relabelCochains …)` spelling, so no `change` is needed; adding one would push the `change` count above 2 and counts as hiding. Turn `hf0`/`hrelH0` rfls into `@[simp]`/API equation lemmas on `relabelTate`/`relabelH0` (each new lemma must itself be honest at standard transparency — a new lemma that only compiles under the flag just relocates the debt and is not a reduction). Retest flag 718; survivor = `construction` seam with verdicts for the ours defs it `needs`. *1 flag + 4 erws; run `sweep_erw.py` only AFTER this restructure.*
+
+  **G2 — Comparison `_eq` junctions (427, 543).** Replace the def-unfolding `simp` with a named Mathlib component/equation lemma of `TateCohomology.isoGroupCohomology`/`isoGroupHomology` (grep Mathlib first), used by plain `simp only`/`rw`. These `_eq` lemmas are reused by G3, so do G2 before G3. Survivor cause is decided by the measured `needs`: `upstream` naming `TateCohomology.isoGroupCohomology`/`isoGroupHomology` (and/or `ConnectData.homologyIsoPos`/`homologyIsoNeg`) if Mathlib-only, else `construction` if the seamcheck `needs` still lists our tagged `tateCohomologyIsoGroupCohomology`/`...Homology` (those verdicts already exist). *2 flags.*
+
+  **G3 — Range-agreement theorems (458, 552).** Depends on G2. Give explicit `f_comm` terms (not `_`), replace `show … = homologyMap … from rfl` with a named Mathlib `groupCohomology/Homology.map` lemma used by plain `rw`, reuse the flag-free `_eq` junctions. Pin any survivor to one step: `construction` (ours `needs`, with verdicts) or `upstream` (Mathlib-only `needs`). *Hardest; 2 flags.*
+
+  ## Procedure
+
+  1. Read TechDebt Part I **§8** (defeq & transparency), **§10** (erw removal recipe + order of preference), **§13** (proof golf) before touching a proof. The §10 order is: restate the source lemma at the goal's spelling → add a `@[simp]` junction / tag the wrapper → `sweep_erw.py run` to demote what the tags/lemmas freed → only then a scoped flag.
+  2. Baseline: `lake build CFT.Foundations.TateGroupIso` then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.TateGroupIso`; record hidden ours (must be 0) and the declared-ours set. Note the before counts with `grep -nE 'set_option|erw|change' CFT/Foundations/TateGroupIso.lean`.
+  3. Work **group by group** in the order G1 → G4 → G5 → G2 → G3. After each group: `lake build CFT.Foundations.TateGroupIso` + the same seamcheck; read the `hidden`/`declared` sets. Keep the per-definition budget (PORT_STANDARD §3: ≤ 25 tool calls per definition).
+  4. For every definition you tag or give an API lemma to, write one `dashboard/definitions/<Def>.json` verdict with `"task": "port-debt-foundations-tategroupiso-1"`.
+  5. For every site that survives, add its `dashboard/annotations.json` entry keyed `CFT.Foundations.TateGroupIso::backward.isDefEq.respectTransparency=false::<decl>` with `cause` (`upstream`/`construction`), the **exact `needs` from seamcheck**, and a `note`. Choose `construction` whenever the measured `needs` contains any CFT constant (and give each such def a verdict); choose `upstream` only when `needs` is Mathlib-only.
+  6. `sweep_erw.py run --files CFT/Foundations/TateGroupIso.lean` is allowed ONLY after the tags/API lemmas/conv restructures land, to demote what they freed — never as a first move.
+  7. Before reporting, run the gate as the orchestrator does when ours-bearing FAIL rows remain: `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh` (TechDebt §F42); a superset row decides nothing — confirm by `min` or a local-irreducible compile.
+
+  ## Exit criteria
+
+  - Module builds green; `bash scripts/port-gate.sh` → **GATE PASS**; **hidden ours 0**.
+  - `set_option` and `erw` counts **strictly lower**, OR every remaining site carries a cause the ledger can hold (upstream annotation naming the Mathlib decl, or construction annotation whose defs have verdicts).
+  - `change` count **not higher** than 2.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on the module → **rule 5 OK**.
+  - Notes record before/after `set_option`/`erw`/`change` counts, seamcheck hidden/declared before and after, and a **per-site outcome table** (removed / annotated-upstream / annotated-construction).
+  - A **Lessons:** block of 1-5 bullets for the next finalize to harvest.
+
+  ## If a session runs out
+
+  Commit the green work (whatever groups fully landed, module building + gate passing), leave the task status open, and write notes: which groups landed, the current counts, which sites remain and why, and the next group to attempt. Never leave the module red or with a hidden-ours seam.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/TateGroupIso.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 9, "erw": 8, "change": 2, "respectTransparency": 9, "heartbeats_or_recdepth": 0}.

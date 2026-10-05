@@ -88,6 +88,7 @@ noncomputable def splittingCocycleRelabel : cocycles₂ C₁ :=
 Since `e` (hence `e.symm`) is a group isomorphism, `e.symm σ = 1 ↔ σ = 1`, so
 `e.symm` restricts to a bijection `{σ : G₂ // σ ≠ 1} ≃ {σ : G₁ // σ ≠ 1}`. -/
 -- blueprint.tex tn:splitting-module (relabel of the basis `b_σ`)
+@[implicit_reducible]
 def splittingIndexEquiv : {σ : G₂ // σ ≠ 1} ≃ {σ : G₁ // σ ≠ 1} :=
   Equiv.subtypeEquiv e.symm.toEquiv (fun a => by
     rw [not_iff_not, show e.symm.toEquiv a = e.symm a from rfl,
@@ -99,6 +100,7 @@ omit [Finite G₁] [DecidableEq G₁] [Finite G₂] [DecidableEq G₂] in
 
 /-- The `C`-summand relabel: the additive isomorphism `C₂.V ≃+ C₁.V` underlying
 `φ` (`φ.inv` forward, `φ.hom` backward). -/
+@[implicit_reducible]
 noncomputable def splittingCoeffAddEquiv : C₂.V ≃+ C₁.V where
   toFun x := φ.inv.hom x
   invFun y := φ.hom.hom y
@@ -112,6 +114,7 @@ noncomputable def splittingCoeffAddEquiv : C₂.V ≃+ C₁.V where
 the free `B`-summand.  This is oriented to match the `Rep`-iso
 `Rep.res e (SplittingModule C₂ c₂) ≅ SplittingModule C₁ c₁`. -/
 -- blueprint.tex tn:splitting-module (carrier relabel `C₂ ⊕ B₂ ≃ C₁ ⊕ B₁`)
+@[implicit_reducible]
 noncomputable def splittingCarrierEquiv :
     SplittingCarrier C₂ ≃ₗ[ℤ] SplittingCarrier C₁ :=
   LinearEquiv.prodCongr (splittingCoeffAddEquiv e C₂ C₁ φ).toIntLinearEquiv
@@ -207,6 +210,7 @@ from the carrier iso `splittingCarrierEquiv`.  Its `G₁`-equivariance
 (intertwining `splittingRhoMap C₂ c₂ (e σ)` with `splittingRhoMap C₁ c₁ σ`) is
 the sibling proof child `class-formations-9-1-4-2-3-3-1-1-1-2`. -/
 -- blueprint.tex tn:splitting-module (functoriality under group relabel `e`)
+@[implicit_reducible]
 noncomputable def splittingModuleGroupIso :
     Rep.res e.toMonoidHom (SplittingModule C₂ c₂)
       ≅ SplittingModule C₁ (splittingCocycleRelabel e C₂ c₂ C₁ φ) :=
@@ -226,6 +230,7 @@ via `Finsupp.domCongr e.symm` (`leftRegular` is `Representation.ofMulAction`).
 The equivariance is proved directly: `domCongr e.symm` intertwines left
 multiplication because `e.symm (e g * a) = g * e.symm a`. -/
 -- blueprint.tex tn:splitting-module (`eq:tn-four-term`, `ℤ[G]`-relabel)
+@[implicit_reducible]
 noncomputable def resLeftRegularRelabel :
     Rep.res e.toMonoidHom (Rep.leftRegular ℤ G₂) ≅ Rep.leftRegular ℤ G₁ :=
   -- BUMP (bump-final-green-16): B.1 — `k[G]` is a structure; `Finsupp.domLCongr` →
@@ -415,6 +420,7 @@ open CFT.Foundations
 /-- The group isomorphism `↥(⊤ : Subgroup G₁) ≃* ↥(⊤ : Subgroup G₂)` induced by
 `e`: transport along `Subgroup.topEquiv` on both sides. -/
 -- blueprint.tex tn:splitting-module (`H = ⊤` relabel of the acting group)
+@[implicit_reducible]
 def splittingTopEquiv : ↥(⊤ : Subgroup G₁) ≃* ↥(⊤ : Subgroup G₂) :=
   (Subgroup.topEquiv (G := G₁)).trans (e.trans (Subgroup.topEquiv (G := G₂)).symm)
 

@@ -196,12 +196,14 @@ variable (C : Rep ℤ G) (c : cocycles₂ C) (A : Rep ℤ G) [Module.Free ℤ A.
 whiskering `- ⊗ A` of the augmentation-ideal sequence `splittingSes1`.
 (Here `ℤ ⊗ A ≅ A`.) -/
 -- blueprint.tex tn:splitting-well-defined (`eq:tn-ses1 ⊗ A`)
+@[implicit_reducible]
 noncomputable def tnSes1Tensor : ShortComplex (Rep ℤ G) :=
   (splittingSes1 (G := G)).map (tensorRight A)
 
 /-- **`eq:tn-ses2 ⊗ A`** `0 → C ⊗ A → C(γ) ⊗ A → I_G ⊗ A → 0`, the right
 whiskering `- ⊗ A` of the splitting-module sequence `splittingSes2`. -/
 -- blueprint.tex tn:splitting-well-defined (`eq:tn-ses2 ⊗ A`)
+@[implicit_reducible]
 noncomputable def tnSes2Tensor : ShortComplex (Rep ℤ G) :=
   (splittingSes2 C c).map (tensorRight A)
 
@@ -405,9 +407,7 @@ theorem gammaCupTensor_eq_deltaSqTensor
               tateCohomology (tnSes2Tensor C c A).X₁ (a + n) ⟶
                 tateCohomology (tnSes2Tensor C c A).X₁ (b + n)).hom
             ((Cup.tateCup C A (C ⊗ A) (𝟙 (C ⊗ A)) a n).hom (v ⊗ₜ[ℤ] x)) := by
-    -- BUMP (bump-final-green-16): `simp` now leaves `f (v ⊗ₜ x) = id (f (v ⊗ₜ x))` across the
-    -- `tateCohomologyFunctor.obj ≡ tateCohomology` carrier (A.1); close at `default`.
-    intro a b e v; subst e; simp; rfl
+    intro a b e v; subst e; simp
   -- base identity `γ = δ²(1̄)` (G-level), in `.hom` form
   have hgamma : tateClassOfCocycle C c
       = (eqToHom (by congr 1) :
@@ -482,22 +482,18 @@ theorem gammaCupTensor_eq_deltaSqTensor
       ((TateCohomology.δ Se2u 1).hom ((TateCohomology.δ Se1u 0).hom g0))]
     rw [h2, h1, h0]
     rw [hmapeq (λ_ A).inv (show (n : ℤ) = 0 + n by ring) x]
-    erw [tateδ_push se1 (show (n : ℤ) = 0 + n by ring) base]
+    rw [tateδ_push se1 (show (n : ℤ) = 0 + n by ring) base]
     simp only [eqToHom_hom_eqToHom]
-    erw [tateδ_push se2 (show (n : ℤ) + 1 = 1 + n by ring) ((TateCohomology.δ se1 n).hom base)]
+    rw [tateδ_push se2 (show (n : ℤ) + 1 = 1 + n by ring) ((TateCohomology.δ se1 n).hom base)]
     simp only [eqToHom_hom_eqToHom]
-    -- BUMP (bump-final-green-16): both sides now differ only in `default`-defeq implicit
-    -- carriers (A.1); close at `default`.
-    rfl
   -- assemble
   simp only [gammaCupTensor, ModuleCat.comp_apply,
     ModuleCat.MonoidalCategory.leftUnitor_inv_apply,
     ModuleCat.MonoidalCategory.whiskerRight_apply]
   rw [hg1, hB, hcup]
-  erw [hmapeq (β_ C A).hom (show ((n + 1) + 1 : ℤ) = 2 + n by ring)]
-  erw [eqToHom_hom_eqToHom]
-  erw [hmapeq (β_ C A).hom (show ((n + 1) + 1 : ℤ) = n + 2 by ring)]
-  rfl
+  rw [hmapeq (β_ C A).hom (show ((n + 1) + 1 : ℤ) = 2 + n by ring)]
+  rw [eqToHom_hom_eqToHom]
+  rw [hmapeq (β_ C A).hom (show ((n + 1) + 1 : ℤ) = n + 2 by ring)]
 
 omit [DecidableEq G] in
 /-- **Tate–Nakayama theorem, tensor form** (`tn:nakayama-tate-tensor`,

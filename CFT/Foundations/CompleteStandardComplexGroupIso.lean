@@ -176,6 +176,7 @@ underlying `k`-module identity is `G₁`-equivariant.  Definitionally this is th
 identity iso (`Representation.trivial` is the trivial monoid hom `1`, and
 `1.comp e.toMonoidHom = 1`). -/
 -- blueprint.tex foundations:tate-def (Def. 1.11)
+@[implicit_reducible]
 noncomputable def resTrivialIso (e : G₁ ≃* G₂) :
     (Rep.resFunctor e.toMonoidHom).obj (Rep.trivial k G₂ k) ≅ Rep.trivial k G₁ k :=
   Iso.refl _

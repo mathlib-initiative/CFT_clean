@@ -54,7 +54,7 @@ description: |
   (+ annotation keys), long proofs and what the three questions concluded, `erw` kept and why. Statements changed: none (or the map entries you added).
 notes: |
   Generated 2026-09-29 by the port task generator from the cft import graph (level 37).
-  2026-10-05 (worker, worktree_000402): ported, full build green, gate run (see report).
+  2026-10-05 (worker, worktree_000402): ported, full build green, GATE PASS (hidden ours 0, declared ours 1).
   ContinuousInfResShiftLayerLeftMatch: fixedRep → Rep.quotientToInvariants; map_hom_congr → groupCohomology.map_congr
   (`map_congr ?_ ?_ (m + 3)`); h1 hypotheses reshaped to `IsZero (continuousCohomology 1 (discreteModel …))` (module
   added to reshaped_modules.json). Tagged @[implicit_reducible] (transparent wrappers): layerInfResBaseCoeffMap,
@@ -76,3 +76,6 @@ notes: |
   - next time, a port-source `exact <pointwise fact>` after `ext x` that seamcheck flags for an `api-lemma` definition is
     fixed by `simp only [Rep.hom_comp_toLinearMap, <def>_hom_toLinearMap, LinearMap.comp_apply]` then `.trans` with the
     pointwise fact and `funext` + `_apply` lemmas (indChange_hom_apply, indMap_hom_apply, fixedIncl_hom_toLinearMap).
+  - watch for a `set_option … in` marker placed ABOVE a multi-line `omit [...]\n  [...] in`: seamcheck's
+    attached_block stops at the continuation line (it starts with `[`), so the theorem counts as hidden. Put the marker
+    below the `omit … in` (directly above the docstring); the gate then counts it as declared.

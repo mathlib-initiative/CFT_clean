@@ -1366,11 +1366,13 @@ theorem profiniteCup_compat_res (C : Rep k G) (φ : A ⊗ B ⟶ C)
   -- Combine `(resA ⊗ layerRes B) ≫ (π(res A) ⊗ 𝟙)` into `(resA ≫ π(res A)) ⊗ layerRes B`,
   -- push `resA` past `π(res A)` with `hπA` (π-res naturality), then re-split off the
   -- shared layer-projection prefix `(πA ⊗ 𝟙)` (same tensor-bifunctoriality template as the
-  -- proved clause-(ii) `profiniteCup_compat_naturality`). `erw [Category.comp_id]`: the plain
-  -- `rw` fails on the `𝟙` of the layer object (`sweep_erw.py run`, the other 7 rewrites of
-  -- this file were demoted to `rw`).
+  -- proved clause-(ii) `profiniteCup_compat_naturality`). The `𝟙` carries the layer object
+  -- in the `restrictionONS H U` spelling while `layerRes B` lands in `U.subgroupOf H`; the
+  -- `@[simp]` junction `restrictionONS_toSubgroup` presents it in the codomain's spelling, after
+  -- which plain `rw [Category.comp_id]` fires.
   rw [MonoidalCategory.tensorHom_comp_tensorHom_assoc]
-  erw [Category.comp_id]
+  simp only [restrictionONS_toSubgroup]
+  rw [Category.comp_id]
   rw [hπA, comp_tensorHom_id_fst]
   rw [Category.assoc]
   -- Both sides now share the layer-projection prefix `(πA ⊗ 𝟙)`; peel it and close by
@@ -1378,7 +1380,7 @@ theorem profiniteCup_compat_res (C : Rep k G) (φ : A ⊗ B ⟶ C)
   -- `hcoeff` to the natTrans / bare-`layerRes` form in the goal (defeq:
   -- `resNatTrans.app U` unfolds to `tateLayerRes ≫ eqToHom`, `layerRes B = layerRes B ≫
   -- eqToHom rfl`), then finish with `exact` (crossing the residual `restrictionONS H U`
-  -- vs `U ∩ H` object defeq that `rw`/`erw` cannot).
+  -- vs `U ∩ H` object defeq inside `tateLayerRes`'s codomain: the declared seam).
   congr 1
   rw [tateProfiniteResNatTrans_app A H i hi U (by congr 1)]
   simp only [eqToHom_refl, Category.comp_id] at hcoeff

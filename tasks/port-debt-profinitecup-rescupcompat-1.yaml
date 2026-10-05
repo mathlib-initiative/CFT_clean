@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-rescupcompat-1
 title: 'Debt reduction: CFT.ProfiniteCup.ResCupCompat — 13 set_option, 1 erw: api-lemma the coeff rfls, junction the tateCup
   folds, annotate 4 bare flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ProfiniteCup/ResCupCompat.lean carries 13 load-bearing scoped core set_option flags (9 backward.isDefEq.respectTransparency=false,
@@ -107,3 +107,28 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 13, "erw": 1, "change": 1, "respectTransparency": 13, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-05 (worker, task port-debt-profinitecup-rescupcompat-1).
+  Counts before -> after: set_option core 13 -> 13 (9 `respectTransparency=false`, 4 `.types=false`, all load-bearing), erw 1 -> 0, change 1 -> 1, heartbeats/recdepth 0 -> 0.
+  Per-site outcome (seamcheck .lake/seams2.json on the final proof shapes):
+  | # | decl | outcome |
+  | 1 | res_relabel_fixedInclRes_eq_layerRes | stayed-annotated (tateLayerRelabelIso, difficult verdict cited) |
+  | 2 | tateComposite_eq_isoGC_layerRes | was bare -> annotated `upstream` (captured needs = [groupCohomology.functor], Mathlib only) |
+  | 3 | tateCup_res_bottomBridge | was bare -> annotated `upstream` (captured needs = [Representation.tprod]; res-of-tensor vs tensor-of-res in the port-source statement) |
+  | 4 | cupCoeff_tateLayerRelabelIso_tensorCoeff_id | stayed-annotated (verdicts cited) |
+  | 5 | tensorCoeff_fixedInclRes_naturality | annotation-refreshed: the `tensorCoeff_hom_toLinearMap` route fails at `rw [Rep.hom_comp]` because the statement's RHS composite is typed out of `(resFunctor rqm).obj (A^U ⊗ B^U)` against an LHS out of `res A^U ⊗ res B^U` (type-correct only at default); the "best shot" is blocked at the statement level like site 9. tensorCoeff verdict (api-lemma) cited, budget not re-spent |
+  | 6 | resCup_fixedInclRes_fold | stayed-annotated (tateCup difficult) |
+  | 7 | tateLayerRelabel_fixedInclRes_commute | stayed-annotated |
+  | 8 | cupCoeff_resResSymmIso_tensorCoeff_id | stayed-annotated |
+  | 9 | resLayerCoeffK_tensorCoeff_naturality | stayed-annotated |
+  | 10 | resLayerCoeffK_cup_fold | stayed-annotated (existing key is `=false` for a `.types` flag; the gate matches on the decl suffix, left as is) |
+  | 11 | profiniteLayerCup_layerRes_compat_id | was bare -> annotated `construction` (needs tateLayerRelabelIso, difficult verdict); proof untouched (operator-accepted sorry) |
+  | 12 | profiniteLayerCup_layerRes_compat | was bare -> annotated `upstream` (`hcoeff` res-of-tensor vs tensor-of-res; flag removal breaks `rw [← groupCohomology.map_comp]`; reordering the `restrictionONS_toSubgroup` simp before `comp_id` did not clear the recorded ARG, reverted) |
+  | 13 | profiniteCup_compat_res (flag) | annotation-refreshed: after the erw fix the theorem builds WITHOUT the flag, but seamcheck then reports it HIDDEN with needs_ours = [tateLayerRes] (from `simp only [eqToHom_refl, Category.comp_id] at hcoeff`), so the flag was restored (removing it would hide a seam) |
+  | 14 | profiniteCup_compat_res (erw) | REDUCED: `erw [Category.comp_id]` -> `simp only [restrictionONS_toSubgroup]` + `rw [Category.comp_id]` (the `𝟙` carried the `restrictionONS H U` spelling, `layerRes B` the `U.subgroupOf H` one) |
+  No definition tagged, no API lemma added, no verdict file written (every named def already had one).
+  Lessons:
+  - Next time, before attacking a "terminal rfl -> _hom_toLinearMap API" site, try `rw [Rep.hom_comp]` first: if it reports `Application type mismatch` the statement itself is res-of-tensor vs tensor-of-res (Mathlib `Rep.res` monoidal only by defeq) and no API lemma can land; cite the verdict and move on.
+  - Next time an `erw [Category.comp_id]` fails as `rw` on a layer `𝟙`, check whether the `𝟙`'s object is spelled through a tagged wrapper (`restrictionONS H U`) while the morphism's codomain uses the unfolded form; one `simp only [<rfl junction>]` before the plain `rw` removes the erw.
+  - Watch for: a flag that becomes removable after a proof edit (the build is green without it) can still be a load-bearing *declaration* — rerun seamcheck before deleting it; here the row turned HIDDEN with needs_ours = [tateLayerRes].
+  - Seamcheck on this 1391-line module takes ~15 min with --jobs 4 (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.ResCupCompat`); run it under `setsid nohup … &` and poll, it does not fit one 600 s tool call.

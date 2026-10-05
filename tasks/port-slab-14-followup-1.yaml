@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-slab-14-followup-1
 title: 'Decide four undecided uncaptured seam rows of slab 14 (ContinuousInfResRecSES ×2, ContinuousInfResUSideColimitConj, CorLayerCoeffTransportDelta)'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: The slab-14 finalize probed the PR's 8 undecided uncaptured rows (ours-blocked `.default` check HB-TIMEOUT at 1M units) at 6M
@@ -68,6 +68,10 @@ notes: |
     (`normEndo`, `quotientToCoinvariantsIndCorLayerIso`, `quotientToCoinvariantsIndIso`, `Rep.indComp`, `indEquivResLinearEquiv`,
     `Rep.indFunctorCompIso`) compiled too (13 s).
   No marker, no tag, no verdict file was needed: every CFT definition the probes named already had a `tagged` verdict.
+  Gate (`bash scripts/port-gate.sh`, .lake/fu/gate.log): GATE PASS — `91 theorems in 4 module(s); hidden ours 0; declared ours 0;
+  hb-recheck OK 13, FAIL 1; uncaptured ours-blocked OK 3, HB-TIMEOUT 4`. The four listed HB-TIMEOUT rows (RecSES.layerKerInfLeftMap_refl,
+  USideColimitConj.{uSideLayerInvariantsToApex_mem_invariants, uSideLayerConjEndo_eq_id_of_mem},
+  CorLayerCoeffTransportDelta.transportTailPrefix_δ_naturality) have unchanged proofs and were decided OK at 6M by port-slab-14-finalize.
 
   Lessons:
   - Next time a row is undecided at `.default`, read its `.implicit` failure first: render seamcheck's template filtered to

@@ -109,7 +109,8 @@ noncomputable def errorLayerLeftCohIso (m : ℕ) (V : LayerInfResIndexCat U) :
       haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
       (groupCohomology.functor k
           ((G ⧸ (V.obj.unop : Subgroup G)) ⧸ layerImgQuot U (V.obj.unop : Subgroup G)) m).obj
-        (Rep.of (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+        (Rep.of (CFT.Foundations.conjQuotientRepresentation
+          (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
           (layerImgQuot U (V.obj.unop : Subgroup G)) 1)) :=
   haveI : (U : Subgroup G).Normal := U.isNormal'
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
@@ -120,13 +121,16 @@ noncomputable def errorLayerLeftCohIso (m : ℕ) (V : LayerInfResIndexCat U) :
   -- identity on the common carrier, since `errorLayerObj = Rep.of (conjRep ∘ e_V.symm)`
   -- and `e_V.symm ∘ e_V = id` (propositionally, via `symm_apply_apply`).
   let φ : Rep.res e_V.toMonoidHom (errorLayerObj A U 1 V) ≅
-      Rep.of (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+      Rep.of (CFT.Foundations.conjQuotientRepresentation
+        (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
         (layerImgQuot U (V.obj.unop : Subgroup G)) 1) :=
     Rep.mkIso <| Representation.Equiv.mk (LinearEquiv.refl k _) <| fun g => by
       refine LinearMap.ext fun x => ?_
-      change (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+      change (CFT.Foundations.conjQuotientRepresentation
+        (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
           (layerImgQuot U (V.obj.unop : Subgroup G)) 1) (e_V.symm (e_V g)) x
-        = (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+        = (CFT.Foundations.conjQuotientRepresentation
+          (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
           (layerImgQuot U (V.obj.unop : Subgroup G)) 1) g x
       rw [e_V.symm_apply_apply]
   -- `groupCohomologyIsoOfCompatiblePair e_V φ m : Hᵐ(conjRep) ≅ Hᵐ(errorLayerObj)`; take `.symm`.
@@ -138,7 +142,6 @@ iso `errorLayerLeftCohIso` composed with the Foundations δ-epimorphism
 `kerInfShiftLeftEpi (A^V) (U/V) m` (child `…-1-1`).  Its codomain
 `kernel (kerInfShiftPcat (A^V) (U/V) m)` is definitionally the LEFT-term value
 `(layerKerInfLeft A m U).obj V` (`layerKerInfLeftObj_eq`). -/
-@[implicit_reducible]
 noncomputable def errorLayerLeftEpiApp (m : ℕ) (V : LayerInfResIndexCat U) :
     (errorLayer A U 1 ⋙ groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).obj V ⟶
       (layerKerInfLeft A m U).obj V :=
@@ -161,7 +164,8 @@ instance errorLayerLeftEpiApp_epi (m : ℕ) (V : LayerInfResIndexCat U) :
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   rw [errorLayerLeftEpiApp]
   have : Epi (errorLayerLeftCohIso A U m V).hom := inferInstance
-  have : Epi (CFT.Foundations.kerInfShiftLeftEpi (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+  have : Epi (CFT.Foundations.kerInfShiftLeftEpi
+    (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
       (layerImgQuot U (V.obj.unop : Subgroup G)) m) := inferInstance
   exact epi_comp _ _
 
@@ -185,12 +189,14 @@ noncomputable def errorLayerLeftChangeMid (m : ℕ) {V V' : LayerInfResIndexCat 
     haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
     (groupCohomology.functor k
         ((G ⧸ (V.obj.unop : Subgroup G)) ⧸ layerImgQuot U (V.obj.unop : Subgroup G)) m).obj
-      (Rep.of (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+      (Rep.of (CFT.Foundations.conjQuotientRepresentation
+        (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
         (layerImgQuot U (V.obj.unop : Subgroup G)) 1)) ⟶
     haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
     (groupCohomology.functor k
         ((G ⧸ (V'.obj.unop : Subgroup G)) ⧸ layerImgQuot U (V'.obj.unop : Subgroup G)) m).obj
-      (Rep.of (CFT.Foundations.conjQuotientRepresentation (Rep.quotientToInvariants A (V'.obj.unop : Subgroup G))
+      (Rep.of (CFT.Foundations.conjQuotientRepresentation
+        (Rep.quotientToInvariants A (V'.obj.unop : Subgroup G))
         (layerImgQuot U (V'.obj.unop : Subgroup G)) 1)) :=
   haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
@@ -418,12 +424,16 @@ noncomputable def errorLayerLeftEpiNatTrans (m : ℕ) :
       errorLayerLeftEpiNatTrans_domain_square, Category.assoc,
       errorLayerLeftEpiNatTrans_codomain_square, ← Category.assoc]
 
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
 /-- The components of `errorLayerLeftEpiNatTrans` (API lemma): the per-layer transported
 δ-epimorphism `errorLayerLeftEpiApp`. -/
 @[simp]
 theorem errorLayerLeftEpiNatTrans_app (m : ℕ) (V : LayerInfResIndexCat U) :
     (errorLayerLeftEpiNatTrans A U m).app V = errorLayerLeftEpiApp A U m V := rfl
 
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — STEP A: transport δ-epi to layer diagram
 theorem exists_epi_errorLayer_groupCohomology_layerKerInfLeft (m : ℕ) :
     ∃ τ : (errorLayer A U 1 ⋙
@@ -779,7 +789,8 @@ theorem inflationMap_contLayerIso_inv_continuousInf (B : Rep.{u, u, u} k G) (n :
         ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) n (U : Subgroup G))
       = inflationMap (A := B) hle n
           ≫ (layerContAgreementIso B (V.obj.unop) n).inv
-          ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) n (V.obj.unop : Subgroup G)) := by
+          ≫ (forgetTopModuleCat k).map
+            (continuousInf (discreteModel B) n (V.obj.unop : Subgroup G)) := by
     have hkey : (layerContAgreementIso B U n).hom ≫ inflationMap (A := B) hle n
         = (forgetTopModuleCat k).map (continuousInflationMap (discreteModel B) n hle)
             ≫ (layerContAgreementIso B (V.obj.unop) n).hom := by
@@ -834,7 +845,8 @@ theorem layerInfResShiftInf_colim_δ_source_core (B : Rep.{u, u, u} k G) (m : �
     layerInfResShiftInfApp B (m + 2) U V
         ≫ (layerInfResShiftδNatTrans B (m + 2) U).app V
         ≫ (contLayerIso B V.obj (m + 3)).inv
-        ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) (m + 3) (V.obj.unop : Subgroup G))
+        ≫ (forgetTopModuleCat k).map
+          (continuousInf (discreteModel B) (m + 3) (V.obj.unop : Subgroup G))
       = (WholeU.contShiftUpFiniteShiftLeftIso B m U V hB h1).hom
         ≫ (layerContAgreementIso (contShiftUp.{u} B) U (m + 2)).inv
         ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel (contShiftUp.{u} B)) (m + 2)
@@ -1011,7 +1023,8 @@ theorem layerInfResShiftInf_colim_δ_source (B : Rep.{u, u, u} k G) (m : ℕ)
   -- then associate and finish with the h1V-free per-layer core.
   have key' : colimit.ι (layerInfResMid B (m + 2 + 1) U) V
       = ((contLayerIso B V.obj (m + 3)).inv
-            ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel B) (m + 3) (V.obj.unop : Subgroup G)))
+            ≫ (forgetTopModuleCat k).map
+              (continuousInf (discreteModel B) (m + 3) (V.obj.unop : Subgroup G)))
           ≫ (layerInfResMidColimIso B (m + 3) U hB).inv :=
     (Iso.eq_comp_inv (layerInfResMidColimIso B (m + 3) U hB)).mpr hM
   refine (congrArg (fun x => layerInfResShiftInfApp B (m + 2) U V

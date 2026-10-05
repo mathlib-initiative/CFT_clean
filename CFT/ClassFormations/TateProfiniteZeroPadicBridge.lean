@@ -911,11 +911,6 @@ theorem invLimPrimary_equiv_invLim_ker_apply_coe {M : Type*} [AddCommGroup M] {�
       = (kerPrimaryQuotEquiv M_ q l).symm (g.1 l) :=
   rfl
 
-set_option maxHeartbeats 400000 in
--- The final defeq check between the two induced-map component families unfolds
--- `kerPrimaryQuotEquiv` (a first-isomorphism equiv) over the `invLim`/`invLimPrimary`
--- carriers; it passes at the default 200000 but not at 150000, the 75 % headroom
--- TechDebt §12 asks for (measured, port-classformations-l31-2).
 omit [TotallyDisconnectedSpace G] in
 /-- **Square 1: `invLimPrimary_equiv_invLim_ker` is natural in the base change.**
 The canonical equiv `invLimPrimary_equiv_invLim_ker (normFiltration ·) p`
@@ -936,9 +931,11 @@ theorem invLimPrimary_equiv_invLim_ker_naturality [Fact p.Prime]
   simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
   apply Subtype.ext
   funext l
-  rw [invLimKerPrimaryMap_coe, invLimPrimary_equiv_invLim_ker_apply_coe,
-    invLimPrimary_equiv_invLim_ker_apply_coe]
-  rw [invLimPrimaryMap_coe]
+  -- Rewrite each side separately: an unscoped `rw` of the component lemmas also tries to
+  -- unify their pattern with the *other* side's `↑(e _) l`, a failing defeq check that unfolds
+  -- the `invLim`/`invLimPrimary` equivs (~45k heartbeats per rewrite).
+  conv_lhs => rw [invLimKerPrimaryMap_coe, invLimPrimary_equiv_invLim_ker_apply_coe]
+  conv_rhs => rw [invLimPrimary_equiv_invLim_ker_apply_coe, invLimPrimaryMap_coe]
   exact kerPrimaryQuotEquiv_symm_naturality A B f p l (x.1 l)
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G] in
@@ -1030,10 +1027,12 @@ theorem tensorPadic_equiv_invLim_padic'_naturality [Fact p.Prime]
   rw [invLimPadicFiltMap_coe, tensorPadic_equiv_invLim_padic'_naturality_coe]
   rfl
 
-set_option synthInstance.maxHeartbeats 80000 in
--- Instance search for the `AddCommGroup` structures of the nested `invLim`/`QuotientAddGroup`/
--- `kerPrimary`/`range` carriers fails at the default `synthInstance` budget
--- (measured, port-classformations-l31-2).
+set_option synthInstance.maxHeartbeats 40000 in
+-- The *statement* needs it: `AddEquiv.toAddMonoidHom` asks for `AddZeroClass`/`AddZero` of
+-- `↥(invLim fun n => range (p ^ n • ·))`, found only through `AddSubmonoidClass.toAddZeroClass`
+-- → `Pi.addZeroClass` after Mathlib's search explores the ring/field/normed classes of every
+-- quotient `A^G ⧸ range (p ^ n • ·)`. Measured minimum: fails at 20000 (the default), passes at
+-- 25000; 40000 keeps the §12 headroom (25000 / 0.75). The proof term itself is cheap.
 omit [TotallyDisconnectedSpace G] in
 /-- **Square 2 (`dual-…-6-3`): the cofinality comparison `invLimEquivOfCofinal`
 is natural under base change.** For `f : A ⟶ B` the canonical cofinality iso
@@ -1255,10 +1254,6 @@ theorem moduleFinite_invariants_toIntModule [Module.Finite ℤ A] :
       ((Rep.invariantsFunctor ℤ G).obj A).isModule (AddCommGroup.toIntModule _)
       (AddEquiv.refl ↥A.ρ.invariants))
 
-set_option maxHeartbeats 400000 in
--- The factor-square `rw` (`kabstract` of `invLimPrimary_equiv_invLim_ker … (invLimPrimaryMap …)`
--- and of the cofinality equiv over the `invLim`/`invLimPrimary` carriers) times out at the
--- default budget (measured, port-classformations-l31-2: it did with the old `unfold` proof too).
 omit [TotallyDisconnectedSpace G] in
 /-- **Factor: base-change naturality of `normPadicCofinalEquiv` on the norm filtration.**
 `normPadicCofinalEquiv` (for `B_ = normFiltration`, over the `AddCommGroup.toIntModule`
@@ -1290,20 +1285,25 @@ theorem normPadicCofinalEquiv_normFiltration_naturality
       (AddCommGroup.toIntModule _) := hAfin
   have hBGfinZ : @Module.Finite ℤ ↑((Rep.invariantsFunctor ℤ G).obj B) _ _
       (AddCommGroup.toIntModule _) := hBfin
-  rw [normPadicCofinalEquiv_apply p _ hfinB _ hcofB (normFiltration_directed B)
-      (kerPrimary_directed _ p (normFiltration_directed B)) (smulRange_pow_directed p)
-      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofB),
-    normPadicCofinalEquiv_apply p _ hfinA _ hcofA (normFiltration_directed A)
+  -- Rewrite each side separately (`conv_lhs`/`conv_rhs`): an unscoped `rw` also tries every
+  -- other `DFunLike.coe` application of the goal against the lemma's pattern, and each failing
+  -- check unfolds the `invLim`/`invLimPrimary`/tensor equivs.
+  conv_lhs =>
+    rw [normPadicCofinalEquiv_apply p _ hfinB _ hcofB (normFiltration_directed B)
+        (kerPrimary_directed _ p (normFiltration_directed B)) (smulRange_pow_directed p)
+        (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofB),
+      invLimPrimary_equiv_invLim_ker_naturality_apply A B f p (normFiltration_directed A)
+        (normFiltration_directed B) g,
+      invLimEquivOfCofinal_naturality_apply A B f p
+        (kerPrimary_directed _ p (normFiltration_directed A)) (smulRange_pow_directed p)
+        (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofA)
+        (kerPrimary_directed _ p (normFiltration_directed B)) (smulRange_pow_directed p)
+        (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofB),
+      tensorPadic_equiv_invLim_padic'_symm_naturality_apply A B f p]
+  conv_rhs =>
+    rw [normPadicCofinalEquiv_apply p _ hfinA _ hcofA (normFiltration_directed A)
       (kerPrimary_directed _ p (normFiltration_directed A)) (smulRange_pow_directed p)
-      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofA),
-    invLimPrimary_equiv_invLim_ker_naturality_apply A B f p (normFiltration_directed A)
-      (normFiltration_directed B) g,
-    invLimEquivOfCofinal_naturality_apply A B f p
-      (kerPrimary_directed _ p (normFiltration_directed A)) (smulRange_pow_directed p)
-      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofA)
-      (kerPrimary_directed _ p (normFiltration_directed B)) (smulRange_pow_directed p)
-      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofB),
-    tensorPadic_equiv_invLim_padic'_symm_naturality_apply A B f p]
+      (smulRange_pow_le_kerPrimary _ p) (kerPrimary_le_smulRange_pow _ p hcofA)]
 
 /-- **Factor: base-change naturality of `tateProfiniteZero_padic_addEquiv`.**
 The canonical equiv `invLimPrimary (normFiltration A) p ≃+ A^G ⊗ ℤ_[p]` intertwines
@@ -1362,24 +1362,20 @@ theorem padicZeroTensorBridge_naturality [Module.Finite ℤ A] [Module.Finite �
           (padicZeroTensorBridge A p y) := by
   -- Both sides are additive in `y`, so reduce to simple tensors `s ⊗ₜ a`
   -- (`s : ℤ_[p]` via `restrictScalars`, `a : A^G`) via `TensorProduct.inductionOn`.
-  -- The `map_add` rewrites name their map explicitly so that the
-  -- `restrictScalars`/`TensorProduct` `Zero`/`Add` instance diamond on the `ℤ_[p]`
-  -- factor is pinned (a bare `rw`/`simp` cannot infer the metavariable map here).
   induction y using TensorProduct.inductionOn with
-  -- `erw` (default-transparency matching) bridges the diamond between the two syntactically
-  -- distinct `Add` instances on the `ℤ_[p]` factor; the maps are named so `erw` pins the
-  -- correct occurrence. Each of the three `map_add` rewrites fails as plain `rw` ("did not find
-  -- an occurrence of the pattern", tested one by one, port-classformations-l31-2); `hx`, `hz`
-  -- do not.
+  -- The `add` case is closed by a term: the three `map_add`s are stated at the maps' own
+  -- (`ModuleCat`/`AddEquiv`) `Add` instances, which a `rw` cannot match against the
+  -- `TensorProduct` `Add` that `inductionOn` produces on the `ℤ_[p]` factor; the term chain
+  -- only needs them to agree up to defeq.
   | add x z hx hz =>
-    erw [map_add (tateProfiniteMapPZero A B f p).hom, map_add (padicZeroTensorBridge B p),
-      map_add (padicZeroTensorBridge A p) x z]
-    rw [hx, hz]
-    -- The remaining goal `rTensor (bA x) + rTensor (bA z) = rTensor (bA x + bA z)` is the
-    -- additivity of `rTensor` as a *term* (a `rw`/`erw` cannot match the `+` across the
-    -- `TensorProduct` module diamond, but `exact` closes it up to defeq).
-    exact (map_add (LinearMap.rTensor ℤ_[p] ((Rep.invariantsFunctor ℤ G).map f).hom)
-      (padicZeroTensorBridge A p x) (padicZeroTensorBridge A p z)).symm
+    exact (congrArg (padicZeroTensorBridge B p)
+        (map_add (tateProfiniteMapPZero A B f p).hom x z)).trans
+      ((map_add (padicZeroTensorBridge B p) _ _).trans
+        ((congrArg₂ (· + ·) hx hz).trans
+          ((map_add (LinearMap.rTensor ℤ_[p] ((Rep.invariantsFunctor ℤ G).map f).hom)
+              _ _).symm.trans
+            (congrArg (LinearMap.rTensor ℤ_[p] ((Rep.invariantsFunctor ℤ G).map f).hom)
+              (map_add (padicZeroTensorBridge A p) x z).symm))))
   | tmul s a =>
     -- LHS: `tateProfiniteMapPZero = extendScalars.map φ` sends `s ⊗ₜ a ↦ s ⊗ₜ φ a`
     -- (definitional via `LinearMap.baseChange`); then the bridge swaps factors
@@ -1387,10 +1383,6 @@ theorem padicZeroTensorBridge_naturality [Module.Finite ℤ A] [Module.Finite �
     -- RHS: bridge sends `s ⊗ₜ a ↦ a ⊗ₜ s`, then `rTensor φ` sends `a ⊗ₜ s ↦ φ a ⊗ₜ s`.
     rfl
 
-set_option maxHeartbeats 400000 in
--- The final `rw` chain unifies over the very large `ℤ_[p] ⊗ A^G` / `A^G ⊗ ℤ_[p]`
--- tensor carriers (the degree-`0` `p`-adic diamond); `kabstract` of the equiv/tensor
--- subterms times out at the default budget (measured, port-classformations-l31-2).
 /-- **Base-change naturality of the degree-`0` `p`-adic equiv**
 (`profinite-cohom:topology` (ii)).  The equiv
 `tateProfinitePadicZero_invLimPrimary_addEquiv` intertwines the degree-`0`
@@ -1409,17 +1401,19 @@ theorem tateProfinitePadicZero_invLimPrimary_addEquiv_naturality
         (tateProfiniteMapPZero A B f p).hom.toAddMonoidHom
       = (invLimPrimaryMap A B f p).comp
           (tateProfinitePadicZero_invLimPrimary_addEquiv A hdA p hG).toAddMonoidHom := by
-  apply AddMonoidHom.ext
-  intro y
-  simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom,
-    LinearMap.toAddMonoidHom_coe]
   rw [tateProfinitePadicZero_invLimPrimary_addEquiv_eq (A := B) (p := p) (hd := hdB) (hG := hG),
-    tateProfinitePadicZero_invLimPrimary_addEquiv_eq (A := A) (p := p) (hd := hdA) (hG := hG),
-    AddEquiv.trans_apply, AddEquiv.trans_apply]
-  -- Rewrite the tensor-bridge square, then the `tateProfiniteZero_padic_addEquiv` square.
-  rw [padicZeroTensorBridge_naturality A B f p, AddEquiv.symm_apply_eq,
-    tateProfiniteZero_padic_addEquiv_naturality A B f p hdA hdB hG,
-    AddEquiv.apply_symm_apply]
+    tateProfinitePadicZero_invLimPrimary_addEquiv_eq (A := A) (p := p) (hd := hdA) (hG := hG)]
+  refine AddMonoidHom.ext fun y => ?_
+  -- Close by a term (no `rw` on the large tensor carriers, where each `kabstract` tries the
+  -- pattern against every other `DFunLike.coe` subterm): transport the tensor-bridge square
+  -- across `(tateProfiniteZero_padic_addEquiv B …).symm`, then use the
+  -- `tateProfiniteZero_padic_addEquiv` square at `(tateProfiniteZero_padic_addEquiv A …).symm _`.
+  exact (congrArg (tateProfiniteZero_padic_addEquiv B hdB p hG).symm
+      ((padicZeroTensorBridge_naturality A B f p y).trans
+        ((tateProfiniteZero_padic_addEquiv_naturality A B f p hdA hdB hG _).trans
+          (congrArg (LinearMap.rTensor ℤ_[p] ((Rep.invariantsFunctor ℤ G).map f).hom)
+            (AddEquiv.apply_symm_apply _ _))).symm)).trans
+    (AddEquiv.symm_apply_apply _ _)
 
 -- Length (~55 lines): necessary as written — the bridge is the composite `e₁.trans (e₂.trans
 -- e₃.symm)` and each factor square is already its own theorem
@@ -1430,11 +1424,6 @@ theorem tateProfinitePadicZero_invLimPrimary_addEquiv_naturality
 -- names. The finiteness set-up is the extracted `finite_invariants_quot_normFiltration`. A generic
 -- "three naturality squares compose" lemma does not fit: factor 1 enters through its `p`-Sylow
 -- restriction (`hF1`). Not circular: the factors are proved independently above.
-set_option maxHeartbeats 400000 in
--- The closing composition (`congrArg` across `e₃B⁻¹`, then `symm_apply_eq`) does
--- `isDefEq` bookkeeping over the deeply nested `abelianProfinitePSylow`/`invLim`/
--- `invLimPrimary` subtype carriers; it times out at the default budget
--- (measured, port-classformations-l31-2).
 /-- **Assembly: `q_*` naturality of the degree-`0` `p`-adic bridge**
 (`profinite-cohom:topology` (ii)). The bridge iso intertwines the degree-`0`
 profinite map `tateProfiniteMap A B f 0` restricted to the `p`-Sylow
@@ -1460,7 +1449,8 @@ theorem tateProfiniteZeroPSylow_padic_bridge_naturality
   intro x
   simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom, LinearMap.toAddMonoidHom_coe]
   -- Unfold the bridge `= e₁.trans (e₂.trans e₃.symm)` into its three factors.
-  rw [tateProfiniteZeroPSylow_padic_bridge_apply, tateProfiniteZeroPSylow_padic_bridge_apply]
+  conv_lhs => rw [tateProfiniteZeroPSylow_padic_bridge_apply B hdB p hG]
+  conv_rhs => rw [tateProfiniteZeroPSylow_padic_bridge_apply A hdA p hG x]
   -- Factor-1, restricted to the `p`-Sylow: `abelianProfinitePSylow_congr` of the
   -- factor-1 whole-group square (both underlying values agree by the square).
   have hF1 :
@@ -1485,8 +1475,8 @@ theorem tateProfiniteZeroPSylow_padic_bridge_naturality
             ((pSylowRestrict (tateProfiniteMap A B f 0).hom.toAddMonoidHom p) x))
         = invLimPrimaryMap A B f p
             ((invLimPSylow_addEquiv_invLimPrimary (normFiltration A) p)
-              (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim A) x)) := by
-    rw [hF1]; exact hF2
+              (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim A) x)) :=
+    (congrArg (invLimPSylow_addEquiv_invLimPrimary (normFiltration B) p) hF1).trans hF2
   -- Factor-3 square (forward orientation) at `z = e₃A⁻¹ (e₂A (e₁A x))`.
   have hF3 := DFunLike.congr_fun
     (tateProfinitePadicZero_invLimPrimary_addEquiv_naturality
@@ -1505,8 +1495,8 @@ theorem tateProfiniteZeroPSylow_padic_bridge_naturality
                 (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim A) x))))
         = invLimPrimaryMap A B f p
             ((invLimPSylow_addEquiv_invLimPrimary (normFiltration A) p)
-              (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim A) x)) := by
-    rw [hF3, AddEquiv.apply_symm_apply]
+              (abelianProfinitePSylow_congr p (tateProfinite_zero_addEquiv_invLim A) x)) :=
+    hF3.trans (congrArg (invLimPrimaryMap A B f p) (AddEquiv.apply_symm_apply _ _))
   -- Assemble: transport `step12` across `e₃B⁻¹`, then use `h3` through `symm_apply_eq`.
   exact (congrArg (fun t => (tateProfinitePadicZero_invLimPrimary_addEquiv B hdB p hG).symm t)
       step12).trans

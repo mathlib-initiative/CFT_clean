@@ -7942,6 +7942,50 @@
   "task": "port-classformations-l31-2",
   "date": "2026-10-03"
  },
+ "CFT.ClassFormations.TateProfiniteZeroPadicBridge::synthInstance.maxHeartbeats=40000::invLimEquivOfCofinal_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "AddSubmonoidClass.toAddZeroClass",
+   "Pi.addZeroClass",
+   "QuotientAddGroup.Quotient.addGroup"
+  ],
+  "note": "Kept, lowered 80000 -> 40000. The budget is consumed by the *statement* (text fixed by rule 5): `AddEquiv.toAddMonoidHom` needs `AddZeroClass`/`AddZero` of `↥(invLim fun n => range (p ^ n • ·))`, which Mathlib's search reaches only via `AddSubmonoidClass.toAddZeroClass` -> `Pi.addZeroClass` -> `QuotientAddGroup.Quotient.addGroup` after exploring the Ring/Field/Normed* classes of every quotient `A^G ⧸ range (p ^ n • ·)` (trace.Meta.synthInstance, 3965 nodes for one goal). Measured with the lakefile options: fails at 20000 (default) with `failed to synthesize AddZeroClass ↥(invLim …)`, passes at 25000; 40000 compiles at 30000 (§12 75 % headroom). The proof term (`invLimEquivOfCofinal_naturality_general …`) is cheap. Only lever left is an `AddZeroClass`/`AddCommGroup` instance shortcut on `↥(invLim B_)` in UniversalNorms (global instance change, out of scope for a debt task).",
+  "task": "port-debt-classformations-tateprofinitezeropadicbridge-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ClassFormations.TateProfiniteZeroPadicBridge::upstream::invLimPrimary_equiv_invLim_ker_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "AddEquiv.toAddMonoidHom"
+  ],
+  "note": "RELOCATED (rule 6), not a seam reduction: the `maxHeartbeats 400000` flag was removed (the cost was two unscoped `rw`s of the component lemmas trying their pattern against the other side's `↑(e _) l`; scoped with `conv_lhs`/`conv_rhs` the proof uses 78k heartbeats and compiles at 150000). The `.implicit` re-check FAILed before the removal too and still does, on Mathlib-convention constants only: `simp only [AddEquiv.coe_toAddMonoidHom]` is an rfl-lemma applied definitionally. Replacing the simp by `rw` costs 217k heartbeats (measured), so it stays. seamcheck: .lake/seams_after.json.",
+  "task": "port-debt-classformations-tateprofinitezeropadicbridge-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ClassFormations.TateProfiniteZeroPadicBridge::upstream::tateProfinitePadicZero_invLimPrimary_addEquiv_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "AddEquiv.toAddMonoidHom",
+   "AddEquiv.trans",
+   "Equiv.trans"
+  ],
+  "note": "RELOCATED (rule 6), not a seam reduction: the `maxHeartbeats 400000` flag was removed (the `rw` chain over the tensor carriers was replaced by one term built from the two factor squares; 76k heartbeats, compiles at 150000). The `.implicit` re-check FAILed before (needs `LinearMap.toAddMonoidHom`, `AddEquiv.toAddMonoidHom`) and still does on Mathlib-convention constants only: the `AddMonoidHom.ext` goal `(e.toAddMonoidHom.comp T) y` meets the term up to `AddMonoidHom.comp`/`AddEquiv.trans` unfolding (the former `simp only` did the same definitionally). Spelling it with `rw [AddMonoidHom.comp_apply, …, AddEquiv.trans_apply]` costs 345k heartbeats (measured), so it stays. seamcheck (superset): .lake/seams_after.json.",
+  "task": "port-debt-classformations-tateprofinitezeropadicbridge-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ClassFormations.TateProfiniteZeroPadicBridge::upstream::tateProfiniteZeroPSylow_padic_bridge_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "AddEquiv.toAddMonoidHom",
+   "AddMonoidHom.codRestrict",
+   "AddSubgroup.subtype"
+  ],
+  "note": "RELOCATED (rule 6), not a seam reduction: the `maxHeartbeats 400000` flag was removed (cost was the unscoped `rw [bridge_apply]`, `rw [hF1]` and `rw [hF3, apply_symm_apply]`; with `conv_lhs`/`conv_rhs` and term-mode `step12`/`h3` the proof uses 20k heartbeats). The `.implicit` re-check FAILed before and still does, on Mathlib-convention constants only (`simp only [AddEquiv.coe_toAddMonoidHom, LinearMap.toAddMonoidHom_coe]` applied definitionally; `hF1`'s `Subtype.ext` against the `codRestrict` of the `p`-Sylow subtype). seamcheck: .lake/seams_after.json.",
+  "task": "port-debt-classformations-tateprofinitezeropadicbridge-1",
+  "date": "2026-10-05"
+ },
  "CFT.ClassFormations.TateProfiniteZeroPadicBridge::upstream::tateProfiniteZero_padic_addEquiv_naturality": {
   "cause": "upstream",
   "needs": [

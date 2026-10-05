@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-classformations-tateprofinitezeropadicbridge-1
 title: 'Debt reduction: CFT.ClassFormations.TateProfiniteZeroPadicBridge — 5 set_option, 3 erw: cheaper heartbeat proofs +
   kill the ℤ_p Add-diamond erw'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Landed module has 5 scoped core set_options (4x maxHeartbeats 400000, 1x synthInstance.maxHeartbeats 80000) and
@@ -89,3 +89,27 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 3, "change": 2, "heartbeats_or_recdepth": 5, "respectTransparency": 0}.
+
+  Session 1 (2026-10-05) — done.
+  Counts (grep -c, linter.* ignored): set_option core 5 -> 1; erw 3 -> 0; change (tactic) 2 -> 2; respectTransparency 0 -> 0.
+  seamcheck hidden `ours`: 0 before (.lake/seams_before.json, min) and 0 after (.lake/seams_after.json, superset);
+  fail rows 18 -> 18 (declared 3 -> 0, hidden 15 -> 18: the three former heartbeat-declared rows, convention-only needs,
+  now annotated `upstream`, i.e. RELOCATED under rule 6). normPadicCofinalEquiv_normFiltration_naturality was and is OK.
+  Per-site outcome (budgets measured with `#count_heartbeats` in a truncated copy + lakefile options; every removal
+  re-verified by compiling the final text with `set_option maxHeartbeats 150000 in` on each theorem):
+  | line | decl | before | outcome |
+  | 914 | invLimPrimary_equiv_invLim_ker_naturality | mHB 400000 | REMOVED: 78k. Cost was the unscoped `rw` of the component lemmas, not the `exact` (comment was wrong). `conv_lhs`/`conv_rhs` scoping. Row FAILs .implicit on AddEquiv.toAddMonoidHom only (as before) -> upstream annotation (RELOCATED). |
+  | 1033 | invLimEquivOfCofinal_naturality | synthInstance 80000 | KEPT, lowered to 40000: the statement itself needs it (AddZeroClass of ↥(invLim fun n => range (p^n•·)) via Pi.addZeroClass); fails at 20000, passes at 25000; compiles at 30000. Annotated `…::synthInstance.maxHeartbeats=40000::…` cause upstream. |
+  | 1258 | normPadicCofinalEquiv_normFiltration_naturality | mHB 400000 | REMOVED: 349k -> 92k (hbprof). Same fix: the five-lemma `rw` split into `conv_lhs` (4 lemmas) + `conv_rhs` (1). Row OK. |
+  | 1375 | padicZeroTensorBridge_naturality (add case) | erw x3 | REMOVED: the add case is a `map_add`/`congrArg₂` term chain (the instances agree by defeq; row was and stays a convention/upstream hidden FAIL driven by the tmul `rfl`). |
+  | 1390 | tateProfinitePadicZero_invLimPrimary_addEquiv_naturality | mHB 400000 | REMOVED: 267k -> 76k. `rw [_eq, _eq]` on the bare equivs (cheap key), `AddMonoidHom.ext`, then one term from the two factor squares; `simp only` preamble dropped (it alone cost ~125k). Row FAILs on convention constants -> upstream annotation (RELOCATED). |
+  | 1433 | tateProfiniteZeroPSylow_padic_bridge_naturality | mHB 400000 | REMOVED: 242k -> 20k. Bisected by `sorry`-truncation: `rw [bridge_apply]`x2 37k, `rw [hF1]` 68k, `rw [hF3, apply_symm_apply]` 121k; now conv-scoped / term-mode. Row FAILs on convention constants -> upstream annotation (RELOCATED). |
+  rule 5 (sigdiff vs port/cft): OK. Module builds with 0 warnings.
+  Dead end: replacing the `simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]` preambles by `rw` (to make the
+  rows pass .implicit) costs 217k / 345k heartbeats — not worth a flag.
+  Lessons:
+  - Next time a `rw [foo_apply]` over big carriers needs maxHeartbeats, scope it with `conv_lhs => rw [...]` / `conv_rhs`: kabstract tries the pattern against every other `DFunLike.coe` application of the goal (same head, same arity) and each failing isDefEq unfolds the equivs on the other side; scoping cut 349k -> 92k and 242k -> 20k here.
+  - Next time, bisect a heartbeat flag by truncating the proof with `sorry` at successive steps under `#count_heartbeats in` (scratch copy truncated after the decl, `lake env lean` with the lakefile `-D` options incl. `maxSynthPendingDepth=3`, ~25 s/run); the in-file comments blaming the closing `exact` were wrong at 2 of 4 sites.
+  - Watch for `simp only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom, …]` on huge carriers: it alone cost ~125k; when the following step is a term, drop the simp and let the `exact` meet the goal (or rewrite the bare equivs first, whose key is cheap).
+  - A `synthInstance.maxHeartbeats` flag whose failing positions are in the *statement* cannot be removed without changing the statement text (rule 5) or adding a global instance shortcut; measure the minimum, lower the flag to min/0.75, annotate.
+  - hbprof/seamcheck on this 1500-line module take 60-170 s / ~8-9 min (even `--upstream superset`): start seamcheck with nohup and poll instead of a 600 s foreground call.

@@ -631,6 +631,13 @@ def attached_block(lines: list[str], start: int) -> tuple[int, str]:
         if t.startswith("--"):
             i -= 1
             continue
+        dm = DECL_RE.match(lines[i])
+        if dm and dm.group(2):
+            # `@[simp] lemma foo … := rfl`: an attribute line that is itself a declaration header (a one-line
+            # PREVIOUS declaration) ends the block -- walking past it attached that declaration's own
+            # `set_option … in` to the one below (found by task port-slab-14-finalize-1's preamble comparison:
+            # `TotalComplexQuasiIso.innerTruncFunctor` read `@[simp] lemma embLE_f …` as its preamble)
+            break
         if ATTR_LINE_RE.match(lines[i]) or IN_COMBINATOR_RE.match(lines[i]) or MODIFIER_LINE_RE.match(lines[i]):
             code.append(lines[i])
             i -= 1
@@ -910,6 +917,12 @@ def parse_row(line: str) -> dict:
         row["hb_superset"] = len(f) > 7 and f[7] == "hb-superset"
         row["err"] = f[8] if len(f) > 8 else ""
         row["needs_ours"], row["needs_modules"] = classify_needs(needs, f)
+        # `--upstream superset-ours`: a `superset` row that still names `ours` constants is one whose
+        # block-all-ours check FAILED (or timed out), so `needs_ours` is EVERY `ours` constant of the recorded
+        # set, unminimised (plain `superset` never leaves an `ours` constant in a `superset` row).
+        # `port_gate_check.py seams` re-measures such a row in `min` mode before charging it
+        # (task port-slab-14-finalize-1, gap 2).
+        row["needs_ours_superset"] = row["upstream_superset"] and bool(row["needs_ours"])
         # additive columns 12-13: minimisation cost (ms of the `.default` run + minimisation, re-checks)
         row["min_ms"] = int(f[11]) if len(f) > 11 and f[11].isdigit() else None
         row["min_checks"] = int(f[12]) if len(f) > 12 and f[12].isdigit() else None
@@ -1094,7 +1107,9 @@ def summarise_module(module: str, rows: list[dict], completed: bool, timed_out: 
                    # included) and the declaring module of each need; the gate reads `needs_ours`.
                    "needs_ours": r["needs_ours"], "needs_modules": r.get("needs_modules"),
                    "captured": r.get("captured"), "upstream_superset": r.get("upstream_superset", False),
-                   "hb_superset": r.get("hb_superset", False), "default": r.get("default"), "err": r["err"][:160],
+                   "hb_superset": r.get("hb_superset", False),
+                   "needs_ours_superset": r.get("needs_ours_superset", False),
+                   "default": r.get("default"), "err": r["err"][:160],
                    "min_ms": r.get("min_ms"), "min_checks": r.get("min_checks"), "s0_size": r.get("s0_size"),
                    "hb_recheck": r.get("hb_recheck", 0), "default_hb": r.get("default_hb", False),
                    "blockours": r.get("blockours"),

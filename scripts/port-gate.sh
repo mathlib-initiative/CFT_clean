@@ -72,6 +72,14 @@ SEAM_CACHE="${PORT_GATE_SEAM_CACHE:-}"; if [[ -z "$SEAM_CACHE" ]]; then if [[ -n
 # `min` FAILs and can never hide a seam `min` catches (worst case: a stricter, loud spurious FAIL). Timeout counts
 # as fail. Workers (cache=auto) stay on `min` to keep the cacheable full minimisation. Revert: set this line back
 # to `superset`, or pin `PORT_GATE_SEAM_UPSTREAM=superset`.
+# Over-report cure (task port-slab-14-finalize-1, gap 2, option (b)): a `superset-ours` row whose block-all-ours check
+# failed carries EVERY `ours` constant of its recorded set (seamcheck JSON `needs_ours_superset: true`); three slab-14
+# rows were charged that way although `min` finds them clean. `port_gate_check.py seams` now re-measures, in `min` mode
+# (`scripts/seamprobe.py` `probe`, one Lean process per module, in parallel), only the rows it would otherwise CHARGE
+# (undeclared and not inherited, or declared with an `ours` constant lacking a verdict), and judges the minimised
+# `needs_ours`; a re-measure that times out (PORT_GATE_SUPERSET_PROBE_TIMEOUT, default 3600 s) keeps the unminimised
+# charge, labelled. `min` mode is untouched. PORT_GATE_SUPERSET_REMEASURE=0 turns the re-measure off.
+# @@MEASURED@@
 SEAM_UPSTREAM="${PORT_GATE_SEAM_UPSTREAM:-}"; if [[ -z "$SEAM_UPSTREAM" ]]; then if [[ "$SEAM_CACHE" == none ]]; then SEAM_UPSTREAM=superset-ours; else SEAM_UPSTREAM=min; fi; fi
 # HB re-check (task port-slab-11-finalize-1): a theorem whose strict check runs out of the 400000-unit budget is an
 # `hb-timeout` row -- neither a pass nor a seam; 2 of slab 11's 8 were hidden `ours` seams. The gate re-checks each once at

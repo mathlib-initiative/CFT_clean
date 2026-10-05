@@ -1028,6 +1028,54 @@
   ],
   "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecohomology-l30-1): the `extendScalars` carrier diamond: the tensor's first slot is `(restrictScalars (Int.castRingHom ℤ_[p])).obj (ModuleCat.of ℤ_[p] ℤ_[p])`, identified with `ℤ_[p]` (and its `ℤ`-action with `zsmul`) only by unfolding Mathlib's `ModuleCat.extendScalars`/`restrictScalars` and the `Padic` ring structure."
  },
+ "CFT.ProfiniteCohomology.TateConnecting::erw=::tateProfiniteConnectingNatTrans": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.ShortComplex.map"
+  ],
+  "reason": "in the `naturality` field (line ~197), under the def's `respectTransparency.types false` marker. After `change` to the `tateProfiniteTransition ≫ TateCohomology.δ` form and `rw [tateProfiniteTransition_eq]`, the goal's composites have middle objects spelled `(tateCohomologyFunctor i).obj (S.Xᵢ.quotientToInvariants U)` (from `tateProfiniteTransition_eq`) while the `TateCohomology.δ` factors carry `tateCohomology (S.map (Rep.quotientToInvariantsFunctor k U)).Xᵢ i` (from `layerShortExact`); the target is not type-correct at `.implicit` (Lean's own note on the `rw` failure), so keyed matching fails. `l2` (= `tateCohomologyIsoOfCompatiblePair_δ_naturality`, rewrite 1/4): `rw [l2]` reports `Did not find an occurrence` (re-measured in port-debt-profinitecohomology-tateconnecting-1). Respelling `l1`/`l2` with `dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃, quotientToInvariantsFunctor_obj]` does not help: the composite's hidden object arguments (`tateCohomologyFunctor.obj` vs `tateCohomology`) still differ.",
+  "fix": "Upstream: give Mathlib's `Rep.quotientToInvariantsFunctor` an `_obj` simp/rfl lemma and make it (and `ShortComplex.map`'s projections) unfold at `.implicit`; then the flag and all four rewrites become plain `rw` (the same seam as annotation `…respectTransparency.types=false::tateProfiniteConnectingNatTrans`).",
+  "difficulty": "M",
+  "test_now": false,
+  "depends_on": []
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::erw=::tateProfiniteConnectingNatTrans::1": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.ShortComplex.map"
+  ],
+  "reason": "in the `naturality` field (line ~197), under the def's `respectTransparency.types false` marker. After `change` to the `tateProfiniteTransition ≫ TateCohomology.δ` form and `rw [tateProfiniteTransition_eq]`, the goal's composites have middle objects spelled `(tateCohomologyFunctor i).obj (S.Xᵢ.quotientToInvariants U)` (from `tateProfiniteTransition_eq`) while the `TateCohomology.δ` factors carry `tateCohomology (S.map (Rep.quotientToInvariantsFunctor k U)).Xᵢ i` (from `layerShortExact`); the target is not type-correct at `.implicit` (Lean's own note on the `rw` failure), so keyed matching fails. `← Category.assoc` (rewrite 2/4): `rw [← Category.assoc]` after the `l2` step reports `Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h` (re-measured: every split of the call into `erw`/`rw` steps fails at the first plain `rw`).",
+  "fix": "Upstream: give Mathlib's `Rep.quotientToInvariantsFunctor` an `_obj` simp/rfl lemma and make it (and `ShortComplex.map`'s projections) unfold at `.implicit`; then the flag and all four rewrites become plain `rw` (the same seam as annotation `…respectTransparency.types=false::tateProfiniteConnectingNatTrans`).",
+  "difficulty": "M",
+  "test_now": false,
+  "depends_on": []
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::erw=::tateProfiniteConnectingNatTrans::2": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.ShortComplex.map"
+  ],
+  "reason": "in the `naturality` field (line ~197), under the def's `respectTransparency.types false` marker. After `change` to the `tateProfiniteTransition ≫ TateCohomology.δ` form and `rw [tateProfiniteTransition_eq]`, the goal's composites have middle objects spelled `(tateCohomologyFunctor i).obj (S.Xᵢ.quotientToInvariants U)` (from `tateProfiniteTransition_eq`) while the `TateCohomology.δ` factors carry `tateCohomology (S.map (Rep.quotientToInvariantsFunctor k U)).Xᵢ i` (from `layerShortExact`); the target is not type-correct at `.implicit` (Lean's own note on the `rw` failure), so keyed matching fails. `← l1` (= `tateδ_comp_deflation`, rewrite 3/4): `rw [← l1]` reports `Did not find an occurrence of the pattern deflation (S.map (quotientToInvariantsFunctor k V)).X₃ P i ⋯ ≫ TateCohomology.δ hT' i` (re-measured).",
+  "fix": "Upstream: give Mathlib's `Rep.quotientToInvariantsFunctor` an `_obj` simp/rfl lemma and make it (and `ShortComplex.map`'s projections) unfold at `.implicit`; then the flag and all four rewrites become plain `rw` (the same seam as annotation `…respectTransparency.types=false::tateProfiniteConnectingNatTrans`).",
+  "difficulty": "M",
+  "test_now": false,
+  "depends_on": []
+ },
+ "CFT.ProfiniteCohomology.TateConnecting::erw=::tateProfiniteConnectingNatTrans::3": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.ShortComplex.map"
+  ],
+  "reason": "in the `naturality` field (line ~197), under the def's `respectTransparency.types false` marker. After `change` to the `tateProfiniteTransition ≫ TateCohomology.δ` form and `rw [tateProfiniteTransition_eq]`, the goal's composites have middle objects spelled `(tateCohomologyFunctor i).obj (S.Xᵢ.quotientToInvariants U)` (from `tateProfiniteTransition_eq`) while the `TateCohomology.δ` factors carry `tateCohomology (S.map (Rep.quotientToInvariantsFunctor k U)).Xᵢ i` (from `layerShortExact`); the target is not type-correct at `.implicit` (Lean's own note on the `rw` failure), so keyed matching fails. `Category.assoc` (rewrite 4/4): `rw [Category.assoc]` as a separate step reports `Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h` (re-measured).",
+  "fix": "Upstream: give Mathlib's `Rep.quotientToInvariantsFunctor` an `_obj` simp/rfl lemma and make it (and `ShortComplex.map`'s projections) unfold at `.implicit`; then the flag and all four rewrites become plain `rw` (the same seam as annotation `…respectTransparency.types=false::tateProfiniteConnectingNatTrans`).",
+  "difficulty": "M",
+  "test_now": false,
+  "depends_on": []
+ },
  "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency=false::corLayerCoinvShapiro_coeffNorm_recon": {
   "cause": "upstream",
   "needs": [

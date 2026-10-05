@@ -267,13 +267,13 @@ theorem tateProfiniteδNeg_comp_π (S : ShortComplex (Rep k G)) (hS : S.ShortExa
           ((trivializingIncl U₀).obj V)
       = limit.π (tateProfiniteDiagram S.X₃ i (by omega)) ((trivializingIncl U₀).obj V)
         ≫ TateCohomology.δ (layerShortExact S hS U₀ h₁ h₂ h₃ V.1 V.2) i := by
-    rw [limitIso_hom_pi]
-    rw [limMap_π (tateProfiniteConnectingNatTrans S hS U₀ h₁ h₂ h₃ i hi) V]
-    rw [tateProfiniteConnectingNatTrans_app]
-    -- `erw`: `rw [← Category.assoc]` fails ("did not find an occurrence of `?f ≫ ?g ≫ ?h`"):
-    -- the composite's middle object is `restrictedTateDiagram` (an `abbrev`) on one side and
-    -- `trivializingIncl U₀ ⋙ tateProfiniteDiagram` on the other, equal only after unfolding.
-    erw [← Category.assoc, limitIso_inv_pi]
+    -- Reassociate and contract `limitIso.inv ≫ limit.π` *before* unfolding the component
+    -- (`tateProfiniteConnectingNatTrans_app`): while the component is still `.app V` the composite
+    -- is type-correct at `.implicit` transparency, so plain `rw` matches. The closing `rfl` is
+    -- the statement's own spelling gap (`(tateProfiniteDiagram _ _ _).obj` vs the
+    -- `(S.map (quotientToInvariantsFunctor _ _)).X₁` objects of `TateCohomology.δ`).
+    rw [limitIso_hom_pi, limMap_π, ← Category.assoc, limitIso_inv_pi,
+      tateProfiniteConnectingNatTrans_app]
     rfl
   rw [tateProfiniteδNeg, tateProfiniteπ, tateProfiniteπ]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]

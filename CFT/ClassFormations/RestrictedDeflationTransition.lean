@@ -273,16 +273,19 @@ theorem restrictedDeflationTateNegOne_comp_modifiedHomologyZeroToHomologyZero :
   -- Transform the LHS to the RHS with `reassoc`-flattened rewrites (plain `Category.assoc`
   -- does not fire on these `ModuleCat` composites; `reassoc_of%` flattens at elaboration).
   rw [reassoc_of% hmapQeq]
-  -- `erw` kept here and in the next two calls: `dashboard/tools/sweep_erw.py run` (2026-10-01)
-  -- found no `rw` demotion.
-  erw [← reassoc_of% tateCohomologyIsoOfCompatiblePair_negOne_conj
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
-        (restrictedInfTransCoeffIso h SU hU)]
-  erw [tateCohomologyIsoOfCompatiblePair_negOne_comp_modifiedHomologyZeroToHomologyZero
-      (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
-        (restrictedInfTransCoeffIso h SU hU)]
-  erw [reassoc_of% modifiedHomologyZeroToHomologyZero_comp_restrictedDeflationHomologyLE
-      h SV SU hV hU hcompat]
+  -- The three source lemmas are stated at the `modifiedHomologyZero` object spelling,
+  -- the goal at the `ModuleCat.of` spelling of the `ofHom (mapQ …)` factors: unfold the
+  -- (tagged) wrapper on both sides so plain `rw` matches the composites.
+  have hconj := reassoc_of% tateCohomologyIsoOfCompatiblePair_negOne_conj
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
+      (restrictedInfTransCoeffIso h SU hU)
+  have hpair := tateCohomologyIsoOfCompatiblePair_negOne_comp_modifiedHomologyZeroToHomologyZero
+    (QuotientGroup.quotientQuotientEquivQuotient V.toSubgroup U.toSubgroup h).symm
+      (restrictedInfTransCoeffIso h SU hU)
+  have hmono := reassoc_of% modifiedHomologyZeroToHomologyZero_comp_restrictedDeflationHomologyLE
+    h SV SU hV hU hcompat
+  dsimp only [modifiedHomologyZero] at hconj hpair hmono ⊢
+  rw [← hconj, hpair, hmono]
 
 end RestrictedDeflTransition
 

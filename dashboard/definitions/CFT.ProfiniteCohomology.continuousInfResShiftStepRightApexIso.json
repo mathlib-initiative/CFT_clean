@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousInfResShiftStepRightApexIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`continuousInfResShiftStepRightApexIso_equivariant`: the `have hΦ : … := rfl` replaced by the existing rfl-API `continuousInfResShiftStepRightApexIso_hom`; `continuousInfResShiftStep_comm_right_apex`: `simp only [continuousInfResShiftStepRightApexIso_hom, uSideForgottenδConj_eq_rightDelta]` (new rfl-API) instead of unfolding",
+   "outcome": "seam removed: `continuousInfResShiftStepRightApexIso_equivariant` passes the strict check of ours (residual `Function.Surjective`, convention)",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "Iso composite built in tactic mode (`asIso` of the δ under two layer isos); `_hom` is its API.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

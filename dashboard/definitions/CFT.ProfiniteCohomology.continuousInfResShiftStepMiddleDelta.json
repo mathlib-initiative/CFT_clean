@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousInfResShiftStepMiddleDelta",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResExact.lean",
+   "outcome": "seam removed: no longer in the load-bearing set of `continuousInfResShiftStepRightApexIso_equivariant` / `continuousInfResShiftStep_comm_right_apex`; every proof of the module still elaborates (the def was introduced to keep goals type-correct at `instances` transparency, which the tag does not change)",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: a single application `δ (contShiftUpShortComplex_shortExact A) (isDiscrete_contInd hA) m (m+1) rfl` with fixed arguments.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.errorLayerLeftCohIsoΦ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResRecColimGeneric.lean",
+   "outcome": "seam removed: `errorLayerLeftEpiNatTransΦ_domain_square` no longer lists it (residual: Foundations constructions with verdicts)",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "Iso relabel: `(groupCohomologyIsoOfCompatiblePair e_V φ m).symm` for the Noether third iso `e_V` and the identity-carrier `Rep.mkIso` `φ`; no construction of its own.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

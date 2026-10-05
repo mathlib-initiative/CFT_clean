@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousResToInvariants",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`continuousResToInvariants_comp_ιApex` (corestriction ≫ inclusion = `forgetContinuousResToApex`) restated as a `:= rfl` API lemma (was `hom_ext; ext; rfl`)",
+   "outcome": "seam removed: `continuousResToInvariants_comp_ιApex` is now an rfl-API lemma; its consumers rewrite with it",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "`ModuleCat.ofHom (LinearMap.codRestrict …)`: the corestriction's whole content is the rfl-API `continuousResToInvariants_comp_ιApex`; consumers use it rather than unfolding.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

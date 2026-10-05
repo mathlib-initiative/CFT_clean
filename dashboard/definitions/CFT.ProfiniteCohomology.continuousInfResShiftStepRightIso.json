@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousInfResShiftStepRightIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`continuousInfResShiftStepRightIso_comp_ιApex` restated as a `:= rfl` API lemma (was `hom_ext; LinearMap.ext; rfl`); `continuousInfResShiftStep_comm_right` rewrites with it",
+   "outcome": "seam removed: `continuousInfResShiftStepRightIso_comp_ιApex` is now the rfl-API point",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "The invariants corestriction of the apex δ-iso; its only content seen by consumers is `continuousInfResShiftStepRightIso_comp_ιApex` (rfl-API).",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

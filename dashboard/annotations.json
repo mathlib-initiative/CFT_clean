@@ -711,6 +711,13 @@
   ],
   "note": "Uncaptured row (unminimised trace): after tagging errorLayerΦ / layerInfResRawInflΦ / layerRangeInflMapΦ / uSideInflationMapΦ / uSideLayerValueΦ / uSideColimDiagramΦ the only `ours` constants left are finiteGroupCohomologyIso, finiteContCochainComplexIso and homogInhomogCochainIso, all with verdict api-lemma (dashboard/definitions/). Exact mirror of the declared ContinuousInfResErrorLayerColim::errorLayerModuleIsoObj_naturality: the proof's `hL`/`hR` `rfl` steps identify the forgotten error-layer transition with layerInfResRawInflΦ and the u-side transition with uSideInflationMapΦ (port-source's proof). Task port-profinitecohomology-l36-1."
  },
+ "CFT.ProfiniteCohomology.ContinuousInfResExact::backward.isDefEq.respectTransparency.types=false::continuousInfResShiftStep_comm_right_apex": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor"
+  ],
+  "note": "port-source `.types` marker, load-bearing: after the δ-isos are read through their rfl-API lemmas (`continuousInfResShiftStepMiddleIso_hom`, `continuousInfResShiftStepRightApexIso_hom`, `uSideForgottenδConj_eq_rightDelta`), `rw [reassoc_of% hc]` must see `(forgottenContCohomologyFunctor m).obj X` as `HomologicalComplex.homology (forgottenContCochainComplex.obj X) m` (Mathlib's `homologyFunctor` object; `forgottenContCohomologyFunctor` itself is implicit_reducible). Without the marker: `Tactic rewrite failed: Did not find an occurrence of the pattern (continuousInfResShiftStepMiddleDelta A m hA ≫ homologyMap …) ≫ ?h` (task port-profinitecohomology-l40-1, 2026-10-05). The final `erw [Iso.hom_inv_id_assoc, Category.assoc]` is kept for the same diamond: `rw` fails (no occurrence of `Iso.hom ?self ≫ Iso.inv ?self ≫ ?h`), `simp only [Category.assoc, Iso.hom_inv_id_assoc]` makes no progress (target not type-correct at implicit: `continuousInfResShiftStepRightDelta` typed through `forgottenContCohomologyFunctor` vs `homologyMap`'s `homology` codomain). The seamcheck row is captured: false and its unminimised set names `continuousInfResShiftStepMiddleIso`; verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.continuousInfResShiftStepMiddleIso.json (api-lemma)."
+ },
  "CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine::backward.isDefEq.respectTransparency=false::shiftLeftMoveBRHS_hom_eq": {
   "cause": "upstream",
   "needs": [
@@ -763,6 +770,31 @@
   "note": "Kept from port-source (task port-profinitecohomology-l39-1; the maxHeartbeats 800000 companion is gone after the three extractions). Flag-off compile: `rw [← hbrhs, Iso.inv_hom_id]` and `rw [reassoc_of% hcollapse]` fail to find their patterns — `shiftLeftMoveBRHS`'s target `groupCohomology (B^U) (m + 3)` meets the δ target `((contShiftUpShortComplex B).map (quotientToInvariantsFunctor U)).X₁` at degree `m + 2 + 1` (Mathlib's `ShortComplex.map`/projection and `groupCohomology` spellings). seamcheck: declared, uncaptured, no `CFT` constant in the recorded needs.",
   "task": "port-profinitecohomology-l39-1",
   "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric::backward.isDefEq.respectTransparency=false::errorLayerLeftEpiAppΦ_epi": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.functorEquivalence",
+   "CategoryTheory.ShortComplex.FunctorEquivalence.inverse"
+  ],
+  "note": "port-source marker: `(layerKerInfLeftΦ U sys m).obj V` is only defeq to the `kernel (kerInfShiftPcat …)` that `errorLayerLeftEpiAppΦ` ends on, through Mathlib's `ShortComplex.functorEquivalence` inverse object; seamcheck load-bearing set is Mathlib-only (no `ours` constant)."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric::backward.isDefEq.respectTransparency=false::errorLayerLeftEpiNatTransΦ_codomain_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.kerInflationRecShortComplexChange"
+  ],
+  "note": "port-source marker: the δ-epi coefficient naturality `hnat` and `kerInfShiftLeftEpi_change_square` match the folded composite only up to `Normal`-instance / `conjQuotientRepresentation` defeq boundaries. `hτ1` now reads `(layerKerInfSCMapΦ …).τ₁` through the rfl-API `kerInflationRecShortComplexChange_τ₁` (dropping `kerInflationRecShortComplexFunctorChange` from the load-bearing set); the row is captured: false and its unminimised set still names `kerInflationRecShortComplexChange`. Verdicts cited: dashboard/definitions/CFT.Foundations.kerInflationRecShortComplexChange.json (api-lemma), CFT.Foundations.kerInflationRecShortComplexFunctorChange.json (api-lemma)."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric::backward.isDefEq.respectTransparency=false::errorLayerLeftEpiNatTransΦ_domain_square": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.invSESbChangeτ₃",
+   "CFT.Foundations.groupCohomologyIsoOfCompatiblePair",
+   "CFT.Foundations.conjQuotientHom",
+   "CFT.Foundations.cochainsIsoOfCompatiblePair"
+  ],
+  "note": "Declared in port-profinitecohomology-l40-1 (was hidden at port-source). After tagging the local wrappers `errorLayerLeftCohIsoΦ` / `errorLayerLeftChangeMidΦ`, the load-bearing set is four Foundations constructions: the `.inv`-form `key` compares the compatible-pair cohomology iso and the coefficient legs pointwise (`exact hk` against the degree-1 core `layerInfResRawInflΦ_one_eq_conjH1Change_comp`), which unfolds them. Verdicts cited: dashboard/definitions/CFT.Foundations.groupCohomologyIsoOfCompatiblePair.json (restructured), CFT.Foundations.cochainsIsoOfCompatiblePair.json (restructured), CFT.Foundations.invSESbChangeτ₃.json (api-lemma), CFT.Foundations.conjQuotientHom.json (api-lemma)."
  },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",

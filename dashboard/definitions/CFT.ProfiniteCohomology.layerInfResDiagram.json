@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResDiagram",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResDiagram.lean (its defining, already-landed module)",
+   "outcome": "seam removed: `layerInfResDiagram_homology_colim_isZero_base` and `mono_layerInfResDiagram_map_colim_f` (ContinuousInfResExact)",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: `ShortComplex.mk (layerInfResInf A n U) (layerInfResRes A n U) _` of two known (tagged) maps, the zero condition a `Prop` field.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

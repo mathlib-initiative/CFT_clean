@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.errorLayerLeftChangeMidΦ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResRecColimGeneric.lean",
+   "outcome": "seam removed: `errorLayerLeftEpiNatTransΦ_domain_square` no longer lists it",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "Composite of known maps: one `groupCohomology.map` (quotMap, invSESbChangeτ₃) followed by a functor image of `sys.ι h`.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

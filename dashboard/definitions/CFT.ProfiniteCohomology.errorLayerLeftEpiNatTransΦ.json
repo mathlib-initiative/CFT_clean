@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.errorLayerLeftEpiNatTransΦ",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResRecColimGeneric.lean",
+   "outcome": "seam removed: `exists_epi_errorLayerΦ_groupCohomology_layerKerInfLeftΦ` passes the strict check",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "Transparent wrapper: natural transformation with `app V := errorLayerLeftEpiAppΦ U sys m V`, `naturality` a `Prop` field.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

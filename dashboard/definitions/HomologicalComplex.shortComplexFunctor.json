@@ -1,0 +1,19 @@
+{
+ "definition": "HomologicalComplex.shortComplexFunctor",
+ "verdict": "difficult",
+ "tried": [
+  {
+   "fix": "Diagnostic probe only (removed): strip-all + leave-one-out `attribute [local implicit_reducible]` over `HomologicalComplex.cycles`, `HomologicalComplex.iCycles`, `HomologicalComplex.shortComplexFunctor`, `HomologicalComplex.shortComplexFunctor'` on the original flag-free proof of `CFT.ClassFormations.tateNegCyclesHom_iCycles` (scratch copy importing the module, `.lake/scratch/P*/Q*.lean`).",
+   "outcome": "All four tags: compiles flag-free. Each single tag alone: fails. Leave-one-out: dropping `iCycles` still compiles; dropping any of `cycles`, `shortComplexFunctor`, `shortComplexFunctor'` fails. Load-bearing set = {HomologicalComplex.cycles, HomologicalComplex.shortComplexFunctor, HomologicalComplex.shortComplexFunctor'}. The tag was removed: a file-local tag on an imported def does not apply when the gate re-checks the stored term (TechDebt Part II §8 'Where a tag can live').",
+   "evidence": "Flag-free, untagged: `error: Tactic rfl failed: The left-hand side is not definitionally equal to the right-hand side` on the closing `rfl`; the first `rw [ShortComplex.moduleCatCyclesIso_inv_iCycles_assoc]` reports 'The target expression is not type-correct under the implicit transparency level … Application type mismatch: The argument (restrictionCyclesIso …).inv ≫ cyclesMap … has type HomologicalComplex.cycles (tateComplex A) (Int.negSucc n) ⟶ … but is expected to have type (HomologicalComplex.sc (tateComplex A) (Int.negSucc n)).cycles ⟶ …' — i.e. the STATEMENT composes `(K.sc i).moduleCatCyclesIso.inv` (codomain `(K.sc i).cycles`) with `tateNegCyclesHom` (domain `K.cycles i`)."
+  },
+  {
+   "fix": "Restructure of `tateNegTermHom_mem_ker` avoiding `moduleCatCyclesIso`/`ψ` altogether: write n = m+1, push `restrictionXIso.inv` and the chain map `restrictionLEIso.hom` through `HomologicalComplex.Hom.comm` + `HomologicalComplex.restriction_d_eq`, close by the cocycle condition `z.2` (no flag, no change/show).",
+   "outcome": "Fails at the first step: the statement itself is not type-correct at `.implicit`, so every rewrite/simp on it is refused.",
+   "evidence": "`rw [LinearMap.mem_ker]`: 'The target expression is not type-correct under the implicit transparency level … Application type mismatch: The argument SetLike.instMembership has type Membership ↑(HomologicalComplex.sc (inhomogeneousChains A) (m + 1)).X₂ … but is expected to have type Membership ↑((inhomogeneousChains A).X (m + 1)) …'. With `refine LinearMap.mem_ker.mpr ?_` + `simp only [HomologicalComplex.shortComplexFunctor_obj_g, …]`: 'failed to synthesize Module k ↑((inhomogeneousChains A).X (m + 1))' and the next `rw` reports 'Application type mismatch: (tateComplex A).d (Int.negSucc (m+1)) ((up ℤ).next _) has type (tateComplex A).X _ ⟶ … but is expected to have type (HomologicalComplex.sc (tateComplex A) _).X₂.Hom …'. Mathlib's own `HomologicalComplex.restriction_d_eq` carries `set_option backward.isDefEq.respectTransparency.types false in` for the same reason."
+  }
+ ],
+ "reason": "Mathlib plain `noncomputable def` (Mathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean:48); `K.sc i` is an `abbrev` for `(shortComplexFunctor C c i).obj K`, so `(K.sc i).X₂ ≡ K.X i` and `(K.sc i).g ≡ K.d i (c.next i)` hold only after δ-unfolding it (plus `shortComplexFunctor'`). Every statement in CFT.ClassFormations.RestrictedDeflationNeg that puts an element of `K.X i` into `LinearMap.ker (K.sc i).g.hom` (`tateNegTermHom_mem_ker`, `tateNegTermInv_restrictionXIso_mem_cycles`, …) is ill-typed at `.implicit`; a proof cannot remove a statement-level seam. Mathlib-convention seam (Mathlib's own `restriction_d_eq` carries `respectTransparency.types false`); upstream fix only.",
+ "task": "port-debt-classformations-restricteddeflationneg-1",
+ "date": "2026-10-06"
+}

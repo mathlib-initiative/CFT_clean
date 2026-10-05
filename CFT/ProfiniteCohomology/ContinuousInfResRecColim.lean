@@ -239,6 +239,56 @@ theorem _root_.CFT.Foundations.invSESbChangeτ₃_hom_toLinearMap (q : G₂ →*
 
 end FoundationsAPI
 
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
+/-- **Degree-1 core of the domain square** (extracted from
+`errorLayerLeftEpiNatTrans_domain_square`): the layer inflation `layerInfResRawInfl` on
+`H¹(U∕V, A^V) → H¹(U∕V', A^V')` is the `H¹` change of group `conjH1Change` along the tower map
+followed by the coefficient inclusion `fixedIncl h` — both sides one `groupCohomology.map`
+(`map_comp` + `map_congr`: the tower group homs agree, the coefficient inclusions agree). -/
+theorem layerInfResRawInfl_one_eq_conjH1Change_comp {V V' : LayerInfResIndexCat U}
+    (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
+    haveI : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+    haveI : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+    layerInfResRawInfl A U h 1
+        = CFT.Foundations.conjH1Change
+            (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
+              (MonoidHom.id G) (by simpa using h))
+            (layerImgQuot U (V'.obj.unop : Subgroup G))
+            (layerImgQuot U (V.obj.unop : Subgroup G)) (layerImgQuot_le_comap U h)
+            (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+          ≫ (Rep.resFunctor (layerImgQuot U (V'.obj.unop : Subgroup G)).subtype
+                ⋙ groupCohomology.functor k (layerImgQuot U (V'.obj.unop : Subgroup G)) 1).map
+              (fixedIncl (A := A) h) := by
+  have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
+  have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
+  have hc := groupCohomology.map_comp
+    (CFT.Foundations.qSubgroupRestrict
+      (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
+        (MonoidHom.id G) (by simpa using h))
+      (layerImgQuot U (V'.obj.unop : Subgroup G))
+      (layerImgQuot U (V.obj.unop : Subgroup G)) (layerImgQuot_le_comap U h))
+    (MonoidHom.id (layerImgQuot U (V'.obj.unop : Subgroup G)))
+    (CFT.Foundations.conjH1ChangeCoeff
+      (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
+        (MonoidHom.id G) (by simpa using h))
+      (layerImgQuot U (V'.obj.unop : Subgroup G))
+      (layerImgQuot U (V.obj.unop : Subgroup G)) (layerImgQuot_le_comap U h)
+      (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)))
+    ((Rep.resFunctor (layerImgQuot U (V'.obj.unop : Subgroup G)).subtype).map
+      (fixedIncl (A := A) h)) 1
+  rw [layerInfResRawInfl, CFT.Foundations.conjH1Change, Functor.comp_map,
+    groupCohomology.functor_map]
+  refine Eq.trans ?_ hc
+  refine groupCohomology.map_congr ?_ ?_ 1
+  · rw [MonoidHom.comp_id]
+    ext s
+    rw [layerInfResRangeMap_coe, CFT.Foundations.qSubgroupRestrict_coe]
+  · rw [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, Rep.resMap_hom_toLinearMap,
+      CFT.Foundations.conjH1ChangeCoeff_hom_toLinearMap, fixedIncl_hom_toLinearMap,
+      LinearMap.comp_id]
+    rfl
+
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — STEP A domain (change-of-group iso) square
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
   [TotallyDisconnectedSpace G] in
@@ -256,6 +306,12 @@ theorem errorLayerLeftEpiNatTrans_domain_square (m : ℕ) {V V' : LayerInfResInd
     (groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).map (errorLayerMap A U 1 h)
         ≫ (errorLayerLeftCohIso A U m V').hom
       = (errorLayerLeftCohIso A U m V).hom ≫ errorLayerLeftChangeMid A U m h := by
+  -- Length (≈70 lines after extracting the degree-1 core
+  -- `layerInfResRawInfl_one_eq_conjH1Change_comp`): necessary — one `map_comp` fusion, then
+  -- `map_congr` with two genuinely different goals (Noether's third-iso group homs agree on
+  -- `⟦σ⟧`; the coefficient maps agree via the extracted core). The group-hom goal is the
+  -- remaining bulk (two `quotientQuotientEquivQuotient` evaluations); no further general lemma
+  -- is reused elsewhere. Strategy direct (work in the `.inv` form, cancel isos), not circular.
   have : (U : Subgroup G).Normal := U.isNormal'
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have : (V'.obj.unop : Subgroup G).Normal := V'.obj.unop.isNormal'
@@ -302,42 +358,7 @@ theorem errorLayerLeftEpiNatTrans_domain_square (m : ℕ) {V V' : LayerInfResInd
       -- (tower group homs `U∕V' → U∕V` agree; coefficient inclusions `A^V ↪ A^V'` agree).
       -- Reduce the outer coefficient identity to the degree-1 core identity
       -- `layerInfResRawInfl = conjH1Change ≫ conjQuotient-inclusion` (see `hkey`).
-      have hkey : layerInfResRawInfl A U h 1
-          = CFT.Foundations.conjH1Change
-              (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-                (MonoidHom.id G) (by simpa using h))
-              (layerImgQuot U (V'.obj.unop : Subgroup G))
-              (layerImgQuot U (V.obj.unop : Subgroup G)) (layerImgQuot_le_comap U h)
-              (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
-            ≫ (Rep.resFunctor (layerImgQuot U (V'.obj.unop : Subgroup G)).subtype
-                  ⋙ groupCohomology.functor k (layerImgQuot U (V'.obj.unop : Subgroup G)) 1).map
-                (fixedIncl (A := A) h) := by
-        have hc := groupCohomology.map_comp
-          (CFT.Foundations.qSubgroupRestrict
-            (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h))
-            (layerImgQuot U (V'.obj.unop : Subgroup G))
-            (layerImgQuot U (V.obj.unop : Subgroup G)) (layerImgQuot_le_comap U h))
-          (MonoidHom.id (layerImgQuot U (V'.obj.unop : Subgroup G)))
-          (CFT.Foundations.conjH1ChangeCoeff
-            (QuotientGroup.map (V'.obj.unop : Subgroup G) (V.obj.unop : Subgroup G)
-              (MonoidHom.id G) (by simpa using h))
-            (layerImgQuot U (V'.obj.unop : Subgroup G))
-            (layerImgQuot U (V.obj.unop : Subgroup G)) (layerImgQuot_le_comap U h)
-            (Rep.quotientToInvariants A (V.obj.unop : Subgroup G)))
-          ((Rep.resFunctor (layerImgQuot U (V'.obj.unop : Subgroup G)).subtype).map
-            (fixedIncl (A := A) h)) 1
-        rw [layerInfResRawInfl, CFT.Foundations.conjH1Change, Functor.comp_map,
-          groupCohomology.functor_map]
-        refine Eq.trans ?_ hc
-        refine groupCohomology.map_congr ?_ ?_ 1
-        · rw [MonoidHom.comp_id]
-          ext s
-          rw [layerInfResRangeMap_coe, CFT.Foundations.qSubgroupRestrict_coe]
-        · rw [Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap, Rep.resMap_hom_toLinearMap,
-            CFT.Foundations.conjH1ChangeCoeff_hom_toLinearMap, fixedIncl_hom_toLinearMap,
-            LinearMap.comp_id]
-          rfl
+      have hkey := layerInfResRawInfl_one_eq_conjH1Change_comp A U h
       -- Both outer coefficient composites act on underlying `H¹`-vectors through the
       -- change-of-group iso legs (`compatResSymm`/`mkIso refl`) as the identity, so the
       -- claimed linear-map identity is `hkey` evaluated pointwise.
@@ -726,6 +747,11 @@ theorem continuousInf_contShiftUp_δ_eq (B : Rep.{u, u, u} k G) (m : ℕ) (hB : 
   simp only [CategoryTheory.Functor.map_id, Category.id_comp, Functor.map_comp] at key
   convert key.symm using 3 <;> rfl
 
+-- `backward.isDefEq.respectTransparency false`: this step sat inside the declared
+-- `layerInfResShiftInf_colim_δ_source_core` at `port-source`; extracted, it keeps the marker. The
+-- closing `inf_comm_δ` meets the change-of-group iso `layerInfResLeftIso` only up to
+-- `groupCohomologyIsoOfCompatiblePair` (verdict `restructured`: its `_hom` lemma is the API).
+set_option backward.isDefEq.respectTransparency false in
 /-- **V-side inflation-δ compatibility** (extracted from
 `layerInfResShiftInf_colim_δ_source_core`; the WholeU analog of
 `shiftUpFinite_δ_inflation_comm`, using the sub-quotient SES built from `h1`): the finite
@@ -854,6 +880,13 @@ theorem layerInfResShiftInf_colim_δ_source_core (B : Rep.{u, u, u} k G) (m : �
         ≫ (forgottenContCohomologyObjIso (m + 2) (contShiftUp.{u} B)).inv
         ≫ δ (contShiftUpShortComplex_shortExact B) (isDiscrete_contInd hB) (m + 2) (m + 3) rfl
         ≫ (forgottenContCohomologyObjIso (m + 3) B).hom := by
+  -- Length (≈85 lines, half of them comments): after extracting Step 1
+  -- (`continuousInf_contShiftUp_δ_eq`), the V-side inflation-δ step
+  -- (`layerInfResShiftInfApp_comp_δ`) and the target change of group
+  -- (`inflationMap_contLayerIso_inv_continuousInf`), what remains is the assembly: one
+  -- δ-bridge rewrite, the `relInvariantsDiscreteModelIso` cancellations of the reshaped bridge
+  -- (`hcancel`) and the `shiftLeftMoveBRHS` collapse. No construction is wrong; the strategy is
+  -- the direct reduction of the parent's per-layer goal, not circular.
   have : (V.obj.unop : Subgroup G).Normal := V.obj.unop.isNormal'
   have : (U : Subgroup G).Normal := U.isNormal'
   -- **Partial reduction (Session 1).** Expose the honest legs of both sides:
@@ -976,6 +1009,10 @@ theorem layerInfResShiftInf_colim_δ_source (B : Rep.{u, u, u} k G) (m : ℕ)
         ≫ δ (contShiftUpShortComplex_shortExact B) (isDiscrete_contInd hB) (m + 2) (m + 3) rfl
         ≫ (forgottenContCohomologyObjIso (m + 3) B).hom
         ≫ (layerInfResMidColimIso B (m + 3) U hB).inv := by
+  -- Length (≈55 lines, mostly comments): necessary — `colimit.hom_ext`, the three colimit legs
+  -- (`ι_colimMap`, `hL`, the API lemma `ι_layerInfResMidColimIso_hom`), then the extracted
+  -- per-layer core `layerInfResShiftInf_colim_δ_source_core`. Nothing further to extract;
+  -- strategy direct, not circular.
   -- **Machine-checked reduction** of the colimit identity to the h1V-free per-layer
   -- core `layerInfResShiftInf_colim_δ_source_core`.  We compute both sides leg-by-leg
   -- against the colimit `ι` over the layers `V ≤ U`: `ι_colimMap` peels the two

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.conjQuotientHom",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "existing API lemma `CFT.Foundations.conjQuotientHom_hom` (rfl) used by `rw` (after `conjQuotientFunctor_map`) in `errorLayerLeftEpiNatTrans_domain_square` instead of closing by defeq",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResRecColim: domain-square coefficient goal → see task notes"
+  }
+ ],
+ "reason": "`Rep.ofHom` of a functor image with a tactic intertwining proof (InflationRestriction debt task: 'not taggable, API route'); `conjQuotientHom_hom` is the API.",
+ "task": "port-profinitecohomology-l39-1",
+ "date": "2026-10-07"
+}

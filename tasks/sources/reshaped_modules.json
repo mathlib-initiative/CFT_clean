@@ -161,7 +161,7 @@
    "dropped_prefixes": []
   },
   "CFT/ProfiniteCohomology/ContinuousInfResRecColim.lean": {
-   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep); ported by port-profinitecohomology-l39-1: every hypothesis `IsZero ((continuousCohomology k ↥U i).obj (discreteModel …))` becomes `IsZero (continuousCohomology i (discreteModel …))`; `continuousInf X n U` → `continuousInf (discreteModel X) n (U : Subgroup G)`, `continuousInflationMap B n hle` → `continuousInflationMap (discreteModel B) n hle` (the reshaped cocone maps, as in the landed ContinuousInfResMidColimit); fixedRep → Rep.quotientToInvariants, les_δ → groupCohomology.δ, map_hom_congr → groupCohomology.map_congr (retirement map); no declaration dropped, statements otherwise unchanged",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},

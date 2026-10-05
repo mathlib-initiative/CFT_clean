@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.conjH1ChangeCoeff",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `CFT.Foundations.conjH1ChangeCoeff_hom_toLinearMap` (rfl: `LinearMap.id`), stated in ContinuousInfResRecColim.lean; `layerInfResRawInfl_one_eq_conjH1Change_comp` rewrites with it instead of `ext x; rfl`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResRecColim: domain-square coefficient goal (needs conjH1ChangeCoeff via `ext x; rfl`) → see task notes"
+  }
+ ],
+ "reason": "`Rep.ofHom ⟨LinearMap.id, _⟩`, the identity coefficient: its `_hom_toLinearMap` lemma is the API.",
+ "task": "port-profinitecohomology-l39-1",
+ "date": "2026-10-07"
+}

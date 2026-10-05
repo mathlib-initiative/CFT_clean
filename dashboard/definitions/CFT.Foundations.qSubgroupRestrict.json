@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.qSubgroupRestrict",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "existing API lemma `CFT.Foundations.qSubgroupRestrict_coe` (rfl, @[simp]) used by `rw` together with `layerInfResRangeMap_coe` instead of `ext s; rfl`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResRecColim: domain-square group goal (needs qSubgroupRestrict via `ext s; rfl`) → see task notes"
+  }
+ ],
+ "reason": "A `MonoidHom` literal `s ↦ ⟨q s, _⟩`: the coercion lemma `qSubgroupRestrict_coe` is the intended API.",
+ "task": "port-profinitecohomology-l39-1",
+ "date": "2026-10-07"
+}

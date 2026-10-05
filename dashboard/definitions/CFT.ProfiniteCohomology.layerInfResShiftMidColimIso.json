@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResShiftMidColimIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResRecColim: `layerInfResShiftInf_colim_intertwine` hidden `ours` → OK"
+  }
+ ],
+ "reason": "Transparent wrapper: `colim.mapIso (layerInfResShiftδNatIso …) ≪≫ (contShiftUpLayerδColimIso …).symm`, an iso composite of named isos.",
+ "task": "port-profinitecohomology-l39-1",
+ "date": "2026-10-07"
+}

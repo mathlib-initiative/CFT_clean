@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.WholeU.contShiftUpFiniteShiftLeftNatIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `WholeU.contShiftUpFiniteShiftLeftNatIso_hom_app` (rfl, @[simp]) added after the definition in ContinuousInfResShiftLayerLeftMatchWholeU.lean (twin of the landed `contShiftUpFiniteShiftLeftNatIso_hom_app`); `layerInfResShiftInf_colim_δ_source` rewrites with it (`rw`) instead of `simp only [WholeU.contShiftUpFiniteShiftLeftNatIso, NatIso.ofComponents_hom_app]`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResRecColim: `layerInfResShiftInf_colim_δ_source` hidden `ours` (needs WholeU.contShiftUpFiniteShiftLeftNatIso) → OK"
+  }
+ ],
+ "reason": "`NatIso.ofComponents` with a substantive naturality proof: the component lemma is the intended API (same verdict as the non-WholeU twin, task port-profinitecohomology-l38-1).",
+ "task": "port-profinitecohomology-l39-1",
+ "date": "2026-10-07"
+}

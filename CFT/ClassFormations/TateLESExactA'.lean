@@ -108,12 +108,17 @@ private theorem squareι_aux {C : Type*} [Category C]
   rw [← Category.assoc lirinv π₁ coeff, hb]
   exact hd.symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Profinite ↔ finite-layer-limit identification for the `A'` node**
 (blueprint `\label{cf:tate-les-lc}`(i), `n ≤ -2`).  The profinite short complex
 `tateLESComplexA'` (`Θⁿ(G,A'') →ᵟ Θⁿ⁺¹(G,A') →ⁱ Θⁿ⁺¹(G,A)`) is isomorphic to the
 cofiltered finite-layer limit short complex of `tateLESA'LimitExact`. -/
 -- blueprint.tex cf:tate-les-lc (i) (profinite/limit identification at the `A'` node, n ≤ -2)
+-- Long proof (≈80 lines, PORT_STANDARD rule 7).  Necessary? Yes in content: three
+-- flexibility isos, three cofinality isos and two commuting squares.  The square algebra
+-- is already extracted (`squareδ_aux`, `squareδcomm_aux`, `squareι_aux` above); the bulk of the
+-- remaining length is the explicit argument lists of the `unTate*` diagrams.  Strategy: the
+-- blueprint's identification of the profinite complex with the finite-layer limit complex;
+-- not circular (`tateLESA'LimitExact` is proved independently in `TateLESExactA'Limit`).
 noncomputable def tateLESA'Iso (A' A A'' : Rep k G) (i : A' ⟶ A) (j : A ⟶ A'')
     (hij : i ≫ j = 0)
     (hexact : Function.Exact i.hom.toLinearMap j.hom.toLinearMap)

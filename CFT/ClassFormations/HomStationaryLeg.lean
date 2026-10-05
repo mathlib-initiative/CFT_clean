@@ -90,6 +90,14 @@ cohomological vanishing is assembled from it in
 `isZero_tateCohomology_ihom_trivialFree`. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1; `Hom(A^V,C^V) ≅ (C^V)^{rk A}` at a
 -- trivial-action layer) / tn:nakayama-tate (formation axiom (I), Hom form)
+-- Long proof (≈88 lines, PORT_STANDARD rule 7).  Necessary? Mostly: it writes down a
+-- `Bicone` by hand — two families of equivariant maps (evaluation at a basis vector and the
+-- rank-one inclusions), each with its `isIntertwining'` obligation, then `ι_π` and the total
+-- identity.  General lemma to extract? The basis-completeness step `hbasis`
+-- (`∑ j, smulRight (b.coord j) (ψ (b j)) = ψ`) is the only reusable piece and has one user;
+-- the decomposition of `Rep.ihom` of a trivial free module is not in Mathlib, so no
+-- construction here is wrong.  Strategy: direct and not circular; a route through
+-- `Rep.ihom` preserving biproducts would need that preservation lemma first (not available).
 noncomputable def ihomTrivialFreeBiprodIso {k : Type} [CommRing k] [StrongRankCondition k]
     {H : Type} [Group H]
     (A' C' : Rep k H) [Module.Finite k A'] [Module.Free k A']
@@ -285,6 +293,12 @@ Proof route: for `V ⊆ U₀`, `V` acts trivially on `A` too, so
 `H¹(G ⧸ U₀, Hom(A,C)^{U₀}) ⟶ H¹(G ⧸ V, Hom(A,C)^V)` to be an isomorphism. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1; inflation transitions from a
 -- trivial-action layer are isos) + foundations:inf-res
+-- Long proof (≈80 lines, PORT_STANDARD rule 7).  Necessary? Yes: inflation–restriction,
+-- the coefficient identification `homFixedRepIso`, the Tate↔ordinary bridge and the
+-- class-module axiom each contribute a step, plus the triviality of the `U₀/V`-action on
+-- `A^V`.  Extraction: the f.g.-free property of `A^V` (≈30 lines) was extracted as
+-- `finite_free_quotientToInvariants`; the remaining blocks (`coeffIso`, `htrivRes`) are
+-- specific to this layer.  Strategy: the blueprint's route, not circular.
 theorem homStationaryTransitionIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]
     (hA : IsDiscrete A) {C : Rep ℤ G} (fm : FormationModule C)
     (U₀ : OpenNormalSubgroup G)
@@ -369,7 +383,7 @@ theorem homStationaryTransitionIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module
     fm.isClassModule_fixed (V.unop).toOpenSubgroup
   have hC'zero :
       IsZero (tateCohomology (Rep.res H.subtype (Rep.quotientToInvariants C Vsub)) 1) :=
-    (hcm H).1
+    ((CFT.TateNakayama.isClassModule_iff _).mp hcm H).1
   exact isZero_tateCohomology_ihom_trivialFree
     (Rep.res H.subtype (Rep.quotientToInvariants A Vsub))
     (Rep.res H.subtype (Rep.quotientToInvariants C Vsub)) htrivRes hC'zero
@@ -385,6 +399,10 @@ an isomorphism (`homStationaryTransitionIso`), the filtered colimit
 cocone leg `colimit.ι (finiteLayerSystem (Hom(A,C)) 1) (op U₀)` is an
 isomorphism. -/
 -- blueprint.tex cf:nakayama-tate-profinite (i = 1; stationary filtered colimit)
+-- Long proof (≈45 lines, PORT_STANDARD rule 7).  It was ≈83: the hand-built colimit cocone
+-- over the initial layer was replaced by Mathlib's `isIso_ι_of_isInitial`.  What remains is
+-- the initial object of the `V ≤ U₀` subcategory, invertibility of all its transitions and
+-- the cofinality transfer; no further general lemma, not circular.
 theorem homColimitLegIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ A]
     (hA : IsDiscrete A) {C : Rep ℤ G} (fm : FormationModule C)
     (U₀ : OpenNormalSubgroup G)
@@ -409,57 +427,19 @@ theorem homColimitLegIso (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free ℤ 
   have hiso : ∀ Y, IsIso (mid.map (hinit.to Y)) := fun Y =>
     homStationaryTransitionIso A hA fm U₀ htriv
       ((layerInfResIndex U₀).ι.map (hinit.to Y))
-  -- Explicit colimit cocone of `mid` with apex `mid.obj j₀`, legs `inv (j₀ ⟶ Y)`.
-  -- Since `j₀` is initial and all its outgoing legs are isos, this is a colimit
-  -- whose leg at `j₀` is the identity.
-  let c : Cocone mid :=
-    { pt := mid.obj j₀
-      ι :=
-      { app := fun Y => @inv _ _ _ _ (mid.map (hinit.to Y)) (hiso Y)
-        naturality := by
-          intro X Y g
-          have := hiso X; have := hiso Y
-          have key : mid.map (hinit.to X) ≫ mid.map g = mid.map (hinit.to Y) := by
-            rw [← Functor.map_comp, hinit.hom_ext (hinit.to X ≫ g) (hinit.to Y)]
-          change mid.map g ≫ (@inv _ _ _ _ (mid.map (hinit.to Y)) (hiso Y))
-              = (@inv _ _ _ _ (mid.map (hinit.to X)) (hiso X)) ≫ 𝟙 _
-          rw [Category.comp_id, IsIso.comp_inv_eq, IsIso.eq_inv_comp]
-          exact key } }
-  have hc : IsColimit c :=
-    { desc := fun s => s.ι.app j₀
-      fac := by
-        intro s Y
-        have := hiso Y
-        have hs : mid.map (hinit.to Y) ≫ s.ι.app Y = s.ι.app j₀ := by
-          have hnat := s.ι.naturality (hinit.to Y)
-          simp only [Functor.const_obj_map] at hnat
-          exact hnat
-        change (@inv _ _ _ _ (mid.map (hinit.to Y)) (hiso Y)) ≫ s.ι.app j₀ = s.ι.app Y
-        rw [IsIso.inv_comp_eq]
-        exact hs.symm
-      uniq := by
-        intro s m hm
-        have := hiso j₀
-        have hid : mid.map (hinit.to j₀) = 𝟙 _ := by
-          rw [hinit.hom_ext (hinit.to j₀) (𝟙 j₀)]; exact mid.map_id j₀
-        have hj : (@inv _ _ _ _ (mid.map (hinit.to j₀)) (hiso j₀)) ≫ m = s.ι.app j₀ := hm j₀
-        rw [IsIso.inv_comp_eq] at hj
-        rw [hid, Category.id_comp] at hj
-        exact hj }
-  -- Transfer iso-ness from the explicit cocone to `colimit.ι mid j₀`.
-  have hEq : colimit.ι mid j₀ ≫
-      (IsColimit.coconePointUniqueUpToIso (colimit.isColimit mid) hc).hom = c.ι.app j₀ :=
-    IsColimit.comp_coconePointUniqueUpToIso_hom (colimit.isColimit mid) hc j₀
-  have := hiso j₀
-  have hcapp : IsIso (c.ι.app j₀) := by
-    change IsIso (@inv _ _ _ _ (mid.map (hinit.to j₀)) (hiso j₀))
+  -- Hence every transition of `mid` is an iso: `g = (j₀ ⟶ X)⁻¹ ≫ (j₀ ⟶ Y)`.
+  have hall : ∀ (X Y : LayerInfResIndexCat U₀) (g : X ⟶ Y), IsIso (mid.map g) := by
+    intro X Y g
+    have := hiso X
+    have := hiso Y
+    have key : mid.map (hinit.to X) ≫ mid.map g = mid.map (hinit.to Y) := by
+      rw [← Functor.map_comp, hinit.hom_ext (hinit.to X ≫ g) (hinit.to Y)]
+    rw [← IsIso.eq_inv_comp] at key
+    rw [key]
     infer_instance
-  have : IsIso (colimit.ι mid j₀ ≫
-      (IsColimit.coconePointUniqueUpToIso (colimit.isColimit mid) hc).hom) := by
-    rw [hEq]; exact hcapp
-  have hmidleg : IsIso (colimit.ι mid j₀) :=
-    IsIso.of_isIso_comp_right (colimit.ι mid j₀)
-      (IsColimit.coconePointUniqueUpToIso (colimit.isColimit mid) hc).hom
+  -- A colimit over an index category with an initial object and invertible transitions is
+  -- computed by the leg at that object (Mathlib's `isIso_ι_of_isInitial`).
+  have hmidleg : IsIso (colimit.ι mid j₀) := isIso_ι_of_isInitial hinit mid
   -- Cofinality (`layerInfResIndex_ι_final`): the colimit leg over the full index
   -- category at `op U₀` factors through the cofinal one, so it is an iso too.
   have hbridge : colimit.ι (finiteLayerSystem ((Rep.ihom A).obj C) 1) (Opposite.op U₀)

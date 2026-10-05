@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.fundamentalClassLayer",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemmas in the defining module CFT/ClassFormations/InvMap.lean: `fundamentalClassLayer_eq` (`:= rfl`, rfl-api), `invLayer_fundamentalClassLayer` (`inv_{G/U}(γ_U) = ⟨cyclicGen [G:U], _⟩`) and `zmultiples_fundamentalClassLayer` (γ_U generates); the three consumers rewrite with them instead of `simp only [fundamentalClassLayer, …]` / defeq through the body",
+   "outcome": "seam removed from fundamentalClassLayer_isFundamental, inflationMap_fundamentalClassLayer, invLayer_eq_tateNakayamaInv",
+   "evidence": "seamcheck CFT.ClassFormations.InvMap: .lake/seams.json (before) needs_ours [fundamentalClassLayer] on 3 theorems; .lake/seams2.json (after) needs_ours = [] on every theorem"
+  }
+ ],
+ "reason": "Not a wrapper: `(invLayer A fm U).symm ⟨cyclicGen _, _⟩` is a chosen element; its interface is the value of `invLayer` on it, which the API lemmas state",
+ "task": "port-classformations-l44-3",
+ "date": "2026-10-02"
+}

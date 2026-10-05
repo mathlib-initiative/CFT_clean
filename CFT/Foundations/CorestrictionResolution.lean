@@ -171,7 +171,15 @@ with naturality of the internal-hom natural transformation `internalHom.flip.map
 against the standard augmentation `ε`. -/
 theorem standardAug_naturality {A B : Rep k G} (φ : A ⟶ B) :
     standardAug A ≫ (standardCochainMap φ).f 0 = φ ≫ standardAug B := by
-  have hnat := ((MonoidalClosed.internalHom (C := Rep k G)).flip.map φ).naturality
+  -- Naturality of `internalHom.flip.map φ` against `ε.op`, stated at the goal's spelling
+  -- `(Rep.standardComplex k G).op.X 0` of the source object so that `rw` fires.
+  have hnat : (MonoidalClosed.internalHom.flip.obj A).map (Rep.standardComplex.ε k G).op ≫
+        ((MonoidalClosed.internalHom (C := Rep k G)).flip.map φ).app
+          ((Rep.standardComplex k G).op.X 0)
+      = ((MonoidalClosed.internalHom (C := Rep k G)).flip.map φ).app
+          (Opposite.op (Rep.trivial k G k)) ≫
+        (MonoidalClosed.internalHom.flip.obj B).map (Rep.standardComplex.ε k G).op :=
+    ((MonoidalClosed.internalHom (C := Rep k G)).flip.map φ).naturality
       (Rep.standardComplex.ε k G).op
   have hunit := (MonoidalClosed.unitNatIso (C := Rep k G)).hom.naturality φ
   -- Naturality of the unit iso against `φ` (defeq: `unitIsoSelf.inv = unitNatIso.hom.app`).
@@ -183,7 +191,7 @@ theorem standardAug_naturality {A B : Rep k G} (φ : A ⟶ B) :
     exact hunit.symm
   rw [standardCochainMap_f, standardAug, standardAug, Category.assoc]
   simp only [ihomInto]
-  erw [hnat, ← Category.assoc, hkey, Category.assoc]
+  rw [hnat, ← Category.assoc, hkey, Category.assoc]
 
 /-! ### `H`-side (restricted) coefficient functoriality
 
@@ -361,7 +369,6 @@ This packages the standard resolution `0 → A → X^0 → X^1 → ⋯` (from
 `G`-acyclicity of each term `X^n = Map(G^{n+1}, A)` (an induced module). -/
 
 -- blueprint.tex foundations:cor ("Build" remark) / foundations:ind-acyclic (Prop. 1.10)
-set_option backward.isDefEq.respectTransparency false in
 /-- **The standard-resolution terms are induced.** The degree-`m` term
 `X^m = (Rep.ihom (k[G^{m+1}])).obj A = Map(G^{m+1}, A)` (with `k[G^{m+1}] =
 Rep.ofMulAction k G (Fin (m+1) → G)`, `X^m` defeq the internal hom into `A`) is an
@@ -381,9 +388,12 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
   set X : Rep k G := Rep.ofMulAction k G (Fin (m + 1) → G) with hX
   -- `W = Map(G^m, A)` with the pointwise `A`-action (trivial on the `G^m`-argument).
   let Wρ : Representation k G ((Fin m → G) → A.V) :=
-    { toFun := fun g => (A.ρ g).compLeft (Fin m → G)
-      map_one' := by ext φ i; simp [LinearMap.compLeft]
-      map_mul' := fun g h => by ext φ i; simp [LinearMap.compLeft] }
+    { toFun := fun g =>
+        { toFun := fun φ i => A.ρ g (φ i)
+          map_add' := fun _ _ => by ext; simp
+          map_smul' := fun _ _ => by ext; simp }
+      map_one' := by ext φ i; simp
+      map_mul' := fun g h => by ext φ i; simp }
   let W : Rep k G := Rep.of Wρ
   refine ⟨W, ⟨?_⟩⟩
   -- The packing/unpacking `G`-set bijection `G × G^m ≅ G^{m+1}`.
@@ -408,6 +418,8 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
       (by
         refine LinearMap.ext fun y => ?_
         funext σ w
+        rw [LinearMap.comp_apply]
+        simp only [invF, LinearMap.comp_apply, LinearMap.lcomp_apply']
         change (Finsupp.llift A.V k k (Fin (m + 1) → G) (Ymap y))
               (Finsupp.single (pk σ w) 1) = y σ w
         rw [Finsupp.llift_apply, Finsupp.lift_apply,
@@ -426,6 +438,8 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
           refine Fin.cases ?_ (fun i => ?_) j
           · rw [hpk]; simp [Fin.cons_zero]
           · rw [hpk]; simp [Fin.cons_succ, mul_inv_cancel_left]
+        rw [LinearMap.comp_apply]
+        simp only [invF, LinearMap.comp_apply, LinearMap.lcomp_apply']
         change ((Finsupp.llift A.V k k (Fin (m + 1) → G)) (Ymap (toF φ))).comp
             (MonoidAlgebra.coeffLinearEquiv k).toLinearMap = φ
         rw [hY]
@@ -451,7 +465,7 @@ theorem isInduced_ihom_standardX (A : Rep.{u} k G) (m : ℕ) :
     · simp [Fin.cons_zero]
     · simp [Fin.cons_succ, mul_assoc]
   change (E (((Rep.ihom X).obj A).ρ g φ)) σ w = (indRep W g (E φ)) σ w
-  rw [hE]
+  refine (hE _ σ w).trans ?_
   change A.ρ g (φ (X.ρ g⁻¹ (MonoidAlgebra.single (pk σ w) 1))) = _
   have hXρ : X.ρ g⁻¹ (MonoidAlgebra.single (pk σ w) 1)
       = MonoidAlgebra.single (pk (g⁻¹ * σ) w) 1 := by
@@ -500,6 +514,10 @@ noncomputable def stdAcyclicResolution (A : Rep k G) : AcyclicResolution A where
   exact_succ := fun m => standardCochain_exactAt A (m + 1) (by omega)
   acyclic := fun m n => isZero_groupCohomology_standardCochain A m n
 
+/-- The augmentation of `stdAcyclicResolution A` is `standardAug A`. -/
+@[simp] theorem stdAcyclicResolution_aug (A : Rep k G) :
+    (stdAcyclicResolution A).aug = standardAug A := rfl
+
 -- blueprint.tex foundations:cor ("Build" remark) / foundations:acyclic-resolution
 /-- The **`G`-side acyclic-resolution isomorphism** `Hⁿ(G, A) ≅ Hⁿ((X^•)^G)`,
 obtained by specialising `AcyclicResolution.acyclicResolutionCohomologyIso` to
@@ -535,6 +553,7 @@ termwise short-exactness is `standardCochain_termwise_shortExact`; augmentation
 compatibility is `standardAug_naturality`.  By construction `R₁ = stdAcyclicResolution A`
 and `R₃ = stdAcyclicResolution (shiftUp A)`, so the corresponding
 `acyclicResolutionCohomologyIso` are definitionally `stdAcyclicResolutionCohomologyIso`. -/
+@[implicit_reducible]
 noncomputable def stdShiftUpAcyclicResolutionSES (A : Rep k G) :
     AcyclicResolutionSES (k := k) (G := G) where
   X := shiftUpShortComplex A
@@ -611,6 +630,11 @@ noncomputable def resHAcyclicResolution : AcyclicResolution (Rep.res H.subtype A
       (standardCochain_exactAt A (m + 1) (by omega))
   acyclic := fun m n => isZero_groupCohomology_res_standardCochain A H m n
 
+/-- The augmentation of `resHAcyclicResolution A H` is the restriction of
+`standardAug A`. -/
+@[simp] theorem resHAcyclicResolution_aug :
+    (resHAcyclicResolution A H).aug = (Rep.resFunctor H.subtype).map (standardAug A) := rfl
+
 -- blueprint.tex foundations:cor ("Build" remark) / foundations:acyclic-resolution
 /-- The **`H`-side acyclic-resolution isomorphism** `Hⁿ(H, Res^G_H A) ≅
 Hⁿ((X^•)^H)`, obtained by specialising
@@ -643,6 +667,7 @@ locally irreducible every `δ_fp ≫ standardNormHomologyMap` junction in the δ
 paste of `standardNormCohomologyMap_comm_δ` reduces by cheap congruence on the
 coefficient argument instead of the multi-million-heartbeat
 `mapHomologicalComplex (F ⋙ G) ≡ F.mapHC ⋙ G.mapHC` `whnf`. -/
+@[implicit_reducible]
 noncomputable def standardFixedPointsH : CochainComplex (ModuleCat k) ℕ :=
   (resHAcyclicResolution A H).fixedPoints
 
@@ -650,6 +675,7 @@ noncomputable def standardFixedPointsH : CochainComplex (ModuleCat k) ℕ :=
 /-- The **`G`-fixed-point complex** `(X^•)^G` of the standard resolution, obtained
 by applying `Rep.invariantsFunctor k G` termwise to `X^•(G, A) = standardCochain A`.
 -/
+@[implicit_reducible]
 noncomputable def standardFixedPointsG : CochainComplex (ModuleCat k) ℕ :=
   (stdAcyclicResolution A).fixedPoints
 
@@ -685,6 +711,11 @@ theorem standardNormChainMap_f (n : ℕ) :
     (standardNormChainMap H A).f n = standardNorm H A n :=
   rfl
 
+/-- The termwise norm `standardNorm` is `corNorm` on the degree-`n` term. -/
+theorem standardNorm_eq (n : ℕ) :
+    standardNorm H A n = ModuleCat.ofHom (corNorm ((standardCochain A).X n) H) :=
+  rfl
+
 /-! ## The induced map on homology -/
 
 -- blueprint.tex foundations:cor ("Build" remark: induced map `H^n((X^•)^H) → H^n((X^•)^G)`)
@@ -704,7 +735,6 @@ open CategoryTheory.Limits
 variable {A : Rep k G} (R : AcyclicResolution A)
 
 -- blueprint.tex foundations:acyclic-resolution (degree-0 base iso through the augmentation)
-set_option backward.isDefEq.respectTransparency false in
 /-- **Key degree-0 identity for `fixedPointsHomologyZeroIso`.** Post-composing the
 degree-0 base isomorphism `fixedPointsHomologyZeroIso` with the invariants image of
 the augmentation `F(aug) : F(A) → F(Y⁰)` (`F = Rep.invariantsFunctor k G`) recovers
@@ -712,42 +742,12 @@ the canonical inclusion `iCycles 0 : cycles → F(Y⁰)`.  Concretely: through t
 iso the degree-0 cycles are `F(ker d⁰)`, and the augmentation identifies `ker d⁰ ≅ A`
 (`augKernelIso`), so `augKernelIso.hom ≫ aug = kernel.ι d⁰`.  This is the heart of
 the naturality of `fixedPointsHomologyZeroIso` through any degree-0 map that commutes
-with the augmentation. -/
+with the augmentation.  It is the same statement as
+`AcyclicResolution.homologyπ_fixedPointsHomologyZeroIso_hom_aug`, which proves it. -/
 private lemma homologyπ_fixedPointsHomologyZeroIso_hom_aug :
     R.fixedPoints.homologyπ 0 ≫ R.fixedPointsHomologyZeroIso.hom ≫
-      (Rep.invariantsFunctor k G).map R.aug = R.fixedPoints.iCycles 0 := by
-  have hprev : (ComplexShape.up ℕ).prev 0 = 0 := by simp
-  have hnext : (ComplexShape.up ℕ).next 0 = 1 := by simp
-  have hf : (R.fixedPoints.sc' 0 0 1).f = 0 := by
-    change (Rep.invariantsFunctor k G).map (R.Y.d 0 0) = 0
-    rw [R.Y.shape 0 0 (by simp), Functor.map_zero]
-  have hgd : (R.fixedPoints.sc' 0 0 1).g
-      = (Rep.invariantsFunctor k G).map (R.Y.d 0 1) := rfl
-  have haug : R.augKernelIso.hom ≫ R.aug = kernel.ι (R.Y.d 0 1) := by
-    have := R.aug_mono
-    have h := IsLimit.conePointUniqueUpToIso_hom_comp
-        (kernelIsKernel (R.Y.d 0 1)) R.exact_zero.fIsKernel WalkingParallelPair.zero
-    simp only [Fork.app_zero_eq_ι, Fork.ι_ofι] at h
-    exact h
-  change R.fixedPoints.homologyπ 0 ≫
-      (R.fixedPoints.homologyIsoSc' 0 0 1 hprev hnext ≪≫
-        ((R.fixedPoints.sc' 0 0 1).asIsoHomologyπ hf).symm ≪≫
-          (R.fixedPoints.sc' 0 0 1).cyclesIsoKernel ≪≫
-            (PreservesKernel.iso (Rep.invariantsFunctor k G) (R.Y.d 0 1)).symm ≪≫
-              (Rep.invariantsFunctor k G).mapIso R.augKernelIso).hom ≫
-        (Rep.invariantsFunctor k G).map R.aug = R.fixedPoints.iCycles 0
-  simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Category.assoc]
-  rw [HomologicalComplex.π_homologyIsoSc'_hom_assoc,
-    ShortComplex.homologyπ_comp_asIsoHomologyπ_inv_assoc]
-  rw [← Functor.map_comp, haug]
-  erw [PreservesKernel.iso_inv_ι]
-  have h2 : (R.fixedPoints.sc' 0 0 1).cyclesIsoKernel.hom ≫
-      kernel.ι ((Rep.invariantsFunctor k G).map (R.Y.d 0 1))
-      = (R.fixedPoints.sc' 0 0 1).iCycles := by
-    rw [(R.fixedPoints.sc' 0 0 1).cyclesIsoKernel_hom]
-    exact kernel.lift_ι _ _ _
-  rw [h2]
-  exact HomologicalComplex.cyclesIsoSc'_hom_iCycles _ _ _ _ _ _
+      (Rep.invariantsFunctor k G).map R.aug = R.fixedPoints.iCycles 0 :=
+  AcyclicResolution.homologyπ_fixedPointsHomologyZeroIso_hom_aug R
 
 end AuxAgreement
 
@@ -792,7 +792,8 @@ theorem standardNormHomologyMap_zero_eq_corNorm :
     standardNormChainMap H A
   -- The invariants image of the `G`-augmentation `standardAug A`; it is a mono
   -- because `standardAug A` is mono and `invariantsFunctor k G` preserves limits.
-  have : Mono (stdAcyclicResolution A).aug := standardAug_mono A
+  have : Mono (stdAcyclicResolution A).aug := by
+    rw [stdAcyclicResolution_aug]; exact standardAug_mono A
   set m := (Rep.invariantsFunctor k G).map (stdAcyclicResolution A).aug with hm
   have : Mono m := by
     rw [hm]; exact (Rep.invariantsFunctor k G).map_mono _
@@ -802,10 +803,10 @@ theorem standardNormHomologyMap_zero_eq_corNorm :
   have keyH := homologyπ_fixedPointsHomologyZeroIso_hom_aug (resHAcyclicResolution A H)
   -- Naturality of the norm through the augmentation `standardAug A`.
   have hcompat := corNorm_naturality H (standardAug A)
-  have hf0 : ψ.f 0 = ModuleCat.ofHom (corNorm ((standardCochain A).X 0) H) := rfl
+  have hf0 : ψ.f 0 = ModuleCat.ofHom (corNorm ((standardCochain A).X 0) H) :=
+    (standardNormChainMap_f H A 0).trans (standardNorm_eq H A 0)
   have hmeq : (Rep.invariantsFunctor k G).map (standardAug A) = m := rfl
-  have hRHaug : (resHAcyclicResolution A H).aug
-      = (Rep.resFunctor H.subtype).map (standardAug A) := rfl
+  have hRHaug := resHAcyclicResolution_aug A H
   -- The key naturality square through the two base isos.
   have hE : HomologicalComplex.homologyMap ψ 0 ≫
         (stdAcyclicResolution A).fixedPointsHomologyZeroIso.hom
@@ -852,8 +853,24 @@ theorem standardNormHomologyMap_zero_eq_corNorm :
     (fun x => (resHAcyclicResolution A H).fixedPointsHomologyZeroIso.inv ≫ x) hE
   exact hfin.trans (Iso.inv_hom_id_assoc _ _)
 
+omit [Finite (G ⧸ H)] in
+/-- The degree-`0` `H`-side acyclic-resolution isomorphism factors as
+`groupCohomology.H0Iso ≪≫ fixedPointsHomologyZeroIso.symm` (the `0` branch of
+`acyclicResolutionCohomologyIso`). -/
+theorem resHAcyclicResolutionCohomologyIso_zero_hom :
+    (resHAcyclicResolutionCohomologyIso A H 0).hom
+      = (groupCohomology.H0Iso (Rep.res H.subtype A)).hom ≫
+          (resHAcyclicResolution A H).fixedPointsHomologyZeroIso.inv := rfl
+
+/-- The degree-`0` `G`-side acyclic-resolution isomorphism factors as
+`groupCohomology.H0Iso ≪≫ fixedPointsHomologyZeroIso.symm` (the `0` branch of
+`acyclicResolutionCohomologyIso`). -/
+theorem stdAcyclicResolutionCohomologyIso_zero_hom :
+    (stdAcyclicResolutionCohomologyIso A 0).hom
+      = (groupCohomology.H0Iso A).hom ≫
+          (stdAcyclicResolution A).fixedPointsHomologyZeroIso.inv := rfl
+
 -- blueprint.tex foundations:cor ("Build" remark: agreement in degree 0, both sides = N_{G/H})
-set_option backward.isDefEq.respectTransparency false in
 /-- **Corestriction agreement in degree 0.** The `n = 0` instance of the agreement
 square `cor_eq_standardNormHomologyMap`: both sides equal the norm
 `N_{G/H} : (Res^G_H A)^H → Aᴳ` (`corNorm`).  The degree-0 acyclic-resolution isos
@@ -866,12 +883,8 @@ theorem cor_eq_standardNormHomologyMap_zero :
       = cor A H 0 ≫ (stdAcyclicResolutionCohomologyIso A 0).hom := by
   have keyA := standardNormHomologyMap_zero_eq_corNorm A H
   have hcz := cor_zero A H
-  have hR : (resHAcyclicResolutionCohomologyIso A H 0).hom
-      = (groupCohomology.H0Iso (Rep.res H.subtype A)).hom ≫
-          (resHAcyclicResolution A H).fixedPointsHomologyZeroIso.inv := rfl
-  have hG : (stdAcyclicResolutionCohomologyIso A 0).hom
-      = (groupCohomology.H0Iso A).hom ≫
-          (stdAcyclicResolution A).fixedPointsHomologyZeroIso.inv := rfl
+  have hR := resHAcyclicResolutionCohomologyIso_zero_hom A H
+  have hG := stdAcyclicResolutionCohomologyIso_zero_hom A
   -- From `keyA`, cancelling the iso `fixedPointsHomologyZeroIso.hom`.
   have step1 : (resHAcyclicResolution A H).fixedPointsHomologyZeroIso.inv ≫
         standardNormHomologyMap H A 0
@@ -930,6 +943,7 @@ identifies `Hⁿ(G, A)` with `Hⁿ((X^•)^G)`.  By the agreement statement
 `cor_eq_standardNormHomologyMap` this equals `cor A H n`, but it is stated
 intrinsically here so that its δ-compatibility can be proved on the
 resolution/norm side. -/
+@[implicit_reducible]
 noncomputable def standardNormCohomologyMap (n : ℕ) :
     groupCohomology (Rep.res H.subtype A) n ⟶ groupCohomology A n :=
   (resHAcyclicResolutionCohomologyIso A H n).hom ≫ standardNormHomologyMap H A n
@@ -964,6 +978,7 @@ By construction `R₁ = resHAcyclicResolution A H` and
 `AcyclicResolution.acyclicResolutionCohomologyIso`s of `R₁` / `R₃` are
 definitionally `resHAcyclicResolutionCohomologyIso A H` /
 `resHAcyclicResolutionCohomologyIso (shiftUp A) H`. -/
+@[implicit_reducible]
 noncomputable def resHShiftUpAcyclicResolutionSES :
     AcyclicResolutionSES (k := k) (G := (H : Subgroup G)) where
   X := (shiftUpShortComplex A).map (Rep.resFunctor H.subtype)
@@ -1135,7 +1150,6 @@ theorem standardNormCohomologyMap_comm_δ_hH (n : ℕ) :
     resHShiftUpAcyclicResolutionSES_R₃_cohomologyIso_hom] at h
   exact h
 
-set_option backward.isDefEq.respectTransparency false in
 /-- G-side δ-naturality (`stdShiftUp_δ_naturality`), rearranged to move the G-side
 connecting map `δ_fp_G` past `stdAcyclicResolutionCohomologyIso`.  The `G`-side
 `(shiftUpShortComplex A).Xᵢ ≡ A / shiftUp A` congruences are cheap enough at the

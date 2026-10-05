@@ -497,6 +497,13 @@
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},
    "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResShiftLayerLeftMatch.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypotheses h1V/h1V'/h1U/h1 of shiftLeftMoveBLHSStep_infl_naturality, contShiftUpFiniteShiftLeftIso_hom_eq and contShiftUpFiniteShiftLeftNatIso are `IsZero ((continuousCohomology k ↥V 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))` (as the landed ContinuousInfResShiftLayerLeftComponent, whose shiftLeftMoveBLHSStep they feed), nothing else changed; added by port-profinitecohomology-l37-1",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
   }
  },
  "new_modules": {}

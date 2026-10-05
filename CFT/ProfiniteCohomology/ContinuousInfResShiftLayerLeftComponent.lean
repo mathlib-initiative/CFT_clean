@@ -517,6 +517,7 @@ theorem shiftLeftMoveBLHSStep_hom {V U : Subgroup G} [V.Normal] [U.Normal]
           (shiftLeftMoveBLHSStepSES B h m hVc hVopen hUc hUopen hB h1V h1U) (m + 2) (m + 3) rfl :=
   rfl
 
+@[implicit_reducible]
 noncomputable def shiftLeftMoveBLHS {V U : Subgroup G} [V.Normal] [U.Normal]
     (h : V ≤ U) (m : ℕ)
     (hVc : IsClosed (V : Set G)) (hVopen : IsOpen (V : Set G))
@@ -545,6 +546,7 @@ noncomputable def shiftLeftMoveBLHS {V U : Subgroup G} [V.Normal] [U.Normal]
     ≪≫ shiftLeftMoveBLHSStep B h m hVc hVopen hUc hUopen hB h1V h1U
     ≪≫ layerInfResLeftIso (A := B) h (m + 3)
 
+@[implicit_reducible]
 noncomputable def shiftLeftMoveB {V U : Subgroup G} [V.Normal] [U.Normal]
     (h : V ≤ U) (m : ℕ)
     (hVc : IsClosed (V : Set G)) (hVopen : IsOpen (V : Set G))
@@ -581,6 +583,7 @@ the sub-quotient change of group `shiftLeftMoveA` followed by the dimension-shif
 `contShiftUpFiniteShiftLayerNatIso`.  The identification is genuinely only at the
 cohomology level; no fake coefficient-level iso is introduced. -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) / foundations:dim-shift / foundations:les
+@[implicit_reducible]
 noncomputable def contShiftUpFiniteShiftLeftIso (m : ℕ) (U : OpenNormalSubgroup G)
     (V : LayerInfResIndexCat U) (hB : IsDiscrete B)
     (h1V : IsZero (continuousCohomology 1

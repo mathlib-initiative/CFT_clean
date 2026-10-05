@@ -711,6 +711,13 @@
   ],
   "note": "Uncaptured row (unminimised trace): after tagging errorLayerΦ / layerInfResRawInflΦ / layerRangeInflMapΦ / uSideInflationMapΦ / uSideLayerValueΦ / uSideColimDiagramΦ the only `ours` constants left are finiteGroupCohomologyIso, finiteContCochainComplexIso and homogInhomogCochainIso, all with verdict api-lemma (dashboard/definitions/). Exact mirror of the declared ContinuousInfResErrorLayerColim::errorLayerModuleIsoObj_naturality: the proof's `hL`/`hR` `rfl` steps identify the forgotten error-layer transition with layerInfResRawInflΦ and the u-side transition with uSideInflationMapΦ (port-source's proof). Task port-profinitecohomology-l36-1."
  },
+ "CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeftMatch::backward.isDefEq.respectTransparency=false::resFunctor_cokernelπ_comp_layerInfResShiftCoeffIncl": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl"
+  ],
+  "note": "The port-source statement composes `(resFunctor q).map (cokernel.π (shiftUpHom (B^V)))` (codomain `res q (cokernel _)`) with `layerInfResShiftCoeffIncl B h` (domain `res q (layerInfResShiftFixed B V) = res q (shiftUp _)`), so the composite itself only typechecks through the default-transparency identification of the two objects; the proof reads the map through its API lemma `layerInfResShiftCoeffIncl_hom_toLinearMap` and the tagged `layerInfResShiftUpProj`/`layerInfResSESaX2Raw`, and seamcheck still names `layerInfResShiftCoeffIncl` for the object mismatch fixed by the statement. Verdict cited: dashboard/definitions/CFT.ProfiniteCohomology.layerInfResShiftCoeffIncl.json (api-lemma)."
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [

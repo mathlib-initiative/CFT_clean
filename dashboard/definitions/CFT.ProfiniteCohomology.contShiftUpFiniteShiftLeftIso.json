@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.contShiftUpFiniteShiftLeftIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (attribute line above the `def`; signature untouched for sigdiff), rebuild the module and re-run seamcheck",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResShiftLayerLeftMatch (.lake/seams.json) before/after tagging: before, `shiftLeftMoveBLHSStep_infl_naturality` needed layerInfResBaseInflMap/layerInfResBaseCoeffMap/layerInfResMidCoeffMap (+indChange), `layerInfResBaseInflMap_comp_layerInfResLeftIso` needed layerInfResBaseCoeffMap, `contShiftUpFiniteShiftLeftIso_hom_eq` needed shiftLeftMoveB/shiftLeftMoveBLHS/contShiftUpFiniteShiftLeftIso; after, none of these definitions appears in any `needs`, and the two `set_option backward.isDefEq.respectTransparency false in` markers (on contShiftUpFiniteShiftLeftIso_hom_eq and contShiftUpFiniteShiftLeftNatIso) were deleted with the module still green."
+  }
+ ],
+ "reason": "Transparent wrapper: the iso composite `shiftLeftMoveA … ≪≫ shiftLeftMoveB …` (with two `haveI` normality instances); no data of its own.",
+ "task": "port-profinitecohomology-l37-1",
+ "date": "2026-10-05"
+}

@@ -8684,6 +8684,55 @@
   "task": "port-debt-profinitecohomology-homologyindisocoinf-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency.types=false::groupCohomology_map_comp_tateCast": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set Mathlib-only (groupCohomology.functor, CategoryTheory.eqToHom, Eq.mpr). Without the flag the `rw [heq]` after `Category.assoc` fails (`Did not find an occurrence`). Mathlib's `groupCohomology.functor k G n` is `@[simps]` but its `.obj X` is `groupCohomology X n` only after unfolding the functor: `(groupCohomology.functor k G n).map f` is typed `(functor).obj X ⟶ (functor).obj Y`, while the comparison isos (`tateCohomologyIsoGroupCohomology`) and identities (`𝟙 (groupCohomology X n)`) are typed at `groupCohomology X n`, so the composites carry objects that agree only up to that unfolding. Same mechanism as `CFT.ClassFormations.GeneralDegreeInclusionSquare` (`groupHomology.functor`). Fix upstream: make the `obj` projection of `groupCohomology.functor` reducible (or state the naturality API at `groupCohomology X n`). (task port-debt-profinitecup-compat-1)"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency.types=false::profiniteCup_compat_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set exactly {groupCohomology.functor}. Without the flag `rw [hπA, comp_tensorHom_id_fst]` finds no occurrence (the coefficient map on the positive factor is `(groupCohomology.functor …).map`). Mathlib's `groupCohomology.functor k G n` is `@[simps]` but its `.obj X` is `groupCohomology X n` only after unfolding the functor: `(groupCohomology.functor k G n).map f` is typed `(functor).obj X ⟶ (functor).obj Y`, while the comparison isos (`tateCohomologyIsoGroupCohomology`) and identities (`𝟙 (groupCohomology X n)`) are typed at `groupCohomology X n`, so the composites carry objects that agree only up to that unfolding. Same mechanism as `CFT.ClassFormations.GeneralDegreeInclusionSquare` (`groupHomology.functor`). Fix upstream: make the `obj` projection of `groupCohomology.functor` reducible (or state the naturality API at `groupCohomology X n`). (task port-debt-profinitecup-compat-1)"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency.types=false::profiniteLayerCupPos_coeff_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set exactly {groupCohomology.functor}. Without the flag the `rw [MonoidalCategory.tensorHom_comp_tensorHom, …]` in `hlead` finds no occurrence. Mathlib's `groupCohomology.functor k G n` is `@[simps]` but its `.obj X` is `groupCohomology X n` only after unfolding the functor: `(groupCohomology.functor k G n).map f` is typed `(functor).obj X ⟶ (functor).obj Y`, while the comparison isos (`tateCohomologyIsoGroupCohomology`) and identities (`𝟙 (groupCohomology X n)`) are typed at `groupCohomology X n`, so the composites carry objects that agree only up to that unfolding. Same mechanism as `CFT.ClassFormations.GeneralDegreeInclusionSquare` (`groupHomology.functor`). Fix upstream: make the `obj` projection of `groupCohomology.functor` reducible (or state the naturality API at `groupCohomology X n`). (task port-debt-profinitecup-compat-1)"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency.types=false::profiniteLayerCup_coeff_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set exactly {groupCohomology.functor}. Without the flag the closing `simp only [Category.assoc]` makes no progress. Mathlib's `groupCohomology.functor k G n` is `@[simps]` but its `.obj X` is `groupCohomology X n` only after unfolding the functor: `(groupCohomology.functor k G n).map f` is typed `(functor).obj X ⟶ (functor).obj Y`, while the comparison isos (`tateCohomologyIsoGroupCohomology`) and identities (`𝟙 (groupCohomology X n)`) are typed at `groupCohomology X n`, so the composites carry objects that agree only up to that unfolding. Same mechanism as `CFT.ClassFormations.GeneralDegreeInclusionSquare` (`groupHomology.functor`). Fix upstream: make the `obj` projection of `groupCohomology.functor` reducible (or state the naturality API at `groupCohomology X n`). (task port-debt-profinitecup-compat-1)"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency.types=false::tateCast_comp_groupCohomology_map": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set Mathlib-only (groupCohomology.functor, CategoryTheory.eqToHom, Eq.mpr): the closing `rfl` identifies `(groupCohomology.functor k Q n).obj X` with `groupCohomology X n`. The file still compiles without the flag (measured), but the row fails the `.implicit` re-check on Mathlib-only constants, so removing it would only relocate the seam (PORT_STANDARD rule 6); kept as the declaration. Mathlib's `groupCohomology.functor k G n` is `@[simps]` but its `.obj X` is `groupCohomology X n` only after unfolding the functor: `(groupCohomology.functor k G n).map f` is typed `(functor).obj X ⟶ (functor).obj Y`, while the comparison isos (`tateCohomologyIsoGroupCohomology`) and identities (`𝟙 (groupCohomology X n)`) are typed at `groupCohomology X n`, so the composites carry objects that agree only up to that unfolding. Same mechanism as `CFT.ClassFormations.GeneralDegreeInclusionSquare` (`groupHomology.functor`). Fix upstream: make the `obj` projection of `groupCohomology.functor` reducible (or state the naturality API at `groupCohomology X n`). (task port-debt-profinitecup-compat-1)"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency.types=false::tateProfiniteMap_comp_ι": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set Mathlib-only (groupCohomology.functor, CategoryTheory.eqToHom, Eq.mpr): the closing `rfl` after `finiteLayerSystemNatTrans_app` identifies the functor-object spelling with `groupCohomology (Rep.quotientToInvariants …) n.toNat`. Compiles without the flag (measured) but the row still fails at `.implicit` on Mathlib-only constants: kept as the declaration (removal = relocation, rule 6). Mathlib's `groupCohomology.functor k G n` is `@[simps]` but its `.obj X` is `groupCohomology X n` only after unfolding the functor: `(groupCohomology.functor k G n).map f` is typed `(functor).obj X ⟶ (functor).obj Y`, while the comparison isos (`tateCohomologyIsoGroupCohomology`) and identities (`𝟙 (groupCohomology X n)`) are typed at `groupCohomology X n`, so the composites carry objects that agree only up to that unfolding. Same mechanism as `CFT.ClassFormations.GeneralDegreeInclusionSquare` (`groupHomology.functor`). Fix upstream: make the `obj` projection of `groupCohomology.functor` reducible (or state the naturality API at `groupCohomology X n`). (task port-debt-profinitecup-compat-1)"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency.types=false::tateProfiniteι_comp_δPos": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set Mathlib-only {Eq.mpr, CategoryTheory.eqToHom} (ARG `Category.id_comp` at `(Functor.Final.colimitIso …).inv`, in `hstart`): after `eqToHom_trans`/`eqToHom_refl` cancel the `tateProfinite_of_pos` cast pair, the resulting `𝟙` sits on the colimit object as spelled by the cast's `Eq.mpr` proof, not syntactically the source of Mathlib's `Functor.Final.colimitIso`. This task removed the former `Functor.Final.colimitIso` unfolding (two `:= rfl` haves replaced by Mathlib's `Functor.Final.ι_colimitIso_inv`/`ι_colimitIso_hom`). The file compiles without the flag (measured) but the row still fails at `.implicit` on Mathlib-only constants: kept as the declaration (removal = relocation, rule 6). Fix upstream: an `eqToHom` cancellation lemma typed at the casted objects, or a reducible `colimitIso` source. (task port-debt-profinitecup-compat-1)"
+ },
  "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::bswL_neg_peel": {
   "cause": "construction",
   "needs": [
@@ -8724,6 +8773,15 @@
   "note": "Declared seam (seamcheck row captured=false). The proof crosses the finite-layer defeq boundary (`Rep.quotientToInvariants X W` vs the layer-SES objects `(S.map (quotientToInvariantsFunctor W)).Xⱼ`, `tateProfinite` vs its colimit/limit presentations, comparison isos `Ĥ = H` with `toNat` degree casts). The `CFT` definitions it names all carry verdicts: `tensorCoeff` api-lemma (port-profinitecohomology-l22-1); `tateProfinite` api-lemma (port-profinitecohomology-l32-1); `tateCup` difficult (port-cup-l22-1-1-1: `Exists.choose`); `resLayerPairing` api-lemma (port-profinitecup-l29-1). The wrappers this port could tag (`IsProfiniteCupPairing`, `IsProfiniteEvalCupPairing`, `resCupPairing`, `resLayerCup`, `tateInflationMapH1`, `tateProfiniteδNeg`) were tagged and left every `needs` set; what remains is not a wrapper (`tateCup` is an `Exists.choose`, `tensorCoeff`/`resLayerPairing` are tactic-bodied composites with carrier API, `tateProfinite`/`tateProfiniteδ` are branch definitions with branch API), so the marker stays.",
   "task": "port-profinitecup-l46-1",
   "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteCup_compat_delta_fst_fg_perU_fine": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "HomologicalComplex.homologyFunctor",
+   "HomologicalComplex.shortComplexFunctor"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set Mathlib-only (25 constants, none `CFT`: Rep.quotientToInvariantsFunctor, HomologicalComplex.homologyFunctor, HomologicalComplex.shortComplexFunctor(') , inhomogeneousCochains.d, Representation.ofQuotient, groupCohomology, Quotient.map₂, … ); compile-load-bearing (two `rw` steps find no occurrence without it). The L1 colimit-peel and finite-layer-connecting bridges read the connecting map through `groupCohomology` = `homologyFunctor` of the inhomogeneous cochain complex of the layer-SES objects. Mathlib's `Rep.quotientToInvariantsFunctor W` is a plain functor: the layer-SES objects `(S.map (Rep.quotientToInvariantsFunctor W)).Xᵢ` are `Rep.quotientToInvariants Sᵢ W` only after unfolding it, and the finite-layer `Ĥ = H` comparison-iso cancellation composes maps typed at both spellings. Same boundary as the 12 already-annotated finite-layer siblings in this module; there it was recorded with the `CFT` definitions of the larger proofs, here the minimised load-bearing set holds no `CFT` constant. Fix upstream: a reducible `obj` for `Rep.quotientToInvariantsFunctor` (or `ShortComplex.map` API lemmas `_X₁/_X₂/_X₃` stated at `Rep.quotientToInvariants`). (task port-debt-profinitecup-compat-1)"
  },
  "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteCup_delta_both_neg_pos": {
   "cause": "construction",
@@ -8785,6 +8843,22 @@
   "note": "Swapped finite two-sided δ-Leibniz conjugated by the degree-cast API (port-profinitecup-l47-1-2-1; 165→85 proof lines, object bridges gone; same proof as `profiniteLayerCup_delta_both_pos_neg_ses`). `hB` (via `hconn`, `tateIsoGroupCohomologyOfPos_hom_finiteLayerConnecting`) and the final `congrArg₂ … |>.trans keyPC` cross the layer-SES vs `Rep.quotientToInvariants` object boundary (Mathlib `ShortComplex.map`); removing the marker was tried and the `keyPC` rewrites fail there. Seamcheck row captured=false (the `.default` minimisation does not converge), so `needs` is the unminimised `ours` part. `tensorCoeff` only (api-lemma verdict).",
   "task": "port-profinitecup-l47-1-2-1",
   "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_both_pos_seam": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set Mathlib-only {Rep.quotientToInvariantsFunctor, CategoryTheory.eqToHom, Eq.mpr}; compile-load-bearing (without the flag a `rw` finds no occurrence). Mirror of `profiniteLayerCup_delta_both_seam_pos`. Mathlib's `Rep.quotientToInvariantsFunctor W` is a plain functor: the layer-SES objects `(S.map (Rep.quotientToInvariantsFunctor W)).Xᵢ` are `Rep.quotientToInvariants Sᵢ W` only after unfolding it, and the finite-layer `Ĥ = H` comparison-iso cancellation composes maps typed at both spellings. Same boundary as the 12 already-annotated finite-layer siblings in this module; there it was recorded with the `CFT` definitions of the larger proofs, here the minimised load-bearing set holds no `CFT` constant. Fix upstream: a reducible `obj` for `Rep.quotientToInvariantsFunctor` (or `ShortComplex.map` API lemmas `_X₁/_X₂/_X₃` stated at `Rep.quotientToInvariants`). (task port-debt-profinitecup-compat-1)"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_both_seam_pos": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor",
+   "CategoryTheory.eqToHom"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set Mathlib-only {Rep.quotientToInvariantsFunctor, CategoryTheory.eqToHom, Eq.mpr}; compile-load-bearing (without the flag: `unsolved goals`). Mathlib's `Rep.quotientToInvariantsFunctor W` is a plain functor: the layer-SES objects `(S.map (Rep.quotientToInvariantsFunctor W)).Xᵢ` are `Rep.quotientToInvariants Sᵢ W` only after unfolding it, and the finite-layer `Ĥ = H` comparison-iso cancellation composes maps typed at both spellings. Same boundary as the 12 already-annotated finite-layer siblings in this module; there it was recorded with the `CFT` definitions of the larger proofs, here the minimised load-bearing set holds no `CFT` constant. Fix upstream: a reducible `obj` for `Rep.quotientToInvariantsFunctor` (or `ShortComplex.map` API lemmas `_X₁/_X₂/_X₃` stated at `Rep.quotientToInvariants`). (task port-debt-profinitecup-compat-1)"
  },
  "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::profiniteLayerCup_delta_fst": {
   "cause": "construction",
@@ -9391,6 +9465,193 @@
   "note": "Repointed to the profiniteLayerCup degree-cast API (port-profinitecup-l47-1-2-1; 125→50 proof lines, `appB_eq`/`keyZ2` bridges gone). `keyZ` restates `tateCup_delta_right_seam` on the `Rep.quotientToInvariants` objects while the layer SESs live on `(S.map (quotientToInvariantsFunctor W)).Xⱼ`; removing the marker was tried and the `rw` chain (`tateIsoGroupCohomologyOfPos_hom_finiteLayerConnecting`, `← reassoc_of% keyZ`) fails on that Mathlib (`ShortComplex.map`) object boundary. Seamcheck row captured=false (the `.default` minimisation does not converge), so `needs` is the unminimised `ours` part. `tateCup` only (difficult verdict, `Exists.choose`).",
   "task": "port-profinitecup-l47-1-2-1",
   "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::residualToLayerTate_eq_unSnakeTargetLayerToTateZero": {
+  "cause": "upstream",
+  "needs": [
+   "Submodule.mapQ",
+   "Submodule.liftQ",
+   "Submodule.mkQ"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set Mathlib-only (Submodule.mapQ, Submodule.liftQ, Submodule.mkQ, Submodule.Quotient.mk, QuotientAddGroup.lift, AddCon.lift/liftOn, Quotient.liftOn', Quotient.mk, LinearMap.toAddMonoidHom): the closing element-wise `simp only [ModuleCat.hom_comp, …, Submodule.mkQ_apply, Submodule.mapQ_apply, LinearMap.id_apply]` identifies the two quotient classes only after unfolding Mathlib's `mapQ = liftQ (mkQ ∘ f)` down to the quotient lift. The `CFT` definitions `residualToLayerTate`/`unResidualNorm`/`unSnakeTarget` are NOT in the minimised set (so no construction cause; no verdict written), and Mathlib's cokernel API (`ModuleCat.cokernel_π_cokernelIsoRangeQuotient_hom`, `cokernel.π_desc`) is not either. The file compiles without the flag (measured) but the row still fails at `.implicit`: kept as the declaration (removal = relocation, rule 6). Fix upstream: `Submodule.mapQ_apply`/`mkQ_apply` stated so that the quotient classes agree at instance transparency. (task port-debt-profinitecup-compat-1)"
+ },
+ "CFT.ProfiniteCup.Compat::backward.isDefEq.respectTransparency=false::tateProfiniteδSeam_peel": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "seamcheck: declared, captured, load-bearing set exactly {Rep.quotientToInvariantsFunctor}; compile-load-bearing (without the flag a `rw` finds no occurrence). Mathlib's `Rep.quotientToInvariantsFunctor W` is a plain functor: the layer-SES objects `(S.map (Rep.quotientToInvariantsFunctor W)).Xᵢ` are `Rep.quotientToInvariants Sᵢ W` only after unfolding it, and the finite-layer `Ĥ = H` comparison-iso cancellation composes maps typed at both spellings. Same boundary as the 12 already-annotated finite-layer siblings in this module; there it was recorded with the `CFT` definitions of the larger proofs, here the minimised load-bearing set holds no `CFT` constant. Fix upstream: a reducible `obj` for `Rep.quotientToInvariantsFunctor` (or `ShortComplex.map` API lemmas `_X₁/_X₂/_X₃` stated at `Rep.quotientToInvariants`). (task port-debt-profinitecup-compat-1)"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::groupCohomology_map_comp_tateCast": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~248: `erw [Category.assoc]` — plain `rw` matches the right-hand side instead (the left-hand composite's middle object is `(tateCohomologyFunctor ↑n.toNat).obj Y` vs `tateCohomology Y ↑n.toNat`, the cast's domain); explicit `(Y := …)` at either spelling also finds no occurrence (measured). the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteCup_compat_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~606: `erw [tensorHom_comp_id_snd]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteCup_compat_naturality::1": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~608: `erw [hpairing' U]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteCup_compat_naturality::2": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~612: `erw [MonoidalCategory.tensorHom_comp_tensorHom_assoc]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteCup_compat_naturality::3": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~612: `erw [Category.comp_id]` — same `(groupCohomology.functor …).map fB ≫ 𝟙 (groupCohomology …)` shape as `profiniteLayerCupPos_coeff_naturality` (split trial: `rw [Category.comp_id]` finds no occurrence). the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteCup_compat_naturality::4": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~615: `erw [reassoc_of% hcoeff]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteCup_compat_naturality::5": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~616: `erw [Category.assoc]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteCup_compat_naturalityPos": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~674: `erw [← MonoidalCategory.tensorHom_comp_tensorHom]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteCup_compat_naturalityPos::1": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~676: `erw [hpairing' U]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteCup_compat_naturalityPos::2": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~677: `erw [← Category.assoc]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteCup_compat_naturalityPos::3": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~677: `erw [hcoeff]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteCup_compat_naturalityPos::4": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~677: `erw [Category.assoc]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteLayerCupPos_coeff_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~464: `erw [Category.comp_id]` — `(groupCohomology.functor …).map fB ≫ 𝟙 (groupCohomology (B'.quotientToInvariants U) q.toNat)`: the composite's middle object is the functor spelling, the identity is at `groupCohomology`; `rw [Category.comp_id (Y := groupCohomology …)]` finds no occurrence (measured). the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteLayerCupPos_coeff_naturality::1": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~469: `erw [reassoc_of% hlead]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteLayerCupPos_coeff_naturality::2": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~469: `erw [Category.assoc]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteLayerCupPos_coeff_naturality::3": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~470: `erw [hcoeff]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteLayerCupPos_coeff_naturality::4": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~470: `erw [← Category.assoc]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteLayerCup_coeff_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~390: `erw [reassoc_of% hlead]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
+ },
+ "CFT.ProfiniteCup.Compat::erw=::profiniteLayerCup_coeff_naturality::1": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "reason": "line ~391: `erw [Category.assoc]` — the composite carries `(groupCohomology.functor k _ n).obj X` on one side and `groupCohomology X n` on the other (the `.map` of Mathlib's functor followed by a map typed at `groupCohomology`); kabstract at instance transparency cannot identify them. `sweep_erw.py run` (this task, whole-file compile, greedy per lemma) reports compile-failed for the plain `rw`; the `(X := …)`/`(Y := …)` goal-spelling restatement that cured `profiniteCup_compat_cor` and `profiniteCup_delta_both_pos_seam` does not apply here because the mismatch is between two objects inside the target composite itself (no single spelling matches both).",
+  "fix": "Upstream: reducible `obj` for `groupCohomology.functor` (then `rw` matches).",
+  "task": "port-debt-profinitecup-compat-1"
  },
  "CFT.ProfiniteCohomology.ContinuousInfResErrorLayerColim::backward.isDefEq.respectTransparency=false::errorLayerModuleIsoObj_naturality": {
   "cause": "construction",

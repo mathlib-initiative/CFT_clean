@@ -794,11 +794,14 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
     rw [hcup]
     -- LHS is now
     --   (𝟙 ⊗ layerRes) ≫ (π(res A) V ⊗ 𝟙) ≫ resLayerCup ≫ layerCor C ≫ ι C U
-    -- Move `(π(res A) V ⊗ 𝟙)` in front of `(𝟙 ⊗ layerRes)` (`erw`: `π`'s codomain
-    -- `V` vs the square's `U ∩ H` indexing is only a defeq).
-    erw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 (tateProfinite (Rep.res H.subtype A) i))
+    -- Move `(π(res A) V ⊗ 𝟙)` in front of `(𝟙 ⊗ layerRes)`. `π`'s codomain is indexed by
+    -- `V` while `layerRes` lands at the square's `U ∩ H` indexing, so the identity is cancelled
+    -- with `Category.comp_id` restated at the `V` spelling the goal carries.
+    rw [← Category.assoc (MonoidalCategory.tensorHom (𝟙 (tateProfinite (Rep.res H.subtype A) i))
           (layerRes B H (U : Subgroup G) m.toNat)),
-      MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp, Category.comp_id,
+      MonoidalCategory.tensorHom_comp_tensorHom, Category.id_comp,
+      Category.comp_id (Y := groupCohomology
+        ((Rep.res H.subtype B).quotientToInvariants (V : Subgroup H)) m.toNat),
       split1 (tateProfiniteπ (Rep.res H.subtype A) i hi V)
         (layerRes B H (U : Subgroup G) m.toNat), Category.assoc]
     -- Projection-formula square, restated in the `V`/functor-object forms produced
@@ -831,7 +834,7 @@ theorem profiniteCup_compat_cor (C : Rep k G) (φ : A ⊗ B ⟶ C)
     -- Both sides now share the layer-projection prefix `(π ⊗ 𝟙)`; peel it and
     -- close by the projection-formula square postcomposed with `ι C U`.  `exact`
     -- crosses the residual `V`-vs-`U ∩ H` / functor-object defeq junction that
-    -- `rw`/`erw` cannot.
+    -- `rw` cannot.
     congr 1
     -- Remaining: apply the projection-formula square `hsq` (in scope) postcomposed
     -- with `ι C U`, i.e. `(reassoc_of% hsq) (tateProfiniteι C (i + m) hq' U)` up to
@@ -942,32 +945,24 @@ lemma tateProfiniteι_comp_δPos
     tateProfiniteι SB.X₃ m (by omega) U ≫ tateProfiniteδPos SB hSB U₀ h₁ h₂ h₃ m hm =
       (finiteLayerConnectingNatTrans SB hSB U₀ h₁ h₂ h₃ m hm).app (Opposite.op ⟨U, hU⟩) ≫
         tateProfiniteι SB.X₁ (m + 1) (by omega) U := by
-  -- Peel the finality isos with `colimit.ι_pre`.
-  have hpre₃ : (Functor.Final.colimitIso (trivializingIncl U₀).op
-        (finiteLayerSystem SB.X₃ m.toNat)).hom =
-      colimit.pre (finiteLayerSystem SB.X₃ m.toNat) (trivializingIncl U₀).op := rfl
-  have hpre₁ : (Functor.Final.colimitIso (trivializingIncl U₀).op
-        (finiteLayerSystem SB.X₁ (m + 1).toNat)).hom =
-      colimit.pre (finiteLayerSystem SB.X₁ (m + 1).toNat) (trivializingIncl U₀).op := rfl
+  -- Peel the finality isos with Mathlib's `Functor.Final.ι_colimitIso_{inv,hom}`.
   -- `colimit.ι F (op U) ≫ (finality iso).inv = colimit.ι (restricted) (op ⟨U, hU⟩)`.
   have hι₃ : colimit.ι (finiteLayerSystem SB.X₃ m.toNat) (Opposite.op U) ≫
         (Functor.Final.colimitIso (trivializingIncl U₀).op
           (finiteLayerSystem SB.X₃ m.toNat)).inv =
       colimit.ι ((trivializingIncl U₀).op ⋙ finiteLayerSystem SB.X₃ m.toNat)
-        (Opposite.op ⟨U, hU⟩) := by
-    rw [Iso.comp_inv_eq, hpre₃]
-    exact (colimit.ι_pre (finiteLayerSystem SB.X₃ m.toNat) (trivializingIncl U₀).op
-      (Opposite.op ⟨U, hU⟩)).symm
+        (Opposite.op ⟨U, hU⟩) :=
+    Functor.Final.ι_colimitIso_inv (trivializingIncl U₀).op
+      (finiteLayerSystem SB.X₃ m.toNat) (Opposite.op ⟨U, hU⟩)
   -- (helpers below use the unfolded `(trivializingIncl U₀).op ⋙ finiteLayerSystem`
   -- form of `restrictedFiniteLayerSystem` so `colimMap`/`colimit.ι` match `δPos`.)
   have hι₁ : colimit.ι ((trivializingIncl U₀).op ⋙ finiteLayerSystem SB.X₁ (m + 1).toNat)
         (Opposite.op ⟨U, hU⟩) ≫
         (Functor.Final.colimitIso (trivializingIncl U₀).op
           (finiteLayerSystem SB.X₁ (m + 1).toNat)).hom =
-      colimit.ι (finiteLayerSystem SB.X₁ (m + 1).toNat) (Opposite.op U) := by
-    rw [hpre₁]
-    exact colimit.ι_pre (finiteLayerSystem SB.X₁ (m + 1).toNat) (trivializingIncl U₀).op
-      (Opposite.op ⟨U, hU⟩)
+      colimit.ι (finiteLayerSystem SB.X₁ (m + 1).toNat) (Opposite.op U) :=
+    Functor.Final.ι_colimitIso_hom (trivializingIncl U₀).op
+      (finiteLayerSystem SB.X₁ (m + 1).toNat) (Opposite.op ⟨U, hU⟩)
   -- Bridge helpers stated in terms of `tateProfiniteι` (whose domain is the
   -- "nice" `groupCohomology (Rep.quotientToInvariants …)` form used across the equation), so the
   -- subsequent `rw`s match syntactically — avoiding the `colimit.ι`-source motive
@@ -3265,7 +3260,8 @@ theorem profiniteCup_delta_both_pos_seam
             (by norm_num) (by norm_num) W]
         simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom_assoc,
           Category.id_comp, Category.comp_id]
-        erw [Category.comp_id]
+        rw [Category.comp_id (Y := groupCohomology
+          (Rep.quotientToInvariants S.X₁ (W : Subgroup G)) ((1 + 1 : ℤ)).toNat)]
       -- **L1 seam peel** of the left (braided) cup `bswL` over the `S.X₃` factor,
       -- feeding the seam `δ_T` through `tateProfiniteδSeam_peel` and reconciling the
       -- comparison-iso/degree casts of `hL2`'s A summand.
@@ -3834,7 +3830,6 @@ theorem profiniteCup_delta_both
           US hS₁ hS₂ hS₃ UT hT₁ hT₂ hT₃ m q hmq (by omega) cupRight cupLeft hcupRight hcupLeft ahat
               α
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`prop:profinite-cup-compat` (v)** — two-sided δ-compatibility for the
 evaluation pairing, `ℤ`-free branch (fixed target degree `m + q = 2`).
 
@@ -4484,10 +4479,10 @@ private lemma finiteLayerConnectingNatTrans_app_eq_groupCohomologyδ
   exact key hSA_V (q - 1).toNat ((q - 1) + 1).toNat q.toNat (by omega) (by omega)
     (by omega) hgc α_V
 
--- `respectTransparency false`: `unSnakeTarget … U` is *definitionally* the cokernel
--- `cokernel (ofHom (unResidualNorm … U))`, but the two are not syntactically equal, so
--- the `cokernelIsoRangeQuotient` rewrite (whose iso is typed on `cokernel f`) needs the
--- higher defeq transparency to see through that boundary.
+-- `respectTransparency false` declares an upstream seam (annotated): the closing element-wise
+-- `simp only [… Submodule.mkQ_apply, Submodule.mapQ_apply …]` identifies the two quotient classes
+-- only after unfolding Mathlib's `Submodule.mapQ`/`liftQ`/`mkQ` (seamcheck's load-bearing set;
+-- no `CFT` definition in it).
 omit [TotallyDisconnectedSpace G] in
 set_option backward.isDefEq.respectTransparency false in
 open CFT.ClassFormations in
@@ -4854,7 +4849,6 @@ variable {G : Type}
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`prop:profinite-cup-compat` (v'-β)** — two-sided δ-compatibility for the
 evaluation pairing, free-resolution / torsion-`A''` branch, SEAM + POSITIVE regime.
 

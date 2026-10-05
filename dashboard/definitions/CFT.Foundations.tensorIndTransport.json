@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tensorIndTransport",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `coindHomDuality_eq_tensorIndTransport_barResolution` (CFT/Foundations/CoindHomDualityLeafAssembly.lean): `coindHomDuality_eq_tensorIndTransport` with `tensorIndTransport K C (Fin n → G)` unfolded and its `Rep.coinvariantsTensorIndHom` factor written at `(barResolution k G).complex.X n`, the spelling the consumer `coindHomDualityLeaf` carries.",
+   "outcome": "The consumer's `have h3 := …; rw [tensorIndTransport] at h3; erw [← reassoc_of% h3]` became `rw [← reassoc_of% coindHomDuality_eq_tensorIndTransport_barResolution K (Rep.res K.subtype A) n]` (plain rw). The API lemma's own proof is a hidden seam whose minimised load-bearing set is Mathlib-only (`Rep.barResolution` + internal-hom defs), annotated `CFT.Foundations.CoindHomDualityLeafAssembly::upstream::coindHomDuality_eq_tensorIndTransport_barResolution`.",
+   "evidence": "lake build CFT.Foundations.CoindHomDualityLeafAssembly green; seamcheck .lake/seams2.json: the new lemma FAIL hidden with needs_ours [] (needs: Rep.ihom, Rep.barResolution, Representation.trivial, Subgroup.subtype, MonoidalClosed.internalHom, ihom, Representation.linHom); the leaf's weak_markers [] (was ['erw'])."
+  }
+ ],
+ "reason": "`tensorIndTransport` itself is not load-bearing at `.implicit` (it is unfolded by its equation lemma); the seam the source's `erw` crossed is the Mathlib object `(barResolution k G).complex.X n` vs `free k G (Fin n → G)`, so the fix is an API lemma at the consumer's spelling rather than a tag.",
+ "task": "port-debt-foundations-coindhomdualityleafassembly-1",
+ "date": "2026-10-03"
+}

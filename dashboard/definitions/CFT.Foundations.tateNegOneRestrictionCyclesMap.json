@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tateNegOneRestrictionCyclesMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateNegOneRestrictionCyclesMap` immediately after the definition in CFT/Foundations/TateGroupHomologyDelta.lean",
+   "outcome": "landed: full `lake build` green (4786 jobs); the two baseline hidden-`ours` rows naming it are gone",
+   "evidence": "seamcheck before (.lake/seams0.json): hidden needs_ours [tateNegOneRestrictionCyclesMap] on restrictionOpcyclesIso_inv_comp_opcyclesToCycles, tateNegOneRestrictionCyclesMap_naturality (both in dashboard/seam-baseline.json), declared needs_ours on tateNegOneRestrictionCyclesMap_comp_homologyπ. After (.lake/seams1.json): restrictionOpcyclesIso_inv_comp_opcyclesToCycles OK; the other two FAIL only on Mathlib constants (ConnectData.X/cochainComplex/tateComplexFunctor; tateCohomologyFunctor/homologyFunctor), annotated `upstream`."
+  }
+ ],
+ "reason": "Transparent wrapper: `(K.restriction e).liftCycles (K.iCycles (-1) ≫ (K.restrictionXIso e _).inv) _ rfl _` — Mathlib's `liftCycles` of a composite of Mathlib maps. Seams removed: restrictionOpcyclesIso_inv_comp_opcyclesToCycles, tateNegOneRestrictionCyclesMap_naturality (ours part), tateNegOneRestrictionCyclesMap_comp_homologyπ (ours part).",
+ "task": "port-debt-foundations-tategrouphomologydelta-1",
+ "date": "2026-10-04"
+}

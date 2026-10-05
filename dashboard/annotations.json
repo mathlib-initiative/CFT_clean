@@ -1690,16 +1690,6 @@
    "task": "port-debt-foundations-tate-1",
    "date": "2026-10-03"
   },
-  "CFT.Foundations.TateGroupHomologyDelta::backward.isDefEq.respectTransparency=false::tateNegOneRestrictionIncl_comp_restrictionLEIso": {
-   "cause": "port-defeq-debt",
-   "reason": "The target-column identification at the -1 seam must equate the abstract restriction presentation (tateNegOneRestrictionIncl composed with homologyMap restrictionLEIso 0) with Tate.lean's concrete one (tateNegOneToH0 via tateOpcyclesIsoNegOne). The proof's own comments document the pathology: the homologyι-naturality step introduces 'the defeq-but-not-syntactic opcyclesMap term that would break motive checking', forcing careful rewrite ordering and two `erw`s (lines 622, 631) across pOpcycles_restrictionOpcyclesIso_inv / p_opcyclesMap spellings that differ only by ConnectData unfolding. Pre-existing port debt, currently doubled by the file-level flag at line 10.",
-   "fix": "Prove two bridge lemmas at the exact instances used here (homologyι-naturality for restrictionLEIso.hom at degree 0, and pOpcycles ≫ restrictionOpcyclesIso.inv ≫ opcyclesMap in chains spellings) so both erws become plain rw, and keep the hRHS-first ordering that already isolates the motive; then delete the scoped flag. Depends on Tate.lean's seam lemmas (tateNegOneToH0_H0Iso_hom, pOpcycles_tateOpcyclesIsoNegOne_coinvariants) keeping their statements through the Tate cleanup.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ]
-  },
   "CFT.Foundations.TateGroupIso::backward.isDefEq.respectTransparency=false::tateH0ToTateZero_comp_tateCohomologyIsoOfCompatiblePair_zero": {
    "cause": "port-defeq-debt",
    "reason": "The proof pins several defeq bridges by rfl: hf0 ((relabelTate e X).f 0 = (relabelCochains e X).f 0 := rfl), hrelH0 (relabelH0 e X = homologyMap (relabelCochains e X) 0 := rfl), and the rfl closing hseam after rw [hf0] — each unfolds semireducible definitions (relabelTate via ConnectData.map, relabelH0 via groupCohomology.map) across the tateH0ToTateZero/tateSnakeSeamOpcycles seam from Tate.lean. Pre-bump this scoped flag was load-bearing; today it is byte-identical to the bump's file-level flag and hence a no-op.",
@@ -3637,68 +3627,6 @@
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `relabelTransportLift_homSquare` needs it. This file hosted the bump's last mechanical error: rw [relabelStandardHomComplexXIso_eq] (now line 295) under an eta-contracted HomologicalComplex.Hom.isoOfComponents whose composite carries Preadditive.preadditiveHasZeroMorphisms rather than the instance the lemma is stated at. relabelTransportLift_homSquare still leans on 'hlift ... := rfl' (307-310) and change-steps the comments call 'definitional up to instance transparency' (298). No MonoidAlgebra involvement — pure instance-path drift around isoOfComponents/linearYoneda Hom complexes, and the mechanism runs through Mathlib and non-debt relabel modules.",
    "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Unwind together with the strict-opt-in trap at line 317 (remove both in one commit, restoring uniform default-strict elaboration). Repair residue with the ledger's own recommendation for this shape: local helper lemmas stating the degreewise component with the commutation proof supplied explicitly, replacing the hlift-style rfl and instance-sensitive rw.",
    "difficulty": "M",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateGroupHomologyDelta::backward.isDefEq.respectTransparency=false::connectData_restrictionMap_map_comp_restrictionLEIso": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `connectData_restrictionMap_map_comp_restrictionLEIso` needs it. Bump-added in the iterated flag sweep (not in the original 19; the file has zero MonoidAlgebra/Finsupp references, so no refactor involvement). The file's business is ConnectData-restriction seam work: restrictionLEIso naturality is proved by ext + simp over restrictionXIso/eqToIso components (lines 63-70), and the boundary proofs need `erw` across defeq-but-not-syntactic opcyclesMap/homologyι spellings (lines 622, 631) — exactly the unification shapes that 1406 Mathlib commits of defeq drift broke under strict isDefEq.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal after the Tate.lean file-level flag resolves (this file imports Tate and its seam lemmas): delete line 10, cold-rebuild CFT.Foundations.TateGroupHomologyDelta. If it fails, narrow to scoped flags on exactly the failing decls (expect tateδ_comp_isoGroupHomology, the n=0 boundary theorem, and connectData_restrictionMap_map_comp_restrictionLEIso), covering all of them in one pass, then unwind each by replacing the erw bridges with show-installed spellings.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateGroupHomologyDelta::linter.unusedSimpArgs=false::tateδ_comp_isoGroupHomology": {
-   "cause": "linter-suppression",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateδ_comp_isoGroupHomology` needs it. The identical simp only set `[tateCohomologyIsoGroupHomology, TateCohomology.isoGroupHomology, NatIso.ofComponents_hom_app, CochainComplex.ConnectData.homologyIsoNeg, Iso.trans_hom, Iso.symm_hom, homologyMapIso_hom]` is reused verbatim at the X₃ column (line 166), the X₁ column (line 184) and the n=0 boundary theorem (line 682); at each site a different subset of arguments actually fires, so the unusedSimpArgs linter flags the idle ones. The warning is fixable, not intrinsic — the uniform set is a convenience, not a requirement.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete the option, cold-rebuild the module, and let the linter name the unused arguments at each of the three sites; drop them per site so each simp only carries exactly its own set (the repo already did this for 67 warnings in the cleanup round). Self-contained; no dependence on the transparency debt.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateGroupHomologyDelta::backward.isDefEq.respectTransparency=false::tateNegOneRestrictionIncl_comp_homologyι": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateNegOneRestrictionIncl_comp_homologyι` needs it. Bump-added in the iterated flag sweep (not in the original 19; the file has zero MonoidAlgebra/Finsupp references, so no refactor involvement). The file's business is ConnectData-restriction seam work: restrictionLEIso naturality is proved by ext + simp over restrictionXIso/eqToIso components (lines 63-70), and the boundary proofs need `erw` across defeq-but-not-syntactic opcyclesMap/homologyι spellings (lines 622, 631) — exactly the unification shapes that 1406 Mathlib commits of defeq drift broke under strict isDefEq.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal after the Tate.lean file-level flag resolves (this file imports Tate and its seam lemmas): delete line 10, cold-rebuild CFT.Foundations.TateGroupHomologyDelta. If it fails, narrow to scoped flags on exactly the failing decls (expect tateδ_comp_isoGroupHomology, the n=0 boundary theorem, and connectData_restrictionMap_map_comp_restrictionLEIso), covering all of them in one pass, then unwind each by replacing the erw bridges with show-installed spellings.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateGroupHomologyDelta::backward.isDefEq.respectTransparency=false::tateNegOneRestrictionIncl_naturality": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateNegOneRestrictionIncl_naturality` needs it. Bump-added in the iterated flag sweep (not in the original 19; the file has zero MonoidAlgebra/Finsupp references, so no refactor involvement). The file's business is ConnectData-restriction seam work: restrictionLEIso naturality is proved by ext + simp over restrictionXIso/eqToIso components (lines 63-70), and the boundary proofs need `erw` across defeq-but-not-syntactic opcyclesMap/homologyι spellings (lines 622, 631) — exactly the unification shapes that 1406 Mathlib commits of defeq drift broke under strict isDefEq.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal after the Tate.lean file-level flag resolves (this file imports Tate and its seam lemmas): delete line 10, cold-rebuild CFT.Foundations.TateGroupHomologyDelta. If it fails, narrow to scoped flags on exactly the failing decls (expect tateδ_comp_isoGroupHomology, the n=0 boundary theorem, and connectData_restrictionMap_map_comp_restrictionLEIso), covering all of them in one pass, then unwind each by replacing the erw bridges with show-installed spellings.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateGroupHomologyDelta::backward.isDefEq.respectTransparency=false::tateNegOneRestrictionCyclesMap_comp_homologyπ": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateNegOneRestrictionCyclesMap_comp_homologyπ` needs it. Bump-added in the iterated flag sweep (not in the original 19; the file has zero MonoidAlgebra/Finsupp references, so no refactor involvement). The file's business is ConnectData-restriction seam work: restrictionLEIso naturality is proved by ext + simp over restrictionXIso/eqToIso components (lines 63-70), and the boundary proofs need `erw` across defeq-but-not-syntactic opcyclesMap/homologyι spellings (lines 622, 631) — exactly the unification shapes that 1406 Mathlib commits of defeq drift broke under strict isDefEq.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Test removal after the Tate.lean file-level flag resolves (this file imports Tate and its seam lemmas): delete line 10, cold-rebuild CFT.Foundations.TateGroupHomologyDelta. If it fails, narrow to scoped flags on exactly the failing decls (expect tateδ_comp_isoGroupHomology, the n=0 boundary theorem, and connectData_restrictionMap_map_comp_restrictionLEIso), covering all of them in one pass, then unwind each by replacing the erw bridges with show-installed spellings.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateGroupHomologyDelta::linter.unusedSimpArgs=false::tateδ_comp_tateNegOneToH0": {
-   "cause": "linter-suppression",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateδ_comp_tateNegOneToH0` needs it. The identical simp only set `[tateCohomologyIsoGroupHomology, TateCohomology.isoGroupHomology, NatIso.ofComponents_hom_app, CochainComplex.ConnectData.homologyIsoNeg, Iso.trans_hom, Iso.symm_hom, homologyMapIso_hom]` is reused verbatim at the X₃ column (line 166), the X₁ column (line 184) and the n=0 boundary theorem (line 682); at each site a different subset of arguments actually fires, so the unusedSimpArgs linter flags the idle ones. The warning is fixable, not intrinsic — the uniform set is a convenience, not a requirement.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Delete the option, cold-rebuild the module, and let the linter name the unused arguments at each of the three sites; drop them per site so each simp only carries exactly its own set (the repo already did this for 67 warnings in the cleanup round). Self-contained; no dependence on the transparency debt.",
-   "difficulty": "S",
    "test_now": false,
    "depends_on": [],
    "note": "derived-from-file-level"
@@ -9817,5 +9745,82 @@
   "note": "RELOCATED from the `.types=false` marker (removed by this task); mirror of `shiftUpTensorRightRes_hφ'`: proof `Rep.hom_ext; rfl`, Mathlib-only unfoldings, needs_ours = [] (seamcheck .lake/seams-after.json (task port-debt-cup-functorial-1)).",
   "task": "port-debt-cup-functorial-1",
   "date": "2026-10-05"
+ },
+ "CFT.Foundations.TateGroupHomologyDelta::upstream::connectData_restrictionMap_map_comp_restrictionLEIso": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X"
+  ],
+  "note": "Relocated, not reduced (task port-debt-foundations-tategrouphomologydelta-1): the scoped `backward.isDefEq.respectTransparency false` flag fell; the proof now closes with Mathlib's `@[simps]` component lemmas `ConnectData.restrictionLEIso_hom_f`/`_inv_f`/`map_f` and a term-mode `(Category.assoc _ _ _).symm` (seamcheck needs: ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk', HomologicalComplex.restriction, CochainComplex.ConnectData.cochainComplex, HomologicalComplex.comp, CochainComplex.ConnectData.X). The componentwise goal composes `restrictionXIso … .hom : _ ⟶ h.cochainComplex.X (Int.negSucc n)` with `fK.f n : K.X n ⟶ _`; Mathlib's own `restrictionLEIso_hom_f` is stated across this `ConnectData.X` unfolding, so `Category.assoc` cannot fire as a `simp`/`rw` lemma. Upstream: make Mathlib's `CochainComplex.ConnectData.X`/`.cochainComplex` reducible (or `@[implicit_reducible]`); same Mathlib-design seam as `CFT.Foundations.Tate::upstream::tateSC0_f`. No `CFT.*` constant in the load-bearing set.",
+  "task": "port-debt-foundations-tategrouphomologydelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TateGroupHomologyDelta::upstream::tateNegOneRestrictionCyclesMap_comp_homologyπ": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Relocated, not reduced (task port-debt-foundations-tategrouphomologydelta-1): the scoped `backward.isDefEq.respectTransparency false` flag fell; the `erw [tateNegOneRestrictionIncl_comp_homologyι]` is gone: the right-hand side is peeled first by a term-mode `Eq.trans … (congrArg (homologyπ (-1) ≫ ·) (tateNegOneRestrictionIncl_comp_homologyι A))`, after which the remaining goal lives in the restricted complex and closes by plain `simp only`. the statement composes a map out of / into `(tateComplexFunctor k G).obj A`'s `homology (-1)` with `tateNegOneRestrictionIncl` (typed out of `tateCohomology A (-1)` = `(tateCohomologyFunctor (-1)).obj A`); the two objects agree only by unfolding Mathlib's plain defs `tateCohomologyFunctor` and `HomologicalComplex.homologyFunctor`, so the seam is statement-level.  Upstream: give `tateCohomologyFunctor` `@[simps]`/make it `@[implicit_reducible]` (it is `tateComplexFunctor ⋙ homologyFunctor _ _ n`); nothing in CFT can remove it — both CFT definitions involved (`tateNegOneRestrictionIncl`, `tateNegOneRestrictionCyclesMap`) are tagged `@[implicit_reducible]` in this task and no `CFT.*` constant remains in the load-bearing set.",
+  "task": "port-debt-foundations-tategrouphomologydelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TateGroupHomologyDelta::upstream::tateNegOneRestrictionCyclesMap_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.X",
+   "tateComplexFunctor"
+  ],
+  "note": "Hidden-`ours` baseline seam (dashboard/seam-baseline.json) cleared by tagging `tateNegOneRestrictionCyclesMap` `@[implicit_reducible]` (task port-debt-foundations-tategrouphomologydelta-1); the residual load-bearing set is Mathlib-only (`ConnectData.cochainComplex`, `ConnectData.X`, `tateComplexFunctor`): the restricted-map component `restrictionMap_f'` composes `restrictionXIso` with `(tateComplexFunctor k G).map φ).f (-1)`, which is `chainsMap … .f 0` only through `ConnectData.X`. Upstream: make Mathlib's `CochainComplex.ConnectData.X`/`.cochainComplex` reducible (or `@[implicit_reducible]`); same Mathlib-design seam as `CFT.Foundations.Tate::upstream::tateSC0_f`. No `CFT.*` constant in the load-bearing set.",
+  "task": "port-debt-foundations-tategrouphomologydelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TateGroupHomologyDelta::upstream::tateNegOneRestrictionIncl_comp_homologyι": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Relocated, not reduced (task port-debt-foundations-tategrouphomologydelta-1): the scoped `backward.isDefEq.respectTransparency false` flag fell; the proof is now `rw [tateNegOneRestrictionIncl]` (equation lemma) + a term-mode `Category.assoc`/`congrArg` step closing the inner, well-typed `isoHomologyι_inv_hom_id` goal by `simp only`. the statement composes a map out of / into `(tateComplexFunctor k G).obj A`'s `homology (-1)` with `tateNegOneRestrictionIncl` (typed out of `tateCohomology A (-1)` = `(tateCohomologyFunctor (-1)).obj A`); the two objects agree only by unfolding Mathlib's plain defs `tateCohomologyFunctor` and `HomologicalComplex.homologyFunctor`, so the seam is statement-level.  Upstream: give `tateCohomologyFunctor` `@[simps]`/make it `@[implicit_reducible]` (it is `tateComplexFunctor ⋙ homologyFunctor _ _ n`); nothing in CFT can remove it — both CFT definitions involved (`tateNegOneRestrictionIncl`, `tateNegOneRestrictionCyclesMap`) are tagged `@[implicit_reducible]` in this task and no `CFT.*` constant remains in the load-bearing set.",
+  "task": "port-debt-foundations-tategrouphomologydelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TateGroupHomologyDelta::upstream::tateNegOneRestrictionIncl_comp_restrictionLEIso": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateCohomologyFunctor",
+   "tateComplexFunctor",
+   "groupHomology",
+   "groupHomology.H0Iso",
+   "HomologicalComplex.isoHomologyι"
+  ],
+  "note": "Relocated, not reduced (task port-debt-foundations-tategrouphomologydelta-1): the scoped `backward.isDefEq.respectTransparency false` flag fell; both `erw` lines are gone: the LHS is assembled by a term-mode `Eq.trans` of `homologyι_naturality`, `tateNegOneRestrictionIncl_comp_homologyι_assoc` and the new opcycles-column bridge `tateNegOneRestrictionOpcyclesIso_inv_comp_opcyclesMap` (stated at the `tateComplex A` spelling). Residual seams are statement-level: `tateNegOneRestrictionIncl A` (into the restriction of `(tateComplexFunctor k G).obj A`) is composed with `homologyMap (tateComplexConnectData A).restrictionLEIso.hom 0` (out of the restriction of `(tateComplexConnectData A).cochainComplex`) — Mathlib's plain `tateComplexFunctor`; its domain is `tateCohomology` (plain `tateCohomologyFunctor`); and the helper `hι : homologyι 0 = (H0Iso A).hom ≫ (opcyclesIso₀ A).inv` equates maps out of `homology 0` and `H0 A = groupHomology A 0` (plain `groupHomology`, `H0Iso`). Upstream: give `tateCohomologyFunctor` `@[simps]`/make it `@[implicit_reducible]` (it is `tateComplexFunctor ⋙ homologyFunctor _ _ n`); nothing in CFT can remove it — both CFT definitions involved (`tateNegOneRestrictionIncl`, `tateNegOneRestrictionCyclesMap`) are tagged `@[implicit_reducible]` in this task and no `CFT.*` constant remains in the load-bearing set.",
+  "task": "port-debt-foundations-tategrouphomologydelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TateGroupHomologyDelta::upstream::tateNegOneRestrictionIncl_naturality": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyFunctor",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Relocated, not reduced (task port-debt-foundations-tategrouphomologydelta-1): the scoped `backward.isDefEq.respectTransparency false` flag fell; the `calc` became an `Eq.trans` chain of the same steps (`calc`'s `Trans Eq Eq` synthesis cannot glue step types differing by `tateCohomologyFunctor`). the statement composes a map out of / into `(tateComplexFunctor k G).obj A`'s `homology (-1)` with `tateNegOneRestrictionIncl` (typed out of `tateCohomology A (-1)` = `(tateCohomologyFunctor (-1)).obj A`); the two objects agree only by unfolding Mathlib's plain defs `tateCohomologyFunctor` and `HomologicalComplex.homologyFunctor`, so the seam is statement-level.  Upstream: give `tateCohomologyFunctor` `@[simps]`/make it `@[implicit_reducible]` (it is `tateComplexFunctor ⋙ homologyFunctor _ _ n`); nothing in CFT can remove it — both CFT definitions involved (`tateNegOneRestrictionIncl`, `tateNegOneRestrictionCyclesMap`) are tagged `@[implicit_reducible]` in this task and no `CFT.*` constant remains in the load-bearing set.",
+  "task": "port-debt-foundations-tategrouphomologydelta-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TateGroupHomologyDelta::upstream::tateNegOneRestrictionOpcyclesIso_inv_comp_opcyclesMap": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.restrictionLEIso",
+   "HomologicalComplex.restrictionXIso"
+  ],
+  "note": "New bridge lemma (task port-debt-foundations-tategrouphomologydelta-1), proved by plain `rw` down to `restrictionXIso.inv ≫ restrictionXIso.hom ≫ _`, closed by term-mode `Iso.inv_hom_id_assoc`. The seamcheck load-bearing set is unminimised (32 constants, all Mathlib); the substantive ones are Mathlib's `ConnectData.X`/`.cochainComplex`/`restrictionLEIso`/`restrictionXIso`: the two `restrictionXIso`s target `(tateComplex A).X (-1)` and `(inhomogeneousChains A).X 0`, which agree only through `ConnectData.X` (Mathlib's `restrictionLEIso_hom_f` and Tate.lean's `pOpcycles_tateOpcyclesIsoNegOne_coinvariants` are both stated across it). Upstream: make Mathlib's `CochainComplex.ConnectData.X`/`.cochainComplex` reducible (or `@[implicit_reducible]`); same Mathlib-design seam as `CFT.Foundations.Tate::upstream::tateSC0_f`. No `CFT.*` constant in the load-bearing set.",
+  "task": "port-debt-foundations-tategrouphomologydelta-1",
+  "date": "2026-10-04"
  }
 }

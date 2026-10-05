@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecup-basic-1
 title: 'Debt reduction: CFT/ProfiniteCup/Basic.lean — 2 set_option, 6 erw: normalize the groupCohomology.functor-obj carrier,
   then tackle the ShortComplex LeftHomologyData cycles/homology seams; ledger the cu'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: CFT/ProfiniteCup/Basic.lean has 2 scoped core set_option sites (both respectTransparency-family) and 6 erw lemma-sites,
@@ -101,6 +101,9 @@ notes: |
   | 6 | `erw [reassoc_of% hP]` | REMOVED: `refine ((reassoc_of% hP) _).trans ?_` (the tail `moduleCatLeftHomologyData.π ≫ Q.hom` composes `.H` with `of (ker ⧸ range)` — Mathlib's own `π_moduleCatCyclesIso_hom` spelling). Both `Eq.trans` steps unify inside the already-declared seam; the reviewer should confirm this is acceptable rather than an erw-by-another-name (the alternative, `rw` with the tail spelled out in full, needs the 3-line `Submodule.Quotient.equiv … .symm.toModuleIso` term restated). |
   | 7 | `respectTransparency` flag, `cupCoeff_infTransCoeffIso_tensorCoeff_id` | RETAINED, verified: existing `construction` annotation (needs `tensorCoeff`, `cupCoeff`, both verdict api-lemma) still matches the seamcheck row (declared, needs_ours = the same two). Blocked cross-module on a `cupCoeff` eval lemma on the `res e (X ⊗ Y)` carrier in CFT.Cup.ChangeOfGroup. |
   | 8 | `erw [hcol]`, `profiniteLayerCupPos_apply` | REMOVED (commit 90c8d99d3): `hcol`'s binder typed in the goal's spelling `(groupCohomology.functor k _ (m + n)).obj _`, proof `Iso.inv_hom_id_apply`, then plain `rw [hcol]`. Row is a hidden upstream-only seam (groupCohomology.functor etc.), as before. |
+
+  Validation: full `lake build` green (4786 jobs); `bash scripts/port-gate.sh` GATE PASS (hidden ours 0; the only uncaptured
+  row is the pre-existing `profiniteLayerCup_deflation_square_id` HB-TIMEOUT, untouched here).
 
   No definitions tagged, no verdict files written (every CFT definition involved already had one; the residual needs are Mathlib-only).
 

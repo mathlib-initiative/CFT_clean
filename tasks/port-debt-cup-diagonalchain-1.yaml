@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-diagonalchain-1
 title: 'Debt reduction: CFT.Cup.DiagonalChain — 5 set_option, 5 erw: restate face/tensor helpers at goal spelling, split frame-push,
   ledger the 2 bare markers'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'DiagonalChain.lean (7623 lines) carries 5 core scoped set_option sites (2 respectTransparency.types, 2 maxRecDepth,
@@ -111,3 +111,43 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 5, "change": 20, "respectTransparency": 2, "heartbeats_or_recdepth": 3}.
+
+  ## Outcome (2026-10-05, session 1) — status complete, GATE PASS
+
+  Counts (port/cft -> HEAD): core scoped `set_option … in` 5 -> 0; `erw` items 5 -> 1; `change` 20 -> 20.
+  seamcheck (`.lake/seams-before.json` -> `.lake/seams-after.json`, CFT.Cup.DiagonalChain): FAIL 68 -> 68,
+  hidden 65 -> 68, declared 3 -> 0, hidden_needs_ours 10 -> 10 (all uncaptured, ours-blocked check OK 10/10 in the gate;
+  `Rep.ofMulActionDualIso`, verdict api-lemma — unchanged by this task). The 3 rows that moved declared -> hidden are the
+  three RELOCATED flags below, each with needs_ours [] and a top-level `CFT.Cup.DiagonalChain::upstream::<decl>` annotation.
+  `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalChain.lean`: rule 5 OK.
+  Module elaboration time ~60 s -> ~23 s (`lake build CFT.Cup.DiagonalChain` after a touch).
+
+  | # | Site | Outcome |
+  |---|------|---------|
+  | 1 | `diagonalφ_chain_pos_faceSum` `.types` flag | line removed; the only load-bearing step was `split_ifs <;> omega` on a `val_succAbove_eq` `if ↑s < 0` branch, now `simp only [..., Nat.not_lt_zero, ↓reduceIte]; omega`. Row still fails `.implicit` on Mathlib-only constants -> RELOCATED, annotated `::upstream::diagonalφ_chain_pos_faceSum`; old flag annotation deleted. |
+  | 2 | `rhsTerm2_reindexDiag_negEdge_single'` maxRecDepth | removed (genuine): after `subst m` the statements differ only in `by omega` proofs; `exact` blew the depth, `convert … using 3` closes it at default depth. Row passes seamcheck. |
+  | 3 | `rhsTerm1_seam_reindexDiag_negEdge_single'` maxRecDepth | line removed: `have h := bridge; simp only [Rep.hom_comp, IntertwiningMap.comp_apply] at h; convert h using 4`. Row fails `.implicit` on `Representation.IntertwiningMap.comp` only -> RELOCATED, annotated `::upstream::rhsTerm1_seam_reindexDiag_negEdge_single'`; old annotation deleted. |
+  | 4 | `…_lhsFramePush` `.types` flag | line removed (see 5). Row still fails `.implicit` on `finCongr`/`Equiv.arrowCongr` -> RELOCATED, annotated `::upstream::…_lhsFramePush`; old annotation deleted. |
+  | 5 | `…_lhsFramePush` maxHeartbeats 800000 | removed (genuine): profiler showed `refine congrArg ⇑(termIso k H (↑P + ↑(m + 2))).inv.hom` 15 s + `congr 1` 23 s; naming the codomain at the goal's `↑(P + (m + 2))` and `refine congrArg (fun f => MonoidAlgebra.single f 1)` makes the whole lemma 0.25 s. |
+  | A | `negEdge_tensorIso_single_collapse` 3 erw items | 2 removed (genuine): `Rep.hom_inv_apply` on the `negSucc (n+1)` leg joins the preceding `rw`, `ofMulActionTensorIso_hom_single` is plain `rw`. 1 retained + ledgered (`CFT.Cup.DiagonalChain::erw=::negEdge_tensorIso_single_collapse`, upstream: core `Int.neg`/`Int.negOfNat`): the frozen statement applies `(termIso k H (-1)).hom` to `(termIso k H (Int.negSucc 0)).inv`; no spelling rewrite is type-correct (motive error both directions, even after `revert u`). |
+  | B | `diagonalφ_posNeg_case_B_interior_cancel` 1 erw | removed (genuine): new `diagonalφ_posNeg_term1_front_faceDrop_succ'` stated at the goal's `faceDrop (m := termEntries ↑(R+1))` arity / binder spelling; its proof is the original lemma as a term (checked with `with_implicit exact`; termEntries is `@[implicit_reducible]`, verdict `dashboard/definitions/CFT.Cup.termEntries.json`). |
+  | C | `diagonalφ_chain_minusPlus` 1 erw | removed (genuine): new `reindexDiag_phiMinusPlus_dcomp_conj_d_single'` takes the `phiMinusPlus` arity as a variable `Q` with `hQ : Q = 1` (diagonalφ supplies `(- -1).toNat`); proof `subst hQ; exact original` (passes `with_implicit`). No `change` added. |
+
+  No definitions tagged, no verdict files written: the home definitions of the two primed lemmas (`CFT.Cup.faceDrop`,
+  `CFT.Cup.termEntries`, `CFT.Cup.phiMinusPlus`, `CFT.Cup.reindexDiag`, `CFT.Cup.termIso`, `CFT.Cup.ofMulActionTensorIso`)
+  already have verdicts under dashboard/definitions/; the primed lemmas fix lemma spelling, not a definition seam.
+
+  Lessons:
+  - Next time a `maxRecDepth` sits on a wrapper whose proof is `subst …; exact bridge`, try `convert bridge using 3` first:
+    the depth is spent comparing the `by omega` proofs inside both statements whole, and `convert` closes them by congruence
+    + proof irrelevance (two markers removed this way here, one try each).
+  - Next time a `maxHeartbeats` marker guards a frame-push, run the lemma in a scratch copy with `set_option profiler true`
+    + `maxHeartbeats 0` before theorising: here one `refine congrArg f ?_` whose `f` was spelled at the *other* side's degree
+    (`↑P + ↑(m+2)` vs the goal's `↑(P + (m+2))`) cost 38 s; restating `f` at the goal's spelling removed the marker and,
+    with it, the `.types` flag.
+  - Next time an `erw` fails only on a `-1` vs `Int.negSucc 0` mix inside one frozen statement, do not try to normalise the
+    literal: every `rw [show (-1 : ℤ) = Int.negSucc 0 …]` is motive-incorrect (a binder's type pins one spelling, a carrier the
+    other). Shrink the `erw` to that single item and ledger it as core `Int.neg`.
+  - Next time you test a private-lemma site out of module: `private` helpers are invisible from a scratch file importing the
+    module; copy them in (renamed public) or copy the module prefix (`sed -n 1,Np` + `end` lines), which elaborates in seconds.
+

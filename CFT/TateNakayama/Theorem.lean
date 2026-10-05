@@ -111,9 +111,9 @@ theorem splittingφ_comp_splittingAug :
   apply Rep.hom_ext
   refine Representation.IntertwiningMap.ext ?_
   refine splitting_ext' C (fun x => ?_) (fun τ => ?_)
-  · show (splittingAug (G := G)).hom ((splittingφ C c).hom (x, 0)) = (0 : ℤ)
+  · change (splittingAug (G := G)).hom ((splittingφ C c).hom (x, 0)) = (0 : ℤ)
     rw [splittingφ_hom_apply, splittingφMap_inl, map_zero]
-  · show (splittingAug (G := G)).hom
+  · change (splittingAug (G := G)).hom
         ((splittingφ C c).hom ((0 : C.V), Finsupp.single τ 1)) = (0 : ℤ)
     rw [splittingφ_hom_apply,
       show ((0 : C.V), Finsupp.single τ 1) = bElt C c τ.1 by
@@ -181,7 +181,7 @@ theorem splittingSes1_shortExact : (splittingSes1 (G := G)).ShortExact where
     rw [Rep.epi_iff_surjective]
     intro n
     refine ⟨MonoidAlgebra.single (1 : G) n, ?_⟩
-    show (splittingAug (G := G)).hom (MonoidAlgebra.single (1 : G) n) = n
+    change (splittingAug (G := G)).hom (MonoidAlgebra.single (1 : G) n) = n
     rw [splittingAug_hom_apply, MonoidAlgebra.coeff_single, Finsupp.linearCombination_single,
       smul_eq_mul, mul_one]
 
@@ -300,7 +300,8 @@ lemma augElt_mem_range (g : G) :
     (MonoidAlgebra.single g 1 - MonoidAlgebra.single (1 : G) 1) ∈
       Set.range ⇑(splittingSes1 (G := G)).f.hom :=
   (shortExact_function_exact (splittingSes1_shortExact (G := G)) _).mp <| by
-    show (splittingAug (G := G)).hom (MonoidAlgebra.single g 1 - MonoidAlgebra.single (1 : G) 1) = 0
+    change (splittingAug (G := G)).hom
+      (MonoidAlgebra.single g 1 - MonoidAlgebra.single (1 : G) 1) = 0
     rw [map_sub, splittingAug_hom_apply, splittingAug_hom_apply, MonoidAlgebra.coeff_single,
       MonoidAlgebra.coeff_single, Finsupp.linearCombination_single,
       Finsupp.linearCombination_single]
@@ -402,12 +403,12 @@ theorem splitDelta1_one_eq_augCocycle_class (H : Subgroup G) [Finite ↥H] :
   set y : S.X₂ := MonoidAlgebra.single (1 : G) (1 : ℤ) with hydef
   set x : (↥H) → S.X₁ := fun s => augElt ((s : ↥H) : G) with hxdef
   have hy : S.g.hom y = (z1 : S.X₃) := by
-    show (splittingAug (G := G)).hom (MonoidAlgebra.single (1 : G) (1 : ℤ)) = (1 : ℤ)
+    change (splittingAug (G := G)).hom (MonoidAlgebra.single (1 : G) (1 : ℤ)) = (1 : ℤ)
     rw [splittingAug_hom_apply, MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
     simp
   have hx : ⇑S.f.hom ∘ x = groupCohomology.d₀₁ S.X₂ y := by
     funext s
-    show (kernel.ι (splittingAug (G := G))).hom (augElt ((s : ↥H) : G))
+    change (kernel.ι (splittingAug (G := G))).hom (augElt ((s : ↥H) : G))
         = (Rep.leftRegular ℤ G).ρ ((s : ↥H) : G) (MonoidAlgebra.single (1 : G) (1 : ℤ))
           - MonoidAlgebra.single (1 : G) (1 : ℤ)
     rw [augElt_ι,
@@ -557,12 +558,12 @@ theorem splitDelta1_one_eq_augCocycle_class_top :
   set y : S.X₂ := MonoidAlgebra.single (1 : G) (1 : ℤ) with hydef
   set x : G → S.X₁ := fun s => augElt s with hxdef
   have hy : S.g.hom y = (z1 : S.X₃) := by
-    show (splittingAug (G := G)).hom (MonoidAlgebra.single (1 : G) (1 : ℤ)) = (1 : ℤ)
+    change (splittingAug (G := G)).hom (MonoidAlgebra.single (1 : G) (1 : ℤ)) = (1 : ℤ)
     rw [splittingAug_hom_apply, MonoidAlgebra.coeff_single, Finsupp.linearCombination_single]
     simp
   have hx : ⇑S.f.hom ∘ x = groupCohomology.d₀₁ S.X₂ y := by
     funext s
-    show (kernel.ι (splittingAug (G := G))).hom (augElt s)
+    change (kernel.ι (splittingAug (G := G))).hom (augElt s)
         = (Rep.leftRegular ℤ G).ρ s (MonoidAlgebra.single (1 : G) (1 : ℤ))
           - MonoidAlgebra.single (1 : G) (1 : ℤ)
     rw [augElt_ι,
@@ -671,15 +672,15 @@ theorem splitDeltaSq_one_eq_tateRes_class (H : Subgroup G) [Finite ↥H] :
   have hu : (groupCohomology.cochainsMap (MonoidHom.id ↑H) S.g).f 1 u
       = augRestrictedCocycle H := by
     funext σ
-    show ((groupCohomology.cochainsMap (MonoidHom.id ↑H) S.g).f 1).hom u σ = _
+    change ((groupCohomology.cochainsMap (MonoidHom.id ↑H) S.g).f 1).hom u σ = _
     rw [cochainsMap_id_f_hom_eq_compLeft]
-    show (S.g).hom (u σ) = augRestrictedCocycle H σ
+    change (S.g).hom (u σ) = augRestrictedCocycle H σ
     rw [hudef]
     exact splittingφToAug_bElt C c _
   -- `(∂u)(σ,τ) = σ·b_τ − b_{στ} + b_σ = c(σ,τ)`, i.e. `S.f ∘ x = ∂u`.
   have hx : S.f.hom ∘ x = (groupCohomology.inhomogeneousCochains S.X₂).d 1 2 u := by
     funext g
-    show (S.f).hom (x g) = ((inhomogeneousCochains S.X₂).d 1 2).hom u g
+    change (S.f).hom (x g) = ((inhomogeneousCochains S.X₂).d 1 2).hom u g
     rw [inhomogeneousCochains.d_def, inhomogeneousCochains.d_hom_apply, Fin.sum_univ_two]
     simp only [hudef,
       Fin.contractNth_apply_of_eq (0 : Fin 2) (· * ·) g (0 : Fin 1) rfl,
@@ -689,7 +690,7 @@ theorem splitDeltaSq_one_eq_tateRes_class (H : Subgroup G) [Finite ↥H] :
     have hρ : (S.X₂.ρ (g 0)) (bElt C c ((g 1 : ↥H) : G))
         = splittingRhoMap C c ((g 0 : ↥H) : G) (bElt C c ((g 1 : ↥H) : G)) := rfl
     have hLHS : (S.f).hom (x g) = ((x g, 0) : SplittingCarrier C) := by
-      show (splittingIncl C c).hom (x g) = _
+      change (splittingIncl C c).hom (x g) = _
       rw [splittingIncl_hom_apply]
     rw [hρ, hLHS, splittingRhoMap_bElt, hxval, Subgroup.coe_mul]
     simp only [neg_smul, neg_one_sq]
@@ -760,11 +761,11 @@ theorem splitDelta2_augClass_eq_class
   -- `u` is a lift of `y` along `φ = S.g`.
   have hu : (groupCohomology.cochainsMap (MonoidHom.id G) (splittingSes2 C c).g).f 1 u = y := by
     funext σ
-    show (splittingφToAug C c).hom (bElt C c (σ 0)) = augElt (G := G) (σ 0)
+    change (splittingφToAug C c).hom (bElt C c (σ 0)) = augElt (G := G) (σ 0)
     exact splittingφToAug_bElt C c (σ 0)
   -- `x = c` is `(cochainsIso₂ C).inv` of `c`, hence a `2`-cocycle.
   have hxc : inhomogeneousCochains.d C 2 x = 0 := by
-    show inhomogeneousCochains.d C 2 ((cochainsIso₂ C).inv.hom (c : cocycles₂ C).1) = 0
+    change inhomogeneousCochains.d C 2 ((cochainsIso₂ C).inv.hom (c : cocycles₂ C).1) = 0
     rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← inhomogeneousCochains.d_def,
       eq_d₂₃_comp_inv, ModuleCat.hom_comp, LinearMap.comp_apply,
       show (d₂₃ C).hom (c : cocycles₂ C).1 = 0 from cocycles₂.d₂₃_apply c, map_zero]
@@ -772,15 +773,15 @@ theorem splitDelta2_augClass_eq_class
   have hx : (splittingSes2 C c).f.hom ∘ x =
       (groupCohomology.inhomogeneousCochains (splittingSes2 C c).X₂).d 1 2 u := by
     funext σ
-    show (splittingIncl C c).hom ((c : cocycles₂ C).1 (σ 0, σ 1))
+    change (splittingIncl C c).hom ((c : cocycles₂ C).1 (σ 0, σ 1))
         = (groupCohomology.inhomogeneousCochains (SplittingModule C c)).d 1 2 u σ
     have hubridge : u = (cochainsIso₁ (SplittingModule C c)).inv.hom
         (fun g : G => bElt C c g) := rfl
     rw [splittingIncl_hom_apply, hubridge, eq_d₁₂_comp_inv_apply]
-    show (((c : cocycles₂ C).1 (σ 0, σ 1)), (0 : {σ : G // σ ≠ 1} →₀ ℤ))
+    change (((c : cocycles₂ C).1 (σ 0, σ 1)), (0 : {σ : G // σ ≠ 1} →₀ ℤ))
         = (d₁₂ (SplittingModule C c)).hom (fun g : G => bElt C c g) (σ 0, σ 1)
     rw [d₁₂_hom_apply]
-    show (((c : cocycles₂ C).1 (σ 0, σ 1)), (0 : {σ : G // σ ≠ 1} →₀ ℤ))
+    change (((c : cocycles₂ C).1 (σ 0, σ 1)), (0 : {σ : G // σ ≠ 1} →₀ ℤ))
         = splittingRhoMap C c (σ 0) (bElt C c (σ 1)) - bElt C c (σ 0 * σ 1) + bElt C c (σ 0)
     rw [splittingRhoMap_bElt]
     abel
@@ -790,11 +791,11 @@ theorem splitDelta2_augClass_eq_class
   -- Identify the resulting `2`-cocycle class with `γ = tateClassOfCocycle`.
   have hbase : CFT.Cup.tateCocycleClass (splittingSes2 C c).X₁ 2 x hxc
       = tateClassOfCocycle C c := by
-    show CFT.Cup.tateCocycleClass C 2 x hxc = tateClassOfCocycle C c
+    change CFT.Cup.tateCocycleClass C 2 x hxc = tateClassOfCocycle C c
     unfold CFT.Cup.tateCocycleClass tateClassOfCocycle
     congr 1
     rw [groupCohomology.H2π]
-    show (groupCohomology.π C 2).hom (groupCohomology.cocyclesMk x hxc)
+    change (groupCohomology.π C 2).hom (groupCohomology.cocyclesMk x hxc)
         = (groupCohomology.π C 2).hom
             ((groupCohomology.isoCocycles₂ C).inv.hom (c : cocycles₂ C))
     congr 1
@@ -909,7 +910,8 @@ theorem splitDeltaSq_cup_left_ses1 (H : Subgroup G) [Finite ↥H] (p q : ℤ) :
           (Rep.res H.subtype (Rep.trivial ℤ G ℤ))
           (restrictedShortComplex (splittingSes1 (G := G)) H).X₃
           (ρ_ (restrictedShortComplex (splittingSes1 (G := G)) H).X₃).hom p q ≫
-        TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) (p + q) ≫
+        TateCohomology.δ
+          ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) (p + q) ≫
         eqToHom (by rw [show ((p + q) + 1 : ℤ) = (p + 1) + q by ring]) :=
   CFT.Cup.tateCup_isTateCup.delta_left
     ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G)))
@@ -978,7 +980,8 @@ theorem splitDeltaSq_eq_cup (H : Subgroup G) [Finite ↥H] (n : ℤ)
                 (restrictedShortComplex (splittingSes2 C c) H).X₃
                 (ρ_ (restrictedShortComplex (splittingSes2 C c) H).X₃).hom 1 n).hom
               ((TateCohomology.δ se1 0).hom g0 ⊗ₜ[ℤ] β))) := by
-    have hh := congr($(splitDeltaSq_cup_left_ses2 C c H 1 n) (((TateCohomology.δ se1 0).hom g0) ⊗ₜ[ℤ] β))
+    have hh := congr($(splitDeltaSq_cup_left_ses2 C c H 1 n)
+      (((TateCohomology.δ se1 0).hom g0) ⊗ₜ[ℤ] β))
     simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
       ModuleCat.id_apply] at hh
     exact hh
@@ -1014,7 +1017,7 @@ theorem splitDeltaSq_eq_cup (H : Subgroup G) [Finite ↥H] (n : ℤ)
           β := by
     have hlr : (ρ_ (Rep.res H.subtype (Rep.trivial ℤ G ℤ))).hom
         = (λ_ (Rep.res H.subtype (Rep.trivial ℤ G ℤ))).hom := by
-      show (ρ_ (𝟙_ (Rep ℤ ↥H))).hom = (λ_ (𝟙_ (Rep ℤ ↥H))).hom
+      change (ρ_ (𝟙_ (Rep ℤ ↥H))).hom = (λ_ (𝟙_ (Rep ℤ ↥H))).hom
       rw [MonoidalCategory.unitors_equal]
     rw [hlr]
     exact Cup.tateCup_one_left (Rep.res H.subtype (Rep.trivial ℤ G ℤ)) n β
@@ -1271,7 +1274,7 @@ theorem tateCohomology_trivialInt_zero_addEquiv_one (H : Subgroup G) [Finite ↥
   -- (, the arithmetic base case in Tate.lean).
   have hval := Foundations.cokernelTateH0NormTrivialIsoZMod_apply (↥H) x0
   have hx : ((x0 : ℤ) : ZMod (Nat.card ↥H)) = 1 := by
-    show ((1 : ℤ) : ZMod (Nat.card ↥H)) = 1
+    change ((1 : ℤ) : ZMod (Nat.card ↥H)) = 1
     exact Int.cast_one
   rw [hx] at hval
   exact hval
@@ -1512,7 +1515,8 @@ generator to a generator is an isomorphism, so `δ²` is an iso; as `δ₁` is a
 -- blueprint.tex tn:cup-delta-gamma (b), (ii)⇒(i) (`δ₁` iso, `eq:tn-ses1` acyclicity, degree 0)
 private theorem splittingSes1_res_tateδ_zero_isIso (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _
-    IsIso (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) 0) := by
+    IsIso (TateCohomology.δ
+      ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) 0) := by
   let : Fintype ↥H := Fintype.ofFinite _
   -- `eq:tn-ses1` restricted to `H` has Tate-acyclic middle `Res^G_H ℤ[G]`
   -- (`isZero_tateCohomology_res_leftRegular`), so its connecting map `δ₁` is an
@@ -1529,7 +1533,8 @@ to the restricted fundamental class `γ_H = res^G_H γ`, a generator of the cycl
 group `Ĥ²(H, C)` of order `#H` (`hC`, `tateRes_isFundamentalClass` of `hγ`).
 A group homomorphism between cyclic groups of the same order sending a generator
 to a generator is an isomorphism. -/
--- blueprint.tex tn:cup-delta-gamma (b), (ii)⇒(i) (`δ²` iso at degree 0 via part (a) + fundamental class)
+-- blueprint.tex tn:cup-delta-gamma (b), (ii)⇒(i)
+-- (`δ²` iso at degree 0 via part (a) + fundamental class)
 private theorem splitDeltaSq_zero_isIso
     (hC : IsClassModule C) (hγ : IsFundamentalClass C (tateClassOfCocycle C c))
     (H : Subgroup G) :
@@ -1597,7 +1602,8 @@ private theorem splittingSes2_res_tateδ_one_isIso
     (hC : IsClassModule C) (hγ : IsFundamentalClass C (tateClassOfCocycle C c))
     (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _
-    IsIso (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) 1) := by
+    IsIso (TateCohomology.δ
+      ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) 1) := by
   -- `δ² = δ₁ ≫ (δ₂ ≫ eqToHom)` at degree `0` (`splitDeltaSq`).  `δ₁` is an iso
   -- (`eq:tn-ses1` acyclicity) and `eqToHom` is an iso, so `δ²` iso forces `δ₂` iso.
   let : Fintype ↥H := Fintype.ofFinite _
@@ -1609,7 +1615,8 @@ private theorem splittingSes2_res_tateδ_one_isIso
   -- them off (`isIso_comp_left_iff`, `isIso_comp_right_iff`) leaves `δ₂` an iso.
   have e1 :=
     (isIso_comp_left_iff
-      (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) 0) _).mp hB
+      (TateCohomology.δ
+        ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) 0) _).mp hB
   have hδ₂ := (isIso_comp_right_iff _ _).mp e1
   exact hδ₂
 
@@ -1640,7 +1647,8 @@ private theorem splittingModule_res_tateCohomology_isZero
   --   Ĥ¹(C) →f Ĥ¹(C(γ)) →g Ĥ¹(I_G) →δ₂ Ĥ²(C) →f' Ĥ²(C(γ)) →g' Ĥ²(I_G).
   let : Fintype ↥H := Fintype.ofFinite _
   set hSE := (Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c) with hSE_def
-  -- `δ₂ = TateCohomology.δ hSE 1 : Ĥ¹(I_G) → Ĥ²(C)` is an isomorphism (part (a) + fundamental class).
+  -- `δ₂ = TateCohomology.δ hSE 1 : Ĥ¹(I_G) → Ĥ²(C)` is an isomorphism
+  -- (part (a) + fundamental class).
   have hδiso : IsIso (TateCohomology.δ hSE 1) := splittingSes2_res_tateδ_one_isIso C c hC hγ H
   set S := restrictedShortComplex (splittingSes2 C c) H with hS_def
   refine ⟨?_, ?_⟩
@@ -1751,13 +1759,15 @@ theorem cohomologicallyTrivial_of_splitDeltaSq_isIso
   rw [CFT.cohomologicallyTrivial_iff_tateTrivial]
   intro H m
   let : Fintype ↥H := Fintype.ofFinite _
+  have se1 := (Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))
+  have se2 := (Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)
   -- `δ₁ = TateCohomology.δ` of `eq:tn-ses1` is an iso in every degree: the middle term
   -- `ℤ[G] = leftRegular` restricts to an induced (hence Tate-acyclic) `H`-module.
   have hInd : Foundations.IsInduced (Rep.res H.subtype (Rep.leftRegular ℤ G)) :=
     (Foundations.isInduced_res_ind (Rep.trivial ℤ G ℤ) H).of_iso
       ((Rep.resFunctor H.subtype).mapIso Foundations.indTrivialIso).symm
   have hδ1 : ∀ k : ℤ,
-      IsIso (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) k) := by
+      IsIso (TateCohomology.δ se1 k) := by
     intro k
     have hz1 : Limits.IsZero (tateCohomology
         (restrictedShortComplex (splittingSes1 (G := G)) H).X₂ k) :=
@@ -1765,15 +1775,15 @@ theorem cohomologicallyTrivial_of_splitDeltaSq_isIso
     have hz2 : Limits.IsZero (tateCohomology
         (restrictedShortComplex (splittingSes1 (G := G)) H).X₂ (k + 1)) :=
       Foundations.isZero_tateCohomology_of_isInduced hInd (k + 1)
-    have hmono : Mono (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) k) :=
-      (TateCohomology.exact₃ ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) k).mono_g (hz1.eq_of_src _ _)
-    have hepi : Epi (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) k) :=
-      (TateCohomology.exact₁ ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) k).epi_f (hz2.eq_of_tgt _ _)
+    have hmono : Mono (TateCohomology.δ se1 k) :=
+      (TateCohomology.exact₃ se1 k).mono_g (hz1.eq_of_src _ _)
+    have hepi : Epi (TateCohomology.δ se1 k) :=
+      (TateCohomology.exact₁ se1 k).epi_f (hz2.eq_of_tgt _ _)
     exact isIso_of_mono_of_epi _
   -- `δ² = δ₁ ≫ δ₂ ≫ eqToHom` is an iso by hypothesis and `δ₁` is an iso, so
   -- `δ₂ = TateCohomology.δ` of `eq:tn-ses2` is an iso in every degree.
   have hδ2 : ∀ k : ℤ,
-      IsIso (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) k) := by
+      IsIso (TateCohomology.δ se2 k) := by
     intro k
     have hk : k - 1 + 1 = k := by ring
     have hcomp : IsIso (splitDeltaSq C c H (k - 1)) := h (k - 1) H
@@ -1783,14 +1793,14 @@ theorem cohomologicallyTrivial_of_splitDeltaSq_isIso
     have myPF : tateCohomology (Rep.res H.subtype C) (k - 1 + 1 + 1) =
         tateCohomology (Rep.res H.subtype C) (k - 1 + 2) := by
       rw [show (k - 1 + 1 + 1 : ℤ) = k - 1 + 2 from by ring]
-    have hc2 : IsIso (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) (k - 1 + 1) ≫ eqToHom myPF) :=
+    have hc2 : IsIso (TateCohomology.δ se2 (k - 1 + 1) ≫ eqToHom myPF) :=
       @IsIso.of_isIso_comp_left _ _ _ _ _
-        (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))) (k - 1))
-        (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) (k - 1 + 1) ≫ eqToHom myPF)
+        (TateCohomology.δ se1 (k - 1))
+        (TateCohomology.δ se2 (k - 1 + 1) ≫ eqToHom myPF)
         (hδ1 (k - 1)) hcomp
-    have hfin : IsIso (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) (k - 1 + 1)) :=
+    have hfin : IsIso (TateCohomology.δ se2 (k - 1 + 1)) :=
       @IsIso.of_isIso_comp_right _ _ _ _ _
-        (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) (k - 1 + 1))
+        (TateCohomology.δ se2 (k - 1 + 1))
         (eqToHom myPF) inferInstance hc2
     rw [hk] at hfin
     exact hfin
@@ -1800,16 +1810,16 @@ theorem cohomologicallyTrivial_of_splitDeltaSq_isIso
   have hm1 := hδ2 (m - 1)
   have hg : (tateCohomologyFunctor m).map
       (restrictedShortComplex (splittingSes2 C c) H).g = 0 :=
-    zero_of_comp_mono (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) m)
-      (TateCohomology.map_δ ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) m)
+    zero_of_comp_mono (TateCohomology.δ se2 m)
+      (TateCohomology.map_δ se2 m)
   have hf : (tateCohomologyFunctor m).map
       (restrictedShortComplex (splittingSes2 C c) H).f = 0 := by
     have hk : m - 1 + 1 = m := by ring
-    have hraw := zero_of_epi_comp (TateCohomology.δ ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) (m - 1))
-      (TateCohomology.δ_map ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) (m - 1))
+    have hraw := zero_of_epi_comp (TateCohomology.δ se2 (m - 1))
+      (TateCohomology.δ_map se2 (m - 1))
     rw [hk] at hraw
     exact hraw
-  exact (tate_exact₂ ((Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c)) m).isZero_of_both_zeros hf hg
+  exact (tate_exact₂ se2 m).isZero_of_both_zeros hf hg
 
 /-- **`tn:cup-delta-gamma` (b).**  For a finite group `G` (discrete topology) and
 the splitting module `C(γ)` of the cocycle `c` with class `γ = [c]`, the following
@@ -1974,7 +1984,7 @@ theorem tateCohomologyResTopIso_inv_eq_tateRes [Finite ↥(⊤ : Subgroup G)] :
         groupCohomology.map (Subgroup.topEquiv (G := G)).symm.toMonoidHom
           (Foundations.resTopCompIso C).hom 2
       = 𝟙 (groupCohomology C 2) := by
-    show groupCohomology.map (⊤ : Subgroup G).subtype
+    change groupCohomology.map (⊤ : Subgroup G).subtype
           (𝟙 (Rep.res (⊤ : Subgroup G).subtype C)) 2 ≫ _ = _
     rw [← groupCohomology.map_comp]
     have hf : ((⊤ : Subgroup G).subtype).comp (Subgroup.topEquiv (G := G)).symm.toMonoidHom
@@ -2151,9 +2161,9 @@ map.**  The invariant-map iso `tnTargetIso C c hC hγ : Ĥ⁰(G,ℤ) ≅ Ĥ²(G,
 double Tate connecting map obtained by composing the two `TateCohomology.δ` of the full-group
 short exact sequences `eq:tn-ses1` (`0 → I_G → ℤ[G] → ℤ → 0`, `splittingSes1`)
 and `eq:tn-ses2` (`0 → C → C(γ) → I_G → 0`, `splittingSes2`):
-`TateCohomology.δ ses1 0 : Ĥ⁰(ℤ) → Ĥ¹(I_G)` then `TateCohomology.δ ses2 1 : Ĥ¹(I_G) → Ĥ²(C)`, with the
-shared middle object `Ĥ¹(I_G)` (`splitAugIdeal = splittingSes1.X₁ = splittingSes2.X₃`)
-literally shared.
+`TateCohomology.δ ses1 0 : Ĥ⁰(ℤ) → Ĥ¹(I_G)` then
+`TateCohomology.δ ses2 1 : Ĥ¹(I_G) → Ĥ²(C)`, with the shared middle object `Ĥ¹(I_G)`
+(`splitAugIdeal = splittingSes1.X₁ = splittingSes2.X₃`) literally shared.
 
 The content is the naturality of `tateCohomologyResTopIso` with respect to `TateCohomology.δ`
 (`tateCohomologyResTopIso_hom_comp_tateδ`, `foundations:tate-cor-res`, `H = ⊤`):
@@ -2172,12 +2182,14 @@ theorem tnTargetIso_hom_eq_tateδ_sq
   -- δ-naturality of the `H = ⊤` restriction iso for the two full-group SES.
   have hI : (Foundations.tateCohomologyResTopIso (Zrep (G := G)) 0).hom
         ≫ TateCohomology.δ (splittingSes1_shortExact (G := G)) 0
-      = TateCohomology.δ ((Rep.shortExact_res (⊤ : Subgroup G).subtype).2 (splittingSes1_shortExact (G := G))) 0
+      = TateCohomology.δ
+          ((Rep.shortExact_res (⊤ : Subgroup G).subtype).2 (splittingSes1_shortExact (G := G))) 0
         ≫ (Foundations.tateCohomologyResTopIso (splitAugIdeal (G := G)) 1).hom :=
     tateCohomologyResTopIso_hom_comp_tateδ (splittingSes1_shortExact (G := G)) 0
   have hII : (Foundations.tateCohomologyResTopIso (splitAugIdeal (G := G)) 1).hom
         ≫ TateCohomology.δ (splittingSes2_shortExact C c) 1
-      = TateCohomology.δ ((Rep.shortExact_res (⊤ : Subgroup G).subtype).2 (splittingSes2_shortExact C c)) 1
+      = TateCohomology.δ
+          ((Rep.shortExact_res (⊤ : Subgroup G).subtype).2 (splittingSes2_shortExact C c)) 1
         ≫ (Foundations.tateCohomologyResTopIso C (1 + 1)).hom :=
     tateCohomologyResTopIso_hom_comp_tateδ (splittingSes2_shortExact C c) 1
   -- Cancel the leading iso `resTopIso ℤ 0` from both sides.
@@ -2295,8 +2307,10 @@ theorem isIso_tateδ_homIhomSes2
   have hz2 : IsZero (tateCohomology
       ((Rep.ihom A).mapShortComplex.obj (splittingSes2 C c)).X₂ (i + 1)) := by
     rw [hmid]; exact isZero_tateCohomology_of_tateTrivial hTate (i + 1)
-  have hmono : Mono (TateCohomology.δ hSE i) := (TateCohomology.exact₃ hSE i).mono_g (hz1.eq_of_src _ _)
-  have hepi : Epi (TateCohomology.δ hSE i) := (TateCohomology.exact₁ hSE i).epi_f (hz2.eq_of_tgt _ _)
+  have hmono : Mono (TateCohomology.δ hSE i) :=
+    (TateCohomology.exact₃ hSE i).mono_g (hz1.eq_of_src _ _)
+  have hepi : Epi (TateCohomology.δ hSE i) :=
+    (TateCohomology.exact₁ hSE i).epi_f (hz2.eq_of_tgt _ _)
   exact isIso_of_mono_of_epi _
 
 omit [DecidableEq G] in
@@ -2325,8 +2339,10 @@ theorem isIso_tateδ_homIhomSes1
   have hz2 : IsZero (tateCohomology
       ((Rep.ihom A).mapShortComplex.obj (splittingSes1 (G := G))).X₂ (i + 1)) := by
     rw [hmid]; exact isZero_tateCohomology_of_tateTrivial hTate (i + 1)
-  have hmono : Mono (TateCohomology.δ hSE i) := (TateCohomology.exact₃ hSE i).mono_g (hz1.eq_of_src _ _)
-  have hepi : Epi (TateCohomology.δ hSE i) := (TateCohomology.exact₁ hSE i).epi_f (hz2.eq_of_tgt _ _)
+  have hmono : Mono (TateCohomology.δ hSE i) :=
+    (TateCohomology.exact₃ hSE i).mono_g (hz1.eq_of_src _ _)
+  have hepi : Epi (TateCohomology.δ hSE i) :=
+    (TateCohomology.exact₁ hSE i).epi_f (hz2.eq_of_tgt _ _)
   exact isIso_of_mono_of_epi _
 
 /-- **The dimension-shift isomorphism chain** for the dual form
@@ -2517,9 +2533,10 @@ first factor (so no iso inversion remains): the composite
 pairing `dualityPairingZ A (i-2)` post-composed with the target iso.  Its proof is
 the pure two-step `IsTateCup.delta_left` cup/δ assembly (`eq:tn-ses2`, `eq:tn-ses1`
 applied to `Hom(A,-)`), with the two connecting maps of `homDimShiftIso.inv`
-(`TateCohomology.δ homIhomSes1 (i-2)`, `TateCohomology.δ homIhomSes2 (i-1)`) folded into the two cups via
-`hstep1`/`hstep2`, and the target `TateCohomology.δ splittingSes1 0 ≫ TateCohomology.δ splittingSes2 1`
-folded into `tnTargetIso.hom` via `tnTargetIso_hom_eq_tateδ_sq`. -/
+(`TateCohomology.δ homIhomSes1 (i-2)`, `TateCohomology.δ homIhomSes2 (i-1)`) folded into the
+two cups via `hstep1`/`hstep2`, and the target
+`TateCohomology.δ splittingSes1 0 ≫ TateCohomology.δ splittingSes2 1` folded into
+`tnTargetIso.hom` via `tnTargetIso_hom_eq_tateδ_sq`. -/
 -- blueprint.tex tn:nakayama-tate (dual form); cup:tate (iii); cup:delta-both-tate (b)
 private lemma nakayamaPairing_shift_fold
     [TopologicalSpace G] [DiscreteTopology G] [IsTopologicalGroup G]
@@ -2605,7 +2622,8 @@ private lemma nakayamaPairing_shift_fold
                   (evalPairing A (splitAugIdeal (G:=G))) (i-1) (2-i)).hom (u ⊗ₜ[ℤ] v))) := by
     intro u v
     have hh := congr($hstep2' (u ⊗ₜ[ℤ] v))
-    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at hh
+    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+      ModuleCat.id_apply] at hh
     exact hh
   have hf1 : ∀ (u : tateCohomology ((Rep.ihom A).obj (Zrep (G:=G))) (i-2))
       (v : tateCohomology A (2-i)),
@@ -2619,7 +2637,8 @@ private lemma nakayamaPairing_shift_fold
                   (evalPairing A (Zrep (G:=G))) (i-2) (2-i)).hom (u ⊗ₜ[ℤ] v))) := by
     intro u v
     have hh := congr($hstep1' (u ⊗ₜ[ℤ] v))
-    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at hh
+    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+      ModuleCat.id_apply] at hh
     exact hh
   simp only [nakayamaPairing, dualityPairingZ]
   rw [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, hD]
@@ -2781,8 +2800,9 @@ theorem tn_nakayama_tate_finite (hC : IsClassModule C)
     -- canonical `AddCommGroup.toIntModule` only by the (`Subsingleton`) `ℤ`-module
     -- diamond, so the finiteness of the dual `Hom(A,ℤ)` transports across it.
     have : Module.Finite ℤ ((Rep.ihom A).obj (Rep.trivial ℤ G ℤ)) := by
-      have hf2 : @Module.Free ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance  -- over `A.hV2`, the default since Mathlib #44219
-      have hfin2 : @Module.Finite ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance  -- over `A.hV2`, the default since Mathlib #44219
+      -- both over `A.hV2`, the default since Mathlib #44219
+      have hf2 : @Module.Free ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance
+      have hfin2 : @Module.Finite ℤ ↑A _ A.hV1.toAddCommMonoid A.hV2 := inferInstance
       exact @Module.Finite.linearMap ℤ ℤ ↑A ↑(Rep.trivial ℤ G ℤ) _ _ A.hV1 A.hV2 hf2 hfin2
         (Rep.trivial ℤ G ℤ).hV1 (Rep.trivial ℤ G ℤ).hV2 (Rep.trivial ℤ G ℤ).hV2 _ _
     have : Finite

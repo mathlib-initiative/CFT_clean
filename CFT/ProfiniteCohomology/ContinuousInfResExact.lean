@@ -196,6 +196,7 @@ the inverse of the `↥U`-side apex iso `uSideLayerInfResColimIso A n U hA`, lan
 in `colimit (uSideColimDiagram A U n)` — the object whose `G ⧸ U`-invariants are
 `uSideColimConjInvariants A U n`. -/
 -- blueprint.tex foundations:inf-res (restriction transported to the layer colimit apex)
+@[implicit_reducible]
 noncomputable def forgetContinuousResToApex (hA : IsDiscrete A) :
     (forgetTopModuleCat k).obj (continuousCohomology n (discreteModel A)) ⟶
       colimit (uSideColimDiagram A U n) :=
@@ -507,9 +508,7 @@ noncomputable def continuousResToInvariants (hA : IsDiscrete A) :
 -- blueprint.tex foundations:inf-res (corestriction ≫ inclusion = the apex map)
 theorem continuousResToInvariants_comp_ιApex (hA : IsDiscrete A) :
     continuousResToInvariants A n U hA ≫ uSideColimConjInvariantsιApex A U n
-      = forgetContinuousResToApex A n U hA := by
-  apply ModuleCat.hom_ext
-  ext x
+      = forgetContinuousResToApex A n U hA :=
   rfl
 
 /-- The invariants inclusion `uSideColimConjInvariantsιApex` is a monomorphism
@@ -651,6 +650,7 @@ theorem layerRes_eq_res_comp_layerTransportMap (V : LayerInfResIndexCat U) :
   refine groupCohomology.map_congr ?_ ?_ n
   · ext x
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, Subgroup.coe_subtype]
+    rw [QuotientGroup.mk'_apply, layerGroupEquiv_mk]
     rfl
   · rfl
 
@@ -879,9 +879,8 @@ theorem layerInfResColimSquareRight (hA : IsDiscrete A) :
       = colimMap (layerInfResRes A n U) ≫ (layerInfResRightColimIso A U n).hom := by
   rw [← cancel_mono (uSideColimConjInvariantsιApex A U n), Category.assoc,
     Category.assoc, continuousResToInvariants_comp_ιApex]
-  rw [layerInfResRightColimIso]
-  simp only [Iso.trans_hom, uSideLayerInvariantsColimExchangeIso_hom, Category.assoc,
-    uSideLayerInvariantsColimForward_comp_incl]
+  rw [layerInfResRightColimIso, Iso.trans_hom, uSideLayerInvariantsColimExchangeIso_hom]
+  simp only [Category.assoc, uSideLayerInvariantsColimForward_comp_incl]
   -- Descend to the layer coprojections: the colimit-level square becomes a
   -- per-layer identity relating the finite-layer restriction `layerInfResRes`
   -- (through the right term reindexing `layerInfResRightUSideIso` /
@@ -1141,6 +1140,7 @@ that mention `continuousInfResShiftStepMiddleDelta` stay type-correct at
 -- every `≪≫` junction with `forgottenContCohomologyObjIso` syntactic (no `whnf` of the
 -- `cokernel`), and — crucially — keeps downstream goals mentioning this folded `def`
 -- type-correct at `instances` transparency, hiding the fragile `IsDiscrete` argument of `δ`.
+@[implicit_reducible]
 noncomputable def continuousInfResShiftStepMiddleDelta (m : ℕ) (hA : IsDiscrete A) :
     (forgottenContCohomologyFunctor (k := k) (H := G) m).obj (contShiftUp.{u, u} A) ⟶
       (forgottenContCohomologyFunctor (k := k) (H := G) (m + 1)).obj A :=
@@ -1227,6 +1227,7 @@ Hᵐ⁺¹_cont(↥U, res A)` of the restricted defining sequence
 discreteness argument
 `isDiscrete_res (contInd A) ↑U … : IsDiscrete (resContShiftUpShortComplex A ↑U).X₂`
 so downstream goals mentioning it stay type-correct at `instances` transparency. -/
+@[implicit_reducible]
 noncomputable def continuousInfResShiftStepRightDelta (m : ℕ) (hA : IsDiscrete A)
     [CompactSpace ↥(U : Subgroup G)] :
     (forgottenContCohomologyFunctor (k := k) (H := ↥(U : Subgroup G)) m).obj
@@ -1287,6 +1288,18 @@ noncomputable def continuousInfResShiftStepRightApexIso (m : ℕ) (hm : 1 ≤ m)
     coefIso ≪≫
     (uSideLayerInfResColimIso A (m + 1) U hA).symm
 
+/-- The `↥U`-level forgotten connecting map `uSideForgottenδConj` is the named right connecting
+map `continuousInfResShiftStepRightDelta` between the forgotten-cohomology identifications
+(API lemma: both are the same `δ`, so consumers rewrite instead of unfolding either). -/
+theorem uSideForgottenδConj_eq_rightDelta (m : ℕ) (hA : IsDiscrete A)
+    [CompactSpace ↥(U : Subgroup G)] :
+    uSideForgottenδConj U A hA m
+      = (forgottenContCohomologyObjIso m
+            (Rep.res (U : Subgroup G).subtype (contShiftUp.{u, u} A))).inv
+        ≫ continuousInfResShiftStepRightDelta A U m hA
+        ≫ (forgottenContCohomologyObjIso (m + 1) (Rep.res (U : Subgroup G).subtype A)).hom :=
+  rfl
+
 /-- The forward map of `continuousInfResShiftStepRightApexIso` (API lemma): the `↥U`-level
 connecting map between the two layer-colimit apex identifications. -/
 theorem continuousInfResShiftStepRightApexIso_hom (m : ℕ) (hm : 1 ≤ m) (hA : IsDiscrete A)
@@ -1337,7 +1350,8 @@ theorem continuousInfResShiftStepRightApexIso_equivariant (m : ℕ) (hm : 1 ≤ 
   set Cm1 := colimMap (uSideColimConjNatTrans A U (m + 1) σ)
   -- The apex iso's `.hom`, definitionally the composite `L₁.hom ≫ D ≫ L₂.inv`.
   have hΦ : (continuousInfResShiftStepRightApexIso A U m hm hA).hom
-      = L₁.hom ≫ D ≫ L₂.inv := rfl
+      = L₁.hom ≫ D ≫ L₂.inv :=
+    continuousInfResShiftStepRightApexIso_hom A U m hm hA
   -- Bridge at degrees `m` and `m+1`.
   have b1 : L₁.hom ≫ uSideIntrinsicConj (contShiftUp.{u, u} A) U m σ
       = Cm ≫ L₁.hom :=
@@ -1370,7 +1384,8 @@ theorem continuousInfResShiftStepRightApexIso_equivariant (m : ℕ) (hm : 1 ≤ 
       _ = (L₁.hom ≫ D ≫ L₂.inv) ≫ Cm1 := by simp only [Category.assoc]
   -- Descend `key` to the pointwise statement (`uSideColimConjRepresentation_mk`
   -- and `Iso.toLinearEquiv_apply` are definitional, so `exact happ` closes it).
-  rw [Iso.toLinearEquiv_apply, Iso.toLinearEquiv_apply]
+  rw [Iso.toLinearEquiv_apply, Iso.toLinearEquiv_apply, uSideColimConjRepresentation_mk,
+    uSideColimConjRepresentation_mk]
   have happ := ConcreteCategory.congr_hom key x
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply] at happ
   exact happ
@@ -1492,15 +1507,15 @@ theorem continuousInfResShiftStepRightIso_comp_ιApex (m : ℕ) (hm : 1 ≤ m)
     (continuousInfResShiftStepRightIso A U m hm hA).hom ≫
         uSideColimConjInvariantsιApex A U (m + 1)
       = uSideColimConjInvariantsιApex (contShiftUp.{u, u} A) U m ≫
-        (continuousInfResShiftStepRightApexIso A U m hm hA).hom := by
-  apply ModuleCat.hom_ext
-  refine LinearMap.ext fun y => ?_
+        (continuousInfResShiftStepRightApexIso A U m hm hA).hom :=
   rfl
 
--- `respectTransparency.types false`: the unfolded middle/apex δ-isos meet the
--- `forget_continuousRes_eq` legs across the `homology (fcc.obj X) m` vs
--- `(forgottenContCohomologyFunctor m).obj X` object diamond, so the reassociating `simp` only
--- fires with the type-level defeq check relaxed.
+-- `respectTransparency.types false` (declared, `cause: upstream`; dashboard/annotations.json): the
+-- middle/apex δ-isos, read through their API lemmas `…MiddleIso_hom` / `…RightApexIso_hom` /
+-- `uSideForgottenδConj_eq_rightDelta`, meet the `forget_continuousRes_eq` legs across the
+-- `homology (fcc.obj X) m` vs `(forgottenContCohomologyFunctor m).obj X` object diamond — Mathlib's
+-- `HomologicalComplex.homologyFunctor` must unfold — so `rw [reassoc_of% hc]` only fires with the
+-- type-level defeq check relaxed (verified 2026-10-05: without it, `rewrite` finds no occurrence).
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Apex-level right compatibility square** of the dimension-shift step: through
 the middle δ-iso and the *apex-level* right δ-iso
@@ -1530,7 +1545,8 @@ theorem continuousInfResShiftStep_comm_right_apex (m : ℕ) (hm : 1 ≤ m)
   -- lemma `hc` is exactly `continuousForgottenRes_comm_δ` restated with those named δ maps:
   --   `δ_G ≫ homologyMap (resForgottenCochainMap ↑U A) (m+1)`
   --     `= homologyMap (resForgottenCochainMap ↑U (contShiftUp A)) m ≫ δ_U`.
-  -- After unfolding the two apex/middle δ-isos and `forget_continuousRes_eq`, `rw [reassoc_of% hc]`
+  -- After rewriting the two apex/middle δ-isos by their API lemmas and `forget_continuousRes_eq`,
+  -- `rw [reassoc_of% hc]`
   -- turns the LHS `δ_G ≫ homologyMap` into `homologyMap ≫ δ_U`, and the two sides differ only by
   -- a residual `oU_S.hom ≫ oU_S.inv` on the RHS.  That cancellation sits across a Quiver instance
   -- diamond at the `homologyMap ↔ δ` junction: `δ_U`/`oU_S`'s objects are typed through
@@ -1547,10 +1563,9 @@ theorem continuousInfResShiftStep_comm_right_apex (m : ℕ) (hm : 1 ≤ m)
           continuousInfResShiftStepRightDelta A U m hA :=
     continuousForgottenRes_comm_δ (H := (U : Subgroup G))
       (contShiftUpShortComplex_shortExact A) (isDiscrete_contInd hA) m (m + 1) rfl
-  simp only [forgetContinuousResToApex, continuousInfResShiftStepMiddleIso,
-    continuousInfResShiftStepRightApexIso, forget_continuousRes_eq (H := (U : Subgroup G)),
-    Iso.trans_hom, Iso.symm_hom, eqToIso.hom, ← layerInfResMidColimIso_apex_eq_X₂,
-    eqToHom_refl, asIso_hom, Category.assoc, Category.id_comp, Category.comp_id,
+  simp only [forgetContinuousResToApex, continuousInfResShiftStepMiddleIso_hom,
+    continuousInfResShiftStepRightApexIso_hom, uSideForgottenδConj_eq_rightDelta,
+    forget_continuousRes_eq (H := (U : Subgroup G)), Category.assoc,
     Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc]
   -- `rw [reassoc_of% hc]` rewrites the LHS `δ_G ≫ homologyMap` to `homologyMap ≫ δ_U`.  The two
   -- sides then differ only by a residual `oU_S.hom ≫ oU_S.inv` on the RHS, sitting across the

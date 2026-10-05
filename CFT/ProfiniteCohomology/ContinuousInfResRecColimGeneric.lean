@@ -57,6 +57,7 @@ the finite-error diagram `Hᵐ(G/U, errorLayerObjΦ U 1 sys V)` with the source
 `Hᵐ((G/V)/(U/V), conjQuotientRepresentation (Φ V) (U/V) 1)` of the Foundations
 δ-epimorphism `kerInfShiftLeftEpi (Φ V) (U/V) m`.  Generic analogue of
 `errorLayerLeftCohIso`. -/
+@[implicit_reducible]
 noncomputable def errorLayerLeftCohIsoΦ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
     (V : LayerInfResIndexCat U) :
     (errorLayerΦ U 1 sys ⋙ groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).obj V ≅
@@ -122,6 +123,7 @@ cohomology of the Foundations δ-epi** (generic in `sys`), transporting the laye
 transition `V → V'` (`V' ≤ V ≤ U`) onto the `(G/V)/(U/V)`-cohomology side.  Generic
 analogue of `errorLayerLeftChangeMid`, with `sys.Φ V` / `sys.ι h` in place of
 `fixedRep A V` / `fixedIncl h`. -/
+@[implicit_reducible]
 noncomputable def errorLayerLeftChangeMidΦ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ)
     {V V' : LayerInfResIndexCat U}
     (h : (V'.obj.unop : Subgroup G) ≤ (V.obj.unop : Subgroup G)) :
@@ -204,8 +206,14 @@ theorem layerInfResRawInflΦ_one_eq_conjH1Change_comp (sys : LayerKerInfCoeffSys
       CFT.Foundations.conjH1ChangeCoeff_hom_toLinearMap, coeffInclΦ_hom_toLinearMap,
       LinearMap.comp_id]
 
+-- `respectTransparency false` (declared, `cause: construction`; dashboard/annotations.json): the
+-- `.inv`-form `key` unfolds the compatible-pair cohomology iso and the coefficient legs
+-- (`groupCohomologyIsoOfCompatiblePair`, `cochainsIsoOfCompatiblePair`, `invSESbChangeτ₃`,
+-- `conjQuotientHom`, all Foundations constructions with recorded verdicts) to compare the two
+-- coefficient composites pointwise against the degree-1 core `hkey`.
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
   [TotallyDisconnectedSpace G] in
+set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — STEP A (generic) domain change-of-group square
 /-- **Domain square** of the `errorLayerLeftEpiNatTransΦ` naturality (generic in `sys`): the
 `Hᵐ(G/U,−)`-image of the layer inflation `errorLayerMapΦ` intertwines the per-layer
@@ -313,7 +321,10 @@ theorem errorLayerLeftEpiNatTransΦ_codomain_square (sys : LayerKerInfCoeffSyste
           (layerImgQuot U (V'.obj.unop : Subgroup G)) (layerImgQuot U (V.obj.unop : Subgroup G))
           (layerImgQuot_le_comap U h) (sys.Φ V) m
         ≫ (CFT.Foundations.kerInfShiftKerPcatFunctor
-            (layerImgQuot U (V'.obj.unop : Subgroup G)) m).map (sys.ι h) := rfl
+            (layerImgQuot U (V'.obj.unop : Subgroup G)) m).map (sys.ι h) := by
+    rw [layerKerInfSCMapΦ, ShortComplex.comp_τ₁,
+      CFT.Foundations.kerInflationRecShortComplexChange_τ₁]
+    rfl
   rw [hτ1]
   -- Coefficient-naturality of the δ-epi `kerInfShiftLeftEpiNatTrans` on `sys.ι h`.
   have hnat := (CFT.Foundations.kerInfShiftLeftEpiNatTrans
@@ -334,6 +345,7 @@ set_option backward.isDefEq.respectTransparency false in
 `app V = errorLayerLeftEpiAppΦ U sys m V`.  Its naturality is the change-of-group
 compatibility of the δ-epi with the layer transitions, split through
 `errorLayerLeftChangeMidΦ` into the domain square and the codomain square. -/
+@[implicit_reducible]
 noncomputable def errorLayerLeftEpiNatTransΦ (sys : LayerKerInfCoeffSystem (k := k) U) (m : ℕ) :
     (errorLayerΦ U 1 sys ⋙ groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m) ⟶
       layerKerInfLeftΦ U sys m where

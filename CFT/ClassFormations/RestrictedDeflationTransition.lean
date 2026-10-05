@@ -860,13 +860,12 @@ theorem inclusion_naturality_negOne (F : FlexibleFamily A) {V U : OpenNormalSubg
   rw [Iso.hom_inv_id_assoc eRV, Iso.hom_inv_id_assoc eFV, Iso.hom_inv_id_assoc eFVP,
     Iso.hom_inv_id_assoc eRV, Iso.hom_inv_id_assoc eRU]
   rw [Iso.hom_inv_id eFU]
-  -- `erw` kept: `dashboard/tools/sweep_erw.py run` (2026-10-01) found no `rw` demotion.
-  erw [Category.comp_id, Category.comp_id]
+  dsimp only [modifiedHomologyZero]
+  rw [Category.comp_id, Category.comp_id]
   -- Reduced to equality of the composite norm-kernel `Submodule.mapQ`s, checked
   -- elementwise on the norm-kernel representatives.
   -- Normalise `fixedRep`/`modifiedHomologyZero` so the `Submodule.mapQ` composites
   -- become syntactically type-correct, then merge them into single `ofHom`s.
-  dsimp only [modifiedHomologyZero]
   simp only [← ModuleCat.ofHom_comp]
   apply ModuleCat.hom_ext
   simp only [ModuleCat.hom_ofHom]
@@ -2749,9 +2748,8 @@ theorem restrictedDeflationTransition_naturality_hom_negOne (hi : (-1 : ℤ) ≤
   rw [Iso.hom_inv_id_assoc eV, Iso.hom_inv_id_assoc eV', Iso.hom_inv_id_assoc eV,
     Iso.hom_inv_id_assoc eU]
   rw [Iso.hom_inv_id eU']
-  -- `erw` kept: `dashboard/tools/sweep_erw.py run` (2026-10-01) found no `rw` demotion.
-  erw [Category.comp_id, Category.comp_id]
   dsimp only [modifiedHomologyZero]
+  rw [Category.comp_id, Category.comp_id]
   simp only [← ModuleCat.ofHom_comp]
   apply ModuleCat.hom_ext
   simp only [ModuleCat.hom_ofHom]

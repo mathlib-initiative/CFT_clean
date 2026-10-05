@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-profinitecohomology-l40-1
 title: "Port 2 ProfiniteCohomology module(s), import level 40, slab 15: ContinuousInfResExact, ContinuousInfResRecColimGeneric"
-status: open
+status: complete
 priority: high
 depends_on: [port-profinitecohomology-l01-2, port-profinitecohomology-l01-3, port-profinitecohomology-l02-1, port-profinitecohomology-l03-1, port-profinitecohomology-l03-2, port-profinitecohomology-l06-1, port-profinitecohomology-l07-1, port-profinitecohomology-l07-2, port-profinitecohomology-l08-1, port-profinitecohomology-l09-1, port-profinitecohomology-l10-1, port-profinitecohomology-l24-1, port-profinitecohomology-l25-1, port-profinitecohomology-l31-1, port-profinitecohomology-l32-1, port-profinitecohomology-l33-1, port-profinitecohomology-l35-1, port-profinitecohomology-l36-1, port-profinitecohomology-l39-1, port-ruling-contcohom-toprep]
 summary: "Port 2 module(s) of CFT.ProfiniteCohomology from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 15; per-definition attempt budget: 25 tool calls)."
@@ -57,3 +57,28 @@ notes: |
   2026-09-30 01:50 (operator): PARKED behind port-ruling-contcohom-toprep — this chunk owns module(s) of the continuous-cohomology
   subsystem whose statements cannot be ported as written (tasks/sources/CONTCOHOM_TOPREP.md). Resumes when Edison rules.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 40).
+  2026-10-05 (worker, session 2): both modules ported, green, gate-clean.
+  ContinuousInfResRecColimGeneric is a reshaped consumer (one hvanish hypothesis, functor-level ->
+  object-level continuousCohomology), recorded in tasks/sources/reshaped_modules.json (precedent l32-1).
+  Seam pass (seamcheck .lake/seams.json -> .lake/seams3.json): hidden `ours` 9 -> 0.
+  Tagged @[implicit_reducible] (wrappers): layerInfResRes, layerInfResDiagram (in the landed
+  ContinuousInfResDiagram), errorLayerLeftCohIsoΦ, errorLayerLeftChangeMidΦ, errorLayerLeftEpiNatTransΦ,
+  continuousInfResShiftStepMiddleDelta, continuousInfResShiftStepRightDelta, forgetContinuousResToApex.
+  API-lemma repoints: continuousResToInvariants_comp_ιApex / continuousInfResShiftStepRightIso_comp_ιApex
+  are now `:= rfl`; equivariance uses continuousInfResShiftStepRightApexIso_hom and
+  uSideColimConjRepresentation_mk; comm_right_apex uses the `_hom` lemmas plus the new rfl-API
+  uSideForgottenδConj_eq_rightDelta; layerRes_eq_res_comp_layerTransportMap uses layerGroupEquiv_mk;
+  codomain_square's hτ1 uses kerInflationRecShortComplexChange_τ₁. Verdicts: 18 files under
+  dashboard/definitions/. Declared + annotated: comm_right_apex (.types, upstream homologyFunctor; the
+  erw kept, rw/simp fail on the same diamond), domain_square (construction, Foundations verdicts cited),
+  codomain_square (construction), errorLayerLeftEpiAppΦ_epi (upstream).
+  Lessons:
+  - Next time, run seamcheck first and read `needs_ours`: most rows here were an rfl-API lemma that
+    already existed (`_hom`, `_mk`, `_τ₁`) but the proof unfolded the def instead (`have := rfl`,
+    `simp only [def]`, terminal `exact`); repointing cost one edit each.
+  - Next time, try restating an elementwise `hom_ext; ext; rfl` API lemma as a bare `:= rfl`: the gate
+    treats it as rfl-API (the intended unfolding point) and the morphism-level rfl usually holds by eta.
+  - Next time a ported module consumes continuousCohomology hypotheses but is not in
+    reshaped_modules.json, add the entry (sigdiff fails otherwise; the file merges by jsonunion).
+  - Watch for: `simp only [X_hom]` where X_hom is an rfl lemma about an `asIso` can still leave a default-
+    transparency `Category.assoc` comparison; `rw [X, Iso.trans_hom, X_hom]` removed it.

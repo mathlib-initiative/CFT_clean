@@ -1,7 +1,7 @@
 schema_version: "1"
 id: port-tatenakayama-l43-1
 title: "Port 1 TateNakayama module(s), import level 43, slab 16: Theorem"
-status: open
+status: complete
 priority: high
 depends_on: [port-cup-l01-1, port-cup-l02-1, port-cup-l03-1, port-cup-l04-1, port-cup-l05-1, port-cup-l06-1, port-cup-l07-1, port-cup-l08-1, port-cup-l08-2, port-cup-l09-1, port-cup-l09-2, port-cup-l10-1, port-cup-l11-1, port-cup-l12-1, port-cup-l13-1, port-cup-l14-1, port-cup-l15-1, port-cup-l16-1, port-cup-l17-1, port-cup-l18-1, port-cup-l19-1, port-cup-l20-1, port-cup-l21-1, port-cup-l22-1, port-cup-l23-1, port-cup-l24-1, port-cup-l28-1, port-cyclic-l20-1, port-tatenakayama-l21-1, port-tatenakayama-l22-1, port-triviality-l01-1, port-triviality-l02-1, port-triviality-l03-1, port-triviality-l04-1, port-triviality-l05-1, port-triviality-l06-1, port-triviality-l07-1, port-triviality-l20-1, port-triviality-l42-1]
 summary: "Port 1 module(s) of CFT.TateNakayama from `port-source` (cft main 79bc17893) into CFT_clean on Lean v4.35.0-rc3 / Mathlib 8de4fb72, to the port standard (slab 16; per-definition attempt budget: 25 tool calls)."
@@ -58,3 +58,35 @@ description: |
 notes: |
   Created 2026-09-29 by the operator re-level: the generator resolved `import CFT.<Part>` as already present, so these modules were
   leveled from an empty dependency set (found by the worker of `port-finitereciprocity-l01-1`, worktree_000007).
+
+  2026-10-05 (worker, worktree_000436): CFT/TateNakayama/Theorem.lean ported, green, warning-free, gate-clean.
+  - Imports: `CFT.Cup`/`CFT.Triviality` aggregators -> the six leaf modules of their import DAG
+    (Cup.FunctorialTate, Cup.TateNegCupClass, Triviality.{TwoOutOfThreeGeneral, Sylow, CriterionGeneral, HomTensor}).
+  - Retired names: `Foundations.tateCohomology(Functor)` -> Mathlib root names; `tateδ` -> `TateCohomology.δ`;
+    `tate_exact₁/₃` -> `TateCohomology.exact₁/₃` (`tate_exact₂` survives in CFT.Foundations); `restrictedShortComplex_shortExact X H`
+    -> `(Rep.shortExact_res H.subtype).2 X` (5 new whole-application rows in retirement_map.json, TechDebt §C15);
+    `CFT.Foundations.map_hom_congr` -> `groupCohomology.map_congr (ψ := 𝟙 C) hf ?_ 2` + `rfl`.
+  - File-level `attribute [local instance] Fintype.ofFinite` -> named `local instance instFintypeOfFiniteTheorem` (Duality idiom).
+  - Tagged `@[implicit_reducible]` (wrappers): splittingSes1, splittingSes2, splittingφToAug, splitDeltaSq, augCocycle,
+    augRestrictedCocycle, tateClassOfCocycle, trivRightPairingRes, nakayamaPairing, nakayamaPairingRes.
+    API lemmas: `inv_eq_comp_apply` (inv), `tnTargetIso_hom` (tnTargetIso); equation-lemma rewrites for
+    Foundations.resTopCompIso / tateCohomologyResTopIso; cited verdicts isClassModule_iff, isFundamentalClass_iff,
+    `rw [TwoConsecutiveDegreesHypothesis]`, Cup.pull_apply.  Result: hidden ours 0, declared ours 0.
+  - 11 of 12 `respectTransparency.types false` flags were dead (removed); the one on inv_tateRes_class is load-bearing.
+    Both `maxHeartbeats 400000` dropped (compile at 150000 after the erw sweep and tags).
+  - erw: sweep_erw demoted 9 of 12, one `conv_rhs => erw [Category.assoc]` deleted outright; 2 kept with site comments
+    (degree junctions `0 + 1` vs `1`, `i-2+(2-i)+1` vs `i-1+(2-i)`).
+  - Long proofs: 11 > 40 lines carry the three-questions comment; nakayamaPairing_shift_fold 127 -> ~100 lines by
+    extracting `tensorHom_id_comp_apply`.  Candidate follow-up (Cup side): a two-step `IsTateCup.delta_left` lemma
+    would absorb the degree bookkeeping of splitDeltaSq_eq_cup and nakayamaPairing_shift_fold.
+  Lessons:
+  - Next time, remove every `set_option backward.isDefEq.respectTransparency.types false in` at once and rebuild: 11 of 12
+    in this module were dead (one build, ~30 s); but re-run seamcheck afterwards, since the flag also counts as a
+    declaration marker and removing it can turn a seam hidden.
+  - Next time a tactic-built `def` (`inv`, `tnTargetIso`) is consumed through `have h : … := rfl; rw [h]` or
+    `simp only [def]`, add one `:= rfl` unfolding lemma next to it (an `IsIso`/Prop instance argument is fine by proof
+    irrelevance) — that is the whole fix (rfl-api bucket).
+  - Watch for the sigdiff map being a raw-text substitution: a retired-application spelling that is line-broken in
+    port-source needs a key with the exact newline + indentation (`restrictedShortComplex_shortExact\n        (…) H`).
+  - Next time a `set_option maxHeartbeats` sits on a proof with `erw`s, run `sweep_erw.py run --files <exact path>`
+    (~5 min) first: after the demotions the budget dropped below the default here.

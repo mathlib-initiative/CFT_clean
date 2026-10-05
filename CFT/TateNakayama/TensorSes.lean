@@ -356,6 +356,40 @@ theorem tnSes2Tensor_cup_left (hSE : (tnSes2Tensor C c A).ShortExact) (p q : ℤ
     (by simp [tnSes2Tensor, MonoidalCategory.tensorHom_id]) -- BUMP: A.3, `simp` now closes
     p q
 
+omit [DecidableEq G] in
+/-- `tateCohomologyFunctor`'s action on a morphism commutes with a degree transport `eqToHom`
+(extracted from `gammaCupTensor_eq_deltaSqTensor`). -/
+private lemma tateCohomologyFunctor_map_eqToHom_apply {X Y : Rep ℤ G} (f : X ⟶ Y) {a b : ℤ}
+    (e : a = b) (z : tateCohomology X a) :
+    ((tateCohomologyFunctor b).map f).hom
+        ((eqToHom (by rw [e]) : tateCohomology X a ⟶ tateCohomology X b).hom z)
+      = (eqToHom (by rw [e]) : tateCohomology Y a ⟶ tateCohomology Y b).hom
+          (((tateCohomologyFunctor a).map f).hom z) := by
+  subst e; simp
+
+omit [DecidableEq G] [Module.Free ℤ A.V] in
+/-- The unit-slot cup `1̄ ∪ x` for the identity pairing on `ℤ ⊗ A` is the left unitor's image of
+`x`, up to the degree transport `n = 0 + n` (`IsTateCup.functorial` along `λ_ A` and
+`Cup.tateCup_one_left`; extracted from `gammaCupTensor_eq_deltaSqTensor`). -/
+private lemma tateCup_tateH0Class_one_left_apply (n : ℤ) (x : tateCohomology A n) :
+    (Cup.tateCup (Rep.trivial ℤ G ℤ) A (Rep.trivial ℤ G ℤ ⊗ A)
+        (𝟙 (Rep.trivial ℤ G ℤ ⊗ A)) 0 n).hom
+        (Cup.tateH0Class (Rep.trivial ℤ G ℤ)
+          (⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩) ⊗ₜ[ℤ] x)
+      = ((tateCohomologyFunctor (0 + n)).map (λ_ A).inv).hom
+          ((eqToHom (by rw [zero_add]) :
+              tateCohomology A n ⟶ tateCohomology A (0 + n)).hom x) := by
+  have hf := congr($(CFT.Cup.tateCup_isTateCup.functorial (𝟙 (Rep.trivial ℤ G ℤ)) (𝟙 A)
+      (λ_ A).hom (𝟙 (Rep.trivial ℤ G ℤ ⊗ A)) (λ_ A).hom (by simp) 0 n)
+      (Cup.tateH0Class (Rep.trivial ℤ G ℤ)
+        (⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩) ⊗ₜ[ℤ] x))
+  simp only [ModuleCat.comp_apply, CategoryTheory.Functor.map_id,
+    ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at hf
+  rw [Cup.tateCup_one_left A n x] at hf
+  rw [hf, ← ModuleCat.comp_apply, ← CategoryTheory.Functor.map_comp,
+    Iso.hom_inv_id, CategoryTheory.Functor.map_id, ModuleCat.id_apply]
+  rfl
+
 omit [Module.Free ℤ A.V] in
 /-- **`tn:cup-delta-gamma` (a) / `tn:nakayama-tate-tensor`, tensor form.**  Cup
 with the fundamental class equals the iterated connecting map `δ² = δ₂ ∘ δ₁` of
@@ -369,6 +403,14 @@ each of the two tensored short exact sequences with second slot `B = A`, togethe
 with `splitDeltaSq_eq_cup`/`splittingModule_splits_gamma` to identify the pinned
 left factor with `γ = [c]`.  Its proof is deferred to `tate-nakayama-4-3-1-4-1`. -/
 -- blueprint.tex tn:cup-delta-gamma (a) / tn:nakayama-tate-tensor (~L3939)
+-- Proof length (~95 lines). Necessary: it chains five independent identifications (`γ = δ²(1̄)`,
+-- the two `delta_left` migrations onto the tensored sequences, the unit-slot cup, braiding
+-- functoriality), each with its own degree transport `eqToHom`, since `1 + n`, `n + 1`, `2 + n`,
+-- `n + 2` are not defeq in `ℤ`. Extracted: `tateCohomologyFunctor_map_eqToHom_apply` and
+-- `tateCup_tateH0Class_one_left_apply`; the 2026-10 tags on `tnSes1Tensor`/`tnSes2Tensor` removed
+-- three `default`-transparency `rfl` closers and all five `erw`. What remains is degree bookkeeping:
+-- the construction fix is an `eqToHom` API for `Cup.tateCup` in `CFT.Cup` (upstream of this module).
+-- The strategy is direct (`IsTateCup.delta_left`), not circular.
 theorem gammaCupTensor_eq_deltaSqTensor
     (hSE1 : (tnSes1Tensor A).ShortExact)
     (hSE2 : (tnSes2Tensor C c A).ShortExact)
@@ -388,16 +430,6 @@ theorem gammaCupTensor_eq_deltaSqTensor
   set g0 := Cup.tateH0Class (Rep.trivial ℤ G ℤ)
     (⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩) with hg0
   set base := ((tateCohomologyFunctor n).map (λ_ A).inv).hom x with hbase
-  -- functor.map commutes with degree transport
-  have hmapeq : ∀ {X Y : Rep ℤ G} (f : X ⟶ Y) {a b : ℤ} (e : a = b)
-      (z : tateCohomology X a),
-      ((tateCohomologyFunctor b).map f).hom
-          ((eqToHom (by rw [e]) :
-              tateCohomology X a ⟶ tateCohomology X b).hom z)
-        = (eqToHom (by rw [e]) :
-              tateCohomology Y a ⟶ tateCohomology Y b).hom
-            (((tateCohomologyFunctor a).map f).hom z) := by
-    intro X Y f a b e z; subst e; simp
   -- pull a degree transport out of the first cup slot
   have hcupdeg : ∀ {a b : ℤ} (e : a = b) (v : tateCohomology C a),
       (Cup.tateCup C A (C ⊗ A) (𝟙 (C ⊗ A)) b n).hom
@@ -450,16 +482,7 @@ theorem gammaCupTensor_eq_deltaSqTensor
           ((eqToHom (by rw [zero_add]) :
               tateCohomology A n ⟶ tateCohomology A (0 + n)).hom x) := by
     rw [hg0]
-    have hf := congr($(CFT.Cup.tateCup_isTateCup.functorial (𝟙 (Rep.trivial ℤ G ℤ)) (𝟙 A)
-        (λ_ A).hom (𝟙 (Rep.trivial ℤ G ℤ ⊗ A)) (λ_ A).hom (by simp) 0 n)
-        (Cup.tateH0Class (Rep.trivial ℤ G ℤ)
-          (⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩) ⊗ₜ[ℤ] x))
-    simp only [ModuleCat.comp_apply, CategoryTheory.Functor.map_id,
-      ModuleCat.MonoidalCategory.tensorHom_tmul, ModuleCat.id_apply] at hf
-    rw [Cup.tateCup_one_left A n x] at hf
-    rw [hf, ← ModuleCat.comp_apply, ← CategoryTheory.Functor.map_comp,
-      Iso.hom_inv_id, CategoryTheory.Functor.map_id, ModuleCat.id_apply]
-    rfl
+    exact tateCup_tateH0Class_one_left_apply A n x
   -- braiding functoriality on the pinned-γ cup
   have hB := congr($(CFT.Cup.tateCup_isTateCup.functorial (𝟙 C) (𝟙 A) (β_ C A).hom
       (𝟙 (C ⊗ A)) (β_ C A).hom (by simp) 2 n) (tateClassOfCocycle C c ⊗ₜ[ℤ] x))
@@ -481,7 +504,7 @@ theorem gammaCupTensor_eq_deltaSqTensor
     rw [hcupdeg (show (1 + 1 : ℤ) = 2 by ring)
       ((TateCohomology.δ Se2u 1).hom ((TateCohomology.δ Se1u 0).hom g0))]
     rw [h2, h1, h0]
-    rw [hmapeq (λ_ A).inv (show (n : ℤ) = 0 + n by ring) x]
+    rw [tateCohomologyFunctor_map_eqToHom_apply (λ_ A).inv (show (n : ℤ) = 0 + n by ring) x]
     rw [tateδ_push se1 (show (n : ℤ) = 0 + n by ring) base]
     simp only [eqToHom_hom_eqToHom]
     rw [tateδ_push se2 (show (n : ℤ) + 1 = 1 + n by ring) ((TateCohomology.δ se1 n).hom base)]
@@ -491,9 +514,9 @@ theorem gammaCupTensor_eq_deltaSqTensor
     ModuleCat.MonoidalCategory.leftUnitor_inv_apply,
     ModuleCat.MonoidalCategory.whiskerRight_apply]
   rw [hg1, hB, hcup]
-  rw [hmapeq (β_ C A).hom (show ((n + 1) + 1 : ℤ) = 2 + n by ring)]
+  rw [tateCohomologyFunctor_map_eqToHom_apply (β_ C A).hom (show ((n + 1) + 1 : ℤ) = 2 + n by ring)]
   rw [eqToHom_hom_eqToHom]
-  rw [hmapeq (β_ C A).hom (show ((n + 1) + 1 : ℤ) = n + 2 by ring)]
+  rw [tateCohomologyFunctor_map_eqToHom_apply (β_ C A).hom (show ((n + 1) + 1 : ℤ) = n + 2 by ring)]
 
 omit [DecidableEq G] in
 /-- **Tate–Nakayama theorem, tensor form** (`tn:nakayama-tate-tensor`,

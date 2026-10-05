@@ -736,6 +736,31 @@ theorem uSideLayerInvariantsToDiagram_app_eq (V : LayerInfResIndexCat U) :
             (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))) n).inv :=
   rfl
 
+/-- **Explicit component of `layerTransportNatTrans`** at any layer `W`: the finite layer
+transport `layerTransportMap`, conjugated by the finite-group comparison isos and followed by
+the relabelling `relInvariantsDiscreteModelIso`. -/
+-- blueprint.tex triviality:sylow (2) (explicit form of the layer transport)
+theorem layerTransportNatTrans_app_eq_explicit (W : (OpenNormalSubgroup G)ᵒᵖ) :
+    haveI : (W.unop : Subgroup G).Normal := W.unop.isNormal'
+    haveI := layerHom_range_normal U W.unop
+    (layerTransportNatTrans A (U : Subgroup G) (OpenNormalSubgroup.isClosed_coe U) n).app W
+    = (finiteGroupCohomologyIso
+          (Rep.res ((layerHom (↑U : Subgroup G) W.unop).range).subtype
+            (Rep.quotientToInvariants A (W.unop : Subgroup G))) n).hom
+      ≫ layerTransportMap A (↑U : Subgroup G) W.unop n
+      ≫ (finiteGroupCohomologyIso
+          (Rep.quotientToInvariants (Rep.res (↑U : Subgroup G).subtype A)
+            ((W.unop : Subgroup G).subgroupOf (↑U : Subgroup G))) n).inv
+      ≫ (forgetTopModuleCat k).map
+          ((ContinuousCohomology.functor k (↥(U : Subgroup G) ⧸
+              (W.unop : Subgroup G).subgroupOf (U : Subgroup G)) n).map
+            (relInvariantsDiscreteModelIso (Rep.res (U : Subgroup G).subtype A)
+              ((W.unop : Subgroup G).subgroupOf (U : Subgroup G))).inv) := by
+  rw [layerTransportNatTrans_app, continuousLayerTransportMap, hSideCoeffIso,
+    Iso.symm_hom, Functor.mapIso_inv, Functor.mapIso_inv]
+  simp only [Category.assoc]
+  rfl
+
 /-- **Explicit layer component of `layerTransportNatTrans`** at a layer `V ≤ U` (rfl-API):
 the finite layer transport `layerTransportMap`, conjugated by the finite-group comparison
 isos and followed by the relabelling `relInvariantsDiscreteModelIso`. -/
@@ -757,11 +782,8 @@ theorem layerTransportNatTrans_app_layer_eq (V : LayerInfResIndexCat U) :
           ((ContinuousCohomology.functor k (↥(U : Subgroup G) ⧸
               (V.obj.unop : Subgroup G).subgroupOf (U : Subgroup G)) n).map
             (relInvariantsDiscreteModelIso (Rep.res (U : Subgroup G).subtype A)
-              ((V.obj.unop : Subgroup G).subgroupOf (U : Subgroup G))).inv) := by
-  rw [layerTransportNatTrans_app, continuousLayerTransportMap, hSideCoeffIso,
-    Iso.symm_hom, Functor.mapIso_inv, Functor.mapIso_inv]
-  simp only [Category.assoc]
-  rfl
+              ((V.obj.unop : Subgroup G).subgroupOf (U : Subgroup G))).inv) :=
+  layerTransportNatTrans_app_eq_explicit A n U ((layerInfResIndex U).ι.obj V)
 
 /-- **Residual res-comparison intertwining** (extracted from
 `layerInfResColimSquareRight_layer`): through the layer identification `contLayerIso`, the

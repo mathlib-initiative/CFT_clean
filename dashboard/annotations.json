@@ -3469,28 +3469,6 @@
    ],
    "note": "derived-from-file-level"
   },
-  "CFT.Foundations.TateConnectingReprNeg::backward.isDefEq.respectTransparency=false::tateCohomologyNegOneIsoKerNorm_hom_subtype": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCohomologyNegOneIsoKerNorm_hom_subtype` needs it. The module is an element-level δ₃ diagram chase — negSeamSection/negSeamNorm/negSeamPullback and their well-definedness over kernel/cokernel of tateH0Norm and tateCohomologyNegOneIsoKerNorm from Tate.lean — with no MonoidAlgebra or Finsupp sites at all. The flag arrived in the bump's blanket sweep; the file's own content is Classical.choose chases and Submodule algebra with only routine coercion defeq, so it plausibly compiles without it.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal test: delete line 9 and rebuild just this module (blast 5, level 1; set_option is file-local so upstream flags are irrelevant to this file's elaboration). If a residue appears, scope the flag onto the failing declaration above its docstring.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.TateConnectingReprNeg::backward.isDefEq.respectTransparency=false::tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles": {
-   "cause": "transparency-drift",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles` needs it. The module is an element-level δ₃ diagram chase — negSeamSection/negSeamNorm/negSeamPullback and their well-definedness over kernel/cokernel of tateH0Norm and tateCohomologyNegOneIsoKerNorm from Tate.lean — with no MonoidAlgebra or Finsupp sites at all. The flag arrived in the bump's blanket sweep; the file's own content is Classical.choose chases and Submodule algebra with only routine coercion defeq, so it plausibly compiles without it.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Plain removal test: delete line 9 and rebuild just this module (blast 5, level 1; set_option is file-local so upstream flags are irrelevant to this file's elaboration). If a residue appears, scope the flag onto the failing declaration above its docstring.",
-   "difficulty": "S",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.Tate"
-   ],
-   "note": "derived-from-file-level"
-  },
   "CFT.Foundations.TateConnectingReprNeg::backward.isDefEq.respectTransparency=false::tateCohomologyNegOneIso_comp_tateNegSeamBottom": {
    "cause": "transparency-drift",
    "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `tateCohomologyNegOneIso_comp_tateNegSeamBottom` needs it. The module is an element-level δ₃ diagram chase — negSeamSection/negSeamNorm/negSeamPullback and their well-definedness over kernel/cokernel of tateH0Norm and tateCohomologyNegOneIsoKerNorm from Tate.lean — with no MonoidAlgebra or Finsupp sites at all. The flag arrived in the bump's blanket sweep; the file's own content is Classical.choose chases and Submodule algebra with only routine coercion defeq, so it plausibly compiles without it.",
@@ -9822,5 +9800,99 @@
   "note": "New bridge lemma (task port-debt-foundations-tategrouphomologydelta-1), proved by plain `rw` down to `restrictionXIso.inv ≫ restrictionXIso.hom ≫ _`, closed by term-mode `Iso.inv_hom_id_assoc`. The seamcheck load-bearing set is unminimised (32 constants, all Mathlib); the substantive ones are Mathlib's `ConnectData.X`/`.cochainComplex`/`restrictionLEIso`/`restrictionXIso`: the two `restrictionXIso`s target `(tateComplex A).X (-1)` and `(inhomogeneousChains A).X 0`, which agree only through `ConnectData.X` (Mathlib's `restrictionLEIso_hom_f` and Tate.lean's `pOpcycles_tateOpcyclesIsoNegOne_coinvariants` are both stated across it). Upstream: make Mathlib's `CochainComplex.ConnectData.X`/`.cochainComplex` reducible (or `@[implicit_reducible]`); same Mathlib-design seam as `CFT.Foundations.Tate::upstream::tateSC0_f`. No `CFT.*` constant in the load-bearing set.",
   "task": "port-debt-foundations-tategrouphomologydelta-1",
   "date": "2026-10-04"
+ },
+ "CFT.Foundations.TateConnectingReprNeg::backward.isDefEq.respectTransparency=false::tateCohomologyNegOneIso_comp_tateNegSeamBottom": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "HomologicalComplex.homologyFunctor",
+   "Quotient.liftOn'",
+   "AddCon.liftOn",
+   "Submodule.Quotient.mk",
+   "AddCon.lift",
+   "CochainComplex.ConnectData.map",
+   "CochainComplex.ConnectData.cochainComplex",
+   "Quotient.mk",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "Rep.coinvariantsMk",
+   "tateComplexConnectData",
+   "Representation.Coinvariants.mk",
+   "ComplexShape.up'",
+   "Submodule.subtype",
+   "LinearMap.codRestrict",
+   "Submodule.mkQ",
+   "Function.Injective",
+   "CochainComplex.ConnectData.X",
+   "Representation.norm",
+   "Submodule.liftQ",
+   "Function.Surjective",
+   "Representation.Coinvariants.lift",
+   "QuotientAddGroup.lift",
+   "ComplexShape.up",
+   "CochainComplex.ConnectData.d"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck .lake/seams2.json, task port-debt-foundations-tateconnectingreprneg-1; needs_ours emptied in this task by replacing the `rfl` unfoldings of `negSeamBottomMap`/`negSeamPullbackH0` with `negSeamBottom_hom_apply` and the `negSeamPullbackH0` equation lemma). morphisms typed at `(tateComplex A).X n` / `(tateComplex A).sc' i j k` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`), so the instance arguments of `ConcreteCategory.hom`/`≫` only unify at default transparency. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set). Flag-off build fails at six sites (`h1`'s `simpa … using h0`: type mismatch at `(Fin 0 → G) → S.X₃` vs the tateComplex carrier; `hxt`/`hx₂` `rw [← ModuleCat.comp_apply]`/`ModuleCat.hom_comp` cannot match across `x₂ ≫ ((tateComplexFunctor k G).map S.g).f (-1)` whose objects are fixed by the morphism types; `hx₁'` `erw [hd01]`; `hLHS`/`hRHS` reassociation). The statement itself already crosses the plain def (`z : tateCohomology S.X₃ (-1)` used as `homology (tateComplex S.X₃) (-1)`), so the seam is statement-level.",
+  "task": "port-debt-foundations-tateconnectingreprneg-1",
+  "date": "2026-10-04",
+  "minimised": true
+ },
+ "CFT.Foundations.TateConnectingReprNeg::erw::tateCohomologyNegOneIso_comp_tateNegSeamBottom": {
+  "cause": "upstream",
+  "needs": [
+   "CochainComplex.ConnectData.X",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CochainComplex.ConnectData.d",
+   "tateComplexFunctor"
+  ],
+  "note": "Seven `erw` items on three lines of the δ₃ chase (task port-debt-foundations-tateconnectingreprneg-1): `erw [hL2, hx₃1]` (hx₂), `erw [hd01, ← Category.assoc …, hsub0]` (hx₁'), `erw [hL, hR]` (hx₁). Tested `rw` for all three with the declaration's flag still on: `hL2` and `hL` fail (`Did not find an occurrence`: the goal spells the value as `ConcreteCategory.hom (chainsIso₀ S.X₃).hom (ModuleCat.Hom.hom (x₂ ≫ ((tateComplexFunctor k G).map S.g).f (-1)) 1)` with objects at `(tateComplex _).X n`, the hypothesis at `(inhomogeneous(Co)chains _).X m`); the hx₁' line does go through as `rw` under the flag but its `erw [hd01]` already fails with the flag off (`(cochainsIso₀ S.X₁).inv ≫ (tateComplex S.X₁).d 0 1` not found), so a demotion would only ride the flag (TechDebt §10 caveat) and was not made. Same upstream ConnectData spelling as the declaration's flag entry; removable only together with that flag.",
+  "task": "port-debt-foundations-tateconnectingreprneg-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.TateConnectingReprNeg::upstream::tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.toAddMonoidHom",
+   "HomologicalComplex.homologyFunctor",
+   "CategoryTheory.Limits.Cofork.IsColimit.mk",
+   "CategoryTheory.ShortComplex.homologyπ",
+   "CategoryTheory.ShortComplex.leftHomologyπ",
+   "CategoryTheory.ShortComplex.LeftHomologyData.leftHomologyIso",
+   "HomologicalComplex.shortComplexFunctor'",
+   "Quotient.liftOn'",
+   "CategoryTheory.ShortComplex.leftHomologyMap'",
+   "AddCon.liftOn",
+   "CategoryTheory.ShortComplex.moduleCatHomologyIso",
+   "Submodule.Quotient.mk",
+   "AddCon.lift",
+   "CategoryTheory.ShortComplex.cyclesMap'",
+   "CategoryTheory.ShortComplex.leftHomologyMapIso'",
+   "CategoryTheory.ShortComplex.LeftHomologyData.cyclesIso",
+   "CategoryTheory.ShortComplex.leftHomologyMapData",
+   "CochainComplex.ConnectData.cochainComplex",
+   "CategoryTheory.ShortComplex.LeftHomologyData.homologyIso",
+   "Quotient.mk",
+   "tateComplexFunctor",
+   "tateCohomologyFunctor",
+   "CategoryTheory.ShortComplex.cyclesMapIso'",
+   "CategoryTheory.ShortComplex.moduleCatCyclesIso",
+   "ModuleCat.cokernelIsColimit",
+   "CategoryTheory.ShortComplex.moduleCatLeftHomologyData",
+   "tateComplexConnectData",
+   "ComplexShape.up'",
+   "Submodule.subtype",
+   "CategoryTheory.ShortComplex.LeftHomologyData.descH",
+   "Function.Injective",
+   "CochainComplex.ConnectData.X",
+   "Submodule.liftQ",
+   "QuotientAddGroup.lift",
+   "ComplexShape.up",
+   "CochainComplex.ConnectData.d",
+   "CategoryTheory.Limits.Cofork.π"
+  ],
+  "note": "Relocated, not reduced: the `respectTransparency` flag and the `erw [hR]` fell in task port-debt-foundations-tateconnectingreprneg-1, but both seams are still here. (1) The proof's closer: the cycle bridge `hcyc` is `rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, liftCycles_i, hxt, …, cyclesIsoSc'_inv_iCycles]` followed by a terminal default-level `exact (ShortComplex.moduleCatCyclesIso_inv_iCycles_apply _ cyc).symm`, which absorbs the unfolding the `erw [hR]`/`rfl` did: `with_implicit exact …` fails with `Application type mismatch: cyc has type ↥(ModuleCat.Hom.hom ((tateComplex A).sc' (-2) (-1) 0).g).ker but is expected to have type ↑(ShortComplex.moduleCatLeftHomologyData ?m).K` (Mathlib's plain def `ShortComplex.moduleCatLeftHomologyData` must unfold). No honest closer exists: `hcyc`'s own statement applies `moduleCatCyclesIso.inv.hom` to `cyc : ↥ker`, a shape forced by the port-source statement of the consumer `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass` (`moduleCatHomologyIso.inv.hom (Submodule.Quotient.mk ⟨…⟩)`), and a `with_implicit rw [moduleCatCyclesIso_inv_iCycles]` on the goal fails with `target expression is not type-correct under the implicit transparency level` (the statement's `(ComplexShape.up ℤ).next_eq' (by rfl)` : `-1 + 1 = -1 + 1` vs `(ComplexShape.up ℤ).Rel (-1) 0`). (2) The statement's own hypothesis `hxt` ascribes `(groupHomology.chainsIso₀ A).inv.hom a : (inhomogeneousChains A).X 0` to `(tateComplex A).X (-1)` (seamcheck err `LET … ≠ ↑((tateComplex A).X (-1))`), so the seam is statement-level. morphisms typed at `(tateComplex A).X n` / `(tateComplex A).sc' i j k` are composed with ones typed at `(inhomogeneous(Co)chains A).X m`; the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex` and `CochainComplex.ConnectData.X` (`tateComplex` is an abbrev of `ConnectData.cochainComplex (tateComplexConnectData A)`), so the instance arguments of `ConcreteCategory.hom`/`≫` only unify at default transparency. Upstream: make `CochainComplex.ConnectData.X`/`.cochainComplex`/`.d` reducible (or `@[implicit_reducible]`), give `tateCohomologyFunctor` `@[simps]`, or state the Mathlib bridge lemmas at the literal Tate spelling; nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set).",
+  "task": "port-debt-foundations-tateconnectingreprneg-1",
+  "date": "2026-10-04",
+  "minimised": true
  }
 }

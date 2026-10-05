@@ -520,7 +520,6 @@ theorem diagonalφ_chain_pos (p q : ℤ) (hp : 0 ≤ p) (hq : 0 ≤ q) :
   -- realignment).
   exact diagonalφ_chain_pos_faceSum k H P Q c rfl
 
-set_option maxRecDepth 8000 in
 /-- Index-cast wrapper for `rhsTerm2_reindexDiag_negEdge_single`: the second RHS
 neighbour of the negative edge chain arrives with the `φneg` back-degree in the
 form `(-(q+1)-1).toNat` (with `q = Int.negSucc (n+1)`), which is *propositionally*
@@ -563,7 +562,10 @@ private lemma rhsTerm2_reindexDiag_negEdge_single' (n m : ℕ) (hm : m = n)
                           termEntries_negSucc]; omega))).2)
                     ((1 : k) * (-1 : k) ^ (pos : ℕ))))) := by
   subst m
-  exact rhsTerm2_reindexDiag_negEdge_single n c
+  -- After `subst` the two statements differ only in their `by omega` degree proofs; `exact`
+  -- compares them whole and exceeds the default `maxRecDepth`, `convert` closes the proof
+  -- arguments by congruence + proof irrelevance at default depth.
+  convert rhsTerm2_reindexDiag_negEdge_single (k := k) (H := H) n c using 3
 
 /-- **Alexander–Whitney combinatorial match for the fully-negative interior case
 of `eq:cup-diag-chain`, wrapper-free** (`p = Int.negSucc (m+1)`,

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.standardFixedPointsG",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CorestrictionResolution.lean)",
+   "outcome": "landed; removes the seam named below",
+   "evidence": "Same evidence as `standardFixedPointsH` (the G-side half of the same `calc` junction in `cor_eq_standardNormHomologyMap_zero`, and the `let ψ : (resH…).fixedPoints ⟶ (std…).fixedPoints := standardNormChainMap H A` retyping in `standardNormHomologyMap_zero_eq_corNorm`). seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.Foundations.CorestrictionResolution`): module FAIL 19 -> 15, declared 7 -> 2, hidden ours 7 -> 5 (the 5 left are unchanged baseline theorems)"
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): `(stdAcyclicResolution A).fixedPoints` — a projection of the standard resolution, nothing else. Tagging lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "`(stdAcyclicResolution A).fixedPoints` — a projection of the standard resolution, nothing else",
+ "task": "port-debt-foundations-corestrictionresolution-1",
+ "date": "2026-10-05"
+}

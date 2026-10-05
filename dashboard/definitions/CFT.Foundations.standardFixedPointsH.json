@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.standardFixedPointsH",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CorestrictionResolution.lean)",
+   "outcome": "landed; removes the seam named below",
+   "evidence": "Without the tag `cor_eq_standardNormHomologyMap_zero` cannot drop its flag: its `calc` composes `fixedPointsHomologyZeroIso.inv` (codomain `(resHAcyclicResolution A H).fixedPoints.homology 0`) with `standardNormHomologyMap H A 0` (domain `(standardFixedPointsH H A).homology 0`); flag-free build error: `invalid 'calc' step, failed to synthesize Trans instance`. With the tag (plus the rfl-api lemmas `*AcyclicResolutionCohomologyIso_zero_hom`) the theorem builds flag-free and its seamcheck row is OK. seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.Foundations.CorestrictionResolution`): module FAIL 19 -> 15, declared 7 -> 2, hidden ours 7 -> 5 (the 5 left are unchanged baseline theorems)"
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): `(resHAcyclicResolution A H).fixedPoints` — a projection of the restricted resolution, nothing else. Tagging lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "`(resHAcyclicResolution A H).fixedPoints` — a projection of the restricted resolution, nothing else",
+ "task": "port-debt-foundations-corestrictionresolution-1",
+ "date": "2026-10-05"
+}

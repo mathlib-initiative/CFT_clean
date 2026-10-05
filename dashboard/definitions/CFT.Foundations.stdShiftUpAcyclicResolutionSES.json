@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.stdShiftUpAcyclicResolutionSES",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CorestrictionResolution.lean)",
+   "outcome": "landed; removes the seam named below",
+   "evidence": "Without the tag `standardNormCohomologyMap_comm_δ_hG` needs its flag: `rw [Iso.inv_hom_id_assoc] at e` fails (`Did not find an occurrence of the pattern`) because `δ_fp`'s domain is `(stdShiftUpAcyclicResolutionSES A).R₃.fixedPoints.homology n` and the iso's codomain is `(stdAcyclicResolution (shiftUp A)).fixedPoints.homology n`. With the tag the theorem builds flag-free; its seamcheck row now needs only `ComplexShape.up`/`up'` (Mathlib convention set). seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.Foundations.CorestrictionResolution`): module FAIL 19 -> 15, declared 7 -> 2, hidden ours 7 -> 5 (the 5 left are unchanged baseline theorems)"
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): a structure literal (`AcyclicResolutionSES`) of known components: `X := shiftUpShortComplex A`, `Rᵢ := stdAcyclicResolution _`, `f/g := standardCochainMap _`, proof fields — the `ShortComplex.mk`-of-known-maps pattern. Tagging lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "a structure literal (`AcyclicResolutionSES`) of known components: `X := shiftUpShortComplex A`, `Rᵢ := stdAcyclicResolution _`, `f/g := standardCochainMap _`, proof fields — the `ShortComplex.mk`-of-known-maps pattern",
+ "task": "port-debt-foundations-corestrictionresolution-1",
+ "date": "2026-10-05"
+}

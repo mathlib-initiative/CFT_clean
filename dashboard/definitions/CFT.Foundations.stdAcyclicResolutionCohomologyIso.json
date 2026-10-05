@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.stdAcyclicResolutionCohomologyIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "rfl-api read-off lemmas `stdAcyclicResolutionCohomologyIso_zero_hom` / `resHAcyclicResolutionCohomologyIso_zero_hom` (the `n = 0` branch `H0Iso ≪≫ fixedPointsHomologyZeroIso.symm` of `acyclicResolutionCohomologyIso`) and repointed `cor_eq_standardNormHomologyMap_zero` (its two `have … := rfl` bridges)",
+   "outcome": "landed; `cor_eq_standardNormHomologyMap_zero` builds flag-free and its seamcheck row is OK without tagging the iso",
+   "evidence": "seamcheck run with these lemmas but without any tag on the isos (.lake/seams.json, this session): `cor_eq_standardNormHomologyMap_zero` absent from the FAIL list. A trial tag on the iso (and on `resHAcyclicResolutionCohomologyIso`, `standardNormHomologyMap`) changed no captured row and was reverted."
+  }
+ ],
+ "reason": "Not tagged: `acyclicResolutionCohomologyIso` is a pattern-matching definition, and the consumer only needs the degree-0 branch, which the rfl-api lemma states at the goal's spelling. Also covers `resHAcyclicResolutionCohomologyIso` (same lemma pattern). The only remaining consumer naming it is `standardNormCohomologyMap_comm_δ`, whose seamcheck row is uncaptured (DEFAULT-FAIL heartbeat at re-check), so its needs list is an unminimised superset.",
+ "task": "port-debt-foundations-corestrictionresolution-1",
+ "date": "2026-10-05"
+}

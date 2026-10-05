@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.standardNormCohomologyMap",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CorestrictionResolution.lean)",
+   "outcome": "landed; removes the seam named below",
+   "evidence": "Before: `cor_eq_standardNormHomologyMap` was a hidden `ours` seam with needs [standardNormCohomologyMap]. After the tag its seamcheck row is OK. seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.Foundations.CorestrictionResolution`): module FAIL 19 -> 15, declared 7 -> 2, hidden ours 7 -> 5 (the 5 left are unchanged baseline theorems)"
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): `(resHAcyclicResolutionCohomologyIso A H n).hom ≫ standardNormHomologyMap H A n ≫ (stdAcyclicResolutionCohomologyIso A n).inv` — a composite of three known maps. Tagging lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "`(resHAcyclicResolutionCohomologyIso A H n).hom ≫ standardNormHomologyMap H A n ≫ (stdAcyclicResolutionCohomologyIso A n).inv` — a composite of three known maps",
+ "task": "port-debt-foundations-corestrictionresolution-1",
+ "date": "2026-10-05"
+}

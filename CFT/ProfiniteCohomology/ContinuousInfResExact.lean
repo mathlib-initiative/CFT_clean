@@ -1194,9 +1194,9 @@ theorem continuousInfResShiftStepLeftContDelta_eq (m : ℕ) (hA : IsDiscrete A)
     = continuousInfResShiftStepLeftContDelta A U m hA h1 := by
   have : (U : Subgroup G).Normal := U.isNormal'
   rw [continuousInfResShiftStepLeftGroupDelta, continuousInfResShiftStepLeftContDelta]
-  -- `with_implicit`: the `contShiftUpShortComplex` projections in the general lemma match the
-  -- goal's `contShiftUp A` / `A` at `.implicit` (both wrappers tagged); no default-transparency
-  -- step (seamcheck's stored-term check of this row only times out, see the task notes).
+  -- `with_implicit`: the `contShiftUpShortComplex` projections match `contShiftUp A`/`A` (tagged).
+  -- Stored term: `.implicit` passes with only Mathlib's `Rep.quotientToInvariantsFunctor` allowed
+  -- (`(S.map _).X₃` vs `quotientToInvariants`; upstream, annotated; port-slab-15-followup-1).
   with_implicit
     exact layerContAgreementIso_groupCohomologyδ_eq_contδ_gen (contShiftUpShortComplex.{u, u} A) U m
       (contShiftUpInvariants_shortExact A (U : Subgroup G) U.toOpenSubgroup.isClosed hA h1)
@@ -1534,9 +1534,9 @@ theorem continuousInf_contShiftUp_δ_eq_deg (B : Rep.{u, u, u} k G) (m : ℕ) (h
   -- contShiftUp B / B` (both wrappers `@[implicit_reducible]`) and Mathlib's
   -- `continuousCohomology m ((relInvariantsFunctor k U).obj X)
   --   = (functor k _ m).obj (TopRep.of _)`;
-  -- all close at `.implicit`: the whole `convert` runs under `with_implicit`, so no
-  -- default-transparency unfolding is used (seamcheck's stored-term check of this row only
-  -- times out, see the task notes).
+  -- the `convert` runs under `with_implicit`. Stored term: `.implicit` passes with only Mathlib's
+  -- `Rep.quotientToInvariantsFunctor` allowed (`(crossInfSourceQ B U).X₁` vs
+  -- `quotientToInvariants`): an upstream seam, annotated (port-slab-15-followup-1).
   with_implicit
     convert key.symm using 3 <;> rfl
 

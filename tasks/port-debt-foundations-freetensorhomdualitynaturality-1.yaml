@@ -130,3 +130,4 @@ notes: |
     type-correct at .implicit); close with `exact LinearMap.comp_add _ _ _` and record it as an upstream RELOCATION, not a reduction.
   - `dashboard/annotations.json` is NOT globally sorted: `json.dumps(sort_keys=True)` rewrites ~16k lines; insert new entries
     textually next to the module's existing keys (measured: `git diff --stat` 16737 lines vs 41).
+  harvested: port-slab-15-finalize

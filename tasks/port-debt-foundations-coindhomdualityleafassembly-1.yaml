@@ -111,3 +111,4 @@ notes: |
     declaration body, comments included — reword prose that mentions the tactic or the site keeps counting.
   - Measured: seamcheck on this module alone takes ~4 min (`--cache none`), dominated by the uncaptured
     leaf's 38 s minimisation attempt plus the `.default` heartbeat timeout; budget for it.
+  harvested: port-slab-15-finalize

@@ -129,4 +129,4 @@ notes: |
   - Next time an (C) erw sits on a composite through `ProjectiveResolution.lift _ P (barResolution k G)` followed by
     `inhomogeneousChainsIso`, stop: the object seam is Mathlib's `def barResolution` (`.complex` vs `barComplex`), not ours;
     `reassoc_of%` can still merge an `assoc; rw; assoc` dance into one erw.
-
+  harvested: port-slab-15-finalize

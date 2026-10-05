@@ -85,4 +85,4 @@ notes: |
   - Watch for the `ShortComplex.map … (Rep.quotientToInvariantsFunctor k W)).X₁` vs `Rep.quotientToInvariants _ W`
     mismatch: statements equating such δs with iso composites stay declared `upstream` until Mathlib has a
     `quotientToInvariantsFunctor_obj` lemma; `Category.assoc`/`comp_id` rewrites fail there, `exact` works.
-
+  harvested: port-slab-15-finalize

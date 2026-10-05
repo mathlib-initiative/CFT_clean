@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.kerInfShiftLeftEpiNatTrans",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "consumers `ContinuousInfResRecColim.errorLayerLeftEpiNatTrans_codomain_square` and `ContinuousInfResRecColimGeneric.errorLayerLeftEpiNatTransΦ_codomain_square`: `simp only [kerInfShiftLeftEpiNatTrans_app, Functor.comp_map] at hnat` replaced by `rw [kerInfShiftLeftEpiNatTrans_app, kerInfShiftLeftEpiNatTrans_app, Functor.comp_map] at hnat` (the existing rfl `_app` lemma, applied propositionally)",
+   "outcome": "seam removed: the RecColim row (declared, uncaptured `DEFAULT-FAIL`, annotated `upstream`) FAILED the ours-blocked `.default` check before the fix and is OK after it; the theorem stays declared for the Mathlib `groupCohomology.functor` boundary its annotation records",
+   "evidence": "`PROBE_TAG=s15ecs BLOCK_UNITS=4000000 python3 dashboard/tools/seam_blockours_probe.py CFT.ProfiniteCohomology.ContinuousInfResRecColim CFT.ProfiniteCohomology.errorLayerLeftEpiNatTrans_codomain_square` -> `FAIL: ARG hnat : … kerInfShiftLeftEpiNatTrans … .app … ≠ … kerInfShiftLeftEpi …` (before); same command (tag s15ecs2) -> `OK`, 1710 s (after); targeted `lake build` green"
+  }
+ ],
+ "reason": "A structure-literal `NatTrans` whose `app A` is the named def `kerInfShiftLeftEpi A H m`; its rfl `kerInfShiftLeftEpiNatTrans_app` is the API. The seam came from `simp only` using that rfl lemma as a dsimp step (TechDebt Part II §20 \"Iterate fast\"); `rw` with it removes the unfolding from the consumer's term. Tagging it in `Foundations.InflationRestriction` would also work but rebuilds most of the tree for two consumers.",
+ "task": "port-slab-15-finalize",
+ "date": "2026-10-05"
+}

@@ -132,3 +132,4 @@ notes: |
   - Next time an `erw [Category.comp_id]` fails as `rw` on a layer `𝟙`, check whether the `𝟙`'s object is spelled through a tagged wrapper (`restrictionONS H U`) while the morphism's codomain uses the unfolded form; one `simp only [<rfl junction>]` before the plain `rw` removes the erw.
   - Watch for: a flag that becomes removable after a proof edit (the build is green without it) can still be a load-bearing *declaration* — rerun seamcheck before deleting it; here the row turned HIDDEN with needs_ours = [tateLayerRes].
   - Seamcheck on this 1391-line module takes ~15 min with --jobs 4 (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCup.ResCupCompat`); run it under `setsid nohup … &` and poll, it does not fit one 600 s tool call.
+  harvested: port-slab-15-finalize

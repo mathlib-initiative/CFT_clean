@@ -86,4 +86,4 @@ notes: |
     `theorem` (the gate prints it as RESHAPED in reshaped modules; flag it for the reviewer).
   - next time, a reshaped `fixedRepTop`-typed `IsZero` feeding `isZero_continuousCohomology_discreteModel_iff_groupCohomology`
     needs `hsrc.of_iso ((ContinuousCohomology.functor k _ n).mapIso (relInvariantsDiscreteModelIso A S)).symm`.
-
+  harvested: port-slab-15-finalize

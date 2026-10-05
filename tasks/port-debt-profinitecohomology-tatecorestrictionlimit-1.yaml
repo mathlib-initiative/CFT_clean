@@ -138,3 +138,4 @@ notes: |
     module build is 53 s); use the in-file `#count_heartbeats` record or measure on an idle machine.
   - Next time, never `pkill -f <pattern>` from the bash tool with a pattern that also matches the tool's own command line: it
     kills the tool call (exit -15); kill by pid from `ps`.
+  harvested: port-slab-15-finalize

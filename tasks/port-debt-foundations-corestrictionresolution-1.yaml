@@ -140,3 +140,4 @@ notes: |
   - Watch for: in `port_gate_check.py` attempt mode, adding a top-level annotation to an inherited declared seam REMOVES its "inherited" exemption — every `CFT` def in its `needs` then needs a complete verdict (or an inline `tried` record with outcome+evidence and an annotation `reason`).
   - Next time a seamcheck row says `captured: false` / `DEFAULT-FAIL`, do not tag definitions to shrink its `needs`: the list is an unminimised superset; judge tags only by captured rows (diff two seamcheck JSONs, ~250 s each for this 1.4k-line module).
   - `structure … where` literals of known parts (`AcyclicResolution`, `AcyclicResolutionSES`) behave like `ShortComplex.mk` wrappers: tagging them cost no build time here, and an `_aug := rfl` API lemma cannot replace the tag when the field (`Y`) occurs in types.
+  harvested: port-slab-15-finalize

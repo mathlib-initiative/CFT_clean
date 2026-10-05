@@ -122,3 +122,4 @@ notes: |
     iso) or an upstream simps/reducibility change can.
   - Next time, measure marker removal in a scratch copy (`.lake/scratch/X.lean` importing the built module, theorem
     renamed) with `lake env lean` — 3 s per probe instead of a module rebuild, and no risk of leaving the file red.
+  harvested: port-slab-15-finalize

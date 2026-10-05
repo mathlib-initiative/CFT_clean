@@ -135,3 +135,4 @@ notes: |
   - seamcheck on this 990-line module needs `--timeout 3600` on a loaded machine (the default 1500 s run came back
     `partial`, 40 of ~55 theorems; `cupH_cor_proj_step_right` alone minimises for minutes); start it with
     `setsid nohup … < /dev/null &` — a plain `nohup … &` died with the tool's shell.
+  harvested: port-slab-15-finalize

@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-completeresolutioncomparisonexplicit-1
 title: 'Debt reduction: CompleteResolutionComparisonExplicit — 3 set_option, 8 erw: retest now-stale respectTransparency flags,
   then kill Fin1/Fin(0+1) norm-carrier seam & demote bar-square erw'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: The module's 3 scoped core flags are all `backward.isDefEq.respectTransparency false`, derived 2026-08-17 from a
@@ -95,3 +95,27 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 8, "change": 11, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-04 (worker). Counts before → after (dashboard/generate.py scan_files): set_option core 3 → 1,
+  erw 8 → 5, change 11 → 11. Seamcheck (.lake/seams.json before / .lake/seams3.json after): hidden ours = 0 in the
+  gate both times (module's pre-existing hidden rows are baseline/weak-marker); declared 2 (+1 flag the checker
+  passed) → 1. `PORT_GATE_SEAM_CACHE=none bash scripts/port-gate.sh`: GATE PASS; sigdiff rule 5 OK.
+
+  Per-site outcome:
+  | site | outcome |
+  |---|---|
+  | 488 `fPos_zero_comp_seam` flag | REMOVED by plain deletion; seamcheck passes the theorem at .implicit. occurrences row deleted. |
+  | 470 `coaugmentation_comp_fNegNegOne` flag | REMOVED (RELOCATED): proof restructured — `rw [← cancel_mono (dualXIso ↥H).hom, Category.assoc, fNegNegOne_comp_dualXIso_hom]`, then `Rep.hom_ext ((toLinearMap_injective _ _).eq_iff.mp (LinearMap.ext_ring _))`, then plain `rw` chain. New API lemma `completeStandardComplexRestricted.coaugmentation_hom_toLinearMap` (rfl; verdict file appended). Residual .implicit failure on the convention constant `Representation.IntertwiningMap.comp` only → top-level `CFT.Foundations.CompleteResolutionComparisonExplicit::upstream::coaugmentation_comp_fNegNegOne`. occurrences row deleted. |
+  | 485 erw ×2 (`coaug_dualXIso_one G/↥H`) | REMOVED (plain `rw` in the restructured proof). |
+  | 182 `map_sum` erw | DEMOTED to `rw` (sweep_erw run verdict). |
+  | 405 `coaug_dualXIso_one` flag | KEPT, declared top-level `…::backward.isDefEq.respectTransparency=false::coaug_dualXIso_one`, cause upstream (needs classifyingSpaceUniversalCover, Rep.standardComplex.ε/xIso, Rep.norm). Error with flag off: `rw [haug] at key` — "fun x ↦ 1 has type Fin ((unop (op [0])).len + 1) → Γ but is expected to have type ((classifyingSpaceUniversalCover Γ).obj (op [0])).V". occurrences row refreshed to point at it. |
+  | 181/182/185 erw ×5 in `fPos.comm'` (d_apply ×2, d_of ×2, fPosComponent_hom_single) | KEPT (sweep_erw: rw fails); occurrences rows `…::erw=::fPos`, `::1`–`::4`, cause upstream (classifyingSpaceUniversalCover carrier of Rep.standardComplex.X n). |
+
+  Next concrete step for 405 / fPos (upstream-gated): an `xIso`-transported restatement of `Rep.standardComplex.d_apply`/`d_of`/`ε`
+  (generators written as `(standardComplex.xIso k G n).inv.hom (single c 1)`) would make both the flag and the 5 erw honest.
+
+  Lessons:
+  - Next time, test the filing's diagnosis before acting on it: the suspected `Fin 1` vs `Fin (0+1)` clash was not a seam at all (`example : (Fin (0+1) → G) = (Fin 1 → G) := by with_reducible rfl` closes); the real walls were Mathlib's `classifyingSpaceUniversalCover` carrier and `Rep.res (Rep.trivial …) ≠ Rep.trivial …` — read seamcheck's `err` field (`ARG … ≠ …`), it names the clash.
+  - Next time a tagged functor-image wrapper (`(Rep.resFunctor _).map f`) still breaks `rw` because its source object is only defeq to the declared one via a Mathlib def, add a `<def>_hom_toLinearMap` rfl API lemma (carriers agree at the linear-map level) and cancel isos with `cancel_mono` + an existing `_comp_xIso_hom` lemma instead of unfolding the consumer-side definition.
+  - Next time `apply Representation.IntertwiningMap.toLinearMap_injective` shows up as `Function.Injective` in seamcheck needs, use `(Representation.IntertwiningMap.toLinearMap_injective _ _).eq_iff.mp` — it removes the NOT-A-PI unfolding.
+  - Next time, run `sweep_erw.py run --force --files <Module>` before hand-editing erw: it found the single demotable lemma (`map_sum`) in 35 s; the rest are recorded in the same occurrences row format (`<Module>::erw=::<decl>::<k>`, keys from `generate.occurrence_key`).

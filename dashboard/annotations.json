@@ -5831,6 +5831,33 @@
   ],
   "note": "Homology-model bookkeeping between `ShortComplex.moduleCatHomologyIso`/`moduleCatLeftHomologyData` and `HomologicalComplex.homologyπ`/`iCycles` (rewrites through `ShortComplex.moduleCatCyclesIso_inv_iCycles` and the restriction isos). After tagging `tateNegTermHom`/`tateNegTermInv` (and the extracted `tateNegCyclesHom`/`tateNegCyclesInv`) `implicit_reducible` (task port-classformations-l09-1) the load-bearing set is Mathlib-only; removing the marker breaks the `rw`s (`Did not find an occurrence of the pattern`, measured)."
  },
+ "CFT.ClassFormations.RestrictedDeflationTransition::upstream::restrictedDeflationHomologyLE_self_transport": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Representation.Coinvariants.instAddCommGroup._aux_8",
+   "Representation.ofQuotient",
+   "Rep.homEquiv",
+   "MonoidHom.mk'",
+   "Quotient.liftOn'",
+   "Representation.IntertwiningMap.comp",
+   "Rep.mkIso",
+   "Quotient.mk",
+   "Representation.Coinvariants",
+   "Representation.Equiv.mk",
+   "Representation.Coinvariants.instModule._aux_1",
+   "QuotientGroup.mk'",
+   "Con.liftOn",
+   "Representation.Coinvariants.instAddCommGroup._aux_1",
+   "Con.lift",
+   "MulEquiv.symm",
+   "Representation.IntertwiningMap.id",
+   "LinearMap.intertwiningMap_of_isIntertwiningMap"
+  ],
+  "note": "Relocated, not reduced (PORT_STANDARD rule 6): the theorem-level `backward.isDefEq.respectTransparency false` fell in task port-debt-classformations-restricteddeflationtransition-1 (the proof now folds the restricted deflation with `restrictedDeflationHomologyLE_as_map` and a single `← groupHomology.map_comp`, which removed `groupHomology.functor` from the load-bearing set), but the row still fails the `.implicit` re-check with a Mathlib-only load-bearing set (no `CFT.*` constant; seamcheck `ARG CFT.Foundations.resSymmResHom (…).symm (subrepUD …)`). The seam is in the port-source statement: the coefficient `resSymmResHom e (subrepUD …) ≫ (Rep.resFunctor e.symm.symm.toMonoidHom).map φ.hom` of `groupHomology.map e.symm.symm.toMonoidHom` is typed `A ⟶ Rep.res f B` only after unfolding Mathlib's `MulEquiv.symm` (`e.symm.symm` vs `e`), `Rep.homEquiv`/`Rep.mkIso`/`Representation.Equiv.mk` and the `Representation.Coinvariants` quotient carriers (`Con.lift`, `Quotient.liftOn'`). Same Mathlib `groupHomology.map`/`Rep.res` convention as Mathlib's own `groupHomology.map_id_comp` (which carries the flag in Mathlib). Upstream: state `groupHomology.map`'s coefficient at a reducible `res` spelling / make `MulEquiv.symm_symm` reducible-defeq.",
+  "task": "port-debt-classformations-restricteddeflationtransition-1",
+  "date": "2026-10-03"
+ },
  "CFT.Cup.TateNegCupCochainICycles::backward.isDefEq.respectTransparency.types=false::cochainCup_componentNeg_diagonalHomEquiv_eq_gen": {
   "cause": "upstream",
   "needs": [

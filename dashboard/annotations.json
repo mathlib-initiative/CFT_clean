@@ -7317,26 +7317,6 @@
   ],
   "note": "Load-bearing set Mathlib-only after tagging transportTailNormalForm / transportTailCoeffR / transportTailTailShared / transportTailCoeffShared implicit_reducible (seamcheck before: those four ours + these two; after: these two). The folded `groupHomology.map_id_comp` chain mixes `(groupHomology.functor k _ n).map` with `groupHomology.map`, and `(quotientToCoinvariantsFunctor U).obj A` with `quotientToCoinvariants A U`. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
  },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::backward.isDefEq.respectTransparency.types=false::groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.barResolution",
-   "groupHomology",
-   "CategoryTheory.MonoidalCategoryStruct.tensorObj",
-   "HomologicalComplex.single"
-  ],
-  "note": "Load-bearing set Mathlib-only: `groupHomologyIso_barResolution_hom` is stated over `(Rep.barResolution k K).complex` while the comparison lift lands over Mathlib's bar-complex spelling (unfolds Rep.barResolution). The dead `maxHeartbeats 400000` marker was removed. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
- },
- "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::backward.isDefEq.respectTransparency.types=false::homologyMap_fused_eq_groupHomologyIso_pos": {
-  "cause": "upstream",
-  "needs": [
-   "Rep.barResolution",
-   "groupHomology",
-   "CategoryTheory.MonoidalCategoryStruct.tensorObj",
-   "HomologicalComplex.single"
-  ],
-  "note": "Same Mathlib-only seam as groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel (Rep.barResolution presentation). The dead `maxHeartbeats 400000` marker was removed. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
- },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::backward.isDefEq.respectTransparency.types=false::indCoind_coeff_alignment_pos_deg_one": {
   "cause": "upstream",
   "needs": [
@@ -7346,7 +7326,10 @@
    "ComplexShape.down'",
    "ComplexShape.up'"
   ],
-  "note": "Load-bearing set Mathlib-only (tateCohomologyFunctor / tateComplexFunctor object spellings vs `_root_.tateCohomology`); no CFT definition. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
+  "note": "Load-bearing set Mathlib-only (seamcheck needs tateCohomologyFunctor, tateComplexFunctor, HomologicalComplex.homologyFunctor, ComplexShape.down'/up'); the flag carries the `hmor` cancellation, whose composite `homologyIsoOp.hom ≫ (completeStandardHomComplexIsoGroupHomology _).hom` joins a homology of a `(ComplexShape.down ℤ).symm`-shaped complex to one of `completeStandardHomComplex` (already `@[implicit_reducible]`; a `reshape` along the Mathlib defeq `(ComplexShape.down ℤ).symm = ComplexShape.up ℤ`), exactly as the landed `restrictedOpHomDualityDegNegTwo_hom_eq_peel_composite` states it. Re-tried at line 620 (task port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1): with the flag removed the `rw [← Category.assoc, …peel_composite, …]` fails; no CFT definition left to tag. Fix upstream: a `ComplexShape.down ℤ).symm = up ℤ` that is reducible (or Mathlib's `homologyIsoOp` stated over `up ℤ`).",
+  "evidence": "One-marker `lake env lean` (2026-10-03): flag removed alone -> `HomologyRestrictionShapiroCoeffAlignmentDegOne.lean:665:8: Tactic rewrite failed: Did not find an occurrence of the pattern ?f ≫ ?g ≫ ?h … The target expression is not type-correct under the implicit transparency level` (argument `(completeStandardHomComplexIsoGroupHomology _).hom` expected at the `linearYoneda … mapHomologicalComplex (ComplexShape.down ℤ).symm` homology).",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1",
+  "date": "2026-10-03"
  },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::backward.isDefEq.respectTransparency.types=false::negTateCyclesIso_hom_iCycles": {
   "cause": "upstream",
@@ -7357,7 +7340,10 @@
    "CochainComplex.ConnectData.cochainComplex",
    "CochainComplex.ConnectData.X"
   ],
-  "note": "Load-bearing set lies in the Mathlib convention set (tateComplex = ConnectData cochain complex restricted along embeddingUpIntLE); no CFT definition. Mathlib declaration: Cup.negTateCyclesIso / CochainComplex.ConnectData.restrictionLEIso. Marker load-bearing: deleting it alone fails to elaborate (one-marker-at-a-time `lake env lean` test, task port-profinitecohomology-l13-1)."
+  "note": "Load-bearing set Mathlib-only (seamcheck needs ComplexShape.embeddingUpIntLE, Embedding.mk', HomologicalComplex.restriction, ConnectData.cochainComplex, ConnectData.X); no CFT definition unfolds (`Cup.negTateCyclesIso` is opened by its equation lemma). Mathlib's `CochainComplex.ConnectData.restrictionLEIso` is built from `restrictionXIso` components typed at `h.cochainComplex.X (Int.negSucc n)`, which is `K.X n` only after the `ConnectData.X` match reduces, so `restrictionLEIso_hom_f` and every composite through it mix the two spellings. Re-tried at line 269 (task port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1): plain `rw [restrictionCyclesIso_inv_iCycles_assoc, restrictionLEIso_hom_f, Iso.inv_hom_id, Category.comp_id]` gets to `iCycles ≫ (restrictionXIso _).inv ≫ (restrictionXIso _).hom = iCycles` and then `Iso.inv_hom_id` does not match (target not type-correct at `implicit`). Fix upstream: state `restrictionLEIso` components / `restrictionLEIso_hom_f` at `K.X n`.",
+  "evidence": "One-marker `lake env lean` (2026-10-03): flag removed alone -> `HomologyRestrictionShapiroCoeffAlignmentDegOne.lean:289:8: error: typeclass instance problem is stuck Category ?m` at `exact Iso.inv_hom_id _`; with the rw rewrite above -> `Tactic rewrite failed: Did not find an occurrence of the pattern Iso.inv ?self ≫ Iso.hom ?self`.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1",
+  "date": "2026-10-03"
  },
  "CFT.ClassFormations.FlexibilityNegOneCompatSquare::backward.isDefEq.respectTransparency=false::flexibilityComparison_negOne_invLim_apply": {
   "cause": "construction",
@@ -10736,5 +10722,31 @@
   "note": "Pre-existing hidden seam, re-measured (task port-debt-foundations-transfer-1). Before: needs `[…, CFT.Foundations.hTwoZIsoHOneQModZ, …]` (the proof read `(hTwoZIsoHOneQModZ ·).inv` as `δ` by unfolding). Now `key` rewrites with the new rfl API lemma `hTwoZIsoHOneQModZ_inv` (CFT/Foundations/HMinusTwo.lean) before `exact res_comm_δ (qSES_shortExact G) H 1 2 rfl`, and the load-bearing set is Mathlib-only: (1) `Representation.trivial` — `res_comm_δ`'s H-side `δ` is over the restricted SES `(qSES G).map (Rep.resFunctor H.subtype)`, the goal's over `qSES H`; the two short complexes agree only after `Representation.trivial` unfolds under `Rep.res` (statement-level `Rep.res`/trivial-rep seam, the same as the module's flagged declarations); (2) `Iso.toLinearEquiv`/`LinearEquiv.ofLinearMap`/`LinearMap.ofClass` — the closing `rfl` after `simp only [Iso.toLinearEquiv_symm, Iso.toLinearMap_toLinearEquiv]` identifies `(f ≫ g ≫ h).hom` with the `∘ₗ` of the `toLinearEquiv` legs. Upstream only (Mathlib `Rep.res` of `Rep.trivial`; `Iso.toLinearEquiv` API).",
   "task": "port-debt-foundations-transfer-1",
   "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::upstream::groupHomologyπ_comp_groupHomologyIso_pos_hom_cyclesLevel": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "groupHomology",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj",
+   "HomologicalComplex.single"
+  ],
+  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency.types false` flag on this theorem was load-bearing only for the side goal `commψ` (`(lift_commutes_zero _ _ _).trans (by simp)`: simp could not apply `Category.comp_id` across Mathlib's `P.π.f 0 ≫ 𝟙 (Rep.trivial k K k)`, typed through `((HomologicalComplex.single _ _ 0).obj _).X 0`); it is now the term `.trans (Category.comp_id _)` and the flag is gone. The row stays a hidden seam because the STATEMENT composes `(groupHomology.inhomogeneousChainsIso C).hom` (target over Mathlib's `barComplex k K`) with the coinvariants map of `ProjectiveResolution.lift … (Rep.barResolution k K) pos` (source over `(Rep.barResolution k K).complex`), equal only after unfolding Mathlib's `Rep.barResolution` (`@[simps complex]`, rfl at default only); the kept `erw [← homologyMap_comp]` (rw tried and failed, see the site comment) crosses it. Fix upstream: `Rep.barResolution` with a reducible `complex` field, or `groupHomology.inhomogeneousChainsIso` stated over `(barResolution k G).complex`.",
+  "evidence": "seamcheck .lake/seams.json after removal (2026-10-03): FAIL, declared false, weak_markers [erw], needs [Rep.barResolution, groupHomology, MonoidalCategoryStruct.tensorObj, HomologicalComplex.single], needs_ours []; module and dependent HomologyRestrictionShapiroChainIdentityDegOne build green.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOne::upstream::homologyMap_fused_eq_groupHomologyIso_pos": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "groupHomology",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj",
+   "HomologicalComplex.single"
+  ],
+  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency.types false` flag on this theorem was load-bearing only for the side goal `commψ` (`(lift_commutes_zero _ _ _).trans (by simp)`: simp could not apply `Category.comp_id` across Mathlib's `P.π.f 0 ≫ 𝟙 (Rep.trivial k K k)`, typed through `((HomologicalComplex.single _ _ 0).obj _).X 0`); it is now the term `.trans (Category.comp_id _)` and the flag is gone. The row stays a hidden seam because the STATEMENT composes `(groupHomology.inhomogeneousChainsIso C).hom` (target over Mathlib's `barComplex k K`) with the coinvariants map of `ProjectiveResolution.lift … (Rep.barResolution k K) pos` (source over `(Rep.barResolution k K).complex`), equal only after unfolding Mathlib's `Rep.barResolution` (`@[simps complex]`, rfl at default only); the kept `erw [← homologyMap_comp]` (rw tried and failed, see the site comment) crosses it. Fix upstream: `Rep.barResolution` with a reducible `complex` field, or `groupHomology.inhomogeneousChainsIso` stated over `(barResolution k G).complex`.",
+  "evidence": "seamcheck .lake/seams.json after removal (2026-10-03): FAIL, declared false, weak_markers [erw], needs [Rep.barResolution, groupHomology, MonoidalCategoryStruct.tensorObj, HomologicalComplex.single], needs_ours []; module and dependent HomologyRestrictionShapiroChainIdentityDegOne build green.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegone-1",
+  "date": "2026-10-03"
  }
 }

@@ -980,6 +980,13 @@
   "techdebt": "TechDebt.md Part III §C4 table (alias sweep 2026-08-18, commit 79319596f): `fixedRep` -> `Rep.quotientToInvariants`, the same retirement as the bare `fixedRep` row above (the thin `abbrev fixedRep A U := A.quotientToInvariants U` deleted when CFT/ProfiniteCohomology/FiniteLayers.lean was cleaned). Fully qualified spelling: sigdiff's `(?<![\\w.])` lookbehind never fires after a dot (same situation as the `CFT.Foundations.tateCohomology` / `CFT.Foundations.tateδ` rows). Same term, no statement change. Added by task port-profinitecup-l16-1 for the 2 statement sites of `tateCup_layerUniversalNorms_delta_both_eval_pushC` in CFT/ProfiniteCup/LayerDualColumn.lean."
  },
  {
+  "removed": "ProfiniteCohomology.fixedRep",
+  "files": 1,
+  "sites": 3,
+  "replacement": "Rep.quotientToInvariants",
+  "techdebt": "TechDebt.md Part III §C4 table (alias sweep 2026-08-18, commit 79319596f): `fixedRep` -> `Rep.quotientToInvariants`, the same retirement as the bare `fixedRep` and `CFT.ProfiniteCohomology.fixedRep` rows above (the thin `abbrev fixedRep A U := A.quotientToInvariants U` deleted when CFT/ProfiniteCohomology/FiniteLayers.lean was cleaned). Partially qualified spelling (inside `namespace CFT`): sigdiff's `(?<![\\w.])` lookbehind never fires after a dot, so neither existing row matches. Same term, no statement change. Added by task port-triviality-l42-1 for the 3 statement sites in CFT/Triviality/Sylow.lean (`cohomologicallyTrivial_fixedRep_of`, `cohomologicallyTrivial_of_forall_fixedRep`, `cohomologicallyTrivial_iff_fixedRep`)."
+ },
+ {
   "removed": "CFT.Foundations.cohomology",
   "files": 1,
   "sites": 4,

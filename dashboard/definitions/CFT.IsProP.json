@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.IsProP",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "Added the unfolding lemma `CFT.isProP_iff : IsProP p H ↔ ∀ U, IsPGroup p (layerImage H U) := Iff.rfl` next to the definition in `CFT/Foundations/Sylow.lean`; repointed `CFT.Triviality.Sylow`'s `isProP_map_subtype` (which did `intro U` through the definition) to `rw [isProP_iff] at hS ⊢`.",
+   "outcome": "seam removed: `isProP_map_subtype` no longer has a CFT definition in `needs`; `lake build CFT.Triviality.Sylow` green.",
+   "evidence": "seamcheck CFT.Triviality.Sylow before/after (.lake/seams.json): hidden `ours` 1 → 0. The pre-existing baseline seams of `CFT.Foundations.Sylow` (`isProSylow_conjugate`, `exists_isProSylow_ge`, `exists_isProSylow`) still name `CFT.IsProP`; they are unchanged inherited debt and can be repointed to `isProP_iff` by whoever cleans that module."
+  }
+ ],
+ "reason": "`IsProP` is a `Prop`-valued predicate (a `∀ U, IsPGroup …`), the intended interface is an `Iff.rfl` characterisation rather than tagging the predicate reducible (which would let `intro`/`simp` see through it everywhere). The API lemma is the consumer path.",
+ "task": "port-triviality-l42-1",
+ "date": "2026-10-02"
+}

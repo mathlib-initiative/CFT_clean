@@ -102,8 +102,10 @@ PROBE_ROWS
 **Markers removed in the window and the inherited test.** `port_gate_check.py`'s inherited test compares the text from the declaration keyword
 to the next top-level command, so a `set_option … in` removed *above* an unchanged theorem leaves it "inherited": if the marker was its only
 declaration, the now-hidden row is never judged (`port-debt-…corlayercoefftransportdelta-1-1` found this by hand). Slab-level check of the
-window (`.lake/fin/lostmarker.py 0809f3009`): 27 theorems in the 57 modified files lost a marker; every one's row is OK, or FAILs with
-`needs_ours []` and carries a `<Module>::upstream::<decl>` annotation (PORT_STANDARD rule 6). The two `CorLayerCoeffTransportDelta` rows above
+window (`.lake/fin/lostmarker.py 0809f3009`): 27 theorems in the 57 modified files lost a marker; 11 rows are OK, 2 stay declared
+(`CorLayerCoeffTransportDelta`, other markers kept), 14 FAIL with `needs_ours []` — 11 of them carry a `<Module>::upstream::<decl>`
+annotation (PORT_STANDARD rule 6), 3 do not (`TateCorHomComplexRelabel.{restrRelabelHomComplexXIso_comm, relabelTransportLift_covers,
+relabelTransportLift_homSquare}`: the debt task judged their residue convention-only; reviewer item 5). The two `CorLayerCoeffTransportDelta` rows above
 lost their markers too, but their text changed, so the gate saw them. No seam slipped through; the hole is item 1 of `port-slab-14-finalize-1`.
 
 ## 5. Per-module measurements
@@ -187,7 +189,9 @@ without a comment — reviewer item 4. `port-profinitecup-l48-1` split a 336-lin
    (`transportTailCoeffLSigma`, `indEquivResLinearEquiv`) and the three extras rows whose `min` measurement is clean.
 3. The probes of §4, and the inherited ours-blocked FAILs of the debt-touched Foundations modules (not this PR's debt, but now visible).
 4. Long inherited proofs in `TotalComplexAssembly`/`TotalComplexQuasiIso` touched by debt tasks without a three-questions comment (§6).
-5. Harvest (TechDebt §P14, §F42): 79 tasks marked `harvested: port-slab-14-finalize` (§P14 lists them); net growth of `TechDebt.md`
+5. Three removed markers in `TateCorHomComplexRelabel` whose rows still FAIL (Mathlib-only) without the `::upstream::` relocation key
+   (§4): rule 6 as `port-debt-foundations-totalcomplexassembly-1` reads it ("convention-only is not an exemption") asks for one.
+6. Harvest (TechDebt §P14, §F42): 79 tasks marked `harvested: port-slab-14-finalize` (§P14 lists them); net growth of `TechDebt.md`
    within the 120-line budget (§8).
 
 ## 8. Commands

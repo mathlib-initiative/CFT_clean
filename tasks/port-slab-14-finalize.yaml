@@ -60,3 +60,22 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.FiniteNakayamaTatePontryaginNatDefl, ClassFormations.FiniteNakayamaTatePontryaginNatInfl, ClassFormations.HomStationaryLeg, ClassFormations.InflationIsoTrivialLayer, ClassFormations.LayerHomTNNaturalPos, ClassFormations.ResidualNormImageChainCycleCompact, ClassFormations.ResidualNormImageCyclesToHomology, ClassFormations.TateLESExactA'Limit, ClassFormations.TateProfiniteSeamZeroDeltaBridgeCompat, ClassFormations.TateProfiniteSeamZeroDeltaLayerIndep, ProfiniteCohomology.ContinuousInfResUSideColimitConj, ProfiniteCohomology.SeamStabBridge, ProfiniteCohomology.SylowVanish, ProfiniteCohomology.TateSeamH1System, ProfiniteCup.CompatDeltaBothPosDiscStage2NegFactor, ProfiniteCup.CompatDeltaBothPosDiscStage2PassNegOneBridge, ProfiniteCup.CompatPosLayerModelBridgeLayerModel, ClassFormations.AStationaryLeg, ClassFormations.DualFreeBiproductIso, ClassFormations.FiniteNakayamaTatePont
+
+  2026-10-05, port-slab-14-finalize (worktree_000401): slab 14 verified as a unit; report tasks/sources/slab-14-report.md,
+  dashboard/slabs/slab-14.json; TechDebt §P14, §F42 and Part I §3/§4, Part II §8/§13/§20/§21 sharpened (net +104 lines; 79 tasks
+  marked harvested). No Lean change. Slab: 260 theorems, hidden ours 0, declared ours 8 (all with verdicts) on port/cft and
+  0809f3009. PR window (127 Lean files; 107 extras measured in superset-ours mode): the 2 hidden-ours rows and 1 rule-3 miss against
+  main are superset-ours over-reports, clean under `min` (.lake/pr-min3-seams.json). Undecided uncaptured rows that are this PR's
+  (6 slab + 2 CorLayerCoeffTransportDelta) probed at 6M (report §4); the extras' 5 ours-blocked FAILs and 8 other HB-TIMEOUTs are in
+  theorems unchanged since main (inherited). Follow-up (non-blocking, depends_on []): port-slab-14-finalize-1 (gate: removed
+  marker above an unchanged theorem; superset-ours over-reports charged by rules 2-3).
+  Lessons:
+  - Next time a PR-window seamcheck in `--upstream superset-ours` mode charges a row, re-run that module with `--upstream min`
+    before acting: all three charged rows of the slab-14 window were over-reports (13 min for three modules; TechDebt §F42).
+  - Next time, classify every undecided or FAIL uncaptured row with `port_gate_check.inherited_theorem` against the PR base before
+    probing (`.lake/fin/classify.py`): 13 of the extras' 15 such rows were inherited debt of debt-touched Foundations modules; probe
+    only the PR's own rows, at 6M, one `setsid nohup` process each.
+  - Next time, read a `scripts/seamprobe.py` row in full by copying `.lake/seamprobe.lean` and running `lake env lean` on it: the
+    script truncates rows at 400 characters, which hides the witness (tab column 9) and `needs_ours` (column 10).
+  - Next time the window holds debt tasks, extract `Lessons:` blocks from the `notes:` key only, last occurrence (their
+    descriptions mention "Lessons:" too): a naive awk took the description text for 15 of the 30 debt tasks.

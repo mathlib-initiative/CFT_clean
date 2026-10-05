@@ -1,7 +1,7 @@
 schema_version: '1'
 id: port-debt-profinitecup-compat-1
 title: 'Debt reduction: CFT.ProfiniteCup.Compat — 26 set_option, 26 erw: annotate-or-remove at goal spelling, upstream-as-success, no hiding'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/ProfiniteCup/Compat.lean (4989 lines) carries 26 scoped core respectTransparency flags (9 .types + 17 plain;
@@ -88,3 +88,40 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 26, "erw": 21, "change": 2, "respectTransparency": 26, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-05) outcome. Counts before -> after: core `set_option … in` 26 -> 24; `erw` lemma-sites 26 -> 19;
+  `change` 2 -> 2. sigdiff: no statement touched.
+  Per-site table (line = port/cft line at task start; key prefix `CFT.ProfiniteCup.Compat::`):
+  - 215 groupCohomology_map_comp_tateCast (.types): upstream, `…respectTransparency.types=false::groupCohomology_map_comp_tateCast` (groupCohomology.functor).
+  - 255 tateCast_comp_groupCohomology_map (.types): upstream, same key shape. Compiles without the flag but the row FAILs `.implicit` on Mathlib-only consts -> kept as declaration (removal = relocation).
+  - 285 tateProfiniteMap_comp_ι (.types): upstream (same as 255: not compile-load-bearing, Mathlib-only FAIL row).
+  - 307 profiniteLayerCup_coeff_naturality / 398 profiniteLayerCupPos_coeff_naturality / 567 profiniteCup_compat_naturality (.types): upstream (`needs_ours = []`; Mathlib-only, 49/76/40 recorded constants, dominant constant groupCohomology.functor).
+  - 920 tateProfiniteι_comp_δPos (.types): upstream (`needs_ours = []`; Mathlib-only, 37 recorded constants, dominant Eq.mpr/eqToHom); proof improved: two `:= rfl` haves on `Functor.Final.colimitIso` replaced by Mathlib `Functor.Final.ι_colimitIso_inv/_hom` (the `:= rfl` unfolding of colimitIso was removed from the proof; `Functor.Final.colimitIso` is still among the recorded needs). Not compile-load-bearing; kept as declaration.
+  - 1005 tateProfiniteδSeam_peel, 1921 profiniteLayerCup_delta_both_seam_pos, 2194 profiniteLayerCup_delta_both_pos_seam (plain): upstream, `…respectTransparency=false::<decl>` (`needs_ours = []`; Mathlib-only, dominant Rep.quotientToInvariantsFunctor; all compile-load-bearing).
+  - 2291 profiniteCup_compat_delta_fst_fg_perU_fine (plain): construction, `…respectTransparency=false::profiniteCup_compat_delta_fst_fg_perU_fine`, needs [CFT.ProfiniteCohomology.tateProfinite] (seamcheck `needs_ours = [tateProfinite]`, superset, no ours-blocked check run; tateProfinite verdict api-lemma, port-profinitecohomology-l32-1). Compile-load-bearing. Session 1 had labelled it upstream; corrected in round 2 after review.
+  - 3837 profiniteCup_compat_evalDelta, 4857 profiniteCup_compat_evalDelta_divisiblePos (.types): REMOVED (compile without; seamprobe OK at `.implicit`).
+  - 4492 residualToLayerTate_eq_unSnakeTargetLayerToTateZero (plain): upstream naming Submodule.mapQ/liftQ/mkQ (the minimised set is the closing quotient `simp only`; no CFT def and no cokernel API in it, so no verdict was written for residualToLayerTate/unResidualNorm). Not compile-load-bearing; kept as declaration. `change` untouched.
+  - 708/1386/1639/1764/2015/2626/2801/3024/3105/3430/3552/4220: existing construction annotations, unchanged.
+  - erw 799 (profiniteCup_compat_cor, 6 lemmas): REMOVED, plain `rw` with `Category.comp_id (Y := groupCohomology (… (V : Subgroup H)) m.toNat)`; verified with the decl's flag switched off.
+  - erw 3268 (profiniteCup_delta_both_pos_seam): REMOVED, `rw [Category.comp_id (Y := groupCohomology (Rep.quotientToInvariants S.X₁ W) ((1 + 1 : ℤ)).toNat)]`; verified with the flag off.
+  - erw 248, 390-391, 464, 469-470, 606-616, 674-677 (19 lemma-sites): upstream, keys `erw=::<decl>`, `::1`… in source order per decl (groupCohomology.functor `.obj` vs `groupCohomology`); sweep_erw compile-failed for each, `(Y := …)` tried at 248/464/612 and fails (mismatch inside the target composite).
+  Remaining (out of scope, pre-existing): seamcheck lists 2 hidden rows whose recorded set names `ours` constants, both
+  captured=false and unchanged: cupHat_layer_peel_divisible_neg, profiniteCup_compat_evalDelta_divisible_neg (see the
+  ours-blocked check result: both `blockours: OK` at 1M units, seamcheck --uncaptured-ours-check-units 1000000, so no
+  `ours` definition is load-bearing in either: effective hidden `ours` = 0 for the module).
+  Round 2 (review fix): all 12 new flag entries now carry `task`/`date`; notes no longer claim an exact load-bearing set
+  (they cite `needs_ours = []` and the recorded constant count from .lake/port-seams.json).
+  Lessons:
+  - Next time, strip every flag in a scratch copy (`grep -v '^set_option backward.isDefEq'` into `.lake/scratch/`, then
+    `lake env lean -D<leanOptions>`; 15 s for this 5k-line file) to see in ONE compile which flags are compile-load-bearing;
+    a non-load-bearing flag on a seamprobe-OK row is a genuine removal, on a Mathlib-only FAIL row it stays as the declaration.
+  - Next time a `sweep_erw.py` verdict reads `warnings-differ`, rewrap by hand: it was the rendered `rw` line exceeding 100
+    characters, not a real failure (5 of the 6 lemmas at the compat_cor site demoted that way).
+  - Next time an `erw [Category.comp_id]` survives the sweep, read the plain-`rw` error: if `𝟙`'s object and the composite's
+    middle object share one spelling, `rw [Category.comp_id (Y := <that spelling>)]` replaces it honestly; if the mismatch is
+    inside the composite (`(groupCohomology.functor …).obj` vs `groupCohomology`) no explicit argument helps -> upstream.
+  - Next time, label a row `upstream` only after reading its `needs_ours` in .lake/port-seams.json: a non-empty
+    `needs_ours` (even with `needs_ours_superset: true`) is `construction` unless the ours-blocked check
+    (`seamcheck --uncaptured-ours-check-units`) reports OK for that row; the minimised-set impression is not evidence.
+  - Watch for `:= rfl` haves on `Functor.Final.colimitIso … .hom = colimit.pre …`: Mathlib's
+    `Functor.Final.ι_colimitIso_inv/_hom` state the peel directly and drop the colimitIso unfolding.

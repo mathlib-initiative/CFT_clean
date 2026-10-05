@@ -727,7 +727,10 @@ theorem splitDeltaSq_one_eq_tateRes_class (H : Subgroup G) [Finite ↥H] :
     intro M N h z w hzw; subst h; simpa using eq_of_heq hzw
   rw [splitDeltaSq, hRHS]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  erw [hδ1, hδ2]
+  -- `hδ2` is stated at degree `1` on `S.X₃`; the goal carries `0 + 1` on
+  -- `Rep.res H.subtype splitAugIdeal` (defeq, not syntactic): plain `rw [hδ2]` fails
+  -- (`sweep_erw.py run`, task port-tatenakayama-l43-1).
+  rw [hδ1]; erw [hδ2]
   exact single _ _ _ (by rfl)
 
 /-- **`tn:splitting-splits-gamma`, cochain-level `δ₂` description.**  The second
@@ -839,7 +842,7 @@ theorem deltaSq_one_eq_class :
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply,
     splitDelta1_one_eq_augCocycle_class_top]
   unfold augCocycle
-  erw [splitDelta2_augClass_eq_class C c augCocycle_mem]
+  rw [splitDelta2_augClass_eq_class C c augCocycle_mem]
   -- The residual degree-transport `eqToHom` is between the definitionally equal
   -- indices `1+1` and `2`, hence the identity.
   have hid : ∀ {M : ModuleCat ℤ} (h : M = M) (x : M), (eqToHom h).hom x = x := by
@@ -1036,7 +1039,7 @@ theorem splitDeltaSq_eq_cup (H : Subgroup G) [Finite ↥H] (n : ℤ)
     rw [h2, h1, h0]
     rw [tateδ_push se1 (show (n : ℤ) = 0 + n by ring) β]
     simp only [eqToHom_hom_eqToHom]
-    erw [tateδ_push se2 (show (n : ℤ) + 1 = 1 + n by ring) ((TateCohomology.δ se1 n).hom β)]
+    rw [tateδ_push se2 (show (n : ℤ) + 1 = 1 + n by ring) ((TateCohomology.δ se1 n).hom β)]
     exact eqToHom_hom_eqToHom _ _ _
   exact key.symm
 
@@ -2230,13 +2233,9 @@ theorem tnTargetIso_hom_eq_tateδ_sq
   -- Unfold `tnTargetIso` (keep `splitDeltaSq` folded); collapse `r0.hom ≫ r0.inv`.
   rw [tnTargetIso_hom, Iso.hom_inv_id_assoc]
   -- Rewrite the full-group δ chain on the RHS into the restricted δ chain via the two
-  -- δ-naturality squares.  `erw` (default transparency) is required because the shared
-  -- middle object `Ĥ¹(I_G)` sits at the `splittingSes1.X₁ = splittingSes2.X₃` defeq seam,
-  -- which `rw`'s `instances` transparency does not see through; the intervening
-  -- `conv_rhs => erw [Category.assoc]` re-nests the composite so the second square matches.
-  erw [reassoc_of% hI]
-  conv_rhs => erw [Category.assoc]
-  erw [reassoc_of% hII]
+  -- δ-naturality squares (plain `rw` since `splittingSes1`/`splittingSes2` are
+  -- `implicit_reducible`, which exposes the shared middle object `Ĥ¹(I_G)`).
+  rw [reassoc_of% hI, reassoc_of% hII]
   -- Unfold `splitDeltaSq` on the LHS and normalise degree indices; the two sides now
   -- differ only by the placement of degree/object `eqToHom` casts around
   -- `(resTopIso C 2).hom`, which are `eqToHom`-conjugates of the same map, closed by
@@ -2550,13 +2549,6 @@ private lemma tateδ_congr_deg'' {S : ShortComplex (Rep ℤ G)} (hS : S.ShortExa
       eqToHom (by rw [h]) ≫ TateCohomology.δ hS p' ≫ eqToHom (by rw [h]) := by
   subst h; simp
 
--- Heartbeat override (400000, 2× default): the endgame slides three `tateδ_push`
--- casts and merges the residual `eqToHom` pairs *across the*
--- `splittingSes1.X₁ = splittingSes2.X₃` defeq object seam and across defeq-but-not-
--- syntactic degree junctions (`(i-2+(2-i))+1` vs `1+1` etc.).  These `erw`
--- defeq checks force `whnf` of the `ShortComplex` object projections, which the
-set_option maxHeartbeats 400000 in
--- (justification above: 300000 is insufficient, 400000 suffices.)
 /-- **Delta-assembly core of the pairing-level dual-form identity**
 (`tn:nakayama-tate`, dual form).  This is `nakayamaPairing_shift_step_aux`
 transported by the *inverse* double dimension-shift iso `homDimShiftIso.inv` on the
@@ -2701,17 +2693,18 @@ private lemma nakayamaPairing_shift_fold
   -- both sides end as the same `δ₂ (i-2+(2-i)+1) ∘ δ₁ (i-2+(2-i)) ∘ Cup` core
   -- wrapped in two proof-irrelevant `eqToHom` casts on `C`.
   simp only [eqToHom_hom_eqToHom]
-  erw [tateδ_push (splittingSes1_shortExact (G := G))
-    (show (i - 2 + (2 - i) : ℤ) = 0 by ring)]
-  erw [tateδ_push (splittingSes2_shortExact C c)
-    (show (i - 2 + (2 - i) + 1 : ℤ) = 1 by ring)]
+  rw [tateδ_push (splittingSes1_shortExact (G := G)) (show (i - 2 + (2 - i) : ℤ) = 0 by ring)]
+  rw [tateδ_push (splittingSes2_shortExact C c) (show (i - 2 + (2 - i) + 1 : ℤ) = 1 by ring)]
+  -- The third cast sits at the defeq-but-not-syntactic degree junction
+  -- `i - 2 + (2 - i) + 1` vs `i - 1 + (2 - i)` behind the
+  -- `splittingSes1.X₁ = splittingSes2.X₃` object: plain `rw` fails here
+  -- (`sweep_erw.py run`, task port-tatenakayama-l43-1).
   erw [tateδ_push (splittingSes2_shortExact C c)
     (show (i - 2 + (2 - i) + 1 : ℤ) = i - 1 + (2 - i) by ring)]
   -- The two sides now differ only by the intermediate degree spelling inside the
-  -- two adjacent outer `eqToHom` casts on `C`.  Merge each pair (defeq junction,
-  -- so `erw`, not `rw`/`simp`) into a single cast `Ĥ^{i-2+(2-i)+2}(C) → Ĥ²(C)`;
-  -- both reduce to the same cast and close by proof irrelevance.
-  erw [eqToHom_hom_eqToHom, eqToHom_hom_eqToHom]
+  -- two adjacent outer `eqToHom` casts on `C`.  Merge each pair into a single cast
+  -- `Ĥ^{i-2+(2-i)+2}(C) → Ĥ²(C)`; both reduce to the same cast and close by proof irrelevance.
+  rw [eqToHom_hom_eqToHom, eqToHom_hom_eqToHom]
 
 /-- **Pairing-level dual-form intertwining identity** (`tn:nakayama-tate`, dual
 form).  The `nakayamaPairing`-level analogue of `nakayamaAdjoint_eq`: the double

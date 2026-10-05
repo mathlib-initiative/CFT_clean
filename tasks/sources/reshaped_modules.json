@@ -154,7 +154,7 @@
    "dropped_prefixes": []
   },
   "CFT/ProfiniteCohomology/ContinuousInfResFixedRep.lean": {
-   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep); ported by port-profinitecohomology-l41-1: every `IsZero ((continuousCohomology k X n).obj Y)` becomes `IsZero (continuousCohomology n Y)`; `fixedRepTop B Ũ` → `(relInvariantsFunctor k (Ũ : Subgroup ↥H)).obj (discreteModel B)` (memo §2 row); descentLayerCoeffIso's codomain `(Action.res (TopModuleCat k) φ.toMulEquiv.toMonoidHom).obj X` → `TopRep.res ((contHom φ : _ →ₜ* _) : _ →* _) X` (the coefficient shape continuousCohomologyTransport takes, as ClosedSubgroupTransport.discreteModelResSubgroupMapIso); fixedRep → Rep.quotientToInvariants (retirement map); isZero_continuousCohomology_res_fixedRep_of_isZero_quotient omits the now-unused section instances [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] and isZero_continuousCohomology_fixedRep_of omits the unused [T2Space G] (unusedSectionVars linter; hypotheses dropped, nothing weakened); no declaration dropped",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},
@@ -189,7 +189,7 @@
    "dropped_prefixes": []
   },
   "CFT/ProfiniteCohomology/ContinuousInfResStabilisation.lean": {
-   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep); ported by port-profinitecohomology-l41-1: every `(continuousCohomology k X n).obj Y` becomes `continuousCohomology n Y` (hres hypotheses, hlayer, conclusions); `fixedRepTop B W` → `(relInvariantsFunctor k (W : Subgroup _)).obj (discreteModel B)` (memo §2 row); no declaration dropped, statements otherwise unchanged",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},

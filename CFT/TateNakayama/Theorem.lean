@@ -398,6 +398,11 @@ theorem splitDelta1_one_eq_augCocycle_class (H : Subgroup G) [Finite ↥H] :
         ⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩)
     = CFT.Cup.tateCocycleClass (Rep.res H.subtype (splitAugIdeal (G := G))) 1
         (augRestrictedCocycle H) (augRestrictedCocycle_mem H) := by
+  -- Length (~85 lines): necessary.  The general steps are already lemmas (Mathlib's `δ₀_apply`,
+  -- the seam `cokernelπ_comp_tateδ_zero`); what remains is the instance-specific lift
+  -- `1̄ ↦ single 1 1` and the cochain identification.  The `⊤`/`G` twin `splitDelta1_one_eq_augCocycle_class_top`
+  -- repeats the computation for the unrestricted SES: deriving it from this one would go through
+  -- `tateCohomologyResTopIso`, which costs more than the duplicated arithmetic.  Not circular.
   -- Notation for the `H`-restricted SES `eq:tn-ses1` `0 → I_G → ℤ[G] → ℤ → 0`.
   have hS : (restrictedShortComplex (splittingSes1 (G := G)) H).ShortExact :=
     (Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G))
@@ -553,6 +558,9 @@ theorem splitDelta1_one_eq_augCocycle_class_top :
         ⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩)
     = CFT.Cup.tateCocycleClass (splitAugIdeal (G := G)) 1
         augCocycle augCocycle_mem := by
+  -- Length (~80 lines): necessary; the unrestricted twin of `splitDelta1_one_eq_augCocycle_class`
+  -- (see the comment there: the transport through `tateCohomologyResTopIso` would cost more than
+  -- the duplicated cochain arithmetic).  The general steps are Mathlib/Foundations lemmas.
   -- Notation for the untensored SES `eq:tn-ses1` `0 → I_G → ℤ[G] → ℤ → 0`.
   have hS : (splittingSes1 (G := G)).ShortExact := splittingSes1_shortExact
   set S := splittingSes1 (G := G) with hSdef
@@ -649,6 +657,11 @@ theorem splitDeltaSq_one_eq_tateRes_class (H : Subgroup G) [Finite ↥H] :
         (CFT.Cup.tateH0Class (Rep.res H.subtype (Rep.trivial ℤ G ℤ))
           ⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩)
       = (tateRes C H 2).hom (tateClassOfCocycle C c) := by
+  -- Length (~80 lines): necessary.  It is the explicit cochain computation of `δ₂` on the lifted
+  -- cocycle (`b_σ`, the snake formula `tateδ_tateCocycleClass`, which is the extracted general
+  -- lemma) plus the identification of `res γ` as a cocycle class; each `have` is one
+  -- blueprint step.
+  -- No construction is wrong (the wrappers it unfolds are tagged); not circular.
   classical
   -- The `H`-restriction of `eq:tn-ses2` `0 → C → C(γ) → I_G → 0`.
   have hS2 : (restrictedShortComplex (splittingSes2 C c) H).ShortExact :=
@@ -757,6 +770,9 @@ theorem splitDelta2_augClass_eq_class
           (fun σ : Fin 1 → G => augElt (G := G) (σ 0)) hy)
       = (eqToHom (congrArg (tateCohomology C)
           (by norm_num : (2 : ℤ) = (1 : ℤ) + 1))).hom (tateClassOfCocycle C c) := by
+  -- Length (~50 lines): necessary; the unrestricted analogue of the `δ₂` step of
+  -- `splitDeltaSq_one_eq_tateRes_class` (same snake formula `tateδ_tateCocycleClass`), with the
+  -- `H2π`/`cochainsIso₂` bookkeeping that identifies the class `γ`.  Not circular.
   -- The 1-cocycle `y = (σ ↦ σ − 1)`, its lift `u = (σ ↦ b_σ)`, and the descended
   -- 2-cochain `x = c`.
   set y : (Fin 1 → G) → (splittingSes2 C c).X₃ := fun σ => augElt (G := G) (σ 0) with hydef
@@ -961,6 +977,11 @@ theorem splitDeltaSq_eq_cup (H : Subgroup G) [Finite ↥H] (n : ℤ)
             (Rep.res H.subtype (Rep.trivial ℤ G ℤ)) (Rep.res H.subtype C)
             (trivRightPairingRes C H) 2 n).hom
           ((tateRes C H 2).hom (tateClassOfCocycle C c) ⊗ₜ[ℤ] β)) := by
+  -- Length (~80 lines): necessary.  The two general inputs are lemmas (`IsTateCup.delta_left`
+  -- via `splitDeltaSq_cup_left_ses1/2`, the degree slide `tateδ_push`); the rest is the
+  -- degree-`eqToHom` bookkeeping of composing two connecting maps at variable degree.  A general
+  -- "two-step `delta_left`" lemma for `IsTateCup` would absorb it — Cup-side follow-up, not
+  -- this module's.  Not circular.
   -- Abbreviations for the two restricted short-exact sequences and the objects.
   set se1 := (Rep.shortExact_res H.subtype).2 (splittingSes1_shortExact (G := G)) with hse1
   set se2 := (Rep.shortExact_res H.subtype).2 (splittingSes2_shortExact C c) with hse2
@@ -1191,6 +1212,8 @@ theorem addOrderOf_tateH0Class_one_trivialInt (H : Subgroup G) [Finite ↥H] :
     addOrderOf (CFT.Cup.tateH0Class (Rep.res H.subtype (Rep.trivial ℤ G ℤ))
         ⟨(1 : ℤ), Representation.mem_invariants _ _ |>.2 (fun _ => rfl)⟩)
       = Nat.card ↥H := by
+  -- Length (~45 lines): necessary; transports the order of `1̄` along the explicit iso
+  -- `Ĥ⁰(H, ℤ) ≅ ZMod (#H)` (`tateCohomology_trivialInt_zero_addEquiv_one` is the extracted step).
   classical
   set A : Rep ℤ ↥H := Rep.res H.subtype (Rep.trivial ℤ G ℤ) with hA
   set x0 : A.ρ.invariants :=
@@ -1301,6 +1324,10 @@ theorem isClassModule_of_cohomologicallyTrivial_splittingModule
     [TopologicalSpace G] [DiscreteTopology G] [IsTopologicalGroup G]
     (h : CFT.CohomologicallyTrivial (SplittingModule C c)) :
     IsClassModule C ∧ IsFundamentalClass C (tateClassOfCocycle C c) := by
+  -- Length (~80 lines): necessary; three blueprint clauses (Ĥ¹ = 0, Ĥ² ≅ ZMod #H, γ generates),
+  -- each a short transport along the iso `δ²` using extracted lemmas
+  -- (`splitDeltaSq_isIso_of_cohomologicallyTrivial`, `addOrderOf_tateH0Class_one_trivialInt`,
+  -- `natCard_tateCohomology_two`).  Splitting the clauses into lemmas would only move the text.
   classical
   -- **(ii) `IsClassModule C`.**  For each subgroup `H`, `δ² = splitDeltaSq` is an
   -- iso (cohomological triviality of `C(γ)`), so it transports the trivial-module
@@ -1544,6 +1571,9 @@ private theorem splitDeltaSq_zero_isIso
     (H : Subgroup G) :
     letI : Fintype ↥H := Fintype.ofFinite _
     IsIso (splitDeltaSq C c H 0) := by
+  -- Length (~55 lines): necessary; "a surjection between finite groups of equal order is a
+  -- bijection", with both cardinalities computed from the explicit isos.  The surjectivity and the
+  -- two cardinalities are each a few lines; no general lemma is missing.  Not circular.
   classical
   let : Fintype ↥H := Fintype.ofFinite _
   have : NeZero (Nat.card ↥H) := ⟨Nat.card_pos.ne'⟩
@@ -1762,6 +1792,10 @@ theorem cohomologicallyTrivial_of_splitDeltaSq_isIso
       letI : Fintype ↥H := Fintype.ofFinite _
       IsIso (splitDeltaSq C c H n)) :
     CFT.CohomologicallyTrivial (SplittingModule C c) := by
+  -- Length (~75 lines): necessary; δ₁ iso in every degree (induced middle term), δ₂ iso by
+  -- cancellation, then the Tate LES kills `Ĥᵐ(H, C(γ))`.  The δ₁ part is the same argument as
+  -- `isIso_tateδ_of_middle_acyclic` stated for all degrees; reusing it would need its
+  -- `H`-restricted `IsZero` hypotheses restated, no shorter.  Not circular.
   rw [CFT.cohomologicallyTrivial_iff_tateTrivial]
   intro H m
   let : Fintype ↥H := Fintype.ofFinite _
@@ -2549,6 +2583,15 @@ private lemma tateδ_congr_deg'' {S : ShortComplex (Rep ℤ G)} (hS : S.ShortExa
       eqToHom (by rw [h]) ≫ TateCohomology.δ hS p' ≫ eqToHom (by rw [h]) := by
   subst h; simp
 
+/-- Element form of a `delta_left`-shaped identity `(f ⊗ 𝟙) ≫ g = h` at a pure tensor. -/
+private lemma tensorHom_id_comp_apply {M M' N P : ModuleCat.{0} ℤ} {f : M ⟶ M'}
+    {g : M' ⊗ N ⟶ P} {h : M ⊗ N ⟶ P} (H : MonoidalCategory.tensorHom f (𝟙 N) ≫ g = h)
+    (u : M) (v : N) : g.hom (f.hom u ⊗ₜ[ℤ] v) = h.hom (u ⊗ₜ[ℤ] v) := by
+  have hh := congr($H (u ⊗ₜ[ℤ] v))
+  simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+    ModuleCat.id_apply] at hh
+  exact hh
+
 /-- **Delta-assembly core of the pairing-level dual-form identity**
 (`tn:nakayama-tate`, dual form).  This is `nakayamaPairing_shift_step_aux`
 transported by the *inverse* double dimension-shift iso `homDimShiftIso.inv` on the
@@ -2578,6 +2621,12 @@ private lemma nakayamaPairing_shift_fold
           eqToHom (show tateCohomology C 2
               = tateCohomology C (i + (2 - i)) by
                 rw [show (i + (2 - i) : ℤ) = 2 by ring])) := by
+  -- Length (~100 lines after extracting `tensorHom_id_comp_apply`, the element form of a
+  -- `delta_left` identity, which replaced two 15-line `have`s): the remaining length is the
+  -- degree-`eqToHom` bookkeeping of a two-step `delta_left` assembly at variable degrees `i - 2`,
+  -- `i - 1` against the literal degrees `0`, `1` of `tnTargetIso_hom_eq_tateδ_sq`.  The general
+  -- lemma that would absorb it is a two-step `IsTateCup.delta_left` (Cup side); the constructions
+  -- are right (`homDimShiftIso`/`tnTargetIso` are rewritten through their API).  Not circular.
   have hI2 := isIso_tateδ_homIhomSes2 C c A hC hγ (i - 1)
   have hI1 := isIso_tateδ_homIhomSes1 A (i - 2)
   -- `delta_left` for `Hom(A,-)` of `eq:tn-ses2` (`0 → Hom(A,C) → Hom(A,C(γ)) → Hom(A,I_G) → 0`).
@@ -2635,47 +2684,20 @@ private lemma nakayamaPairing_shift_fold
                 = tateCohomology ((Rep.ihom A).obj (splitAugIdeal (G:=G))) (i-1) by ring_nf)).hom
               ((TateCohomology.δ (homIhomSes1_shortExact A) (i-2)).hom z))) := by
     simp only [homDimShiftIso, Iso.symm_inv, Iso.trans_hom, asIso_hom, eqToIso.hom]; rfl
-  have hf2 : ∀ (u : tateCohomology ((Rep.ihom A).obj (splitAugIdeal (G:=G))) (i-1))
-      (v : tateCohomology A (2-i)),
-      (Cup.tateCup ((Rep.ihom A).obj C) A C (evalPairing A C) (i-1+1) (2-i)).hom
-          ((TateCohomology.δ (homIhomSes2_shortExact C c A) (i-1)).hom u ⊗ₜ[ℤ] v)
-        = (eqToHom (show tateCohomology C ((i-1+(2-i))+1)
-              = tateCohomology C ((i-1+1)+(2-i)) by congr 1; ring)).hom
-            ((TateCohomology.δ (splittingSes2_shortExact C c) (i-1+(2-i))).hom
-              ((Cup.tateCup ((Rep.ihom A).obj (splitAugIdeal (G:=G))) A (splitAugIdeal (G:=G))
-                  (evalPairing A (splitAugIdeal (G:=G))) (i-1) (2-i)).hom (u ⊗ₜ[ℤ] v))) := by
-    intro u v
-    have hh := congr($hstep2' (u ⊗ₜ[ℤ] v))
-    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-      ModuleCat.id_apply] at hh
-    exact hh
-  have hf1 : ∀ (u : tateCohomology ((Rep.ihom A).obj (Zrep (G:=G))) (i-2))
-      (v : tateCohomology A (2-i)),
-      (Cup.tateCup ((Rep.ihom A).obj (splitAugIdeal (G:=G))) A (splitAugIdeal (G:=G))
-            (evalPairing A (splitAugIdeal (G:=G))) (i-2+1) (2-i)).hom
-          ((TateCohomology.δ (homIhomSes1_shortExact A) (i-2)).hom u ⊗ₜ[ℤ] v)
-        = (eqToHom (show tateCohomology (splitAugIdeal (G:=G)) ((i-2+(2-i))+1)
-              = tateCohomology (splitAugIdeal (G:=G)) ((i-2+1)+(2-i)) by congr 1; ring)).hom
-            ((TateCohomology.δ (splittingSes1_shortExact (G:=G)) (i-2+(2-i))).hom
-              ((Cup.tateCup ((Rep.ihom A).obj (Zrep (G:=G))) A (Zrep (G:=G))
-                  (evalPairing A (Zrep (G:=G))) (i-2) (2-i)).hom (u ⊗ₜ[ℤ] v))) := by
-    intro u v
-    have hh := congr($hstep1' (u ⊗ₜ[ℤ] v))
-    simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
-      ModuleCat.id_apply] at hh
-    exact hh
+  have hf2 := tensorHom_id_comp_apply hstep2'
+  have hf1 := tensorHom_id_comp_apply hstep1'
   simp only [nakayamaPairing, dualityPairingZ]
   rw [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul, hD]
   rw [tateCup_congr_p (evalPairing A C) (2-i) (show (i:ℤ)=i-1+1 by ring)]
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
     ModuleCat.id_apply]
   simp only [eqToHom_hom_eqToHom, eqToHom_self_hom_apply]
-  rw [hf2]
+  rw [hf2, ModuleCat.comp_apply, ModuleCat.comp_apply]
   rw [tateCup_congr_p (evalPairing A (splitAugIdeal (G:=G))) (2-i) (show (i-1:ℤ)=i-2+1 by ring)]
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
     ModuleCat.id_apply]
   simp only [eqToHom_hom_eqToHom, eqToHom_self_hom_apply]
-  rw [hf1]
+  rw [hf1, ModuleCat.comp_apply, ModuleCat.comp_apply]
   rw [tateCup_congr_q'' (evalPairing A (Zrep (G:=G))) (i-2) (show (-(i-2):ℤ) = 2-i by ring)]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [hbundle_el]
@@ -2899,6 +2921,8 @@ theorem tn_nakayama_tate_naturality (hC : IsClassModule C)
               (α ⊗ₜ[ℤ] (tateRes A H (2 - i)).hom y)) =
           (nakayamaPairing C A i).hom
             ((tateCor ((Rep.ihom A).obj C) H i).hom α ⊗ₜ[ℤ] y)) := by
+  -- Length (~50 lines): necessary; two projection-formula squares, each a short rewrite chain
+  -- through `tateCup` naturality (`Cup` lemmas); the shared degree cast is the only bookkeeping.
   -- `hC`, `hγ` are port-source statement hypotheses the projection-formula proof does not
   -- consume; binder names are statement text, so they are kept and marked used here.
   have _ := hC

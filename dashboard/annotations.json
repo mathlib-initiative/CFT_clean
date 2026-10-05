@@ -1605,18 +1605,10 @@
     "CategoryTheory.Category.assoc"
    ]
   },
-  "CFT.Foundations.DiagonalHomEquivComp::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_inv_hom_single": {
-   "cause": "port-defeq-debt",
-   "reason": "diagonalSuccIsoFree_inv_hom_single unfolds Mathlib's Rep.diagonalSuccIsoFree through a long simp only chain and three erw steps (LinearizeMonoidal.μ_apply_single_single, linearizeMap_single, Action.diagonalSuccIsoTensorTrivial_inv_hom_apply); the erws bridge instance-path and Finsupp-vs-MonoidAlgebra single mismatches that hold only definitionally through the Rep.tensor/Action monoidal layers. Predates the bump (the original port already leaned on lax defeq to evaluate this iso on generators); currently also shadowed by the file-level flag at line 8.",
-   "fix": "Keep while the file-level flag is under test; then test alone. Durable fix: replace each erw with `show <reduced form> = _` followed by rw of the same lemma (the ledger's installed-spelling recipe), turning the defeq bridges into syntactic matches.",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": []
-  },
   "CFT.Foundations.DiagonalHomEquivComp::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_hom_single": {
-   "cause": "port-defeq-debt",
-   "reason": "diagonalSuccIsoFree_hom_hom_single is the forward-direction twin: erw through linearizeMap_single, Action.diagonalSuccIsoTensorTrivial_hom_hom_apply, LinearizeMonoidal.δ_apply_single and leftRegularTensorTrivialIsoFree_apply_single_tmul_single, each crossing the tensor/linearize instance paths and the MonoidAlgebra.single vs Finsupp.single reading of the free module up to defeq only. Pre-bump debt; currently shadowed by the file-level flag at line 8.",
-   "fix": "Same as the inverse lemma: after the file-level flag is resolved, test alone; if needed, convert the erw chain to show+rw installed spellings, or prove one @[simp] coeff lemma for diagonalSuccIsoFree on singles upstream of both directions so the pair of proofs shrinks.",
+   "cause": "upstream",
+   "reason": "Re-measured in port-debt-foundations-diagonalhomequivcomp-1: load-bearing. The flag-off build fails at the first rewrite: `simp only [Rep.diagonalSuccIsoFree, Rep.diagonalSuccIsoTensorTrivial, …]` exposes the body of Mathlib's abbrev `Rep.diagonalSuccIsoTensorTrivial`, which is type-correct only at default transparency (`Iso.trans (X := Rep.diagonal k G (n+1)) (Rep.linearizationOfMulActionIso k G (Fin (n+1) → G)) …` where the iso's source is `(Rep.linearization k G).obj (Action.ofMulAction …)`), so every later goal is ill-typed at `.implicit`. Upstream fix: a Mathlib `Rep.diagonalSuccIsoFree_hom_hom_single` simp lemma (or a `Rep.diagonalSuccIsoTensorTrivial` body typed at its stated source). The inverse lemma no longer carries a flag (derived from this one).",
+   "fix": "Upstream only: a Mathlib `Rep.diagonalSuccIsoFree_hom_hom_single` simp lemma; then the flag and the five surviving `erw` delete together.",
    "difficulty": "M",
    "test_now": false,
    "depends_on": []
@@ -11008,5 +11000,88 @@
    "CFT.TateNakayama.splittingInclMap'"
   ],
   "note": "Uncaptured row (the `.default` recording does not converge; the set above is the unminimised `needs_ours` superset the gate printed): the ours-blocked `.default` check fails at `Eq.refl` on the composite `δ(homIhomSes1) ≫ …` behind the degree-cast junctions of the two-step `delta_left` assembly. `homDimShiftIso` (no longer named by seamcheck) is consumed through its rfl lemma `homDimShiftIso_inv_hom_apply`; `tateCup` has verdict `difficult` (CFT.Cup.tateCup.json); `splittingAug`/`splittingIncl`/`splittingInclMap'` are concrete `Rep.ofHom` constructions whose API lemmas (`_hom_apply`) exist. The marker sits on one `have` inside a `focus` block in the proof: at theorem level (or on an unscoped tactic, where `set_option … in` covers the rest of the block) the flag changes `rw [ModuleCat.comp_apply]`/`eqToHom_hom_eqToHom` matching and breaks the proof. Removing the seam needs the Cup-side two-step `IsTateCup.delta_left` lemma (see the three-questions comment). Task port-tatenakayama-l43-1."
+ },
+ "CFT.Foundations.DiagonalHomEquivComp::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_hom_single": {
+  "cause": "upstream",
+  "needs": [
+   "Action.trivial",
+   "Representation.IntertwiningMap.comp",
+   "Rep.mkIso",
+   "MulAction.toEndHom",
+   "MulEquiv.toMonoidHom",
+   "Representation.Equiv.mk",
+   "Representation.ofMulAction",
+   "Representation.linearizeOfMulActionIso",
+   "LinearEquiv.refl",
+   "Representation.linearizeTrivialIso",
+   "MonoidAlgebra.mapDomainLinearMap",
+   "Action.ofMulAction",
+   "Representation.linearize",
+   "TypeCat.endEquiv"
+  ],
+  "note": "Declared seam, `needs_ours = []` (seamcheck .lake/seams.json, task port-debt-foundations-diagonalhomequivcomp-1). The flag-off build fails at the first rewrite: `simp only [Rep.diagonalSuccIsoFree, Rep.diagonalSuccIsoTensorTrivial, …]` exposes the body of Mathlib's abbrev `Rep.diagonalSuccIsoTensorTrivial`, which is type-correct only at default transparency (`Iso.trans (X := Rep.diagonal k G (n+1)) (Rep.linearizationOfMulActionIso k G (Fin (n+1) → G)) …` where the iso's source is `(Rep.linearization k G).obj (Action.ofMulAction …)`), so every later goal is ill-typed at `.implicit`. Upstream fix: a Mathlib `Rep.diagonalSuccIsoFree_hom_hom_single` simp lemma (or a `Rep.diagonalSuccIsoTensorTrivial` body typed at its stated source). This is now the only declaration of the module that unfolds the iso: the inverse formula `diagonalSuccIsoFree_inv_hom_single` was re-derived from this one (forward formula at `Fin.partialProd x` + `Rep.inv_hom_apply`), lost its flag and three `erw`, and passes the `.implicit` re-check (seamprobe OK). Same upstream seam as CompleteResolutionTateBridge::diagonalSuccIsoFree_hom_single and ShapiroGlue::upstream::diagonalSuccIsoFree_inv_single_gen.",
+  "task": "port-debt-foundations-diagonalhomequivcomp-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.DiagonalHomEquivComp::erw::diagonalSuccIsoFree_hom_hom_single": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.linearize",
+   "Representation.ofMulAction",
+   "Action.ofMulAction",
+   "Representation.linearizeOfMulActionIso",
+   "LinearEquiv.refl",
+   "Representation.Equiv.mk",
+   "MonoidAlgebra.mapDomainLinearMap",
+   "MulAction.toEndHom",
+   "MulEquiv.toMonoidHom",
+   "TypeCat.endEquiv"
+  ],
+  "note": "`erw [Representation.linearizeMap_single]` in `diagonalSuccIsoFree_hom_hom_single` (rewrite 1/5 surviving; task port-debt-foundations-diagonalhomequivcomp-1): strict `rw` (flag on and off) fails: `linearizeMap (Action.diagonalSuccIsoTensorTrivial G n).hom` is typed at `Representation.linearize k G (Action.diagonal G (n+1))` with `MonoidAlgebra.instAddCommMonoid`, but the goal position expects `Representation.ofMulAction k G (Fin (n+1) → G)` with `(Rep.ofMulAction k G _).hV1`/`hV2`; the argument is also wrapped in `Representation.linearizeOfMulActionIso` (a refl equiv). `needs` = the subset of the declaration's measured seamcheck row named by the strict-`rw` type mismatch. Removable only together with the declaration's flag (same upstream `Rep.diagonalSuccIsoTensorTrivial` body). The sixth original rewrite, `Representation.IntertwiningMap.tensor_apply`, passed the strict `with_implicit rw` test and was demoted to `rw`.",
+  "task": "port-debt-foundations-diagonalhomequivcomp-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.DiagonalHomEquivComp::erw::diagonalSuccIsoFree_hom_hom_single::1": {
+  "cause": "upstream",
+  "needs": [
+   "Action.ofMulAction",
+   "TypeCat.endEquiv",
+   "MulAction.toEndHom"
+  ],
+  "note": "`erw [Action.diagonalSuccIsoTensorTrivial_hom_hom_apply]` in `diagonalSuccIsoFree_hom_hom_single` (rewrite 2/5 surviving; task port-debt-foundations-diagonalhomequivcomp-1): strict `rw` fails: the argument `x : Fin (n+1) → G` sits where `(Action.diagonal G (n+1)).V` is expected (`Action.ofMulAction` must unfold); deleting the step leaves the goal unsolved. `needs` = the subset of the declaration's measured seamcheck row named by the strict-`rw` type mismatch. Removable only together with the declaration's flag (same upstream `Rep.diagonalSuccIsoTensorTrivial` body). The sixth original rewrite, `Representation.IntertwiningMap.tensor_apply`, passed the strict `with_implicit rw` test and was demoted to `rw`.",
+  "task": "port-debt-foundations-diagonalhomequivcomp-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.DiagonalHomEquivComp::erw::diagonalSuccIsoFree_hom_hom_single::2": {
+  "cause": "upstream",
+  "needs": [
+   "Action.ofMulAction",
+   "Action.trivial"
+  ],
+  "note": "`erw [Representation.LinearizeMonoidal.δ_apply_single]` in `diagonalSuccIsoFree_hom_hom_single` (rewrite 3/5 surviving; task port-debt-foundations-diagonalhomequivcomp-1): plain `rw` compiles under the flag but `set_option backward.isDefEq.respectTransparency true in with_implicit rw […]` fails (`MonoidAlgebra.single (x 0, fun i => …)` typed `G × (Fin n → G)` where `(Action.leftRegular G ⊗ Action.trivial G (Fin n → G)).V` is expected), so the demotion would only ride the flag (TechDebt §8 absorber test) and was not made. `needs` = the subset of the declaration's measured seamcheck row named by the strict-`rw` type mismatch. Removable only together with the declaration's flag (same upstream `Rep.diagonalSuccIsoTensorTrivial` body). The sixth original rewrite, `Representation.IntertwiningMap.tensor_apply`, passed the strict `with_implicit rw` test and was demoted to `rw`.",
+  "task": "port-debt-foundations-diagonalhomequivcomp-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.DiagonalHomEquivComp::erw::diagonalSuccIsoFree_hom_hom_single::3": {
+  "cause": "upstream",
+  "needs": [
+   "Action.ofMulAction",
+   "Action.trivial",
+   "Rep.mkIso",
+   "Representation.linearizeTrivialIso"
+  ],
+  "note": "`erw [Rep.hom_tensorHom]` in `diagonalSuccIsoFree_hom_hom_single` (rewrite 4/5 surviving; task port-debt-foundations-diagonalhomequivcomp-1): strict `rw` fails: the pair `(x 0, fun i => …) : G × (Fin n → G)` is projected where `(Action.leftRegular G).V × (Action.trivial G (Fin n → G)).V` is expected; deleting the step makes the next rewrite miss. `needs` = the subset of the declaration's measured seamcheck row named by the strict-`rw` type mismatch. Removable only together with the declaration's flag (same upstream `Rep.diagonalSuccIsoTensorTrivial` body). The sixth original rewrite, `Representation.IntertwiningMap.tensor_apply`, passed the strict `with_implicit rw` test and was demoted to `rw`.",
+  "task": "port-debt-foundations-diagonalhomequivcomp-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.DiagonalHomEquivComp::erw::diagonalSuccIsoFree_hom_hom_single::4": {
+  "cause": "upstream",
+  "needs": [
+   "Action.ofMulAction",
+   "Action.trivial"
+  ],
+  "note": "`erw [Representation.leftRegularTensorTrivialIsoFree_apply_single_tmul_single]` in `diagonalSuccIsoFree_hom_hom_single` (rewrite 5/5 surviving; task port-debt-foundations-diagonalhomequivcomp-1): strict `rw` fails (same `G × (Fin n → G)` vs `(Action.leftRegular G).V × (Action.trivial G _).V` projection mismatch); this is the step that produces the free-module normal form, no restatement is possible without restating the ill-typed carrier. `needs` = the subset of the declaration's measured seamcheck row named by the strict-`rw` type mismatch. Removable only together with the declaration's flag (same upstream `Rep.diagonalSuccIsoTensorTrivial` body). The sixth original rewrite, `Representation.IntertwiningMap.tensor_apply`, passed the strict `with_implicit rw` test and was demoted to `rw`.",
+  "task": "port-debt-foundations-diagonalhomequivcomp-1",
+  "date": "2026-10-05"
  }
 }

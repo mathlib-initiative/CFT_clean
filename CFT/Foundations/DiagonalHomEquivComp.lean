@@ -50,29 +50,6 @@ variable {k G : Type u} [CommRing k] [Group G]
 
 -- blueprint.tex foundations:tate-def (Def. 1.11) — unfolding of `Rep.diagonalSuccIsoFree`
 set_option backward.isDefEq.respectTransparency false in
-/-- The inverse of `Rep.diagonalSuccIsoFree` on a `Finsupp.single` generator of the free
-module: `single x (single 1 1) ↦ single (Fin.partialProd x) 1`.  Auxiliary computation for
-`diagonalHomEquiv_apply`. -/
-private lemma diagonalSuccIsoFree_inv_hom_single (n : ℕ) (x : Fin n → G) :
-    (Rep.diagonalSuccIsoFree k G n).inv.hom (Finsupp.single x (MonoidAlgebra.single 1 1))
-      = MonoidAlgebra.single (Fin.partialProd x) (1 : k) := by
-  simp only [Rep.diagonalSuccIsoFree, Rep.diagonalSuccIsoTensorTrivial, Iso.trans_inv]
-  simp only [Rep.μ_hom, Representation.linearizeOfMulActionIso, Representation.Equiv.mk_symm,
-    LinearEquiv.refl_symm, Representation.linearizeTrivialIso_symm_apply, Rep.mkIso_inv,
-    MonoidalCategory.tensorIso_inv, Iso.symm_inv, Functor.Monoidal.μIso_hom, Functor.mapIso_inv,
-    Category.assoc, Rep.hom_comp, Rep.tensor_V, Rep.tensor_ρ, ConcreteCategory.hom_ofHom,
-    Rep.hom_tensorHom, Representation.IntertwiningMap.comp_apply,
-    Representation.Equiv.coe_toIntertwiningMap,
-    Representation.leftRegularTensorTrivialIsoFree_symm_apply_single_single,
-    Representation.IntertwiningMap.tensor_apply]
-  erw [Representation.LinearizeMonoidal.μ_apply_single_single,
-    Representation.linearizeMap_single]
-  rw [one_mul]
-  erw [Action.diagonalSuccIsoTensorTrivial_inv_hom_apply]
-  rw [one_smul]
-
--- blueprint.tex foundations:tate-def (Def. 1.11) — unfolding of `Rep.diagonalSuccIsoFree`
-set_option backward.isDefEq.respectTransparency false in
 /-- The forward map `Rep.diagonalSuccIsoFree` on a `Finsupp.single` generator of the diagonal
 module: `single x 1 ↦ single (fun i => (x i.castSucc)⁻¹ * x i.succ) (single (x 0) 1)`.
 Auxiliary computation for `diagonalHomEquiv_symm_apply`.  Also reused by the
@@ -88,10 +65,22 @@ theorem diagonalSuccIsoFree_hom_hom_single (n : ℕ) (x : Fin (n + 1) → G) :
   erw [Representation.linearizeMap_single]
   erw [Action.diagonalSuccIsoTensorTrivial_hom_hom_apply]
   simp only [Iso.symm_hom, Functor.Monoidal.μIso_inv, Rep.δ_hom]
-  erw [Representation.LinearizeMonoidal.δ_apply_single, Rep.hom_tensorHom,
-    Representation.IntertwiningMap.tensor_apply,
-    Representation.leftRegularTensorTrivialIsoFree_apply_single_tmul_single]
+  erw [Representation.LinearizeMonoidal.δ_apply_single, Rep.hom_tensorHom]
+  rw [Representation.IntertwiningMap.tensor_apply]
+  erw [Representation.leftRegularTensorTrivialIsoFree_apply_single_tmul_single]
   rw [one_mul]
+
+-- blueprint.tex foundations:tate-def (Def. 1.11) — inverse of `Rep.diagonalSuccIsoFree`
+/-- The inverse of `Rep.diagonalSuccIsoFree` on a `Finsupp.single` generator of the free
+module: `single x (single 1 1) ↦ single (Fin.partialProd x) 1`.  Auxiliary computation for
+`diagonalHomEquiv_apply`.  Derived from the forward formula `diagonalSuccIsoFree_hom_hom_single`
+at the tuple `Fin.partialProd x`, so the iso's body is unfolded in that one declaration only. -/
+private lemma diagonalSuccIsoFree_inv_hom_single (n : ℕ) (x : Fin n → G) :
+    (Rep.diagonalSuccIsoFree k G n).inv.hom (Finsupp.single x (MonoidAlgebra.single 1 1))
+      = MonoidAlgebra.single (Fin.partialProd x) (1 : k) := by
+  have h := diagonalSuccIsoFree_hom_hom_single (k := k) n (Fin.partialProd x)
+  simp only [Fin.partialProd_zero, Fin.partialProd_succ, inv_mul_cancel_left] at h
+  rw [← h, Rep.inv_hom_apply]
 
 /-- **Forward generator formula for `Rep.diagonalHomEquiv`.** For a representation morphism
 `f : k[Gⁿ⁺¹] ⟶ A` and `x : Fin n → G`,

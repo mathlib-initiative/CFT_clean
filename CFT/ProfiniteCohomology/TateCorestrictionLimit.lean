@@ -676,21 +676,15 @@ theorem corLayerCoinvShapiro_coeffNorm_recon (n : ℕ) :
       coeffNorm_hom_apply_mk, coeffNorm_hom_apply_mk]
     exact hnorm x
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 400000 in
 -- Heavy statement elaboration: instance synthesis (`synthesize pending MVars`) of
 -- the corLayerSubgroup/quotient `Fintype`/`DecidableEq` diamonds between the
 -- coinduced and layer objects (as in the trace-side lemma).  Measured 376816
--- heartbeats (`#count_heartbeats in`, `Elab.async false`); this is a
--- change-of-group statement, not a degree-cast/shift seam, so
--- `tasks/sources/TRANSPORT-API.md` does not apply.  Retired the former >800000
--- override; 600000 leaves headroom while staying well under the 800000 ceiling.
--- With the assembly proof (route A + route B + Shapiro naturality + the coefficient
--- reconciliation) now landed in place of the former `sorry`, the explicit
--- `Category.assoc` re-associations force re-elaboration of the compat-pair/coind
--- `Fintype`/`DecidableEq` diamonds on top of the 376816-heartbeat statement cost,
--- so the 600000 budget no longer suffices; 800000 (the documented ceiling) is
--- required.  This is a change-of-group Shapiro square, not a degree-cast/shift seam,
--- so `tasks/sources/TRANSPORT-API.md` supplies no lighter route.
+-- heartbeats (`#count_heartbeats in`, `Elab.async false`); without the option the
+-- statement times out at the 200000 default.  This is a change-of-group statement,
+-- not a degree-cast/shift seam, so `tasks/sources/TRANSPORT-API.md` does not apply.
+-- (The former 800000 budget was needed only by the `erw`-era re-associations; with the
+-- deflations split by `deflationHomology_eq_coinflationHomology_map` 400000 suffices.)
 /-- **Reusable Shapiro-side square** of the negative-degree corestriction/deflation
 crux (`\label{profinite-cohom:functor-limit}` (c), Shapiro side; the second half
 chained by `profinite-cohom-18-5-2-1-1-4-2-1-3` to fill
@@ -760,19 +754,12 @@ theorem shapiroHomologyIsoNeg_deflationHomology_square
                 ≫ (Rep.resFunctor (corLayerEquiv K N).symm.symm.toMonoidHom).map
                     (corLayerCoeffIso (A := B) (H := K) hNK).hom) n :=
     corLayerCoinvShapiro_coeffNorm_recon B K N hNK n
-  rw [deflationHomology_eq (Rep.coind K.subtype (Rep.res K.subtype B)) N n,
-    deflationHomology_eq (Rep.res K.subtype B) (N.subgroupOf K) n]
-  simp only [groupHomology.functor_map]
-  -- Right-associate the LHS deflation split.  Bare `Category.assoc`/`simp`/`slice` do
-  -- not fire on these composites (generic `Category.toCategoryStruct` instance path vs.
-  -- the concrete `ModuleCat.moduleCategory`), and an explicit first morphism reintroduces
-  -- `Rep.coind` universe/`Fintype`-diamond mismatches; `erw` matches up to defeq and
-  -- bridges the instance-path gap.  The RHS split is closed by defeq (`exact`) at the end.
-  -- Focus only the deflation split (not the outer `shapiro ≫ _`, which `erw` would
-  -- otherwise unfold) and reassociate it up to defeq.  `erw` kept: `rw [Category.assoc]`
-  -- fails with "did not find an occurrence of the pattern `Category.toCategoryStruct`"
-  -- against the concrete `(ModuleCat.moduleCategory k).toCategoryStruct` (checked 2026-10-02).
-  conv_lhs => rhs; erw [Category.assoc]
+  -- Split both deflations at the `groupHomology.map` spelling (the defining module's
+  -- `deflationHomology_eq_coinflationHomology_map`, whose middle object is
+  -- `groupHomology _ n`, so the `@[reassoc]` form matches without unfolding
+  -- `groupHomology.functor`).
+  rw [deflationHomology_eq_coinflationHomology_map_assoc,
+    deflationHomology_eq_coinflationHomology_map (Rep.res K.subtype B) (N.subgroupOf K) n]
   -- Combine the coefficient-norm and `coindFixedIso` legs, then apply route A.
   rw [← groupHomology.map_id_comp,
     coeffNorm_coindCoinvIso_coindFixedIso_compat B K N hNK]
@@ -789,11 +776,11 @@ theorem shapiroHomologyIsoNeg_deflationHomology_square
   -- Both sides now agree up to the single (RHS) deflation-split re-association.
   exact (Category.assoc _ _ _).symm
 
-set_option maxHeartbeats 400000 in
 -- BUMP: A.1 (`backward.isDefEq.respectTransparency.types` default `true`): the
 -- `Iso.symm_hom`/`Iso.trans_hom`/`Iso.eq_comp_inv` steps thread through the
 -- `tateCohomology A i ≡ (tateCohomologyFunctor i).obj A` / `groupHomology A n ≡
 -- (groupHomology.functor k G n).obj A` seams baked into `TateCohomology.isoGroupHomology`.
+-- (The former `maxHeartbeats 400000` override is retired: the proof fits the default budget.)
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Tate-level Shapiro-side square** (negative Tate degree `i = -(n+1) ≤ -2`,
 `\label{profinite-cohom:functor-limit}` (c), Shapiro side, Tate form).
@@ -979,8 +966,8 @@ theorem corNormKer_deflation_square_negOne :
 
 -- Override retired: measured 84822 heartbeats (`#count_heartbeats in`,
 -- `Elab.async false`), within the 200000 default — the former 1600000 override
--- was unnecessary.
-set_option backward.isDefEq.respectTransparency.types false in
+-- was unnecessary.  The former `respectTransparency.types false` flag is retired too: the
+-- proof compiles at the default (task port-debt-profinitecohomology-tatecorestrictionlimit-1).
 /-- **Degree `-1` clause** of the finite Tate-corestriction/deflation square
 (`i = -1`; deflation is `deflationTateNegOne`, the coefficient norm `N_U`). -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (finite crux, degree -1 clause)

@@ -4179,6 +4179,48 @@
    "test_now": false,
    "depends_on": [],
    "task": "port-duality-l01-1"
+  },
+  "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency.types=false::shapiroTateNeg_deflationTateNeg_square": {
+   "cause": "upstream",
+   "needs": [
+    "groupHomology.functor",
+    "TateCohomology.isoGroupHomology",
+    "tateCohomologyFunctor"
+   ],
+   "note": "Load-bearing set Mathlib-only (seamcheck .lake/seams.json, task port-debt-profinitecohomology-tatecorestrictionlimit-1; needs_ours = []): the `Iso.symm_hom`/`Iso.trans_hom`/`Iso.eq_comp_inv` steps and the `hShapRK`/`hShapD`/`hcfix`/`hcompat'` legs compose `TateCohomology.isoGroupHomology`'s components, typed at `(groupHomology.functor k _ n).obj X` / `(tateCohomologyFunctor i).obj A`, with maps typed at `groupHomology X n` / `tateCohomology A i`; the composites typecheck only after unfolding Mathlib's `groupHomology.functor` (same mechanism as `ClassFormations.GeneralDegreeInclusionSquare::…::iInf_tateProfiniteTransition_range_le_inclusion`). Without the flag (checked 2026-10-05): `unsolved goals` at the `hShapRK`/`hShapD` legs (their `simp only` arguments go unused) and `rewrite` 'Did not find an occurrence of the pattern' at the closing `rw` chain. The row is DEFAULT-FAIL at seamcheck's 400000 recheck budget (whnf timeout), so the recorded set is a prefix; no `CFT` constant in it. Fix upstream: state `TateCohomology.isoGroupHomology` with components at `groupHomology X n`.",
+   "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
+   "date": "2026-10-05"
+  },
+  "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency=false::corLayerCoinvShapiro_coeffNorm_recon": {
+   "cause": "upstream",
+   "needs": [
+    "Rep.mkIso",
+    "Representation.Equiv.mk",
+    "LinearEquiv.refl",
+    "Representation.IntertwiningMap.comp",
+    "LinearMap.ofClass",
+    "Subgroup.subtype",
+    "Subgroup.subgroupOfEquivOfLe",
+    "MulEquiv.symm",
+    "Equiv.refl"
+   ],
+   "note": "Verified 2026-10-05 (task port-debt-profinitecohomology-tatecorestrictionlimit-1): seamcheck needs set unchanged, needs_ours = []. See the top-level entry of the same key.",
+   "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
+   "date": "2026-10-05"
+  },
+  "CFT.ProfiniteCohomology.TateCorestrictionLimit::maxHeartbeats=400000::shapiroHomologyIsoNeg_deflationHomology_square": {
+   "cause": "perf",
+   "needs": [],
+   "note": "Kept budget, lowered 800000 -> 400000 (task port-debt-profinitecohomology-tatecorestrictionlimit-1, revision): statement-level instance synthesis of the corLayerSubgroup/quotient `Fintype`/`DecidableEq` diamonds, measured 376816 statement-only (in-file `#count_heartbeats in` record), above the 200000 default; without the option the build fails with `(deterministic) timeout at isDefEq, maximum number of heartbeats (200000)` at the statement (checked 2026-10-05), at 400000 it compiles. The former `erw [Category.assoc]` was removed by splitting both deflations with the defining module's new `Deflation.deflationHomology_eq_coinflationHomology_map(_assoc)` (stated at the `groupHomology.map` spelling, so no `groupHomology.functor` unfolding at the site); both the split `rw` and the closing `exact (Category.assoc _ _ _).symm` pass a `with_implicit` wrap. Not a seam.",
+   "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
+   "date": "2026-10-05"
+  },
+  "CFT.ProfiniteCohomology.TateCorestrictionLimit::maxHeartbeats=600000::coindResTrace_comp_deflationHomology_layer": {
+   "cause": "perf",
+   "needs": [],
+   "note": "Kept budget: statement-level instance synthesis (`synthesize pending MVars` of the `Fintype (Q ⧸ N)`/`DecidableEq` diamonds shared by the coinduced and layer-coinduced modules), measured 399857 (in-file `#count_heartbeats in` record, `Elab.async false`) heartbeats, above the 200000 default; the body is two rewrites and an `exact`. Not a seam (seamcheck row: needs_ours = []). Task port-debt-profinitecohomology-tatecorestrictionlimit-1.",
+   "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
+   "date": "2026-10-05"
   }
  },
  "migration_note": "2026-08-17 scoping conversion: all file-level flags converted to scoped; 377 annotations derived from file-level ones, 92 resolved keys pruned.",
@@ -9931,6 +9973,42 @@
   ],
   "note": "`erw [Rep.hom_inv_apply]` in `negEdge_tensorIso_single_collapse` (the only `erw` left in the module): the statement (frozen at port-source) applies `(termIso k H (-1)).hom` to `(termIso k H (Int.negSucc 0)).inv.hom (single u 1)`. `-1 : ℤ` is `Int.neg 1` and reaches `Int.negSucc 0` only by unfolding core `Int.neg`/`Int.negOfNat`, so plain `rw` reports `Did not find an occurrence of the pattern (Rep.Hom.hom (Iso.hom ?e)) ((Rep.Hom.hom (Iso.inv ?e)) ?x)`. Normalising the spelling is not type-correct in either direction (`rw [show (-1 : ℤ) = Int.negSucc 0 …]` after `revert u`: `motive is not type correct` — `u : Fin (termEntries (-1)) → H` pins one spelling and the `single u 1` carrier the other). The other two items of the former `erw [Rep.hom_inv_apply, Rep.hom_inv_apply, ofMulActionTensorIso_hom_single]` are plain `rw` now (port-debt-cup-diagonalchain-1).",
   "task": "port-debt-cup-diagonalchain-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit::backward.isDefEq.respectTransparency.types=false::shapiroTateNeg_deflationTateNeg_square": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology.functor",
+   "TateCohomology.isoGroupHomology",
+   "tateCohomologyFunctor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck .lake/seams.json, task port-debt-profinitecohomology-tatecorestrictionlimit-1; needs_ours = []): the `Iso.symm_hom`/`Iso.trans_hom`/`Iso.eq_comp_inv` steps and the `hShapRK`/`hShapD`/`hcfix`/`hcompat'` legs compose `TateCohomology.isoGroupHomology`'s components, typed at `(groupHomology.functor k _ n).obj X` / `(tateCohomologyFunctor i).obj A`, with maps typed at `groupHomology X n` / `tateCohomology A i`; the composites typecheck only after unfolding Mathlib's `groupHomology.functor` (same mechanism as `ClassFormations.GeneralDegreeInclusionSquare::…::iInf_tateProfiniteTransition_range_le_inclusion`). Without the flag (checked 2026-10-05): `unsolved goals` at the `hShapRK`/`hShapD` legs (their `simp only` arguments go unused) and `rewrite` 'Did not find an occurrence of the pattern' at the closing `rw` chain. The row is DEFAULT-FAIL at seamcheck's 400000 recheck budget (whnf timeout), so the recorded set is a prefix; no `CFT` constant in it. Fix upstream: state `TateCohomology.isoGroupHomology` with components at `groupHomology X n`.",
+  "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit::maxHeartbeats=400000::shapiroHomologyIsoNeg_deflationHomology_square": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Kept budget, lowered 800000 -> 400000 (task port-debt-profinitecohomology-tatecorestrictionlimit-1, revision): statement-level instance synthesis of the corLayerSubgroup/quotient `Fintype`/`DecidableEq` diamonds, measured 376816 statement-only (in-file `#count_heartbeats in` record), above the 200000 default; without the option the build fails with `(deterministic) timeout at isDefEq, maximum number of heartbeats (200000)` at the statement (checked 2026-10-05), at 400000 it compiles. The former `erw [Category.assoc]` was removed by splitting both deflations with the defining module's new `Deflation.deflationHomology_eq_coinflationHomology_map(_assoc)` (stated at the `groupHomology.map` spelling, so no `groupHomology.functor` unfolding at the site); both the split `rw` and the closing `exact (Category.assoc _ _ _).symm` pass a `with_implicit` wrap. Not a seam.",
+  "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit::maxHeartbeats=600000::coindResTrace_comp_deflationHomology_layer": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Kept budget: statement-level instance synthesis (`synthesize pending MVars` of the `Fintype (Q ⧸ N)`/`DecidableEq` diamonds shared by the coinduced and layer-coinduced modules), measured 399857 (in-file `#count_heartbeats in` record, `Elab.async false`) heartbeats, above the 200000 default; the body is two rewrites and an `exact`. Not a seam (seamcheck row: needs_ours = []). Task port-debt-profinitecohomology-tatecorestrictionlimit-1.",
+  "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit::upstream::tateCor_comp_deflation_negOne": {
+  "cause": "upstream",
+  "needs": [
+   "Submodule.mapQ",
+   "Submodule.liftQ",
+   "Submodule.Quotient.mk"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-profinitecohomology-tatecorestrictionlimit-1): the scoped `backward.isDefEq.respectTransparency.types false` flag fell (the proof compiles at the default), but the row still fails the `.implicit` re-check on Mathlib-only constants: the closing norm-kernel computation reads `Submodule.mapQ`/`Submodule.liftQ`/`Submodule.Quotient.mk` (`AddCon.lift`/`QuotientAddGroup.lift` bodies) through `Function.Surjective Submodule.Quotient.mk` (seamcheck .lake/seams.json, needs_ours = []). Fix upstream: `Submodule.mapQ_mk`-style lemmas usable at reducible transparency on the Tate presentation quotient.",
+  "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
   "date": "2026-10-05"
  }
 }

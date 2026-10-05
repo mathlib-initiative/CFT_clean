@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypush-1
 title: 'Debt reduction: HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush — 9 set_option, 0 erw: re-measure bumps,
   delete dead, annotate rest'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Pure maxHeartbeats task: all 9 scoped core set_options are `maxHeartbeats 800000 in` bumps (0 erw, 0 respectTransparency,
@@ -90,3 +90,38 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 9, "erw": 0, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 9}.
+
+  Session 1 (2026-10-03). Counts: maxHeartbeats `set_option … in` 9 → 3; erw 0 → 0; change 0 → 0;
+  respectTransparency 0 → 0. seamcheck (`.lake/seams_before.json` → `.lake/seams.json`): checked 10,
+  fail 4 → 4, declared 3 → 2, hidden 1 → 2, hidden needs_ours 0 → 0 (the new hidden row is the
+  relocated peel, upstream-only, annotated). Full `lake build` green; GATE PASS.
+
+  Per-site outcome (each measured by compiling the final text; headroom = scratch copy with
+  file-level `maxHeartbeats 150000` + `synthInstance.maxHeartbeats 15000`, compiled clean):
+  | site | decl | outcome |
+  | 86  | midMap (def)  | DELETED after a cheaper body: `(inhomogeneousChainsIso _ ≪≫ (ctrpri K _ (barResolution k G)).symm).hom` = 981 hb vs 232864 hb for the literal `≫` (defeq; `midMap_eq := rfl` still holds, seamcheck OK) |
+  | 99  | midMap_eq     | KEPT + annotated perf (statement spells the literal MIDDLE `≫`; ~260000 hb; 200000 timeout at whnf) |
+  | 109 | midPush       | DELETED (dead; passes 150000) |
+  | 124 | outerMap (def)| DELETED (dead; passes 150000) |
+  | 141 | outerMap_eq   | DELETED (dead; passes 150000) |
+  | 154 | outerPush     | DELETED (dead; passes 150000) |
+  | 199 | midMap_fold   | KEPT + annotated perf (statement; ~300700 hb; 200000 timeout at whnf) — NOT like its twin outerMap_fold |
+  | 213 | barSideOuterMidFold | KEPT + annotated perf (statement; 200000 timeout at isDefEq) |
+  | 269 | barGroupHomologyIso_inv_peel_carrier | DELETED (dead) — RELOCATED: row now hidden upstream-only (Representation.trivial), annotated `::upstream::` |
+  No `dashboard/definitions/` verdicts were needed: no kept site names a CFT definition (all three are
+  `cause: perf` with Mathlib-only needs `Rep.barResolution`/`Rep.barComplex`).
+
+  Lessons:
+  - Next time a bump guards a `def` whose body is a composite of two isos, try the body as
+    `(e ≪≫ f.symm).hom` with `_` arguments before keeping the bump: elaborated against the def's
+    signature it cost 981 heartbeats here against 232864 for the literal `e.hom ≫ f.inv`, and it is
+    defeq so the `_eq := rfl` lemma survives (`#count_heartbeats in` from `Mathlib.Util.CountHeartbeats`).
+  - Watch for `CategoryStruct.comp (e _).hom (f _ _).inv` with underscores: it did not hit the
+    heartbeat cap but ran past 500 s wall-clock — always run such experiments in separate
+    `timeout`-bounded scratch files, never several in one file.
+  - Next time, measure the bump on a *statement* separately from the proof: here
+    `#count_heartbeats` on a bare `def t := <literal composite>` (213679) vs the two factors as
+    pre-elaborated constants (704) showed the cost is the literal's elaboration, so no proof golf can
+    remove it while the statement text is fixed (rule 5) — annotate and stop.
+  - Docstring "cheap" claims held for 4/4 sites (midPush, outerPush, the peel, outerMap*); the
+    "bump-free twin" heuristic did NOT hold for midMap_fold (its MIDDLE literal is the expensive one).

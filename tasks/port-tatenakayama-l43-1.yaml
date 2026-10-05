@@ -82,6 +82,12 @@ notes: |
   - Long proofs: 11 > 40 lines carry the three-questions comment; nakayamaPairing_shift_fold 127 -> ~100 lines by
     extracting `tensorHom_id_comp_apply`.  Candidate follow-up (Cup side): a two-step `IsTateCup.delta_left` lemma
     would absorb the degree bookkeeping of splitDeltaSq_eq_cup and nakayamaPairing_shift_fold.
+  2026-10-06 (revision, review round 1, criterion 4): the twin proofs splitDelta1_one_eq_augCocycle_class (H) and
+    splitDelta1_one_eq_augCocycle_class_top (G) duplicated ~55 lines of generic degree-0 bookkeeping.  Extracted
+    `private theorem tateδ_zero_tateH0Class` (any finite K, any SES of `Rep ℤ K`: lift y of z1, cochain x with
+    S.f ∘ x = ∂⁰y, u σ = x (σ 0) ⇒ δ 0 (tateH0Class z1) = tateCocycleClass u) — the degree-0 counterpart of
+    CFT.Cup.tateδ_tateCocycleClass (q ≥ 1).  Both theorems now give hy/hx and apply it (~25 lines each).
+    Dropped the stale `homDimShiftIso` from the shift_fold annotation `needs`.  resTopCompIso left as api-lemma (reviewer: acceptable).
   Lessons:
   - Next time, remove every `set_option backward.isDefEq.respectTransparency.types false in` at once and rebuild: 11 of 12
     in this module were dead (one build, ~30 s); but re-run seamcheck afterwards, since the flag also counts as a
@@ -96,3 +102,6 @@ notes: |
     invisible to it; `focus` + an indented `set_option … in` + one tactic is both scoped and seen as declared.
   - Next time a `set_option maxHeartbeats` sits on a proof with `erw`s, run `sweep_erw.py run --files <exact path>`
     (~5 min) first: after the demotions the budget dropped below the default here.
+  - Next time two theorems differ only by the group/SES they instantiate (H vs ⊤), diff their bodies before writing the
+    three-questions comment: the shared tail is a missing general lemma (here the degree-0 `δ` on representatives), not
+    "already lemmas".

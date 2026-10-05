@@ -730,7 +730,7 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
     rw [← ModuleCat.comp_apply ((tateCohomologyNegOneIso S.X₃).hom)
         ((kernelTateToKerNorm S.X₃).hom)]
     rw [tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles S.X₃ a ha x₃ (1 : k) hxt hx₃]
-    rfl
+    exact negSeamBottom_hom_apply hS ā
   -- === RHS ===
   have hRHS : (TateCohomology.δ hS (-1) ≫ (tateCohomologyIsoNormQuotient S.X₁).hom).hom
         (((tateComplex S.X₃).homologyπ (-1)).hom c)
@@ -766,7 +766,8 @@ theorem tateCohomologyNegOneIso_comp_tateNegSeamBottom
     sub_mem (negSeamPullback_mem_invariants hS ā) ha₁inv
   have hkey := negSeam_cokernel_pi_norm_range _ hmem hw
   have hpb : negSeamPullbackH0 hS ā = (groupCohomology.H0Iso S.X₁).inv.hom
-      ⟨negSeamPullback hS ā, negSeamPullback_mem_invariants hS ā⟩ := rfl
+      ⟨negSeamPullback hS ā, negSeamPullback_mem_invariants hS ā⟩ := by
+    rw [negSeamPullbackH0]
   rw [hpb, ← sub_eq_zero, ← map_sub]
   have hcongr : (groupCohomology.H0Iso S.X₁).inv.hom ⟨negSeamPullback hS ā,
         negSeamPullback_mem_invariants hS ā⟩

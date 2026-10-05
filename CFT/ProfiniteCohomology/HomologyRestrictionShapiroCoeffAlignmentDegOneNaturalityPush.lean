@@ -48,9 +48,18 @@ The fix is TECHNIQUE 4/6: bind each composite once at an **opaque `noncomputable
 push over the carrier (cheap — nothing to `whnf`, the endpoints are read syntactically off the
 signature), and expose the definitional unfolding (`midMap_eq` / `outerMap_eq`) so the consuming
 proof can fold its literal-composite goal onto the carrier once (`rw [← midMap_eq]`) and then
-`rw`/`exact` the push lemma.  The `800000` per-declaration budgets (within the policy cap) pay
-the single giant-object junction `whnf` when each carrier / unfolding is elaborated; the
-TRANSPORT-API does not cover these non-change-of-group maps.
+`rw`/`exact` the push lemma.  The TRANSPORT-API does not cover these non-change-of-group maps.
+
+Heartbeats (re-measured on this text, task
+`port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypush-1`):
+the carriers, the OUTER unfolding and both pushes compile under `maxHeartbeats 150000`.  The
+`midMap` body is spelled as the iso composite `(e ≪≫ f.symm).hom` (definitionally the literal
+`e.hom ≫ f.inv`; elaborated against the carrier signature it costs about 1000 heartbeats, against
+about 233000 for the literal `≫`).  The `800000` budgets remain only on the three declarations
+whose *statement* spells the literal MIDDLE composite `inhomogeneousChainsIso (ind C).hom ≫
+coinvariantsTensorResProjectiveResolutionIso.inv` (`midMap_eq`, `midMap_fold`,
+`barSideOuterMidFold`): elaborating that composite in a statement costs about 214000 heartbeats
+on its own (the `barComplex` vs `(barResolution k G).complex` junction of Mathlib's objects).
 
 -- blueprint.tex foundations:shapiro (Prop. 1.13); foundations:restr-complete (Lemma 1.19)
 -/
@@ -83,20 +92,22 @@ theorem homologyπ_push_generic {ι : Type} {c : ComplexShape ι}
     (HomologicalComplex.homologyπ_naturality f i)
   simpa only [moduleCat_comp_hom_apply'] using h
 
-set_option maxHeartbeats 800000 in -- one giant-object junction whnf; technique 4/6, see docstring
 /-- **MIDDLE carrier (opaque, ELABORATION.md technique 4/6).**  The bar-side coefficient
 transport `inhomogeneousChainsIso (ind C).hom ≫ coinvariantsTensorResProjectiveResolutionIso
 K C (barResolution k G).inv`, bound once at an explicit source/target signature so downstream
-`homologyMap`/`cyclesMap`/`homologyπ` never re-`whnf` the giant induced object. -/
+`homologyMap`/`cyclesMap`/`homologyπ` never re-`whnf` the giant induced object.  The body is the
+iso composite
+`(inhomogeneousChainsIso _ ≪≫ (coinvariantsTensorResProjectiveResolutionIso …).symm).hom`, which
+is definitionally the literal `≫` of `midMap_eq` and elaborates without the junction `whnf`. -/
 noncomputable def midMap :
     (groupHomology.inhomogeneousChains (Rep.ind K.subtype (Rep.res K.subtype A))) ⟶
       (((Rep.resFunctor K.subtype).mapProjectiveResolution
         (Rep.barResolution k G)).complex.coinvariantsTensorObj (Rep.res K.subtype A)) :=
-  (groupHomology.inhomogeneousChainsIso (Rep.ind K.subtype (Rep.res K.subtype A))).hom ≫
-    (groupHomology.coinvariantsTensorResProjectiveResolutionIso K (Rep.res K.subtype A)
-      (Rep.barResolution k G)).inv
+  (groupHomology.inhomogeneousChainsIso _ ≪≫
+    (groupHomology.coinvariantsTensorResProjectiveResolutionIso K _
+      (Rep.barResolution k G)).symm).hom
 
-set_option maxHeartbeats 800000 in -- one giant-object junction whnf; technique 4/6, see docstring
+set_option maxHeartbeats 800000 in -- statement's literal MIDDLE `≫`: ~214000 (module doc)
 /-- Definitional unfolding of `midMap` onto the literal composite (for the consumer to fold its
 goal with `rw [← midMap_eq]`). -/
 theorem midMap_eq :
@@ -106,7 +117,6 @@ theorem midMap_eq :
           (Rep.barResolution k G)).inv :=
   rfl
 
-set_option maxHeartbeats 800000 in -- one giant-object junction whnf; technique 4/6, see docstring
 /-- **MIDDLE `homologyπ` push (element level, over the opaque carrier `midMap`).**
 `homologyMap midMap 1` intertwines `homologyπ` of `inhomogeneousChains (ind C)` with `homologyπ`
 of the restricted-bar `coinvariantsTensor` complex through `cyclesMap midMap 1`. -/
@@ -121,7 +131,6 @@ theorem midPush
           ((HomologicalComplex.cyclesMap (midMap A K) 1).hom w) :=
   homologyπ_push_generic (midMap A K) 1 w
 
-set_option maxHeartbeats 800000 in -- one giant-object junction whnf; technique 4/6, see docstring
 omit [DecidableEq G] in
 /-- **OUTER carrier (opaque, ELABORATION.md technique 4/6).**  The change-of-resolution
 comparison `coinvariantsTensor.map φ` with `φ` the canonical `ProjectiveResolution.lift`
@@ -138,7 +147,6 @@ noncomputable def outerMap :
       ((Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.barResolution k G))
       (completeStandardRestrictedPosResolution (k := k) (G := G) K))
 
-set_option maxHeartbeats 800000 in -- one giant-object junction whnf; technique 4/6, see docstring
 omit [DecidableEq G] in
 /-- Definitional unfolding of `outerMap` onto the literal `coinvariantsTensor.map φ` composite
 (for the consumer to fold its goal with `rw [← outerMap_eq]`). -/
@@ -151,7 +159,6 @@ theorem outerMap_eq :
           (completeStandardRestrictedPosResolution (k := k) (G := G) K)) :=
   rfl
 
-set_option maxHeartbeats 800000 in -- one giant-object junction whnf; technique 4/6, see docstring
 omit [DecidableEq G] in
 /-- **OUTER `homologyπ` push (element level, over the opaque carrier `outerMap`).**
 `homologyMap outerMap 1` intertwines `homologyπ` of the restricted-bar `coinvariantsTensor`
@@ -196,7 +203,7 @@ theorem outerMap_fold :
           1 :=
   congrArg (fun m => HomologicalComplex.homologyMap m 1) (outerMap_eq A K)
 
-set_option maxHeartbeats 800000 in -- one giant `ind` object junction whnf; technique 4/6
+set_option maxHeartbeats 800000 in -- statement's literal MIDDLE `≫`: ~214000 (module doc)
 /-- **MIDDLE `homologyMap` fold, carrier-into-literal (session 5 of `p15-degree-one-anchor-1`).**
 `homologyMap (midMap A K) 1 = homologyMap ⟨literal `inhomChainsIso ≫ ctrpri.inv`⟩ 1`, proved
 cheaply by `congrArg` on the `rfl` unfolding `midMap_eq` (see `outerMap_fold` for the directional
@@ -210,7 +217,7 @@ theorem midMap_fold :
           1 :=
   congrArg (fun m => HomologicalComplex.homologyMap m 1) (midMap_eq A K)
 
-set_option maxHeartbeats 800000 in -- two giant-object junction whnf (fold RHS carriers); technique 4/6
+set_option maxHeartbeats 800000 in -- statement's literal MIDDLE `≫`: ~214000 (module doc)
 /-- **Seam-killed bar-side OUTER∘MIDDLE fold (`p15-degree-one-anchor-1-3-1`, Route β).**
 Folds the two bar-side homology maps as they appear FULLY-UNFOLDED in the parent residual goal
 (`indCoind_coeff_alignment_pos_deg_one_inner_module`, the `sorry -- proof: p15-degree-one-anchor-1`)
@@ -266,7 +273,6 @@ theorem barSideOuterMidFold
 -- fire cheaply once the fold is applied).  Dropping the composite keeps the module comfortably
 -- under the 2-CPU-minute module budget without losing any coverage.
 
-set_option maxHeartbeats 800000 in -- one giant-object junction whnf; technique 4/6, see docstring
 omit [DecidableEq G] in
 /-- **Seam-killed, explicit-`DecidableEq` bar-side change-of-resolution carrier peel**
 (`p15-degree-one-anchor-1-3-2`).

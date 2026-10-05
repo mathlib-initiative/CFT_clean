@@ -7046,6 +7046,50 @@
   "task": "port-profinitecohomology-l12-1",
   "date": "2026-10-02"
  },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush::maxHeartbeats=800000::barSideOuterMidFold": {
+  "cause": "perf",
+  "needs": [
+   "Rep.barResolution",
+   "Rep.barComplex",
+   "Representation.trivial"
+  ],
+  "note": "Heartbeat bump inherited from port-source, load-bearing for the STATEMENT: its left-hand side spells the literal MIDDLE composite `(groupHomology.inhomogeneousChainsIso (Rep.ind K.subtype (Rep.res K.subtype A))).hom ≫ (groupHomology.coinvariantsTensorResProjectiveResolutionIso K (Rep.res K.subtype A) (Rep.barResolution k G)).inv` (fixed text, rule 5), and elaborating that composite on its own costs ~214000 heartbeats (`#count_heartbeats` on a bare `def t := <composite>`; the same two factors pre-elaborated as constants compose for 704) — the `Rep.barComplex k G` vs `(Rep.barResolution k G).complex` junction between Mathlib's `inhomogeneousChainsIso` target and `coinvariantsTensorResProjectiveResolutionIso` source. No CFT definition is involved (seamcheck needs_ours []). Fix upstream: state `coinvariantsTensorResProjectiveResolutionIso`/`indIso` against `barComplex` or give `inhomogeneousChainsIso` a `barResolution`-typed companion.",
+  "evidence": "Bump removed, scratch compile: `:257:14: (deterministic) timeout at isDefEq, maximum number of heartbeats (200000)`; at 150000 also `whnf` timeout (line 250:14 of the pre-edit text). Restored.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypush-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush::maxHeartbeats=800000::midMap_eq": {
+  "cause": "perf",
+  "needs": [
+   "Rep.barResolution",
+   "Rep.barComplex"
+  ],
+  "note": "Heartbeat bump inherited from port-source, load-bearing for the STATEMENT, which spells the literal MIDDLE composite `(groupHomology.inhomogeneousChainsIso (Rep.ind K.subtype (Rep.res K.subtype A))).hom ≫ (groupHomology.coinvariantsTensorResProjectiveResolutionIso K (Rep.res K.subtype A) (Rep.barResolution k G)).inv` (fixed text, rule 5). Elaborating that composite costs ~214000 heartbeats by itself (Mathlib's `barComplex` vs `(barResolution k G).complex` junction); the whole declaration measures ~260000 (`#count_heartbeats`). The `rfl` proof is cheap; seamcheck reports the theorem OK. This task removed the matching bump on the carrier `midMap` by spelling its body `(inhomogeneousChainsIso _ ≪≫ (coinvariantsTensorResProjectiveResolutionIso K _ _).symm).hom` (981 heartbeats), which a statement cannot do.",
+  "evidence": "Bump removed, scratch compile: `:114:8: (deterministic) timeout at whnf, maximum number of heartbeats (200000)` on the statement. Restored.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypush-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush::maxHeartbeats=800000::midMap_fold": {
+  "cause": "perf",
+  "needs": [
+   "Rep.barResolution",
+   "Rep.barComplex"
+  ],
+  "note": "Heartbeat bump inherited from port-source, load-bearing for the STATEMENT: its right-hand side `homologyMap (<composite>) 1` spells the literal MIDDLE composite `(groupHomology.inhomogeneousChainsIso (Rep.ind K.subtype (Rep.res K.subtype A))).hom ≫ (groupHomology.coinvariantsTensorResProjectiveResolutionIso K (Rep.res K.subtype A) (Rep.barResolution k G)).inv` (fixed text, rule 5), ~214000 heartbeats to elaborate (Mathlib's `barComplex` vs `(barResolution k G).complex` junction); the declaration measures ~300700 (`#count_heartbeats`). Unlike its bump-free twin `outerMap_fold`, whose literal OUTER composite is cheap, the MIDDLE literal is not. seamcheck needs [Rep.barResolution], needs_ours [].",
+  "evidence": "Bump removed, scratch compile: `:214:12: (deterministic) timeout at whnf, maximum number of heartbeats (200000)` on the statement. Restored.",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypush-1",
+  "date": "2026-10-03"
+ },
+ "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPush::upstream::barGroupHomologyIso_inv_peel_carrier": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.trivial"
+  ],
+  "note": "RELOCATED, not reduced: the port-source `maxHeartbeats 800000` on this theorem was dead (compiles under 150000) and was removed by this task, which exposed the row as a hidden seam with Mathlib-only needs. The `ProjectiveResolution.lift` comparison's domain `(Rep.resFunctor K.subtype).mapProjectiveResolution (Rep.barResolution k G)` resolves `(resFunctor K.subtype).obj (trivial k G k)`, which is `Rep.trivial k ↥K k` only after unfolding Mathlib's `Representation.trivial` (the φ seam of the module docstring); the hypothesis `comm` and `groupHomologyIso_comparison_eq_homologyMap` are stated at the two spellings. Same seam as the hidden `outerMap_fold` row. Fix upstream: a reducible `Rep.res_trivial` iso/eq in Mathlib, or state `resFunctor.mapProjectiveResolution` over `trivial k H k`.",
+  "evidence": "seamcheck .lake/seams.json after removal: FAIL, declared false, needs [Representation.trivial], needs_ours [].",
+  "task": "port-debt-profinitecohomology-homologyrestrictionshapirocoeffalignmentdegonenaturalitypush-1",
+  "date": "2026-10-03"
+ },
  "CFT.ProfiniteCohomology.HomologyRestrictionShapiroCoeffAlignmentDegOneNaturalityPushMid::maxHeartbeats=800000::indIso_hom_eq_midMap_outerMap_carrier": {
   "cause": "perf",
   "needs": [

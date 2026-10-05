@@ -1,0 +1,84 @@
+schema_version: '1'
+id: port-debt-foundations-coindhomdualityleafassembly-1
+title: 'Debt reduction: CoindHomDualityLeafAssembly — 1 set_option, 2 erw: API-lemma the barResolution & res-dual seams, then
+  try dropping the flag'
+status: open
+priority: default
+depends_on: []
+summary: 'CoindHomDualityLeafAssembly has one scoped `respectTransparency false` flag (line 128, on `coindHomDualityLeaf`)
+  and two `erw` (lines 181, 199); zero `change`. The flag and both erws cross just two definitional seams: `(barResolution
+  k G).complex.X n` vs `Rep.free k G (Fin n → G)` (line 181 + the flag''s line-158 `rw`), and `res (X^∨)` vs `(res X)^∨` (line
+  199, bridged by the rfl lemma `Rep.res_kLinearDualFunctor_obj`). Plan: Group A restates `coindHomDuality_eq_tensorIndTransport`
+  at the barResolution spelling (api-lemma verdict); Group B aligns the identity object with the existing rfl lemma; Group
+  C then tries to drop the flag, keeping its existing construction annotation (4 tagged verdicts, captured:false) if the terminal
+  `rfl` still needs reduced transparency. The seven CFT wrappers in the flag''s trace are all already tagged, so the two seams
+  above are the only levers.'
+description: |
+  # Debt-reduction task: CFT.Foundations.CoindHomDualityLeafAssembly
+
+  **Module:** `CFT/Foundations/CoindHomDualityLeafAssembly.lean` (landed; on `port/cft`)
+  **Task id:** `port-debt-foundations-coindhomdualityleafassembly-1`
+  **Counts before:** 1 scoped core `set_option` (`respectTransparency`, 0 heartbeat/recdepth), 2 `erw` (dashboard counts each lemma in an `erw [..]` as one site), 0 `change`.
+
+  **Edison's principle (2026-10-03, TechDebt §F40):** porting is the priority; idle agents reduce `set_option`s and `erw`s on landed modules, and *reduction is NOT hiding the debt* — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency.
+
+  **The no-hiding test (a site is NOT reduced if the fix is any of these):**
+  - a `change`/`show`-only bridge replacing the flag/erw (the dashboard counts `change` as soft debt; this module's `change` count is 0 and must stay 0);
+  - an `erw`↔flag swap, or moving a marker onto a definition (def-level markers are §P3 debt);
+  - `simp`/`unfold` of one of our own defs that seamcheck then reports as a hidden `ours` seam;
+  - a file-level option, a `sorry`, or any statement/hypothesis change (`port_gate_check.py sigdiff port/cft` on the module must print `rule 5 OK`).
+
+  The two mechanical sweeps (§C6, §C19) already stripped every flag the compiler did not insist on, so all three sites are load-bearing: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep.
+
+  ## Inventory
+
+  | # | line | decl | kind | text | why it is there | honest approach |
+  |---|------|------|------|------|-----------------|-----------------|
+  | 1 | 128 | `coindHomDualityLeaf` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | Scopes the 46-line proof. Two spelling families clash: `(barResolution k G).complex.X n` vs `Rep.free k G (Fin n → G)` (blocks `rw [resBarToBarComponent]` line 158 and erw line 181) and `res (X^∨)` vs `(res X)^∨` (erw line 199 + terminal `rfl` line 204). The 8 CFT wrappers in its unfold trace are all already `@[implicit_reducible]`-tagged. | Close sites 2+3 honestly, then try to drop the flag + `lake build`. If the terminal `rfl`/`resBarToBarComponent` still need reduced transparency, keep it with its construction annotation. |
+  | 2 | 181 | `coindHomDualityLeaf` | erw | `erw [← reassoc_of% h3]` | `coindHomDuality_eq_tensorIndTransport`/`tensorIndTransport` (CoindHomTensorIndDuality.lean:239/136) are stated at `Rep.free k G (Fin n → G)`; the goal spells it `(barResolution k G).complex.X n`, only defeq. | API lemma restating the equation at the barResolution spelling (precedent: `coinvariantsTensorResProjectiveResolutionIso_inv_f`), used by plain `rw`; verdict `api-lemma` on `tensorIndTransport`/`coindHomDuality`. |
+  | 3 | 199 | `coindHomDualityLeaf` | erw | `erw [CategoryTheory.Functor.map_id]` | `op_id` makes `𝟙 _` at the `res (X^∨)` spelling; `Functor.map_id` instantiates at `(res X)^∨`. Bridge is the rfl lemma `Rep.res_kLinearDualFunctor_obj` (FreeDualTranspose.lean:251). | `rw [Rep.res_kLinearDualFunctor_obj]` to align the object before `rw [Functor.map_id]`, or a `@[simp] res_kLinearDualFunctor_map_id` closed by `simp`. |
+
+  Existing ledger state (cite in notes): the `set_option` row IS already annotated — `CFT.Foundations.CoindHomDualityLeafAssembly::backward.isDefEq.respectTransparency=false::coindHomDualityLeaf`, cause `construction`, needs `[dualStandardComplexHomComplex, freeDualTranspose, resFreeIso, resFreeLinearEquiv]` (all four have `tagged` verdict files), `captured:false` (minimisation aborts with 'maximum recursion depth'), task `port-foundations-l04-1`. The two `erw` sites have NO annotation today. Related wrappers already `tagged`: `crossConnectCochainMap`, `dualHomChainsXIso`, `resCoindYonedaIso`, `resBarToBarComponent`, plus the four above.
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group A — barResolution/free clash (sites 181 + the flag's line-158 consumer).** Highest yield: one erw demoted and the prerequisite for dropping the flag. Add a CFT API corollary restating `coindHomDuality_eq_tensorIndTransport` (or `tensorIndTransport`) with object `(barResolution k G).complex.X n`, proved from the existing lemma by the object defeq; use it with plain `rw [← reassoc_of% h3']`. Sibling template: `CompleteStandardHomIntertwiner.coinvariantsTensorResProjectiveResolutionIso_inv_f` lands `Rep.coinvariantsTensorIndHom … ((barResolution k G).complex.X n)` via `simp […]; rfl` (and carries no transparency flag — the defeq discharges honestly). Write `dashboard/definitions/CFT.Foundations.tensorIndTransport.json` (or `.coindHomDuality.json`) with `verdict: api-lemma`, task `port-debt-foundations-coindhomdualityleafassembly-1`.
+
+  **Group B — res-dual clash (site 199).** One erw. Reuse `Rep.res_kLinearDualFunctor_obj` (rfl) to align the `𝟙 _` object before `rw [Functor.map_id]`, or add a `@[simp]` `res_kLinearDualFunctor_map_id` and close the `slice_rhs 2 3` with `simp`. If the fix only reuses existing rfl lemmas, no new verdict file is owed.
+
+  **Group C — the flag (site 128).** After A+B, remove the `set_option … in` line and `lake build`. If green + GATE PASS, the flag is reduced. If the build fails (expected culprits: terminal `rfl` at line 204 collapsing `barCmpLiftNegOp`/`cs_G.X(-(n+1))=(std_G n)^∨`; or `rw [resBarToBarComponent]` still at the `mapProjectiveResolution` spelling), keep the flag: re-key the existing construction annotation to this task, confirm the four verdicts are present/`tagged`, refresh its note.
+
+  ## Procedure
+
+  1. Read TechDebt Part I §8 (defeq/transparency, ~928–1588), §10 (erw, 1616–1824), §13 (proof golf, 1825–2105) and Part III §F40 first.
+  2. Work group by group (A, then B, then C). After EACH group:
+     - `lake build CFT.Foundations.CoindHomDualityLeafAssembly`
+     - `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.CoindHomDualityLeafAssembly` and read the `hidden`/`declared` seam lists (hidden `ours` must be 0; declared count must not grow except by an intentionally-kept, annotated site).
+  3. For every definition you tag `@[implicit_reducible]` or for which you add an API lemma as the fix, write one `dashboard/definitions/<Def>.json` verdict file, `task: port-debt-foundations-coindhomdualityleafassembly-1`.
+  4. `dashboard/tools/sweep_erw.py run --files CFT/Foundations/CoindHomDualityLeafAssembly.lean` is allowed ONLY AFTER the tags/API lemmas are in, to demote what they freed — never as the primary fix.
+  5. Keep the proof's structure; prefer plain `rw`/`simp` at the honest spelling over `erw`/flag.
+
+  ## Exit criteria
+
+  - module green (`lake build`);
+  - GATE PASS (`scripts/port-gate.sh` / `port_gate_check.py`), including `cache=none` on the audit;
+  - hidden `ours` seams = 0 (seamcheck, before and after);
+  - `set_option` and `erw` counts strictly lower than before (1/2) — OR every remaining site carries a cause the ledger can hold: an `upstream` annotation naming the Mathlib declaration (e.g. `Rep.barResolution`, `CategoryTheory.Functor.map_id`) or a `construction` annotation whose definitions have verdicts;
+  - `change` count NOT higher (stays 0);
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CoindHomDualityLeafAssembly.lean` prints `rule 5 OK`;
+  - notes record before/after counts for set_option/erw/change, seamcheck hidden/declared before+after, a per-site outcome table (site → removed | kept+annotated, with the fix or the cause), and a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget
+
+  Commit the green work (whatever groups are fully done, module building), leave the task status open, and write notes capturing: which groups landed, which site remains and its current diagnosis, the exact next step, and any measurement already taken. Never leave the module red or the gate failing at a commit.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/CoindHomDualityLeafAssembly.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.

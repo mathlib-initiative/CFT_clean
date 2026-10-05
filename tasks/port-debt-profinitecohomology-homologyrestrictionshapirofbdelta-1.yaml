@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-profinitecohomology-homologyrestrictionshapirofbdelta-1
 title: 'Debt reduction: HomologyRestrictionShapiroFBDelta — 0 set_option, 7 erw: normalize (H) generator spellings, ledger
   (C) functor-image seams'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'Module CFT/ProfiniteCohomology/HomologyRestrictionShapiroFBDelta.lean has 0 scoped core set_option, 7 erw lemma-sites
@@ -100,3 +100,33 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 0, "erw": 7, "change": 0, "respectTransparency": 0, "heartbeats_or_recdepth": 0}.
+
+  ## Session 1 (2026-10-05); session 2 (review round 1: site #3 re-done honestly) — complete.
+
+  Counts (grep on the file): `erw` lemma-sites 7 → **3** (2 `erw` tactics); `set_option` 0 → 0; `change` 0 → 0.
+  seamcheck (.lake/seams-before.json vs .lake/seams.json): 4 FAIL rows before and after, all hidden with upstream-only
+  needs (hidden ours 0 → 0); no row changed class. sigdiff vs port/cft: rule 5 OK.
+
+  | # | decl | before | outcome |
+  |---|------|--------|---------|
+  | 1 | inhomogeneousChainsIso_inv_coeff_naturality | `erw [chainsMap_f_single]` | REMOVED: the real blocker was `Finsupp.lsingle g a`, not `ModuleCat.Hom.hom` vs `⇑`; adding Mathlib `Finsupp.lsingle_apply` to the `simp only` lets plain `rw [groupHomology.chainsMap_f_single]` fire. No API lemma needed. |
+  | 2 | same | `erw [finsuppToCoinvariantsTensorFree_single, …]` | REMOVED (same `lsingle_apply` normalisation). |
+  | 3 | same | `erw […, hmap]` | REMOVED (session 2, after review): the rfl-`have hmap` (a defeq bridge, TechDebt Part I item 13 / §C18) is deleted. After the `rw [chainsMap_f_single, finsuppToCoinvariantsTensorFree_single ×2, MonoidHom.coe_id, Function.id_comp]` the goal is closed by `simp only [curriedTensor_obj_obj, tensor_V, tensor_ρ, postcompose₂_obj_obj_map_app, curriedTensor_map_app, coinvariantsFunctor_map_hom, hom_whiskerRight]` (Mathlib's `@[simps! map_hom]` on `Rep.coinvariantsFunctor`) then `rw [Coinvariants.map_mk, IntertwiningMap.rTensor_apply]` (`simp` does not fire `map_mk` there; `rw` does). seamcheck: the row stays hidden-upstream (hidden ours 0) but its `needs` shrank from ~110 Mathlib constants (Coinvariants.map, tprod, rTensor, TensorProduct.lift, …) to 5 (`Finsupp.singleAddHom`, `Finsupp.lsingle`, `LinearEquiv.ofLinearMap`, `HomologicalComplex.comp`, `groupHomology.inhomogeneousChainsIso` — from the opening `simp only`, pre-existing). |
+  | 4–6 | barCompChainMap_naturality | `erw [← Category.assoc]; rw [hnat]; erw [Category.assoc, Category.assoc]` (3) | 3 → 2: `erw [reassoc_of% hnat, Category.assoc]`. RETAINED + annotated (`…::erw=::barCompChainMap_naturality`, `::1`, cause upstream). Real cause: `barCompChainMap`'s body composes `….map (lift _ P (barResolution k H))` (codomain at `(barResolution k H).complex`) with `(inhomogeneousChainsIso D).inv` (domain at `barComplex k H`); typed only after unfolding Mathlib's `def barResolution`. `rw [reassoc_of% hnat]`, `rw [← Category.assoc (f := …)]`, `simp only [← Category.assoc, hnat]`, `rw [Category.assoc]` all fail with "not type-correct under implicit". |
+  | 7 | barCompChainMap_homologyMap | `erw [homologyMap_comp]` | RETAINED + annotated (`…::erw=::barCompChainMap_homologyMap`, upstream): same `barResolution` object seam. |
+
+  No definition tagged, no API lemma added, no verdict file written (no `CFT.*` definition is load-bearing; the
+  `barCompChainMap` body seam is Mathlib's `Rep.barResolution`). Annotations inserted in `occurrences` after the
+  HomologyColimit block.
+
+  Lessons:
+  - Next time an (H) erw is diagnosed as "`ModuleCat.Hom.hom` vs `⇑`", print the goal first (`trace_state`): here the
+    actual blocker was a `Finsupp.lsingle g a` argument, and `Finsupp.lsingle_apply` in the preceding `simp only` freed both sites.
+  - Next time an `erw` rests on an rfl-`have` giving the generator action of a functor's `map` (e.g. `(coinvariantsTensor k H).map f`
+    on `Coinvariants.mk`), do not respell the `have` (still a defeq bridge, §C18): close the goal with the functor's `@[simps]`
+    `map_hom` lemma (`coinvariantsFunctor_map_hom` + `curriedTensor_map_app`, `hom_whiskerRight`) and then `rw [Coinvariants.map_mk]`
+    — `simp` misses `map_mk` on that goal, `rw` fires; check with `with_implicit` before counting a site as removed.
+  - Next time an (C) erw sits on a composite through `ProjectiveResolution.lift _ P (barResolution k G)` followed by
+    `inhomogeneousChainsIso`, stop: the object seam is Mathlib's `def barResolution` (`.complex` vs `barComplex`), not ours;
+    `reassoc_of%` can still merge an `assoc; rw; assoc` dance into one erw.
+

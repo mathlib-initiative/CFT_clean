@@ -35,11 +35,13 @@ short exact sequences of chain complexes
 `midShortComplex S₀ ⟶ S₀.map (groupHomology.chainsFunctor k S)`, and the δ-square is closed
 by `HomologicalComplex.HomologySequence.δ_naturality`.
 
-`erw` sites (PORT_STANDARD rule 5): each was tested for demotion by `dashboard/tools/sweep_erw.py`
-(run + apply, commit `5329c9c2c`) and re-tested by hand on 2026-09-30 (task `port-slab-02-fix-1`,
-`rw` substituted in a scratch copy, whole file compiled): `rw` fails with "did not find an
-occurrence of the pattern" at every site, for the reason named in the comment above it (the
-cause letters are those of `HomologyRestrictionShapiroDesc`'s header).
+`erw` sites (PORT_STANDARD rule 5): the two remaining sites (in `barCompChainMap_naturality` and
+`barCompChainMap_homologyMap`) rewrite composites through `ProjectiveResolution.lift _ P
+(barResolution k H)` followed by `(inhomogeneousChainsIso _).inv`, which are well-typed only after
+unfolding Mathlib's `barResolution` (`(barResolution k H).complex` vs `barComplex k H`); `rw`
+fails with "did not find an occurrence of the pattern" (re-tested 2026-10-05, task
+`port-debt-profinitecohomology-homologyrestrictionshapirofbdelta-1`). The cause letters are those
+of `HomologyRestrictionShapiroDesc`'s header.
 
 -- blueprint.tex foundations:shapiro (Prop 1.13)
 -/
@@ -91,21 +93,20 @@ theorem inhomogeneousChainsIso_inv_coeff_naturality {C D : Rep k H} (f : C ⟶ D
     apply groupHomology.inhomogeneousChains.ext
     intro g
     refine ModuleCat.hom_ext (LinearMap.ext fun a => ?_)
-    have hmap : (((Rep.coinvariantsTensor k H).map f).app (Rep.free k H (Fin i → H))).hom
-          (Coinvariants.mk _ (a ⊗ₜ Finsupp.single g (MonoidAlgebra.single (1 : H) (1 : k))))
-        = Coinvariants.mk _
-            (f.hom a ⊗ₜ Finsupp.single g (MonoidAlgebra.single (1 : H) (1 : k))) := by
-      rfl
     simp only [hα, HomologicalComplex.comp_f, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
       LinearMap.comp_apply, groupHomology.inhomogeneousChainsIso,
       HomologicalComplex.Hom.isoOfComponents_hom_f, NatTrans.mapHomologicalComplex_app_f,
       Iso.symm_hom, LinearEquiv.toModuleIso_inv, LinearEquiv.symm_ofLinearMap,
-      LinearEquiv.toLinearMap_ofLinearMap]
-    -- erw kept (H): the goal applies `ModuleCat.Hom.hom`, the lemma `ConcreteCategory.hom`
-    erw [groupHomology.chainsMap_f_single]
-    rw [finsuppToCoinvariantsTensorFree_single]
-    -- erw kept (H): the argument is `Finsupp.lsingle g a`, the lemma's is `Finsupp.single g a`
-    erw [finsuppToCoinvariantsTensorFree_single, hmap]
+      LinearEquiv.toLinearMap_ofLinearMap, Finsupp.lsingle_apply]
+    rw [groupHomology.chainsMap_f_single, finsuppToCoinvariantsTensorFree_single,
+      finsuppToCoinvariantsTensorFree_single, MonoidHom.coe_id, Function.id_comp]
+    -- Generator action of `(coinvariantsTensor k H).map f`: Mathlib's `@[simps]` lemma
+    -- `coinvariantsFunctor_map_hom`, then `Coinvariants.map_mk` (by `rw`: `simp` misses its
+    -- instance arguments here).
+    simp only [MonoidalCategory.curriedTensor_obj_obj, tensor_V, tensor_ρ,
+      Functor.postcompose₂_obj_obj_map_app, MonoidalCategory.curriedTensor_map_app,
+      coinvariantsFunctor_map_hom, hom_whiskerRight]
+    rw [Coinvariants.map_mk, IntertwiningMap.rTensor_apply]
   rw [Iso.comp_inv_eq, Category.assoc, chainNat, ← Category.assoc, Iso.inv_hom_id,
     Category.id_comp]
 
@@ -122,8 +123,10 @@ theorem barCompChainMap_naturality (P : ProjectiveResolution (Rep.trivial k H k)
   -- naturality of `(coinvariantsTensor).map f`.mapHomologicalComplex at `lift`
   have hnat := ((((Rep.coinvariantsTensor k H).map f).mapHomologicalComplex
       (ComplexShape.down ℕ)).naturality lift).symm
-  -- erw kept (C): the composite's intermediate objects match `Category.assoc` only up to defeq
-  erw [← Category.assoc]; rw [hnat]; erw [Category.assoc, Category.assoc]
+  -- erw kept (C): the composite `… ≫ (F.mapHomologicalComplex _).map lift ≫
+  -- (inhomogeneousChainsIso D).inv` is well-typed only after unfolding Mathlib's `barResolution`
+  -- (`(barResolution k H).complex` vs `barComplex k H`); `rw` finds no occurrence.
+  erw [reassoc_of% hnat, Category.assoc]
   congr 1
   exact inhomogeneousChainsIso_inv_coeff_naturality f
 
@@ -168,7 +171,9 @@ theorem barCompChainMap_homologyMap (P : ProjectiveResolution (Rep.trivial k H k
       Iso.hom_inv_id, h1, ← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id,
       HomologicalComplex.homologyMap_id]
   -- assembly
-  -- erw kept (C): `c₁ ≫ (inhomogeneousChainsIso C).inv` matches `homologyMap_comp` up to defeq
+  -- erw kept (C): `c₁ ≫ (inhomogeneousChainsIso C).inv` is well-typed only after unfolding
+  -- Mathlib's `barResolution` (`(barResolution k H).complex` vs `barComplex k H`), so
+  -- `homologyMap_comp` matches only up to defeq; `rw` finds no occurrence.
   erw [HomologicalComplex.homologyMap_comp]
   rw [hc₁map, giso, gtor, Category.assoc]
   exact congrArg _ (congrArg _ chinv)

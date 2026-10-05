@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-coindhomdualityleafassembly-1
 title: 'Debt reduction: CoindHomDualityLeafAssembly — 1 set_option, 2 erw: API-lemma the barResolution & res-dual seams, then
   try dropping the flag'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CoindHomDualityLeafAssembly has one scoped `respectTransparency false` flag (line 128, on `coindHomDualityLeaf`)
@@ -82,3 +82,32 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 1, "erw": 2, "change": 0, "respectTransparency": 1, "heartbeats_or_recdepth": 0}.
+
+  Session 1 (2026-10-03) — DONE.  Counts before -> after (CFT/Foundations/CoindHomDualityLeafAssembly.lean):
+  set_option (respectTransparency) 1 -> 1, erw 2 -> 0, change 0 -> 0.  seamcheck (`--cache none`):
+  before .lake/seams0.json checked 2, fail 1 (declared 1: coindHomDualityLeaf, uncaptured, weak_markers [erw],
+  needs_ours [barCmpFamily, barCmpLift, resBarDualComparison, barCmpDown]), hidden 0; after .lake/seams2.json
+  checked 3, fail 2: coindHomDualityLeaf declared (uncaptured, weak_markers [], needs_ours [barCmpFamily,
+  barCmpLift, barCmpDown]) + the new API lemma hidden with needs_ours [] (Mathlib-only); hidden ours 0.
+
+  | site | outcome | fix / cause |
+  |------|---------|-------------|
+  | 181 erw `← reassoc_of% h3` | removed | Group A: new API lemma `coindHomDuality_eq_tensorIndTransport_barResolution` (this module) = `coindHomDuality_eq_tensorIndTransport` with `tensorIndTransport` unfolded and the `coinvariantsTensorIndHom` factor at `(barResolution k G).complex.X n`; leaf uses plain `rw [← reassoc_of% …]`. Its proof (`rw …; rfl`) is a statement-level upstream seam (needs Rep.barResolution + internal-hom defs), annotated `CFT.Foundations.CoindHomDualityLeafAssembly::upstream::coindHomDuality_eq_tensorIndTransport_barResolution`; verdict `api-lemma` in dashboard/definitions/CFT.Foundations.tensorIndTransport.json. RELOCATED to an upstream row, not a CFT seam. |
+  | 199 erw `Functor.map_id` | removed | Group B: `hid'` = `hid` pushed through `Hom(-, C)` (`F.map a ≫ F.map b = 𝟙 _`, proved by plain `rw [← map_comp, ← op_comp, hid, op_id, map_id]`); the slice becomes `rw [reassoc_of% hid']`. Its `𝟙 _` is elaborated at the spelling of hid's own left side, so no `map_id` crosses `res (X^∨)` vs `(res X)^∨`. No new verdict owed (no definition involved). |
+  | 128 flag | kept + annotated | Group C: removing it fails at `rw [Functor.map_comp ((coinvariantsTensor k ↥K).obj _)]` (the inner `≫` is at `res (free …)`, `map`'s implicit object at `mapProjectiveResolution (barResolution k G)`): the leaf's statement itself mixes the two spellings, and the terminal `rfl` unfolds `barCmpLift`. Annotation re-keyed to this task, needs = current trace's ours [barCmpLift, barCmpFamily, barCmpDown] (all `difficult` verdicts). |
+
+  Also tagged `resBarDualComparison` (`attribute [implicit_reducible]` in ResBarComparisonTranspose.lean; a composite of
+  three known maps; verdict `tagged`): it left the leaf's unfold trace; no hidden ours seam appears in
+  ResBarComparisonTranspose / ResBarComparisonLift; full build green.  sigdiff vs port/cft: rule 5 OK.  GATE PASS.
+
+  Lessons:
+  - Next time an `erw [Functor.map_id]` sits after `rw [hcancel, op_id]` inside a `slice`, push the cancellation
+    through the outer functor instead (`have : F.map a ≫ F.map b = 𝟙 _` + `rw [reassoc_of% this]`): the `𝟙 _`
+    is then elaborated at the goal's own object spelling and plain `rw` suffices.
+  - Next time a rewrite lemma differs from the goal only in an explicit object argument at a different spelling,
+    restate the lemma at the goal's spelling (proof `rw [orig]; rfl`) rather than rewriting the object in the
+    goal: `rw [show X = Y from rfl]` fails with "motive is not type correct" when the goal already mixes spellings.
+  - Watch for: seamcheck's `weak_markers` (and the dashboard erw count) match `\berw\b` anywhere in the
+    declaration body, comments included — reword prose that mentions the tactic or the site keeps counting.
+  - Measured: seamcheck on this module alone takes ~4 min (`--cache none`), dominated by the uncaptured
+    leaf's 38 s minimisation attempt plus the `.default` heartbeat timeout; budget for it.

@@ -50,8 +50,9 @@ with definitional seams between the presentations of the same object (`(csHomCon
 `backward.isDefEq.respectTransparency` these seams make `rw`/`simp` fail even on syntactically
 present patterns (the target is not type-correct at `instances` transparency); the proof therefore
 runs with `backward.isDefEq.respectTransparency false` (as the residual theorem itself does).  The
-two seams the source crossed with `erw` are now crossed by plain `rw` with lemmas stated at the
-goal's own spelling: `coindHomDuality_eq_tensorIndTransport_barResolution` (the coind Hom-duality
+two seams the source crossed with default-transparency rewrites are now crossed by plain `rw`
+with lemmas stated at the goal's own spelling:
+`coindHomDuality_eq_tensorIndTransport_barResolution` (the coind Hom-duality
 component with its `coinvariantsTensorIndHom` factor at `(barResolution k G).complex.X n`) and the
 `linearYoneda`-level cancellation `hid'` (whose identity lands at the object spelling the goal
 already uses, so no `Functor.map_id` has to cross `res (X^∨)` vs `(res X)^∨`).  Hand-typed

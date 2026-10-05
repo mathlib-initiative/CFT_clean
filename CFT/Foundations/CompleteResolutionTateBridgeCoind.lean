@@ -179,6 +179,24 @@ lemma resCoindYonedaIso_naturality {H : Subgroup G} {B C : Rep k ↥H} (f : B �
   -- Reduce to `homEquiv_naturality_right` of `resCoindAdjunction`.
   exact ((Rep.resCoindAdjunction k H.subtype).homEquiv_naturality_right φ f).symm
 
+/-- **Degreewise formula for `tateComplexCoindHomIso`.**  In degree `i` the coinduced
+bridge is the standard bridge `tateComplexStandardHomIso (coind B)` followed by the inverse
+`Res ⊣ Coind` Hom-equivalence `(resCoindYonedaIso B).inv` at `X_i(G)`.  Each step is an explicit
+term (`Iso.trans_hom`, `HomologicalComplex.comp_f`, `NatIso.mapHomologicalComplex_inv_app_f`):
+the `simp` forms of these lemmas do not fire across the `ComplexShape.up ℤ` /
+`(ComplexShape.down ℤ).symm` Hom-instance mismatch.
+-- blueprint.tex foundations:restr-complete (Lemma 1.19) -/
+theorem tateComplexCoindHomIso_hom_f {H : Subgroup G} [Fintype ↥H] (B : Rep k ↥H) (i : ℤ) :
+    (tateComplexCoindHomIso B).hom.f i =
+      (tateComplexStandardHomIso (Rep.coind H.subtype B : Rep.{u, u, u} k G)).hom.f i ≫
+        (resCoindYonedaIso B).inv.app ((completeStandardResolution k G).complex.op.X i) :=
+  (congrArg (fun t => HomologicalComplex.Hom.f t i) (Iso.trans_hom _ _)).trans
+    ((HomologicalComplex.comp_f _ _ i).trans (congrArg (_ ≫ ·)
+      ((congrArg (fun t => HomologicalComplex.Hom.f t i)
+        ((Iso.symm_hom _).trans (Iso.app_inv _ _))).trans
+        (NatIso.mapHomologicalComplex_inv_app_f (resCoindYonedaIso B)
+          (ComplexShape.down ℤ).symm ((completeStandardResolution k G).complex.op) i))))
+
 /-- **Naturality of `tateComplexCoindHomIso` in the coefficient `H`-module.**
 Packages the coinduced Tate/restricted-Hom chain isomorphism as natural in the
 coefficient `H`-module `B`.  For `f : B ⟶ C` the chain-level square commutes.
@@ -204,6 +222,10 @@ theorem tateComplexCoindHomIso_naturality {H : Subgroup G} [Fintype ↥H]
   -- `NatTrans.mapHomologicalComplex`.  Every degreewise unfolding (`comp_f`,
   -- `mapHomologicalComplex_app_f`, `NatIso.mapHomologicalComplex_inv_app_f`) is an explicit
   -- term, so the final assembly never unfolds `NatTrans/NatIso.mapHomologicalComplex`.
+  -- Length (~45 lines): necessary — no `simp`/`rw` normalisation fires across the
+  -- `up ℤ`/`(down ℤ).symm` Hom-instance mismatch, so each degreewise step is a term; the
+  -- reusable piece is extracted as `tateComplexCoindHomIso_hom_f`; the construction is not
+  -- at fault (the shape mismatch is Mathlib's `linearYoneda` Hom-complex convention).
   apply HomologicalComplex.hom_ext
   intro i
   -- Degreewise naturality of the standard bridge at `coind f`, with both composites
@@ -229,23 +251,14 @@ theorem tateComplexCoindHomIso_naturality {H : Subgroup G} [Fintype ↥H]
               ((completeStandardResolution k G).complex.op.X i) := by
     rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
     exact keyi.symm
-  -- Degree-`i` component of `tateComplexCoindHomIso`, split explicitly.
-  have hiso (D : Rep k ↥H) : (tateComplexCoindHomIso D).hom.f i =
-      (tateComplexStandardHomIso (Rep.coind H.subtype D : Rep.{u, u, u} k G)).hom.f i ≫
-        (resCoindYonedaIso D).inv.app ((completeStandardResolution k G).complex.op.X i) :=
-    (congrArg (fun t => HomologicalComplex.Hom.f t i) (Iso.trans_hom _ _)).trans
-      ((HomologicalComplex.comp_f _ _ i).trans (congrArg (_ ≫ ·)
-        ((congrArg (fun t => HomologicalComplex.Hom.f t i)
-          ((Iso.symm_hom _).trans (Iso.app_inv _ _))).trans
-          (NatIso.mapHomologicalComplex_inv_app_f (resCoindYonedaIso D)
-            (ComplexShape.down ℤ).symm ((completeStandardResolution k G).complex.op) i))))
   simp only [Iso.app_inv] at keyinv
   -- Term-mode assembly.
   exact (HomologicalComplex.comp_f _ _ i).trans
-    ((congrArg (_ ≫ ·) (hiso C)).trans ((Category.assoc _ _ _).symm.trans
+    ((congrArg (_ ≫ ·) (tateComplexCoindHomIso_hom_f C i)).trans
+      ((Category.assoc _ _ _).symm.trans
       ((congrArg (· ≫ _) stdi').trans ((Category.assoc _ _ _).trans
         ((congrArg (_ ≫ ·) keyinv).trans ((Category.assoc _ _ _).symm.trans
-          ((congrArg (· ≫ _) (hiso B)).symm.trans
+          ((congrArg (· ≫ _) (tateComplexCoindHomIso_hom_f B i)).symm.trans
             ((HomologicalComplex.comp_f _ _ i).trans
               (congrArg (_ ≫ ·) (NatTrans.mapHomologicalComplex_app_f
                 ((linearYoneda k (Rep k ↥H)).map f) (ComplexShape.down ℤ).symm

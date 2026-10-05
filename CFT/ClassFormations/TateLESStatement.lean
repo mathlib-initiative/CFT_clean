@@ -172,6 +172,52 @@ private theorem middleSquareLeg {C : Type*} [Category C]
     _ = g ≫ fa'' ≫ ri₃ ≫ π₃ := by rw [hπ3]
     _ = (g ≫ fa'' ≫ ri₃) ≫ π₃ := by simp only [Category.assoc]
 
+omit [TotallyDisconnectedSpace G] in
+/-- The cofinality iso `unFlexibilityLimitRestrictedIso` read through a limit projection:
+its inverse followed by the `V`-projection is the flexibility-limit projection at `V.obj`.
+The inverse-side form of `unFlexibilityLimitRestrictedIso_hom_π`, consumed by the square
+legs of `tateLESAMiddleIso`, `tateLESA''Iso` and `tateLESA''ZeroIso`. -/
+private theorem flexRestrictedInv_π {B : Rep k G} (F : UNFlexibleFamily B) (m : ℤ)
+    (hm : m ≤ -1) (V : (unNormImageSurjProperty A A'' j).FullSubcategory) :
+    (unFlexibilityLimitRestrictedIso A'' j h F m hm).inv
+        ≫ limit.π ((unNormImageSurjProperty A A'' j).ι ⋙ F.flexibilityDiagram m hm) V
+      = F.flexibilityLimitπ m hm V.obj := by
+  rw [Iso.inv_comp_eq]
+  exact (unFlexibilityLimitRestrictedIso_hom_π A'' j h F m hm V).symm
+
+/-- The `j`-side square leg shared by `tateLESAMiddleIso` and `tateLESA''Iso`, tested
+against the limit projection at `V`: `tateProfiniteMap j` is `limMap unTateMiddlej` through
+the flexibility + cofinality term isos (`middleSquareLeg` +
+`tateProfiniteMap_comp_flexibilityLimitπ_bridge`). -/
+private theorem jSquareLeg (n : ℤ) (hn : n ≤ -1)
+    (V : (unNormImageSurjProperty A A'' j).FullSubcategory) :
+    (((flexibility hA (univNormFamily A) (fun V => layerUniversalNorms_isClosed hA V) hn).hom ≫
+        (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A) n hn).inv) ≫
+        limMap (unTateMiddlej A A'' j n hn)) ≫ limit.π (unTateMiddleF₃ A A'' j n hn) V =
+      (tateProfiniteMap A A'' j n ≫
+        (flexibility hA'' (univNormFamily A'')
+          (fun V => layerUniversalNorms_isClosed hA'' V) hn).hom ≫
+        (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A'') n hn).inv) ≫
+        limit.π (unTateMiddleF₃ A A'' j n hn) V :=
+  middleSquareLeg
+    (tateProfiniteMap A A'' j n)
+    (flexibility hA (univNormFamily A) (fun V => layerUniversalNorms_isClosed hA V) hn).hom
+    (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A) n hn).inv
+    (limMap (unTateMiddlej A A'' j n hn))
+    (limit.π (unTateMiddleF₂ A A'' j n hn) V)
+    ((unTateMiddlej A A'' j n hn).app V)
+    (limit.π (unTateMiddleF₃ A A'' j n hn) V)
+    (flexibility hA'' (univNormFamily A'') (fun V => layerUniversalNorms_isClosed hA'' V) hn).hom
+    (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A'') n hn).inv
+    ((unUnivNormFamily A).flexibilityLimitπ n hn V.obj)
+    ((unUnivNormFamily A'').flexibilityLimitπ n hn V.obj)
+    ((tateCohomologyFunctor n).map (unNormImageRepHom A A'' j V.obj))
+    (limMap_π (unTateMiddlej A A'' j n hn) V)
+    (flexRestrictedInv_π j h (unUnivNormFamily A) n hn V)
+    (flexRestrictedInv_π j h (unUnivNormFamily A'') n hn V)
+    (unTateMiddlej_app A A'' j n hn V)
+    (tateProfiniteMap_comp_flexibilityLimitπ_bridge A A'' j hA hA'' n hn V.obj)
+
 include hexact hmono hA' hA hA'' hi hj h in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Middle-node profinite ≅ limit identification** (`cf:tate-les-lc`(i),
@@ -188,6 +234,11 @@ general-degree residual analogue on the `i`-side). -/
 -- blueprint.tex cf:tate-les-lc (i) (middle-node profinite/limit iso, n ≤ -1)
 noncomputable def tateLESAMiddleIso (n : ℤ) (hn : n ≤ -1) :
     tateLESComplexA i j hij n ≅ tateLESAMiddleLimitComplex i j hij hexact hmono n hn := by
+  -- Length (~50 lines): the bulk is explicit arguments to the abstract combinators
+  -- (`middleSquareLeg`, `jSquareLeg`, `flexRestrictedInv_π`, extracted here so the
+  -- cross-family defeqs unify once at `exact`). Further shortening would need a
+  -- bundled "flexibility + cofinality" term-iso definition; not a wrong construction.
+  -- Strategy is the direct `ShortComplex.isoMk` route, not circular.
   -- The iso genuinely depends on the level-compactness / continuity hypotheses
   -- (the term isos are built from `flexibility`, defined only for level-compact
   -- modules), so they are carried in the signature.
@@ -215,18 +266,8 @@ noncomputable def tateLESAMiddleIso (n : ℤ) (hn : n ≤ -1) :
     -- `limMap unTateMiddleι`.  Test after every projection `limit.π F₂ V`.
     apply limit.hom_ext
     intro V
-    have hπ1 : (unFlexibilityLimitRestrictedIso A'' j h
-            (unResidualFamily A' A A'' i j hij) n hn).inv
-          ≫ limit.π (unTateMiddleF₁ A' A A'' i j hij n hn) V
-        = (unResidualFamily A' A A'' i j hij).flexibilityLimitπ n hn V.obj := by
-      rw [Iso.inv_comp_eq]
-      exact (unFlexibilityLimitRestrictedIso_hom_π A'' j h
-        (unResidualFamily A' A A'' i j hij) n hn V).symm
-    have hπ2 : (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A) n hn).inv
-          ≫ limit.π (unTateMiddleF₂ A A'' j n hn) V
-        = (unUnivNormFamily A).flexibilityLimitπ n hn V.obj := by
-      rw [Iso.inv_comp_eq]
-      exact (unFlexibilityLimitRestrictedIso_hom_π A'' j h (unUnivNormFamily A) n hn V).symm
+    have hπ1 := flexRestrictedInv_π j h (unResidualFamily A' A A'' i j hij) n hn V
+    have hπ2 := flexRestrictedInv_π j h (unUnivNormFamily A) n hn V
     exact middleSquareLeg
       (tateProfiniteMap A' A i n)
       (flexibility hA' (flexibleFamilyResidual A' A A'' i j hij hexact hmono) hcl' hn).hom
@@ -250,33 +291,7 @@ noncomputable def tateLESAMiddleIso (n : ℤ) (hn : n ≤ -1) :
     -- `limMap unTateMiddlej`.  Test after every projection `limit.π F₃ V`.
     apply limit.hom_ext
     intro V
-    have hπ2 : (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A) n hn).inv
-          ≫ limit.π (unTateMiddleF₂ A A'' j n hn) V
-        = (unUnivNormFamily A).flexibilityLimitπ n hn V.obj := by
-      rw [Iso.inv_comp_eq]
-      exact (unFlexibilityLimitRestrictedIso_hom_π A'' j h (unUnivNormFamily A) n hn V).symm
-    have hπ3 : (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A'') n hn).inv
-          ≫ limit.π (unTateMiddleF₃ A A'' j n hn) V
-        = (unUnivNormFamily A'').flexibilityLimitπ n hn V.obj := by
-      rw [Iso.inv_comp_eq]
-      exact (unFlexibilityLimitRestrictedIso_hom_π A'' j h (unUnivNormFamily A'') n hn V).symm
-    exact middleSquareLeg
-      (tateProfiniteMap A A'' j n)
-      (flexibility hA (univNormFamily A) (fun V => layerUniversalNorms_isClosed hA V) hn).hom
-      (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A) n hn).inv
-      (limMap (unTateMiddlej A A'' j n hn))
-      (limit.π (unTateMiddleF₂ A A'' j n hn) V)
-      ((unTateMiddlej A A'' j n hn).app V)
-      (limit.π (unTateMiddleF₃ A A'' j n hn) V)
-      (flexibility hA'' (univNormFamily A'') (fun V => layerUniversalNorms_isClosed hA'' V) hn).hom
-      (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A'') n hn).inv
-      ((unUnivNormFamily A).flexibilityLimitπ n hn V.obj)
-      ((unUnivNormFamily A'').flexibilityLimitπ n hn V.obj)
-      ((tateCohomologyFunctor n).map (unNormImageRepHom A A'' j V.obj))
-      (limMap_π (unTateMiddlej A A'' j n hn) V)
-      hπ2 hπ3
-      (unTateMiddlej_app A A'' j n hn V)
-      (tateProfiniteMap_comp_flexibilityLimitπ_bridge A A'' j hA hA'' n hn V.obj)
+    exact jSquareLeg j hA hA'' h n hn V
 
 include hexact hmono hA' hA hA'' hi hj h in
 /-- **Level-compact Tate LES, exactness at `Θⁿ(G,A)` — negative range** (blueprint
@@ -630,6 +645,9 @@ noncomputable def tateLESA''Iso (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1) :
         (limMap (unTateδLeg A' A A'' i j hij hexact hmono n hn hn1))
         (CFT.ProfiniteCohomology.limMap_comp_eq_zero' _ _
           (unTateQuot_comp_zero A' A A'' i j hij hexact hmono n hn hn1)) := by
+  -- Length (~55 lines): the `j`-side square is the shared `jSquareLeg`; the `δ`-side is
+  -- reduced to the abstract `deltaSquareLeg`/`deltaLeg` combinators and the remaining
+  -- lines are their explicit arguments. Nothing further to extract; strategy is direct.
   refine ShortComplex.isoMk
     ((flexibility hA (univNormFamily A)
         (fun V => layerUniversalNorms_isClosed hA V) hn).trans
@@ -646,33 +664,7 @@ noncomputable def tateLESA''Iso (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1) :
     -- `j`-side square: identical to the `sqj` square of `tateLESAMiddleIso`.
     apply limit.hom_ext
     intro V
-    have hπ2 : (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A) n hn).inv
-          ≫ limit.π (unTateMiddleF₂ A A'' j n hn) V
-        = (unUnivNormFamily A).flexibilityLimitπ n hn V.obj := by
-      rw [Iso.inv_comp_eq]
-      exact (unFlexibilityLimitRestrictedIso_hom_π A'' j h (unUnivNormFamily A) n hn V).symm
-    have hπ3 : (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A'') n hn).inv
-          ≫ limit.π (unTateMiddleF₃ A A'' j n hn) V
-        = (unUnivNormFamily A'').flexibilityLimitπ n hn V.obj := by
-      rw [Iso.inv_comp_eq]
-      exact (unFlexibilityLimitRestrictedIso_hom_π A'' j h (unUnivNormFamily A'') n hn V).symm
-    exact middleSquareLeg
-      (tateProfiniteMap A A'' j n)
-      (flexibility hA (univNormFamily A) (fun V => layerUniversalNorms_isClosed hA V) hn).hom
-      (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A) n hn).inv
-      (limMap (unTateMiddlej A A'' j n hn))
-      (limit.π (unTateMiddleF₂ A A'' j n hn) V)
-      ((unTateMiddlej A A'' j n hn).app V)
-      (limit.π (unTateMiddleF₃ A A'' j n hn) V)
-      (flexibility hA'' (univNormFamily A'') (fun V => layerUniversalNorms_isClosed hA'' V) hn).hom
-      (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A'') n hn).inv
-      ((unUnivNormFamily A).flexibilityLimitπ n hn V.obj)
-      ((unUnivNormFamily A'').flexibilityLimitπ n hn V.obj)
-      ((tateCohomologyFunctor n).map (unNormImageRepHom A A'' j V.obj))
-      (limMap_π (unTateMiddlej A A'' j n hn) V)
-      hπ2 hπ3
-      (unTateMiddlej_app A A'' j n hn V)
-      (tateProfiniteMap_comp_flexibilityLimitπ_bridge A A'' j hA hA'' n hn V.obj)
+    exact jSquareLeg j hA hA'' h n hn V
   case sqδ =>
     -- `δ`-side square: identify `tateδLES` with `tateδLESNeg` (its explicit composite)
     -- via `deltaSquareLeg`, cancelling the target flexibility / cofinality isos.
@@ -682,11 +674,7 @@ noncomputable def tateLESA''Iso (n : ℤ) (hn : n ≤ -1) (hn1 : n + 1 ≤ -1) :
         = limit.lift _ (unSurjColumnδCone A' A A'' i j hij hexact hmono n hn hn1) := by
       apply limit.hom_ext
       intro V
-      have hpre : (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A'') n hn).inv
-            ≫ limit.π (unTateMiddleF₃ A A'' j n hn) V
-          = (unUnivNormFamily A'').flexibilityLimitπ n hn V.obj := by
-        rw [Iso.inv_comp_eq]
-        exact (unFlexibilityLimitRestrictedIso_hom_π A'' j h (unUnivNormFamily A'') n hn V).symm
+      have hpre := flexRestrictedInv_π j h (unUnivNormFamily A'') n hn V
       exact deltaLeg
         (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A'') n hn).inv
         (limMap (unTateδLeg A' A A'' i j hij hexact hmono n hn hn1))
@@ -772,6 +760,10 @@ noncomputable def tateLESA''ZeroIso :
         (limMap (unSnakeδFactoredNatTrans A' A A'' i j hij hexact hmono))
         (CFT.ProfiniteCohomology.limMap_comp_eq_zero' _ _
           (unTateA''Zero_comp_zero A' A A'' i j hij hexact hmono)) := by
+  -- Length (~55 lines): mostly explicit combinator arguments (`middleSquareLeg`) and the
+  -- `δ`-side `simp only` unfolding chain. `jSquareLeg` does not apply verbatim: the
+  -- middle term iso here is `tateδZeroSnakeSourceIso`, not the generic flexibility iso.
+  -- Strategy is direct (`ShortComplex.isoMk`), not circular.
   haveI := unNormImageSurjProperty_ι_initial A A'' j h
   refine ShortComplex.isoMk
     ((flexibility hA (univNormFamily A)
@@ -789,12 +781,7 @@ noncomputable def tateLESA''ZeroIso :
     -- `j`-side square: identical to `tateLESA''Iso`'s `sqj` at `n = -1`.
     apply limit.hom_ext
     intro V
-    have hπ2 : (unFlexibilityLimitRestrictedIso A'' j h (unUnivNormFamily A) (-1) (by norm_num)).inv
-          ≫ limit.π (unTateA''ZeroF₁ A A'' j) V
-        = (unUnivNormFamily A).flexibilityLimitπ (-1) (by norm_num) V.obj := by
-      rw [Iso.inv_comp_eq]
-      exact (unFlexibilityLimitRestrictedIso_hom_π A'' j h (unUnivNormFamily A) (-1)
-        (by norm_num) V).symm
+    have hπ2 := flexRestrictedInv_π j h (unUnivNormFamily A) (-1) (by norm_num) V
     have hπ3 : (Functor.Initial.limitIso (unNormImageSurjProperty A A'' j).ι
             ((univNormFamily A'').flexibilityDiagram (-1) (le_refl (-1)))).inv
           ≫ limit.π (unTateA''ZeroF₂ A A'' j) V

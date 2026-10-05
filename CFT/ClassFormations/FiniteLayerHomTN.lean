@@ -86,6 +86,11 @@ noncomputable def homFixedRepIso {k : Type} [CommRing k] (A C : Rep k G)
     Rep.quotientToInvariants ((Rep.ihom A).obj C) (U : Subgroup G) ≅
       (Rep.ihom (Rep.quotientToInvariants A (U : Subgroup G))).obj
         (Rep.quotientToInvariants C (U : Subgroup G)) := by
+  -- Length (~45 lines): necessary — `Rep.mkIso` needs the full `LinearEquiv` (two maps with
+  -- their `U`-fixedness proofs, linearity, two inverse laws) plus the `G ⧸ U`-equivariance.
+  -- No general lemma to extract: Mathlib has no `Hom(A,C)^U ≅ Hom(A^U, C^U)` for trivially
+  -- acting `U`, and the construction is built in place for the instance reason given above.
+  -- Strategy is direct (no circularity).
   refine Rep.mkIso (Representation.Equiv.mk ?_ ?_)
   · -- underlying ℤ-linear equivalence `Hom(A,C)^U ≃ₗ Hom(A^U, C^U)`
     exact
@@ -183,6 +188,12 @@ theorem finite_homFixedLayer (A : Rep ℤ G) [Module.Finite ℤ A] [Module.Free 
     (htriv : ∀ (u : (U : Subgroup G)) (a : A), A.ρ (u : G) a = a) :
     Finite ((_root_.tateCohomologyFunctor i).obj
       (Rep.quotientToInvariants ((Rep.ihom A).obj C) (U : Subgroup G))) := by
+  -- Length (~55 lines, half of it comments): necessary — the f.g./torsion-free/free
+  -- transfer to `A^U` must cross the `A.hV2` vs `AddCommGroup.toIntModule` module diamond
+  -- (TechDebt Part I §8; `tasks/sources/BUMP.md` §A.1) at each step. A lemma "invariants of a
+  -- f.g. free `Rep ℤ` are f.g. free" could be extracted if a second consumer appears; today
+  -- this is the only one. The strategy (transport `tn_nakayama_tate_finite` across
+  -- `homFixedRepIso`) is direct, not circular.
   have _ := hA
   classical
   have : (U : Subgroup G).Normal := U.isNormal'

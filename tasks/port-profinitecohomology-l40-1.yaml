@@ -122,6 +122,8 @@ notes: |
   layerContAgreementIso_groupCohomologyδ_eq_contδ_gen …`) elaborates under `with_implicit`, and is now written so
   in the source; the earlier steps are `simp only`/`rw` with plain lemmas. So both rows are checker timeouts, not
   default seams.
+  Worker gate on the final Lean (.lake/gate-r3.log): GATE PASS — hidden ours 0, declared ours 0, hb-recheck OK 5,
+  the same 2 undecided ours-blocked rows listed (not failing).
   Docs: conjQuotientRepresentation / conjRepresentation / layerInfResRight{Obj,USide}Iso verdicts now say
   contLayerIso_inv_comp_forget_continuousLayerRes stopped being a seam in session 4; invariantsLinearEquivCongr has
   its own reason; stale "deferred" comments fixed.

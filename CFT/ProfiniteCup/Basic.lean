@@ -1013,6 +1013,11 @@ level-`U` coprojection on the positive factor equals the level-`U` cup product
 postcomposed with the level-`U` coprojection into the target. This pins the
 morphism down; bare existence would be trivially satisfied by the zero map. -/
 
+-- `respectTransparency.types`: upstream seam. Unfolding `tateCohomologyIsoNormQuotient` /
+-- `tateCohomologyZeroIso` exposes `homologyIsoSc'` on `(tateComplex A).homology 0`, which is the
+-- declared `tateCohomology A 0 = (tateCohomologyFunctor 0).obj A` only by unfolding Mathlib's
+-- plain `def tateCohomologyFunctor` (no `obj` API upstream); the later chase crosses Mathlib's
+-- `ofHasKernelOfHasCokernel` / `moduleCatLeftHomologyData` carriers the same way.
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Morphism-level presentation compatibility** (the residual core of
 `tateH0Class_eq_tateZeroπ`).  The `H⁰ ↠ Ĥ⁰` surjection of the *cokernel*
@@ -1067,13 +1072,18 @@ theorem tateH0ToTateZero_comp_tateCohomologyZeroIso_hom (A : Rep k G) :
     -- naturality to peel down to the kernel inclusion of `tateSC0 A`.
     simp only [ShortComplex.moduleCatCyclesIso_hom_i, ShortComplex.cyclesMap_i,
       tateComplexScZeroIso, ShortComplex.isoMk_hom_τ₂, Category.assoc]
-    have hci : (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).cyclesIso.inv ≫
-        (tateSC0 A).iCycles = kernel.ι (tateSC0 A).g :=
-      (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel
-          (tateSC0 A)).cyclesIso_inv_comp_iCycles
-    -- `erw`: `rw` cannot find `cyclesIso.inv ≫ iCycles` — the goal is not type-correct at
-    -- `.implicit` (the `cyclesIso.inv` codomain is `(tateSC0 A).cycles` only up to unfolding).
-    erw [reassoc_of% hci, ← CFT.Foundations.tateKer0Iso_hom_subtype, Iso.inv_hom_id_assoc]
+    -- `hci` is stated in the goal's spelling: the goal composes `cyclesIso.inv` after
+    -- `(tateKer0Iso A).inv : _ ⟶ kernel (tateSC0 A).g`, i.e. at the object `kernel _`, whereas
+    -- Mathlib's `cyclesIso_inv_comp_iCycles` composes it at `(ofHasKernelOfHasCokernel _).K`
+    -- (equal to `kernel _` only by unfolding Mathlib's `ofHasKernelOfHasCokernel`). With the
+    -- whole prefix and suffix fixed, plain `rw [hci]` matches syntactically.
+    have hci : (tateKer0Iso A).inv ≫
+        (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).cyclesIso.inv ≫
+        (tateSC0 A).iCycles ≫ (groupCohomology.cochainsIso₀ A).hom =
+          (tateKer0Iso A).inv ≫ kernel.ι (tateSC0 A).g ≫ (groupCohomology.cochainsIso₀ A).hom :=
+      (tateKer0Iso A).inv ≫= (reassoc_of% (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel
+          (tateSC0 A)).cyclesIso_inv_comp_iCycles) _
+    rw [hci, ← CFT.Foundations.tateKer0Iso_hom_subtype, Iso.inv_hom_id_assoc]
     -- RHS: the recasting followed by the kernel inclusion is `A^G ↪ A.V`.
     apply ModuleCat.hom_ext; ext x; rfl
   -- Rewrite the homology-API tail down to concrete quotient maps.
@@ -1081,16 +1091,29 @@ theorem tateH0ToTateZero_comp_tateCohomologyZeroIso_hom (A : Rep k G) :
   simp only [Iso.trans_inv, Iso.symm_inv, ShortComplex.homologyMapIso_hom, Category.assoc]
   rw [show cokernel.π (kernel.lift (tateSC0 A).g (tateSC0 A).f (tateSC0 A).zero)
         = (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).π from rfl]
-  -- `erw`: the goal is not type-correct at `.implicit` (the homology objects of `tateSC0 A`
-  -- and of its `ofHasKernelOfHasCokernel` data agree only by unfolding), so `rw` finds no match.
-  erw [ShortComplex.LeftHomologyData.π_comp_leftHomologyIso_inv_assoc]
-  have hfold : (tateSC0 A).leftHomologyπ ≫ (tateSC0 A).leftHomologyIso.hom
-      = (tateSC0 A).homologyπ := rfl
-  rw [reassoc_of% hfold, ShortComplex.homologyπ_naturality_assoc,
-    ShortComplex.π_moduleCatCyclesIso_hom_assoc]
-  -- `erw`: the quotient-equivalence factor's domain `ker d₀₁ ⧸ range` matches the cycles object
-  -- only by unfolding (the goal is not type-correct at `.implicit`), so `rw` misses `hP`.
-  erw [reassoc_of% hP]
+  -- The goal composes `(ofHasKernelOfHasCokernel _).π` at the object `kernel _` (the codomain
+  -- of `(tateKer0Iso A).inv`), which is its domain `.K` only by unfolding Mathlib's
+  -- `ofHasKernelOfHasCokernel`; no pattern with a metavariable tail matches it at `.implicit`.
+  -- `hπ` packages Mathlib's `π_comp_leftHomologyIso_inv` and `homologyπ_comp_leftHomologyIso_inv`
+  -- with the `(tateKer0Iso A).inv` prefix, and is applied by `Eq.trans` (unification at the
+  -- declared `respectTransparency.types` level, the seam this theorem already declares).
+  have hπ : ∀ {Z : ModuleCat k} (r : (tateSC0 A).homology ⟶ Z),
+      (tateKer0Iso A).inv ≫ (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).π ≫
+        (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).leftHomologyIso.inv ≫
+          (tateSC0 A).leftHomologyIso.hom ≫ r =
+      (tateKer0Iso A).inv ≫
+        (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).cyclesIso.inv ≫
+          (tateSC0 A).homologyπ ≫ r := fun r =>
+    (tateKer0Iso A).inv ≫= ((reassoc_of% (ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel
+        (tateSC0 A)).π_comp_leftHomologyIso_inv) _).trans
+      ((ShortComplex.LeftHomologyData.ofHasKernelOfHasCokernel (tateSC0 A)).cyclesIso.inv ≫= by
+        rw [← ShortComplex.homologyπ_comp_leftHomologyIso_inv_assoc, Iso.inv_hom_id_assoc])
+  refine (hπ _).trans ?_
+  rw [ShortComplex.homologyπ_naturality_assoc, ShortComplex.π_moduleCatCyclesIso_hom_assoc]
+  -- Mathlib's `π_moduleCatCyclesIso_hom` leaves `moduleCatLeftHomologyData.π` (codomain `.H`)
+  -- composed with the quotient equivalence on `ker d₀₁ ⧸ range` (equal to `.H` only by
+  -- unfolding Mathlib's `moduleCatLeftHomologyData`), so `hP` is applied by `Eq.trans`.
+  refine ((reassoc_of% hP) _).trans ?_
   -- Now both projections compose to `mkQ`.
   apply ModuleCat.hom_ext
   ext x

@@ -71,7 +71,10 @@ notes: |
     augRestrictedCocycle, tateClassOfCocycle, trivRightPairingRes, nakayamaPairing, nakayamaPairingRes.
     API lemmas: `inv_eq_comp_apply` (inv), `tnTargetIso_hom` (tnTargetIso); equation-lemma rewrites for
     Foundations.resTopCompIso / tateCohomologyResTopIso; cited verdicts isClassModule_iff, isFundamentalClass_iff,
-    `rw [TwoConsecutiveDegreesHypothesis]`, Cup.pull_apply.  Result: hidden ours 0, declared ours 0.
+    `rw [TwoConsecutiveDegreesHypothesis]`, Cup.pull_apply, new `homDimShiftIso_inv_hom_apply`.  Result: hidden ours 0.
+    One declared seam: `nakayamaPairing_shift_fold` (uncaptured; superset needs tateCup [difficult], splittingAug,
+    splittingIncl, splittingInclMap'), marker on a `focus`-scoped `have`, annotation
+    `CFT.TateNakayama.Theorem::backward.isDefEq.respectTransparency=false::nakayamaPairing_shift_fold`.
   - 11 of 12 `respectTransparency.types false` flags were dead (removed); the one on inv_tateRes_class is load-bearing.
     Both `maxHeartbeats 400000` dropped (compile at 150000 after the erw sweep and tags).
   - erw: sweep_erw demoted 9 of 12, one `conv_rhs => erw [Category.assoc]` deleted outright; 2 kept with site comments
@@ -88,5 +91,8 @@ notes: |
     irrelevance) — that is the whole fix (rfl-api bucket).
   - Watch for the sigdiff map being a raw-text substitution: a retired-application spelling that is line-broken in
     port-source needs a key with the exact newline + indentation (`restrictedShortComplex_shortExact\n        (…) H`).
+  - Watch for `set_option … in` inside a tactic proof: unparenthesised it covers the REST of the block (it broke later
+    `rw`s here), and seamcheck only reads a marker at line start (`^\s*set_option`), so `(set_option … in tac)` is
+    invisible to it; `focus` + an indented `set_option … in` + one tactic is both scoped and seen as declared.
   - Next time a `set_option maxHeartbeats` sits on a proof with `erw`s, run `sweep_erw.py run --files <exact path>`
     (~5 min) first: after the demotions the budget dropped below the default here.

@@ -70,7 +70,6 @@ theorem res_naturality {A A' : Rep k G} (φ : A ⟶ A') (H : Subgroup G) (n : �
   rw [res, res, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
   exact groupCohomology.map_congr (by ext x; rfl) (by ext x; rfl) n
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of inflation in `A`.** A morphism `φ : A ⟶ A'` of `G`-modules
 induces a commuting square with `inf^{G/H}_G`, where the coefficient side uses the
 functor `quotientToInvariantsFunctor H : Rep k G ⥤ Rep k (G/H)` sending `φ` to the
@@ -82,9 +81,13 @@ theorem inf_naturality {A A' : Rep k G} (φ : A ⟶ A') (H : Subgroup G) [H.Norm
     (n : ℕ) :
     groupCohomology.map (MonoidHom.id (G ⧸ H))
         ((Rep.quotientToInvariantsFunctor (k := k) H).map φ) n ≫ inf A' H n =
-      inf A H n ≫ groupCohomology.map (MonoidHom.id G) φ n := by
-  rw [inf, inf, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  exact groupCohomology.map_congr (by ext x; rfl) (by ext x; rfl) n
+      inf A H n ≫ groupCohomology.map (MonoidHom.id G) φ n :=
+  -- Term mode: `rw [← groupCohomology.map_comp]` refuses this goal, whose
+  -- `groupCohomology.map (MonoidHom.id _) ((quotientToInvariantsFunctor H).map φ)` is
+  -- type-correct only after Mathlib's `quotientToInvariantsFunctor`/`Rep.res` unfold.
+  (groupCohomology.map_comp _ _ _ _ n).symm.trans
+    ((groupCohomology.map_congr (by ext x; rfl) (by ext x; rfl) n).trans
+      (groupCohomology.map_comp _ _ _ _ n))
 
 /-- **Naturality of conjugation in `A`.** A morphism `φ : A ⟶ A'` of `G`-modules
 induces a commuting square with `σ_* : Hⁿ(H, A|_H) → Hⁿ(σHσ⁻¹, A|_{σHσ⁻¹})`.
@@ -309,7 +312,6 @@ part of clause (5) needs a conjugation map on *quotient*-group cohomology — th
 subgroup-based `conj` cannot act on `Hⁿ(U/V, -)` — and is handled in the follow-up
 `foundations-9-1-1-2-1`; the `cor` part lives in `foundations-9-1-4`.) -/
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Conjugation commutes with restriction** (blueprint clause (5)).
 For subgroups `V ⊆ H ⊆ G` and `σ : G`, conjugation by `σ` sends the pair
 `V ⊆ H` to `σVσ⁻¹ ⊆ σHσ⁻¹`, and the induced square
@@ -332,12 +334,14 @@ theorem conj_res (A : Rep k G) {V H : Subgroup G} (hVH : V ≤ H) (σ : G) (n : 
         groupCohomology.map (Subgroup.inclusion (Subgroup.map_mono hVH))
           (𝟙 (Rep.res (conjSubgroup V σ).subtype A)) n =
       groupCohomology.map (Subgroup.inclusion hVH)
-          (𝟙 (Rep.res V.subtype A)) n ≫ conj A V σ n := by
-  rw [conj, conj, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
-  refine groupCohomology.map_congr ?_ ?_ n
-  · ext τ'
-    simp [Subgroup.coe_inclusion]
-  · ext x; rfl
+          (𝟙 (Rep.res V.subtype A)) n ≫ conj A V σ n :=
+  -- Term mode: `rw [← groupCohomology.map_comp]` refuses this goal, whose
+  -- `𝟙 (Rep.res (conjSubgroup V σ).subtype A)` is a map out of
+  -- `Rep.res (inclusion _) (Rep.res (conjSubgroup H σ).subtype A)` only after Mathlib's
+  -- `Rep.res` unfolds.
+  (groupCohomology.map_comp _ _ _ _ n).symm.trans
+    ((groupCohomology.map_congr (by ext τ'; simp [Subgroup.coe_inclusion]) (by ext x; rfl) n).trans
+      (groupCohomology.map_comp _ _ _ _ n))
 
 /-! ## `cor ∘ res = index` and `res ∘ cor = N_{G/H}` (`foundations:cor-res`)
 
@@ -699,7 +703,6 @@ theorem conj_shiftUp_δ_naturality (A : Rep k G) (H : Subgroup G) (σ : G) (n : 
             (n + 1) rfl :=
   (conj_comm_δ (shiftUpShortComplex_shortExact A) H σ n (n + 1) rfl).symm
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of the iterated dimension-shift connecting map under
 conjugation** (blueprint `foundations:conj`, Prop. 1.18, tex line 795; proof at
 tex line 816; dimension shift `foundations:dim-shift`, tex line 665).
@@ -721,11 +724,11 @@ theorem conj_shiftUpIter_δ_naturality (A : Rep k G) (H : Subgroup G) (σ : G) (
         = conj A H σ m ≫ (eqToHom (by rw [hm]) :
             groupCohomology (Rep.res (conjSubgroup H σ).subtype A) m ⟶
               groupCohomology (Rep.res (conjSubgroup H σ).subtype A) m') := by
-    intro m m' hm; subst hm; simp
+    intro m m' hm; exact (eqToHom_naturality (fun m => conj A H σ m) hm).symm
   induction p generalizing n with
   | zero =>
-    simp only [shiftUpIter_δ, shiftUpIter_zero, Nat.add_zero]
-    exact hcomm n (n + 0) (by omega)
+    rw [shiftUpIter_δ, shiftUpIter_δ]
+    exact hcomm n (n + 0) rfl
   | succ p ih =>
     -- Single-step naturality, with explicit type so the `ShortComplex.map`
     -- universe metavariables are pinned (an un-annotated `have` leaves them stuck).
@@ -1063,7 +1066,7 @@ theorem dcTerm_shiftUp_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G) (σ : 
         ≫ dcTerm U V A σ (n + 1)
       = dcTerm U V (shiftUp A) σ n
         ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A U) n (n + 1) rfl := by
-  simp only [dcTerm]
+  rw [dcTerm, dcTerm]
   have whisk : ∀ {P Q R S W : ModuleCat k} {u : P ⟶ Q} {v : Q ⟶ R} {w : P ⟶ S}
       {x : S ⟶ R} (t : R ⟶ W), u ≫ v = w ≫ x → u ≫ v ≫ t = w ≫ x ≫ t :=
     fun t s => (Category.assoc _ _ t).symm.trans
@@ -1079,7 +1082,6 @@ theorem dcTerm_shiftUp_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G) (σ : 
   exact (whisk _ (dcRes_shiftUp_δ_naturality U V A σ n)).trans
     (congrArg (fun m => _ ≫ m) e1)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Iterated δ-naturality of `dcTerm`.** The iterate `δ^p` commutes with
 `dcTerm`: `δ^p_V ≫ dcTerm(A)_{n+p} = dcTerm(A_p)_n ≫ δ^p_U`, where `A_p =
 shiftUpIter A p`. Proved by induction on `p` from the single step
@@ -1095,11 +1097,11 @@ theorem dcTerm_shiftUpIter_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G) (�
         = dcTerm U V A σ m ≫ (eqToHom (by rw [hm]) :
             groupCohomology (Rep.res U.subtype A) m
               ⟶ groupCohomology (Rep.res U.subtype A) m') := by
-    intro m m' hm; subst hm; simp
+    intro m m' hm; exact (eqToHom_naturality (fun m => dcTerm U V A σ m) hm).symm
   induction p generalizing n with
   | zero =>
-    simp only [shiftUpIter_δ, shiftUpIter_zero, Nat.add_zero]
-    exact hcomm n (n + 0) (by omega)
+    rw [shiftUpIter_δ, shiftUpIter_δ]
+    exact hcomm n (n + 0) rfl
   | succ p ih =>
     have step :
         groupCohomology.δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) V) n (n + 1) rfl
@@ -1185,7 +1187,6 @@ noncomputable def corRes (A : Rep.{u} k G) (U V : Subgroup G) [Fintype (G ⧸ V)
     (n : ℕ) : groupCohomology (Rep.res V.subtype A) n ⟶ groupCohomology (Rep.res U.subtype A) n :=
   cor A V n ≫ res A U n
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Iterated δ-naturality of `cor^V_G ∘ res^G_U`.** `δ^p_V ≫ corRes(A)_{n+p} =
 corRes(A_p)_n ≫ δ^p_U`, by induction on `p` from `corRes_shiftUp_δ_naturality`,
 mirroring `dcTerm_shiftUpIter_δ_naturality`. -/
@@ -1201,11 +1202,11 @@ theorem corRes_shiftUpIter_δ_naturality (A : Rep.{u} k G) (U V : Subgroup G)
           ≫ (eqToHom (by rw [hm]) :
               groupCohomology (Rep.res U.subtype A) m
                 ⟶ groupCohomology (Rep.res U.subtype A) m') := by
-    intro m m' hm; subst hm; simp
+    intro m m' hm; exact (eqToHom_naturality (fun m => corRes A U V m) hm).symm
   induction p generalizing n with
   | zero =>
-    simp only [shiftUpIter_δ, shiftUpIter_zero, Nat.add_zero]
-    exact hcomm n (n + 0) (by omega)
+    rw [shiftUpIter_δ, shiftUpIter_δ]
+    exact hcomm n (n + 0) rfl
   | succ p ih =>
     have step :
         groupCohomology.δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) V) n (n + 1) rfl
@@ -1213,7 +1214,7 @@ theorem corRes_shiftUpIter_δ_naturality (A : Rep.{u} k G) (U V : Subgroup G)
           = corRes (shiftUp (shiftUpIter A p)) U V n
             ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact (shiftUpIter A p) U) n
               (n + 1) rfl := by
-      simp only [corRes]
+      rw [corRes, corRes]
       exact corRes_shiftUp_δ_naturality (shiftUpIter A p) U V n
     rw [shiftUpIter_δ, shiftUpIter_δ]
     simp only [Category.assoc]
@@ -1252,7 +1253,7 @@ theorem res_cor_eq_sum_dcTerm (U V : Subgroup G) (A : Rep.{u} k G) [Fintype (G �
   have : Epi (shiftUpIter_δ A V 0 n) := shiftUpIter_δ_surjective A V n
   have natL := corRes_shiftUpIter_δ_naturality A U V 0 n
   have natR := dcTerm_sum_shiftUpIter_δ_naturality U V A 0 n
-  simp only [corRes] at natL
+  rw [corRes, corRes] at natL
   rw [res_cor_eq_sum_dcTerm_zero U V (shiftUpIter A n)] at natL
   rw [show n = 0 + n from (Nat.zero_add n).symm]
   refine (cancel_epi (shiftUpIter_δ A V 0 n)).1 ?_
@@ -1310,7 +1311,6 @@ theorem resCor_shiftUp_δ_naturality (A : Rep.{u} k G) (H : Subgroup G)
             (Category.assoc (res (shiftUp A) H n) (cor (shiftUp A) H n)
               (groupCohomology.δ (shiftUpShortComplex_shortExact A) n (n + 1) rfl)).symm)))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Iterated `δ`-naturality of `res ∘ cor`** (blueprint `foundations:cor-res`,
 Cor. 1.21; dimension shift `foundations:dim-shift`). The endomorphism
 `res^G_H ≫ cor^H_G` commutes with the whole-group iterated dimension-shift
@@ -1331,11 +1331,11 @@ theorem resCor_shiftUpIter_δ_naturality (A : Rep.{u} k G) (H : Subgroup G)
           ≫ (res A H m' ≫ cor A H m')
         = (res A H m ≫ cor A H m)
           ≫ (eqToHom (by rw [hm]) : groupCohomology A m ⟶ groupCohomology A m') := by
-    intro m m' hm; subst hm; simp
+    intro m m' hm; exact (eqToHom_naturality (fun m => res A H m ≫ cor A H m) hm).symm
   induction p generalizing n with
   | zero =>
-    simp only [shiftUpIter_δ_G, shiftUpIter_zero, Nat.add_zero]
-    exact hcomm n (n + 0) (by omega)
+    rw [shiftUpIter_δ_G]
+    exact hcomm n (n + 0) rfl
   | succ p ih =>
     have step :
         groupCohomology.δ (shiftUpShortComplex_shortExact (shiftUpIter A p)) n (n + 1) rfl
@@ -1886,9 +1886,6 @@ theorem infCorCochainMap_comp_inf (rep : Quotient (QuotientGroup.rightRel U) →
   rw [hequiv, harg, hval]
 
 include hVU in
-set_option backward.isDefEq.respectTransparency false in
--- maxHeartbeats override retired (hygiene-heartbeats-27-3): builds green at the
--- 200000 default; only the transparency toggle (out of scope) is retained.
 /-- **Building block (2): coset-reindexing of `cor` under `mk' V` on cohomology.**
 The cohomology-level crux behind clause (4): the corestriction over `U` (with
 coefficients pushed along `mk' V`) agrees with the corestriction over
@@ -1908,12 +1905,15 @@ theorem cor_comp_inf (rep : Quotient (QuotientGroup.rightRel U) → G)
   rw [← homologyMap_corCochainMap' (A.quotientToInvariants V) (infCorRepBar V U hVU rep)
         (infCorHrepBar V U hVU rep hrep) n,
       ← homologyMap_corCochainMap' A rep hrep n]
-  rw [inf, inf]
-  unfold groupCohomology.map
-  rw [← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
-      ← HomologicalComplex.homologyMap_comp]
-  exact congrArg (fun c => HomologicalComplex.homologyMap c n)
-    (infCorCochainMap_comp_inf A V U hVU rep hrep).symm
+  -- Term mode: after the two `cor`s become `homologyMap`s the goal composes
+  -- `homologyMap`s at `groupCohomology` objects, which `rw [← homologyMap_comp]` refuses
+  -- (Mathlib's `groupCohomology` must unfold to `homology`); `homologyMap_comp` is applied
+  -- through `congrArg`/`trans` instead.
+  exact ((congrArg (· ≫ _) (HomologicalComplex.homologyMap_comp _ _ n).symm).trans
+    (HomologicalComplex.homologyMap_comp _ _ n).symm).trans
+    ((congrArg (fun c => HomologicalComplex.homologyMap c n)
+      (infCorCochainMap_comp_inf A V U hVU rep hrep).symm).trans
+      (HomologicalComplex.homologyMap_comp _ _ n))
 
 /-! **Why there is no strict cochain-level clause (4).**
 

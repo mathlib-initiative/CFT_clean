@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-diagonalhomequivcomp-1
 title: 'Debt reduction: CFT.Foundations.DiagonalHomEquivComp — 2 set_option, 9 erw: restate iso sources at goal spelling,
   annotate diagonalSuccIsoFree flags upstream'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT.Foundations.DiagonalHomEquivComp carries 2 `backward.isDefEq.respectTransparency false` flags (lines 52, 75)
@@ -94,3 +94,43 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 2, "erw": 9, "change": 4, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
+
+  2026-10-05 session (port-debt-foundations-diagonalhomequivcomp-1), closed.
+  Counts before → after: respectTransparency flags 2 → 1; `erw` lemma-sites 9 → 5 (physical `erw` lines 8 → 4);
+  `change` 4 → 4 (untouched); file-level options 0 → 0.
+  Seamcheck (whole module, .lake/seams.json): before checked 5 / fail 4 (declared 1, hidden 3, hidden ours 0);
+  after checked 5 / fail 4 (declared 1, hidden 3, hidden ours 0). The 3 hidden rows are the three public
+  `diagonalHomEquiv_*` theorems, Mathlib-only needs (`Rep.homEquiv`, `Linear.homCongr`, `freeLiftLEquiv`, …:
+  Mathlib convention, unchanged). The private inverse lemma (not in seamcheck's default sweep) re-measured with
+  `scripts/seamprobe.py … diagonalSuccIsoFree_inv_hom_single`: OK — a real removal, not a relocation.
+  What was done: `diagonalSuccIsoFree_inv_hom_single` is now derived from `diagonalSuccIsoFree_hom_hom_single`
+  at `Fin.partialProd x` (`simp only [Fin.partialProd_zero, Fin.partialProd_succ, inv_mul_cancel_left] at h;
+  rw [← h, Rep.inv_hom_apply]`), so the inverse lemma needs neither flag nor erw (passes `with_implicit rw`).
+  Forward lemma: flag measured load-bearing (flag-off: first `erw`/`rw` target is ill-typed at `.implicit` because
+  the body of Mathlib's abbrev `Rep.diagonalSuccIsoTensorTrivial` is `Iso.trans (X := Rep.diagonal …)
+  (Rep.linearizationOfMulActionIso …)` whose source is `(Rep.linearization k G).obj (Action.ofMulAction …)`).
+  Per-site table:
+  | site | outcome |
+  |---|---|
+  | flag inv lemma (old l.52) | removed (restructure; seamprobe OK) |
+  | erw μ_apply_single_single (old 68) | removed (restructure) |
+  | erw linearizeMap_single (old 69) | removed (restructure) |
+  | erw diagonalSuccIsoTensorTrivial_inv_hom_apply (old 71) | removed (restructure) |
+  | flag fwd lemma (old 75) | annotated-upstream `::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_hom_single` |
+  | erw linearizeMap_single (old 88) | annotated-upstream `::erw::diagonalSuccIsoFree_hom_hom_single` (strict rw fails) |
+  | erw Action…hom_hom_apply (old 89) | annotated-upstream `::erw::…::1` (strict rw fails; deletion leaves goal open) |
+  | erw δ_apply_single (old 91) | annotated-upstream `::erw::…::2` (rw compiles under flag only; strict `with_implicit rw` fails) |
+  | erw Rep.hom_tensorHom (old 92a) | annotated-upstream `::erw::…::3` (strict rw fails) |
+  | erw IntertwiningMap.tensor_apply (old 92b) | removed: demoted to `rw`, passes `set_option …respectTransparency true in with_implicit rw` |
+  | erw leftRegularTensorTrivialIsoFree_apply_single_tmul_single (old 93) | annotated-upstream `::erw::…::4` (strict rw fails) |
+  Legacy `occurrences` ledger: inverse-lemma flag entry deleted (site gone), forward entry re-caused `upstream`.
+  No CFT definition is involved (needs_ours = [] everywhere), so no verdict files.
+  Lessons:
+  - Next time a module carries a flagged computation of an iso in both directions, derive the cheaper direction
+    from the other with `Rep.inv_hom_apply`/`Rep.hom_inv_apply` (Mathlib `Rep/Basic.lean`): one flagged
+    declaration instead of two, and the derived one passes `.implicit` (here: flag 2→1, erw 9→5 in one edit).
+  - Watch for seamcheck skipping `private` declarations: re-measure a private lemma whose flag you removed with
+    `python3 scripts/seamprobe.py <Module> <name>` before claiming the removal.
+  - Next time, split a multi-lemma `erw [a, b, c, d]` into one-lemma lines and probe each demotion in parallel
+    probe copies (`lake env lean .lake/probe/Sk.lean &`, ~3 s each), then the strict
+    `set_option …respectTransparency true in with_implicit rw` only on those that compile: 1 of 6 survived here.

@@ -77,6 +77,12 @@ notes: |
   Two new undecided rows in ContinuousInfResExact (6M probes > 56 min) -> non-blocking port-slab-15-followup-1.
   Report tasks/sources/slab-15-report.md, dashboard/slabs/slab-15.json, TechDebt §P15 + Part I/II sharpening; 30 tasks marked
   harvested (22 debt tasks of batches 9-11, port-profinitecohomology-l36-1..l40-1, port-slab-14-finalize, -finalize-1, -followup-1).
+  2026-10-05 review round 1 (criterion 7b only): TechDebt curation redone. The duplicate §8 bullet "What plain `rw` cannot see"
+  is gone; its content was folded in place into the §8 keyed-matching bullet (`dsimp only`/rfl junction, and when to prefer it
+  over `rw (transparency := .implicit)`) and the goal-spelling bullet (pattern-variable types). The `.types` re-test and the
+  `erw [← Category.assoc]` trap moved to §10. §8, §10, §15 and §20 each have <= 5 added lines; the cut items are listed in
+  §P15 "Not recorded for budget". The RecColimGeneric twin annotation note now records the 3254 s OK probe (cause unchanged).
+  Lean, verdict, report, slab-15.json and followup-1 are untouched.
   Lessons:
   - Next time, probe every *declared* uncaptured row whose prefix `needs` names `ours` constants before believing its `upstream`
     annotation: the gate skips rule 3 on uncaptured rows, and here such a row hid a `simp only [rfl _app lemma]` seam (FAIL in 4 min
@@ -87,4 +93,6 @@ notes: |
     start the after-fix probe at once and do the report in the meantime.
   - Next time a fix touches a module that a running probe's module imports, finish or kill that probe before `lake build`: the
     rebuild rewrites the `.olean` the probe mapped (the ContinuousInfResExact probes were stopped at 56 min for this reason).
-
+  - Next time you harvest, grep Part II for the trap's keywords (`rw`, `kabstract`, `implicit_reducible`) before writing a new bullet,
+    and fold new cures into the existing entry, saying when each cure applies. Count added lines per § with
+    `git diff port/cft...HEAD -- TechDebt.md` against the ≤ 5-line budget before you commit (round 1 bounced on both).

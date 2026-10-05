@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.tateNegOneRestrictionIncl",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] tateNegOneRestrictionIncl` immediately after the definition in CFT/Foundations/TateGroupHomologyDelta.lean; the defining-property proof `tateNegOneRestrictionIncl_comp_homologyι` rewritten as `rw [tateNegOneRestrictionIncl]` + term-mode `Category.assoc`/`congrArg` (no `simp only [<our def>]`)",
+   "outcome": "landed: full `lake build` green (4786 jobs); `CFT.Foundations.tateNegOneRestrictionIncl` no longer appears in any seamcheck `needs` row of the module",
+   "evidence": "seamcheck CFT.Foundations.TateGroupHomologyDelta before (.lake/seams0.json): fail 12, declared 5, hidden_needs_ours 2, `tateNegOneRestrictionIncl_comp_homologyι` declared with needs_ours [tateNegOneRestrictionIncl]. After (.lake/seams1.json): fail 12, declared 0, hidden_needs_ours 0; the row's needs are Mathlib-only [HomologicalComplex.homologyFunctor, tateCohomologyFunctor] (statement-level, annotated `upstream`)."
+  }
+ ],
+ "reason": "Transparent wrapper: the composite `K.homologyι (-1) ≫ (restrictionOpcyclesIso …).inv ≫ (isoHomologyι …).inv` of three Mathlib maps (the `let`s only name them). Seam removed: tateNegOneRestrictionIncl_comp_homologyι (its residual failure is the Mathlib-only `tateCohomologyFunctor` statement seam).",
+ "task": "port-debt-foundations-tategrouphomologydelta-1",
+ "date": "2026-10-04"
+}

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.fNegNegOne",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "moved the existing rfl API lemma `fNegNegOne_comp_gen` (postcomposition distributes onto the body `res(dualXIso_G.hom) ≫ fNegMid ≫ dualXIso_H.inv ≫ q`) up to right after the definition, and replaced the `have key : … := rfl; rw [key, …]` ladders of `fNegNegOne_comp_dualXIso_hom` and `fNegNegOne_comp_dualXIso_hom_comp` by `rw [fNegNegOne_comp_gen, fNegMid_dualXIso_inv_hom_cancel(_assoc)]`",
+   "outcome": "seam removed: both rows (needs {fNegNegOne, IntertwiningMap.comp} under --upstream min) no longer fail",
+   "evidence": "seamcheck --cache none --upstream min --uncaptured-ours-check-units 1000000 CFT.Foundations.CompleteResolutionComparisonExplicit, before (.lake/seams0.json) vs after (.lake/seams3.json): hidden needs_ours 11 -> 6, blockours FAIL row gone, not_captured 1 -> 0"
+  }
+ ],
+ "reason": "A three-fold composite whose codomain `(completeStandardComplex k H).X (-1)` matches `(dualStandardComplex k H).X 0` only at the definition site; the rfl lemma `fNegNegOne_comp_gen` discharges that boundary once, so consumers rewrite rather than unfold. Not tagged: unfolding it everywhere would re-expose the whnf-expensive boundary defeq the lemma exists to avoid.",
+ "task": "port-slab-16-followup-1",
+ "date": "2026-10-06"
+}

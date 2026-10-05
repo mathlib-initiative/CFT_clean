@@ -308,6 +308,12 @@ lemma fNegMid_hom :
       = fNegMidMap (k := k) H := rfl
 
 omit [Finite G] [DecidableEq G] in
+/-- Element form of `fNegMid_hom`: `fNegMid` acts on vectors as `fNegMidMap`.  Consumers rewrite
+with this instead of unfolding `fNegMid`'s `Rep.ofHom` body. -/
+lemma fNegMid_hom_apply (x : MonoidAlgebra k (Fin 1 → G)) :
+    (fNegMid H).hom x = fNegMidMap (k := k) H x := rfl
+
+omit [Finite G] [DecidableEq G] in
 /-- Value of `fNegMid` on a basis tuple `MonoidAlgebra.single c 1` whose (unique) coordinate lies
 in `H`: the identity-coset evaluation returns `single` of the `↥H`-preimage tuple. -/
 lemma fNegMid_hom_single_mem (c : Fin 1 → G) (h : c 0 ∈ H) :
@@ -315,11 +321,10 @@ lemma fNegMid_hom_single_mem (c : Fin 1 → G) (h : c 0 ∈ H) :
       = MonoidAlgebra.single (fun _ : Fin 1 => (⟨c 0, h⟩ : ↥H)) (1 : k) := by
   set a : Fin 1 → ↥H := fun _ => ⟨c 0, h⟩ with ha
   have hc : (fun (i : Fin 1) => ((a i : G))) = c := by
-    funext i; fin_cases i; simp [ha]
+    funext i; simp [ha, Subsingleton.elim i 0]
   apply MonoidAlgebra.coeff_injective
   refine Finsupp.ext fun (e : Fin 1 → ↥H) => ?_
-  change (fNegMidMap (k := k) H (MonoidAlgebra.single c 1)).coeff e = _
-  rw [fNegMidMap_coeff, ← hc]
+  rw [fNegMid_hom_apply, fNegMidMap_coeff, ← hc]
   simp only [MonoidAlgebra.coeff_single]
   exact Finsupp.single_apply_left (subCoe_inj H) a e 1
 
@@ -330,8 +335,7 @@ lemma fNegMid_hom_single_not_mem (c : Fin 1 → G) (h : c 0 ∉ H) :
     (fNegMid H).hom (MonoidAlgebra.single c (1 : k)) = 0 := by
   apply MonoidAlgebra.coeff_injective
   refine Finsupp.ext fun (e : Fin 1 → ↥H) => ?_
-  change (fNegMidMap (k := k) H (MonoidAlgebra.single c 1)).coeff e = _
-  rw [fNegMidMap_coeff]
+  rw [fNegMid_hom_apply, fNegMidMap_coeff]
   simp only [MonoidAlgebra.coeff_single, MonoidAlgebra.coeff_zero, Finsupp.coe_zero,
     Pi.zero_apply]
   refine Finsupp.single_eq_of_ne fun hEq => ?_
@@ -348,6 +352,19 @@ noncomputable def fNegNegOne :
   (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).hom
     ≫ fNegMid H
     ≫ (dualStandardComplex_xIso k ↥H 0).inv
+
+/-- Fully general trailing-morphism factorization of `fNegNegOne`.  For *any* morphism `q` out of
+the `↥H`-side dual object `(dualStandardComplex k ↥H).X 0` (definitionally the codomain of
+`fNegNegOne`), postcomposition distributes onto the definitional body
+`res(dualXIso_G.hom) ≫ fNegMid ≫ dualXIso_↥H.inv`.  This is `rfl` -- unfolding `fNegNegOne` and
+using the definitional associativity of `Rep`-morphism (`LinearMap`) composition -- and it
+discharges the `X(-1) = dualX 0` boundary once, at this definition site (where `fNegNegOne` is
+fresh), so downstream users (e.g. the degree-`(-1)` read-off) can rewrite by it against an
+*opaque* `q` without ever forcing that whnf-expensive boundary defeq themselves. -/
+lemma fNegNegOne_comp_gen {W : Rep k ↥H} (q : (dualStandardComplex k ↥H).X 0 ⟶ W) :
+    fNegNegOne H ≫ q
+      = (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).hom
+          ≫ (fNegMid H ≫ (dualStandardComplex_xIso k ↥H 0).inv ≫ q) := rfl
 
 /-- Cancellation helper for the degree-`(-1)` read-off.  The self-duality
 `dualStandardComplex_xIso` inverse-then-hom cancels after `fNegMid`.  Stated with the
@@ -367,41 +384,20 @@ identity-coset evaluation `fNegMid` (transported only on the `G` side). -/
 lemma fNegNegOne_comp_dualXIso_hom :
     fNegNegOne H ≫ (dualStandardComplex_xIso k ↥H 0).hom
       = (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).hom ≫ fNegMid H := by
-  have key : fNegNegOne H ≫ (dualStandardComplex_xIso k ↥H 0).hom
-      = (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).hom
-          ≫ (fNegMid H ≫ (dualStandardComplex_xIso k ↥H 0).inv
-              ≫ (dualStandardComplex_xIso k ↥H 0).hom) := rfl
-  rw [key, fNegMid_dualXIso_inv_hom_cancel]
+  rw [fNegNegOne_comp_gen, fNegMid_dualXIso_inv_hom_cancel]
 
 /-- Generalized trailing-morphism form of `fNegNegOne_comp_dualXIso_hom`: postcomposing
 `fNegNegOne` with `(dualStandardComplex_xIso).hom ≫ p` cancels the `↥H`-side self-duality,
-leaving `res(dualXIso_G.hom) ≫ fNegMid ≫ p`.  Proved with the same `key := rfl` associativity
-bridge as `fNegNegOne_comp_dualXIso_hom`, so the `X(-1) = dualX 0` boundary is discharged
-once here (at the definition site, where `fNegNegOne` is not unfolded) rather than downstream.
+leaving `res(dualXIso_G.hom) ≫ fNegMid ≫ p`.  Proved, like `fNegNegOne_comp_dualXIso_hom`, by
+rewriting with `fNegNegOne_comp_gen`, so the `X(-1) = dualX 0` boundary is discharged once here
+rather than downstream.
 The trailing `p` has domain the concrete `Rep.ofMulAction k ↥H (Fin (0+1) → ↥H)` normal form,
 matching `fNegMid_dualXIso_inv_hom_cancel_assoc`. -/
 lemma fNegNegOne_comp_dualXIso_hom_comp {W : Rep k ↥H}
     (p : Rep.diagonal k ↥H (0 + 1) ⟶ W) :
     fNegNegOne H ≫ (dualStandardComplex_xIso k ↥H 0).hom ≫ p
       = (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).hom ≫ fNegMid H ≫ p := by
-  have key : fNegNegOne H ≫ (dualStandardComplex_xIso k ↥H 0).hom ≫ p
-      = (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).hom
-          ≫ (fNegMid H ≫ (dualStandardComplex_xIso k ↥H 0).inv
-              ≫ (dualStandardComplex_xIso k ↥H 0).hom ≫ p) := rfl
-  rw [key, fNegMid_dualXIso_inv_hom_cancel_assoc]
-
-/-- Fully general trailing-morphism factorization of `fNegNegOne`.  For *any* morphism `q` out of
-the `↥H`-side dual object `(dualStandardComplex k ↥H).X 0` (definitionally the codomain of
-`fNegNegOne`), postcomposition distributes onto the definitional body
-`res(dualXIso_G.hom) ≫ fNegMid ≫ dualXIso_↥H.inv`.  This is `rfl` -- unfolding `fNegNegOne` and
-using the definitional associativity of `Rep`-morphism (`LinearMap`) composition -- and it
-discharges the `X(-1) = dualX 0` boundary once, at this definition site (where `fNegNegOne` is
-fresh), so downstream users (e.g. the degree-`(-1)` read-off) can rewrite by it against an
-*opaque* `q` without ever forcing that whnf-expensive boundary defeq themselves. -/
-lemma fNegNegOne_comp_gen {W : Rep k ↥H} (q : (dualStandardComplex k ↥H).X 0 ⟶ W) :
-    fNegNegOne H ≫ q
-      = (Rep.resFunctor H.subtype).map (dualStandardComplex_xIso k G 0).hom
-          ≫ (fNegMid H ≫ (dualStandardComplex_xIso k ↥H 0).inv ≫ q) := rfl
+  rw [fNegNegOne_comp_gen, fNegMid_dualXIso_inv_hom_cancel_assoc]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Norm-element characterization of the coaugmentation on the dual presentation: the
@@ -458,8 +454,7 @@ private lemma fNegMid_norm :
   classical
   apply MonoidAlgebra.coeff_injective
   refine Finsupp.ext fun (d : Fin (0 + 1) → ↥H) => ?_
-  change (Representation.norm (Representation.ofMulAction k G (Fin (0 + 1) → G))
-      (MonoidAlgebra.single (fun _ => (1 : G)) 1)).coeff (fun i => ((d i : G))) = _
+  rw [fNegMid_hom, fNegMidMap_coeff]
   -- Expand both norms into sums, push the linear `lcomapDomain` through, and evaluate at `d`.
   simp only [Representation.norm, LinearMap.coe_sum, Finset.sum_apply, 
     Finsupp.finsetSum_apply, Representation.ofMulAction_single, MonoidAlgebra.coeff_sum,

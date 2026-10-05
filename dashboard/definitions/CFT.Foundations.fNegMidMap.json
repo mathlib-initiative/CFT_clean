@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.fNegMidMap",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "repointed `fNegMid_norm` (whose `change … .coeff (fun i => (d i : G)) = _` crossed `fNegMidMap`'s `coeffLinearEquiv`/`lcomapDomain` body) to the existing rfl API lemma `fNegMidMap_coeff`, after `fNegMid_hom`",
+   "outcome": "seam removed: no row of the module names `fNegMidMap` any more",
+   "evidence": "seamcheck --cache none --upstream min --uncaptured-ours-check-units 1000000 CFT.Foundations.CompleteResolutionComparisonExplicit, before (.lake/seams0.json) vs after (.lake/seams3.json): hidden needs_ours 11 -> 6, blockours FAIL row gone, not_captured 1 -> 0"
+  }
+ ],
+ "reason": "A composite of linear equivalences and `Finsupp.lcomapDomain`; its coefficient lemma `fNegMidMap_coeff` (simp, rfl) is the intended unfolding point, so no tag is needed.",
+ "task": "port-slab-16-followup-1",
+ "date": "2026-10-06"
+}

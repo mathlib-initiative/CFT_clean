@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResShiftLeftColimIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResRecColim: `layerInfResShiftInf_colim_intertwine` hidden `ours` (needs layerInfResShiftMidColimIso, layerInfResShiftLeftColimIso) → OK; module builds, 0 warnings"
+  }
+ ],
+ "reason": "Transparent wrapper: `colim.mapIso (WholeU.contShiftUpFiniteShiftLeftNatIso B m U hB h1)`, a functor image of a named iso.",
+ "task": "port-profinitecohomology-l39-1",
+ "date": "2026-10-07"
+}

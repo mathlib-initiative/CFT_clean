@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.errorLayerLeftEpiNatTrans",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "API lemma `errorLayerLeftEpiNatTrans_app` (rfl, @[simp]) added after the definition; `exists_epi_errorLayer_groupCohomology_layerKerInfLeft` rewrites with it (`rw`) before applying `errorLayerLeftEpiApp_epi`",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResRecColim: `exists_epi_errorLayer_groupCohomology_layerKerInfLeft` hidden `ours` (needs errorLayerLeftEpiNatTrans; `fun V => errorLayerLeftEpiApp_epi A U m V` ascribed at `.app V`) → OK"
+  }
+ ],
+ "reason": "`NatTrans` structure with a substantive naturality proof: the component lemma is the intended API, not a tag.",
+ "task": "port-profinitecohomology-l39-1",
+ "date": "2026-10-07"
+}

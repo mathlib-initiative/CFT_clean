@@ -726,6 +726,44 @@
   ],
   "note": "port-source declared this theorem (`backward.isDefEq.respectTransparency.types false`). Step 1 (`matchIso.inv ≫ BRHS.hom = δ_{B^V}`) is now through API (`shiftLeftMoveBRHS_hom_eq`, `contShiftUpFiniteLayerMatchIso_hom_comp_δ`), which removed `shiftLeftMoveBRHS`/`resTopCohomIso` from the load-bearing set; what remains is the final `inf_comm_δ` step, where `layerInfResShiftInfApp` (= `inf (layerInfResShiftFixed …)`) and the change-of-group `layerInfResLeftIso` (a `groupCohomologyIsoOfCompatiblePair`) meet the degree literals `m+1+1`/`m+2` from `matchIso`'s `j := m+1`: the implicit recheck hits the 400000-heartbeat whnf limit there, and the needs set is `groupCohomologyIsoOfCompatiblePair`/`cochainsIsoOfCompatiblePair` plus 54 Mathlib constants. Both definitions already have a verdict (`restructured`: the `_hom` lemma is the API) — cited, budget not re-spent."
  },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecColim::backward.isDefEq.respectTransparency=false::continuousInf_contShiftUp_δ_eq": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.Limits.cokernel"
+  ],
+  "note": "Step 1 of port-source's declared `layerInfResShiftInf_colim_δ_source_core`, extracted (task port-profinitecohomology-l39-1). `continuousInf_comm_δ` is stated at `(contShiftUpShortComplex B).X₃`/`.X₁`, the goal at `contShiftUp B`/`B`; both CFT wrappers (`contShiftUpShortComplex`, `contShiftUp`) are tagged, so the remaining `convert … <;> rfl` boundary is Mathlib's `ShortComplex` projection / `cokernel` object inside `continuousInf`, whose full-composite `whnf` diverges without the flag. seamcheck: declared, uncaptured (heartbeat timeout), no `CFT` constant in the recorded needs.",
+  "task": "port-profinitecohomology-l39-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecColim::backward.isDefEq.respectTransparency=false::errorLayerLeftEpiNatTrans_codomain_square": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "Kept from port-source. Flag-off compile (task port-profinitecohomology-l39-1): `rw [errorLayerLeftChangeMid, layerKerInfLeftMap, Category.assoc, …]` fails — `Did not find an occurrence of the pattern (?f ≫ ?g) ≫ ?h` — because the middle objects are spelled `(groupCohomology.functor k Q m).obj (Rep.of (conjQuotientRepresentation …))` (codomain ascribed by `errorLayerLeftChangeMid`, domain of `kerInfShiftLeftEpi`) vs `groupCohomology ((invSESb …).X₃) m` (codomain of `groupCohomology.map … invSESbChangeτ₃`); rewriting `conjQuotientFunctor_map`/`_obj` first does not help (measured). Same boundary as the Foundations annotation on `kerInfShiftLeftEpiNatTrans` (Mathlib's plain `groupCohomology.functor`, convention-class; `invSESb` and `conjQuotientFunctor` are tagged). seamcheck could not minimise the row (uncaptured, heartbeat timeout); its unminimised list names kerInfShiftLeftEpi, kerInfShiftLeftEpiNatTrans, conjQuotientRepresentation, conjQuotientHom (the last has an api-lemma verdict).",
+  "task": "port-profinitecohomology-l39-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecColim::backward.isDefEq.respectTransparency=false::layerInfResShiftInfApp_comp_δ": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.groupCohomologyIsoOfCompatiblePair",
+   "CFT.Foundations.cochainsIsoOfCompatiblePair"
+  ],
+  "note": "Extracted from port-source's declared `layerInfResShiftInf_colim_δ_source_core` (task port-profinitecohomology-l39-1); the marker travels with it. seamcheck (uncaptured) names only `groupCohomologyIsoOfCompatiblePair`/`cochainsIsoOfCompatiblePair` as ours: the closing `inf_comm_δ` is typed through `layerInfResLeftIso` (a compatible-pair iso). Both definitions carry `restructured` verdicts (`_hom` is the API, port-classformations-l04-1); repointing would need a `layerInfResLeftIso_hom` form of `inf_comp_layerInfResLeftIso_inv` in ContinuousInfResDiagram — not attempted in this chunk.",
+  "task": "port-profinitecohomology-l39-1",
+  "date": "2026-10-07"
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResRecColim::backward.isDefEq.respectTransparency=false::layerInfResShiftInf_colim_δ_source_core": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ShortComplex.map",
+   "groupCohomology"
+  ],
+  "note": "Kept from port-source (task port-profinitecohomology-l39-1; the maxHeartbeats 800000 companion is gone after the three extractions). Flag-off compile: `rw [← hbrhs, Iso.inv_hom_id]` and `rw [reassoc_of% hcollapse]` fail to find their patterns — `shiftLeftMoveBRHS`'s target `groupCohomology (B^U) (m + 3)` meets the δ target `((contShiftUpShortComplex B).map (quotientToInvariantsFunctor U)).X₁` at degree `m + 2 + 1` (Mathlib's `ShortComplex.map`/projection and `groupCohomology` spellings). seamcheck: declared, uncaptured, no `CFT` constant in the recorded needs.",
+  "task": "port-profinitecohomology-l39-1",
+  "date": "2026-10-07"
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [

@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.errorLayerLeftChangeMid",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition",
+   "outcome": "seam removed",
+   "evidence": "seamcheck CFT.ProfiniteCohomology.ContinuousInfResRecColim: `errorLayerLeftEpiNatTrans_domain_square` needs list lost errorLayerLeftChangeMid after the tag"
+  }
+ ],
+ "reason": "Transparent wrapper: `groupCohomology.map (quotMap …) (invSESbChangeτ₃ …) m ≫ (groupCohomology.functor …).map ((conjQuotientFunctor …).map (fixedIncl h))`, a composite of two named maps.",
+ "task": "port-profinitecohomology-l39-1",
+ "date": "2026-10-07"
+}

@@ -4,7 +4,7 @@
  "tried": [
   {
    "fix": "no tag: not a wrapper (a `Representation` built by `where` (`toFun σ := (conjEndo A H σ n).hom`, `map_one'`/`map_mul'` proof fields)); its consumer-facing API is the `conjEndo` lemmas (`conjEndo_one`, `conjEndo_mul`) and, on the quotient, `conjQuotientRepresentation_mk`",
-   "outcome": "named only in the unminimised (hb_superset) needs of `contLayerIso_inv_comp_forget_continuousLayerRes` (ContinuousInfResExact), where it enters through the type of `(conjQuotientRepresentation …).invariants.subtype` in the explicit forms `e3`/`hres`, not through an action computation; that theorem is declared and annotated",
+   "outcome": "named only in the unminimised (hb_superset) needs of `contLayerIso_inv_comp_forget_continuousLayerRes` (ContinuousInfResExact), where it enters through the type of `(conjQuotientRepresentation …).invariants.subtype` in the explicit forms `e3`/`hres`, not through an action computation; that theorem was declared in session 3 (987c8e452) and is no longer a seam since session 4 (2b1da3edc: `e3`/`hres` became the rfl-API lemmas `uSideLayerInvariantsToDiagram_app_eq` / `resToInvariantsHigher_eqToHom_subtype_eq_res`; row OK at the 40M re-check, marker and annotation removed)",
    "evidence": "gate run 2026-10-05 (.lake/gate-run2.log / .lake/port-seams.json): hb-recheck at 40M heartbeats FAIL, `hb_superset: true` (unminimised needs); targeted `lake build` of ContinuousInfResExact / RecColimGeneric green after the change"
   }
  ],

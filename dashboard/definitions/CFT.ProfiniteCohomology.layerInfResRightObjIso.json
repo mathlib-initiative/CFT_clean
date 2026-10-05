@@ -4,7 +4,7 @@
  "tried": [
   {
    "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResRightUSide.lean (its defining, already-landed module)",
-   "outcome": "tag lands, dependents build green; `contLayerIso_inv_comp_forget_continuousLayerRes` (whose `e2 := rfl` reads `layerInfResRightUSideIso.hom.app V` as this `eqToIso`) is declared because its gate row is unminimised",
+   "outcome": "tag lands, dependents build green; `contLayerIso_inv_comp_forget_continuousLayerRes` (whose `e2 := rfl` reads `layerInfResRightUSideIso.hom.app V` as this `eqToIso`) is declared because its gate row is unminimised; superseded in session 4 (2b1da3edc): the local `e2 := rfl` became the rfl-API lemma `layerInfResRightUSideIso_hom_app_eq`, the row is OK at the 40M re-check and the marker/annotation are removed",
    "evidence": "gate run 2026-10-05 (.lake/gate-run2.log / .lake/port-seams.json): hb-recheck at 40M heartbeats FAIL, `hb_superset: true` (unminimised needs); targeted `lake build` of ContinuousInfResExact / RecColimGeneric green after the change"
   }
  ],

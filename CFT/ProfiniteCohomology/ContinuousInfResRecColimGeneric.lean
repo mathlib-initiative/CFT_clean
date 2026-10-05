@@ -206,14 +206,12 @@ theorem layerInfResRawInflΦ_one_eq_conjH1Change_comp (sys : LayerKerInfCoeffSys
       CFT.Foundations.conjH1ChangeCoeff_hom_toLinearMap, coeffInclΦ_hom_toLinearMap,
       LinearMap.comp_id]
 
--- `respectTransparency false` (declared, `cause: construction`; dashboard/annotations.json): the
--- `.inv`-form `key` unfolds the compatible-pair cohomology iso and the coefficient legs
--- (`groupCohomologyIsoOfCompatiblePair`, `cochainsIsoOfCompatiblePair`, `invSESbChangeτ₃`,
--- `conjQuotientHom`, all Foundations constructions with recorded verdicts) to compare the two
--- coefficient composites pointwise against the degree-1 core `hkey`.
+-- No transparency marker: the compatible-pair iso is read through `rw` with its `_hom` lemma
+-- and the coefficient legs through their `_hom_toLinearMap` lemmas (the route of the
+-- `A`-specialised twin `errorLayerLeftEpiNatTrans_domain_square`); seamcheck's residual
+-- load-bearing set is Mathlib-only (`Rep.mkIso`, `LinearEquiv.refl`, `groupCohomology`, …).
 omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
   [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — STEP A (generic) domain change-of-group square
 /-- **Domain square** of the `errorLayerLeftEpiNatTransΦ` naturality (generic in `sys`): the
 `Hᵐ(G/U,−)`-image of the layer inflation `errorLayerMapΦ` intertwines the per-layer
@@ -243,7 +241,9 @@ theorem errorLayerLeftEpiNatTransΦ_domain_square (sys : LayerKerInfCoeffSystem 
         ≫ (groupCohomology.functor k (G ⧸ (↑U : Subgroup G)) m).map (errorLayerMapΦ U 1 sys h)
       = errorLayerLeftChangeMidΦ U sys m h ≫ (errorLayerLeftCohIsoΦ U sys m V').inv := by
     simp only [errorLayerLeftCohIsoΦ, Iso.symm_inv, groupCohomology.functor_map,
-      errorLayerLeftChangeMidΦ, CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom]
+      errorLayerLeftChangeMidΦ]
+    rw [CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom,
+      CFT.Foundations.groupCohomologyIsoOfCompatiblePair_hom]
     change groupCohomology.map _ _ m ≫ groupCohomology.map _ _ m
         = (groupCohomology.map _ _ m ≫ groupCohomology.map _ _ m) ≫ groupCohomology.map _ _ m
     rw [← groupCohomology.map_comp, ← groupCohomology.map_comp, ← groupCohomology.map_comp]
@@ -276,6 +276,12 @@ theorem errorLayerLeftEpiNatTransΦ_domain_square (sys : LayerKerInfCoeffSystem 
       -- Both outer coefficient composites act on underlying `H¹`-vectors through the
       -- change-of-group iso legs as the identity, so the claimed linear-map identity is
       -- `hkey` evaluated pointwise.
+      rw [Rep.hom_comp_toLinearMap, Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap,
+        Rep.resMap_hom_toLinearMap, Rep.hom_comp_toLinearMap, Rep.resMap_hom_toLinearMap,
+        CFT.Foundations.compatResSymmHom_hom_toLinearMap,
+        CFT.Foundations.compatResSymmHom_hom_toLinearMap,
+        CFT.Foundations.conjQuotientFunctor_map, CFT.Foundations.conjQuotientHom_hom,
+        CFT.Foundations.invSESbChangeτ₃_hom_toLinearMap]
       refine LinearMap.ext fun x => ?_
       have hk := congrArg (fun m => (ModuleCat.Hom.hom m) x) hkey
       exact hk

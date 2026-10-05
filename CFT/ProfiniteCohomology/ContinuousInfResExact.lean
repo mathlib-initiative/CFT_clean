@@ -934,7 +934,8 @@ theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIn
     -- `layerInfResRightUSideIso` / `uSideLayerInvariantsToDiagram` / `layerTransport`)
     -- against the continuous finite-layer restriction `continuousLayerRes`.  This
     -- residual carries no `continuousInf`/`continuousRes`/colimit, so it is a
-    -- strictly smaller obligation; deferred to the child proof task.
+    -- strictly smaller obligation, proved separately as
+    -- `contLayerIso_inv_comp_forget_continuousLayerRes`.
     have helper := contLayerIso_inv_comp_forget_continuousLayerRes A n U V
     rw [hleg, Category.assoc, ← Functor.map_comp, hsq, Functor.map_comp,
       reassoc_of% helper]
@@ -1525,7 +1526,11 @@ theorem continuousInf_contShiftUp_δ_eq_deg (B : Rep.{u, u, u} k G) (m : ℕ) (h
   rw [hX₃] at key
   simp only [CategoryTheory.Functor.map_id, Category.id_comp, Functor.map_comp] at key
   rw [continuousInfResShiftStepMiddleDelta, continuousInfResShiftStepLeftContDelta]
-  convert key.symm using 3 <;> rfl
+  -- The `convert` side goals are object identities only: `(contShiftUpShortComplex B).X₃/X₁ =
+  -- contShiftUp B / B` (both wrappers `@[implicit_reducible]`) and Mathlib's
+  -- `continuousCohomology m ((relInvariantsFunctor k U).obj X) = (functor k _ m).obj (TopRep.of _)`;
+  -- all close at `.implicit` (`with_implicit rfl`), so no default-transparency unfolding is used.
+  convert key.symm using 3 <;> with_implicit rfl
 
 /-- **Left compatibility square** of the dimension-shift step: through the left
 and middle δ-isos, the continuous inflation of `contShiftUp A` at degree `m`
@@ -1585,7 +1590,7 @@ theorem continuousInfResShiftStepRightIso_comp_ιApex (m : ℕ) (hm : 1 ≤ m)
 
 -- `respectTransparency.types false` (declared, `cause: upstream`; dashboard/annotations.json): the
 -- middle/apex δ-isos, read through their API lemmas `…MiddleIso_hom` / `…RightApexIso_hom` /
--- `uSideForgottenδConj_eq_rightDelta`, meet the `forget_continuousRes_eq` legs across the
+-- `uSideForgottenδConj_eq_rightDelta` (by `rw`, so no `id` cast is left), meet the `forget_continuousRes_eq` legs across the
 -- `homology (fcc.obj X) m` vs `(forgottenContCohomologyFunctor m).obj X` object diamond — Mathlib's
 -- `HomologicalComplex.homologyFunctor` must unfold — so `rw [reassoc_of% hc]` only fires with the
 -- type-level defeq check relaxed (verified 2026-10-05: without it, `rewrite` finds no occurrence).
@@ -1636,8 +1641,9 @@ theorem continuousInfResShiftStep_comm_right_apex (m : ℕ) (hm : 1 ≤ m)
           continuousInfResShiftStepRightDelta A U m hA :=
     continuousForgottenRes_comm_δ (H := (U : Subgroup G))
       (contShiftUpShortComplex_shortExact A) (isDiscrete_contInd hA) m (m + 1) rfl
-  simp only [forgetContinuousResToApex, continuousInfResShiftStepMiddleIso_hom,
-    continuousInfResShiftStepRightApexIso_hom, uSideForgottenδConj_eq_rightDelta,
+  rw [continuousInfResShiftStepMiddleIso_hom, continuousInfResShiftStepRightApexIso_hom,
+    uSideForgottenδConj_eq_rightDelta]
+  simp only [forgetContinuousResToApex,
     forget_continuousRes_eq (H := (U : Subgroup G)), Category.assoc,
     Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc]
   -- `rw [reassoc_of% hc]` rewrites the LHS `δ_G ≫ homologyMap` to `homologyMap ≫ δ_U`.  The two
@@ -1891,7 +1897,7 @@ theorem isZero_colimit_kernel_layerInfResInf (hn : 1 ≤ n) (hA : IsDiscrete A)
   -- kernel in the abelian functor category is a zero object, and `colim` (which
   -- preserves zero morphisms) sends it to a zero object.  For `n ≥ 2` the
   -- levelwise map is not mono and the genuine colimit-level transgression
-  -- argument is deferred.
+  -- argument is `isZero_colimit_kernel_layerInfResInf_two_le`.
   rcases eq_or_lt_of_le hn with h1 | h2
   · subst h1
     have happ : ∀ X, Mono ((layerInfResInf A 1 U).app X) := by

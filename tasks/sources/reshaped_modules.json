@@ -175,7 +175,7 @@
    "dropped_prefixes": []
   },
   "CFT/ProfiniteCohomology/ContinuousInfResShiftLayerLeftMatchWholeU.lean": {
-   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep)",
+   "reason": "stated against the retired Action (TopModuleCat k) G continuous-cohomology API (Mathlib #41144 upstreamed it as TopRep); ported by port-profinitecohomology-l38-1: every h1U hypothesis `IsZero ((continuousCohomology k ↥U 1).obj (discreteModel …))` becomes `IsZero (continuousCohomology 1 (discreteModel …))`, fixedRep → Rep.quotientToInvariants (retirement map), and the Prop-valued `noncomputable def shiftLeftMoveBLHSStepSES` is declared `theorem` (same type; as the landed parent ContinuousInfResShiftLayerLeftComponent did, def-is-proposition linter); nothing else changed",
    "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},

@@ -7962,18 +7962,6 @@
   "task": "port-debt-classformations-tateprofinitezeropadicbridge-1",
   "date": "2026-10-05"
  },
- "CFT.ClassFormations.TateProfiniteZeroPadicBridge::upstream::tateProfinitePadicZero_invLimPrimary_addEquiv_naturality": {
-  "cause": "upstream",
-  "needs": [
-   "LinearMap.toAddMonoidHom",
-   "AddEquiv.toAddMonoidHom",
-   "AddEquiv.trans",
-   "Equiv.trans"
-  ],
-  "note": "RELOCATED (rule 6), not a seam reduction: the `maxHeartbeats 400000` flag was removed (the `rw` chain over the tensor carriers was replaced by one term built from the two factor squares; 76k heartbeats, compiles at 150000). The `.implicit` re-check FAILed before (needs `LinearMap.toAddMonoidHom`, `AddEquiv.toAddMonoidHom`) and still does on Mathlib-convention constants only: the `AddMonoidHom.ext` goal `(e.toAddMonoidHom.comp T) y` meets the term up to `AddMonoidHom.comp`/`AddEquiv.trans` unfolding (the former `simp only` did the same definitionally). Spelling it with `rw [AddMonoidHom.comp_apply, …, AddEquiv.trans_apply]` costs 345k heartbeats (measured), so it stays. seamcheck (superset): .lake/seams_after.json.",
-  "task": "port-debt-classformations-tateprofinitezeropadicbridge-1",
-  "date": "2026-10-05"
- },
  "CFT.ClassFormations.TateProfiniteZeroPadicBridge::upstream::tateProfiniteZeroPSylow_padic_bridge_naturality": {
   "cause": "upstream",
   "needs": [

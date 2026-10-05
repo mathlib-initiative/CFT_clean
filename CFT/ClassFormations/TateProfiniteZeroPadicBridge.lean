@@ -1363,19 +1363,21 @@ theorem padicZeroTensorBridge_naturality [Module.Finite ℤ A] [Module.Finite �
   -- Both sides are additive in `y`, so reduce to simple tensors `s ⊗ₜ a`
   -- (`s : ℤ_[p]` via `restrictScalars`, `a : A^G`) via `TensorProduct.inductionOn`.
   induction y using TensorProduct.inductionOn with
-  -- The `add` case is closed by a term: the three `map_add`s are stated at the maps' own
-  -- (`ModuleCat`/`AddEquiv`) `Add` instances, which a `rw` cannot match against the
-  -- `TensorProduct` `Add` that `inductionOn` produces on the `ℤ_[p]` factor; the term chain
-  -- only needs them to agree up to defeq.
   | add x z hx hz =>
-    exact (congrArg (padicZeroTensorBridge B p)
-        (map_add (tateProfiniteMapPZero A B f p).hom x z)).trans
-      ((map_add (padicZeroTensorBridge B p) _ _).trans
-        ((congrArg₂ (· + ·) hx hz).trans
-          ((map_add (LinearMap.rTensor ℤ_[p] ((Rep.invariantsFunctor ℤ G).map f).hom)
-              _ _).symm.trans
-            (congrArg (LinearMap.rTensor ℤ_[p] ((Rep.invariantsFunctor ℤ G).map f).hom)
-              (map_add (padicZeroTensorBridge A p) x z).symm))))
+    -- `erw` (plain `rw` fails): the three `map_add`s are stated at the maps' own
+    -- (`ModuleCat`/`AddEquiv`) `Add` instances, which only agree with the `TensorProduct`
+    -- `Add` that `inductionOn` produces after unfolding `ModuleCat.ExtendScalars.obj'` at
+    -- default transparency (Mathlib's own `ExtendScalars.map'_comp` uses `erw` here too).
+    -- A term chain (`(congrArg _ (map_add _ x z)).trans …`) only relocates that
+    -- unification: it fails under `with_implicit exact` (review of worktree_000426).
+    erw [map_add (tateProfiniteMapPZero A B f p).hom, map_add (padicZeroTensorBridge B p),
+      map_add (padicZeroTensorBridge A p) x z]
+    rw [hx, hz]
+    -- The remaining goal `rTensor (bA x) + rTensor (bA z) = rTensor (bA x + bA z)` is the
+    -- additivity of `rTensor` as a *term* (a `rw`/`erw` cannot match the `+` across the
+    -- `TensorProduct` module diamond, but `exact` closes it up to defeq).
+    exact (map_add (LinearMap.rTensor ℤ_[p] ((Rep.invariantsFunctor ℤ G).map f).hom)
+      (padicZeroTensorBridge A p x) (padicZeroTensorBridge A p z)).symm
   | tmul s a =>
     -- LHS: `tateProfiniteMapPZero = extendScalars.map φ` sends `s ⊗ₜ a ↦ s ⊗ₜ φ a`
     -- (definitional via `LinearMap.baseChange`); then the bridge swaps factors
@@ -1404,6 +1406,12 @@ theorem tateProfinitePadicZero_invLimPrimary_addEquiv_naturality
   rw [tateProfinitePadicZero_invLimPrimary_addEquiv_eq (A := B) (p := p) (hd := hdB) (hG := hG),
     tateProfinitePadicZero_invLimPrimary_addEquiv_eq (A := A) (p := p) (hd := hdA) (hG := hG)]
   refine AddMonoidHom.ext fun y => ?_
+  -- Unfold the bundled composites by name, scoped to each side (`conv`), so the closing term
+  -- needs no `AddMonoidHom.comp`/`AddEquiv.trans` unfolding (passes `.implicit`; ~100–125k
+  -- heartbeats, against 345k for the unscoped `rw` chain).
+  conv_lhs => rw [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom, AddEquiv.trans_apply,
+    LinearMap.toAddMonoidHom_coe]
+  conv_rhs => rw [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom, AddEquiv.trans_apply]
   -- Close by a term (no `rw` on the large tensor carriers, where each `kabstract` tries the
   -- pattern against every other `DFunLike.coe` subterm): transport the tensor-bridge square
   -- across `(tateProfiniteZero_padic_addEquiv B …).symm`, then use the

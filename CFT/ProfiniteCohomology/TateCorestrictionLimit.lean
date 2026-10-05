@@ -792,11 +792,11 @@ theorem shapiroHomologyIsoNeg_deflationHomology_square
   -- Both sides now agree up to the single (RHS) deflation-split re-association.
   exact (Category.assoc _ _ _).symm
 
-set_option maxHeartbeats 400000 in
 -- BUMP: A.1 (`backward.isDefEq.respectTransparency.types` default `true`): the
 -- `Iso.symm_hom`/`Iso.trans_hom`/`Iso.eq_comp_inv` steps thread through the
 -- `tateCohomology A i ≡ (tateCohomologyFunctor i).obj A` / `groupHomology A n ≡
 -- (groupHomology.functor k G n).obj A` seams baked into `TateCohomology.isoGroupHomology`.
+-- (The former `maxHeartbeats 400000` override is retired: the proof fits the default budget.)
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Tate-level Shapiro-side square** (negative Tate degree `i = -(n+1) ≤ -2`,
 `\label{profinite-cohom:functor-limit}` (c), Shapiro side, Tate form).
@@ -982,8 +982,8 @@ theorem corNormKer_deflation_square_negOne :
 
 -- Override retired: measured 84822 heartbeats (`#count_heartbeats in`,
 -- `Elab.async false`), within the 200000 default — the former 1600000 override
--- was unnecessary.
-set_option backward.isDefEq.respectTransparency.types false in
+-- was unnecessary.  The former `respectTransparency.types false` flag is retired too: the
+-- proof compiles at the default (task port-debt-profinitecohomology-tatecorestrictionlimit-1).
 /-- **Degree `-1` clause** of the finite Tate-corestriction/deflation square
 (`i = -1`; deflation is `deflationTateNegOne`, the coefficient norm `N_U`). -/
 -- blueprint.tex profinite-cohom:functor-limit (c) (finite crux, degree -1 clause)

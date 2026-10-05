@@ -542,14 +542,30 @@ corestricted `continuousResToInvariants`.
 Working in `ModuleCat k` (which is abelian, unlike `TopModuleCat k`) lets us use
 Mathlib's `ShortComplex` homology API; the forgetful functor `forgetTopModuleCat`
 is faithful, so monomorphy/exactness reflected here transports back to the
-topological groups. -/
+topological groups.
+
+`@[implicit_reducible]`: a transparent wrapper — `ShortComplex.mk` of the two named maps. -/
 -- blueprint.tex foundations:inf-res (inflation–restriction short complex)
+@[implicit_reducible]
 noncomputable def continuousInfResShortComplex (hn : 1 ≤ n) (hA : IsDiscrete A) :
     ShortComplex (ModuleCat k) :=
   ShortComplex.mk
     ((forgetTopModuleCat k).map (continuousInf (discreteModel A) n (U : Subgroup G)))
     (continuousResToInvariants A n U hA)
     (forget_continuousInf_comp_continuousResToInvariants A n U hn hA)
+
+/-- The first map of `continuousInfResShortComplex` (API lemma): the forgotten continuous
+inflation. -/
+theorem continuousInfResShortComplex_f (hn : 1 ≤ n) (hA : IsDiscrete A) :
+    (continuousInfResShortComplex A n U hn hA).f
+      = (forgetTopModuleCat k).map (continuousInf (discreteModel A) n (U : Subgroup G)) :=
+  rfl
+
+/-- The second map of `continuousInfResShortComplex` (API lemma): the corestricted
+continuous restriction. -/
+theorem continuousInfResShortComplex_g (hn : 1 ≤ n) (hA : IsDiscrete A) :
+    (continuousInfResShortComplex A n U hn hA).g = continuousResToInvariants A n U hA :=
+  rfl
 
 /-- The apex of the middle-term colimit iso `layerInfResMidColimIso` is
 **definitionally** the middle term `X₂` of the continuous inflation–restriction
@@ -974,7 +990,7 @@ noncomputable def continuousInfResShiftStepLeftIso (m : ℕ) (hm : 1 ≤ m)
     (hvanish : ∀ i : ℕ, 1 ≤ i → i < m + 1 →
       IsZero (continuousCohomology i
         (discreteModel (Rep.res (U : Subgroup G).subtype A)))) :
-    (continuousInfResShortComplex (contShiftUp A) m U hm (isDiscrete_contShiftUp hA)).X₁ ≅
+    (continuousInfResShortComplex (contShiftUp.{u, u} A) m U hm (isDiscrete_contShiftUp hA)).X₁ ≅
       (continuousInfResShortComplex A (m + 1) U (Nat.le_add_left 1 m) hA).X₁ := by
   -- The finite quotient `G ⧸ U` is a profinite (finite discrete) group; Hausdorff.
   haveI : T2Space G := inferInstance
@@ -996,9 +1012,77 @@ noncomputable def continuousInfResShiftStepLeftIso (m : ℕ) (hm : 1 ≤ m)
         U.toOpenSubgroup.isOpen' (by omega))
   -- Bridge both `G ⧸ U`-cohomology groups to the forgotten continuous cohomology
   -- of the finite quotient via `layerContAgreementIso`, and compose with the δ-iso.
-  exact layerContAgreementIso (contShiftUp A) U m ≪≫
+  exact layerContAgreementIso (contShiftUp.{u, u} A) U m ≪≫
     @asIso _ _ _ _ (groupCohomology.δ hSES m (m + 1) rfl) hδ ≪≫
     (layerContAgreementIso A U (m + 1)).symm
+
+/-- The finite `G ⧸ U` connecting map of the `U`-invariants dimension-shift SES
+`0 → A^U → (contInd A)^U → (contShiftUp A)^U → 0`, packaged with the *clean* endpoints
+`(contShiftUp A)^U`, `A^U` (rather than the short-complex projections), so that composites with
+the layer agreement isos are syntactically well-typed (as for
+`continuousInfResShiftStepMiddleDelta`). -/
+noncomputable def continuousInfResShiftStepLeftGroupDelta (m : ℕ) (hA : IsDiscrete A)
+    (h1 : IsZero (continuousCohomology 1
+      (discreteModel (Rep.res (U : Subgroup G).subtype A)))) :
+    haveI : (U : Subgroup G).Normal := U.isNormal'
+    groupCohomology (Rep.quotientToInvariants (contShiftUp.{u, u} A) (U : Subgroup G)) m ⟶
+      groupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) (m + 1) :=
+  haveI : (U : Subgroup G).Normal := U.isNormal'
+  groupCohomology.δ (contShiftUpInvariants_shortExact A (U : Subgroup G)
+    U.toOpenSubgroup.isClosed hA h1) m (m + 1) rfl
+
+/-- The continuous connecting map of the `U`-invariants dimension-shift SES over `G ⧸ U`, with
+the clean endpoints `(contShiftUp A)^U`, `A^U` (companion of
+`continuousInfResShiftStepLeftGroupDelta`). -/
+noncomputable def continuousInfResShiftStepLeftContDelta (m : ℕ) (hA : IsDiscrete A)
+    (h1 : IsZero (continuousCohomology 1
+      (discreteModel (Rep.res (U : Subgroup G).subtype A)))) :
+    haveI : (U : Subgroup G).Normal := U.isNormal'
+    (forgottenContCohomologyFunctor (k := k) (H := G ⧸ (U : Subgroup G)) m).obj
+        (Rep.quotientToInvariants (contShiftUp.{u, u} A) (U : Subgroup G)) ⟶
+      (forgottenContCohomologyFunctor (k := k) (H := G ⧸ (U : Subgroup G)) (m + 1)).obj
+        (Rep.quotientToInvariants A (U : Subgroup G)) :=
+  haveI : (U : Subgroup G).Normal := U.isNormal'
+  δ (contShiftUpInvariants_shortExact A (U : Subgroup G) U.toOpenSubgroup.isClosed hA h1)
+    (crossInfSourceQ_isDiscrete_X₂ A U) m (m + 1) rfl
+
+/-- The forward map of `continuousInfResShiftStepLeftIso` (API lemma): the layer agreement
+iso, the `U`-invariants connecting map over `G ⧸ U`, and the inverse layer agreement iso. -/
+theorem continuousInfResShiftStepLeftIso_hom (m : ℕ) (hm : 1 ≤ m) (hA : IsDiscrete A)
+    (hvanish : ∀ i : ℕ, 1 ≤ i → i < m + 1 →
+      IsZero (continuousCohomology i
+        (discreteModel (Rep.res (U : Subgroup G).subtype A)))) :
+    (continuousInfResShiftStepLeftIso A U m hm hA hvanish).hom
+      = (layerContAgreementIso (contShiftUp.{u, u} A) U m).hom
+        ≫ continuousInfResShiftStepLeftGroupDelta A U m hA (hvanish 1 le_rfl (by omega))
+        ≫ (layerContAgreementIso A U (m + 1)).inv :=
+  rfl
+
+/-- **Finite δ = continuous δ** for the `U`-invariants dimension-shift SES, in the clean-typed
+spelling: the finite connecting map, conjugated by the layer agreement isos and the
+`relInvariantsDiscreteModelIso` / forgotten-cohomology bridges, is the continuous one
+(`layerContAgreementIso_groupCohomologyδ_eq_contδ_gen` at `S := contShiftUpShortComplex A`). -/
+theorem continuousInfResShiftStepLeftContDelta_eq (m : ℕ) (hA : IsDiscrete A)
+    (h1 : IsZero (continuousCohomology 1
+      (discreteModel (Rep.res (U : Subgroup G).subtype A)))) :
+    haveI : (U : Subgroup G).Normal := U.isNormal'
+    (forgottenContCohomologyObjIso m
+          (Rep.quotientToInvariants (contShiftUp.{u, u} A) (U : Subgroup G))).hom
+      ≫ (forgetTopModuleCat k).map ((ContinuousCohomology.functor k (G ⧸ (U : Subgroup G)) m).map
+          (relInvariantsDiscreteModelIso (contShiftUp.{u, u} A) (U : Subgroup G)).inv)
+      ≫ (layerContAgreementIso (contShiftUp.{u, u} A) U m).hom
+      ≫ continuousInfResShiftStepLeftGroupDelta A U m hA h1
+      ≫ (layerContAgreementIso A U (m + 1)).inv
+      ≫ (forgetTopModuleCat k).map ((ContinuousCohomology.functor k (G ⧸ (U : Subgroup G)) (m + 1)).map
+          (relInvariantsDiscreteModelIso A (U : Subgroup G)).hom)
+      ≫ (forgottenContCohomologyObjIso (m + 1)
+          (Rep.quotientToInvariants A (U : Subgroup G))).inv
+    = continuousInfResShiftStepLeftContDelta A U m hA h1 := by
+  have : (U : Subgroup G).Normal := U.isNormal'
+  rw [continuousInfResShiftStepLeftGroupDelta, continuousInfResShiftStepLeftContDelta]
+  exact layerContAgreementIso_groupCohomologyδ_eq_contδ_gen (contShiftUpShortComplex.{u, u} A) U m
+    (contShiftUpInvariants_shortExact A (U : Subgroup G) U.toOpenSubgroup.isClosed hA h1)
+    (crossInfSourceQ_isDiscrete_X₂ A U)
 
 -- blueprint.tex foundations:inf-res (middle δ, G-level connecting map for contShiftUp SES)
 /-- **The `G`-level connecting map** `δ : Hᵐ_cont(G, contShiftUp A) → Hᵐ⁺¹_cont(G, A)`
@@ -1017,7 +1101,7 @@ that mention `continuousInfResShiftStepMiddleDelta` stay type-correct at
 -- `cokernel`), and — crucially — keeps downstream goals mentioning this folded `def`
 -- type-correct at `instances` transparency, hiding the fragile `IsDiscrete` argument of `δ`.
 noncomputable def continuousInfResShiftStepMiddleDelta (m : ℕ) (hA : IsDiscrete A) :
-    (forgottenContCohomologyFunctor (k := k) (H := G) m).obj (contShiftUp A) ⟶
+    (forgottenContCohomologyFunctor (k := k) (H := G) m).obj (contShiftUp.{u, u} A) ⟶
       (forgottenContCohomologyFunctor (k := k) (H := G) (m + 1)).obj A :=
   δ (contShiftUpShortComplex_shortExact A) (isDiscrete_contInd hA) m (m + 1) rfl
 
@@ -1041,7 +1125,7 @@ Stated on the short-complex middle terms `X₂`. -/
 -- blueprint.tex foundations:inf-res (middle δ-iso, G-level for contShiftUp SES)
 noncomputable def continuousInfResShiftStepMiddleIso (m : ℕ) (hm : 1 ≤ m)
     (hA : IsDiscrete A) :
-    (continuousInfResShortComplex (contShiftUp A) m U hm (isDiscrete_contShiftUp hA)).X₂ ≅
+    (continuousInfResShortComplex (contShiftUp.{u, u} A) m U hm (isDiscrete_contShiftUp hA)).X₂ ≅
       (continuousInfResShortComplex A (m + 1) U (Nat.le_add_left 1 m) hA).X₂ := by
   haveI hδ : IsIso (continuousInfResShiftStepMiddleDelta A m hA) :=
     isIso_continuousInfResShiftStepMiddleDelta A m hm hA
@@ -1050,15 +1134,24 @@ noncomputable def continuousInfResShiftStepMiddleIso (m : ℕ) (hm : 1 ≤ m)
   -- own those (`rfl`) apex identifications, so the head never has to `whnf` the short-complex
   -- `.X₂` through `continuousInf`'s codomain (ELABORATION.md technique 1/3: named seam bridges).
   refine eqToIso
-      (layerInfResMidColimIso_apex_eq_X₂ (contShiftUp A) m U hm (isDiscrete_contShiftUp hA)).symm ≪≫
+      (layerInfResMidColimIso_apex_eq_X₂ (contShiftUp.{u, u} A) m U hm (isDiscrete_contShiftUp hA)).symm ≪≫
     ?_ ≪≫
     eqToIso (layerInfResMidColimIso_apex_eq_X₂ A (m + 1) U (Nat.le_add_left 1 m) hA)
   -- Transport `asIso hδ` through the `forgottenContCohomology` identifications.
   -- `continuousInfResShiftStepMiddleDelta` already has the clean `contShiftUp A`/`A`
   -- endpoints, so no inner `congrArg` seam bridges are needed around `asIso hδ`.
-  exact (forgottenContCohomologyObjIso m (contShiftUp A)).symm ≪≫
+  exact (forgottenContCohomologyObjIso m (contShiftUp.{u, u} A)).symm ≪≫
     (@asIso _ _ _ _ _ hδ) ≪≫
     forgottenContCohomologyObjIso (m + 1) A
+
+/-- The forward map of `continuousInfResShiftStepMiddleIso` (API lemma): the `G`-level
+connecting map between the forgotten-cohomology identifications. -/
+theorem continuousInfResShiftStepMiddleIso_hom (m : ℕ) (hm : 1 ≤ m) (hA : IsDiscrete A) :
+    (continuousInfResShiftStepMiddleIso A U m hm hA).hom
+      = (forgottenContCohomologyObjIso m (contShiftUp.{u, u} A)).inv
+        ≫ continuousInfResShiftStepMiddleDelta A m hA
+        ≫ (forgottenContCohomologyObjIso (m + 1) A).hom :=
+  rfl
 
 /-- **Restriction of a `Q`-equivariant linear iso to the invariants submodules.**
 Given representations `ρ`, `σ` of a group `Q` on modules `M`, `N` and a linear
@@ -1095,7 +1188,7 @@ so downstream goals mentioning it stay type-correct at `instances` transparency.
 noncomputable def continuousInfResShiftStepRightDelta (m : ℕ) (hA : IsDiscrete A)
     [CompactSpace ↥(U : Subgroup G)] :
     (forgottenContCohomologyFunctor (k := k) (H := ↥(U : Subgroup G)) m).obj
-        (Rep.res (U : Subgroup G).subtype (contShiftUp A)) ⟶
+        (Rep.res (U : Subgroup G).subtype (contShiftUp.{u, u} A)) ⟶
       (forgottenContCohomologyFunctor (k := k) (H := ↥(U : Subgroup G)) (m + 1)).obj
         (Rep.res (U : Subgroup G).subtype A) :=
   δ (resContShiftUpShortComplex_shortExact A (U : Subgroup G))
@@ -1135,7 +1228,7 @@ iso for `m ≥ 1`) and the two forgotten↔continuous comparisons are
 -- blueprint.tex foundations:inf-res / foundations:dim-shift (apex-level right δ-iso)
 noncomputable def continuousInfResShiftStepRightApexIso (m : ℕ) (hm : 1 ≤ m)
     (hA : IsDiscrete A) :
-    colimit (uSideColimDiagram (contShiftUp.{u} A) U m) ≅
+    colimit (uSideColimDiagram (contShiftUp.{u, u} A) U m) ≅
       colimit (uSideColimDiagram A U (m + 1)) := by
   haveI : CompactSpace ↥(U : Subgroup G) :=
     isCompact_iff_compactSpace.mp (OpenNormalSubgroup.isClosed_coe U).isCompact
@@ -1148,17 +1241,27 @@ noncomputable def continuousInfResShiftStepRightApexIso (m : ℕ) (hm : 1 ≤ m)
   have δIso := asIso (continuousInfResShiftStepRightDelta A U m hA)
   have coefIso :
       (forgetTopModuleCat k).obj (continuousCohomology m
-          (discreteModel (Rep.res (U : Subgroup G).subtype (contShiftUp A)))) ≅
+          (discreteModel (Rep.res (U : Subgroup G).subtype (contShiftUp.{u, u} A)))) ≅
         (forgetTopModuleCat k).obj (continuousCohomology (m + 1)
           (discreteModel (Rep.res (U : Subgroup G).subtype A))) :=
     (forgottenContCohomologyObjIso m
-        (Rep.res (U : Subgroup G).subtype (contShiftUp A))).symm ≪≫
+        (Rep.res (U : Subgroup G).subtype (contShiftUp.{u, u} A))).symm ≪≫
       δIso ≪≫
       (forgottenContCohomologyObjIso (m + 1) (Rep.res (U : Subgroup G).subtype A))
   exact
-    uSideLayerInfResColimIso (contShiftUp A) m U (isDiscrete_contShiftUp hA) ≪≫
+    uSideLayerInfResColimIso (contShiftUp.{u, u} A) m U (isDiscrete_contShiftUp hA) ≪≫
     coefIso ≪≫
     (uSideLayerInfResColimIso A (m + 1) U hA).symm
+
+/-- The forward map of `continuousInfResShiftStepRightApexIso` (API lemma): the `↥U`-level
+connecting map between the two layer-colimit apex identifications. -/
+theorem continuousInfResShiftStepRightApexIso_hom (m : ℕ) (hm : 1 ≤ m) (hA : IsDiscrete A)
+    [CompactSpace ↥(U : Subgroup G)] :
+    (continuousInfResShiftStepRightApexIso A U m hm hA).hom
+      = (uSideLayerInfResColimIso (contShiftUp.{u, u} A) m U (isDiscrete_contShiftUp hA)).hom
+        ≫ uSideForgottenδConj U A hA m
+        ≫ (uSideLayerInfResColimIso A (m + 1) U hA).inv :=
+  rfl
 
 /-- **`G ⧸ U`-conjugation equivariance of the apex-level right δ-iso.** The apex
 iso `continuousInfResShiftStepRightApexIso` intertwines the two
@@ -1172,9 +1275,9 @@ the `G ⧸ U`-invariants below via `invariantsLinearEquivCongr`. -/
 theorem continuousInfResShiftStepRightApexIso_equivariant (m : ℕ) (hm : 1 ≤ m)
     (hA : IsDiscrete A) :
     ∀ (q : G ⧸ (U : Subgroup G))
-      (x : ↥(colimit (uSideColimDiagram (contShiftUp.{u} A) U m))),
+      (x : ↥(colimit (uSideColimDiagram (contShiftUp.{u, u} A) U m))),
       (continuousInfResShiftStepRightApexIso A U m hm hA).toLinearEquiv
-          (uSideColimConjRepresentation (contShiftUp.{u} A) U m q x)
+          (uSideColimConjRepresentation (contShiftUp.{u, u} A) U m q x)
         = uSideColimConjRepresentation A U (m + 1) q
             ((continuousInfResShiftStepRightApexIso A U m hm hA).toLinearEquiv x) := by
   -- Assemble from the two prerequisites: the apex bridge (`…-5-3-1-1`) at degrees
@@ -1189,23 +1292,23 @@ theorem continuousInfResShiftStepRightApexIso_equivariant (m : ℕ) (hm : 1 ≤ 
   -- Reduce `q` to a class `⟦σ⟧`.
   obtain ⟨σ, rfl⟩ := QuotientGroup.mk_surjective q
   -- Abbreviations for the three morphism-level facts.
-  set L₁ := uSideLayerInfResColimIso (contShiftUp.{u} A) m U (isDiscrete_contShiftUp hA)
+  set L₁ := uSideLayerInfResColimIso (contShiftUp.{u, u} A) m U (isDiscrete_contShiftUp hA)
   set L₂ := uSideLayerInfResColimIso A (m + 1) U hA
   set D := uSideForgottenδConj U A hA m
-  set Cm := colimMap (uSideColimConjNatTrans (contShiftUp.{u} A) U m σ)
+  set Cm := colimMap (uSideColimConjNatTrans (contShiftUp.{u, u} A) U m σ)
   set Cm1 := colimMap (uSideColimConjNatTrans A U (m + 1) σ)
   -- The apex iso's `.hom`, definitionally the composite `L₁.hom ≫ D ≫ L₂.inv`.
   have hΦ : (continuousInfResShiftStepRightApexIso A U m hm hA).hom
       = L₁.hom ≫ D ≫ L₂.inv := rfl
   -- Bridge at degrees `m` and `m+1`.
-  have b1 : L₁.hom ≫ uSideIntrinsicConj (contShiftUp.{u} A) U m σ
+  have b1 : L₁.hom ≫ uSideIntrinsicConj (contShiftUp.{u, u} A) U m σ
       = Cm ≫ L₁.hom :=
-    uSideLayerInfResColimIso_intrinsicConj (contShiftUp.{u} A) U m (isDiscrete_contShiftUp hA) σ
+    uSideLayerInfResColimIso_intrinsicConj (contShiftUp.{u, u} A) U m (isDiscrete_contShiftUp hA) σ
   have b2 : L₂.hom ≫ uSideIntrinsicConj A U (m + 1) σ
       = Cm1 ≫ L₂.hom :=
     uSideLayerInfResColimIso_intrinsicConj A U (m + 1) hA σ
   -- δ-naturality of the coefficient connecting iso.
-  have d : uSideIntrinsicConj (contShiftUp.{u} A) U m σ ≫ D
+  have d : uSideIntrinsicConj (contShiftUp.{u, u} A) U m σ ≫ D
       = D ≫ uSideIntrinsicConj A U (m + 1) σ :=
     uSideIntrinsicConj_comm_δ U A hA σ m
   -- `I_{m+1} ≫ L₂.inv = L₂.inv ≫ C_{m+1}` from `b2`.
@@ -1218,9 +1321,9 @@ theorem continuousInfResShiftStepRightApexIso_equivariant (m : ℕ) (hm : 1 ≤ 
     rw [hΦ]
     calc Cm ≫ L₁.hom ≫ D ≫ L₂.inv
         = (Cm ≫ L₁.hom) ≫ D ≫ L₂.inv := by rw [Category.assoc]
-      _ = (L₁.hom ≫ uSideIntrinsicConj (contShiftUp.{u} A) U m σ) ≫ D ≫ L₂.inv := by
+      _ = (L₁.hom ≫ uSideIntrinsicConj (contShiftUp.{u, u} A) U m σ) ≫ D ≫ L₂.inv := by
             rw [b1]
-      _ = L₁.hom ≫ (uSideIntrinsicConj (contShiftUp.{u} A) U m σ ≫ D) ≫ L₂.inv := by
+      _ = L₁.hom ≫ (uSideIntrinsicConj (contShiftUp.{u, u} A) U m σ ≫ D) ≫ L₂.inv := by
             simp only [Category.assoc]
       _ = L₁.hom ≫ (D ≫ uSideIntrinsicConj A U (m + 1) σ) ≫ L₂.inv := by rw [d]
       _ = L₁.hom ≫ D ≫ uSideIntrinsicConj A U (m + 1) σ ≫ L₂.inv := by
@@ -1248,19 +1351,56 @@ short-complex right terms `X₃` (definitionally the invariants objects). -/
 -- blueprint.tex foundations:inf-res (right δ-iso, ↥U-level to G ⧸ U-invariants)
 noncomputable def continuousInfResShiftStepRightIso (m : ℕ) (hm : 1 ≤ m)
     (hA : IsDiscrete A) :
-    (continuousInfResShortComplex (contShiftUp A) m U hm (isDiscrete_contShiftUp hA)).X₃ ≅
+    (continuousInfResShortComplex (contShiftUp.{u, u} A) m U hm (isDiscrete_contShiftUp hA)).X₃ ≅
       (continuousInfResShortComplex A (m + 1) U (Nat.le_add_left 1 m) hA).X₃ :=
   (invariantsLinearEquivCongr
-    (uSideColimConjRepresentation (contShiftUp A) U m)
+    (uSideColimConjRepresentation (contShiftUp.{u, u} A) U m)
     (uSideColimConjRepresentation A U (m + 1))
     (continuousInfResShiftStepRightApexIso A U m hm hA).toLinearEquiv
     (continuousInfResShiftStepRightApexIso_equivariant A U m hm hA)).toModuleIso
 
--- The `erw [… hstar]` step must whnf through the (un-normalised) middle δ-iso before the
--- leading bridge pair cancels, which exceeds the default budget (the neighbouring
--- dimension-shift compatibility lemmas here likewise run at 400000).
-set_option maxHeartbeats 400000 in
-set_option backward.isDefEq.respectTransparency.types false in
+/-- **Inflation–δ step in every degree** (the degree-generic form of
+`continuousInf_contShiftUp_δ_eq`, `ContinuousInfResRecColim.lean`): the continuous inflation of
+`contShiftUp B` followed by the whole-group dimension-shift connecting map is the finite
+`G ⧸ U` invariants connecting map followed by the continuous inflation of `B`, conjugated by the
+forgotten-cohomology and `relInvariantsDiscreteModelIso` bridges — `continuousInf_comm_δ`
+whiskered by its flanking bridges. -/
+theorem continuousInf_contShiftUp_δ_eq_deg (B : Rep.{u, u, u} k G) (m : ℕ) (hB : IsDiscrete B)
+    (h1 : IsZero (continuousCohomology 1
+      (discreteModel (Rep.res (U : Subgroup G).subtype B)))) :
+    haveI : (U : Subgroup G).Normal := U.isNormal'
+    (forgetTopModuleCat k).map (continuousInf (discreteModel (contShiftUp.{u, u} B)) m
+        (U : Subgroup G))
+      ≫ (forgottenContCohomologyObjIso m (contShiftUp.{u, u} B)).inv
+      ≫ continuousInfResShiftStepMiddleDelta B m hB
+    = (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ m).map
+          (relInvariantsDiscreteModelIso (contShiftUp.{u, u} B) (U : Subgroup G)).hom)
+      ≫ (forgottenContCohomologyObjIso m
+            (Rep.quotientToInvariants (contShiftUp.{u, u} B) (U : Subgroup G))).inv
+      ≫ continuousInfResShiftStepLeftContDelta B U m hB h1
+      ≫ (forgottenContCohomologyObjIso (m + 1) (Rep.quotientToInvariants B (U : Subgroup G))).hom
+      ≫ (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ (m + 1)).map
+          (relInvariantsDiscreteModelIso B (U : Subgroup G)).inv)
+      ≫ (forgetTopModuleCat k).map
+          (continuousInf (discreteModel B) (m + 1) (U : Subgroup G))
+      ≫ (forgottenContCohomologyObjIso (m + 1) B).inv := by
+  have : (U : Subgroup G).Normal := U.isNormal'
+  have hB' := continuousInf_comm_δ (A := B) (U := U) hB h1 m
+  simp only [contShiftUpInvariants_X1_eq, contShiftUpInvariants_X3_eq] at hB'
+  have key := ((forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ m).map
+        (relInvariantsDiscreteModelIso (contShiftUp.{u, u} B) (U : Subgroup G)).hom)
+      ≫ (forgottenContCohomologyObjIso m
+        (Rep.quotientToInvariants (contShiftUp.{u, u} B) (U : Subgroup G))).inv) ≫= hB'
+  simp only [Category.assoc, Iso.inv_hom_id_assoc] at key
+  have hX₃ : (relInvariantsDiscreteModelIso (contShiftUp.{u, u} B) (U : Subgroup G)).hom
+      ≫ (relInvariantsDiscreteModelIso (contShiftUpShortComplex B).X₃ (U : Subgroup G)).inv
+      = 𝟙 _ := Iso.hom_inv_id _
+  simp only [← Functor.map_comp_assoc, ← Functor.map_comp] at key
+  rw [hX₃] at key
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp, Functor.map_comp] at key
+  rw [continuousInfResShiftStepMiddleDelta, continuousInfResShiftStepLeftContDelta]
+  convert key.symm using 3 <;> rfl
+
 /-- **Left compatibility square** of the dimension-shift step: through the left
 and middle δ-isos, the continuous inflation of `contShiftUp A` at degree `m`
 matches the continuous inflation of `A` at degree `m + 1`. -/
@@ -1271,72 +1411,33 @@ theorem continuousInfResShiftStep_comm_left (m : ℕ) (hm : 1 ≤ m) (hA : IsDis
         (discreteModel (Rep.res (U : Subgroup G).subtype A)))) :
     (continuousInfResShiftStepLeftIso A U m hm hA hvanish).hom ≫
         (continuousInfResShortComplex A (m + 1) U (Nat.le_add_left 1 m) hA).f
-      = (continuousInfResShortComplex (contShiftUp A) m U hm
+      = (continuousInfResShortComplex (contShiftUp.{u, u} A) m U hm
             (isDiscrete_contShiftUp hA)).f ≫
         (continuousInfResShiftStepMiddleIso A U m hm hA).hom := by
-  haveI : (U : Subgroup G).Normal := U.isNormal'
+  have : (U : Subgroup G).Normal := U.isNormal'
   have hvanish1 : IsZero (continuousCohomology 1
       (discreteModel (Rep.res (U : Subgroup G).subtype A))) := hvanish 1 le_rfl (by omega)
-  have hSES := contShiftUpInvariants_shortExact A (U : Subgroup G)
-    U.toOpenSubgroup.isClosed hA hvanish1
-  have hX2 := crossInfSourceQ_isDiscrete_X₂ A U
-  have hB := continuousInf_comm_δ (A := A) (U := U) hA hvanish1 m
-  have hApre := layerContAgreementIso_groupCohomologyδ_eq_contδ A U m hA hSES hX2
-  have hmid : (forgottenContCohomologyObjIso m (Rep.quotientToInvariants (contShiftUp A) (U : Subgroup G))).hom
-        ≫ (continuousInfResShiftStepLeftIso A U m hm hA hvanish).hom
-        ≫ (forgottenContCohomologyObjIso (m + 1) (Rep.quotientToInvariants A (U : Subgroup G))).inv
-      = δ hSES hX2 m (m + 1) rfl := by
-    rw [← hApre]
-    simp only [continuousInfResShiftStepLeftIso, Iso.trans_hom, Iso.symm_hom, asIso_hom,
-      Category.assoc]
-    simp only [contShiftUpInvariants_X3_eq, contShiftUpInvariants_X1_eq, eqToHom_refl,
-      Category.id_comp, Category.comp_id]
-    rfl
-  have step1 : (continuousInfResShiftStepLeftIso A U m hm hA hvanish).hom
-        ≫ (forgottenContCohomologyObjIso (m + 1) (Rep.quotientToInvariants A (U : Subgroup G))).inv
-      = (forgottenContCohomologyObjIso m (Rep.quotientToInvariants (contShiftUp A) (U : Subgroup G))).inv
-        ≫ δ hSES hX2 m (m + 1) rfl := by
-    rw [← hmid]
-    erw [Iso.inv_hom_id_assoc]
-    rfl
-  have hLI : (continuousInfResShiftStepLeftIso A U m hm hA hvanish).hom
-      = ((forgottenContCohomologyObjIso m (Rep.quotientToInvariants (contShiftUp A) (U : Subgroup G))).inv
-        ≫ δ hSES hX2 m (m + 1) rfl)
-        ≫ (forgottenContCohomologyObjIso (m + 1) (Rep.quotientToInvariants A (U : Subgroup G))).hom := by
-    rw [← step1]
-    erw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  simp only [contShiftUpInvariants_X1_eq, contShiftUpInvariants_X3_eq] at hB
-  -- `hB` (Q-side already in `Rep.quotientToInvariants` form; G-side still in `.X₁/.X₃` form, defeq to
-  -- `A`/`contShiftUp A`):
-  --   dQ ≫ fCO_a.hom ≫ fA ≫ fCO_G_a.inv = fCO_cm.hom ≫ fcs ≫ fCO_G_cm.inv ≫ dG
-  -- append `fCO_G_a.hom` and cancel to expose the naturality identity `hstar`.
-  have hstar := (reassoc_of% hB)
-    (forgottenContCohomologyObjIso (m + 1) (contShiftUpShortComplex A).X₁).hom
-  rw [Iso.inv_hom_id, Category.comp_id] at hstar
-  -- `hstar` : dQ ≫ fCO_a.hom ≫ fA = fCO_cm.hom ≫ fcs ≫ fCO_G_cm.inv ≫ dG ≫ fCO_G_a.hom
-  -- Rewrite the left δ-iso via `hLI`, then unfold the short-complex `.f` and the middle
-  -- δ-iso `MI.hom` (with apex `eqToHom` seams cancelled) into the bare bridge/δ form, and let
-  -- `erw` reassociate (up to defeq, navigating the `fixedRepTop`/`discreteModel` seam) and
-  -- apply `hstar`.
-  rw [hLI]
-  -- Expose *only* the short-complex `.f` maps (both sides) as the bare `continuousInf` forget
-  -- maps.  Crucially we do NOT run any `Iso.trans_*`/`Iso.symm_*` simp lemmas yet: doing so
-  -- would let the leading `fCO_cm.inv` (from `hLI`, sitting next to the δ) cancel its inner
-  -- `homologyFunctorIso` factor against the δ, collapsing it to a *partial* iso that no longer
-  -- matches the *full* `fCO_cm.hom` `hstar` will produce (an asymmetry that leaves an
-  -- uncancellable `homologyFunctorIso` factor).  Keeping `fCO_cm.inv` packaged, `erw`
-  -- reassociates (up to defeq, through the `fixedRepTop`/`discreteModel` seam) and applies
-  -- `hstar`, after which the leading `fCO_cm.inv ≫ fCO_cm.hom` pair — both full and packaged —
-  -- cancels by `Iso.inv_hom_id_assoc`.  Only then is the middle δ-iso `MI.hom` unfolded (apex
-  -- `eqToHom` seams cancelled) to the bare bridge/δ form; the residual `δG` vs
-  -- `continuousInfResShiftStepMiddleDelta` is definitional (both are the same `δ …`).
-  simp only [continuousInfResShortComplex]
-  erw [Category.assoc, Category.assoc, hstar]
-  erw [Iso.inv_hom_id_assoc]
-  simp only [continuousInfResShiftStepMiddleIso, Iso.trans_hom, Iso.symm_hom, eqToIso.hom,
-    ← layerInfResMidColimIso_apex_eq_X₂, eqToHom_refl, asIso_hom, Category.assoc,
-    Category.id_comp, Category.comp_id]
-  rfl -- blueprint.tex foundations:inf-res
+  -- Expose the honest legs: the left δ-iso is the finite `G ⧸ U` invariants δ between the
+  -- layer agreement isos, the middle δ-iso is the `G`-level continuous δ between the
+  -- forgotten-cohomology identifications.
+  rw [continuousInfResShiftStepLeftIso_hom, continuousInfResShortComplex_f,
+    continuousInfResShortComplex_f, continuousInfResShiftStepMiddleIso_hom]
+  -- Step 1: inflation–δ naturality moves the `G`-level δ to the `U`-invariants δ.
+  rw [reassoc_of% (continuousInf_contShiftUp_δ_eq_deg U A m hA hvanish1)]
+  -- Step 2: the continuous `U`-invariants δ is the finite `G ⧸ U` one between the layer
+  -- agreement bridges; the `relInvariantsDiscreteModelIso` / forgotten-cohomology legs
+  -- cancel pairwise.
+  rw [← continuousInfResShiftStepLeftContDelta_eq A U m hA hvanish1]
+  have hcancel : ∀ (p : ℕ) {X Y : TopRep.{u} k (G ⧸ (U : Subgroup G))} (e : X ≅ Y)
+      {W : ModuleCat.{u} k}
+      (g : (forgetTopModuleCat k).obj ((ContinuousCohomology.functor k _ p).obj X) ⟶ W),
+      (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ p).map e.hom)
+        ≫ (forgetTopModuleCat k).map ((ContinuousCohomology.functor k _ p).map e.inv) ≫ g
+        = g := by
+    intro p X Y e W g
+    rw [← Functor.map_comp_assoc, ← Functor.map_comp, Iso.hom_inv_id,
+      CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, hcancel, Iso.inv_hom_id, Category.comp_id]
 
 /-- **Corestriction compatibility of the right δ-iso.** Composing the right
 δ-iso `continuousInfResShiftStepRightIso` (on the `G ⧸ U`-invariants terms `X₃`)
@@ -1352,7 +1453,7 @@ theorem continuousInfResShiftStepRightIso_comp_ιApex (m : ℕ) (hm : 1 ≤ m)
     (hA : IsDiscrete A) :
     (continuousInfResShiftStepRightIso A U m hm hA).hom ≫
         uSideColimConjInvariantsιApex A U (m + 1)
-      = uSideColimConjInvariantsιApex (contShiftUp A) U m ≫
+      = uSideColimConjInvariantsιApex (contShiftUp.{u, u} A) U m ≫
         (continuousInfResShiftStepRightApexIso A U m hm hA).hom := by
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun y => ?_
@@ -1382,7 +1483,7 @@ theorem continuousInfResShiftStep_comm_right_apex (m : ℕ) (hm : 1 ≤ m)
     (hA : IsDiscrete A) :
     (continuousInfResShiftStepMiddleIso A U m hm hA).hom ≫
         forgetContinuousResToApex A (m + 1) U hA
-      = forgetContinuousResToApex (contShiftUp A) m U (isDiscrete_contShiftUp hA) ≫
+      = forgetContinuousResToApex (contShiftUp.{u, u} A) m U (isDiscrete_contShiftUp hA) ≫
         (continuousInfResShiftStepRightApexIso A U m hm hA).hom := by
   haveI : CompactSpace ↥(U : Subgroup G) :=
     isCompact_iff_compactSpace.mp (OpenNormalSubgroup.isClosed_coe U).isCompact
@@ -1401,14 +1502,10 @@ theorem continuousInfResShiftStep_comm_right_apex (m : ℕ) (hm : 1 ≤ m)
   -- (the same object via different instance paths).  `rw`/`simp` refuse the residual
   -- `Iso.hom_inv_id_assoc` at `instances` transparency, but `erw` matches it up to full defeq and
   -- resolves the diamond; the trailing `Category.assoc` (also via `erw`) reassociates the sides.
-  haveI hδG : IsIso (continuousInfResShiftStepMiddleDelta A m hA) :=
-    isIso_continuousInfResShiftStepMiddleDelta A m hm hA
-  haveI hδU : IsIso (continuousInfResShiftStepRightDelta A U m hA) :=
-    isIso_continuousInfResShiftStepRightDelta A U m hm hA
   have hc : continuousInfResShiftStepMiddleDelta A m hA ≫
         HomologicalComplex.homologyMap (resForgottenCochainMap (U : Subgroup G) A) (m + 1)
       = HomologicalComplex.homologyMap
-            (resForgottenCochainMap (U : Subgroup G) (contShiftUp A)) m ≫
+            (resForgottenCochainMap (U : Subgroup G) (contShiftUp.{u, u} A)) m ≫
           continuousInfResShiftStepRightDelta A U m hA :=
     continuousForgottenRes_comm_δ (H := (U : Subgroup G))
       (contShiftUpShortComplex_shortExact A) (isDiscrete_contInd hA) m (m + 1) rfl
@@ -1432,7 +1529,7 @@ middle and right δ-isos, the corestricted continuous restriction of
 theorem continuousInfResShiftStep_comm_right (m : ℕ) (hm : 1 ≤ m) (hA : IsDiscrete A) :
     (continuousInfResShiftStepMiddleIso A U m hm hA).hom ≫
         (continuousInfResShortComplex A (m + 1) U (Nat.le_add_left 1 m) hA).g
-      = (continuousInfResShortComplex (contShiftUp A) m U hm
+      = (continuousInfResShortComplex (contShiftUp.{u, u} A) m U hm
             (isDiscrete_contShiftUp hA)).g ≫
         (continuousInfResShiftStepRightIso A U m hm hA).hom := by
   -- The right term `X₃` is the `G ⧸ U`-invariants object, and its inclusion into
@@ -1445,10 +1542,10 @@ theorem continuousInfResShiftStep_comm_right (m : ℕ) (hm : 1 ≤ m) (hA : IsDi
   -- (`continuousInfResShiftStepRightIso_comp_ιApex`); both hold elementwise by `rfl`,
   -- so post-composition with the mono `ιApex` reduces the square, elementwise, to the
   -- apex-level square `continuousInfResShiftStep_comm_right_apex`.
-  apply ModuleCat.hom_ext
-  refine LinearMap.ext fun z => ?_
-  exact ConcreteCategory.congr_hom
-    (continuousInfResShiftStep_comm_right_apex A U m hm hA) z
+  rw [Category.assoc, Category.assoc, continuousInfResShiftStepRightIso_comp_ιApex,
+    continuousInfResShortComplex_g, continuousInfResShortComplex_g,
+    continuousResToInvariants_comp_ιApex, ← Category.assoc, continuousResToInvariants_comp_ιApex]
+  exact continuousInfResShiftStep_comm_right_apex A U m hm hA
 
 /-- **The continuous inf-res dimension-shift step isomorphism of short complexes.**
 
@@ -1472,7 +1569,7 @@ noncomputable def continuousInfResShiftStepIso (m : ℕ) (hm : 1 ≤ m)
     (hvanish : ∀ i : ℕ, 1 ≤ i → i < m + 1 →
       IsZero (continuousCohomology i
         (discreteModel (Rep.res (U : Subgroup G).subtype A)))) :
-    continuousInfResShortComplex (contShiftUp A) m U hm (isDiscrete_contShiftUp hA) ≅
+    continuousInfResShortComplex (contShiftUp.{u, u} A) m U hm (isDiscrete_contShiftUp hA) ≅
       continuousInfResShortComplex A (m + 1) U (Nat.le_add_left 1 m) hA :=
   ShortComplex.isoMk
     (continuousInfResShiftStepLeftIso A U m hm hA hvanish)
@@ -1544,14 +1641,14 @@ theorem layerInfResDiagram_homology_colim_isZero_shift_step (m : ℕ) (hm : 1 �
           ShortComplex.homologyMapIso (layerInfResDiagramColimIso B p U hp hB))
   -- IH output at the continuous coinduced shift `contShiftUp A`, reframed as
   -- middle-exactness of its degree-`m` continuous inf-res short complex.
-  have hB : IsDiscrete (contShiftUp A) := isDiscrete_contShiftUp hA
+  have hB : IsDiscrete (contShiftUp.{u, u} A) := isDiscrete_contShiftUp hA
   have hvB : ∀ i : ℕ, 1 ≤ i → i < m →
       IsZero (continuousCohomology i
-        (discreteModel (Rep.res (U : Subgroup G).subtype (contShiftUp A)))) :=
+        (discreteModel (Rep.res (U : Subgroup G).subtype (contShiftUp.{u, u} A)))) :=
     hvanish_contShiftUp_transfer A (U : Subgroup G) hA
       (OpenNormalSubgroup.isClosed_coe U) m hvanish
-  have IHexact : (continuousInfResShortComplex (contShiftUp A) m U hm hB).Exact :=
-    (reframe (contShiftUp A) m hm hB).mp (IH (contShiftUp A) hB hvB)
+  have IHexact : (continuousInfResShortComplex (contShiftUp.{u, u} A) m U hm hB).Exact :=
+    (reframe (contShiftUp.{u, u} A) m hm hB).mp (IH (contShiftUp.{u, u} A) hB hvB)
   -- Transport degree-`m` exactness for `contShiftUp A` to degree-`(m+1)` for `A`
   -- through the continuous dimension-shift step iso of short complexes.
   have step : (continuousInfResShortComplex A (m + 1) U (Nat.le_add_left 1 m) hA).Exact :=

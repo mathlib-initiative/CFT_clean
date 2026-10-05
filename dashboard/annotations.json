@@ -4590,6 +4590,47 @@
   "task": "port-profinitecohomology-contcochain-api-2",
   "date": "2026-09-30"
  },
+ "CFT.Foundations.FreeTensorHomDualityNaturality::upstream::comp_freeDualIso_inv_hom_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom"
+  ],
+  "note": "API lemma added (task port-debt-foundations-freetensorhomdualitynaturality-1) to concentrate the carrier crossing: Mathlib's `Representation.IntertwiningMap.comp_apply` restated at the `Module.Dual k (β →₀ k[G])` spelling (`:= rfl`), so that `freeTensorHomDualityEquiv_mk_tmul_single_apply_toDual` uses plain `rw` where it had `erw [comp_apply]`. Relocated, not reduced: the statement itself applies a map out of the `Rep.ihom` carrier to a `Module.Dual` term. Functionals in the internal-hom object `(ihom X).obj (trivial k G k)` are spelled `Module.Dual k X.V` / `X.V →ₗ[k] k` in the goals but carried at the `↥((ihom X).obj (trivial k G k))` = Mathlib `Rep.ihom` carrier by Mathlib's `IntertwiningMap` API; the two agree only by unfolding Mathlib's plain def `Rep.ihom` (and `CategoryTheory.ihom`), cf. Mathlib's own `Rep.ihom_obj_ρ_apply`, stated with `x : A →ₗ[k] B`. Upstream: an `ihom`-carrier `LinearEquiv`/`FunLike` API in Mathlib (or `Rep.ihom` reducible); nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set, seamcheck .lake/seams1.json).",
+  "task": "port-debt-foundations-freetensorhomdualitynaturality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.FreeTensorHomDualityNaturality::upstream::freeDual_hom_toLinearMap_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom"
+  ],
+  "note": "API lemma added (task port-debt-foundations-freetensorhomdualitynaturality-1): Mathlib's `Representation.IntertwiningMap.toLinearMap_apply` restated at the `Module.Dual k (β →₀ k[G])` spelling (`:= rfl`), so that `freeTensorHomDuality_naturality` uses plain `rw` where it had `erw` (twice, one inside `conv_rhs`). Relocated, not reduced: the statement applies a map out of the `Rep.ihom` carrier to a `Module.Dual` term. Functionals in the internal-hom object `(ihom X).obj (trivial k G k)` are spelled `Module.Dual k X.V` / `X.V →ₗ[k] k` in the goals but carried at the `↥((ihom X).obj (trivial k G k))` = Mathlib `Rep.ihom` carrier by Mathlib's `IntertwiningMap` API; the two agree only by unfolding Mathlib's plain def `Rep.ihom` (and `CategoryTheory.ihom`), cf. Mathlib's own `Rep.ihom_obj_ρ_apply`, stated with `x : A →ₗ[k] B`. Upstream: an `ihom`-carrier `LinearEquiv`/`FunLike` API in Mathlib (or `Rep.ihom` reducible); nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set, seamcheck .lake/seams1.json).",
+  "task": "port-debt-foundations-freetensorhomdualitynaturality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.FreeTensorHomDualityNaturality::upstream::kLinearDualFunctor_map_op_hom_toLinearMap_apply": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.MonoidalClosed.internalHom",
+   "CategoryTheory.ihom"
+  ],
+  "note": "API lemma added (task port-debt-foundations-freetensorhomdualitynaturality-1): `ihomPrecomp_hom` restated with the functional at the `(kLinearDualFunctor k G).obj (op Y)` carrier (the type `LinearMap.ext` introduces), RHS `(φ : Y.V →ₗ[k] k) ∘ₗ f.hom.toLinearMap`, so `kLinearDualMapLinear`'s fields use plain `rw` where they had five `erw [pre_app_hom_apply']` and four `change`s. Relocated, not reduced: the statement reads the carrier element as a linear map. Functionals in the internal-hom object `(ihom X).obj (trivial k G k)` are spelled `Module.Dual k X.V` / `X.V →ₗ[k] k` in the goals but carried at the `↥((ihom X).obj (trivial k G k))` = Mathlib `Rep.ihom` carrier by Mathlib's `IntertwiningMap` API; the two agree only by unfolding Mathlib's plain def `Rep.ihom` (and `CategoryTheory.ihom`), cf. Mathlib's own `Rep.ihom_obj_ρ_apply`, stated with `x : A →ₗ[k] B`. Upstream: an `ihom`-carrier `LinearEquiv`/`FunLike` API in Mathlib (or `Rep.ihom` reducible); nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set, seamcheck .lake/seams1.json).",
+  "task": "port-debt-foundations-freetensorhomdualitynaturality-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.FreeTensorHomDualityNaturality::upstream::kLinearDualMapLinear": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "CategoryTheory.ihom"
+  ],
+  "note": "The `map_add'`/`map_smul'` field proofs end with `exact LinearMap.comp_add _ _ _` / `exact LinearMap.comp_smul _ _ _` on a goal `φ ∘ₗ (a + b) = φ ∘ₗ a + φ ∘ₗ b` where `φ` lives in the `Rep.ihom` carrier (after `rw [kLinearDualFunctor_map_op_hom_toLinearMap_apply]`); `rw [LinearMap.comp_add]` fails (`Application type mismatch … φ has type ↑((kLinearDualFunctor k G).obj (op Y)) but is expected to have type ↑Y →ₗ[k] ↑(trivial k G k)`). Relocated from five `erw [pre_app_hom_apply']` + four `change` (task port-debt-foundations-freetensorhomdualitynaturality-1); the definition itself is tagged `implicit_reducible` (dashboard/definitions/CFT.Foundations.kLinearDualMapLinear.json). Functionals in the internal-hom object `(ihom X).obj (trivial k G k)` are spelled `Module.Dual k X.V` / `X.V →ₗ[k] k` in the goals but carried at the `↥((ihom X).obj (trivial k G k))` = Mathlib `Rep.ihom` carrier by Mathlib's `IntertwiningMap` API; the two agree only by unfolding Mathlib's plain def `Rep.ihom` (and `CategoryTheory.ihom`), cf. Mathlib's own `Rep.ihom_obj_ρ_apply`, stated with `x : A →ₗ[k] B`. Upstream: an `ihom`-carrier `LinearEquiv`/`FunLike` API in Mathlib (or `Rep.ihom` reducible); nothing in CFT can remove it (no `CFT.*` constant in the load-bearing set, seamcheck .lake/seams1.json).",
+  "task": "port-debt-foundations-freetensorhomdualitynaturality-1",
+  "date": "2026-10-03"
+ },
  "CFT.Foundations.FreeTensorHomDualityNaturality::change::freeTensorHomDuality_naturality": {
   "cause": "construction",
   "needs": [

@@ -207,6 +207,11 @@ noncomputable def hTwoZIsoHOneQModZ :
     groupCohomology.isIso_δ_of_isZero (qSES_shortExact G) 1 h1 h2
   (asIso (groupCohomology.δ (qSES_shortExact G) 1 2 rfl)).symm
 
+/-- The inverse of `hTwoZIsoHOneQModZ` is the connecting map `δ : H¹(G, ℚ/ℤ) → H²(G, ℤ)`
+of `0 → ℤ → ℚ → ℚ/ℤ → 0` (the defining equation, for consumers that must not unfold it). -/
+theorem hTwoZIsoHOneQModZ_inv :
+    (hTwoZIsoHOneQModZ G).inv = groupCohomology.δ (qSES_shortExact G) 1 2 rfl := rfl
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Additive homs from `G` into an abelian group `M` factor uniquely through the
 abelianization: `(Additive G →+ M) ≃+ (Additive (Abelianization G) →+ M)`.

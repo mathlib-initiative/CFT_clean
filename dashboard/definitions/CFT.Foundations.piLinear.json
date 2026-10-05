@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.piLinear",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`piLinear_ofMul : piLinear G H (Additive.ofMul a) = Additive.ofMul (Abelianization.map H.subtype a) := rfl`; `res_hOne_eq_precomp_incl` uses `rw [LinearMap.lcomp_apply, piLinear_ofMul, Abelianization.map_of, …]` instead of a goal-restating `change`",
+   "outcome": "WORKS: the definition left the load-bearing set of every theorem in CFT.Foundations.Transfer that needed it; full `lake build` green; `bash scripts/port-gate.sh` GATE PASS (hidden ours 0, declared ours 0).",
+   "evidence": "res_hOne_eq_precomp_incl needs before (.lake/seams.json): `[…, CFT.Foundations.piLinear, …]`; after: Mathlib-only `[LinearMap.toAddMonoidHom, Representation.trivial, Function.Injective, Function.Surjective]`."
+  }
+ ],
+ "reason": "Consumers unfolded the definition; an rfl/equation-lemma API lemma stated at the consumers' spelling removes the unfolding (no tag: the task forbids tags in Transfer.lean/HMinusTwo.lean).",
+ "task": "port-debt-foundations-transfer-1",
+ "date": "2026-10-05"
+}

@@ -157,7 +157,8 @@ theorem cor_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
       -- involved — `(qSES G).map (Rep.resFunctor H.subtype)` and `qSES H` — are defeq
       -- (restriction of a trivial rep is the trivial rep), and `ShortComplex.ShortExact`
       -- is `Prop`-valued, so the two δ's are defeq by proof irrelevance.
-      cor_δ (qSES_shortExact G) H 1 2 rfl
+      by rw [hTwoZIsoHOneQModZ_inv, hTwoZIsoHOneQModZ_inv]
+         exact cor_δ (qSES_shortExact G) H 1 2 rfl
     -- `A = i.hom ≫ B ↔ i.inv ≫ A = B`.
     exact (Iso.inv_comp_eq _).mp key
   -- Take `.hom` and unfold the `toLinearEquiv` bookkeeping.
@@ -809,7 +810,8 @@ theorem res_hTwo_eq_conj_hOne (H : Subgroup G) [Finite H] [Finite (G ⧸ H)] :
       = (hTwoZIsoHOneQModZ G).hom ≫ res (QZMod (G := G)) H 1 ≫ (hTwoZIsoHOneQModZ H).inv := by
     have key : (hTwoZIsoHOneQModZ G).inv ≫ res (Rep.trivial ℤ G ℤ) H 2
         = res (QZMod (G := G)) H 1 ≫ (hTwoZIsoHOneQModZ H).inv :=
-      (res_comm_δ (qSES_shortExact G) H 1 2 rfl).symm
+      by rw [hTwoZIsoHOneQModZ_inv, hTwoZIsoHOneQModZ_inv]
+         exact (res_comm_δ (qSES_shortExact G) H 1 2 rfl).symm
     exact (Iso.inv_comp_eq _).mp key
   rw [hmc]
   simp only [CategoryTheory.Iso.toLinearEquiv_symm,

@@ -505,6 +505,7 @@ over `G`**.  Its underlying complex is `standardCochain A`, its augmentation is
 `standardAug A`, its exactness fields are the honest exactness theorems of
 `StandardResolution.lean`, and its acyclicity field is
 `isZero_groupCohomology_standardCochain`. -/
+@[implicit_reducible]
 noncomputable def stdAcyclicResolution (A : Rep k G) : AcyclicResolution A where
   Y := standardCochain A
   aug := standardAug A
@@ -615,6 +616,7 @@ augmentation-seam exactness and every interior exactness are transported from th
 `Rep.resFunctor H.subtype` (which preserves `Mono`, `ShortComplex.Exact` and
 `ExactAt`).  The acyclicity field is `isZero_groupCohomology_res_standardCochain`
 (child `foundations-8-3-4-1-1-2-1`). -/
+@[implicit_reducible]
 noncomputable def resHAcyclicResolution : AcyclicResolution (Rep.res H.subtype A) where
   Y := ((Rep.resFunctor H.subtype).mapHomologicalComplex (ComplexShape.up ℕ)).obj
     (standardCochain A)
@@ -767,7 +769,6 @@ section Agreement
 variable (A : Rep k G) (H : Subgroup G) [Finite (G ⧸ H)]
 
 -- blueprint.tex foundations:cor ("Build" remark: degree-0 value of the norm homology map)
-set_option backward.isDefEq.respectTransparency false in
 /-- **Degree-0 norm homology map is the norm.** Transported through the degree-0
 acyclic-resolution base isomorphisms `fixedPointsHomologyZeroIso` (which identify
 the degree-0 homology of the fixed-point complexes `(X^•)^H`, `(X^•)^G` with the
@@ -805,7 +806,8 @@ theorem standardNormHomologyMap_zero_eq_corNorm :
   have hcompat := corNorm_naturality H (standardAug A)
   have hf0 : ψ.f 0 = ModuleCat.ofHom (corNorm ((standardCochain A).X 0) H) :=
     (standardNormChainMap_f H A 0).trans (standardNorm_eq H A 0)
-  have hmeq : (Rep.invariantsFunctor k G).map (standardAug A) = m := rfl
+  have hmeq : (Rep.invariantsFunctor k G).map (standardAug A) = m := by
+    rw [hm, stdAcyclicResolution_aug]
   have hRHaug := resHAcyclicResolution_aug A H
   -- The key naturality square through the two base isos.
   have hE : HomologicalComplex.homologyMap ψ 0 ≫

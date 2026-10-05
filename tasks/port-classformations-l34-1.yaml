@@ -81,4 +81,4 @@ notes: |
     name there (`fixedRep`) poisons the whole list.
   - Next time, check whether a `haveI : Fintype …` / `have hπ …` in a ported proof is actually consumed before porting
     it: dead `have`s keep instance binders alive and trigger misleading `haveILetI`/instance failures.
-
+  harvested: port-slab-14-finalize

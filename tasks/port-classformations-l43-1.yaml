@@ -79,3 +79,4 @@ notes: |
   - Next time, before reporting, `git merge port/cft` and re-check every tag you added: a concurrent task tagging the same definition makes the merged file
     tag it twice, and Lean rejects a second `implicit_reducible` ("is not currently `[semireducible]`") — the gate bounced this task for that.
   - Next time, run `seam_blockours_probe.py` at ≥ 3M units with `nohup … &` and poll: at 6M it outlives a 600 s tool call (the previous session lost its run to that).
+  harvested: port-slab-14-finalize

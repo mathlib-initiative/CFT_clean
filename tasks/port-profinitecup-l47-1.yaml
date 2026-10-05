@@ -119,3 +119,4 @@ notes: |
     `eqToHom h`: pass it explicitly or the multiGoal linter fires.
   - Statement-level named `haveI h : P := …` binders trip `linter.unusedVariables`; renaming changes the textual
     sigdiff, so use `set_option linter.unusedVariables false in` with a comment (precedent: TateCorestrictionNaturality).
+  harvested: port-slab-14-finalize

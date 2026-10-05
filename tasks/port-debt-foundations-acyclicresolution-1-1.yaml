@@ -68,4 +68,4 @@ notes: |
   - Before writing a local conjugation/naturality square, grep the module for the same square
     stated later (`δ_naturality_succ_succ_fixedPointsCoker` was hconj in inverse form); moving
     it up removed a flag.
-
+  harvested: port-slab-14-finalize

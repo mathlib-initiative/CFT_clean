@@ -97,3 +97,4 @@ notes: |
   2026-09-29 (operator re-level): `CFT/ClassFormations/NakayamaTatePosColimitLeg.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 67. Moved to `port-classformations-l67-1`.
   2026-09-29 (operator re-level): `CFT/ClassFormations/CofinalLayerHomTNNonposRelativeNTNatural.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 67. Moved to `port-classformations-l67-1`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 44).
+  harvested: port-slab-14-finalize

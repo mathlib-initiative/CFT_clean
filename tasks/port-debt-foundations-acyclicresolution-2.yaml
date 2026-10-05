@@ -70,4 +70,4 @@ notes: |
     `invariantsFunctor_map_hom` or inside a `LinearMap` literal), simp/rw only fire with the argument given explicitly (`lemma R q w`).
   - Next time you edit a theorem in an already-landed module, expect the gate to judge it fresh (it is no longer "inherited"): run seamcheck on it
     and fix any pre-existing hidden `ours` row it carried (here a `have h := rfl` unfolding a def) with an API lemma.
-
+  harvested: port-slab-14-finalize

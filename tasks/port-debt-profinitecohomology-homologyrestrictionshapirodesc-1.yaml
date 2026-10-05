@@ -324,3 +324,4 @@ notes: |
   - Next time a `have h : <restated type> := mathlibLemma …` costs heartbeats, rewrite to the lemma's own spelling first (`rw [Rep.Tor_map, ProjectiveResolution.leftDerived_app_eq …, HomologicalComplex.homologyFunctor_map]`) instead of letting the elaborator unify the restated type at default: that alone retired a `maxHeartbeats 250000` here.
   - Watch for an interrupted tool call killing a foreground `port-gate.sh`: run the gate under `setsid nohup bash scripts/port-gate.sh > .lake/gate.log 2>&1 &` and poll, it survives the interruption (seamcheck on this 2450-line module is ~10 min with the cache).
   - A dead marker that is blocked only by an inherited neighbour row (session 1) becomes removable as soon as that row is fixed elsewhere: re-check such "blocked" removals when the neighbour's task closes.
+  harvested: port-slab-14-finalize

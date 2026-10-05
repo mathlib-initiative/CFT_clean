@@ -77,3 +77,4 @@ notes: |
       with the pin the theorem no longer needs `respectTransparency false` at all.
     - Watch for Python splices keyed on `str.index` of a line that recurs in the file (`have hWUsub …` occurs 7
       times in Compat.lean): it cut 700 lines in one go. Anchor on the declaration first, then search after it.
+  harvested: port-slab-14-finalize

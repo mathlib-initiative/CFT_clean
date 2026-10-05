@@ -92,3 +92,4 @@ notes: |
     needs no `change` through `Int.toNat` and seamcheck's default re-check of the caller is captured.
   - The gate's seamcheck on two ~350-line ProfiniteCup modules exceeds one 600 s tool call; run
     `nohup bash scripts/port-gate.sh > .lake/gate.log 2>&1 &` and poll.
+  harvested: port-slab-14-finalize

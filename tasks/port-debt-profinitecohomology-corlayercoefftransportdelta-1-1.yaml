@@ -78,3 +78,4 @@ notes: |
       because the theorem text is unchanged since the merge base (`inherited_theorem` in scripts/port_gate_check.py) --
       re-declare it with `backward.isDefEq.respectTransparency false` and read `.lake/port-seams.json` for `declared: false`
       rows with non-empty `needs_ours`.
+  harvested: port-slab-14-finalize

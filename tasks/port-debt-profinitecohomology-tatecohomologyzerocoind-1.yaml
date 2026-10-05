@@ -151,3 +151,4 @@ notes: |
     the flag; measure needs_ours and annotate upstream. seamcheck of this module costs ~7.5 min
     (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 … CFT.ProfiniteCohomology.TateCohomologyZeroCoind`);
     iterate on a truncated scratch copy under `.lake/` with `lake env lean` (~4 s) instead.
+  harvested: port-slab-14-finalize

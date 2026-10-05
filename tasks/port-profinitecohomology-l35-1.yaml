@@ -136,3 +136,4 @@ notes: |
     wrapper chain (here tateProfinite_zero_addEquiv_invLim) exposes the next private definition in it.
     Watch for an `open X (a b c)` line naming one retired constant: *every* name in it becomes
     "Unknown identifier" (`omit` placement: TechDebt.md §7, "omit … in goes above the docstring").
+  harvested: port-slab-14-finalize

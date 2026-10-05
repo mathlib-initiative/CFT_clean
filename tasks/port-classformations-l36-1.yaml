@@ -66,3 +66,4 @@ notes: |
   Lessons:
   - Next time, when the `unusedSectionVars` cascade hits theorem after theorem on the same instance, drop it from the `variable` line at once and rebuild (TechDebt.md §12 row `unusedSectionVars`): here it took 3 omit rounds before that was obvious, the variable-line edit then built clean in one go.
   - Next time, for a König fibre `TopCat.of`/functor-literal pair, tag both `@[implicit_reducible]` before running seamcheck: the `*FibreObj`/`*FibreFunctor` verdicts under dashboard/definitions/ are uniformly `tagged`, and the coherent-section theorem needs both.
+  harvested: port-slab-14-finalize

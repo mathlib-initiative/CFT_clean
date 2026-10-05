@@ -55,3 +55,4 @@ notes: |
     caches before the check): compare statuses, not `err` strings, when checking equivalence.
   - a single heavy ours-blocked check (TateLES exact₂, ~1200 s) still bounds module wall from below; if a module ever has
     one near 3600 s, the remedy is a lower `--uncaptured-ours-check-units`, not more parallelism.
+  harvested: port-slab-14-finalize

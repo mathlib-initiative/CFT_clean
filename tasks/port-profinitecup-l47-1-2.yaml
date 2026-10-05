@@ -66,4 +66,4 @@ notes: |
       not rewrite it; a lemma stated at generic `k` (`moduleCat_comp_smul_comp`) does.
     - `seamcheck.py` on a single 370-line ProfiniteCup module took ~6 min (`min_ms` 341575 for one theorem):
       budget it before the gate.
-
+  harvested: port-slab-14-finalize

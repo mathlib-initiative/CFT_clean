@@ -78,3 +78,4 @@ notes: |
   - A seamcheck of two ~800-line ProfiniteCup modules with the ours-blocked check took ~20 min: launch it with `setsid nohup` at once.
   2026-09-29 (operator re-level): `CFT/ProfiniteCup/CompatLayerDeltaBothSeamPosCts.lean` imports a part aggregator (`import CFT.<Part>`), which the generator resolved as already present; its real import level is 49. Moved to `port-profinitecup-l49-2`.
   Generated 2026-09-29 by the port task generator from the cft import graph (level 48).
+  harvested: port-slab-14-finalize

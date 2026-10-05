@@ -66,3 +66,4 @@ notes: |
   Lessons:
   - Next time, watch for rc3 deprecation warnings on `dif_pos`/`dif_neg` in `rw` lists: `dite_eq_left h`/`dite_eq_right h` are drop-in
     replacements (already used in CFT/TateNakayama/SplittingModule.lean); they are linter warnings, so rule 5 fails without the swap.
+  harvested: port-slab-14-finalize

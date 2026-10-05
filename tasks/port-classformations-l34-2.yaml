@@ -65,3 +65,4 @@ notes: |
     `LinearMap.toAddMonoidHom_coe`), replay the same lemmas with `rw … at h`: simp's dsimp step casts by defeq, rw's motive does not.
   - next time, prefer `(EquivLike.apply_eq_iff_eq _).mp h` over `e.injective h`: applying `Function.Injective` as a function
     needs it unfolded (seamcheck `NOT-A-PI Function.Injective`).
+  harvested: port-slab-14-finalize

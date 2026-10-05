@@ -181,3 +181,4 @@ notes: |
     `rw [← L, ← comp_f, Iso.hom_inv_id]` (that was 10 of the 22 erw).
   - A closing bare `rfl` after rewriting to an engine like `homRelabelEquiv` gets flagged as a hidden `ours` seam;
     close with `exact <engine>_apply …` (the rfl-api lemma) instead.
+  harvested: port-slab-14-finalize

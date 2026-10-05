@@ -58,4 +58,4 @@ notes: |
     one process, so per-row Lean time IS wall time there; TateLES went 536 s -> 3023 s against a 3600 s timeout.
   - Next time, a heartbeat DEFAULT-FAIL costs ~650 s per row at 1M units whether it passes or fails (blockours-ms 632-647 s
     OK, 640 s FAIL on TateLES); budget ~20 min per HB-TIMEOUT row.
-
+  harvested: port-slab-14-finalize

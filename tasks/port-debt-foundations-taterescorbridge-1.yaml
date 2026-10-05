@@ -163,3 +163,4 @@ notes: |
     byte-exactly, so scripted insertion is safe.
   - Measured: seamcheck on this 1185-line module costs ~240 s (`--jobs 4`); full `lake build` after touching a
     Foundations module ~5 min here — budget them, they are the session's main cost.
+  harvested: port-slab-14-finalize

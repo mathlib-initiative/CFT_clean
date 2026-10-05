@@ -69,3 +69,4 @@ notes: |
     straight away (Stage1Output/Stage2aOutput/SeamStage2aChainOutput precedent) — it is always the only `ours` need.
   - next time, after `sed` on `fixedRep X` -> `Rep.quotientToInvariants X`, re-wrap lines: the rename adds 13 chars and pushes
     statement lines past 100 columns.
+  harvested: port-slab-14-finalize

@@ -121,3 +121,4 @@ notes: |
   - Watch for: unfolding any CFT iso whose declared codomain is `groupHomology A n` but whose body ends in
     `homologyIsoSc'`/`.homology n` exposes an ill-typed-at-implicit `≪≫`; no in-repo restatement removes
     that flag (upstream `groupHomology` reducibility).
+  harvested: port-slab-14-finalize

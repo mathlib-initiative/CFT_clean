@@ -150,3 +150,4 @@ notes: |
     `<Module>::upstream::<decl>` annotation (PORT_STANDARD rule 6; precedent Deflation::upstream::…_mono).
   - Next time, watch for a paired maxRecDepth on a respectTransparency theorem: the flags are independent; the depth
     one was dead in 2 of 3 pairs here.
+  harvested: port-slab-14-finalize

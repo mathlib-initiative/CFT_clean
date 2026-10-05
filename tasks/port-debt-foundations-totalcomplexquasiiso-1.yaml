@@ -169,3 +169,4 @@ notes: |
   - `dashboard/annotations.json` has two layers: the gate reads only top-level keys; the debt-ledger entries are under
     `occurrences` (read by dashboard/generate.py). Round-trip it with `json.dumps(indent=1, ensure_ascii=False)+"\n"`
     (byte-identical).
+  harvested: port-slab-14-finalize

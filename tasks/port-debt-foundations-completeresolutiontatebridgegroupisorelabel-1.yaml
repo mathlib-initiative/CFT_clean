@@ -153,3 +153,4 @@ notes: |
   - next time, normalise `(f ≫ g).hom.toLinearMap x` with `Rep.hom_comp_toLinearMap, LinearMap.comp_apply, MonoidAlgebra.lsingle_apply, Rep.resMap_hom_toLinearMap, IntertwiningMap.toLinearMap_apply` instead of `Rep.comp_apply` (ConcreteCategory spelling) — that alone turned the generator-level erws into rw.
   - watch for: a flag whose theorem *statement* mixes `CochainComplex … ℤ` with `HomologicalComplex … (ComplexShape.down ℤ).symm` (compatiblePair_square) cannot go at the proof level at all; record it upstream and do not spend the probe budget twice.
   - measured: removing the `show … from rfl` installs cut seamcheck on this module from 443 s to 99 s (min_ms of the nonneg row).
+  harvested: port-slab-14-finalize

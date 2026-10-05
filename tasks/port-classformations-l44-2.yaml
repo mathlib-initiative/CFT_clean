@@ -64,4 +64,4 @@ notes: |
   Lessons:
   - Next time a `ShortComplex.isoMk` against a Mathlib `SnakeInput.L₁'`/`L₂'` fails at implicit transparency (`Iso.hom_inv_id_assoc` "not found", "target expression is not type-correct under implicit"), restate the exactness on the explicit `ShortComplex.mk _ _ S.L₀_g_δ` first (`have h : (mk _ _ S.L₀_g_δ).Exact := S.L₁'_exact`); the isos then type against `L₀.X₂`/`L₀.X₃` and cancellation rewrites fire. Seamcheck classifies the residual `L₁'` unfolding as upstream, not ours.
   - Next time a `respectTransparency.types false` marker guards a `NatTrans.comp_app` rewrite on `α ≫ β` whose middle functor is a local `def` = `ι ⋙ F`, tag that def `@[implicit_reducible]` before anything else: it removed every marker in this module in one build (~5 s per `lake build <module>`).
-
+  harvested: port-slab-14-finalize

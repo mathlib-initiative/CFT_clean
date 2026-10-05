@@ -84,3 +84,4 @@ notes: |
   - Next time a proof manipulates a `set I := <iso> with hI`, `rw [hI, <iso>_inv]` reaches the iso's API lemma without unfolding it.
   - The haveILetI → unusedSectionVars cascade of TechDebt.md §12 hit again (one extra round to reach the final theorem); budget two
     targeted rebuilds (~5 s each).
+  harvested: port-slab-14-finalize

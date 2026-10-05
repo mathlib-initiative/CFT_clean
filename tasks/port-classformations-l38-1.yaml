@@ -77,3 +77,4 @@ notes: |
     repointed — here it was dead (build green without it), and leaving it would have been a declared marker for nothing.
   - next time, a new `mem_<fibreSet>` API lemma inherits the section instances: put `omit [TotallyDisconnectedSpace G] in` on it at once,
     or every consumer that already omits it fails with `failed to synthesize TotallyDisconnectedSpace G` at the `rw`.
+  harvested: port-slab-14-finalize

@@ -116,4 +116,4 @@ notes: |
     `implicit`" note before blaming instances: here the motive was ill-typed (a component typed at
     `(tateCohomologyFunctor 0).obj` composed against `snakeInput … .L₃.X₁`), not a Fintype clash. Stating the
     square as a lemma in the component spelling and passing it as the `comm` argument removes both.
-
+  harvested: port-slab-14-finalize

@@ -193,3 +193,4 @@ notes: |
     needs_ours (any CFT definition -> `construction`, even when the blocker is a Mathlib def), and a removed marker
     whose row still fails (any status, incl. DEFAULT-FAIL / blockours HB-TIMEOUT) keeps an annotation, re-keyed
     `<Module>::upstream::<decl>` and reported RELOCATED (PORT_STANDARD §3 rule 6) — never deleted.
+  harvested: port-slab-14-finalize

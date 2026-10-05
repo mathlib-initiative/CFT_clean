@@ -69,3 +69,4 @@ notes: |
     that the ours-blocked check then clears (OK, 28 s) — do not spend definition budgets on an uncaptured list.
   - next time, a stage-N `…Output` Prop bundle: tag it `@[implicit_reducible]` and use `let _ := <binder>` for
     interface binders the bundle does not mention, exactly as `Stage2aOutput` does (TechDebt.md §12 forbids `_h`).
+  harvested: port-slab-14-finalize

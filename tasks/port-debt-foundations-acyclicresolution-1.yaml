@@ -162,3 +162,4 @@ notes: |
   - Measured: seamcheck of this 6.3k-line module with `--cache auto --jobs 6` takes 3-4 min wall
     (`python3 dashboard/tools/seamcheck.py --repo . --jobs 6 --cache auto --out .lake/seamsN.json
     CFT.Foundations.AcyclicResolution`), so measuring after each tag batch is cheap.
+  harvested: port-slab-14-finalize

@@ -67,3 +67,4 @@ notes: |
   - Watch for "allowing the definition to unfold changes nothing" probes (the `.implicit` two-run test): they cannot decide when both runs
     fail on Mathlib machinery; the ours-blocked `.default` probe (`dashboard/tools/seam_blockours_probe.py`, 3–6 s per row here) is the decider
     — run it before writing an `upstream` annotation on an uncaptured row.
+  harvested: port-slab-14-finalize

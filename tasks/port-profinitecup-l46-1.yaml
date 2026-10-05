@@ -94,3 +94,4 @@ notes: |
     two 55-line blocks and eight `rfl` restatements of an `implicit_reducible` def were pure duplication.
   - Watch for `pkill -f <pattern>` inside the same bash call: it matches the shell's own command line and kills the
     rest of the command (exit -15); kill by PID from `ps` instead.
+  harvested: port-slab-14-finalize

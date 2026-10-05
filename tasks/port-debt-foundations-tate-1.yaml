@@ -194,3 +194,4 @@ notes: |
   - Watch for: a flag that falls on a statement-level seam (tateSC0_f etc.) reappears as a hidden Mathlib-only seamcheck row; diff `fail_declared`/`fail_hidden` of the before/after seamcheck JSON to separate reductions from relocations.
   - Next time, when a long flagged proof inlines a copy of a sibling lemma's body (here hk5–hk2/hmor2 = `tateNegOneToH0_eq`), replace it by a call to the lemma first (move the lemma up; sigdiff compares sets) — the dedup is independent of whether the copied ladder can be made flag-free, and removes the copy's erw for free; absorber-test the `have … := lemma` with `set_option backward.isDefEq.respectTransparency true in with_implicit exact …`.
   - Next time, regenerate annotations from the seamcheck JSON with a script (load, insert keys at sorted position, `json.dumps(indent=1, ensure_ascii=False)+"\n"` round-trips annotations.json byte-exactly).
+  harvested: port-slab-14-finalize

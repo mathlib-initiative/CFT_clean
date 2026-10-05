@@ -79,3 +79,4 @@ notes: |
     load-bearing (84 s here); `--assume <const>` what-ifs on such a row just time out again and tell you nothing.
   - Next time a port-source module is a verbatim copy of a landed proof with one parameter generalized, extract the
     generic core into the landed module and make both one-liners (here −120 lines).
+  harvested: port-slab-14-finalize

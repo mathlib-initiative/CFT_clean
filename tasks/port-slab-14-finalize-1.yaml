@@ -1,0 +1,56 @@
+schema_version: '1'
+id: port-slab-14-finalize-1
+title: 'port gate: a removed set_option above an unchanged theorem must not make it inherited; superset-ours over-reports charged by rules 2-3'
+status: open
+priority: default
+depends_on: []
+summary: Two gate gaps found by the slab-14 finalize (tasks/sources/slab-14-report.md §3-§4, TechDebt §F42). (1) The inherited test
+  of scripts/port_gate_check.py compares only the text from the declaration keyword to the next top-level command, so removing a
+  `set_option … in` that was a theorem's only seam declaration leaves the theorem "inherited" and its now-hidden `ours` row unjudged.
+  (2) In the orchestrator's `--upstream superset-ours` mode a budget-limited block-all-ours check names every `ours` constant of an
+  unminimised recorded set, and the gate charges that list (rule 2 hidden, rule 3 missing verdicts) although `min` finds it clean.
+description: |
+  Found by `port-slab-14-finalize` (tasks/sources/slab-14-report.md §3, §4; TechDebt.md §F42). Non-blocking tool task.
+
+  Gap 1 — removed markers and `inherited_theorem`.
+  `decl_blocks()` in scripts/port_gate_check.py starts a declaration's block at its keyword line (`theorem|lemma|instance|def|abbrev`),
+  so the `set_option … in` / `omit … in` lines and the docstring *above* the keyword are not part of the compared text. A debt task that
+  deletes `set_option maxHeartbeats N in` (or `backward.isDefEq.respectTransparency false in`) above an unchanged theorem turns a declared
+  row into a hidden one, and `inherited_theorem(base, cur, short)` still returns True, so rule 2 skips it.
+  `port-debt-profinitecohomology-corlayercoefftransportdelta-1-1` caught one instance by reading the JSON
+  (TateCorLayerCoeffTransport.tateTransportTailPrefix_conj, re-declared); the slab-14 window had 27 theorems that lost a marker
+  (`.lake/fin/lostmarker.py` in the finalize worktree: compare the marker lines above each declaration at the merge base and at HEAD),
+  none hiding an `ours` seam.
+  What to do:
+  1. Make the compared block include the contiguous preamble above the keyword: `set_option … in`, `omit … in`, `open … in`, attribute
+     lines, the docstring, and `--` comment lines between them (walk upward from the keyword). Equivalently: a theorem is inherited only
+     if its block AND its preamble's `set_option` lines are unchanged.
+  2. Self-test in scripts/test_port_gate_inherited.py: base `set_option maxHeartbeats 400000 in\n/-- d -/\ntheorem t …`, current the same
+     without the set_option line → `inherited_theorem` is False; unchanged → True; a comment-only edit in the preamble → True (or
+     document the choice).
+  3. Run the self-tests and `PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py seams <a seams JSON> <files>` on a recent debt
+     module to show no spurious charge.
+
+  Gap 2 — `superset-ours` over-reports.
+  With `--cache none` the gate runs `seamcheck.py --upstream superset-ours` (scripts/port-gate.sh, commit 52583283e): an ours-bearing FAIL
+  row gets ONE block-all-ours `.default` check instead of the leave-one-out minimisation, and if that check fails (a heartbeat timeout
+  counts as fail) the row's `needs_ours` is every `ours` constant of the unminimised recorded set. Measured in the slab-14 window:
+  `ClassFormations.TateLESBoundaryZeroSnakeFactoredLimitContinuity.unSnakeδFactoredLimit_leg1_continuous` and
+  `ClassFormations.TateLESCompositeZero.tateProfiniteMap_comp_limMap_unSnakeδFactored_zero` (hidden `ours` against `main`) and
+  `ClassFormations.TateProfiniteZeroSnakeTargetProjection.snakeTargetInducedMap_layerQuotMap_mk` (rule 3: `snakeTargetπ₂Iso` has no
+  verdict) all come out clean in `--upstream min` (`rules 2-4 OK`, `.lake/pr-min3-seams.json`); earlier,
+  `port-debt-profinitecohomology-corlayercoefftransportdelta-1-1` wrote two `difficult` verdicts (`transportTailCoeffLSigma`,
+  `indEquivResLinearEquiv`) only because a superset row named them. The next contribution touching those three modules will bounce on
+  the orchestrator's gate for definitions that are not load-bearing.
+  What to do (pick one, measure, record in scripts/port-gate.sh's comment):
+  (a) in `superset-ours` mode, when the block-all-ours check FAILs on a row the gate would charge (undeclared and not inherited, or declared
+      with an `ours` constant lacking a verdict), run the `min` minimisation for that row only before writing `needs_ours` — the cost is
+      paid only on rows that would otherwise fail the gate; or
+  (b) mark such rows `needs_ours_superset: true` in the JSON and have `port_gate_check.py seams` re-measure them with
+      `scripts/seamprobe.py` (min mode) before failing.
+  Measure the wall-time cost on CFT.ClassFormations.TateLESCompositeZero (superset 01:13-01:45 window run vs `min` 13 min for the three
+  modules at --jobs 6) and confirm the three rows above pass. Do not change what `min` mode reports.
+
+  Lessons go in this task's `notes:` (`Lessons:` block); do not edit TechDebt.md.
+notes: |
+  Filed 2026-10-05 by port-slab-14-finalize.

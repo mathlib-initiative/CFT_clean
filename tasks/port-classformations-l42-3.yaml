@@ -95,3 +95,4 @@ notes: |
   - Next time, enumerate the plain-CFT constant closure mechanically instead of by eye: a `run_cmd` over the
     `.thmInfo` value (not `ConstantInfo.value?`, which returned nothing for the theorem here) collecting `CFT.*`
     constants, expanding through `@[implicit_reducible]` definitions and theorem types; the hand list missed one.
+  harvested: port-slab-14-finalize

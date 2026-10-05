@@ -75,3 +75,4 @@ notes: |
     evaluated at `x` (congrArg + `ModuleCat.hom_comp`) instead: it removes the Coinvariants.map/mk unfolding seam.
   - Next time, test each declaration-level `set_option … in` from port-source by deleting it and rebuilding: here one of
     two linter options and the `respectTransparency.types` option were dead after upstream tags.
+  harvested: port-slab-14-finalize

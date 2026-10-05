@@ -124,9 +124,11 @@ notes: |
   (Group 1/4 of the plan) does not help: `rw` fails on assigning the pattern metavariables in an ill-typed target, not on
   the lemma spelling. The real fix is upstream (a `linearYoneda`-carrier equivalence / reducible `Rep.ihom`), or a
   rewrite of the second half that never leaves Hom-module elements (no Mathlib ext lemma for `linearYoneda` carriers).
-  seamcheck: hidden `ours` 0 (as before). No definitions tagged, no verdict files needed (no `CFT.*` constant in any
-  `needs`). Note: seamcheck on this module reports `completed: false` after 6 declarations (also the case in
-  dashboard/seams-port-audit.json, "checked": 6) — one of the two big declarations runs > 10 CPU-min in the checker.
+  seamcheck (gate run, 10 theorems, completed): hidden `ours` 0, declared 0; both new API lemmas pass `.implicit`.
+  No definitions tagged, no verdict files needed (no `CFT.*` constant in any `needs`). The two touched declarations
+  stay hidden upstream-only seams, now annotated `…::upstream::coindHomDuality_eq_tensorIndTransport` /
+  `…::upstream::tensorIndChain_mk_tmul_single`. Note: a plain `seamcheck.py --jobs 4` run stops after 6 declarations
+  with `completed: false` (as in dashboard/seams-port-audit.json, "checked": 6); the gate's invocation completes.
 
   Lessons:
   - Next time a `simp only [LinearMap.compr₂_apply, …]` follows `coinvariantsTensor_hom_ext`, watch for it unfolding the

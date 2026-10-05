@@ -4582,6 +4582,60 @@
   "task": "port-debt-foundations-coindhomtensorindduality-1",
   "date": "2026-10-05"
  },
+ "CFT.Foundations.CoindHomTensorIndDuality::upstream::coindHomDuality_eq_tensorIndTransport": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.ihom",
+   "Representation.trivial",
+   "LinearEquiv.toModuleIso",
+   "Subgroup.subtype",
+   "Representation.coind",
+   "LinearMap.restrict",
+   "Representation.coindV",
+   "MonoidAlgebra.lsingle",
+   "AddEquiv.linearEquiv",
+   "MonoidAlgebra.coeffEquiv",
+   "CategoryTheory.MonoidalClosed.internalHom",
+   "Equiv.addEquiv",
+   "LinearMap.proj",
+   "LinearMap.domRestrict",
+   "Rep.resCoindHomEquiv",
+   "CategoryTheory.Linear.leftComp",
+   "LinearMap.funLeft",
+   "Finsupp.singleAddHom",
+   "Submodule.subtype",
+   "CategoryTheory.ihom",
+   "MonoidAlgebra.coeffAddEquiv",
+   "LinearMap.codRestrict",
+   "CategoryTheory.linearYoneda",
+   "Representation.linHom",
+   "Finsupp.lsingle",
+   "MonoidAlgebra.single",
+   "MonoidAlgebra.coeffLinearEquiv"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (gate seamcheck, .lake/port-seams.json, task port-debt-foundations-coindhomtensorindduality-1). The proof works on elements of Mathlib's `linearYoneda` carrier as morphisms (the goal-restating `change` composes them with `≫`) and applies maps out of the `Rep.ihom` carrier to `Module.Dual` functionals (dual-basis ext), so `CategoryTheory.linearYoneda`, `Rep.ihom`/`CategoryTheory.ihom`, `Rep.resCoindHomEquiv` and the `Representation.coind`/`MonoidAlgebra` plumbing must unfold; the six residual extended rewrites are the visible part (annotations `…::erw=::coindHomDuality_eq_tensorIndTransport[::1-5]`). The three generator-level rewrites of the first half now use plain `rw` through the API lemmas `coinvariantsTensorMk_compr₂_apply` / `coinvariantsTensorIndHom_mk_tmul_indVMk_apply` (both pass the `.implicit` re-check). Upstream: a `linearYoneda`-carrier equivalence and an `ihom`-carrier `FunLike` API (or reducible `linearYoneda` obj / `Rep.ihom`); the statement is fixed by port-source.",
+  "task": "port-debt-foundations-coindhomtensorindduality-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.CoindHomTensorIndDuality::upstream::tensorIndChain_mk_tmul_single": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.Equiv.symm",
+   "Representation.coind",
+   "LinearMap.restrict",
+   "Rep.mkIso",
+   "LinearMap.domRestrict",
+   "Representation.Equiv.mk",
+   "Rep.indCoindIso",
+   "LinearMap.funLeft",
+   "Submodule.subtype",
+   "LinearEquiv.ofLinearMap",
+   "LinearMap.codRestrict"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (gate seamcheck, .lake/port-seams.json, task port-debt-foundations-coindhomtensorindduality-1); the proof now has no `erw`/`change`. What still unfolds is Mathlib's `Rep.indCoindIso` (`Rep.mkIso` of a `Representation.Equiv`, needs listed): the inherited step `rw [show C.indCoindIso.inv.hom.toLinearMap x = C.coindToInd x from rfl]` and the closing `rfl` (`((coind K.subtype C).ρ g⁻¹ c).1 q.out = c.1 (q.out * g⁻¹)` through `Representation.coind`). Upstream: an `indCoindIso_inv_hom_apply` simp/rfl lemma in `Mathlib.RepresentationTheory.FiniteIndex` (and a `coind_ρ_apply` for `Rep.coind`) would let both steps be `rw`.",
+  "task": "port-debt-foundations-coindhomtensorindduality-1",
+  "date": "2026-10-05"
+ },
  "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_single": {
   "cause": "upstream",
   "needs": [

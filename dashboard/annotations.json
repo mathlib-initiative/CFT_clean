@@ -1225,6 +1225,20 @@
   ],
   "note": "seamcheck (task port-profinitecup-l27-2) names only Mathlib definitions. The option is load-bearing for the `simp only [Iso.trans_hom, eqToIso.hom, …]` cast cancellation after unfolding `tateProfiniteContCohomologyIso`: that definition's body is only type-correct at default transparency (its `coconePointUniqueUpToIso` iso is stated over the cocone `homologyFunctor.mapCocone (finiteLayerCochainCocone A)` of the composite diagram, used where the `finiteLayerSystem` colimit is expected), so without the option `rw`/`simp` report 'target not type-correct under implicit'. The two `erw` (colimit leg law `leg`, leg square `hleg`) are kept because `rw` fails on the same object mismatch (`homologyFunctor.obj` vs `contCohomology`/`groupCohomology`)."
  },
+ "CFT.TateNakayama.TensorSes::backward.isDefEq.respectTransparency=false::gammaCupTensor_eq_deltaSqTensor": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Uncaptured row (`.default` recording does not converge, DEFAULT-FAIL on the heartbeat-bounded re-check): after tagging `gammaCupTensor`, `tnSes1Tensor`, `tnSes2Tensor` `@[implicit_reducible]` (verdicts in dashboard/definitions/) the only `ours` constant named is `CFT.Cup.tateCup`, which has verdict `difficult` (CFT.Cup.tateCup.json: a `Classical.choose`, not a wrapper). The ours-blocked `.default` check fails at the `simp only [gammaCupTensor, ModuleCat.comp_apply, …]` assembly term (`Eq.trans (ModuleCat.comp_apply (λ_ _).inv …)`). The marker is scoped, in parentheses, to the `rw [eqToHom_hom_eqToHom]` step of the assembly: at theorem level, on the `simp only`, or on any unscoped tactic (where `set_option … in` covers the rest of the block) the flag changes `simp`/`rw` matching (`whiskerRight_apply` stops firing, transport `rw`s report `Did not find an occurrence`) and breaks the proof — the same situation as `CFT.TateNakayama.Theorem::…::nakayamaPairing_shift_fold`. Removing the seam needs an `eqToHom`/degree-transport API for `Cup.tateCup` in CFT.Cup (see the three-questions comment above the theorem). Task port-tatenakayama-l44-1."
+ },
+ "CFT.TateNakayama.TensorSes::backward.isDefEq.respectTransparency=false::tateCup_tateH0Class_one_left_apply": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup"
+  ],
+  "note": "Private helper extracted from `gammaCupTensor_eq_deltaSqTensor` (the unit-slot cup `1̄ ∪ x = (λ_ A).inv x` up to `n = 0 + n`, via `IsTateCup.functorial` along `λ_ A` and `Cup.tateCup_one_left`). Uncaptured row (seamcheck, .lake/seams2.json) whose only `ours` constant is `CFT.Cup.tateCup`, verdict `difficult` (CFT.Cup.tateCup.json: a `Classical.choose`, not a wrapper); the steps are the ones the source proof ran inline, so the seam is inherited from the parent theorem. Theorem-level marker (the proof builds unchanged under it). Removing it needs the same `Cup.tateCup` API as the parent. Task port-tatenakayama-l44-1."
+ },
  "CFT.Triviality.HomTensor::backward.isDefEq.respectTransparency.types=false::ihom_shortExact_of_injective": {
   "cause": "upstream",
   "needs": [

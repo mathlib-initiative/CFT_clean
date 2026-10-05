@@ -368,6 +368,7 @@ private lemma tateCohomologyFunctor_map_eqToHom_apply {X Y : Rep ℤ G} (f : X �
   subst e; simp
 
 omit [DecidableEq G] [Module.Free ℤ A.V] in
+set_option backward.isDefEq.respectTransparency false in
 /-- The unit-slot cup `1̄ ∪ x` for the identity pairing on `ℤ ⊗ A` is the left unitor's image of
 `x`, up to the degree transport `n = 0 + n` (`IsTateCup.functorial` along `λ_ A` and
 `Cup.tateCup_one_left`; extracted from `gammaCupTensor_eq_deltaSqTensor`). -/
@@ -509,13 +510,17 @@ theorem gammaCupTensor_eq_deltaSqTensor
     simp only [eqToHom_hom_eqToHom]
     rw [tateδ_push se2 (show (n : ℤ) + 1 = 1 + n by ring) ((TateCohomology.δ se1 n).hom base)]
     simp only [eqToHom_hom_eqToHom]
-  -- assemble
+  -- assemble. Declared seam (annotation `…::gammaCupTensor_eq_deltaSqTensor`): the `simp only`
+  -- term below typechecks only with `Cup.tateCup` (a `Classical.choose`, verdict
+  -- dashboard/definitions/CFT.Cup.tateCup.json) unfolding. The marker is scoped
+  -- to the `eqToHom` merge: on the `simp only` (or any transport `rw`) it changes which lemmas
+  -- fire and the proof breaks (measured, task port-tatenakayama-l44-1).
   simp only [gammaCupTensor, ModuleCat.comp_apply,
     ModuleCat.MonoidalCategory.leftUnitor_inv_apply,
     ModuleCat.MonoidalCategory.whiskerRight_apply]
   rw [hg1, hB, hcup]
   rw [tateCohomologyFunctor_map_eqToHom_apply (β_ C A).hom (show ((n + 1) + 1 : ℤ) = 2 + n by ring)]
-  rw [eqToHom_hom_eqToHom]
+  (set_option backward.isDefEq.respectTransparency false in rw [eqToHom_hom_eqToHom])
   rw [tateCohomologyFunctor_map_eqToHom_apply (β_ C A).hom (show ((n + 1) + 1 : ℤ) = n + 2 by ring)]
 
 omit [DecidableEq G] in

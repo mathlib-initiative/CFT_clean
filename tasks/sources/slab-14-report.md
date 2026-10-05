@@ -2,7 +2,7 @@
 
 Task `port-slab-14-finalize` (worktree_000401, base `e7f9d719c`), 2026-10-05. Numbers come from the commands in §8; `.lake/` is
 gitignored, so this report is the durable record. **No Lean file changed.** The finalize adds the probes of §4, the tool/gate
-follow-up `port-slab-14-finalize-1` (§4, non-blocking), the harvest (§7) and this report.
+follow-up `port-slab-14-finalize-1` and the probe follow-up `port-slab-14-followup-1` (§4, both non-blocking), the harvest (§7) and this report.
 The task's generated list holds 53 modules; **32 are present** (the title's "33" predates the re-levelling); the other 21
 (`ClassFormations.{FiniteNakayamaTatePontryagin*, LayerHomTN*, CofinalLayerHomTN*, NakayamaTateNonposResidual*, HomStationaryLeg,
 DualFreeBiproductIso, CofinalH1ZeroDualHomFormation, GenuineCSlotCollapse, HomLayerReductionEquivNat, InflationForwardMorphismNTNat}`)
@@ -97,7 +97,17 @@ rows that are this PR's were probed at 6M units, one process each
 
 | module | row | why selected | ours-blocked `.default` at 6M |
 |---|---|---|---|
-PROBE_ROWS
+| `ProfiniteCohomology.CorLayerCoeffTransportDelta` (extra) | `transportTailPrefix_δ_naturality` | heartbeat `DEFAULT-FAIL`, marker removed in the window | OK (1084 s) |
+| `ProfiniteCohomology.CorLayerCoeffTransportDelta` (extra) | `homologyMackeyCoinvariantsSide_δ_naturality_tail` | heartbeat `DEFAULT-FAIL`, marker removed in the window | **undecided** (> 70 min, stopped) |
+| `ProfiniteCohomology.ContinuousInfResRecSES` | `layerKerInfLeftMap_refl` | `needs_ours` names 3 CFT defs | OK (1389 s) |
+| `ProfiniteCohomology.ContinuousInfResRecSES` | `layerKerInfLeftMap_comp` | `needs_ours` names 4 CFT defs | **undecided** (> 55 min, stopped) |
+| `ProfiniteCohomology.ContinuousInfResRecSES` | `layerKerInfRightMap_comp` | `needs_ours` names 6 CFT defs | **undecided** (> 55 min, stopped) |
+| `ProfiniteCohomology.ContinuousInfResUSideColimitConj` | `uSideLayerConjEndo_eq_id_of_mem` | `needs_ours` names CFT defs | OK (1537 s) |
+| `ProfiniteCohomology.ContinuousInfResUSideColimitConj` | `uSideLayerInvariantsToApex_mem_invariants` | `needs_ours` names CFT defs | OK (2166 s) |
+| `ProfiniteCohomology.ContinuousInfResUSideColimitConj` | `uSideInflationMap_layerConjEndo` | `needs_ours` names CFT defs | **undecided** (> 55 min, stopped) |
+
+4 OK, 4 undecided. The undecided four go to the non-blocking **`port-slab-14-followup-1`** (precedent `port-slab-13-followup-1`: find the
+candidate step with an irreducible compile, extract or cure it, re-measure). The gate's own verdict on all eight is "listed, not judged".
 
 **Markers removed in the window and the inherited test.** `port_gate_check.py`'s inherited test compares the text from the declaration keyword
 to the next top-level command, so a `set_option … in` removed *above* an unchanged theorem leaves it "inherited": if the marker was its only

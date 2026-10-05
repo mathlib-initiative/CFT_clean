@@ -6436,8 +6436,8 @@ merged into `main` with a merge commit, so `port/cft` stays an ancestor. Slab 1 
   56 modules edited by the 30 idle-slot debt tasks of §F40 (`set_option … in` 273 → 207 and `erw` lines 150 → 87 in those files).
   Measured too (§P9 rule (b)), in the orchestrator's `superset-ours` mode: 1945 theorems; against `main` 2 hidden `ours` and one
   rule-3 miss — all three over-reports, clean under `min` (§F42). 5 ours-blocked FAILs and 8 HB-TIMEOUTs sit in *unchanged* theorems
-  of debt-touched Foundations modules: inherited, not this PR's, listed for the next debt pass. Probes at 6M decided the 8 undecided
-  rows that are this PR's (report §4). A removed marker above an unchanged theorem is invisible to the inherited test: none hid a
+  of debt-touched Foundations modules: inherited, not this PR's, listed for the next debt pass. Of the 8 undecided rows that are this
+  PR's, 6M probes cleared 4 (18–36 min each); 4 ran > 55 min and went to `port-slab-14-followup-1` (report §4). A removed marker above an unchanged theorem is invisible to the inherited test: none hid a
   seam this window (`.lake/fin/lostmarker.py`), tool task `port-slab-14-finalize-1`.
 - **What the window taught.** Debt reduction is mostly *re-testing*: the strip-all compile found dead flags in every module tried
   (Part II §20, now with the window's ratios); the honest residue is statement-level seams through Mathlib spellings, which only

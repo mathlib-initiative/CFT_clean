@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-14-finalize
 title: 'Slab 14 finalize: verify the 33 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l33-1
@@ -66,8 +66,8 @@ notes: |
   marked harvested). No Lean change. Slab: 260 theorems, hidden ours 0, declared ours 8 (all with verdicts) on port/cft and
   0809f3009. PR window (127 Lean files; 107 extras measured in superset-ours mode): the 2 hidden-ours rows and 1 rule-3 miss against
   main are superset-ours over-reports, clean under `min` (.lake/pr-min3-seams.json). Undecided uncaptured rows that are this PR's
-  (6 slab + 2 CorLayerCoeffTransportDelta) probed at 6M (report §4); the extras' 5 ours-blocked FAILs and 8 other HB-TIMEOUTs are in
-  theorems unchanged since main (inherited). Follow-up (non-blocking, depends_on []): port-slab-14-finalize-1 (gate: removed
+  (6 slab + 2 CorLayerCoeffTransportDelta) probed at 6M: 4 OK, 4 undecided after 55-70 min -> port-slab-14-followup-1 (report §4); the extras' 5 ours-blocked FAILs and 8 other HB-TIMEOUTs are in
+  theorems unchanged since main (inherited). Follow-ups (non-blocking, depends_on []): port-slab-14-followup-1 (the 4 undecided rows) and port-slab-14-finalize-1 (gate: removed
   marker above an unchanged theorem; superset-ours over-reports charged by rules 2-3).
   Lessons:
   - Next time a PR-window seamcheck in `--upstream superset-ours` mode charges a row, re-run that module with `--upstream min`

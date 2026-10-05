@@ -1,6 +1,6 @@
 {
  "definition": "CFT.Foundations.corNorm",
- "verdict": "difficult",
+ "verdict": "api-lemma",
  "tried": [
   {
    "fix": "rfl-API lemmas `corNorm_apply_coe : ↑(corNorm A H a) = corNormRaw A H ↑a` and `resInv_apply_coe : ↑(resInv A H a) = ↑a`, then `rw` them (with `cup00_apply_coe`) in CFT.Cup.Functorial.corNorm_cup00 instead of its closing `change`",
@@ -11,9 +11,14 @@
    "fix": "tagging @[implicit_reducible]",
    "outcome": "not attempted: `corNorm A H : (res A)ᴴ →ₗ Aᴳ`, `toFun a := ⟨corNormRaw A H a, _⟩` (a structure literal with proofs, not a wrapper)",
    "evidence": "CFT/Foundations/Corestriction.lean:715, CFT/Foundations/ChangeCompat.lean:396"
+  },
+  {
+   "fix": "rfl-API lemma `corNorm_apply_coe : ↑(corNorm X H y) = corNormRaw X H ↑y` (declared in CFT/Cup/Functorial.lean under `CFT.Foundations`, next to its only consumer, to avoid rebuilding the Foundations closure) together with the junction lemma `CFT.Cup.cup00_res_apply_coe`, which states `cup00_apply_coe` with the coercion spelled `@Subtype.val _ (· ∈ (Rep.res H.subtype (A ⊗ B)).ρ.invariants)` — exactly the spelling `corNorm (A ⊗ B) H` produces; `corNorm_cup00` now closes by `rw [corNorm_apply_coe (A ⊗ B) H (cup00 …), cup00_res_apply_coe, resInv_apply_coe, cup00_apply_coe, corNorm_apply_coe]` instead of its `change`",
+   "outcome": "the closing `change` and the `.types` marker of `corNorm_cup00` are gone; the theorem's load-bearing set has no `CFT` constant left (Mathlib's `Rep.res`/tensor identification only, annotated `CFT.Cup.Functorial::upstream::corNorm_cup00`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams-after.json CFT.Cup.Functorial: corNorm_cup00 needs_ours = []"
   }
  ],
- "reason": "Intrinsic to the consumer's statement (kept from port-source): it applies `corNorm (A ⊗ B)` to an element of `(res A ⊗ res B)ᴴ`, so the only consumer (`corNorm_cup00`) must cross Mathlib's `Rep.res`/tensor seam and with it the coercions of these structure-literal maps; declared there with an annotation.",
- "task": "port-cup-l22-1",
- "date": "2026-10-01"
+ "reason": "Structure-literal linear map (not a wrapper, so not tagged); consumers go through the rfl `_apply_coe` lemma. The earlier `difficult` record failed only for want of the `Rep.res`-of-tensor junction (`cup00_res_apply_coe`) that re-spells the coercion the consumer statement produces.",
+ "task": "port-debt-cup-functorial-1",
+ "date": "2026-10-05"
 }

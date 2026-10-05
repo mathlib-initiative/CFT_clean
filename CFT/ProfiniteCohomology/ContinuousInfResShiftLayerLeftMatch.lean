@@ -46,17 +46,14 @@ which splits genuinely, through the honest base sub-quotient inflation transitio
 
 * **LEMMA A** (`shiftLeftMoveBLHSStep_infl_naturality`): the δ-naturality of the
   sub-quotient finite shiftUp connecting iso `shiftLeftMoveBLHSStep` across the
-  `V → V'` inflation, deferred to the proof child
-  `triviality-…-2-1-2-2`;
+  `V → V'` inflation;
 * **LEMMA B** (`layerInfResBaseInflMap_comp_layerInfResLeftIso`): the
   change-of-group transition-compatibility of `layerInfResLeftIso` with the base
-  inflation `τ`, deferred to the proof child
-  `triviality-…-2-1-2-3`.
+  inflation `τ`.
 
 The base transition `τ = layerInfResBaseInflMap` is defined honestly here; the
-two content lemmas are stated faithfully and left as sorried proof children; the
-naturality glue assembling `NatIso.ofComponents` from them is machine-checked in
-this module.
+two content lemmas are stated faithfully and proved here; the naturality glue
+assembling `NatIso.ofComponents` from them is machine-checked in this module.
 
 ## Faithfulness
 
@@ -155,7 +152,6 @@ noncomputable def layerInfResMidCoeffMap (U : OpenNormalSubgroup G)
 
 omit [TopologicalSpace k] [DiscreteTopology k] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G] in
-set_option backward.isDefEq.respectTransparency false in
 /-- **Coefficient-level cokernel-projection compatibility of the raw shifted
 descent `layerInfResShiftCoeffIncl`.**  For `V' ≤ V` (normal), restricting the
 constant-shift cokernel projection `π_V = cokernel.π (shiftUpHom (B^V))` to
@@ -186,20 +182,10 @@ theorem resFunctor_cokernelπ_comp_layerInfResShiftCoeffIncl
             (Rep.quotientToInvariants B V)
           ≫ CFT.Foundations.indMap (fixedIncl h))
         ≫ cokernel.π (CFT.Foundations.shiftUpHom (Rep.quotientToInvariants B V')) := by
-  apply Rep.hom_ext
-  ext x
-  -- Underlying: `rawFull (proj_V x) = proj_{V'} (raw x)`, the characterising square; the
-  -- composed induced change is the raw coinduced change `layerInfResSESaX2Raw`, read off
-  -- pointwise through the `indChange`/`indMap`/`fixedIncl` API lemmas.
-  simp only [Rep.hom_comp_toLinearMap, layerInfResShiftCoeffIncl_hom_toLinearMap,
-    LinearMap.comp_apply]
-  refine (layerInfResSESbX2RawFull_fac B h x).trans
-    (congrArg (layerInfResShiftUpProj B V') ?_)
-  funext τ
-  rw [layerInfResSESaX2Raw_apply, Representation.IntertwiningMap.toLinearMap_apply,
-    Representation.IntertwiningMap.toLinearMap_apply, CFT.Foundations.indMap_hom_apply,
-    CFT.Foundations.indChange_hom_apply, ← Representation.IntertwiningMap.toLinearMap_apply,
-    fixedIncl_hom_toLinearMap]
+  -- Same chain as the seam-free sibling `shiftUpChange_comp_fixedIncl_eq`: rewrite the
+  -- composed induced change through it, then the two cokernel-projection squares.
+  rw [← shiftUpChange_comp_fixedIncl_eq, ← Category.assoc, CFT.Foundations.cokernelπ_shiftUpChange,
+    Category.assoc, CFT.Foundations.cokernelπ_shiftUpMap, Category.assoc]
 
 omit [TopologicalSpace k] [DiscreteTopology k] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [TotallyDisconnectedSpace G] in

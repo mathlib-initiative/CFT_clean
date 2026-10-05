@@ -760,19 +760,22 @@ theorem shapiroHomologyIsoNeg_deflationHomology_square
                 ≫ (Rep.resFunctor (corLayerEquiv K N).symm.symm.toMonoidHom).map
                     (corLayerCoeffIso (A := B) (H := K) hNK).hom) n :=
     corLayerCoinvShapiro_coeffNorm_recon B K N hNK n
-  rw [deflationHomology_eq (Rep.coind K.subtype (Rep.res K.subtype B)) N n,
-    deflationHomology_eq (Rep.res K.subtype B) (N.subgroupOf K) n]
+  -- Split the LHS deflation directly in right-associated form, at the `groupHomology.map`
+  -- spelling.  (`deflationHomology_eq` composes through `(groupHomology.functor _ _ n).obj`,
+  -- so after it neither `Category.assoc` nor `reassoc_of%` can match: the middle objects
+  -- `(functor _ _ n).obj X` and `groupHomology X n` agree only by unfolding Mathlib's
+  -- `groupHomology.functor`.)
+  have hdefl : ∀ {Z : ModuleCat k}
+      (h : groupHomology ((Rep.coind K.subtype (Rep.res K.subtype B)).quotientToInvariants N) n
+        ⟶ Z),
+      deflationHomology (Rep.coind K.subtype (Rep.res K.subtype B)) N n ≫ h
+        = coinflationHomology (Rep.coind K.subtype (Rep.res K.subtype B)) N n
+          ≫ groupHomology.map (MonoidHom.id (Q ⧸ N))
+              (coeffNorm (Rep.coind K.subtype (Rep.res K.subtype B)) N) n ≫ h := fun h => by
+    rw [deflationHomology_eq, groupHomology.functor_map]
+    exact Category.assoc _ _ _
+  rw [hdefl, deflationHomology_eq (Rep.res K.subtype B) (N.subgroupOf K) n]
   simp only [groupHomology.functor_map]
-  -- Right-associate the LHS deflation split.  Bare `Category.assoc`/`simp`/`slice` do
-  -- not fire on these composites (generic `Category.toCategoryStruct` instance path vs.
-  -- the concrete `ModuleCat.moduleCategory`), and an explicit first morphism reintroduces
-  -- `Rep.coind` universe/`Fintype`-diamond mismatches; `erw` matches up to defeq and
-  -- bridges the instance-path gap.  The RHS split is closed by defeq (`exact`) at the end.
-  -- Focus only the deflation split (not the outer `shapiro ≫ _`, which `erw` would
-  -- otherwise unfold) and reassociate it up to defeq.  `erw` kept: `rw [Category.assoc]`
-  -- fails with "did not find an occurrence of the pattern `Category.toCategoryStruct`"
-  -- against the concrete `(ModuleCat.moduleCategory k).toCategoryStruct` (checked 2026-10-02).
-  conv_lhs => rhs; erw [Category.assoc]
   -- Combine the coefficient-norm and `coindFixedIso` legs, then apply route A.
   rw [← groupHomology.map_id_comp,
     coeffNorm_coindCoinvIso_coindFixedIso_compat B K N hNK]

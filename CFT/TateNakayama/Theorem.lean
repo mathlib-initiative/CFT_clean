@@ -2436,6 +2436,22 @@ noncomputable def homDimShiftIso
   exact ((e1.trans (eqToIso (by congr 1; omega))).trans
     (e2.trans (eqToIso (by congr 1; omega)))).symm
 
+/-- **Unfolding lemma for `homDimShiftIso.inv`** (its interface; `homDimShiftIso` is built by
+tactics): the inverse double dimension shift is `δ₁` of `Hom(A, eq:tn-ses1)` followed by `δ₂` of
+`Hom(A, eq:tn-ses2)`, with the two degree casts. -/
+theorem homDimShiftIso_inv_hom_apply
+    [TopologicalSpace G] [DiscreteTopology G] [IsTopologicalGroup G]
+    (hC : IsClassModule C) (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (i : ℤ)
+    (z : tateCohomology ((Rep.ihom A).obj (Rep.trivial ℤ G ℤ)) (i - 2)) :
+    (homDimShiftIso C c A hC hγ i).inv.hom z
+      = (eqToHom (show tateCohomology ((Rep.ihom A).obj C) ((i-1)+1)
+            = tateCohomology ((Rep.ihom A).obj C) i by ring_nf)).hom
+          ((TateCohomology.δ (homIhomSes2_shortExact C c A) (i-1)).hom
+            ((eqToHom (show tateCohomology ((Rep.ihom A).obj (splitAugIdeal (G:=G))) ((i-2)+1)
+                = tateCohomology ((Rep.ihom A).obj (splitAugIdeal (G:=G))) (i-1) by ring_nf)).hom
+              ((TateCohomology.δ (homIhomSes1_shortExact A) (i-2)).hom z))) :=
+  rfl
+
 end HomDimShift
 
 /-! ## The Tate–Nakayama theorem (headline, dual form) -/
@@ -2628,7 +2644,10 @@ private lemma nakayamaPairing_shift_fold
   -- `i - 1` against the literal degrees `0`, `1` of `tnTargetIso_hom_eq_tateδ_sq`.  The general
   -- lemma that would absorb it is a two-step `IsTateCup.delta_left` (Cup side); the constructions
   -- are right (`homDimShiftIso`/`tnTargetIso` are rewritten through their API).  Not circular.
-  have hI2 := isIso_tateδ_homIhomSes2 C c A hC hγ (i - 1)
+  -- The proof term is a declared seam (marker below, `dashboard/annotations.json`): its
+  -- `.default` check unfolds `tateCup` (verdict `difficult`) through the cast junctions.
+  (set_option backward.isDefEq.respectTransparency false in
+    have hI2 := isIso_tateδ_homIhomSes2 C c A hC hγ (i - 1))
   have hI1 := isIso_tateδ_homIhomSes1 A (i - 2)
   -- `delta_left` for `Hom(A,-)` of `eq:tn-ses2` (`0 → Hom(A,C) → Hom(A,C(γ)) → Hom(A,I_G) → 0`).
   have hstep2 := (CFT.Cup.tateCup_isTateCup (k := ℤ) (G := G)).delta_left
@@ -2684,7 +2703,7 @@ private lemma nakayamaPairing_shift_fold
             ((eqToHom (show tateCohomology ((Rep.ihom A).obj (splitAugIdeal (G:=G))) ((i-2)+1)
                 = tateCohomology ((Rep.ihom A).obj (splitAugIdeal (G:=G))) (i-1) by ring_nf)).hom
               ((TateCohomology.δ (homIhomSes1_shortExact A) (i-2)).hom z))) := by
-    simp only [homDimShiftIso, Iso.symm_inv, Iso.trans_hom, asIso_hom, eqToIso.hom]; rfl
+    exact homDimShiftIso_inv_hom_apply C c A hC hγ i z
   have hf2 := tensorHom_id_comp_apply hstep2'
   have hf1 := tensorHom_id_comp_apply hstep1'
   simp only [nakayamaPairing, dualityPairingZ]

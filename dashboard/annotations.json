@@ -1188,6 +1188,17 @@
   ],
   "note": "seamcheck (task port-profinitecup-l27-2) names only Mathlib definitions. The option is load-bearing for the `simp only [Iso.trans_hom, eqToIso.hom, …]` cast cancellation after unfolding `tateProfiniteContCohomologyIso`: that definition's body is only type-correct at default transparency (its `coconePointUniqueUpToIso` iso is stated over the cocone `homologyFunctor.mapCocone (finiteLayerCochainCocone A)` of the composite diagram, used where the `finiteLayerSystem` colimit is expected), so without the option `rw`/`simp` report 'target not type-correct under implicit'. The two `erw` (colimit leg law `leg`, leg square `hleg`) are kept because `rw` fails on the same object mismatch (`homologyFunctor.obj` vs `contCohomology`/`groupCohomology`)."
  },
+ "CFT.TateNakayama.Theorem::backward.isDefEq.respectTransparency=false::nakayamaPairing_shift_fold": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Cup.tateCup",
+   "CFT.TateNakayama.homDimShiftIso",
+   "CFT.TateNakayama.splittingAug",
+   "CFT.TateNakayama.splittingIncl",
+   "CFT.TateNakayama.splittingInclMap'"
+  ],
+  "note": "Uncaptured row (the `.default` recording does not converge; the set above is the unminimised `needs_ours` superset the gate printed): the ours-blocked `.default` check fails at `Eq.refl` on the composite `δ(homIhomSes1) ≫ …` behind the degree-cast junctions of the two-step `delta_left` assembly. `homDimShiftIso` is now consumed through its rfl lemma `homDimShiftIso_inv_hom_apply`; `tateCup` has verdict `difficult` (CFT.Cup.tateCup.json); `splittingAug`/`splittingIncl`/`splittingInclMap'` are concrete `Rep.ofHom` constructions whose API lemmas (`_hom_apply`) exist. The marker sits on a parenthesised `have` inside the proof: at theorem level (or on any un-parenthesised tactic, which scopes over the rest of the block) the flag changes `rw [ModuleCat.comp_apply]`/`eqToHom_hom_eqToHom` matching and breaks the proof. Removing the seam needs the Cup-side two-step `IsTateCup.delta_left` lemma (see the three-questions comment). Task port-tatenakayama-l43-1."
+ },
  "CFT.Triviality.HomTensor::backward.isDefEq.respectTransparency.types=false::ihom_shortExact_of_injective": {
   "cause": "upstream",
   "needs": [

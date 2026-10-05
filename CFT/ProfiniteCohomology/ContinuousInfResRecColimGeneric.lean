@@ -335,7 +335,8 @@ theorem errorLayerLeftEpiNatTransΦ_codomain_square (sys : LayerKerInfCoeffSyste
   -- Coefficient-naturality of the δ-epi `kerInfShiftLeftEpiNatTrans` on `sys.ι h`.
   have hnat := (CFT.Foundations.kerInfShiftLeftEpiNatTrans
       (layerImgQuot U (V'.obj.unop : Subgroup G)) m).naturality (sys.ι h)
-  simp only [CFT.Foundations.kerInfShiftLeftEpiNatTrans_app, Functor.comp_map] at hnat
+  rw [CFT.Foundations.kerInfShiftLeftEpiNatTrans_app,
+    CFT.Foundations.kerInfShiftLeftEpiNatTrans_app, Functor.comp_map] at hnat
   -- Fold: split changeMid into its δ-epi change-of-group leg and its coefficient leg,
   -- move the coefficient leg past the δ-epi via `hnat`, then apply the change-of-group square.
   rw [errorLayerLeftChangeMidΦ, Category.assoc, hnat,

@@ -149,3 +149,4 @@ notes: |
     before declaring a seam: the twin's `rw`-based route removed a 4-definition `construction` declaration here.
   - Next time a `convert … <;> rfl` closes object-identity side goals, try `<;> with_implicit rfl` first: it
     passes when the unfolded wrappers are tagged, and the reviewer reads plain `rfl` as a §C18 default seam.
+  harvested: port-slab-15-finalize

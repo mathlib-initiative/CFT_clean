@@ -150,4 +150,4 @@ notes: |
     other). Shrink the `erw` to that single item and ledger it as core `Int.neg`.
   - Next time you test a private-lemma site out of module: `private` helpers are invisible from a scratch file importing the
     module; copy them in (renamed public) or copy the module prefix (`sed -n 1,Np` + `end` lines), which elaborates in seconds.
-
+  harvested: port-slab-15-finalize

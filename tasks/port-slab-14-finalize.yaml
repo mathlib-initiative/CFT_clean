@@ -92,3 +92,4 @@ notes: |
   - Next time, before writing a new TechDebt bullet, grep its key terms (`rfl` lemma, `unfold … at h`, the tool name) across
     *all* of Parts I-II, not just the target section: the §8 rfl-lemma-simp paragraph and a `#count_heartbeats` clause both
     repeated §20 or contradicted §15 and cost a review round.
+  harvested: port-slab-15-finalize

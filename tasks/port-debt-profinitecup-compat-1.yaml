@@ -125,3 +125,4 @@ notes: |
     (`seamcheck --uncaptured-ours-check-units`) reports OK for that row; the minimised-set impression is not evidence.
   - Watch for `:= rfl` haves on `Functor.Final.colimitIso … .hom = colimit.pre …`: Mathlib's
     `Functor.Final.ι_colimitIso_inv/_hom` state the peel directly and drop the colimitIso unfolding.
+  harvested: port-slab-15-finalize

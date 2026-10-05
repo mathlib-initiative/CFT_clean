@@ -410,7 +410,8 @@ theorem errorLayerLeftEpiNatTrans_codomain_square (m : ℕ) {V V' : LayerInfResI
   -- coefficient inclusion `fixedIncl h : Res q̄ (A^V) ↪ A^V'`.
   have hnat := (CFT.Foundations.kerInfShiftLeftEpiNatTrans
       (layerImgQuot U (V'.obj.unop : Subgroup G)) m).naturality (fixedIncl (A := A) h)
-  simp only [CFT.Foundations.kerInfShiftLeftEpiNatTrans_app, Functor.comp_map] at hnat
+  rw [CFT.Foundations.kerInfShiftLeftEpiNatTrans_app,
+    CFT.Foundations.kerInfShiftLeftEpiNatTrans_app, Functor.comp_map] at hnat
   -- Fold: split the changeMid into its δ-epi change-of-group leg and its coefficient leg,
   -- move the coefficient leg past the δ-epi via `hnat`, then apply the change-of-group
   -- square `kerInfShiftLeftEpi_change_square` (the `(b)`-δ analogue of the mono `core`).

@@ -93,3 +93,4 @@ notes: |
     --jobs 6); its gain is module-dependent, so measure it before relying on it for gate wall time.
   - Next time a check would charge an over-approximation, re-measure exactly the charged rows (here 3 rows, 140 s,
     import-dominated) instead of tightening the whole run.
+  harvested: port-slab-15-finalize

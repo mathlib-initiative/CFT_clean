@@ -120,4 +120,4 @@ notes: |
     reorder or remove the step that introduced it.
   - Iterate on one declaration by copying the file prefix up to it into `.lake/scratch/X.lean` and running
     `lake env lean` (~4 s here) instead of rebuilding the 2372-line module.
-
+  harvested: port-slab-15-finalize

@@ -146,3 +146,4 @@ notes: |
     of the CFT side, so that its own `rw` proof is honest.
   - `lake env lean <file>` (8 s here) is the fast loop for flag removal, but it skips the style
     linter (line length); run `lake build <module>` before the gate.
+  harvested: port-slab-15-finalize

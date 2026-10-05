@@ -85,3 +85,4 @@ notes: |
   - watch for a `set_option … in` marker placed ABOVE a multi-line `omit [...]\n  [...] in`: seamcheck's
     attached_block stops at the continuation line (it starts with `[`), so the theorem counts as hidden. Put the marker
     below the `omit … in` (directly above the docstring); the gate then counts it as declared.
+  harvested: port-slab-15-finalize

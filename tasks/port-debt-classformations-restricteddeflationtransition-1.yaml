@@ -108,3 +108,4 @@ notes: |
   - Next time a `.types` flag guards a `Rep.liftHomOfSurj f hf _` lemma, check the def's `hf`: `e.symm.surjective` yields an aux proof typed `Surjective ⇑e` (MulEquiv coe), not `⇑e.toMonoidHom`; write it as `by rw [MulEquiv.coe_toMonoidHom]; exact e.surjective` (the unprimed `CompatibleRestrictedSES.subrepUDf/g` elsewhere likely have the same pattern).
   - Next time a proof re-derives a `…_as_map` fold by unfolding (`rw [def, coinflationHomology_eq, groupHomology.functor_map, ← map_comp, ← map_comp]`), grep for an existing `_as_map` lemma first: it removed the `groupHomology.functor` seam and the flag in one line.
   - The bash `grep -c erw` counts `layerwise`; count `\berw\b` instead.
+  harvested: port-slab-15-finalize

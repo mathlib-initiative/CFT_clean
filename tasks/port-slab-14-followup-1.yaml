@@ -86,4 +86,4 @@ notes: |
     in one process; delete the olean after.
   - Watch for background probes on a module you then rebuild: they keep measuring the old `.olean` they loaded — kill
     and rerun them after each rebuild.
-
+  harvested: port-slab-15-finalize

@@ -149,3 +149,4 @@ notes: |
     the dependent degree cannot be rewritten away afterwards (motive is not type correct).
   - Scratch-file iteration beats module rebuilds for long modules: copy the declaration (and the private helpers it
     uses) into `.lake/scratch/T.lean` after the module's header; private local instances re-declare fine.
+  harvested: port-slab-15-finalize

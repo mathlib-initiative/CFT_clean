@@ -125,3 +125,4 @@ notes: |
     remove it while the statement text is fixed (rule 5) — annotate and stop.
   - Docstring "cheap" claims held for 4/4 sites (midPush, outerPush, the peel, outerMap*); the
     "bump-free twin" heuristic did NOT hold for midMap_fold (its MIDDLE literal is the expensive one).
+  harvested: port-slab-15-finalize

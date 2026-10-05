@@ -135,3 +135,4 @@ notes: |
   - Next time `seamcheck` lists a `CFT.*` def whose consumers use `simp only [thatDef, …]`, try `rw [thatDef]` (equation lemma) first: here it alone took `hTwoZDualIsoAbelianization` out of the main clauses' load-bearing sets.
   - Watch for statements that compose across `Rep.res H.subtype (trivial)` vs the `H`-trivial rep: they are ill-typed at `.implicit`, so no `rw`-based proof survives without the flag; only `congrArg`/`Eq.trans` terms (still seams, `upstream`) do.
   - seamcheck on this module costs ~450 s cold (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out … CFT.Foundations.Transfer`); the gate reuses its cache, so run it at most twice by hand.
+  harvested: port-slab-15-finalize

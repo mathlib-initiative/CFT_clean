@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-slab-15-finalize
 title: 'Slab 15 finalize: verify the 22 landed modules as a whole, check the definition ledger (4/100), write the
   PR report'
-status: open
+status: complete
 priority: high
 depends_on:
 - port-classformations-l36-1
@@ -65,3 +65,34 @@ description: |
      No other task edits `TechDebt.md`.
 notes: |
   Generated 2026-09-29. Modules: ClassFormations.CofinalHomLayerReductionEquivNat, ClassFormations.CofinalLayerHomTNNonpos, ClassFormations.CofinalLayerHomTNPosResidualCoeffClause, ClassFormations.DeflationCupProjectionGenuinePairingBridge, ClassFormations.DeflationForwardMorphismNTNat, ClassFormations.FlexibilityUNCarrierSection, ClassFormations.GenuineCoeffDescentReconcile, FiniteReciprocity.NakayamaPairingGroupIso, ProfiniteCohomology.ContinuousInfResErrorLayerColimGeneric, ProfiniteCohomology.ContinuousInfResShiftLayerLeftComponent, ProfiniteCup.CompatDeltaBothPosDiscSeamStage2aChain, ProfiniteCup.CompatDeltaBothPosDiscStage2bFactor, ProfiniteCup.UNSurjHypProvider, ClassFormations.CofinalLayerF2Collapse, ClassFormations.DeflationCupProjectionGenuine, ClassFormations.FlexibilityNormImage, ClassFormations.NakayamaTateNonposResidualCollapse, ClassFormations.ResidualResClassInputs, ProfiniteCohomology.ContinuousInfResSh
+  2026-10-05 (worker, port-slab-15-finalize, worktree_000431): DONE. 22 of the 53 listed modules are present (31 re-levelled to 57-59);
+  19 already on main, 3 new (ContinuousInfRes{Exact,RecColim,RecColimGeneric}). Full build green, GATE PASS, tracked sorries [].
+  Slab seamcheck (22 modules, gate settings, --cache none): 215 theorems, hidden ours 0, declared ours 0 against port/cft and
+  392e92e5c; PR-window extras (30 debt/follow-up files, superset-ours): 1418 theorems, rules 2-4 OK against both bases.
+  Slab-level check found one declared, uncaptured row annotated `upstream` whose prefix named verdict-less Foundations defs:
+  ContinuousInfResRecColim.errorLayerLeftEpiNatTrans_codomain_square. ours-blocked probe (4M) FAILED on `hnat`
+  (`simp only [kerInfShiftLeftEpiNatTrans_app] at hnat`, rfl lemma as dsimp step). Fixed by `rw [... _app, ... _app,
+  Functor.comp_map] at hnat` here and in the twin RecColimGeneric.errorLayerLeftEpiNatTransΦ_codomain_square; probe after: OK
+  (1710 s). Verdict dashboard/definitions/CFT.Foundations.kerInfShiftLeftEpiNatTrans.json (api-lemma); annotation note extended.
+  Two new undecided rows in ContinuousInfResExact (6M probes > 56 min) -> non-blocking port-slab-15-followup-1.
+  Report tasks/sources/slab-15-report.md, dashboard/slabs/slab-15.json, TechDebt §P15 + Part I/II sharpening; 30 tasks marked
+  harvested (22 debt tasks of batches 9-11, port-profinitecohomology-l36-1..l40-1, port-slab-14-finalize, -finalize-1, -followup-1).
+  2026-10-05 review round 1 (criterion 7b only): TechDebt curation redone. The duplicate §8 bullet "What plain `rw` cannot see"
+  is gone; its content was folded in place into the §8 keyed-matching bullet (`dsimp only`/rfl junction, and when to prefer it
+  over `rw (transparency := .implicit)`) and the goal-spelling bullet (pattern-variable types). The `.types` re-test and the
+  `erw [← Category.assoc]` trap moved to §10. §8, §10, §15 and §20 each have <= 5 added lines; the cut items are listed in
+  §P15 "Not recorded for budget". The RecColimGeneric twin annotation note now records the 3254 s OK probe (cause unchanged).
+  Lean, verdict, report, slab-15.json and followup-1 are untouched.
+  Lessons:
+  - Next time, probe every *declared* uncaptured row whose prefix `needs` names `ours` constants before believing its `upstream`
+    annotation: the gate skips rule 3 on uncaptured rows, and here such a row hid a `simp only [rfl _app lemma]` seam (FAIL in 4 min
+    at 4M with `seam_blockours_probe.py`; TechDebt §P15).
+  - Next time, run `port_gate_check.py seams` for the two PR bases one after the other, not in parallel: both bases' `superset-ours`
+    re-measures call seamprobe with the same tag `gate-superset-probe` and clobber each other's files.
+  - Watch for ours-blocked probes taking far longer on an OK than on a FAIL (4 min FAIL vs 29 min OK on the same RecColim row at 4M):
+    start the after-fix probe at once and do the report in the meantime.
+  - Next time a fix touches a module that a running probe's module imports, finish or kill that probe before `lake build`: the
+    rebuild rewrites the `.olean` the probe mapped (the ContinuousInfResExact probes were stopped at 56 min for this reason).
+  - Next time you harvest, grep Part II for the trap's keywords (`rw`, `kabstract`, `implicit_reducible`) before writing a new bullet,
+    and fold new cures into the existing entry, saying when each cure applies. Count added lines per § with
+    `git diff port/cft...HEAD -- TechDebt.md` against the ≤ 5-line budget before you commit (round 1 bounced on both).

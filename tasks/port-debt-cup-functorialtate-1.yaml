@@ -130,3 +130,4 @@ notes: |
   - Junction idiom for a restricted pairing: state the lemma for an arbitrary `ψ` with `hψ : ∀ x y, ψ.hom (x ⊗ₜ y) = φ.hom (x ⊗ₜ y)`
     and discharge `hψ` with `fun _ _ => rfl` at the use site — the only remaining defeq is Mathlib's.
   - `python3 scripts/seamprobe.py <Module> decl…` re-measures a few rows in ~40 s versus ~18 min for full seamcheck on this module.
+  harvested: port-slab-15-finalize

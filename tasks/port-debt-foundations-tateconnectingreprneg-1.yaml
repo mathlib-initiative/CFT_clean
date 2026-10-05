@@ -126,3 +126,4 @@ notes: |
   - Next time, read seamcheck's `err` before writing a junction lemma: a `LET`/`ARG` mismatch inside the theorem's *statement* (e.g. a `show … from` ascription across `ConnectData.X`) means the row fails whatever the proof does — the flag can only be RELOCATED to `::upstream::`.
   - Next time, before counting an `erw` as removed, wrap its replacement closer in `set_option backward.isDefEq.respectTransparency true in with_implicit exact …` on a scratch file: a terminal `exact` of an elementwise `_apply` lemma (here `moduleCatCyclesIso_inv_iCycles_apply` on a `↥ker` element) can absorb the same Mathlib unfolding (TechDebt Part I §13 third blind spot) — then report it RELOCATED.
   - Watch for annotations.json's legacy nested `occurrences` map: old flag entries live there, not at top level (`json.load(...)['occurrences']`).
+  harvested: port-slab-15-finalize

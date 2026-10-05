@@ -108,4 +108,4 @@ notes: |
   - Next time, before attacking a load-bearing flag, find the exact tactic it carries (remove it and read the first error): here two of four "barResolution junction" flags were only carrying a `by simp` side goal, fixed by a one-term `.trans (Category.comp_id _)`.
   - Next time, check whether the theorem STATEMENT itself composes two spellings (e.g. `(inhomogeneousChainsIso C).hom ≫ F.map (lift … (barResolution k K) pos)`): then no companion lemma can make the fold a plain `rw`; the crossing is intrinsic and the erw/flag is honest upstream debt.
   - Watch for seamcheck cost on this module: ~520 s wall for 17 theorems (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 …`); run it in the background with nohup and poll, the bash tool caps at 600 s.
-
+  harvested: port-slab-15-finalize

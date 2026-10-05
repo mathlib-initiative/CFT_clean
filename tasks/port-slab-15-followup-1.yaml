@@ -1,0 +1,36 @@
+schema_version: '1'
+id: port-slab-15-followup-1
+title: 'Decide two undecided uncaptured seam rows of slab 15 (ContinuousInfResExact ×2)'
+status: open
+priority: default
+depends_on: []
+summary: The slab-15 finalize probed the PR's two undecided uncaptured rows in CFT.ProfiniteCohomology.ContinuousInfResExact (in-run
+  ours-blocked `.default` check HB-TIMEOUT at 1M units) at 6M units; both were still running after 56 min and stay undecided. Decide
+  each (seam or not) and, if a seam, remove it at the definition or declare and annotate it (PORT_STANDARD §3).
+description: |
+  Found by `port-slab-15-finalize` (tasks/sources/slab-15-report.md §4). Non-blocking (precedent: port-slab-14-followup-1).
+  Module: CFT/ProfiniteCohomology/ContinuousInfResExact.lean (new in the slab-15 PR, reshaped; ported by port-profinitecohomology-l40-1).
+  Rows (both undeclared, `captured: false`, in-run `blockours: HB-TIMEOUT` at 1M units after ~1040-1060 s):
+    - CFT.ProfiniteCohomology.ContinuousInfResExact :: CFT.ProfiniteCohomology.continuousInf_contShiftUp_δ_eq_deg
+    - CFT.ProfiniteCohomology.ContinuousInfResExact :: CFT.ProfiniteCohomology.continuousInfResShiftStepLeftContDelta_eq
+  Their recorded `needs_ours` are in `.lake/slab-15-seams.json` of the finalize worktree (not kept); re-measure with
+  `python3 dashboard/tools/seamcheck.py --repo . --cache none --jobs 4 --timeout 3600 --hb-recheck-units 40000000
+  --uncaptured-ours-check-units 1000000 --out .lake/seams.json CFT.ProfiniteCohomology.ContinuousInfResExact` (~45 min; run it under
+  `setsid nohup … &` and poll).
+
+  How to do it (TechDebt.md Part II §20, "A row still undecided at `.default`"; lessons of port-slab-14-followup-1):
+  1. Read the row's `.implicit` failure first: render seamcheck's template filtered to the row and run `SeamCheck.run v .implicit`
+     (3-6 s); the first failing step is the candidate. In slab 14, 3 of 4 such rows failed first on a Mathlib-convention step whose
+     extraction into its own lemma made the rest checkable.
+  2. Watch for `rw [<def>]` ladders on maps between two spellings of one object (`(… ).obj V` vs `….obj (ι.obj V)`): one generic
+     lemma (`iso_conj_comm_of_comm`, `CommSq.vert_comp`) or a lemma at a general layer instantiated once cut such rows from > 4M to
+     seconds; and for `simp only [<rfl lemma>]` on our definitions (use `rw`, §20 "Iterate fast"; the finalize fixed exactly that
+     in ContinuousInfResRecColim, report §3).
+  3. Decide with the probe, one process each, in the background, and poll:
+     `PROBE_TAG=<tag> BLOCK_UNITS=6000000 setsid nohup python3 dashboard/tools/seam_blockours_probe.py CFT.ProfiniteCohomology.ContinuousInfResExact <full row name> > .lake/p.log 2>&1 < /dev/null &`
+     (> 56 min without a result in the finalize), or after a cure re-run seamcheck as above: a captured row or `blockours: OK`
+     settles it. A background probe keeps the `.olean` it loaded: kill and rerun it after each rebuild.
+  4. `bash scripts/port-gate.sh` must pass; record per row the outcome (OK / fixed how / declared with which annotation) in notes.
+  Lessons go in this task's `notes:` (`Lessons:` block); do not edit TechDebt.md.
+notes: |
+  Filed 2026-10-05 by port-slab-15-finalize.

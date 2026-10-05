@@ -165,3 +165,4 @@ notes: |
   - Next time you claim a flag is removed, run `with_implicit` on the terminal `exact`/top-level `rfl` in a scratch file (2.5 s); seamcheck cannot see those conversions. To get the annotation's `needs`, add `attribute [local implicit_reducible] <Mathlib defs> in` until the `with_implicit` step passes.
   - Watch for `groupHomology.map`/`groupHomology` (plain Mathlib defs) inside a homology-spelled helper: seamcheck failed the whole theorem on `groupHomology` until the helper used `homologyMap (chainsMap …)`; prefer the `homologyMap` spelling in internal `have`s.
   - Before removing a flag, run `lake env lean <file>` with all flags deleted (3.7 s here) to get every failing site at once; then seamcheck (70 s) only after a group compiles.
+  harvested: port-slab-15-finalize

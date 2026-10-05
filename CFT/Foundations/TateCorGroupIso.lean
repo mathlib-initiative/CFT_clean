@@ -181,6 +181,11 @@ noncomputable def coindRelabelIso :
           (Rep.res (H₂.comap e.toMonoidHom).subtype A) :=
   Rep.mkIso (coindRelabelEquiv e φ H₂)
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): an iso relabel, `Rep.mkIso` of the named
+-- equivalence `coindRelabelEquiv e φ H₂`; see
+-- `dashboard/definitions/CFT.Foundations.coindRelabelIso.json`.
+attribute [implicit_reducible] coindRelabelIso
+
 omit [Finite G₁] [Finite G₂] in
 @[simp] lemma coindRelabelIso_hom_apply
     (x : (Rep.coind H₂.subtype (Rep.res H₂.subtype B)).V) (g₁ : G₁) :
@@ -278,7 +283,6 @@ lemma coindResTrace_comp_coindRelabelIso [Finite ↥H₂]
   rw [hcoe, ← map_inv e, hφ]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **Chain-level naturality square for `restrictedCor` under group relabeling.**
 The finite Tate corestriction chain map `restrictedCor` (`= N_{G/H}`) commutes
 with the group-relabeling Tate chain isomorphism `tateComplexIsoOfCompatiblePair`
@@ -297,15 +301,13 @@ theorem restrictedCor_comp_tateComplexIsoOfCompatiblePair [Finite ↥H₂]
     (tateComplexIsoOfCompatiblePair e (coindRelabelIso e φ H₂)).hom
         ≫ restrictedCor A (H₂.comap e.toMonoidHom)
       = restrictedCor B H₂ ≫ (tateComplexIsoOfCompatiblePair e φ).hom := by
-  have hkey := coindResTrace_comp_coindRelabelIso e φ H₂
-  have hmc : ∀ {X Y Z : Rep k G₁} (f : X ⟶ Y) (g : Y ⟶ Z),
-      tateComplex.map f ≫ tateComplex.map g = tateComplex.map (f ≫ g) :=
-    fun f g => ((tateComplexFunctor k G₁).map_comp f g).symm
-  simp only [tateComplexIsoOfCompatiblePair, Iso.trans_hom, Functor.mapIso_hom,
-    relabelTateIso, asIso_hom, tateComplexFunctor_map, restrictedCor]
-  rw [Category.assoc, hmc, hkey, ← hmc, ← Category.assoc,
-    relabelTate_naturality e (coindResTrace B H₂)]
-  exact Category.assoc _ _ _
+  -- Read both compatible-pair isos through their `tateComplex`-spelled API lemma (unfolding
+  -- `tateComplexIsoOfCompatiblePair` itself exposes Mathlib's `(tateComplexFunctor k G).obj`,
+  -- equal to `tateComplex` only by unfolding the functor), then splice the trace square.
+  rw [tateComplexIsoOfCompatiblePair_hom, tateComplexIsoOfCompatiblePair_hom, restrictedCor,
+    restrictedCor, Category.assoc, ← tateComplex_map_comp,
+    coindResTrace_comp_coindRelabelIso e φ H₂, tateComplex_map_comp, ← Category.assoc,
+    relabelTate_naturality e (coindResTrace B H₂), Category.assoc]
 
 omit [Finite G₁] [Finite G₂] in
 /-- **The res-analog of `coindResTrace_comp_coindRelabelIso`: the adjunction unit
@@ -455,6 +457,11 @@ noncomputable def coeffRelabelYonedaIso :
       refine Rep.hom_ext (Representation.IntertwiningMap.ext (LinearMap.ext fun v => ?_))
       rfl)
 
+-- Transparent wrapper (`PORT_STANDARD.md` §5): `NatIso.ofComponents` of the named components
+-- `(coeffRelabelHomEquiv e φ H₂ _).toModuleIso`; see
+-- `dashboard/definitions/CFT.Foundations.coeffRelabelYonedaIso.json`.
+attribute [implicit_reducible] coeffRelabelYonedaIso
+
 /-- **`restrictedHomComplexRelabelIso`** — the named deliverable.  The
 group-relabel chain isomorphism between the two restricted-Hom cochain complexes
 over `ModuleCat k`:
@@ -484,6 +491,12 @@ noncomputable def restrictedHomComplexRelabelIso :
         (ComplexShape.down ℤ).symm).mapIso
       ((HomologicalComplex.opFunctor _ _).mapIso
         (completeStandardComplexRestrictedRelabelIso (k := k) e H₂).symm.op)
+
+-- Transparent wrapper (`PORT_STANDARD.md` §5): the `≪≫` composite of two functor images of known
+-- isos (`NatIso.mapHomologicalComplex (coeffRelabelYonedaIso e φ H₂)` and the op of the
+-- resolution relabel iso); see
+-- `dashboard/definitions/CFT.Foundations.restrictedHomComplexRelabelIso.json`.
+attribute [implicit_reducible] restrictedHomComplexRelabelIso
 
 /-- Degreewise action of `restrictedHomComplexRelabelIso` on a cochain.  At
 degree `n`, the forward map sends `g : X_n(H₂) ⟶ Res B` to the composite

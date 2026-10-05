@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.nakayamaPairing",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `CFT.Cup.tateCup _ A C (evalPairing A C) i (2 - i)` — `tateCup` at fixed arguments",
+   "outcome": "seam removed from tn_nakayama_tate_naturality; module green, warning-free",
+   "evidence": "seamcheck CFT.TateNakayama.Theorem (.lake/seams.json): first run (port-source text, flags kept) hidden needs_ours listed CFT.TateNakayama.nakayamaPairing; after the fix `port_gate_check.py seams` reports hidden ours 0, declared ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "transparent wrapper: `CFT.Cup.tateCup _ A C (evalPairing A C) i (2 - i)` — `tateCup` at fixed arguments",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

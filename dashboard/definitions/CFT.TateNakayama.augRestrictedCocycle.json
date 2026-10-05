@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.augRestrictedCocycle",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]`: `fun σ => augElt (σ 0 : G)` — a relabel of `augElt`",
+   "outcome": "seam removed from augRestrictedCocycle_mem; module green, warning-free",
+   "evidence": "seamcheck CFT.TateNakayama.Theorem (.lake/seams.json): first run (port-source text, flags kept) hidden needs_ours listed CFT.TateNakayama.augRestrictedCocycle; after the fix `port_gate_check.py seams` reports hidden ours 0, declared ours 0, rules 2-4 OK"
+  }
+ ],
+ "reason": "transparent wrapper: `fun σ => augElt (σ 0 : G)` — a relabel of `augElt`",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

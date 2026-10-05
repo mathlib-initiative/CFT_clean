@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.TateNakayama.homDimShiftIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl-API lemma `homDimShiftIso_inv_hom_apply` (inverse = `δ(homIhomSes1)` then `δ(homIhomSes2)` with the two degree casts); `nakayamaPairing_shift_fold` uses it instead of `simp only [homDimShiftIso, …]; rfl`",
+   "outcome": "module green; the definition is no longer unfolded by that `have`",
+   "evidence": "lake build CFT.TateNakayama.Theorem green; gate seamcheck row nakayamaPairing_shift_fold is uncaptured (superset needs_ours), annotated in dashboard/annotations.json"
+  }
+ ],
+ "reason": "tactic-built iso (asIso of two connecting maps with `haveI`-supplied `IsIso` instances), not a transparent wrapper; its `inv` application lemma is the interface",
+ "task": "port-tatenakayama-l43-1",
+ "date": "2026-10-05"
+}

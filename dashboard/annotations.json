@@ -5560,7 +5560,7 @@
   "task": "port-duality-l09-1",
   "date": "2026-10-01"
  },
- "CFT.Cup.DiagonalChain::backward.isDefEq.respectTransparency.types=false::diagonalφ_chain_pos_faceSum": {
+ "CFT.Cup.DiagonalChain::upstream::diagonalφ_chain_pos_faceSum": {
   "cause": "upstream",
   "needs": [
    "Fin.succAbove",
@@ -5568,33 +5568,39 @@
    "FreeAddMonoid.ofList",
    "addConGen"
   ],
-  "note": "Load-bearing (port-cup-l10-1 session 1: removing the marker breaks the build). seamcheck (.lake/seams_final.json) reports the row declared, not captured, needs_ours []: only Mathlib's `Fin.succAbove`/`TensorProduct` quotient internals unfold when the face tuples are matched under `TensorProduct.tmul`; no CFT definition in the load-bearing set.",
-  "task": "port-cup-l10-1-1",
-  "date": "2026-10-01"
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6). The former `set_option backward.isDefEq.respectTransparency.types false in` is gone (port-debt-cup-diagonalchain-1): its only load-bearing use was a `split_ifs <;> omega` on the `val_succAbove_eq` branch `if ↑s < 0 then …`, now decided by `simp only [..., Nat.not_lt_zero, ↓reduceIte]`. The stored proof term still fails the `.implicit` re-check (seamcheck .lake/seams-after.json: hidden, not captured, needs_ours []): only Mathlib's `Fin.succAbove` / `TensorProduct` quotient internals unfold when the face tuples are matched under `TensorProduct.tmul`, as recorded for the removed flag (task port-cup-l10-1-1).",
+  "task": "port-debt-cup-diagonalchain-1",
+  "date": "2026-10-05"
  },
- "CFT.Cup.DiagonalChain::backward.isDefEq.respectTransparency.types=false::diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush": {
+ "CFT.Cup.DiagonalChain::upstream::diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush": {
   "cause": "upstream",
   "needs": [
    "finCongr",
    "Equiv.arrowCongr",
    "Equiv.refl"
   ],
-  "note": "Load-bearing (port-cup-l10-1 session 1: removing it, also with maxHeartbeats 200000/400000, fails). seamcheck (.lake/seams_final.json): captured, needs_ours []; the residual is Mathlib's `finCongr`/`Equiv.arrowCongr` reindex of the `Int.negOnePow` sign index (`↑↑i` vs `↑↑(finCongr hAB i)`).",
-  "task": "port-cup-l10-1-1",
-  "date": "2026-10-01"
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6) for the `.types` flag; the `maxHeartbeats 800000` marker is a genuine removal. Both markers are gone (port-debt-cup-diagonalchain-1): the cost was `refine congrArg ⇑(termIso k H (↑P + ↑(m + 2))).inv.hom` + `congr 1` unifying the goal's `↑(P + (m + 2))` degree with the RHS spelling (~38 s in `isDefEq`, profiler); naming the codomain at `↑(P + (m + 2))` and using `congrArg (MonoidAlgebra.single · 1)` elaborates the lemma in ~0.25 s with neither option. The stored term still fails `.implicit` (seamcheck .lake/seams-after.json: hidden, captured, needs_ours []): Mathlib's `finCongr`/`Equiv.arrowCongr` reindex in the `Fintype.sum_equiv` steps, as recorded for the removed flag (task port-cup-l10-1-1).",
+  "task": "port-debt-cup-diagonalchain-1",
+  "date": "2026-10-05"
  },
- "CFT.Cup.DiagonalChain::maxRecDepth=8000::rhsTerm1_seam_reindexDiag_negEdge_single'": {
+ "CFT.Cup.DiagonalChain::upstream::rhsTerm1_seam_reindexDiag_negEdge_single'": {
   "cause": "upstream",
   "needs": [
-   "Module.Basis.toDualEquiv",
-   "MonoidAlgebra.tensorEquiv",
-   "Rep.ihom",
-   "Rep.mkIso",
-   "Rep.tensorHomEquiv"
+   "Representation.IntertwiningMap.comp"
   ],
-  "note": "Load-bearing elaboration depth (port-cup-l10-1 session 1: without it, 'maximum recursion depth has been reached'). seamcheck row not captured (its re-check hits the same recursion limit), and its unminimised whole-term trace lists `Rep.ofMulActionDualIso` (our definition, CFT.Foundations.DualStandardComplex). That definition is not load-bearing here: a probe copy of the module prefix with `attribute [local irreducible] Rep.ofMulActionDualIso in` in front of this lemma elaborates it without error (port-cup-l10-1-1 revision, `lake env lean -DmaxSynthPendingDepth=3 .lake/probe-ofMulActionDualIso-irreducible.lean`; the only error is in `cons_insertNth_pos`, cut off by the truncation), the same test as dashboard/definitions/Rep.ofMulActionDualIso.json (verdict api-lemma). The trace reaches it only by reducing the projection `Iso.inv (Rep.ofMulActionDualIso _)` inside the Mathlib self-duality / monoidal-closed composite, so `needs` lists the Mathlib constants of that composite. The same marker on `rhsTerm2_reindexDiag_negEdge_single'` passes seamcheck.",
-  "task": "port-cup-l10-1-1",
-  "date": "2026-10-01"
+  "note": "RELOCATED, not reduced (PORT_STANDARD rule 6). The former `set_option maxRecDepth 8000 in` is gone (port-debt-cup-diagonalchain-1): instead of `rw [← Rep.comp_apply, …]; exact bridge` (whose whole-term defeq check exceeded the recursion limit), the bridge `rhsTerm1_seam_reindexDiag_single` is unfolded with `simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_apply] at h` and closed by `convert h using 4`. The stored term fails `.implicit` on Mathlib's `Representation.IntertwiningMap.comp` only (seamcheck .lake/seams-after.json: hidden, captured, needs_ours []); `Rep.ofMulActionDualIso` no longer appears.",
+  "task": "port-debt-cup-diagonalchain-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Cup.DiagonalChain::erw=::negEdge_tensorIso_single_collapse": {
+  "cause": "upstream",
+  "needs": [
+   "Int.neg",
+   "Int.negOfNat"
+  ],
+  "note": "`erw [Rep.hom_inv_apply]` in `negEdge_tensorIso_single_collapse` (the only `erw` left in the module): the statement (frozen at port-source) applies `(termIso k H (-1)).hom` to `(termIso k H (Int.negSucc 0)).inv.hom (single u 1)`. `-1 : ℤ` is `Int.neg 1` and reaches `Int.negSucc 0` only by unfolding core `Int.neg`/`Int.negOfNat`, so plain `rw` reports `Did not find an occurrence of the pattern (Rep.Hom.hom (Iso.hom ?e)) ((Rep.Hom.hom (Iso.inv ?e)) ?x)`. Normalising the spelling is not type-correct in either direction (`rw [show (-1 : ℤ) = Int.negSucc 0 …]` after `revert u`: `motive is not type correct` — `u : Fin (termEntries (-1)) → H` pins one spelling and the `single u 1` carrier the other). The other two items of the former `erw [Rep.hom_inv_apply, Rep.hom_inv_apply, ofMulActionTensorIso_hom_single]` are plain `rw` now (port-debt-cup-diagonalchain-1).",
+  "task": "port-debt-cup-diagonalchain-1",
+  "date": "2026-10-05"
  },
  "CFT.ProfiniteCohomology.HomologyIndIsoCoinf::backward.isDefEq.respectTransparency=false::coinflationRelabelNormalFormChainMap_eq_D": {
   "cause": "construction",

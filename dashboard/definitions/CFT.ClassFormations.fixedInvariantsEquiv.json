@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ClassFormations.fixedInvariantsEquiv",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "new rfl API lemma `fixedInvariantsEquiv_symm_apply_coe_coe` (ReciprocityLayerData.lean, the defining module): the inverse is the identity on underlying vectors. `tateProfiniteπ_proj_eq_tateZeroπ` (ReciprocityLayerProj.lean) now closes its key step with `rw [invariantsOfInvariantsEquiv_apply_coe, fixedInvariantsEquiv_symm_apply_coe_coe]` instead of `rfl`, and uses `layerTateZeroQuotEquiv_mk` / `tateZeroDiagLinear_val_apply` instead of unfolding",
+   "outcome": "the seam is gone; the theorem's residual load-bearing set is Mathlib-only (`OrderDual.toDual`, `OrderDual.ofDual`, `Equiv.refl`)",
+   "evidence": "python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams2.json CFT.ClassFormations.ReciprocityLayerProj CFT.ClassFormations.ReciprocityLayerData -> hidden_needs_ours 0 in both"
+  }
+ ],
+ "reason": "A structure-built LinearEquiv (explicit toFun/invFun with membership proofs), not a transparent wrapper; its component lemma is the intended unfolding point.",
+ "task": "port-classformations-l46-3",
+ "date": "2026-10-06"
+}

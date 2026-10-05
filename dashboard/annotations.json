@@ -4554,14 +4554,28 @@
  "CFT.Foundations.CoindHomDualityLeafAssembly::backward.isDefEq.respectTransparency=false::coindHomDualityLeaf": {
   "cause": "construction",
   "needs": [
-   "CFT.Foundations.dualStandardComplexHomComplex",
-   "CFT.Foundations.freeDualTranspose",
-   "CFT.Foundations.resFreeIso",
-   "CFT.Foundations.resFreeLinearEquiv"
+   "CFT.Foundations.barCmpLift",
+   "_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpDown",
+   "_private.CFT.Foundations.SubtypeBarComparison.0.CFT.Foundations.barCmpFamily"
   ],
-  "note": "The leaf equates two ~15-factor closed-form composites that live at different spellings of the same objects (`(csHomConnectData C).cochainComplex.X (-(n+1))` vs `Hom_K((std_K n)^∨, C)`, `res (X^∨)` vs `(res X)^∨`, `(barResolution k G).complex.X n` vs `free_G (Fin n → G)`).  With `backward.isDefEq.respectTransparency` at its default the very first step `rw [resBarToBarComponent]` already fails (\"Did not find an occurrence of the pattern\"), because the composite is typed through `(mapProjectiveResolution (barResolution k G)).complex.X n`.  PORT: the source's `maxHeartbeats 800000` and `backward.defeqAttrib.useBackward true` were both dropped (verified by rebuild), one of the three `erw`s became a plain `rw`, and the bridge read-off `crossConnectCochainMap_f_negSucc` is now a plain `rfl` API lemma (seam-free at `.implicit`).  `needs` lists the CFT constants in seamcheck's default-transparency unfold trace, NOT a minimised load-bearing set: leave-one-out minimisation aborts on this theorem with the kernel's `maximum recursion depth has been reached` (`captured: false` in .lake/seams2.json), so the gate does not budget it and no per-definition attempt could be aimed reliably.",
-  "task": "port-foundations-l04-1",
-  "date": "2026-09-30"
+  "note": "The leaf equates two ~15-factor closed-form composites whose own statement mixes spellings of the same objects: `coinvariantsTensorIndHom … ((barResolution k G).complex.X n)` is composed with `((coinvariantsTensor k K).obj C).map (resBarToBarComponent K n)`, typed through `(mapProjectiveResolution (barResolution k G)).complex.X n` (Mathlib's plain defs `Functor.mapProjectiveResolution` / `Rep.barResolution` must unfold), and the terminal `rfl` identifies `barCmpLiftNegOp K n` with `(barCmpLiftNeg K n).op` and `(completeStandardComplex k G).X (-(n+1))` with `(std_G n)^∨`, which unfolds the tactic-built comparison `barCmpLift` (verdicts `difficult` for `barCmpLift`, `barCmpFamily`, `barCmpDown`). Removal test (task port-debt-foundations-coindhomdualityleafassembly-1, after both `erw`s were replaced by plain `rw`): deleting the flag and rebuilding fails at the third step, `rw [Functor.map_comp ((coinvariantsTensor k ↥K).obj (Rep.res K.subtype A))]` (\"Did not find an occurrence of the pattern\"): the `≫` inside `map` is typed at `res (free k G (Fin n → G))` while `map`'s implicit object is the `mapProjectiveResolution` spelling. `needs` lists the `CFT` constants of seamcheck's default-transparency unfold trace (.lake/seams2.json), NOT a minimised load-bearing set: the row is `captured: false` (the `.default` recording runs out of heartbeats), so the gate does not budget it. This task tagged `resBarDualComparison` (a three-map composite wrapper), which removed it from the trace; the earlier list (`dualStandardComplexHomComplex`, `freeDualTranspose`, `resFreeIso`, `resFreeLinearEquiv`, all `tagged`) no longer appears in it.",
+  "task": "port-debt-foundations-coindhomdualityleafassembly-1",
+  "date": "2026-10-03"
+ },
+ "CFT.Foundations.CoindHomDualityLeafAssembly::upstream::coindHomDuality_eq_tensorIndTransport_barResolution": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.barResolution",
+   "CategoryTheory.MonoidalClosed.internalHom",
+   "CategoryTheory.ihom",
+   "Rep.ihom",
+   "Representation.linHom",
+   "Representation.trivial",
+   "Subgroup.subtype"
+  ],
+  "note": "Hidden seam with no `CFT` constant in the load-bearing set (seamcheck minimised needs, .lake/seams2.json, task port-debt-foundations-coindhomdualityleafassembly-1). This API lemma restates `coindHomDuality_eq_tensorIndTransport` (unfolded `tensorIndTransport`) with the `coinvariantsTensorIndHom` factor at `(barResolution k G).complex.X n`, the spelling the degree-`n` leaf `coindHomDualityLeaf` uses, so that the leaf rewrites with it by plain `rw` instead of the source's `erw`. The statement itself composes a morphism out of `res ((barResolution k G).complex.X n)` with one out of `res (free k G (Fin n → G))`, so the seam is statement-level: the closing `rfl` unfolds Mathlib's plain def `Rep.barResolution` (and the internal-hom defs behind `kLinearDualFunctor`'s objects). Rewriting the object instead fails (\"motive is not type correct\": the composite is only well-typed at the mixed spelling). Upstream: make `Rep.barResolution` `@[implicit_reducible]`, or state Mathlib's `Rep.coinvariantsTensorIndHom` API at the `barResolution` spelling; nothing in CFT can remove it.",
+  "task": "port-debt-foundations-coindhomdualityleafassembly-1",
+  "date": "2026-10-03"
  },
  "CFT.Foundations.ResBarComparisonLift::backward.isDefEq.respectTransparency=false::resBarToBarComponent_zero_comp_ε": {
   "cause": "construction",

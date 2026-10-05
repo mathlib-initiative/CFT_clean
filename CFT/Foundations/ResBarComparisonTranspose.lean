@@ -218,3 +218,6 @@ end CFT.Foundations
 -- `attribute` commands so the declaration signatures stay byte-identical to `port-source`
 -- (rule 5, `sigdiff`).  Why each is a wrapper: see dashboard/definitions/<name>.json.
 attribute [implicit_reducible] CFT.Foundations.resBarToBarComponent
+-- Task port-debt-foundations-coindhomdualityleafassembly-1: `resBarDualComparison` is the composite
+-- of three known maps (see dashboard/definitions/CFT.Foundations.resBarDualComparison.json).
+attribute [implicit_reducible] CFT.Foundations.resBarDualComparison

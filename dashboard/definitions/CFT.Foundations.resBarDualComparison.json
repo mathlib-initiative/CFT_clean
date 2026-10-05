@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.resBarDualComparison",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`attribute [implicit_reducible] CFT.Foundations.resBarDualComparison` after the existing `resBarToBarComponent` tag at the end of CFT/Foundations/ResBarComparisonTranspose.lean (separate `attribute` command, so the declaration signature stays byte-identical to `port-source`). Transparent wrapper: the composite `(kLinearDualFunctor k K).map ((isoStandardComplex k K).inv.f n).op ≫ barCmpLiftNeg K n ≫ (kLinearDualFunctor k K).map ((resFreeIso …).inv ≫ (resFunctor K.subtype).map ((isoStandardComplex k G).hom.f n)).op` of three known maps, no data of its own (`kLinearDualFunctor`, `barCmpLiftNeg`, `resFreeIso` are already tagged).",
+   "outcome": "Tagged and kept. `CFT.Foundations.resBarDualComparison` disappears from the `ours` part of the declared row `CoindHomDualityLeafAssembly::coindHomDualityLeaf` (needs_ours 4 -> 3: barCmpLift, barCmpFamily, barCmpDown, all `difficult`); no hidden `ours` seam appears in ResBarComparisonTranspose / ResBarComparisonLift / CoindHomDualityLeafAssembly; full `lake build` green.",
+   "evidence": "seamcheck before (.lake/seams1.json): coindHomDualityLeaf needs_ours [barCmpFamily, barCmpLift, resBarDualComparison, barCmpDown]; after (.lake/seams2.json, modules CoindHomDualityLeafAssembly, ResBarComparisonTranspose, ResBarComparisonLift): coindHomDualityLeaf needs_ours [barCmpFamily, barCmpLift, barCmpDown], every hidden fail's needs_ours empty."
+  }
+ ],
+ "reason": "Transparent wrapper (a composite of three known morphisms, consumed by its unfolding `simp only [resBarDualComparison, …]` in the leaf and through `resBarToBarComponent`, itself tagged); the tag removes it from the leaf's unfold trace.",
+ "task": "port-debt-foundations-coindhomdualityleafassembly-1",
+ "date": "2026-10-03"
+}

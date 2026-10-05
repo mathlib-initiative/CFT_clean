@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.forgetContinuousResToApex",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResExact.lean",
+   "outcome": "seam removed: no longer in the load-bearing set of `continuousInfResShiftStep_comm_right_apex`",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "Composite of known maps: `(forgetTopModuleCat k).map (continuousRes A ↑U n) ≫ (uSideLayerInfResColimIso A n U hA).inv`.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

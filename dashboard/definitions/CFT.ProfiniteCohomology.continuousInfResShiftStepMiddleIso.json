@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.continuousInfResShiftStepMiddleIso",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`continuousInfResShiftStep_comm_right_apex`: `simp only [continuousInfResShiftStepMiddleIso_hom]` (existing rfl-API) instead of unfolding the def and its `eqToIso` legs",
+   "outcome": "seam removed: the seamcheck row of `continuousInfResShiftStep_comm_right_apex` is `captured: false` (its unminimised set still lists the def); the theorem stays declared for the upstream `homologyFunctor` object diamond (annotation)",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "Iso composite `eqToIso ≪≫ objIso.symm ≪≫ asIso δ ≪≫ objIso ≪≫ eqToIso` built in tactic mode; `continuousInfResShiftStepMiddleIso_hom` is its API.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

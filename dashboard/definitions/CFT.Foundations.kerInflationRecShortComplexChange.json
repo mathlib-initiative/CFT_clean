@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.kerInflationRecShortComplexChange",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`errorLayerLeftEpiNatTransΦ_codomain_square`: the `hτ1 : (layerKerInfSCMapΦ …).τ₁ = … := rfl` now goes through `rw [layerKerInfSCMapΦ, ShortComplex.comp_τ₁, kerInflationRecShortComplexChange_τ₁]; rfl` (existing rfl-API `_τ₁`)",
+   "outcome": "seam removed: `kerInflationRecShortComplexFunctorChange` left the load-bearing set; the theorem's row is `captured: false` (unminimised set still lists this def) and the theorem stays declared (port-source marker; annotation)",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "`mapShortComplex.map` of the functor-level change; `kerInflationRecShortComplexChange_τ₁/τ₂/τ₃` (rfl) are its API.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

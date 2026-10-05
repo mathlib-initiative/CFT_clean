@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.kerInflationRecShortComplexFunctorChange",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "as for `kerInflationRecShortComplexChange`: consumers read the components through `kerInflationRecShortComplexChange_τ₁`",
+   "outcome": "seam removed: no longer in the load-bearing set of `errorLayerLeftEpiNatTransΦ_codomain_square`",
+   "evidence": ".lake/seams.json (before) vs .lake/seams3.json (after), `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 CFT.ProfiniteCohomology.ContinuousInfResExact CFT.ProfiniteCohomology.ContinuousInfResRecColimGeneric CFT.ProfiniteCohomology.ContinuousInfResDiagram`; targeted `lake build` green"
+  }
+ ],
+ "reason": "`ShortComplex.Hom` with known natural-transformation legs; read through the `kerInflationRecShortComplexChange_τᵢ` rfl-API.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

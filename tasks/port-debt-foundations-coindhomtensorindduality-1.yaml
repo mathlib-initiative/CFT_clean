@@ -140,3 +140,4 @@ notes: |
     so only removing the ill-typed term (here a `change` composing `linearYoneda`-carrier elements with `≫`) helps.
   - Next time you background seamcheck, start it with `(setsid nohup … &)`: a plain `nohup … &` dies with the bash call,
     a `timeout` leaves its `lean` child orphaned, and `pkill -f <pattern>` kills your own shell (exit -15).
+  harvested: port-slab-16-finalize

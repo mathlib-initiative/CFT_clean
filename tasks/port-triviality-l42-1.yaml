@@ -82,3 +82,4 @@ notes: |
   - Watch for partially-qualified retired names (`ProfiniteCohomology.fixedRep` inside `namespace CFT`):
     each qualification level needs its own retirement-map row.
 
+  harvested: port-slab-16-finalize

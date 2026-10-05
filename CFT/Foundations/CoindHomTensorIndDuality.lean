@@ -174,6 +174,19 @@ lemma quotient_liftOn_eq_out {A : Sort*} {β : Sort*} {s : Setoid A} (q : Quotie
   conv_lhs => rw [← Quotient.out_eq q]
   rfl
 
+open MonoidalCategory in
+/-- `Rep.coinvariantsTensorIndHom` on a generator, stated at the `(Ind A ⊗ B).ρ`/`Coinvariants.mk`
+spelling the goals below carry (Mathlib's `coinvariantsTensorIndHom_mk_tmul_indVMk` is stated
+through the bundled `coinvariantsTensorMk` and the `curriedTensor` carrier), so that it rewrites
+with plain `rw`. -/
+lemma coinvariantsTensorIndHom_mk_tmul_indVMk_apply {H L : Type u} [Group H] [Group L] (φ : H →* L)
+    (A : Rep k H) (B : Rep k L) (h : L) (x : A) (y : B) :
+    (coinvariantsTensorIndHom φ A B).hom
+        (Representation.Coinvariants.mk (Rep.ind φ A ⊗ B).ρ
+          (Representation.IndV.mk φ A.ρ h x ⊗ₜ y))
+      = Representation.Coinvariants.mk (A ⊗ Rep.res φ B).ρ (x ⊗ₜ B.ρ h y) :=
+  coinvariantsTensorIndHom_mk_tmul_indVMk φ h x y
+
 omit [DecidableEq G] [DecidableEq ↥K] [Finite α] in
 open scoped Classical in
 /-- The ind/tensor-coinvariants chain `cTFLE(Coind C) ≫ mapRange(indCoindIso⁻¹) ≫ cTFLE(Ind C)⁻¹
@@ -198,18 +211,22 @@ lemma tensorIndChain_mk_tmul_single (c : coind K.subtype C) (i : α) (g : G) :
   rw [coindToInd_apply, Finsupp.single_finsetSum, map_sum, map_sum, map_sum]
   refine Finset.sum_congr (by congr; exact Subsingleton.elim _ _) fun q _ => ?_
   rw [quotient_liftOn_eq_out, coinvariantsTensorFreeLEquiv_symm_single]
-  have h1 := coinvariantsTensorIndHom_mk_tmul_indVMk K.subtype (A := C) (B := free k G α)
-    (Quotient.out q) (((coind K.subtype C).ρ g⁻¹ c).1 (Quotient.out q))
-    (single i (MonoidAlgebra.single (1 : G) (1 : k)))
-  erw [h1]
-  rw [coinvariantsTensorMk_apply]
-  erw [coinvariantsTensor_map_mk_tmul]
-  change Representation.Coinvariants.mk _ (c.1 (Quotient.out q * g⁻¹) ⊗ₜ
-    (resFreeIso k K Quotient.out (fun q => Quotient.out_eq q) α).hom.hom
-      (Representation.free k G α (Quotient.out q) (single i (MonoidAlgebra.single 1 1)))) = _
-  rw [Representation.free_single_single, mul_one, resFreeIso_hom_single]
+  rw [coinvariantsTensorIndHom_mk_tmul_indVMk_apply, coinvariantsTensor_map_mk_tmul]
+  simp only [Representation.free_single_single, mul_one]
+  rw [resFreeIso_hom_single]
   rfl
 
+
+open MonoidalCategory in
+/-- `LinearMap.compr₂_apply` for a map out of the tensor coinvariants, stated with the generator
+at the `Coinvariants.mk (A ⊗ B).ρ (a ⊗ₜ b)` spelling: `simp` with `LinearMap.compr₂_apply` would
+also unfold the reducible `coinvariantsTensorMk` itself, leaving the generator at the
+`TensorProduct.mk`/`Representation.tprod` carrier that the lemmas below do not mention. -/
+lemma coinvariantsTensorMk_compr₂_apply {H : Type u} [Group H] {A B : Rep k H} {P : Type*}
+    [AddCommMonoid P] [Module k P] (f : ((coinvariantsTensor k H).obj A).obj B →ₗ[k] P) (a : A)
+    (b : B) :
+    (coinvariantsTensorMk A B).compr₂ f a b
+      = f (Representation.Coinvariants.mk (A ⊗ B).ρ (a ⊗ₜ b)) := rfl
 
 open scoped Classical in
 /-- **The coind Hom-duality agrees with the ind/tensor-coinvariants Shapiro transport** on a
@@ -218,7 +235,7 @@ finite free `G`-module (route step (3b)(iii)).  Both sides send `⟦c ⊗ e_{(i,
 function at `1`); on the right the coset sum of `tensorIndChain_mk_tmul_single` collapses at
 `q = ⟦g'⟧` after the dual-basis identity `toDual_comp_resFreeIso_inv`, and the coinduction
 property `c (s * t) = ρ_C(s) (c t)` (`s = g' · rep⟦g'⟧⁻¹ ∈ K`) reassembles `c(g' g⁻¹)`. -/
--- Long proof (84 lines), the three questions (PORT_STANDARD.md rule 7):
+-- Long proof (~85 lines), the three questions (PORT_STANDARD.md rule 7):
 -- * Is the length necessary?  Yes, given the statement: `tensorIndTransport` is an eight-factor
 --   composite and the left side is only characterised by the `Res ⊣ Coind` adjunction, so the
 --   only available strategy is to evaluate both transports on the coinvariants generators
@@ -244,11 +261,12 @@ theorem coindHomDuality_eq_tensorIndTransport :
   refine coinvariantsTensor_hom_ext ?_
   refine LinearMap.ext fun c => Finsupp.lhom_ext' fun i => MonoidAlgebra.lhom_ext' fun g =>
     LinearMap.ext_ring ?_
-  simp only [LinearMap.compr₂_apply, LinearMap.comp_apply, Finsupp.lsingle_apply,
-    MonoidAlgebra.lsingle_apply, ModuleCat.hom_comp, freeTensorHomDualityIso,
+  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply, MonoidAlgebra.lsingle_apply]
+  rw [coinvariantsTensorMk_compr₂_apply, coinvariantsTensorMk_compr₂_apply]
+  simp only [LinearMap.comp_apply, ModuleCat.hom_comp, freeTensorHomDualityIso,
     LinearEquiv.toModuleIso_hom, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
     LinearEquiv.coe_coe]
-  erw [tensorIndChain_mk_tmul_single K C α c i g]
+  rw [tensorIndChain_mk_tmul_single K C α c i g]
   simp only [map_sum]
   change (resCoindHomEquiv.{u,u,u,u} K.subtype ((ihom (free k G α)).obj (Rep.trivial k G k)) C).symm
       (freeTensorHomDualityEquiv (coind K.subtype C) α
@@ -260,9 +278,12 @@ theorem coindHomDuality_eq_tensorIndTransport :
             (Representation.Coinvariants.mk _
               (c.1 (Quotient.out q * g⁻¹) ⊗ₜ single (i, q) (MonoidAlgebra.single (1 : ↥K) (1 : k))))
   refine Rep.hom_ext ?_
-  -- The `erw`s in this proof were each re-tested as plain `rw` (and the multi-lemma calls also
-  -- split lemma by lemma): every one of them bridges the `Rep`/`ModuleCat`/`ihom` carrier
-  -- spellings of the same map, where `rw`'s `kabstract` does not find the pattern.
+  -- From here on the goal is not type-correct at `.implicit`: the `change` above composes
+  -- elements of Mathlib's `linearYoneda` carrier with `≫`, and the dual-basis `ext` feeds
+  -- `Module.Dual` functionals to maps out of Mathlib's `Rep.ihom` carrier.  Every rewrite below
+  -- that is not plain `rw` was re-tested as `rw` (split lemma by lemma, task
+  -- port-debt-foundations-coindhomtensorindduality-1) and fails with Lean's "not type-correct
+  -- under the `implicit` transparency level" note; see dashboard/annotations.json (upstream).
   erw [Rep.sum_hom]
   refine Representation.IntertwiningMap.ext
     ((freeBasis (k := k) (G := G) α).dualBasis.ext fun j => ?_)

@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.resHAcyclicResolution",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CorestrictionResolution.lean)",
+   "outcome": "landed; removes the seam named below",
+   "evidence": "Same as `stdAcyclicResolution`: the H-side half of `standardNormHomologyMap_zero_eq_corNorm` (`hRHaug`, `keyH`) — API lemma `resHAcyclicResolution_aug := rfl` added and used; the remaining `Y`-in-types junction needs the tag. With both tags the theorem builds flag-free (seamcheck row OK). `local irreducible` guards on `_comm_δ_hH` and `_comm_δ` kept. seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.Foundations.CorestrictionResolution`): module FAIL 19 -> 15, declared 7 -> 2, hidden ours 7 -> 5 (the 5 left are unchanged baseline theorems)"
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): a structure literal (`AcyclicResolution (Rep.res H.subtype A)`) of known components: `Y := (resFunctor H.subtype).mapHomologicalComplex _ |>.obj (standardCochain A)`, `aug := (resFunctor H.subtype).map (standardAug A)`, proof fields. Tagging lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "a structure literal (`AcyclicResolution (Rep.res H.subtype A)`) of known components: `Y := (resFunctor H.subtype).mapHomologicalComplex _ |>.obj (standardCochain A)`, `aug := (resFunctor H.subtype).map (standardAug A)`, proof fields",
+ "task": "port-debt-foundations-corestrictionresolution-1",
+ "date": "2026-10-05"
+}

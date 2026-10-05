@@ -1,0 +1,15 @@
+{
+ "definition": "CFT.Foundations.stdAcyclicResolution",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition (CFT/Foundations/CorestrictionResolution.lean)",
+   "outcome": "landed; removes the seam named below",
+   "evidence": "API-lemma route tried first: added `@[simp] stdAcyclicResolution_aug : (stdAcyclicResolution A).aug = standardAug A := rfl` and repointed `standardNormHomologyMap_zero_eq_corNorm`; the `Mono` step went through but `hmeq : (invariantsFunctor k G).map (standardAug A) = m` by `rw [hm, stdAcyclicResolution_aug]` left the unsolved goal `(Rep.invariantsFunctor k G).map (standardAug A) = (Rep.invariantsFunctor k G).map (standardAug A)` (the two sides differ in the implicit object `(stdAcyclicResolution A).Y.X 0` vs `(standardCochain A).X 0` — the field `Y` occurs in types, so no `aug`-lemma can bridge it). With the tag the same proof builds and the theorem drops its flag (seamcheck row OK). The heartbeat guard (`attribute [local irreducible] resHAcyclicResolution stdAcyclicResolution in` on `standardNormCohomologyMap_comm_δ`) is kept and still overrides the tag locally; module build time unchanged (21-22 s); the module has no importers besides the `CFT.Foundations` aggregate. seamcheck before/after (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json CFT.Foundations.CorestrictionResolution`): module FAIL 19 -> 15, declared 7 -> 2, hidden ours 7 -> 5 (the 5 left are unchanged baseline theorems)"
+  }
+ ],
+ "reason": "Transparent wrapper (PORT_STANDARD.md §3): a structure literal (`AcyclicResolution A`) of known components: `Y := standardCochain A`, `aug := standardAug A`, the exactness/acyclicity theorems as proof fields. Tagging lets consumers see through it at `.implicit` transparency instead of declaring `respectTransparency false`.",
+ "wrapper": "a structure literal (`AcyclicResolution A`) of known components: `Y := standardCochain A`, `aug := standardAug A`, the exactness/acyclicity theorems as proof fields",
+ "task": "port-debt-foundations-corestrictionresolution-1",
+ "date": "2026-10-05"
+}

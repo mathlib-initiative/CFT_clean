@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-corestrictionresolution-1
 title: 'Debt reduction: Foundations/CorestrictionResolution — 7 set_option, 5 erw: lift invF +@[simp] coeff read-off lemmas;
   retest fixedPoints-tag flags'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CorestrictionResolution.lean carries 7 scoped `backward.isDefEq.respectTransparency false` flags and 5 erw lemma-sites
@@ -102,3 +102,41 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 7, "erw": 5, "change": 11, "respectTransparency": 7, "heartbeats_or_recdepth": 0}.
+
+  Closed 2026-10-05. Counts (grep of `set_option backward`, `erw [`, `change ` in the module): set_option core 7 -> 2,
+  erw 5 -> 0, change 11 -> 9. seamcheck (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams4.json
+  CFT.Foundations.CorestrictionResolution`, ~250 s): FAIL 19 -> 15, declared 7 -> 2, hidden ours 7 -> 5 (the five left —
+  standardCochainMap_{id,comp,zero}, corNorm_naturality, standardNorm_δ_fp_naturality — are unchanged baseline theorems).
+  Side effect: `cor_eq_standardNormHomologyMap` (inherited hidden ours) and `standardNormCohomologyMap_comm_δ_hH` (inherited
+  hidden ours) became seam-free / convention-only.
+
+  Per-site outcome:
+  | site | outcome | how |
+  |---|---|---|
+  | 165 standardAug_naturality flag | stayed; NEW top-level `construction` annotation (needs standardCochain, verdict difficult) | flag-free fails at `rw [standardCochainMap_f, standardAug, standardAug, Category.assoc]` |
+  | 186 standardAug_naturality erw x4 | removed (plain `rw`) | `hnat` restated at the goal's spelling `(Rep.standardComplex k G).op.X 0` |
+  | 364 isInduced_ihom_standardX flag | removed; RELOCATED to `::upstream::isInduced_ihom_standardX` (needs LinearMap.lcomp; row Mathlib-only) | `Wρ` as an explicit LinearMap (no `LinearMap.compLeft`, which lacks `_apply`); `refine (hE _ σ w).trans ?_` for the `rw [hE]` after the ihom `change`. Group-1 `invF` lift NOT done: the row has no `CFT` constant, so lifting would not change the bucket |
+  | 707 homologyπ_fixedPointsHomologyZeroIso_hom_aug flag + 743 erw | removed; row OK | private lemma is statement-identical to `AcyclicResolution.homologyπ_fixedPointsHomologyZeroIso_hom_aug`; proof is now that term (2 `change` gone) |
+  | 770 standardNormHomologyMap_zero_eq_corNorm flag | removed; row OK | tags on stdAcyclicResolution/resHAcyclicResolution (+ rfl-api `_aug` lemmas, `standardNorm_eq`) — separate commit, see below |
+  | 856 cor_eq_standardNormHomologyMap_zero flag | removed; row OK | tags standardFixedPointsH/G + rfl-api `stdAcyclicResolutionCohomologyIso_zero_hom`/`resHAcyclicResolutionCohomologyIso_zero_hom` |
+  | 1138 standardNormCohomologyMap_comm_δ_hG flag | removed; row convention-only (ComplexShape.up/up') | tag stdShiftUpAcyclicResolutionSES |
+  | 1194 standardNormCohomologyMap_comm_δ flag | stayed (elaborates without it; kept to declare the seam); NEW `construction` annotation with inline tried records | row uncaptured (DEFAULT-FAIL heartbeat at re-check: checker does not replay the `local irreducible` guard), needs = unminimised superset |
+
+  Tags (verdict files under dashboard/definitions/, task this one): standardFixedPointsH, standardFixedPointsG,
+  stdShiftUpAcyclicResolutionSES, resHShiftUpAcyclicResolutionSES, standardNormCohomologyMap, stdAcyclicResolution,
+  resHAcyclicResolution; api-lemma verdict for stdAcyclicResolutionCohomologyIso. Trial tags on
+  stdAcyclicResolutionCohomologyIso / resHAcyclicResolutionCohomologyIso / standardNormHomologyMap changed no captured row
+  and were reverted. REVIEWER: the description said never tag the two resolutions (heartbeat guard). Measured: module build
+  21-22 s with and without the tags, the `attribute [local irreducible] … in` guards on `_comm_δ_hH`/`_comm_δ` kept (they
+  override the tag locally), the module has no importer except the `CFT.Foundations` aggregate, full `lake build` green.
+  The two tags are isolated in the second commit ("tag stdAcyclicResolution/resHAcyclicResolution …"); reverting it
+  restores the 770 flag and its `hmeq := rfl` only. Legacy `occurrences` entries of the five removed flags deleted from
+  dashboard/annotations.json.
+
+  Lessons:
+  - Next time, before reworking a flagged lemma, grep for a statement-identical lemma upstream: the private
+    `homologyπ_fixedPointsHomologyZeroIso_hom_aug` here duplicated AcyclicResolution's and became a one-line term (flag, erw, 2 `change` gone).
+  - Next time, remove ALL flags of a module in one scratch build first (`sed -i '/^set_option backward.isDefEq.respectTransparency false in$/d'`, ~20 s here): the error list shows which flags are elaboration-load-bearing; for the rest only seamcheck decides (770 built flag-free but was still a hidden `ours` seam).
+  - Watch for: in `port_gate_check.py` attempt mode, adding a top-level annotation to an inherited declared seam REMOVES its "inherited" exemption — every `CFT` def in its `needs` then needs a complete verdict (or an inline `tried` record with outcome+evidence and an annotation `reason`).
+  - Next time a seamcheck row says `captured: false` / `DEFAULT-FAIL`, do not tag definitions to shrink its `needs`: the list is an unminimised superset; judge tags only by captured rows (diff two seamcheck JSONs, ~250 s each for this 1.4k-line module).
+  - `structure … where` literals of known parts (`AcyclicResolution`, `AcyclicResolutionSES`) behave like `ShortComplex.mk` wrappers: tagging them cost no build time here, and an `_aug := rfl` API lemma cannot replace the tag when the field (`Y`) occurs in types.

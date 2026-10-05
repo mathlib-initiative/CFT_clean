@@ -179,7 +179,8 @@ noncomputable def fPos :
       = (fPosComponent H j).hom
           (((Rep.standardComplex k G).d (j + 1) j).hom (MonoidAlgebra.single c (1 : k)))
     erw [Rep.standardComplex.d_apply, Rep.standardComplex.d_apply]
-    erw [Rep.standardComplex.d_of, Rep.standardComplex.d_of, map_sum]
+    erw [Rep.standardComplex.d_of, Rep.standardComplex.d_of]
+    rw [map_sum]
     refine Finset.sum_congr rfl fun p _ => ?_
     erw [fPosComponent_hom_single]
     congr 1
@@ -467,7 +468,17 @@ private lemma fNegMid_norm :
   -- single-element count `= 1`.
   rw [sum_ite_const_eq (k := k) G (fun i => ((d i : ↥H) : G)), sum_ite_const_eq (k := k) ↥H d]
 
-set_option backward.isDefEq.respectTransparency false in
+omit [Finite G] [DecidableEq G] in
+/-- The underlying linear map of the restricted coaugmentation is that of the
+`G`-coaugmentation (restriction does not change underlying maps).  Stated at the
+`toLinearMap` level, where `Rep.res H.subtype (Rep.trivial k G k)` and `Rep.trivial k ↥H k` have
+the same carrier, so consumers can rewrite without exposing the `resFunctor`-image body of
+`completeStandardComplexRestricted.coaugmentation`, whose source differs from `Rep.trivial k ↥H k`
+only after unfolding Mathlib's `Representation.trivial`. -/
+lemma completeStandardComplexRestricted.coaugmentation_hom_toLinearMap :
+    (completeStandardComplexRestricted.coaugmentation (k := k) H).hom.toLinearMap
+      = (completeStandardComplex.coaugmentation k G).hom.toLinearMap := rfl
+
 /-- **Coaugmentation compatibility** (the `𝟙 k` case): the restricted coaugmentation (`G`-norm)
 followed by the degree `-1` component equals the `↥H`-norm coaugmentation.
 
@@ -475,17 +486,19 @@ followed by the degree `-1` component equals the `↥H`-norm coaugmentation.
 theorem coaugmentation_comp_fNegNegOne :
     completeStandardComplexRestricted.coaugmentation H ≫ fNegNegOne H
       = completeStandardComplex.coaugmentation k ↥H := by
-  -- Peel off the `↥H`-side self-duality inverse and combine `P.coaug` with `resmap(xIso_G.hom)`.
-  rw [fNegNegOne, completeStandardComplexRestricted.coaugmentation, ← Category.assoc,
-    ← Category.assoc, Iso.comp_inv_eq]
-  apply Rep.hom_ext
-  apply Representation.IntertwiningMap.toLinearMap_injective
-  refine LinearMap.ext_ring ?_
+  -- Cancel the `↥H`-side self-duality (`fNegNegOne_comp_dualXIso_hom`) instead of unfolding
+  -- `fNegNegOne`, and reach the restricted coaugmentation only through its `toLinearMap` API
+  -- lemma: unfolding it exposes a `Rep.res (Rep.trivial k G k)` source, which is not
+  -- `Rep.trivial k ↥H k` at instance transparency.
+  rw [← cancel_mono (dualStandardComplex_xIso k ↥H 0).hom, Category.assoc,
+    fNegNegOne_comp_dualXIso_hom]
+  refine Rep.hom_ext ((Representation.IntertwiningMap.toLinearMap_injective _ _).eq_iff.mp
+    (LinearMap.ext_ring ?_))
   simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap, LinearMap.comp_apply]
-  erw [coaug_dualXIso_one G, coaug_dualXIso_one ↥H]
-  rw [fNegMid_norm H]
+  rw [coaug_dualXIso_one ↥H, Rep.resMap_hom_toLinearMap,
+    completeStandardComplexRestricted.coaugmentation_hom_toLinearMap, coaug_dualXIso_one G,
+    fNegMid_norm H]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- **The norm-seam chain-map square.** In degree `0 → -1` the positive component `fPos 0`
 composed with `Q`'s seam differential equals `P`'s seam differential composed with the degree
 `-1` component `fNeg (-1)`.  It follows from the augmentation and coaugmentation

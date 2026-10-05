@@ -229,6 +229,27 @@
   "task": "port-debt-foundations-changecompat-1",
   "date": "2026-10-05"
  },
+ "CFT.Foundations.CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::coaug_dualXIso_one": {
+  "cause": "upstream",
+  "needs": [
+   "classifyingSpaceUniversalCover",
+   "Rep.standardComplex.ε",
+   "Rep.standardComplex.xIso",
+   "Rep.norm"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck, task port-debt-foundations-completeresolutioncomparisonexplicit-1). The proof evaluates the seam identity `completeSeam_comp_dualXIso_eq_norm` on the generator `MonoidAlgebra.single (fun _ => 1) 1` regarded as an element of `(Rep.standardComplex k Γ).X 0`, whose carrier is `((classifyingSpaceUniversalCover Γ).obj (op [0])).V` and is `k[Fin 1 → Γ]` only after unfolding Mathlib's `classifyingSpaceUniversalCover` (Mathlib papers over this with a `unif_hint`; its own Resolution.lean TODO calls it a DefEq abuse). `completeAugmentation` (tagged) unfolds to `Rep.standardComplex.ε`, which Mathlib types on `Rep.ofMulAction k G (Fin 1 → G)` rather than `(standardComplex k G).X 0`. Measured with the flag off: `rw [haug] at key` fails ('The target expression is not type-correct under the implicit transparency level … fun x ↦ 1 has type Fin ((unop (op [0])).len + 1) → Γ but is expected to have type ((classifyingSpaceUniversalCover Γ).obj (op [0])).V'); restating `key` with a well-typed RHS still leaves the LHS generator ill-typed. The `Fin 1` vs `Fin (0+1)` clash suspected at filing is NOT the cause (`(Fin (0+1) → G) = (Fin 1 → G)` closes by `with_reducible rfl`). Upstream fix: type `Rep.standardComplex.ε` and the `standardComplex` objects through `xIso` (or make `classifyingSpaceUniversalCover`'s object carrier reducible).",
+  "task": "port-debt-foundations-completeresolutioncomparisonexplicit-1",
+  "date": "2026-10-04"
+ },
+ "CFT.Foundations.CompleteResolutionComparisonExplicit::upstream::coaugmentation_comp_fNegNegOne": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.IntertwiningMap.comp"
+  ],
+  "note": "RELOCATED, not removed (task port-debt-foundations-completeresolutioncomparisonexplicit-1): the declaration's `respectTransparency false` flag and its two `erw [coaug_dualXIso_one …]` are gone — the proof now cancels the ↥H self-duality via `fNegNegOne_comp_dualXIso_hom` and reaches the restricted coaugmentation only through the new API lemma `completeStandardComplexRestricted.coaugmentation_hom_toLinearMap` (unfolding the definition exposes a `Rep.res H.subtype (Rep.trivial k G k)` source that is `Rep.trivial k ↥H k` only after unfolding Mathlib's `Representation.trivial`). The `.implicit` re-check still fails on one Mathlib convention constant: `Representation.IntertwiningMap.comp`, from the `simp only [Rep.hom_comp, Representation.IntertwiningMap.comp_toLinearMap]` step (Mathlib's `Rep.hom_comp` is stated as `g.hom.comp f.hom`). No `CFT` constant in the load-bearing set.",
+  "task": "port-debt-foundations-completeresolutioncomparisonexplicit-1",
+  "date": "2026-10-04"
+ },
  "CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::cokernelMapIso_tateSC0_naturality": {
   "cause": "upstream",
   "needs": [
@@ -1245,6 +1266,46 @@
  "updated": "2026-08-25",
  "critic_notes": "Overall quality is high: reasons are specific and mechanism-level throughout (no boilerplate found worth rewriting — spot-checks of cited line numbers, measured-heartbeat comments, def sites (e.g. completeStandardHomComplex at CompleteResolutionTateBridge.lean:646 with no DecidableEq binder, ChangeOfGroup's resInfCoeffIso rfl at line 617, ChangeCompat's fails-at-200000/passes-at-300000 comment) all checked out), every sampled depends_on list is a subset of the module's recomputed upstream_debt, added_by_bump attribution matches the cause taxonomy in every sampled case, and the ledger's 'ExtResolutionComparison probably genuine' verdict is correctly respected. The two defects corrected: (1) mis-assigned monoidalgebra-refactor on Tate.lean and HomologyGroupIso.lean, which have zero MonoidAlgebra tokens at HEAD and at baseline bc6ec4e; (2) a systematic policy contradiction on scoped flags shadowed by a bump file-level flag — Tate/Deflation/DimensionShift/InflationRestriction scoped entries said 'delete now (no-op)' while their own file-level annotations rely on those scoped copies as the survivor/attribution map — harmonized to the dominant keep-the-narrowing policy (20 entries). RestrictedFree's fix referenced a sibling maxHeartbeats that no longer exists (the ledger's priority-1 droppable heartbeats in RestrictedFree and DiagonalHomEquivComp are already gone from the tree). No expected key is unannotated — the merged set covers all 309 scan keys — but the scanner itself misses 8 real occurrences, so 8 keys are missing from scan AND annotations: NegativeStandardComplex.lean:13 and TateCohomologyZero.lean:15 (both original-19 file-level respectTransparency flags, the latter blast 39; skipped because '/-' embedded in a '--' line comment ('-6-4/-10') permanently desyncs generate.py's block-comment counter), Deflation.lean:6164 maxHeartbeats=400000 on tateδ_comp_deflation_negTwo (same counter bug via '-2/-1'), Shapiro.lean:1134/1186/1327 maxHeartbeats=400000 on tateCor_tateSh_eq_succ_of / tateCor_tateSh_eq_pred_aux / sh_zero (SET_OPTION_RE rejects trailing '-- comment' after 'in'), and CompleteResolutionTateBridgeCoind.lean:389-390 tactic-level 'set_option ... in rw [...]' (regex rejects trailing tactic text; would be keys ::rw::2 and ::rw::3). generate.py's scanner needs those two parsing fixes before the dashboard can claim full coverage.",
  "occurrences": {
+  "CFT.Foundations.CompleteResolutionComparisonExplicit::erw=::fPos": {
+   "cause": "upstream",
+   "reason": "Rewrite `Rep.standardComplex.d_apply (1/2)`. `erw` kept: `sweep_erw.py run --force` (task port-debt-foundations-completeresolutioncomparisonexplicit-1) measured plain `rw` failing. In `fPos.comm'` the generators `MonoidAlgebra.single c 1` live in `(Rep.standardComplex k _).X (j+1)`, whose carrier is `((classifyingSpaceUniversalCover _).obj _).V` and is `k[Fin (j+2) → _]` only after unfolding Mathlib's `classifyingSpaceUniversalCover` (Mathlib bridges it by `unif_hint`; its Resolution.lean TODO calls it a DefEq abuse). `rw` reports the goal 'not type-correct under the implicit transparency level' (`cosetRep H ∘ c` vs the classifying-space carrier), so keyed matching of Mathlib's `standardComplex.d_apply`/`d_of` and of our `fPosComponent_hom_single` (whose summands carry the same carrier) fails. `map_sum` demoted to `rw`. Mathlib-only: `classifyingSpaceUniversalCover`.",
+   "fix": "Upstream: state `Rep.standardComplex.d_apply`/`d_of` through `Rep.standardComplex.xIso` (or make the classifying-space carrier reducible); then all five become `rw`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": []
+  },
+  "CFT.Foundations.CompleteResolutionComparisonExplicit::erw=::fPos::1": {
+   "cause": "upstream",
+   "reason": "Rewrite `Rep.standardComplex.d_apply (2/2)`. `erw` kept: `sweep_erw.py run --force` (task port-debt-foundations-completeresolutioncomparisonexplicit-1) measured plain `rw` failing. In `fPos.comm'` the generators `MonoidAlgebra.single c 1` live in `(Rep.standardComplex k _).X (j+1)`, whose carrier is `((classifyingSpaceUniversalCover _).obj _).V` and is `k[Fin (j+2) → _]` only after unfolding Mathlib's `classifyingSpaceUniversalCover` (Mathlib bridges it by `unif_hint`; its Resolution.lean TODO calls it a DefEq abuse). `rw` reports the goal 'not type-correct under the implicit transparency level' (`cosetRep H ∘ c` vs the classifying-space carrier), so keyed matching of Mathlib's `standardComplex.d_apply`/`d_of` and of our `fPosComponent_hom_single` (whose summands carry the same carrier) fails. `map_sum` demoted to `rw`. Mathlib-only: `classifyingSpaceUniversalCover`.",
+   "fix": "Upstream: state `Rep.standardComplex.d_apply`/`d_of` through `Rep.standardComplex.xIso` (or make the classifying-space carrier reducible); then all five become `rw`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": []
+  },
+  "CFT.Foundations.CompleteResolutionComparisonExplicit::erw=::fPos::2": {
+   "cause": "upstream",
+   "reason": "Rewrite `Rep.standardComplex.d_of (1/2)`. `erw` kept: `sweep_erw.py run --force` (task port-debt-foundations-completeresolutioncomparisonexplicit-1) measured plain `rw` failing. In `fPos.comm'` the generators `MonoidAlgebra.single c 1` live in `(Rep.standardComplex k _).X (j+1)`, whose carrier is `((classifyingSpaceUniversalCover _).obj _).V` and is `k[Fin (j+2) → _]` only after unfolding Mathlib's `classifyingSpaceUniversalCover` (Mathlib bridges it by `unif_hint`; its Resolution.lean TODO calls it a DefEq abuse). `rw` reports the goal 'not type-correct under the implicit transparency level' (`cosetRep H ∘ c` vs the classifying-space carrier), so keyed matching of Mathlib's `standardComplex.d_apply`/`d_of` and of our `fPosComponent_hom_single` (whose summands carry the same carrier) fails. `map_sum` demoted to `rw`. Mathlib-only: `classifyingSpaceUniversalCover`.",
+   "fix": "Upstream: state `Rep.standardComplex.d_apply`/`d_of` through `Rep.standardComplex.xIso` (or make the classifying-space carrier reducible); then all five become `rw`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": []
+  },
+  "CFT.Foundations.CompleteResolutionComparisonExplicit::erw=::fPos::3": {
+   "cause": "upstream",
+   "reason": "Rewrite `Rep.standardComplex.d_of (2/2)`. `erw` kept: `sweep_erw.py run --force` (task port-debt-foundations-completeresolutioncomparisonexplicit-1) measured plain `rw` failing. In `fPos.comm'` the generators `MonoidAlgebra.single c 1` live in `(Rep.standardComplex k _).X (j+1)`, whose carrier is `((classifyingSpaceUniversalCover _).obj _).V` and is `k[Fin (j+2) → _]` only after unfolding Mathlib's `classifyingSpaceUniversalCover` (Mathlib bridges it by `unif_hint`; its Resolution.lean TODO calls it a DefEq abuse). `rw` reports the goal 'not type-correct under the implicit transparency level' (`cosetRep H ∘ c` vs the classifying-space carrier), so keyed matching of Mathlib's `standardComplex.d_apply`/`d_of` and of our `fPosComponent_hom_single` (whose summands carry the same carrier) fails. `map_sum` demoted to `rw`. Mathlib-only: `classifyingSpaceUniversalCover`.",
+   "fix": "Upstream: state `Rep.standardComplex.d_apply`/`d_of` through `Rep.standardComplex.xIso` (or make the classifying-space carrier reducible); then all five become `rw`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": []
+  },
+  "CFT.Foundations.CompleteResolutionComparisonExplicit::erw=::fPos::4": {
+   "cause": "upstream",
+   "reason": "Rewrite `fPosComponent_hom_single`. `erw` kept: `sweep_erw.py run --force` (task port-debt-foundations-completeresolutioncomparisonexplicit-1) measured plain `rw` failing. In `fPos.comm'` the generators `MonoidAlgebra.single c 1` live in `(Rep.standardComplex k _).X (j+1)`, whose carrier is `((classifyingSpaceUniversalCover _).obj _).V` and is `k[Fin (j+2) → _]` only after unfolding Mathlib's `classifyingSpaceUniversalCover` (Mathlib bridges it by `unif_hint`; its Resolution.lean TODO calls it a DefEq abuse). `rw` reports the goal 'not type-correct under the implicit transparency level' (`cosetRep H ∘ c` vs the classifying-space carrier), so keyed matching of Mathlib's `standardComplex.d_apply`/`d_of` and of our `fPosComponent_hom_single` (whose summands carry the same carrier) fails. `map_sum` demoted to `rw`. Mathlib-only: `classifyingSpaceUniversalCover`.",
+   "fix": "Upstream: state `Rep.standardComplex.d_apply`/`d_of` through `Rep.standardComplex.xIso` (or make the classifying-space carrier reducible); then all five become `rw`.",
+   "difficulty": "M",
+   "test_now": false,
+   "depends_on": []
+  },
   "CFT.Foundations.CompleteResolutionTateBridge::backward.isDefEq.respectTransparency=false::diagonalSuccIsoFree_hom_single": {
    "cause": "port-defeq-debt",
    "reason": "Load-bearing (re-measured in port-debt-foundations-completeresolutiontatebridge-1, revision 2): without the flag the proof still compiles, but only because the first `change` (through `Rep.diagonalSuccIsoFree` → `leftRegularTensorTrivialIsoFree` / `linearizeMap` / `LinearizeMonoidal.δ` / `Action.diagonalSuccIsoTensorTrivial`) then does the work of seven pruned simp arguments; the absorber test `with_implicit (change …)` at that site FAILS ('change tactic failed … is not definitionally equal to target'), so the deletion was a repair, not a removal. Flag and simp arguments restored. Mathlib has no `_apply` lemma for this iso on single generators.",
@@ -2223,37 +2284,8 @@
    "note": "derived-from-file-level"
   },
   "CFT.Foundations.CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::coaug_dualXIso_one": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `coaug_dualXIso_one` needs it. The whole file is generator-level MonoidAlgebra computation: fPosComponent is the explicit map `MonoidAlgebra.single c r ↦ MonoidAlgebra.single (cosetRep H ∘ c) r` (mapDomain-shaped), and the chain-map/augmentation squares are verified on `single` generators — 56 MonoidAlgebra and 24 mapDomain/linearCombination-family sites crossing the refactored boundary. The flag was added in the bump sweep to keep those generator defeqs alive.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Apply the ledger's migration recipes (mapDomainLinearMap_single, lhom_ext' + LinearMap.ext_ring, smul_single') to restate fPosComponent's generator lemmas at the current MonoidAlgebra spellings, then delete the flag and rebuild this leaf-ish module (blast 6).",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.RestrictedFree"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::coaugmentation_comp_fNegNegOne": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `coaugmentation_comp_fNegNegOne` needs it. The whole file is generator-level MonoidAlgebra computation: fPosComponent is the explicit map `MonoidAlgebra.single c r ↦ MonoidAlgebra.single (cosetRep H ∘ c) r` (mapDomain-shaped), and the chain-map/augmentation squares are verified on `single` generators — 56 MonoidAlgebra and 24 mapDomain/linearCombination-family sites crossing the refactored boundary. The flag was added in the bump sweep to keep those generator defeqs alive.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Apply the ledger's migration recipes (mapDomainLinearMap_single, lhom_ext' + LinearMap.ext_ring, smul_single') to restate fPosComponent's generator lemmas at the current MonoidAlgebra spellings, then delete the flag and rebuild this leaf-ish module (blast 6).",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.RestrictedFree"
-   ],
-   "note": "derived-from-file-level"
-  },
-  "CFT.Foundations.CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::fPos_zero_comp_seam": {
-   "cause": "monoidalgebra-refactor",
-   "reason": "Narrowed from this module's file-level flag in the 2026-08-17 scoping conversion; the compiler confirmed `fPos_zero_comp_seam` needs it. The whole file is generator-level MonoidAlgebra computation: fPosComponent is the explicit map `MonoidAlgebra.single c r ↦ MonoidAlgebra.single (cosetRep H ∘ c) r` (mapDomain-shaped), and the chain-map/augmentation squares are verified on `single` generators — 56 MonoidAlgebra and 24 mapDomain/linearCombination-family sites crossing the refactored boundary. The flag was added in the bump sweep to keep those generator defeqs alive.",
-   "fix": "Per-decl now: retest removal after upstream cleanup; the original file-level analysis: Apply the ledger's migration recipes (mapDomainLinearMap_single, lhom_ext' + LinearMap.ext_ring, smul_single') to restate fPosComponent's generator lemmas at the current MonoidAlgebra spellings, then delete the flag and rebuild this leaf-ish module (blast 6).",
-   "difficulty": "M",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.RestrictedFree"
-   ],
-   "note": "derived-from-file-level"
+   "cause": "upstream",
+   "reason": "Refreshed 2026-10-04 (task port-debt-foundations-completeresolutioncomparisonexplicit-1): flag re-measured load-bearing; Mathlib-only load-bearing set — see the top-level annotation `CFT.Foundations.CompleteResolutionComparisonExplicit::backward.isDefEq.respectTransparency=false::coaug_dualXIso_one` for the seam and the upstream fix."
   },
   "CFT.Foundations.CompleteResolutionRestrictedLift::backward.isDefEq.respectTransparency=false::coaugXIso_one": {
    "cause": "monoidalgebra-refactor",

@@ -1,0 +1,100 @@
+schema_version: '1'
+id: port-debt-foundations-tateconnectingreprneg-1
+title: 'Debt reduction: CFT/Foundations/TateConnectingReprNeg.lean — 3 set_option, 8 erw: restate kernel/cycles junction lemmas,
+  else annotate the upstream tateComplex.X seam'
+status: open
+priority: default
+depends_on: []
+summary: 'Landed Foundations module with 3 scoped `backward.isDefEq.respectTransparency false` flags (lines 364, 489, 550)
+  and 8 `erw` items across 4 lines (534, 671, 682, 723), plus 9 soft `change` sites. Every CFT wrapper the proofs touch (tateCohomologyNegOneIso(KerNorm),
+  kernelTateToKerNorm, tateH0Norm, tateNegOneToH0, normCoinvariantsToInvariants, tateNegSeamBottom, tateCohomologyIsoNormQuotient)
+  is ALREADY `@[implicit_reducible]`-tagged with a verdict, so there is no ours-def left to tag: the remaining friction is
+  Mathlib-only — the `tateComplex.X n` vs `inhomogeneousCochains.X m` object clash (documented upstream in the sibling Tate.lean)
+  plus the ModuleCat kernel/cycles limit API. Honest reductions are a kernel-inclusion junction lemma (site 364) and a cycles-bridge
+  `@[simp]` lemma (489/534); the big diagram-chase theorem (550 + erw 671/682/723) is almost certainly the upstream seam,
+  so the deliverable there is API-lemma restatements of the four naturality bridges plus `upstream` annotations. The module
+  carries ZERO annotations today, so closing the annotation gap is a required part of the task even where nothing can be removed.'
+description: |
+  # Debt reduction — CFT/Foundations/TateConnectingReprNeg.lean  (task port-debt-foundations-tateconnectingreprneg-1)
+
+  Module: `CFT.Foundations.TateConnectingReprNeg` (file `CFT/Foundations/TateConnectingReprNeg.lean`, 781 lines, landed on `port/cft`).
+  Read everything through git only (`git -C /home/edison/workspace/CFT_clean show port/cft:<path>`). This is an inherited Foundations module: it carries **zero** annotations in `dashboard/annotations.json` today, so closing the annotation gap is part of the task even where nothing can be removed.
+
+  ## Counts before
+  - scoped core `set_option … in`: **3** — all `backward.isDefEq.respectTransparency false` (lines 364, 489, 550). No `maxHeartbeats`/`maxRecDepth`, no `linter.*`.
+  - `erw` items (per dashboard: each lemma in `erw [a,b]` counts once): **8** across 4 lines — 534 `[hR]` (1), 671 `[hL2, hx₃1]` (2), 682 `[hd01, ← Category.assoc …, hsub0]` (3), 723 `[hL, hR]` (2).
+  - `change` tactics (soft, before-number only; **must not rise above 9**): **9** (lines 198, 272, 298, 610, 668, 696, 711, 720, 727).
+
+  ## Module topology (READ FIRST — governs where new lemmas go)
+  `CFT/Foundations/TateConnectingReprNeg.lean` **imports** `CFT/Foundations/Tate.lean`, so Tate.lean is a *dependency* of this file and cannot reference anything declared here. Definition sites of the wrappers the proofs touch:
+  - In **Tate.lean** (import closure, safe to add lemmas about): `tateCohomologyNegOneIso` (754), `tateCohomologyNegOneIsoKerNorm` (778), `tateH0Norm` (205), `tateNegOneToH0` (838), `normCoinvariantsToInvariants` (163), `tateCohomologyIsoNormQuotient` (737), plus `tateComplex`/`tateComplexFunctor`/`tateNorm_cochains` (325) and the Mathlib `groupHomology`/`groupCohomology` bridge lemmas.
+  - In **THIS file** (TateConnectingReprNeg.lean) — NOT visible to Tate.lean: `kernelTateToKerNorm` (347) and `tateNegSeamBottom` (446). Any junction/API lemma whose statement mentions `kernelTateToKerNorm` or `tateNegSeamBottom` MUST be added in this file, never in Tate.lean.
+
+  ## Edison's principle (2026-10-03, TechDebt §F40)
+  Porting is the priority; idle slots reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a flag or erw is reduced only when the line is gone *and* the proof is honest at standard transparency.
+
+  ## The no-hiding test (reject the edit if any bullet is violated)
+  1. **No soft-debt shuffle.** `change`/`show`-only bridges are hiding; the `change` count must stay ≤ 9.
+  2. **No erw↔flag swap.** Replacing a flag with `erw`, or an `erw` with a flag, is not a reduction.
+  3. **No marker relocation.** No moving a marker onto a definition, no file-level `set_option`, no `sorry`.
+  4. **No ours-unfold seam.** `simp`/`unfold` of one of our own defs that seamcheck then flags as a hidden `ours` seam is hiding.
+  5. **No signature drift.** No statement/hypothesis change: `python3 dashboard/tools/port_gate_check.py sigdiff port/cft` on this module must print `rule 5 OK`.
+
+  ## Key fact that shapes this task
+  Every CFT wrapper these proofs touch is **already `@[implicit_reducible]`-tagged with a `dashboard/definitions/` verdict**: `tateCohomologyNegOneIso`, `tateCohomologyNegOneIsoKerNorm`, `kernelTateToKerNorm`, `tateH0Norm`, `tateNegOneToH0`, `normCoinvariantsToInvariants`, `tateNegSeamBottom`, `tateCohomologyIsoNormQuotient` (6 tagged via `attribute [implicit_reducible]` in Tate.lean, `tateCohomologyNegOneIsoKerNorm` inline at 777, `kernelTateToKerNorm`/`tateNegSeamBottom` inline in this file). So **there is no untagged ours-def to tag** — tagging is not the lever here. The remaining friction is Mathlib-only: the `(tateComplex A).X n` vs `(inhomogeneousCochains A).X m` object clash (`tateComplex` is an abbrev of `CochainComplex.ConnectData.cochainComplex (tateComplexConnectData A)`), plus the ModuleCat kernel/cycles limit API. The sibling module `CFT/Foundations/Tate.lean` has this **exact** mechanism annotated `cause: upstream` (`tateCohomologyIsoNormQuotient_hom_liftCycles`, `moduleCatHomologyIso_inv_mk`, and ~15 more; 38 annotations total), with the standing note: *"Load-bearing set Mathlib-only … the objects agree only by unfolding Mathlib's plain defs `CochainComplex.ConnectData.cochainComplex`/`.X`/`.d` … nothing in CFT can remove it."* Reuse that note verbatim where seamcheck confirms a Mathlib-only load-bearing set.
+
+  ## Inventory
+  | # | line | declaration | kind | why it is load-bearing | honest approach | hiding risk |
+  |---|------|-------------|------|------------------------|-----------------|-------------|
+  | 1 | 364 | `tateCohomologyNegOneIsoKerNorm_hom_subtype` | respectTransparency | `unfold`s 3 tagged wrappers then Mathlib `kernel.lift_ι`/`kernelCompMono`/`kernelIsIsoComp`/`kernelIsoKer`; unifies `kernel (normCoinvariantsToInvariants A)` vs `kernel (tateH0Norm A)` at default transp. | `@[simp]` kernel-inclusion junction lemma `kernelTateToKerNorm_hom_ker_subtype` in **THIS file** (after the `kernelTateToKerNorm` def at 347 / the rfl factorisation `tateCohomologyNegOneIso_trans_kernelTateToKerNorm` at 360, before the consumer at 370) — **NOT Tate.lean**, since `kernelTateToKerNorm` is defined here and Tate.lean is this file's dependency; then rewrite with the factorisation + the junction lemma. Else `upstream` (kernel.lift_ι, kernelCompMono, kernelIsIsoComp, ModuleCat.kernelIsoKer) | keeping `unfold tateH0Norm …` + `change` → hidden ours seam + change rises |
+  | 2 | 489 | `tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles` | respectTransparency | bridge `hcyc`: `liftCycles` ↔ `cyclesIsoSc'.inv∘moduleCatCyclesIso.inv`; `(tateComplex A).sc'` vs `iCycles` object clash | `@[simp]` cycle-bridge lemma in Tate.lean at literal `tateComplex A` spelling (lemma mentions only `tateComplex`/Mathlib, so Tate.lean is OK); else `upstream` (cyclesIsoSc', moduleCatCyclesIso, liftCycles, ConnectData.X) | demoting erw 534 while flag on = flag absorbs it |
+  | 3 | 550 | `tateCohomologyNegOneIso_comp_tateNegSeamBottom` | respectTransparency | master δ₃ chase; in-file comment (697-700): "dodge the `tateComplex.X`/`inhomogeneous*.X` defeq friction"; naturality squares hnatg/hnatf/ht/hd01 | restate the 4 bridges as `_apply`/`_hom` lemmas at `tateComplexFunctor` spelling (Tate.lean — they mention only Mathlib + `tateComplex`/`tateComplexFunctor`, not `tateNegSeamBottom`); else `upstream` (ConnectData.X/.cochainComplex/.d, shortComplexFunctor', tateComplexFunctor, tateCohomologyFunctor) | holds 6 of 9 `change`s (610, 668, 696, 711, 720, 727) — adding more to kill erw raises the soft count |
+  | 4 | 534 | …`_liftCycles` | erw·1 (hR) | `sc'` iCycles value spelled via `cyclesIsoSc'_inv_iCycles` vs hR's `sc'` | covered by site-489 cycle-bridge lemma → plain `rw` | no flag↔erw swap; demote post-flag only |
+  | 5 | 671 | …`_comp_tateNegSeamBottom` | erw·1 (hL2) | `((tateComplexFunctor).map S.g).f (-1)` vs `chainsIso₀` naturality clash | restate `groupHomology.chainsMap_f_0_comp_chainsIso₀` `_apply` (Tate.lean) | no `change` bridge |
+  | 6 | 671 | …`_comp_tateNegSeamBottom` | erw·2 (hx₃1) | dragged by hL2; plain equality | split to `rw [hL2, hx₃1]` once hL2 is `rw` | demote post-flag only |
+  | 7 | 682 | …`_comp_tateNegSeamBottom` | erw·1 (hd01) | `groupCohomology.eq_d₀₁_comp_inv` crosses ConnectData `(tateComplex S.X₁).d 0 1` | restate `eq_d₀₁_comp_inv` at literal `d 0 1` spelling (Tate.lean) | no change substitute |
+  | 8 | 682 | …`_comp_tateNegSeamBottom` | erw·2 (← Category.assoc) | structural reassoc, ill-typed at .implicit until hd01 is `rw` | `rw [← Category.assoc …]` once hd01 is `rw` | demote post-flag only |
+  | 9 | 682 | …`_comp_tateNegSeamBottom` | erw·3 (hsub0) | `subtype ≫ d₀₁ = 0`, dragged | plain `rw [hsub0]` after reassoc | no show bridge |
+  | 10 | 723 | …`_comp_tateNegSeamBottom` | erw·1 (hL) | `((tateComplexFunctor).map S.f).f 0` vs `cochainsIso₀` clash | restate `groupCohomology.cochainsMap_f_0_comp_cochainsIso₀` `_apply` (Tate.lean) | no change bridge |
+  | 11 | 723 | …`_comp_tateNegSeamBottom` | erw·2 (hR) | `(tateComplex S.X₂).d (-1) 0` via `tateNorm_cochains` clash | restate `tateNorm_cochains` at literal `d (-1) 0` spelling (Tate.lean) | demote post-flag only |
+
+  ## Grouped plan (ordered by expected yield)
+  - **G1 — cycles bridge (flag 489 + erw 534), sites 489, 534.** One `@[simp]` junction lemma in Tate.lean retires both; the lemma tail is already flag-free. Highest yield for the work.
+  - **G2 — kernel-inclusion value (flag 364), site 364.** One `@[simp]` junction lemma `kernelTateToKerNorm_hom_ker_subtype` in **THIS file** (TateConnectingReprNeg.lean, placed between the `kernelTateToKerNorm` def at 347 and the consumer at 370) + the rfl factorisation at 360; kill the body `unfold` of our defs. Do NOT put this lemma in Tate.lean — it names `kernelTateToKerNorm`, which is defined in this file and invisible to its Tate.lean dependency.
+  - **G3 — connecting-map naturality (flag 550 + erw 671, 723), sites 550, 671, 723.** Restate `groupHomology.chainsMap_f_0_comp_chainsIso₀`, `groupCohomology.cochainsMap_f_0_comp_cochainsIso₀`, `tateNorm_cochains` as `_apply` lemmas at the `tateComplexFunctor` spelling in Tate.lean (none mention `tateNegSeamBottom`, so Tate.lean is the correct home). Very likely the documented upstream seam → annotate.
+  - **G4 — d₀₁ cocycle bridge (erw 682, under flag 550), site 682.** Restate `eq_d₀₁_comp_inv` at the literal `d 0 1` spelling (Tate.lean); the two structural items demote once hd01 is a `rw`.
+  - **Flag-550 coupling:** flag 550 covers the whole theorem, so it retires only after **both** G3 and G4 close and the residual square friction is gone. If seamcheck shows a Mathlib-only load-bearing set, it stays as a single `upstream` annotation and G3/G4's erw stay under it (do not demote erw that ride a flag you cannot remove).
+
+  ## Procedure
+  1. Read TechDebt Part I **§8** (defeq & transparency; the `respectTransparency` mechanism and the §C18 absorber test), **§10** (`erw` removal recipe and the per-rewrite sweep caveat: a demoted `rw` inside a flagged declaration can ride the flag), **§13** (proof golf) first. Read the sibling precedents in `dashboard/annotations.json` keyed `CFT.Foundations.Tate::backward.isDefEq.respectTransparency=false::*` for the upstream note template.
+  2. Work **group by group**, G1 → G2 → G3 → G4. Prefer the §10 order: restate source lemma at the goal spelling → `@[simp]` junction lemma → (tag only a new wrapper, if any) → only then a scoped flag. **Placement rule:** add each new junction/API lemma in the module where the definition it is *stated about* lives — `CFT/Foundations/Tate.lean` for lemmas about `tateComplex`/`tateComplexFunctor`/Mathlib `groupHomology`/`groupCohomology` decls (G1, G3, G4), but **this file** `CFT/Foundations/TateConnectingReprNeg.lean` for `kernelTateToKerNorm_hom_ker_subtype` (G2), because `kernelTateToKerNorm` and `tateNegSeamBottom` are defined here and Tate.lean is a *dependency* of this file (a lemma mentioning them will not compile in Tate.lean). Iterate on a scratch file with `lake env lean` (§13) before a full build.
+  3. After each group: `lake build CFT.Foundations.TateConnectingReprNeg`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Foundations.TateConnectingReprNeg` and read the **hidden** and **declared** lists. Hidden `ours` must be 0 at every checkpoint; the declared count should drop by the markers you removed.
+  4. For **any def you tag `@[implicit_reducible]` or any api-lemma def you introduce**, write one verdict file `dashboard/definitions/<Decl>.json` with `"task": "port-debt-foundations-tateconnectingreprneg-1"`, `verdict`, `tried` (fix/outcome/evidence with before/after seamcheck), `reason`, `date`. (A plain `@[simp]` lemma is a lemma, not a def — it needs no verdict file, only the erw/flag it retires.)
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/Foundations/TateConnectingReprNeg.lean` is allowed **only AFTER** the tags/API lemmas are in and the covering flag is gone, to demote the erw they freed; re-verify per §10 (inside a once-flagged declaration, re-test the demoted `rw` with the flag conceptually off — if it only matched under the flag, it was hiding). Use `sweep_erw.py apply` on verified sites; it refuses a dirty tree.
+  6. Every site that **stays** gets a ledger-holdable reason in `dashboard/annotations.json`:
+     - flag: key `CFT.Foundations.TateConnectingReprNeg::backward.isDefEq.respectTransparency=false::<decl>`;
+     - erw: key `CFT.Foundations.TateConnectingReprNeg::erw::<decl>`;
+     - `cause: upstream` with `needs: [<Mathlib declarations>]` and a note (reuse the Tate.lean template when the load-bearing set is Mathlib-only), **or** `cause: construction` whose named definitions all have `dashboard/definitions/` verdicts.
+
+  ## Exit criteria
+  - Module green: `lake build CFT.Foundations.TateConnectingReprNeg` succeeds.
+  - `GATE PASS` (run the staging gate on the module).
+  - seamcheck hidden `ours` = **0** (before and after).
+  - `set_option` count **and** `erw` count strictly lower than 3/8, **or** every remaining site annotated with a cause the ledger can hold (upstream naming the Mathlib decl, or construction whose defs have verdicts).
+  - `change` count **not higher** than 9.
+  - `python3 dashboard/tools/port_gate_check.py sigdiff port/cft` on the module prints `rule 5 OK`.
+  - Notes record before/after `set_option`/`erw`/`change` counts (via `python3 dashboard/generate.py` or `grep -c`), seamcheck before/after (hidden ours 0 both; declared delta), `GATE PASS`, and a **per-site outcome table** (all 11 rows: removed / annotated-upstream / annotated-construction), plus a `Lessons:` block of 1–5 bullets.
+
+  ## If a session runs out of budget (PORT_STANDARD §3: ≤ 25 tool calls per definition)
+  Commit the green work (only groups whose build + seamcheck are clean), leave the task status **open**, and write `notes:` with: which groups closed, the current before/after counts, which flags/erw remain and why, any junction/API lemma drafted but not landed, and the next group to pick up. Never leave the tree red or a hidden `ours` seam uncaptured.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Foundations/TateConnectingReprNeg.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 8, "change": 9, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.

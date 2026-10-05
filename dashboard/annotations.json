@@ -7541,20 +7541,38 @@
   ],
   "note": "Same mechanism as `profiniteLayerCupPos_tmul_eq_tateCupOfDiagonal` in this module. seamcheck (task port-profinitecup-l27-1) did not capture a minimal load-bearing set (137 constants unfold at default; the failing step is the `Eq.mpr` of the `simp only [profiniteLayerCup…]`/`rw [tateCup_eq_tateCupOfDiagonal D]` rewrite through the tactic-mode bodies of `profiniteLayerCup`/`profiniteLayerCupPos`). The CFT definitions in the unfold set all carry verdicts (cited, not re-spent): `tateCup` difficult (Exists.choose), `cyclesCup`/`linearYonedaCupHomology`/`tateComplexIsoLinearYoneda`/`tensorCoeff` api-lemma. The terminal `rfl` of port-source was replaced by `ModuleCat.MonoidalCategory.tensorHom_tmul`/`LinearMap.id_apply`, which removed the TensorProduct.map unfolding; the residual needs `profiniteLayerCup`'s body (built `by haveI …; exact …`) rebuilt as a term with an `_eq` API lemma."
  },
- "CFT.ProfiniteCup.LayerEvalPairingBridge::backward.isDefEq.respectTransparency=false::layerEvalPairing_bridge": {
-  "cause": "construction",
-  "needs": [
-   "CFT.ProfiniteCohomology.tensorCoeff",
-   "CFT.ProfiniteCup.layerHomLinearEquiv"
-  ],
-  "note": "Marker load-bearing: without it `rw [CFT.Cup.evalPairing_hom_tmul]` finds no occurrence (task port-profinitecup-l27-1). seamcheck did not capture a minimal set (78 constants); the CFT definitions in the unfold set carry api-lemma verdicts (`tensorCoeff`, `layerHomLinearEquiv`, cited); `layerHomFwd`, also in the set before, was tagged `@[implicit_reducible]` in this task. Two `erw` kept: `rw [Representation.IntertwiningMap.tensor_apply]` and `rw [CFT.Cup.evalPairing_hom_tmul]` report 'did not find an occurrence of the pattern' (the `Module ℤ` slots on the `quotientToInvariants` carriers differ syntactically)."
- },
- "CFT.ProfiniteCup.LayerEvalPairingBridge::backward.isDefEq.respectTransparency=false::profiniteLayerCup_evalPairing_bridge": {
+ "CFT.ProfiniteCup.LayerEvalPairingBridge::upstream::layerEvalPairing_bridge": {
   "cause": "upstream",
   "needs": [
-   "CategoryTheory.ihom"
+   "CategoryTheory.ihom",
+   "Rep.ihom"
   ],
-  "note": "Load-bearing set Mathlib-only (seamcheck, task port-profinitecup-l27-1): `Cup.evalPairing M C : (ihom M).obj C ⊗ M ⟶ C` vs `homRep M C ⊗ M` needs Mathlib's `CategoryTheory.ihom` unfolded. Without the marker the assembly step fails ('Type mismatch: After simplification')."
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck). RELOCATED, not reduced: the statement itself is ill-typed at `.implicit` -- `Cup.evalPairing M C : (ihom M).obj C ⊗ M ⟶ C` is passed to `fixedRepMap (homRep M C ⊗ M) C`, and `homRep M C = (Rep.ihom M).obj C` agrees with `(ihom M).obj C` only after unfolding Mathlib's `CategoryTheory.ihom` (the monoidal-closed structure of `Rep`). The proof is now the one-line instantiation of `layerEvalPairing_bridge_of_pairing` at the two evaluation pairings; the former whole-theorem `respectTransparency` marker and its three `erw` are gone (task port-debt-profinitecup-layerevalpairingbridge-1). Fix upstream: a reducible spelling of `(ihom A).obj B` as `(Rep.ihom A).obj B` (or `evalPairing` stated at `Rep.ihom`).",
+  "task": "port-debt-profinitecup-layerevalpairingbridge-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridge::upstream::layerEvalPairing_bridge_of_pairing": {
+  "cause": "upstream",
+  "needs": [
+   "Function.Injective",
+   "Rep.subtype",
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id"
+  ],
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck): `apply Representation.IntertwiningMap.toLinearMap_injective` (Mathlib states injectivity through `Function.Injective`, NOT-A-PI at `.implicit`), the `IntertwiningMap.comp`/`.id` values of `Rep.hom_comp`/`Rep.hom_id`, and the closing `rfl` reading `(Rep.subtype _ _ _).hom y` as `y.1` (Mathlib has no `Rep.subtype` apply lemma). Mathlib convention; every rewrite in the proof is a plain `rw` with no marker.",
+  "task": "port-debt-profinitecup-layerevalpairingbridge-1",
+  "date": "2026-10-04"
+ },
+ "CFT.ProfiniteCup.LayerEvalPairingBridge::upstream::profiniteLayerCup_evalPairing_bridge": {
+  "cause": "upstream",
+  "needs": [
+   "CategoryTheory.ihom",
+   "Representation.IntertwiningMap.comp",
+   "Representation.IntertwiningMap.id"
+  ],
+  "note": "Hidden seam, load-bearing set Mathlib-only (seamcheck). RELOCATED, not reduced: the former whole-theorem `respectTransparency` marker was only needed by the `simpa only [Category.comp_id] using h` closing the `hbridge` side goal (`Type mismatch: After simplification`: simp's reducible check cannot identify the two `Cup.evalPairing M C` typings, `(ihom M).obj C ⊗ M` vs `homRep M C ⊗ M`); after the preceding `rw ... at h` the side goal closes by `exact h` with no marker. The statement crosses Mathlib's `CategoryTheory.ihom` exactly as `layerEvalPairing_bridge` does (task port-debt-profinitecup-layerevalpairingbridge-1).",
+  "task": "port-debt-profinitecup-layerevalpairingbridge-1",
+  "date": "2026-10-04"
  },
  "CFT.ProfiniteCup.LayerEvalPairingBridgeSwappedAlpha::backward.isDefEq.respectTransparency=false::layerEvalPairing_bridge_braided": {
   "cause": "construction",

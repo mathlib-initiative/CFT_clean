@@ -981,6 +981,10 @@ theorem apexIso_hom_tateProfiniteι (C : Rep ℤ G) (hCd : IsDiscrete C)
           (forgetTopModuleCat ℤ).map (continuousInf (discreteModel C) 2 (U : Subgroup G)) := by
   simp only [apexIso, CFT.ProfiniteCup.tateProfiniteι, Iso.trans_hom, eqToIso.hom, Category.assoc,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  -- `erw`, not `rw`: the coprojection comes from `tateProfiniteι` at the diagram
+  -- `finiteLayerSystem C (Int.toNat 2)`, the lemma is stated at `finiteLayerSystem C 2`;
+  -- `rw` fails (`Did not find an occurrence of the pattern`), the two agree only after
+  -- reducing the literal `Int.toNat 2`.
   erw [Limits.HasColimit.ι_isoOfNatIso_hom_assoc (apexNatIso C) (Opposite.op U),
     Limits.colimit.isoColimitCocone_ι_hom]
   simp only [Functor.mapCocone_ι_app, finiteLayerCocone_ι_app, apexNatIso,
@@ -1069,6 +1073,19 @@ noncomputable def dualityPairing (A C : Rep ℤ G) [Module.Finite ℤ A]
       map_add' := fun x x' => by
         ext y
         simp [TensorProduct.add_tmul] }
+
+/-- The defining value of `dualityPairing` (its rfl API lemma, the intended unfolding point
+for consumers): `⟨x, y⟩ᵢ = invG (cupCast (x ⊗ y))`. -/
+theorem dualityPairing_apply (A C : Rep ℤ G) [Module.Finite ℤ A]
+    (fmC : FormationModule C) (hCd : IsDiscrete C) (i : ℤ) (hi : i ≤ 0)
+    (x : ↥(tateProfinite (homRep A C) i)) (y : ↥(tateProfinite A (2 - i))) :
+    dualityPairing A C fmC hCd i hi x y =
+      invG C fmC hCd (ModuleCat.Hom.hom
+        (Classical.choose (CFT.ProfiniteCup.exists_profiniteCupPairing
+            (homRep A C) A C (evalPairing A C) i (2 - i) hi (by omega) (by omega)) ≫
+          eqToHom (by rw [show i + (2 - i) = 2 by ring]))
+        (x ⊗ₜ[ℤ] y)) :=
+  rfl
 
 /-- **The whole-group duality pairing** `⟨-,-⟩ᵢ` for `i ≥ 2`
 (`dual:topological-pairing`): the additive bilinear map `⟨x,y⟩ᵢ = invG (x ∪ y)`,
@@ -1207,6 +1224,21 @@ noncomputable def finiteLayerDualityPairing (A C : Rep ℤ G) [Module.Finite ℤ
         simp [TensorProduct.add_tmul] }
 
 omit [TotallyDisconnectedSpace G] in
+/-- The defining value of `finiteLayerDualityPairing` (its rfl API lemma):
+`inv_{G/U} (plc (a ⊗ b))`. -/
+theorem finiteLayerDualityPairing_apply (A C : Rep ℤ G) [Module.Finite ℤ A]
+    (fmC : FormationModule C) (i : ℤ) (hi : i ≤ 0) (U : OpenNormalSubgroup G)
+    (a : ↥(tateCohomology (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) i))
+    (b : ↥(groupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) (2 - i).toNat)) :
+    finiteLayerDualityPairing A C fmC i hi U a b =
+      ((invLayer C fmC U.toOpenSubgroup
+        (ModuleCat.Hom.hom (CFT.ProfiniteCup.profiniteLayerCup (homRep A C) A C (evalPairing A C)
+              i (2 - i) (by omega) (by omega) U ≫
+            eqToHom (by rw [show (i + (2 - i)).toNat = 2 by omega]))
+          (a ⊗ₜ[ℤ] b)) : cyclicTarget _) : QModZ) :=
+  rfl
+
+omit [TotallyDisconnectedSpace G] in
 /-- **Degree-cast compatibility of the inflation coprojection** `tateProfiniteι`.
 For `n = 2` (in `ℤ`), reading a finite-layer class into `Ĥⁿ(G,C)` and then
 transporting the target along `n = 2` equals casting the layer degree `n.toNat = 2`
@@ -1256,20 +1288,12 @@ theorem dualityPairing_reflection (A C : Rep ℤ G) [Module.Finite ℤ A]
   simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
     ModuleCat.id_apply] at hcharApp
   -- Reduce the LHS `dualityPairing` application to `invG (cupCast (x ⊗ inf y_U))`.
-  change invG C fmC hCd (ModuleCat.Hom.hom
-      (Classical.choose (CFT.ProfiniteCup.exists_profiniteCupPairing
-          (homRep A C) A C (evalPairing A C) i (2 - i) hi hm hq) ≫
-        eqToHom (by rw [hdegℤ]))
-      (x ⊗ₜ[ℤ] ModuleCat.Hom.hom (CFT.ProfiniteCup.tateProfiniteι A (2 - i) (by omega) U) yU)) = _
+  rw [dualityPairing_apply]
   rw [ModuleCat.comp_apply, hcharApp,
     tateProfiniteι_deg_cast C (by omega) hdegℤ U (by rw [hdegℤ]) hobj,
     invG_tateProfiniteι]
   -- Reduce the RHS `finiteLayerDualityPairing` application to the same `invLayer` value.
-  change _ = ((invLayer C fmC U.toOpenSubgroup
-      (ModuleCat.Hom.hom (CFT.ProfiniteCup.profiniteLayerCup (homRep A C) A C (evalPairing A C)
-            i (2 - i) hm hq U ≫ eqToHom hobj)
-        (ModuleCat.Hom.hom (tateProfiniteπ (homRep A C) i hi U) x ⊗ₜ[ℤ] yU))
-          : cyclicTarget _) : QModZ)
+  rw [finiteLayerDualityPairing_apply]
   rw [ModuleCat.comp_apply]
 
 /-! ### The `i ≥ 2` regime (swapped cup, negative `A`-factor second)
@@ -1316,6 +1340,19 @@ noncomputable def dualityPairing₂ (A C : Rep ℤ G) [Module.Finite ℤ A]
         ext y
         simp [TensorProduct.add_tmul] }
 
+/-- The defining value of `dualityPairing₂` (its rfl API lemma):
+`⟨x, y⟩ᵢ = invG (profiniteCupSwapped (x ⊗ y))`, cast to degree 2. -/
+theorem dualityPairing₂_apply (A C : Rep ℤ G) [Module.Finite ℤ A]
+    (fmC : FormationModule C) (hCd : IsDiscrete C) (i : ℤ) (hi : 2 ≤ i)
+    (x : ↥(tateProfinite (homRep A C) i)) (y : ↥(tateProfinite A (2 - i))) :
+    dualityPairing₂ A C fmC hCd i hi x y =
+      invG C fmC hCd (ModuleCat.Hom.hom
+        (CFT.ProfiniteCup.profiniteCupSwapped (homRep A C) A C (evalPairing A C) i (2 - i)
+            (by omega) (by omega) (by omega) ≫
+          eqToHom (by rw [show i + (2 - i) = 2 by ring]))
+        (x ⊗ₜ[ℤ] y)) :=
+  rfl
+
 /-- **The finite-layer duality pairing** for `i ≥ 2` (`dual:topological-pairing`(b),
 the `⟨-,-⟩ᵢ` at the layer `U`, swapped roles): the swapped finite-layer cup
 `profiniteLayerCup A (Hom(A,C)) C ((β_ A (Hom(A,C))).hom ≫ evalPairing) (2-i) i`
@@ -1359,6 +1396,20 @@ noncomputable def finiteLayerDualityPairing₂ (A C : Rep ℤ G) [Module.Finite 
       map_add' := fun a a' => by
         ext b
         simp [TensorProduct.add_tmul] }
+
+omit [TotallyDisconnectedSpace G] in
+/-- The defining value of `finiteLayerDualityPairing₂` (its rfl API lemma). -/
+theorem finiteLayerDualityPairing₂_apply (A C : Rep ℤ G) [Module.Finite ℤ A]
+    (fmC : FormationModule C) (i : ℤ) (hi : 2 ≤ i) (U : OpenNormalSubgroup G)
+    (a : ↥(tateCohomology (Rep.quotientToInvariants A (U : Subgroup G)) (2 - i)))
+    (b : ↥(groupCohomology (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) i.toNat)) :
+    finiteLayerDualityPairing₂ A C fmC i hi U a b =
+      ((invLayer C fmC U.toOpenSubgroup
+        (ModuleCat.Hom.hom (CFT.ProfiniteCup.profiniteLayerCup A (homRep A C) C
+              ((β_ A (homRep A C)).hom ≫ evalPairing A C) (2 - i) i (by omega) (by omega) U ≫
+            eqToHom (by rw [show ((2 - i) + i).toNat = 2 by omega]))
+          (a ⊗ₜ[ℤ] b)) : cyclicTarget _) : QModZ) :=
+  rfl
 
 /-- **Finite-layer reflection of `dualityPairing₂`** (`dual:topological-pairing`(b),
 regime `i ≥ 2`).  For every open normal `U`, the whole-group swapped pairing
@@ -1419,11 +1470,7 @@ theorem dualityPairing₂_reflection (A C : Rep ℤ G) [Module.Finite ℤ A]
   simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
     ModuleCat.id_apply] at hcharApp
   -- Reduce the LHS `dualityPairing₂` application to `invG (cupCast (inf x_U ⊗ y))`.
-  change invG C fmC hCd (ModuleCat.Hom.hom
-      (CFT.ProfiniteCup.profiniteCupSwapped (homRep A C) A C (evalPairing A C) i (2 - i)
-          hp hj hpj ≫ eqToHom (by rw [hdegℤ]))
-      (ModuleCat.Hom.hom (CFT.ProfiniteCup.tateProfiniteι (homRep A C) i (by omega) U) xU ⊗ₜ[ℤ] y))
-        = _
+  rw [dualityPairing₂_apply]
   -- The un-signed core identity (single combined degree cast), mirroring
   -- `dualityPairing₁_reflection`/`dualityPairing_reflection`.
   have hcore :
@@ -1438,11 +1485,7 @@ theorem dualityPairing₂_reflection (A C : Rep ℤ G) [Module.Finite ℤ A]
       ModuleCat.MonoidalCategory.braiding_hom_apply, hcharApp,
       tateProfiniteι_deg_cast C (by omega) hdegℤ' U (by rw [hdegℤ']) hobj,
       invG_tateProfiniteι]
-    change _ = ((invLayer C fmC U.toOpenSubgroup
-        (ModuleCat.Hom.hom (CFT.ProfiniteCup.profiniteLayerCup A (homRep A C) C
-              ((β_ A (homRep A C)).hom ≫ evalPairing A C) (2 - i) i hp hpj' U ≫ eqToHom hobj)
-          (ModuleCat.Hom.hom (tateProfiniteπ A (2 - i) (by omega) U) y ⊗ₜ[ℤ] xU))
-            : cyclicTarget _) : QModZ)
+    rw [finiteLayerDualityPairing₂_apply]
     rw [ModuleCat.comp_apply]
   -- It remains to reduce the whole-group swapped cup `cupCast = profiniteCupSwapped
   -- … ≫ eqToHom` to `((-1)^{i(2-i)}) • (braided ≫ eqToHom)` (via `hgc`), pull the
@@ -1530,6 +1573,18 @@ noncomputable def dualityPairing₁ (A C : Rep ℤ G) [Module.Finite ℤ A]
         ext y
         simp [TensorProduct.add_tmul] }
 
+/-- The defining value of `dualityPairing₁` (its rfl API lemma). -/
+theorem dualityPairing₁_apply (A C : Rep ℤ G) [Module.Finite ℤ A]
+    (fmC : FormationModule C) (hCd : IsDiscrete C)
+    (x : ↥(tateProfinite (homRep A C) 1)) (y : ↥(tateProfinite A 1)) :
+    dualityPairing₁ A C fmC hCd x y =
+      invG C fmC hCd (ModuleCat.Hom.hom
+        (Classical.choose (CFT.ProfiniteCup.exists_profiniteCupPairingPos
+            (homRep A C) A C (evalPairing A C) 1 1 le_rfl le_rfl) ≫
+          eqToHom (by rw [show (1 : ℤ) + 1 = 2 by norm_num]))
+        (x ⊗ₜ[ℤ] y)) :=
+  rfl
+
 /-- **The finite-layer duality pairing** for `i = 1` (`dual:topological-pairing`(b),
 the `⟨-,-⟩₁` at the layer `U`): the ordinary both-positive finite-layer cup
 `profiniteLayerCupPos (homRep A C) A C (evalPairing A C) 1 1 … U`
@@ -1573,6 +1628,20 @@ noncomputable def finiteLayerDualityPairing₁ (A C : Rep ℤ G) [Module.Finite 
         simp only [AddMonoidHom.coe_mk, ZeroHom.coe_mk, AddMonoidHom.add_apply]
         rw [TensorProduct.add_tmul, map_add, map_add]; rfl }
 
+omit [TotallyDisconnectedSpace G] in
+/-- The defining value of `finiteLayerDualityPairing₁` (its rfl API lemma). -/
+theorem finiteLayerDualityPairing₁_apply (A C : Rep ℤ G) [Module.Finite ℤ A]
+    (fmC : FormationModule C) (U : OpenNormalSubgroup G)
+    (a : ↥(groupCohomology (Rep.quotientToInvariants (homRep A C) (U : Subgroup G)) (1 : ℤ).toNat))
+    (b : ↥(groupCohomology (Rep.quotientToInvariants A (U : Subgroup G)) (1 : ℤ).toNat)) :
+    finiteLayerDualityPairing₁ A C fmC U a b =
+      ((invLayer C fmC U.toOpenSubgroup
+        (ModuleCat.Hom.hom (CFT.ProfiniteCup.profiniteLayerCupPos (homRep A C) A C
+              (evalPairing A C) 1 1 le_rfl le_rfl U ≫
+            eqToHom (by rw [show ((1 : ℤ) + 1).toNat = 2 by omega]))
+          (a ⊗ₜ[ℤ] b)) : cyclicTarget _) : QModZ) :=
+  rfl
+
 /-- **Finite-layer reflection of `dualityPairing₁`** (`dual:topological-pairing`(b),
 regime `i = 1`).  For every open normal `U`, the whole-group pairing `⟨x, y⟩₁`
 evaluated on classes `x = inf(x_U)`, `y = inf(y_U)` **both** inflated from the
@@ -1610,21 +1679,12 @@ theorem dualityPairing₁_reflection (A C : Rep ℤ G) [Module.Finite ℤ A]
   have hcharApp := ConcreteCategory.congr_hom hchar (xU ⊗ₜ[ℤ] yU)
   simp only [ModuleCat.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hcharApp
   -- Reduce the LHS `dualityPairing₁` application to `invG (cupCast (inf x_U ⊗ inf y_U))`.
-  change invG C fmC hCd (ModuleCat.Hom.hom
-      (Classical.choose (CFT.ProfiniteCup.exists_profiniteCupPairingPos
-          (homRep A C) A C (evalPairing A C) 1 1 le_rfl le_rfl) ≫
-        eqToHom (by rw [hdegℤ]))
-      (ModuleCat.Hom.hom (CFT.ProfiniteCup.tateProfiniteι (homRep A C) 1 (by omega) U) xU ⊗ₜ[ℤ]
-        ModuleCat.Hom.hom (CFT.ProfiniteCup.tateProfiniteι A 1 (by omega) U) yU)) = _
+  rw [dualityPairing₁_apply]
   rw [ModuleCat.comp_apply, hcharApp,
     tateProfiniteι_deg_cast C (by omega) hdegℤ U (by rw [hdegℤ]) hobj,
     invG_tateProfiniteι]
   -- Reduce the RHS `finiteLayerDualityPairing₁` application to the same `invLayer` value.
-  change _ = ((invLayer C fmC U.toOpenSubgroup
-      (ModuleCat.Hom.hom (CFT.ProfiniteCup.profiniteLayerCupPos (homRep A C) A C (evalPairing A C)
-            1 1 le_rfl le_rfl U ≫ eqToHom hobj)
-        (xU ⊗ₜ[ℤ] yU))
-          : cyclicTarget _) : QModZ)
+  rw [finiteLayerDualityPairing₁_apply]
   rw [ModuleCat.comp_apply]
 
 /-- **The adjoint pairing map** `θ₁` for `i = 1` (`dual:topological-pairing`(b)):

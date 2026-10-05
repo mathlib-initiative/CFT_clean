@@ -46,3 +46,4 @@ notes: |
   - next time a proof states a local `hcore` just to post-compose a fixed map on both sides, peel it with
     `simp only [← Category.assoc]; refine congrArg (· ≫ f) ?_` instead: it removes the `set`s and the
     restated statement.
+  harvested: port-slab-14-finalize

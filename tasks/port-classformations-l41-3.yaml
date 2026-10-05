@@ -131,3 +131,4 @@ notes: |
     `simp only [def, LinearEquiv.trans_apply, quotKerEquivOfSurjective_symm_apply, …]` FAILed seamcheck
     (ARG congrArg on the quotient equiv); the `rw [def, trans_apply, show … by rw [symm_apply_eq,
     quotKerEquivOfSurjective_apply_mk]]` form is OK. Seamprobe each new API lemma before repointing.
+  harvested: port-slab-14-finalize

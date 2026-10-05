@@ -147,4 +147,4 @@ notes: |
   - Next time, before writing a new `_symm_apply_single`-style normaliser for a Mathlib iso, grep Mathlib for an existing rfl-lemma: `Representation.linearizeTrivialIso_symm_apply` already demoted `erw [barAug_mu]` to `rw`.
   - Next time a dead flag's row is Mathlib-only and turns hidden, replace a terminal `simp [...]` by `simp only` + explicit `rw` of the `simp?` lemmas and re-seamcheck: the `rw` proof term passed `.implicit` where `simp`'s did not (aug₀_bar_hval), a real reduction instead of a relocation.
   - Watch for: a `set_option … in unif_hint` block makes seamcheck attribute the marker to the *preceding* declaration (barAug_linearizeMap was "declared" only through it); deleting the block turns that row hidden and it needs its own `::upstream::` entry.
-
+  harvested: port-slab-14-finalize

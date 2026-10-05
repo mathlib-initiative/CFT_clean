@@ -65,4 +65,4 @@ notes: |
   Lessons:
   - next time an `ext v; rfl` on a `Rep` square fails seamcheck, add a `(f.hom.toLinearMap v).1 = …` value lemma (`:= rfl`, rfl-api) per wrapper and close with `rw`; state it with `.1`, not with `(x : Rep.quotientToInvariants …)` coercions — the carrier `↑(F.residualRep U)` does not elaborate as a subtype under coercion.
   - watch for `Rep.subtype`: `@[simps!]` produces no lemma at Mathlib 8de4fb72, so `simp` never rewrites it; a private `(Rep.subtype A W h).hom.toLinearMap = W.subtype := rfl` and `rw` (not `simp only`, which leaves `Submodule.subtype_apply` unused) clears the upstream `Rep.subtype` unfolding.
-
+  harvested: port-slab-14-finalize

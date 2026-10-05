@@ -81,3 +81,4 @@ notes: |
   - Next time, before porting a module, `git grep -n "theorem <name>" port-source` vs the repo for every declaration it states: earlier rule-3 API-lemma work may have landed a homonym in a predecessor module (here twice); identical -> just delete (verbatim-move exemption), different statement -> keep port-source's under a suffixed name plus a retirement-map row.
   - Next time, when a whole module's theorems all trigger `unusedSectionVars` for the same instance, drop it from the `variable` line instead of one `omit … in` per theorem (and `omit` must sit above the docstring, else `unexpected token 'omit'`).
   - Next time, when a ported A-side mirror fails seamcheck on diagram/cone/limit-iso defs, check the A'-side verdict files first: the same `@[implicit_reducible]` tags transferred one-for-one and cleared every `ours` row in one rebuild.
+  harvested: port-slab-14-finalize

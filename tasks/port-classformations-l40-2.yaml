@@ -101,4 +101,4 @@ notes: |
     600 s cap kills it) before running the gate.
   - Replacing `change <unfolded goal>` by the defining equation (`rw [unSnakeδLimit]`) and value lemmas
     (`*_apply_coe`, `Coinvariants.map_mk`) is cheaper to type-check and removes the `change` from seamcheck's weak markers.
-
+  harvested: port-slab-14-finalize

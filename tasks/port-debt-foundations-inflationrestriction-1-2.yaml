@@ -80,3 +80,4 @@ notes: |
   - Watch for: a flagged equation lemma (`transgressionHigher_succ`) can have a statement that is itself ill-typed at
     `.implicit`; rewriting with it then blocks every follow-up `rw`/`simp only` (`simp made no progress … not type-correct
     under the implicit transparency level`) — state the consumer-facing form directly instead of composing rewrites.
+  harvested: port-slab-14-finalize

@@ -71,3 +71,4 @@ notes: |
   Lessons:
   - next time, when the unusedVariables linter flags a statement binder (`hi`) that the source fed to `by omega`, consume it explicitly in the proof (`hi.trans (by norm_num)`) rather than renaming it to `_hi` — no signature change for sigdiff to judge.
   - next time, for a duplicated section instance (outer `variable` + inner `variable [X]`), delete only the inner line and rebuild: deleting both broke `failed to synthesize TotallyDisconnectedSpace G` in two proofs.
+  harvested: port-slab-14-finalize

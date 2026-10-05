@@ -151,4 +151,4 @@ notes: |
     kill `simp only [ourDef]` unfolds and `erw` chains even when the flag must stay.
   - Next time, apply a naturality lemma with explicit arguments (`erw [lemma f A v]`) when its implicit `Functor.map`
     objects differ from the goal's by a CFT def; `rw`/`simp only` with the `have key` form cannot match it even under the flag.
-
+  harvested: port-slab-14-finalize

@@ -81,3 +81,4 @@ notes: |
   - Watch for `Functor.Initial.limitIso`: Mathlib has `@[simps!]` `Functor.Initial.limitIso_inv`
     (= `limit.pre`), so `rw [Functor.Initial.limitIso_inv, limit.pre_π]` replaces an `exact limit.pre_π`
     that only typechecked by unfolding `limitIso` (seamcheck reported DEFAULT-FAIL/uncaptured on it).
+  harvested: port-slab-14-finalize

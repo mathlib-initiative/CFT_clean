@@ -75,3 +75,4 @@ notes: |
   - next time, ~8 private copies of `homCochainComplex_d_hom` exist (CompatDeltaBothPosDisc*, Cup/TateConnectingCochain,
     Cup/HomComplexConnecting): a public `CFT.Cup.homCochainComplex_d_hom_apply` next to `homCochainComplexMap_f_hom_apply`
     in CochainDescent.lean would retire them.
+  harvested: port-slab-14-finalize

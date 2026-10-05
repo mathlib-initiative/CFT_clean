@@ -80,3 +80,4 @@ notes: |
     (`lake env lean -DmaxSynthPendingDepth=3`, 7 s here): 5 of 8 were dead (TechDebt.md §20 recipe).
   - Watch for a detached `nohup … &` seamcheck dying silently after ~70 min without writing its JSON (rows complete,
     no traceback): read the streamed `.lake/seamcheck/<Module>.<pid>.rows` instead of waiting for `--out`.
+  harvested: port-slab-14-finalize

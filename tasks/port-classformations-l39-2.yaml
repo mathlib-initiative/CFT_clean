@@ -63,3 +63,4 @@ notes: |
   - next time, a leaf module whose only declaration is a `def` assembling already-proved `IsIso` facts is a
     one-build port: run `lake build` + the gate first before reading the whole cookbook — seamcheck reports
     `checked: 0` for def-only modules, which is expected, not a checker failure.
+  harvested: port-slab-14-finalize

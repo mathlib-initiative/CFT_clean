@@ -151,3 +151,4 @@ notes: |
     `ConstantInfo.value?`, which is `none` for theorems); ~20 s per variant at 400k.
   - Next time, watch for `obtain ⟨t, rfl⟩ := QuotientGroup.mk_surjective c`: it is a NOT-A-PI
     `Function.Surjective` row at `.implicit`; `induction c using QuotientGroup.induction_on` is not.
+  harvested: port-slab-14-finalize

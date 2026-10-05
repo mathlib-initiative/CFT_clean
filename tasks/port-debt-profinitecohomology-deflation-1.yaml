@@ -351,3 +351,4 @@ notes: |
     the goal has `ModuleCat.Hom.hom f x`, and `ModuleCat.hom_inv_apply`/`inv_hom_apply` (stated with `ConcreteCategory.hom`)
     stop matching under both `rw` and `simp`. Next time, go through `← LinearMap.comp_apply, ← ModuleCat.hom_comp,
     Iso.inv_hom_id, ModuleCat.hom_id, LinearMap.id_apply`.
+  harvested: port-slab-14-finalize

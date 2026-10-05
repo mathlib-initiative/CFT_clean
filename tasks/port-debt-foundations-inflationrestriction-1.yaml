@@ -167,3 +167,4 @@ notes: |
   - Kernel-functor `map_comp` seams through `(F ⋙ groupCohomology.functor _ _ n).obj A` are ill-typed at `.implicit` after any rewrite
     (Mathlib's `functor_obj` is not reducible): tagging our functor clears the `ours` part downstream but never the def-level flag.
   - `python3 dashboard/generate.py --help` regenerates the dashboard (no argparse) — it is not a dry run.
+  harvested: port-slab-14-finalize

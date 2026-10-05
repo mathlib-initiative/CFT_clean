@@ -67,3 +67,4 @@ notes: |
     generated `_inv`/`_hom` lemma plus `Iso.eq_inv_comp` instead of `simp only [theIso]` - that clears the seam.
   - next time a seam names a hand-built `Cone`/`Cocone` structure instance of named pt and legs, tag it
     `implicit_reducible` like a `ShortComplex.mk` wrapper; it cost 1 build and no dependents broke.
+  harvested: port-slab-14-finalize

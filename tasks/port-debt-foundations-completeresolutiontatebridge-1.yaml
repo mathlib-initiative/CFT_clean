@@ -156,3 +156,4 @@ notes: |
     flag; replace it by the explicit lemma term (`refine (HomologicalComplex.comp_f _ _ i).trans …`), never by deletion.
   - Measured: stripping all 9 respectTransparency flags at once and rebuilding the module (~5 s per build,
     `lake build CFT.Foundations.CompleteResolutionTateBridge`) gives the full per-site error list in one pass; do that first.
+  harvested: port-slab-14-finalize

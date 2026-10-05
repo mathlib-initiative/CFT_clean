@@ -428,3 +428,4 @@ notes: |
   - Watch for: `obtain ⟨y, rfl⟩ := (ModuleCat.epi_iff_surjective _).mp …` substitutes a `ConcreteCategory.hom f y`
     spelling that `ModuleCat.hom_comp`/`LinearMap.comp_apply` do not match; restate it as `have hy' : f.hom y = z := hy;
     subst hy'` first.
+  harvested: port-slab-14-finalize

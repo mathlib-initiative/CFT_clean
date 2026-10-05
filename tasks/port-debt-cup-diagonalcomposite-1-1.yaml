@@ -99,3 +99,4 @@ notes: |
   - next time you need a quick per-declaration verdict, render the template with `sc.render_template` and filter by
     name (as `seam_blockours_probe.py` does), emitting `.implicit`, `.default`+recorded ours, and `blockOurs` side by
     side: 5-40 s instead of a 5-minute module run.
+  harvested: port-slab-14-finalize

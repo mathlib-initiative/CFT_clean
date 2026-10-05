@@ -81,3 +81,4 @@ notes: |
     seam often moves into the extracted lemma and the parent theorem no longer needs the marker.
   - Next time, a module that only *consumes* a reshaped continuous-cohomology module (here via `continuousInf`) also needs
     its own `reshaped_modules.json` entry; the build error (`Rep` vs `TopRep` argument) is the signal.
+  harvested: port-slab-14-finalize

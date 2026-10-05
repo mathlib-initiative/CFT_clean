@@ -143,3 +143,4 @@ notes: |
     also extends to the next top-level command, so insert new lemmas before a consumer's docstring, not after such a row.
   - `simp only [tensorHom_id, id_whiskerRight]` turns `f ⊗ₘ 𝟙` into `f ▷ _`; use `id_tensorHom_id` when only `𝟙 ⊗ₘ 𝟙`
     must collapse, so a source lemma stated with `⊗ₘ 𝟙` still matches.
+  harvested: port-slab-14-finalize

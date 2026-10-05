@@ -129,4 +129,4 @@ notes: |
   - Next time an `eqToHom (h : F.obj A = (…).homology n)` meets an `rfl` restatement of `F.map f`, state the restatement conjugated by the eqToHoms (`F.map f = eqToHom h ≫ G f ≫ eqToHom h'.symm`, well-typed) and cancel with `eqToHom_trans_assoc, eqToHom_refl`, instead of `eqToHom h = 𝟙 _ := rfl` + `erw [Category.id_comp]`.
   - Watch for `unfold D` vs `rw [D]` in an API lemma: seamcheck kept the `unfold` version as a hidden `ours` row (needs D) while the `rw [D]` version is OK at .implicit — rerun seamcheck after either.
   - Watch for the word `erw` in comments: seamcheck's `weak_markers` greps the declaration text, so a comment mentioning `erw` shows up as a marker on the theorem.
-
+  harvested: port-slab-14-finalize

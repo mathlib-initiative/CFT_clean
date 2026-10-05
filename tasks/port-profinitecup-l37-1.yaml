@@ -99,3 +99,4 @@ notes: |
   - next time a ported proof keeps an inherited `change`/terminal `exact` about a wrapper's values, grep the
     wrapper's module for its `_val`/`_apply` rfl lemma and `rw` with it (TechDebt l.1648 sweep rule); a
     `with_implicit change` test tells you in one call whether the restatement is a seam.
+  harvested: port-slab-14-finalize

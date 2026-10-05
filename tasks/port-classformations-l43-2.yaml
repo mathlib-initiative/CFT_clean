@@ -88,3 +88,4 @@ notes: |
     steps needing Mathlib's `Functor.Initial.limitIso`, cured by its `@[simps]` lemma `limitIso_inv`.
   - Watch for "the conclusion defeq-matches …" comments before an `exact` of an abstract combinator: they mark a
     hidden seam; `rw [def₁, def₂]` with the equation lemmas, then `exact combinator _ _ … h` is seam-free.
+  harvested: port-slab-14-finalize

@@ -67,3 +67,4 @@ notes: |
     source comments describe are often already cured by tags on dependencies landed earlier in the port (here the `-4-1` / `-4-2` cores).
   - next time, watch for the unusedSectionVars warning appearing on a port when a dependency's port dropped a section instance;
     `omit [..] in` above the marker is the fix and passes the gate's sigdiff.
+  harvested: port-slab-14-finalize

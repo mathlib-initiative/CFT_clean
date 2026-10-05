@@ -79,3 +79,4 @@ notes: |
     169-theorem module from a cold cache; with the cache warm the same commit passes in 23 s
     (`bash scripts/port-gate.sh` → GATE PASS, hidden ours 0). Next time, run the full gate in the worktree on the final
     commit before reporting so the seam cache is warm.
+  harvested: port-slab-14-finalize

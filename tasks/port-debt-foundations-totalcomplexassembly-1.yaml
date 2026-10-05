@@ -178,3 +178,4 @@ notes: |
     "residual inside convention.json" is not an exemption (model: TotalComplexQuasiIso::upstream::augColColumn_exactAt_zero).
   - `lake env lean CFT/Foundations/TotalComplexAssembly.lean` (~10 s, no olean write) is the cheap oracle for flag experiments;
     `lake build` is only needed before seamcheck (~60-90 s per run on this 2.9k-line module).
+  harvested: port-slab-14-finalize

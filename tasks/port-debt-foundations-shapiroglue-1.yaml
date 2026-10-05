@@ -130,3 +130,4 @@ notes: |
   - Watch for flags whose only effect is letting `simp only` args fire: with the flag off the build stays green but the linter reports the args unused — prune them, the row is RELOCATED, not reduced.
   - A `rw`/`simp` failure "not type-correct under implicit" whose mismatch is `groupCohomology A n` vs `(inhomogeneousCochains A).homology n` is Mathlib's plain `def groupCohomology`; no CFT lemma removes it (every G-side flag in this file is that one seam).
   - Next time, prefer `HomologicalComplex.congr_hom (lift_commutes …) n` over `lift_commutes_zero`: the latter's statement is itself typed through `HomologicalComplex.single`, the former stays clean at .implicit.
+  harvested: port-slab-14-finalize

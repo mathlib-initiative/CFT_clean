@@ -325,29 +325,6 @@ theorem layerKerInfSCMapΦ_τ₃ (sys : LayerKerInfCoeffSystem (k := k) U) (m : 
             (layerImgQuot U (V'.obj.unop : Subgroup G)) (m + 1)).map (sys.ι h) :=
   rfl
 
-omit [TopologicalSpace G] in
-/-- The layer quotient tower composes: `G⧸W ↠ G⧸V' ↠ G⧸V` is `G⧸W ↠ G⧸V`.  The quotient-map
-step shared by the three legs of `layerKerInfSCMapΦ_comp`. -/
--- blueprint.tex foundations:inf-res (Prop. 1.29) — layer quotient tower composition
-theorem layerQuotMap_comp {W V' V : Subgroup G} [W.Normal] [V'.Normal] [V.Normal]
-    (h₁ : V' ≤ V) (h₂ : W ≤ V') :
-    (QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h₁)).comp
-        (QuotientGroup.map W V' (MonoidHom.id G) (by simpa using h₂))
-      = QuotientGroup.map W V (MonoidHom.id G) (by simpa using h₂.trans h₁) := by
-  ext g
-  simp
-
-/-- The layer image subgroups are compatible with the composite quotient map `G⧸W ↠ G⧸V`;
-the `comap` hypothesis of the three `*_change_comp` laws in `layerKerInfSCMapΦ_comp`. -/
--- blueprint.tex foundations:inf-res (Prop. 1.29) — layer image compatibility, composite
-theorem layerImgQuot_le_comap_comp {W V' V : Subgroup G} [W.Normal] [V'.Normal] [V.Normal]
-    (h₁ : V' ≤ V) (h₂ : W ≤ V') :
-    layerImgQuot U W ≤ (layerImgQuot U V).comap
-      ((QuotientGroup.map V' V (MonoidHom.id G) (by simpa using h₁)).comp
-        (QuotientGroup.map W V' (MonoidHom.id G) (by simpa using h₂))) := by
-  rw [layerQuotMap_comp h₁ h₂]
-  exact layerImgQuot_le_comap U (h₂.trans h₁)
-
 /-- Composition law of the layer SC transition map (transitivity for
 `W ≤ V' ≤ V`): componentwise (`ShortComplex.hom_ext`), each leg read through its API lemma
 `layerKerInfSCMapΦ_τᵢ`.  In each leg the coefficient change is moved past the second change map
@@ -358,7 +335,8 @@ by `ι_comp`).  Mirrors `layerKerInfLeftMap_comp` / `layerKerInfRightMap_comp`. 
 -- Length (~75 lines; port-source: 226). Is it necessary? Yes: three legs of one shape (a
 -- naturality slide, a change-of-group composition, a `hom_congr` match), each ~22 lines.
 -- General lemma? The quotient-tower step shared by the legs is extracted (`layerQuotMap_comp`,
--- `layerImgQuot_le_comap_comp`); what would remove the triplication is a
+-- `layerImgQuot_le_comap_comp`, in `ContinuousInfResRecSES` since they also serve
+-- `layerKerInfLeftMap_comp`/`layerKerInfRightMap_comp`); what would remove the triplication is a
 -- `*_change_comp`-with-coefficient law for each Foundations change map (one per leg, in
 -- Foundations). With the quotient step stated as a lemma (instead of port-source's closing
 -- `ext g; rfl`) every leg passes the `with_implicit` oracle: no transparency marker.

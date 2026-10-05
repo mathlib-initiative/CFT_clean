@@ -467,70 +467,28 @@ theorem homologyMackeyCoinvariantsSide_δ_naturality_tail
                     (corLayerCoinvCoeff T.X₃ U K) i).hom)
             ≫ corLayerCoeffHomologyTransport T.X₃ U K i)
         ≫ groupHomology.δ hTt i j hij := by
-  -- Length (PORT_STANDARD rule 7, ~55 lines): about half is commentary; the code is three
-  -- child δ-squares plus their tiling.  Necessary as written: the tiling must stay term-mode.
-  -- Tried (this task, after tagging `corLayerShapiroCoeff`): `simp only [Category.assoc]; rw
-  -- [reassoc_of% sqTP]; simp only [Category.assoc]; rw [reassoc_of% sqIndIso', sqCT]` — the
-  -- second `simp` fails because the target is ill-typed at `.implicit`: `groupHomology.δ hInd`
-  -- lives on `(corLayerCoinvIndShortComplex T U K).X₃`, a Mathlib `ShortComplex.map`
-  -- projection, against `transportTailPrefix`'s `corLayerShapiroCoeff` codomain.  So no
-  -- `rw`-based pasting lemma applies; the residue is upstream.  Not circular.
-  -- Re-tried after the `corLayerCoinvIndShortComplex` universe pin (which let this proof drop
-  -- its `respectTransparency.types` flag): `rw [reassoc_of% sqTP]` now fires, but the next
-  -- rewrite fails on `transportTailPrefix T.X₃ U K i ≫ groupHomology.δ hInd i j hij`, ill-typed
-  -- at `.implicit` for the same `ShortComplex.map` reason.  Term mode stays.
+  -- The three per-factor δ-squares, pasted vertically with Mathlib's `CommSq.vert_comp`.
+  -- The pasting is one application, so the identification of `groupHomology.δ hInd`'s
+  -- objects `(corLayerCoinvIndShortComplex T U K).Xᵢ` (a Mathlib `ShortComplex.map`
+  -- projection) with `transportTailPrefix`'s `corLayerShapiroCoeff` codomain happens once,
+  -- at the `CommSq.vert_comp` argument (Mathlib-only unfolding; the earlier term-mode tiling
+  -- by `congrArg`/`Category.assoc` repeated it in every step and its `.default` re-check ran
+  -- out of heartbeats, leaving the row undecided).
   -- Match the statement's ambient instances (`Classical.decEq`/`Fintype.ofFinite`)
   -- exactly, so the three per-factor δ-squares invoked below use the *same*
   -- instance terms as the goal's `groupHomology.δ`/`indIso` occurrences.
   let : Fintype ↥(corLayerSubgroup K U) := Fintype.ofFinite _
   let : DecidableEq G := Classical.decEq _
   let : DecidableEq (G ⧸ U) := Classical.decEq _
-  -- The two intermediate SES witnesses (child `…-2-3`): the coefficient SES over the
-  -- layer `corLayerSubgroup K U` (`hCorCoinv`) and the induced SES over `G ⧸ U`
-  -- (`hInd`), both derived from the `U'`-coinvariants-of-restriction SES `hCoinvK`
-  -- (coinvariants is only right exact, so `hCoinvK` is a genuine hypothesis).
+  -- The two intermediate SES witnesses: the coefficient SES over the layer
+  -- `corLayerSubgroup K U` (`hCorCoinv`) and the induced SES over `G ⧸ U` (`hInd`), both
+  -- derived from the `U'`-coinvariants-of-restriction SES `hCoinvK` (coinvariants is only
+  -- right exact, so `hCoinvK` is a genuine hypothesis).
   have hCorCoinv := corLayerCoinvShortComplex_shortExact T U K hCoinvK
   have hInd := corLayerCoinvIndShortComplex_shortExact T U K hCoinvK
-  -- The three per-factor δ-squares (children `…-2-4`/`…-2-6`/`…-2-5`).
   have sqTP := transportTailPrefix_δ_naturality U K hCoinv hInd i j hij
   have sqIndIso := corLayerCoinvIndIso_δ_naturality U K hCorCoinv hInd i j hij
   have sqCT := corLayerCoeffHomologyTransport_δ_naturality U K hCorCoinv hCoinvK hTt i j hij
-  -- Re-ascribe the Shapiro `indIso` square in the `corLayerCoinvCoeff` coefficient form
-  -- used by the goal (defeq to the short-complex accessor `(corLayerCoinvShortComplex
-  -- T U K).Xℓ` that the child lemma is stated with), so the tiling `rw`s match
-  -- syntactically.
-  have sqIndIso' :
-      groupHomology.δ hInd i j hij
-          ≫ (groupHomology.indIso (corLayerSubgroup K U)
-                (corLayerCoinvCoeff T.X₁ U K) j).hom
-        = (groupHomology.indIso (corLayerSubgroup K U)
-              (corLayerCoinvCoeff T.X₃ U K) i).hom
-          ≫ groupHomology.δ hCorCoinv i j hij := sqIndIso
-  -- Tile the three squares.  We stay in *term mode* (`congrArg` + `Category.assoc`
-  -- as terms) rather than `rw`: the transport-prefix codomain is the sealed
-  -- `corLayerShapiroCoeff` while `groupHomology.δ hInd`'s domain is the raw
-  -- `(corLayerCoinvIndShortComplex …).X₃` (defeq by `corLayerShapiroCoeff_def`), and
-  -- `rw` rebuilds its motive at `instances` transparency where that seam does not
-  -- unfold; term-mode elaboration checks the composites at default transparency,
-  -- which does.  Each step reassociates by one bracket or rewrites one square.
-  -- Reassociate to the right, then thread the equalities with `Eq.trans`
-  -- (`refine _ .trans ?_`).  Unlike `calc`, the closing `exact` performs a single
-  -- lenient defeq unification with the goal, so the sealed `corLayerShapiroCoeff`
-  -- seam is reconciled at default transparency (no `Trans`-typeclass synthesis over
-  -- a metavariable codomain).
-  simp only [Category.assoc]
-  refine (Category.assoc _ _ _).symm.trans ?_
-  refine (congrArg (· ≫ (groupHomology.indIso (corLayerSubgroup K U)
-      (corLayerCoinvCoeff T.X₁ U K) j).hom
-    ≫ corLayerCoeffHomologyTransport T.X₁ U K j) sqTP).trans ?_
-  refine (Category.assoc _ _ _).trans ?_
-  refine (congrArg (transportTailPrefix T.X₃ U K i ≫ ·)
-    (Category.assoc _ _ _).symm).trans ?_
-  refine (congrArg (fun m => transportTailPrefix T.X₃ U K i
-    ≫ m ≫ corLayerCoeffHomologyTransport T.X₁ U K j) sqIndIso').trans ?_
-  refine (congrArg (transportTailPrefix T.X₃ U K i ≫ ·) (Category.assoc _ _ _)).trans ?_
-  exact congrArg (transportTailPrefix T.X₃ U K i ≫ ·)
-    (congrArg ((groupHomology.indIso (corLayerSubgroup K U)
-      (corLayerCoinvCoeff T.X₃ U K) i).hom ≫ ·) sqCT)
+  exact (((CommSq.mk sqTP).vert_comp (CommSq.mk sqIndIso)).vert_comp (CommSq.mk sqCT)).w
 
 end CFT.ProfiniteCohomology

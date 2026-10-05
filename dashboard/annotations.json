@@ -9490,9 +9490,9 @@
    "groupHomology.indIso",
    "groupHomologyIso"
   ],
-  "note": "RELOCATED, not reduced: the `backward.isDefEq.respectTransparency.types false` flag is gone (after the `corLayerCoinvIndShortComplex`/`indUnitCoeff` universe pins the term-mode tiling elaborates without it), but the row still fails the `.implicit` re-check on Mathlib-only constants (fresh seamcheck .lake/seams.json: hidden, needs Mathlib only, hidden ours 0). The seam: `groupHomology.δ hInd` lives on the Mathlib projection `(corLayerCoinvIndShortComplex T U K).X₃` (`ShortComplex.map`), `transportTailPrefix` on `corLayerShapiroCoeff`. Re-tried the `rw [reassoc_of% sqTP]; rw [reassoc_of% sqIndIso', sqCT]` pasting: the first rewrite now fires, the second fails (`Did not find an occurrence`, target not type-correct at implicit: `transportTailPrefix T.X₃ U K i ≫ groupHomology.δ hInd i j hij`). Upstream fix: a reducible `ShortComplex.map` projection.",
-  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1",
-  "date": "2026-10-04"
+  "note": "The proof pastes the three per-factor δ-squares with Mathlib's `CommSq.vert_comp` (port-slab-14-followup-1; it was a `congrArg`/`Category.assoc` term-mode tiling whose `.default` re-check ran out of heartbeats, row undecided). The `.implicit` re-check still fails, at one Mathlib-only step: `groupHomology.δ hInd` lives on the Mathlib projection `(corLayerCoinvIndShortComplex T U K).X₃` (`ShortComplex.map`), `transportTailPrefix` on `corLayerShapiroCoeff` (`ARG groupHomology.δ hInd i j hij : groupHomology (corLayerCoinvIndShortComplex T U K).X₃ i ⟶ … ≠ groupHomology (corLayerShapiroCoeff T.X₃ U K) i ⟶ …`); every `CFT.*` definition on that path is `@[implicit_reducible]`. Decided: the ours-blocked `.default` check of the stored term is OK (`BLOCK_UNITS=1000000 seam_blockours_probe.py`, 529 s): no `ours` definition is load-bearing. Upstream fix: a reducible `ShortComplex.map` projection.",
+  "task": "port-debt-profinitecohomology-corlayercoefftransportdelta-1 + port-slab-14-followup-1",
+  "date": "2026-10-05"
  },
  "CFT.ProfiniteCohomology.CorLayerCoeffTransportDelta::upstream::transportTailPrefix_eq_functor_map": {
   "cause": "upstream",

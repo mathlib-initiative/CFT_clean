@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-cup-functorialtate-1
 title: 'Debt reduction: CFT.Cup.FunctorialTate — 8 set_option, 0 erw: build the res-of-tensor pairing junction lemma, else
   refresh upstream/construction annotations'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT.Cup.FunctorialTate carries 8 scoped core transparency flags (5 backward.isDefEq.respectTransparency, 3 .types),
@@ -98,3 +98,35 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 8, "erw": 0, "change": 9, "respectTransparency": 8, "heartbeats_or_recdepth": 0}.
+
+  Session 2026-10-05 (port-debt-cup-functorialtate-1 worker). Counts before -> after:
+  set_option core 8 -> 3; erw 0 -> 0; change tactics 9 -> 8 (grep lines 11 -> 10).
+  seamcheck (--cache none, gate settings): before 8 declared / 33 hidden (hidden_needs_ours 8, all uncaptured with
+  ours-blocked check OK); after (.lake/seams3.json + seamprobe) 3 declared, the five unflagged rows have needs_ours = []
+  (uncaptured rows unchanged, blockours OK). sigdiff rule 5 OK. Added `import CFT.Cup.Functorial` (for
+  `CFT.Foundations.resInv_apply_coe`; no cycle, Functorial does not import this module).
+
+  Per-site outcome (all removals are RELOCATED to `CFT.Cup.FunctorialTate::upstream::<decl>`, rule 6: the statements
+  carry the restricted pairing `(Rep.resFunctor H.subtype).map φ`, Mathlib `Representation.tprod`):
+  | 148  corInvariants_invariantsBilin   | removed (relocated upstream) | `change` -> `rw [invariantsBilin_apply_coe A B C phi]` (explicit args), hrho literal rw |
+  | 687  tateCup_cor_proj_step_left_mpr  | removed (relocated upstream) | no proof change; uncaptured row, ours-blocked check OK |
+  | 1106 tateH0ToTateZero_comp_tateRes_zero | kept-upstream (refreshed) | flag load-bearing for elaboration; Group 4, not attempted |
+  | 1169 invariantsCup_resH0             | removed (relocated upstream) | junction `resInv_invariantsBilin_of_agree` + `rw [invariantsCup.eq_1 …explicit…]` |
+  | 1701 tateH0ToTateZero_comp_tateConj_zero | kept-upstream (refreshed) | flag load-bearing for elaboration; Group 4 |
+  | 1815 invariantsCup_comp_h0Conj       | removed (relocated upstream) | `invariantsCup_apply`/`invariantsBilin_coe` given explicit restricted-pairing args |
+  | 1863 conjAgreesAt_zero_zero          | removed (relocated upstream) | no proof change (flag not load-bearing) |
+  | 2008 conjAgreesAt_R_delta_left       | kept-construction (refreshed) | without flag: hidden, captured, needs_ours [CFT.Foundations.tateShiftDownStepIso] (api-lemma verdict) |
+  Verdict files updated (tried entry appended): CFT.Foundations.resInv, CFT.Cup.invariantsBilin (both stay api-lemma).
+
+  Lessons:
+  - Next time, before analysing a respectTransparency flag, delete it and elaborate the file (`lake env lean` on a
+    scratch copy with every flag removed takes ~10 s here): 2 of the 8 "load-bearing" flags (687, 1863) were not needed
+    at all, and 3 more only for implicit-argument `rw`s.
+  - When the statement holds `(Rep.resFunctor H.subtype).map φ` as a pairing on `res A ⊗ res B`, give the rewrite
+    lemma that pairing as an EXPLICIT argument (`rw [invariantsCup_apply (res A) (res B) (res C) ((resFunctor H.subtype).map φ)]`,
+    `rw [invariantsCup.eq_1 … ]`): unification of the implicit form fails without the flag, the explicit form fires.
+  - `unfold <ourDef>` puts the definition back into the load-bearing set (seamcheck needs_ours named `invariantsCup`);
+    `rw [<ourDef>.eq_1 args]` does not.
+  - Junction idiom for a restricted pairing: state the lemma for an arbitrary `ψ` with `hψ : ∀ x y, ψ.hom (x ⊗ₜ y) = φ.hom (x ⊗ₜ y)`
+    and discharge `hψ` with `fun _ _ => rfl` at the use site — the only remaining defeq is Mathlib's.
+  - `python3 scripts/seamprobe.py <Module> decl…` re-measures a few rows in ~40 s versus ~18 min for full seamcheck on this module.

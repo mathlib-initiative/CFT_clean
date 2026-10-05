@@ -93,21 +93,20 @@ theorem inhomogeneousChainsIso_inv_coeff_naturality {C D : Rep k H} (f : C ⟶ D
     apply groupHomology.inhomogeneousChains.ext
     intro g
     refine ModuleCat.hom_ext (LinearMap.ext fun a => ?_)
-    -- Generator action of `(coinvariantsTensor k H).map f`, stated at the `ρ.tprod` spelling the
-    -- goal carries after `finsuppToCoinvariantsTensorFree_single`, so that plain `rw` fires.
-    have hmap : (((Rep.coinvariantsTensor k H).map f).app (Rep.free k H (Fin i → H))).hom
-          (Coinvariants.mk (C.ρ.tprod (Representation.free k H (Fin i → H)))
-            (a ⊗ₜ Finsupp.single g (MonoidAlgebra.single (1 : H) (1 : k))))
-        = Coinvariants.mk (D.ρ.tprod (Representation.free k H (Fin i → H)))
-            (f.hom a ⊗ₜ Finsupp.single g (MonoidAlgebra.single (1 : H) (1 : k))) :=
-      rfl
     simp only [hα, HomologicalComplex.comp_f, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
       LinearMap.comp_apply, groupHomology.inhomogeneousChainsIso,
       HomologicalComplex.Hom.isoOfComponents_hom_f, NatTrans.mapHomologicalComplex_app_f,
       Iso.symm_hom, LinearEquiv.toModuleIso_inv, LinearEquiv.symm_ofLinearMap,
       LinearEquiv.toLinearMap_ofLinearMap, Finsupp.lsingle_apply]
     rw [groupHomology.chainsMap_f_single, finsuppToCoinvariantsTensorFree_single,
-      finsuppToCoinvariantsTensorFree_single, hmap, MonoidHom.coe_id, Function.id_comp]
+      finsuppToCoinvariantsTensorFree_single, MonoidHom.coe_id, Function.id_comp]
+    -- Generator action of `(coinvariantsTensor k H).map f`: Mathlib's `@[simps]` lemma
+    -- `coinvariantsFunctor_map_hom`, then `Coinvariants.map_mk` (by `rw`: `simp` misses its
+    -- instance arguments here).
+    simp only [MonoidalCategory.curriedTensor_obj_obj, tensor_V, tensor_ρ,
+      Functor.postcompose₂_obj_obj_map_app, MonoidalCategory.curriedTensor_map_app,
+      coinvariantsFunctor_map_hom, hom_whiskerRight]
+    rw [Coinvariants.map_mk, IntertwiningMap.rTensor_apply]
   rw [Iso.comp_inv_eq, Category.assoc, chainNat, ← Category.assoc, Iso.inv_hom_id,
     Category.id_comp]
 

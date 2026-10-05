@@ -49,7 +49,8 @@ monomorphism) and at the middle term `Hⁿ_cont(G, A)`.
 ## Why the finite-layer-assembly route is unsound
 
 The alternative route (`triviality-2-3-1-1-1-2*`, now deleted) tried to obtain
-`Mono (continuousInf (discreteModel A) n (U : Subgroup G))` from monomorphy of a cofinal set of finite-layer
+`Mono (continuousInf (discreteModel A) n (U : Subgroup G))` from monomorphy of a cofinal set of
+finite-layer
 transitions `continuousInflationMap A n (V ≤ U)`.  That is unsound for `n ≥ 3`: a
 filtered colimit being `0` does **not** force a cofinal set of its terms to
 vanish, so no cofinal set of transition monomorphisms exists in general.  The
@@ -99,6 +100,7 @@ variable {k G : Type u} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
 
 variable (A : Rep.{u, u, u} k G) (n : ℕ) (U : OpenNormalSubgroup G)
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **The continuous inflation–restriction complex.** For an open normal
 subgroup `U ⊴ G` of a profinite group `G` and a discrete `G`-module `A`, the
 composite of the continuous inflation
@@ -163,6 +165,7 @@ theorem continuousInf_comp_continuousRes (hn : 1 ≤ n) :
   -- composite vanishes.
   rw [hzero.eq_of_tgt (continuousLayerRes A (U : Subgroup G) (m + 1) U) 0, zero_comp]
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- The forgotten (topology-free) inflation–restriction complex is a complex in
 `ModuleCat k`: the composite of the forgetful images of `continuousInf` and
 `continuousRes` is zero. -/
@@ -199,6 +202,7 @@ noncomputable def forgetContinuousResToApex (hA : IsDiscrete A) :
   (forgetTopModuleCat k).map (continuousRes A (U : Subgroup G) n) ≫
     (uSideLayerInfResColimIso A n U hA).inv
 
+omit [CompactSpace G] [TotallyDisconnectedSpace G] in
 /-- **`continuousRes` of a G-side finite-layer class is a single H-side cocone leg.**
 
 For a closed subgroup `H ⊆ G`, a discrete `G`-module `A`, degree `n`, a layer
@@ -612,6 +616,7 @@ colimit functor to the finite-layer inflation / restriction natural
 transformations recovers, through the term isos, the continuous inflation and
 the corestricted continuous restriction. -/
 
+omit [TopologicalSpace k] [DiscreteTopology k] in
 /-- Restriction composed with the cohomology transport along an equality of
 coefficient subgroups is the restriction to the equal subgroup. -/
 -- blueprint.tex triviality:sylow (2) -- res transports along subgroup equality
@@ -632,7 +637,8 @@ re-indexed through `layerInfResRightUSideIso` / `uSideLayerInvariantsToDiagram`.
 -- blueprint.tex foundations:inf-res / profinite-cohom:colim
 --   (per-layer core of the right compatibility square)
 theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIndexCat U) :
-    ((contLayerIso A V.obj n).inv ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel A) n (V.obj.unop : Subgroup G))) ≫
+    ((contLayerIso A V.obj n).inv ≫ (forgetTopModuleCat k).map (continuousInf (discreteModel A) n
+        (V.obj.unop : Subgroup G))) ≫
         (forgetTopModuleCat k).map (continuousRes A (U : Subgroup G) n) ≫
         (uSideLayerInfResColimIso A n U hA).inv
       = (layerInfResRes A n U).app V ≫
@@ -668,7 +674,8 @@ theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIn
   -- `continuousLayerRes_comp_continuousInf` + the `↥U`-side layer description.
   have key :
       ((contLayerIso A V.obj n).inv ≫
-          (forgetTopModuleCat k).map (continuousInf (discreteModel A) n (V.obj.unop : Subgroup G))) ≫
+          (forgetTopModuleCat k).map (continuousInf (discreteModel A) n (V.obj.unop : Subgroup
+              G))) ≫
           (forgetTopModuleCat k).map (continuousRes A (U : Subgroup G) n)
         = (layerInfResRes A n U).app V ≫
             (layerInfResRightUSideIso A U n).hom.app V ≫
@@ -698,7 +705,8 @@ theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIn
     -- continuous inflation-then-restriction equals `continuousLayerRes` followed by
     -- the same `↥U`-side canonical inflation.
     have hsq :
-        continuousInf (discreteModel A) n (V.obj.unop : Subgroup G) ≫ continuousRes A (U : Subgroup G) n
+        continuousInf (discreteModel A) n (V.obj.unop : Subgroup G) ≫ continuousRes A (U :
+            Subgroup G) n
           = continuousLayerRes A (U : Subgroup G) n V.obj.unop ≫
               continuousInf (discreteModel (Rep.res (U : Subgroup G).subtype A)) n
             (restrictionONS (U : Subgroup G) V.obj.unop) :=
@@ -746,7 +754,8 @@ theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIn
               (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
               (layerImgQuot U (V.obj.unop : Subgroup G)) n) := rfl
       have e2 : (layerInfResRightUSideIso A U n).hom.app V
-          = eqToHom (conjQuotInvariantsObj_of_eq (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+          = eqToHom (conjQuotInvariantsObj_of_eq (Rep.quotientToInvariants A (V.obj.unop :
+              Subgroup G))
               (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n) := rfl
       have e3 : (uSideLayerInvariantsToDiagram A U n).app V
           = ModuleCat.ofHom (CFT.Foundations.conjQuotientRepresentation
@@ -780,7 +789,8 @@ theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIn
           ModuleCat.ofHom (CFT.Foundations.resToInvariantsHigher
                 (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
                 (layerImgQuot U (V.obj.unop : Subgroup G)) n)
-            ≫ eqToHom (conjQuotInvariantsObj_of_eq (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+            ≫ eqToHom (conjQuotInvariantsObj_of_eq (Rep.quotientToInvariants A (V.obj.unop :
+                Subgroup G))
                 (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n)
             ≫ ModuleCat.ofHom (CFT.Foundations.conjQuotientRepresentation
                   (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
@@ -794,7 +804,8 @@ theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIn
         simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
         exact eqToHom_conjQuotInvariants_val (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
           (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n
-          (CFT.Foundations.resToInvariantsHigher (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+          (CFT.Foundations.resToInvariantsHigher (Rep.quotientToInvariants A (V.obj.unop :
+              Subgroup G))
             (layerImgQuot U (V.obj.unop : Subgroup G)) n x)
       -- The purely group-map identity: restriction over `H/(H∩V) ↪ G/V` factors
       -- as `res` over `HV/V` followed by the layer transport.
@@ -808,13 +819,14 @@ theorem layerInfResColimSquareRight_layer (hA : IsDiscrete A) (V : LayerInfResIn
         refine groupCohomology.map_congr ?_ ?_ n
         · ext x
           simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-            layerGroupEquiv_mk, Subgroup.coe_subtype]
+            Subgroup.coe_subtype]
           rfl
         · rfl
       rw [layerRes]
       simp only [Category.assoc]
       rw [Iso.inv_hom_id_assoc, reassoc_of% hres,
-        reassoc_of% (res_comp_eqToHom_grpCohRes (Rep.quotientToInvariants A (V.obj.unop : Subgroup G))
+        reassoc_of% (res_comp_eqToHom_grpCohRes (Rep.quotientToInvariants A (V.obj.unop : Subgroup
+            G))
           (layerHom_range_eq_layerImgQuot U V.obj.unop).symm n),
         reassoc_of% hmain]
     rw [hleg, Category.assoc, ← Functor.map_comp, hsq, Functor.map_comp,
@@ -843,7 +855,7 @@ theorem layerInfResColimSquareRight (hA : IsDiscrete A) :
   -- through the middle apex iso `layerInfResMidColimIso` and
   -- `forgetContinuousResToApex`.
   refine colimit.hom_ext (fun V => ?_)
-  simp only [ι_colimMap_assoc, ι_colimMap, HasColimit.isoOfNatIso_ι_hom_assoc]
+  simp only [ι_colimMap_assoc, ι_colimMap, HasColimit.ι_isoOfNatIso_hom_assoc]
   -- Compute the middle-term colimit leg (as in `layerInfResColimSquareLeft`): the
   -- coprojection through `layerInfResMidColimIso.hom` is `contLayerIso⁻¹ ≫
   -- (forget)(continuousInf)`.
@@ -911,6 +923,8 @@ inflation leg — are deferred to the dedicated proof tasks
 and exported for the sibling tasks `triviality-2-3-1-1-1-3-1-1-2` (exactness) and
 `-3` (mono). -/
 
+omit [TopologicalSpace k] [DiscreteTopology k] [IsTopologicalGroup G] [CompactSpace G]
+  [TotallyDisconnectedSpace G] in
 /-- **Base case `n = 1`** of `layerInfResDiagram_homology_colim_isZero`.
 
 At `n = 1` the finite-layer middle homology
@@ -925,7 +939,7 @@ identity on the middle/right) to `infResComplexHigher (Rep.quotientToInvariants 
 it is exact levelwise; hence the whole homology diagram is a zero object and its
 filtered colimit vanishes (`colim` preserves the zero object). -/
 -- blueprint.tex foundations:inf-res (Prop. 1.29) — n = 1 base: colim H_middle = 0
-theorem layerInfResDiagram_homology_colim_isZero_base (hA : IsDiscrete A) :
+theorem layerInfResDiagram_homology_colim_isZero_base (_hA : IsDiscrete A) :
     IsZero ((colim (J := LayerInfResIndexCat U) (C := ModuleCat.{u} k)).obj
       (layerInfResDiagram A 1 U (le_refl 1)).homology) := by
   have hexact : (layerInfResDiagram A 1 U (le_refl 1)).Exact := by
@@ -1065,7 +1079,8 @@ theorem continuousInfResShiftStepLeftContDelta_eq (m : ℕ) (hA : IsDiscrete A)
       ≫ (layerContAgreementIso (contShiftUp.{u, u} A) U m).hom
       ≫ continuousInfResShiftStepLeftGroupDelta A U m hA h1
       ≫ (layerContAgreementIso A U (m + 1)).inv
-      ≫ (forgetTopModuleCat k).map ((ContinuousCohomology.functor k (G ⧸ (U : Subgroup G)) (m + 1)).map
+      ≫ (forgetTopModuleCat k).map ((ContinuousCohomology.functor k (G ⧸ (U : Subgroup G)) (m +
+          1)).map
           (relInvariantsDiscreteModelIso A (U : Subgroup G)).hom)
       ≫ (forgottenContCohomologyObjIso (m + 1)
           (Rep.quotientToInvariants A (U : Subgroup G))).inv
@@ -1126,7 +1141,8 @@ noncomputable def continuousInfResShiftStepMiddleIso (m : ℕ) (hm : 1 ≤ m)
   -- own those (`rfl`) apex identifications, so the head never has to `whnf` the short-complex
   -- `.X₂` through `continuousInf`'s codomain (ELABORATION.md technique 1/3: named seam bridges).
   refine eqToIso
-      (layerInfResMidColimIso_apex_eq_X₂ (contShiftUp.{u, u} A) m U hm (isDiscrete_contShiftUp hA)).symm ≪≫
+      (layerInfResMidColimIso_apex_eq_X₂ (contShiftUp.{u, u} A) m U hm (isDiscrete_contShiftUp
+          hA)).symm ≪≫
     ?_ ≪≫
     eqToIso (layerInfResMidColimIso_apex_eq_X₂ A (m + 1) U (Nat.le_add_left 1 m) hA)
   -- Transport `asIso hδ` through the `forgottenContCohomology` identifications.
@@ -1386,7 +1402,7 @@ theorem continuousInf_contShiftUp_δ_eq_deg (B : Rep.{u, u, u} k G) (m : ℕ) (h
   have hX₃ : (relInvariantsDiscreteModelIso (contShiftUp.{u, u} B) (U : Subgroup G)).hom
       ≫ (relInvariantsDiscreteModelIso (contShiftUpShortComplex B).X₃ (U : Subgroup G)).inv
       = 𝟙 _ := Iso.hom_inv_id _
-  simp only [← Functor.map_comp_assoc, ← Functor.map_comp] at key
+  simp only [← Functor.map_comp_assoc] at key
   rw [hX₃] at key
   simp only [CategoryTheory.Functor.map_id, Category.id_comp, Functor.map_comp] at key
   rw [continuousInfResShiftStepMiddleDelta, continuousInfResShiftStepLeftContDelta]
@@ -1488,7 +1504,8 @@ theorem continuousInfResShiftStep_comm_right_apex (m : ℕ) (hm : 1 ≤ m)
   -- a residual `oU_S.hom ≫ oU_S.inv` on the RHS.  That cancellation sits across a Quiver instance
   -- diamond at the `homologyMap ↔ δ` junction: `δ_U`/`oU_S`'s objects are typed through
   -- `(forgottenContCohomologyFunctor m).obj (res (contShiftUp A))` while `homologyMap`'s codomain
-  -- is the *defeq* `HomologicalComplex.homology (forgottenContCochainComplex.obj (res (contShiftUp A))) m`
+  -- is the *defeq* `HomologicalComplex.homology (forgottenContCochainComplex.obj (res
+  -- (contShiftUp A))) m`
   -- (the same object via different instance paths).  `rw`/`simp` refuse the residual
   -- `Iso.hom_inv_id_assoc` at `instances` transparency, but `erw` matches it up to full defeq and
   -- resolves the diamond; the trailing `Category.assoc` (also via `erw`) reassociates the sides.
@@ -1506,7 +1523,8 @@ theorem continuousInfResShiftStep_comm_right_apex (m : ℕ) (hm : 1 ≤ m)
     Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc]
   -- `rw [reassoc_of% hc]` rewrites the LHS `δ_G ≫ homologyMap` to `homologyMap ≫ δ_U`.  The two
   -- sides then differ only by a residual `oU_S.hom ≫ oU_S.inv` on the RHS, sitting across the
-  -- `homology`-vs-`forgottenContCohomologyFunctor` Quiver instance diamond (`homology (fcc.obj X) m`
+  -- `homology`-vs-`forgottenContCohomologyFunctor` Quiver instance diamond (`homology (fcc.obj X)
+  -- m`
   -- vs `(forgottenContCohomologyFunctor m).obj X`).  `rw`/`simp` refuse the cancellation at
   -- `instances` transparency, but `erw` matches it up to full defeq, resolving the diamond.
   rw [reassoc_of% hc]
@@ -1791,7 +1809,7 @@ theorem mono_layerInfResDiagram_map_colim_f (hn : 1 ≤ n) (hA : IsDiscrete A)
   -- `isZero_colimit_kernel_layerInfResInf`, so `colim.map η` is a monomorphism
   -- (`mono_of_isZero_kernel`).
   have : IsFiltered (LayerInfResIndexCat U) := inferInstance
-  show Mono (colim.map (layerInfResInf A n U))
+  change Mono (colim.map (layerInfResInf A n U))
   apply Preadditive.mono_of_isZero_kernel
   exact IsZero.of_iso
     (isZero_colimit_kernel_layerInfResInf A n U hn hA hvanish)
@@ -1822,9 +1840,11 @@ diagram** (deliverable 4 export for `triviality-2-3-1-1-1-3-1-1-3`).
 Transport of `mono_layerInfResDiagram_map_colim_f` across the short-complex
 colimit isomorphism `layerInfResDiagramColimIso`: the middle/left squares of the
 iso are isomorphisms, so mono of the colimit inflation leg transports to mono of
-`(forgetTopModuleCat k).map (continuousInf (discreteModel A) n (U : Subgroup G))` (the left map `f` of
+`(forgetTopModuleCat k).map (continuousInf (discreteModel A) n (U : Subgroup G))` (the left map
+`f` of
 `continuousInfResShortComplex`).  The sibling mono task then reflects this through
-the faithful `forgetTopModuleCat` to obtain `Mono (continuousInf (discreteModel A) n (U : Subgroup G))`. -/
+the faithful `forgetTopModuleCat` to obtain `Mono (continuousInf (discreteModel A) n (U : Subgroup
+G))`. -/
 -- blueprint.tex foundations:inf-res (inflation injective in degree n, forgetful form)
 theorem mono_forget_continuousInf_infRes (hn : 1 ≤ n) (hA : IsDiscrete A)
     (hvanish : ∀ i : ℕ, 1 ≤ i → i < n →
@@ -1865,7 +1885,8 @@ no-`hA` signature over-claimed monomorphy for arbitrary — possibly non-discret
 
 Proof (route from `triviality-2-3-1-1-1-3-1-1-3`): reflect through the faithful
 forgetful functor `forgetTopModuleCat` (`mono_of_mono_map`), reducing to
-`Mono ((forgetTopModuleCat k).map (continuousInf (discreteModel A) n (U : Subgroup G)))`, which is the colimit
+`Mono ((forgetTopModuleCat k).map (continuousInf (discreteModel A) n (U : Subgroup G)))`, which is
+the colimit
 transport `mono_forget_continuousInf_infRes` (per-layer inflation monos via
 `CFT.Foundations.infResComplexHigher_mono`, AB5 filtered-colimit preservation of
 monos, transported across `layerInfResDiagramColimIso`). -/
@@ -1876,7 +1897,8 @@ theorem mono_continuousInf (hn : 1 ≤ n) (hA : IsDiscrete A)
         (discreteModel (Rep.res (U : Subgroup G).subtype A)))) :
     Mono (continuousInf (discreteModel A) n (U : Subgroup G)) := by
   -- Reflect monomorphy through the faithful forgetful functor `forgetTopModuleCat`.
-  apply (forgetTopModuleCat k).mono_of_mono_map (f := continuousInf (discreteModel A) n (U : Subgroup G))
+  apply (forgetTopModuleCat k).mono_of_mono_map (f := continuousInf (discreteModel A) n (U :
+      Subgroup G))
   -- The forgotten inflation is mono by the colimit transport `mono_forget_continuousInf_infRes`.
   exact mono_forget_continuousInf_infRes A n U hn hA hvanish
 

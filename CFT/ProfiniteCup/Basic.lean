@@ -2273,18 +2273,18 @@ theorem profiniteLayerCupPos_apply (C : Rep k G) (φ : A ⊗ B ⟶ C)
   -- degree `eqToHom`s between `m + n` and `(↑m + ↑n).toNat` (`rfl`-equal degrees) *and* the
   -- outer `eqToHom` on the RHS, so `tateIso_eqToHom_collapse` no longer finds its pattern; the
   -- envelope `iso_b.hom (iso_a.inv Z)` with `a ≡ b` is cancelled directly at `default`.
-  have hcol : ∀ (Z : groupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (m + n)),
+  -- `Z` is typed in the goal's spelling `(groupCohomology.functor _ _ (m + n)).obj _` (the
+  -- `simp only` above leaves `cupH x y` as an argument of that type), so plain `rw [hcol]`
+  -- finds the occurrence.
+  have hcol : ∀ (Z : (groupCohomology.functor k (G ⧸ (U : Subgroup G)) (m + n)).obj
+        (Rep.quotientToInvariants C (U : Subgroup G))),
       (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
           ((m : ℤ) + (n : ℤ)).toNat).hom.hom
         ((tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G))
             (m + n)).inv.hom Z)
         = Z :=
-    fun Z => ModuleCat.hom_inv_apply
-      (tateCohomologyIsoGroupCohomology (Rep.quotientToInvariants C (U : Subgroup G)) (m + n)) Z
-  -- `erw`: the earlier `simp only` leaves `cupH x y : groupCohomology (A' ⊗ B') (m + n)` as an
-  -- argument expected in `(groupCohomology.functor _ _ (m + n)).obj _`; the goal is not
-  -- type-correct at `.implicit`, so `rw [hcol]` finds no occurrence.
-  erw [hcol]
+    fun Z => Iso.inv_hom_id_apply _ Z
+  rw [hcol]
   -- Split the coefficient functor along `tensorCoeff ≫ fixedRepMap φ` (staying in
   -- `functor.map` form, which is type-correct), cancel the positive-factor isos, and
   -- expose `finiteLayerCup`.

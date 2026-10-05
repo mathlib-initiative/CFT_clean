@@ -72,7 +72,15 @@ notes: |
   dashboard/definitions/. Declared + annotated: comm_right_apex (.types, upstream homologyFunctor; the
   erw kept, rw/simp fail on the same diamond), domain_square (construction, Foundations verdicts cited),
   codomain_square (construction), errorLayerLeftEpiAppΦ_epi (upstream).
+  2026-10-05 (worker, session 3): gate re-run on 987c8e452 (tags layerInfResRightObjIso /
+  layerInfResRightUSideIso in the landed ContinuousInfResRightUSide; declares
+  contLayerIso_inv_comp_forget_continuousLayerRes, whose row only appears in the gate's 40M hb-recheck,
+  hb_superset). Two rows (continuousInf_contShiftUp_δ_eq_deg, continuousInfResShiftStepLeftContDelta_eq)
+  stay undecided by the 1M-unit ours-blocked check (listed, not failing). A full gate run takes ~1 h here.
   Lessons:
+  - Next time, never start a second `port-gate.sh` in a worktree whose previous one may still be running
+    (check `ps -ef | grep port-gate`): both write .lake/port-seams.json and the orphaned lean children keep
+    burning CPU after the parent is killed.
   - Next time, run seamcheck first and read `needs_ours`: most rows here were an rfl-API lemma that
     already existed (`_hom`, `_mk`, `_τ₁`) but the proof unfolded the def instead (`have := rfl`,
     `simp only [def]`, terminal `exact`); repointing cost one edit each.

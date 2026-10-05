@@ -98,6 +98,7 @@ noncomputable abbrev splitAugIdeal : Rep ℤ G := kernel (splittingAug (G := G))
 augmentation ideal, its inclusion `I_G ↪ ℤ[G]` (`kernel.ι`), and the augmentation
 `ε = splittingAug`. -/
 -- blueprint.tex tn:splitting-well-defined (`eq:tn-ses1`)
+@[implicit_reducible]
 noncomputable def splittingSes1 : ShortComplex (Rep ℤ G) :=
   ShortComplex.mk (kernel.ι (splittingAug (G := G))) (splittingAug (G := G))
     (kernel.condition _)
@@ -126,6 +127,7 @@ theorem splittingφ_comp_splittingAug :
 /-- The corestriction `φ : C(γ) ⟶ I_G` of `φ = splittingφ` onto the augmentation
 ideal `I_G = ker ε`, the surjection of `eq:tn-ses2`. -/
 -- blueprint.tex tn:splitting-well-defined (`eq:tn-ses2`, `φ : C(γ) ↠ I_G`)
+@[implicit_reducible]
 noncomputable def splittingφToAug : SplittingModule C c ⟶ splitAugIdeal (G := G) :=
   kernel.lift (splittingAug (G := G)) (splittingφ C c) (splittingφ_comp_splittingAug C c)
 
@@ -166,12 +168,12 @@ theorem splittingIncl_comp_splittingφToAug :
 inclusion `i = splittingIncl`, the splitting module `C(γ)`, and the corestricted
 surjection `φ = splittingφToAug` onto `I_G`. -/
 -- blueprint.tex tn:splitting-well-defined (`eq:tn-ses2`)
+@[implicit_reducible]
 noncomputable def splittingSes2 : ShortComplex (Rep ℤ G) :=
   ShortComplex.mk (splittingIncl C c) (splittingφToAug C c)
     (splittingIncl_comp_splittingφToAug C c)
 
 omit [Finite G] [DecidableEq G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Short-exactness of `eq:tn-ses1` `0 → I_G → ℤ[G] → ℤ → 0`. -/
 -- blueprint.tex tn:splitting-well-defined (`eq:tn-ses1`, exact)
 theorem splittingSes1_shortExact : (splittingSes1 (G := G)).ShortExact where
@@ -255,6 +257,7 @@ The shared middle object `I_G` (`splitAugIdeal`) is `eq:tn-ses1.X₁ = eq:tn-ses
 definitionally, so the two connecting maps compose directly; the final `eqToHom`
 absorbs the degree normalisation `(n + 1) + 1 = n + 2`. -/
 -- blueprint.tex tn:splitting-module (`eq:tn-ses1`/`eq:tn-ses2`, `δ² = δ₂ ∘ δ₁`)
+@[implicit_reducible]
 noncomputable def splitDeltaSq (H : Subgroup G) [Finite ↥H] (n : ℤ) :
     tateCohomology (Rep.res H.subtype (Rep.trivial ℤ G ℤ)) n ⟶
       tateCohomology (Rep.res H.subtype C) (n + 2) :=
@@ -268,6 +271,7 @@ noncomputable def splitDeltaSq (H : Subgroup G) [Finite ↥H] (n : ℤ) :
 via `groupCohomology.H2π` (`cocycles₂ C ↠ H²(G, C)`) and the Tate–group
 comparison `Ĥ² ≅ H²` (`tateCohomologyIsoGroupCohomology`). -/
 -- blueprint.tex tn:splitting-module (γ represented by c)
+@[implicit_reducible]
 noncomputable def tateClassOfCocycle : ↥(tateCohomology C 2) :=
   (tateCohomologyIsoGroupCohomology C 2).inv.hom ((groupCohomology.H2π C).hom c)
 
@@ -282,6 +286,7 @@ restricted to `H`.  Blueprint's "trivial pairing `ℤ × C → C`" in the orderi
 `splittingIncl` (see `tate-nakayama-3-1`), so the construction — the pinned
 linear map and its equivariance — is deferred to the proof child. -/
 -- blueprint.tex tn:cup-delta-gamma (a) (trivial pairing `ℤ × C → C`)
+@[implicit_reducible]
 noncomputable def trivRightPairingRes (H : Subgroup G) [Finite ↥H] :
     (Rep.res H.subtype C) ⊗ (Rep.res H.subtype (Rep.trivial ℤ G ℤ)) ⟶
       (Rep.res H.subtype C) :=
@@ -338,6 +343,7 @@ lemma leftRegular_ρ_augElt_ι (σ g : G) :
 (depending only on `σ 0`), as an inhomogeneous `1`-cochain valued in
 `Rep.res H.subtype I_G`. -/
 -- blueprint.tex tn:cup-delta-gamma (a) (`σ ↦ σ − 1 ∈ I_G`, restricted to `H`)
+@[implicit_reducible]
 noncomputable def augRestrictedCocycle (H : Subgroup G) [Finite ↥H] :
     (Fin 1 → ↥H) → ↥(Rep.res H.subtype (splitAugIdeal (G := G))) :=
   fun σ => augElt ((σ 0 : ↥H) : G)
@@ -375,7 +381,6 @@ theorem augRestrictedCocycle_mem (H : Subgroup G) [Finite ↥H] :
   abel
 
 omit [DecidableEq G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`tn:cup-delta-gamma` (a), degree-0 seam base case for `δ₁`.**  The Tate
 connecting map `δ₁ = TateCohomology.δ (eq:tn-ses1)|_H : Ĥ⁰(H, ℤ) ⟶ Ĥ¹(H, I_G)` at degree `0`
 sends the generator `1̄ ∈ Ĥ⁰(H, ℤ) = ℤ/#Hℤ` (`tateH0Class` of the invariant
@@ -481,7 +486,6 @@ theorem splitDelta1_one_eq_augCocycle_class (H : Subgroup G) [Finite ↥H] :
   exact hgoal
 
 omit [Finite G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Cochain-level lift of `b_σ` along `φ`.**  The corestricted surjection
 `φ = splittingφToAug : C(γ) ↠ I_G` sends the basis element `b_σ ∈ C(γ)` to the
 augmentation-ideal element `σ − 1 ∈ I_G` (`augElt σ`).  This is the assertion that
@@ -501,6 +505,7 @@ lemma splittingφToAug_bElt (τ : G) :
 `σ 0`), as an inhomogeneous `1`-cochain valued in `splitAugIdeal = I_G`.  This is
 the full-group (unrestricted) analogue of `augRestrictedCocycle`. -/
 -- blueprint.tex tn:cup-delta-gamma (a) (`σ ↦ σ − 1 ∈ I_G`, full group `G`)
+@[implicit_reducible]
 noncomputable def augCocycle :
     (Fin 1 → G) → ↥(splitAugIdeal (G := G)) :=
   fun σ => augElt (σ 0)
@@ -530,7 +535,6 @@ theorem augCocycle_mem :
   abel
 
 omit [DecidableEq G] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`tn:cup-delta-gamma` (a), G-level degree-0 seam base case for `δ₁`.**  The
 full-group (NOT `H`-restricted) Tate connecting map
 `δ₁ = TateCohomology.δ (eq:tn-ses1) 0 : Ĥ⁰(G, ℤ) ⟶ Ĥ¹(G, I_G)` of the untensored SES
@@ -628,7 +632,6 @@ theorem splitDelta1_one_eq_augCocycle_class_top :
     ModuleCat.hom_inv_apply]
   exact happ
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`tn:cup-delta-gamma` (a), base case `n = 0`.**  The iterated connecting map
 `δ² : Ĥ⁰(H, ℤ) ⟶ Ĥ²(H, C)` sends the generator `1̄ ∈ Ĥ⁰(H, ℤ) = ℤ/#Hℤ`
 (`tateH0Class` of the invariant `1 ∈ ℤ`) to the restricted fundamental class
@@ -666,7 +669,7 @@ theorem splitDeltaSq_one_eq_tateRes_class (H : Subgroup G) [Finite ↥H] :
     CFT.Cup.d_pull_eq_zero H.subtype (𝟙 _) 2 b2 hb2d
   have hxval : ∀ g : Fin 2 → ↑H, x g = (c : cocycles₂ C).1 ((g 0 : G), (g 1 : G)) := by
     intro g
-    have h1 : x g = b2 (fun i => ((g i : ↥H) : G)) := by rw [hxdef]; rfl
+    have h1 : x g = b2 (fun i => ((g i : ↥H) : G)) := by rw [hxdef, CFT.Cup.pull_apply]; rfl
     rw [h1, hb2val]
   -- `φ` lifts `σ ↦ σ − 1` to `σ ↦ b_σ`.
   have hu : (groupCohomology.cochainsMap (MonoidHom.id ↑H) S.g).f 1 u
@@ -727,7 +730,6 @@ theorem splitDeltaSq_one_eq_tateRes_class (H : Subgroup G) [Finite ↥H] :
   erw [hδ1, hδ2]
   exact single _ _ _ (by rfl)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`tn:splitting-splits-gamma`, cochain-level `δ₂` description.**  The second
 connecting map `δ₂ = TateCohomology.δ (eq:tn-ses2) 1 : Ĥ¹(G, I_G) ⟶ Ĥ²(G, C)` of the
 untensored SES `eq:tn-ses2` (`0 → C → C(γ) → I_G → 0`, `splittingSes2`) sends the
@@ -803,7 +805,6 @@ theorem splitDelta2_augClass_eq_class
   rw [hbase] at hδ
   exact hδ
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`tn:cup-delta-gamma` (a) / `tn:splitting-splits-gamma`, G-level base case.**
 The full-group (NOT `H`-restricted) iterated connecting map
 `δ² = δ₂ ∘ δ₁ : Ĥ⁰(G, ℤ) ⟶ Ĥ²(G, C)` of the two *untensored* splitting short
@@ -941,7 +942,6 @@ theorem eqToHom_hom_eqToHom {M N O : ModuleCat ℤ} (h : N = O) (h' : M = N) (x 
     (eqToHom h).hom ((eqToHom h').hom x) = (eqToHom (h'.trans h)).hom x := by
   subst h; subst h'; simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`tn:cup-delta-gamma` (a).**  For every `n ∈ ℤ` and every subgroup
 `H ⊆ G`, the iterated connecting map equals cup-product with the restricted
 fundamental class: `δ²(β) = γ_H ∪ β`, where `γ_H = res^G_H γ` (`tateRes`), `γ`
@@ -1303,6 +1303,7 @@ theorem isClassModule_of_cohomologicallyTrivial_splittingModule
   -- iso (cohomological triviality of `C(γ)`), so it transports the trivial-module
   -- Tate groups `Ĥ⁻¹(H,ℤ) = 0` and `Ĥ⁰(H,ℤ) = ZMod (#H)` to `Ĥ¹(H,C)` and `Ĥ²(H,C)`.
   have hCM : IsClassModule C := by
+    rw [isClassModule_iff]
     intro H
     let : Fintype ↥H := Fintype.ofFinite _
     refine ⟨?_, ?_⟩
@@ -1375,7 +1376,7 @@ theorem isClassModule_of_cohomologicallyTrivial_splittingModule
   have hord : addOrderOf (tateClassOfCocycle C c)
       = Nat.card ↥(tateCohomology C 2) :=
     Nat.dvd_antisymm hdvd2 (by rw [hcardA, ← htop]; exact hdvd1)
-  simp only [IsFundamentalClass]
+  rw [isFundamentalClass_iff]
   apply AddSubgroup.eq_top_of_card_eq
   rw [Nat.card_zmultiples, hord]
 
@@ -1554,7 +1555,8 @@ private theorem splitDeltaSq_zero_isIso
     splitDeltaSq_one_eq_tateRes_class C c H
   -- `γ_H` generates the cyclic group `Ĥ²(H, C)` (`tateRes_isFundamentalClass` of `hγ`).
   have hfund : AddSubgroup.zmultiples γH = ⊤ :=
-    tateRes_isFundamentalClass C hC (tateClassOfCocycle C c) hγ H
+    (isFundamentalClass_iff _ _).1
+      (tateRes_isFundamentalClass C hC (tateClassOfCocycle C c) hγ H)
   -- Surjectivity: `range (δ²)` contains `zmultiples γ_H = ⊤`.
   have hsurj : Function.Surjective (⇑(splitDeltaSq C c H 0).hom) := by
     intro y
@@ -1572,7 +1574,7 @@ private theorem splitDeltaSq_zero_isIso
         = Nat.card ↥H := by
     rw [Nat.card_congr eX.toLinearEquiv.toEquiv, Nat.card_zmod]
   -- Cardinality of the target `Ĥ²(H, C) = ZMod (#H)` (class-module condition (ii)).
-  obtain ⟨_, ⟨eY0⟩⟩ := hC H
+  obtain ⟨_, ⟨eY0⟩⟩ := (isClassModule_iff C).1 hC H
   have eY : tateCohomology (Rep.res H.subtype C) (0 + 2) ≃+
       ZMod (Nat.card ↥H) := eY0
   have hcardY : Nat.card ↥(tateCohomology (Rep.res H.subtype C) (0 + 2))
@@ -1654,7 +1656,8 @@ private theorem splittingModule_res_tateCohomology_isZero
   refine ⟨?_, ?_⟩
   · -- `Ĥ¹(H, C(γ)) = 0`.
     -- `f = 0` because `Ĥ¹(H, C) = 0` (`hC` condition (i)).
-    have hf1 : (tateCohomologyFunctor 1).map S.f = 0 := (hC H).1.eq_zero_of_src _
+    have hf1 : (tateCohomologyFunctor 1).map S.f = 0 :=
+      ((isClassModule_iff C).1 hC H).1.eq_zero_of_src _
     -- `tate_exact₂` at degree 1 with `f = 0` ⇒ `g` mono.
     have hg1mono : Mono ((tateCohomologyFunctor 1).map S.g) :=
       (tate_exact₂ hSE 1).mono_g hf1
@@ -1694,6 +1697,7 @@ theorem splittingModule_cohomologicallyTrivial_of_isClassModule
     (hC : IsClassModule C) (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) :
     CFT.CohomologicallyTrivial (SplittingModule C c) := by
   apply CFT.cohomologicallyTrivial_of_twoConsecutiveDegrees
+  rw [CFT.TwoConsecutiveDegreesHypothesis]
   -- The two-consecutive-degrees hypothesis at `n = 1`, uniformly over every
   -- subgroup (so in particular over every `p`-Sylow `P`).
   intro p _hp P
@@ -1738,7 +1742,6 @@ theorem cohTrivial_splittingModule
   convert h using 2
 
 -- blueprint.tex tn:cup-delta-gamma (b), (iii)⇒(i)
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **`tn:cup-delta-gamma` (b), (iii)⇒(i).**  If the iterated connecting map
 `δ² = splitDeltaSq C c H n` is an isomorphism for every degree `n` and every
 subgroup `H`, then the splitting module `C(γ)` is cohomologically trivial.
@@ -1889,6 +1892,19 @@ noncomputable def inv (hC : IsClassModule C) (hγ : IsFundamentalClass C (tateCl
       CFT.Foundations.cokernelTateH0NormTrivialIsoZMod (↥H)
   exact e.toLinearEquiv.toAddEquiv
 
+/-- **Unfolding lemma for `inv`** (its interface; `inv` is built by tactics, so consumers
+rewrite with this instead of unfolding it): `inv` is the additive form of the composite iso
+`Ĥ²(H, C) = Ĥ⁰⁺²(H, C) ≅ Ĥ⁰(H, ℤ) ≅ ℤᴴ/N_H ℤ ≅ ZMod (#H)`.  The `IsIso` instance of the
+degree-`0` `δ²` is any one (a `Prop`). -/
+theorem inv_eq_comp_apply (hC : IsClassModule C)
+    (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) (H : Subgroup G) [Finite ↥H]
+    [IsIso (splitDeltaSq C c H 0)] (x : ↥(tateCohomology (Rep.res H.subtype C) 2)) :
+    inv C c hC hγ H x =
+      (eqToIso (by rw [zero_add]) ≪≫ (asIso (splitDeltaSq C c H 0)).symm ≪≫
+        Foundations.tateCohomologyIsoNormQuotient (Rep.res H.subtype (Rep.trivial ℤ G ℤ)) ≪≫
+        CFT.Foundations.cokernelTateH0NormTrivialIsoZMod (↥H)).hom.hom x :=
+  rfl
+
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **The invariant map sends the fundamental class to `1`** (`tn:cup-delta-gamma`).
 For a class module `C` with fundamental class `γ = [c]`, the invariant map
@@ -1926,7 +1942,8 @@ theorem inv_tateRes_class (hC : IsClassModule C)
       Foundations.tateCohomologyIsoNormQuotient (Rep.res H.subtype (Rep.trivial ℤ G ℤ)) ≪≫
       CFT.Foundations.cokernelTateH0NormTrivialIsoZMod (↥H) with he'
   have hrw : inv C c hC hγ H ((tateRes C H 2).hom (tateClassOfCocycle C c))
-      = e'.hom.hom ((tateRes C H 2).hom (tateClassOfCocycle C c)) := rfl
+      = e'.hom.hom ((tateRes C H 2).hom (tateClassOfCocycle C c)) :=
+    inv_eq_comp_apply C c hC hγ H _
   rw [hrw, he']
   simp only [Iso.trans_hom, Iso.symm_hom, ModuleCat.hom_comp, LinearMap.comp_apply, asIso_inv]
   -- `(splitDeltaSq)⁻¹(γ_H) = 1̄` via the base case `splitDeltaSq_one_eq_tateRes_class`.
@@ -1990,14 +2007,16 @@ theorem tateCohomologyResTopIso_inv_eq_tateRes [Finite ↥(⊤ : Subgroup G)] :
     have hf : ((⊤ : Subgroup G).subtype).comp (Subgroup.topEquiv (G := G)).symm.toMonoidHom
         = MonoidHom.id G := by ext g; rfl
     rw [groupCohomology.map_congr (ψ := 𝟙 C) hf ?_ 2, groupCohomology.map_id]
+    rw [Foundations.resTopCompIso]
     rfl
   -- Under `Ĥ² ≅ H²`, `resTopIso.hom` is the relabeling `map topEquiv.symm`.
   have h1 : (Foundations.tateCohomologyResTopIso C 2).hom ≫
         (tateCohomologyIsoGroupCohomology C 2).hom
       = (tateCohomologyIsoGroupCohomology (Rep.res (⊤ : Subgroup G).subtype C) 2).hom ≫
           groupCohomology.map (Subgroup.topEquiv (G := G)).symm.toMonoidHom
-            (Foundations.resTopCompIso C).hom 2 :=
-    tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology
+            (Foundations.resTopCompIso C).hom 2 := by
+    rw [Foundations.tateCohomologyResTopIso]
+    exact tateCohomologyIsoOfCompatiblePair_hom_comp_isoGroupCohomology
       (Subgroup.topEquiv (G := G)).symm (Foundations.resTopCompIso C) 2
   -- `tateRes ⊤ ≫ resTopIso.hom = 𝟙`, checked after the iso `Ĥ² ≅ H²`.
   have key : tateRes C (⊤ : Subgroup G) 2 ≫ (Foundations.tateCohomologyResTopIso C 2).hom
@@ -2100,14 +2119,17 @@ theorem tateCohomologyResTopIso_hom_comp_tateδ [Finite ↥(⊤ : Subgroup G)]
       (Rep.resFunctor (Subgroup.topEquiv (G := G)).symm.toMonoidHom).map
             (restrictedShortComplex S ⊤).f
           ≫ (Foundations.resTopCompIso S.X₂).hom
-        = (Foundations.resTopCompIso S.X₁).hom ≫ S.f :=
-    Rep.hom_ext rfl
+        = (Foundations.resTopCompIso S.X₁).hom ≫ S.f := by
+    rw [Foundations.resTopCompIso, Foundations.resTopCompIso]
+    exact Rep.hom_ext rfl
   have h₂₃ :
       (Rep.resFunctor (Subgroup.topEquiv (G := G)).symm.toMonoidHom).map
             (restrictedShortComplex S ⊤).g
           ≫ (Foundations.resTopCompIso S.X₃).hom
-        = (Foundations.resTopCompIso S.X₂).hom ≫ S.g :=
-    Rep.hom_ext rfl
+        = (Foundations.resTopCompIso S.X₂).hom ≫ S.g := by
+    rw [Foundations.resTopCompIso, Foundations.resTopCompIso]
+    exact Rep.hom_ext rfl
+  rw [Foundations.tateCohomologyResTopIso, Foundations.tateCohomologyResTopIso]
   exact tateCohomologyIsoOfCompatiblePair_δ_naturality
     (Subgroup.topEquiv (G := G)).symm
     hS ((Rep.shortExact_res (⊤ : Subgroup G).subtype).2 hS)
@@ -2154,7 +2176,18 @@ noncomputable def tnTargetIso
     eqToIso (by norm_num) ≪≫
     Foundations.tateCohomologyResTopIso C 2
 
-set_option backward.isDefEq.respectTransparency.types false in
+/-- **Unfolding lemma for `tnTargetIso`** (its interface; `tnTargetIso` is built by tactics, so
+consumers rewrite with this instead of unfolding it): the forward map is
+`resTopIso⁻¹ ≫ δ²|_⊤ ≫ (degree cast) ≫ resTopIso`. -/
+theorem tnTargetIso_hom
+    [TopologicalSpace G] [DiscreteTopology G] [IsTopologicalGroup G]
+    (hC : IsClassModule C) (hγ : IsFundamentalClass C (tateClassOfCocycle C c)) :
+    (tnTargetIso C c hC hγ).hom =
+      (Foundations.tateCohomologyResTopIso (Zrep (G := G)) 0).inv ≫
+        splitDeltaSq C c ⊤ 0 ≫ eqToHom (by norm_num) ≫
+        (Foundations.tateCohomologyResTopIso C 2).hom :=
+  rfl
+
 /-- **Target reconciliation: `tnTargetIso.hom` is the full-group double connecting
 map.**  The invariant-map iso `tnTargetIso C c hC hγ : Ĥ⁰(G,ℤ) ≅ Ĥ²(G,C)`
 (`tn:cup-delta-gamma`(b)) agrees, up to degree `eqToHom`, with the *unrestricted*
@@ -2195,8 +2228,7 @@ theorem tnTargetIso_hom_eq_tateδ_sq
   -- Cancel the leading iso `resTopIso ℤ 0` from both sides.
   rw [← cancel_epi (Foundations.tateCohomologyResTopIso (Zrep (G := G)) 0).hom]
   -- Unfold `tnTargetIso` (keep `splitDeltaSq` folded); collapse `r0.hom ≫ r0.inv`.
-  simp only [tnTargetIso, Iso.trans_hom, Iso.symm_hom, asIso_hom, eqToIso.hom,
-    Iso.hom_inv_id_assoc]
+  rw [tnTargetIso_hom, Iso.hom_inv_id_assoc]
   -- Rewrite the full-group δ chain on the RHS into the restricted δ chain via the two
   -- δ-naturality squares.  `erw` (default transparency) is required because the shared
   -- middle object `Ĥ¹(I_G)` sits at the `splittingSes1.X₁ = splittingSes2.X₃` defeq seam,
@@ -2381,6 +2413,7 @@ cup product `cup:tate` to the evaluation pairing `Hom(A,C) × A → C`
 lands in `Ĥ²(G, C)`; the invariant map `inv` (`tn:cup-delta-gamma`) then
 identifies `Ĥ²(G, C) ≅ (1/#G)ℤ/ℤ`, as in the blueprint display. -/
 -- blueprint.tex tn:nakayama-tate (cup pairing)
+@[implicit_reducible]
 noncomputable def nakayamaPairing (A : Rep ℤ G) (i : ℤ) :
     tateCohomology ((Rep.ihom A).obj C) i ⊗
         tateCohomology A (2 - i) ⟶
@@ -2524,7 +2557,6 @@ private lemma tateδ_congr_deg'' {S : ShortComplex (Rep ℤ G)} (hS : S.ShortExa
 -- defeq checks force `whnf` of the `ShortComplex` object projections, which the
 set_option maxHeartbeats 400000 in
 -- (justification above: 300000 is insufficient, 400000 suffices.)
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Delta-assembly core of the pairing-level dual-form identity**
 (`tn:nakayama-tate`, dual form).  This is `nakayamaPairing_shift_step_aux`
 transported by the *inverse* double dimension-shift iso `homDimShiftIso.inv` on the
@@ -2822,6 +2854,7 @@ Restriction of representations is a strict monoidal functor on carriers
 (`res (X ⊗ Y) = res X ⊗ res Y`), so `resFunctor.map (evalPairing A C)` is exactly a
 pairing `res(Hom(A,C)) ⊗ res A ⟶ res C` and no comparison isomorphism is needed. -/
 -- blueprint.tex tn:nakayama-tate-naturality (upper horizontal pairing, over `H`)
+@[implicit_reducible]
 noncomputable def nakayamaPairingRes (A : Rep ℤ G) (H : Subgroup G) [Finite ↥H] (i : ℤ) :
     tateCohomology (Rep.res H.subtype ((Rep.ihom A).obj C)) i ⊗
         tateCohomology (Rep.res H.subtype A) (2 - i) ⟶

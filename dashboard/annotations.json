@@ -9084,6 +9084,34 @@
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency.types=false::profiniteLayerCup_layerRes_compat": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod",
+   "CategoryTheory.MonoidalCategoryStruct.tensorObj"
+  ],
+  "note": "The internal coefficient square `hcoeff` composes `layerRes (A ⊗ B)` (landing in `quotientToInvariants (Rep.res H.subtype (A ⊗ B))`) with `groupCohomology.map id (fixedRepMap (Rep.res H.subtype A ⊗ Rep.res H.subtype B) …)`: res-of-tensor vs tensor-of-res, equal only because Mathlib's `Rep.res` is monoidal by defeq (`Representation.tprod` under `MonoidalCategoryStruct.tensorObj`). Without the `.types` marker `rw [← groupCohomology.map_comp …]` in `hcoeff` fails (`Did not find an occurrence of the pattern`, target not type-correct at `.implicit`). The goal side cannot be respelled: `profiniteLayerCup_eq_id_comp_map` produces the tensor-of-res form, `layerRes` the res-of-tensor form. Seamcheck row captured=false (DEFAULT-FAIL on the heartbeat budget), unminimised `needs_ours` = [] (`layerRes`, `restrictionONS`, `fixedInclRes` are tagged); the recorded failing ARG is `Category.comp_id (layerRes C …)` across the `restrictionONS H U` / `U.subgroupOf H` layer spelling, which reordering the `restrictionONS_toSubgroup` normalisation before the `comp_id` simp did not clear (re-measured, task port-debt-profinitecup-rescupcompat-1). Fix upstream: a strict-monoidal `Rep.res` (or `Rep.res_tensor` iso API used by `fixedRepMap`).",
+  "task": "port-debt-profinitecup-rescupcompat-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency.types=false::profiniteLayerCup_layerRes_compat_id": {
+  "cause": "construction",
+  "needs": [
+   "CFT.ProfiniteCohomology.tateLayerRelabelIso"
+  ],
+  "note": "The ~140-line transport core ending in the operator-accepted sorry (gate profinite-cup-8-2-3-1-7-OPERATOR-DECISION-GATE); left untouched by design. Seamcheck row captured=false (DEFAULT-FAIL, heartbeat timeout), unminimised `needs_ours` = `tateLayerRelabelIso` (difficult verdict: the identity-on-vectors relabel on `Rep.res` carriers, element API does not match the consumer's carrier). The `.types` marker also carries the res-of-tensor vs tensor-of-res coefficient objects of the cup transport (Mathlib `Rep.res` monoidal by defeq). The honest finish is the deferred sorry follow-up, not a debt task.",
+  "task": "port-debt-profinitecup-rescupcompat-1",
+  "date": "2026-10-05"
+ },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency.types=false::tateCup_res_bottomBridge": {
+  "cause": "upstream",
+  "needs": [
+   "Representation.tprod"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck: captured, needs = [Representation.tprod]). The port-source statement post-composes `tateCup … (Rep.res K.subtype A^U ⊗ Rep.res K.subtype B^U) (𝟙 _)` with `(tateCohomologyFunctor _).map ((Rep.resFunctor K.subtype).map (tensorCoeff A B U))`, whose domain is `Rep.res K.subtype (A^U ⊗ B^U)`: res-of-tensor vs tensor-of-res, equal only through Mathlib's `Rep.res` being monoidal by defeq (`Representation.tprod`). `rw [tateCup_comp_map, Category.id_comp]` needs the `.types` marker to unify the two coefficient objects; no CFT definition is unfolded (`tateCup` and `tensorCoeff` stay opaque). Fix upstream: strict-monoidal `Rep.res` at instance transparency.",
+  "task": "port-debt-profinitecup-rescupcompat-1",
+  "date": "2026-10-05"
+ },
  "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::cupCoeff_resResSymmIso_tensorCoeff_id": {
   "cause": "construction",
   "needs": [
@@ -9111,7 +9139,7 @@
   "needs": [
    "CFT.ProfiniteCohomology.tateLayerRes"
   ],
-  "note": "The final `exact (reassoc_of% hcoeff) …` crosses the `restrictionONS H U` vs `U.subgroupOf H` layer-object defeq inside `tateLayerRes` (its codomain carries the competing `Fintype (H ⧸ …)` instance). `tateLayerRes` has an api-lemma verdict (its equation lemma); the `tateProfiniteResNatTrans` unfolding this proof used to need was removed by the new `tateProfiniteResNatTrans_app` (this task), leaving only this one.",
+  "note": "The final `exact (reassoc_of% hcoeff) …` crosses the `restrictionONS H U` vs `U.subgroupOf H` layer-object defeq inside `tateLayerRes` (its codomain carries the competing `Fintype (H ⧸ …)` instance). `tateLayerRes` has an api-lemma verdict (its equation lemma); the `tateProfiniteResNatTrans` unfolding this proof used to need was removed by the new `tateProfiniteResNatTrans_app` (this task), leaving only this one. Task port-debt-profinitecup-rescupcompat-1: the proof's `erw [Category.comp_id]` was replaced by `simp only [restrictionONS_toSubgroup]` + plain `rw [Category.comp_id]` (erw count 1 → 0); the theorem then even builds without the marker, but seamcheck still finds the `Category.comp_id (tateLayerRes …)` seam of the `hcoeff` normalisation (needs_ours = [tateLayerRes]; also with `restrictionONS_toSubgroup` normalised in `hcoeff` first), so the marker stays declared.",
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
  },
@@ -9153,6 +9181,15 @@
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
  },
+ "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::tateComposite_eq_isoGC_layerRes": {
+  "cause": "upstream",
+  "needs": [
+   "groupCohomology.functor"
+  ],
+  "note": "Load-bearing set Mathlib-only (seamcheck: captured, needs = [groupCohomology.functor]); same mechanism as the `groupHomology.functor` rows of `CFT.ClassFormations.GeneralDegreeInclusionSquare`. `tateCohomologyFunctor_map_comp_isoGroupCohomology` delivers `(groupCohomology.functor k _ n).map fixedInclRes`, rewritten by `groupCohomology.functor_map` into `groupCohomology.map … n`; the composite with `tateCohomologyIsoGroupCohomology`'s components (typed at `(groupCohomology.functor k _ n).obj X`) only typechecks after unfolding Mathlib's `groupCohomology.functor`. `fixedInclRes`, `layerRes`, `tateCohomologyIsoOfCompatiblePair` are tagged and not in the minimised set; the `res_relabel_fixedInclRes_eq_layerRes` step's `tateLayerRelabelIso` seam is declared on that lemma, not here. Fix upstream: state the comparison iso with components `groupCohomology X n` (or tag `groupCohomology.functor`).",
+  "task": "port-debt-profinitecup-rescupcompat-1",
+  "date": "2026-10-05"
+ },
  "CFT.ProfiniteCup.ResCupCompat::backward.isDefEq.respectTransparency=false::tateLayerRelabel_fixedInclRes_commute": {
   "cause": "construction",
   "needs": [
@@ -9167,7 +9204,7 @@
   "needs": [
    "CFT.ProfiniteCohomology.tensorCoeff"
   ],
-  "note": "Naturality of `tensorCoeff` in the coefficient inclusion, closed elementwise by `rfl`. Seamcheck row captured=false; `needs` is the unminimised `ours` part: `tensorCoeff` only (api-lemma verdict).",
+  "note": "Naturality of `tensorCoeff` in the coefficient inclusion, closed elementwise by `rfl`. Seamcheck row captured=false; `needs` is the unminimised `ours` part: `tensorCoeff` only (api-lemma verdict). Re-tried (task port-debt-profinitecup-rescupcompat-1): replacing the terminal `rfl` by `rw [Rep.hom_comp, …, tensorCoeff_hom_toLinearMap, Rep.resMap_hom_toLinearMap]` fails at the first rewrite: the port-source statement composes `fixedInclRes ⊗ₘ fixedInclRes` (out of `Rep.res rqm A^U ⊗ Rep.res rqm B^U`) with `(Rep.resFunctor rqm).map (tensorCoeff A B U) ≫ fixedInclRes` (out of `(Rep.resFunctor rqm).obj (A^U ⊗ B^U)`), type-correct only at default transparency (`Application type mismatch` in the rewrite error), so the `tensorCoeff` API cannot fire inside it; same shape as the `resLayerCoeffK_tensorCoeff_naturality` row. Stays.",
   "task": "port-profinitecup-l47-1",
   "date": "2026-10-04"
  },

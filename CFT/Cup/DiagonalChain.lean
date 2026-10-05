@@ -215,7 +215,6 @@ private lemma fin_insertNth_append_congr_right {α : Type*} {a b b' : ℕ} (P : 
 
 
 omit [Finite H] [DecidableEq H] in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Pure Alexander–Whitney `Finset.sum` cancellation** (the combinatorial core of
 the positive-branch chain identity `diagonalφ_chain_pos`).
 
@@ -320,8 +319,8 @@ lemma diagonalφ_chain_pos_faceSum (P Q : ℕ) {M : ℕ} (c : Fin M → H)
         congr 1
         apply Fin.ext
         have hs := s.isLt
-        simp only [val_succAbove_eq, Fin.val_cast, Fin.val_zero]
-        split_ifs <;> omega
+        simp only [val_succAbove_eq, Fin.val_cast, Fin.val_zero, Nat.not_lt_zero, ↓reduceIte]
+        omega
     rw [htens, ← add_smul]
     have hz : (-1 : k) ^ (Fin.last (P + 1) : ℕ)
           + (-1 : k) ^ P * (-1 : k) ^ ((0 : Fin (Q + 1 + 1)) : ℕ) = 0 := by

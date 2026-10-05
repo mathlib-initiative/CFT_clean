@@ -919,6 +919,18 @@
   "task": "port-debt-foundations-transfer-1",
   "date": "2026-10-05"
  },
+ "CFT.Foundations.Transfer::upstream::cor_hTwo_eq_conj_hOne": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Representation.trivial",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.ofLinearMap"
+  ],
+  "note": "Pre-existing hidden seam, re-measured (task port-debt-foundations-transfer-1). Before: needs `[…, CFT.Foundations.hTwoZIsoHOneQModZ, …]` (the proof read `(hTwoZIsoHOneQModZ ·).inv` as `δ` by unfolding). Now `key` rewrites with the new rfl API lemma `hTwoZIsoHOneQModZ_inv` (CFT/Foundations/HMinusTwo.lean) before `exact cor_δ (qSES_shortExact G) H 1 2 rfl`, and the load-bearing set is Mathlib-only: (1) `Representation.trivial` — `cor_δ`'s H-side `δ` is over the restricted SES `(qSES G).map (Rep.resFunctor H.subtype)`, the goal's over `qSES H`; the two short complexes agree only after `Representation.trivial` unfolds under `Rep.res` (statement-level `Rep.res`/trivial-rep seam, the same as the module's flagged declarations); (2) `Iso.toLinearEquiv`/`LinearEquiv.ofLinearMap`/`LinearMap.ofClass` — the closing `rfl` after `simp only [Iso.toLinearEquiv_symm, Iso.toLinearMap_toLinearEquiv]` identifies `(f ≫ g ≫ h).hom` with the `∘ₗ` of the `toLinearEquiv` legs. Upstream only (Mathlib `Rep.res` of `Rep.trivial`; `Iso.toLinearEquiv` API).",
+  "task": "port-debt-foundations-transfer-1",
+  "date": "2026-10-05"
+ },
  "CFT.Foundations.Transfer::upstream::hTwoZDualIsoAbelianization_apply_eq": {
   "cause": "upstream",
   "needs": [
@@ -957,6 +969,18 @@
    "Representation.trivial"
   ],
   "note": "RELOCATED, not reduced (task port-debt-foundations-transfer-1): the scoped flag fell; the proof is now the term `(congrArg CharacterModule.dual (res_hTwo_eq_conj_hOne G H)).trans ((dual_comp _ _).trans (congrArg (_ ∘ₗ ·) (dual_comp _ _)))`, no `rw`/`change`/`erw`. seamcheck still fails the `.implicit` re-check with load-bearing set `[Representation.trivial]` (Mathlib only): the statement composes a map out of `groupCohomology (Rep.res H.subtype A) n` with one into `groupCohomology (A' : Rep ℤ H) n` (trivial `A`); the two objects agree only after Mathlib's plain `Representation.trivial` unfolds under `Rep.res`/`Action.res` (restriction of the trivial representation is the trivial representation), so the statement itself is not type-correct at `.implicit` (`CharacterModule.dual (hTwoZIsoHOneQModZ H)…` is composed with `CharacterModule.dual (cor/res (QZMod) H 1).hom`). Without the flag the old `rw [← CharacterModule.dual_comp, …]` fails (`Did not find an occurrence … target expression is not type-correct under the implicit transparency level`). The `resQZMod : Rep.res H.subtype QZMod = QZMod := rfl` route does not apply: the mismatch sits in the types of `∘ₗ`'s implicit arguments, which an equation between objects cannot rewrite. Upstream: a reducible/`@[simps]` `Rep.res` of `Rep.trivial` (or `Rep.res_trivial` as a definitional `abbrev`) would remove it; nothing in CFT can.",
+  "task": "port-debt-foundations-transfer-1",
+  "date": "2026-10-05"
+ },
+ "CFT.Foundations.Transfer::upstream::res_hTwo_eq_conj_hOne": {
+  "cause": "upstream",
+  "needs": [
+   "LinearMap.ofClass",
+   "Representation.trivial",
+   "CategoryTheory.Iso.toLinearEquiv",
+   "LinearEquiv.ofLinearMap"
+  ],
+  "note": "Pre-existing hidden seam, re-measured (task port-debt-foundations-transfer-1). Before: needs `[…, CFT.Foundations.hTwoZIsoHOneQModZ, …]` (the proof read `(hTwoZIsoHOneQModZ ·).inv` as `δ` by unfolding). Now `key` rewrites with the new rfl API lemma `hTwoZIsoHOneQModZ_inv` (CFT/Foundations/HMinusTwo.lean) before `exact res_comm_δ (qSES_shortExact G) H 1 2 rfl`, and the load-bearing set is Mathlib-only: (1) `Representation.trivial` — `res_comm_δ`'s H-side `δ` is over the restricted SES `(qSES G).map (Rep.resFunctor H.subtype)`, the goal's over `qSES H`; the two short complexes agree only after `Representation.trivial` unfolds under `Rep.res` (statement-level `Rep.res`/trivial-rep seam, the same as the module's flagged declarations); (2) `Iso.toLinearEquiv`/`LinearEquiv.ofLinearMap`/`LinearMap.ofClass` — the closing `rfl` after `simp only [Iso.toLinearEquiv_symm, Iso.toLinearMap_toLinearEquiv]` identifies `(f ≫ g ≫ h).hom` with the `∘ₗ` of the `toLinearEquiv` legs. Upstream only (Mathlib `Rep.res` of `Rep.trivial`; `Iso.toLinearEquiv` API).",
   "task": "port-debt-foundations-transfer-1",
   "date": "2026-10-05"
  },

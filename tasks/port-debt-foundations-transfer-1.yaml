@@ -2,7 +2,7 @@ schema_version: '1'
 id: port-debt-foundations-transfer-1
 title: 'Debt reduction: CFT.Foundations.Transfer — 6 set_option, 22 erw: name the Rep.res↔QZMod rfl-seam + bridge the CharacterModule
   ℤ-module diamond'
-status: open
+status: complete
 priority: default
 depends_on: []
 summary: 'CFT/Foundations/Transfer.lean has 6 scoped `backward.isDefEq.respectTransparency false` flags and 22 `erw` lemmas
@@ -115,3 +115,23 @@ description: |
   transparent wrapper and only where it removes a seam.
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 6, "erw": 22, "change": 12, "heartbeats_or_recdepth": 0, "respectTransparency": 6}.
+
+  Session 2026-10-05 (worker): DONE. GATE PASS (`bash scripts/port-gate.sh`: rule 1/5 OK, `seams: 55 theorems in 2 module(s); hidden ours 0; declared ours 0`), full `lake build` green (4786 jobs).
+  Counts before → after: respectTransparency flags 6 → 4 (2 RELOCATED to `::upstream::`, not reduced); erw lemmas 22 → 22; change 12 → 10.
+  seamcheck CFT.Foundations.Transfer before → after: fail 19 → 21 (two new API lemmas), declared 6 → 4, hidden 13 → 17, hidden_needs_ours 6 → 4 (left: reflAb ×2, homToChar ×2, in seam-baseline, untouched); needs_ours of the declared rows: {verLinear, piLinear, corDual, resDual, hTwoZDualIsoAbelianization} → none.
+  New API lemmas: `verLinear_ofMul`, `piLinear_ofMul`, `corDual_def`, `resDual_def` (rfl), `hTwoZDualIsoAbelianization_symm_apply_eq`/`_apply_eq` (extracted from the duplicated hDG/hDH/hDsrc/hDtgt), `hTwoZIsoHOneQModZ_inv` (rfl, HMinusTwo.lean). Verdicts `api-lemma` in dashboard/definitions/ for all six definitions. No tags.
+  Per-site outcome:
+    #1 cor_dual_delta_descent flag: removed; proof is a congrArg/dual_comp term; seam statement-level (Representation.trivial) → annotated-upstream (RELOCATED).
+    #2 res_dual_delta_descent flag: same as #1 (RELOCATED).
+    #3 cor_hOne_eq_precomp_ver flag: kept (H-side `rw [hOneQModZIsoHom_apply]` fails without it: statement-level Rep.res seam); verLinear out of needs, one change removed → annotated-upstream.
+    #4 res_hOne_eq_precomp_incl flag: kept, mirror of #3 (piLinear out, one change removed) → annotated-upstream.
+    #5/#6 cor_dual_eq_transfer / res_dual_eq_pi flags: kept (goal not type-correct at .implicit: Rep.res + CharacterModule Module ℤ diamond, both in the statement); all CFT.* constants out of needs → annotated-upstream.
+    #7–#14 erw: kept-with-reason. Absorber test: every line as `set_option backward.isDefEq.respectTransparency true in rw […]` fails; hD*/first dual_apply lines fail even as plain rw under the flag; the comp_apply and final-evaluation lines pass as plain rw only under the flag (fake demotion, not made). Recorded in the two main-clause annotations.
+    Extra: cor/res_hTwo_eq_conj_hOne (hidden ours via hTwoZIsoHOneQModZ, charged to this PR once the flag line between them and the next theorem went) → hTwoZIsoHOneQModZ_inv; now upstream-only, annotated.
+  The `resQZMod … := rfl` route of the provisional `occurrences` entries does not apply: the mismatch is in the implicit type arguments of `∘ₗ`/`LinearMap` application, which an equation between objects cannot rewrite. The six `occurrences` entries were left untouched (provisional).
+  Long proofs: cor_hOne_eq_precomp_ver 56, cor_dual_eq_transfer 58 (was 84), res_dual_eq_pi 99+comment (was 126) — three-questions comments added; extraction done (hTwoZDualIsoAbelianization_*_eq shared by both main clauses). Moving the local `htriso`/`htriso_symm` to private top-level lemmas broke the later `simp only` (the lemmas stopped firing, "unused simp arg"): they stay local.
+  Lessons:
+  - Next time a removed `set_option … in` line sits directly under another theorem, expect the gate to charge that theorem: `decl_block` runs to the next top-level command, so the theorem above loses its "text unchanged" exemption; budget for fixing its seam (here an rfl API lemma `hTwoZIsoHOneQModZ_inv`).
+  - Next time `seamcheck` lists a `CFT.*` def whose consumers use `simp only [thatDef, …]`, try `rw [thatDef]` (equation lemma) first: here it alone took `hTwoZDualIsoAbelianization` out of the main clauses' load-bearing sets.
+  - Watch for statements that compose across `Rep.res H.subtype (trivial)` vs the `H`-trivial rep: they are ill-typed at `.implicit`, so no `rw`-based proof survives without the flag; only `congrArg`/`Eq.trans` terms (still seams, `upstream`) do.
+  - seamcheck on this module costs ~450 s cold (`python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out … CFT.Foundations.Transfer`); the gate reuses its cache, so run it at most twice by hand.

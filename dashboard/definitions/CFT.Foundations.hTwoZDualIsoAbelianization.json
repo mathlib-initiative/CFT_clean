@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.Foundations.hTwoZDualIsoAbelianization",
+ "verdict": "api-lemma",
+ "tried": [
+  {
+   "fix": "`hTwoZDualIsoAbelianization_symm_apply_eq` / `hTwoZDualIsoAbelianization_apply_eq` (CFT/Foundations/Transfer.lean; they need `homToChar`, so they cannot live in HMinusTwo), extracted from the duplicated local `hDG`/`hDH`/`hDsrc`/`hDtgt` bridges; they `rw` with the definition's equation lemma instead of `simp only [hTwoZDualIsoAbelianization, …]`",
+   "outcome": "WORKS: the definition left the load-bearing set of every theorem in CFT.Foundations.Transfer that needed it; full `lake build` green; `bash scripts/port-gate.sh` GATE PASS (hidden ours 0, declared ours 0).",
+   "evidence": "cor_dual_eq_transfer / res_dual_eq_pi needs_ours before: contained hTwoZDualIsoAbelianization; after: `[]`. The two API lemmas themselves are hidden upstream seams (Mathlib `CharacterModule` `Module ℤ` diamond, needs `CharacterModule.instAddCommGroup._aux_*`, `LinearEquiv.toModuleIso`), annotated `::upstream::`."
+  }
+ ],
+ "reason": "Consumers unfolded the definition; an rfl/equation-lemma API lemma stated at the consumers' spelling removes the unfolding (no tag: the task forbids tags in Transfer.lean/HMinusTwo.lean).",
+ "task": "port-debt-foundations-transfer-1",
+ "date": "2026-10-05"
+}

@@ -1066,7 +1066,7 @@ theorem dcTerm_shiftUp_δ_naturality (U V : Subgroup G) (A : Rep.{u} k G) (σ : 
         ≫ dcTerm U V A σ (n + 1)
       = dcTerm U V (shiftUp A) σ n
         ≫ groupCohomology.δ (shiftUpShortComplex_res_shortExact A U) n (n + 1) rfl := by
-  simp only [dcTerm]
+  rw [dcTerm, dcTerm]
   have whisk : ∀ {P Q R S W : ModuleCat k} {u : P ⟶ Q} {v : Q ⟶ R} {w : P ⟶ S}
       {x : S ⟶ R} (t : R ⟶ W), u ≫ v = w ≫ x → u ≫ v ≫ t = w ≫ x ≫ t :=
     fun t s => (Category.assoc _ _ t).symm.trans
@@ -1253,7 +1253,7 @@ theorem res_cor_eq_sum_dcTerm (U V : Subgroup G) (A : Rep.{u} k G) [Fintype (G �
   have : Epi (shiftUpIter_δ A V 0 n) := shiftUpIter_δ_surjective A V n
   have natL := corRes_shiftUpIter_δ_naturality A U V 0 n
   have natR := dcTerm_sum_shiftUpIter_δ_naturality U V A 0 n
-  simp only [corRes] at natL
+  rw [corRes, corRes] at natL
   rw [res_cor_eq_sum_dcTerm_zero U V (shiftUpIter A n)] at natL
   rw [show n = 0 + n from (Nat.zero_add n).symm]
   refine (cancel_epi (shiftUpIter_δ A V 0 n)).1 ?_

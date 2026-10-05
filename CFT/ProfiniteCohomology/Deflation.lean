@@ -518,6 +518,18 @@ lemma deflationHomology_eq :
       coinflationHomology A U n ≫ (groupHomology.functor k (G ⧸ U) n).map (coeffNorm A U) :=
   rfl
 
+/-- `deflationHomology_eq` at the `groupHomology.map` spelling: the middle object of the
+composite is `groupHomology (Rep.quotientToCoinvariants A U) n` rather than
+`(groupHomology.functor k (G ⧸ U) n).obj _`, so `Category.assoc` and the `@[reassoc]` form
+match consumers' goals syntactically, without unfolding `groupHomology.functor`. (The one
+reconciliation of the two spellings, Mathlib's `groupHomology.functor` unfolding, happens here,
+once, against `deflationHomology_eq`; no `CFT` definition unfolds.) -/
+@[reassoc]
+lemma deflationHomology_eq_coinflationHomology_map :
+    deflationHomology A U n =
+      coinflationHomology A U n ≫ groupHomology.map (MonoidHom.id (G ⧸ U)) (coeffNorm A U) n :=
+  deflationHomology_eq A U n
+
 /-- `deflationHomology` folded into a single `groupHomology.map`: the coinflation
 and the coefficient-norm functoriality map combine, via `groupHomology.map_comp`,
 into one change-of-group map along `mk' U` with coefficient morphism

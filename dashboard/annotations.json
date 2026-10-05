@@ -917,17 +917,17 @@
   "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
   "date": "2026-10-05"
  },
+ "CFT.ProfiniteCohomology.TateCorestrictionLimit::maxHeartbeats=400000::shapiroHomologyIsoNeg_deflationHomology_square": {
+  "cause": "perf",
+  "needs": [],
+  "note": "Kept budget, lowered 800000 -> 400000 (task port-debt-profinitecohomology-tatecorestrictionlimit-1, revision): statement-level instance synthesis of the corLayerSubgroup/quotient `Fintype`/`DecidableEq` diamonds, measured 376816 statement-only (in-file `#count_heartbeats in` record), above the 200000 default; without the option the build fails with `(deterministic) timeout at isDefEq, maximum number of heartbeats (200000)` at the statement (checked 2026-10-05), at 400000 it compiles. The former `erw [Category.assoc]` was removed by splitting both deflations with the defining module's new `Deflation.deflationHomology_eq_coinflationHomology_map(_assoc)` (stated at the `groupHomology.map` spelling, so no `groupHomology.functor` unfolding at the site); both the split `rw` and the closing `exact (Category.assoc _ _ _).symm` pass a `with_implicit` wrap. Not a seam.",
+  "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
+  "date": "2026-10-05"
+ },
  "CFT.ProfiniteCohomology.TateCorestrictionLimit::maxHeartbeats=600000::coindResTrace_comp_deflationHomology_layer": {
   "cause": "perf",
   "needs": [],
   "note": "Kept budget: statement-level instance synthesis (`synthesize pending MVars` of the `Fintype (Q ⧸ N)`/`DecidableEq` diamonds shared by the coinduced and layer-coinduced modules), measured 399857 (in-file `#count_heartbeats in` record, `Elab.async false`) heartbeats, above the 200000 default; the body is two rewrites and an `exact`. Not a seam (seamcheck row: needs_ours = []). Task port-debt-profinitecohomology-tatecorestrictionlimit-1.",
-  "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
-  "date": "2026-10-05"
- },
- "CFT.ProfiniteCohomology.TateCorestrictionLimit::maxHeartbeats=800000::shapiroHomologyIsoNeg_deflationHomology_square": {
-  "cause": "perf",
-  "needs": [],
-  "note": "Kept budget: statement-level instance synthesis of the corLayerSubgroup/quotient `Fintype`/`DecidableEq` diamonds plus the assembly's re-associations, measured 376816 statement-only (in-file `#count_heartbeats in` record); per that record the assembled proof exceeded a 600000 budget — both above the 200000 default (hbprof re-measurement did not finish within 15 min under load). The former `erw [Category.assoc]` was removed in task port-debt-profinitecohomology-tatecorestrictionlimit-1 (replaced by a local right-associated `deflationHomology` split `hdefl`); the budget is unchanged by it. Seamcheck row: needs_ours = [] (upstream `groupHomology.functor` and the coinduced-carrier quotients).",
   "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
   "date": "2026-10-05"
  },
@@ -4104,17 +4104,17 @@
    "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
    "date": "2026-10-05"
   },
+  "CFT.ProfiniteCohomology.TateCorestrictionLimit::maxHeartbeats=400000::shapiroHomologyIsoNeg_deflationHomology_square": {
+   "cause": "perf",
+   "needs": [],
+   "note": "Kept budget, lowered 800000 -> 400000 (task port-debt-profinitecohomology-tatecorestrictionlimit-1, revision): statement-level instance synthesis of the corLayerSubgroup/quotient `Fintype`/`DecidableEq` diamonds, measured 376816 statement-only (in-file `#count_heartbeats in` record), above the 200000 default; without the option the build fails with `(deterministic) timeout at isDefEq, maximum number of heartbeats (200000)` at the statement (checked 2026-10-05), at 400000 it compiles. The former `erw [Category.assoc]` was removed by splitting both deflations with the defining module's new `Deflation.deflationHomology_eq_coinflationHomology_map(_assoc)` (stated at the `groupHomology.map` spelling, so no `groupHomology.functor` unfolding at the site); both the split `rw` and the closing `exact (Category.assoc _ _ _).symm` pass a `with_implicit` wrap. Not a seam.",
+   "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
+   "date": "2026-10-05"
+  },
   "CFT.ProfiniteCohomology.TateCorestrictionLimit::maxHeartbeats=600000::coindResTrace_comp_deflationHomology_layer": {
    "cause": "perf",
    "needs": [],
    "note": "Kept budget: statement-level instance synthesis (`synthesize pending MVars` of the `Fintype (Q ⧸ N)`/`DecidableEq` diamonds shared by the coinduced and layer-coinduced modules), measured 399857 (in-file `#count_heartbeats in` record, `Elab.async false`) heartbeats, above the 200000 default; the body is two rewrites and an `exact`. Not a seam (seamcheck row: needs_ours = []). Task port-debt-profinitecohomology-tatecorestrictionlimit-1.",
-   "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
-   "date": "2026-10-05"
-  },
-  "CFT.ProfiniteCohomology.TateCorestrictionLimit::maxHeartbeats=800000::shapiroHomologyIsoNeg_deflationHomology_square": {
-   "cause": "perf",
-   "needs": [],
-   "note": "Kept budget: statement-level instance synthesis of the corLayerSubgroup/quotient `Fintype`/`DecidableEq` diamonds plus the assembly's re-associations, measured 376816 statement-only (in-file `#count_heartbeats in` record); per that record the assembled proof exceeded a 600000 budget — both above the 200000 default (hbprof re-measurement did not finish within 15 min under load). The former `erw [Category.assoc]` was removed in task port-debt-profinitecohomology-tatecorestrictionlimit-1 (replaced by a local right-associated `deflationHomology` split `hdefl`); the budget is unchanged by it. Seamcheck row: needs_ours = [] (upstream `groupHomology.functor` and the coinduced-carrier quotients).",
    "task": "port-debt-profinitecohomology-tatecorestrictionlimit-1",
    "date": "2026-10-05"
   },

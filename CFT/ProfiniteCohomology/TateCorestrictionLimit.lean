@@ -676,21 +676,15 @@ theorem corLayerCoinvShapiro_coeffNorm_recon (n : ℕ) :
       coeffNorm_hom_apply_mk, coeffNorm_hom_apply_mk]
     exact hnorm x
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 400000 in
 -- Heavy statement elaboration: instance synthesis (`synthesize pending MVars`) of
 -- the corLayerSubgroup/quotient `Fintype`/`DecidableEq` diamonds between the
 -- coinduced and layer objects (as in the trace-side lemma).  Measured 376816
--- heartbeats (`#count_heartbeats in`, `Elab.async false`); this is a
--- change-of-group statement, not a degree-cast/shift seam, so
--- `tasks/sources/TRANSPORT-API.md` does not apply.  Retired the former >800000
--- override; 600000 leaves headroom while staying well under the 800000 ceiling.
--- With the assembly proof (route A + route B + Shapiro naturality + the coefficient
--- reconciliation) now landed in place of the former `sorry`, the explicit
--- `Category.assoc` re-associations force re-elaboration of the compat-pair/coind
--- `Fintype`/`DecidableEq` diamonds on top of the 376816-heartbeat statement cost,
--- so the 600000 budget no longer suffices; 800000 (the documented ceiling) is
--- required.  This is a change-of-group Shapiro square, not a degree-cast/shift seam,
--- so `tasks/sources/TRANSPORT-API.md` supplies no lighter route.
+-- heartbeats (`#count_heartbeats in`, `Elab.async false`); without the option the
+-- statement times out at the 200000 default.  This is a change-of-group statement,
+-- not a degree-cast/shift seam, so `tasks/sources/TRANSPORT-API.md` does not apply.
+-- (The former 800000 budget was needed only by the `erw`-era re-associations; with the
+-- deflations split by `deflationHomology_eq_coinflationHomology_map` 400000 suffices.)
 /-- **Reusable Shapiro-side square** of the negative-degree corestriction/deflation
 crux (`\label{profinite-cohom:functor-limit}` (c), Shapiro side; the second half
 chained by `profinite-cohom-18-5-2-1-1-4-2-1-3` to fill
@@ -760,22 +754,12 @@ theorem shapiroHomologyIsoNeg_deflationHomology_square
                 ≫ (Rep.resFunctor (corLayerEquiv K N).symm.symm.toMonoidHom).map
                     (corLayerCoeffIso (A := B) (H := K) hNK).hom) n :=
     corLayerCoinvShapiro_coeffNorm_recon B K N hNK n
-  -- Split the LHS deflation directly in right-associated form, at the `groupHomology.map`
-  -- spelling.  (`deflationHomology_eq` composes through `(groupHomology.functor _ _ n).obj`,
-  -- so after it neither `Category.assoc` nor `reassoc_of%` can match: the middle objects
-  -- `(functor _ _ n).obj X` and `groupHomology X n` agree only by unfolding Mathlib's
-  -- `groupHomology.functor`.)
-  have hdefl : ∀ {Z : ModuleCat k}
-      (h : groupHomology ((Rep.coind K.subtype (Rep.res K.subtype B)).quotientToInvariants N) n
-        ⟶ Z),
-      deflationHomology (Rep.coind K.subtype (Rep.res K.subtype B)) N n ≫ h
-        = coinflationHomology (Rep.coind K.subtype (Rep.res K.subtype B)) N n
-          ≫ groupHomology.map (MonoidHom.id (Q ⧸ N))
-              (coeffNorm (Rep.coind K.subtype (Rep.res K.subtype B)) N) n ≫ h := fun h => by
-    rw [deflationHomology_eq, groupHomology.functor_map]
-    exact Category.assoc _ _ _
-  rw [hdefl, deflationHomology_eq (Rep.res K.subtype B) (N.subgroupOf K) n]
-  simp only [groupHomology.functor_map]
+  -- Split both deflations at the `groupHomology.map` spelling (the defining module's
+  -- `deflationHomology_eq_coinflationHomology_map`, whose middle object is
+  -- `groupHomology _ n`, so the `@[reassoc]` form matches without unfolding
+  -- `groupHomology.functor`).
+  rw [deflationHomology_eq_coinflationHomology_map_assoc,
+    deflationHomology_eq_coinflationHomology_map (Rep.res K.subtype B) (N.subgroupOf K) n]
   -- Combine the coefficient-norm and `coindFixedIso` legs, then apply route A.
   rw [← groupHomology.map_id_comp,
     coeffNorm_coindCoinvIso_coindFixedIso_compat B K N hNK]

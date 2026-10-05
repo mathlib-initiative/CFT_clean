@@ -504,6 +504,13 @@
    "ruling": "2026-09-30 Edison, option (b)",
    "dropped": {},
    "dropped_prefixes": []
+  },
+  "CFT/ProfiniteCohomology/ContinuousInfResInflationIntertwine.lean": {
+   "reason": "stated against the retired functor-level continuous cohomology (Mathlib #41144 upstreamed it as TopRep with object-level continuousCohomology): the layer-supply hypotheses h1W/h1V/h1U/h1 of shiftLeftMoveBRHS_hom_eq, contShiftUpBRHS_inflation_comm, shiftUpFinite_δ_inflation_comm, contShiftUpInflationIntertwine_app and contShiftUpInflationIntertwine are `IsZero ((continuousCohomology k ↥V 1).obj (discreteModel …))` at port-source, a spelling the `(continuousCohomology k H n).obj` retirement-map row does not match; ported as `IsZero (continuousCohomology 1 (discreteModel …))` (as the landed ContinuousInfResShiftLayerLeftMatch / ContinuousInfResContShiftFinalNatIso they feed); every other statement is port-source's modulo the retirement map (fixedRep → Rep.quotientToInvariants, CFT.Foundations.les_δ → groupCohomology.δ, proofs only: map_hom_congr → groupCohomology.map_congr); added by port-profinitecohomology-l38-1 (not on the original list)",
+   "table": "tasks/sources/CONTCOHOM_TOPREP.md §2",
+   "ruling": "2026-09-30 Edison, option (b)",
+   "dropped": {},
+   "dropped_prefixes": []
   }
  },
  "new_modules": {}

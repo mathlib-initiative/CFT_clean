@@ -711,6 +711,21 @@
   ],
   "note": "Uncaptured row (unminimised trace): after tagging errorLayerΦ / layerInfResRawInflΦ / layerRangeInflMapΦ / uSideInflationMapΦ / uSideLayerValueΦ / uSideColimDiagramΦ the only `ours` constants left are finiteGroupCohomologyIso, finiteContCochainComplexIso and homogInhomogCochainIso, all with verdict api-lemma (dashboard/definitions/). Exact mirror of the declared ContinuousInfResErrorLayerColim::errorLayerModuleIsoObj_naturality: the proof's `hL`/`hR` `rfl` steps identify the forgotten error-layer transition with layerInfResRawInflΦ and the u-side transition with uSideInflationMapΦ (port-source's proof). Task port-profinitecohomology-l36-1."
  },
+ "CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine::backward.isDefEq.respectTransparency=false::shiftLeftMoveBRHS_hom_eq": {
+  "cause": "upstream",
+  "needs": [
+   "Rep.quotientToInvariantsFunctor"
+  ],
+  "note": "The statement itself equates `(shiftLeftMoveBRHS …).hom : H(G⧸W, (contShiftUp B)^W) ⟶ H(G⧸W, B^W)` with `groupCohomology.δ` of the SES `(contShiftUpShortComplex B).map (Rep.quotientToInvariantsFunctor k W)`, whose `X₁`/`X₃` are `(Rep.quotientToInvariantsFunctor k W).obj _`; identifying them with `Rep.quotientToInvariants _ W` unfolds Mathlib's `Rep.quotientToInvariantsFunctor` (no `_obj` lemma upstream). The CFT definitions on the path are tagged (`contShiftUpShortComplex`, `contShiftUpLayerδIso` — the latter by this task); seamcheck's residual is Mathlib-only. Without the marker the `rw [reassoc_of% hcomm, hj]` chain fails to find `res ≫ rti.hom` (measured). Roadmap: an upstream `Rep.quotientToInvariantsFunctor_obj` simp lemma."
+ },
+ "CFT.ProfiniteCohomology.ContinuousInfResInflationIntertwine::backward.isDefEq.respectTransparency=false::shiftUpFinite_δ_inflation_comm": {
+  "cause": "construction",
+  "needs": [
+   "CFT.Foundations.groupCohomologyIsoOfCompatiblePair",
+   "CFT.Foundations.cochainsIsoOfCompatiblePair"
+  ],
+  "note": "port-source declared this theorem (`backward.isDefEq.respectTransparency.types false`). Step 1 (`matchIso.inv ≫ BRHS.hom = δ_{B^V}`) is now through API (`shiftLeftMoveBRHS_hom_eq`, `contShiftUpFiniteLayerMatchIso_hom_comp_δ`), which removed `shiftLeftMoveBRHS`/`resTopCohomIso` from the load-bearing set; what remains is the final `inf_comm_δ` step, where `layerInfResShiftInfApp` (= `inf (layerInfResShiftFixed …)`) and the change-of-group `layerInfResLeftIso` (a `groupCohomologyIsoOfCompatiblePair`) meet the degree literals `m+1+1`/`m+2` from `matchIso`'s `j := m+1`: the implicit recheck hits the 400000-heartbeat whnf limit there, and the needs set is `groupCohomologyIsoOfCompatiblePair`/`cochainsIsoOfCompatiblePair` plus 54 Mathlib constants. Both definitions already have a verdict (`restructured`: the `_hom` lemma is the API) — cited, budget not re-spent."
+ },
  "CFT.ProfiniteCohomology.HomologyDeflationTransitionBridgeCorLayerFull::backward.isDefEq.respectTransparency=false::deflationHomology_transition_bridge_corLayer_hstar": {
   "cause": "construction",
   "needs": [

@@ -1,0 +1,113 @@
+schema_version: '1'
+id: port-debt-cup-diagonalchain-1
+title: 'Debt reduction: CFT.Cup.DiagonalChain — 5 set_option, 5 erw: restate face/tensor helpers at goal spelling, split frame-push,
+  ledger the 2 bare markers'
+status: open
+priority: default
+depends_on: []
+summary: 'DiagonalChain.lean (7623 lines) carries 5 core scoped set_option sites (2 respectTransparency.types, 2 maxRecDepth,
+  1 maxHeartbeats) and 5 erw items (lines 1221×3, 2752×1, 5097×1), plus 20 change tactics (the soft-debt ceiling). The real
+  yield is the 5 erw: each is a CFT face/tensor helper (ofMulActionTensorIso_hom_single, diagonalφ_posNeg_term1_front_faceDrop_succ,
+  reindexDiag_phiMinusPlus_dcomp_conj_d_single) whose LHS disagrees with the goal only on finCongr/termEntries/reindexDiag
+  cast spelling — restate at the goal''s spelling so plain rw fires, then sweep_erw. Three of the five set_option sites (218,
+  737, 4270) already carry load-bearing upstream annotations naming only Mathlib constants, so honest removal is unlikely;
+  the two bare markers (523 maxRecDepth, 4271 maxHeartbeats) need a cheaper proof or an elab-depth annotation. No change-only
+  bridges, no flag↔erw swaps, change count must stay ≤ 20.'
+description: |
+  # Debt-reduction task `port-debt-cup-diagonalchain-1` — `CFT/Cup/DiagonalChain.lean`
+
+  ## Header
+
+  - **Module:** `CFT.Cup.DiagonalChain` (landed; 7623 lines on `port/cft`). Read only through git: `git -C /home/edison/workspace/CFT_clean show port/cft:CFT/Cup/DiagonalChain.lean`.
+  - **Counts before (verify first with `grep`/`python3 dashboard/generate.py`):** core scoped `set_option … in` (non-`linter.*`) = **5**; `erw` items (each top-level lemma inside `erw [a,b]` counts once, as `dashboard/generate.py`'s `parse_erw_call` does — duplicates counted) = **5**; `change` tactics = **20** (soft-debt ceiling — must NOT rise).
+  - **Edison's principle (2026-10-03):** porting is the priority; idle slots do debt reduction on `set_option`s and `erw`s in landed modules, and *reduction is NOT hiding the debt* — a site counts only when the line is gone AND the proof is honest at standard transparency. **Relocating an `erw` into a new/helper lemma whose own proof still uses `erw` is hiding, not reduction** (the module's total `erw`-item count does not fall).
+  - **The no-hiding test (TechDebt Part III §F40) — a reduction is rejected if it does any of these:**
+    - replaces the flag/`erw` with a `change`/`show`-only bridge (dashboard counts `change` as soft debt; the module's `change` count must stay ≤ 20);
+    - swaps `erw`↔flag (either direction) or moves a marker onto the definition (def-level markers are the §P3 debt);
+    - **relocates an `erw` into a new or helper lemma whose own proof is not honest at standard transparency** (same number of defeq bridges, different declaration);
+    - `simp`/`unfold`s one of our own `def`s so seamcheck then reports a hidden `ours` seam, or adds a file-level option / `sorry`;
+    - changes any statement or hypothesis (`python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalChain.lean` must print `rule 5 OK`);
+    - leaves a removed-but-not-honest proof: every site that *stays* must end with a ledger reason — for a `set_option`, an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions all have `dashboard/definitions/` verdicts; **for a retained `erw`, an `upstream` annotation keyed `CFT.Cup.DiagonalChain::erw=::<decl>::<item-index>` naming the Mathlib declaration whose carrier spelling forces the defeq bridge** (such `erw=` annotations already exist in `dashboard/annotations.json` for other modules).
+
+  Both mechanical sweeps (§C6, §C19) already stripped every flag the compiler did not insist on, so **every remaining site is load-bearing**: this is proof/definition work under PORT_STANDARD §3's per-definition budget (≤ 25 tool calls per definition), not a sweep. Because every site is load-bearing, the honest outcome of a site is **either** a genuine removal (line gone + honest proof) **or** a retain-with-ledger — never a relocation.
+
+  ## Site inventory
+
+  | # | Line | Declaration | Kind | Text | Ledger today |
+  |---|------|-------------|------|------|--------------|
+  | 1 | 218 | `diagonalφ_chain_pos_faceSum` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | **annotated `upstream`** (needs `Fin.succAbove`, `Mod.mod`, `FreeAddMonoid.ofList`, `addConGen`; declared-not-captured, needs_ours []) |
+  | 2 | 523 | `rhsTerm2_reindexDiag_negEdge_single'` | maxRecDepth 8000 | `set_option maxRecDepth 8000 in` | **UNANNOTATED** |
+  | 3 | 737 | `rhsTerm1_seam_reindexDiag_negEdge_single'` | maxRecDepth 8000 | `set_option maxRecDepth 8000 in` | **annotated `upstream`** (needs `Module.Basis.toDualEquiv`, `MonoidAlgebra.tensorEquiv`, `Rep.ihom`, `Rep.mkIso`, `Rep.tensorHomEquiv`; note records the `Rep.ofMulActionDualIso` whole-term-trace probe) |
+  | 4 | 4270 | `diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | **annotated `upstream`** (needs `finCongr`, `Equiv.arrowCongr`, `Equiv.refl`; residual is the `Int.negOnePow` sign-index reindex `↑↑i` vs `↑↑(finCongr hAB i)`) |
+  | 5 | 4271 | `diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush` | maxHeartbeats 800000 | `set_option maxHeartbeats 800000 in` | **UNANNOTATED** (separate site from #4, stacked immediately below it; comment: 200000/400000 measured to time out) |
+  | A | 1221 | `negEdge_tensorIso_single_collapse` | erw (**3 items**) | `erw [Rep.hom_inv_apply, Rep.hom_inv_apply, ofMulActionTensorIso_hom_single]` | none |
+  | B | 2752 | `diagonalφ_posNeg_case_B_interior_cancel` | erw (1 item) | `erw [diagonalφ_posNeg_term1_front_faceDrop_succ (H := H) R σ τ j]` | none |
+  | C | 5097 | `diagonalφ_chain_minusPlus` | erw (1 item) | `erw [reindexDiag_phiMinusPlus_dcomp_conj_d_single k H ((-1 + ((n:ℤ)+1)).toNat) (-1 + ((n:ℤ)+1)) (-1) ((n:ℤ)+1) (by omega) rfl (by omega) c]` | none |
+
+  ### Per-site diagnosis and honest approach
+
+  **Site 1 (218, `diagonalφ_chain_pos_faceSum`).** After `rw [h1', h2']` the goal is a pure Alexander–Whitney `Finset.sum` equality of tensors of basis `single`s over `Fin (P+Q+2)` face-drop indices; matching the face tuples under `TensorProduct.tmul` forces Mathlib's `Fin.succAbove` / `TensorProduct` quotient internals (and `FreeAddMonoid.ofList`/`addConGen`) to unfold at default transparency, which the `.types` flag permits. **Approach:** already carries a correct `upstream` annotation naming only Mathlib constants — honest removal is unlikely. Re-run seamcheck to confirm hidden `ours` = 0 and the row is still Mathlib-only; keep the flag + annotation. Do NOT attempt a `change`-only collapse of the `tmul` match. **Hiding risk:** a `change`/`show` over the `TensorProduct.tmul` face match; a flag↔`erw` swap.
+
+  **Site 2 (523, `rhsTerm2_reindexDiag_negEdge_single'`).** `maxRecDepth` is an elaboration-depth marker (no seam — seamcheck does not measure it). The closing step checks defeq of a large tensor-of-`termIso` composite whose `Int.negSucc` degree arithmetic is expensive to `whnf`. **Approach, in order:** (a) try a *genuinely cheaper proof* — normalize the `Int.negSucc`/`.toNat` degree casts into the clean form before the final `exact` (stage via the tagged `termIso`/`reindexDiag` API lemmas, or a degree-normalization `rw`), so the default recursion depth suffices and the marker is removed; (b) if still load-bearing, add an `upstream`/elab-depth annotation keyed `CFT.Cup.DiagonalChain::maxRecDepth=8000::rhsTerm2_reindexDiag_negEdge_single'` (cause template: the sibling `CFT.Cup.DiagonalNegPos::maxRecDepth=4000::termIso_conj_d_negInt_single`). **Hiding risk:** file-level `maxRecDepth`, moving the marker onto a def, a splitting of the statement (sigdiff).
+
+  **Site 3 (737, `rhsTerm1_seam_reindexDiag_negEdge_single'`).** Same `maxRecDepth` mechanism; already `upstream`-annotated with a note showing the whole-term trace reaches `Rep.ofMulActionDualIso` (api-lemma verdict) only by reducing a projection inside the Mathlib self-duality composite, so the depth is genuine Mathlib. **Approach:** the only honest removal is a cheaper proof (same idea as site 2); if that fails within budget, leave the annotation intact. **Hiding risk:** as site 2.
+
+  **Site 4 (4270, `diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush`).** After the triple `subst`, the frame-push `rw` chain must identify the `Int.negOnePow` sign index `↑↑i` with `↑↑(finCongr hAB i)` across a `finCongr`/`Equiv.arrowCongr` reindex of the summation index; the `.types` flag lets that index defeq close. **Approach:** the one honest lever is a `@[simp]` junction lemma stating `(finCongr hAB i : ℕ) = (i : ℕ)` cast into the `Int.negOnePow` argument (a pure `Fin`/`finCongr` sign lemma — check first whether a Mathlib `Fin.coe_cast`/`finCongr`-coercion `simp` lemma already fires), used by plain `simp`/`rw` so the flag drops. If that lemma cannot be made to fire within the per-definition budget, keep the existing `upstream` annotation. **Hiding risk:** a `change` over the sign index; folding the fix into a statement change.
+
+  **Site 5 (4271, `maxHeartbeats 800000` on the same lemma).** Separate, UNANNOTATED site stacked immediately below #4: the single frame-push `rw` chain elaborates a large `eqToHom ⊗ₘ eqToHom` composite over `termIso` degree casts in one elaboration (200000/400000 measured to time out). **Approach:** (a) *cheaper proof* — split the frame push into per-leg lemmas (push the frame through each `termIso.inv (single …)` factor in its own lemma, as the docstring already describes the leg-by-leg structure) so no single elaboration needs 4× budget, then the marker drops — **the signature of `diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush` itself must not change** (sigdiff rule 5); (b) else a `maxHeartbeats` elab-depth annotation keyed `CFT.Cup.DiagonalChain::maxHeartbeats=800000::diagonalφ_minusPlus_interior_awSum_afterLHS_lhsFramePush`. **Hiding risk:** file-level `maxHeartbeats`; a statement split that changes the signature (sigdiff); moving the marker.
+
+  **Site A (1221, `negEdge_tensorIso_single_collapse`, 3 erw items).** After `rw [Iso.trans_hom, Rep.hom_comp, …, Representation.IntertwiningMap.tensor_apply]` the two `termIso.inv.hom (single …)` legs must cancel against `termIso.hom` (`Rep.hom_inv_apply`, Mathlib, twice) and then `ofMulActionTensorIso_hom_single` (CFT, `DiagonalSeamSubstrate.lean:77`; owning def `CFT.Cup.ofMulActionTensorIso` verdict **tagged**) must fire on `single u 1 ⊗ single s r`. `rw` fails because the term is spelled at the `ofMulAction` carrier that `instances` transparency will not unfold — note the lemma's own statement spells one leg `termIso k H (-1)` (inside the `tensorIso`) but the other `termIso k H (Int.negSucc 0)` (applied to `single u 1`); that `-1` vs `Int.negSucc 0` mismatch is a "baked in earlier" spelling difference (§10).
+
+  > **DO NOT** add a new lemma whose statement clones this goal and whose own proof re-uses `erw` and then `rw` it in here — `negEdge_tensorIso_single_collapse` is *itself already* the collapse API lemma at the goal spelling, so a clone merely relocates the 3 `erw` items to a different declaration and the module's `erw` count does not fall. That is **hiding** (F40), not reduction.
+
+  **Approach (honest, in order):**
+    1. **Fix the baked-in spelling** so plain `rw [Rep.hom_inv_apply, Rep.hom_inv_apply, ofMulActionTensorIso_hom_single]` fires in place of the `erw`: align the `-1` / `Int.negSucc 0` termIso spellings (and any carrier spelling the earlier `rw` chain leaves) so the two `termIso.inv.hom` legs are syntactically the `e.inv.hom x` that `Rep.hom_inv_apply` expects. Evidence this is reachable: the sibling `phiNonneg_hom_termIso_inv_single` (`DiagonalSeamSubstrate.lean`) already closes with plain `rw [Rep.hom_inv_apply, …, ofMulActionTensorIso_inv_single, Representation.IntertwiningMap.tensor_apply]` at the correct spelling. If a restated/`@[simp]` component lemma is needed to reach that spelling, its own proof must be honest (plain `rw`/`simp` from existing honest components — e.g. `ofMulActionTensorIso_inv_single`, `Rep.inv_hom_apply` — not another `erw`); write a `dashboard/definitions/` `api-lemma` verdict for its home def, task `port-debt-cup-diagonalchain-1`.
+    2. **If the `ofMulActionTensorIso_hom_single` leg genuinely needs the Mathlib-carrier `erw`** (its own proof already keeps an `upstream` `erw [Representation.LinearizeMonoidal.μ_apply_single_single]` because `μ_apply_single_single` is stated on the `(Action.ofMulAction H S).V` carrier, upstream), then this leg cannot be honestly removed: **retain only that one item** and ledger it with an `upstream` erw annotation keyed `CFT.Cup.DiagonalChain::erw=::negEdge_tensorIso_single_collapse::<item-index>` naming `Representation.LinearizeMonoidal.μ_apply_single_single` (and/or the `ofMulAction` carrier) as the Mathlib cause. Still remove the two `Rep.hom_inv_apply` items via step 1.
+
+  **Honest yield:** up to 3 items removed if the spelling fix lands fully; otherwise the 2 `Rep.hom_inv_apply` items removed and the `ofMulActionTensorIso_hom_single` item retained-and-ledgered (0 relocation). **Hiding risk:** a clone lemma that re-uses `erw` (relocation); a `change` into the reduced single; keeping `Rep.hom_inv_apply` as an `erw` elsewhere.
+
+  **Site B (2752, `diagonalφ_posNeg_case_B_interior_cancel`, 1 item).** `diagonalφ_posNeg_term1_front_faceDrop_succ` is **local to this module** (line 2260); its LHS wraps `faceDrop j.succ (fun a => plusMinusFront 0 (R+1+1) σ τ (finCongr (…termEntries_ofNat…) a))`. `rw` fails on the `finCongr`/`termEntries` cast spelling vs the goal's. **Approach:** restate the in-module helper at the exact cast spelling the goal carries (align the `finCongr … termEntries_ofNat` argument), or add a primed `_single'` variant. **The restatement's own proof must be honest at standard transparency** — derive it from the existing helper by plain `rw` + `finCongr`/`Fin.cast`/`eqToHom` congruence, NOT by re-`erw`ing the original (that would relocate the `erw`). Then `rw [...]` in the consumer. (Note: this site carries the generic "pattern matches only up to instance/carrier unfolding" comment, **not** the "BUMP (A.1) tuple-typed `Fin (termEntries ↑p)`" comment, so §10's free-`rw` `_single'` shortcut is not guaranteed to apply — verify the restated LHS actually matches the goal.) If the restatement cannot be proved honestly within budget, retain + ledger the `erw` as `upstream` rather than relocate it. **Hiding risk:** `change`-only bridge; a re-`erw` restatement (relocation); a flag swap.
+
+  **Site C (5097, `diagonalφ_chain_minusPlus`, 1 item).** `reindexDiag_phiMinusPlus_dcomp_conj_d_single` (`Diagonal.lean:616`) is stated with abstract degrees `A' B' C'` and `subst`s them; the goal arrives in the raw `(-1 + (n+1)).toNat` / `reindexDiag`/`eqToHom` frame. `rw` fails on the `.toNat` degree + `eqToHom` frame spelling (`reindexDiag`, `phiMinusPlus`, `termIso` **tagged**; `faceDrop` verdict **tagged**). **Approach:** add a `_single'`-style restatement whose LHS is spelled at the goal's `(-1+(n+1)).toNat` frame (feed the degree-normalizing equalities so the resulting `eqToHom` frame already matches), used by plain `rw`; or specialize the abstract-degree helper. **The restatement's own proof must be honest** (plain `rw` + degree/`eqToHom` congruence from the abstract-degree helper, not a re-`erw`). If it cannot be proved honestly within budget, retain + ledger the `erw` as `upstream`. Do **not** use the §10 "`change` the goal into the reduced form then `rw`" route here: it would push the module's `change` count above 20, so §F40 **rejects** it for this task. **Hiding risk:** `change`-then-`rw` raising the `change` count above 20; a `change`-only bridge; a re-`erw` restatement (relocation); a flag swap.
+
+  ## Grouped plan (ordered by expected yield)
+
+  See `groups` array. Summary: **Group 1** (erw sites B, C) and **Group 2** (erw site A) are the removable yield — restate CFT helpers at goal spelling with honest proofs (never a re-`erw`); any leg that genuinely needs the Mathlib-carrier `erw` is retained-and-ledgered, not relocated. **Group 3** (bare markers 523, 4271) is cheaper-proof-or-annotate. **Group 4** (annotated markers 218, 737, 4270) is verify-and-retain (attempt the finCongr-sign `@[simp]` for 4270 only if cheap).
+
+  ## Procedure
+
+  1. Read TechDebt Part I **§8** (defeq & transparency; the `pp.explicit` reading of a seam, ~line 933), **§10** (`erw` removal recipe — order of preference: restate source lemma at the goal's spelling → `@[simp]` seam lemma → tag our own `def` → only then a scoped flag; "when `rw` fails where `erw` works, the mismatch was baked in earlier"; ~line 1638), **§13** (proof golf, ~line 1851), and **§F40** (this policy, ~line 5826) before touching code. Note §10's own no-hiding line: "a `change`-only bridge or a flag↔`erw` swap is not a reduction" — and this task extends it: an `erw` relocated into a helper whose proof re-uses `erw` is not a reduction either.
+  2. Work **group by group**, in the order above. Keep each definition within PORT_STANDARD §3's ≤ 25 tool calls.
+  3. After each group: `lake build CFT.Cup.DiagonalChain`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.Cup.DiagonalChain` and read the `hidden`/`declared` rows (hidden `ours` must be 0; declared count must fall by exactly the markers you removed, and must not rise).
+  4. For every def you tag (`@[implicit_reducible]`) or new honest API lemma you add, write **one** `dashboard/definitions/<Def>.json` verdict file (fields: `definition`, `verdict`, `wrapper`/`reason`, `tried` with fix+outcome+evidence, `task: port-debt-cup-diagonalchain-1`, `date`).
+  5. `python3 dashboard/tools/sweep_erw.py run --files CFT/Cup/DiagonalChain.lean` is allowed **only AFTER** the tags/honest API lemmas land, to demote the `erw`s they freed — pass the exact path to keep the run to this target (~10 min). `sweep_erw.py` greedily re-tries each `erw` lemma as plain `rw`; it is a *check* that the removal is real, not a way to remove debt.
+  6. For any `set_option` marker that must stay, add/confirm its ledger entry in `dashboard/annotations.json` keyed `CFT.Cup.DiagonalChain::<flag-spec>::<decl>`: `upstream` naming the Mathlib decl, or `construction` whose named defs have verdicts. **For any `erw` item that must stay**, add an entry keyed `CFT.Cup.DiagonalChain::erw=::<decl>::<item-index>` with cause `upstream` naming the Mathlib declaration/carrier that forces the bridge. Sites 218/737/4270 already have entries — confirm they still match seamcheck; do not duplicate.
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.Cup.DiagonalChain`); **GATE PASS** (`bash scripts/port-gate.sh`);
+  - hidden `ours` seams = 0;
+  - `set_option` and `erw` counts **strictly lower** than 5/5, OR every remaining site carries a ledger cause the dashboard can hold (`set_option`: `upstream`/`construction`-with-verdicts; `erw`: `upstream` `::erw=::` annotation naming the Mathlib cause) — never a relocated `erw`;
+  - `change` count **≤ 20** (not higher);
+  - `python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalChain.lean` prints **`rule 5 OK`**;
+  - notes record before/after counts for all three patterns, seamcheck before/after (hidden/declared), and a **per-site outcome table** (removed / retained-and-ledgered / unchanged + why);
+  - a **Lessons:** block of 1–5 bullets for the next finalize to harvest.
+
+  ## If a session runs out of budget
+
+  Commit the green work (compiling module + any verdicts/annotations for landed changes), leave the task status **open**, and write `notes:` recording: which sites were reduced vs. still open, the exact next step per open site, and current before/after counts. Never leave the module red or with a half-applied tag, and never leave a relocated-but-unledgered `erw`.
+
+  ## Attribution for any commit/PR
+  - Commit trailer: `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`
+  - PR body footer: `🤖 Generated with [Claude Code](https://claude.com/claude-code)`
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/Cup/DiagonalChain.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 5, "erw": 5, "change": 20, "respectTransparency": 2, "heartbeats_or_recdepth": 3}.

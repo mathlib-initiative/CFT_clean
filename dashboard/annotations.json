@@ -1333,39 +1333,6 @@
     "CFT.Foundations.Tate"
    ]
   },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_ind_hom_eq_homologyIsoNeg": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-existing (not bump-added) lax-transparency need: the lemma re-presents `csC(Ind C).hom` as `homologyMap (tateComplexStandardHomIso …).inv ≫ homologyIsoNeg`, and the rw of `tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg` plus the `homologyMap_comp`/`Iso.inv_hom_id` cancellations must unify semireducible composites of the completeStandardHomComplex/Tate stack instantiated at the giant `Ind C` object. Under strict transparency those unifications refuse to unfold the definitions and the rw motives fail.",
-   "fix": "Same removal path as the heartbeat/useBackward pair on this decl: install a generic, cheaply-instantiable presentation of csC (or a component read-off @[simp] lemma in CompleteStandardHomologyIsoGroupHomology/Tate) so the identity is a syntactic rewrite rather than a defeq unfold at the induced object; then delete all three options together and rebuild this leaf module (blast 1).",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_coind_hom_eq_homologyIsoNeg": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-existing lax-transparency need on the Coind-side seam lemma: re-presenting `csC(Coind C).hom` through `homologyMap (tateComplexStandardHomIso …).inv ≫ homologyIsoNeg` requires unification to see through the semireducible completeStandardHomComplex/Tate composites instantiated at the giant coinduced object; strict transparency blocks the rw motives in the cancellation proof.",
-   "fix": "Remove together with the decl's heartbeat/useBackward options once a generic csC presentation (or reducibility seam with component read-offs) exists upstream so the identity becomes a syntactic rewrite at Coind C; rebuild this blast-1 module to verify.",
-   "difficulty": "L",
-   "test_now": false,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
-  "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::completeStandardHomComplexIsoGroupHomology_hom_eq_chains": {
-   "cause": "port-defeq-debt",
-   "reason": "Pre-existing lax-transparency reliance in the generic peel of `csC(M).hom` into `csHomComplexHomologyIsoNeg ≫ homologyMap (inhomogeneousChainsDualHomIso M).inv 1`: the proof's rfl-bridges (normalizing the `(by norm_num)` proof argument of `csHomComplexHomologyIsoNeg`, identifying `homologyMap iso.inv` with `homologyMapIso.inv`) and the cancel_epi manipulation of `tateComplexStandardHomIso` composites need unification to unfold semireducible Tate-stack definitions. Generic in M, so there is no giant-object cost — only transparency.",
-   "fix": "Test plain removal together with the paired useBackward line (blast-1 rebuild). If the rfl-bridges fail under strict transparency, restate them as explicit lemmas (`homologyMapIso_inv`, a proof-irrelevance-free statement of csHomComplexHomologyIsoNeg with the hm argument threaded) — local surgery in this file only.",
-   "difficulty": "M",
-   "test_now": true,
-   "depends_on": [
-    "CFT.Foundations.StandardResolution",
-    "CFT.Foundations.Tate"
-   ]
-  },
   "CFT.Foundations.CompleteStandardHomIntertwiner::backward.isDefEq.respectTransparency=false::crossResolutionBridge_homologyIsoNeg_bridge": {
    "cause": "port-defeq-debt",
    "reason": "Pre-existing lax-transparency need: the bridge's rw chain must see through semireducible composites — `crossConnectCochainMap` as a `csHomComplexIso`-conjugate, `crossResolutionBridge` as a reshaped `crossConnectChainMap`, and both `csHomComplexHomologyIsoNeg` expansions — all instantiated at the giant `Coind C` object. Strict transparency refuses these unfolds, so the `hchain`/`hcC`/`hXQ` rewrites fail.",
@@ -11083,5 +11050,26 @@
   "note": "`erw [Representation.leftRegularTensorTrivialIsoFree_apply_single_tmul_single]` in `diagonalSuccIsoFree_hom_hom_single` (rewrite 5/5 surviving; task port-debt-foundations-diagonalhomequivcomp-1): strict `rw` fails (same `G × (Fin n → G)` vs `(Action.leftRegular G).V × (Action.trivial G _).V` projection mismatch); this is the step that produces the free-module normal form, no restatement is possible without restating the ill-typed carrier. `needs` = the subset of the declaration's measured seamcheck row named by the strict-`rw` type mismatch. Removable only together with the declaration's flag (same upstream `Rep.diagonalSuccIsoTensorTrivial` body). The sixth original rewrite, `Representation.IntertwiningMap.tensor_apply`, passed the strict `with_implicit rw` test and was demoted to `rw`.",
   "task": "port-debt-foundations-diagonalhomequivcomp-1",
   "date": "2026-10-05"
+ },
+ "CFT.Foundations.CompleteStandardHomIntertwiner::upstream::completeStandardHomComplexIsoGroupHomology_hom_eq_chains": {
+  "cause": "upstream",
+  "needs": [
+   "groupHomology"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-completestandardhomintertwiner-1): the scoped `respectTransparency false` flag (old `occurrences` cause `port-defeq-debt`) fell; the 50-line `cancel_epi` proof is now `rw [completeStandardHomComplexIsoGroupHomology_hom_eq_homologyIsoNeg M]; exact tateStdHomInv_homologyIsoNeg_eq_chains M`, no `change`/`erw`/`show`. seamcheck (`--cache none --upstream min`, .lake/seams-min.json) still fails the `.implicit` re-check with minimised load-bearing set `[groupHomology]` (Mathlib only, 8 checks): the STATEMENT equates `(completeStandardHomComplexIsoGroupHomology M).hom` (a map into `groupHomology M 1`) with `(csHomComplexHomologyIsoNeg M 1 (-2) ⋯).hom ≫ homologyMap (inhomogeneousChainsDualHomIso M).inv 1` (a map into `(inhomogeneousChains M).homology 1`), so the equation only typechecks after Mathlib's plain `def groupHomology A n := (inhomogeneousChains A).homology n` unfolds. Upstream: `groupHomology` as an `abbrev` (or a `homologyMap`-level API for `groupHomology` maps); nothing in CFT can remove it (statement fixed by port-source). groupCohomology mirror: `CFT.Foundations.ChangeCompat::upstream::cor_comp_inf`.",
+  "task": "port-debt-foundations-completestandardhomintertwiner-1",
+  "date": "2026-10-06",
+  "minimised": true
+ },
+ "CFT.Foundations.CompleteStandardHomIntertwiner::upstream::completeStandardHomComplexIsoGroupHomology_hom_eq_homologyIsoNeg": {
+  "cause": "upstream",
+  "needs": [
+   "HomologicalComplex.homologyMapIso",
+   "groupHomology"
+  ],
+  "note": "RELOCATED, not reduced (task port-debt-foundations-completestandardhomintertwiner-1): new generic keystone (theorem, no flag) that consolidates the seam formerly declared by `respectTransparency false` flags on `..._ind_hom_eq_homologyIsoNeg` and `..._coind_hom_eq_homologyIsoNeg` (both now `by exact keystone _` and OK rows). Proof: `rw [tateComplexStandardHomIso_homologyMap_eq_homologyIsoNeg M]` then term-mode `exact (Iso.inv_hom_id_assoc (homologyMapIso (tateComplexStandardHomIso M) (-2)) _).symm`. seamcheck (`--cache none --upstream min`, .lake/seams-min.json) fails the `.implicit` re-check with minimised load-bearing set `[HomologicalComplex.homologyMapIso, groupHomology]` (Mathlib only, 17 checks): the STATEMENT equates `(completeStandardHomComplexIsoGroupHomology M).hom` (a map into `groupHomology M 1`) with `homologyMap (tateComplexStandardHomIso M).inv (-2) ≫ (tateComplexConnectData M).homologyIsoNeg 1 (-2) ⋯ |>.hom` (a map into `(inhomogeneousChains M).homology 1`), so the `comp`/equation only typechecks after Mathlib's plain `def groupHomology A n := (inhomogeneousChains A).homology n` unfolds, and the term proof needs `homologyMapIso`'s `hom`/`inv` fields to reduce to `homologyMap`. Upstream: `groupHomology` as an `abbrev` (or a `homologyMap`-level API for `groupHomology` maps), plus `homologyMapIso_hom/_inv` as reducible projections; nothing in CFT can remove it (statement shape fixed by its port-source consumers). groupCohomology mirror: `CFT.Foundations.ChangeCompat::upstream::cor_comp_inf`.",
+  "task": "port-debt-foundations-completestandardhomintertwiner-1",
+  "date": "2026-10-06",
+  "minimised": true
  }
 }

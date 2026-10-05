@@ -539,6 +539,8 @@ lemma tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles (A : Rep k G)
     rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, HomologicalComplex.liftCycles_i, hxt,
       ← LinearMap.comp_apply ((tateComplex A).iCycles (-1)).hom, ← ModuleCat.hom_comp,
       HomologicalComplex.cyclesIsoSc'_inv_iCycles]
+    -- Default-level closer (upstream seam, see the `::upstream::` annotation): `cyc : ↥ker` is
+    -- read as an element of `moduleCatLeftHomologyData.K`, a Mathlib plain-def unfolding.
     exact (ShortComplex.moduleCatCyclesIso_inv_iCycles_apply _ cyc).symm
   -- Rewrite the `liftCycles ≫ homologyπ` representative into the abstract class form.
   have hclass :

@@ -99,7 +99,7 @@ description: |
 notes: |
   Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 8, "change": 9, "respectTransparency": 3, "heartbeats_or_recdepth": 0}.
   
-  Session 1 (2026-10-04) — closed. Counts before → after: set_option 3 → 1, erw 8 → 7 items (4 → 3 lines),
+  Session 1 (2026-10-04) — closed. Counts before → after: set_option 3 → 1, erw 8 → 7 items (4 → 3 lines) — but the erw that fell (534) is RELOCATED, not reduced (see row 4), so the honest erw debt is still 8,
   change 9 → 9. seamcheck (.lake/seams.json before, .lake/seams2.json after): fail 9 → 9, declared 2 → 1,
   hidden ours 1 → 0 (the pre-existing hidden-ours row `negSeamNorm_g_eq_zero` needed `negSeamNorm`/`negSeamLift`
   through `rfl`/term `negSeamSection_spec`; now `rw [negSeamNorm]`, `rw [negSeamLift]`), declared needs_ours of the
@@ -109,7 +109,7 @@ notes: |
   | 1 | flag 364 `_hom_subtype` | REMOVED (plain removal compiles; row OK at .implicit — no junction lemma needed) |
   | 2 | flag 489 `_liftCycles` | REMOVED but RELOCATED: row fails on the statement's own `hxt` ascription (`chainsIso₀.inv a : (tateComplex A).X (-1)`); annotated `<Module>::upstream::tateCohomologyNegOneIso_kernelTateToKerNorm_liftCycles` |
   | 3 | flag 550 `_comp_tateNegSeamBottom` | KEPT, annotated-upstream (needs Mathlib-only; flag-off build fails at 6 sites, statement-level `tateCohomology` vs `homology (tateComplex _)`) |
-  | 4 | erw 534 `[hR]` | REMOVED (hR deleted; bridge closed by `ShortComplex.moduleCatCyclesIso_inv_iCycles_apply` after `← LinearMap.comp_apply, ← ModuleCat.hom_comp` rewrites) |
+  | 4 | erw 534 `[hR]` | RELOCATED into a terminal default-level `exact (ShortComplex.moduleCatCyclesIso_inv_iCycles_apply _ cyc).symm` (reviewer round 1: `with_implicit exact …` fails, `cyc : ↥ker` vs `↑(moduleCatLeftHomologyData ?m).K`); recorded in the `::upstream::_liftCycles` note. No honest closer: `hcyc`'s statement applies `moduleCatCyclesIso.inv.hom` to `cyc : ↥ker`, forced by the port-source statement of `tateCohomologyNegOneIsoKerNorm_moduleCatHomologyClass`, and the goal is already ill-typed at .implicit via the statement's `next_eq' (by rfl)` |
   | 5-6 | erw 671 `[hL2, hx₃1]` | annotated-upstream (`::erw::` key): `rw` fails even under the flag |
   | 7-9 | erw 682 `[hd01, ← assoc, hsub0]` | annotated-upstream: `rw` works only under the flag, `erw [hd01]` fails flag-off → demotion would ride the flag |
   | 10-11 | erw 723 `[hL, hR]` | annotated-upstream: `rw` fails even under the flag |
@@ -118,8 +118,11 @@ notes: |
   comment added: the remaining blocks are the ConnectData naturality squares, extracting them would duplicate the flag).
   Removed the two stale legacy `occurrences` entries for the fallen flags; top-level annotations use the Tate.lean note.
   The G1/G3/G4 Tate.lean restatements were not needed (G1) or would relocate the seam into new lemma statements (G3/G4).
+  Session 2 (2026-10-04, review round 1 fix): chose reviewer option 3 — code kept (comment added at the closer), row 4 and the
+  erw count restated as RELOCATED, `::upstream::_liftCycles` note extended with the `with_implicit` failure of the closer and why no
+  honest closer exists (scratch `.lake/scratch/T1.lean`/`T2.lean`: with_implicit rw on the goal fails `not type-correct under implicit`).
   Lessons:
   - Next time, try plain removal of each scoped flag first (one `sed` + targeted build): the flag on `_hom_subtype` was dead weight and needed no junction lemma.
   - Next time, read seamcheck's `err` before writing a junction lemma: a `LET`/`ARG` mismatch inside the theorem's *statement* (e.g. a `show … from` ascription across `ConnectData.X`) means the row fails whatever the proof does — the flag can only be RELOCATED to `::upstream::`.
-  - Next time, when `rw [← ModuleCat.comp_apply]` fails on a `ConcreteCategory.hom` vs `ModuleCat.Hom.hom` spelling over `tateComplex` objects, use `← LinearMap.comp_apply, ← ModuleCat.hom_comp` and close with the Mathlib `_apply` (elementwise) lemma.
+  - Next time, before counting an `erw` as removed, wrap its replacement closer in `set_option backward.isDefEq.respectTransparency true in with_implicit exact …` on a scratch file: a terminal `exact` of an elementwise `_apply` lemma (here `moduleCatCyclesIso_inv_iCycles_apply` on a `↥ker` element) can absorb the same Mathlib unfolding (TechDebt Part I §13 third blind spot) — then report it RELOCATED.
   - Watch for annotations.json's legacy nested `occurrences` map: old flag entries live there, not at top level (`json.load(...)['occurrences']`).

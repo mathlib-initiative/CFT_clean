@@ -1,0 +1,14 @@
+{
+ "definition": "CFT.ProfiniteCohomology.layerInfResRightObjIso",
+ "verdict": "tagged",
+ "tried": [
+  {
+   "fix": "`@[implicit_reducible]` on the definition in CFT/ProfiniteCohomology/ContinuousInfResRightUSide.lean (its defining, already-landed module)",
+   "outcome": "tag lands, dependents build green; `contLayerIso_inv_comp_forget_continuousLayerRes` (whose `e2 := rfl` reads `layerInfResRightUSideIso.hom.app V` as this `eqToIso`) is declared because its gate row is unminimised",
+   "evidence": "gate run 2026-10-05 (.lake/gate-run2.log / .lake/port-seams.json): hb-recheck at 40M heartbeats FAIL, `hb_superset: true` (unminimised needs); targeted `lake build` of ContinuousInfResExact / RecColimGeneric green after the change"
+  }
+ ],
+ "reason": "Transparent wrapper: `eqToIso` of the object equality `conjQuotInvariantsObj_of_eq … (layerHom_range_eq_layerImgQuot U V).symm n`.",
+ "task": "port-profinitecohomology-l40-1",
+ "date": "2026-10-05"
+}

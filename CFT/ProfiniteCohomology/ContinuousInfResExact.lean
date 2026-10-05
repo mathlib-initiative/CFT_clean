@@ -654,6 +654,12 @@ theorem layerRes_eq_res_comp_layerTransportMap (V : LayerInfResIndexCat U) :
     rfl
   · rfl
 
+-- `respectTransparency false` (declared, `cause: construction`; dashboard/annotations.json): the
+-- explicit forms `e1`–`e4` are the definitional values of the four layer maps (`:= rfl`), and the
+-- invariants-carrier identifications (`conjQuotInvariantsObj_of_eq`, `.invariants.subtype` of
+-- `conjQuotientRepresentation`) are matched up to defeq; the gate's 40M-heartbeat re-check of this
+-- row does not minimise (hb_superset), so the marker records the whole recorded `ours` set.
+set_option backward.isDefEq.respectTransparency false in
 /-- **Residual res-comparison intertwining** (extracted from
 `layerInfResColimSquareRight_layer`): through the layer identification `contLayerIso`, the
 continuous finite-layer restriction `continuousLayerRes` is the finite-layer restriction

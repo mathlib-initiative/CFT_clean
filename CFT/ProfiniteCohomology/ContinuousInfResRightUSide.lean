@@ -337,6 +337,7 @@ layer subgroup agree (`layerHom_range_eq_layerImgQuot`) and the coefficient
 objects are equal; the iso is `eqToIso`.  This is the object-level component of
 the parent task's term-wise natural iso (naturality is deferred to child `-3`). -/
 -- blueprint.tex triviality:sylow (2) — per-layer object iso layerInfResRightObj ≅ uSide value
+@[implicit_reducible]
 noncomputable def layerInfResRightObjIso (V : LayerInfResIndexCat U) :
     layerInfResRightObj A n U V ≅ uSideLayerInvariantsObj A U n V :=
   eqToIso (by
@@ -477,6 +478,7 @@ deliverable): the per-layer object isos `layerInfResRightObjIso` assembled via
 `NatIso.ofComponents`.  Naturality reduces, on the underlying cohomology, to the
 raw commuting square `layerRangeInflMap_eq_infResRaw_sq`. -/
 -- blueprint.tex triviality:sylow (2) — layerInfResRight ≅ uSideLayerInvariantsSystem
+@[implicit_reducible]
 noncomputable def layerInfResRightUSideIso :
     layerInfResRight A n U ≅ uSideLayerInvariantsSystem A U n :=
   NatIso.ofComponents (fun V => layerInfResRightObjIso A U n V) (by

@@ -1,0 +1,98 @@
+schema_version: '1'
+id: port-debt-profinitecohomology-tatepositiveexact-1
+title: 'Debt reduction: ProfiniteCohomology.TatePositiveExact — 3 set_option, 4 erw: restate colimit-leg/inflation API at
+  goal spelling, else keep annotated'
+status: open
+priority: default
+depends_on: []
+summary: 'CFT/ProfiniteCohomology/TatePositiveExact.lean carries 3 scoped core set_options (lines 175, 236, 238) and 4 erw
+  (lines 293×2, 300×2); change=4 (baseline, must not rise). All sites concentrate in two bridge theorems and trace to two
+  spelling clashes: (A) finiteLayerSystem X m is definitionally-not-syntactically finiteLayerCochainSystem X ⋙ homologyFunctor
+  m (drives line 238 + all 4 erw), and (B) the contCochainInflation/inclusion = cochainsMap restrict/codRestrict seam across
+  the OpenNormalSubgroup→Subgroup coercion chain (drives line 175). A third site (line 236 allowUnsafeReducibility + line
+  237 local-irreducible seal of Mathlib''s Rep.quotientToInvariants) is an elaboration-performance whnf-timeout guard. The
+  module is already near-irreducible: both respectTransparency flags have upstream annotations, all three iso wrappers are
+  @[implicit_reducible] with verdicts, hidden-ours is 0. Realistic yield: demote the line-300 erw pair via explicit Functor.map_comp
+  arguments (§10, no change); attempt an OpenNormalSubgroup-spelling restatement for line 175; otherwise every surviving site
+  must end with a ledger-holdable reason and the line-236 seal gains its own recorded cause.'
+description: |
+  # Debt reduction — `CFT/ProfiniteCohomology/TatePositiveExact.lean`
+
+  **Task id:** `port-debt-profinitecohomology-tatepositiveexact-1`
+  **Module:** `CFT.ProfiniteCohomology.TatePositiveExact` (512 lines, landed on `port/cft`)
+  **Counts before (grep the three patterns / `python3 dashboard/generate.py`):** scoped core `set_option` = **3** (lines 175, 236, 238; two `respectTransparency`-family + one `allowUnsafeReducibility`), `erw` = **4** (line 293 ×2, line 300 ×2), `change` = **4** (lines 394, 415, 451, 489 — baseline, must not rise), `maxHeartbeats`/`maxRecDepth` = 0.
+
+  **Edison's principle (2026-10-03):** porting is the priority; idle agents reduce `set_option`/`erw` debt on landed modules, and **reduction is NOT hiding the debt** — a site counts as reduced only when the line is gone AND the proof is honest at standard transparency (TechDebt §F40).
+
+  **The no-hiding test (a site is NOT reduced if any of these is how the line went away):**
+  - it was swapped for a `change`/`show`-only bridge — the dashboard counts `change` as soft debt, so the module's `change` count (4) **must not rise**;
+  - an `erw` became a flag, or a flag became an `erw` (flag↔`erw` swaps);
+  - a marker was moved onto a definition to dodge the seam (`@[implicit_reducible]` on a genuine transparent wrapper **with a `dashboard/definitions/` verdict** is the one sanctioned def-level fix; relocating a proof-site flag onto a def, or a further reducibility edit to dodge a coercion, is hiding), or a file-level option / `sorry` was used, or `simp`/`unfold` of one of our own defs left a hidden `ours` seam;
+  - the statement or a hypothesis changed — `python3 scripts/port_gate_check.py sigdiff port/cft` on this module **must print `rule 5 OK`**;
+  - (ledger) a site that stays has no recorded cause — every survivor needs an `upstream` annotation naming the Mathlib declaration, or a `construction` annotation whose definitions all have verdicts.
+
+  ## Context: this module is already near-irreducible
+
+  The two mechanical sweeps (§C6, §C19) already ran, and `port-profinitecohomology-l07-3` tagged the three iso wrappers. On `port/cft` today:
+  - `contCohomologyForgottenIso`, `tateProfiniteContCohomologyIso`, `tateProfiniteForgottenContIso` are all `@[implicit_reducible]` with verdicts (`dashboard/definitions/CFT.ProfiniteCohomology.*.json`), and so are `contCochainInflation`, `canonicalChainInf`.
+  - **hidden-ours is already 0.** Both `respectTransparency`-family flags have `upstream` annotations: `…respectTransparency=false::contCochainInflation_naturality` and `…respectTransparency.types=false::tateProfiniteContCohomologyIso_naturality`.
+  - The one counted site with **no annotation row of its own** is the `allowUnsafeReducibility true` seal (line 236/237); its reason currently lives only inside the `respectTransparency.types` note.
+
+  So expect modest removal yield. The clear in-module win is the line-300 `erw` pair; the line-175 restatement and the line-238/line-293 bridge are worth one measured attempt each; the line-236 seal is mostly ledger hygiene. **Do not force removals by hiding** — a documented load-bearing site that keeps its `upstream` cause is a valid outcome under §F40.
+
+  ## Inventory
+
+  | Line | Declaration | Kind | Text | Why (spelling clash) | Honest approach |
+  |---|---|---|---|---|---|
+  | 175 | `contCochainInflation_naturality` | respectTransparency | `set_option backward.isDefEq.respectTransparency false in` | `rw [contCochainInflation_comp_inclusion]` (lines 208-210) + closing `canonicalChainInf_naturality … (U : Subgroup G)` don't match the `OpenNormalSubgroup→OpenSubgroup→Subgroup` coercion chain `↑U.toOpenSubgroup`; wrappers are `codRestrict`/`subtype` of Mathlib `cochainsMap`. Load-bearing set Mathlib-only. | API lemma at the `OpenNormalSubgroup` spelling (restate `canonicalChainInf_naturality` for `U : OpenNormalSubgroup G`, or a `contCochainInflation_comp_inclusion` variant whose RHS atom is `canonicalChainInf ↑U.toOpenSubgroup`) → plain `rw`. Else keep upstream. |
+  | 236 | `tateProfiniteContCohomologyIso_naturality` | other | `set_option allowUnsafeReducibility true in` (enables line 237 `attribute [local irreducible] Rep.quotientToInvariants in`) | Enabler for sealing Mathlib's `Rep.quotientToInvariants` abbrev: without the seal the defeq `res id (Rep.quotientToInvariants M ↑U) =?= Rep.quotientToInvariants M ↑U` unfolds the abbrev and `whnf` times out (200000 heartbeats). Guards a Mathlib abbrev (not our def). | §13 cheaper proof: a `Rep.quotientToInvariants`-at-`OpenNormalSubgroup` rfl/simp lemma that avoids the whnf, removing lines 236+237. Else keep the seal + give it its own `upstream` annotation naming `Rep.quotientToInvariants`. |
+  | 238 | `tateProfiniteContCohomologyIso_naturality` | respectTransparency.types | `set_option backward.isDefEq.respectTransparency.types false in` | Middle object `colimit (finiteLayerSystem M n.toNat)` and apex of `isColimit_homology_finiteLayerCochainCocone` are defeq only at `.default`: `finiteLayerSystem X m` is definitionally-not-syntactically `finiteLayerCochainSystem X ⋙ homologyFunctor m`. Without it `Iso.trans_hom` won't fire / stuck `HasColimit ?m`. Mathlib-only needs. | §8 in-module `@[simp]`/rfl junction lemma identifying the two diagram spellings at the goal spelling. True fix is cross-module (FiniteLayers/ContinuousCochain/HomologyCochainColimit) → out of scope; else keep upstream. |
+  | 293 | `tateProfiniteContCohomologyIso_naturality` | erw | `erw [legN, …]` | `rw [legN]` fails "did not find an occurrence": the `≫ …hom` composite is spelled through the mapped-cocone apex, defeq-not-syntactic to `finiteLayerSystem` (same root as 238). | §10: demote with Group 1's bridge; else keep with recorded reason. |
+  | 293 | `tateProfiniteContCohomologyIso_naturality` | erw | `erw […, reassoc_of% legM]` | Reassociated `legM` must match the same defeq-not-syntactic apex. | Demote with the `legN` entry; else keep. |
+  | 300 | `tateProfiniteContCohomologyIso_naturality` | erw | `erw [← Functor.map_comp, …]` | `rw [← Functor.map_comp]` fails "motive is not type correct": the `(homologyFunctorN n.toNat).map` composite crosses the `m = n.toNat` / `cochainsFunctor.map = cochainsMap (id)` defeq boundary. | §10 (port-profinitecohomology-l28-1): "repeat or pass arguments" — plain `rw [← Functor.map_comp, ← Functor.map_comp]`, passing explicit morphism arguments. **Most likely in-module win, no change/flag.** |
+  | 300 | `tateProfiniteContCohomologyIso_naturality` | erw | `erw […, ← Functor.map_comp]` | Second fold of the same composite across the same defeq boundary. | Demote with the first `← Functor.map_comp` entry. |
+
+  ## Grouped plan (ordered by expected yield)
+
+  **Group 1 — `finiteLayerSystem` diagram-spelling clash (lines 238, 293×2, 300×2; 5 sites).** Shared root: `finiteLayerSystem X m` is definitionally but not syntactically `finiteLayerCochainSystem X ⋙ homologyFunctor m`.
+  1. First, the **line-300 `erw` pair**: try plain `rw [← Functor.map_comp, ← Functor.map_comp]`; if it folds the wrong pair ("motive is not type correct"), pass explicit morphism arguments to each `Functor.map_comp` (§10, port-profinitecohomology-l28-1). No `change`, no flag. Confirm the closing `congrArg … (contCochainInflation_naturality M N f U.unop)` still fires.
+  2. Then attempt an **in-module `@[simp]`/rfl junction lemma** making `finiteLayerSystem X m` (or `colimit (finiteLayerSystem X m)`) syntactically the composite at the goal spelling, so `Iso.trans_hom`/`colimit.hom_ext` (line 238) and `rw [legN, reassoc_of% legM]` (line 293) match; then `sweep_erw.py run --files CFT/ProfiniteCohomology/TatePositiveExact.lean` to demote what the lemma freed.
+  3. If no in-module bridge demotes the step (the defs live in other landed modules — a true syntactic fix is cross-module and out of this one-file task's scope), keep line 238 under its existing `upstream` annotation and record each surviving `erw`'s reason.
+
+  **Group 2 — `contCochainInflation`/`inclusion` coercion-chain seam (line 175; 1 site).** Add an API lemma at the `OpenNormalSubgroup` coercion spelling the `key` step carries (restate `canonicalChainInf_naturality` for `U : OpenNormalSubgroup G`, or a coercion-matched `contCochainInflation_comp_inclusion` variant), so lines 208-210 fire under plain `rw`. Write a verdict file for any API lemma added. If the residual is pure Mathlib coercion-reduction, keep the flag with its existing `upstream` annotation.
+
+  **Group 3 — `Rep.quotientToInvariants` whnf-timeout seal (lines 236/237; 1 counted site, kind `other`).** Try a `Rep.quotientToInvariants`-at-`OpenNormalSubgroup` rfl/simp lemma that keeps elaboration from forcing the diverging whnf, removing both lines. Else keep the seal (it guards a Mathlib abbrev) and give it the ledger reason it currently lacks — its own `upstream` annotation naming `Rep.quotientToInvariants`.
+
+  ## Procedure
+
+  1. **Read first:** TechDebt Part I **§8 "Defeq & transparency"** (lines ~934-1621), **§10 "`erw`"** (1650-1865, especially the removal-recipe order: restate source lemma at goal spelling → `@[simp]` junction → `@[implicit_reducible]` on our own def → only then a flag; and the `← Functor.map_comp` "repeat or pass arguments" note), and **§13 "Proof golf"** (1866-2168). Confirm the two existing annotations and the five relevant `dashboard/definitions/` verdicts (`contCohomologyForgottenIso`, `tateProfiniteContCohomologyIso`, `tateProfiniteForgottenContIso`, `contCochainInflation`, `canonicalChainInf`).
+  2. **Work group by group**, in the order above. Keep every proof honest at standard transparency; stay within PORT_STANDARD §3's per-definition budget (**≤ 25 tool calls per definition**).
+  3. **After each group:** `lake build CFT.ProfiniteCohomology.TatePositiveExact`, then `python3 dashboard/tools/seamcheck.py --repo . --jobs 4 --out .lake/seams.json CFT.ProfiniteCohomology.TatePositiveExact` and read both `hidden` and `declared` (hidden `ours` must stay 0; also list any undeclared row with a non-empty `needs_ours`, §F43).
+  4. **Verdicts:** write one `dashboard/definitions/<Definition>.json` file per tagged wrapper or API-lemma definition you add, with `task: port-debt-profinitecohomology-tatepositiveexact-1`.
+  5. **`sweep_erw.py run --files CFT/ProfiniteCohomology/TatePositiveExact.lean` is allowed only AFTER** the tags/API lemmas are in place, to demote exactly what they freed — never as the first move.
+  6. For every site that stays, ensure a ledger-holdable cause: update/extend the `upstream` annotation (or add the missing one for the line-236 seal) naming the Mathlib declaration.
+
+  ## Exit criteria
+
+  - Module green (`lake build CFT.ProfiniteCohomology.TatePositiveExact`); **GATE PASS**.
+  - `seamcheck` hidden `ours` = **0**.
+  - `set_option` and `erw` counts strictly lower than 3/4, **OR** every remaining site is annotated with a cause the ledger can hold (and the line-236 seal is no longer undocumented).
+  - `change` count **not higher** than 4.
+  - `python3 scripts/port_gate_check.py sigdiff port/cft` on this module prints **`rule 5 OK`**.
+  - Notes record before/after counts for `set_option`/`erw`/`change`, a per-site outcome table (removed / kept-with-reason), and seamcheck hidden/declared before and after.
+  - A **Lessons:** block of 1-5 bullets.
+
+  ## If a session runs out
+
+  Commit the green work (any demoted `erw`, added API lemmas + their verdicts, annotation updates), leave the task status open, and write notes recording: which groups were attempted, current `set_option`/`erw`/`change` counts, seamcheck hidden/declared, and the next concrete step (e.g. "line-300 pair demoted; line-238 bridge untried"). Never leave the module red or with a risen `change` count or a failing `sigdiff`.
+
+  ## Standing rules (TechDebt §F40, Edison 2026-10-03)
+  Porting tasks have priority (`high`); this task is `default` and may wait. Reduction is NOT hiding: no `change`/`show`-only
+  bridges (the `change` count must not rise), no `erw`↔flag swaps, no def-level markers, no hidden `ours` seams, no file-level
+  options, no `sorry`, no statement or hypothesis change (`PORT_GATE_BASE=port/cft python3 scripts/port_gate_check.py sigdiff port/cft CFT/ProfiniteCohomology/TatePositiveExact.lean` must print `rule 5 OK`). Record before/after counts and a per-site outcome table in `notes:`, and end the notes
+  with a `Lessons:` block. Do not edit TechDebt.md (the next finalize harvests your lessons). PORT_STANDARD rule 6: the ledger shrinks only by
+  removal — every flag you remove whose row still fails the `.implicit` re-check on Mathlib-only constants gets a top-level
+  `<Module>::upstream::<decl>` annotation (gate layer) and is reported as RELOCATED, never as a reduction; a tag is added only to a
+  transparent wrapper and only where it removes a seam.
+notes: |
+  Filed 2026-10-03 by the operator under TechDebt §F40 (idle-slot debt reduction). Inventory at filing: {"set_option_core": 3, "erw": 4, "change": 4, "respectTransparency": 2, "heartbeats_or_recdepth": 0}.
